@@ -1006,6 +1006,116 @@ b.win{color:#4ad66d}b.lose{color:#ff6b6b}
 .ch-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-width:520px;margin:0 auto}
 .ch-keys button{height:86px;border-radius:16px;border:2px solid #4d4790;background:#1b1830;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .ch-keys button b{font-size:38px}.ch-keys button small{font-size:12px;opacity:.75}
+/* ── 大厅：好找游戏 ── */
+.pick-h .lbl small{font:500 12px var(--fb);color:var(--mute)}
+.tile.dim{opacity:.5}.tile.dim em{color:#ff9a7a}
+.tiles.rows{grid-template-columns:1fr;gap:6px;margin-top:8px}
+@media(min-width:520px){.tiles.rows{grid-template-columns:1fr 1fr}}
+.tile.row{flex-direction:row;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;box-shadow:0 2px 0 #070504;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 22%,#15110e),#15110e 60%)}
+.tile.row .ti{font-size:24px;width:32px;text-align:center;flex:none}.tile.row .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tile.row b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.row small{min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.row em{margin:0;flex:none;font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.06)}
+.tile.row.sel::after{top:50%;right:auto;left:4px;transform:translateY(-50%);width:16px;height:16px;font-size:10px}
+.tile .st{font-style:normal;font-size:11px}.tile .nw2{font:800 10px var(--fb);font-style:normal;background:#e23b2e;color:#fff;border-radius:6px;padding:1px 5px;vertical-align:2px}
+.seeall{width:100%;margin-top:10px}#featBox.hide{display:none}
+.selinfo{scroll-margin-top:64px}.si-k{display:block;font-size:11px;color:var(--mute);letter-spacing:.04em}
+.si-how{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.si-how.open{display:block}
+.si-how:not(.open)::after{content:""}
+.adgames button.ft{border-color:#f6e2a8;background:rgba(246,226,168,.12)}
+/* ── 首页 ── */
+.herostat{display:flex;justify-content:center;gap:10px;margin-top:14px}.herostat span{font-size:12px;color:var(--mute);padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#15110e}.herostat b{font:800 16px var(--fd);color:var(--gold2);margin-right:2px}
+.shelfgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sg{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gc) 40%,#2a221b);background:linear-gradient(120deg,color-mix(in srgb,var(--gc) 20%,#15110e),#15110e 70%);min-width:0}
+.sg span{font-size:24px}.sg div{min-width:0;display:flex;flex-direction:column}.sg b{font:700 14px var(--fd)}.sg small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelfmore{margin-top:12px}.shelfmore summary{font-size:13px;color:var(--mute);padding:8px 0;cursor:pointer}
+/* ── 派对游戏第二 / 三批 ── */
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pt-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto;max-width:520px}
+.pt-p{display:flex;align-items:center;gap:5px;padding:4px 9px 4px 4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid transparent;font-size:12px}
+.pt-p.cur{border-color:var(--gold2);background:rgba(246,226,168,.14);box-shadow:0 0 12px rgba(246,226,168,.25)}.pt-x{font-style:normal;font-size:11px;opacity:.9}
+/* 吹气球 */
+.bl-stage{height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
+.bl-b{width:110px;height:132px;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;background:radial-gradient(circle at 32% 28%,#ffc2d0,#ff5a7a 45%,#c9254a);transform-origin:50% 100%;transform:scale(var(--s));transition:transform .45s cubic-bezier(.3,1.6,.5,1);animation:blw var(--w) ease-in-out infinite alternate;position:relative;margin-bottom:26px;box-shadow:inset -10px -14px 24px rgba(0,0,0,.2)}
+.bl-b::after{content:"";position:absolute;left:50%;bottom:-9px;border:8px solid transparent;border-bottom-color:#c9254a;transform:translateX(-50%)}
+.bl-b i{position:absolute;left:50%;top:100%;width:2px;height:26px;background:#bbb;margin-top:6px}
+@keyframes blw{from{rotate:-3deg}to{rotate:3deg}}
+.bl-boom{font-size:150px;animation:blboom .5s cubic-bezier(.2,1.8,.4,1) both;margin:auto}@keyframes blboom{from{transform:scale(.2);opacity:0}}
+.bl-msg{text-align:center;font-size:16px;margin:0 0 10px}
+/* 抢凳子 */
+.ch-ring{position:relative;width:240px;height:240px;margin:14px auto;border-radius:50%;border:2px dashed rgba(255,255,255,.15)}
+.ch-ring.spin{animation:chspin 3.2s linear infinite}@keyframes chspin{to{transform:rotate(360deg)}}
+.ch-o{position:absolute;left:50%;top:50%;transform:rotate(var(--a)) translateY(-120px);margin:-15px}
+.ch-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;animation:chspin 3.2s linear infinite reverse;text-align:center;line-height:1.1;padding:40px}.ch-mid small{font-size:13px;color:var(--mute)}
+.ch-seats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px auto;min-height:150px;align-content:center;max-width:360px}
+.ch-s{position:relative;font-size:52px;width:72px;height:80px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:rgba(255,255,255,.05)}.ch-s.on{background:rgba(99,208,143,.2)}.ch-s .av{position:absolute;top:-8px;right:-8px}
+.ch-msg{text-align:center;font:800 19px var(--fd);margin:8px 0}.ch-msg.grab{color:#ff6b5a;animation:cwglow .3s infinite alternate}.ch-msg.music{color:#9fe0b4}
+.ch-go{width:100%;height:76px;font-size:26px!important;touch-action:manipulation;background:#3a3530}.ch-go.hot{background:#e5483b;color:#fff;animation:chpulse .35s infinite alternate}@keyframes chpulse{to{transform:scale(1.04)}}
+/* 抢红包 */
+.ap-pkt{position:relative;width:210px;height:290px;margin:18px auto;border-radius:18px;background:linear-gradient(180deg,#e5372e,#b81d18);box-shadow:0 14px 40px rgba(200,30,20,.4);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ap-top{position:absolute;left:-20%;right:-20%;top:-46%;height:80%;border-radius:50%;background:#f0483e;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.ap-open{position:relative;z-index:2;width:92px;height:92px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0aa3a);color:#7a2a10;font:900 40px var(--fd);box-shadow:0 6px 0 #a8761e;animation:chpulse .5s infinite alternate;touch-action:manipulation}
+.ap-fu{position:absolute;bottom:22px;font:900 34px var(--fd);color:#ffd98a;opacity:.5}
+.ap-amt{position:relative;z-index:2;text-align:center;color:#ffe9a8;animation:rowin .4s both}.ap-amt small{display:block;font-size:13px;opacity:.85}.ap-amt b{font:900 42px var(--fd)}
+.ap-tag{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;margin-left:4px}.ap-tag.best{background:rgba(246,226,168,.2);color:var(--gold2)}.ap-tag.worst{background:rgba(255,100,90,.2);color:#ff9a8a}
+.ap-dare{max-width:420px;margin:10px auto;padding:10px 14px;border-radius:14px;background:rgba(255,100,90,.12);border:1px solid rgba(255,100,90,.35);text-align:center}.ap-dare small{display:block;opacity:.8}.ap-dare b{font-size:17px}
+/* 分还是抢 */
+.sp-vs{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 8px}.sp-pot{font-size:34px;text-align:center;animation:chpulse .8s infinite alternate}.sp-pot b{display:block;font:900 22px var(--fd);color:var(--gold2)}
+.sp-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:16px auto}
+.sp-b{padding:18px 8px;border-radius:20px;border:2px solid var(--line);background:#17120f;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}.sp-b span{font-size:44px}.sp-b b{font:900 22px var(--fd)}.sp-b small{color:var(--mute)}
+.sp-b.s.on{border-color:#63d08f;background:rgba(99,208,143,.18)}.sp-b.t.on{border-color:#f0685c;background:rgba(240,104,92,.18)}.sp-b:disabled:not(.on){opacity:.35}
+.sp-res{display:flex;align-items:center;gap:8px;max-width:460px;margin:8px auto;padding:10px;border-radius:14px;background:rgba(255,255,255,.05);animation:rowin .4s both;animation-delay:calc(var(--i) * 350ms)}
+.sp-res>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}.sp-res>span{color:var(--mute)}.sp-f{font-style:normal;font-weight:800;padding:2px 8px;border-radius:99px}.sp-f.s{background:rgba(99,208,143,.2);color:#8dffb8}.sp-f.t{background:rgba(240,104,92,.2);color:#ff9a8a}
+.sp-res em{font-style:normal;font:900 18px var(--fd)}.sp-res em.up{color:var(--up)}.sp-res em.dn{color:var(--dim)}.sp-solo{font-size:18px;margin:40px 0}
+/* 拍七 */
+.sv-card{width:220px;margin:16px auto 8px;padding:14px 16px 16px;border-radius:22px;background:linear-gradient(160deg,#3a2418,#1d120c);border:2px solid #5a3a26;text-align:center;animation:rowin .25s both}
+.sv-card.mine{border-color:var(--gold2);box-shadow:0 0 24px rgba(246,226,168,.25)}.sv-card small{color:var(--mute)}.sv-card b{display:block;font:900 84px/1.1 var(--fd)}
+.sv-bar{height:8px;border-radius:4px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:6px}.sv-bar i{display:block;height:100%;background:#8dffb8;transform-origin:left;animation:svbar linear both}@keyframes svbar{to{transform:scaleX(0);background:#ff6b5a}}
+.sv-last{text-align:center;font-size:14px;min-height:20px;color:var(--mute)}.sv-last.ok{color:#9fe0b4}.sv-last.no{color:#ff9a8a;font-weight:700}
+/* 大转盘 */
+.wh-wrap{position:relative;width:290px;height:290px;margin:26px auto 14px}.wh-ptr{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:30px;color:var(--gold2);z-index:3;filter:drop-shadow(0 2px 2px #000)}
+.wh{position:absolute;inset:0;border-radius:50%;border:6px solid #f6e2a8;box-shadow:0 0 0 4px #8a6a34,0 14px 40px rgba(0,0,0,.5)}
+.wh span{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;align-items:center;justify-content:center}.wh span b{white-space:nowrap;font:800 13px var(--fb);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.wh>i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#f6e2a8;border:4px solid #8a6a34}
+.wh-res{max-width:400px;margin:0 auto;padding:12px 16px;border-radius:18px;background:rgba(246,226,168,.1);border:1px solid var(--gold3);text-align:center}.wh-res small{color:var(--mute)}.wh-res b{display:block;font:900 30px var(--fd);color:var(--gold2)}.wh-res p{margin:6px 0 0;font-size:16px}
+/* UNO */
+.un-c{position:relative;flex:none;width:58px;height:86px;border-radius:10px;border:3px solid #fff;color:#fff;font:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.4);padding:0;transition:transform .12s}
+.un-c b{font:900 26px var(--fd);text-shadow:0 2px 0 rgba(0,0,0,.35);background:rgba(255,255,255,.16);width:42px;height:60px;border-radius:50%/42%;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg)}
+.un-c i{position:absolute;font:800 11px var(--fb);font-style:normal;left:4px;top:2px}.un-c i:last-child{left:auto;top:auto;right:4px;bottom:2px;transform:rotate(180deg)}
+.c-r{background:#e5483b}.c-y{background:#e8b020}.c-g{background:#3cb562}.c-b{background:#2f7fe0}.un-c.c-w{background:conic-gradient(#e5483b 0 25%,#e8b020 0 50%,#3cb562 0 75%,#2f7fe0 0);}.un-c.c-w b{background:#1a1a1a}
+.un-hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:540px;margin:10px auto 0;padding-top:12px}
+.un-hand .un-c{opacity:.55}.un-hand .un-c.ok{opacity:1;transform:translateY(-10px);box-shadow:0 0 14px rgba(255,255,255,.55),0 3px 0 rgba(0,0,0,.4)}.un-hand .un-c.sel{transform:translateY(-18px) scale(1.06)}
+.un-mid{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px auto;padding:16px;border-radius:24px;max-width:340px;background:rgba(255,255,255,.04)!important;border:3px solid;transition:border-color .3s}
+.un-mid.c-r{border-color:#e5483b}.un-mid.c-y{border-color:#e8b020}.un-mid.c-g{border-color:#3cb562}.un-mid.c-b{border-color:#2f7fe0}
+.un-c.top{width:84px;height:124px}.un-c.top b{font-size:40px;width:60px;height:88px}.un-c.top:disabled{opacity:1}
+.un-deck{font-size:56px;line-height:1;text-align:center;opacity:.8}.un-deck small{display:block;font-size:12px;color:var(--mute)}
+.un-col{text-align:center}.un-col span{font-size:30px;display:block}.un-col b{font-size:14px}
+.un-n.one{color:#ff6b5a;font-weight:900}.un-last{min-height:18px}
+.un-pick{max-width:340px;margin:6px auto;text-align:center}.un-pick div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}.un-pick button{height:48px;border-radius:12px;border:2px solid #fff;color:#fff;font:800 16px var(--fb)}
+/* 蛇梯棋 */
+.ld-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,430px);aspect-ratio:1;margin:6px auto;border-radius:14px;overflow:hidden;border:3px solid #6b4a1e}
+.ld-c{display:flex;align-items:flex-start;justify-content:flex-start;padding:2px 4px;font:700 10px var(--fb);color:rgba(0,0,0,.45);background:#f2e3c0}.ld-c.a{background:#e3cd9c}.ld-c.up{background:#c9e8b0}.ld-c.dn{background:#f2c0b6}
+.ld-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ld-t{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:var(--c);border:2px solid #fff;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font:900 11px var(--fb);color:#111;box-shadow:0 2px 4px rgba(0,0,0,.5);z-index:2}.ld-t.cur{box-shadow:0 0 0 3px var(--gold2),0 2px 6px rgba(0,0,0,.5);z-index:3}
+.ld-info{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0}.ld-info p{margin:0;font-size:14px}
+.ld-die{font-size:54px;line-height:1}.ld-die.roll{animation:lddie .5s both}@keyframes lddie{0%{transform:rotate(-200deg) scale(.4)}60%{transform:rotate(20deg) scale(1.2)}}
+/* 你比我猜 / 两真一假 / Emoji / 猜数字 */
+.cd-card{max-width:420px;margin:26px auto;padding:26px 18px;border-radius:24px;background:linear-gradient(160deg,#4a1a36,#1d0c16);border:2px solid #8a3a66;text-align:center}.cd-card small{color:#e8b0cf}.cd-card b{display:block;font:900 34px/1.3 var(--fd);margin:6px 0}.cd-card.word b{font-size:54px}.cd-card p{margin:6px 0 0;color:var(--mute)}
+.t2-in{max-width:460px;margin:10px auto;display:flex;flex-direction:column;gap:8px}.t2-r{display:flex;gap:8px}.t2-r input{flex:1;min-width:0}
+.t2-m{flex:none;width:68px;border-radius:12px;border:2px solid #3a8a5a;background:rgba(99,208,143,.12);color:#8dffb8;font:800 14px var(--fb)}.t2-r.lie .t2-m{border-color:#f0685c;background:rgba(240,104,92,.18);color:#ff9a8a}
+.t2-s{display:block;width:100%;max-width:460px;margin:8px auto;padding:14px;border-radius:16px;border:2px solid var(--line);background:#17120f;color:var(--ink);font:inherit;text-align:left;animation:rowin .3s both;animation-delay:calc(var(--i) * 120ms)}
+.t2-s b{font-size:17px}.t2-s span{display:block;margin-top:6px;font-size:13px}.t2-s.can:active{transform:scale(.98)}.t2-s.on{border-color:var(--gold2)}.t2-s.lie{border-color:#f0685c;background:rgba(240,104,92,.16)}.t2-s.true{opacity:.75}
+.em-q{font-size:64px;text-align:center;margin:22px 0 6px;letter-spacing:6px}.em-hint{text-align:center;color:var(--gold2);min-height:20px}.em-got{color:#8dffb8;font-weight:800;font-size:17px}
+.em-ans{text-align:center;font:900 36px var(--fd);color:var(--gold2);margin:4px 0 12px}
+.gn-q{max-width:440px;margin:26px auto 16px;padding:22px 16px;border-radius:22px;background:linear-gradient(160deg,#12305a,#0a1526);border:2px solid #2a5a9a;text-align:center}.gn-q b{display:block;font:800 23px/1.4 var(--fd)}.gn-q small{color:#9ec5f5}
+.gn-a{text-align:center;margin:10px 0;font-size:18px}.gn-a small{display:block;color:var(--mute)}.gn-a b{font:900 44px var(--fd);color:var(--gold2)}
+.gn-list{max-width:480px;margin:0 auto 10px}.gn-r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;font-size:14px;animation:rowin .3s both;animation-delay:calc(var(--i) * 140ms)}.gn-r.me{background:rgba(246,226,168,.1)}
+.gn-r>span{width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gn-bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08);position:relative}.gn-bar i{display:block;height:100%;border-radius:5px;background:#4a9af0}.gn-bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold2)}
+.gn-r b{width:56px;text-align:right}.gn-r em{width:26px;font-style:normal;color:var(--up);font-weight:800}
+.un-hand .un-c{opacity:1}.un-hand.myturn .un-c:not(.ok){opacity:.45;filter:saturate(.7)}
+.un-deck{font-size:12px;opacity:1}.un-deck i{display:block;width:58px;height:86px;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#1a1a1a 0 6px,#2c2c2c 6px 12px);box-shadow:3px 3px 0 #555,6px 6px 0 #333;margin:0 auto 8px}
+.ch-msg.grab{animation:chpulse .3s infinite alternate}
+.si-set{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 13px var(--fb)}
+.si-set i{font-style:normal;color:var(--gold2);font-size:12px}.si-set.open{border-color:var(--gold3)}.si-body{animation:rowin .2s both}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -1388,7 +1498,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   let netMsg = '';
   let ui = {};           // 只在自己手机的画面状态
   // 超级管理：收起来的游戏（大家都看不到）+ feedback。密码存在自己手机，对不对由 Supabase 决定
-  const admin = { hidden: [], pw: '', fb: null, ok: false }; // ok = 这支手机打对过超级密码
+  const admin = { hidden: [], feat: null, pw: '', fb: null, ok: false }; // ok = 这支手机打对过超级密码
   try { admin.pw = localStorage.getItem('jkp_pw') || ''; } catch {}
   async function adminPw() {
     const ok = async pw => { try { const { data } = await sb.rpc('party_super', { pw }); return data === true; } catch { return false; } };
@@ -1397,7 +1507,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (!(await ok(pw))) { fx.toast('密码不对'); sfx.err(); return false; }
     admin.pw = pw; admin.ok = true; try { localStorage.setItem('jkp_pw', pw); } catch {} render(true); return true;
   }
-  async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); for (const r of data || []) if (r.k === 'hidden') admin.hidden = (r.v && r.v.list) || []; } catch {} }
+  async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); for (const r of data || []) { if (r.k === 'hidden') admin.hidden = (r.v && r.v.list) || []; if (r.k === 'featured') admin.feat = (r.v && r.v.list) || null; } } catch {} }
   async function adminLoadFb() { try { const { data } = await sb.rpc('party_feedback_list', { pw: admin.pw }); admin.fb = data || []; } catch { admin.fb = []; } render(true); }
   if (sb) { adminLoadCfg(); setInterval(adminLoadCfg, 60000); if (admin.pw) sb.rpc('party_super', { pw: admin.pw }).then(({ data }) => { admin.ok = data === true; if (admin.ok) render(true); }, () => {}); } // 记住的密码还对不对
 
@@ -1431,7 +1541,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       <header class="hero">
         <div class="seal">派对</div>
         <h1>朋友局</h1>
-        <p>进大厅，看谁在线，直接开玩。<br>${games.length} 个游戏，最多 ${MAX} 个人一起玩。</p>
+        <p>进大厅，看谁在线，直接开玩。</p><div class="herostat"><span><b>${games.length}</b> 个游戏</span><span><b>${MAX}</b> 人一起</span><span><b>0</b> 下载</span></div>
       </header>
       ${room ? `<section class="panel invite">
           <div class="inv-t">朋友叫你进房间</div><div class="inv-code">${esc(room)}</div>
@@ -1457,8 +1567,9 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
           <div class="row2"><button class="btn" id="login">登入</button><button class="btn" id="register">注册</button></div>
           <button class="link" id="boardBtn">🏆 先看排行榜</button>
         </section>`}
-      <section class="shelf"><div class="lbl">里面有什么游戏</div>
-        <div class="shelfrow">${games.map(g => `<div class="chipg" style="--gc:${g.color}"><span>${g.icon}</span>${g.name}</div>`).join('')}</div>
+      <section class="shelf"><div class="lbl">⭐ 大家最爱玩</div>
+        <div class="shelfgrid">${featList().slice(0, 12).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><div><b>${g.name}</b><small>${g.sub}</small></div></div>`; }).join('')}</div>
+        <details class="shelfmore"><summary>全部 ${games.length} 个游戏</summary><div class="shelfrow">${games.map(g => `<div class="chipg" style="--gc:${g.color}"><span>${g.icon}</span>${g.name}</div>`).join('')}</div></details>
       </section>
       <p class="tiny">仅供娱乐，请理性游戏</p>`;
     const name = () => {
@@ -1641,7 +1752,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function fastSend(payload) { try { if (fast.conn && fast.conn.open) fast.conn.send(payload); } catch {} bcast(payload); }
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
-  const NET_BUDGET = 70, POS_T = new Set(['su', 'ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm']);
+  const NET_BUDGET = 70, POS_T = new Set(['su', 'ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az']);
   let outQ = [], outAt = 0, outTimer = null;
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
@@ -1767,7 +1878,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
     optToggle(game, k, id) { save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (m[id]) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
-      const keys = Object.keys(GAMES).filter(k => S.players.length >= GAMES[k].min && !admin.hidden.includes(k));
+      const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
       const g = keys[Math.floor(Math.random() * keys.length)];
       save(st => { st.game = g; st.pick = { game: g, n: (st.pick ? st.pick.n : 0) + 1 }; });
     },
@@ -1779,6 +1890,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
         const ids = st.players.map(p => p.id).filter(isOn).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1;
+        st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
         const m = st.match; if (m && m.game === st.game) { if (m.done) Object.assign(m, { round: 0, score: {}, done: false, last: null }); m.round++; }
         st.g = G2.start(st, ids);
         if (G2.chips) st.g.chips0 = Object.fromEntries(st.players.map(p => [p.id, p.chips]));
@@ -1816,11 +1928,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       save(st => { st.hostId = me.id; st.hostReq = null; }); sfx.big(); fx.toast('🔑 你现在是房主');
     },
     async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render(true); adminLoadFb(); },
-    async setHidden(k, hide) {
-      const list = new Set(admin.hidden); hide ? list.add(k) : list.delete(k);
-      const { data } = await sb.rpc('party_admin_set', { pw: admin.pw, key: 'hidden', val: { list: [...list] } });
-      if (data !== true) { fx.toast('没有成功，密码可能改了'); return; }
-      admin.hidden = [...list]; render(true); fx.toast(hide ? `${GAMES[k].name} 收起来了` : `${GAMES[k].name} 放回去了`);
+    async setGameState(k) { // 普通 → ⭐ 精选 → 🙈 收起 → 普通
+      const hid = new Set(admin.hidden), ft = new Set(featList(true)), cur = hid.has(k) ? 'h' : ft.has(k) ? 'f' : 'n';
+      hid.delete(k); ft.delete(k); if (cur === 'n') ft.add(k); else if (cur === 'f') hid.add(k);
+      const r1 = await sb.rpc('party_admin_set', { pw: admin.pw, key: 'hidden', val: { list: [...hid] } }), r2 = await sb.rpc('party_admin_set', { pw: admin.pw, key: 'featured', val: { list: [...ft] } });
+      if (r1.data !== true || r2.data !== true) { fx.toast('没有成功，密码可能改了'); return; }
+      admin.hidden = [...hid]; admin.feat = [...ft]; render(true);
     },
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
     async feedback() {
@@ -8210,6 +8323,893 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     },
   };
 
+  // ═════════ 小游戏引擎（一玩就会的手速小游戏共用）═════════
+  // 每个人在自己手机玩同一个关卡（同一个 seed），分数每半秒广播一次，右上角看得到大家的分数。
+  // 结束时每个人把成绩交给房主，房主写进房间。电脑的分数大家用同一条公式算，不用传。
+  let az = null;
+  function azStop() { if (az) { cancelAnimationFrame(az.raf); window.removeEventListener('keydown', az.kd); window.removeEventListener('keyup', az.ku); az = null; } }
+  const azSkill = (g, id) => 0.45 + rng32(g.seed + g.ids.indexOf(id) * 7919 + 13)() * 0.5;
+  function azBot(spec, g, id, t) {
+    const k = azSkill(g, id), lim = spec.dur || spec.cap || 90, dieAt = spec.dur ? 1e9 : Math.min(lim, 10 + k * 45), tt = Math.max(0, Math.min(t, dieAt, lim));
+    const r = spec.bot ? spec.bot(k, tt, g) : { sc: Math.floor(k * (spec.botRate || 1) * tt) };
+    return { sc: r.sc, p: r.p || 0, d: r.done || t >= dieAt ? 1 : 0 };
+  }
+  const azPop = (x, y, w, col = '#fff', big) => { if (az) az.pops.push({ x, y, w, col, t: 0, big }); };
+  const azBurst = (x, y, col, n = 10, sp = 170) => { if (!az) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.3 + Math.random() * 0.7); az.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.35 + Math.random() * 0.4, col, r: 2 + Math.random() * 3.5 }); } if (az.parts.length > 260) az.parts.splice(0, az.parts.length - 260); };
+  const azShake = (a = 8) => { if (az) az.shake = Math.max(az.shake, a); };
+  const azE = (ctx, e, x, y, size, rot = 0, flip) => { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1); ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, 0, 0); ctx.restore(); };
+  const azT = (ctx, w, x, y, font, col = '#fff', align = 'center', stroke = 'rgba(0,0,0,.65)') => { ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; if (stroke) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.strokeText(w, x, y); } ctx.fillStyle = col; ctx.fillText(w, x, y); };
+  const azRR = (ctx, x, y, w, h, r, fill, stroke, lw = 2) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+  const azRank = g => g.ids.slice().sort((a, b) => ((g.res || {})[b] || 0) - ((g.res || {})[a] || 0));
+  const azGoal = (spec, g) => Math.round(spec.goal(g));
+
+  function azSetup(V, key, spec) {
+    const g = V.g, K = V.gid + ':' + g.seed;
+    if (az && az.key === K) return az;
+    azStop();
+    const canvas = document.createElement('canvas'), VW = spec.vw || 360, VH = spec.vh || 560;
+    az = { key: K, gk: key, canvas, raf: 0, local: performance.now() + 3400, oth: {}, fin: {}, sent: 0, ended: false, cdn: 4, parts: [], pops: [], shake: 0, VW, VH, mine: g.ids.includes(me.id), inp: { x: VW / 2, y: VH / 2, down: false, taps: [], path: [], keys: {}, kp: [], rel: false } };
+    az.s = Object.assign({ score: 0, dead: false, done: false, over: false }, spec.init({ rnd: rng32(g.seed), g, o: g.o || {}, VW, VH, n: g.ids.length }) || {});
+    const I = az.inp, toV = e => { const r = canvas.getBoundingClientRect(), sc = Math.min(r.width / VW, r.height / VH); return [(e.clientX - r.left - (r.width - VW * sc) / 2) / sc, (e.clientY - r.top - (r.height - VH * sc) / 2) / sc]; };
+    canvas.addEventListener('pointerdown', e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = toV(e); I.x = x; I.y = y; I.down = true; I.pid = e.pointerId; I.taps.push({ x, y }); I.path = [[x, y]]; });
+    canvas.addEventListener('pointermove', e => { if (I.down && e.pointerId !== I.pid) return; const [x, y] = toV(e); I.x = x; I.y = y; if (I.down) I.path.push([x, y]); });
+    const up = e => { if (e.pointerId === I.pid) { I.down = false; I.rel = true; } };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    az.kd = e => { const k = e.key.toLowerCase(); if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (!I.keys[k]) I.kp.push(k); I.keys[k] = true; }; az.ku = e => { I.keys[e.key.toLowerCase()] = false; };
+    window.addEventListener('keydown', az.kd); window.addEventListener('keyup', az.ku);
+    let last = performance.now();
+    const loop = now => {
+      if (!az || az.key !== K) return; az.raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.034, (now - last) / 1000); last = now;
+      const G = S && S.g; if (!G || G.seed !== g.seed) return;
+      try {
+        const s = az.s, t = (now - az.local) / 1000, c = Math.ceil(-t);
+        if (c !== az.cdn && c >= 0 && c <= 3) { az.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
+        const running = t >= 0 && G.ph === 'run';
+        if (running && az.mine && !s.over) {
+          spec.tick(s, dt, I, t);
+          if (s.dead || s.done || (spec.dur && t >= spec.dur) || t >= (spec.cap || 120)) { s.over = true; if (s.dead) { sfx.die(); azShake(12); fx.vib([120, 60, 120]); } else sfx.win(); }
+        }
+        I.taps = []; I.kp = []; I.rel = false; if (I.path.length > 1) I.path = I.path.slice(-1); if (!I.down) I.path = [];
+        if (running && az.mine && now - az.sent > 450) { az.sent = now; bcast({ t: 'az', id: me.id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }); if (s.over) bcast({ t: 'azf', id: me.id, sc: s.score }); }
+        if (role === 'host' && running && !az.ended) azHost(G, spec, t);
+        azDraw(G, spec, now, t, dt);
+      } catch (e) { console.error(e); }
+    };
+    az.raf = requestAnimationFrame(loop);
+    return az;
+  }
+  function azHost(G, spec, t) { // 房主：大家都交成绩了（或者时间到了）就结算
+    const hs = G.ids.filter(id => !isBot(id)), s = az.s, lim = spec.dur || spec.cap || 120;
+    if (az.mine && s.over) az.fin[me.id] = s.score;
+    const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id));
+    if (!((got.length && !waiting.length) || t > lim + 5)) return;
+    az.ended = true;
+    const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; });
+    setTimeout(() => save(st => {
+      const gg = st.g; if (!gg || gg.seed !== G.seed || gg.ph !== 'run') return false;
+      gg.res = res; gg.ph = 'done';
+      if (spec.coop) { gg.tot = Object.values(res).reduce((a, b) => a + b, 0); gg.goal = azGoal(spec, gg); gg.win = gg.tot >= gg.goal; if (gg.win && gg.ids.length > 1) awardTeam(st, gg.ids, 2); }
+      else if (gg.ids.length > 1) award(st, azRank(gg));
+    }), 1000);
+  }
+  function azDraw(G, spec, now, t, dt) {
+    const c = az.canvas, ctx = c.getContext('2d'), Wd = c.clientWidth, Hd = c.clientHeight; if (!Wd || !Hd) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
+    const { VW, VH, s } = az, sc = Math.min(Wd / VW, Hd / VH), ox = (Wd - VW * sc) / 2, oy = (Hd - VH * sc) / 2;
+    az.shake = Math.max(0, az.shake - dt * 40); const sx = (Math.random() - 0.5) * az.shake, sy = (Math.random() - 0.5) * az.shake;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, Wd, Hd);
+    ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
+    const tt = Math.max(0, t), ids = G.ids, lim = spec.dur || spec.cap || 120;
+    const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
+    const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
+    spec.draw(ctx, s, env);
+    for (const p of az.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; az.parts = az.parts.filter(p => p.t < p.life);
+    for (const p of az.pops) { p.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (0.9 - p.t) * 3)); azT(ctx, p.w, p.x, p.y - p.t * 46, `900 ${p.big ? 26 : 17}px sans-serif`, p.col); } ctx.globalAlpha = 1; az.pops = az.pops.filter(p => p.t < 0.9);
+    // 上面：分数、时间、大家的分数
+    const fmt = spec.fmt || (v => String(v));
+    if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#f6e2a8', 'left');
+    if (spec.dur) { const l = Math.max(0, Math.ceil(spec.dur - tt)); azT(ctx, `⏱ ${l}`, VW / 2, 22, '800 16px sans-serif', l <= 5 ? '#ff6b5a' : '#fff'); }
+    if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
+    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#f6e2a8' : '#e6e6e6', 'right'));
+    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px serif', '#f6e2a8'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
+    else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px serif', '#f6e2a8'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
+    ctx.restore();
+  }
+  function azDef(key, spec) {
+    GAMES[key] = {
+      spec, icon: spec.icon, name: spec.name, sub: spec.sub, how: spec.how, tags: spec.tags, color: spec.color, min: spec.min || 1, max: 12, chips: false, full: true, fresh: true,
+      defaults: spec.defaults, settings: spec.settings,
+      start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'run', res: {}, o: spec.defaults ? gopt(st, key) : {}, n: ids.length }; },
+      view(st) { return st.g; },
+      stop() { if (az && az.gk === key) azStop(); },
+      onMsg(m) { if (!az || az.gk !== key) return; if (m.t === 'az' && m.id !== me.id) az.oth[m.id] = m; if (m.t === 'azf' && role === 'host' && az.fin[m.id] == null) az.fin[m.id] = m.sc; },
+      render(V) {
+        const g = V.g, done = g.ph === 'done', rank = azRank(g), fmt = spec.fmt || (v => v + (spec.unit || ' 分'));
+        const end = done ? `<div class="endcard"><h3>${spec.coop ? (g.win ? '🎉 全队过关！' : '😵 差一点点') : `${spec.icon} ${spec.name}`}</h3><div class="sub">${spec.coop ? `全队 ${fmt(g.tot)} / 目标 ${fmt(g.goal)}` : spec.endSub || '分数最高的人赢'}</div>
+          ${rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${spec.coop ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${fmt(g.res[id] || 0)}</b></div>`).join('')}
+          <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="azAgain">再来一局</button><button class="btn" id="azLobby">回大厅换游戏</button>` : '<div class="wait">等房主开下一局</div>'}</div>` : '';
+        return {
+          html: `<div class="cv" id="azcv">${end}</div>`,
+          bind() {
+            const a = azSetup(V, key, spec), cv = $('#azcv'); if (cv) cv.insertBefore(a.canvas, cv.firstChild);
+            on('azAgain', lobby.start); on('azLobby', lobby.toLobby);
+            if (done && fx.once('azdone:' + a.key)) { if (spec.coop ? g.win : rank[0] === V.you && g.ids.length > 1) { sfx.big(); fx.confetti(); } else sfx.win(); }
+          },
+        };
+      },
+    };
+  }
+
+  // ───────── 🍉 切水果 ─────────
+  azDef('fruit', {
+    icon: '🍉', name: '切水果', sub: '手指划过去切，别切到炸弹', how: '水果从下面飞上来，手指划过去就切开，一刀切越多越高分。切到炸弹 💣 扣 5 分。45 秒内看谁切最多。', tags: ['动作', '小游戏', '对战'], color: '#e84d5b', dur: 45, botRate: 1.1,
+    tip: ['手指划过水果就切开', '一刀切 3 个以上有加分，💣 不要碰'],
+    init: ({ rnd }) => ({ rnd, items: [], next: 0.6, trail: [], cut: 0, cutT: 0 }),
+    tick(s, dt, I, t) {
+      const F = ['🍉', '🍎', '🍊', '🍍', '🥝', '🍑', '🥭', '🍓', '🥥'], C = { '🍉': '#ff5a6a', '🍎': '#ff4a4a', '🍊': '#ffa53c', '🍍': '#ffd84a', '🥝': '#9ad84a', '🍑': '#ffb09a', '🥭': '#ffb53c', '🍓': '#ff4a6a', '🥥': '#f5f0e6' };
+      if (t >= s.next) { s.next = t + Math.max(0.45, 1.05 - t * 0.012); const n = 1 + Math.floor(s.rnd() * (t > 20 ? 4 : 3)); for (let i = 0; i < n; i++) { const bomb = s.rnd() < 0.13, x = 50 + s.rnd() * 260; s.items.push({ e: bomb ? '💣' : F[Math.floor(s.rnd() * F.length)], bomb, x, y: 590, vx: (180 - x) * (0.4 + s.rnd() * 0.5), vy: -(610 + s.rnd() * 150), r: 0, vr: (s.rnd() - 0.5) * 6, c: C }); } }
+      for (const f of s.items) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 620 * dt; f.r += f.vr * dt; }
+      if (I.down && I.path.length > 1) { const [[x0, y0], [x1, y1]] = [I.path[0], I.path[I.path.length - 1]]; s.trail.push([x1, y1, t]);
+        for (const f of s.items) { if (f.hit) continue; const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, k = clamp(((f.x - x0) * dx + (f.y - y0) * dy) / L, 0, 1); if (Math.hypot(f.x - x0 - dx * k, f.y - y0 - dy * k) < 30) { f.hit = true;
+          if (f.bomb) { s.score = Math.max(0, s.score - 5); azPop(f.x, f.y, '-5 💥', '#ff6b5a', 1); azBurst(f.x, f.y, '#ffb03c', 26, 300); azShake(14); sfx.boom(); fx.vib(120); }
+          else { s.cut = t - s.cutT < 0.35 ? s.cut + 1 : 1; s.cutT = t; const add = s.cut >= 3 ? 2 : 1; s.score += add; azPop(f.x, f.y, s.cut >= 3 ? `连切 ×${s.cut}  +${add}` : '+1', s.cut >= 3 ? '#ffd84a' : '#fff'); azBurst(f.x, f.y, f.c[f.e] || '#fff', 12); sfx.pop(); } } } }
+      s.trail = s.trail.filter(p => t - p[2] < 0.18); s.items = s.items.filter(f => !f.hit && f.y < 620);
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#3b2416'); g.addColorStop(1, '#1d120b'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 2; for (let y = 40; y < 560; y += 70) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(360, y); ctx.stroke(); }
+      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 52, f.r);
+      if (s.trail.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < s.trail.length; i++) { ctx.strokeStyle = `rgba(255,255,255,${i / s.trail.length})`; ctx.lineWidth = 2 + (i / s.trail.length) * 7; ctx.beginPath(); ctx.moveTo(s.trail[i - 1][0], s.trail[i - 1][1]); ctx.lineTo(s.trail[i][0], s.trail[i][1]); ctx.stroke(); } }
+    },
+  });
+
+  // ───────── 🏗️ 叠高楼 ─────────
+  azDef('stack', {
+    icon: '🏗️', name: '叠高楼', sub: '看准了点一下，叠越高越好', how: '方块左右移动，点一下就放下去。没对准的部分会被切掉，方块越来越小；完全没叠到就结束。对得很准有奖励，方块会变回大一点。看谁叠最高。', tags: ['动作', '小游戏', '对战'], color: '#4aa3df', cap: 90, botRate: 0.75, unit: ' 层',
+    tip: ['方块移到正上方就点一下', '对得准 = 完美，方块变大'],
+    fmt: v => v + ' 层',
+    init: () => ({ blocks: [{ x: 110, w: 140 }], cur: { x: 0, w: 140, dir: 1 }, cam: 0, falls: [], perfect: 0 }),
+    tick(s, dt, I, t) {
+      const c = s.cur, top = s.blocks[s.blocks.length - 1], sp = 150 + Math.min(260, s.score * 9);
+      c.x += c.dir * sp * dt; if (c.x < -20) { c.x = -20; c.dir = 1; } if (c.x + c.w > 380) { c.x = 380 - c.w; c.dir = -1; }
+      if (I.taps.length || I.kp.includes(' ')) {
+        const l = Math.max(c.x, top.x), r = Math.min(c.x + c.w, top.x + top.w), w = r - l;
+        if (w <= 0) { s.dead = true; s.falls.push({ x: c.x, w: c.w, y: 0, vy: 0, lv: s.blocks.length }); return; }
+        const perf = Math.abs(c.x - top.x) < 5; let nb = { x: l, w };
+        if (perf) { s.perfect++; nb = { x: top.x, w: Math.min(140, top.w + (s.perfect >= 2 ? 8 : 0)) }; azPop(180, 150, s.perfect >= 2 ? `完美 ×${s.perfect}！` : '完美！', '#ffd84a', 1); sfx.ok(); azBurst(nb.x + nb.w / 2, 190, '#ffd84a', 14); }
+        else { s.perfect = 0; s.falls.push(c.x < top.x ? { x: c.x, w: top.x - c.x, y: 0, vy: 0, lv: s.blocks.length } : { x: r, w: c.x + c.w - r, y: 0, vy: 0, lv: s.blocks.length }); sfx.tap(); }
+        s.blocks.push(nb); s.score = s.blocks.length - 1; fx.vib(15);
+        s.cur = { x: s.score % 2 ? 380 - nb.w : -20, w: nb.w, dir: s.score % 2 ? -1 : 1 };
+      }
+      s.cam += (Math.max(0, s.blocks.length - 6) * 30 - s.cam) * Math.min(1, dt * 6);
+      for (const f of s.falls) { f.vy += 900 * dt; f.y += f.vy * dt; } s.falls = s.falls.filter(f => f.y < 700);
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560), h0 = (200 + s.score * 4) % 360; g.addColorStop(0, `hsl(${h0},45%,22%)`); g.addColorStop(1, `hsl(${(h0 + 40) % 360},50%,10%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      const Y = lv => 470 - lv * 30 + s.cam, col = lv => `hsl(${(lv * 14 + 190) % 360},70%,58%)`;
+      s.blocks.forEach((b, i) => { if (Y(i) > 600) return; azRR(ctx, b.x, Y(i), b.w, 28, 5, col(i)); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(b.x + 3, Y(i) + 3, b.w - 6, 5); });
+      for (const f of s.falls) { ctx.globalAlpha = 0.7; azRR(ctx, f.x, Y(f.lv) + f.y, f.w, 28, 5, col(f.lv)); ctx.globalAlpha = 1; }
+      if (!s.dead) { const c = s.cur, lv = s.blocks.length; azRR(ctx, c.x, Y(lv) - 14, c.w, 28, 5, col(lv), '#fff'); }
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(0, 498 + s.cam, 360, 80);
+    },
+  });
+
+  // ───────── 🧧 接红包 ─────────
+  azDef('catch', {
+    icon: '🧧', name: '接红包', sub: '拖着篮子接红包，躲炸弹', how: '手指左右拖动篮子。接到 🧧 +1、🍊 +1、💰 +3；接到 💣 扣 3 分还会晕一下。越后面掉越快。40 秒看谁接最多。', tags: ['动作', '小游戏', '对战'], color: '#d2443a', dur: 40, botRate: 1.5,
+    tip: ['手指按着左右拖篮子', '🧧 🍊 💰 要接，💣 要躲'],
+    init: ({ rnd }) => ({ rnd, bx: 180, items: [], next: 0.4, stun: 0 }),
+    tick(s, dt, I, t) {
+      s.stun = Math.max(0, s.stun - dt);
+      if (!s.stun) { if (I.down) s.bx += (clamp(I.x, 36, 324) - s.bx) * Math.min(1, dt * 22); s.bx = clamp(s.bx + ((I.keys.arrowright || I.keys.d ? 1 : 0) - (I.keys.arrowleft || I.keys.a ? 1 : 0)) * 420 * dt, 36, 324); }
+      if (t >= s.next) { s.next = t + Math.max(0.2, 0.62 - t * 0.011); const r = s.rnd(), e = r < 0.17 ? '💣' : r < 0.25 ? '💰' : r < 0.6 ? '🧧' : '🍊'; s.items.push({ e, x: 30 + s.rnd() * 300, y: -30, vy: 190 + t * 6 + s.rnd() * 80, r: (s.rnd() - 0.5) * 0.6 }); }
+      for (const f of s.items) { f.y += f.vy * dt; if (!f.got && f.y > 468 && f.y < 512 && Math.abs(f.x - s.bx) < 44) { f.got = true;
+        if (f.e === '💣') { s.score = Math.max(0, s.score - 3); s.stun = 0.7; azPop(f.x, 450, '-3', '#ff6b5a', 1); azBurst(f.x, 480, '#ffb03c', 22, 260); azShake(12); sfx.boom(); fx.vib(100); }
+        else { const add = f.e === '💰' ? 3 : 1; s.score += add; azPop(f.x, 450, '+' + add, add > 1 ? '#ffd84a' : '#fff', add > 1); azBurst(f.x, 480, f.e === '🍊' ? '#ffa53c' : '#ff5a4a', 8); sfx.pop(); } } }
+      s.items = s.items.filter(f => !f.got && f.y < 600);
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#5a1512'); g.addColorStop(1, '#22090a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      for (let i = 0; i < 7; i++) azE(ctx, '🏮', 30 + i * 50, 74 + Math.sin(env.now / 600 + i) * 4, 26);
+      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 40, f.r);
+      azE(ctx, s.stun ? '😵' : '🧺', s.bx, 496, 66, s.stun ? Math.sin(env.now / 40) * 0.2 : 0);
+      ctx.fillStyle = '#3a0e0c'; ctx.fillRect(0, 530, 360, 30);
+    },
+  });
+
+  // ───────── 🎹 别踩白块 ─────────
+  azDef('tiles', {
+    icon: '🎹', name: '别踩白块', sub: '只踩黑色的，越来越快', how: '黑色方块一直往下掉，每个都要点到。点到白色的、或者漏掉一个黑色的就结束。越后面越快，看谁点最多。电脑可以用 D F J K。', tags: ['动作', '小游戏', '对战'], color: '#555b66', cap: 75, botRate: 2.6, unit: ' 块',
+    tip: ['只点黑色的方块', '点到白色 / 漏掉一个 = 结束'], fmt: v => v + ' 块',
+    init: ({ rnd }) => ({ rnd, rows: [], off: 0, n: 0, bad: null }),
+    tick(s, dt, I, t) {
+      const H = 130, sp = 230 + t * 11; s.off += sp * dt;
+      while (s.n * H - s.off < 0) s.rows.push({ i: s.n++, c: Math.floor(s.rnd() * 4), hit: false });
+      const Y = r => s.off - r.i * H - H; // 这一排的上面那条边
+      const taps = I.taps.map(p => ({ col: Math.floor(clamp(p.x, 0, 359) / 90), y: p.y }));
+      for (const k of I.kp) { const col = 'dfjk'.indexOf(k); if (col >= 0) { const low = s.rows.find(r => !r.hit); taps.push({ col, y: low ? Y(low) + H / 2 : 0 }); } }
+      for (const tp of taps) { const r = s.rows.find(r => tp.y >= Y(r) - 14 && tp.y < Y(r) + H + 14 && !r.hit && r.c === tp.col) || s.rows.find(r => tp.y >= Y(r) && tp.y < Y(r) + H);
+        if (r && r.c === tp.col && !r.hit) { r.hit = true; s.score++; sfx.tap(); fx.vib(8); azBurst(tp.col * 90 + 45, Y(r) + H / 2, '#8fd3ff', 6, 120); }
+        else if (r && r.c !== tp.col) { s.bad = { col: tp.col, i: r.i }; s.dead = true; return; } }
+      for (const r of s.rows) if (!r.hit && Y(r) > 560) { s.bad = { col: r.c, i: r.i }; s.dead = true; s.off -= 120; return; }
+      s.rows = s.rows.filter(r => Y(r) < 600);
+    },
+    draw(ctx, s, env) {
+      const H = 130; ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, 0, 360, 560);
+      for (const r of s.rows) { const y = s.off - r.i * H - H; ctx.fillStyle = r.hit ? '#b9c2cc' : '#14161a'; azRR(ctx, r.c * 90 + 2, y + 2, 86, H - 4, 8, ctx.fillStyle); if (s.bad && s.bad.i === r.i) azRR(ctx, s.bad.col * 90 + 2, y + 2, 86, H - 4, 8, '#e5483b'); }
+      ctx.strokeStyle = '#d6d0c4'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * 90, 0); ctx.lineTo(i * 90, 560); ctx.stroke(); }
+    },
+  });
+
+  // ───────── 🦖 小恐龙快跑 ─────────
+  azDef('dino', {
+    icon: '🦖', name: '小恐龙快跑', sub: '点一下跳，可以二段跳', how: '恐龙自己跑，点一下跳过仙人掌 🌵，在空中可以再跳一次。飞鸟 🦅 飞得低就跳过去，飞得高就不要跳。撞到就结束，越跑越快，看谁跑最远。', tags: ['动作', '小游戏', '对战'], color: '#6aa84f', cap: 90, botRate: 9, unit: ' 米',
+    tip: ['点一下 = 跳，空中再点 = 二段跳', '🌵 跳过去，高的 🦅 不要跳'], fmt: v => v + ' 米',
+    init: ({ rnd }) => ({ rnd, y: 0, vy: 0, jumps: 0, obs: [], next: 1.2, dist: 0, leg: 0 }),
+    tick(s, dt, I, t) {
+      const sp = 250 + Math.min(330, t * 7); s.dist += sp * dt; s.score = Math.floor(s.dist / 25); s.leg += dt * sp / 30;
+      if ((I.taps.length || I.kp.includes(' ') || I.kp.includes('arrowup')) && s.jumps < 2) { s.vy = s.jumps ? 520 : 600; s.jumps++; sfx.tap(); azBurst(70, 400 - s.y, '#d9c7a0', 5, 80); }
+      s.vy -= 1700 * dt; s.y = Math.max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; s.jumps = 0; }
+      if (t >= s.next) { s.next = t + Math.max(0.75, 1.5 - t * 0.012) + s.rnd() * 0.7; const r = s.rnd(); s.obs.push(r < 0.62 ? { e: '🌵', x: 400, h: 0, w: 22, t: 44 } : r < 0.82 ? { e: '🌵', x: 400, h: 0, w: 40, t: 44, two: 1 } : r < 0.92 ? { e: '🦅', x: 400, h: 12, w: 26, t: 34 } : { e: '🦅', x: 400, h: 92, w: 26, t: 34 }); }
+      for (const o of s.obs) { o.x -= sp * dt; if (Math.abs(o.x - 70) < o.w / 2 + 14 && s.y < o.h + o.t - 6 && s.y + 44 > o.h + 6) { s.dead = true; azBurst(70, 380 - s.y, '#ff6b5a', 20, 260); } }
+      s.obs = s.obs.filter(o => o.x > -50);
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#8fd3ff'); g.addColorStop(1, '#e8f6ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      azE(ctx, '☀️', 300, 110, 46); for (let i = 0; i < 4; i++) azE(ctx, '☁️', ((i * 130 - s.dist * 0.08) % 520 + 520) % 520 - 60, 130 + (i % 2) * 46, 40);
+      ctx.fillStyle = '#b9dca0'; for (let i = 0; i < 5; i++) { const x = ((i * 120 - s.dist * 0.25) % 600 + 600) % 600 - 120; ctx.beginPath(); ctx.arc(x, 420, 90, Math.PI, 0); ctx.fill(); }
+      ctx.fillStyle = '#d9b77a'; ctx.fillRect(0, 420, 360, 140); ctx.fillStyle = '#b89355'; for (let i = 0; i < 9; i++) ctx.fillRect(((i * 50 - s.dist) % 450 + 450) % 450 - 40, 436 + (i % 3) * 22, 22, 4);
+      for (const o of s.obs) { azE(ctx, o.e, o.x, 420 - o.h - o.t / 2 + 2, o.t + 6, 0, o.e === '🦅'); if (o.two) azE(ctx, '🌵', o.x + 18, 400, 40); }
+      azE(ctx, s.dead ? '😵' : '🦖', 70, 396 - s.y + (s.y ? 0 : Math.sin(s.leg) * 2), 50, s.y ? -0.2 : 0, true);
+    },
+  });
+
+  // ───────── ⛏️ 黄金矿工 ─────────
+  azDef('miner', {
+    icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。抓到的东西越重拉越慢：大金块 5 分、小金块 2 分、钻石 💎 8 分（很轻）、石头 🪨 1 分（很重，浪费时间）、礼物 🎁 随机。45 秒看谁抓最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.85,
+    tip: ['钩子指着金子的时候点一下', '💎 最值钱，🪨 浪费时间'],
+    init: ({ rnd }) => { const s = { rnd, ang: 0, at: 0, len: 40, st: 'swing', got: null, items: [] }; s.fill = () => { for (let i = 0; i < 9; i++) { const r = rnd(), k = r < 0.3 ? ['🟡', 5, 22, 0.35] : r < 0.6 ? ['🟡', 2, 13, 0.75] : r < 0.75 ? ['💎', 8, 13, 1.1] : r < 0.93 ? ['🪨', 1, 20, 0.28] : ['🎁', 0, 15, 0.8]; s.items.push({ e: k[0], v: k[1], r: k[2], sp: k[3], x: 30 + rnd() * 300, y: 200 + rnd() * 320 }); } }; s.fill(); return s; },
+    tick(s, dt, I, t) {
+      const ox = 180, oy = 96;
+      if (s.st === 'swing') { s.at += dt; s.ang = Math.sin(s.at * 1.9) * 1.2; if (I.taps.length || I.kp.includes(' ')) { s.st = 'out'; sfx.whoosh(); } }
+      else if (s.st === 'out') { s.len += 520 * dt; const hx = ox + Math.sin(s.ang) * s.len, hy = oy + Math.cos(s.ang) * s.len; const it = s.items.find(i => Math.hypot(i.x - hx, i.y - hy) < i.r + 8); if (it) { s.got = it; s.st = 'back'; sfx.hit(); fx.vib(20); } else if (hx < 0 || hx > 360 || hy > 560) s.st = 'back'; }
+      else { s.len -= 520 * (s.got ? s.got.sp : 1.6) * dt; if (s.got) { s.got.x = ox + Math.sin(s.ang) * (s.len + s.got.r); s.got.y = oy + Math.cos(s.ang) * (s.len + s.got.r); }
+        if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
+    },
+    draw(ctx, s, env) {
+      ctx.fillStyle = '#87c9f0'; ctx.fillRect(0, 0, 360, 110); const g = ctx.createLinearGradient(0, 110, 0, 560); g.addColorStop(0, '#7a4f2a'); g.addColorStop(1, '#3a2412'); ctx.fillStyle = g; ctx.fillRect(0, 110, 360, 450); ctx.fillStyle = '#5c9a3c'; ctx.fillRect(0, 104, 360, 10);
+      for (const i of s.items) { if (i.e === '🟡') { ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(i.x - i.r * 0.3, i.y - i.r * 0.3, i.r * 0.3, 0, 7); ctx.fill(); } else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
+      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
+      azE(ctx, '🪝', hx, hy + 6, 26, -s.ang); azE(ctx, '👷', 180, 78, 44);
+    },
+  });
+
+  // ═════════ 更多小游戏（用 g_akit.js 的引擎）═════════
+  const azRaceFmt = v => (v >= 1000 ? ((100000 - v) / 1000).toFixed(2) + ' 秒' : v + ' 米');
+  function azTrack(ctx, env, myM, e) { // 直的跑道：每个人一条，从下面跑到上面
+    const B = env.board, n = B.length, lw = Math.min(70, 336 / n), x0 = 180 - (lw * n) / 2;
+    ctx.fillStyle = '#b5523a'; ctx.fillRect(x0 - 4, 96, lw * n + 8, 396);
+    B.forEach((b, i) => { const x = x0 + i * lw, mine = b.id === me.id, m = mine ? myM : b.sc >= 1000 ? 100 : b.p || 0;
+      ctx.fillStyle = i % 2 ? '#c8644a' : '#d06e52'; ctx.fillRect(x, 100, lw, 388); if (mine) { ctx.fillStyle = 'rgba(246,226,168,.22)'; ctx.fillRect(x, 100, lw, 388); }
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x, 100, lw, 388);
+      azE(ctx, m >= 100 ? '🏁' : mine ? e : '🏃', x + lw / 2, 470 - clamp(m, 0, 100) * 3.5, Math.min(34, lw * 0.8), 0, false);
+      azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#f6e2a8' : '#fff'); });
+    for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#111' : '#fff'; ctx.fillRect(x0 + (i * lw * n) / 12, 106, (lw * n) / 12 + 1, 8); }
+  }
+
+  // ───────── 👀 眼力王 ─────────
+  azDef('eye', {
+    icon: '👀', name: '眼力王', sub: '找出颜色不一样的那一格', how: '一堆格子里面有一格颜色有一点点不一样，找到就点它。越后面格子越多、颜色越像。点错会卡 0.6 秒。40 秒看谁找到最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, botRate: 0.75, unit: ' 关',
+    tip: ['找出颜色不一样的那一格', '点错会卡一下'], fmt: v => v + ' 关',
+    init: ({ rnd }) => { const s = { rnd, frz: 0, born: 0 }; s.next = t => { const lv = s.score || 0, n = Math.min(7, 2 + Math.floor((lv + 1) / 2)); s.n = n; s.odd = Math.floor(rnd() * n * n); s.h = Math.floor(rnd() * 360); s.d = Math.max(4, 22 - lv * 1.2) * (rnd() < 0.5 ? 1 : -1); s.born = t; }; s.next(0); return s; },
+    tick(s, dt, I, t) {
+      s.frz = Math.max(0, s.frz - dt); if (s.frz) return;
+      for (const p of I.taps) { const cs = 320 / s.n, cx = Math.floor((p.x - 20) / cs), cy = Math.floor((p.y - 140) / cs); if (cx < 0 || cy < 0 || cx >= s.n || cy >= s.n) continue;
+        if (cy * s.n + cx === s.odd) { s.score++; azPop(p.x, p.y - 20, '✓', '#8dffb8', 1); azBurst(p.x, p.y, `hsl(${s.h},70%,60%)`, 12); sfx.ok(); s.next(t); }
+        else { s.frz = 0.6; azShake(8); sfx.err(); fx.vib(40); azPop(p.x, p.y - 20, '✗', '#ff6b5a', 1); } break; }
+    },
+    draw(ctx, s, env) {
+      ctx.fillStyle = '#16121f'; ctx.fillRect(0, 0, 360, 560); azT(ctx, `${s.n} × ${s.n}`, 180, 112, '700 14px sans-serif', '#b9a8d8');
+      const cs = 320 / s.n, k = Math.min(1, (env.t - s.born) * 6 + 0.3);
+      for (let i = 0; i < s.n * s.n; i++) { const x = 20 + (i % s.n) * cs, y = 140 + Math.floor(i / s.n) * cs, g = (cs - 6) * (1 - k) / 2; azRR(ctx, x + 3 + g, y + 3 + g, (cs - 6) * k, (cs - 6) * k, Math.min(14, cs / 5), `hsl(${s.h},62%,${52 + (i === s.odd ? s.d : 0)}%)`); }
+      if (s.frz) { ctx.fillStyle = 'rgba(255,60,60,.18)'; ctx.fillRect(0, 0, 360, 560); }
+    },
+  });
+
+  // ───────── 🏃 百米冲刺 ─────────
+  azDef('sprint', {
+    icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，看谁最快', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
+    tip: ['左、右、左、右 轮流按', '同一边连按会绊倒'],
+    bot: (k, t) => { const v = 4.6 + k * 3.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
+    pub: s => Math.round(s.m),
+    init: () => ({ m: 0, v: 0, side: '', step: 0, trip: 0 }),
+    tick(s, dt, I, t) {
+      const hits = I.taps.map(p => (p.x < 180 ? 'L' : 'R')); for (const k of I.kp) { if (k === 'arrowleft' || k === 'a') hits.push('L'); if (k === 'arrowright' || k === 'd') hits.push('R'); }
+      for (const h of hits) { if (h !== s.side) { s.v = Math.min(13, s.v + 1.45); s.step++; sfx.tap(); fx.vib(6); } else { s.v *= 0.55; s.trip = 0.4; sfx.err(); azPop(180, 300, '绊倒！换脚', '#ff9a7a'); } s.side = h; }
+      s.trip = Math.max(0, s.trip - dt); s.v *= 1 - Math.min(1, 1.5 * dt); s.m += s.v * dt;
+      if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
+    },
+    draw(ctx, s, env) {
+      ctx.fillStyle = '#2f7d3a'; ctx.fillRect(0, 0, 360, 560); azTrack(ctx, env, s.m, s.trip ? '😵' : '🏃');
+      const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
+      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#f6e2a8' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
+      azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
+    },
+  });
+
+  // ───────── 🚦 一二三木头人 ─────────
+  const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
+  const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
+  azDef('redlight', {
+    icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑；她一回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
+    tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米'],
+    bot: (k, t) => { const v = 2.2 + k * 2.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
+    pub: s => Math.round(s.m),
+    init: ({ g }) => ({ sch: rlSched(g.seed), m: 0, frz: 0, st: 'green', k: 0, caught: 0 }),
+    tick(s, dt, I, t) {
+      const [st, k] = rlState(s.sch, t); if (st !== s.st) { if (st === 'red') sfx.err(); if (st === 'green') sfx.go(); } s.st = st; s.k = k;
+      s.frz = Math.max(0, s.frz - dt); const run = (I.down || I.keys[' ']) && !s.frz; s.run = run;
+      if (run) { s.m += 9.5 * dt; if (st === 'red' && k > 0.16) { s.m = Math.max(0, s.m - 25); s.frz = 1.1; s.caught++; azShake(14); azPop(180, 280, '被抓到！-25 米', '#ff6b5a', 1); sfx.boom(); fx.vib([150, 60, 150]); } }
+      if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
+    },
+    draw(ctx, s, env) {
+      const red = s.st === 'red', warn = s.st === 'warn'; ctx.fillStyle = red ? '#5a1616' : '#24563a'; ctx.fillRect(0, 0, 360, 560);
+      azTrack(ctx, env, s.m, s.frz ? '😱' : s.run ? '🏃' : '🧍');
+      azE(ctx, red ? '👀' : warn ? '🫣' : '🙈', 74, 62, 50, warn ? Math.sin(env.now / 30) * 0.2 : 0);
+      const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
+      azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
+      ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#f6e2a8' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
+    },
+  });
+
+  // ───────── 👹 一起打大魔王（合作）─────────
+  azDef('boss', {
+    icon: '👹', name: '一起打大魔王', sub: '全队合作，60 秒内打死它', how: '大魔王会在三条路之间走来走去。点它所在的那条路，你就跳过去打它。地上出现红色警告就快走开，不然被砸到扣一颗心；心没了要躺 3 秒。全队的伤害加起来，60 秒内把血打完就赢。', tags: ['合作', '动作', '小游戏'], color: '#8e44ad', dur: 60, coop: true, botRate: 1.5,
+    goal: g => g.ids.reduce((a, id) => a + (isBot(id) ? 45 : 120), 0),
+    tip: ['点大魔王那条路 = 跳过去打它', '地上变红就快走开！全队一起打'],
+    pub: s => s.lane + 1,
+    init: ({ g }) => ({ r1: rng32(g.seed + 1), r2: rng32(g.seed + 2), lane: 1, bl: 1, bx: 180, mv: 2, sl: 3.2, slam: null, hp: 3, down: 0, inv: 0, hitT: 0 }),
+    tick(s, dt, I, t) {
+      if (t >= s.mv) { s.mv = t + 1.3 + s.r1() * 1.5; s.bl = (s.bl + 1 + Math.floor(s.r1() * 2)) % 3; }
+      s.bx += (60 + s.bl * 120 - s.bx) * Math.min(1, dt * 7);
+      if (!s.slam && t >= s.sl) { const a = s.r2() < 0.7 ? s.bl : Math.floor(s.r2() * 3), ls = [a]; if (t > 30) ls.push((a + 1 + Math.floor(s.r2() * 2)) % 3); s.slam = { ls, at: t + 0.9 }; sfx.tick(); }
+      if (s.slam && t >= s.slam.at) { if (s.slam.ls.includes(s.lane) && !s.down && s.inv <= 0) { s.hp--; s.inv = 1; azShake(14); sfx.boom(); fx.vib(120); azPop(60 + s.lane * 120, 420, '-❤️', '#ff6b5a', 1); if (s.hp <= 0) s.down = 3; } s.slam.ls.forEach(l => azBurst(60 + l * 120, 470, '#ff6b3c', 14, 220)); s.sl = t + Math.max(1.1, 2.3 - t * 0.02) + s.r2() * 0.8; s.slam = null; }
+      s.inv = Math.max(0, s.inv - dt); s.hitT = Math.max(0, s.hitT - dt);
+      if (s.down) { s.down = Math.max(0, s.down - dt); if (!s.down) { s.hp = 2; s.inv = 1.2; } return; }
+      const hit = () => { if (s.lane === s.bl) { s.score++; s.hitT = 0.12; azPop(s.bx + (Math.random() - 0.5) * 60, 230, '-1', '#ffd84a'); azBurst(s.bx, 200, '#c58cff', 4, 140); sfx.tap(); fx.vib(8); } };
+      for (const p of I.taps) { s.lane = clamp(Math.floor(p.x / 120), 0, 2); hit(); }
+      for (const k of I.kp) { if (k === 'arrowleft' || k === 'a') s.lane = Math.max(0, s.lane - 1); if (k === 'arrowright' || k === 'd') s.lane = Math.min(2, s.lane + 1); if (k === ' ') hit(); }
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#2a1440'); g.addColorStop(1, '#120a1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      for (let l = 0; l < 3; l++) { ctx.fillStyle = l % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'; ctx.fillRect(l * 120, 90, 120, 470); if (s.slam && s.slam.ls.includes(l)) { ctx.fillStyle = `rgba(255,50,40,${0.25 + 0.25 * Math.sin(env.now / 50)})`; ctx.fillRect(l * 120, 90, 120, 470); azT(ctx, '⚠️', 60 + l * 120, 330, '40px sans-serif'); } }
+      const dead = env.team >= azGoal(GAMES.boss.spec, env.g); if (dead && env.run) s.done = true; { const by = 190 + Math.sin(env.now / 300) * 8, rg = ctx.createRadialGradient(s.bx, by, 10, s.bx, by, 90); rg.addColorStop(0, s.hitT ? 'rgba(255,220,120,.55)' : 'rgba(200,90,255,.4)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(s.bx - 100, by - 100, 200, 200); azE(ctx, dead ? '💀' : s.hitT ? '😡' : '👹', s.bx, by, s.hitT ? 124 : 112, s.hitT ? 0.08 : 0); }
+      env.board.forEach((b, i) => { if (b.id === me.id || !b.p) return; const x = 60 + (b.p - 1) * 120 + ((i % 3) - 1) * 26; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x, 520, 13, 0, 7); ctx.fillStyle = pcolor(b.id); ctx.fill(); azT(ctx, pname(b.id).slice(0, 1), x, 521, '800 12px sans-serif', '#111', 'center', null); ctx.globalAlpha = 1; });
+      ctx.globalAlpha = s.inv && Math.floor(env.now / 90) % 2 ? 0.4 : 1; azE(ctx, s.down ? '😵' : '🧙', 60 + s.lane * 120, 450, 54); ctx.globalAlpha = 1;
+      azT(ctx, s.down ? `躺 ${s.down.toFixed(1)} 秒` : '❤️'.repeat(s.hp) + '🖤'.repeat(3 - s.hp), 60 + s.lane * 120, 404, '14px sans-serif');
+      azT(ctx, `你打了 ${s.score}`, 12, 24, '900 18px sans-serif', '#f6e2a8', 'left');
+    },
+    noScore: true,
+  });
+
+  // ───────── 🥁 节奏鼓（合作）─────────
+  azDef('drum', {
+    icon: '🥁', name: '节奏鼓', sub: '全队合作，跟着拍子打鼓', how: '鼓从上面掉下来，掉到线的时候点那一条路（电脑用 J K L 或 ← ↓ →）。打得准 +3，差一点 +1，连续打中 10 个以上每下多 1 分。全队的分数加起来到目标就过关。', tags: ['合作', '小游戏', '动作'], color: '#e67e22', dur: 45, coop: true, botRate: 3,
+    goal: g => g.ids.reduce((a, id) => a + (isBot(id) ? 70 : 150), 0),
+    tip: ['鼓掉到线的时候，点那一条路', '全队的分数加起来要到目标'],
+    init: ({ rnd }) => { const notes = []; for (let t = 2; t < 44; t += t < 16 ? 0.52 : 0.39) { const l = Math.floor(rnd() * 3); notes.push({ t, l }); if (rnd() < 0.14) notes.push({ t, l: (l + 1 + Math.floor(rnd() * 2)) % 3 }); } return { notes, combo: 0, glow: [0, 0, 0], msg: '', msgT: 0 }; },
+    tick(s, dt, I, t) {
+      const hits = I.taps.map(p => clamp(Math.floor(p.x / 120), 0, 2)); for (const k of I.kp) { const i = ['j', 'k', 'l'].indexOf(k), j = ['arrowleft', 'arrowdown', 'arrowright'].indexOf(k); if (i >= 0) hits.push(i); if (j >= 0) hits.push(j); }
+      for (const l of hits) { s.glow[l] = 0.15; const n = s.notes.find(n => !n.hit && !n.miss && n.l === l && Math.abs(n.t - t) < 0.2);
+        if (n) { n.hit = true; const perf = Math.abs(n.t - t) < 0.085; s.combo++; const add = (perf ? 3 : 1) + (s.combo >= 10 ? 1 : 0); s.score += add; s.msg = perf ? '完美！' : '不错'; s.msgT = 0.4; azBurst(60 + l * 120, 450, perf ? '#ffd84a' : '#8fd3ff', perf ? 14 : 7); perf ? sfx.ok() : sfx.tap(); fx.vib(10); } else { s.combo = 0; sfx.tap(); } }
+      for (const n of s.notes) if (!n.hit && !n.miss && t > n.t + 0.2) { n.miss = true; s.combo = 0; s.msg = '漏了'; s.msgT = 0.4; }
+      s.glow = s.glow.map(v => Math.max(0, v - dt)); s.msgT = Math.max(0, s.msgT - dt);
+    },
+    draw(ctx, s, env) {
+      ctx.fillStyle = '#1b130c'; ctx.fillRect(0, 0, 360, 560); const C = ['#ff7b6b', '#ffd35a', '#6bc5ff'];
+      for (let l = 0; l < 3; l++) { ctx.fillStyle = s.glow[l] ? C[l] + '55' : l % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'; ctx.fillRect(l * 120, 86, 120, 474); ctx.beginPath(); ctx.arc(60 + l * 120, 450, 40, 0, 7); ctx.strokeStyle = C[l]; ctx.lineWidth = s.glow[l] ? 8 : 4; ctx.stroke(); azT(ctx, 'JKL'[l], 60 + l * 120, 520, '700 13px sans-serif', 'rgba(255,255,255,.35)', 'center', null); }
+      for (const n of s.notes) { if (n.hit) continue; const y = 450 - (n.t - env.t) * 270; if (y < 70 || y > 600) continue; ctx.globalAlpha = n.miss ? 0.3 : 1; ctx.beginPath(); ctx.arc(60 + n.l * 120, y, 32, 0, 7); ctx.fillStyle = C[n.l]; ctx.fill(); azE(ctx, '🥁', 60 + n.l * 120, y, 34); ctx.globalAlpha = 1; }
+      if (s.msgT) azT(ctx, s.msg, 180, 360, '900 24px sans-serif', s.msg === '漏了' ? '#ff8a7a' : '#ffd84a');
+      if (s.combo >= 3) azT(ctx, `连击 ${s.combo}${s.combo >= 10 ? ' 🔥' : ''}`, 180, 392, '800 15px sans-serif');
+    },
+  });
+
+  // ───────── 🎯 射箭 ─────────
+  azDef('archery', {
+    icon: '🎯', name: '射箭', sub: '点两下：先定左右，再定上下', how: '每人 8 支箭。准星先左右扫，点一下定住；再上下扫，再点一下就射出去。越靠近靶心越高分（最高 10 分），越后面准星越快，后面 4 支箭靶还会动。总分最高的赢。', tags: ['小游戏', '对战'], color: '#c0392b', cap: 80, endSub: '8 支箭，总分最高的人赢',
+    tip: ['点第一下：定左右', '点第二下：定上下，射！'],
+    bot: (k, t) => { const n = Math.min(8, Math.floor(t / 4)); return { sc: Math.round(n * (4 + k * 6)), done: n >= 8 }; },
+    init: ({ rnd }) => ({ rnd, n: 0, ph: 'x', a: rnd() * 6, ax: 0, ay: 0, fly: 0, shots: [], last: null }),
+    tick(s, dt, I, t) {
+      const sp = 2.2 + s.n * 0.32, tx = 180 + (s.n >= 4 ? Math.sin(t * 1.3) * 45 : 0); s.tx = tx;
+      if (s.ph === 'x' || s.ph === 'y') { s.a += sp * dt; const v = Math.sin(s.a); if (s.ph === 'x') s.ax = 180 + v * 160; else s.ay = 230 + v * 160;
+        if (I.taps.length || I.kp.includes(' ')) { sfx.tap(); if (s.ph === 'x') { s.ph = 'y'; s.a = s.rnd() * 6; } else { s.ph = 'fly'; s.fly = 0.32; sfx.whoosh(); } } }
+      else if (s.ph === 'fly') { s.fly -= dt; if (s.fly <= 0) { const d = Math.hypot(s.ax - tx, s.ay - 230), pts = Math.max(0, 10 - Math.floor(d / 12.5)); s.score += pts; s.shots.push({ dx: s.ax - tx, dy: s.ay - 230 }); azPop(s.ax, s.ay - 24, pts ? '+' + pts : '脱靶', pts >= 9 ? '#ffd84a' : '#fff', pts >= 9); if (pts >= 9) { azBurst(s.ax, s.ay, '#ffd84a', 20); sfx.ok(); } else sfx.hit(); fx.vib(20); s.n++; if (s.n >= 8) s.done = true; else { s.ph = 'x'; s.a = s.rnd() * 6; } } }
+    },
+    draw(ctx, s, env) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#9ed6f5'); g.addColorStop(0.75, '#d8f0c0'); g.addColorStop(1, '#7fb85a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
+      const tx = s.tx || 180; ['#fff', '#222', '#3b8ee0', '#e5483b', '#f2c230'].forEach((c, i) => { ctx.beginPath(); ctx.arc(tx, 230, 125 - i * 25, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke(); });
+      for (const p of s.shots) { ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(tx + p.dx, 230 + p.dy, 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx + p.dx, 230 + p.dy); ctx.lineTo(tx + p.dx + 10, 230 + p.dy + 22); ctx.stroke(); }
+      if (s.ph !== 'fly' && !s.over) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(s.ax, 60); ctx.lineTo(s.ax, 400); ctx.stroke(); if (s.ph === 'y') { ctx.beginPath(); ctx.moveTo(10, s.ay); ctx.lineTo(350, s.ay); ctx.stroke(); } ctx.setLineDash([]); }
+      if (s.ph === 'fly') { const k = 1 - s.fly / 0.32; azE(ctx, '🏹', 180 + (s.ax - 180) * k, 500 + (s.ay - 500) * k, 30, -0.8); }
+      azE(ctx, '🏹', 180, 500, 54, -0.8); azT(ctx, `还有 ${8 - s.n} 支箭`, 180, 544, '700 13px sans-serif', '#234');
+      azT(ctx, s.ph === 'x' ? '点一下：定左右' : s.ph === 'y' ? '再点一下：定上下' : '', 180, 430, '800 15px sans-serif', '#fff');
+    },
+  });
+
+  // ═════════ 一玩就会的派对游戏（第二批）═════════
+  // 房主的手机当裁判：倒数、帮电脑出手都在 hostLoop 里做
+  const ptT = {}, ptDone = new Set();
+  function hostLoop(game, fn, ms = 250) {
+    if (ptT[game]) return;
+    ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now()); } catch (e) { console.error(e); } } }, ms);
+  }
+  let ptGid = 0;
+  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); f(); };
+  const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
+
+  // ───────── 🎈 吹气球 ─────────
+  const blPop = () => 6 + Math.floor(Math.random() * 18);
+  function blPump(st, id, n) {
+    const g = st.g; if (g.ph !== 'play' || g.ids[g.turn] !== id) return false;
+    g.pumps += n; g.k = (g.k || 0) + 1; g.last = { by: id, n, k: g.k }; g.at = Date.now();
+    if (g.pumps >= g.pop) { g.pops[id] = (g.pops[id] || 0) + 1; g.ph = 'boom'; g.loser = id; } else g.turn = (g.turn + 1) % g.ids.length;
+  }
+  GAMES.balloon = {
+    icon: '🎈', name: '吹气球', sub: '轮流打气，爆在谁手上谁输', how: '大家轮流帮同一个气球打气，轮到你可以打 1、2 或 3 下。没有人知道气球几下会爆——爆在谁手上，谁就记一次。打完全部气球，爆最少次的人赢。', tags: ['派对', '博弈', '运气'], color: '#ff5a7a', min: 2, max: 12, chips: false, fresh: true,
+    defaults: { n: 5 },
+    settings(V) { const o = gopt(V, 'balloon'); return `<label>几个气球</label><div class="seg">${[3, 5, 8].map(n => `<button class="${o.n === n ? 'on' : ''}" data-opt="balloon:n:${n}">${n} 个</button>`).join('')}</div>`; },
+    start(st, ids) { return { ids: shuffle(ids), total: +gopt(st, 'balloon').n || 5, round: 1, turn: 0, pumps: 0, pop: blPop(), pops: {}, ph: 'play', last: null, at: Date.now() }; },
+    view(st) { const g = st.g; return { ...g, pop: g.ph === 'play' ? 0 : g.pop }; },
+    acts: { pump(n) { save(st => blPump(st, me.id, n)); } },
+    render(V) {
+      const g = V.g, A = this.acts, cur = g.ids[g.turn], mine = cur === V.you && g.ph === 'play', K = `bl:${V.gid}`;
+      hostLoop('balloon', (s, now) => {
+        if (s.ph === 'play') { const c = s.ids[s.turn]; if (isBot(c) && now - s.at > 1100) ptOnce(`${K}:b:${s.k || 0}:${s.round}`, () => save(st => blPump(st, c, st.g.pumps > 14 ? 1 : 1 + Math.floor(Math.random() * 3)))); else if (!isBot(c) && now - s.at > 15000) ptOnce(`${K}:afk:${s.k || 0}:${s.round}`, () => save(st => blPump(st, c, 1))); }
+        if (s.ph === 'boom' && now - s.at > 2800) ptOnce(`${K}:n:${s.round}`, () => save(st => { const q = st.g; if (q.ph !== 'boom') return false;
+          if (q.round >= q.total) { q.ph = 'over'; award(st, q.ids.slice().sort((a, b) => (q.pops[a] || 0) - (q.pops[b] || 0))); return; }
+          q.round++; q.pumps = 0; q.pop = blPop(); q.turn = q.ids.indexOf(q.loser); q.ph = 'play'; q.last = null; q.at = Date.now(); }));
+      });
+      const tag = id => `<i class="pt-x">${'💥'.repeat(g.pops[id] || 0)}</i>`;
+      let body, bar;
+      if (g.ph === 'over') { const rk = g.ids.slice().sort((a, b) => (g.pops[a] || 0) - (g.pops[b] || 0)); body = `<div class="spy-t big">🏆 ${esc(pname(rk[0]))} 最稳！</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>爆 ${g.pops[id] || 0} 次</b></div>`).join('')}</div>`; bar = kt.endBar('bl'); }
+      else {
+        const boom = g.ph === 'boom', sc = Math.min(2.3, 0.55 + g.pumps * 0.075);
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 个气球　已经打了 <b>${g.pumps}</b> 下</div>
+          <div class="bl-stage">${boom ? `<div class="bl-boom">💥</div><p class="bl-msg">爆了！<b>${esc(pname(g.loser))}</b> 中招（第 ${g.pop} 下就会爆）</p>` : `<div class="bl-b" style="--s:${sc};--w:${Math.max(0.25, 1.4 - g.pumps * 0.06)}s"><i></i></div>`}</div>
+          ${g.last && !boom ? `<p class="hint center">${esc(pname(g.last.by))} 打了 ${g.last.n} 下</p>` : ''}${ptRow(V, g.ids, boom ? g.loser : cur, tag)}`;
+        bar = boom ? '<div class="wait">换一个新的气球…</div>' : mine ? `<div class="row3">${[1, 2, 3].map(n => `<button class="btn gold big" data-blp="${n}">打 ${n} 下</button>`).join('')}</div>` : `<div class="wait">等 ${esc(pname(cur))} 打气…</div>`;
+      }
+      return { html: `<div class="spy balloon">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        $$('[data-blp]').forEach(b => (b.onclick = () => { sfx.tap(); fx.vib(20); A.pump(+b.dataset.blp); })); kt.bindEnd('bl');
+        if (g.last && fx.once(K + ':p:' + g.round + ':' + g.last.k)) sfx.whoosh();
+        if (g.ph === 'boom' && fx.once(K + ':boom:' + g.round)) { sfx.boom(); fx.shake(); fx.flash('rgba(255,90,120,.5)'); if (g.loser === V.you) fx.vib([200, 80, 200]); }
+        if (mine && fx.once(K + ':me:' + g.round + ':' + (g.k || 0))) fx.vib(30);
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 🪑 抢凳子 ─────────
+  const chLocal = { early: 0, stop: {} };
+  function chSeat(st, id) {
+    const g = st.g; if (g.ph !== 'grab' || !g.alive.includes(id) || g.seats.includes(id) || g.seats.length >= g.alive.length - 1) return false;
+    g.seats.push(id); if (g.seats.length >= g.alive.length - 1) { g.losers = g.alive.filter(x => !g.seats.includes(x)); g.ph = 'out'; g.at = Date.now(); }
+  }
+  GAMES.chairs = {
+    icon: '🪑', name: '抢凳子', sub: '音乐一停就抢，慢的人出局', how: '凳子永远比人少一张。音乐响的时候不可以按；音乐一停，马上按「抢！」。最慢的那个人没有凳子，出局。音乐还没停就按 = 抢跑，要罚等 1.2 秒。剩最后一个人就赢。', tags: ['派对', '动作', '小游戏'], color: '#f39c12', min: 2, max: 12, chips: false, fresh: true,
+    start(st, ids) { return { ids, alive: ids.slice(), seats: [], ph: 'music', round: 1, at: Date.now(), out: [], losers: [] }; },
+    view(st) { return st.g; },
+    acts: { grab() { save(st => chSeat(st, me.id)); } },
+    render(V) {
+      const g = V.g, A = this.acts, K = `ch:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
+      hostLoop('chairs', (s, now) => {
+        if (s.ph === 'music') { const k = K + ':' + s.round; chLocal.stop[k] = chLocal.stop[k] || s.at + 3000 + Math.random() * 4500; if (now >= chLocal.stop[k]) ptOnce(k + ':g', () => save(st => { const q = st.g; if (q.ph !== 'music') return false; q.ph = 'grab'; q.seats = []; q.at = Date.now(); })); }
+        if (s.ph === 'grab') { s.alive.filter(id => isBot(id) && !s.seats.includes(id)).forEach((id, i) => { if (now - s.at > 420 + ((id.charCodeAt(4) * 37 + s.round * 91) % 700)) ptOnce(`${K}:${s.round}:${id}`, () => save(st => chSeat(st, id))); });
+          if (now - s.at > 6000) ptOnce(`${K}:${s.round}:to`, () => save(st => { const q = st.g; if (q.ph !== 'grab') return false; if (!q.seats.length) { q.ph = 'music'; q.at = Date.now(); q.round++; return; } q.losers = q.alive.filter(x => !q.seats.includes(x)); q.ph = 'out'; q.at = Date.now(); })); }
+        if (s.ph === 'out' && now - s.at > 2600) ptOnce(`${K}:${s.round}:nx`, () => save(st => { const q = st.g; if (q.ph !== 'out') return false; q.alive = q.alive.filter(x => !q.losers.includes(x)); q.out.push(...q.losers);
+          if (q.alive.length <= 1) { q.ph = 'over'; award(st, [...q.alive, ...q.out.slice().reverse()]); return; } q.round++; q.ph = 'music'; q.seats = []; q.at = Date.now(); }));
+      });
+      const nCh = Math.max(1, g.alive.length - 1), locked = g.ph === 'grab' && chLocal.early === g.round && Date.now() - g.at < 1200;
+      let body, bar;
+      if (g.ph === 'over') { const rk = [...g.alive, ...g.out.slice().reverse()]; body = `<div class="spy-t big">🏆 ${esc(pname(rk[0]))} 抢到最后一张！</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}</div>`; bar = kt.endBar('ch'); }
+      else {
+        const ring = g.ph === 'music' ? `<div class="ch-ring spin">${g.alive.map((id, i) => `<div class="ch-o" style="--a:${(i / g.alive.length) * 360}deg">${avatar(id, 'sm')}</div>`).join('')}<div class="ch-mid">${'🪑'.repeat(Math.min(nCh, 6))}<small>${nCh} 张凳子</small></div></div>`
+          : `<div class="ch-seats">${Array.from({ length: nCh }, (_, i) => `<div class="ch-s ${g.seats[i] ? 'on' : ''}">🪑${g.seats[i] ? avatar(g.seats[i], 'sm') : ''}</div>`).join('')}</div>`;
+        body = `<div class="spy-t">第 ${g.round} 轮　${g.alive.length} 个人抢 ${nCh} 张凳子</div>${ring}
+          <p class="ch-msg ${g.ph}">${g.ph === 'music' ? '🎵 音乐响着… 不要按！' : g.ph === 'grab' ? '🔴 音乐停了！！抢！！' : `😵 ${g.losers.map(id => esc(pname(id))).join('、')} 没有凳子，出局`}</p>
+          ${g.out.length ? `<p class="hint center">出局：${g.out.map(id => esc(pname(id))).join('、')}</p>` : ''}`;
+        bar = !alive ? `<div class="wait">${g.ids.includes(V.you) ? '你出局了，看他们抢' : '这局你在旁边看'}</div>` : g.ph === 'out' ? '<div class="wait">下一轮…</div>' : sat ? '<div class="wait">✅ 你坐到了！</div>' : `<button class="btn big ch-go ${g.ph === 'grab' && !locked ? 'hot' : ''} nohold" id="chGo" ${locked ? 'disabled' : ''}>${locked ? '抢跑！罚等…' : '抢！'}</button>`;
+      }
+      return { html: `<div class="spy chairs">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        kt.bindEnd('ch');
+        const b = $('#chGo'); if (b) b.onpointerdown = e => { e.preventDefault(); const s = S.g; if (s.ph === 'music') { chLocal.early = s.round; sfx.err(); fx.toast('抢跑！音乐停了要罚等'); fx.vib(60); return; } if (chLocal.early === s.round && Date.now() - s.at < 1200) return; sfx.tap(); fx.vib(30); A.grab(); };
+        if (locked) setTimeout(() => render(true), 1250 - (Date.now() - g.at));
+        if (g.ph === 'grab' && fx.once(K + ':g:' + g.round)) { sfx.go(); fx.flash('rgba(255,80,60,.35)'); fx.vib(80); }
+        if (g.ph === 'out' && fx.once(K + ':o:' + g.round)) { if (g.losers.includes(V.you)) { sfx.lose(); fx.shake(); } else sfx.ok(); }
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 🧧 抢红包 ─────────
+  function apSplit(n) { const cuts = Array.from({ length: n - 1 }, () => 1 + Math.floor(Math.random() * 99)).sort((a, b) => a - b), out = []; let p = 0; for (const c of [...cuts, 100]) { out.push(Math.max(1, c - p)); p = c; } return shuffle(out); }
+  function apShow(g) { const ids = Object.keys(g.got), mx = Math.max(...ids.map(id => g.got[id])), mn = Math.min(...ids.map(id => g.got[id])); g.best = ids.find(id => g.got[id] === mx); g.worst = ids.slice().reverse().find(id => g.got[id] === mn); ids.forEach(id => (g.sum[id] = (g.sum[id] || 0) + g.got[id])); g.dare = kt.pick(DARE); g.ph = 'show'; g.at = Date.now(); }
+  function apOpen(st, id) { const g = st.g; if (g.ph !== 'open' || !g.ids.includes(id) || g.got[id] != null) return false; g.got[id] = g.parts[Object.keys(g.got).length]; if (Object.keys(g.got).length >= g.ids.length) apShow(g); }
+  GAMES.angpao = {
+    icon: '🧧', name: '抢红包', sub: '拼手气，最少的那个要受罚', how: '每一轮发一个 100 块的拼手气红包，大家按「開」来抢，每个人抢到多少是随机的。手气最差的那个人要做一个大冒险。抢完全部红包，加起来最多钱的人赢。', tags: ['派对', '运气'], color: '#d63031', min: 2, max: 12, chips: false, fresh: true,
+    defaults: { n: 5 },
+    settings(V) { const o = gopt(V, 'angpao'); return `<label>几个红包</label><div class="seg">${[3, 5, 8].map(n => `<button class="${o.n === n ? 'on' : ''}" data-opt="angpao:n:${n}">${n} 个</button>`).join('')}</div>`; },
+    start(st, ids) { return { ids, total: +gopt(st, 'angpao').n || 5, round: 1, ph: 'open', parts: apSplit(ids.length), got: {}, sum: {}, at: Date.now() }; },
+    view(st) { const g = st.g; return { ...g, parts: null }; },
+    acts: {
+      open() { save(st => apOpen(st, me.id)); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.sum).sort((a, b) => g.sum[b] - g.sum[a])); return; } g.round++; g.ph = 'open'; g.parts = apSplit(g.ids.length); g.got = {}; g.at = Date.now(); }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `ap:${V.gid}:${g.round}`, inG = g.ids.includes(V.you), my = g.got[V.you];
+      hostLoop('angpao', (s, now) => { if (s.ph !== 'open') return; const k = `ap:${V.gid}:${s.round}`;
+        s.ids.filter(id => isBot(id) && s.got[id] == null).forEach(id => { if (now - s.at > 700 + ((id.charCodeAt(5) * 53 + s.round * 17) % 2200)) ptOnce(k + id, () => save(st => apOpen(st, id))); });
+        if (now - s.at > 10000) ptOnce(k + 'to', () => save(st => { const q = st.g; if (q.ph !== 'open') return false; q.ids.forEach(id => { if (q.got[id] == null) q.got[id] = q.parts[Object.keys(q.got).length]; }); apShow(q); })); });
+      let body, bar;
+      if (g.ph === 'open') {
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 个红包　拼手气 RM100</div><div class="ap-pkt ${my != null ? 'opened' : ''}"><div class="ap-top"></div>${my != null ? `<div class="ap-amt"><small>你抢到</small><b>RM ${my}</b></div>` : inG ? '<button class="ap-open nohold" id="apOpen">開</button>' : '<div class="ap-amt"><small>这局你在旁边看</small></div>'}<div class="ap-fu">福</div></div>
+          <p class="hint center">${Object.keys(g.got).length}/${g.ids.length} 个人抢了</p>`;
+        bar = `<div class="wait">${my != null ? '等其他人抢…' : '快按「開」！'}</div>`;
+      } else if (g.ph === 'show') {
+        const rk = Object.keys(g.got).sort((a, b) => g.got[b] - g.got[a]);
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 个红包</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === g.best ? ' <i class="ap-tag best">👑 手气最佳</i>' : ''}${id === g.worst && rk.length > 1 ? ' <i class="ap-tag worst">💩 最差</i>' : ''}</span><b>RM ${g.got[id]}</b></div>`).join('')}</div>
+          ${rk.length > 1 ? `<div class="ap-dare"><small>💩 ${esc(pname(g.worst))} 要做：</small><b>${esc(g.dare)}</b></div>` : ''}
+          <p class="hint center">总共：${Object.keys(g.sum).sort((a, b) => g.sum[b] - g.sum[a]).map(id => `${esc(pname(id))} ${g.sum[id]}`).join('　')}</p>`;
+        bar = kt.hostBtn('apNext', g.round >= g.total ? '看总成绩' : '发下一个红包 🧧', '等房主发下一个');
+      } else { body = `<div class="spy-t big">🏆 最有钱的人</div><div class="klist">${Object.keys(g.sum).sort((a, b) => g.sum[b] - g.sum[a]).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>RM ${g.sum[id]}</b></div>`).join('')}</div>`; bar = kt.endBar('ap'); }
+      return { html: `<div class="spy angpao">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        const o = $('#apOpen'); if (o) o.onpointerdown = e => { e.preventDefault(); sfx.tap(); fx.vib(30); A.open(); };
+        on('apNext', A.next); kt.bindEnd('ap');
+        if (my != null && g.ph === 'open' && fx.once(K + ':my')) { sfx.win(); fx.vib(40); }
+        if (g.ph === 'show' && fx.once(K + ':show')) { sfx.drum(); if (g.best === V.you) fx.confetti(); if (g.worst === V.you && g.ids.length > 1) fx.shake(); }
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 🤝 分还是抢 ─────────
+  function spPair(g) { const o = shuffle(g.ids); g.pairs = []; for (let i = 0; i + 1 < o.length; i += 2) g.pairs.push([o[i], o[i + 1]]); g.solo = o.length % 2 ? o[o.length - 1] : null; g.pick = {}; g.gain = {}; g.ph = 'pick'; g.at = Date.now(); }
+  function spResolve(g) { g.pairs.forEach(([a, b]) => { const x = g.pick[a], y = g.pick[b]; const ga = x === 's' && y === 's' ? 5 : x === 't' && y === 's' ? 10 : 0, gb = x === 's' && y === 's' ? 5 : y === 't' && x === 's' ? 10 : 0; g.gain[a] = ga; g.gain[b] = gb; }); if (g.solo) g.gain[g.solo] = 3; Object.keys(g.gain).forEach(id => (g.score[id] = (g.score[id] || 0) + g.gain[id])); g.ph = 'show'; }
+  GAMES.split = {
+    icon: '🤝', name: '分还是抢', sub: '相信他，还是抢光光？', how: '每一轮两个人一组，中间有 10 块。两个人偷偷选「分」或者「抢」：都选分 → 一人 5 块；一个分一个抢 → 抢的人全拿 10 块；都选抢 → 两个人都 0。选之前可以谈判、可以骗人。每轮换对手，5 轮后最多钱的赢。', tags: ['博弈', '心机', '派对'], color: '#00b894', min: 2, max: 12, chips: false, fresh: true,
+    start(st, ids) { const g = { ids, round: 1, total: 5, score: {} }; spPair(g); return g; },
+    view(st, pid) { const g = st.g; return { ...g, pick: g.ph === 'pick' ? kt.hideVotes(g.pick, pid) : g.pick }; },
+    acts: {
+      pick(v) { save(st => { const g = st.g; if (g.ph !== 'pick' || !g.pairs.some(p => p.includes(me.id)) || g.pick[me.id]) return false; g.pick[me.id] = v; g.pairs.flat().filter(id => isBot(id) && !g.pick[id]).forEach(id => (g.pick[id] = Math.random() < 0.65 ? 's' : 't')); if (g.pairs.flat().every(id => g.pick[id])) spResolve(g); }); },
+      force() { save(st => { const g = st.g; if (g.ph !== 'pick') return false; g.pairs.flat().forEach(id => { if (!g.pick[id]) g.pick[id] = 's'; }); spResolve(g); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; spPair(g); }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `sp:${V.gid}:${g.round}`, pair = g.pairs.find(p => p.includes(V.you)), mate = pair && pair.find(id => id !== V.you), my = g.pick[V.you];
+      let body, bar;
+      if (g.ph === 'pick') {
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 轮</div>${pair ? `<div class="sp-vs">${avatar(V.you, 'lg')}<div class="sp-pot">💰<b>10</b></div>${avatar(mate, 'lg')}</div><p class="center">这轮你跟 <b>${esc(pname(mate))}</b> 一组。先谈判！可以骗人 😏</p>
+          <div class="sp-btns"><button class="sp-b s ${my === 's' ? 'on' : ''}" data-sp="s" ${my ? 'disabled' : ''}><span>🤝</span><b>分</b><small>一人一半</small></button><button class="sp-b t ${my === 't' ? 'on' : ''}" data-sp="t" ${my ? 'disabled' : ''}><span>😈</span><b>抢</b><small>全部拿走</small></button></div>` : `<p class="center sp-solo">${g.solo === V.you ? '这轮你轮空，白拿 3 块 😎' : '这局你在旁边看'}</p>`}
+          <p class="hint center">${g.pairs.flat().filter(id => g.pick[id]).length}/${g.pairs.flat().length} 个人选好了</p>`;
+        bar = my ? '<div class="wait">选好了，等其他人…</div>' : role === 'host' && Object.keys(g.pick).length ? '<button class="link" id="spForce">不等了，开</button>' : '<div class="wait">大家选好会自动开</div>';
+      } else if (g.ph === 'show') {
+        const face = v => (v === 't' ? '<i class="sp-f t">😈 抢</i>' : '<i class="sp-f s">🤝 分</i>');
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 轮 开！</div>${g.pairs.map(([a, b], i) => `<div class="sp-res" style="--i:${i}"><div>${avatar(a, 'sm')}<b>${esc(pname(a))}</b>${face(g.pick[a])}<em class="${g.gain[a] ? 'up' : 'dn'}">+${g.gain[a]}</em></div><span>vs</span><div>${avatar(b, 'sm')}<b>${esc(pname(b))}</b>${face(g.pick[b])}<em class="${g.gain[b] ? 'up' : 'dn'}">+${g.gain[b]}</em></div></div>`).join('')}
+          ${g.solo ? `<p class="hint center">${esc(pname(g.solo))} 轮空 +3</p>` : ''}<div class="klist">${kt.scoreRows(V, g.score)}</div>`;
+        bar = kt.hostBtn('spNext', g.round >= g.total ? '看总成绩' : '下一轮（换对手）');
+      } else { body = `<div class="spy-t big">🏆 最后的赢家</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('sp'); }
+      return { html: `<div class="spy split">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        $$('[data-sp]').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(b.dataset.sp); })); on('spForce', A.force); on('spNext', A.next); kt.bindEnd('sp');
+        if (g.ph === 'show' && fx.once(K + ':show')) { sfx.drum(); if (pair) { const gn = g.gain[V.you]; if (gn === 10) fx.confetti(); else if (!gn) fx.shake(); } }
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 👏 拍七 ─────────
+  const svNeed = (n, b) => n % b === 0 || String(n).includes(String(b));
+  function svGo(st, id, act) {
+    const g = st.g; if (g.ph !== 'play' || g.alive[g.turn] !== id) return false;
+    const need = svNeed(g.n, g.base), ok = act !== 'slow' && (act === 'clap') === need;
+    g.k = (g.k || 0) + 1; g.last = { id, n: g.n, act, ok, need, k: g.k };
+    if (!ok) { g.lives[id]--; if (g.lives[id] <= 0) { g.out.push(id); g.alive = g.alive.filter(x => x !== id); g.turn--; } }
+    if (g.alive.length <= 1) { g.ph = 'over'; award(st, [...g.alive, ...g.out.slice().reverse()]); return; }
+    g.n++; g.turn = (g.turn + 1 + g.alive.length) % g.alive.length; g.dur = Math.max(1800, 5200 - g.n * 70); g.at = Date.now();
+  }
+  GAMES.seven = {
+    icon: '👏', name: '拍七', sub: '轮流数数，遇到 7 就要拍', how: '大家轮流数 1、2、3…轮到你的时候：数字是 7 的倍数（7、14、21…）或者里面有 7（17、27、70…）就要按「拍」，其他的按「数」。按错或者太慢就扣一条命，每人 2 条命。越数越快，剩最后一个人赢。', tags: ['派对', '小游戏'], color: '#e17055', min: 2, max: 12, chips: false, fresh: true,
+    defaults: { base: 7 },
+    settings(V) { const o = gopt(V, 'seven'); return `<label>拍哪个数字</label><div class="seg">${[3, 7].map(n => `<button class="${o.base === n ? 'on' : ''}" data-opt="seven:base:${n}">拍 ${n}${n === 3 ? '（比较常拍）' : ''}</button>`).join('')}</div>`; },
+    start(st, ids) { const o = shuffle(ids); return { ids: o, alive: o.slice(), lives: Object.fromEntries(o.map(id => [id, 2])), turn: 0, n: 1, base: +gopt(st, 'seven').base || 7, ph: 'play', at: Date.now() + 1500, dur: 5200, out: [], last: null }; },
+    view(st) { return st.g; },
+    acts: { go(a) { save(st => svGo(st, me.id, a)); } },
+    render(V) {
+      const g = V.g, A = this.acts, K = `sv:${V.gid}`, cur = g.alive[g.turn], mine = cur === V.you && g.ph === 'play';
+      hostLoop('seven', (s, now) => { if (s.ph !== 'play') return; const c = s.alive[s.turn], k = `${K}:${s.k || 0}`;
+        if (isBot(c) && now - s.at > 650 + ((s.n * 131) % 700)) ptOnce(k + 'b', () => save(st => svGo(st, c, (Math.random() < 0.9) === svNeed(st.g.n, st.g.base) ? 'clap' : 'say')));
+        else if (now - s.at > s.dur + 350) ptOnce(k + 't', () => save(st => svGo(st, c, 'slow'))); }, 150);
+      const L = g.last, tag = id => `<i class="pt-x">${g.lives[id] > 0 ? '❤️'.repeat(g.lives[id]) : '💀'}</i>`;
+      let body, bar;
+      if (g.ph === 'over') { const rk = [...g.alive, ...g.out.slice().reverse()]; body = `<div class="spy-t big">🏆 ${esc(pname(rk[0]))} 数到最后！</div><p class="hint center">一共数到 ${g.n}</p><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}</div>`; bar = kt.endBar('sv'); }
+      else {
+        body = `<div class="spy-t">拍 ${g.base}：${g.base} 的倍数、或者有 ${g.base} 的数字要拍</div>
+          <div class="sv-card ${mine ? 'mine' : ''}" style="--eo:-${Math.round(fx.t(K + ':n:' + g.n))}ms"><small>${mine ? '轮到你！' : `轮到 ${esc(pname(cur))}`}</small><b>${g.n}</b><div class="sv-bar"><i style="animation-duration:${g.dur}ms;animation-delay:${Math.min(0, g.at - Date.now())}ms"></i></div></div>
+          ${L ? `<p class="sv-last ${L.ok ? 'ok' : 'no'}">${L.ok ? '✓' : '✗'} ${esc(pname(L.id))} ${L.act === 'slow' ? '太慢了' : L.act === 'clap' ? `在 ${L.n} 拍了` : `数了 ${L.n}`}${L.ok ? '' : `（${L.n} ${L.need ? '应该拍' : '不用拍'}）-❤️`}</p>` : '<p class="sv-last">开始！</p>'}${ptRow(V, g.ids, cur, tag)}`;
+        bar = mine ? `<div class="row2"><button class="btn big sv-say nohold" data-sv="say">数「${g.n}」</button><button class="btn gold big nohold" data-sv="clap">👏 拍！</button></div>` : `<div class="wait">${g.ids.includes(V.you) && !g.alive.includes(V.you) ? '你出局了' : `等 ${esc(pname(cur))}…`}</div>`;
+      }
+      return { html: `<div class="spy seven">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        $$('[data-sv]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); fx.vib(20); A.go(b.dataset.sv); })); kt.bindEnd('sv');
+        if (L && fx.once(K + ':l:' + L.k)) { if (L.ok) (L.act === 'clap' ? sfx.ok : sfx.tap)(); else { sfx.err(); fx.shake(); if (L.id === V.you) fx.vib([120, 60, 120]); } }
+        if (mine && fx.once(K + ':me:' + (g.k || 0))) fx.vib(30);
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 🎡 大转盘 ─────────
+  const WH_COL = ['#e5483b', '#f2a230', '#f2c230', '#3cb562', '#2f9fe0', '#6a5ad0', '#d04a9a', '#40c0b0', '#c0803a', '#8a8f98', '#ff7b9a', '#7fd04a'];
+  GAMES.wheel = {
+    icon: '🎡', name: '大转盘', sub: '转到谁，谁请客 / 受罚', how: '转盘上是大家的名字，房主按「转！」，指针停在谁，就是谁。可以只选人（谁请客、谁去买水），也可以选人 + 抽一个大冒险。想转几次都可以。', tags: ['派对', '运气'], color: '#a29bfe', min: 2, max: 12, chips: false, fresh: true,
+    defaults: { mode: 'dare' },
+    settings(V) { const o = gopt(V, 'wheel'); return `<label>转到的人要</label><div class="seg"><button class="${o.mode === 'dare' ? 'on' : ''}" data-opt="wheel:mode:dare">做一个大冒险</button><button class="${o.mode === 'who' ? 'on' : ''}" data-opt="wheel:mode:who">只选人（请客 / 跑腿）</button></div>`; },
+    start(st, ids) { return { ids, mode: gopt(st, 'wheel').mode, n: 0, tgt: -1, rot: 0, prev: 0, dare: '', at: 0, hit: {} }; },
+    view(st) { return st.g; },
+    acts: { spin() { save(st => { const g = st.g; if (Date.now() - g.at < 4600) return false; const N = g.ids.length, seg = 360 / N, i = Math.floor(Math.random() * N); g.n++; g.tgt = i; g.prev = g.rot; const want = (360 - (i * seg + seg / 2) + (Math.random() - 0.5) * seg * 0.7 + 360) % 360; g.rot = g.rot - (g.rot % 360) + 360 * 5 + want; g.dare = g.mode === 'dare' ? kt.pick(DARE) : ''; g.at = Date.now(); g.hit[g.ids[i]] = (g.hit[g.ids[i]] || 0) + 1; }); } },
+    render(V) {
+      const g = V.g, A = this.acts, K = `wh:${V.gid}:${g.n}`, N = g.ids.length, seg = 360 / N, spinning = g.n && Date.now() - g.at < 4400, who = g.tgt >= 0 ? g.ids[g.tgt] : null;
+      const grad = g.ids.map((id, i) => `${WH_COL[i % WH_COL.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+      const body = `<div class="wh-wrap"><div class="wh-ptr">▼</div><div class="wh" id="whEl" style="background:conic-gradient(${grad});transform:rotate(${g.rot}deg)">${g.ids.map((id, i) => `<span style="transform:rotate(${i * seg + seg / 2}deg) translateY(-104px)"><b>${esc(pname(id).slice(0, 5))}</b></span>`).join('')}<i></i></div></div>
+        ${who && !spinning ? `<div class="wh-res popin"><small>转到了</small><b>${esc(pname(who))}</b>${g.dare ? `<p>${esc(g.dare)}</p>` : ''}</div>` : `<p class="hint center">${spinning ? '转转转…' : '房主按「转！」'}</p>`}
+        ${Object.keys(g.hit).length && !spinning ? `<p class="hint center">中奖次数：${Object.entries(g.hit).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${esc(pname(id))} ×${n}`).join('　')}</p>` : ''}`;
+      const bar = role === 'host' ? `<div class="row2"><button class="btn gold big" id="whSpin" ${spinning ? 'disabled' : ''}>${g.n ? '再转一次 🎡' : '转！🎡'}</button><button class="btn big" id="whLobby">回大厅</button></div>` : '<div class="wait">等房主转</div>';
+      return { html: `<div class="spy wheel">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        on('whSpin', () => { sfx.tap(); A.spin(); }); on('whLobby', lobby.toLobby);
+        const el = $('#whEl');
+        if (g.n && spinning && el) { const left = 4400 - (Date.now() - g.at); if (fx.once(K + ':spin')) { sfx.whoosh(); let i = 0; const tick = () => { if (i++ < 22 && S && S.g && S.g.n === g.n) { sfx.tick(); setTimeout(tick, 60 + i * i * 0.75); } }; tick(); }
+          el.animate([{ transform: `rotate(${g.prev}deg)` }, { transform: `rotate(${g.rot}deg)` }], { duration: 4200, easing: 'cubic-bezier(.12,.75,.2,1)', delay: -(4200 - Math.min(4200, left - 200)), fill: 'both' });
+          setTimeout(() => render(true), Math.max(50, left + 30)); }
+        if (who && !spinning && fx.once(K + ':res')) { sfx.big(); if (who === V.you) { fx.shake(); fx.vib([200, 80, 200]); } else fx.confetti(); }
+      } };
+    },
+  };
+
+  // ═════════ 一玩就会的派对游戏（第三批）═════════
+
+  // ───────── 🌈 UNO 变色牌 ─────────
+  const UN_SYM = { s: '⊘', r: '⇄', d: '+2', w: '★', f: '+4' }, UN_CN = { r: '红', y: '黄', g: '绿', b: '蓝' };
+  function unDeck() { const d = []; let n = 0; for (const c of 'rygb') { d.push({ c, v: '0', id: 'u' + n++ }); for (let k = 0; k < 2; k++) for (const v of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 's', 'r', 'd']) d.push({ c, v, id: 'u' + n++ }); } for (let k = 0; k < 4; k++) { d.push({ c: 'w', v: 'w', id: 'u' + n++ }); d.push({ c: 'w', v: 'f', id: 'u' + n++ }); } return shuffle(d); }
+  const unOk = (g, c) => c.c === 'w' || c.c === g.color || c.v === g.top.v;
+  function unDraw(g, id, n) { for (let i = 0; i < n; i++) { if (!g.deck.length) { g.deck = shuffle(g.disc); g.disc = []; } const c = g.deck.pop(); if (c) g.hands[id].push(c); } }
+  const unNext = (g, step = 1) => { const n = g.seats.length; g.turn = (((g.turn + g.dir * step) % n) + n) % n; g.drew = null; g.at = Date.now(); };
+  function unPlay(st, id, cid, col) {
+    const g = st.g; if (g.ph !== 'play' || g.seats[g.turn] !== id) return false;
+    const h = g.hands[id], c = h.find(x => x.id === cid); if (!c || !unOk(g, c) || (c.c === 'w' && !UN_CN[col])) return false;
+    g.hands[id] = h.filter(x => x.id !== cid); g.disc.push(g.top); g.top = c; g.color = c.c === 'w' ? col : c.c; g.k = (g.k || 0) + 1; g.last = { id, t: 'play', k: g.k };
+    if (!g.hands[id].length) { g.ph = 'over'; g.win = id; award(st, g.seats.slice().sort((a, b) => g.hands[a].length - g.hands[b].length)); return; }
+    if (g.hands[id].length === 1) g.uno = { id, k: g.k };
+    const n = g.seats.length, nx = g.seats[(((g.turn + g.dir) % n) + n) % n];
+    if (c.v === 'r') { g.dir *= -1; unNext(g, n === 2 ? 2 : 1); } else if (c.v === 's') unNext(g, 2); else if (c.v === 'd') { unDraw(g, nx, 2); g.last.hit = [nx, 2]; unNext(g, 2); } else if (c.v === 'f') { unDraw(g, nx, 4); g.last.hit = [nx, 4]; unNext(g, 2); } else unNext(g);
+  }
+  function unTake(st, id) { const g = st.g; if (g.ph !== 'play' || g.seats[g.turn] !== id || g.drew === id) return false; unDraw(g, id, 1); g.k = (g.k || 0) + 1; g.last = { id, t: 'draw', k: g.k }; const c = g.hands[id][g.hands[id].length - 1]; if (c && unOk(g, c)) { g.drew = id; g.at = Date.now(); } else unNext(g); }
+  function unPass(st, id) { const g = st.g; if (g.ph !== 'play' || g.seats[g.turn] !== id || g.drew !== id) return false; g.k = (g.k || 0) + 1; g.last = { id, t: 'pass', k: g.k }; unNext(g); }
+  const unCard = (c, cls = '', attr = '') => `<button class="un-c c-${c.c} ${cls}" ${attr}><i>${UN_SYM[c.v] || c.v}</i><b>${UN_SYM[c.v] || c.v}</b><i>${UN_SYM[c.v] || c.v}</i></button>`;
+  GAMES.uno = {
+    icon: '🌈', name: 'UNO 变色牌', sub: '颜色或数字一样就出，先出完的赢', how: '每人 7 张牌。轮到你：出一张跟桌上「颜色一样」或「数字 / 符号一样」的牌。没有就摸一张。⊘ 下一个人跳过；⇄ 换方向；+2 下一个人摸 2 张并跳过；★ 可以随时出，自己选颜色；+4 选颜色 + 下一个人摸 4 张。先出完全部牌的人赢。', tags: ['牌局', '派对', '对战'], color: '#e74c3c', min: 2, max: 8, chips: false, fresh: true,
+    start(st, ids) { const deck = unDeck(), seats = shuffle(ids), hands = {}; seats.forEach(id => (hands[id] = deck.splice(0, 7))); const ti = deck.findIndex(c => /\d/.test(c.v)), top = deck.splice(ti, 1)[0]; return { seats, hands, deck, disc: [], top, color: top.c, turn: 0, dir: 1, ph: 'play', at: Date.now() + 800, drew: null, last: null }; },
+    view(st, pid) { const g = st.g; return { ...g, deck: g.deck.length, disc: 0, hands: Object.fromEntries(g.seats.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
+    acts: { play(cid, col) { save(st => unPlay(st, me.id, cid, col)); }, take() { save(st => unTake(st, me.id)); }, pass() { save(st => unPass(st, me.id)); } },
+    render(V) {
+      const g = V.g, A = this.acts, K = `un:${V.gid}`, cur = g.seats[g.turn], mine = cur === V.you && g.ph === 'play', hand = Array.isArray(g.hands[V.you]) ? g.hands[V.you] : [];
+      hostLoop('uno', (s, now) => { if (s.ph !== 'play') return; const c = s.seats[s.turn], bot = isBot(c); if (now - s.at < (bot ? 1100 : 25000)) return;
+        ptOnce(`un:${s.k || 0}:${c}:${s.drew || ''}`, () => save(st => { const q = st.g, h = q.hands[c], ok = h.filter(x => unOk(q, x)).sort((a, b) => (a.c === 'w') - (b.c === 'w'));
+          if (bot && ok.length) { const cnt = {}; h.forEach(x => { if (x.c !== 'w') cnt[x.c] = (cnt[x.c] || 0) + 1; }); return unPlay(st, c, ok[0].id, Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 'r'); }
+          return q.drew === c ? unPass(st, c) : unTake(st, c); })); });
+      const cnt = id => (Array.isArray(g.hands[id]) ? g.hands[id].length : g.hands[id]), tag = id => `<i class="pt-x un-n ${cnt(id) === 1 ? 'one' : ''}">${cnt(id)} 张</i>`;
+      const sorted = hand.slice().sort((a, b) => 'rygbw'.indexOf(a.c) - 'rygbw'.indexOf(b.c) || a.v.localeCompare(b.v)), L = g.last;
+      let body, bar;
+      if (g.ph === 'over') { const rk = g.seats.slice().sort((a, b) => cnt(a) - cnt(b)); body = `<div class="spy-t big">🏆 ${esc(pname(g.win))} 出完了！</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>剩 ${cnt(id)} 张</b></div>`).join('')}</div>`; bar = kt.endBar('un'); }
+      else {
+        const pick = ui.unPick && hand.some(c => c.id === ui.unPick) && mine ? ui.unPick : null;
+        body = `${ptRow(V, g.seats, cur, tag)}
+          <div class="un-mid c-${g.color}"><div class="un-deck"><i></i><small>还有 ${g.deck}</small></div>${unCard(g.top, 'top popin', `style="--eo:-${Math.round(fx.t(K + ':t:' + (g.k || 0)))}ms" disabled`)}<div class="un-col"><span>${g.dir > 0 ? '↻' : '↺'}</span><b>${UN_CN[g.color]}色</b></div></div>
+          <p class="hint center un-last">${L ? `${esc(pname(L.id))} ${L.t === 'play' ? '出牌' : L.t === 'draw' ? '摸了一张' : '过'}${L.hit ? `，${esc(pname(L.hit[0]))} 摸 ${L.hit[1]} 张 😱` : ''}` : '开始！'}</p>
+          ${pick ? `<div class="un-pick"><small>选一个颜色</small><div>${'rygb'.split('').map(c => `<button class="c-${c}" data-unc="${c}">${UN_CN[c]}</button>`).join('')}</div></div>` : ''}
+          <div class="un-hand ${mine ? 'myturn' : ''}">${sorted.map(c => unCard(c, `${mine && unOk(g, c) ? 'ok' : ''} ${pick === c.id ? 'sel' : ''} nohold`, `data-un="${c.id}"`)).join('')}</div>`;
+        bar = mine ? (g.drew === V.you ? `<div class="row2"><div class="wait">摸到的可以出</div><button class="btn big" id="unPass">不出，过</button></div>` : `<div class="row2"><div class="wait"><b>轮到你！</b>点亮的牌可以出</div><button class="btn gold big" id="unTake">摸一张</button></div>`) : `<div class="wait">${g.seats.includes(V.you) ? '' : '这局你在旁边看。'}等 ${esc(pname(cur))} 出牌…</div>`;
+      }
+      return { html: `<div class="spy uno">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        $$('[data-un]').forEach(b => (b.onclick = () => { if (!mine) return; const c = hand.find(x => x.id === b.dataset.un); if (!c || !unOk(g, c)) { sfx.err(); fx.toast('这张不能出：要颜色一样或数字一样'); return; } sfx.card(); if (c.c === 'w') { ui.unPick = c.id; render(true); } else { ui.unPick = null; A.play(c.id); } }));
+        $$('[data-unc]').forEach(b => (b.onclick = () => { const id = ui.unPick; ui.unPick = null; sfx.card(); A.play(id, b.dataset.unc); }));
+        on('unTake', () => { sfx.card(); A.take(); }); on('unPass', () => { sfx.tap(); A.pass(); }); kt.bindEnd('un');
+        if (L && fx.once(K + ':l:' + L.k)) { sfx.card(); if (L.hit) { sfx.boom(); if (L.hit[0] === V.you) { fx.shake(); fx.vib(120); } } }
+        if (g.uno && fx.once(K + ':uno:' + g.uno.k)) { fx.big(`${pname(g.uno.id)}：UNO！`); sfx.win(); }
+        if (mine && fx.once(K + ':me:' + (g.k || 0))) fx.vib(30);
+        if (g.ph === 'over' && fx.once(K + ':over')) { if (g.win === V.you) { sfx.big(); fx.confetti(); } else sfx.lose(); }
+      } };
+    },
+  };
+
+  // ───────── 🐍 蛇梯棋 ─────────
+  const LD_N = 64, LD_UP = { 3: 19, 8: 26, 15: 30, 22: 41, 36: 52, 44: 59 }, LD_DN = { 62: 40, 56: 33, 47: 25, 38: 16, 28: 9, 21: 5 };
+  const ldXY = n => { const i = Math.max(1, n) - 1, r = Math.floor(i / 8), c = r % 2 ? 7 - (i % 8) : i % 8; return [c + 0.5, 7 - r + 0.5]; };
+  function ldRoll(st, id) {
+    const g = st.g; if (g.ph !== 'play' || g.ids[g.turn] !== id || Date.now() - g.at < 1300) return false;
+    const die = 1 + Math.floor(Math.random() * 6), from = g.pos[id], to = Math.min(LD_N, from + die), via = LD_UP[to] || LD_DN[to] || 0;
+    g.pos[id] = via || to; g.k = (g.k || 0) + 1; g.last = { id, die, from, to, via, k: g.k }; g.at = Date.now();
+    if (g.pos[id] >= LD_N) { g.ph = 'over'; g.win = id; award(st, g.ids.slice().sort((a, b) => g.pos[b] - g.pos[a])); return; }
+    if (die !== 6) g.turn = (g.turn + 1) % g.ids.length;
+  }
+  GAMES.ladder = {
+    icon: '🐍', name: '蛇梯棋', sub: '丢骰子，爬梯子，小心蛇', how: '轮流丢骰子往前走。走到梯子 🪜 下面就爬上去；走到蛇头 🐍 就滑下来。丢到 6 可以再丢一次。先走到 64 格的人赢。完全靠运气，谁都可以赢。', tags: ['运气', '派对', '牌局'], color: '#27ae60', min: 2, max: 8, chips: false, fresh: true,
+    start(st, ids) { const o = shuffle(ids); return { ids: o, pos: Object.fromEntries(o.map(id => [id, 0])), turn: 0, ph: 'play', at: Date.now() - 500, last: null }; },
+    view(st) { return st.g; },
+    acts: { roll() { save(st => ldRoll(st, me.id)); } },
+    render(V) {
+      const g = V.g, A = this.acts, K = `ld:${V.gid}`, cur = g.ids[g.turn], mine = cur === V.you && g.ph === 'play', L = g.last;
+      hostLoop('ladder', (s, now) => { if (s.ph !== 'play') return; const c = s.ids[s.turn]; if (now - s.at > (isBot(c) ? 1900 : 15000)) ptOnce(`ld:${s.k || 0}`, () => save(st => ldRoll(st, c))); });
+      const cells = Array.from({ length: 64 }, (_, i) => { const row = Math.floor(i / 8), col = i % 8, r = 7 - row, n = r * 8 + (r % 2 ? 7 - col : col) + 1; return `<div class="ld-c ${(row + col) % 2 ? 'a' : ''} ${LD_UP[n] ? 'up' : ''} ${LD_DN[n] ? 'dn' : ''}">${n === 64 ? '🏁' : n}</div>`; }).join('');
+      const lines = Object.entries(LD_UP).map(([a, b]) => { const [x1, y1] = ldXY(+a), [x2, y2] = ldXY(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b8894a" stroke-width=".2" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f6e2a8" stroke-width=".07" stroke-dasharray=".04 .26"/>`; }).join('') +
+        Object.entries(LD_DN).map(([a, b]) => { const [x1, y1] = ldXY(+a), [x2, y2] = ldXY(b), mx = (x1 + x2) / 2 + (y2 - y1) * 0.25, my = (y1 + y2) / 2 - (x2 - x1) * 0.25; return `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#2f9a4a" stroke-width=".17" stroke-linecap="round"/><path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#d8f56a" stroke-width=".05" stroke-dasharray=".14 .2"/><text x="${x1}" y="${y1 + 0.18}" font-size=".42" text-anchor="middle">🐍</text>`; }).join('');
+      const toks = g.ids.map((id, i) => { const [x, y] = ldXY(g.pos[id]), n = g.ids.filter(o => g.pos[o] === g.pos[id]), j = n.indexOf(id); return `<div class="ld-t ${id === cur ? 'cur' : ''}" data-ldt="${esc(id)}" style="left:${(x + (j - (n.length - 1) / 2) * 0.28) * 12.5}%;top:${y * 12.5}%;--c:${pcolor(id)}">${esc(pname(id).slice(0, 1))}</div>`; }).join('');
+      const tag = id => `<i class="pt-x">${g.pos[id]} 格</i>`;
+      let body, bar;
+      body = `${g.ph === 'over' ? `<div class="spy-t big">🏆 ${esc(pname(g.win))} 到终点了！</div>` : ''}<div class="ld-board">${cells}<svg viewBox="0 0 8 8">${lines}</svg>${toks}</div>
+        <div class="ld-info"><div class="ld-die ${L ? 'roll' : ''}" style="--eo:-${L ? Math.round(fx.t(K + ':d:' + L.k)) : 0}ms">${L ? ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][L.die - 1] : '🎲'}</div><p>${L ? `${esc(pname(L.id))} 丢到 <b>${L.die}</b>${L.via ? (L.via > L.to ? '，爬梯子上去 🪜🎉' : '，踩到蛇滑下来 🐍😱') : ''}${L.die === 6 && g.ph === 'play' ? '，再丢一次！' : ''}` : '丢骰子开始！'}</p></div>${ptRow(V, g.ids, cur, tag)}`;
+      bar = g.ph === 'over' ? kt.endBar('ld') : mine ? '<button class="btn gold big" id="ldRoll">🎲 丢骰子</button>' : `<div class="wait">等 ${esc(pname(cur))} 丢骰子…</div>`;
+      return { html: `<div class="spy ladder">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        on('ldRoll', () => { sfx.dice ? sfx.dice() : sfx.tap(); fx.vib(30); A.roll(); }); kt.bindEnd('ld');
+        if (L && fx.once(K + ':mv:' + L.k)) { const el = $$('[data-ldt]').find(e => e.dataset.ldt === L.id), P = n => { const [x, y] = ldXY(n); return { left: x * 12.5 + '%', top: y * 12.5 + '%' }; };
+          if (el) el.animate(L.via ? [{ ...P(L.from), offset: 0 }, { ...P(L.to), offset: 0.5 }, { ...P(L.to), offset: 0.62 }, { ...P(L.via), offset: 1 }] : [P(L.from), P(L.to)], { duration: L.via ? 1250 : 600, easing: 'ease-in-out' });
+          sfx.tap(); if (L.via) setTimeout(() => (L.via > L.to ? sfx.win() : sfx.lose()), 650); if (L.via && L.id === V.you) fx.vib(L.via > L.to ? 40 : [120, 60, 120]); }
+        if (mine && fx.once(K + ':me:' + (g.k || 0))) fx.vib(30);
+        if (g.ph === 'over' && fx.once(K + ':over')) { if (g.win === V.you) { sfx.big(); fx.confetti(); } else sfx.win(); }
+      } };
+    },
+  };
+
+  // ───────── 🎭 你比我猜 ─────────
+  function cdWord(st, g) { const pool = [...myWords(st), ...DG_WORDS].filter(w => !g.used.includes(w)); const w = kt.pick(pool.length ? pool : DG_WORDS); g.used.push(w); g.word = w; }
+  GAMES.charades = {
+    icon: '🎭', name: '你比我猜', sub: '一个人比动作，其他人大声猜', how: '轮流上场。上场的人手机会出现一个词，只可以比动作、不可以讲话，其他人大声猜。猜对了他就按「✓ 猜对了」换下一个词，太难可以跳过。每人 60 秒，看谁的词被猜对最多。', tags: ['派对', '猜词', '合作'], color: '#fd79a8', min: 2, max: 12, chips: false, fresh: true,
+    settings(V) { return wordsBox(V); },
+    start(st, ids) { const hs = shuffle(kt.humans(ids)); return { ids: hs.length ? hs : ids, ti: 0, ph: 'ready', n: {}, used: [], word: '', end: 0 }; },
+    view(st, pid) { const g = st.g; return { ...g, word: g.ids[g.ti] === pid ? g.word : '' }; },
+    acts: {
+      go() { save(st => { const g = st.g; if (g.ph !== 'ready' || (g.ids[g.ti] !== me.id && role !== 'host')) return false; g.ph = 'go'; g.end = Date.now() + 60000; cdWord(st, g); }); },
+      ok(v) { save(st => { const g = st.g, a = g.ids[g.ti]; if (g.ph !== 'go' || a !== me.id) return false; if (v) g.n[a] = (g.n[a] || 0) + 1; g.k = (g.k || 0) + 1; g.hit = v ? g.k : g.hit; cdWord(st, g); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'sum') return false; if (g.ti + 1 >= g.ids.length) { g.ph = 'over'; award(st, g.ids.slice().sort((a, b) => (g.n[b] || 0) - (g.n[a] || 0))); return; } g.ti++; g.ph = 'ready'; }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `cd:${V.gid}:${g.ti}`, actor = g.ids[g.ti], am = actor === V.you;
+      hostLoop('charades', (s, now) => { if (s.ph === 'go' && now >= s.end) ptOnce(`cd:${s.ti}`, () => save(st => { if (st.g.ph !== 'go') return false; st.g.ph = 'sum'; st.g.word = ''; })); });
+      let body, bar;
+      if (g.ph === 'ready') { body = `<div class="spy-t">第 ${g.ti + 1}/${g.ids.length} 个上场</div><div class="cd-card"><small>上场的是</small><b>${esc(pname(actor))}</b><p>${am ? '准备好就按开始。只可以比动作，不可以讲话！' : '他比动作，你们大声猜！'}</p></div>`; bar = am || role === 'host' ? '<button class="btn gold big" id="cdGo">开始 60 秒</button>' : `<div class="wait">等 ${esc(pname(actor))} 按开始</div>`; }
+      else if (g.ph === 'go') { body = `<div class="spy-t">⏱ ${kt.timer(g.end)}　猜对 <b>${g.n[actor] || 0}</b> 个</div>${am ? `<div class="cd-card word popin" style="--eo:-${Math.round(fx.t(K + ':w:' + (g.k || 0)))}ms"><small>比这个（不可以讲话）</small><b>${esc(g.word)}</b></div>` : `<div class="cd-card"><small>🎭 ${esc(pname(actor))} 在比</small><b>大声猜！</b><p>猜对了他会按下一个</p></div>`}`;
+        bar = am ? '<div class="row2"><button class="btn big" id="cdSkip">⏭ 跳过</button><button class="btn gold big" id="cdOk">✓ 猜对了</button></div>' : '<div class="wait">看他比，大声猜</div>'; }
+      else if (g.ph === 'sum') { body = `<div class="cd-card"><small>⏰ 时间到</small><b>${esc(pname(actor))} 被猜对 ${g.n[actor] || 0} 个</b></div><div class="klist">${kt.scoreRows(V, Object.fromEntries(g.ids.slice(0, g.ti + 1).map(id => [id, g.n[id] || 0])))}</div>`; bar = kt.hostBtn('cdNext', g.ti + 1 >= g.ids.length ? '看总成绩' : `下一个：${esc(pname(g.ids[g.ti + 1]))}`); }
+      else { body = `<div class="spy-t big">🏆 最会比的人</div><div class="klist">${kt.scoreRows(V, Object.fromEntries(g.ids.map(id => [id, g.n[id] || 0])))}</div>`; bar = kt.endBar('cd'); }
+      return { html: `<div class="spy charades">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        on('cdGo', () => { sfx.go(); A.go(); }); on('cdOk', () => { sfx.ok(); fx.vib(30); A.ok(true); }); on('cdSkip', () => { sfx.tap(); A.ok(false); }); on('cdNext', A.next); kt.bindEnd('cd');
+        if (g.hit && fx.once(K + ':h:' + g.hit)) sfx.ok();
+        if (g.ph === 'sum' && fx.once(K + ':sum')) sfx.drum();
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
+  // ───────── 🤥 两真一假 ─────────
+  GAMES.truth2 = {
+    icon: '🤥', name: '两真一假', sub: '写三件事，一件是假的，让大家猜', how: '每个人写三件关于自己的事：两件真的、一件假的。然后轮流公开，其他人猜哪一件是假的。猜对的人 +1 分；你骗到几个人，你就加几分。越离谱的真话越好骗。', tags: ['派对', '心机'], color: '#e84393', min: 3, max: 12, chips: false, fresh: true,
+    start(st, ids) { const hs = kt.humans(ids); return { ids: hs, ph: 'write', st: {}, order: [], oi: 0, votes: {}, score: Object.fromEntries(hs.map(id => [id, 0])) }; },
+    view(st, pid) { const g = st.g, hide = id => (g.ph === 'write' ? id !== pid : g.ph === 'vote' || (g.ph !== 'over' && g.order.indexOf(id) > g.oi)); return { ...g, st: Object.fromEntries(Object.entries(g.st).map(([id, x]) => [id, g.ph === 'write' && id !== pid ? { done: 1 } : { s: x.s, lie: hide(id) && id !== pid ? -1 : x.lie }])), votes: g.ph === 'vote' ? kt.hideVotes(g.votes, pid) : g.votes }; },
+    acts: {
+      submit(s, lie) { save(st => { const g = st.g; if (g.ph !== 'write' || !g.ids.includes(me.id)) return false; g.st[me.id] = { s: s.map(x => x.slice(0, 40)), lie }; if (g.ids.every(id => g.st[id])) { g.ph = 'vote'; g.order = shuffle(g.ids); g.oi = 0; g.votes = {}; } }); },
+      force() { save(st => { const g = st.g; if (g.ph !== 'write' || Object.keys(g.st).length < 2) return false; g.ids = g.ids.filter(id => g.st[id]); g.ph = 'vote'; g.order = shuffle(g.ids); g.oi = 0; g.votes = {}; }); },
+      vote(i) { save(st => { const g = st.g, au = g.order[g.oi]; if (g.ph !== 'vote' || me.id === au || !g.ids.includes(me.id) || g.votes[me.id] != null) return false; g.votes[me.id] = i; if (g.ids.filter(id => id !== au).every(id => g.votes[id] != null)) t2Show(g); }); },
+      show() { save(st => { if (st.g.ph !== 'vote' || !Object.keys(st.g.votes).length) return false; t2Show(st.g); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.oi + 1 >= g.order.length) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.oi++; g.votes = {}; g.ph = 'vote'; }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `t2:${V.gid}:${g.oi}`, inG = g.ids.includes(V.you), au = g.order[g.oi], S3 = au && g.st[au] ? g.st[au].s : [];
+      let body, bar; ui.t2 = ui.t2 || ['', '', '']; if (ui.t2lie == null) ui.t2lie = 2;
+      if (g.ph === 'write') {
+        const mineDone = g.st[V.you];
+        body = `<div class="spy-t">写三件关于你自己的事</div>${mineDone || !inG ? `<p class="center">${inG ? '✅ 写好了，等其他人…' : '这局你在旁边看'}</p>` : `<div class="t2-in">${[0, 1, 2].map(i => `<div class="t2-r ${ui.t2lie === i ? 'lie' : ''}"><button class="t2-m" data-t2m="${i}">${ui.t2lie === i ? '假 🤥' : '真'}</button><input id="t2i${i}" maxlength="40" placeholder="${['例如：我吃过鳄鱼肉', '例如：我小学拿过第一名', '例如：我见过杨紫琼'][i]}" value="${esc(ui.t2[i])}" autocomplete="off"></div>`).join('')}</div><p class="hint center">点左边的按钮选哪一件是<b>假的</b>（只可以一件）</p>`}
+          <p class="hint center">${Object.keys(g.st).length}/${g.ids.length} 个人写好了</p>`;
+        bar = mineDone || !inG ? (role === 'host' && Object.keys(g.st).length >= 2 ? '<button class="link" id="t2Force">不等了，开始猜</button>' : '<div class="wait">等大家写好</div>') : '<button class="btn gold big" id="t2Go">写好了</button>';
+      } else if (g.ph === 'vote' || g.ph === 'show') {
+        const sh = g.ph === 'show', lie = g.st[au].lie, my = g.votes[V.you], can = !sh && inG && au !== V.you && my == null;
+        body = `<div class="spy-t">第 ${g.oi + 1}/${g.order.length} 个：<b>${esc(pname(au))}</b> 说…</div>${S3.map((t, i) => `<button class="t2-s ${can ? 'can' : ''} ${my === i ? 'on' : ''} ${sh && lie === i ? 'lie' : sh ? 'true' : ''}" data-t2v="${i}" style="--i:${i}"><b>${esc(t)}</b>${sh ? `<span>${lie === i ? '🤥 假的！' : '✓ 真的'}　${g.ids.filter(id => g.votes[id] === i).map(id => avatar(id, 'xs')).join('')}</span>` : ''}</button>`).join('')}
+          <p class="hint center">${sh ? `${g.fooled ? `${esc(pname(au))} 骗到 ${g.fooled} 个人 +${g.fooled}` : '没有人被骗 😅'}` : au === V.you ? '这是你的，装作没事 😶' : my != null ? '选好了，等其他人…' : '哪一件是假的？'}</p>${sh ? `<div class="klist">${kt.scoreRows(V, g.score)}</div>` : ''}`;
+        bar = sh ? kt.hostBtn('t2Next', g.oi + 1 >= g.order.length ? '看总成绩' : '下一个人') : role === 'host' && Object.keys(g.votes).length ? '<button class="link" id="t2Show">不等了，揭晓</button>' : '<div class="wait">大家猜完会自动揭晓</div>';
+      } else { body = `<div class="spy-t big">🏆 最会骗 / 最会猜</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('t2'); }
+      return { html: `<div class="spy truth2">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        [0, 1, 2].forEach(i => { const el = $('#t2i' + i); if (el) el.oninput = () => (ui.t2[i] = el.value); });
+        $$('[data-t2m]').forEach(b => (b.onclick = () => { ui.t2lie = +b.dataset.t2m; sfx.tap(); const ae = document.activeElement; if (ae && ae.blur) ae.blur(); render(true); }));
+        on('t2Go', () => { const s = ui.t2.map(x => x.trim()); if (s.some(x => !x)) return fx.toast('三件都要写'); sfx.ok(); A.submit(s, ui.t2lie); ui.t2 = ['', '', '']; ui.t2lie = 2; });
+        $$('[data-t2v]').forEach(b => (b.onclick = () => { if (g.ph !== 'vote' || au === V.you || g.votes[V.you] != null || !inG) return; sfx.tap(); A.vote(+b.dataset.t2v); }));
+        on('t2Force', A.force); on('t2Show', A.show); on('t2Next', A.next); kt.bindEnd('t2');
+        if (g.ph === 'show' && fx.once(K + ':show')) { sfx.drum(); if (au !== V.you && g.votes[V.you] === g.st[au].lie) fx.confetti(); }
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+  function t2Show(g) { const au = g.order[g.oi], lie = g.st[au].lie; let fooled = 0; Object.entries(g.votes).forEach(([id, v]) => { if (v === lie) g.score[id] = (g.score[id] || 0) + 1; else fooled++; }); g.score[au] = (g.score[au] || 0) + fooled; g.fooled = fooled; g.ph = 'show'; }
+
+  // ───────── 😀 Emoji 猜词 ─────────
+  const EMO = [['🕷️🧑', '蜘蛛侠', '电影', 'spiderman'], ['🦇🧑', '蝙蝠侠', '电影', 'batman'], ['🧊👸⛄', '冰雪奇缘', '电影', 'frozen'], ['🦁👑', '狮子王', '电影'], ['🚢🧊💔', '泰坦尼克号', '电影', '铁达尼'], ['🧙‍♂️⚡👓', '哈利波特', '电影'], ['🐼🥋', '功夫熊猫', '电影'], ['🤖🚗', '变形金刚', '电影'], ['🦖🏞️', '侏罗纪公园', '电影', '侏罗纪'], ['🐠🔍', '海底总动员', '电影'], ['🧸🤠🚀', '玩具总动员', '电影'], ['🐵🐷👨‍🦲🐴', '西游记', '故事'], ['💍🌋', '魔戒', '电影', '指环王'], ['🏠🎈', '飞屋环游记', '电影'], ['🐀👨‍🍳', '料理鼠王', '电影'], ['🔨⚡', '雷神', '电影'], ['💚👹', '史瑞克', '电影', '怪物史莱克'], ['👸🍎😴', '白雪公主', '故事'], ['🧜‍♀️🌊', '美人鱼', '故事', '小美人鱼'], ['🐷🐷🐷🐺', '三只小猪', '故事'],
+    ['🥥🍚', '椰浆饭', '吃的', 'nasi lemak'], ['🍖🦴🍵', '肉骨茶', '吃的'], ['🐔🍚', '鸡饭', '吃的', '海南鸡饭'], ['🧋', '珍珠奶茶', '吃的', '奶茶'], ['🔥🍲', '火锅', '吃的'], ['🥚🥧', '蛋挞', '吃的'], ['🦐🍜', '虾面', '吃的'], ['🍣', '寿司', '吃的'], ['🥟', '饺子', '吃的', '水饺'], ['🧊🍧🫘', '红豆冰', '吃的', 'abc', '杂雪'], ['🍢🥜', '沙爹', '吃的', 'satay'], ['🦀🌶️', '辣椒螃蟹', '吃的'], ['👑🍈', '榴莲', '吃的', '猫山王'], ['🌙🥮', '月饼', '吃的'], ['🍌🔥', '炸香蕉', '吃的', 'pisang goreng', '香蕉炸'],
+    ['🐴🐴🐯🐯', '马马虎虎', '成语'], ['🐔✈️🐕🦘', '鸡飞狗跳', '成语'], ['🐑➡️🐯👄', '羊入虎口', '成语'], ['🖌️🐍➕🦶', '画蛇添足', '成语'], ['🐮🎹', '对牛弹琴', '成语'], ['🐸🕳️', '井底之蛙', '成语'], ['🦊🐯', '狐假虎威', '成语'], ['1️⃣🏹2️⃣🦅', '一箭双雕', '成语'], ['💧🪨🕳️', '水滴石穿', '成语'], ['7️⃣👄8️⃣👅', '七嘴八舌', '成语'], ['🐴🏁🏆', '马到成功', '成语'], ['🌊🔥', '水深火热', '成语'], ['👀✋⬇️', '眼高手低', '成语'], ['🐯🗣️🧍🧍🧍', '三人成虎', '成语'], ['🐭👀📏', '鼠目寸光', '成语'], ['🐉✈️🐦💃', '龙飞凤舞', '成语'], ['❤️🌸💥', '心花怒放', '成语'], ['🧊❄️🏔️1️⃣📐', '冰山一角', '成语'],
+    ['🗼🥐', '巴黎', '地方'], ['🗽🍎', '纽约', '地方'], ['🗻🍣🌸', '日本', '地方'], ['🐨🦘', '澳洲', '地方', '澳大利亚'], ['🦁🐟⛲', '新加坡', '地方'], ['🏢🏢🌉', '双子塔', '地方', 'klcc'], ['☁️🎰⛰️', '云顶', '地方'], ['🏝️🦅', '兰卡威', '地方', '浮罗交怡'], ['🍓🍵⛰️', '金马仑', '地方'], ['🐒🕳️🌈🪜', '黑风洞', '地方'], ['🐘🙏🛺', '泰国', '地方'], ['🐼🧱🏯', '中国', '地方', '长城'],
+    ['🚗🚗🚗😤', '塞车', '生活'], ['😴📱⏰', '赖床', '生活', '迟到'], ['🀄🀄🀄', '打麻将', '生活', '麻将'], ['🎤🍺🌃', '唱k', '生活', 'ktv', '卡拉ok'], ['💸🛒📦', '网购', '生活', '买东西'], ['👨‍💼😡🗯️', '老板骂人', '生活', '被骂'], ['🧧🍊🧨', '农历新年', '生活', '新年', '过年'], ['🎂🕯️🎁', '生日', '生活'], ['💍👰🤵', '结婚', '生活', '婚礼']];
+  const emoOk = (q, x) => { const n = kt.norm(x); return [q[1], ...q.slice(3)].some(a => n.includes(kt.norm(a))); };
+  function emoShow(g) { g.ph = 'show'; }
+  GAMES.emoji = {
+    icon: '😀', name: 'Emoji 猜词', sub: '看表情符号猜是什么，抢答', how: '画面上出现几个 emoji，猜它是什么（电影、吃的、成语、地方…）。打出答案，第一个答对 +3 分，后面答对的 +1 分。每题 25 秒，过一半时间会给提示。一共 8 题。', tags: ['猜词', '派对'], color: '#fdcb6e', min: 1, max: 12, chips: false, fresh: true,
+    start(st, ids) { const q = kt.fresh(st, 'emoji', EMO.length, 8); return { ids, q, round: 1, total: 8, qi: q[0], ph: 'ask', ok: {}, end: Date.now() + 26500, score: Object.fromEntries(ids.map(id => [id, 0])) }; },
+    view(st) { return st.g; },
+    acts: {
+      ans(x) { if (!emoOk(EMO[S.g.qi], x)) { sfx.err(); fx.toast('不对，再想想'); fx.shake('.em-q'); return; } save(st => emoHit(st, me.id)); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; g.qi = g.q[g.round - 1]; g.ok = {}; g.ph = 'ask'; g.end = Date.now() + 25000; }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `em:${V.gid}:${g.round}`, Q = EMO[g.qi], inG = g.ids.includes(V.you), got = g.ok[V.you];
+      hostLoop('emoji', (s, now) => { if (s.ph !== 'ask') return; const k = `em:${s.round}`;
+        s.ids.filter(id => isBot(id) && !s.ok[id]).forEach(id => { const r = rng32(s.qi * 31 + id.charCodeAt(4) * 7 + s.round)(); if (r < 0.6 && now > s.end - 25000 + 5000 + r * 25000) ptOnce(k + id, () => save(st => emoHit(st, id))); });
+        if (now >= s.end) ptOnce(k + 'end', () => save(st => { if (st.g.ph !== 'ask') return false; emoShow(st.g); })); });
+      const hint = Date.now() > g.end - 12500;
+      let body, bar;
+      if (g.ph === 'ask') { body = `<div class="spy-t">第 ${g.round}/${g.total} 题　⏱ ${kt.timer(g.end)}</div><div class="em-q popin">${Q[0]}</div><p class="em-hint">${hint ? `提示：${Q[2]}，${[...Q[1]].length} 个字` : '猜猜这是什么？'}</p>
+          ${got ? `<p class="center em-got">✅ 答对了！${got === 1 ? '第一个 +3' : '+1'}</p>` : inG ? kt.inp('emIn', '打答案…', '答') : ''}<p class="hint center">${Object.keys(g.ok).length ? '答对：' + Object.keys(g.ok).sort((a, b) => g.ok[a] - g.ok[b]).map(id => esc(pname(id))).join('、') : '还没有人答对'}</p>`;
+        bar = '<div class="wait">第一个答对 +3，后面 +1</div>'; }
+      else if (g.ph === 'show') { body = `<div class="spy-t">第 ${g.round}/${g.total} 题</div><div class="em-q">${Q[0]}</div><div class="em-ans popin">${esc(Q[1])}</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.hostBtn('emNext', g.round >= g.total ? '看总成绩' : '下一题'); }
+      else { body = `<div class="spy-t big">🏆 Emoji 大师</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('em'); }
+      return { html: `<div class="spy emoji">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        kt.bindInp('emIn', A.ans); on('emNext', A.next); kt.bindEnd('em');
+        if (g.ph === 'ask' && !hint) setTimeout(() => render(), Math.max(100, g.end - 12400 - Date.now()));
+        if (got && fx.once(K + ':got')) { sfx.win(); if (got === 1) fx.confetti(); }
+        if (g.ph === 'show' && fx.once(K + ':show')) sfx.drum();
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+  function emoHit(st, id) { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(id) || g.ok[id]) return false; const n = Object.keys(g.ok).length + 1; g.ok[id] = n; g.score[id] = (g.score[id] || 0) + (n === 1 ? 3 : 1); if (g.ids.filter(x => !isBot(x)).every(x => g.ok[x])) emoShow(g); }
+
+  // ───────── 🔢 猜数字（谁最接近）─────────
+  const GN = [['双子塔有几层？', 88, '层'], ['双子塔有多高？', 452, '米'], ['吉隆坡塔有多高？', 421, '米'], ['默迪卡 118 大楼有多高？', 679, '米'], ['哈利法塔（世界最高楼）有多高？', 828, '米'], ['台北 101 有多高？', 508, '米'], ['京那巴鲁山（神山）有多高？', 4095, '米'], ['珠穆朗玛峰有多高？', 8849, '米'], ['马来西亚哪一年独立？', 1957, '年'], ['马来西亚哪一年成立（Malaysia Day）？', 1963, '年'], ['新加坡哪一年独立？', 1965, '年'], ['人类哪一年第一次登上月球？', 1969, '年'], ['第一部 iPhone 哪一年推出？', 2007, '年'], ['泰坦尼克号哪一年沉没？', 1912, '年'], ['第二次世界大战哪一年结束？', 1945, '年'],
+    ['一个成年人有几块骨头？', 206, '块'], ['成年人有几颗牙（包括智齿）？', 32, '颗'], ['人有几对染色体？', 23, '对'], ['钢琴有几个键？', 88, '个'], ['一副扑克牌（包括两张鬼牌）有几张？', 54, '张'], ['魔术方块（3×3）一共有几个小色块？', 54, '个'], ['围棋棋盘有几个交叉点？', 361, '个'], ['元素周期表有几个元素？', 118, '个'], ['全马拉松大约几公里？', 42, '公里'], ['一场足球赛正常是几分钟？', 90, '分钟'], ['篮球框离地有多高？', 305, '厘米'], ['标准游泳池（奥运）有多长？', 50, '米'], ['羽毛球一局打到几分？', 21, '分'], ['斯诺克开局有几粒红球？', 15, '粒'], ['保龄球有几个瓶？', 10, '个'],
+    ['一天有几分钟？', 1440, '分钟'], ['一个礼拜有几个小时？', 168, '小时'], ['一年有几个礼拜（大约）？', 52, '个'], ['一英里大约几米？', 1609, '米'], ['地球到月球大约几万公里？', 38, '万公里'], ['地球赤道一圈大约几万公里？', 4, '万公里'], ['光从太阳到地球大约要几分钟？', 8, '分钟'], ['太阳系有几颗行星？', 8, '颗'], ['章鱼有几颗心脏？', 3, '颗'], ['长颈鹿的脖子有几节颈椎？', 7, '节'], ['马来西亚国旗有几条红白条纹？', 14, '条'], ['马来西亚有几个州（不算联邦直辖区）？', 13, '个'], ['十二生肖转一轮要几年？', 12, '年'], ['国际象棋棋盘有几格？', 64, '格'], ['英文有几个字母？', 26, '个'], ['中国象棋一方开局有几个棋子？', 16, '个']];
+  function gnShow(g) { const A = GN[g.qi][1], rk = Object.keys(g.ans).sort((a, b) => Math.abs(g.ans[a] - A) - Math.abs(g.ans[b] - A)); g.gain = {}; rk.forEach((id, i) => { const d = Math.abs(g.ans[id] - A), same = i > 0 && Math.abs(g.ans[rk[0]] - A) === d; g.gain[id] = (i === 0 || same ? 3 : i === 1 ? 1 : 0) + (d === 0 ? 2 : 0); g.score[id] = (g.score[id] || 0) + g.gain[id]; }); g.rk = rk; g.ph = 'show'; }
+  GAMES.guessnum = {
+    icon: '🔢', name: '猜数字', sub: '问一个数字，谁猜得最接近', how: '每题问一个数字（双子塔多高？一天有几分钟？）。大家偷偷打一个数字，最接近的 +3 分，第二接近 +1 分，完全猜中再 +2 分。不用知道答案，敢猜就可以。一共 6 题。', tags: ['派对', '猜词', '博弈'], color: '#0984e3', min: 1, max: 12, chips: false, fresh: true,
+    start(st, ids) { const q = kt.fresh(st, 'gnum', GN.length, 6); return { ids, q, round: 1, total: 6, qi: q[0], ph: 'ask', ans: {}, score: Object.fromEntries(ids.map(id => [id, 0])) }; },
+    view(st, pid) { const g = st.g; return { ...g, ans: g.ph === 'ask' ? kt.hideVotes(g.ans, pid) : g.ans }; },
+    acts: {
+      ans(x) { const n = parseFloat(String(x).replace(/[, ]/g, '')); if (isNaN(n)) { fx.toast('要打数字'); return; } save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id) || g.ans[me.id] != null) return false; g.ans[me.id] = n; const A = GN[g.qi][1]; g.ids.filter(id => isBot(id) && g.ans[id] == null).forEach(id => (g.ans[id] = Math.max(1, Math.round(A * (0.55 + Math.random() * 0.9))))); if (g.ids.every(id => g.ans[id] != null)) gnShow(g); }); },
+      force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.ans).length) return false; gnShow(st.g); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; g.qi = g.q[g.round - 1]; g.ans = {}; g.ph = 'ask'; }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `gn:${V.gid}:${g.round}`, Q = GN[g.qi], inG = g.ids.includes(V.you), my = g.ans[V.you];
+      let body, bar;
+      if (g.ph === 'ask') { body = `<div class="spy-t">第 ${g.round}/${g.total} 题</div><div class="gn-q popin"><b>${esc(Q[0])}</b><small>单位：${Q[2]}</small></div>${my != null ? `<p class="center em-got">你猜 <b>${my}</b> ${Q[2]}，等其他人…</p>` : inG ? `<div class="cham-in"><input id="gnIn" type="text" inputmode="decimal" maxlength="9" placeholder="打一个数字" value="${esc(ui.kv_gnIn || '')}" autocomplete="off"><button class="btn gold" id="gnInGo">猜</button></div>` : ''}<p class="hint center">${Object.keys(g.ans).length}/${g.ids.length} 个人猜了</p>`;
+        bar = role === 'host' && Object.keys(g.ans).length ? '<button class="link" id="gnForce">不等了，开</button>' : '<div class="wait">不知道也没关系，敢猜就好</div>'; }
+      else if (g.ph === 'show') { const ansV = Q[1], mx = Math.max(ansV, ...g.rk.map(id => g.ans[id])) || 1;
+        body = `<div class="spy-t">${esc(Q[0])}</div><div class="gn-a popin"><small>答案</small><b>${ansV}</b> ${Q[2]}</div><div class="gn-list">${g.rk.map((id, i) => `<div class="gn-r ${id === V.you ? 'me' : ''}" style="--i:${i}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><div class="gn-bar"><i style="width:${Math.max(3, (Math.min(g.ans[id], mx) / mx) * 100)}%"></i><u style="left:${(ansV / mx) * 100}%"></u></div><b>${g.ans[id]}</b><em>${g.gain[id] ? '+' + g.gain[id] : ''}</em></div>`).join('')}</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`;
+        bar = kt.hostBtn('gnNext', g.round >= g.total ? '看总成绩' : '下一题'); }
+      else { body = `<div class="spy-t big">🏆 最会猜的人</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('gn'); }
+      return { html: `<div class="spy guessnum">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
+        kt.bindInp('gnIn', A.ans); on('gnForce', A.force); on('gnNext', A.next); kt.bindEnd('gn');
+        if (g.ph === 'show' && fx.once(K + ':show')) { sfx.drum(); if (g.rk[0] === V.you) fx.confetti(); }
+        if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
+      } };
+    },
+  };
+
   // ───────── 多一点题目（2026-12 加）：放在各个游戏后面，直接加进原本的题库 ─────────
   LIKELY.push(...`忘记朋友生日,在群组里已读不回,半夜三点还在打游戏,把车钥匙锁在车里,第一个在婚礼上哭,在 mamak 坐最久,讲电话讲到手机没电,被 Grab 司机投诉,买了东西又退货,把手机掉进马桶,一个人去旅行,做直播卖东西,在公司睡觉被老板抓到,当上部长,搬去国外住,养一只鳄鱼,忘记自己车停在哪里,一天喝五杯咖啡,在 Shopee 买最多东西,收到最多红包,先秃头,参加真人秀,变成网红后又被网暴,讲笑话没人笑,在 KTV 唱到破音,发错讯息给老板,吃最多辣,迷路,在飞机上睡到流口水,第一个结婚又第一个离婚,开 cafe,打麻将赢最多,被狗追,半夜点外卖,把别人的饮料喝掉,最晚回复讯息,在群里发最多贴图,哭着说我再也不喝酒了,中马票还是继续上班,去当和尚 / 尼姑,在健身房只拍照不运动,存不到钱,一直换手机,穿睡衣出门,对着镜子练习讲话,偷偷看前任的 IG,被骗去买保险,最怕蟑螂,最会砍价,把衣服穿反出门,吃自助餐吃到回本,迟交功课 / 报告,在电影院睡着,搞错开会时间,先当爸爸 / 妈妈,在 TikTok 爆红,买错尺寸的衣服,半路车没油,在路边吃东西被拍,一个人吃火锅,跟陌生人聊到变朋友,做菜把厨房烧掉,最爱自拍,在婚宴上抢麦唱歌,收集最多鞋子,半夜还在回工作讯息,被老婆 / 老公没收信用卡,最会躺平,先去火星`.split(','));
   WYR.push(...`每天只睡 4 小时 / 每天要睡 12 小时,永远不能用冷气 / 永远不能用 WiFi,跟老板一起去旅行 / 跟前任一起去旅行,只能讲华语 / 只能讲英文,吃一辈子 mamak / 吃一辈子麦当劳,住在山上 / 住在海边,没有车 / 没有手机,中一百万但要秃头 / 维持现在,每天下雨 / 每天大太阳,知道自己什么时候死 / 知道自己怎样死,当老板很累 / 当员工很闲,一辈子单身很有钱 / 结婚很穷,不能喝咖啡 / 不能喝茶,跟猫讲话 / 跟狗讲话,永远 18 岁 / 永远很有钱,每次讲话都要唱 / 每次走路都要跳,周末加班 / 平日早上五点起床,能看到别人在想什么 / 别人看不到你,不能看 YouTube / 不能用 WhatsApp,吃榴莲配啤酒 / 吃辣椒配牛奶,在家工作一辈子 / 在办公室一辈子,有一个很吵的邻居 / 有一个很臭的邻居,去日本 / 去韩国,当总理一天 / 当亿万富翁一天,不能洗头一个月 / 不能刷牙一个礼拜,跟偶像吃饭 / 跟偶像拍照,每天塞车 / 每天挤 LRT,会讲所有语言 / 会玩所有乐器,当猫 / 当狗,手机永远 10% 电 / WiFi 永远很慢,吃不胖 / 不用睡觉,被困在 IKEA / 被困在 Mid Valley,穿西装去海边 / 穿拖鞋去婚宴,唱歌很好听 / 跳舞很好看,大声打喷嚏 / 大声打嗝,住大房子很远 / 住小房子很近,做饭 / 洗碗,没有冷气的夏天 / 没有热水的冬天,永远迟到 10 分钟 / 永远早到 1 小时,当一天隐形人 / 飞一天,只能吃甜 / 只能吃咸,忘记所有密码 / 忘记所有人名字,工作很爽钱很少 / 工作很烂钱很多,有私人司机 / 有私人厨师,回到小学 / 直接退休,看恐怖片 / 坐云霄飞车,头发永远乱 / 衣服永远皱,跟 10 只小鸭打 / 跟 1 只大鸭打,一辈子不能吃饭 / 一辈子不能吃面,在演唱会最前面 / 在家看直播,永远赢猜拳 / 永远赢抽奖,手机屏幕裂 / 手机没有声音,每天跑步 5 公里 / 每天不能坐下 2 小时,住在没有 Grab 的地方 / 住在没有 7-Eleven 的地方,讲真话会打嗝 / 讲大话会脸红,在婚礼上滑倒 / 在面试时放屁,换一个名字 / 换一张脸,知道全部考试答案 / 知道全部马票号码,当 YouTuber / 当医生,有很多朋友但很少见 / 有一个朋友天天见,全身蚊子咬 / 一直打嗝一天,下班后被老板打电话 / 半夜被邻居吵醒,一辈子不能吃榴莲 / 一辈子要每天吃榴莲,把所有聊天记录公开 / 把所有搜索记录公开,去太空 / 去深海,当一天老师 / 当一天学生,老了很有钱 / 年轻时很有钱`.split(','));
@@ -8276,6 +9276,26 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   WV_PAIRS.push(['无聊', '好玩'], ['难', '容易'], ['危险', '安全'], ['老土', '潮'], ['普通', '奇怪'], ['臭', '香'], ['软', '硬'], ['轻', '重'], ['旧', '新'], ['短', '长'],
     ['累', '有精神'], ['伤心', '开心'], ['不重要', '很重要'], ['不浪漫', '很浪漫'], ['可怕', '可爱'], ['低调', '高调'], ['不辣', '很辣'], ['小孩玩的', '大人玩的'], ['一次就够', '天天都要'], ['讨厌', '最爱'],
     ['马来西亚味', '外国味'], ['懒', '勤劳'], ['乱', '整齐'], ['冷门', '大家都知道'], ['不值得', '超值得'], ['坏人', '好人'], ['简单', '复杂'], ['省钱', '烧钱'], ['土', '高级'], ['正常', '疯狂']);
+  // ── 再加一批知识题（2026-12）──
+  QB.push(...[
+    ['「Boleh」是什么意思？', '可以', '不可以,谢谢,再见'], ['「Tapau」是什么意思？', '打包', '在这里吃,加辣,不要冰'], ['「Kopi O」是什么？', '黑咖啡加糖', '咖啡加炼奶,白咖啡,咖啡加淡奶'], ['「Kopi C」加的是什么奶？', '淡奶', '炼奶,鲜奶,椰奶'],
+    ['「Teh O Ais Limau」是什么？', '冰柠檬茶', '冰奶茶,热柠檬茶,冰咖啡'], ['点饮料说「Kosong」是什么意思？', '不加糖', '加冰,加奶,加倍'], ['马来西亚的紧急电话号码是？', '999', '911,110,100'], ['马来西亚的国际电话区号是？', '+60', '+65,+66,+62'],
+    ['马来西亚汽车靠哪一边行驶？', '左边', '右边,中间,都可以'], ['MyKad 是什么？', '身份证', '驾照,护照,信用卡'], ['马来西亚的国兽是？', '马来亚虎', '犀鸟,大象,马来熊'], ['榴莲「猫山王」的品种代号是？', 'D197', 'D24,D101,D13'],
+    ['热浪岛（Redang）在哪个州？', '登嘉楼', '彭亨,柔佛,吉兰丹'], ['刁曼岛属于哪个州？', '彭亨', '柔佛,登嘉楼,雪兰莪'], ['仙本那（Semporna）在哪个州？', '沙巴', '砂拉越,柔佛,纳闽'], ['姆鲁洞（Mulu）在哪个州？', '砂拉越', '沙巴,彭亨,霹雳'],
+    ['怡保最有名的饮料是？', '白咖啡', '拉茶,薏米水,凉茶'], ['槟城的旧名是？', '槟榔屿', '淡马锡,满剌加,巴生港'], ['KLIA 是什么？', '吉隆坡国际机场', '吉隆坡火车站,一所大学,一个商场'], ['亚航（AirAsia）的创办人之一是？', '东尼费南德斯', '郭鹤年,林梧桐,杨忠礼'],
+    ['云顶的创办人是？', '林梧桐', '郭鹤年,李深静,陈志远'], ['被称为「糖王」的马来西亚富豪是？', '郭鹤年', '林梧桐,杨忠礼,郑鸿标'], ['杨紫琼凭哪部电影拿奥斯卡影后？', '妈的多重宇宙', '卧虎藏龙,尚气,摘金奇缘'], ['歌手梁静茹是哪国人？', '马来西亚', '新加坡,台湾,中国'],
+    ['歌手光良和品冠来自哪里？', '马来西亚', '新加坡,台湾,香港'], ['羽毛球的球有几根羽毛？', '16', '12,14,18'], ['汤姆斯杯是哪项运动的比赛？', '羽毛球', '网球,乒乓球,足球'], ['世界杯足球赛几年一次？', '4 年', '2 年,3 年,5 年'],
+    ['NBA 一场比赛分几节？', '4 节', '2 节,3 节,5 节'], ['高尔夫球一场标准打几个洞？', '18', '9,12,24'], ['网球里「Love」代表几分？', '0 分', '1 分,15 分,平手'], ['乒乓球一局打到几分？', '11', '21,15,7'], ['F1 一支车队每场派几辆车？', '2', '1,3,4'],
+    ['人体最长的骨头是？', '大腿骨', '脊椎,手臂骨,肋骨'], ['人的血型没有哪一种？', 'C 型', 'A 型,B 型,O 型'], ['哪一种动物不是哺乳类？', '企鹅', '海豚,蝙蝠,鲸鱼'], ['哪个星球的环最明显？', '土星', '木星,火星,金星'],
+    ['月亮绕地球一圈大约多久？', '一个月', '一天,一个礼拜,一年'], ['彩虹最外面一圈是什么颜色？', '红色', '紫色,蓝色,黄色'], ['光的三原色不包括哪一个？', '黄', '红,绿,蓝'], ['世界上最大的热沙漠是？', '撒哈拉沙漠', '戈壁沙漠,阿拉伯沙漠,塔克拉玛干'],
+    ['世界上最小的国家是？', '梵蒂冈', '摩纳哥,新加坡,马尔代夫'], ['哪个国家的形状像一只靴子？', '意大利', '西班牙,希腊,葡萄牙'], ['「刺身」是什么？', '生鱼片', '饭团,紫菜,酱油'], ['泡菜（Kimchi）是哪国的食物？', '韩国', '日本,中国,越南'],
+    ['Tom Yum 是哪国的汤？', '泰国', '越南,印尼,菲律宾'], ['「Pho」是哪国的面？', '越南', '泰国,日本,韩国'], ['披萨起源于哪个国家？', '意大利', '美国,法国,希腊'], ['微信（WeChat）是哪家公司的？', '腾讯', '阿里巴巴,百度,字节跳动'],
+    ['TikTok 的母公司是？', '字节跳动', '腾讯,Meta,谷歌'], ['Instagram 属于哪家公司？', 'Meta', '谷歌,苹果,微软'], ['YouTube 属于哪家公司？', '谷歌', 'Meta,亚马逊,苹果'], ['ChatGPT 是哪家公司做的？', 'OpenAI', '谷歌,Meta,苹果'], ['Claude 是哪家公司做的 AI？', 'Anthropic', 'OpenAI,谷歌,微软'],
+    ['键盘「Ctrl + C」是做什么？', '复制', '粘贴,剪切,撤销'], ['1 GB 大约等于多少 MB？', '1000', '10,100,100 万'], ['二维码的英文叫？', 'QR Code', 'Bar Code,PIN Code,Zip Code'],
+    ['十二生肖排第一的是？', '鼠', '牛,龙,虎'], ['十二生肖里没有哪一种动物？', '猫', '兔,羊,猴'], ['端午节吃什么？', '粽子', '月饼,汤圆,年糕'], ['冬至吃什么？', '汤圆', '粽子,月饼,年糕'], ['中秋节是农历几月十五？', '八月', '七月,九月,正月'],
+    ['包红包的时候，钱通常避开哪个数字？', '4', '6,8,2'], ['麻将里「东南西北」叫什么牌？', '风牌', '箭牌,花牌,万子'], ['象棋里「马」走什么字？', '日', '田,口,十'], ['象棋里「象」走什么字？', '田', '日,口,十'],
+    ['《三国演义》里「卧龙」是谁？', '诸葛亮', '周瑜,司马懿,庞统'], ['《西游记》里猪八戒的武器是？', '九齿钉耙', '金箍棒,降妖宝杖,芭蕉扇'], ['孙悟空一个筋斗云可以翻多远？', '十万八千里', '一千里,一万里,十万里'],
+  ].map(([q, a, o]) => ({ q, a, o: o.split(',') })));
 
   // ═════════ 杀人游戏（头上号码）═════════
   // 每个人头上有一个号码。按住「偷看」才看得到别人的号码，但偷看的时候你的号码也露出来（只有同时在偷看的人看得到）。
@@ -8542,13 +9562,32 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function invalidate() { lastHTML = ''; }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
-  const CATS = ['全部', '牌局', '动作', '派对', '合作', '猜词', '心机', '运气'];
+  const CATS = ['⭐ 精选', '🕘 最近', '全部', '合作', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
+  // 默认的精选（超级管理可以改）
+  const FEAT_DEFAULT = ['crew', 'defuse', 'chain', 'kill', 'fart', 'uno', 'spy', 'draw', 'redlight', 'fruit', 'boss', 'balloon', 'chairs', 'wyr', 'big2', 'ndg', 'wolf', 'imp', 'street', 'swing', 'sprint', 'quiz'];
+  const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
+  const featList = raw => (admin.feat || FEAT_DEFAULT).filter(k => GAMES[k] && (raw || !admin.hidden.includes(k)));
+  const TAG_MORE = { 对战: 'shoot snake brawl street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
+  const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
+  const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
+  function gameFilter() { // 搜索：不管在哪个分类，全部游戏一起找
+    const gs = $('#gSearch'); if (!gs) return; ui.q = gs.value.trim(); const q = ui.q.toLowerCase(), num = /^\d+$/.test(q) ? +q : null, cat = ui.cat || DEF_CAT(); let shown = 0;
+    $$('#allTiles .tile').forEach(t => { const ok = q ? (num != null ? num >= +t.dataset.min && num <= +t.dataset.max : q.split(/\s+/).every(w => t.dataset.s.includes(w))) : t.dataset.show === '1'; t.classList.toggle('hide', !ok); if (ok) shown++; });
+    const ft = $('#featBox'); if (ft) ft.classList.toggle('hide', !!q);
+    const nn = $('.gnone'); if (nn) { nn.classList.toggle('hide', shown > 0 || (!q && cat === '⭐ 精选')); nn.textContent = q ? '找不到，换个字试试' : cat === '🕘 最近' ? '还没有玩过，玩了就会出现在这里' : '这里还没有游戏'; }
+    const c = $('#gClear'); if (c) c.classList.toggle('hide', !q);
+  }
 
   function lobbyHTML(V) {
     const isHost = role === 'host', G = GAMES[V.game], n = V.players.length;
     const link = location.origin + location.pathname + '?room=' + V.code;
-    const cat = ui.cat || '全部';
-    const keys = Object.keys(GAMES).filter(k => (cat === '全部' || GAMES[k].tags.includes(cat)) && (!admin.hidden.includes(k) || k === V.game));
+    const cat = ui.cat || DEF_CAT(), feat = featList(), plays = V.plays || {};
+    const setOpen = ui.setOpen == null ? !!window.__jkTest : ui.setOpen;
+    const keys = Object.keys(GAMES).filter(k => !admin.hidden.includes(k) || k === V.game).sort((x, y) => (feat.includes(y) - feat.includes(x)) || ((plays[y] || 0) - (plays[x] || 0)));
+    const tileAttr = k => { const g = GAMES[k]; return `data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}"`; };
+    const need = g => (n >= g.min ? `${g.min}–${g.max} 人` : `要 ${g.min} 人，还差 ${g.min - n} 个`);
+    const bigTile = k => { const g = GAMES[k]; return `<button class="tile ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''}" ${tileAttr(k)}>${g.fresh ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span><b>${g.name}</b><small>${g.sub}</small><em>${need(g)}</em></button>`; };
+    const rowTile = k => { const g = GAMES[k]; return `<button class="tile row ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${gameShown(k, cat, V) ? '' : 'hide'}" data-show="${gameShown(k, cat, V) ? 1 : 0}" ${tileAttr(k)}><span class="ti">${g.icon}</span><span class="tx"><b>${g.name}${feat.includes(k) ? ' <i class="st">⭐</i>' : ''}${g.fresh ? ' <i class="nw2">新</i>' : ''}</b><small>${g.sub}</small></span><em>${n >= g.min ? `${g.min}–${g.max}` : `差 ${g.min - n}`}</em></button>`; };
     const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
     return `
       ${V.code === 'HALL' ? `<section class="roomcard hall"><div class="rc-l"><span>你在</span><b>大厅</b></div><div class="rc-r"><a class="btn sm wa" href="https://wa.me/?text=${encodeURIComponent('来玩朋友局，进大厅就看到我们：' + location.origin + location.pathname)}" target="_blank" rel="noopener">叫朋友来</a><button class="btn sm" id="privRoom">开私人房间</button></div></section>` : `<section class="roomcard">
@@ -8560,15 +9599,16 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
         <div class="plist">${V.players.map(p => `<div class="pp ${p.online ? '' : 'off'} ${isHost && p.id !== V.hostId && !isBot(p.id) ? 'canhost' : ''}" data-gh="${isHost && p.id !== V.hostId && !isBot(p.id) ? esc(p.id) : ''}">${(V.wins || {})[p.id] ? `<i class="wn">🥇${V.wins[p.id]}</i>` : ''}${avatar(p.id, 'lg')}${p.id === V.hostId ? '<i class="crown">房主</i>' : ''}<span>${esc(p.name)}</span>${isHost && p.id !== V.hostId ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请出去">×</button>` : ''}</div>`).join('')}${isHost && n < MAX ? `<button class="pp add" id="bot"><span class="av lg plus">+</span><span>加电脑</span></button>` : ''}</div>
       </section>
       ${night.length ? `<section class="night"><div class="lbl">今晚排行（每个游戏前三名拿分，🥇 = 拿第一几次）</div><div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div></section>` : ''}
+      <section class="panel selinfo" style="--gc:${G.color}">
+        <div class="si-h"><span class="ti">${G.icon}</span><div><small class="si-k">${isHost ? '现在选的游戏' : '房主选的游戏'}</small><b>${G.name}</b><p class="si-how ${ui.how ? 'open' : ''}" id="siHow">${G.how}</p></div></div>
+        ${isHost ? `<button class="si-set ${setOpen ? 'open' : ''}" id="siSet">⚙️ 玩法设置（几局、难度、比分模式…）<i>${setOpen ? '收起 ▴' : '打开 ▾'}</i></button>${setOpen ? `<div class="si-body"><label>🏁 比分模式（连玩几局，每局赢的人 +1）</label><div class="seg">${[[0, '关'], [3, '3 局'], [5, '5 局'], [10, '10 局'], [99, '一直玩']].map(([n, t]) => `<button class="${(V.match && V.match.game === V.game ? V.match.n : 0) === n ? 'on' : ''}" data-match="${n}">${t}</button>`).join('')}</div>${G.settings ? G.settings(V) : ''}${G.chips ? `<label>每个人开局几个筹码</label><div class="seg">${[50, 100, 200, 500, 1000].map(c => `<button class="${V.startChips === c ? 'on' : ''}" data-chips="${c}">${c}</button>`).join('')}</div>` : ''}</div>` : ''}` : ''}
+      </section>
       <section class="pick">
-        <div class="pick-h"><div class="lbl">今天玩什么</div>${isHost ? `<button class="pill" id="spin">🎲 帮我选一个</button>` : ''}</div>
+        <div class="pick-h"><div class="lbl">${isHost ? '换一个游戏' : '有什么游戏'}　<small>${keys.length} 个</small></div>${isHost ? `<button class="pill" id="spin">🎲 帮我选一个</button>` : ''}</div>
         <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人…" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button></div>
         <div class="cats">${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
-        <div class="tiles">${keys.map(k => { const g = GAMES[k], ok = n >= g.min; return `<button class="tile ${V.game === k ? 'sel' : ''}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + g.tags.join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span><b>${g.name}</b><small>${g.sub}</small><em>${g.min}–${g.max} 人${ok ? '' : '，还差 ' + (g.min - n) + ' 个'}</em></button>`; }).join('')}<p class="hint center gnone hide">找不到，换个字试试</p></div>
-      </section>
-      <section class="panel selinfo" style="--gc:${G.color}">
-        <div class="si-h"><span class="ti">${G.icon}</span><div><b>${G.name}</b><p>${G.how}</p></div></div>
-        ${isHost ? `<label>🏁 比分模式（连玩几局，每局赢的人 +1）</label><div class="seg">${[[0, '关'], [3, '3 局'], [5, '5 局'], [10, '10 局'], [99, '一直玩']].map(([n, t]) => `<button class="${(V.match && V.match.game === V.game ? V.match.n : 0) === n ? 'on' : ''}" data-match="${n}">${t}</button>`).join('')}</div>${G.settings ? G.settings(V) : ''}${G.chips ? `<label>每个人开局几个筹码</label><div class="seg">${[50, 100, 200, 500, 1000].map(c => `<button class="${V.startChips === c ? 'on' : ''}" data-chips="${c}">${c}</button>`).join('')}</div>` : ''}` : ''}
+        ${cat === '⭐ 精选' ? `<div id="featBox"><div class="tiles">${feat.map(bigTile).join('')}</div><button class="btn ghost seeall" data-cat="全部">看全部 ${keys.length} 个游戏</button></div>` : ''}
+        <div class="tiles rows" id="allTiles">${keys.map(rowTile).join('')}</div><p class="hint center gnone hide"></p>
       </section>
       <div class="startbar">${isHost ? `<button class="btn gold big" id="start">开始 ${G.name}</button>` : hostGone() ? `<button class="btn big" id="takeover">房主不在线，我来当房主</button>` : `<div class="wait">等房主 ${esc(pname(V.hostId))} 开始 <button class="pill" id="lReq">👑 抢房主</button> <button class="pill" id="lSuper">🔑 ${isSpidey() ? '马上拿房主' : ''}</button></div>`}</div>`;
   }
@@ -8588,8 +9628,9 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       <div class="lbl">💬 大家的 feedback（${fb ? open.length + ' 条还没改' : '载入中…'}）</div>
       <p class="hint">叫 Claude「看 feedback」，它会照着改。</p>
       ${fb ? (open.length ? open.map(row).join('') : '<p class="hint">没有新的 feedback</p>') + (done.length ? `<details><summary class="hint">已经改好的 ${done.length} 条</summary>${done.map(row).join('')}</details>` : '') : ''}
-      <div class="lbl" style="margin-top:14px">🎮 游戏（点一下收起来 / 放回去，大家都看不到收起来的）</div>
-      <div class="adgames">${Object.keys(GAMES).map(k => { const h = admin.hidden.includes(k); return `<button class="${h ? 'off' : ''}" data-hide="${k}">${GAMES[k].icon} ${GAMES[k].name}<small>${h ? '🙈 收起来了' : '✅ 显示'}</small></button>`; }).join('')}</div>
+      <div class="lbl" style="margin-top:14px">🎮 游戏（点一下换：普通 → ⭐ 精选 → 🙈 收起）</div>
+      <p class="hint">⭐ 精选会排在大厅最前面；🙈 收起的大家都看不到。</p>
+      <div class="adgames">${Object.keys(GAMES).map(k => { const h = admin.hidden.includes(k), f = !h && featList(true).includes(k); return `<button class="${h ? 'off' : f ? 'ft' : ''}" data-gst="${k}">${GAMES[k].icon} ${GAMES[k].name}<small>${h ? '🙈 收起来了' : f ? '⭐ 精选' : '普通'}</small></button>`; }).join('')}</div>
     </div></div>`;
   }
 
@@ -8622,11 +9663,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     return '';
   }
   function spinAnim(target) {
-    const tiles = $$('.tile');
+    if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q) { ui.cat = '⭐ 精选'; ui.q = ''; render(true); }
+    const tiles = $$('#featBox .tile');
     const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
     if (end < 0) return;
     spinning = true;
-    const total = keys.length * 2 + end;
+    const total = keys.length + end;
     let i = 0;
     const step = () => {
       tiles.forEach(c => c.classList.remove('spin'));
@@ -8719,7 +9761,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     on('lReq', lobby.requestHost); on('lSuper', lobby.superHost);
     on('mFb', () => { ui.menu = false; render(true); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render(true); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render(true); } });
-    $$('[data-hide]').forEach(b => (b.onclick = () => { const k = b.dataset.hide; lobby.setHidden(k, !admin.hidden.includes(k)); }));
+    $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));
     on('mReq', () => { ui.menu = false; lobby.requestHost(); }); on('mSuper', () => { ui.menu = false; lobby.superHost(); });
     on('hrYes', () => lobby.answerHost(true)); on('hrNo', () => lobby.answerHost(false));
@@ -8729,9 +9771,10 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       on('copy', () => { const done = () => { fx.toast('链接复制了，丢进群'); sfx.ok(); }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => fx.toast(link)); else fx.toast(link); });
       on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom(); });
       on('bot', lobby.bot); on('start', () => { sfx.tap(); lobby.start(); }); on('spin', lobby.spin);
-      $$('[data-game]').forEach(b => (b.onclick = () => { if (isHost) { sfx.tap(); lobby.pickGame(b.dataset.game); } else fx.toast('房主才能选游戏'); }));
-      $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; render(true); }));
-      const gs = $('#gSearch'); if (gs) { const doF = () => { ui.q = gs.value.trim(); const q = ui.q.toLowerCase(), num = /^\d+$/.test(q) ? +q : null; let shown = 0; $$('.tiles .tile').forEach(t => { const ok = !q || (num != null ? num >= +t.dataset.min && num <= +t.dataset.max : q.split(/\s+/).every(w => t.dataset.s.includes(w))); t.classList.toggle('hide', !ok); if (ok) shown++; }); const nn = $('.gnone'); if (nn) nn.classList.toggle('hide', shown > 0); const gc = $('#gClear'); if (gc) gc.classList.toggle('hide', !q); }; gs.oninput = doF; doF(); on('gClear', () => { gs.value = ''; doF(); gs.focus(); }); }
+      $$('[data-game]').forEach(b => (b.onclick = () => { if (isHost) { sfx.tap(); lobby.pickGame(b.dataset.game); setTimeout(() => { const el = $('.selinfo'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); } else fx.toast('房主才能选游戏'); }));
+      $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; ui.q = ''; render(true); }));
+      const gs = $('#gSearch'); if (gs) { gs.oninput = gameFilter; gameFilter(); } on('gClear', () => { const g2 = $('#gSearch'); if (g2) { g2.value = ''; gameFilter(); g2.focus(); } });
+      on('siHow', () => { ui.how = !ui.how; render(true); }); on('siSet', () => { ui.setOpen = !(ui.setOpen == null ? !!window.__jkTest : ui.setOpen); render(true); });
       $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); lobby.kick(b.dataset.kick); }));
       $$('[data-gh]').forEach(b => { if (b.dataset.gh) b.onclick = () => { if (confirm('让 ' + pname(b.dataset.gh) + ' 当房主？')) lobby.giveHost(b.dataset.gh); }; });
       $$('[data-chips]').forEach(b => (b.onclick = () => lobby.chips(b.dataset.chips)));
@@ -8753,7 +9796,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });
 
-  window.__party = { ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
+  window.__party = { x: n => eval(n), az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
