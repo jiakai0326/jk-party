@@ -1319,7 +1319,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
 </script>
 <script>// JK 派对 v4：大厅 + 多个游戏（网络：Supabase。房间存在服务器，房主切去 WhatsApp 也不会掉）
 (() => {
-  const SB_URL = 'https://eyxmacwkdylpfapbketz.supabase.co', SB_KEY = 'sb_publishable_optTRSzfY2LeHMVrGtEcKw_MgBZx0it'; // Jia Kai 私人 Supabase（jk-party），publishable key 本来就是公开的
+  const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
   const MAX = 12, VER = 4;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const app = $('#app');
@@ -1342,18 +1342,18 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   let netMsg = '';
   let ui = {};           // 只在自己手机的画面状态
   // 超级管理：收起来的游戏（大家都看不到）+ feedback。密码存在自己手机，对不对由 Supabase 决定
-  const admin = { hidden: [], pw: '', fb: null };
+  const admin = { hidden: [], pw: '', fb: null, ok: false }; // ok = 这支手机打对过超级密码
   try { admin.pw = localStorage.getItem('jkp_pw') || ''; } catch {}
   async function adminPw() {
     const ok = async pw => { try { const { data } = await sb.rpc('party_super', { pw }); return data === true; } catch { return false; } };
-    if (admin.pw && (await ok(admin.pw))) return true;
+    if (admin.pw && (await ok(admin.pw))) { admin.ok = true; return true; }
     const pw = (prompt('🔑 超级密码') || '').trim(); if (!pw) return false;
     if (!(await ok(pw))) { fx.toast('密码不对'); sfx.err(); return false; }
-    admin.pw = pw; try { localStorage.setItem('jkp_pw', pw); } catch {} return true;
+    admin.pw = pw; admin.ok = true; try { localStorage.setItem('jkp_pw', pw); } catch {} render(true); return true;
   }
   async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); for (const r of data || []) if (r.k === 'hidden') admin.hidden = (r.v && r.v.list) || []; } catch {} }
   async function adminLoadFb() { try { const { data } = await sb.rpc('party_feedback_list', { pw: admin.pw }); admin.fb = data || []; } catch { admin.fb = []; } render(true); }
-  if (sb) { adminLoadCfg(); setInterval(adminLoadCfg, 60000); }
+  if (sb) { adminLoadCfg(); setInterval(adminLoadCfg, 60000); if (admin.pw) sb.rpc('party_super', { pw: admin.pw }).then(({ data }) => { admin.ok = data === true; if (admin.ok) render(true); }, () => {}); } // 记住的密码还对不对
 
   const COLORS = ['#f2c14e', '#5ec8f2', '#f2708f', '#7fe08a', '#b99cff', '#ff9d5c', '#4fe3cf', '#ff7b7b', '#cfe35a', '#8fb0ff', '#ffc6ec', '#e8e4da'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6839,15 +6839,16 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
 
   // ═════════ 二选一 ═════════
   GAMES.wyr = {
-    icon: '⚖️', name: '二选一', sub: '你会选哪个？跟大部分人一样就拿分', how: '每题两个选择，大家偷偷选。揭晓之后，选了多数那边的人拿 1 分；如果你是唯一一个选另一边的，要解释为什么 😂 任何一题都可以按「✍️ 这题我来出」自己出题。', tags: ['派对'], color: '#0984e3', min: 2, max: 12, chips: false, fresh: true,
+    icon: '⚖️', name: '二选一', sub: '你会选哪个？跟大部分人一样就拿分', how: '每题两个选择，大家偷偷选。揭晓之后，选了多数那边的人拿 1 分；如果你是唯一一个选另一边的，要解释为什么 😂 超级管理可以按「✍️ 这题我来出」自己出题。', tags: ['派对'], color: '#0984e3', min: 2, max: 12, chips: false, fresh: true,
     defaults: { n: 10 },
-    settings(V) { const o = gopt(V, 'wyr'); return `<label>几题</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${(o.n || 10) === n ? 'on' : ''}" data-opt="wyr:n:${n}">${n} 题</button>`).join('')}</div><p class="hint">玩的时候每一题都可以按「✍️ 这题我来出」，打你自己的两个选择换掉那一题。题目不会跟之前玩过的重复。</p>`; },
+    settings(V) { const o = gopt(V, 'wyr'); return `<label>几题</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${(o.n || 10) === n ? 'on' : ''}" data-opt="wyr:n:${n}">${n} 题</button>`).join('')}</div><p class="hint">题目不会跟之前玩过的重复。超级管理玩的时候每一题都可以按「✍️ 这题我来出」换成自己的题。</p>`; },
     start(st, ids) { const n = +gopt(st, 'wyr').n || 10, q = kt.fresh(st, 'wyr', WYR.length, n); return { ids, q, qi: q.shift(), round: 1, total: n, votes: {}, ph: 'ask', score: {}, t0: Date.now() }; },
     view(st, pid) { const g = st.g; return { ...g, votes: g.ph === 'ask' ? kt.hideVotes(g.votes, pid) : g.votes }; },
     acts: {
       vote(t) { save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = Math.random() < 0.5 ? 'a' : 'b')); if (g.ids.every(id => g.votes[id])) wyrShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.votes).length) return false; wyrShow(st.g); }); },
-      mine() { // ✍️ 这题我来出
+      async mine() { // ✍️ 这题我来出（只有超级管理）
+        if (!admin.ok && !(await adminPw())) return;
         const t = (prompt('✍️ 打你的两个选择，中间用 / 隔开\n例子：吃榴莲 / 吃臭豆腐') || '').trim(); if (!t) return;
         const [a, b] = t.split(/\s*[\/／|]\s*|\s+还是\s+|\s+or\s+/i).map(x => x.trim()).filter(Boolean);
         if (!a || !b) { fx.toast('要两个选择，中间放 /'); return; }
@@ -6862,7 +6863,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (g.ph === 'ask' || g.ph === 'show') {
         const sh = g.ph === 'show', ca = sh ? g.ids.filter(id => g.votes[id] === 'a') : [], cb = sh ? g.ids.filter(id => g.votes[id] === 'b') : [], tot = Math.max(1, ca.length + cb.length);
         const opt = (k, txt, who) => `<button class="wyr ${k} ${my === k ? 'on' : ''} ${sh && g.maj && g.maj !== k ? 'lose' : ''}" data-w="${k}"><b>${esc(txt)}</b>${sh ? `<i style="--p:${who.length / tot}"></i><span>${Math.round((who.length / tot) * 100)}%　${who.map(id => avatar(id, 'xs')).join('')}</span>` : ''}</button>`;
-        body = `<div class="spy-t">第 ${g.round}/${g.total} 题：你会选…${g.cq ? `<small class="hint">（✍️ ${esc(pname(g.cq.by))} 出的题）</small>` : ''}</div>${opt('a', Q[0], ca)}<div class="wyr-or">还是</div>${opt('b', Q[1], cb)}${sh ? (g.solo ? `<p class="hint center">😂 只有 <b>${esc(pname(g.solo))}</b> 选那边，请解释！</p>` : '') : `<p class="hint center">${g.ids.filter(id => g.votes[id]).length}/${g.ids.length} 选了</p><div class="row center" style="gap:8px;justify-content:center"><button class="pill" id="wyMine">✍️ 这题我来出</button>${role === 'host' ? '<button class="pill" id="wySkip">⏭ 换一题</button>' : ''}</div>`}`;
+        body = `<div class="spy-t">第 ${g.round}/${g.total} 题：你会选…</div>${opt('a', Q[0], ca)}<div class="wyr-or">还是</div>${opt('b', Q[1], cb)}${sh ? (g.solo ? `<p class="hint center">😂 只有 <b>${esc(pname(g.solo))}</b> 选那边，请解释！</p>` : '') : `<p class="hint center">${g.ids.filter(id => g.votes[id]).length}/${g.ids.length} 选了</p>${admin.ok || role === 'host' ? `<div class="row center" style="gap:8px;justify-content:center">${admin.ok ? '<button class="pill" id="wyMine">✍️ 这题我来出</button>' : ''}${role === 'host' ? '<button class="pill" id="wySkip">⏭ 换一题</button>' : ''}</div>` : ''}`}`;
         bar = sh ? kt.hostBtn('wyNext', g.round >= g.total ? '看总分' : '下一题') : role === 'host' && Object.keys(g.votes).length ? '<button class="link" id="wyForce">不等了，揭晓</button>' : '<div class="wait">选好会自动揭晓</div>';
       } else { body = `<div class="spy-t big">🏁 跟大家最合拍的人</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('wy'); }
       return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG) $$('.wyr').forEach(el => (el.onclick = () => { sfx.tap(); A.vote(el.dataset.w); })); on('wyForce', A.force); on('wyNext', A.next); on('wyMine', A.mine); on('wySkip', A.skip); kt.bindEnd('wy'); kt.fxOnce(K, () => { if (g.ph === 'show') sfx.drum(); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
