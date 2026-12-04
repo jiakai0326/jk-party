@@ -960,6 +960,52 @@ b.win{color:#4ad66d}b.lose{color:#ff6b6b}
 .kk-pad button{height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:22px;font-weight:800;touch-action:manipulation}
 .kk-pad button:active{transform:scale(.94)}.kk-pad .kk-fire{background:#c0392b;border-color:#e0574a}.kk-pad .kk-fire:disabled{opacity:.35}
 .kk-eye{width:100%;touch-action:none;user-select:none;-webkit-user-select:none}.kk-eye.on{background:#ff6b5a;color:#fff}
+/* 手忙脚乱：新机关 + 多机关排版 */
+.cw-panel.n5,.cw-panel.n6{grid-template-rows:repeat(3,1fr)}.cw-panel.n7,.cw-panel.n8{grid-template-rows:repeat(4,1fr);gap:6px}
+.cw-panel.n7 .cw-c,.cw-panel.n8 .cw-c,.cw-panel.n5 .cw-c,.cw-panel.n6 .cw-c{padding:5px;gap:4px}
+.cw-panel.n7 .cw-c b,.cw-panel.n8 .cw-c b{font-size:12px}
+.cw-panel.n7 .cw-btn,.cw-panel.n8 .cw-btn,.cw-panel.n5 .cw-btn,.cw-panel.n6 .cw-btn{width:54px;height:54px;font-size:15px}
+.cw-panel.n7 .cw-dial button,.cw-panel.n8 .cw-dial button{width:34px;height:36px}
+.cw-panel.n7 .cw-sw,.cw-panel.n8 .cw-sw{transform:scale(.8)}
+.cw-dir{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:170px}
+.cw-dir button,.cw-col button{height:40px;border-radius:10px;border:2px solid #5a5248;background:#12100e;color:var(--mute);font:900 18px var(--fb);touch-action:manipulation}
+.cw-dir button.on{background:var(--gold2);border-color:var(--gold2);color:#1a140a}
+.cw-col{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:180px}
+.cw-col button{background:color-mix(in srgb,var(--c) 30%,#12100e);border-color:color-mix(in srgb,var(--c) 60%,#000);color:#fff;font-size:13px}
+.cw-col button.on{background:var(--c);border-color:#fff;box-shadow:0 0 0 2px #fff}
+.cw-sl{width:100%;max-width:180px;display:flex;flex-direction:column;gap:2px}.cw-sl input{width:100%;accent-color:var(--gold2);height:28px}
+.cw-sl span{display:flex;justify-content:space-between;padding:0 4px}.cw-sl i{font-style:normal;font-size:12px;color:var(--mute);font-weight:800}.cw-sl i.on{color:var(--gold2)}
+.cw-hold{position:relative;overflow:hidden;width:110px;height:50px;border-radius:14px;border:2px solid #6a5ad0;background:#1a1530;color:#fff;font:900 16px var(--fb);touch-action:none;user-select:none;-webkit-user-select:none}
+.cw-hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#6a5ad0}.cw-hold span{position:relative}
+.cw-hold.holding i{width:100%;transition:width 1.5s linear}
+.cw-btn.t3{background:radial-gradient(circle at 35% 30%,#7ad0ff,#1f6fb3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cw-btn.t3 small{font-size:11px;letter-spacing:2px}
+.cw-time{font-weight:800;color:var(--mute)}.cw-time.hot{color:#ff6b5a;animation:cwglow .5s infinite alternate}
+.cw-c.sw .cw-sw,.cw-c b{flex:none}
+/* 拆炸弹 / 接龙密码 */
+.df-h{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 6px;font-size:14px;color:var(--mute)}
+.df-h b{font:900 24px var(--fd);color:#fff}.df-h b.hot{color:#ff6b5a;animation:cwglow .5s infinite alternate}
+.df-role{text-align:center;font-size:14px;margin:4px auto 8px;max-width:520px}.df-x{text-align:center;color:#ff7b7b;font-weight:800;margin:4px 0}
+.df-mods{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}.df-mods span{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07)}.df-mods span.ok{background:rgba(80,200,120,.2)}
+.df-mod,.df-man{max-width:520px;margin:0 auto 10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.df-mod.done{opacity:.45}.df-mod h4,.df-man h4{margin:0 0 6px;font-size:15px}.df-mod h4 small{font-weight:400;opacity:.7}
+.df-wire{display:flex;align-items:center;gap:8px;padding:4px 0}.df-wire i{font-style:normal;width:18px;opacity:.6;font-weight:800}
+.df-wire span{flex:1;height:12px;border-radius:6px;background:var(--c);border:1px solid rgba(255,255,255,.3)}.df-wire b{width:24px;font-size:13px}
+.df-wire.cut span{background:repeating-linear-gradient(90deg,var(--c) 0 40%,transparent 40% 60%,var(--c) 60%);opacity:.5}
+.df-btnrow{display:flex;align-items:center;gap:14px}.df-big{width:110px;height:110px;border-radius:50%;border:4px solid rgba(255,255,255,.4);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 60%,#fff),var(--c));color:#111;font:900 20px var(--fb);touch-action:manipulation;flex:none}
+.df-big:active{transform:scale(.93)}.df-btnside{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.df-sym{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.df-sym button{height:64px;border-radius:14px;border:2px solid #5a5248;background:#12100e;font-size:34px;touch-action:manipulation}.df-sym button.on{background:rgba(80,200,120,.3);border-color:#5fd08f}
+.df-rule{padding:6px 0;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px;font-size:14px}.df-rule b{color:var(--gold2)}
+.df-tab{width:100%;border-collapse:collapse;text-align:center;font-size:15px}.df-tab th,.df-tab td{padding:6px 2px;border:1px solid rgba(255,255,255,.12)}.df-tab td{font-weight:900;font-size:18px}
+.df-tab th i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:3px}
+.df-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.df-cols>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;background:rgba(255,255,255,.05)}.df-cols small{opacity:.6;font-size:11px}.df-cols span{font-size:22px}
+.ch-lock{display:flex;justify-content:center;gap:8px;margin:6px auto 10px;padding:10px;border-radius:16px;background:#1b1830;max-width:520px;flex-wrap:wrap}
+.ch-lock i{width:22px;height:22px;border-radius:50%;background:#2c2850;border:2px solid #4d4790}.ch-lock i.on{background:#8dffb8;border-color:#5fd08f;box-shadow:0 0 10px #5fd08f}
+.ch-clues{max-width:520px;margin:0 auto 10px;display:flex;flex-direction:column;gap:6px}.ch-clues small{text-align:center;opacity:.7}
+.ch-clue{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(108,92,231,.18);border:1px solid rgba(108,92,231,.5)}
+.ch-clue b{font-size:40px}.ch-clue span{font-size:17px}.ch-clue em{font-style:normal;font-weight:900;color:#ffd76a}
+.ch-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-width:520px;margin:0 auto}
+.ch-keys button{height:86px;border-radius:16px;border:2px solid #4d4790;background:#1b1830;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+.ch-keys button b{font-size:38px}.ch-keys button small{font-size:12px;opacity:.75}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -4968,39 +5014,65 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   };
 
   // ═════════ 手忙脚乱（全部人合作）═════════
-  // 每个人手机上有 4 个机关，还会收到一个指令（例如「咖喱锅 调到 3」）。但那个机关多半在别人的手机上，所以要大声喊。
-  // 时间内有人做对 = 加 1 分；超时 = 全队扣一条命。越后面越快。命用完就结束，看全队撑到几分。
+  // 每个人手机上有几个机关，还会收到一个指令（例如「咖喱锅 调到 3」）。但那个机关多半在别人的手机上，所以要大声喊。
+  // 做对 +1；超时或乱按（没人要的）= 全队扣一条命。通关模式：每关有时间限制，要在时间内做够数量，越后面机关越多、越难念、越快。
   // 房主的手机当裁判：谁按了什么用广播告诉房主，房主对答案、发新指令。
   const CW_NAMES = ['拉茶机', '咖喱锅', 'Roti 铁板', '冰块桶', 'Milo 恐龙', '椰浆饭锅', '沙爹炭火', '煎蛋锅', '榴莲刀', '吊扇', '收银机', '蚊香', '冷气', '大喇叭', '电视球赛', '辣椒酱', '炒粿条锅', '肉骨茶煲', '叉烧炉', '豆浆机', '洗碗槽', '抽油烟机', '霓虹招牌', '外卖铃', '收音机', '鱼缸', '炸鸡油锅', '蒸笼', '咖啡乌', '奶茶摇摇杯', '糖浆', '煤气桶', 'WiFi', '打包机', '筷子桶', '小费箱', '招财猫', '灭蚊灯', '卡拉 OK', '刨冰机', '烧水壶', '烤面包机', '门铃', '捕鼠器', '发电机', '老板的茶', '椰子机', '榨蔗机'];
-  const CW_ICON = { btn: '🔘', sw: '💡', dial: '🎚️' };
-  const cwText = (c, v) => (c.type === 'btn' ? ['拍一下', '按', '敲一下'][c.k % 3] + `【${c.name}】` : c.type === 'sw' ? (v ? '打开' : '关掉') + `【${c.name}】` : `【${c.name}】调到 ${v}`);
+  // 难念的名字（第 3 关开始混进来）
+  const CW_HARD = ['四十四只石狮子', '黑化肥发灰', '红鲤鱼绿鲤鱼', '吃葡萄不吐皮', '粉红凤凰飞', '牛郎恋刘娘', '螺丝刀扭螺丝', '炸酱面拌面酱', '八百标兵奔北坡', '司机四十四', '灰飞机飞灰', '六十六头牛', '石室诗士', '扁担宽板凳长', '九十九只酒', '刘奶奶买榴莲', '十四是十四', '蓝教练女教练', '鹅过河河渡鹅', '喇嘛和哑巴', '炖冻豆腐', '施氏食狮', '老六捞牛油', '飞鸟飞鸟非飞鸟'];
+  const CW_DIR = ['上', '右', '下', '左'], CW_DIRI = ['⬆', '➡', '⬇', '⬅'], CW_COL = ['红', '黄', '蓝', '绿'], CW_COLC = ['#e5483b', '#f2c230', '#2f7fe0', '#3cb562'];
+  const CW_TYPES1 = ['btn', 'sw', 'dial', 'dir'], CW_TYPES2 = ['color', 'slide'], CW_TYPES3 = ['hold', 'tap3'];
+  const CW_LIVES = 5, CW_STAGE_T = 60;
+  const cwText = (c, v) => ({
+    btn: `${['拍一下', '按', '敲一下'][c.k % 3]}【${c.name}】`, sw: `${v ? '打开' : '关掉'}【${c.name}】`, dial: `【${c.name}】调到 ${v}`, slide: `把【${c.name}】拉到 ${v}`,
+    dir: `把【${c.name}】转到「${CW_DIR[v]}」`, color: `把【${c.name}】换成${CW_COL[v]}色`, hold: `按住【${c.name}】不要放`, tap3: `连按【${c.name}】三下`,
+  }[c.type]);
+  const cwOnce = t => t === 'btn' || t === 'hold' || t === 'tap3'; // 按了就算，没有「状态」
   function cwOrder(g, id) { // 给一个人发新指令：随便挑一个机关，要它变成跟现在不一样的样子
     const busy = new Set(Object.values(g.ord).map(o => o && o.cid)), all = Object.keys(g.ctl).filter(c => !busy.has(c));
     const other = all.filter(c => g.ctl[c].own !== id), pool = other.length && Math.random() < 0.85 ? other : all; // 多半是别人手机上的机关
     const cid = pool[Math.floor(Math.random() * pool.length)], c = g.ctl[cid]; if (!c) return;
-    const cur = g.vals[cid], val = c.type === 'btn' ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : shuffle([1, 2, 3].filter(v => v !== cur))[0];
+    const cur = g.vals[cid], pickNot = n => shuffle([...Array(n).keys()].filter(v => v !== cur))[0];
+    const val = cwOnce(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? shuffle([1, 2, 3].filter(v => v !== cur))[0] : c.type === 'slide' ? pickNot(5) : pickNot(4);
     g.seq = (g.seq || 0) + 1;
-    g.ord[id] = { n: g.seq, cid, val, tx: cwText(c, val), dur: Math.max(5.5, 13 - g.lvl * 1.1) };
+    const dur = g.mode === 'stage' ? Math.max(4.5, 12 - (g.stage - 1) * 1.1 - g.lvl * 0.3) : Math.max(5, 13 - g.lvl * 1.1);
+    g.ord[id] = { n: g.seq, cid, val, tx: cwText(c, val), dur };
   }
-  function cwSetup(g) { // 发机关：通关模式越后面每人越多机关、越快
-    const per = g.mode === 'stage' ? Math.min(6, 3 + Math.ceil(g.stage / 2)) : 4, names = shuffle(CW_NAMES), ctl = {}, panel = {}, vals = {}; let k = 0;
-    g.ids.forEach(id => { panel[id] = []; for (let j = 0; j < per; j++) { const cid = 'c' + k, type = ['btn', 'sw', 'dial', 'sw', 'dial', 'btn'][j]; ctl[cid] = { own: id, name: names[k % names.length], type, k }; vals[cid] = type === 'dial' ? 1 : 0; panel[id].push(cid); k++; } panel[id] = shuffle(panel[id]); });
-    Object.assign(g, { ctl, panel, vals, ord: {}, got: 0, lvl: g.mode === 'stage' ? g.stage - 1 : 0, need: g.mode === 'stage' ? 5 + g.stage * 3 : 0 });
+  const cwPer = g => (g.mode === 'stage' ? Math.min(8, 3 + g.stage) : 4);
+  const cwNeed = s => 8 + s * 2;
+  function cwSetup(g) { // 发机关：通关模式越后面每人越多机关、越多种、越难念
+    const s = g.mode === 'stage' ? g.stage : 2, per = cwPer(g);
+    const types = [...CW_TYPES1, ...(s >= 2 ? CW_TYPES2 : []), ...(s >= 3 || g.mode !== 'stage' ? CW_TYPES3 : [])];
+    const hard = g.mode === 'stage' && s >= 3, names = shuffle(hard ? [...CW_NAMES, ...CW_HARD, ...CW_HARD] : CW_NAMES), ctl = {}, panel = {}, vals = {}; let k = 0;
+    g.ids.forEach(id => {
+      panel[id] = []; const ts = shuffle(types.slice());
+      for (let j = 0; j < per; j++) { const cid = 'c' + k, type = ts[j % ts.length]; ctl[cid] = { own: id, name: names[k % names.length], type, k }; vals[cid] = type === 'dial' ? 1 : 0; panel[id].push(cid); k++; }
+      panel[id] = shuffle(panel[id]);
+    });
+    Object.assign(g, { ctl, panel, vals, ord: {}, got: 0, lvl: 0, need: g.mode === 'stage' ? cwNeed(g.stage) : 0, st0: Date.now() + 1500, tl: g.mode === 'stage' ? CW_STAGE_T : 0 });
     g.humans.forEach(id => cwOrder(g, id));
   }
   let cw = null;
-  function cwStop() { if (cw) { clearInterval(cw.iv); cw = null; } }
+  function cwStop() { if (cw) { clearInterval(cw.iv); clearTimeout(cw.holdT); cw = null; } }
   function cwAct(cid, val) { // 我按了我的机关
-    if (!cw) return; cw.my[cid] = val; sfx.tap(); fx.vib(15);
+    if (!cw) return; if (!cwOnce(S.g.ctl[cid].type)) cw.my[cid] = val; sfx.tap(); fx.vib(15);
     if (role === 'host') cwHost(cid, val, me.id); else bcast({ t: 'cw', c: cid, v: val, by: me.id });
   }
+  function cwLoseLife(st, g) { g.lives -= 1; if (g.lives <= 0) cwOver(st, g, 'life'); }
+  function cwOver(st, g, why) {
+    g.ph = 'over'; g.why = why; g.ord = {};
+    st.crewBest = Math.max(st.crewBest || 0, g.mode === 'stage' ? g.stage - 1 : 0);
+    if (g.ids.length > 1 && (g.mode === 'stage' ? g.stage > 1 : g.score >= 8)) awardTeam(st, g.ids, g.mode === 'stage' ? Math.min(3, g.stage - 1) : g.score >= 30 ? 3 : g.score >= 16 ? 2 : 1);
+  }
   function cwHost(cid, val, by) { // 裁判：有人按了机关
-    const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s || s.ph !== 'run') return;
-    cw.vals[cid] = val;
+    const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s || s.ph !== 'run' || !s.ctl[cid]) return;
+    if (!cwOnce(s.ctl[cid].type)) cw.vals[cid] = val;
     const hit = Object.entries(s.ord).filter(([, o]) => o && o.cid === cid && o.val === val && !cw.doneN.has(o.n));
-    if (!hit.length) { // 乱按：没有人要这个 → 扣 1 分，记在犯错榜
+    if (!hit.length) { // 乱按：没有人要这个 → 全队扣一条命，记在犯错榜（同一个人 1.2 秒内只扣一次，免得手滑连按）
       if (isBot(by)) return;
-      save(st => { const g = st.g; if (g.ph !== 'run') return false; Object.assign(g.vals, cw.vals); g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; g.score = Math.max(0, g.score - 1); g.oops = { by, tx: cwText(g.ctl[cid], val), n: (g.oops ? g.oops.n : 0) + 1 }; });
+      const now = Date.now(); if (now - (cw.errAt[by] || 0) < 1200) { save(st => { Object.assign(st.g.vals, cw.vals); }); return; }
+      cw.errAt[by] = now;
+      save(st => { const g = st.g; if (g.ph !== 'run') return false; Object.assign(g.vals, cw.vals); g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; g.oops = { by, tx: cwText(g.ctl[cid], val), n: (g.oops ? g.oops.n : 0) + 1 }; cwLoseLife(st, g); });
       return;
     }
     hit.forEach(([, o]) => cw.doneN.add(o.n));
@@ -5008,7 +5080,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       const g = st.g; if (g.ph !== 'run') return false; let ok = false;
       Object.assign(g.vals, cw.vals);
       for (const [id, o] of hit) if (g.ord[id] && g.ord[id].n === o.n) { ok = true; g.score += 1; g.got = (g.got || 0) + 1; g.okBy = g.okBy || {}; if (!isBot(by)) g.okBy[by] = (g.okBy[by] || 0) + 1; g.last = { tx: o.tx, by, for: id, ok: true, n: o.n }; if (g.got % Math.max(4, g.humans.length * 2) === 0) g.lvl += 1; cwOrder(g, id); }
-      if (ok && g.mode === 'stage' && g.got >= g.need) { g.ph = 'clear'; g.ord = {}; st.crewBest = Math.max(st.crewBest || 0, g.stage); if (g.ids.length > 1) awardTeam(st, g.ids, 1); }
+      if (ok && g.mode === 'stage' && g.got >= g.need) { g.ph = 'clear'; g.ord = {}; g.left = Math.max(0, Math.round(g.tl - (Date.now() - g.st0) / 1000)); st.crewBest = Math.max(st.crewBest || 0, g.stage); if (g.ids.length > 1) awardTeam(st, g.ids, 1); }
       return ok ? undefined : false;
     });
   }
@@ -5021,11 +5093,13 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (bar) { bar.style.transform = `scaleX(${left})`; bar.classList.toggle('hot', left < 0.3); }
       if (left < 0.3 && now - (cw.beep || 0) > 450) { cw.beep = now; sfx.tick(); }
     }
+    if (s.ph === 'run' && s.mode === 'stage') { const t = $('#cwTime'); if (t) { const l = Math.min(s.tl, Math.max(0, Math.ceil(s.tl - (Date.now() - s.st0) / 1000))); t.textContent = `⏱ ${l}s`; t.classList.toggle('hot', l <= 10); } }
     if (s.ph === 'run') { // 提示 / 闪 / 乱按的字：时间到了要重画
-      const sig = (o && now - cw.ordAt > o.dur * 450 ? 'h' + o.n : '') + Object.values(s.ord).filter(x => x && s.ctl[x.cid] && s.ctl[x.cid].own === me.id && fx.t(cw.key + ':o:' + x.n) / 1000 > x.dur * 0.65).map(x => x.n).join(',') + (s.oops && fx.t(cw.key + ':x:' + s.oops.n) < 2500 ? 'x' + s.oops.n : '');
+      const sig = (o && now - cw.ordAt > o.dur * 750 ? 'h' + o.n : '') + Object.values(s.ord).filter(x => x && s.ctl[x.cid] && s.ctl[x.cid].own === me.id && fx.t(cw.key + ':o:' + x.n) / 1000 > x.dur * 0.8).map(x => x.n).join(',') + (s.oops && fx.t(cw.key + ':x:' + s.oops.n) < 2500 ? 'x' + s.oops.n : '');
       if (sig !== cw.sig) { cw.sig = sig; render(); }
     }
     if (role !== 'host' || s.ph !== 'run') return;
+    if (s.mode === 'stage' && Date.now() - s.st0 > s.tl * 1000 && !cw.timeUp) { cw.timeUp = s.stage; save(st => { const g = st.g; if (g.ph !== 'run' || g.stage !== s.stage) return false; cwOver(st, g, 'time'); }); return; }
     for (const id of s.humans) { // 裁判：计时；超时扣命。电脑的机关由房主帮忙按
       const od = s.ord[id]; if (!od) continue;
       if (!cw.seen[id] || cw.seen[id].n !== od.n) cw.seen[id] = { n: od.n, at: now, bot: 1800 + Math.random() * 2600 };
@@ -5033,65 +5107,84 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (c && isBot(c.own) && el > cw.seen[id].bot && !cw.doneN.has(od.n)) { cwHost(od.cid, od.val, c.own); continue; }
       if (el > od.dur * 1000 + 400 && !cw.doneN.has(od.n)) {
         cw.doneN.add(od.n);
-        save(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; Object.assign(g.vals, cw.vals); g.lives -= 1; g.last = { tx: od.tx, for: id, ok: false, n: od.n }; if (g.lives <= 0) { g.ph = 'over'; st.crewBest = Math.max(st.crewBest || 0, g.mode === 'stage' ? g.stage - 1 : 0); if (g.ids.length > 1 && g.score >= 8) awardTeam(st, g.ids, g.score >= 30 ? 3 : g.score >= 16 ? 2 : 1); } else cwOrder(g, id); });
+        save(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; Object.assign(g.vals, cw.vals); g.last = { tx: od.tx, for: id, ok: false, n: od.n }; cwLoseLife(st, g); if (g.ph === 'run') cwOrder(g, id); });
       }
     }
   }
   GAMES.crew = {
-    icon: '🍳', name: '手忙脚乱', sub: '全部人合作，互相喊指令', how: '每个人有几个机关，还会收到一个指令。但要按的机关多半在别人手机上，所以要大声喊！时间内做对 +1，乱按（没人要的）-1，超时全队扣命。时间过一半会提示机关在谁那边，快没时间时那个机关会在主人手机上闪。最后看谁帮最多、谁乱按最多。也有通关模式，一关比一关多机关、更快。', tags: ['合作', '派对'], color: '#e07a2b', min: 2, max: 12, chips: false, full: true,
-    defaults: { mode: 'free' },
-    settings(V) { const o = gopt(V, 'crew'), stg = o.mode === 'stage'; return `<label>玩法</label><div class="seg"><button class="${!stg ? 'on' : ''}" data-opt="crew:mode:free">♾️ 一直玩到命没了</button><button class="${stg ? 'on' : ''}" data-opt="crew:mode:stage">🏁 通关模式</button></div><p class="hint">${stg ? `一关一关过：每关要做对一定数量，关越后面机关越多、越快、乱按扣越多。${V.crewBest ? `最远过到第 ${V.crewBest} 关。` : ''}` : '做对 +1，乱按（没人要的）-1，超时扣命。'}时间过一半会提示机关在谁那边。</p>`; },
+    icon: '🍳', name: '手忙脚乱', sub: '全部人合作，互相喊指令', how: '每个人有几个机关（按钮、开关、旋钮、方向、颜色、拉杆、按住、连按），还会收到一个指令。但要按的机关多半在别人手机上，所以要大声喊！做对 +1；超时或乱按（没人要的）全队扣一条命。快没时间才会提示机关在谁那边。通关模式：每关 60 秒内要做够数量，第 1 关每人 4 个机关、做 10 个，越后面机关越多（最多 8 个）、越多种、名字越难念、越快。最后看谁帮最多、谁乱按最多。', tags: ['合作', '派对'], color: '#e07a2b', min: 2, max: 12, chips: false, full: true,
+    defaults: { mode: 'stage' },
+    settings(V) { const o = gopt(V, 'crew'), stg = o.mode === 'stage'; return `<label>玩法</label><div class="seg"><button class="${stg ? 'on' : ''}" data-opt="crew:mode:stage">🏁 通关模式</button><button class="${!stg ? 'on' : ''}" data-opt="crew:mode:free">♾️ 一直玩到命没了</button></div><p class="hint">${stg ? `每关 ${CW_STAGE_T} 秒内要做够数量（第 1 关：每人 4 个机关，做 10 个）。越后面机关越多、越多种、名字越难念（第 3 关开始有绕口令）。${V.crewBest ? `最远过到第 ${V.crewBest} 关。` : ''}` : '一直玩，看全队撑到几分。'}乱按和超时都扣命（${CW_LIVES} 条）。</p>`; },
     start(st, ids) {
-      const stage = gopt(st, 'crew').mode === 'stage';
-      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: 5, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now() };
+      const stage = gopt(st, 'crew').mode !== 'free';
+      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now() };
       cwSetup(g); return g;
     },
-    acts: { nextStage() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; cwSetup(g); g.ph = 'run'; g.lives = 5; g.last = null; g.oops = null; }); } },
+    acts: { nextStage() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; cwSetup(g); g.ph = 'run'; g.lives = CW_LIVES; g.last = null; g.oops = null; }); } },
     stop: cwStop,
     view(st) { return st.g; },
     onMsg(m) { if (m.t === 'cw' && role === 'host') cwHost(m.c, m.v, m.by); },
     render(V) {
       const g = V.g, isHost = role === 'host', inGame = g.ids.includes(V.you), o = g.ord[V.you], over = g.ph === 'over', K = `crew:${V.gid}`;
-      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0 }; cw.iv = setInterval(cwTick, 60); }
+      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {} }; cw.iv = setInterval(cwTick, 60); }
       const val = cid => (cw.my[cid] != null ? cw.my[cid] : g.vals[cid]);
       const ctlHTML = cid => {
         const c = g.ctl[cid], v = val(cid);
         const w = c.type === 'btn' ? `<button class="cw-btn nohold" data-cw="${cid}" data-v="1">按</button>`
           : c.type === 'sw' ? `<button class="cw-sw nohold ${v ? 'on' : ''}" data-cw="${cid}" data-v="${v ? 0 : 1}"><i></i><span>${v ? '开着' : '关着'}</span></button>`
-            : `<div class="cw-dial">${[1, 2, 3].map(n => `<button class="nohold ${v === n ? 'on' : ''}" data-cw="${cid}" data-v="${n}">${n}</button>`).join('')}</div>`;
+          : c.type === 'dial' ? `<div class="cw-dial">${[1, 2, 3].map(n => `<button class="nohold ${v === n ? 'on' : ''}" data-cw="${cid}" data-v="${n}">${n}</button>`).join('')}</div>`
+          : c.type === 'dir' ? `<div class="cw-dir">${[0, 1, 2, 3].map(n => `<button class="nohold d${n} ${v === n ? 'on' : ''}" data-cw="${cid}" data-v="${n}">${CW_DIRI[n]}</button>`).join('')}</div>`
+          : c.type === 'color' ? `<div class="cw-col">${[0, 1, 2, 3].map(n => `<button class="nohold ${v === n ? 'on' : ''}" style="--c:${CW_COLC[n]}" data-cw="${cid}" data-v="${n}">${CW_COL[n]}</button>`).join('')}</div>`
+          : c.type === 'slide' ? `<div class="cw-sl"><input type="range" min="0" max="4" step="1" value="${v}" data-cws="${cid}" aria-label="${esc(c.name)}"><span>${[0, 1, 2, 3, 4].map(n => `<i class="${v === n ? 'on' : ''}">${n}</i>`).join('')}</span></div>`
+          : c.type === 'hold' ? `<button class="cw-hold nohold" data-cwh="${cid}"><i></i><span>按住</span></button>`
+          : `<button class="cw-btn t3 nohold" data-cwt="${cid}">连按<small>${'●'.repeat((cw.taps[cid] && performance.now() - cw.taps[cid].at < 1200) ? cw.taps[cid].n : 0).padEnd(3, '○')}</small></button>`;
         return `<div class="cw-c ${c.type} ${glow.has(cid) ? 'glow' : ''}"><b>${esc(c.name)}</b>${w}</div>`;
       };
-      const L = g.last, lastHTML = L ? `<div class="cw-last ${L.ok ? 'ok' : 'no'}" style="--eo:-${Math.round(fx.t(K + ':l:' + L.n))}ms">${L.ok ? `✓ ${esc(pname(L.by))} 做了：${esc(L.tx)}` : `✗ 超时：${esc(L.tx)}（${esc(pname(L.for))} 的指令）`}</div>` : '<div class="cw-last">开始！看到指令就大声喊出来</div>';
-      const head = `<div class="cw-h"><span class="lives">${'❤️'.repeat(Math.max(0, g.lives))}${'🖤'.repeat(Math.max(0, 5 - g.lives))}</span><b>${g.mode === 'stage' ? `第 ${g.stage} 关　${g.got || 0}/${g.need}` : g.score + ' 分'}</b><span>速度 ${g.lvl + 1}</span></div>`;
+      const L = g.last, lastHTML = L ? `<div class="cw-last ${L.ok ? 'ok' : 'no'}" style="--eo:-${Math.round(fx.t(K + ':l:' + L.n))}ms">${L.ok ? `✓ ${esc(pname(L.by))} 做了：${esc(L.tx)}` : `✗ 超时 -❤️：${esc(L.tx)}`}</div>` : '<div class="cw-last">开始！看到指令就大声喊出来</div>';
+      const timeLeft = g.mode === 'stage' && g.ph === 'run' ? Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (Date.now() - g.st0) / 1000))) : 0;
+      const head = `<div class="cw-h"><span class="lives">${'❤️'.repeat(Math.max(0, g.lives))}${'🖤'.repeat(Math.max(0, CW_LIVES - g.lives))}</span><b>${g.mode === 'stage' ? `第 ${g.stage} 关　${g.got || 0}/${g.need}` : g.score + ' 分'}</b>${g.mode === 'stage' && g.ph === 'run' ? `<span id="cwTime" class="cw-time">⏱ ${timeLeft}s</span>` : `<span>速度 ${g.lvl + 1}</span>`}</div>`;
       const errs = Object.entries(g.err || {}).sort((a, b) => b[1] - a[1]), oks = Object.entries(g.okBy || {}).sort((a, b) => b[1] - a[1]);
       const board = `<div class="cw-board"><div><small>✅ 帮最多</small>${oks.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>-</span>'}</div><div><small>🙈 乱按最多</small>${errs.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>没有人 👍</span>'}</div></div>`;
-      const OO = g.oops, oopsHTML = OO && fx.t(K + ':x:' + OO.n) < 2500 ? `<div class="cw-last no">🙈 ${esc(pname(OO.by))} 乱按：${esc(OO.tx)}　-1</div>` : '';
-      // 提示：我的指令过了一半时间，告诉我机关在谁那边；快没时间时，那个机关在主人手机上会闪
+      const OO = g.oops, oopsHTML = OO && fx.t(K + ':x:' + OO.n) < 2500 ? `<div class="cw-last no">🙈 ${esc(pname(OO.by))} 乱按：${esc(OO.tx)}　-❤️</div>` : '';
+      // 提示：快没时间（剩 1/4）才告诉我机关在谁那边；更晚的时候，那个机关在主人手机上会闪
       const hintOwner = o && g.ctl[o.cid] ? g.ctl[o.cid].own : null, myAge = o ? fx.t(K + ':o:' + o.n) / 1000 : 0;
-      const hintHTML = o && hintOwner && myAge > o.dur * 0.45 ? `<div class="cw-hint">💡 提示：${hintOwner === V.you ? '在<b>你自己</b>的手机上！' : `在 <b>${esc(pname(hintOwner))}</b> 的手机上`}</div>` : '';
-      const glow = new Set(Object.values(g.ord).filter(x => x && g.ctl[x.cid] && g.ctl[x.cid].own === V.you && fx.t(K + ':o:' + x.n) / 1000 > x.dur * 0.65).map(x => x.cid));
+      const hintHTML = o && hintOwner && myAge > o.dur * 0.75 ? `<div class="cw-hint">💡 快没时间！在 ${hintOwner === V.you ? '<b>你自己</b>' : `<b>${esc(pname(hintOwner))}</b>`} 的手机上</div>` : '';
+      const glow = new Set(Object.values(g.ord).filter(x => x && g.ctl[x.cid] && g.ctl[x.cid].own === V.you && fx.t(K + ':o:' + x.n) / 1000 > x.dur * 0.8).map(x => x.cid));
+      const per = inGame && g.panel[V.you] ? g.panel[V.you].length : 4;
       let body, bar;
       if (g.ph === 'clear') {
-        body = `<div class="mind-over"><h3>🎉 第 ${g.stage} 关过了！</h3><p>下一关：每人 ${Math.min(6, 3 + Math.ceil((g.stage + 1) / 2))} 个机关，要做对 ${5 + (g.stage + 1) * 3} 个，更快</p>${board}</div>`;
+        const nx = { ...g, stage: g.stage + 1 };
+        body = `<div class="mind-over"><h3>🎉 第 ${g.stage} 关过了！</h3><p>还剩 ${g.left || 0} 秒。下一关：每人 ${cwPer(nx)} 个机关，${CW_STAGE_T} 秒内要做 ${cwNeed(g.stage + 1)} 个${g.stage + 1 === 2 ? '，多了颜色和拉杆' : g.stage + 1 === 3 ? '，多了按住和连按，名字开始变绕口令 😵' : '，更快'}</p>${board}</div>`;
         bar = isHost ? `<div class="row2"><button class="btn gold big" id="cwNext">下一关 ▶</button><button class="btn big" id="cwLobby">回大厅</button></div>` : `<div class="wait">等房主开下一关</div>`;
       } else if (over) {
-        body = `<div class="mind-over"><h3>💥 厨房炸了</h3><p>${g.mode === 'stage' ? `你们过到第 <b>${g.stage - 1}</b> 关（第 ${g.stage} 关做对 ${g.got || 0}/${g.need}）` : `你们一起撑到 <b>${g.score}</b> 分（速度 ${g.lvl + 1}）`}</p><p class="hint">${g.mode === 'stage' ? (V.crewBest ? `最远纪录：第 ${V.crewBest} 关` : '') : g.score >= 30 ? '神级默契！' : g.score >= 16 ? '很可以了，再来挑战 30 分' : '喊大声一点，再来'}</p>${board}</div>`;
+        body = `<div class="mind-over"><h3>${g.why === 'time' ? '⏰ 时间到！' : '💥 厨房炸了'}</h3><p>${g.mode === 'stage' ? `你们过到第 <b>${g.stage - 1}</b> 关（第 ${g.stage} 关做了 ${g.got || 0}/${g.need}）` : `你们一起撑到 <b>${g.score}</b> 分（速度 ${g.lvl + 1}）`}</p><p class="hint">${g.mode === 'stage' ? (V.crewBest ? `最远纪录：第 ${V.crewBest} 关` : '') : g.score >= 30 ? '神级默契！' : g.score >= 16 ? '很可以了，再来挑战 30 分' : '喊大声一点，再来'}</p>${board}</div>`;
         bar = isHost ? `<div class="row2"><button class="btn gold big" id="cwAgain">再来一次</button><button class="btn big" id="cwLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
       } else {
         body = `${inGame && o ? `<div class="cw-ord" style="--eo:-${Math.round(fx.t(K + ':o:' + o.n))}ms"><small>你的指令（喊出来！）</small><b>${esc(o.tx)}</b><div class="cw-bar"><i id="cwBar"></i></div></div>` : `<div class="cw-ord"><small>${inGame ? '' : '这局你在旁边看'}</small></div>`}
-          ${hintHTML}${oopsHTML || lastHTML}<div class="cw-panel">${inGame ? g.panel[V.you].map(ctlHTML).join('') : ''}</div>`;
-        bar = `<div class="wait">听到别人喊就帮他按。乱按会扣分 🙈</div>`;
+          ${hintHTML}${oopsHTML || lastHTML}<div class="cw-panel n${per}">${inGame ? g.panel[V.you].map(ctlHTML).join('') : ''}</div>`;
+        bar = `<div class="wait">听到别人喊就帮他按。乱按会扣命 🙈</div>`;
       }
       return {
         html: `<div class="smain crew">${head}${body}</div><div class="bar">${bar}</div>`,
         bind() {
           on('cwAgain', lobby.start); on('cwLobby', lobby.toLobby); on('cwNext', GAMES.crew.acts.nextStage);
-          $$('[data-cw]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); if (S.g.ph !== 'run') return; const cid = b.dataset.cw, v = +b.dataset.v; cwAct(cid, v); if (g.ctl[cid].type === 'btn') b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 140 }); else render(); }));
+          const run = () => S.g && S.g.ph === 'run';
+          $$('[data-cw]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); if (!run()) return; const cid = b.dataset.cw, v = +b.dataset.v; cwAct(cid, v); if (g.ctl[cid].type === 'btn') b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 140 }); else render(); }));
+          $$('[data-cws]').forEach(r => { r.oninput = () => { const sp = r.nextElementSibling; if (sp) [...sp.children].forEach((x, i) => x.classList.toggle('on', i === +r.value)); }; r.onchange = () => { if (run()) cwAct(r.dataset.cws, +r.value); r.blur(); render(); }; });
+          $$('[data-cwh]').forEach(b => { // 按住 1.5 秒才算
+            const up = () => { clearTimeout(cw.holdT); b.classList.remove('holding'); };
+            b.onpointerdown = e => { e.preventDefault(); if (!run()) return; try { b.setPointerCapture(e.pointerId); } catch {} b.classList.add('holding'); sfx.tap(); clearTimeout(cw.holdT); cw.holdT = setTimeout(() => { b.classList.remove('holding'); cwAct(b.dataset.cwh, 1); fx.vib(40); }, 1500); };
+            b.onpointerup = b.onpointercancel = b.onlostpointercapture = up;
+          });
+          $$('[data-cwt]').forEach(b => (b.onpointerdown = e => { // 1.2 秒内连按三下才算
+            e.preventDefault(); if (!run()) return; const cid = b.dataset.cwt, now = performance.now(), t = cw.taps[cid] && now - cw.taps[cid].at < 1200 ? cw.taps[cid] : { n: 0 };
+            t.n += 1; t.at = now; cw.taps[cid] = t; sfx.tap(); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 120 });
+            if (t.n >= 3) { cw.taps[cid] = null; cwAct(cid, 1); } render(); }));
           if (L && fx.once(K + ':ls:' + L.n)) { if (L.ok) { sfx.ok(); if (L.for === V.you) fx.vib(30); } else { sfx.err(); fx.shake(); fx.flash(); } }
           if (o && fx.once(K + ':os:' + o.n)) sfx.pop();
-          if (OO && fx.once(K + ':xs:' + OO.n)) { if (OO.by === V.you) { sfx.err(); fx.vib([60, 40, 60]); } }
+          if (OO && fx.once(K + ':xs:' + OO.n)) { sfx.err(); fx.flash(); if (OO.by === V.you) fx.vib([60, 40, 60]); }
           if (g.ph === 'clear' && fx.once(K + ':clr:' + g.stage)) { sfx.big(); fx.confetti(); }
-          if (over && fx.once(K + ':over')) { sfx.boom(); setTimeout(() => (g.score >= 16 ? (sfx.big(), fx.confetti()) : sfx.lose()), 700); }
+          if (over && fx.once(K + ':over')) { sfx.boom(); setTimeout(() => (g.mode === 'stage' ? g.stage > 2 : g.score >= 16) ? (sfx.big(), fx.confetti()) : sfx.lose(), 700); }
           for (const cid of Object.keys(cw.my)) if (g.vals[cid] === cw.my[cid]) delete cw.my[cid]; // 房间已经记下来了
           cwTick();
         },
@@ -8277,6 +8370,166 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
             render(); }));
           if (L && fx.once(K + ':s:' + L.k)) { if (L.hit === V.you) { sfx.boom(); fx.flash('rgba(255,40,40,.6)'); fx.shake(); fx.vib([200, 80, 200]); } else if (L.hit) sfx.hit(); else if (L.by === V.you) { sfx.err(); fx.vib([60, 40, 60]); } }
           if (over && fx.once(K + ':over')) { if (g.win === V.you) { sfx.big(); fx.confetti(); } else sfx.lose(); }
+        },
+      };
+    },
+  };
+
+  // ═════════ 拆炸弹（全部人合作，要讲话）═════════
+  // 一个人是拆弹手，只有他看得到炸弹；其他人只看得到说明书（每人拿不一样的几页）。拆弹手讲他看到什么，大家翻说明书告诉他怎样拆。
+  // 剪错 / 按错 = 一个 ❌，3 个 ❌ 或时间到就爆炸。一关比一关多模块、更少时间。每关换人当拆弹手。
+  const DF_WC = ['红', '黄', '蓝', '白', '黑'], DF_WCC = { 红: '#e5483b', 黄: '#f2c230', 蓝: '#2f7fe0', 白: '#f2f2f2', 黑: '#222' };
+  const DF_BC = ['红', '蓝', '黄', '白'], DF_BCC = { 红: '#e5483b', 蓝: '#2f7fe0', 黄: '#f2c230', 白: '#eeeeee' }, DF_BW = ['引爆', '按住', '中止', '按我'];
+  const DF_COLS = ['🍄🌙⭐🔺🌀🎈☂️', '🦋🍄🔔🍀⭐⚓🎲', '🧲🪐🌙🦴🍀🌵🔺', '🎯💎🌀🧩🦋🪁🎲', '🔔🪁🌵☂️💎🦴🧲', '⚓🎈🎯🪐🧩🌀🍄'].map(s => [...s.matchAll(/\p{Extended_Pictographic}️?/gu)].map(m => m[0]));
+  const DF_RULES = [
+    ['3 条线', '没有红线 → 剪第 2 条', '最后一条是白 → 剪最后一条', '不然 → 剪第 1 条'],
+    ['4 条线', '红线超过 1 条 → 剪最后一条红线', '没有黄线 → 剪第 3 条', '不然 → 剪第 1 条'],
+    ['5 条线', '最后一条是黑 → 剪第 4 条', '刚好 1 条蓝线 → 剪那条蓝线', '不然 → 剪第 2 条'],
+    ['6 条线', '没有黄线 → 剪第 3 条', '白线超过 2 条 → 剪最后一条白线', '不然 → 剪最后一条'],
+  ];
+  function dfWireAns(ws) { // 照说明书算要剪哪一条（从 0 开始）
+    const n = ws.length, cnt = c => ws.filter(w => w === c).length, last = c => ws.lastIndexOf(c);
+    if (n === 3) return !cnt('红') ? 1 : ws[2] === '白' ? 2 : 0;
+    if (n === 4) return cnt('红') > 1 ? last('红') : !cnt('黄') ? 2 : 0;
+    if (n === 5) return ws[4] === '黑' ? 3 : cnt('蓝') === 1 ? ws.indexOf('蓝') : 1;
+    return !cnt('黄') ? 2 : cnt('白') > 2 ? last('白') : 5;
+  }
+  function dfLevel(g) { // 照关卡做一个新炸弹
+    const L = g.lvl, hs = g.ids, def = hs[(L - 1) % hs.length];
+    const mods = ['wires', ...(L >= 2 ? ['btn'] : []), ...(L >= 3 ? ['sym'] : [])];
+    const nW = clamp(3 + Math.floor((L - 1) / 1.5) + Math.floor(Math.random() * 2), 3, 6), wires = Array.from({ length: nW }, () => kt.pick(DF_WC));
+    let sym = null; for (let t = 0; t < 50 && !sym; t++) { const ci = Math.floor(Math.random() * DF_COLS.length), four = shuffle(DF_COLS[ci].slice()).slice(0, 4); if (DF_COLS.filter(c => four.every(s => c.includes(s))).length === 1) sym = { show: shuffle(four.slice()), order: DF_COLS[ci].filter(s => four.includes(s)) }; }
+    const readers = hs.filter(id => id !== def), man = {}; readers.forEach(id => (man[id] = []));
+    mods.forEach((m, i) => { if (readers.length) man[readers[i % readers.length]].push(m); });
+    if (readers.length > mods.length) readers.slice(mods.length).forEach((id, i) => man[id].push(mods[i % mods.length])); // 人多：多出来的人也拿一页（可以互相对答案）
+    Object.assign(g, { def, mods, man, ph: 'run', strikes: 0, cut: [], wires, wAns: dfWireAns(wires), btn: { c: kt.pick(DF_BC), w: kt.pick(DF_BW) }, sym, symN: 0, done: {}, lastX: null, st0: Date.now() + 1200, tl: Math.max(70, 90 + (Math.min(L, 3) - 1) * 15 - Math.max(0, L - 3) * 10), boom: null });
+  }
+  function dfStrike(g, why) { g.strikes += 1; g.sn = (g.sn || 0) + 1; g.lastX = why; if (g.strikes >= 3) { g.ph = 'boom'; g.boom = 'x'; } }
+  function dfCheck(st, g) { if (g.mods.every(m => g.done[m])) { g.ph = 'clear'; g.best = Math.max(g.best || 0, g.lvl); st.defuseBest = Math.max(st.defuseBest || 0, g.lvl); awardTeam(st, g.ids, 1); } }
+  const dfAct = f => save(st => { const g = st.g; if (st.game !== 'defuse' || g.ph !== 'run' || g.def !== me.id) return false; return f(st, g); });
+  let dfT = null, dfLocal = { taps: 0, key: '' };
+  GAMES.defuse = {
+    icon: '💣', name: '拆炸弹', sub: '一个人看炸弹，其他人看说明书', how: '每关一个人当拆弹手，只有他看得到炸弹；其他人只拿到说明书（每人不一样的几页），看不到炸弹。拆弹手要讲他看到什么（几条线、什么颜色、按钮写什么、什么符号），拿说明书的人找出答案告诉他。剪错 / 按错一次 = ❌，3 个 ❌ 或时间到就爆炸。第 1 关只有剪线，第 2 关加按钮，第 3 关加符号，越后面时间越少。每关换人当拆弹手。', tags: ['合作', '派对'], color: '#c0392b', min: 2, max: 12, chips: false, fresh: true,
+    start(st, ids) { const hs = shuffle(kt.humans(ids)); const g = { ids: hs.length ? hs : ids, lvl: 1, t0: Date.now(), tab: Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 4))) }; dfLevel(g); return g; },
+    view(st) { return st.g; },
+    stop() { clearInterval(dfT); dfT = null; },
+    acts: {
+      cut(i) { dfAct((st, g) => { if (g.done.wires || g.cut.includes(i)) return false; g.cut.push(i); if (i === g.wAns) { g.done.wires = true; dfCheck(st, g); } else dfStrike(g, `剪错了第 ${i + 1} 条`); }); },
+      btn(n) { dfAct((st, g) => { if (g.done.btn) return false; const ok = g.tab[DF_BC.indexOf(g.btn.c)][DF_BW.indexOf(g.btn.w)]; if (n === ok) { g.done.btn = true; dfCheck(st, g); } else dfStrike(g, `按钮按了 ${n} 下，不对`); }); },
+      sym(s) { dfAct((st, g) => { if (g.done.sym) return false; if (g.sym.order[g.symN] === s) { g.symN += 1; if (g.symN >= 4) { g.done.sym = true; dfCheck(st, g); } } else { g.symN = 0; dfStrike(g, `按错符号 ${s}，要从头按`); } }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.lvl += 1; dfLevel(g); }); },
+      retry() { save(st => { const g = st.g; if (g.ph !== 'boom') return false; dfLevel(g); }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `df:${V.gid}:${g.lvl}:${g.st0}`, amDef = g.def === V.you, inG = g.ids.includes(V.you), isHost = role === 'host';
+      if (dfLocal.key !== K) dfLocal = { taps: 0, key: K };
+      if (isHost && !dfT) dfT = setInterval(() => { const s = S && S.phase === 'play' && S.game === 'defuse' && S.g; if (!s) return; const t = $('#dfTime'); const left = Math.min(s.tl, Math.max(0, Math.ceil(s.tl - (Date.now() - s.st0) / 1000))); if (t) { t.textContent = `⏱ ${left}`; t.classList.toggle('hot', left <= 15); } if (s.ph === 'run' && left <= 0) save(st => { const g = st.g; if (g.ph !== 'run' || Date.now() - g.st0 < g.tl * 1000) return false; g.ph = 'boom'; g.boom = 't'; }); }, 250);
+      if (!isHost && !dfT) dfT = setInterval(() => { const s = S && S.phase === 'play' && S.game === 'defuse' && S.g; if (!s) return; const t = $('#dfTime'); if (t) { const left = Math.min(s.tl, Math.max(0, Math.ceil(s.tl - (Date.now() - s.st0) / 1000))); t.textContent = `⏱ ${left}`; t.classList.toggle('hot', left <= 15); } }, 250);
+      const left = Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (Date.now() - g.st0) / 1000)));
+      const head = `<div class="df-h"><span>第 ${g.lvl} 关</span><b id="dfTime" class="${left <= 15 ? 'hot' : ''}">⏱ ${left}</b><span>${'❌'.repeat(g.strikes)}${'⬜'.repeat(Math.max(0, 3 - g.strikes))}</span></div>`;
+      const modName = { wires: '✂️ 剪线', btn: '🔴 大按钮', sym: '🔣 符号' };
+      const status = `<div class="df-mods">${g.mods.map(m => `<span class="${g.done[m] ? 'ok' : ''}">${g.done[m] ? '✅' : '⏳'} ${modName[m]}</span>`).join('')}</div>`;
+      const lastX = g.lastX && g.sn && fx.t(K + ':x:' + g.sn) < 3000 ? `<div class="df-x">💥 ${esc(g.lastX)}</div>` : '';
+      let body = '', bar = '';
+      if (g.ph === 'run') {
+        if (amDef) {
+          const wiresH = g.mods.includes('wires') ? `<div class="df-mod ${g.done.wires ? 'done' : ''}"><h4>✂️ 剪线 <small>（剪对一条就好）</small></h4>${g.wires.map((w, i) => `<div class="df-wire ${g.cut.includes(i) ? 'cut' : ''}"><i>${i + 1}</i><span style="--c:${DF_WCC[w]}"></span><b>${w}</b>${g.done.wires || g.cut.includes(i) ? '' : `<button class="pill nohold" data-dfc="${i}">✂️ 剪</button>`}</div>`).join('')}</div>` : '';
+          const btnH = g.mods.includes('btn') ? `<div class="df-mod ${g.done.btn ? 'done' : ''}"><h4>🔴 大按钮</h4><div class="df-btnrow"><button class="df-big nohold" id="dfTap" style="--c:${DF_BCC[g.btn.c]}" ${g.done.btn ? 'disabled' : ''}><b>${g.btn.w}</b></button><div class="df-btnside"><span>${g.done.btn ? '✅ 搞定' : `已经按了 <b>${dfLocal.taps}</b> 下`}</span>${g.done.btn ? '' : `<button class="pill" id="dfOk" ${dfLocal.taps ? '' : 'disabled'}>确定</button><button class="link" id="dfClr">重来</button>`}</div></div></div>` : '';
+          const symH = g.mods.includes('sym') ? `<div class="df-mod ${g.done.sym ? 'done' : ''}"><h4>🔣 符号 <small>（要照顺序按）</small></h4><div class="df-sym">${g.sym.show.map(s => { const on = g.sym.order.indexOf(s) < g.symN; return `<button class="nohold ${on ? 'on' : ''}" data-dfs="${s}" ${g.done.sym || on ? 'disabled' : ''}>${s}</button>`; }).join('')}</div></div>` : '';
+          body = `${head}${lastX}<p class="df-role">💣 你是拆弹手！讲你看到什么，叫大家查说明书。<b>不要自己乱猜。</b></p>${wiresH}${btnH}${symH}`;
+        } else {
+          const mine = (g.man[V.you] || []), sec = {
+            wires: `<div class="df-man"><h4>📖 剪线</h4><p class="hint">问拆弹手有几条线、什么颜色（从上到下）。从上往下看，第一个对的就照做。</p>${DF_RULES.map(r => `<div class="df-rule"><b>${r[0]}</b>${r.slice(1).map(x => `<span>${x}</span>`).join('')}</div>`).join('')}</div>`,
+            btn: `<div class="df-man"><h4>📖 大按钮</h4><p class="hint">问拆弹手按钮什么颜色、写什么字，查表看要按几下，再按「确定」。</p><table class="df-tab"><tr><th></th>${DF_BW.map(w => `<th>${w}</th>`).join('')}</tr>${DF_BC.map((c, i) => `<tr><th><i style="--c:${DF_BCC[c]}"></i>${c}</th>${g.tab[i].map(n => `<td>${n}</td>`).join('')}</tr>`).join('')}</table></div>`,
+            sym: `<div class="df-man"><h4>📖 符号</h4><p class="hint">问拆弹手 4 个符号是什么。找有全部 4 个的那一列，照那一列从上到下的顺序按。</p><div class="df-cols">${DF_COLS.map((c, i) => `<div><small>${i + 1}</small>${c.map(s => `<span>${s}</span>`).join('')}</div>`).join('')}</div></div>`,
+          };
+          body = `${head}${lastX}${status}<p class="df-role">📖 ${inG ? `拆弹手是 <b>${esc(pname(g.def))}</b>。你看不到炸弹，只有说明书 —— 听他讲，告诉他怎样拆！` : '这局你在旁边看'}</p>${inG ? mine.map(m => sec[m]).join('') || '<p class="hint center">你这关没有拿到说明书，帮忙听和喊！</p>' : ''}`;
+        }
+        bar = `<div class="wait">${amDef ? '剪错 / 按错一次就一个 ❌' : '大声讲！时间不多'}</div>`;
+      } else if (g.ph === 'clear') {
+        body = `${head}<div class="mind-over"><h3>🎉 第 ${g.lvl} 关拆掉了！</h3><p>还剩 ${left} 秒。下一关拆弹手：<b>${esc(pname(g.ids[g.lvl % g.ids.length]))}</b>${g.lvl === 1 ? '，多了大按钮' : g.lvl === 2 ? '，多了符号' : '，时间更少'}</p>${V.defuseBest ? `<p class="hint">最远纪录：第 ${V.defuseBest} 关</p>` : ''}</div>`;
+        bar = isHost ? `<div class="row2"><button class="btn gold big" id="dfNext">下一关 ▶</button><button class="btn big" id="dfLobby">回大厅</button></div>` : '<div class="wait">等房主开下一关</div>';
+      } else {
+        const why = g.boom === 't' ? '时间到了' : '3 个 ❌';
+        const ans = `剪第 ${g.wAns + 1} 条${g.mods.includes('btn') ? `；按钮按 ${g.tab[DF_BC.indexOf(g.btn.c)][DF_BW.indexOf(g.btn.w)]} 下` : ''}${g.mods.includes('sym') ? `；符号顺序 ${g.sym.order.join(' ')}` : ''}`;
+        body = `${head}<div class="mind-over"><h3>💥 BOOM！${why}</h3><p>答案：${ans}</p><p class="hint">你们拆到第 ${g.lvl} 关${V.defuseBest ? `，最远纪录第 ${V.defuseBest} 关` : ''}</p></div>`;
+        bar = isHost ? `<div class="row2"><button class="btn gold big" id="dfRetry">这关再来</button><button class="btn big" id="dfAgain">从第 1 关</button></div><button class="link" id="dfLobby">回大厅</button>` : '<div class="wait">等房主</div>';
+      }
+      return {
+        html: `<div class="spy defuse">${body}</div><div class="startbar"><div>${bar}</div></div>`,
+        bind() {
+          $$('[data-dfc]').forEach(b => (b.onclick = () => { if (confirm(`剪第 ${+b.dataset.dfc + 1} 条？`)) { sfx.tap(); A.cut(+b.dataset.dfc); } }));
+          const tap = $('#dfTap'); if (tap) tap.onpointerdown = e => { e.preventDefault(); if (g.done.btn) return; dfLocal.taps += 1; sfx.tap(); fx.vib(20); render(true); };
+          on('dfOk', () => { const n = dfLocal.taps; dfLocal.taps = 0; A.btn(n); }); on('dfClr', () => { dfLocal.taps = 0; render(true); });
+          $$('[data-dfs]').forEach(b => (b.onclick = () => { sfx.tap(); A.sym(b.dataset.dfs); }));
+          on('dfNext', A.next); on('dfRetry', A.retry); on('dfAgain', lobby.start); on('dfLobby', lobby.toLobby);
+          if (g.sn && fx.once(K + ':xs:' + g.sn)) { sfx.err(); fx.shake(); fx.flash('rgba(255,60,60,.4)'); fx.vib([100, 50, 100]); }
+          if (g.ph === 'clear' && fx.once(K + ':clr')) { sfx.big(); fx.confetti(); }
+          if (g.ph === 'boom' && fx.once(K + ':boom')) { sfx.boom(); fx.shake(); fx.flash('rgba(255,120,0,.6)'); fx.vib([300, 100, 300]); }
+          for (const m of g.mods) if (g.done[m] && fx.once(K + ':d:' + m)) sfx.ok();
+        },
+      };
+    },
+  };
+
+  // ═════════ 接龙密码（全部人合作，要讲话）═════════
+  // 密码锁要照顺序按几个符号。每个人只知道自己的符号，和「我在谁后面」（或「我在谁前面」）。
+  // 大家要讲出来排好顺序，然后轮流按自己的符号。看不到别人按了什么，只看到锁上亮了几格。按错 = ❌，而且要从头按。
+  const CH_SYM = ['🍌', '🍉', '🍎', '🍇', '🍓', '🍍', '🥭', '🍒', '🐶', '🐱', '🐸', '🐷', '🐵', '🦊', '🐼', '🐔', '🥥', '🌽'];
+  const CH_NAME = { '🍌': '香蕉', '🍉': '西瓜', '🍎': '苹果', '🍇': '葡萄', '🍓': '草莓', '🍍': '菠萝', '🥭': '芒果', '🍒': '樱桃', '🐶': '狗', '🐱': '猫', '🐸': '青蛙', '🐷': '猪', '🐵': '猴子', '🦊': '狐狸', '🐼': '熊猫', '🐔': '鸡', '🥥': '椰子', '🌽': '玉米' };
+  function chLevel(g) {
+    const L = g.lvl, n = Math.min(CH_SYM.length - 4, 3 + L), pool = shuffle(CH_SYM.slice()), code = pool.slice(0, n), hs = shuffle(g.ids.slice());
+    const own = code.map((_, i) => hs[i % hs.length]);
+    // 线索：前几关都是「我在 X 后面」；第 4 关开始有些变成「我在 Y 前面」
+    // 前面 p 个人拿「我在谁前面」，后面的人拿「我在谁后面」——每两格之间一定有一条线索，保证排得出来
+    const p = L >= 4 ? 1 + Math.floor(Math.random() * (n - 1)) : 0;
+    const clue = code.map((s, i) => (i < p ? { t: 'before', x: code[i + 1] } : i === 0 ? { t: 'first' } : { t: 'after', x: code[i - 1] }));
+    const keys = {}; g.ids.forEach(id => { const mine = code.filter((_, i) => own[i] === id), deco = L >= 3 ? pool.slice(n, n + 4).sort(() => Math.random() - 0.5).slice(0, Math.min(2, L - 2)) : []; keys[id] = shuffle([...mine, ...deco]); });
+    Object.assign(g, { code, own, clue, keys, prog: 0, strikes: 0, bad: null, ph: 'run', st0: Date.now() + 1500, tl: 35 + n * 6 - Math.max(0, L - 3) * 4, boom: null });
+  }
+  let chT = null;
+  GAMES.chain = {
+    icon: '🔐', name: '接龙密码', sub: '每人只知道一点点，要讲出顺序', how: '密码锁要照顺序按几个符号。每个人只知道自己的符号，和线索「我在 🍉 后面」或「我是第一个」。大家讲出来排好顺序，然后轮流按自己的符号。你看不到别人按了什么，只看到锁亮了几格，所以要喊「到我了！」。按错一次 = ❌，而且全部从头按；3 个 ❌ 或时间到就失败。越后面符号越多、键盘上有假的符号、线索变成「我在谁前面」。', tags: ['合作', '派对'], color: '#6c5ce7', min: 2, max: 12, chips: false, fresh: true,
+    start(st, ids) { const hs = kt.humans(ids); const g = { ids: hs.length ? hs : ids, lvl: 1, t0: Date.now() }; chLevel(g); return g; },
+    view(st) { return st.g; },
+    stop() { clearInterval(chT); chT = null; },
+    acts: {
+      press(s) { save(st => { const g = st.g; if (st.game !== 'chain' || g.ph !== 'run' || !g.ids.includes(me.id)) return false; g.pn = (g.pn || 0) + 1;
+        if (g.code[g.prog] === s && g.own[g.prog] === me.id) { g.prog += 1; g.ok = g.pn; if (g.prog >= g.code.length) { g.ph = 'clear'; st.chainBest = Math.max(st.chainBest || 0, g.lvl); awardTeam(st, g.ids, 1); } }
+        else { g.strikes += 1; g.prog = 0; g.bad = { n: g.pn, by: me.id }; if (g.strikes >= 3) { g.ph = 'boom'; g.boom = 'x'; } } }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.lvl += 1; chLevel(g); }); },
+      retry() { save(st => { const g = st.g; if (g.ph !== 'boom') return false; chLevel(g); }); },
+    },
+    render(V) {
+      const g = V.g, A = this.acts, K = `ch:${V.gid}:${g.lvl}:${g.st0}`, inG = g.ids.includes(V.you), isHost = role === 'host';
+      if (!chT) chT = setInterval(() => { const s = S && S.phase === 'play' && S.game === 'chain' && S.g; if (!s) return; const left = Math.min(s.tl, Math.max(0, Math.ceil(s.tl - (Date.now() - s.st0) / 1000))), t = $('#chTime'); if (t) { t.textContent = `⏱ ${left}`; t.classList.toggle('hot', left <= 10); } if (role === 'host' && s.ph === 'run' && left <= 0) save(st => { const g = st.g; if (g.ph !== 'run' || Date.now() - g.st0 < g.tl * 1000) return false; g.ph = 'boom'; g.boom = 't'; }); }, 250);
+      const left = Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (Date.now() - g.st0) / 1000))), n = g.code.length;
+      const lock = `<div class="ch-lock ${g.ph}">${g.code.map((_, i) => `<i class="${i < g.prog || g.ph === 'clear' ? 'on' : ''}"></i>`).join('')}</div>`;
+      const head = `<div class="df-h"><span>第 ${g.lvl} 关 · ${n} 格</span><b id="chTime" class="${left <= 10 ? 'hot' : ''}">⏱ ${left}</b><span>${'❌'.repeat(g.strikes)}${'⬜'.repeat(Math.max(0, 3 - g.strikes))}</span></div>`;
+      const B = g.bad, badH = B && fx.t(K + ':b:' + B.n) < 2500 ? `<div class="df-x">❌ ${esc(pname(B.by))} 按错了！全部从头按</div>` : '';
+      const nm = s => `${s} ${CH_NAME[s] || ''}`;
+      let body, bar;
+      if (g.ph === 'run') {
+        const mySlots = g.code.map((s, i) => i).filter(i => g.own[i] === V.you);
+        const clues = mySlots.map(i => { const c = g.clue[i]; return `<div class="ch-clue"><b>${g.code[i]}</b><span>${c.t === 'first' ? '我是 <em>第一个</em>' : c.t === 'after' ? `我在 <em>${nm(c.x)}</em> 后面` : `我在 <em>${nm(c.x)}</em> 前面`}</span></div>`; }).join('');
+        body = `${head}${lock}${badH}${inG ? `<div class="ch-clues"><small>只有你知道（讲出来！）</small>${clues}</div><div class="ch-keys">${(g.keys[V.you] || []).map(s => `<button class="nohold" data-chk="${s}"><b>${s}</b><small>${CH_NAME[s] || ''}</small></button>`).join('')}</div>` : '<p class="hint center">这局你在旁边看</p>'}`;
+        bar = `<div class="wait">${g.lvl >= 3 ? '键盘上有假的符号，小心！' : '排好顺序，轮到你就按，喊「到我了」'}</div>`;
+      } else if (g.ph === 'clear') {
+        body = `${head}${lock}<div class="mind-over"><h3>🔓 开了！第 ${g.lvl} 关过了</h3><p>顺序：${g.code.join(' → ')}</p><p class="hint">下一关 ${Math.min(CH_SYM.length - 4, 4 + g.lvl)} 格${g.lvl + 1 === 3 ? '，键盘开始有假的符号' : g.lvl + 1 === 4 ? '，线索开始有「我在谁前面」' : ''}${V.chainBest ? `　最远纪录：第 ${V.chainBest} 关` : ''}</p></div>`;
+        bar = isHost ? `<div class="row2"><button class="btn gold big" id="chNext">下一关 ▶</button><button class="btn big" id="chLobby">回大厅</button></div>` : '<div class="wait">等房主开下一关</div>';
+      } else {
+        body = `${head}${lock}<div class="mind-over"><h3>🔒 失败：${g.boom === 't' ? '时间到了' : '3 个 ❌'}</h3><p>正确顺序：${g.code.map((s, i) => `${s}<small>(${esc(pname(g.own[i]))})</small>`).join(' → ')}</p><p class="hint">你们到第 ${g.lvl} 关${V.chainBest ? `，最远纪录第 ${V.chainBest} 关` : ''}</p></div>`;
+        bar = isHost ? `<div class="row2"><button class="btn gold big" id="chRetry">这关再来</button><button class="btn big" id="chAgain">从第 1 关</button></div><button class="link" id="chLobby">回大厅</button>` : '<div class="wait">等房主</div>';
+      }
+      return {
+        html: `<div class="spy chain">${body}</div><div class="startbar"><div>${bar}</div></div>`,
+        bind() {
+          $$('[data-chk]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); sfx.tap(); fx.vib(20); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 140 }); A.press(b.dataset.chk); }));
+          on('chNext', A.next); on('chRetry', A.retry); on('chAgain', lobby.start); on('chLobby', lobby.toLobby);
+          if (g.ok && fx.once(K + ':ok:' + g.ok)) { sfx.ok(); }
+          if (B && fx.once(K + ':bs:' + B.n)) { sfx.err(); fx.shake(); fx.flash('rgba(255,60,60,.4)'); if (B.by === V.you) fx.vib([100, 50, 100]); }
+          if (g.ph === 'clear' && fx.once(K + ':clr')) { sfx.big(); fx.confetti(); }
+          if (g.ph === 'boom' && fx.once(K + ':boom')) { sfx.lose(); fx.shake(); }
         },
       };
     },
