@@ -1971,7 +1971,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function netIn(pkt) {
     if (!pkt) return;
     if (pkt.f && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 300) s.splice(0, 150); }
-    if (pkt.s) { if (pkt.s.c === code && pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; } // 新状态：比等数据库通知快
+    if (pkt.s) { if (pkt.s.c !== code) return; if (pkt.s.pv) { if (pkt.s.v === ver + 1) provShow(pkt.s.st); } else if (pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; } // 新状态：比等数据库通知快
     if (pkt.e) { fx.emoji(pkt.e.e, pname(pkt.e.id), pcolor(pkt.e.id)); return; }
     const G = S && S.phase === 'play' && GAMES[S.game]; if (!G || !G.onMsg) return;
     for (const m of pkt.b || [pkt]) { try { G.onMsg(m); } catch (e) { console.error(e); } }
@@ -1987,12 +1987,18 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function leaveRoom(keepLast) {
     if (chan) { try { sb.removeChannel(chan); } catch {} }
     chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer = null; outQ = []; p2pStop();
+    clearTimeout(provT); provT = null; Sreal = null;
     code = null; S = null; V = null; rows = []; online = new Set(); role = null; ui = {};
     if (!keepLast) store.del('pg.lastRoom');
     if (typeof stopAllGames === 'function') stopAllGames();
   }
 
+  // 「先给你看」：房主一改就直接传给大家先画出来，不用等数据库（那一下要 0.2 秒）。真的存进去之后会再对一次；1.5 秒没对上就退回去。
+  let Sreal = null, provT = null;
+  function provDrop() { clearTimeout(provT); provT = null; if (Sreal) { S = Sreal; Sreal = null; return true; } return false; }
+  function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
   function applyState(st, v) {
+    clearTimeout(provT); provT = null; Sreal = null;
     S = st; ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
     render();
@@ -2003,12 +2009,13 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (!S || !code) return false;
     while (busy) await new Promise(r => setTimeout(r, 40));
     if (!S || !code) return false;
-    busy = true;
+    busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {
         const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
         if (mutate(next) === false) { if (tries) render(); return false; }
         S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
+        if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
         const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
         if (code !== c) return false;
         if (error) { fx.toast('存不进去：' + error.message); ver = base - 1; refresh(); return false; }
