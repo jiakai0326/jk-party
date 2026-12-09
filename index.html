@@ -1267,6 +1267,22 @@ details.acct[open] summary{margin-bottom:12px}details.acct input{margin-bottom:8
 .gt{transition:transform .08s,box-shadow .15s}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){#app.enter>*,.sheet,.sheetbg{animation:none!important}}
+.ch-clue.oth{background:rgba(255,215,106,.1);border-color:rgba(255,215,106,.45)}.ch-clue span small{font-size:12px;opacity:.7;margin-left:2px}.ch-clue b{font-size:34px;flex:none}.ch-clue span{line-height:1.45}
+.chain .ch-clues{max-height:46vh;overflow:auto}
+/* ═════ 🏆 对决模式 ═════ */
+.gsearch .dice.cupbtn{background:linear-gradient(170deg,#fbeab6,#dbb568);border-color:#fff}
+.gbar .gsearch #gClear{right:114px}
+.cup-sheet{border-top:2px solid var(--gold2)}
+.cup-h{text-align:center;margin:2px 0 12px}.cup-h span{display:block;font-size:54px;line-height:1.1}.cup-h b{display:block;font:900 22px var(--fd);color:var(--gold2)}.cup-h small{font-size:13px;color:var(--mute)}
+.cup-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.cup-r{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.cup-r i{font-style:normal;width:26px;text-align:center;font-size:18px;color:var(--mute)}.cup-r span{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cup-r em{font-style:normal;font-weight:800;color:#8dffb8;font-size:14px}.cup-r b{font:900 22px var(--fd);color:var(--gold2);min-width:30px;text-align:right}
+.cup-r.lead{border-color:var(--gold2);background:#2a2013}
+.cup-over{background:rgba(0,0,0,.72)}
+.cup-chip{position:fixed;left:50%;transform:translateX(-50%);top:50px;z-index:30;font-size:11px;padding:3px 10px;border-radius:0 0 10px 10px;background:rgba(246,226,168,.92);color:#1a140a;font-weight:800;pointer-events:none;white-space:nowrap}
+.cupbar .pill{font-size:12px;padding:5px 10px}
+.cup-r .av{flex:none}.cup-r span{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -2060,8 +2076,25 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     m.gid = st.gid; ids.forEach(id => { m.score[id] = (m.score[id] || 0) + 1; });
     m.last = ids.slice(); if (m.n && m.round >= m.n) m.done = true;
   }
+  // 🏆 对决模式：随机几个小游戏连着玩，每场照名次拿分（第一 5、第二 3、第三 2、其他有上榜的 1），最后看总分
+  const CUP_POOL = ['fruit', 'stack', 'catch', 'tiles', 'dino', 'miner', 'eye', 'sprint', 'redlight', 'archery', 'brawl', 'snake', 'flap', 'mole', 'slope', 'sumo', 'tetris', 'chairs', 'balloon', 'quiz', 'emoji', 'guessnum', 'seven', 'mini', 'shoot', 'rps', 'numbomb', 'slap', 'angpao'];
+  const CUP_PTS = [5, 3, 2];
+  function cupWin(st, ids, team) {
+    const c = st.cup; if (!c || c.done || c.fin || c.games[c.i] !== st.game || !ids.length) return;
+    c.fin = true; c.last = {};
+    ids.forEach((id, i) => { const p = team ? 3 : CUP_PTS[i] || 1; c.last[id] = p; c.score[id] = (c.score[id] || 0) + p; });
+  }
+  function cupBegin(st) { // 开这一场（人数不够的游戏就跳过）
+    const c = st.cup; if (!c) return false;
+    for (; c.i < c.games.length; c.i++) {
+      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isOn).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
+      st.game = c.games[c.i]; st.phase = 'play'; st.gid = (st.gid || 0) + 1; c.fin = false; c.last = null; st.match = null;
+      st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.g = G2.start(st, ids); return true;
+    }
+    c.done = true; c.fin = false; st.phase = 'lobby'; st.g = {}; return true;
+  }
   function award(st, ids) {
-    matchWin(st, ids.slice(0, 1));
+    matchWin(st, ids.slice(0, 1)); cupWin(st, ids);
     st.night = st.night || {};
     ids = ids.filter(id => !isBot(id));
     ids.slice(0, 3).forEach((id, i) => { st.night[id] = (st.night[id] || 0) + 3 - i; });
@@ -2069,7 +2102,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     st.last = { game: st.game, top: ids.slice(0, 3) };
   }
 
-  const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; };
+  const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; };
 
   // ───────── 大厅操作（房主） ─────────
   const lobby = {
@@ -2089,6 +2122,9 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
       save(st => { st.players = st.players.filter(p => p.id !== id); });
     },
+    cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
+    cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
+    cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
     match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
     pickGame(g) { if (S.game !== g) save(st => { st.game = g; }); },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
@@ -9729,20 +9765,67 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   // 大家要讲出来排好顺序，然后轮流按自己的符号。看不到别人按了什么，只看到锁上亮了几格。按错 = ❌，而且要从头按。
   const CH_SYM = ['🍌', '🍉', '🍎', '🍇', '🍓', '🍍', '🥭', '🍒', '🐶', '🐱', '🐸', '🐷', '🐵', '🦊', '🐼', '🐔', '🥥', '🌽'];
   const CH_NAME = { '🍌': '香蕉', '🍉': '西瓜', '🍎': '苹果', '🍇': '葡萄', '🍓': '草莓', '🍍': '菠萝', '🥭': '芒果', '🍒': '樱桃', '🐶': '狗', '🐱': '猫', '🐸': '青蛙', '🐷': '猪', '🐵': '猴子', '🦊': '狐狸', '🐼': '熊猫', '🐔': '鸡', '🥥': '椰子', '🌽': '玉米' };
+  // 线索的种类（越后面的关越绕）。每一种：怎么讲 + 怎么判断对不对。pos = 每个符号排第几（0 开始）
+  const CH_CL = {
+    first: { say: () => '是 <em>第一个</em>', ok: (p, c) => p[c.s] === 0 },
+    last: { say: () => '是 <em>最后一个</em>', ok: (p, c, n) => p[c.s] === n - 1 },
+    nth: { say: c => `是 <em>第 ${c.k + 1} 个</em>`, ok: (p, c) => p[c.s] === c.k },
+    adjA: { say: (c, nm) => `紧接在 <em>${nm(c.x)}</em> 后面`, ok: (p, c) => p[c.s] === p[c.x] + 1 },
+    adjB: { say: (c, nm) => `紧接在 <em>${nm(c.x)}</em> 前面`, ok: (p, c) => p[c.s] === p[c.x] - 1 },
+    aft: { say: (c, nm) => `在 <em>${nm(c.x)}</em> 后面<small>（不一定紧接着）</small>`, ok: (p, c) => p[c.s] > p[c.x] },
+    bef: { say: (c, nm) => `在 <em>${nm(c.x)}</em> 前面<small>（不一定紧接着）</small>`, ok: (p, c) => p[c.s] < p[c.x] },
+    next: { say: (c, nm) => `在 <em>${nm(c.x)}</em> 旁边<small>（不知道前还是后）</small>`, ok: (p, c) => Math.abs(p[c.s] - p[c.x]) === 1 },
+    notNext: { say: (c, nm) => `<em>不在</em> ${nm(c.x)} 旁边`, ok: (p, c) => Math.abs(p[c.s] - p[c.x]) !== 1 },
+    gap: { say: (c, nm) => `和 <em>${nm(c.x)}</em> 中间隔 <em>${c.k} 个</em>`, ok: (p, c) => Math.abs(p[c.s] - p[c.x]) === c.k + 1 },
+    notEnd: { say: () => '<em>不是</em>第一个，也<em>不是</em>最后一个', ok: (p, c, n) => p[c.s] > 0 && p[c.s] < n - 1 },
+    half: { say: c => `在 <em>${c.k ? '后' : '前'}半段</em>`, ok: (p, c, n) => (c.k ? p[c.s] >= n / 2 : p[c.s] < n / 2) },
+  };
+  const CH_POOL = [null, ['adjA'], ['adjA', 'adjB', 'last'], ['aft', 'bef', 'next', 'adjA', 'adjB', 'nth'], ['aft', 'bef', 'next', 'gap', 'notEnd', 'half', 'notNext', 'adjA'], ['aft', 'bef', 'next', 'gap', 'notEnd', 'half', 'notNext']];
+  const chEff = g => g.lvl + (g.hard ? 2 : 0), chN = e => [0, 4, 5, 5, 6, 6, 7, 7, 8][Math.min(8, e)];
+  function chCount(code, clues, cap = 2) { // 有几种排法符合全部线索（数到 cap 就停）
+    const n = code.length, pos = {}, used = Array(n).fill(false); let cnt = 0;
+    const ready = clues.map(c => [c, c.x ? [c.s, c.x] : [c.s]]);
+    const rec = i => { if (cnt >= cap) return; if (i === n) { cnt++; return; } const s = code[i];
+      for (let k = 0; k < n; k++) { if (used[k]) continue; pos[s] = k; used[k] = true; let ok = true;
+        for (const [c, need] of ready) { if (!need.includes(s)) continue; if (need.some(q => pos[q] == null)) continue; if (!CH_CL[c.t].ok(pos, c, n)) { ok = false; break; } }
+        if (ok) rec(i + 1); used[k] = false; pos[s] = null; } };
+    code.forEach(q => (pos[q] = null)); rec(0); return cnt;
+  }
+  function chMake(code, types) { // 随机出一条「真的」线索
+    const n = code.length, pos = Object.fromEntries(code.map((q, i) => [q, i])), s = code[Math.floor(Math.random() * n)], t = types[Math.floor(Math.random() * types.length)], others = code.filter(q => q !== s), c = { t, s };
+    if (['adjA', 'adjB', 'aft', 'bef', 'next', 'notNext', 'gap'].includes(t)) {
+      const d = q => pos[s] - pos[q], fit = others.filter(q => (t === 'adjA' ? d(q) === 1 : t === 'adjB' ? d(q) === -1 : t === 'aft' ? d(q) > 0 : t === 'bef' ? d(q) < 0 : t === 'next' ? Math.abs(d(q)) === 1 : t === 'notNext' ? Math.abs(d(q)) > 1 : Math.abs(d(q)) > 1));
+      if (!fit.length) return null; c.x = fit[Math.floor(Math.random() * fit.length)]; if (t === 'gap') c.k = Math.abs(d(c.x)) - 1;
+    } else if (t === 'nth') c.k = pos[s]; else if (t === 'half') c.k = pos[s] >= n / 2 ? 1 : 0; else if (!CH_CL[t].ok(pos, c, n)) return null;
+    return c;
+  }
   function chLevel(g) {
-    const L = g.lvl, n = Math.min(CH_SYM.length - 4, 3 + L), pool = shuffle(CH_SYM.slice()), code = pool.slice(0, n), hs = shuffle(g.ids.slice());
-    const own = code.map((_, i) => hs[i % hs.length]);
-    // 线索：前几关都是「我在 X 后面」；第 4 关开始有些变成「我在 Y 前面」
-    // 前面 p 个人拿「我在谁前面」，后面的人拿「我在谁后面」——每两格之间一定有一条线索，保证排得出来
-    const p = L >= 4 ? 1 + Math.floor(Math.random() * (n - 1)) : 0;
-    const clue = code.map((s, i) => (i < p ? { t: 'before', x: code[i + 1] } : i === 0 ? { t: 'first' } : { t: 'after', x: code[i - 1] }));
-    const keys = {}; g.ids.forEach(id => { const mine = code.filter((_, i) => own[i] === id), deco = L >= 3 ? pool.slice(n, n + 4).sort(() => Math.random() - 0.5).slice(0, Math.min(2, L - 2)) : []; keys[id] = shuffle([...mine, ...deco]); });
-    Object.assign(g, { code, own, clue, keys, prog: 0, strikes: 0, bad: null, ph: 'run', st0: Date.now() + 1500, tl: 35 + n * 6 - Math.max(0, L - 3) * 4, boom: null });
+    const e = chEff(g), n = chN(e), pool = shuffle(CH_SYM.slice()), code = pool.slice(0, n), hs = shuffle(g.ids.slice());
+    const own = code.map((_, i) => hs[i % hs.length]), types = CH_POOL[Math.min(5, e)];
+    let clues = [];
+    if (e === 1) clues = code.map((s, i) => (i ? { t: 'adjA', s, x: code[i - 1] } : { t: 'first', s }));
+    else {
+      // 先每个符号给一条，再一条一条加，加到「只剩一种排法」为止。太直接的（第几个）尽量少给，才要动脑
+      for (let tries = 0; tries < 30; tries++) {
+        clues = []; const key = c => c.t + c.s + (c.x || '') + (c.k == null ? '' : c.k), seen = new Set(); let guard = 0;
+        const add = ts => { for (let k = 0; k < 40; k++) { const c = chMake(code, ts); if (c && !seen.has(key(c)) && !seen.has(c.t + (c.x || '') + c.s)) { seen.add(key(c)); clues.push(c); return true; } } return false; };
+        for (const s of code) { for (let k = 0; k < 30; k++) { const c = chMake(code, types); if (c && c.s === s && !seen.has(key(c))) { seen.add(key(c)); clues.push(c); break; } } }
+        while (chCount(code, clues) > 1 && guard++ < 14) add(guard > 9 ? ['adjA', 'adjB', 'nth'] : types);
+        if (chCount(code, clues) === 1 && clues.length <= n + 5) break;
+        if (tries === 29) clues = code.map((s, i) => (i ? { t: 'adjA', s, x: code[i - 1] } : { t: 'first', s }));
+      }
+    }
+    // 第 5 关的难度开始：线索不一定在「本人」手上，可能是别人拿着讲你的符号
+    const hold = c => { const me2 = own[code.indexOf(c.s)]; if (e < 5 || g.ids.length < 2 || Math.random() < 0.35) return me2; const o = g.ids.filter(id => id !== me2); return o[Math.floor(Math.random() * o.length)]; };
+    const cl = {}; g.ids.forEach(id => (cl[id] = [])); shuffle(clues).forEach(c => cl[hold(c)].push(c));
+    const keys = {}; g.ids.forEach(id => { const mine = code.filter((_, i) => own[i] === id), deco = e >= 3 ? pool.slice(n, n + 4).sort(() => Math.random() - 0.5).slice(0, Math.min(2, e - 2)) : []; keys[id] = shuffle([...mine, ...deco]); });
+    Object.assign(g, { code, own, cl, keys, prog: 0, strikes: 0, bad: null, ph: 'run', st0: Date.now() + 1500, tl: 30 + n * 7 + (e >= 3 ? 30 : 0) + (e >= 5 ? 25 : 0), boom: null }); delete g.clue;
   }
   let chT = null;
   GAMES.chain = {
-    icon: '🔐', name: '接龙密码', sub: '每人只知道一点点，要讲出顺序', how: '密码锁要照顺序按几个符号。每个人只知道自己的符号，和线索「我在 🍉 后面」或「我是第一个」。大家讲出来排好顺序，然后轮流按自己的符号。你看不到别人按了什么，只看到锁亮了几格，所以要喊「到我了！」。按错一次 = ❌，而且全部从头按；3 个 ❌ 或时间到就失败。越后面符号越多、键盘上有假的符号、线索变成「我在谁前面」。', tags: ['合作', '派对'], color: '#6c5ce7', min: 2, max: 12, chips: false, fresh: true,
-    start(st, ids) { const hs = kt.humans(ids); const g = { ids: hs.length ? hs : ids, lvl: 1, t0: Date.now() }; chLevel(g); return g; },
+    icon: '🔐', name: '接龙密码', sub: '每人只知道一点点，要讲出顺序', how: '密码锁要照顺序按几个符号。每个人只知道自己的符号，和线索「我在 🍉 后面」或「我是第一个」。大家讲出来排好顺序，然后轮流按自己的符号。你看不到别人按了什么，只看到锁亮了几格，所以要喊「到我了！」。按错一次 = ❌，而且全部从头按；3 个 ❌ 或时间到就失败。越后面线索越绕：「不一定紧接着」「在谁旁边但不知道前后」「中间隔 2 个」「不在谁旁边」，要大家一起推才排得出来；再后面，讲你的线索可能在别人手上。想直接烧脑可以在设置选「🧠 烧脑」。', tags: ['合作', '派对'], color: '#6c5ce7', min: 2, max: 12, chips: false, fresh: true,
+    settings(V) { const o = gopt(V, 'chain'); return `<label>难度</label><div class="seg"><button class="${o.hard ? '' : 'on'}" data-opt="chain:hard:0">普通（慢慢变难）</button><button class="${o.hard ? 'on' : ''}" data-opt="chain:hard:1">🧠 烧脑（一开始就很绕）</button></div><p class="hint">烧脑：线索不会直接告诉你顺序，要大家一起推。${V.chainBest ? `最远纪录第 ${V.chainBest} 关。` : ''}</p>`; },
+    start(st, ids) { const hs = kt.humans(ids), o = gopt(st, 'chain'); const g = { ids: hs.length ? hs : ids, lvl: 1, t0: Date.now(), hard: o.hard && o.hard !== '0' ? 1 : 0 }; chLevel(g); return g; },
     view(st) { return st.g; },
     stop() { clearInterval(chT); chT = null; },
     acts: {
@@ -9762,12 +9845,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       const nm = s => `${s} ${CH_NAME[s] || ''}`;
       let body, bar;
       if (g.ph === 'run') {
-        const mySlots = g.code.map((s, i) => i).filter(i => g.own[i] === V.you);
-        const clues = mySlots.map(i => { const c = g.clue[i]; return `<div class="ch-clue"><b>${g.code[i]}</b><span>${c.t === 'first' ? '我是 <em>第一个</em>' : c.t === 'after' ? `我在 <em>${nm(c.x)}</em> 后面` : `我在 <em>${nm(c.x)}</em> 前面`}</span></div>`; }).join('');
+        const myS = g.code.filter((s, i) => g.own[i] === V.you);
+        const clues = (g.cl[V.you] || []).map(c => `<div class="ch-clue ${myS.includes(c.s) ? '' : 'oth'}"><b>${c.s}</b><span>${myS.includes(c.s) ? '我' : CH_NAME[c.s] || ''} ${CH_CL[c.t].say(c, nm)}</span></div>`).join('') || '<div class="ch-clue oth"><span>这关你没有线索，帮大家记和排</span></div>';
         body = `${head}${lock}${badH}${inG ? `<div class="ch-clues"><small>只有你知道（讲出来！）</small>${clues}</div><div class="ch-keys">${(g.keys[V.you] || []).map(s => `<button class="nohold" data-chk="${s}"><b>${s}</b><small>${CH_NAME[s] || ''}</small></button>`).join('')}</div>` : '<p class="hint center">这局你在旁边看</p>'}`;
-        bar = `<div class="wait">${g.lvl >= 3 ? '键盘上有假的符号，小心！' : '排好顺序，轮到你就按，喊「到我了」'}</div>`;
+        bar = `<div class="wait">${chEff(g) >= 5 ? '有些线索讲的是别人的符号。全部念出来一起推！' : chEff(g) >= 3 ? '线索不会直接讲顺序，要推。键盘上有假的符号！' : '排好顺序，轮到你就按，喊「到我了」'}</div>`;
       } else if (g.ph === 'clear') {
-        body = `${head}${lock}<div class="mind-over"><h3>🔓 开了！第 ${g.lvl} 关过了</h3><p>顺序：${g.code.join(' → ')}</p><p class="hint">下一关 ${Math.min(CH_SYM.length - 4, 4 + g.lvl)} 格${g.lvl + 1 === 3 ? '，键盘开始有假的符号' : g.lvl + 1 === 4 ? '，线索开始有「我在谁前面」' : ''}${V.chainBest ? `　最远纪录：第 ${V.chainBest} 关` : ''}</p></div>`;
+        body = `${head}${lock}<div class="mind-over"><h3>🔓 开了！第 ${g.lvl} 关过了</h3><p>顺序：${g.code.join(' → ')}</p><p class="hint">下一关 ${chN(chEff(g) + 1)} 格${chEff(g) + 1 === 2 ? '，有「紧接在谁前面」' : chEff(g) + 1 === 3 ? '，线索开始要推（不一定紧接着、在谁旁边），键盘有假的符号' : chEff(g) + 1 === 4 ? '，多了「中间隔几个」「不在谁旁边」' : chEff(g) + 1 === 5 ? '，线索可能在别人手上' : ''}${V.chainBest ? `　最远纪录：第 ${V.chainBest} 关` : ''}</p></div>`;
         bar = isHost ? `<div class="row2"><button class="btn gold big" id="chNext">下一关 ▶</button><button class="btn big" id="chLobby">回大厅</button></div>` : '<div class="wait">等房主开下一关</div>';
       } else {
         body = `${head}${lock}<div class="mind-over"><h3>🔒 失败：${g.boom === 't' ? '时间到了' : '3 个 ❌'}</h3><p>正确顺序：${g.code.map((s, i) => `${s}<small>(${esc(pname(g.own[i]))})</small>`).join(' → ')}</p><p class="hint">你们到第 ${g.lvl} 关${V.chainBest ? `，最远纪录第 ${V.chainBest} 关` : ''}</p></div>`;
@@ -10621,7 +10704,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
         ${night.length ? `<div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div>` : ''}
       </section>
       <div class="gbar">
-        <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button>${isHost ? `<button class="dice" id="spin" aria-label="帮我选一个">🎲</button>` : ''}</div>
+        <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button>${isHost ? `<button class="dice cupbtn" id="cupOpen" aria-label="对决模式">🏆</button><button class="dice" id="spin" aria-label="帮我选一个">🎲</button>` : ''}</div>
         <div class="cats">${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
       </div>
       <section class="pick">
@@ -10663,6 +10746,17 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     </div></div>`;
   }
 
+  const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
+  function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
+    const c = V.cup; if (!c) return ''; const isHost = role === 'host', n = c.games.length, sc = cupRank(V), top = sc[0] ? sc[0][1] : 0;
+    const row = (lim, big) => sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, lim).map(([id, v], i) => `<div class="cup-r ${i === 0 && v ? 'lead' : ''}"><i>${v && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</i>${avatar(id, big ? '' : 'sm')}<span>${esc(pname(id))}</span>${c.last && c.last[id] ? `<em>+${c.last[id]}</em>` : ''}<b>${v}</b></div>`).join('');
+    if (c.done) { const champs = sc.filter(x => x[1] === top && top > 0).map(x => esc(pname(x[0]))).join('、'); return `<div class="sheetbg still" id="cupBg"><div class="sheet still cup-sheet"><div class="cup-h"><span>🏆</span><b>${champs || '没有人'} 是今晚最厉害的！</b><small>${n} 场对决打完了</small></div><div class="cup-list">${row(12, true)}</div>${isHost ? `<div class="row2"><button class="btn gold big" id="cupAgain">再来一轮</button><button class="btn big" id="cupClose">关掉</button></div>` : '<p class="hint center">等房主</p>'}</div></div>`; }
+    if (inGame && c.fin) { const G2 = GAMES[c.games[c.i + 1]]; return `<div class="sheetbg still cup-over"><div class="sheet still cup-sheet"><div class="cup-h"><b>第 ${c.i + 1}/${n} 场打完</b><small>${GAMES[V.game].icon} ${GAMES[V.game].name}</small></div><div class="cup-list">${row(8, true)}</div>${isHost ? `<button class="btn gold big" id="cupNext">${c.i + 1 >= n ? '看谁是冠军 🏆' : `下一场 ▶${G2 ? '　' + G2.icon + ' ' + G2.name : ''}`}</button>` : `<p class="hint center">等房主按下一场</p>`}</div></div>`; }
+    if (inGame) return `<div class="cup-chip">🏆 对决 ${c.i + 1}/${n}${sc[0] && top ? `　领先：${esc(pname(sc[0][0]))} ${top}` : ''}</div>`;
+    return `<div class="mbar cupbar"><b>🏆 对决进行中 ${Math.min(n, c.i + 1)}/${n}</b>${sc.filter(x => x[1] > 0).slice(0, 6).map(([id, v]) => `<span class="${v === top ? 'lead' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}${isHost ? `<button class="pill gold" id="cupNext">继续下一场 ▶</button><button class="pill" id="cupClose">结束对决</button>` : ''}</div>`;
+  }
+  function cupSheetHTML(V) { const on2 = V.players.filter(p => p.online).length, ok = CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on2 >= GAMES[k].min).length;
+    return `<div class="sheetbg" id="cpBg"><div class="sheet cup-sheet" id="cpBox"><div class="sh-h"><b>🏆 对决模式</b><button class="ib" id="cpX" aria-label="关掉">×</button></div><p class="gs-how">随机抽几个小游戏连着玩。每一场：第一名 <b>5 分</b>、第二名 <b>3 分</b>、第三名 <b>2 分</b>、其他有上榜的 1 分。全部打完，总分最高的就是今晚最厉害的。</p><label>要打几场？</label><div class="seg">${[5, 7, 10].map(k => `<button class="${(ui.cupN || 5) === k ? 'on' : ''}" data-cupn="${k}">${k} 场</button>`).join('')}</div><p class="hint">现在 ${on2} 个人在线，有 ${ok} 个游戏可以抽。抽到什么开始了才知道。</p><div class="gs-go"><button class="btn gold big" id="cupGo" ${on2 < 2 ? 'disabled' : ''}>${on2 < 2 ? '至少要 2 个人' : '开始对决'}</button></div></div></div>`; }
   function matchBar(V) { // 比分模式的比分条
     const m = V.match; if (!m || m.game !== V.game) return '';
     const ids = V.players.map(p => p.id), sc = ids.map(id => [id, m.score[id] || 0]).sort((a, b) => b[1] - a[1]), top = sc[0] && sc[0][1];
@@ -10784,8 +10878,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
         <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
-      </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}`;
-    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}${hostReqHTML()}`;
+      </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
+    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}${hostReqHTML()}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
     if (html === lastHTML && !force) return;
     // 正在打字：先不要重画（重画会把输入格换掉，手机键盘就收起来 / 出不来）。打完（离开输入格）再画
@@ -10821,6 +10915,10 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     on('mChar', () => { ui.menu = false; ui.chs = true; render(true); }); on('mPw', async () => { if (await adminPw()) fx.toast('🔑 超级管理开了'); });
     on('chX', () => { ui.chs = false; render(true); }); on('chBg', e => { if (e.target.id === 'chBg') { ui.chs = false; render(true); } });
     $$('#chBox [data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.setChar(b.dataset.ch); ui.chs = false; render(true); }));
+    on('cupOpen', () => { ui.cup = true; render(true); }); on('cpX', () => { ui.cup = false; render(true); }); on('cpBg', e => { if (e.target.id === 'cpBg') { ui.cup = false; render(true); } });
+    $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render(true); }));
+    on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
+    { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
     on('mFb', () => { ui.menu = false; render(true); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render(true); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render(true); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
