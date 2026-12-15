@@ -1,0 +1,19 @@
+(() => {
+  const post = (p, b) => fetch(p, { method: 'POST', body: JSON.stringify(b) }).then(r => r.json()).catch(e => ({ data: null, error: { message: String(e) } }));
+  const Q = table => { const q = { op: 'select', table, filters: [] }; const b = {
+    select() { if (q.op === 'select') q.op = 'select'; return b; }, insert(row) { q.op = 'insert'; q.row = row; return b; }, upsert(row) { q.op = 'upsert'; q.row = row; return b; },
+    update(row) { q.op = 'update'; q.row = row; return b; }, delete() { q.op = 'delete'; return b; }, eq(k, v) { q.filters.push([k, v]); return b; }, maybeSingle() { q.single = true; return b; },
+    then(a, c) { return post('/db', q).then(a, c); } }; return b; };
+  window.supabase = { createClient() { return {
+    rpc: (fn, args) => post('/rpc', { fn, args }), from: Q,
+    channel(name, cfg) { const id = Math.random().toString(36).slice(2), key = cfg.config.presence.key, hs = []; let es, keys = [];
+      const ch = { on(type, f, cb) { hs.push({ type, f, cb }); return ch; },
+        subscribe(cb) { es = new EventSource(`/rt?topic=${name}&key=${key}&id=${id}`); es.onmessage = e => { const m = JSON.parse(e.data);
+            if (m.t === 'ok') cb && cb('SUBSCRIBED');
+            if (m.t === 'presence') { keys = m.keys; hs.filter(h => h.type === 'presence').forEach(h => h.cb()); }
+            if (m.t === 'bc') hs.filter(h => h.type === 'broadcast' && h.f.event === m.event).forEach(h => h.cb({ payload: m.payload }));
+            if (m.t === 'pg') hs.filter(h => h.type === 'postgres_changes' && h.f.table === m.table && (h.f.event === '*' || h.f.event === m.ev)).forEach(h => { if (h.f.filter) { const [k, v] = h.f.filter.split('=eq.'); const r = m.new || m.old; if (!r || String(r[k]) !== v) return; } h.cb({ new: m.new, old: m.old }); }); }; return ch; },
+        track() { return post('/track', { id }); }, presenceState() { return Object.fromEntries(keys.map(k => [k, [{}]])); },
+        send(m) { return post('/bc', { id, topic: name, event: m.event, payload: m.payload }); }, _close() { es && es.close(); } }; return ch; },
+    removeChannel(ch) { ch._close(); } }; } };
+})();

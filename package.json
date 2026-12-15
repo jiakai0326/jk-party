@@ -1,0 +1,27 @@
+{
+  "name": "jk-party",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jiakai0326/jk-party.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jiakai0326/jk-party/issues"
+  },
+  "homepage": "https://github.com/jiakai0326/jk-party#readme",
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

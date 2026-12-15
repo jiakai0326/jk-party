@@ -1,0 +1,32 @@
+# Agent rules
+
+适用于在这个 repo 工作的所有 AI（Claude、Codex、Cursor 等）。回复 Jia Kai 用华语，简单直接。
+
+## Before you start
+1. 读 `README.md` 和 `docs/TASKS.md`。
+2. 读 `docs/KNOWN_ISSUES.md`。里面列的东西要改，先跟他说。
+
+## Hard rules
+- **不自己上线。** 只改 `src/`，build 出 `party.html`。Jia Kai 说「上线」才把 `party.html` 复制成 `index.html` 推到 main。
+- **push 前确认账号**：一定用 `jiakai0326`（私人）。`jiakai-0326` 是公司账号，没有权限。commit 的 user/email 也用私人的，不用公司邮箱。
+- **commit 要他说「可以」**：先给他看文件清单。
+- 不把 token、密码、service_role key 放进 repo（repo 是 public）。页面里的 Supabase publishable key 本来就公开，可以留。
+- **Supabase 只碰私人 project `jk-party`（ref `eyxmacwkdylpfapbketz`）。** 不碰 `abmlvwusrfarbyiyysrv`（钱的 app）和 `unzllnfqdxvrtzqoxsok`（公司的）。改数据库先把 SQL 给他看。
+- 测试用 `test/srv.js` 的假 Supabase，不连真的数据库。
+- 不改 `docs/archive/**`。
+- 加新依赖前先问。
+- 新游戏：不要太难、不要卡牌类；要喊来喊去的合作通关、摇手机那种。
+- 新想法不开第二份清单：照 JK 的 project-backlog skill 加进 Shuaideman Mastermind 页面（section「派对游戏」）。
+
+## Style
+- `app.js` 是一个大 IIFE。新的一批游戏可以像 `g_new4.js` 那样另开文件，再在 `build.py` 里接上。
+- 游戏注册在 `window.__party.GAMES`；测试靠 `window.__party`（`state()`、`lobby`、`save`、`me`），不要改名。
+- 手机优先：按 390×760 排版和测试。
+
+## Before you finish
+1. `py build.py`，再跑 `node test/t_reg.js` 和 `node test/t_all.js`（改到哪个游戏就加跑对应的 t_*.js）。ERRORS 要是 []。
+2. 更新 `docs/TASKS.md`（做完 / 下一步 / 卡住）。
+3. 不明显的选择 → 加进 `docs/DECISIONS.md`。
+4. 发现或修好一个坑 → 更新 `docs/KNOWN_ISSUES.md`。
+5. 行为变了 → 用 project-log 的 `plog.py snapshot --root . -m "<why>"`，再改 `README.md`。
+6. 在 `C:\Users\poo\Documents\JK\LOG.md` 最上面加一行，更新 `JK\personal\party-game\README.md` 的现况 / 下一步。

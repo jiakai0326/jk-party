@@ -1,0 +1,20 @@
+const { chromium } = require('playwright'), start = require('./srv'), path = require('path');
+let browser, srv, base; const errs = [];
+exports.sleep = ms => new Promise(r => setTimeout(r, ms));
+exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch(); return srv; };
+exports.client = async (name, o = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1 }), page = await ctx.newPage();
+  await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.abort());
+  await page.route('**/fonts.g*/**', r => r.abort());
+  page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); });
+  page.on('dialog', d => d.accept());
+  if (!o.raw) await page.addInitScript(() => { window.__jkTest = 1; }); if (process.env.PROV) await page.addInitScript(() => { window.__jkProv = 1; });
+  await page.goto(base + (o.room ? '?room=' + o.room : ''));
+  await page.waitForSelector('#hall, #join');
+  if (o.acct) { await page.fill('#aname', name); await page.fill('#apw', 'pw1234'); await page.click('#register'); await page.waitForSelector('.who2'); } else await page.fill('#nm', name);
+  await page.click(o.room ? '#join' : o.hall ? '#hall' : '#host'); await page.waitForSelector('.lobby, .stage');
+  const c = { page, name, ev: (f, a) => page.evaluate(f, a), st: () => page.evaluate(() => window.__party.state()), has: s => page.evaluate(s => !!document.querySelector(s), s),
+    click: async (s, w = 250) => { await page.click(s); await exports.sleep(w); }, shot: (n, full) => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png'), fullPage: !!full }) };
+  return c;
+};
+exports.done = async cs => { await exports.sleep(200); await browser.close(); srv.close(); return errs; };

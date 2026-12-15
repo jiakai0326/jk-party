@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
+<title>朋友局 · JK 派对</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app"></div>
+<script>// 牛冬菇 1.0 规则引擎（纯函数，不碰网络和画面）
+// 牌：{r:1..13, s:'S'|'H'|'D'|'C'} ；鬼牌：{j:1}（id 用来分辨）
+const NDG = (() => {
+  const SUITS = ['S', 'H', 'D', 'C'];
+
+  function newDeck(decks = 1, jokers = true) {
+    const d = [];
+    for (let k = 0; k < decks; k++) {
+      const pre = decks > 1 ? 'ab'[k] : '';
+      for (const s of SUITS) for (let r = 1; r <= 13; r++) d.push({ id: pre + s + r, r, s });
+      if (jokers) d.push({ id: pre + 'J1', j: 1 }, { id: pre + 'J2', j: 1 });
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const k = Math.floor(Math.random() * (i + 1));
+      [d[i], d[k]] = [d[k], d[i]];
+    }
+    return d;
+  }
+
+  const isBigA = c => !c.j && c.r === 1 && c.s === 'S';
+  const isFace = c => !c.j && c.r >= 11;
+  const pt = r => (r >= 10 ? 10 : r); // A=1，10/J/Q/K=10
+  const ALL52 = [];
+  for (const s of SUITS) for (let r = 1; r <= 13; r++) ALL52.push({ r, s });
+
+  // 把鬼牌换成各种可能，回调每一种组合
+  function eachSub(cards, opts, fn) {
+    const idx = cards.map((c, i) => (c.j ? i : -1)).filter(i => i >= 0);
+    if (!idx.length) return fn(cards, []);
+    const rec = (k, cur) => {
+      if (k === idx.length) return fn(cur, idx);
+      for (const o of opts) {
+        const n = cur.slice();
+        n[idx[k]] = { ...o, fromJoker: true };
+        rec(k + 1, n);
+      }
+    };
+    rec(0, cards);
+  }
+  const cmp = (a, b) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const d = (a[i] || 0) - (b[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  };
+
+  // ───── 开局：骰子 ─────
+  function rollAnte(rnd = Math.random) {
+    const d1 = 1 + Math.floor(rnd() * 6);
+    if (d1 !== 1) return { dice: [d1], ante: d1 };
+    const d2 = 1 + Math.floor(rnd() * 6);
+    return { dice: [1, d2], ante: 1 + d2 };
+  }
+
+  // ───── 第一关：1 张比大小 ─────
+  // 大小：2…K < A < 大A（黑桃A）；鬼牌 = 大A，但碰上真的大A，大A 赢 ×4
+  function s1Val(c) {
+    if (c.j) return 15;
+    if (isBigA(c)) return 15;
+    if (c.r === 1) return 14;
+    return c.r;
+  }
+  function s1Label(c) {
+    if (c.j) return '鬼牌（当大A）';
+    if (isBigA(c)) return '大A';
+    if (c.r === 1) return 'A';
+    return '';
+  }
+  // 同样号码撞：比花色 黑桃 > 红心 > 梅花 > 方块，小的赔双倍
+  const SUIT_RANK = { S: 4, H: 3, C: 2, D: 1 };
+  function s1Compare(a, b) { // >0 a 赢；返回 {w:+1/-1/0, mult, why}
+    if (a.j && b.j) return { w: 0, rps: true }; // 鬼牌撞鬼牌：剪刀石头布，输的赔 ×3×2
+    if (a.j && isBigA(b)) return { w: -1, mult: 6, why: '鬼牌撞大A，鬼牌赔 ×3×2' };
+    if (b.j && isBigA(a)) return { w: 1, mult: 6, why: '鬼牌撞大A，鬼牌赔 ×3×2' };
+    const d = a.r === 1 && b.r === 1 ? 0 : s1Val(a) - s1Val(b); // A 撞 A（包括大A）也算同号码
+    if (!d) {
+      const sd = SUIT_RANK[a.s] - SUIT_RANK[b.s];
+      if (!sd) return { w: 0 }; // 两副牌才会一模一样
+      const base = a.r === 1 ? 2 : 1;
+      return { w: sd > 0 ? 1 : -1, mult: base * 2, why: '同点撞，比花色 ×' + base + '×2' };
+    }
+    const win = d > 0 ? a : b;
+    const mult = win.j || isBigA(win) ? 3 : win.r === 1 ? 2 : 1;
+    const why = mult === 3 ? '大A ×3' : mult === 2 ? 'A ×2' : '比大小';
+    return { w: d > 0 ? 1 : -1, mult, why };
+  }
+
+  // ───── 第二关：3 张看点数（加起来取个位） ─────
+  // 三张全公仔（鬼牌也算）×4；三张一样（或一样 + 鬼牌）×4
+  const S2_OPTS = [];
+  for (let r = 1; r <= 13; r++) S2_OPTS.push({ r, s: 'H' });
+  function s2Eval(cards) {
+    let best = null;
+    eachSub(cards, S2_OPTS, cs => {
+      const points = cs.reduce((t, c) => t + pt(c.r), 0) % 10;
+      const allFace = cs.every(c => c.r >= 11);
+      const trips = cs[0].r === cs[1].r && cs[1].r === cs[2].r;
+      const special = allFace || trips;
+      const ten = !special && points === 0; // 加起来刚好 10 / 20 / 30 = 满点
+      const score = [special ? 2 : ten ? 1 : 0, points];
+      if (!best || cmp(score, best.score) > 0)
+        best = { score, points, special, ten, label: trips ? '三张一样 ×4' : allFace ? '三张公仔 ×4' : ten ? '十点（满）×2' : points + ' 点' };
+    });
+    return best;
+  }
+  function s2Compare(a, b) {
+    const d = cmp(a.score, b.score);
+    if (!d) return { w: 0 };
+    const win = d > 0 ? a : b;
+    return { w: d > 0 ? 1 : -1, mult: win.special ? 4 : win.ten ? 2 : 1, why: win.label };
+  }
+
+  // ───── 第三关：5 张凑十 ─────
+  // 底 3 张凑 10/20/30（3 和 6 可以互换），再看上面 2 张
+  // 等级：0 没牛 · 1 有牛 1–9 点 · 2 十点 ×2 · 3 对子 ×3 · 4 公仔+大A ×5
+  const S3_MULT = [1, 1, 2, 3, 5];
+  const S3_OPTS = [];
+  for (let r = 1; r <= 13; r++) S3_OPTS.push({ r, s: r === 1 ? 'S' : 'H' }, ...(r === 1 ? [{ r: 1, s: 'H' }] : []));
+  const COMBOS3 = [];
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) for (let c = b + 1; c < 5; c++) COMBOS3.push([a, b, c]);
+  function bottomOk(cs) {
+    // 每张 3 或 6 可以当 3 也可以当 6
+    let sums = [0];
+    for (const c of cs) {
+      const vs = c.r === 3 || c.r === 6 ? [3, 6] : [pt(c.r)];
+      const n = [];
+      for (const s of sums) for (const v of vs) n.push(s + v);
+      sums = n;
+    }
+    return sums.some(s => s % 10 === 0);
+  }
+  // only = 自己排的时候，下面 3 张的 id；有给就只算这个排法
+  function s3Eval(cards, only) {
+    let best = { score: [0, 0], cat: 0, points: 0, label: '没凑成', bottom: [], top: [], jokerTen: false };
+    let combos = COMBOS3;
+    if (only) {
+      const c = only.map(id => cards.findIndex(x => x.id === id)).sort((a, b) => a - b);
+      if (c.length !== 3 || c.some(i => i < 0) || new Set(c).size !== 3) return best;
+      combos = [c];
+    }
+    eachSub(cards, S3_OPTS, cs => {
+      for (const combo of combos) {
+        const bot = combo.map(i => cs[i]);
+        if (!bottomOk(bot)) continue;
+        const topIdx = [0, 1, 2, 3, 4].filter(i => !combo.includes(i));
+        const top = topIdx.map(i => cs[i]);
+        // 上面 2 张：3 也可以当 6（6 也可以当 3），挑最好的
+        const tv = c => (c.r === 3 || c.r === 6 ? [3, 6] : [pt(c.r)]);
+        let points = -1;
+        for (const x of tv(top[0])) for (const y of tv(top[1])) { const p = (x + y) % 10; if (points < 0 || (p === 0 ? 10 : p) > (points === 0 ? 10 : points)) points = p; }
+        let cat = points === 0 ? 2 : 1, label = points === 0 ? '十点 ×2' : points + ' 点';
+        let sub = points;
+        if (top[0].r === top[1].r) { cat = 3; label = '对子 ×3'; sub = top[0].r === 1 ? 14 : top[0].r; }
+        const faceBigA = (isFace(top[0]) && isBigA(top[1])) || (isFace(top[1]) && isBigA(top[0]));
+        if (faceBigA) { cat = 4; label = '公仔 + 大A ×5'; sub = 0; }
+        const score = [cat, sub];
+        if (cmp(score, best.score) > 0)
+          best = {
+            score, cat, points, label,
+            bottom: combo.map(i => cards[i].id), top: topIdx.map(i => cards[i].id),
+            jokerTen: cat === 2 && cards.some(c => c.j), // 用到鬼牌的十点
+          };
+      }
+    });
+    return best;
+  }
+  function s3Compare(a, b) {
+    // 鬼牌凑的十点 碰上 正牌十点：鬼牌赔双倍的双倍（×4）
+    if (a.cat === 2 && b.cat === 2 && a.jokerTen !== b.jokerTen) {
+      return { w: a.jokerTen ? -1 : 1, mult: 4, why: '真十点撞鬼牌十点，鬼牌赔 ×2×2' };
+    }
+    const d = cmp(a.score, b.score);
+    if (!d) return { w: 0 };
+    const win = d > 0 ? a : b;
+    return { w: d > 0 ? 1 : -1, mult: S3_MULT[win.cat], why: win.label };
+  }
+
+  // ───── 第四关：5 张手牌 + 2 张公牌，比最大扑克组合 ─────
+  const S4_NAMES = ['散牌', '一对', '两对 ×2', '三条 ×3', '顺子 ×4', '同花 ×5', '葫芦 ×6', '四条 ×7', '同花顺 ×12'];
+  const S4_MULT = [1, 1, 2, 3, 4, 5, 6, 7, 12];
+  function rank5(cs) {
+    const rs = cs.map(c => (c.r === 1 ? 14 : c.r)).sort((a, b) => b - a);
+    const flush = cs.every(c => c.s === cs[0].s);
+    const uniq = [...new Set(rs)];
+    let straightHigh = 0;
+    if (uniq.length === 5) {
+      if (rs[0] - rs[4] === 4) straightHigh = rs[0];
+      else if (rs.join() === '14,5,4,3,2') straightHigh = 5;
+    }
+    const cnt = {};
+    rs.forEach(r => (cnt[r] = (cnt[r] || 0) + 1));
+    const groups = Object.entries(cnt).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    const g = groups.map(x => x[0]);
+    const kick = groups.map(x => x[1]);
+    if (straightHigh && flush) return [8, straightHigh];
+    if (g[0] >= 4) return [7, ...kick];
+    if (g[0] === 3 && g[1] === 2) return [6, ...kick];
+    if (flush) return [5, ...rs];
+    if (straightHigh) return [4, straightHigh];
+    if (g[0] === 3) return [3, ...kick];
+    if (g[0] === 2 && g[1] === 2) return [2, ...kick];
+    if (g[0] === 2) return [1, ...kick];
+    return [0, ...rs];
+  }
+  const COMBOS5 = [];
+  for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) {
+    COMBOS5.push([0, 1, 2, 3, 4, 5, 6].filter(i => i !== a && i !== b));
+  }
+  // only = 自己挑的 5 张 id；有给就只算这 5 张
+  function s4Eval(cards7, only) {
+    let best = null, combos = COMBOS5;
+    if (only) { const c = only.map(id => cards7.findIndex(x => x.id === id)).sort((a, b) => a - b); if (c.length === 5 && c.every(i => i >= 0) && new Set(c).size === 5) combos = [c]; }
+    eachSub(cards7, ALL52, cs => {
+      for (const combo of combos) {
+        const score = rank5(combo.map(i => cs[i]));
+        if (!best || cmp(score, best.score) > 0) best = { score, used: combo.map(i => cards7[i].id) };
+      }
+    });
+    best.cat = best.score[0];
+    best.label = S4_NAMES[best.cat];
+    return best;
+  }
+  function s4Compare(a, b) {
+    const d = cmp(a.score, b.score);
+    if (!d) return { w: 0 };
+    const win = d > 0 ? a : b;
+    return { w: d > 0 ? 1 : -1, mult: S4_MULT[win.cat], why: win.label };
+  }
+
+  // ───── 每一关：每两个人互相比，赢的拿 底注 × 倍数 ─────
+  function settle(players, evalFn, compareFn, ante) {
+    const evals = {};
+    for (const p of players) evals[p.id] = evalFn(p);
+    const delta = {};
+    players.forEach(p => (delta[p.id] = 0));
+    const duels = [];
+    for (let i = 0; i < players.length; i++)
+      for (let k = i + 1; k < players.length; k++) {
+        const A = players[i], B = players[k];
+        const r = compareFn(evals[A.id], evals[B.id]);
+        if (!r.w) { duels.push({ a: A.id, b: B.id, tie: true, rps: !!r.rps }); continue; }
+        const win = r.w > 0 ? A : B, lose = r.w > 0 ? B : A;
+        const amt = ante * r.mult;
+        delta[win.id] += amt;
+        delta[lose.id] -= amt;
+        duels.push({ win: win.id, lose: lose.id, amt, mult: r.mult, why: r.why });
+      }
+    return { evals, delta, duels };
+  }
+
+  function evalOne(stage, hand, community, arr) {
+    if (stage === 1) return { card: hand[0], label: s1Label(hand[0]) };
+    if (stage === 2) return s2Eval(hand.slice(0, 3));
+    if (stage === 3) return s3Eval(hand.slice(0, 5), arr);
+    return s4Eval([...hand.slice(0, 5), ...community], arr);
+  }
+  function stageSettle(stage, players, community, ante) {
+    const ev = p => evalOne(stage, p.hand, community, p.arr);
+    if (stage === 1) return settle(players, ev, (a, b) => s1Compare(a.card, b.card), ante);
+    return settle(players, ev, stage === 2 ? s2Compare : stage === 3 ? s3Compare : s4Compare, ante);
+  }
+
+  return { newDeck, rollAnte, stageSettle, evalOne, bottomOk, pt, s1Compare, s2Eval, s2Compare, s3Eval, s3Compare, s4Eval, s4Compare, isBigA };
+})();
+if (typeof module !== 'undefined') module.exports = NDG;
+
+// Ban Luck（马来西亚 21 点）和 Avalon 的规则（纯函数）
+const BL = (() => {
+  // A：2 张时算 11 或 10；3 张时算 10 或 1；4–5 张时算 1
+  function total(hand) {
+    let base = 0, aces = 0;
+    for (const c of hand) { if (c.r === 1) aces++; else base += c.r >= 10 ? 10 : c.r; }
+    const opts = hand.length === 2 ? [11, 10] : hand.length === 3 ? [10, 1] : [1];
+    let sums = [base];
+    for (let k = 0; k < aces; k++) sums = sums.flatMap(s => opts.map(v => s + v));
+    const ok = sums.filter(s => s <= 21);
+    return ok.length ? Math.max(...ok) : Math.min(...sums);
+  }
+  // 牌型：rank 越大越强；mult = 赢的时候的倍数
+  function evalHand(hand) {
+    const t = total(hand);
+    const n = hand.length;
+    if (n === 2 && hand[0].r === 1 && hand[1].r === 1) return { t: 21, rank: 6, mult: 3, label: 'Ban Ban ×3' };
+    if (n === 2 && hand.some(c => c.r === 1) && hand.some(c => c.r >= 10)) return { t: 21, rank: 5, mult: 2, label: 'Ban Luck ×2' };
+    if (n === 3 && hand.every(c => c.r === 7)) return { t: 21, rank: 7, mult: 7, label: '777 ×7' };
+    if (t > 21) return { t, rank: -1, mult: 1, label: '爆了 ' + t };
+    if (n === 5) return t === 21 ? { t, rank: 4, mult: 3, label: '五龙 21 ×3' } : { t, rank: 3, mult: 2, label: '五龙 ×2' };
+    if (n === 2 && hand[0].r === hand[1].r) return { t, rank: 0, mult: 2, label: '对子 ' + t + ' 点 ×2' }; // 两张一样：double
+    return { t, rank: 0, mult: 1, label: t + ' 点' };
+  }
+  const isSpecialDeal = e => e.rank === 5 || e.rank === 6;
+  // 闲家 vs 庄家：回传 >0 闲家赢 的倍数，<0 庄家赢 的倍数，0 和
+  function versus(p, b) {
+    if (p.rank === -1 && b.rank === -1) return 0;
+    if (p.rank === -1) return -Math.max(1, b.mult);
+    if (b.rank === -1) return p.mult;
+    if (p.rank !== b.rank) return p.rank > b.rank ? p.mult : -b.mult;
+    if (p.rank === 0) return p.t === b.t ? 0 : p.t > b.t ? p.mult : -b.mult; // 对子赢的话 ×2
+    return 0;
+  }
+  const canStand = hand => hand.length >= 5 || total(hand) >= 16;
+  return { total, evalHand, versus, isSpecialDeal, canStand };
+})();
+
+const AV = (() => {
+  const TEAM = { 5: [2, 3, 2, 3, 3], 6: [2, 3, 4, 3, 4], 7: [2, 3, 3, 4, 4], 8: [3, 4, 4, 5, 5], 9: [3, 4, 4, 5, 5], 10: [3, 4, 4, 5, 5] };
+  const EVIL = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
+  const ROLE = {
+    merlin: { name: '梅林', good: true, tip: '你看得到坏人（莫德雷德除外）。别被刺客认出来。' },
+    percival: { name: '派西维尔', good: true, tip: '你看到两个人，其中一个是梅林，一个是莫甘娜。' },
+    servant: { name: '亚瑟的忠臣', good: true, tip: '你什么都不知道。找出坏人，任务投成功。' },
+    assassin: { name: '刺客', good: false, tip: '好人赢三次任务后，你可以刺杀梅林翻盘。' },
+    morgana: { name: '莫甘娜', good: false, tip: '派西维尔会把你当成梅林之一。' },
+    mordred: { name: '莫德雷德', good: false, tip: '梅林看不到你。' },
+    oberon: { name: '奥伯伦', good: false, tip: '你是坏人，但队友不知道你，你也不知道他们。' },
+    minion: { name: '莫德雷德的爪牙', good: false, tip: '你认识其他坏人。任务可以投失败。' },
+  };
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; }
+  function deal(pids, opts) {
+    const n = pids.length, ne = EVIL[n];
+    const evil = ['assassin'];
+    if (opts.morgana && opts.percival) evil.push('morgana');
+    if (opts.mordred) evil.push('mordred');
+    if (opts.oberon) evil.push('oberon');
+    while (evil.length > ne) evil.pop();
+    while (evil.length < ne) evil.push('minion');
+    const good = ['merlin'];
+    if (opts.percival) good.push('percival');
+    while (good.length < n - ne) good.push('servant');
+    const roles = shuffle([...good, ...evil]);
+    const out = {}; pids.forEach((p, i) => (out[p] = roles[i]));
+    return out;
+  }
+  // 我知道谁：回传 [{pid, as}]
+  function knows(roles, me) {
+    const r = roles[me], out = [];
+    for (const [p, q] of Object.entries(roles)) {
+      if (p === me) continue;
+      if (r === 'merlin' && !ROLE[q].good && q !== 'mordred') out.push({ pid: p, as: '坏人' });
+      if (r === 'percival' && (q === 'merlin' || q === 'morgana')) out.push({ pid: p, as: '梅林？' });
+      if (!ROLE[r].good && r !== 'oberon' && !ROLE[q].good && q !== 'oberon') out.push({ pid: p, as: '队友（坏人）' });
+    }
+    return out;
+  }
+  const failsNeeded = (n, quest) => (quest === 3 && n >= 7 ? 2 : 1);
+  return { TEAM, EVIL, ROLE, deal, knows, failsNeeded, shuffle };
+})();
+
+if (typeof module !== 'undefined') module.exports = { BL, AV };
+</script>
+<script>/*APP*/</script>
+</body>
+</html>

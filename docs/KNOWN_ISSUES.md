@@ -1,0 +1,43 @@
+# Known issues & traps
+
+## OPEN
+
+### 还没用真手机 / 真人验证（2026-12-13 交接）
+- 龙舟的摇、一起滚球的斜：只用模拟感应测过。
+- 大乱斗、街头格斗：几个人真手机玩顺不顺没测过。
+- 对决模式：29 个游戏里只有眼力王、抢椅子打到自然结束验证过会跳名次。没跳的话房主回大厅按「继续下一场」。
+- 烧脑版接龙密码：真人玩会不会太难。
+- **Do not:** 只靠自动测试就说这些「好了」。要 Jia Kai 用真手机确认。
+
+### 阿瓦隆、狼人杀在 t_all.js 开不了
+- **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
+- **Cause:** 这两个要 5 人，测试只开 3 个玩家 + 1 个电脑 = 4 人。
+- **Do not:** 当成 bug 去改游戏。要测就在测试里多开一个玩家。
+
+## DO NOT TOUCH
+
+### `window.__party` 和 `window.__jkTest` / `window.__jkProv`
+测试全部靠这几个钩子（`state()`、`lobby.pickGame/start/toLobby`、`save`、`me`、`GAMES`）。改名或拿掉，所有 t_*.js 都会坏。
+
+### `src/app.js` 里的 `  // ═══ MAIN ═══` 这一行
+`build.py` 用它当插入点，把 `g_new4.js` 插在前面。改了这行（包括前面两个空格）build 会 assert 失败。
+
+### 线上的 index.html
+只有 Jia Kai 说「上线」才覆盖。GitHub Pages 一推就生效。
+
+## 环境的坑
+
+### Windows 上 `python` 不能用
+`python` / `python3` 是 Microsoft Store 的空壳，直接退出、不报错（exit 49）。用 `py build.py`。
+
+### 换行符
+这台电脑 `core.autocrlf=true`。`build.py` 在 Windows 写出 CRLF 的 `party.html`，工作区的 `index.html` 也是 CRLF；git 存进去会变回 LF。比对线上要先去掉 `\r`，或者直接比 git 里的版本。
+
+### 公司账号
+全局 git email 是公司邮箱，`jiakai-0326` 也是公司的 GitHub。这个 repo 要用私人的 `jiakai0326`。
+
+## RESOLVED (keep — this is the memory)
+
+### 2026-12 — 天台大乱斗：别人半透明、电脑定住
+- **Fixed by:** 12 月 v5，加了打中停顿 / 震动 / 闪红
+- **Regression guard:** `test/t_brawl.js`

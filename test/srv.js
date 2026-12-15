@@ -1,0 +1,41 @@
+// 假的 Supabase：内存表 + SSE 当 realtime。只给测试用。
+const http = require('http'), fs = require('fs'), path = require('path');
+module.exports = function start({ lat = 0, html }) {
+  const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set();
+  const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
+  const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
+  const pres = topic => emit(topic, { t: 'presence', keys: [...new Set([...subs].filter(s => s.topic === topic && s.tracked).map(s => s.key))] });
+  const change = (table, ev, nw, old) => { for (const s of subs) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify({ t: 'pg', table, ev, new: nw, old }) + '\n\n'); } catch {} }, lat + 30); };
+  const match = (r, f) => f.every(([k, v]) => String(r[k]) === String(v));
+  const rpc = (fn, a) => {
+    const adm = pw => pw === 'test123' || pw === 'tok-shuaideman';
+    if (fn === 'party_super') return adm(a.pw);
+    if (fn === 'jk_register' || fn === 'jk_login') { const u = db.users[a.p_name] || (db.users[a.p_name] = { id: 'u-' + a.p_name, name: a.p_name, token: 'tok-' + a.p_name }); return { ok: true, ...u }; }
+    if (fn === 'jk_board') return []; if (fn === 'jk_mine') return null; if (fn === 'jk_record') return true;
+    if (fn === 'party_admin_set') { if (!adm(a.pw)) return false; db.party_config = db.party_config.filter(r => r.k !== a.key); db.party_config.push({ k: a.key, v: a.val }); return true; }
+    if (fn === 'party_feedback_list') return adm(a.pw) ? db.party_feedback : [];
+    if (fn === 'party_feedback_done') { const f = db.party_feedback.find(x => x.id === a.fid); if (f) f.done = a.d; return true; }
+    return null;
+  };
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x');
+    if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(html)); }
+    if (u.pathname === '/fake-sb.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(fs.readFileSync(path.join(__dirname, 'fake_sb.js'))); }
+    if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
+    let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
+      const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
+      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; pres(s.topic); } return json({}); }
+      if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
+      if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
+      if (u.pathname === '/db') {
+        const T = db[b.table] || (db[b.table] = []), f = b.filters || [];
+        if (b.op === 'select') { const r = T.filter(x => match(x, f)); return json({ data: b.single ? r[0] || null : r, error: null }); }
+        if (b.op === 'insert' || b.op === 'upsert') { const keys = pk[b.table], ex = keys && T.find(x => keys.every(k => x[k] === b.row[k])); if (ex && b.op === 'insert') return json({ data: null, error: { message: 'duplicate', code: '23505' } }); if (ex) { const old = { ...ex }; Object.assign(ex, b.row); change(b.table, 'UPDATE', ex, old); } else { if (b.table === 'party_feedback') b.row.id = T.length + 1; T.push(b.row); change(b.table, 'INSERT', b.row, null); } return json({ data: null, error: null }); }
+        if (b.op === 'update') { const r = T.filter(x => match(x, f)); r.forEach(x => { const old = { ...x }; Object.assign(x, b.row); change(b.table, 'UPDATE', JSON.parse(JSON.stringify(x)), old); }); return json({ data: r.map(x => ({ ver: x.ver })), error: null }); }
+        if (b.op === 'delete') { const r = T.filter(x => match(x, f)); db[b.table] = T.filter(x => !match(x, f)); r.forEach(x => change(b.table, 'DELETE', null, x)); return json({ data: null, error: null }); }
+      }
+      json({ error: { message: 'bad' } });
+    });
+  });
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db })));
+};
