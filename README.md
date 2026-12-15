@@ -4,7 +4,7 @@
 **Previous:** v0.1.0 (2026-12-15 16:07 → 2026-12-15 16:34) — docs/archive/README_2026-12-15_1634.md
 
 ## What this is
-Jia Kai 跟朋友玩的手机联机派对游戏，101 个小游戏，一个网页（线上还是 100 个，第 101 个「📸 镜头大逃杀」和「🎤 开麦」还没上线）。线上：https://jiakai0326.github.io/jk-party/ 。
+Jia Kai 跟朋友玩的手机联机派对游戏，101 个小游戏，一个网页（2026-12-15 上线第 101 个「📸 镜头大逃杀」和顶栏「🎤 开麦」）。线上：https://jiakai0326.github.io/jk-party/ 。
 私人项目，不是 ABC 的东西。不做太难的游戏（MOBA / 皇室战争类）、不做卡牌类；要喊来喊去的合作通关、摇手机那种。
 
 ## Stack
@@ -46,7 +46,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
-- 2026-12-15 v0.2.0：加了 📸 镜头大逃杀 + 🎤 开麦（本地，没上线）。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101（阿瓦隆、狼人杀要 5 人）。
+- 2026-12-15 v0.2.0：加了 📸 镜头大逃杀 + 🎤 开麦，16:40 上线（fdea741，线上 sha 跟 git 一样，打开没报错）。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101（阿瓦隆、狼人杀要 5 人）。
 - 2026-12-15 v0.1.0：`py build.py` 出来的 `party.html` 跟线上 index.html 一模一样（统一换行符后 sha256 相同）。
 - 12 月做了：大厅重做 + 30 个角色、`shuaideman` 户口自动超级管理、手机直连 ⚡、「先给你看」（约 0.07 秒）、大乱斗修好、合作游戏第三批 5 个 + 第四批 14 个、接龙密码 12 种线索 + 🧠 烧脑、🏆 对决模式、二选一「✍️ 下一题我来出」。
 - 还没用真手机验证的 → `docs/KNOWN_ISSUES.md`。
