@@ -3,8 +3,8 @@ _Updated: 2026-12-15 by Claude Code_
 
 ## Now
 - [x] 🔢 头顶号码 18:04 上线。
-- [x] 三个 session 的 branch（真乒乓、投篮、射箭）19:00 merge 上线。
-- [ ] 射箭改三局两胜 + 局间 / 最终结算画面（射箭 session 在 claude/bow-game-5467d6 做），做完再 merge 上线。
+- [x] 三个 session 的 branch（真乒乓、投篮、射箭）18:35 merge 上线。
+- [x] 射箭三局两胜 + 局间 / 最终结算画面（claude/bow-game-5467d6 4dcabc1）19:00 上线。
 - [ ] 真手机试：乒乓挥拍门槛（1.15 / 4.2）、投篮 HP.HAND 1.9 / HP.SWIPE 2.0、射箭捏住判定，照他的感觉调。
 - [x] v0.4.0（乒乓 + iPhone 开麦）17:55 上线。
 - [ ] 上线后：iPhone 再试开麦（原因是 AudioSession，已修）；真手机试乒乓认手顺不顺。

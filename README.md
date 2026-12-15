@@ -4,7 +4,7 @@
 **Previous:** v0.5.0 (2026-12-15 18:04 → 2026-12-15 18:35) — docs/archive/README_2026-12-15_1835.md
 
 ## What this is
-Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网页（2026-12-15 19:00 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
+Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
 私人项目，不是 ABC 的东西。不做太难的游戏（MOBA / 皇室战争类）、不做卡牌类；要喊来喊去的合作通关、摇手机那种。
 
 ## Stack
@@ -21,7 +21,7 @@ Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网�
 - `src/g_cam.js` — 📸 镜头大逃杀（第 101 个）：墙、草丛、3D 画面（three.js r158 从 unpkg 载入，载不到用 2D）；build 时也插在 MAIN 前面
 - `src/g_hao.js` — 🔢 头顶号码（第 103 个）：3D 第一人称，额头四位数，正面才看得到；道具 💨 烟雾、🔭 望远镜、📷 拍照；3 分钟 / 先 7 杀
 - `src/g_hoop.js` — 🏀 手势投篮：手往上推 / 手指往上滑，速度 = 力、左右 = 方向；60 秒，连进加分
-- `src/g_bow.js` — 🏹 手势射箭：捏住拉弓、往后拉、放开射；风 + 会动的靶；分数存 st.g.sc
+- `src/g_bow.js` — 🏹 手势射箭：捏住拉弓、往后拉、放开射；三局两胜（每局 4 支、45 秒，第 3 局靶会动），局间小结算 + 最终大结算；分数存 st.g.sc
 - `src/g_pong.js` — 🏓 手挥大乒乓（第 102 个）：两队，MediaPipe tasks-vision 0.10.14 认手（jsDelivr + Google 模型约 8MB），认不到就手指拖
 - `src/mic.js` — 🎤 开麦（顶栏按钮，走手机直连的 PeerJS call）；build 时也插在 MAIN 前面
 - `src/app.css` + `src/extra2.css` + `src/extra3.css` — 样式（拼在一起；extra3 = 镜头游戏 + 开麦）
@@ -54,7 +54,8 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
-- 2026-12-15 v0.6.0（19:00 上线）：merge 三个 session 的 branch——claude/pong-swing-742b16（乒乓改成认挥拍：速度 = 力度、左右 = 方向，透视球台，canvas 自己画）、claude/hoop-game-7c5ee2（🏀 手势投篮 g_hoop.js，60 秒，2.5D canvas）、claude/bow-game-5467d6（🏹 手势射箭 g_bow.js，捏住拉弓放手射，three.js）。t_all 103/105。
+- 2026-12-15 v0.6.1（19:00 上线）：射箭改三局两胜 + 局间 / 最终结算画面。
+- 2026-12-15 v0.6.0（18:35 上线）：merge 三个 session 的 branch——claude/pong-swing-742b16（乒乓改成认挥拍：速度 = 力度、左右 = 方向，透视球台，canvas 自己画）、claude/hoop-game-7c5ee2（🏀 手势投篮 g_hoop.js，60 秒，2.5D canvas）、claude/bow-game-5467d6（🏹 手势射箭 g_bow.js，捏住拉弓放手射，three.js）。t_all 103/105。
 - 2026-12-15 v0.5.0（18:04 上线）：🔢 头顶号码（照 Figure Me Out 玩法，自己的名字 / 角色 / 地图），t_all 101/103。真乒乓、投篮、射箭在三个 session 的 branch 做，做完 merge。
 - 2026-12-15 v0.4.0（17:55 上线）：🏓 手挥大乒乓；iPhone 开麦修好（开麦时 audioSession 换成 auto，原本 sfx 一直设 playback → InvalidStateError）；对战分类「brawl street」被我粘成一个词，修回。全部测试过，t_all 100/102。
 - 2026-12-15 v0.3.0（17:20 上线）：镜头大逃杀改 3D、加 16 面墙/箱子（挡路、挡视线）；开麦不用等 ⚡、开不了会留一张写原因 + 诊断的卡片。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101。
