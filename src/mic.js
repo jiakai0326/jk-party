@@ -65,12 +65,27 @@
       } catch {}
     }
   }
+  async function micDiag() { // 一行给 Claude 看的诊断
+    const ua = navigator.userAgent || '', os = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'PC';
+    const br = /CriOS|Chrome/.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '其他';
+    let perm = '?'; try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch {}
+    return `${os} · ${br}${micInApp() ? ' · App 里面' : ''} · 麦克风权限 ${perm} · 直连 ${p2p.ok ? 'ok' : p2p.err || '还在连'} · ⚡${p2pAll() ? '有' : '没有'} · ${p2pPeers().length} 人在线`;
+  }
+  async function micCard(title, tip) { // 不会自己消失的提示卡（截图发给 Claude）
+    const d = await micDiag();
+    let c = document.getElementById('micCard');
+    if (!c) { c = document.createElement('div'); c.id = 'micCard'; c.className = 'mic-card'; document.body.appendChild(c); }
+    c.innerHTML = `<b>${esc(title)}</b>${tip ? `<p>${esc(tip)}</p>` : ''}<small>${esc(d)}</small><button>知道了</button>`;
+    c.querySelector('button').onclick = () => c.remove();
+  }
   function micReport() { // 开麦几秒后：说有几个人接通
     if (!mic.on) return;
     const all = p2pPeers(), ok = all.filter(id => mic.st[id] === 'ok');
     if (!all.length) fx.toast('🎤 开着，可是房间里没有别人', 3500);
     else if (ok.length === all.length) fx.toast(`🎤 开着 · ${ok.length} 个人听得到你`, 3500);
-    else fx.toast(`🎤 开着 · ${ok.length}/${all.length} 人接通${ok.length ? '' : '（对方要有 ⚡，或换个网络）'}`, 4500);
+    else if (!p2p.ok) micCard('🎤 麦开了，可是手机直连连不上', '声音要手机直连才传得过去。换一个网络（Wi-Fi ↔ 流量）再开网页试试。截图这张发给 Claude。');
+    else if (!ok.length) micCard(`🎤 麦开了，可是 0/${all.length} 人接通`, '对方的网络可能挡住了。叫对方换一个网络再开网页。截图这张发给 Claude。');
+    else fx.toast(`🎤 开着 · ${ok.length}/${all.length} 人接通（没接通的人听不到）`, 4500);
   }
   function micOff() {
     mic.on = false;
@@ -86,8 +101,7 @@
     if (mic.busy) { fx.toast('🎤 还在等手机给麦克风…'); return; }
     if (mic.on) { micOff(); fx.toast('🎤 关了'); render(true); return; }
     const inApp = micInApp() ? '。你是在 WhatsApp / FB 里面开的网页：按右上角 ⋯ 用 Safari / Chrome 打开再试' : '';
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fx.toast('这个浏览器不能开麦' + (inApp || '，用 Safari / Chrome 开'), 6000); return; }
-    if (!p2p.ok) { fx.toast('还在连手机直连，等几秒再按（房间码旁边出现 ⚡ 就可以）', 4000); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micCard('这个浏览器不能开麦' + (inApp || '，用 Safari / Chrome 开'), '截图这张发给 Claude。'); return; }
     mic.busy = true; fx.toast('🎤 等手机给麦克风…（有问就按「允许」）', 10000);
     let s = null, err = null;
     try {
@@ -98,16 +112,15 @@
     } catch (e) { err = e || {}; }
     mic.busy = false;
     if (!s) {
-      const n = err.name || '';
-      fx.toast(n === 'NotAllowedError' || n === 'SecurityError' ? '🎤 手机不给麦克风：去浏览器设置，把这个网站的麦克风改成「允许」，再重新开网页' + inApp
+      const n = err.name || ''; fx.toast('🎤 开不了麦', 1500);
+      micCard(n === 'NotAllowedError' || n === 'SecurityError' ? '🎤 手机不给麦克风：去浏览器设置，把这个网站的麦克风改成「允许」，再重新开网页' + inApp
         : n === 'NotFoundError' ? '🎤 找不到麦克风' : n === 'NotReadableError' ? '🎤 麦克风被别的 App 用着（例如在打电话），关掉再试'
-        : n === 'Timeout' ? '🎤 等了 12 秒手机都没给麦克风' + (inApp || '：关掉网页重新开，或换 Safari / Chrome') : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, 7000);
+        : n === 'Timeout' ? '🎤 等了 12 秒手机都没给麦克风' + (inApp || '：关掉网页重新开，或换 Safari / Chrome') : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, '截图这张发给 Claude。' + (err.message ? '（' + String(err.message).slice(0, 80) + '）' : ''));
       return;
     }
-    if (!p2p.ok) { s.getTracks().forEach(t => t.stop()); fx.toast('手机直连断了，等 ⚡ 回来再按'); return; }
-    mic.stream = s; mic.on = true; micSync();
-    fx.toast('🎤 开麦了，在接通…'); render(true);
-    setTimeout(micReport, 5000);
+    mic.stream = s; mic.on = true; micSync(); // 直连还没好也没关系：连好的时候 p2pDial 会再叫 micSync
+    fx.toast(p2p.ok ? '🎤 开麦了，在接通…' : '🎤 开麦了，等手机直连好就接通…'); render(true);
+    setTimeout(micReport, 6000);
   }
   // 手机不给自动放声音：随便按一下画面就补放
   document.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'micTap') return; if (Object.values(mic.els).some(a => a.paused)) micPlayAll(); }, true);

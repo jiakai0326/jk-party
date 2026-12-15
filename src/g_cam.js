@@ -3,31 +3,60 @@
   // 走近才看得清别人的号码，按他的号码 = 杀掉他；按错要等 2.5 秒。杀了人号码会换。草丛可以躲，圈越来越小，最后活着的赢。
   // 位置：每个人自己算自己的，广播出去（fm）；电脑由房主算。脸：每隔一下拍一张 64×64 小图广播（fc），手机直连时很快，走服务器时一秒一张。
   // 杀人：房主判（fk），结果存在 st.g。
-  const CM = { R0: 680, R1: 250, SHRINK_AT: 30, SHRINK: 3.2, SEE: 300, BUSH_SEE: 120, HEAD: 40, SPD: 210, CD: 2500, VIEW: 330 };
+  // 2026-12-15 加：墙（挡路、挡视线，躲在墙后别人看不到你）+ 3D 画面（three.js 从 unpkg 载入，载不到就用 2D）。
+  const CM = { R0: 680, R1: 250, SHRINK_AT: 30, SHRINK: 3.2, SEE: 300, BUSH_SEE: 120, HEAD: 40, SPD: 210, CD: 2500, VIEW: 330, BODY: 22, WALL_H: 72 };
   let cm = null;
   const cmRng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const cmZone = el => Math.max(CM.R1, CM.R0 - Math.max(0, el - CM.SHRINK_AT) * CM.SHRINK);
   const cmInBush = p => !!cm && cm.bushes.some(b => Math.hypot(p.x - b.x, p.y - b.y) < b.r - 6);
   const cmAlive = (G, id) => G.ids.includes(id) && !(G.dead || {})[id];
   function cmNewNum(g) { const used = new Set(Object.values(g.num || {})); let n; do { n = 10 + Math.floor(Math.random() * 90); } while (used.has(n)); return n; }
+  function cmSegRect(x0, y0, x1, y1, w) { // 线段有没有穿过墙（Liang–Barsky）
+    const dx = x1 - x0, dy = y1 - y0; let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, x0 - (w.x - w.hw)], [dx, w.x + w.hw - x0], [-dy, y0 - (w.y - w.hh)], [dy, w.y + w.hh - y0]]) {
+      if (p === 0) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
+    }
+    return true;
+  }
+  const cmLos = (a, b) => !cm.walls.some(w => cmSegRect(a.x, a.y, b.x, b.y, w)); // 两个人之间没有墙
+  function cmWallHit(p) { // 走进墙里就推出来
+    for (const w of cm.walls) {
+      const cx = Math.max(w.x - w.hw, Math.min(w.x + w.hw, p.x)), cy = Math.max(w.y - w.hh, Math.min(w.y + w.hh, p.y)), dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+      if (d >= CM.BODY) continue;
+      if (d > 0.01) { p.x = cx + (dx / d) * CM.BODY; p.y = cy + (dy / d) * CM.BODY; }
+      else if (w.hw - Math.abs(p.x - w.x) < w.hh - Math.abs(p.y - w.y)) p.x = w.x + (p.x >= w.x ? 1 : -1) * (w.hw + CM.BODY);
+      else p.y = w.y + (p.y >= w.y ? 1 : -1) * (w.hh + CM.BODY);
+    }
+  }
   function cmClamp(p, R) { const d = Math.hypot(p.x, p.y), m = R - CM.HEAD; if (d > m && d > 0) { p.x *= m / d; p.y *= m / d; } }
   function cmSee(from, id) { // 0 看不到，1 看得到人（号码模糊），2 看得清号码
     const a = cm.pos[from], b = cm.pos[id]; if (!a || !b) return 0;
     const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (!cmLos(a, b)) return 0; // 墙后面看不到
     if (cmInBush(b) && d > CM.BUSH_SEE) return 0;
     return d <= CM.SEE ? 2 : 1;
   }
-  function cmStop() { if (!cm) return; cancelAnimationFrame(cm.raf); window.removeEventListener('keydown', cm.kd); window.removeEventListener('keyup', cm.ku); cmCamOff(); cm = null; }
+  function cmStop() { if (!cm) return; cancelAnimationFrame(cm.raf); if (cm.r3) { try { cm.r3.renderer.dispose(); } catch {} } window.removeEventListener('keydown', cm.kd); window.removeEventListener('keyup', cm.ku); cmCamOff(); cm = null; }
   function cmSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (cm && cm.key === key) return cm; cmStop();
-    const rnd = cmRng(g.seed), bushes = [];
-    for (let i = 0; i < 300 && bushes.length < 9; i++) {
-      const a = rnd() * Math.PI * 2, rr = 120 + rnd() * 450, b = { x: Math.cos(a) * rr, y: Math.sin(a) * rr, r: 55 + rnd() * 35 };
-      if (bushes.every(o => Math.hypot(o.x - b.x, o.y - b.y) > o.r + b.r + 40)) { b.blobs = Array.from({ length: 6 }, () => [(rnd() - 0.5) * b.r * 1.1, (rnd() - 0.5) * b.r * 1.1, b.r * (0.3 + rnd() * 0.25)]); bushes.push(b); }
+    const rnd = cmRng(g.seed), bushes = [], walls = [], off = rnd() * Math.PI * 2;
+    const spawns = g.ids.map((id, i) => { const a = off + (i / g.ids.length) * Math.PI * 2; return { x: Math.cos(a) * 430, y: Math.sin(a) * 430 }; });
+    const gap = (w, p) => Math.hypot(Math.max(0, Math.abs(p.x - w.x) - w.hw), Math.max(0, Math.abs(p.y - w.y) - w.hh)); // 点到墙的距离
+    for (let i = 0; i < 600 && walls.length < 16; i++) {
+      const a = rnd() * Math.PI * 2, rr = 40 + rnd() * 520, k = rnd(), L = 70 + rnd() * 80, B = 26 + rnd() * 18;
+      const w = k < 0.35 ? { hw: L, hh: 12 } : k < 0.7 ? { hw: 12, hh: L } : { hw: B, hh: B, box: 1 };
+      w.x = Math.cos(a) * rr; w.y = Math.sin(a) * rr;
+      if (Math.hypot(w.x, w.y) + Math.max(w.hw, w.hh) > 610) continue;
+      if (!spawns.every(p => gap(w, p) > 90)) continue;
+      if (!walls.every(o => Math.abs(o.x - w.x) > o.hw + w.hw + 70 || Math.abs(o.y - w.y) > o.hh + w.hh + 70)) continue;
+      walls.push(w);
     }
-    cm = { key, canvas: document.createElement('canvas'), pos: {}, my: { joy: null }, keys: {}, face: {}, typed: '', cd: 0, last: performance.now(), sendT: 0, sentK: '', snapT: 0, bots: {}, bushes, video: null, stream: null, camOn: store.get('pg.cam', true) !== false, snapCv: document.createElement('canvas') };
-    const off = rnd() * Math.PI * 2;
-    g.ids.forEach((id, i) => { const a = off + (i / g.ids.length) * Math.PI * 2, x = Math.cos(a) * 430, y = Math.sin(a) * 430; cm.pos[id] = { x, y, tx: x, ty: y }; });
+    for (let i = 0; i < 300 && bushes.length < 8; i++) {
+      const a = rnd() * Math.PI * 2, rr = 120 + rnd() * 450, b = { x: Math.cos(a) * rr, y: Math.sin(a) * rr, r: 55 + rnd() * 35 };
+      if (bushes.every(o => Math.hypot(o.x - b.x, o.y - b.y) > o.r + b.r + 40) && walls.every(w => gap(w, b) > b.r + 20) && spawns.every(p => Math.hypot(p.x - b.x, p.y - b.y) > b.r + 40)) { b.blobs = Array.from({ length: 6 }, () => [(rnd() - 0.5) * b.r * 1.1, (rnd() - 0.5) * b.r * 1.1, b.r * (0.3 + rnd() * 0.25)]); bushes.push(b); }
+    }
+    cm = { key, canvas: document.createElement('canvas'), pos: {}, my: { joy: null }, keys: {}, face: {}, typed: '', cd: 0, last: performance.now(), sendT: 0, sentK: '', snapT: 0, bots: {}, bushes, walls, video: null, stream: null, camOn: store.get('pg.cam', true) !== false, snapCv: document.createElement('canvas') };
+    g.ids.forEach((id, i) => { const { x, y } = spawns[i]; cm.pos[id] = { x, y, tx: x, ty: y }; });
     const km = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
     cm.kd = e => { if (km[e.key]) { cm.keys[e.key] = km[e.key]; e.preventDefault(); } else if (/^[0-9]$/.test(e.key)) cmType(e.key); else if (e.key === 'Backspace') cmType('⌫'); };
     cm.ku = e => { delete cm.keys[e.key]; };
@@ -62,13 +91,13 @@
     if (cmAlive(G, me.id) && p) {
       let dx = 0, dy = 0; Object.values(cm.keys).forEach(v => { dx += v[0]; dy += v[1]; }); if (cm.my.joy) { dx = cm.my.joy.x; dy = cm.my.joy.y; }
       const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-      if (run) { p.x += dx * CM.SPD * dt; p.y += dy * CM.SPD * dt; cmClamp(p, R); p.tx = p.x; p.ty = p.y; }
+      if (run) { p.x += dx * CM.SPD * dt; p.y += dy * CM.SPD * dt; cmWallHit(p); cmClamp(p, R); p.tx = p.x; p.ty = p.y; }
       const k = Math.round(p.x) + ':' + Math.round(p.y); if (k !== cm.sentK || now - cm.sendT > 700) { cm.sentK = k; cm.sendT = now; bcast({ t: 'fm', id: me.id, x: Math.round(p.x), y: Math.round(p.y) }); }
       if (now - cm.snapT > (p2pAll() ? 160 : 1100)) { cm.snapT = now; const i = cm.camOn ? cmSnap() : null; if (i) bcast({ t: 'fc', id: me.id, i }); }
     } else if (cm.stream) cmCamOff(); // 死了就关镜头
     if (role === 'host' && run) cmBots(G, dt, R, now);
     for (const [id, q] of Object.entries(cm.pos)) if (id !== me.id && !(role === 'host' && isBot(id))) { const a = Math.min(1, dt * 10); q.x += (q.tx - q.x) * a; q.y += (q.ty - q.y) * a; }
-    cmDraw(G, el, R);
+    if (cm.r3) cm3Draw(G, el, R); else cmDraw(G, el, R);
   }
   function cmBots(G, dt, R, now) { // 电脑：到处走、一半时间去找人；看得清号码之后过 1.6–3.8 秒才按
     for (const id of G.ids) {
@@ -82,7 +111,8 @@
         b.wt = now + 2500 + Math.random() * 2500;
       }
       const dx = b.wx - p.x, dy = b.wy - p.y, l = Math.hypot(dx, dy) || 1, sp = CM.SPD * 0.62 * (b.aim ? 0.3 : 1);
-      p.x += (dx / l) * sp * dt; p.y += (dy / l) * sp * dt; cmClamp(p, R); p.tx = p.x; p.ty = p.y;
+      p.x += (dx / l) * sp * dt; p.y += (dy / l) * sp * dt; cmWallHit(p); cmClamp(p, R); p.tx = p.x; p.ty = p.y;
+      if (now - (b.ck || 0) > 900) { if (b.ck && Math.hypot(p.x - b.lx, p.y - b.ly) < 25) b.wt = 0; b.ck = now; b.lx = p.x; b.ly = p.y; } // 卡在墙边就换方向
       if (now - b.sent > 120) { b.sent = now; bcast({ t: 'fm', id, x: Math.round(p.x), y: Math.round(p.y) }); }
     }
   }
@@ -147,6 +177,8 @@
     ctx.restore();
     ctx.strokeStyle = '#ff5e57'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     if (follow) { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(X(mp.x), Y(mp.y), CM.SEE * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.fillStyle = '#6d5f50'; ctx.strokeStyle = '#3a3129'; ctx.lineWidth = 2;
+    for (const w of cm.walls) { ctx.fillRect(X(w.x - w.hw), Y(w.y - w.hh), w.hw * 2 * sc, w.hh * 2 * sc); ctx.strokeRect(X(w.x - w.hw), Y(w.y - w.hh), w.hw * 2 * sc, w.hh * 2 * sc); }
     const alive = G.ids.filter(id => !dead[id] && cm.pos[id]);
     for (const id of alive) {
       if (id === me.id && follow) continue;
@@ -159,7 +191,11 @@
     }
     if (follow) cmHead(ctx, me.id, X(mp.x), Y(mp.y), CM.HEAD * sc, '??', cmInBush(mp) ? 0.6 : 1, true);
     if (follow && cm.shot && performance.now() - cm.shot.at < 350 && cm.pos[cm.shot.id]) { const q = cm.pos[cm.shot.id]; ctx.strokeStyle = '#ffd32a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(mp.x), Y(mp.y)); ctx.lineTo(X(q.x), Y(q.y)); ctx.stroke(); }
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#fff';
+    cmHud(ctx, G, el, W, H);
+  }
+  function cmHud(ctx, G, el, W, H) { // 字：几个人、杀了几个、冷却、倒数（2D、3D 都用）
+    const dead = G.dead || {}, meIn = cmAlive(G, me.id), mp = cm.pos[me.id], follow = meIn && mp, alive = G.ids.filter(id => !dead[id] && cm.pos[id]);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4;
     ctx.fillText(`还剩 ${alive.length} 人`, 10, 10); if (meIn) ctx.fillText(`🔪 ${G.kills[me.id] || 0}`, 10, 30);
     if (follow && cmInBush(mp)) { ctx.fillStyle = '#9be89b'; ctx.fillText('🌿 你在草丛里', 10, 50); }
     if (meIn && Date.now() < cm.cd) { const q = (cm.cd - Date.now()) / CM.CD; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - 60, 12, 120, 10); ctx.fillStyle = '#ff5e57'; ctx.fillRect(W / 2 - 60, 12, 120 * q, 10); }
@@ -168,10 +204,95 @@
       ctx.font = '800 14px sans-serif'; const tw = ctx.measureText(t).width + 20; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - tw / 2, H - 40, tw, 28); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, H - 26);
     }
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    ctx.shadowBlur = 0;
+  }
+  // ── 3D（three.js）──
+  let cm3Load = null;
+  function cmLoad3() {
+    if (window.THREE) return Promise.resolve(true);
+    if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(!!window.THREE); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
+    return cm3Load;
+  }
+  function cm3Init() { // 起 3D 场景：地、圈、墙、草丛
+    if (!cm || cm.r3 || cm.no3d || !window.THREE) return;
+    const T = THREE; let renderer;
+    try { renderer = new T.WebGLRenderer({ antialias: true }); } catch { cm.no3d = 1; return; }
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    const scene = new T.Scene(); scene.background = new T.Color(0x24161a); scene.fog = new T.Fog(0x24161a, 900, 1900);
+    const cam = new T.PerspectiveCamera(52, 1, 10, 4000);
+    scene.add(new T.HemisphereLight(0xfff2dc, 0x2a3a22, 1.1)); const sun = new T.DirectionalLight(0xffffff, 1.2); sun.position.set(-300, 900, 400); scene.add(sun);
+    const ground = new T.Mesh(new T.CircleGeometry(CM.R0 + 60, 72), new T.MeshLambertMaterial({ color: 0x2f5d3a })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    const grid = new T.GridHelper((CM.R0 + 60) * 2, 30, 0x4b8a57, 0x4b8a57); grid.position.y = 0.6; grid.material.transparent = true; grid.material.opacity = 0.3; scene.add(grid);
+    const zone = new T.Mesh(new T.CylinderGeometry(1, 1, 90, 72, 1, true), new T.MeshBasicMaterial({ color: 0xff5e57, transparent: true, opacity: 0.32, side: T.DoubleSide, depthWrite: false })); zone.position.y = 45; scene.add(zone);
+    const wallMat = new T.MeshLambertMaterial({ color: 0x9a8873 }), boxMat = new T.MeshLambertMaterial({ color: 0xb9814a });
+    for (const w of cm.walls) { const h = w.box ? 58 : CM.WALL_H, m = new T.Mesh(new T.BoxGeometry(w.hw * 2, h, w.hh * 2), w.box ? boxMat : wallMat); m.position.set(w.x, h / 2, w.y); scene.add(m); }
+    const bushMat = new T.MeshLambertMaterial({ color: 0x3f9a46 });
+    for (const b of cm.bushes) { const c = new T.Mesh(new T.SphereGeometry(b.r * 0.75, 12, 9), bushMat); c.position.set(b.x, b.r * 0.35, b.y); scene.add(c); for (const [ox, oy, rr] of b.blobs) { const m = new T.Mesh(new T.SphereGeometry(rr, 10, 8), bushMat); m.position.set(b.x + ox, rr * 0.9, b.y + oy); scene.add(m); } }
+    const lineGeo = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(6), 3)), line = new T.Line(lineGeo, new T.LineBasicMaterial({ color: 0xffd32a })); line.visible = false; scene.add(line);
+    renderer.domElement.className = 'cm3d';
+    cm.r3 = { renderer, scene, cam, zone, line, pl: {}, cx: 0, cz: 0, W: 0, H: 0 };
+    const cv = $('#cmcv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
+  }
+  function cm3Player(id) {
+    const T = THREE, r3 = cm.r3; let o = r3.pl[id]; if (o) return o;
+    const g = new T.Group(), col = new T.Color(pcolor(id));
+    const body = new T.Mesh(new T.CylinderGeometry(14, 19, 40, 18), new T.MeshLambertMaterial({ color: col })); body.position.y = 20; g.add(body);
+    const sh = new T.Mesh(new T.CircleGeometry(24, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 1; g.add(sh);
+    const fc = document.createElement('canvas'); fc.width = fc.height = 128; const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace;
+    const head = new T.Sprite(new T.SpriteMaterial({ map: ft, transparent: true })); head.scale.set(62, 62, 1); head.position.y = 72; g.add(head);
+    const tc = document.createElement('canvas'); tc.width = 256; tc.height = 128; const tt = new T.CanvasTexture(tc); tt.colorSpace = T.SRGBColorSpace;
+    const tag = new T.Sprite(new T.SpriteMaterial({ map: tt, transparent: true, depthTest: false })); tag.scale.set(80, 40, 1); tag.position.y = 146; tag.renderOrder = 10; g.add(tag);
+    r3.scene.add(g);
+    return (r3.pl[id] = { g, head, fc, ft, tc, tt, faceK: null, tagK: '' });
+  }
+  function cm3Face(o, id, mine, now) {
+    const v = mine && cm.video && cm.video.readyState >= 2 && cm.video.videoWidth ? cm.video : null, im = !v && cm.face[id] && cm.face[id].naturalWidth ? cm.face[id] : null;
+    const k = v ? 'v' + Math.floor(now / 100) : im || 'emoji'; if (o.faceK === k) return; o.faceK = k;
+    const c = o.fc.getContext('2d'), Z = 128; c.clearRect(0, 0, Z, Z);
+    c.fillStyle = pcolor(id); c.beginPath(); c.arc(64, 64, 63, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(64, 64, 56, 0, 7); c.clip();
+    if (v) { const w = v.videoWidth, h = v.videoHeight, m = Math.min(w, h); c.translate(Z, 0); c.scale(-1, 1); c.drawImage(v, (w - m) / 2, (h - m) / 2, m, m, 8, 8, 112, 112); }
+    else if (im) c.drawImage(im, 8, 8, 112, 112);
+    else { c.fillStyle = '#1e272e'; c.fillRect(0, 0, Z, Z); c.font = '72px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(pchar(id) || '🙂', 64, 70); }
+    c.restore(); o.ft.needsUpdate = true;
+  }
+  function cm3Tag(o, id, tag, mine) {
+    const k = tag + (mine ? ':m' : ''); if (o.tagK === k) return; o.tagK = k;
+    const c = o.tc.getContext('2d'); c.clearRect(0, 0, 256, 128);
+    c.fillStyle = mine ? '#f6c344' : tag === '?' ? 'rgba(30,30,30,.75)' : '#111'; c.beginPath(); if (c.roundRect) c.roundRect(58, 4, 140, 76, 22); else c.rect(58, 4, 140, 76); c.fill();
+    c.font = '900 58px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = mine ? '#222' : tag === '?' ? '#aaa' : '#fff'; c.fillText(tag, 128, 45);
+    const nm = mine ? '你' : pname(id); c.font = '800 30px sans-serif'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nm, 128, 107); c.fillStyle = '#fff'; c.fillText(nm, 128, 107);
+    o.tt.needsUpdate = true;
+  }
+  function cm3Draw(G, el, R) {
+    const r3 = cm.r3, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.updateProjectionMatrix(); }
+    r3.zone.scale.set(R, 1, R);
+    const now = performance.now(), dead = G.dead || {}, meIn = cmAlive(G, me.id), mp = cm.pos[me.id], follow = meIn && mp;
+    const tx = follow ? mp.x : 0, tz = follow ? mp.y : 0, a = r3.cx === 0 && r3.cz === 0 ? 1 : 0.18;
+    r3.cx += (tx - r3.cx) * a; r3.cz += (tz - r3.cz) * a;
+    const hgt = follow ? 470 : 1300, back = follow ? 330 : 760;
+    r3.cam.position.set(r3.cx, hgt, r3.cz + back); r3.cam.lookAt(r3.cx, 0, r3.cz - (follow ? 40 : 0));
+    const shown = new Set();
+    for (const id of G.ids) {
+      const p = cm.pos[id]; if (!p || dead[id]) continue;
+      const mine = id === me.id, lv = mine || !follow ? 2 : cmSee(me.id, id); if (!lv) continue;
+      const o = cm3Player(id); shown.add(id); o.g.visible = true; o.g.position.set(p.x, 0, p.y);
+      o.head.material.opacity = mine && cmInBush(p) ? 0.6 : 1;
+      cm3Face(o, id, mine, now); cm3Tag(o, id, mine ? '??' : lv === 2 ? String(G.num[id]) : '?', mine);
+    }
+    for (const [id, o] of Object.entries(r3.pl)) if (!shown.has(id)) o.g.visible = false;
+    const sh = follow && cm.shot && now - cm.shot.at < 350 && cm.pos[cm.shot.id];
+    r3.line.visible = !!sh;
+    if (sh) { const q = cm.pos[cm.shot.id], at = r3.line.geometry.attributes.position; at.setXYZ(0, mp.x, 60, mp.y); at.setXYZ(1, q.x, 60, q.y); at.needsUpdate = true; }
+    r3.renderer.render(r3.scene, r3.cam);
+    const hc = cm.canvas, ctx = hc.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); cmHud(ctx, G, el, W, H);
   }
   GAMES.cam = {
     icon: '📸', name: '镜头大逃杀', sub: '真的脸上地图，看到号码就开枪',
-    how: '大家开前置镜头，你的脸变成地图上会走的圆头，头上顶一个号码（自己看不到自己的）。走近才看得清别人的号码，按他的两位数号码就把他杀掉；按错要等 2.5 秒。杀了人你的号码会换。草丛里可以躲，红圈会越来越小，最后活着的赢。边玩边喊：「47 在草丛！」',
+    how: '大家开前置镜头，你的脸贴在 3D 小人头上，在有墙、有草丛的地图里走，头上顶一个号码（自己看不到自己的）。躲在墙后面别人就看不到你。走近才看得清别人的号码，按他的两位数号码就把他杀掉；按错要等 2.5 秒。杀了人你的号码会换。草丛里可以躲，红圈会越来越小，最后活着的赢。边玩边喊：「47 在草丛！」',
     tags: ['对战', '派对'], color: '#e84393', min: 1, max: 12, chips: false, full: true, fresh: 3,
     settings() { return '<p class="hint">要允许浏览器用镜头，没有镜头就用你的角色头像。一个人也可以玩（电脑陪你）。开右上角 🎤 可以一边玩一边讲话。</p>'; },
     start(st, ids) {
@@ -195,7 +316,8 @@
       return {
         html: `<div class="cv" id="cmcv">${end}</div>${alive && !done ? `<div class="ft-pad cm-pad"><div class="ft-joy" id="cmJoy"><div class="ft-ring"></div><b id="cmKnob"></b><small>摇杆走路</small></div><div class="cm-keys"><div class="cm-typed" id="cmTyped">${cm && cm.typed ? cm.typed + ' _' : '_ _'}</div><div class="cm-grid">${keys.map(k => `<button class="cm-k" data-ck="${k}">${k}</button>`).join('')}<button class="cm-k cm-cam" id="cmCam">${camOn ? '📷 关' : '📷 开'}</button></div></div></div>` : ''}`,
         bind() {
-          const s = cmSetup(V), cv = $('#cmcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
+          const s = cmSetup(V), cv = $('#cmcv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); }
+          if (!s.r3 && !s.no3d && !s.ask3) { s.ask3 = 1; const k = s.key; cmLoad3().then(ok => { if (cm && cm.key === k) { if (ok) cm3Init(); else cm.no3d = 1; } }); }
           if (alive && !done && !s.camAsk) { s.camAsk = 1; cmCamOn(); }
           on('cmAgain', lobby.start); on('cmLobby', lobby.toLobby);
           const joy = $('#cmJoy'); if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, 38 / (d || 1)), kn = $('#cmKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.my.joy = d > 8 ? { x: dx / Math.max(d, 38), y: dy / Math.max(d, 38) } : null; }; joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (joy.classList.contains('on')) mv(e); }; joy.onpointerup = joy.onpointercancel = joy.onlostpointercapture = () => { joy.classList.remove('on'); s.my.joy = null; const kn = $('#cmKnob'); if (kn) kn.style.transform = ''; }; }

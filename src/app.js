@@ -330,14 +330,15 @@
   }
   async function p2pStart() {
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
-    if (!(await loadPeer()) || p2p.room !== room || code !== room) return;
+    if (!(await loadPeer())) { p2p.err = 'PeerJS 载入失败'; return; }
+    if (p2p.room !== room || code !== room) return;
     try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
-      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2pDial(); });
+      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; p2pDial(); });
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (pid) p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
-      peer.on('error', () => {});
+      peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error'; });
     } catch {}
   }
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.room = ''; p2p.ok = false; }

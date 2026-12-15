@@ -32,9 +32,9 @@ const toast = c => c.ev(() => (document.querySelector('.toast.on') || {}).textCo
   console.log('A off -> B stops hearing A', gone, 'A mic stopped', await a.ev(() => !window.__party.x('mic').stream));
   // 拿不到麦克风
   await a.ev(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
-  await a.click('#micBtn', 400); console.log('denied toast', /允许/.test(await toast(a)));
+  await a.click('#micBtn', 600); console.log('denied card', /允许/.test(await a.ev(() => (document.getElementById('micCard') || {}).textContent || '')), 'diag', await a.ev(() => (document.querySelector('#micCard small') || {}).textContent || '')); await a.shot('mic_card'); await a.page.click('#micCard button'); console.log('card closed', !(await a.has('#micCard')));
   await a.ev(() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}); });
   await a.click('#micBtn', 400); await a.click('#micBtn', 300); console.log('busy toast', /还在等/.test(await toast(a)));
-  await sleep(12500); console.log('timeout toast', /12 秒/.test(await toast(a)), 'mic still off', await a.ev(() => !window.__party.x('mic').on));
+  await sleep(12500); console.log('timeout card', /12 秒/.test(await a.ev(() => (document.getElementById('micCard') || {}).textContent || '')), 'mic still off', await a.ev(() => !window.__party.x('mic').on));
   console.log('ERRORS', JSON.stringify(await done([a, b])));
 })();

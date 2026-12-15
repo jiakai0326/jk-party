@@ -2,7 +2,9 @@
 _Updated: 2026-12-15 by Claude Code_
 
 ## Now
-- [ ] 等 Jia Kai 3–4 人真手机玩一局镜头大逃杀 + 开麦（2026-12-15 已上线），照 feedback 改。
+- [ ] 上线后：他手机开麦开不了 → 让他截图那张红框卡片（有手机、浏览器、权限、直连状态），照原因修。
+- [ ] 真手机看 3D 卡不卡；卡就降画质（pixelRatio 1、去 antialias）或给 2D 开关。
+- [ ] 等 Jia Kai 3–4 人真手机玩一局镜头大逃杀，照 feedback 改。
 
 ## Next
 - [ ] 等 Jia Kai 跟朋友用真手机玩过之后的 feedback 再改（先看 `docs/KNOWN_ISSUES.md` 里「还没验证」那几个）。

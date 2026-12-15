@@ -27,3 +27,9 @@ reversed, append a new entry saying so.
 **Choice:** 顶栏 🎤；开麦的人打给每个在线的人（metadata k=mic），听的人只接不回送。要手机直连 ⚡。
 **Why:** 现有的手机直连已经有 PeerJS，不用加服务器；声音不能走 Supabase。
 **Cost:** 直连不到的人听不到。
+
+## 2026-12-15 — 镜头大逃杀改 3D：three.js UMD 版、斜上方跟拍
+**Context:** Jia Kai 玩了 2D 版说不够好玩，要 3D、可以躲墙。
+**Choice:** three@0.158.0 的 three.min.js 从 unpkg 按需载入；镜头固定在斜上方跟着你（北边朝上，摇杆方向不变）；脸画在头顶的 Sprite 上；墙挡路也挡视线（线段穿过墙 = 看不到）。载不到 three 或没有 WebGL 就用原来的 2D。
+**Why:** 不用打包工具，跟 supabase / peerjs 一样从 unpkg 载入；第一人称在手机上要两只手转镜头，太难。
+**Cost:** 多下载约 170KB（gzip）；0.158 是最后有 UMD 的版本。

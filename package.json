@@ -22,6 +22,7 @@
   },
   "homepage": "https://github.com/jiakai0326/jk-party#readme",
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "three": "^0.158.0"
   }
 }
