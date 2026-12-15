@@ -27,6 +27,7 @@
 .hm-smoke{position:absolute;right:10px;bottom:10px;z-index:2;width:54px;height:54px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:28px;touch-action:none}
 .hm-smoke:disabled{opacity:.3}
 .ft-pad .cm-k.on{background:#f6c344;color:#222}
+.ft-pad .cm-k.dis{opacity:.35}
 .hm-cam{bottom:72px}
 .hm-cam::after{content:attr(data-n);position:absolute;right:-2px;top:-2px;background:#f6c344;color:#222;border-radius:9px;font:900 11px/18px sans-serif;min-width:18px}
 .hm-photo{position:absolute;left:10px;bottom:10px;z-index:3;width:42%;border:4px solid #fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5);transform:rotate(-3deg);transition:all .18s;touch-action:none}

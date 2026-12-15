@@ -17,6 +17,11 @@ const typeNum = async (c, n) => { for (const d of String(n)) { await c.page.disp
   // 把电脑搬远，免得它们乱杀；两个人面对面
   const bots = g0.ids.filter(id => id.startsWith('bot'));
   const park = async () => { for (const [i, id] of bots.entries()) await tp(a, id, -780 + i * 40, 780, 1.57); };
+  const it0 = (await a.st()).g.items || [];
+  console.log('items at start', it0.length, 'types ok', it0.every(it => ['zoom', 'smoke', 'film', 'mask', 'shoe'].includes(it.ty)), 'on map', it0.every(it => Math.abs(it.x) < 900 && Math.abs(it.y) < 900));
+  console.log('3D items drawn', await b.ev(() => Object.keys(window.__party.x('hm').r3.it || {}).length));
+  // 先把道具收走、房主不再放，免得乱捡影响下面的测试
+  await a.ev(() => { const P = window.__party; P.x('hm').itemT = 1e15; P.x('save')(st => { st.g.items = []; }); }); await sleep(400);
   await a.ev(() => { const hm = window.__party.x('hm'); hm.bots = {}; }); await park();
   for (const c of [a, b]) { await tp(c, A, -250, -250, 0); await tp(c, B, -50, -250, Math.PI); }
   await sleep(600); await park();
@@ -49,9 +54,25 @@ const typeNum = async (c, n) => { for (const d of String(n)) { await c.page.disp
   console.log('photo shown', await b.has('#hmPhoto'), 'left', await b.ev(() => window.__party.x('hm').photoLeft), 'jpeg', await b.ev(() => (document.querySelector('#hmPhoto') || {}).src.startsWith('data:image/jpeg')));
   await b.page.dispatchEvent('#hmPhoto', 'pointerdown'); await sleep(300); console.log('photo big', await b.has('#hmPhoto.big')); await b.shot('hao_photo');
   await sleep(6200); console.log('photo gone', !(await b.has('#hmPhoto')));
-  // 望远镜
-  await b.page.dispatchEvent('#hmZoom', 'pointerdown'); await sleep(300); console.log('zoom fov', await b.ev(() => window.__party.x('hm').r3.cam.fov));
+  // 望远镜：没捡到不能用；走过去捡
+  await b.page.dispatchEvent('#hmZoom', 'pointerdown'); await sleep(300); console.log('no binoculars -> no zoom', await b.ev(() => window.__party.x('hm').r3.cam.fov) === 68, 'btn dim', await b.has('#hmZoom.dis'));
+  const put = (ty, x, y, i) => a.ev(([ty, x, y, i]) => window.__party.x('save')(st => { st.g.items.push({ i, ty, x, y }); }), [ty, x, y, i]);
+  const pb = await b.ev(id => ({ ...window.__party.x('hm').pos[id] }), B);
+  await put('zoom', Math.round(pb.x), Math.round(pb.y), 901); await sleep(1200);
+  st = await a.st(); console.log('picked zoom', !st.g.items.some(it => it.i === 901), 'pick log', JSON.stringify((st.g.picks || []).slice(-1).map(p => [p.by === B, p.ty])), 'has 25s', await b.ev(() => { const hm = window.__party.x('hm'); return Math.round((hm.zoomTo - performance.now()) / 1000); }));
+  await b.page.dispatchEvent('#hmZoom', 'pointerdown'); await sleep(300); console.log('zoom fov', await b.ev(() => window.__party.x('hm').r3.cam.fov), 'btn text', await b.ev(() => document.querySelector('#hmZoom').textContent));
   await b.shot('hao_zoom'); await b.page.dispatchEvent('#hmZoom', 'pointerdown');
+  // 其他道具：烟雾 +1、胶卷 +2、跑鞋、面具（别人看不到我的号码）
+  await a.ev(() => { const P = window.__party, hm = P.x('hm'); for (const id of Object.keys(hm.bots)) hm.bots[id].know = {}; hm.botsOff = 1; }); await park();
+  const before = await b.ev(() => { const hm = window.__party.x('hm'); return [hm.smokeLeft, hm.photoLeft]; });
+  await put('smoke', Math.round(pb.x), Math.round(pb.y), 902); await sleep(900); await put('film', Math.round(pb.x), Math.round(pb.y), 903); await sleep(900); await put('shoe', Math.round(pb.x), Math.round(pb.y), 904); await sleep(900);
+  const after = await b.ev(() => { const hm = window.__party.x('hm'); return [hm.smokeLeft, hm.photoLeft, hm.shoeTo > performance.now()]; });
+  console.log('smoke +1', after[0] === before[0] + 1, 'film +2', after[1] === before[1] + 2, 'shoe on', after[2], 'smoke btn on', await b.ev(() => { const g = window.__party.state().g, me = window.__party.state().me || ''; const el = document.querySelector('#hmSmoke'); return el ? !el.disabled : 'dead now (bot)'; }));
+  await park(); for (const c of [a, b]) { await tp(c, A, -250, -250, 0); await tp(c, B, -50, -250, Math.PI); } await sleep(400);
+  console.log('a eye warning before mask', await b.ev(() => window.__party.x('hmSeenBy')(window.__party.state().g)) >= 1);
+  await put('mask', -50, -250, 905); await sleep(1200);
+  const mk = await a.ev(id => ((window.__party.state().g.mask || {})[id] || 0) - Date.now(), B); console.log('mask on', mk > 7000 && mk <= 10000, mk, 'eye warning gone', (await b.ev(() => window.__party.x('hmSeenBy')(window.__party.state().g))) === 0, 'a sees mask plate', await a.ev(id => window.__party.x('hm').r3.pl[id].k, B) === '🎭');
+  await a.shot('hao_mask');
   // 一直杀到 7
   for (let i = 0; i < 14; i++) {
     st = await b.st(); if (st.g.ph !== 'play' || st.g.kills[B] >= 7) break;

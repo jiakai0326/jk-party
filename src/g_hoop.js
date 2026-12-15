@@ -107,7 +107,7 @@
   function hpCamOff() { if (!hp) return; if (hp.stream) hp.stream.getTracks().forEach(t => t.stop()); hp.stream = null; hp.video = null; hp.hl = null; hp.hand.st = 'off'; }
   function hpDetect(now) { // 每 40ms 认一次手（手掌中间第 9 点），交给 hpHandIn
     const v = hp.video; if (!hp.hl || !v || v.readyState < 2 || now - hp.detT < 40) return; hp.detT = now;
-    let r; try { r = hp.hl.detectForVideo(v, now); } catch { return; }
+    let r; try { r = hp.hl.detectForVideo(v, now); } catch { return; } if (!r) return; if (r.t) now = r.t; // 后台还没认好就等下一格
     const lm = r && r.landmarks && r.landmarks[0];
     if (lm && lm[9]) hpHandIn(now, 1 - lm[9].x, lm[9].y);
     else { if (now - hp.hand.seen > 600) hp.hand.st = 'look'; hpHandIn(now, null, null); }

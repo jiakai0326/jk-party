@@ -25,9 +25,15 @@
 ### 手势游戏共用认手（2026-12-15）
 - 乒乓 / 投篮 / 射箭都用 `g_pong.js` 的 `pqLoadVision()`；改名或改返回值三个都会坏。`pqStop` 不关模型（下一局直接用）。
 - 门槛都是电脑假镜头估的，没有真手机试过。
+- 认手在后台线程（Web Worker，`PQ_WORKER` 字串）跑，2026-12-15 加：放主线程时一次认手几十～几百毫秒，画面会掉到 4 fps（他说乒乓很卡）。
+  - Worker 默认用 **CPU**：用 GPU 会跟射箭 / 头顶号码的 three.js 抢显卡，测出来射箭 p95 380ms。`window.__visionGpu = true` 才试 GPU。
+  - Worker 起不来（旧浏览器）会退回主线程认（会卡）；`window.__noVisionWorker = true` 强制主线程（量帧率用）。
+  - 后台模式的 `detectForVideo` 回传「上一次认好的结果」或 null（还没好），结果带 `.t` = 那格画面的时间；三个游戏的 detect 都要先 `if (!r) return; if (r.t) now = r.t;`。
+- MediaPipe 在 worker 里会把「INFO: Created TensorFlow Lite XNNPACK delegate」打成 console.error，test/lib.js 已经过滤。
 - 测试偶尔慢：同时开很多浏览器时 t_new4 rocket、t_pong「电脑的板会动」会假失败，单独重跑会过。
 
 ### 🔢 头顶号码
+- 地上道具（2026-12-15）：房主放在 g.items（最多 6 个，6 秒补一个）、谁捡到记 g.picks（最后 10 笔，每部手机自己套用自己捡的，靠 hm.pickK 不重复）、面具 g.mask[id] = 到期 Date.now()。🔭 望远镜要捡到才可以放大（25 秒）。`hm.botsOff` 只给测试用。
 - 号码牌是 three.js 平面，只画正面（FrontSide）：从背后本来就看不到，不要改成 DoubleSide。
 - 电脑判「看得到」用 `hmCanRead`（正面 + 视野 + 没墙 + 没烟），跟画面不一定 100% 一样（树冠不挡、矮树丛不挡）。
 - 📷 拍照在 render 之后同一格 `toDataURL`，不用 preserveDrawingBuffer；改渲染顺序会拍到黑图。

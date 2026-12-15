@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.0 — 2026-12-15 22:01
+- 认手搬到后台线程（乒乓/投篮/射箭开镜头不卡）+ 头顶号码地上捡道具
+- Previous README: `docs/archive/README_2026-12-15_2201.md`
+
 ## v0.6.0 — 2026-12-15 18:35
 - merge 三个 session：真乒乓（认挥拍力度方向）、手势投篮、手势射箭；105 个游戏
 - Previous README: `docs/archive/README_2026-12-15_1835.md`

@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.6.0 · **In effect:** 2026-12-15 18:35 → now
-**Previous:** v0.5.0 (2026-12-15 18:04 → 2026-12-15 18:35) — docs/archive/README_2026-12-15_1835.md
+**Version:** v0.7.0 · **In effect:** 2026-12-15 22:01 → now
+**Previous:** v0.6.0 (2026-12-15 18:35 → 2026-12-15 22:01) — docs/archive/README_2026-12-15_2201.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
@@ -55,6 +55,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 
 ## Current state
 - 2026-12-15 v0.6.1（19:00 上线）：射箭改三局两胜 + 局间 / 最终结算画面。
+- 2026-12-15 v0.7.0（22:03 上线）：认手（MediaPipe）搬进 Web Worker、默认 CPU，乒乓 / 投篮 / 射箭开镜头 60fps；头顶号码地上 6 个道具（🔭💨📷🎭👟），望远镜要捡才有。
 - 2026-12-15 v0.6.0（18:35 上线）：merge 三个 session 的 branch——claude/pong-swing-742b16（乒乓改成认挥拍：速度 = 力度、左右 = 方向，透视球台，canvas 自己画）、claude/hoop-game-7c5ee2（🏀 手势投篮 g_hoop.js，60 秒，2.5D canvas）、claude/bow-game-5467d6（🏹 手势射箭 g_bow.js，捏住拉弓放手射，three.js）。t_all 103/105。
 - 2026-12-15 v0.5.0（18:04 上线）：🔢 头顶号码（照 Figure Me Out 玩法，自己的名字 / 角色 / 地图），t_all 101/103。真乒乓、投篮、射箭在三个 session 的 branch 做，做完 merge。
 - 2026-12-15 v0.4.0（17:55 上线）：🏓 手挥大乒乓；iPhone 开麦修好（开麦时 audioSession 换成 auto，原本 sfx 一直设 playback → InvalidStateError）；对战分类「brawl street」被我粘成一个词，修回。全部测试过，t_all 100/102。

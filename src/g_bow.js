@@ -57,7 +57,7 @@
   function bwCamOff() { if (!bw) return; if (bw.stream) bw.stream.getTracks().forEach(t => t.stop()); bw.stream = null; bw.video = null; bw.hl = null; bw.hand.st = 'off'; if (bw.draw && bw.draw.src === 'hand') bw.draw = null; }
   function bwDetect(now) {
     const v = bw.video; if (!bw.hl || !v || v.readyState < 2 || now - bw.detT < 40) return; bw.detT = now;
-    let r; try { r = bw.hl.detectForVideo(v, now); } catch { return; }
+    let r; try { r = bw.hl.detectForVideo(v, now); } catch { return; } if (!r) return; if (r.t) now = r.t; // 后台还没认好就等下一格
     bwHand(r && r.landmarks && r.landmarks[0], now);
   }
   // 一格手的 21 个点（MediaPipe 格式，x/y 0–1，镜头画面没镜像）→ 瞄准 / 捏住 / 拉 / 放

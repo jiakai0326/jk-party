@@ -42,16 +42,68 @@
     return pq;
   }
   // ── 镜头 + 认手 ──
+  // 认手放在后台线程（Web Worker）：detect 一次要几十毫秒，放在画面同一个线程会掉帧（2026-12-15 他说乒乓卡）。
+  // pqLoadVision() 回传一个 { detectForVideo(video, now) } ：后台模式下回传「上一次认好的结果」（没有新的就 null），
+  // 同时把这一格画面送去认；结果带 .t = 那一格的时间。Worker 起不来就退回原本在主线程认（一样的接口，每次都有结果）。
+  // 乒乓 / 投篮 / 射箭都用这个，不要改名。
+  const PQ_VB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', PQ_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const PQ_WORKER = `let hl = null;
+self.onmessage = async e => {
+  const m = e.data;
+  if (m.init) {
+    try {
+      const code = await (await fetch(m.base + '/vision_bundle.cjs')).text(), module = { exports: {} };
+      (new Function('exports', 'module', code))(module.exports, module);
+      const V = module.exports, fs = await V.FilesetResolver.forVisionTasks(m.base + '/wasm');
+      const mk = d => V.HandLandmarker.createFromOptions(fs, Object.assign({ baseOptions: { modelAssetPath: m.model, delegate: d }, runningMode: 'VIDEO', numHands: 1 }, d === 'GPU' && typeof OffscreenCanvas !== 'undefined' ? { canvas: new OffscreenCanvas(1, 1) } : {}));
+      let gpu = 0; if (m.gpu) { try { hl = await mk('GPU'); gpu = 1; } catch (_) {} } if (!hl) hl = await mk('CPU'); // 默认 CPU：GPU 会跟 3D 画面抢，射箭会卡
+      postMessage({ ready: 1, gpu });
+    } catch (err) { postMessage({ fail: String((err && err.message) || err) }); }
+    return;
+  }
+  let lm = [];
+  try { const r = hl.detectForVideo(m.img, m.t); lm = (r && r.landmarks || []).map(h => h.map(p => ({ x: p.x, y: p.y, z: p.z }))); } catch (_) {}
+  try { m.img.close && m.img.close(); } catch (_) {}
+  postMessage({ t: m.t, lm });
+};`;
   let pqVision = null;
-  function pqLoadVision() { // MediaPipe tasks-vision（约 8MB 模型，第一次比较久）；别的游戏也用这个
-    if (!pqVision) pqVision = (async () => {
-      const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-      const mod = await import(base + '/vision_bundle.mjs');
-      const fs = await mod.FilesetResolver.forVisionTasks(base + '/wasm');
-      const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 1 });
-      try { return await mk('GPU'); } catch { return await mk('CPU'); }
-    })().catch(e => { pqVision = null; throw e; });
+  function pqLoadVision() {
+    if (!pqVision) pqVision = pqWorkerVision().catch(() => pqMainVision()).catch(e => { pqVision = null; throw e; });
     return pqVision;
+  }
+  async function pqMainVision() { // 退路：主线程认（会卡一点）
+    const mod = await import(PQ_VB + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(PQ_VB + '/wasm');
+    const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: PQ_MODEL, delegate }, runningMode: 'VIDEO', numHands: 1 });
+    let hl; try { hl = await mk('GPU'); } catch { hl = await mk('CPU'); }
+    return { mode: 'main', detectForVideo(v, now) { const r = hl.detectForVideo(v, now); if (r) r.t = now; return r; } };
+  }
+  function pqWorkerVision() {
+    return new Promise((ok, no) => {
+      if (typeof Worker === 'undefined' || window.__noVisionWorker) return no(new Error('no worker'));
+      let w; try { w = new Worker(URL.createObjectURL(new Blob([PQ_WORKER], { type: 'text/javascript' }))); } catch (e) { return no(e); }
+      const vs = { mode: 'worker', gpu: 0, busy: 0, last: null, n: 0, cv: null,
+        detectForVideo(v, now) {
+          const out = this.last; this.last = null;
+          if (this.busy && now - this.busy > 2500) this.busy = 0; // 后台卡住就重来
+          if (!this.busy && v && v.readyState >= 2 && v.videoWidth) { this.busy = now; this.grab(v).then(img => w.postMessage({ img, t: now }, [img.data ? img.data.buffer : img])).catch(() => { this.busy = 0; }); }
+          return out;
+        },
+        grab(v) { // 优先 ImageBitmap（不用复制）；不行就画到小 canvas 拿 ImageData
+          if (typeof createImageBitmap === 'function' && !this.noBmp) return createImageBitmap(v).catch(() => { this.noBmp = 1; return this.grab(v); });
+          const c = this.cv || (this.cv = document.createElement('canvas')), W = 256, H = Math.round(256 * v.videoHeight / v.videoWidth) || 192;
+          if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, W, H); return Promise.resolve(x.getImageData(0, 0, W, H));
+        } };
+      const to = setTimeout(() => { try { w.terminate(); } catch {} no(new Error('worker timeout')); }, 45000);
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.ready) { clearTimeout(to); vs.gpu = m.gpu; ok(vs); }
+        else if (m.fail) { clearTimeout(to); try { w.terminate(); } catch {} no(new Error(m.fail)); }
+        else { vs.busy = 0; vs.n++; vs.last = { landmarks: m.lm, t: m.t }; }
+      };
+      w.onerror = e => { clearTimeout(to); try { w.terminate(); } catch {} no(new Error((e && e.message) || 'worker error')); };
+      w.postMessage({ init: 1, base: PQ_VB, model: PQ_MODEL, gpu: !!window.__visionGpu });
+    });
   }
   async function pqCamOn() {
     if (!pq || pq.stream || !pq.camOn) return; const k = pq.key;
@@ -69,7 +121,7 @@
   function pqCamOff() { if (!pq) return; if (pq.stream) pq.stream.getTracks().forEach(t => t.stop()); pq.stream = null; pq.video = null; pq.hl = null; pq.hand.st = 'off'; }
   function pqDetect(now) { // 尽量每 33ms 认一次手：手掌中间（第 9 点），镜像过来（你往右，画面上也往右）
     const v = pq.video; if (!pq.hl || !v || v.readyState < 2 || now - pq.detT < 33) return; pq.detT = now;
-    let r; try { r = pq.hl.detectForVideo(v, now); } catch { return; }
+    let r; try { r = pq.hl.detectForVideo(v, now); } catch { return; } if (!r) return; if (r.t) now = r.t; // 后台还没认好就等下一格
     const lm = r && r.landmarks && r.landmarks[0];
     if (lm && lm[9]) { pqHand(1 - lm[9].x, lm[9].y, now); pq.hand.st = 'ok'; }
     else if (now - pq.hand.seen > 600) { pq.hand.st = 'look'; pq.hist = []; }
