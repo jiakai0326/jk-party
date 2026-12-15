@@ -8741,7 +8741,7 @@
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
   const featList = raw => { const base = admin.feat || FEAT_DEFAULT, nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k)); return [...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
-  const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
+  const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop dunk mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
   function gameFilter() { // 搜索：不管在哪个分类，全部游戏一起找
