@@ -7,9 +7,8 @@
 2. 读 `docs/KNOWN_ISSUES.md`。里面列的东西要改，先跟他说。
 
 ## Hard rules
-- **不自己上线。** 只改 `src/`，build 出 `party.html`。Jia Kai 说「上线」才把 `party.html` 复制成 `index.html` 推到 main。
+- **做好、测试全过就直接上线**（2026-12-15 他说「下次直接上线罢了」）：只改 `src/`，`py build.py`，测试过了就把 `party.html` 复制成 `index.html`、commit、推到 main，再确认线上版本。不用再问「要上线吗」。测试没过不推。
 - **push 前确认账号**：一定用 `jiakai0326`（私人）。`jiakai-0326` 是公司账号，没有权限。commit 的 user/email 也用私人的，不用公司邮箱。
-- **commit 要他说「可以」**：先给他看文件清单。
 - 不把 token、密码、service_role key 放进 repo（repo 是 public）。页面里的 Supabase publishable key 本来就公开，可以留。
 - **Supabase 只碰私人 project `jk-party`（ref `eyxmacwkdylpfapbketz`）。** 不碰 `abmlvwusrfarbyiyysrv`（钱的 app）和 `unzllnfqdxvrtzqoxsok`（公司的）。改数据库先把 SQL 给他看。
 - 测试用 `test/srv.js` 的假 Supabase，不连真的数据库。

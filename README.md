@@ -20,13 +20,13 @@ Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网�
 - `src/g_new4.js` — 第四批 14 个合作游戏；build 时插在 `app.js` 的 `  // ═══ MAIN ═══` 前面
 - `src/g_cam.js` — 📸 镜头大逃杀（第 101 个）：墙、草丛、3D 画面（three.js r158 从 unpkg 载入，载不到用 2D）；build 时也插在 MAIN 前面
 - `src/g_hao.js` — 🔢 头顶号码（第 103 个）：3D 第一人称，额头四位数，正面才看得到；道具 💨 烟雾、🔭 望远镜、📷 拍照；3 分钟 / 先 7 杀
-- `src/g_hoop.js` — 🏀 手势投篮：手往上推 / 手指往上滑，速度 = 力、左右 = 方向；60 秒，连进加分
+- `src/g_hoop.js` — 🏀 手势投篮：真的投篮动作（举手停一下 → 往上推 → 手腕往下压，压了比较准），推的速度 = 力、左右 = 方向；画面第一人称手拿球，镜头小画面画整只手骨架；没镜头就手指往上滑；60 秒，连进加分
 - `src/g_bow.js` — 🏹 手势射箭：捏住拉弓、往后拉、放开射；三局两胜（每局 4 支、45 秒，第 3 局靶会动），局间小结算 + 最终大结算；分数存 st.g.sc
 - `src/g_pong.js` — 🏓 手挥大乒乓（第 102 个）：两队，MediaPipe tasks-vision 0.10.14 认手（jsDelivr + Google 模型约 8MB），认不到就手指拖
 - `src/mic.js` — 🎤 开麦（顶栏按钮，走手机直连的 PeerJS call）；build 时也插在 MAIN 前面
 - `src/app.css` + `src/extra2.css` + `src/extra3.css` — 样式（拼在一起；extra3 = 镜头游戏 + 开麦）
 - `build.py` — 拼出 `party.html`
-- `index.html` — 线上版本。只有 Jia Kai 说「上线」才用 `party.html` 覆盖它
+- `index.html` — 线上版本。改好、测试全过就用 `party.html` 覆盖它直接推（2026-12-15 起不用等他说「上线」）
 - `test/srv.js` + `test/fake_sb.js` — 假 Supabase（内存表 + SSE），测试不碰真数据库
 - `test/lib.js` — 开浏览器、开多个玩家（390×760 手机尺寸）
 - `test/t_*.js` — 测试（见下）；截图写到 `shots/`（不进 git）
@@ -55,6 +55,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 
 ## Current state
 - 2026-12-15 v0.6.1（19:00 上线）：射箭改三局两胜 + 局间 / 最终结算画面。
+- 2026-12-15 v0.8.0（23:45 上线）：投篮改成真的投篮动作——认 21 个手部点，举手停一下 → 往上推（速度 = 力、左右 = 方向）→ 手腕往下压（准一点，✨）；没先停就挥不会投；第一人称手拿球、投完鹅颈手。以后做好测过就直接上线。
 - 2026-12-15 v0.7.0（22:03 上线）：认手（MediaPipe）搬进 Web Worker、默认 CPU，乒乓 / 投篮 / 射箭开镜头 60fps；头顶号码地上 6 个道具（🔭💨📷🎭👟），望远镜要捡才有。
 - 2026-12-15 v0.6.0（18:35 上线）：merge 三个 session 的 branch——claude/pong-swing-742b16（乒乓改成认挥拍：速度 = 力度、左右 = 方向，透视球台，canvas 自己画）、claude/hoop-game-7c5ee2（🏀 手势投篮 g_hoop.js，60 秒，2.5D canvas）、claude/bow-game-5467d6（🏹 手势射箭 g_bow.js，捏住拉弓放手射，three.js）。t_all 103/105。
 - 2026-12-15 v0.5.0（18:04 上线）：🔢 头顶号码（照 Figure Me Out 玩法，自己的名字 / 角色 / 地图），t_all 101/103。真乒乓、投篮、射箭在三个 session 的 branch 做，做完 merge。
