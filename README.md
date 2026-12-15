@@ -1,10 +1,10 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.3.0 · **In effect:** 2026-12-15 17:15 → now
-**Previous:** v0.2.0 (2026-12-15 16:34 → 2026-12-15 17:15) — docs/archive/README_2026-12-15_1715.md
+**Version:** v0.4.0 · **In effect:** 2026-12-15 17:36 → now
+**Previous:** v0.3.0 (2026-12-15 17:15 → 2026-12-15 17:36) — docs/archive/README_2026-12-15_1736.md
 
 ## What this is
-Jia Kai 跟朋友玩的手机联机派对游戏，101 个小游戏，一个网页（2026-12-15 上线第 101 个「📸 镜头大逃杀」和顶栏「🎤 开麦」）。线上：https://jiakai0326.github.io/jk-party/ 。
+Jia Kai 跟朋友玩的手机联机派对游戏，102 个小游戏，一个网页（2026-12-15 17:55 上线「🏓 手挥大乒乓」+ iPhone 开麦修好）。线上：https://jiakai0326.github.io/jk-party/ 。
 私人项目，不是 ABC 的东西。不做太难的游戏（MOBA / 皇室战争类）、不做卡牌类；要喊来喊去的合作通关、摇手机那种。
 
 ## Stack
@@ -19,6 +19,7 @@ Jia Kai 跟朋友玩的手机联机派对游戏，101 个小游戏，一个网�
 - `src/app.js` — 主程序（一个大 IIFE，约 9000 行，100 个游戏大部分在这里）
 - `src/g_new4.js` — 第四批 14 个合作游戏；build 时插在 `app.js` 的 `  // ═══ MAIN ═══` 前面
 - `src/g_cam.js` — 📸 镜头大逃杀（第 101 个）：墙、草丛、3D 画面（three.js r158 从 unpkg 载入，载不到用 2D）；build 时也插在 MAIN 前面
+- `src/g_pong.js` — 🏓 手挥大乒乓（第 102 个）：两队，MediaPipe tasks-vision 0.10.14 认手（jsDelivr + Google 模型约 8MB），认不到就手指拖
 - `src/mic.js` — 🎤 开麦（顶栏按钮，走手机直连的 PeerJS call）；build 时也插在 MAIN 前面
 - `src/app.css` + `src/extra2.css` + `src/extra3.css` — 样式（拼在一起；extra3 = 镜头游戏 + 开麦）
 - `build.py` — 拼出 `party.html`
@@ -35,6 +36,7 @@ py build.py                      # 出 party.html，打印字节数
 node test/t_reg.js               # 回归：大厅、超级管理、同时存档、二选一出题、手忙脚乱延迟
 node test/t_all.js               # 101 个游戏逐个开
 node test/t_cam.js               # 镜头大逃杀：假镜头、传脸、按号码杀人、草丛、结束、一个人有电脑
+node test/t_pong.js              # 乒乓：分队、拖板、反弹、得分到 7、电脑、真网络载 MediaPipe
 node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 开麦 B 听得到、关了就停
 ```
 其他测试：`t_new4.js` 14 个新合作游戏玩到过关 · `t_chain.js` 接龙密码出题器 · `t_cup.js` / `t_cup2.js` 对决模式 · `t_brawl.js` 大乱斗 · `t_smoke.js` 冒烟。
@@ -46,6 +48,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
+- 2026-12-15 v0.4.0（17:55 上线）：🏓 手挥大乒乓；iPhone 开麦修好（开麦时 audioSession 换成 auto，原本 sfx 一直设 playback → InvalidStateError）；对战分类「brawl street」被我粘成一个词，修回。全部测试过，t_all 100/102。
 - 2026-12-15 v0.3.0（17:20 上线）：镜头大逃杀改 3D、加 16 面墙/箱子（挡路、挡视线）；开麦不用等 ⚡、开不了会留一张写原因 + 诊断的卡片。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101。
 - 2026-12-15 v0.2.0：加了 📸 镜头大逃杀 + 🎤 开麦，16:40 上线（fdea741，线上 sha 跟 git 一样，打开没报错）。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101（阿瓦隆、狼人杀要 5 人）。
 - 2026-12-15 v0.1.0：`py build.py` 出来的 `party.html` 跟线上 index.html 一模一样（统一换行符后 sha256 相同）。

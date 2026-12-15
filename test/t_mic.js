@@ -30,6 +30,14 @@ const toast = c => c.ev(() => (document.querySelector('.toast.on') || {}).textCo
   await a.click('#micBtn', 500); let gone = false; const aid = await a.ev(() => window.__party.me.id);
   for (let i = 0; i < 30 && !gone; i++) { await sleep(500); gone = !(await b.ev(id => !!document.querySelector(`audio[data-mic="${id}"]`), aid)); }
   console.log('A off -> B stops hearing A', gone, 'A mic stopped', await a.ev(() => !window.__party.x('mic').stream));
+  // iPhone：声音模式是 playback 时 getUserMedia 报 InvalidStateError；开麦要先换掉，关麦换回 playback
+  await a.ev(() => { const as = { type: 'playback' }; Object.defineProperty(navigator, 'audioSession', { value: as, configurable: true }); const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = o => as.type === 'playback' && o && o.audio ? Promise.reject(new DOMException('AudioSession category is not compatible with audio capture.', 'InvalidStateError')) : real(o); });
+  await a.ev(() => document.dispatchEvent(new PointerEvent('pointerdown'))); await sleep(100); // 点一下画面：sfx 会设 playback
+  console.log('session before', await a.ev(() => navigator.audioSession.type));
+  await a.click('#micBtn', 1200); console.log('iPhone mic on', await a.ev(() => window.__party.x('mic').on), 'session', await a.ev(() => navigator.audioSession.type), 'no card', !(await a.has('#micCard')));
+  await a.ev(() => document.dispatchEvent(new PointerEvent('pointerdown'))); await sleep(100); console.log('tap keeps rec session', await a.ev(() => navigator.audioSession.type) !== 'playback');
+  await a.click('#micBtn', 400); console.log('off -> playback', await a.ev(() => navigator.audioSession.type) === 'playback');
   // 拿不到麦克风
   await a.ev(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
   await a.click('#micBtn', 600); console.log('denied card', /允许/.test(await a.ev(() => (document.getElementById('micCard') || {}).textContent || '')), 'diag', await a.ev(() => (document.querySelector('#micCard small') || {}).textContent || '')); await a.shot('mic_card'); await a.page.click('#micCard button'); console.log('card closed', !(await a.has('#micCard')));

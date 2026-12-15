@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0 — 2026-12-15 17:36
+- 第 102 个游戏手挥大乒乓（MediaPipe 认手）；修 iPhone 开麦（AudioSession）；修对战分类（还没上线）
+- Previous README: `docs/archive/README_2026-12-15_1736.md`
+
 ## v0.3.0 — 2026-12-15 17:15
 - 镜头大逃杀改 3D + 墙；开麦不用等直连、失败留卡片（还没上线）
 - Previous README: `docs/archive/README_2026-12-15_1715.md`

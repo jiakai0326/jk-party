@@ -290,7 +290,7 @@
   function fastSend(payload) { try { if (fast.conn && fast.conn.open) fast.conn.send(payload); } catch {} bcast(payload); }
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
-  const NET_BUDGET = 70, POS_T = new Set(['fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
+  const NET_BUDGET = 70, POS_T = new Set(['pp', 'pb', 'fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
   let outQ = [], outAt = 0, outTimer = null;
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
@@ -611,7 +611,8 @@
     // iPhone 解锁：在手指碰的那一刻放一个没声音的音，之后才可以出声；也叫系统当它是「播放」，静音键开着也有声音
     let unlocked = false;
     function unlock() {
-      try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
+      // 开麦时（window.__jkRec）不能是 playback：iPhone 会报 InvalidStateError「AudioSession category is not compatible with audio capture」
+      try { const want = window.__jkRec ? 'auto' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
       const c = ac(); if (!c) return;
       if (!unlocked || c.state !== 'running') {
         try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); unlocked = c.state === 'running'; } catch {}
@@ -8740,7 +8741,7 @@
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
   const featList = raw => { const base = admin.feat || FEAT_DEFAULT, nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k)); return [...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
-  const TAG_MORE = { 对战: 'cam shoot snake brawlstreet bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
+  const TAG_MORE = { 对战: 'pong cam shoot snake brawl street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
   function gameFilter() { // 搜索：不管在哪个分类，全部游戏一起找

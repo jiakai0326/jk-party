@@ -16,6 +16,16 @@
 - 手机不给自动放声音时，出现 `#micTap` 按钮；按画面任何地方也会补放。
 - **Do not:** 把脸的小图改成大图或很快地走服务器：免费 Supabase 一秒最多 100 条消息（见 app.js `NET_BUDGET`）。
 
+### iPhone 开麦：AudioSession（2026-12-15 修）
+- **Trigger:** iPhone Safari 按 🎤 → `InvalidStateError: AudioSession category is not compatible with audio capture`。
+- **Cause:** `sfx.unlock()` 每次点画面都把 `navigator.audioSession.type` 设成 `playback`（静音键开着也有游戏声音），playback 不能录音。
+- **Fix:** 开麦时 `window.__jkRec = true`，unlock 改设 `auto`；关麦设回 `playback`。还是报错就换 `play-and-record` 再试一次。
+- **Do not:** 改 unlock 时把 `__jkRec` 判断拿掉。
+
+### 🏓 手挥大乒乓认手
+- MediaPipe 从 jsDelivr（tasks-vision 0.10.14）+ storage.googleapis.com 载入，模型约 8MB；测试默认挡住（lib.js `o.vision` 才载）。
+- 只在电脑 headless（CPU）载入成功过，真手机认手顺不顺还没测。认不到就手指拖。
+
 ### 镜头大逃杀 3D（2026-12-15）
 - three.js 用 `three@0.158.0/build/three.min.js`（UMD，`window.THREE`）。**Do not** 升到 0.160 以上：那之后没有 three.min.js，载不到就只剩 2D。
 - 3D 在手机上跑得顺不顺还没测。pixelRatio 已限 1.5。

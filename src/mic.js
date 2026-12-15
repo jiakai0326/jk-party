@@ -87,8 +87,22 @@
     else if (!ok.length) micCard(`🎤 麦开了，可是 0/${all.length} 人接通`, '对方的网络可能挡住了。叫对方换一个网络再开网页。截图这张发给 Claude。');
     else fx.toast(`🎤 开着 · ${ok.length}/${all.length} 人接通（没接通的人听不到）`, 4500);
   }
+  function micRec(on) { // iPhone：开麦要「可以录音」的声音模式；关了换回「只播放」（静音键开着也有游戏声音）
+    window.__jkRec = on;
+    try { if (navigator.audioSession) navigator.audioSession.type = on ? 'auto' : 'playback'; } catch {}
+  }
+  async function micGet() {
+    const opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false };
+    try { return await navigator.mediaDevices.getUserMedia(opt); }
+    catch (e) { // 声音模式还没换过来：换成 play-and-record 再试一次
+      if (!e || e.name !== 'InvalidStateError' || !navigator.audioSession) throw e;
+      try { navigator.audioSession.type = 'play-and-record'; } catch {}
+      await new Promise(r => setTimeout(r, 300));
+      return navigator.mediaDevices.getUserMedia(opt);
+    }
+  }
   function micOff() {
-    mic.on = false;
+    mic.on = false; micRec(false);
     for (const c of Object.values(mic.out)) { try { c.close(); } catch {} } mic.out = {}; mic.st = {};
     if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); mic.stream = null;
   }
@@ -102,17 +116,17 @@
     if (mic.on) { micOff(); fx.toast('🎤 关了'); render(true); return; }
     const inApp = micInApp() ? '。你是在 WhatsApp / FB 里面开的网页：按右上角 ⋯ 用 Safari / Chrome 打开再试' : '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micCard('这个浏览器不能开麦' + (inApp || '，用 Safari / Chrome 开'), '截图这张发给 Claude。'); return; }
-    mic.busy = true; fx.toast('🎤 等手机给麦克风…（有问就按「允许」）', 10000);
+    mic.busy = true; micRec(true); fx.toast('🎤 等手机给麦克风…（有问就按「允许」）', 10000);
     let s = null, err = null;
     try {
       s = await Promise.race([
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }),
+        micGet(),
         new Promise((_, no) => setTimeout(() => no({ name: 'Timeout' }), 12000)),
       ]);
     } catch (e) { err = e || {}; }
     mic.busy = false;
     if (!s) {
-      const n = err.name || ''; fx.toast('🎤 开不了麦', 1500);
+      micRec(false); const n = err.name || ''; fx.toast('🎤 开不了麦', 1500);
       micCard(n === 'NotAllowedError' || n === 'SecurityError' ? '🎤 手机不给麦克风：去浏览器设置，把这个网站的麦克风改成「允许」，再重新开网页' + inApp
         : n === 'NotFoundError' ? '🎤 找不到麦克风' : n === 'NotReadableError' ? '🎤 麦克风被别的 App 用着（例如在打电话），关掉再试'
         : n === 'Timeout' ? '🎤 等了 12 秒手机都没给麦克风' + (inApp || '：关掉网页重新开，或换 Safari / Chrome') : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, '截图这张发给 Claude。' + (err.message ? '（' + String(err.message).slice(0, 80) + '）' : ''));

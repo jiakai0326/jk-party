@@ -33,3 +33,9 @@ reversed, append a new entry saying so.
 **Choice:** three@0.158.0 的 three.min.js 从 unpkg 按需载入；镜头固定在斜上方跟着你（北边朝上，摇杆方向不变）；脸画在头顶的 Sprite 上；墙挡路也挡视线（线段穿过墙 = 看不到）。载不到 three 或没有 WebGL 就用原来的 2D。
 **Why:** 不用打包工具，跟 supabase / peerjs 一样从 unpkg 载入；第一人称在手机上要两只手转镜头，太难。
 **Cost:** 多下载约 170KB（gzip）；0.158 是最后有 UMD 的版本。
+
+## 2026-12-15 — 手挥大乒乓：MediaPipe 认手 + 手指拖备用，房主算球
+**Context:** Jia Kai 要「大 pingpong，用镜头、用手挥」。
+**Choice:** 两队上下对打；每人的板自己算（pp），球由房主算、每 50ms 广播（pb），客人在中间自己推；认手用 MediaPipe HandLandmarker（手掌中间第 9 点的左右），认不到 / 没镜头就手指拖。
+**Why:** 球要大家看到一样，房主一个人算最简单；手机认手不一定顺，要有备用。
+**Cost:** 第一次要下载约 8MB；客人看到的球比房主慢一点点。
