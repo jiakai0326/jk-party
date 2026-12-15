@@ -4,7 +4,7 @@
   // 挥太早 / 太晚 / 没挥 = 漏球，对面得分，先 7 分赢。认不到手就用手指：拖着板 + 往前一甩 = 挥拍。
   // 网络：房主算球。每一球是一条「弧线」（ps：从哪打到哪、多久、多高），房主发一次 + 每 400ms 补发，大家照时间自己算球在哪。
   // 每个人自己判自己的挥拍时机（自己画面上球到哪），把挥拍（sw：第几球、时机 u、方向、力度）传给房主，房主同一球只收一次。
-  const PQ = { W: 600, H: 900, WIN: 7, HL: 70, NET: 46, BR: 17, UB: 0.64, U0: 0.3, UE: 0.68, UL: 1.36, GRACE: 420, SWV: 1.15, SWP: 4.2, CD: 420, ARM: 110 };
+  const PQ = { W: 600, H: 900, WIN: 7, HL: 70, NET: 46, BR: 17, UB: 0.64, U0: 0.3, UE: 0.68, UL: 1.36, GRACE: 420, SWV: 1.15, SWP: 4.2, CD: 420, ARM: 60, LB: 60 };
   let pq = null;
   const pqTeamIds = (g, t) => g.ids.filter(id => g.team[id] === t);
   const pqHY = t => (t === 0 ? PQ.H + PQ.HL : -PQ.HL); // 每队挥拍的那条线（自己台子后面一点）
@@ -15,6 +15,11 @@
   const pqLaneOf = (g, t, x) => { const m = pqTeamIds(g, t), n = m.length || 1; return m[Math.max(0, Math.min(n - 1, Math.floor(x / (PQ.W / n))))]; };
   function pqPad(g, id) { const L = pqLane(g, id); return { x: pq && pq.px[id] != null ? pq.px[id] : L.cx, y: pqHY(L.t), t: L.t, lane: L }; }
   const pqU = (s, now) => (now - s.t0) / s.T; // 这一球走到哪（0 = 刚打出、UB = 弹台、1 = 到对面挥拍线）
+  // 画面上用的 u：别人的球过了挥拍线就放慢（在等网络传他的挥拍过来，不要让球先飞走再跳回来）
+  const pqUD = (s, now) => { const u = pqU(s, now); return s.to === me.id || u <= 1 ? u : 1 + (u - 1) * 0.35; };
+  const pqT = (p, r) => Math.round((1650 - 830 * p) * Math.max(0.74, 1 - 0.025 * r)); // 球飞多久：力度越大越快，越打越快一点
+  const pqA = p => Math.round(150 - 95 * p); // 弧线多高
+  const pqAim = d => Math.round(Math.max(45, Math.min(PQ.W - 45, PQ.W / 2 + d * 235))); // 挥的方向 → 打到球台哪里（大家算出来一样）
   function pqAt(s, u) { // 球在第 u 时的位置（x 左右、y 球台长边、z 高度）
     const x = s.x0 + (s.x1 - s.x0) * u, y = s.y0 + (s.y1 - s.y0) * u; let z;
     if (u < PQ.UB) { const q = Math.max(0, u) / PQ.UB; z = 46 * (1 - q) + 4 * s.A * q * (1 - q); }
@@ -22,11 +27,19 @@
     else z = Math.max(0, 58 - (u - 1) * 300);
     return { x, y, z };
   }
+  function pqBallAt(s, now) { return pqAt(s, Math.min(pqUD(s, now), 1.6)); }
+  // 换一球 / 对时间：球不要瞬间跳过去，记下差多少，200ms 里慢慢收回来
+  function pqSetShot(n, now) {
+    const o = pq.shot; pq.blend = null;
+    if (o && n) { const a = pqBallAt(o, now), b = pqBallAt(n, now), dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z; if (Math.hypot(dx, dy, dz) < 700) pq.blend = { dx, dy, dz, at: now }; }
+    pq.shot = n;
+  }
+  function pqRetime(s, t0, now) { const a = pqBallAt(s, now); s.t0 = t0; const b = pqBallAt(s, now); pq.blend = { dx: a.x - b.x, dy: a.y - b.y, dz: a.z - b.z, at: now }; }
   function pqStop() {
     if (!pq) return; cancelAnimationFrame(pq.raf);
     window.removeEventListener('keydown', pq.kd);
     if (pq.stream) pq.stream.getTracks().forEach(t => t.stop());
-    pq = null; // 认手模型（pqVision）留着，下一局 / 别的游戏直接用
+    pq = null; // 认手模型（pqVision / 认手线程）留着，下一局 / 别的游戏直接用
   }
   function pqSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (pq && pq.key === key) return pq; pqStop();
@@ -53,6 +66,48 @@
     })().catch(e => { pqVision = null; throw e; });
     return pqVision;
   }
+  // 认手放到另一条线程（Worker）：手机认一次手要十几到几十 ms，放在主线程每认一次画面就停一下（挥得快认丢了更慢）。
+  // 主线程只把镜头那一格抄一份传过去、收回手在哪。Worker 开不了 / 出错才退回 pqLoadVision（主线程认）。
+  const PQ_MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', PQ_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  // MediaPipe 在 module worker 里会用 importScripts 载 wasm 的 js（module worker 不给用）→ 换成同步载 + eval
+  const PQ_WSRC = `self.importScripts = (...us) => { for (const u of us) { const x = new XMLHttpRequest(); x.open('GET', String(u), false); x.send(); if (x.status >= 400) throw Error('load ' + x.status); (0, eval)(x.responseText); } };
+let hl = null;
+self.onmessage = async e => {
+  const m = e.data;
+  if (m.init) {
+    try {
+      const mod = await import(m.base + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(m.base + '/wasm');
+      const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: m.model, delegate }, runningMode: 'VIDEO', numHands: 1 });
+      try { hl = await mk('GPU'); } catch (err) { hl = await mk('CPU'); }
+      postMessage({ ready: 1 });
+    } catch (err) { postMessage({ fail: String((err && err.message) || err) }); }
+  } else if (m.f) {
+    let p = null, ms = 0; const t0 = performance.now();
+    try { const r = hl.detectForVideo(m.f, m.t), a = r && r.landmarks && r.landmarks[0]; if (a && a[9]) p = [a[9].x, a[9].y]; } catch (err) {}
+    ms = performance.now() - t0; try { m.f.close(); } catch (err) {}
+    postMessage({ t: m.t, p, ms });
+  }
+};`;
+  let pqWk = null, pqWkBad = false;
+  function pqWorker() { // 整页只开一条，下一局直接用
+    if (!pqWk) pqWk = new Promise((ok, no) => {
+      let w; try { w = new Worker(URL.createObjectURL(new Blob([PQ_WSRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { return no(e); }
+      const end = e => { clearTimeout(tm); w.terminate(); no(e); }, tm = setTimeout(() => end(Error('timeout')), 60000);
+      w.onmessage = e => { if (e.data && e.data.ready) { clearTimeout(tm); w.onmessage = null; w.onerror = () => { pqWkBad = true; pqWk = null; if (pq && pq.wk === w) pqUseMain(); }; ok(w); } else if (e.data && e.data.fail) end(Error(e.data.fail)); };
+      w.onerror = e => end(e);
+      w.postMessage({ init: 1, base: PQ_MP, model: PQ_MODEL });
+    }).catch(e => { pqWk = null; pqWkBad = true; throw e; });
+    return pqWk;
+  }
+  function pqUseMain() { // 退回主线程认手
+    if (!pq) return; const k = pq.key; pq.wk = null; pq.wkBusy = 0;
+    pqLoadVision().then(hl => { if (pq && pq.key === k && pq.video) { pq.hl = hl; if (pq.hand.st === 'load') pq.hand.st = 'look'; } }, () => { if (pq && pq.key === k) pq.hand.st = 'nohand'; });
+  }
+  function pqWkMsg(d) {
+    if (!pq || !pq.wk || !d) return; pq.wkBusy = 0; pq.detMs = d.ms;
+    if (d.p) { pqHand(1 - d.p[0], d.p[1], d.t); pq.hand.st = 'ok'; }
+    else if (performance.now() - pq.hand.seen > 600) { pq.hand.st = 'look'; pq.hist = []; }
+  }
   async function pqCamOn() {
     if (!pq || pq.stream || !pq.camOn) return; const k = pq.key;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { pq.hand.st = 'nocam'; return; }
@@ -61,49 +116,83 @@
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
       if (!pq || pq.key !== k || !pq.camOn) { s.getTracks().forEach(t => t.stop()); return; }
       const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.srcObject = s; v.play().catch(() => {});
-      pq.stream = s; pq.video = v; pq.hand.st = 'load';
+      pq.stream = s; pq.video = v; pq.hand.st = 'load'; pqVidBox();
     } catch { if (pq && pq.key === k) pq.hand.st = 'nocam'; return; }
-    try { const hl = await pqLoadVision(); if (!pq || pq.key !== k) return; pq.hl = hl; pq.hand.st = 'look'; }
-    catch { if (pq && pq.key === k) pq.hand.st = 'nohand'; }
+    let w = null; if (!pqWkBad && typeof Worker === 'function' && typeof createImageBitmap === 'function') try { w = await pqWorker(); } catch {}
+    if (!pq || pq.key !== k || !pq.video) return;
+    if (w) { pq.wk = w; pq.wkBusy = 0; w.onmessage = e => pqWkMsg(e.data); pq.hand.st = 'look'; return; }
+    pqUseMain();
   }
-  function pqCamOff() { if (!pq) return; if (pq.stream) pq.stream.getTracks().forEach(t => t.stop()); pq.stream = null; pq.video = null; pq.hl = null; pq.hand.st = 'off'; }
+  function pqCamOff() { if (!pq) return; if (pq.stream) pq.stream.getTracks().forEach(t => t.stop()); pq.stream = null; pq.video = null; pq.hl = null; pq.wk = null; pq.hand.st = 'off'; pqVidBox(); }
+  // 自己的镜头小画面：放一个真的 <video> 在球台上面（不用每一格画进 canvas）
+  function pqVidBox(show = true) {
+    if (!pq) return; const cv = $('#pqcv');
+    if (!pq.video || !show) { if (pq.vbox) pq.vbox.remove(); pq.vbox = null; return; }
+    if (!pq.vbox) {
+      const b = document.createElement('div'); b.style.cssText = 'position:absolute;left:10px;top:10px;width:96px;height:72px;border:3px solid #f6c344;border-radius:6px;overflow:hidden;pointer-events:none;background:#000';
+      const v = pq.video; v.style.cssText = 'width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block';
+      const dot = document.createElement('i'); dot.style.cssText = 'position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#2ecc71;display:none';
+      b.append(v, dot); pq.vbox = b; pq.vdot = dot; pq.vcol = '';
+    }
+    if (cv && pq.vbox.parentNode !== cv) cv.appendChild(pq.vbox);
+    if (pq.video.paused) pq.video.play().catch(() => {});
+  }
   function pqDetect(now) { // 尽量每 33ms 认一次手：手掌中间（第 9 点），镜像过来（你往右，画面上也往右）
-    const v = pq.video; if (!pq.hl || !v || v.readyState < 2 || now - pq.detT < 33) return; pq.detT = now;
+    const v = pq.video; if (!v || v.readyState < 2 || !v.videoWidth || now - pq.detT < 33) return;
+    if (pq.wk) { // 一次只送一格；上一格 3 秒还没回来就当它丢了
+      if (pq.wkBusy && now - pq.wkBusy < 3000) return;
+      pq.detT = now; pq.wkBusy = now; const w = pq.wk;
+      let fc = pq.fc; if (!fc) { fc = pq.fc = document.createElement('canvas'); pq.fcx = fc.getContext('2d'); }
+      const fw = Math.min(320, v.videoWidth), fh = Math.round(fw * v.videoHeight / v.videoWidth); if (fc.width !== fw || fc.height !== fh) { fc.width = fw; fc.height = fh; }
+      try { pq.fcx.drawImage(v, 0, 0, fw, fh); } catch { pq.wkBusy = 0; return; }
+      createImageBitmap(fc).then(f => { if (pq && pq.wk === w) w.postMessage({ f, t: now }, [f]); else f.close(); },
+        () => { if (!pq) return; pq.wkBusy = 0; if ((pq.wkErr = (pq.wkErr || 0) + 1) > 5) pqUseMain(); });
+      return;
+    }
+    if (!pq.hl) return; pq.detT = now;
     let r; try { r = pq.hl.detectForVideo(v, now); } catch { return; }
     const lm = r && r.landmarks && r.landmarks[0];
     if (lm && lm[9]) { pqHand(1 - lm[9].x, lm[9].y, now); pq.hand.st = 'ok'; }
     else if (now - pq.hand.seen > 600) { pq.hand.st = 'look'; pq.hist = []; }
   }
   // 喂一个手的位置（0~1，x 往右大、y 往下大）。镜头、手指拖、测试都走这里。
-  // 手的速度 = 最近 ~120ms 的位置差 / 时间；超过 SWV 就「上膛」，再看 ARM 毫秒里最快那一下 → 挥拍（方向 + 力度）。
+  // 手的速度 = 最近 ~LB ms 的位置差 / 时间；超过 SWV 就「上膛」，再看 ARM 毫秒里最快那一下 → 挥拍（方向 + 力度）。
+  // 时机用最快那一下的时间算（不是认出来的时间），认手慢一点也不会变成「太晚」。
   function pqHand(x, y, t) {
     if (!pq) return; const h = pq.hand; t = t || performance.now();
     h.rx = x; h.y = y; h.seen = t; const nx = Math.max(0, Math.min(1, (x - 0.15) / 0.7)); h.x = h.x == null ? nx : h.x * 0.4 + nx * 0.6;
     const hs = pq.hist; if (hs.length && t - hs[hs.length - 1].t > 250) hs.length = 0; // 手不见了一下又出现：不算挥
     hs.push({ x, y, t }); while (hs.length > 2 && t - hs[0].t > 300) hs.shift();
-    let o = null; for (let i = hs.length - 2; i >= 0; i--) { o = hs[i]; if (t - o.t >= 100) break; }
+    let o = null; for (let i = hs.length - 2; i >= 0; i--) { o = hs[i]; if (t - o.t >= PQ.LB) break; }
     if (!o || t - o.t < 15) return;
     const dt = (t - o.t) / 1000, vx = (x - o.x) / dt, vy = (y - o.y) / dt, sp = Math.hypot(vx, vy);
-    if (!pq.arm) { if (sp > PQ.SWV && t - pq.swT > PQ.CD) pq.arm = { t0: t, sp, vx, vy }; return; }
-    if (sp > pq.arm.sp) Object.assign(pq.arm, { sp, vx, vy });
+    if (!pq.arm) { if (sp > PQ.SWV && t - pq.swT > PQ.CD) pq.arm = { t0: t, tp: t, sp, vx, vy }; return; }
+    if (sp > pq.arm.sp) Object.assign(pq.arm, { tp: t, sp, vx, vy });
     if (sp < PQ.SWV * 0.7 || t - pq.arm.t0 >= PQ.ARM) pqArmFire(t);
   }
-  function pqArmFire(t) { const a = pq.arm; pq.arm = null; pq.swT = t; pqFire(Math.max(-1, Math.min(1, (a.vx / a.sp) * 1.15)), Math.max(0, Math.min(1, (a.sp - PQ.SWV) / (PQ.SWP - PQ.SWV)))); }
+  function pqArmFire(t) { const a = pq.arm; pq.arm = null; pq.swT = t; pqFire(Math.max(-1, Math.min(1, (a.vx / a.sp) * 1.15)), Math.max(0, Math.min(1, (a.sp - PQ.SWV) / (PQ.SWP - PQ.SWV))), a.tp); }
   const pqLbl = p => (p < 0.3 ? '轻轻吊 🪶' : p > 0.72 ? '扣杀！💥' : '好球！');
   function pqSay(txt, col) { if (pq) pq.msg = { txt, col: col || '#fff', at: performance.now() }; }
-  // 我挥了一下：d = 在我画面上往左(-1)~往右(+1)，p = 力度 0~1
-  function pqFire(d, p) {
+  // 我挥了一下：d = 在我画面上往左(-1)~往右(+1)，p = 力度 0~1，tu = 挥的那一刻（拿来算时机）
+  function pqFire(d, p, tu) {
     const G = S && S.phase === 'play' && S.game === 'pong' && S.g; if (!pq || !G || G.ph !== 'play' || !G.ids.includes(me.id)) return;
     const now = performance.now(), dT = G.team[me.id] === 1 ? -d : d; // 换成球台的左右（上面那队看过去是反的）
     pq.lastSw = { d, p, at: now }; pq.swFx[me.id] = { at: now, d: dT };
-    const s = pq.shot; if (!s || s.to !== me.id) { bcast({ t: 'sw', id: me.id, k: -1 }); return; } // 不是你的球：只是挥空（给别人看动作）
-    const u = pqU(s, now);
+    const s = pq.shot; if (!s || s.to !== me.id || s.pend) { bcast({ t: 'sw', id: me.id, k: -1 }); return; } // 不是你的球：只是挥空（给别人看动作）
+    const u = pqU(s, Math.min(now, tu || now));
     if (pq.lock[me.id] === s.k) return;
     if (u < PQ.U0) return;
     if (u < PQ.UE) { pq.lock[me.id] = s.k; pqSay('太早了！等它弹一下', '#ff7675'); }
     else if (u > PQ.UL) pqSay('太晚了！', '#ff7675');
     const m = { t: 'sw', id: me.id, k: s.k, u: +u.toFixed(3), d: +dT.toFixed(2), p: +p.toFixed(2) };
-    if (role === 'host') pqTrySwing(G, m, now); else bcast(m);
+    if (role === 'host') pqTrySwing(G, m, now);
+    else { bcast(m); if (u >= PQ.UE && u <= PQ.UL) pqPredict(G, s, m, now); }
+  }
+  // 我（不是房主）打到了：先在自己画面把球打回去，不用等房主回话（房主的 ps 到了再对一下，算法一样所以几乎不用改）
+  function pqPredict(G, s, m, now) {
+    const tm = G.team[me.id], x1 = pqAim(m.d), r = s.r || 0;
+    const n = { k: s.k, pend: 1, by: me.id, tm, to: pqLaneOf(G, 1 - tm, x1), x0: s.x1, y0: pqHY(tm), x1, y1: pqHY(1 - tm), T: pqT(m.p, r), A: pqA(m.p), p: m.p, r: r + 1, t0: now };
+    pqSetShot(n, now); pqShotFx(n, now);
   }
   // ── 每一格 ──
   function pqFrame() {
@@ -124,13 +213,13 @@
   }
   // ── 房主：发球、收挥拍、判漏球、电脑 ──
   function pqNewShot(G, by, x0, x1, p, now) {
-    const tm = G.team[by], T = Math.round((1650 - 830 * p) * Math.max(0.74, 1 - 0.025 * pq.rally)), A = Math.round(150 - 95 * p);
+    const tm = G.team[by]; p = +p.toFixed(2); const T = pqT(p, pq.rally), A = pqA(p);
     pq.rally++; pq.serveAt = 0;
-    const s = { k: (pq.sk = (pq.sk || 0) + 1), by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p: +p.toFixed(2), t0: now };
-    pq.shot = s; pqShotFx(s, now); pqSendShot(now);
+    const s = { k: (pq.sk = (pq.sk || 0) + 1), by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p, r: pq.rally, t0: now };
+    pqSetShot(s, now); pqShotFx(s, now); pqSendShot(now);
     return s;
   }
-  function pqSendShot(now) { pq.shotT = now; const s = pq.shot; bcast(s ? { t: 'ps', id: '', k: s.k, by: s.by, tm: s.tm, to: s.to, x0: s.x0, x1: s.x1, T: s.T, A: s.A, p: s.p, e: Math.round(now - s.t0) } : { t: 'ps', id: '', w: 1 }); }
+  function pqSendShot(now) { pq.shotT = now; const s = pq.shot; bcast(s ? { t: 'ps', id: '', k: s.k, by: s.by, tm: s.tm, to: s.to, x0: s.x0, x1: s.x1, T: s.T, A: s.A, p: s.p, r: s.r, e: Math.round(now - s.t0) } : { t: 'ps', id: '', w: 1 }); }
   function pqShotFx(s, now) { // 新的一球（自己算的或收到的）：打的人闪一下、声音、打的是我就说好球
     pq.hitFx = { id: s.by, at: now }; sfx.tap();
     if (s.by === me.id && pq.lastSw) { const d = pq.lastSw.d; pqSay(pqLbl(s.p) + (d < -0.3 ? ' ⬅' : d > 0.3 ? ' ➡' : ''), s.p > 0.72 ? '#f6c344' : '#55efc4'); }
@@ -147,7 +236,7 @@
     if (u > PQ.UL) { pq.late[m.id] = s.k; return false; }
     const d = Math.max(-1, Math.min(1, +m.d || 0)), p = Math.max(0, Math.min(1, +m.p || 0));
     pq.hits[m.id] = (pq.hits[m.id] || 0) + 1;
-    pqNewShot(G, m.id, s.x1, Math.max(45, Math.min(PQ.W - 45, PQ.W / 2 + d * 235 + (Math.random() - 0.5) * 40)), p, now);
+    pqNewShot(G, m.id, s.x1, pqAim(d), p, now);
     return true;
   }
   function pqHost(G, dt, now) {
@@ -190,12 +279,14 @@
     const P = (x, y, z) => { const r = raw(x, y, z), k = F / Math.max(40, r.dep); return { x: cx + r.X * k, y: cyy - r.ver * k, k }; };
     pq.view = { P, flip };
     const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b2735'); bg.addColorStop(1, '#0b1118'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 字：用黑边代替 shadowBlur（手机上 shadowBlur 每一格都很贵）
+    const say = (t, x, y, col, lw) => { ctx.lineJoin = 'round'; ctx.lineWidth = lw || 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
     const quad = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); } };
     // 台脚 + 台面
     const near = flip ? 0 : PQ.H, far = flip ? PQ.H : 0;
     quad([P(0, near, 0), P(PQ.W, near, 0), P(PQ.W, near, -26), P(0, near, -26)], '#0e3d5c');
     quad([P(0, 0, 0), P(PQ.W, 0, 0), P(PQ.W, PQ.H, 0), P(0, PQ.H, 0)], '#1565a0', 'rgba(255,255,255,.95)', 3);
-    const s = pq.shot, u = s ? pqU(s, now) : 0;
+    const s = pq.shot, u = s ? pqU(s, now) : 0, ud = s ? pqUD(s, now) : 0;
     if (s && u < PQ.UL) { // 接球那个人的那一条亮一下
       const L = pqLane(G, s.to), ty = s.tm === 0 ? 0 : PQ.H / 2;
       quad([P(L.lo, ty, 0), P(L.hi, ty, 0), P(L.hi, ty + PQ.H / 2, 0), P(L.lo, ty + PQ.H / 2, 0)], s.to === me.id ? 'rgba(246,195,68,.15)' : 'rgba(255,255,255,.07)');
@@ -204,9 +295,10 @@
     // 球的影子 + 弹台的地方
     let bp = null;
     if (s) {
-      bp = pqAt(s, Math.min(u, 1.6));
+      bp = pqAt(s, Math.min(ud, 1.6));
+      const bl = pq.blend; if (bl) { const f = 1 - (now - bl.at) / 200; if (f <= 0) pq.blend = null; else { const ff = f * f; bp = { x: bp.x + bl.dx * ff, y: bp.y + bl.dy * ff, z: bp.z + bl.dz * ff }; } }
       const onT = bp.x > -10 && bp.x < PQ.W + 10 && bp.y > -10 && bp.y < PQ.H + 10;
-      if (onT && u < 1.05) { const q = P(bp.x, bp.y, 0), r = PQ.BR * q.k * Math.max(0.5, 1.2 - bp.z / 260); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.2, r * 0.6, 0, 0, 7); ctx.fill(); }
+      if (onT && ud < 1.05) { const q = P(bp.x, bp.y, 0), r = PQ.BR * q.k * Math.max(0.5, 1.2 - bp.z / 260); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.2, r * 0.6, 0, 0, 7); ctx.fill(); }
       if (u > PQ.UB && u < PQ.UB + 0.25) { const bb = pqAt(s, PQ.UB), q = P(bb.x, bb.y, 0), a = 1 - (u - PQ.UB) / 0.25; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, (10 + 30 * (1 - a)) * q.k, (5 + 15 * (1 - a)) * q.k, 0, 0, 7); ctx.stroke(); }
     }
     const ballFar = bp && (flip ? bp.y > PQ.H / 2 : bp.y < PQ.H / 2);
@@ -220,8 +312,8 @@
       ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-r * 0.16, r * 0.75, r * 0.32, r * 0.95);
       ctx.fillStyle = hit ? '#fff' : pcolor(pd.id); ctx.globalAlpha = me1 ? 1 : 0.9; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
       ctx.lineWidth = Math.max(2, r * 0.12); ctx.strokeStyle = me1 ? '#f6c344' : '#222'; ctx.stroke(); ctx.restore();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${Math.max(11, Math.min(15, Math.round(r * 0.42)))}px sans-serif`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4;
-      ctx.fillText((pchar(pd.id) || '') + ' ' + (me1 ? '你' : pname(pd.id)), q.x, pd.t === myT ? q.y + r * 1.95 + 8 : q.y - r - 10); ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${Math.max(11, Math.min(15, Math.round(r * 0.42)))}px sans-serif`; 
+      say((pchar(pd.id) || '') + ' ' + (me1 ? '你' : pname(pd.id)), q.x, pd.t === myT ? q.y + r * 1.95 + 8 : q.y - r - 10, '#fff', 3);
     };
     pads.filter(pd => pd.t !== myT).forEach(drawPad);
     if (ballFar) drawBall();
@@ -232,29 +324,26 @@
     if (s && s.to === me.id && u < PQ.UL) {
       const q = P(s.x1, s.y1, 60), ok = u >= PQ.UE, r = Math.max(14, 40 * q.k) * (1 + Math.max(0, 1 - u) * 1.6);
       ctx.strokeStyle = ok ? '#2ecc71' : 'rgba(255,255,255,.6)'; ctx.lineWidth = ok ? 5 : 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 22px sans-serif'; ctx.fillStyle = ok ? '#2ecc71' : '#f6c344'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5;
-      ctx.fillText(ok ? '挥！' : '🫵 你的球', W / 2, H * 0.5); ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 22px sans-serif'; 
+      say(ok ? '挥！' : '🫵 你的球', W / 2, H * 0.5, ok ? '#2ecc71' : '#f6c344', 5);
     }
     pads.filter(pd => pd.t === myT).forEach(drawPad);
-    // 自己的镜头小画面 + 认手状态
-    if (pq.video && pq.video.readyState >= 2 && pq.video.videoWidth) {
-      const vw = 96, vh = 72, vx = 10, vy = 10, v = pq.video;
-      ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
-      ctx.strokeStyle = pq.hand.st === 'ok' ? '#2ecc71' : '#f6c344'; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
-      if (pq.hand.st === 'ok' && pq.hand.rx != null) { ctx.fillStyle = pq.arm ? '#f6c344' : '#2ecc71'; ctx.beginPath(); ctx.arc(vx + pq.hand.rx * vw, vy + pq.hand.y * vh, 6, 0, 7); ctx.fill(); }
+    // 自己的镜头小画面（DOM 的 <video>）：框的颜色 + 手的点，变了才改
+    if (pq.vbox) {
+      const col = pq.hand.st === 'ok' ? '#2ecc71' : '#f6c344'; if (pq.vcol !== col) { pq.vcol = col; pq.vbox.style.borderColor = col; }
+      const dk = pq.hand.st === 'ok' && pq.hand.rx != null ? Math.round(pq.hand.rx * 96) + ',' + Math.round(pq.hand.y * 72) + (pq.arm ? 'a' : '') : '';
+      if (pq.vdk !== dk) { pq.vdk = dk; const d = pq.vdot.style; if (!dk) d.display = 'none'; else { d.display = 'block'; d.left = pq.hand.rx * 100 + '%'; d.top = pq.hand.y * 100 + '%'; d.background = pq.arm ? '#f6c344' : '#2ecc71'; } }
     }
-    ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4;
     const hs = { ok: '✋ 认到手了：球来就挥', look: '✋ 把手举到镜头前面', load: '⏳ 在载入认手（第一次比较久）…', cam: '📷 等镜头…', nocam: '👆 没有镜头：手指往前一甩', nohand: '👆 认不了手：手指往前一甩', off: '👆 手指往前一甩（📷 开镜头可以用手挥）' }[pq.hand.st] || '';
-    if (inG && G.ph === 'play') { ctx.font = '800 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.fillText(hs, W - 10, 12); }
+    if (inG && G.ph === 'play') { ctx.font = '800 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; say(hs, W - 10, 12, '#fff', 3); }
     // 上一下挥拍的力度条 + 方向
     if (inG && pq.lastSw && now - pq.lastSw.at < 1500) {
       const L = pq.lastSw, bw = 90, bx = 12, by = H - 26; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(bx, by, bw, 10);
       ctx.fillStyle = L.p > 0.72 ? '#ff7675' : L.p < 0.3 ? '#74b9ff' : '#55efc4'; ctx.fillRect(bx, by, bw * Math.max(0.06, L.p), 10);
-      ctx.font = '800 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#fff'; ctx.fillText('力度 ' + Math.round(L.p * 100) + (L.d < -0.3 ? '  ⬅ 往左' : L.d > 0.3 ? '  往右 ➡' : '  ⬆ 中间'), bx, by - 3);
+      ctx.font = '800 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; say('力度 ' + Math.round(L.p * 100) + (L.d < -0.3 ? '  ⬅ 往左' : L.d > 0.3 ? '  往右 ➡' : '  ⬆ 中间'), bx, by - 3, '#fff', 3);
     }
-    if (pq.msg && now - pq.msg.at < 1100) { const a = 1 - (now - pq.msg.at) / 1100; ctx.globalAlpha = Math.min(1, a * 2); ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = pq.msg.col; ctx.fillText(pq.msg.txt, W / 2, H * 0.38 - (1 - a) * 20); ctx.globalAlpha = 1; }
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
-    ctx.shadowBlur = 0;
+    if (pq.msg && now - pq.msg.at < 1100) { const a = 1 - (now - pq.msg.at) / 1100; ctx.globalAlpha = Math.min(1, a * 2); ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; say(pq.msg.txt, W / 2, H * 0.38 - (1 - a) * 20, pq.msg.col, 6); ctx.globalAlpha = 1; }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; say(String(Math.ceil(-el)), W / 2, H / 2, '#f6e2a8', 8); }
   }
   GAMES.pong = {
     icon: '🏓', name: '手挥大乒乓', sub: '开镜头，在空中挥手打来打去',
@@ -272,10 +361,16 @@
       if (!pq) return; const now = performance.now();
       if (m.t === 'pp') { if (m.id !== me.id && !(role === 'host' && isBot(m.id))) pq.px[m.id] = +m.x || PQ.W / 2; }
       else if (m.t === 'ps' && role !== 'host') {
-        if (m.w) { pq.shot = null; return; }
-        const s = pq.shot;
-        if (!s || s.k !== m.k) { const G = S && S.g; if (!G) return; pq.shot = { k: m.k, by: m.by, tm: m.tm, to: m.to, x0: m.x0, x1: m.x1, y0: pqHY(m.tm), y1: pqHY(1 - m.tm), T: m.T, A: m.A, p: m.p, t0: now - (m.e || 0) }; if ((m.e || 0) < 600) pqShotFx(pq.shot, now); }
-        else if (Math.abs(now - m.e - s.t0) > 150) s.t0 = now - m.e;
+        if (m.w) { pq.shot = null; pq.blend = null; return; }
+        const s = pq.shot, e = m.e || 0;
+        if (s && m.k < s.k) return; // 旧的（晚到的）
+        if (!s || s.k !== m.k || s.pend) {
+          if (s && s.pend && m.k === s.k) return; // 我已经打回去了，这是房主补发的上一球
+          const mine = s && s.pend && m.by === me.id; // 房主确认我刚才那一下：用房主的数字，时间照我的（不要跳）
+          const n = { k: m.k, by: m.by, tm: m.tm, to: m.to, x0: m.x0, x1: m.x1, y0: pqHY(m.tm), y1: pqHY(1 - m.tm), T: m.T, A: m.A, p: m.p, r: m.r, t0: mine ? s.t0 : now - e };
+          pqSetShot(n, now); if (!mine && e < 600) pqShotFx(n, now);
+        }
+        else if (Math.abs(now - e - s.t0) > (s.by === me.id ? 800 : 150)) pqRetime(s, now - e, now);
       }
       else if (m.t === 'sw') { if (m.id !== me.id) pq.swFx[m.id] = { at: now, d: +m.d || 0 }; if (role === 'host' && m.k >= 0 && S && S.g) pqTrySwing(S.g, m, now); }
     },
@@ -286,7 +381,7 @@
       return {
         html: `<div class="cv" id="pqcv">${end}</div>${inG && !done ? `<div class="pq-bar"><span>${esc(g.team[V.you] === 0 ? '🔵' : '🔴')} 你们 <b>${g.score[myT]}</b> : <b>${g.score[1 - myT]}</b> 对手</span><button class="btn" id="pqCam">${camOn ? '📷 关镜头' : '📷 开镜头'}</button></div>` : ''}`,
         bind() {
-          const s = pqSetup(V), cv = $('#pqcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
+          const s = pqSetup(V), cv = $('#pqcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); pqVidBox(!done);
           if (inG && !done && !s.camAsk) { s.camAsk = 1; pqCamOn(); }
           on('pqAgain', lobby.start); on('pqLobby', lobby.toLobby);
           const cam = $('#pqCam'); if (cam) cam.onclick = () => { s.camOn = !s.camOn; store.set('pg.cam', s.camOn); if (s.camOn) pqCamOn(); else pqCamOff(); render(true); };

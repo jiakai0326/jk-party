@@ -36,9 +36,12 @@ const shotOf = c => c.ev(() => { const s = window.__party.x('pq').shot; return s
   const right = tb === 1 ? -1 : 1; // 小明往自己画面右边挥，球台上的方向
   let k = await force(a, ia, 300, 0.3); await waitShot(b, k);
   await swipe(b, { k, at: 0.62, x: 0.4, y: 0.5, dx: 0, dy: 0, ms: 40, steps: 1 }); await b.shot('pong_b');
+  // 小明那边每一格记下：自己先打回去（pend）→ 房主确认，时间 / 落点 / 速度都不用跳
+  await b.ev(() => { const X = window.__party.x, me = window.__party.me.id, w = window.__pw = {}; const f = () => { const s = X('pq') && X('pq').shot; if (s && s.by === me) { const o = { t: performance.now(), t0: s.t0, x1: s.x1, T: s.T, k: s.k }; if (s.pend && !w.pend) w.pend = o; if (!s.pend && !w.ok) w.ok = o; } if (!w.ok) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   let u0 = await swipe(b, { k, at: 0.82, x: 0.4, y: 0.5, dx: 0.24, dy: -0.04, ms: 160 }); await sleep(250);
-  const slow = await shotOf(a);
+  const slow = await shotOf(a), pw = await b.ev(() => window.__pw);
   console.log('slow swing returns', slow.by === ib && slow.k > k, 'u', u0.toFixed(2), 'lob p', slow.p, slow.p < 0.3, 'goes right', (slow.x1 - 300) * right > 60, 'x1', slow.x1);
+  console.log('guest predicts own hit', !!pw.pend && !!pw.ok && pw.pend.t < pw.ok.t, 'waited for host ms', pw.pend && pw.ok && Math.round(pw.ok.t - pw.pend.t), 'no jump', !!pw.ok && pw.ok.t0 === pw.pend.t0 && pw.ok.x1 === pw.pend.x1 && pw.ok.T === pw.pend.T, 'same k as host', !!pw.ok && pw.ok.k === slow.k);
   // 2) 大力挥（往左）：扣杀、比较快、方向对
   k = await force(a, ia, 300, 0.3); await waitShot(b, k);
   u0 = await swipe(b, { k, at: 0.82, x: 0.7, y: 0.45, dx: -0.6, dy: 0.05, ms: 120 }); await sleep(250);
@@ -87,7 +90,24 @@ const shotOf = c => c.ev(() => { const s = window.__party.x('pq').shot; return s
     await boot({ lat: 0, args: FAKE });
     const v = await client('认手', { perm, vision: true }); await v.ev(() => window.__party.lobby.pickGame('pong')); await sleep(200); await v.ev(() => window.__party.lobby.start());
     let hs = ''; for (let i = 0; i < 60 && !/look|ok|nohand/.test(hs); i++) { await sleep(1000); hs = await v.ev(() => window.__party.x('pq').hand.st); }
-    console.log('mediapipe loaded', hs === 'look' || hs === 'ok', 'status', hs);
+    const wk = await v.ev(async () => {
+      const pq = window.__party.x('pq'), fr = []; let last = performance.now();
+      await new Promise(res => { let n = 0; const f = () => { const t = performance.now(); fr.push(t - last); last = t; if (++n < 90) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+      fr.sort((a, b) => a - b); return { worker: !!pq.wk, detMs: Math.round(pq.detMs || 0), p90: Math.round(fr[Math.floor(fr.length * 0.9)]) };
+    });
+    console.log('mediapipe loaded', hs === 'look' || hs === 'ok', 'status', hs, 'in worker', wk.worker, 'detect ms (worker)', wk.detMs, 'frame p90 ms', wk.p90, 'smooth', wk.p90 < 40);
+    // 真的手的照片丢进认手线程：认得到 → 手的状态变 ok
+    const hand = await v.ev(async () => {
+      try {
+        const X = window.__party.x, pq = X('pq'), img = new Image(); img.crossOrigin = 'anonymous'; img.src = 'https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg';
+        await img.decode(); const bm = await createImageBitmap(img);
+        for (let i = 0; i < 100 && pq.wkBusy; i++) await new Promise(r => setTimeout(r, 30));
+        pq.wkBusy = performance.now(); pq.wk.postMessage({ f: bm, t: performance.now() }, [bm]);
+        for (let i = 0; i < 100 && pq.hand.st !== 'ok'; i++) await new Promise(r => setTimeout(r, 30));
+        return { st: pq.hand.st, x: pq.hand.rx };
+      } catch (e) { return { skip: String(e) }; }
+    });
+    console.log('worker finds a real hand', hand.skip ? 'skip ' + hand.skip : hand.st === 'ok' && hand.x > 0 && hand.x < 1, JSON.stringify(hand));
     await v.shot('pong_vision');
     E = await done([v]);
   }
