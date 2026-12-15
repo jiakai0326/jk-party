@@ -290,7 +290,7 @@
   function fastSend(payload) { try { if (fast.conn && fast.conn.open) fast.conn.send(payload); } catch {} bcast(payload); }
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
-  const NET_BUDGET = 70, POS_T = new Set(['pp', 'pb', 'fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
+  const NET_BUDGET = 70, POS_T = new Set(['pp', 'pb', 'ps', 'fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
   let outQ = [], outAt = 0, outTimer = null;
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
