@@ -13020,7 +13020,7 @@ self.onmessage = async e => {
         : [['👆 点 = 运球', recent(dk.pl.dribT), '#2ecc71'], ['👈👉 滑 = 胯下', recent(dk.pl.xoT), '#a78bfa'], ['👆 往上滑 = 投', false, '#ff922b']];
       const bw = Math.min(124, (W - 24) / 3 - 4); ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
       steps.forEach(([t, on, c], i) => { const cx = W / 2 + (i - 1) * (bw + 6); ctx.fillStyle = on ? c : 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - bw / 2, H - 38, bw, 28, 14); else ctx.rect(cx - bw / 2, H - 38, bw, 28); ctx.fill(); ctx.fillStyle = on ? '#111' : '#fff'; ctx.fillText(t, cx, H - 24); });
-      if (dk.my.shots === 0 && dk.lv === 0) { sh(1); ctx.font = '800 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(handOk ? '手上下拍 = 运球往前，挡住就快甩晃倒他！' : '点 = 运球往前，左右滑晃倒防守的', W / 2, H - 50); sh(0); }
+      if (dk.my.shots === 0 && dk.lv === 0) { sh(1); ctx.font = '800 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(handOk ? '手机立起来，手上下拍着运球往前走，防守的在面前就快甩晃倒他！' : '点屏幕运球往前，左右滑晃倒防守的', W / 2, H - 50); sh(0); }
     }
     dk.pops = dk.pops.filter(q => now - q.at < 1500);
     dk.pops.forEach((q, i) => { const t = (now - q.at) / 1500; ctx.globalAlpha = Math.min(1, 2.2 - t * 2.2); ctx.textAlign = 'center'; ctx.font = `900 ${q.big ? 32 : 17}px sans-serif`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const y = H * 0.27 + (q.big ? 0 : 36 + (i % 2) * 22) - t * 40; ctx.strokeText(q.txt, W / 2, y); ctx.fillStyle = q.c; ctx.fillText(q.txt, W / 2, y); });
