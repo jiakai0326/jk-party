@@ -22,6 +22,12 @@
 - **Fix:** 开麦时 `window.__jkRec = true`，unlock 改设 `auto`；关麦设回 `playback`。还是报错就换 `play-and-record` 再试一次。
 - **Do not:** 改 unlock 时把 `__jkRec` 判断拿掉。
 
+### 🔢 头顶号码
+- 号码牌是 three.js 平面，只画正面（FrontSide）：从背后本来就看不到，不要改成 DoubleSide。
+- 电脑判「看得到」用 `hmCanRead`（正面 + 视野 + 没墙 + 没烟），跟画面不一定 100% 一样（树冠不挡、矮树丛不挡）。
+- 📷 拍照在 render 之后同一格 `toDataURL`，不用 preserveDrawingBuffer；改渲染顺序会拍到黑图。
+- 开不了 WebGL 只有字，没有 2D 版。
+
 ### 🏓 手挥大乒乓认手
 - MediaPipe 从 jsDelivr（tasks-vision 0.10.14）+ storage.googleapis.com 载入，模型约 8MB；测试默认挡住（lib.js `o.vision` 才载）。
 - 只在电脑 headless（CPU）载入成功过，真手机认手顺不顺还没测。认不到就手指拖。

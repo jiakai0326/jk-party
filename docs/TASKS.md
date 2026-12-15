@@ -2,6 +2,8 @@
 _Updated: 2026-12-15 by Claude Code_
 
 ## Now
+- [x] 🔢 头顶号码 18:40 上线。
+- [ ] 三个 session 的 branch（pong-swing 真乒乓、hoop-game 投篮、bow-game 射箭）做完 → 看测试截图 → merge 进 main → 上线（他已说 merge / 上线）。
 - [x] v0.4.0（乒乓 + iPhone 开麦）17:55 上线。
 - [ ] 上线后：iPhone 再试开麦（原因是 AudioSession，已修）；真手机试乒乓认手顺不顺。
 - [ ] 真手机看 3D 卡不卡；卡就降画质（pixelRatio 1、去 antialias）或给 2D 开关。

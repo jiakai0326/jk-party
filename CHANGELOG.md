@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 — 2026-12-15 18:04
+- 第 103 个游戏头顶号码（3D 四位数，道具烟雾 / 望远镜 / 拍照）上线
+- Previous README: `docs/archive/README_2026-12-15_1804.md`
+
 ## v0.4.0 — 2026-12-15 17:36
 - 第 102 个游戏手挥大乒乓（MediaPipe 认手）；修 iPhone 开麦（AudioSession）；修对战分类（还没上线）
 - Previous README: `docs/archive/README_2026-12-15_1736.md`
