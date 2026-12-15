@@ -1,10 +1,10 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.5.0 · **In effect:** 2026-12-15 18:04 → now
-**Previous:** v0.4.0 (2026-12-15 17:36 → 2026-12-15 18:04) — docs/archive/README_2026-12-15_1804.md
+**Version:** v0.6.0 · **In effect:** 2026-12-15 18:35 → now
+**Previous:** v0.5.0 (2026-12-15 18:04 → 2026-12-15 18:35) — docs/archive/README_2026-12-15_1835.md
 
 ## What this is
-Jia Kai 跟朋友玩的手机联机派对游戏，103 个小游戏，一个网页（2026-12-15 18:40 上线第 103 个「🔢 头顶号码」）。线上：https://jiakai0326.github.io/jk-party/ 。
+Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网页（2026-12-15 19:00 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
 私人项目，不是 ABC 的东西。不做太难的游戏（MOBA / 皇室战争类）、不做卡牌类；要喊来喊去的合作通关、摇手机那种。
 
 ## Stack
@@ -20,6 +20,8 @@ Jia Kai 跟朋友玩的手机联机派对游戏，103 个小游戏，一个网�
 - `src/g_new4.js` — 第四批 14 个合作游戏；build 时插在 `app.js` 的 `  // ═══ MAIN ═══` 前面
 - `src/g_cam.js` — 📸 镜头大逃杀（第 101 个）：墙、草丛、3D 画面（three.js r158 从 unpkg 载入，载不到用 2D）；build 时也插在 MAIN 前面
 - `src/g_hao.js` — 🔢 头顶号码（第 103 个）：3D 第一人称，额头四位数，正面才看得到；道具 💨 烟雾、🔭 望远镜、📷 拍照；3 分钟 / 先 7 杀
+- `src/g_hoop.js` — 🏀 手势投篮：手往上推 / 手指往上滑，速度 = 力、左右 = 方向；60 秒，连进加分
+- `src/g_bow.js` — 🏹 手势射箭：捏住拉弓、往后拉、放开射；风 + 会动的靶；分数存 st.g.sc
 - `src/g_pong.js` — 🏓 手挥大乒乓（第 102 个）：两队，MediaPipe tasks-vision 0.10.14 认手（jsDelivr + Google 模型约 8MB），认不到就手指拖
 - `src/mic.js` — 🎤 开麦（顶栏按钮，走手机直连的 PeerJS call）；build 时也插在 MAIN 前面
 - `src/app.css` + `src/extra2.css` + `src/extra3.css` — 样式（拼在一起；extra3 = 镜头游戏 + 开麦）
@@ -38,6 +40,8 @@ node test/t_reg.js               # 回归：大厅、超级管理、同时存档
 node test/t_all.js               # 101 个游戏逐个开
 node test/t_cam.js               # 镜头大逃杀：假镜头、传脸、按号码杀人、草丛、结束、一个人有电脑
 node test/t_hao.js               # 头顶号码：正面才看得到、墙 / 烟挡、按错等、杀人复活换号、拍照、望远镜、7 杀结束、电脑会按你
+node test/t_hoop.js              # 投篮
+node test/t_bow.js               # 射箭
 node test/t_pong.js              # 乒乓：分队、拖板、反弹、得分到 7、电脑、真网络载 MediaPipe
 node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 开麦 B 听得到、关了就停
 ```
@@ -50,7 +54,8 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
-- 2026-12-15 v0.5.0（18:40 上线）：🔢 头顶号码（照 Figure Me Out 玩法，自己的名字 / 角色 / 地图），t_all 101/103。真乒乓、投篮、射箭在三个 session 的 branch 做，做完 merge。
+- 2026-12-15 v0.6.0（19:00 上线）：merge 三个 session 的 branch——claude/pong-swing-742b16（乒乓改成认挥拍：速度 = 力度、左右 = 方向，透视球台，canvas 自己画）、claude/hoop-game-7c5ee2（🏀 手势投篮 g_hoop.js，60 秒，2.5D canvas）、claude/bow-game-5467d6（🏹 手势射箭 g_bow.js，捏住拉弓放手射，three.js）。t_all 103/105。
+- 2026-12-15 v0.5.0（18:04 上线）：🔢 头顶号码（照 Figure Me Out 玩法，自己的名字 / 角色 / 地图），t_all 101/103。真乒乓、投篮、射箭在三个 session 的 branch 做，做完 merge。
 - 2026-12-15 v0.4.0（17:55 上线）：🏓 手挥大乒乓；iPhone 开麦修好（开麦时 audioSession 换成 auto，原本 sfx 一直设 playback → InvalidStateError）；对战分类「brawl street」被我粘成一个词，修回。全部测试过，t_all 100/102。
 - 2026-12-15 v0.3.0（17:20 上线）：镜头大逃杀改 3D、加 16 面墙/箱子（挡路、挡视线）；开麦不用等 ⚡、开不了会留一张写原因 + 诊断的卡片。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101。
 - 2026-12-15 v0.2.0：加了 📸 镜头大逃杀 + 🎤 开麦，16:40 上线（fdea741，线上 sha 跟 git 一样，打开没报错）。t_cam、t_mic、t_reg、t_new4 全过，t_all 99/101（阿瓦隆、狼人杀要 5 人）。

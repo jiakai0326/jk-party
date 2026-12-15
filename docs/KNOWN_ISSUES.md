@@ -22,6 +22,11 @@
 - **Fix:** 开麦时 `window.__jkRec = true`，unlock 改设 `auto`；关麦设回 `playback`。还是报错就换 `play-and-record` 再试一次。
 - **Do not:** 改 unlock 时把 `__jkRec` 判断拿掉。
 
+### 手势游戏共用认手（2026-12-15）
+- 乒乓 / 投篮 / 射箭都用 `g_pong.js` 的 `pqLoadVision()`；改名或改返回值三个都会坏。`pqStop` 不关模型（下一局直接用）。
+- 门槛都是电脑假镜头估的，没有真手机试过。
+- 测试偶尔慢：同时开很多浏览器时 t_new4 rocket、t_pong「电脑的板会动」会假失败，单独重跑会过。
+
 ### 🔢 头顶号码
 - 号码牌是 three.js 平面，只画正面（FrontSide）：从背后本来就看不到，不要改成 DoubleSide。
 - 电脑判「看得到」用 `hmCanRead`（正面 + 视野 + 没墙 + 没烟），跟画面不一定 100% 一样（树冠不挡、矮树丛不挡）。
