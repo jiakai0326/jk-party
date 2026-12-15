@@ -2,11 +2,11 @@
 _Updated: 2026-12-15 by Claude Code_
 
 ## Now
-- [ ] 没有进行中的事。等 Jia Kai 玩过的 feedback，或开始做 #329。
+- [ ] 📸 镜头大逃杀（#329）+ 🎤 开麦（#330）做好了、测试过了，还没 commit、没上线。等 Jia Kai 说「可以」commit，说「上线」才推 index.html。
 
 ## Next
 - [ ] 等 Jia Kai 跟朋友用真手机玩过之后的 feedback 再改（先看 `docs/KNOWN_ISSUES.md` 里「还没验证」那几个）。
-- [ ] 新游戏想法：镜头大逃杀（backlog #329）——开前置镜头看到朋友真的脸，头上顶号码，在地图里走，看到别人的号码就能杀。先跟他定玩法再做。
+- [ ] 上线后用真手机 3–4 人玩一局镜头大逃杀 + 开麦（看 KNOWN_ISSUES「还没验证」）。玩法用的是「叫号杀」（他没选，用了推荐的），玩过再问要不要改。
 
 ## Blocked
 - [ ] 真手机 / 真人测试 — waiting on: Jia Kai 跟朋友
@@ -16,3 +16,4 @@ _Updated: 2026-12-15 by Claude Code_
 - 2026-12-15 `py build.py` = 线上 index.html；`t_reg.js` 全过；`t_all.js` 98/100（阿瓦隆、狼人杀要 5 人，预期）
 - 2026-12-15 建 project-log 文档
 - 2026-12-15 源码 + 文档 push 到 main（26ab514，用 jiakai0326）
+- 2026-12-15 做了 📸 镜头大逃杀（src/g_cam.js）和 🎤 开麦（src/mic.js），加 t_cam.js / t_mic.js

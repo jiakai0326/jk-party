@@ -1,10 +1,10 @@
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path');
 let browser, srv, base; const errs = [];
 exports.sleep = ms => new Promise(r => setTimeout(r, ms));
-exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch(); return srv; };
+exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch({ args: o.args || [] }); return srv; }; // o.args：例如假镜头 / 假麦克风
 exports.client = async (name, o = {}) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1 }), page = await ctx.newPage();
-  await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.abort());
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1, permissions: o.perm || [] }), page = await ctx.newPage();
+  await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : o.peer && r.request().url().includes('peerjs') ? r.continue() : r.abort()); // o.peer：用真的 PeerJS（要上网）测手机直连
   await page.route('**/fonts.g*/**', r => r.abort());
   page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); });
   page.on('dialog', d => d.accept());

@@ -9,6 +9,12 @@
 - 烧脑版接龙密码：真人玩会不会太难。
 - **Do not:** 只靠自动测试就说这些「好了」。要 Jia Kai 用真手机确认。
 
+### 📸 镜头大逃杀 / 🎤 开麦：只在电脑的假镜头、假麦克风测过（2026-12-15）
+- 没测过：iPhone Safari 拿镜头 / 麦克风、手机一边开镜头一边开麦会不会卡、走服务器（没有 ⚡）时一秒一张脸够不够、几个人同一个房间开麦会不会回音。
+- 开麦只走手机直连：没有 ⚡ 的人听不到，按钮会提示。声音不能绕 Supabase。
+- 手机不给自动放声音时（`mic.blocked`），按一下画面就会补放。
+- **Do not:** 把脸的小图改成大图或很快地走服务器：免费 Supabase 一秒最多 100 条消息（见 app.js `NET_BUDGET`）。
+
 ### 阿瓦隆、狼人杀在 t_all.js 开不了
 - **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
 - **Cause:** 这两个要 5 人，测试只开 3 个玩家 + 1 个电脑 = 4 人。
@@ -26,6 +32,9 @@
 只有 Jia Kai 说「上线」才覆盖。GitHub Pages 一推就生效。
 
 ## 环境的坑
+
+### project-log 的 plog.py 在 Windows 打印会出错
+`snapshot` 打印 → 号时 cp1252 编码报错，但文件都已经写好了。跑之前加 `PYTHONIOENCODING=utf-8`。
 
 ### Windows 上 `python` 不能用
 `python` / `python3` 是 Microsoft Store 的空壳，直接退出、不报错（exit 49）。用 `py build.py`。

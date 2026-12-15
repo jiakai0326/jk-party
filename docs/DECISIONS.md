@@ -14,3 +14,16 @@ reversed, append a new entry saying so.
 **Choice:** `src/`、`test/`、`build.py` 放 repo 根目录；`party.html`（build 产物）、`shots/`、`node_modules/` 进 .gitignore；index.html 只在「上线」时更新。
 **Why:** index.html 是线上那份，不能每次 build 就变；源码有了才能重建。
 **Reversing this means:** 又要靠 zip 才有源码。
+
+## 2026-12-15 — 镜头大逃杀的脸用小图，不用视频流
+**Context:** 要在地图上看到朋友真的脸，几个人一起玩。
+**Choice:** 每个人隔一下拍一张 64×64 的 jpeg（约 2KB）广播出去（直连时约 6 张 / 秒，走服务器时 1 张 / 秒）；杀人由房主判；玩法用「叫号杀」（Jia Kai 没选，用推荐的）。
+**Why:** 走现有的广播就好，直连不到也能看到脸（慢一点）；视频流要每两个人一条 WebRTC 线，连不到就全黑。
+**Cost:** 脸不是真的连续视频，看起来一顿一顿的。
+**Reversing this means:** 改用 PeerJS call 传视频（像 mic.js 那样），没 ⚡ 的人就看不到脸。
+
+## 2026-12-15 — 开麦走 PeerJS call，只送声音
+**Context:** Jia Kai 要在 app 里开麦讲话。
+**Choice:** 顶栏 🎤；开麦的人打给每个在线的人（metadata k=mic），听的人只接不回送。要手机直连 ⚡。
+**Why:** 现有的手机直连已经有 PeerJS，不用加服务器；声音不能走 Supabase。
+**Cost:** 直连不到的人听不到。

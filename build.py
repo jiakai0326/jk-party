@@ -1,10 +1,12 @@
 import sys
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/app.js',encoding='utf8').read()
-extra=''.join(open('src/'+f,encoding='utf8').read() for f in ['g_new4.js'] if __import__('os').path.exists('src/'+f))
+# 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、mic 开麦
+extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['g_new4.js','g_cam.js','mic.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
 import os
-if os.path.exists('src/extra2.css'): css+=open('src/extra2.css',encoding='utf8').read()
+for f in ['extra2.css','extra3.css']:
+    if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
