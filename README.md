@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.7.0 · **In effect:** 2026-12-15 22:01 → now
-**Previous:** v0.6.0 (2026-12-15 18:35 → 2026-12-15 22:01) — docs/archive/README_2026-12-15_2201.md
+**Version:** v0.8.0 · **In effect:** 2026-12-15 23:42 → now
+**Previous:** v0.7.0 (2026-12-15 22:01 → 2026-12-15 23:42) — docs/archive/README_2026-12-15_2342.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，105 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。

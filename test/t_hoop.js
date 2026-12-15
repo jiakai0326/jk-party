@@ -1,10 +1,10 @@
 // 🏀 手势投篮：对的方向 / 力会进、偏了 / 太大力太小力不进、注入手的位置序列会投、手指往上滑会投、
 // 分数同步到另一部、时间到有排名；一个人有电脑陪。物理也直接用 hpSim 扫一遍。
-// 为了快，开局后把 HP.TIME 改成 24 秒（篮框 16 秒开始动）。
+// 为了快，开局后把 HP.TIME 改成 30 秒（篮框 24 秒开始动）。
 const { boot, client, sleep, done } = require('./lib');
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const X = (c, f, a) => c.ev(f, a);
-const shorten = c => X(c, () => { const H = window.__party.x('HP'); H.TIME = 24; H.MOVE_AT = 16; });
+const shorten = c => X(c, () => { const H = window.__party.x('HP'); H.TIME = 30; H.MOVE_AT = 24; });
 const my = c => X(c, () => ({ ...window.__party.x('hp').my }));
 const pops = c => X(c, () => window.__party.x('hp').pops.map(p => p.txt).join(' | '));
 (async () => {
@@ -31,18 +31,32 @@ const pops = c => X(c, () => window.__party.x('hp').pops.map(p => p.txt).join(' 
   await X(b, () => window.__party.x('hpShoot')(0.6, 0, 'test')); await sleep(1500); const p2 = await pops(b);
   await X(b, () => window.__party.x('hpShoot')(1.6, 0, 'test')); await sleep(1700); const p3 = await pops(b);
   m = await my(b); console.log('bad shots miss', m.made === 1 && m.shots === 4 && m.streak === 0, 'reasons', /偏右/.test(p1), /太小力/.test(p2), /太大力/.test(p3), '|', p1, '|', p2, '|', p3);
-  // Jia Kai：注入手的位置序列（手往上推，速度刚好、正正的）→ 投出去、进
-  const hand = (dx, sp) => X(a, ([dx, sp]) => { const P = window.__party.x, t0 = performance.now(); let t = t0, y = 0.85, x = 0.5;
-    for (let i = 0; i < 4; i++) { P('hpHandIn')(t, x, y); t += 40; } // 手停着
-    for (let i = 0; i < 9; i++) { y -= sp * 0.04; x += dx * 0.04; P('hpHandIn')(t, x, y); t += 40; } // 往上推
-    for (let i = 0; i < 4; i++) { P('hpHandIn')(t, x, y); t += 40; } // 停 → 出手
-    const H = P('hp').hand; return { shot: H.lastShot, st: H.st, shots: P('hp').my.shots }; }, [dx, sp]);
-  const h1 = await hand(0, 1.9); await sleep(1600); m = await my(a);
-  console.log('hand push shoots', h1.shots === 1, 'power', h1.shot && h1.shot.r.toFixed(2), 'angle', h1.shot && h1.shot.a.toFixed(1), 'goes in', m.made === 1, await pops(a));
-  const h2 = await hand(1.2, 1.9); await sleep(1600); m = await my(a);
-  console.log('hand push to the side misses', h2.shots === 2 && m.made === 1, 'angle', h2.shot && h2.shot.a.toFixed(1), await pops(a));
-  const h3 = await X(a, () => { const P = window.__party.x, t0 = performance.now() + 5000; for (let i = 0; i < 10; i++) P('hpHandIn')(t0 + i * 40, 0.5 + Math.sin(i) * 0.01, 0.6 + Math.cos(i) * 0.01); return P('hp').my.shots; });
-  console.log('hand shaking a little does not shoot', h3 === 2);
+  // Jia Kai：注入整只手（21 点）做投篮动作：举手停一下 → 往上推 → （压手腕）
+  // steps：[['still',n] | ['push',n,dx,sp] | ['flick',n] | ['move',n]]，每步 40ms
+  const hand = steps => X(a, steps => { const P = window.__party.x, H0 = P('hp').hand;
+    const mk = (x, y, s, down) => { const asp = 4 / 3, pts = []; pts[0] = { x, y: y + 0.5 * s };
+      [[1, -0.45], [5, -0.3], [9, -0.1], [13, 0.1], [17, 0.3]].forEach(([i, o]) => { const bx = x + o * s / asp, by = y - (i === 1 ? 0.1 : 0.5) * s; pts[i] = { x: bx, y: by }; for (let j = 1; j <= 3; j++) pts[i + j] = { x: bx + (i === 1 ? -0.12 * j * s / asp : 0), y: by + (i === 1 ? -0.12 * j * s : down ? 0.12 * j * s : -0.3 * j * s) }; });
+      return pts.map(p => ({ x: 1 - p.x, y: p.y, z: 0 })); };
+    let t = Math.max(performance.now(), (H0.cd || 0) + 50), x = 0.5, y = 0.6, s = 0.2; const log = [];
+    for (const [k, n, dx, sp] of steps) for (let i = 0; i < n; i++) {
+      if (k === 'push') { y -= sp * 0.04; x += (dx || 0) * 0.04; } if (k === 'move') { y -= 0.03; x += 0.02 * Math.sin(i); }
+      P('hpHandLm')(t, mk(x, y, s, k === 'flick'), 4 / 3); log.push(P('hp').hand.ph); t += 40; }
+    const H = P('hp').hand; return { shot: H.lastShot, ph: H.ph, shots: P('hp').my.shots, log: log.join(',') }; }, steps);
+  const shotTxt = s => s ? `r ${s.r.toFixed(2)} a ${s.a.toFixed(1)} flick ${s.flick}` : 'none';
+  // 1) 举手停 → 推（力刚好、正正）→ 停（没压腕）→ 260ms 后自动出手、进
+  let h1 = await hand([['still', 6], ['push', 9, 0, 1.9], ['still', 3]]); await sleep(2600); m = await my(a);
+  let ls = await X(a, () => window.__party.x('hp').hand.lastShot);
+  console.log('set → push shoots (no flick)', m.shots === 1 && ls && ls.flick === false, shotTxt(ls), 'goes in', m.made === 1, 'phases', h1.log.replace(/(\w+)(,\1)+/g, '$1…'), '|', await pops(a));
+  // 2) 举手停 → 推 → 手腕压下 = 马上出手、有压腕
+  const h2 = await hand([['still', 6], ['push', 9, 0, 1.9], ['flick', 2]]); await sleep(1700); m = await my(a);
+  console.log('set → push → flick shoots with flick', h2.shots === 2 && h2.shot && h2.shot.flick === true, shotTxt(h2.shot), 'goes in', m.made === 2, /压腕/.test(await pops(a)));
+  // 3) 往旁边推 → 偏、不进
+  const h3 = await hand([['still', 6], ['push', 9, 1.2, 1.9], ['still', 3]]); await sleep(2600); m = await my(a); ls = await X(a, () => window.__party.x('hp').hand.lastShot);
+  console.log('push to the side misses', m.shots === 3 && m.made === 2, shotTxt(ls), await pops(a));
+  // 4) 没停就一路往上（不是投篮动作）→ 不投；手抖一下也不投
+  const h4 = await hand([['move', 12]]); const h5 = await X(a, () => { const P = window.__party.x, t0 = performance.now() + 9000; for (let i = 0; i < 10; i++) P('hpHandLm')(t0 + i * 40, null); return P('hp').my.shots; });
+  console.log('moving without a set point does not shoot', h4.shots === 3, 'hand lost does not shoot', h5 === 3, h4.log.slice(0, 40));
+  await a.shot('hoop_arm');
   // 手指往上滑（备用）
   await sleep(800); const s0 = (await my(b)).shots, box = await b.page.locator('#hpcv canvas').boundingBox();
   await b.page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85); await b.page.mouse.down();
@@ -55,7 +69,7 @@ const pops = c => X(c, () => window.__party.x('hp').pops.map(p => p.txt).join(' 
   await sleep(900); for (let i = 0; i < 2; i++) { await X(b, () => window.__party.x('hpShoot')(1, 0, 'test')); await sleep(1300); }
   m = await my(b); console.log('streak counts', m.streak >= 2, JSON.stringify(m));
   // 等时间到（24 秒 + 2 秒）
-  for (let i = 0; i < 30 && (await b.st()).g.ph !== 'over'; i++) await sleep(1000);
+  for (let i = 0; i < 45 && (await b.st()).g.ph !== 'over'; i++) await sleep(1000);
   st = await b.st(); const pa = st.g.pts[ia] || 0, pb = st.g.pts[ib] || 0;
   console.log('game over with ranking', st.g.ph === 'over', 'rank', st.g.rank.length === 2, 'winner has most', (st.g.pts[st.g.rank[0]] || 0) >= (st.g.pts[st.g.rank[1]] || 0), 'pts', pa, pb, 'endcard', await b.has('.endcard .erow'), 'night pts', JSON.stringify(st.night || {}));
   await sleep(1500); await b.shot('hoop_end'); await a.shot('hoop_end_host');
@@ -67,7 +81,7 @@ const pops = c => X(c, () => window.__party.x('hp').pops.map(p => p.txt).join(' 
   const s = await client('独自', { perm }); await s.ev(() => window.__party.lobby.pickGame('hoop')); await sleep(200); await s.ev(() => window.__party.lobby.start()); await sleep(600);
   await shorten(s); let sg = (await s.st()).g; const bot = sg.ids.find(id => id.startsWith('bot'));
   await sleep(3000); await X(s, () => window.__party.x('hpShoot')(1, 0, 'test')); await sleep(500); await s.shot('hoop_solo');
-  for (let i = 0; i < 30 && (await s.st()).g.ph !== 'over'; i++) await sleep(1000);
+  for (let i = 0; i < 45 && (await s.st()).g.ph !== 'over'; i++) await sleep(1000);
   sg = (await s.st()).g; console.log('solo has bot', !!bot, 'players', sg.ids.length, 'bot scored', (sg.pts[bot] || 0) > 0, 'over', sg.ph === 'over', 'rank', sg.rank.length);
   await sleep(1500); await s.shot('hoop_solo_end');
   console.log('ERRORS', JSON.stringify(await done([s])));

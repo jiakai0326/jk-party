@@ -12248,11 +12248,11 @@ self.onmessage = async e => {
   };
 
   // ═════════ 🏀 手势投篮（2026-12-15 加）═════════
-  // 每个人对着自己的篮框投，60 秒投最多分的赢。开前置镜头，手往上一推 = 投篮（MediaPipe 认手，重用 g_pong.js 的 pqLoadVision）；
+  // 每个人对着自己的篮框投，60 秒投最多分的赢。开前置镜头，做投篮动作（举手停 → 推 → 压腕，见 hpHandLm）= 投篮（MediaPipe 认手，重用 g_pong.js 的 pqLoadVision）；
   // 认不到手 / 没镜头就手指往上滑。手 / 手指的方向决定左右，速度决定力。球有抛物线、会打框、打板。
   // 每个人自己算自己的球（不用广播位置），进球就 save 到 st.g.pts；房主管时间到、算排名；一个人玩加一个电脑。
   // 分数：进 2 分，空心 +1，连进 3 球起每球再 +1（🔥）。最后 20 秒篮框会左右动。
-  const HP = { TIME: 60, MOVE_AT: 40, G: 9.8, BR: 0.12, RR: 0.25, RT: 0.018, RY: 3.05, HZ: -4.0, BACK: 0.15, BW: 0.9, BY0: 2.9, BY1: 3.95, SX: 0, SY: 1.45, SZ: 0, ANG: 62 * Math.PI / 180, CD: 750, SWIPE: 2.0, HAND: 1.9, CAM: [0, 3.3, 4.6], TGT: [0, 2.25, -4], FK: 2.35, CY: 0.40 }; // CAM/TGT/FK/CY：镜头（远一点 + 长焦，篮框才大）
+  const HP = { TIME: 60, MOVE_AT: 40, G: 9.8, BR: 0.12, RR: 0.25, RT: 0.018, RY: 3.05, HZ: -4.0, BACK: 0.15, BW: 0.9, BY0: 2.9, BY1: 3.95, SX: 0, SY: 1.45, SZ: 0, ANG: 62 * Math.PI / 180, CD: 750, SWIPE: 2.0, HAND: 1.9, CAM: [0, 3.3, 4.6], TGT: [0, 2.25, -4], FK: 2.35, CY: 0.40, GROW: 2.5, PUSH0: 1.0, FOLLOW: 260, FLICK_DY: 0.6, FLICK_HELP: 0.6 }; // CAM/TGT/FK/CY：镜头（远一点 + 长焦，篮框才大）
   HP.BZ = HP.HZ - HP.RR - HP.BACK; // 篮板前面
   let hp = null;
   // ── 物理（纯函数，测试也直接叫）──
@@ -12306,7 +12306,7 @@ self.onmessage = async e => {
   function hpSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (hp && hp.key === key) return hp; hpStop();
     hp = { key, seed: g.seed, canvas: document.createElement('canvas'), balls: [], last: performance.now(), ready: 0, my: { pts: 0, made: 0, shots: 0, streak: 0, best: 0 }, pops: [], net: 0, flashT: 0,
-      hand: { st: 'off', hist: [], push: null, cd: 0, x: null, y: null, seen: 0 }, video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
+      hand: { st: 'off', ph: 'idle', hist: [], set: null, push: null, fol: null, cd: 0, x: null, y: null, s: 0, lm: null, seen: 0 }, arm: null, armBall: null, shotT: -1e9, video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
     hp.kd = e => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); hpShoot(1 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 14, 'key'); } }; // 电脑：空白键随便投
     window.addEventListener('keydown', hp.kd);
     const loop = () => { if (!hp || hp.key !== key) return; hpFrame(); hp.raf = requestAnimationFrame(loop); }; hp.raf = requestAnimationFrame(loop);
@@ -12314,12 +12314,13 @@ self.onmessage = async e => {
   }
   const hpEl = G => fx.t('hoop:' + G.seed) / 1000 - 3.2;
   // 投一颗：r 力（1 刚好）、a 方向（度）、by：'swipe' / 'hand' / 'key' / 'test'
-  function hpShoot(r, a, by) {
+  function hpShoot(r, a, by, flick) {
     const G = S && S.phase === 'play' && S.game === 'hoop' && S.g; if (!G || !hp || G.ph !== 'play' || !G.ids.includes(me.id)) return null;
     const el = hpEl(G), now = performance.now(); if (el < 0 || el >= HP.TIME || now < hp.ready) return null;
     const cur = hpNeed(hpHoopX(el)), hx2 = hpHoopX(el + cur.T), need = hpNeed(hx2); // 篮框在动：对准看到的篮框就好，帮你算球到的时候它在哪里
+    if (flick) { r = 1 + (r - 1) * HP.FLICK_HELP; a = cur.a + (a - cur.a) * HP.FLICK_HELP; } // 压了手腕：偏差变小
     const b = hpBall(r, a - cur.a + need.a, hx2, by === 'hand');
-    b.by = by; b.spin = 1; hp.balls.push(b); hp.ready = now + HP.CD; hp.my.shots++;
+    b.by = by; b.flick = !!flick; b.spin = 1; b.from = hp.armBall ? { ...hp.armBall } : null; hp.balls.push(b); hp.ready = now + HP.CD; hp.my.shots++; hp.shotT = now;
     sfx.whoosh(); return b;
   }
   function hpResult(b, G) { // 球进了 / 没进
@@ -12327,7 +12328,7 @@ self.onmessage = async e => {
     if (b.in) {
       const swish = !b.rim && !b.board; m.streak++; m.made++; m.best = Math.max(m.best, m.streak);
       const pts = 2 + (swish ? 1 : 0) + (m.streak >= 3 ? 1 : 0); m.pts += pts; hp.net = performance.now(); hp.lastMake = { swish, pts, streak: m.streak };
-      const txt = m.streak >= 3 ? `🔥 ${m.streak} 连进！+${pts}` : swish ? `✨ 空心！+${pts}` : b.board ? `🎯 打板进 +${pts}` : `🏀 进了 +${pts}`;
+      const txt = (m.streak >= 3 ? `🔥 ${m.streak} 连进！+${pts}` : swish ? `✨ 空心！+${pts}` : b.board ? `🎯 打板进 +${pts}` : `🏀 进了 +${pts}`) + (b.flick ? ' · 压腕👌' : '');
       hp.pops.push({ txt, c: m.streak >= 3 ? '#ff922b' : swish ? '#ffe066' : '#fff', at: performance.now(), big: 1 });
       swish || m.streak >= 3 ? sfx.big() : sfx.win(); fx.vib(40); if (m.streak >= 3 && m.streak % 3 === 0 || (swish && m.streak >= 2)) fx.confetti(40);
       const seed = G.seed, mine = { pts: m.pts, made: m.made, best: m.best };
@@ -12335,7 +12336,7 @@ self.onmessage = async e => {
     } else {
       m.streak = 0;
       const side = Math.abs(b.eaw) > 1.4 ? (b.eaw > 0 ? '偏右' : '偏左') : '', pw = b.ep > 0.02 ? '太大力' : b.ep < -0.02 ? '太小力' : '';
-      const why = [side, pw].filter(Boolean).join('、') || '差一点';
+      const why = ([side, pw].filter(Boolean).join('、') || '差一点') + (b.by === 'hand' && !b.flick ? '（投完手腕往下压会更准）' : '');
       hp.pops.push({ txt: (b.rim ? '😩 打框弹出 · ' : '💨 没进 · ') + why, c: '#ced4da', at: performance.now() });
     }
   }
@@ -12354,40 +12355,60 @@ self.onmessage = async e => {
     catch { if (hp && hp.key === k) hp.hand.st = 'nohand'; }
   }
   function hpCamOff() { if (!hp) return; if (hp.stream) hp.stream.getTracks().forEach(t => t.stop()); hp.stream = null; hp.video = null; hp.hl = null; hp.hand.st = 'off'; }
-  function hpDetect(now) { // 每 40ms 认一次手（手掌中间第 9 点），交给 hpHandIn
+  function hpDetect(now) { // 每 40ms 认一次手（整只手 21 点），交给 hpHandLm
     const v = hp.video; if (!hp.hl || !v || v.readyState < 2 || now - hp.detT < 40) return; hp.detT = now;
     let r; try { r = hp.hl.detectForVideo(v, now); } catch { return; } if (!r) return; if (r.t) now = r.t; // 后台还没认好就等下一格
     const lm = r && r.landmarks && r.landmarks[0];
-    if (lm && lm[9]) hpHandIn(now, 1 - lm[9].x, lm[9].y);
-    else { if (now - hp.hand.seen > 600) hp.hand.st = 'look'; hpHandIn(now, null, null); }
+    hpHandLm(now, lm && lm.length >= 21 ? lm : null, (v.videoWidth / v.videoHeight) || 4 / 3);
   }
-  // 手的位置（0–1，镜像过，y 往下）。往上推得够快 = 开始投；速度掉下来 / 手不见了 / 推够远 = 出手。
-  function hpHandIn(t, x, y) {
+  // ── 投篮动作（2026-12-15 改：以前只看手掌一点往上推；现在要真的投篮动作）──
+  // ① 举手停一下（set）→ ② 往上 / 往镜头推出去（push，速度 = 力，左右 = 方向）→ ③ 手腕往下压（flick，压了比较准）。
+  // 没压手腕也会投（推完 260ms 自动出手），只是没有准度加成。认的是整只手：手掌中心、手的大小（越近越大）、手指方向。
+  const HP_CONN = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+  function hpFeat(lm, asp) { // 镜像过的点、手掌中心、手大小 s（手腕到中指根，画面高度为 1）、手指方向
+    const P = lm.map(p => ({ x: 1 - p.x, y: p.y })), c = [0, 5, 9, 13, 17].reduce((a, i) => ({ x: a.x + P[i].x / 5, y: a.y + P[i].y / 5 }), { x: 0, y: 0 });
+    const d = (a, b) => Math.hypot((a.x - b.x) * asp, a.y - b.y), s = d(P[0], P[9]) || 1e-3;
+    return { P, x: c.x, y: c.y, s, dirY: (P[12].y - P[9].y) / s, L: d(P[12], P[9]) / s };
+  }
+  const hpFlick = (H, f) => { const s0 = H.set; return !!s0 && (f.dirY - s0.dirY > HP.FLICK_DY || (s0.L > 0.45 && f.L < s0.L * 0.55)); }; // 手指从朝上变成朝下 / 朝镜头（变短）
+  function hpHandLm(t, lm, asp = 4 / 3) {
     const H = hp.hand;
-    if (x == null) { if (H.push) hpHandRelease(t); return; }
-    H.seen = t; H.st = 'ok'; H.x = x; H.y = y; H.hist.push({ t, x, y }); while (H.hist.length && t - H.hist[0].t > 600) H.hist.shift();
-    const ref = H.hist.find(p => t - p.t <= 130) || H.hist[0], dt = (t - ref.t) / 1000; if (dt < 0.03) return;
-    const up = -(y - ref.y) / dt, sx = (x - ref.x) / dt;
-    if (!H.push) {
-      if (up > 1.0 && t > H.cd) { const low = H.hist.filter(p => t - p.t < 350).reduce((m, p) => (p.y > m.y ? p : m), ref); H.push = { t0: low.t, x0: low.x, y0: low.y, peak: up, px: sx }; }
-    } else {
-      if (up > H.push.peak) { H.push.peak = up; H.push.px = sx; }
-      if (up < H.push.peak * 0.35 || H.push.y0 - y > 0.5 || t - H.push.t0 > 450) hpHandRelease(t);
+    if (!lm) { if (H.ph === 'push') hpHandRelease(t, 0); else if (H.ph === 'follow') hpHandFire(t, 0); if (t - H.seen > 400) { H.ph = 'idle'; H.set = null; } if (t - H.seen > 600) H.st = 'look'; return; }
+    const f = hpFeat(lm, asp); H.seen = t; H.st = 'ok'; H.x = f.x; H.y = f.y; H.s = f.s; H.lm = f.P;
+    H.hist.push({ t, x: f.x, y: f.y, s: f.s }); while (H.hist.length && t - H.hist[0].t > 700) H.hist.shift();
+    const ref = H.hist.find(p => t - p.t <= 130) || H.hist[0], dt = (t - ref.t) / 1000, ok = dt >= 0.03;
+    const sp = ok ? (ref.y - f.y) / dt + HP.GROW * (f.s - ref.s) / dt : 0; // 往上 + 往镜头（手变大）
+    if (H.ph === 'follow') { if (hpFlick(H, f)) hpHandFire(t, 1); return; }
+    if (H.ph === 'push') {
+      const p = H.push; p.last = f; if (sp > p.peak) p.peak = sp;
+      if (t - p.t0 > 80 && hpFlick(H, f)) return hpHandRelease(t, 1);
+      if (sp < p.peak * 0.35 || p.y0 - f.y > 0.5 || t - p.t0 > 500) hpHandRelease(t, 0);
+      return;
     }
+    if (t < H.cd) { H.ph = 'idle'; H.set = null; return; } // 刚投完
+    // 手停住（视窗照认手的速度调：慢的手机一秒只认 7–10 次）
+    const n = H.hist.length, iv = n > 1 ? (t - H.hist[Math.max(0, n - 4)].t) / Math.min(3, n - 1) : 40, win = Math.min(350, Math.max(120, iv * 2.2));
+    const w = H.hist.filter(p => t - p.t <= win), still = w.length >= 2 && t - w[0].t >= win * 0.6 && w.every(p => Math.hypot(p.x - f.x, p.y - f.y) < 0.04);
+    if (still) { if (H.ph !== 'set') { H.ph = 'set'; H.setT = t; } H.set = { t, x: f.x, y: f.y, s: f.s, dirY: f.dirY, L: f.L }; return; }
+    if (H.ph === 'set' && sp > HP.PUSH0) { const s0 = H.set; H.ph = 'push'; H.push = { t0: t, x0: s0.x, y0: s0.y, s0: s0.s, peak: sp, last: f }; }
   }
-  function hpHandRelease(t) {
-    const H = hp.hand, p = H.push; H.push = null; if (!p) return;
-    const last = H.hist[H.hist.length - 1] || p, du = p.y0 - last.y, dx = last.x - p.x0;
-    if (du < 0.1) return; // 太短，当作没投
-    H.cd = t + HP.CD; const r = p.peak / HP.HAND, a = Math.atan2(dx, du) * 180 / Math.PI * 1.1;
-    H.lastShot = { r, a, t }; hpShoot(r, a, 'hand');
+  function hpHandRelease(t, flick) {
+    const H = hp.hand, p = H.push; H.push = null; if (!p) { H.ph = 'idle'; return; }
+    const l = p.last, du = (p.y0 - l.y) + HP.GROW * (l.s - p.s0), dx = l.x - p.x0;
+    if (du < 0.1) { H.ph = 'idle'; return; } // 太短，当作没投
+    H.fol = { t, r: p.peak / HP.HAND, a: Math.atan2(dx, du) * 180 / Math.PI * 1.1 }; H.ph = 'follow';
+    if (flick) hpHandFire(t, 1);
+  }
+  function hpHandFire(t, flick) {
+    const H = hp.hand, f = H.fol; H.fol = null; H.ph = 'idle'; H.set = null; if (!f) return;
+    H.cd = t + HP.CD; H.lastShot = { r: f.r, a: f.a, t, flick: !!flick }; hpShoot(f.r, f.a, 'hand', !!flick);
   }
   // ── 每一格 ──
   function hpFrame() {
     const G = S && S.phase === 'play' && S.game === 'hoop' && S.g; if (!G || !hp) return;
     const now = performance.now(), dt = Math.min(0.05, (now - hp.last) / 1000); hp.last = now;
     const el = hpEl(G), hx = hpHoopX(Math.max(0, el)), run = el >= 0 && el < HP.TIME && G.ph === 'play';
-    if (G.ids.includes(me.id) && G.ph === 'play') hpDetect(now);
+    if (G.ids.includes(me.id) && G.ph === 'play') { hpDetect(now); const Hd = hp.hand; if (Hd.ph === 'follow' && Hd.fol && now - Hd.fol.t > HP.FOLLOW) hpHandFire(now, 0); }
     const n = Math.max(1, Math.round(dt * 240));
     for (const b of hp.balls) for (let i = 0; i < n; i++) {
       const h = hpPhys(b, hx, dt / n);
@@ -12456,14 +12477,56 @@ self.onmessage = async e => {
     items.push({ z: HP.HZ + HP.RR * 0.6, f: () => { drawNet(true); drawRim(true); } });
     for (const b of hp.balls) {
       const s = P(b.x, 0.002, b.z); items.push({ z: -9, f: () => { ctx.fillStyle = `rgba(0,0,0,${Math.max(0.08, 0.35 - b.y * 0.07)})`; ctx.beginPath(); ctx.ellipse(s.x, s.y, HP.BR * s.k * (1 + b.y * 0.15), HP.BR * s.k * 0.35, 0, 0, 7); ctx.fill(); } });
-      items.push({ z: b.z, f: () => hpBallDraw(ctx, P(b.x, b.y, b.z), b.rot, HP.BR) });
+      const fr = b.from && b.t < 0.2 ? b.from : null; // 刚出手：球从手上飞向真的位置
+      items.push({ z: fr ? 99 : b.z, f: () => { const q = P(b.x, b.y, b.z); if (fr) { const e = b.t / 0.2, r = fr.r + (HP.BR * q.k - fr.r) * e; hpBallDraw(ctx, { x: fr.x + (q.x - fr.x) * e, y: fr.y + (q.y - fr.y) * e, k: r / HP.BR }, b.rot, HP.BR); } else hpBallDraw(ctx, q, b.rot, HP.BR); } });
     }
     const ready = G.ids.includes(me.id) && G.ph === 'play' && el >= 0 && el < HP.TIME && now >= hp.ready;
-    if (ready) { const p = P(HP.SX, HP.SY + Math.sin(now / 260) * 0.02, HP.SZ); items.push({ z: HP.SZ, f: () => hpBallDraw(ctx, p, 0, HP.BR) }); }
     items.sort((a, b) => a.z - b.z).forEach(i => i.f());
+    if (G.ids.includes(me.id) && G.ph === 'play' && el < HP.TIME + 1) hpArm(ctx, W, H, now, ready);
     // 进球闪一下
     if (hp.net && now - hp.net < 260) { ctx.fillStyle = `rgba(255,230,120,${0.25 * (1 - (now - hp.net) / 260)})`; ctx.fillRect(0, 0, W, H); }
     hpHud(ctx, G, el, W, H, P, hx, ready);
+  }
+  // 第一人称的手：拿着球；认到手就跟着你的手动，出手后手腕压下去（gooseneck）。没镜头 / 滑手指也有一样的动作。
+  function hpArm(ctx, W, H, now, ready) {
+    const Hd = hp.hand, trk = Hd.st === 'ok' && Hd.x != null && now - Hd.seen < 500, since = now - hp.shotT, goose = Hd.ph === 'follow' || since < 650;
+    let tx, ty, k;
+    if (trk) { tx = W * (0.15 + 0.7 * Hd.x); ty = H * Math.min(0.95, Math.max(0.42, 0.52 + 0.8 * (Hd.y - 0.3))); k = Math.min(1.4, Math.max(0.75, (Hd.s || 0.22) / 0.22)); if (goose) ty -= H * 0.04; }
+    else { const e = since < 650 ? Math.min(1, since / 140) : 0; tx = W * 0.56; ty = H * (0.86 - 0.3 * e); k = 1 + 0.1 * e; }
+    const A = hp.arm || (hp.arm = { x: tx, y: ty, k }), q = trk ? 0.45 : 0.32; A.x += (tx - A.x) * q; A.y += (ty - A.y) * q; A.k += (k - A.k) * q;
+    const R = Math.min(W, H * 0.6) * 0.085 * A.k, x = A.x, y = A.y, br = R * 1.55, bx = x, by = y - R * 1.3, hold = ready && !goose;
+    hp.armBall = { x: bx, y: by, r: br };
+    const SK = '#e9b48c', SD = '#a86b40', st = (pts, lw, c) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+    const limb = (pts, lw) => { st(pts, lw * 1.18, SD); st(pts, lw, SK); };
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // 投篮的手（右手）：肩膀在画面外右下，手肘往右下
+    const wx = x + R * 0.1, wy = y + R * (goose ? 0.55 : 0.8), sx = W * 0.9, sy = H + R * 2.4, ex = (wx + sx) / 2 + R * 1.5, ey = (wy + sy) / 2 + R * 0.5;
+    limb([[sx, sy], [ex, ey], [wx, wy]], R * 1.05);
+    ctx.fillStyle = '#f76707'; ctx.beginPath(); ctx.arc(sx, sy, R * 1.9, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = R * 0.18; ctx.beginPath(); ctx.arc(sx, sy, R * 1.75, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
+    // 扶球的手（左手）
+    const gx = bx - br * 0.95, gy = by + br * 0.1;
+    if (hold) { limb([[W * 0.08, H + R * 2.4], [gx - R * 1.3, (gy + H) / 2 + R * 1.2], [gx - R * 0.05, gy + R * 0.75]], R * 0.95); ctx.fillStyle = '#f76707'; ctx.beginPath(); ctx.arc(W * 0.08, H + R * 2.4, R * 1.8, 0, 7); ctx.fill(); }
+    if (hold) hpBallDraw(ctx, { x: bx, y: by + Math.sin(now / 300) * R * 0.03, k: br / HP.BR }, 0, HP.BR);
+    const palm = (cx, cy, rx, ry) => { ctx.fillStyle = SD; ctx.beginPath(); ctx.ellipse(cx, cy, rx + R * 0.07, ry + R * 0.07, 0, 0, 7); ctx.fill(); ctx.fillStyle = SK; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill(); };
+    const fw = R * 0.3;
+    if (!goose) { // 手背 + 手指张开托着球
+      [[-0.5, 0.6], [-0.17, 0.72], [0.17, 0.68], [0.5, 0.55]].forEach(([o, l]) => limb([[x + o * R, y - R * 0.35], [x + o * R * 1.45, y - R * 0.35 - l * R]], fw));
+      limb([[x - R * 0.55, y + R * 0.1], [x - R * 1.05, y - R * 0.3]], fw * 1.1);
+      palm(x, y, R * 0.7, R * 0.62);
+      ctx.strokeStyle = 'rgba(120,70,40,.45)'; ctx.lineWidth = R * 0.06; [-0.5, -0.17, 0.17, 0.5].forEach(o => { ctx.beginPath(); ctx.arc(x + o * R, y - R * 0.38, R * 0.1, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }); // 指节
+    } else { // 压腕：手背往前弯，手指垂下来
+      palm(x, y - R * 0.05, R * 0.72, R * 0.62);
+      [-0.45, -0.15, 0.15, 0.45].forEach((o, i) => { const fx0 = x + o * R, fy0 = y - R * 0.5; const cv = () => { ctx.beginPath(); ctx.moveTo(fx0, fy0); ctx.quadraticCurveTo(fx0 + o * R * 0.3, fy0 - R * 0.75, fx0 + o * R * 0.2 + R * 0.12, fy0 - R * (0.18 + (i === 1 || i === 2 ? 0 : 0.1))); ctx.stroke(); }; ctx.strokeStyle = SD; ctx.lineWidth = fw * 1.18; cv(); ctx.strokeStyle = SK; ctx.lineWidth = fw; cv(); });
+      limb([[x - R * 0.55, y + R * 0.05], [x - R * 0.85, y - R * 0.35]], fw * 1.05);
+      const fl = Hd.lastShot && now - Hd.lastShot.t < 900 ? Hd.lastShot.flick : 0;
+      if (since < 650 && fl) { ctx.globalAlpha = 1 - since / 650; ctx.font = `${Math.round(R * 0.9)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('✨', x + R * 1.1, y - R * 1.3); ctx.globalAlpha = 1; }
+    }
+    if (hold) { // 左手贴在球左边
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(0.18); // 手掌贴球侧边，手指往上、稍微包着球
+      [[-0.28, 0.62], [-0.05, 0.72], [0.18, 0.68], [0.38, 0.55]].forEach(([o, l]) => { ctx.strokeStyle = SD; ctx.lineWidth = fw * 1.1; const cv = () => { ctx.beginPath(); ctx.moveTo(o * R * 0.6, -R * 0.45); ctx.quadraticCurveTo(o * R * 0.6 - R * 0.05, -R * (0.45 + l * 0.7), o * R * 0.6 + R * 0.25, -R * (0.45 + l)); ctx.stroke(); }; cv(); ctx.strokeStyle = SK; ctx.lineWidth = fw * 0.92; cv(); });
+      palm(0, 0, R * 0.38, R * 0.6); ctx.restore();
+    }
+    ctx.restore();
   }
   function hpBoard(ctx, P, hx) {
     const q = (x, y) => P(hx + x, y, HP.BZ), poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach(([x, y], i) => { const p = q(x, y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
@@ -12495,18 +12558,27 @@ self.onmessage = async e => {
     if (el >= HP.MOVE_AT && el < HP.TIME && el < HP.MOVE_AT + 2.5) { ctx.textAlign = 'center'; ctx.font = '900 20px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText('⚠️ 篮框开始动了！', W / 2, 70); }
     // 镜头小画面 + 认手
     if (hp.video && hp.video.readyState >= 2 && hp.video.videoWidth) {
-      const vw = 84, vh = 63, vx = 10, vy = 10, v = hp.video;
+      const vw = 100, vh = 75, vx = 10, vy = 10, v = hp.video;
       ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
-      ctx.strokeStyle = hp.hand.push ? '#ff922b' : hp.hand.st === 'ok' ? '#2ecc71' : '#f6c344'; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
-      if (hp.hand.st === 'ok' && hp.hand.x != null) { ctx.fillStyle = '#2ecc71'; ctx.beginPath(); ctx.arc(vx + hp.hand.x * vw, vy + hp.hand.y * vh, 5, 0, 7); ctx.fill(); }
+      const ph = hp.hand.ph, col = ph === 'push' || ph === 'follow' ? '#ff922b' : ph === 'set' ? '#4dabf7' : hp.hand.st === 'ok' ? '#2ecc71' : '#f6c344';
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
+      const L = hp.hand.lm; if (hp.hand.st === 'ok' && L) { // 整只手的骨架
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); for (const [i, j] of HP_CONN) { ctx.moveTo(vx + L[i].x * vw, vy + L[i].y * vh); ctx.lineTo(vx + L[j].x * vw, vy + L[j].y * vh); } ctx.stroke();
+        ctx.fillStyle = '#fff'; for (const i of [4, 8, 12, 16, 20]) { ctx.beginPath(); ctx.arc(vx + L[i].x * vw, vy + L[i].y * vh, 2, 0, 7); ctx.fill(); } ctx.lineCap = 'butt';
+      }
     }
     if (inG && G.ph === 'play' && el < HP.TIME) {
       const hs = { ok: '✋ 认到手', look: '✋ 手举到镜头前', load: '⏳ 载入认手…', cam: '📷 等镜头…', nocam: '📷 没有镜头', nohand: '📷 认不了手' }[hp.hand.st] || '', handOk = hp.hand.st === 'ok' || hp.hand.st === 'look';
       ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5; ctx.fillStyle = '#fff';
-      if (hs && hp.video) { ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillText(hs, 10, 86); }
-      ctx.textAlign = 'center'; ctx.font = '800 15px sans-serif'; ctx.fillText(handOk ? '✋ 手往上一推 = 投篮（手指往上滑也可以）' : '👆 手指往上滑 = 投篮', W / 2, H - 18);
+      if (hs && hp.video) { ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillText(hs, 10, 98); }
       ctx.shadowBlur = 0;
-      if (ready && hp.my.shots === 0 && el >= 0) { const p = P(HP.SX, HP.SY, HP.SZ), t = (now / 900) % 1; ctx.globalAlpha = 1 - t; ctx.font = '34px sans-serif'; ctx.fillText('👆', p.x + 30, p.y + 30 - t * 120); ctx.globalAlpha = 1; }
+      if (handOk) { // 三步：举起来停一下 → 往上推 → 手腕压
+        const ph = hp.hand.ph, cur = hp.hand.st !== 'ok' ? -1 : ph === 'set' ? 1 : ph === 'push' || ph === 'follow' ? 2 : 0, steps = ['✋ 举手停一下', '⬆️ 往上推', '👌 手腕往下压'], bw = Math.min(118, (W - 24) / 3 - 4);
+        ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
+        steps.forEach((t, i) => { const cx = W / 2 + (i - 1) * (bw + 6), on = i === cur; ctx.fillStyle = on ? (i === 2 ? '#ff922b' : i === 1 ? '#4dabf7' : '#2ecc71') : 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - bw / 2, H - 38, bw, 28, 14); else ctx.rect(cx - bw / 2, H - 38, bw, 28); ctx.fill(); ctx.fillStyle = on ? '#111' : '#fff'; ctx.fillText(t, cx, H - 24); });
+        if (hp.my.shots === 0) { ctx.font = '800 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5; ctx.fillText('像真的投篮：举起来、推出去、手腕压下', W / 2, H - 50); ctx.shadowBlur = 0; }
+      } else { ctx.textAlign = 'center'; ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5; ctx.fillText('👆 手指往上滑 = 投篮', W / 2, H - 18); ctx.shadowBlur = 0; }
+      if (ready && hp.my.shots === 0 && el >= 0 && !handOk && hp.armBall) { const p = hp.armBall, t = (now / 900) % 1; ctx.globalAlpha = 1 - t; ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👆', p.x + 30, p.y + 30 - t * 120); ctx.globalAlpha = 1; }
     }
     // 浮起来的字
     hp.pops = hp.pops.filter(q => now - q.at < 1400);
@@ -12529,8 +12601,8 @@ self.onmessage = async e => {
     };
   }
   GAMES.hoop = {
-    icon: '🏀', name: '手势投篮', sub: '对着镜头做投篮动作，球飞出去', tags: ['动作', '派对'], color: '#f76707', min: 1, max: 12, chips: false, full: true, fresh: 3,
-    how: '每个人对着自己的篮框投，60 秒内分数最高的赢。开前置镜头，把手举到镜头前，像投篮一样往上一推，球就照你手的方向和速度飞出去；没有镜头就用手指往上滑。太大力、太小力、偏左偏右都不会进。进球 2 分，空心再 +1，连进 3 球起每球再 +1 🔥。最后 20 秒篮框会左右动！大家的分数一直在下面看得到。',
+    icon: '🏀', name: '手势投篮', sub: '对着镜头做真的投篮动作', tags: ['动作', '派对'], color: '#f76707', min: 1, max: 12, chips: false, full: true, fresh: 3,
+    how: '每个人对着自己的篮框投，60 秒内分数最高的赢。开前置镜头，像真的投篮一样：手举起来停一下 → 往上推出去 → 手腕往下压。推的速度 = 力，往哪边推 = 方向；有压手腕会比较准。没有镜头就用手指往上滑。太大力、太小力、偏左偏右都不会进。进球 2 分，空心再 +1，连进 3 球起每球再 +1 🔥。最后 20 秒篮框会左右动！大家的分数一直在下面看得到。',
     settings() { return '<p class="hint">第一次要下载认手的模型（约 8MB），等几秒；认不到手也可以手指往上滑。手机立起来放远一点，让镜头看到你的手。一个人也可以玩（电脑陪你比）。</p>'; },
     start(st, ids) {
       ids = ids.slice(); let k = 0;
