@@ -10,3 +10,5 @@
 .ft-pad .cm-k:active{background:#3d566e;transform:translateY(1px)}
 .ft-pad .cm-cam{font-size:12px}
 .erow .cm-kn{margin-left:auto;font-weight:800;opacity:.85}
+.mic-tap{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:92vw;padding:14px 20px;border:none;border-radius:999px;background:#2ecc71;color:#08130c;font:900 16px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);animation:micPulse 1.2s ease-in-out infinite}
+@keyframes micPulse{50%{transform:translateX(-50%) scale(1.05)}}
