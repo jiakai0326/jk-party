@@ -93,18 +93,20 @@ const shotOf = c => c.ev(() => { const s = window.__party.x('pq').shot; return s
     const wk = await v.ev(async () => {
       const pq = window.__party.x('pq'), fr = []; let last = performance.now();
       await new Promise(res => { let n = 0; const f = () => { const t = performance.now(); fr.push(t - last); last = t; if (++n < 90) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
-      fr.sort((a, b) => a - b); return { worker: !!pq.wk, detMs: Math.round(pq.detMs || 0), p90: Math.round(fr[Math.floor(fr.length * 0.9)]) };
+      fr.sort((a, b) => a - b); return { mode: pq.hl && pq.hl.mode, p90: Math.round(fr[Math.floor(fr.length * 0.9)]) };
     });
-    console.log('mediapipe loaded', hs === 'look' || hs === 'ok', 'status', hs, 'in worker', wk.worker, 'detect ms (worker)', wk.detMs, 'frame p90 ms', wk.p90, 'smooth', wk.p90 < 40);
-    // 真的手的照片丢进认手线程：认得到 → 手的状态变 ok
+    console.log('mediapipe loaded', hs === 'look' || hs === 'ok', 'status', hs, 'mode', wk.mode, 'in worker', wk.mode === 'worker', 'frame p90 ms', wk.p90, 'smooth', wk.p90 < 40);
+    // 真的手的照片 → 画进 canvas → 变成「镜头」影片换给乒乓：整条路（抄画面 → 后台认 → pqHand）认得到手
     const hand = await v.ev(async () => {
       try {
         const X = window.__party.x, pq = X('pq'), img = new Image(); img.crossOrigin = 'anonymous'; img.src = 'https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg';
-        await img.decode(); const bm = await createImageBitmap(img);
-        for (let i = 0; i < 100 && pq.wkBusy; i++) await new Promise(r => setTimeout(r, 30));
-        pq.wkBusy = performance.now(); pq.wk.postMessage({ f: bm, t: performance.now() }, [bm]);
-        for (let i = 0; i < 100 && pq.hand.st !== 'ok'; i++) await new Promise(r => setTimeout(r, 30));
-        return { st: pq.hand.st, x: pq.hand.rx };
+        await img.decode(); const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * img.height / img.width); const x = c.getContext('2d');
+        const paint = () => x.drawImage(img, 0, 0, c.width, c.height); paint(); const iv = setInterval(paint, 50);
+        const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.srcObject = c.captureStream(20); await vd.play();
+        for (let i = 0; i < 50 && !vd.videoWidth; i++) await new Promise(r => setTimeout(r, 50));
+        pq.video = vd; pq.hand.seen = 0;
+        for (let i = 0; i < 300 && pq.hand.st !== 'ok'; i++) await new Promise(r => setTimeout(r, 50));
+        clearInterval(iv); return { st: pq.hand.st, x: pq.hand.rx };
       } catch (e) { return { skip: String(e) }; }
     });
     console.log('worker finds a real hand', hand.skip ? 'skip ' + hand.skip : hand.st === 'ok' && hand.x > 0 && hand.x < 1, JSON.stringify(hand));

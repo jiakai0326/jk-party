@@ -22,9 +22,30 @@
 - **Fix:** 开麦时 `window.__jkRec = true`，unlock 改设 `auto`；关麦设回 `playback`。还是报错就换 `play-and-record` 再试一次。
 - **Do not:** 改 unlock 时把 `__jkRec` 判断拿掉。
 
+### 手势游戏共用认手（2026-12-15）
+- 乒乓 / 投篮 / 射箭都用 `g_pong.js` 的 `pqLoadVision()`；改名或改返回值三个都会坏。`pqStop` 不关模型（下一局直接用）。
+- 门槛都是电脑假镜头估的，没有真手机试过。
+- 认手在后台线程（Web Worker，`PQ_WORKER` 字串）跑，2026-12-15 加：放主线程时一次认手几十～几百毫秒，画面会掉到 4 fps（他说乒乓很卡）。
+  - Worker 默认用 **CPU**：用 GPU 会跟射箭 / 头顶号码的 three.js 抢显卡，测出来射箭 p95 380ms。`window.__visionGpu = true` 才试 GPU。
+  - Worker 起不来（旧浏览器）会退回主线程认（会卡）；`window.__noVisionWorker = true` 强制主线程（量帧率用）。
+  - 后台模式的 `detectForVideo` 回传「上一次认好的结果」或 null（还没好），结果带 `.t` = 那格画面的时间；三个游戏的 detect 都要先 `if (!r) return; if (r.t) now = r.t;`。
+- MediaPipe 在 worker 里会把「INFO: Created TensorFlow Lite XNNPACK delegate」打成 console.error，test/lib.js 已经过滤。
+- 测试偶尔慢：同时开很多浏览器时 t_new4 rocket、t_pong「电脑的板会动」会假失败，单独重跑会过。
+
+### 🔢 头顶号码
+- 地上道具（2026-12-15）：房主放在 g.items（最多 6 个，6 秒补一个）、谁捡到记 g.picks（最后 10 笔，每部手机自己套用自己捡的，靠 hm.pickK 不重复）、面具 g.mask[id] = 到期 Date.now()。🔭 望远镜要捡到才可以放大（25 秒）。`hm.botsOff` 只给测试用。
+- 号码牌是 three.js 平面，只画正面（FrontSide）：从背后本来就看不到，不要改成 DoubleSide。
+- 电脑判「看得到」用 `hmCanRead`（正面 + 视野 + 没墙 + 没烟），跟画面不一定 100% 一样（树冠不挡、矮树丛不挡）。
+- 📷 拍照在 render 之后同一格 `toDataURL`，不用 preserveDrawingBuffer；改渲染顺序会拍到黑图。
+- 开不了 WebGL 只有字，没有 2D 版。
+
 ### 🏓 手挥大乒乓认手
 - MediaPipe 从 jsDelivr（tasks-vision 0.10.14）+ storage.googleapis.com 载入，模型约 8MB；测试默认挡住（lib.js `o.vision` 才载）。
 - 只在电脑 headless（CPU）载入成功过，真手机认手顺不顺还没测。认不到就手指拖。
+- 网络（2026-12-16 v0.9.0）：不是房主的人挥到，自己画面先把球打回去（shot.pend），房主的 ps 到了再对一下。落点 / 球速用 `pqAim` / `pqT` / `pqA` 算，房主和大家算法一样（ps 带 r = rally），所以不会跳。**Do not** 在房主那边加随机落点，会对不上。
+- 换球 / 对时间用 `pqSetShot` / `pqRetime`：差多少记在 pq.blend，200ms 收回，球不瞬移。别人的球过了挥拍线画面会放慢（`pqUD`），在等网络。
+- 挥拍：看最近 60ms（PQ.LB），上膛 60ms（PQ.ARM）；时机用手最快那一下的时间（arm.tp）算，不是认出来的时间。
+- 镜头小画面是 DOM 的 `<video>`（`pqVidBox`），不是每格画进 canvas；字用黑边（`say`）不用 shadowBlur（手机很贵）。
 
 ### 镜头大逃杀 3D（2026-12-15）
 - three.js 用 `three@0.158.0/build/three.min.js`（UMD，`window.THREE`）。**Do not** 升到 0.160 以上：那之后没有 three.min.js，载不到就只剩 2D。
@@ -66,3 +87,9 @@
 ### 2026-12 — 天台大乱斗：别人半透明、电脑定住
 - **Fixed by:** 12 月 v5，加了打中停顿 / 震动 / 闪红
 - **Regression guard:** `test/t_brawl.js`
+
+## 🏀 投篮动作（2026-12-15 改）
+- 认手改成整只手 21 点（`hpHandLm`），不是只看手掌一点。三段：set（手停住，视窗照认手速度 120–350ms 自动调）→ push（往上 + 2.5×手变大的速度 > 1.0 开始，peak/1.9 = 力）→ follow（260ms 内手指方向变朝下 / 变短 = 压腕，压了偏差 ×0.6）。
+- **没先停一下就往上推不会投**（他要真的投篮动作）。真手机如果常常不出手，先看 set 的 0.04 位移门槛、PUSH0 1.0。
+- 测试用 `hpHandLm(t, landmarks, 4/3)` 灌假的手（t_hoop.js 的 `mk`）；`hpHandIn` 已经删掉。
+- 第一人称手臂在 `hpArm`（纯 canvas 画）；球出手 0.2 秒内从手上的位置补间到真的物理位置（`b.from`）。

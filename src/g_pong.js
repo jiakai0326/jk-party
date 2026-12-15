@@ -55,58 +55,68 @@
     return pq;
   }
   // ── 镜头 + 认手 ──
-  let pqVision = null;
-  function pqLoadVision() { // MediaPipe tasks-vision（约 8MB 模型，第一次比较久）；别的游戏也用这个
-    if (!pqVision) pqVision = (async () => {
-      const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-      const mod = await import(base + '/vision_bundle.mjs');
-      const fs = await mod.FilesetResolver.forVisionTasks(base + '/wasm');
-      const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 1 });
-      try { return await mk('GPU'); } catch { return await mk('CPU'); }
-    })().catch(e => { pqVision = null; throw e; });
-    return pqVision;
-  }
-  // 认手放到另一条线程（Worker）：手机认一次手要十几到几十 ms，放在主线程每认一次画面就停一下（挥得快认丢了更慢）。
-  // 主线程只把镜头那一格抄一份传过去、收回手在哪。Worker 开不了 / 出错才退回 pqLoadVision（主线程认）。
-  const PQ_MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', PQ_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  // MediaPipe 在 module worker 里会用 importScripts 载 wasm 的 js（module worker 不给用）→ 换成同步载 + eval
-  const PQ_WSRC = `self.importScripts = (...us) => { for (const u of us) { const x = new XMLHttpRequest(); x.open('GET', String(u), false); x.send(); if (x.status >= 400) throw Error('load ' + x.status); (0, eval)(x.responseText); } };
-let hl = null;
+  // 认手放在后台线程（Web Worker）：detect 一次要几十毫秒，放在画面同一个线程会掉帧（2026-12-15 他说乒乓卡）。
+  // pqLoadVision() 回传一个 { detectForVideo(video, now) } ：后台模式下回传「上一次认好的结果」（没有新的就 null），
+  // 同时把这一格画面送去认；结果带 .t = 那一格的时间。Worker 起不来就退回原本在主线程认（一样的接口，每次都有结果）。
+  // 乒乓 / 投篮 / 射箭都用这个，不要改名。
+  const PQ_VB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', PQ_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const PQ_WORKER = `let hl = null;
 self.onmessage = async e => {
   const m = e.data;
   if (m.init) {
     try {
-      const mod = await import(m.base + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(m.base + '/wasm');
-      const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: m.model, delegate }, runningMode: 'VIDEO', numHands: 1 });
-      try { hl = await mk('GPU'); } catch (err) { hl = await mk('CPU'); }
-      postMessage({ ready: 1 });
+      const code = await (await fetch(m.base + '/vision_bundle.cjs')).text(), module = { exports: {} };
+      (new Function('exports', 'module', code))(module.exports, module);
+      const V = module.exports, fs = await V.FilesetResolver.forVisionTasks(m.base + '/wasm');
+      const mk = d => V.HandLandmarker.createFromOptions(fs, Object.assign({ baseOptions: { modelAssetPath: m.model, delegate: d }, runningMode: 'VIDEO', numHands: 1 }, d === 'GPU' && typeof OffscreenCanvas !== 'undefined' ? { canvas: new OffscreenCanvas(1, 1) } : {}));
+      let gpu = 0; if (m.gpu) { try { hl = await mk('GPU'); gpu = 1; } catch (_) {} } if (!hl) hl = await mk('CPU'); // 默认 CPU：GPU 会跟 3D 画面抢，射箭会卡
+      postMessage({ ready: 1, gpu });
     } catch (err) { postMessage({ fail: String((err && err.message) || err) }); }
-  } else if (m.f) {
-    let p = null, ms = 0; const t0 = performance.now();
-    try { const r = hl.detectForVideo(m.f, m.t), a = r && r.landmarks && r.landmarks[0]; if (a && a[9]) p = [a[9].x, a[9].y]; } catch (err) {}
-    ms = performance.now() - t0; try { m.f.close(); } catch (err) {}
-    postMessage({ t: m.t, p, ms });
+    return;
   }
+  let lm = [];
+  try { const r = hl.detectForVideo(m.img, m.t); lm = (r && r.landmarks || []).map(h => h.map(p => ({ x: p.x, y: p.y, z: p.z }))); } catch (_) {}
+  try { m.img.close && m.img.close(); } catch (_) {}
+  postMessage({ t: m.t, lm });
 };`;
-  let pqWk = null, pqWkBad = false;
-  function pqWorker() { // 整页只开一条，下一局直接用
-    if (!pqWk) pqWk = new Promise((ok, no) => {
-      let w; try { w = new Worker(URL.createObjectURL(new Blob([PQ_WSRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { return no(e); }
-      const end = e => { clearTimeout(tm); w.terminate(); no(e); }, tm = setTimeout(() => end(Error('timeout')), 60000);
-      w.onmessage = e => { if (e.data && e.data.ready) { clearTimeout(tm); w.onmessage = null; w.onerror = () => { pqWkBad = true; pqWk = null; if (pq && pq.wk === w) pqUseMain(); }; ok(w); } else if (e.data && e.data.fail) end(Error(e.data.fail)); };
-      w.onerror = e => end(e);
-      w.postMessage({ init: 1, base: PQ_MP, model: PQ_MODEL });
-    }).catch(e => { pqWk = null; pqWkBad = true; throw e; });
-    return pqWk;
+  let pqVision = null;
+  function pqLoadVision() {
+    if (!pqVision) pqVision = pqWorkerVision().catch(() => pqMainVision()).catch(e => { pqVision = null; throw e; });
+    return pqVision;
   }
-  function pqUseMain() { // 退回主线程认手
-    if (!pq) return; const k = pq.key; pq.wk = null; pq.wkBusy = 0;
-    pqLoadVision().then(hl => { if (pq && pq.key === k && pq.video) { pq.hl = hl; if (pq.hand.st === 'load') pq.hand.st = 'look'; } }, () => { if (pq && pq.key === k) pq.hand.st = 'nohand'; });
+  async function pqMainVision() { // 退路：主线程认（会卡一点）
+    const mod = await import(PQ_VB + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(PQ_VB + '/wasm');
+    const mk = delegate => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: PQ_MODEL, delegate }, runningMode: 'VIDEO', numHands: 1 });
+    let hl; try { hl = await mk('GPU'); } catch { hl = await mk('CPU'); }
+    return { mode: 'main', detectForVideo(v, now) { const r = hl.detectForVideo(v, now); if (r) r.t = now; return r; } };
   }
-  function pqWkMsg(d) {
-    if (!pq || !pq.wk || !d) return; pq.wkBusy = 0; pq.detMs = d.ms;
-    if (d.p) { pqHand(1 - d.p[0], d.p[1], d.t); pq.hand.st = 'ok'; }
-    else if (performance.now() - pq.hand.seen > 600) { pq.hand.st = 'look'; pq.hist = []; }
+  function pqWorkerVision() {
+    return new Promise((ok, no) => {
+      if (typeof Worker === 'undefined' || window.__noVisionWorker) return no(new Error('no worker'));
+      let w; try { w = new Worker(URL.createObjectURL(new Blob([PQ_WORKER], { type: 'text/javascript' }))); } catch (e) { return no(e); }
+      const vs = { mode: 'worker', gpu: 0, busy: 0, last: null, n: 0, cv: null,
+        detectForVideo(v, now) {
+          const out = this.last; this.last = null;
+          if (this.busy && now - this.busy > 2500) this.busy = 0; // 后台卡住就重来
+          if (!this.busy && v && v.readyState >= 2 && v.videoWidth) { this.busy = now; this.grab(v).then(img => w.postMessage({ img, t: now }, [img.data ? img.data.buffer : img])).catch(() => { this.busy = 0; }); }
+          return out;
+        },
+        grab(v) { // 优先 ImageBitmap（不用复制）；不行就画到小 canvas 拿 ImageData
+          if (typeof createImageBitmap === 'function' && !this.noBmp) return createImageBitmap(v).catch(() => { this.noBmp = 1; return this.grab(v); });
+          const c = this.cv || (this.cv = document.createElement('canvas')), W = 256, H = Math.round(256 * v.videoHeight / v.videoWidth) || 192;
+          if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, W, H); return Promise.resolve(x.getImageData(0, 0, W, H));
+        } };
+      const to = setTimeout(() => { try { w.terminate(); } catch {} no(new Error('worker timeout')); }, 45000);
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.ready) { clearTimeout(to); vs.gpu = m.gpu; ok(vs); }
+        else if (m.fail) { clearTimeout(to); try { w.terminate(); } catch {} no(new Error(m.fail)); }
+        else { vs.busy = 0; vs.n++; vs.last = { landmarks: m.lm, t: m.t }; }
+      };
+      w.onerror = e => { clearTimeout(to); try { w.terminate(); } catch {} no(new Error((e && e.message) || 'worker error')); };
+      w.postMessage({ init: 1, base: PQ_VB, model: PQ_MODEL, gpu: !!window.__visionGpu });
+    });
   }
   async function pqCamOn() {
     if (!pq || pq.stream || !pq.camOn) return; const k = pq.key;
@@ -118,12 +128,10 @@ self.onmessage = async e => {
       const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.srcObject = s; v.play().catch(() => {});
       pq.stream = s; pq.video = v; pq.hand.st = 'load'; pqVidBox();
     } catch { if (pq && pq.key === k) pq.hand.st = 'nocam'; return; }
-    let w = null; if (!pqWkBad && typeof Worker === 'function' && typeof createImageBitmap === 'function') try { w = await pqWorker(); } catch {}
-    if (!pq || pq.key !== k || !pq.video) return;
-    if (w) { pq.wk = w; pq.wkBusy = 0; w.onmessage = e => pqWkMsg(e.data); pq.hand.st = 'look'; return; }
-    pqUseMain();
+    try { const hl = await pqLoadVision(); if (!pq || pq.key !== k || !pq.video) return; pq.hl = hl; pq.hand.st = 'look'; }
+    catch { if (pq && pq.key === k) pq.hand.st = 'nohand'; }
   }
-  function pqCamOff() { if (!pq) return; if (pq.stream) pq.stream.getTracks().forEach(t => t.stop()); pq.stream = null; pq.video = null; pq.hl = null; pq.wk = null; pq.hand.st = 'off'; pqVidBox(); }
+  function pqCamOff() { if (!pq) return; if (pq.stream) pq.stream.getTracks().forEach(t => t.stop()); pq.stream = null; pq.video = null; pq.hl = null; pq.hand.st = 'off'; pqVidBox(); }
   // 自己的镜头小画面：放一个真的 <video> 在球台上面（不用每一格画进 canvas）
   function pqVidBox(show = true) {
     if (!pq) return; const cv = $('#pqcv');
@@ -138,19 +146,8 @@ self.onmessage = async e => {
     if (pq.video.paused) pq.video.play().catch(() => {});
   }
   function pqDetect(now) { // 尽量每 33ms 认一次手：手掌中间（第 9 点），镜像过来（你往右，画面上也往右）
-    const v = pq.video; if (!v || v.readyState < 2 || !v.videoWidth || now - pq.detT < 33) return;
-    if (pq.wk) { // 一次只送一格；上一格 3 秒还没回来就当它丢了
-      if (pq.wkBusy && now - pq.wkBusy < 3000) return;
-      pq.detT = now; pq.wkBusy = now; const w = pq.wk;
-      let fc = pq.fc; if (!fc) { fc = pq.fc = document.createElement('canvas'); pq.fcx = fc.getContext('2d'); }
-      const fw = Math.min(320, v.videoWidth), fh = Math.round(fw * v.videoHeight / v.videoWidth); if (fc.width !== fw || fc.height !== fh) { fc.width = fw; fc.height = fh; }
-      try { pq.fcx.drawImage(v, 0, 0, fw, fh); } catch { pq.wkBusy = 0; return; }
-      createImageBitmap(fc).then(f => { if (pq && pq.wk === w) w.postMessage({ f, t: now }, [f]); else f.close(); },
-        () => { if (!pq) return; pq.wkBusy = 0; if ((pq.wkErr = (pq.wkErr || 0) + 1) > 5) pqUseMain(); });
-      return;
-    }
-    if (!pq.hl) return; pq.detT = now;
-    let r; try { r = pq.hl.detectForVideo(v, now); } catch { return; }
+    const v = pq.video; if (!pq.hl || !v || v.readyState < 2 || now - pq.detT < 33) return; pq.detT = now;
+    let r; try { r = pq.hl.detectForVideo(v, now); } catch { return; } if (!r) return; if (r.t) now = r.t; // 后台还没认好就等下一格
     const lm = r && r.landmarks && r.landmarks[0];
     if (lm && lm[9]) { pqHand(1 - lm[9].x, lm[9].y, now); pq.hand.st = 'ok'; }
     else if (now - pq.hand.seen > 600) { pq.hand.st = 'look'; pq.hist = []; }

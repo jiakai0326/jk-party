@@ -7,7 +7,7 @@ exports.client = async (name, o = {}) => {
   await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.request().url().includes('/three@') ? r.fulfill({ path: path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.min.js'), contentType: 'text/javascript' }) : o.peer && r.request().url().includes('peerjs') ? r.continue() : r.abort()); // o.peer：用真的 PeerJS（要上网）测手机直连
   await page.route('**/fonts.g*/**', r => r.abort());
   if (!o.vision) { await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/storage.googleapis.com/**', r => r.abort()); } // 认手的模型很大，测试默认不载（o.vision 才载）
-  page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); });
+  page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|INFO: Created TensorFlow Lite/.test(m.text())) errs.push(name + ': ' + m.text()); });
   page.on('dialog', d => d.accept());
   if (!o.raw) await page.addInitScript(() => { window.__jkTest = 1; }); if (process.env.PROV) await page.addInitScript(() => { window.__jkProv = 1; });
   await page.goto(base + (o.room ? '?room=' + o.room : ''));

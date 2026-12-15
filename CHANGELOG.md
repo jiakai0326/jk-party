@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.9.0 — 2026-12-16 00:33
+- 乒乓修延迟 / 打到那一下掉帧：自己打到马上回球不等房主、换球不跳、挥拍认得更快、画面省力
+- Previous README: `docs/archive/README_2026-12-16_0033.md`
+
+## v0.8.0 — 2026-12-15 23:42
+- 投篮改成真的投篮动作（举手停 → 推 → 压腕）+ 第一人称手拿球；以后做好就直接上线
+- Previous README: `docs/archive/README_2026-12-15_2342.md`
+
+## v0.7.0 — 2026-12-15 22:01
+- 认手搬到后台线程（乒乓/投篮/射箭开镜头不卡）+ 头顶号码地上捡道具
+- Previous README: `docs/archive/README_2026-12-15_2201.md`
+
+## v0.6.0 — 2026-12-15 18:35
+- merge 三个 session：真乒乓（认挥拍力度方向）、手势投篮、手势射箭；105 个游戏
+- Previous README: `docs/archive/README_2026-12-15_1835.md`
+
+## v0.5.0 — 2026-12-15 18:04
+- 第 103 个游戏头顶号码（3D 四位数，道具烟雾 / 望远镜 / 拍照）上线
+- Previous README: `docs/archive/README_2026-12-15_1804.md`
+
 ## v0.4.0 — 2026-12-15 17:36
 - 第 102 个游戏手挥大乒乓（MediaPipe 认手）；修 iPhone 开麦（AudioSession）；修对战分类（还没上线）
 - Previous README: `docs/archive/README_2026-12-15_1736.md`
