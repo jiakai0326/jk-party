@@ -1283,6 +1283,18 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cup-chip{position:fixed;left:50%;transform:translateX(-50%);top:50px;z-index:30;font-size:11px;padding:3px 10px;border-radius:0 0 10px 10px;background:rgba(246,226,168,.92);color:#1a140a;font-weight:800;pointer-events:none;white-space:nowrap}
 .cupbar .pill{font-size:12px;padding:5px 10px}
 .cup-r .av{flex:none}.cup-r span{flex:1 1 auto}
+/* 📸 镜头大逃杀 + 🎤 开麦（2026-12） */
+.ib.mic{position:relative;opacity:.75}
+.ib.mic.on{background:#e8413c;color:#fff;opacity:1;box-shadow:0 0 0 3px rgba(232,65,60,.35)}
+.ib.mic em{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#2ecc71;color:#fff;font:800 10px/16px sans-serif;font-style:normal;text-align:center}
+.cm-pad .ft-joy{flex:0 0 44%}
+.cm-keys{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cm-typed{height:30px;border-radius:10px;background:#111;color:#f6c344;font:900 22px/30px sans-serif;text-align:center;letter-spacing:4px}
+.cm-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ft-pad .cm-k{background:#2c3e50;border-radius:12px;font:900 20px sans-serif;min-height:34px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);touch-action:manipulation}
+.ft-pad .cm-k:active{background:#3d566e;transform:translateY(1px)}
+.ft-pad .cm-cam{font-size:12px}
+.erow .cm-kn{margin-left:auto;font-weight:800;opacity:.85}
 </style>
 </head>
 <body>
@@ -1930,7 +1942,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function fastSend(payload) { try { if (fast.conn && fast.conn.open) fast.conn.send(payload); } catch {} bcast(payload); }
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
-  const NET_BUDGET = 70, POS_T = new Set(['su', 'ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
+  const NET_BUDGET = 70, POS_T = new Set(['fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
   let outQ = [], outAt = 0, outTimer = null;
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
@@ -1966,6 +1978,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       p2p.dial[pid] = Date.now();
       try { p2pWire(p2p.peer.connect(p2pId(pid), { reliable: true, serialization: 'json', metadata: { pid: me.id } }), pid); } catch {}
     }
+    try { micSync(); } catch {} // 开着麦：新来的人也打给他
   }
   async function p2pStart() {
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
@@ -1974,11 +1987,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
       peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2pDial(); });
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (pid) p2pWire(c, pid); });
+      peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
       peer.on('error', () => {});
     } catch {}
   }
-  function p2pStop() { try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.room = ''; p2p.ok = false; }
+  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
     for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } else miss = true; }
@@ -10665,6 +10679,274 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     bind() { const j = $('#rpJ'), c = $('#n4Cv'); const f = e => { e.preventDefault(); this.jump(); }; if (j) j.onpointerdown = f; if (c) c.onpointerdown = f; mot.onShake = () => this.jump(); },
   });
 
+  // ═════════ 📸 镜头大逃杀（2026-12 加）═════════
+  // 大家开前置镜头，自己的脸变成地图上会走的圆头，头上顶一个两位数号码（自己看不到自己的）。
+  // 走近才看得清别人的号码，按他的号码 = 杀掉他；按错要等 2.5 秒。杀了人号码会换。草丛可以躲，圈越来越小，最后活着的赢。
+  // 位置：每个人自己算自己的，广播出去（fm）；电脑由房主算。脸：每隔一下拍一张 64×64 小图广播（fc），手机直连时很快，走服务器时一秒一张。
+  // 杀人：房主判（fk），结果存在 st.g。
+  const CM = { R0: 680, R1: 250, SHRINK_AT: 30, SHRINK: 3.2, SEE: 300, BUSH_SEE: 120, HEAD: 40, SPD: 210, CD: 2500, VIEW: 330 };
+  let cm = null;
+  const cmRng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const cmZone = el => Math.max(CM.R1, CM.R0 - Math.max(0, el - CM.SHRINK_AT) * CM.SHRINK);
+  const cmInBush = p => !!cm && cm.bushes.some(b => Math.hypot(p.x - b.x, p.y - b.y) < b.r - 6);
+  const cmAlive = (G, id) => G.ids.includes(id) && !(G.dead || {})[id];
+  function cmNewNum(g) { const used = new Set(Object.values(g.num || {})); let n; do { n = 10 + Math.floor(Math.random() * 90); } while (used.has(n)); return n; }
+  function cmClamp(p, R) { const d = Math.hypot(p.x, p.y), m = R - CM.HEAD; if (d > m && d > 0) { p.x *= m / d; p.y *= m / d; } }
+  function cmSee(from, id) { // 0 看不到，1 看得到人（号码模糊），2 看得清号码
+    const a = cm.pos[from], b = cm.pos[id]; if (!a || !b) return 0;
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (cmInBush(b) && d > CM.BUSH_SEE) return 0;
+    return d <= CM.SEE ? 2 : 1;
+  }
+  function cmStop() { if (!cm) return; cancelAnimationFrame(cm.raf); window.removeEventListener('keydown', cm.kd); window.removeEventListener('keyup', cm.ku); cmCamOff(); cm = null; }
+  function cmSetup(V) {
+    const g = V.g, key = V.gid + ':' + g.seed; if (cm && cm.key === key) return cm; cmStop();
+    const rnd = cmRng(g.seed), bushes = [];
+    for (let i = 0; i < 300 && bushes.length < 9; i++) {
+      const a = rnd() * Math.PI * 2, rr = 120 + rnd() * 450, b = { x: Math.cos(a) * rr, y: Math.sin(a) * rr, r: 55 + rnd() * 35 };
+      if (bushes.every(o => Math.hypot(o.x - b.x, o.y - b.y) > o.r + b.r + 40)) { b.blobs = Array.from({ length: 6 }, () => [(rnd() - 0.5) * b.r * 1.1, (rnd() - 0.5) * b.r * 1.1, b.r * (0.3 + rnd() * 0.25)]); bushes.push(b); }
+    }
+    cm = { key, canvas: document.createElement('canvas'), pos: {}, my: { joy: null }, keys: {}, face: {}, typed: '', cd: 0, last: performance.now(), sendT: 0, sentK: '', snapT: 0, bots: {}, bushes, video: null, stream: null, camOn: store.get('pg.cam', true) !== false, snapCv: document.createElement('canvas') };
+    const off = rnd() * Math.PI * 2;
+    g.ids.forEach((id, i) => { const a = off + (i / g.ids.length) * Math.PI * 2, x = Math.cos(a) * 430, y = Math.sin(a) * 430; cm.pos[id] = { x, y, tx: x, ty: y }; });
+    const km = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
+    cm.kd = e => { if (km[e.key]) { cm.keys[e.key] = km[e.key]; e.preventDefault(); } else if (/^[0-9]$/.test(e.key)) cmType(e.key); else if (e.key === 'Backspace') cmType('⌫'); };
+    cm.ku = e => { delete cm.keys[e.key]; };
+    window.addEventListener('keydown', cm.kd); window.addEventListener('keyup', cm.ku);
+    const loop = () => { if (!cm || cm.key !== key) return; cmFrame(); cm.raf = requestAnimationFrame(loop); }; cm.raf = requestAnimationFrame(loop);
+    return cm;
+  }
+  // ── 镜头 ──
+  async function cmCamOn() {
+    if (!cm || cm.stream || !cm.camOn) return; const k = cm.key;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cm.camErr = 1; return; }
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 240 }, height: { ideal: 240 } }, audio: false });
+      if (!cm || cm.key !== k || !cm.camOn) { s.getTracks().forEach(t => t.stop()); return; }
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.srcObject = s; v.play().catch(() => {});
+      cm.stream = s; cm.video = v; cm.camErr = 0;
+    } catch { if (cm && cm.key === k) { cm.camErr = 1; fx.toast('没有拿到镜头，先用你的角色头像（浏览器要允许镜头）'); } }
+  }
+  function cmCamOff() { if (!cm) return; if (cm.stream) cm.stream.getTracks().forEach(t => t.stop()); cm.stream = null; if (cm.video) cm.video.srcObject = null; cm.video = null; }
+  function cmSnap() { // 拍一张 64×64 的脸（镜像，跟自拍一样）
+    const v = cm.video; if (!v || v.readyState < 2 || !v.videoWidth) return null;
+    const c = cm.snapCv, Z = 64; c.width = Z; c.height = Z; const x = c.getContext('2d'), w = v.videoWidth, h = v.videoHeight, m = Math.min(w, h);
+    x.save(); x.translate(Z, 0); x.scale(-1, 1); x.drawImage(v, (w - m) / 2, (h - m) / 2, m, m, 0, 0, Z, Z); x.restore();
+    try { return c.toDataURL('image/jpeg', 0.55); } catch { return null; }
+  }
+  // ── 每一格 ──
+  function cmFrame() {
+    const G = S && S.phase === 'play' && S.game === 'cam' && S.g; if (!G || !cm) return;
+    const now = performance.now(), dt = Math.min(0.05, (now - cm.last) / 1000); cm.last = now;
+    const el = fx.t('cam:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', R = cmZone(Math.max(0, el));
+    const p = cm.pos[me.id];
+    if (cmAlive(G, me.id) && p) {
+      let dx = 0, dy = 0; Object.values(cm.keys).forEach(v => { dx += v[0]; dy += v[1]; }); if (cm.my.joy) { dx = cm.my.joy.x; dy = cm.my.joy.y; }
+      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+      if (run) { p.x += dx * CM.SPD * dt; p.y += dy * CM.SPD * dt; cmClamp(p, R); p.tx = p.x; p.ty = p.y; }
+      const k = Math.round(p.x) + ':' + Math.round(p.y); if (k !== cm.sentK || now - cm.sendT > 700) { cm.sentK = k; cm.sendT = now; bcast({ t: 'fm', id: me.id, x: Math.round(p.x), y: Math.round(p.y) }); }
+      if (now - cm.snapT > (p2pAll() ? 160 : 1100)) { cm.snapT = now; const i = cm.camOn ? cmSnap() : null; if (i) bcast({ t: 'fc', id: me.id, i }); }
+    } else if (cm.stream) cmCamOff(); // 死了就关镜头
+    if (role === 'host' && run) cmBots(G, dt, R, now);
+    for (const [id, q] of Object.entries(cm.pos)) if (id !== me.id && !(role === 'host' && isBot(id))) { const a = Math.min(1, dt * 10); q.x += (q.tx - q.x) * a; q.y += (q.ty - q.y) * a; }
+    cmDraw(G, el, R);
+  }
+  function cmBots(G, dt, R, now) { // 电脑：到处走、一半时间去找人；看得清号码之后过 1.6–3.8 秒才按
+    for (const id of G.ids) {
+      if (!isBot(id) || !cmAlive(G, id)) continue;
+      const p = cm.pos[id], b = cm.bots[id] || (cm.bots[id] = { wx: 0, wy: 0, wt: 0, aim: null, at: 0, sent: 0 });
+      const t = G.ids.find(o => o !== id && cmAlive(G, o) && cmSee(id, o) === 2);
+      if (t) { if (b.aim !== t) { b.aim = t; b.at = now + 1600 + Math.random() * 2200; } if (now > b.at) { b.aim = null; camKill(id, t, G.num[t]); } } else b.aim = null;
+      if (now > b.wt || Math.hypot(b.wx - p.x, b.wy - p.y) < 30) {
+        const near = G.ids.filter(o => o !== id && cmAlive(G, o)).map(o => cm.pos[o]).filter(Boolean).sort((a, c) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(c.x - p.x, c.y - p.y))[0];
+        if (near && Math.random() < 0.55) { b.wx = near.x; b.wy = near.y; } else { const a = Math.random() * 7, r = Math.random() * R * 0.8; b.wx = Math.cos(a) * r; b.wy = Math.sin(a) * r; }
+        b.wt = now + 2500 + Math.random() * 2500;
+      }
+      const dx = b.wx - p.x, dy = b.wy - p.y, l = Math.hypot(dx, dy) || 1, sp = CM.SPD * 0.62 * (b.aim ? 0.3 : 1);
+      p.x += (dx / l) * sp * dt; p.y += (dy / l) * sp * dt; cmClamp(p, R); p.tx = p.x; p.ty = p.y;
+      if (now - b.sent > 120) { b.sent = now; bcast({ t: 'fm', id, x: Math.round(p.x), y: Math.round(p.y) }); }
+    }
+  }
+  function camKill(by, to, n) { // 房主判：两个都活着、号码对、离得不远（多给一点，因为位置会慢一点点）
+    const G = S && S.game === 'cam' && S.g; if (!G || G.ph !== 'play' || !cm) return;
+    const a = cm.pos[by], b = cm.pos[to]; if (a && b && Math.hypot(a.x - b.x, a.y - b.y) > CM.SEE * 1.6) return;
+    save(st => {
+      const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.dead = g.dead || {};
+      if (g.dead[by] || g.dead[to] || g.num[to] !== n || !g.ids.includes(by)) return false;
+      g.dead[to] = Object.keys(g.dead).length + 1; g.kills[by] = (g.kills[by] || 0) + 1; g.killer[to] = by; g.num[by] = cmNewNum(g);
+      g.feed = { k: ((g.feed && g.feed.k) || 0) + 1, by, to, n };
+      const alive = g.ids.filter(id => !g.dead[id]);
+      if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); }
+    });
+  }
+  function cmFire(n) {
+    const G = S && S.g; if (!cm || !G || S.game !== 'cam' || G.ph !== 'play' || !cmAlive(G, me.id)) return;
+    if (fx.t('cam:' + G.seed) / 1000 - 3.2 < 0) return;
+    const now = Date.now(); if (now < cm.cd) { fx.toast('⏳ 等一下才可以再按'); return; }
+    const t = G.ids.find(id => id !== me.id && cmAlive(G, id) && G.num[id] === n && cmSee(me.id, id) === 2);
+    if (!t) { cm.cd = now + CM.CD; sfx.err(); fx.vib(80); fx.toast(`❌ 你旁边没有 ${n} 号（等 2.5 秒）`); return; }
+    sfx.boom(); fx.vib(60); cm.shot = { id: t, at: performance.now() };
+    if (role === 'host') camKill(me.id, t, n); else bcast({ t: 'fk', by: me.id, to: t, n });
+  }
+  function cmType(k) {
+    if (!cm) return;
+    if (k === '⌫') cm.typed = cm.typed.slice(0, -1); else if (/^\d$/.test(k)) { cm.typed += k; sfx.tap(); }
+    if (cm.typed.length >= 2) { const n = +cm.typed.slice(0, 2); cm.typed = ''; cmFire(n); }
+    const el = $('#cmTyped'); if (el) el.textContent = cm.typed ? cm.typed + ' _' : '_ _';
+  }
+  // ── 画 ──
+  function cmHead(ctx, id, x, y, r, tag, al, mine) {
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.9, r * 0.9, r * 0.35, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+    const v = mine && cm.video && cm.video.readyState >= 2 && cm.video.videoWidth ? cm.video : null;
+    const im = !v && cm.face[id] && cm.face[id].naturalWidth ? cm.face[id] : null;
+    if (v) { const w = v.videoWidth, h = v.videoHeight, m = Math.min(w, h); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(v, (w - m) / 2, (h - m) / 2, m, m, -r, -r, r * 2, r * 2); }
+    else if (im) ctx.drawImage(im, x - r, y - r, r * 2, r * 2);
+    else { ctx.fillStyle = '#1e272e'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.font = `${Math.round(r * 1.25)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pchar(id) || '🙂', x, y + r * 0.08); }
+    ctx.restore();
+    const fs = Math.max(13, Math.round(r * 0.75)); ctx.font = `900 ${fs}px sans-serif`;
+    const tw = ctx.measureText(tag).width + 14, th = fs + 8, ty = y - r - th - 6;
+    ctx.fillStyle = mine ? '#f6c344' : tag === '?' ? 'rgba(30,30,30,.7)' : '#111'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - tw / 2, ty, tw, th, 8); else ctx.rect(x - tw / 2, ty, tw, th); ctx.fill();
+    ctx.fillStyle = mine ? '#222' : tag === '?' ? '#aaa' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, x, ty + th / 2 + 1);
+    ctx.font = `700 ${Math.max(10, Math.round(r * 0.42))}px sans-serif`; ctx.fillStyle = '#fff'; ctx.textBaseline = 'top'; ctx.fillText(mine ? '你' : pname(id), x, y + r + 5);
+    ctx.restore();
+  }
+  function cmDraw(G, el, R) {
+    const cv = cm.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dead = G.dead || {}, meIn = cmAlive(G, me.id), mp = cm.pos[me.id], follow = meIn && mp;
+    const sc = follow ? Math.min(W, H) / (CM.VIEW * 2) : Math.min(W, H) / (CM.R0 * 2 + 80);
+    const cx = follow ? mp.x : 0, cy = follow ? mp.y : 0, X = x => W / 2 + (x - cx) * sc, Y = y => H / 2 + (y - cy) * sc;
+    ctx.fillStyle = '#3b1f24'; ctx.fillRect(0, 0, W, H); // 圈外
+    ctx.fillStyle = '#2f5d3a'; ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 7); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+    const gs = 80, x0 = Math.floor((cx - W / 2 / sc) / gs) * gs, y0 = Math.floor((cy - H / 2 / sc) / gs) * gs;
+    for (let x = x0; x < cx + W / 2 / sc; x += gs) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); ctx.stroke(); }
+    for (let y = y0; y < cy + H / 2 / sc; y += gs) { ctx.beginPath(); ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = '#ff5e57'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (follow) { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(X(mp.x), Y(mp.y), CM.SEE * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    const alive = G.ids.filter(id => !dead[id] && cm.pos[id]);
+    for (const id of alive) {
+      if (id === me.id && follow) continue;
+      const lv = follow ? cmSee(me.id, id) : 2; if (!lv) continue;
+      cmHead(ctx, id, X(cm.pos[id].x), Y(cm.pos[id].y), CM.HEAD * sc, lv === 2 ? String(G.num[id]) : '?', 1, false);
+    }
+    for (const b of cm.bushes) { // 草丛盖在人上面
+      ctx.fillStyle = 'rgba(30,96,42,.95)'; ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), b.r * sc, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(70,150,70,.9)'; for (const [ox, oy, rr] of b.blobs) { ctx.beginPath(); ctx.arc(X(b.x + ox), Y(b.y + oy), rr * sc, 0, 7); ctx.fill(); }
+    }
+    if (follow) cmHead(ctx, me.id, X(mp.x), Y(mp.y), CM.HEAD * sc, '??', cmInBush(mp) ? 0.6 : 1, true);
+    if (follow && cm.shot && performance.now() - cm.shot.at < 350 && cm.pos[cm.shot.id]) { const q = cm.pos[cm.shot.id]; ctx.strokeStyle = '#ffd32a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(mp.x), Y(mp.y)); ctx.lineTo(X(q.x), Y(q.y)); ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText(`还剩 ${alive.length} 人`, 10, 10); if (meIn) ctx.fillText(`🔪 ${G.kills[me.id] || 0}`, 10, 30);
+    if (follow && cmInBush(mp)) { ctx.fillStyle = '#9be89b'; ctx.fillText('🌿 你在草丛里', 10, 50); }
+    if (meIn && Date.now() < cm.cd) { const q = (cm.cd - Date.now()) / CM.CD; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - 60, 12, 120, 10); ctx.fillStyle = '#ff5e57'; ctx.fillRect(W / 2 - 60, 12, 120 * q, 10); }
+    if (!meIn && G.ph === 'play') {
+      const t = dead[me.id] ? `💀 你被 ${pname(G.killer[me.id])} 杀了 · 现在看全场` : '👀 你在旁边看全场';
+      ctx.font = '800 14px sans-serif'; const tw = ctx.measureText(t).width + 20; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - tw / 2, H - 40, tw, 28); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, H - 26);
+    }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+  }
+  GAMES.cam = {
+    icon: '📸', name: '镜头大逃杀', sub: '真的脸上地图，看到号码就开枪',
+    how: '大家开前置镜头，你的脸变成地图上会走的圆头，头上顶一个号码（自己看不到自己的）。走近才看得清别人的号码，按他的两位数号码就把他杀掉；按错要等 2.5 秒。杀了人你的号码会换。草丛里可以躲，红圈会越来越小，最后活着的赢。边玩边喊：「47 在草丛！」',
+    tags: ['对战', '派对'], color: '#e84393', min: 1, max: 12, chips: false, full: true, fresh: 3,
+    settings() { return '<p class="hint">要允许浏览器用镜头，没有镜头就用你的角色头像。一个人也可以玩（电脑陪你）。开右上角 🎤 可以一边玩一边讲话。</p>'; },
+    start(st, ids) {
+      ids = ids.slice(); let k = 0;
+      while (ids.length < 3) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); }
+      const g = { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', t0: Date.now(), num: {}, dead: {}, kills: {}, killer: {}, feed: null, rank: [] };
+      ids.forEach(id => { g.num[id] = cmNewNum(g); });
+      return g;
+    },
+    view: st => st.g, stop: cmStop,
+    onMsg(m) {
+      if (!cm) return;
+      if (m.t === 'fm') { const q = cm.pos[m.id]; if (q && m.id !== me.id && !(role === 'host' && isBot(m.id))) { q.tx = +m.x || 0; q.ty = +m.y || 0; } }
+      else if (m.t === 'fc') { if (!m.i) { delete cm.face[m.id]; return; } if (typeof m.i !== 'string' || !m.i.startsWith('data:image/jpeg;base64,') || m.i.length > 60000) return; const im = new Image(); im.onload = () => { if (cm) cm.face[m.id] = im; }; im.src = m.i; }
+      else if (m.t === 'fk' && role === 'host') camKill(m.by, m.to, m.n);
+    },
+    render(V) {
+      const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', alive = inG && !(g.dead || {})[V.you], camOn = !cm || cm.camOn;
+      const end = done ? `<div class="endcard"><h3>🏆 ${esc(pname(g.rank[0]))} 活到最后</h3>${g.rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><span class="cm-kn">🔪 ${g.kills[id] || 0}</span></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="cmAgain">再来一局</button><button class="btn" id="cmLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'];
+      return {
+        html: `<div class="cv" id="cmcv">${end}</div>${alive && !done ? `<div class="ft-pad cm-pad"><div class="ft-joy" id="cmJoy"><div class="ft-ring"></div><b id="cmKnob"></b><small>摇杆走路</small></div><div class="cm-keys"><div class="cm-typed" id="cmTyped">${cm && cm.typed ? cm.typed + ' _' : '_ _'}</div><div class="cm-grid">${keys.map(k => `<button class="cm-k" data-ck="${k}">${k}</button>`).join('')}<button class="cm-k cm-cam" id="cmCam">${camOn ? '📷 关' : '📷 开'}</button></div></div></div>` : ''}`,
+        bind() {
+          const s = cmSetup(V), cv = $('#cmcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
+          if (alive && !done && !s.camAsk) { s.camAsk = 1; cmCamOn(); }
+          on('cmAgain', lobby.start); on('cmLobby', lobby.toLobby);
+          const joy = $('#cmJoy'); if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, 38 / (d || 1)), kn = $('#cmKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.my.joy = d > 8 ? { x: dx / Math.max(d, 38), y: dy / Math.max(d, 38) } : null; }; joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (joy.classList.contains('on')) mv(e); }; joy.onpointerup = joy.onpointercancel = joy.onlostpointercapture = () => { joy.classList.remove('on'); s.my.joy = null; const kn = $('#cmKnob'); if (kn) kn.style.transform = ''; }; }
+          $$('[data-ck]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); cmType(b.dataset.ck); }));
+          const cb = $('#cmCam'); if (cb) cb.onclick = () => { s.camOn = !s.camOn; store.set('pg.cam', s.camOn); if (s.camOn) cmCamOn(); else { cmCamOff(); bcast({ t: 'fc', id: me.id, i: '' }); } render(true); };
+          if (g.feed && fx.once('cmf:' + g.seed + ':' + g.feed.k)) { const f = g.feed; if (f.to === V.you) { sfx.die(); fx.vib(300); fx.toast(`💀 ${pname(f.by)} 按了你的 ${f.n} 号`); } else { sfx.hit(); fx.toast(`🔪 ${pname(f.by)} 杀了 ${pname(f.to)}（${f.n} 号）`); } }
+          if (done && fx.once('cmdone:' + g.seed)) g.rank[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose();
+        },
+      };
+    },
+  };
+
+  // ═════════ 🎤 开麦（2026-12 加）：房间里直接讲话 ═════════
+  // 走手机直连（PeerJS 的 call）：开麦的人打给房间里每个人，只送声音；听的人接起来、不送东西回去。
+  // 两个人都开麦 = 两条各自单向的线。直连不到的人听不到（声音不能绕服务器）。
+  const mic = { on: false, stream: null, out: {}, inc: {}, els: {} };
+  const micN = () => Object.keys(mic.els).length; // 有几个人开着麦（我听得到的）
+  function micAudio(pid, stream) {
+    let a = mic.els[pid];
+    if (!a) { a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; a.setAttribute('playsinline', ''); a.dataset.mic = pid; a.style.display = 'none'; document.body.appendChild(a); mic.els[pid] = a; }
+    a.srcObject = stream; a.play().catch(() => { mic.blocked = true; });
+  }
+  function micGone(pid, c) {
+    if (mic.inc[pid] !== c) return; delete mic.inc[pid];
+    const a = mic.els[pid]; if (a) { try { a.srcObject = null; } catch {} a.remove(); delete mic.els[pid]; }
+    if (S) render();
+  }
+  function micOnCall(c) { // 有人开麦打过来
+    const md = c.metadata || {}, pid = md.pid;
+    if (md.k !== 'mic' || !pid) { try { c.close(); } catch {} return; }
+    const old = mic.inc[pid]; if (old && old !== c) { try { old.close(); } catch {} }
+    mic.inc[pid] = c;
+    try { c.answer(); } catch {}
+    c.on('stream', s => { micAudio(pid, s); if (S) render(); });
+    c.on('close', () => micGone(pid, c)); c.on('error', () => micGone(pid, c));
+  }
+  function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
+    if (!mic.on || !mic.stream || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
+    for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; }
+    for (const pid of p2pPeers()) {
+      const c = mic.out[pid]; if (c && (c.open || Date.now() - c._t < 8000)) continue;
+      try {
+        const call = p2p.peer.call(p2pId(pid), mic.stream, { metadata: { k: 'mic', pid: me.id } }); if (!call) continue;
+        call._t = Date.now(); mic.out[pid] = call;
+        const gone = () => { if (mic.out[pid] === call) delete mic.out[pid]; };
+        call.on('close', gone); call.on('error', gone);
+      } catch {}
+    }
+  }
+  function micOff() {
+    mic.on = false;
+    for (const c of Object.values(mic.out)) { try { c.close(); } catch {} } mic.out = {};
+    if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); mic.stream = null;
+  }
+  function micReset() { // 换房间：全部挂掉
+    micOff();
+    for (const [pid, c] of Object.entries(mic.inc)) { try { c.close(); } catch {} micGone(pid, c); }
+  }
+  async function micToggle() {
+    if (mic.on) { micOff(); fx.toast('🎤 关了'); render(true); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fx.toast('这个浏览器不能开麦'); return; }
+    if (!p2p.ok) { fx.toast('要等手机直连（房间码旁边有 ⚡）才能开麦'); return; }
+    try { mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); }
+    catch { fx.toast('没有拿到麦克风（浏览器要允许）'); return; }
+    mic.on = true; micSync();
+    fx.toast(p2pAll() ? '🎤 开麦了，大家听得到你' : '🎤 开麦了（还没直连到的人听不到）'); render(true);
+  }
+  // 手机不给自动放声音：随便按一下画面就补放
+  document.addEventListener('pointerdown', () => { if (!mic.blocked) return; mic.blocked = false; Object.values(mic.els).forEach(a => a.paused && a.play().catch(() => { mic.blocked = true; })); }, true);
+
   // ═══ MAIN ═══
   // ═════════ 画面总管 ═════════
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
@@ -10678,7 +10960,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
   const featList = raw => { const base = admin.feat || FEAT_DEFAULT, nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k)); return [...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
-  const TAG_MORE = { 对战: 'shoot snake brawl street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
+  const TAG_MORE = { 对战: 'cam shoot snake brawlstreet bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
   function gameFilter() { // 搜索：不管在哪个分类，全部游戏一起找
@@ -10877,7 +11159,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     const top = `<div class="top">
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
-        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
+        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="ib mic ${mic.on ? 'on' : ''}" id="micBtn" aria-label="开麦">🎤${micN() ? `<em>${micN()}</em>` : ''}</button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
     const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}${hostReqHTML()}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
@@ -10901,6 +11183,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
     on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
     on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
+    on('micBtn', micToggle);
     on('rotBtn', async () => { // 横屏：全屏 + 锁横向（Android 可以；iPhone 不给锁，就提示自己转）
       try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }
       catch { fx.toast('把手机横过来就可以（iPhone 要先关掉「竖屏锁定」）'); } });
