@@ -70,6 +70,7 @@
 - **钩子前摇 / 拉人**（v0.15.0）：放手 → `b.wind` 0.22 秒 → `gouShoot`；被勾 = `pull = {by, t}`，每帧追着出手的人（`gouPullStep`），所以出手的人闪现，被拉的人跟着走；最多 1.6 秒。
 - **吞噬 / 净化**（v0.15.0）：边缘道具 `GOU_IT[ty].hook`，只有钩子（出手那台）碰到才 `gouTake`。吞 = 'gox' `k:'u'`，被吞的人自己扣 6 下、跟着吃他的人、结束吐在前面晕 0.5 秒；出手那边 `p.e` 先藏起来，0.7 秒内不给路上的旧 'gom' 盖掉（不然会闪一下）。净化 'goc'：别人那边马上停拉 / 停吞。
 
+- **纯对决 / 横屏**（v0.16.1）：`g.pure` = 1 → 地图固定 `flat`、房主不长道具（`gouFrame` 里 `if (!G.pure)`）。横屏用 CSS `@media (orientation:landscape) and (max-height:560px)` 缩按钮 + 选英雄放右边；画布上的 HUD 用 `gouLand(W, H)` 判断，倒数 / 提示 / 局间比分放在 `cL = 左 140`、`cR = 右 180` 中间。每次画 HUD 把框记在 `gou.boxes`，t_hook 的 `hudHit` 拿来检查按钮有没有盖住。**刘海**只能在真手机看：浏览器测试没有 safe-area。
 ### 阿瓦隆、狼人杀在 t_all.js 开不了
 - **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
 - **Cause:** 这两个要 5 人，测试只开 3 个玩家 + 1 个电脑 = 4 人。

@@ -9,6 +9,13 @@ const place = (c, x, y) => X(c, ([x, y]) => { const m = window.__party.x('gou').
 const seen = (c, id) => X(c, id => { const p = window.__party.x('gou').pos[id]; return p ? { x: p.x, y: p.y, hp: p.hp, s: p.s } : null; }, id);
 const sees = (c, id) => X(c, id => { const G = window.__party.x('gouG')(); return window.__party.x('gouSeen')(G, window.__party.me.id, id); }, id);
 const until = async (f, ms = 3000, step = 25) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await f(); if (v) return v; await sleep(step); } return v; };
+const hudHit = c => X(c, () => { // 按钮有没有盖住画在画布上的 HUD（英雄血条 / 时间 / 比分 / 倒数 / 提示框），按钮之间有没有叠在一起、有没有跑出画面
+  const g = window.__party.x('gou'), cr = g.canvas.getBoundingClientRect(), bad = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const btn = ['#gouJoy', '#gouH', '#gouP', '#gouF', '#gouC'].map(q => [q, document.querySelector(q)]).filter(([, e]) => e && e.offsetParent && getComputedStyle(e).display !== 'none').map(([q, e]) => { const r = e.getBoundingClientRect(); return { n: q, x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const box = (g.boxes || []).map(b => ({ ...b, x: b.x + cr.left, y: b.y + cr.top }));
+  for (const b of btn) { if (b.x < 0 || b.y < 0 || b.x + b.w > innerWidth + 1 || b.y + b.h > innerHeight + 1) bad.push(b.n + ' off screen'); for (const o of box) if (hit(b, o)) bad.push(b.n + ' covers ' + o.n); for (const o of btn) if (o !== b && o.n > b.n && hit(b, o)) bad.push(b.n + ' on ' + o.n); }
+  return { bad, boxes: box.map(b => b.n).join(','), land: window.__party.x('gouLand')(cr.width, cr.height) };
+});
 const calm = c => X(c, () => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.IT_FIRST = G.EG_FIRST = 1e9; const g = window.__party.x('gou'); if (g) g.itT = g.egT = 1e9; }); // 测试中：一局不要时间到、不要自己长道具
 (async () => {
   await boot({ lat: 40 });
@@ -174,14 +181,31 @@ const calm = c => X(c, () => { const G = window.__party.x('GOU'); G.R_TIME = 900
   await X(s, b => { const g = window.__party.x('gou'), p = g.bots[b]; Object.assign(p, { x: g.me.x + 50, y: g.me.y, stun: 0, pull: null, think: 0 }); Object.assign(g.me, { inv: 0, hp: 100 }); }, bot);
   let hit = false; for (let i = 0; i < 30 && !hit; i++) { await sleep(150); hit = (await me(s)).hp < 100; await X(s, () => { const m = window.__party.x('gou').me; m.inv = 0; }); }
   console.log('bot fights back', hit, (await me(s)).hp);
-  // 11) 红蓝组队：2 个人 → 电脑补到 2 打 2；同队打不到、勾不到；剩一队就赢这局，先到 3 局的队赢
-  const t1 = await client('队长'); const tcode = (await t1.st()).code; const t2 = await client('队友', { room: tcode }); await sleep(700);
-  await t1.ev(() => window.__party.lobby.pickGame('hook')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'mode', 'team')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'map', 'plaza')); await sleep(300); await t1.ev(() => window.__party.lobby.start()); await sleep(1200);
+  const hp0 = await hudHit(s); console.log('portrait: buttons do not cover the HUD', hp0.bad.length === 0, JSON.stringify(hp0.bad), hp0.boxes);
+  // 横屏（手机打横 740×360）：按钮缩小，不盖住血条 / 时间 / 比分 / 倒数 / 局间比分；刘海用 safe-area 让开（浏览器测不到刘海，只测排版）
+  await s.page.setViewportSize({ width: 740, height: 360 }); await sleep(700);
+  const hl1 = await hudHit(s), hsz = await X(s, () => document.querySelector('#gouH').getBoundingClientRect().width); await s.shot('hook_land_play');
+  console.log('landscape play: detected', hl1.land, '| smaller buttons', hsz < 95, Math.round(hsz), '| nothing covered', hl1.bad.length === 0, JSON.stringify(hl1.bad), hl1.boxes);
+  await X(s, () => window.__party.x('save')(st => { const b = st.g.ids.find(i => i.startsWith('bot')); st.g.dead[b] = 1; window.__party.x('gouRoundEnd')(st); })); await sleep(500);
+  const hl2 = await hudHit(s); await s.shot('hook_land_round'); await sleep(1700); const hl3 = await hudHit(s); await s.shot('hook_land_count');
+  console.log('landscape between rounds: score panel not covered', /roundScore/.test(hl2.boxes) && hl2.bad.length === 0, JSON.stringify(hl2.bad), '| 3-2-1 not covered', /count/.test(hl3.boxes) && hl3.bad.length === 0, JSON.stringify(hl3.bad));
+  await s.page.setViewportSize({ width: 390, height: 760 }); await sleep(700); const hpb = await hudHit(s), hsz2 = await X(s, () => document.querySelector('#gouH').getBoundingClientRect().width);
+  console.log('back to portrait: big buttons again', Math.round(hsz2) === 108, '| nothing covered', hpb.bad.length === 0, JSON.stringify(hpb.bad));
+  // 11) ⚔️ 纯对决 + 红蓝组队（第二台手机打横 844×390）：平地、没障碍、没草丛、不长道具；2 个人 → 电脑补到 2 打 2；同队打不到、勾不到；剩一队就赢这局，先到 3 局的队赢
+  const t1 = await client('队长'); const tcode = (await t1.st()).code; const t2 = await client('队友', { room: tcode }); await t2.page.setViewportSize({ width: 844, height: 390 }); await sleep(700);
+  await t1.ev(() => window.__party.lobby.pickGame('hook')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'mode', 'team')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'pure', true)); await sleep(400);
+  console.log('pure duel setting: picked', await t1.has('[data-opt="hook:pure:true"].on'), '| map choice hidden', !(await t1.has('[data-opt="hook:map:plaza"]')));
+  await t1.ev(() => window.__party.lobby.start()); await sleep(1200);
   st = await t1.st(); const u1 = await X(t1, () => window.__party.me.id), u2 = await X(t2, () => window.__party.me.id), TM = st.g.team || {}, side = n => st.g.ids.filter(id => TM[id] === n);
+  const pk = await X(t2, () => { const p = document.querySelector('.gou-pick').getBoundingClientRect(); return { left: p.left / innerWidth, h: document.querySelector('.gou-cards').getBoundingClientRect().height }; }); await t2.shot('hook_land_pick');
+  console.log('landscape pick: cards on the right, hero visible on the left', pk.left > 0.4, pk.left.toFixed(2), '| cards fit', pk.h < 200, Math.round(pk.h));
+  console.log('pure duel: flat map, no rocks / bushes', st.g.pure === 1 && st.g.map === 'flat' && await X(t2, () => window.__party.x('GM').rocks.length === 0 && window.__party.x('GM').bush.length === 0), '| pick screen says so', /纯对决/.test(await X(t2, () => document.querySelector('.gou-map').textContent)));
   console.log('team: bots fill to 4', st.g.ids.length === 4, '| 2 vs 2', side(0).length === 2 && side(1).length === 2, '| team badge on pick screen', await t1.has('.gou-team') && await t2.has('.gou-team'));
   await X(t1, () => window.__party.x('gouPickHero')('yan')); await X(t2, () => window.__party.x('gouPickHero')('yue'));
   for (let i = 0; i < 40 && (await t1.st()).g.ph !== 'play'; i++) await sleep(250); await X(t2, () => window.__party.x('gou3Off')()); await calm(t1); await calm(t2);
+  const ht = await hudHit(t2); await t2.shot('hook_land_team_count'); console.log('landscape countdown (pure duel tips): nothing covered', /tips/.test(ht.boxes) && ht.bad.length === 0, JSON.stringify(ht.bad));
   await until(() => X(t1, () => window.__party.x('gouLive')()), 6000, 100);
+  await X(t1, () => { const g = window.__party.x('gou'); g.itT = g.egT = 0; }); await sleep(1200); console.log('pure duel: no items ever spawn', ((await t1.st()).g.items || []).length === 0);
   const freeze = () => X(t1, () => { const g = window.__party.x('gou'); for (const b of Object.values(g.bots)) Object.assign(b, { stun: 99, think: 99, pull: null, inv: 0, wind: null }); });
   const mate = st.g.ids.find(id => id !== u1 && TM[id] === TM[u1]), foe = st.g.ids.find(id => TM[id] !== TM[u1] && id.startsWith('bot')), foes = side(1 - TM[u1]);
   const putId = (id, x, y) => (id === u2 ? place(t2, x, y) : X(t1, ([id, x, y]) => Object.assign(window.__party.x('gou').bots[id], { x, y, pull: null, inv: 0, hp: 100 }), [id, x, y]));
