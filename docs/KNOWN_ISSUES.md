@@ -150,3 +150,12 @@
 - 电脑玩家不算；晚进来的人下一间才有线索，或房主按「重新发线索」。
 - class 名字都带 `ez` 前缀：`.tip` `.hint` `.tg` `.goal` `.st` `.tr` 这些短名字会撞到别的游戏的样式。
 - 测试用：`__party.x('ezSol')()`、`ezGen(type, seed, hard, n)`、`ezBrute(puzzle)`、`ezForce = [...]` 固定房间顺序。
+
+## ✈️ 离线模式（2026-12-16，v0.18.0）
+- **两台手机没网一定连不到**（房间在 Supabase）。离线 = 一台手机，自己 + 电脑。
+- `src/offline.js` 一定要在 `app.js` 前面（build.py 接在一起），因为它要在 `createClient` 之前把 `window.supabase` 换掉。它决定 `window.__jkOff`：`flag`（他按了，localStorage `pg.offline=1`）/ `nosb`（联机工具载不到）/ `nonet`（手机说没网）/ `''`。
+- 假服务器的行为要跟 `test/srv.js` 一样（insert 撞 key 回 23505、update 回 `[{ver}]`、realtime 只送给这台手机的 channel）。改 save / joinRoom 的用法时两边都要顾到。
+- 离线能玩的游戏：`app.js` 的 `offOK()` = 一个人能玩（min ≤ 1）或在 `OFF_BOT` 名单（两个人起但电脑会玩），减掉 `OFF_CAM`（要镜头 / 认手，模型要上网载）。新游戏 min 是 1 就自动进离线。
+- 开机自动进大厅（HALL）在离线时不做；`?room=` 只在 OF 开头时自动回去。
+- `sw.js` 在 repo 根目录（不经过 build）。缓存名 `jkp-v1`；要换存的东西就改名字，旧的会在 activate 时删掉。页面永远先上网拿，所以不会卡在旧版。测试里不注册（`__jkTest` / 不是 https）。
+- 离线不直连（`p2pStart` 直接 return），不能登入（登入要服务器）。

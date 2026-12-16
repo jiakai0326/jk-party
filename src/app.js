@@ -20,6 +20,13 @@
   if (acct) { me.id = acct.id; me.name = acct.name; }
 
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } }) : null;
+  // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
+  const OFF = window.__jkOff || '';
+  const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
+  const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop']; // 要镜头 / 认手的：要上网载模型，离线不放
+  const OFF_BOT = ['ndg', 'liar', 'maid', 'uno', 'ladder', 'numbomb', 'tug', 'balloon', 'angpao', 'wheel', 'seven', 'chairs']; // 两个人起，但电脑会玩
+  const offOK = k => !!GAMES[k] && !OFF_CAM.includes(k) && (GAMES[k].min <= 1 || OFF_BOT.includes(k));
+  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} } // 没网也打得开
   const GAMES = {};      // 每个游戏自己登记
   let role = null;       // 'host' | 'guest'
   let S = null, ver = 0, rows = [], online = new Set(), V = null;
@@ -99,7 +106,13 @@
         <div class="seal">派对</div>
         <div><h1>朋友局</h1><p>${games.length} 个小游戏，手机打开就玩，不用下载</p></div>
       </header>
-      ${room ? `<section class="panel invite">
+      ${OFF ? `<section class="panel offp">
+          <div class="off-h"><span>✈️</span><div><b>离线模式</b><small>${OFF === 'flag' ? '不用上网' : '现在没有网络'}，一台手机对电脑玩。成绩只记在这台手机。</small></div></div>
+          ${who}
+          <button class="btn gold big" id="offGo">开始玩</button>
+          ${last && last.startsWith('OF') ? `<button class="btn ghost" id="resume">回到刚才的离线房间</button>` : ''}
+          <button class="link" id="offOff">📶 有网了？回到联机</button>
+        </section>` : room ? `<section class="panel invite">
           <div class="inv-t">朋友叫你进房间</div><div class="inv-code">${esc(room)}</div>
           ${who}
           <button class="btn gold big" id="join">进去玩</button>
@@ -113,7 +126,8 @@
         </section>`}
       ${err ? `<p class="err">${esc(err)}</p>` : ''}
       ${sb ? '' : `<p class="err">联机工具载入失败，检查网络再重新整理。</p>`}
-      ${acct ? `<div class="row2 acctrow"><button class="btn sm" id="boardBtn">🏆 排行榜和战绩</button><button class="btn sm ghost" id="logout">登出 ${esc(acct.name)}</button></div>`
+      ${OFF ? '' : `<button class="btn ghost offbtn" id="offOn">✈️ 没网？离线玩（一台手机对电脑）</button>`}
+      ${OFF ? '' : acct ? `<div class="row2 acctrow"><button class="btn sm" id="boardBtn">🏆 排行榜和战绩</button><button class="btn sm ghost" id="logout">登出 ${esc(acct.name)}</button></div>`
       : `<details class="panel acct" ${window.__jkTest || err ? 'open' : ''}><summary>🏆 登入户口，成绩记进排行榜</summary>
           <input id="aname" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username">
           <input id="apw" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password">
@@ -121,7 +135,7 @@
           <button class="link" id="boardBtn">先看排行榜</button>
         </details>`}
       <section class="shelf"><div class="lbl">大家最爱玩</div>
-        <div class="shelfgrid">${featList().slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
+        <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
       <p class="tiny">仅供娱乐，请理性游戏</p>`;
     $$('[data-ch]').forEach(b => (b.onclick = () => { me.ch = b.dataset.ch; store.set('pg.ch', me.ch); $$('[data-ch]').forEach(x => x.classList.toggle('on', x === b)); $('#chBig').textContent = me.ch; sfx.unlock(); sfx.tap(); }));
@@ -134,6 +148,8 @@
     };
     const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = () => { sfx.unlock(); fn(); }; };
     on('host', () => name() && createRoom());
+    on('offGo', () => name() && createRoom());
+    on('offOn', () => offSet(true)); on('offOff', () => offSet(false));
     on('hall', () => name() && joinRoom(HALL));
     on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); home(); });
     on('join', () => {
@@ -234,10 +250,10 @@
     if (!sb) return home('联机工具载入失败');
     loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
-      const c = newCode();
+      const c = OFF ? 'OF' + newCode().slice(2) : newCode();
       const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null };
       const { error } = await sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 });
-      if (!error) return joinRoom(c);
+      if (!error) { await joinRoom(c); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
       if (error.code !== '23505') return home('开房间失败：' + error.message);
     }
     home('开房间失败，再试一次');
@@ -377,6 +393,7 @@
     try { micSync(); } catch {} // 开着麦：新来的人也打给他
   }
   async function p2pStart() {
+    if (OFF) return; // 离线：只有自己
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
     if (!(await loadPeer())) { p2p.err = 'PeerJS 载入失败'; return; }
     if (p2p.room !== room || code !== room) return;
@@ -8799,7 +8816,7 @@
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
   // 默认的精选（超级管理可以改）
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
-  const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
+  const DEF_CAT = () => (window.__jkTest || OFF ? '全部' : '⭐ 精选'); // 离线：游戏不多，直接看全部 // 自动测试的时候直接看全部
   const HERO = { escape: '旗舰 · 烧脑合作' }; // 大厅里占一整行的大卡（排在精选最前面）
   const featList = raw => { const base = (admin.feat || FEAT_DEFAULT).filter(k => !HERO[k]), nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k) && !HERO[k]); return [...Object.keys(HERO), ...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
   const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop dunk mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
@@ -8816,14 +8833,14 @@
     const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL';
     const cat = ui.cat || DEF_CAT(), feat = featList(), plays = V.plays || {};
     const fi = k => { const i = feat.indexOf(k); return i < 0 ? 999 : i; };
-    const keys = Object.keys(GAMES).filter(k => !admin.hidden.includes(k) || k === V.game)  .sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0)));
+    const keys = Object.keys(GAMES).filter(k => (!admin.hidden.includes(k) || k === V.game) && (!OFF || offOK(k) || k === V.game)).sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0)));
     const shown = k => (cat === '⭐ 精选' ? feat.includes(k) : gameShown(k, cat, V));
     const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
     const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
     const onl = V.players.filter(p => p.online && !isBot(p.id)).length;
     return `<div class="lobby">
       <section class="crowd roomcard">
-        <div class="crowd-h"><div class="lbl">${hall ? `大厅　${onl} 个人在线` : `${n} / ${MAX} 人在房间`}</div><button class="pill gold" id="invite">＋ 叫朋友来</button></div>
+        <div class="crowd-h"><div class="lbl">${OFF ? '✈️ 离线 · 只有这台手机' : hall ? `大厅　${onl} 个人在线` : `${n} / ${MAX} 人在房间`}</div>${OFF ? '' : '<button class="pill gold" id="invite">＋ 叫朋友来</button>'}</div>
         <div class="plist">${V.players.map(p => `<div class="pp ${p.online ? '' : 'off'} ${p.id === me.id ? 'me' : ''}" data-pp="${esc(p.id)}">${(V.wins || {})[p.id] ? `<i class="wn">🥇${V.wins[p.id]}</i>` : ''}${avatar(p.id, 'lg')}${p.id === V.hostId ? '<i class="crown">房主</i>' : ''}<span>${esc(p.name)}</span>${isHost && p.id !== V.hostId ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请出去">×</button>` : ''}</div>`).join('')}${isHost && n < MAX ? `<button class="pp add" id="bot"><span class="av lg plus">+</span><span>加电脑</span></button>` : ''}</div>
         ${night.length ? `<div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div>` : ''}
       </section>
@@ -9123,8 +9140,8 @@
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
-  if (sb && me.name && qRoom && qRoom === lastR) joinRoom(qRoom);
-  else if (sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
+  if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
+  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
   else home();
 })();
 

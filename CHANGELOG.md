@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.18.0 — 2026-12-16 19:33
+- ✈️ 离线模式：没网也打得开（sw.js），服务器放在手机里（src/offline.js），一台手机对电脑玩 49 个游戏
+- Previous README: `docs/archive/README_2026-12-16_1933.md`
+
 ## v0.17.0 — 2026-12-16 19:11
 - 高级感 UI 改版（黑金、细边线、规则一句一行、旗舰大卡）+ 新游戏 🔐 密室逃脱（5 间房合作解谜，6 种谜题）
 - Previous README: `docs/archive/README_2026-12-16_1911.md`
