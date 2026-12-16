@@ -1,4 +1,4 @@
--- 草稿（2026-12-16）：每个人的游戏数据表。还没跑，要 Jia Kai 看过说可以才在 jk-party（eyxmacwkdylpfapbketz）跑。
+-- 2026-12-16 18:20 已在 jk-party（eyxmacwkdylpfapbketz）跑过（Jia Kai 说可以）。每个人的游戏数据表。
 -- 不用登录：用手机上的玩家 id（pg.pid）；有登录的人用账号 id，换手机也跟着走。
 -- 只开两个函数给网页用，表本身不开放直接读写。
 

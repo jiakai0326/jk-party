@@ -13,7 +13,7 @@ _Updated: 2026-12-16 by Claude Code_
 - [x] 开始前大家按「准备好」才开始（房主可以「不等了，直接开始」/ 取消）；分队游戏（拔河、红蓝密码、篮球传奇、射击 / 贪吃蛇 / 炸弹人的分队模式）在准备画面选红 / 蓝。
 - [x] 菜单 / 超级管理要点几下才关、开菜单卡：弹出来的那几张搬去 #ov，不跟游戏一起重画。
 - [x] 每个人的数据表网页（v0.16.0）：每局结束各自记名次、菜单「📊 每个人的数据表」。
-- [ ] 在 jk-party Supabase 跑 docs/stats_sql_draft.sql（他 2026-12-16 说可以；两个 Supabase 连接都连不到 jk-party，要他在 Chrome 登入 supabase.com 后在 SQL 编辑器跑）。没跑之前数据表页显示「还没开好」，不会报错。
+- [x] jk-party Supabase 跑了 docs/stats_sql_draft.sql（2026-12-16 18:20，他说可以；用 Chrome 的 supabase.com SQL 编辑器，Success）。线上网页叫 party_stat_board 没错误。
 - [ ] UI 高级感改版（大厅、游戏卡、字体、动效），一次改一块，每块截图给他看。
 - [ ] 新游戏：合作烧脑 / 密室逃脱（2–4 人各看到不同线索，要互相讲才解得开）。
 - [ ] 真手机试街球：运球幅度 DK.DRIB 0.05、胯下速度 DK.XO_V 1.7、被抄 DK.STUCK 2.6 秒、防守速度，照他的感觉调。
