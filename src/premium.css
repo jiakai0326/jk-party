@@ -1,0 +1,80 @@
+
+/* ═══ 高级感改版（2026-12-16，v0.17.0）═══
+   只改外观：颜色、边线、阴影、字距。不改结构、不改 class 名字。
+   这份只放大厅 / 菜单 / 规则这些「只有一个地方用」的；.btn .panel .sheet .tab 这种到处用的基本元件改在 app.css 原来的位置
+   （放这里会把后面各个游戏自己的样式盖掉）。
+   原则：少颜色（黑 + 金，游戏颜色只当一点光）、细边线、不要厚厚的卡通阴影、字留白多一点。 */
+:root{--surf:linear-gradient(180deg,#1c1713,#131010)}
+body{background-color:#090807;background-image:radial-gradient(120% 44% at 50% -14%,rgba(112,32,24,.52) 0,rgba(112,32,24,0) 64%),radial-gradient(60% 34% at 100% 104%,rgba(138,106,52,.18) 0,rgba(138,106,52,0) 70%)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 底部抽屉 */
+.mlist{gap:0;border:1px solid var(--hair);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.025)}
+.mlist>button{border:0;border-radius:0;background:none;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.06);position:relative}
+.mlist>button::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-52%);color:var(--dim);font-size:18px}
+.mlist>button:last-child{border-bottom:0}
+.mlist>button:active{background:rgba(255,255,255,.05)}
+.mlist>.lbl{margin:0;padding:12px 16px 6px}
+.mlist .hostto{margin:0;padding:0 16px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.mlist .hostto button{border-radius:99px;border:1px solid var(--hair2);background:rgba(255,255,255,.04);padding:7px 14px}
+
+/* 大厅：房间卡 */
+.crowd{background:linear-gradient(135deg,rgba(122,36,26,.34),rgba(24,17,13,.2) 72%),#14100e;border:1px solid var(--hair2);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.3)}
+.crowd-h .lbl{color:var(--mute);letter-spacing:.08em}
+.crown{background:var(--goldbg);letter-spacing:.04em}
+.nn{border-color:var(--hair)}
+.gbar{background:rgba(9,8,7,.9)}
+.gsearch input{border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.035)}
+.gsearch .dice{background:rgba(255,255,255,.035);border-color:var(--hair)}
+
+/* 游戏卡：全部同一个深色底，游戏颜色只在图标后面当一点光 */
+.gts{gap:9px}
+.gt{padding:15px 4px 11px;border-radius:18px;border:1px solid var(--hair);
+  background:radial-gradient(86% 58% at 50% 0,color-mix(in srgb,var(--gc) 26%,transparent),transparent 74%),var(--surf);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.22)}
+.gt .ti{font-size:31px;filter:drop-shadow(0 6px 9px rgba(0,0,0,.5))}
+.gt b{font:700 13.5px var(--fd);letter-spacing:.03em;margin-top:2px}
+.gt em{font-size:10.5px;color:var(--dim);letter-spacing:.05em}
+.gt.dim em{color:#d98a80}
+.gt .nw{top:7px;right:7px;background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold3);font:700 9px var(--fb);padding:1px 5px;border-radius:5px;letter-spacing:.04em}
+.gt.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(217,180,106,.2)}
+.gt.sel::after{background:var(--goldbg)}
+.gt .sb,.gt .kick,.gt .go{display:none}
+/* 旗舰游戏：占一整行 */
+.gt.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:16px 16px 16px 18px;text-align:left;border-color:var(--hair2);
+  background:radial-gradient(70% 150% at 0 0,color-mix(in srgb,var(--gc) 38%,transparent),transparent 72%),linear-gradient(115deg,#221b15,#131010)}
+.gt.wide .ti{font-size:46px;flex:none}
+.gt.wide .wx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gt.wide .kick{display:block;font:700 10px var(--fb);font-style:normal;color:var(--gold);letter-spacing:.16em}
+.gt.wide b{font:900 20px var(--fd);letter-spacing:.06em;margin:0;white-space:normal}
+.gt.wide .sb{display:block;font-size:12.5px;color:var(--mute);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt.wide em{margin-top:2px}
+.gt.wide .go{display:block;flex:none;font-size:26px;color:var(--gold);opacity:.8}
+.gt.wide .nw{top:10px;right:12px}
+.gt.wide.sel::after{left:auto;right:12px;top:auto;bottom:10px}
+
+/* 底部开始栏 */
+.startbar{background:linear-gradient(180deg,rgba(9,8,7,0),rgba(9,8,7,.94) 36%)}
+.sb-g{border:1px solid var(--hair2);background:radial-gradient(60% 160% at 0 50%,color-mix(in srgb,var(--gc) 26%,transparent),transparent 70%),rgba(26,21,17,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.4)}
+.sb-g small{letter-spacing:.08em}.sb-g i{text-decoration:none;color:var(--gold);letter-spacing:.03em}
+.startbar.sb2 .btn{letter-spacing:.14em}
+
+/* 规则：一句一行 */
+.gsheet{border-top:1px solid var(--hair2);background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 12%,#1c1713) 0,#171310 130px,#131010)}
+.gs-h b{letter-spacing:.06em}
+.gs-tags span{border-color:var(--hair);letter-spacing:.03em}
+.gs-how{font-size:14.5px;line-height:1.75;color:#ddd3c3;margin:12px 0 4px}
+.gs-how p{margin:0}
+.howl{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.howl li{position:relative;padding-left:16px;line-height:1.6}
+.howl li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.85}
+.rdy-how{background:rgba(255,255,255,.03);border-color:var(--hair)}
+.rdy-how .howl{margin-top:7px;font-size:14px}
+.rdy-p{border-color:var(--hair)}
+
+/* 首页 */
+.hero.h2 h1{letter-spacing:.06em}
+.sg{border-color:var(--hair)}
+.sg{border:1px solid var(--hair);background:radial-gradient(90% 70% at 50% 0,color-mix(in srgb,var(--gc) 24%,transparent),transparent 74%),var(--surf);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);border-radius:16px;padding:13px 6px 11px}
+.sg span{filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}.sg b{letter-spacing:.03em}
+.chpick button,.chgrid button{border-color:var(--hair)}

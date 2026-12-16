@@ -134,3 +134,19 @@
 - 表 / 函数在 `docs/stats_sql_draft.sql`（party_stats、party_stat_keys、party_stat_add、party_stat_board）。假服务器 `test/srv.js` 照同样规则。
 - `ui.page = 'board' | 'stats'` 时 `render()` 直接不画（以前网路一更新就把排行榜盖掉）；返回键设回 null。
 - Supabase MCP 连接：一个只连钱的 app（abmlvwusrfarbyiyysrv），一个只有公司的 project，**都不能用在 jk-party**。改 jk-party 数据库要走 supabase.com 网页（他登入）。
+
+## 高级感 UI（2026-12-16，v0.17.0）
+- **到处用的元件**（`.btn` `.panel` `.sheet` `.tab/.cat` `.pill` `.ib` `.top`）改在 `src/app.css` 原来的那一行。**不要**在后面的 css 再写一条 `.btn{background:…}`：后面写的会盖掉各个游戏自己单 class 的样式（例如某游戏的 `.xx{background:red}` 按钮）。`.btn` / `.sheet` 的底色故意用纯色不用渐层，因为有的游戏只改 `background-color`。
+- **只有一个地方用的**（大厅 `.gt` `.crowd` `.sb-g`、菜单 `.mlist`、规则 `.howl`、首页 `.sg`）在 `src/premium.css`（build.py 最后一份）。颜色变量 `--hair` `--hair2` `--goldbg` 在 app.css 的 `:root`。
+- 背景的细颗粒是 `body::before` 的 SVG 噪点（140px 小图重复，z-index -1）。
+- 规则 `G.how` 用 `howHTML()` 照句号切成一句一行；少过 3 句或里面有 HTML 标签就不切。
+- 旗舰大卡：`app.js` 的 `HERO = { escape: '…' }`，在大厅占一整行、排精选最前面；首页「大家最爱玩」也排第一。
+- 底部抽屉 `.sheet::before` 是把手（block）。新的 sheet 如果用 `display:flex` 横排，把手会变成一个 flex 项目，要自己 `::before{display:none}`。
+
+## 🔐 密室逃脱（2026-12-16，v0.17.0，src/g_escape.js）
+- 6 种房间每局照种子抽 5 种，每台手机算出来一样；每个生成器保证只有一个解（`ezBrute` 只看线索卡暴力检查，t_escape 每种跑 100 题）。
+- 倒数在「门开了」3.4 秒过场时暂停。超时 / 下一间 / 同步门由房主的手机判；房主不在线 5 秒后别人接手。
+- 同步门的按住 / 放开走 `bcast`（`escH` / `escL`，加进了 `POS_T`），不存进房间状态。只用模拟的 pointer 事件测过，**真手机多人同时按住还没试**。
+- 电脑玩家不算；晚进来的人下一间才有线索，或房主按「重新发线索」。
+- class 名字都带 `ez` 前缀：`.tip` `.hint` `.tg` `.goal` `.st` `.tr` 这些短名字会撞到别的游戏的样式。
+- 测试用：`__party.x('ezSol')()`、`ezGen(type, seed, hard, n)`、`ezBrute(puzzle)`、`ezForce = [...]` 固定房间顺序。

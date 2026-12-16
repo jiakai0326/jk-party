@@ -8800,7 +8800,8 @@
   // 默认的精选（超级管理可以改）
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest ? '全部' : '⭐ 精选'); // 自动测试的时候直接看全部
-  const featList = raw => { const base = admin.feat || FEAT_DEFAULT, nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k)); return [...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
+  const HERO = { escape: '旗舰 · 烧脑合作' }; // 大厅里占一整行的大卡（排在精选最前面）
+  const featList = raw => { const base = (admin.feat || FEAT_DEFAULT).filter(k => !HERO[k]), nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k) && !HERO[k]); return [...Object.keys(HERO), ...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
   const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop dunk mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
@@ -8817,7 +8818,7 @@
     const fi = k => { const i = feat.indexOf(k); return i < 0 ? 999 : i; };
     const keys = Object.keys(GAMES).filter(k => !admin.hidden.includes(k) || k === V.game)  .sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0)));
     const shown = k => (cat === '⭐ 精选' ? feat.includes(k) : gameShown(k, cat, V));
-    const tile = k => { const g = GAMES[k], ok = shown(k); return `<button class="gt ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span><b>${g.name}</b><em>${n >= g.min ? `${g.min}–${g.max} 人` : `差 ${g.min - n} 人`}</em></button>`; };
+    const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
     const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
     const onl = V.players.filter(p => p.online && !isBot(p.id)).length;
     return `<div class="lobby">
@@ -8847,7 +8848,7 @@
     return `<div class="sheetbg ${still ? 'still' : ''}" id="gsBg"><div class="sheet gsheet ${still ? 'still' : ''}" id="gsBox" style="--gc:${G.color}">
       <div class="gs-h"><span class="ti">${G.icon}</span><div><b>${G.name}</b><small>${G.sub}</small></div><button class="ib" id="gsX" aria-label="关掉">×</button></div>
       <div class="gs-tags"><span>${G.min}–${G.max} 人</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}${n < G.min ? `<span class="warn">还差 ${G.min - n} 个人</span>` : ''}</div>
-      <p class="gs-how">${G.how}</p>
+      <div class="gs-how">${howHTML(G.how)}</div>
       ${isHost && cur ? setHTML(V) : ''}
       <div class="gs-go">${isHost ? `<button class="btn gold big" id="start" ${cur ? '' : 'disabled'}>开始 ${G.name}</button>` + (n < MAX ? `<button class="link" id="bot2">人不够？＋ 加一个电脑（现在 ${n} 人）</button>` : '') : `<p class="hint center">房主 ${esc(pname(V.hostId))} 才能选游戏和开始</p>`}</div>
     </div></div>`;
@@ -8923,6 +8924,8 @@
     </div></div>`;
   }
 
+  // 规则一句一行（照句号切；太短的规则就不切）
+  const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isOn(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
@@ -8932,7 +8935,7 @@
     const col = t => ppl.filter(p => pk[p.id] === t).map(p => `<span>${avatar(p.id, 'xs')}${esc(p.name)}</span>`).join('') || '<i>还没有人</i>';
     return `<div class="sheetbg" id="rdyBg"><div class="sheet rdy" id="rdyBox" style="--gc:${G.color}">
       <div class="rdy-h"><span class="ti">${G.icon}</span><div><small>准备开始 · ${n}/${need.length} 人准备好</small><b>${G.name}</b></div></div>
-      <div class="rdy-how"><b>怎么玩</b><p>${G.how}</p></div>
+      <div class="rdy-how"><b>怎么玩</b>${howHTML(G.how)}</div>
       ${teamOn(V, V.game) ? `<div class="rdy-lbl">选队：点一边加入</div><div class="rdy-teams">${[0, 1].map(t => `<button class="rdy-t t${t} ${pk[V.you] === t ? 'on' : ''}" data-pt="${t}"><b>${t ? '🔵 蓝队' : '🔴 红队'}</b><div>${col(t)}</div></button>`).join('')}</div><p class="hint">${free.length ? '还没选：' + free.map(p => esc(p.name)).join('、') + '，会补进人少的那队。' : ''}两队人数会自动拉平。</p>` : ''}
       <div class="rdy-lbl">谁准备好了</div>
       <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}">${avatar(id, 'sm')}<b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '✅ 准备好' : '⏳ 在看规则'}</em></div>`).join('')}</div>
