@@ -65,6 +65,10 @@
 - **选英雄**：`st.g.ph = 'pick'` 时倒数不算（`gouEl` 回 -9），大家选好 + 0.7 秒或 12 秒到，房主 save `ph = 'play'`。英雄只是外观。
 - **组队**：`st.g.team = {id: 0|1}`，`gouFoe(G, a, b)` 判断是不是敌人（打、钩子、电脑找目标、复活点都用它）。分队用 app.js 的 `lobbyTeams(st, ids)`（`teamOn` 开了准备画面会出选队），没有就自己轮流分；电脑补到两边一样多、至少 2v2。
 - **3D**：`cmLoad3()` 载 three.js，`gou3Init` 起场地，canvas class `gou3d` 放在 `#gouCv` 最下面，名字 / 血条 / 字 / HUD 画在上面那层 2D。平均一帧超过 55ms 就 `gou3Off()` 换回 2D（不延迟比好看重要）。树 / 柱子用 InstancedMesh。
+- **地图 / 草丛**（v0.15.0）：地图在 `start` 决定（`g.map`），`gouSetup` 设模组变量 `GM`；石头 / 草丛 / 地板颜色都从 `GM` 来。草丛不同步：每台手机自己用 `gouSeen` 判断看不看得到（敌人在草丛、没出手、离你 110 以上 → 不画、电脑也不打他）。出手 / 被打 → `rev` 1 秒，'gom' 带 `v` 让别人看到。
+- **回合**（v0.15.0）：倒下不复活，`gouDie` save `dead[id]` 再 `gouRoundEnd`（只在 `g.round` 还对的时候），剩一个 key（人或队 '0'/'1'）就 `wins[key]++`、`round++`；每台手机看到 `G.round` 变了就 `gouNewRound` 自己回出生点满血。时间到（60 秒）房主带每个人的血去比。**Do not:** 把 `dead` / `wins` 改成每台手机自己算，会对不起来。
+- **钩子前摇 / 拉人**（v0.15.0）：放手 → `b.wind` 0.22 秒 → `gouShoot`；被勾 = `pull = {by, t}`，每帧追着出手的人（`gouPullStep`），所以出手的人闪现，被拉的人跟着走；最多 1.6 秒。
+- **吞噬 / 净化**（v0.15.0）：边缘道具 `GOU_IT[ty].hook`，只有钩子（出手那台）碰到才 `gouTake`。吞 = 'gox' `k:'u'`，被吞的人自己扣 6 下、跟着吃他的人、结束吐在前面晕 0.5 秒；出手那边 `p.e` 先藏起来，0.7 秒内不给路上的旧 'gom' 盖掉（不然会闪一下）。净化 'goc'：别人那边马上停拉 / 停吞。
 
 ### 阿瓦隆、狼人杀在 t_all.js 开不了
 - **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
