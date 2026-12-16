@@ -61,6 +61,10 @@
 - 讯息类型不要用 'hk'：头顶号码已经用 'hk' 当杀人请求。
 - 只在电脑测试（假 Supabase，延迟 40ms）测过，真手机几个人一起玩还没试。
 - **Do not:** 改成房主判打中（会有一来一回的延迟，他最在意这个）。
+- **道具**（v0.14.0）：房主放（`st.g.items`，每 7 秒、最多 3 个）。谁走过去谁自己捡：`gouTake` → 自己马上有效果 → `gouNow({t:'goi'})`；房主收到就 `gouItemGone` 从地上拿掉。别人那边先用 `gou.taken` 藏起来，不等房主。护盾在 `gouHurt` 里：钩子整个挡掉（不扣、不拉、不晕），打是先吸掉 40。
+- **选英雄**：`st.g.ph = 'pick'` 时倒数不算（`gouEl` 回 -9），大家选好 + 0.7 秒或 12 秒到，房主 save `ph = 'play'`。英雄只是外观。
+- **组队**：`st.g.team = {id: 0|1}`，`gouFoe(G, a, b)` 判断是不是敌人（打、钩子、电脑找目标、复活点都用它）。分队用 app.js 的 `lobbyTeams(st, ids)`（`teamOn` 开了准备画面会出选队），没有就自己轮流分；电脑补到两边一样多、至少 2v2。
+- **3D**：`cmLoad3()` 载 three.js，`gou3Init` 起场地，canvas class `gou3d` 放在 `#gouCv` 最下面，名字 / 血条 / 字 / HUD 画在上面那层 2D。平均一帧超过 55ms 就 `gou3Off()` 换回 2D（不延迟比好看重要）。树 / 柱子用 InstancedMesh。
 
 ### 阿瓦隆、狼人杀在 t_all.js 开不了
 - **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
