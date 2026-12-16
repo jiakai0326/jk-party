@@ -126,3 +126,10 @@
 - 「开始」按钮 = `lobby.ready()`：只有一个真人就直接开；不然写 `st.rdy = {at, ok}`，大家按「准备好」，全部在线真人都好了，房主的手机自动 `lobby.start()`。`lobby.start()` 本身不变（再来一局、杯赛、测试照旧直接开）。
 - 分队：`teamOrder(st, ids)` 回传 [红, 蓝, 红, 蓝…]，各游戏照旧 `index % 2`（0 = 红）。用了的：射击、贪吃蛇（地盘）、拔河、炸弹人、红蓝密码、篮球传奇。新游戏要在准备画面出现选队：`GAMES.x.teamOn = st => true`，`start` 里用 `lobbyTeams(st, ids)`。
 - 测试：点了 `#start` 之后要点 `#rdyOk`（每个人）或 `#rdyGo`（房主）。t_ready.js 测准备、选队、菜单。
+
+## 📊 每个人的数据表（2026-12-16，v0.16.0）
+- `award` / `awardTeam` 会写 `st.res = {game, gid, t, ids, rank}`（rank 1 = 第一 / 赢的队，0 = 有玩没名次）。不叫 award 的游戏不会进数据表。
+- 每个人的手机在 render 里 `statRec(V)` 记**自己的**结果（10 分钟内的才记），key = 房间:gid:t:id，服务器按 key 只算一次。
+- 表 / 函数在 `docs/stats_sql_draft.sql`（party_stats、party_stat_keys、party_stat_add、party_stat_board）。假服务器 `test/srv.js` 照同样规则。
+- `ui.page = 'board' | 'stats'` 时 `render()` 直接不画（以前网路一更新就把排行榜盖掉）；返回键设回 null。
+- Supabase MCP 连接：一个只连钱的 app（abmlvwusrfarbyiyysrv），一个只有公司的 project，**都不能用在 jk-party**。改 jk-party 数据库要走 supabase.com 网页（他登入）。

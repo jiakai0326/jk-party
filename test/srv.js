@@ -11,6 +11,8 @@ module.exports = function start({ lat = 0, html }) {
     const adm = pw => pw === 'test123' || pw === 'tok-shuaideman';
     if (fn === 'party_super') return adm(a.pw);
     if (fn === 'jk_register' || fn === 'jk_login') { const u = db.users[a.p_name] || (db.users[a.p_name] = { id: 'u-' + a.p_name, name: a.p_name, token: 'tok-' + a.p_name }); return { ok: true, ...u }; }
+    if (fn === 'party_stat_add') { db.statKeys = db.statKeys || new Set(); db.stats = db.stats || {}; if (!a.p_pid || db.statKeys.has(a.p_key)) return null; db.statKeys.add(a.p_key); const k = a.p_pid + '|' + a.p_game, r = db.stats[k] || (db.stats[k] = { pid: a.p_pid, game: a.p_game, name: '', plays: 0, wins: 0, top3: 0, pts: 0 }), rk = a.p_rank | 0; r.name = a.p_name; r.plays++; r.wins += rk === 1 ? 1 : 0; r.top3 += rk >= 1 && rk <= 3 ? 1 : 0; r.pts += rk >= 1 && rk <= 3 ? 4 - rk : 0; r.last_at = new Date().toISOString(); return null; }
+    if (fn === 'party_stat_board') return Object.values(db.stats || {}).filter(r => !a.p_game || r.game === a.p_game);
     if (fn === 'jk_board') return []; if (fn === 'jk_mine') return null; if (fn === 'jk_record') return true;
     if (fn === 'party_admin_set') { if (!adm(a.pw)) return false; db.party_config = db.party_config.filter(r => r.k !== a.key); db.party_config.push({ k: a.key, v: a.val }); return true; }
     if (fn === 'party_feedback_list') return adm(a.pw) ? db.party_feedback : [];

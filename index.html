@@ -1396,6 +1396,25 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .rdy-go{margin-top:16px;display:grid;gap:10px}
 .rdy-wait{text-align:center;color:var(--up);margin:8px 0;font-weight:600}
 .rdy-host{display:flex;gap:12px;align-items:center}.rdy-host .btn{flex:1}.rdy-host .link{white-space:nowrap;flex:none}
+
+/* 📊 每个人的数据表（2026-12-16） */
+.st-intro{margin:4px 2px 10px}
+.st-games{margin-bottom:10px}
+.st-list{padding:8px 10px}
+.st-row{display:grid;grid-template-columns:30px 1fr 38px 34px 46px 40px;gap:6px;align-items:center;padding:9px 4px;font-size:14px;list-style:none;cursor:pointer}
+.st-row::-webkit-details-marker{display:none}
+.st-row>span:not(.nm),.st-row>b{text-align:center}
+.st-head{color:var(--mute);font-size:12px;cursor:default;border-bottom:1px solid var(--line)}
+.st-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-row .nm em{font-style:normal;font-size:11px;color:var(--gold);border:1px solid var(--gold3);border-radius:6px;padding:0 4px;margin-left:4px}
+.st-row b{color:var(--gold2)}
+.st-p{border-bottom:1px solid var(--line)}.st-p:last-child{border-bottom:0}
+.st-p.me>summary{background:color-mix(in srgb,var(--gold) 9%,transparent);border-radius:10px}
+.st-p[open]>summary{color:var(--gold2)}
+.st-more{padding:4px 6px 12px 36px;display:grid;gap:6px}
+.st-best{margin:2px 0 4px;color:var(--up);font-size:13px}
+.st-g{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;font-size:13px}
+.st-g small{color:var(--mute)}.st-g b{text-align:right;color:var(--gold2)}
+.st-head span:nth-child(2){text-align:left}
 </style>
 </head>
 <body>
@@ -1919,7 +1938,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
   async function boardPage() {
-    app.className = ''; invalidate(); ov.innerHTML = '';
+    ui.page = 'board'; app.className = ''; invalidate(); ov.innerHTML = '';
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
     const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
     const B = b.data || {}, M = m.data;
@@ -1931,12 +1950,43 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       ${M ? `<section class="panel"><div class="lbl">我的战绩</div><div class="mystats">${BOARD.map(([k, t, f]) => (M[k] != null ? `<div><span>${t}</span><b>${f({ v: M[k] })}</b></div>` : '')).join('') || '<p class="hint">还没有记录，去玩一局</p>'}</div></section>` : `<p class="hint center">登入之后，这里会有你自己的战绩</p>`}
       <div class="tabs">${BOARD.map(([k, t]) => `<button class="tab ${k === cur[0] ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
       <section class="panel">${list.length ? list.map((r, i) => `<div class="line ${acct && r.name === acct.name ? 'meRow' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.name)}</span><b>${cur[2](r)}</b></div>`).join('') : '<p class="hint">还没有人上榜，第一个就是你</p>'}</section>`;
-    $('#bk').onclick = () => (code ? render(true) : home());
+    $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
     $$('[data-tab]').forEach(el => (el.onclick = () => { ui.btab = el.dataset.tab; boardPage(); }));
   }
 
   // 记成绩（有户口才记；同一局只记一次）
   const recorded = new Set();
+  // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
+  function statRec(V) {
+    const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+    const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
+    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(() => {}, () => {});
+  }
+  // 📊 每个人的数据表
+  async function statsPage() {
+    ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
+    const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
+    const rows = data || [], P = {};
+    rows.forEach(r => { const p = P[r.pid] || (P[r.pid] = { pid: r.pid, name: r.name, g: [], at: '' }); p.g.push(r); if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
+    const gf = ui.sgame || '', sum = (g, k) => g.reduce((t, r) => t + r[k], 0);
+    const list = Object.values(P).map(p => { const g = gf ? p.g.filter(r => r.game === gf) : p.g; return { ...p, plays: sum(g, 'plays'), wins: sum(g, 'wins'), top3: sum(g, 'top3'), pts: sum(g, 'pts') }; }).filter(p => p.plays > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.plays - a.plays);
+    const played = {}; rows.forEach(r => (played[r.game] = (played[r.game] || 0) + r.plays));
+    const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '–'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
+    const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
+    app.innerHTML = `
+      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
+      <p class="hint st-intro">每玩完一局自动记：玩了几局、拿第一几次、前三几次。不用登录（按手机记）；登录了换手机也跟着你。点一个人看他每个游戏。</p>
+      <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
+      ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
+        <div class="st-row st-head"><span>#</span><span>谁</span><span>局</span><span>🥇</span><span>胜率</span><span>分</span></div>
+        ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
+          <div class="st-more">${best(p) ? `<p class="st-best">${best(p)}</p>` : ''}${p.g.slice().sort((a, b) => b.plays - a.plays).map(r => `<div class="st-g"><span>${gn(r.game)}</span><small>${r.plays} 局 · 🥇${r.wins} · 前三 ${r.top3}</small><b>${pct(r.wins, r.plays)}</b></div>`).join('')}</div></details>`).join('')}
+      </section>`}`;
+    $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
+    $$('[data-sg]').forEach(el => (el.onclick = () => { ui.sgame = el.dataset.sg; statsPage(); }));
+  }
   function record(game, kind, value, extra, key) {
     if (!acct || recorded.has(key) || value == null || isNaN(value)) return;
     recorded.add(key);
@@ -2233,9 +2283,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     ids.slice(0, 3).forEach((id, i) => { st.night[id] = (st.night[id] || 0) + 3 - i; });
     if (ids[0]) { st.wins = st.wins || {}; st.wins[ids[0]] = (st.wins[ids[0]] || 0) + 1; } // 拿第一的次数
     st.last = { game: st.game, top: ids.slice(0, 3) };
+    stampRes(st, Object.fromEntries(ids.map((id, i) => [id, i + 1])));
   }
+  // 这一局的结果（每个人的手机各自记自己的进数据表）：rank 1 = 第一 / 赢的那队，0 = 有玩没名次
+  function stampRes(st, rank) { const ids = ((st.g && st.g.ids) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank }; }
 
-  const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; };
+  const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 
   // ───────── 大厅操作（房主） ─────────
   const lobby = {
@@ -14153,6 +14206,7 @@ self.onmessage = async e => {
         ${admin.ok ? `<button id="mAdmin">⚙️ 超级管理（只有你看到）</button>` : ''}
         <button id="mSound">${sfx.muted ? '🔇 音效关着，点一下打开' : '🔊 音效开着，点一下关掉'}</button>
         ${isHost && inGame ? `<button id="mLobby">🏠 回大厅换游戏</button>` : ''}
+        <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
         <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
         <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
@@ -14223,6 +14277,7 @@ self.onmessage = async e => {
   let typingWait = false;
   document.addEventListener('focusout', () => setTimeout(() => { if (typingWait) render(); }, 60));
   function render(force) {
+    if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning) && !force) { pendingRender = true; return; }
     pendingRender = false;
     if (S) V = viewFor(me.id);
@@ -14262,6 +14317,7 @@ self.onmessage = async e => {
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
     const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
+    try { statRec(V); } catch (e) { console.error(e); }
     if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
     const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
@@ -14299,7 +14355,7 @@ self.onmessage = async e => {
     $$('[data-emo]').forEach(b => (b.onclick = () => sendEmoji(b.dataset.emo)));
     on('mSound', () => { sfx.toggle(); render('ov'); });
     on('mLobby', () => { ui.menu = false; lobby.toLobby(); });
-    on('mBoard', () => { ui.menu = false; boardPage(); });
+    on('mBoard', () => { ui.menu = false; boardPage(); }); on('mStats', () => { ui.menu = false; statsPage(); });
     $$('[data-gh2]').forEach(b => (b.onclick = () => { if (confirm('让 ' + pname(b.dataset.gh2) + ' 当房主？')) { ui.menu = false; lobby.giveHost(b.dataset.gh2); } }));
     on('wEnd', () => { if (confirm('结束这一局，大家回大厅？')) lobby.toLobby(); }); on('wTake', lobby.takeover);
     on('mChips', lobby.resetChips); on('mNight', lobby.resetNight); on('mExit', lobby.exit); on('mClose', lobby.close);
