@@ -9,7 +9,7 @@ const { boot, client, sleep, done } = require('./lib');
       out[e] = { n: P.x('chN')(e), notUnique: bad, avgClues: +(nc / 60).toFixed(1), avgMs: +(ms / 60).toFixed(1), maxMs: Math.round(mx), types: Object.entries(types).map(([k, v]) => k + v).join(' ') }; } return out; });
   for (const [e, v] of Object.entries(r)) console.log('lvl', e, JSON.stringify(v));
   // 烧脑模式玩一关
-  await h.click('[data-game=chain]', 400); await h.click('[data-opt="chain:hard:1"]', 500); await h.click('#start', 2200);
+  await h.click('[data-game=chain]', 400); await h.click('[data-opt="chain:hard:1"]', 500); await h.click('#start', 600); await h.click('#rdyGo', 2200);
   const all = [h, a, b]; for (const c of all) c.id = await c.ev(() => window.__party.me.id);
   let g = (await h.st()).g; console.log('hard start: eff', g.lvl + 2, 'n', g.code.length, 'clues', Object.values(g.cl).map(x => x.length));
   for (const c of all) await c.shot('ch_' + all.indexOf(c));

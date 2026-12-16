@@ -1373,6 +1373,29 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #hpcv canvas{touch-action:none}
 .erow .hp-st{margin-left:auto;font-size:13px;opacity:.8;white-space:nowrap}
 .erow .hp-st+b{margin-left:8px}
+/* 开始前的准备画面（2026-12-16）：大家看规则、按准备好；分队游戏选红 / 蓝 */
+#rdyBg{z-index:70}
+.sheet.rdy{border-top:2px solid var(--gc,var(--gold));background:linear-gradient(180deg,color-mix(in srgb,var(--gc,#d9b46a) 14%,var(--panel)) 0,var(--panel) 150px)}
+.rdy-h{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.rdy-h .ti{font-size:40px;width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--gc,#d9b46a) 24%,var(--panel2));box-shadow:0 0 0 1px color-mix(in srgb,var(--gc,#d9b46a) 55%,transparent),0 10px 28px color-mix(in srgb,var(--gc,#d9b46a) 30%,transparent)}
+.rdy-h small{display:block;color:var(--mute);font-size:12px;letter-spacing:.06em}
+.rdy-h b{font-family:var(--fd);font-size:25px;letter-spacing:.02em}
+.rdy-how{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 13px}
+.rdy-how b{font-size:12px;color:var(--gold);letter-spacing:.06em}.rdy-how p{margin:5px 0 0;font-size:14px;line-height:1.6}
+.rdy-lbl{font-size:12px;color:var(--mute);margin:14px 0 7px;letter-spacing:.06em}
+.rdy-teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rdy-t{--tc:#ff7b7b;border-radius:14px;padding:10px 11px;text-align:left;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);min-height:86px;font:inherit;transition:transform .12s,box-shadow .2s}
+.rdy-t.t1{--tc:#5ec8f2}.rdy-t:active{transform:scale(.97)}
+.rdy-t b{color:var(--tc);display:block;margin-bottom:7px;font-size:15px}
+.rdy-t.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 15%,var(--panel2));box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 24%,transparent)}
+.rdy-t div{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:13px}.rdy-t span{display:inline-flex;align-items:center;gap:4px}.rdy-t i{color:var(--dim);font-size:12px;font-style:normal}
+.rdy-list{display:grid;gap:6px}
+.rdy-p{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);transition:border-color .2s}
+.rdy-p .nm{flex:1;font-weight:600}.rdy-p em{font-style:normal;font-size:12px;color:var(--mute)}
+.rdy-p.ok{border-color:color-mix(in srgb,var(--up) 55%,transparent)}.rdy-p.ok em{color:var(--up)}
+.rdy-go{margin-top:16px;display:grid;gap:10px}
+.rdy-wait{text-align:center;color:var(--up);margin:8px 0;font-weight:600}
+.rdy-host{display:flex;gap:12px;align-items:center}.rdy-host .btn{flex:1}.rdy-host .link{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -1734,6 +1757,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const MAX = 12, VER = 4;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const app = $('#app');
+  const ov = document.createElement('div'); ov.id = 'ov'; document.body.appendChild(ov); // 弹出来的那几张放这里，不跟游戏画面一起重画
   const NS = (() => { try { const a = (new URLSearchParams(location.search).get('as') || '').replace(/\W/g, ''); return a ? a + ':' : ''; } catch { return ''; } })(); // ?as=xx：同一个浏览器开第二个身份（测试用）
   const store = {
     get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -1795,13 +1819,29 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr' : ''} ${isOn(id) ? '' : 'off'}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+  // 分队：开始前的准备画面每人可以选红 / 蓝（st.pickTeam[id] = 0 红 | 1 蓝，st.pickAt 记什么时候选）。没选的补进人少的那队，两队人数差不超过 1（红队可以多 1 个）；还是不平均就搬最后选的人。
+  // 回传 [红, 蓝, 红, 蓝…]，各游戏照旧用 index % 2 分队（0 = 红）。没人选：真人先排、再电脑，一样一红一蓝轮流。
+  const teamOrder = (st, ids) => {
+    const pk = st.pickTeam || {}, T = [[], []], free = [];
+    shuffle(ids).forEach(id => (pk[id] === 0 || pk[id] === 1 ? T[pk[id]] : free).push(id));
+    const at = st.pickAt || {}; T.forEach(t => t.sort((x, y) => (at[x] || 0) - (at[y] || 0))); // 先选的排前面：人太多要搬人时，搬最后选的
+    if (!T[0].length && !T[1].length) return [...shuffle(ids.filter(id => !isBot(id))), ...shuffle(ids.filter(isBot))];
+    free.sort((a, b) => isBot(a) - isBot(b)).forEach(id => T[T[0].length <= T[1].length ? 0 : 1].push(id));
+    while (T[0].length - T[1].length > 1) T[1].push(T[0].pop());
+    while (T[1].length > T[0].length) T[0].push(T[1].pop());
+    T.forEach(t => t.sort((a, b) => isBot(a) - isBot(b)));
+    const out = []; T[0].forEach((id, i) => { out.push(id); if (T[1][i]) out.push(T[1][i]); }); return out;
+  };
+  const lobbyTeams = (st, ids) => { const o = teamOrder(st, ids); return [o.filter((_, i) => i % 2 === 0), o.filter((_, i) => i % 2 === 1)]; };
+  const TEAM_ON = { shoot: st => !!gopt(st, 'shoot').teams, snake: st => { const o = gopt(st, 'snake'); return o.mode === 'land' && !!o.teams; }, blast: st => !!gopt(st, 'blast').teams, tug: () => true, code: () => true, bball: () => true };
+  const teamOn = (st, k) => { const G = GAMES[k]; return !!(G && (G.teamOn ? G.teamOn(st) : TEAM_ON[k] && TEAM_ON[k](st))); }; // 新游戏要分队就加 GAMES.x.teamOn = st => true
   const gopt = (st, game) => ({ ...(GAMES[game].defaults || {}), ...((st.opts || {})[game] || {}) });
   function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ───────── 首页 ─────────
   function home(err = '') {
     leaveRoom(true);
-    app.className = ''; invalidate();
+    app.className = ''; invalidate(); ov.innerHTML = '';
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const last = store.get('pg.lastRoom', null);
     const games = Object.values(GAMES);
@@ -1879,7 +1919,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
   async function boardPage() {
-    app.className = ''; invalidate();
+    app.className = ''; invalidate(); ov.innerHTML = '';
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
     const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
     const B = b.data || {}, M = m.data;
@@ -2219,7 +2259,16 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
     cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
     match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
-    pickGame(g) { if (S.game !== g) save(st => { st.game = g; }); },
+    pickGame(g) { if (S.game !== g) save(st => { st.game = g; st.rdy = null; }); },
+    ready() { // 房主按开始：先叫大家按「准备好」（只有自己一个真人就直接开）
+      const G = GAMES[S.game];
+      if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
+      if (rdyNeed(S).length <= 1) return lobby.start();
+      save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), ok: { [me.id]: 1 } }; });
+    },
+    rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
+    rdyCancel() { save(st => { st.rdy = null; }); },
+    pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
     optToggle(game, k, id) { save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (m[id]) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
@@ -2234,7 +2283,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
         const G2 = GAMES[st.game];
         const ids = st.players.map(p => p.id).filter(isOn).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
-        st.phase = 'play'; st.gid = (st.gid || 0) + 1;
+        st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
         st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
         const m = st.match; if (m && m.game === st.game) { if (m.done) Object.assign(m, { round: 0, score: {}, done: false, last: null }); m.round++; }
         st.g = G2.start(st, ids);
@@ -2273,7 +2322,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (!(await adminPw())) return;
       save(st => { st.hostId = me.id; st.hostReq = null; }); sfx.big(); fx.toast('🔑 你现在是房主'); ui.menu = false; render(true);
     },
-    async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render(true); adminLoadFb(); },
+    async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
     async setGameState(k) { // 普通 → ⭐ 精选 → 🙈 收起 → 普通
       const hid = new Set(admin.hidden), ft = new Set(featList(true)), cur = hid.has(k) ? 'h' : ft.has(k) ? 'f' : 'n';
       hid.delete(k); ft.delete(k); if (cur === 'n') ft.add(k); else if (cur === 'f') hid.add(k);
@@ -3988,7 +4037,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     icon: '🔫', name: '大乱斗', sub: '左手走路，右手开枪', how: '2 分钟内看谁杀最多。被打死 2 秒后复活。可以分红蓝两队。', tags: ['动作', '合作'], color: '#5a9a4a', min: 1, max: 12, chips: false, full: true,
     defaults: { teams: false, dur: 120 },
     settings(V) { const o = gopt(V, 'shoot'); return `<label>怎么打</label><div class="seg"><button class="${!o.teams ? 'on' : ''}" data-opt="shoot:teams:false">各打各的</button><button class="${o.teams ? 'on' : ''}" data-opt="shoot:teams:true">红蓝两队</button></div><label>打多久</label><div class="seg">${[60, 120, 180].map(d => `<button class="${o.dur === d ? 'on' : ''}" data-opt="shoot:dur:${d}">${d / 60} 分钟</button>`).join('')}</div>`; },
-    start(st, ids) { const o = gopt(st, 'shoot'); return { seed: Math.floor(Math.random() * 1e9), ids: o.teams ? shuffle(ids) : ids, dur: o.dur, teams: !!o.teams && ids.length > 1, results: {}, ph: 'run' }; },
+    start(st, ids) { const o = gopt(st, 'shoot'); return { seed: Math.floor(Math.random() * 1e9), ids: o.teams ? teamOrder(st, ids) : ids, dur: o.dur, teams: !!o.teams && ids.length > 1, results: {}, ph: 'run' }; },
     view(st) { return st.g; },
     stop: shStop,
     record(V) {
@@ -4407,7 +4456,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     },
     start(st, ids) {
       const o = gopt(st, 'snake'), n = ids.length, teams = o.mode === 'land' && !!o.teams && n > 1;
-      return { seed: Math.floor(Math.random() * 1e9), ids: teams ? shuffle(ids) : ids, mode: o.mode, teams, dur: o.dur, N: o.mode === 'land' ? Math.min(60, 24 + n * 3) : 32 + n * 2, food: 16 + n * 6, results: {}, ph: 'run' };
+      return { seed: Math.floor(Math.random() * 1e9), ids: teams ? teamOrder(st, ids) : ids, mode: o.mode, teams, dur: o.dur, N: o.mode === 'land' ? Math.min(60, 24 + n * 3) : 32 + n * 2, food: 16 + n * 6, results: {}, ph: 'run' };
     },
     view(st) { return st.g; },
     stop: snStop,
@@ -4864,7 +4913,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   }
   GAMES.tug = {
     icon: '💪', name: '拔河', sub: '红蓝两队，全队狂点', how: '分成红蓝两队，一起狂点屏幕。把旗子拉到自己那边就赢。', tags: ['合作', '派对'], color: '#e04a4a', min: 2, max: 12, chips: false, full: true,
-    start(st, ids) { return { ids: shuffle(ids), seed: Math.floor(Math.random() * 1e9), ph: 'run', dur: 25, winner: null, taps: null }; },
+    start(st, ids) { return { ids: teamOrder(st, ids), seed: Math.floor(Math.random() * 1e9), ph: 'run', dur: 25, winner: null, taps: null }; },
     view(st) { return st.g; },
     stop: tgStop,
     record(V) { const g = V.g; if (g.ph === 'done' && g.ids.includes(V.you) && g.winner >= 0) record('tug', tgTeam(g, V.you) === g.winner ? 'win' : 'lose', (g.taps || {})[V.you] || 0, {}, `tug:${V.code}:${g.seed}`); },
@@ -5416,7 +5465,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   GAMES.code = {
     icon: '🕶️', name: '红蓝密码', sub: '两队猜词，队长给线索', how: '分红蓝两队，每队一个队长。队长看得到哪些词是自己队的，给「一个词 + 数字」当线索；队员照线索点词。先找完自己队的词就赢，点到炸弹词马上输。', tags: ['合作', '派对'], color: '#7a4fd6', settings(V) { return wordsBox(V); }, min: 4, max: 12, chips: false, full: true,
     start(st, ids) {
-      const humans = shuffle(ids.filter(id => !isBot(id))), bots = shuffle(ids.filter(isBot)), order = [...humans, ...bots]; // 真人先排，队长尽量是真人
+      const order = teamOrder(st, ids); // 照准备画面选的队；真人先排，队长尽量是真人
       const team = {}; order.forEach((id, i) => (team[id] = i % 2));
       const first = Math.random() < 0.5 ? 0 : 1, key = shuffle([...Array(9).fill(first), ...Array(8).fill(1 - first), ...Array(7).fill(2), 3]);
       return { ids: order, team, cap: [order[0], order[1]], words: shuffle([...shuffle(myWords(st)).slice(0, 12), ...shuffle(CD_WORDS)].filter((w, i, a) => a.indexOf(w) === i).slice(0, 25)), key, rev: Array(25).fill(false), turn: first, first, ph: 'clue', clue: null, left: 0, hist: [], winner: null, at: Date.now(), t0: Date.now() };
@@ -5830,7 +5879,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     icon: '🧨', name: '炸翻天', sub: '放炸弹炸箱子、炸对手', how: '左手方向键走路，右手放炸弹。炸弹 2 秒后十字爆开，自己也会被炸。炸箱子拿道具（多一颗 💣、火更长 🔥）。60 秒后地图开始缩小。活到最后的赢。', tags: ['动作', '合作'], color: '#c8452b', min: 1, max: 12, chips: false, full: true,
     defaults: { teams: false },
     settings(V) { const o = gopt(V, 'blast'); return `<label>怎样分</label><div class="seg"><button class="${!o.teams ? 'on' : ''}" data-opt="blast:teams:false">每个人自己打</button><button class="${o.teams ? 'on' : ''}" data-opt="blast:teams:true">红蓝两队</button></div>`; },
-    start(st, ids) { const big = ids.length > 6; return { ids: shuffle(ids), seed: Math.floor(Math.random() * 1e9), W: big ? 13 : 11, H: big ? 17 : 13, teams: !!gopt(st, 'blast').teams && ids.length > 1, ph: 'run', results: null }; },
+    start(st, ids) { const big = ids.length > 6; return { ids: teamOrder(st, ids), seed: Math.floor(Math.random() * 1e9), W: big ? 13 : 11, H: big ? 17 : 13, teams: !!gopt(st, 'blast').teams && ids.length > 1, ph: 'run', results: null }; },
     view(st) { return st.g; },
     stop: blStop,
     onMsg(m) {
@@ -8464,7 +8513,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   }
   GAMES.bball = {
     icon: '🏀', name: '篮球传奇', sub: '红队对蓝队，投篮、扣篮、盖帽', how: '侧面看的篮球，红队往右边投，蓝队往左边投。有球的时候按住「🏀 投」，旁边会有力量条，在绿色那格放手最准；在空中靠近篮框按就会扣篮。没球的时候「✋ 抢」可以抄球，对方投篮时「跳」可以盖帽。三分线外进球 3 分，先到 11 分或时间到分数高的队赢。', tags: ['动作', '派对'], color: '#f08c00', min: 1, max: 6, chips: false, full: true, fresh: true,
-    start(st, ids) { ids = shuffle(ids.slice()); let k = 0; const add = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); }; while (ids.length < 2 || ids.length % 2) add(); const red = ids.filter((_, i) => i % 2 === 0), blue = ids.filter((_, i) => i % 2 === 1); return { ids, red, blue, seed: Math.floor(Math.random() * 1e9), ph: 'play', score: [0, 0], pts: {}, t0: Date.now() }; },
+    start(st, ids) { ids = teamOrder(st, ids); let k = 0; const add = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); }; while (ids.length < 2 || ids.length % 2) add(); const red = ids.filter((_, i) => i % 2 === 0), blue = ids.filter((_, i) => i % 2 === 1); return { ids, red, blue, seed: Math.floor(Math.random() * 1e9), ph: 'play', score: [0, 0], pts: {}, t0: Date.now() }; },
     view: st => st.g, stop: kbStop,
     onMsg(m) {
       if (!kb) return;
@@ -13532,8 +13581,8 @@ self.onmessage = async e => {
   // ═════════ 画面总管 ═════════
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
-  let pendingRender = false, spinning = false, lastHTML = '', lastScr = '';
-  function invalidate() { lastHTML = ''; }
+  let pendingRender = false, spinning = false, lastHTML = '', lastScr = '', lastOv = '', rdyFired = 0;
+  function invalidate() { lastHTML = ''; lastOv = ''; }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
@@ -13662,6 +13711,22 @@ self.onmessage = async e => {
     </div></div>`;
   }
 
+  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isOn(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
+  const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
+  function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
+    const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
+    const isHost = role === 'host', need = rdyNeed(V), ok = r.ok || {}, n = need.filter(id => ok[id]).length, mine = !!ok[V.you];
+    const pk = V.pickTeam || {}, ppl = V.players.filter(p => isOn(p.id)), free = ppl.filter(p => pk[p.id] !== 0 && pk[p.id] !== 1);
+    const col = t => ppl.filter(p => pk[p.id] === t).map(p => `<span>${avatar(p.id, 'xs')}${esc(p.name)}</span>`).join('') || '<i>还没有人</i>';
+    return `<div class="sheetbg" id="rdyBg"><div class="sheet rdy" id="rdyBox" style="--gc:${G.color}">
+      <div class="rdy-h"><span class="ti">${G.icon}</span><div><small>准备开始 · ${n}/${need.length} 人准备好</small><b>${G.name}</b></div></div>
+      <div class="rdy-how"><b>怎么玩</b><p>${G.how}</p></div>
+      ${teamOn(V, V.game) ? `<div class="rdy-lbl">选队：点一边加入</div><div class="rdy-teams">${[0, 1].map(t => `<button class="rdy-t t${t} ${pk[V.you] === t ? 'on' : ''}" data-pt="${t}"><b>${t ? '🔵 蓝队' : '🔴 红队'}</b><div>${col(t)}</div></button>`).join('')}</div><p class="hint">${free.length ? '还没选：' + free.map(p => esc(p.name)).join('、') + '，会补进人少的那队。' : ''}两队人数会自动拉平。</p>` : ''}
+      <div class="rdy-lbl">谁准备好了</div>
+      <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}">${avatar(id, 'sm')}<b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '✅ 准备好' : '⏳ 在看规则'}</em></div>`).join('')}</div>
+      <div class="rdy-go">${mine ? '<p class="rdy-wait">✅ 你准备好了，等其他人…</p>' : '<button class="btn gold big" id="rdyOk">✅ 我看懂了，准备好</button>'}${isHost ? '<div class="rdy-host"><button class="btn ghost" id="rdyGo">⏩ 不等了，直接开始</button><button class="link" id="rdyX">取消</button></div>' : ''}</div>
+    </div></div>`;
+  }
   function hostReqHTML() { // 抢房主的提示
     const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq; if (!r || Date.now() - r.at > 15000) return '';
@@ -13711,7 +13776,7 @@ self.onmessage = async e => {
     pendingRender = false;
     if (S) V = viewFor(me.id);
     if (!V) {
-      app.className = ''; invalidate();
+      app.className = ''; invalidate(); ov.innerHTML = '';
       app.innerHTML = `<div class="center"><div class="spin"></div><p>${esc(netMsg || '载入中…')}</p><button class="btn ghost" id="back">回首页</button></div>`;
       on('back', () => home());
       return;
@@ -13742,25 +13807,37 @@ self.onmessage = async e => {
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
         <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="ib mic ${mic.on ? 'on' : ''}" id="micBtn" aria-label="开麦">🎤${micN() ? `<em>${micN()}</em>` : ''}</button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
-    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}${hostReqHTML()}`;
+    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}`;
+    // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
+    const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
-    if (html === lastHTML && !force) return;
+    if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
+    const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
+    if (!doMain && !doOv) return;
     // 正在打字：先不要重画（重画会把输入格换掉，手机键盘就收起来 / 出不来）。打完（离开输入格）再画
-    const ae = document.activeElement;
-    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.type !== 'range' && ae.id && app.contains(ae) && html.includes(`id="${ae.id}"`)) { typingWait = true; return; }
+    const ae = document.activeElement, typingIn = (box, h) => ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.type !== 'range' && ae.id && box.contains(ae) && h.includes(`id="${ae.id}"`);
+    if ((doMain && typingIn(app, html)) || (doOv && typingIn(ov, sheets))) { typingWait = true; return; }
     typingWait = false;
-    lastHTML = html;
-    // 重画不要让画面跳：记住滑到哪里（整页 + 横排 + 弹出来的那张），画完放回去
-    const scr = inGame ? 'g' + V.gid : 'lobby', keep = scr === lastScr, sy = window.scrollY;
-    const KEEP = ['.cats', '.crowd .plist', '.sheet', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
-    lastScr = scr;
-    app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
+    if (doMain) {
+      lastHTML = html;
+      // 重画不要让画面跳：记住滑到哪里（整页 + 横排），画完放回去
+      const scr = inGame ? 'g' + V.gid : 'lobby', keep = scr === lastScr, sy = window.scrollY;
+      const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
+      lastScr = scr;
+      app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
+      app.innerHTML = html;
+      if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
+      $$('.sq:not(.open)').forEach(mountSqueeze);
+    }
     if (!ui.gs) ui.gsAnim = null;
-    app.innerHTML = html;
-    if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
-    $$('.sq:not(.open)').forEach(mountSqueeze);
+    if (doOv) { // 刚才已经开着的那张：不再播滑上来、滑到哪里照旧
+      lastOv = sheets;
+      const was = {}; $$('#ov .sheet').forEach(e => (was[e.id] = e.scrollTop));
+      ov.innerHTML = sheets;
+      $$('#ov .sheetbg').forEach(b => { const sh = b.querySelector('.sheet'); if (sh && was[sh.id] != null) { b.classList.add('still'); sh.classList.add('still'); sh.scrollTop = was[sh.id]; } });
+    }
     // 上面那排
-    const menu = v => { ui.menu = v; render(true); };
+    const menu = v => { ui.menu = v; render('ov'); };
     on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
     on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
     on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
@@ -13769,38 +13846,40 @@ self.onmessage = async e => {
       try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }
       catch { fx.toast('把手机横过来就可以（iPhone 要先关掉「竖屏锁定」）'); } });
     $$('[data-emo]').forEach(b => (b.onclick = () => sendEmoji(b.dataset.emo)));
-    on('mSound', () => { sfx.toggle(); render(true); });
+    on('mSound', () => { sfx.toggle(); render('ov'); });
     on('mLobby', () => { ui.menu = false; lobby.toLobby(); });
     on('mBoard', () => { ui.menu = false; boardPage(); });
     $$('[data-gh2]').forEach(b => (b.onclick = () => { if (confirm('让 ' + pname(b.dataset.gh2) + ' 当房主？')) { ui.menu = false; lobby.giveHost(b.dataset.gh2); } }));
     on('wEnd', () => { if (confirm('结束这一局，大家回大厅？')) lobby.toLobby(); }); on('wTake', lobby.takeover);
     on('mChips', lobby.resetChips); on('mNight', lobby.resetNight); on('mExit', lobby.exit); on('mClose', lobby.close);
     on('lReq', lobby.requestHost); on('lSuper', lobby.superHost);
-    on('mChar', () => { ui.menu = false; ui.chs = true; render(true); }); on('mPw', async () => { if (await adminPw()) fx.toast('🔑 超级管理开了'); });
-    on('chX', () => { ui.chs = false; render(true); }); on('chBg', e => { if (e.target.id === 'chBg') { ui.chs = false; render(true); } });
-    $$('#chBox [data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.setChar(b.dataset.ch); ui.chs = false; render(true); }));
-    on('cupOpen', () => { ui.cup = true; render(true); }); on('cpX', () => { ui.cup = false; render(true); }); on('cpBg', e => { if (e.target.id === 'cpBg') { ui.cup = false; render(true); } });
-    $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render(true); }));
+    on('mChar', () => { ui.menu = false; ui.chs = true; render('ov'); }); on('mPw', async () => { if (await adminPw()) fx.toast('🔑 超级管理开了'); });
+    on('chX', () => { ui.chs = false; render('ov'); }); on('chBg', e => { if (e.target.id === 'chBg') { ui.chs = false; render('ov'); } });
+    $$('#chBox [data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.setChar(b.dataset.ch); ui.chs = false; render('ov'); }));
+    on('cupOpen', () => { ui.cup = true; render('ov'); }); on('cpX', () => { ui.cup = false; render('ov'); }); on('cpBg', e => { if (e.target.id === 'cpBg') { ui.cup = false; render('ov'); } });
+    $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
-    on('mFb', () => { ui.menu = false; render(true); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
-    on('adX', () => { ui.admin = false; render(true); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render(true); } });
+    on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
+    on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));
-    on('mReq', () => { ui.menu = false; lobby.requestHost(); }); on('mSuper', () => { ui.menu = false; render(true); lobby.superHost(); });
+    on('mReq', () => { ui.menu = false; lobby.requestHost(); }); on('mSuper', () => { ui.menu = false; render('ov'); lobby.superHost(); });
     on('hrYes', () => lobby.answerHost(true)); on('hrNo', () => lobby.answerHost(false));
     on('mLeave', lobby.leave); on('mTake', () => { ui.menu = false; lobby.takeover(); }); on('takeover', lobby.takeover);
     if (!inGame) {
       const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code);
       on('copy', () => { const done = () => { fx.toast('链接复制了，丢进群'); sfx.ok(); }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => fx.toast(link)); else fx.toast(link); });
       on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom(); });
-      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.start(); }); on('spin', lobby.spin);
-      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; if (isHost) lobby.pickGame(ui.gs); render(true); })); // 不再跳去最上面：原地弹出来
-      const gsClose = () => { ui.gs = null; render(true); };
+      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render('ov'); });
+      on('rdyOk', () => { sfx.ok(); lobby.rdyOk(); }); on('rdyGo', () => { sfx.go(); lobby.start(); }); on('rdyX', lobby.rdyCancel);
+      $$('[data-pt]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.pickTeam(+b.dataset.pt); })); on('spin', lobby.spin);
+      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; if (isHost) lobby.pickGame(ui.gs); render('ov'); })); // 不再跳去最上面：原地弹出来
+      const gsClose = () => { ui.gs = null; render('ov'); };
       on('gsX', gsClose); on('gsBg', e => { if (e.target.id === 'gsBg') gsClose(); });
-      on('sbInfo', () => { ui.gs = V.game; render(true); });
-      on('invite', () => { ui.iv = true; render(true); }); on('ivX', () => { ui.iv = false; render(true); }); on('ivBg', e => { if (e.target.id === 'ivBg') { ui.iv = false; render(true); } });
-      $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) { ui.chs = true; render(true); } else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
+      on('sbInfo', () => { ui.gs = V.game; render('ov'); });
+      on('invite', () => { ui.iv = true; render('ov'); }); on('ivX', () => { ui.iv = false; render('ov'); }); on('ivBg', e => { if (e.target.id === 'ivBg') { ui.iv = false; render('ov'); } });
+      $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) { ui.chs = true; render('ov'); } else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
       $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; ui.q = ''; render(true); }));
       const gs = $('#gSearch'); if (gs) { gs.oninput = gameFilter; gameFilter(); } on('gClear', () => { const g2 = $('#gSearch'); if (g2) { g2.value = ''; gameFilter(); g2.focus(); } });
       $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); lobby.kick(b.dataset.kick); }));
@@ -13810,8 +13889,8 @@ self.onmessage = async e => {
       on('wordsSave', () => { const t = ($('#wordsIn') || {}).value || ''; lobby.opt('custom', 'words', t.slice(0, 600)); fx.toast('保存了 ' + t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).filter(Boolean).length + ' 个词'); sfx.ok(); });
       $$('[data-opt]').forEach(b => (b.onclick = () => { const [g, k, v] = b.dataset.opt.split(':'); lobby.opt(g, k, v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v); }));
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
-    if (bind) { try { bind(); } catch (e) { console.error(e); } }
-    if (spinTo) spinAnim(spinTo);
+    if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    if (spinTo && doMain) spinAnim(spinTo);
   }
 
   // 手机长按：不要跳出选字、翻译、菜单
