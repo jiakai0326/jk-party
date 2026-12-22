@@ -195,3 +195,16 @@
 - 岛大小每局不同：用 `zj.R` / `zj.E`，不要再用写死的 `ZJ.ISL` / `ZJ.EDGE`。
 - 测试的 `calm()` / `zoneOn()` 要同时挪 `ZJ_Z` 和 `ZJ_ZD`。`duel()` 测试小帮手要求到胸口和头都看得到（对狙地图矮墙多，不然会乱）。
 - 陀螺仪：headless Chromium 有 `requestPermission` 而且默认 denied，测试要给感应器权限。没读到感应器时的提示 toast 会短暂盖到上面的 HUD（toast 是共用的）。
+
+## ✏️ 超级管理编辑大厅排版（2026-12-22，v0.22.0，`src/adminedit.js`）
+- 前缀：函数 / 变量 `ae…`（`aeP` = 正在按 / 拖的那一下），画面 `.ae…`、`#ae…`、`data-ae…`，`ui.ae`（在编辑）/ `ui.aeK`（点了哪个游戏），本机存 `pg.aeAdm`（这台手机当过超级管理）、`pg.aeCfg`（上次的排版，离线用），房间状态 `cfgN`（排版改了几次，只是叫别人重读）。`render()` 里的局部变量 `ae` 是别的东西（正在打字的输入格），不要拿来当全局名字。
+- **没有改数据库**：`party_config` 的 `featured.v` 现在是 `{ list, order?, hero? }`。读的地方只有 `aeCfgIn()`（app.js 的 `adminLoadCfg` 转过来）。**Do not** 再有别的地方直接 `party_admin_set('featured', { list })`——会把 `order` / `hero` 盖掉；要存一律走 `aeCommit({ hidden?, feat?, order?, hero? })`（先改画面、排队一个一个存、失败就重读）。
+- 真数据库的 `party_admin_set` 没在 repo 里（SQL 只在 Supabase）。假 Supabase 是「整个 val 存进去」。真的如果只收 `list`，第一次存完 `aeCheck()` 会跳「⚠️ 顺序没有存进数据库」——那时才需要看 SQL（给 Jia Kai 看了再改）。
+- `HERO`（app.js）还是那个 const，`aeHeroFix()` 只换里面的内容：没设过 = 默认（密室逃脱），`hero: ''` = 不要大卡，存的游戏已经没有了 = 默认。大卡永远排第一、不能拖。
+- 有存过 `order` 之后，「全部」不再照「常玩的在前」排（照他排的）；`featList()` 一开头转去 `aeFeat()`。没存过 `order`（只按过 ✕）就跟以前一样。第一次拖 / 按 ☆ / 设大卡，会把当下看到的顺序整个定下来。
+- 长按和拖用 touch 事件、绑在每一个格子上（不是 document）：长按进编辑会整个重画，原本那个格子已经不在页面里，但 touch 事件照规定继续发给它，所以手指不用放开可以接着拖。拖的时候 `touchmove` 要 `preventDefault`（`passive: false`）页面才不会跟着滑；按住 0.22 秒内手指动超过 9px = 在滑页面，不算拖。
+- 拖的时候 `aeBusy()` 是 true，`render()` 不强制就先不画（跟 `spinning` 一样），放手再画。20 秒完全没动当作已经放手（保险）。
+- 格子的位置用 `offsetLeft / offsetTop` 算（`aeBox`），不要用 `getBoundingClientRect`：格子在抖（`rotate`）、在让位（`transform` 动画），量出来会乱跳。抖用 `rotate` 这个属性，就是为了不跟 `transform` 打架。
+- 自动滑：要往那个方向拖过 8px 才滑（不然在屏幕下半拿起来就马上滑走，2026-12-22 测试抓到）。横屏时 `.gbar` 不贴顶（不然只剩一排半看得到），「完成」改放最下面那条（`#aeDone2`）。
+- 测试里点抖动中的东西不要用 Playwright 的 `click()`（它等「不动了」才点，会等到超时）：用 `page.touchscreen.tap(x, y)` / CDP `Input.dispatchTouchEvent`（见 `test/t_adminedit.js` 的 `tap` / `touch`）。
+- 还没真手机试：iPhone Safari / Android 的长按接着拖、抖动卡不卡。

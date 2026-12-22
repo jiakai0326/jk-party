@@ -52,3 +52,8 @@ reversed, append a new entry saying so.
 **Why:** 不用贴 QR / 不用额外装备，朋友到场就能玩；认不出宁可算没打中，不会把伤害算到别人头上。手动模式至少能玩。
 **Cost:** 颜色在不同灯光下会变，同色衣服分不出（登记时会警告）；队服一样的红蓝组队也会分不出个人。见 KNOWN_ISSUES「真人枪战」。
 
+## 2026-12-22 — ✏️ 大厅排版存在 party_config 原本的 featured 那一行，不开新表 / 新 key
+**Context:** Jia Kai 要像 iPhone 那样编辑大厅（移除、换位置、精选、大卡），而且要全部人都看到。Supabase 的 `party_admin_set` SQL 不在 repo 里，agent 不能碰真数据库。
+**Choice:** 顺序和大卡塞进 `featured` 那一行的 JSON（`{ list, order, hero }`），`hidden` 照旧；写还是 `party_admin_set(pw, key, val)`。同房间的人靠房间状态的 `cfgN` 被叫去重读。恢复默认不会把已移除的游戏放回来。
+**Why:** 这两个 key 线上本来就写得进，不用新 SQL、不用等他跑；旧版页面只读 `list`，不会坏。「已移除」是他挑过的，不该被一个按钮清掉。
+**Cost:** 如果真的 `party_admin_set` 只挑 `list` 存，顺序会存不进（第一次存完会读回来检查并提醒）。存了顺序之后「全部」不再自动把常玩的排前面。两个超级管理同时改，后存的盖掉先存的。

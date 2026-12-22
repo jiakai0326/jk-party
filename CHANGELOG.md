@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.22.0 — 2026-12-22 18:51
+- 超级管理像 iPhone 那样编辑大厅排版：长按抖动、✕ 移除、拖着换位置、☆ 精选、👑 大卡、恢复默认
+- Previous README: `docs/archive/README_2026-12-22_1851.md`
+
 ## v0.21.0 — 2026-12-22 17:38
 - 孤岛狙击加 对狙模式、开镜开枪分开、按住开镜 / 陀螺仪选项（默认关）
 - Previous README: `docs/archive/README_2026-12-22_1738.md`
