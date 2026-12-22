@@ -208,3 +208,13 @@
 - 自动滑：要往那个方向拖过 8px 才滑（不然在屏幕下半拿起来就马上滑走，2026-12-22 测试抓到）。横屏时 `.gbar` 不贴顶（不然只剩一排半看得到），「完成」改放最下面那条（`#aeDone2`）。
 - 测试里点抖动中的东西不要用 Playwright 的 `click()`（它等「不动了」才点，会等到超时）：用 `page.touchscreen.tap(x, y)` / CDP `Input.dispatchTouchEvent`（见 `test/t_adminedit.js` 的 `tap` / `touch`）。
 - 还没真手机试：iPhone Safari / Android 的长按接着拖、抖动卡不卡。
+
+## 🎤 开麦第二轮：听到 / 提示（2026-12-22，v0.23.0）
+- 名字：JS 状态 `MV`（`MR` 是经服务器那份）；CSS `.mic-chip` `.mic-lv` `.mic-sh*` `.mic-row` `.mv-on` `.mv-talk`；DOM id `micChip` `micSh` `micTap`；头像属性 `data-mv`（`avatar()` 加的）。
+- **上面那排的 🎤 和小牌子 HTML 是固定的**（`#micChip hidden`、`#micBtn`），样子由 `micPaint()` 直接改 DOM。不要再把 `mic.on` / 人数写进 `render` 的 HTML：那样别人一开关麦，所有人的游戏画面都重画一次。
+- 状态走房间名单（presence）：`chan.track({ at, v:1, mic, au, mu })`。`au`：1 有声音 / 0 还没点过画面 / 2 切去别的画面。只有变了才送（`micTrackSoon`，最快 2 秒一次）。旧版网页没有 `v`：照旧靠声音到了才知道他开麦。**没有改数据库。**
+- 测试的假服务器（`test/srv.js` `test/fake_sb.js`）现在会带 presence 的内容；`offline.js` 的假频道不带（离线只有自己）。
+- Playwright 的 `page.evaluate` 自己算「碰过画面」，Chromium 真的 autoplay 规矩一查就被解开；`page.reload()` 也会把「碰过」带到下一页。所以 `t_mic_hear` 用新分页 + 一个闸门（`GATE`：没有真的手指事件前 AudioContext 起不来、`play()` 被拒）来模拟。**这是模拟，不是真手机。**
+- 只有真 iPhone 才知道的：①锁屏 / 来电话后 AudioContext 变 `interrupted`，回来 `resume()` 不用手指行不行；②按过的 `<audio>`（`MR.pool`，现在用完会放回去）换了声音还肯不肯自己放，不肯时备用路线（Web Audio 接直连的声音）在 Safari 有没有声音、会不会回音；③只拖摇杆不点按，Safari 算不算碰过画面（不算的话提示会一直在，点一下就好）；④`getSynchronizationSources().audioLevel` 在 Safari 有没有（没有会改用 AnalyserNode）；⑤iPhone 的 `<audio>` 不能调音量：直连的人只有静音，没有音量条。
+- 重开网页：PeerJS 报 `unavailable-id`（旧页还占着号码）→ `p2pStart` 里 2.5 秒起、最多 5 次再试，每次先 destroy 旧的。不要改成无限试（会烫）。
+- 开着麦的人被对方静音，会在自己的小牌子里看到「把你的声音关了」。他如果觉得尴尬，把 `micHear` 里那一句拿掉就好。
