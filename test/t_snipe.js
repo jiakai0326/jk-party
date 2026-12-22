@@ -384,7 +384,7 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   say('…but walking into it without jumping is blocked', nc);
   // 楼梯走上屋顶
   const roof = await P8(() => { const P = window.__party, z = P.x('zj'), h = z.map.blds.find(b => b.st), s = h.st, m = { x: s.x - s.dx * 0.9, z: s.z - s.dz * 0.9, y: 0, vy: 0, c: 0 }, col = P.x('zjCollide'), mv = P.x('zjMoveV'); let maxY = 0;
-    const L = (s.dx ? h.w : h.d) - 0.4; for (let i = 0; i < Math.ceil((L + 0.9) / 0.03); i++) { m.x += s.dx * 0.03; m.z += s.dz * 0.03; col(m); mv(m, 1 / 60); maxY = Math.max(maxY, m.y); }
+    const L = ((s.dx ? h.w : h.d) - 0.4) / 6 * 5; for (let i = 0; i < Math.ceil((L + 0.9) / 0.03); i++) { m.x += s.dx * 0.03; m.z += s.dz * 0.03; col(m); mv(m, 1 / 60); maxY = Math.max(maxY, m.y); }
     for (let i = 0; i < 90; i++) { const dx = h.x - m.x, dz = h.z - m.z, d = Math.hypot(dx, dz) || 1; m.x += dx / d * 0.03; m.z += dz / d * 0.03; col(m); mv(m, 1 / 60); }
     for (let i = 0; i < 60; i++) mv(m, 1 / 60); return { y: +m.y.toFixed(2), maxY: +maxY.toFixed(2), in: m.x > h.x0 && m.x < h.x1 && m.z > h.z0 && m.z < h.z1 }; });
   say('stairs: walk up the 6 steps and onto the roof', roof.y > 2.9 && roof.in, JSON.stringify(roof));

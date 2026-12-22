@@ -935,7 +935,7 @@
     const seen = new Set();
     const eyeM = [m.x, zjEye(m), m.z];
     for (const id of G.ids) {
-      const mine = id === me.id; if (mine && (!tp || zj.camD < 1)) continue; // 镜头被墙推到太近：不画自己（不然挡住画面） const p = zjOf(id); if (!p) continue; const dead = !zjAlive(G, id); if (mine && dead) continue;
+      const mine = id === me.id; if (mine && (!tp || zj.camD < 1)) continue; /* 镜头被墙推到太近：不画自己 */ const p = zjOf(id); if (!p) continue; const dead = !zjAlive(G, id); if (mine && dead) continue;
       let o = r3.pl[id]; if (!o) o = r3.pl[id] = zj3Man(id);
       const foe = zjFoe(G, me.id, id), hide = !mine && !dead && alive && foe && ((p.c && !(p.rev > 0) && zjInGrass(p.x, p.z) && Math.hypot(p.x - m.x, p.z - m.z) > ZJ.GRASS_SEE) || (zj.smokes.length && Math.hypot(p.x - m.x, p.z - m.z) > 2.5 && zjSmokeHit(eyeM, [p.x, zjChest(p), p.z]))); // 蹲在草里 / 烟雾后面看不到
       o.g.visible = !hide; seen.add(id); if (hide) continue;
