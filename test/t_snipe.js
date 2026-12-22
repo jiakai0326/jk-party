@@ -1,5 +1,6 @@
 // 🎯 孤岛狙击（2026-12-16 加）：一个人对电脑（不用网络）、3 个真人 + 电脑、打中 / 爆头 / 两枪倒、换弹 / 子弹、缩圈扣血、最后站着的赢这局、
 // 三局两胜结束 + 今晚积分、红蓝组队（同队打不到）、按钮不挡 HUD（直 390×760、横 740×360 / 844×390）、3D 载不到 → 2D、✈️ 离线模式整局。
+// 2026-12-22 第三轮：脸朝哪里 / 瞄你提醒、第三人称、跳 / 翻墙 / 楼梯上屋顶、进屋子打、💨 💣、倒地救人、1 打 2、准备画面每台手机自己的设定。
 // 2026-12-22 第二轮：⚔️ 对狙（1 对 1、五局三胜、两边一样的小地图）、🔭 点一下开 / 关镜 + 🔥 开枪、⚙️ 设定（按住开镜放手开枪、🌀 陀螺仪瞄准，默认关、存在这台手机）、离线对狙。
 const { boot, client, sleep, done } = require('./lib');
 const X = (c, f, a) => c.ev(f, a);
@@ -33,8 +34,8 @@ const hudHit = (c, warn) => X(c, warn => {
   if (warn) { const e = document.querySelector('#zjWarn'); e.classList.add('on'); e.textContent = '在雾里！每秒 -20，快进圈'; } // 雾的警告摆出来一起量（下一次 HUD 更新会自己收掉）
   const bad = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, vis = e => e && e.offsetParent && getComputedStyle(e).display !== 'none';
   const rect = (q, e) => { const r = e.getBoundingClientRect(); return { n: q, x: r.left, y: r.top, w: r.width, h: r.height }; };
-  const btn = ['#zjJoy', '#zjCrouch', '#zjRel', '#zjFire', '#zjScope', '#zjSet', '#zjCtr'].map(q => [q, document.querySelector(q)]).filter(([, e]) => vis(e)).map(([q, e]) => rect(q, e));
-  const box = ['#zjHp', '#zjMid', '#zjMap', '#zjFeed', '#zjMsg', '#zjWarn'].map(q => [q, document.querySelector(q)]).filter(([, e]) => vis(e) && e.getBoundingClientRect().height > 2).map(([q, e]) => rect(q, e));
+  const btn = ['#zjJoy', '#zjCrouch', '#zjRel', '#zjFire', '#zjScope', '#zjSet', '#zjCtr', '#zjJump', '#zjNade', '#zjNadeSw', '#zjRevive'].map(q => [q, document.querySelector(q)]).filter(([, e]) => vis(e)).map(([q, e]) => rect(q, e));
+  const box = ['#zjHp', '#zjMid', '#zjMap', '#zjFeed', '#zjMsg', '#zjWarn', '#zjAimW'].map(q => [q, document.querySelector(q)]).filter(([, e]) => vis(e) && e.getBoundingClientRect().height > 2).map(([q, e]) => rect(q, e));
   for (const b of btn) { if (b.x < 0 || b.y < 0 || b.x + b.w > innerWidth + 1 || b.y + b.h > innerHeight + 1) bad.push(b.n + ' off screen'); for (const o of box) if (hit(b, o)) bad.push(b.n + ' covers ' + o.n); for (const o of btn) if (o !== b && o.n > b.n && hit(b, o)) bad.push(b.n + ' on ' + o.n); }
   for (const o of box) { if (o.x < -1 || o.x + o.w > innerWidth + 1) bad.push(o.n + ' off screen'); for (const q of box) if (q.n > o.n && hit(o, q)) bad.push(o.n + ' on ' + q.n); }
   return { bad, btn: btn.length, boxes: box.map(b => b.n).join(',') };
@@ -299,10 +300,9 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   await d.click('#zjOptGyro', 400); await d.click('#zjSetX', 150);
   say('permission given → 🌀 gyro on + saved', await X(d, () => window.__party.x('zjSet').gyro === true && JSON.parse(localStorage.getItem('pg.snipe.set')).gyro === true));
   const ori = (al, be, ga) => X(d, ([al, be, ga]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: al, beta: be, gamma: ga })), [al, be, ga]);
-  await ori(0, 90, 0); await sleep(30); const g0 = await X(d, () => { const m = window.__party.x('zj').me; return [m.yaw, m.pitch]; });
-  await ori(10, 90, 0); await sleep(30); const g1 = await X(d, () => { const m = window.__party.x('zj').me; return [m.yaw, m.pitch]; });
+  // 三个方向在同一个 evaluate 里送（无头 Chromium 给了权限后偶尔自己送一个 deviceorientation，夹在中间会把「上一个方向」换掉）
+  const [g0, g1, g2] = await X(d, () => { const m = window.__party.x('zj').me, o = (al, be, ga) => { window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: al, beta: be, gamma: ga })); return [m.yaw, m.pitch]; }; return [o(0, 90, 0), o(10, 90, 0), o(10, 80, 0)]; });
   say('gyro: turn phone left 10° → view turns left 10°', Math.abs(g1[0] - g0[0] - 0.1745) < 0.01, (g1[0] - g0[0]).toFixed(3));
-  await ori(10, 80, 0); await sleep(30); const g2 = await X(d, () => { const m = window.__party.x('zj').me; return [m.yaw, m.pitch]; });
   say('gyro: tilt phone down 10° → aim goes down 10°', Math.abs(g2[1] - g1[1] + 0.1745) < 0.01, (g2[1] - g1[1]).toFixed(3));
   await sleep(1700); say('gyro working → no fallback message', !(await X(d, () => window.__party.x('zj').gyroFail)) && (await X(d, () => getComputedStyle(document.querySelector('#zjCtr')).display)) !== 'none');
   const dl = await d.page.locator('#zjLook').boundingBox(), y0g = await X(d, () => window.__party.x('zj').me.yaw);
@@ -339,6 +339,168 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   await d.page.reload(); await d.page.waitForFunction(() => window.__party && window.__party.x, null, { timeout: 15000 }); await sleep(800);
   say('settings persist after reload', await X(d, () => { const z = window.__party.x('zjSet'); return z.hold === true && z.gyro === true && z.sens === 2; }));
 
+  // ═══ 8) 第三轮：看得出脸朝哪里、有人瞄你会提醒、第三人称、跳 / 翻墙 / 楼梯上屋顶、进屋子打、💨 烟雾弹、💣 手雷、倒地 / 救人、1 打 2、每台手机自己的设定 ═══
+  const r = await client('第三轮'); const rid = await meId(r);
+  const P8 = (f, a) => X(r, f, a);
+  say('rules include per-phone settings (gyro / hold-fire / 1st-3rd person)', await P8(() => { const h = window.__party.x('GAMES').snipe.how; return /zjPreHold/.test(h) && /zjPreGyro/.test(h) && /data-zjtp/.test(h) && /倒地/.test(h); }));
+  await P8(() => window.__party.lobby.pickGame('snipe')); await sleep(300);
+  await P8(() => { const L = window.__party.lobby; L.opt('snipe', 'kind', 'duel'); L.opt('snipe', 'dbal', 'off'); L.opt('snipe', 'foe', 2); }); await sleep(400);
+  await P8(() => window.__party.lobby.start()); await sleep(1300);
+  st = await r.st(); let T8 = st.g.team || {};
+  say('1 vs 2: no fill-in, 2 computers on the other side', st.g.ids.length === 3 && st.g.ids.filter(id => T8[id] === T8[rid]).length === 1 && st.g.ids.filter(id => T8[id] !== T8[rid]).length === 2, JSON.stringify(T8));
+  await P8(() => window.__party.lobby.toLobby()); await sleep(400); await P8(() => window.__party.lobby.opt('snipe', 'dbal', 'on')); await sleep(300);
+  await P8(() => window.__party.lobby.start()); await sleep(1300);
+  st = await r.st(); T8 = st.g.team || {}; const mate = st.g.ids.find(id => id !== rid && T8[id] === T8[rid]), foes8 = st.g.ids.filter(id => T8[id] !== T8[rid]);
+  say('fill-in on + 2 computers → 2 vs 2 (me + computer teammate)', st.g.ids.length === 4 && !!mate && foes8.length === 2, JSON.stringify(T8));
+  await calm(r); await live(r); await sleep(300);
+  const [f1, f2] = foes8;
+  // 看得出方向：头、发亮的面罩、背包；头跟着瞄准转
+  const p8 = await duel(r, f1, 22); await sleep(100);
+  await P8(([f]) => { const P = window.__party, z = P.x('zj'), b = P.x('zjOf')(f), m = z.me; b.yaw = Math.atan2(-(m.x - b.x), -(m.z - b.z)); b.pitch = Math.atan2(P.x('zjChest')(m) - P.x('zjEye')(b), Math.hypot(m.x - b.x, m.z - b.z)); b.scoped = true; P.x('zjAimAt')(f, false); }, [f1]); await sleep(450);
+  const face = await P8(([f]) => { const z = window.__party.x('zj'), o = z.r3 && z.r3.pl[f]; return o ? { head: !!o.head, visor: !!o.visor, hx: o.head.rotation.x, glint: o.glint.visible, pitch: z.bots[f].pitch } : null; }, [f1]);
+  say('3D people have a head + glowing visor; head follows aim; scope glint', !!face && face.visor && Math.abs(face.hx - face.pitch * 0.8) < 0.02 && face.glint, JSON.stringify(face));
+  const aw = await P8(() => { const e = document.querySelector('#zjAimW'); return { on: e.classList.contains('on'), t: e.textContent }; });
+  say('"有人开镜瞄你" warning while a scoped enemy aims at me', aw.on && /瞄你（前面）/.test(aw.t), JSON.stringify(aw));
+  await r.shot('snipe_r3_facing');
+  await P8(([f]) => { const b = window.__party.x('zjOf')(f); b.yaw += 1.2; }, [f1]); await sleep(300);
+  say('…and it goes away when they look elsewhere', !(await P8(() => document.querySelector('#zjAimW').classList.contains('on'))));
+  await P8(([f]) => { window.__party.x('zjOf')(f).scoped = false; }, [f1]);
+  // 第三人称
+  await P8(() => window.__party.x('zjSetSave')({ tp: true })); await sleep(400);
+  const tp = await P8(() => { const P = window.__party, z = P.x('zj'), o = z.r3.pl[P.me.id]; return { d: z.camD, me: !!o && o.g.visible, gun: z.r3.gun.visible }; });
+  say('3rd person: camera behind me, my body shows, no gun view-model', tp.d > 1.5 && tp.me && !tp.gun, JSON.stringify(tp));
+  await r.shot('snipe_r3_third');
+  await P8(() => window.__party.x('zjScope')(true)); await sleep(300);
+  say('3rd person + scope → first person through the scope', await P8(() => { const z = window.__party.x('zj'); return !z.camP && !z.r3.gun.visible; }));
+  await P8(() => window.__party.x('zjScope')(false)); await P8(() => window.__party.x('zjSetSave')({ tp: false })); await sleep(200);
+  // 跳
+  await P8(([p]) => { const P = window.__party, m = P.x('zj').me; Object.assign(m, { x: p[0], z: p[1], y: 0, vy: 0 }); P.x('zj').jq = 1; }, [p8]); await sleep(250);
+  const jy1 = await P8(() => window.__party.x('zj').me.y); await sleep(1100); const jy2 = await P8(() => window.__party.x("zj").me.y);
+  say('⤴️ jump goes up and lands again', jy1 > 0.4 && jy2 < 0.05, `${jy1.toFixed(2)} → ${jy2.toFixed(2)}`);
+  // 翻矮墙：跳起来碰到 1.25 米的墙 → 站上去
+  const cl = await P8(() => { const P = window.__party, z = P.x('zj'), w = z.map.box.find(o => o.k === 'w' && o.w > 1.2), b = { x: w.x0 - 0.3, z: w.z, y: 0.6, vy: -0.5, c: 0 }; b.x = w.x0 + 0.05; P.x('zjCollide')(b); return { y: b.y, h: w.h, on: b.x > w.x0 && b.x < w.x1 }; });
+  say('climb: jumping into a low wall puts you on top of it', Math.abs(cl.y - cl.h) < 0.01 && cl.on, JSON.stringify(cl));
+  const nc = await P8(() => { const P = window.__party, z = P.x('zj'), w = z.map.box.find(o => o.k === 'w' && o.w > 1.2), b = { x: w.x0 + 0.05, z: w.z, y: 0, vy: 0, c: 0 }; P.x('zjCollide')(b); return b.x <= w.x0; });
+  say('…but walking into it without jumping is blocked', nc);
+  // 楼梯走上屋顶
+  const roof = await P8(() => { const P = window.__party, z = P.x('zj'), h = z.map.blds.find(b => b.st), s = h.st, m = { x: s.x - s.dx * 0.9, z: s.z - s.dz * 0.9, y: 0, vy: 0, c: 0 }, col = P.x('zjCollide'), mv = P.x('zjMoveV'); let maxY = 0;
+    const L = (s.dx ? h.w : h.d) - 0.4; for (let i = 0; i < Math.ceil((L + 0.9) / 0.03); i++) { m.x += s.dx * 0.03; m.z += s.dz * 0.03; col(m); mv(m, 1 / 60); maxY = Math.max(maxY, m.y); }
+    for (let i = 0; i < 90; i++) { const dx = h.x - m.x, dz = h.z - m.z, d = Math.hypot(dx, dz) || 1; m.x += dx / d * 0.03; m.z += dz / d * 0.03; col(m); mv(m, 1 / 60); }
+    for (let i = 0; i < 60; i++) mv(m, 1 / 60); return { y: +m.y.toFixed(2), maxY: +maxY.toFixed(2), in: m.x > h.x0 && m.x < h.x1 && m.z > h.z0 && m.z < h.z1 }; });
+  say('stairs: walk up the 6 steps and onto the roof', roof.y > 2.9 && roof.in, JSON.stringify(roof));
+  // 门口走得进去、墙挡子弹和视线
+  const door = await P8(() => { const P = window.__party, z = P.x('zj'), h = z.map.blds.find(b => b.dp), [dx0, dz0, nx, nz] = h.dp, m = { x: dx0 + nx * 1.3, z: dz0 + nz * 1.3, y: 0, vy: 0, c: 0 }, col = P.x('zjCollide'), mv = P.x('zjMoveV');
+    for (let i = 0; i < 90; i++) { m.x -= nx * 0.03; m.z -= nz * 0.03; col(m); mv(m, 1 / 60); } return { in: m.x > h.x0 + 0.3 && m.x < h.x1 - 0.3 && m.z > h.z0 + 0.3 && m.z < h.z1 - 0.3, y: m.y }; });
+  say('door: walk in through the doorway', door.in && door.y < 0.05, JSON.stringify(door));
+  const wall = await P8(() => { const P = window.__party, z = P.x('zj'), hw = z.map.box.find(o => o.k === 'hw' && o.y0 === 0 && o.h > 2.5 && Math.max(o.w, o.d) > 1.6), ax = hw.w > hw.d, A = ax ? { x: hw.x, z: hw.z - 1.2, c: 0 } : { x: hw.x - 1.2, z: hw.z, c: 0 }, B = ax ? { x: hw.x, z: hw.z + 3, c: 0 } : { x: hw.x + 3, z: hw.z, c: 0 }; return { los: P.x('zjLOS')(A, B), los2: P.x('zjLOS')(A, { ...B, x: ax ? B.x : hw.x - 4, z: ax ? hw.z - 4 : B.z }) }; });
+  say('house walls block sight + bullets (open ground does not)', wall.los === false && wall.los2 === true, JSON.stringify(wall));
+  // 进屋子打：同一个房间，开枪打得到
+  const room = await P8(([f]) => { const P = window.__party, z = P.x('zj'), free = P.x('zjFreeAt'), los = P.x('zjLOS');
+    for (const h of z.map.blds) { const wide = h.w >= h.d, A = wide ? [h.x - h.w / 4, h.z - h.d / 4] : [h.x - h.w / 4, h.z - h.d / 4], B = wide ? [h.x - h.w / 4, h.z + h.d / 4] : [h.x + h.w / 4, h.z - h.d / 4];
+      if (!free(A[0], A[1], 0.5) || !free(B[0], B[1], 0.5)) continue; const a = { x: A[0], z: A[1], c: 0 }, b = { x: B[0], z: B[1], c: 0 }; if (!los(a, b)) continue;
+      Object.assign(z.me, { x: A[0], z: A[1], y: 0, vy: 0, c: 0 }); Object.assign(P.x('zjOf')(f), { x: B[0], z: B[1], y: 0, vy: 0, tx: B[0], tz: B[1], c: 0, wp: null }); return true; } return false; }, [f2]);
+  await sleep(200); await ready(r); const hpF2 = await hpOf(r, f2);
+  const sh8 = await P8(([f]) => { const P = window.__party; P.x('zjAimAt')(f, false); const ok = P.x('zjFire')(); return ok; }, [f2]); await sleep(500);
+  say('indoor fight: same room, shot hits', room && sh8 !== false && (await hpOf(r, f2)) < (hpF2 == null ? 100 : hpF2), `room ${room} hp ${hpF2} → ${await hpOf(r, f2)}`);
+  await P8(() => window.__party.x('zjSetSave')({ tp: true })); await sleep(400);
+  const tpIn = await P8(() => window.__party.x('zj').camD);
+  say('3rd person indoors: camera pulls in instead of going through the wall', tpIn > 0.2 && tpIn < 2.9, tpIn);
+  await r.shot('snipe_r3_indoor'); await P8(() => window.__party.x('zjSetSave')({ tp: false }));
+  await P8(([f]) => { window.__party.x('zj').hp[f] = 100; }, [f2]);
+  // 💨 烟雾弹：挡住人和电脑的视线
+  const p9 = await duel(r, f1, 20); await sleep(150);
+  say('before smoke: we can see each other', await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); return P.x('zjSeen')(G, P.me.id, f) && P.x('zjSeen')(G, f, P.me.id); }, [f1]));
+  await P8(([f]) => { const P = window.__party, m = P.x('zj').me, b = P.x('zjOf')(f); P.x('zjBoomFx')({ k: 'smoke', n: 't', p: [(m.x + b.x) / 2, 0.1, (m.z + b.z) / 2] }); P.x('zjAimAt')(f, false); }, [f1]); await sleep(1600);
+  say('💨 smoke: I cannot see them, the computer cannot see me', await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); return !P.x('zjSeen')(G, P.me.id, f) && !P.x('zjSeen')(G, f, P.me.id); }, [f1]));
+  await r.shot('snipe_r3_smoke');
+  await P8(() => { window.__party.x('zj').smokes = []; });
+  // 💣 手雷：丢出去、飞一段、炸了扣血（越近越痛）
+  await P8(() => { const m = window.__party.x('zj').me; m.inv.frag = 2; m.inv.smoke = 1; }); await sleep(250);
+  say('💣 button shows with the count; switch chip when you have both', await P8(() => !document.querySelector('#zjNade').classList.contains('no') && /手雷 2/.test(document.querySelector('#zjNade').textContent) && document.querySelector('#zjNadeSw').classList.contains('on')));
+  const th = await P8(() => { const P = window.__party, z = P.x('zj'), m = z.me; m.pitch = 0.2; const ok = P.x('zjThrow')('frag'); const n = z.nades[z.nades.length - 1]; return { ok, n: z.nades.length, inv: m.inv.frag, p0: n && n.p.slice() }; }); await sleep(500);
+  const th2 = await P8(() => { const z = window.__party.x('zj'), n = z.nades[z.nades.length - 1]; return n ? n.p : null; });
+  say('throw: 💣 flies in an arc, one less in the bag', th.ok && th.inv === 1 && !!th2 && Math.hypot(th2[0] - th.p0[0], th2[2] - th.p0[2]) > 3, JSON.stringify({ th, th2 }));
+  await sleep(2300);
+  await P8(([f]) => { const P = window.__party, b = P.x('zjOf')(f), z = P.x('zj'); z.hp[f] = 100; z.ar[f] = 0; z.nades.push({ id: P.me.id, k: 'frag', nid: 'tf', p: [b.x + 4, 0.1, b.z], v: [0, 0, 0], t: 0, acc: 0, fuse: 0.1 }); }, [f1]); await sleep(250);
+  await r.shot('snipe_r3_frag');
+  const hpG = await hpOf(r, f1);
+  say('💣 explosion 4 m away hurts (not a kill)', hpG > 0 && hpG < 70, hpG);
+  const blk = await P8(([f]) => { const P = window.__party, z = P.x('zj'), hw = z.map.box.find(o => o.k === 'hw' && o.y0 === 0 && o.h > 2.5 && Math.max(o.w, o.d) > 1.6), ax = hw.w > hw.d, b = P.x('zjOf')(f); Object.assign(b, ax ? { x: hw.x, z: hw.z + 1.1 } : { x: hw.x + 1.1, z: hw.z }, { y: 0, tx: null }); b.tx = b.x; b.tz = b.z; z.hp[f] = 100; const p = ax ? [hw.x, 0.1, hw.z - 1.1] : [hw.x - 1.1, 0.1, hw.z]; z.nades.push({ id: P.me.id, k: 'frag', nid: 'tw', p, v: [0, 0, 0], t: 0, acc: 0, fuse: 0.05 }); return true; }, [f2]); await sleep(300);
+  say('💣 a wall between you and the blast protects you', blk && (await hpOf(r, f2)) === 100, await hpOf(r, f2));
+  // 电脑也会丢手雷
+  await duel(r, f2, 16); await sleep(100);
+  const bt0 = await P8(([f]) => { const P = window.__party, z = P.x('zj'), Z = P.x('ZJ'), G = P.x('zjG')(); Z.BOT_NADE = 1; if (P.x('zjEl')(G) < Z.SAFE + 1) z.tOff = (z.tOff || 0) + Z.SAFE + 1; for (const [id, b] of Object.entries(z.bots)) b.frz = id !== f; const b = z.bots[f]; b.inv.frag = 1; b.react = 0; b.bolt = 0; b.tgt = null; b.think = 0; z.botsOff = 0; return z.botThrown || 0; }, [f2]);
+  const bt = await until(() => P8(() => window.__party.x('zj').botThrown || 0).then(v => v > bt0), 9000, 100);
+  await P8(() => { const P = window.__party, z = P.x('zj'); z.botsOff = 1; P.x('ZJ').BOT_NADE = 0.18; for (const b of Object.values(z.bots)) b.frz = 0; });
+  say('computers throw 💣 at you sometimes', !!bt);
+  await sleep(2800);
+  await P8(([mt]) => { const P = window.__party, z = P.x('zj'), G = P.x('zjG')(); if (P.x('zjKn')(G, P.me.id)) { Object.assign(P.x('zjOf')(mt), { x: z.me.x + 1, z: z.me.z }); P.x('zjRevive')(G, mt, P.me.id); } z.hp[P.me.id] = 100; }, [mate]); await sleep(300);
+  // 倒地 → 救人
+  await P8(([mt, f]) => { const P = window.__party, z = P.x('zj'), G = P.x('zjG')(), b = P.x('zjOf')(mt); Object.assign(b, { x: z.me.x + 1.2, z: z.me.z, tx: z.me.x + 1.2, tz: z.me.z }); P.x('zjDamage')(G, f, mt, 1, 30); }, [mate, f1]); await sleep(500);
+  st = await r.st();
+  say('team mode: 0 HP → knocked (not out), saved for everyone', !!(st.g.kn || {})[mate] && !st.g.dead[mate] && (await P8(([mt]) => { const P = window.__party; return P.x('zjKn')(P.x('zjG')(), mt); }, [mate])), JSON.stringify(st.g.kn));
+  say('"救" button shows next to a knocked teammate', await P8(() => document.querySelector('#zjRevive').classList.contains('on') && /按住救/.test(document.querySelector('#zjRevive').textContent)));
+  await r.page.locator('#zjRevive').dispatchEvent('pointerdown', { pointerId: 21 }); await sleep(2000);
+  await r.shot('snipe_r3_revive');
+  say('holding 救 fills up (not done at 2 s)', await P8(([mt]) => { const P = window.__party, z = P.x('zj'); return !!z.rv && P.x('zjKn')(P.x('zjG')(), mt); }, [mate]));
+  await sleep(2600); st = await r.st();
+  say('after 4 s the teammate is back up with 30 HP', !(st.g.kn || {})[mate] && !st.g.dead[mate] && (await hpOf(r, mate)) === 30, JSON.stringify({ kn: st.g.kn, hp: await hpOf(r, mate) }));
+  await X(r, () => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21 })));
+  // 我倒地：不能开枪，看得到还剩几秒
+  await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); P.x('zjDamage')(G, f, P.me.id, 1, 30); }, [f1]); await sleep(500);
+  const kn8 = await P8(() => { const P = window.__party; return { kn: P.x('zjKn')(P.x('zjG')(), P.me.id), cls: document.querySelector('#zjCv').classList.contains('knock'), msg: document.querySelector('#zjMsg').textContent, fire: P.x('zjFire')(), fireVis: getComputedStyle(document.querySelector('#zjFire')).visibility }; });
+  say('me knocked: red screen, "你倒地了 · 还有 N 秒", fire buttons gone, cannot shoot', kn8.kn && kn8.cls && /你倒地了 · 还有 \d+ 秒/.test(kn8.msg) && kn8.fire === false && kn8.fireVis === 'hidden', JSON.stringify(kn8));
+  await r.shot('snipe_r3_knocked');
+  await P8(() => { const P = window.__party, z = P.x('zj'); z.keys = z.keys || {}; }); const crawl0 = await P8(() => { const m = window.__party.x('zj').me; return [m.x, m.z]; });
+  await P8(() => { window.__party.x('zj').joy = { x: 0, y: -1 }; }); await sleep(1000); await P8(() => { window.__party.x('zj').joy = null; });
+  const crawl1 = await P8(() => { const m = window.__party.x('zj').me; return [m.x, m.z]; }), cd = Math.hypot(crawl1[0] - crawl0[0], crawl1[1] - crawl0[1]);
+  say('knocked: you can still crawl, slowly', cd > 0.3 && cd < 1.8, cd.toFixed(2));
+  await P8(([mt]) => { const P = window.__party, z = P.x('zj'), G = P.x('zjG')(); Object.assign(P.x('zjOf')(mt), { x: z.me.x + 1, z: z.me.z }); P.x('zjRevive')(G, mt, P.me.id); }, [mate]); await sleep(400);
+  say('teammate revives me → I can play again', await P8(() => { const P = window.__party; return !P.x('zjKn')(P.x('zjG')(), P.me.id) && !document.querySelector('#zjCv').classList.contains('knock'); }));
+  // 电脑队友会去救倒地的人
+  await P8(([f]) => { const P = window.__party, G = P.x('zjG')(), z = P.x('zj'); z.hp[f] = 40; P.x('zjDamage')(G, P.me.id, f, 0, 30); }, [f1]); await sleep(400);
+  say('enemy computer knocked', await P8(([f]) => { const P = window.__party; return P.x('zjKn')(P.x('zjG')(), f); }, [f1]));
+  await P8(([a, b]) => { const P = window.__party, z = P.x('zj'), A = P.x('zjOf')(a), B = P.x('zjOf')(b); Object.assign(B, { x: A.x + 7, z: A.z, y: 0, vy: 0, wp: null, tgt: null, think: 0 }); P.x('ZJ').BOT_SEE = 0; for (const [id, q] of Object.entries(z.bots)) q.frz = id !== b; z.botsOff = 0; }, [f1, f2]);
+  const rev = await until(() => P8(([f]) => { const P = window.__party; return !P.x('zjKn')(P.x('zjG')(), f) && !P.x('zjG')().dead[f]; }, [f1]), 9000, 150);
+  await P8(() => { const P = window.__party, z = P.x('zj'); z.botsOff = 1; P.x('ZJ').BOT_SEE = 130; for (const q of Object.values(z.bots)) q.frz = 0; });
+  say('a computer runs over and revives its knocked teammate', !!rev);
+  // 倒地再中一枪 = 淘汰；20 秒没人救 = 淘汰；最后一个 = 直接淘汰
+  await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); P.x('zjDamage')(G, P.me.id, f, 1, 30); }, [f1]); await sleep(300);
+  await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); P.x('zjDamage')(G, P.me.id, f, 0, 30); }, [f1]); await sleep(400);
+  st = await r.st(); say('knocked + hit again → out', !!st.g.dead[f1] && !(st.g.kn || {})[f1], JSON.stringify(st.g.dead[f1]));
+  await P8(([mt, f]) => { const P = window.__party, G = P.x('zjG')(); P.x('ZJ').KNOCK = 1; P.x('zjDamage')(G, f, mt, 1, 30); }, [mate, f2]);
+  await until(() => r.st().then(v => !!v.g.dead[mate]), 6000, 200); st = await r.st(); await P8(() => { window.__party.x('ZJ').KNOCK = 20; });
+  say('knocked and nobody helps → bleeds out', !!st.g.dead[mate], JSON.stringify({ kn: st.g.kn, dead: Object.keys(st.g.dead) }));
+  await P8(([f]) => { const P = window.__party, G = P.x('zjG')(); P.x('zjDamage')(G, f, P.me.id, 1, 30); }, [f2]); await sleep(600);
+  st = await r.st(); say('last one on the team: no knock, out → other side wins the round', st.g.round === 2 && (st.g.wins || {})[String(T8[f2])] === 1 && !(st.g.kn || {})[rid], JSON.stringify({ r: st.g.round, w: st.g.wins }));
+  // 按钮不挡 HUD（加了 跳 / 手雷 / 救 / 瞄你提醒）
+  await live(r); await calm(r); await sleep(200);
+  const pz = await duel(r, mate, 1.3); await sleep(100);
+  await P8(([mt, f]) => { const P = window.__party, z = P.x('zj'), G = P.x('zjG')(); z.me.inv.frag = 1; z.me.inv.smoke = 1; z.ar[mt] = 0; P.x('zjDamage')(G, f, mt, 1, 30); }, [mate, f2]); await sleep(400);
+  for (const [w, hh] of [[390, 760], [844, 390], [740, 360]]) { await r.page.setViewportSize({ width: w, height: hh }); await sleep(600); await fillFeed(r); await P8(() => { const e = document.querySelector('#zjAimW'); e.classList.add('on'); e.textContent = '👁️ 有人开镜瞄你（左边）'; }); L = await hudHit(r, 1);
+    say(`round 3 buttons (jump / 💣 / 救 / warning) clear at ${w}×${hh}`, L.bad.length === 0 && L.btn >= 9, JSON.stringify(L)); await r.shot(`snipe_r3_hud_${w}`); }
+  await r.page.setViewportSize({ width: 390, height: 760 }); await sleep(300);
+  // 2D 也看得出方向（扇形）
+  await P8(() => window.__party.x('zj3Off')()); await sleep(300); const wg0 = await P8(() => window.__party.x("zj").wedges || 0); await sleep(400);
+  say('2D: everyone has a facing wedge', (await P8(() => window.__party.x('zj').wedges || 0)) > wg0); await r.shot('snipe_r3_2d');
+  await P8(() => window.__party.lobby.toLobby()); await sleep(300);
+  // 两个真人：准备画面有自己的设定、选同一队 + 不补 → 2 打 1；手雷经过网络
+  const q1 = await client('房主3'); const qc = (await q1.st()).code; const q2 = await client('客人3', { room: qc }); await sleep(800);
+  await X(q1, () => { const L = window.__party.lobby; L.pickGame('snipe'); }); await sleep(300); await X(q1, () => { const L = window.__party.lobby; L.opt('snipe', 'kind', 'duel'); L.opt('snipe', 'dbal', 'off'); }); await sleep(300);
+  await X(q1, () => window.__party.lobby.ready()); await sleep(900);
+  say('ready screen shows "你这台手机的设定" for everyone', (await q2.has('#rdyBg #zjPre #zjPreGyro')) && (await q1.has('#rdyBg #zjPre')));
+  await q2.click('[data-zjtp="1"]', 300); await q2.click('#zjPreHold', 200);
+  say('guest picks 3rd person + hold-fire on their own phone only', (await X(q2, () => { const z = window.__party.x('zjSet'); return z.tp && z.hold; })) && (await X(q1, () => !window.__party.x('zjSet').tp)));
+  await q2.shot('snipe_r3_ready');
+  await q1.click('[data-pt="0"]', 300); await q2.click('[data-pt="0"]', 400); await q2.click('#rdyOk', 300); await q1.click('#rdyGo', 1800);
+  st = await q1.st(); const qT = st.g.team || {}, qh = [await meId(q1), await meId(q2)];
+  say('both picked red + no fill-in → 2 humans vs 1 computer', st.g.ids.length === 3 && qT[qh[0]] === 0 && qT[qh[1]] === 0 && st.g.ids.filter(id => qT[id] === 1).length === 1, JSON.stringify(qT));
+  for (const c of [q1, q2]) { await calm(c); await X(c, () => window.__party.x('zj3Off')()); } await live(q1); await live(q2); await sleep(300);
+  await X(q2, () => { const P = window.__party, m = P.x('zj').me; m.inv.frag = 1; P.x('zjThrow')('frag'); }); await sleep(700);
+  say('guest throws 💣 → host sees it flying', await X(q1, () => window.__party.x('zj').nades.length >= 1));
+  await sleep(2600);
+  say('host blows it up → guest sees the blast', await X(q2, () => window.__party.x('zj').nades.length === 0));
+  await X(q2, () => window.__party.x('zjSetSave')({ tp: false, hold: false }));
   // ═══ 6) ✈️ 离线模式：整局对电脑，不碰网络 ═══
   const o = await client('飞机上'); const onet = []; await X(o, () => window.__party.x('home')()); await sleep(400); // 先离开联机房间（跟 t_offline 一样）
   await o.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.fallback(); onet.push(t + ' ' + q.url()); return r.abort(); });
@@ -368,6 +530,6 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   say('offline: no network requests at all (both games)', onet.length === 0, onet.slice(0, 4).join(' '));
   await o.page.context().setOffline(false);
 
-  const errs = await done([s, h, a, b, f, d, o]);
+  const errs = await done([s, h, a, b, f, d, o, r, q1, q2]);
   console.log(fails ? `FAILS ${fails}` : 'ALL OK', '\nERRORS', JSON.stringify(errs));
 })();
