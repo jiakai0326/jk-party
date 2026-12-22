@@ -20,7 +20,7 @@ const path = require('path');
   say('two computer players added', st.players.filter(p => p.bot).length === 2, st.players.map(p => p.name).join(','));
   say('no invite button', !(await h.has('#invite')));
   const tiles = await h.ev(() => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game));
-  say('lobby only shows offline games', !tiles.some(k => ['cam', 'pong', 'hao', 'bow', 'hoop', 'wolf', 'spy', 'draw'].includes(k)) && tiles.length >= 30, tiles.length);
+  say('lobby only shows offline games', !tiles.some(k => ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap', 'wolf', 'spy', 'draw'].includes(k)) && tiles.length >= 30, tiles.length);
   await h.page.screenshot({ path: path.join(__dirname, '..', 'shots', 'off_lobby.png') });
   // 每个离线游戏都开一次：开得起来、没有错误
   const bad = [];

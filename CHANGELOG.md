@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.20.0 — 2026-12-22 17:18
+- 新游戏 真人枪战（开后镜头射真人）+ 开麦不烫：连不上的线先挂掉、越等越久再试
+- Previous README: `docs/archive/README_2026-12-22_1718.md`
+
 ## v0.19.0 — 2026-12-22 16:38
 - 新游戏 孤岛狙击（吃鸡狙击，能一个人对电脑、离线也能玩）
 - Previous README: `docs/archive/README_2026-12-22_1638.md`

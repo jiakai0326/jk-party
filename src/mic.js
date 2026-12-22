@@ -2,7 +2,7 @@
   // 走手机直连（PeerJS 的 call）：开麦的人打给房间里每个人，只送声音；听的人接起来、不送东西回去。
   // 两个人都开麦 = 两条各自单向的线。直连不到的人听不到（声音不能绕服务器）。
   // 每一步都有提示（2026-12-15 真手机「按了没反应、别人听不到」之后加）：等麦克风、拿不到的原因、几个人接通、听的人要点一下才有声音。
-  const mic = { on: false, busy: false, stream: null, out: {}, inc: {}, els: {}, st: {} };
+  const mic = { on: false, busy: false, stream: null, out: {}, inc: {}, els: {}, st: {}, tries: {} };
   const micN = () => new Set([...Object.keys(mic.els), ...micRelayWho()]).size; // 有几个人开着麦（我听得到的：直连 + 经服务器）
   const micInApp = () => /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|; wv\)/i.test(navigator.userAgent || '');
   function micTapBar() { // 手机挡住自动放声音：显示一个大按钮，按了就放
@@ -47,7 +47,7 @@
       const pc = call.peerConnection; if (!pc) { if (++tries < 40) setTimeout(hook, 250); return; }
       const chk = () => {
         if (mic.out[pid] !== call) return; const s = pc.iceConnectionState;
-        if (s === 'connected' || s === 'completed') mic.st[pid] = 'ok';
+        if (s === 'connected' || s === 'completed') { mic.st[pid] = 'ok'; mic.tries[pid] = 0; micRelayNeed(); }
         else if (s === 'failed') { if (mic.st[pid] !== 'fail') fx.toast(`🎤 跟 ${pname(pid)} 的声音连不上（网络挡住了）`); mic.st[pid] = 'fail'; }
       };
       pc.addEventListener('iceconnectionstatechange', chk); chk();
@@ -58,7 +58,8 @@
     if (!mic.on || !mic.stream || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
     for (const pid of p2pPeers()) {
-      const c = mic.out[pid]; if (c && (c.open || Date.now() - c._t < 8000)) continue;
+      const c = mic.out[pid]; if (c && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < p2pWait(mic.tries[pid]))) continue;
+      if (c) { mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
         const call = p2p.peer.call(p2pId(pid), mic.stream, { metadata: { k: 'mic', pid: me.id } }); if (!call) continue;
         call._t = Date.now(); mic.out[pid] = call; micWatch(pid, call);
@@ -66,6 +67,7 @@
         call.on('close', gone); call.on('error', gone);
       } catch {}
     }
+    micRelayNeed();
   }
   async function micDiag() { // 一行给 Claude 看的诊断
     const ua = navigator.userAgent || '', os = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'PC';
@@ -95,7 +97,7 @@
     try { if (navigator.audioSession) navigator.audioSession.type = on ? 'auto' : 'playback'; } catch {}
   }
   async function micGet() {
-    const opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false };
+    const opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
     try { return await navigator.mediaDevices.getUserMedia(opt); }
     catch (e) { // 声音模式还没换过来：换成 play-and-record 再试一次
       if (!e || e.name !== 'InvalidStateError' || !navigator.audioSession) throw e;
@@ -106,7 +108,7 @@
   }
   function micOff() {
     mic.on = false; micRec(false); micRelayStop();
-    for (const c of Object.values(mic.out)) { try { c.close(); } catch {} } mic.out = {}; mic.st = {};
+    for (const c of Object.values(mic.out)) { try { c.close(); } catch {} } mic.out = {}; mic.st = {}; mic.tries = {};
     if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); mic.stream = null;
   }
   function micReset() { // 换房间：全部挂掉
@@ -135,7 +137,7 @@
         : n === 'Timeout' ? '🎤 等了 12 秒手机都没给麦克风' + (inApp || '：关掉网页重新开，或换 Safari / Chrome') : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, '截图这张发给 Claude。' + (err.message ? '（' + String(err.message).slice(0, 80) + '）' : ''));
       return;
     }
-    mic.stream = s; mic.on = true; micSync(); micRelayStart(); // 直连还没好也没关系：连好的时候 p2pDial 会再叫 micSync
+    mic.stream = s; mic.on = true; micSync(); micRelayNeed(); // 直连还没好也没关系：连好的时候 p2pDial 会再叫 micSync
     fx.toast(p2p.ok ? '🎤 开麦了，在接通…' : '🎤 开麦了，等手机直连好就接通…'); render(true);
     setTimeout(micReport, 6000);
   }
@@ -144,11 +146,11 @@
   document.addEventListener('pointerdown', e => { micUnlock(); if (e.target && e.target.id === 'micTap') return; if (Object.values(mic.els).some(a => a.paused)) micPlayAll(); }, true);
 
   // ───── 🎤 直连不上：声音改走服务器（2026-12-22，他说「一直卡 mic」——截图 ⚡没有、0/1 人接通：两台手机的网络互相挡住）─────
-  // 开麦的人：每 0.3 秒把讲话（12kHz、μ-law 8 位，约 4.8KB）送去房间频道的 'v'，只送给「还没直连接通」的人；太小声（没在讲）就不送，省服务器额度。
+  // 开麦的人：每 0.2 秒把讲话（12kHz、μ-law 8 位，约 3.2KB）送去房间频道的 'v'，只送给「还没直连接通」的人；太小声（没在讲）就不送，省服务器额度。
   // 听的人：Web Audio 排队播放（先缓冲 0.18 秒）。第一次点画面就解锁声音，之后别人讲话直接听到，不用再按「点这里听」。
   // 有直连的声音就不放服务器那份（不会听到两次）。
   const MR = { ctx: null, src: null, proc: null, mute: null, sink: null, buf: [], acc: 0, cnt: 0, sum: 0, hang: 0, q: Math.floor(Math.random() * 1e9), next: {}, seen: {}, last: {}, warned: {}, pool: [] };
-  const MR_SR = 12000, MR_N = 3600, MR_OUT = 24000;
+  const MR_SR = 12000, MR_N = 2400, MR_OUT = 24000; // 0.2 秒一包
   const micRelayWho = () => Object.keys(MR.last).filter(pid => Date.now() - MR.last[pid] < 4000 && online.has(pid));
   const micRelayTo = () => p2pPeers().filter(id => mic.st[id] !== 'ok');
   function micCtx() {
@@ -174,32 +176,43 @@
     return ~(sign | (e << 4) | ((s >> (e + 3)) & 0x0f)) & 0xff;
   }
   const MU_DEC = (() => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) { const u = ~i & 0xff, e = (u >> 4) & 7, s = (((u & 0x0f) << 3) + 132 << e) - 132; t[i] = ((u & 0x80) ? -s : s) / 32768; } return t; })();
-  function micRelayStart() { // 开麦的人
-    const c = micCtx(); if (!c || !mic.stream || MR.proc) return;
+  const MR_WL = `class P extends AudioWorkletProcessor{constructor(){super();this.st=sampleRate/${MR_SR};this.a=0;this.s=0;this.c=0;this.b=new Float32Array(${MR_N});this.n=0}process(i){const x=i[0]&&i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.s+=x[k];this.c++;this.a++;if(this.a>=this.st){this.a-=this.st;this.b[this.n++]=this.s/this.c;this.s=0;this.c=0;if(this.n>=${MR_N}){this.port.postMessage(this.b.slice(0));this.n=0}}}return true}}registerProcessor('jk-mic',P)`;
+  function micRelayNeed() { // 有人直连不上才开「经服务器」；大家都直连了就关掉（不白白算）
+    if (mic.on && mic.stream && micRelayTo().length) micRelayStart(); else micRelayStop();
+  }
+  async function micRelayStart() { // 开麦的人：把声音切成 0.2 秒一包
+    const c = micCtx(); if (!c || !mic.stream || MR.proc || MR.starting) return;
+    MR.starting = true;
     try { c.resume(); } catch {}
     try {
-      MR.src = c.createMediaStreamSource(mic.stream); MR.proc = c.createScriptProcessor(4096, 1, 1);
-      MR.mute = c.createGain(); MR.mute.gain.value = 0;
-      const step = c.sampleRate / MR_SR;
-      MR.proc.onaudioprocess = e => {
-        const x = e.inputBuffer.getChannelData(0);
-        if (!mic.on || !micRelayTo().length) { MR.buf = []; MR.acc = 0; MR.cnt = 0; MR.sum = 0; return; }
-        for (let i = 0; i < x.length; i++) {
-          MR.sum += x[i]; MR.cnt++; MR.acc += 1;
-          if (MR.acc >= step) { MR.acc -= step; MR.buf.push(MR.sum / MR.cnt); MR.sum = 0; MR.cnt = 0; if (MR.buf.length >= MR_N) micRelaySend(); }
-        }
-      };
-      MR.src.connect(MR.proc); MR.proc.connect(MR.mute); MR.mute.connect(c.destination);
+      MR.src = c.createMediaStreamSource(mic.stream); MR.mute = c.createGain(); MR.mute.gain.value = 0;
+      let node = null;
+      if (c.audioWorklet && window.AudioWorkletNode) {
+        try {
+          if (!MR.wl) { const u = URL.createObjectURL(new Blob([MR_WL], { type: 'application/javascript' })); MR.wl = c.audioWorklet.addModule(u); }
+          await MR.wl; if (!mic.on || !MR.src) throw 0;
+          node = new AudioWorkletNode(c, 'jk-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+          node.port.onmessage = e => micRelaySend(e.data); MR.kind = 'worklet';
+        } catch (e) { node = null; if (!mic.on || !MR.src) { MR.starting = false; micRelayStop(); return; } }
+      }
+      if (!node) { // 旧手机：ScriptProcessor（主线程）
+        node = c.createScriptProcessor(4096, 1, 1); MR.kind = 'sp';
+        const step = c.sampleRate / MR_SR; let acc = 0, sum = 0, cnt = 0, buf = new Float32Array(MR_N), n = 0;
+        node.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); for (let i = 0; i < x.length; i++) { sum += x[i]; cnt++; acc++; if (acc >= step) { acc -= step; buf[n++] = sum / cnt; sum = 0; cnt = 0; if (n >= MR_N) { micRelaySend(buf.slice(0)); n = 0; } } } };
+      }
+      MR.proc = node; MR.src.connect(node); node.connect(MR.mute); MR.mute.connect(c.destination);
     } catch { MR.proc = null; }
+    MR.starting = false;
   }
   function micRelayStop() {
     try { MR.src && MR.src.disconnect(); } catch {} try { MR.proc && MR.proc.disconnect(); } catch {} try { MR.mute && MR.mute.disconnect(); } catch {}
-    MR.src = MR.proc = MR.mute = null; MR.buf = []; MR.hang = 0;
+    if (MR.proc && MR.proc.port) MR.proc.port.onmessage = null;
+    MR.src = MR.proc = MR.mute = null; MR.hang = 0;
   }
-  function micRelaySend() {
-    const s = MR.buf; MR.buf = [];
+  function micRelaySend(s) {
+    if (!mic.on) return;
     let e = 0; for (let i = 0; i < s.length; i++) e += s[i] * s[i];
-    if (Math.sqrt(e / s.length) > 0.008) MR.hang = 3; else if (MR.hang > 0) MR.hang--; else return; // 没在讲话：不送（讲完多送 0.9 秒，尾音不会被切）
+    if (Math.sqrt(e / s.length) > 0.008) MR.hang = 4; else if (MR.hang > 0) MR.hang--; else return; // 没在讲话：不送（讲完多送 0.8 秒，尾音不会被切）
     const to = micRelayTo(); if (!to.length || !chan) return;
     const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = muEnc(s[i]);
     let bin = ''; for (let i = 0; i < u.length; i += 2048) bin += String.fromCharCode.apply(null, u.subarray(i, i + 2048));
@@ -220,8 +233,11 @@
     for (let i = 0; i < n; i++) { const v = MU_DEC[bin.charCodeAt(i)]; for (let j = 0; j < k; j++) ch[i * k + j] = prev + (v - prev) * (j + 1) / k; prev = v; }
     (MR.prevS || (MR.prevS = {}))[p.id] = prev;
     const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination);
-    const now = c.currentTime; let t = MR.next[p.id] || 0;
-    if (t < now + 0.03 || t > now + 1.2) t = now + 0.18; // 断了 / 堆太多：重新缓冲
+    const now = c.currentTime, wall = performance.now() / 1000, j = MR.jit || (MR.jit = {}), la = MR.arr || (MR.arr = {});
+    if (la[p.id]) { const d = Math.abs(wall - la[p.id] - b.duration); j[p.id] = Math.min(0.4, (j[p.id] == null ? 0.05 : j[p.id]) * 0.85 + d * 0.15); } la[p.id] = wall;
+    const keep = Math.max(0.06, Math.min(0.35, 2.2 * (j[p.id] == null ? 0.05 : j[p.id]))); // 网络稳 → 缓冲小（延迟低）；网络抖 → 缓冲大（不断断续续）
+    let t = MR.next[p.id] || 0;
+    if (t < now + 0.02 || t > now + keep + 0.5) t = now + keep; // 断了 / 堆太多：重新缓冲
     s.start(t); MR.next[p.id] = t + b.duration;
     window.__micRelayIn = (window.__micRelayIn || 0) + 1;
     setTimeout(() => { if (!micRelayWho().includes(p.id) && S) render(); }, 4200); // 讲完：🎤 上的人数变回来

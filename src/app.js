@@ -23,7 +23,7 @@
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
   const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
-  const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop']; // 要镜头 / 认手的：要上网载模型，离线不放
+  const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap']; // 要镜头 / 认手的：要上网载模型，离线不放
   const OFF_BOT = ['ndg', 'liar', 'maid', 'uno', 'ladder', 'numbomb', 'tug', 'balloon', 'angpao', 'wheel', 'seven', 'chairs']; // 两个人起，但电脑会玩
   const offOK = k => !!GAMES[k] && !OFF_CAM.includes(k) && (GAMES[k].min <= 1 || OFF_BOT.includes(k));
   if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} } // 没网也打得开
@@ -372,13 +372,14 @@
     netOut({ b });
   }
   // ───── 直连（WebRTC）：手机跟手机直接讲，不用绕去服务器，快很多；连不到的人才走服务器 ─────
-  const p2p = { peer: null, conns: {}, dial: {}, room: '', ok: false }, netSeen = {};
+  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, room: '', ok: false }, netSeen = {};
+  const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0)); // 9s → 18s → 36s → 72s → 最多 2 分钟
   let netSeq = Math.floor(Math.random() * 1e9);
   const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
   const p2pPeers = () => [...online].filter(id => id !== me.id);
   const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(id => p2p.conns[id] && p2p.conns[id].open); };
   function p2pWire(c, pid) {
-    c.on('open', () => { const old = p2p.conns[pid]; p2p.conns[pid] = c; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
+    c.on('open', () => { const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
     c.on('data', d => netIn(d));
     const gone = () => { if (p2p.conns[pid] === c) { delete p2p.conns[pid]; if (S) render(); } };
     c.on('close', gone); c.on('error', gone);
@@ -387,9 +388,11 @@
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     for (const pid of Object.keys(p2p.conns)) if (!online.has(pid)) { try { p2p.conns[pid].close(); } catch {} delete p2p.conns[pid]; }
     for (const pid of p2pPeers()) {
-      const c = p2p.conns[pid]; if ((c && c.open) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < 9000) continue;
+      const c = p2p.conns[pid]; if ((c && c.open) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
+      if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1;
       p2p.dial[pid] = Date.now();
-      try { p2pWire(p2p.peer.connect(p2pId(pid), { reliable: true, serialization: 'json', metadata: { pid: me.id } }), pid); } catch {}
+      const old = p2p.pend[pid]; if (old && !old.open) { try { old.close(); } catch {} } // 上一条没接通：挂掉再打
+      try { const nc = p2p.peer.connect(p2pId(pid), { reliable: true, serialization: 'json', metadata: { pid: me.id } }); if (nc) { p2p.pend[pid] = nc; p2pWire(nc, pid); } } catch {}
     }
     try { micSync(); } catch {} // 开着麦：新来的人也打给他
   }
@@ -401,13 +404,13 @@
     try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
       peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; p2pDial(); });
-      peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (pid) p2pWire(c, pid); });
+      peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
       peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error'; });
     } catch {}
   }
-  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.room = ''; p2p.ok = false; }
+  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
     for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } else miss = true; }
