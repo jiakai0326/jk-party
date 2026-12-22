@@ -4,7 +4,7 @@ module.exports = function start({ lat = 0, html }) {
   const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set();
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
   const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
-  const pres = topic => emit(topic, { t: 'presence', keys: [...new Set([...subs].filter(s => s.topic === topic && s.tracked).map(s => s.key))] });
+  const pres = topic => { const on = [...subs].filter(s => s.topic === topic && s.tracked); emit(topic, { t: 'presence', keys: [...new Set(on.map(s => s.key))], metas: Object.fromEntries(on.map(s => [s.key, s.meta || {}])) }); };
   const change = (table, ev, nw, old) => { for (const s of subs) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify({ t: 'pg', table, ev, new: nw, old }) + '\n\n'); } catch {} }, lat + 30); };
   const match = (r, f) => f.every(([k, v]) => String(r[k]) === String(v));
   const rpc = (fn, a) => {
@@ -26,7 +26,7 @@ module.exports = function start({ lat = 0, html }) {
     if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
-      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; pres(s.topic); } return json({}); }
+      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
       if (u.pathname === '/db') {

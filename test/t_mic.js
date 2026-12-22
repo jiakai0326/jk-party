@@ -17,11 +17,11 @@ const toast = c => c.ev(() => (document.querySelector('.toast.on') || {}).textCo
   console.log('A waiting toast', /等手机给麦克风|开麦了/.test(await toast(a)));
   let got = false; for (let i = 0; i < 30 && !got; i++) { await sleep(500); got = await b.has('audio[data-mic]'); }
   await sleep(1800);
-  console.log('B got stream', got, 'B badge', await b.ev(() => (document.querySelector('#micBtn em') || {}).textContent || ''), 'tap bar', await b.ev(() => (document.getElementById('micTap') || {}).textContent || '(none)'));
+  console.log('B got stream', got, 'B chip', await b.ev(() => (document.getElementById('micChip') || {}).textContent || ''), 'backup route (点过画面的人 <audio> 不肯放也听到)', await b.ev(() => Object.keys(window.__party.x('MV').wa).length === 1), 'tap bar', await b.ev(() => (document.getElementById('micTap') || {}).textContent || '(none)'));
   await b.shot('mic_tapbar');
   await b.ev(() => { HTMLMediaElement.prototype.play = window.__realPlay; Object.defineProperty(HTMLMediaElement.prototype, 'autoplay', window.__realAuto); });
-  await b.page.click('#micTap', { force: true }); await sleep(600);
-  console.log('after tap: bar gone', !(await b.has('#micTap')), 'B plays', await b.ev(() => { const x = document.querySelector('audio[data-mic]'); return !!x && !x.paused; }));
+  await b.page.mouse.click(4, 300); await sleep(600);
+  console.log('after tap: bar gone', !(await b.has('#micTap')), 'B plays', await b.ev(() => { const x = document.querySelector('audio[data-mic]'); return !!x && !x.paused; }), 'backup route off', await b.ev(() => Object.keys(window.__party.x('MV').wa).length === 0));
   await sleep(3500);
   console.log('A report', await toast(a));
   // B 也开：两边都听得到对方

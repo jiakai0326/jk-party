@@ -6,14 +6,14 @@
     then(a, c) { return post('/db', q).then(a, c); } }; return b; };
   window.supabase = { createClient() { return {
     rpc: (fn, args) => post('/rpc', { fn, args }), from: Q,
-    channel(name, cfg) { const id = Math.random().toString(36).slice(2), key = cfg.config.presence.key, hs = []; let es, keys = [];
+    channel(name, cfg) { const id = Math.random().toString(36).slice(2), key = cfg.config.presence.key, hs = []; let es, keys = [], metas = {};
       const ch = { on(type, f, cb) { hs.push({ type, f, cb }); return ch; },
         subscribe(cb) { es = new EventSource(`/rt?topic=${name}&key=${key}&id=${id}`); es.onmessage = e => { const m = JSON.parse(e.data);
             if (m.t === 'ok') cb && cb('SUBSCRIBED');
-            if (m.t === 'presence') { keys = m.keys; hs.filter(h => h.type === 'presence').forEach(h => h.cb()); }
+            if (m.t === 'presence') { keys = m.keys; metas = m.metas || {}; hs.filter(h => h.type === 'presence').forEach(h => h.cb()); }
             if (m.t === 'bc') hs.filter(h => h.type === 'broadcast' && h.f.event === m.event).forEach(h => h.cb({ payload: m.payload }));
             if (m.t === 'pg') hs.filter(h => h.type === 'postgres_changes' && h.f.table === m.table && (h.f.event === '*' || h.f.event === m.ev)).forEach(h => { if (h.f.filter) { const [k, v] = h.f.filter.split('=eq.'); const r = m.new || m.old; if (!r || String(r[k]) !== v) return; } h.cb({ new: m.new, old: m.old }); }); }; return ch; },
-        track() { return post('/track', { id }); }, presenceState() { return Object.fromEntries(keys.map(k => [k, [{}]])); },
+        track(meta) { return post('/track', { id, meta }); }, presenceState() { return Object.fromEntries(keys.map(k => [k, [metas[k] || {}]])); },
         send(m) { return post('/bc', { id, topic: name, event: m.event, payload: m.payload }); }, _close() { es && es.close(); } }; return ch; },
     removeChannel(ch) { ch._close(); } }; } };
 })();

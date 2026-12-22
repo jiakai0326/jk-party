@@ -70,7 +70,7 @@
   const wordsBox = V => `<label>自己出题（用空格或逗号分开；词里面有空格就全部用逗号分）</label><div class="wbox"><textarea id="wordsIn" rows="2" maxlength="600" placeholder="例如：Jia Kai 打麻将 塞车 老板骂人">${esc(((V.opts || {}).custom || {}).words || '')}</textarea><button class="btn sm gold" id="wordsSave">保存</button></div><p class="hint">现在有 ${myWords(V).length} 个自己的词</p>`;
   const isOn = id => id === me.id || online.has(id) || isBot(id);
   const pchar = id => { const p = P().find(x => x.id === id); return p ? (p.ch || (p.bot ? '🤖' : '')) : ''; };
-  const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr' : ''} ${isOn(id) ? '' : 'off'}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
+  const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr' : ''} ${isOn(id) ? '' : 'off'}" data-mv="${esc(id)}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
   // 分队：开始前的准备画面每人可以选红 / 蓝（st.pickTeam[id] = 0 红 | 1 蓝，st.pickAt 记什么时候选）。没选的补进人少的那队，两队人数差不超过 1（红队可以多 1 个）；还是不平均就搬最后选的人。
@@ -318,9 +318,9 @@
       .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { online = new Set(Object.keys(chan.presenceState())); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
-        if (status === 'SUBSCRIBED') { chan.track({ at: Date.now() }); if (netMsg) { netMsg = ''; render(); } refresh(); }
+        if (status === 'SUBSCRIBED') { chan.track(micMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
@@ -401,14 +401,18 @@
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
     if (!(await loadPeer())) { p2p.err = 'PeerJS 载入失败'; return; }
     if (p2p.room !== room || code !== room) return;
-    try {
+    let re = 0;
+    const mk = () => { try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
       peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; p2pDial(); });
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
-      peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error'; });
-    } catch {}
+      peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error';
+        // 重开网页：旧的那一页还没让出这个号码（unavailable-id）→ 以前就整场没有直连。现在等一下再试，最多 5 次，越等越久，旧的先关掉
+        if (e && e.type === 'unavailable-id' && p2p.peer === peer && re < 5) setTimeout(() => { if (p2p.peer !== peer || p2p.room !== room || code !== room) return; try { peer.destroy(); } catch {} mk(); }, 2500 * ++re); });
+    } catch {} };
+    mk();
   }
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
@@ -9036,7 +9040,7 @@
     const top = `<div class="top">
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
-        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="ib mic ${mic.on ? 'on' : ''}" id="micBtn" aria-label="开麦">🎤${micN() ? `<em>${micN()}</em>` : ''}</button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
+        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
     const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}`;
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
@@ -9073,7 +9077,7 @@
     on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
     on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
     on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
-    on('micBtn', micToggle);
+    on('micBtn', micToggle); micPaint(); // 🎤 的样子不写在 HTML 里：别人开关麦不用重画整个游戏
     on('rotBtn', async () => { // 横屏：全屏 + 锁横向（Android 可以；iPhone 不给锁，就提示自己转）
       try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }
       catch { fx.toast('把手机横过来就可以（iPhone 要先关掉「竖屏锁定」）'); } });
