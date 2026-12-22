@@ -735,6 +735,10 @@
       die() { tone(420, 0.45, { to: 55, type: 'sawtooth', v: 0.13 }); },
       whoosh(at = 0) { noise(0.32, { f: 500, to: 2600, v: 0.13, q: 0.6, at }); },
       rope() { tone(300, 0.07, { to: 620, v: 0.08, type: 'triangle' }); },
+      clack(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(2000 + R(400), 0.03, { type: 'triangle', v: 0.04 + 0.16 * v, a: 0.002 }); noise(0.022, { f: 4200, v: 0.03 + 0.2 * v, q: 0.8 }); }, // 🎱 球碰球
+      cush(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(150, 0.09, { to: 70, v: 0.04 + 0.16 * v }); noise(0.05, { f: 520, type: 'lowpass', v: 0.03 + 0.1 * v }); }, // 🎱 吃库
+      pocket() { tone(210, 0.16, { to: 80, v: 0.2 }); noise(0.2, { f: 320, type: 'lowpass', v: 0.3, to: 120 }); tone(120, 0.1, { v: 0.12, at: 0.12, to: 60 }); }, // 🎱 进袋
+      cue(v = 1) { v = Math.max(0.1, Math.min(1, v)); tone(1100, 0.03, { type: 'triangle', v: 0.05 + 0.12 * v, a: 0.002, to: 700 }); noise(0.03, { f: 1900, v: 0.05 + 0.14 * v }); }, // 🎱 出杆
       fart(v = 1) { const f = 70 + R(50); tone(f, 0.32 + R(0.15), { type: 'sawtooth', v: 0.13 * v, to: f * (0.55 + R(0.3)) }); tone(f * 1.5, 0.18, { type: 'square', v: 0.04 * v, to: f, at: 0.03 }); noise(0.3, { f: 260, type: 'lowpass', v: 0.25 * v, to: 120 }); },
       drum() { tone(140, 0.12, { to: 60, v: 0.3 }); },
       toggle() { muted = !muted; store.set('pg.mute', muted); if (!muted) this.ok(); return muted; },

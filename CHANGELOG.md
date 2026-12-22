@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.24.0 — 2026-12-22 23:39
+- 新游戏 8 球 + 斯诺克（g_pool）
+- Previous README: `docs/archive/README_2026-12-22_2339.md`
+
 ## v0.23.0 — 2026-12-22 23:18
 - 开麦第二轮：谁开麦 / 谁在讲话一直看得到，没碰画面有大提示，开麦的人看到谁听不到
 - Previous README: `docs/archive/README_2026-12-22_2318.md`

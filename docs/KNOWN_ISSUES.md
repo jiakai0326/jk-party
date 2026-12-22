@@ -218,3 +218,15 @@
 - 只有真 iPhone 才知道的：①锁屏 / 来电话后 AudioContext 变 `interrupted`，回来 `resume()` 不用手指行不行；②按过的 `<audio>`（`MR.pool`，现在用完会放回去）换了声音还肯不肯自己放，不肯时备用路线（Web Audio 接直连的声音）在 Safari 有没有声音、会不会回音；③只拖摇杆不点按，Safari 算不算碰过画面（不算的话提示会一直在，点一下就好）；④`getSynchronizationSources().audioLevel` 在 Safari 有没有（没有会改用 AnalyserNode）；⑤iPhone 的 `<audio>` 不能调音量：直连的人只有静音，没有音量条。
 - 重开网页：PeerJS 报 `unavailable-id`（旧页还占着号码）→ `p2pStart` 里 2.5 秒起、最多 5 次再试，每次先 destroy 旧的。不要改成无限试（会烫）。
 - 开着麦的人被对方静音，会在自己的小牌子里看到「把你的声音关了」。他如果觉得尴尬，把 `micHear` 里那一句拿掉就好。
+
+## 🎱 8 球 + 🔴 斯诺克（2026-12-22，v0.24.0，`src/g_pool.js`）
+- 前缀：函数 / 变量 `tq…` `TQ…`，CSS `.tq-…`，id `#tq…`，讯息类型 `tqa`（瞄准方向，在 `POS_T` 里只留最新）。`pq` 是 g_pong 的，不要用。两个 key（`pool8`、`snooker`）共用一个模块状态 `tq`，所以 `stop` 一定要带 kind（`tqStop('snooker')` 在玩 8 球时什么都不做）——render 每次都会叫所有「不是现在这个游戏」的 `stop()`。
+- **每台手机算出来要一模一样**：`tqStep` 那一段（物理）只可以用 + − × ÷ 和 `Math.sqrt`，不可以用 sin / cos / atan2 / hypot / pow（不同浏览器最后一位可能不一样，几次碰撞以后就差很多）。袋口角度是写死的数字。出杆的方向存 (dx, dy) 不存角度。用到三角函数的（电脑想怎么打、画面、判断被挡）只在出杆的那台算，结果存进 state。
+- 每一杆存 `g.shot.h`（球停的位置的指纹）。别的手机重播完会对：不一样 `tq.diff` 加一，然后照 `g.b` 摆。测试要求 `diff === 0`。指纹对的是「物理算完、规则还没动」的位置（规则会放回彩球 / 黑 8 / 白球，所以不能直接跟 `g.b` 比）。
+- 自己出的杆：`tqFire` 先在本机播（`tq.mineN` = 存进去以后的杆数），`save` 可能排队或重试，这段时间 `tqSync` 不理比较旧的 state；存失败就 `tq.n = -1` 重新照 state 摆。不要在 `tq.mineN >= 0` 时让人再出杆（`tqMine` / `tqHost` / `tqFire` 都有挡）。
+- 一个人（只有自己 + 电脑、自己是房主）走 `tqSave` 的本机分支：直接改 `S` 再 `render()`，不碰网络。一个人时人先开球（`tqNewGame` 第 5 个参数）。
+- 画面是一张不会被 render 重建的 canvas（`tq.cv`），`bind()` 把它插回去并把 `tq.M = null`（下一帧重新量）；`tqFrame` 里 `tqShow` 可能叫 `render()`，所以画之前要再看一次 `tq.M`。上面的字（分数、该打什么、那一句话）由 `tqHud()` 直接改，不靠 render。
+- 力度条不是直线：`tqV = vmax·(0.03 + 0.97·p^1.7)`，轻的那头比较细。物理数字在 `TQ`（`MU_S` 滑动摩擦 0.12 是试出来的：再大低杆很快就没了）。
+- `award` 第一个 id 算赢家而且会滤掉电脑，所以电脑赢的时候不能叫 `award`：`tqAward` 改用 `stampRes` 只记「有玩」。
+- 测试的开关：`window.__tqFast`（球马上停）、`window.__tqAuto`（轮到我就让厉害的电脑帮我打）；也可以直接改 `__party.x('tq').fast / .auto`。`node test/t_pool.js --node` 只跑不用浏览器的那一段（几秒）。
+- 没做：斯诺克「犯规后重打」。斯诺克竖屏球比较小（球台照比例），靠放大镜瞄。
