@@ -52,7 +52,7 @@
     if (!(await pwOk(pw))) { fx.toast('密码不对'); sfx.err(); return false; }
     admin.pw = pw; admin.ok = true; admin.byAcct = false; try { localStorage.setItem('jkp_pw', pw); } catch {} if (S) render(true); return true;
   }
-  async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); for (const r of data || []) { if (r.k === 'hidden') admin.hidden = (r.v && r.v.list) || []; if (r.k === 'featured') admin.feat = (r.v && r.v.list) || null; } } catch {} }
+  async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); aeCfgIn(data); } catch {} } // 读进来的东西在 adminedit.js 里整理（收起、精选、顺序、大卡）
   async function adminLoadFb() { try { const { data } = await sb.rpc('party_feedback_list', { pw: admin.pw }); admin.fb = data || []; } catch { admin.fb = []; } render(true); }
   if (sb) { adminLoadCfg(); setInterval(adminLoadCfg, 60000); setTimeout(adminAuto, 0); } // 记住的密码还对不对
 
@@ -625,13 +625,7 @@
       save(st => { st.hostId = me.id; st.hostReq = null; }); sfx.big(); fx.toast('🔑 你现在是房主'); ui.menu = false; render(true);
     },
     async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
-    async setGameState(k) { // 普通 → ⭐ 精选 → 🙈 收起 → 普通
-      const hid = new Set(admin.hidden), ft = new Set(featList(true)), cur = hid.has(k) ? 'h' : ft.has(k) ? 'f' : 'n';
-      hid.delete(k); ft.delete(k); if (cur === 'n') ft.add(k); else if (cur === 'f') hid.add(k);
-      const r1 = await sb.rpc('party_admin_set', { pw: admin.pw, key: 'hidden', val: { list: [...hid] } }), r2 = await sb.rpc('party_admin_set', { pw: admin.pw, key: 'featured', val: { list: [...ft] } });
-      if (r1.data !== true || r2.data !== true) { fx.toast('没有成功，密码可能改了'); return; }
-      admin.hidden = [...hid]; admin.feat = [...ft]; render(true);
-    },
+    setGameState(k) { return aeCycle(k); }, // 普通 → ⭐ 精选 → 🙈 收起 → 普通（存法在 adminedit.js，顺序和大卡不会被盖掉）
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
     async feedback() {
       const g = S && GAMES[S.game], msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`) || '').trim(); if (!msg) return;
@@ -8822,7 +8816,7 @@
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest || OFF ? '全部' : '⭐ 精选'); // 离线：游戏不多，直接看全部 // 自动测试的时候直接看全部
   const HERO = { escape: '旗舰 · 烧脑合作' }; // 大厅里占一整行的大卡（排在精选最前面）
-  const featList = raw => { const base = (admin.feat || FEAT_DEFAULT).filter(k => !HERO[k]), nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k) && !HERO[k]); return [...Object.keys(HERO), ...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
+  const featList = raw => { if (admin.order) return aeFeat(raw); const base = (admin.feat || FEAT_DEFAULT).filter(k => !HERO[k]), nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k) && !HERO[k]); return [...Object.keys(HERO), ...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
   const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop dunk mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));
@@ -8837,9 +8831,9 @@
     const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL';
     const cat = ui.cat || DEF_CAT(), feat = featList(), plays = V.plays || {};
     const fi = k => { const i = feat.indexOf(k); return i < 0 ? 999 : i; };
-    const keys = Object.keys(GAMES).filter(k => (!admin.hidden.includes(k) || k === V.game) && (!OFF || offOK(k) || k === V.game)).sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0)));
+    const keys = aeSort(Object.keys(GAMES).filter(k => (!admin.hidden.includes(k) || k === V.game) && (!OFF || offOK(k) || k === V.game)).sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0))));
     const shown = k => (cat === '⭐ 精选' ? feat.includes(k) : gameShown(k, cat, V));
-    const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
+    const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}${aeBadge(k)}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
     const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
     const onl = V.players.filter(p => p.online && !isBot(p.id)).length;
     return `<div class="lobby">
@@ -8850,14 +8844,14 @@
       </section>
       <div class="gbar">
         <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button>${isHost ? `<button class="dice cupbtn" id="cupOpen" aria-label="对决模式">🏆</button><button class="dice" id="spin" aria-label="帮我选一个">🎲</button>` : ''}</div>
-        <div class="cats">${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
+        ${aeTop()}<div class="cats">${aeChip()}${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
       </div>
       <section class="pick">
-        <div class="gts" id="allTiles">${keys.map(tile).join('')}</div><p class="hint center gnone hide"></p>
+        <div class="gts" id="allTiles">${keys.map(tile).join('')}</div><p class="hint center gnone hide"></p>${aeTray()}
         ${cat !== '全部' ? `<button class="btn ghost seeall" data-cat="全部">看全部 ${keys.length} 个游戏</button>` : ''}
       </section>
       ${window.__jkTest && isHost && !ui.gs ? setHTML(V) : ''}
-      ${ui.gs && GAMES[ui.gs] ? '' : `<div class="startbar sb2" style="--gc:${G.color}"><button class="sb-g" id="sbInfo"><span class="ti">${G.icon}</span><span class="tx"><small>${isHost ? '现在选的' : '房主选的'}</small><b>${G.name}</b></span><i>${isHost ? '规则和设置' : '怎么玩'}</i></button>${isHost ? `<button class="btn gold" id="start">开始</button>` : hostGone() ? `<button class="btn gold" id="takeover">我来当房主</button>` : admin.ok ? `<button class="btn gold" id="lSuper">🔑 拿房主</button>` : `<button class="btn" id="lReq">👑 抢房主</button>`}</div>`}
+      ${aeOn() ? aeAct() : ui.gs && GAMES[ui.gs] ? '' : `<div class="startbar sb2" style="--gc:${G.color}"><button class="sb-g" id="sbInfo"><span class="ti">${G.icon}</span><span class="tx"><small>${isHost ? '现在选的' : '房主选的'}</small><b>${G.name}</b></span><i>${isHost ? '规则和设置' : '怎么玩'}</i></button>${isHost ? `<button class="btn gold" id="start">开始</button>` : hostGone() ? `<button class="btn gold" id="takeover">我来当房主</button>` : admin.ok ? `<button class="btn gold" id="lSuper">🔑 拿房主</button>` : `<button class="btn" id="lReq">👑 抢房主</button>`}</div>`}
     </div>`;
   }
 
@@ -8918,7 +8912,7 @@
       <p class="hint">叫 Claude「看 feedback」，它会照着改。</p>
       ${fb ? (open.length ? open.map(row).join('') : '<p class="hint">没有新的 feedback</p>') + (done.length ? `<details><summary class="hint">已经改好的 ${done.length} 条</summary>${done.map(row).join('')}</details>` : '') : ''}
       <div class="lbl" style="margin-top:14px">🎮 游戏（点一下换：普通 → ⭐ 精选 → 🙈 收起）</div>
-      <p class="hint">⭐ 精选会排在大厅最前面；🙈 收起的大家都看不到。</p>
+      <p class="hint">⭐ 精选会排在大厅最前面；🙈 收起的大家都看不到。</p>${aeAdBtn()}
       <div class="adgames">${Object.keys(GAMES).map(k => { const h = admin.hidden.includes(k), f = !h && featList(true).includes(k); return `<button class="${h ? 'off' : f ? 'ft' : ''}" data-gst="${k}">${GAMES[k].icon} ${GAMES[k].name}<small>${h ? '🙈 收起来了' : f ? '⭐ 精选' : '普通'}</small></button>`; }).join('')}</div>
     </div></div>`;
   }
@@ -9009,7 +9003,7 @@
   document.addEventListener('focusout', () => setTimeout(() => { if (typingWait) render(); }, 60));
   function render(force) {
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
-    if ((document.querySelector('.sq.peeling') || spinning) && !force) { pendingRender = true; return; }
+    if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
     if (S) V = viewFor(me.id);
     if (!V) {
@@ -9126,6 +9120,7 @@
       $$('[data-optt]').forEach(b => (b.onclick = () => { const [g, k, id] = b.dataset.optt.split(':'); lobby.optToggle(g, k, id); }));
       on('wordsSave', () => { const t = ($('#wordsIn') || {}).value || ''; lobby.opt('custom', 'words', t.slice(0, 600)); fx.toast('保存了 ' + t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).filter(Boolean).length + ' 个词'); sfx.ok(); });
       $$('[data-opt]').forEach(b => (b.onclick = () => { const [g, k, v] = b.dataset.opt.split(':'); lobby.opt(g, k, v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v); }));
+      aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
     if (spinTo && doMain) spinAnim(spinTo);
