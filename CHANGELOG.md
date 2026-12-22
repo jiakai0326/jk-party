@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.27.0 — 2026-12-23 00:30
+- 新游戏 🧟 尸潮守夜（合作守营地）
+- Previous README: `docs/archive/README_2026-12-23_0030.md`
+
 ## v0.26.0 — 2026-12-23 00:19
 - 新游戏 🍮 布丁大闯关（3D 闯关淘汰赛，key rush）
 - Previous README: `docs/archive/README_2026-12-23_0019.md`
