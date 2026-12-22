@@ -159,3 +159,14 @@
 - 开机自动进大厅（HALL）在离线时不做；`?room=` 只在 OF 开头时自动回去。
 - `sw.js` 在 repo 根目录（不经过 build）。缓存名 `jkp-v1`；要换存的东西就改名字，旧的会在 activate 时删掉。页面永远先上网拿，所以不会卡在旧版。测试里不注册（`__jkTest` / 不是 https）。
 - 离线不直连（`p2pStart` 直接 return），不能登入（登入要服务器）。
+
+## 🎯 孤岛狙击（2026-12-22，v0.19.0）
+- 前缀：JS 名字 / DOM id / bcast 讯息用 `zj`（`zjm` 位置、`zjh` 血量、`zjf` 开枪、`zjd` 伤害、`zjp`/`zjpi` 捡道具）；CSS 用 `.sn-`。**不要用 `sn` / `SN`**：贪吃蛇在 app.js 已经用了，会 "Identifier 'SN' has already been declared" 整页坏掉。
+- 只有自己 + 电脑（`zjLocal()`）时不送任何讯息、不存状态，直接改手机里的 `S`；这样离线和单人都不卡网络。
+- 测试 `calm()` 会把缩圈时间加 1000 秒（截图上看到「1020s 后缩圈」是测试，真玩 20 秒就开始缩）。
+
+## 🎤 声音经服务器（2026-12-22）
+- 起因：真手机「麦开了，可是 0/1 人接通 · ⚡没有」= 两台手机的网络挡住 WebRTC 直连（没有 TURN）。免费的 openrelay.metered.ca TURN 测过拿不到 relay candidate，不能用。
+- 现在：开麦的人对「还没直连接通」的人（`mic.st[id] !== 'ok'`）每 0.3 秒送一包声音到房间频道 event `v`（`src/mic.js` 的 MR）；音量太小不送。听的人有直连的声音在放就丢掉服务器那份。
+- 额度：免费 Supabase 一秒约 100 条、一个月 200 万条。一个人讲话 ≈ 每秒 3.3 条 × 听的人数。真的不够用再考虑付费 TURN（要他开账号，key 会在网页里）。
+- 第一次碰画面（touchend / click / pointerdown）就 `micUnlock()`：开 AudioContext + 准备 4 个按过的 `<audio>`（iPhone 之后才肯自己放直连的声音）。

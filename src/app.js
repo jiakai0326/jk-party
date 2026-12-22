@@ -317,6 +317,7 @@
       })
       .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
+      .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
       .on('presence', { event: 'sync' }, () => { online = new Set(Object.keys(chan.presenceState())); p2pDial(); render(); })
       .subscribe(status => {
         if (status === 'SUBSCRIBED') { chan.track({ at: Date.now() }); if (netMsg) { netMsg = ''; render(); } refresh(); }

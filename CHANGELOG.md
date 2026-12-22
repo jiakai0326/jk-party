@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.19.0 — 2026-12-22 16:38
+- 新游戏 孤岛狙击（吃鸡狙击，能一个人对电脑、离线也能玩）
+- Previous README: `docs/archive/README_2026-12-22_1638.md`
+
 ## v0.18.0 — 2026-12-16 19:33
 - ✈️ 离线模式：没网也打得开（sw.js），服务器放在手机里（src/offline.js），一台手机对电脑玩 49 个游戏
 - Previous README: `docs/archive/README_2026-12-16_1933.md`
