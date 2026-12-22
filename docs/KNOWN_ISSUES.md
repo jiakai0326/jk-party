@@ -190,3 +190,8 @@
 - 原因：直连连不上时，`p2pDial` 每 9 秒、`micSync` 每 8 秒开一条新的 PeerJS 连线，**旧的没接通的不关**。玩 10 分钟 = 几十条 RTCPeerConnection 一直在找路 / 编码麦克风 → 烫、越来越卡。
 - 现在：`p2p.pend` / `p2p.inPend` / `mic.out` 重打前先 close；`p2pWait(tries)` 9s→18s→36s→72s→最多 2 分钟，接通就归零。**改直连 / 开麦代码时不要再让旧连线留着。** 测试：t_mic_relay 的「no pile-up」。
 - 延迟：直连约 0.1–0.2 秒；经服务器约 0.3–0.5 秒（0.2 秒一包 + 服务器 + 缓冲）。要更低只能让直连接得上（付费 / 自己的 TURN 服务器，要他开账号）。
+
+## 🎯 孤岛狙击第二轮（2026-12-22，v0.21.0）
+- 岛大小每局不同：用 `zj.R` / `zj.E`，不要再用写死的 `ZJ.ISL` / `ZJ.EDGE`。
+- 测试的 `calm()` / `zoneOn()` 要同时挪 `ZJ_Z` 和 `ZJ_ZD`。`duel()` 测试小帮手要求到胸口和头都看得到（对狙地图矮墙多，不然会乱）。
+- 陀螺仪：headless Chromium 有 `requestPermission` 而且默认 denied，测试要给感应器权限。没读到感应器时的提示 toast 会短暂盖到上面的 HUD（toast 是共用的）。

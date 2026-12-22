@@ -14780,7 +14780,8 @@ self.onmessage = async e => {
 
   // ═════════ 🎯 孤岛狙击（2026-12-16 加）═════════
   // 原创的「最后站着的赢」：大家掉在一个小岛上，人手一把狙击枪。安全圈一步一步缩小，圈外的雾每秒扣血。最后站着的人（组队 = 最后一队）赢这一局；1 / 3 / 5 局。
-  // 操作（照勾勾乐）：左手摇杆走路；右半边画面拖 = 转头 / 瞄准；🔭 按住开镜（放大、比较稳；按着拖也能瞄），放手就开枪；🔥 直接开枪；🔄 换弹；🧎 蹲（躲草里、比较稳）。
+  // 操作：左手摇杆走路；右半边画面拖 = 转头 / 瞄准；🔭 点一下开镜、再点关镜；🔥 开枪（没开镜 = 比较不准）；🔄 换弹；🧎 蹲（躲草里、比较稳）。
+  // 2026-12-22 第二轮：⚔️ 对狙（g.kind = 'duel'：两边对打、五局三胜、两边一样的小岛、75 秒才慢慢缩圈）；⚙️ 每台手机自己的设定（localStorage 'pg.snipe.set'）：「按住开镜，放手开枪」、「🌀 陀螺仪瞄准」+ 灵敏度 + 回正，默认都关。
   // 枪：拉栓 1.2 秒一发，一个弹夹 5 发。爆头一枪倒；打身体 55，两枪倒（有 🛡️ 护甲要三枪）。开镜会轻轻晃，按久一点 / 蹲着比较稳；镜里有一点点吸附，不会太难。
   // 同步：每人自己算自己的走路、瞄准、开枪（不等网络）；房主判打中 / 倒下 / 圈 / 电脑：
   //  · 'zjm' 位置（POS_T，排队只留最新）· 'zjf' 开枪（起点、终点、打到谁，马上送）· 'zjd' 房主算好的伤害（马上送）· 'zjh' 每秒大家的血 · 'zjp' 我要捡道具 → 'zjpi' 房主说谁捡到
@@ -14788,11 +14789,16 @@ self.onmessage = async e => {
   // 一个人玩（只有你 + 电脑）：完全不用网络——不广播；状态直接改在自己手机（zjSave 改 S），下次大厅存档才写上服务器。飞机上也能玩。
   // 画面：three.js（镜头大逃杀的 cmLoad3()）第一人称，开镜 = 放大 + 镜框；载不到 / 太卡 → 2D 俯视（照样能玩）。
   const ZJ = { ISL: 100, EDGE: 97, PR: 0.4, HP: 100, BODY: 55, AR: 50, AR_K: 0.5, HEAL: 40, MAG: 5, BOLT: 1.2, RELOAD: 2.2, SPD: 5.2, CSPD: 2.4, SC_K: 0.55, EYE: 1.6, CEYE: 1.05, HFOV: 64, SCF: 6, SCF2: 3, RANGE: 320,
-    CD1: 4, CDN: 7, R_TIME: 160, SEND: 80, HIP: 0.02, SWAY: 0.004, AA: 0.6, HOLD: 0.2, BOT_RT: 2.0, BOT_CD: 3.2, SAFE: 8, BOT_SEE: 75, GRASS_SEE: 14, REV: 1.5, SLOW: 0.055, ITEMS: 9, IT_R: 1.4, KILLFEED: 4 };
+    CD1: 4, CDN: 7, R_TIME: 160, SEND: 80, HIP: 0.035, SWAY: 0.004, AA: 0.6, HOLD: 0.2, BOT_RT: 2.0, BOT_CD: 3.2, SAFE: 8, BOT_SEE: 75, GRASS_SEE: 14, REV: 1.5, SLOW: 0.055, ITEMS: 9, IT_R: 1.4, KILLFEED: 4 };
   const ZJ_Z = [[20, 36, 66, 3], [52, 66, 42, 5], [80, 94, 24, 8], [106, 120, 11, 12], [132, 146, 0, 20]]; // [开始缩, 缩完, 缩到半径, 圈外每秒扣]；第一次缩之前整个岛都安全（圈外每秒 2）
   const ZJ_TC = ['#e5484d', '#4c7dff'], ZJ_TN = ['🔴 红队', '🔵 蓝队'];
   const ZJ_IT = { heal: { e: '🩹', n: '绷带 +40' }, armor: { e: '🛡️', n: '护甲' }, scope: { e: '🔭', n: '高倍镜' } }, ZJ_IK = ['heal', 'heal', 'armor', 'armor', 'scope'];
+  const ZJ_ZD = [[75, 100, 24, 4], [100, 120, 6, 8]]; // ⚔️ 对狙：75 秒前不缩；拖太久才慢慢缩（圈心在正中间）
+  const zjZL = () => (zj && zj.duel ? ZJ_ZD : ZJ_Z);
   let zj = null;
+  // 每台手机自己的设定（不跟房间走）：按住开镜放手开枪、陀螺仪瞄准、陀螺仪灵敏度
+  const ZJ_SK = 'pg.snipe.set', zjSet = (() => { const d = { hold: false, gyro: false, sens: 1 }; try { return Object.assign(d, JSON.parse(localStorage.getItem(ZJ_SK) || '{}')); } catch { return d; } })();
+  function zjSetSave(p) { Object.assign(zjSet, p); try { localStorage.setItem(ZJ_SK, JSON.stringify(zjSet)); } catch {} }
   POS_T.add('zjm'); POS_T.add('zjh'); // 位置 / 每秒的血：排队只留最新
   (() => { const s = document.createElement('style'); s.textContent = `
 #zjCv{background:#0c1316}
@@ -14866,7 +14872,27 @@ self.onmessage = async e => {
 .sn-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.9),rgba(40,30,16,.92))}
 .sn-b.sc.on{transform:scale(.95)}
 #zjCv .endcard .erow b small{color:var(--mute)}
+.sn-set{position:absolute;pointer-events:auto;top:8px;right:calc(98px + env(safe-area-inset-right));width:36px;height:36px;border-radius:50%;border:1px solid var(--hair2);background:rgba(11,9,8,.66);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.sn-ctr{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--gold);background:rgba(11,9,8,.72);color:var(--gold2);font:800 12px inherit;white-space:nowrap;display:none;pointer-events:auto}
+#zjCv.gyro .sn-ctr{display:block}
+.sn-mid b i{font-style:normal}
+.sn-msg h4.sc{font-size:40px;letter-spacing:2px}.sn-msg h4.sc i{font-style:normal}
+.sn-sheet{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px;box-sizing:border-box}
+.sn-sheet.on{display:flex}
+.sn-sh{width:min(350px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:14px 16px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--hair2);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.sn-sh h5{margin:0 0 4px;font:900 18px var(--fd);color:var(--gold2)}.sn-sh>p{margin:0 0 6px;font-size:11px;color:var(--mute)}
+.sn-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.sn-row>span{flex:1;display:flex;flex-direction:column;gap:3px}.sn-row b{font-size:14px;color:var(--ink)}.sn-row small{font-size:11px;color:var(--mute);line-height:1.35}
+.sn-sw{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+.sn-sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#cfc8bb;transition:transform .15s}
+.sn-sw:checked{background:var(--gold)}.sn-sw:checked::after{transform:translateX(20px);background:#fff}
+.sn-row input[type=range]{width:118px;accent-color:var(--gold)}
+.sn-gy{font-size:11px;color:#ffb4a8;min-height:0}.sn-gy:empty{display:none}
+.sn-bt2{display:flex;gap:8px;margin-top:8px}.sn-bt2 .btn{flex:1;margin:0}
 @media (orientation:landscape) and (max-height:560px){
+.sn-set{right:calc(86px + env(safe-area-inset-right));width:32px;height:32px;font-size:15px}
+.sn-ctr{left:calc(120px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+.sn-sh{width:min(520px,100%);padding:10px 16px 12px}.sn-sh>p{display:none}.sn-row{padding:6px 0}.sn-bt2{margin-top:6px}.sn-bt2 .btn{min-height:0;padding:9px}
 .sn-pad{padding:0 calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
 .sn-joy{width:100px;height:100px}.sn-joy b{width:40px;height:40px;margin:-20px 0 0 -20px}
 .sn-btns{width:162px;height:142px}
@@ -14900,6 +14926,7 @@ self.onmessage = async e => {
   const zjEye = p => (p.c ? ZJ.CEYE : ZJ.EYE);
   const zjDir = (yaw, p) => [-Math.sin(yaw) * Math.cos(p), Math.sin(p), -Math.cos(yaw) * Math.cos(p)];
   const zjName = id => (id === me.id ? '你' : pname(id));
+  const zjSide = (G, t) => { const ids = G.ids.filter(id => G.team && G.team[id] === +t); return ids.length === 1 ? zjName(ids[0]) : ZJ_TN[+t]; }; // 对狙 1 对 1：直接写名字
   const zjWin = G => ({ 1: 1, 3: 2, 5: 3 })[G.best] || 2; // 几局几胜
   const zjNum = (v, d) => +(+v).toFixed(d);
   const zjVfov = (W, H) => clamp(2 * Math.atan(Math.tan(ZJ.HFOV * Math.PI / 360) / (W / H)) * 180 / Math.PI, 50, 92); // 没开镜：直的手机也看得够宽
@@ -14908,16 +14935,29 @@ self.onmessage = async e => {
   function zjMap(seed) {
     const r = rng32(seed), rr = (a, b) => a + r() * (b - a), M = { rocks: [], walls: [], blds: [], trees: [], grass: [] };
     const taken = () => [...M.rocks.map(o => [o.x, o.z, o.r]), ...M.trees.map(o => [o.x, o.z, 0.6]), ...M.blds.map(o => [o.x, o.z, Math.hypot(o.w, o.d) / 2]), ...M.walls.map(o => [o.x, o.z, Math.max(o.w, o.d) / 2])];
-    const pt = rad => { for (let k = 0; k < 80; k++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * (ZJ.EDGE - rad - 5), x = Math.cos(a) * d, z = Math.sin(a) * d; if (taken().every(([a2, b2, c2]) => Math.hypot(x - a2, z - b2) > rad + c2 + 2.5)) return [x, z]; } return null; };
+    const pt = rad => { for (let k = 0; k < 80; k++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * (zj.E - rad - 5), x = Math.cos(a) * d, z = Math.sin(a) * d; if (taken().every(([a2, b2, c2]) => Math.hypot(x - a2, z - b2) > rad + c2 + 2.5)) return [x, z]; } return null; };
     for (let i = 0; i < 7; i++) { const w = rr(6, 10), d = rr(5, 8), p = pt(Math.hypot(w, d) / 2 + 1); if (p) M.blds.push({ x: p[0], z: p[1], w, d, h: rr(2.8, 3.8), b: 1 }); }
     for (let i = 0; i < 18; i++) { const L = rr(3, 7), hz = r() < 0.5, p = pt(L / 2 + 0.5); if (p) M.walls.push({ x: p[0], z: p[1], w: hz ? L : 0.5, d: hz ? 0.5 : L, h: 1.25 }); }
     for (let i = 0; i < 28; i++) { const rad = rr(0.9, 2.6), p = pt(rad); if (p) M.rocks.push({ x: p[0], z: p[1], r: rad, a: r() * 6.28 }); }
     for (let i = 0; i < 24; i++) { const p = pt(0.8); if (p) M.trees.push({ x: p[0], z: p[1], h: rr(4.5, 7.5) }); }
-    for (let i = 0; i < 12; i++) { const rad = rr(3.5, 6.5), a = r() * Math.PI * 2, d = Math.sqrt(r()) * (ZJ.EDGE - rad - 6); M.grass.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, r: rad }); } // 草可以跟别的叠在一起
+    for (let i = 0; i < 12; i++) { const rad = rr(3.5, 6.5), a = r() * Math.PI * 2, d = Math.sqrt(r()) * (zj.E - rad - 6); M.grass.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, r: rad }); } // 草可以跟别的叠在一起
     for (const o of [...M.walls, ...M.blds]) { o.x0 = o.x - o.w / 2; o.x1 = o.x + o.w / 2; o.z0 = o.z - o.d / 2; o.z1 = o.z + o.d / 2; }
     M.box = M.walls.concat(M.blds); return M;
   }
-  function zjFreeAt(x, z, rad) { const M = zj.map; if (Math.hypot(x, z) > ZJ.EDGE - rad) return false; for (const o of M.rocks) if (Math.hypot(x - o.x, z - o.z) < o.r + rad) return false; for (const o of M.trees) if (Math.hypot(x - o.x, z - o.z) < 0.45 + rad) return false; for (const o of M.box) if (x > o.x0 - rad && x < o.x1 + rad && z > o.z0 - rad && z < o.z1 + rad) return false; return true; }
+  function zjDuelMap(seed) { // ⚔️ 对狙：小一点、两边一样（先摆一半，再转 180 度抄到另一边）
+    const r = rng32(seed), rr = (a, b) => a + r() * (b - a), M = { rocks: [], walls: [], blds: [], trees: [], grass: [] }, E = zj.E, sz = E - 14;
+    const taken = () => [...M.rocks.map(o => [o.x, o.z, o.r]), ...M.trees.map(o => [o.x, o.z, 0.6]), ...M.blds.map(o => [o.x, o.z, Math.hypot(o.w, o.d) / 2]), ...M.walls.map(o => [o.x, o.z, Math.max(o.w, o.d) / 2])];
+    const pt = (rad, z0, z1, xs) => { for (let k = 0; k < 150; k++) { const x = rr(-xs, xs), z = rr(z0, z1); if (Math.hypot(x, z) > E - rad - 3 || Math.hypot(x, z - sz) < rad + 6) continue; if (taken().every(([a2, b2, c2]) => Math.hypot(x - a2, z - b2) > rad + c2 + 2.5)) return [x, z]; } return null; };
+    for (let i = 0; i < 2; i++) { const w = rr(6, 8.5), d = rr(5, 7), p = pt(Math.hypot(w, d) / 2 + 1, 16, 34, 30); if (p) M.blds.push({ x: p[0], z: p[1], w, d, h: rr(2.8, 3.6), b: 1 }); }
+    for (let i = 0; i < 7; i++) { const L = rr(3, 6), hz = r() < 0.7, p = pt(L / 2 + 0.5, 5, 40, 36); if (p) M.walls.push({ x: p[0], z: p[1], w: hz ? L : 0.5, d: hz ? 0.5 : L, h: 1.25 }); }
+    for (let i = 0; i < 8; i++) { const rad = rr(0.9, 2.3), p = pt(rad, 4.5, 46, 42); if (p) M.rocks.push({ x: p[0], z: p[1], r: rad, a: r() * 6.28 }); }
+    for (let i = 0; i < 5; i++) { const p = pt(0.8, 10, 48, 44); if (p) M.trees.push({ x: p[0], z: p[1], h: rr(4.5, 7) }); }
+    for (let i = 0; i < 3; i++) M.grass.push({ x: rr(-30, 30), z: rr(8, 38), r: rr(3.5, 5.5) });
+    for (const k of Object.keys(M)) M[k] = M[k].concat(M[k].map(o => ({ ...o, x: -o.x, z: -o.z, a: (o.a || 0) + Math.PI })));
+    for (const o of [...M.walls, ...M.blds]) { o.x0 = o.x - o.w / 2; o.x1 = o.x + o.w / 2; o.z0 = o.z - o.d / 2; o.z1 = o.z + o.d / 2; }
+    M.box = M.walls.concat(M.blds); return M;
+  }
+  function zjFreeAt(x, z, rad) { const M = zj.map; if (Math.hypot(x, z) > zj.E - rad) return false; for (const o of M.rocks) if (Math.hypot(x - o.x, z - o.z) < o.r + rad) return false; for (const o of M.trees) if (Math.hypot(x - o.x, z - o.z) < 0.45 + rad) return false; for (const o of M.box) if (x > o.x0 - rad && x < o.x1 + rad && z > o.z0 - rad && z < o.z1 + rad) return false; return true; }
   const zjPush = (b, x, z, m) => { let dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz); if (d < m) { if (d < 1e-4) { dx = 1; dz = 0; d = 1; } b.x = x + dx / d * m; b.z = z + dz / d * m; } };
   function zjCollide(b) {
     const R = ZJ.PR, M = zj.map;
@@ -14928,7 +14968,7 @@ self.onmessage = async e => {
       if (d > 1e-4) { b.x = cx + dx / d * R; b.z = cz + dz / d * R; continue; }
       const l = b.x - o.x0, rt = o.x1 - b.x, t = b.z - o.z0, bt = o.z1 - b.z, mn = Math.min(l, rt, t, bt); if (mn === l) b.x = o.x0 - R; else if (mn === rt) b.x = o.x1 + R; else if (mn === t) b.z = o.z0 - R; else b.z = o.z1 + R;
     }
-    const d = Math.hypot(b.x, b.z); if (d > ZJ.EDGE) { b.x *= ZJ.EDGE / d; b.z *= ZJ.EDGE / d; }
+    const d = Math.hypot(b.x, b.z); if (d > zj.E) { b.x *= zj.E / d; b.z *= zj.E / d; }
   }
   const zjInGrass = (x, z) => zj.map.grass.some(g => Math.hypot(x - g.x, z - g.z) < g.r);
   // ── 子弹 / 视线：射线打到什么 ──
@@ -14972,22 +15012,27 @@ self.onmessage = async e => {
   // ── 安全圈：每局的圈心每台手机算得一样 ──
   function zjZones(G) {
     const k = G.seed + ':' + G.round; if (zj.zk === k) return zj.zs;
-    const r = rng32((G.seed ^ Math.imul(G.round, 2654435761)) >>> 0); let cx = 0, cz = 0, cr = ZJ.EDGE; const out = [{ x: 0, z: 0, r: ZJ.EDGE }];
+    const r = rng32((G.seed ^ Math.imul(G.round, 2654435761)) >>> 0); let cx = 0, cz = 0, cr = zj.E; const out = [{ x: 0, z: 0, r: zj.E }];
+    if (zj.duel) { ZJ_ZD.forEach(([, , nr]) => out.push({ x: 0, z: 0, r: nr })); zj.zk = k; zj.zs = out; return out; } // 对狙：圈心不动，两边公平
     for (const [, , nr] of ZJ_Z) { const a = r() * 6.283, d = r() * Math.max(0, cr - nr) * 0.85; cx += Math.cos(a) * d; cz += Math.sin(a) * d; cr = nr; out.push({ x: cx, z: cz, r: nr }); }
     zj.zk = k; zj.zs = out; return out;
   }
   function zjZoneAt(G, el) { // 现在的圈：中心、半径、圈外每秒扣多少、下一圈、还有几秒开始缩
-    const zs = zjZones(G);
-    for (let i = 0; i < ZJ_Z.length; i++) {
-      const [t0, t1, , dmg] = ZJ_Z[i], a = zs[i], b = zs[i + 1];
-      if (el < t0) return { x: a.x, z: a.z, r: a.r, dmg: i ? ZJ_Z[i - 1][3] : 2, next: b, wait: t0 - el, shrink: 0, i };
+    const zs = zjZones(G), ZL = zjZL();
+    for (let i = 0; i < ZL.length; i++) {
+      const [t0, t1, , dmg] = ZL[i], a = zs[i], b = zs[i + 1];
+      if (el < t0) return { x: a.x, z: a.z, r: a.r, dmg: i ? ZL[i - 1][3] : 2, next: b, wait: t0 - el, shrink: 0, i };
       if (el < t1) { const k = (el - t0) / (t1 - t0); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, r: a.r + (b.r - a.r) * k, dmg, next: b, wait: 0, left: t1 - el, shrink: 1, i }; }
     }
-    const a = zs[zs.length - 1]; return { x: a.x, z: a.z, r: a.r, dmg: ZJ_Z[ZJ_Z.length - 1][3], next: null, wait: 0, shrink: 0, i: ZJ_Z.length };
+    const a = zs[zs.length - 1]; return { x: a.x, z: a.z, r: a.r, dmg: ZL[ZL.length - 1][3], next: null, wait: 0, shrink: 0, i: ZL.length };
   }
   const zjOutside = (z, p) => Math.hypot(p.x - z.x, p.z - z.z) > z.r;
   function zjSpawns(G) { // 每局的出生点：大家离远一点；组队 = 同队落在一起
     const r = rng32((G.seed + G.round * 7919) >>> 0), out = {}, used = [];
+    if (zj.duel && G.team) { // 对狙：红队在北边、蓝队在南边，排一排面向对面
+      [0, 1].forEach(t => { const ids = G.ids.filter(id => G.team[id] === t), zz = (t ? -1 : 1) * (zj.E - 14); ids.forEach((id, i) => { const x0 = (i - (ids.length - 1) / 2) * 9; let p = null; for (let k = 0; k < 200 && !p; k++) { const x = x0 + (k ? (r() - 0.5) * (2 + k * 0.3) : 0), z = zz + (k ? (r() - 0.5) * (2 + k * 0.15) : 0); if (zjFreeAt(x, z, 1.2)) p = [x, z]; } p = p || [x0, zz]; out[id] = { x: p[0], z: p[1], yaw: Math.atan2(p[0], p[1]) }; }); });
+      return out;
+    }
     const base = G.team ? [0, 1].map(t => { const a = r() * 6.283 + t * Math.PI; return [Math.cos(a) * 52, Math.sin(a) * 52]; }) : null;
     G.ids.forEach(id => {
       let p = null;
@@ -15001,23 +15046,56 @@ self.onmessage = async e => {
   }
   function zjItemsFor(G) { // 每局地上的道具（位置用种子算，每台手机一样）
     const r = rng32((G.seed * 3 + G.round * 104729) >>> 0), out = [];
+    if (zj.duel) { for (const ty of ['heal', 'armor']) for (let i = 0; i < 300; i++) { const x = (r() - 0.5) * 60, z = 12 + r() * 22; if (zjFreeAt(x, z, 1) && zjFreeAt(-x, -z, 1) && out.every(o => Math.hypot(o.x - x, o.z - z) > 8)) { out.push({ i: out.length, ty, x, z }, { i: out.length + 1, ty, x: -x, z: -z }); break; } } return out; } // 对狙：两边各一个 🩹、一个 🛡️
     for (let i = 0; out.length < ZJ.ITEMS && i < 300; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 85, x = Math.cos(a) * d, z = Math.sin(a) * d; if (zjFreeAt(x, z, 1) && out.every(o => Math.hypot(o.x - x, o.z - z) > 12)) out.push({ i: out.length, ty: ZJ_IK[out.length % ZJ_IK.length], x, z }); }
     return out;
   }
   // ── 开局 / 每局 ──
   function zjBody(sp) { return { x: sp.x, z: sp.z, yaw: sp.yaw, pitch: 0, c: 0, mag: ZJ.MAG, bolt: 0, rl: 0, sc: 0, scoped: false, hold: 0, walk: 0, rev: 0, mv: 0, kick: 0 }; }
-  function zjStop() { if (!zj) return; cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
+  // ── 🌀 陀螺仪瞄准：用手机背面朝的方向（转手机 = 左右，抬 / 压手机 = 上下）；只算「变了多少」，所以手指拖照样可以叠上去 ──
+  function zjDevDir(al, be, ga) { // W3C 的 alpha / beta / gamma → 背面镜头朝的方向（东、北、上）
+    const D = Math.PI / 180, cA = Math.cos(al * D), sA = Math.sin(al * D), cB = Math.cos(be * D), sB = Math.sin(be * D), cG = Math.cos(ga * D), sG = Math.sin(ga * D);
+    const vx = -(cA * sG + cG * sA * sB), vy = -(sA * sG - cA * cG * sB), vz = -(cB * cG);
+    return { h: Math.atan2(vx, vy), p: Math.asin(clamp(vz, -1, 1)) };
+  }
+  function zjGyroOn() {
+    if (!zj) return; zjGyroOff(); zj.gyroOk = 0; zj.gyroFail = 0; zj.gyroPrev = null;
+    zj.gyroL = e => {
+      if (!zj || e.alpha == null || e.beta == null) return; zj.gyroOk = 1; zj.gyroFail = 0; const v = zjDevDir(e.alpha, e.beta, e.gamma || 0), pv = zj.gyroPrev; zj.gyroPrev = v;
+      const G = zjG(), m = zj.me; if (!pv || !zjSet.gyro || !G || G.ph !== 'play' || !zjAlive(G, me.id) || zj.sheet) return;
+      const k = zjSet.sens || 1, dh = Math.atan2(Math.sin(v.h - pv.h), Math.cos(v.h - pv.h)), dp = v.p - pv.p;
+      if (Math.abs(v.p) < 1.3 && Math.abs(dh) < 0.6) m.yaw -= dh * k; // 手机平放时方向乱跳：不算
+      if (Math.abs(dp) < 0.6) m.pitch = clamp(m.pitch + dp * k, -1.2, 1.2);
+    };
+    window.addEventListener('deviceorientation', zj.gyroL);
+    const z0 = zj; zj.gyroTo = setTimeout(() => { if (zj === z0 && zjSet.gyro && !zj.gyroOk) { zj.gyroFail = 1; fx.toast('读不到陀螺仪，先用手指拖'); zjSheetSync(); } }, 1500); // 1.5 秒没反应 → 用手指拖
+  }
+  function zjGyroOff() { if (!zj) return; if (zj.gyroL) window.removeEventListener('deviceorientation', zj.gyroL); clearTimeout(zj.gyroTo); zj.gyroL = null; }
+  async function zjGyroAsk() { // iPhone 要先问（一定要在按的那一下问）
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') { try { if ((await D.requestPermission()) !== 'granted') { fx.toast('没有给陀螺仪权限，用手指拖就好'); return false; } } catch { fx.toast('没有给陀螺仪权限，用手指拖就好'); return false; } }
+    return true;
+  }
+  function zjRecenter() { if (!zj) return; zj.me.pitch = 0; zj.gyroPrev = null; sfx.tap(); } // 回正：上下回到水平，现在拿手机的方向当正前方
+  function zjSheetSync() {
+    const q = id => document.getElementById(id); if (!q('zjSheet')) return;
+    q('zjOptHold').checked = !!zjSet.hold; q('zjOptGyro').checked = !!zjSet.gyro; q('zjOptSens').value = zjSet.sens || 1; q('zjSensT').textContent = (+zjSet.sens || 1).toFixed(1) + ' 倍';
+    q('zjGyMsg').textContent = zjSet.gyro && zj && zj.gyroFail ? '这台手机读不到陀螺仪，现在用手指拖。' : '';
+  }
+  function zjStop() { if (!zj) return; zjGyroOff(); cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
   function zjSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (zj && zj.key === key) return zj; zjStop();
     zj = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: null, pos: {}, bots: {}, hp: {}, ar: {}, dead: {}, taken: {}, htaken: {}, items: [], tr: [], fx: [], feed: [], keys: {}, joy: null, last: performance.now(), sent: 0, hud: 0, zt: 0, ht: 0, ended: 0, tOff: 0, botsOff: 0, cam: null, map: null, mk: '', bh: {}, msgH: null };
-    zj.canvas.className = 'sn2d'; zj.map = zjMap(g.mseed || g.seed);
+    zj.duel = g.kind === 'duel'; zj.R = zj.duel ? 62 : ZJ.ISL; zj.E = zj.R - 3; // 对狙的岛小一点
+    zj.canvas.className = 'sn2d'; zj.map = zj.duel ? zjDuelMap(g.mseed || g.seed) : zjMap(g.mseed || g.seed);
     zjNewRound(g);
     const MOVE = { w: 1, a: 1, s: 1, d: 1 };
-    zj.kd = e => { const k = (e.key || '').toLowerCase(); if (MOVE[k] || k.startsWith('arrow')) { zj.keys[k] = 1; if (k.startsWith('arrow')) e.preventDefault(); } if (e.repeat) return; if (k === ' ') { e.preventDefault(); zjFire(); } if (k === 'r') zjReload(); if (k === 'c') zjCrouch(); if (k === 'f') zjScope(true, 'key'); };
+    zj.kd = e => { const k = (e.key || '').toLowerCase(); if (MOVE[k] || k.startsWith('arrow')) { zj.keys[k] = 1; if (k.startsWith('arrow')) e.preventDefault(); } if (e.repeat) return; if (k === ' ') { e.preventDefault(); zjFire(); } if (k === 'r') zjReload(); if (k === 'c') zjCrouch(); if (k === 'f') { if (zjSet.hold) zjScope(true, 'key'); else zjScope(!zj.me.scoped, 'tap'); } };
     zj.ku = e => { const k = (e.key || '').toLowerCase(); delete zj.keys[k]; if (k === 'f' && zj.scopePid === 'key') zjScopeUp(); };
     // 重画时按钮会被换掉：手指放开一律在 window 收（摇杆、转头、开镜）
     zj.pu = e => { if (!zj) return; if (zj.scopePid === e.pointerId) zjScopeUp(); if (zj.lookPid === e.pointerId) zj.lookPid = null; if (zj.joyPid === e.pointerId) { zj.joy = null; zj.joyPid = null; const j = $('#zjJoy'), kn = $('#zjKnob'); if (j) j.classList.remove('on'); if (kn) kn.style.transform = ''; } };
     window.addEventListener('keydown', zj.kd); window.addEventListener('keyup', zj.ku); window.addEventListener('pointerup', zj.pu); window.addEventListener('pointercancel', zj.pu);
+    if (zjSet.gyro) zjGyroOn();
     const loop = () => { if (!zj || zj.key !== key) return; zjFrame(); zj.raf = requestAnimationFrame(loop); }; zj.raf = requestAnimationFrame(loop);
     if (!window.__zjNo3d) cmLoad3().then(ok => { if (zj && zj.key === key) { if (ok) zj3Init(); else zj.no3d = 1; } }); else zj.no3d = 1; // 3D 慢慢载，载好之前先画 2D
     return zj;
@@ -15169,7 +15247,7 @@ self.onmessage = async e => {
           const nt = foes[0] ? foes[0][0] : null; if (nt !== b.tgt) { b.tgt = nt; b.react = ZJ.BOT_RT + Math.random() * 1.2; b.c = nt && Math.random() < 0.45 ? 1 : 0; }
           const wantIn = zjOutside({ x: nz.x, z: nz.z, r: nz.r * 0.75 }, b) && (z.shrink || z.wait < 12 || zjOutside(z, b));
           if (wantIn || !b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.z) < 2) { // 去下一圈里面（找个掩体旁边）
-            const M = zj.map, cov = [...M.rocks, ...M.walls, ...M.blds, ...M.trees].filter(o => Math.hypot(o.x - nz.x, o.z - nz.z) < nz.r * 0.8);
+            const M = zj.map, cov = [...M.rocks, ...M.walls, ...M.blds, ...M.trees].filter(o => Math.hypot(o.x - nz.x, o.z - nz.z) < nz.r * 0.8 && (!zj.duel || Math.abs(o.z) < 34)); // 对狙：电脑往中间的掩体走
             if (cov.length && Math.random() < 0.7) { const o = cov[Math.floor(Math.random() * cov.length)], a = Math.random() * 6.283; b.wp = [o.x + Math.cos(a) * ((o.r || Math.max(o.w || 1, o.d || 1) / 2) + 1.5), o.z + Math.sin(a) * ((o.r || Math.max(o.w || 1, o.d || 1) / 2) + 1.5)]; }
             else { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * nz.r * 0.7; b.wp = [nz.x + Math.cos(a) * d, nz.z + Math.sin(a) * d]; }
             b.lastD = 1e9;
@@ -15259,7 +15337,10 @@ self.onmessage = async e => {
     set('#zjArB', e => (e.style.width = (ar / ZJ.AR) * 100 + '%')); set('#zjArT', e => (e.textContent = ar));
     set('#zjAmmo', e => { const h = `${Array.from({ length: ZJ.MAG }, (_, i) => `<i class="${i < m.mag ? '' : 'x'}"></i>`).join('')}<small>${!alive ? '倒下了' : m.rl > 0 ? '换弹中…' : m.bolt > 0 ? '拉栓…' : m.sc ? '🔭 高倍' : '可以开枪'}</small>`; if (e.innerHTML !== h) e.innerHTML = h; });
     const alv = G.ids.filter(id => zjAlive(G, id)).length;
-    set('#zjAlive', e => (e.textContent = alv));
+    if (G.kind === 'duel') { const W = k => (G.wins || {})[k] || 0, my = G.team && G.team[me.id] != null ? G.team[me.id] : 0, op = 1 - my, hs = `<i style="color:${ZJ_TC[my]}">${W(String(my))}</i> : <i style="color:${ZJ_TC[op]}">${W(String(op))}</i>`; set('#zjAlive', e => { if (e.innerHTML !== hs) e.innerHTML = hs; }); set('#zjAliveL', e => (e.textContent = `先赢 ${zjWin(G)}`)); } // 对狙：比分（自己那边在左）
+    else set('#zjAlive', e => (e.textContent = alv));
+    cv.classList.toggle('gyro', !!(zjSet.gyro && !zj.gyroFail));
+    set('#zjScope small', e => { const t = zjSet.hold ? '按住开镜 放手打' : m.scoped ? '关镜' : '开镜'; if (e.textContent !== t) e.textContent = t; });
     set('#zjZone', e => { const s = el < 0 ? (G.best === 1 ? '一局定胜负' : `第 ${G.round} / ${G.best} 局`) : z.shrink ? `⭕ 缩圈中 ${Math.ceil(z.left)}s` : z.next ? `⭕ ${Math.ceil(z.wait)}s 后缩圈` : `⏱ ${Math.max(0, Math.ceil(ZJ.R_TIME - el))}s`; if (e.textContent !== s) e.textContent = s; e.classList.toggle('go', !!z.shrink && el >= 0); });
     set('#zjWarn', e => { const on = outside; e.classList.toggle('on', on); if (on) e.textContent = `在雾里！每秒 -${z.dmg}，快进圈`; });
     set('#zjScope', e => { e.classList.toggle('on', !!m.scoped); e.style.setProperty('--cd', (m.bolt / ZJ.BOLT).toFixed(3)); });
@@ -15272,8 +15353,10 @@ self.onmessage = async e => {
     let h = '';
     if (G.ph === 'play' && el < 0) {
       const rd = G.round || 1;
-      if (rd > 1 && el < -3.4) { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : G.team ? ZJ_TN[+rw] + ' 赢' : esc(zjName(rw)) + ' 赢'}</h5><p>${G.team ? `🔴 ${W('0')} : ${W('1')} 🔵` : G.ids.filter(id => W(id)).sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${esc(zjName(id).slice(0, 5))} ${W(id)}`).join(' · ') || '还没人赢过'}</p><p class="m">先赢 ${zjWin(G)} 局 · 大家满血重来</p>`; }
-      else h = `<h4>${Math.ceil(-el)}</h4>${rd === 1 ? `<p>最后站着的赢${G.team ? `（你是 ${ZJ_TN[G.team[me.id]] || '观众'}）` : ''}</p><p class="m">🔭 按住开镜，放手开枪 · 🧎 蹲在草里别人看不到</p>` : `<p>第 ${rd} 局</p>`}`;
+      if (rd > 1 && el < -3.4 && G.kind === 'duel') { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : esc(zjSide(G, rw)) + ' 赢'}</h5><h4 class="sc"><i style="color:${ZJ_TC[0]}">${W('0')}</i> : <i style="color:${ZJ_TC[1]}">${W('1')}</i></h4><p>${esc(zjSide(G, 0))} vs ${esc(zjSide(G, 1))}</p><p class="m">先赢 ${zjWin(G)} 局 · 满血重来</p>`; } // 对狙：大大的比分，然后 3、2、1
+      else if (rd > 1 && el < -3.4) { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : G.team ? ZJ_TN[+rw] + ' 赢' : esc(zjName(rw)) + ' 赢'}</h5><p>${G.team ? `🔴 ${W('0')} : ${W('1')} 🔵` : G.ids.filter(id => W(id)).sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${esc(zjName(id).slice(0, 5))} ${W(id)}`).join(' · ') || '还没人赢过'}</p><p class="m">先赢 ${zjWin(G)} 局 · 大家满血重来</p>`; }
+      else { const tip = zjSet.hold ? '🔭 按住开镜，放手开枪' : '🔭 点一下开镜 · 🔥 开枪', duel = G.kind === 'duel';
+        h = `<h4>${Math.ceil(-el)}</h4>${rd === 1 ? `<p>${duel ? `⚔️ 对狙 · 先赢 ${zjWin(G)} 局：${esc(zjSide(G, 0))} vs ${esc(zjSide(G, 1))}` : `最后站着的赢${G.team ? `（你是 ${ZJ_TN[G.team[me.id]] || '观众'}）` : ''}`}</p><p class="m">${tip} · ⚙️ 可以开陀螺仪</p>` : `<p>第 ${rd} 局${duel ? ` · <i style="font-style:normal;color:${ZJ_TC[0]}">${(G.wins || {})['0'] || 0}</i> : <i style="font-style:normal;color:${ZJ_TC[1]}">${(G.wins || {})['1'] || 0}</i>` : ''}</p>`}`; }
     } else if (dead) { const d = (G.dead || {})[me.id]; h = `<h5>你倒下了${d && d.n ? ` · 第 ${d.n} 名` : ''}</h5><p class="m">${d && d.by ? `被 ${esc(zjName(d.by))} 打倒` : '被雾吞了'} · 看别人打，等下一局</p>`; }
     else if (G.ph === 'play' && !inG) h = '<p class="m">你在旁边看</p>';
     set('#zjMsg', e => { if (zj.msgH !== h) { zj.msgH = h; e.innerHTML = h; e.classList.toggle('on', !!h); } });
@@ -15281,9 +15364,9 @@ self.onmessage = async e => {
   }
   function zjMini(G, el, z) { // 小地图：岛、圈、下一圈、自己、队友、刚开枪的人（红点）
     const c = $('#zjMap'); if (!c) return; const W = c.clientWidth || 84, dpr = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(W * dpr)) { c.width = c.height = Math.round(W * dpr); }
-    const x = c.getContext('2d'), k = W / 2 / (ZJ.ISL + 6), X = v => W / 2 + v * k; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+    const x = c.getContext('2d'), k = W / 2 / (zj.R + 6), X = v => W / 2 + v * k; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
     x.fillStyle = '#123038'; x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.fill();
-    x.fillStyle = '#4f5f3b'; x.beginPath(); x.arc(W / 2, W / 2, ZJ.ISL * k, 0, 7); x.fill();
+    x.fillStyle = '#4f5f3b'; x.beginPath(); x.arc(W / 2, W / 2, zj.R * k, 0, 7); x.fill();
     x.fillStyle = 'rgba(30,24,18,.7)'; for (const b of zj.map.blds) x.fillRect(X(b.x0), X(b.z0), b.w * k + 0.5, b.d * k + 0.5);
     if (el >= 0 || G.round) { x.save(); x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.moveTo(X(z.x) + Math.max(0, z.r) * k, X(z.z)); x.arc(X(z.x), X(z.z), Math.max(0, z.r) * k, 0, 7, true); x.fillStyle = 'rgba(120,40,170,.4)'; x.fill(); x.restore(); x.strokeStyle = '#e9f3ff'; x.lineWidth = 1.2; x.beginPath(); x.arc(X(z.x), X(z.z), Math.max(0.5, z.r * k), 0, 7); x.stroke(); if (z.next) { x.setLineDash([3, 3]); x.strokeStyle = 'rgba(246,226,168,.8)'; x.beginPath(); x.arc(X(z.next.x), X(z.next.z), Math.max(0.5, z.next.r * k), 0, 7); x.stroke(); x.setLineDash([]); } }
     for (const id of G.ids) { if (id === me.id || !zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue; const ally = !zjFoe(G, me.id, id); if (!ally && !(p.rev > 0)) continue; x.fillStyle = ally ? ZJ_TC[G.team[id]] || '#4c7dff' : '#ff5b4a'; x.beginPath(); x.arc(X(p.x), X(p.z), ally ? 2.5 : 2.2, 0, 7); x.fill(); }
@@ -15318,8 +15401,8 @@ self.onmessage = async e => {
     if (!zj.cam) zj.cam = { x: tx, z: tz }; const kc = Math.min(1, dt * 8); zj.cam.x += (tx - zj.cam.x) * kc; zj.cam.z += (tz - zj.cam.z) * kc;
     const X = x => W / 2 + (x - zj.cam.x) * s, Y = z => H / 2 + (z - zj.cam.z) * s;
     ctx.fillStyle = '#0f2a33'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#a8966c'; ctx.beginPath(); ctx.arc(X(0), Y(0), (ZJ.ISL + 3) * s, 0, 7); ctx.fill();
-    ctx.fillStyle = '#4c5d39'; ctx.beginPath(); ctx.arc(X(0), Y(0), (ZJ.ISL - 4) * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#a8966c'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R + 3) * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#4c5d39'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R - 4) * s, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(40,58,28,.75)'; for (const g of M.grass) { ctx.beginPath(); ctx.arc(X(g.x), Y(g.z), g.r * s, 0, 7); ctx.fill(); }
     for (const it of zj.items) { if (zj.taken[it.i]) continue; const b = Math.sin(now * 3 + it.i) * 1.5; ctx.fillStyle = 'rgba(246,226,168,.9)'; ctx.beginPath(); ctx.arc(X(it.x), Y(it.z) + b, Math.max(7, 0.9 * s), 0, 7); ctx.fill(); ctx.font = `${Math.round(Math.max(10, 1.1 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ZJ_IT[it.ty].e, X(it.x), Y(it.z) + b); }
     // 人（看得到的才画）
@@ -15347,11 +15430,11 @@ self.onmessage = async e => {
   }
   // ── 3D ──
   function zjGroundCanvas() { // 岛的地面：沙滩、草地、草丛（深色）、房子的水泥地、小路
-    const N = 1024, R = ZJ.ISL + 4, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / (2 * R), X = v => (v + R) * k, M = zj.map;
+    const N = 1024, R = zj.R + 4, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / (2 * R), X = v => (v + R) * k, M = zj.map;
     x.fillStyle = '#ab9a70'; x.fillRect(0, 0, N, N);
-    const g = x.createRadialGradient(N / 2, N / 2, (ZJ.ISL - 9) * k, N / 2, N / 2, (ZJ.ISL - 2) * k); g.addColorStop(0, '#4f6239'); g.addColorStop(1, '#ab9a70'); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, (ZJ.ISL - 2) * k, 0, 7); x.fill();
+    const g = x.createRadialGradient(N / 2, N / 2, (zj.R - 9) * k, N / 2, N / 2, (zj.R - 2) * k); g.addColorStop(0, '#4f6239'); g.addColorStop(1, '#ab9a70'); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, (zj.R - 2) * k, 0, 7); x.fill();
     let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 9000; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (ZJ.ISL - 8); x.fillStyle = rnd() < 0.5 ? 'rgba(30,42,22,.22)' : 'rgba(200,210,150,.10)'; x.fillRect(X(Math.cos(a) * d), X(Math.sin(a) * d), 2 + rnd() * 4, 1 + rnd() * 3); }
+    for (let i = 0; i < 9000; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (zj.R - 8); x.fillStyle = rnd() < 0.5 ? 'rgba(30,42,22,.22)' : 'rgba(200,210,150,.10)'; x.fillRect(X(Math.cos(a) * d), X(Math.sin(a) * d), 2 + rnd() * 4, 1 + rnd() * 3); }
     x.strokeStyle = 'rgba(140,122,88,.55)'; x.lineCap = 'round'; x.lineWidth = 2.4 * k; const B = M.blds.slice().sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)); x.beginPath(); B.forEach((b, i) => (i ? x.lineTo(X(b.x), X(b.z)) : x.moveTo(X(b.x), X(b.z)))); x.closePath(); x.stroke();
     for (const gr of M.grass) { x.fillStyle = 'rgba(52,72,30,.85)'; x.beginPath(); x.arc(X(gr.x), X(gr.z), gr.r * k, 0, 7); x.fill(); }
     for (const b of M.blds) { x.fillStyle = '#6d665b'; x.fillRect(X(b.x0 - 1.2), X(b.z0 - 1.2), (b.w + 2.4) * k, (b.d + 2.4) * k); }
@@ -15370,8 +15453,8 @@ self.onmessage = async e => {
     const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
     const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x123843)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
     const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    const isl = new T.Mesh(new T.CircleGeometry(ZJ.ISL + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
-    const rim = new T.Mesh(new T.CylinderGeometry(ZJ.ISL + 4, ZJ.ISL + 10, 1, 80, 1, true), L(0x8c7b57)); rim.position.y = -0.5; scene.add(rim);
+    const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
+    const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0x8c7b57)); rim.position.y = -0.5; scene.add(rim);
     let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
     inst(new T.ConeGeometry(1, 1, 6), L(0x25363c), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 1, z); o.scale.set(w, h, w); });
@@ -15384,7 +15467,7 @@ self.onmessage = async e => {
     inst(new T.ConeGeometry(1.7, 1, 7), L(0x2d4a32), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.62, t.z); o.scale.set(1, t.h * 0.8, 1); });
     const blades = []; for (const g of M.grass) { const n = Math.round(g.r * g.r * 1.4); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * g.r; blades.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, 0.8 + rnd() * 0.5, rnd() * 6]); } }
     inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x6e8a3e), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
-    const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(ZJ.EDGE, 60, ZJ.EDGE); zw.position.y = 30; scene.add(zw);
+    const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
     const nr = new T.Mesh(new T.RingGeometry(0.99, 1, 96), new T.MeshBasicMaterial({ color: 0xf6e2a8, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, fog: false })); nr.rotation.x = -Math.PI / 2; nr.position.y = 0.06; scene.add(nr);
     // 手上的枪（第一人称）
     const gun = new T.Group(), dark = L(0x22201d), wood = L(0x6b4a2e), metal = L(0x3a3c3e);
@@ -15448,18 +15531,26 @@ self.onmessage = async e => {
     const v = r3.v; return (x, y, zz) => { v.set(x, y, zz).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   GAMES.snipe = {
-    icon: '🎯', name: '孤岛狙击', sub: '人手一把狙，圈越缩越小，最后站着的赢', tags: ['动作', '对战'], color: '#8a6a34', min: 1, max: 8, chips: false, full: true, fresh: 3,
-    how: '大家掉在同一个小岛上，人手一把狙击枪。安全圈会一步一步缩小，圈外的雾每秒扣血。最后站着的人赢这一局。左边摇杆走路，右边画面拖着转头瞄准。按住 🔭 开镜（放大、比较稳），放手就开枪；🔥 也可以直接开枪。拉栓 1.2 秒一发，一个弹夹 5 发，🔄 换弹。爆头一枪倒，打身体两枪倒。🧎 蹲在高草里，远一点的人看不到你，开枪就会露出来。地上有 🩹 补血、🛡️ 护甲、🔭 高倍镜，走过去就捡。一个人也能玩（跟电脑打），不用网络。',
-    defaults: { best: 3, fill: 6, mode: 'ffa' }, teamOn: st => gopt(st, 'snipe').mode === 'team',
+    icon: '🎯', name: '孤岛狙击', sub: '人手一把狙：吃鸡缩圈，或 ⚔️ 1 对 1 对狙', tags: ['动作', '对战'], color: '#8a6a34', min: 1, max: 8, chips: false, full: true, fresh: 3,
+    how: '两种玩法。🏝️ 吃鸡：大家掉在同一个小岛上，人手一把狙击枪；安全圈一步一步缩小，圈外的雾每秒扣血；最后站着的人赢这一局。⚔️ 对狙：两边对打，小地图两边一样，先赢 3 局的赢。左边摇杆走路，右边画面拖着转头瞄准。点一下 🔭 开镜（放大、比较稳），再点一下关镜；🔥 开枪（没开镜也能打，但比较不准）。拉栓 1.2 秒一发，一个弹夹 5 发，🔄 换弹。爆头一枪倒，打身体两枪倒。🧎 蹲在高草里，远一点的人看不到你，开枪就会露出来。地上有 🩹 补血、🛡️ 护甲、🔭 高倍镜，走过去就捡。右上角 ⚙️ 可以开「按住开镜，放手开枪」和「🌀 陀螺仪瞄准」（默认都关）。一个人也能玩（跟电脑打），不用网络。',
+    defaults: { best: 3, fill: 6, mode: 'ffa', kind: 'br' }, teamOn: st => { const o = gopt(st, 'snipe'); return o.kind === 'duel' || o.mode === 'team'; },
     settings(V) {
-      const o = gopt(V, 'snipe'), b = [1, 3, 5].includes(+o.best) ? +o.best : 3, f = [0, 4, 6, 8].includes(+o.fill) ? +o.fill : 6, tm = o.mode === 'team';
-      return `<label>几局</label><div class="seg">${[1, 3, 5].map(n => `<button class="${b === n ? 'on' : ''}" data-opt="snipe:best:${n}">${n === 1 ? '一局定胜负' : `${n} 局 ${n === 3 ? 2 : 3} 胜`}</button>`).join('')}</div><label>电脑补到几个人</label><div class="seg">${[0, 4, 6, 8].map(n => `<button class="${f === n ? 'on' : ''}" data-opt="snipe:fill:${n}">${n ? n + ' 人' : '不补'}</button>`).join('')}</div><label>玩法</label><div class="seg"><button class="${!tm ? 'on' : ''}" data-opt="snipe:mode:ffa">👤 各打各的</button><button class="${tm ? 'on' : ''}" data-opt="snipe:mode:team">👥 红蓝组队</button></div><p class="hint">${tm ? '按「开始」后在准备画面选红队 / 蓝队；人不够电脑补到两边一样多。同队打不到。' : '一个人也能玩：电脑在你的手机上跑，不用网络（飞机上也行）。'}</p>`;
+      const o = gopt(V, 'snipe'), b = [1, 3, 5].includes(+o.best) ? +o.best : 3, f = [0, 4, 6, 8].includes(+o.fill) ? +o.fill : 6, tm = o.mode === 'team', du = o.kind === 'duel';
+      const kind = `<label>模式</label><div class="seg"><button class="${!du ? 'on' : ''}" data-opt="snipe:kind:br">🏝️ 吃鸡</button><button class="${du ? 'on' : ''}" data-opt="snipe:kind:duel">⚔️ 对狙</button></div>`, mine = '<p class="hint">⚙️ 陀螺仪瞄准、按住开镜放手开枪：游戏里右上角 ⚙️ 打开（每台手机自己设，默认关）。</p>';
+      if (du) return `${kind}<p class="hint">两边对打，五局三胜。小地图、两边一模一样，不缩圈（拖太久才慢慢缩）。一个人就跟电脑 1 对 1；人多就分红蓝两队，电脑补到一样多。</p>${mine}`;
+      return `${kind}<label>几局</label><div class="seg">${[1, 3, 5].map(n => `<button class="${b === n ? 'on' : ''}" data-opt="snipe:best:${n}">${n === 1 ? '一局定胜负' : `${n} 局 ${n === 3 ? 2 : 3} 胜`}</button>`).join('')}</div><label>电脑补到几个人</label><div class="seg">${[0, 4, 6, 8].map(n => `<button class="${f === n ? 'on' : ''}" data-opt="snipe:fill:${n}">${n ? n + ' 人' : '不补'}</button>`).join('')}</div><label>玩法</label><div class="seg"><button class="${!tm ? 'on' : ''}" data-opt="snipe:mode:ffa">👤 各打各的</button><button class="${tm ? 'on' : ''}" data-opt="snipe:mode:team">👥 红蓝组队</button></div><p class="hint">${tm ? '按「开始」后在准备画面选红队 / 蓝队；人不够电脑补到两边一样多。同队打不到。' : '一个人也能玩：电脑在你的手机上跑，不用网络（飞机上也行）。'}</p>${mine}`;
     },
     start(st, ids) {
       ids = ids.slice(); const o = gopt(st, 'snipe'), fill = [0, 4, 6, 8].includes(+o.fill) ? +o.fill : 6, best = [1, 3, 5].includes(+o.best) ? +o.best : 3; let k = 0;
       const used = new Set(st.players.map(p => p.name)), bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); used.add('电脑 ' + k); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; }; // 名字不跟房间里原本的电脑撞
-      let team = null;
-      if (o.mode === 'team') {
+      let team = null, best0 = best; const kind = o.kind === 'duel' ? 'duel' : 'br';
+      if (kind === 'duel') { // ⚔️ 对狙：一个人 = 对一个电脑；两个人 = 1 对 1；更多人 = 红蓝两队（电脑补到一样多）
+        const hum = ids.filter(id => !isBot(id)), rb = ids.filter(id => isBot(id)); let sides = null;
+        if (hum.length >= 2) { try { const r = lobbyTeams(st, hum); if (Array.isArray(r) && r.length >= 2 && r[0].concat(r[1]).length === hum.length && r[0].length && r[1].length) sides = [r[0].slice(), r[1].slice()]; } catch {} if (!sides) { const hs = shuffle(hum); sides = [hs.filter((_, i) => i % 2 === 0), hs.filter((_, i) => i % 2 === 1)]; } }
+        else sides = [[hum[0] || ids[0]], []];
+        while (sides[0].length !== sides[1].length || !sides[1].length) (sides[0].length <= sides[1].length && sides[1].length ? sides[0] : sides[1]).push(rb.shift() || bot());
+        ids = [...sides[0], ...sides[1]]; team = {}; sides[0].forEach(id => (team[id] = 0)); sides[1].forEach(id => (team[id] = 1)); best0 = 5;
+      } else if (o.mode === 'team') {
         let sides = null;
         try { const r = lobbyTeams(st, ids); if (Array.isArray(r) && r.length >= 2 && r[0].concat(r[1]).length === ids.length) sides = [r[0].slice(), r[1].slice()]; } catch {}
         if (!sides) { const hs = shuffle(ids); sides = [hs.filter((_, i) => i % 2 === 0), hs.filter((_, i) => i % 2 === 1)]; }
@@ -15467,7 +15558,7 @@ self.onmessage = async e => {
         ids = [...sides[0], ...sides[1]]; team = {}; sides[0].forEach(id => (team[id] = 0)); sides[1].forEach(id => (team[id] = 1));
       } else while (ids.length < Math.max(2, fill) && ids.length < 10) ids.push(bot());
       const seed = Math.floor(Math.random() * 1e9);
-      return { ids, seed, mseed: Math.floor(Math.random() * 1e9), best, team, round: 1, dead: {}, wins: {}, rw: null, rws: [], ko: {}, bh: {}, pl: {}, rank: [], ph: 'play', t0: Date.now() };
+      return { ids, seed, mseed: Math.floor(Math.random() * 1e9), kind, best: best0, team, round: 1, dead: {}, wins: {}, rw: null, rws: [], ko: {}, bh: {}, pl: {}, rank: [], ph: 'play', t0: Date.now() };
     },
     view: st => st.g, stop: zjStop,
     onMsg(m) {
@@ -15482,12 +15573,17 @@ self.onmessage = async e => {
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', W = k => (g.wins || {})[k] || 0;
       const tm = id => (g.team && g.team[id] != null ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${ZJ_TC[g.team[id]]};margin-right:4px"></i>` : '');
-      const head = g.team ? (g.winT >= 0 ? `${ZJ_TN[g.winT]} 赢了` : '平手') : g.win ? esc(zjName(g.win)) + ' 赢了' : '平手';
-      const end = done ? `<div class="endcard"><h3>🎯 ${head}</h3><p class="sub">${g.best === 1 ? '一局定胜负' : `${g.best} 局 ${zjWin(g)} 胜`} · 打了 ${(g.rws || []).length} 局${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}</span><b>${g.team ? '' : `赢 ${W(id)} 局 · `}击倒 ${g.ko[id] || 0} <small>最远 ${Math.round((g.bh || {})[id] || 0)} 米</small></b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="zjAgain">再来一局</button><button class="btn" id="zjLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
-      const pad = inG && !done ? '<div class="sn-look" id="zjLook"></div><div class="sn-pad" id="zjPad"><div class="sn-joy" id="zjJoy"><b id="zjKnob"></b></div><div class="sn-btns"><button class="sn-b cr" id="zjCrouch"><span>🧎</span><small>蹲</small></button><button class="sn-b rl" id="zjRel"><span>🔄</span><small>换弹</small></button><button class="sn-b fi" id="zjFire"><span>🔥</span><small>开枪</small></button><button class="sn-b sc" id="zjScope"><span>🔭</span><small>按住开镜 放手打</small></button></div></div>' : '';
-      const hud = `<div class="sn-scope" id="zjScopeOv"><i></i><b></b></div><div class="sn-xh"><i class="sn-dot"></i><b class="sn-hm" id="zjHm"></b></div><div class="sn-hud">${inG ? `<div class="sn-hp" id="zjHp"><div class="sn-hpl" id="zjHpL"><span>❤️</span><i><b id="zjHpB"></b></i><em id="zjHpT">100</em></div><div class="sn-hpl sn-arl"><span>🛡️</span><i><b id="zjArB" style="width:0"></b></i><em id="zjArT">0</em></div><div class="sn-ammo" id="zjAmmo"></div></div>` : ''}<div class="sn-mid" id="zjMid"><b id="zjAlive">${g.ids.length}</b><small>人还在</small><span id="zjZone"></span></div><canvas class="sn-map" id="zjMap"></canvas><div class="sn-feed" id="zjFeed"></div><div class="sn-warn" id="zjWarn"></div><div class="sn-msg" id="zjMsg"></div></div>`;
+      const head = g.kind === 'duel' ? (g.winT >= 0 ? `${esc(zjSide(g, g.winT))} 赢了` : '平手') : g.team ? (g.winT >= 0 ? `${ZJ_TN[g.winT]} 赢了` : '平手') : g.win ? esc(zjName(g.win)) + ' 赢了' : '平手';
+      const end = done ? `<div class="endcard"><h3>🎯 ${head}</h3><p class="sub">${g.kind === 'duel' ? '⚔️ 对狙 · ' : ''}${g.best === 1 ? '一局定胜负' : `${g.best} 局 ${zjWin(g)} 胜`} · 打了 ${(g.rws || []).length} 局${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}</span><b>${g.team ? '' : `赢 ${W(id)} 局 · `}击倒 ${g.ko[id] || 0} <small>最远 ${Math.round((g.bh || {})[id] || 0)} 米</small></b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="zjAgain">再来一局</button><button class="btn" id="zjLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const pad = inG && !done ? `<div class="sn-look" id="zjLook"></div><div class="sn-pad" id="zjPad"><div class="sn-joy" id="zjJoy"><b id="zjKnob"></b></div><div class="sn-btns"><button class="sn-b cr" id="zjCrouch"><span>🧎</span><small>蹲</small></button><button class="sn-b rl" id="zjRel"><span>🔄</span><small>换弹</small></button><button class="sn-b fi" id="zjFire"><span>🔥</span><small>开枪</small></button><button class="sn-b sc" id="zjScope"><span>🔭</span><small>${zjSet.hold ? '按住开镜 放手打' : '开镜'}</small></button></div><button class="sn-ctr" id="zjCtr">🎯 回正</button></div>` : '';
+      const hud = `<div class="sn-scope" id="zjScopeOv"><i></i><b></b></div><div class="sn-xh"><i class="sn-dot"></i><b class="sn-hm" id="zjHm"></b></div><div class="sn-hud">${inG ? `<div class="sn-hp" id="zjHp"><div class="sn-hpl" id="zjHpL"><span>❤️</span><i><b id="zjHpB"></b></i><em id="zjHpT">100</em></div><div class="sn-hpl sn-arl"><span>🛡️</span><i><b id="zjArB" style="width:0"></b></i><em id="zjArT">0</em></div><div class="sn-ammo" id="zjAmmo"></div></div>` : ''}<div class="sn-mid" id="zjMid"><b id="zjAlive">${g.ids.length}</b><small id="zjAliveL">人还在</small><span id="zjZone"></span></div><canvas class="sn-map" id="zjMap"></canvas><div class="sn-feed" id="zjFeed"></div><div class="sn-warn" id="zjWarn"></div><div class="sn-msg" id="zjMsg"></div>${inG && !done ? '<button class="sn-set" id="zjSet" aria-label="设定">⚙️</button>' : ''}</div>`;
+      const sheet = inG && !done ? `<div class="sn-sheet" id="zjSheet"><div class="sn-sh"><h5>⚙️ 设定</h5><p>只存在这台手机，下次打开还在。</p>
+<label class="sn-row"><span><b>✊ 按住开镜，放手开枪</b><small>关着：🔭 点一下开镜、再点关镜；🔥 开枪</small></span><input type="checkbox" class="sn-sw" id="zjOptHold"></label>
+<label class="sn-row"><span><b>🌀 陀螺仪瞄准</b><small>转手机、抬手机就能瞄；手指拖也照样可以。回正：现在拿手机的方向当正前方</small><i class="sn-gy" id="zjGyMsg"></i></span><input type="checkbox" class="sn-sw" id="zjOptGyro"></label>
+<div class="sn-row"><span><b>转手机的灵敏度</b><small id="zjSensT">1.0 倍</small></span><input type="range" id="zjOptSens" min="0.5" max="2" step="0.1" value="1"></div>
+<div class="sn-bt2"><button class="btn" id="zjCtr2">🎯 回正</button><button class="btn gold" id="zjSetX">好了</button></div></div></div>` : '';
       return {
-        html: `<div class="cv" id="zjCv">${hud}${pad}${end}</div>`,
+        html: `<div class="cv" id="zjCv">${hud}${pad}${sheet}${end}</div>`,
         bind() {
           const s = zjSetup(V), cv = $('#zjCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); } s.msgH = null; s.feedDirty = 1;
           on('zjAgain', lobby.start); on('zjLobby', lobby.toLobby);
@@ -15503,7 +15599,16 @@ self.onmessage = async e => {
           const lk = $('#zjLook'), cvEl = $('#zjCv');
           if (lk) { lk.onpointerdown = e => { e.preventDefault(); try { lk.setPointerCapture(e.pointerId); } catch {} s.lk = { pid: e.pointerId, x: e.clientX, y: e.clientY }; s.lookPid = e.pointerId; }; lk.onpointermove = e => look(e, cvEl); }
           const sb = $('#zjScope');
-          if (sb) { sb.onpointerdown = e => { e.preventDefault(); try { sb.setPointerCapture(e.pointerId); } catch {} s.lk = { pid: e.pointerId, x: e.clientX, y: e.clientY }; zjScope(true, e.pointerId); }; sb.onpointermove = e => look(e, cvEl); } // 按着 🔭 拖也可以瞄
+          if (sb) { sb.onpointerdown = e => { e.preventDefault(); if (!zjSet.hold) return void zjScope(!s.me.scoped, 'tap'); try { sb.setPointerCapture(e.pointerId); } catch {} s.lk = { pid: e.pointerId, x: e.clientX, y: e.clientY }; zjScope(true, e.pointerId); }; sb.onpointermove = e => { if (zjSet.hold) look(e, cvEl); }; } // 默认：点一下开 / 关镜；设定「按住开镜放手开枪」：按着拖也可以瞄，放手开枪
+          // ⚙️ 设定
+          const sh = $('#zjSheet'), open = v => { s.sheet = v; if (sh) sh.classList.toggle('on', !!v); if (v) zjSheetSync(); };
+          const btn = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = e => { e.preventDefault(); sfx.tap(); f(); }; };
+          btn('zjSet', () => open(true)); btn('zjSetX', () => open(false)); btn('zjCtr', zjRecenter); btn('zjCtr2', () => { zjRecenter(); fx.toast('回正了'); });
+          if (sh) { sh.onclick = e => { if (e.target === sh) open(false); }; open(s.sheet);
+            const oh = $('#zjOptHold'), og = $('#zjOptGyro'), os = $('#zjOptSens');
+            oh.onchange = () => { zjSetSave({ hold: oh.checked }); if (s.me.scoped) zjScope(false); };
+            og.onclick = async () => { if (!og.checked) { zjSetSave({ gyro: false }); zjGyroOff(); zjSheetSync(); return; } const ok = await zjGyroAsk(); if (!ok) { og.checked = false; return; } zjSetSave({ gyro: true }); zjGyroOn(); zjSheetSync(); };
+            os.oninput = () => { zjSetSave({ sens: +os.value }); zjSheetSync(); }; }
           const tap = (id, f) => { const b = $(id); if (b) b.onpointerdown = e => { e.preventDefault(); f(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }; };
           tap('#zjFire', () => zjFire()); tap('#zjRel', () => zjReload());
           const cb = $('#zjCrouch'); if (cb) cb.onpointerdown = e => { e.preventDefault(); zjCrouch(); };
