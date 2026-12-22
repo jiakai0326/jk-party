@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.29.0 — 2026-12-23 09:36
+- 新游戏 绑在一起（bond）：2–8 人一条绳子合作闯关，可以吞队友再吐
+- Previous README: `docs/archive/README_2026-12-23_0936.md`
+
 ## v0.28.0 — 2026-12-23 00:51
 - 孤岛狙击第三轮：脸朝哪里、第三人称、跳爬、屋子、手雷烟雾、倒地救人、1打2
 - Previous README: `docs/archive/README_2026-12-23_0051.md`
