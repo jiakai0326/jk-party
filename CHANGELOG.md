@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.26.0 — 2026-12-23 00:19
+- 新游戏 🍮 布丁大闯关（3D 闯关淘汰赛，key rush）
+- Previous README: `docs/archive/README_2026-12-23_0019.md`
+
 ## v0.25.0 — 2026-12-23 00:01
 - 新游戏 🏎️ 漂移小车（3D 派对赛车，3 条赛道、5 种道具、倾斜手机转弯）
 - Previous README: `docs/archive/README_2026-12-23_0001.md`
