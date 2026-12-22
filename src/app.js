@@ -8959,6 +8959,7 @@
     return `<div class="sheetbg" id="rdyBg"><div class="sheet rdy" id="rdyBox" style="--gc:${G.color}">
       <div class="rdy-h"><span class="ti">${G.icon}</span><div><small>准备开始 · ${n}/${need.length} 人准备好</small><b>${G.name}</b></div></div>
       <div class="rdy-how"><b>怎么玩</b>${howHTML(G.how)}</div>
+      ${G.rdyExtra ? G.rdyExtra(V) : ''}
       ${teamOn(V, V.game) ? `<div class="rdy-lbl">选队：点一边加入</div><div class="rdy-teams">${[0, 1].map(t => `<button class="rdy-t t${t} ${pk[V.you] === t ? 'on' : ''}" data-pt="${t}"><b>${t ? '🔵 蓝队' : '🔴 红队'}</b><div>${col(t)}</div></button>`).join('')}</div><p class="hint">${free.length ? '还没选：' + free.map(p => esc(p.name)).join('、') + '，会补进人少的那队。' : ''}两队人数会自动拉平。</p>` : ''}
       <div class="rdy-lbl">谁准备好了</div>
       <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}">${avatar(id, 'sm')}<b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '✅ 准备好' : '⏳ 在看规则'}</em></div>`).join('')}</div>

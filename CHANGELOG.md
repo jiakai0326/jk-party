@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.25.0 — 2026-12-23 00:01
+- 新游戏 🏎️ 漂移小车（3D 派对赛车，3 条赛道、5 种道具、倾斜手机转弯）
+- Previous README: `docs/archive/README_2026-12-23_0001.md`
+
 ## v0.24.0 — 2026-12-22 23:39
 - 新游戏 8 球 + 斯诺克（g_pool）
 - Previous README: `docs/archive/README_2026-12-22_2339.md`

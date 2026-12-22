@@ -86,6 +86,11 @@
 - 讯息类型：'zph' 打中（马上送）、'zpp' 血量、'zps' 命中次数（都排队只留最新）、'zpf' / 'zpm' 手动模式。**Do not** 用 'zp' 开头当别的游戏的讯息。
 - **Do not:** 把判定改成房主判（会多一来一回的延迟）；把伤害改成相信对方送来的数字。
 
+### 🏎️ 漂移小车（kart，2026-12-23）：只在电脑测过
+- 倾斜手机转弯只用假的 `deviceorientation` 事件测过。公式：重力在画面左右方向的分量（直拿 `cosβ·sinγ`，横拿 `±sinβ`，看 `screen.orientation.angle`）。真手机要确认：往右歪 = 往右转（iPhone Safari、Android Chrome、直拿和横拿两边）。反了就改 `katRollDeg` 的正负号。
+- 3D 帧数、手感（`KAT.TURN` 转弯、`KAT.GRIP / DGRIP` 抓地、`KAT.D1 / D2` 甩尾充能、`KAT.V` 速度）、电脑强度（`katBotsEnsure` 的 skill）都还没照真人的感觉调。
+- 8 个真人没有手机直连时，位置一秒只送一两次（`netGap`），别人的车靠「照速度往前推」，急转弯会看到小跳。只测过 2 个真人。
+
 ### 阿瓦隆、狼人杀在 t_all.js 开不了
 - **Trigger:** `node test/t_all.js` 输出 `BAD ["avalon:lobby:…","wolf:lobby:…"]`
 - **Cause:** 这两个要 5 人，测试只开 3 个玩家 + 1 个电脑 = 4 人。
@@ -230,3 +235,16 @@
 - `award` 第一个 id 算赢家而且会滤掉电脑，所以电脑赢的时候不能叫 `award`：`tqAward` 改用 `stampRes` 只记「有玩」。
 - 测试的开关：`window.__tqFast`（球马上停）、`window.__tqAuto`（轮到我就让厉害的电脑帮我打）；也可以直接改 `__party.x('tq').fast / .auto`。`node test/t_pool.js --node` 只跑不用浏览器的那一段（几秒）。
 - 没做：斯诺克「犯规后重打」。斯诺克竖屏球比较小（球台照比例），靠放大镜瞄。
+
+## 🏎️ 漂移小车（2026-12-23，v0.25.0，src/g_kart.js）
+- 前缀：JS / DOM id / 讯息 = `kat`（`katm` 位置、`katu` 用道具、`kath` 中了 / 挡住、`katb` 礼物盒被拿），CSS = `.kat-`，设定存 `pg.kart.set`。`kt` 不能用：谁是卧底那一带有 `kt` / `ktT` / `KT_WORDS`，篮球有讯息 `'kt'`。
+- 准备画面的钩子：`rdyHTML` 里 `${G.rdyExtra ? G.rdyExtra(V) : ''}`，哪个游戏都可以用。里面的按钮不要在 bind 里挂（准备画面常常重画），漂移小车是在 document 上听 `data-katctl` / `#katRdyTilt`。
+- `lobby.ready()` 才会出准备画面，`lobby.start()` 是直接开。测试要看准备画面要叫 `ready()`。
+- 新版 Chromium 也有 `DeviceOrientationEvent.requestPermission`，测试没给权限会被拒绝：先 `context.grantPermissions(['accelerometer','gyroscope','magnetometer'])`。
+- 被打中一律由「负责那台车的手机」判定（自己的车 = 自己，电脑 = 房主）：`katApply` → `katHit`。不要改成打的人判定，会出现两边不一样。
+- 全部真人到终点就马上结束（一个人玩 = 你一到就结束，电脑没到的显示「没跑完 N%」）。这是特地的，不用等电脑。
+- 算圈靠 `c.tot`（一路加的距离）和 `c.lapN`：倒退过线再往前不会多算一圈。测试要搬车用 `katPut(c, i, lat, v)`，要换圈直接设 `c.tot = 圈 * N + c.pr; c.lapN = 圈`。
+- 护栏画在 `T.lim + 1.1`，车的中心最多到 `T.lim`：画在同一条线上的话镜头会刚好看到护栏的侧面，画面中间多一条直线。
+- 甩尾方向看按下 💨 那一刻的方向盘（平滑过的 `c.st`），不是按钮：刚放开左键马上按右 + 💨 会往左甩，这是正常的。
+- 测试用的开关（正常玩不会开）：`kat.autoMe`（电脑帮我开）、`kat.botsOff`（电脑停着）、`kat.botsHold`（电脑不用道具）、`kat.force`（礼物盒固定给哪个）、`kat.tOff`（跳过倒数）、`KAT.SLOW = 9`（不要因为测试机慢换 2D）、`window.__katNo3d`（直接 2D）。
+
