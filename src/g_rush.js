@@ -365,7 +365,7 @@
       const mine = m && G.alive.includes(me.id); ob.flip = L.ball && mine && G.team && G.team[me.id] === 1 ? -1 : 1; ob.spec = !mine || ((m.out || m.fin) && now - ob.finAt > 1600);
       if (ob.spec) { const c = obCands(G); if (!ob.watch || !c.includes(ob.watch)) ob.watch = c[0] || null; }
     }
-    const f = over ? ob.bots[G.rank[0]] : ob.spec ? obOf(ob.watch) || m : m;
+    const f = over ? ob.bots[G.rank[0]] : ob.spec ? obOf(ob.watch) || m : m; ob.fb = f || null; // 镜头跟的那一颗
     if (over) ob.flip = 1; const ar = over || L.race ? 1 : L.ball ? 0.75 : 0.6; // 场地关：镜头不完全跟人，往场地中间靠一点（看得到更多）
     const fxp = f ? f.x * ar : 0, fyp = f ? Math.max(f.y, -2.5) : 0, fzp = f ? f.z * ar : 0;
     if (!ob.cam) ob.cam = { x: fxp, y: fyp, z: fzp }; else { const k = Math.min(1, real * 7); ob.cam.x += (fxp - ob.cam.x) * k; ob.cam.y += (fyp - ob.cam.y) * Math.min(1, real * 4); ob.cam.z += (fzp - ob.cam.z) * k; }
@@ -479,19 +479,43 @@
     if (L.disc) { const dg = new T.Group(); lv.add(dg); const dm = mesh(r3.geo.disc, r3.mat.pie, 0, -0.3, 0, 10, 1, 10, dg); r3.disc = { g: dg, m: dm }; }
     for (const o of L.obs) {
       if (o.t === 'beam') { const g = new T.Group(); g.position.set(o.x, o.y, o.z); (o.disc ? r3.disc.g : lv).add(g); const bar = mesh(r3.geo.box, r3.mat.stripe, 0, 0.38, 0, 0.45, 0.5, o.len * 2, g); mesh(r3.geo.cyl, r3.mat.dark, 0, 0.45, 0, 0.36, 0.9, 0.36, g); r3.bm.push({ o, g, bar }); }
-      else if (o.t === 'ham') { const g = new T.Group(); g.position.set(o.x, o.y + o.top, o.z); lv.add(g); mesh(r3.geo.cyl, r3.mat.dark, 0, -o.L / 2, 0, 0.09, o.L, 0.09, g); mesh(r3.geo.ball, r3.mat.red, 0, -o.L, 0, 0.95, 0.95, 0.95, g); const fr = new T.Group(); lv.add(fr); mesh(r3.geo.box, r3.mat.dark, o.x, o.y + o.top, o.z, 7.4, 0.3, 0.3, fr); mesh(r3.geo.box, r3.mat.dark, o.x - 3.6, o.y + o.top / 2 - 0.4, o.z, 0.25, o.top + 0.8, 0.25, fr); mesh(r3.geo.box, r3.mat.dark, o.x + 3.6, o.y + o.top / 2 - 0.4, o.z, 0.25, o.top + 0.8, 0.25, fr); r3.hm.push({ o, g, fr }); }
+      else if (o.t === 'ham') { const g = new T.Group(), ma = keep(r3.mat.dark.clone()), mb = keep(r3.mat.red.clone()), mf = keep(r3.mat.dark.clone()); g.position.set(o.x, o.y + o.top, o.z); lv.add(g); mesh(r3.geo.cyl, ma, 0, -o.L / 2, 0, 0.09, o.L, 0.09, g); mesh(r3.geo.ball, mb, 0, -o.L, 0, 0.95, 0.95, 0.95, g); const fr = new T.Group(); lv.add(fr); mesh(r3.geo.box, mf, o.x, o.y + o.top, o.z, 7.4, 0.3, 0.3, fr); mesh(r3.geo.box, mf, o.x - 3.6, o.y + o.top / 2 - 0.4, o.z, 0.25, o.top + 0.8, 0.25, fr); mesh(r3.geo.box, mf, o.x + 3.6, o.y + o.top / 2 - 0.4, o.z, 0.25, o.top + 0.8, 0.25, fr); r3.hm.push({ o, g, fr, mg: [ma, mb], mf: [mf] }); } // 每个大锤自己的材质：挡到镜头时可以各自变透明
     }
-    if (L.fin != null) { mesh(r3.geo.box, r3.mat.flag, 0, L.finY + 3.3, L.fin, 11.6, 0.9, 0.2); mesh(r3.geo.box, r3.mat.dark, -5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3); mesh(r3.geo.box, r3.mat.dark, 5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3); mesh(r3.geo.box, r3.mat.flag, 0, L.finY + 0.02, L.fin, 11.6, 0.03, 0.7); }
+    r3.arch = null; if (L.fin != null) { const ag = new T.Group(), m1 = keep(r3.mat.flag.clone()), m2 = keep(r3.mat.dark.clone()); lv.add(ag); mesh(r3.geo.box, m1, 0, L.finY + 3.3, L.fin, 11.6, 0.9, 0.2, ag); mesh(r3.geo.box, m2, -5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3, ag); mesh(r3.geo.box, m2, 5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3, ag); r3.arch = { g: ag, mats: [m1, m2] }; mesh(r3.geo.box, r3.mat.flag, 0, L.finY + 0.02, L.fin, 11.6, 0.03, 0.7); }
     if (L.ball) { r3.ballM = mesh(r3.geo.ball, r3.mat.ball, 0, OB.BR, 0, OB.BR, OB.BR, OB.BR); mesh(r3.geo.box, r3.mat.tc[1], 0, 0.02, -14.5, 22, 0.04, 1); mesh(r3.geo.box, r3.mat.tc[0], 0, 0.02, 14.5, 22, 0.04, 1); mesh(r3.geo.box, r3.mat.dark, 0, 0.02, 0, 22, 0.04, 0.25); }
     (over ? (G.rank || []).slice(0, 3) : G.alive).forEach((id, i) => { r3.ch[id] = ob3Char(id, G, over, i === 0); });
   }
   function ob3Draw(G, t, dt, over) {
     const r3 = ob.r3, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null;
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 88); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
-    if (ob.dirty3) ob3Build(G);
+    ob3Pose(G, t, over, W, H); const cam = r3.cam; r3.renderer.render(r3.scene, cam);
+    const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
+  }
+  // ── 挡到镜头的东西变透明 / 收起来 ──
+  // obV = 「镜头 → 主角」这条线（h = 从主角往镜头的水平方向）。一样东西该画多实：0 看不到，1 实心。只管在镜头和主角中间的；主角前面的机关、贴在他身边会打到他的，照画。
+  const obV = { on: 0, cx: 0, cy: 0, cz: 0, dx: 0, dy: 0, dz: 1, D: 1, tx: 0, tz: 0, hx: 0, hz: 1 };
+  function obSeeH(px, pz) { // 纯装饰的高东西（大锤 + 架子、终点门）：主角过了它 1.3 米（打不到他了）开始淡，2.3 米整个收起来。不然一根柱子 / 杆子在镜头前面就塞满画面
+    const V = obV, k = 2.3 - ((px - V.tx) * V.hx + (pz - V.tz) * V.hz); return k < 0 ? 0 : k > 1 ? 1 : k;
+  }
+  function obSeeP(px, py, pz, r) { // 一颗球（大球）：离线多近
+    const V = obV; let u = (px - V.cx) * V.dx + (py - V.cy) * V.dy + (pz - V.cz) * V.dz; u = u < 0 ? 0 : u > V.D ? V.D : u;
+    const sd = V.D - u, dl = Math.hypot(V.cx + V.dx * u - px, V.cy + V.dy * u - py, V.cz + V.dz * u - pz); // sd = 离主角还有几米
+    const a = (dl - r - (0.25 + 0.5 * sd / V.D)) / 0.35, b = 1 - (sd - 0.3) / 0.7, k = a > b ? a : b;
+    return k < 0 ? 0 : k > 1 ? 1 : k;
+  }
+  function obSeeBox(cx, cy, cz, w, h, d) { // 一个箱子（平台、推推墙）：沿着线取 13 个点（靠主角那头密一点），看线有没有穿过箱子
+    const V = obV; let op = 1;
+    for (let i = 0; i < 13; i++) { const u = i < 10 ? V.D * (0.02 + i * 0.093) : V.D - (0.35 + (i - 10) * 0.33); if (u < 0) continue; const sd = V.D - u, qx = Math.abs(V.cx + V.dx * u - cx) - w / 2, qy = Math.abs(V.cy + V.dy * u - cy) - h / 2, qz = Math.abs(V.cz + V.dz * u - cz) - d / 2;
+      const dl = Math.hypot(qx > 0 ? qx : 0, qy > 0 ? qy : 0, qz > 0 ? qz : 0), a = (dl - (0.25 + 0.5 * sd / V.D)) / 0.35, b = 1 - (sd - 0.3) / 0.7, k = a > b ? a : b; if (k < op) op = k; }
+    return op < 0 ? 0 : op;
+  }
+  const obOp = (mt, op) => { const tr = op < 0.995; mt.opacity = op; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; } }; // 换「透明 / 不透明」一定要 needsUpdate：不透明的着色器把 alpha 写死成 1，不重编的话 opacity 0.3 看起来还是实心
+  const obFade = (grp, mats, op) => { if (grp) grp.visible = op > 0.03; for (const mt of mats) obOp(mt, op); };
+  function ob3Pose(G, t, over, W, H) { // 摆镜头和所有会动的东西（不画）。测试也用它沿着赛道走一遍，看有没有东西挡住主角
+    const r3 = ob.r3; if (ob.dirty3) ob3Build(G);
     const L = ob.L, c = ob.cam || { x: 0, y: 0, z: 0 }, cam = r3.cam;
     if (over) { const a = t * 0.45; cam.position.set(c.x + Math.sin(a) * 6.5, c.y + 2.8, c.z + Math.cos(a) * 6.5); cam.lookAt(c.x, c.y + 0.9, c.z); }
-    else { const k = W < H ? 1.12 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); for (const q of r3.hm) q.fr.visible = cam.position.z - q.o.z > 3; } // 镜头快穿过大锤的架子：先收起来，不挡画面
+    else { const k = W < H ? 1.12 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); }
     L.plats.forEach((p, i) => { if (p.mv) r3.pm[i].position.set(p.cx, p.cy - p.th / 2, p.cz); });
     if (r3.tiles) { const Tl = L.tiles, im = r3.tiles, o = r3.o; let ch = 0; for (let k = 0; k < Tl.list.length; k++) { const left = Tl.drop[k] - t, st = left <= -1.3 ? 3 : left <= 0 ? 2 : left < OB.WARN ? 1 : 0; if (st === r3.ts[k] && (st === 0 || st === 3)) continue; r3.ts[k] = st; ch = 1; const q = Tl.list[k], sz = st === 3 ? 0.0001 : Tl.s - 0.14;
       o.position.set(q.x, (st === 2 ? -left * left * 14 : st === 1 ? Math.sin(t * 40 + k) * 0.05 : 0) - 0.25, q.z); o.rotation.set(0, 0, st === 2 ? left * 0.8 : 0); o.scale.set(sz, 0.5, sz); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
@@ -500,6 +524,13 @@
     if (r3.disc) { const Tt = obTilt(L, t), r = Math.max(0.001, obDiscR(t)), tn = Math.tan(Tt.a); r3.nv.set(Tt.dx * tn, 1, Tt.dz * tn).normalize(); r3.disc.g.quaternion.setFromUnitVectors(r3.up, r3.nv); r3.disc.m.scale.set(r, 1, r); }
     for (const q of r3.bm) { const o = q.o; q.g.rotation.y = obBeamA(o, t); if (o.disc) { const r = obDiscR(t), k = clamp(t - 5, 0, 1); q.g.visible = k > 0 && r > 0.3; q.g.scale.set(1, Math.max(0.001, k), Math.max(0.001, r / o.len)); } }
     for (const q of r3.hm) q.g.rotation.z = obHamA(q.o, t);
+    // 镜头和主角中间的东西：大锤 / 架子 / 终点门收起来，平台 / 推推墙 / 大球变半透明（还是会挡路，所以留个影子）
+    const fb = ob.fb, V = obV; V.on = 0;
+    if (fb && !fb.out) { const cp = cam.position, tx = fb.x, ty = fb.y + 0.5, tz = fb.z, D = Math.hypot(tx - cp.x, ty - cp.y, tz - cp.z); if (D > 1) { V.on = 1; V.cx = cp.x; V.cy = cp.y; V.cz = cp.z; V.dx = (tx - cp.x) / D; V.dy = (ty - cp.y) / D; V.dz = (tz - cp.z) / D; V.D = D; const hd = Math.hypot(cp.x - tx, cp.z - tz) || 1; V.tx = tx; V.tz = tz; V.hx = (cp.x - tx) / hd; V.hz = (cp.z - tz) / hd; } }
+    for (const q of r3.hm) { const a = V.on ? obSeeH(q.o.x, q.o.z) : 1; obFade(q.g, q.mg, a); obFade(q.fr, q.mf, a); }
+    if (r3.arch) obFade(r3.arch.g, r3.arch.mats, V.on ? obSeeH(V.tx, L.fin) : 1);
+    for (let i = 0; i < L.plats.length; i++) { const p = L.plats[i]; obOp(r3.pm[i].material, V.on ? 0.28 + 0.72 * obSeeBox(p.cx, p.cy - p.th / 2, p.cz, p.w, p.th, p.d) : 1); }
+    if (r3.ballM) { const B = ob.ball; obOp(r3.ballM.material, V.on && B ? 0.35 + 0.65 * obSeeP(B.x, B.r, B.z, B.r) : 1); }
     if (r3.ballM && ob.ball) { const B = ob.ball; r3.ballM.position.set(B.x, B.r, B.z); r3.ballM.rotation.set(B.rx, 0, B.rz); }
     for (const id in r3.ch) { const ch = r3.ch[id], b = over ? ob.bots[id] : obOf(id), vis = b && !b.out && !b.hide && !(b.fall > 0); ch.g.visible = !!vis; ch.sh.visible = false; if (!vis) continue;
       ch.g.position.set(b.x, b.y, b.z); ch.g.rotation.y = b.yaw; const sq = b.sq || 1, k = 1 / Math.sqrt(sq), wob = Math.sin(b.walk * 13); ch.tg.scale.set(k, sq, k);
@@ -508,8 +539,6 @@
       else if (b.fin) { ch.tg.rotation.set(0, 0, Math.sin(t * 7 + ch.ph) * 0.2); ch.tg.position.y = Math.abs(Math.sin(t * 6 + ch.ph)) * 0.3; }
       else { ch.tg.rotation.set(0, 0, wob * 0.1); ch.tg.position.y = Math.abs(wob) * 0.05; }
       const gy = obGround(L, b.x, b.z, t, b.y + 0.5); if (gy > -90) { ch.sh.visible = true; ch.sh.position.set(b.x, gy + 0.05, b.z); const sc = clamp(1 - (b.y - gy) * 0.16, 0.45, 1); ch.sh.scale.set(sc, sc, sc); } }
-    r3.renderer.render(r3.scene, cam);
-    const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   function obSim(kind, seed, n, secs, lv) { // 测试 / 调难度用：不画画面，让 n 个电脑跑一关，回传谁第几秒过关 / 掉下去
     const keepOb = ob, L = obLevel(kind, seed, n), G = { team: {}, kind, lv, round: 1 }, all = [], dt = 1 / 30, res = { fin: [], out: [], falls: 0, hits: 0, bw: null, ballZ: 0 };

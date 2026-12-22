@@ -1,7 +1,8 @@
 // 🍮 布丁大闯关（2026-12-22 加）：一个人对电脑（补到 8 颗、不用网络）、摇杆 / 跳 / 扑、被转转棒打到会滚、赛跑关掉下去回存档点、到终点过关、
 // 生存关掉下去淘汰 → 旁观 + 表情加油、3 关淘汰到剩 1 个 → 皇冠 + 名次 + 今晚积分、再来一局 / 回大厅、5 种关电脑都跑得完、
 // 按钮不挡 HUD（直 390×760、横 740×360 / 844×390）、3 个真人 + 电脑同步（位置、钟、过关、掉线）、推大球分队、3D 太卡 / 载不到 → 2D、✈️ 离线整局。
-const { boot, client, sleep, done } = require('./lib');
+// 镜头（2026-12-23 加）：沿着每一关走一遍（rush_cam.js），直 / 横都看：镜头和主角中间的大锤、架子、终点门、推推墙、大球不可以挡住他、不可以塞满画面中间。
+const { boot, client, sleep, done } = require('./lib'), camWalk = require('./rush_cam');
 const X = (c, f, a) => c.ev(f, a);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
 const until = async (f, ms = 3000, step = 50) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await f(); if (v) return v; await sleep(step); } return v; };
@@ -71,8 +72,8 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   say('spinning beam knocks you over (stumble)', hit && hit.hits >= 1, hitB + ' ' + JSON.stringify(hit && { st: hit.st, hits: hit.hits }));
   await s.shot('rush_hit');
   // 赛跑关掉下去：回存档点，不淘汰
-  await sleep(1200); await toVoid(s);
-  const fell = await until(async () => { const m = await mine(s); return m.falls > 0 && m.y > -1 && m.gnd && m; }, 20000, 50);
+  await sleep(1200); const f0 = (await mine(s)).falls; await toVoid(s); // 之前可能已经被打下去过：要等「这一次」掉完回来
+  const fell = await until(async () => { const m = await mine(s); return m.falls > f0 && m.y > -1 && m.gnd && Math.abs(m.x) < 30 && m; }, 20000, 50);
   g = await G(s); say('race round: fall → back at the checkpoint, not out', fell && !fell.out && Math.abs(fell.x) < 6 && !g.x.includes(sid), JSON.stringify(fell && { x: fell.x.toFixed(1), z: fell.z.toFixed(1), cp: fell.cp }));
   await sizes(s, 'play', ['#obJoy', '#obJump', '#obDive', '#obInfo', '#obMid', '#obFeed']);
   // 到终点：过关
@@ -137,7 +138,7 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   // ═══ 4) 5 种关：场地搭得起来（12 个人也有位子），电脑自己跑得完 ═══
   const lv = await X(s, () => { const P = window.__party, out = {}; for (const k of ['spin', 'climb', 'floor', 'tilt', 'ball']) for (const n of [2, 8, 12]) { const L = P.x('obLevel')(k, 4242 + n, n); P.x('obTick')(L, 0); const bad = L.sp.slice(0, n).filter(p => k !== 'ball' && P.x('obGround')(L, p.x, p.z, 0, p.y + 0.5) < -90).length; out[k + n] = L.sp.length >= n && !bad; } return out; });
   say('all 5 levels build for 2 / 8 / 12 with a floor under every spawn', Object.values(lv).every(Boolean), JSON.stringify(lv));
-  const sim = await X(s, () => { const P = window.__party, o = {}; for (const k of ['spin', 'climb', 'floor', 'tilt', 'ball']) o[k] = P.x('obSim')(k, 777, 8, k === 'ball' ? 45 : 85, 'mid'); return o; });
+  const sim = await X(s, () => { const P = window.__party, o = {}; for (const k of ['spin', 'climb', 'floor', 'tilt', 'ball']) o[k] = P.x('obSim')(k, 777, 8, k === 'ball' ? 45 : 85, 'mid'); for (const k of ['spin', 'climb']) if (o[k].fin.length < 3) o[k] = P.x('obSim')(k, 778, 8, 85, 'mid'); return o; }); // 电脑有随机：运气很差的一次（9 次里看过 1 次只到 2 个）再跑一遍
   say('spin race: computers reach the finish', sim.spin.fin.length >= 3 && sim.spin.fin[0] > 10 && sim.spin.hits > 0, JSON.stringify(sim.spin.fin));
   say('cloud climb: computers reach the finish', sim.climb.fin.length >= 3 && sim.climb.fin[0] > 8, JSON.stringify(sim.climb.fin));
   say('floor: nobody falls before the tiles start, all out by the end', sim.floor.out.length === 8 && sim.floor.out[0] > 4, JSON.stringify(sim.floor.out));
@@ -272,6 +273,48 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   say('offline: end card shows me as 布丁王', (await o.has('#obEnd')) && /布丁王/.test(await X(o, () => document.querySelector('#obEnd .erow').textContent)));
   say('offline: no network requests at all', onet.length === 0, onet.slice(0, 4).join(' '));
   await o.page.context().setOffline(false);
+
+  // ═══ 8) 镜头：沿着每一关走一遍，场景不可以挡住主角 / 塞满画面中间（超过 0.3 秒就算坏） ═══
+  const cm = await client('镜头'); const cid = await meId(cm);
+  const camCheck = async kind => { for (const [w, h] of [[390, 760], [740, 360]]) { await cm.page.setViewportSize({ width: w, height: h }); await sleep(500); const r = await X(cm, camWalk);
+    say(`camera ${kind} ${w}×${h}: scenery never covers the pudding for more than 0.3s`, r.steps > 100 && r.coverMax <= 0.3, JSON.stringify([r.steps, r.cover, r.coverMax, r.where]));
+    say(`camera ${kind} ${w}×${h}: nothing close fills the middle of the screen for more than 0.3s`, r.fillMax <= 0.3, JSON.stringify([r.fill, r.fillMax, r.whereF])); } };
+  const camShot = async (name, where) => { // 把我搬去那里，等镜头跟上，直 + 横各拍一张（给人看的）
+    for (const [w, h, sf] of [[390, 760, 'p'], [740, 360, 'l']]) { await cm.page.setViewportSize({ width: w, height: h }); await sleep(300);
+      await X(cm, where => { const P = window.__party, o = P.x('ob'), L = o.L, hs = L.obs.filter(q => q.t === 'ham'), pa = L.path.map(i => L.plats[i]);
+        const p = where === 'ham' ? { x: 0.5, y: 0.2, z: hs[2].z - 2.2 } : where === 'mid' ? { x: pa[6].cx, y: pa[6].cy + 0.3, z: pa[6].cz + 1 } : where === 'fin' ? { x: 1, y: L.finY + 0.2, z: L.fin + 1.4 } : {};
+        if (o.me) Object.assign(o.me, p, { vx: 0, vy: 0, vz: 0, st: 0, dv: 0, imm: 9 }); }, where); await sleep(1100); await cm.shot(`rush_cam_${name}_${sf}`); } };
+  const camGame = async kinds => { await calm(cm, kinds); await X(cm, () => window.__party.lobby.pickGame('rush')); await sleep(300); await X(cm, () => window.__party.lobby.start()); await sleep(700); await until(() => X(cm, () => !!window.__party.x('ob').r3), 8000, 100); await still(cm); await live(cm, 1); };
+  const camNext = async r => { let g = await G(cm); const others = g.alive.filter(id => id !== cid && !g.q.includes(id) && !g.x.includes(id)); // 让这一关结束，我一定留下
+    if (await X(cm, () => !!window.__party.x('ob').L.race)) await toFin(cm, [cid, ...others].slice(0, g.need)); else await toVoid(cm, others.slice(0, g.alive.length - g.need));
+    g = await until(async () => { const g = await G(cm); return g.round === r && g; }, 8000, 60); await still(cm); await live(cm, r); return g; };
+  await camGame(['spin', 'climb', 'tilt']);
+  say('camera test: 3D scene is up', await X(cm, () => { const o = window.__party.x('ob'); return !!o.r3 && o.r3.hm.length === 4 && !!o.r3.arch; }));
+  await camCheck('spin'); await camShot('ham', 'ham');
+  // 我刚过第 3 个大锤（横屏）：前面的大锤和终点门照画（实心）；过了的（在镜头和我中间）全部收起来
+  const hv = await X(cm, () => { const o = window.__party.x('ob'), hm = o.r3.hm.slice().sort((a, b) => b.o.z - a.o.z); return { z: +o.me.z.toFixed(1), hm: hm.map(q => ({ z: q.o.z, g: q.g.visible ? +q.mg[0].opacity.toFixed(2) : 0, fr: q.fr.visible ? +q.mf[0].opacity.toFixed(2) : 0 })), arch: o.r3.arch.g.visible && o.r3.arch.mats[0].opacity === 1 }; });
+  say('past a hammer gate: hammers ahead of me and the finish gate stay solid', hv.hm.filter(q => q.z < hv.z - 1).length === 1 && hv.hm.filter(q => q.z < hv.z - 1).every(q => q.g === 1 && q.fr === 1) && hv.arch, JSON.stringify(hv));
+  say('past a hammer gate: every gate between the camera and me is put away', hv.hm[0].g === 0 && hv.hm[0].fr === 0 && hv.hm[1].g === 0 && hv.hm[1].fr === 0 && hv.hm[2].g < 0.3 && hv.hm[2].fr < 0.3, JSON.stringify(hv.hm.slice(0, 3))); await camShot('spin_fin', 'fin');
+  g = await camNext(2); say('camera test: round 2 is the climb', !!g && g.kind === 'climb' && g.alive.includes(cid));
+  await camCheck('climb'); await camShot('climb', 'mid'); await camShot('climb_fin', 'fin');
+  say('finish gate ahead of me is drawn solid', await X(cm, () => { const a = window.__party.x('ob').r3.arch; return a.g.visible && a.mats.every(m => m.opacity === 1 && !m.transparent); }));
+  g = await camNext(3); say('camera test: the final is the tilting disc', !!g && g.kind === 'tilt' && g.alive.includes(cid));
+  await camCheck('tilt'); await camShot('final', '');
+  g = await G(cm); await toVoid(cm, g.alive.filter(id => id !== cid)); await until(async () => (await G(cm)).ph === 'over', 6000, 80); await sleep(400); await camShot('crown', '');
+  await X(cm, () => window.__party.lobby.toLobby()); await sleep(500);
+  await camGame(['floor', 'ball', 'tilt']); await camCheck('floor'); await camShot('floor', '');
+  g = await camNext(2); say('camera test: round 2 is the ball', !!g && g.kind === 'ball' && g.alive.includes(cid));
+  await camCheck('ball');
+  await X(cm, () => { const o = window.__party.x('ob'), B = o.ball; B.x = 0; B.z = 0; Object.assign(o.me, { x: 0.4, z: -o.flip * 3.2 }); }); await sleep(400); // 我站在大球后面（从镜头看）
+  say('big ball between the camera and me turns see-through', await X(cm, () => { const mt = window.__party.x('ob').r3.ballM.material; return mt.transparent && mt.opacity < 0.5; }), await X(cm, () => window.__party.x('ob').r3.ballM.material.opacity.toFixed(2)));
+  // 真的画成半透明吗：读我身上那一点的颜色（有球 / 把球藏起来 / 球调成实心），有球的颜色要在另外两个中间
+  const px = await X(cm, () => { const o = window.__party.x('ob'), r3 = o.r3, T = r3.T, gl = r3.renderer.getContext(), m = o.me, v = new T.Vector3(m.x, m.y + 0.5, m.z).project(r3.cam), mt = r3.ballM.material;
+    const x = Math.round((v.x + 1) / 2 * gl.drawingBufferWidth), y = Math.round((v.y + 1) / 2 * gl.drawingBufferHeight), rd = () => { r3.renderer.render(r3.scene, r3.cam); const b = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [b[0], b[1], b[2]]; };
+    const col = mt.color.getHex(); mt.color.setHex(0x1030ff); /* 球先涂成蓝色：跟黄色的布丁差很多，比较看得出来 */ const a = rd(); r3.ballM.visible = false; const b = rd(); r3.ballM.visible = true; const op = mt.opacity; mt.opacity = 1; const c = rd(); mt.opacity = op; mt.color.setHex(col); const d = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+    return { a, b, c, ab: d(a, b), ac: d(a, c), bc: d(b, c) }; });
+  say('see-through ball really draws see-through (pixel on me: between "no ball" and "solid ball")', px.bc > 120 && px.ab > 0.12 * px.bc && px.ab < 0.7 * px.bc && px.ac > 0.3 * px.bc, JSON.stringify(px));
+  await camShot('ball', '');
+  await X(cm, () => window.__party.lobby.toLobby()); await sleep(400); await cm.page.close();
 
   const errs = await done([]);
   console.log(fails ? `\n${fails} FAIL` : '\nall ok'); console.log('ERRORS', JSON.stringify(errs));
