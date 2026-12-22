@@ -480,6 +480,13 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   for (const [w, hh] of [[390, 760], [844, 390], [740, 360]]) { await r.page.setViewportSize({ width: w, height: hh }); await sleep(600); await fillFeed(r); await P8(() => { const e = document.querySelector('#zjAimW'); e.classList.add('on'); e.textContent = '👁️ 有人开镜瞄你（左边）'; }); L = await hudHit(r, 1);
     say(`round 3 buttons (jump / 💣 / 救 / warning) clear at ${w}×${hh}`, L.bad.length === 0 && L.btn >= 9, JSON.stringify(L)); await r.shot(`snipe_r3_hud_${w}`); }
   await r.page.setViewportSize({ width: 390, height: 760 }); await sleep(300);
+  // 手机卡：短暂卡一下不换；一直低于 18 帧 → 自动换 2D（以前帧时间先夹到 0.05，永远到不了 0.055）
+  await P8(() => { const P = window.__party; P.x('ZJ').SLOW = 0.055; P.x('zj').ema = 0.016; const t = performance.now(); while (performance.now() - t < 400); }); await sleep(400);
+  say('slow phone: one short hiccup keeps 3D', await P8(() => !!window.__party.x('zj').r3));
+  await P8(() => { window.__zjBusy = setInterval(() => { const t = performance.now(); while (performance.now() - t < 90); }, 0); });
+  const went2d = await until(() => P8(() => !window.__party.x('zj').r3), 8000, 200);
+  await P8(() => { clearInterval(window.__zjBusy); window.__party.x('ZJ').SLOW = 9; }); await sleep(300);
+  say('slow phone: under 18 fps for a while → switches to 2D by itself', !!went2d);
   // 2D 也看得出方向（扇形）
   await P8(() => window.__party.x('zj3Off')()); await sleep(300); const wg0 = await P8(() => window.__party.x("zj").wedges || 0); await sleep(400);
   say('2D: everyone has a facing wedge', (await P8(() => window.__party.x('zj').wedges || 0)) > wg0); await r.shot('snipe_r3_2d');

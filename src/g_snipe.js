@@ -670,7 +670,7 @@
   // ── 每一格 ──
   function zjFrame() {
     const G = zjG(); if (!G || !zj) return;
-    const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; // rdt：真的过了多久（圈扣血、倒地倒数照真时间算，手机卡也一样）
+    const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; zj.rdt = rdt; // rdt：真的过了多久（圈扣血、倒地倒数照真时间算，手机卡也一样）
     if (G.ph === 'play' && zj.round !== G.round) zjNewRound(G); // 新的一局
     for (const id of Object.keys(G.dead || {})) if (!zj.dead[id]) { zj.dead[id] = 1; zj.hp[id] = 0; }
     const el = zjEl(G), run = G.ph === 'play' && el >= 0 && el < ZJ.R_TIME, m = zj.me, alive = zjAlive(G, me.id);
@@ -783,7 +783,7 @@
   function zjDraw(G, el, dt) {
     const cv = zj.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (zj.r3 && el > 1 && dt > 0) { zj.ema = (zj.ema || 0.016) * 0.97 + dt * 0.03; if (zj.ema > ZJ.SLOW) zj3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
+    if (zj.r3 && el > 1 && dt > 0) { zj.ema = (zj.ema || 0.016) * 0.97 + Math.min(0.2, zj.rdt || dt) * 0.03; /* 用真的帧时间（夹过 0.05 的永远到不了 0.055） */ if (zj.ema > ZJ.SLOW) zj3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     let P; if (zj.r3) { P = zj3Draw(G, el, dt); ctx.clearRect(0, 0, W, H); if (!P) return; } else P = zj2Draw(ctx, G, el, dt, W, H);
     zjOverlay(ctx, G, P, dt, W, H);
   }
