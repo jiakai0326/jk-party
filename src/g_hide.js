@@ -66,10 +66,10 @@
   const hidCol = (x, z, w, d, a, y0, y1, o) => ({ x, z, hw: w / 2, hd: d / 2, c: Math.cos(a), s: Math.sin(a), y0, y1, rr: Math.hypot(w, d) / 2, ...o });
   function hidPropCol(k, x, y, z, a, o) { const s = hidSize(k); return hidCol(x, z, s[0], s[2], a, y, y + s[1], o); }
   function hidNear(M, x, z, r) { // 附近的固定东西（2 米一格）
-    const out = [], q = ++M.mark; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((z - r) / 2); j <= Math.floor((z + r) / 2); j++) { const L = M.hash[i + ',' + j]; if (L) for (const c of L) if (c.mk !== q) { c.mk = q; out.push(c); } }
+    const out = [], q = ++M.mark; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((z - r) / 2); j <= Math.floor((z + r) / 2); j++) { const L = M.hash.get(i * 4096 + j); if (L) for (let n = 0; n < L.length; n++) { const c = L[n]; if (c.mk !== q) { c.mk = q; out.push(c); } } }
     return out;
   }
-  function hidHash(M) { M.hash = {}; M.mark = 0; for (const c of M.col) { const r = c.rr + 0.05; for (let i = Math.floor((c.x - r) / 2); i <= Math.floor((c.x + r) / 2); i++) for (let j = Math.floor((c.z - r) / 2); j <= Math.floor((c.z + r) / 2); j++) (M.hash[i + ',' + j] = M.hash[i + ',' + j] || []).push(c); } }
+  function hidHash(M) { M.hash = new Map(); M.mark = 0; for (const c of M.col) { const r = c.rr + 0.05; for (let i = Math.floor((c.x - r) / 2); i <= Math.floor((c.x + r) / 2); i++) for (let j = Math.floor((c.z - r) / 2); j <= Math.floor((c.z + r) / 2); j++) { const k = i * 4096 + j; let L = M.hash.get(k); if (!L) M.hash.set(k, (L = [])); L.push(c); } } }
   function hidOut(c, x, z, r) { // 圆碰到方块：要推多少才出来
     const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > c.rr + r || Math.abs(dz) > c.rr + r) return null;
     const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c, qx = clamp(lx, -c.hw, c.hw), qz = clamp(lz, -c.hd, c.hd); let nx = lx - qx, nz = lz - qz, d = Math.hypot(nx, nz), k;
@@ -81,10 +81,10 @@
   const hidEdge = (c, x, z) => { const dx = x - c.x, dz = z - c.z, lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; return Math.hypot(Math.max(0, Math.abs(lx) - c.hw), Math.max(0, Math.abs(lz) - c.hd)); }; // 离方块边边多远
   function hidSeg(M, x0, y0, z0, x1, y1, z1, tall, dyn) { // 一条线第一次碰到「高的东西 / 墙」在哪里（0–1，1 = 没挡）
     let best = 1; const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2 + 0.5, list = L > 6 ? M.col : hidNear(M, mx, mz, L);
-    const test = c => {
-      if (c.y1 - c.y0 < 0.01 || (tall && !c.wall && !c.cam && (c.y1 < tall || c.y0 > 0.3))) return;
+    const X0 = Math.min(x0, x1), X1 = Math.max(x0, x1), Z0 = Math.min(z0, z1), Z1 = Math.max(z0, z1), test = c => {
+      const cr = c.rr + 0.01; if (c.x + cr < X0 || c.x - cr > X1 || c.z + cr < Z0 || c.z - cr > Z1 || c.y1 - c.y0 < 0.01 || (tall && !c.wall && !c.cam && (c.y1 < tall || c.y0 > 0.3))) return;
       const ox = (x0 - c.x) * c.c - (z0 - c.z) * c.s, oz = (x0 - c.x) * c.s + (z0 - c.z) * c.c, dx = (x1 - x0) * c.c - (z1 - z0) * c.s, dz = (x1 - x0) * c.s + (z1 - z0) * c.c; let a = 0, b = best;
-      for (const [o, d, lo, hi] of [[ox, dx, -c.hw, c.hw], [oz, dz, -c.hd, c.hd], [y0, y1 - y0, c.y0, c.y1]]) { if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return; continue; } let t0 = (lo - o) / d, t1 = (hi - o) / d; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; } a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return; }
+      for (let n = 0; n < 3; n++) { const o = n === 0 ? ox : n === 1 ? oz : y0, d = n === 0 ? dx : n === 1 ? dz : y1 - y0, lo = n === 0 ? -c.hw : n === 1 ? -c.hd : c.y0, hi = n === 0 ? c.hw : n === 1 ? c.hd : c.y1; if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return; continue; } let t0 = (lo - o) / d, t1 = (hi - o) / d; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; } a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return; }
       if (tall && a === 0 && best > 0) return; if (a < best) best = a; // 起点已经在里面（贴着架子站）：不算挡
     };
     for (const c of list) test(c); if (dyn) for (const c of dyn) test(c); return best;
@@ -249,9 +249,10 @@
   }
   function hidFloor(b, dyn) { let y = 0; for (const [ox, oz, r] of hidCirc(b)) { const x = b.x + ox, z = b.z + oz, L = hidNear(hid.M, x, z, r); for (const c of dyn ? L.concat(dyn) : L) if (c.y1 <= b.y + HID.STEP && c.y1 > y && hidEdge(c, x, z) < r * 0.55) y = c.y1; } return y; }
   function hidFits(b) { const L = hidNear(hid.M, b.x, b.z, 2).concat(hidDyn(b.id)), T = hidTall(b); for (const [ox, oz, r] of hidCirc(b)) for (const c of L) if (b.y < c.y1 - HID.STEP && b.y + T > c.y0 + 0.02) { const o = hidOut(c, b.x + ox, b.z + oz, r); if (o && Math.hypot(o[0], o[1]) > 0.09) return false; } return true; }
+  const HID_CD = ['dash', 'flee', 'stun', 'slow', 'pcd', 'scd', 'tcd', 'trcd', 'actT'];
   function hidMove(G, b, c, dt) { // c = { x, z 方向（长度 0–1）, jump, rot }
     const seek = hidIsSeek(G, b.id), rush = seek && hidLeft(G) < HID.RUSH; let mag = Math.min(1, Math.hypot(c.x, c.z)), sp;
-    for (const k of ['dash', 'flee', 'stun', 'slow', 'pcd', 'scd', 'tcd', 'trcd', 'actT']) b[k] = Math.max(0, b[k] - dt); if (!b.actT) b.act = '';
+    for (const k of HID_CD) b[k] = Math.max(0, b[k] - dt); if (!b.actT) b.act = '';
     if (seek) { if (b.fing < HID.FING) { b.ft += dt * (rush ? 2.5 : 1); if (b.ft >= HID.FING_T) { b.ft = 0; b.fing++; } } sp = HID.SEEK * (rush ? 1.1 : 1); } else if (b.p >= 0) sp = b.flee > 0 ? HID.FLEE : mag < 0.6 ? HID.SLIDE / Math.max(mag, 0.3) : HID.HOP; else sp = b.dash > 0 ? HID.SPD * 1.4 : HID.SPD;
     if (b.stun > 0 || G.ph === 'rev' || (seek && G.ph === 'hide')) mag = 0; if (b.slow > 0) sp *= 0.45; if (mag < 0.12) mag = 0;
     const k = mag ? sp * mag / Math.hypot(c.x, c.z) : 0, tx = k ? c.x * k : 0, tz = k ? c.z * k : 0, ac = Math.min(1, dt * (b.g ? 14 : 5)); b.vx += (tx - b.vx) * ac; b.vz += (tz - b.vz) * ac; if (!mag && Math.hypot(b.vx, b.vz) < 0.15) b.vx = b.vz = 0;
@@ -276,9 +277,9 @@
   const hidCenter = c => [c.x, (c.y0 + c.y1) / 2, c.z];
   function hidLookAt(b, reach, props, dir) { // 从身体伸手够得到、而且最靠近看的方向的东西。dir = [x,y,z, dx,dy,dz]（镜头）或没有（照面向）
     const h = hid, out = { s: 9 }; const D = dir || [b.x, b.y + 1.2, b.z, Math.sin(b.a), -0.25, Math.cos(b.a)];
-    const cur = props && b.p >= 0 ? hidPropOf(b) : null, chk = (c, t) => { if (props) { const K = h.M.props[t.i]; if (!K || HID_P[K.k].no || (cur && cur.k === K.k && cur.v === K.v)) return; } const e = hidEdge(c, b.x, b.z); if (e > reach || c.y0 > b.y + 2.3 || c.y1 < b.y - 1) return; const p = hidCenter(c), v = [p[0] - D[0], p[1] - D[1], p[2] - D[2]], L = Math.hypot(...v) || 1, cos = (v[0] * D[3] + v[1] * D[4] + v[2] * D[5]) / L, ang = Math.acos(clamp(cos, -1, 1)); const s = Math.max(0, ang - Math.min(0.35, Math.min(c.rr, 0.7) / L * 0.7)) + e * 0.12; if (ang > (!dir ? 1.4 : props ? 1.25 : 0.75) && e > 0.35) return; if (s < out.s) Object.assign(out, t, { s, c }); };
+    const cur = props && b.p >= 0 ? hidPropOf(b) : null, chk = (c, t) => { if (props) { const K = h.M.props[t.i]; if (!K || HID_P[K.k].no || (cur && cur.k === K.k && cur.v === K.v)) return; } if (Math.abs(c.x - b.x) > c.rr + reach || Math.abs(c.z - b.z) > c.rr + reach) return; const e = hidEdge(c, b.x, b.z); if (e > reach || c.y0 > b.y + 2.3 || c.y1 < b.y - 1) return; const p = hidCenter(c), v = [p[0] - D[0], p[1] - D[1], p[2] - D[2]], L = Math.hypot(...v) || 1, cos = (v[0] * D[3] + v[1] * D[4] + v[2] * D[5]) / L, ang = Math.acos(clamp(cos, -1, 1)); const s = Math.max(0, ang - Math.min(0.35, Math.min(c.rr, 0.7) / L * 0.7)) + e * 0.12; if (ang > (!dir ? 1.4 : props ? 1.25 : 0.75) && e > 0.35) return; if (s < out.s) Object.assign(out, t, { s, c }); };
     for (const c of hidNear(h.M, b.x, b.z, reach + 1.2)) if (c.i != null) chk(c, { i: c.i, id: null, dk: null });
-    for (const p of h.M.props) if (HID_P[p.k].soft && Math.abs(p.x - b.x) < reach + 1 && Math.abs(p.z - b.z) < reach + 1) chk(hidPropCol(p.k, p.x, p.y, p.z, p.a), { i: p.i, id: null, dk: null });
+    for (const p of h.M.softs || (h.M.softs = h.M.props.filter(p => HID_P[p.k].soft))) if (Math.abs(p.x - b.x) < reach + 1 && Math.abs(p.z - b.z) < reach + 1) chk(hidPropCol(p.k, p.x, p.y, p.z, p.a), { i: p.i, id: null, dk: null });
     for (const id in h.b) { const o = h.b[id]; if (o === b || (o.p < 0 && (props || hidIsSeek(hidG(), id)))) continue; const q = hidPropOf(o); chk(q ? hidPropCol(q.k, o.x, o.y, o.z, o.a) : hidCol(o.x, o.z, 0.6, 0.6, 0, o.y, o.y + 1.6), { i: o.p, id, dk: null }); }
     for (const d of h.dec) { const q = h.M.props[d.p]; chk(hidPropCol(q.k, d.x, d.y, d.z, d.a), { i: d.p, id: null, dk: d.k }); }
     return out.c ? out : null;
