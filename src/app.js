@@ -296,8 +296,8 @@
   async function refresh() {
     if (!code) return;
     const c = code;
-    const { data } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
-    if (code !== c) return;
+    const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+    if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
     if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
     if (data.ver !== ver && !busy) applyState(data.state, data.ver);
     await loadRows();
