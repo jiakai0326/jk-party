@@ -22,7 +22,7 @@ chxOf(who)                // character def. who = player id, bot id, emoji, char
                           // Bots: worked out from the player list, the same on every phone; free characters first.
 
 // 3D (after cmLoad3() resolved true)
-const o = chx3(who, opts) // {h:1.7, fwd:'z'|'-z'|'x', team:null|0|1|'#rrggbb', ring:true|false|'#rrggbb', lod:0|1, shadow:true, outline:true, recv:false, hd:false}
+const o = chx3(who, opts) // {h:1.7, fwd:'z'|'-z'|'x', team:null|0|1|'#rrggbb', ring:true|false|'#rrggbb', lod:0|1, shadow:true, outline:true, recv:false, hd:false, even:false}
 o.g                       // THREE.Group, feet at y=0. The GAME owns position / rotation.y / scale.
 o.set(anim, {speed, once, then, t})  // cross-fades; free to call every frame with the same anim. speed = world units per second, legs match the ground
 o.face(mood, secs)        // ok happy angry hurt ko wow smug scared focus. Without it every anim has its own fitting face. Blinking is automatic
@@ -38,15 +38,18 @@ anims: idle walk run sprint jump fall land roll  aim shoot reload throw  punch k
        carry carrywalk push pull lift drop  sit drive  climb swim  wave point cheer dance1 dance2 dance3 cry sleep shrug
 
 // 2D canvas
-chx2(ctx, who, x, y, h, {anim, t, dir:1|-1, mood, team, ring:'#hex', alpha, aim, rot, shadow:true, view:'side'|'front'|'back'|'top', yaw})
+chx2(ctx, who, x, y, h, {anim, t, dir:1|-1, mood, team, ring:'#hex', alpha, aim, rot, shadow:true, view:'side'|'front'|'back'|'top', yaw, even})
                           // x,y = feet, h = height in px (sharp on high-dpi by itself), t = seconds. yaw overrides view: 0 faces you, PI/2 faces right
 await chx2Warm([who...], h, ['idle','run','jump'], {view:'side'})  // draw the frames during 3-2-1 so the first run does not wait
 
 // HTML
+chxCls(who)                     // class name for the portrait: avatar() uses it, or <span class="cxi ${chxCls(id)}">. The picture comes from a stylesheet, so re-rendering costs nothing
+chxLive(canvas, who)            // small living 2D character (home page). Stops by itself when the canvas leaves the page. .set(who)
+chxPick({cur, ok(emoji), taken:[{id,n,c}], alive()})   // full-screen picker. 3D when three.js is there, otherwise 2D
 chxImg(who, px=96, mood='ok')   // data URL, head and shoulders, transparent, cached. No three.js, works offline
 ```
 
-**Height.** `h` is the floor to the TOP OF THE SKULL, the same for every character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
+**Height.** `h` is the nominal height: floor to the TOP OF THE SKULL. Characters are drawn 0.84 h (granny) to 1.12 h (overtime guy, panda 1.1) so a room looks like different people; hit boxes and cameras still use `h` for everyone. **Games with aiming or hit boxes (snipe, horde, cam, bow, shoot, hook) and hide must pass `even:true` to `chx3` / `chx2`**: everybody is then exactly 1.0 h, so nobody is easier or harder to hit because of the character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
 
 **Identity.** Player colour = ring / name tag / portrait border. Team = ring + scarf. Never recolour a character.
 
