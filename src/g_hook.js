@@ -810,7 +810,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     for (const id in r3.pl) { const o = r3.pl[id]; if (!o.g.visible) continue;
       if (o.ring.visible && n < 16) { B.ring.setMatrixAt(n, o.ring.matrixWorld); B.ring.setColorAt(n++, o.ring.material.color); }
       const own = o.fd !== 1 || !!o.ko; for (const m of o.mats) m.visible = own; if (own) continue;
-      let L = B.gr[o.hk]; if (!L) { const ms = r3.gm || (r3.gm = skMats(1.5)), [bg, hg] = gouGearGeo(o.hk); L = B.gr[o.hk] = [mk(bg, ms[0], 16), mk(bg, ms[1], 16), mk(hg, ms[0], 16), mk(hg, ms[1], 16)]; }
+      let L = B.gr[o.hk]; if (!L) { const ms = r3.gm || (r3.gm = skMats(1.5)), [bg, hg] = gouGearGeo(o.hk); L = B.gr[o.hk] = [mk(bg, ms[0], 16), mk(bg, ms[1], 16), mk(hg, ms[0], 16), mk(hg, ms[1], 16)]; if (typeof chxLodM === 'function') { chxLodM(L[0], L[1], 2); chxLodM(L[2], L[3], 2); } /* 装备在画面上很小：用省三角形的那份 */ }
       if (L[0].count < 16) { L[0].setMatrixAt(L[0].count++, o.gear.matrixWorld); L[1].setMatrixAt(L[1].count++, o.gear.matrixWorld); if (o.hook.visible) { L[2].setMatrixAt(L[2].count++, o.hook.matrixWorld); L[3].setMatrixAt(L[3].count++, o.hook.matrixWorld); } }
     }
     B.ring.count = n; B.ring.visible = n > 0; if (n) { B.ring.instanceMatrix.needsUpdate = true; B.ring.instanceColor.needsUpdate = true; }
