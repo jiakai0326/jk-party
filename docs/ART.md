@@ -80,7 +80,7 @@ el.innerHTML = `<img src="${chxImg(id, 96, 'happy')}" width="48" height="48" alt
 ## 3. Shared world kit: `src/wk.js`
 Every map is built from this file: sky, light, ground, props, effects, quality levels. Needs three (call it after `cmLoad3()`). Everything comes from a `seed`, so all phones build the same map. Collision stays the game's job.
 
-**Themes** (`WK_THEMES`): `kampung` (day, sea), `market` (night market), `house` (indoor), `sunset` (beach, sun low over the sea at -z), `forest` (day jungle), `camp` (forest camp at night). Other names that work: `village` `day` = kampung, `night` `nightmarket` = market, `indoor` `room` = house, `beach` `island` = sunset, `jungle` `wood` = forest, `horde` `campnight` = camp. An unknown name gives kampung.
+**Themes** (`WK_THEMES`): `kampung` (day, sea), `market` (night market), `house` (indoor), `sunset` (beach, sun low over the sea at -z), `forest` (day jungle), `camp` (forest camp at night), `candy` (dessert land), `neon` (city at night, wet road), `village` (day countryside), `snow` (snowy town), `desert` (oasis). Other names that work: `day` `farm` = village, `dessert` `sweet` = candy, `city` `cyber` = neon, `winter` `ice` = snow, `oasis` `dune` = desert, `night` `nightmarket` = market, `indoor` `room` = house, `beach` `island` = sunset, `jungle` `wood` = forest, `horde` `campnight` = camp. An unknown name gives kampung.
 
 ### Copy-paste: a whole map
 ```js
@@ -117,12 +117,18 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 | `W.reshadow()` | After moving something big (medium keeps its shadow picture) |
 | `WK_PROPS[name]` | `{size:[w, h, d], foot:[w, d], solid}`. `size` is measured from the model. Use `foot` (when there) for collision. `wkSize(name, o)` measures one with options such as `w` or `len` |
 
-### Props (142). `seed: 1, 2, 3...` picks the variant and colour
+### Props (197). `seed: 1, 2, 3...` picks the variant and colour
 - **House**: chair stool armchair sofa coffeetable table tableround bed wardrobe bookshelf(w) tv(on) desk lampfloor lamptable plant vase pillow clock wallclock painting rug(w,d) shoes ball teddy toyblocks umbrellastand fan suitcase box fridge counter(w) sink stove pot ricecooker kettle washer toilet bathtub basket bin waterjug books duck guitar violin radio fishbowl metronome cattree statue engine piano mattress mirror wall
 - **Night market**: stall shophouse lamppost bulbs(len) lanternstand plasticstool foldtable crate cone gastank scooter trashcan sack planter bucket powerpole wires parasol fruitbox coolerbox barrel kerb manhole cat steamer burner signboard cart bench vendingmachine clawmachine balloonstand lorry
 - **Kampung**: tuft palm tree bush flowers rock banana stilthouse fence boat jetty jar signpost netrack crabpot laundry chicken
 - **Beach**: beachhut lounger surfboard sandcastle guardtower dunegrass boulder torch lighthouse buoy crab shell driftwood wreck
 - **Forest / camp**: pine jungletree fern mushroom(v:'glow') log stump(v:'axe') tent campfire(on) sandbags barricade watchtower camplantern campgate cabin firewood ruin totem woodbridge(len) frog
+- **Dessert land**: lollipop candycane gumdrop cupcake icecream donut cookie pudding macaron(n) candytree gingerhouse waferfence chocobar marshmallow
+- **City**: neontower(h) neonsign billboard neonlamp trafficlight(on: 0 green 1 yellow 2 red) car busstop arcade hydrant
+- **Countryside**: windmill barn tractor haybale scarecrow well cropbed sunflower cow
+- **Race / obstacle course**: arch(v:'mula' start | 'tamat' finish, k:'race'|'candy'|'neon', w) tyrewall bunting(len)
+- **Snow**: snowpine(v:'xmas') snowman igloo snowpile snowrock iceblock icecrystal sled penguin snowcabin
+- **Desert**: cactus cactusball mesa rockarch skull tumbleweed adobe nomadtent sandruin camel boulder(v:'dry')
 - **Neighbourhood**: cottage(on = lights) hedge mailbox
 - **wall** `{len, h, v:'paper'|'panel'|'tile'|'wood'|'brick'|'plain', color, holes:[{x, w, y, h, k:'window'|'door'|'arch'}]}`: runs along x, pattern faces +z.
 - **lorry**: cab at -z, open back and ramp at +z, bed floor 0.4 m high.
