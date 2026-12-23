@@ -80,7 +80,7 @@ el.innerHTML = `<img src="${chxImg(id, 96, 'happy')}" width="48" height="48" alt
 ## 3. Shared world kit: `src/wk.js`
 Every map is built from this file: sky, light, ground, props, effects, quality levels. Needs three (call it after `cmLoad3()`). Everything comes from a `seed`, so all phones build the same map. Collision stays the game's job.
 
-**Themes** (`WK_THEMES`): `kampung` (day, sea), `market` (night market), `house` (indoor). Other names that work: `village` `day` = kampung, `night` `nightmarket` = market, `indoor` `room` = house. An unknown name gives kampung.
+**Themes** (`WK_THEMES`): `kampung` (day, sea), `market` (night market), `house` (indoor), `sunset` (beach, sun low over the sea at -z), `forest` (day jungle), `camp` (forest camp at night). Other names that work: `village` `day` = kampung, `night` `nightmarket` = market, `indoor` `room` = house, `beach` `island` = sunset, `jungle` `wood` = forest, `horde` `campnight` = camp. An unknown name gives kampung.
 
 ### Copy-paste: a whole map
 ```js
@@ -95,6 +95,10 @@ function frame(realDt) {                                     // realDt = real se
 }
 W.dispose(); fx.dispose();                                   // on leave
 ```
+**During a countdown** use `const W = await wkMapA(scene, renderer, theme, o)`: it prepares the props and the ground a few milliseconds at a time, so the countdown keeps moving, and the last step is short. Or start `wkWarm(theme, o)` early (lobby, ready screen) with the same `o` and call `wkMap` later. If the player may leave while you wait, check that the game is still open after the `await`, and dispose `W` if it is not.
+
+**Scenery around the map** comes with the theme (trees, houses, hedges; not on `island`). It has no collision and starts about 3 m outside `ground` w / d. `belt: false` turns it off, `beltN: 0.5` halves it. Paths that end at the edge stay open.
+
 A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine detail at once; in a game it fills in by itself over the first second).
 
 ### The parts
@@ -113,10 +117,13 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 | `W.reshadow()` | After moving something big (medium keeps its shadow picture) |
 | `WK_PROPS[name]` | `{size:[w, h, d], foot:[w, d], solid}`. `size` is measured from the model. Use `foot` (when there) for collision. `wkSize(name, o)` measures one with options such as `w` or `len` |
 
-### Props (106). `seed: 1, 2, 3...` picks the variant and colour
+### Props (142). `seed: 1, 2, 3...` picks the variant and colour
 - **House**: chair stool armchair sofa coffeetable table tableround bed wardrobe bookshelf(w) tv(on) desk lampfloor lamptable plant vase pillow clock wallclock painting rug(w,d) shoes ball teddy toyblocks umbrellastand fan suitcase box fridge counter(w) sink stove pot ricecooker kettle washer toilet bathtub basket bin waterjug books duck guitar violin radio fishbowl metronome cattree statue engine piano mattress mirror wall
 - **Night market**: stall shophouse lamppost bulbs(len) lanternstand plasticstool foldtable crate cone gastank scooter trashcan sack planter bucket powerpole wires parasol fruitbox coolerbox barrel kerb manhole cat steamer burner signboard cart bench vendingmachine clawmachine balloonstand lorry
 - **Kampung**: tuft palm tree bush flowers rock banana stilthouse fence boat jetty jar signpost netrack crabpot laundry chicken
+- **Beach**: beachhut lounger surfboard sandcastle guardtower dunegrass boulder torch lighthouse buoy crab shell driftwood wreck
+- **Forest / camp**: pine jungletree fern mushroom(v:'glow') log stump(v:'axe') tent campfire(on) sandbags barricade watchtower camplantern campgate cabin firewood ruin totem woodbridge(len) frog
+- **Neighbourhood**: cottage(on = lights) hedge mailbox
 - **wall** `{len, h, v:'paper'|'panel'|'tile'|'wood'|'brick'|'plain', color, holes:[{x, w, y, h, k:'window'|'door'|'arch'}]}`: runs along x, pattern faces +z.
 - **lorry**: cab at -z, open back and ramp at +z, bed floor 0.4 m high.
 
