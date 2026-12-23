@@ -75,7 +75,63 @@ el.innerHTML = `<img src="${chxImg(id, 96, 'happy')}" width="48" height="48" alt
 ```
 
 ## 3. Shared world kit: `src/wk.js`
-(Written by the owner of `wk.js` when it ships.)
+Every map is built from this file: sky, light, ground, props, effects, quality levels. Needs three (call it after `cmLoad3()`). Everything comes from a `seed`, so all phones build the same map. Collision stays the game's job.
+
+**Themes** (`WK_THEMES`): `kampung` (day, sea), `market` (night market), `house` (indoor). Other names that work: `village` `day` = kampung, `night` `nightmarket` = market, `indoor` `room` = house. An unknown name gives kampung.
+
+### Copy-paste: a whole map
+```js
+const W = wkMap(scene, renderer, 'market', {
+  seed: 7, size: 30,                                        // size = how wide the map is (m), sets how far shadows reach
+  items: [['stall', -4, 0, 0.4], ['crate', 1, 2, 0, { seed: 2 }], ['bulbs', 0, 3, 0, { len: 9 }]], // [name, x, z, ry, options]
+  ground: { w: 24, d: 30, paths: [{ pts: [[0, 12], [1, 0], [0, -12]], w: 3, k: 'dirt' }] },        // k: dirt | road | stone
+});                                                          // indoor: floors: [{ x, z, w, d, k: 'wood' }]
+function frame(realDt) {                                     // realDt = real seconds, NOT clamped
+  if (wkAuto(W, renderer, realDt) === '2d') return go2D();   // still too slow on the lowest level: use the 2D view
+  W.focus(me.x, me.z); W.tick(Math.min(realDt, 0.05), camera); fx.tick(Math.min(realDt, 0.05)); renderer.render(scene, camera);
+}
+W.dispose(); fx.dispose();                                   // on leave
+```
+A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine detail at once; in a game it fills in by itself over the first second).
+
+### The parts
+| Call | What it does |
+|---|---|
+| `wkWorld(scene, renderer, theme, {seed, size, shadowR, clouds, q})` | Sky, fog, light, shadows only. `wkMap` already calls it |
+| `wkGround(theme, {shape:'rect'/'disc'/'island'/'coast', w, d, r, paths, stamps, marks, keep, seed})` | Painted ground. `keep: [{x,z,w,d}]` = no grass there. `shore: {z}` for coast |
+| `wkSet(items, {seed, lamps})` | Many fixed props merged into a few draws. Without `wkMap`, call `.lod(camera, W.Q)` now and then |
+| `wkFloors([{x,z,w,d,k}], opts)` | Indoor / paved floors: wood deck tile check kitchen carpet mat concrete alley street plaza |
+| `wkProp(name, {seed, color, s})` | One prop that moves. Feet at y 0, front faces +z. `.dispose()` when done |
+| `wkScatter(name, [[x, z, ry, s, y]], {seed})` | Many copies, looks the same as `wkProp`. Move with `.set(i, x, z, ry, s, y)`, then `.done(count)` |
+| `wkFx(scene)` | `dust smoke hit spark confetti splash coins ring` `(x, y, z)`, `text('+10', x, y, z, {c, s, t})`, `.tick(dt)`. One draw for all |
+| `wkMat(color, {emissive, flat, map, alpha})` | Same toon look for your own parts. Shared: do not change or dispose it |
+| `wkBlob(r)` | Soft shadow under a person. Use it when `W.blob` is true (medium and low) |
+| `W.lightAt(x, z)` | Lamp light on that spot: `{r, g, b, k, x, z}`. k = strength 0 to 1, x / z = direction to the light |
+| `W.reshadow()` | After moving something big (medium keeps its shadow picture) |
+| `WK_PROPS[name]` | `{size:[w, h, d], foot:[w, d], solid}`. `size` is measured from the model. Use `foot` (when there) for collision. `wkSize(name, o)` measures one with options such as `w` or `len` |
+
+### Props (106). `seed: 1, 2, 3...` picks the variant and colour
+- **House**: chair stool armchair sofa coffeetable table tableround bed wardrobe bookshelf(w) tv(on) desk lampfloor lamptable plant vase pillow clock wallclock painting rug(w,d) shoes ball teddy toyblocks umbrellastand fan suitcase box fridge counter(w) sink stove pot ricecooker kettle washer toilet bathtub basket bin waterjug books duck guitar violin radio fishbowl metronome cattree statue engine piano mattress mirror wall
+- **Night market**: stall shophouse lamppost bulbs(len) lanternstand plasticstool foldtable crate cone gastank scooter trashcan sack planter bucket powerpole wires parasol fruitbox coolerbox barrel kerb manhole cat steamer burner signboard cart bench vendingmachine clawmachine balloonstand lorry
+- **Kampung**: tuft palm tree bush flowers rock banana stilthouse fence boat jetty jar signpost netrack crabpot laundry chicken
+- **wall** `{len, h, v:'paper'|'panel'|'tile'|'wood'|'brick'|'plain', color, holes:[{x, w, y, h, k:'window'|'door'|'arch'}]}`: runs along x, pattern faces +z.
+- **lorry**: cab at -z, open back and ramp at +z, bed floor 0.4 m high.
+
+### Quality levels and budgets (map only, per frame, outline and shadows included)
+| Level | Triangles | Draws | What is on |
+|---|---|---|---|
+| high | 250k | 60 | live shadows, outlines, reflections, 2x pixels |
+| medium | 130k | 60 | stored shadows + `wkBlob`, near outlines, 1.5x pixels (touch phones start here) |
+| low | 60k | 60 | no shadows, outlines or reflections |
+
+`window.__wkQ = 'low'` forces a level for a test. Judge a map at all three.
+
+### Rules
+1. Fixed things go in `items`. Only things that move use `wkProp`. Hundreds of the same use `wkScatter`.
+2. Give shops invented names. Group props into small scenes; leave no big empty floor.
+3. Pass the real frame time to `wkAuto`, or it cannot see a slow phone.
+4. Every `wkProp`, `wkScatter`, `wkFx` and map must be disposed on leave.
+5. After changing `wk.js`: `node test/t_wk.js`.
 
 ## 4. Changing a shared file
 `chx.js` and `wk.js` have one owner each. If the contract does not work for you, say so; do not fork your own characters. New or changed characters: `node test/chx_sheet.js <folder> line face big all d2 img id=fox` draws the check sheets, then `node test/t_chx.js`.
