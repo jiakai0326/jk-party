@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.28.0 — 2026-12-23 00:51
+- 孤岛狙击第三轮：脸朝哪里、第三人称、跳爬、屋子、手雷烟雾、倒地救人、1打2
+- Previous README: `docs/archive/README_2026-12-23_0051.md`
+
 ## v0.27.0 — 2026-12-23 00:30
 - 新游戏 🧟 尸潮守夜（合作守营地）
 - Previous README: `docs/archive/README_2026-12-23_0030.md`

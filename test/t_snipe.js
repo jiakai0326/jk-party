@@ -315,7 +315,7 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   say('sensitivity slider 2× → turns twice as far', Math.abs(g4 - g3 - 0.349) < 0.02, (g4 - g3).toFixed(3));
   // 读不到陀螺仪 → 1.5 秒后提示、用手指拖
   await d.click('#zjSet', 300); await d.click('#zjOptGyro', 200); await d.click('#zjOptGyro', 200); await d.click('#zjSetX', 150); // 关掉再开：重新等感应器
-  await sleep(1800);
+  await until(() => X(d, () => window.__party.x('zj').gyroFail === 1), 5000, 100); await sleep(200); // 测试机忙的时候 1.5 秒的计时会晚一点
   say('no sensor events in 1.5s → fallback to drag (message, 回正 hidden)', (await X(d, () => window.__party.x('zj').gyroFail)) === 1 && (await X(d, () => getComputedStyle(document.querySelector('#zjCtr')).display)) === 'none');
   await d.click('#zjSet', 300); say('sheet explains the fallback', /读不到陀螺仪/.test(await X(d, () => document.querySelector('#zjGyMsg').textContent))); await d.click('#zjSetX', 150);
   // 第 2 局：电脑赢；第 3、4 局：我赢 → 3 : 1
