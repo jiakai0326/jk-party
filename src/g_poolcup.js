@@ -188,7 +188,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
       const gr = b.createRadialGradient(TQC_MW / 2, TQC_MH / 2, 8, TQC_MW / 2, TQC_MH / 2, TQC_MW * 0.6); gr.addColorStop(0, T.sn ? '#1b9a54' : '#168a70'); gr.addColorStop(1, T.sn ? '#0e6a36' : '#0c5a48'); b.fillStyle = gr; b.fillRect(m, y, TQC_MW - 2 * m, w);
       b.strokeStyle = 'rgba(255,255,255,.2)'; b.lineWidth = 1; b.beginPath(); b.moveTo(m + T.bx * k, y); b.lineTo(m + T.bx * k, y + w); b.stroke(); b.fillStyle = '#060504'; for (const p of T.pk) { b.beginPath(); b.arc(m + Math.max(0, Math.min(T.L, p.x)) * k, y + Math.max(0, Math.min(T.W, p.y)) * k, 5, 0, 6.2832); b.fill(); } }
     c.drawImage(bg, 0, 0); const y0 = (TQC_MH - T.W * k) / 2;
-    for (let i = lay.length - 1; i >= 0; i--) { const p = lay[i]; if (!p) continue; const x = m + p[0] * k, y = y0 + p[1] * k; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x + 0.8, y + 1, r, 0, 6.2832); c.fill(); c.fillStyle = tqColor(T, i); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); if (!T.sn && i > 8) { c.fillStyle = '#f4f1e6'; c.fillRect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 0.5); c.fillRect(x - r * 0.9, y + r * 0.4, r * 1.8, r * 0.5); } c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, 6.2832); c.fill(); }
+    for (let i = lay.length - 1; i >= 0; i--) { const p = lay[i]; if (!p) continue; const x = m + p[0] * k, y = y0 + p[1] * k; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x + 0.8, y + 1, r, 0, 6.2832); c.fill(); c.fillStyle = tqColor(T, i); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); if (!T.sn && i > 8) { c.fillStyle = '#f4f1e6'; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); c.fillStyle = tqColor(T, i); c.fillRect(x - r * 0.88, y - r * 0.48, r * 1.76, r * 0.96); } c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, 6.2832); c.fill(); }
   }
 
   // ── 会一直变的字：直接改，不重画整页 ──
@@ -229,13 +229,13 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
   // ── 赛程页 ──
   const tqcSrc = (T, m, i) => (m.p[i] != null ? esc(tqcName(m.p[i])) : m.bye ? '轮空' : trnFrom(T, m.src && m.src[i]));
   function tqcBox(C, m) { const T = C.T, me1 = m.p.includes(me.id);
-    return `<div class="tqc-bx ${m.st} ${m.ph} ${me1 ? 'me' : ''}" ${m.ph === 'play' ? `data-tqcv="${m.id}"` : ''}><h6>${m.st === 'f' ? '🏆 决赛' : trnName(T, m)}${m.ph === 'play' ? '<em>正在打</em>' : ''}</h6>${(m.bye ? [0] : [0, 1]).map(i => `<div class="${m.ph === 'done' ? (m.w === i ? 'w' : 'l') : ''} ${m.p[i] == null ? 'tbd' : ''}">${m.p[i] != null ? avatar(m.p[i], 'xs') : '<i class="tqc-q">?</i>'}<span>${tqcSrc(T, m, i)}</span><b>${m.ph === 'done' && !m.bye ? tqcScore(C, m, i) : ''}</b></div>`).join('')}${m.bye ? '<div class="tbd"><span>轮空</span></div>' : ''}</div>`; }
+    return `<div class="tqc-bx st-${m.st} x-${m.ph} ${me1 ? 'me' : ''}" ${m.ph === 'play' ? `data-tqcv="${m.id}"` : ''}><h6>${m.st === 'f' ? '🏆 决赛' : trnName(T, m)}${m.ph === 'play' ? '<em>正在打</em>' : ''}</h6>${(m.bye ? [0] : [0, 1]).map(i => `<div class="${m.ph === 'done' ? (m.w === i ? 'w' : 'l') : ''} ${m.p[i] == null ? 'tbd' : ''}">${m.p[i] != null ? avatar(m.p[i], 'xs') : '<i class="tqc-q">?</i>'}<span>${tqcSrc(T, m, i)}</span><b>${m.ph === 'done' && !m.bye ? tqcScore(C, m, i) : ''}</b></div>`).join('')}${m.bye ? '<div class="tbd"><span>轮空</span></div>' : ''}</div>`; }
   function tqcTree(C) { const T = C.T, node = m => { const kids = (m.src || []).filter(s => s.m).map(s => trnM(T, s.m)); return `<div class="tqc-n">${tqcBox(C, m)}${kids.length ? `<div class="tqc-k">${kids.map(node).join('')}</div>` : ''}</div>`; };
     return `<section class="tqc-tree">${node(trnM(T, 'F'))}</section>`; }
   function tqcGroups(C) { const T = C.T; if (!T.gr) return ''; const sn = C.kind === 'snooker';
     return `<section class="tqc-tabs n${T.gr.length}">${T.gr.map((g, gi) => { const rows = trnTable(T, gi), any = rows.some(r => r.n), ms = T.ms.filter(m => m.gi === gi);
       return `<div class="tqc-gp g${gi}"><h6>${T.gr.length > 1 ? TRN_GN[gi] : '小联赛'}<small>前两名${T.gr.length > 1 ? '进四强' : '进决赛'}</small></h6><div class="tqc-tr hd"><i></i><span></span><u>胜</u><u>负</u><u>${sn ? '净分' : '净球'}</u></div>${rows.map((r, i) => `<div class="tqc-tr ${any && i < 2 ? 'q' : ''} ${r.id === me.id ? 'me' : ''}"><i>${i + 1}</i><span>${avatar(r.id, 'xs')}<b>${esc(tqcName(r.id))}</b></span><u>${r.w}</u><u>${r.l}</u><u>${r.pf - r.pa > 0 ? '+' : ''}${r.pf - r.pa}</u></div>`).join('')}
-<div class="tqc-fx">${ms.map(m => `<div class="${m.ph} ${m.p.includes(me.id) ? 'me' : ''}" ${m.ph === 'play' ? `data-tqcv="${m.id}"` : ''}><span class="${m.w === 0 ? 'w' : ''}">${esc(tqcName(m.p[0]))}</span><b>${m.ph === 'done' ? `${tqcScore(C, m, 0)} : ${tqcScore(C, m, 1)}` : m.ph === 'play' ? '打着' : '—'}</b><span class="${m.w === 1 ? 'w' : ''}">${esc(tqcName(m.p[1]))}</span></div>`).join('')}</div></div>`; }).join('')}</section>`; }
+<div class="tqc-fx">${ms.map(m => `<div class="x-${m.ph} ${m.p.includes(me.id) ? 'me' : ''}" ${m.ph === 'play' ? `data-tqcv="${m.id}"` : ''}><span class="${m.w === 0 ? 'w' : ''}">${esc(tqcName(m.p[0]))}</span><b>${m.ph === 'done' ? `${tqcScore(C, m, 0)} : ${tqcScore(C, m, 1)}` : m.ph === 'play' ? '打着' : '—'}</b><span class="${m.w === 1 ? 'w' : ''}">${esc(tqcName(m.p[1]))}</span></div>`).join('')}</div></div>`; }).join('')}</section>`; }
   function tqcBanner(C) { // 你现在怎样、下一场对谁
     const T = C.T, s = trnState(T, me.id), x = trnNext(T, me.id), vs = opp => `<div class="tqc-duel"><span>${avatar(me.id, 'lg')}<b>${esc(tqcName(me.id))}</b></span><i>VS</i><span>${opp ? avatar(opp, 'lg') : '<i class="tqc-q lg">?</i>'}<b>${opp ? esc(tqcName(opp)) : '还不知道'}</b></span></div>`;
     if (s === 'play') return `<section class="tqc-ban hot"><small>${trnName(T, x.m)}</small><h4>你正在打</h4>${vs(x.opp)}<button class="btn gold" data-tqcv="${x.m.id}">回我的桌</button></section>`;
@@ -263,7 +263,7 @@ ${boss ? '<div class="tqc-end"><button class="btn gold big" id="tqcAgain">再来
     const mm = tqcMy(C); if (mm) { const k = mm.id + ':' + C.tb[mm.id].seed; if (X.mine !== k) { X.mine = k; X.tab = 'table'; X.view = mm.id; } } // 我的场次开了：带我过去
     if (X.tab === 'table' && !C.tb[X.view]) X.tab = 'board';
     if (C.ph === 'draw') { tqStop(); const P0 = trnPlan(T.n, T.fmt), all = tqcDrawnN(performance.now()), ord = tqcOrder(T);
-      return { html: `<div class="cv tqc-page" id="tqcDraw"><div class="tqc-dh"><div class="cupi">🏆</div><h2>${meta.name}比赛</h2><p>${tqcFmtName(T.n, T.fmt)} · ${T.n} 个人</p><b id="tqcDrawT">${ord.length ? '抽签中…' : '对阵出来了！'}</b></div>${tqcSeats(P0, i => tqcSlot(T, i, !!T.own[T.seats[i]]))}</div>`, bind() { if (all) tqcDrawTick(C, performance.now()); } }; }
+      return { html: `<div class="cv tqc-page draw" id="tqcDraw"><div class="tqc-dh"><div class="cupi">🏆</div><h2>${meta.name}比赛</h2><p>${tqcFmtName(T.n, T.fmt)} · ${T.n} 个人</p><b id="tqcDrawT">${ord.length ? '抽签中…' : '对阵出来了！'}</b></div>${tqcSeats(P0, i => tqcSlot(T, i, !!T.own[T.seats[i]]))}</div>`, bind() { if (all) tqcDrawTick(C, performance.now()); } }; }
     if (X.tab === 'table') { const g = C.tb[X.view], s = tqSetup(g), sh = s.shown || g, m = trnM(T, X.view); let end = '';
       if (sh.ph === 'over' && sh.seed === g.seed) { const w = m.p[sh.win], done = m.ph === 'done', up = m.st === 'g' ? '小组赛 +1 胜' : m.st === 'q' ? '进四强！' : m.st === 's' ? '进决赛！' : '拿下冠军！', bo = trnBo(T, m) > 1, p = tqcPts(sh);
         end = `<div class="tqc-res"><small>${trnName(T, m)}</small>${avatar(w, 'lg')}<h3>${esc(tqcName(w))} ${done ? '赢了' : '赢这一局'}</h3><div class="sc">${bo ? `${m.fr[0]} : ${m.fr[1]}` : m.wo ? '对方弃权' : `${p[0]} : ${p[1]}`}</div><p>${tqText(sh, sh.msg)}</p><b>${done ? up : '下一局马上开始'}</b></div>`; }
@@ -332,7 +332,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 .tqc-tr.q i{color:var(--gc2)}.tqc-tr.q{background:color-mix(in srgb,var(--gc2) 11%,transparent)}.tqc-tr.me b{color:var(--gold2)}.tqc-tr+.tqc-tr{margin-top:2px}
 .tqc-fx{margin-top:8px;padding-top:7px;border-top:1px solid var(--hair)}
 .tqc-fx>div{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:center;height:22px;font-size:11.5px;color:var(--mute)}.tqc-fx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tqc-fx span:first-child{text-align:right}.tqc-fx b{text-align:center;font:700 11.5px var(--fb);color:var(--dim)}
-.tqc-fx .done b{color:var(--ink)}.tqc-fx .w{color:var(--gold2);font-weight:700}.tqc-fx .play b{color:#ff9d8f}.tqc-fx .play{cursor:pointer}
+.tqc-fx .x-done b{color:var(--ink)}.tqc-fx .w{color:var(--gold2);font-weight:700}.tqc-fx .x-play b{color:#ff9d8f}.tqc-fx .x-play{cursor:pointer}
 .tqc-tree{padding:4px 0 2px}
 .tqc-n{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
 .tqc-k{position:relative;display:flex;width:100%;margin-top:11px;padding-top:11px}
@@ -341,10 +341,10 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 .tqc-k>.tqc-n::before{content:'';position:absolute;top:-11px;height:11px;left:50%;border-left:1.5px solid rgba(217,180,106,.45)}
 .tqc-k>.tqc-n::after{content:'';position:absolute;top:-11px;border-top:1.5px solid rgba(217,180,106,.45);left:50%;right:0}.tqc-k>.tqc-n:last-child::after{left:0;right:50%}
 .tqc-bx{width:100%;max-width:178px;box-sizing:border-box;padding:6px 7px;border-radius:13px;border:1px solid var(--hair2);background:linear-gradient(180deg,#241c15,#15110e);box-shadow:0 6px 16px rgba(0,0,0,.3)}
-.tqc-bx.f{max-width:216px;padding:9px 11px;border-color:rgba(217,180,106,.65);background:radial-gradient(100% 120% at 50% 0,rgba(217,180,106,.26),transparent 80%),#1a140f}
-.tqc-bx.play{border-color:#d2675b;cursor:pointer}.tqc-bx.me{box-shadow:0 0 0 1.5px rgba(217,180,106,.6)}
-.tqc-bx h6{display:flex;justify-content:space-between;margin:0 0 3px;font:700 10.5px var(--fb);color:var(--gold);white-space:nowrap}.tqc-bx.f h6{font:900 14px var(--fd);color:var(--gold2);margin-bottom:5px}.tqc-bx h6 em{font-style:normal;color:#ff9d8f}
-.tqc-bx>div{display:flex;align-items:center;gap:4px;height:24px;font-size:12px}.tqc-bx.f>div{height:28px;font-size:14px}
+.tqc-bx.st-f{max-width:216px;padding:9px 11px;border-color:rgba(217,180,106,.65);background:radial-gradient(100% 120% at 50% 0,rgba(217,180,106,.26),transparent 80%),#1a140f}
+.tqc-bx.x-play{border-color:#d2675b;cursor:pointer}.tqc-bx.me{box-shadow:0 0 0 1.5px rgba(217,180,106,.6)}
+.tqc-bx h6{display:flex;justify-content:space-between;margin:0 0 3px;font:700 10.5px var(--fb);color:var(--gold);white-space:nowrap}.tqc-bx.st-f h6{font:900 14px var(--fd);color:var(--gold2);margin-bottom:5px}.tqc-bx h6 em{font-style:normal;color:#ff9d8f}
+.tqc-bx>div{display:flex;align-items:center;gap:4px;height:24px;font-size:12px}.tqc-bx.st-f>div{height:28px;font-size:14px}
 .tqc-bx>div span:not(.av){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.tqc-bx>div b{font:900 13px var(--fd);color:var(--mute)}
 .tqc-bx .w span:not(.av),.tqc-bx .w b{color:var(--gold2)}.tqc-bx .l{opacity:.5}.tqc-bx .tbd span{color:var(--dim)!important;font-weight:500!important;font-size:11px}
 .tqc-win{position:relative;overflow:hidden;text-align:center;padding:16px 12px 16px;border-radius:24px;border:1px solid rgba(217,180,106,.6);background:radial-gradient(90% 80% at 50% 34%,rgba(246,226,168,.34),rgba(217,180,106,.07) 60%,transparent),#17110c}
@@ -363,7 +363,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 .tqc-strip canvas{position:static!important;inset:auto;flex:none;width:62px!important;height:34px!important;border-radius:6px;pointer-events:none}
 .tqc-chip span{flex:1;min-width:0;display:block;font-size:11px;line-height:15px}.tqc-chip span b{display:flex;gap:4px;justify-content:space-between;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden}.tqc-chip span b.t{color:var(--ink)}.tqc-chip span b.t::before{content:'';flex:none;width:4px;height:4px;margin:5.5px 0 0 -1px;border-radius:50%;background:var(--gold2)}.tqc-chip span b i{margin-left:auto;font-style:normal;font-weight:800;color:var(--gold2)}.tqc-chip span b i small{font-weight:600;font-size:9.5px;color:var(--mute)}
 .tqc-chip em{position:absolute;left:5px;top:-1px;padding:0 5px;border-radius:0 0 6px 6px;background:var(--gold);color:#1a1408;font:800 9px/13px var(--fb)}
-.tqc-clk{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:58px;z-index:3;font:700 11px var(--fb);color:var(--mute);pointer-events:none}.tqc-clk:empty{display:none}
+.tqc-clk{position:absolute;left:50%;bottom:59px;transform:translateX(-50%);z-index:3;padding:1px 10px;border-radius:99px;background:rgba(10,8,6,.82);font:700 11px/16px var(--fb);color:var(--gold2);white-space:nowrap;pointer-events:none}.tqc-clk:empty{display:none}
 .tqc-off{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:5;display:none;padding:7px 14px;border-radius:99px;background:#3a1a14;border:1px solid #a5483c;color:#ffd0c8;font:700 13px var(--fb);white-space:nowrap}.tqc-off.on{display:block}
 .tqc-emo{display:none}
 #tqCv.cup:not(.play) .tq-tip,#tqCv.cup:not(.play) .tq-bar{display:none}
@@ -379,6 +379,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 @keyframes tqcRes{0%{transform:translate(-50%,-50%) scale(.75);opacity:0}}
 .tqc-res small{display:block;margin-bottom:9px;font:700 12px var(--fb);color:var(--gold)}.tqc-res .av{width:64px;height:64px;font-size:36px;box-shadow:0 0 0 3px var(--gold2),0 10px 24px rgba(0,0,0,.5)}
 .tqc-res h3{margin:9px 0 0;font:900 21px var(--fd);color:var(--gold2)}.tqc-res .sc{font:900 26px var(--fd);color:var(--ink)}.tqc-res p{margin:3px 0 9px;font-size:12px;line-height:1.45;color:var(--mute)}.tqc-res>b{display:inline-block;padding:5px 15px;border-radius:99px;background:var(--goldbg);color:#1d1508;font:800 13px var(--fb)}
+@media (orientation:portrait){.tqc-page.draw{display:flex;flex-direction:column;justify-content:safe center;gap:8px;padding-bottom:9vh}.tqc-page.draw .cupi{font-size:64px}.tqc-page.draw h2{font-size:32px}.tqc-page.draw .tqc-sl{height:52px;margin-bottom:8px}.tqc-page.draw .tqc-sl b{font-size:15px}.tqc-page.draw .tqc-gp,.tqc-page.draw .tqc-pr{padding:11px}.tqc-page.draw .tqc-bye{height:52px}}
 @media (orientation:landscape) and (max-height:560px){
 .tqc-page.board,.tqc-page.champ{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 16px;align-items:start}
 .tqc-page.board .tqc-tree,.tqc-page.champ .tqc-tree{max-width:560px;margin-left:auto;margin-right:auto}
@@ -388,7 +389,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 .tqc-strip{left:auto;right:calc(58px + env(safe-area-inset-right));top:48px;bottom:4px;height:auto;width:108px;flex-direction:column;padding:0;overflow-x:hidden;overflow-y:auto}
 .tqc-map{width:108px;height:30px}.tqc-map b{display:inline;font-size:14px;margin-right:4px}
 .tqc-chip{flex:none;width:108px;height:76px;flex-direction:column;gap:2px;padding:3px}.tqc-chip span{width:98px;flex:none;line-height:14px}.tqc-strip canvas{width:72px!important;height:39px!important}
-.tqc-clk{right:auto;left:calc(4px + env(safe-area-inset-left));bottom:auto;top:-1px;display:none}
+.tqc-clk{left:calc(29% - 30px);bottom:3px}
 .tqc-off{top:56px}
 #tqCv.cup:not(.play) .tqc-emo{left:calc(6px + env(safe-area-inset-left));right:auto;top:50px;bottom:6px;flex-direction:column;justify-content:center;gap:6px}.tqc-emo button{height:42px}
 .tqc-vs{gap:6px}.tqc-res{padding:9px 14px 11px;width:300px}.tqc-res small{margin-bottom:5px}.tqc-res .av{width:46px;height:46px;font-size:26px}.tqc-res h3{margin-top:5px;font-size:18px}.tqc-res .sc{font-size:21px}.tqc-res p{margin-bottom:6px}
