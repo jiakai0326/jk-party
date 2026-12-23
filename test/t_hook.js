@@ -227,6 +227,7 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   const t1 = await client('队长'); const tcode = (await t1.st()).code; const t2 = await client('队友', { room: tcode }); await t2.page.setViewportSize({ width: 844, height: 390 }); await sleep(700);
   await t1.ev(() => window.__party.lobby.pickGame('hook')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'mode', 'team')); await sleep(200); await t1.ev(() => window.__party.lobby.opt('hook', 'pure', true)); await until(() => t1.has('[data-opt="hook:pure:true"].on'), 8000, 60);
   console.log('pure duel setting: picked', await t1.has('[data-opt="hook:pure:true"].on'), '| map choice hidden', !(await t1.has('[data-opt="hook:map:plaza"]')));
+  for (const c of [t1, t2]) await X(c, () => { window.__party.x('GOU').PICK_T = 90; }); // 电脑忙的时候截图慢，选英雄不要自己过
   await t1.ev(() => window.__party.lobby.start()); await until(() => t2.has('.gou-pick .gou-cards'), 10000, 60); await sleep(600);
   st = await t1.st(); const u1 = await X(t1, () => window.__party.me.id), u2 = await X(t2, () => window.__party.me.id), TM = st.g.team || {}, side = n => st.g.ids.filter(id => TM[id] === n);
   const pk = await X(t2, () => { const p = document.querySelector('.gou-pick').getBoundingClientRect(); return { left: p.left / innerWidth, h: document.querySelector('.gou-cards').getBoundingClientRect().height }; }); await t2.shot('hook_land_pick');

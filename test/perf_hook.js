@@ -5,14 +5,16 @@ const { boot, client, sleep, done } = require('./lib');
   const TAG = process.argv[2] || '', LAND = process.argv[3] === 'land', V = LAND ? { width: 844, height: 390 } : { width: 390, height: 760 };
   await boot({ lat: 5 }); const c = await client('Jia'), cdp = await c.page.context().newCDPSession(c.page), until = async (f, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return; await sleep(60); } throw Error('setup too slow: ' + f); };
   await cdp.send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: 3, mobile: true });
+  const seed = n => c.ev(n => { let sd = n; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; }, n); // 人物、钩子、出生点都是随机的：一开始就固定
+  await c.ev(() => window.__party.lobby.setChar(window.__party.x('CHARS')[0]));
   await c.ev(() => window.__party.lobby.pickGame('hook')); await until(async () => (await c.st()).game === 'hook'); await sleep(300); await c.ev(() => window.__party.lobby.opt('hook', 'map', 'forest')); await until(() => c.has('[data-opt="hook:map:forest"].on'));
-  for (let i = 1; i <= 7; i++) { await c.ev(() => window.__party.lobby.bot()); await until(async () => (await c.st()).players.length === i + 1); }
-  await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; G.IT_FIRST = G.EG_FIRST = 1e9; window.__party.lobby.start(); }); await until(() => c.has('[data-gouhero="tie"]')); await sleep(300);
+  for (let i = 1; i <= 7; i++) { await seed(1000 + i * 77); await c.ev(() => window.__party.lobby.bot()); await until(async () => (await c.st()).players.length === i + 1); }
+  await seed(4242); await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; G.IT_FIRST = G.EG_FIRST = 1e9; window.__party.lobby.start(); }); await until(() => c.has('[data-gouhero="tie"]')); await sleep(300);
   await c.ev(() => window.__party.x('gouPickHero')('tie')); await until(async () => (await c.st()).g.ph === 'play'); await until(() => c.ev(() => window.__party.x('gouLive')() && !!window.__party.x('gou').r3)); await sleep(1500);
   await c.ev(() => { // 停掉自己的循环，换假时钟
-    const g = window.__party.x('gou'), real = performance.now.bind(performance); g.key; cancelAnimationFrame(g.raf); let vt = real(), sd = 7; performance.now = () => vt; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const g = window.__party.x('gou'), real = performance.now.bind(performance); g.key; cancelAnimationFrame(g.raf); let vt = 1e6, sd = 7; performance.now = () => vt; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const R = g.r3.renderer, rr = R.render.bind(R), frame = window.__party.x('gouFrame'), G = window.__party.x('gouG')(), P = window.__P = { ms: [], gl: [], calls: 0, tris: 0, n: 0 }; let glt = 0; R.render = (a, b) => { const s = real(); rr(a, b); glt = real() - s; P.calls += R.info.render.calls; P.tris += R.info.render.triangles; };
-    G.ids.forEach((id, i) => { const b = id === window.__party.me.id ? g.me : g.bots[id]; Object.assign(b, { x: 700 + Math.cos(i * 0.785) * 330, y: 550 + Math.sin(i * 0.785) * 330, hp: 100 }); });
+    G.ids.forEach((id, i) => { const b = id === window.__party.me.id ? g.me : g.bots[id]; Object.assign(b, { x: 700 + Math.cos(i * 0.785) * 330, y: 550 + Math.sin(i * 0.785) * 330, hp: 100, vx: 0, vy: 0, face: 0, think: 0, hcd: 1, pcd: 0.5, fcd: 2, ccd: 5, stun: 0, pull: null, wind: null, eat: null, inv: 0, spd: 0, sh: 0, shT: 0, cl: 0, hitT: 0, tgt: null }); }); g.hooks = []; g.fx = [];
     window.__run = n => { const g = window.__party.x('gou'); for (let i = 0; i < n; i++) { cancelAnimationFrame(g.raf); vt += 1000 / 60; const k = P.n++; g.joy = { x: Math.cos(k / 40), y: Math.sin(k / 53) }; g.me.hp = 100; for (const b of Object.values(g.bots)) b.hp = 100; const s = real(); frame(); P.ms.push(real() - s); P.gl.push(glt); } };
   });
   await c.ev(() => { window.__run(60); const P = window.__P; P.ms = []; P.gl = []; P.calls = P.tris = 0; }); // 先热身
@@ -24,5 +26,6 @@ const { boot, client, sleep, done } = require('./lib');
   { const hit = {}; pf.samples.forEach(x => (hit[x] = (hit[x] || 0) + 1)); const WANT = ['gouFrame', 'gouBots', 'gouHooks', 'gouSmooth', 'gouSend', 'bcast', 'gouDraw', 'gou3Draw', 'gouOverlay', 'gouHud', 'api.tick', 'R.render', 'updateMatrixWorld', 'chxSolve', 'renderBufferDirect', 'gouCollide'], inc = {}; // 每一块连里面一共花多少毫秒（一格）
     (function w(n, seen) { const k = n.callFrame.functionName, top = WANT.includes(k) && !seen.has(k), s2 = top ? new Set([...seen, k]) : seen; let v = hit[n.id] || 0; for (const c of n.children || []) v += w(id[c], s2); if (top) inc[k] = (inc[k] || 0) + v; return v; })(pf.nodes[0], new Set()); r.inc = Object.fromEntries(Object.entries(inc).sort((x, y) => y[1] - x[1]).map(([k, v]) => [k, +(v * 0.2 / 180).toFixed(2)])); }
   r.cpu = Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 18).map(([k, v]) => k + ' ' + (v / tot * 100).toFixed(1)).join(' | ');
+  r.sig = await c.ev(() => { const g = window.__party.x('gou'), st = window.__party.state(), id = st.g.ids; return id.map(i => { const b = i === window.__party.me.id ? g.me : g.bots[i]; return Math.round(b.x) + ',' + Math.round(b.y) + (st.g.hero[i] || 'tie')[0]; }).join(' '); }); // 比赛指纹：一样才是同一场
   console.log(TAG, LAND ? 'land' : 'port', JSON.stringify(r)); await c.shot('perf_' + TAG + (LAND ? '_land' : '')); console.log('ERRORS', await done([]));
 })().catch(e => { console.error('ERR', e); process.exit(1); });
