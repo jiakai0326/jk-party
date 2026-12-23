@@ -1,14 +1,14 @@
 // 🛋️ 搬家总动员：不开浏览器的模拟（真的跑 src/g_move.js 的规则、物理、网络）。node test/t_movers_sim.js [快：只跑一半人数]
-// 1 每件东西都搬得出去  2 每一关 1 / 2 / 4 / 6 个人都搬得完，一个人玩不送网络  3 三部手机隔着 200–350 毫秒也搬得完、画面不会跳
-// 4 六部手机  5 房主走了接着玩  6 中途进来的人下一关加入  7 规则：一个人搬重的很慢、两个人拉反方向会手滑、摔坏只扣星星、投票  8 真人带路，电脑配合
+// 1 每件东西都搬得出去  2 每一关 1 / 2 / 4 / 6 / 8 个人都搬得完，一个人玩不送网络  3 三部手机隔着 200–350 毫秒也搬得完、画面不会跳
+// 4 六部、八部手机  5 房主走了接着玩  6 中途进来的人下一关加入  7 规则：一个人搬重的很慢、两个人拉反方向会手滑、摔坏只扣星星、投票  8 真人带路，电脑配合
 const { start } = require('./mvr_sim.js'); const quick = process.argv.includes('quick');
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 const run = (r, max, stop) => { let t = 0; while (t < max && r.g().ph === 'play' && !(stop && stop(t))) { r.net.tick(); t += 1 / 60; } return t; }, left = h => h.it.filter(o => o.st !== 4).map(o => o.k).join(',');
 const q = (a, p) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) * p)] : 0; };
 
 for (let lv = 1; lv <= 8; lv++) { // 1 + 2
-  const bad = [], ts = []; let sent = 0; for (const n of quick ? [1, 3] : [1, 2, 4, 6]) { const r = start({ lv, humans: 1, bots: n - 1 }), h = r.cs[0].mvr(); run(r, 420); const R = r.g().res[lv - 1]; sent += r.net.sent; ts.push(R ? R.t + 's/坏' + R.br : '没做完'); if (!R || !R.all) bad.push(n + ' 人剩 ' + left(h)); }
-  say(`第 ${lv} 关 ${quick ? '1 / 3' : '1 / 2 / 4 / 6'} 个人都在时间内搬完，没有送网络`, !bad.length && sent === 0, ts.join('  ') + ' ' + bad.join(';') + (sent ? ' sent ' + sent : ''));
+  const bad = [], ts = []; let sent = 0; for (const n of quick ? [1, 3] : [1, 2, 4, 6, 8]) { const r = start({ lv, humans: 1, bots: n - 1 }), h = r.cs[0].mvr(); run(r, 420); const R = r.g().res[lv - 1]; sent += r.net.sent; ts.push(R ? R.t + 's/坏' + R.br : '没做完'); if (!R || !R.all) bad.push(n + ' 人剩 ' + left(h)); }
+  say(`第 ${lv} 关 ${quick ? '1 / 3' : '1 / 2 / 4 / 6 / 8'} 个人都在时间内搬完，没有送网络`, !bad.length && sent === 0, ts.join('  ') + ' ' + bad.join(';') + (sent ? ' sent ' + sent : ''));
 }
 for (const lat of quick ? [300] : [200, 350]) for (const lv of quick ? [2, 6] : [1, 2, 3, 4, 5, 6, 7, 8]) { // 3
   const r = start({ lv, humans: 3, bots: 0, lat, gap: 90, jit: lat * 0.3 }), hs = r.cs.map(c => c.mvr()), prev = {}, J = [], E = []; const A = hs[0]; let t = 0;
@@ -16,6 +16,7 @@ for (const lat of quick ? [300] : [200, 350]) for (const lv of quick ? [2, 6] : 
   const R = r.g().res[lv - 1]; say(`延迟 ${lat} 毫秒，3 部手机，第 ${lv} 关搬完，画面不会跳`, !!R && R.all === 1 && q(J, 0.99) < 7, R ? `${R.t}s 坏${R.br} 画面速度 p99=${q(J, 0.99).toFixed(1)} max=${q(J, 1).toFixed(1)} 米/秒，跟房主差 p50=${q(E, 0.5).toFixed(2)}` : '剩 ' + left(A));
 }
 { const r = start({ lv: 5, humans: 6, bots: 0, lat: 250, gap: 260, jit: 60 }); run(r, 420); const R = r.g().res[4]; say('六部手机、延迟 250 毫秒、每人一秒 4 包，第 5 关搬完', !!R && R.all === 1, R ? R.t + 's' : left(r.cs[0].mvr())); } // 4
+for (const lv of quick ? [2] : [2, 6, 8]) { const r = start({ lv, humans: 8, bots: 0, lat: 250, gap: 330, jit: 60 }), h = r.cs[0].mvr(), ids = r.g().ids, P = ids.map(id => h.p[id]); let near = 9; P.forEach((a, i) => P.slice(i + 1).forEach(b => { near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z)); })); run(r, 420); const R = r.g().res[lv - 1]; say(`八部手机、延迟 250 毫秒、每人一秒 3 包，第 ${lv} 关搬完，开始时不叠在一起`, ids.length === 8 && near > 0.6 && !!R && R.all === 1, (R ? R.t + 's 坏' + R.br : '剩 ' + left(h)) + ' 最近 ' + near.toFixed(2)); }
 { // 5 房主抬着东西的时候走掉
   const r = start({ lv: 2, humans: 3, bots: 0, lat: 250, gap: 90, jit: 60 }), h2 = r.cs[1].mvr(); run(r, 60, () => { const h = r.cs[0].mvr(), i = h.cl.p1.i; return h.t > 4 && i >= 0 && r.cs[0].x('MVR_K')[h.it[i].k].big && h.it[i].by.length > 1; }); const ld = h2.it.filter(o => o.st === 4).length; r.cs[0].off = true; r.net.setOnline(); r.net.at(1500, () => { r.net.truth.hostId = 'p2'; r.net.push(); }); run(r, 420); const R = r.g().res[1]; say('房主抬到一半走了：新房主接着算，搬完', !!R && R.all === 1, R ? `走的时候 ${ld} 件，最后 ${R.ld}/${R.tot} ${R.t}s` : '剩 ' + left(h2)); }
 { // 6 中途进来的人

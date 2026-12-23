@@ -1,5 +1,5 @@
   // ═════════ 🛋️ 搬家总动员（2026-12-23 加）═════════
-  // 1–6 个人合作搬家（不够电脑队友补）：时间到之前把一间屋子的东西全部搬上车。斜斜从上面看的 3D。
+  // 1–8 个人合作搬家（不够电脑队友补）：时间到之前把一间屋子的东西全部搬上车。斜斜从上面看的 3D。
   //  · 小东西：一个人抱着走、可以丢（按住 = 丢远一点）；队友空手站在落点附近会自动接住。
   //  · 大东西（沙发、床、冰箱、钢琴…）：两个人（钢琴三个人）各抓一头一起走。每个人推自己那一头，方向不一样就会转、会晃；拉太久反方向 = 手滑。
   //    一个人也搬得动，只是很慢（拖着走，会自己转向走的方向），所以 1 个人、单数的人都玩得完。
@@ -398,7 +398,7 @@
   function mvrMutNext(st, skip) { // 下一关（skip = 跳过）
     const g = st.g; g.res = g.res || []; if (skip) g.res[g.lv] = { t: 0, ld: 0, tot: 0, br: 0, s: [0, 0, 0], skip: 1 }; g.vote = {}; g.rn = 0;
     if (g.lv >= MVR_LV.length - 1) { g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)), sm = g.res.reduce((a, r) => a + mvrStars(r), 0); if (sm > 0 && hum.length) awardTeam(st, hum, sm >= 15 ? 3 : 2); return; }
-    g.lv++; g.ph = 'play'; const hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 6), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
+    g.lv++; g.ph = 'play'; const hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
     while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); g.ids = ids.length ? ids : g.ids; g.n = g.ids.length; // 中途进来的人：下一关加入（电脑让位）；走掉的人拿掉
   }
   function mvrMutAgain(st) { const g = st.g; g.vote = {}; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
@@ -567,7 +567,7 @@
     L.sp[2] = mvrFloor(h, L.sp[0], L.sp[1]); h.mv.p = 0;
     L.items.forEach((o, i) => { h.it.push({ k: o.k, x: o.x, z: o.z, y: mvrFloor(h, o.x, o.z), a: o.a, st: 0, vx: 0, vz: 0, vy: 0, w: 0, by: [], ox: 0, oz: 0, oy: 0, oa: 0, dm: 0, d0: 0, s0: 0, ch: -9, ft: 0 }); if (o.k === 'cat') h.ci = i; if (o.k === 'gramps') h.gi = i; });
     if (h.ci >= 0) { h.ct.j = h.it.findIndex(o => o.k === 'sofa'); const c = h.it[h.ci], o = h.it[h.ct.j]; c.x = o.x; c.z = o.z; c.y = o.y + 0.45; }
-    G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
+    G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 6 ? 0.95 : G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
     h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (h.r3) mvr3Level();
   }
   function mvrFrame() {
@@ -671,7 +671,7 @@
   const mvrTop = (g, k) => { const e = g.ids.map(id => [id, ((g.stat || {})[id] || {})[k] || 0]).sort((a, b) => b[1] - a[1])[0]; return e && e[1] > 0 ? e : null; };
   const mvrBest = () => store.get('mvrBest', {}) || {};
   GAMES.movers = {
-    icon: '🛋️', name: '搬家总动员', sub: '一起把整间屋子搬上车：大的两个人抬，转角慢慢来', tags: ['合作', '动作'], color: '#e8743b', min: 1, max: 6, chips: false, full: true,
+    icon: '🛋️', name: '搬家总动员', sub: '一起把整间屋子搬上车：大的两个人抬，转角慢慢来', tags: ['合作', '动作'], color: '#e8743b', min: 1, max: 8, chips: false, full: true,
     how: '大家一队，时间到之前把屋子里的东西全部搬上车，一共 8 关，每关 2–3 分钟。左边摇杆走路，✊ 抓 / 放。小东西一个人抱着走，还可以 🎯 丢（按住 = 丢远一点），队友空手站在那里就会自动接住。大东西（沙发、床、冰箱、钢琴）要两三个人各抓一头，一起往同一边走：方向不一样就会转、会撞墙，反方向拉太久会手滑。一个人也拖得动，只是很慢。东西一进车厢会自动排好，先放重的再放易碎的。喊「左！右！慢！放手！帮我！」会冒泡泡，电脑队友也听得懂。每关 3 颗星：全部搬完、够快、没弄坏太多；弄坏东西不会输，只是少星星。一个人玩有电脑队友，它们会跟着你的方向抬，不用网络。电脑键盘：WASD 走，空格抓 / 放，按住 J 丢，1–5 喊话。',
     defaults: { lv: 1, fill: 3 },
     settings(V) {
@@ -679,7 +679,7 @@
       return `<label>电脑队友补到几个人</label><div class="seg">${[[1, '不补'], [2, '2 人'], [3, '3 人'], [4, '4 人']].map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-opt="movers:fill:${k}">${t}</button>`).join('')}</div><label>从第几关开始</label><div class="seg mvr-lvs">${MVR_LV.map((l, j) => `<button class="${lv === j + 1 ? 'on' : ''}" data-opt="movers:lv:${j + 1}">${j + 1}<small>${B[j] ? '⭐'.repeat(B[j]) : '—'}</small></button>`).join('')}</div><p class="hint">第 ${lv} 关：${MVR_LV[lv - 1].n}。${MVR_LV[lv - 1].goal}。第一次玩从第 1 关开始。</p>`;
     },
     start(st, ids) {
-      ids = ids.slice(0, 6); const o = gopt(st, 'movers'), fill = [1, 2, 3, 4].includes(+o.fill) ? +o.fill : 3; let k = 0;
+      ids = ids.slice(0, 8); const o = gopt(st, 'movers'), fill = [1, 2, 3, 4].includes(+o.fill) ? +o.fill : 3; let k = 0;
       const used = new Set(st.players.map(p => p.name)), bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); used.add('电脑 ' + k); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; };
       while (ids.length < fill) ids.push(bot());
       return { ids, n: ids.length, fill, seed: Math.floor(Math.random() * 1e9), lv: clamp((+o.lv || 1) - 1, 0, MVR_LV.length - 1), rn: 0, ph: 'play', res: [], stat: {}, vote: {}, t0: Date.now() };
