@@ -1,8 +1,9 @@
 // 🏆 8 球 / 斯诺克的比赛（2026-12-23 加，src/cup.js + src/g_poolcup.js）。规则本身在 t_trn.js；这里是真的画面 + 几台手机。
 //   A 一个人 + 7 个电脑：设定、抽签动画、赛程页、别桌、直 / 横屏按钮不挡字、重开网页接着打、打到冠军、不用网络
 //   B 四台手机 + 2 个电脑：自己选位置（房主可以搬人）、几桌同时、只有自己那桌打得到、看别桌、轮到我带我回去、每台手机一样、每秒几条网络、有人走掉算弃权、中途重开、房主走掉照样继续、大家看到同一个冠军
-//   只跑一段：node test/t_poolcup.js A（或 B）
-const L = require('./lib'), { boot, client, done, sleep } = L; const ONLY = process.argv[2] || 'AB';
+//   C 一个人 + 4 个电脑打斯诺克直接淘汰：轮空、轮到我时直 / 横屏按钮不挡、真的用手拉力度出杆、超过时间算犯规、打到冠军
+//   只跑一段：node test/t_poolcup.js A（或 B、C）
+const L = require('./lib'), { boot, client, done, sleep } = L; const ONLY = process.argv[2] || 'ABC';
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
 const X = (c, f, a) => c.page.evaluate(f, a), until = async (f, ms = 20000, gap = 150) => { const t = Date.now(); for (;;) { let v = null; try { v = await f(); } catch {} if (v) return v; if (Date.now() - t > ms) return null; await sleep(gap); } };
 const meId = c => X(c, () => window.__party.me.id);
@@ -68,6 +69,9 @@ async function go(c, key, o) { await X(c, ([key, o]) => window.__party.save(st =
     // 网络：正常速度 20 秒，算每秒几条（一次广播 / 一次存 = 每个在线的人都算一条）
     let msg = 0; for (const x of all) x.page.on('request', r => { if (r.method() !== 'POST') return; const u = r.url(), p = r.postData() || ''; if (/\/bc$/.test(u) || (/\/db$/.test(u) && /"op":"update"/.test(p) && /ndg_rooms/.test(p))) msg += all.length + (/\/bc$/.test(u) ? 0 : 1); }); for (const x of all) await X(x, () => { const t = window.__party.x('tq'); if (t) t.auto = true; window.__tqAuto = true; });
     const s0 = Object.values((await G(a)).tb).reduce((s, t) => s + t.n, 0); await sleep(20000); const s1 = Object.values((await G(a)).tb).reduce((s, t) => s + t.n, 0), rate = msg / 20; say('network at normal speed stays well under 70 messages a second', rate < 40 && s1 > s0, `${rate.toFixed(1)} per second, ${s1 - s0} shots`);
+    // 大家一直拖着瞄准（最多讯息的情况）：每桌出杆的人不停转方向
+    for (const x of all) await X(x, () => { window.__tqAuto = false; const t = window.__party.x('tq'); if (t) t.auto = false; window.__wig = setInterval(() => { const t = window.__party.x('tq'); if (t && window.__party.x('tqMine')()) window.__party.x('tqSetAng')((t.ang || 0) + 0.02); }, 40); });
+    const mine2 = await until(async () => (await Promise.all(all.map(x => X(x, () => window.__party.x('tqMine')())))).filter(Boolean).length || null, 25000); msg = 0; await sleep(10000); say('people aiming non-stop: still under 70 messages a second', mine2 >= 1 && msg > 0 && msg / 10 < 70, `${(msg / 10).toFixed(1)} per second, ${mine2} aiming`); for (const x of all) await X(x, () => clearInterval(window.__wig));
     // 每台手机的球都一样
     for (const x of all) { await tim(x, TF); await fast(x, true); } await sleep(5000); const qs = await Promise.all(all.map(Q)); say('all phones: every replay matched, no errors', qs.every(q => q && !q.err && (!q.tq || (q.tq.diff === 0 && !q.tq.err))), qs.map(q => q && q.tq ? `${q.tab}/${q.view} rep${q.tq.rep} diff${q.tq.diff}` : q && q.tab).join(' | '));
     // 中途重开
@@ -79,6 +83,19 @@ async function go(c, key, o) { await X(c, ([key, o]) => window.__party.save(st =
     if (g && g.ph !== 'over') { const n0 = g.T.fin.length; await a.page.close(); g = await until(async () => { const g = await G(b); return g.ph === 'over' ? g : null; }, 400000, 300); say('host leaves too: somebody else keeps it going to the end', !!g && g.T.fin.length > n0, g && g.T.ms.map(m => m.id + (m.wo ? 'w' : '') + m.fr.join('')).join(' ')); }
     await until(async () => (await b.has('.tqc-win')) && (await c.has('.tqc-win')), 12000); const w2 = await Promise.all([b, c].map(x => X(x, () => (document.querySelector('.tqc-win h2') || {}).textContent))); say('both phones show the same champion', !!w2[0] && w2[0] === w2[1], w2.join('/')); await b.shot('cup_champion_phones');
     say('the acting host gets the buttons', (await b.has('#tqcAgain')) !== (await c.has('#tqcAgain'))); st = await b.st(); say('results recorded once', !!st.res && Object.keys(st.res.rank).length === 4 && new Set(Object.values(st.res.rank)).size >= 2, JSON.stringify(st.res && st.res.rank));
+  }
+  if (ONLY.includes('C')) {
+    console.log('── 斯诺克直接淘汰 5 个人 ──'); const s = await client('小美'); cs.push(s); const id = await meId(s); await tim(s, T0);
+    await X(s, () => window.__party.save(st => { const add = i => st.players.push({ id: 'bott' + i, name: '电脑 ' + i, chips: 100, bot: true }); [1, 2, 3, 4].forEach(add); })); await sleep(400);
+    await go(s, 'snooker', { mode: 'cup', fill: 0, fmt: 'ko', lv: 0, ctm: 20, fin: 3 }); await X(s, () => window.__party.lobby.start()); await sleep(1500); let g = await G(s); say('5 people straight knockout: quarter-finals with three byes', g.cup && g.ids.length === 5 && !g.T.gr && g.T.ms.filter(m => m.bye).length === 3, g.T.ms.map(m => m.id + (m.bye ? '轮空' : '')).join(' ')); await s.shot('cup_draw_ko');
+    await until(async () => (await G(s)).ph === 'play', 10000); await sleep(900); await X(s, () => { const q = window.__party.x('tqc'); q.tab = 'board'; window.__party.x('render')(true); }); await sleep(400); say('knockout board fits', await wide(s)); await s.shot('cup_board_ko');
+    const mine = () => X(s, () => !!document.querySelector('#tqCv.mine')); await fast(s, false); const got = await until(async () => { if (await mine()) return 1; await X(s, () => { const q = window.__party.x('tqc'), g = window.__party.state().g; if (q && !g.T.ms.some(m => m.ph === 'play' && m.p.includes(window.__party.me.id))) for (const m of g.T.ms) if (m.ph === 'play') q.skip[m.id] = q.skip[m.id] || 1; }); return null; }, 90000); say('my turn comes and my phone is on my table', !!got);
+    await sleep(2600); await layoutOk(s, 'my turn 390x760'); await s.shot('cup_myturn_portrait'); await s.page.setViewportSize({ width: 844, height: 390 }); await sleep(500); await layoutOk(s, 'my turn 844x390'); await s.shot('cup_myturn_landscape'); await s.page.setViewportSize({ width: 390, height: 760 }); await sleep(500);
+    const cur = async () => { const q = await Q(s), g = await G(s); return { mid: q.view, n: g.tb[q.view].n, seed: g.tb[q.view].seed, fl: g.tb[q.view].fl, by: g.tb[q.view].shot && g.tb[q.view].shot.by }; };
+    if (!(await mine())) await until(mine, 60000); const c0 = await cur(), bx = await s.page.locator('#tqPow').boundingBox(); await s.page.mouse.move(bx.x + bx.width / 2, bx.y + 60); await s.page.mouse.down(); for (let i = 1; i <= 8; i++) await s.page.mouse.move(bx.x + bx.width / 2, bx.y + 60 + i * 25); await s.page.mouse.up(); const c1 = await until(async () => { const c = await cur(); return c.n > c0.n ? c : null; }, 5000); say('pull the power bar by hand: the shot is played on my table', !!c1 && c1.mid === c0.mid && c1.by === id, JSON.stringify(c1));
+    if (await until(mine, 90000)) { const d0 = await cur(); const d1 = await until(async () => { const c = await cur(); return c.n > d0.n || c.seed !== d0.seed ? c : null; }, 32000); say('waiting too long: the turn is taken away', !!d1 && d1.by !== id, JSON.stringify(d1)); }
+    await tim(s, TF); await fast(s, true); g = await until(async () => { const g = await G(s); return g.ph === 'over' ? g : null; }, 300000, 300); say('snooker knockout plays to a champion', !!g, g && g.T.ms.map(m => m.id + m.fr.join('')).join(' ')); await until(() => s.has('.tqc-win'), 8000); await sleep(2500);
+    say('the champion is in the middle of the card', await X(s, () => { const a = document.querySelector('.tqc-win .av').getBoundingClientRect(), b = document.querySelector('.tqc-win').getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 3; })); await s.shot('cup_champion_ko'); await s.page.setViewportSize({ width: 844, height: 390 }); await sleep(500); await s.shot('cup_champion_ko_landscape'); say('no errors inside', !(await Q(s)).err);
   }
   const errs = await done(cs); console.log(fails ? fails + ' FAIL' : 'ALL PASS'); console.log('ERRORS', JSON.stringify(errs)); process.exit(fails || errs.length ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed', e && e.stack || e); process.exit(1); });
