@@ -25,7 +25,7 @@ const same = (a, b) => { const B = new Set(b.pts), i = a.pts.filter(k => B.has(k
 const dirs = async c => { // 键盘四个方向：人在画面上真的往那边走；拖瞄准线：线在画面上指着手指那边
   const at = await X(c, () => { const col = window.__party.x('gouCollide'); for (let y = 480; y < 900; y += 20) for (let x = 500; x <= 900; x += 20) { let ok = true; for (let i = -80; ok && i <= 80; i += 10) for (const [px, py] of [[x + i, y], [x, y + i]]) { const b = { x: px, y: py }; col(b); if (b.x !== px || b.y !== py) { ok = false; break; } } if (ok) return { x, y }; } return null; }); // 四面都没石头的地方
   const out = []; for (const [k, sx, sy] of [['d', 1, 0], ['s', 0, 1], ['a', -1, 0], ['w', 0, -1]]) {
-    await X(c, at => Object.assign(window.__party.x('gou').me, { ...at, inv: 9, stun: 0, pull: null, wind: null, eat: null, hp: 100 }), at); await sleep(60); const a = await me(c); await c.page.keyboard.down(k); await sleep(180); await c.page.keyboard.up(k); const b = await me(c);
+    await X(c, at => Object.assign(window.__party.x('gou').me, { ...at, inv: 9, stun: 0, pull: null, wind: null, eat: null, hp: 100 }), at); await sleep(60); const a = await me(c); await c.page.keyboard.down(k); const b = await until(async () => { const v = await me(c); return Math.hypot(v.x - a.x, v.y - a.y) > 25 && v; }, 4000, 25) || await me(c); await c.page.keyboard.up(k); await sleep(60);
     const v = await X(c, ([a, b]) => { const g = window.__party.x('gou'), p = g.P(a.x, a.y, 0), q = g.P(b.x, b.y, 0); return { x: q.x - p.x, y: q.y - p.y }; }, [a, b]); out.push(v.x * sx + v.y * sy > 3 && Math.abs(v.x * sy + v.y * sx) < Math.abs(v.x * sx + v.y * sy) * 0.35); }
   await X(c, () => { const m = window.__party.x('gou').me; m.hcd = 0; m.stun = 0; }); const hb = await c.page.locator('#gouH').boundingBox(), cx = hb.x + hb.width / 2, cy = hb.y + hb.height / 2; await c.page.mouse.move(cx, cy); await c.page.mouse.down(); await c.page.mouse.move(cx - 60, cy, { steps: 4 }); await sleep(80);
   const aim = await X(c, () => { const g = window.__party.x('gou'); if (!g.aim) return null; const m = g.me, p = g.P(m.x, m.y, 0), q = g.P(m.x + Math.cos(g.aim.a) * 100, m.y + Math.sin(g.aim.a) * 100, 0); return q.x < p.x - 20 && Math.abs(q.y - p.y) < 12; }); await c.page.mouse.up(); await sleep(60); return { keys: out.every(Boolean), out, aim };
@@ -85,13 +85,14 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   console.log('hook hold: aiming', ok, k0.aim != null, '| spins by itself', k1.aim - k0.aim > 1, (k1.aim - k0.aim).toFixed(2), 'rad / 0.4s', '| no hook flying yet', k1.hooks === 0);
   await h.shot('hook_aim');
   await X(h, () => window.__party.x('gouAimDrag')(0)); await sleep(60); const k2 = await me(h); console.log('drag sets direction', Math.abs(k2.aim) < 0.01);
+  await X(h, id => { window.__st = 0; const t0 = Date.now(), t = setInterval(() => { const p = window.__party.x('gou').pos[id]; if (p && p.s === 1) window.__st = 1; if (window.__st || Date.now() - t0 > 15000) clearInterval(t); }, 8); }, ia); // 房主那边看到他晕：在页面里一直看，电脑卡也不会看漏
   const wd = await X(h, () => new Promise(r => { const g = window.__party.x('gou'), ok = window.__party.x('gouFire')(), t0 = performance.now(), n0 = g.hooks.length; const f = () => { if (g.hooks.length > n0) r({ ok, n0, ms: Math.round(performance.now() - t0) }); else if (performance.now() - t0 > 2000) r({ ok, n0, ms: -1 }); else requestAnimationFrame(f); }; f(); }));
   const k3 = await me(h);
   console.log('release: wind-up first (no hook at once)', wd.ok && wd.n0 === 0, '| then the hook flies', wd.ms >= 180, wd.ms, 'ms', '| aim cleared', k3.aim === null, 'cooldown', k3.hcd > 3);
   await sleep(60); await h.shot('hook_fly'); let a1 = await me(a); for (let i = 0; i < 20 && !(a1.pull || a1.stun > 0); i++) { await sleep(25); a1 = await me(a); } await sleep(450); const a2 = await me(a);
   console.log('hooked guest: being pulled / stunned', a1.pull || a1.stun > 0, '| pulled next to me', a2.x < 230 && Math.abs(a2.y - 550) < 30, Math.round(a2.x), '| stunned', a2.stun > 0.5, '| hook is the big damage: hp -35', a2.hp === 55, a2.hp);
   await a.shot('hook_stunned');
-  const hs = await seen(h, ia); console.log('host sees guest pulled in', !!hs && hs.x < 240, hs && Math.round(hs.x), 'stun flag', hs && hs.s === 1);
+  const hs = await seen(h, ia); console.log('host sees guest pulled in', !!hs && hs.x < 240, hs && Math.round(hs.x), 'stun flag', await X(h, () => window.__st === 1));
   // 被晕的人不能动、不能出招（测试机慢：晕的时间拉长一点，才来得及测）
   await X(a, () => { window.__party.x('gou').me.stun = 2.5; });
   await a.page.keyboard.down('s'); await sleep(250); await a.page.keyboard.up('s'); const a3 = await me(a); await X(a, () => { window.__party.x('gou').hitQ = 1; }); await sleep(80); const a4 = await me(a);
@@ -149,11 +150,12 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   console.log('edge ✨: hooking it gives the cleanse key', !!c1, '| button shows', await X(h, () => document.querySelector('#gouC').style.display !== 'none'));
   await h.shot('hook_cleanse_key');
   await place(h, 150, 550); await place(a, 470, 550); await sleep(500); await X(h, () => { window.__party.x('gou').me.stun = 3; });
+  await X(h, () => { let last = 0; window.__blk = 0; const t = setInterval(() => { const c = window.__party.x('gou').me.cl || 0; if (!c && last) { window.__blk = last > 0.15 ? 'hook' : 'time'; clearInterval(t); } last = c; }, 8); }); // 净化是被钩子用掉的，还是时间到
   const cbx = await h.page.locator('#gouC').boundingBox(); await h.page.mouse.click(cbx.x + cbx.width / 2, cbx.y + cbx.height / 2);
   await X(a, () => { window.__party.x('gouAimStart')('test'); window.__party.x('gouAimDrag')(Math.PI); window.__party.x('gouFire')(); }); const c2 = await me(h);
   console.log('cleanse: stun gone', c2.stun === 0, '| immune', c2.cl > 0, '| cooldown 20s', c2.ccd > 18, c2.ccd && c2.ccd.toFixed(1));
-  await sleep(1300); const c3 = await me(h);
-  console.log('cleanse: guest hook blocked (no damage, not pulled)', c3.hp === 100 && Math.abs(c3.x - 150) < 5 && !c3.pull, c3.hp, Math.round(c3.x), '| immunity used up', c3.cl === 0);
+  await until(() => X(h, () => window.__blk || null), 6000, 40); await sleep(250); const c3 = await me(h), blk = await X(h, () => window.__blk);
+  console.log('cleanse: guest hook blocked (no damage, not pulled)', c3.hp === 100 && Math.abs(c3.x - 150) < 5 && !c3.pull, c3.hp, Math.round(c3.x), '| immunity used up', c3.cl === 0 && blk === 'hook');
   await X(h, () => window.__party.x('gouCleanse')()); const c4 = await me(h); console.log('cleanse again during cooldown does nothing', c4.cl === 0);
   // 8) 草丛：躲进去，远一点的敌人看不到；走近（110 以内）就看到；出手会现身
   await sleep(1500); await place(a, 250, 550); await place(h, 900, 200); await sleep(700);
@@ -193,8 +195,9 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   await X(s, b => { const g = window.__party.x('gou'); Object.assign(g.bots[b], { x: 1100, y: 250, stun: 9, think: 9, pull: null }); Object.assign(g.me, { x: 330, y: 960, inv: 0 }); window.__party.x('save')(st => { st.g.items = [['heal', 430, 960], ['shield', 330, 870], ['speed', 440, 880], ['cleanse', 60, 870]].map(([ty, x, y], i) => ({ i: 90 + i, ty, x, y })); }); }, bot);
   await sleep(700); await s.shot('hook_items3d'); await X(s, () => window.__party.x('save')(st => { st.g.items = []; }));
   await X(s, b => { const g = window.__party.x('gou'), p = g.bots[b]; Object.assign(p, { x: 470, y: 550, inv: 0, stun: 0, pull: null, think: 9, tgt: null }); Object.assign(g.me, { x: 150, y: 550, inv: 0, hcd: 0 }); }, bot);
+  await X(s, b => { window.__bh = new Promise(ok => { const t0 = Date.now(), t = setInterval(() => { const p = window.__party.x('gou').bots[b]; if ((p.hp < 100 && !p.pull) || Date.now() - t0 > 9000) { clearInterval(t); ok({ x: p.x, stun: p.stun, hp: p.hp }); } }, 8); }); }, bot); // 出手前就开始看：拉到的那一刻记下来，电脑卡也不会看漏
   await X(s, () => { window.__party.x('gouAimStart')('test'); window.__party.x('gouAimDrag')(0); window.__party.x('gouFire')(); }); await sleep(340); await s.shot('hook_fly3d');
-  let bh; for (let i = 0; i < 25; i++) { await sleep(100); bh = await X(s, b => { const p = window.__party.x('gou').bots[b]; return { x: p.x, stun: p.stun, hp: p.hp, pull: !!p.pull }; }, bot); if (bh.hp < 100 && !bh.pull) break; }
+  const bh = await X(s, () => window.__bh);
   console.log('hook the bot: pulled + stunned + hp 65', bh.x < 240 && bh.stun > 0.3 && bh.hp === 65, Math.round(bh.x), bh.hp);
   await s.shot('hook_solo');
   await X(s, b => { const g = window.__party.x('gou'), p = g.bots[b]; Object.assign(p, { x: g.me.x + 50, y: g.me.y, stun: 0, pull: null, think: 0 }); Object.assign(g.me, { inv: 0, hp: 100 }); }, bot);
