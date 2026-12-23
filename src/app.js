@@ -9021,7 +9021,7 @@
       return;
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
-    if (inGame) { ui.gs = null; ui.iv = false; }
+    if (inGame) { ui.gs = null; ui.iv = false; } else cmPre(V.game);
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {

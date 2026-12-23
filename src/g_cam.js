@@ -209,7 +209,7 @@
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
-  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
+  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来；2D 的游戏也一样）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
   const GFX = { rs: [], fresh: [], in: 0, run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上；fresh = 刚放进画面的东西；in = 现在在一格的循环里
@@ -217,11 +217,11 @@
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
   function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
-    if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    if (GFX.raf || !window.requestAnimationFrame) return; GFX.raf = window.requestAnimationFrame.bind(window); GFX.caf = window.cancelAnimationFrame.bind(window); const raf = f => GFX.raf(f), caf = i => GFX.caf(i), map = new Map(); let seq = 0;
     const wait = () => (gfxHalf() ? 29 : GFX.fast > 40 ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
     const run = (cb, t) => { GFX.in++; try { cb(t); } finally { GFX.in--; } };
     window.requestAnimationFrame = cb => {
-      if (!GFX.rs.length || !gfxOn()) return raf(t => run(cb, t));
+      if (!gfxOn()) return raf(t => run(cb, t));
       const id = -(++seq), go = t => {
         if (t !== GFX.last) { const d = t - GFX.last; GFX.last = t; GFX.fast = d > 0 && d < 10.5 ? Math.min(60, GFX.fast + 1) : Math.max(0, GFX.fast - 2); }
         const d = t - GFX.run; if (d === 0 || d >= wait() || d < 0) { GFX.run = t; map.delete(id); run(cb, t); } else { GFX.skip++; map.set(id, raf(go)); }
@@ -288,6 +288,8 @@
     };
     return true;
   }
+  const GFX_3D = new Set(['cam', 'hao', 'bow', 'hook', 'snipe', 'horde', 'kart', 'rush', 'hide', 'movers']); // 房主一选到这些游戏，每台手机在大厅就先把 3D 工具载好、跑好：开始那一下不用等
+  function cmPre(k) { if (GFX_3D.has(k) && !cm3Load && !window.THREE && !window.__jkTest) setTimeout(cmLoad3, 600); }
   function cmLoad3() {
     if (window.THREE) return Promise.resolve(cm3Free());
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });

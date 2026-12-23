@@ -7,7 +7,7 @@ const { boot, client, sleep, done } = require('./lib'); let bad = 0; const say =
   say('tests: auto step-down is off unless asked', await c.ev(() => window.__party.x('gfxOn')() === false));
   await c.ev(() => { // 当成 3 倍屏的手机。时间是假的：一格一格往前推（荧幕 __hz 格，一格的工作要 __ms 毫秒），所以这台电脑多忙都不影响结果
     window.__gfxOn = 1; window.__gfxMic = 0; Object.defineProperty(window, 'devicePixelRatio', { value: 3, configurable: true });
-    window.__hz = 60; window.__ms = 2; let q = [], id = 0; window.requestAnimationFrame = f => { q.push([++id, f]); return id; }; window.cancelAnimationFrame = i => { q = q.filter(e => e[0] !== i); };
+    window.__hz = 60; window.__ms = 2; let q = [], id = 0; const G = window.__party.x('GFX'); G.raf = f => { q.push([++id, f]); return id; }; G.caf = i => { q = q.filter(e => e[0] !== i); };
     let vt = performance.now(); performance.now = () => vt; window.__drew = 0; const ch = new MessageChannel(); ch.port2.onmessage = () => {
       const p = 1000 / window.__hz; window.__drew = 0; const l = q; q = []; for (const [, f] of l) try { f(vt); } catch (e) { console.error(e); }
       vt += p * Math.max(1, Math.ceil((window.__drew ? window.__ms : 0) / p - 0.01)); setTimeout(() => ch.port1.postMessage(0), 0);

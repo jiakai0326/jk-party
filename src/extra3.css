@@ -35,7 +35,7 @@
 /* 🏹 手势射箭（2026-12-15） */
 .cv canvas.bw3d{z-index:0}
 #bwcv>canvas:not(.bw3d){z-index:1}
-.bw-card{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:10px;padding:16px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:rowin .3s both}
+.bw-card{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:10px;padding:16px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;color:#fff;animation:rowin .3s both}
 .bw-rd{background:linear-gradient(180deg,rgba(10,32,18,.9),rgba(8,18,12,.94))}
 .bw-k{text-align:center;font:800 13px sans-serif;letter-spacing:3px;color:#9fe0b0;opacity:.9}
 .bw-title{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font:900 22px/1.25 sans-serif;color:#ffd84a;text-shadow:0 2px 10px rgba(0,0,0,.5)}
