@@ -189,15 +189,20 @@
   }
 
   // ───── 人走路 ─────
+  function mvrThru(h, p) { // 放手那一下可能站在墙的另一边（东西挤过门口时）：放回原来那一边，不然会走到地图外面回不来
+    if (p.gx != null) { const dx = p.x - p.gx, dz = p.z - p.gz, l = Math.hypot(dx, dz); if (l > 1e-4 && l < (p.gc ? 2.6 : 1)) { let t = 1; for (const c of h.ac) { if (!mvrBlocks(c, p.y)) continue; let a = 0, b = 1; for (const [o, d, lo, hi] of [[p.gx, dx, c.x0, c.x1], [p.gz, dz, c.z0, c.z1]]) { if (Math.abs(d) < 1e-9) { if (o <= lo || o >= hi) b = -1; continue; } const u = (lo - o) / d, v = (hi - o) / d; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (b - a > 1e-6 && a > 0 && b < 1 && a < t) t = a; } if (t < 1) { t = Math.max(0, t - (MVR.R + 0.02) / l); p.x = p.gx + dx * t; p.z = p.gz + dz * t; p.vx = p.vz = 0; } } }
+    p.gx = p.x; p.gz = p.z; p.gc = 0;
+  }
   function mvrWalk(h, p, dt) {
     p.st = Math.max(0, p.st - dt); p.im = Math.max(0, p.im - dt); p.sq = Math.max(0, p.sq - dt * 4);
-    const it = mvrLift(h, p.id), big = it && MVR_K[it.k].big; if (big && it.st !== 3 && it.st !== 4) { p.air = 0; p.vy = 0; return; } // 抬着大东西：位置由东西决定
+    const it = mvrLift(h, p.id), big = it && MVR_K[it.k].big; if (big && it.st !== 3 && it.st !== 4) { p.air = 0; p.vy = 0; p.gx = it.x; p.gz = it.z; p.gc = 1; return; } // 抬着大东西：位置由东西决定
     const wet = mvrWet(h, p.x, p.z), sp = (it ? (MVR_K[it.k].w > 0.5 ? 3.6 : MVR.SPDS) : MVR.SPD) * (p.slow > 0 ? 0.6 : 1) * (p.ov ? 0.75 : 1), ux = p.st > 0 ? 0 : p.ux, uz = p.st > 0 ? 0 : p.uz, k = Math.min(1, (p.air ? 1.5 : wet >= 1 ? 1.7 : wet ? 6 : 12) * dt);
     p.vx += (ux * sp - p.vx) * k; p.vz += (uz * sp - p.vz) * k; p.x += p.vx * dt; p.z += p.vz * dt;
     const u = Math.hypot(ux, uz); if (u > 0.12) { p.a += mvrAng(Math.atan2(uz, ux) - p.a) * Math.min(1, 14 * dt); } p.mv = Math.hypot(p.vx, p.vz); p.ph += p.mv * dt;
     let on = 0; const x0 = p.x - p.vx * dt, z0 = p.z - p.vz * dt; for (const o of h.it) { if (!MVR_K[o.k].big || o.st > 2 || Math.abs(o.y - p.y) > 0.6 || (o.by && o.by.includes(p.id))) continue; const K = MVR_K[o.k], dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > 2.6) continue; const c = Math.cos(o.a), s = Math.sin(o.a), q = mvrCirc(dx * c + dz * s, -dx * s + dz * c, MVR.R * 0.8, { x0: -K.hl, z0: -K.hw, x1: K.hl, z1: K.hw }); if (q) { const nx = q.nx * c - q.nz * s, nz = q.nx * s + q.nz * c; on = 1; if (p.ov) continue; p.x += nx * q.d; p.z += nz * q.d; } }
     for (const id of h.G.ids) { const o = h.p[id]; if (!o || o === p || Math.abs(o.y - p.y) > 0.8) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { on = 1; if (p.ov) continue; const q = (0.5 - d) * 0.25; p.x += dx / d * q; p.z += dz / d * q; } } // 人跟人：轻轻推开
     for (let n = 0; n < 2; n++) for (const c of h.ac) { if (!mvrBlocks(c, p.y)) continue; const q = mvrCirc(p.x, p.z, MVR.R, c); if (q) { p.x += q.nx * q.d; p.z += q.nz * q.d; const vn = p.vx * q.nx + p.vz * q.nz; if (vn < 0) { p.vx -= vn * q.nx; p.vz -= vn * q.nz; } } }
+    mvrThru(h, p);
     p.cb = on && u > 0.5 && Math.hypot(p.x - x0, p.z - z0) < 0.45 * dt ? (p.cb || 0) + dt : Math.max(0, (p.cb || 0) - dt); if (p.cb > 0.65 && !p.ov) { p.ov = h.t + 0.35; p.cb = 0; if (p.id === me.id) sfx.whoosh(); } if (p.ov && !on && h.t > p.ov) p.ov = 0; // 大东西 / 人挡着走廊：一直推就爬过去
     let f = mvrFloor(h, p.x, p.z); if (h.L.water && f < -0.5) { const b = h.L.back || h.L.sp; mvrFx('splash', p.x, 0, p.z); p.x = b[0]; p.z = b[1]; p.y = 0; p.st = 0.8; f = 0; }
     if (p.air || f < p.y - 0.5) { if (!p.air) { p.air = 1; p.vy = 0; p.top = p.y; } p.vy -= MVR.G * dt; p.y += p.vy * dt; if (p.y <= f) { p.y = f; p.air = 0; p.sq = 1; if (p.top - f > 1.4) { p.st = 0.7; mvrFx('dust', p.x, f, p.z, 1.4); if (p.id === me.id) { sfx.hit(); fx.vib(40); } } } } else p.y = f > p.y ? Math.min(f, p.y + 5 * dt + (h.L.mv ? 1 : 0)) : Math.max(f, p.y - 6 * dt - (h.L.mv ? 1 : 0));
@@ -209,7 +214,7 @@
     if (role !== 'host' && !h.local) return; let u = 0; for (const id of it.by) { const p = h.p[id]; if (p.st <= 0) u = Math.max(u, Math.hypot(p.ux, p.uz)); } if (u < 0.35 || h.fz > 0 || h.t < 0) { it.jt = Math.max(0, (it.jt || 0) - dt * 0.5); it.sq = 0; return; } // 换方向那一下松手不算，慢慢退
     if (it.jx == null || Math.hypot(it.x - it.jx, it.z - it.jz) > 0.3 || Math.abs(mvrAng(it.a - it.ja)) > 0.4) { it.jx = it.x; it.jz = it.z; it.ja = it.a; it.jt = 0; } else it.jt = (it.jt || 0) + dt;
     if (it.sq > h.t) { const q = it.sqq, dx = q.x - it.x, dz = q.z - it.z, l = Math.hypot(dx, dz), da = mvrHalf(q.a - it.a), v = Math.min(1.5, l * 6 + 0.1), e = l || 1; it.vx = dx / e * v; it.vz = dz / e * v; it.w = clamp(da * 6, -1.8, 1.8); if (l < 0.06 && Math.abs(da) < 0.08) { it.sq = 0; it.vx = it.vz = it.w = 0; } return; }
-    if (!(it.hp > h.t)) { if (it.jt < 1.3) return; it.hn = h.t - (it.hp || -99) < 3 ? Math.min(5, (it.hn || 0) + 1) : 0; it.hp = h.t + 1.4; it.jt = 0; it.hq = 0; if (it.hn) { let q = null; for (let n = it.hn * 3; h.nav && n >= 0; n -= 3) { q = mvrPose(h, it, n); if (q && Math.hypot(q.x - it.x, q.z - it.z) < 1.8) break; } if (q && Math.hypot(q.x - it.x, q.z - it.z) < 1.8) { it.sqq = q; it.sq = h.t + 1.6; mvrSay(it.by[0], '嘿——咻！', 1); return; } } } // 带了还是卡：挤过去（最近一个站得下的位置）
+    if (!(it.hp > h.t)) { if (it.jt < 1.3) return; it.hn = h.t - (it.hp || -99) < 12 ? Math.min(5, (it.hn || 0) + 1) : 0; it.hp = h.t + 1.4; it.jt = 0; it.hq = 0; if (it.hn) { let q = null; for (let n = it.hn * 3; h.nav && n >= 0; n -= 3) { q = mvrPose(h, it, n); if (q && Math.hypot(q.x - it.x, q.z - it.z) < 1.8) break; } if (q && Math.hypot(q.x - it.x, q.z - it.z) < 1.8) { it.sqq = q; it.sq = h.t + 1.6; mvrSay(it.by[0], '嘿——咻！', 1); return; } } } // 带了还是卡：挤过去（最近一个站得下的位置）
     if (!(it.hq > h.t)) { it.hq = h.t + 0.1; it.hs2 = h.nav ? mvrPose(h, it, 3) : null; } const q = it.hs2; if (!q || mvrGateU(h, h.p[it.by[0]], it.x, it.z, it.x + (q.x - it.x) * 3, it.z + (q.z - it.z) * 3, MVR_K[it.k].hl + 0.6) !== 1) return;
     const dx = q.x - it.x, dz = q.z - it.z, l = Math.hypot(dx, dz) || 1, v = Math.min(0.95, l * 3.5), k = Math.min(1, 14 * dt); it.vx += (dx / l * v - it.vx) * k; it.vz += (dz / l * v - it.vz) * k; it.w += (clamp(mvrHalf(q.a - it.a) * 3, -1.3, 1.3) - it.w) * k;
   }
@@ -275,7 +280,7 @@
     const m = h.mv, D = h.L.mv; if (!D || h.t < 0) return; const op = m.p; m.tm += dt;
     if (m.s === 0 || m.s === 2) { const need = D.dw[m.s ? 1 : 0]; let ok = 1, w = 0; m.ov = 0;
       if (m.tm > need - 0.6) { const strip = D.k === 'boat' ? [{ x0: D.x0, x1: D.x1, z0: D.z0, z1: D.z1 }] : [m.s ? { x0: D.x0, x1: D.x1, z0: D.z0 - 0.3, z1: D.z0 + 0.3 } : { x0: D.x0, x1: D.x1, z0: D.z1 - 0.3, z1: D.z1 + 0.3 }]; // 只看现在这一层的门口：楼上有人等着，不能害电梯不上来
-        for (const s of D.k === 'boat' && m.s ? [] : strip) { if (m.tm < need + 3) for (const id of h.G.ids) if (mvrIn(s, h.p[id].x, h.p[id].z)) ok = 0; for (const it of h.it) if (it.st < 3 && MVR_K[it.k].big && mvrHit(it.x, it.z, it.a, MVR_K[it.k].hl, MVR_K[it.k].hw, (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 0, (s.x1 - s.x0) / 2, (s.z1 - s.z0) / 2)) ok = 0; } }
+        for (const s of D.k === 'boat' && m.s ? [] : strip) { if (m.tm < need + 3) for (const id of h.G.ids) if (mvrIn(s, h.p[id].x, h.p[id].z)) ok = 0; for (const it of h.it) if (it.st < 3 && MVR_K[it.k].big && mvrHit(it.x, it.z, it.a, MVR_K[it.k].hl, MVR_K[it.k].hw, (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 0, (s.x1 - s.x0) / 2, (s.z1 - s.z0) / 2)) { ok = 0; if (D.k !== 'boat' && m.tm > need + 1.5 && (role === 'host' || h.local) && !it.by.some(id => Math.hypot(h.p[id].ux, h.p[id].uz) > 0.2)) it.z += ((mvrIn(D, it.x, it.z) ? (D.z0 + D.z1) / 2 : m.s ? D.z0 - 3 : D.z1 + 3) > it.z ? 1 : -1) * 0.5 * dt; } } } // 大东西夹在门口又没有人推：慢慢滑进去 / 滑出去，不然电梯永远不走
       if (D.cap) { for (const id of h.G.ids) if (mvrIn(D, h.p[id].x, h.p[id].z)) w++; for (const it of h.it) if (it.st < 4 && MVR_K[it.k].big && mvrIn(D, it.x, it.z)) w += Math.round(MVR_K[it.k].w); m.w = w; if (w > D.cap) { m.ov = 1; ok = 0; if (h.t - (h.bpT || -9) > 0.7) { h.bpT = h.t; if (Math.abs(h.me.x - 6) < 9) sfx.err(); } } }
       if (m.tm >= need && ok) { m.s = m.s ? 3 : 1; m.tm = 0; sfx.rope(); }
     } else { const k = clamp(m.tm / D.mt, 0, 1), e = k * k * (3 - 2 * k); m.p = m.s === 1 ? e : 1 - e; if (k >= 1) { m.s = m.s === 1 ? 2 : 0; m.tm = 0; sfx.ok(); } }
@@ -284,7 +289,7 @@
   function mvrStep(G, dt) {
     const h = mvr, L = h.L; h.t += dt; h.fz = Math.max(0, h.fz - dt); mvrMover(h, dt); h.rb = mvrBotPos(L, h.t);
     h.ac = []; for (const c of L.cols) { if (c.dyn && mvrOpen(h, c.dyn)) continue; if (c.boat) { h.ac.push({ ...c, x0: c.x0 + h.bx, x1: c.x1 + h.bx, z0: c.z0 + h.bz, z1: c.z1 + h.bz, cx: c.cx + h.bx, cz: c.cz + h.bz }); } else h.ac.push(c); }
-    mvrIndex(h);
+    mvrIndex(h); if (role === 'host') h.it.forEach((it, i) => { const K = MVR_K[it.k], id = K.big && it.st < 3 && it.by.length && it.by.length < K.need && it.by.find(o => !isBot(o) && !h.p[o].ai); if (!id || h.t < 0) { it.al = 0; return; } it.al = (it.al || 0) + dt; if (it.al > 3) { it.al = 0; if (!G.ids.some(o => h.p[o].ai && mvrBr(h.p[o]).i === i)) mvrHear(id, MVR.SAY[4]); } }); // 真人自己抬着大东西等 3 秒：最近的电脑自己过来帮
     for (const id of G.ids) { const p = h.p[id]; if (!mvrMine(h, id)) continue; p.slow = Math.max(0, (p.slow || 0) - dt); p.ai = id !== me.id || h.auto ? 1 : 0; if (h.t < 0 || h.fz > 0) { p.ux = p.uz = 0; } else if (p.ai) { if (h.botsOff && id !== me.id) p.ux = p.uz = 0; else mvrBrain(h, p, dt); } else { p.ux = h.in.x; p.uz = h.in.z; } mvrWalk(h, p, dt); }
     mvrIndex(h);
     for (const it of h.it) {
