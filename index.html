@@ -13652,9 +13652,28 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   }
   // ── 3D（three.js）──
   let cm3Load = null;
+  // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
+  // 所以在这里（所有 3D 游戏都从 cmLoad3 进来）一次改好：dispose() = 原本的 + 共用的东西忘掉这个 renderer + 真的放掉画面。只做一次，游戏自己不用管。
+  // 注意：放掉以后那个 canvas 不能再用，要新的 renderer 就用新的 canvas。
+  function cm3Free() {
+    const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null;
+    if (window.WeakRef) E.addEventListener = function (t, f) { // 哪个 renderer 在画的时候，谁挂了 dispose 监听：记下来，离开时拆掉
+      if (cur && t === 'dispose') { cur.push([new WeakRef(this), f]); if (cur.length > cur.lim) { const k = cur.filter(([w, g]) => { const o = w.deref(); return o && o.hasEventListener('dispose', g); }); cur.length = 0; for (const q of k) cur.push(q); cur.lim = Math.max(500, k.length * 2); } }
+      return add.call(this, t, f);
+    };
+    T.WebGLRenderer = class extends R0 {
+      constructor(o) {
+        super(o); const L = [], drop = this.dispose, lose = this.forceContextLoss; L.lim = 500; let off = 0, lost = 0;
+        for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(this, a); } finally { cur = p; } }; }
+        this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
+        this.dispose = () => { if (off) return; off = 1; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+      }
+    };
+    return true;
+  }
   function cmLoad3() {
-    if (window.THREE) return Promise.resolve(true);
-    if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(!!window.THREE); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
+    if (window.THREE) return Promise.resolve(cm3Free());
+    if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
     return cm3Load;
   }
   function cm3Init() { // 起 3D 场景：地、圈、墙、草丛

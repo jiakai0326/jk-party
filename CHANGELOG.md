@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.34.1 — 2026-12-24 03:10
+- 离开 3D 游戏就马上把画面的内存还给手机，连续玩很多个不会越来越卡
+- Previous README: `docs/archive/README_2026-12-24_0310.md`
+
 ## v0.34.0 — 2026-12-24 01:53
 - 主角五个人可以选（Jia Kai、Wai Hao、Jenson、轩丰、军师）；共用地图第三批五个主题（糖果国、霓虹城市、乡下、雪地、沙漠）
 - Previous README: `docs/archive/README_2026-12-24_0153.md`

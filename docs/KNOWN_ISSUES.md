@@ -340,3 +340,10 @@
 - 图集是 1024 × 1536（`WK_AH`），再加招牌要看够不够高，不够会报 `wk atlas full`。
 - 转了方向（`ry`）的道具，影子要跟着转：`t_wk` 有一条「a turned prop has its shadow right under it」。低画质把零件合并时要带着各自的位置，不然拐杖糖、岩石拱门、水井会散开。
 - 地图外圈的布景没有碰撞，从场地外约 3 m 开始；`belt: false` 关掉。
+
+## 🧹 3D 游戏离开后 WebGL 画面不还（v0.34.1 修好）
+- 症状：连续玩几个 3D 游戏越来越卡；浏览器的 WebGL 画面有上限，太多会把旧的关掉（黑屏）。
+- 原因：three 的 `renderer.dispose()` 不会放掉 WebGL 画面；共用的人物 / 地图材质又挂着 `dispose` 监听，一直记得旧的 renderer，浏览器收不走。
+- 做法：`cm3Free()`（`src/g_cam.js`，`cmLoad3()` 载好 three 就跑一次）包住 `THREE.WebGLRenderer`：`dispose()` = 原本的 + 拆掉共用东西的监听 + `forceContextLoss()`，各只做一次。
+- **Do not:** 不要绕过 `cmLoad3()` 自己载 three；`dispose()` 之后那个 canvas 不能再用，要新的 renderer 就用新的 canvas；离开 3D 游戏一定要叫 `renderer.dispose()`。
+- 测试：`node test/t_ctx.js`（新的 3D 游戏加进它的 `G` 名单）。
