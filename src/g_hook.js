@@ -689,7 +689,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     x.strokeStyle = 'rgba(0,0,0,.22)'; x.lineWidth = 46; x.strokeRect(0, 0, GOU.W, GOU.H);
     return c;
   }
-  function gou3Drop() { const r3 = gou && gou.r3; if (!r3) return; for (const o of Object.values(r3.pl)) gou3HeroOff(o); r3.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); for (const q of Object.values(r3.gg || {})) q.forEach(x => x.dispose()); try { r3.renderer.dispose(); r3.renderer.domElement.remove(); } catch {} gou.r3 = null; }
+  function gou3Drop() { const r3 = gou && gou.r3; if (!r3) return; for (const o of Object.values(r3.pl)) gou3HeroOff(o); r3.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); for (const q of Object.values(r3.gg || {})) q.forEach(x => x.dispose()); try { r3.renderer.dispose(); r3.renderer.domElement.remove(); } catch {} gou.r3 = null; }
   function gou3Off() { if (!gou || !gou.r3) return; gou3Drop(); gou.no3d = 1; gou.cam = null; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
   const gouPR = q => Math.min(skRatio(q), [1.6, 1.3, 1][q]); // 3D 那层几倍像素（字和血条在另一层，照样 2 倍）
   function gouMerge(L) { // [几何, 物件（位置 / 大小 / 角度）] 一堆 → 一个几何：不会动的东西一次画完
@@ -740,11 +740,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     }
     stat(rk, rockM); stat(ms, moss); stat(cy, crystal);
     // 草丛：一团一团的叶子；自己躲进去那团会变透明
-    const bushG = new T.IcosahedronGeometry(1, 1), bushes = GM.bush.map(([bx, by, br], i) => {
-      const mat = new T.MeshToonMaterial({ color: i % 2 ? 0x2f8f3f : 0x37a048, gradientMap: grad, transparent: true, opacity: 1 }), bl = [];
-      for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, d = k ? br * 0.5 : 0, r0 = br * (k ? 0.5 : 0.62), m = at(bx + Math.cos(a) * d, r0 * 0.55, by + Math.sin(a) * d); m.scale.set(r0, r0 * 0.75, r0); bl.push([bushG, m]); }
-      const grp = new T.Mesh(gouMerge(bl), mat); scene.add(grp); return { grp, mat };
-    });
+    const bushG = new T.IcosahedronGeometry(1, 1), BC = [0x37a048, 0x2f8f3f], bM = new T.MeshToonMaterial({ gradientMap: grad }), bF = new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.4, depthWrite: false }), bN = GM.bush.length * 7, zero = new T.Matrix4().makeScale(0, 0, 0), bm = [];
+    GM.bush.forEach(([bx, by, br], i) => { for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, d = k ? br * 0.5 : 0, r0 = br * (k ? 0.5 : 0.62), m = at(bx + Math.cos(a) * d, r0 * 0.55, by + Math.sin(a) * d); m.scale.set(r0, r0 * 0.75, r0); m.updateMatrix(); bm.push(m.matrix); } });
+    const bAll = new T.InstancedMesh(bushG, bM, Math.max(1, bN)), bOne = new T.InstancedMesh(bushG, bF, 7); bAll.count = bN; bm.forEach((m, k) => { bAll.setMatrixAt(k, m); bAll.setColorAt(k, new T.Color(BC[((k / 7) | 0) % 2])); }); bOne.visible = false; bAll.frustumCulled = bOne.frustumCulled = false; scene.add(bAll); scene.add(bOne);
+    const bushes = { hid: -1, show(v, mb) { bAll.visible = v && bN > 0; bOne.visible = v && mb >= 0; if (mb === this.hid) return; for (const [b, on] of [[this.hid, 1], [mb, 0]]) if (b >= 0) for (let k = 0; k < 7; k++) bAll.setMatrixAt(b * 7 + k, on ? bm[b * 7 + k] : zero); if (mb >= 0) { for (let k = 0; k < 7; k++) bOne.setMatrixAt(k, bm[mb * 7 + k]); bOne.instanceMatrix.needsUpdate = true; bF.color.set(BC[mb % 2]); } bAll.instanceMatrix.needsUpdate = true; this.hid = mb; } }; // 自己躲的那团变透明，其他的一次画完
     scene.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false; }); // 到这里为止的都不会动：不用每格重算位置
     // 瞄准线（自己的黄色 / 闪现蓝色 + 别人的淡色）
     const dash = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 40); return c; })();
@@ -798,7 +797,21 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const ring = new T.Mesh(r3.ringG || (r3.ringG = new T.RingGeometry(33, 40, 40)), new T.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.9, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 1.4; g.add(ring);
     const shield = new T.Mesh(r3.bubG || (r3.bubG = new T.SphereGeometry(66, 24, 16)), new T.MeshBasicMaterial({ color: 0x8fdcff, transparent: true, opacity: 0.26, depthWrite: false })); shield.position.y = 48; shield.visible = false; g.add(shield);
     const glow = new T.Sprite(new T.SpriteMaterial({ map: r3.glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xff922b })); glow.scale.set(130, 130, 1); glow.position.y = 48; glow.visible = false; g.add(glow); // 有 😋 / ✨ 的时候身上发光
-    return { g, c, rig: c.g, hook: a.h.g, ring, shield, glow, mats, hk, id, team, lx: null, ly: null, wk: 0, fd: 1, ko: 0 };
+    ring.material.visible = false; /* 由 gou3Batch 一次画完 */ return { g, c, rig: c.g, gear: a.b.g, hook: a.h.g, ring, shield, glow, mats, hk, id, team, lx: null, ly: null, wk: 0, fd: 1, ko: 0 };
+  }
+  function gou3Batch(r3) { // 大家脚下的圈 = 一次；同一款装备 = 一次（上色、外线各一）。半透明 / 正在消失的人才自己画
+    const T = r3.T, S = r3.scene; S.matrixWorldAutoUpdate = false; S.updateMatrixWorld(); // 位置先算好，下面要用；画的时候就不用再算一次
+    const mk = (g, m, n) => { const q = new T.InstancedMesh(g, m, n); q.frustumCulled = false; q.count = 0; S.add(q); q.updateMatrixWorld(); return q; }, B = r3.bt || (r3.bt = { gr: {} });
+    if (!B.ring) { B.ring = mk(r3.ringG, new T.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false }), 16); B.ring.setColorAt(0, new T.Color()); }
+    for (const k in B.gr) for (const q of B.gr[k]) q.count = 0; let n = 0;
+    for (const id in r3.pl) { const o = r3.pl[id]; if (!o.g.visible) continue;
+      if (o.ring.visible && n < 16) { B.ring.setMatrixAt(n, o.ring.matrixWorld); B.ring.setColorAt(n++, o.ring.material.color); }
+      const own = o.fd !== 1 || !!o.ko; for (const m of o.mats) m.visible = own; if (own) continue;
+      let L = B.gr[o.hk]; if (!L) { const ms = r3.gm || (r3.gm = skMats(1.5)), [bg, hg] = gouGearGeo(o.hk); L = B.gr[o.hk] = [mk(bg, ms[0], 16), mk(bg, ms[1], 16), mk(hg, ms[0], 16), mk(hg, ms[1], 16)]; }
+      if (L[0].count < 16) { L[0].setMatrixAt(L[0].count++, o.gear.matrixWorld); L[1].setMatrixAt(L[1].count++, o.gear.matrixWorld); if (o.hook.visible) { L[2].setMatrixAt(L[2].count++, o.hook.matrixWorld); L[3].setMatrixAt(L[3].count++, o.hook.matrixWorld); } }
+    }
+    B.ring.count = n; B.ring.visible = n > 0; if (n) { B.ring.instanceMatrix.needsUpdate = true; B.ring.instanceColor.needsUpdate = true; }
+    for (const k in B.gr) for (const q of B.gr[k]) { q.visible = q.count > 0; if (q.count) q.instanceMatrix.needsUpdate = true; }
   }
   function gou3HeroOff(o) { o.c.dispose(); o.mats.forEach(m => m.dispose()); o.ring.material.dispose(); o.shield.material.dispose(); o.glow.material.dispose(); o.g.removeFromParent(); }
   function gou3Show(o, v) { o.g.visible = v; o.c.g.visible = v; }
@@ -844,7 +857,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     gou3Walls(G, pick); cam.updateMatrixWorld(); const fn = r3.fn = (r3.fn || 0) + 1, pv = r3.pv || (r3.pv = new T.Vector3()), inView = (x, y) => { pv.set(x, 50, y).project(cam); return Math.abs(pv.x) < 1.3 && Math.abs(pv.y) < 1.35; };
     // 草丛：选英雄时收起来；自己躲的那团变透明
     const mb = iAmIn && !pick ? gouBush(m.x, m.y) : -1;
-    r3.bushes.forEach((b, i) => { b.grp.visible = !pick; const op = i === mb ? 0.4 : 1; if (b.mat.opacity !== op) { b.mat.opacity = op; b.mat.depthWrite = op === 1; } });
+    r3.bushes.show(!pick, mb);
     // 人
     const shown = new Set(), far = r3.far && fn % 8 && r3.farN === G.ids.length ? r3.far : (r3.farN = G.ids.length, r3.far = G.ids.filter(id => id !== me.id).map(id => [id, gouOf(id)]).filter(([, p]) => p).sort((a, b) => Math.hypot(a[1].x - m.x, a[1].y - m.y) - Math.hypot(b[1].x - m.x, b[1].y - m.y)).map(q => q[0])), eating = gouEating(G), el = pick ? -9 : gouEl(G);
     G.ids.forEach(id => {
@@ -884,7 +897,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const live = new Set();
     for (const it of pick ? [] : G.items || []) { if (gou.taken[it.i] || !GOU_IT[it.ty]) continue; live.add(String(it.i)); let o = r3.it[it.i]; if (!o) { o = r3.it[it.i] = gou3Item(it.ty); o.grp.position.set(it.x, 0, it.y); } const b = Math.sin(now / 300 + it.i); o.gem.position.y = 22 * o.big + b * 4; o.gem.rotation.y = now / 400; o.sp.position.y = 52 * o.big + b * 4; o.ring.scale.setScalar(1 + 0.15 * b); }
     for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k].grp); delete r3.it[k]; }
-    r3.renderer.render(r3.scene, cam);
+    gou3Batch(r3); r3.renderer.render(r3.scene, cam);
     const v = r3.v || (r3.v = new T.Vector3()), P = (x, y, h) => { v.set(x, h || 0, y).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
     const cx = gou.cam ? gou.cam.x : 700, cz = gou.cam ? gou.cam.y : 550, c0 = P(cx, cz, 0), c1 = gou.rot ? P(cx, cz + 100, 0) : P(cx + 100, cz, 0);
     return { P, ku: Math.hypot(c1.x - c0.x, c1.y - c0.y) / 100 };
