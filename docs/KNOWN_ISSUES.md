@@ -27,6 +27,7 @@
 ### iPhone 开麦：AudioSession（2026-12-15 修）
 - **Trigger:** iPhone Safari 按 🎤 → `InvalidStateError: AudioSession category is not compatible with audio capture`。
 - **Cause:** `sfx.unlock()` 每次点画面都把 `navigator.audioSession.type` 设成 `playback`（静音键开着也有游戏声音），playback 不能录音。
+- 2026-12-23 改：开麦直接设 `play-and-record`（`auto` 变成后备），关麦要**先停麦再**设 `playback`。下面是旧的做法。
 - **Fix:** 开麦时 `window.__jkRec = true`，unlock 改设 `auto`；关麦设回 `playback`。还是报错就换 `play-and-record` 再试一次。
 - **Do not:** 改 unlock 时把 `__jkRec` 判断拿掉。
 
@@ -309,3 +310,10 @@
 - 成绩卡不要加 `endcard` class：那是整页盖住的样式，卡片会跑到右下角。卡片里的 class 用 `bnd-st` `bnd-row` `bnd-aw`，不要用 `.st` `.row`（会撞到别的游戏）。
 - 测试专用：`bnd.auto = 1`（我的身体也给电脑走）、`bnd.speed`（加速，只在一个人时用）、`bnd.botsOff`（电脑先不动）、`bnd.gag = 1`（跳过第 1 关开场表演）、设定 `opts.bond.min2`（一个人只加 1 个电脑）。
 - `test/bond_sim.js`：把 `src/g_bond.js` 整份放进 `new Function` + `with(env)` 里跑，每部「手机」一份；改了 g_bond.js 用到的 app.js 名字（`save` `bcast` `netFlush` `isOn` `awardTeam`…）要在那里的 `env` 补上。
+
+## 🎤 iPhone「写开麦、写听到，可是听不到」（2026-12-23 修，还没有真 iPhone 确认）
+- 原因 1：以前「听到」只看直连线有没有接通（`mic.st === 'ok'`），不知道对方手机有没有声音；而且一接通就停掉服务器那份 → 直连是假的就完全没声。
+- 原因 2（WebKit 的坑，查资料来的）：`<audio>` 会「在播可是没声」，停一下再放才有（bug 212669）；开 / 关麦会换声音模式，旧的 AudioContext 可能变没声（bug 239996）；对方的声音接进 Web Audio 会影响播放（bug 189713 / 220599）。
+- 现在：听的人每秒看声音包和播放时间，用房间频道 event `h` 回报（码 1–6，看 `src/mic.js` 的 `micHearCode`）。没收到「1 直连听到」之前服务器那份一直送。名单上的 `v` 变 2；旧版的人（v1）照旧的算法。
+- 不要做：不要再用 `mic.st` 当「听到」；不要在 iPhone 把直连的声音接进 Web Audio 来量音量（量音量用 getStats）；换 AudioContext 只走 `micCtxRebuild()`（worklet、音量、录音都要跟着重来）；关麦不要先换 `playback` 再停麦。
+- 还是听不到：按上面 🎤 小牌子 → 「🔧 听不到？按这里换路线」（<audio> ↔ Web Audio）。

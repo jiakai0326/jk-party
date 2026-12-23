@@ -105,7 +105,7 @@ const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundi
   say('A chip: 0/1 can hear', /0\/1 听到/.test(why || ''), await chip(a));
   await a.click('#micChip', 400);
   const sh1 = await a.ev(() => (document.getElementById('micSh') || {}).innerText || '');
-  say('A sheet: who cannot hear and why', /小明 还没点过画面/.test(sh1) && /0\/1 个人听得到你/.test(sh1), sh1.replace(/\s+/g, ' ').slice(0, 120));
+  say('A sheet: who cannot hear and why', /小明 要点一下画面/.test(sh1) && /0\/1 个人听得到你/.test(sh1), sh1.replace(/\s+/g, ' ').slice(0, 120));
   await a.shot('hear_speaker_sheet'); await b.shot('hear_prompt');
   await a.click('#micSh [data-mx]', 200); say('sheet closes', !(await a.has('#micSh')));
   await b.page.touchscreen.tap(4, 300); // 不是点提示条：点画面左边的空白
@@ -201,7 +201,7 @@ const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundi
     await reopen(b, code2, true);
     const bar2 = await until(() => tapBar(b), 15000, 300);
     say('direct, reload no touch: prompt', /Jia Kai/.test(bar2 || ''), bar2);
-    say('direct, reload no touch: A is told', !!(await until(async () => (await X(a, 'micHear().no.length')) && (await X(a, 'micHear().no[0][1]')) === '还没点过画面', 7000)));
+    say('direct, reload no touch: A is told', !!(await until(async () => (await X(a, 'micHear().no.length')) && (await X(a, 'micHear().no[0][1]')) === '要点一下画面', 7000)));
     await b.page.touchscreen.tap(4, 300);
     say('direct, tap anywhere: sound on, prompt gone', !!(await until(async () => !(await tapBar(b)) && ((await playing(b, id.a)) || (await relIn(b)) > 0), 12000)));
     // 手机的 <audio> 不肯自己放（iPhone 没按过的那种）：点过画面的人走备用路线，不用再按
