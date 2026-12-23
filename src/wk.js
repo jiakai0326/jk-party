@@ -409,19 +409,42 @@ void main() { vec3 n = normalize(v); float y = abs(n.y); vec3 k = mix(c, b, smoo
   }
   // ═══ 画质 ═══  d0 / d1 = 多近用精细 / 中等模型，ol = 描边到多远，tri = 场景道具最多几个三角形（超过会自动再简化），pr = 画面倍数
   const WK_Q = { high: { d0: 7.5, d1: 20, ol: 22, tri: 172000, pr: 2, tuft: 1 }, medium: { d0: 4, d1: 13, ol: 12, tri: 88000, pr: 1.5, tuft: 0.55 }, low: { low: 1, d0: 0, d1: 8, ol: 0, tri: 40000, pr: 1.25, tuft: 0.2 } };
-  const WK_STEP = [['high', 2], ['high', 1.5], ['medium', 1.5], ['medium', 1.15], ['low', 1.25], ['low', 1], ['low', 0.75]];
-  let wkQs = null; // 自动画质的状态：i 现在第几级，cap 最多可以到第几级（掉过就不会再回去，所以不会跳来跳去）
-  function wkSaved() { if (wkQs) return wkQs; let v = null; try { v = JSON.parse(localStorage.getItem('jkWkQ') || 'null'); } catch {} const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0, ok = v && v.v === 1 && v.i >= 0 && v.i < WK_STEP.length && Date.now() - v.t < 14 * 864e5; const i = ok ? v.i : touch ? 2 : 0; wkQs = { i, cap: ok ? v.cap || 0 : 0, n: 0, s: 0, good: 0, skip: 1.2, q: WK_STEP[i][0] }; return wkQs; }
+  // 一级一级往下：先降画面倍数，再降模型 / 影子，最后三级一秒只画 30 格（第三个数）。手机最高到第 1 级（倍数 1.5）：再高只是更烫
+  const WK_STEP = [['high', 2], ['high', 1.5], ['medium', 1.5], ['medium', 1.15], ['low', 1.25], ['low', 1.25, 30], ['low', 1, 30], ['low', 0.75, 30]];
+  const WK_FLAT = [['', 2], ['', 1.5], ['', 1.2], ['', 1.2, 30], ['', 1, 30], ['', 0.75, 30]]; // 没有共用地图的 3D 游戏：只有倍数和 30 格可以调
+  const wkAS = {}; let wkHalf = 0; // 自动画质的状态，两种游戏分开记（m 有地图 / f 没有）：重的游戏降了，不会害轻的游戏变糊。wkHalf = 现在一秒 30 格
+  function wkSaved(flat) { // 上次停在第几级：下次从那里开始，但一开场一定不是 30 格（真的跑不动，几秒内会自己降）
+    const k = flat ? 'f' : 'm'; if (wkAS[k]) return wkAS[k]; const L = flat ? WK_FLAT : WK_STEP, key = flat ? 'jkWkF' : 'jkWkQ', touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0; let v = null; try { v = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+    const ok = v && v.v === 2 && v.i >= 0 && v.i < L.length && Date.now() - v.t < 14 * 864e5, i = Math.min(L.findIndex(s => s[2]) - 1, ok ? v.i : touch ? (flat ? 1 : 2) : 0);
+    return (wkAS[k] = { L, key, touch, i, q: L[i][0], top: touch ? 1 : 0 });
+  }
   function wkPr(k) { return Math.min(k, window.devicePixelRatio || 1); }
   // 每一格叫一次。realDt = 真的过了几秒（不要先夹到 0.05，不然永远看不出慢）。回传 '2d' = 最低画质还是太慢，游戏自己换 2D
+  // world.noq = 没有地图品质可以调（旧的 3D 游戏，由 g_cam.js 的 gfxTick 替它叫）。规矩：好手机不变糊、不跳来跳去、卡一下（载东西、换局）不算慢
   function wkAuto(world, renderer, realDt) {
-    const a = wkSaved(), fix = window.__wkQ; if (fix) { if (world.q !== fix) { world.quality(fix); renderer.setPixelRatio(wkPr(WK_Q[fix].pr)); } return fix; }
-    const set = (i, down) => { a.i = i; a.q = WK_STEP[i][0]; a.n = a.s = a.good = 0; a.skip = 1.2; if (down) a.cap = i; world.quality(a.q); renderer.setPixelRatio(wkPr(WK_STEP[i][1])); a.pr = i; try { localStorage.setItem('jkWkQ', JSON.stringify({ v: 1, i: a.i, cap: a.cap, t: Date.now() })); } catch {} };
-    if (a.w !== world) { a.w = world; a.n = a.s = a.good = 0; a.bad = 0; a.skip = 1.5; world.quality(a.q); renderer.setPixelRatio(wkPr(WK_STEP[a.i][1])); } // 新的一局：先热身，不算
-    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
-    a.n++; a.s += realDt; if (a.s < 1.6) return a.q; const f = a.n / a.s; a.n = a.s = 0; a.fps = f;
-    if (f < 27) { a.good = 0; if (++a.bad >= (f < 15 ? 1 : 2)) { a.bad = 0; let i = a.i + 1; while (i < WK_STEP.length && WK_STEP[i][0] === WK_STEP[a.i][0] && wkPr(WK_STEP[i][1]) >= wkPr(WK_STEP[a.i][1])) i++; if (i >= WK_STEP.length) return f < 18 ? '2d' : a.q; set(i, 1); } }
-    else { a.bad = 0; if (f > 55 && a.i > a.cap) { if (++a.good >= 6) set(a.i - 1); } else a.good = 0; } // 十秒都很顺才往上，掉过的那级不再上
+    const flat = !!world.noq, a = wkSaved(flat), L = a.L, N = L.length, fix = window.__wkQ; renderer.jkSelf = 1;
+    if (fix) { wkHalf = 0; if (world.q !== fix) { world.quality(fix); renderer.setPixelRatio(wkPr(WK_Q[fix].pr)); } return fix; }
+    const micNow = () => (typeof gfxMic === 'function' ? gfxMic() : 0), pr = i => wkPr(Math.max(L[i][1], a.cpu || 0)); // a.cpu = 试过降倍数没有用（慢的不是画图）：倍数就留着，不要白白变糊
+    const put = () => { const S = L[a.i], p = pr(a.i); a.q = S[0]; a.half = wkHalf = S[2] ? 1 : 0; world.quality(a.q); renderer.setPixelRatio(a.mic === 2 && a.touch ? Math.max(Math.min(1, p), p * 0.87) : p); a.n = a.s = a.m1 = a.m2 = a.good = a.bad = 0; a.skip = 1.2; }; // 自己开着麦：少画四分之一的点（看不太出来，凉一点）
+    const go = (i, save) => { a.i = i; a.at = a.tr = 0; put(); if (save) try { localStorage.setItem(a.key, JSON.stringify({ v: 2, i, t: Date.now() })); } catch {} };
+    if (a.w !== world) { Object.assign(a, { w: world, i: Math.min(a.i, L.findIndex(s => s[2]) - 1), cap: 0, need: 6, cpu: 0, lock: 0, ok: {}, f0: null, tr: 0, at: 0, mic: micNow() }); put(); a.skip = 3; } // 新的一局：先热身，不算
+    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
+    a.n++; a.s += realDt; if (realDt > a.m1) { a.m2 = a.m1; a.m1 = realDt; } else if (realDt > a.m2) a.m2 = realDt; if (a.s < 1.6) return a.q;
+    const f = a.n > 8 ? (a.n - 2) / (a.s - a.m1 - a.m2) : a.n / a.s; a.at += a.s; a.n = a.s = a.m1 = a.m2 = 0; a.fps = f; // 最久的两格不算：卡一下不是慢
+    const m = micNow(); if (m !== a.mic) { const p = a.mic === 2 || m === 2; a.mic = m; if (p) { put(); return a.q; } } if (a.at > 45) a.ok[a.i] = 1; // 这一级玩过 45 秒：之后才掉 = 热了，不是手机不行
+    const n30 = !a.half && Math.abs(f - 30) < 1.5, tr = a.tr > 0; if (tr) a.tr--; if (f > 40) a.lock = 0;
+    if (a.f0) { // 刚降了一级：看有没有用
+      const o = a.f0; a.f0 = null;
+      if (n30 && o.n30) { a.lock = 1; a.cap = o.cap; go(o.i, 1); return a.q; } // 还是刚好 30 格：是手机自己限 30（省电模式）→ 画质放回去，照 30 格的标准看
+      if (flat && !a.half && f < 57 && f < o.f * 1.06) { a.cpu = o.pr; a.cap = o.cap; go(o.i, 1); return a.q; }
+    }
+    const h = a.half || a.lock, slow = f < (h ? 24 : 27), soft = !h && f < 48; // soft = 到不了 60：跑不满又全速在算，最烫
+    if (slow || soft) {
+      a.good = 0; a.bad += slow ? 3 : 2; if (a.bad < (tr ? 2 : a.mic === 2 ? 4 : 6)) return a.q; // 慢 3 秒 / 不够顺 5 秒才降；开着麦快一点；刚往上试的（tr）不行马上退
+      a.bad = 0; let j = a.i + 1; while (j < N && L[j][0] === L[a.i][0] && !L[j][2] === !a.half && pr(j) > pr(a.i) - 0.01) j++; // 跳过没有变轻的级
+      if (j >= N) return slow && f < 18 ? '2d' : a.q; if (L[j][2] && !a.half && f >= 40) return a.q; // 40 格以上：不锁 30
+      const hot = a.ok[a.i]; a.f0 = { i: a.i, f, pr: pr(a.i), n30, cap: a.cap }; if (hot) a.need = Math.min(96, a.need * 2); else a.cap = j; go(j, !hot); // 热了才掉的：顺了会自己回去，每掉一次等久一倍；一开始就跑不动的：这局不再上
+    } else { a.bad = 0; if (f > (h ? 28.5 : 55) && a.mic !== 2 && a.i > Math.max(a.cap, a.top)) { if (++a.good >= a.need) { go(a.i - 1, 1); a.tr = 2; } } else a.good = 0; } // 顺了一阵才往上（第一次 10 秒）
     return a.q;
   }
 
