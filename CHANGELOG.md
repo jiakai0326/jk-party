@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.32.0 — 2026-12-23 14:45
+- 共用地图第二批三个主题
+- Previous README: `docs/archive/README_2026-12-23_1445.md`
+
 ## v0.31.0 — 2026-12-23 13:02
 - 人物第二版：16 个人物齐了、选人画面（大人物会打招呼，左右滑或点）、全站头像换成画出来的人
 - Previous README: `docs/archive/README_2026-12-23_1302.md`

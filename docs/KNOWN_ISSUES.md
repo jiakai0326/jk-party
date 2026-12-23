@@ -321,3 +321,9 @@
 - 现在：听的人每秒看声音包和播放时间，用房间频道 event `h` 回报（码 1–6，看 `src/mic.js` 的 `micHearCode`）。没收到「1 直连听到」之前服务器那份一直送。名单上的 `v` 变 2；旧版的人（v1）照旧的算法。
 - 不要做：不要再用 `mic.st` 当「听到」；不要在 iPhone 把直连的声音接进 Web Audio 来量音量（量音量用 getStats）；换 AudioContext 只走 `micCtxRebuild()`（worklet、音量、录音都要跟着重来）；关麦不要先换 `playback` 再停麦。
 - 还是听不到：按上面 🎤 小牌子 → 「🔧 听不到？按这里换路线」（<audio> ↔ Web Audio）。
+
+## 共用地图 `src/wk.js`（前缀 `wk` / `WK`）
+- `wkMapA` / `wkWarm` 是 async：等的时候玩家可能已经离开，`await` 之后先看游戏还在不在，不在就 `W.dispose()`。
+- `b.clump`（树冠）的 `sy` 会压两次（位置和半径都压），放高度时要先除回去；现有的树照这个调好了，不要「修」它。
+- 图集是 1024 × 1536（`WK_AH`），再加招牌要看够不够高，不够会报 `wk atlas full`。
+- 地图外圈的布景没有碰撞，从场地外约 3 m 开始；`belt: false` 关掉。
