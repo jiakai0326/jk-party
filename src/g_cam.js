@@ -209,18 +209,22 @@
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
-  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 网页在后台就不画；③ 慢了几秒、或开着麦，自己一级一级降，顺了再回来。
-  // 怎么降只有一份：wk.js 的 wkAuto / WK_STEP（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
+  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
+  // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], runT: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的
+  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
-  function gfxMic() { if (window.__gfxMic != null) return !!window.__gfxMic; try { return !!(mic.on || micOthers().length); } catch { return false; } } // 自己开着麦，或在听别人的麦
-  function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkSaved === 'function' && !!wkSaved().half; }
-  function gfxRaf() { // 一秒 30 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
+  function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
+  function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
+  function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
     if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    const wait = () => (gfxHalf() ? 29 : GFX.fast > 40 ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
     window.requestAnimationFrame = cb => {
-      if (!gfxHalf()) return raf(cb);
-      const id = -(++seq), go = t => { if (t === GFX.runT || t - GFX.runT > 29 || !gfxHalf()) { GFX.runT = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); } };
+      if (!GFX.rs.length || !gfxOn()) return raf(cb);
+      const id = -(++seq), go = t => {
+        if (t !== GFX.last) { const d = t - GFX.last; GFX.last = t; GFX.fast = d > 0 && d < 10.5 ? Math.min(60, GFX.fast + 1) : Math.max(0, GFX.fast - 2); }
+        const d = t - GFX.run; if (d === 0 || d >= wait() || d < 0) { GFX.run = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); }
+      };
       map.set(id, raf(go)); return id;
     };
     window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (n != null) caf(n); } else caf(id); };
@@ -246,9 +250,9 @@
         const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (document.hidden) return; if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); }; // 网页在后台：不画
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
-        this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+        this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
         GFX.rs.push(this);
       }
     };
