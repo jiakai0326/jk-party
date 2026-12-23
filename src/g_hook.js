@@ -523,11 +523,12 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const tx = lim(fx, vL, GOU.W, vL * 0.3), ty = lim(fy, vS, GOU.H, 120);
     if (!gou.cam) gou.cam = { x: tx, y: ty }; const k = Math.min(1, dt * 10); gou.cam.x += (tx - gou.cam.x) * k; gou.cam.y += (ty - gou.cam.y) * k;
   }
+  const gouTooSlow = (r3, raw) => { if (!(raw > 0) || raw > 1) return false; r3.ema = (r3.ema || 0.016) * 0.96 + Math.min(0.4, raw) * 0.04; r3.pt = (r3.pt || 0) + raw; return r3.ema > GOU.SLOW && (r3.pt > 1.5 || GOU.SLOW < 0.01); }; // 用真的每格时间（没有截短）；切去别的 app 回来那一格不算
   function gouDraw(G, el, dt) {
     const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gou.rot = gouRot(W, H);
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr) || !gou.sa) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gou.sa = gouSA(); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let P, ku;
-    if (gou.r3 && el > 1) { const w = skPace(gou.r3, gou.raw, GOU.SLOW); if (w === 2) gou3Off(); else if (w) { gou.r3.renderer.setPixelRatio(gouPR(gou.r3.q)); gou.r3.W = 0; } } // 用真的时间量。太卡先降画质，还是 < 18 帧才换 2D：不延迟比好看重要
+    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou3Off(); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧）换 2D：不延迟比好看重要
     if (gou.r3) { const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
     else { const r = gou2Draw(ctx, G, dt, W, H); P = r.P; ku = r.ku; }
     gou.P = P; // 测试拿来量两种拿法看到的范围
@@ -756,6 +757,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, bushes, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
     try { gouGearPic(); } catch {}
+    for (const ty of Object.keys(GOU_IT)) { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); } // 道具先做好藏着：第一次出道具才不会卡一下
   }
   // ── 四套钩子装备：身体是玩家自己的人物，选的是「背什么、甩什么」。单位：1 = 人物身高，钩子朝 +z ──
   function gouHookB(hk, b) { // 钩子头（拿在手上、飞出去是同一个）；原点 = 接绳子的地方
@@ -825,6 +827,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const chain = new T.Mesh(new T.CylinderGeometry(3.2, 3.2, 1, 8), new T.MeshBasicMaterial({ color: 0xffffff })), edge = new T.Mesh(chain.geometry, new T.MeshBasicMaterial({ color: 0x2a1b3d, side: T.BackSide })); edge.scale.set(1.55, 1, 1.55); chain.add(edge);
     r3.scene.add(head); r3.scene.add(chain); return { head, chain, glow, hs };
   }
+  function gou3ItemGet(ty) { const P = gou.r3.itP || (gou.r3.itP = {}), l = P[ty] || (P[ty] = []); let o = l.find(o => !o.on); if (!o) l.push(o = gou3Item(ty)); return o; } // 用过的留着再用：不会每出一个就新做一个
   function gou3Item(ty) { // 地上的道具：转来转去的宝石 + 图案 + 光圈（要勾的那种有大光圈）
     const T = THREE, r3 = gou.r3, I = GOU_IT[ty], grp = new T.Group(), tx = r3.itTex || (r3.itTex = {});
     if (!tx[ty]) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = 'rgba(255,250,230,.95)'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.strokeStyle = I.c; x.lineWidth = 10; x.stroke(); x.font = '70px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(I.e, 64, 68); tx[ty] = new T.CanvasTexture(c); tx[ty].colorSpace = T.SRGBColorSpace; }
@@ -833,7 +836,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tx[ty], depthWrite: false })); sp.scale.set(36 * big, 36 * big, 1); grp.add(sp);
     const ring = new T.Mesh(new T.RingGeometry(18 * big, 26 * big, 28), new T.MeshBasicMaterial({ color: I.c, transparent: true, opacity: 0.7, depthWrite: false, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 1.5; grp.add(ring);
     if (I.hook) { const gl = new T.Sprite(new T.SpriteMaterial({ map: r3.glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: I.c })); gl.scale.set(140, 140, 1); gl.position.y = 26; grp.add(gl); }
-    r3.scene.add(grp); return { grp, gem, sp, ring, big };
+    grp.visible = false; r3.scene.add(grp); return { grp, gem, sp, ring, big, on: 0 };
   }
   function gou3Walls(G, pick) { // 单挑赛的隔墙：打完沉下去，下一轮再升
     const r3 = gou.r3, T = r3.T, n = pick || !G.duel ? 0 : gouLanes(G).length, k = pick ? 0 : gouWallK(G, gouEl(G)), sig = n > 1 ? n : 0;
@@ -898,8 +901,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     r3.aims.forEach((s, i) => { const q = others[i]; s.visible = !!q; if (!q) return; s.material.color.set(gouFoe(G, me.id, q[0]) ? 0xff6b6b : 0x74c0fc); s.material.opacity = 0.45; s.position.set(q[1].x, 1.8, q[1].y); s.rotation.y = Math.PI / 2 - q[1].a; });
     // 道具
     const live = new Set();
-    for (const it of pick ? [] : G.items || []) { if (gou.taken[it.i] || !GOU_IT[it.ty]) continue; live.add(String(it.i)); let o = r3.it[it.i]; if (!o) { o = r3.it[it.i] = gou3Item(it.ty); o.grp.position.set(it.x, 0, it.y); } const b = Math.sin(now / 300 + it.i); o.gem.position.y = 22 * o.big + b * 4; o.gem.rotation.y = now / 400; o.sp.position.y = 52 * o.big + b * 4; o.ring.scale.setScalar(1 + 0.15 * b); }
-    for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k].grp); delete r3.it[k]; }
+    for (const it of pick ? [] : G.items || []) { if (gou.taken[it.i] || !GOU_IT[it.ty]) continue; live.add(String(it.i)); let o = r3.it[it.i]; if (!o) { o = r3.it[it.i] = gou3ItemGet(it.ty); o.on = 1; o.grp.visible = true; o.grp.position.set(it.x, 0, it.y); } const b = Math.sin(now / 300 + it.i); o.gem.position.y = 22 * o.big + b * 4; o.gem.rotation.y = now / 400; o.sp.position.y = 52 * o.big + b * 4; o.ring.scale.setScalar(1 + 0.15 * b); }
+    for (const k of Object.keys(r3.it)) if (!live.has(k)) { const o = r3.it[k]; o.on = 0; o.grp.visible = false; delete r3.it[k]; }
     gou3Batch(r3); r3.renderer.render(r3.scene, cam);
     const v = r3.v || (r3.v = new T.Vector3()), P = (x, y, h) => { v.set(x, h || 0, y).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
     const cx = gou.cam ? gou.cam.x : 700, cz = gou.cam ? gou.cam.y : 550, c0 = P(cx, cz, 0), c1 = gou.rot ? P(cx, cz + 100, 0) : P(cx + 100, cz, 0);
