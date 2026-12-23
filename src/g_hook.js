@@ -229,9 +229,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   const gouCan = b => !b.out && !(b.stun > 0) && !b.pull && !b.eat && b.hp > 0;
   function gouLive() { const G = gouG(); if (!G || !gou || G.ph !== 'play' || !gouIn(G, me.id) || gou.round !== G.round) return false; const el = gouEl(G); return el >= 0 && el < GOU.R_TIME; }
-  function gouCollide(b) {
-    const q = b.rm || [0, 0, GOU.W, GOU.H]; b.x = clamp(b.x, q[0] + GOU.R, q[2] - GOU.R); b.y = clamp(b.y, q[1] + GOU.R, q[3] - GOU.R); // 单挑赛：出不了自己那格
-    for (const [rx, ry, rr] of GM.rocks) { let dx = b.x - rx, dy = b.y - ry, d = Math.hypot(dx, dy); const min = rr + GOU.R; if (d < min) { if (d < 0.01) { dx = 1; dy = 0; d = 1; } b.x = rx + dx / d * min; b.y = ry + dy / d * min; } }
+  const GOU_ALL = [0, 0, GOU.W, GOU.H], GOU_NO = [];
+  function gouCollide(b) { // 每格每个人都跑：不要生新东西
+    const q = b.rm || GOU_ALL; b.x = clamp(b.x, q[0] + GOU.R, q[2] - GOU.R); b.y = clamp(b.y, q[1] + GOU.R, q[3] - GOU.R); // 单挑赛：出不了自己那格
+    for (let i = 0; i < GM.rocks.length; i++) { const k = GM.rocks[i], rx = k[0], ry = k[1], min = k[2] + GOU.R; let dx = b.x - rx, dy = b.y - ry; if (dx >= min || dx <= -min || dy >= min || dy <= -min) continue; let d = Math.sqrt(dx * dx + dy * dy); if (d < min) { if (d < 0.01) { dx = 1; dy = 0; d = 1; } b.x = rx + dx / d * min; b.y = ry + dy / d * min; } }
   }
   const gouWall = (x, y, q) => x < 0 || y < 0 || x > GOU.W || y > GOU.H || (q && (x < q[0] || y < q[1] || x > q[2] || y > q[3])) || GM.rocks.some(([rx, ry, rr]) => Math.hypot(x - rx, y - ry) < rr);
   function gouPullStep(b, dt) { // 被拉：钩子拉 = 一直追着出手的人（他闪现，你就被拉更远）；被打 = 往后退一小步
@@ -427,14 +428,14 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     gou.hooks = gou.hooks.filter(h => !h.dead);
   }
   function gouBots(G, dt, now) {
-    for (const [id, b] of Object.entries(gou.bots)) {
+    for (const id in gou.bots) { const b = gou.bots[id];
       if (!gouIn(G, id) || b.out) continue;
       gouTick(b, dt); gouWindStep(b, id, dt); const can = gouCan(b), sp = GOU.SPD * GOU.BOT_SPD * (b.spd > 0 ? GOU.SPD_K : 1);
       if ((b.stun > 0.4 || b.pull || b.eat) && b.clk && b.ccd <= 0 && Math.random() < 0.05) gouCleanse(b, id);
       b.think -= dt;
       if (b.think <= 0) { b.think = 0.25 + Math.random() * 0.3; const live = G.ids.filter(o => gouFoe(G, id, o) && gouIn(G, o) && gouSeen(G, id, o)).map(o => [o, gouOf(o)]).filter(([, p]) => p && !p.out && !p.eat && !p.e).sort((x, y) => Math.hypot(x[1].x - b.x, x[1].y - b.y) - Math.hypot(y[1].x - b.x, y[1].y - b.y)); b.tgt = live[0] ? live[0][0] : null; b.wob = (Math.random() - 0.5) * 1.4; if (!b.tgt && (!b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.y) < 60)) b.wp = b.rm ? [b.rm[0] + 90 + Math.random() * (b.rm[2] - b.rm[0] - 180), b.rm[1] + 90 + Math.random() * (b.rm[3] - b.rm[1] - 180)] : [200 + Math.random() * (GOU.W - 400), 180 + Math.random() * (GOU.H - 360)]; } // 看不到人：随便走走去找
-      const t = b.tgt && gouOf(b.tgt), its = (G.items || []).filter(x => !gou.taken[x.i] && GOU_IT[x.ty]), it = its.filter(x => !GOU_IT[x.ty].hook).map(x => [x, Math.hypot(x.x - b.x, x.y - b.y)]).sort((x, y) => x[1] - y[1])[0];
-      const eg = its.filter(x => GOU_IT[x.ty].hook).map(x => [x, Math.hypot(x.x - b.x, x.y - b.y)]).filter(x => x[1] < GOU.H_RANGE * 0.9)[0], td = t && !t.out ? Math.hypot(t.x - b.x, t.y - b.y) : 9e9;
+      const t = b.tgt && gouOf(b.tgt), IT = G.items || GOU_NO; let it = null, eg = null; for (let i = 0; i < IT.length; i++) { const x = IT[i], T0 = GOU_IT[x.ty]; if (gou.taken[x.i] || !T0) continue; const d = Math.hypot(x.x - b.x, x.y - b.y); if (T0.hook) { if (!eg && d < GOU.H_RANGE * 0.9) eg = [x, d]; } else if (!it || d < it[1]) it = [x, d]; } // it = 最近的道具；eg = 勾得到的
+      const td = t && !t.out ? Math.hypot(t.x - b.x, t.y - b.y) : 9e9;
       if (can && it && it[1] < 260 && (b.hp < 70 || it[1] < 140)) { const a = Math.atan2(it[0].y - b.y, it[0].x - b.x); b.x += Math.cos(a) * sp * dt; b.y += Math.sin(a) * sp * dt; b.face = a; b.walk += dt; } // 附近有道具先去捡
       else if (can && eg && td > 260 && b.hcd <= 0 && !b.wind && Math.random() < 0.03) gouWind(b, Math.atan2(eg[0].y - b.y, eg[0].x - b.x)); // 去勾边缘的道具
       else if (can && t && !t.out) {
@@ -643,8 +644,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     // HUD：左上自己的英雄 + 血 + 道具；右上这局时间；上面中间比分。刘海（safe-area）让开；横屏时倒数 / 比分放在摇杆跟按钮中间那条
     const sa = gou.sa || { t: 0, r: 0, b: 0, l: 0 }, land = gouLand(W, H), X0 = sa.l, Y0 = sa.t, cL = sa.l + 140, cR = W - sa.r - 180, cx = land ? (cL + cR) / 2 : W / 2, cw = land ? Math.max(220, Math.min(330, cR - cL - 10)) : 330;
     const left = Math.max(0, Math.ceil(GOU.R_TIME - Math.max(0, el))), dpr = Math.min(2, window.devicePixelRatio || 1), hh = Math.min(H, 132 + Y0), hd = gou.hd || (gou.hd = { c: document.createElement('canvas'), k: '' });
-    const hk = [W, H, dpr, X0, Y0, sa.r, left, gouHero(G, me.id), Math.round(m.hp * 2), m.sh > 0 ? Math.ceil(m.sh) : 0, m.spd > 0 ? Math.ceil(m.spd) : 0, m.ult ? 1 : 0, m.cl > 0 ? 1 : 0, G.round, G.duel ? gouDuelLine(G) : G.team ? gouScore(G) : '', ...G.ids.map(id => (gouIn(G, id) ? 1 : 0) + '' + ((G.wins || {})[id] || 0) + (gouFace(id) ? 1 : 0) + (G.duel && gouByes(G).includes(id) ? 1 : 0))].join('|'); // 上面那排的内容：没变就贴上一次画好的
-    if (hd.k !== hk) { hd.k = hk; const w = Math.round(W * dpr), h = Math.round(hh * dpr); if (hd.c.width !== w || hd.c.height !== h) { hd.c.width = w; hd.c.height = h; } const q = hd.c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, hh); hd.bx = gouHud(q, G, W, H, sa, land, left); }
+    const hv = hd.v || (hd.v = []); let hn = 0, hc = 0; const hp0 = x => { if (hv[hn] !== x) { hv[hn] = x; hc = 1; } hn++; }; // 上面那排的内容：没变就贴上一次画好的
+    hp0(W); hp0(H); hp0(dpr); hp0(X0); hp0(Y0); hp0(sa.r); hp0(left); hp0(gouHero(G, me.id)); hp0(Math.round(m.hp * 2)); hp0(m.sh > 0 ? Math.ceil(m.sh) : 0); hp0(m.spd > 0 ? Math.ceil(m.spd) : 0); hp0(m.ult ? 1 : 0); hp0(m.cl > 0 ? 1 : 0); hp0(G.round); hp0(G.duel ? gouDuelLine(G) : G.team ? gouScore(G) : ''); hp0(G.ids.length);
+    { const by = G.duel ? gouByes(G) : GOU_NO; for (let i = 0; i < G.ids.length; i++) { const id = G.ids[i]; hp0(id); hp0((gouIn(G, id) ? 1 : 0) + (by.includes(id) ? 2 : 0) + (gouFace(id) ? 4 : 0) + ((G.wins || GOU_NO)[id] || 0) * 8); } }
+    if (hc) { const w = Math.round(W * dpr), h = Math.round(hh * dpr); if (hd.c.width !== w || hd.c.height !== h) { hd.c.width = w; hd.c.height = h; } const q = hd.c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, hh); hd.bx = gouHud(q, G, W, H, sa, land, left); }
     ctx.drawImage(hd.c, 0, 0, W, hh); const bx = gou.boxes = hd.bx.slice();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (el < 0 && G.ph === 'play') {
@@ -691,7 +694,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   function gou3Drop() { const r3 = gou && gou.r3; if (!r3) return; for (const o of Object.values(r3.pl)) gou3HeroOff(o); r3.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); for (const q of Object.values(r3.gg || {})) q.forEach(x => x.dispose()); try { r3.renderer.dispose(); r3.renderer.domElement.remove(); } catch {} gou.r3 = null; }
   function gou3Off() { if (!gou || !gou.r3) return; gou3Drop(); gou.no3d = 1; gou.cam = null; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
-  const gouPR = q => Math.min(skRatio(q), [1.6, 1.3, 1][q]); // 3D 那层几倍像素（字和血条在另一层，照样 2 倍）
+  const gouPR = q => Math.min(skRatio(q), [1.5, 1.25, 1][q]); // 3D 那层几倍像素（字和血条在另一层，照样 2 倍）
   function gouMerge(L) { // [几何, 物件（位置 / 大小 / 角度）] 一堆 → 一个几何：不会动的东西一次画完
     const T = THREE, P = [], N = [], I = [], v = new T.Vector3(), nm = new T.Matrix3(); let b = 0;
     for (const [g, o] of L) { o.updateMatrix(); nm.getNormalMatrix(o.matrix); const p = g.attributes.position, n = g.attributes.normal, x = g.index; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); } for (let i = 0, c = x ? x.count : p.count; i < c; i++) I.push(b + (x ? x.getX(i) : i)); b += p.count; }
@@ -890,7 +893,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     // 瞄准线：钩子黄色、闪现蓝色（短）
     const ma = r3.myAim, myA = gou.aim || (m.wind && { k: 'h', a: m.wind.a }); ma.visible = !!(myA && iAmIn && !pick);
     if (ma.visible) { const f = myA.k === 'f'; ma.position.set(m.x, 2, m.y); ma.rotation.y = Math.PI / 2 - myA.a; ma.scale.z = f ? GOU.F_DIST : GOU.H_RANGE; ma.material.color.set(f ? 0x74c0fc : m.wind ? 0xffa94d : 0xffd43b); ma.material.map.repeat.set(1, ma.scale.z / 36); ma.material.map.offset.y -= dt * 3; }
-    const others = pick ? [] : G.ids.filter(id => id !== me.id).map(id => [id, gouOf(id)]).filter(([id, p]) => gouVis(G, id, p) && p.a != null);
+    const others = r3.oth || (r3.oth = []); others.length = 0; if (!pick) for (let i = 0; i < G.ids.length; i++) { const id = G.ids[i], p = id !== me.id && gouOf(id); if (p && p.a != null && gouVis(G, id, p)) others.push([id, p]); }
     while (r3.aims.length < others.length) r3.aims.push(r3.mkStrip(0xff6b6b));
     r3.aims.forEach((s, i) => { const q = others[i]; s.visible = !!q; if (!q) return; s.material.color.set(gouFoe(G, me.id, q[0]) ? 0xff6b6b : 0x74c0fc); s.material.opacity = 0.45; s.position.set(q[1].x, 1.8, q[1].y); s.rotation.y = Math.PI / 2 - q[1].a; });
     // 道具
