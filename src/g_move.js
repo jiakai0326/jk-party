@@ -161,7 +161,7 @@
   const mvrRainK = t => { const c = ((t % 25) + 25) % 25; return c < 13 ? 0.18 : c < 15.5 ? 0.18 + (c - 13) * 0.1 : c < 22.5 ? 1 : 0.4; }; // 下雨：小雨 13 秒 → 打雷 2.5 秒 → 大雨 7 秒
   const mvrPour = h => h.L.rain && h.t > 0 && mvrRainK(h.t) >= 1, mvrPourSoon = (h, s) => h.L.rain && h.t > 0 && (mvrRainK(h.t) >= 1 || mvrRainK(h.t + s) >= 1);
   const mvrRoof = (h, x, z) => h.L.roofs.some(r => mvrIn(r, x, z)) || mvrIn(h.L.truck.bed, x - h.bx, z - h.bz);
-  const mvrWet = (h, x, z) => h.L.wets.some(r => mvrIn(r, x, z)) ? 1 : mvrPour(h) && !mvrRoof(h, x, z) ? 0.45 : 0; // 0 不滑 … 1 很滑
+  const mvrWet = (h, x, z) => { const w = h.L.wets; for (let i = 0; i < w.length; i++) if (mvrIn(w[i], x, z)) return 1; return mvrPour(h) && !mvrRoof(h, x, z) ? 0.45 : 0; }; // 0 不滑 … 1 很滑
   function mvrBotPos(L, t) { // 扫地机器人在哪里（照时间算，大家一样）
     const P = L.robot; if (!P) return null; const sp = 1.15; if (!L.rl) { L.rl = P.map((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }); L.rs = L.rl.reduce((a, b) => a + b, 0); }
     let d = ((Math.max(0, t) * sp) % L.rs); for (let i = 0; i < P.length; i++) { if (d <= L.rl[i]) { const p = P[i], q = P[(i + 1) % P.length], k = d / L.rl[i]; return { x: p[0] + (q[0] - p[0]) * k, z: p[1] + (q[1] - p[1]) * k, a: Math.atan2(q[1] - p[1], q[0] - p[0]) }; } d -= L.rl[i]; } return null;
@@ -184,24 +184,25 @@
   }
   function mvrCirc(cx, cz, r, c) { // 圆 vs 墙：把圆推出去
     const qx = clamp(cx, c.x0, c.x1), qz = clamp(cz, c.z0, c.z1), dx = cx - qx, dz = cz - qz, d2 = dx * dx + dz * dz; if (d2 >= r * r) return null;
-    if (d2 > 1e-9) { const d = Math.sqrt(d2); return { nx: dx / d, nz: dz / d, d: r - d, px: qx, pz: qz }; }
-    const l = cx - c.x0, rr = c.x1 - cx, t = cz - c.z0, b = c.z1 - cz, m = Math.min(l, rr, t, b); return m === l ? { nx: -1, nz: 0, d: l + r, px: cx, pz: cz } : m === rr ? { nx: 1, nz: 0, d: rr + r, px: cx, pz: cz } : m === t ? { nx: 0, nz: -1, d: t + r, px: cx, pz: cz } : { nx: 0, nz: 1, d: b + r, px: cx, pz: cz };
+    const Q = MVR_Q; if (d2 > 1e-9) { const d = Math.sqrt(d2); Q.nx = dx / d; Q.nz = dz / d; Q.d = r - d; Q.px = qx; Q.pz = qz; return Q; }
+    const l = cx - c.x0, rr = c.x1 - cx, t = cz - c.z0, b = c.z1 - cz, m = Math.min(l, rr, t, b); Q.px = cx; Q.pz = cz; Q.nx = m === l ? -1 : m === rr ? 1 : 0; Q.nz = m === l || m === rr ? 0 : m === t ? -1 : 1; Q.d = (m === l ? l : m === rr ? rr : m === t ? t : b) + r; return Q;
   }
+  const MVR_Q = { nx: 0, nz: 0, d: 0, px: 0, pz: 0 }, MVR_RC = { x0: 0, z0: 0, x1: 0, z1: 0 }, MVR_AT = { x: 0, z: 0, y: 0, a: 0 }, MVR_WP = [0, 0]; // 每一步都要用的小东西只做一份，不每次新做
 
   // ───── 人走路 ─────
   function mvrThru(h, p) { // 放手那一下可能站在墙的另一边（东西挤过门口时）：放回原来那一边，不然会走到地图外面回不来
-    if (p.gx != null) { const dx = p.x - p.gx, dz = p.z - p.gz, l = Math.hypot(dx, dz); if (l > 1e-4 && l < (p.gc ? 2.6 : 1)) { let t = 1; for (const c of h.ac) { if (!mvrBlocks(c, p.y)) continue; let a = 0, b = 1; for (const [o, d, lo, hi] of [[p.gx, dx, c.x0, c.x1], [p.gz, dz, c.z0, c.z1]]) { if (Math.abs(d) < 1e-9) { if (o <= lo || o >= hi) b = -1; continue; } const u = (lo - o) / d, v = (hi - o) / d; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (b - a > 1e-6 && a > 0 && b < 1 && a < t) t = a; } if (t < 1) { t = Math.max(0, t - (MVR.R + 0.02) / l); p.x = p.gx + dx * t; p.z = p.gz + dz * t; p.vx = p.vz = 0; } } }
+    if (p.gx != null) { const dx = p.x - p.gx, dz = p.z - p.gz, l = Math.hypot(dx, dz); if (l > 1e-4 && l < (p.gc ? 2.6 : 1)) { let t = 1; for (const c of h.ac) { if (!mvrBlocks(c, p.y)) continue; let a = 0, b = 1; if (Math.abs(dx) < 1e-9) { if (p.gx <= c.x0 || p.gx >= c.x1) b = -1; } else { const u = (c.x0 - p.gx) / dx, v = (c.x1 - p.gx) / dx; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (Math.abs(dz) < 1e-9) { if (p.gz <= c.z0 || p.gz >= c.z1) b = -1; } else { const u = (c.z0 - p.gz) / dz, v = (c.z1 - p.gz) / dz; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (b - a > 1e-6 && a > 0 && b < 1 && a < t) t = a; } if (t < 1) { t = Math.max(0, t - (MVR.R + 0.02) / l); p.x = p.gx + dx * t; p.z = p.gz + dz * t; p.vx = p.vz = 0; } } }
     p.gx = p.x; p.gz = p.z; p.gc = 0;
   }
   function mvrWalk(h, p, dt) {
     p.st = Math.max(0, p.st - dt); p.im = Math.max(0, p.im - dt); p.sq = Math.max(0, p.sq - dt * 4);
     const it = mvrLift(h, p.id), big = it && MVR_K[it.k].big; if (big && it.st !== 3 && it.st !== 4) { p.air = 0; p.vy = 0; p.gx = it.x; p.gz = it.z; p.gc = 1; return; } // 抬着大东西：位置由东西决定
-    const wet = mvrWet(h, p.x, p.z), sp = (it ? (MVR_K[it.k].w > 0.5 ? 3.6 : MVR.SPDS) : MVR.SPD) * (p.slow > 0 ? 0.6 : 1) * (p.ov ? 0.75 : 1), ux = p.st > 0 ? 0 : p.ux, uz = p.st > 0 ? 0 : p.uz, k = Math.min(1, (p.air ? 1.5 : wet >= 1 ? 1.7 : wet ? 6 : 12) * dt);
+    const wet = h.L.wets.length || h.L.rain ? mvrWet(h, p.x, p.z) : 0, sp = (it ? (MVR_K[it.k].w > 0.5 ? 3.6 : MVR.SPDS) : MVR.SPD) * (p.slow > 0 ? 0.6 : 1) * (p.ov ? 0.75 : 1), ux = p.st > 0 ? 0 : p.ux, uz = p.st > 0 ? 0 : p.uz, k = Math.min(1, (p.air ? 1.5 : wet >= 1 ? 1.7 : wet ? 6 : 12) * dt);
     p.vx += (ux * sp - p.vx) * k; p.vz += (uz * sp - p.vz) * k; p.x += p.vx * dt; p.z += p.vz * dt;
     const u = Math.hypot(ux, uz); if (u > 0.12) { p.a += mvrAng(Math.atan2(uz, ux) - p.a) * Math.min(1, 14 * dt); } p.mv = Math.hypot(p.vx, p.vz); p.ph += p.mv * dt;
-    let on = 0; const x0 = p.x - p.vx * dt, z0 = p.z - p.vz * dt; for (const o of h.it) { if (!MVR_K[o.k].big || o.st > 2 || Math.abs(o.y - p.y) > 0.6 || (o.by && o.by.includes(p.id))) continue; const K = MVR_K[o.k], dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > 2.6) continue; const c = Math.cos(o.a), s = Math.sin(o.a), q = mvrCirc(dx * c + dz * s, -dx * s + dz * c, MVR.R * 0.8, { x0: -K.hl, z0: -K.hw, x1: K.hl, z1: K.hw }); if (q) { const nx = q.nx * c - q.nz * s, nz = q.nx * s + q.nz * c; on = 1; if (p.ov) continue; p.x += nx * q.d; p.z += nz * q.d; } }
+    let on = 0; const x0 = p.x - p.vx * dt, z0 = p.z - p.vz * dt; for (const o of h.it) { if (!MVR_K[o.k].big || o.st > 2 || Math.abs(o.y - p.y) > 0.6 || (o.by && o.by.includes(p.id))) continue; const K = MVR_K[o.k], dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > 2.6) continue; const c = Math.cos(o.a), s = Math.sin(o.a), q = mvrCirc(dx * c + dz * s, -dx * s + dz * c, MVR.R * 0.8, (MVR_RC.x0 = -K.hl, MVR_RC.z0 = -K.hw, MVR_RC.x1 = K.hl, MVR_RC.z1 = K.hw, MVR_RC)); if (q) { const nx = q.nx * c - q.nz * s, nz = q.nx * s + q.nz * c; on = 1; if (p.ov) continue; p.x += nx * q.d; p.z += nz * q.d; } }
     for (const id of h.G.ids) { const o = h.p[id]; if (!o || o === p || Math.abs(o.y - p.y) > 0.8) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { on = 1; if (p.ov) continue; const q = (0.5 - d) * 0.25; p.x += dx / d * q; p.z += dz / d * q; } } // 人跟人：轻轻推开
-    for (let n = 0; n < 2; n++) for (const c of h.ac) { if (!mvrBlocks(c, p.y)) continue; const q = mvrCirc(p.x, p.z, MVR.R, c); if (q) { p.x += q.nx * q.d; p.z += q.nz * q.d; const vn = p.vx * q.nx + p.vz * q.nz; if (vn < 0) { p.vx -= vn * q.nx; p.vz -= vn * q.nz; } } }
+    const AC = h.ac, RR = MVR.R; for (let n = 0; n < 2; n++) for (let i = 0; i < AC.length; i++) { const c = AC[i]; if (p.x + RR < c.x0 || p.x - RR > c.x1 || p.z + RR < c.z0 || p.z - RR > c.z1 || !mvrBlocks(c, p.y)) continue; const q = mvrCirc(p.x, p.z, RR, c); if (q) { p.x += q.nx * q.d; p.z += q.nz * q.d; const vn = p.vx * q.nx + p.vz * q.nz; if (vn < 0) { p.vx -= vn * q.nx; p.vz -= vn * q.nz; } } }
     mvrThru(h, p);
     p.cb = on && u > 0.5 && Math.hypot(p.x - x0, p.z - z0) < 0.45 * dt ? (p.cb || 0) + dt : Math.max(0, (p.cb || 0) - dt); if (p.cb > 0.65 && !p.ov) { p.ov = h.t + 0.35; p.cb = 0; if (p.id === me.id) sfx.whoosh(); } if (p.ov && !on && h.t > p.ov) p.ov = 0; // 大东西 / 人挡着走廊：一直推就爬过去
     let f = mvrFloor(h, p.x, p.z); if (h.L.water && f < -0.5) { const b = h.L.back || h.L.sp; mvrFx('splash', p.x, 0, p.z); p.x = b[0]; p.z = b[1]; p.y = 0; p.st = 0.8; f = 0; }
@@ -260,7 +261,7 @@
   // ───── 丢出去 / 掉下来的东西 ─────
   function mvrFly(h, it, dt) {
     const K = MVR_K[it.k], r = K.big ? 0.1 : K.r * 0.7; it.vy -= MVR.G * dt; it.x += it.vx * dt; it.z += it.vz * dt; it.y += it.vy * dt; it.spin = (it.spin || 0) + dt * (it.tv ? 7 : 0); it.ft = (it.ft || 0) + dt;
-    for (const c of h.ac) { if (c.y1 < it.y + 0.04 || c.y0 > it.y + K.h * 0.6) continue; if (K.big && it.y > 0.7 && c.y1 - it.y < 1.2) continue; const q = mvrCirc(it.x, it.z, r, c); if (q) { it.x += q.nx * q.d; it.z += q.nz * q.d; const vn = it.vx * q.nx + it.vz * q.nz; if (vn < 0) { it.vx -= 1.4 * vn * q.nx; it.vz -= 1.4 * vn * q.nz; if (vn < -1.5) { mvrFx('bump', it.x, it.y + 0.3, it.z, 0.4); sfx.cush(0.4); } } } }
+    for (const c of h.ac) { if (it.x + r < c.x0 || it.x - r > c.x1 || it.z + r < c.z0 || it.z - r > c.z1 || c.y1 < it.y + 0.04 || c.y0 > it.y + K.h * 0.6) continue; if (K.big && it.y > 0.7 && c.y1 - it.y < 1.2) continue; const q = mvrCirc(it.x, it.z, r, c); if (q) { it.x += q.nx * q.d; it.z += q.nz * q.d; const vn = it.vx * q.nx + it.vz * q.nz; if (vn < 0) { it.vx -= 1.4 * vn * q.nx; it.vz -= 1.4 * vn * q.nz; if (vn < -1.5) { mvrFx('bump', it.x, it.y + 0.3, it.z, 0.4); sfx.cush(0.4); } } } }
     const f = mvrFloor(h, it.x, it.z); if (it.y > f || it.vy > 0) return;
     if (f < -0.5 && h.L.water) { it.y = f; it.vx = it.vz = it.vy = 0; if (role === 'host') { it.st = 5; it.wt = 1.6; } mvrFx('splash', it.x, 0, it.z); sfx.whoosh(); return; }
     it.y = f; const v = -it.vy, soft = h.it.some(o => o !== it && MVR_K[o.k].soft && o.st === 0 && mvrHit(it.x, it.z, it.a, K.hl, K.hw, o.x, o.z, o.a, MVR_K[o.k].hl + 0.25, MVR_K[o.k].hw + 0.25)) || K.soft || K.cat;
@@ -272,7 +273,7 @@
 
   // ───── 每一步 ─────
   function mvrIndex(h) { // 谁在抬什么（从 cl 算出来，只有这一个来源）
-    for (const it of h.it) it.by = []; for (const id of h.G.ids) { const c = h.cl[id]; if (!c || c.i < 0) continue; const it = h.it[c.i]; if (!it || it.st === 4 || it.st === 5 || !h.p[id]) continue; if (!MVR_K[it.k].big) { it.by = [id]; it.st = 1; } else if (it.st !== 3) it.by.push(id); }
+    for (const it of h.it) if (it.by.length) it.by = []; for (const id of h.G.ids) { const c = h.cl[id]; if (!c || c.i < 0) continue; const it = h.it[c.i]; if (!it || it.st === 4 || it.st === 5 || !h.p[id]) continue; if (!MVR_K[it.k].big) { it.by = [id]; it.st = 1; } else if (it.st !== 3) it.by.push(id); }
     for (const it of h.it) if (it.st === 1 && !it.by.length) { it.st = 3; it.tv = 0; it.vy = 0; it.vx = it.vz = 0; it.ch = h.t; } // 没人抱了：掉在地上
   }
   const mvrMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!online.has(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线的人：房主用电脑帮他走）
@@ -288,7 +289,7 @@
   }
   function mvrStep(G, dt) {
     const h = mvr, L = h.L; h.t += dt; h.fz = Math.max(0, h.fz - dt); mvrMover(h, dt); h.rb = mvrBotPos(L, h.t);
-    h.ac = []; for (const c of L.cols) { if (c.dyn && mvrOpen(h, c.dyn)) continue; if (c.boat) { h.ac.push({ ...c, x0: c.x0 + h.bx, x1: c.x1 + h.bx, z0: c.z0 + h.bz, z1: c.z1 + h.bz, cx: c.cx + h.bx, cz: c.cz + h.bz }); } else h.ac.push(c); }
+    if (h.ac) h.ac.length = 0; else h.ac = []; for (const c of L.cols) { if (c.dyn && mvrOpen(h, c.dyn)) continue; if (c.boat) { h.ac.push({ ...c, x0: c.x0 + h.bx, x1: c.x1 + h.bx, z0: c.z0 + h.bz, z1: c.z1 + h.bz, cx: c.cx + h.bx, cz: c.cz + h.bz }); } else h.ac.push(c); }
     mvrIndex(h); if (role === 'host') h.it.forEach((it, i) => { const K = MVR_K[it.k], id = K.big && it.st < 3 && it.by.length && it.by.length < K.need && it.by.find(o => !isBot(o) && !h.p[o].ai); if (!id || h.t < 0) { it.al = 0; return; } it.al = (it.al || 0) + dt; if (it.al > 3) { it.al = 0; if (!G.ids.some(o => h.p[o].ai && mvrBr(h.p[o]).i === i)) mvrHear(id, MVR.SAY[4]); } }); // 真人自己抬着大东西等 3 秒：最近的电脑自己过来帮
     for (const id of G.ids) { const p = h.p[id]; if (!mvrMine(h, id)) continue; p.slow = Math.max(0, (p.slow || 0) - dt); p.ai = id !== me.id || h.auto ? 1 : 0; if (h.t < 0 || h.fz > 0) { p.ux = p.uz = 0; } else if (p.ai) { if (h.botsOff && id !== me.id) p.ux = p.uz = 0; else mvrBrain(h, p, dt); } else { p.ux = h.in.x; p.uz = h.in.z; } mvrWalk(h, p, dt); }
     mvrIndex(h);
@@ -468,15 +469,16 @@
   function mvrField(h, x, z) { // 从目的地算回去：每一格要走多远
     const n = h.nav, t = mvrNear(n, x, z), old = h.nf.get(t); if (old && h.t - old.at < 1.6 && h.t >= old.at) return old.F;
     if (h.t - n.softT > 0.8 || h.t < n.softT) { n.softT = h.t; n.soft.fill(0); for (const o of h.it) { const K = MVR_K[o.k]; if (!K.big || o.st > 2) continue; const R = K.hl + K.hw + 0.3, c = Math.cos(o.a), s = Math.sin(o.a); for (let zz = o.z - R; zz <= o.z + R; zz += n.C) for (let xx = o.x - R; xx <= o.x + R; xx += n.C) { const dx = xx - o.x, dz = zz - o.z; if (Math.abs(dx * c + dz * s) < K.hl + 0.25 && Math.abs(-dx * s + dz * c) < K.hw + 0.25 && xx > n.x0 && zz > n.z0) n.soft[mvrCell(n, xx, zz)] = 1; } } }
-    const F = new Float32Array(n.N).fill(1e9), H = mvrHeap(); F[t] = 0; H.push(0, t);
-    while (H.n) { const q = H.pop(), f = F[q], i = q % n.nx, j = (q / n.nx) | 0; for (const [a, b, l] of MVR_N8) { const x1 = i + a, z1 = j + b; if (x1 < 0 || z1 < 0 || x1 >= n.nx || z1 >= n.nz) continue; const k = z1 * n.nx + x1; if (n.cl[k] < 0.3) continue; if (l > 1 && (n.cl[j * n.nx + x1] < 0.3 || n.cl[z1 * n.nx + i] < 0.3)) continue; const dy = n.fy[k] - n.fy[q], lift = n.lf[k] || n.lf[q]; if (!lift && dy < -0.45) continue; const c = f + l * (n.soft[k] ? 9 : 1) * (n.cl[k] < 0.42 ? 1.25 : 1) * (n.lf[k] ? 2.4 : 1) + (!lift && dy > 0.45 ? 8 : 0); if (c < F[k] - 1e-4) { F[k] = c; H.push(c, k); } } }
-    h.nf.set(t, { F, at: h.t }); if (h.nf.size > 30) h.nf.delete(h.nf.keys().next().value); return F;
+    const F = (old ? old.F : (n.fp && n.fp.pop()) || new Float32Array(n.N)).fill(1e9), H = n.fh || (n.fh = mvrHeap()); F[t] = 0; H.push(0, t);
+    while (H.n) { const q = H.pop(), f = F[q], i = q % n.nx, j = (q / n.nx) | 0; for (let e = 0; e < 8; e++) { const N8 = MVR_N8[e], a = N8[0], b = N8[1], l = N8[2], x1 = i + a, z1 = j + b; if (x1 < 0 || z1 < 0 || x1 >= n.nx || z1 >= n.nz) continue; const k = z1 * n.nx + x1; if (n.cl[k] < 0.3) continue; if (l > 1 && (n.cl[j * n.nx + x1] < 0.3 || n.cl[z1 * n.nx + i] < 0.3)) continue; const dy = n.fy[k] - n.fy[q], lift = n.lf[k] || n.lf[q]; if (!lift && dy < -0.45) continue; const c = f + l * (n.soft[k] ? 9 : 1) * (n.cl[k] < 0.42 ? 1.25 : 1) * (n.lf[k] ? 2.4 : 1) + (!lift && dy > 0.45 ? 8 : 0); if (c < F[k] - 1e-4) { F[k] = c; H.push(c, k); } } }
+    if (old) old.at = h.t; else { h.nf.set(t, { F, at: h.t }); if (h.nf.size > 30) { const k0 = h.nf.keys().next().value; (n.fp || (n.fp = [])).push(h.nf.get(k0).F); h.nf.delete(k0); } } return F;
   }
   function mvrWay(h, x, z, tx, tz) { // 从 (x, z) 往 (tx, tz) 走，下一个要走去的点
-    const n = h.nav, F = mvrField(h, tx, tz); let q = mvrNear(n, x, z, 3); if (F[q] > 1e8) return [tx, tz]; if (F[q] < 2.2) return [tx, tz]; let best = null; const at = k => [n.x0 + (k % n.nx + 0.5) * n.C, n.z0 + (((k / n.nx) | 0) + 0.5) * n.C], see = (ax, az) => { const d = Math.hypot(ax - x, az - z), m = Math.ceil(d / 0.2); for (let s = 1; s <= m; s++) { const k = mvrCell(n, x + (ax - x) * s / m, z + (az - z) * s / m); if (n.cl[k] < 0.29 || n.soft[k]) return false; } return true; };
-    for (let s = 0; s < 9; s++) { const i = q % n.nx, j = (q / n.nx) | 0; let b = -1, bf = F[q]; for (const [a, c, l] of MVR_N8) { const x1 = i + a, z1 = j + c; if (x1 < 0 || z1 < 0 || x1 >= n.nx || z1 >= n.nz) continue; const k = z1 * n.nx + x1; if (l > 1 && (n.cl[j * n.nx + x1] < 0.3 || n.cl[z1 * n.nx + i] < 0.3)) continue; if (F[k] < bf) { bf = F[k]; b = k; } } if (b < 0) break; q = b; const p = at(q); if (!best || (s < 2 ? 1 : see(p[0], p[1]))) best = p; else break; }
-    return best || [tx, tz];
+    const n = h.nav, F = mvrField(h, tx, tz), W = MVR_WP; W[0] = tx; W[1] = tz; let q = mvrNear(n, x, z, 3); if (F[q] > 1e8 || F[q] < 2.2) return W; let best = 0;
+    for (let s = 0; s < 9; s++) { const i = q % n.nx, j = (q / n.nx) | 0; let b = -1, bf = F[q]; for (let e = 0; e < 8; e++) { const N8 = MVR_N8[e], x1 = i + N8[0], z1 = j + N8[1]; if (x1 < 0 || z1 < 0 || x1 >= n.nx || z1 >= n.nz) continue; const k = z1 * n.nx + x1; if (N8[2] > 1 && (n.cl[j * n.nx + x1] < 0.3 || n.cl[z1 * n.nx + i] < 0.3)) continue; if (F[k] < bf) { bf = F[k]; b = k; } } if (b < 0) break; q = b; const px = n.x0 + (q % n.nx + 0.5) * n.C, pz = n.z0 + (((q / n.nx) | 0) + 0.5) * n.C; if (!best || s < 2 || mvrSee(n, x, z, px, pz)) { best = 1; W[0] = px; W[1] = pz; } else break; }
+    return W;
   }
+  function mvrSee(n, x, z, ax, az) { const d = Math.hypot(ax - x, az - z), m = Math.ceil(d / 0.2); for (let s = 1; s <= m; s++) { const k = mvrCell(n, x + (ax - x) * s / m, z + (az - z) * s / m); if (n.cl[k] < 0.29 || n.soft[k]) return false; } return true; }
   function mvrFit(cols, K, x, z, a, y, m) { // 这个位置 + 角度放得下吗（连两头的人）
     const R = K.hl + 0.9; for (const c of cols) { if (!mvrBlocks(c, y) || Math.abs(c.cx - x) > c.hx + R || Math.abs(c.cz - z) > c.hz + R) continue; if (mvrHit(x, z, a, K.hl + m, K.hw + m, c.cx, c.cz, 0, c.hx, c.hz)) return false; for (const s of [1, -1]) if (mvrCirc(x + Math.cos(a) * (K.hl + MVR.OFF) * s, z + Math.sin(a) * (K.hl + MVR.OFF) * s, MVR.CR + m, c)) return false; } return true;
   }
@@ -826,7 +828,7 @@
     for (const id of h.G.ids) mvr3Man(r, id); h.cam = null; r.dv = 0;
   }
   // 人在哪里画：抬大东西的人跟着东西的修正一起移，手才不会离开
-  function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; return { x: p.x + (b ? it.ox : 0), z: p.z + (b ? it.oz : 0), y: p.y, a: p.a }; }
+  function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; const A = MVR_AT; A.x = p.x + (b ? it.ox : 0); A.z = p.z + (b ? it.oz : 0); A.y = p.y; A.a = p.a; return A; }
   function mvrAct(h, G, id, p, c, dt) { // 现在该做什么动作、什么表情
     const it = mvrLift(h, id), K = it && MVR_K[it.k], v = p.mv || 0, say = h.say[id], now = performance.now(); if (c.was && !it && p.st <= 0 && c.wasS && h.it[c.wasI] && h.it[c.wasI].st === 3) { c.set('throw', { once: true, then: 'idle' }); c.tt = 0.45; } c.was = !!it; c.wasS = K && !K.big; c.wasI = it ? h.cl[id].i : -1;
     if (G.ph !== 'play') { const r = (G.res || [])[G.lv], n = r ? mvrStars(r) : 2; c.set(n ? (G.ids.indexOf(id) % 3 === 1 ? 'dance1' : 'cheer') : 'cry'); c.face(n ? 'happy' : 'hurt', 0.4); return; }
@@ -844,9 +846,11 @@
   }
   function mvrBatch(h, r, ox, bob, oz, go) { // 放着不动的小东西合成一份来画（家里一份、车上一份）：一有人拿走就重新合
     const B = r.bt || (r.bt = [{ k: '' }, { k: '' }]); if (!r.btF) { r.btF = 1; r.free.push(() => { B.forEach(b => b.s && b.s.dispose()); r.bt = null; r.btF = 0; }); }
-    const L = [[], []]; h.it.forEach((it, i) => { const g = r.it[i]; if (!g.bk || it.dm || it.k === 'cat' || (it.st !== 0 && it.st !== 4) || it.by.length || Math.abs(it.ox) + Math.abs(it.oz) > 0.01) { g.bs = 0; return; } const q = it.x * 7 + it.z * 13 + it.y * 31 + it.a + it.st * 97; if (q !== g.bq) { g.bq = q; g.bs = h.t; } if (g.bs !== 0 && (h.t - g.bs > 0.9 || h.t < 0)) L[it.st === 4 ? 1 : 0].push(i); });
-    B.forEach((b, j) => { const k = L[j].map(i => i + ':' + r.it[i].bq.toFixed(2)).join(), miss = b.l && b.l.some(i => !L[j].includes(i)); if (k !== b.k && (miss || !b.at || h.t - b.at > 0.5 || h.t < b.at)) { if (b.s) { r.G.remove(b.s); b.s.dispose(); b.s = null; } b.k = k; b.l = L[j]; b.at = h.t || 0.01; if (b.l.length > 1) { b.s = wkSet(b.l.map(i => { const it = h.it[i], q = r.it[i].bk; return [q[0], it.x, it.z, -it.a, { y: it.y, s: q[1], seed: q[2] }]; }), { lamps: 0, chunk: 0, lods: [0], shadow: false }); r.G.add(b.s); if (r.fk) b.s.lod(r.fk, r.W.Q); } }
-      if (b.s) { b.s.position.set(j ? ox : 0, j ? bob : 0, j ? oz : 0); b.s.visible = !j || go < 60; for (const i of b.l) if (L[j].includes(i)) r.it[i].visible = false; } });
+    const L = r.btL || (r.btL = [[], []]); L[0].length = 0; L[1].length = 0;
+    for (let i = 0; i < h.it.length; i++) { const it = h.it[i], g = r.it[i]; if (!g.bk || it.dm || it.k === 'cat' || (it.st !== 0 && it.st !== 4) || it.by.length || Math.abs(it.ox) + Math.abs(it.oz) > 0.01) { g.bs = 0; continue; } const q = it.x * 7 + it.z * 13 + it.y * 31 + it.a + it.st * 97; if (q !== g.bq) { g.bq = q; g.bs = h.t; } if (g.bs !== 0 && (h.t - g.bs > 0.9 || h.t < 0)) L[it.st === 4 ? 1 : 0].push(i); }
+    for (let j = 0; j < 2; j++) { const b = B[j], l = L[j]; let same = !!b.l && b.l.length === l.length, miss = false; if (b.l) for (let n = 0; n < b.l.length; n++) { const i = b.l[n]; if (same && (l[n] !== i || b.qs[n] !== r.it[i].bq)) same = false; if (!miss && !l.includes(i)) miss = true; }
+      if (!same && (miss || !b.at || h.t - b.at > 0.5 || h.t < b.at)) { if (b.s) { r.G.remove(b.s); b.s.dispose(); b.s = null; } b.l = l.slice(); b.qs = b.l.map(i => r.it[i].bq); b.at = h.t || 0.01; if (b.l.length > 1) { b.s = wkSet(b.l.map(i => { const it = h.it[i], q = r.it[i].bk; return [q[0], it.x, it.z, -it.a, { y: it.y, s: q[1], seed: q[2] }]; }), { lamps: 0, chunk: 0, lods: [0], shadow: false }); r.G.add(b.s); if (r.fk) b.s.lod(r.fk, r.W.Q); } }
+      if (b.s) { b.s.position.set(j ? ox : 0, j ? bob : 0, j ? oz : 0); b.s.visible = !j || go < 60; for (let n = 0; n < b.l.length; n++) if (l.includes(b.l[n])) r.it[b.l[n]].visible = false; } }
   }
   function mvr3Draw(h, G, raw, now, W, H) {
     const r = h.r3, L = h.L, dt = raw * (h.speed || 1), T = L.truck, end = G.ph !== 'play', land = W > H, asp = W / H, rd = r.renderer, cam = r.cam; if (r.w !== W || r.h !== H) { r.w = W; r.h = H; rd.setSize(W, H, false); cam.aspect = asp; }
