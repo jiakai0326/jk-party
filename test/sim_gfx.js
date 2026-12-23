@@ -23,6 +23,7 @@ p = phone(F); r = p.go((A, pr) => 60 * Math.min(1, (1.25 / pr) ** 2), 90); say('
 p.newGame(); r = p.go((A, pr) => 60 * Math.min(1, (1.25 / pr) ** 2), 60); say('  next game starts there and tries up once at most', /^1\.2( > 1\.5 > 1\.2)?$/.test(r), r);
 p = phone(F); r = p.go(44, 120); say('44 fps whatever we do (not the picture): picture put back, not locked at 30', r === '1.5 > 1.2 > 1.5', r);
 p = phone(F); r = p.go(A => (A.half ? 60 : 35), 120); say('35 fps whatever we do: picture put back, steady 30', r === '1.5 > 1.2 > 1.5 > 1.5@30', r);
+p = phone(F); r = p.go(60, 120, t => (Math.floor(t * 60) % 9 === 0 ? 0.09 : 0)); say('mostly on time with a 90 ms hitch several times a second: not locked at 30, picture put back', !/@30/.test(r) && p.R.pr === 1.5, r);
 p = phone(F); r = p.go((A, pr) => 20 / pr, 120); say('very slow, pixels help: down to the bottom, still 3D', /^1\.5 > 1\.2 > 1\.2@30 > 1@30 > 0\.75@30$/.test(r), r);
 p = phone(F); r = p.go(30, 90); say('power-saving mode (always 30): picture put back, never lower', r === '1.5 > 1.2 > 1.5', r); r = p.go(60, 30); say('  power saving off: still full picture', p.R.pr === 1.5 && !p.A.lock, r);
 p = phone(); r = p.go(12, 200); say('map game, very slow: resolution, detail and shadows, 30 fps, 2D', r === 'medium/1.5 > medium/1.15 > low/1.25 > low/1.25@30 > low/1@30 > low/0.75@30 > 2d/0.75@30', r);

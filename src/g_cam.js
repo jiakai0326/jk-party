@@ -241,21 +241,21 @@
   // 只在一格的循环里（GFX.in）这样做；测试 / 做图片那种「叫一次就要画好」的照旧。
   const GFX_TX = ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'gradientMap', 'specularMap', 'roughnessMap', 'aoMap'];
   function gfxWarm(r) {
-    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, mats = null, tx = null, fl = null;
+    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, mats = null, tx = null, fl = null, ask = 0;
     const list = o => (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []), kind = o => 1 | (o.isInstancedMesh ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.instanceColor ? 8 : 0);
     const mark = o => { let n = 0; for (const m of list(o)) { const k = kind(o), b = seen.get(m) || 0; if ((b & k) !== k) { seen.set(m, b | k); n = 1; } } return n; };
-    const gl = r.getContext(), par = !!gl.getExtension('KHR_parallel_shader_compile'), ready = ms => { for (const m of ms) { const p = r.properties.get(m).currentProgram; if (p && !p.isReady()) return false; } return true; };
+    const gl = r.getContext(), par = !!gl.getExtension('KHR_parallel_shader_compile'), progs = m => { const q = r.properties.get(m); return q.programs ? [...q.programs.values()] : []; }, ready = ms => { for (const m of ms) for (const p of progs(m)) if (!p.isReady()) return false; return true; }; // 一个材质可以有几种画法（透明的双面 = 先画背面再画正面）
     const flag = () => { if (par || !gl.fenceSync) return null; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return f; }, past = f => { if (!f) return true; if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); return true; }; // 不能问「编译好没」的手机：放一面旗，显卡做到旗子那里 = 前面的都编译了
-    const up = () => { const t = performance.now(); while (tx.length) { const x = tx.pop(); try { r.initTexture(x); } catch {} if (performance.now() - t > 6) break; } return !tx.length; }; // 图片分几格送
+    const up = () => { const t = performance.now(); while (tx.length) { const x = tx.pop(); try { if (x.isTexture) r.initTexture(x); else { x.getUniforms(); x.getAttributes(); } } catch {} if (performance.now() - t > 6) break; } return !tx.length; }; // 图片、画法的资料分几格做，一格最多 6 毫秒
     const sky = b => { if (!b || !b.isTexture || b.isCubeTexture) return null; const T = THREE, q = T.ShaderLib.background, m = new T.ShaderMaterial({ name: 'BackgroundMaterial', uniforms: T.UniformsUtils.clone(q.uniforms), vertexShader: q.vertexShader, fragmentShader: q.fragmentShader, side: T.FrontSide, depthTest: false, depthWrite: false, fog: false }); m.map = b; return new T.Mesh(new T.PlaneGeometry(2, 2), m); }; // 背景是图片：three 自己画背景的那一种也先编译
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
     return (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
       if (st === 0) { st = 1; t0 = now; F.length = 0; sc.traverse(mark); const bg = sky(sc.background); mats = [...r.compile({ traverse: f => { sc.traverse(f); if (bg) f(bg); }, traverseVisible() {} }, ca, sc)]; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); }
-      if (st === 1) { if (fl && past(fl)) fl = null; if (now - t0 < 1500 && !(!fl & ready(mats) & up())) return hide(sc, ca); st = 2; mats = tx = null; }
+      if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 2; mats = tx = null; }
       if (F.length) {
         const nu = [], ks = []; for (const o of F.splice(0)) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } });
-        if (nu.length) { const P = r.info.programs, n = P.length; r.compile({ traverse: f => nu.forEach(f), traverseVisible() {} }, ca, sc); const N = new Set(P.slice(n)); if (N.size) hold.push({ M: new Set(nu.flatMap(list).filter(m => N.has(r.properties.get(m).currentProgram))), t: now, f: flag(), ks: [] }); } // 用旧画法的新东西（子弹、碎片）不等
+        if (nu.length) { const P = r.info.programs, n = P.length; r.compile({ traverse: f => nu.forEach(f), traverseVisible() {} }, ca, sc); const N = new Set(P.slice(n)); if (N.size) hold.push({ M: new Set(nu.flatMap(list).filter(m => progs(m).some(p => N.has(p)))), t: now, f: flag(), ks: [] }); } // 用旧画法的新东西（子弹、碎片）不等
         if (hold.length) for (const k of ks) { const h = hold.find(h => list(k).some(m => h.M.has(m))); if (h && k.layers.mask) { h.ks.push([k, k.layers.mask]); k.layers.mask = 0; } }
       }
       for (let i = hold.length - 1; i >= 0; i--) { const h = hold[i]; if (now - h.t < 500) { if (h.f && now > h.t && past(h.f)) h.f = null; if (now === h.t || h.f || !ready(h.M)) continue; } for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.splice(i, 1); }
