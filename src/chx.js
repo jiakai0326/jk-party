@@ -172,8 +172,8 @@
   // 一个姿势 = 一串数字，所以两个动作可以直接混（cross-fade）。
   // x y z ra rb rc sq：整个人（绕身体中心转；ra 往前倒、rb 往左转、rc 往右歪）；h* 屁股、c* 上身、n* 头（a 前后 b 左右转 c 歪）；
   // Lx Ly Lz / Rx Ry Rz：手的位置，从肩膀算，单位 = 手臂长，x 往外、z 往前；Le 手肘抬多高；La Lb Lc 手掌转；Ll = 1 手掌永远朝前（拿枪）；
-  // Fx Fy Fz Fp Fw / G*：左 / 右脚从站的位置移多少、脚尖往下、脚尖往外；ta tb 尾巴；ea 耳朵
-  const CHX_PK = 'x y z ra rb rc sq hx hy hz ha hb hc ca cb cc na nb nc Lx Ly Lz Le La Lb Lc Ll Rx Ry Rz Re Ra Rb Rc Rl Fx Fy Fz Fp Fw Gx Gy Gz Gp Gw ta tb ea aw'.split(' ');
+  // Fx Fy Fz Fp Fw / G*：左 / 右脚从站的位置移多少、脚尖往下、脚尖往外；ta tb 尾巴；ea 耳朵；aw 要不要跟着瞄准上下；st 手臂拉长（0.3 = 长三成）
+  const CHX_PK = 'x y z ra rb rc sq hx hy hz ha hb hc ca cb cc na nb nc Lx Ly Lz Le La Lb Lc Ll Rx Ry Rz Re Ra Rb Rc Rl Fx Fy Fz Fp Fw Gx Gy Gz Gp Gw ta tb ea aw st'.split(' ');
   const chxP0 = d => { const o = {}; for (const k of CHX_PK) o[k] = 0; o.sq = 1; o.Lx = o.Rx = 0.4 + (d.s.armOut || 0); o.Ly = o.Ry = -0.88; o.Lz = o.Rz = 0.12; o.Le = o.Re = 0.25; o.Fw = o.Gw = 0.18; return o; };
   const chxMixP = (a, b, t) => { const o = {}; for (const k of CHX_PK) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
   function chxSolve(d, bind, p, aim, sec) { // 姿势 -> 每根骨头的 [四元数], [位置]
@@ -183,10 +183,10 @@
     const qc = chxQe(p.ca - A * 0.35, p.cb, p.cc), Wc = chxQm(qh, qc); Q[1] = qc; T[1] = sub(1, 0); const pc = chxQv(qh, T[1]).map((v, i) => v + ph[i]);
     Q[2] = chxQm(chxQi(Wc), chxQe(p.na - A * 0.55, p.nb, p.nc)); T[2] = sub(2, 1);
     for (const [k, sd, i] of [['L', 1, 3], ['R', -1, 6]]) {
-      const a = bind[i][1] - bind[i + 1][1], b = bind[i + 1][1] - bind[i + 2][1], l = a + b, e = p[k + 'e'];
+      const sr = 1 + p.st, a = (bind[i][1] - bind[i + 1][1]) * sr, b = (bind[i + 1][1] - bind[i + 2][1]) * sr, l = a + b, e = p[k + 'e'], str = v => [v[0] * sr, v[1] * sr, v[2] * sr];
       let v = [p[k + 'x'] * sd * l, p[k + 'y'] * l, p[k + 'z'] * l]; if (A) v = chxQv(chxQe(-A * 0.8, 0, 0), v);
       const iW = chxQi(Wc), [u, f] = chxIK(chxQv(iW, v), a, b, chxQv(iW, [sd * (0.35 + e), -0.25 + e * 0.35, -1 + e * 0.7]), 1);
-      Q[i] = u; T[i] = sub(i, 1); Q[i + 1] = f; T[i + 1] = sub(i + 1, i); T[i + 2] = sub(i + 2, i + 1);
+      Q[i] = u; T[i] = sub(i, 1); Q[i + 1] = f; T[i + 1] = str(sub(i + 1, i)); T[i + 2] = str(sub(i + 2, i + 1));
       const hq = chxQe(p[k + 'a'], p[k + 'b'] * sd, p[k + 'c'] * sd), lk = p[k + 'l'];
       Q[i + 2] = lk > 0.001 ? chxQl(hq, chxQm(chxQi(chxQm(chxQm(Wc, u), f)), chxQm(chxQe(-A, 0, 0), hq)), lk) : hq;
     }
@@ -219,11 +219,11 @@
   const CHX_AN = {
     idle: { d: 3.2, loop: 1, f(p, k, t) { const b = Math.sin(k * chxTau), s = Math.sin(t * 0.55); p.hy = -0.004 + b * 0.0035; p.ca = b * 0.025 - 0.02; p.cc = s * 0.02; p.hx = s * 0.008; p.na = -b * 0.02; p.nc = Math.sin(t * 0.55 - 0.5) * 0.05; p.Ly += b * 0.03; p.Ry += b * 0.03; p.Lx += b * 0.02; p.Rx += b * 0.02; p.tb = Math.sin(t * 2.1) * 0.35; p.ta = b * 0.08; } },
     walk: { d: 0.62, loop: 1, cyc: 0.42, f(p, k) { const s = Math.sin(k * chxTau), c = Math.cos(k * chxTau * 2); chxLegs(p, k + 0.25, 0.085, 0.04, 0.56); p.hy = -0.012 - c * 0.009; p.hb = -s * 0.18; p.hc = -Math.cos(k * chxTau) * 0.05; p.cb = s * 0.34; p.ca = 0.06; p.cc = Math.cos(k * chxTau) * 0.05; p.nc = -Math.cos(k * chxTau) * 0.05; p.na = c * 0.03; p.Lz = 0.1 - s * 0.6; p.Rz = 0.1 + s * 0.6; p.Ly = -0.84 + Math.abs(s) * 0.1; p.Ry = p.Ly; p.tb = Math.sin(k * chxTau + 0.8) * 0.4; } },
-    run: { d: 0.42, loop: 1, cyc: 0.78, f(p, k) { const s = Math.sin(k * chxTau), c2 = Math.cos((k * 2 - 0.18) * chxTau); chxLegs(p, k + 0.25, 0.15, 0.09, 0.36); p.y = Math.max(0, -c2) * 0.035; p.hy = -0.022 + Math.min(0, -c2) * 0.022; p.ha = 0.18; p.hb = -s * 0.32; p.cb = s * 0.62; p.ca = 0.22; p.cc = -Math.cos(k * chxTau) * 0.05; p.na = 0.06 + c2 * 0.05; p.nc = Math.cos(k * chxTau) * 0.05; p.sq = 1 + c2 * -0.025;
+    run: { d: 0.42, loop: 1, cyc: 0.78, f(p, k) { const s = Math.sin(k * chxTau), c2 = Math.cos((k * 2 - 0.18) * chxTau); chxLegs(p, k + 0.25, 0.155, 0.105, 0.36); p.y = Math.max(0, -c2) * 0.035; p.hy = -0.022 + Math.min(0, -c2) * 0.022; p.ha = 0.18; p.hb = -s * 0.32; p.cb = s * 0.62; p.ca = 0.22; p.cc = -Math.cos(k * chxTau) * 0.05; p.na = 0.06 + c2 * 0.05; p.nc = Math.cos(k * chxTau) * 0.05; p.sq = 1 + c2 * -0.025;
       for (const [q, w] of [['L', -s], ['R', s]]) { p[q + 'x'] = 0.42 - w * 0.12; p[q + 'y'] = -0.52 + w * 0.3; p[q + 'z'] = 0.12 + w * 0.62; p[q + 'e'] = 0.35; } p.ta = 0.3 + c2 * 0.15; p.tb = Math.sin(k * chxTau + 1) * 0.3; p.ea = -0.12; } },
     sprint: { d: 0.34, loop: 1, cyc: 1.05, f(p, k, t, d) { CHX_AN.run.f(p, k, t, d); const s = Math.sin(k * chxTau); p.ha = 0.3; p.ca = 0.3; p.na = 0.02; p.hz = -0.02; p.ta = 0.7; p.ea = -0.4; for (const [q, w] of [['L', -s], ['R', s]]) { p[q + 'z'] = 0.05 + w * 0.8; p[q + 'y'] = -0.45 + w * 0.35; } } },
-    jump: { d: 0.42, m: 'wow', f(p, k) { p.sq = chxKf(k, [0, 0.86, 0.2, 1.13, 0.6, 1.06, 1, 1]); p.hy = chxKf(k, [0, -0.05, 0.2, 0.01, 1, 0]); p.ca = chxKf(k, [0, 0.3, 0.25, -0.1, 1, 0.02]); p.na = chxKf(k, [0, 0.2, 0.3, -0.25, 1, -0.08]); const u = chxKf(k, [0, -0.7, 0.28, 0.85, 1, 0.62]); p.Ly = p.Ry = u; p.Lx = p.Rx = chxKf(k, [0, 0.4, 0.3, 0.45, 1, 0.75]); p.Lz = p.Rz = chxKf(k, [0, -0.5, 0.25, 0.25, 1, 0.12]); p.Le = p.Re = 0.7; p.Fz = chxKf(k, [0.1, 0, 0.6, 0.075]); p.Fy = chxKf(k, [0.1, 0, 0.6, 0.085]); p.Fp = chxKf(k, [0, 0, 0.3, 0.8, 1, 0.15]); p.Gz = chxKf(k, [0.1, 0, 0.6, -0.075]); p.Gy = chxKf(k, [0.1, 0, 0.6, 0.02]); p.Gp = chxKf(k, [0, 0, 0.3, 0.8, 1, 0.9]); p.ta = chxKf(k, [0, 0.2, 0.3, -0.7, 1, -0.2]); p.ea = chxKf(k, [0, 0.2, 0.3, -0.45, 1, 0]); } },
-    fall: { d: 0.5, loop: 1, m: 'scared', f(p, k) { const s = Math.sin(k * chxTau), c = Math.cos(k * chxTau); p.sq = 1.05; p.ca = 0.12; p.na = 0.2; p.nc = s * 0.06; p.Lx = 0.72 + c * 0.1; p.Ly = 0.6 + s * 0.24; p.Rx = 0.72 - c * 0.1; p.Ry = 0.6 - s * 0.24; p.Lz = p.Rz = 0.1; p.Le = p.Re = 0.9; p.Fz = 0.05 + s * 0.06; p.Fy = 0.045 + c * 0.03; p.Gz = -0.03 - s * 0.06; p.Gy = 0.045 - c * 0.03; p.Fp = p.Gp = 0.6; p.ta = 0.9; p.ea = 0.5 + s * 0.08; } },
+    jump: { d: 0.42, m: 'wow', f(p, k) { p.sq = chxKf(k, [0, 0.86, 0.2, 1.13, 0.6, 1.06, 1, 1]); p.hy = chxKf(k, [0, -0.05, 0.2, 0.01, 1, 0]); p.ca = chxKf(k, [0, 0.3, 0.25, -0.1, 1, 0.02]); p.na = chxKf(k, [0, 0.2, 0.3, -0.25, 1, -0.08]); const u = chxKf(k, [0, -0.7, 0.28, 0.72, 1, 0.5]); p.Ly = p.Ry = u; p.Lx = p.Rx = chxKf(k, [0, 0.4, 0.3, 0.78, 1, 0.88]); p.st = chxKf(k, [0, 0, 0.28, 0.3, 1, 0.12]); p.Lz = p.Rz = chxKf(k, [0, -0.5, 0.25, 0.25, 1, 0.12]); p.Le = p.Re = 0.7; p.Fz = chxKf(k, [0.1, 0, 0.6, 0.075]); p.Fy = chxKf(k, [0.1, 0, 0.6, 0.085]); p.Fp = chxKf(k, [0, 0, 0.3, 0.8, 1, 0.15]); p.Gz = chxKf(k, [0.1, 0, 0.6, -0.075]); p.Gy = chxKf(k, [0.1, 0, 0.6, 0.02]); p.Gp = chxKf(k, [0, 0, 0.3, 0.8, 1, 0.9]); p.ta = chxKf(k, [0, 0.2, 0.3, -0.7, 1, -0.2]); p.ea = chxKf(k, [0, 0.2, 0.3, -0.45, 1, 0]); } },
+    fall: { d: 0.5, loop: 1, m: 'scared', f(p, k) { const s = Math.sin(k * chxTau), c = Math.cos(k * chxTau); p.sq = 1.05; p.ca = 0.12; p.na = 0.2; p.nc = s * 0.06; p.st = 0.2; p.Lx = 0.85 + c * 0.1; p.Ly = 0.5 + s * 0.24; p.Rx = 0.85 - c * 0.1; p.Ry = 0.6 - s * 0.24; p.Lz = p.Rz = 0.1; p.Le = p.Re = 0.9; p.Fz = 0.05 + s * 0.06; p.Fy = 0.045 + c * 0.03; p.Gz = -0.03 - s * 0.06; p.Gy = 0.045 - c * 0.03; p.Fp = p.Gp = 0.6; p.ta = 0.9; p.ea = 0.5 + s * 0.08; } },
     land: { d: 0.38, m: 'ok', f(p, k) { p.sq = chxKf(k, [0, 0.96, 0.18, 0.74, 0.52, 1.07, 0.78, 0.985, 1, 1]); p.hy = chxKf(k, [0, -0.02, 0.18, -0.085, 0.55, 0.0, 1, 0]); p.ca = chxKf(k, [0, 0.1, 0.18, 0.42, 0.6, -0.03, 1, 0]); p.na = chxKf(k, [0, 0, 0.2, 0.28, 0.6, -0.12, 1, 0]); const u = chxKf(k, [0, 0.2, 0.2, -0.42, 0.55, -0.7, 1, -0.88]); p.Ly = p.Ry = u; p.Lx = p.Rx = chxKf(k, [0, 0.85, 0.2, 0.86, 0.6, 0.6, 1, 0.4]); p.Lz = p.Rz = chxKf(k, [0, 0.1, 0.2, -0.2, 1, 0.12]); p.Le = p.Re = 0.6; p.Fx = p.Gx = chxKf(k, [0, 0, 0.18, 0.035, 0.6, 0.02, 1, 0]); p.Fw = p.Gw = chxKf(k, [0, 0.18, 0.18, 0.5, 1, 0.18]); p.ta = chxKf(k, [0, 0.8, 0.25, -0.5, 0.6, 0.3, 1, 0]); p.ea = chxKf(k, [0, 0.4, 0.25, 0.6, 0.6, -0.25, 1, 0]); } },
     aim: { d: 2.6, loop: 1, m: 'focus', f(p, k) { const b = Math.sin(k * chxTau); p.aw = 1; p.hy = -0.026 + b * 0.002; p.hb = -0.38; p.cb = -0.2; p.ca = 0.1; p.na = 0.09; p.nc = -0.1; p.nb = 0; p.Fz = 0.055; p.Fx = 0.012; p.Fw = 0.02; p.Gz = -0.05; p.Gx = 0.02; p.Gw = 0.75; p.Rx = -0.3; p.Ry = -0.2 + b * 0.012; p.Rz = 0.72; p.Re = 0.75; p.Rl = 1; p.Lx = -0.52; p.Ly = -0.24 + b * 0.012; p.Lz = 0.98; p.Le = 0.4; p.Ll = 1; p.tb = Math.sin(k * chxTau) * 0.2; p.ea = -0.18; } },
     shoot: { d: 0.26, m: 'focus', f(p, k, t, d) { CHX_AN.aim.f(p, 0, t, d); const r = chxKf(k, [0, 0, 0.16, 1, 0.5, -0.12, 1, 0]); p.Rz -= r * 0.3; p.Lz -= r * 0.3; p.Ry += r * 0.16; p.Ly += r * 0.16; p.Ra = p.La = -r * 0.32; p.ca -= r * 0.2; p.na -= r * 0.12; p.hz = -r * 0.018; p.sq = 1 - r * 0.03; p.ea = r * 0.4 - 0.18; p.ta = r * 0.5; } },
@@ -233,8 +233,8 @@
       if (sit) { p.y = chxKf(k, [0, 0, 0.18, 0.1, 0.46, 0, 0.6, 0.03, 0.72, 0]); p.hy = chxKf(k, [0, 0, 0.2, 0, 0.46, -0.165]); p.hz = chxKf(k, [0, 0, 0.46, -0.05]); p.ha = chxKf(k, [0, 0, 0.15, -0.3, 0.46, -0.3]); p.ca = chxKf(k, [0, 0, 0.12, -0.35, 0.46, 0.1, 0.62, 0.25, 1, 0.18]); p.na = chxKf(k, [0, 0, 0.1, -0.5, 0.46, 0.2, 0.6, 0.5, 0.75, 0.3, 1, 0.36]); p.nc = chxKf(k, [0, 0, 0.46, 0, 0.75, 0.42, 1, 0.34]); p.Fz = p.Gz = chxKf(k, [0, 0, 0.15, 0.06, 0.46, 0.14]); p.Fy = p.Gy = chxKf(k, [0, 0, 0.2, 0.09, 0.46, 0.005, 0.58, 0.05, 0.7, 0]); p.Fp = p.Gp = chxKf(k, [0, 0, 0.46, -1.1]); p.Fx = p.Gx = chxKf(k, [0, 0, 0.46, 0.05]); p.Fw = p.Gw = 0.5; }
       else { p.ra = chxKf(k, [0, 0, 0.1, -0.25, 0.46, -1.5, 0.58, -1.38, 0.7, -1.5]); p.y = chxKf(k, [0, 0, 0.18, 0.1, 0.46, -0.2 + bk, 0.58, -0.15 + bk, 0.7, -0.2 + bk]); p.z = chxKf(k, [0, 0, 0.46, -0.1]); p.na = chxKf(k, [0, 0, 0.1, -0.4, 0.46, 0.25, 0.7, 0.02]); p.nc = chxKf(k, [0.46, 0, 0.8, 0.25]); p.ca = chxKf(k, [0, 0, 0.12, -0.2, 0.46, 0.1, 0.7, -0.02]); p.Fy = chxKf(k, [0, 0, 0.3, 0.05, 0.5, 0.03, 0.75, 0.01]); p.Fz = chxKf(k, [0, 0, 0.3, 0.13, 0.5, 0.15, 0.75, 0.03]); p.Gy = chxKf(k, [0, 0, 0.3, 0.05, 0.52, 0.02, 0.78, 0]); p.Gz = chxKf(k, [0, 0, 0.3, 0.09, 0.52, 0.12, 0.78, 0.02]); p.Fw = p.Gw = 0.6; p.Fx = p.Gx = chxKf(k, [0.4, 0, 0.7, 0.035]); }
       const a = chxKf(k, [0, 0, 0.14, 1, 0.46, 1, 0.62, 0.7, 0.8, 1]); p.Lx = p.Rx = chxLp(0.4, sit ? 0.62 : 0.92, a); p.Ly = p.Ry = chxLp(-0.88, sit ? chxKf(k, [0, 0.3, 0.4, 0.4, 0.55, -0.72]) : chxKf(k, [0, 0.4, 0.5, 0.35, 0.8, 0.12]), a); p.Lz = p.Rz = chxLp(0.12, sit ? 0.12 : -0.18, a); p.Le = p.Re = 0.5; p.ta = chxKf(k, [0, 0, 0.3, 0.9, 0.6, 0.3]); p.ea = chxKf(k, [0, 0, 0.2, 0.5, 0.6, 0.35]); } },
-    cheer: { d: 0.72, loop: 1, m: 'happy', f(p, k, t) { const a = k * chxTau, w = Math.sin(a); p.y = chxKf(k, [0, 0, 0.18, 0, 0.45, 0.13, 0.72, 0, 1, 0]); p.sq = chxKf(k, [0, 0.93, 0.12, 0.84, 0.3, 1.1, 0.5, 1.02, 0.72, 0.97, 0.85, 0.86, 1, 0.93]); p.hy = chxKf(k, [0, -0.03, 0.12, -0.05, 0.3, 0, 0.7, 0, 0.86, -0.045, 1, -0.03]); p.ca = chxKf(k, [0, 0.05, 0.12, 0.16, 0.35, -0.14, 1, 0.05]); p.na = chxKf(k, [0, 0, 0.12, 0.12, 0.35, -0.3, 1, 0]); p.nc = Math.sin(t * chxTau / 1.44) * 0.16; p.Lx = p.Rx = chxKf(k, [0, 0.6, 0.12, 0.66, 0.35, 0.42, 1, 0.6]); p.Ly = p.Ry = chxKf(k, [0, 0.35, 0.12, 0.1, 0.35, 0.9, 0.7, 0.75, 1, 0.35]); p.Lz = p.Rz = 0.22; p.Le = p.Re = 0.9; p.Fz = chxKf(k, [0.2, 0, 0.42, -0.05, 0.7, 0]); p.Fy = chxKf(k, [0.2, 0, 0.42, 0.075, 0.7, 0]); p.Gy = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Gz = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Fp = chxKf(k, [0.18, 0, 0.35, 0.8, 0.7, 0]); p.Gp = chxKf(k, [0.18, 0, 0.35, 0.6, 0.7, 0]); p.Fx = p.Gx = 0.012; p.tb = Math.sin(t * 14) * 0.6; p.ea = w * 0.25; } },
-    wave: { d: 1.1, loop: 1, m: 'happy', f(p, k, t, d) { CHX_AN.idle.f(p, k, t, d); const s = Math.sin(k * chxTau * 2); p.Rx = 0.62 + s * 0.2; p.Ry = 0.62; p.Rz = 0.25; p.Re = 0.8; p.Rc = s * 0.35; p.nc = -0.12 + s * 0.03; p.cc = -0.07; p.hx = 0.012; p.hy = -0.004 + Math.abs(s) * 0.006; p.tb = Math.sin(t * 9) * 0.5; } },
+    cheer: { d: 0.72, loop: 1, m: 'happy', f(p, k, t) { const a = k * chxTau, w = Math.sin(a); p.y = chxKf(k, [0, 0, 0.18, 0, 0.45, 0.13, 0.72, 0, 1, 0]); p.sq = chxKf(k, [0, 0.93, 0.12, 0.84, 0.3, 1.1, 0.5, 1.02, 0.72, 0.97, 0.85, 0.86, 1, 0.93]); p.hy = chxKf(k, [0, -0.03, 0.12, -0.05, 0.3, 0, 0.7, 0, 0.86, -0.045, 1, -0.03]); p.ca = chxKf(k, [0, 0.05, 0.12, 0.16, 0.35, -0.14, 1, 0.05]); p.na = chxKf(k, [0, 0, 0.12, 0.12, 0.35, -0.3, 1, 0]); p.nc = Math.sin(t * chxTau / 1.44) * 0.16; p.Lx = p.Rx = chxKf(k, [0, 0.75, 0.12, 0.7, 0.35, 0.72, 0.7, 0.8, 1, 0.75]); p.Ly = p.Ry = chxKf(k, [0, 0.35, 0.12, 0.05, 0.35, 0.78, 0.7, 0.66, 1, 0.35]); p.Lz = p.Rz = 0.12; p.st = chxKf(k, [0, 0.12, 0.12, 0, 0.32, 0.45, 0.7, 0.25, 1, 0.12]); p.Le = p.Re = 0.9; p.Fz = chxKf(k, [0.2, 0, 0.42, -0.05, 0.7, 0]); p.Fy = chxKf(k, [0.2, 0, 0.42, 0.075, 0.7, 0]); p.Gy = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Gz = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Fp = chxKf(k, [0.18, 0, 0.35, 0.8, 0.7, 0]); p.Gp = chxKf(k, [0.18, 0, 0.35, 0.6, 0.7, 0]); p.Fx = p.Gx = 0.012; p.tb = Math.sin(t * 14) * 0.6; p.ea = w * 0.25; } },
+    wave: { d: 1.1, loop: 1, m: 'happy', f(p, k, t, d) { CHX_AN.idle.f(p, k, t, d); const s = Math.sin(k * chxTau * 2); p.Rx = 0.82 + s * 0.16; p.Ry = 0.6; p.Rz = 0.15; p.st = 0.12; p.Re = 0.8; p.Rc = s * 0.35; p.nc = -0.12 + s * 0.03; p.cc = -0.07; p.hx = 0.012; p.hy = -0.004 + Math.abs(s) * 0.006; p.tb = Math.sin(t * 9) * 0.5; } },
   };
 
   // ───────── 脸：画在一张透明小图上，贴在头的前面（2D 也用同一张）─────────
@@ -337,13 +337,13 @@
       s: { ko: 'sit', head: { c: [0, 0.205, 0.012], r: [0.232, 0.2, 0.205], p: 2.25, q: 2.15, tp: 0.04, bumps: [[0.95, -0.42, 0.35, 0.03, 0.42], [-0.95, -0.42, 0.35, 0.03, 0.42], [0, -0.33, 1, 0.062, 0.36]] },
         body: [[0.165, 0.1, 0.085], [0.2, 0.14, 0.12], [0.27, 0.15, 0.132, 0.004], [0.36, 0.142, 0.122, 0.004], [0.45, 0.128, 0.104], [0.51, 0.09, 0.08], [0.545, 0.07, 0.065]],
         ear: [0.13, 0.9, -0.01], tail: [[0.02, 0.22, -0.08], [0.15, 0.19, -0.17], [0.3, 0.3, -0.21]] },
-      face: { ex: 0.4, ey: 0.02, ew: 0.125, eh: 0.2, iris: '#9a4a1c', my: 0.55, mw: 0.16, mt: 0.05, wm: 1, brow: '#7a3413', bw: 0.055, by: 0.07, ck: '#ff6f4a', cx: 0.68, cy: 0.3, cr: 0.11 },
+      face: { ex: 0.4, ey: 0.02, ew: 0.125, eh: 0.2, iris: '#9a4a1c', my: 0.55, mw: 0.16, mt: 0.05, wm: 1, brow: '#7a3413', bw: 0.055, by: 0.07, ck: '#ff6f4a', cx: 0.56, cy: 0.3, cr: 0.1 },
       paint(x, k, fr) {
         const [O, T, Y] = this.c, W = '#fff3df';
         if (k === 'h') {
           x.fillStyle = O; x.fillRect(-2, -2, 4, 4);
-          if (fr) { x.fillStyle = W; x.beginPath(); x.moveTo(-1.3, 0.02); x.quadraticCurveTo(-0.72, 0.1, -0.56, 0.32); x.quadraticCurveTo(-0.3, 0.36, 0, 0.06); x.quadraticCurveTo(0.3, 0.36, 0.56, 0.32); x.quadraticCurveTo(0.72, 0.1, 1.3, 0.02); x.lineTo(1.3, 1.3); x.lineTo(-1.3, 1.3); x.fill(); }
-          x.strokeStyle = '#2b3a55'; x.lineWidth = 0.075; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * 0.86, -0.2); x.quadraticCurveTo(s * 0.8, 0.45, s * 0.42, 0.82); x.stroke(); } // 头盔带
+          if (fr) { x.fillStyle = W; x.beginPath(); x.moveTo(-0.98, 0.72); x.quadraticCurveTo(-0.86, 0.3, -0.56, 0.32); x.quadraticCurveTo(-0.3, 0.36, 0, 0.06); x.quadraticCurveTo(0.3, 0.36, 0.56, 0.32); x.quadraticCurveTo(0.86, 0.3, 0.98, 0.72); x.lineTo(1.3, 1.3); x.lineTo(-1.3, 1.3); x.fill(); }
+          x.strokeStyle = fr ? '#2b3a55' : 'rgba(0,0,0,0)'; x.lineWidth = 0.055; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * 0.7, -0.3); x.quadraticCurveTo(s * 0.74, 0.4, s * 0.4, 0.82); x.stroke(); } // 头盔带
         } else {
           x.fillStyle = T; x.fillRect(-2, -2, 4, 4); x.fillStyle = '#2e2f57'; x.fillRect(-2, 0.36, 4, 2); // 外套 + 裤子
           x.fillStyle = Y; x.fillRect(-2, -0.12, 4, 0.13); x.fillStyle = '#fff8e2'; x.fillRect(-2, -0.075, 4, 0.045);
@@ -370,7 +370,7 @@
       } },
 
     { k: '🤠', id: 'uncle', n: '荣叔', tag: '羽球安哥', line: '再打一局就回家！（第七次）', c: ['#e8483f', '#ffffff', '#2f9e6e'],
-      s: { ko: 'back', koY: 0.02, shX: 0.15, head: { c: [0, 0.2, 0.005], r: [0.205, 0.198, 0.195], p: 2.15, q: 2.1, tp: -0.1, bumps: [[0.8, -0.55, 0.5, 0.02, 0.4], [-0.8, -0.55, 0.5, 0.02, 0.4]] },
+      s: { ko: 'back', koY: -0.03, shX: 0.15, head: { c: [0, 0.2, 0.005], r: [0.205, 0.198, 0.195], p: 2.15, q: 2.1, tp: -0.1, bumps: [[0.8, -0.55, 0.5, 0.02, 0.4], [-0.8, -0.55, 0.5, 0.02, 0.4]] },
         body: [[0.16, 0.1, 0.09], [0.195, 0.148, 0.135, 0.008], [0.255, 0.18, 0.178, 0.028], [0.32, 0.182, 0.185, 0.034], [0.4, 0.158, 0.145, 0.016], [0.47, 0.13, 0.105, 0.002], [0.52, 0.085, 0.078], [0.55, 0.07, 0.068]], armOut: 0.28, ear: [0.02, 0.788, -0.23], cape: [[0.06, 0.5, 0.11], [0.07, 0.4, 0.16]] },
       face: { ex: 0.32, ey: -0.02, ew: 0.088, eh: 0.13, my: 0.5, mw: 0.12, brow: '#6b6470', bw: 0.1, by: 0.12, bl: 0.13, ck: '#ff8a6a', cx: 0.56, cy: 0.22, cr: 0.12, iris: '#5a3323' },
       paint(x, k, fr) {
@@ -408,7 +408,7 @@
       } },
 
     { k: '🤖', id: 'can', n: '阿锡', tag: '咖啡罐机器人', line: '少糖少奶，系统正常。', c: ['#c9d6e2', '#d9402f', '#ffe27a'],
-      s: { ko: 'back', gl: 1, bq: 2, hipX: 0.075, shX: 0.17, shY: 0.44, armOut: 0.18, au: 0.11, af: 0.1, head: { c: [0, 0.205, 0], r: [0.198, 0.172, 0.198], p: 7, q: 2 },
+      s: { ko: 'back', koY: -0.02, gl: 1, bq: 2, hipX: 0.075, shX: 0.17, shY: 0.44, armOut: 0.18, au: 0.11, af: 0.1, head: { c: [0, 0.205, 0], r: [0.198, 0.172, 0.198], p: 7, q: 2 },
         body: [[0.17, 0.13, 0.13], [0.185, 0.158, 0.158], [0.21, 0.16, 0.16], [0.225, 0.146, 0.146], [0.3, 0.147, 0.147], [0.4, 0.147, 0.147], [0.45, 0.146, 0.146], [0.465, 0.16, 0.16], [0.49, 0.158, 0.158], [0.5, 0.13, 0.13]], ear: [0, 0.885, -0.185], cape: [[0, 0.5, -0.1], [0, 0.4, -0.16]] },
       face: { st: 'led', ex: 0.29, ey: -0.02, ew: 0.115, eh: 0.16, iris: '#ffe27a', my: 0.33, mw: 0.13, mt: 0.05 },
       paint(x, k, fr) {
@@ -419,9 +419,8 @@
           else { x.fillStyle = '#8fa3b8'; for (let i = 0; i < 4; i++) { x.beginPath(); x.roundRect(-0.3, -0.25 + i * 0.16, 0.6, 0.07, 0.035); x.fill(); } }
         } else {
           x.fillStyle = M; x.fillRect(-2, -2, 4, 4); x.fillStyle = R; x.fillRect(-2, -0.4, 4, 0.9); x.fillStyle = '#fff1d6'; x.fillRect(-2, -0.4, 4, 0.07); x.fillRect(-2, 0.43, 4, 0.07);
-          x.fillStyle = '#fff1d6'; x.beginPath(); x.ellipse(0, 0.05, 0.36, 0.3, 0, 0, chxTau); x.fill();
-          if (fr) { x.fillStyle = '#6b3a22'; x.beginPath(); x.moveTo(-0.2, -0.02); x.lineTo(0.16, -0.02); x.quadraticCurveTo(0.15, 0.2, 0.05, 0.22); x.lineTo(-0.09, 0.22); x.quadraticCurveTo(-0.19, 0.2, -0.2, -0.02); x.fill(); x.lineWidth = 0.05; x.strokeStyle = '#6b3a22'; x.beginPath(); x.arc(0.19, 0.07, 0.065, -1.4, 1.6); x.stroke(); x.lineWidth = 0.035; for (const s of [-0.08, 0.05]) { x.beginPath(); x.moveTo(s, -0.07); x.quadraticCurveTo(s + 0.05, -0.12, s, -0.17); x.stroke(); } }
-          else { x.save(); x.scale(0.01, 0.01); x.fillStyle = R; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 21px Arial, sans-serif'; x.fillText('KOPI', 0, 6); x.restore(); }
+          x.fillStyle = '#fff1d6'; if (fr) { x.beginPath(); x.ellipse(0, 0.05, 0.36, 0.3, 0, 0, chxTau); x.fill(); x.fillStyle = '#6b3a22'; x.beginPath(); x.moveTo(-0.2, -0.02); x.lineTo(0.16, -0.02); x.quadraticCurveTo(0.15, 0.2, 0.05, 0.22); x.lineTo(-0.09, 0.22); x.quadraticCurveTo(-0.19, 0.2, -0.2, -0.02); x.fill(); x.lineWidth = 0.05; x.strokeStyle = '#6b3a22'; x.beginPath(); x.arc(0.19, 0.07, 0.065, -1.4, 1.6); x.stroke(); x.lineWidth = 0.035; for (const s of [-0.08, 0.05]) { x.beginPath(); x.moveTo(s, -0.07); x.quadraticCurveTo(s + 0.05, -0.12, s, -0.17); x.stroke(); } }
+          
         }
       },
       mk(B) {
@@ -431,7 +430,7 @@
           void s; }); B.ring([0, 0.882, 0], 0.192, 0.014, { b: 'head', c: '#eef5fb', gl: 1, nu: 34 }); B.ring([0, 0.572, 0], 0.192, 0.014, { b: 'head', c: '#eef5fb', gl: 1, nu: 34 });
         B.tube([[0, 0.48, 0, 0.07], [0, 0.565, 0, 0.07]], { b: 'chest', c: D, nu: 14, nv: 2 }); for (const y of [0.507, 0.53, 0.553]) B.ring([0, y, 0], 0.068, 0.014, { b: 'chest', c: '#6f8298', nu: 18, nv: 6, ol: 0.6 }); // 弹簧脖子
         // 打开的盖子 + 吸管
-        const lq = chxQe(-0.66, 0, 0.1); B.lathe([[0, 0.006], [0.15, 0.006], [0.182, 0.012], [0.192, 0], [0.182, -0.012], [0.15, -0.006], [0, -0.006]], { b: 'eL', c: '#dfe9f2', gl: 1, nu: 40, at: [0, 0.885, -0.185], df: p => chxQv(lq, [p[0], p[1], p[2] + 0.19]), wav: (a, v) => (v > 0.2 && v < 0.8 && Math.sin(a) > -0.75 ? Math.sin(a * 13) * 0.035 : 0) });
+        const lq = chxQe(-0.66, 0, 0.1); B.lathe([[0, 0.006], [0.15, 0.006], [0.182, 0.012], [0.192, 0], [0.182, -0.012], [0.182, -0.012, '#fff1d6', 1], [0.15, -0.006, '#fff1d6'], [0, -0.006, '#fff1d6']], { b: 'eL', c: '#dfe9f2', gl: 1, nu: 40, at: [0, 0.885, -0.185], df: p => chxQv(lq, [p[0], p[1], p[2] + 0.19]), wav: (a, v) => (v > 0.2 && v < 0.8 && Math.sin(a) > -0.75 ? Math.sin(a * 13) * 0.035 : 0) });
         B.lathe([[0, 0], [0.07, 0], [0.075, 0.004], [0.07, 0.008], [0, 0.008]], { b: 'eL', c: '#b9c8d6', nu: 20, at: [0, 0.885, -0.185], df: p => chxQv(lq, [p[0], p[1] + 0.003, p[2] + 0.19]), ol: 0 });
         B.lathe([[0, 0.0], [0.184, 0.0], [0.184, -0.012], [0, -0.012]], { b: 'head', c: '#5b2f1c', nu: 28, at: [0, 0.886, 0], ol: 0, gl: 1 }); // 里面的咖啡
         B.tube([[0.08, 0.86, 0.03, 0.017], [0.1, 0.99, 0.03, 0.017], [0.108, 1.04, 0.032, 0.017], [0.15, 1.075, 0.05, 0.017], [0.2, 1.09, 0.07, 0.017]], { b: 'head', cs: [0, 1, 2, 3, 4, 5, 6].map(i => [i / 7, i % 2 ? '#ffffff' : R]), nu: 10, nv: 16, flat: 1 });
@@ -451,7 +450,7 @@
     { k: '🐸', id: 'frog', n: '呱呱', tag: '雨季专家', line: '下雨天，我最精神。', c: ['#7ed957', '#ffd12e', '#3f7df0'],
       s: { ko: 'back', hipY: 0.205, hipX: 0.075, armOut: 0.3, shX: 0.125, shY: 0.44, chY: 0.31, nkY: 0.49, head: { c: [0, 0.18, 0.015], r: [0.262, 0.17, 0.215], p: 2.2, q: 2.15, tp: 0.14, bumps: [[0.62, 0.7, 0.3, 0.03, 0.45], [-0.62, 0.7, 0.3, 0.03, 0.45], [0, -0.2, 1, 0.03, 0.6]] },
         body: [[0.15, 0.1, 0.09], [0.19, 0.14, 0.125], [0.26, 0.15, 0.135], [0.35, 0.14, 0.125], [0.43, 0.12, 0.1], [0.48, 0.09, 0.08], [0.515, 0.07, 0.065]], ear: [0.2, 0.8, 0] },
-      face: { dome: [[0.142, 0.155, 0.062, 0.084]], ex: 0.575, ey: -0.635, ew: 0.155, eh: 0.18, iris: '#2f6b2a', sc: '#fffbe6', my: 0.2, mw: 0.44, mt: 0.055, ck: '#ff9a7a', cx: 0.7, cy: 0.1, cr: 0.12, by: 0.03 },
+      face: { dome: [[0.152, 0.165, 0.062, 0.096]], ex: 0.61, ey: -0.675, ew: 0.175, eh: 0.205, iris: '#2f6b2a', sc: '#fffbe6', my: 0.2, mw: 0.44, mt: 0.055, ck: '#ffb199', cx: 0.7, cy: 0.1, cr: 0.12, by: 0.03 },
       paint(x, k, fr) {
         const [G, Y] = this.c;
         if (k === 'h') { x.fillStyle = G; x.fillRect(-2, -2, 4, 4); if (fr) { x.fillStyle = '#eaf7c4'; x.beginPath(); x.moveTo(-1.3, 0.2); x.quadraticCurveTo(0, 0.42, 1.3, 0.2); x.lineTo(1.3, 1.4); x.lineTo(-1.3, 1.4); x.fill(); x.fillStyle = '#3c7d35'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(s * 0.09, -0.08, 0.028, 0.02, 0, 0, chxTau); x.fill(); } x.fillStyle = 'rgba(60,140,50,.35)'; for (const [a, b, r] of [[-0.28, -0.42, 0.07], [0.02, -0.5, 0.05], [0.25, -0.4, 0.06]]) { x.beginPath(); x.arc(a, b, r, 0, chxTau); x.fill(); } } }
@@ -459,11 +458,11 @@
       },
       mk(B) {
         const [G, Y, BL] = this.c, DY = '#f0ae12', RD = '#f0503c';
-        B.head(); B.torso(); B.both(s => B.ball([s * 0.142, B.hc[1] + 0.155, B.hc[2] + 0.062], [0.084, 0.084, 0.084], { b: 'head', c: G, nu: 20, nv: 16 }));
+        B.head(); B.torso(); B.both(s => B.ball([s * 0.152, B.hc[1] + 0.165, B.hc[2] + 0.062], [0.096, 0.096, 0.096], { b: 'head', c: G, nu: 20, nv: 16 }));
         // 雨衣：喇叭形，下摆跟着腿动
         const cw = (x, y) => { const t = chxSS(0.34, 0.24, y), l = chxSS(-0.06, 0.06, x), k = chxSS(0.26, 0.16, y) * 0.45; return t <= 0 ? [['chest', 1]] : [['chest', 1 - t], ['hips', t * (1 - k)], ['thL', t * k * l], ['thR', t * k * (1 - l)]]; };
-        B.lathe([[0.075, 0.505], [0.1, 0.49], [0.128, 0.44], [0.148, 0.36], [0.178, 0.27], [0.212, 0.19], [0.226, 0.158], [0.222, 0.146], [0.2, 0.15], [0.17, 0.2]], { c: Y, sm: 1, nu: 32, nv: 22, ez: 0.92, wf: cw, gl: 0.25, wav: (a, v) => Math.sin(a * 6) * 0.035 * chxSS(0.45, 0.8, v) });
-        B.ring([0, 0.176, 0], 0.216, 0.0075, { c: '#fff6c9', nu: 32, nv: 6, ez: 0.92, wf: cw, ol: 0, df: p => { const a = Math.atan2(p[2], p[0]); const k = 1 + Math.sin(a * 6) * 0.034; return [p[0] * k, p[1], p[2] * k]; } });
+        B.lathe([[0.075, 0.505], [0.1, 0.49], [0.128, 0.44], [0.148, 0.36], [0.184, 0.27], [0.232, 0.19], [0.254, 0.152], [0.248, 0.14], [0.22, 0.146], [0.18, 0.2]], { c: Y, sm: 1, nu: 32, nv: 22, ez: 0.92, wf: cw, gl: 0.25, wav: (a, v) => Math.sin(a * 6) * 0.035 * chxSS(0.45, 0.8, v) });
+        B.ring([0, 0.172, 0], 0.2425, 0.0075, { c: '#fff6c9', nu: 32, nv: 6, ez: 0.92, wf: cw, ol: 0, df: p => { const a = Math.atan2(p[2], p[0]); const k = 1 + Math.sin(a * 6) * 0.034; return [p[0] * k, p[1], p[2] * k]; } });
         for (const y of [0.44, 0.365, 0.29]) { const r = y > 0.42 ? 0.128 : y > 0.33 ? 0.147 : 0.171; B.ball([0, y, r * 0.92 + 0.004], [0.0165, 0.0165, 0.009], { wf: cw, c: BL, nu: 10, nv: 6, gl: 0.8, ol: 0.6 }); }
         B.both(s => B.puff([[-0.04, 0.03], [0.04, 0.03], [0.034, -0.035], [-0.034, -0.035]], 0.01, { at: [s * 0.1, 0.27, 0.142], rot: [-0.28, s * 0.6, 0], c: DY, wf: cw, nu: 14, nv: 6, ol: 0.7 }));
         chxLimbs(B, { skin: G, sl: [Y, 0.88, 0.054, DY], hr: 0.055, lr: 0.038, shoe: { c: RD, sole: '#fff3df', hi: 0.125, hr: 0.055, cuff: '#fff3df', gl: 0.9, s: 1.08 } });
