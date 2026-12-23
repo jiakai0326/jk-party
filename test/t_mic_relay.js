@@ -56,8 +56,8 @@ const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
     for (let i = 0; i < 6; i++) { for (const k in p2p.dial) p2p.dial[k] -= 1e6; for (const k in mic.out) mic.out[k]._t -= 1e6; P.x('p2pDial')(); waits.push(P.x('p2pWait')(p2p.tries[pid])); }
     const r = { made, open: on.size, isLow, waits, micTries: mic.tries[pid] };
     for (const c of on) c.close(); p2p.peer = real.peer; p2p.ok = real.ok; p2p.pend = {}; p2p.dial = {}; p2p.tries = {}; mic.out = {}; mic.st = {}; mic.tries = {}; return r; });
-  const la = await leakOn(a), lb = await leakOn(b), low = la.isLow ? la : lb;
-  say('failed links get closed before redial (no pile-up)', la.open <= 4 && lb.open <= 4 && low.made >= 12, JSON.stringify([la, lb]));
+  const la = await leakOn(a), lb = await leakOn(b), low = la.isLow ? la : lb; // 只有 a 开着麦：6 轮 × 2 个人 = 至少 12 条声音线（跟 id 谁小没关系）；id 小的那台另外重打资料线 6 次。id 是随机的，不要写成「id 小的 ≥ 12」
+  say('failed links get closed before redial (no pile-up)', la.open <= 4 && lb.open <= 4 && la.made >= 12 && low.made >= 6, JSON.stringify([la, lb]));
   say('retry waits grow', low.waits[5] > low.waits[0], JSON.stringify(low.waits));
   say('relay capture runs off the main thread', (await a.ev(() => window.__party.x('MR').kind)) === 'worklet');
   console.log('ERRORS', JSON.stringify(await done([a, b, c])));
