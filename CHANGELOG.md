@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.34.0 — 2026-12-24 01:53
+- 主角五个人可以选（Jia Kai、Wai Hao、Jenson、轩丰、军师）；共用地图第三批五个主题（糖果国、霓虹城市、乡下、雪地、沙漠）
+- Previous README: `docs/archive/README_2026-12-24_0153.md`
+
 ## v0.33.0 — 2026-12-23 16:12
 - 8 球和斯诺克加比赛模式：抽签或自己选位置、小组赛、四强、决赛 3 战 2 胜，几桌同时打、可以看别桌
 - Previous README: `docs/archive/README_2026-12-23_1612.md`
