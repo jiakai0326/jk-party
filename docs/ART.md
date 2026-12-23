@@ -53,7 +53,9 @@ chxImg(who, px=96, mood='ok')   // data URL, head and shoulders, transparent, ca
 
 **Identity.** Player colour = ring / name tag / portrait border. Team = ring + scarf. Never recolour a character.
 
-**Cost.** lod 0: about 4k triangles + 3k outline, 5-6 draw calls (scarf adds 2). lod 1: about 1.6k + outline, at most 5. Geometry and textures are shared between copies. Use lod 1 for people further than about 12 h from the camera, or for everybody when more than 6 are on screen. `hd:true` is only for one big close-up (picker, winner stage). The first `chx3` of a character costs 20-60 ms: build everybody during loading, not in play.
+**Cost.** One person = 2 draw calls (body with outline, ring with blob shadow) whatever the character. Four levels of detail are picked by the height ON SCREEN in real pixels (`CHX_LV`): close-up, near, play distance (about 1.1k triangles), far (about 300). Nothing to call: `tick` does it, plus fewer animation steps far away and almost none off screen, no shadow for far ones. `o.lod(1)` only sets a ceiling (never the best level). The simpler levels are made in a Web Worker from the moment the lobby shows the portraits; until one is ready the better one is shown. `tick` creates no objects: keep it that way (`test/perf_chx.js` counts bytes per frame). `hd:true` is only for one big close-up (picker, winner stage). Build everybody during loading, not in play.
+
+**Your own big props** (cars, guns, monsters: one vertex-coloured body mesh + one outline mesh): call `chxLodM(body, line)` once and they get four levels by screen size too. For an InstancedMesh give a fixed level: `chxLodM(body, line, 2)`.
 
 **Light.** The toon light follows your directional + hemisphere light for direction and tint, but brightness is held in a readable range, so night maps work without extra lights.
 
@@ -65,7 +67,7 @@ function frame(dt) {
   for (const id in men) { const o = men[id], p = pos[id], v = Math.hypot(p.vx, p.vz);
     o.g.position.set(p.x, p.y, p.z); if (v > 0.2) o.g.rotation.y = Math.atan2(p.vx, p.vz);
     o.set(p.dead ? 'ko' : p.y > 0.05 ? (p.vy > 0 ? 'jump' : 'fall') : v > 4 ? 'sprint' : v > 1.6 ? 'run' : v > 0.2 ? 'walk' : 'idle', { speed: v });
-    o.floor(0); o.lod(o.g.position.distanceTo(camera.position) > 20 ? 1 : 0); o.tick(dt); }
+    o.floor(0); o.tick(dt); }
 }
 men[id].set('punch', { once: true, then: 'idle' }); men[id].flash('#fff', 0.12); men[id].face('hurt', 0.6);
 men[id].hr.add(gunMesh);                          // the grip at the anchor, barrel along +Z
@@ -156,6 +158,6 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 Take portrait 390x760 and landscape 844x390 screenshots of real play, look at them, and ask: would someone pay for this? Does any part look like a primitive somebody forgot to finish? Look at 1x and 2x pixel density, in daylight and at night, with people at their real size (60-120 px). At least three rounds. State in your report what still looks weak.
 
 ## 6. Quality levels and real-GPU pictures (added 2026-12-23 after review)
-- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 7k near, 3k far.
+- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 1.1k at play distance, 0.3k far.
 - The world kit provides three quality levels and one shared automatic switch. A game falls back to its 2D view only after "low" is still too slow, and measures with the real, unclamped frame time.
 - Take 3D pictures and fps numbers on the real GPU: `L.boot({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] })`. Logic tests stay on the default renderer.
