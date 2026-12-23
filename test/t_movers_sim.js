@@ -1,6 +1,6 @@
 // 🛋️ 搬家总动员：不开浏览器的模拟（真的跑 src/g_move.js 的规则、物理、网络）。node test/t_movers_sim.js [快：只跑一半人数]
 // 1 每件东西都搬得出去  2 每一关 1 / 2 / 4 / 6 个人都搬得完，一个人玩不送网络  3 三部手机隔着 200–350 毫秒也搬得完、画面不会跳
-// 4 六部手机  5 房主走了接着玩  6 中途进来的人下一关加入  7 规则：一个人搬重的很慢、两个人拉反方向会手滑、摔坏只扣星星、投票
+// 4 六部手机  5 房主走了接着玩  6 中途进来的人下一关加入  7 规则：一个人搬重的很慢、两个人拉反方向会手滑、摔坏只扣星星、投票  8 真人带路，电脑配合
 const { start } = require('./mvr_sim.js'); const quick = process.argv.includes('quick');
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 const run = (r, max, stop) => { let t = 0; while (t < max && r.g().ph === 'play' && !(stop && stop(t))) { r.net.tick(); t += 1 / 60; } return t; }, left = h => h.it.filter(o => o.st !== 4).map(o => o.k).join(',');
@@ -25,4 +25,11 @@ for (const lat of quick ? [300] : [200, 350]) for (const lv of quick ? [2, 6] : 
   const pull = (n, dir) => { const { r, c, h, it } = mk(n, 'sofa'), T = c.x('mvrTake'), ids = h.G.ids; ids.forEach((id, i) => { const p = h.p[id], s = c.x('mvrSpot')(it, i); p.x = s.x; p.z = s.z; T(h, id, 1, h.it.indexOf(it), i); }); c.x('mvrIndex')(h); const x0 = it.z, xx = it.x; let slip = 0; for (let i = 0; i < 90; i++) { h.tu = {}; ids.forEach((id, j) => { h.tu[id] = dir === 'same' ? [0, 1] : [j ? -1 : 1, 0]; }); h.keys = dir === 'same' ? { s: 1 } : { d: 1 }; r.net.tick(); if (!it.by.length || it.by.length < n) slip = 1; } return { d: Math.hypot(it.z - x0, it.x - xx), slip }; };
   const one = pull(1, 'same').d, two = pull(2, 'same').d, op = pull(2, 'opp'); say('沙发：两个人抬快很多，一个人也搬得动', two > one * 1.9 && one > 0.35, `1.5 秒走 一个人 ${one.toFixed(2)} 米、两个人 ${two.toFixed(2)} 米`); say('两个人拉反方向太久会手滑', op.slip === 1);
   const r = start({ lv: 1, humans: 3, bots: 0, lat: 100, gap: 90, jit: 20 }); run(r, 4); const v = r.cs[1].x('mvrVote'); v('skip'); run(r, 1); say('三个人里一个人按跳过：还不算', r.net.truth.g.lv === 0); r.cs[2].x('mvrVote')('skip'); run(r, 1.2); say('过半按跳过：去下一关', r.net.truth.g.lv === 1); }
+{ // 8 真人带路（不会转弯，只往车子走，卡住一次才照提示走），电脑配合：每一关都要搬得完，不能永远卡住
+  for (let lv = 1; lv <= 8; lv++) for (const bots of quick ? [2] : [1, 2]) { let bad = ''; for (let rep = 0; rep < (quick ? 1 : 2); rep++) { const r = start({ lv, humans: 1, bots, auto: false }), c = r.cs[0], h = c.mvr(); h.L.tl = 900; let t = 0, stuck = 0;
+  while (t < 330 && r.g().ph === 'play') { const p = h.me, it = c.x('mvrLift')(h, 'p1'), K = c.x('MVR_K'); let ux = 0, uz = 0;
+    if (h.t > 0) { if (it) { const T = h.L.truck, big = K[it.k].big, s = big ? it : p, kn = big && (it.kn = it.kn || it.sq > 0) && c.x('mvrPose')(h, it, 4), w = kn ? [kn.x, kn.z] : c.x('mvrWay')(h, s.x, s.z, T.in[0], T.in[1]), dx = w[0] - s.x, dz = w[1] - s.z, l = Math.hypot(dx, dz) || 1; ux = dx / l; uz = dz / l; if (big && it.by.length < Math.min(K[it.k].need, h.G.ids.length)) { ux = uz = 0; h.wait = (h.wait || 0) + 1 / 60; if (h.wait > 1 && h.wait < 1.02) c.x('mvrShout')('帮我！'); } else h.wait = 0; if (big && it.by.length >= 2) { const v = Math.hypot(it.vx, it.vz); stuck = v < 0.15 ? stuck + 1 / 60 : 0; if (stuck > 1.5) { h.wob = t + 0.6; stuck = 0; h.wa = Math.random() * 6.28; } if (h.wob > t) { ux = Math.cos(h.wa); uz = Math.sin(h.wa); } } }
+      else { const big = h.it.filter(o => K[o.k].big && o.st < 3), pool = big.length ? big : h.it.filter(o => o.st < 3 && !K[o.k].big && o.st !== 1); let b = null, bd = 99; for (const o of pool) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } if (b) { const w = c.x('mvrWay')(h, p.x, p.z, b.x, b.z), dx = w[0] - p.x, dz = w[1] - p.z, l = Math.hypot(dx, dz) || 1; ux = dx / l; uz = dz / l; const q = c.x('mvrPick')(h, p); if (q && h.it[q.i] === b) c.x('mvrGrab')(); } } }
+    h.joy = Math.hypot(ux, uz) > 0.1 ? { x: ux, y: uz } : null; r.net.tick(); t += 1 / 60; }
+  if (!r.g().res[lv - 1]) bad = left(h); } say(`真人带路 第 ${lv} 关 + ${bots} 个电脑：搬得完`, !bad, bad); } }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
