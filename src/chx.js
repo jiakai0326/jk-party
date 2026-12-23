@@ -45,7 +45,7 @@
   };
   const CHX_TQ = 0.3; // 贴图一格 = 半径 0.3（单位身高）；画笔单位 1 = 0.25
   function chxBuild(d, lod) { // lod：-1 特写（选人画面、头像）、0 平常、1 远的 / 人多
-    const P = [], U = [], C = [], J = [], W = [], O = [], I = [], bind = chxBind(d, 1), H = d.s.head, dY = chxLeg(d), er = lod < 0 ? 0.0007 : lod ? 0.014 : 0.0043, q = lod < 0 ? 1 : lod ? 0.4 : 0.6, hc = [bind[2][0] + (H.c[0] || 0), bind[2][1] + H.c[1], bind[2][2] + H.c[2]];
+    const P = [], U = [], C = [], J = [], W = [], O = [], I = [], bind = chxBind(d, 1), H = d.s.head, dY = chxLeg(d), er = lod < 0 ? 0.0007 : lod ? 0.014 : 0.0056, q = lod < 0 ? 1 : lod ? 0.4 : 0.6, hc = [bind[2][0] + (H.c[0] || 0), bind[2][1] + H.c[1], bind[2][2] + H.c[2]];
     const seg = (n, R) => { const k = Math.min(n * (lod < 0 ? 1.1 : 1), Math.PI * Math.sqrt((R || 0.05) / (2 * er))); return Math.max(lod < 0 ? 6 : 4, Math.round(k / 2) * 2); }; // 圆的误差小过 er
     const oln = (o, R) => (o.ol != null ? o.ol : R < 0.011 ? 0 : 0.3 + 0.7 * chxSS(0.012, 0.045, R)); // 小零件外线细，免得变成刮痕
     const skip = (R, o) => lod === 1 && !o.keep && R < 0.0085;
@@ -113,7 +113,7 @@
         const f = v => u => { const p = o.sm ? chxSpl(prof, v) : prof[Math.round(v * nv)], a = u * Math.PI * 2, r = Math.max(0, p[0]) * (o.wav ? 1 + o.wav(a, v) : 1); return pl([r * S(Math.cos(a), qq), p[1], r * S(Math.sin(a), qq) * ez]); };
         part(() => loft(o.sm ? cutRows(Array.from({ length: nv + 1 }, (_, i) => i / nv), f, o) : prof.map((x, i) => ({ f: f(i / nv), c: x[2] || o.c, brk: x[3] })), nu, o));
       },
-      ring(at, R, r, o) { if (skip(r, o)) return; o = { ...o, ol: oln(o, r * 1.2) }; const nu = Math.max(6, seg(o.nu || 40, R)), nv = Math.max(lod === 1 ? 3 : 4, seg(o.nv || 10, r * (lod === 1 ? 0.3 : 0.8))), pl = place({ ...o, at }), a0 = o.a0 || 0, a1 = o.a1 == null ? 1 : o.a1; part(() => loft(Array.from({ length: nu + 1 }, (_, i) => ({ c: o.c, f: u => { const a = (a0 + (a1 - a0) * i / nu) * Math.PI * 2, b = u * Math.PI * 2, k = R + Math.cos(b) * r; return pl([Math.cos(a) * k, Math.sin(b) * r * (o.el || 1), Math.sin(a) * k * (o.ez || 1)]); } })), nv, o)); }, // 躺平的圈（甜甜圈）
+      ring(at, R, r, o) { if (skip(r, o)) return; o = { ...o, ol: oln(o, r * 1.2) }; const nu = Math.max(6, lod < 1 && o.wavn || 0, seg(o.nu || 40, R)), nv = Math.max(lod === 1 ? 3 : 4, seg(o.nv || 10, r * (lod === 1 ? 0.3 : 0.8))), pl = place({ ...o, at }), a0 = o.a0 || 0, a1 = o.a1 == null ? 1 : o.a1; part(() => loft(Array.from({ length: nu + 1 }, (_, i) => ({ c: o.c, f: u => { const a = (a0 + (a1 - a0) * i / nu) * Math.PI * 2, b = u * Math.PI * 2, k = R + Math.cos(b) * r; return pl([Math.cos(a) * k, Math.sin(b) * r * (o.el || 1), Math.sin(a) * k * (o.ez || 1)]); } })), nv, o)); }, // 躺平的圈（甜甜圈）
       puff(sh, th, o) { // 2D 形状吹胖（耳朵、鳍、叶子、星星）：sh = [[x,y],...] 从中心看得到整圈
         const Rm = Math.max(...sh.map(p => Math.hypot(p[0], p[1]))); if (skip(Rm, o)) return; o = { ...o, ol: oln(o, Rm * 0.6) }; const pl = place(o), nu = o.sharp ? Math.max(sh.length, lod < 0 ? sh.length * 2 : 0) : Math.max(sh.length, seg(o.nu || 26, Rm * 1.4)), nv = lod < 0 ? 8 : lod ? 2 : 4, n = sh.length, cx = o.cen || [sh.reduce((a, p) => a + p[0], 0) / n, sh.reduce((a, p) => a + p[1], 0) / n], S = u => { const x = (u % 1) * n, i = Math.floor(x), t = x - i, g = k => sh[(i + k + n) % n]; if (o.sharp) return [0, 1].map(k => chxLp(g(0)[k], g(1)[k], t)); const a = g(-1), b = g(0), c = g(1), e = g(2); return [0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t * t * t)); };
         part(() => loft(Array.from({ length: nv + 1 }, (_, i) => { const a = i / nv * Math.PI, k = Math.pow(Math.sin(a), 0.7), z = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.8) * th; return { c: o.c, f: u => { const s = S(u); return pl([cx[0] + (s[0] - cx[0]) * k, cx[1] + (s[1] - cx[1]) * k, z]); } }; }), nu, o));
@@ -435,7 +435,7 @@
         B.head(); B.torso(); B.wrap(0.196, 0.226, 0.01, { c: R, pw: 4 });
         chxLimbs(B, { skin: SK, r: 0.036, sl: [R, 0.4, 0.056, W], hr: 0.05, lr: 0.039, pt: [W, 0.3, 0.066, '#ffd34d'], sock: [[W, 0.56], [R, 0.68], [W, 0.74], [R, 0.8], [W, 0.86]], shoe: { c: G, sole: '#fff8ea', t: W } });
         B.both((s, L) => { B.ball([s * 0.205, 0.715, -0.005], [0.03, 0.044, 0.034], { b: 'head', c: SK, nu: 12, nv: 10, rot: [0, s * 0.3, 0] }); B.ball([s * 0.222, 0.713, 0.008], [0.012, 0.024, 0.016], { b: 'head', c: '#dd9468', nu: 8, nv: 6, ol: 0 }); });
-        { const p = B.hp(0.25, 0.53); B.ball([0, p[1], p[2] + 0.008], [0.044, 0.038, 0.038], { b: 'head', c: '#f0a27a', gl: 0.6, nu: 14, nv: 10 }); } // 大鼻子
+        { const p = B.hp(0.25, 0.53); B.ball([0, p[1], p[2] + 0.008], [0.044, 0.038, 0.038], { b: 'head', c: '#f0a27a', gl: 0.6, nu: 14, nv: 10, ol: B.hd ? 0.6 : 0 }); } // 大鼻子
         B.both(s => { B.tube([[0.004 * s, 0.655, 0.2, 0.02], [0.045 * s, 0.653, 0.196, 0.027], [0.088 * s, 0.636, 0.172, 0.02], [0.118 * s, 0.645, 0.148, 0.006]], { b: 'head', c: GR, nu: 10, nv: 10, el: 0.85 }); }); // 八字胡
         // 地中海：两边和后面的头发、头顶三根
         B.shell(0.3, u => 0.6 + 0.09 * Math.pow(Math.abs(Math.sin(u * chxTau)), 1.5) + 0.012 * Math.abs(Math.sin(u * 7 * chxTau)), u => 0.026 + 0.008 * Math.abs(Math.sin(u * 7 * chxTau)), { c: GR, u0: 0.475, u1: 1.025, pw: 5, nu: 44, nv: 12 });
@@ -509,7 +509,7 @@
         // 雨衣：喇叭形，下摆跟着腿动
         const cw = (x, y) => { const t = chxSS(0.34, 0.24, y), l = chxSS(-0.06, 0.06, x), k = chxSS(0.26, 0.16, y) * 0.45; return t <= 0 ? [['chest', 1]] : [['chest', 1 - t], ['hips', t * (1 - k)], ['thL', t * k * l], ['thR', t * k * (1 - l)]]; };
         B.lathe([[0.075, 0.505], [0.1, 0.49], [0.128, 0.44], [0.148, 0.36], [0.184, 0.27], [0.232, 0.19], [0.254, 0.152], [0.248, 0.14], [0.22, 0.146], [0.18, 0.2]], { c: Y, sm: 1, nu: 40, nv: 22, wavn: 24, ez: 0.92, wf: cw, gl: 0.25, wav: (a, v) => Math.sin(a * 6) * 0.035 * chxSS(0.45, 0.8, v) });
-        B.ring([0, 0.172, 0], 0.2425, 0.0075, { c: '#fff6c9', nu: 32, nv: 6, ez: 0.92, wf: cw, ol: 0, df: p => { const a = Math.atan2(p[2], p[0]); const k = 1 + Math.sin(a * 6) * 0.034; return [p[0] * k, p[1], p[2] * k]; } });
+        B.ring([0, 0.172, 0], B.hd ? 0.2425 : 0.2475, B.hd ? 0.0075 : 0.0083, { c: '#fff6c9', nu: 32, wavn: 24, nv: 6, ez: 0.92, wf: cw, ol: 0, df: p => { const a = Math.atan2(p[2], p[0]); const k = 1 + Math.sin(a * 6) * 0.034; return [p[0] * k, p[1], p[2] * k]; } });
         for (const y of [0.44, 0.365, 0.29]) { const r = y > 0.42 ? 0.128 : y > 0.33 ? 0.147 : 0.171; B.ball([0, y, r * 0.92 + 0.004], [0.0165, 0.0165, 0.009], { wf: cw, c: BL, nu: 10, nv: 6, gl: 0.8, ol: 0.6 }); }
         B.both(s => B.puff([[-0.04, 0.03], [0.04, 0.03], [0.034, -0.035], [-0.034, -0.035]], 0.01, { at: [s * 0.1, 0.27, 0.142], rot: [-0.28, s * 0.6, 0], c: DY, wf: cw, nu: 14, nv: 6, ol: 0.7 }));
         chxLimbs(B, { skin: G, sl: [Y, 0.88, 0.054, DY], hr: 0.055, lr: 0.038, shoe: { c: RD, sole: '#fff3df', hi: 0.125, hr: 0.055, cuff: '#fff3df', gl: 0.9, s: 1.08 } });
@@ -587,7 +587,7 @@
   const chxGeo3 = (d, lod, line) => {
     const D = chxData(d, lod), g = new THREE.BufferGeometry(), lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(D.U, 2)); g.setAttribute('color', new THREE.BufferAttribute(D.C.map(lin), 3));
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(D.J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(D.W, 4)); g.setAttribute('chxo', new THREE.BufferAttribute(D.O, 2)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); if (line) g.setIndex(D.I.length ? Array.from(D.I).filter((v, i) => D.O[D.I[i - i % 3] * 2] > (lod < 0 ? 0 : lod ? 0.62 : 0.42)) : []); return g;
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(D.J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(D.W, 4)); g.setAttribute('chxo', new THREE.BufferAttribute(D.O, 2)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); if (line) g.setIndex(D.I.length ? Array.from(D.I).filter((v, i) => D.O[D.I[i - i % 3] * 2] > (lod < 0 ? 0 : lod ? 0.66 : 0.52)) : []); return g;
   };
   const chxFaceData = (d, lod) => { // 脸那一片：头的前半，往外浮一点点（位置从头骨算）
     const D = chxData(d, lod); if (D.face) return D.face; const b = d.s.nkY || 0.525, H = d.s.head, hx = H.c[0] || 0, cy = b + H.c[1], nu = lod < 0 ? 26 : lod ? 8 : 14, nv = nu, P = [], U = [], N = [], I = [];
