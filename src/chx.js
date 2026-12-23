@@ -614,7 +614,7 @@
 
   function chx3(who, opts = {}) {
     const T = THREE, d = chxOf(who), o = { h: 1.7, fwd: 'z', lod: 0, shadow: true, outline: true, ring: true, ...opts }, hd = o.hd ? 1 : 0, keys = [], top = chxTop(d); let lod = hd && !o.lod ? -1 : o.lod ? 1 : 0; const take = (k, f) => { keys.push(k); return chxTake(k, f); };
-    const g = new T.Group(), rig = new T.Group(); g.add(rig); const S0 = o.h / top; rig.scale.setScalar(S0); // h = 头顶的高度，每个人一样 rig.rotation.y = o.fwd === '-z' ? Math.PI : o.fwd === 'x' ? Math.PI / 2 : o.fwd === '-x' ? -Math.PI / 2 : 0;
+    const g = new T.Group(), rig = new T.Group(); g.add(rig); const S0 = o.h / top; rig.scale.setScalar(S0); /* h = 头顶的高度，每个人一样 */ rig.rotation.y = o.fwd === '-z' ? Math.PI : o.fwd === 'x' ? Math.PI / 2 : o.fwd === '-x' ? -Math.PI / 2 : 0;
     const bind = chxBind(d), gk = l => ['g' + d.id + l, 'l' + d.id + l, 'f' + d.id + l], geos = l => { const k = gk(l); return [chxTake(k[0], () => chxGeo3(d, l)), o.outline ? chxTake(k[1], () => chxGeo3(d, l, 1)) : null, chxTake(k[2], () => chxFaceGeo(d, l))]; }, G0 = geos(lod), skin = take('s' + d.id + hd, () => { const t = chxTex(chxSkin(d, hd ? 1024 : 512)); t.flipY = false; return t; });
     // 骨头
     const root = new T.Group(), bones = CHX_BONES.map(() => new T.Bone()), inv = bind.map(b => new T.Matrix4().makeTranslation(-b[0], -b[1], -b[2])); rig.add(root);

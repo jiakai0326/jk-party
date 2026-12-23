@@ -36,6 +36,8 @@ const path = require('path');
     cs.forEach(c => { c.dispose(); c.dispose(); }); cs.forEach(c => { c.tick(0.016); c.lod(1); c.set('run'); }); out.left = s.children.length; r.render(s, cam); out.m0 = m0; out.m1 = { ...r.info.memory }; out.cache = Object.keys(x('chxRes')).length; r.dispose(); r.forceContextLoss(); return out; }, ANIMS);
   say('3D: no NaN bones in any anim', !d3.nan.length, [...new Set(d3.nan)].join()); say('dispose frees everything', d3.m1.geometries === d3.m0.geometries && d3.m1.textures === d3.m0.textures && !d3.cache && d3.left === 2, JSON.stringify([d3.m0, d3.m1, d3.cache, d3.left]));
   say('draw calls', d3.calls0 <= 12 * 8 && d3.calls1 <= 12 * 5, `12 chars: lod0 ${d3.calls0} calls ${d3.tri0} tris ${d3.ms0.toFixed(1)}ms, lod1 ${d3.calls1} calls ${d3.tri1} tris ${d3.ms1.toFixed(1)}ms (${process.env.GPU ? 'real' : 'software'} GPU), tick ${d3.cpu.toFixed(2)}ms`);
+  const fw = await h.ev(() => { const x = window.__party.x, T = THREE, want = { z: [0, 1], '-z': [0, -1], x: [1, 0], '-x': [-1, 0] }, bad = []; for (const f in want) { const c = x('chx3')('fox', { fwd: f }); c.set('idle'); for (let k = 0; k < 10; k++) c.tick(0.05); c.g.updateMatrixWorld(true); const v = new T.Vector3(0, 0, 1).transformDirection(c.bones[0].matrixWorld); if (v.x * want[f][0] + v.z * want[f][1] < 0.9) bad.push(f + ' -> ' + v.x.toFixed(1) + ',' + v.z.toFixed(1)); c.dispose(); } return bad; });
+  say('fwd: faces the way you ask', !fw.length, fw.join(' | '));
   say('head anchor sits near the top', d3.head > 0.75 && d3.head < 1.35, d3.head.toFixed(2));
   // 旧的选人还在
   await h.ev(() => window.__party.x('home')()); await h.page.waitForSelector('#chBig', { timeout: 15000 }).catch(() => 0); say('picker still there', (await h.has('#chBig')));
