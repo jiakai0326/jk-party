@@ -241,6 +241,15 @@
 - 重开网页：PeerJS 报 `unavailable-id`（旧页还占着号码）→ `p2pStart` 里 2.5 秒起、最多 5 次再试，每次先 destroy 旧的。不要改成无限试（会烫）。
 - 开着麦的人被对方静音，会在自己的小牌子里看到「把你的声音关了」。他如果觉得尴尬，把 `micHear` 里那一句拿掉就好。
 
+## 🏆 8 球 / 斯诺克的比赛（2026-12-23，`src/cup.js` + `src/g_poolcup.js`）
+- 前缀：规则 `trn…` / `TRN…`，画面 `tqc…` / `TQC…`、`.tqc-…`、`#tqc…`、`data-tqc…`；房间状态 `st.g.cup = 1`、`st.tqSeat`（准备画面选的位置，开始就清掉）。`cup…` 是 🏆 对决模式的，不要混。
+- `g_poolcup.js` 要排在 `g_pool.js` 前面：`TQC_DEF`、`TQC_W`、`TQC_H` 是 const，g_pool 一开始就要用。
+- `tqG()` 在比赛里回「我现在看的那一桌」。`tqFire` 这种会存的，要先记住 `tqMid()` 再存，不然存的时候已经换去看别桌就会存错桌。
+- 开桌、电脑出杆、超时、弃权、下一局都由 `tqcBoss()` 做（房主；房主不在就第一个在线的人，等 2.5 秒才接手）。每次存都比对那一局的 `seed` 和 `n`，两台同时管也不会算两次。
+- 画面的 html 不可以放一直变的字（分数、谁出杆、倒数）：重画会断掉正在拉的力度条。那些都在 `tqcPaint` 直接改。
+- `.wait`、`.who` 是全站的 class，放进自己的卡片会歪（冠军头像跑去左边就是这样）。场次状态用 `x-wait / x-play / x-done`。
+- 测试：`window.__tqcT = { GAP, AWAY, … }` 改时间；`node test/t_poolcup.js A|B|C` 只跑一段。
+
 ## 🎱 8 球 + 🔴 斯诺克（2026-12-22，v0.24.0，`src/g_pool.js`）
 - 前缀：函数 / 变量 `tq…` `TQ…`，CSS `.tq-…`，id `#tq…`，讯息类型 `tqa`（瞄准方向，在 `POS_T` 里只留最新）。`pq` 是 g_pong 的，不要用。两个 key（`pool8`、`snooker`）共用一个模块状态 `tq`，所以 `stop` 一定要带 kind（`tqStop('snooker')` 在玩 8 球时什么都不做）——render 每次都会叫所有「不是现在这个游戏」的 `stop()`。
 - **每台手机算出来要一模一样**：`tqStep` 那一段（物理）只可以用 + − × ÷ 和 `Math.sqrt`，不可以用 sin / cos / atan2 / hypot / pow（不同浏览器最后一位可能不一样，几次碰撞以后就差很多）。袋口角度是写死的数字。出杆的方向存 (dx, dy) 不存角度。用到三角函数的（电脑想怎么打、画面、判断被挡）只在出杆的那台算，结果存进 state。

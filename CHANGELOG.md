@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.33.0 — 2026-12-23 16:12
+- 8 球和斯诺克加比赛模式：抽签或自己选位置、小组赛、四强、决赛 3 战 2 胜，几桌同时打、可以看别桌
+- Previous README: `docs/archive/README_2026-12-23_1612.md`
+
 ## v0.32.0 — 2026-12-23 14:45
 - 共用地图第二批三个主题
 - Previous README: `docs/archive/README_2026-12-23_1445.md`
