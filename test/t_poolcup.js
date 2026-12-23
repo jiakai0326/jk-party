@@ -1,0 +1,84 @@
+// 🏆 8 球 / 斯诺克的比赛（2026-12-23 加，src/cup.js + src/g_poolcup.js）。规则本身在 t_trn.js；这里是真的画面 + 几台手机。
+//   A 一个人 + 7 个电脑：设定、抽签动画、赛程页、别桌、直 / 横屏按钮不挡字、重开网页接着打、打到冠军、不用网络
+//   B 四台手机 + 2 个电脑：自己选位置（房主可以搬人）、几桌同时、只有自己那桌打得到、看别桌、轮到我带我回去、每台手机一样、每秒几条网络、有人走掉算弃权、中途重开、房主走掉照样继续、大家看到同一个冠军
+//   只跑一段：node test/t_poolcup.js A（或 B）
+const L = require('./lib'), { boot, client, done, sleep } = L; const ONLY = process.argv[2] || 'AB';
+let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
+const X = (c, f, a) => c.page.evaluate(f, a), until = async (f, ms = 20000, gap = 150) => { const t = Date.now(); for (;;) { let v = null; try { v = await f(); } catch {} if (v) return v; if (Date.now() - t > ms) return null; await sleep(gap); } };
+const meId = c => X(c, () => window.__party.me.id);
+const T0 = { DRAW: 300, ONE: 250, HOLD: 900, GAP: 2500, OVER: 1500, FRAME: 1200, AWAY: 4000, LEFT: 300, THINK: 200, AIM: 300 }, TF = { DRAW: 100, ONE: 60, HOLD: 300, GAP: 500, OVER: 400, FRAME: 300, AWAY: 3000, LEFT: 200, THINK: 0, AIM: 0 };
+const tim = (c, t) => X(c, t => { window.__tqcT = t; }, t);
+const fast = (c, on) => X(c, on => { window.__tqFast = window.__tqAuto = on; const t = window.__party.x('tq'); if (t) { t.fast = on; t.auto = on; } }, on); // 我也让电脑帮我打
+const G = async c => (await c.st()).g, Q = c => X(c, () => { const q = window.__party.x('tqc'), t = window.__party.x('tq'); return q && { tab: q.tab, view: q.view, err: q.err, busy: q.busy, tq: t && { diff: t.diff, rep: t.rep, n: t.n, err: t.err, sim: !!t.sim, lay: JSON.stringify(t.lay) } }; });
+// 按钮、字、球台互相不挡，也没有跑出画面
+async function layoutOk(c, name) {
+  const r = await X(c, () => { const R = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.width && b.height && getComputedStyle(e).display !== 'none' ? [s, b.left, b.top, b.right, b.bottom] : null; }, t = window.__party.x('tq'), cb = t.cv.getBoundingClientRect(), box = ['table', cb.left + t.box.x, cb.top + t.box.y, cb.left + t.box.x + t.box.w, cb.top + t.box.y + t.box.h];
+    const it = [box, ...['#tqS0', '#tqS1', '#tqMid', '#tqcStrip', '#tqPow', '#tqFine', '#tqSpin', '#tqZoom', '#tqQuit', '.tqc-emo'].map(R)].filter(Boolean), bad = [];
+    for (let i = 0; i < it.length; i++) { const a = it[i]; if (a[1] < -1 || a[2] < -1 || a[3] > innerWidth + 1 || a[4] > innerHeight + 1) bad.push('outside ' + a[0]); for (let j = i + 1; j < it.length; j++) { const b = it[j]; if (Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1.5 && Math.min(a[4], b[4]) - Math.max(a[2], b[2]) > 1.5) bad.push(a[0] + ' x ' + b[0]); } }
+    return { bad, w: Math.round(t.box.w), h: Math.round(t.box.h), n: it.length }; });
+  say(`layout ${name}: nothing overlaps, nothing outside`, !r.bad.length, r.bad.join(', ') || `${r.n} parts, table ${r.w}x${r.h}`);
+}
+const wide = async c => X(c, () => { const p = document.querySelector('.tqc-page'); return p ? p.scrollWidth <= p.clientWidth + 1 : false; });
+async function go(c, key, o) { await X(c, ([key, o]) => window.__party.save(st => { st.phase = 'lobby'; st.g = {}; st.game = key; st.opts[key] = o; }), [key, o]); await sleep(500); }
+(async () => {
+  await boot({ lat: 60 }); const cs = [];
+  if (ONLY.includes('A')) {
+    console.log('── 一个人 + 7 个电脑 ──'); const s = await client('阿明'); cs.push(s); const id = await meId(s); await tim(s, T0);
+    await go(s, 'pool8', { mode: 'cup', fill: 8, lv: 1 }); const net = []; s.page.on('request', r => { if (/\/(db|bc)$/.test(r.url()) && r.method() === 'POST') { const b = r.postData() || ''; if (/"op":"update"|payload/.test(b)) net.push(b.slice(0, 60)); } });
+    await X(s, () => document.querySelector('[data-game="pool8"]').click()); await sleep(600);
+    const set = await X(s, () => document.querySelector('#gsBox').textContent); say('settings: tournament options, says what 8 people means', /比赛/.test(set) && /小组赛 \+ 四强/.test(set) && /直接淘汰/.test(set) && /自己选位置/.test(set) && /1 个真人 \+ 7 个电脑/.test(set)); await X(s, () => { document.querySelector('#gsBox').scrollTop = 330; }); await sleep(200); await s.shot('cup_settings');
+    await X(s, () => window.__party.lobby.start()); await sleep(1300); let g = await G(s); const st0 = await s.st();
+    say('start: 8 people, 2 groups, draw is showing', g.cup === 1 && g.ph === 'draw' && g.ids.length === 8 && g.T.gr.length === 2 && g.T.gr[0].length === 4 && (await s.has('#tqcDraw')) && st0.players.length === 8); await s.shot('cup_draw_portrait');
+    net.length = 0; g = await until(async () => { const g = await G(s); return g.ph === 'play' ? g : null; }, 15000); say('then 4 tables open at the same time', !!g && Object.keys(g.tb).length === 4 && g.T.ms.filter(m => m.ph === 'play').length === 4);
+    let q = await until(async () => { const q = await Q(s); return q.tab === 'table' && q.tq ? q : null; }, 5000); const my = g.T.ms.find(m => m.ph === 'play' && m.p.includes(id)); say('my phone goes to my own table', !!q && q.view === my.id); await sleep(500); await s.shot('cup_vs_portrait');
+    await sleep(2200); say('other tables shown small beside mine', (await X(s, () => document.querySelectorAll('#tqcStrip .tqc-chip canvas').length)) === 4); await layoutOk(s, 'my table 390x760'); await s.shot('cup_table_portrait');
+    await s.page.setViewportSize({ width: 844, height: 390 }); await sleep(600); await layoutOk(s, 'my table 844x390'); await s.shot('cup_table_landscape');
+    await s.click('[data-tqcgo]', 500); say('赛程 button opens the board', (await s.has('#tqcPage')) && (await wide(s))); await s.shot('cup_board_landscape'); await s.page.setViewportSize({ width: 390, height: 760 }); await sleep(500); say('board fits a narrow phone', await wide(s)); await s.shot('cup_board_portrait');
+    const oth = g.T.ms.find(m => m.ph === 'play' && !m.p.includes(id)).id; await X(s, m => { const g = window.__party.state().g; window.__party.x('tqc').turn = ''; document.querySelector(`.tqc-live[data-tqcv="${m}"]`).click(); }, oth); await sleep(400); q = await Q(s);
+    say('tap another table: goes there (or straight back when it is my turn)', q.tab === 'table' && (q.view === oth || q.view === my.id), q.view);
+    await until(async () => { const g = await G(s); return Object.values(g.tb).some(t => t.n >= 2 && t !== g.tb[my.id]); }, 25000); say('computers play on the other tables by themselves', Object.entries((await G(s)).tb).filter(([k, t]) => k !== my.id && t.n > 0).length >= 2);
+    // 直接看结果 + 重开网页接着打
+    const n1 = (await G(s)).T.fin.length; await X(s, () => { window.__party.x('tqc').tab = 'board'; window.__party.x('render')(true); }); await sleep(200); await X(s, () => { const b = document.querySelector('[data-tqcskip]'); if (b) b.click(); }); g = await until(async () => { const g = await G(s); return g.T.fin.length > n1 ? g : null; }, 40000); say('⏩ finishes a computer-only match at once', !!g, g && g.T.fin.join());
+    say('alone: nothing goes over the network', net.length === 0 && (await X(s, () => window.__party.x('tqLocal')())), net.slice(0, 2).join(' '));
+    const before = await G(s); await s.page.reload(); await s.page.waitForSelector('.tqc-page, #tqCv', { timeout: 20000 }); await tim(s, TF); await sleep(700); g = await G(s); say('reload alone: tournament continues where it was', g.seed === before.seed && g.T.fin.length >= before.T.fin.length && g.q >= before.q && g.ph === 'play', `${before.T.fin.length} -> ${g.T.fin.length}`);
+    // 加速打完；路上拍四强、决赛
+    await fast(s, true); let semi = false; g = await until(async () => { const g = await G(s); if (!semi && g.T.ms.some(m => m.st === 's' && m.ph === 'done')) { semi = true; await X(s, () => { const q = window.__party.x('tqc'); if (q.tab !== 'board') { q.tab = 'board'; window.__party.x('render')(true); } }); await sleep(120); await s.shot('cup_board_semis'); } return g.ph === 'over' ? g : null; }, 400000, 250);
+    say('plays all the way to a champion', !!g, g && g.T.ms.map(m => m.id + m.fr.join('')).join(' ')); if (g) { const F = g.T.ms.find(m => m.id === 'F'); say('final was best of three', Math.max(...F.fr) === 2 || F.wo); say('every group match played, semis crossed', g.T.ms.filter(m => m.st === 'g' && m.ph === 'done').length === 12);
+      say('champion page', !!(await until(() => s.has('.tqc-win'), 8000))); const z = await s.st(); say('result recorded for the real person', z.res && z.res.game === 'pool8' && z.res.rank[id] >= 1 && z.res.rank[id] <= 8, JSON.stringify(z.res && z.res.rank)); }
+    await sleep(600); await s.shot('cup_champion_portrait'); await s.page.setViewportSize({ width: 844, height: 390 }); await sleep(500); say('champion page fits sideways', await wide(s)); await s.shot('cup_champion_landscape'); await s.page.setViewportSize({ width: 390, height: 760 });
+    say('no errors inside', !(await Q(s)).err); await fast(s, false); await s.click('#tqcAgain', 1200); g = await G(s); say('再来一场: a new draw', g.cup && g.seed !== before.seed && g.T.fin.length === 0); await X(s, () => window.__party.lobby.toLobby()); await sleep(500);
+    await go(s, 'pool8', { mode: 'nor' }); await X(s, () => window.__party.lobby.start()); await sleep(900); g = await G(s); say('普通一局 still works after a tournament', !g.cup && g.ph === 'play' && (await s.has('#tqCv:not(.cup)')) && !(await X(s, () => !!window.__party.x('tqc')))); await s.page.close();
+  }
+  if (ONLY.includes('B')) {
+    console.log('── 四台手机 ──'); const a = await client('阿一'), code = (await a.st()).code, b = await client('阿二', { room: code }), c = await client('阿三', { room: code }), d = await client('阿四', { room: code }), all = [a, b, c, d]; cs.push(...all); await sleep(900);
+    const id = {}; for (const [k, x] of Object.entries({ a, b, c, d })) id[k] = await meId(x); for (const x of all) await tim(x, T0);
+    await go(a, 'snooker', { mode: 'cup', fill: 6, pair: 'self', lv: 1, fin: 3 }); await X(a, () => window.__party.lobby.ready()); await sleep(800);
+    say('ready screen: two groups of 3 empty places', (await X(b, () => document.querySelectorAll('#rdyBox [data-tqcslot]').length)) === 6 && (await X(b, () => document.querySelectorAll('#rdyBox .tqc-gp').length)) === 2);
+    await b.click('[data-tqcslot="0"]', 600); await c.click('[data-tqcslot="1"]', 600); await d.click('[data-tqcslot="0"]', 500); let st = await a.st(); say('tap a place: sit there; a taken place stays taken', st.tqSeat[id.b] === 0 && st.tqSeat[id.c] === 1 && st.tqSeat[id.d] == null, JSON.stringify(st.tqSeat));
+    await X(a, i => document.querySelector(`[data-tqcsel="${i}"]`).click(), id.d); await sleep(200); await a.click('[data-tqcslot="4"]', 700); await a.click('[data-tqcslot="1"]', 300); await a.click('[data-tqcslot="3"]', 700); st = await a.st(); say('the host moves other people', st.tqSeat[id.d] === 4 && st.tqSeat[id.c] === 3, JSON.stringify(st.tqSeat)); await X(b, () => document.querySelector('.tqc-pick').scrollIntoView({ block: 'center' })); await b.shot('cup_pick_portrait');
+    for (const x of [b, c, d]) await x.click('#rdyOk', 300); let g = await until(async () => { const z = await b.st(); return z.phase === 'play' && z.g.cup ? z.g : null; }, 15000); say('everybody ready: starts, chosen places kept, rest drawn', !!g && g.T.seats[0] === id.b && g.T.seats[3] === id.c && g.T.seats[4] === id.d && g.ids.length === 6 && g.T.seats.includes(id.a), g && g.T.seats.join());
+    await sleep(500); const dr = await Promise.all(all.map(x => X(x, () => JSON.stringify(window.__party.state().g.T.seats)))); say('every phone sees the same draw', dr.every(x => x === dr[0])); await c.shot('cup_draw_self');
+    g = await until(async () => { const g = await G(a); return g.ph === 'play' ? g : null; }, 15000); say('two groups of 3: two tables at once', !!g && g.T.ms.filter(m => m.ph === 'play').length === 2); await sleep(2600);
+    // 每一台：在打的人在自己那桌、有按钮的只有出杆的人
+    g = await G(a); const live = g.T.ms.filter(m => m.ph === 'play'), names = Object.keys(id), of = k => live.find(m => m.p.includes(id[k])), who = { a, b, c, d }; let ok = true, note = [];
+    for (const k of names) { const q = await Q(who[k]), m = of(k), g2 = await G(who[k]), t = m && g2.tb[m.id], mine = await who[k].has('#tqCv.mine'), want = !!t && t.sides[t.turn][0] === id[k]; if (m ? q.tab !== 'table' || q.view !== m.id || (mine !== want && !q.tq.sim) : q.tab !== 'board') ok = false; note.push(k + ':' + (m ? m.id : '-') + (mine ? '*' : '')); } say('players are at their own table, the resting ones see the board, only the shooter has controls', ok, note.join(' '));
+    const rest = names.find(k => !of(k)); if (rest) { const w = who[rest]; say('resting person: "next match" banner and live tables', /你下一场对/.test(await X(w, () => document.querySelector('.tqc-ban').textContent)) && (await X(w, () => document.querySelectorAll('.tqc-live').length)) === 2); await w.shot('cup_next_portrait');
+      await w.click('.tqc-live', 900); await layoutOk(w, 'watching 390x760'); say('watching: no controls, emoji row there', !(await w.has('#tqCv.mine')) && (await X(w, () => getComputedStyle(document.querySelector('.tqc-emo')).display)) === 'flex'); await w.shot('cup_watch_portrait'); const v0 = (await Q(w)).view;
+      await X(w, v => [...document.querySelectorAll('#tqcStrip .tqc-chip')].find(e => e.dataset.tqcv !== v).click(), v0); await sleep(500); say('switch to the other table', (await Q(w)).view !== v0 && (await Q(w)).tab === 'table'); await w.page.setViewportSize({ width: 844, height: 390 }); await sleep(500); await layoutOk(w, 'watching 844x390'); await w.shot('cup_watch_landscape'); await w.page.setViewportSize({ width: 390, height: 760 }); await sleep(300); await w.click('.tqc-emo button', 200); }
+    // 网络：正常速度 20 秒，算每秒几条（一次广播 / 一次存 = 每个在线的人都算一条）
+    let msg = 0; for (const x of all) x.page.on('request', r => { if (r.method() !== 'POST') return; const u = r.url(), p = r.postData() || ''; if (/\/bc$/.test(u) || (/\/db$/.test(u) && /"op":"update"/.test(p) && /ndg_rooms/.test(p))) msg += all.length + (/\/bc$/.test(u) ? 0 : 1); }); for (const x of all) await X(x, () => { const t = window.__party.x('tq'); if (t) t.auto = true; window.__tqAuto = true; });
+    const s0 = Object.values((await G(a)).tb).reduce((s, t) => s + t.n, 0); await sleep(20000); const s1 = Object.values((await G(a)).tb).reduce((s, t) => s + t.n, 0), rate = msg / 20; say('network at normal speed stays well under 70 messages a second', rate < 40 && s1 > s0, `${rate.toFixed(1)} per second, ${s1 - s0} shots`);
+    // 每台手机的球都一样
+    for (const x of all) { await tim(x, TF); await fast(x, true); } await sleep(5000); const qs = await Promise.all(all.map(Q)); say('all phones: every replay matched, no errors', qs.every(q => q && !q.err && (!q.tq || (q.tq.diff === 0 && !q.tq.err))), qs.map(q => q && q.tq ? `${q.tab}/${q.view} rep${q.tq.rep} diff${q.tq.diff}` : q && q.tab).join(' | '));
+    // 中途重开
+    await c.page.reload(); await c.page.waitForSelector('.tqc-page, #tqCv', { timeout: 20000 }); await tim(c, TF); await fast(c, true); await sleep(800); const ga = await G(a), gc = await G(c); say('reload in the middle: back in the same tournament', gc.seed === ga.seed && gc.T.fin.length >= ga.T.fin.length - 1 && !(await Q(c)).err);
+    // 有人走掉（关掉网页）→ 弃权，比赛继续
+    for (const x of all) await fast(x, false); await d.page.close(); for (const x of [a, b, c]) await fast(x, true);
+    g = await until(async () => { const g = await G(a); return g.T.ms.some(m => m.wo && m.p.includes(id.d)) || g.ph === 'over' || (g.T.ms.every(m => !m.p.includes(id.d) || m.ph === 'done')) ? g : null; }, 120000, 200); say('someone leaves: their match is given to the other side', !!g, g && g.T.ms.filter(m => m.wo).map(m => m.id).join());
+    // 房主走掉 → 别人接着管
+    if (g && g.ph !== 'over') { const n0 = g.T.fin.length; await a.page.close(); g = await until(async () => { const g = await G(b); return g.ph === 'over' ? g : null; }, 400000, 300); say('host leaves too: somebody else keeps it going to the end', !!g && g.T.fin.length > n0, g && g.T.ms.map(m => m.id + (m.wo ? 'w' : '') + m.fr.join('')).join(' ')); }
+    await until(async () => (await b.has('.tqc-win')) && (await c.has('.tqc-win')), 12000); const w2 = await Promise.all([b, c].map(x => X(x, () => (document.querySelector('.tqc-win h2') || {}).textContent))); say('both phones show the same champion', !!w2[0] && w2[0] === w2[1], w2.join('/')); await b.shot('cup_champion_phones');
+    say('the acting host gets the buttons', (await b.has('#tqcAgain')) !== (await c.has('#tqcAgain'))); st = await b.st(); say('results recorded once', !!st.res && Object.keys(st.res.rank).length === 4 && new Set(Object.values(st.res.rank)).size >= 2, JSON.stringify(st.res && st.res.rank));
+  }
+  const errs = await done(cs); console.log(fails ? fails + ' FAIL' : 'ALL PASS'); console.log('ERRORS', JSON.stringify(errs)); process.exit(fails || errs.length ? 1 : 0);
+})().catch(e => { console.log('FAIL crashed', e && e.stack || e); process.exit(1); });
