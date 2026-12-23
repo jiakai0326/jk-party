@@ -70,7 +70,7 @@
   const wordsBox = V => `<label>自己出题（用空格或逗号分开；词里面有空格就全部用逗号分）</label><div class="wbox"><textarea id="wordsIn" rows="2" maxlength="600" placeholder="例如：Jia Kai 打麻将 塞车 老板骂人">${esc(((V.opts || {}).custom || {}).words || '')}</textarea><button class="btn sm gold" id="wordsSave">保存</button></div><p class="hint">现在有 ${myWords(V).length} 个自己的词</p>`;
   const isOn = id => id === me.id || online.has(id) || isBot(id);
   const pchar = id => { const p = P().find(x => x.id === id); return p ? (p.ch || (p.bot ? '🤖' : '')) : ''; };
-  const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr' : ''} ${isOn(id) ? '' : 'off'}" data-mv="${esc(id)}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
+  const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr ' + chxCls(id) : ''} ${isOn(id) ? '' : 'off'}" data-mv="${esc(id)}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
   // 分队：开始前的准备画面每人可以选红 / 蓝（st.pickTeam[id] = 0 红 | 1 蓝，st.pickAt 记什么时候选）。没选的补进人少的那队，两队人数差不超过 1（红队可以多 1 个）；还是不平均就搬最后选的人。
@@ -99,8 +99,8 @@
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const last = store.get('pg.lastRoom', null);
     const games = Object.values(GAMES);
-    const who = `<div class="mecard"><button class="av xl chr" id="chBig" style="--c:${COLORS[0]}" aria-label="换角色">${me.ch}</button>${acct ? `<div class="who2"><b>${esc(acct.name)}</b><span>已登入，成绩会记进排行榜</span></div>` : `<div class="mename"><label for="nm">你的名字</label><input id="nm" maxlength="12" placeholder="例如：Jia Kai" value="${esc(me.name)}"></div>`}</div>
-        <div class="chpick" id="chPick">${CHARS.map(c => `<button class="${c === me.ch ? 'on' : ''}" data-ch="${c}">${c}</button>`).join('')}</div>`;
+    const who = `<div class="mecard"><button class="chx-me" id="chBig" aria-label="换人物"><canvas></canvas><span>换人物</span></button>${acct ? `<div class="who2"><b>${esc(acct.name)}</b><span>已登入，成绩会记进排行榜</span></div>` : `<div class="mename"><label for="nm">你的名字</label><input id="nm" maxlength="12" placeholder="例如：Jia Kai" value="${esc(me.name)}"></div>`}<p class="chx-ln" id="chLn"></p></div>`;
+
     app.innerHTML = `
       <header class="hero h2">
         <div class="seal">派对</div>
@@ -138,8 +138,10 @@
         <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
       <p class="tiny">仅供娱乐，请理性游戏</p>`;
-    $$('[data-ch]').forEach(b => (b.onclick = () => { me.ch = b.dataset.ch; store.set('pg.ch', me.ch); $$('[data-ch]').forEach(x => x.classList.toggle('on', x === b)); $('#chBig').textContent = me.ch; sfx.unlock(); sfx.tap(); }));
-    { const cb = $('#chBig'); if (cb) cb.onclick = () => { const i = CHARS.indexOf(me.ch), c = CHARS[(i + 1 + Math.floor(Math.random() * (CHARS.length - 1))) % CHARS.length], b2 = $(`[data-ch="${c}"]`); if (b2) { b2.click(); b2.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } }; }
+    { // 我的人物：会动，点一下开选人画面
+      const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
+      if (cb) { const lv = chxLive(cb.querySelector('canvas'), me.ch); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: me.ch, alive: () => cb.isConnected, ok: k => { me.ch = k; store.set('pg.ch', k); lv.set(k); ln(); } }); }; }
+    }
     const name = () => {
       if (acct) return acct.name;
       const n = $('#nm').value.trim();
@@ -8887,12 +8889,8 @@
       ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}
     </div></div>`;
   }
-  function charHTML() {
-    return `<div class="sheetbg" id="chBg"><div class="sheet" id="chBox">
-      <div class="sh-h"><b>选你的角色</b><button class="ib" id="chX" aria-label="关掉">×</button></div>
-      <div class="chgrid">${CHARS.map(c => `<button class="${c === me.ch ? 'on' : ''}" data-ch="${c}">${c}</button>`).join('')}</div>
-    </div></div>`;
-  }
+  // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
+  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.ch, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: k => { lobby.setChar(k); render('ov'); } }); }
 
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
@@ -9050,7 +9048,7 @@
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
     const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}`;
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
-    const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.chs ? charHTML() : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
+    const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
     try { statRec(V); } catch (e) { console.error(e); }
     if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
@@ -9095,9 +9093,7 @@
     on('wEnd', () => { if (confirm('结束这一局，大家回大厅？')) lobby.toLobby(); }); on('wTake', lobby.takeover);
     on('mChips', lobby.resetChips); on('mNight', lobby.resetNight); on('mExit', lobby.exit); on('mClose', lobby.close);
     on('lReq', lobby.requestHost); on('lSuper', lobby.superHost);
-    on('mChar', () => { ui.menu = false; ui.chs = true; render('ov'); }); on('mPw', async () => { if (await adminPw()) fx.toast('🔑 超级管理开了'); });
-    on('chX', () => { ui.chs = false; render('ov'); }); on('chBg', e => { if (e.target.id === 'chBg') { ui.chs = false; render('ov'); } });
-    $$('#chBox [data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.setChar(b.dataset.ch); ui.chs = false; render('ov'); }));
+    on('mChar', () => { ui.menu = false; render('ov'); charOpen(); }); on('mPw', async () => { if (await adminPw()) fx.toast('🔑 超级管理开了'); });
     on('cupOpen', () => { ui.cup = true; render('ov'); }); on('cpX', () => { ui.cup = false; render('ov'); }); on('cpBg', e => { if (e.target.id === 'cpBg') { ui.cup = false; render('ov'); } });
     $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
@@ -9121,7 +9117,7 @@
       on('gsX', gsClose); on('gsBg', e => { if (e.target.id === 'gsBg') gsClose(); });
       on('sbInfo', () => { ui.gs = V.game; render('ov'); });
       on('invite', () => { ui.iv = true; render('ov'); }); on('ivX', () => { ui.iv = false; render('ov'); }); on('ivBg', e => { if (e.target.id === 'ivBg') { ui.iv = false; render('ov'); } });
-      $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) { ui.chs = true; render('ov'); } else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
+      $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) charOpen(); else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
       $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; ui.q = ''; render(true); }));
       const gs = $('#gSearch'); if (gs) { gs.oninput = gameFilter; gameFilter(); } on('gClear', () => { const g2 = $('#gSearch'); if (g2) { g2.value = ''; gameFilter(); g2.focus(); } });
       $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); lobby.kick(b.dataset.kick); }));

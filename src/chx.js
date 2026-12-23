@@ -417,7 +417,7 @@
       } },
 
     { k: '🤠', id: 'uncle', n: '荣叔', tag: '羽球安哥', line: '再打一局就回家！（第七次）', c: ['#e8483f', '#ffffff', '#2f9e6e'],
-      s: { ko: 'back', koY: -0.03, shX: 0.15, head: { c: [0, 0.2, 0.005], r: [0.205, 0.198, 0.195], p: 2.15, q: 2.1, tp: -0.1, bumps: [[0.8, -0.55, 0.5, 0.02, 0.4], [-0.8, -0.55, 0.5, 0.02, 0.4]] },
+      bg: '#f0a03a', s: { ko: 'back', koY: -0.03, shX: 0.15, head: { c: [0, 0.2, 0.005], r: [0.205, 0.198, 0.195], p: 2.15, q: 2.1, tp: -0.1, bumps: [[0.8, -0.55, 0.5, 0.02, 0.4], [-0.8, -0.55, 0.5, 0.02, 0.4]] },
         body: [[0.16, 0.1, 0.09], [0.195, 0.148, 0.135, 0.008], [0.255, 0.18, 0.178, 0.028], [0.32, 0.182, 0.185, 0.034], [0.4, 0.158, 0.145, 0.016], [0.47, 0.13, 0.105, 0.002], [0.52, 0.085, 0.078], [0.55, 0.07, 0.068]], armOut: 0.28, ear: [0.02, 0.788, -0.23], cape: [[0.06, 0.5, 0.11], [0.07, 0.4, 0.16]] },
       face: { ex: 0.32, ey: -0.02, ew: 0.088, eh: 0.13, my: 0.5, mw: 0.12, brow: '#6b6470', bw: 0.1, by: 0.12, bl: 0.13, ck: '#ff8a6a', cx: 0.56, cy: 0.22, cr: 0.12, iris: '#5a3323' },
       paint(x, k, fr) {
@@ -455,7 +455,7 @@
       } },
 
     { k: '🤖', id: 'can', n: '阿锡', tag: '咖啡罐机器人', line: '少糖少奶，系统正常。', c: ['#c9d6e2', '#d9402f', '#ffe27a'],
-      s: { ko: 'back', koY: -0.02, gl: 1, bq: 2, hipX: 0.075, shX: 0.17, shY: 0.44, armOut: 0.18, au: 0.11, af: 0.1, head: { c: [0, 0.205, 0], r: [0.198, 0.172, 0.198], p: 7, q: 2 },
+      bg: '#c4874a', s: { ko: 'back', koY: -0.02, gl: 1, bq: 2, hipX: 0.075, shX: 0.17, shY: 0.44, armOut: 0.18, au: 0.11, af: 0.1, head: { c: [0, 0.205, 0], r: [0.198, 0.172, 0.198], p: 7, q: 2 },
         body: [[0.17, 0.13, 0.13], [0.185, 0.158, 0.158], [0.21, 0.16, 0.16], [0.225, 0.146, 0.146], [0.3, 0.147, 0.147], [0.4, 0.147, 0.147], [0.45, 0.146, 0.146], [0.465, 0.16, 0.16], [0.49, 0.158, 0.158], [0.5, 0.13, 0.13]], ear: [0, 0.885, -0.185], cape: [[0, 0.5, -0.1], [0, 0.4, -0.16]] },
       face: { st: 'led', ex: 0.29, ey: -0.02, ew: 0.115, eh: 0.16, iris: '#ffe27a', my: 0.33, mw: 0.13, mt: 0.05 },
       paint(x, k, fr) {
@@ -495,7 +495,7 @@
       } },
 
     { k: '🐸', id: 'frog', n: '呱呱', tag: '雨季专家', line: '下雨天，我最精神。', c: ['#7ed957', '#ffd12e', '#3f7df0'],
-      s: { ko: 'back', hipY: 0.205, hipX: 0.075, armOut: 0.3, shX: 0.125, shY: 0.44, chY: 0.31, nkY: 0.49, head: { c: [0, 0.18, 0.015], r: [0.262, 0.17, 0.215], p: 2.2, q: 2.15, tp: 0.14, bumps: [[0.62, 0.7, 0.3, 0.03, 0.45], [-0.62, 0.7, 0.3, 0.03, 0.45], [0, -0.2, 1, 0.03, 0.6]] },
+      bg: '#4f9fe0', s: { ko: 'back', hipY: 0.205, hipX: 0.075, armOut: 0.3, shX: 0.125, shY: 0.44, chY: 0.31, nkY: 0.49, head: { c: [0, 0.18, 0.015], r: [0.262, 0.17, 0.215], p: 2.2, q: 2.15, tp: 0.14, bumps: [[0.62, 0.7, 0.3, 0.03, 0.45], [-0.62, 0.7, 0.3, 0.03, 0.45], [0, -0.2, 1, 0.03, 0.6]] },
         body: [[0.15, 0.1, 0.09], [0.19, 0.14, 0.125], [0.26, 0.15, 0.135], [0.35, 0.14, 0.125], [0.43, 0.12, 0.1], [0.48, 0.09, 0.08], [0.515, 0.07, 0.065]], ear: [0, 0.88, -0.16] },
       face: { dome: [[0.152, 0.165, 0.062, 0.096]], ex: 0.61, ey: -0.675, ew: 0.175, eh: 0.205, iris: '#2f6b2a', sc: '#fffbe6', my: 0.2, mw: 0.44, mt: 0.055, ck: '#ffb199', cx: 0.7, cy: 0.1, cr: 0.12, by: 0.03 },
       paint(x, k, fr) {
@@ -604,7 +604,7 @@
       } },
 
     { k: '🦁', id: 'lion', n: '狮仔', tag: '舞狮学徒', line: '咚咚锵！采完青，先吃饭。', c: ['#ffcf57', '#e23b34', '#ff8a1f'],
-      s: { sz: 0.93, ko: 'sit', hipX: 0.075, shX: 0.135, bk: 0.24, head: { c: [0, 0.2, 0.012], r: [0.215, 0.188, 0.195], p: 2.25, q: 2.15, bumps: [[0.95, -0.42, 0.35, 0.026, 0.42], [-0.95, -0.42, 0.35, 0.026, 0.42], [0, -0.35, 1, 0.045, 0.34]] },
+      bg: '#ffab2b', s: { sz: 0.93, ko: 'sit', hipX: 0.075, shX: 0.135, bk: 0.24, head: { c: [0, 0.2, 0.012], r: [0.215, 0.188, 0.195], p: 2.25, q: 2.15, bumps: [[0.95, -0.42, 0.35, 0.026, 0.42], [-0.95, -0.42, 0.35, 0.026, 0.42], [0, -0.35, 1, 0.045, 0.34]] },
         body: [[0.16, 0.1, 0.09], [0.2, 0.145, 0.13], [0.27, 0.15, 0.135], [0.36, 0.142, 0.122], [0.45, 0.128, 0.104], [0.51, 0.09, 0.08], [0.545, 0.07, 0.065]], ear: [0.17, 0.93, -0.03], tail: [[0, 0.22, -0.1], [-0.12, 0.17, -0.2], [-0.25, 0.3, -0.24]] },
       face: { ex: 0.36, ey: 0.03, ew: 0.115, eh: 0.17, iris: '#a8501c', my: 0.52, mw: 0.16, mt: 0.05, wm: 1, brow: '#8a3b14', bw: 0.08, by: 0.08, ck: '#ff7a4a', cx: 0.56, cy: 0.32, cr: 0.1 },
       paint(x, k, fr) {
@@ -632,7 +632,7 @@
       } },
 
     { k: '🐙', id: 'octo', n: '八哥', tag: '拉茶高手', line: '拉高一点，泡才够厚！', c: ['#b06be8', '#ffffff', '#e08b3c'],
-      s: { sz: 1.02, ko: 'sit', leg: 0.2, hipX: 0.075, shX: 0.125, shY: 0.45, armOut: 0.25, bk: 0.12, head: { c: [0, 0.215, 0.0], r: [0.232, 0.225, 0.215], p: 2.1, q: 2.05, tp: -0.12, bumps: [[0.8, -0.6, 0.5, 0.02, 0.4], [-0.8, -0.6, 0.5, 0.02, 0.4]] },
+      bg: '#4fbfa4', s: { sz: 1.02, ko: 'sit', leg: 0.2, hipX: 0.075, shX: 0.125, shY: 0.45, armOut: 0.25, bk: 0.12, head: { c: [0, 0.215, 0.0], r: [0.232, 0.225, 0.215], p: 2.1, q: 2.05, tp: -0.12, bumps: [[0.8, -0.6, 0.5, 0.02, 0.4], [-0.8, -0.6, 0.5, 0.02, 0.4]] },
         body: [[0.15, 0.1, 0.09], [0.19, 0.145, 0.135], [0.26, 0.15, 0.14], [0.35, 0.138, 0.125], [0.44, 0.12, 0.105], [0.505, 0.09, 0.08], [0.54, 0.07, 0.065]], ear: [0.2, 0.5, -0.12], tail: [[0, 0.22, -0.1], [0, 0.1, -0.2], [0, 0.06, -0.3]], cape: [[0.16, 0.2, -0.04], [0.26, 0.08, -0.06]] },
       face: { ex: 0.35, ey: 0.16, ew: 0.13, eh: 0.175, iris: '#5b2a9a', sc: '#fffdf2', my: 0.56, mw: 0.12, mt: 0.05, brow: '#7a3fb8', bw: 0.075, by: 0.1, ck: '#ff8fc0', cx: 0.66, cy: 0.46, cr: 0.11 },
       paint(x, k, fr) {
@@ -755,7 +755,7 @@
       } },
 
     { k: '🧟', id: 'ot', n: '加班哥', tag: '上班族', line: '再改一版就好……最后一版。', c: ['#c3d6a8', '#ffffff', '#e2574c'],
-      s: { sz: 1.12, koY: -0.045, ko: 'back', leg: 0.92, hipX: 0.062, shX: 0.125, shY: 0.47, au: 0.12, af: 0.115, armOut: 0.05, bk: 0.12, scarf: [0.525, 0.09, 0], head: { c: [0, 0.205, 0.002], r: [0.178, 0.2, 0.175], p: 2.3, q: 2.2, tp: 0.06 },
+      bg: '#7f96c4', s: { sz: 1.12, koY: -0.045, ko: 'back', leg: 0.92, hipX: 0.062, shX: 0.125, shY: 0.47, au: 0.12, af: 0.115, armOut: 0.05, bk: 0.12, scarf: [0.525, 0.09, 0], head: { c: [0, 0.205, 0.002], r: [0.178, 0.2, 0.175], p: 2.3, q: 2.2, tp: 0.06 },
         body: [[0.17, 0.085, 0.075], [0.205, 0.112, 0.095], [0.28, 0.106, 0.088], [0.36, 0.11, 0.088], [0.44, 0.116, 0.088], [0.49, 0.1, 0.078], [0.525, 0.068, 0.062], [0.55, 0.052, 0.05]], ear: [0.1, 0.9, 0], cape: [[0, 0.5, 0.08], [0, 0.4, 0.12]] },
       pose(p, a) { if (!/ko|down|sleep|swim|crawl|climb/.test(a)) { p.ca += 0.07; p.na += 0.05; p.Lx -= 0.1; p.Rx -= 0.1; } },
       face: { ex: 0.27, ey: 0.04, ew: 0.085, eh: 0.13, iris: '#5a6a3a', my: 0.5, mw: 0.11, mt: 0.042, brow: '#3a3340', bw: 0.06, by: 0.1, bl: 0.11, ck: null, pre(c) { c.fillStyle = 'rgba(110,95,140,.5)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 0.27, 0.13, 0.14, 0.12, 0, 0, chxTau); c.fill(); } }, post(c, m) { c.strokeStyle = 'rgba(70,90,50,.55)'; c.lineWidth = 0.02; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 0.07, 0.68); c.lineTo(i * 0.07 + 0.02, 0.73); c.stroke(); } } },
@@ -1050,4 +1050,81 @@
     // 框：头 + 耳朵 / 帽子整个看得到，下面切到胸口，正方形
     const r = chxDraw(d, { lod: S > 128 ? -1 : 0, even: 1, yaw: -0.42, el: 0.06, anim: 'idle', k: 0.25, t: 0, mood, S: S * (d.s.pz || 1.22), box: (D, V, a, b, c, y1) => { const y0 = 0.36, h = Math.max(0.68, y1 - y0 + 0.03), cx = V.length ? (() => { let lo = 9, hi = -9; for (let i = 0; i < V.length / 3; i++) if (D.J[i * 4] === 2) { lo = Math.min(lo, V[i * 3]); hi = Math.max(hi, V[i * 3]); } return (lo + hi) / 2; })() : 0; return [cx - h / 2, cx + h / 2, y0, y0 + h]; } });
     const c = chxCv(S), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(r.c, 0, 0, S, S); return (chxIm[k] = c.toDataURL('image/webp', 0.92));
+  }
+
+  // ───────── 头像：avatar() 只加一个 class，图放在样式表里（画面重画多少次都不用再读图）─────────
+  const chxCss = {}, chxCssQ = []; let chxCssT = 0, chxCssEl = null;
+  const chxCssGo = () => {
+    chxCssT = 0; const d = chxCssQ.shift(); if (!d) return;
+    try {
+      const u = chxImg(d.id, 128); if (!chxCssEl) { chxCssEl = document.createElement('style'); chxCssEl.id = 'chxCss'; document.head.appendChild(chxCssEl); }
+      chxCssEl.appendChild(document.createTextNode(`.av.chr.cxp-${d.id}.cxp-${d.id}{font-size:0;text-shadow:none;background:url(${u}) center/100% 100% no-repeat,radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 74%)}.cxp-${d.id}>.cxi,.cxi.cxp-${d.id}{background-image:url(${u})}`));
+    } catch (e) { console.warn('chx portrait', e); } // 画不到就继续看到原来的 emoji
+    if (chxCssQ.length) chxCssT = setTimeout(chxCssGo, 8);
+  };
+  const chxCls = who => { const d = chxOf(who); if (!chxCss[d.id]) { chxCss[d.id] = 1; chxCssQ.push(d); if (!chxCssT) chxCssT = setTimeout(chxCssGo, 0); } return 'cxp-' + d.id; };
+
+  // 主页那个会动的小人：放一个 <canvas data-chx="🦊">，叫 chxLive(canvas)。画布不在画面上了就自己停
+  function chxLive(cv, who) {
+    let k = who, t0 = performance.now(), an = 'wave', last = 0; const g = cv.getContext('2d');
+    const go = now => {
+      if (!cv.isConnected) return; requestAnimationFrame(go); if (now - last < 60) return; last = now; const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
+      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const t = Math.max(0, now - t0) / 1000; if (an !== 'idle' && t > 1.7) { an = 'idle'; t0 = now; } chx2(g, k, w / 2, h - 12, h * 0.68, { anim: an, t, view: 'front' });
+    }; requestAnimationFrame(go);
+    return { set(w) { k = w; an = 'wave'; t0 = performance.now(); } };
+  }
+
+  // ───────── 选人画面 ─────────
+  // chxPick({cur:'🦊', ok(emoji){…}, taken:[{id, c:'#颜色', n:'Ali'}], alive(){ return true }})：全屏，选好按「就是你」才算
+  let chxPk = null;
+  function chxPick(o = {}) {
+    if (chxPk) chxPk.close(); const el = document.createElement('div'); let i = Math.max(0, CHX.indexOf(chxOf(o.cur))); const now0 = i, taken = o.taken || [];
+    el.className = 'chx-pk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '选你的人物');
+    el.innerHTML = `<div class="chx-st"><canvas class="c2"></canvas><canvas class="c3" hidden></canvas><div class="chx-say"><span></span></div><button class="chx-ar l" data-go="-1" aria-label="上一个">‹</button><button class="chx-ar r" data-go="1" aria-label="下一个">›</button><button class="chx-x" id="chxX" aria-label="关掉">×</button><div class="chx-nm"><b></b><i></i></div></div>
+      <div class="chx-side"><div class="chx-gr">${CHX.map((d, j) => { const t = taken.filter(p => chxOf(p.id) === d); return `<button class="${chxCls(d.id)}" data-cx="${j}" style="--a:${d.c[0]};--b:${d.bg || d.c[1]}" aria-label="${d.n}，${d.tag}"><span class="cxi"></span><em>${d.n}</em>${t.length ? `<u>${t.slice(0, 3).map(p => `<s style="background:${p.c}"></s>`).join('')}</u>` : ''}</button>`; }).join('')}</div>
+      <div class="chx-ft"><button class="btn gold big" id="chxOk"></button></div></div>`;
+    document.body.appendChild(el); const q = s => el.querySelector(s), st = q('.chx-st'), c2 = q('.c2'), c3 = q('.c3'), g = c2.getContext('2d');
+    let dead = false, an = 'wave', at = 0, yaw = 0, yv = 0, pop = 0, W = 0, H = 0, T3 = null, last = performance.now(), slow = 0, seen = 0, last2 = 0, bye = 0;
+    const d = () => CHX[i];
+    const make3 = () => { if (!T3) return; if (T3.c) T3.c.dispose(); T3.c = chx3(d().id, { h: 1, hd: true, ring: false, recv: true }); T3.s.add(T3.c.g); T3.c.set('wave', { once: true, then: 'dance1' }); T3.top.color.set(d().bg || d().c[1]); T3.rim.color.set('#fff3dc'); };
+    const show = (j, tap) => {
+      i = (j + CHX.length) % CHX.length; an = 'wave'; at = 0; yaw = 0; yv = 0; pop = 0; el.style.setProperty('--a', d().c[0]); el.style.setProperty('--b', d().bg || d().c[1]);
+      q('.chx-nm b').textContent = d().n; q('.chx-nm i').textContent = d().tag; const sy = q('.chx-say'); sy.firstChild.textContent = d().line; sy.style.animation = 'none'; void sy.offsetWidth; sy.style.animation = '';
+      const who = taken.filter(p => chxOf(p.id) === d()).map(p => p.n); q('.chx-nm i').textContent = d().tag + (who.length ? '（' + who.slice(0, 2).join('、') + ' 也选了）' : ''); q('#chxOk').textContent = i === now0 && o.cur ? '继续用' + d().n : '就是你了，' + d().n + '！';
+      el.querySelectorAll('[data-cx]').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); const b = el.querySelector('[data-cx].on'), gr = q('.chx-gr'); if (b && tap !== 2) { const a = b.offsetTop - gr.offsetTop; if (a < gr.scrollTop || a + b.offsetHeight > gr.scrollTop + gr.clientHeight) gr.scrollTop = a - 20; }
+      if (tap) { sfx.unlock(); sfx.pop(); } make3();
+    };
+    const close = () => { if (dead) return; dead = true; if (T3) { if (T3.c) T3.c.dispose(); T3.junk.forEach(x => x.dispose()); T3.r.dispose(); try { T3.r.forceContextLoss(); } catch {} T3 = null; } removeEventListener('keydown', key); el.remove(); chxPk = null; if (o.off) o.off(); };
+    const yes = () => { if (bye) return; bye = performance.now() + 620; an = 'cheer'; at = 0; if (T3 && T3.c) { T3.c.set('cheer', { t: 0 }); T3.c.face('happy'); } sfx.win(); el.classList.add('ok'); if (o.ok) o.ok(d().k); setTimeout(close, 640); };
+    const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(i - 1, 1); else if (e.key === 'ArrowRight') show(i + 1, 1); else if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('.chx-pk button'))) yes(); else return; e.preventDefault(); e.stopPropagation(); }; addEventListener('keydown', key);
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.cx != null) show(+b.dataset.cx, 2); else if (b.dataset.go) show(i + +b.dataset.go, 1); else if (b.id === 'chxX') { sfx.tap(); close(); } else if (b.id === 'chxOk') yes(); });
+    // 手指：慢慢拖 = 转身看背面；快快一扫 = 换下一个
+    let dr = null; st.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; dr = { x: e.clientX, x0: e.clientX, t: e.timeStamp }; try { st.setPointerCapture(e.pointerId); } catch {} });
+    st.addEventListener('pointermove', e => { if (!dr) return; const v = (e.clientX - dr.x) * 0.012; yaw += v; yv = v * 30; dr.x = e.clientX; });
+    const up = e => { if (!dr) return; const dx = e.clientX - dr.x0, dt = e.timeStamp - dr.t; dr = null; if (dt < 900 && Math.abs(dx) > 45 && Math.abs(dx) / Math.max(1, dt) > 0.25) show(i + (dx < 0 ? 1 : -1), 1); }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', () => { dr = null; });
+    const init3 = () => { // 有 three 才起；起不到就一直用 2D
+      if (dead || T3 || !window.THREE) return; const T = THREE; let r; try { r = new T.WebGLRenderer({ canvas: c3, antialias: true, alpha: true }); } catch { return; }
+      const s = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 30), junk = [], keep = x => (junk.push(x), x), top = keep(new T.MeshToonMaterial()), rim = keep(new T.MeshToonMaterial()); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+      s.add(new T.HemisphereLight(0xfff4e2, 0x8f86c8, 1.15)); const sun = new T.DirectionalLight(0xfff1dd, 2.3); sun.position.set(-1.6, 3.4, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1.8, bottom: -0.6, near: 0.5, far: 8 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02; s.add(sun);
+      const disc = (a, b, h, y, m) => { const x = new T.Mesh(keep(new T.CylinderGeometry(a, b, h, 48)), m); x.position.y = y; x.receiveShadow = true; s.add(x); }; disc(0.5, 0.53, 0.07, -0.036, top); disc(0.6, 0.64, 0.08, -0.111, rim);
+      T3 = { r, s, cam, junk, top, rim, c: null, w: 0, sun }; make3(); c3.hidden = false; c2.hidden = true;
+    };
+    const drop3 = () => { if (!T3) return; if (T3.c) T3.c.dispose(); T3.junk.forEach(x => x.dispose()); T3.r.dispose(); T3 = null; c3.hidden = true; c2.hidden = false; };
+    const loop = now => {
+      if (dead) return; if (!el.isConnected || (!bye && o.alive && !o.alive())) return close(); requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = Math.min(0.05, Math.max(0, raw)); last = now; W = st.clientWidth; H = st.clientHeight; if (!W || !H) return;
+      at += dt; pop = Math.min(1, pop + dt * 3.6); if (!dr) { yaw += yv * dt; yv *= Math.exp(-dt * 5); if (Math.abs(yv) < 0.2) yaw -= yaw * Math.min(1, dt * 2.2) * (Math.abs(yaw) < 9 ? 1 : 0); }
+      const e = 1 - Math.pow(1 - pop, 3), sc = 0.72 + 0.28 * e + Math.sin(pop * Math.PI) * 0.09;
+      if (T3) {
+        const { r, s, cam, c } = T3, dpr = Math.min(2, window.devicePixelRatio || 1) / (slow ? 1.6 : 1); if (T3.w !== W + '|' + H + '|' + dpr) { T3.w = W + '|' + H + '|' + dpr; r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H; const D = Math.max(1.78 / (2 * Math.tan(12 * Math.PI / 180)), 1.35 / (2 * Math.tan(12 * Math.PI / 180) * cam.aspect)); cam.position.set(0, 0.56 + D * 0.1, D); cam.lookAt(0, 0.49, 0); cam.updateProjectionMatrix(); }
+        if (c.anim() === 'dance1' && at > 4.6 && !bye) c.set('idle'); c.g.rotation.y = -0.22 + yaw; c.g.scale.setScalar(sc); c.g.position.y = Math.sin(pop * Math.PI) * 0.12; c.tick(dt); r.render(s, cam);
+        if (raw > 0.075 && raw < 1) { if (++seen > 14) { seen = 0; if (slow) drop3(); else slow = 1; } } // 太慢（没有显卡的电脑）：先降画质，还是慢就用 2D
+      } else if (now - last2 > 45) {
+        last2 = now; const dpr = Math.min(1.5, window.devicePixelRatio || 1), h = Math.min(H * 0.6, 290); if (c2.width !== Math.round(W * dpr) || c2.height !== Math.round(H * dpr)) { c2.width = Math.round(W * dpr); c2.height = Math.round(H * dpr); } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const y = H * 0.8;
+        g.fillStyle = '#fff3dc'; g.beginPath(); g.ellipse(W / 2, y + 13, h * 0.5, h * 0.13, 0, 0, chxTau); g.fill(); g.fillStyle = 'rgba(20,10,40,.28)'; g.fill(); g.fillStyle = d().bg || d().c[1]; g.beginPath(); g.ellipse(W / 2, y + 2, h * 0.43, h * 0.105, 0, 0, chxTau); g.fill();
+        if (an === 'wave' && at > 1.5) { an = 'dance1'; at = 0; } if (an === 'dance1' && at > 3 && !bye) { an = 'idle'; at = 0; } chx2(g, d().id, W / 2, y, h * sc, { anim: an, t: at, view: 'front', yaw: Math.abs(yaw) > 0.3 ? 0.25 + yaw : undefined });
+      }
+    };
+    show(i); requestAnimationFrame(loop); if (typeof cmLoad3 === 'function') cmLoad3().then(ok => ok && init3()).catch(() => {});
+    return (chxPk = { el, close, show, ok: yes, is3: () => !!T3 });
   }
