@@ -1086,7 +1086,7 @@
   // ───────── 省三角形 ─────────
   // 从「远的」那一版（lod 1）一点一点合并最不起眼的点，出三份：近身以外平常玩的距离（身体 + 比较粗的外线）、很远的。点的资料不变，只换「哪三个点连一起」
   const chxSimp = (D, cut) => { // cut：[[剩几个三角形, 比这个小的零件先丢掉], ...]，从多到少。回传每一份的三角形
-    const nV = D.P.length / 3, P = D.P, key = new Map(), pid = new Int32Array(nV), I = D.I, C = D.C, U = D.U, J = D.J, W = D.W, Nn = D.N, Fc = D.F; let nP = 0; const PX = new Float64Array(nV * 3);
+    const nV = D.P.length / 3, P = D.P, key = new Map(), pid = new Int32Array(nV), I = D.I, C = D.C, U = D.U, J = D.J, W = D.W, Nn = D.N, Fc = D.F, Xt = D.xt, Xn = D.xn | 0; let nP = 0; const PX = new Float64Array(nV * 3);
     for (let i = 0; i < nV; i++) { const k = (Math.round(P[i * 3] * 5e3) + 9e3) * 4e8 + (Math.round(P[i * 3 + 1] * 5e3) + 9e3) * 2e4 + Math.round(P[i * 3 + 2] * 5e3) + 9e3; let p = key.get(k); if (p == null) { p = nP++; key.set(k, p); PX[p * 3] = P[i * 3]; PX[p * 3 + 1] = P[i * 3 + 1]; PX[p * 3 + 2] = P[i * 3 + 2]; } pid[i] = p; }
     const T = new Int32Array(I.length), par = new Int32Array(nP), adj = [], Q = new Float64Array(nP * 10), area = new Float64Array(nP); let nT = 0; for (let i = 0; i < nP; i++) { par[i] = i; adj.push([]); } const root = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
     for (let t = 0; t < I.length; t += 3) { const a = pid[I[t]], b = pid[I[t + 1]], c = pid[I[t + 2]]; if (a === b || b === c || a === c) continue; T[nT * 3] = I[t]; T[nT * 3 + 1] = I[t + 1]; T[nT * 3 + 2] = I[t + 2]; adj[a].push(nT); adj[b].push(nT); adj[c].push(nT); nT++; par[root(a)] = root(b); par[root(b)] = root(c); }
@@ -1099,7 +1099,7 @@
     for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) { const a = pid[T[t * 3 + k]], b = pid[T[t * 3 + (k + 1) % 3]]; if (ed.get(a < b ? a * nP + b : b * nP + a) !== 1) continue; nor(pid[T[t * 3]], pid[T[t * 3 + 1]], pid[T[t * 3 + 2]]); const e = [0, 1, 2].map(i => PX[b * 3 + i] - PX[a * 3 + i]), m = chxN3(chxX(e, nn)), w = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]) * 2, d = -(m[0] * PX[a * 3] + m[1] * PX[a * 3 + 1] + m[2] * PX[a * 3 + 2]); plane(a, ...m, d, w); plane(b, ...m, d, w); } // 开口的边不要缩
     const mis = (a, b) => { // 两个点换过去差多少：颜色、贴图、骨头、脸
       const a3 = a * 3, b3 = b * 3, a4 = a * 4, b4 = b * 4, r = C[a3] - C[b3], g = C[a3 + 1] - C[b3 + 1], e = C[a3 + 2] - C[b3 + 2], u = (U[a * 2] - U[b * 2]) * 2, v = (U[a * 2 + 1] - U[b * 2 + 1]) * 2, x = P[a3] - P[b3], y = P[a3 + 1] - P[b3 + 1], z = P[a3 + 2] - P[b3 + 2]; let s = (r * r + g * g + e * e) * 0.006;
-      const uv = Math.sqrt(u * u + v * v) - 4 * Math.sqrt(x * x + y * y + z * z); if (uv > 0) s += uv * uv * 0.02; let w = 0; for (let i = 0; i < 2; i++) { const wa = W[a4 + i]; if (wa <= 0.01) continue; let q = 0; for (let j = 0; j < 4; j++) if (J[b4 + j] === J[a4 + i]) q += W[b4 + j]; w += Math.abs(wa - q); } s += w * w * 0.0006; if (Fc && Fc[a] !== Fc[b]) s += 0.004; return s + (1 - Nn[a3] * Nn[b3] - Nn[a3 + 1] * Nn[b3 + 1] - Nn[a3 + 2] * Nn[b3 + 2]) * 1e-5; };
+      const uv = Math.sqrt(u * u + v * v) - 4 * Math.sqrt(x * x + y * y + z * z); if (uv > 0) s += uv * uv * 0.02; let w = 0; for (let i = 0; i < 2; i++) { const wa = W[a4 + i]; if (wa <= 0.01) continue; let q = 0; for (let j = 0; j < 4; j++) if (J[b4 + j] === J[a4 + i]) q += W[b4 + j]; w += Math.abs(wa - q); } s += w * w * 0.0006; if (Fc && Fc[a] !== Fc[b]) s += 0.004; for (let i = 0; i < Xn; i++) { const e = Xt[a * Xn + i] - Xt[b * Xn + i]; s += e * e; } /* 别的模型自己的资料（怎么摆、有没有外线） */ return s + (1 - Nn[a3] * Nn[b3] - Nn[a3 + 1] * Nn[b3 + 1] - Nn[a3 + 2] * Nn[b3 + 2]) * 1e-5; };
     const eva = (a, b) => { const x = PX[b * 3], y = PX[b * 3 + 1], z = PX[b * 3 + 2], i = a * 10, j = b * 10, q = k => Q[i + k] + Q[j + k]; return Math.max(0, q(0) * x * x + 2 * q(1) * x * y + 2 * q(2) * x * z + 2 * q(3) * x + q(4) * y * y + 2 * q(5) * y * z + 2 * q(6) * y + q(7) * z * z + 2 * q(8) * z + q(9)); };
     const best = new Int32Array(nP).fill(-1), cost = new Float64Array(nP).fill(Infinity), NB = [[], []], nb = (p, k) => { const s = NB[k]; s.length = 0; for (const t of adj[p]) for (let i = t * 3; i < t * 3 + 3; i++) { const q = pid[T[i]]; if (q !== p && !s.includes(q)) s.push(q); } return s; };
     const wp = [], wq = [], wm = [], swap = (p, q) => { // p 的每一种点（颜色、贴图不同）换成 q 的哪一种
@@ -1130,6 +1130,8 @@
     return (D.F = F);
   };
   const chxLinC = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  // 别的模型（枪、车、钩子、怪）也可以省三角形：D = {P, N, C, I}（可以加 xt / xn = 每个点另外的资料），cut = [[剩几个, 多小的零件先丢]...]，ok(每一份的三角形)。在旁边的线算，算好才叫 ok
+  function chxThin(D, cut, ok) { const n = D.P.length / 3, P = new Float32Array(n * 3); let m = 1e-6; for (const v of D.P) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n * 3; i++) P[i] = D.P[i] / m; const J = new Uint8Array(n * 4), W = new Float32Array(n * 4).fill(1), q = { P, N: Float32Array.from(D.N), C: Float32Array.from(D.C), I: Array.from(D.I), U: new Float32Array(n * 2), J, W, xt: D.xt, xn: D.xn }, here = () => chxJob(() => ok(chxSimp(q, cut))); if (!chxWkAsk({ k: 'simp', D: q, cut }, c => (c ? ok(c) : here()))) here(); }
   const chxLim = l => (l < 0 ? 0 : l === 0 ? 0.52 : l === 1 ? 0.93 : 0.5);
   const chxPart = (D, F, sc, body, line) => { // 挑出用到的点，重新排好。line = 外线用的三角形
     const P = [], N = [], U = [], C = [], J = [], W = [], X = [], I = [], add = (Is, ink) => { const mp = new Map(); for (let t = 0; t < Is.length; t += 3) for (const q of ink ? [0, 2, 1] : [0, 1, 2]) { const i = Is[t + q]; let n = mp.get(i); if (n == null) { n = P.length / 3; mp.set(i, n); for (let k = 0; k < 3; k++) { P.push(D.P[i * 3 + k]); N.push(D.N[i * 3 + k]); C.push(chxLinC(D.C[i * 3 + k])); } U.push(D.U[i * 2], D.U[i * 2 + 1]); const a = [0, 1, 2, 3].map(k => [D.W[i * 4 + k], D.J[i * 4 + k]]).sort((p, q) => q[0] - p[0]), s = a[0][0] + a[1][0] || 1; J.push(a[0][1], a[1][1], 0, 0); W.push(a[0][0] / s, a[1][0] / s, 0, 0); X.push(D.O[i * 2], D.O[i * 2 + 1], ink ? 1 : 0, sc ? 2 : F && F[i] ? 1 : 0); } I.push(n); } };
@@ -1316,7 +1318,7 @@
   const chxPut = (bones, Q) => { for (let i = 0; i < 22; i++) chxPut1(bones[i], Q, i * 4); };
 
   // ───────── 2D：同一个模型在 CPU 上画成小图，存起来重复用 ─────────
-  let chxZ = null, chxCol = null, chxTg = null, chxUu = null, chxVv = null, chxPix = {};
+  let chxZ = null, chxCol = null, chxPix = {};
   const CHX_LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }), CHX_SRG = new Uint8ClampedArray(4097).map((_, i) => { const c = i / 4096; return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055); });
   const chxPx = (k, f) => { if (!chxPix[k]) { const c = f(); chxPix[k] = { w: c.width, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data }; } return chxPix[k]; };
   // o：{lod, yaw 转身, el 从上面看多少（弧度）, anim, k 0..1, t, mood, bl, lk, S 身高几像素, team 颜色, box 只画哪一块}。回传 {c 画布, x, y 脚底在画布哪里}
@@ -1334,48 +1336,35 @@
         x *= kx; y *= ky; z *= kx; V[i * 3] = vx[0] * x + vy[0] * y + vz[0] * z; V[i * 3 + 1] = vx[1] * x + vy[1] * y + vz[1] * z; V[i * 3 + 2] = vx[2] * x + vy[2] * y + vz[2] * z; Q[i * 3] = vx[0] * a + vy[0] * b + vz[0] * c; Q[i * 3 + 1] = vx[1] * a + vy[1] * b + vz[1] * c; Q[i * 3 + 2] = vx[2] * a + vy[2] * b + vz[2] * c; }
       return [V, Q];
     };
-    const [V, Q] = skin(D.P, D.N, D.J, D.W), sk = chxPx('s' + d.id + (o.lod < 0 ? 'h' : ''), () => chxSkin(d, o.lod < 0 ? 1024 : 512)), ps = [{ V, Q, D, T: sk.d, tw: sk.w }]; if (o.team) { const c = chxScarfD(d, Math.max(0, o.lod)), q = skin(c.P, c.N, c.J, c.W); ps.push({ V: q[0], Q: q[1], D: c, tint: o.team }); }
-    const fd = chxFaceData(d, o.lod); if (!fd.H) fd.H = fd.P.map((v, i) => (i % 3 === 1 ? v + D.bind[2][1] : v)); const fs = skin(fd.H, fd.N, null, null, 2), fS = o.S > 150 ? 512 : 256, fp = chxPx('f' + d.id + o.mood + (o.bl || 0) + (o.lk || 0) + fS, () => chxFaceCv(d, o.mood, o.bl || 0, o.lk || 0, fS)); ps.push({ V: fs[0], Q: fs[1], D: fd, T: fp.d, tw: fp.w, face: 1 });
-    return chxRas(ps, o.S, SS, Math.max(1.6, o.S * SS * 0.0125), o.box && ((V, a, b, c, e) => o.box(D, V, a, b, c, e)));
-  }
-  // 把摆好姿势的模型画成一张小图（chx2、头像、玩具枪和怪的 2D 都用这个）。ps = [{V 画面上的位置, Q 法线, D {I,U,O,C}, T 贴图, tw, tint, face}]，S = 一个单位几像素
-  function chxRas(ps, S, SS, lw, bx) {
-    const U = S * SS, V0 = ps[0].V; let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9; for (let i = 0; i < V0.length; i += 3) { if (V0[i] < x0) x0 = V0[i]; if (V0[i] > x1) x1 = V0[i]; if (V0[i + 1] < y0) y0 = V0[i + 1]; if (V0[i + 1] > y1) y1 = V0[i + 1]; }
-    if (bx) [x0, x1, y0, y1] = bx(V0, x0, x1, y0, y1); else { const pad = Math.ceil(lw / SS + 1) * SS; x0 -= pad / U; x1 += pad / U; y0 -= pad / U; y1 += pad / U; }
-    const w = Math.max(SS, Math.ceil((x1 - x0) * U / SS) * SS), h = Math.max(SS, Math.ceil((y1 - y0) * U / SS) * SS), n = w * h; if (!chxZ || chxZ.length < n) { chxZ = new Float32Array(n); chxCol = new Uint8ClampedArray(n * 4); } const zb = chxZ, cb = chxCol; zb.fill(-99, 0, n);
-    const L = chxN3([-0.45, 0.8, 0.62]), Hv = chxN3([L[0], L[1], L[2] + 1]), Lx = L[0], Ly = L[1], Lz = L[2], hx = Hv[0], hy = Hv[1], hz = Hv[2];
-    // 先只记每一格最前面是哪个三角形（zb、tg、uu、vv），全部放好了才上色：被挡住的不用算颜色
-    if (!chxTg || chxTg.length < n) { chxTg = new Int32Array(n); chxUu = new Float32Array(n); chxVv = new Float32Array(n); } const tg = chxTg, uu = chxUu, vv = chxVv, lo = new Int32Array(h).fill(w), hi = new Int32Array(h).fill(-1);
-    const span = (V, D, base, face, T, tw) => { const I = D.I, UV = D.U;
+    const [V, Q] = skin(D.P, D.N, D.J, D.W); let sc = null; if (o.team) { const c = chxScarfD(d, Math.max(0, o.lod)); sc = [c, ...skin(c.P, c.N, c.J, c.W)]; }
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const bx = o.box; for (let i = 0; i < V.length; i += 3) { if (V[i] < x0) x0 = V[i]; if (V[i] > x1) x1 = V[i]; if (V[i + 1] < y0) y0 = V[i + 1]; if (V[i + 1] > y1) y1 = V[i + 1]; }
+    if (bx) { const b = bx(D, V, x0, x1, y0, y1); [x0, x1, y0, y1] = b; } const lw = Math.max(1.6, U * 0.0125), pad = Math.ceil(lw / SS + 1) * SS; if (!bx) { x0 -= pad / U; x1 += pad / U; y0 -= pad / U; y1 += pad / U; }
+    const w = Math.max(SS, Math.ceil((x1 - x0) * U / SS) * SS), h = Math.max(SS, Math.ceil((y1 - y0) * U / SS) * SS), n = w * h; if (!chxZ || chxZ.length < n) { chxZ = new Float32Array(n); chxCol = new Uint8ClampedArray(n * 4); } const zb = chxZ, cb = chxCol; zb.fill(-99, 0, n); cb.fill(0, 0, n * 4);
+    const L = chxN3([-0.45, 0.8, 0.62]), Hv = chxN3([L[0], L[1], L[2] + 1]);
+    const Lx = L[0], Ly = L[1], Lz = L[2], hx = Hv[0], hy = Hv[1], hz = Hv[2];
+    const tris = (V, Q, D, tex, face, tint) => { const I = D.I, UV = D.U, G = D.O, T = tex && tex.d, tw = tex && tex.w, tc = tint && chxRGB(tint).map(c => CHX_LIN[Math.round(c * 255)]);
+      if (!face && !D.CL) { D.CL = new Float32Array(D.C.length); for (let i = 0; i < D.C.length; i++) D.CL[i] = CHX_LIN[Math.round(D.C[i] * 255)]; } const CL = D.CL;
       for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], a3 = a * 3, b3 = b * 3, c3 = c * 3, ax = (V[a3] - x0) * U, ay = (y1 - V[a3 + 1]) * U, bx = (V[b3] - x0) * U, by = (y1 - V[b3 + 1]) * U, cx = (V[c3] - x0) * U, cy = (y1 - V[c3 + 1]) * U, ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (ar >= -1e-6) continue; // 背面不画
         const X0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), X1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), Y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), Y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5)); if (X0 > X1 || Y0 > Y1) continue;
-        const ia = 1 / ar, ux = -(cy - by) * ia, vx2 = -(ay - cy) * ia, sx = -ux - vx2, za = V[a3 + 2], zb2 = V[b3 + 2], zc = V[c3 + 2], dz = ux * za + vx2 * zb2 + sx * zc, px = X0 + 0.5; // u、v、深度沿 x 每一格的变化
-        for (let y = Y0; y <= Y1; y++) { const py = y + 0.5, u0 = ((bx - px) * (cy - py) - (cx - px) * (by - py)) * ia, v0 = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) * ia, s0 = 1 - u0 - v0; let k0 = 0, k1 = X1 - X0; // 这一行从第几格到第几格在三角形里
-          if (ux > 1e-9) { const q = Math.ceil((-1e-4 - u0) / ux); if (q > k0) k0 = q; } else if (ux < -1e-9) { const q = Math.floor((-1e-4 - u0) / ux); if (q < k1) k1 = q; } else if (u0 < -1e-4) continue;
-          if (vx2 > 1e-9) { const q = Math.ceil((-1e-4 - v0) / vx2); if (q > k0) k0 = q; } else if (vx2 < -1e-9) { const q = Math.floor((-1e-4 - v0) / vx2); if (q < k1) k1 = q; } else if (v0 < -1e-4) continue;
-          if (sx > 1e-9) { const q = Math.ceil((-1e-4 - s0) / sx); if (q > k0) k0 = q; } else if (sx < -1e-9) { const q = Math.floor((-1e-4 - s0) / sx); if (q < k1) k1 = q; } else if (s0 < -1e-4) continue; if (k0 > k1) continue;
-          const i0 = y * w + X0, z0 = u0 * za + v0 * zb2 + s0 * zc;
-          if (!face) { if (X0 + k0 < lo[y]) lo[y] = X0 + k0; if (X0 + k1 > hi[y]) hi[y] = X0 + k1; for (let k = k0; k <= k1; k++) { const z = z0 + dz * k, i = i0 + k; if (z <= zb[i]) continue; zb[i] = z; tg[i] = base + t; uu[i] = u0 + ux * k; vv[i] = v0 + vx2 * k; } continue; }
-          for (let k = k0; k <= k1; k++) { const i = i0 + k; if (z0 + dz * k < zb[i] - 0.004) continue; const u = u0 + ux * k, v = v0 + vx2 * k, s = 1 - u - v, tu = u * UV[a * 2] + v * UV[b * 2] + s * UV[c * 2], tv = u * UV[a * 2 + 1] + v * UV[b * 2 + 1] + s * UV[c * 2 + 1]; if (tu < 0 || tu > 1 || tv < 0 || tv > 1) continue; const q = ((tv >= 1 ? tw - 1 : (tv * tw) | 0) * tw + (tu >= 1 ? tw - 1 : (tu * tw) | 0)) * 4, al = T[q + 3] / 255, i4 = i * 4; if (al < 0.01) continue; cb[i4] += (T[q] - cb[i4]) * al; cb[i4 + 1] += (T[q + 1] - cb[i4 + 1]) * al; cb[i4 + 2] += (T[q + 2] - cb[i4 + 2]) * al; } } } };
-    const shade = (V, Q, D, base, end, T, tw, tint) => { const I = D.I, UV = D.U, G = D.O, tc = tint && chxRGB(tint).map(c => CHX_LIN[Math.round(c * 255)]); if (!D.CL) { D.CL = new Float32Array(D.C.length); for (let i = 0; i < D.C.length; i++) D.CL[i] = CHX_LIN[Math.round(D.C[i] * 255)]; } const CL = D.CL;
-      for (let y = 0; y < h; y++) for (let i = y * w + lo[y], ie = y * w + hi[y]; i <= ie; i++) { const t = tg[i]; if (zb[i] < -90 || t < base || t >= end) continue; const a = I[t - base], b = I[t - base + 1], c = I[t - base + 2], a3 = a * 3, b3 = b * 3, c3 = c * 3, u = uu[i], v = vv[i], s = 1 - u - v, i4 = i * 4; let q = 0;
-        let nx = u * Q[a3] + v * Q[b3] + s * Q[c3], ny = u * Q[a3 + 1] + v * Q[b3 + 1] + s * Q[c3 + 1], nz = u * Q[a3 + 2] + v * Q[b3 + 2] + s * Q[c3 + 2]; const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l;
-        const gw = G[a * 2 + 1] > 1.5, K = gw ? 1 : (nx * Lx + ny * Ly + nz * Lz) * 0.5 + 0.5, rim = !gw && nz < 0.36 && ny + nx * 0.24 > 0.1 ? 0.3 : 0, sp = K >= 0.345 && !gw && nx * hx + ny * hy + nz * hz > 0.982 ? 0.5 * (u * G[a * 2 + 1] + v * G[b * 2 + 1] + s * G[c * 2 + 1]) : 0, fr = K >= 0.485 ? 1.05 : K >= 0.345 ? 0.8 : 0.47, fg = K >= 0.485 ? 1.02 : K >= 0.345 ? 0.71 : 0.34, fb = K >= 0.485 ? 0.97 : K >= 0.345 ? 0.84 : 0.58;
-        let r, g, e; if (tc) { r = tc[0]; g = tc[1]; e = tc[2]; } else { r = u * CL[a3] + v * CL[b3] + s * CL[c3]; g = u * CL[a3 + 1] + v * CL[b3 + 1] + s * CL[c3 + 1]; e = u * CL[a3 + 2] + v * CL[b3 + 2] + s * CL[c3 + 2]; }
-        if (T) { const tu = u * UV[a * 2] + v * UV[b * 2] + s * UV[c * 2], tv = u * UV[a * 2 + 1] + v * UV[b * 2 + 1] + s * UV[c * 2 + 1], TX = tu <= 0 ? 0 : tu >= 1 ? tw - 1 : (tu * tw) | 0, TY = tv <= 0 ? 0 : tv >= 1 ? tw - 1 : (tv * tw) | 0; q = (TY * tw + TX) * 4; r *= CHX_LIN[T[q]]; g *= CHX_LIN[T[q + 1]]; e *= CHX_LIN[T[q + 2]]; }
-        r = r * fr + (r * 0.55 + 0.12) * rim + sp; g = g * fg + (g * 0.55 + 0.12) * rim + sp; e = e * fb + (e * 0.55 + 0.12) * rim + sp; cb[i4] = CHX_SRG[r >= 1 ? 4096 : (r * 4096) | 0]; cb[i4 + 1] = CHX_SRG[g >= 1 ? 4096 : (g * 4096) | 0]; cb[i4 + 2] = CHX_SRG[e >= 1 ? 4096 : (e * 4096) | 0]; cb[i4 + 3] = 255; } };
-    let base = 0; for (const p of ps) if (!p.face) { p.b = base; base += p.D.I.length; span(p.V, p.D, p.b, 0); } for (const p of ps) if (!p.face) shade(p.V, p.Q, p.D, p.b, p.b + p.D.I.length, p.T, p.tw, p.tint); for (const p of ps) if (p.face) span(p.V, p.D, 0, 1, p.T, p.tw);
-    // 外线：旁边有离镜头更近很多的东西 -> 这一点是线。同时把放大的那一份缩回来（SS×SS 格平均）
-    const src = new Uint32Array(cb.buffer, 0, n), ko = [], kx1 = [], ky1 = []; for (const r of [lw, lw * 0.5]) for (let i = 0; i < 8; i++) { const a = i / 8 * chxTau, X = Math.round(Math.cos(a) * r), Y = Math.round(Math.sin(a) * r); kx1.push(X); ky1.push(Y); ko.push(Y * w + X); } const ic = chxRGB(CHX_INK).map(v => Math.round(v * 255)), ink = (255 << 24 | ic[2] << 16 | ic[1] << 8 | ic[0]) >>> 0, R2 = Math.ceil(lw) + 1, W = w / SS, H = h / SS, id = new ImageData(W, H), out = id.data, ac = new Float32Array(W * 4);
-    // 深度没有突然变的地方不可能有线：先用 8×8 一块一块标出来，只在标到的块里找线
-    const TW = (w >> 3) + 2, tm = new Uint8Array(TW * ((h >> 3) + 2)), th = 0.075 / (Math.ceil(lw * 0.5) * 2); for (let y = 0; y < h; y++) { const e = Math.min(w - 1, hi[y] + 1); for (let x = Math.max(0, lo[y]); x <= e; x++) { const i = y * w + x, z = zb[i]; let d = x ? z - zb[i - 1] : 99; if (d < th && d > -th) d = y ? z - zb[i - w] : 99; if (d < th && d > -th) d = y < h - 1 ? z - zb[i + w] : 99; if (d < th && d > -th) continue; const xa = Math.max(0, x - R2) >> 3, xb = Math.min(w - 1, x + R2) >> 3, ya = Math.max(0, y - R2) >> 3, yb = Math.min(h - 1, y + R2) >> 3; for (let q = ya; q <= yb; q++) for (let k = xa; k <= xb; k++) tm[q * TW + k] = 1; } }
-    for (let y = 0; y < h; y++) { const inY = y >= R2 && y < h - R2; let l0 = w, h0 = -1; for (let q = Math.max(0, y - R2); q <= Math.min(h - 1, y + R2); q++) { if (lo[q] < l0) l0 = lo[q]; if (hi[q] > h0) h0 = hi[q]; } l0 = Math.max(0, l0 - R2); h0 = Math.min(w - 1, h0 + R2);
-      for (let x = l0; x <= h0; x++) { const i = y * w + x, z = zb[i], fg = z > -90, tk = tm[(y >> 3) * TW + (x >> 3)]; if (!tk && !fg) continue; const safe = inY && x >= R2 && x < w - R2; let e = false; if (tk) for (let k = fg ? 8 : 0; k < 16; k++) { if (!safe) { const X = x + kx1[k], Y = y + ky1[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; } const zz = zb[i + ko[k]]; if (zz > -90 && (!fg || zz - z > 0.075)) { e = true; break; } } if (!e && !fg) continue; const c = e ? ink : src[i], j = ((x / SS) | 0) * 4; ac[j] += c & 255; ac[j + 1] += (c >> 8) & 255; ac[j + 2] += (c >> 16) & 255; ac[j + 3]++; }
-      if (y % SS === SS - 1) { let j = ((y / SS) | 0) * W * 4; for (let k = 0; k < W * 4; k += 4, j += 4) { const m = ac[k + 3]; if (!m) continue; out[j] = ac[k] / m; out[j + 1] = ac[k + 1] / m; out[j + 2] = ac[k + 2] / m; out[j + 3] = m * 255 / (SS * SS); } ac.fill(0); } }
-    const c = chxCv(W, H); c.getContext('2d').putImageData(id, 0, 0); return { c, x: -x0 * S, y: y1 * S };
+        const ia = 1 / ar, ux = -(cy - by) * ia, vx2 = -(ay - cy) * ia, za = V[a3 + 2], zb2 = V[b3 + 2], zc = V[c3 + 2]; // u、v 沿 x 每一格的变化
+        for (let y = Y0; y <= Y1; y++) { const px = X0 + 0.5, py = y + 0.5; let u = ((bx - px) * (cy - py) - (cx - px) * (by - py)) * ia - ux, v = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) * ia - vx2, i = y * w + X0 - 1;
+          for (let x = X0; x <= X1; x++) { u += ux; v += vx2; i++; const s = 1 - u - v; if (u < -1e-4 || v < -1e-4 || s < -1e-4) continue;
+            const z = u * za + v * zb2 + s * zc; if (face ? z < zb[i] - 0.004 : z <= zb[i]) continue; const i4 = i * 4; let q = 0;
+            if (T) { const tu = u * UV[a * 2] + v * UV[b * 2] + s * UV[c * 2], tv = u * UV[a * 2 + 1] + v * UV[b * 2 + 1] + s * UV[c * 2 + 1]; if (face && (tu < 0 || tu > 1 || tv < 0 || tv > 1)) continue; const TX = tu <= 0 ? 0 : tu >= 1 ? tw - 1 : (tu * tw) | 0, TY = tv <= 0 ? 0 : tv >= 1 ? tw - 1 : (tv * tw) | 0; q = (TY * tw + TX) * 4; }
+            if (face) { const al = T[q + 3] / 255; if (al < 0.01) continue; cb[i4] += (T[q] - cb[i4]) * al; cb[i4 + 1] += (T[q + 1] - cb[i4 + 1]) * al; cb[i4 + 2] += (T[q + 2] - cb[i4 + 2]) * al; continue; }
+            zb[i] = z; let nx = u * Q[a3] + v * Q[b3] + s * Q[c3], ny = u * Q[a3 + 1] + v * Q[b3 + 1] + s * Q[c3 + 1], nz = u * Q[a3 + 2] + v * Q[b3 + 2] + s * Q[c3 + 2]; const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l;
+            const K = (nx * Lx + ny * Ly + nz * Lz) * 0.5 + 0.5, rim = nz < 0.36 && ny + nx * 0.24 > 0.1 ? 0.3 : 0, sp = K >= 0.345 && nx * hx + ny * hy + nz * hz > 0.982 ? 0.5 * (u * G[a * 2 + 1] + v * G[b * 2 + 1] + s * G[c * 2 + 1]) : 0, fr = K >= 0.485 ? 1.05 : K >= 0.345 ? 0.8 : 0.47, fg = K >= 0.485 ? 1.02 : K >= 0.345 ? 0.71 : 0.34, fb = K >= 0.485 ? 0.97 : K >= 0.345 ? 0.84 : 0.58;
+            let r, g, e; if (tc) { r = tc[0]; g = tc[1]; e = tc[2]; } else { r = u * CL[a3] + v * CL[b3] + s * CL[c3]; g = u * CL[a3 + 1] + v * CL[b3 + 1] + s * CL[c3 + 1]; e = u * CL[a3 + 2] + v * CL[b3 + 2] + s * CL[c3 + 2]; } if (T) { r *= CHX_LIN[T[q]]; g *= CHX_LIN[T[q + 1]]; e *= CHX_LIN[T[q + 2]]; }
+            r = r * fr + (r * 0.55 + 0.12) * rim + sp; g = g * fg + (g * 0.55 + 0.12) * rim + sp; e = e * fb + (e * 0.55 + 0.12) * rim + sp; cb[i4] = CHX_SRG[r >= 1 ? 4096 : (r * 4096) | 0]; cb[i4 + 1] = CHX_SRG[g >= 1 ? 4096 : (g * 4096) | 0]; cb[i4 + 2] = CHX_SRG[e >= 1 ? 4096 : (e * 4096) | 0]; cb[i4 + 3] = 255; } } } };
+    tris(V, Q, D, chxPx('s' + d.id + (o.lod < 0 ? 'h' : ''), () => chxSkin(d, o.lod < 0 ? 1024 : 512))); if (sc) tris(sc[1], sc[2], sc[0], null, 0, o.team);
+    const fd = chxFaceData(d, o.lod), fs = skin(fd.P.map((v, i) => (i % 3 === 0 ? v : i % 3 === 1 ? v + D.bind[2][1] : v)), fd.N, null, null, 2), fS = o.S > 150 ? 512 : 256; tris(fs[0], fs[1], fd, chxPx('f' + d.id + o.mood + (o.bl || 0) + (o.lk || 0) + fS, () => chxFaceCv(d, o.mood, o.bl || 0, o.lk || 0, fS)), 1);
+    // 外线：旁边有离镜头更近很多的东西 -> 这一点是线
+    const id = new ImageData(w, h), px = new Uint32Array(id.data.buffer), src = new Uint32Array(cb.buffer, 0, n), kx1 = [], ky1 = [], kf = [], ko = []; for (const r of [lw, lw * 0.5]) for (let i = 0; i < 8; i++) { const a = i / 8 * chxTau, X = Math.round(Math.cos(a) * r), Y = Math.round(Math.sin(a) * r); kx1.push(X); ky1.push(Y); kf.push(r !== lw); ko.push(Y * w + X); } const ic = chxRGB(CHX_INK).map(v => Math.round(v * 255)), ink = (255 << 24 | ic[2] << 16 | ic[1] << 8 | ic[0]) >>> 0, R2 = Math.ceil(lw) + 1;
+    for (let y = 0; y < h; y++) { const inY = y >= R2 && y < h - R2; for (let x = 0; x < w; x++) { const i = y * w + x, z = zb[i], safe = inY && x >= R2 && x < w - R2; let e = false; for (let k = z > -90 ? 8 : 0; k < 16; k++) { if (!safe) { const X = x + kx1[k], Y = y + ky1[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; } const zz = zb[i + ko[k]]; if (zz > -90 && (z < -90 || (kf[k] && zz - z > 0.075))) { e = true; break; } } px[i] = e ? ink : z > -90 ? src[i] : 0; } }
+    const big = chxCv(w, h); big.getContext('2d').putImageData(id, 0, 0); const c = chxCv(w / SS, h / SS), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, w / SS, h / SS); return { c, x: -x0 * o.S, y: y1 * o.S };
   }
   // Worker 里面跑的那一件
-  const chxWkRun = m => { const d = m.d && chxKey[m.d]; if (m.k === 'mesh') { const M = m.s ? chxScarfM(d, m.l) : chxMesh(d, m.l, 0); return [M, [M.P, M.N, M.U, M.C, M.J, M.W, M.X, M.I].map(a => a.buffer)]; } const r = m.k === 'ras' ? chxRas(m.ps, m.S, m.SS, m.lw) : chxDraw(d, m.o); let c = r.c; if (m.f) { c = chxCv(r.c.width, r.c.height); const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); } const b = c.transferToImageBitmap(); return [{ c: b, x: m.f ? b.width - r.x : r.x, y: r.y }, [b]]; };
+  const chxWkRun = m => { const d = m.d && chxKey[m.d]; if (m.k === 'simp') return [chxSimp(m.D, m.cut), []]; if (m.k === 'mesh') { const M = m.s ? chxScarfM(d, m.l) : chxMesh(d, m.l, 0); return [M, [M.P, M.N, M.U, M.C, M.J, M.W, M.X, M.I].map(a => a.buffer)]; } const r = chxDraw(d, m.o); let c = r.c; if (m.f) { c = chxCv(r.c.width, r.c.height); const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); } const b = c.transferToImageBitmap(); return [{ c: b, x: m.f ? b.width - r.x : r.x, y: r.y }, [b]]; };
 
   // ═══ chx 只在页面 ═══ （上面到这里为止的程式，Worker 也会用到；下面只有页面用）
   // ───────── 在旁边慢慢做（Web Worker）─────────
@@ -1396,78 +1385,6 @@
   const chxPrepped = {};
   function chxPrep(whos, team, lv) { if (!chxWkGet()) return false; for (const w of [].concat(whos)) { const d = w && w.id ? w : chxOf(w); if (chxKey[d.id] !== d) return false; for (const l of lv || [1, 2, 3, 0]) for (const s of team ? [0, 1] : [0]) { const k = d.id + 'm' + l + (s ? 's' : ''); if (chxDat[k] || chxPrepped[k]) continue; chxPrepped[k] = 1; chxWkAsk({ k: 'mesh', d: d.id, l, s }, M => { delete chxPrepped[k]; if (!chxDat[k]) { if (M) chxDat[k] = M; else chxJob(() => { if (chxDat[k]) return false; s ? chxScarfM(d, l) : chxMesh(d, l, 0); }); } }); } } return true; }
 
-  // ───────── 2D 小图：每个人物 × 画面上的大小一盒，盒里每个姿势一张 ─────────
-  // 刚好那么大、对准像素贴上去最快（放大缩小要 16 倍时间），所以按实际大小画。没画好的先借最像的一张，不会停下来等
-  const chxBoxes = [], chxHi = [], chxLos = [[], [], [], []], chxLo = { get length() { return chxLos[0].length + chxLos[1].length + chxLos[2].length + chxLos[3].length; }, shift() { for (const q of chxLos) if (q.length) return q.shift(); } }, chxStill = new Map(); let chxPxN = 0, chxFly = 0, chxSyncT = -1, chxSyncB = 0, chxAnN = 0, chxPumpOn = 0;
-  const CHX_NOW = () => performance.now();
-  const chxBoxOf = (d, S, tc, ev) => { for (const b of chxBoxes) if (b.d === d && b.S === S && b.tc === tc && b.ev === ev) return b; const b = { d, S, tc, ev, m: new Map(), sh: [], last: null, asked: new Set() }; chxBoxes.push(b); return b; };
-  const chxFree = s => { chxPxN -= s.w * s.h; if (s.c.close) s.c.close(); };
-  const chxKeep = (b, code, r) => { // 收进盒里；太多就丢掉最久没用的
-    if (b.m.has(code)) { if (r.c.close) r.c.close(); return b.m.get(code); } const s = { c: r.c, x: r.x, y: r.y, w: r.c.width, h: r.c.height, S: b.S, code, u: CHX_NOW() }; b.m.set(code, s); b.last = s; chxPxN += s.w * s.h;
-    if (chxPxN > 12e6) { const all = []; for (const q of chxBoxes) for (const x of q.m.values()) if (x !== s) all.push([x.u, q, x]); all.sort((p, q) => p[0] - q[0]); for (const [, q, x] of all) { if (chxPxN < 9.5e6) break; q.m.delete(x.code); q.asked.delete(x.code); if (q.last === x) q.last = null; chxFree(x); } for (let i = chxBoxes.length - 1; i >= 0; i--) if (!chxBoxes[i].m.size && chxBoxes[i] !== b) chxBoxes.splice(i, 1); }
-    return s;
-  };
-  const chxMake = j => { const r = chxDraw(j.b.d, j.o); if (!j.f) return r; const c = chxCv(r.c.width, r.c.height), g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); return { c, x: c.width - r.x, y: r.y }; };
-  const chxPump = () => { // 有 Worker：一次给它两件；没有：一格最多画 4 毫秒
-    while (chxFly < 2 && (chxHi.length || chxLo.length)) { const j = chxHi.length ? chxHi.shift() : chxLo.shift(); if (j.b.m.has(j.code)) continue; if (!j.ext && chxWkAsk({ k: 'spr', d: j.b.d.id, o: j.o, f: j.f }, r => { chxFly--; if (r) chxKeep(j.b, j.code, r); else { if (r === null) j.ext = 1; chxHi.push(j); } if (j.ok) j.ok(); chxPump(); })) { chxFly++; continue; } chxHi.push(j); if (!chxPumpOn) { chxPumpOn = 1; requestAnimationFrame(chxPumpF); } return; }
-  }, chxPumpF = () => { chxPumpOn = 0; const t = CHX_NOW(); do { const j = chxHi.shift() || chxLo.shift(); if (!j) break; if (!j.b.m.has(j.code)) chxKeep(j.b, j.code, chxMake(j)); if (j.ok) j.ok(); } while (CHX_NOW() - t < 4); if (chxHi.length || chxLo.length) chxPump(); };
-  const chxAsk = (b, code, o, f, ext, lo) => { if (b.asked.has(code)) return; b.asked.add(code); const j = { b, code, o, f, ext }; if (lo) chxLos[lo - 1].push(j); else { chxHi.push(j); if (chxHi.length > 400) { const x = chxHi.shift(); x.b.asked.delete(x.code); } } chxPump(); };
-  const chxFrames = A => (A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)));
-  const CHX_YV = { side: 1.0, front: 0.25, back: Math.PI - 0.3, top: 0.6 }, CHX_VI = { side: 13, front: 14, back: 15, top: 16 }, CHX_MI = {}; CHX_MOOD.forEach((m, i) => (CHX_MI[m] = i)); const CHX_FIX = { happy: 1, hurt: 1, ko: 1 };
-  // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）；now: true = 一定马上画好（测试、截图用）
-  const CHX_O0 = {}, chxTcs = {}, chxTeamC = t => chxTcs[t] || (chxTcs[t] = chxSolid2(CHX_TEAM[t] || t));
-  function chx2(ctx, who, x, y, h, o = CHX_O0) {
-    if (!(h > 1)) return; const tr = ctx.getTransform(), a = tr.a, d4 = tr.d, flat = tr.b === 0 && tr.c === 0 && Math.abs(Math.abs(a) - d4) < 1e-4 && !o.rot, dpr = Math.min(3, Math.max(0.5, flat ? d4 : Math.hypot(a, tr.b)));
-    const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], t = o.t || 0, view = CHX_VI[o.view] ? o.view : 'side', H = h * dpr, n = chxFrames(A), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), top = view === 'top';
-    const yq = o.yaw == null ? -1 : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12; let flip = yq >= 0 ? yq > 6 : o.dir === -1; const yi = yq < 0 ? CHX_VI[view] : yq > 6 ? 12 - yq : yq; const fc = flip; if (flat && a < 0) flip = !flip; // fc = 他自己要不要左右反；flip = 画面上要不要反
-    const mood = CHX_MI[o.mood] != null ? o.mood : A.m || 'ok', bl = A.shut && !o.mood ? 2 : an === 'idle' && !CHX_FIX[mood] && (t + chxHashOf(d, who) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxTeamC(o.team), aim = o.aim ? Math.max(-7, Math.min(7, Math.round(o.aim * 4))) : 0, ev = o.even ? 1 : 0;
-    if (A.ix == null) A.ix = chxAnN++; const base = (A.ix * 32 + yi) * 1024 + CHX_MI[mood] * 64 + (aim + 8) * 2 + (top ? 1 : 0), code = ((base * 4 + bl) * 32 + fr) * 2 + (flip && !o.rot ? 1 : 0), ext = !A.tab;
-    // 大小：有刚好这么大的盒就用；一直在变（镜头拉远拉近）就先借差不多大的，停下来才画刚好的
-    let b = null, nr = null, nd = 9; const Hi = Math.max(8, Math.round(H)); for (const q of chxBoxes) { if (q.d !== d || q.tc !== tc || q.ev !== ev) continue; const df = Math.abs(q.S - H) / H; if (df < 0.006 || Math.abs(q.S - H) < 0.75) { b = q; break; } if (q.m.size && df < nd) { nd = df; nr = q; } }
-    if (!b) { let s = chxStill.get(who); if (!s) { if (chxStill.size > 60) chxStill.clear(); chxStill.set(who, (s = { H: 0, n: 0 })); } if (Math.abs(s.H - H) < 0.75) s.n++; else { s.H = H; s.n = 0; } if (!nr || nd > 0.14 || s.n > 10 || o.fit) b = chxBoxOf(d, Hi, tc, ev); }
-    const mk = (S, bl, f) => ({ lod: S >= 100 ? (S > 300 ? -1 : 0) : 1, yaw: yi > 12 ? CHX_YV[view] : yi * Math.PI / 6, el: top ? 0.85 : 0.1, anim: an, k: f / n, t: 0, mood, bl, S, team: tc, aim: aim / 4, even: ev });
-    const B = b || nr; let s = B.m.get(code) || null;
-    if (!s) {
-      // 一张都没有：大厅画过他的头像就马上画一张（很快），不然等旁边的线
-      const sync = o.now || (!B.last && !(nr && nr.last) && (ext || !!chxPix['s' + d.id] || !chxWkGet())); if (sync) { const t0 = CHX_NOW(); if (t0 - chxSyncT > 14) { chxSyncT = t0; chxSyncB = 9; } if (o.now || chxSyncB > 0) { s = chxKeep(B, code, chxMake({ b: B, o: mk(B.S, bl, fr), f: code & 1 })); chxSyncB -= CHX_NOW() - t0; } }
-      if (!s) chxAsk(B, code, mk(B.S, bl, fr), code & 1, ext); // 这一张快快做，同一个动作的其他格排在后面
-      if (!B.asked.has('a' + base + '/' + (code & 1))) { B.asked.add('a' + base + '/' + (code & 1)); for (let i = 0; i < (A.loop ? n : n + 1); i++) { const c = ((base * 4 + (A.shut && !o.mood ? 2 : 0)) * 32 + i) * 2 + (code & 1); if (!B.m.has(c)) chxAsk(B, c, mk(B.S, A.shut && !o.mood ? 2 : 0, i), code & 1, ext, i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3); } }
-      if (!s) { // 借：左右反过来的 → 同动作别的格 → 别的大小 → 最后画的那一张
-        const fl = code & 1, fb = (q, f) => { if (q) for (let i = 0; i <= n; i++) { let r = q.m.get((base * 128 + fr - i) * 2 + f); if (r && i <= fr) return r; r = q.m.get((base * 128 + fr + i) * 2 + f); if (r && i + fr <= n) return r; } return null; };
-        s = B.m.get(code ^ 1) || fb(B, fl) || fb(B, fl ^ 1) || (nr && (nr.m.get(code) || fb(nr, fl) || fb(nr, fl ^ 1))) || B.last || (nr && nr.last) || null;
-      }
-    }
-    const rc = o.ring || tc, al = o.alpha, g0 = ctx.globalAlpha; if (al != null) ctx.globalAlpha = g0 * al; if (s) s.u = chxClock();
-    if (flat && b && (!s || (s.S === b.S && (s.code & 1) === (flip ? 1 : 0)))) { // 对准像素，直接贴
-      const X = a * x + tr.e, Y = d4 * y + tr.f; ctx.setTransform(1, 0, 0, 1, 0, 0);
-      if (o.shadow !== false || rc) { const sh = o.shadow !== false, F = b.sh; let q = null; for (let i = 0; i < F.length; i++) if (F[i].rc === rc && F[i].sh === sh && F[i].top === top) { q = F[i]; break; } if (!q) { const w = Math.ceil(H * 0.31 + 2), z = Math.ceil(H * (top ? 0.225 : 0.1) + 2), c = chxCv(w * 2, z * 2), g = c.getContext('2d'); g.translate(w, z); chxFoot2(g, H, top, sh, rc); q = { c, w, z, rc, sh, top }; F.push(q); } ctx.drawImage(q.c, Math.round(X) - q.w, Math.round(Y) - q.z); }
-      if (s) ctx.drawImage(s.c, Math.round(X - s.x), Math.round(Y - s.y)); ctx.setTransform(tr); if (al != null) ctx.globalAlpha = g0; if (!s) chxBlob2(ctx, d, x, y, h); return;
-    }
-    const q = s ? h / s.S : 1; ctx.translate(x, y); if (o.shadow !== false || rc) chxFoot2(ctx, h, top, o.shadow !== false, rc);
-    if (!s) chxBlob2(ctx, d, 0, 0, h); else { const sf = s.code & 1; if (fc && !sf) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(fc && sf ? -o.rot : o.rot); ctx.translate(0, h * 0.45); } if (!fc && sf) ctx.scale(-1, 1); ctx.drawImage(s.c, -s.x * q, -s.y * q, s.w * q, s.h * q); }
-    ctx.setTransform(tr); if (al != null) ctx.globalAlpha = g0;
-  }
-  let chxClk = 0, chxClkT = 0; const chxClock = () => { if (!chxClkT) chxClkT = setTimeout(() => { chxClkT = 0; }, 200), chxClk = CHX_NOW(); return chxClk; };
-  const chxHashes = new Map(), chxHashOf = (d, who) => { if (typeof who !== 'string') return d.hh == null ? (d.hh = chxHash(d.id)) : d.hh; let h = chxHashes.get(who); if (h == null) { if (chxHashes.size > 200) chxHashes.clear(); chxHashes.set(who, (h = chxHash(d.id + who))); } return h; };
-  // 脚下的影子和圈
-  const chxFoot2 = (g, h, top, sh, rc) => { if (sh) { g.fillStyle = 'rgba(28,18,56,.28)'; g.beginPath(); g.ellipse(0, 0, h * 0.24, h * (top ? 0.17 : 0.06), 0, 0, chxTau); g.fill(); } if (rc) { g.strokeStyle = rc; g.lineWidth = Math.max(1.5, h * 0.035); g.beginPath(); g.ellipse(0, 0, h * 0.28, h * (top ? 0.2 : 0.075), 0, 0, chxTau); g.stroke(); } };
-  // 还没有任何一张图的那一两格：先画一个影子人（他的颜色）
-  const chxBlob2 = (g, d, x, y, h) => { g.fillStyle = d.c && d.c[0] || '#b9a6d8'; g.beginPath(); g.ellipse(x, y - h * 0.26, h * 0.17, h * 0.24, 0, 0, chxTau); g.fill(); g.beginPath(); g.ellipse(x, y - h * 0.7, h * 0.24, h * 0.26, 0, 0, chxTau); g.fill(); };
-  // 别的模型（枪、怪）也可以这样画成小图：key = 哪一张，grp = 哪一种（还没好就先借同一种最后那张），make = () => ({ps, S, SS, lw})。还没有任何一张时回 null
-  const chxRs = new Map(), chxRsL = new Map(); let chxRsP = 0;
-  function chxRas2(key, grp, make) {
-    const s = chxRs.get(key); if (s) { if (s.c) { s.u = chxClock(); return s; } return chxRsL.get(grp) || null; } const e = { c: null, x: 0, y: 0, w: 0, h: 0, u: chxClock(), key }; chxRs.set(key, e);
-    const put = r => { e.c = r.c; e.x = r.x; e.y = r.y; e.w = r.c.width; e.h = r.c.height; e.u = CHX_NOW(); chxRsL.set(grp, e); chxRsP += e.w * e.h; if (chxRsP > 6e6) for (const q of [...chxRs.values()].filter(q => q.c && q !== e).sort((a, b) => a.u - b.u)) { if (chxRsP < 4.5e6) break; chxRs.delete(q.key); chxRsP -= q.w * q.h; for (const [g, v] of chxRsL) if (v === q) chxRsL.delete(g); if (q.c.close) q.c.close(); } }, now = () => { const m = make(); put(chxRas(m.ps, m.S, m.SS, m.lw)); };
-    if (!chxRsL.has(grp) && CHX_NOW() - chxSyncT > 14) { chxSyncT = CHX_NOW(); chxSyncB = 0; now(); return e; }
-    if (!chxWkAsk({ k: 'ras', ...make() }, r => { if (r) put(r); else chxJob(now); })) chxJob(now); return chxRsL.get(grp) || null;
-  }
-  // 先把会用到的画好（倒数 3-2-1 的时候叫一次，进场就不会借图）：chx2Warm(['🦊', id2], 96, ['idle','run','jump'], {view:'side'})。回传 Promise
-  function chx2Warm(whos, h, anims, o = {}) {
-    const c = chxCv(2), g = c.getContext('2d'), dpr = o.dpr || Math.min(3, window.devicePixelRatio || 1); g.setTransform(dpr, 0, 0, dpr, 0, 0); for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = chxFrames(A); for (let i = 0; i < (A.loop ? n : n + 1); i++) chx2(g, w, -999, 0, h, { ...o, fit: 1, shadow: false, anim: a, t: (i + 0.01) * A.d / n }); }
-    return new Promise(ok => { const t0 = CHX_NOW(), go = () => (!chxHi.length && !chxLo.length && !chxFly) || CHX_NOW() - t0 > 15000 ? ok() : setTimeout(go, 25); go(); });
-  }
-
-  // 自己另外画的小图（例如只画头）也可以用这个存
   const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0, chxBudOn = 0;
   // 一格画面加满一次（跟着 requestAnimationFrame，不看时钟：慢的一格不可以自己加满好几次）；画面停了（切去别的 app）就 0.25 秒加一次
   const chxBudTick = () => { chxBudT = performance.now(); chxBud = 7; if (chxBudOn > 1) { chxBudOn = 1; requestAnimationFrame(chxBudTick); } else chxBudOn = 0; };
@@ -1476,6 +1393,20 @@
     if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { const old = chxLast[last]; if (chxBud <= 0 && old) return old; s = make(); chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } const dt = performance.now() - now; chxBud -= dt; }
     chxLast[last] = s; return s;
   };
+  // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
+  function chx2(ctx, who, x, y, h, o = {}) {
+    if (!(h > 1)) return; const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], t = o.t || 0, view = o.view || 'side', dpr = Math.min(3, Math.max(0.5, Math.hypot(ctx.getTransform().a, ctx.getTransform().b))), H = h * dpr, S = [28, 40, 56, 80, 112, 160, 220, 320].find(v => v >= H * 0.92) || 440;
+    const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
+    const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
+    const mood = o.mood || A.m || 'ok', bl = A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = d.id + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
+    const s = chxSprite(K + an + fr + mood + bl + aim, K, () => chxDraw(d, { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev })), q = h / S;
+    ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
+    if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
+    const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
+    if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore();
+  }
+  // 先把会用到的画好（倒数 3-2-1 的时候叫一次，进场就不会卡）：chx2Warm(['🦊', id2], 96, ['idle','run','jump'], {view:'side'})
+  function chx2Warm(whos, h, anims, o = {}) { const c = chxCv(2), g = c.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1), jobs = []; for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)); for (let i = 0; i <= n - (A.loop ? 1 : 0); i++) jobs.push([w, a, (i + 0.01) * A.d / n]); } g.setTransform(dpr, 0, 0, dpr, 0, 0); return new Promise(ok => { const go = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 10) { const [w, a, t] = jobs.shift(); chxBudT = performance.now(); chxBud = 99; chx2(g, w, -999, 0, h, { ...o, anim: a, t }); } jobs.length ? setTimeout(go, 12) : ok(); }; go(); }); }
   const chxSolid2 = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + [1, 2, 3].map(i => c[i] + c[i]).join('') : '#ff4d4d');
   // 头像：头和肩膀，透明底。同步回传 data URL，画过的存着
   const chxIm = {};
@@ -1501,11 +1432,11 @@
 
   // 主页那个会动的小人：放一个 <canvas data-chx="🦊">，叫 chxLive(canvas)。画布不在画面上了就自己停
   function chxLive(cv, who) {
-    let k = who, t0 = performance.now(), an = 'wave', last = 0, shown = null; const g = cv.getContext('2d');
+    let k = who, t0 = performance.now(), an = 'wave', last = 0; const g = cv.getContext('2d');
     const go = now => {
       if (!cv.isConnected) return; requestAnimationFrame(go); if (now - last < 60) return; last = now; const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
       if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-      const t = Math.max(0, now - t0) / 1000; if (an !== 'idle' && t > 1.7) { an = 'idle'; t0 = now; } chx2(g, k, w / 2, h - 12, h * 0.68, { anim: an, t, view: 'front', now: k !== shown }); shown = k;
+      const t = Math.max(0, now - t0) / 1000; if (an !== 'idle' && t > 1.7) { an = 'idle'; t0 = now; } chx2(g, k, w / 2, h - 12, h * 0.68, { anim: an, t, view: 'front' });
     }; requestAnimationFrame(go);
     return { set(w) { k = w; an = 'wave'; t0 = performance.now(); } };
   }
