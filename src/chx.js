@@ -1316,6 +1316,18 @@
   }
   const chxPut1 = (b, Q, i) => { const q = b.quaternion; q._x = Q[i]; q._y = Q[i + 1]; q._z = Q[i + 2]; q._w = Q[i + 3]; }; // 直接写进去：不用每次再换算成角度（没人看骨头的 rotation）
   const chxPut = (bones, Q) => { for (let i = 0; i < 22; i++) chxPut1(bones[i], Q, i * 4); };
+  // 别的模型（车、钩子、枪、奖杯）自动省三角形：chxLodM(上色的 mesh, 外线的 mesh)。照画面上多大自己换四种，顶点共用、只换三角形表；旁边的线算好之前先用原本的
+  function chxLodM(body, line, fix) { // fix = 固定用哪一种（一次画一大群的 InstancedMesh 用）
+    const g = body.geometry, n = g.index ? g.index.count / 3 : 0; if (n < 90 || (body.isInstancedMesh && !fix)) return; let L = g.userData.chxL;
+    if (!L) { const A = g.attributes, ol = A.chxo && A.chxo.array, xt = new Float32Array(A.position.count); if (ol) for (let i = 0; i < xt.length; i++) xt[i] = (ol[i * 2] > 0.05 ? 0.05 : 0) + (ol[i * 2 + 1] > 1.5 ? 0.05 : 0); L = g.userData.chxL = { ok: 0, dead: 0, b: [g], l: [] }; if (!g.boundingSphere) g.computeBoundingSphere(); L.r = g.boundingSphere.radius; g.addEventListener('dispose', () => { L.dead = 1; for (const q of [...L.b.slice(1), ...L.l]) if (q && q !== g) q.dispose(); });
+      const mk = I => { const q = new THREE.BufferGeometry(); for (const k in A) q.setAttribute(k, A[k]); q.setIndex(new THREE.BufferAttribute(I.length && A.position.count > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); q.boundingSphere = g.boundingSphere; return q; }, lk = I => (ol ? I.filter((v, i) => ol[I[i - i % 3] * 2] > 0.05) : I);
+      chxThin({ P: A.position.array, N: A.normal.array, C: A.color ? A.color.array : new Float32Array(xt.length * 3), I: g.index.array, xt, xn: 1 }, [[Math.max(80, Math.min(1800, n * 0.55)), 0.012], [Math.max(50, Math.min(750, n * 0.25)), 0.03], [Math.max(28, Math.min(280, n * 0.1)), 0.06]], c => { if (L.dead) return; for (const I of c) { L.b.push(mk(I)); L.l.push(mk(lk(I))); } L.ok = 1; }); }
+    body.chxL = { L, line, fix: fix || 0, l: 0, g0: line && line.geometry }; body.onBeforeRender = chxLodSee;
+  }
+  function chxLodSee(r, s, cam) {
+    const q = this.chxL, L = q.L; if (!L.ok) return; const e = cam.matrixWorldInverse.elements, w = this.matrixWorld.elements, D = -(e[2] * w[12] + e[6] * w[13] + e[10] * w[14] + e[14]), px = L.r * Math.sqrt(Math.max(w[0] * w[0] + w[1] * w[1] + w[2] * w[2], w[4] * w[4] + w[5] * w[5] + w[6] * w[6])) * cam.projectionMatrix.elements[5] * r.domElement.height / (cam.isPerspectiveCamera ? Math.max(0.05, D) : 1), k = q.l, l = q.fix ? q.fix : px > (k > 0 ? 540 : 480) ? 0 : px > (k > 1 ? 255 : 230) ? 1 : px > (k > 2 ? 108 : 95) ? 2 : 3;
+    if (l !== q.l) { q.l = l; this.geometry = L.b[l]; if (q.line) q.line.geometry = l ? L.l[l - 1] : q.g0; }
+  }
 
   // ───────── 2D：同一个模型在 CPU 上画成小图，存起来重复用 ─────────
   let chxZ = null, chxCol = null, chxPix = {};
