@@ -18,6 +18,7 @@ Jia Kai 跟朋友玩的手机联机派对游戏，116 个小游戏，一个网�
 - `src/tpl.html` — 外壳；`/*CSS*/` 和 `/*APP*/` 两个占位会被替换
 - `src/app.js` — 主程序（一个大 IIFE，约 9000 行，100 个游戏大部分在这里）
 - `src/chx.js` — 🧍 共用人物（前缀 `chx` / `CHX` / `.chx-`）：一份造型同时画 3D（`chx3`）、2D 画布（`chx2`）、头像（`chxImg`，不用 three、离线可用）；39 个动作、9 种表情、远近两种精细度。用法和可以直接抄的例子在 `docs/ART.md`。所有游戏都用它，不要自己再画人
+- `src/wk.js` — 🗺️ 共用地图零件（2026-12-23，前缀 `wk` / `WK`）：`wkMap` 一次搭好整张图、`wkProp` / `wkScatter` 道具、`wkFx` 特效、`wkAuto` 自动降画质；用法和预算看 `docs/ART.md`
 - `src/g_new4.js` — 第四批 14 个合作游戏；build 时插在 `app.js` 的 `  // ═══ MAIN ═══` 前面
 - `src/g_cam.js` — 📸 镜头大逃杀（第 101 个）：墙、草丛、3D 画面（three.js r158 从 unpkg 载入，载不到用 2D）；build 时也插在 MAIN 前面
 - `src/g_hao.js` — 🔢 头顶号码（第 103 个）：3D 第一人称，额头四位数，正面才看得到；道具 💨 烟雾、🔭 望远镜、📷 拍照；3 分钟 / 先 7 杀
@@ -49,6 +50,7 @@ npx playwright install chromium  # 第一次：装浏览器
 py build.py                      # 出 party.html，打印字节数
 node test/t_reg.js               # 回归：大厅、超级管理、同时存档、二选一出题、手忙脚乱延迟
 node test/t_chx.js               # 🧍 共用人物：30 个旧 emoji 都找得到、电脑不撞人、每个动作没有 NaN、2D / 头像不用 three、3D 收得干净、12 个人的画图次数
+node test/t_wk.js               # 🗺️ 地图零件：每种地方和道具都搭得出、大小对得上、同一个 seed 一样、收掉不漏
                                  #   画检查图：node test/chx_sheet.js <文件夹> line face big all d2 img id=fox
 node test/t_all.js               # 101 个游戏逐个开
 node test/t_cam.js               # 镜头大逃杀：假镜头、传脸、按号码杀人、草丛、结束、一个人有电脑
