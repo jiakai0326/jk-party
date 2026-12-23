@@ -2,7 +2,7 @@
 const { boot, client, sleep, done } = require('./lib');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 const until = async (f, ms = 20000, step = 250) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await f(); if (v) return v; await sleep(step); } return v; };
-const at = c => c.ev(() => { const P = window.__party, S = P.state(); return { code: P.x('code'), ver: P.x('ver'), phase: S && S.phase, game: S && S.game, home: !!document.querySelector('#hall') }; });
+const at = c => c.ev(() => { const P = window.__party, S = P.state(); return { code: P.x('code'), ver: P.x('ver'), phase: S && S.phase, game: S && S.game, home: !P.x('code') && !!document.querySelector('.mecard'), err: (document.querySelector('.err') || {}).textContent || '' }; });
 (async () => {
   await boot({ lat: 20 }); const a = await client('Jia Kai'), code = (await a.st()).code, b = await client('小明', { room: code }); await sleep(800);
   for (const where of ['lobby', 'game']) {
@@ -19,6 +19,6 @@ const at = c => c.ev(() => { const P = window.__party, S = P.state(); return { c
   say('unlock with the network not ready yet: still in the room', (await at(b)).code === code);
   // 房间真的没了
   await a.ev(async () => { await window.__party.x('sb').from('ndg_rooms').delete().eq('code', window.__party.x('code')); });
-  say('room really closed: goes to the home page', !!(await until(async () => (await at(b)).home)), JSON.stringify(await at(b)));
+  say('room really closed: goes to the home page', !!(await until(async () => { const x = await at(b); return x.home && /房间已经关了/.test(x.err); })), JSON.stringify(await at(b)));
   const e = (await done([])).filter(x => !/Failed to fetch|ERR_INTERNET/.test(x)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', JSON.stringify(e));
 })().catch(e => { console.error('t_drop failed', String(e).slice(0, 500)); process.exit(1); });
