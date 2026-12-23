@@ -26,9 +26,11 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
 
 (async () => {
   await boot({ lat: 30, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  // 分五段，每段自己开、自己关（电脑忙时一段约 1–3 分钟）：node test/t_hide.js 1 … 5；不写 = 全部
+  const part = process.argv[2], want = n => !part || part === String(n), net = []; let s = null, sid, st;
+  const solo = async () => { s = await client('一个人'); sid = await meId(s); s.page.on('request', q => { const d = q.postData() || ''; if (/"t":"hid|"game":"hide"/.test(d)) net.push(d.slice(0, 80)); }); say('solo: starts', await start(s, { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 })); await calm(s); st = await s.st(); net.length = 0; await until(() => X(s, () => !!window.__party.x('hid').r3), 20000); };
   // ═══ 1) 一个人对电脑 ═══
-  const s = await client('一个人'), sid = await meId(s), net = []; s.page.on('request', q => { const d = q.postData() || ''; if (/"t":"hid|"game":"hide"/.test(d)) net.push(d.slice(0, 80)); });
-  say('solo: starts', await start(s, { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 })); await calm(s); let st = await s.st(); net.length = 0;
+  if (want(1)) { await solo();
   say('solo: 6 people, 3 rounds, both maps, local', st.g.ids.length === 6 && st.g.n === 3 && new Set(st.g.maps).size === 2 && await X(s, () => window.__party.x('hidLocal')()));
   say('solo: I hide first, seek in round 2', !st.g.sk[0].includes(sid) && st.g.sk[1].includes(sid), JSON.stringify(st.g.sk.map(r => r.length)));
   say('3D on', !!(await until(() => X(s, () => !!window.__party.x('hid').r3), 9000)));
@@ -41,7 +43,7 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   await tap(s, '#hidMain'); const me1 = await X(s, () => { const h = window.__party.x('hid'); return { p: h.me.p, a: h.me.a, k: h.me.p >= 0 && h.M.props[h.me.p].k }; });
   say('🪄 turns me into it', me1.p >= 0, me1.k); await s.shot('hide_solo_disguised');
   say('taunting is closed while they count', !(await X(s, () => { const P = window.__party, h = P.x('hid'); return P.x('hidTaunt')(P.x('hidG')(), h.me, 0); })));
-  await X(s, () => { const h = window.__party.x('hid'); h.rot = 1; }); await sleep(400); await X(s, () => { window.__party.x('hid').rot = 0; }); say('↻ turns me', Math.abs(await X(s, () => window.__party.x('hid').me.a) - me1.a) > 0.2);
+  await X(s, () => { const h = window.__party.x('hid'); h.rot = 1; }); const tur = await until(() => X(s, a => Math.abs(window.__party.x('hid').me.a - a) > 0.2, me1.a), 6000); await X(s, () => { window.__party.x('hid').rot = 0; }); say('↻ turns me', tur);
   for (const [w, hh] of [[390, 760], [740, 360], [844, 390]]) { await s.page.setViewportSize({ width: w, height: hh }); await sleep(300); await until(async () => (await hudHit(s)).n > 3, 5000, 150); await fillHud(s); await sleep(500); const r = await hudHit(s); say(`hider HUD clear ${w}x${hh}`, !r.bad.length && r.n === 6, r.bad.join(' | ')); } await s.page.setViewportSize({ width: 390, height: 760 });
   // 开始抓：出声、憋不住、分身、被戳
   say('hide → seek', await toPhase(s, 'seek')); await calm(s);
@@ -62,8 +64,9 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   const lost = await X(s, () => { const P = window.__party, h = P.x('hid'), G = P.x('hidG')(), id = P.x('hidHiders')(G).find(i => i !== P.me.id), b = h.b[id], F = P.x('hidBotHide'), sk = P.x('hidSeekers')(G).map(i => h.b[i]), k0 = sk.map(q => [q.x, q.z]), b0 = { ...b }; let err = '', back = 0; b.p = -1; for (const q of sk) q.x = b.x + (b.x > 0 ? -15 : 15);
     try { for (let i = 0; i < 300; i++) { if (!(b.ai && b.ai.spot)) b.ai = { set: 1, spot: null, mvT: 0, tn: 9 }; F(G, b, 0.034); if (b.ai.spot && b.ai.spot.src >= 0) back++; } } catch (e) { err = e.message; } Object.assign(b, b0); b.ai = {}; sk.forEach((q, i) => { [q.x, q.z] = k0[i]; }); return { err, back }; });
   say('a bot that lost its prop looks for a new one, the match goes on', !lost.err && lost.back > 100, JSON.stringify(lost));
+  await s.page.close(); }
   // ═══ 2) 变的东西 = 真的东西：先画真的，再把真的拿走、换成变的，画出来一点都不能差（两张地图 × 三种画质）═══
-  const px = await X(s, async () => {
+  if (want(2)) { await solo(); const px = await X(s, async () => {
     const P = window.__party, h = P.x('hid'), G = P.x('hidG')(), r = h.r3, F = n => P.x(n); cancelAnimationFrame(h.raf); const T = THREE, out = [], N = 220, rt = new T.WebGLRenderTarget(N, N), cam = new T.PerspectiveCamera(50, 1, 0.1, 100), M0 = h.M;
     const read = () => { r.renderer.setRenderTarget(rt); r.renderer.render(r.scene, cam); const b = new Uint8Array(N * N * 4); r.renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); r.renderer.setRenderTarget(null); return b; };
     for (const kind of ['house', 'market']) {
@@ -80,15 +83,17 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   });
   say('disguise = real prop, pixel for pixel (2 maps x 3 quality levels)', px.length >= 60 && px.every(q => q[1] === 0), px.length + ' checks, ' + (px.filter(q => q[1]).map(q => q.join(':')).join(' ') || '0 different'));
   say('…and the prop was really in the picture', px.filter(q => q[2] > 200).length >= px.length * 0.85, px.filter(q => q[2] <= 200).map(q => q[0]).join());
+  await s.page.close(); }
   // ═══ 3) 整场（电脑真的动）→ 成绩 ═══
+  if (want(3)) { await solo(); say('hide → seek (match)', await toPhase(s, 'seek'));
   await calm(s, 0); await X(s, () => { window.__party.x('hid').auto = 1; }); say('seek → replay', await toPhase(s, 'rev', 60000)); await sleep(1200); await s.shot('hide_solo_replay'); const rv = await X(s, () => ({ rs: Object.keys(window.__party.state().g.rs).length, f: window.__party.state().g.facts.length, cap: document.querySelector('#hidCap').textContent })); say('round result + fun facts', rv.rs === 6 && rv.f >= 1, rv.cap);
   await until(() => X(s, () => document.querySelector('#hidCard').classList.contains('on')), 9000); await sleep(300); await s.shot('hide_solo_card'); say('score card says who seeks next', /下一局/.test(await X(s, () => document.querySelector('#hidCard').textContent)));
   await X(s, () => { window.__party.x('hid').fast = 14; }); say('round 2 on the other map', !!(await until(() => X(s, () => { const h = window.__party.x('hid'); return h.pk === '1hide' && h.M.kind === window.__party.state().g.maps[1]; }), 20000, 40))); await X(s, () => { window.__party.x('hid').fast = 1; }); await sleep(600); say('seeker cannot see anybody while counting', await X(s, () => { const h = window.__party.x('hid'), G = window.__party.x('hidG')(); return Object.keys(h.r3.pl).every(id => !h.r3.pl[id].o.g.visible || G.sk[1].includes(id)) && document.querySelector('#hidCv').classList.contains('blind'); })); await s.shot('hide_solo_blind');
   await X(s, () => { window.__party.x('hid').fast = 14; }); const over = await until(() => X(s, () => window.__party.state().g.ph === 'over'), 90000, 150); await sleep(700); st = await s.st(); say('whole match ends with ranks + facts', over && st.g.rank.length === 6 && st.g.facts.length >= 2 && await s.has('.hid-end') && await s.has('#hidAgain'), st.g.facts.map(f => f[1]).join()); await s.shot('hide_solo_over', 1);
-  say('solo match sent nothing over the network', net.length === 0, net[0] || ''); await s.page.close();
+  say('solo match sent nothing over the network', net.length === 0, net[0] || ''); await s.page.close(); }
 
   // ═══ 4) 3 个真人 + 1 个电脑 ═══
-  const h = await client('房主'), code = (await h.st()).code, a = await client('小明', { room: code }), b = await client('小红', { room: code }); await sleep(800); const C = [h, a, b], ids = []; for (const c of C) ids.push(await meId(c));
+  if (want(4)) { const h = await client('房主'), code = (await h.st()).code, a = await client('小明', { room: code }), b = await client('小红', { room: code }); await sleep(800); const C = [h, a, b], ids = []; for (const c of C) ids.push(await meId(c));
   say('3 phones: starts', await start(h, { map: 'house', n: 2, T: 120, fill: 4, diff: 1 })); for (const c of [a, b]) await until(() => X(c, () => { const q = window.__party.x('hid'); return !!(q && q.M && q.pk); }), 12000); for (const c of C) await calm(c); st = await h.st();
   say('4 players, network on', st.g.ids.length === 4 && !(await X(h, () => window.__party.x('hidLocal')()))); const sigs = []; for (const c of C) sigs.push(await X(c, () => JSON.stringify(window.__party.x('hid').M.props.map(p => [p.k, p.v, p.x, p.y, p.z, p.a])))); say('same map on all phones', sigs[0] === sigs[1] && sigs[1] === sigs[2]);
   const seekI = ids.findIndex(id => st.g.sk[0].includes(id)), hi = [0, 1, 2].filter(i => i !== seekI), sA = seekI < 0 ? null : C[seekI], H1 = C[hi[0]], H2 = C[hi[1]], botSeek = st.g.sk[0].find(id => id.startsWith('bot'));
@@ -113,11 +118,11 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   const bk = await X(H1, () => { const P = window.__party, q = P.x('hid'); q.me.dash = 0; P.x('hidCopy')(P.x('hidG')(), q.me, q.M.props.find(p => p.k === 'vase').i); return [q.me.x, q.me.z, q.me.p]; }); await sleep(2000); await H1.page.reload(); await sleep(1500); await until(() => X(H1, () => { const q = window.__party && window.__party.x('hid'); return !!(q && q.pk && q.pk.startsWith('0')); }), 12000); const bk2 = await X(H1, () => { const q = window.__party.x('hid'); return [q.me.x, q.me.z, q.me.p]; }); say('reload: same place, still the same prop', Math.hypot(bk[0] - bk2[0], bk[1] - bk2[1]) < 0.1 && bk[2] === bk2[2] && bk[2] >= 0, JSON.stringify([bk, bk2])); await calm(H1);
   await H2.page.reload(); await sleep(2500); say('a phone that reloads comes back into the round', !!(await until(() => X(H2, () => { const q = window.__party && window.__party.x('hid'); return !!(q && q.pk && q.pk.startsWith('0')); }), 12000))); for (const c of C) await calm(c, 0);
   await X(h, () => { const q = window.__party.x('hid'); q.fast = 10; q.auto = 1; }); const ov = await until(() => X(h, () => window.__party.state().g.ph === 'over'), 240000, 200); if (!ov) console.log('  still at', await X(h, () => { const q = window.__party.x('hid'); return q.pk + ' t=' + q.t.toFixed(1); })); await allSee(c => c.has('.hid-end')); await sleep(400); const rk = []; for (const c of C) rk.push(await X(c, () => JSON.stringify(window.__party.state().g.rank) + !!document.querySelector('.hid-end'))); say('match ends the same for everybody', ov && rk.every(r => r === rk[0] && /true$/.test(r)), rk[0]); await a.shot('hide_net_over', 1);
-  for (const c of C) await c.page.close();
+  for (const c of C) await c.page.close(); }
 
   // ═══ 5) 3D 载不到 → 2D ═══
-  const f = await client('没3D'); await f.page.route('**/three@*/**', r => r.abort()); await f.page.route('**/three.min.js', r => r.abort()); say('2D: starts', await start(f, { map: 'market', n: 2, fill: 6 })); await calm(f); await until(() => X(f, () => window.__party.x('hid').no3d), 9000); await sleep(700); say('2D fallback draws', await X(f, () => { const q = window.__party.x('hid'), c = q.canvas, d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 60, 60).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return !q.r3 && n > 3000; }));
-  const k2 = await pickProp(f, ['plasticstool', 'crate', 'planter']); await standBy(f, await meId(f), k2); await sleep(300); await aim(f); await tap(f, '#hidMain'); say('2D: can turn into a prop', await X(f, () => window.__party.x('hid').me.p >= 0)); await f.shot('hide_2d'); await f.page.close();
+  if (want(5)) { const f = await client('没3D'); await f.page.route('**/three@*/**', r => r.abort()); await f.page.route('**/three.min.js', r => r.abort()); say('2D: starts', await start(f, { map: 'market', n: 2, fill: 6 })); await calm(f); await until(() => X(f, () => window.__party.x('hid').no3d), 9000); await sleep(700); say('2D fallback draws', await X(f, () => { const q = window.__party.x('hid'), c = q.canvas, d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 60, 60).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return !q.r3 && n > 3000; }));
+  const k2 = await pickProp(f, ['plasticstool', 'crate', 'planter']); await standBy(f, await meId(f), k2); await sleep(300); await aim(f); await tap(f, '#hidMain'); say('2D: can turn into a prop', await X(f, () => window.__party.x('hid').me.p >= 0)); await f.shot('hide_2d'); await f.page.close(); }
 
   console.log('ERRORS', await done([])); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('FAIL crash', e); process.exit(1); });
