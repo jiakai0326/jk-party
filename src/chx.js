@@ -45,10 +45,10 @@
   };
   const CHX_TQ = 0.3; // 贴图一格 = 半径 0.3（单位身高）；画笔单位 1 = 0.25
   function chxBuild(d, lod) { // lod：-1 特写（选人画面、头像）、0 平常、1 远的 / 人多
-    const P = [], U = [], C = [], J = [], W = [], O = [], I = [], bind = chxBind(d, 1), H = d.s.head, dY = chxLeg(d), er = lod < 0 ? 0.0007 : lod ? 0.021 : 0.0056, q = lod < 0 ? 1 : lod ? 0.4 : 0.6, hc = [bind[2][0] + (H.c[0] || 0), bind[2][1] + H.c[1], bind[2][2] + H.c[2]];
+    const P = [], U = [], C = [], J = [], W = [], O = [], I = [], bind = chxBind(d, 1), H = d.s.head, dY = chxLeg(d), er = lod < 0 ? 0.0007 : lod ? 0.0205 : 0.0064, q = lod < 0 ? 1 : lod ? 0.4 : 0.6, hc = [bind[2][0] + (H.c[0] || 0), bind[2][1] + H.c[1], bind[2][2] + H.c[2]];
     const seg = (n, R) => { const k = Math.min(n * (lod < 0 ? 1.1 : 1), Math.PI * Math.sqrt((R || 0.05) / (2 * er))); return Math.max(lod < 0 ? 6 : 4, Math.round(k / 2) * 2); }; // 圆的误差小过 er
     const oln = (o, R) => (o.ol != null ? o.ol : R < 0.011 ? 0 : 0.3 + 0.7 * chxSS(0.012, 0.045, R)); // 小零件外线细，免得变成刮痕
-    const skip = (R, o) => lod === 1 && !o.keep && R < 0.0125;
+    const skip = (R, o) => lod === 1 && !o.keep && R < 0.0145;
     let NR = [], cur = null;
     const vert = (p, col, o, uv) => {
       const c = chxRGB(col), w = o.wf ? o.wf(p[0], p[1], p[2]) : [[o.b || 'chest', 1]];
@@ -620,7 +620,7 @@
         // 舞狮裤脚的一圈圈毛
         B.both((s, L) => { const T = B.bind[s > 0 ? 9 : 12], w = B.wLeg(s); B.ring([T[0], 0.098, 0], 0.058, 0.026, { b: 'sh' + L, c: W, wavn: 10 }); B.ring([T[0], 0.145, 0], 0.064, 0.02, { wf: w, c: GD }); B.ring([T[0], 0.182, 0], 0.066, 0.022, { wf: w, c: W }); });
         // 鬃毛：一圈毛球，前面留脸
-        const n = B.lo ? 9 : 13; for (let i = 0; i < n; i++) { const a = -0.62 + (i / (n - 1)) * (Math.PI + 1.24), r = 0.077 + 0.012 * Math.sin(i * 2.4); B.ball([Math.cos(a) * 0.238, 0.727 + Math.sin(a) * 0.212, -0.045], [r, r, 0.078], { b: 'head', c: i % 2 ? '#f0641c' : O, nu: 16, nv: 12 }); } { const m = B.lo ? 5 : 8; for (let i = 0; i < m; i++) { const a = -0.5 + i / m * chxTau; B.ball([Math.cos(a) * 0.15, 0.725 + Math.sin(a) * 0.14, -0.145], [0.088, 0.086, 0.07], { b: 'head', c: i % 2 ? O : '#ff9d2e' }); } } B.ball([0, 0.725, -0.165], [0.1, 0.095, 0.07], { b: 'head', c: '#f0641c' });
+        const n = B.lo ? 9 : 13; for (let i = 0; i < n; i++) { const a = -0.62 + (i / (n - 1)) * (Math.PI + 1.24), r = 0.077 + 0.012 * Math.sin(i * 2.4); B.ball([Math.cos(a) * 0.238, 0.727 + Math.sin(a) * 0.212, -0.045], [r, r, 0.078], { b: 'head', c: i % 2 ? '#f0641c' : O, nu: B.lo ? 6 : 12, nv: B.lo ? 4 : 8 }); } { const m = B.lo ? 5 : 8; for (let i = 0; i < m; i++) { const a = -0.5 + i / m * chxTau; B.ball([Math.cos(a) * 0.15, 0.725 + Math.sin(a) * 0.14, -0.145], [0.088, 0.086, 0.07], { b: 'head', c: i % 2 ? O : '#ff9d2e', ...(B.lo ? { nu: 6, nv: 4, ol: 0 } : { nu: 11, nv: 7 }) }); } } B.ball([0, 0.725, -0.165], [0.1, 0.095, 0.07], { b: 'head', c: '#f0641c' });
         B.both((s, L) => { B.ball([s * 0.17, 0.945, -0.005], [0.054, 0.052, 0.03], { b: 'e' + L, c: Y, rot: [0, 0, -s * 0.4] }); B.ball([s * 0.17, 0.943, 0.018], [0.03, 0.03, 0.014], { b: 'e' + L, c: '#b5502a', ol: 0, rot: [0, 0, -s * 0.4] }); });
         { const p = B.hp(0.25, 0.585); B.ball([0, p[1], p[2]], [0.034, 0.024, 0.02], { b: 'head', c: '#6b2a1c', gl: 1, ol: 0.3 }); }
         // 额头：小镜子 + 绒球
@@ -888,7 +888,7 @@
   const chxGeo3 = (d, lod, line) => {
     const D = chxData(d, lod), g = new THREE.BufferGeometry(), lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(D.U, 2)); g.setAttribute('color', new THREE.BufferAttribute(D.C.map(lin), 3));
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(D.J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(D.W, 4)); g.setAttribute('chxo', new THREE.BufferAttribute(D.O, 2)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); if (line) g.setIndex(D.I.length ? Array.from(D.I).filter((v, i) => D.O[D.I[i - i % 3] * 2] > (lod < 0 ? 0 : lod ? 0.8 : 0.52)) : []); return g;
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(D.J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(D.W, 4)); g.setAttribute('chxo', new THREE.BufferAttribute(D.O, 2)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); if (line) g.setIndex(D.I.length ? Array.from(D.I).filter((v, i) => D.O[D.I[i - i % 3] * 2] > (lod < 0 ? 0 : lod ? 0.93 : 0.52)) : []); return g;
   };
   const chxFaceData = (d, lod) => { // 脸那一片：头的前半，往外浮一点点（位置从头骨算）
     const D = chxData(d, lod); if (D.face) return D.face; const b = d.s.nkY || 0.525, H = d.s.head, hx = H.c[0] || 0, cy = b + H.c[1], nu = lod < 0 ? 26 : lod ? 8 : 14, nv = nu, P = [], U = [], N = [], I = [];
