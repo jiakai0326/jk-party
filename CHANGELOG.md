@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.34.2 — 2026-12-24 04:46
+- 3D 游戏降温：120 格的手机只画 60 格，开麦时少画一点，真的慢了自己一级一级降
+- Previous README: `docs/archive/README_2026-12-24_0446.md`
+
 ## v0.34.1 — 2026-12-24 03:10
 - 离开 3D 游戏就马上把画面的内存还给手机，连续玩很多个不会越来越卡
 - Previous README: `docs/archive/README_2026-12-24_0310.md`

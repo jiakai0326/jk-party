@@ -347,3 +347,12 @@
 - 做法：`cm3Free()`（`src/g_cam.js`，`cmLoad3()` 载好 three 就跑一次）包住 `THREE.WebGLRenderer`：`dispose()` = 原本的 + 拆掉共用东西的监听 + `forceContextLoss()`，各只做一次。
 - **Do not:** 不要绕过 `cmLoad3()` 自己载 three；`dispose()` 之后那个 canvas 不能再用，要新的 renderer 就用新的 canvas；离开 3D 游戏一定要叫 `renderer.dispose()`。
 - 测试：`node test/t_ctx.js`（新的 3D 游戏加进它的 `G` 名单）。
+
+## 🌡️ 3D 游戏自动降画质 / 降温（v0.34.2）
+- 只有一个地方在管：`wkAuto`（`src/wk.js`）。有共用地图的游戏每一格自己叫 `wkAuto(world, renderer, 真的秒数)`；没有的（旧的八个 3D 游戏）由 `gfxTick`（`src/g_cam.js`，包在 `renderer.render` 里）替它叫，只能调画面倍数和 30 格。
+- 真正的倍数 = min（游戏要的，降温给的，2）。游戏照常叫 `setPixelRatio` 就好。
+- 30 格 / 60 格是包住 `window.requestAnimationFrame` 做的（`gfxRaf`）：整个画面一起隔一格才跑，只在有 3D renderer 开着时。它给的 id 是负数，`cancelAnimationFrame` 认得。
+- 两份状态分开存：`jkWkQ`（有地图）、`jkWkF`（没地图），重的游戏降了不会害轻的游戏变糊。
+- 测试里（`__jkTest`）不会自动降，要测就 `window.__gfxOn = 1`；`__gfxMic` 假装开麦，`__wkQ` 固定画质。改规矩先跑 `node test/sim_gfx.js`。
+- 旧游戏自己的「平均一格超过 55 毫秒 → 换 2D」还在，没有改。
+- **Do not:** 不要在游戏里再写一套自动降画质，两套会打架；不要只少画 3D 那层（上面的名字和血条会抖）。
