@@ -10,7 +10,7 @@ const until = async (f, ms = 3000, step = 60) => { const t0 = Date.now(); let v;
 const G = c => X(c, () => { const P = window.__party, st = P.state(), h = P.x('mvr'); if (st.game !== 'movers' || st.phase !== 'play' || !h || !h.L) return null; const g = st.g, p = h.p[P.me.id], c = h.cl[P.me.id]; return { lv: g.lv, ph: g.ph, rn: g.rn || 0, n: g.ids.length, ids: g.ids, res: g.res, t: h.t, local: h.local, r3: !!h.r3, no3d: h.no3d, inG: h.inG, me: p ? { x: p.x, z: p.z, a: p.a } : null, hold: c && c.i >= 0 ? h.it[c.i].k : '', ld: h.it.filter(o => o.st === 4).length, tot: h.it.length }; });
 const start = async (h, lv, fill = 3) => { await X(h, () => window.__party.lobby.pickGame('movers')); await sleep(250); await X(h, ([lv, fill]) => window.__party.save(st => { st.opts = st.opts || {}; st.opts.movers = { lv, fill }; }), [lv, fill]); await sleep(250); await X(h, () => window.__party.lobby.start()); return until(() => G(h), 9000); };
 const auto = (c, sp = 1) => X(c, sp => { const h = window.__party.x('mvr'); h.auto = 1; h.speed = sp; }, sp);
-const go = c => until(async () => { const g = await G(c); return g && g.t > 0 ? g : null; }, 9000);
+const go = c => until(async () => { const g = await G(c); return g && g.t > 0 ? g : null; }, 25000); // 电脑忙的时候软件画图一格要半秒，倒数会走得慢
 const hud = c => X(c, () => {
   const bad = [], hit = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1, vis = e => e && e.offsetParent && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
   const rect = (n, e) => { const r = e.getBoundingClientRect(); return { n, x: r.left, y: r.top, w: r.width, h: r.height }; };
