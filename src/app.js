@@ -12,9 +12,9 @@
     del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
   const uid = () => Math.random().toString(36).slice(2, 10);
-  const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸'];
+  const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸'], CHARM = ['🏀', '🏄', '😎', '🎓', '🐈']; // CHARM = 主角：自己选才有，不会随机抽到
   const me = { id: store.get('pg.pid', null) || uid(), name: store.get('pg.name', ''), ch: store.get('pg.ch', '') };
-  if (!CHARS.includes(me.ch)) { me.ch = CHARS[Math.floor(Math.random() * CHARS.length)]; store.set('pg.ch', me.ch); }
+  if (!CHARS.includes(me.ch) && !CHARM.includes(me.ch)) { me.ch = CHARS[Math.floor(Math.random() * CHARS.length)]; store.set('pg.ch', me.ch); }
   store.set('pg.pid', me.id);
   let acct = store.get('pg.acct', null); // 有户口：{id, name, token}
   if (acct) { me.id = acct.id; me.name = acct.name; }
@@ -622,7 +622,7 @@
       history.replaceState(null, '', location.pathname);
       home();
     },
-    setChar(ch) { if (!CHARS.includes(ch)) return; me.ch = ch; store.set('pg.ch', ch); if (S) save(st => { const p = st.players.find(x => x.id === me.id); if (!p || p.ch === ch) return false; p.ch = ch; }); },
+    setChar(ch) { if (!CHARS.includes(ch) && !CHARM.includes(ch)) return; me.ch = ch; store.set('pg.ch', ch); if (S) save(st => { const p = st.players.find(x => x.id === me.id); if (!p || p.ch === ch) return false; p.ch = ch; }); },
     takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
     requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && Date.now() - st.hostReq.at < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
