@@ -189,7 +189,7 @@
   // x y z ra rb rc sq：整个人（绕身体中心转；ra 往前倒、rb 往左转、rc 往右歪）；h* 屁股、c* 上身、n* 头（a 前后 b 左右转 c 歪）；
   // Lx Ly Lz / Rx Ry Rz：手的位置，从肩膀算，单位 = 手臂长，x 往外、z 往前；Le 手肘抬多高；La Lb Lc 手掌转；Ll = 1 手掌永远朝前（拿枪）；
   // Fx Fy Fz Fp Fw / G*：左 / 右脚从站的位置移多少、脚尖往下、脚尖往外；ta tb 尾巴；ea 耳朵；aw 要不要跟着瞄准上下；st 手臂拉长（0.3 = 长三成）
-  const CHX_PK = 'x y z ra rb rc sq hx hy hz ha hb hc ca cb cc na nb nc Lx Ly Lz Le La Lb Lc Ll Rx Ry Rz Re Ra Rb Rc Rl Fx Fy Fz Fp Fw Gx Gy Gz Gp Gw ta tb ea aw st'.split(' ');
+  const CHX_PK = 'x y z ra rb rc sq hx hy hz ha hb hc ca cb cc na nb nc Lx Ly Lz Le La Lb Lc Ll Rx Ry Rz Re Ra Rb Rc Rl Fx Fy Fz Fp Fw Gx Gy Gz Gp Gw ta tb ea aw st gd'.split(' ');
   const chxP0 = d => { const o = {}; for (const k of CHX_PK) o[k] = 0; o.sq = 1; o.Lx = o.Rx = 0.4 + (d.s.armOut || 0); o.Ly = o.Ry = -0.88; o.Lz = o.Rz = 0.12; o.Le = o.Re = 0.25; o.Fw = o.Gw = 0.18; return o; };
   const chxMixP = (a, b, t) => { const o = {}; for (const k of CHX_PK) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
   function chxSolve(d, bind, p, aim, sec) { // 姿势 -> 每根骨头的 [四元数], [位置]
@@ -217,6 +217,10 @@
     [15, 16, 17].forEach((i, n) => { Q[i] = chxQe((p.ta + s[0]) * [0.5, 0.35, 0.3][n], (p.tb + s[1]) * [0.45, 0.4, 0.4][n], 0); T[i] = n ? sub(i, i - 1) : sub(15, 0); });
     Q[18] = chxQe(s[2] - p.ea * 0.6, 0, s[3] - p.ea); Q[19] = chxQe(s[2] - p.ea * 0.6, 0, s[3] + p.ea); T[18] = sub(18, 2); T[19] = sub(19, 2);
     Q[20] = chxQe(s[4], 0, s[5]); T[20] = sub(20, 1); Q[21] = chxQe(s[4] * 0.8, 0, s[5] * 0.8); T[21] = sub(21, 20);
+    if (p.gd > 0) { // 翻滚：找最低的地方贴着地
+      const wp = [], wq = []; let lo = 9; CHX_BONES.forEach((_, i) => { const k = CHX_PAR[i], a = k < 0 ? { q: root.q, p: [0, 0, 0] } : { q: wq[k], p: wp[k] }, v = chxQv(a.q, T[i]); wq[i] = chxQm(a.q, Q[i]); wp[i] = [v[0] + a.p[0], v[1] + a.p[1], v[2] + a.p[2]]; });
+      const H = d.s.head, pt = (i, o, r) => { const v = chxQv(wq[i], o); lo = Math.min(lo, wp[i][1] + v[1] - r); }; pt(2, H.c, Math.min(H.r[0], H.r[1]) * 0.96); pt(1, [0, 0.08, 0], 0.13); pt(0, [0, 0, 0], 0.12); pt(11, [0, 0, 0.02], 0.045); pt(14, [0, 0, 0.02], 0.045); pt(1, [0, 0.03, -(d.s.bk || 0.13)], 0.02); root.p[1] += (-lo - root.p[1]) * p.gd;
+    }
     return { Q, T, root };
   }
 
@@ -251,7 +255,7 @@
       const a = chxKf(k, [0, 0, 0.14, 1, 0.46, 1, 0.62, 0.7, 0.8, 1]); p.Lx = p.Rx = chxLp(0.4, sit ? 0.62 : 0.92, a); p.Ly = p.Ry = chxLp(-0.88, sit ? chxKf(k, [0, 0.3, 0.4, 0.4, 0.55, -0.72]) : chxKf(k, [0, 0.4, 0.5, 0.35, 0.8, 0.12]), a); p.Lz = p.Rz = chxLp(0.12, sit ? 0.12 : -0.18, a); p.Le = p.Re = 0.5; p.ta = chxKf(k, [0, 0, 0.3, 0.9, 0.6, 0.3]); p.ea = chxKf(k, [0, 0, 0.2, 0.5, 0.6, 0.35]); } },
     cheer: { d: 0.72, loop: 1, m: 'happy', f(p, k, t) { const a = k * chxTau, w = Math.sin(a); p.y = chxKf(k, [0, 0, 0.18, 0, 0.45, 0.13, 0.72, 0, 1, 0]); p.sq = chxKf(k, [0, 0.93, 0.12, 0.84, 0.3, 1.1, 0.5, 1.02, 0.72, 0.97, 0.85, 0.86, 1, 0.93]); p.hy = chxKf(k, [0, -0.03, 0.12, -0.05, 0.3, 0, 0.7, 0, 0.86, -0.045, 1, -0.03]); p.ca = chxKf(k, [0, 0.05, 0.12, 0.16, 0.35, -0.14, 1, 0.05]); p.na = chxKf(k, [0, 0, 0.12, 0.12, 0.35, -0.3, 1, 0]); p.nc = w * 0.13; p.Lx = p.Rx = chxKf(k, [0, 0.75, 0.12, 0.7, 0.35, 0.72, 0.7, 0.8, 1, 0.75]); p.Ly = p.Ry = chxKf(k, [0, 0.35, 0.12, 0.05, 0.35, 0.78, 0.7, 0.66, 1, 0.35]); p.Lz = p.Rz = 0.12; p.st = chxKf(k, [0, 0.12, 0.12, 0, 0.32, 0.45, 0.7, 0.25, 1, 0.12]); p.Le = p.Re = 0.9; p.Fz = chxKf(k, [0.2, 0, 0.42, -0.05, 0.7, 0]); p.Fy = chxKf(k, [0.2, 0, 0.42, 0.075, 0.7, 0]); p.Gy = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Gz = chxKf(k, [0.2, 0, 0.42, 0.045, 0.7, 0]); p.Fp = chxKf(k, [0.18, 0, 0.35, 0.8, 0.7, 0]); p.Gp = chxKf(k, [0.18, 0, 0.35, 0.6, 0.7, 0]); p.Fx = p.Gx = 0.012; p.tb = Math.sin(a * 2) * 0.6; p.ea = w * 0.25; } },
     wave: { d: 1.1, loop: 1, m: 'happy', f(p, k, t, d) { CHX_AN.idle.f(p, k, t, d); const s = Math.sin(k * chxTau * 2); p.Rx = 0.82 + s * 0.16; p.Ry = 0.6; p.Rz = 0.15; p.st = 0.12; p.Re = 0.8; p.Rc = s * 0.35; p.nc = -0.12 + s * 0.03; p.cc = -0.07; p.hx = 0.012; p.hy = -0.004 + Math.abs(s) * 0.006; p.tb = Math.sin(k * chxTau * 2) * 0.5; } },
-    roll: { d: 0.5, m: 'focus', f(p, k) { const u = chxKf(k, [0, 0, 0.2, 1, 0.75, 1, 1, 0]); p.ra = chxKf(k, [0, 0, 0.12, 0.35, 0.86, chxTau - 0.1, 1, chxTau]); p.y = -0.13 * u; p.sq = chxKf(k, [0, 0.9, 0.3, 1, 0.85, 0.84, 1, 1]); p.ca = 0.75 * u; p.ha = 0.3 * u; p.na = 1.2 * u; p.hy = -0.05 * u; for (const q of 'LR') { p[q + 'x'] = chxLp(0.4, 0.15, u); p[q + 'y'] = chxLp(-0.88, -0.62, u); p[q + 'z'] = chxLp(0.12, 0.7, u); } for (const q of 'FG') { p[q + 'z'] = 0.17 * u; p[q + 'y'] = 0.17 * u; p[q + 'p'] = 0.5 * u; } p.ta = -0.6 * u; p.ea = 0.3 * u; } },
+    roll: { d: 0.5, m: 'focus', f(p, k) { const u = chxKf(k, [0, 0, 0.14, 1, 0.75, 1, 1, 0]); p.ra = chxKf(k, [0, 0, 0.12, 0.35, 0.86, chxTau - 0.1, 1, chxTau]); p.gd = u; p.sq = chxKf(k, [0, 0.9, 0.3, 1, 0.85, 0.84, 1, 1]); p.ca = 0.75 * u; p.ha = 0.3 * u; p.na = 1.2 * u; p.hy = -0.05 * u; for (const q of 'LR') { p[q + 'x'] = chxLp(0.4, 0.15, u); p[q + 'y'] = chxLp(-0.88, -0.62, u); p[q + 'z'] = chxLp(0.12, 0.7, u); } for (const q of 'FG') { p[q + 'z'] = 0.17 * u; p[q + 'y'] = 0.17 * u; p[q + 'p'] = 0.5 * u; } p.ta = -0.6 * u; p.ea = 0.3 * u; } },
     reload: { d: 1.2, m: 'focus', f(p, k, t, d) { CHX_AN.aim.f(p, 0, t, d); const a = chxKf(k, [0, 0, 0.14, 1, 0.78, 1, 1, 0]), g = chxKf(k, [0.1, 0, 0.3, 1, 0.45, 1, 0.62, 0]), s = chxKf(k, [0.58, 0, 0.66, 1, 0.76, 0]); p.aw = 1 - a; p.Ry -= 0.12 * a; p.Rz -= 0.12 * a; p.Ra = -0.4 * a + s * 0.12; p.Rc = -0.35 * a; p.Lx = chxLp(p.Lx, 0.5, g); p.Ly = chxLp(p.Ly, -0.85, g) + s * 0.12; p.Lz = chxLp(p.Lz - 0.25 * a, 0.05, g); p.Ll = 1 - g; p.na = 0.09 + 0.22 * a; p.nb = 0.12 * a; p.hy -= s * 0.018; p.sq = 1 - s * 0.03; } },
     throw: { d: 0.56, m: 'angry', f(p, k) { const w = chxKf(k, [0, 0, 0.3, 1, 0.48, 0]), r = chxKf(k, [0.32, 0, 0.5, 1, 0.72, 0.8, 1, 0]); p.cb = -0.8 * w + 0.75 * r; p.hb = -0.35 * w + 0.35 * r; p.ca = -0.25 * w + 0.4 * r; p.na = 0.1 * r; p.Rx = chxLp(chxLp(0.4, 0.55, w), -0.2, r); p.Ry = chxLp(chxLp(-0.88, 0.62, w), -0.1, r); p.Rz = chxLp(chxLp(0.12, -0.65, w), 1, r); p.Re = 0.8; p.st = 0.3 * r + 0.1 * w; p.Lx = 0.5 + 0.2 * w; p.Ly = -0.88 + 0.85 * w - 0.2 * r; p.Lz = 0.12 + 0.75 * w - 0.55 * r; p.Fz = 0.1 * w + 0.12 * r; p.Fy = 0.09 * w * (1 - r); p.Gz = -0.06; p.Gp = 0.7 * r; p.Gy = 0.03 * r; p.hy = -0.02 * w - 0.035 * r; p.hz = -0.03 * w + 0.05 * r; p.sq = 1 + 0.04 * w - 0.05 * r; p.ta = r * 0.6; p.ea = -0.3 * r; } },
     punch: { d: 0.34, m: 'angry', f(p, k) { const w = chxKf(k, [0, 0, 0.16, 1, 0.3, 0]), r = chxKf(k, [0.14, 0, 0.32, 1, 0.52, 0.92, 1, 0]); p.cb = -0.55 * w + 0.8 * r; p.hb = 0.35 * r; p.ca = 0.12 + 0.2 * r; p.na = 0.12; p.Rx = chxLp(0.2, -0.35, r); p.Ry = chxLp(-0.35, -0.02, r); p.Rz = chxLp(0.35 - 0.6 * w, 1, r); p.Re = 0.9 - 0.5 * r; p.st = 0.5 * r; p.Lx = 0.05; p.Ly = -0.18; p.Lz = 0.62; p.Le = 0.5; p.Fz = 0.09; p.Gz = -0.08; p.Gw = 0.6; p.Gp = 0.5 * r; p.Gy = 0.02 * r; p.hy = -0.03; p.hz = -0.02 * w + 0.055 * r; p.sq = 1 - 0.04 * w + 0.02 * r; p.ta = 0.4 * r; } },
@@ -521,14 +525,19 @@
   ];
 
   // ───────── 找人物 ─────────
-  const chxKey = {}; CHX.forEach(d => { chxKey[d.k] = d; chxKey[d.id] = d; });
+  // 旧的 30 个 emoji 全部认得（存着的选择不会坏）
+  const CHX_OLD = { fox: '🦊🐯🐶🐱🐰🐵🦁', uncle: '🤠🎅🧙🧛🦸🧟🥷👸', can: '🤖👽👻🐼🐨🐙🐧🦈', frog: '🐸🦖🐲🐔🐷🦄🐝' };
+  const chxKey = {}; CHX.forEach(d => { for (const e of CHX_OLD[d.id] || '') chxKey[e] = d; }); CHX.forEach(d => { chxKey[d.k] = d; chxKey[d.id] = d; });
   const CHX_TEAM = ['#ff4d4d', '#3d8bff'];
   const chxHash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+  // who = 玩家 id / 电脑 id / emoji / 人物 id / 人物本身。一定有回传。电脑：每台机算出来都一样，先挑房里没人用的
+  let chxBotSig = '', chxBotMap = {};
+  const chxBots = ps => { const sig = ps.map(p => p.id + (p.ch || '')).join(); if (sig === chxBotSig) return chxBotMap; const n = CHX.map(() => 0), m = {}; ps.forEach(p => { const d = chxKey[p.ch]; if (d) n[CHX.indexOf(d)] += 100; }); ps.forEach(p => { if (chxKey[p.ch]) return; const h = chxHash(p.id) % CHX.length, lo = Math.min(...n); for (let i = 0; i < CHX.length; i++) { const j = (h + i) % CHX.length; if (n[j] === lo) { n[j]++; m[p.id] = CHX[j]; break; } } }); chxBotSig = sig; return (chxBotMap = m); };
   function chxOf(who) {
-    if (who && who.mk) return who;
-    if (chxKey[who]) return chxKey[who];
-    const p = typeof P === 'function' ? P().find(x => x.id === who) : null; if (p && chxKey[p.ch]) return chxKey[p.ch];
-    return CHX[chxHash(who || '') % CHX.length];
+    if (who && who.mk) return who; if (who && who.id) who = who.id;
+    if (typeof who === 'string' && Object.prototype.hasOwnProperty.call(chxKey, who)) return chxKey[who];
+    const ps = typeof P === 'function' ? P() || [] : [], p = ps.find(x => x.id === who); if (p) return chxKey[p.ch] || chxBots(ps)[who] || CHX[0];
+    return CHX[chxHash(who == null ? '' : who) % CHX.length];
   }
   // 模型资料（不用 three）：每个人物、每种精细度只算一次
   const chxDat = {};
@@ -672,7 +681,7 @@
   const chxPx = (k, f) => { if (!chxPix[k]) { const c = f(); chxPix[k] = { w: c.width, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data }; } return chxPix[k]; };
   // o：{lod, yaw 转身, el 从上面看多少（弧度）, anim, k 0..1, t, mood, bl, lk, S 身高几像素, team 颜色, box 只画哪一块}。回传 {c 画布, x, y 脚底在画布哪里}
   function chxDraw(d, o) {
-    const D = chxData(d, o.lod), SS = o.S < 90 ? 3 : 2, U = o.S * SS, top = chxTop(d), A = CHX_AN[o.anim] || CHX_AN.idle, p = chxP0(d); A.f(p, o.k, o.t || 0, d, 0); if (d.pose) d.pose(p, o.anim, o.k, o.t || 0);
+    const D = chxData(d, o.lod), SS = o.S < 50 ? 3 : 2, U = o.S * SS, top = chxTop(d), A = CHX_AN[o.anim] || CHX_AN.idle, p = chxP0(d); A.f(p, o.k, o.t || 0, d, 0); if (d.pose) d.pose(p, o.anim, o.k, o.t || 0);
     const fast = o.anim === 'run' || o.anim === 'sprint', S = chxSolve(d, D.bind, p, o.aim || 0, fast ? [0.45, 0, -0.15, 0, 0.4, 0] : null), M = [], qv = chxQm(chxQe(o.el || 0, 0, 0), chxQe(0, o.yaw || 0, 0)), R = S.root;
     CHX_BONES.forEach((_, i) => { const q = CHX_PAR[i], a = q < 0 ? { q: R.q, p: R.p } : M[q], w = chxQm(a.q, S.Q[i]), t = chxQv(a.q, S.T[i]); M.push({ q: w, p: [t[0] + a.p[0], t[1] + a.p[1], t[2] + a.p[2]] }); });
     const mt = M.map((m, i) => { const X = chxQv(m.q, [1, 0, 0]), Y = chxQv(m.q, [0, 1, 0]), Z = chxQv(m.q, [0, 0, 1]), b = D.bind[i]; return [X[0], Y[0], Z[0], m.p[0] - X[0] * b[0] - Y[0] * b[1] - Z[0] * b[2], X[1], Y[1], Z[1], m.p[1] - X[1] * b[0] - Y[1] * b[1] - Z[1] * b[2], X[2], Y[2], Z[2], m.p[2] - X[2] * b[0] - Y[2] * b[1] - Z[2] * b[2]]; });
@@ -680,6 +689,7 @@
     const skin = (P, N, J, W, bone) => { // 顶点 -> 画面 [x, y, 深]，法线 -> 画面方向
       const n = P.length / 3, V = new Float32Array(n * 3), Q = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0, a = 0, b = 0, c = 0; const X = P[i * 3], Y = P[i * 3 + 1], Z = P[i * 3 + 2], A1 = N[i * 3], B1 = N[i * 3 + 1], C1 = N[i * 3 + 2];
+        if (bone != null || W[i * 4] > 0.99) { const m = mt[bone != null ? bone : J[i * 4]]; x = m[0] * X + m[1] * Y + m[2] * Z + m[3]; y = m[4] * X + m[5] * Y + m[6] * Z + m[7]; z = m[8] * X + m[9] * Y + m[10] * Z + m[11]; a = m[0] * A1 + m[1] * B1 + m[2] * C1; b = m[4] * A1 + m[5] * B1 + m[6] * C1; c = m[8] * A1 + m[9] * B1 + m[10] * C1; } else
         for (let k = 0; k < 4; k++) { const w = bone != null ? (k ? 0 : 1) : W[i * 4 + k]; if (w < 0.001) continue; const m = mt[bone != null ? bone : J[i * 4 + k]]; x += w * (m[0] * X + m[1] * Y + m[2] * Z + m[3]); y += w * (m[4] * X + m[5] * Y + m[6] * Z + m[7]); z += w * (m[8] * X + m[9] * Y + m[10] * Z + m[11]); a += w * (m[0] * A1 + m[1] * B1 + m[2] * C1); b += w * (m[4] * A1 + m[5] * B1 + m[6] * C1); c += w * (m[8] * A1 + m[9] * B1 + m[10] * C1); }
         x *= kx; y *= ky; z *= kx; V[i * 3] = vx[0] * x + vy[0] * y + vz[0] * z; V[i * 3 + 1] = vx[1] * x + vy[1] * y + vz[1] * z; V[i * 3 + 2] = vx[2] * x + vy[2] * y + vz[2] * z; Q[i * 3] = vx[0] * a + vy[0] * b + vz[0] * c; Q[i * 3 + 1] = vx[1] * a + vy[1] * b + vz[1] * c; Q[i * 3 + 2] = vx[2] * a + vy[2] * b + vz[2] * c; }
       return [V, Q];
@@ -689,21 +699,26 @@
     if (bx) { const b = bx(D, V, x0, x1, y0, y1); [x0, x1, y0, y1] = b; } const lw = Math.max(1.6, U * 0.0125), pad = Math.ceil(lw / SS + 1) * SS; if (!bx) { x0 -= pad / U; x1 += pad / U; y0 -= pad / U; y1 += pad / U; }
     const w = Math.max(SS, Math.ceil((x1 - x0) * U / SS) * SS), h = Math.max(SS, Math.ceil((y1 - y0) * U / SS) * SS), n = w * h; if (!chxZ || chxZ.length < n) { chxZ = new Float32Array(n); chxCol = new Uint8ClampedArray(n * 4); } const zb = chxZ, cb = chxCol; zb.fill(-99, 0, n); cb.fill(0, 0, n * 4);
     const L = chxN3([-0.45, 0.8, 0.62]), Hv = chxN3([L[0], L[1], L[2] + 1]);
-    const tris = (V, Q, D, tex, face, tint) => { const I = D.I, C = D.C, UV = D.U, G = D.O, T = tex && tex.d, tw = tex && tex.w, tc = tint && chxRGB(tint).map(c => CHX_LIN[Math.round(c * 255)]);
-      for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], ax = (V[a * 3] - x0) * U, ay = (y1 - V[a * 3 + 1]) * U, bx = (V[b * 3] - x0) * U, by = (y1 - V[b * 3 + 1]) * U, cx = (V[c * 3] - x0) * U, cy = (y1 - V[c * 3 + 1]) * U, ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (ar >= -1e-6) continue; // 背面不画
-        const X0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), X1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), Y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), Y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
-        for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const px = x + 0.5, py = y + 0.5, u = ((bx - px) * (cy - py) - (cx - px) * (by - py)) / ar, v = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) / ar, s = 1 - u - v; if (u < -1e-4 || v < -1e-4 || s < -1e-4) continue;
-          const i = y * w + x, z = u * V[a * 3 + 2] + v * V[b * 3 + 2] + s * V[c * 3 + 2]; if (face ? z < zb[i] - 0.004 : z <= zb[i]) continue;
-          const tu = T ? u * UV[a * 2] + v * UV[b * 2] + s * UV[c * 2] : 0, tv = T ? u * UV[a * 2 + 1] + v * UV[b * 2 + 1] + s * UV[c * 2 + 1] : 0, q = T ? (Math.max(0, Math.min(tw - 1, Math.floor(tv * tw))) * tw + Math.max(0, Math.min(tw - 1, Math.floor(tu * tw)))) * 4 : 0;
-          if (face) { const al = T[q + 3] / 255; if (al < 0.01 || tu < 0 || tu > 1 || tv < 0 || tv > 1) continue; for (let k = 0; k < 3; k++) cb[i * 4 + k] = cb[i * 4 + k] * (1 - al) + T[q + k] * al; continue; }
-          zb[i] = z; let nx = u * Q[a * 3] + v * Q[b * 3] + s * Q[c * 3], ny = u * Q[a * 3 + 1] + v * Q[b * 3 + 1] + s * Q[c * 3 + 1], nz = u * Q[a * 3 + 2] + v * Q[b * 3 + 2] + s * Q[c * 3 + 2]; const l = 1 / (Math.hypot(nx, ny, nz) || 1); nx *= l; ny *= l; nz *= l;
-          const K = (nx * L[0] + ny * L[1] + nz * L[2]) * 0.5 + 0.5, g1 = K < 0.345 ? 0 : 1, g2 = K < 0.485 ? 0 : 1, rim = nz < 0.36 && ny + nx * 0.24 > 0.1 ? 0.3 : 0, sp = G && nx * Hv[0] + ny * Hv[1] + nz * Hv[2] > 0.982 && g1 ? 0.5 * (u * G[a * 2 + 1] + v * G[b * 2 + 1] + s * G[c * 2 + 1]) : 0;
-          for (let k = 0; k < 3; k++) { let c0 = tc ? tc[k] : CHX_LIN[Math.round((u * C[a * 3 + k] + v * C[b * 3 + k] + s * C[c * 3 + k]) * 255)]; if (T) c0 *= CHX_LIN[T[q + k]]; const f = g2 ? [1.05, 1.02, 0.97][k] : g1 ? [0.8, 0.71, 0.84][k] : [0.47, 0.34, 0.58][k]; c0 = c0 * f + (c0 * 0.55 + 0.12) * rim + sp; cb[i * 4 + k] = CHX_SRG[Math.min(4096, Math.round(c0 * 4096))]; } cb[i * 4 + 3] = 255; } } };
+    const Lx = L[0], Ly = L[1], Lz = L[2], hx = Hv[0], hy = Hv[1], hz = Hv[2];
+    const tris = (V, Q, D, tex, face, tint) => { const I = D.I, UV = D.U, G = D.O, T = tex && tex.d, tw = tex && tex.w, tc = tint && chxRGB(tint).map(c => CHX_LIN[Math.round(c * 255)]);
+      if (!face && !D.CL) { D.CL = new Float32Array(D.C.length); for (let i = 0; i < D.C.length; i++) D.CL[i] = CHX_LIN[Math.round(D.C[i] * 255)]; } const CL = D.CL;
+      for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], a3 = a * 3, b3 = b * 3, c3 = c * 3, ax = (V[a3] - x0) * U, ay = (y1 - V[a3 + 1]) * U, bx = (V[b3] - x0) * U, by = (y1 - V[b3 + 1]) * U, cx = (V[c3] - x0) * U, cy = (y1 - V[c3 + 1]) * U, ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (ar >= -1e-6) continue; // 背面不画
+        const X0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), X1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), Y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), Y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5)); if (X0 > X1 || Y0 > Y1) continue;
+        const ia = 1 / ar, ux = -(cy - by) * ia, vx2 = -(ay - cy) * ia, za = V[a3 + 2], zb2 = V[b3 + 2], zc = V[c3 + 2]; // u、v 沿 x 每一格的变化
+        for (let y = Y0; y <= Y1; y++) { const px = X0 + 0.5, py = y + 0.5; let u = ((bx - px) * (cy - py) - (cx - px) * (by - py)) * ia - ux, v = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) * ia - vx2, i = y * w + X0 - 1;
+          for (let x = X0; x <= X1; x++) { u += ux; v += vx2; i++; const s = 1 - u - v; if (u < -1e-4 || v < -1e-4 || s < -1e-4) continue;
+            const z = u * za + v * zb2 + s * zc; if (face ? z < zb[i] - 0.004 : z <= zb[i]) continue; const i4 = i * 4; let q = 0;
+            if (T) { const tu = u * UV[a * 2] + v * UV[b * 2] + s * UV[c * 2], tv = u * UV[a * 2 + 1] + v * UV[b * 2 + 1] + s * UV[c * 2 + 1]; if (face && (tu < 0 || tu > 1 || tv < 0 || tv > 1)) continue; const TX = tu <= 0 ? 0 : tu >= 1 ? tw - 1 : (tu * tw) | 0, TY = tv <= 0 ? 0 : tv >= 1 ? tw - 1 : (tv * tw) | 0; q = (TY * tw + TX) * 4; }
+            if (face) { const al = T[q + 3] / 255; if (al < 0.01) continue; cb[i4] += (T[q] - cb[i4]) * al; cb[i4 + 1] += (T[q + 1] - cb[i4 + 1]) * al; cb[i4 + 2] += (T[q + 2] - cb[i4 + 2]) * al; continue; }
+            zb[i] = z; let nx = u * Q[a3] + v * Q[b3] + s * Q[c3], ny = u * Q[a3 + 1] + v * Q[b3 + 1] + s * Q[c3 + 1], nz = u * Q[a3 + 2] + v * Q[b3 + 2] + s * Q[c3 + 2]; const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l;
+            const K = (nx * Lx + ny * Ly + nz * Lz) * 0.5 + 0.5, rim = nz < 0.36 && ny + nx * 0.24 > 0.1 ? 0.3 : 0, sp = K >= 0.345 && nx * hx + ny * hy + nz * hz > 0.982 ? 0.5 * (u * G[a * 2 + 1] + v * G[b * 2 + 1] + s * G[c * 2 + 1]) : 0, fr = K >= 0.485 ? 1.05 : K >= 0.345 ? 0.8 : 0.47, fg = K >= 0.485 ? 1.02 : K >= 0.345 ? 0.71 : 0.34, fb = K >= 0.485 ? 0.97 : K >= 0.345 ? 0.84 : 0.58;
+            let r, g, e; if (tc) { r = tc[0]; g = tc[1]; e = tc[2]; } else { r = u * CL[a3] + v * CL[b3] + s * CL[c3]; g = u * CL[a3 + 1] + v * CL[b3 + 1] + s * CL[c3 + 1]; e = u * CL[a3 + 2] + v * CL[b3 + 2] + s * CL[c3 + 2]; } if (T) { r *= CHX_LIN[T[q]]; g *= CHX_LIN[T[q + 1]]; e *= CHX_LIN[T[q + 2]]; }
+            r = r * fr + (r * 0.55 + 0.12) * rim + sp; g = g * fg + (g * 0.55 + 0.12) * rim + sp; e = e * fb + (e * 0.55 + 0.12) * rim + sp; cb[i4] = CHX_SRG[r >= 1 ? 4096 : (r * 4096) | 0]; cb[i4 + 1] = CHX_SRG[g >= 1 ? 4096 : (g * 4096) | 0]; cb[i4 + 2] = CHX_SRG[e >= 1 ? 4096 : (e * 4096) | 0]; cb[i4 + 3] = 255; } } } };
     tris(V, Q, D, chxPx('s' + d.id + (o.lod < 0 ? 'h' : ''), () => chxSkin(d, o.lod < 0 ? 1024 : 512))); if (sc) tris(sc[1], sc[2], sc[0], null, 0, o.team);
     const fd = chxFaceData(d, o.lod), fs = skin(fd.P.map((v, i) => (i % 3 === 0 ? v : i % 3 === 1 ? v + D.bind[2][1] : v)), fd.N, null, null, 2), fS = o.S > 150 ? 512 : 256; tris(fs[0], fs[1], fd, chxPx('f' + d.id + o.mood + (o.bl || 0) + (o.lk || 0) + fS, () => chxFaceCv(d, o.mood, o.bl || 0, o.lk || 0, fS)), 1);
     // 外线：旁边有离镜头更近很多的东西 -> 这一点是线
-    const id = new ImageData(w, h), out = id.data, ks = []; for (const r of [lw, lw * 0.5]) for (let i = 0; i < 8; i++) { const a = i / 8 * chxTau; ks.push([Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r), r === lw ? 1 : 0]); } const ink = chxRGB(CHX_INK).map(v => v * 255);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, z = zb[i], q = i * 4; let e = 0; for (const [a, b, far] of ks) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const zz = zb[Y * w + X]; if (zz > -90 && (z < -90 || (!far && zz - z > 0.075))) { e = 1; break; } } if (e) { out[q] = ink[0]; out[q + 1] = ink[1]; out[q + 2] = ink[2]; out[q + 3] = 255; } else if (z > -90) { out[q] = cb[q]; out[q + 1] = cb[q + 1]; out[q + 2] = cb[q + 2]; out[q + 3] = 255; } }
+    const id = new ImageData(w, h), px = new Uint32Array(id.data.buffer), src = new Uint32Array(cb.buffer, 0, n), kx1 = [], ky1 = [], kf = [], ko = []; for (const r of [lw, lw * 0.5]) for (let i = 0; i < 8; i++) { const a = i / 8 * chxTau, X = Math.round(Math.cos(a) * r), Y = Math.round(Math.sin(a) * r); kx1.push(X); ky1.push(Y); kf.push(r !== lw); ko.push(Y * w + X); } const ic = chxRGB(CHX_INK).map(v => Math.round(v * 255)), ink = (255 << 24 | ic[2] << 16 | ic[1] << 8 | ic[0]) >>> 0, R2 = Math.ceil(lw) + 1;
+    for (let y = 0; y < h; y++) { const inY = y >= R2 && y < h - R2; for (let x = 0; x < w; x++) { const i = y * w + x, z = zb[i], safe = inY && x >= R2 && x < w - R2; let e = false; for (let k = z > -90 ? 8 : 0; k < 16; k++) { if (!safe) { const X = x + kx1[k], Y = y + ky1[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; } const zz = zb[i + ko[k]]; if (zz > -90 && (z < -90 || (kf[k] && zz - z > 0.075))) { e = true; break; } } px[i] = e ? ink : z > -90 ? src[i] : 0; } }
     const big = chxCv(w, h); big.getContext('2d').putImageData(id, 0, 0); const c = chxCv(w / SS, h / SS), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, w / SS, h / SS); return { c, x: -x0 * o.S, y: y1 * o.S };
   }
   const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0;
@@ -715,15 +730,17 @@
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
   function chx2(ctx, who, x, y, h, o = {}) {
     if (!(h > 1)) return; const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], t = o.t || 0, view = o.view || 'side', dpr = Math.min(3, Math.max(0.5, Math.hypot(ctx.getTransform().a, ctx.getTransform().b))), H = h * dpr, S = [28, 40, 56, 80, 112, 160, 220, 320].find(v => v >= H * 0.92) || 440;
-    const n = A.loop ? Math.max(6, Math.min(16, Math.round(A.d * (A.d > 2 ? 4 : 18)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
+    const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
     const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
-    const mood = o.mood || A.m || 'ok', bl = A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, K = d.id + S + (tc || '') + yaw.toFixed(2) + el, lod = S >= 150 ? (S > 300 ? -1 : 0) : S >= 80 ? 0 : 1;
+    const mood = o.mood || A.m || 'ok', bl = A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, K = d.id + S + (tc || '') + yaw.toFixed(2) + el, lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
     const s = chxSprite(K + an + fr + mood + bl + aim, K, () => chxDraw(d, { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim })), q = h / S;
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
     const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
     if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore();
   }
+  // 先把会用到的画好（倒数 3-2-1 的时候叫一次，进场就不会卡）：chx2Warm(['🦊', id2], 96, ['idle','run','jump'], {view:'side'})
+  function chx2Warm(whos, h, anims, o = {}) { const c = chxCv(2), g = c.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1), jobs = []; for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)); for (let i = 0; i <= n - (A.loop ? 1 : 0); i++) jobs.push([w, a, (i + 0.01) * A.d / n]); } g.setTransform(dpr, 0, 0, dpr, 0, 0); return new Promise(ok => { const go = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 10) { const [w, a, t] = jobs.shift(); chxBudT = performance.now(); chxBud = 99; chx2(g, w, -999, 0, h, { ...o, anim: a, t }); } jobs.length ? setTimeout(go, 12) : ok(); }; go(); }); }
   const chxSolid2 = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + [1, 2, 3].map(i => c[i] + c[i]).join('') : '#ff4d4d');
   // 头像：头和肩膀，透明底。同步回传 data URL，画过的存着
   const chxIm = {};
