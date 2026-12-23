@@ -193,41 +193,74 @@
   const CHX_PK = 'x y z ra rb rc sq hx hy hz ha hb hc ca cb cc na nb nc Lx Ly Lz Le La Lb Lc Ll Rx Ry Rz Re Ra Rb Rc Rl Fx Fy Fz Fp Fw Gx Gy Gz Gp Gw ta tb ea aw st gd vl vr'.split(' ');
   const chxP0 = d => { const o = {}; for (const k of CHX_PK) o[k] = 0; o.sq = 1; o.Lx = o.Rx = 0.4 + (d.s.armOut || 0); o.Ly = o.Ry = -0.88; o.Lz = o.Rz = 0.12; o.Le = o.Re = 0.25; o.Fw = o.Gw = 0.18; return o; };
   const chxMixP = (a, b, t) => { const o = {}; for (const k of CHX_PK) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
-  function chxSolve(d, bind, p, aim, sec) { // 姿势 -> 每根骨头的 [四元数], [位置]
-    const Q = [], T = [], sub = (a, b) => [bind[a][0] - bind[b][0], bind[a][1] - bind[b][1], bind[a][2] - bind[b][2]], A = (aim || 0) * p.aw;
-    const Rq = chxQe(p.ra, p.rb, p.rc), c = [0, 0.42, 0], rc = chxQv(Rq, c), root = { q: Rq, p: [p.x + c[0] - rc[0], p.y + c[1] - rc[1], p.z + c[2] - rc[2]], sy: p.sq, sx: 1 / Math.sqrt(p.sq) };
-    const qh = chxQe(p.ha, p.hb, p.hc), ph = [bind[0][0] + p.hx, bind[0][1] + p.hy, bind[0][2] + p.hz]; Q[0] = qh; T[0] = ph;
-    const qc = chxQe(p.ca - A * 0.35, p.cb, p.cc), Wc = chxQm(qh, qc); Q[1] = qc; T[1] = sub(1, 0); const pc = chxQv(qh, T[1]).map((v, i) => v + ph[i]);
-    Q[2] = chxQm(chxQi(Wc), chxQe(p.na - A * 0.55, p.nb, p.nc)); T[2] = sub(2, 1);
-    for (const [k, sd, i] of [['L', 1, 3], ['R', -1, 6]]) {
-      const sr = 1 + p.st, a = (bind[i][1] - bind[i + 1][1]) * sr, b = (bind[i + 1][1] - bind[i + 2][1]) * sr, l = a + b, e = p[k + 'e'], str = v => [v[0] * sr, v[1] * sr, v[2] * sr];
-      let v = [p[k + 'x'] * sd * l, p[k + 'y'] * l, p[k + 'z'] * l]; if (A) v = chxQv(chxQe(-A * 0.8, 0, 0), v);
-      const iW = chxQi(Wc), [u, f] = chxIK(chxQv(iW, v), a, b, chxQv(iW, [sd * (0.35 + e), -0.25 + e * 0.35, -1 + e * 0.7]), 1);
-      Q[i] = u; T[i] = sub(i, 1); Q[i + 1] = f; T[i + 1] = str(sub(i + 1, i)); T[i + 2] = str(sub(i + 2, i + 1));
-      const hq = chxQe(p[k + 'a'], p[k + 'b'] * sd, p[k + 'c'] * sd), lk = p[k + 'l'];
-      Q[i + 2] = lk > 0.001 ? chxQl(hq, chxQm(chxQi(chxQm(chxQm(Wc, u), f)), chxQm(chxQe(-A, 0, 0), hq)), lk) : hq;
+  // ───────── 每一格用的快版 ─────────
+  // 全部写进先准备好的数组（Float64Array），一格都不生新东西，手机才不会一直停下来收垃圾。chxSolve 是包一层的旧样子，给测试和 2D 用。
+  const chxQM = (o, n, a, i, b, j) => { const x = a[i], y = a[i + 1], z = a[i + 2], w = a[i + 3], X = b[j], Y = b[j + 1], Z = b[j + 2], W = b[j + 3]; o[n] = w * X + x * W + y * Z - z * Y; o[n + 1] = w * Y - x * Z + y * W + z * X; o[n + 2] = w * Z + x * Y - y * X + z * W; o[n + 3] = w * W - x * X - y * Y - z * Z; };
+  const chxQC = (o, n, a, i) => { o[n] = -a[i]; o[n + 1] = -a[i + 1]; o[n + 2] = -a[i + 2]; o[n + 3] = a[i + 3]; };
+  const chxQE = (o, n) => { const e = chxE, a = Math.sin(e[0] / 2), b = Math.cos(e[0] / 2), c = Math.sin(e[1] / 2), d = Math.cos(e[1] / 2), s = Math.sin(e[2] / 2), f = Math.cos(e[2] / 2), x = d * a, y = c * b, z = -c * a, w = d * b; o[n] = x * f + y * s; o[n + 1] = y * f - x * s; o[n + 2] = w * s + z * f; o[n + 3] = w * f - z * s; }; // 角度放在 chxE
+  const chxQV = (o, n, q, i, v, j) => { const x = q[i], y = q[i + 1], z = q[i + 2], w = q[i + 3], X = v[j], Y = v[j + 1], Z = v[j + 2], a = 2 * (y * Z - z * Y), b = 2 * (z * X - x * Z), c = 2 * (x * Y - y * X); o[n] = X + w * a + y * c - z * b; o[n + 1] = Y + w * b + z * a - x * c; o[n + 2] = Z + w * c + x * b - y * a; };
+  const chxE = new Float64Array(3), chxVS = new Float64Array(3), chxVP = new Float64Array(3), chxVR = new Float64Array(3), chxAX = new Float64Array(9), chxLN = new Float64Array(4), chxQT = new Float64Array(24), chxWP = new Float64Array(66), chxWQ = new Float64Array(88);
+  const chxAxQ = (o, n) => { // chxAX 的三个轴 -> 四元数
+    const m = chxAX, a = m[0], b = m[4], c = m[8], t = a + b + c; let s;
+    if (t > 0) { s = Math.sqrt(t + 1) * 2; o[n] = (m[5] - m[7]) / s; o[n + 1] = (m[6] - m[2]) / s; o[n + 2] = (m[1] - m[3]) / s; o[n + 3] = s / 4; } else if (a > b && a > c) { s = Math.sqrt(1 + a - b - c) * 2; o[n] = s / 4; o[n + 1] = (m[3] + m[1]) / s; o[n + 2] = (m[6] + m[2]) / s; o[n + 3] = (m[5] - m[7]) / s; } else if (b > c) { s = Math.sqrt(1 + b - a - c) * 2; o[n] = (m[3] + m[1]) / s; o[n + 1] = s / 4; o[n + 2] = (m[7] + m[5]) / s; o[n + 3] = (m[6] - m[2]) / s; } else { s = Math.sqrt(1 + c - a - b) * 2; o[n] = (m[6] + m[2]) / s; o[n + 1] = (m[7] + m[5]) / s; o[n + 2] = s / 4; o[n + 3] = (m[1] - m[3]) / s; }
+  };
+  // 两节骨头的 IK（跟 chxIK 一样）：目标 chxVS、弯的方向 chxVP、chxLN = [长 a, 长 b, sg]；写到 o[n]（上节）和 o[n+4]（下节）
+  const chxIKV = (o, n) => {
+    const v = chxVS, p = chxVP, m = chxAX, a = chxLN[0], b = chxLN[1], sg = chxLN[2]; let L = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1e-6; const nx = v[0] / L, ny = v[1] / L, nz = v[2] / L; L = Math.max(Math.abs(a - b) + 1e-4, Math.min(a + b - 1e-4, L));
+    const dp = nx * p[0] + ny * p[1] + nz * p[2]; let qx = p[0] - nx * dp, qy = p[1] - ny * dp, qz = p[2] - nz * dp, l = Math.sqrt(qx * qx + qy * qy + qz * qz) || 1; qx /= l; qy /= l; qz /= l;
+    const c = (a * a + L * L - b * b) / (2 * a * L), s = Math.sqrt(Math.max(0, 1 - c * c)), kx = (nx * c + qx * s) * a, ky = (ny * c + qy * s) * a, kz = (nz * c + qz * s) * a;
+    let X = ny * qz - nz * qy, Y = nz * qx - nx * qz, Z = nx * qy - ny * qx; l = Math.sqrt(X * X + Y * Y + Z * Z) || 1; X *= sg / l; Y *= sg / l; Z *= sg / l;
+    for (let r = 0; r < 2; r++) { let dx = r ? nx * L - kx : kx, dy = r ? ny * L - ky : ky, dz = r ? nz * L - kz : kz; l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1; dx /= -l; dy /= -l; dz /= -l; let zx = Y * dz - Z * dy, zy = Z * dx - X * dz, zz = X * dy - Y * dx; l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; m[0] = X; m[1] = Y; m[2] = Z; m[3] = dx; m[4] = dy; m[5] = dz; m[6] = zx / l; m[7] = zy / l; m[8] = zz / l; chxAxQ(r ? chxQT : o, r ? 20 : n); }
+    chxQC(chxQT, 16, o, n); chxQM(o, n + 4, chxQT, 16, chxQT, 20);
+  };
+  const [cP_x, cP_y, cP_z, cP_ra, cP_rb, cP_rc, cP_sq, cP_hx, cP_hy, cP_hz, cP_ha, cP_hb, cP_hc, cP_ca, cP_cb, cP_cc, cP_na, cP_nb, cP_nc, cP_L, , , , , , , , cP_R, , , , , , , , cP_F, , , , , cP_G, , , , , cP_ta, cP_tb, cP_ea, cP_aw, cP_st, cP_gd, cP_vl, cP_vr] = CHX_PK.map((_, i) => i), CHX_NP = CHX_PK.length;
+  const chxRig = d => { const b = chxBind(d), B = new Float64Array(66), T0 = new Float64Array(66); b.forEach((v, i) => { const p = CHX_PAR[i]; for (let k = 0; k < 3; k++) { B[i * 3 + k] = v[k]; T0[i * 3 + k] = p < 0 ? 0 : v[k] - b[p][k]; } }); return { d, B, T0, Q: new Float64Array(88), T: T0.slice(), q: new Float64Array([0, 0, 0, 1]), p: new Float64Array(3), s: new Float64Array([1, 1]), a: new Float64Array(1) }; };
+  // R = chxRig()，v = 姿势（CHX_PK 的顺序），R.a[0] = 瞄准上下，sec = 6 个慢半拍的数字。写到 R.Q R.T R.q R.p R.s
+  function chxSolveV(R, v, sec) {
+    const d = R.d, B = R.B, T0 = R.T0, Q = R.Q, T = R.T, E = chxE, W = chxQT, S = chxVS, PL = chxVP, V = chxVR, A = R.a[0] * v[cP_aw];
+    E[0] = v[cP_ra]; E[1] = v[cP_rb]; E[2] = v[cP_rc]; chxQE(R.q, 0); S[0] = 0; S[1] = 0.42; S[2] = 0; chxQV(V, 0, R.q, 0, S, 0); R.p[0] = v[cP_x] - V[0]; R.p[1] = v[cP_y] + 0.42 - V[1]; R.p[2] = v[cP_z] - V[2]; R.s[1] = v[cP_sq]; R.s[0] = 1 / Math.sqrt(v[cP_sq]);
+    E[0] = v[cP_ha]; E[1] = v[cP_hb]; E[2] = v[cP_hc]; chxQE(Q, 0); T[0] = B[0] + v[cP_hx]; T[1] = B[1] + v[cP_hy]; T[2] = B[2] + v[cP_hz];
+    E[0] = v[cP_ca] - A * 0.35; E[1] = v[cP_cb]; E[2] = v[cP_cc]; chxQE(Q, 4); chxQM(W, 0, Q, 0, Q, 4); chxQC(W, 4, W, 0); // W0 = 上身（世界），W4 = 反过来
+    E[0] = v[cP_na] - A * 0.55; E[1] = v[cP_nb]; E[2] = v[cP_nc]; chxQE(W, 8); chxQM(Q, 8, W, 4, W, 8);
+    const sr = 1 + v[cP_st];
+    for (let h = 0; h < 2; h++) { // 手
+      const i = 3 + h * 3, sd = h ? -1 : 1, o = h ? cP_R : cP_L, a = (B[i * 3 + 1] - B[i * 3 + 4]) * sr, b = (B[i * 3 + 4] - B[i * 3 + 7]) * sr, l = a + b, e = v[o + 3], lk = v[o + 7];
+      S[0] = v[o] * sd * l; S[1] = v[o + 1] * l; S[2] = v[o + 2] * l; if (A) { E[0] = -A * 0.8; E[1] = E[2] = 0; chxQE(W, 8); chxQV(S, 0, W, 8, S, 0); }
+      chxQV(S, 0, W, 4, S, 0); PL[0] = sd * (0.35 + e); PL[1] = -0.25 + e * 0.35; PL[2] = -1 + e * 0.7; chxQV(PL, 0, W, 4, PL, 0); chxLN[0] = a; chxLN[1] = b; chxLN[2] = 1; chxIKV(Q, i * 4);
+      for (let k = i * 3 + 3; k < i * 3 + 9; k++) T[k] = T0[k] * sr;
+      E[0] = v[o + 4]; E[1] = v[o + 5] * sd; E[2] = v[o + 6] * sd; const n = i * 4 + 8; chxQE(Q, n);
+      if (lk > 0.001) { // 手掌朝前
+        chxQM(W, 8, W, 0, Q, i * 4); chxQM(W, 8, W, 8, Q, i * 4 + 4); chxQC(W, 8, W, 8); E[0] = -A; E[1] = E[2] = 0; chxQE(W, 12); chxQM(W, 12, W, 12, Q, n); chxQM(W, 8, W, 8, W, 12);
+        const g = Q[n] * W[8] + Q[n + 1] * W[9] + Q[n + 2] * W[10] + Q[n + 3] * W[11] < 0 ? -lk : lk, x = Q[n] * (1 - lk) + W[8] * g, y = Q[n + 1] * (1 - lk) + W[9] * g, z = Q[n + 2] * (1 - lk) + W[10] * g, w = Q[n + 3] * (1 - lk) + W[11] * g, r = Math.sqrt(x * x + y * y + z * z + w * w) || 1; Q[n] = x / r; Q[n + 1] = y / r; Q[n + 2] = z / r; Q[n + 3] = w / r;
+      }
     }
-    for (const [k, sd, i] of [['F', 1, 9], ['G', -1, 12]]) {
-      const a = bind[i][1] - bind[i + 1][1], b = bind[i + 1][1] - bind[i + 2][1], j = chxQv(qh, sub(i, 0)), iH = chxQi(qh);
-      const v = [bind[i + 2][0] + p[k + 'x'] * sd - ph[0] - j[0], bind[i + 2][1] + p[k + 'y'] - ph[1] - j[1], bind[i + 2][2] + p[k + 'z'] - ph[2] - j[2]];
-      const [u, f] = chxIK(chxQv(iH, v), a, b, chxQv(iH, [sd * (0.15 + p[k + 'w'] * 0.8), 0, 1]), -1);
-      Q[i] = u; T[i] = sub(i, 0); Q[i + 1] = f; T[i + 1] = sub(i + 1, i); T[i + 2] = sub(i + 2, i + 1);
-      Q[i + 2] = chxQm(chxQi(chxQm(chxQm(qh, u), f)), chxQe(p[k + 'p'], p[k + 'w'] * sd, 0));
+    chxQC(W, 4, Q, 0);
+    for (let h = 0; h < 2; h++) { // 脚
+      const i = 9 + h * 3, sd = h ? -1 : 1, o = h ? cP_G : cP_F, w = v[o + 4]; chxQV(V, 0, Q, 0, T0, i * 3);
+      S[0] = B[i * 3 + 6] + v[o] * sd - T[0] - V[0]; S[1] = B[i * 3 + 7] + v[o + 1] - T[1] - V[1]; S[2] = B[i * 3 + 8] + v[o + 2] - T[2] - V[2]; chxQV(S, 0, W, 4, S, 0); PL[0] = sd * (0.15 + w * 0.8); PL[1] = 0; PL[2] = 1; chxQV(PL, 0, W, 4, PL, 0);
+      chxLN[0] = B[i * 3 + 1] - B[i * 3 + 4]; chxLN[1] = B[i * 3 + 4] - B[i * 3 + 7]; chxLN[2] = -1; chxIKV(Q, i * 4);
+      chxQM(W, 8, Q, 0, Q, i * 4); chxQM(W, 8, W, 8, Q, i * 4 + 4); chxQC(W, 8, W, 8); E[0] = v[o + 3]; E[1] = w * sd; E[2] = 0; chxQE(W, 12); chxQM(Q, i * 4 + 8, W, 8, W, 12);
     }
-    const s = sec || [0, 0, 0, 0, 0, 0]; // 尾巴、耳朵、披风慢半拍：[尾前后, 尾左右, 耳前后, 耳左右, 披风前后, 披风左右]
-    [15, 16, 17].forEach((i, n) => { Q[i] = chxQe((p.ta + s[0]) * [0.5, 0.35, 0.3][n], (p.tb + s[1]) * [0.45, 0.4, 0.4][n], 0); T[i] = n ? sub(i, i - 1) : sub(15, 0); });
-    Q[18] = chxQe(s[2] - p.ea * 0.6, 0, s[3] - p.ea); Q[19] = chxQe(s[2] - p.ea * 0.6, 0, s[3] + p.ea); T[18] = sub(18, 2); T[19] = sub(19, 2);
-    Q[20] = chxQe(s[4], 0, s[5]); T[20] = sub(20, 1); Q[21] = chxQe(s[4] * 0.8, 0, s[5] * 0.8); T[21] = sub(21, 20);
+    // 尾巴、耳朵、披风慢半拍：[尾前后, 尾左右, 耳前后, 耳左右, 披风前后, 披风左右]
+    const s0 = sec ? sec[0] : 0, s1 = sec ? sec[1] : 0, s2 = sec ? sec[2] : 0, s3 = sec ? sec[3] : 0, s4 = sec ? sec[4] : 0, s5 = sec ? sec[5] : 0, ta = v[cP_ta] + s0, tb = v[cP_tb] + s1, ea = v[cP_ea];
+    E[2] = 0; E[0] = ta * 0.5; E[1] = tb * 0.45; chxQE(Q, 60); E[0] = ta * 0.35; E[1] = tb * 0.4; chxQE(Q, 64); E[0] = ta * 0.3; chxQE(Q, 68);
+    E[1] = 0; E[0] = s2 - ea * 0.6; E[2] = s3 - ea; chxQE(Q, 72); E[2] = s3 + ea; chxQE(Q, 76); E[0] = s4; E[2] = s5; chxQE(Q, 80); E[0] = s4 * 0.8; E[2] = s5 * 0.8; chxQE(Q, 84);
     if (d.s.vf) { // 没有披风的人：c1、c2 借来做左、右手的两根手指，跟着手走；不比的时候往手腕缩进去
-      const hd = (i, e) => { const f = chxQv(Q[i + 1], T[i + 2]).map((v, n) => v + T[i + 1][n]), q = chxQm(chxQm(Q[i], Q[i + 1]), Q[i + 2]), u = chxQv(q, [0, (1 - e) * 0.125, 0]); return [q, chxQv(Q[i], f).map((v, n) => v + T[i][n] + u[n])]; }, [ql, pl] = hd(3, p.vl), [qr, pr] = hd(6, p.vr), il = chxQi(ql);
-      Q[20] = ql; T[20] = pl; Q[21] = chxQm(il, qr); T[21] = chxQv(il, pr.map((v, n) => v - pl[n]));
+      for (let h = 0; h < 2; h++) { const i = 3 + h * 3, o = h * 4; chxQV(S, 0, Q, i * 4 + 4, T, i * 3 + 6); S[0] += T[i * 3 + 3]; S[1] += T[i * 3 + 4]; S[2] += T[i * 3 + 5]; chxQV(S, 0, Q, i * 4, S, 0); chxQM(W, o, Q, i * 4, Q, i * 4 + 4); chxQM(W, o, W, o, Q, i * 4 + 8); PL[0] = PL[2] = 0; PL[1] = (1 - v[h ? cP_vr : cP_vl]) * 0.125; chxQV(PL, 0, W, o, PL, 0); for (let k = 0; k < 3; k++) chxWP[h * 3 + k] = S[k] + T[i * 3 + k] + PL[k]; }
+      for (let k = 0; k < 4; k++) Q[80 + k] = W[k]; for (let k = 0; k < 3; k++) { T[60 + k] = chxWP[k]; S[k] = chxWP[3 + k] - chxWP[k]; } chxQC(W, 8, W, 0); chxQM(Q, 84, W, 8, W, 4); chxQV(T, 63, W, 8, S, 0);
     }
-    if (p.gd > 0) { // 翻滚：找最低的地方贴着地
-      const wp = [], wq = []; let lo = 9; CHX_BONES.forEach((_, i) => { const k = CHX_PAR[i], a = k < 0 ? { q: root.q, p: [0, 0, 0] } : { q: wq[k], p: wp[k] }, v = chxQv(a.q, T[i]); wq[i] = chxQm(a.q, Q[i]); wp[i] = [v[0] + a.p[0], v[1] + a.p[1], v[2] + a.p[2]]; });
-      const H = d.s.head, pt = (i, o, r) => { const v = chxQv(wq[i], o); lo = Math.min(lo, wp[i][1] + v[1] - r); }; pt(2, H.c, Math.min(H.r[0], H.r[1]) * 0.96); pt(1, [0, 0.08, 0], 0.13); pt(0, [0, 0, 0], 0.12); pt(11, [0, 0, 0.02], 0.045); pt(14, [0, 0, 0.02], 0.045); pt(1, [0, 0.03, -(d.s.bk || 0.13)], 0.02); root.p[1] += (-lo - root.p[1]) * p.gd;
+    if (v[cP_gd] > 0) { // 翻滚：找最低的地方贴着地
+      const wp = chxWP, wq = chxWQ; let lo = 9; for (let i = 0; i < 22; i++) { const k = CHX_PAR[i]; if (k < 0) { chxQV(wp, i * 3, R.q, 0, T, i * 3); chxQM(wq, i * 4, R.q, 0, Q, i * 4); } else { chxQV(wp, i * 3, wq, k * 4, T, i * 3); wp[i * 3] += wp[k * 3]; wp[i * 3 + 1] += wp[k * 3 + 1]; wp[i * 3 + 2] += wp[k * 3 + 2]; chxQM(wq, i * 4, wq, k * 4, Q, i * 4); } }
+      const g = R.g || (R.g = (H => [2, H.c[0], H.c[1], H.c[2], Math.min(H.r[0], H.r[1]) * 0.96, 1, 0, 0.08, 0, 0.13, 0, 0, 0, 0, 0.12, 11, 0, 0, 0.02, 0.045, 14, 0, 0, 0.02, 0.045, 1, 0, 0.03, -(d.s.bk || 0.13), 0.02])(d.s.head)); // 每 5 个：骨头、位置、半径
+      for (let k = 0; k < g.length; k += 5) { S[0] = g[k + 1]; S[1] = g[k + 2]; S[2] = g[k + 3]; chxQV(S, 0, wq, g[k] * 4, S, 0); lo = Math.min(lo, wp[g[k] * 3 + 1] + S[1] - g[k + 4]); } R.p[1] += (-lo - R.p[1]) * v[cP_gd];
     }
-    return { Q, T, root };
   }
+  const chxRigs = {}; // 旧样子：姿势物件 -> 每根骨头的 [四元数], [位置]
+  function chxSolve(d, bind, p, aim, sec) {
+    const R = chxRigs[d.id] || (chxRigs[d.id] = chxRig(d)), v = chxLV; for (let i = 0; i < CHX_NP; i++) v[i] = p[CHX_PK[i]]; R.T.set(R.T0); R.a[0] = aim || 0; chxSolveV(R, v, sec); const Q = [], T = []; for (let i = 0; i < 22; i++) { Q.push([...R.Q.subarray(i * 4, i * 4 + 4)]); T.push([...R.T.subarray(i * 3, i * 3 + 3)]); }
+    return { Q, T, root: { q: [...R.q], p: [...R.p], sx: R.s[0], sy: R.s[1] } };
+  }
+  const chxLV = new Float64Array(CHX_NP), chxLP = {};
 
   // ───────── 动作 ─────────
   const chxKf = (k, a) => { // [时间, 值, 时间, 值...] 中间圆滑
@@ -288,6 +321,32 @@
     sleep: { d: 3.4, loop: 1, shut: 1, f(p, k) { const b = Math.sin(k * chxTau); CHX_AN.sit.f(p, k); p.ca = 0.12 + b * 0.03; p.na = 0.3 + b * 0.07; p.nc = 0.28 + b * 0.03; p.Ly = p.Ry = -0.75; p.Lx = p.Rx = -0.1; p.Lz = p.Rz = 0.5; p.sq = 1 + b * 0.012; p.tb = 0.5; p.ta = 0.2; p.ea = 0.5; } },
     shrug: { d: 1.1, m: 'smug', f(p, k) { const a = chxKf(k, [0, 0, 0.22, 1, 0.7, 1, 1, 0]), s = chxKf(k, [0.1, 0, 0.25, 1, 0.45, 0.6, 0.7, 0.8, 1, 0]); p.Lx = p.Rx = 0.4 + 0.42 * a; p.Ly = p.Ry = -0.88 + 0.6 * a; p.Lz = p.Rz = 0.12 + 0.35 * a; p.Le = p.Re = 0.2; p.La = p.Ra = 1.2 * a; p.sq = 1 + 0.035 * s; p.nc = 0.24 * a; p.na = 0.08 * a; p.hy = -0.015 * a; p.ca = -0.05 * a; p.tb = 0.3 * a; } },
   };
+
+  // 内置动作先算成表（每个人物、每个动作一张），播的时候只在两格中间混，不用每格重算。toy 之类外面加的动作没有表，照旧每格叫 f
+  for (const k in CHX_AN) CHX_AN[k].tab = 1; CHX_AN.idle.per = CHX_AN.wave.per = chxTau / 0.55; CHX_AN.drive.str = 1; // per：跟时间走的那几个数字多久一圈；str：跟方向盘走
+  const chxTabs = {};
+  const chxTab = (d, a) => {
+    const A = CHX_AN[a]; if (!A.tab) return null; const id = d.id + a; if (chxTabs[id]) return chxTabs[id]; const N = CHX_NP, n = Math.max(32, Math.min(96, Math.ceil(A.d * 56))), at = (k, t, s) => { const p = chxP0(d); A.f(p, k, t, d, s); if (d.pose) d.pose(p, a, k, t); return CHX_PK.map(q => p[q]); }, r = { n, N, loop: A.loop ? 1 : 0, V: new Float64Array((n + 1) * N), per: 0, tn: 0, ti: null, tv: null, si: null, sv: null };
+    for (let i = 0; i <= n; i++) r.V.set(at(i === n && A.loop ? 1 - 1e-9 : i / n, 0, 0), i * N);
+    const z = at(0.3, 0, 0);
+    if (A.per) { const m = 64, w = Array.from({ length: m + 1 }, (_, i) => at(0.3, i / m * A.per, 0)), ix = z.map((v, i) => i).filter(i => w.some(x => Math.abs(x[i] - z[i]) > 1e-9)); r.per = A.per; r.tn = m; r.ti = ix; r.tv = new Float64Array(w.flatMap(x => ix.map(i => x[i] - z[i]))); }
+    if (A.str) { const w = at(0.3, 0, 1); r.si = z.map((v, i) => i).filter(i => Math.abs(w[i] - z[i]) > 1e-9); r.sv = new Float64Array(r.si.map(i => w[i] - z[i])); }
+    return (chxTabs[id] = r);
+  };
+  // 姿势写进 v。z 里面有 k（0..1）、clock（秒）、steer
+  const chxPoseV = (v, d, a, A, tab, z) => {
+    const N = CHX_NP;
+    if (tab) {
+      const V = tab.V, x = z.k * tab.n, i = Math.min(tab.n - 1, Math.floor(x)), f = x - i, a0 = i * N, b0 = a0 + N; for (let j = 0; j < N; j++) v[j] = V[a0 + j] + (V[b0 + j] - V[a0 + j]) * f;
+      if (tab.ti) { const y = (z.clock / tab.per) % 1 * tab.tn, m = Math.floor(y), g = y - m, w = tab.ti, W = tab.tv, L = w.length; for (let j = 0; j < L; j++) { const p = W[m * L + j]; v[w[j]] += p + (W[m * L + L + j] - p) * g; } }
+      if (tab.si) for (let j = 0; j < tab.si.length; j++) v[tab.si[j]] += tab.sv[j] * z.steer;
+      return;
+    }
+    const p = chxP0R(chxLP, d); A.f(p, z.k, z.clock, d, z.steer); if (d.pose) d.pose(p, a, z.k, z.clock); chxPV(v, p);
+  };
+  for (const k of CHX_PK) chxLP[k] = 0.5; // 先放小数，之后改数字不用另外要地方
+  const chxP0R = (o, d) => { o.x = 0; o.y = 0; o.z = 0; o.ra = 0; o.rb = 0; o.rc = 0; o.sq = 1; o.hx = 0; o.hy = 0; o.hz = 0; o.ha = 0; o.hb = 0; o.hc = 0; o.ca = 0; o.cb = 0; o.cc = 0; o.na = 0; o.nb = 0; o.nc = 0; o.Lx = 0.4 + (d.s.armOut || 0); o.Ly = -0.88; o.Lz = 0.12; o.Le = 0.25; o.La = 0; o.Lb = 0; o.Lc = 0; o.Ll = 0; o.Rx = 0.4 + (d.s.armOut || 0); o.Ry = -0.88; o.Rz = 0.12; o.Re = 0.25; o.Ra = 0; o.Rb = 0; o.Rc = 0; o.Rl = 0; o.Fx = 0; o.Fy = 0; o.Fz = 0; o.Fp = 0; o.Fw = 0.18; o.Gx = 0; o.Gy = 0; o.Gz = 0; o.Gp = 0; o.Gw = 0.18; o.ta = 0; o.tb = 0; o.ea = 0; o.aw = 0; o.st = 0; o.gd = 0; o.vl = 0; o.vr = 0; return o; }; // 跟 chxP0 一样，用旧的那一个
+  const chxPV = (v, p) => { v[0] = p.x; v[1] = p.y; v[2] = p.z; v[3] = p.ra; v[4] = p.rb; v[5] = p.rc; v[6] = p.sq; v[7] = p.hx; v[8] = p.hy; v[9] = p.hz; v[10] = p.ha; v[11] = p.hb; v[12] = p.hc; v[13] = p.ca; v[14] = p.cb; v[15] = p.cc; v[16] = p.na; v[17] = p.nb; v[18] = p.nc; v[19] = p.Lx; v[20] = p.Ly; v[21] = p.Lz; v[22] = p.Le; v[23] = p.La; v[24] = p.Lb; v[25] = p.Lc; v[26] = p.Ll; v[27] = p.Rx; v[28] = p.Ry; v[29] = p.Rz; v[30] = p.Re; v[31] = p.Ra; v[32] = p.Rb; v[33] = p.Rc; v[34] = p.Rl; v[35] = p.Fx; v[36] = p.Fy; v[37] = p.Fz; v[38] = p.Fp; v[39] = p.Fw; v[40] = p.Gx; v[41] = p.Gy; v[42] = p.Gz; v[43] = p.Gp; v[44] = p.Gw; v[45] = p.ta; v[46] = p.tb; v[47] = p.ea; v[48] = p.aw; v[49] = p.st; v[50] = p.gd; v[51] = p.vl; v[52] = p.vr; };
 
   // ───────── 脸：画在一张透明小图上，贴在头的前面（2D 也用同一张）─────────
   // 画笔单位：头中心 = (0,0)，1 = 0.25 身高，y 往下。f = d.face：
@@ -1024,6 +1083,62 @@
   const chxDat = {};
   const chxData = (d, lod) => { const k = d.id + lod; if (chxDat[k]) return chxDat[k]; const B = chxBuild(d, lod); d.mk(B); const o = B.out(); o.hp = B.hp; return (chxDat[k] = o); };
 
+  // ───────── 省三角形 ─────────
+  // 从「远的」那一版（lod 1）一点一点合并最不起眼的点，出三份：近身以外平常玩的距离（身体 + 比较粗的外线）、很远的。点的资料不变，只换「哪三个点连一起」
+  const chxSimp = (D, cut) => { // cut：[[剩几个三角形, 比这个小的零件先丢掉], ...]，从多到少。回传每一份的三角形
+    const nV = D.P.length / 3, P = D.P, key = new Map(), pid = new Int32Array(nV), I = D.I, C = D.C, U = D.U, J = D.J, W = D.W, Nn = D.N, Fc = D.F; let nP = 0; const PX = new Float64Array(nV * 3);
+    for (let i = 0; i < nV; i++) { const k = (Math.round(P[i * 3] * 5e3) + 9e3) * 4e8 + (Math.round(P[i * 3 + 1] * 5e3) + 9e3) * 2e4 + Math.round(P[i * 3 + 2] * 5e3) + 9e3; let p = key.get(k); if (p == null) { p = nP++; key.set(k, p); PX[p * 3] = P[i * 3]; PX[p * 3 + 1] = P[i * 3 + 1]; PX[p * 3 + 2] = P[i * 3 + 2]; } pid[i] = p; }
+    const T = new Int32Array(I.length), par = new Int32Array(nP), adj = [], Q = new Float64Array(nP * 10), area = new Float64Array(nP); let nT = 0; for (let i = 0; i < nP; i++) { par[i] = i; adj.push([]); } const root = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+    for (let t = 0; t < I.length; t += 3) { const a = pid[I[t]], b = pid[I[t + 1]], c = pid[I[t + 2]]; if (a === b || b === c || a === c) continue; T[nT * 3] = I[t]; T[nT * 3 + 1] = I[t + 1]; T[nT * 3 + 2] = I[t + 2]; adj[a].push(nT); adj[b].push(nT); adj[c].push(nT); nT++; par[root(a)] = root(b); par[root(b)] = root(c); }
+    const imp = new Float64Array(nP).fill(1); let hz = -9; for (let i = 0; i < nV; i++) if (Fc && Fc[i] && P[i * 3 + 2] > hz) hz = P[i * 3 + 2]; if (hz > -9) for (let i = 0; i < nV; i++) if (J[i * 4] === 2 && P[i * 3 + 2] > hz - 0.07) imp[pid[i]] = 4; // 脸前面的鼻子、胡子、嘴巴最后才省
+    const live = new Uint8Array(nT).fill(1); let left = nT; const box = new Map(), size = new Map(); for (let i = 0; i < nP; i++) { const r = root(i); let b = box.get(r); if (!b) box.set(r, (b = [9, -9, 9, -9, 9, -9])); for (let k = 0; k < 3; k++) { const v = PX[i * 3 + k]; if (v < b[k * 2]) b[k * 2] = v; if (v > b[k * 2 + 1]) b[k * 2 + 1] = v; } }
+    for (const [r, b] of box) size.set(r, [b[1] - b[0], b[3] - b[2], b[5] - b[4]].sort((x, y) => x - y)[1]);
+    const nn = new Float64Array(3), nor = (a, b, c) => { a *= 3; b *= 3; c *= 3; const ax = PX[a], ay = PX[a + 1], az = PX[a + 2], ux = PX[b] - ax, uy = PX[b + 1] - ay, uz = PX[b + 2] - az, vx = PX[c] - ax, vy = PX[c + 1] - ay, vz = PX[c + 2] - az; nn[0] = uy * vz - uz * vy; nn[1] = uz * vx - ux * vz; nn[2] = ux * vy - uy * vx; };
+    const plane = (p, x, y, z, d, w) => { const k = p * 10; Q[k] += w * x * x; Q[k + 1] += w * x * y; Q[k + 2] += w * x * z; Q[k + 3] += w * x * d; Q[k + 4] += w * y * y; Q[k + 5] += w * y * z; Q[k + 6] += w * y * d; Q[k + 7] += w * z * z; Q[k + 8] += w * z * d; Q[k + 9] += w * d * d; }, ed = new Map();
+    for (let t = 0; t < nT; t++) { const a = pid[T[t * 3]], b = pid[T[t * 3 + 1]], c = pid[T[t * 3 + 2]]; nor(a, b, c); const l = Math.hypot(nn[0], nn[1], nn[2]) || 1e-12, x = nn[0] / l, y = nn[1] / l, z = nn[2] / l, d = -(x * PX[a * 3] + y * PX[a * 3 + 1] + z * PX[a * 3 + 2]); for (const p of [a, b, c]) { plane(p, x, y, z, d, l / 6); area[p] += l / 6; } for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? p * nP + q : q * nP + p; ed.set(k, (ed.get(k) || 0) + 1); } }
+    for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) { const a = pid[T[t * 3 + k]], b = pid[T[t * 3 + (k + 1) % 3]]; if (ed.get(a < b ? a * nP + b : b * nP + a) !== 1) continue; nor(pid[T[t * 3]], pid[T[t * 3 + 1]], pid[T[t * 3 + 2]]); const e = [0, 1, 2].map(i => PX[b * 3 + i] - PX[a * 3 + i]), m = chxN3(chxX(e, nn)), w = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]) * 2, d = -(m[0] * PX[a * 3] + m[1] * PX[a * 3 + 1] + m[2] * PX[a * 3 + 2]); plane(a, ...m, d, w); plane(b, ...m, d, w); } // 开口的边不要缩
+    const mis = (a, b) => { // 两个点换过去差多少：颜色、贴图、骨头、脸
+      const a3 = a * 3, b3 = b * 3, a4 = a * 4, b4 = b * 4, r = C[a3] - C[b3], g = C[a3 + 1] - C[b3 + 1], e = C[a3 + 2] - C[b3 + 2], u = (U[a * 2] - U[b * 2]) * 2, v = (U[a * 2 + 1] - U[b * 2 + 1]) * 2, x = P[a3] - P[b3], y = P[a3 + 1] - P[b3 + 1], z = P[a3 + 2] - P[b3 + 2]; let s = (r * r + g * g + e * e) * 0.006;
+      const uv = Math.sqrt(u * u + v * v) - 4 * Math.sqrt(x * x + y * y + z * z); if (uv > 0) s += uv * uv * 0.02; let w = 0; for (let i = 0; i < 2; i++) { const wa = W[a4 + i]; if (wa <= 0.01) continue; let q = 0; for (let j = 0; j < 4; j++) if (J[b4 + j] === J[a4 + i]) q += W[b4 + j]; w += Math.abs(wa - q); } s += w * w * 0.0006; if (Fc && Fc[a] !== Fc[b]) s += 0.004; return s + (1 - Nn[a3] * Nn[b3] - Nn[a3 + 1] * Nn[b3 + 1] - Nn[a3 + 2] * Nn[b3 + 2]) * 1e-5; };
+    const eva = (a, b) => { const x = PX[b * 3], y = PX[b * 3 + 1], z = PX[b * 3 + 2], i = a * 10, j = b * 10, q = k => Q[i + k] + Q[j + k]; return Math.max(0, q(0) * x * x + 2 * q(1) * x * y + 2 * q(2) * x * z + 2 * q(3) * x + q(4) * y * y + 2 * q(5) * y * z + 2 * q(6) * y + q(7) * z * z + 2 * q(8) * z + q(9)); };
+    const best = new Int32Array(nP).fill(-1), cost = new Float64Array(nP).fill(Infinity), NB = [[], []], nb = (p, k) => { const s = NB[k]; s.length = 0; for (const t of adj[p]) for (let i = t * 3; i < t * 3 + 3; i++) { const q = pid[T[i]]; if (q !== p && !s.includes(q)) s.push(q); } return s; };
+    const wp = [], wq = [], wm = [], swap = (p, q) => { // p 的每一种点（颜色、贴图不同）换成 q 的哪一种
+      wp.length = wq.length = wm.length = 0; for (const t of adj[q]) for (let i = t * 3; i < t * 3 + 3; i++) if (pid[T[i]] === q && !wq.includes(T[i])) wq.push(T[i]); let m = 0;
+      for (const t of adj[p]) for (let i = t * 3; i < t * 3 + 3; i++) { const v = T[i]; if (pid[v] !== p || wp.includes(v)) continue; let b = wq[0], c = Infinity; for (const j of wq) { const s = mis(v, j); if (s < c) { c = s; b = j; } } wp.push(v); wm.push(b); if (c > m) m = c; } return m; };
+    const okay = (p, q, np) => { const nq = nb(q, 1); let sh = 0; for (const x of np) if (nq.includes(x)) sh++; if (sh > 2) return false; for (const t of adj[p]) { let a = pid[T[t * 3]], b = pid[T[t * 3 + 1]], c = pid[T[t * 3 + 2]]; if (a === q || b === q || c === q) continue; nor(a, b, c); const x = nn[0], y = nn[1], z = nn[2]; if (a === p) a = q; else if (b === p) b = q; else c = q; nor(a, b, c); const l = Math.hypot(nn[0], nn[1], nn[2]); if (l < 1e-9 || x * nn[0] + y * nn[1] + z * nn[2] < 0.35 * l * Math.sqrt(x * x + y * y + z * z)) return false; } return true; };
+    const tryE = (p, q, np) => { const e = eva(p, q); if (e * imp[p] >= cost[p]) return; const c = (e + swap(p, q) * area[p]) * imp[p]; if (c < cost[p] && okay(p, q, np)) { cost[p] = c; best[p] = q; } }, find = p => { best[p] = -1; cost[p] = Infinity; if (!adj[p].length) return; const np = nb(p, 0); for (const q of np) tryE(p, q, np); };
+    const kill = t => { for (let i = t * 3; i < t * 3 + 3; i++) { const a = adj[pid[T[i]]], k = a.indexOf(t); if (k >= 0) { a[k] = a[a.length - 1]; a.pop(); } } live[t] = 0; left--; }, out = []; let first = 1;
+    for (const [want, small] of cut) {
+      for (let t = 0; t < nT; t++) { if (!live[t]) continue; const p = pid[T[t * 3]]; if (size.get(root(p)) < (imp[p] > 1 ? small * 0.4 : small)) kill(t); }
+      if (first) { for (let p = 0; p < nP; p++) find(p); first = 0; }
+      while (left > want) {
+        let p = -1, c = Infinity; for (let i = 0; i < nP; i++) if (cost[i] < c) { c = cost[i]; p = i; } if (p < 0) break; const q = best[p]; if (!adj[p].length || !adj[q].length) { find(p); continue; } if (!okay(p, q, nb(p, 0))) { const was = cost[p]; find(p); if (best[p] === q && cost[p] === was) cost[p] = Infinity; continue; }
+        swap(p, q); for (const t of adj[p].slice()) { const i = t * 3; if (pid[T[i]] === q || pid[T[i + 1]] === q || pid[T[i + 2]] === q) { kill(t); continue; } for (let k = i; k < i + 3; k++) if (pid[T[k]] === p) T[k] = wm[wp.indexOf(T[k])]; adj[q].push(t); } adj[p].length = 0; cost[p] = Infinity; best[p] = -1; for (let k = 0; k < 10; k++) Q[q * 10 + k] += Q[p * 10 + k]; area[q] += area[p];
+        find(q); for (const x of nb(q, 0).slice()) { if (best[x] === p || best[x] === q) find(x); else tryE(x, q, nb(x, 0)); }
+      }
+      const r = []; for (let t = 0; t < nT; t++) if (live[t]) r.push(T[t * 3], T[t * 3 + 1], T[t * 3 + 2]); out.push(r);
+    }
+    return out;
+  };
+  // 一个人一次画完的网格：身体 + 围巾 +（外线：同样的点再来一份，面反过来）。l：-1 特写 0 近 1 中 2 平常玩的距离 3 很远。kd = [有没有脸, 光泽, 外线?, 围巾?]，X = 外线多粗
+  const chxLow = (d, sc) => { const k = d.id + 'low' + (sc ? 's' : ''); if (chxDat[k]) return chxDat[k]; const D = sc ? chxScarfD(d, 1) : chxData(d, 1); if (!sc) chxFaceOn(d, 1); return (chxDat[k] = chxSimp(D, sc ? [[56, 0], [34, 0], [24, 0]] : [[740, 0.024], [380, 0.045], [330, 0.05]])); };
+  const chxFaceOn = (d, l) => { // 哪些点在脸那一片下面（那里会贴上表情）
+    const D = chxData(d, l); if (D.F) return D.F; const f = chxFaceData(d, l), n = D.P.length / 3, F = new Uint8Array(n), up = D.bind[2][1];
+    for (let i = 0; i < n; i++) { if (D.J[i * 4] !== 2 || D.W[i * 4] < 0.99 || D.N[i * 3 + 2] < -0.25) continue; const x = D.P[i * 3], y = D.P[i * 3 + 1] - up, z = D.P[i * 3 + 2]; let hit = 0; for (const e of d.face.dome || []) for (const q of [-1, 1]) if (Math.abs(Math.hypot(x - (d.s.head.c[0] || 0) - q * e[0], y - d.s.head.c[1] - e[1], z - d.s.head.c[2] - e[2]) - e[3]) < 0.02) hit = 1; // 凸出来的眼睛（青蛙）
+      for (let t = 0; t < f.I.length && !hit; t += 3) { const a = f.I[t] * 3, q = f.I[t + 1] * 3, r = f.I[t + 2] * 3, ax = f.P[a], ay = f.P[a + 1], bx = f.P[q], by = f.P[q + 1], cx = f.P[r], cy = f.P[r + 1], dn = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(dn) < 1e-9) continue; const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / dn, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / dn, w = 1 - u - v; if (u < -0.05 || v < -0.05 || w < -0.05) continue; const g = u * f.P[a + 2] + v * f.P[q + 2] + w * f.P[r + 2] - z; if (g > -0.001 && g < (l === 1 ? 0.022 : 0.012)) hit = 1; }
+      F[i] = hit; }
+    return (D.F = F);
+  };
+  const chxLinC = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const chxMesh = (d, l, team) => {
+    const key = d.id + 'm' + l + (team ? 't' : ''); if (chxDat[key]) return chxDat[key]; const P = [], N = [], U = [], C = [], J = [], W = [], X = [], I = [], lo = Math.min(1, l), face = chxFaceOn(d, lo);
+    const add = (D, Is, F, ink, sc) => { const mp = new Map(); for (let t = 0; t < Is.length; t += 3) { const v = [Is[t], Is[t + 1], Is[t + 2]]; if (ink) [v[1], v[2]] = [v[2], v[1]]; for (const i of v) { let n = mp.get(i); if (n == null) { n = P.length / 3; mp.set(i, n); for (let k = 0; k < 3; k++) { P.push(D.P[i * 3 + k]); N.push(D.N[i * 3 + k]); C.push(chxLinC(D.C[i * 3 + k])); } U.push(D.U[i * 2], D.U[i * 2 + 1]); const a = [0, 1, 2, 3].map(k => [D.W[i * 4 + k], D.J[i * 4 + k]]).sort((p, q) => q[0] - p[0]), s = a[0][0] + a[1][0] || 1; J.push(a[0][1], a[1][1], 0, 0); W.push(a[0][0] / s, a[1][0] / s, 0, 0); X.push(D.O[i * 2], D.O[i * 2 + 1], ink ? 1 : 0, sc ? 2 : F && F[i] ? 1 : 0); } I.push(n); } } };
+    const D = chxData(d, lo), far = l > 1 ? chxLow(d) : null, S = team ? chxScarfD(d, Math.max(0, lo)) : null, fs = l > 1 && team ? chxLow(d, 1) : null, lim = l < 0 ? 0 : l === 0 ? 0.52 : l === 1 ? 0.93 : 0.5, ln = (D, Is) => Array.from(Is).filter((v, i, a) => D.O[a[i - i % 3] * 2] > lim);
+    add(D, l > 2 ? far[2] : l > 1 ? far[0] : D.I, face, 0, 0); if (S) add(S, l > 2 ? fs[2] : l > 1 ? fs[0] : S.I, null, 0, 1); const nb = I.length;
+    if (l < 3) { add(D, ln(D, l > 1 ? far[1] : D.I), null, 1, 0); if (S && l !== 1) add(S, l > 1 ? fs[1] : S.I, null, 1, 1); }
+    return (chxDat[key] = { P: new Float32Array(P), N: new Float32Array(N), U: new Float32Array(U), C: new Float32Array(C), J: new Uint8Array(J), W: new Float32Array(W), X: new Float32Array(X), I: P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I), nb });
+  };
+
   // ───────── 3D ─────────
   // 自己的 toon 光：跟着场景的太阳方向和颜色，但亮度锁在一个范围，所以晚上的地图人物一样看得清楚
   const CHX_GL_PARS = 'uniform vec4 chxFl; uniform float chxFd;\n';
@@ -1062,14 +1177,32 @@
     };
     m.customProgramCacheKey = () => 'chx' + kind; return m;
   };
+  // 一次画完的人（身体、外线、脸、围巾同一次）。chxo = [外线多粗, 光泽, 是外线?, 1 脸 / 2 围巾]；骨头最多两根（少读一半贴图）；chxFm 脸图、chxFc 脸的中心、chxTm 队伍颜色、chxEd 很远的人用描边代替外线
+  const chxHookM = m => {
+    m.userData.chx = { chxFl: { value: new THREE.Vector4(1, 1, 1, 0) }, chxFd: { value: 1 }, chxW: { value: 0.011 }, chxFm: { value: null }, chxFc: { value: new THREE.Vector2() }, chxTm: { value: new THREE.Color(1, 1, 1) }, chxEd: { value: 0 }, chxIk: { value: new THREE.Color(CHX_INK) } };
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, m.userData.chx);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 chxo; uniform float chxW, chxEd; uniform vec2 chxFc; varying vec4 vCx; varying vec2 vCxf;')
+        .replace('#include <skinbase_vertex>', 'mat4 cxSk = bindMatrixInverse * (skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y)) * bindMatrix;')
+        .replace('#include <skinnormal_vertex>', 'objectNormal = (cxSk * vec4(objectNormal, 0.0)).xyz;').replace('#include <skinning_vertex>', 'transformed = (cxSk * vec4(transformed, 1.0)).xyz;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCx = vec4(chxo.w > 0.5 && chxo.w < 1.5 ? 1.0 : 0.0, chxo.y, chxo.z, chxo.w > 1.5 ? 1.0 : 0.0); vCxf = (position.xy - chxFc) * 2.0 + 0.5;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nif (chxo.z > 0.5) { mvPosition.xyz += normalize(transformedNormal) * chxW * chxo.x * clamp(-mvPosition.z * 0.0032 / chxW, 0.75, 2.4); mvPosition.xyz *= 1.0 + chxW * (0.5 + (1.0 - chxo.x) * 5.0) / max(0.1, -mvPosition.z); gl_Position = projectionMatrix * mvPosition; } else if (chxEd > 0.5) { mvPosition.xyz += normalize(transformedNormal) * chxW * 0.75; gl_Position = projectionMatrix * mvPosition; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vCx; varying vec2 vCxf; uniform sampler2D chxFm; uniform vec3 chxTm, chxIk; uniform float chxEd;\n#define vChxo vCx.y\n' + CHX_GL_PARS).replace('#include <gradientmap_pars_fragment>', 'vec3 getGradientIrradiance(vec3 n, vec3 l) { return vec3(dot(n, l) * 0.5 + 0.5); }').replace('#include <lights_toon_fragment>', 'ToonMaterial material; material.diffuseColor = vec3(1.0);').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), chxTm, vCx.w);')
+        .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', CHX_GL_TOON.replace('outgoingLight = mix(outgoingLight, chxFl.rgb, chxFl.a);', 'outgoingLight = mix(outgoingLight, chxIk, chxEd * smoothstep(0.74, 0.86, cxF));\nvec4 cxFt = texture2D(chxFm, vCxf); outgoingLight = mix(outgoingLight, cxFt.rgb, cxFt.a * smoothstep(0.4, 0.6, vCx.x));\noutgoingLight = mix(outgoingLight, chxIk, step(0.5, vCx.z)); outgoingLight = mix(outgoingLight, chxFl.rgb, chxFl.a * (1.0 - 0.3 * step(0.5, vCx.z)));')).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + CHX_GL_FADE);
+    };
+    m.customProgramCacheKey = () => 'chxM'; return m;
+  };
+  // 脚下：软影子 + 自己颜色的圈，两个三角形，圆是着色器画的
+  const chxRingMat = c => { // c = 圈的颜色，没有就只有影子
+    const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), u = { chxRc: { value: new THREE.Color(c || '#ffffff') }, chxRa: { value: c ? 1 : 0 } };
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCr = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCr; uniform vec3 chxRc; uniform float chxRa;').replace('#include <color_fragment>', 'float cr = length(vCr), cw = max(fwidth(cr), 0.002), ca = cr < 0.12 ? mix(0.42, 0.38, cr / 0.12) : mix(0.38, 0.12 * chxRa, clamp((cr - 0.12) / 0.12, 0.0, 1.0)); ca *= 1.0 - smoothstep(0.24, 0.24 + cw, cr); float cb = chxRa * 0.95 * smoothstep(0.254 - cw * 0.5, 0.254 + cw * 0.5, cr) * (1.0 - smoothstep(0.302 - cw * 0.5, 0.302 + cw * 0.5, cr)); diffuseColor.rgb = cb > ca ? chxRc : vec3(0.0116, 0.0060, 0.0395); diffuseColor.a *= max(ca, cb);'); };
+    m.customProgramCacheKey = () => 'chxR'; return m;
+  };
+  const chxRingQ = () => { const g = new THREE.BufferGeometry(), r = 0.31; g.setAttribute('position', new THREE.Float32BufferAttribute([-r, 0, -r, r, 0, -r, r, 0, r, -r, 0, r], 3)); g.setIndex([0, 2, 1, 0, 3, 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r * 1.5); return g; };
   const chxRes = {}; // GPU 上共用的东西：有人用才留着，最后一个人 dispose 就放掉
   const chxTake = (k, make) => { const r = chxRes[k] || (chxRes[k] = { n: 0, v: make() }); r.n++; return r.v; };
   const chxDrop = k => { const r = chxRes[k]; if (r && --r.n <= 0) { for (const x of [].concat(r.v)) x && x.dispose && x.dispose(); delete chxRes[k]; } };
-  const chxGeo3 = (d, lod, line) => {
-    const D = chxData(d, lod), g = new THREE.BufferGeometry(), lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-    g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(D.U, 2)); g.setAttribute('color', new THREE.BufferAttribute(D.C.map(lin), 3));
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(D.J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(D.W, 4)); g.setAttribute('chxo', new THREE.BufferAttribute(D.O, 2)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); if (line) g.setIndex(D.I.length ? Array.from(D.I).filter((v, i) => D.O[D.I[i - i % 3] * 2] > (lod < 0 ? 0 : lod ? 0.93 : 0.52)) : []); return g;
-  };
   const chxFaceData = (d, lod) => { // 脸那一片：头的前半，往外浮一点点（位置从头骨算）
     const D = chxData(d, lod); if (D.face) return D.face; const b = d.s.nkY || 0.525, H = d.s.head, hx = H.c[0] || 0, cy = b + H.c[1], nu = lod < 0 ? 26 : lod ? 8 : 14, nv = nu, P = [], U = [], N = [], I = [];
     const put = (x, y, z, n) => { P.push(x, y - b, z); N.push(...n); U.push(((x - hx) / 0.25 + 1) / 2, ((cy - y) / 0.25 + 1) / 2); };
@@ -1081,80 +1214,102 @@
     }
     return (D.face = { P, U, N, I });
   };
-  const chxFaceGeo = (d, lod) => { const f = chxFaceData(d, lod), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(f.U.map((v, i) => (i % 2 ? 1 - v : v)), 2)); g.setIndex(f.I); return g; };
   const chxScarfD = (d, lod) => { const k = d.id + 'sc' + lod; if (chxDat[k]) return chxDat[k]; const B = chxBuild(d, lod), [y, R, z] = d.s.scarf || [0.52, 0.105, 0], c = '#ffffff'; B.ring([0, y, z || 0], R, 0.03, { c, el: 0.95, ol: 1 }); B.ball([R * 0.72, y - 0.012, (z || 0) - R * 0.8], [0.032, 0.03, 0.028], { c, ol: 1 }); for (const [dx, l] of [[0.03, 0.16], [0.085, 0.13]]) B.tube([[R * 0.72, y - 0.015, (z || 0) - R * 0.85, 0.022], [R * 0.72 + dx, y - l * 0.45, (z || 0) - R - 0.07, 0.032], [R * 0.72 + dx * 1.5, y - l, (z || 0) - R - 0.1, 0.03]], { c, el: 0.45, ol: 1, nv: 6, up: [1, 0, 0], wf: (x, yy) => { const t = chxSS(y - 0.02, y - l, yy) * 0.9; return [['chest', 1 - t], ['c1', t]]; } }); return (chxDat[k] = B.out()); };
-  const chxScarf3 = (d, lod) => { const D = chxScarfD(d, lod), g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', D.P, 3], ['normal', D.N, 3], ['skinIndex', D.J, 4], ['skinWeight', D.W, 4], ['chxo', D.O, 2]]) g.setAttribute(n, new THREE.BufferAttribute(a, k)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); return g; };
   const chxTex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const chxRingGeo = col => { // 脚下：软影子 + 自己颜色的圈（顶点透明度，一次画完）
-    const P = [], C = [], I = [], n = 40, k = new THREE.Color(col || '#ffffff'), row = (r, c, a) => { for (let i = 0; i <= n; i++) { const t = i / n * chxTau; P.push(Math.cos(t) * r, 0, Math.sin(t) * r); C.push(c.r, c.g, c.b, a); } }, dk = new THREE.Color('#1c1238');
-    const rows = [[0, dk, 0.42], [0.12, dk, 0.38], [0.24, dk, col ? 0.12 : 0]]; if (col) rows.push([0.252, k, 0], [0.256, k, 0.95], [0.3, k, 0.95], [0.304, k, 0]);
-    rows.forEach(r => row(...r)); for (let j = 0; j < rows.length - 1; j++) { if (rows[j][1] !== rows[j + 1][1]) continue; for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, c = a + n + 1; I.push(a, a + 1, c, a + 1, c + 1, c); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g;
-  };
   const chxSolid = c => typeof c === 'string' && c[0] === '#' && c.length === 7 ? c : '#' + new THREE.Color(c).getHexString();
 
+  // 显示卡上的几何：一个人物一包，里面每种精细度一份（有外线 / 没外线共用同样的点）。最后一个用的人走了才放掉
+  const chxPack = (d, team) => { const at = {}, geo = {}, all = []; return {
+    has: l => !!at[l], ready: l => !!at[l] || !!chxDat[d.id + 'm' + l + (team ? 't' : '')],
+    geo(l, line) { const k = l + (line ? 'a' : 'b'); if (geo[k]) return geo[k]; let A = at[l]; if (!A) { const M = chxMesh(d, l, team); A = at[l] = { nb: M.nb, a: [['position', M.P, 3], ['normal', M.N, 3], ['uv', M.U, 2], ['color', M.C, 3], ['skinIndex', M.J, 4], ['skinWeight', M.W, 4], ['chxo', M.X, 4]].map(([n, v, z]) => [n, new THREE.BufferAttribute(v, z)]), i: new THREE.BufferAttribute(M.I, 1) }; } const g = new THREE.BufferGeometry(); for (const [n, v] of A.a) g.setAttribute(n, v); g.setIndex(A.i); if (!line) g.setDrawRange(0, A.nb); all.push(g); return (geo[k] = g); },
+    dispose() { all.forEach(g => g.dispose()); all.length = 0; } }; };
+  // 不急的工作：一次做一件，隔一下再做下一件，不会挤在同一格（脸的贴图、更细的模型）
+  const chxJobs = []; let chxJobT = 0; const chxJob = f => { chxJobs.push(f); if (!chxJobT) chxJobT = setTimeout(chxJobGo, 30); }, chxJobGo = () => { chxJobT = 0; let f; while ((f = chxJobs.shift())) if (f() !== false) break; if (chxJobs.length) chxJobT = setTimeout(chxJobGo, 45); };
+  // 画到画面上的时候顺便记：这个人在画面上多高（像素）、刚刚有没有画到。看不到的人就不用算动作
+  let chxSeenN = 0, chxSeenF = -1; const chxSV = { x: 0, y: 0 };
+  function chxSeen(r, s, cam) {
+    const z = this.chxZ, f = r.info.render.frame, e = cam.matrixWorldInverse.elements, w = this.matrixWorld.elements, D = -(e[2] * w[12] + e[6] * (w[13] + z.h * 0.5) + e[10] * w[14] + e[14]); if (f !== chxSeenF) { chxSeenF = f; chxSeenN++; } z.rf = chxSeenN;
+    const p = z.h * cam.projectionMatrix.elements[5] * 0.5 * r.domElement.height / (cam.isPerspectiveCamera ? Math.max(0.05, D) : 1); if (z.sn !== z.n) { z.sn = z.n; z.px = p; } else if (p > z.px) z.px = p;
+  }
+  const CHX_LV = [460, 210, 56]; // 高过几个像素用 0、1、2；再小用 3
+
   function chx3(who, opts = {}) {
-    const T = THREE, d = chxOf(who), o = { h: 1.7, fwd: 'z', lod: 0, shadow: true, outline: true, ring: true, ...opts }, hd = o.hd ? 1 : 0, keys = [], top = chxTop(d); let lod = hd && !o.lod ? -1 : o.lod ? 1 : 0; const take = (k, f) => { keys.push(k); return chxTake(k, f); };
+    const T = THREE, d = chxOf(who), o = { h: 1.7, fwd: 'z', lod: 0, shadow: true, outline: true, ring: true, ...opts }, hd = o.hd ? 1 : 0, keys = [], top = chxTop(d); let best = hd && !o.lod ? -1 : o.lod ? 1 : 0, lod = best; const take = (k, f) => { keys.push(k); return chxTake(k, f); };
     const g = new T.Group(), rig = new T.Group(); g.add(rig); const S0 = o.h * (o.even ? 1 : d.s.sz || 1) / top; rig.scale.setScalar(S0); /* h = 头顶的高度；婆婆矮一点、加班哥高一点（d.s.sz），even:true = 全部一样高 */ rig.rotation.y = o.fwd === '-z' ? Math.PI : o.fwd === 'x' ? Math.PI / 2 : o.fwd === '-x' ? -Math.PI / 2 : 0;
-    const bind = chxBind(d), gk = l => ['g' + d.id + l, 'l' + d.id + l, 'f' + d.id + l], geos = l => { const k = gk(l); return [chxTake(k[0], () => chxGeo3(d, l)), o.outline ? chxTake(k[1], () => chxGeo3(d, l, 1)) : null, chxTake(k[2], () => chxFaceGeo(d, l))]; }, G0 = geos(lod), skin = take('s' + d.id + hd, () => { const t = chxTex(chxSkin(d, hd ? 1024 : 512)); t.flipY = false; return t; });
+    const tc = o.team == null ? null : chxSolid(CHX_TEAM[o.team] || o.team), pack = take((tc ? 'mt' : 'm') + d.id, () => chxPack(d, !!tc)), skin = take('s' + d.id + hd, () => { const t = chxTex(chxSkin(d, hd ? 1024 : 512)); t.flipY = false; return t; });
     // 骨头
-    const root = new T.Group(), bones = CHX_BONES.map(() => new T.Bone()), inv = bind.map(b => new T.Matrix4().makeTranslation(-b[0], -b[1], -b[2])); rig.add(root);
-    bones.forEach((b, i) => (CHX_PAR[i] < 0 ? root : bones[CHX_PAR[i]]).add(b));
-    const skel = new T.Skeleton(bones, inv), mats = [], mat = m => { mats.push(m); return m; }, sph = new T.Sphere(new T.Vector3(0, 0.5, 0), 1.4);
-    const mk = (geo, m) => { const s = new T.SkinnedMesh(geo, m); s.bindMode = 'attached'; s.bind(skel, new T.Matrix4()); s.boundingSphere = sph; s.frustumCulled = true; root.add(s); return s; };
-    const body = mk(G0[0], mat(chxHook(new T.MeshToonMaterial({ map: skin, vertexColors: true }), 0))); body.castShadow = !!o.shadow; body.receiveShadow = !!o.recv;
-    let line = null; if (o.outline) { line = mk(G0[1], mat(chxHook(new T.MeshBasicMaterial({ color: CHX_INK, side: T.BackSide, fog: true }), 1))); line.material.userData.chx.chxW.value = 0.012 * o.h; }
-    const fm = mat(chxHook(new T.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 2)), face = new T.Mesh(G0[2], fm); bones[2].add(face); face.renderOrder = 1;
-    // 脚下的圈、队伍围巾
-    const pl = typeof P === 'function' && typeof who === 'string' ? P().find(x => x.id === who) : null, tc = o.team == null ? null : chxSolid(CHX_TEAM[o.team] || o.team), rc = !o.ring ? '' : typeof o.ring === 'string' ? chxSolid(o.ring) : tc || (pl ? chxSolid(pcolor(who)) : '');
-    let ring = null; if (o.ring || o.shadow) { ring = new T.Mesh(take('r' + rc, () => chxRingGeo(rc)), mat(new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); ring.position.y = 0.006; rig.add(ring); }
-    let scarf = null; if (tc) { const sg = take('c' + d.id + lod, () => chxScarf3(d, lod)), m = mat(chxHook(new T.MeshToonMaterial({ color: tc }), 0)); scarf = [mk(sg, m)]; if (line) { scarf.push(mk(sg, line.material)); scarf[1].visible = lod < 1; } }
+    const root = new T.Group(), bones = CHX_BONES.map(() => new T.Bone()), R = chxRig(d), Q = R.Q, B = R.T, inv = CHX_BONES.map((_, i) => new T.Matrix4().makeTranslation(-R.B[i * 3], -R.B[i * 3 + 1], -R.B[i * 3 + 2])); rig.add(root);
+    bones.forEach((b, i) => { (CHX_PAR[i] < 0 ? root : bones[CHX_PAR[i]]).add(b); b.position.set(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); });
+    const skel = new T.Skeleton(bones, inv), mat = chxHookM(new T.MeshToonMaterial({ map: skin, vertexColors: true })), U = mat.userData.chx; let line = !!o.outline; if (hd) pack.geo(best, line); else for (let l = best; l < 4; l++) pack.geo(l, line); // 会用到的精细度先做好，玩的时候换只是换一个指标
+    const body = new T.SkinnedMesh(pack.geo(lod, line), mat); body.bindMode = 'attached'; body.bind(skel, new T.Matrix4()); body.boundingSphere = new T.Sphere(new T.Vector3(0, 0.55, 0), 1.15); body.castShadow = !!o.shadow; body.receiveShadow = !!o.recv; root.add(body);
+    U.chxW.value = 0.012 * o.h; U.chxFc.value.set(d.s.head.c[0] || 0, R.B[7] + d.s.head.c[1]); if (tc) U.chxTm.value.set(tc);
+    // 脚下的圈
+    const pl = typeof P === 'function' && typeof who === 'string' ? P().find(x => x.id === who) : null, rc = !o.ring ? '' : typeof o.ring === 'string' ? chxSolid(o.ring) : tc || (pl ? chxSolid(pcolor(who)) : '');
+    let ring = null; if (o.ring || o.shadow) { ring = new T.Mesh(take('ring', chxRingQ), chxRingMat(rc)); ring.position.y = 0.006; rig.add(ring); }
     // 可以挂东西的点：里面的单位 = 世界单位，+Z = 前面
     const anc = (b, x, y, z) => { const a = new T.Group(); a.position.set(x, y, z); a.scale.setScalar(1 / S0); b.add(a); return a; }, hr = 0.035;
-    const api = { g, d, hr: anc(bones[8], 0, -hr, 0.01), hl: anc(bones[5], 0, -hr, 0.01), head: anc(bones[2], 0, d.s.head.c[1] + d.s.head.r[1] + (d.s.hat || 0), 0), back: anc(bones[1], 0, 0.06, -(d.s.bk || 0.15)), bones, meshes: { body, line, face, ring } };
-    // 表情
-    let tex = null, texK = ''; const setFace = (m, bl, lk) => { const k = 'x' + d.id + hd + m + bl + lk; if (k === texK) return; const t = take(k, () => chxTex(chxFaceCv(d, m, bl / 2, lk, hd ? 512 : 256))); fm.map = t; if (!tex) fm.needsUpdate = true; tex = t; texK = k; };
-    // 动作
-    let cur = 'idle', ct = Math.random() * 3, sp = null, once = null, from = null, mixT = 1, last = null, aim = 0, aimT = 0, mood = null, moodT = 0, clock = Math.random() * 9, blink = 1 + Math.random() * 3, look = 0, lookT = 2, fl = 0, flS = 1, dead = false, steer = 0;
-    const sec = [0, 0, 0, 0, 0, 0], sv = [0, 0, 0, 0, 0, 0]; let px = null, py = 0, pz = 0, pr = 0, lean = 0, hy0 = 0, vf = 0, vs = 0, vy = 0;
-    const pose = () => { const A = CHX_AN[cur], p = chxP0(d), k = A.loop ? ((ct / A.d) % 1 + 1) % 1 : Math.min(1, ct / A.d); A.f(p, k, clock, d, steer); if (d.pose) d.pose(p, cur, k, clock); return p; };
-    api.set = (a, q = {}) => {
-      if (!CHX_AN[a]) a = 'idle'; sp = q.speed == null ? null : q.speed; const o1 = q.once ? q.then || 'idle' : null;
-      if (a === cur && !(q.once && ct >= CHX_AN[a].d) && q.t == null) { if (!q.once) once = null; return api; }
-      from = last; mixT = from ? 0 : 1; const lp = CHX_AN[a].cyc && CHX_AN[cur].cyc ? (ct / CHX_AN[cur].d) % 1 : 0; cur = a; ct = q.t != null ? q.t : lp * CHX_AN[a].d; once = o1; return api;
+    // meshes.line.visible / face.visible：跟以前一样可以关掉外线、脸（现在是同一个网格）
+    const parts = { body, ring, line: { get visible() { return line; }, set visible(v) { v = !!v; if (v === line || dead) return; line = v; body.geometry = pack.geo(lod, line); } }, face: { visible: true } };
+    const api = { g, d, hr: anc(bones[8], 0, -hr, 0.01), hl: anc(bones[5], 0, -hr, 0.01), head: anc(bones[2], 0, d.s.head.c[1] + d.s.head.r[1] + (d.s.hat || 0), 0), back: anc(bones[1], 0, 0.06, -(d.s.bk || 0.15)), bones, meshes: parts };
+    // 表情：图一张一张在空档里画，还没好就先留着现在这张
+    let fk = '', fw = ''; const fKey = (m, bl, lk, S) => 'x' + d.id + S + m + bl + lk, fMake = (m, bl, lk, S) => () => chxTex(chxFaceCv(d, m, bl / 2, lk, S)), fTake = (m, bl, lk, S) => { const k = fKey(m, bl, lk, S); return keys.includes(k) ? chxRes[k].v : take(k, fMake(m, bl, lk, S)); };
+    let cm = '', cb = -1, cl = 9, cs = 0; const setFace = (m, bl, lk) => { const S = hd ? 512 : lod > 1 ? 128 : 256; if (m === cm && bl === cb && lk === cl && S === cs) return; cm = m; cb = bl; cl = lk; cs = S; const k = fKey(m, bl, lk, S); fw = k; if (k === fk) return; if (chxRes[k] || !U.chxFm.value || hd) { U.chxFm.value = fTake(m, bl, lk, S); fk = k; } else chxJob(() => { if (dead) return false; const t = fTake(m, bl, lk, S); if (fw === k) { U.chxFm.value = t; fk = k; } }); };
+    if (!hd) for (const [m, b] of [['ok', 1], ['ok', 2], ['happy', 0], ['focus', 0], ['hurt', 0], ['wow', 0]]) chxJob(() => { const S = best > 0 ? 128 : 256; if (dead || keys.includes(fKey(m, b, 0, S))) return false; fTake(m, b, 0, S); });
+    // 动作。小数全部放在 z 里（放在一般变数里，每次改都会生一个新数字）
+    const z = { ct: 0.5, k: 0.5, sp: 0.5, mix: 0.5, aim: 0.5, aimT: 0.5, clock: 0.5, blink: 0.5, lookT: 0.5, moodT: 0.5, fl: 0.5, flS: 0.5, steer: 0.5, px: 0.5, X: 0.5, Y: 0.5, Z: 0.5, yaw: 0.5, lean: 0.5, hy: 0.5, vf: 0.5, vs: 0.5, vy: 0.5, acc: 0.5, h: 0.5, rf: 0, sn: 0, n: 0 };
+    z.ct = Math.random() * 3; z.sp = -1; z.mix = 1; z.aim = z.aimT = z.moodT = z.fl = z.steer = z.X = z.Y = z.Z = z.yaw = z.lean = z.hy = z.vf = z.vs = z.vy = z.acc = z.px = 0; z.flS = 1; z.clock = Math.random() * 9; z.blink = 1 + Math.random() * 3; z.lookT = 2; z.h = o.h; z.sn = -1; body.chxZ = z; body.onBeforeRender = chxSeen;
+    let cur = 'idle', A = CHX_AN.idle, tab = chxTab(d, 'idle'), once = null, dead = false, mood = null, look = 0, posed = false, moved = false, fresh = true; const V = new Float64Array(CHX_NP), F = new Float64Array(CHX_NP), sec = new Float64Array(6), sv = new Float64Array(6), tg = new Float64Array(6), ph = Math.floor(Math.random() * 8);
+    api.set = (a, q) => {
+      if (!CHX_AN[a]) a = 'idle'; const on = !!(q && q.once); z.sp = q && q.speed != null ? q.speed : -1; const o1 = on ? q.then || 'idle' : null, qt = q && q.t != null;
+      if (a === cur && !(on && z.ct >= A.d) && !qt) { if (!on) once = null; return api; }
+      if (posed) { F.set(V); z.mix = 0; } else z.mix = 1; const N = CHX_AN[a], lp = N.cyc && A.cyc ? (z.ct / A.d) % 1 : 0; cur = a; A = N; tab = chxTab(d, a); z.ct = qt ? q.t : lp * N.d; once = o1; fresh = true; return api;
     };
     api.anim = () => cur;
-    api.face = (m, s) => { mood = CHX_MOOD.includes(m) ? m : null; moodT = s || 1e9; return api; };
-    api.aim = a => { aimT = Math.max(-1.2, Math.min(1.2, a || 0)); return api; };
-    api.steer = v => { steer += (Math.max(-1, Math.min(1, v || 0)) - steer) * 0.3; return api; }; // drive：方向盘 -1 左 .. 1 右
-    api.flash = (c, s) => { const k = new T.Color(c || '#ffffff'); fl = flS = s || 0.12; mats.forEach(m => m.userData.chx && m.userData.chx.chxFl.value.set(k.r, k.g, k.b, 0.8)); return api; };
-    api.fade = a => { mats.forEach(m => m.userData.chx && (m.userData.chx.chxFd.value = a)); if (ring) ring.material.opacity = a; body.castShadow = !!o.shadow && a > 0.5; return api; };
+    api.face = (m, s) => { mood = CHX_MOOD.includes(m) ? m : null; z.moodT = s || 1e9; return api; };
+    api.aim = a => { z.aimT = Math.max(-1.2, Math.min(1.2, a || 0)); return api; };
+    api.steer = v => { z.steer += (Math.max(-1, Math.min(1, v || 0)) - z.steer) * 0.3; return api; }; // drive：方向盘 -1 左 .. 1 右
+    api.flash = (c, s) => { const k = new T.Color(c || '#ffffff'); z.fl = z.flS = s || 0.12; U.chxFl.value.set(k.r, k.g, k.b, 0.8); return api; };
+    api.fade = a => { U.chxFd.value = a; if (ring) ring.material.opacity = a; body.castShadow = !!o.shadow && a > 0.5 && lod < 3; return api; };
     api.floor = y => { if (ring) ring.position.y = (y - g.position.y) / S0 + 0.006; return api; }; // 跳起来时圈留在地上
-    api.lod = l => { // 随时换精细度：0 平常、1 远的 / 人多
-      l = l ? 1 : hd ? -1 : 0; if (l === lod || dead) return api; const n = geos(l); body.geometry = n[0]; if (line) line.geometry = n[1]; face.geometry = n[2]; if (scarf) { scarf[0].geometry = take('c' + d.id + l, () => chxScarf3(d, l)); if (scarf[1]) { scarf[1].geometry = scarf[0].geometry; scarf[1].visible = l < 1; } } gk(lod).forEach((k, i) => (i !== 1 || o.outline) && chxDrop(k)); lod = l; return api;
+    const level = l => { if (l === lod) return; lod = l; body.geometry = pack.geo(l, line); U.chxEd.value = l > 2 ? 1 : 0; body.castShadow = !!o.shadow && l < 3 && U.chxFd.value > 0.5; };
+    api.lod = l => { // 最细可以到哪里：0 平常、1 远的 / 人多。实际用哪一份，看这个人在画面上多大，自己换
+      if (dead) return api; l = l ? 1 : hd ? -1 : 0; if (l === best) return api; best = l; if (lod < l || hd) level(l); else if (!pack.ready(l)) chxJob(() => { if (dead) return false; pack.geo(l, line); }); return api;
     };
+    api.level = () => lod;
     api.tick = dt => {
-      if (dead) return; dt = Math.max(0, Math.min(0.1, dt || 0)); clock += dt; const A = CHX_AN[cur];
-      if (A.cyc && sp != null) { const f = Math.max(0.55 / A.d, Math.min(1.75 / A.d, sp / o.h / A.cyc)); ct += dt * f * A.d; } else ct += dt;
-      if (once && ct >= A.d) { const t = once; once = null; api.set(t); }
-      aim += (aimT - aim) * Math.min(1, dt * 16);
+      if (dead) return; dt = Math.max(0, Math.min(0.1, dt || 0)); z.clock += dt; z.n++;
+      if (A.cyc && z.sp >= 0) { const f = Math.max(0.55 / A.d, Math.min(1.75 / A.d, z.sp / o.h / A.cyc)); z.ct += dt * f * A.d; } else z.ct += dt;
+      if (once && z.ct >= A.d) { const t = once; once = null; z.sp = -1; if (t !== cur) api.set(t); }
+      if (z.fl > 0) { z.fl -= dt; U.chxFl.value.w = Math.max(0, z.fl / z.flS) * 0.8; }
+      if (z.moodT > 0) { z.moodT -= dt; if (z.moodT <= 0) mood = null; }
+      // 看不看得到、多大：决定用哪一份模型、几格算一次动作
+      z.acc += dt; let every = 1; const seen = z.sn >= 0, away = seen && (z.n - z.sn > 4 || chxSeenN - z.rf > 6);
+      if (away) every = 8; else if (seen && z.px > 0) {
+        if (!hd) { const p = z.px; let l = lod; if (l < 0) l = 0; if (l > 0 && p > CHX_LV[l - 1] * 1.1) l--; else if (l < 3 && p < CHX_LV[l] * 0.92) l++; if (l < best) l = best; if (l < lod && !pack.has(l)) l = lod; level(l); }
+        if (z.px < 60) every = z.px < 32 ? 3 : 2;
+      }
+      if (fresh && !away) { every = 1; fresh = false; }
+      if (every > 1 && (z.n + ph) % every) { if (moved) chxPut(bones, Q); return; }
+      const dq = Math.min(0.1, z.acc); z.acc = 0;
+      z.aim += (z.aimT - z.aim) * Math.min(1, dq * 16);
       // 自己量移动：转弯会斜、尾巴耳朵慢半拍
-      const G = g.position, yaw = g.rotation.y + rig.rotation.y; if (px != null && dt > 0) { const vx = (G.x - px) / dt / o.h, vz = (G.z - pz) / dt / o.h, s = Math.sin(yaw), c = Math.cos(yaw), q = Math.min(1, dt * 12), far = Math.abs(vx) + Math.abs(vz) > 40; let dr = yaw - pr; dr = Math.atan2(Math.sin(dr), Math.cos(dr)) / dt; if (!far) { vf += (vx * s + vz * c - vf) * q; vs += (vx * c - vz * s - vs) * q; vy += ((G.y - py) / dt / o.h - vy) * q; lean += (Math.max(-0.3, Math.min(0.3, -dr * Math.min(3, Math.abs(vf)) * 0.028)) - lean) * Math.min(1, dt * 8); } } px = G.x; py = G.y; pz = G.z; pr = yaw;
-      let p = pose(); if (mixT < 1 && from) { mixT = Math.min(1, mixT + dt / 0.12); p = chxMixP(from, p, chxSS(0, 1, mixT)); } last = p;
-      const head = p.y + p.hy, hv = dt > 0 ? (head - hy0) / dt : 0; hy0 = head; const V = Math.max(-3, Math.min(3, vy + hv)), Fv = Math.max(-2, Math.min(2.5, vf));
-      const tg = [0.22 * Fv - 0.3 * V, -vs * 0.3, -0.12 * Fv + 0.16 * V, vs * 0.08, 0.22 * Fv - 0.1 * V, -vs * 0.15];
-      for (let i = 0; i < 6; i++) { const st = i < 2 ? 90 : i < 4 ? 190 : 110, h = Math.min(dt, 0.033); sv[i] += ((tg[i] - sec[i]) * st - sv[i] * (i < 2 ? 9 : 12)) * h; sec[i] = Math.max(-1.2, Math.min(1.2, sec[i] + sv[i] * h)); }
-      const q0 = p.rc; p.rc += lean; const S = chxSolve(d, bind, p, aim, sec); p.rc = q0;
-      root.position.set(S.root.p[0], S.root.p[1], S.root.p[2]); root.quaternion.set(...S.root.q); rig.scale.set(S0 * S.root.sx, S0 * S.root.sy, S0 * S.root.sx); if (ring) ring.scale.set(1 / S.root.sx, 1, 1 / S.root.sx);
-      for (let i = 0; i < 22; i++) { const q = S.Q[i], t = S.T[i]; bones[i].quaternion.set(q[0], q[1], q[2], q[3]); bones[i].position.set(t[0], t[1], t[2]); }
-      // 脸
-      if (moodT > 0) { moodT -= dt; if (moodT <= 0) mood = null; } blink -= dt; if (blink < -0.14) blink = Math.random() < 0.15 ? 0.12 : 1.6 + Math.random() * 3.4; lookT -= dt; if (lookT < 0) { look = cur === 'idle' && !look && Math.random() < 0.6 ? (Math.random() < 0.5 ? -1 : 1) : 0; lookT = look ? 0.7 + Math.random() * 0.9 : 1.6 + Math.random() * 3; }
-      const m = mood || A.m || 'ok'; setFace(m, A.shut && !mood ? 2 : ['happy', 'hurt', 'ko'].includes(m) ? 0 : blink > 0 ? 0 : blink > -0.04 || blink < -0.1 ? 1 : 2, m === 'ok' ? look : 0);
-      if (fl > 0) { fl -= dt; const a = Math.max(0, fl / flS) * 0.8; mats.forEach(x => x.userData.chx && (x.userData.chx.chxFl.value.w = a)); }
+      const G = g.position, yaw = g.rotation.y + rig.rotation.y; if (moved && dq > 0) { const vx = (G.x - z.X) / dq / o.h, vz = (G.z - z.Z) / dq / o.h, s = Math.sin(yaw), c = Math.cos(yaw), q = Math.min(1, dq * 12); let dr = yaw - z.yaw; dr = Math.atan2(Math.sin(dr), Math.cos(dr)) / dq; if (Math.abs(vx) + Math.abs(vz) <= 40) { z.vf += (vx * s + vz * c - z.vf) * q; z.vs += (vx * c - vz * s - z.vs) * q; z.vy += ((G.y - z.Y) / dq / o.h - z.vy) * q; z.lean += (Math.max(-0.3, Math.min(0.3, -dr * Math.min(3, Math.abs(z.vf)) * 0.028)) - z.lean) * Math.min(1, dq * 8); } } moved = true; z.X = G.x; z.Y = G.y; z.Z = G.z; z.yaw = yaw;
+      z.k = A.loop ? ((z.ct / A.d) % 1 + 1) % 1 : Math.min(1, z.ct / A.d); chxPoseV(V, d, cur, A, tab, z); if (z.mix < 1) { z.mix = Math.min(1, z.mix + dq / 0.12); const m = z.mix * z.mix * (3 - 2 * z.mix); for (let i = 0; i < CHX_NP; i++) V[i] = F[i] + (V[i] - F[i]) * m; } posed = true;
+      const head = V[cP_y] + V[cP_hy], hv = dq > 0 ? (head - z.hy) / dq : 0; z.hy = head; const W = Math.max(-3, Math.min(3, z.vy + hv)), Fv = Math.max(-2, Math.min(2.5, z.vf)), h = Math.min(dq, 0.033);
+      tg[0] = 0.22 * Fv - 0.3 * W; tg[1] = -z.vs * 0.3; tg[2] = -0.12 * Fv + 0.16 * W; tg[3] = z.vs * 0.08; tg[4] = 0.22 * Fv - 0.1 * W; tg[5] = -z.vs * 0.15;
+      for (let i = 0; i < 6; i++) { sv[i] += ((tg[i] - sec[i]) * (i < 2 ? 90 : i < 4 ? 190 : 110) - sv[i] * (i < 2 ? 9 : 12)) * h; sec[i] = Math.max(-1.2, Math.min(1.2, sec[i] + sv[i] * h)); }
+      const r0 = V[cP_rc]; V[cP_rc] += z.lean; R.a[0] = z.aim; chxSolveV(R, V, sec); V[cP_rc] = r0;
+      const p = R.p, sx = R.s[0], sy = R.s[1], rs = rig.scale; root.position.x = p[0]; root.position.y = p[1]; root.position.z = p[2]; chxPut1(root, R.q, 0); rs.x = rs.z = S0 * sx; rs.y = S0 * sy; if (ring) ring.scale.x = ring.scale.z = 1 / sx;
+      chxPut(bones, Q); for (let i = 0; i < 22; i++) { const b = bones[i].position; b.x = B[i * 3]; b.y = B[i * 3 + 1]; b.z = B[i * 3 + 2]; }
+      // 脸：很小的时候不用眨眼
+      z.blink -= dq; if (z.blink < -0.14) z.blink = Math.random() < 0.15 ? 0.12 : 1.6 + Math.random() * 3.4; z.lookT -= dq; if (z.lookT < 0) { look = cur === 'idle' && !look && Math.random() < 0.6 ? (Math.random() < 0.5 ? -1 : 1) : 0; z.lookT = look ? 0.7 + Math.random() * 0.9 : 1.6 + Math.random() * 3; }
+      if (away) return; const m = mood || A.m || 'ok', b = z.blink, sm = !hd && seen && z.px < 90; setFace(m, A.shut && !mood ? 2 : m === 'happy' || m === 'hurt' || m === 'ko' || sm ? 0 : b > 0 ? 0 : b > -0.04 || b < -0.1 ? 1 : 2, m === 'ok' && !sm ? look : 0);
     };
-    api.dispose = () => { if (dead) return; dead = true; g.removeFromParent(); skel.dispose(); mats.forEach(m => m.dispose()); gk(lod).forEach((k, i) => (i !== 1 || o.outline) && chxDrop(k)); keys.forEach(chxDrop); };
+    api.dispose = () => { if (dead) return; dead = true; g.removeFromParent(); skel.dispose(); mat.dispose(); if (ring) ring.material.dispose(); body.onBeforeRender = () => {}; keys.forEach(chxDrop); };
     api.tick(0); return api;
   }
+  const chxPut1 = (b, Q, i) => { const q = b.quaternion; q._x = Q[i]; q._y = Q[i + 1]; q._z = Q[i + 2]; q._w = Q[i + 3]; }; // 直接写进去：不用每次再换算成角度（没人看骨头的 rotation）
+  const chxPut = (bones, Q) => { for (let i = 0; i < 22; i++) chxPut1(bones[i], Q, i * 4); };
 
   // ───────── 2D：同一个模型在 CPU 上画成小图，存起来重复用 ─────────
   let chxZ = null, chxCol = null, chxPix = {};
