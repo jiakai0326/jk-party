@@ -391,7 +391,8 @@
   function hidBotHide(G, b, dt) {
     const h = hid, A = b.ai, D = HID_AI[G.diff], c = { x: 0, z: 0, jump: 0, rot: 0 }; const [nd] = hidNearSeek(G, b); if (G.ph === 'rev') return c;
     if (A.hit) { A.hit = 0; A.run = 1; A.spot = hidSpot(G, b, 1); A.path = null; if (b.trcd <= 0 && b.p >= 0 && Math.random() < 0.65) hidTrick(G, b); }
-    if (!A.spot && !A.set) { A.spot = hidSpot(G, b, 0); if (!A.spot) return c; }
+    if (A.spot && !h.M.props[A.spot.src]) A.spot = null; if (!A.spot && (!A.set || b.p < 0)) { A.set = 0; A.spot = hidSpot(G, b, 0); // 被戳出来以后没找到地方：再找，不能当作「已经躲好」（以前会拿 props[-1]，整场卡死）
+      if (!A.spot) return c; }
     if (A.spot) {
       if (A.run && nd < 4 && b.p < 0 && G.ph === 'seek' && !b.dash) { /* 被追着：先跑 */ }
       const s = h.M.props[A.spot.src]; if (b.p < 0) { const e = hidGo(b, s.x, s.z, Math.min(2, HID.COPY - 0.4) + s.c.rr * 0.5); if (e) { if (A.jump) { A.jump = 0; c.jump = 1; } return Object.assign(c, e); } if (hidCopy(G, b, A.spot.src, 1)) A.path = null; else if (A.fail || (A.miss = (A.miss || 0) + 1) > 20) { A.fail = 0; A.miss = 0; A.spot = null; } return c; }
@@ -400,7 +401,7 @@
     }
     if (G.ph !== 'seek') return c; A.tn -= dt; A.mvT -= dt;
     if (A.tn <= 0) { if (b.fz > HID.FORCE - 6 || (nd > 3.2 && Math.random() < D.brave) || Math.random() < 0.15) { hidTaunt(G, b, 0); A.tn = 9 + Math.random() * 14; } else A.tn = 2 + Math.random() * 3; }
-    if (A.mvT <= 0) { A.mvT = 25 + Math.random() * 30; if (nd > 8 && Math.random() < 0.5) { A.set = 0; A.spot = hidSpot(G, b, 1); if (A.spot) { A.spot.src = b.p; if (hidDist(A.spot, b) > 7) { A.spot = null; A.set = 1; } } else A.set = 1; } }
+    if (A.mvT <= 0) { A.mvT = 25 + Math.random() * 30; if (nd > 8 && Math.random() < 0.5) { A.set = 0; A.spot = hidSpot(G, b, 1); if (A.spot) { if (b.p >= 0) A.spot.src = b.p; if (hidDist(A.spot, b) > 7) { A.spot = null; A.set = 1; } } else A.set = 1; } }
     return c;
   }
   const hidRoam = (G, b) => { const M = hid.M, A = b.ai; let best = null; for (let i = 0; i < 9; i++) { const r = pickOne(M.rooms), x = r.x0 + 0.8 + Math.random() * (r.x1 - r.x0 - 1.6), z = r.z0 + 0.7 + Math.random() * (r.z1 - r.z0 - 1.4), s = Math.random() * 5 + Math.min(8, Math.hypot(x - b.x, z - b.z)) * 0.5 - (A.seen || []).reduce((n, q) => n + (Math.hypot(q[0] - x, q[1] - z) < 4 ? 2.5 : 0), 0); if (!best || s > best.s) best = { x, z, s }; } A.seen = (A.seen || []).concat([[best.x, best.z]]).slice(-6); return best; };
@@ -434,7 +435,7 @@
     if (!h.auto && m > 0.3 && b.p < 0 && now - h.lookAt > 1300) h.yaw = hidWrap(h.yaw - (jx / Math.max(1, m)) * dt * 0.95); // 走路时镜头慢慢转去走的方向（不用一直拖）
     const seek = hidIsSeek(G, me.id), y = h.yaw, p = h.pit, dir = [h.cam[0], h.cam[1], h.cam[2], Math.sin(y) * Math.cos(p - 0.12), -Math.sin(p - 0.12), Math.cos(y) * Math.cos(p - 0.12)]; h.tg = G.ph === 'rev' || (seek && G.ph === 'hide') || b.stun > 0 ? null : hidLookAt(b, seek ? HID.POKE : HID.COPY, !seek, dir);
   }
-  const hidThink = (G, b, dt) => { if (!b.ai) b.ai = {}; return hidIsSeek(G, b.id) ? hidBotSeek(G, b, dt) : hidBotHide(G, b, dt); };
+  const hidThink = (G, b, dt) => { if (!b.ai) b.ai = {}; try { return hidIsSeek(G, b.id) ? hidBotSeek(G, b, dt) : hidBotHide(G, b, dt); } catch (e) { b.ai = {}; if (!hid.aerr) { hid.aerr = 1; console.error(e); } return { x: 0, z: 0, jump: 0, rot: 0 }; } }; // 一个电脑想错了只重想，不能让整场停住
   function hidStep(G, dt, now) {
     const h = hid; h.t += dt; h.dt = dt; if (G.ph === 'over') return;
     for (const id of G.ids) {
