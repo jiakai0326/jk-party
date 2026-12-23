@@ -409,19 +409,34 @@ void main() { vec3 n = normalize(v); float y = abs(n.y); vec3 k = mix(c, b, smoo
   }
   // ═══ 画质 ═══  d0 / d1 = 多近用精细 / 中等模型，ol = 描边到多远，tri = 场景道具最多几个三角形（超过会自动再简化），pr = 画面倍数
   const WK_Q = { high: { d0: 7.5, d1: 20, ol: 22, tri: 172000, pr: 2, tuft: 1 }, medium: { d0: 4, d1: 13, ol: 12, tri: 88000, pr: 1.5, tuft: 0.55 }, low: { low: 1, d0: 0, d1: 8, ol: 0, tri: 40000, pr: 1.25, tuft: 0.2 } };
-  const WK_STEP = [['high', 2], ['high', 1.5], ['medium', 1.5], ['medium', 1.15], ['low', 1.25], ['low', 1], ['low', 0.75]];
-  let wkQs = null; // 自动画质的状态：i 现在第几级，cap 最多可以到第几级（掉过就不会再回去，所以不会跳来跳去）
-  function wkSaved() { if (wkQs) return wkQs; let v = null; try { v = JSON.parse(localStorage.getItem('jkWkQ') || 'null'); } catch {} const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0, ok = v && v.v === 1 && v.i >= 0 && v.i < WK_STEP.length && Date.now() - v.t < 14 * 864e5; const i = ok ? v.i : touch ? 2 : 0; wkQs = { i, cap: ok ? v.cap || 0 : 0, n: 0, s: 0, good: 0, skip: 1.2, q: WK_STEP[i][0] }; return wkQs; }
+  // 一级一级往下：先降画面倍数，再降模型 / 影子，最后三级一秒只画 30 格（第三个数）。手机最高到第 1 级（倍数 1.5）：再高只是更烫
+  const WK_STEP = [['high', 2], ['high', 1.5], ['medium', 1.5], ['medium', 1.15], ['low', 1.25], ['low', 1.25, 30], ['low', 1, 30], ['low', 0.75, 30]];
+  let wkQs = null; // 自动画质的状态：i 现在第几级（会记住，下次从这级开始），cap = 这次打开网页试过、一上去就跑不动的那级（这次不再上；下次打开会再试一次：省电模式、手机热都会让上次的结果不准）。玩了一阵才变慢（热了）或开着麦才掉的，顺了会自己回去，每掉一次等久一倍
+  function wkSaved() { if (wkQs) return wkQs; let v = null; try { v = JSON.parse(localStorage.getItem('jkWkQ') || 'null'); } catch {} const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0, ok = v && v.v === 2 && v.i >= 0 && v.i < WK_STEP.length && Date.now() - v.t < 14 * 864e5; const i = ok ? v.i : touch ? 2 : 0; wkQs = { i, cap: 0, top: touch ? 1 : 0, n: 0, s: 0, good: 0, soft: 0, bad: 0, at: 0, need: 6, tr: 0, lock: 0, f0: null, ok: {}, mic: 0, half: 0, skip: 1.2, q: WK_STEP[i][0] }; return wkQs; }
   function wkPr(k) { return Math.min(k, window.devicePixelRatio || 1); }
+  function wkStepPr(i, flat) { let p = WK_STEP[i][1]; if (flat) for (let j = 0; j < i; j++) p = Math.min(p, WK_STEP[j][1]); return wkPr(p); } // flat = 没有地图品质的游戏：倍数只降不升
   // 每一格叫一次。realDt = 真的过了几秒（不要先夹到 0.05，不然永远看不出慢）。回传 '2d' = 最低画质还是太慢，游戏自己换 2D
+  // world.noq = 这个游戏没有地图品质可以调（旧的 3D 游戏，由 g_cam.js 的 gfxTick 替它叫）：只调画面倍数和 30 格
   function wkAuto(world, renderer, realDt) {
-    const a = wkSaved(), fix = window.__wkQ; if (fix) { if (world.q !== fix) { world.quality(fix); renderer.setPixelRatio(wkPr(WK_Q[fix].pr)); } return fix; }
-    const set = (i, down) => { a.i = i; a.q = WK_STEP[i][0]; a.n = a.s = a.good = 0; a.skip = 1.2; if (down) a.cap = i; world.quality(a.q); renderer.setPixelRatio(wkPr(WK_STEP[i][1])); a.pr = i; try { localStorage.setItem('jkWkQ', JSON.stringify({ v: 1, i: a.i, cap: a.cap, t: Date.now() })); } catch {} };
-    if (a.w !== world) { a.w = world; a.n = a.s = a.good = 0; a.bad = 0; a.skip = 1.5; world.quality(a.q); renderer.setPixelRatio(wkPr(WK_STEP[a.i][1])); } // 新的一局：先热身，不算
+    const a = wkSaved(), fix = window.__wkQ, N = WK_STEP.length, flat = !!world.noq; renderer.jkSelf = 1;
+    if (fix) { a.half = 0; if (world.q !== fix) { world.quality(fix); renderer.setPixelRatio(wkPr(WK_Q[fix].pr)); } return fix; }
+    const E = i => Math.min(N - 1, i + (a.mic ? 1 : 0)), micNow = () => (typeof gfxMic === 'function' && gfxMic() ? 1 : 0); // 开着麦：手机已经在忙，先多降一级
+    const put = () => { const e = E(a.i), S = WK_STEP[e]; a.e = e; a.q = S[0]; a.half = S[2] ? 1 : 0; world.quality(a.q); renderer.setPixelRatio(wkStepPr(e, flat)); a.n = a.s = a.good = a.soft = a.bad = 0; a.skip = 1.2; };
+    const set = (i, down) => { a.tr = down ? 0 : 2; a.i = i; a.at = 0; if (down === 1) a.cap = i; else if (down === 2) a.need = Math.min(96, a.need * 2); put(); if (down !== 2) try { localStorage.setItem('jkWkQ', JSON.stringify({ v: 2, i: a.i, t: Date.now() })); } catch {} };
+    if (a.w !== world) { a.w = world; a.at = 0; a.mic = micNow(); put(); a.skip = 1.5; } // 新的一局：先热身，不算
     if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
-    a.n++; a.s += realDt; if (a.s < 1.6) return a.q; const f = a.n / a.s; a.n = a.s = 0; a.fps = f;
-    if (f < 27) { a.good = 0; if (++a.bad >= (f < 15 ? 1 : 2)) { a.bad = 0; let i = a.i + 1; while (i < WK_STEP.length && WK_STEP[i][0] === WK_STEP[a.i][0] && wkPr(WK_STEP[i][1]) >= wkPr(WK_STEP[a.i][1])) i++; if (i >= WK_STEP.length) return f < 18 ? '2d' : a.q; set(i, 1); } }
-    else { a.bad = 0; if (f > 55 && a.i > a.cap) { if (++a.good >= 6) set(a.i - 1); } else a.good = 0; } // 十秒都很顺才往上，掉过的那级不再上
+    a.n++; a.s += realDt; if (a.s < 1.6) return a.q; const f = a.n / a.s; a.at += a.s; a.n = a.s = 0; a.fps = f;
+    const m = micNow(); if (m !== a.mic) { a.mic = m; put(); return a.q; } if (a.at > 45) a.ok[a.i] = 1; // 这一级顺顺地玩过 45 秒：之后才掉 = 热了，不是手机不行
+    const near30 = Math.abs(f - 30) < 2, tr = a.tr > 0; if (tr) a.tr--; if (a.lock && f > 40) a.lock = 0;
+    if (a.f0) { const o = a.f0; a.f0 = null; if (near30 && !a.half) { a.lock = 1; a.cap = o.cap; set(o.i); a.tr = 0; return a.q; } } // 降了一级还是刚好 30 格：不是跑不动，是手机自己限 30（省电模式）→ 画质放回去，照 30 格的标准看
+    const h = a.half || a.lock, slow = f < (h ? 24 : 27), soft = !h && f < 48; // soft = 到不了 60：跑不满又全速在算，最烫
+    if (slow || soft) {
+      a.good = 0; if (slow ? ++a.bad >= (f < 15 || tr ? 1 : 2) : ++a.soft >= (tr ? 1 : 3)) { // tr = 刚往上试一级：不行马上退
+        const c = WK_STEP[E(a.i)], pc = wkStepPr(E(a.i), flat); let i = a.i + 1;
+        while (i < N && (E(i) === E(a.i) || ((flat || WK_STEP[E(i)][0] === c[0]) && !WK_STEP[E(i)][2] === !c[2] && wkStepPr(E(i), flat) >= pc))) i++; // 跳过没有变轻的级
+        a.bad = a.soft = 0; if (i >= N) return slow && f < 18 ? '2d' : a.q; if (!slow && near30) a.f0 = { i: a.i, cap: a.cap }; set(i, a.ok[a.i] || a.mic ? 2 : 1);
+      }
+    } else { a.bad = a.soft = 0; if (f > (h ? 28.5 : 55) && a.i > Math.max(a.cap, a.top)) { if (++a.good >= a.need) set(a.i - 1); } else a.good = 0; } // 顺了一阵才往上（第一次 10 秒）；一开始就跑不动的那级不再上
     return a.q;
   }
 

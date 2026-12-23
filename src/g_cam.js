@@ -208,21 +208,48 @@
   }
   // ── 3D（three.js）──
   let cm3Load = null;
+  // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
+  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 网页在后台就不画；③ 慢了几秒、或开着麦，自己一级一级降，顺了再回来。
+  // 怎么降只有一份：wk.js 的 wkAuto / WK_STEP（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
+  // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
+  const GFX = { rs: [], runT: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的
+  function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
+  function gfxMic() { if (window.__gfxMic != null) return !!window.__gfxMic; try { return !!(mic.on || micOthers().length); } catch { return false; } } // 自己开着麦，或在听别人的麦
+  function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkSaved === 'function' && !!wkSaved().half; }
+  function gfxRaf() { // 一秒 30 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
+    if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    window.requestAnimationFrame = cb => {
+      if (!gfxHalf()) return raf(cb);
+      const id = -(++seq), go = t => { if (t === GFX.runT || t - GFX.runT > 29 || !gfxHalf()) { GFX.runT = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); } };
+      map.set(id, raf(go)); return id;
+    };
+    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (n != null) caf(n); } else caf(id); };
+  }
+  function gfxTick(r) { // 主画面每画一格叫一次
+    const now = performance.now(), dt = (now - r.jkT) / 1000; if (dt < 0.004) return; r.jkT = now; // 同一格画几次只算一次
+    if (r.jkSelf || !gfxOn() || r !== GFX.rs[GFX.rs.length - 1] || typeof wkAuto !== 'function') return;
+    wkAuto(r.jkW, r.jkP, dt);
+  }
   // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
   // 所以在这里（所有 3D 游戏都从 cmLoad3 进来）一次改好：dispose() = 原本的 + 共用的东西忘掉这个 renderer + 真的放掉画面。只做一次，游戏自己不用管。
   // 注意：放掉以后那个 canvas 不能再用，要新的 renderer 就用新的 canvas。
   function cm3Free() {
-    const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null;
+    const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null; gfxRaf();
     if (window.WeakRef) E.addEventListener = function (t, f) { // 哪个 renderer 在画的时候，谁挂了 dispose 监听：记下来，离开时拆掉
       if (cur && t === 'dispose') { cur.push([new WeakRef(this), f]); if (cur.length > cur.lim) { const k = cur.filter(([w, g]) => { const o = w.deref(); return o && o.hasEventListener('dispose', g); }); cur.length = 0; for (const q of k) cur.push(q); cur.lim = Math.max(500, k.length * 2); } }
       return add.call(this, t, f);
     };
     T.WebGLRenderer = class extends R0 {
       constructor(o) {
-        super(o); const L = [], drop = this.dispose, lose = this.forceContextLoss; L.lim = 500; let off = 0, lost = 0;
+        super(o); const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1;
         for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(this, a); } finally { cur = p; } }; }
+        const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
+        this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
+        this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
+        this.render = function (sc, ca) { if (document.hidden) return; if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); }; // 网页在后台：不画
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
-        this.dispose = () => { if (off) return; off = 1; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+        this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+        GFX.rs.push(this);
       }
     };
     return true;
