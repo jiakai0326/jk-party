@@ -11,8 +11,18 @@
   function bgkLayer(key, w, h, k, draw) { // 回传 {c 画布, w, h}；太多就丢掉最久没用的
     let o = bgkMem.get(key); if (o) { if (o.at !== key) { bgkMem.delete(key); bgkMem.set(key, o); } return o; }
     const c = bgkCv(w * k, h * k), x = c.getContext('2d'); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); o = { c, w, h }; bgkMem.set(key, o); bgkPx += c.width * c.height;
-    for (const [q, v] of bgkMem) { if (bgkPx < 22e6 || q === key) break; bgkPx -= v.c.width * v.c.height; v.c.width = v.c.height = 1; bgkMem.delete(q); }
+    for (const [q, v] of bgkMem) { if (bgkPx < 22e6 || q === key) break; bgkPx -= v.c.width * v.c.height; if (v.fit) { bgkPx -= v.fit.width * v.fit.height; v.fit.width = v.fit.height = 1; v.fit = null; } v.c.width = v.c.height = 1; bgkMem.delete(q); }
     return o;
+  }
+  // 一格一格对准贴上去（不用缩放，手机省很多力）：先照现在的大小存一张，之后只是搬像素。x,y = 画面位置，sc = 每单位几个画面像素
+  function bgkBlit(ctx, o, x, y, sc, dpr, sy = sc) {
+    const W = Math.round(o.w * sc * dpr), H = Math.round(o.h * sy * dpr); let f = o.fit; if (!f || f.width !== W || f.height !== H) { if (f) { bgkPx -= f.width * f.height; f.width = f.height = 1; } if (W === o.c.width && H === o.c.height) f = null; else { f = bgkCv(W, H); const g = f.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.c, 0, 0, W, H); bgkPx += W * H; } o.fit = f; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f || o.c, Math.round(x * dpr), Math.round(y * dpr)); ctx.restore();
+  }
+  // 倒数的时候先把人的动作画好，开打才不会卡：px = 真的画面像素高，jobs = [chx2 的 o…]（会重复的动作给 all: 1，全部格都画）。同一个人物只画一次
+  function bgkWarm(ids, px, jobs) {
+    const seen = {}, q = [], x = bgkCv(2, 2).getContext('2d'); for (const id of ids) { const k = chxOf(id).id; if (seen[k]) continue; seen[k] = 1; for (const o of jobs) { const A = CHX_AN[o.anim]; if (!A) continue; const n = Math.max(6, Math.min(12, Math.round(A.d * 14))); if (!o.all) q.push([id, o]); else for (let i = 0; i < n; i++) q.push([id, { ...o, t: (i + 0.5) * A.d / n }]); } }
+    const go = () => { const t0 = performance.now(); while (q.length && performance.now() - t0 < 8) { const [id, o] = q.shift(); chxBudT = performance.now(); chxBud = 99; chx2(x, id, -999, 0, px, { ...o, shadow: false }); } chxBud = 7; if (q.length) setTimeout(go, 12); }; if (q.length) setTimeout(go, 0);
   }
   const bgkK = (k, dpr) => Math.max(0.5, Math.ceil(k * dpr * 5) / 5); // 每单位几像素，取整一点免得一直重画
   function bgkFit(cv) { // 画布对好大小，回传 [ctx, W, H, dpr]；看不到就 null
