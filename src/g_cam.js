@@ -256,13 +256,13 @@
       const P = pm, t = performance.now(), ch = P.o.slice(P.i, P.i + P.n).concat(P.li).filter(o => !(o.layers.mask & B30)), cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v);
       for (const o of ch) o.layers.mask |= B30; ca.layers.mask = B30;
       try { r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.jkRaw(sc, ca); } catch {} finally { r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm; for (const o of ch) o.layers.mask &= ~B30; }
-      P.i += P.n; const d = performance.now() - t; P.n = d < 3 ? Math.min(400, P.n * 2) : d > 8 ? Math.max(4, P.n >> 1) : P.n; // 一批大概 3～8 毫秒
+      P.i += P.n; const d = performance.now() - t; P.n = d < 5 ? Math.min(400, P.n * 2) : d > 11 ? Math.max(4, P.n >> 1) : P.n; // 一批大概 5～11 毫秒
       if (P.i < P.o.length) return true; pm = null; return false;
     };
     const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
       if (st === 0) { st = 1; t0 = now; F.length = 0; reps = []; mats = new Set(); tx = []; const sg = new Map(); sc.traverse(o => { mark(o); let nu = 0; for (const m of list(o)) { const k = sig(o); let q = sg.get(m); if (!q) sg.set(m, q = new Set()); if (!q.has(k)) { q.add(k); nu = 1; } } if (nu) reps.push(o); }); const bg = sky(sc.background); if (bg) reps.push(bg); return hide(sc, ca); } // 每种画法只拿一个代表去编译
-      if (st === 1 && reps) { const t = performance.now(); do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() - t < 7); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); } // 一格最多做 7 毫秒，分几格交给显卡
+      if (st === 1 && reps) { const t = performance.now(); do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() - t < 11); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); } // 一格最多做 11 毫秒，分几格交给显卡（这时 3D 还没出来，只有上面那层字在动）
       if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 3; mats = tx = null; }
       if (st === 3) { if (now - t0 < 2500 && r.jkRaw && prime(sc, ca)) return hide(sc, ca); pm = null; st = 2; }
       if (F.length) {
