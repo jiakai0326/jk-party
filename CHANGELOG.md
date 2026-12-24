@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.45.0 — 2026-12-25 07:16
+- 勾勾乐手感：勾中、打中的声音和火花；单挑赛可以选场地；电脑不再卡石头
+- Previous README: `docs/archive/README_2026-12-25_0716.md`
+
 ## v0.44.0 — 2026-12-25 06:15
 - 勾勾乐新地图：吉隆坡 KLCC
 - Previous README: `docs/archive/README_2026-12-25_0615.md`
