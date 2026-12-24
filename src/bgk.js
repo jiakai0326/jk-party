@@ -26,8 +26,8 @@
     const go = () => { const t0 = performance.now(); while (q.length && performance.now() - t0 < 8) { const [id, o] = q.shift(); chxBudT = performance.now(); chxBud = 99; chx2(x, id, -999, 0, px, { ...o, shadow: false }); } chxBud = 7; if (q.length) setTimeout(go, 12); }; if (q.length) setTimeout(go, 0);
   }
   const bgkK = (k, dpr) => Math.max(0.5, Math.ceil(k * dpr * 5) / 5); // 每单位几像素，取整一点免得一直重画
-  function bgkFit(cv) { // 画布对好大小，回传 [ctx, W, H, dpr]；看不到就 null
-    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null; const dpr = Math.min(2, window.devicePixelRatio || 1);
+  function bgkFit(cv, mx = 2) { // 画布对好大小，回传 [ctx, W, H, dpr]；看不到就 null。mx = 最多几倍清楚（整个画面都在动的游戏用小一点，手机省力）
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null; const dpr = Math.min(mx, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineJoin = 'round'; return [ctx, W, H, dpr];
   }
@@ -119,10 +119,10 @@
 
   // ── 特效（每一格画的，都很便宜）──
   const bgkHit = (x, a, b, r, k, c = '#ffd43b', seed = 0) => { // k 0..1：漫画爆炸
-    if (k >= 1) return; const z = r * (0.55 + 0.6 * Math.sqrt(k)), al = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45; x.save(); x.globalAlpha *= al; const rot = seed * 1.7;
+    if (k >= 1) return; if (x.canvas.isConnected && !x.getTransform().b) { const q = pplQ(r), n = Math.max(0, Math.floor(k * 8)), s = Math.abs(Math.round(seed)) % 3, e = q * 2.4; return pplBake(x, 'hit' + c + n + s + '|' + q.toFixed(1), a, b, e, e, e, e, g => bgkHit(g, 0, 0, q, n / 8, c, s)); } const z = r * (0.55 + 0.6 * Math.sqrt(k)), al = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45; x.save(); x.globalAlpha *= al; const rot = seed * 1.7;
     bgkP(x, c, BGK_INK, Math.max(2, r * 0.09), q => { for (let i = 0; i < 18; i++) { const g = rot + i * BGK_TAU / 18, m = i % 2 ? 0.56 : 0.86 + ((i * 7 + 3) % 5) * 0.055; q.lineTo(a + Math.cos(g) * z * m, b + Math.sin(g) * z * m); } q.closePath(); }); bgkP(x, '#fff', null, 0, q => bgkStarP(q, a, b, z * 0.52, z * 0.27, 7, rot));
     for (let i = 0; i < 5; i++) { const g = rot + i * 1.26 + 0.4, d = z * (0.9 + k * 0.8); bgkE(x, i % 2 ? '#fff' : c, a + Math.cos(g) * d, b + Math.sin(g) * d, r * 0.09 * (1 - k * 0.5), undefined, BGK_INK, 1.4); } x.restore(); };
-  const bgkPuff = (x, a, b, r, k, c = '#fff', dir = 0) => { if (k >= 1) return; x.save(); x.globalAlpha *= (1 - k) * 0.85; for (let i = 0; i < 4; i++) { const g = dir ? Math.PI + (i - 1.5) * 0.4 : i * 1.57 + 0.6, d = r * k * 1.5; bgkE(x, c, a + Math.cos(g) * d * (dir || 1), b - Math.abs(Math.sin(g)) * d * 0.5 - r * 0.1, r * (0.42 - k * 0.2) * (1 - (i % 2) * 0.25)); } x.restore(); };
+  const bgkPuff = (x, a, b, r, k, c = '#fff', dir = 0) => { if (k >= 1) return; if (x.canvas.isConnected && !x.getTransform().b) { const q = pplQ(r), n = Math.max(0, Math.floor(k * 8)), e = q * 2.1; return pplBake(x, 'puff' + c + n + dir + '|' + q.toFixed(1), a, b, e, e, e, q, g => bgkPuff(g, 0, 0, q, n / 8, c, dir)); } x.save(); x.globalAlpha *= (1 - k) * 0.85; for (let i = 0; i < 4; i++) { const g = dir ? Math.PI + (i - 1.5) * 0.4 : i * 1.57 + 0.6, d = r * k * 1.5; bgkE(x, c, a + Math.cos(g) * d * (dir || 1), b - Math.abs(Math.sin(g)) * d * 0.5 - r * 0.1, r * (0.42 - k * 0.2) * (1 - (i % 2) * 0.25)); } x.restore(); };
   const bgkStars = (x, a, b, r, t, n = 3) => { for (let i = 0; i < n; i++) { const g = t * 4 + i * BGK_TAU / n; bgkStar(x, a + Math.cos(g) * r, b + Math.sin(g) * r * 0.32, r * 0.24, '#ffd43b', t * 3); } }; // 头晕的星星
   const bgkRays = (x, W, H, a, b, c, t, n = 26) => { x.save(); x.fillStyle = c; const R = Math.hypot(W, H); for (let i = 0; i < n; i++) { const g = i * BGK_TAU / n + ((i * 37) % 11) * 0.02, r0 = Math.min(W, H) * (0.42 + ((i * 53 + Math.floor(t * 14) * 29) % 17) / 90), w = 0.018 + (i % 3) * 0.01; x.beginPath(); x.moveTo(a + Math.cos(g) * r0, b + Math.sin(g) * r0); x.lineTo(a + Math.cos(g - w) * R, b + Math.sin(g - w) * R); x.lineTo(a + Math.cos(g + w) * R, b + Math.sin(g + w) * R); x.fill(); } x.restore(); };
   // ── 只有头的人物（圆圆的角色用：绑在一起、飞的、滚的）：同一个人物的模型，只留头、耳朵、帽子 ──

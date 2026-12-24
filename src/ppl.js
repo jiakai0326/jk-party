@@ -18,9 +18,9 @@
   const pplPump = () => { while (pplBusy < 2 && (pplHot.length || pplJobs.length)) { if (pplAsk(pplHot.shift() || pplJobs.shift()) && !pplBusy) { setTimeout(pplPump, 30); return; } } };
   // o + 第几格 -> 哪一张
   const pplPic = (d, S, an, fr, n, o) => {
-    const A = CHX_AN[an], N = o.dirs || 12, top = o.view === 'top', w = o.yaw == null ? -1 : ((Math.round(o.yaw / 6.28319 * N) % N) + N) % N, f = w >= 0 ? w > N / 2 : o.dir === -1, yaw = w >= 0 ? (f ? N - w : w) * 6.28319 / N : o.view === 'front' ? 0.25 : o.view === 'back' ? 2.84 : top ? 0.6 : 1, sk = d.vk + '|' + S + (top ? 't' : '') + (o.even ? 'e' : '');
+    const A = CHX_AN[an], N = o.dirs || 12, top = o.view === 'top', w = o.yaw == null ? -1 : ((Math.round(o.yaw / 6.28319 * N) % N) + N) % N, mir = w >= 0 ? w > N / 2 : o.dir === -1, f = mir && !o.step, yaw = w >= 0 ? (mir ? N - w : w) * 6.28319 / N : o.view === 'front' ? 0.25 : o.view === 'back' ? 2.84 : top ? 0.6 : 1, sk = d.vk + '|' + S + (top ? 't' : '') + (o.even ? 'e' : '');
     let s = pplSets.get(sk); if (!s) pplSets.set(sk, (s = { key: sk, S, f: new Map(), idle: null, at: 0 })); s.at = pplUse; const aim = o.aim ? Math.round(o.aim * 3) / 3 : 0;
-    return { s, d, f, n, an, fr, yaw, aim, k: an + fr + (f ? 'L' : 'R') + Math.round(yaw * 10) + (o.mood || '') + (aim ? '^' + aim : '') };
+    return { s, d, f, mir, n, an, fr, yaw, aim, k: an + fr + (f ? 'L' : 'R') + Math.round(yaw * 10) + (o.mood || '') + (aim ? '^' + aim : '') };
   };
   const pplFull = (j, S, o) => { const A = CHX_AN[j.an]; j.o = { lod: S >= 110 ? 0 : 1, yaw: j.yaw, el: o.view === 'top' ? 0.85 : 0.1, anim: j.an, k: j.fr / j.n, t: 0, mood: o.mood || A.m || 'ok', bl: A.shut && !o.mood ? 2 : 0, S, aim: j.aim, even: o.even ? 1 : 0 }; return j; };
   const pplFrames = an => PPL_N[an] || (CHX_AN[an].loop ? 8 : Math.max(3, Math.round(CHX_AN[an].d * 12)));
@@ -34,8 +34,8 @@
     if (o.ring) { ctx.strokeStyle = o.ring; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(x, y, h * 0.28, h * (o.view === 'top' ? 0.2 : 0.075), 0, 0, 6.2832); ctx.stroke(); }
     if (!r || !r.c) return false; const al = ctx.globalAlpha; if (o.alpha != null) ctx.globalAlpha = al * o.alpha;
     const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f, rot = (o.rot || 0) + (m.b ? Math.atan2(m.b, m.a) : 0);
-    const sk = o.step ? H / r.S : 1; // o.step：镜头一直远近的游戏，大小差这么多倍才重画，中间放大缩小搬（不然旁边的 Worker 一直在画，手机会热）
-    if (rot) { const c = Math.cos(rot), q = Math.sin(rot), u = H * 0.45, c0 = m.a / z, q0 = m.b / z; ctx.setTransform(c * sk, q * sk, -q * sk, c * sk, X + q0 * u, Y - c0 * u); ctx.drawImage(r.c, -r.x, u / sk - r.y); } else if (o.step) { ctx.setTransform(sk, 0, 0, sk, X, Y); ctx.drawImage(r.c, -r.x, -r.y); } else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(r.c, Math.round(X - r.x), Math.round(Y - r.y)); }
+    const sk = o.step ? H / r.S : 1, mx = o.step && j.mir ? -sk : sk; // o.step：镜头一直远近的游戏，大小差这么多倍才重画，中间放大缩小搬（不然旁边的 Worker 一直在画，手机会热）
+    if (rot) { const c = Math.cos(rot), q = Math.sin(rot), u = H * 0.45, c0 = m.a / z, q0 = m.b / z; ctx.setTransform(c * mx, q * mx, -q * sk, c * sk, X + q0 * u, Y - c0 * u); ctx.drawImage(r.c, -r.x, u / sk - r.y); } else if (o.step) { ctx.setTransform(mx, 0, 0, sk, X, Y); ctx.drawImage(r.c, -r.x, -r.y); } else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(r.c, Math.round(X - r.x), Math.round(Y - r.y)); }
     ctx.setTransform(m); if (o.alpha != null) ctx.globalAlpha = al; return true;
   }
   // 倒数的时候先画好。px = 画面上几个像素高；jobs = [{anim, view, yaws: [..], both: 1（左右都要）, ...}]

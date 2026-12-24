@@ -156,9 +156,14 @@
     // 楼下的街光
     x.fillStyle = bgkG(x, 0, 900, 0, 1320, 0, 'rgba(255,140,110,0)', 1, 'rgba(255,150,100,.55)'); x.globalCompositeOperation = 'source-atop'; x.fillRect(BRB.X, 900, BRB.W, 440); x.globalCompositeOperation = 'source-over';
   }
+  // 天台那张图哪里有东西：切成一格 30 × 25，连在一起的合成长方形 [左, 上, 右, 下]
+  function brParts(c) { const n = 62, m = 56, t = bgkCv(n * 4, m * 4), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, n * 4, m * 4); const D = g.getImageData(0, 0, n * 4, m * 4).data, full = (i, j) => { for (let y = j * 4; y < j * 4 + 4; y++) for (let x = i * 4; x < i * 4 + 4; x++) if (D[(y * n * 4 + x) * 4 + 3]) return 1; return 0; }, out = []; let open = [];
+    for (let i = 0; i < n; i++) { const runs = []; for (let j = 0; j < m; j++) if (full(i, j)) { const l = runs[runs.length - 1]; if (l && j - l[1] < 5) l[1] = j + 1; else runs.push([j, j + 1]); }
+      const nx = []; for (const [a, b] of runs) { const o = open.find(o => Math.abs(o[1] - a) < 3 && Math.abs(o[3] - b) < 3); if (o) { o[1] = Math.min(o[1], a); o[3] = Math.max(o[3], b); o[2] = i + 1; open.splice(open.indexOf(o), 1); nx.push(o); } else { const q = [i, a, i + 1, b]; out.push(q); nx.push(q); } } open = nx; }
+    return out.map(([a, b, c, d]) => [a * 30, b * 25, c * 30, d * 25]); }
   const brIcon = (x, k, a, b, s) => (k === 'gun' ? bgkGun(x, a - s * 0.3, b, 0, s * 1.05) : k === 'heal' ? bgkHeart(x, a, b, s * 0.52) : bgkStar(x, a, b, s * 0.66));
   function brDraw(G, el) {
-    const q = bgkFit(br.canvas); if (!q) return; const [ctx, W, H, dpr] = q, now = performance.now(), T = now / 1000; br.vis = br.vis || {}; br.vv = br.vv || {};
+    const q = bgkFit(br.canvas, 1.7); if (!q) return; const [ctx, W, H, dpr] = q, now = performance.now(), T = now / 1000; br.vis = br.vis || {}; br.vv = br.vv || {};
     // 镜头：包住全部活着的人
     const ps = G.ids.filter(id => G.lives[id] > 0).map(id => (id === me.id ? br.me : br.pos[id])).filter(Boolean); if (!ps.length) ps.push({ x: 800, y: 500 });
     let x0 = Math.min(...ps.map(p => p.x)) - 170, x1 = Math.max(...ps.map(p => p.x)) + 170, y0 = Math.min(...ps.map(p => p.y)) - 240, y1 = Math.max(...ps.map(p => p.y)) + 170; if (x1 - x0 < 640) { const c = (x0 + x1) / 2; x0 = c - 320; x1 = c + 320; } if (y1 - y0 < 480) { const c = (y0 + y1) / 2; y0 = c - 240; y1 = c + 240; }
@@ -170,7 +175,8 @@
       for (const [art, w, h, by, z, c] of [[brCityArt, 900, 420, 0.66, 1, '#d0708a'], [brCity2Art, 1000, 520, 0.84, 1.05, '#a4506f']]) { const k = z * (W > H ? 0.86 : 0.76), y = BH * by - h * k * 0.4, t = bgkCv(w * k * dpr, h * k * dpr), g = t.getContext('2d'); g.scale(k * dpr, k * dpr); g.lineJoin = g.lineCap = 'round'; art(g, w, h); for (let a = -w * k * 0.35; a < BW; a += w * k) x.drawImage(t, a, y, w * k + 0.5, h * k); if (y + h * k < BH) { x.fillStyle = c; x.fillRect(0, y + h * k - 1, BW, BH); } t.width = t.height = 1; } }, 1);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg.c, Math.round((W - BW) / 2 * dpr * (1 + clamp((br.cam.cx - 800) / 700, -1, 1))), Math.round((H - BH) / 2 * dpr * (1 + clamp((br.cam.cy - 500) / 400, -1, 1)))); ctx.restore();
     for (let i = 0; i < 5; i++) { const a = ((T * 22 + i * 26 + (i % 2) * 9) % (W + 200)) - 100, b = H * 0.16 + (i % 3) * 12 + Math.sin(T + i) * 5, f = Math.sin(T * 9 + i) * 4; bgkP(ctx, null, 'rgba(50,28,84,.8)', 2, z => { z.moveTo(a - 7, b - f); z.quadraticCurveTo(a - 3, b - 3, a, b); z.quadraticCurveTo(a + 3, b - 3, a + 7, b - f); }); } // 归巢的鸟
-    const nk = 0.6 * Math.min(1.8, dpr), near = bgkLayer('brNear' + nk, BRB.W, BRB.H, nk, brRoofArt); ctx.drawImage(near.c, X(BRB.X), Y(BRB.Y), BRB.W * S2, BRB.H * S2);
+    const nk = 0.6 * Math.min(1.8, dpr), near = bgkLayer('brNear' + nk, BRB.W, BRB.H, nk, brRoofArt); if (!near.st) near.st = brParts(near.c); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); // 只搬有东西的地方，空的天空不用叠两层
+    for (const [a, b, c, d] of near.st) { const x0 = Math.round(X(BRB.X + a) * dpr), x1 = Math.round(X(BRB.X + c) * dpr), y0 = Math.round(Y(BRB.Y + b) * dpr), y1 = Math.round(Y(BRB.Y + d) * dpr); if (x1 > 0 && y1 > 0 && x0 < br.canvas.width && y0 < br.canvas.height) ctx.drawImage(near.c, a * nk, b * nk, (c - a) * nk, (d - b) * nk, x0, y0, x1 - x0, y1 - y0); } ctx.restore();
     if (T % 1.6 < 0.8) for (const a of [692, 1108]) { bgkGlow(ctx, X(a), Y(-50), 34 * S2, '#ff4b4b', 0.8); bgkE(ctx, '#ff6b6b', X(a), Y(-50), 5 * S2); }
     // 箱子
     for (const c of Object.values(br.crates)) if (!c.taken) { const z = 38 * S2, x = X(c.x), y = Y(c.y); bgkGlow(ctx, x, y - z * 0.5, z * 1.7, c.k === 'gun' ? '#ffb03c' : c.k === 'heal' ? '#ff7d9c' : '#ffe066', 0.45 + 0.2 * Math.sin(T * 5)); bgkCrate(ctx, x, y, z); brIcon(ctx, c.k, x, y - z * (1.55 + 0.08 * Math.sin(T * 4)), z * 0.62); }
