@@ -7,6 +7,6 @@ const { boot, client, sleep, done } = require('./lib'); let bad = 0; const say =
   const rate = async () => { await h.ev(() => { window.__n = 0; }); await sleep(2000); return (await h.ev(() => window.__n)) / 2; };
   const r1 = await rate(); say('arrows left: the hand is followed', r1 > 5, r1); await h.ev(() => { const b = window.__party.x('bw'); b.myN = 4; }); const r2 = await rate(); say('all arrows shot: no hand model running', r2 === 0, r2);
   await h.ev(() => { window.__party.x('bw').myN = 0; }); await sleep(200); const r3 = await rate(); say('next arrows: it runs again', r3 > 5, r3);
-  await h.ev(() => window.__party.save(st => { st.g.ph = 'over'; st.g.win = st.g.ids[0]; st.g.rank = st.g.ids.map(id => [id, 0]); })); await sleep(1500); say('game over: camera is off', (await h.ev(() => window.__stop)) === 1 && (await rate()) === 0);
+  await h.ev(() => window.__party.save(st => { st.g.ph = 'over'; st.g.win = st.g.ids[0]; st.g.rank = st.g.ids.slice(); })); await sleep(1500); say('game over: camera is off', (await h.ev(() => window.__stop)) === 1 && (await rate()) === 0);
   const e = await done([]); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', JSON.stringify(e));
 })().catch(e => { console.error(e); process.exit(1); });
