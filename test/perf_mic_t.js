@@ -34,12 +34,12 @@ const stat = a => { const s = a.filter(x => x >= 0).sort((x, y) => x - y); retur
       await a.ev(() => { const P = window.__party, t = P.x('mic').stream.getAudioTracks()[0]; const f = t.onended; t.stop(); f && f(); const iv = setInterval(() => { if (!P.x('MV').rev && P.x('mic').stream && P.x('mic').stream.getAudioTracks()[0].readyState === 'live') { P.x('MR').hang = 1e9; clearInterval(iv); } }, 20); setTimeout(() => clearInterval(iv), 14000); });
       const back = () => a.ev(() => { const P = window.__party, s = P.x('mic').stream; return !P.x('MV').rev && !!s && s.getAudioTracks()[0].readyState === 'live'; });
       const h1 = await until(back, 14000), h2 = h1 < 0 ? -1 : await until(heard, 14000); R.app.push(h2 < 0 ? -1 : Date.now() - t0); S.app.push(await until(shown, 9000).then(v => v < 0 ? -1 : Date.now() - t0));
-    } else { // 断网 3 秒再回来（服务器那条路）
+    } else if (!PEER) { // 断网 3 秒再回来（服务器那条路；直连的声音线不会被 setOffline 切断，量不到）
       await sleep(1500); await a.page.context().setOffline(true); await sleep(3000); await mark(); const t0 = Date.now(); await a.page.context().setOffline(false);
       R.net.push(await until(() => b.ev(() => (window.__micRelayIn || 0) > window.__h0), 20000)); S.net.push(await until(shown, 20000).then(v => v < 0 ? -1 : Date.now() - t0));
     }
     await off();
   }
-  for (const k in R) console.log('TIME ' + JSON.stringify({ tag: E.TAG || '', PEER, GAME, D3, k, heard: stat(R[k]), shown: stat(S[k]), ...(k === 'first' ? { gotMic: stat(G) } : {}) }));
+  for (const k in R) if (R[k].length) console.log('TIME ' + JSON.stringify({ tag: E.TAG || '', PEER, GAME, D3, k, heard: stat(R[k]), shown: stat(S[k]), ...(k === 'first' ? { gotMic: stat(G) } : {}) }));
   console.log('ERRORS', JSON.stringify(await done([])));
 })().catch(e => { console.error('perf failed', e); process.exit(1); });

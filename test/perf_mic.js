@@ -1,13 +1,13 @@
 // 🎤 开麦 / 连线的成本：量数字用（不是测试，不会 FAIL）。
 // 用法：CONFIGS="4,hook,off;4,hook,all" PEER=1 THR=4 SECS=8 TALK=1 OUT=x.jsonl node test/perf_mic.js
 //   每一组 = 人数,游戏(lobby|hook|rush|kart),麦(off|all|one；one = 只有房主开)
-//   PEER 1 = 真的 PeerJS 直连（要上网）/ 0 = 全部经服务器 · THR 被量的那台 CPU 慢几倍 · TALK 1 = 假装一直在讲话
+//   PEER 1 = 真的 PeerJS 直连（要上网）/ 0 = 全部经服务器 · THR 被量的那台 CPU 慢几倍 · TALK 1 = 假装一直在讲话 · QUIET 1 = 开着麦可是完全没声音（假麦克风会一直嘟嘟叫，TALK=0 不等于安静）
 //   D3=0 = 游戏用 2D 画（这台电脑没有显卡，3D 只有 4 帧，主线程全被画图占满，看不出麦的成本；2D 才量得出来）
 // 量的是第 2 个进房间的人（不是房主）。每组印一行 PERF {…}：
 //   fps / taskMs（主线程每秒忙几毫秒，已经乘了 THR）/ procMs（这一页整个进程每秒用多少 CPU 毫秒，没乘，含声音编码那些线程 = 烫不烫）
 //   micMs（mic.js 的函数在主线程每秒几毫秒）/ pcs（几条 WebRTC 线）/ kbps / msgPerS（这个人每秒送几条：p2p = 直连，srv:x = 经服务器）
 const { boot, client, sleep, done } = require('./lib'), fs = require('fs'), path = require('path');
-const E = process.env, PEER = E.PEER !== '0', THR = +(E.THR || 4), SECS = +(E.SECS || 8), TALK = E.TALK === '1', D3 = E.D3 !== '0';
+const E = process.env, PEER = E.PEER !== '0', THR = +(E.THR || 4), SECS = +(E.SECS || 8), TALK = E.TALK === '1', QUIET = E.QUIET === '1', D3 = E.D3 !== '0';
 const CONFIGS = (E.CONFIGS || [E.N || 4, E.GAME || 'lobby', E.MIC || 'off'].join()).split(';').map(x => x.split(','));
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
 const names = ['Jia Kai', '小明', '阿强', '美玲', '阿杰', '小花', '大雄', '静香'];
@@ -73,7 +73,7 @@ async function one(cfg) {
   const talk = async () => { if (TALK) for (const c of micOn) await X(c, () => { window.__party.x('MR').hang = 1e9; }); };
   await talk(); let micReady = null; if (micOn.length) { const t0 = Date.now(); // 等到每个开麦的人跟每个人都直连接通（最多 90 秒），不然量到的是「还在接」
     while (PEER && Date.now() - t0 < 90000) { if ((await Promise.all(micOn.map(c => X(c, n => { const st = Object.values(window.__party.x('mic').st); return st.length >= n && st.every(v => v === 'ok') && !window.__party.x('MR').proc; }, N - 1)))).every(Boolean)) { micReady = Date.now() - t0; break; } await sleep(500); } }
-  await sleep(micOn.length ? 5000 : 2000); await talk();
+  await sleep(micOn.length ? 5000 : 2000); await talk(); if (QUIET) { for (const c of micOn) await X(c, () => { window.__party.x('mic').stream.getAudioTracks()[0].enabled = false; window.__party.x('MR').hang = 0; }); await sleep(2500); }
   await X(probe, () => { // 被量的那台：数消息、数帧、数卡住的次数
     const P = window.__party, W = window.__perf = { out: {}, bytes: {}, frames: 0, long: 0, longMs: 0 };
     const cnt = (k, m) => { W.out[k] = (W.out[k] || 0) + 1; try { W.bytes[k] = (W.bytes[k] || 0) + JSON.stringify(m).length; } catch {} };
@@ -106,7 +106,7 @@ async function one(cfg) {
     busyMs: A.busyMs, micMs: A.micMs, gcMs: A.gcMs, micTicksPerS: +(w.ticks / w.s).toFixed(1), pcs: r1.pcs, rtcObjs: m1.RTCPeerConnections, micOut: r1.out, micInc: r1.inc, kbpsOutEach: r1.out ? +(((r1.sent - r0.sent) * 8 / 1000 / w.s) / r1.out).toFixed(1) : 0, kbpsInEach: r1.inc ? +(((r1.recv - r0.recv) * 8 / 1000 / w.s) / r1.inc).toFixed(1) : 0, pktOutEach: r1.out ? +((r1.ps - r0.ps) / w.s / r1.out).toFixed(1) : 0, pktInEach: r1.inc ? +((r1.pr - r0.pr) / w.s / r1.inc).toFixed(1) : 0, codec: r1.codec,
     msgPerS: Object.fromEntries(Object.entries(w.out).map(([k, v]) => [k, +(v / w.s).toFixed(1)])), kBytesPerS: Object.fromEntries(Object.entries(w.bytes).map(([k, v]) => [k, +(v / w.s / 1000).toFixed(1)])), relayInPerS: +(w.relayIn / w.s).toFixed(1), relayOutPerS: +(w.relayOut / w.s).toFixed(1), relaying, hear: r1.hear, flag: w.flag, flagN: w.flagN,
     heap: Math.round(m1.JSHeapUsedSize / 1e6), nodes: m1.Nodes, audioHandlers: m1.AudioHandlers };
-  console.log('PERF ' + JSON.stringify(res));
+  console.log('PERF ' + JSON.stringify({ tag: E.TAG || '', QUIET, ...res }));
   console.log('  files ms/s', JSON.stringify(A.files)); console.log('  top fns ms/s', JSON.stringify(A.fns)); console.log('  mic fns ms/s', JSON.stringify(A.micFns)); if (tr) console.log('  main thread by kind [name, ms/s, n/s]', JSON.stringify(tr));
   if (E.OUT) fs.appendFileSync(E.OUT, JSON.stringify({ at: new Date().toISOString(), tag: E.TAG || '', ...res, files: A.files, fns: A.fns, micFns: A.micFns, kinds: tr }) + '\n');
   for (const c of cs) { try { await c.page.context().close(); } catch {} }
