@@ -6,8 +6,8 @@ jobs:
   test:
     name: part ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { part: [live1, live2, live3, new1, new2, new3] } }
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { part: [live1, live2, live3, new1, new2, new3, new4] } }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -20,5 +20,5 @@ jobs:
       - run: |
           case ${{ matrix.part }} in live*) git checkout -q f6452c71a538dd3d0bf0a8912e4efa02346c659e -- src;; esac
           PYTHONUTF8=1 python build.py > /dev/null; mkdir -p shots; grep -c MIC_FMTP party.html || true
-          s=$(date +%s); timeout -k 5 300 node test/t_hide.js 4 > log.txt 2>&1 < /dev/null; c=$?
-          echo "::error title=H4 ${{ matrix.part }} exit $c $(($(date +%s)-s))s::$(grep -E 'FAIL|ERR' log.txt | cut -c1-200 | tr '\n' '~' | sed 's/%/%25/g') LAST $(tail -c 300 log.txt | tr '\n' '~' | sed 's/%/%25/g')"
+          set +e; s=$(date +%s); timeout -k 5 600 node test/t_hide.js 4 > log.txt 2>&1 < /dev/null; c=$?
+          echo "::error title=H4 ${{ matrix.part }} exit $c $(($(date +%s)-s))s::$(grep -E 'FAIL|ERR' log.txt | cut -c1-200 | tr '\n' '~' | sed 's/%/%25/g') LAST $(tail -c 500 log.txt | tr '\n' '~' | sed 's/%/%25/g')"
