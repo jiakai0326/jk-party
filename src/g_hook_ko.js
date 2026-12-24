@@ -97,7 +97,7 @@
   function gouKoWin() { const g = gouG(), k = gou && gou.kof; if (!g || (k && k.won) || !fx.once('gouDone:' + g.seed)) return; if (k) k.won = 1; const won = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id; won ? (sfx.big(), fx.confetti()) : sfx.lose(); }
   function gouKoEnd() { // 收好：藏起特效、人物放回平常的样子
     const k = gou && gou.kof, r3 = gou && gou.r3; if (!k) return; gou.kof = null; if (!r3) return; r3.fov = 0; r3.cam.up.set(0, 1, 0); if (k.sky) { r3.scene.background.copy(k.sky[0]); r3.scene.fog.color.copy(k.sky[0]); }
-    for (const o of Object.values(r3.pl)) { if (!o.kf) continue; o.kf = 0; o.gear.scale.setScalar(o.gs); o.ko = 0; o.an = null; o.c.bones[12].scale.y = 1; o.c.set('idle'); } if (r3.ko) { const F = r3.ko; r3.ko = null; r3.scene.remove(F.g); F.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
+    for (const o of Object.values(r3.pl)) { if (!o.kf) continue; o.kf = 0; o.gear.scale.setScalar(o.gs); o.hook.visible = true; o.ko = 0; o.an = null; o.c.bones[12].scale.y = 1; o.c.set('idle'); } if (r3.ko) { const F = r3.ko; r3.ko = null; r3.scene.remove(F.g); F.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
   }
   function gouKoFrame(G, now, dt) { // 回传 true = 这一格由它画
     const k = gouKoStart(G); if (!k) return false; k.t = (now - k.t0) / 1000; k.w = gkoW(k.t); const over = k.skip != null ? k.t > k.skip + 0.35 : k.t > GKO.END + GKO.TAIL;
@@ -122,10 +122,10 @@
     for (const [o, b, an, v] of two) {
       if (!o.kf) { o.kf = 1; o.gs = o.gear.scale.x; o.ko = 1; o.fd = 1; o.c.fade(1); skFade(o.mats, 1); o.c.lod(0); o.c.meshes.line.visible = true; o.c.g.scale.setScalar(1); o.c.set(an); o.c.face(v ? 'hurt' : 'angry'); }
       gou3Show(o, true); o.ring.visible = o.shield.visible = o.glow.visible = false; const x = wx(b.x, 0), z = wz(b.x, 0); o.g.position.set(x, 0, z); o.c.g.position.set(x, b.y * U, z); o.c.g.rotation.y = Math.PI / 2 - sp.A + b.yaw * (v ? 1 : sp.q); if (!v) { o.c.bones[12].scale.y = 1 + 1.35 * chxKf(w, [1.02, 0, 1.14, 1, 1.64, 1, 1.82, 0]); if (w > 2.3 && o.kf === 1) { o.kf = 2; o.c.face('happy'); } } else if (w > L.HIT && o.kf === 1) { o.kf = 2; o.c.face('ko'); o.c.flash('#ffffff', 0.1); }
-      o.gear.scale.setScalar(o.gs * (v ? 1 - 0.35 * gkoE(1.0, 1.4, w) : 1 - 0.5 * gkoE(0.9, 1.1, w) * (1 - gkoE(1.95, 2.25, w)))); // 背上的东西先缩小，不挡住那一脚
+      o.gear.scale.setScalar(o.gs * (v ? 1 - 0.5 * gkoE(1.0, 1.4, w) : 1 - 0.5 * gkoE(0.9, 1.1, w) * (1 - gkoE(1.95, 2.25, w)))); // 背上的东西先缩小，不挡住那一脚
       o.c.tick(dt);
     }
-    const K = two[0][0], V = two[1][0], out = k.hk && w < 1.34; K.hook.visible = !out && (w < 0.9 || w > 2.1); if (!r3.hk.length) r3.hk.push(gou3HookObj()); r3.hk.forEach((q, i) => (q.head.visible = q.chain.visible = out && !i));
+    const K = two[0][0], V = two[1][0], out = k.hk && w < 1.34; K.hook.visible = !out && (w < 0.9 || w > 2.1); V.hook.visible = w < 1.2; if (!r3.hk.length) r3.hk.push(gou3HookObj()); r3.hk.forEach((q, i) => (q.head.visible = q.chain.visible = out && !i));
     r3.scene.matrixWorldAutoUpdate = false; if (out) { // 链子：手 → 胸口
       const q = r3.hk[0], hk = gouHero(G, k.fk.k); K.c.g.updateMatrixWorld(); V.c.g.updateMatrixWorld(); const s = K.c.hr.getWorldPosition(new T.Vector3()), e = V.c.bones[1].getWorldPosition(new T.Vector3()); for (const n of GOU_HK) q.hs[n].visible = n === hk; q.hs[hk].rotation.z = 0; e.x -= cA * 14; e.z -= sA * 14; e.y += 4; q.head.position.copy(e); q.head.rotation.y = Math.PI / 2 - sp.A; q.chain.material.color.set(GOU_ROPE[hk]); q.glow.material.color.set(0xffe08a);
       const d = e.clone().sub(s), n = Math.max(1, d.length()); q.chain.position.copy(s).addScaledVector(d, 0.5); q.chain.scale.set(0.8, n, 0.8); q.chain.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.divideScalar(n)); }
