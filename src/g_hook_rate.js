@@ -127,7 +127,7 @@
 .gr-more b{font-size:14px;white-space:nowrap}
 .gr-tip{flex:none;margin:5px 0;text-align:center;font-size:12px;color:var(--mute)}
 .gr-foot{flex:none;margin-top:auto;display:flex;gap:8px}
-.gr-foot>*{flex:1;margin:0;min-width:0}
+.endcard .gr-foot>*{flex:1 1 0;width:auto;margin:0;min-width:0}
 .gr-pr{grid-template-columns:26px 1fr 40px 38px 28px 42px 36px;gap:4px;cursor:default}
 .gr-note{padding:14px 4px;text-align:center}
 @media (orientation:landscape) and (max-height:560px){
