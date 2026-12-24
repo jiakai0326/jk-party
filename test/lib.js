@@ -9,7 +9,7 @@ exports.client = async (name, o = {}) => {
   if (!o.vision) { await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/storage.googleapis.com/**', r => r.abort()); } // 认手的模型很大，测试默认不载（o.vision 才载）
   page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|INFO: Created TensorFlow Lite/.test(m.text())) errs.push(name + ': ' + m.text()); });
   page.on('dialog', d => d.accept());
-  if (!o.raw) await page.addInitScript(() => { window.__jkTest = 1; }); if (o.init) await page.addInitScript(o.init); // o.init：开页前先跑的一段（例如假的 120 Hz 屏幕） if (process.env.PROV) await page.addInitScript(() => { window.__jkProv = 1; });
+  if (!o.raw) await page.addInitScript(() => { window.__jkTest = 1; }); if (o.init) await page.addInitScript(o.init); /* o.init：开页前先跑的一段（例如假的 120 Hz 屏幕） */ if (process.env.PROV) await page.addInitScript(() => { window.__jkProv = 1; });
   await page.goto(base + (o.room ? '?room=' + o.room : ''));
   await page.waitForSelector('#hall, #join');
   if (o.acct) { await page.fill('#aname', name); await page.fill('#apw', 'pw1234'); await page.click('#register'); await page.waitForSelector('.who2'); } else await page.fill('#nm', name);
