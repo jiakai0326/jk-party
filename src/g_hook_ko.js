@@ -93,7 +93,8 @@
   }
   function gouKoBox() { // 会挡镜头的方块 [x1, x2, 高, z1, z2]：矮墙、柱子、（老街）店屋和篱笆
     const W = GOU.W, H = GOU.H, B = [], bx = (x, z, w, d, h) => B.push([x - w / 2, x + w / 2, h, z - d / 2, z + d / 2]), my = GM.my; if (!my) { bx(W / 2, -13, W + 52, 26, 30); bx(W / 2, H + 13, W + 52, 26, 30); bx(-13, H / 2, 26, H, 30); bx(W + 13, H / 2, 26, H, 30); } else bx(W / 2, H + 13, W + 52, 26, 17); // 老街的矮墩：只有下面那排外面看得到，其他三边从外面看得穿
-    if (my) { for (const x of [290, 1110]) bx(x, -200, 580, 308, 260); for (const z of [212, 888]) bx(-200, z, 308, 425, 260); for (const z of [100, 300, 780, 980]) bx(W + 52, z, 40, 187, 50); for (const x of [105, 290, 475, 925, 1110, 1295]) bx(x, H + 52, 187, 40, 50); }
+    if (GM.kl) { bx(-200, 550, 300, 330, 400); for (const z of [220, 880]) bx(-240, z, 190, 260, 110); bx(250, -310, 260, 150, 130); bx(W + 190, 550, 110, 150, 130); for (const z of [100, 300, 780, 980]) bx(W + 150, z, 40, 187, 50); for (const x of [105, 290, 475, 925, 1110, 1295]) bx(x, H + 138, 187, 40, 50); } // KLCC：双塔、喷泉、嘛嘛档、LRT 入口、篱笆
+    else if (my) { for (const x of [290, 1110]) bx(x, -200, 580, 308, 260); for (const z of [212, 888]) bx(-200, z, 308, 425, 260); for (const z of [100, 300, 780, 980]) bx(W + 52, z, 40, 187, 50); for (const x of [105, 290, 475, 925, 1110, 1295]) bx(x, H + 52, 187, 40, 50); }
     else { for (let x = 0; x <= W; x += 350) { bx(x, -13, 48, 48, 72); bx(x, H + 13, 48, 48, 72); } for (let z = 275; z < H; z += 275) { bx(-13, z, 48, 48, 72); bx(W + 13, z, 48, 48, 72); } for (const [x, y, r] of GM.rocks) if (r > 60) bx(x, y, 40, 40, 112); } return B;
   }
   const gkoRk = (x, y, z, [a, b, r]) => r * 0.93 * (1 + 0.14 * Math.sin((x * 0.21 + y * 0.37 + z * 0.53) * r / (Math.hypot(x, y, z) || 1) + a + b)); // 石头那个方向有多大

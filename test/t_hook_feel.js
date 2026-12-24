@@ -38,7 +38,7 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
       say(k + ': 格子大小跟平地一样、四个角都走得到', r.same && r.reach); say(k + ': 3D 起得来、画了 40 格没出错', !r.errs.length && r.r3my === r.my, r.errs.join(' ') + ' 三角形 ' + r.tris + ' 画 ' + r.calls + ' 次');
       say(k + ': 换成 2D 也画得出来', !r.d2, r.d2);
       say(k + ': 场边 6 个人不叠在一起' + (r.gap ? '、只站中间那条空地' : ''), r.bench.every((b, i) => r.bench.every((q, j) => i === j || Math.hypot(b[0] - q[0], b[1] - q[1]) > 60)) && r.bench.every(b => b[1] < -30) && (!r.gap || r.bench.every(b => Math.abs(b[0] - 700) <= r.gap)), JSON.stringify(r.bench));
-      if (k === 'my') { const egg = await X(c, () => { const x = window.__party.x, g = x('gou'), G = x('gouG')(); let e = ''; try { x('gouMyHit')(G, { x: 700, y: 550 }); x('gouMyHit')(G, { x: 420, y: 330 }); window.__step(3); } catch (q) { e = String(q); } return e; }); say('my: 钩子撞墙不会因为没有猫 / 榴莲出错', !egg, egg); }
+      if (r.my) { const egg = await X(c, () => { const x = window.__party.x, g = x('gou'), G = x('gouG')(); let e = ''; try { x('gouMyHit')(G, { x: 700, y: 550 }); x('gouMyHit')(G, { x: 420, y: 330 }); window.__step(3); } catch (q) { e = String(q); } return e; }); say(k + ': 钩子撞墙不会因为没有猫 / 榴莲 / 喷泉出错', !egg, egg); }
       await X(c, () => { performance.now = window.__pn; window.__pn = null; });
     }
     const seen = new Set(); for (let i = 0; i < 14 && seen.size < 3; i++) { await start(c, { mode: 'duel', fill: true, map: 'rand' }); seen.add((await c.st()).g.skin); }
