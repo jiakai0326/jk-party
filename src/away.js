@@ -1,0 +1,118 @@
+  // ═════════ 📡 有人断线 / 锁屏：不要全部人一直等（2026-12-24）═════════
+  // 以前：轮到的人不在，回合制的游戏就停在那里，只能房主结束。现在：不见 AWAY_S 秒，裁判（房主）先帮他玩 / 跳过，他回来就接着玩（位置、手牌都还在）。
+  // 房主自己不见了：HOST_S 秒后换下一个在线的人当房主；原本的房主回来、回到大厅时自动还给他。
+  // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
+  const AWAY_S = 15, HOST_S = 12;
+  const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
+  const awIds = g => (g && (g.ids || g.order || g.p)) || [];
+  const awGone = id => (isBot(id) || id === me.id || online.has(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
+  const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
+  const awHere = (ids, off) => ids.filter(id => !off(id));
+  function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
+  const AWAY = {
+    maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
+    gomoku(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; goPut(st, goBot(g.b, g.turn)); },
+    c4(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; c4Put(st, c4Drop(g.b, c4Bot(g.b, g.turn))); },
+    memory(st, off) { const g = st.g, j = awNext(g.ids, g.turn, off); if (g.ph !== 'play' || !off(g.ids[g.turn]) || g.open.length === 2 || j < 0) return false; g.open = []; g.turn = j; },
+    numbomb(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.ids[g.turn])) return false; nbGuess(st, g.lo + Math.floor(Math.random() * (g.hi - g.lo + 1))); },
+    cross(st, off) { const g = st.g, n = g.ids.length, j = awNext(g.ids, g.turn % n, off); if (g.ph !== 'clue' || !off(g.ids[g.turn % n]) || j < 0) return false; g.turn += (j - (g.turn % n) + n) % n; },
+    dixit(st, off) {
+      const g = st.g, t = g.ids[g.teller], oth = g.ids.filter(id => id !== t);
+      if (g.ph === 'tell') { const j = awNext(g.ids, g.teller, off); if (!off(t) || j < 0) return false; g.teller = j; g.sub = {}; return; }
+      if (g.ph === 'pick') { const l = oth.filter(id => off(id) && !g.sub[id]); if (!l.length) return false; l.forEach(id => (g.sub[id] = kt.pick(g.hands[id]))); if (g.ids.every(id => g.sub[id])) { g.order = shuffle(Object.keys(g.sub)); g.ph = 'vote'; } return; }
+      if (g.ph === 'vote') { const l = oth.filter(id => off(id) && !g.votes[id]); if (!l.length) return false; l.forEach(id => (g.votes[id] = kt.pick(g.order.filter(x => x !== id)))); if (oth.every(id => g.votes[id])) dxScore(g); return; }
+      return false;
+    },
+    wolf(st, off) {
+      const g = st.g, live = g.ids.filter(id => g.alive[id]), of = r => live.find(id => g.roles[id] === r);
+      if (g.ph === 'n_w') { const ws = live.filter(id => g.roles[id] === 'w'), l = ws.filter(id => off(id) && !g.wv[id]); if (!l.length) return false; const lead = ws.find(id => g.wv[id]); if (!lead && ws.some(id => !off(id))) return false; const v = lead ? g.wv[lead] : kt.pick(live.filter(id => g.roles[id] !== 'w')); l.forEach(id => (g.wv[id] = v)); if (ws.every(id => g.wv[id])) { g.victim = kt.pick(kt.tally(g.wv).top); wwStep(st, 'n_s'); } return; }
+      if (g.ph === 'n_s' || g.ph === 'n_s2') { if (!off(of('s') || g.ids.find(id => g.roles[id] === 's'))) return false; wwStep(st, 'n_h'); return; }
+      if (g.ph === 'n_h') { if (!off(of('h'))) return false; wwDawn(st); return; }
+      if (g.ph === 'vote' && awVotes(g, live, off)) { wwTally(st); return; }
+      return false;
+    },
+    cham(st, off) {
+      const g = st.g;
+      if (g.ph === 'clue') { const h = awHere(g.ids, off); if (h.length === g.ids.length || !h.length || !h.every(id => g.clues[id])) return false; g.ids.forEach(id => { if (!g.clues[id]) g.clues[id] = '（断线）'; }); g.ph = 'vote'; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { chamTally(st); return; }
+      if (g.ph === 'guess' && off(g.cham)) { chamEnd(st, 't'); return; }
+      return false;
+    },
+    just(st, off) {
+      const g = st.g, n = g.ids.length, gu = g.ids[g.gi % n];
+      if (g.ph === 'clue') {
+        if (off(gu)) { const j = awNext(g.ids, g.gi % n, off); if (j < 0) return false; g.gi += (j - (g.gi % n) + n) % n; g.clues = {}; g.deck[g.card] = kt.pick(KT_WORDS()); return; } // 换人猜：他刚才看过词，所以换一张
+        const w = g.ids.filter(id => id !== gu), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.clues[id])) return false; justReveal(g); return;
+      }
+      if (g.ph === 'guess' && off(gu)) { g.guess = null; g.ok = null; justScore(g); return; }
+      return false;
+    },
+    insider(st, off) {
+      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; return; }
+      if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
+    },
+    spyf(st, off) { const g = st.g; if (g.ph === 'vote' && awVotes(g, g.ids, off)) { spyfTally(st); return; } if (g.ph === 'guess' && off(g.spy)) { spyfEnd(st, 'crew'); return; } return false; },
+    wave(st, off) {
+      const g = st.g; if (g.ph === 'clue') { const j = awNext(g.humans, g.humans.indexOf(g.giver), off); if (!off(g.giver) || j < 0) return false; g.giver = g.humans[j]; g.at = Date.now(); return; }
+      if (g.ph !== 'guess') return false; const w = g.ids.filter(id => id !== g.giver && !isBot(id)), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.lock[id])) return false; return wvReveal(st);
+    },
+    banluck(st, off) {
+      const g = st.g;
+      if (g.ph === 'players') { const l = g.ids.filter(id => off(id) && !g.done[id]); if (!l.length) return false; l.forEach(id => { while (!BL.canStand(g.hands[id]) && g.hands[id].length < 5) g.hands[id].push(g.deck.shift()); g.done[id] = true; }); if (g.ids.every(id => g.done[id])) g.ph = 'banker'; return; }
+      if (g.ph === 'banker' && off(g.banker)) { const h = g.hands[g.banker]; while (!BL.canStand(h) && h.length < 5) h.push(g.deck.shift()); g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; return; }
+      return false;
+    },
+    mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）
+      const g = st.g; if (g.ph !== 'play') return false; if (g.vote && awHere(mindVoters(g), off).every(id => g.vote.ok[id])) return mindStar(st);
+      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0]) : false;
+    },
+    avalon(st, off) {
+      const g = st.g, l = g.order.filter(off); if (!l.length) return false;
+      if (g.ph === 'team') { const j = awNext(g.order, g.leader, off); if (!off(g.order[g.leader]) || j < 0) return false; g.leader = j; g.team = []; }
+      else if (g.ph === 'vote') { const w = l.filter(id => g.votes[id] == null); if (!w.length) return false; w.forEach(id => (g.votes[id] = true)); }
+      else if (g.ph === 'quest') { const w = l.filter(id => g.team.includes(id) && g.qcards[id] == null); if (!w.length) return false; w.forEach(id => (g.qcards[id] = true)); }
+      else if (g.ph === 'assassin' && l.some(id => g.roles[id] === 'assassin')) avShoot(g, kt.pick(g.order.filter(id => AV.ROLE[g.roles[id]].good)));
+      else return false;
+      avResolve(st); avAward(st);
+    },
+    blind(st, off) { const g = st.g; if (g.ph !== 'ready') return false; const r = bdRoles(g, g.cur); if (!off(Object.keys(r).find(id => r[id] === 'm')) || !awHere(g.ids, off).length) return false; bdNextTurn(st); },
+    defuse(st, off) {
+      const g = st.g; if (g.ph !== 'run') return false; if (Date.now() - g.st0 > g.tl * 1000 + 2500) { g.ph = 'boom'; g.boom = 't'; return; } // 换了房主：旧的计时没人管了
+      const h = awHere(g.ids, off); if (h.length < 2 || h.length === g.ids.length) return false;
+      if (off(g.def)) { const all = g.ids; g.ids = h; dfLevel(g); g.ids = all; all.forEach(id => { if (!h.includes(id)) g.man[id] = []; }); return; }
+      const l = g.ids.filter(id => off(id) && (g.man[id] || []).length), to = h.filter(id => id !== g.def); if (!l.length) return false; l.forEach(id => { g.man[id].forEach((m, i) => { const x = g.man[to[i % to.length]]; if (!x.includes(m)) x.push(m); }); g.man[id] = []; }); // 说明书给还在的人看
+    },
+    // 动作类：只有自己的手机会讲「我死了」，不在的人就永远不会死 → 算他出局
+    tetris(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length || l.length === g.ids.length) return false; l.forEach(id => ttOut(st, id, 0)); },
+    slope(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && (g.res || {})[id] == null) : []; if (!l.length) return false; l.forEach(id => slOut(st, id, Math.max(0, Math.round((sl && sl.others[id] && sl.others[id].z) || 0)))); },
+    brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
+    cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
+  };
+  const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
+  function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
+    if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
+  }
+  function awTick() {
+    const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
+    if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
+    for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
+    for (const p of S.players) if (!isBot(p.id) && (online.has(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
+    // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
+    if (hg > 2 && !document.hidden && online.has(me.id)) {
+      const q = S.players.filter(p => !isBot(p.id) && online.has(p.id)).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
+      awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${code === HALL ? '等一下自动换人当房主' : `${left} 秒后换 ${pname(q[0])} 当房主`}` : '');
+      if (code !== HALL && i >= 0 && hg >= HOST_S + i * 6) { const old = S.hostId; awSeen[old] = now; save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; st.hostWas = { id: (st.hostWas && st.hostWas.by === old && st.hostWas.id) || old, by: me.id }; }).then(ok => { if (ok) { awSeen[old] = 1; fx.toast('房主断线了，先换你当房主'); } }); }
+      return;
+    }
+    // 原本的房主回来了：在大厅才还（玩到一半换房主会卡一下）
+    const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && online.has(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
+    const f = play && AWAY[S.game], g = S.g; if (!f || !g || g.ph === 'over') { awNote(''); return; }
+    const l = awIds(g).map(id => [id, awGone(id)]).filter(x => x[1] > 3).sort((a, b) => b[1] - a[1]);
+    if (!l.length) awNote(''); else { const [id, s] = l[0], left = Math.ceil(AWAY_S - s), n = pname(id) + (l.length > 1 ? ` 等 ${l.length} 个人` : ''); awNote(left > 0 ? `📡 ${n} 断线了，再等 ${left} 秒` : `📡 ${n} 断线中，先不等他`); }
+    if (role !== 'host' || busy || now < awHold) return;
+    const off = id => awGone(id) >= AWAY_S; if (!l.some(x => x[1] >= AWAY_S) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g))) return;
+    const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
+  }
+  let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);

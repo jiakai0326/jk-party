@@ -159,7 +159,8 @@
     const G = S && S.phase === 'play' && S.game === 'bow' && S.g; if (!G || !bw) return;
     if (G.ph === 'play' && bw.round !== G.round) bwNewRound(G);
     const now = performance.now(), el = bwEl(G);
-    if (G.ids.includes(me.id)) bwDetect(now);
+    if (G.ph === 'over' && bw.stream) bwCamOff(); // 打完了：镜头关掉
+    if (G.ids.includes(me.id) && !(bw.draw && bw.draw.src === 'touch') && (bw.draw || (G.ph === 'play' && bw.myN < BW.N && el <= BW.LIMIT))) bwDetect(now); // 用得到才认手（最吃电）：我射完了、看成绩、用手指拉的时候不认
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
     if (bw.r3) bw3Draw(G, el, now); else bw2Draw(G, el, now);

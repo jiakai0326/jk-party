@@ -12,7 +12,7 @@
   - 小 = 只动一个游戏或一个画面，没动共用的（存档、网络、大厅、开麦、共用的 3D 载入、chx.js）。上线前一定要有：build 成功、t_smoke、那个游戏自己的测试全绿、测试记录没有报错、3D 不比线上重。相关测试红了就不能推。
   - 动到共用的，或很多分支一起合：先跑完整串测试才推。
   - 小改动推完，马上在推上去的那一版补跑剩下的测试。真的红了：马上修好，或把那次上线退回去。
-  - 每次上线都要写更新了什么：只写玩的人看得到的，用简单华语。
+- **每次上线都要写「更新了什么」**（2026-12-25 他说）：`CHANGELOG.md` 加了新版本之后，在 `src/news.js` 的 `NEWS` 最上面加同一个版本的一条 `{ v: '0.42.0', d: '2026-12-26', t: ['🎯 一句玩家看得懂的话'] }`（1–5 句、有 emoji、不写技术字）。没写的话 `py build.py` 会停下来。build 会写出 `version.json`，上线时跟 `index.html` 一起 commit（开着不关的人靠它看到「有新版」）。
 - **push 前确认账号**：一定用 `jiakai0326`（私人）。`jiakai-0326` 是公司账号，没有权限。commit 的 user/email 也用私人的，不用公司邮箱。
 - 不把 token、密码、service_role key 放进 repo（repo 是 public）。页面里的 Supabase publishable key 本来就公开，可以留。
 - **Supabase 只碰私人 project `jk-party`（ref `eyxmacwkdylpfapbketz`）。** 不碰 `abmlvwusrfarbyiyysrv`（钱的 app）和 `unzllnfqdxvrtzqoxsok`（公司的）。改数据库先把 SQL 给他看。
