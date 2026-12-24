@@ -18,6 +18,7 @@
     night: { sky: 0x141231, fog: [70, 320], ground: '#1d1b2e', sh: '#2a2742', road: '#383b52', line: '#ffd76a', curb: ['#ffb53d', '#4a3470'], wall: ['#ff5d8f', '#3ad1c8'], dirt: '#4b4a66', river: '#2bd4c7', pud: '#0b0b12', hemi: [0xb9c4ff, 0x2a2440, 1.0], sun: [0xffc6ec, 0.7], mov: '🛢️', movN: '油桶' },
     lava: { sky: 0x2a1410, fog: [80, 340], ground: '#3a2a26', sh: '#4a3731', road: '#57504d', line: '#ffcf8a', curb: ['#ff8a2b', '#2a2220'], wall: ['#6b5a52', '#ff8a2b'], dirt: '#6a4f3d', river: '#ff6a1f', pud: '#ff7a1a', hemi: [0xffd9c2, 0x3a1c12, 0.95], sun: [0xffb078, 1.0], mov: '🪨', movN: '滚石' },
     my: { sky: 0x7fb0dc, fogc: 0xf0c49c, fog: [70, 300], ground: '#8fae5a', sh: '#c99a6c', road: '#6a6472', line: '#fff0cf', curb: ['#d8402e', '#fff4dc'], wall: ['#fff2d8', '#2f8f80'], dirt: '#a9764a', river: '#c98f58', pud: '#d79a5a', hemi: [0xdcdcff, 0xc49a78, 1.9], sun: [0xffcf90, 2.3], mov: '🍈', movN: '榴莲' },
+    kl: { sky: 0x5c6cb4, fogc: 0xc79ab0, fog: [110, 420], ground: '#4f8a5c', sh: '#8f889e', road: '#565468', line: '#fff0cf', curb: ['#232c48', '#f2b632'], wall: ['#f4efe4', '#31457a'], dirt: '#b0705a', river: '#3f9fd0', pud: '#6fa8d8', hemi: [0xdcdcff, 0x9a88b0, 1.9], sun: [0xffcf90, 2.1], mov: '🛒', movN: '购物车' },
   };
   // 赛道：一圈控制点（顺着跑的方向），再照「一圈的几分之几」放东西。cuts = 近路（dirt：沙地 / 泥地，没喷火会慢；不是 dirt = 窄巷，一样快但很窄）
   const KAT_TR = [
@@ -37,6 +38,10 @@
       pts: [[0, -60], [54, -58], [90, -38], [94, 2], [72, 36], [38, 22], [8, -6], [-22, 12], [-8, 50], [-42, 68], [-84, 50], [-94, 8], [-86, -38], [-52, -58]],
       pads: [[0.03, 3], [0.6, -2.5]], jumps: [0.735], boxes: [0.13, 0.46, 0.8], mov: [[0.215, 4.6, 1.6], [0.665, 4.6, 2]], pud: [[0.3, -2.8, 2.4], [0.86, 3, 2.3]],
       cuts: [{ a: 0.335, b: 0.545, via: [[24, 44]], hw: 3.8, dirt: 1 }] },
+    { n: '吉隆坡 KLCC', e: '🌃', th: 'kl', tip: '近路是公园的小路：有 🌶️ 或喷火再冲进去',
+      pts: [[-34, -60], [24, -60], [76, -58], [98, -34], [88, 0], [56, 16], [62, 48], [34, 68], [-6, 56], [-14, 22], [-44, 10], [-58, 36], [-88, 40], [-98, 6], [-86, -40]],
+      pads: [[0.03, 3], [0.66, -2.5]], jumps: [0.845], boxes: [0.14, 0.47, 0.78], mov: [[0.225, 4.6, 1.6], [0.7, 4.6, 2]], pud: [[0.285, -2.8, 2.4], [0.935, 3, 2.3]],
+      cuts: [{ a: 0.35, b: 0.625, via: [[20, 20]], hw: 3.8, dirt: 1 }] },
   ];
   let kat = null;
   // 每台手机自己的设定（不跟房间走）：转弯方式、倾斜手机转弯、倾斜灵敏度
@@ -671,7 +676,7 @@
     const add = (g, m, x, y, z) => { const o = new T3.Mesh(g, m); if (x != null) o.position.set(x, y, z); scene.add(o); return o; };
     const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T3.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); scene.add(im); return im; };
     // 地面
-    const WO = 1.1, inCut = (x, z, m) => T.cuts.some(q => katCutNear(q, x, z)[1] < q.hw + m), my3 = T.th === 'my' ? katMy3(scene, T, inCut, WO) : null; // 🇲🇾 老街甘榜：地、路、护栏、布景都在 my.js
+    const WO = 1.1, inCut = (x, z, m) => T.cuts.some(q => katCutNear(q, x, z)[1] < q.hw + m), my3 = T.th === 'my' || T.th === 'kl' ? katMy3(scene, T, inCut, WO) : null; // 🇲🇾 老街甘榜、吉隆坡 KLCC：地、路、护栏、布景都在 my.js
     if (!my3) { const gnd = add(new T3.PlaneGeometry(1800, 1800), L(th.ground), 0, -0.2, 0); gnd.rotation.x = -Math.PI / 2; }
     if (T.th === 'bay') { const sea = add(new T3.RingGeometry(175, 900, 48), L(0x2f9bd1), 0, -0.1, 0); sea.rotation.x = -Math.PI / 2; }
     // 路
@@ -785,7 +790,7 @@
     const PC = [0xffffff, 0xffb02e, 0xffc24a, 0xff5aa8, KAT_TH[T.th].dirt];
     r3.puffs.forEach((sp, i) => { const p = kat.puffs[i]; sp.visible = !!p; if (!p) return; sp.position.set(p.x, 0.5 + p.t * 1.5, p.z); const k = 1 + p.t * 4; sp.scale.set(k, k, 1); sp.material.opacity = 0.7 * (1 - p.t / 0.6); sp.material.color.set(PC[p.k]); });
     r3.boxes.forEach((o, i) => { o.visible = (kat.boxT[i] || 0) <= now; o.rotation.y = now / 600 + i; o.position.y = 1.3 + Math.sin(now / 350 + i) * 0.15; });
-    r3.movs.forEach((o, i) => { const m = T.mov[i], [mx, mz, lat] = katMovAt(T, m, el); o.position.set(mx, T.th === 'bay' ? 0.1 + Math.abs(Math.sin(el * 9 + i)) * 0.12 : T.th === 'night' ? 1.15 : 1.4, mz); if (T.th !== 'bay') o.rotation.z = -lat / 1.1; });
+    r3.movs.forEach((o, i) => { const m = T.mov[i], [mx, mz, lat] = katMovAt(T, m, el); o.position.set(mx, T.th === 'bay' ? 0.1 + Math.abs(Math.sin(el * 9 + i)) * 0.12 : T.th === 'night' ? 1.15 : T.th === 'kl' ? 0.1 : 1.4, mz); if (T.th === 'kl') o.rotation.z = Math.sin(el * 11 + i) * 0.03; else if (T.th !== 'bay') o.rotation.z = -lat / 1.1; });
     r3.chev.offset.y = -((now / 400) % 1);
     r3.rings.forEach((o, i) => { const r = kat.rings[i]; o.visible = !!r; if (!r) return; const k = KAT.HORN_R * r.t / 0.6; o.position.set(r.x, 0.4, r.z); o.scale.set(k, k, 1); o.material.opacity = 1 - r.t / 0.6; });
     const seen = new Set(); for (const s of kat.soaps) { seen.add(s.n); let o = r3.soaps[s.n]; if (!o) { o = r3.soaps[s.n] = new THREE.Mesh(r3.soapG, r3.LV()); o.position.set(s.x, 0, s.z); o.rotation.y = s.x; r3.scene.add(o); } }
