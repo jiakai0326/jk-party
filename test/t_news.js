@@ -18,7 +18,7 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
     page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); });
     page.on('dialog', d => d.accept());
     await page.addInitScript(seed => { window.__jkTest = 1; if (!localStorage.getItem('t.seeded')) { localStorage.setItem('t.seeded', '1'); for (const k in seed) localStorage.setItem(k, k === 'pg.offline' ? seed[k] : JSON.stringify(seed[k])); } }, seed);
-    await page.goto(base + url); await page.waitForSelector('#hall, #join, .lobby');
+    await page.goto(base + url); await page.waitForSelector('#hall, #join, #offGo, .lobby');
     await sleep(500);
     return { page, hits, st, ev: (f, a) => page.evaluate(f, a), has: s => page.evaluate(s => !!document.querySelector(s), s), seen: () => page.evaluate(() => JSON.parse(localStorage.getItem('pg.newsSeen'))), room: () => page.evaluate(() => (window.__party.state() || {}).code || null), shot: n => page.screenshot({ path: path.join(SHOTS, n + '.png') }) };
   };
