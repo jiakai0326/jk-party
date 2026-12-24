@@ -70,10 +70,10 @@
     const im = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const dust = im(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9cbb0, emissive: 0x4a4038 }), 18), rock = im(new T.DodecahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x8b7f78 }), 14), rd = [...Array(18)].map(() => [rnd(), rnd(), rnd(), rnd()]);
     r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
-    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); } catch {} g.visible = false;
+    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); } catch {} r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
   }
   function gouKoFx(r3, o, X, t) { // t = 停格之后的时间
-    const F = r3.ko, U = GOU_CH, L = GKO, d = t - L.LAND, q = F.o; F.g.visible = true; const S = o.S; F.g.position.set(o.sp.x, 0, o.sp.y); F.g.rotation.y = -o.sp.A;
+    const F = r3.ko, U = GOU_CH, L = GKO, d = t - L.LAND, q = F.o; if (!F.g.parent) r3.scene.add(F.g); const S = o.S; F.g.position.set(o.sp.x, 0, o.sp.y); F.g.rotation.y = -o.sp.A;
     F.crack.visible = d > 0; F.crack.position.y = 2.2; F.crack.scale.setScalar(U * 3.6 * Math.min(1, 0.45 + d * 7)); F.crack.material.opacity = 1;
     F.wave.forEach((m, i) => { const e = d - i * 0.09, k = clamp(e / 0.55, 0, 1); m.visible = e > 0 && k < 1; m.position.y = 5 + i * 3; m.scale.setScalar(U * (0.4 + (2.5 - i * 0.7) * (1 - (1 - k) * (1 - k)))); m.material.opacity = (1 - k) * 0.95; });
     [S.k, S.v].forEach((b, i) => { F.sh[i].position.set(b.x * U, 1.4, 0); F.sh[i].scale.setScalar(U * 0.34 * (1 - 0.35 * Math.min(1, b.y))); F.sh[i].visible = i === 0 || d < 0; });
