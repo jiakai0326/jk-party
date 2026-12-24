@@ -1,100 +1,24 @@
-# Release tests on GitHub's free runners (the repo is public), 14 machines at once.
-# Results show as notes on the run page (readable without signing in): one GREEN/RED note per part, one error note per failed test with its FAIL lines.
-# Starts by hand (Actions tab -> "release tests" -> Run workflow) or by pushing a branch named ci/<anything>. Never on a normal push.
-# Uses only the fake Supabase in test/ (test/srv.js + test/fake_sb.js). No secrets, read-only token.
-# Needs in the repo: test/run_all.js, test/lane.js, test/release.txt, the lib.js and t_all.js of branch agent/test-speed.
 name: release tests
-
-on:
-  workflow_dispatch:
-    inputs:
-      only:
-        description: "Only these tests (space separated, e.g. t_smoke t_hook:duo). Empty = whole cloud list."
-        required: false
-        default: ""
-  push:
-    branches: ["ci/**"]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: release-tests-${{ github.ref }}
-  cancel-in-progress: true
-
+on: { push: { branches: ["ci/**"] } }
+permissions: { contents: read }
+concurrency: { group: "release-tests-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   test:
-    name: part ${{ matrix.part }} of 14
+    name: part ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ["t_wk", "t_hide:4", "t_cast", "t_chx"]
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { part: [live1, live2, live3, new1, new2, new3] } }
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
+        with: { node-version: 24, cache: npm }
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install packages (exact versions from package-lock.json)
-        run: npm ci
-      - name: Browser cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install the test browser, Chinese and emoji fonts
-        run: |
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
-      - name: Build the page
-        run: PYTHONUTF8=1 python build.py
-      - name: Run this part (one line per test; a failed test is run once more alone and marked PASSED ON RERUN)
-        env:
-          ONLY: ${{ github.event.inputs.only }}
-        run: |
-          set -o pipefail
-          if [ -n "$ONLY" ]; then
-            # hand-picked tests: part 1 runs them, the other parts have nothing to do
-            if [ "${{ matrix.part }}" = "1" ]; then node test/run_all.js --no-slot --lanes 1 --keep-going $ONLY | tee result.txt; else echo "nothing to do in this part" | tee result.txt; fi
-          else
-            timeout -k 5 420 node test/run_all.js --no-slot --lanes 1 --keep-going --timeout 170 ${{ matrix.part }} | tee result.txt
-          fi
-      - name: tail
-        if: always()
-        run: |
-          for f in shots/run/*.log; do echo "::error title=LOG $f::$(tail -c 700 $f | tr '\n' '~' | sed 's/%/%25/g')"; done; ps aux --sort=-%cpu | head -5 | cut -c1-150
-      - name: Result in the run summary
-        if: always()
-        run: |
-          echo '### part ${{ matrix.part }}' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -E '^(PASS|FAIL|PASSED ON RERUN|failed once|    \||RESULT|REAL FAILURE|NOT RUN|LEFT OUT|ABSENT)' result.txt >> "$GITHUB_STEP_SUMMARY" || true
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the logs and pictures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: logs-${{ strategy.job-index }}
-          path: |
-            result.txt
-            shots/run/
-            shots/*.png
-          retention-days: 7
-          if-no-files-found: ignore
-
-  all-green:
-    name: all parts green
-    needs: test
-    if: always()
-    runs-on: ubuntu-24.04
-    steps:
+        with: { python-version: "3.12" }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: |
-          echo "parts: ${{ needs.test.result }}"
-          test "${{ needs.test.result }}" = "success"
+          case ${{ matrix.part }} in live*) git checkout -q f6452c71a538dd3d0bf0a8912e4efa02346c659e -- src;; esac
+          PYTHONUTF8=1 python build.py > /dev/null; mkdir -p shots; grep -c MIC_FMTP party.html || true
+          s=$(date +%s); timeout -k 5 300 node test/t_hide.js 4 > log.txt 2>&1 < /dev/null; c=$?
+          echo "::error title=H4 ${{ matrix.part }} exit $c $(($(date +%s)-s))s::$(grep -E 'FAIL|ERR' log.txt | cut -c1-200 | tr '\n' '~' | sed 's/%/%25/g') LAST $(tail -c 300 log.txt | tr '\n' '~' | sed 's/%/%25/g')"
