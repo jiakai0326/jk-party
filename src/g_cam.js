@@ -206,6 +206,24 @@
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     ctx.shadowBlur = 0;
   }
+  // 3D 上面那层字：先把「这一格要画什么」记下来，跟上一格一模一样就不画（有阴影的字盖满整个画面，每秒画 60 次很烫）。游戏照样每格叫，不用自己算有没有变。
+  // paint 只可以用下面这些；会动的图（影片、渐层）不要放进来
+  const HUD_F = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'moveTo', 'lineTo', 'arc', 'fill', 'stroke', 'fillText', 'strokeText', 'fillRect', 'strokeRect'], HUD_P = ['fillStyle', 'strokeStyle', 'lineWidth', 'font', 'textAlign', 'textBaseline', 'shadowColor', 'shadowBlur', 'globalAlpha'];
+  function hudRec(ctx) {
+    const R = { ctx, a: [], b: [], n: 0, m: -1, draws: 0 }, h = (R.h = {}), put = v => { R.a[R.n++] = v; };
+    HUD_F.forEach((k, i) => (h[k] = (...v) => { put(i); put(v.length); for (const x of v) put(x); }));
+    HUD_P.forEach((k, i) => { let cur = ctx[k]; Object.defineProperty(h, k, { get: () => cur, set: v => { cur = v; put(-1 - i); put(v); } }); });
+    h.measureText = t => { ctx.font = h.font; return ctx.measureText(t); };
+    return R;
+  }
+  function hudDraw(hc, W, H, dpr, paint) {
+    const R = hc.jkHud || (hc.jkHud = hudRec(hc.getContext('2d'))), c = R.ctx, w = Math.round(W * dpr), y = Math.round(H * dpr); R.n = 0; paint(R.h);
+    let same = hc.width === w && hc.height === y && R.n === R.m; for (let i = 0; same && i < R.n; i++) if (R.a[i] !== R.b[i]) same = false; if (same) return;
+    if (hc.width !== w || hc.height !== y) { hc.width = w; hc.height = y; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); R.draws++;
+    const a = R.a; for (let i = 0; i < R.n;) { const k = a[i++]; if (k < 0) c[HUD_P[-1 - k]] = a[i++]; else { const n = a[i++]; c[HUD_F[k]](...a.slice(i, i + n)); i += n; } }
+    R.a = R.b; R.b = a; R.m = R.n;
+  }
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
@@ -242,7 +260,7 @@
   }
   function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
     if (!window.requestAnimationFrame || window.requestAnimationFrame === GFX.wrap) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
-    const hot = () => GFX.rs.length > 0 && gfxOn(), wait = () => (gfxHalf() ? 29 : GFX.fast > 40 && hot() ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
+    const hot = () => GFX.rs.length > 0 && gfxOn(), wait = () => (gfxHalf() ? 29 : GFX.fast > 40 && gfxOn() ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
     GFX.wrap = window.requestAnimationFrame = cb => {
       if (!hot() && !(S && S.phase === 'play')) return raf(cb);
       if (COV.tag) COV.own.add(cb); const id = -(++seq), own = COV.own.has(cb) || cb.name === 'chxBudTick', go = t => { // own = 盖在上面的那张自己的动画（换人物、头像）：不慢下来
@@ -364,9 +382,8 @@
     r3.line.visible = !!sh;
     if (sh) { const q = cm.pos[cm.shot.id], at = r3.line.geometry.attributes.position; at.setXYZ(0, mp.x, 60, mp.y); at.setXYZ(1, q.x, 60, q.y); at.needsUpdate = true; }
     r3.renderer.render(r3.scene, r3.cam);
-    const hc = cm.canvas, ctx = hc.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); cmHud(ctx, G, el, W, H);
+    const hc = cm.canvas, dpr = Math.min(2, window.devicePixelRatio || 1);
+    hudDraw(hc, W, H, dpr, h => cmHud(h, G, el, W, H));
   }
   GAMES.cam = {
     icon: '📸', name: '镜头大逃杀', sub: '真的脸上地图，看到号码就开枪',

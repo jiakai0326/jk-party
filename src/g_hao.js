@@ -342,7 +342,7 @@
     r3.sm = r3.sm.filter(s => { const age = now - s.at; if (age > HM.SMOKE + 800) { r3.scene.remove(s.m); return false; } const k = Math.min(1, age / 500); s.m.scale.set(k, k, k); s.mat.opacity = age > HM.SMOKE ? Math.max(0, 0.94 * (1 - (age - HM.SMOKE) / 800)) : 0.94; return true; });
     r3.renderer.render(r3.scene, r3.cam);
     if (hm.snapReq) { hm.snapReq = 0; try { hmShowPhoto(r3.renderer.domElement.toDataURL('image/jpeg', 0.85)); } catch {} } // 同一格读，不用 preserveDrawingBuffer
-    hmHud(hmHudCtx(W, H), G, el, W, H);
+    hudDraw(hm.canvas, W, H, Math.min(2, window.devicePixelRatio || 1), h => hmHud(h, G, el, W, H));
   }
   GAMES.hao = {
     icon: '🔢', name: '头顶号码', sub: '3D 小镇，看到四位数就按',
