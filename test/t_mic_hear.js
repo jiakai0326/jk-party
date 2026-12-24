@@ -142,6 +142,7 @@ const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundi
     await a.ev(k => { window.__party.lobby.pickGame(k); }, k); await sleep(300); await a.ev(() => window.__party.lobby.start());
     const st = await until(async () => { const s = await b.st(); return s.phase === 'play' && s.game === k; }, 6000);
     if (!st) { say('game ' + k + ' started', false); continue; }
+    if (k === 'hook') { await a.ev(() => window.__party.save(s => { if (s.g.ph === 'pick') { s.g.ph = 'play'; s.g.t0 = Date.now(); } })); await until(async () => (await b.st()).g.ph === 'play', 6000); } // 先过掉选钩子：时间到会换画面，刚好撞到「画面没重来」那项
     await sleep(1500);
     for (const [w, h, nm] of [[390, 760, 'portrait'], [844, 390, 'landscape']]) {
       await b.page.setViewportSize({ width: w, height: h }); await sleep(700);
@@ -156,7 +157,7 @@ const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundi
     const off = { chip: await chip(b), mark: await mark(b, id.a), h: await topH(b), kept: await b.ev(() => document.querySelector('#app > *').__keep === 1) };
     say(`${k}: A off → chip gone, same bar height${cv ? ', game not redrawn' : ''}`, !off.chip && off.h === h1 && (off.kept || !cv), JSON.stringify(off));
     await micOn(a);
-    say(`${k}: A on again → heard in game, no prompt`, !!(await hearing(b, 9000)) && !(await tapBar(b)) && /Jia Kai/.test(await chip(b)) && (!cv || (await b.ev(() => document.querySelector('#app > *').__keep === 1))));
+    { const heard = !!(await hearing(b, 9000)), bar = await tapBar(b), cp = await chip(b), kept = await b.ev(() => document.querySelector('#app > *').__keep === 1); say(`${k}: A on again → heard in game, no prompt`, heard && !bar && /Jia Kai/.test(cp) && (!cv || kept), JSON.stringify({ heard, bar: !!bar, cp, kept })); }
     if (k === 'zap') say('zap (camera game): speaker mic still live', (await X(a, 'mic.stream.getAudioTracks()[0].readyState')) === 'live');
     await a.ev(() => window.__party.lobby.toLobby()); await until(async () => (await b.st()).phase === 'lobby', 5000); await sleep(400);
   }
