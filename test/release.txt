@@ -53,3 +53,22 @@ t_hide:3 90 opt
 t_hide:4 90 pc opt
 t_hide:5 90 opt
 t_news 60 opt
+t_idle:pool 100
+t_lost 120
+t_gone:crew 60
+t_gone:chain 60
+t_gone:pair 60
+t_gone:taxi 70
+t_gone:mine 50
+t_gone:rocket 70
+t_join 80
+t_lock:turn 80
+t_lock:host 50
+t_away 120
+t_net 100
+t_lobby 80
+t_pool 120
+t_poolcup 120
+t_chain 90
+t_new4 120
+t_cover 100
