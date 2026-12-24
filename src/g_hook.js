@@ -35,11 +35,12 @@
     plaza: { n: '草地广场', e: '🌳', rocks: [[400, 330, 56], [1000, 330, 56], [700, 550, 74], [400, 770, 56], [1000, 770, 56]], bush: [[250, 550, 62], [1150, 550, 62], [700, 250, 56], [700, 850, 56]], th: { s: ['#4f9d4a', '#5aa953'], path: '#c9a774', plaza: '#b8b0a0', rock: 0x8a94a3, out: 0x1c3a26 } },
     forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020, wall: [0x6f7a66, 0x93a089] } },
     canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c, wall: [0xa0715a, 0xcfa07c] } },
-    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
+    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55, wall: [0x4a4556, 0xf6f1e6] }, gap: 96 }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
   const GOU_MK = ['plaza', 'forest', 'canyon', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
   const GOU_SKIN = {}; // ⚔️ 单挑赛：场地照样是平的（没有石头 / 草丛 / 道具），只借地图的样子（g.skin）：地板、场外的布景、颜色
+  // 新地图不用为单挑赛多写东西：放进 GOU_MAPS + GOU_MK 就会出现在选单里。只要它的布景在 rocks / bush 是空的时候也画得出来；想要的话写 th.wall = [隔墙颜色, 墙顶颜色]、gap = 上面中间空地的一半宽（场边看的人站那里）
   const gouMapOf = g => (g.map === 'flat' && g.skin && g.skin !== 'flat' && GOU_MAPS[g.skin] ? GOU_SKIN[g.skin] || (GOU_SKIN[g.skin] = { ...GOU_MAPS[g.skin], rocks: [], bush: [], bare: 1 }) : GOU_MAPS[g.map] || GOU_MAPS.plaza);
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚
@@ -214,7 +215,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   function gouStop() { if (!gou) return; cancelAnimationFrame(gou.raf); window.removeEventListener('keydown', gou.kd); window.removeEventListener('keyup', gou.ku); window.removeEventListener('pointermove', gou.pm); window.removeEventListener('pointerup', gou.pu); window.removeEventListener('pointercancel', gou.pu); gou3Drop(); gou = null; }
   function gouBench(g, id) { // 不在场上的人：站在场边（上面那条墙外面）看
-    if (!g.duel || gouIn(g, id)) return null; const o = g.ids.filter(k => !gouIn(g, k)), i = o.indexOf(id); if (GM.my) { const r = (i / 3) | 0, n = Math.min(3, o.length - r * 3); return [GOU.W / 2 + (i % 3 - (n - 1) / 2) * 78, -58 - r * 74]; } /* 🇲🇾 上面两边是店屋，只有中间那条路站得下：三个一排往后排 */ return [GOU.W / 2 + (i - (o.length - 1) / 2) * 84, -58];
+    if (!g.duel || gouIn(g, id)) return null; const o = g.ids.filter(k => !gouIn(g, k)), i = o.indexOf(id); if (GM.gap) { const c = Math.max(1, Math.floor(GM.gap * 2 / 78) + 1), r = (i / c) | 0, n = Math.min(c, o.length - r * c); return [GOU.W / 2 + (i % c - (n - 1) / 2) * 78, -58 - r * 74]; } /* 地图写了 gap（上面中间空地的一半宽，例如 🇲🇾 两边是店屋）：站不下就往后多排几排 */ return [GOU.W / 2 + (i - (o.length - 1) / 2) * 84, -58];
   }
   function gouSpawnOf(g, id, i) {
     if (g.duel) { const b = gouBench(g, id), r = gouRoom(g, id); if (b || !r) return b || [700, 550]; const k = gouLanes(g)[gouLane(g, id)].indexOf(id), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = r[2] - r[0], h = r[3] - r[1], s = k ? 1 : -1; return g.fin || w > h ? [cx + s * Math.min(210, w * 0.33), cy] : [cx, cy + s * Math.min(270, h * 0.33)]; }
@@ -995,7 +996,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     const r3 = gou.r3, T = r3.T, n = pick || !G.duel ? 0 : gouLanes(G).length, k = pick ? 0 : gouWallK(G, gouEl(G)), sig = n > 1 ? n : 0;
     if (r3.wn !== sig && (k > 0 || !r3.wg)) { // 新的一轮要升了才换；还没升之前，旧的先沉
       if (r3.wg) { r3.scene.remove(r3.wg); r3.wg.traverse(o => o.geometry && o.geometry.dispose()); } r3.wg = new T.Group(); r3.wn = sig;
-      const wc = GM.my ? [0x4a4556, 0xf6f1e6] : GM.th.wall || [0x8e8a80, 0xb3ada0], m1 = r3.wm || (r3.wm = [new T.MeshLambertMaterial({ color: wc[0] }), new T.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5a00 }), new T.MeshLambertMaterial({ color: wc[1] })]); // 石头 / 边上一条细黄线 / 顶
+      const wc = GM.th.wall || [0x8e8a80, 0xb3ada0], m1 = r3.wm || (r3.wm = [new T.MeshLambertMaterial({ color: wc[0] }), new T.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5a00 }), new T.MeshLambertMaterial({ color: wc[1] })]); // 石头 / 边上一条细黄线 / 顶
       if (sig) for (const [x0, y0, x1, y1] of gouLayout(sig).walls) for (const [mt, h, y, g] of [[m1[1], 3, 38, 4], [m1[0], 40, 20, 0], [m1[2], 6, 42, 0]]) { const b = new T.Mesh(new T.BoxGeometry(x1 - x0 + g, h, y1 - y0 + g), mt); b.position.set((x0 + x1) / 2, y, (y0 + y1) / 2); r3.wg.add(b); }
       r3.wg.position.y = -50; r3.scene.add(r3.wg);
     }

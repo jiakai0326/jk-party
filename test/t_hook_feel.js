@@ -19,7 +19,8 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
 (async () => {
   await boot({ lat: 5 }); const c = await client('家凯'); await c.page.setViewportSize({ width: 375, height: 667 });
   if (part('maps')) {
-    for (const k of ['my', 'plaza', 'forest', 'canyon']) {
+    const MK = await X(c, () => window.__party.x('GOU_MK').slice()); say('地图选单：' + MK.join(' '), MK.length >= 4);
+    for (const k of MK) { // 以后加的地图（例如 KLCC）自己会进来测
       await start(c, { mode: 'duel', fill: true, map: k });
       const pk = await X(c, () => ({ ph: (document.querySelector('.gou-ph') || {}).textContent || '', fit: [...document.querySelectorAll('.gou-card')].every(e => e.getBoundingClientRect().bottom <= innerHeight + 1), g: window.__party.state().g }));
       say(k + ': 规则照旧是平地（g.map = flat、没道具），样子记在 g.skin', pk.g.map === 'flat' && pk.g.pure === 1 && pk.g.skin === k && pk.g.duel === 1);
@@ -32,16 +33,16 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
         // 场边看的人（最多 6 个）站的地方
         const g6 = { duel: 1, ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], dead: { c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 }, pairs: [['a', 'b']], fin: 1 }, bench = ['c', 'd', 'e', 'f', 'g', 'h'].map(id => x('gouBench')(g6, id));
         let d2 = ''; try { const r3 = g.r3; g.r3 = null; window.__step(3); g.r3 = r3; window.__step(2); } catch (e) { d2 = String(e); }
-        return { rocks: GM.rocks.length, bush: GM.bush.length, my: !!GM.my, r3my: !!(g.r3 && g.r3.my), n: GM.n, src: x('GOU_MAPS')[k].n, same: JSON.stringify(rooms) === JSON.stringify(G.ids.map(id => flat.rooms[x('gouLane')(G, id)])), sp, reach, bench, errs, d2, full: x('GOU_MAPS')[k].rocks.length, tris: g.r3.renderer.info.render.triangles, calls: g.r3.renderer.info.render.calls }; }, k);
+        return { gap: GM.gap || 0, rocks: GM.rocks.length, bush: GM.bush.length, my: !!GM.my, r3my: !!(g.r3 && g.r3.my), n: GM.n, src: x('GOU_MAPS')[k].n, same: JSON.stringify(rooms) === JSON.stringify(G.ids.map(id => flat.rooms[x('gouLane')(G, id)])), sp, reach, bench, errs, d2, full: x('GOU_MAPS')[k].rocks.length, tris: g.r3.renderer.info.render.triangles, calls: g.r3.renderer.info.render.calls }; }, k);
       say(k + ': 没有石头、没有草丛，原来的地图没被改到', r.rocks === 0 && r.bush === 0 && r.full > 0 && r.n === r.src);
-      say(k + ': 格子大小跟平地一样、四个角都走得到', r.same && r.reach); say(k + ': 3D 起得来、画了 40 格没出错', !r.errs.length && r.r3my === (k === 'my'), r.errs.join(' ') + ' 三角形 ' + r.tris + ' 画 ' + r.calls + ' 次');
+      say(k + ': 格子大小跟平地一样、四个角都走得到', r.same && r.reach); say(k + ': 3D 起得来、画了 40 格没出错', !r.errs.length && r.r3my === r.my, r.errs.join(' ') + ' 三角形 ' + r.tris + ' 画 ' + r.calls + ' 次');
       say(k + ': 换成 2D 也画得出来', !r.d2, r.d2);
-      say(k + ': 场边 6 个人不叠在一起' + (k === 'my' ? '、不站进店屋（只站中间那条路）' : ''), r.bench.every((b, i) => r.bench.every((q, j) => i === j || Math.hypot(b[0] - q[0], b[1] - q[1]) > 60)) && r.bench.every(b => b[1] < -30) && (k !== 'my' || r.bench.every(b => Math.abs(b[0] - 700) <= 96)), JSON.stringify(r.bench));
+      say(k + ': 场边 6 个人不叠在一起' + (r.gap ? '、只站中间那条空地' : ''), r.bench.every((b, i) => r.bench.every((q, j) => i === j || Math.hypot(b[0] - q[0], b[1] - q[1]) > 60)) && r.bench.every(b => b[1] < -30) && (!r.gap || r.bench.every(b => Math.abs(b[0] - 700) <= r.gap)), JSON.stringify(r.bench));
       if (k === 'my') { const egg = await X(c, () => { const x = window.__party.x, g = x('gou'), G = x('gouG')(); let e = ''; try { x('gouMyHit')(G, { x: 700, y: 550 }); x('gouMyHit')(G, { x: 420, y: 330 }); window.__step(3); } catch (q) { e = String(q); } return e; }); say('my: 钩子撞墙不会因为没有猫 / 榴莲出错', !egg, egg); }
       await X(c, () => { performance.now = window.__pn; window.__pn = null; });
     }
     const seen = new Set(); for (let i = 0; i < 14 && seen.size < 3; i++) { await start(c, { mode: 'duel', fill: true, map: 'rand' }); seen.add((await c.st()).g.skin); }
-    say('随机：每次抽一个地图的样子', seen.size >= 2 && [...seen].every(k => ['my', 'plaza', 'forest', 'canyon'].includes(k)), [...seen].join(','));
+    say('随机：每次抽一个地图的样子', seen.size >= 2 && [...seen].every(k => MK.includes(k)), [...seen].join(','));
     await start(c, { mode: 'ffa', map: 'my' }); say('大乱斗照旧：地图有石头有草丛、没有 skin', await X(c, () => { const g = window.__party.state().g; return g.map === 'my' && !g.skin && window.__party.x('gouMapOf')(g).rocks.length === 7; }));
     await start(c, { mode: 'ffa', pure: true, map: 'my' }); say('纯对决照旧：平地', await X(c, () => { const g = window.__party.state().g, M = window.__party.x('gouMapOf')(g); return g.map === 'flat' && !g.skin && M.rocks.length === 0 && !M.my; }));
   }
