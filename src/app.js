@@ -2284,78 +2284,7 @@
     }
   }
 
-  function shDraw(g, now, left) {
-    const c = sh.canvas, ctx = c.getContext('2d');
-    const Wd = c.clientWidth, Hd = c.clientHeight; if (!Wd || !Hd) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
-    const meB = sh.mine[me.id], M = sh.map, scale = Math.min(Wd, Hd * 0.8) / 720;
-    const fx0 = meB ? meB.x : M.W / 2, fy0 = meB ? meB.y : M.H / 2;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#080c0a'; ctx.fillRect(0, 0, Wd, Hd);
-    ctx.save(); ctx.translate(Wd / 2, Hd / 2); ctx.scale(scale, scale); ctx.translate(-fx0, -fy0);
-    ctx.fillStyle = '#16221b'; ctx.fillRect(0, 0, M.W, M.H);
-    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (let x = 0; x <= M.W; x += 50) { ctx.moveTo(x, 0); ctx.lineTo(x, M.H); }
-    for (let y = 0; y <= M.H; y += 50) { ctx.moveTo(0, y); ctx.lineTo(M.W, y); }
-    ctx.stroke();
-    for (const w of M.walls) { ctx.fillStyle = '#4c3a27'; ctx.fillRect(w[0], w[1], w[2], w[3]); ctx.fillStyle = '#6b5236'; ctx.fillRect(w[0], w[1], w[2], 8); ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 2; ctx.strokeRect(w[0] + 1, w[1] + 1, w[2] - 2, w[3] - 2); }
-    for (const b of sh.bullets) { ctx.strokeStyle = 'rgba(255,226,138,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.025, b.y - b.vy * 0.025); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, 7); ctx.fill(); }
-    for (const s of sh.sparks) { ctx.fillStyle = `rgba(255,200,120,${s.t * 4})`; ctx.beginPath(); ctx.arc(s.x, s.y, 14 - s.t * 40, 0, 7); ctx.fill(); }
-    const draw = (id, x, y, a, hp, alive, inv) => {
-      if (!alive) { ctx.globalAlpha = 0.35; ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💀', x, y + 8); ctx.globalAlpha = 1; return; }
-      const col = shCol(g, id);
-      ctx.globalAlpha = inv > 0 && Math.floor(now / 100) % 2 ? 0.4 : 1;
-      ctx.strokeStyle = '#e8e4da'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 27, y + Math.sin(a) * 27); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, SH.R, 0, 7); ctx.fill();
-      if (id === me.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-      ctx.fillStyle = '#111'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pname(id).slice(0, 1), x, y + 1);
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - 32, 40, 5); ctx.fillStyle = hp > 50 ? '#63d08f' : hp > 25 ? '#f0c04d' : '#f0685c'; ctx.fillRect(x - 20, y - 32, (40 * Math.max(0, hp)) / 100, 5);
-      ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.fillText(pname(id), x, y - 42);
-      ctx.globalAlpha = 1;
-    };
-    for (const [id, o] of Object.entries(sh.others)) {
-      if (sh.mine[id]) continue;
-      const k = Math.min(1, (now - o.at) / (sh.iv || 120));
-      draw(id, o.px + (o.x - o.px) * k, o.py + (o.y - o.py) * k, o.a, o.hp, o.al, 0);
-    }
-    for (const b of Object.values(sh.mine)) draw(b.id, b.x, b.y, b.ang, b.hp, b.alive, b.inv);
-    ctx.restore();
-    // 画面外的人：边上画一个箭头，知道他们在哪里
-    const offs = [...Object.entries(sh.others).filter(([id, o]) => !sh.mine[id] && o.al).map(([id, o]) => [id, o.x, o.y]), ...Object.values(sh.mine).filter(b => b.id !== me.id && b.alive).map(b => [b.id, b.x, b.y])];
-    for (const [id, x, y] of offs) {
-      const sx = Wd / 2 + (x - fx0) * scale, sy = Hd / 2 + (y - fy0) * scale;
-      if (sx > 14 && sx < Wd - 14 && sy > 58 && sy < Hd - 14) continue;
-      const ax = clamp(sx, 20, Wd - 20), ay = clamp(sy, 64, Hd - 20), an = Math.atan2(sy - ay, sx - ax);
-      ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.globalAlpha = 0.85; ctx.fillStyle = shCol(g, id);
-      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, -8); ctx.lineTo(-3, 0); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.restore();
-      ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(pname(id).slice(0, 4), clamp(ax - Math.cos(an) * 20, 22, Wd - 22), clamp(ay - Math.sin(an) * 16, 70, Hd - 14)); ctx.globalAlpha = 1;
-    }
-    for (const s of [sh.stickL, sh.stickR]) {
-      if (!s) continue;
-      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.ox, s.oy, 46, 0, 7); ctx.stroke();
-      const dx = s.x - s.ox, dy = s.y - s.oy, d = Math.hypot(dx, dy), k = d > 46 ? 46 / d : 1;
-      ctx.fillStyle = s === sh.stickR ? 'rgba(240,104,92,.75)' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(s.ox + dx * k, s.oy + dy * k, 22, 0, 7); ctx.fill();
-    }
-    ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff';
-    const secs = Math.max(0, Math.ceil(left / 1000));
-    ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${sh.kills[me.id] || 0} 杀 ${sh.deaths[me.id] || 0} 死`, 12, 10);
-    ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
-    if (g.teams) { const sc = [0, 1].map(t => g.ids.filter(id => shTeam(g, id) === t).reduce((s, id) => s + (sh.kills[id] || 0), 0)); ctx.font = '800 16px sans-serif'; ctx.fillStyle = '#ff7b7b'; ctx.fillText(`红 ${sc[0]}`, Wd - 70, 10); ctx.fillStyle = '#5ec8f2'; ctx.fillText(`蓝 ${sc[1]}`, Wd - 12, 10); }
-    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
-    ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
-    sh.feed.filter(f => now - f.at < 4000).forEach((f, i) => { ctx.fillStyle = f.v === me.id ? '#ff9a7a' : f.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(`${pname(f.k)} 🔫 ${pname(f.v)}`, 12, 34 + i * 16); });
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (meB && !meB.alive && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; ctx.fillText(`被打死了，${Math.max(0, meB.respawn).toFixed(1)} 秒后复活`, Wd / 2, Hd / 2); }
-    if (now < sh.local) {
-      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
-      ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('左手：走路　　右手：瞄准，按着就开枪', Wd / 2, Hd / 2 + 60);
-      if (g.teams && meB) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = shCol(g, me.id); ctx.fillText(`你是${shTeam(g, me.id) ? '蓝' : '红'}队`, Wd / 2, Hd / 2 + 92); }
-    }
-    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
-  }
-
+  // 画面 shDraw 在 skin1.js
   GAMES.shoot = {
     icon: '🔫', name: '大乱斗', sub: '左手走路，右手开枪', how: '2 分钟内看谁杀最多。被打死 2 秒后复活。可以分红蓝两队。', tags: ['动作', '合作'], color: '#5a9a4a', min: 1, max: 12, chips: false, full: true,
     defaults: { teams: false, dur: 120 },
@@ -2382,7 +2311,7 @@
       const g = V.g, res = g.results || {}, rank = shRank(g), done = g.ph === 'done';
       const top = g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : '';
       const end = done ? `<div class="endcard"><h3>${g.teams ? top : '🔫 成绩'}</h3><div class="sub">${g.teams ? `红 ${g.score[0]} 杀　蓝 ${g.score[1]} 杀` : '杀最多的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="shAgain">再来一局（新地图）</button><button class="btn" id="shLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
@@ -6314,19 +6243,7 @@
     const alive = G.ids.filter(id => !su.cars[id].out);
     if (!su.ended && (alive.length <= 1 && G.ids.length > 1 || alive.length === 0)) { su.ended = true; const rank = [...alive, ...su.out.slice().reverse()]; setTimeout(() => save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.rank = rank; award(st, rank); }), 1200); }
   }
-  function suDraw(G, el, Rr) {
-    const cv = su.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sc = Math.min(W, H) / (SU.R0 * 2 + 60), X = x => W / 2 + x * sc, Y = y => H / 2 + y * sc;
-    ctx.fillStyle = '#0d1b2a'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1f3b57'; ctx.beginPath(); ctx.arc(X(0), Y(0), SU.R0 * sc, 0, 7); ctx.fill();
-    const gr = ctx.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), Rr * sc); gr.addColorStop(0, '#d9f0ff'); gr.addColorStop(1, '#8fc4e8'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    for (const id of G.ids) { const c = su.cars[id]; if (!c || c.out) continue; const x = X(c.x), y = Y(c.y), r = SU.CAR * sc; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.35, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = id === me.id ? 4 : 2; ctx.strokeStyle = id === me.id ? '#fff' : 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.font = `900 ${Math.round(r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(id === me.id ? '我' : pname(id).slice(0, 1), x, y + 1); }
-    ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`还剩 ${G.ids.filter(id => su.cars[id] && !su.cars[id].out).length} 台`, 10, 10);
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
-    if (su.dcd > 0) { const b = $('#suDash'); if (b) b.style.setProperty('--p', (1 - su.dcd / SU.DCD).toFixed(2)); }
-  }
+  // 画面 suDraw 在 skin1.js
   GAMES.sumo = {
     icon: '🚗', name: '碰碰车相扑', sub: '把别人撞下台，最后一台赢', how: '每人一台碰碰车在冰台上。摇杆开车，按「冲」可以冲一下撞人。台会越来越小，掉下去就出局，最后留在台上的赢。', tags: ['动作', '派对'], color: '#0097e6', min: 1, max: 12, chips: false, full: true, fresh: true,
     start(st, ids) { ids = ids.slice(); let k = 0; while (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); } return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', t0: Date.now() }; },
@@ -6650,43 +6567,7 @@
     for (const [cid, c] of Object.entries(br.crates)) if (!c.taken) for (const [id, b] of Object.entries(br.bots)) if (G.lives[id] > 0 && Math.abs(c.x - b.x) < 34 && Math.abs(c.y - b.y) < 50) brPick(cid, id);
   }
   function brEnd(st) { const g = st.g, live = g.ids.filter(id => g.lives[id] > 0); if (live.length > 1 || g.ids.length < 2 && live.length) return; g.ph = 'over'; g.win = live[0] || null; const rk = g.ids.slice().sort((a, b) => (g.lives[b] || 0) - (g.lives[a] || 0) || (g.ko[b] || 0) - (g.ko[a] || 0)); g.rank = rk; award(st, rk); }
-  function brDraw(G, el) {
-    const cv = br.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // 镜头：包住全部活着的人
-    const ps = G.ids.filter(id => G.lives[id] > 0).map(id => (id === me.id ? br.me : br.pos[id])).filter(Boolean);
-    let x0 = Math.min(...ps.map(p => p.x)) - 220, x1 = Math.max(...ps.map(p => p.x)) + 220, y0 = Math.min(...ps.map(p => p.y)) - 260, y1 = Math.max(...ps.map(p => p.y)) + 200; if (x1 - x0 < 760) { const c = (x0 + x1) / 2; x0 = c - 380; x1 = c + 380; } if (y1 - y0 < 520) { const c = (y0 + y1) / 2; y0 = c - 260; y1 = c + 260; }
-    const sc = Math.min(W / (x1 - x0), H / (y1 - y0), 1.3), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    br.cam = br.cam || { sc, cx, cy }; br.cam.sc += (sc - br.cam.sc) * 0.08; br.cam.cx += (cx - br.cam.cx) * 0.08; br.cam.cy += (cy - br.cam.cy) * 0.08;
-    const shk = br.shk > 0 ? br.shk * 60 : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;
-    const S2 = br.cam.sc, X = x => W / 2 + (x - br.cam.cx) * S2 + shx, Y = y => H / 2 + (y - br.cam.cy) * S2 + shy;
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1b1036'); sky.addColorStop(0.6, '#e2725b'); sky.addColorStop(1, '#2a1a2e'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    // 远处的楼
-    ctx.fillStyle = 'rgba(30,20,50,.75)'; for (let i = 0; i < 24; i++) { const bx = -400 + i * 110, bh = 260 + ((i * 97) % 300); ctx.fillRect(W / 2 + (bx - br.cam.cx) * S2 * 0.5, H / 2 + (900 - bh - br.cam.cy) * S2 * 0.5, 90 * S2 * 0.5, bh * S2); }
-    // 天台
-    for (const [x, w, top, big] of BR_PLAT) { if (big) { ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(x), Y(top), w * S2, (1300 - top) * S2); ctx.fillStyle = '#ffd166'; for (let wx = x + 20; wx < x + w - 20; wx += 46) for (let wy = top + 40; wy < 1200; wy += 60) if (((wx * 7 + wy * 3) | 0) % 5) ctx.fillRect(X(wx), Y(wy), 18 * S2, 24 * S2); ctx.fillStyle = '#8d99ae'; ctx.fillRect(X(x) - 4, Y(top) - 6 * S2, w * S2 + 8, 10 * S2); } else { ctx.fillStyle = '#6c757d'; ctx.fillRect(X(x), Y(top), w * S2, 14 * S2); ctx.fillStyle = '#495057'; ctx.fillRect(X(x + 10), Y(top + 14), 6 * S2, 120 * S2); ctx.fillRect(X(x + w - 16), Y(top + 14), 6 * S2, 120 * S2); } }
-    // 箱子
-    for (const c of Object.values(br.crates)) if (!c.taken) { ctx.fillStyle = '#b07d3a'; ctx.fillRect(X(c.x - 18), Y(c.y - 36), 36 * S2, 36 * S2); ctx.font = `${Math.round(22 * S2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.k === 'gun' ? '🔫' : c.k === 'heal' ? '❤️' : '⭐', X(c.x), Y(c.y - 18)); }
-    // 子弹
-    ctx.fillStyle = '#ffe066'; for (const b of br.bul) ctx.fillRect(X(b.x) - 6, Y(b.y) - 2, 12, 4);
-    // 人
-    for (const id of G.ids) { if (!(G.lives[id] > 0)) continue; const p = id === me.id ? br.me : br.pos[id]; if (!p) continue; const x = X(p.x), y = Y(p.y), s = S2 * 1.35, f = p.face || 1;
-      const prot = id === me.id ? p.inv > 0 : role === 'host' && br.bots[id] ? br.bots[id].inv > 0 : !!p.i; // 只有「刚复活 / 无敌」才闪，平时是实心的
-      ctx.globalAlpha = prot ? 0.72 + 0.28 * Math.sin(performance.now() / 60) : 1;
-      if (prot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 38 * s, 40 * s, 0, 7); ctx.stroke(); }
-      ctx.fillStyle = p.hitT > 0 ? '#fff' : pcolor(id); ctx.beginPath(); ctx.roundRect(x - 13 * s, y - 50 * s, 26 * s, 34 * s, 10 * s); ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y - 60 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x + f * 4 * s - 2 * s, y - 63 * s, 4 * s, 4 * s);
-      ctx.strokeStyle = pcolor(id); ctx.lineWidth = 6 * s; ctx.lineCap = 'round'; ctx.beginPath(); const run = Math.sin(performance.now() / 70) * (p.air ? 0 : 1); ctx.moveTo(x - 6 * s, y - 18 * s); ctx.lineTo(x - 6 * s - run * 6 * s, y); ctx.moveTo(x + 6 * s, y - 18 * s); ctx.lineTo(x + 6 * s + run * 6 * s, y); ctx.stroke();
-      const punching = p.punch > 0 || p.p; ctx.beginPath(); ctx.moveTo(x, y - 40 * s); ctx.lineTo(x + f * (punching ? 46 : 16) * s, y - (punching ? 40 : 28) * s); ctx.stroke(); if (punching) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 7 * s, 0, 7); ctx.fill(); }
-      if (p.gun > 0 || p.g > 0) { ctx.font = `${Math.round(18 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🔫', x + f * 22 * s, y - 34 * s); }
-      ctx.globalAlpha = 1; const dmg = Math.round(p.dmg != null ? p.dmg : p.d || 0); ctx.font = `800 ${Math.max(10, Math.round(13 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tag = `${id === me.id ? '我' : pname(id).slice(0, 5)} ${dmg}%`; ctx.strokeText(tag, x, y - 76 * s); ctx.fillStyle = dmg > 100 ? '#ff6b6b' : dmg > 50 ? '#ffd166' : '#fff'; ctx.fillText(tag, x, y - 76 * s); ctx.textBaseline = 'middle'; }
-    for (const e of br.fx) { e.t += 0.03; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); if (e.big) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(e.x), Y(e.y), (14 + e.t * 110) * S2, 0, 7); ctx.stroke(); } ctx.font = `900 ${Math.round((e.big ? 44 : 26) * S2)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('💥', X(e.x), Y(e.y)); } ctx.globalAlpha = 1; br.fx = br.fx.filter(e => e.t < 0.5);
-    // 上面：命
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '700 12px sans-serif'; G.ids.forEach((id, i) => { ctx.fillStyle = pcolor(id); ctx.fillText(`${pname(id).slice(0, 5)} ${'❤️'.repeat(Math.max(0, G.lives[id] || 0))}${(G.ko || {})[id] ? ' 💀' + G.ko[id] : ''}`, 8 + (i % 3) * (W / 3), 6 + Math.floor(i / 3) * 16); });
-    if (br.red > 0) { br.red -= 0.016; ctx.fillStyle = `rgba(255,40,40,${Math.min(0.35, br.red)})`; ctx.fillRect(0, 0, W, H); }
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffd166'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
-    if (G.ids.includes(me.id) && !(G.lives[me.id] > 0) && G.ph === 'play') { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 20px sans-serif'; ctx.fillText('💀 你出局了，在旁边看', W / 2, H * 0.3); }
-  }
+  // 画面 brDraw 在 skin1.js
   GAMES.brawl = {
     icon: '🥊', name: '天台大乱斗', sub: '城市天台上跳来跳去互打', how: '大家在城市天台上，◀ ▶ 走路，「跳」可以跳两段，「打」出拳。被打越多（头上的 % 越高）就会飞越远，掉下天台扣一条命。天上会掉箱子：🔫 枪、❤️ 补血、⭐ 无敌。每人 3 条命，最后还活着的赢。横过来玩更好打！', tags: ['动作', '派对'], color: '#ef476f', min: 1, max: 8, chips: false, full: true, fresh: true,
     start(st, ids) { ids = ids.slice(); let k = 0; while (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); } return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', lives: Object.fromEntries(ids.map(id => [id, BR.LIVES])), ko: {}, t0: Date.now() }; },
@@ -6870,11 +6751,12 @@
   // 连按两下 A / D：往后闪 / 往前冲撞。按住「后」= 挡。手机有按钮。其他人在旁边看，赢的人留下打下一个。
   // 网络：两个人各自算自己的身体；打中对方时送「打中」，对方自己扣血、被打飞。电脑由房主算。
   const SF = { W: 1000, FLOOR: 560, G: 2500, JMP: 900, JMP2: 780, HP: 100, TIME: 60, WINS: 2 };
+  // 四种招式（跟人物无关：打的人 = 自己选的人物；这里只有速度、力气、大招）。atk = 撞下去时的动作
   const SF_CH = [
-    { k: 'pig', n: '大猪哥', e: '🐷', c: '#d98c8c', spd: 0.85, pow: 1.25, prj: '🍉' },
-    { k: 'chick', n: '小鸡仔', e: '🐔', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚' },
-    { k: 'kid', n: '草帽仔', e: '🧢', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅' },
-    { k: 'gma', n: '辣阿嫲', e: '👵', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦' },
+    { k: 'pig', n: '重拳派', c: '#e88a6b', spd: 0.85, pow: 1.25, prj: '🍉', pn: '西瓜', atk: 'punch' },
+    { k: 'chick', n: '快脚派', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚', pn: '鸡蛋', atk: 'kick' },
+    { k: 'kid', n: '街头派', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅', pn: '番茄', atk: 'kick' },
+    { k: 'gma', n: '拖鞋派', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦', pn: '拖鞋', atk: 'throw' },
   ];
   // 格子打法：地上 9 格、上面 2 层。← → 一次走一格；↑ 跳高一层（再按一次上两层）；在空中按 ↓ 或往前 = 斜斜撞下去（唯一的攻击）。
   // 每撞中一次存能量，能量满了可以放 POWER（地上一整排冲击波，只有跳到最高那层才闪得开）。
@@ -6953,63 +6835,7 @@
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
   }
-  function sfDrawFighter(ctx, b, X, Y, s, id, G) {
-    const C = SF_CH[b.ch], x = X(b.x), y = Y(b.y), f = b.face, st = b.st, t = b.t || 0;
-    ctx.save(); ctx.translate(x, y); if (st === 'ko' || (st === 'down' && b.air)) ctx.rotate(-f * Math.min(1.4, t * 4)); if (b.inv > 0 && Math.floor(performance.now() / 60) % 2) ctx.globalAlpha = 0.5;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, (Y(SF.FLOOR) - y) + 2, 34 * s, 8 * s, 0, 0, 7); ctx.fill();
-    const walk = st === 'walk' ? Math.sin(performance.now() / 90) : 0, lean = st === 'tackle' ? 0.45 * f : st === 'hurt' || st === 'down' ? -0.3 * f : 0;
-    ctx.rotate(lean);
-    // 腿
-    ctx.strokeStyle = '#2d3a5a'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round'; ctx.beginPath();
-    if (st === 'kick') { ctx.moveTo(-6 * s, -38 * s); ctx.lineTo(-10 * s, -8 * s); ctx.moveTo(6 * s, -38 * s); ctx.lineTo(f * 46 * s, -14 * s); }
-    else { ctx.moveTo(-8 * s, -38 * s); ctx.lineTo((-10 - walk * 10) * s, 0); ctx.moveTo(8 * s, -38 * s); ctx.lineTo((10 + walk * 10) * s, 0); }
-    ctx.stroke();
-    // 身体
-    ctx.fillStyle = C.c; ctx.beginPath(); ctx.roundRect(-22 * s, -86 * s, 44 * s, 52 * s, 14 * s); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
-    // 手
-    ctx.strokeStyle = C.c; ctx.lineWidth = 10 * s; ctx.beginPath();
-    const reach = st === 'punch' ? (t < 0.14 ? 1 : Math.max(0, 1 - (t - 0.14) * 6)) : st === 'throw' ? 1 : 0, up = st === 'punch' && b.combo === 3 ? -24 : 0;
-    ctx.moveTo(f * 14 * s, -72 * s); ctx.lineTo(f * (18 + reach * 46) * s, (-62 + up * reach) * s);
-    if (st === 'block') { ctx.moveTo(f * 10 * s, -74 * s); ctx.lineTo(f * 30 * s, -96 * s); }
-    else { ctx.moveTo(-f * 14 * s, -72 * s); ctx.lineTo(-f * 26 * s, (-52 + walk * 6) * s); }
-    ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f * (18 + reach * 50) * s, (-62 + up * reach) * s, 8 * s, 0, 7); ctx.fill();
-    // 大头
-    ctx.font = `${Math.round(58 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(0, -112 * s); ctx.scale(f, 1); ctx.fillText(C.e, 0, 0); ctx.restore();
-    if (st === 'block') { ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f * 20 * s, -80 * s, 40 * s, -1.2, 1.2); ctx.stroke(); }
-    ctx.restore();
-    ctx.font = `800 ${Math.max(11, Math.round(14 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const nm = id === me.id ? '我' : pname(id).slice(0, 6); ctx.strokeText(nm, x, y - 150 * s); ctx.fillStyle = id === me.id ? '#ffe066' : '#fff'; ctx.fillText(nm, x, y - 150 * s);
-  }
-  function sfDraw(G, el) {
-    const cv = sf.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const s = Math.min(Math.max(W / SF.W, H / 1100), H / 620), bs = G.pair.map(id => sf.body[id]).filter(Boolean), mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
-    // 街景：天空、房子、人行道、马路、车
-    ctx.fillStyle = '#bfe3f0'; ctx.fillRect(0, 0, W, H);
-    const hs = [['#e9c7a0', 40, 200, 150], ['#c9d8b6', 200, 260, 210], ['#d97a5b', 470, 300, 230], ['#d9c2e0', 790, 200, 170]];
-    for (const [c, x, w, h] of hs) { ctx.fillStyle = c; ctx.fillRect(X(x), Y(420 - h), w * s, h * s); ctx.fillStyle = '#7a4f3a'; ctx.beginPath(); ctx.moveTo(X(x - 14), Y(420 - h)); ctx.lineTo(X(x + w / 2), Y(420 - h - 60)); ctx.lineTo(X(x + w + 14), Y(420 - h)); ctx.fill(); ctx.fillStyle = '#5c86a8'; for (let k = 0; k < Math.floor(w / 70); k++) ctx.fillRect(X(x + 20 + k * 70), Y(420 - h + 30), 36 * s, 40 * s); ctx.fillStyle = '#6b4b3a'; ctx.fillRect(X(x + w / 2 - 18), Y(360), 36 * s, 60 * s); }
-    ctx.fillStyle = '#7fae5a'; ctx.fillRect(0, Y(420), W, 60 * s); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(0, Y(480), W, 50 * s); ctx.fillStyle = '#c9b996'; ctx.fillRect(0, Y(528), W, 6 * s);
-    ctx.fillStyle = '#55595f'; ctx.fillRect(0, Y(534), W, H); ctx.fillStyle = '#f2d14b'; for (let x = 0; x < SF.W; x += 120) ctx.fillRect(X(x), Y(640), 60 * s, 6 * s);
-    ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.roundRect(X(-80), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill(); ctx.fillStyle = '#2f6db5'; ctx.beginPath(); ctx.roundRect(X(840), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill();
-    // 格子
-    for (let c = 0; c < SG.N; c++) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.strokeRect(X(sgX(c) - SG.CW / 2 + 4), Y(SF.FLOOR) - 4 * s, (SG.CW - 8) * s, 14 * s); for (let lv = 1; lv <= 2; lv++) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(X(sgX(c) - SG.CW / 2 + 10), Y(sgY(lv)) - 2, (SG.CW - 20) * s, 3); } }
-    // 人
-    for (const id of G.pair) { const b = sf.body[id]; if (b) sfDrawFighter(ctx, b, X, Y, s, id, G); }
-    for (const p of sf.prj) { ctx.font = `${Math.round(40 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(p.t * 12); ctx.fillText(p.e, 0, 0); ctx.restore(); }
-    for (const e of sf.fx) { e.t += 0.025; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); ctx.font = `${Math.round((40 + e.t * 30) * s)}px sans-serif`; ctx.fillText(e.e, X(e.x), Y(e.y)); } ctx.globalAlpha = 1; sf.fx = sf.fx.filter(e => e.t < 0.5);
-    // 上面：血条、大招格、时间
-    const bar = (id, side) => { const b = sf.body[id]; if (!b) return; const bw = Math.min(W * 0.38, 300), x0 = side ? W - 12 - bw : 12, C = SF_CH[b.ch];
-      ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(x0 - 4, 8, bw + 8, 46, 10); ctx.fill(); ctx.fillStyle = '#123'; ctx.fillRect(x0 + 34, 14, bw - 38, 14); const hp = clamp(b.hp / SF.HP, 0, 1); ctx.fillStyle = hp > 0.3 ? '#ffc93c' : '#ff5a5a'; ctx.fillRect(side ? x0 + 34 + (bw - 38) * (1 - hp) : x0 + 34, 14, (bw - 38) * hp, 14);
-      ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(C.e, side ? x0 + bw - 14 : x0 + 16, 30);
-      ctx.fillStyle = '#223'; ctx.fillRect(x0 + 34, 34, bw - 38, 10); ctx.fillStyle = b.mt >= 100 ? `hsl(${(performance.now() / 4) % 360},90%,60%)` : '#5ad7ff'; const ew = (bw - 38) * clamp(b.mt / 100, 0, 1); ctx.fillRect(side ? x0 + 34 + (bw - 38) - ew : x0 + 34, 34, ew, 10); if (b.mt >= 100) { ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('POWER!', x0 + 34 + (bw - 38) / 2, 40); }
-      ctx.fillStyle = '#fff'; ctx.font = '800 11px sans-serif'; ctx.textAlign = side ? 'right' : 'left'; ctx.fillText(`${pname(id).slice(0, 6)} ${'🏆'.repeat(G.wins[id] || 0)}`, side ? x0 + bw - 40 : x0 + 40, 66); };
-    bar(G.pair[0], 0); bar(G.pair[1], 1);
-    const left = Math.max(0, Math.ceil(SF.TIME - Math.max(0, el))); ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(W / 2 - 30, 6, 60, 40, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.ph === 'fight' ? left : '--', W / 2, 27);
-    const big = (t, c) => { ctx.font = '900 52px sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = '#3a1f0f'; ctx.fillStyle = c || '#fff'; ctx.textAlign = 'center'; ctx.strokeText(t, W / 2, H * 0.42); ctx.fillText(t, W / 2, H * 0.42); };
-    if (G.ph === 'fight' && el < 0) big(el < -1.2 ? `第 ${G.round} 局` : '开打！', '#ffe066');
-    if (G.ph === 'between' || (sf.ended && G.ph === 'fight')) big('K.O.!', '#ff5a5a');
-    if (G.ph === 'fight' && el > -0.5 && el < 4 && G.round === 1) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.textAlign = 'center'; ctx.fillText('← → 一格一格走　↑ 跳高　在空中按 ↓ 或往前 = 斜斜撞下去', W / 2, 84); }
-    if (!G.pair.includes(me.id)) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.fillText(`👀 你在看：${pname(G.pair[0])} VS ${pname(G.pair[1])}`, W / 2, 62); }
-  }
+  // 画面 sfDraw、选招式的小画布 sfPickLoop 在 skin1.js
   GAMES.street = {
     icon: '🥋', name: '街头格斗', sub: '一对一街头打架，三局两胜', how: '一对一，三局两胜。只有四个方向：← → 一次走一格；↑ 跳高一层（再按一次跳更高）。攻击只有一种：在空中按 ↓ 或往对方那边按，就会斜斜撞下去（跳一层冲 2 格、两层冲 4 格，越高撞越痛）。在地上撞不到人，要先跳。被撞的时候跳高可以闪。每撞中一次存能量，满了按 POWER 放大招：一整排冲击波，只有跳到最高那层才闪得开。把人撞到墙会多扣血。键盘：W A S D 或方向键，空白键 / E 放 POWER。其他人在旁边看，赢的人留下打下一个。', tags: ['动作', '派对'], color: '#2f9e44', min: 1, max: 12, chips: false, full: true, fresh: true,
     defaults: {},
@@ -7037,10 +6863,10 @@
       const g = V.g, A = this.acts, inPair = g.pair.includes(V.you);
       if (g.ph === 'pick') {
         const my = g.ch[V.you];
-        return { html: `<div class="spy"><div class="spy-t big">${esc(pname(g.pair[0]))} 🆚 ${esc(pname(g.pair[1]))}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的人物</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><b>${c.e}</b><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.prj}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
+        return { html: `<div class="spy"><div class="sfvs">${g.pair.map((id, i) => `<div style="--c:${pcolor(id)}"><img src="${chxImg(id, 220, i ? 'angry' : 'smug')}" alt=""><b>${esc(pname(id))}</b></div>`).join('<i>VS</i>')}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的招式</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><canvas></canvas><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.pn}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
           <div class="klist"><div class="erow"><span>← →</span><b>一次走一格</b></div><div class="erow"><span>↑</span><b>跳高一层（两下更高）</b></div><div class="erow"><span>空中 ↓ / 往前</span><b>斜斜撞下去（越高撞越痛，存能量）</b></div><div class="erow"><span>⚡ POWER</span><b>能量满了放大招（空白键 / E）</b></div></div></div>
           <div class="startbar"><div>${role === 'host' ? '<button class="btn gold big" id="sfGo">开打（没选的用默认）</button>' : '<div class="wait">两个人选好就开打</div>'}</div></div>`,
-          bind() { if (inPair) $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); on('sfGo', A.go); } };
+          bind() { if (inPair) { $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); requestAnimationFrame(sfPickLoop); } on('sfGo', A.go); } };
       }
       const done = g.ph === 'over';
       const end = done ? `<div class="endcard"><h3>🏆 ${esc(pname(g.win))} 赢了</h3><div class="sub">${g.pair.map(id => `${esc(pname(id))} ${g.wins[id] || 0}`).join(' : ')}${V.streetKing && V.streetKing.id === g.win && V.streetKing.n > 1 ? `　连赢 ${V.streetKing.n} 场！` : ''}</div><p class="hint">下一场：${esc(pname(g.win))} 🆚 ${esc(pname(g.queue.find(id => id !== g.win && !g.pair.includes(id)) || g.pair.find(id => id !== g.win)))}</p><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="sfNext">下一场</button><button class="btn" id="sfLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
