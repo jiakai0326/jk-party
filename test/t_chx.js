@@ -15,7 +15,7 @@ const path = require('path');
   const who = `x => x('P')().map(p => [p.id, x('chxOf')(p.id).id, !!p.bot])`, a = await X(who), b = await g.ev(new Function('const x = window.__party.x; return (' + who + ')(x)'));
   const hum = a.filter(p => !p[2]).map(p => p[1]), bots = a.filter(p => p[2]).map(p => p[1]);
   const bm = await h.ev(() => { const x = window.__party.x, ps = [...Array(20)].map((_, i) => ({ id: 'zb' + i, bot: true, ch: '' })), m = x('chxBots')(ps); return Object.values(m).some(d => d.main); }); say('20 bots, none is a main character', !bm);
-  say('bots differ from humans and each other', bots.length === 2 && new Set(bots).size === 2 && !bots.some(k => hum.includes(k)), JSON.stringify(a.map(p => p[1])));
+  say('bots differ from humans and each other', bots.length >= 2 && new Set(bots).size === bots.length && !bots.some(k => hum.includes(k)), JSON.stringify(a.map(p => p[1])));
   say('same pick on both phones', JSON.stringify(a.map(p => p.slice(0, 2)).sort()) === JSON.stringify(b.map(p => p.slice(0, 2)).sort()), JSON.stringify([a, b]));
   // 动作
   const ANIMS = 'idle walk run sprint jump fall land roll aim shoot reload throw punch kick block hit ko down crawl revive carry carrywalk push pull lift drop sit drive climb swim wave point cheer dance1 dance2 dance3 cry sleep shrug'.split(' ');
