@@ -51,16 +51,17 @@
     WKX.u.uAt.value = wkAtlas();
     WKX.toon = wkPatch(new T.MeshToonMaterial({ gradientMap: grad })); WKX.toonLo = wkPatch(new T.MeshBasicMaterial(), { lo: 1 }); WKX.leaf = wkPatch(new T.MeshToonMaterial({ gradientMap: grad, side: T.DoubleSide }), { key: 'f' }); WKX.leafLo = wkPatch(new T.MeshBasicMaterial({ side: T.DoubleSide }), { lo: 1, key: 'f' });
     WKX.glass = wkPatch(new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.42, depthWrite: false }), { key: 'g' });
-    WKX.ol = new T.ShaderMaterial({ side: T.BackSide, fog: true, uniforms: Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { uC: { value: new T.Color(WK_OL) } }),
-      vertexShader: '#include <common>\n#include <fog_pars_vertex>\nattribute vec4 aN, aL, aC; uniform float uT, uOl; uniform vec3 uC; varying vec3 vO; void main() { float lf = step(.004, aL.a); vO = mix(uC, pow(aC.rgb, vec3(2.2)) * vec3(.2, .24, .3) + uC * .25, lf); vec3 transformed = position; ' + WK_SWAY + `
+    WKX.ol = new T.ShaderMaterial({ side: T.BackSide, fog: true, clipping: true, /* 躲猫猫会切掉挡镜头的墙；没有设切面时不多算 */ uniforms: Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { uC: { value: new T.Color(WK_OL) } }),
+      vertexShader: '#include <common>\n#include <fog_pars_vertex>\n#include <clipping_planes_pars_vertex>\nattribute vec4 aN, aL, aC; uniform float uT, uOl; uniform vec3 uC; varying vec3 vO; void main() { float lf = step(.004, aL.a); vO = mix(uC, pow(aC.rgb, vec3(2.2)) * vec3(.2, .24, .3) + uC * .25, lf); vec3 transformed = position; ' + WK_SWAY + `
  vec4 q = vec4(transformed, 1.); vec3 n = aN.xyz;
 #ifdef USE_INSTANCING
  q = instanceMatrix * q; n = mat3(instanceMatrix) * n;
 #endif
  vec4 mvPosition = modelViewMatrix * q; float d = -mvPosition.z; mvPosition.xyz += normalize(normalMatrix * n) * aN.w * uOl * mix(.0021, .0015, lf) * clamp(d, 2., 16.) * (1. - smoothstep(26., 60., d)); gl_Position = aN.w > .004 ? projectionMatrix * mvPosition : vec4(2., 2., 2., 1.);
  #include <fog_vertex>
+ #include <clipping_planes_vertex>
  }`,
-      fragmentShader: '#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vO; void main() { gl_FragColor = vec4(vO, 1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}' });
+      fragmentShader: '#include <common>\n#include <fog_pars_fragment>\n#include <clipping_planes_pars_fragment>\nvarying vec3 vO; void main() {\n#include <clipping_planes_fragment>\n gl_FragColor = vec4(vO, 1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}' });
     WKX.ol.uniforms.uT = WKX.u.uT; WKX.ol.uniforms.uOl = WKX.u.uOl;
     // 光晕：永远面对镜头的软圆，一个 mesh 画完全部
     WKX.halo = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: WKX.u.uT, uK: { value: 1 } },
@@ -637,7 +638,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     const gr = wkGround(theme, Object.assign({ seed: o.seed, stamps: o.floors ? [] : stamps, keep: o.floors, lights: S.userData.wk.lights, lamps }, o.ground)); G.add(gr, S); if (S2) G.add(S2); const fl = o.floors ? wkFloors(o.floors, { lights: S.userData.wk.lights, lamps, stamps }) : null; if (fl) { G.add(fl); gr.position.y = -0.13; } scene.add(G); W.lights = S.userData.wk.lights;
     const water = gr.children.find(m => m.name === 'wkwater'), g = gr.userData.wk; if (water) water.material.uniforms.uT = WKX.u.uT; let env = null;
     if (th.wet && renderer) { const T = THREE; env = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); const cc = new T.CubeCamera(0.3, 160, env), hid = []; const gw = (o.ground || {}).w || 40, gd = (o.ground || {}).d || 40, au = sh => { const a = W.sun.shadow; a.autoUpdate = sh; }; cc.position.copy(g.u.uEp.value); g.u.uB0.value.set(-gw * 0.27, 0, -gd / 2); g.u.uB1.value.set(gw * 0.27, 7.5, gd / 2); scene.traverse(m => { if (m.isMesh && m.visible && !G.getObjectById(m.id) && !W.g.getObjectById(m.id)) { m.visible = false; hid.push(m); } }); gr.visible = false; S.all(1); if (S2) S2.all(1); au(false); cc.update(renderer, scene); gr.visible = true; hid.forEach(m => (m.visible = true)); au(W.q === 'high'); W.sun.shadow.needsUpdate = true; g.u.uEnv.value = env.texture; }
-    const hk = q => { gr.quality(q); if (fl) fl.quality(q); }; W.hooks.push(hk); hk(W.q); let n = 0, left = 1; const t0 = W.tick;
+    const hk = q => { gr.quality(q); if (fl) fl.quality(q); for (const s of [S, S2]) if (s) for (const C of s.chunks) C.lod = -1; }; /* 换画质会把每一种精细度的描边都打开：叫每一块重新选一次，不然看不到的描边也一直在画（躲猫猫量到多 9 万个三角形）*/ W.hooks.push(hk); hk(W.q); let n = 0, left = 1; const t0 = W.tick;
     W.ready = cam => { cam.updateMatrixWorld(); S.more(1e9, cam, W.Q); n = 0; W.tick(0, cam); return W; }; // 一次补完（拍照 / 选单的展示用）
     W.tick = (dt, cam) => { t0(dt); if (cam) { cam.updateMatrixWorld(); if (left) left = S.more(5, cam, W.Q); } if (cam && n++ % 6 === 0) { if (!left && n % 30 === 1) left = 1; S.lod(cam, W.Q); if (S2) S2.lod(cam, W.Q.low ? W.Q : { d0: W.Q.d1 * 1.1, d1: 1e9, ol: W.Q.ol, tri: W.Q.tri * 0.22 }); const p = cam.position; (S2 ? S.chunks.concat(S2.chunks) : S.chunks).forEach(C => { if (C.cm) { const b = C.box, d = Math.hypot(Math.max(b.min.x - p.x, 0, p.x - b.max.x), Math.max(b.min.z - p.z, 0, p.z - b.max.z)); C.cm.geometry = C.cast[d < 9 ? 0 : 1]; } }); } };
     return Object.assign(W, { map: G, ground: gr, floors: fl, set: S, belt: S2, y: g.y, shore: g.shore, dispose: (d => () => { scene.remove(G); S.dispose(); if (S2) S2.dispose(); gr.dispose(); if (fl) fl.dispose(); if (env) env.dispose(); d(); })(W.dispose) });
