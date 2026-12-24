@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.47.0 — 2026-12-25 07:56
+- 开麦更省电，更快显示有几个人听到
+- Previous README: `docs/archive/README_2026-12-25_0756.md`
+
 ## v0.46.0 — 2026-12-25 07:48
 - 漂移小车新赛道：吉隆坡 KLCC
 - Previous README: `docs/archive/README_2026-12-25_0748.md`

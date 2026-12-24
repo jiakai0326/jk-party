@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.46.0 · **In effect:** 2026-12-25 07:48 → now
-**Previous:** v0.45.0 (2026-12-25 07:16 → 2026-12-25 07:48) — docs/archive/README_2026-12-25_0748.md
+**Version:** v0.47.0 · **In effect:** 2026-12-25 07:56 → now
+**Previous:** v0.46.0 (2026-12-25 07:48 → 2026-12-25 07:56) — docs/archive/README_2026-12-25_0756.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，117 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
@@ -117,6 +117,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
+- 2026-12-25 v0.47.0：开麦更省电，更快显示有几个人听到。真手机还没试。
 - 2026-12-25 v0.46.0：漂移小车新赛道：吉隆坡 KLCC。真手机还没试。
 - 2026-12-25 v0.45.0：勾勾乐手感：勾中、打中的声音和火花；单挑赛可以选场地；电脑不再卡石头。真手机还没试。
 - 2026-12-25 v0.44.0：勾勾乐新地图：吉隆坡 KLCC。真手机还没试。
