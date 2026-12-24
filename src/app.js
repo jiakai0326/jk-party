@@ -64,6 +64,7 @@
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
   const pcolor = id => COLORS[pidx(id) % COLORS.length];
   const isBot = id => (id || '').startsWith('bot');
+  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000); // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
   const HALL = 'HALL'; // 大家默认都进这个大厅
   // 房间自己出的题目（房主在大厅打字加的）
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
@@ -137,7 +138,8 @@
       <section class="shelf"><div class="lbl">大家最爱玩</div>
         <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>`;
+      <p class="tiny">仅供娱乐，请理性游戏</p>
+      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
     { // 我的人物：会动，点一下开选人画面
       const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
       if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
@@ -172,6 +174,8 @@
     on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
+    on('newsBtn', newsAll);
+    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -470,31 +474,47 @@
   function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
   function applyState(st, v) {
     clearTimeout(provT); provT = null; Sreal = null;
-    S = st; ver = v;
+    const was = role; S = st; ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
+    if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
     render();
   }
 
+  // 网络抖一下：同一份再送几次（0.4 / 1.2 / 2.5 秒），不要一失败就把人家刚按的丢掉。一次最多等 6 秒，不然换 wifi 时会永远卡在「存着」、之后什么都按不动
+  const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
+  const netRace = p => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 6000)))]).finally(() => clearTimeout(t)); };
+  const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)); // 数据库会换栏位的次序，所以排好再对
+  let netToast = 0, netFail = 0;
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
-    while (busy) await new Promise(r => setTimeout(r, 40));
-    if (!S || !code) return false;
+    const nf = netFail; while (busy) { await new Promise(r => setTimeout(r, 40)); }
+    if (!S || !code || nf !== netFail) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
     busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {
-        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
+        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code, prev = S;
         if (mutate(next) === false) { if (tries) render(); return false; }
         { const sk = chxSkins(next.players, next.phase === 'lobby'); for (const p of next.players) if (p.ch || p.bot) p.sk = sk[p.id]; } // 每个人的人物和颜色：分好就跟着房间走，同一个人物自动不同颜色
-        S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
+        { const was = role; S = next; role = S.hostId === me.id ? 'host' : 'guest'; if (was && was !== role) invalidate(); } render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
         if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
-        const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
-        if (code !== c) return false;
-        if (error) { fx.toast('存不进去：' + error.message); ver = base - 1; refresh(); return false; }
+        let data, error, again = false;
+        for (const w of [0, 400, 1200, 2500]) {
+          if (w) { again = true; await new Promise(r => setTimeout(r, w)); if (code !== c) return false; }
+          ({ data, error } = await netRace(sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver')));
+          if (code !== c) return false;
+          if (!netErr(error)) break;
+        }
+        if (error) { // 真的送不出去：画面退回去（不要骗人说按到了），讲一次就好
+          netFail++; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
+          if (ver === base) { S = prev; role = S.hostId === me.id ? 'host' : 'guest'; ver = base - 1; render(); } refresh(); return false;
+        }
         if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); } catch {} return true; }
         await new Promise(r => setTimeout(r, 60 + Math.random() * 160));
-        const fresh = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+        const fresh = await netRace(sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle());
         if (code !== c) return false;
+        if (again && fresh.data && fresh.data.ver === base + 1 && canon(fresh.data.state) === canon(next)) { S = fresh.data.state; ver = base + 1; return true; } // 其实上一次已经存到，只是回条丢了：不要再做一次
+        if (!fresh.data && ver === base) S = prev; // 拿不到新的：从没改过的那份再做，不可以叠上去变成按两次
         if (fresh.data) { S = fresh.data.state; ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
       }
       fx.toast('太多人同时按，再按一次');
@@ -607,7 +627,7 @@
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
       save(st => {
         const G2 = GAMES[st.game];
-        const ids = st.players.map(p => p.id).filter(isOn).slice(0, G2.max); // 不在线的人不发牌
+        const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
         st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
@@ -755,6 +775,11 @@
       die() { tone(420, 0.45, { to: 55, type: 'sawtooth', v: 0.13 }); },
       whoosh(at = 0) { noise(0.32, { f: 500, to: 2600, v: 0.13, q: 0.6, at }); },
       rope() { tone(300, 0.07, { to: 620, v: 0.08, type: 'triangle' }); },
+      // 🪝 勾勾乐每一下的声音（v = 多大声：自己的 1，旁边别人的小声）：短、干净，跟画面同一格出
+      gThrow(v = 1) { noise(0.11, { f: 900, to: 3400, v: 0.13 * v, q: 0.7 }); tone(560, 0.07, { to: 240, v: 0.07 * v, type: 'triangle' }); }, // 甩出去
+      gCatch(v = 1) { tone(1650, 0.045, { type: 'triangle', v: 0.16 * v, a: 0.002 }); noise(0.04, { f: 3800, v: 0.14 * v, q: 0.8 }); tone(170, 0.15, { to: 62, v: 0.34 * v }); tone(300, 0.1, { to: 640, v: 0.08 * v, type: 'triangle', at: 0.04 }); }, // 扣住：金属一声 + 闷的一下 + 绳子绷紧
+      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
+      gLand(v = 1) { tone(110, 0.09, { to: 55, v: 0.16 * v }); noise(0.05, { f: 420, type: 'lowpass', v: 0.12 * v }); }, // 被拉到面前停住
       clack(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(2000 + R(400), 0.03, { type: 'triangle', v: 0.04 + 0.16 * v, a: 0.002 }); noise(0.022, { f: 4200, v: 0.03 + 0.2 * v, q: 0.8 }); }, // 🎱 球碰球
       cush(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(150, 0.09, { to: 70, v: 0.04 + 0.16 * v }); noise(0.05, { f: 520, type: 'lowpass', v: 0.03 + 0.1 * v }); }, // 🎱 吃库
       pocket() { tone(210, 0.16, { to: 80, v: 0.2 }); noise(0.2, { f: 320, type: 'lowpass', v: 0.3, to: 120 }); tone(120, 0.1, { v: 0.12, at: 0.12, to: 60 }); }, // 🎱 进袋
@@ -6026,7 +6051,7 @@
   function wwBotTurn(g) { // 电脑的夜晚动作（房主算）
     const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
     setTimeout(() => save(st => {
-      const G = st.g, live = G.ids.filter(id => G.alive[id]);
+      const G = st.g; if (st.game !== 'wolf' || !G.alive) return false; const live = G.ids.filter(id => G.alive[id]);
       if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
       if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
       if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
@@ -6363,7 +6388,8 @@
     if (tt.garb) { const k = Math.min(tt.garb, 8); tt.garb -= k; const hole = Math.floor(Math.random() * 10); for (let i = 0; i < k; i++) { tt.b.splice(0, 10); const row = Array(10).fill(7); row[hole] = -1; tt.b.push(...row); } sfx.hit(); fx.shake('#ttcv'); }
     ttNext();
   }
-  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[me.id]) return false; g.dead[me.id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [me.id]: tt.lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }); }
+  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => ttOut(st, me.id, tt ? tt.lines : 0)); }
+  function ttOut(st, id, lines) { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[id]) return false; g.dead[id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [id]: lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
@@ -6497,7 +6523,8 @@
     if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
-  function slSave(G, dist, id) { id = id || me.id; save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }); }
+  function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
+  function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8734,7 +8761,27 @@
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
   let pendingRender = false, spinning = false, lastHTML = '', lastScr = '', lastOv = '', rdyFired = 0;
-  function invalidate() { lastHTML = ''; lastOv = ''; }
+  function invalidate() { lastHTML = ''; lastOv = ''; lobT = null; }
+  // 大厅只换有变的地方：以前有人进来 / 断线 / 按一下，整个大厅（八十几个游戏）重来，手指刚好按着的那格会换掉 = 白按、闪一下。
+  // 拿「上次的样子」和「新的样子」对，不看画面上自己加的记号（搜索藏起来的、开麦的）；对不上就老实整块换。
+  let lobT = null;
+  const htmlT = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  const nkey = n => (n.nodeType === 1 ? n.id || n.dataset.game || n.dataset.pp || n.dataset.cat || '' : '');
+  function domPatch(live, was, now) {
+    const L = [...live.childNodes], W = [...was.childNodes], N = [...now.childNodes]; if (L.length !== W.length) { live.replaceChildren(...N.map(n => n.cloneNode(true))); return; }
+    const byKey = new Map(), plain = [], used = new Set(); W.forEach((w, i) => { const k = nkey(w); if (k && !byKey.has(k)) byKey.set(k, i); else plain.push(i); });
+    const out = N.map(n => {
+      const k = nkey(n); let i = -1; if (k) { if (byKey.has(k)) i = byKey.get(k); } else { const j = plain.findIndex(q => W[q].nodeName === n.nodeName); if (j >= 0) i = plain.splice(j, 1)[0]; }
+      if (i < 0 || used.has(i) || W[i].nodeName !== n.nodeName) return n.cloneNode(true);
+      used.add(i); const l = L[i], w = W[i]; if (w.isEqualNode(n)) return l;
+      if (n.nodeType !== 1) { l.data = n.data; return l; }
+      for (const a of [...w.attributes]) if (!n.hasAttribute(a.name)) l.removeAttribute(a.name);
+      for (const a of [...n.attributes]) if (w.getAttribute(a.name) !== a.value) { l.setAttribute(a.name, a.value); if (a.name === 'value' && l !== document.activeElement) l.value = a.value; }
+      domPatch(l, w, n); return l;
+    });
+    L.forEach((l, i) => { if (!used.has(i)) l.remove(); });
+    let at = live.firstChild; for (const o of out) { if (o === at) at = at.nextSibling; else live.insertBefore(o, at); }
+  }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
@@ -8805,7 +8852,7 @@
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
-  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); }
+  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); COV.tag = 1; try { chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); } finally { COV.tag = 0; } gfxWake(); }
 
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
@@ -8854,6 +8901,7 @@
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
         <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
+        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
         <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
         ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
         ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
@@ -8863,7 +8911,7 @@
 
   // 规则一句一行（照句号切；太短的规则就不切）
   const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
-  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isOn(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
+  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
     const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
@@ -8928,6 +8976,7 @@
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
+    newsBar(); // 「有新版」那条：游戏中收起来
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
@@ -8980,7 +9029,9 @@
       const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
-      app.innerHTML = html;
+      const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
+      if (nt && lobT && keep && !force) domPatch(app, lobT, nt); else app.innerHTML = html;
+      lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
     }
@@ -9013,6 +9064,7 @@
     $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
+    on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
     on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
@@ -9044,6 +9096,7 @@
       aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    if (inGame) gfxWake(); // 成绩卡 / 菜单开了或收了：下面的游戏马上知道
     if (spinTo && doMain) spinAnim(spinTo);
   }
 
@@ -9051,7 +9104,7 @@
   const typing = e => e.target && e.target.closest && e.target.closest('input,textarea');
   document.addEventListener('contextmenu', e => { if (!typing(e)) e.preventDefault(); });
   document.addEventListener('selectstart', e => { if (!typing(e)) e.preventDefault(); });
-  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas') && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });
@@ -9061,7 +9114,7 @@
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
+  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
 })();
 

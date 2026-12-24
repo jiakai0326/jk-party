@@ -33,12 +33,16 @@
   // 地图：石头挡人、挡钩子；草丛可以躲
   const GOU_MAPS = {
     plaza: { n: '草地广场', e: '🌳', rocks: [[400, 330, 56], [1000, 330, 56], [700, 550, 74], [400, 770, 56], [1000, 770, 56]], bush: [[250, 550, 62], [1150, 550, 62], [700, 250, 56], [700, 850, 56]], th: { s: ['#4f9d4a', '#5aa953'], path: '#c9a774', plaza: '#b8b0a0', rock: 0x8a94a3, out: 0x1c3a26 } },
-    forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020 } },
-    canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c } },
-    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
+    forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020, wall: [0x6f7a66, 0x93a089] } },
+    canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c, wall: [0xa0715a, 0xcfa07c] } },
+    my: { n: '老街 Kampung', e: '🏮', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55, wall: [0x4a4556, 0xf6f1e6] }, gap: 96 }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
-  const GOU_MK = ['plaza', 'forest', 'canyon', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
+  GOU_MAPS.klcc = { n: '吉隆坡 KLCC', e: '🇲🇾', my: 2, kl: 1, rocks: GOU_MAPS.my.rocks, bush: GOU_MAPS.my.bush, th: { s: ['#4c8e56', '#55985c'], path: '#b55f4a', plaza: '#a39db0', rock: 0x8a94a3, out: 0x3e7a5c, wall: [0x3a4468, 0xf4efe4] }, gap: 110 }; // 🇲🇾 马来西亚地图 = KLCC（2026-12-25）；布景、地板、彩蛋都在 src/my.js 的 gouKl*；会挡的东西和草丛的位置跟老街一样
+  const GOU_MK = ['plaza', 'forest', 'canyon', 'klcc', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
+  const GOU_SKIN = {}; // ⚔️ 单挑赛：场地照样是平的（没有石头 / 草丛 / 道具），只借地图的样子（g.skin）：地板、场外的布景、颜色
+  // 新地图不用为单挑赛多写东西：放进 GOU_MAPS + GOU_MK 就会出现在选单里。只要它的布景在 rocks / bush 是空的时候也画得出来；想要的话写 th.wall = [隔墙颜色, 墙顶颜色]、gap = 上面中间空地的一半宽（场边看的人站那里）
+  const gouMapOf = g => (g.map === 'flat' && g.skin && g.skin !== 'flat' && GOU_MAPS[g.skin] ? GOU_SKIN[g.skin] || (GOU_SKIN[g.skin] = { ...GOU_MAPS[g.skin], rocks: [], bush: [], bare: 1 }) : GOU_MAPS[g.map] || GOU_MAPS.plaza);
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚
   function gouLayout(n) {
@@ -103,7 +107,9 @@
 .gou-joy b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7dc,#d9b25f 70%,#8a6420);box-shadow:0 3px 10px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.25);pointer-events:none}
 .gou-joy:not(.on) b{transition:transform .12s ease-out}
 .gou-joy small{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:10px;font-weight:800;color:#fff;opacity:.6;pointer-events:none}
-.gou-btns{position:relative;width:196px;height:186px;pointer-events:none}
+.gou-btns{position:relative;width:196px;height:186px;touch-action:none}
+.stage .gou-pad>.gou-btns{pointer-events:none}
+#gouCv.gou-on,#gouCv.gou-on>canvas{touch-action:none}
 .gou-b{pointer-events:auto;position:absolute;border:0;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 3px #e9c46a,0 0 0 6px rgba(20,16,10,.75),0 6px 16px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.45),inset 0 4px 10px rgba(255,255,255,.25);overflow:hidden;padding:0}
 .gou-b span{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .gou-b small{position:relative;z-index:1;font-size:10px;font-weight:900;margin-top:3px;opacity:.95;text-shadow:0 1px 2px #000;white-space:nowrap}
@@ -208,9 +214,9 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const p = gouOf(id); if (!p) return false; const bi = gouBush(p.x, p.y); if (bi < 0 || p.rev > 0 || p.v) return true;
     const v = gouOf(viewer); return !!v && !v.out && (gouBush(v.x, v.y) === bi || Math.hypot(v.x - p.x, v.y - p.y) < GOU.SEE);
   }
-  function gouStop() { if (!gou) return; cancelAnimationFrame(gou.raf); window.removeEventListener('keydown', gou.kd); window.removeEventListener('keyup', gou.ku); window.removeEventListener('pointerup', gou.pu); window.removeEventListener('pointercancel', gou.pu); gou3Drop(); gou = null; }
+  function gouStop() { if (!gou) return; cancelAnimationFrame(gou.raf); window.removeEventListener('keydown', gou.kd); window.removeEventListener('keyup', gou.ku); window.removeEventListener('pointermove', gou.pm); window.removeEventListener('pointerup', gou.pu); window.removeEventListener('pointercancel', gou.pu); gou3Drop(); gou = null; }
   function gouBench(g, id) { // 不在场上的人：站在场边（上面那条墙外面）看
-    if (!g.duel || gouIn(g, id)) return null; const o = g.ids.filter(k => !gouIn(g, k)), i = o.indexOf(id); return [GOU.W / 2 + (i - (o.length - 1) / 2) * 84, -58];
+    if (!g.duel || gouIn(g, id)) return null; const o = g.ids.filter(k => !gouIn(g, k)), i = o.indexOf(id); if (GM.gap) { const c = Math.max(1, Math.floor(GM.gap * 2 / 78) + 1), r = (i / c) | 0, n = Math.min(c, o.length - r * c); return [GOU.W / 2 + (i % c - (n - 1) / 2) * 78, -58 - r * 74]; } /* 地图写了 gap（上面中间空地的一半宽，例如 🇲🇾 两边是店屋）：站不下就往后多排几排 */ return [GOU.W / 2 + (i - (o.length - 1) / 2) * 84, -58];
   }
   function gouSpawnOf(g, id, i) {
     if (g.duel) { const b = gouBench(g, id), r = gouRoom(g, id); if (b || !r) return b || [700, 550]; const k = gouLanes(g)[gouLane(g, id)].indexOf(id), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = r[2] - r[0], h = r[3] - r[1], s = k ? 1 : -1; return g.fin || w > h ? [cx + s * Math.min(210, w * 0.33), cy] : [cx, cy + s * Math.min(270, h * 0.33)]; }
@@ -219,15 +225,16 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   function gouSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (gou && gou.key === key) return gou; gouStop();
-    GM = GOU_MAPS[g.map] || GOU_MAPS.plaza;
-    gou = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: gouBody([700, 550]), pos: {}, bots: {}, hooks: [], keys: {}, joy: null, aim: null, hitQ: 0, flashQ: 0, last: performance.now(), sent: 0, fx: [], shk: 0, red: 0, cam: null, pan: { x: 0, y: 0 }, panId: null, pxu: 0, lead: null, ended: 0, hud: 0, taken: {}, itT: GOU.IT_FIRST, egT: GOU.EG_FIRST, pickSent: 0, allAt: 0 };
+    GM = gouMapOf(g);
+    gou = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: gouBody([700, 550]), pos: {}, bots: {}, hooks: [], keys: {}, joy: null, aim: null, hitQ: 0, flashQ: 0, last: performance.now(), sent: 0, fx: [], shk: 0, red: 0, cam: null, base: null, pan: { x: 0, y: 0 }, panId: null, panX: 0, panY: 0, panD: 0, glT: -1, glX: 0, glY: 0, swH: 0, pb: null, pad: null, pxu: 0, lead: null, ended: 0, hud: 0, taken: {}, itT: GOU.IT_FIRST, egT: GOU.EG_FIRST, pickSent: 0, allAt: 0 };
     gouNewRound(g);
     const KEYS = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
     gou.kd = e => { const k = (e.key || '').toLowerCase(); if (KEYS[k]) { gou.keys[k] = 1; if (k.startsWith('arrow')) e.preventDefault(); } if (e.repeat) return; if (k === 'j') gou.hitQ = 1; if (k === 'u') gouCleanse(); if (k === 'l' || k === 'shift') gouAimStart('key', null, 'f'); if (k === 'k' || k === ' ') { e.preventDefault(); gouAimStart('key', null, 'h'); } };
     gou.ku = e => { const k = (e.key || '').toLowerCase(); delete gou.keys[k]; const A = gou.aim; if (A && A.src === 'key' && (((k === 'k' || k === ' ') && A.k === 'h') || ((k === 'l' || k === 'shift') && A.k === 'f'))) gouFire(); };
     // 重画时按钮会被换掉：手指放开一律在 window 收，才不会钩子一直转 / 摇杆一直推
-    gou.pu = e => { if (!gou) return; if (gou.aim && gou.aim.pid === e.pointerId) gouFire(); if (gou.joyPid === e.pointerId) { gou.joy = null; gou.joyPid = null; const j = $('#gouJoy'), kn = $('#gouKnob'); if (j) j.classList.remove('on'); if (kn) kn.style.transform = ''; } };
-    window.addEventListener('keydown', gou.kd); window.addEventListener('keyup', gou.ku); window.addEventListener('pointerup', gou.pu); window.addEventListener('pointercancel', gou.pu);
+    gou.pm = e => { if (!gou) return; const id = e.pointerId; if (gou.panId === id) gouPanMove(e); else if (gou.joy0 && gou.joyPid === id) gou.joy0(e); else if (gou.aim && gou.aim.pid === id && gou.h0) { const dx = e.clientX - gou.h0.x, dy = e.clientY - gou.h0.y; if (Math.hypot(dx, dy) > 14) gouAimDrag(Math.atan2(dy, dx) + (gou.rot || 0)); } };
+    gou.pu = e => { if (!gou) return; if (gou.panId === e.pointerId) gou.panId = null; if (gou.aim && gou.aim.pid === e.pointerId) gouFire(); if (gou.joyPid === e.pointerId) { gou.joy = null; gou.joyPid = null; const j = $('#gouJoy'), kn = $('#gouKnob'); if (j) j.classList.remove('on'); if (kn) kn.style.transform = ''; } };
+    window.addEventListener('keydown', gou.kd); window.addEventListener('keyup', gou.ku); window.addEventListener('pointermove', gou.pm); window.addEventListener('pointerup', gou.pu); window.addEventListener('pointercancel', gou.pu);
     const loop = () => { if (!gou || gou.key !== key) return; const n = performance.now(); if (n - (gou.tk || 0) >= 10) { gou.tk = n; gouFrame(); } if (gou) gou.raf = requestAnimationFrame(loop); }; gou.raf = requestAnimationFrame(loop); // 120Hz 的手机隔一格才画（= 60 格）：多画一倍只会发烫；90Hz 照旧
     cmLoad3().then(ok => { if (gou && gou.key === key) { if (ok) gou3Init(); else gou.no3d = 1; } }); // 3D 慢慢载，载好之前先画 2D
     return gou;
@@ -255,7 +262,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (P.by) {
       const o = gouOf(P.by); if (!o || o.out || P.t > 1.6) { b.pull = null; return; }
       const a = Math.atan2(b.y - o.y, b.x - o.x), dd = GOU.R * 2 + 10, tx = o.x + Math.cos(a) * dd, ty = o.y + Math.sin(a) * dd, d = Math.hypot(tx - b.x, ty - b.y), st = GOU.H_BACK * dt;
-      if (d <= st + 1) { b.x = tx; b.y = ty; b.pull = null; } else { b.x += (tx - b.x) / d * st; b.y += (ty - b.y) / d * st; }
+      if (d <= st + 1) { b.x = tx; b.y = ty; b.pull = null; gou.fx.push({ k: 'ring', x: tx, y: ty, c: '#f1e4c8', t: 0 }); if (b === gou.me || P.by === me.id) { sfx.gLand(1); gouBuzz(18); gou.shk = Math.max(gou.shk, 0.1); } } else { b.x += (tx - b.x) / d * st; b.y += (ty - b.y) / d * st; }
     } else { const k = Math.min(1, P.t / P.d), e = 1 - (1 - k) * (1 - k); b.x = P.fx + (P.tx - P.fx) * e; b.y = P.fy + (P.ty - P.fy) * e; if (k >= 1) b.pull = null; }
     gouCollide(b);
   }
@@ -283,24 +290,34 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     else gouPull(b, b.x + m.x, b.y + m.y, 0.12);
     return true;
   }
+  // ── 手感：震动和「离我多远」。声音 / 震动 / 火花都在出事的那一格一起出（自己手机算的马上出，别人的一收到讯息就出）──
+  let gouHap = null;
+  function gouBuzz(p) { // 安卓：真的震。iPhone 的浏览器没有震动：改按一个看不到的系统开关，新一点的 iPhone 会「咔」一下；没有就什么都不发生
+    if (navigator.vibrate) return fx.vib(p);
+    try { if (gouHap === null) { gouHap = 0; if (navigator.maxTouchPoints > 0) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.display = 'none'; l.setAttribute('aria-hidden', 'true'); l.appendChild(i); l.addEventListener('click', e => e.stopPropagation()); document.body.appendChild(l); gouHap = l; } } if (gouHap) gouHap.click(); } catch { gouHap = 0; }
+  }
+  const gouNear = (x, y) => { const c = gou.cam; return !!c && Math.abs(x - c.x) < 460 && Math.abs(y - c.y) < 460; }; // 大概在画面里：别人打别人才出小小声
   function gouPop(x, y, txt, c, big) { gou.fx.push({ k: 'txt', x, y, txt, c: c || '#fff', big: big ? 1 : 0, t: 0 }); }
   function gouNow(m) { gouRateMsg(m, 1); bcast(m); try { if (outTimer) clearTimeout(outTimer); netFlush(); } catch {} } // 打中 / 射钩子 / 闪现 / 捡道具：不排队，马上送出去
   function gouHitSend(to, by, k, d, x, y) { const m = { t: 'gox', to, by, k, d, x: Math.round(x), y: Math.round(y) }; gouOnHit(m); gouNow(m); }
   function gouOnHit(m) {
     gouRateHit(m);
-    const now = performance.now(), hk = m.k === 'h' || m.k === 'u';
+    const now = performance.now(), hk = m.k === 'h' || m.k === 'u', mine = m.by === me.id; let blk = 0, px = null, py = 0;
     if (m.to === me.id) {
       const r = gouHurt(gou.me, m);
-      if (r === 'block') { sfx.pop(); fx.vib(30); gou.fx.push({ k: 'ring', x: gou.me.x, y: gou.me.y, c: '#74c0fc', t: 0 }); gouPop(gou.me.x, gou.me.y - 40, '🛡️ 挡住', '#74c0fc', 1); }
-      else if (r) { sfx.hit(); fx.vib(hk ? [60, 40, 90] : 50); gou.shk = hk ? 0.3 : 0.18; gou.red = 0.3; gou.stop = hk ? GOU.STOP_H : GOU.STOP_P; gou.fx.push({ k: 'spark', x: gou.me.x, y: gou.me.y, big: hk ? 1 : 0, t: 0 }); if (hk) { gou.aim = null; gou.me.wind = null; } gouPop(gou.me.x, gou.me.y - 40, m.k === 'u' ? '😋 被吞了！' : m.k === 'h' ? '💫 被勾到 -' + m.d : '-' + m.d, '#ff6b6b', hk); }
-    } else if (gou.bots[m.to]) { const b = gou.bots[m.to], r = gouHurt(b, m); if (r === 'block') gouPop(b.x, b.y - 40, '🛡️', '#74c0fc'); else if (r) gouPop(b.x, b.y - 40, m.k === 'u' ? '😋' : '-' + m.d, '#ffd43b'); }
+      if (r === 'block') { blk = 1; sfx.pop(); gouBuzz(30); gou.fx.push({ k: 'ring', x: gou.me.x, y: gou.me.y, c: '#74c0fc', t: 0 }); gouPop(gou.me.x, gou.me.y - 40, '🛡️ 挡住', '#74c0fc', 1); }
+      else if (r) { hk ? sfx.gCatch(1) : sfx.gPunch(1, m.d > GOU.P_DMG); gouBuzz(hk ? [60, 40, 90] : 50); gou.shk = hk ? 0.3 : 0.18; gou.red = 0.3; gou.stop = hk ? GOU.STOP_H : GOU.STOP_P; gou.stopB = m.by; gou.fx.push({ k: 'spark', x: gou.me.x, y: gou.me.y, big: hk || m.d > GOU.P_DMG ? 1 : 0, t: 0 }); if (hk) { gou.aim = null; gou.me.wind = null; } gouPop(gou.me.x, gou.me.y - 40, m.k === 'u' ? '😋 被吞了！' : m.k === 'h' ? '💫 被勾到 -' + m.d : '-' + m.d, '#ff6b6b', hk); }
+    } else if (gou.bots[m.to]) { const b = gou.bots[m.to], r = gouHurt(b, m); if (r === 'block') { blk = 1; gouPop(b.x, b.y - 40, '🛡️', '#74c0fc'); } else if (r) { gouPop(b.x, b.y - 40, m.k === 'u' ? '😋' : '-' + m.d, '#ffd43b'); px = b.x; py = b.y; } }
     else { const p = gou.pos[m.to]; if (p) {
-      if (hk && (p.sh || p.cl)) { if (p.cl) p.cl = 0; else p.sh = 0; p.ign = now + 200; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#74c0fc', t: 0 }); gouPop(p.x, p.y - 40, '🛡️ 挡住', '#74c0fc', m.by === me.id); } // 他有护盾 / 净化：不猜他被拉
-      else if (m.k === 'u') { p.e = m.by; p.eT = now + 700; p.ign = now + GOU.EAT_T * 1000; gouPop(p.x, p.y - 40, '😋 吞掉了！', '#ff922b', m.by === me.id); }
-      else { p.hitT = 0.22; p.hp = Math.max(0, (p.hp != null ? p.hp : GOU.HP) - m.d); p.hpHold = now + 450; if (m.k === 'h') { p.pull = { by: m.by, t: 0 }; p.s = 1; const o = gouOf(m.by); p.ign = now + (o ? Math.hypot(o.x - p.x, o.y - p.y) / GOU.H_BACK : 0.3) * 1000 + 260; } else { gouPull(p, p.x + m.x, p.y + m.y, 0.12); p.ign = now + 260; } gouPop(p.x, p.y - 40, m.k === 'h' ? '🪝 勾到！-' + m.d : '-' + m.d, m.by === me.id ? '#ffd43b' : '#fff', m.k === 'h' && m.by === me.id); }
+      if (hk && (p.sh || p.cl)) { blk = 1; if (p.cl) p.cl = 0; else p.sh = 0; p.ign = now + 200; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#74c0fc', t: 0 }); gouPop(p.x, p.y - 40, '🛡️ 挡住', '#74c0fc', mine); } // 他有护盾 / 净化：不猜他被拉
+      else if (m.k === 'u') { p.e = m.by; p.eT = now + 700; p.ign = now + GOU.EAT_T * 1000; gouPop(p.x, p.y - 40, '😋 吞掉了！', '#ff922b', mine); px = p.x; py = p.y; }
+      else { p.hitT = 0.22; p.hp = Math.max(0, (p.hp != null ? p.hp : GOU.HP) - m.d); p.hpHold = now + 450; px = p.x; py = p.y; if (m.k === 'h') { p.pull = { by: m.by, t: 0 }; p.s = 1; const o = gouOf(m.by); p.ign = now + (o ? Math.hypot(o.x - p.x, o.y - p.y) / GOU.H_BACK : 0.3) * 1000 + 260; } else { gouPull(p, p.x + m.x, p.y + m.y, 0.12); p.ign = now + 260; } gouPop(p.x, p.y - 40, m.k === 'h' ? '🪝 勾到！-' + m.d : '-' + m.d, mine ? '#ffd43b' : '#fff', m.k === 'h' && mine); }
     } }
-    if (hk) { const h = gou.hooks.find(h => h.by === m.by && h.st === 'out'); if (h) { h.st = 'back'; h.tgt = m.k === 'h' ? m.to : null; } if (m.by === me.id) { sfx.boom(); fx.vib([30, 20, 60]); gou.shk = 0.26; gou.stop = GOU.STOP_H; const t = gouOf(m.to); if (t) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: 1, t: 0 }); } }
-    else if (m.by === me.id) { sfx.hit(); fx.vib(35); }
+    if (px != null && !mine && gouNear(px, py)) { gou.fx.push({ k: 'spark', x: px, y: py, big: hk || m.d > GOU.P_DMG ? 1 : 0, t: 0 }); hk ? sfx.gCatch(0.3) : sfx.gPunch(0.25, m.d > GOU.P_DMG); } // 别人打别人：看得到才有火花和小小声
+    if (hk) { const h = gou.hooks.find(h => h.by === m.by && h.st === 'out'); if (h) { h.st = 'back'; h.tgt = m.k === 'h' && !blk ? m.to : null; h.ct = now; }
+      if (mine) { const t = gouOf(m.to); if (blk) { sfx.clack(0.8); gouBuzz(20); if (t) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: 0, t: 0 }); } // 被挡掉：只有「叮」一声，不停格
+        else { sfx.gCatch(1); gouBuzz([30, 20, 60]); gou.shk = 0.26; gou.stop = GOU.STOP_H; gou.stopB = m.to; if (t) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: 1, t: 0 }); } } }
+    else if (mine) { if (blk) sfx.pop(); else sfx.gPunch(1, m.d > GOU.P_DMG); gouBuzz(35); }
   }
   // ── 技能（自己手机马上算）──
   function gouPunch(b, id, G) {
@@ -309,22 +326,22 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const near = foes.map(([o, t]) => [o, t, Math.hypot(t.x - b.x, t.y - b.y)]).filter(x => x[2] < GOU.P_RANGE + GOU.R + 34 && !gouSafe(x[1])).sort((x, y) => x[2] - y[2])[0];
     if (near) { b.face = Math.atan2(near[1].y - b.y, near[1].x - b.x); const step = Math.min(GOU.P_LUNGE, Math.max(0, near[2] - GOU.R * 2)); b.x += Math.cos(b.face) * step; b.y += Math.sin(b.face) * step; gouCollide(b); } // 自动对准最近的敌人（不要太难），往他冲一小步
     let n = 0;
-    for (const [o, t] of foes) { if (gouSafe(t)) continue; const dx = t.x - b.x, dy = t.y - b.y, d = Math.hypot(dx, dy); if (d > GOU.P_RANGE + GOU.R) continue; const da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - b.face), Math.cos(Math.atan2(dy, dx) - b.face))); if (d > GOU.R * 1.5 && da > GOU.P_ARC / 2) continue; const k = GOU.P_KB / (d || 1), combo = t.stun > 0 || t.s; gouHitSend(o, id, 'p', GOU.P_DMG + (combo ? GOU.P_COMBO : 0), dx * k, dy * k); gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: combo ? 1 : 0, t: 0 }); if (combo) gouPop(t.x, t.y - 62, '🔥 连招', '#ff922b', 1); n++; }
+    for (const [o, t] of foes) { if (gouSafe(t)) continue; const dx = t.x - b.x, dy = t.y - b.y, d = Math.hypot(dx, dy); if (d > GOU.P_RANGE + GOU.R) continue; const da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - b.face), Math.cos(Math.atan2(dy, dx) - b.face))); if (d > GOU.R * 1.5 && da > GOU.P_ARC / 2) continue; const k = GOU.P_KB / (d || 1), combo = t.stun > 0 || t.s; gouHitSend(o, id, 'p', GOU.P_DMG + (combo ? GOU.P_COMBO : 0), dx * k, dy * k); if (id === me.id) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: combo ? 1 : 0, t: 0 }); /* 电脑打的：火花在 gouOnHit 出，不要两朵 */ if (combo) gouPop(t.x, t.y - 62, '🔥 连招', '#ff922b', 1); n++; }
     gou.fx.push({ k: 'swing', x: b.x, y: b.y, a: b.face, t: 0 });
-    if (id === me.id) { if (!n) sfx.whoosh(); else { gou.stop = GOU.STOP_P; gou.shk = Math.max(gou.shk, 0.16); } }
+    if (id === me.id) { if (!n) { sfx.shoot(); gouBuzz(12); } else { gou.stop = GOU.STOP_P; gou.stopB = near ? near[0] : null; gou.shk = Math.max(gou.shk, 0.16); } } // 挥空：短短一声风
     return n;
   }
   function gouBlink(b, id, a) {
     const fx0 = b.x, fy0 = b.y; b.fcd = GOU.F_CD; b.x += Math.cos(a) * GOU.F_DIST; b.y += Math.sin(a) * GOU.F_DIST; b.face = a; gouCollide(b); b.rev = GOU.REV;
     gou.fx.push({ k: 'blink', x: fx0, y: fy0, x2: b.x, y2: b.y, t: 0 });
     gouNow({ t: 'gob', id, x: Math.round(b.x), y: Math.round(b.y), fx: Math.round(fx0), fy: Math.round(fy0) });
-    if (id === me.id) { sfx.whoosh(); fx.vib(20); }
+    if (id === me.id) { sfx.whoosh(); gouBuzz(20); }
   }
   function gouShoot(b, id, a) {
     b.face = a; b.rev = GOU.REV;
     gou.hooks.push({ by: id, ox: b.x, oy: b.y, x: b.x, y: b.y, a, d: 0, st: 'out', mine: true, tgt: null, u: b.ult ? 1 : 0 });
     gouNow({ t: 'gof', id, x: Math.round(b.x), y: Math.round(b.y), a: +a.toFixed(3), u: b.ult ? 1 : 0 });
-    if (id === me.id) { sfx.whoosh(); fx.vib(25); }
+    if (id === me.id) { sfx.gThrow(1); gouBuzz(25); }
   }
   const gouWind = (b, a) => { b.hcd = GOU.H_CD; b.wind = { a, t: GOU.H_WIND }; b.face = a; }; // 放手：先前摇，时间到才射出
   function gouWindStep(b, id, dt) { if (!b.wind) return; if (!gouCan(b)) { b.wind = null; return; } b.wind.t -= dt; if (b.wind.t <= 0) { const a = b.wind.a; b.wind = null; gouShoot(b, id, a); } }
@@ -333,7 +350,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (id === me.id && !gouLive()) return false;
     gouRateFree(b, id); b.ccd = GOU.CL_CD; b.cl = GOU.CL_T; b.stun = 0; b.pull = null; if (b.eat) gouSpit(b, 0);
     gou.fx.push({ k: 'ring', x: b.x, y: b.y, c: '#f783ac', t: 0 }); gouPop(b.x, b.y - 52, '✨ 净化', '#f783ac', id === me.id);
-    gouNow({ t: 'goc', id, x: Math.round(b.x), y: Math.round(b.y) }); if (id === me.id) { sfx.unlock(); fx.vib(30); }
+    gouNow({ t: 'goc', id, x: Math.round(b.x), y: Math.round(b.y) }); if (id === me.id) { sfx.unlock(); gouBuzz(30); }
     return true;
   }
   // ── 道具：房主放、谁走过去谁捡（自己马上有效果）；边缘的要勾到才拿 ──
@@ -342,7 +359,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouTake(b, id, it) {
     gou.taken[it.i] = 1; gouBuff(b, it.ty); const I = GOU_IT[it.ty];
     gou.fx.push({ k: 'ring', x: it.x, y: it.y, c: I.c, t: 0 }); gouPop(b.x, b.y - 58, I.e + ' ' + I.n, I.c, id === me.id);
-    if (id === me.id) { sfx.chip(); fx.vib(30); }
+    if (id === me.id) { sfx.chip(); gouBuzz(30); }
     gouNow({ t: 'goi', id, i: it.i, ty: it.ty });
     if (role === 'host') gouItemGone(it.i);
   }
@@ -370,7 +387,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouFire() {
     if (!gou || !gou.aim) return false; const A = gou.aim; gou.aim = null; if (!gouLive()) return false; const m = gou.me;
     if (A.k === 'f') { if (!gouCan(m) || m.fcd > 0) return false; gouBlink(m, me.id, A.a); return true; }
-    if (!gouCan(m) || m.hcd > 0 || m.wind) return false; gouWind(m, A.a); sfx.tap(); return true;
+    if (!gouCan(m) || m.hcd > 0 || m.wind) return false; gouWind(m, A.a); sfx.tap(); gouBuzz(10); return true;
   }
   function gouGear(k, quiet) { if (!GOU_HERO[k]) return; if (!quiet) { sfx.tap(); store.set('pg.gouGear', k); } save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick' || (g.hero || {})[me.id] === k) return false; g.hero = { ...(g.hero || {}), [me.id]: k }; }); } // 换钩子的样子（下次记得）
   function gouReady() { sfx.tap(); save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick') return false; g.picked = { ...(g.picked || {}), [me.id]: 1 }; }); }
@@ -396,12 +413,14 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       const age = Math.min(0.1, (now - p.nt) / 1000), gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k;
     }
   }
+  function gouKoMine() { gou.stop = GOU.STOP_H; gou.shk = Math.max(gou.shk, 0.3); gouBuzz([40, 30, 80]); } // 我把人打倒：停一格、晃一下、震一下（只有我的手机）
   function gouDie(b, id, G) { // 倒下：这一局出局（不复活），下一局再来
     const by = b.lastBy, ox = b.x, oy = b.y, rd = G.round, hk = b.lastK === 'h', kp = by && gouOf(by) ? [gouOf(by).x, gouOf(by).y] : null;
     gou.fx.push({ k: 'ko', x: ox, y: oy, t: 0 }); gouPop(ox, oy - 50, '💥 KO', '#ff6b6b', 1);
-    if (id === me.id) { sfx.die(); fx.vib(300); gou.aim = null; gou.shk = 0.4; } else sfx.boom();
+    gou.fx.push({ k: 'spark', x: ox, y: oy, big: 1, t: 0 });
+    if (id === me.id) { sfx.die(); gouBuzz(300); gou.aim = null; gou.shk = 0.4; } else { sfx.boom(); if (by === me.id) gouKoMine(); }
     b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
-    gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1 });
+    gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1, ...(by ? { by } : null) });
     save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
   }
   function gouFinal(g, v, by, h, x, y, kp) { // 这一下决定了整场 → 记下来，大家的手机都演「最后一击」（g_hook_ko.js）。只是演，不影响谁赢
@@ -464,7 +483,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       const o = gouOf(h.by); if (!o || o.out) { h.dead = 1; continue; }
       if (h.st === 'out') {
         h.d += GOU.H_SPD * dt; h.x = h.ox + Math.cos(h.a) * h.d; h.y = h.oy + Math.sin(h.a) * h.d;
-        if (h.d >= GOU.H_RANGE || gouWall(h.x, h.y, o.rm)) { h.st = 'back'; if (GM.my) gouMyHit(G, h); continue; }
+        if (h.d >= GOU.H_RANGE || gouWall(h.x, h.y, o.rm)) { if (h.d < GOU.H_RANGE) { gou.fx.push({ k: 'spark', x: h.x, y: h.y, big: 0, t: 0 }); if (h.by === me.id) { sfx.clack(0.5); gouBuzz(12); } } /* 撞到墙 / 石头：「叮」一下弹回来 */ h.st = 'back'; if (GM.my) gouMyHit(G, h); continue; }
         if (!h.mine) continue; // 出手的人（电脑是房主）判定勾到什么
         const it = (G.items || []).find(it => !gou.taken[it.i] && GOU_IT[it.ty] && GOU_IT[it.ty].hook && Math.hypot(it.x - h.x, it.y - h.y) < GOU.IT_R + GOU.H_HIT);
         if (it) { gouTake(o, h.by, it); h.st = 'back'; continue; } // 勾到边缘的道具
@@ -480,13 +499,13 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     }
     gou.hooks = gou.hooks.filter(h => !h.dead);
   }
-  function gouBots(G, dt, now) {
+  function gouBots(G, dt, now, skip) {
     for (const id in gou.bots) { const b = gou.bots[id];
-      if (!gouIn(G, id) || b.out) continue;
+      if (!gouIn(G, id) || b.out || id === skip) continue;
       gouTick(b, dt); gouWindStep(b, id, dt); const can = gouCan(b), sp = GOU.SPD * GOU.BOT_SPD * (b.spd > 0 ? GOU.SPD_K : 1);
       if ((b.stun > 0.4 || b.pull || b.eat) && b.clk && b.ccd <= 0 && Math.random() < 0.05) gouCleanse(b, id);
       b.think -= dt;
-      if (b.think <= 0) { b.think = 0.25 + Math.random() * 0.3; const live = G.ids.filter(o => gouFoe(G, id, o) && gouIn(G, o) && gouSeen(G, id, o)).map(o => [o, gouOf(o)]).filter(([, p]) => p && !p.out && !p.eat && !p.e).sort((x, y) => Math.hypot(x[1].x - b.x, x[1].y - b.y) - Math.hypot(y[1].x - b.x, y[1].y - b.y)); b.tgt = live[0] ? live[0][0] : null; b.wob = (Math.random() - 0.5) * 1.4; if (!b.tgt && (!b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.y) < 60)) b.wp = b.rm ? [b.rm[0] + 90 + Math.random() * (b.rm[2] - b.rm[0] - 180), b.rm[1] + 90 + Math.random() * (b.rm[3] - b.rm[1] - 180)] : [200 + Math.random() * (GOU.W - 400), 180 + Math.random() * (GOU.H - 360)]; } // 看不到人：随便走走去找
+      if (b.think <= 0) { b.think = 0.25 + Math.random() * 0.3; const live = G.ids.filter(o => gouFoe(G, id, o) && gouIn(G, o) && gouSeen(G, id, o)).map(o => [o, gouOf(o)]).filter(([, p]) => p && !p.out && !p.eat && !p.e).sort((x, y) => Math.hypot(x[1].x - b.x, x[1].y - b.y) - Math.hypot(y[1].x - b.x, y[1].y - b.y)); b.tgt = live[0] ? live[0][0] : null; b.wob = (Math.random() - 0.5) * 1.4; if (!b.tgt && (!b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.y) < 60 || Math.hypot(b.x - b.wx, b.y - b.wy) < 8)) b.wp = b.rm ? [b.rm[0] + 90 + Math.random() * (b.rm[2] - b.rm[0] - 180), b.rm[1] + 90 + Math.random() * (b.rm[3] - b.rm[1] - 180)] : [200 + Math.random() * (GOU.W - 400), 180 + Math.random() * (GOU.H - 360)]; b.wx = b.x; b.wy = b.y; /* 从上次想到现在几乎没动 = 顶着石头：换一个地方去 */ } // 看不到人：随便走走去找
       const t = b.tgt && gouOf(b.tgt), IT = G.items || GOU_NO; let it = null, eg = null; for (let i = 0; i < IT.length; i++) { const x = IT[i], T0 = GOU_IT[x.ty]; if (gou.taken[x.i] || !T0) continue; const d = Math.hypot(x.x - b.x, x.y - b.y); if (T0.hook) { if (!eg && d < GOU.H_RANGE * 0.9) eg = [x, d]; } else if (!it || d < it[1]) it = [x, d]; } // it = 最近的道具；eg = 勾得到的
       const td = t && !t.out ? Math.hypot(t.x - b.x, t.y - b.y) : 9e9;
       if (can && it && it[1] < 260 && (b.hp < 70 || it[1] < 140)) { const a = Math.atan2(it[0].y - b.y, it[0].x - b.x); b.x += Math.cos(a) * sp * dt; b.y += Math.sin(a) * sp * dt; b.face = a; b.walk += dt; } // 附近有道具先去捡
@@ -518,8 +537,11 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
     if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) gouNewRound(G); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
     gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
-    if (G.ph === 'play') gou.saw = 1; else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
-    if (gou.stop > 0) { gou.stop -= dt; gouDraw(G, gouEl(G), 0); return; } // 打中那一下停 0.06–0.09 秒
+    if (G.ph === 'play') { if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
+    if (gou.stop > 0) { // 打中那一下停 0.06–0.09 秒：只停自己这支手机的画面。自己的位置照送；房主的电脑人照动（跟我对打的那只除外），别人那边才不会跟着顿
+      gou.stop -= dt; const el0 = gouEl(G), m0 = gou.me;
+      if (G.ph === 'play' && el0 >= 0 && el0 < GOU.R_TIME) { if (gouIn(G, me.id) && !m0.out && !m0.w && now - (m0.sent || 0) > GOU.SEND) gouSend(me.id, m0, gou.aim, now); if (role === 'host') gouBots(G, dt, now, gou.stopB); }
+      gouDraw(G, el0, 0); return; }
     const el = gouEl(G), run = el >= 0 && el < GOU.R_TIME && G.ph === 'play', m = gou.me, alive = gouIn(G, me.id) && !m.out;
     if (G.duel) for (const id of G.ids) { const b = gouOf(id), w = b && b.w; if (!w) continue; const k = clamp((el + gouCD(G) - 0.9) / GOU_DU.WALK, 0, 1), ax = w.tx - w.x, ay = w.ty - w.y; b.x = w.x + ax * k; b.y = w.y + ay * k; b.walk += dt; b.face = k < 1 && Math.hypot(ax, ay) > 8 ? Math.atan2(ay, ax) : w.f; if (k >= 1) b.w = null; } // 墙沉下去，走出来
     gouSmooth(dt, now); gou.shk = Math.max(0, gou.shk - dt); gou.red = Math.max(0, gou.red - dt);
@@ -574,18 +596,41 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const ps = G.ids.filter(id => gouIn(G, id)).map(gouOf).filter(p => p && !p.out);
     return ps.length ? [ps.reduce((s, p) => s + p.x, 0) / ps.length, ps.reduce((s, p) => s + p.y, 0) / ps.length] : [GOU.W / 2, GOU.H / 2];
   }
-  function gouSwipe(cv, s) { // 手指在空的地方滑 = 看别处：手指往哪边，画面就去看哪边（2026-12-24 他说的，不是拖地图）；放手镜头自己回来（倒下 / 看别人打的时候留在那里）
-    s.panId = null; const G0 = gouG(); cv.style.touchAction = G0 && G0.ph === 'play' ? 'none' : ''; // 不然手机会当成滑网页
-    cv.onpointerdown = e => { if (s.panId != null || (e.target !== cv && e.target.tagName !== 'CANVAS')) return; const G = gouG(); if (!G || G.ph !== 'play') return; s.panId = e.pointerId; s.panX = e.clientX; s.panY = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} };
-    cv.onpointermove = e => { if (s.panId !== e.pointerId) return; const k = 1.25 / (s.pxu || 0.4), d = gouW2(e.clientX - s.panX, e.clientY - s.panY), p = s.pan; s.panX = e.clientX; s.panY = e.clientY; p.x = clamp(p.x + d.x * k, -GOU_PAN, GOU_PAN); p.y = clamp(p.y + d.y * k, -GOU_PAN, GOU_PAN); };
-    cv.onpointerup = cv.onpointercancel = e => { if (s.panId === e.pointerId) s.panId = null; };
+  // 👀 滑屏幕看别处（像王者荣耀）：手指放在任何不是按钮的地方拖，画面马上往手指那边看，手指放着就一直看那边，放手 0.25 秒滑回来（倒下 / 看别人打的时候留在那里）
+  // 移动、放开都在 window 收（gou.pm / gou.pu）：打到一半画面重画，手指也不会断
+  const GOU_PAN = { K: 1.8, BACK: 0.25 }; // K：手指走 1，画面走几（拇指滑一下就看得到地图另一头）；看多远只由地图边决定
+  function gouSwipe(cv, s) {
+    const G0 = gouG(); if (!G0 || G0.ph !== 'play') s.panId = null; s.pb = null;
+    cv.onpointerdown = e => { if (e.target !== cv && e.target.tagName !== 'CANVAS') return; const G = gouG(); if (!G || G.ph !== 'play') return; s.panId = e.pointerId; s.panX = e.clientX; s.panY = e.clientY; s.panD = 0; s.glT = -1; };
   }
-  const GOU_PAN = 650; // 最多滑出去多远（场地 1400×1100）
+  function gouPanMove(e) { // 每动一下都会跑：不要生新东西
+    const p = gou.pan, dx = e.clientX - gou.panX, dy = e.clientY - gou.panY, k = GOU_PAN.K / (gou.pxu || 0.5), ky = gou.r3 ? k * 1.18 : k; gou.panX = e.clientX; gou.panY = e.clientY; // 3D 是斜着看：上下要多走一点才一样快
+    if (gou.rot) { p.x += dy * ky; p.y -= dx * k; } else { p.x += dx * k; p.y += dy * ky; } // 手指往右 = 画面去看右边（2026-12-24 他说的：是推镜头，不是拖地图）
+    if (gou.swH && (gou.panD += Math.abs(dx) + Math.abs(dy)) > 24) { gou.swH = 0; store.set('pg.gouSwD', 1); } // 会滑了：提示不用再出来
+  }
+  const gouLim = (c, v, w, m) => (v >= w + 2 * m ? w / 2 : clamp(c, v / 2 - m, w - v / 2 + m));
   function gouCam(G, W, H, vL, vS, dt) { // 镜头中心：长边（横屏左右 / 竖屏上下）可以多看出去一点，人才不会跑到按钮下面；两种拿法同一个规则
-    const pn = gou.pan; if (G.ph !== 'play') pn.x = pn.y = 0; else if (gou.panId == null && gouIn(G, me.id) && !gou.me.out) { const q = Math.max(0, 1 - dt * 7); pn.x *= q; pn.y *= q; }
-    const [f0, f1] = gouCamTarget(G, W, H), fx = f0 + pn.x, fy = f1 + pn.y, lim = (c, v, w, m) => (v >= w + 2 * m ? w / 2 : clamp(c, v / 2 - m, w - v / 2 + m));
-    const tx = lim(fx, vL, GOU.W, vL * 0.3), ty = lim(fy, vS, GOU.H, 120);
-    if (!gou.cam) gou.cam = { x: tx, y: ty }; const k = Math.min(1, dt * 10); gou.cam.x += (tx - gou.cam.x) * k; gou.cam.y += (ty - gou.cam.y) * k;
+    const pn = gou.pan, hold = gou.panId != null; if (G.ph !== 'play') { pn.x = pn.y = 0; gou.glT = -1; }
+    else if (!hold && (pn.x || pn.y) && gouIn(G, me.id) && !gou.me.out) { if (!(gou.glT >= 0)) { gou.glT = 0; gou.glX = pn.x; gou.glY = pn.y; } gou.glT += dt; const q = Math.max(0, 1 - gou.glT / GOU_PAN.BACK), k = q * q * q; pn.x = gou.glX * k; pn.y = gou.glY * k; }
+    const f = gouCamTarget(G, W, H), mL = vL * 0.3, tx = gouLim(f[0], vL, GOU.W, mL), ty = gouLim(f[1], vS, GOU.H, 120);
+    if (!gou.cam) { gou.cam = { x: tx, y: ty }; gou.base = { x: tx, y: ty }; } const b = gou.base, c = gou.cam, k = Math.min(1, dt * 10); b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; // 跟着人走的镜头顺顺地追；手指滑的直接加上去，不延迟
+    c.x = gouLim(b.x + pn.x, vL, GOU.W, mL); c.y = gouLim(b.y + pn.y, vS, GOU.H, 120); if (hold) { pn.x = c.x - b.x; pn.y = c.y - b.y; } // 到地图边就停：往回滑马上动，没有空走
+  }
+  function gouPadBox() { // 摇杆和按钮占了哪里（画提示和箭头要让开）：重画 / 转屏才量一次
+    if (gou.pb) return gou.pb; const R = gou.canvas.getBoundingClientRect(), j = $('#gouJoy'), b = $('.gou-btns'), J = j && j.getBoundingClientRect(), B = b && b.getBoundingClientRect(); return (gou.pb = { l: J ? J.right - R.left : 0, r: B ? B.left - R.left : R.width, t: J ? Math.min(J.top, B.top) - R.top : R.height });
+  }
+  function gouLook(ctx, G, W, H, P, sa, land, bx) { // 滑去看别处的时候：自己在画面外 → 边上一个小箭头指着自己；头两场提示可以滑
+    const m = gou.me, pn = gou.pan;
+    if (pn.x || pn.y) {
+      const q = P(m.x, m.y, 60); if (q.x > -8 && q.x < W + 8 && q.y > -8 && q.y < H + 8) return;
+      const b = gouPadBox(), x = clamp(q.x, 32 + sa.l, W - 32 - sa.r), y = clamp(q.y, (land ? 116 : 146) + sa.t, x - 32 < b.l || x + 32 > b.r ? b.t - 36 : H - 32 - sa.b), a = Math.atan2(q.y - y, q.x - x), fc = gouFace(me.id);
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#2a1b3d'; ctx.lineWidth = 2; ctx.rotate(a); ctx.beginPath(); ctx.moveTo(29, 0); ctx.lineTo(15, -12); ctx.lineTo(15, 12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.rotate(-a);
+      ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill(); ctx.stroke(); if (fc) ctx.drawImage(fc, -15, -15, 30, 30); else { ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1b3d'; ctx.fillText('我', 0, 1); } ctx.restore();
+      bx.push({ n: 'meArrow', x: x - 30, y: y - 30, w: 60, h: 60 });
+    } else if (gou.swH && gou.panId == null) {
+      const b = gouPadBox(), x = land ? (b.l + b.r) / 2 : W / 2, y = land ? H - 26 - sa.b : b.t - 26, w = 158; ctx.fillStyle = 'rgba(10,12,20,.62)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 15, w, 30, 15); ctx.fill();
+      gouLabel(ctx, '滑屏幕看别处', x + 14, y + 10, 14, '#ffe8a3', 'rgba(0,0,0,.6)'); gouLabel(ctx, '👆', x - 54 + Math.sin(performance.now() / 260) * 9, y + 12, 17, '#fff', 'rgba(0,0,0,0)'); bx.push({ n: 'swipe', x: x - w / 2, y: y - 15, w, h: 30 });
+    }
   }
   const gouTooSlow = (r3, raw) => { if (!(raw > 0) || raw > 1) return false; r3.ema = (r3.ema || 0.016) * 0.96 + Math.min(0.4, raw) * 0.04; r3.pt = (r3.pt || 0) + raw; return r3.ema > GOU.SLOW && (r3.pt > 8 || GOU.SLOW < 0.01); }; // 用真的每格时间（没有截短）；切去别的 app 回来那一格不算
   function gouDraw(G, el, dt) {
@@ -715,6 +760,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const eats = eating.includes(id);
       const nm = (mine ? '我' : pname(id).slice(0, 5)) + (p.sh > 0 ? ' 🛡️' : '') + ((p.spd > 0 || p.sp) ? ' 👟' : '') + ((p.cl > 0 || p.c) ? ' ✨' : '') + ((p.ult || p.u) ? ' 😋' : '') + (eats ? ' 🍽️' : '') + (mine && gouBush(p.x, p.y) >= 0 ? ' 🌿躲着' : '') + (gouGone(id) > 2.5 ? ' 📡' : '');
       gouLabel(ctx, nm, q.x, by - 3, 12, mine ? '#ffd43b' : G.team && G.team[id] != null ? GOU_TC[G.team[id]] : '#fff', 'rgba(0,0,0,.75)');
+      if (p.pull && p.pull.by) { const o = gouOf(p.pull.by); if (o) { const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = -1; i <= 1; i++) { const sx = p.x + ux * 26 - uy * i * 17, sy = p.y + uy * 26 + ux * i * 17, L = i ? 44 : 70, a = P(sx, sy, 34), b = P(sx + ux * L, sy + uy * L, 34); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } ctx.stroke(); ctx.lineCap = 'butt'; } } // 被拉过去：后面三条风线
       if (stun) { const s = P(p.x, p.y, gou.r3 ? 84 : 126); ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const aa = t / 220 + i * 2.1; ctx.fillText('💫', s.x + Math.cos(aa) * 20, s.y + 14 + Math.sin(aa) * 7); } }
     }
     for (const it of G.items || []) { if (gou.taken[it.i] || !GOU_IT[it.ty] || !GOU_IT[it.ty].hook) continue; const q = P(it.x, it.y, 70); gouLabel(ctx, `🪝 勾我 · ${GOU_IT[it.ty].n}`, q.x, q.y, 11, GOU_IT[it.ty].c, 'rgba(0,0,0,.8)'); }
@@ -740,6 +786,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     if (hc) { const w = Math.round(W * dpr), h = Math.round(hh * dpr); if (hd.c.width !== w || hd.c.height !== h) { hd.c.width = w; hd.c.height = h; } const q = hd.c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, hh); hd.bx = gouHud(q, G, W, H, sa, land, left); }
     ctx.drawImage(hd.c, 0, 0, W, hh); const bx = gou.boxes = hd.bx.slice();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (iAmIn && G.ph === 'play' && el >= 0) { gouLook(ctx, G, W, H, P, sa, land, bx); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
     if (el < 0 && G.ph === 'play') {
       const rd = G.round || 1, k = land ? 0.8 : 1, bandY = bh => { const y0 = land ? H * 0.2 : H * 0.24; if (!iAmIn) return y0; const a = P(m.x, m.y, gou.r3 ? 132 : 198).y - 28, b = P(m.x, m.y, 0).y + 14, y = a < y0 + bh && b > y0 ? Math.min(b, H - bh - 8) : y0, c = gou.bdY; if (c && c.r === rd && c.h === H && Math.abs(c.y - y) < 26) return c.y; gou.bdY = { r: rd, h: H, y }; return y; } /* 牌子盖到自己就移去脚下面 */, f = n => `900 ${Math.round(n * k)}px sans-serif`;
       if (G.duel && G.stR) { // 单挑赛换轮：墙打开，赢的走出来
@@ -950,7 +997,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     const r3 = gou.r3, T = r3.T, n = pick || !G.duel ? 0 : gouLanes(G).length, k = pick ? 0 : gouWallK(G, gouEl(G)), sig = n > 1 ? n : 0;
     if (r3.wn !== sig && (k > 0 || !r3.wg)) { // 新的一轮要升了才换；还没升之前，旧的先沉
       if (r3.wg) { r3.scene.remove(r3.wg); r3.wg.traverse(o => o.geometry && o.geometry.dispose()); } r3.wg = new T.Group(); r3.wn = sig;
-      const m1 = r3.wm || (r3.wm = [new T.MeshLambertMaterial({ color: 0x8e8a80 }), new T.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5a00 }), new T.MeshLambertMaterial({ color: 0xb3ada0 })]); // 石头 / 边上一条细黄线 / 顶
+      const wc = GM.th.wall || [0x8e8a80, 0xb3ada0], m1 = r3.wm || (r3.wm = [new T.MeshLambertMaterial({ color: wc[0] }), new T.MeshLambertMaterial({ color: 0xffd43b, emissive: 0x7a5a00 }), new T.MeshLambertMaterial({ color: wc[1] })]); // 石头 / 边上一条细黄线 / 顶
       if (sig) for (const [x0, y0, x1, y1] of gouLayout(sig).walls) for (const [mt, h, y, g] of [[m1[1], 3, 38, 4], [m1[0], 40, 20, 0], [m1[2], 6, 42, 0]]) { const b = new T.Mesh(new T.BoxGeometry(x1 - x0 + g, h, y1 - y0 + g), mt); b.position.set((x0 + x1) / 2, y, (y0 + y1) / 2); r3.wg.add(b); }
       r3.wg.position.y = -50; r3.scene.add(r3.wg);
     }
@@ -961,7 +1008,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.fov = 0; }
     const now = performance.now(), m = gou.me, iAmIn = gouIn(G, me.id) && !m.out, pick = G.ph === 'pick', cam = r3.cam;
     const tL = Math.tan(25 * Math.PI / 180), fov = pick || H >= W ? 50 : 2 * Math.atan(tL * H / W) * 180 / Math.PI; if (r3.fov !== fov) { r3.fov = cam.fov = fov; cam.updateProjectionMatrix(); } // 打的时候长边永远 50 度，横竖一样
-    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
+    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); if (GM.kl) gouKlPick(cam, ld); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
     else { // 斜斜往下看，跟着自己。距离照「看到的地面 = GOU_VIEW」算，横屏竖屏一样大
       const pit = 58 * Math.PI / 180, sp = Math.sin(pit), rr = Math.max(W, H) / Math.min(W, H), d = clamp(Math.sqrt(GOU_VIEW * sp * rr / 4) / tL, 700, 2000), up = H > W, vL = 2 * d * tL / (up ? sp : 1), vS = 2 * d * tL / rr / (up ? 1 : sp);
       gouCam(G, W, H, vL, vS, dt);
@@ -981,7 +1028,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const hk = gouHero(G, id), tm = G.team ? G.team[id] : null; if (!o || o.hk !== hk || o.team !== tm) { if (!mine) { const fr = r3.renderer.info.render.frame; if (r3.mkF === fr) return; r3.mkF = fr; } if (o) gou3HeroOff(o); o = r3.pl[id] = gou3Hero(id, hk, tm); o.on = true; if (pick) o.c.set('cheer', { once: true, then: 'aim' }); }
       shown.add(id); gou3Show(o, true); const c = o.c; o.ring.visible = true; c.lod(mine || (r3.q < 1 && far.indexOf(id) < 2) ? 0 : 1); c.meshes.line.visible = mine || r3.q < 2;
       if (pick) { // 自己站在前面慢慢转，前面后面的装备都看得到
-        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
+        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (GM.kl) gouKlPick(0, 0, o.g, c.g); if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
       }
       o.g.position.set(p.x, 0, p.y);
       const mv = o.lx == null || dt <= 0 ? 0 : Math.hypot(p.x - o.lx, p.y - o.ly) / dt; o.lx = p.x; o.ly = p.y; o.wk += (Math.min(400, mv) - o.wk) * Math.min(1, dt * 12);
@@ -998,9 +1045,9 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     for (const [id, o] of Object.entries(r3.pl)) if (!shown.has(id)) gou3Show(o, false);
     // 飞出去的钩子
     while (r3.hk.length < gou.hooks.length) r3.hk.push(gou3HookObj());
-    r3.hk.forEach((o, i) => { const h = gou.hooks[i], ow = h && gouOf(h.by); o.head.visible = o.chain.visible = !!(h && ow) && !pick; if (!o.head.visible) return; const hk = gouHero(G, h.by), pl = r3.pl[h.by]; for (const k of GOU_HK) o.hs[k].visible = k === hk; o.chain.material.color.set(GOU_ROPE[hk]);
+    r3.hk.forEach((o, i) => { const h = gou.hooks[i], ow = h && gouOf(h.by); o.head.visible = o.chain.visible = !!(h && ow) && !pick; if (!o.head.visible) return; const hk = gouHero(G, h.by), pl = r3.pl[h.by]; for (const k of GOU_HK) o.hs[k].visible = k === hk; const ct = h.ct ? Math.max(0, 1 - (now - h.ct) / 170) : 0, tg = h.st === 'back' && h.tgt ? 1 : 0, rs = tg ? 0.66 + ct * 1.1 : h.st === 'out' ? 1.08 : 0.9, gs = 60 + ct * 110; o.chain.material.color.set(GOU_ROPE[hk]); if (ct > 0) o.chain.material.color.lerp(r3.wh || (r3.wh = new T.Color(0xffffff)), ct); if (o.gs !== gs) { o.gs = gs; o.glow.scale.set(gs, gs, 1); } // 扣住那一下：绳子闪白、鼓一下，然后绷紧变细；钩子头的光跟着亮一下
       const a = h.st === 'out' ? h.a : Math.atan2(h.y - ow.y, h.x - ow.x); o.head.position.set(h.x, 40, h.y); o.head.rotation.y = Math.PI / 2 - a; o.hs[hk].rotation.z = h.st === 'out' ? now / 70 : 0; o.glow.material.color.set(h.u ? 0xff922b : 0xffe08a);
-      const s = r3.hp || (r3.hp = new T.Vector3()); if (pl && pl.c.g.visible) pl.c.hr.getWorldPosition(s); else s.set(ow.x, 40, ow.y); const dv = (r3.dv || (r3.dv = new T.Vector3())).set(h.x, 40, h.y).sub(s), len = Math.max(1, dv.length()); o.chain.position.copy(s).addScaledVector(dv, 0.5); o.chain.scale.set(1, len, 1); o.chain.quaternion.setFromUnitVectors(r3.up || (r3.up = new T.Vector3(0, 1, 0)), dv.divideScalar(len)); });
+      const s = r3.hp || (r3.hp = new T.Vector3()); if (pl && pl.c.g.visible) pl.c.hr.getWorldPosition(s); else s.set(ow.x, 40, ow.y); const dv = (r3.dv || (r3.dv = new T.Vector3())).set(h.x, 40, h.y).sub(s), len = Math.max(1, dv.length()); o.chain.position.copy(s).addScaledVector(dv, 0.5); o.chain.scale.set(rs, len, rs); o.chain.quaternion.setFromUnitVectors(r3.up || (r3.up = new T.Vector3(0, 1, 0)), dv.divideScalar(len)); });
     // 瞄准线：钩子黄色、闪现蓝色（短）
     const ma = r3.myAim, myA = gou.aim || (m.wind && { k: 'h', a: m.wind.a }); ma.visible = !!(myA && iAmIn && !pick);
     if (ma.visible) { const f = myA.k === 'f'; ma.position.set(m.x, 2, m.y); ma.rotation.y = Math.PI / 2 - myA.a; ma.scale.z = f ? GOU.F_DIST : GOU.H_RANGE; ma.material.color.set(f ? 0x74c0fc : m.wind ? 0xffa94d : 0xffd43b); ma.material.map.repeat.set(1, ma.scale.z / 36); ma.material.map.offset.y -= dt * 3; }
@@ -1018,9 +1065,9 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
   }
   GAMES.hook = {
     icon: '🪝', name: '勾勾乐', sub: '选钩子、躲草丛、勾人过来晕、吞人、五局三胜、可以组队、也有纯对决和 ⚔️ 单挑赛', tags: ['动作', '派对'], color: '#7b3fe4', min: 1, max: 8, chips: false, full: true, fresh: 3,
-    how: '上场的就是你外面选好的人物，钩子有四种样子（辣椒火箭 / 钓鱼竹竿 / 磁铁绞盘 / 月亮弯钩），威力一样，想换才点；全部人按准备就 3 2 1 开始。五局三胜：有人倒下、剩最后一个人（组队 = 剩一队）就赢这一局，下一局大家满血重来；一局 60 秒，时间到比剩下的血。左边摇杆走路（电脑 WASD）。右边：🪝 勾是主要的伤害——按住方向会自己转圈（手指拖着可以自己转），放手后一下下才射出去，勾到人就扣一大截血、把他拉到你面前晕 1 秒多；钩子在飞 / 在拉人的时候可以 ⚡ 闪现，被拉的人跟着你走（往后闪就拉更远）。⚡ 闪现也是按住转方向、放手闪（10 秒一次）。👊 打 = 近身打一下（2.5 秒一次，自己对准最近的敌人），打被勾晕的人是连招。地图有草丛：躲进去敌人离远了看不到你，出手会现身。地上会长 ❤️ 补血、🛡️ 护盾（挡一次钩子）、👟 加速、🔄 冷却重置，走过去就捡。地图边缘会长 😋 吞噬和 ✨ 净化，走过去不算，要用钩子勾到才拿：😋 = 下一勾把人吞进肚子 2.4 秒一直扣血；✨ = 这一局多一个净化键，按了解晕 / 解被拉 / 从肚子出来，3 秒内再挡一个钩子（20 秒一次）。房主可以选「⚔️ 纯对决」（平地、没障碍、没道具）或地图（草地广场 / 草丛森林 / 石头峡谷 / 随机）和「红蓝组队」（同队打不到、勾不到；人不够电脑补）。「⚔️ 单挑赛」：大场地用墙隔开，每格一对一同时打，看得到隔壁但打不过去；全部打完墙沉下去，赢的走出来换对手，最后两个满血打决赛，三战两胜；输的在场边看。电脑键盘：J 打、K / 空白键 按住勾、L / Shift 按住闪现、U 净化。',
+    how: '上场的就是你外面选好的人物，钩子有四种样子（辣椒火箭 / 钓鱼竹竿 / 磁铁绞盘 / 月亮弯钩），威力一样，想换才点；全部人按准备就 3 2 1 开始。五局三胜：有人倒下、剩最后一个人（组队 = 剩一队）就赢这一局，下一局大家满血重来；一局 60 秒，时间到比剩下的血。左边摇杆走路（电脑 WASD）。右边：🪝 勾是主要的伤害——按住方向会自己转圈（手指拖着可以自己转），放手后一下下才射出去，勾到人就扣一大截血、把他拉到你面前晕 1 秒多；钩子在飞 / 在拉人的时候可以 ⚡ 闪现，被拉的人跟着你走（往后闪就拉更远）。⚡ 闪现也是按住转方向、放手闪（10 秒一次）。👊 打 = 近身打一下（2.5 秒一次，自己对准最近的敌人），打被勾晕的人是连招。地图有草丛：躲进去敌人离远了看不到你，出手会现身。地上会长 ❤️ 补血、🛡️ 护盾（挡一次钩子）、👟 加速、🔄 冷却重置，走过去就捡。地图边缘会长 😋 吞噬和 ✨ 净化，走过去不算，要用钩子勾到才拿：😋 = 下一勾把人吞进肚子 2.4 秒一直扣血；✨ = 这一局多一个净化键，按了解晕 / 解被拉 / 从肚子出来，3 秒内再挡一个钩子（20 秒一次）。房主可以选「⚔️ 纯对决」（平地、没障碍、没道具）或地图（草地广场 / 草丛森林 / 石头峡谷 / 随机）和「红蓝组队」（同队打不到、勾不到；人不够电脑补）。「⚔️ 单挑赛」：大场地用墙隔开，每格一对一同时打，看得到隔壁但打不过去；全部打完墙沉下去，赢的走出来换对手，最后两个满血打决赛，三战两胜；输的在场边看；场地的样子可以选（老街 / 草地 / 森林 / 峡谷，都是平的、没有障碍）。电脑键盘：J 打、K / 空白键 按住勾、L / Shift 按住闪现、U 净化。',
     defaults: { mode: 'ffa', map: 'rand', pure: false, fill: false }, teamOn: st => gopt(st, 'hook').mode === 'team', // 组队：准备画面让大家选红 / 蓝（app.js 的 lobbyTeams）
-    settings(V) { const o = gopt(V, 'hook'), tm = o.mode === 'team', du = o.mode === 'duel', fi = o.fill === true, mp = o.map || 'rand', pu = o.pure === true || o.pure === 'true', mode = `<label>玩法</label><div class="seg"><button class="${!tm && !du ? 'on' : ''}" data-opt="hook:mode:ffa">👤 大乱斗</button><button class="${tm ? 'on' : ''}" data-opt="hook:mode:team">👥 红蓝组队</button><button class="${du ? 'on' : ''}" data-opt="hook:mode:duel">⚔️ 单挑赛</button></div>`; if (du) return mode + `<p class="hint">一个大场地用墙隔开，每一格一对一同时打，看得到隔壁。打完墙沉下去，赢的人走出来，最后两个在中间打决赛：满血、三战两胜。没有道具、没有障碍。对手随机抽，选钩子的时候房主可以换。</p><label>人数不够</label><div class="seg"><button class="${!fi ? 'on' : ''}" data-opt="hook:fill:false">⏳ 有人轮空</button><button class="${fi ? 'on' : ''}" data-opt="hook:fill:true">🤖 电脑补满</button></div>`; return `${mode}${tm ? '<p class="hint">按「开始」后在准备画面点红队 / 蓝队选自己那边；人不够或两边不一样多，电脑会补到一样多（至少 2 打 2）。同队打不到、勾不到。</p>' : ''}<label>打法</label><div class="seg"><button class="${!pu ? 'on' : ''}" data-opt="hook:pure:false">🎁 道具 + 地图</button><button class="${pu ? 'on' : ''}" data-opt="hook:pure:true">⚔️ 纯对决</button></div>${pu ? '<p class="hint">平地、没有石头 / 草丛、没有任何道具，只靠走位、钩子、闪现、打。五局三胜照旧。</p>' : `<label>地图</label><div class="seg"><button class="${mp === 'rand' ? 'on' : ''}" data-opt="hook:map:rand">🎲 随机</button>${GOU_MK.map(k => `<button class="${mp === k ? 'on' : ''}" data-opt="hook:map:${k}">${GOU_MAPS[k].e} ${GOU_MAPS[k].n}</button>`).join('')}</div>`}`; },
+    settings(V) { const o = gopt(V, 'hook'), tm = o.mode === 'team', du = o.mode === 'duel', fi = o.fill === true, mp = o.map || 'rand', pu = o.pure === true || o.pure === 'true', mode = `<label>玩法</label><div class="seg"><button class="${!tm && !du ? 'on' : ''}" data-opt="hook:mode:ffa">👤 大乱斗</button><button class="${tm ? 'on' : ''}" data-opt="hook:mode:team">👥 红蓝组队</button><button class="${du ? 'on' : ''}" data-opt="hook:mode:duel">⚔️ 单挑赛</button></div>`; if (du) return mode + `<p class="hint">一个大场地用墙隔开，每一格一对一同时打，看得到隔壁。打完墙沉下去，赢的人走出来，最后两个在中间打决赛：满血、三战两胜。没有道具、没有障碍。对手随机抽，选钩子的时候房主可以换。</p><label>场地的样子</label><div class="seg"><button class="${mp === 'rand' ? 'on' : ''}" data-opt="hook:map:rand">🎲 随机</button>${GOU_MK.map(k => `<button class="${mp === k ? 'on' : ''}" data-opt="hook:map:${k}">${GOU_MAPS[k].e} ${GOU_MAPS[k].n}</button>`).join('')}</div><label>人数不够</label><div class="seg"><button class="${!fi ? 'on' : ''}" data-opt="hook:fill:false">⏳ 有人轮空</button><button class="${fi ? 'on' : ''}" data-opt="hook:fill:true">🤖 电脑补满</button></div>`; return `${mode}${tm ? '<p class="hint">按「开始」后在准备画面点红队 / 蓝队选自己那边；人不够或两边不一样多，电脑会补到一样多（至少 2 打 2）。同队打不到、勾不到。</p>' : ''}<label>打法</label><div class="seg"><button class="${!pu ? 'on' : ''}" data-opt="hook:pure:false">🎁 道具 + 地图</button><button class="${pu ? 'on' : ''}" data-opt="hook:pure:true">⚔️ 纯对决</button></div>${pu ? '<p class="hint">平地、没有石头 / 草丛、没有任何道具，只靠走位、钩子、闪现、打。五局三胜照旧。</p>' : `<label>地图</label><div class="seg"><button class="${mp === 'rand' ? 'on' : ''}" data-opt="hook:map:rand">🎲 随机</button>${GOU_MK.map(k => `<button class="${mp === k ? 'on' : ''}" data-opt="hook:map:${k}">${GOU_MAPS[k].e} ${GOU_MAPS[k].n}</button>`).join('')}</div>`}`; },
     start(st, ids) {
       ids = ids.slice(); const o = gopt(st, 'hook'); let k = 0;
       const bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); return id; };
@@ -1036,7 +1083,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const hero = {}; ids.forEach(id => { if (isBot(id)) hero[id] = GOU_HK[Math.floor(Math.random() * GOU_HK.length)]; });
       const duel = o.mode === 'duel', pure = duel || o.pure === true || o.pure === 'true', map = pure ? 'flat' : GOU_MK.includes(o.map) ? o.map : GOU_MK[Math.floor(Math.random() * GOU_MK.length)];
       const g = { ids, seed: Math.floor(Math.random() * 1e9), ph: 'pick', map, pure: pure ? 1 : 0, hero, picked: {}, team, items: [], itN: 0, round: 1, dead: {}, wins: {}, rw: null, ko: {}, rank: [], t0: Date.now() };
-      if (duel) { Object.assign(g, { duel: 1, stage: 1, had: [], lost: [], wl: {} }); gouStage(g, shuffle(ids.slice())); }
+      if (duel) { Object.assign(g, { duel: 1, stage: 1, had: [], lost: [], wl: {}, skin: GOU_MK.includes(o.map) ? o.map : GOU_MK[Math.floor(Math.random() * GOU_MK.length)] }); gouStage(g, shuffle(ids.slice())); }
       return g;
     },
     view: st => st.g, stop: gouStop,
@@ -1044,34 +1091,33 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
       if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 单挑赛：上一轮的位置，不要
       if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
-      if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } sfx.whoosh(); }
+      if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } if (gouNear(m.x, m.y)) sfx.gThrow(0.3); }
       if (m.t === 'gox') gouOnHit(m);
-      if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); sfx.boom(); p.hpHold = 0; p.sh = 0; } else gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.out = m.out ? 1 : 0; p.v = 1; }
+      if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gou.fx.push({ k: 'spark', x: m.fx, y: m.fy, big: 1, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); sfx.boom(); if (m.by === me.id) gouKoMine(); p.hpHold = 0; p.sh = 0; } else gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.out = m.out ? 1 : 0; p.v = 1; }
       if (m.t === 'goi' && m.id !== me.id && !gou.bots[m.id]) { gou.taken[m.i] = 1; const p = gouOf(m.id), I = GOU_IT[m.ty]; if (p && I) { gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: I.c, t: 0 }); gouPop(p.x, p.y - 58, I.e, I.c); if (m.ty === 'shield') p.sh = GOU.SHIELD; } if (role === 'host') gouItemGone(m.i); }
       if (m.t === 'goc' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id]; if (p) { p.pull = null; p.ign = 0; p.s = 0; p.e = null; p.eT = 0; p.cl = 1; p.c = 1; p.x = p.tx = m.x; p.y = p.ty = m.y; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#f783ac', t: 0 }); gouPop(p.x, p.y - 52, '✨ 净化', '#f783ac'); } }
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', pick = g.ph === 'pick', W = k => (g.wins || {})[k] || 0;
       const tm = id => (g.team && g.team[id] != null ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${GOU_TC[g.team[id]]};margin-right:4px"></i>` : '');
-      const head = g.team ? (g.winT >= 0 ? `${GOU_TN[g.winT]} 赢了` : '平手') : g.win ? esc(pname(g.win)) + ' 赢了' : '平手', mp = GOU_MAPS[g.map] || GOU_MAPS.plaza;
-      const end = done ? `<div class="endcard gr-card"><h3>🪝 ${head}</h3><p class="hint">${g.duel ? '⚔️ 单挑赛 · 决赛三战两胜' : (g.pure ? '⚔️ 纯对决' : mp.e + ' ' + mp.n) + ' · 五局三胜'}${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${gouRateRows(V, g, (id, i) => (g.team ? GOU_HERO[gouHero(g, id)].e : ['🥇', '🥈', '🥉'][i] || i + 1), tm, id => `${g.team ? '' : g.duel ? (g.pairs[0].includes(id) ? `${(g.ff || {})[id] ? '决赛掉线 · ' : ''}决赛赢 ${W(id)} 局 · ` : `第 ${(g.wl || {})[id] || 1} 轮${(g.ff || {})[id] ? '掉线' : '出局'} · `) : `赢 ${W(id)} 局 · `}打倒 ${g.ko[id] || 0}`)}<div class="gr-foot">${role === 'host' ? '<button class="btn gold big" id="gouAgain">再打一场</button><button class="btn" id="gouLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div></div>` : '';
+      const head = g.team ? (g.winT >= 0 ? `${GOU_TN[g.winT]} 赢了` : '平手') : g.win ? esc(pname(g.win)) + ' 赢了' : '平手', mp = gouMapOf(g);
+      const end = done ? `<div class="endcard gr-card"><h3>🪝 ${head}</h3><p class="hint">${g.duel ? `⚔️ 单挑赛${g.skin ? ' · ' + mp.e + ' ' + mp.n : ''} · 决赛三战两胜` : (g.pure ? '⚔️ 纯对决' : mp.e + ' ' + mp.n) + ' · 五局三胜'}${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${gouRateRows(V, g, (id, i) => (g.team ? GOU_HERO[gouHero(g, id)].e : ['🥇', '🥈', '🥉'][i] || i + 1), tm, id => `${g.team ? '' : g.duel ? (g.pairs[0].includes(id) ? `${(g.ff || {})[id] ? '决赛掉线 · ' : ''}决赛赢 ${W(id)} 局 · ` : `第 ${(g.wl || {})[id] || 1} 轮${(g.ff || {})[id] ? '掉线' : '出局'} · `) : `赢 ${W(id)} 局 · `}打倒 ${g.ko[id] || 0}`)}<div class="gr-foot">${role === 'host' ? '<button class="btn gold big" id="gouAgain">再打一场</button><button class="btn" id="gouLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div></div>` : '';
       const hum = g.ids.filter(id => !isBot(id)), myK = gouHero(g, V.you);
       const duelPk = () => { const hst = role === 'host' && g.ids.length > 2, nm = id => `<${hst ? 'button' : 'span'} class="gou-pn ${id === V.you ? 'me' : ''} ${gou && gou.sw === id ? 'sel' : ''}" data-goupn="${esc(id)}">${esc(id === V.you ? '我' : pname(id).slice(0, 5))}</${hst ? 'button' : 'span'}>`; return `<div class="gou-vs">${g.pairs.map(p => `<span class="gou-pr">${p.length === 2 ? nm(p[0]) + '<i>⚔️</i>' + nm(p[1]) : nm(p[0]) + '<i>⏳ 轮空</i>'}</span>`).join('')}${hst ? '<button class="gou-rr" id="gouRR">🎲 重抽</button>' : ''}</div>${hst ? '<div class="gou-vh">点两个名字可以对换</div>' : ''}`; };
-      const pk = pick ? `<div class="gou-pick"><div class="gou-pt">准备好了吗？<b id="gouPickT">${gouPT(g)}</b></div>${g.duel ? duelPk() : `<div class="gou-map">${g.pure ? '⚔️ 纯对决：平地、没道具' : `${mp.e} 地图：${mp.n}`}</div>`}${g.team && g.team[V.you] != null ? `<div class="gou-team" style="--tc:${GOU_TC[g.team[V.you]]}">你是 ${GOU_TN[g.team[V.you]]}</div>` : ''}<div class="gou-rl">${hum.map(id => `<span class="${(g.picked || {})[id] ? 'ok' : ''}">${avatar(id, 'xs')}${esc(id === V.you ? '我' : pname(id).slice(0, 5))}<i>${(g.picked || {})[id] ? '✅' : isOn(id) ? '⏳' : '📡'}</i></span>`).join('')}</div>${inG ? `<div class="gou-gl">钩子样子（威力一样，想换才点）</div><div class="gou-cards">${GOU_HK.map(k => { const H0 = GOU_HERO[k]; return `<button class="gou-card ${myK === k ? 'on' : ''}" data-gouhero="${k}" style="--hc:${H0.c};--hc2:${H0.c2}"><i>${H0.img ? `<img src="${H0.img}" alt="">` : H0.e}</i><b>${H0.n}</b></button>`; }).join('')}</div>${(g.picked || {})[V.you] ? `<button class="btn gou-go ok" id="gouGo" disabled>✅ 准备好了 · ${hum.filter(id => (g.picked || {})[id]).length}/${hum.length}</button>` : '<button class="btn gold gou-go" id="gouGo">准备</button>'}` : ''}${role === 'host' && hum.length > 1 && (g.picked || {})[V.you] && hum.some(id => !(g.picked || {})[id]) ? '<button class="gou-nw" id="gouNow">⏩ 不等了，直接开始</button>' : ''}<p class="gou-ph">全部人准备好就 3 2 1 开始 · ${g.duel ? '决赛三战两胜' : '五局三胜'}</p></div>` : '';
+      const pk = pick ? `<div class="gou-pick"><div class="gou-pt">准备好了吗？<b id="gouPickT">${gouPT(g)}</b></div>${g.duel ? duelPk() : `<div class="gou-map">${g.pure ? '⚔️ 纯对决：平地、没道具' : `${mp.e} 地图：${mp.n}`}</div>`}${g.team && g.team[V.you] != null ? `<div class="gou-team" style="--tc:${GOU_TC[g.team[V.you]]}">你是 ${GOU_TN[g.team[V.you]]}</div>` : ''}<div class="gou-rl">${hum.map(id => `<span class="${(g.picked || {})[id] ? 'ok' : ''}">${avatar(id, 'xs')}${esc(id === V.you ? '我' : pname(id).slice(0, 5))}<i>${(g.picked || {})[id] ? '✅' : isOn(id) ? '⏳' : '📡'}</i></span>`).join('')}</div>${inG ? `<div class="gou-gl">钩子样子（威力一样，想换才点）</div><div class="gou-cards">${GOU_HK.map(k => { const H0 = GOU_HERO[k]; return `<button class="gou-card ${myK === k ? 'on' : ''}" data-gouhero="${k}" style="--hc:${H0.c};--hc2:${H0.c2}"><i>${H0.img ? `<img src="${H0.img}" alt="">` : H0.e}</i><b>${H0.n}</b></button>`; }).join('')}</div>${(g.picked || {})[V.you] ? `<button class="btn gou-go ok" id="gouGo" disabled>✅ 准备好了 · ${hum.filter(id => (g.picked || {})[id]).length}/${hum.length}</button>` : '<button class="btn gold gou-go" id="gouGo">准备</button>'}` : ''}${role === 'host' && hum.length > 1 && (g.picked || {})[V.you] && hum.some(id => !(g.picked || {})[id]) ? '<button class="gou-nw" id="gouNow">⏩ 不等了，直接开始</button>' : ''}<p class="gou-ph">${g.duel && g.skin ? `${mp.e} ${mp.n} · 全部准备好就开始 · 决赛三战两胜` : `全部人准备好就 3 2 1 开始 · ${g.duel ? '决赛三战两胜' : '五局三胜'}`}</p></div>` : '';
       return {
-        html: `<div class="cv" id="gouCv">${end}${pk}</div>${inG && !done && !pick ? '<div class="gou-pad"><div class="gou-joy" id="gouJoy"><b id="gouKnob"></b><small>摇杆走路</small></div><div class="gou-btns"><button class="gou-b f" id="gouF"><span>⚡</span><small>按住转 放手闪</small><i class="cdn"></i></button><button class="gou-b c" id="gouC" style="display:none"><span>✨</span><small>净化</small><i class="cdn"></i></button><button class="gou-b p" id="gouP"><span>👊</span><small>打</small><i class="cdn"></i></button><button class="gou-b h" id="gouH"><b class="ub">😋</b><span>🪝</span><small>按住转 放手勾</small><i class="cdn"></i></button></div></div>' : ''}`,
+        html: `<div class="cv${pick || done ? '' : ' gou-on'}" id="gouCv">${end}${pk}</div>${inG && !done && !pick ? '<div class="gou-pad"><div class="gou-joy" id="gouJoy"><b id="gouKnob"></b><small>摇杆走路</small></div><div class="gou-btns"><button class="gou-b f" id="gouF"><span>⚡</span><small>按住转 放手闪</small><i class="cdn"></i></button><button class="gou-b c" id="gouC" style="display:none"><span>✨</span><small>净化</small><i class="cdn"></i></button><button class="gou-b p" id="gouP"><span>👊</span><small>打</small><i class="cdn"></i></button><button class="gou-b h" id="gouH"><b class="ub">😋</b><span>🪝</span><small>按住转 放手勾</small><i class="cdn"></i></button></div></div>' : ''}`,
         bind() {
           const s = gouSetup(V), cv = $('#gouCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); }
           on('gouAgain', lobby.start); on('gouLobby', lobby.toLobby);
           document.querySelectorAll('[data-gouhero]').forEach(b => (b.onclick = () => gouGear(b.dataset.gouhero))); on('gouGo', gouReady); on('gouNow', () => { sfx.tap(); gouGo(V.g); }); if (cv) gouSwipe(cv, s);
           document.querySelectorAll('button[data-goupn]').forEach(b => (b.onclick = () => { const id = b.dataset.goupn; sfx.tap(); if (!s.sw || s.sw === id) { s.sw = s.sw === id ? null : id; document.querySelectorAll('button[data-goupn]').forEach(x => x.classList.toggle('sel', x.dataset.goupn === s.sw)); } else { const a = s.sw; s.sw = null; gouSwap(a, id); } })); on('gouRR', () => { s.sw = null; gouReroll(); });
-          gouRateBind(V); const joy = $('#gouJoy');
-          if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), jr = b.width * 0.31, dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, jr / (d || 1)), kn = $('#gouKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 6 ? gouW2(dx / d * Math.min(1, d / jr), dy / d * Math.min(1, d / jr)) : null; }; // 横屏摇杆小一点：推的距离跟着变
-            joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} s.joyPid = e.pointerId; joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (s.joyPid === e.pointerId) mv(e); }; }
+          gouRateBind(V); const pad = $('.gou-pad'); if (pad && s.pad) { pad.replaceWith(s.pad); return; } s.pad = pad; /* 画面重画：摇杆和按钮用回同一个，按着的手指才不会断（iPhone 的手指跟着原来那个走） */ const joy = $('#gouJoy');
+          if (joy) { const mv = s.joy0 = e => { const b = joy.getBoundingClientRect(), jr = b.width * 0.31, dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, jr / (d || 1)), kn = $('#gouKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 6 ? gouW2(dx / d * Math.min(1, d / jr), dy / d * Math.min(1, d / jr)) : null; }; // 横屏摇杆小一点：推的距离跟着变
+            joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} s.joyPid = e.pointerId; joy.classList.add('on'); mv(e); }; }
           for (const [sel, k] of [['#gouH', 'h'], ['#gouF', 'f']]) { // 钩子、闪现：按住转方向（拖着可以自己转），放手才出
             const b = $(sel); if (!b) continue;
-            b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} s.h0 = { x: e.clientX, y: e.clientY }; gouAimStart('ptr', e.pointerId, k); };
-            b.onpointermove = e => { if (!s.aim || s.aim.pid !== e.pointerId || !s.h0) return; const dx = e.clientX - s.h0.x, dy = e.clientY - s.h0.y; if (Math.hypot(dx, dy) > 14) gouAimDrag(Math.atan2(dy, dx) + (gou.rot || 0)); };
+            b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} if (gouAimStart('ptr', e.pointerId, k)) s.h0 = { x: e.clientX, y: e.clientY }; };
           }
           const tap = (id, f) => { const b = $(id); if (b) b.onpointerdown = e => { e.preventDefault(); f(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }; };
           tap('#gouP', () => (s.hitQ = 1)); tap('#gouC', () => gouCleanse());
