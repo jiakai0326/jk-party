@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.42.0 — 2026-12-25 01:15
+- 新游戏躲猫猫：变成东西混在真的里面，抓的人来戳
+- Previous README: `docs/archive/README_2026-12-25_0115.md`
+
+## v0.41.0 — 2026-12-25 01:00
+- 勾勾乐最后一击：用打的打死那种重做，从打中那一下直接接进动画
+- Previous README: `docs/archive/README_2026-12-25_0100.md`
+
+## v0.40.0 — 2026-12-25 00:30
+- 勾勾乐滑屏幕看别处重做；漂移小车多一条老街甘榜赛道
+- Previous README: `docs/archive/README_2026-12-25_0030.md`
+
 ## v0.39.1 — 2026-12-24 23:29
 - 勾勾乐滑屏幕的方向反过来：手指往右就看右边
 - Previous README: `docs/archive/README_2026-12-24_2329.md`
