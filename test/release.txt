@@ -1,5 +1,6 @@
 # Release test list for test/run_all.js.   spec  seconds-when-the-PC-is-quiet  [pc]  [badok=prefix,prefix]
 # pc = has to run on the real PC (measures real time, the weight of 3D drawing, or a lost graphics context); `--skip pc` leaves those out (cloud run).
+# opt = the file is not in every branch (new game still on its own branch): missing -> printed as ABSENT, not run.
 # badok = BAD entries that are known and allowed (avalon and wolf need more players than t_all has).
 t_mic_truth 170 pc
 t_kart 150 pc
@@ -45,3 +46,10 @@ t_all@2 100 badok=avalon:lobby:,wolf:lobby:
 t_all@3 83 badok=avalon:lobby:,wolf:lobby:
 t_all@4 110 badok=avalon:lobby:,wolf:lobby:
 t_all@5 150 badok=avalon:lobby:,wolf:lobby:
+t_hook_pan 120 opt
+t_hide:1 90 opt
+t_hide:2 90 opt
+t_hide:3 90 opt
+t_hide:4 90 opt
+t_hide:5 90 opt
+t_news 60 opt
