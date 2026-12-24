@@ -81,9 +81,11 @@
   }
   // 建模器：零件放进来就算好光（太阳 + 天空 + 贴地变暗 + 灯泡），最后照位置切成几块
   // o: {x, y, z, ry} 零件自己的位置；e = 自己发光（0–1）；uv = 图里哪一格；ds = 两面都看得到
+  let MY_LT = null;
   function myB(o0 = {}) {
+    const LT = MY_LT || (MY_LT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }));
     const S = Object.assign({ d: [-0.58, 0.62, 0.53], c: [1.02, 0.78, 0.5], up: [0.5, 0.5, 0.66], dn: [0.5, 0.36, 0.32], ao: 1, unit: 1 }, o0), sl = Math.hypot(...S.d), D = S.d.map(v => v / sl), objs = [], lamps = []; let cur = null, bx = 0, by = 0, bz = 0, cs = 1, sn = 0, bs = 1;
-    const LT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), lin = v => LT[v + 0.5 | 0], col = c => (Array.isArray(c) ? c : [(c >> 16) & 255, (c >> 8) & 255, c & 255]), B = { objs };
+    const lin = v => LT[v + 0.5 | 0], col = c => (Array.isArray(c) ? c : [(c >> 16) & 255, (c >> 8) & 255, c & 255]), B = { objs };
     B.obj = (x, z, ry = 0, y = 0, s = 1) => { cur = { x, z, p: [], c: [], u: [], i: [], n: [], a: [] }; objs.push(cur); bx = x; by = y; bz = z; cs = Math.cos(ry); sn = Math.sin(ry); bs = s; return B; };
     B.lamp = (x, y, z, c, r, k = 1) => { lamps.push([bx + (x * cs + z * sn) * bs, by + y * bs, bz + (z * cs - x * sn) * bs, col(c).map(v => v / 255 * k), r * bs]); return B; };
     const V = (x, y, z, nx, ny, nz, c, u, v, e) => { const C = cur; C.p.push(bx + (x * cs + z * sn) * bs, by + y * bs, bz + (z * cs - x * sn) * bs); C.n.push(nx * cs + nz * sn, ny, nz * cs - nx * sn); C.c.push(lin(c[0]), lin(c[1]), lin(c[2]), e || 0); C.a.push(y); C.u.push(u, v); return C.p.length / 3 - 1; };
@@ -125,7 +127,9 @@
     B.tag = k => { cur.k = k; return B; };
     B.tris = () => objs.reduce((a, o) => a + o.i.length / 3, 0); return B;
   }
-  function myMat() { const T3 = THREE, t = new T3.CanvasTexture(myAtlas()); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; return new T3.MeshBasicMaterial({ map: t, vertexColors: true }); }
+  const myMat = () => { const T3 = THREE, t = new T3.CanvasTexture(myAtlas()); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; return myFlat(t); };
+  function myFlat(t) { const T3 = THREE; return new T3.MeshBasicMaterial({ map: t, vertexColors: true, fog: false, blending: T3.NoBlending }); } // 地板、天空、雨、草丛都用同一种写法（贴图 + 顶点颜色、没有雾、NoBlending = 不透明）：整张地图只要编一次着色器
+  const myW = (g, n, c) => { const q = MY_UV.w, u = new Float32Array(n * 2), T3 = THREE; for (let i = 0; i < n; i++) { u[i * 2] = (q[0] + q[2]) / 2; u[i * 2 + 1] = (q[1] + q[3]) / 2; } g.setAttribute('uv', new T3.BufferAttribute(u, 2)); if (c) g.setAttribute('color', new T3.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); return g; }; // 没有贴图的东西：指去图里白色那格
 
   // ── 东西（脚在 y = 0，正面朝 +z，单位米）──
   const MYP = {
@@ -198,7 +202,7 @@
   };
   function wkMix2(a, b, t) { const f = s => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t); return (f(16) << 16) | (f(8) << 8) | f(0); }
   // 远景：天边的晚霞、云、山、城市和双塔剪影。全部一次画完，跟着原点不动
-  function mySky(o = {}) {
+  function mySky(o = {}, mat) {
     const T3 = THREE, p = [], c = [], I = [], k = o.s || 1, C = h => { const q = new T3.Color(h); return [q.r, q.g, q.b]; }, v = (x, y, z, q) => { p.push(x * k, y * k, z * k); c.push(q[0], q[1], q[2]); return p.length / 3 - 1; }, at = (a, r, y, q) => v(Math.sin(a) * r, y, Math.cos(a) * r, q), quad = (a, b, d, e) => I.push(a, b, d, a, d, e), R = myRnd(9);
     const S = [[-30, C('#f7c48e')], [8, C('#ffd9a0')], [55, C('#fbbd94')], [120, C('#c9b4cc')], [230, C(o.top || '#7fb0dc')]], n = 28; // 晚霞：上面刚好变成天空的颜色
     for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(at(b, 640, S[j][0], S[j][1]), at(a, 640, S[j][0], S[j][1]), at(a, 640, S[j + 1][0], S[j + 1][1]), at(b, 640, S[j + 1][0], S[j + 1][1])); }
@@ -211,10 +215,10 @@
     for (let i = 0; i < 30; i++) { const a = ta + (i - 15) * 0.052 + R() * 0.02, h = 24 + R() * 34 * (1 - Math.abs(i - 15) / 20); rect(a, 590 - (i % 3), 16 + R() * 14, -10, h, i % 2 ? '#b08aa6' : '#a07c9e'); }
     for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); // 双塔和天桥
     hill(560, 7, 24, '#7fa08a', '#a9b88e', 40, 7);
-    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setIndex(I); const m = new T3.Mesh(g, new T3.MeshBasicMaterial({ vertexColors: true, fog: false })); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'mysky'; return m;
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setIndex(I); const m = new T3.Mesh(myW(g, p.length / 3), mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'mysky'; return m;
   }
   // 雨：一次画完的线，整块往下移（每 5 米重复一次，所以看不出来）；平时 visible = false，完全不花时间
-  function myRain(o = {}) { const T3 = THREE, k = o.s || 1, p = [], R = myRnd(3); for (let i = 0; i < (o.n || 46); i++) { const x = (R() * 2 - 1) * 9 * k, z = (R() * 2 - 1) * 12 * k, y = R() * 5 * k; for (let j = -2; j < 2; j++) p.push(x, y + j * 5 * k, z, x + 0.06 * k, y + j * 5 * k + 0.75 * k, z); } const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); const m = new T3.LineSegments(g, new T3.LineBasicMaterial({ color: 0xe4f0ff, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); m.frustumCulled = false; m.visible = false; m.name = 'myrain'; return m; }
+  function myRain(o = {}, mat) { const T3 = THREE, k = o.s || 1, p = [], R = myRnd(3); for (let i = 0; i < (o.n || 46); i++) { const x = (R() * 2 - 1) * 9 * k, z = (R() * 2 - 1) * 12 * k, y = R() * 5 * k; for (let j = -2; j < 2; j++) p.push(x, y + j * 5 * k, z, x + 0.06 * k, y + j * 5 * k + 0.75 * k, z); } const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); const q = mat.clone(); q.color.set(0xe4f0ff); q.transparent = true; q.blending = T3.NormalBlending; q.depthWrite = false; const m = new T3.LineSegments(myW(g, p.length / 3, 1), q); m.frustumCulled = false; m.visible = false; m.name = 'myrain'; return m; }
 
   // ═══ 🪝 勾勾乐地图「老街 Kampung」（g_hook.js 只有几行叫这里）═══
   // 规矩：会挡人挡钩子的东西都站在一圈黑白路墩上，路墩的外缘 = GOU_MAPS.my.rocks 的半径；草丛的外缘 = bush 的半径。改大小两边一起改（test/t_hook_my.js 会量）。
@@ -318,7 +322,8 @@
     for (const [x, z] of [[-13, -13], [W + 13, -13], [-13, H + 13], [W + 13, H + 13]]) { O(x, z, 0, 0, MYH_S); b.box(0.66, 0.5, 0.66, 0x34303e); b.rod([0, 0.5, 0], [0, 2.5, 0], 0.07, 0x2f6a56, { n: 4 }); b.box(0.44, 0.5, 0.44, 0xffe09a, { y: 2.5, t: 1.25, e: 1 }); b.lathe([[0.42, 3], [0, 3.3]], 4, 0x2f6a56, { a: 0.785 }); }
     // 场外的地：左边和上面是街，右边和下面是甘榜
     const Q = (x0, z0, x1, z1, c, o) => { const big = z1 - z0 > 220 || x1 - x0 > 220; O((x0 + x1) / 2, (z0 + z1) / 2, 0, big ? -1.6 : -0.9, 1); if (big) b.tag('g'); const w = (x1 - x0) / 2, d = (z1 - z0) / 2; b.face([[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]], c, { N: [0, 1, 0], ...o }); };
-    Q(-1150, -900, -26, 425, 0xa8937e); Q(-1150, 675, -26, H + 700, 0xa8937e); Q(-1150, 425, -26, 675, 0x6a6674); Q(-26, -900, 580, -26, 0xa8937e); Q(820, -900, W + 200, -26, 0xa8937e); Q(580, -900, 820, -26, 0x6a6674); Q(W + 26, 425, W + 800, 675, 0x6a6674); Q(580, H + 26, 820, H + 700, 0x6a6674);
+    Q(-1150, -900, -26, 425, 0xa8937e); Q(-1150, 675, -26, H + 700, 0xa8937e); Q(-1150, 425, -26, 675, 0x6a6674); Q(-26, -900, 580, -26, 0xa8937e); Q(820, -900, W + 26, -26, 0xa8937e); Q(580, -900, 820, -26, 0x6a6674); Q(W + 26, 425, W + 800, 675, 0x6a6674); Q(580, H + 26, 820, H + 700, 0x6a6674);
+    const gr = 0x86b05c; Q(W + 26, -1500, W + 1500, 425, gr); Q(W + 26, 675, W + 1500, H + 1500, gr); Q(-26, H + 26, 580, H + 1500, gr); Q(820, H + 26, W + 26, H + 1500, gr); Q(-1150, -1500, W + 26, -900, 0x9a8a78);
     for (let i = 0; i < 9; i++) Q(-80 - i * 64 - 36, 546, -80 - i * 64, 554, 0xefe9e2, { e: 0.3 }); for (let i = 0; i < 5; i++) { Q(W + 60 + i * 64, 546, W + 96 + i * 64, 554, 0xefe9e2, { e: 0.3 }); Q(696, -100 - i * 64, 704, -64 - i * 64, 0xefe9e2, { e: 0.3 }); }
     // 左边两排、上面两排店屋（中间是路口）
     const row = (n, a, x, z, ry, s, k0) => { for (let i = 0; i < n; i++) { const d = a + (i + 0.5) * 6 * s, k = (k0 + i) % 4; O(ry ? x : d, ry ? d : z, ry, 0, s); MYP.shop(b, k, { end: [i ? 0 : ry ? 1 : -1, i === n - 1 ? (ry ? -1 : 1) : 0].filter(Boolean), hang: i % 2, s: (k0 + i) % 6 === 5 ? 's7' : 0 }); for (let j = 0; j < 3; j++) { const X = -1.7 + j * 1.5 + r() * 0.5; if (!ry && j !== i % 3) continue; if (r() < 0.45) MYP.pot(b, X, 0.05, [0xb5532e, 0x3f78c8, 0xe0a030][j], 1.2, 0.16); else b.lathe([[0.26, 0.16], [0.36, 0.5], [0, 0.62]], 5, [0xd9b070, 0xc8a064][j % 2], { x: X, z: 0.02, c2: [0xe2574c, 0xf4b942, 0x8fc24f][j] }); } } };
@@ -335,13 +340,13 @@
     const ms = b.done(o => o.k || (o.x < 0 ? 'w' : o.x > W ? 'e' : o.x < 500 ? 'a' : o.x < 900 ? 'b' : 'c'), mat); ms.forEach(m => { m.frustumCulled = false; scene.add(m); }); // 每条直的一次画完，照上下排好：只画镜头看得到的那一段（gouMyCull）
     // 草丛
     const bb = myB({ pad: 500 }), at = []; let n = 0; const ord = GM.bush.map((q, i) => i).sort((a, b) => GM.bush[a][1] - GM.bush[b][1]); ord.forEach(i => { const [x, z] = GM.bush[i], t0 = bb.tris(); gouMyPut(bb, MYH_BUSH[i], i, x, z, 1); at[i] = [n, (bb.tris() - t0) * 3]; n += (bb.tris() - t0) * 3; });
-    const fade = mat.clone(); fade.transparent = true; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0], bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm);
+    const fade = mat.clone(); fade.transparent = true; fade.blending = T3.NormalBlending; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0], bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm);
     bm.frustumCulled = false; const bushes = { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at, // 看得到的那几丛一次画完；自己躲的那丛半透明，分开画
       put(mb, lo, hi) { if (mb === this.hid && lo === this.lo && hi === this.hi) return; this.hid = mb; this.lo = lo; this.hi = hi; bg.clearGroups(); const [a, c] = mb < 0 ? [hi, 0] : at[mb]; if (!c || a < lo || a >= hi) return void bg.addGroup(lo, hi - lo, 0); if (a > lo) bg.addGroup(lo, a - lo, 0); if (a + c < hi) bg.addGroup(a + c, hi - a - c, 0); bg.addGroup(a, c, 1); },
       show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
     // 会动的三样：桌上的猫、晒的衣服、雨（平时不动、不看到就不画）
     const one = (x, y, z, ry, s, f) => { const q = myB({ pad: 500 }); q.obj(0, 0, ry, 0, s); f(q); const m = q.done(0, mat)[0]; m.position.set(x, y, z); scene.add(m); return m; }, ck = GM.rocks[1], cat = one(ck[0] - 6, 33, ck[1] - 6, 0.785, 34, q => MYP.cat(q)), wash = one(cl[0], 0, cl[1], -HP, S, q => MYP.clothes(q));
-    const rain = myRain({ s: 62, n: 190 }); scene.add(rain); const sky = mySky({ s: 4, city: Math.PI + 0.052, tw: 0.95, sun: Math.PI - 0.06 }); sky.position.set(700, 0, 550); scene.add(sky); // 天空只有选钩子的时候看得到
+    const rain = myRain({ s: 62, n: 190 }, mat); scene.add(rain); const sky = mySky({ s: 4, city: Math.PI + 0.052, tw: 0.95, sun: Math.PI - 0.06 }, mat); sky.position.set(700, 0, 550); scene.add(sky); // 天空只有选钩子的时候看得到
     return { ms, bushes, cat, wash, rain, sky, ck, catT: 0, duT: 0, tris: b.tris() + bb.tris(), n: ms.length };
   }
   function gouMyCull(r3) { // 从头找到第一个看得到的、从尾找到最后一个，中间那段才画

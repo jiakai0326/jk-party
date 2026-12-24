@@ -758,7 +758,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const W = GOU.W, H = GOU.H, L = c => new T.MeshLambertMaterial({ color: c });
     const outside = new T.Mesh(new T.PlaneGeometry(W + 3000, H + 3000), L(GM.th.out)); outside.rotation.x = -Math.PI / 2; outside.position.set(W / 2, -3, H / 2); outside.material.depthWrite = false; outside.renderOrder = -1; scene.add(outside); // 先画、不写深度：两层地只差 3，竖屏停住不动时外面这层会抢到草地前面（一条条横纹 / 整块变深色）
     const tex = new T.CanvasTexture(gouFloorCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    const floor = new T.Mesh(new T.PlaneGeometry(W, H), new T[GM.my ? 'MeshBasicMaterial' : 'MeshLambertMaterial']({ map: tex })); floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
+    const floor = new T.Mesh(new T.PlaneGeometry(W, H), GM.my ? myFlat(tex) : new T.MeshLambertMaterial({ map: tex })); if (GM.my) { floor.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); outside.visible = false; } floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
     const my = GM.my ? gouMy3(scene) : null, RK = my ? [] : GM.rocks, BU = my ? [] : GM.bush; // 🇲🇾 自己有一整套布景：下面的墙、火把、树、石头、草丛都不做
     // 石头矮墙 + 柱子 + 四个角的火把
     const stone = new T.MeshLambertMaterial({ color: 0x8e8a80 }), cap = L(0xb3ada0), wallH = 30, th = 26;
