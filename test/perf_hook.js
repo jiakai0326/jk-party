@@ -11,6 +11,7 @@ const { boot, client, sleep, done } = require('./lib');
   for (let i = 1; i <= 7; i++) { await seed(1000 + i * 77); await c.ev(() => window.__party.lobby.bot()); await until(async () => (await c.st()).players.length === i + 1); }
   await seed(4242); await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; G.IT_FIRST = G.EG_FIRST = 1e9; window.__party.lobby.start(); }); await until(() => c.has('[data-gouhero="tie"]')); await sleep(300);
   await c.ev(() => window.__party.x('gouPickHero')('tie')); await until(async () => (await c.st()).g.ph === 'play'); await until(() => c.ev(() => window.__party.x('gouLive')() && !!window.__party.x('gou').r3)); await sleep(1500);
+  if (process.env.LEAD) await c.ev(() => window.__party.save(st => { st.g.ko = { [st.g.ids[1]]: 2 }; })); // 有人领先：徽章一起量
   await c.ev(() => { // 停掉自己的循环，换假时钟
     const g = window.__party.x('gou'), real = performance.now.bind(performance); g.key; cancelAnimationFrame(g.raf); let vt = 1e6, sd = 7; performance.now = () => vt; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const R = g.r3.renderer, rr = R.render.bind(R), frame = window.__party.x('gouFrame'), G = window.__party.x('gouG')(), P = window.__P = { ms: [], gl: [], calls: 0, tris: 0, n: 0 }; let glt = 0; R.render = (a, b) => { const s = real(); rr(a, b); glt = real() - s; P.calls += R.info.render.calls; P.tris += R.info.render.triangles; };
