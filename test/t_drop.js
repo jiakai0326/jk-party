@@ -17,8 +17,10 @@ const at = c => c.ev(() => { const P = window.__party, S = P.state(); return { c
   // 手机刚解锁那一下，第一次问服务器失败
   await b.page.context().setOffline(true); await b.ev(() => document.dispatchEvent(new Event('visibilitychange'))); await sleep(700); await b.page.context().setOffline(false);
   say('unlock with the network not ready yet: still in the room', (await at(b)).code === code);
-  // 房间真的没了
+  // 房间真的没了，小明那时刚好没网（收不到「房主关了」那一下）：回来问服务器，问到「没有这间」才回首页
+  await b.page.context().setOffline(true); await sleep(400);
   await a.ev(async () => { await window.__party.x('sb').from('ndg_rooms').delete().eq('code', window.__party.x('code')); });
-  say('room really closed: goes to the home page', !!(await until(async () => { const x = await at(b); return x.home && /房间已经关了/.test(x.err); })), JSON.stringify(await at(b)));
+  await sleep(600); await b.page.context().setOffline(false); await b.ev(() => document.dispatchEvent(new Event('visibilitychange')));
+  say('room really closed (while this phone was offline): goes to the home page', !!(await until(async () => { const x = await at(b); return x.home && /房间已经关了|房主关了房间/.test(x.err); })), JSON.stringify(await at(b)));
   const e = (await done([])).filter(x => !/Failed to fetch|ERR_INTERNET/.test(x)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', JSON.stringify(e));
 })().catch(e => { console.error('t_drop failed', String(e).slice(0, 500)); process.exit(1); });
