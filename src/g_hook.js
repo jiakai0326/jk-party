@@ -554,12 +554,12 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const tx = lim(fx, vL, GOU.W, vL * 0.3), ty = lim(fy, vS, GOU.H, 120);
     if (!gou.cam) gou.cam = { x: tx, y: ty }; const k = Math.min(1, dt * 10); gou.cam.x += (tx - gou.cam.x) * k; gou.cam.y += (ty - gou.cam.y) * k;
   }
-  const gouTooSlow = (r3, raw) => { if (!(raw > 0) || raw > 1) return false; r3.ema = (r3.ema || 0.016) * 0.96 + Math.min(0.4, raw) * 0.04; r3.pt = (r3.pt || 0) + raw; return r3.ema > GOU.SLOW && (r3.pt > 1.5 || GOU.SLOW < 0.01); }; // 用真的每格时间（没有截短）；切去别的 app 回来那一格不算
+  const gouTooSlow = (r3, raw) => { if (!(raw > 0) || raw > 1) return false; r3.ema = (r3.ema || 0.016) * 0.96 + Math.min(0.4, raw) * 0.04; r3.pt = (r3.pt || 0) + raw; return r3.ema > GOU.SLOW && (r3.pt > 8 || GOU.SLOW < 0.01); }; // 用真的每格时间（没有截短）；切去别的 app 回来那一格不算
   function gouDraw(G, el, dt) {
     const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gou.rot = gouRot(W, H);
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr) || !gou.sa) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gou.sa = gouSA(); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let P, ku;
-    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou3Off(); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧）换 2D：不延迟比好看重要
+    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou3Off(); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
     if (gou.r3) { const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
     else { const r = gou2Draw(ctx, G, dt, W, H); P = r.P; ku = r.ku; }
     gou.P = P; // 测试拿来量两种拿法看到的范围
@@ -691,15 +691,15 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     ctx.drawImage(hd.c, 0, 0, W, hh); const bx = gou.boxes = hd.bx.slice();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (el < 0 && G.ph === 'play') {
-      const rd = G.round || 1, k = land ? 0.8 : 1, f = n => `900 ${Math.round(n * k)}px sans-serif`;
+      const rd = G.round || 1, k = land ? 0.8 : 1, bandY = bh => { const y0 = land ? H * 0.2 : H * 0.24; if (!iAmIn) return y0; const a = P(m.x, m.y, gou.r3 ? 132 : 198).y - 28, b = P(m.x, m.y, 0).y + 14, y = a < y0 + bh && b > y0 ? Math.min(b, H - bh - 8) : y0, c = gou.bdY; if (c && c.r === rd && c.h === H && Math.abs(c.y - y) < 26) return c.y; gou.bdY = { r: rd, h: H, y }; return y; } /* 牌子盖到自己就移去脚下面 */, f = n => `900 ${Math.round(n * k)}px sans-serif`;
       if (G.duel && G.stR) { // 单挑赛换轮：墙打开，赢的走出来
-        const y0 = land ? H * 0.2 : H * 0.24, bh = 124 * k, vs = gouVs(G), bye = gouByes(G); bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.04, y: y0, w: land ? cw + 20 : W * 0.92, h: bh });
+        const bh = 124 * k, y0 = bandY(bh), vs = gouVs(G), bye = gouByes(G); bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.04, y: y0, w: land ? cw + 20 : W * 0.92, h: bh });
         ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); if (land) ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); else ctx.roundRect(W * 0.04, y0, W * 0.92, bh, 14); ctx.fill();
         ctx.font = f(24); ctx.fillStyle = '#ffd43b'; ctx.fillText(G.fin ? `🏆 决赛 ${Math.ceil(-el)}` : `第 ${G.stage} 轮 ${Math.ceil(-el)}`, cx, y0 + 28 * k);
         ctx.font = f(vs.length > 2 ? 13 : 19); ctx.fillStyle = '#fff'; const ls = vs.length > 2 ? [vs.slice(0, 2).join('　'), vs.slice(2).join('　')] : [vs.join('　')]; ls.forEach((t2, i) => ctx.fillText(t2, cx, y0 + (62 + (i - (ls.length - 1) / 2) * 20) * k, land ? cw : W * 0.88));
         ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(G.fin ? '大家满血 · 三战两胜' : `墙打开，换对手 · 满血${bye.length ? ` · ${gouN4(bye[0])} 轮空` : ''}`, cx, y0 + 98 * k);
       } else if (rd > 1 && el < -3) { // 局跟局中间：上一局谁赢 + 比分
-        const y0 = land ? H * 0.2 : H * 0.24, bh = 150 * k; bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.15, y: y0, w: land ? cw + 20 : W * 0.7, h: bh });
+        const bh = 150 * k, y0 = bandY(bh); bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.15, y: y0, w: land ? cw + 20 : W * 0.7, h: bh });
         ctx.fillStyle = 'rgba(0,0,0,.6)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); ctx.fill(); } else ctx.fillRect(0, y0, W, bh);
         ctx.font = f(30); ctx.fillStyle = '#ffd43b'; ctx.fillText(G.duel ? `这一局：${gouRwName(G)}` : `第 ${rd - 1} 局：${gouRwName(G)}`, cx, y0 + 40 * k);
         ctx.font = f(22); ctx.fillStyle = '#fff'; ctx.fillText(G.duel ? gouDuelLine(G) : gouScore(G), cx, y0 + 84 * k); ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(`先赢 ${gouWinN(G)} 局的${G.team ? '队' : '人'}赢 · 大家满血重来`, cx, y0 + 120 * k);
@@ -925,7 +925,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const shown = new Set(), far = r3.far && fn % 8 && r3.farN === G.ids.length ? r3.far : (r3.farN = G.ids.length, r3.far = G.ids.filter(id => id !== me.id).map(id => [id, gouOf(id)]).filter(([, p]) => p).sort((a, b) => Math.hypot(a[1].x - m.x, a[1].y - m.y) - Math.hypot(b[1].x - m.x, b[1].y - m.y)).map(q => q[0])), eating = gouEating(G), el = pick ? -9 : gouEl(G);
     G.ids.forEach(id => {
       const p = gouShow(G, id); let o = r3.pl[id]; if (!p) return; const mine = id === me.id, vis = pick ? mine : gouVis(G, id, p);
-      if (!pick && o && o.on && !vis && p.out && !o.ko) { o.ko = now; o.c.set('ko', { once: true }); o.c.face('ko', 3); } if (vis) { if (o && o.ko) { o.ko = 0; o.c.fade(1); skFade(o.mats, 1); o.fd = 1; } } // 倒下：先演完再消失
+      if (!pick && o && o.on && !vis && p.out && !o.ko) { o.ko = now; o.c.set('ko'); o.c.face('ko', 3); } if (vis) { if (o && o.ko) { o.ko = 0; o.c.fade(1); skFade(o.mats, 1); o.fd = 1; } } // 倒下：先演完再消失
       if (o) o.on = vis; if (!vis) { if (o && o.ko && now - o.ko < 1700 && !pick) { const k = clamp((1700 - (now - o.ko)) / 500, 0, 1); shown.add(id); gou3Show(o, true); o.ring.visible = o.shield.visible = o.glow.visible = false; o.c.fade(k); skFade(o.mats, k); o.fd = k; o.c.tick(dt); } return; } // 选钩子只秀自己的；躲草丛 / 被吞的不画
       const hk = gouHero(G, id), tm = G.team ? G.team[id] : null; if (!o || o.hk !== hk || o.team !== tm) { if (!mine) { const fr = r3.renderer.info.render.frame; if (r3.mkF === fr) return; r3.mkF = fr; } if (o) gou3HeroOff(o); o = r3.pl[id] = gou3Hero(id, hk, tm); o.on = true; if (pick) o.c.set('cheer', { once: true, then: 'aim' }); }
       shown.add(id); gou3Show(o, true); const c = o.c; o.ring.visible = true; c.lod(mine || (r3.q < 1 && far.indexOf(id) < 2) ? 0 : 1); c.meshes.line.visible = mine || r3.q < 2;
