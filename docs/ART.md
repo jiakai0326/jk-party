@@ -20,6 +20,10 @@ One definition per character draws all three versions (3D, 2D canvas, portrait),
 CHX                       // [{k:'🦊', id:'fox', n:'阿狐', tag:'外卖小哥', line:'口头禅', c:[main,second,accent], ...}]
 chxOf(who)                // character def. who = player id, bot id, emoji, character id or a def. Never null.
                           // Bots: worked out from the player list, the same on every phone; free characters first.
+                          // Colours: 12 characters x 4. d.id = 'fox', d.vk = 'fox-2' (character + colour), d.vn = 2. Two people with the same
+                          // character get different colours by themselves. Always pass the PLAYER ID to chx3 / chx2 / chxImg, not d.id, or the colour is lost.
+                          // Compare characters with d.id, never with ===. The room keeps the result in p.sk (written by save()), so it does not change during a match.
+chxVar(who, n)            // the same character in colour n (0..3)
 
 // 3D (after cmLoad3() resolved true)
 const o = chx3(who, opts) // {h:1.7, fwd:'z'|'-z'|'x', team:null|0|1|'#rrggbb', ring:true|false|'#rrggbb', lod:0|1, shadow:true, outline:true, recv:false, hd:false, even:false}
@@ -49,7 +53,7 @@ chxPick({cur, ok(emoji), taken:[{id,n,c}], alive()})   // full-screen picker. 3D
 chxImg(who, px=96, mood='ok')   // data URL, head and shoulders, transparent, cached. No three.js, works offline
 ```
 
-**Height.** `h` is the nominal height: floor to the TOP OF THE SKULL. Characters are drawn 0.84 h (granny) to 1.12 h (overtime guy, panda 1.1) so a room looks like different people; hit boxes and cameras still use `h` for everyone. **Games with aiming or hit boxes (snipe, horde, cam, bow, shoot, hook) and hide must pass `even:true` to `chx3` / `chx2`**: everybody is then exactly 1.0 h, so nobody is easier or harder to hit because of the character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
+**Height.** `h` is the nominal height: floor to the TOP OF THE SKULL. Characters are drawn 0.92 h (rabbit) to 1.1 h (panda) so a room looks like different people; hit boxes and cameras still use `h` for everyone. **Games with aiming or hit boxes (snipe, horde, cam, bow, shoot, hook) and hide must pass `even:true` to `chx3` / `chx2`**: everybody is then exactly 1.0 h, so nobody is easier or harder to hit because of the character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
 
 **Identity.** Player colour = ring / name tag / portrait border. Team = ring + scarf. Never recolour a character.
 
@@ -152,7 +156,7 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 5. After changing `wk.js`: `node test/t_wk.js`.
 
 ## 4. Changing a shared file
-`chx.js` and `wk.js` have one owner each. If the contract does not work for you, say so; do not fork your own characters. New or changed characters: `node test/chx_sheet.js <folder> line face big all d2 img id=fox` draws the check sheets, then `node test/t_chx.js`.
+`chx.js` and `wk.js` have one owner each. If the contract does not work for you, say so; do not fork your own characters. New or changed characters: `node test/chx_sheet.js <folder> line face big all d2 img id=fox` draws the check sheets (`cols` = every colour), then `node test/t_chx.js` and `node test/t_cast.js`. How to add or remove a main character, or a colour: the comment above `const CHX` in `src/chx.js`. A colour is only a few numbers for the shader (2D uses the same formula in `chxRe`): no extra model, texture or draw call.
 
 ## 5. Judge your own pictures
 Take portrait 390x760 and landscape 844x390 screenshots of real play, look at them, and ask: would someone pay for this? Does any part look like a primitive somebody forgot to finish? Look at 1x and 2x pixel density, in daylight and at night, with people at their real size (60-120 px). At least three rounds. State in your report what still looks weak.
