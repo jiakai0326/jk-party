@@ -470,8 +470,9 @@
   function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
   function applyState(st, v) {
     clearTimeout(provT); provT = null; Sreal = null;
-    S = st; ver = v;
+    const was = role; S = st; ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
+    if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
     render();
   }
 
@@ -485,7 +486,7 @@
       for (let tries = 0; tries < 12; tries++) {
         const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
         if (mutate(next) === false) { if (tries) render(); return false; }
-        S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
+        { const was = role; S = next; role = S.hostId === me.id ? 'host' : 'guest'; if (was && was !== role) invalidate(); } render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
         if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
         const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
         if (code !== c) return false;
@@ -6374,7 +6375,8 @@
     if (tt.garb) { const k = Math.min(tt.garb, 8); tt.garb -= k; const hole = Math.floor(Math.random() * 10); for (let i = 0; i < k; i++) { tt.b.splice(0, 10); const row = Array(10).fill(7); row[hole] = -1; tt.b.push(...row); } sfx.hit(); fx.shake('#ttcv'); }
     ttNext();
   }
-  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[me.id]) return false; g.dead[me.id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [me.id]: tt.lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }); }
+  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => ttOut(st, me.id, tt ? tt.lines : 0)); }
+  function ttOut(st, id, lines) { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[id]) return false; g.dead[id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [id]: lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
@@ -6508,7 +6510,8 @@
     if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
-  function slSave(G, dist, id) { id = id || me.id; save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }); }
+  function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
+  function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

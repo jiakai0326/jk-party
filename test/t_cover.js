@@ -2,7 +2,7 @@
 // 数的是真的画图指令（WebGL draw* 和 2D 的 clearRect / fillRect），线上版也能跑同一份。KEYS=hao,kart 只跑这几个
 const { boot, client, sleep, done } = require('./lib');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
-const KEYS = (process.env.KEYS || 'hao,kart,hoop,snipe,bow,shoot,sumo,tetris,pool').split(',');
+const KEYS = (process.env.KEYS || 'hao,kart,hoop,snipe,bow,shoot,sumo,tetris,pong').split(',');
 (async () => {
   await boot({ lat: 10, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const a = await client('家凯', { perm: ['camera'] });

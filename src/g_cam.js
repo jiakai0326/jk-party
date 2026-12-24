@@ -124,10 +124,10 @@
       if (g.dead[by] || g.dead[to] || g.num[to] !== n || !g.ids.includes(by)) return false;
       g.dead[to] = Object.keys(g.dead).length + 1; g.kills[by] = (g.kills[by] || 0) + 1; g.killer[to] = by; g.num[by] = cmNewNum(g);
       g.feed = { k: ((g.feed && g.feed.k) || 0) + 1, by, to, n };
-      const alive = g.ids.filter(id => !g.dead[id]);
-      if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); }
+      camEnd(st);
     });
   }
+  function camEnd(st) { const g = st.g, alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); } }
   function cmFire(n) {
     const G = S && S.g; if (!cm || !G || S.game !== 'cam' || G.ph !== 'play' || !cmAlive(G, me.id)) return;
     if (fx.t('cam:' + G.seed) / 1000 - 3.2 < 0) return;
