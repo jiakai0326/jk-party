@@ -638,7 +638,7 @@
     const r = hid.r3, p = cam.position, cs = Object.values(r.ch); r.fr.setFromProjectionMatrix(r.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const D = HID_Q[r.world.q] || HID_Q.medium, max = D.max;
     for (const C of cs) { C.d = Math.hypot(Math.max(C.x0 - p.x, 0, p.x - C.x1), Math.max(C.z0 - p.z, 0, p.z - C.z1), Math.max(p.y - 2, 0)); r.bx.min.set(C.x0, 0, C.z0); r.bx.max.set(C.x1, 2.4, C.z1); C.vis = r.fr.intersectsBox(r.bx); }
     const lv = (C, k) => (C.d + 3 < D.d0 * k ? 0 : C.d < D.d1 * k ? 1 : 2), sum = k => cs.reduce((a, C) => { if (!C.vis || !C.L.length) return a; const l = lv(C, k), v = C.v[l]; return a + (v ? v.tris : C.v[1].tris * 2.2) * (C.d < D.ol * k ? 2 : 1); }, 0);
-    if (sum(r.K) > max || (r.K < 1.4 && sum(r.K) < max * 0.6)) r.K = [1.4, 1.2, 1, 0.85, 0.7, 0.58, 0.46, 0.36, 0.26, 0.18, 0.1, 0.02].find(k => sum(k) <= max * 0.92) || 0.02;
+    if (!r.kf && (sum(r.K) > max || (r.K < 1.4 && sum(r.K) < max * 0.6))) /* kf：测试比图时锁住 */ r.K = [1.4, 1.2, 1, 0.85, 0.7, 0.58, 0.46, 0.36, 0.26, 0.18, 0.1, 0.02].find(k => sum(k) <= max * 0.92) || 0.02;
     for (const C of cs) { let l = lv(C, r.K); C.want = l; if (C.L.length && !C.v[l]) l = 1; const ol = C.d < D.ol * r.K, key = l * 2 + (ol ? 1 : 0); if (key === C.lod && !force) continue; C.lod = key; C.l = l; C.ol = ol; C.v.forEach((v, i) => { if (!v) return; const on = i === l; if (v.m) v.m.visible = on; if (v.g) v.g.visible = on; if (v.o) v.o.visible = on && ol; }); }
     for (const C of cs) if (C.cast) C.cast.geometry = C.v[C.d < 9 ? 1 : 2].m.geometry;
   }
