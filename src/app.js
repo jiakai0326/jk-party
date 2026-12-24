@@ -12,9 +12,9 @@
     del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
   const uid = () => Math.random().toString(36).slice(2, 10);
-  const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸'], CHARM = ['🏀', '🏄', '😎', '🎓', '🐈']; // CHARM = 主角：自己选才有，不会随机抽到
-  const me = { id: store.get('pg.pid', null) || uid(), name: store.get('pg.name', ''), ch: store.get('pg.ch', '') };
-  if (!CHARS.includes(me.ch) && !CHARM.includes(me.ch)) { me.ch = CHARS[Math.floor(Math.random() * CHARS.length)]; store.set('pg.ch', me.ch); }
+  const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸']; // 新来的人随机抽一个（都认得，会变成留下来的人物）。人物名单在 chx.js 的 CHX，加减主角不用改这里
+  const me = { id: store.get('pg.pid', null) || uid(), name: store.get('pg.name', ''), ch: store.get('pg.ch', ''), cv: store.get('pg.cv', null) }; // cv = 自己选的颜色（第几种），null = 自动
+  if (!me.ch || typeof me.ch !== 'string') { me.ch = CHARS[Math.floor(Math.random() * CHARS.length)]; store.set('pg.ch', me.ch); }
   store.set('pg.pid', me.id);
   let acct = store.get('pg.acct', null); // 有户口：{id, name, token}
   if (acct) { me.id = acct.id; me.name = acct.name; }
@@ -69,7 +69,7 @@
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
   const wordsBox = V => `<label>自己出题（用空格或逗号分开；词里面有空格就全部用逗号分）</label><div class="wbox"><textarea id="wordsIn" rows="2" maxlength="600" placeholder="例如：Jia Kai 打麻将 塞车 老板骂人">${esc(((V.opts || {}).custom || {}).words || '')}</textarea><button class="btn sm gold" id="wordsSave">保存</button></div><p class="hint">现在有 ${myWords(V).length} 个自己的词</p>`;
   const isOn = id => id === me.id || online.has(id) || isBot(id);
-  const pchar = id => { const p = P().find(x => x.id === id); return p ? (p.ch || (p.bot ? '🤖' : '')) : ''; };
+  const pchar = id => { const p = P().find(x => x.id === id); return p ? (p.ch ? (chxKey[p.ch] ? chxKey[p.ch].k : chxOf(id).k) : p.bot ? '🤖' : '') : ''; };
   const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr ' + chxCls(id) : ''} ${isOn(id) ? '' : 'off'}" data-mv="${esc(id)}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
@@ -140,7 +140,7 @@
       <p class="tiny">仅供娱乐，请理性游戏</p>`;
     { // 我的人物：会动，点一下开选人画面
       const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
-      if (cb) { const lv = chxLive(cb.querySelector('canvas'), me.ch); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: me.ch, alive: () => cb.isConnected, ok: k => { me.ch = k; store.set('pg.ch', k); lv.set(k); ln(); } }); }; }
+      if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
     }
     const name = () => {
       if (acct) return acct.name;
@@ -210,6 +210,7 @@
   }
   // 📊 每个人的数据表
   async function statsPage() {
+    if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
     ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
     const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
@@ -224,7 +225,7 @@
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
       <p class="hint st-intro">每玩完一局自动记：玩了几局、拿第一几次、前三几次。不用登录（按手机记）；登录了换手机也跟着你。点一个人看他每个游戏。</p>
-      <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
+      <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
       ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
         <div class="st-row st-head"><span>#</span><span>谁</span><span>局</span><span>🥇</span><span>胜率</span><span>分</span></div>
         ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
@@ -283,7 +284,7 @@
     history.replaceState(null, '', location.pathname + '?room=' + c);
     netMsg = '';
     applyState(data.state, data.ver);
-    await loadRows();
+    await loadRows(); seenAt = Date.now();
     subscribe();
     if (role === 'host') syncPlayers();
   }
@@ -293,18 +294,30 @@
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
     if (data && c === code) rows = data;
   }
+  // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
+  let seenAt = 0;
+  const rowGone = () => rows.length > 0 && !rows.some(r => r.pid === me.id);
+  async function checkRow() {
+    if (!rowGone()) { seenAt = Date.now(); return true; } // 名单上有我才算「看到过」，两次检查同时跑也不会误会
+    // 房主自己，或者在大厅锁屏太久被自动收走的人：补报名就好，不用赶回首页
+    if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000 && !(S && S.out || []).includes(me.id))) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
+    store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
+  }
   async function refresh() {
     if (!code) return;
     const c = code;
-    const { data } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
-    if (code !== c) return;
+    const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+    if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
     if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
     if (data.ver !== ver && !busy) applyState(data.state, data.ver);
     await loadRows();
+    if (code !== c) return;
+    if (!(await checkRow()) || code !== c) return;
     if (role === 'host') syncPlayers(); else render();
   }
 
   function subscribe() {
+    const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
@@ -315,14 +328,17 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ndg_players', filter: 'code=eq.' + code }, async () => {
         await loadRows();
+        if (!here()) return;
+        if (rowGone()) setTimeout(refresh, 700); // 等一下再问：可能是整间房刚好在关
         if (role === 'host') syncPlayers(); else render();
       })
       .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
+        if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(micMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { netMsg = '网络不稳，重连中…'; render(); }
       });
@@ -469,6 +485,7 @@
       for (let tries = 0; tries < 12; tries++) {
         const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
         if (mutate(next) === false) { if (tries) render(); return false; }
+        { const sk = chxSkins(next.players, next.phase === 'lobby'); for (const p of next.players) if (p.ch || p.bot) p.sk = sk[p.id]; } // 每个人的人物和颜色：分好就跟着房间走，同一个人物自动不同颜色
         S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
         if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
         const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
@@ -495,7 +512,7 @@
       for (const r of rows) {
         const p = st.players.find(x => x.id === r.pid);
         if (p) { if (p.name !== r.name) { p.name = r.name; ch = true; } }
-        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); ch = true; }
+        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
       }
       return ch;
     });
@@ -562,7 +579,7 @@
     async kick(id) {
       if (id === S.hostId) return;
       if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
-      save(st => { st.players = st.players.filter(p => p.id !== id); });
+      save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
     cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
@@ -622,7 +639,7 @@
       history.replaceState(null, '', location.pathname);
       home();
     },
-    setChar(ch) { if (!CHARS.includes(ch) && !CHARM.includes(ch)) return; me.ch = ch; store.set('pg.ch', ch); if (S) save(st => { const p = st.players.find(x => x.id === me.id); if (!p || p.ch === ch) return false; p.ch = ch; }); },
+    setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
     takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
     requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && Date.now() - st.hostReq.at < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
@@ -648,7 +665,7 @@
   };
 
   const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
-  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && p.ch !== me.ch) lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
+  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && (p.ch !== me.ch || (p.cw == null ? null : p.cw) !== me.cv)) lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
   setInterval(() => { // 抢房主倒数
     if (!S || !S.hostReq) return;
     const r = S.hostReq, left = Math.max(0, Math.ceil((10000 - (Date.now() - r.at)) / 1000));
@@ -8815,6 +8832,7 @@
   };
 
   // ═══ MAIN ═══
+  if (!chxKey[me.ch]) { me.ch = chxOf(me.ch).k; store.set('pg.ch', me.ch); } // 存着的人物已经拿掉、也没写在 CHX_OLD：换一个
   // ═════════ 画面总管 ═════════
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
@@ -8890,7 +8908,7 @@
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
-  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.ch, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: k => { lobby.setChar(k); render('ov'); } }); }
+  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); }
 
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军

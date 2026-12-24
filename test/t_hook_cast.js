@@ -1,0 +1,19 @@
+// 🎨 勾勾乐 + 换颜色的人物：两个人选同一个人物，头像、场上的人、最后一击、成绩卡都要分得出是谁（图在 shots/hcast_*.png）
+const { boot, client, sleep, done } = require('./lib');
+const until = async (f, ms = 20000) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(50); } return v; };
+let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
+(async () => { await boot({ lat: 40 }); const h = await client('Jia'), code = await h.ev(() => window.__party.state().code), a = await client('小明', { room: code }), cs = [h, a]; await until(async () => (await h.ev(() => window.__party.state().players.length)) === 2);
+  await h.ev(() => window.__party.lobby.toLobby()); await until(async () => (await h.ev(() => window.__party.state().phase)) === 'lobby');
+  await h.ev(() => window.__party.save(st => { st.game = 'hook'; st.players = st.players.filter(x => !x.bot); st.opts.hook = { mode: 'ffa', map: 'plaza', pure: true, fill: false }; })); await sleep(500); for (const c of cs) { await c.ev(() => window.__party.lobby.setChar('🦊')); await sleep(700); }
+  for (const c of cs) await c.ev(() => { const G = window.__party.x('GOU'); G.SLOW = 1e9; G.R_TIME = 600; }); await h.ev(() => window.__party.lobby.start());
+  for (const c of cs) { await until(() => c.has('[data-gouhero="tie"]')); await c.ev(() => window.__party.x('gouPickHero')('tie')); }
+  const live = await until(async () => { for (const c of cs) if (!(await c.ev(() => window.__party.x('gouLive() && !!gou.r3')))) return 0; return 1; }, 40000); say('match starts in 3D', !!live);
+  const ids = await h.ev(() => window.__party.state().g.ids), sk = await h.ev(() => window.__party.state().players.map(p => p.sk)); say('same character, two colours', sk[0] !== sk[1] && sk.every(k => /^fox/.test(k)), sk.join());
+  for (const c of cs) { const f = await until(() => c.ev(ids => { const F = window.__party.x('gouFace'), q = ids.map(F); return q.every(Boolean) && q.map(x => x.src); }, ids), 8000); say('head icons differ', !!f && f[0] !== f[1], f ? f.map(s => s.length).join() : 'none'); }
+  await h.shot('hcast_play');
+  const me = await h.ev(() => window.__party.me.id), foe = ids.find(i => i !== me); await h.ev(w => window.__party.save(st => { st.g.wins = { [w]: 2 }; }), me); await until(async () => ((await a.ev(() => window.__party.state().g.wins)) || {})[me] === 2);
+  for (const c of cs) await c.ev(() => { window.__party.x('gou').me.inv = 0; }); await h.ev(to => { const x = window.__party.x, m = x('gou').me, o = x('gouOf')(to); if (o) o.inv = 0; x('gouHitSend')(to, window.__party.me.id, 'h', 200, 30, 0); }, foe);
+  say('final kick plays', !!(await until(() => h.ev(() => { const k = window.__party.x('gou').kof; return !!k && k.t > 1.55; }), 8000))); await h.shot('hcast_kick'); await until(() => h.ev(() => { const k = window.__party.x('gou').kof; return !k || k.t > 2.6; }), 5000); await h.shot('hcast_end');
+  await until(() => h.ev(() => { const e = document.querySelector('.endcard'); return e && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity === 1; }), 8000); await sleep(700); await h.shot('hcast_card');
+  const av = await h.ev(() => [...document.querySelectorAll('.gr-row .av')].map(e => { const i = e.querySelector('img'); return [e.className, getComputedStyle(e).backgroundImage, getComputedStyle(e, '::before').backgroundImage, i ? i.src : ''].join('|'); })); say('result card: two different heads', av.length === 2 && av[0] !== av[1], av.map(s => s.length).join());
+  const er = await done(cs); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', JSON.stringify(er)); process.exit(bad ? 1 : 0); })().catch(e => { console.error('failed', String(e.stack || e).slice(0, 800)); process.exit(1); });
