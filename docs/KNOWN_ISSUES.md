@@ -381,3 +381,28 @@
 - `state.out`：房主请出去的人的 id（最多 30 个），`lobby.kick` 写进去，重新进来时 `syncPlayers` 拿掉。大厅自动收人不写。
 - **Do not:** 不要把「问不到」当成「没有」；不要在别的地方删 `ndg_players` 又不写 `state.out`，那个人醒来会自己跑回大厅。
 - 测试：`node test/t_drop.js`、`node test/t_hall.js`。
+
+## 🪝 勾勾乐单挑赛 / 掉线 / 省电（v0.36.0）
+- **草地被盖住**：场地外面那层地（`outside`）跟草地高度只差 3，远看会抢着画。现在 `outside` 先画、`depthWrite: false`。**Do not:** 不要把 `outside` 的 `depthWrite` 打开。
+- **树整片不见**：看不到的树由 `gou3Cull` 重新排，three.js 只记第一格的范围，所以树、草丛的 `frustumCulled` 一定是 `false`。**Do not:** 不要打开；改了就跑 `GPU=1 node test/cull_hook.js`（要 0 点不同）。
+- **单挑赛**：`g.duel`，`g.pairs` = 这一轮的配对，`gouLanes` = 真的有打的几对（轮空不占一格），`gouFoe` 只认同一格的人；换轮的倒数用 `GOU_DU.CD`。
+- **掉线**：自己手机判自己倒下，所以手机睡着的人打不死。`gouAway`：3.5 秒没声音 → 房主写 `g.chk[id]`，醒着的手机自己删掉；再 5 秒没人删 → `gouForfeit`（`g.ff`）。房主自己不见了，id 最小、还在线的人接手。**Do not:** 不要只看 presence，锁屏的手机可能还显示在线。
+- 大乱斗 / 组队也一样：睡着的人这一局出局，下一局回来。
+- 测试：`t_hook_duel.js`、`t_hook_away.js`、`cull_hook.js`、`perf_hook.js`。
+
+## 🎬 勾勾乐最后一击（v0.37.0，src/g_hook_ko.js）
+- 只在 `g.fk` 有东西时演；`gouDie` 存「这个人倒下」的同一次 save 里 `gouFinal` 写进去。谁赢、几分已经存好，动画不影响结果。
+- 全部是「第几秒」的函数，每支手机自己演：谁走了、房主换人、锁屏都不会卡住。中途才进来 / 重新整理的人直接看成绩（`gou.saw`）。
+- 成绩卡什么时候出来只看 `gou.endT`，重画用负的 animation-delay 接上。**Do not:** 不要在别的地方改 `.endcard` 的 animation，会重新淡入或太早出来。
+- 演的时候借走镜头、天空颜色、背上装备的大小，`gouKoEnd` 一定要全部放回去。
+- 测试：`node test/t_hook_ko.js [1-9]`；看图 `GPU=1 node test/ko_strip.js [port|land] [hook|dash] [2d] [map=forest] [vs=0,1]`。
+
+## ❓ 测试偶尔红（v0.37.0，还没查到原因）
+- `t_hook_ko.js 123` 上线前那串里红过一次：开场时有一支手机没有游戏画面（gou 是空的）。之后同样的开场重跑 40 次（其中 21 次手机放慢 5–8 倍）都没再出现。再红的话，测试现在会写出每支手机停在哪里，先看那一行。
+- `t_all.js` 的 noback（回大厅超过 0.45 秒）：旧版新版轮流量过一样快，是电脑忙；movers 两版都偶尔 2–4 秒。量法：房主按回大厅，数第二支手机几毫秒后在大厅。
+- `t_movers.js quick` 的「房主走了，其他人搬完第 2 关」红过一次（v0.38.0 上线前）：时间到还剩 1 件没搬。其他每次都是 48–53 秒搬完，那一版没改搬家的代码，重跑就绿。再出现就看自动搬的人卡在哪一件。
+- `t_chx.js` 的滑一下换人、`t_offline.js` 的开离线：电脑很忙时会红，重跑就绿（滑要在 0.72 秒内；离线是等重新载入）。
+
+## 🧍 12 个角色 + 颜色（v0.38.0）
+- 勾勾乐的小头像要照颜色存（`d.vk || d.id`），只看 `d.id` 的话，两个选同一个人物的人会变一样。测试：`node test/t_hook_cast.js`。
+- 橙色青蛙 3D 的眼皮是绿色：v0.39.0 修好。

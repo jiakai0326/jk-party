@@ -210,6 +210,7 @@
   }
   // 📊 每个人的数据表
   async function statsPage() {
+    if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
     ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
     const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
@@ -224,7 +225,7 @@
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
       <p class="hint st-intro">每玩完一局自动记：玩了几局、拿第一几次、前三几次。不用登录（按手机记）；登录了换手机也跟着你。点一个人看他每个游戏。</p>
-      <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
+      <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
       ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
         <div class="st-row st-head"><span>#</span><span>谁</span><span>局</span><span>🥇</span><span>胜率</span><span>分</span></div>
         ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
