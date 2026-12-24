@@ -35,10 +35,11 @@
     plaza: { n: '草地广场', e: '🌳', rocks: [[400, 330, 56], [1000, 330, 56], [700, 550, 74], [400, 770, 56], [1000, 770, 56]], bush: [[250, 550, 62], [1150, 550, 62], [700, 250, 56], [700, 850, 56]], th: { s: ['#4f9d4a', '#5aa953'], path: '#c9a774', plaza: '#b8b0a0', rock: 0x8a94a3, out: 0x1c3a26 } },
     forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020 } },
     canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c } },
-    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
+    my: { n: '老街 Kampung', e: '🏮', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
-  const GOU_MK = ['plaza', 'forest', 'canyon', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
+  GOU_MAPS.klcc = { n: '吉隆坡 KLCC', e: '🇲🇾', my: 2, kl: 1, rocks: GOU_MAPS.my.rocks, bush: GOU_MAPS.my.bush, th: { s: ['#4c8e56', '#55985c'], path: '#b55f4a', plaza: '#a39db0', rock: 0x8a94a3, out: 0x3e7a5c, wall: [0x3a4468, 0xf4efe4] }, gap: 110 }; // 🇲🇾 马来西亚地图 = KLCC（2026-12-25）；布景、地板、彩蛋都在 src/my.js 的 gouKl*；会挡的东西和草丛的位置跟老街一样
+  const GOU_MK = ['plaza', 'forest', 'canyon', 'klcc', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚
   function gouLayout(n) {
@@ -988,7 +989,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.fov = 0; }
     const now = performance.now(), m = gou.me, iAmIn = gouIn(G, me.id) && !m.out, pick = G.ph === 'pick', cam = r3.cam;
     const tL = Math.tan(25 * Math.PI / 180), fov = pick || H >= W ? 50 : 2 * Math.atan(tL * H / W) * 180 / Math.PI; if (r3.fov !== fov) { r3.fov = cam.fov = fov; cam.updateProjectionMatrix(); } // 打的时候长边永远 50 度，横竖一样
-    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
+    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); if (GM.kl) gouKlPick(cam, ld); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
     else { // 斜斜往下看，跟着自己。距离照「看到的地面 = GOU_VIEW」算，横屏竖屏一样大
       const pit = 58 * Math.PI / 180, sp = Math.sin(pit), rr = Math.max(W, H) / Math.min(W, H), d = clamp(Math.sqrt(GOU_VIEW * sp * rr / 4) / tL, 700, 2000), up = H > W, vL = 2 * d * tL / (up ? sp : 1), vS = 2 * d * tL / rr / (up ? 1 : sp);
       gouCam(G, W, H, vL, vS, dt);
@@ -1008,7 +1009,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const hk = gouHero(G, id), tm = G.team ? G.team[id] : null; if (!o || o.hk !== hk || o.team !== tm) { if (!mine) { const fr = r3.renderer.info.render.frame; if (r3.mkF === fr) return; r3.mkF = fr; } if (o) gou3HeroOff(o); o = r3.pl[id] = gou3Hero(id, hk, tm); o.on = true; if (pick) o.c.set('cheer', { once: true, then: 'aim' }); }
       shown.add(id); gou3Show(o, true); const c = o.c; o.ring.visible = true; c.lod(mine || (r3.q < 1 && far.indexOf(id) < 2) ? 0 : 1); c.meshes.line.visible = mine || r3.q < 2;
       if (pick) { // 自己站在前面慢慢转，前面后面的装备都看得到
-        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
+        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (GM.kl) gouKlPick(0, 0, o.g, c.g); if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
       }
       o.g.position.set(p.x, 0, p.y);
       const mv = o.lx == null || dt <= 0 ? 0 : Math.hypot(p.x - o.lx, p.y - o.ly) / dt; o.lx = p.x; o.ly = p.y; o.wk += (Math.min(400, mv) - o.wk) * Math.min(1, dt * 12);
