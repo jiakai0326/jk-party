@@ -339,6 +339,7 @@
   function subscribe() {
     const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
+    { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
         if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
