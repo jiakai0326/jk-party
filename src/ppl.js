@@ -52,11 +52,21 @@
   // 会一直画的小东西（车身、箱子、头像格、字）：照现在的大小画一次存起来，key 一样就只是搬图。(x, y) = 基准点；l t r b = 往左、上、右、下多大。draw(g) 里 (0,0) 就是基准点
   // 里面有头像、图还没载好（bgkMiss 变了）就这一格照画、不存。大小会慢慢变的东西先用 pplQ 把大小分级，不然每一格都重画
   const pplBk = new Map(); let pplBkPx = 0; const pplQ = v => Math.pow(1.05, Math.round(Math.log(v) / Math.log(1.05)));
+  function pplGet(key, z, l, t, r, b, draw) {
+    const k = key + '|' + z.toFixed(3); let c = pplBk.get(k); pplUse = performance.now();
+    if (c) { if (pplUse - c.at > 1000) { c.at = pplUse; pplBk.delete(k); pplBk.set(k, c); } return c; }
+    c = { c: chxCv(Math.ceil((l + r) * z) + 2, Math.ceil((t + b) * z) + 2), x: Math.round(l * z) + 1, y: Math.round(t * z) + 1, at: pplUse }; const g = c.c.getContext('2d'), n = bgkMiss.n; g.setTransform(z, 0, 0, z, c.x, c.y); g.lineJoin = g.lineCap = 'round'; draw(g);
+    if (bgkMiss.n === n) { pplBk.set(k, c); pplBkPx += c.c.width * c.c.height; pplLive(); for (const [q, v] of pplBk) { if (pplBkPx < 5e6) break; if (q === k) continue; pplBkPx -= v.c.width * v.c.height; v.c.width = v.c.height = 1; pplBk.delete(q); } }
+    return c;
+  }
   function pplBake(ctx, key, x, y, l, t, r, b, draw) {
-    const m = ctx.getTransform(), z = m.a, k = key + '|' + z.toFixed(3); let c = pplBk.get(k); pplUse = performance.now();
-    if (c) { if (pplUse - c.at > 1000) { c.at = pplUse; pplBk.delete(k); pplBk.set(k, c); } } else {
-      c = { c: chxCv(Math.ceil((l + r) * z) + 2, Math.ceil((t + b) * z) + 2), x: Math.round(l * z) + 1, y: Math.round(t * z) + 1, at: pplUse }; const g = c.c.getContext('2d'), n = bgkMiss.n; g.setTransform(z, 0, 0, z, c.x, c.y); g.lineJoin = 'round'; draw(g);
-      if (bgkMiss.n === n) { pplBk.set(k, c); pplBkPx += c.c.width * c.c.height; pplLive(); for (const [q, v] of pplBk) { if (pplBkPx < 5e6) break; if (q === k) continue; pplBkPx -= v.c.width * v.c.height; v.c.width = v.c.height = 1; pplBk.delete(q); } }
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(z * x + m.e) - c.x, Math.round(z * y + m.f) - c.y); ctx.setTransform(m);
+    const m = ctx.getTransform(), c = pplGet(key, m.a, l, t, r, b, draw); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(m.a * x + m.e) - c.x, Math.round(m.a * y + m.f) - c.y); ctx.setTransform(m);
+  }
+  // 只有头（跟 bgkHead 一样的参数）：照现在的大小存一张，没有歪、没有压扁就一格对一格搬
+  function pplHead(ctx, id, x, y, H, o = {}) {
+    const m = ctx.getTransform(), z = Math.hypot(m.a, m.b), S = pplQ(H * z), d = chxOf(id), dir = o.dir === -1 ? -1 : 1, c = pplGet('hd' + d.vk + (o.mood || 'ok') + dir + (o.yaw == null ? '' : o.yaw) + '|' + S.toFixed(1), 1, S * 0.95, S * 1.7, S * 0.95, S * 0.35, g => bgkHead(g, id, 0, 0, S, { mood: o.mood, yaw: o.yaw, dir }));
+    const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f, rot = (o.rot || 0) + (m.b ? Math.atan2(m.b, m.a) : 0), sx = o.sx || 1, sy = o.sy || 1;
+    if (Math.abs(rot) < 0.03 && Math.abs(sx - 1) < 0.03 && Math.abs(sy - 1) < 0.03) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(X) - c.x, Math.round(Y) - c.y); }
+    else { const a = Math.cos(rot), q = Math.sin(rot), u = S / 2, a0 = m.a / z, q0 = m.b / z; ctx.setTransform(a * sx, q * sx, -q * sy, a * sy, X + q0 * u, Y - a0 * u); ctx.drawImage(c.c, -c.x, u - c.y); }
+    ctx.setTransform(m);
   }
