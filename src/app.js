@@ -775,6 +775,11 @@
       die() { tone(420, 0.45, { to: 55, type: 'sawtooth', v: 0.13 }); },
       whoosh(at = 0) { noise(0.32, { f: 500, to: 2600, v: 0.13, q: 0.6, at }); },
       rope() { tone(300, 0.07, { to: 620, v: 0.08, type: 'triangle' }); },
+      // 🪝 勾勾乐每一下的声音（v = 多大声：自己的 1，旁边别人的小声）：短、干净，跟画面同一格出
+      gThrow(v = 1) { noise(0.11, { f: 900, to: 3400, v: 0.13 * v, q: 0.7 }); tone(560, 0.07, { to: 240, v: 0.07 * v, type: 'triangle' }); }, // 甩出去
+      gCatch(v = 1) { tone(1650, 0.045, { type: 'triangle', v: 0.16 * v, a: 0.002 }); noise(0.04, { f: 3800, v: 0.14 * v, q: 0.8 }); tone(170, 0.15, { to: 62, v: 0.34 * v }); tone(300, 0.1, { to: 640, v: 0.08 * v, type: 'triangle', at: 0.04 }); }, // 扣住：金属一声 + 闷的一下 + 绳子绷紧
+      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
+      gLand(v = 1) { tone(110, 0.09, { to: 55, v: 0.16 * v }); noise(0.05, { f: 420, type: 'lowpass', v: 0.12 * v }); }, // 被拉到面前停住
       clack(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(2000 + R(400), 0.03, { type: 'triangle', v: 0.04 + 0.16 * v, a: 0.002 }); noise(0.022, { f: 4200, v: 0.03 + 0.2 * v, q: 0.8 }); }, // 🎱 球碰球
       cush(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(150, 0.09, { to: 70, v: 0.04 + 0.16 * v }); noise(0.05, { f: 520, type: 'lowpass', v: 0.03 + 0.1 * v }); }, // 🎱 吃库
       pocket() { tone(210, 0.16, { to: 80, v: 0.2 }); noise(0.2, { f: 320, type: 'lowpass', v: 0.3, to: 120 }); tone(120, 0.1, { v: 0.12, at: 0.12, to: 60 }); }, // 🎱 进袋

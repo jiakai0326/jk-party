@@ -351,12 +351,12 @@
     const ms = b.done(o => o.k || (o.x < 0 ? 'w' : o.x > W ? 'e' : o.x < 500 ? 'a' : o.x < 900 ? 'b' : 'c'), mat); ms.forEach(m => { m.frustumCulled = false; scene.add(m); }); // 每条直的一次画完，照上下排好：只画镜头看得到的那一段（gouMyCull）
     // 草丛
     const bb = myB({ pad: 500 }), at = []; let n = 0; const ord = GM.bush.map((q, i) => i).sort((a, b) => GM.bush[a][1] - GM.bush[b][1]); ord.forEach(i => { const [x, z] = GM.bush[i], t0 = bb.tris(); gouMyPut(bb, MYH_BUSH[i], i, x, z, 1); at[i] = [n, (bb.tris() - t0) * 3]; n += (bb.tris() - t0) * 3; });
-    const fade = mat.clone(); fade.transparent = true; fade.blending = T3.NormalBlending; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0], bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm);
-    bm.frustumCulled = false; const bushes = { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at, // 看得到的那几丛一次画完；自己躲的那丛半透明，分开画
+    const fade = mat.clone(); fade.transparent = true; fade.blending = T3.NormalBlending; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0] || new T3.Mesh(new T3.BufferGeometry(), [mat, fade]) /* 单挑赛借这个样子：没有草丛，空的一块、不画 */, bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm);
+    bm.frustumCulled = false; if (!n) bm.visible = false; const bushes = !n ? { hid: -1, lo: 0, hi: 0, on: false, mesh: bm, ord, at, put() {}, show() {} } : { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at, // 看得到的那几丛一次画完；自己躲的那丛半透明，分开画
       put(mb, lo, hi) { if (mb === this.hid && lo === this.lo && hi === this.hi) return; this.hid = mb; this.lo = lo; this.hi = hi; bg.clearGroups(); const [a, c] = mb < 0 ? [hi, 0] : at[mb]; if (!c || a < lo || a >= hi) return void bg.addGroup(lo, hi - lo, 0); if (a > lo) bg.addGroup(lo, a - lo, 0); if (a + c < hi) bg.addGroup(a + c, hi - a - c, 0); bg.addGroup(a, c, 1); },
       show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
     // 会动的三样：桌上的猫、晒的衣服、雨（平时不动、不看到就不画）
-    const one = (x, y, z, ry, s, f) => { const q = myB({ pad: 500 }); q.obj(0, 0, ry, 0, s); f(q); const m = q.done(0, mat)[0]; m.position.set(x, y, z); scene.add(m); return m; }, ck = GM.rocks[1], cat = one(ck[0] - 6, 33, ck[1] - 6, 0.785, 34, q => MYP.cat(q)), wash = one(cl[0], 0, cl[1], -HP, S, q => MYP.clothes(q));
+    const one = (x, y, z, ry, s, f) => { const q = myB({ pad: 500 }); q.obj(0, 0, ry, 0, s); f(q); const m = q.done(0, mat)[0]; m.position.set(x, y, z); scene.add(m); return m; }, ck = GM.rocks[1], cat = ck ? one(ck[0] - 6, 33, ck[1] - 6, 0.785, 34, q => MYP.cat(q)) : null, wash = one(cl[0], 0, cl[1], -HP, S, q => MYP.clothes(q));
     const rain = myRain({ s: 62, n: 190 }, mat); scene.add(rain); const sky = mySky({ s: 4, city: Math.PI + 0.052, tw: 0.95, sun: Math.PI - 0.06 }, mat); sky.position.set(700, 0, 550); scene.add(sky); // 天空只有选钩子的时候看得到
     return { ms, bushes, cat, wash, rain, sky, ck, catT: 0, duT: 0, tris: b.tris() + bb.tris(), n: ms.length };
   }
@@ -376,7 +376,7 @@
   }
   function gouMyHit(G, h) { // 钩子撞到东西：猫会跳、大榴莲会臭
     if (GM.kl) return gouKlHit(G, h);
-    const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
+    const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return !!k && Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
     if (near(1) && now - M.cat > 1200) { M.cat = now; if (gou.r3) gou.r3.my.catT = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '喵！', '#ffd8a8', 1); sfx.pop(); }
     else if (near(0) && now - M.du > 2500) { M.du = now; const k = GM.rocks[0]; gouPop(k[0], k[1] - 60, '🤢 好臭！', '#d8e86a', 1); let n = 0; for (const id of G.ids) { const p = gouOf(id); if (!p || !gouVis(G, id, p) || Math.hypot(p.x - k[0], p.y - k[1]) > 260) continue; if (n++ < 4) gouPop(p.x, p.y - 46, '🤧', '#fff'); const o = gou.r3 && gou.r3.pl[id]; if (o) o.c.face('hurt', 1.3); } }
   }
