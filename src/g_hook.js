@@ -1012,10 +1012,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
         html: `<div class="cv" id="gouCv">${end}${pk}</div>${inG && !done && !pick ? '<div class="gou-pad"><div class="gou-joy" id="gouJoy"><b id="gouKnob"></b><small>摇杆走路</small></div><div class="gou-btns"><button class="gou-b f" id="gouF"><span>⚡</span><small>按住转 放手闪</small><i class="cdn"></i></button><button class="gou-b c" id="gouC" style="display:none"><span>✨</span><small>净化</small><i class="cdn"></i></button><button class="gou-b p" id="gouP"><span>👊</span><small>打</small><i class="cdn"></i></button><button class="gou-b h" id="gouH"><b class="ub">😋</b><span>🪝</span><small>按住转 放手勾</small><i class="cdn"></i></button></div></div>' : ''}`,
         bind() {
           const s = gouSetup(V), cv = $('#gouCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); }
-          gouRateBind(V); on('gouAgain', lobby.start); on('gouLobby', lobby.toLobby);
+          on('gouAgain', lobby.start); on('gouLobby', lobby.toLobby);
           document.querySelectorAll('[data-gouhero]').forEach(b => (b.onclick = () => gouPickHero(b.dataset.gouhero)));
           document.querySelectorAll('button[data-goupn]').forEach(b => (b.onclick = () => { const id = b.dataset.goupn; sfx.tap(); if (!s.sw || s.sw === id) { s.sw = s.sw === id ? null : id; document.querySelectorAll('button[data-goupn]').forEach(x => x.classList.toggle('sel', x.dataset.goupn === s.sw)); } else { const a = s.sw; s.sw = null; gouSwap(a, id); } })); on('gouRR', () => { s.sw = null; gouReroll(); });
-          const joy = $('#gouJoy');
+          gouRateBind(V); const joy = $('#gouJoy');
           if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), jr = b.width * 0.31, dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, jr / (d || 1)), kn = $('#gouKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 6 ? gouW2(dx / d * Math.min(1, d / jr), dy / d * Math.min(1, d / jr)) : null; }; // 横屏摇杆小一点：推的距离跟着变
             joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} s.joyPid = e.pointerId; joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (s.joyPid === e.pointerId) mv(e); }; }
           for (const [sel, k] of [['#gouH', 'h'], ['#gouF', 'f']]) { // 钩子、闪现：按住转方向（拖着可以自己转），放手才出
