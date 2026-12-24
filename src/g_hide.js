@@ -554,9 +554,10 @@
     if (h.r3 && h.r3.world && wkAuto(h.r3.world, h.r3.renderer, h.slow ? 0 : raw) === '2d') hid3Off(); // 太卡：自动降画质，最低还卡才换 2D
     const pose = hidPose(G), P = h.r3 ? hid3Draw(G, dt, pose, W, H) : hid2Draw(ctx, G, pose, W, H); for (const p of h.pops) p.t += dt; h.pops = h.pops.filter(p => p.t < 0.6); if (P) hidOverlay(ctx, G, pose, P, W, H);
   }
+  const HID_F = {}; // 字体的写法和字宽记起来，不用每一格重算
   function hidOverlay(ctx, G, pose, P, W, H) {
     const h = hid, now = performance.now(), seek = hidIsSeek(G, me.id), rev = G.ph === 'rev', blind = seek && G.ph === 'hide' && h.inG; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const lab = (s, x, y, f, c, bg) => { ctx.font = `800 ${f}px sans-serif`; const w = ctx.measureText(s).width + f * 0.9, r = f * 0.75; if (bg) { x = clamp(x, w / 2 + 4, W - w / 2 - 4); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - r, w, r * 2, r) : ctx.rect(x - w / 2, y - r, w, r * 2); ctx.fill(); } else { ctx.strokeStyle = 'rgba(42,27,61,.85)'; ctx.lineWidth = f * 0.24; ctx.strokeText(s, x, y); } ctx.fillStyle = c; ctx.fillText(s, x, y + 0.5); };
+    const lab = (s, x, y, f, c, bg) => { f = Math.round(f); ctx.font = HID_F[f] || (HID_F[f] = `800 ${f}px sans-serif`); const r = f * 0.75, fw = h.lw || (h.lw = {}), w0 = fw[s] || (fw[s] = ctx.measureText(s).width / f), w = w0 * f + f * 0.9; if (bg) { x = clamp(x, w / 2 + 4, W - w / 2 - 4); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - r, w, r * 2, r) : ctx.rect(x - w / 2, y - r, w, r * 2); ctx.fill(); } else { ctx.strokeStyle = 'rgba(42,27,61,.85)'; ctx.lineWidth = f * 0.24; ctx.strokeText(s, x, y); } ctx.fillStyle = c; ctx.fillText(s, x, y + 0.5); };
     if (seek && G.ph === 'seek') for (const q of h.zones) { const a = h.t - q.t; if (a > 6) continue; const al = clamp(Math.min(a * 3, (6 - a) / 1.2), 0, 1); ctx.beginPath(); let ok = 1; for (let i = 0; i <= 28; i++) { const t = i / 28 * 6.283, p = P(q.x + Math.cos(t) * HID.SCAN_Z, 0.05, q.z + Math.sin(t) * HID.SCAN_Z); if (p.z > 1) { ok = 0; break; } i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } if (!ok) continue; ctx.fillStyle = `rgba(255,196,64,${0.2 * al})`; ctx.fill(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now / 40; ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,226,140,${0.9 * al})`; ctx.stroke(); ctx.setLineDash([]); }
     if (!blind) for (const id of G.ids) { // 名字：抓的人大家看得到；躲的人还没变之前只有躲的人看得到；变了 → 只有自己看得到一个小箭头
       const b = pose.b[id]; if (!b) continue; const sk = hidIsSeek(G, id), T = b.p >= 0 ? hidSize(h.M.props[b.p].k)[1] : 1.75, p = P(b.x, b.y + T + 0.22, b.z); if (p.z > 1) continue; const f = clamp(p.k || 13, 10, 15);
@@ -597,7 +598,7 @@
   // 同样的形状、同样的位置算法、同样的灯、同样的精细度（跟他站的那一块一样）→ 站定以后画出来一个点都不差。
   const HID_CH = 7;
   // 自己的画质表（2026-12-24 减过：以前一格 20 万个三角形，手机会烫）。地图的墙、树不用最细的、不描边；可以变的东西才描边。d0 d1 = 多近用细 / 中，ol = 描边到几米，max = 东西一共最多几个三角形
-  const HID_Q = { high: { d0: 7.5, d1: 14, ol: 13, max: 34000 }, medium: { d0: 0, d1: 9, ol: 8, max: 20000 }, low: { d0: 0, d1: 6, ol: 0, max: 14000 } }, hidFix = p => p.k === 'stall'; // 摊子有灯，留在地图里画
+  const HID_Q = { high: { d0: 7.5, d1: 12, ol: 10, max: 28000 }, medium: { d0: 0, d1: 9, ol: 7, max: 17000 }, low: { d0: 0, d1: 6, ol: 0, max: 14000 } }, hidFix = p => p.k === 'stall'; // 摊子有灯，留在地图里画
   function hidRaw(k, v, l) { const r = hid.r3, K = k + '|' + v + '|' + l; return r.raw[K] || (r.raw[K] = wkRaw(k, { seed: v + 1, ...(HID_P[k].o ? HID_P[k].o(v) : {}) }, l)); }
   function hidMat(x, y, z, a, tilt, sy, sx) { const o = hid.r3.o; o.position.set(x, y, z); o.rotation.set(0, a, tilt || 0); o.scale.set(sx || 1, sy || 1, sx || 1); o.updateMatrix(); return o.matrix; }
   function hidBake(L, l) { // L: [{k, v, x, y, z, a}] → [主体, 玻璃] 两份形状
@@ -653,7 +654,7 @@
     const h = hid, r = h.r3, T = THREE, M = h.M; if (!r || !M) return; hid3Drop(); const sc = (r.scene = new T.Scene()), hs = M.kind === 'house', w = M.x1 - M.x0, d = M.z1 - M.z0; Object.assign(r, { ch: {}, gh: {}, raw: {}, K: 1, fn: 0, fr: new T.Frustum(), bx: new T.Box3(), set: new T.Group() }); sc.add(r.set);
     const items = M.props.filter(hidFix).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]), hs ? hidWalls(M) : []);
     r.world = wkMap(sc, r.renderer, hs ? 'house' : 'market', { seed: M.seed % 997, size: Math.max(w, d), beltN: 0.55, items, ground: hs ? { w: 48, d: 44 } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) });
-    const cut = () => { r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 16 : r.world.q === 'medium' ? 9 : 6, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
+    const cut = () => { r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 10 : 5, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
     for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (hidFix(p)) continue; const C = hidCh(p.x, p.z); p.ci = C.L.push(p) - 1; } for (const C of Object.values(r.ch)) { if (!C.L.length) continue; r.set.add(C.G); hidChFill(C); } r.st = r.sno = null; hidStampSet();
     if (!r.foam) r.foam = hidFoam(); const G = hidG(); if (G) for (const id of G.ids) hid3Man(id); // 人先全部做好，打的时候才不会卡
   }
