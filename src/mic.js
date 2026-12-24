@@ -147,10 +147,11 @@
   function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
     if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
+    const outs = Object.keys(mic.out);
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
       const early = c && !c.open && mic.st[pid] !== 'ok' && dc && !c._dc && Date.now() - c._t > 1500; // 打的时候对方还没上线好（刚进房间），现在资料线通了：马上再打一次，只一次
-      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000; // 2026-12-25：线断了 4 秒还没回来（换了网络）→ 不等手机自己判它死（要半分钟，这段时间都经服务器），马上重打；再不通就照 micWait 越等越久
+      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）不重打：他回来线会自己通
       if (c && !early && !lost && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
       if (c) { if (!early) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
@@ -528,7 +529,7 @@
     }
     setTimeout(micAfter, 400);
   }
-  window.addEventListener('online', () => { if (mic.on) setTimeout(() => { try { p2pDial(); } catch {} micRelayNeed(); }, 400); }); // 网络回来（换了 Wi-Fi / 流量）：马上再打，不等 4 秒那一轮
+  window.addEventListener('online', () => { MV.netAt = Date.now(); if (mic.on) setTimeout(() => { try { p2pDial(); } catch {} micRelayNeed(); }, 400); }); // 网络回来（换了 Wi-Fi / 流量）：马上再打，不等 4 秒那一轮
   document.addEventListener('visibilitychange', micWake); window.addEventListener('pageshow', micWake); window.addEventListener('focus', micWake);
 
   // ───── 🎤 直连不上：声音改走服务器（2026-12-22，他说「一直卡 mic」——截图 ⚡没有、0/1 人接通：两台手机的网络互相挡住）─────
