@@ -5,7 +5,14 @@
   const AWAY_S = 15, HOST_S = 12;
   const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
   const awIds = g => (g && (g.ids || g.order || g.p)) || [];
-  const awGone = id => (isBot(id) || id === me.id || online.has(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
+  // 锁屏 / 切去别的 app：手机的线还连着（要等几十秒才真的断），所以以前大家一直等他。现在手机自己先讲一声「我的画面关了」（跟着在线名单走，hid），
+  // 别人就从那一刻开始算他不在；只是看一下讯息几秒就回来的人，时间还没到，什么都不会发生，回来就从零再算。
+  const awHid = {};
+  function awMeta() { const m = micMeta(); return document.hidden ? { ...m, hid: 1 } : m; }
+  function awPres(ps) { for (const k in awHid) if (!ps[k] || !ps[k].some(x => x && x.hid)) delete awHid[k]; for (const k in ps) if (k !== me.id && ps[k].some(x => x && x.hid) && ps[k].every(x => !x || x.hid) && !awHid[k]) awHid[k] = Date.now(); } // 同一个人开两页：有一页还开着就算在
+  const awLive = id => online.has(id) && !awHid[id];
+  document.addEventListener('visibilitychange', () => { if (chan && code) { try { chan.track(awMeta()); } catch {} } });
+  const awGone = id => (isBot(id) || id === me.id || awLive(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
   const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
   const awHere = (ids, off) => ids.filter(id => !off(id));
   function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
@@ -121,17 +128,17 @@
     const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
     if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
     for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
-    for (const p of S.players) if (!isBot(p.id) && (online.has(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    for (const p of S.players) if (!isBot(p.id) && (awLive(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
     const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
     // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
     if (hg > 2 && !document.hidden && online.has(me.id)) {
-      const q = S.players.filter(p => !isBot(p.id) && online.has(p.id)).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
+      const q = S.players.filter(p => !isBot(p.id) && (p.id === me.id || awLive(p.id))).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
       awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${code === HALL ? '等一下自动换人当房主' : `${left} 秒后换 ${pname(q[0])} 当房主`}` : '');
       if (code !== HALL && i >= 0 && hg >= HOST_S + i * 6) { const old = S.hostId; awSeen[old] = now; save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; st.hostWas = { id: (st.hostWas && st.hostWas.by === old && st.hostWas.id) || old, by: me.id }; }).then(ok => { if (ok) { awSeen[old] = 1; fx.toast('房主断线了，先换你当房主'); } }); }
       return;
     }
     // 原本的房主回来了：在大厅才还（玩到一半换房主会卡一下）
-    const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && online.has(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
+    const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && awLive(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
     const f = play && AWAY[S.game], g = S.g; if (!f || !g || g.ph === 'over') { awNote(''); return; }
     const l = awIds(g).map(id => [id, awGone(id)]).filter(x => x[1] > 3).sort((a, b) => b[1] - a[1]);
     const lim = AWAY_FAST[S.game] || AWAY_S;
