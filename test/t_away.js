@@ -32,7 +32,7 @@ const CASES = {
 };
 (async () => {
   await boot({ lat: 40 });
-  const room = async () => { const h = await client('Jia'), code = await h.ev(() => window.__party.state().code); const b = await client('小红', { room: code }), a = await client('小明', { room: code }); await until(async () => (await h.st()).players.length === 3, 8000); return { h, a, b, H: await id(h), A: await id(a), B: await id(b), code }; };
+  const room = async () => { const h = await client('Jia'); h.page.on('pageerror', e => console.log('PAGEERROR', String(e.stack).split('\n').slice(0, 4).join(' | '))); const code = await h.ev(() => window.__party.state().code); const b = await client('小红', { room: code }), a = await client('小明', { room: code }); await until(async () => (await h.st()).players.length === 3, 8000); return { h, a, b, H: await id(h), A: await id(a), B: await id(b), code }; };
   const go = (r, k) => r.h.ev(([k, c, H, A, B]) => window.__party.save(st => {
     st.players = st.players.filter(p => !p.bot); const ids = c.n === 2 ? [A, H] : [H, A, B]; for (let i = 0; i < (c.bots || 0); i++) { const b = 'bot' + k + i; st.players.push({ id: b, name: '电脑 ' + i, chips: 100, bot: true }); ids.push(b); }
     st.game = k; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[k].start(st, ids) || st.g; const g = st.g; new Function('g', 'H', 'A', 'B', c.set)(g, H, A, B);
