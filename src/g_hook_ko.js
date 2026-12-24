@@ -82,17 +82,47 @@
   const GKO_CH = [[0, 1.5, 0.42, 1.25], [0.5, 1.15, 0.34, 1.6], [0.8, 0.1, 0.26, 2.3], [1.1, -0.75, 0.2, 2.75], [1.5, 0.75, 0.24, 2.75], [1.62, 0.95, 0.24, 2.45], [2.1, 1.3, 0.42, 2.45], [3.15, 1.75, 0.62, 2.3]], GKO_LH = [[0, 2.8, 0.5, 0], [0.5, 2.55, 0.5, 0], [0.72, 1.95, 0.55, 0], [0.95, 0.7, 0.62, 0], [1.15, -0.1, 0.95, 0], [1.42, -0.2, 1.42, 0], [1.55, -0.2, 1.28, 0], [1.68, -0.2, 0.8, 0], [1.9, -0.25, 0.58, 0], [3.15, -0.3, 0.5, 0]];
   // 打死的：从比赛的镜头甩下来到旁边（斜斜看）→ 跟着被打飞的人越来越低 → 后面跟勾的一样，但是高一点
   const GKO_CP = [[0.3, 0.15, 0.95, 2.35], [0.6, 0.2, 0.8, 2.3], [0.85, -0.35, 0.36, 2.55], [1.1, -0.75, 0.2, 2.8], [1.5, 0.75, 0.3, 2.8], ...GKO_CH.slice(5)], GKO_LP = [[0.3, -0.25, 0.42, 0], [0.55, -0.22, 0.5, 0], [0.85, -0.15, 0.95, 0], [1.15, -0.2, 1.36, 0], [1.42, -0.25, 1.7, 0], [1.52, -0.22, 1.5, 0], ...GKO_LH.slice(7)];
+  // 镜头和两个人中间有没有东西：照真的镜头路线一格一格量（直的横的手机都算，每支手机算出来才一样）。m = 多留几格空位。回传挡住几次，0 = 全部看得到
+  const GKO_RAY = {};
+  function gouKoRay(hk) { // 整段动画的 [镜头 x y z, 人 x y, 场地换了多少, 镜头还有多少抬高]，用身高算；只算一次
+    if (GKO_RAY[+hk]) return GKO_RAY[+hk]; const L = [], o = { t: 9, D: 0, dk: [0, 0, 0], dv: [0, 0, 0], vx0: 0, vz0: 0, sp: { x: 1, y: 0 } };
+    for (const tall of [true, false]) for (let t = hk ? 0.05 : 0.3; t < (hk ? 3.1 : 2.9); t += t < 2.2 ? 0.05 : 0.2) {
+      const w = hk ? gkoW(t) : gkoWP(t); o.w = w; const S = hk ? gouKoS(w) : gouKoSP(o), e = hk ? 0 : o.ox, q = gouKoLens(hk, w, tall), l = q.l, up = hk ? 0 : 1.5 * (1 - gkoE(0.78, 1.1, w)), dx = l[0] - q.x, dy = l[1] - q.y, dz = -q.z, n = Math.hypot(dx, dy, dz), h = Math.hypot(dx, dz), tv = Math.tan(q.fov * Math.PI / 360), th = tv * (tall ? 0.56 : 2.06);
+      for (const [b, v] of [[S.k, 0], [S.v, 1]]) for (const y of [0.35, 0.8]) { const X = b.x - q.x, Y = b.y + (v && w > 1.1 ? 0.3 : y) - q.y, Z = -q.z, f = (X * dx + Y * dy + Z * dz) / n; if (f > 0 && Math.abs((X * dz - Z * dx) / h) < f * th * 0.95 && Math.abs((Y * h - (X * dx + Z * dz) / h * dy) / n) < f * tv * 0.85) L.push([q.x, q.y, q.z, b.x, Y + q.y, e, up]); } } // 画面外面的不用管
+    return (GKO_RAY[+hk] = L);
+  }
+  function gouKoBox() { // 会挡镜头的方块 [x1, x2, 高, z1, z2]：矮墙、柱子、（老街）店屋和篱笆
+    const W = GOU.W, H = GOU.H, B = [], bx = (x, z, w, d, h) => B.push([x - w / 2, x + w / 2, h, z - d / 2, z + d / 2]), my = GM.my; if (!my) { bx(W / 2, -13, W + 52, 26, 30); bx(W / 2, H + 13, W + 52, 26, 30); bx(-13, H / 2, 26, H, 30); bx(W + 13, H / 2, 26, H, 30); } // 老街的矮墩外面那边没有做，看得穿
+    if (my) { for (const x of [290, 1110]) bx(x, -200, 580, 308, 260); for (const z of [212, 888]) bx(-200, z, 308, 425, 260); for (const z of [100, 300, 780, 980]) bx(W + 52, z, 40, 187, 50); for (const x of [105, 290, 475, 925, 1110, 1295]) bx(x, H + 52, 187, 40, 50); }
+    else { for (let x = 0; x <= W; x += 350) { bx(x, -13, 48, 48, 72); bx(x, H + 13, 48, 48, 72); } for (let z = 275; z < H; z += 275) { bx(-13, z, 48, 48, 72); bx(W + 13, z, 48, 48, 72); } for (const [x, y, r] of GM.rocks) if (r > 60) bx(x, y, 40, 40, 112); } return B;
+  }
+  const gkoRk = (x, y, z, [a, b, r]) => r * 0.64 * (1 + 0.14 * Math.sin((x * 0.21 + y * 0.37 + z * 0.53) * r / (Math.hypot(x, y, z) || 1) + a + b)); // 石头那个方向有多大
+  let gkoHit = 0; // 上一次是哪一条线被挡：先试它，很快就知道不行
+  function gouKoHid(fk, sp, B, m, max) {
+    const hk = !!fk.h, U = GOU_CH, c = Math.cos(sp.A), n = Math.sin(sp.A), R = GM.rocks, my = GM.my; L = gouKoRay(hk), N = L.length, j0 = gkoHit % N; let hit = 0;
+    for (let j = 0; j < N; j++) {
+      const [a, b, d, u, v, e, up] = L[(j + j0) % N], X = hk ? sp.x : fk.x + (sp.x - fk.x) * e, Z = hk ? sp.y : fk.y + (sp.y - fk.y) * e, z = d * sp.q, x0 = X + (a * c - z * n) * U, z0 = Z + (a * n + z * c) * U, y0 = (b + up * (sp.up || 0)) * U, dx = X + u * c * U - x0, dy = v * U - y0, dz = Z + u * n * U - z0, T = 1 - 26 / Math.hypot(dx, dy, dz); let on = 0;
+      for (let i = 0; i < R.length && !on; i++) { const r = R[i][2], rr = (my ? r : r * 1.12) + m, g = rr / ((my ? r * 1.1 : r * 0.85) + m), cy = (my ? r * 0.7 : r * 0.5), px = x0 - R[i][0], py = (y0 - cy) * g, pz = z0 - R[i][1], gy = dy * g, k = clamp(-(px * dx + py * gy + pz * dz) / (dx * dx + gy * gy + dz * dz), 0, T), ex = px + dx * k, ey = py + gy * k, ez = pz + dz * k, D = Math.hypot(ex, ey, ez); if (D < rr && (m || Math.hypot(px, py, pz) > (my ? r : gkoRk(px, py, pz, R[i]) * 1.04)) && (my || m || D < 1 || D < gkoRk(ex, ey, ez, R[i]))) on = 1; } // 石头凹凸跟 g_hook.js 做石头那条一样；镜头刚好在石头 / 墙里面 = 画面看得穿，不算挡
+      for (let i = 0; i < B.length && !on; i++) { const q = B[i]; let s = 0, t = T; for (let a = 0; a < 3 && s < t; a++) { const o = a ? (a > 1 ? y0 : z0) : x0, d = (a ? (a > 1 ? dy : dz) : dx) || 1e-6, p = ((a ? (a > 1 ? -9 : q[3] - m) : q[0] - m) - o) / d, r = ((a ? (a > 1 ? q[2] : q[4]) : q[1]) + m - o) / d; s = Math.max(s, Math.min(p, r)); t = Math.min(t, Math.max(p, r)); } if (s < t && (m || s > 0)) on = 1; }
+      if (on && ++hit >= max) { gkoHit = (j + j0) % N; return hit; }
+    } return hit;
+  }
+  function gouKoPick(fk, L, A, more) { // L = 照分数排好的位置。第一个没被挡就用它（跟以前一样）；挡住才往下找，找不到完全干净的就用挡最少的
+    L.sort((a, b) => a.s - b.s); const B = gouKoBox(), at = i => ({ x: L[i].x, y: L[i].y, q: L[i].q, A, up: L[i].up || 0 }); gkoHit = 0; if (!gouKoHid(fk, at(0), B, 0, 1)) return at(0); if (more) { L.push(...more()); L.sort((a, b) => a.s - b.s); }
+    for (const m of [10, 2]) for (let i = 0; i < L.length; i++) { const sp = at(i); if (!gouKoHid(fk, sp, B, m, 1)) return sp; }
+    let best = null, n = 1e9; for (let i = 0; i < L.length && i < 40; i++) { const sp = at(i), h = gouKoHid(fk, sp, B, 2, n); if (h < n) { n = h; best = sp; } } return best;
+  }
   function gouKoSpot(fk) { // 在哪里演：离原地近、旁边没有石头挡镜头的空地；方向 = 真的勾过去的方向
-    const A = Math.atan2(fk.y - fk.ky, fk.x - fk.kx) || 0; let best = null; const occ = (x, y, q) => { let s = 0; for (const [rx, ry, rr] of GM.rocks) { s += Math.max(0, rr + 150 - Math.hypot(x - rx, y - ry)) * 6; for (const [u, v] of [[1.3, 2.4], [-0.9, 2.6], [2, 1.9], [2.9, 0], [-1.2, 0]]) { const cx = x + (u * Math.cos(A) - v * q * Math.sin(A)) * GOU_CH, cy = y + (u * Math.sin(A) + v * q * Math.cos(A)) * GOU_CH, k = clamp(((rx - x) * (cx - x) + (ry - y) * (cy - y)) / ((cx - x) ** 2 + (cy - y) ** 2), 0, 1); s += Math.max(0, rr + 34 - Math.hypot(x + (cx - x) * k - rx, y + (cy - y) * k - ry)) * 5; } } return s; };
-    for (let x = 300; x <= GOU.W - 300; x += 100) for (let y = 300; y <= GOU.H - 300; y += 100) for (const q of [1, -1]) { const s = occ(x, y, q) + Math.hypot(x - fk.x, y - fk.y) * 0.25; if (!best || s < best.s) best = { s, x, y, q }; }
-    return { x: best.x, y: best.y, q: best.q, A };
+    const A = Math.atan2(fk.y - fk.ky, fk.x - fk.kx) || 0; const L = [], occ = (x, y, q) => { let s = 0; for (const [rx, ry, rr] of GM.rocks) { s += Math.max(0, rr + 150 - Math.hypot(x - rx, y - ry)) * 6; for (const [u, v] of [[1.3, 2.4], [-0.9, 2.6], [2, 1.9], [2.9, 0], [-1.2, 0]]) { const cx = x + (u * Math.cos(A) - v * q * Math.sin(A)) * GOU_CH, cy = y + (u * Math.sin(A) + v * q * Math.cos(A)) * GOU_CH, k = clamp(((rx - x) * (cx - x) + (ry - y) * (cy - y)) / ((cx - x) ** 2 + (cy - y) ** 2), 0, 1); s += Math.max(0, rr + 34 - Math.hypot(x + (cx - x) * k - rx, y + (cy - y) * k - ry)) * 5; } } return s; };
+    const near = (x, y) => { let s = 0; for (const [rx, ry, rr] of GM.rocks) s += Math.max(0, rr + 150 - Math.hypot(x - rx, y - ry)) * 6; return s; }, add = (L, x0, d) => { for (let x = x0; x <= GOU.W - x0; x += d) for (let y = x0; y <= GOU.H - x0; y += d) for (const q of [1, -1]) L.push({ s: (d > 50 ? occ(x, y, q) : near(x, y)) + Math.hypot(x - fk.x, y - fk.y) * 0.25, x, y, q }); return L; };
+    return gouKoPick(fk, add(L, 300, 100), A, () => add([], 175, 50)); // 平常 100 一格；挡住才找细一点
   }
   function gouKoSpotP(fk) { // 打死的：能在原地就在原地；石头挡镜头、太靠边才挪一点。每支手机算出来一样
-    const A = Math.atan2(fk.y - fk.ky, fk.x - fk.kx) || 0, c = Math.cos(A), n = Math.sin(A); let best = null;
+    const A = Math.atan2(fk.y - fk.ky, fk.x - fk.kx) || 0, c = Math.cos(A), n = Math.sin(A), L = [];
     // 镜头一路走过的地方：[场地换了多少, 旁边 u, v]；人和镜头中间有石头就扣分
     const V0 = [[0, 0.32, 2.95], [0, -0.47, 3.3], [0.12, -0.75, 3.45]], V = [[0.36, -0.9, 3.58], [0.77, -0.1, 3.6], [1, 1.02, 3.58], [1, 1.6, 2.9], [1, 2.15, 2.7]], occ = (x, y, q, V) => { let s = 0; for (const [e, u, v] of V) { const X = fk.x + (x - fk.x) * e, Y = fk.y + (y - fk.y) * e, dx = (u * c - v * q * n) * GOU_CH, dy = (u * n + v * q * c) * GOU_CH, dd = dx * dx + dy * dy, cx = X + dx, cy = Y + dy; s += Math.max(0, 40 - cx, cx - GOU.W + 40, 40 - cy, cy - GOU.H + 40) * 3; /* 镜头不要跑出围墙 */ for (const [rx, ry, rr] of GM.rocks) { const k = clamp(((rx - X) * dx + (ry - Y) * dy) / dd, 0, 1); s += Math.max(0, rr + 48 - Math.hypot(X + dx * k - rx, Y + dy * k - ry)) * 5; } } if (V !== V0) for (const [rx, ry, rr] of GM.rocks) s += Math.max(0, rr + 100 - Math.hypot(x - rx, y - ry)) * 6; return s; };
-    for (const q of [1, -1]) for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = fk.x + i * 70, y = fk.y + j * 70, lo = occ(x, y, q, V0), s = occ(x, y, q, V) + lo * 0.4 - (c - n) * q * 60 + (Math.max(0, 260 - x, x - GOU.W + 260) + Math.max(0, 260 - y, y - GOU.H + 260)) * 1.5 + Math.hypot(i, j) * 40; if (!best || s < best.s) best = { s, x, y, q, lo }; }
-    return { x: best.x, y: best.y, q: best.q, A, up: Math.round(clamp(best.lo / 60, 0, 1) * 100) / 100 }; // up = 开头两边都有石头：镜头先留在高一点，从石头上面看
+    for (const q of [1, -1]) for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = fk.x + i * 70, y = fk.y + j * 70; if ((i || j) && (x < 150 || y < 150 || x > GOU.W - 150 || y > GOU.H - 150)) continue; const lo = occ(x, y, q, V0), s = occ(x, y, q, V) + lo * 0.4 - (c - n) * q * 60 + (Math.max(0, 260 - x, x - GOU.W + 260) + Math.max(0, 260 - y, y - GOU.H + 260)) * 1.5 + Math.hypot(i, j) * 40, up = Math.round(clamp(lo / 60, 0, 1) * 100) / 100; L.push({ s, x, y, q, up }); if (up < 1) L.push({ s: s + 45, x, y, q, up: 1 }); }
+    return gouKoPick(fk, L, A); // up = 开头两边都有石头：镜头先留在高一点，从石头上面看
   }
   // ── 特效：开场先做好藏着，那一刻才不会卡；不演的时候全部看不见，不花时间 ──
   function gouKoPre() {
@@ -109,7 +139,7 @@
     const tr = [arc(3.6, 28), arc(1.9, 18)].map(q => add(q, mb({ vertexColors: true, blending: T.AdditiveBlending, side: T.DoubleSide }), 4)); // 脚划过的光
     const im = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const dust = im(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9cbb0, emissive: 0x4a4038 }), 18), rock = im(new T.DodecahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x8b7f78 }), 14), rd = [...Array(18)].map(() => [rnd(), rnd(), rnd(), rnd()]);
-    r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
+    gouKoRay(true); gouKoRay(false); r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
     try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); } catch {} r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
   }
   function gouKoFx(r3, o, X, t) { // t = 停格之后的时间
@@ -150,12 +180,16 @@
     const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     k.S = k.hk ? gouKoS(k.w) : gouKoSP(k); if (gou.r3) { const P = gouKo3(G, k, dt, W, H); ctx.clearRect(0, 0, W, H); gouKoText(ctx, G, k, W, H, P); } else gouKo2(ctx, G, k, W, H);
   }
+  function gouKoLens(hk, w, tall) { // 镜头在哪里、看哪里（身高算）
+    const c = gkoC(w, hk ? GKO_CH : GKO_CP), l = gkoC(w, hk ? GKO_LH : GKO_LP), far = tall ? 1.28 - 0.1 * gkoE(1.7, 2.2, w) : 1.02 + 0.16 * gkoE(1.3, 1.5, w) - 0.22 * gkoE(1.72, 2.15, w), fov = (tall ? 62 : 46) - (hk ? 0 : 7 * gkoE(1.3, 1.44, w) * (1 - gkoE(GKO.HIT, GKO.LAND, w))); if (!tall) l[0] -= 0.85 * gkoE(1.62, 2.05, w);
+    return { l, fov, x: l[0] + (c[0] - l[0]) * far, y: Math.max(0.16, l[1] + (c[1] - l[1]) * far), z: c[2] * far };
+  }
   function gouKo3(G, k, dt, W, H) {
     const r3 = gou.r3, T = r3.T, U = GOU_CH, sp = k.sp, cA = Math.cos(sp.A), sA = Math.sin(sp.A), S = k.S, w = k.w, cam = r3.cam, L = GKO; if (!r3.ko) gouKoPre();
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); cam.aspect = W / H; }
     const hk = k.hk, ox = hk ? sp.x : k.ox, oz = hk ? sp.y : k.oz, wx = (x, z) => ox + (x * cA - z * sA) * U, wz = (x, z) => oz + (x * sA + z * cA) * U;
-    const c = gkoC(w, k.hk ? GKO_CH : GKO_CP), l = gkoC(w, k.hk ? GKO_LH : GKO_LP), tall = H > W, far = tall ? 1.28 - 0.1 * gkoE(1.7, 2.2, w) : 1.02 + 0.16 * gkoE(1.3, 1.5, w) - 0.22 * gkoE(1.72, 2.15, w), fov = (tall ? 62 : 46) - (hk ? 0 : 7 * gkoE(1.3, 1.44, w) * (1 - gkoE(L.HIT, L.LAND, w))), bang = Math.max(0, 1 - (k.t - k.HT) / 0.3) * (k.t > k.HT ? (hk ? 0.05 : 0.08) : 0) + Math.max(0, 1 - (k.t - k.LT) / (hk ? 0.5 : 0.6)) * (k.t > k.LT ? (hk ? 0.13 : 0.2) : 0) + (hk ? 0 : 0.035 * gkoE(0.55, 0.58, w) * (1 - gkoE(0.58, 0.8, w))); if (!tall) l[0] -= 0.85 * gkoE(1.62, 2.05, w); const sx = Math.sin(k.t * 91) * bang, sy = Math.sin(k.t * 77 + 1) * bang;
-    const px = l[0] + (c[0] - l[0]) * far, py = Math.max(0.16, l[1] + (c[1] - l[1]) * far) + (hk ? 0 : 1.5 * sp.up * (1 - gkoE(0.78, 1.1, w))), pz = c[2] * far * sp.q; cam.fov = fov; cam.aspect = W / H; r3.fov = 0; cam.updateProjectionMatrix(); cam.position.set(wx(px + sx, pz), (py + Math.abs(sy) * 0.5) * U, wz(px + sx, pz)); cam.lookAt(wx(l[0] + sx, 0), (l[1] + sy) * U, wz(l[0] + sx, 0));
+    const tall = H > W, q = gouKoLens(hk, w, tall), l = q.l, bang = Math.max(0, 1 - (k.t - k.HT) / 0.3) * (k.t > k.HT ? (hk ? 0.05 : 0.08) : 0) + Math.max(0, 1 - (k.t - k.LT) / (hk ? 0.5 : 0.6)) * (k.t > k.LT ? (hk ? 0.13 : 0.2) : 0) + (hk ? 0 : 0.035 * gkoE(0.55, 0.58, w) * (1 - gkoE(0.58, 0.8, w))); const sx = Math.sin(k.t * 91) * bang, sy = Math.sin(k.t * 77 + 1) * bang;
+    const px = q.x, py = q.y + (hk ? 0 : 1.5 * sp.up * (1 - gkoE(0.78, 1.1, w))), pz = q.z * sp.q; cam.fov = q.fov; cam.aspect = W / H; r3.fov = 0; cam.updateProjectionMatrix(); cam.position.set(wx(px + sx, pz), (py + Math.abs(sy) * 0.5) * U, wz(px + sx, pz)); cam.lookAt(wx(l[0] + sx, 0), (l[1] + sy) * U, wz(l[0] + sx, 0));
     if (!hk && k.t < GKP.SW) gouKoSwing(cam, k, wx(l[0] + sx, 0), (l[1] + sy) * U, wz(l[0] + sx, 0)); else cam.rotateZ((gkoE(1.0, 1.45, w) - gkoE(1.55, 1.85, w)) * -0.13 * sp.q); cam.updateMatrixWorld();
     const soon = !hk && k.t < 0.34, gone = hk ? 1 : gkoE(0.08, 0.34, k.t); r3.myAim.visible = false; r3.aims.forEach(a => (a.visible = false)); if (soon) gouKoSink(r3, gone); else { r3.bushes.show(false, -1); for (const o of Object.values(r3.it)) o.grp.visible = false; if (r3.wg) r3.wg.visible = false; } // 打死的：镜头还没到旁边，草丛先沉下去，不会一下不见
     const mk = id => { let o = r3.pl[id]; if (!o) { o = r3.pl[id] = gou3Hero(id, gouHero(G, id), G.team ? G.team[id] : null); o.on = false; } return o; }, two = [[mk(k.fk.k), S.k, 'gkoK', 0], [mk(k.fk.v), S.v, 'gkoV', 1]];
@@ -203,5 +237,5 @@
     if (k.hk && w < 1.34) { ctx.strokeStyle = '#d6dde3'; ctx.lineWidth = Math.max(3, u * 0.05); ctx.setLineDash([u * 0.08, u * 0.05]); ctx.beginPath(); ctx.moveTo(kx + u * 0.2, ky - u * 0.45); ctx.lineTo(vx, vy - u * 0.45); ctx.stroke(); ctx.setLineDash([]); }
     chx2(ctx, k.fk.v, vx, vy, us, { anim: d > 0.2 ? 'ko' : fly ? 'fall' : 'hit', t: d > 0.2 ? 9 : 0.18, yaw: -Math.PI / 2, rot: d > 0.2 ? 0 : 1.4 * gkoE(1.1, 1.45, w), mood: w > L.HIT ? 'ko' : 'hurt', even: true, team: tm(k.fk.v), shadow: false });
     const air = w > L.LEAP && w < L.FEET, spin = clamp((w - L.LEAP) / 0.48, 0, 1); chx2(ctx, k.fk.k, kx, ky, us, { anim: air ? (w > 1.38 ? 'kick' : 'jump') : w > 2.25 ? 'cheer' : k.hk && w < 0.9 ? 'pull' : !k.hk && w < 0.3 ? 'run' : !k.hk && w < 0.86 ? 'punch' : 'land', t: air && w > 1.38 ? 0.18 : !k.hk && w >= 0.3 && w < 0.86 ? 0.13 : w > 2.25 || w < 0.9 ? w : 0.1, yaw: Math.PI / 2 - (air ? spin * Math.PI * 2 : 0), rot: air ? 0.35 * gkoE(L.HIT, L.LAND, w) - 0.4 * gkoE(1.3, 1.45, w) * (1 - gkoE(L.HIT, L.LAND, w)) : 0, mood: w > 2.25 ? 'happy' : 'angry', even: true, team: tm(k.fk.k), shadow: false });
-    gouKoText(ctx, G, k, W, H, (x, y) => [X(x), Y(y)]);
+    gouKoText(ctx, G, k, W, H, (x, y) => (e0 < 1 ? [vx + (x - S.v.x) * us, vy - (y - S.v.y) * us] : [X(x), Y(y)]));
   }
