@@ -392,8 +392,9 @@
   }
   const mvrRoofless = (h, o) => !h.L.roofs.some(r => mvrIn(r, o.x, o.z));
   function mvrFinish(G, all) { // 过关（或时间到）：算星星、写进房间
-    const h = mvr; if (h.sent) return; h.sent = 1; const lk = h.lvKey, ld = h.it.filter(o => o.st === 4).length, tot = h.it.length, T = Math.round((h.t + h.pen) * 10) / 10, br = h.br, D = h.L.D, r = { t: T, ld, tot, br, s: all ? [1, T <= h.L.gd ? 1 : 0, br <= D.br ? 1 : 0] : [ld / tot >= 0.6 ? 1 : 0, 0, 0], all: all ? 1 : 0, wn: h.wn || 0 }, stat = h.stat;
-    mvrSave(st => { const g = st.g; if (!g || mvrKey(g) !== lk || g.ph !== 'play') return false; g.res = g.res || []; g.res[g.lv] = r; g.ph = 'clear'; g.stat = g.stat || {}; for (const id in stat) { const a = (g.stat[id] = g.stat[id] || {}); for (const k in stat[id]) a[k] = Math.round(((a[k] || 0) + stat[id][k]) * 10) / 10; } });
+    const h = mvr; if (h.sent || performance.now() < (h.rt || 0)) return; h.sent = 1; const lk = h.lvKey, ld = h.it.filter(o => o.st === 4).length, tot = h.it.length, T = Math.round((h.t + h.pen) * 10) / 10, br = h.br, D = h.L.D, r = { t: T, ld, tot, br, s: all ? [1, T <= h.L.gd ? 1 : 0, br <= D.br ? 1 : 0] : [ld / tot >= 0.6 ? 1 : 0, 0, 0], all: all ? 1 : 0, wn: h.wn || 0 }, F = h.fin && h.fin.lk === lk ? h.fin : (h.fin = { lk, r, stat: h.stat }), stat = F.stat; // 重试时用第一次的成绩，不会少一颗星
+    const again = () => { if (mvr === h && h.lvKey === lk) { h.sent = 0; h.rt = performance.now() + 1500; } }; // 没存进去（网络断了一下）：1.5 秒后再存，一直到存进去或换关
+    mvrSave(st => { const g = st.g; if (!g || mvrKey(g) !== lk || g.ph !== 'play') return false; g.res = g.res || []; g.res[g.lv] = F.r; g.ph = 'clear'; g.stat = g.stat || {}; for (const id in stat) { const a = (g.stat[id] = g.stat[id] || {}); for (const k in stat[id]) a[k] = Math.round(((a[k] || 0) + stat[id][k]) * 10) / 10; } }).then(ok => { if (ok === false) again(); }, again);
   }
   const mvrStars = r => (r && r.s ? r.s.reduce((a, b) => a + b, 0) : 0);
   function mvrMutNext(st, skip) { // 下一关（skip = 跳过）
@@ -548,6 +549,7 @@
   }
   function mvrBrainBig(h, p, b, it, dt) { // 抬着大东西：照路走自己那一头；有真人一起抬就跟着他
     const K = MVR_K[it.k], n = it.by.length, me2 = p.id, i = h.cl[me2].i, real = h.auto ? [] : it.by.filter(id => !h.p[id].ai), all = h.G.ids.length; if (mvrLock(h, i)) { mvrLetGo(h, me2); return; }
+    if (h.L.mv && h.L.mv.cap && n > K.need && Math.round(K.w) + n > h.L.mv.cap && it.by.filter(id => h.p[id].ai).pop() === me2) { b.no[i] = h.t + 6; mvrLetGo(h, me2); return; } // 多一个人抬，电梯就超重：最后一个电脑放手（网络慢时四个人会同时抓钢琴，以前全部站在电梯口永远等）
     b.cm = b.cm > h.t ? b.cm : 0; const cmd = x => { if (b.cm) { x[0] = clamp(x[0] * 0.35 + b.cx, -1, 1); x[1] *= 0.35; } return x; }; const put = (x, z) => { const q = cmd([x, z]), l = Math.hypot(q[0], q[1]); p.ux = l > 1 ? q[0] / l : q[0]; p.uz = l > 1 ? q[1] / l : q[1]; };
     let uh = 0, hx = 0, hz = 0; if (real.length) { for (const id of real) { hx += h.p[id].ux; hz += h.p[id].uz; } hx /= real.length; hz /= real.length; uh = Math.min(1, Math.hypot(hx, hz)); }
     if (n < K.need && !real.length) { b.w += dt; if (b.w > 0.4 && b.w - dt <= 0.4 && all > n && isBot(me2)) mvrSay(me2, '帮我！', 1); if (all > n && b.w < 6 && h.G.ids.some(id => h.cl[id].i < 0 || !MVR_K[h.it[h.cl[id].i].k].big)) return; } else if (n >= K.need) b.w = 0;

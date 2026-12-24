@@ -33,4 +33,7 @@ for (const lv of quick ? [2] : [2, 6, 8]) { const r = start({ lv, humans: 8, bot
       else { const big = h.it.filter(o => K[o.k].big && o.st < 3), pool = big.length ? big : h.it.filter(o => o.st < 3 && !K[o.k].big && o.st !== 1); let b = null, bd = 99; for (const o of pool) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } if (b) { const w = c.x('mvrWay')(h, p.x, p.z, b.x, b.z), dx = w[0] - p.x, dz = w[1] - p.z, l = Math.hypot(dx, dz) || 1; ux = dx / l; uz = dz / l; const q = c.x('mvrPick')(h, p); if (q && h.it[q.i] === b) c.x('mvrGrab')(); } } }
     h.joy = Math.hypot(ux, uz) > 0.1 ? { x: ux, y: uz } : null; r.net.tick(); t += 1 / 60; }
   if (!r.g().res[lv - 1]) bad = left(h); } say(`真人带路 第 ${lv} 关 + ${bots} 个电脑：搬得完`, !bad, bad); } }
-console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
+(async () => { // 9 搬完那一下存不进去两次：自己再存，成绩不变
+  const r = start({ lv: 1, humans: 2, bots: 0, lat: 100, gap: 90, jit: 20 }), h = r.cs[0].mvr(); run(r, 200, () => h.dn); r.net.fail = 2; const t0 = h.t; let t = 0; while (t < 15 && r.net.truth.g.ph === 'play') { r.net.tick(); t += 1 / 60; await null; await null; }
+  const R = (r.net.truth.g.res || [])[0]; say('搬完时存不进去两次：自己再存到成功，时间不会变长', r.net.failed === 2 && r.net.truth.g.ph === 'clear' && !!R && R.all === 1 && R.t < t0 + 1.5, R ? `${t.toFixed(1)} 秒后存好，成绩 ${R.t}s（搬完 ${t0.toFixed(1)}s）` : '一直没存');
+  console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0); })();

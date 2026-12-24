@@ -28,6 +28,7 @@ function mkClient(net, id) {
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),
     bcast: m => { if (c.off) return; const k = env.POS_T.has(m.t) ? m.t + ':' + (m.id || '') : null, i = k ? c.out.findIndex(q => q.k === k) : -1; if (i >= 0) c.out[i].p = m; else c.out.push({ k, p: m }); },
     save: fn => { if (c.off) return Promise.resolve(false); const next = clone(env.S); if (fn(next) === false) return Promise.resolve(false); env.S = next; env.role = next.hostId === id ? 'host' : 'guest'; net.saves++;
+      if (net.fail > 0) { net.fail--; net.failed = (net.failed || 0) + 1; return new Promise(ok => net.at(net.lat, () => { env.S = clone(net.truth); c.bind(); ok(false); })); } // 存不进去：跟 app.js 一样，拿回服务器的样子，回传 false
       net.at(net.lat, () => { const t2 = clone(net.truth); if (fn(t2) === false) return; net.truth = t2; net.push(); }); return Promise.resolve(true); },
   };
   c.flush = () => { if (!c.out.length) return; const b = c.out.map(q => clone(q.p)); c.out = []; c.outAt = net.now; net.sent += net.clients.length - 1;
