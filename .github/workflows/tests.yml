@@ -1,5 +1,5 @@
 # Release tests on GitHub's free runners (the repo is public), 14 machines at once.
-# NOT ENABLED: this file only works after the owner copies it to .github/workflows/tests.yml on a pushed branch.
+# Results show as notes on the run page (readable without signing in): one GREEN/RED note per part, one error note per failed test with its FAIL lines.
 # Starts by hand (Actions tab -> "release tests" -> Run workflow) or by pushing a branch named ci/<anything>. Never on a normal push.
 # Uses only the fake Supabase in test/ (test/srv.js + test/fake_sb.js). No secrets, read-only token.
 # Needs in the repo: test/run_all.js, test/lane.js, test/release.txt, the lib.js and t_all.js of branch agent/test-speed.
@@ -62,26 +62,17 @@ jobs:
           set -o pipefail
           if [ -n "$ONLY" ]; then
             # hand-picked tests: part 1 runs them, the other parts have nothing to do
-            if [ "${{ matrix.part }}" = "1" ]; then node test/run_all.js --no-slot --lanes 1 $ONLY | tee result.txt; else echo "nothing to do in this part" | tee result.txt; fi
+            if [ "${{ matrix.part }}" = "1" ]; then node test/run_all.js --no-slot --lanes 1 --keep-going $ONLY | tee result.txt; else echo "nothing to do in this part" | tee result.txt; fi
           else
-            node test/run_all.js --no-slot --lanes 1 --skip pc --shard ${{ matrix.part }}/14 | tee result.txt
+            node test/run_all.js --no-slot --lanes 1 --keep-going --skip pc --shard ${{ matrix.part }}/14 | tee result.txt
           fi
       - name: Result in the run summary
         if: always()
         run: |
           echo '### part ${{ matrix.part }}' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -E '^(PASS|FAIL|PASSED ON RERUN|failed once|RESULT|REAL FAILURE|NOT RUN|LEFT OUT)' result.txt >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E '^(PASS|FAIL|PASSED ON RERUN|failed once|    \||RESULT|REAL FAILURE|NOT RUN|LEFT OUT|ABSENT)' result.txt >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-      - name: Show results as notes (readable without signing in)
-        if: always()
-        run: |
-          grep -E '^(PASS|PASSED ON RERUN|failed once|RESULT|NOT RUN)' result.txt | paste -sd'|' | sed 's/|/%0A/g; s/^/::notice title=part ${{ matrix.part }}::/' || true
-          for f in $(find shots/run -name '*.log' 2>/dev/null); do
-            if grep -qE '^FAIL|BAD [1-9]|ERR |Error:|^V .*exit [1-9]' "$f"; then
-              echo "::error title=$(basename $f)::$( (grep -E 'FAIL|BAD|ERR |Error|exit [1-9]' "$f" | head -14; echo ...; tail -5 "$f") | cut -c1-260 | sed 's/%/%25/g' | paste -sd'~' | sed 's/~/%0A/g')"
-            fi
-          done
       - name: Keep the logs and pictures
         if: always()
         uses: actions/upload-artifact@v4
