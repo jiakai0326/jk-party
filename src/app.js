@@ -299,7 +299,7 @@
   async function checkRow() {
     if (!rowGone()) { seenAt = Date.now(); return true; } // 名单上有我才算「看到过」，两次检查同时跑也不会误会
     // 房主自己，或者在大厅锁屏太久被自动收走的人：补报名就好，不用赶回首页
-    if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000)) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
+    if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000 && !(S && S.out || []).includes(me.id))) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
     store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
   }
   async function refresh() {
@@ -510,7 +510,7 @@
       for (const r of rows) {
         const p = st.players.find(x => x.id === r.pid);
         if (p) { if (p.name !== r.name) { p.name = r.name; ch = true; } }
-        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); ch = true; }
+        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
       }
       return ch;
     });
@@ -577,7 +577,7 @@
     async kick(id) {
       if (id === S.hostId) return;
       if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
-      save(st => { st.players = st.players.filter(p => p.id !== id); });
+      save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
     cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
