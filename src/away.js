@@ -102,7 +102,7 @@
     // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
     if (hg > 2 && !document.hidden && online.has(me.id)) {
       const q = S.players.filter(p => !isBot(p.id) && online.has(p.id)).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
-      awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${left} 秒后换 ${pname(q[0])} 当房主` : '');
+      awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${code === HALL ? '等一下自动换人当房主' : `${left} 秒后换 ${pname(q[0])} 当房主`}` : '');
       if (code !== HALL && i >= 0 && hg >= HOST_S + i * 6) { const old = S.hostId; awSeen[old] = now; save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; st.hostWas = { id: (st.hostWas && st.hostWas.by === old && st.hostWas.id) || old, by: me.id }; }).then(ok => { if (ok) { awSeen[old] = 1; fx.toast('房主断线了，先换你当房主'); } }); }
       return;
     }
