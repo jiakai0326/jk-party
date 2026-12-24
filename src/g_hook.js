@@ -649,7 +649,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     return G.ids.slice().sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${id === me.id ? '我' : pname(id).slice(0, 4)}：${W(id)}`).join('　');
   }
   const gouRwName = G => (G.rw == null ? '平手' : G.team ? GOU_TN[+G.rw] + ' 赢' : (G.rw === me.id ? '你' : pname(G.rw)) + ' 赢');
-  const gouFace = id => { const c = gou.pic || (gou.pic = {}), k = chxOf(id).id; if (!c[k]) { const u = chxImg(id, 96); if (!u) return null; c[k] = new Image(); c[k].src = u; } return c[k].complete && c[k].naturalWidth ? c[k] : null; }; // 人物的头像
+  const gouFace = id => { const c = gou.pic || (gou.pic = {}), d = chxOf(id), k = d.vk || d.id; /* 同一个人物、不同颜色 = 不同的头像 */ if (!c[k]) { const u = chxImg(id, 96); if (!u) return null; c[k] = new Image(); c[k].src = u; } return c[k].complete && c[k].naturalWidth ? c[k] : null; }; // 人物的头像
   function gouLead(G) { // 现在领先的人：打倒最多；一样多就看谁赢的局多；还是一样就没有人
     let b = null, bv = 0, tie = false; for (let i = 0; i < G.ids.length; i++) { const id = G.ids[i], k = (G.ko || GOU_NO)[id] || 0; if (!k) continue; const v = k * 100 + ((G.wins || GOU_NO)[G.team ? G.team[id] : id] || 0); if (v > bv) { bv = v; b = id; tie = false; } else if (v === bv) tie = true; } return tie ? null : b;
   }
