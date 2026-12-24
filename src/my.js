@@ -212,7 +212,7 @@
   // 远景：天边的晚霞、云、山、城市和双塔剪影。全部一次画完，跟着原点不动
   function mySky(o = {}, mat) {
     const T3 = THREE, p = [], c = [], I = [], k = o.s || 1, C = h => { const q = new T3.Color(h); return [q.r, q.g, q.b]; }, v = (x, y, z, q) => { p.push(x * k, y * k, z * k); c.push(q[0], q[1], q[2]); return p.length / 3 - 1; }, at = (a, r, y, q) => v(Math.sin(a) * r, y, Math.cos(a) * r, q), quad = (a, b, d, e) => I.push(a, b, d, a, d, e), R = myRnd(9);
-    const S = [[-30, C('#f7c48e')], [8, C('#ffd9a0')], [55, C('#fbbd94')], [120, C('#c9b4cc')], [230, C(o.top || '#7fb0dc')]], n = o.n || 28; // 晚霞：上面刚好变成天空的颜色
+    const S = [[-30, C('#f7c48e')], [8, C('#ffd9a0')], [55, C('#fbbd94')], [120, C('#c9b4cc')], [o.h || 230, C(o.top || '#7fb0dc')]], n = o.n || 28; // 晚霞：上面刚好变成天空的颜色
     for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(at(b, 640, S[j][0], S[j][1]), at(a, 640, S[j][0], S[j][1]), at(a, 640, S[j + 1][0], S[j + 1][1]), at(b, 640, S[j + 1][0], S[j + 1][1])); }
     const fan = (a, r, y, w, h, c0, c1, m = 14) => { const o0 = at(a, r, y, c0), ring = Array.from({ length: m }, (_, i) => { const g = i / m * 6.2832; return at(a + Math.cos(g) * w / r, r, y + Math.sin(g) * h, c1); }); for (let i = 0; i < m; i++) I.push(o0, ring[(i + 1) % m], ring[i]); };
     const sa = o.sun == null ? -0.82 : o.sun; fan(sa, 634, 62, 66, 60, C('#ffe9b4'), C('#fdc698'), 18); fan(sa, 632, 62, 25, 25, C('#fffbe8'), C('#fff0c0'), 18); // 太阳
@@ -221,7 +221,7 @@
     hill(600, 22, 58, '#c9a4b4', '#e8bc9c', 34, 5); 
     const rect = (a, r, w, y0, y1, q, w2 = w) => { const d = w / 2 / r, e = w2 / 2 / r; quad(at(a + d, r, y0, C(q)), at(a - d, r, y0, C(q)), at(a - e, r, y1, C(q)), at(a + e, r, y1, C(q))); }, ta = o.city == null ? 0.35 : o.city, tw = o.tw || 1;
     for (let i = 0; i < 30; i++) { const a = ta + (i - 15) * 0.052 + R() * 0.02, h = 24 + R() * 34 * (1 - Math.abs(i - 15) / 20); rect(a, 590 - (i % 3), 16 + R() * 14, -10, h, i % 2 ? '#b08aa6' : '#a07c9e'); }
-    if (o.kl) { const a = ta + 0.2, q = '#8a6a96'; rect(a, 584, 5, -10, 84, q, 3.4); rect(a, 584, 8, 84, 90, q, 15); rect(a, 584, 15, 90, 96, q, 11); rect(a, 584, 3, 96, 104, q, 1.6); rect(a, 584, 1.2, 104, 124, q, 0.4); rect(a, 583, 13, 89.5, 91.5, '#ffd9a0'); } else {for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); } // 双塔和天桥
+    if (o.kl) { const a = ta + 0.11, q = '#8a6a96'; rect(a, 584, 5, -10, 84, q, 3.4); rect(a, 584, 8, 84, 90, q, 15); rect(a, 584, 15, 90, 96, q, 11); rect(a, 584, 3, 96, 104, q, 1.6); rect(a, 584, 1.2, 104, 124, q, 0.4); rect(a, 583, 13, 89.5, 91.5, '#ffd9a0'); } else {for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); } // 双塔和天桥
     hill(560, 7, 24, '#7fa08a', '#a9b88e', 40, 7);
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setIndex(I); const m = new T3.Mesh(myW(g, p.length / 3), mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'mysky'; return m;
   }
@@ -398,7 +398,7 @@
   // 傍晚的 KLCC 公园：西边（竖屏的上面、横屏的左边，镜头真的看得到的那边）是亮灯的双塔、天桥和尖顶，两边是喷泉湖；
   // 双塔长长的影子横过整个场地、中间是八角星地砖和喷泉；外面一圈红色跑道、椰树、国旗、嘛嘛档、LRT 入口。选钩子的画面朝西拍双塔。
   // 场地大小、会挡的 7 样、8 丛草的位置跟老街一样（公平已经测过）；东西站在深蓝 / 金色的一圈上 = 会挡人挡钩子。全部自己画，没有公司标志。
-  const KLH_ROCK = ['fount', 'tarik', 'kopi2', 'planter', 'satay', 'lrt', 'flag'], KLH_BUSH = MYH_BUSH, KL_PK = [330, 550]; // KL_PK：选钩子的时候英雄站哪里（背后就是双塔）
+  const KLH_ROCK = ['fount', 'tarik', 'kopi2', 'planter', 'satay', 'lrt', 'flag'], KLH_BUSH = MYH_BUSH, KL_PK = [334, 607]; // KL_PK：选钩子的时候英雄站哪里（背后就是双塔）
   Object.assign(MYP, {
     ktower(b, z0) { // 一座塔：两个转 45 度的方柱叠起来 = 八角星，上面一层一层缩进去，圆球 + 尖顶
       const P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]];
@@ -453,7 +453,7 @@
     cir('#f4efe4', 700, 550, 182); cir('#31457a', 700, 550, 174); x.lineJoin = 'miter'; for (const [rr, f, s, lw] of [[158, 'rgba(242,182,50,.3)', '#f6ecd6', 6], [112, 'rgba(120,214,236,.35)', '#f2b632', 5]]) for (const a of [0, 0.7854]) { x.save(); x.translate(700, 550); x.rotate(a); x.fillStyle = f; x.strokeStyle = s; x.lineWidth = lw; const q = rr * 0.7071; x.fillRect(-q, -q, q * 2, q * 2); x.strokeRect(-q, -q, q * 2, q * 2); x.restore(); }
     for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.3927; cir('#f6ecd6', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 11); cir('#f2b632', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 6); } { const g = x.createRadialGradient(700, 550, 50, 700, 550, 112); g.addColorStop(0, 'rgba(150,240,255,.75)'); g.addColorStop(1, 'rgba(150,240,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(700, 550, 112, 0, 7); x.fill(); }
     // 双塔的影子（太阳在西边、塔的后面）：每一层缩进去、圆球、尖顶、中间的天桥和斜撑都有
-    { const L = 101.6, X = y => -128 + y * L, P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]]; x.fillStyle = x.strokeStyle = 'rgba(44,32,92,.25)'; x.beginPath();
+    { const L = 101.6, X = y => -128 + y * L, P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]]; x.fillStyle = x.strokeStyle = 'rgba(44,32,92,.3)'; x.beginPath();
       for (const e of [-1, 1]) { const z = 550 + e * 88; x.moveTo(X(0), z - 41); for (const [r, y] of P) x.lineTo(X(y), z - r * 36); for (const [r, y] of P.slice().reverse()) x.lineTo(X(y), z + r * 36); x.closePath(); x.moveTo(X(9.42) + 8, z); x.arc(X(9.42), z, 8, 0, 7); x.rect(X(9.45), z - 2.2, X(11.2) - X(9.45), 4.4); } x.rect(X(4.3), 550 - 48, X(4.74) - X(4.3), 96); x.fill(); x.lineWidth = 6; for (const e of [-1, 1]) { x.beginPath(); x.moveTo(X(3.0), 550 + e * 47); x.lineTo(X(4.3), 550 + e * 6); x.stroke(); } }
     // 出生圈、东西的影子（往东）、路灯的光
     for (const [a, b] of GOU_SPAWN) { cir('rgba(255,255,255,.14)', a, b, 44); x.strokeStyle = 'rgba(255,246,214,.65)'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 44, 0, 7); x.stroke(); }
@@ -479,7 +479,7 @@
     // 国旗：上面一排、湖边
     for (const x of [180, 430, 970, 1220]) { O(x, -52, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); } for (const z of [20, 420, 680, 1080]) { O(-58, z, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); }
     // 上面：嘛嘛档、椰树、路灯；右边：LRT 入口；下面和右边：大红花篱笆
-    O(250, -310, 0, 0, S); MYP.mamak(b, 1); for (const [x, z] of [[60, -150], [520, -190], [900, -190], [1340, -150], [-80, -70], [-80, H + 70], [W + 230, 150], [W + 230, 950], [1120, -330]]) { O(x, z, 0, 0, S); MYP.palm(b, r); }
+    O(250, -310, 0, 0, S); MYP.mamak(b, 1); for (const [x, z] of [[60, -150], [520, -190], [900, -190], [1340, -150], [-80, -70], [W + 280, 150], [W + 280, 950], [1120, -330]]) { O(x, z, 0, 0, S); MYP.palm(b, r); }
     for (const [x, z] of [[560, -70], [840, -70], [1130, -70]]) { O(x, z, 0, 0, S); MYP.klamp(b); }
     O(W + 190, 550, -HP, 0, S); for (const x of [-1.6, 1.6]) for (const z of [-1, 1]) b.box(0.14, 2.5, 0.14, 0xdfe4ee, { x, z, f: 'FKLR' }); b.box(3.8, 0.16, 2.6, 0x232c48, { y: 2.5, f: 'FKLRT', ct: 0x3a4a78 }); b.face([[-0.9, 2.66, 1.3], [0.9, 2.66, 1.3], [0.9, 3.5, 1.3], [-0.9, 3.5, 1.3]], 0xffffff, { uv: 'ql', e: 0.7, ds: 1 }); b.face([[-1.4, 0.03, 0.9], [1.4, 0.03, 0.9], [1.4, 0.03, -0.9], [-1.4, 0.03, -0.9]], 0x2a2440, { N: [0, 1, 0] }); b.lamp(0, 2.2, 0, 0xfff0c8, 4, 0.8);
     const hg = (x, z, ry) => { O(x, z, ry, 0, S); MYP.hedge(b, 5.2); }; for (const z of [100, 300, 780, 980]) hg(W + 150, z, HP); for (const x of [105, 290, 475, 925, 1110, 1295]) hg(x, H + 138, 0);
@@ -492,7 +492,7 @@
       show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
     // 会动的只有一样：中间喷泉最高的那一柱（一下高一下低）；天空只有选钩子的时候看得到
     let jet = null; const fk = GM.rocks[0]; if (fk) { const q = myB({ pad: 500 }); q.obj(0, 0, 0, 0, MYH_S); q.lathe([[0.17, 0], [0.27, 0.8], [0.13, 1.5], [0, 1.9]], 6, 0xc8f2ff, { e: 0.88, c2: 0xffffff }); jet = q.done(0, mat)[0]; jet.position.set(fk[0], 36, fk[1]); jet.updateMatrix(); scene.add(jet); }
-    const sky = mySky({ s: 4, city: -HP, kl: 1, sun: -HP + 0.11, top: '#6f86cc' }, mat); sky.position.set(700, 0, 550); sky.updateMatrix(); scene.add(sky);
+    const sky = mySky({ s: 4, city: -HP, kl: 1, sun: -HP - 0.08, top: '#6f86cc', h: 360 }, mat); sky.position.set(700, 0, 550); sky.updateMatrix(); scene.add(sky);
     return { ms, bushes, sky, jet, jetT: 0, kl: 1, tris: b.tris() + bb.tris(), n: ms.length };
   }
   function gouKlTick(G, el, dt, pick) { // 每格只做两件小事：天空开关、喷泉那一柱的高度（不生新东西）
@@ -504,9 +504,9 @@
     if (near(0) && now - M.du > 1500) { M.du = now; if (gou.r3 && gou.r3.my) gou.r3.my.jetT = now; gouPop(GM.rocks[0][0], GM.rocks[0][1] - 60, '💦 好凉！', '#bff0ff', 1); sfx.pop(); }
     else if (near(1) && now - M.cat > 2500) { M.cat = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '☕ Teh tarik satu!', '#ffe0a8', 1); sfx.pop(); }
   }
-  function gouKlPick(cam, ld, og, cg) { // 选钩子：英雄站在场地西边，镜头朝西拍，背后是整座双塔
-    if (og) { og.position.set(KL_PK[0], 0, KL_PK[1]); cg.position.copy(og.position); cg.rotation.y += Math.PI / 2; return; }
-    if (ld) { cam.position.set(KL_PK[0] + 300, 104, KL_PK[1] - 76); cam.lookAt(KL_PK[0], 76, KL_PK[1] - 76); } else { cam.position.set(KL_PK[0] + 420, 120, KL_PK[1]); cam.lookAt(KL_PK[0], 62, KL_PK[1]); }
+  function gouKlPick(cam, ld, og, cg) { // 选钩子：镜头从喷泉旁边斜斜朝西拍，英雄站在前面，背后是整座双塔到尖顶；横屏的时候镜头转右一点，英雄和塔在左边（右边是选英雄的卡）
+    if (og) { og.position.set(KL_PK[0], 0, KL_PK[1]); cg.position.copy(og.position); cg.rotation.y += 1.449; return; }
+    cam.position.set(850, 110, 670); if (ld) cam.lookAt(-31, -10, 229); else cam.lookAt(-128, -10, 550); // 镜头高一点：天桥刚好在英雄头上
   }
   function gouKl2(ctx, X, Y, sc) { // 2D：同一张地板 + 每样东西一个简单的样子
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), r * sc, 0, 7); ctx.fill(); };
