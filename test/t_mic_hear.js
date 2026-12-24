@@ -76,7 +76,7 @@ const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundi
   say('B lobby: mic mark on A', /^on/.test(await mark(b, id.a)), await mark(b, id.a));
   say('B lobby: talking pulse', !!(await talkSeen(b, id.a)));
   say('B noticed once', (await b.ev(() => window.__micNotes || 0)) === 1);
-  say('A sees 1 listener', /1 人听到/.test(await until(async () => /听到/.test(await chip(a)) && chip(a), 5000) || ''), await chip(a));
+  { const t1 = Date.now(), ok1 = await until(async () => /1 人听到/.test(await chip(a)), 3000, 50); say('A sees 1 listener', !!ok1, await chip(a) + ' ' + (Date.now() - t1) + 'ms'); } // 等「1 人听到」：B 听到后约 0.2–1 秒才回报（以前等到「0/1 听到」就停，快的机器一定红）
   say('A own mark + live level meter', /^on/.test(await mark(a, id.a)) && !!(await until(() => a.ev(() => +document.getElementById('micBtn').style.getPropertyValue('--lv') > 0), 4000, 80)), await mark(a, id.a));
   await b.shot('hear_lobby');
   // 2. 不讲话：记号留着，不再跳

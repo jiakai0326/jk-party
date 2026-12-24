@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.45.0 — 2026-12-25 07:16
+- 勾勾乐手感：勾中、打中的声音和火花；单挑赛可以选场地；电脑不再卡石头
+- Previous README: `docs/archive/README_2026-12-25_0716.md`
+
+## v0.44.0 — 2026-12-25 06:15
+- 勾勾乐新地图：吉隆坡 KLCC
+- Previous README: `docs/archive/README_2026-12-25_0615.md`
+
+## v0.43.0 — 2026-12-25 05:54
+- 断线和网络更稳；打开就看得到更新了什么
+- Previous README: `docs/archive/README_2026-12-25_0554.md`
+
+## v0.42.0 — 2026-12-25 01:15
+- 新游戏躲猫猫：变成东西混在真的里面，抓的人来戳
+- Previous README: `docs/archive/README_2026-12-25_0115.md`
+
+## v0.41.0 — 2026-12-25 01:00
+- 勾勾乐最后一击：用打的打死那种重做，从打中那一下直接接进动画
+- Previous README: `docs/archive/README_2026-12-25_0100.md`
+
+## v0.40.0 — 2026-12-25 00:30
+- 勾勾乐滑屏幕看别处重做；漂移小车多一条老街甘榜赛道
+- Previous README: `docs/archive/README_2026-12-25_0030.md`
+
 ## v0.39.1 — 2026-12-24 23:29
 - 勾勾乐滑屏幕的方向反过来：手指往右就看右边
 - Previous README: `docs/archive/README_2026-12-24_2329.md`
