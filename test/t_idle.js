@@ -22,11 +22,11 @@ async function pool(kind) {
   // 打到「轮到我、白球不能拖、球都停了」
   const calm = () => X(c, () => { const P = window.__party, t = P.x('tq'), g = P.state().g; return !!(t && g && !t.sim && t.mineN < 0 && t.shown && t.shown.n === g.n && g.ph === 'play' && P.x('tqMine')() && !g.hand && !P.x('tqNeedCall')(g) && !t.rem); });
   let ok = false;
-  for (let i = 0; i < 40 && !ok; i++) {
+  for (let i = 0, games = 1; i < 90 && !ok; i++) {
     await X(c, () => { window.__tqFast = true; window.__tqAuto = true; const t = window.__party.x('tq'); t.fast = true; t.auto = true; });
     const n0 = (await c.st()).g.n; await until(async () => { const s = await c.st(); return s.g.n > n0 || s.g.ph !== 'play' || s.phase !== 'play'; }, 8000, 40);
     await X(c, () => { window.__tqFast = false; window.__tqAuto = false; const t = window.__party.x('tq'); if (t) { t.fast = false; t.auto = false; } });
-    st = await c.st(); if (st.phase !== 'play' || st.g.ph !== 'play') break;
+    st = await c.st(); if (st.phase !== 'play' || st.g.ph !== 'play') { if (++games > 4) break; await X(c, () => window.__party.lobby.toLobby()); await sleep(600); await startGame(c, kind, { lv: 0 }); continue; } // 自动打的手气好，一直没停在要的画面就打完了：再开一场
     ok = !!(await until(calm, 2500, 60));
   }
   say(kind + ': reached "my turn, balls at rest, nothing pulsing"', ok, JSON.stringify({ n: st.g && st.g.n, ph: st.g && st.g.ph }));
