@@ -28,7 +28,7 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   await boot({ lat: 30, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   // 分五段，每段自己开、自己关（电脑忙时一段约 1–3 分钟）：node test/t_hide.js 1 … 5；不写 = 全部
   const part = process.argv[2], want = n => !part || part === String(n), net = []; let s = null, sid, st;
-  const solo = async () => { s = await client('一个人'); sid = await meId(s); s.page.on('request', q => { const d = q.postData() || ''; if (/"t":"hid|"game":"hide"/.test(d)) net.push(d.slice(0, 80)); }); say('solo: starts', await start(s, { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 })); await calm(s); st = await s.st(); net.length = 0; await until(() => X(s, () => !!window.__party.x('hid').r3), 20000); };
+  let began = 0; const solo = async () => { began = 0; s = await client('一个人'); sid = await meId(s); s.page.on('request', q => { const d = q.postData() || ''; if (/"t":"hid|"game":"hide"/.test(d)) net.push(d.slice(0, 80)); if (/"event":"g"/.test(d) && /"phase":"play"/.test(d)) began = 1; }); say('solo: starts', await start(s, { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 })); await calm(s); st = await s.st(); await until(async () => began, 8000); await sleep(300); net.length = 0; /* 「开始」那一条要先送完才开始数（手机忙着搭 3D 的时候会晚一点才送） */ await until(() => X(s, () => !!window.__party.x('hid').r3), 20000); };
   // ═══ 1) 一个人对电脑 ═══
   if (want(1)) { await solo();
   say('solo: 6 people, 3 rounds, both maps, local', st.g.ids.length === 6 && st.g.n === 3 && new Set(st.g.maps).size === 2 && await X(s, () => window.__party.x('hidLocal')()));
