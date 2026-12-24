@@ -3,7 +3,7 @@
   // 房主自己不见了：HOST_S 秒后换下一个在线的人当房主；原本的房主回来、回到大厅时自动还给他。
   // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
   const AWAY_S = 15, HOST_S = 12;
-  const awSeen = {}; let awAt = 0, awBack = 0, awTxt = '';
+  const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
   const awIds = g => (g && (g.ids || g.order || g.p)) || [];
   const awGone = id => (isBot(id) || id === me.id || online.has(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
   const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
@@ -96,6 +96,7 @@
   function awTick() {
     const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
     if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
+    for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
     for (const p of S.players) if (!isBot(p.id) && (online.has(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
     const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
     // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
