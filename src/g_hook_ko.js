@@ -89,15 +89,14 @@
     gou.stop = 0; gou.aim = null; gou.kof = { t0: performance.now(), t: 0, w: 0, hk: !!fk.h, fk, sp: gouKoSpot(fk), snd: 0, S: null };
     if (!CHX_AN.gkoK) { CHX_AN.gkoK = { d: 99, m: 'angry', f: p => gouKoPose(p, 'k') }; CHX_AN.gkoV = { d: 99, m: 'hurt', f: p => gouKoPose(p, 'v') }; } return gou.kof;
   }
-  const gouKoLeft = () => (gou && gou.kof && gou.kof.skip == null ? Math.max(0, GKO.END - (performance.now() - gou.kof.t0) / 1000) : 0);
   function gouKoCard(g) { // 成绩卡：动画演完才出来；重画也不会重头等
-    const e = document.querySelector('#gouCv .endcard'); if (!e) return; const k = gouKoStart(g); if (!k) return; const L = gouKoLeft(); e.style.animationDelay = L.toFixed(2) + 's';
+    const e = document.querySelector('#gouCv .endcard'); if (!e || !gou) return; const k = gouKoStart(g), n = performance.now(); if (!gou.endT) gou.endT = k ? k.t0 + GKO.END * 1000 : n + (gou.saw ? 1600 : 200); const L = (gou.endT - n) / 1000; e.style.animationDelay = L.toFixed(2) + 's'; if (!k) return; // 负数 = 已经出来了，重画就直接停在看得到
     const cv = $('#gouCv'); if (L > 0 && cv) cv.addEventListener('pointerdown', ev => { if (!gou || !gou.kof || gou.kof.skip != null || gou.kof.t < GKO.SKIP) return; ev.preventDefault(); gouKoSkip(); }); // 刚打完手指还在乱按：头 0.9 秒不算
   }
-  function gouKoSkip() { const k = gou && gou.kof; if (!k || k.skip != null) return; k.skip = k.t; const e = document.querySelector('#gouCv .endcard'); if (e) { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'gouEnd .25s both'; } gouKoWin(); }
+  function gouKoSkip() { const k = gou && gou.kof; if (!k || k.skip != null) return; k.skip = k.t; gou.endT = performance.now(); const e = document.querySelector('#gouCv .endcard'); if (e) { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'gouEnd .25s both'; } gouKoWin(); }
   function gouKoWin() { const g = gouG(), k = gou && gou.kof; if (!g || (k && k.won) || !fx.once('gouDone:' + g.seed)) return; if (k) k.won = 1; const won = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id; won ? (sfx.big(), fx.confetti()) : sfx.lose(); }
   function gouKoEnd() { // 收好：藏起特效、人物放回平常的样子
-    const k = gou && gou.kof, r3 = gou && gou.r3; if (!k) return; gou.kof = null; gou.cam = null; if (!r3) return; r3.fov = 0; r3.cam.up.set(0, 1, 0);
+    const k = gou && gou.kof, r3 = gou && gou.r3; if (!k) return; gou.kof = null; if (!r3) return; r3.fov = 0; r3.cam.up.set(0, 1, 0);
     for (const o of Object.values(r3.pl)) { if (!o.kf) continue; o.kf = 0; o.ko = 0; o.an = null; o.c.bones[12].scale.y = 1; o.c.set('idle'); } if (r3.ko) { const F = r3.ko; r3.ko = null; r3.scene.remove(F.g); F.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
   }
   function gouKoFrame(G, now, dt) { // 回传 true = 这一格由它画
@@ -114,7 +113,7 @@
     const r3 = gou.r3, T = r3.T, U = GOU_CH, sp = k.sp, cA = Math.cos(sp.A), sA = Math.sin(sp.A), S = k.S, w = k.w, cam = r3.cam, L = GKO; if (!r3.ko) gouKoPre();
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); cam.aspect = W / H; }
     const wx = (x, z) => sp.x + (x * cA - z * sA) * U, wz = (x, z) => sp.y + (x * sA + z * cA) * U;
-    const c = gkoC(w, k.hk ? GKO_CH : GKO_CP), l = gkoC(w, k.hk ? GKO_LH : GKO_LP), tall = H > W, far = tall ? 1.28 - 0.1 * gkoE(1.7, 2.2, w) : 1.02 - 0.06 * gkoE(1.7, 2.2, w), fov = tall ? 62 : 46, bang = Math.max(0, 1 - (k.t - L.HT) / 0.3) * (k.t > L.HT ? 0.05 : 0) + Math.max(0, 1 - (k.t - L.LT) / 0.5) * (k.t > L.LT ? 0.13 : 0); if (!tall) l[0] -= 0.85 * gkoE(1.62, 2.05, w); const sx = Math.sin(k.t * 91) * bang, sy = Math.sin(k.t * 77 + 1) * bang;
+    const c = gkoC(w, k.hk ? GKO_CH : GKO_CP), l = gkoC(w, k.hk ? GKO_LH : GKO_LP), tall = H > W, far = tall ? 1.28 - 0.1 * gkoE(1.7, 2.2, w) : 1.02 + 0.16 * gkoE(1.3, 1.5, w) - 0.22 * gkoE(1.72, 2.15, w), fov = tall ? 62 : 46, bang = Math.max(0, 1 - (k.t - L.HT) / 0.3) * (k.t > L.HT ? 0.05 : 0) + Math.max(0, 1 - (k.t - L.LT) / 0.5) * (k.t > L.LT ? 0.13 : 0); if (!tall) l[0] -= 0.85 * gkoE(1.62, 2.05, w); const sx = Math.sin(k.t * 91) * bang, sy = Math.sin(k.t * 77 + 1) * bang;
     const px = l[0] + (c[0] - l[0]) * far, py = Math.max(0.16, l[1] + (c[1] - l[1]) * far), pz = c[2] * far * sp.q; cam.fov = fov; cam.aspect = W / H; r3.fov = 0; cam.updateProjectionMatrix(); cam.position.set(wx(px + sx, pz), (py + Math.abs(sy) * 0.5) * U, wz(px + sx, pz)); cam.lookAt(wx(l[0] + sx, 0), (l[1] + sy) * U, wz(l[0] + sx, 0));
     cam.rotateZ((gkoE(1.0, 1.45, w) - gkoE(1.55, 1.85, w)) * -0.13 * sp.q); cam.updateMatrixWorld();
     r3.bushes.show(false, -1); r3.myAim.visible = false; r3.aims.forEach(a => (a.visible = false)); for (const o of Object.values(r3.it)) o.grp.visible = false; if (r3.wg) r3.wg.visible = false;
