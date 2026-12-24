@@ -53,7 +53,7 @@ chxImg(who, px=96, mood='ok')   // data URL, head and shoulders, transparent, ca
 
 **Identity.** Player colour = ring / name tag / portrait border. Team = ring + scarf. Never recolour a character.
 
-**Cost.** One person = 2 draw calls (body with outline, ring with blob shadow) whatever the character. Four levels of detail are picked by the height ON SCREEN in real pixels (`CHX_LV`): close-up, near, play distance (about 1.1k triangles), far (about 300). Nothing to call: `tick` does it, plus fewer animation steps far away and almost none off screen, no shadow for far ones. `o.lod(1)` only sets a ceiling (never the best level). The simpler levels are made in a Web Worker from the moment the lobby shows the portraits; until one is ready the better one is shown. `tick` creates no objects: keep it that way (`test/perf_chx.js` counts bytes per frame). `hd:true` is only for one big close-up (picker, winner stage). Build everybody during loading, not in play.
+**Cost.** One person = 2 draw calls (body with outline, ring with blob shadow) whatever the character. Four levels of detail are picked by the height ON SCREEN in real pixels (`CHX_LV`): close-up, near (about 2k triangles, above 150 px), play distance (about 1.3k, 56-150 px), far (about 300). Nothing to call: `tick` does it, plus fewer animation steps far away and almost none off screen, no shadow for far ones. `o.lod(1)` only sets a ceiling (never the best level). The simpler levels are made in a Web Worker from the moment the lobby shows the portraits; until one is ready the better one is shown. `tick` creates no objects: keep it that way (`test/perf_chx.js` counts bytes per frame). `hd:true` is only for one big close-up (picker, winner stage). Build everybody during loading, not in play.
 
 **Your own big props** (cars, guns, monsters: one vertex-coloured body mesh + one outline mesh): call `chxLodM(body, line)` once and they get four levels by screen size too. For an InstancedMesh give a fixed level: `chxLodM(body, line, 2)`.
 
@@ -158,6 +158,6 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 Take portrait 390x760 and landscape 844x390 screenshots of real play, look at them, and ask: would someone pay for this? Does any part look like a primitive somebody forgot to finish? Look at 1x and 2x pixel density, in daylight and at night, with people at their real size (60-120 px). At least three rounds. State in your report what still looks weak.
 
 ## 6. Quality levels and real-GPU pictures (added 2026-12-23 after review)
-- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 1.1k at play distance, 0.3k far.
+- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 2k above 150 px, 1.3k at play distance, 0.3k far.
 - The world kit provides three quality levels and one shared automatic switch. A game falls back to its 2D view only after "low" is still too slow, and measures with the real, unclamped frame time.
 - Take 3D pictures and fps numbers on the real GPU: `L.boot({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] })`. Logic tests stay on the default renderer.
