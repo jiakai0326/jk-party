@@ -17,6 +17,7 @@
     bay: { sky: 0x8fd3f0, fog: [150, 520], ground: '#dcc88f', sh: '#cdb87c', road: '#5d6068', line: '#f4f1e8', curb: ['#e5484d', '#f4f1e8'], wall: ['#f2efe6', '#2f9bd1'], dirt: '#b99a5b', river: '#3aa7d8', pud: '#58b9e6', hemi: [0xffffff, 0xcab98a, 1.05], sun: [0xfff1d0, 1.1], mov: '🦀', movN: '螃蟹' },
     night: { sky: 0x141231, fog: [70, 320], ground: '#1d1b2e', sh: '#2a2742', road: '#383b52', line: '#ffd76a', curb: ['#ffb53d', '#4a3470'], wall: ['#ff5d8f', '#3ad1c8'], dirt: '#4b4a66', river: '#2bd4c7', pud: '#0b0b12', hemi: [0xb9c4ff, 0x2a2440, 1.0], sun: [0xffc6ec, 0.7], mov: '🛢️', movN: '油桶' },
     lava: { sky: 0x2a1410, fog: [80, 340], ground: '#3a2a26', sh: '#4a3731', road: '#57504d', line: '#ffcf8a', curb: ['#ff8a2b', '#2a2220'], wall: ['#6b5a52', '#ff8a2b'], dirt: '#6a4f3d', river: '#ff6a1f', pud: '#ff7a1a', hemi: [0xffd9c2, 0x3a1c12, 0.95], sun: [0xffb078, 1.0], mov: '🪨', movN: '滚石' },
+    my: { sky: 0x7fb0dc, fogc: 0xf0c49c, fog: [70, 300], ground: '#8fae5a', sh: '#c99a6c', road: '#6a6472', line: '#fff0cf', curb: ['#d8402e', '#fff4dc'], wall: ['#fff2d8', '#2f8f80'], dirt: '#a9764a', river: '#c98f58', pud: '#d79a5a', hemi: [0xdcdcff, 0xc49a78, 1.9], sun: [0xffcf90, 2.3], mov: '🍈', movN: '榴莲' },
   };
   // 赛道：一圈控制点（顺着跑的方向），再照「一圈的几分之几」放东西。cuts = 近路（dirt：沙地 / 泥地，没喷火会慢；不是 dirt = 窄巷，一样快但很窄）
   const KAT_TR = [
@@ -32,6 +33,10 @@
       pts: [[-10, -60], [50, -58], [88, -30], [70, 8], [90, 44], [50, 66], [0, 50], [-40, 66], [-86, 46], [-70, 6], [-92, -30], [-60, -58]],
       pads: [[0.05, -3], [0.235, 3.6], [0.7, 0]], jumps: [0.47], boxes: [0.13, 0.36, 0.74], mov: [[0.155, 4.6, 1.6], [0.64, 4.6, 2], [0.88, 4.2, 2.3]], pud: [[0.56, -3, 2.6], [0.8, 2.5, 2.4]],
       cuts: [{ a: 0.262, b: 0.43, via: [[60, 38]], hw: 3.8, dirt: 1 }] },
+    { n: '老街甘榜', e: '🇲🇾', th: 'my', tip: '近路是甘榜的黄泥路：有 🌶️ 或喷火再冲进去',
+      pts: [[0, -60], [54, -58], [90, -38], [94, 2], [72, 36], [38, 22], [8, -6], [-22, 12], [-8, 50], [-42, 68], [-84, 50], [-94, 8], [-86, -38], [-52, -58]],
+      pads: [[0.03, 3], [0.6, -2.5]], jumps: [0.735], boxes: [0.13, 0.46, 0.8], mov: [[0.215, 4.6, 1.6], [0.665, 4.6, 2]], pud: [[0.3, -2.8, 2.4], [0.86, 3, 2.3]],
+      cuts: [{ a: 0.335, b: 0.545, via: [[24, 44]], hw: 3.8, dirt: 1 }] },
   ];
   let kat = null;
   // 每台手机自己的设定（不跟房间走）：转弯方式、倾斜手机转弯、倾斜灵敏度
@@ -659,7 +664,7 @@
     const T3 = THREE, T = kat.T, th = KAT_TH[T.th]; let renderer;
     try { renderer = new T3.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { kat.no3d = 1; return; }
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    const scene = new T3.Scene(); scene.background = new T3.Color(th.sky); scene.fog = new T3.Fog(th.sky, th.fog[0], th.fog[1]);
+    const scene = new T3.Scene(); scene.background = new T3.Color(th.sky); scene.fog = new T3.Fog(th.fogc || th.sky, th.fog[0], th.fog[1]);
     const cam = new T3.PerspectiveCamera(70, 1, 0.5, 900); scene.add(cam);
     scene.add(new T3.HemisphereLight(th.hemi[0], th.hemi[1], th.hemi[2])); const sun = new T3.DirectionalLight(th.sun[0], th.sun[1]); sun.position.set(-60, 90, 40); scene.add(sun);
     const L = c => new T3.MeshLambertMaterial({ color: c }), LV = () => new T3.MeshLambertMaterial({ vertexColors: true }), DS = T3.DoubleSide, obj = new T3.Object3D();
@@ -707,8 +712,9 @@
         : kat3Merge([[new T3.DodecahedronGeometry(1.35, 0), '#5a4038'], [new T3.DodecahedronGeometry(0.5, 0), '#ff7a1a', [0.9, 0.6, 0.3]], [new T3.DodecahedronGeometry(0.4, 0), '#ff9a3a', [-0.7, -0.8, 0.5]]]);
     const movs = T.mov.map(m => { const o = add(movG, LV(), T.px[m.i], 1, T.pz[m.i]); o.rotation.order = 'YXZ'; face(o, m.i); return o; });
     // 布景：每条赛道不一样（都摆在护栏外面）
+    const my3 = T.th === 'my' ? katMy3(scene, T, inCut, WO) : null; // 🇲🇾 my.js
     let sd = 7 + T.ti * 31; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, spots = (n, minD, maxD) => { const out = []; for (let k = 0; k < n * 12 && out.length < n; k++) { const x = T.box[0] - 40 + rnd() * (T.box[2] - T.box[0] + 80), z = T.box[1] - 40 + rnd() * (T.box[3] - T.box[1] + 80), d = katDist(T, x, z); if (d > T.lim + WO + minD && d < maxD && !inCut(x, z, 3)) out.push([x, z, rnd(), rnd()]); } return out; };
-    if (T.th === 'bay') {
+    if (my3) {} else if (T.th === 'bay') {
       inst(kat3Merge([[new T3.CylinderGeometry(0.22, 0.34, 5.4, 6), '#a9825a', [0, 2.7, 0], [0, 0, 0.08]], ...[0, 1, 2, 3, 4].map(k => [new T3.ConeGeometry(0.75, 3.4, 4), k % 2 ? '#3f9a46' : '#57b35a', [Math.cos(k * 1.257) * 1.5, 5.3, Math.sin(k * 1.257) * 1.5], [Math.sin(k * 1.257) * 1.25, 0, -Math.cos(k * 1.257) * 1.25]])]), LV(), spots(46, 2, 60), (o, [x, z, a, b]) => { o.position.set(x, 0, z); o.rotation.y = a * 6.28; o.scale.setScalar(0.85 + b * 0.6); });
       inst(kat3Merge([[new T3.CylinderGeometry(0.06, 0.06, 2.4, 5), '#f4f1e8', [0, 1.2, 0]], [new T3.ConeGeometry(1.7, 0.8, 8), '#e5484d', [0, 2.6, 0]], [new T3.ConeGeometry(1.72, 0.3, 8), '#f4f1e8', [0, 2.3, 0]]]), LV(), spots(14, 3, 40), (o, [x, z, a]) => { o.position.set(x, 0, z); o.rotation.y = a * 6.28; });
       inst(new T3.DodecahedronGeometry(1, 0), L(0x9a9488), spots(22, 2, 70), (o, [x, z, a, b]) => { o.position.set(x, 0.3, z); o.rotation.set(a * 6, b * 6, 0); o.scale.set(0.8 + b * 1.6, 0.6 + a * 0.9, 0.8 + a * 1.4); });
@@ -725,7 +731,7 @@
       inst(new T3.CircleGeometry(1, 14), new T3.MeshBasicMaterial({ color: 0xff6a1f }), spots(16, 4, 60), (o, [x, z, a, b]) => { o.position.set(x, 0.02, z); o.rotation.x = -Math.PI / 2; o.scale.set(3 + a * 6, 2 + b * 5, 1); });
     }
     let hs = 5 + T.ti; const hr = () => (hs = (hs * 16807) % 2147483647) / 2147483647, hills = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283 + hr() * 0.3, d = 330 + hr() * 120; return [Math.cos(a) * d, Math.sin(a) * d, 40 + hr() * 60, 26 + hr() * 50]; });
-    inst(new T3.ConeGeometry(1, 1, 6), new T3.MeshBasicMaterial({ color: T.th === 'bay' ? 0x7fb2c9 : T.th === 'night' ? 0x241f47 : 0x4a221a, fog: false }), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 2, z); o.scale.set(w, h, w); });
+    if (!my3) inst(new T3.ConeGeometry(1, 1, 6), new T3.MeshBasicMaterial({ color: T.th === 'bay' ? 0x7fb2c9 : T.th === 'night' ? 0x241f47 : 0x4a221a, fog: false }), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 2, z); o.scale.set(w, h, w); });
     // 特效：烟、喇叭圈、肥皂、蜗牛
     const dot = kat3Tex(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
     const puffs = Array.from({ length: 14 }, () => { const sp = new T3.Sprite(new T3.SpriteMaterial({ map: dot, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); return sp; });
@@ -734,7 +740,7 @@
     const snailT = emo('🐌'), snail = new T3.Sprite(new T3.SpriteMaterial({ map: snailT, transparent: true, depthWrite: false })); snail.scale.set(2, 2, 1); snail.visible = false; scene.add(snail);
     const soapG = kat3Merge([[new T3.BoxGeometry(1.5, 0.5, 1.0), '#ff9ec7', [0, 0.3, 0]], [new T3.SphereGeometry(0.35, 7, 6), '#ffffff', [0.3, 0.75, 0.1]], [new T3.SphereGeometry(0.24, 7, 6), '#e8f7ff', [-0.35, 0.7, -0.15]]]);
     renderer.domElement.className = 'kat3d';
-    kat.r3 = { renderer, scene, cam, cars: {}, boxes, movs, puffs, rings, snail, snailT, soapG, soaps: {}, chev, emo, LV, v: new T3.Vector3(), pi: 0, pt: 0, W: 0, H: 0, fov: 70 };
+    kat.r3 = { renderer, scene, cam, my: my3, cars: {}, boxes, movs, puffs, rings, snail, snailT, soapG, soaps: {}, chev, emo, LV, v: new T3.Vector3(), pi: 0, pt: 0, W: 0, H: 0, fov: 70 };
     const cv = $('#katCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
   function kat3Car(id, c) { // 原创的小车：三种车身轮流用，车手 = 玩家的头像
