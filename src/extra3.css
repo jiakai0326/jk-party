@@ -200,3 +200,5 @@
 }
 @media (min-width:820px) and (min-height:601px){.chx-gr{align-content:center}.chx-gr button{height:clamp(96px,14vh,180px)}.cxi{width:120px;height:120px;margin-left:-60px}.chx-gr em{font-size:15px}.chx-nm b{font-size:48px}.chx-say span{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
+.ib.mic.wait{animation:micWait 1s ease-in-out infinite}
+@keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}

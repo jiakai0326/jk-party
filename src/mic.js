@@ -6,7 +6,9 @@
   //   上面那排的 HTML 不跟着麦变（用 micPaint 直接改 DOM）→ 别人开关麦不会把游戏画面重画。
   const mic = { on: false, busy: false, stream: null, out: {}, inc: {}, els: {}, st: {}, tries: {} };
   // pres：每个人放在「在线名单」里的 {mic 开着麦, au 这台有没有声音（1 有 / 0 还没点过画面 / 2 切去别的画面）, mu 被他静音的人}
-  const MV = { pres: {}, talk: {}, wa: {}, gain: {}, vol: store.get('pg.micVol', {}), said: {}, tick: null, n: 0, key: '', hearK: '', sent: '', sentAt: 0, trT: 0, dirty: false, lvq: 0, an: null, lead: '', sheet: null, shH: '', held: 0, rx: {}, hr: {}, force: {}, hk: '', hkAt: 0, seen0: 0, retry: 0 };
+  const MV = { pres: {}, talk: {}, wa: {}, gain: {}, vol: store.get('pg.micVol', {}), said: {}, tick: null, n: 0, key: '', hearK: '', sent: '', sentAt: 0, trT: 0, dirty: false, lvq: 0, an: null, lead: '', sheet: null, shH: '', held: 0, rx: {}, hr: {}, force: {}, hk: '', hkAt: 0, seen0: 0, retry: 0, zero: 0, rev: 0, need: 0, heldAt: 0, askAt: 0, onAt: 0 };
+  let micReq = 0; // 每次跟手机要麦都有一个号码：号码过期的（他关了、重新要了）拿到也马上放掉，不会占着麦
+  const micStop = s => { if (s) s.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); };
   const micIOS = () => !!window.__jkIOS || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
   function micOthers() { // 别人里面谁开着麦（名单上写的 + 直连打进来的 + 刚刚经服务器讲过话的）
     const s = new Set();
@@ -130,7 +132,7 @@
   }
   const micWait = n => Math.min(30000, 7000 * Math.pow(1.6, n || 0)); // 7 → 11 → 18 → 29 → 30 秒（以前 9 秒一直加到 2 分钟 → 要五六分钟才听到）
   function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
-    if (!mic.on || !mic.stream || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
+    if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
@@ -203,21 +205,35 @@
     const n = micCtx(); if (n && n.state !== 'running') { try { n.resume().then(micAfter, () => {}); } catch {} }
     if (mic.on && mic.stream) { micMeterOn(); if (rel) micRelayNeed(); }
   }
-  async function micRefresh() { // 手机给了麦可是一点声音都没有（iPhone 会这样）：自己重拿一次，不用他关了再开
-    if (MV.retry || !mic.on || mic.busy) return; MV.retry = 1; window.__micRefresh = (window.__micRefresh || 0) + 1;
-    const old = mic.stream; let s = null;
-    old.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); await new Promise(r => setTimeout(r, 250));
-    try { s = await micGet(); } catch {}
-    if (!mic.on || mic.stream !== old) { if (s) s.getTracks().forEach(t => t.stop()); return; }
-    if (!s) { micOff(); fx.toast('🎤 手机没有给到声音，再按一次 🎤', 4500); micChanged(); return; }
-    mic.stream = s; micTrackHook(s); const t = s.getAudioTracks()[0];
-    for (const c of Object.values(mic.out)) { try { const q = c.peerConnection.getSenders().find(z => z.track && z.track.kind === 'audio'); if (q) q.replaceTrack(t).catch(() => {}); } catch {} }
-    micCtxRebuild(); micRelayNeed();
+  async function micOpen(q) { // 跟手机要麦：短暂拿不到（上一次还没放掉、声音模式还没换好、别的 App 刚放手）就自己再试，不用他再按
+    let err = {};
+    for (let i = 0; i < 4; i++) {
+      if (i) await new Promise(r => setTimeout(r, [0, 350, 900, 1800][i])); if (q !== micReq) return null;
+      try { const s = await micGet(i > 1); if (q === micReq) return s; micStop(s); return null; }
+      catch (e) { err = e || {}; if (/^(NotAllowed|Security|NotFound|Type)Error$/.test(err.name)) break; }
+    }
+    throw err;
   }
-  function micTrackHook(s) { // 手机自己把麦停掉（切去别的 App、来电话）：要让开麦的人知道
-    const tr = s.getAudioTracks()[0]; MV.seen0 = 0; MV.gotAt = Date.now(); if (!tr) return;
-    tr.onended = () => { if (mic.stream === s && mic.on) { micOff(); fx.toast('🎤 手机把麦关了，要讲话再按一次 🎤', 4500); micChanged(); } };
-    tr.onmute = () => { if (mic.stream === s) { MV.held = 1; micPaint(); micSheetDraw(); } };
+  async function micRevive() { // 麦断了 / 没声音（切去别的 App、来电话、iPhone 给了死的麦）：自己重拿，按钮一直是开着的
+    if (!mic.on || mic.busy || MV.rev) return;
+    if (document.hidden) { MV.need = 1; return; } // 人不在这个画面，手机不会给：回来马上拿
+    const n = MV.retry; MV.need = 0;
+    if (n >= 4) { micOff(); micCard('🎤 手机一直没有给到麦克风', '可能在打电话，或别的 App 用着麦。关掉它，再按一次 🎤。'); micChanged(); return; }
+    MV.retry = n + 1; MV.rev = 1; window.__micRefresh = (window.__micRefresh || 0) + 1;
+    const q = ++micReq; micStop(mic.stream); micPaint();
+    const late = setTimeout(() => { if (q === micReq && MV.rev) { micReq++; MV.rev = 0; micRevive(); } }, 12000 + n * 1500); // 手机一直不回应：放弃这次，再要一次
+    await new Promise(r => setTimeout(r, 250 + n * 1500));
+    let s = null; if (q === micReq) { micRec(true); try { s = await micOpen(q); } catch {} }
+    clearTimeout(late); if (q !== micReq) return; MV.rev = 0;
+    if (!s) { if (document.hidden) { MV.need = 1; MV.retry = n; } else micRevive(); return; }
+    mic.stream = s; micTrackHook(s); const t = s.getAudioTracks()[0];
+    for (const c of Object.values(mic.out)) { try { const z = c.peerConnection.getSenders().find(z => z.track && z.track.kind === 'audio'); if (z) z.replaceTrack(t).catch(() => {}); } catch {} }
+    micCtxRebuild(); micSync(); micRelayNeed(); micPaint();
+  }
+  function micTrackHook(s) { // 手机自己把麦停掉（切去别的 App、来电话、换耳机）：自己拿回来
+    const tr = s.getAudioTracks()[0]; MV.seen0 = 0; MV.gotAt = MV.heldAt = Date.now(); if (!tr) return; MV.held = tr.muted ? 1 : 0;
+    tr.onended = () => { if (mic.stream === s && mic.on) micRevive(); };
+    tr.onmute = () => { if (mic.stream === s) { MV.held = 1; MV.heldAt = Date.now(); micPaint(); micSheetDraw(); } };
     tr.onunmute = () => { if (mic.stream === s) { MV.held = 0; micPaint(); micSheetDraw(); } };
   }
   async function micDiag() { // 一行给 Claude 看的诊断
@@ -259,8 +275,8 @@
     window.__jkRec = on;
     try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'playback'; } catch {}
   }
-  async function micGet() {
-    const opt = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
+  async function micGet(plain) { // plain = 什么都不挑，给麦就好（有些手机不肯照要求给）
+    const opt = plain ? { audio: true, video: false } : { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
     try { return await navigator.mediaDevices.getUserMedia(opt); }
     catch (e) { // 声音模式还没换过来：换成 play-and-record 再试一次
       if (!e || e.name !== 'InvalidStateError' || !navigator.audioSession) throw e;
@@ -284,7 +300,7 @@
     } catch { return 0; }
   }
   function micOff() {
-    mic.on = false; micRelayStop(); micMeterOff(); MV.held = 0; MV.hr = {};
+    mic.on = false; micReq++; mic.busy = false; MV.rev = MV.need = MV.retry = MV.zero = 0; try { sessionStorage.removeItem('pg.micOn'); } catch {} micRelayStop(); micMeterOff(); MV.held = 0; MV.hr = {};
     for (const c of Object.values(mic.out)) { try { c.close(); } catch {} } mic.out = {}; mic.st = {}; mic.tries = {};
     if (mic.stream) mic.stream.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); });
     const had = !!mic.stream; if (had) micHere(0); mic.stream = null; micRec(false); // 先停麦，再换声音模式（倒过来 iPhone 会卡住）
@@ -299,33 +315,39 @@
   }
   async function micToggle() {
     micPlayAll(); // 按 🎤 也算点了一下：顺便把听不到的声音放出来
-    if (mic.busy) { fx.toast('🎤 还在等手机给麦克风…'); return; }
-    if (mic.on) { micOff(); fx.toast('🎤 关了'); micChanged(); return; }
+    if (mic.busy) { if (Date.now() - MV.askAt < 12000) { fx.toast('🎤 还在等手机给麦克风…'); return; } micReq++; mic.busy = false; } // 等太久了再按：重新要一次
+    if (mic.on) { if (Date.now() - MV.onAt < 900 && MV.onAt - MV.askAt > 700) return; /* 等得久、多按了一下，刚好开好：不关 */ micOff(); fx.toast('🎤 关了'); micChanged(); return; }
     const inApp = micInApp() ? '。你是在 WhatsApp / FB 里面开的网页：按右上角 ⋯ 用 Safari / Chrome 打开再试' : '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micCard('这个浏览器不能开麦' + (inApp || '，用 Safari / Chrome 开'), '截图这张发给 Claude。'); return; }
-    mic.busy = true; micRec(true); fx.toast('🎤 等手机给麦克风…（有问就按「允许」）', 10000);
+    const q = ++micReq, c0 = document.getElementById('micCard'); if (c0) c0.remove();
+    mic.busy = true; MV.askAt = Date.now(); micRec(true); micPaint(); fx.toast('🎤 等手机给麦克风…（有问就按「允许」）', 10000);
+    const slow = setTimeout(() => { if (q === micReq && mic.busy) micCard('🎤 等了 12 秒手机都没给麦克风' + inApp, '有跳出来问就按「允许」，按了会自己开。没有问的话，再按一次 🎤。'); }, 12000); // 不放弃：他慢慢才按「允许」也会开
     let s = null, err = null;
-    try {
-      s = await Promise.race([
-        micGet(),
-        new Promise((_, no) => setTimeout(() => no({ name: 'Timeout' }), 12000)),
-      ]);
-    } catch (e) { err = e || {}; }
-    mic.busy = false;
+    try { s = await micOpen(q); } catch (e) { err = e || {}; }
+    clearTimeout(slow); if (q !== micReq) return; mic.busy = false;
     if (!s) {
-      micRec(false); const n = err.name || ''; fx.toast('🎤 开不了麦', 1500);
+      micRec(false); micPaint(); const n = err && err.name || ''; fx.toast('🎤 开不了麦', 1500);
       micCard(n === 'NotAllowedError' || n === 'SecurityError' ? '🎤 手机不给麦克风：去浏览器设置，把这个网站的麦克风改成「允许」，再重新开网页' + inApp
         : n === 'NotFoundError' ? '🎤 找不到麦克风' : n === 'NotReadableError' ? '🎤 麦克风被别的 App 用着（例如在打电话），关掉再试'
-        : n === 'Timeout' ? '🎤 等了 12 秒手机都没给麦克风' + (inApp || '：关掉网页重新开，或换 Safari / Chrome') : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, '截图这张发给 Claude。' + (err.message ? '（' + String(err.message).slice(0, 80) + '）' : ''));
+        : '🎤 开不了麦（' + (n || '不知道原因') + '）' + inApp, '截图这张发给 Claude。' + (err && err.message ? '（' + String(err.message).slice(0, 80) + '）' : ''));
       return;
     }
-    mic.stream = s; mic.on = true;
-    MV.retry = 0; MV.hr = {}; micTrackHook(s);
+    const cd = document.getElementById('micCard'); if (cd) cd.remove();
+    mic.stream = s; mic.on = true; MV.onAt = Date.now();
+    MV.retry = MV.zero = 0; MV.hr = {}; micTrackHook(s);
     if (micIOS()) { micCtxRebuild(); setTimeout(() => { for (const id in mic.els) micKickEl(id); }, 400); } // 开麦换了声音模式：别人的声音重新放
     p2p.tries = {}; p2p.dial = {}; micHere(1); micMeterOn(); try { p2pDial(); } catch {} micSync(); micRelayNeed(); // 直连还没好也没关系：连好的时候 p2pDial 会再叫 micSync
     fx.toast(p2p.ok ? '🎤 开麦了，在接通…' : '🎤 开麦了，等手机直连好就接通…'); micChanged();
     setTimeout(micReport, 6000);
   }
+  // 开着麦的时候网页重新载入（手机清内存、他按重新整理）：两分钟内回到同一个房间，碰一下画面就自己开回来。手机还要再问的话就不自己开
+  let micBack = null; try { micBack = JSON.parse(sessionStorage.getItem('pg.micOn')); sessionStorage.removeItem('pg.micOn'); } catch {}
+  window.addEventListener('pagehide', () => { if (mic.on) try { sessionStorage.setItem('pg.micOn', JSON.stringify({ code, at: Date.now() })); } catch {} });
+  document.addEventListener('click', async e => {
+    const b = micBack; if (!b || !code) return; micBack = null;
+    if (b.code !== code || Date.now() - b.at > 120000 || mic.on || mic.busy || (e.target && e.target.closest && e.target.closest('#micBtn'))) return;
+    try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted' && !mic.on && !mic.busy) micToggle(); } catch {}
+  }, true);
   // 手机不给自动放声音：随便按一下画面就补放。iPhone 要「手指放开」那一下才算，所以放开（touchend / click）的时候也要再放一次，不只是按下去
   ['touchend', 'click', 'keydown', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => micPlayAll(), true));
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#micChip')) micSheet(); });
@@ -367,10 +389,11 @@
     } else if (!any && MV.tick) { clearInterval(MV.tick); MV.tick = null; MV.talk = {}; MV.key = ''; micTapBar(); micPaint(); micSheetDraw(); }
   }
   function micDeadCheck() { // 拿到麦之后 4 秒，一个声音数字都没有（全是 0）= 麦是死的
-    const m = MV.an, c = MR.ctx; if (!m || !micCtxOk() || MV.held) { MV.gotAt = Date.now(); return; }
+    const m = MV.an, c = MR.ctx; if (!m || !micCtxOk() || MV.held || MV.rev) { MV.gotAt = Date.now(); return; }
     if (!m.f) m.f = new Float32Array(m.an.fftSize); m.an.getFloatTimeDomainData(m.f);
     if (m.f.some(v => v !== 0)) { MV.seen0 = 1; return; }
-    if (Date.now() - MV.gotAt > 4000 && c.currentTime > 1) micRefresh();
+    if (Date.now() - MV.gotAt <= 4000 || c.currentTime <= 1) return;
+    if (MV.zero++ < 2) micRevive(); else { MV.seen0 = 1; fx.toast('🎤 收不到你的声音：讲一句试试，不行就关掉再开', 5000); } // 房间太安静也会这样，所以不关他的麦
   }
   function micTick() {
     const now = Date.now(); MV.n++; window.__micTicks = (window.__micTicks || 0) + 1;
@@ -385,6 +408,7 @@
       if (!micAny()) return micKick();
       const c = MR.ctx; if (c && c.state === 'running') { const f = c.currentTime === MR.ct; MR.ct = c.currentTime; MR.frozen = f; if (f && mic.on) micCtxRebuild(); } // 说在跑可是时间不动
       micRxPoll(); micAfter();
+      if (mic.on && !MV.rev) { if (MV.need || (MV.held && now - MV.heldAt > 3500)) micRevive(); else if (MV.seen0 && !MV.held && now - MV.gotAt > 10000) MV.retry = MV.zero = 0; } // 被手机停住太久：自己拿回来
       if (mic.on) { if (now - MR.hereAt > 3000) micHere(1); micRelayNeed(); micRedial(); const h = micHear(); MV.hearK = h.ok.length + '/' + h.no.map(x => x.join(':')).join(); } else MV.hearK = '';
     }
     const o = micOthers(), key = (mic.on ? 1 : 0) + '|' + MV.held + '|' + o.join() + '|' + [me.id, ...o].filter(id => now - (MV.talk[id] || 0) < 500).join() + '|' + MV.hearK;
@@ -404,10 +428,10 @@
     return `🎤 ${pname(lead)}${o.length > 1 ? ' +' + (o.length - 1) : ''}`;
   }
   function micPaint() { // 直接改画面上的记号（不重画页面）：🎤 按钮、小牌子、头像上的 🎤
-    const any = micAny(); if (!any && !MV.dirty) return; MV.dirty = any;
+    const any = micAny(), wait = mic.busy || !!MV.rev; if (!any && !wait && !MV.dirty) return; MV.dirty = any || wait;
     const now = Date.now(), on = new Set(micOthers()), talk = id => now - (MV.talk[id] || 0) < 500; if (mic.on) on.add(me.id);
     const btn = document.getElementById('micBtn');
-    if (btn) { btn.classList.toggle('on', mic.on); btn.classList.toggle('held', !!MV.held); btn.style.setProperty('--lv', mic.on ? MV.lvq : 0); }
+    if (btn) { btn.classList.toggle('on', mic.on); btn.classList.toggle('held', !!MV.held); btn.classList.toggle('wait', wait); btn.style.setProperty('--lv', mic.on ? MV.lvq : 0); }
     const chip = document.getElementById('micChip');
     if (chip) {
       const t = any ? micChipText() : ''; if (chip.textContent !== t) chip.textContent = t;
@@ -465,7 +489,7 @@
     for (const a of Object.values(mic.els)) if (a.paused && a.srcObject) a.play().then(micAfter, () => {});
     if (mic.on && mic.stream) {
       const t = mic.stream.getAudioTracks()[0];
-      if (!t || t.readyState === 'ended') { micOff(); fx.toast('🎤 手机把麦关了，要讲话再按一次 🎤', 4500); micChanged(); } else micSync();
+      if (!t || t.readyState === 'ended' || MV.need) micRevive(); else micSync();
     }
     setTimeout(micAfter, 400);
   }
