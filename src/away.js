@@ -9,6 +9,7 @@
   const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
   const awHere = (ids, off) => ids.filter(id => !off(id));
   function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
+  const AWAY_DUE_CO = {};
   const AWAY = {
     maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
     gomoku(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; goPut(st, goBot(g.b, g.turn)); },
@@ -89,6 +90,29 @@
     brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
     cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
   };
+  // ── 合作通关：有人不在 → 记在 g.off，各个游戏照着少一个人玩（他的东西分给别人 / 房主帮他按）；他回来（连线 2 秒内有消息）就拿掉
+  const AWAY_FAST = { crew: 6, chain: 6, pair: 6, taxi: 6, mine: 6, rocket: 6 }; // 这几个是抢时间的：6 秒就不等（别的游戏 15 秒）
+  function awCo(fix) {
+    return (st, off) => {
+      const g = st.g; if (g.ph !== 'run' && g.ph !== 'clear') return false;
+      const hs = (g.humans || g.ids).filter(id => !isBot(id)), was = g.off || {}, cur = {}; hs.forEach(id => { if (was[id] ? awGone(id) > 2 : off(id)) cur[id] = 1; });
+      const a = Object.keys(was).sort().join(), b = Object.keys(cur).sort().join(); if (a === b || hs.every(id => cur[id])) return false;
+      g.off = cur; const here = hs.filter(id => !cur[id]); if (g.ph === 'run' && fix) fix(st, g, id => !!cur[id], here, id => !!was[id]);
+    };
+  }
+  const awCoDue = g => (g.ph === 'run' || g.ph === 'clear') && !!g.off && Object.keys(g.off).some(id => awGone(id) <= 2);
+  Object.assign(AWAY, {
+    crew: awCo((st, g, gone, here, was) => { for (const id of g.humans) { if (gone(id)) delete g.ord[id]; else if (!g.ord[id]) cwOrder(g, id); } }), // 不在的人不发指令（没人念 = 白白超时扣命）；他的机关房主帮按
+    chain: awCo((st, g, gone, here, was) => { // 他的符号、按钮、线索分给在的人；回来的人这一关先帮忙讲，下一关再拿
+      let k = 0; for (const id of g.ids) { if (!gone(id) || was(id)) continue;
+        g.own.forEach((o, i) => { if (o === id) { const to = here[k++ % here.length]; g.own[i] = to; if (!g.keys[to].includes(g.code[i])) g.keys[to].push(g.code[i]); } });
+        (g.cl[id] || []).forEach(c => g.cl[here[k++ % here.length]].push(c)); g.cl[id] = []; g.keys[id] = []; } }),
+    pair: awCo(null), // 不在的人那张：房主帮他按住（prTick）
+    taxi: awCo((st, g, gone, here) => { if (gone(g.driver) || !here.includes(g.driver)) g.driver = here[0]; g.navs = here.filter(id => id !== g.driver); }), // 司机不在 → 换人开；看路的人不在 → 他看的那几种分给别人看
+    mine: awCo((st, g, gone, here) => { if (gone(g.who) || !here.includes(g.who)) g.who = here[0]; g.navs = here.filter(id => id !== g.who); }),
+    rocket: awCo((st, g) => { rkTell(g); }), // 不在的人不用在范围里；谁告诉谁重新排
+  });
+  for (const k in AWAY_FAST) AWAY_DUE_CO[k] = awCoDue;
   const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
   function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
     if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
@@ -110,9 +134,10 @@
     const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && online.has(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
     const f = play && AWAY[S.game], g = S.g; if (!f || !g || g.ph === 'over') { awNote(''); return; }
     const l = awIds(g).map(id => [id, awGone(id)]).filter(x => x[1] > 3).sort((a, b) => b[1] - a[1]);
-    if (!l.length) awNote(''); else { const [id, s] = l[0], left = Math.ceil(AWAY_S - s), n = pname(id) + (l.length > 1 ? ` 等 ${l.length} 个人` : ''); awNote(left > 0 ? `📡 ${n} 断线了，再等 ${left} 秒` : `📡 ${n} 断线中，先不等他`); }
+    const lim = AWAY_FAST[S.game] || AWAY_S;
+    if (!l.length) awNote(''); else { const [id, s] = l[0], left = Math.ceil(lim - s), n = pname(id) + (l.length > 1 ? ` 等 ${l.length} 个人` : ''); awNote(left > 0 ? `📡 ${n} 断线了，再等 ${left} 秒` : `📡 ${n} 断线中，先不等他`); }
     if (role !== 'host' || busy || now < awHold) return;
-    const off = id => awGone(id) >= AWAY_S; if (!l.some(x => x[1] >= AWAY_S) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g))) return;
+    const off = id => awGone(id) >= lim; if (!l.some(x => x[1] >= lim) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g)) && !(AWAY_DUE_CO[S.game] && AWAY_DUE_CO[S.game](g))) return;
     const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
   }
   let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);
