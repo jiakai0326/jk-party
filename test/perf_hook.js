@@ -1,4 +1,4 @@
-// 勾勾乐一格要花多少：8 个人（1 真 + 7 电脑）、草丛森林、直屏三倍屏。时钟换成假的（每格刚好 16.7 毫秒）、随机数固定，连续算 420 格：新旧版打的是同一场，电脑忙不忙都比得准
+// 勾勾乐一格要花多少：8 个人（1 真 + 7 电脑）、草丛森林、直屏三倍屏。时钟换成假的（每格刚好 16.7 毫秒）、随机数固定，连续算 420 格，每格都把 8 个人钉在同样的位置（慢慢绕圈）：新旧版的镜头和人数一样，电脑忙不忙都比得准
 // GPU=1 node test/perf_hook.js [标签] [land]
 const { boot, client, sleep, done } = require('./lib');
 (async () => {
@@ -15,7 +15,7 @@ const { boot, client, sleep, done } = require('./lib');
     const g = window.__party.x('gou'), real = performance.now.bind(performance); g.key; cancelAnimationFrame(g.raf); let vt = 1e6, sd = 7; performance.now = () => vt; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const R = g.r3.renderer, rr = R.render.bind(R), frame = window.__party.x('gouFrame'), G = window.__party.x('gouG')(), P = window.__P = { ms: [], gl: [], calls: 0, tris: 0, n: 0 }; let glt = 0; R.render = (a, b) => { const s = real(); rr(a, b); glt = real() - s; P.calls += R.info.render.calls; P.tris += R.info.render.triangles; };
     G.ids.forEach((id, i) => { const b = id === window.__party.me.id ? g.me : g.bots[id]; Object.assign(b, { x: 700 + Math.cos(i * 0.785) * 330, y: 550 + Math.sin(i * 0.785) * 330, hp: 100, vx: 0, vy: 0, face: 0, think: 0, hcd: 1, pcd: 0.5, fcd: 2, ccd: 5, stun: 0, pull: null, wind: null, eat: null, inv: 0, spd: 0, sh: 0, shT: 0, cl: 0, hitT: 0, tgt: null }); }); g.hooks = []; g.fx = [];
-    window.__run = n => { const g = window.__party.x('gou'); for (let i = 0; i < n; i++) { cancelAnimationFrame(g.raf); vt += 1000 / 60; const k = P.n++; g.joy = { x: Math.cos(k / 40), y: Math.sin(k / 53) }; g.me.hp = 100; for (const b of Object.values(g.bots)) b.hp = 100; const s = real(); frame(); P.ms.push(real() - s); P.gl.push(glt); } };
+    window.__run = n => { const g = window.__party.x('gou'); for (let i = 0; i < n; i++) { cancelAnimationFrame(g.raf); vt += 1000 / 60; const k = P.n++; g.joy = { x: Math.cos(k / 40), y: Math.sin(k / 53) }; g.me.hp = 100; for (const b of Object.values(g.bots)) b.hp = 100; g.G0 = g.G0 || window.__party.x('gouG')().ids.slice(); g.G0.forEach((id, i) => { const b = id === window.__party.me.id ? g.me : g.bots[id], q = i * 0.785 + k / 240; if (b) { b.x = 700 + Math.cos(q) * 230; b.y = 550 + Math.sin(q) * 230; b.pull = null; } }); const s = real(); frame(); P.ms.push(real() - s); P.gl.push(glt); } };
   });
   await c.ev(() => { window.__run(60); const P = window.__P; P.ms = []; P.gl = []; P.calls = P.tris = 0; }); // 先热身
   for (let i = 0; i < 12; i++) await c.ev(() => window.__run(25));
