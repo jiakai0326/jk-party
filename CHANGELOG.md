@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.39.0 — 2026-12-24 21:39
+- 马来西亚老街地图、打满 3 场才排名、颜色画得更快
+- Previous README: `docs/archive/README_2026-12-24_2139.md`
+
+## v0.38.0 — 2026-12-24 20:59
+- 角色减到 12 个，每个 4 种颜色
+- Previous README: `docs/archive/README_2026-12-24_2059.md`
+
 ## v0.37.0 — 2026-12-24 20:12
 - 勾勾乐最后一击 3D 动画、每场评分、准备和徽章、开麦更稳
 - Previous README: `docs/archive/README_2026-12-24_2012.md`
