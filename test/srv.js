@@ -39,5 +39,5 @@ module.exports = function start({ lat = 0, html }) {
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db })));
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
