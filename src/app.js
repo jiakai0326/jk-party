@@ -2285,7 +2285,78 @@
     }
   }
 
-  // 画面 shDraw 在 skin1.js
+  function shDraw(g, now, left) {
+    const c = sh.canvas, ctx = c.getContext('2d');
+    const Wd = c.clientWidth, Hd = c.clientHeight; if (!Wd || !Hd) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
+    const meB = sh.mine[me.id], M = sh.map, scale = Math.min(Wd, Hd * 0.8) / 720;
+    const fx0 = meB ? meB.x : M.W / 2, fy0 = meB ? meB.y : M.H / 2;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#080c0a'; ctx.fillRect(0, 0, Wd, Hd);
+    ctx.save(); ctx.translate(Wd / 2, Hd / 2); ctx.scale(scale, scale); ctx.translate(-fx0, -fy0);
+    ctx.fillStyle = '#16221b'; ctx.fillRect(0, 0, M.W, M.H);
+    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 0; x <= M.W; x += 50) { ctx.moveTo(x, 0); ctx.lineTo(x, M.H); }
+    for (let y = 0; y <= M.H; y += 50) { ctx.moveTo(0, y); ctx.lineTo(M.W, y); }
+    ctx.stroke();
+    for (const w of M.walls) { ctx.fillStyle = '#4c3a27'; ctx.fillRect(w[0], w[1], w[2], w[3]); ctx.fillStyle = '#6b5236'; ctx.fillRect(w[0], w[1], w[2], 8); ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 2; ctx.strokeRect(w[0] + 1, w[1] + 1, w[2] - 2, w[3] - 2); }
+    for (const b of sh.bullets) { ctx.strokeStyle = 'rgba(255,226,138,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.025, b.y - b.vy * 0.025); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, 7); ctx.fill(); }
+    for (const s of sh.sparks) { ctx.fillStyle = `rgba(255,200,120,${s.t * 4})`; ctx.beginPath(); ctx.arc(s.x, s.y, 14 - s.t * 40, 0, 7); ctx.fill(); }
+    const draw = (id, x, y, a, hp, alive, inv) => {
+      if (!alive) { ctx.globalAlpha = 0.35; ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💀', x, y + 8); ctx.globalAlpha = 1; return; }
+      const col = shCol(g, id);
+      ctx.globalAlpha = inv > 0 && Math.floor(now / 100) % 2 ? 0.4 : 1;
+      ctx.strokeStyle = '#e8e4da'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 27, y + Math.sin(a) * 27); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, SH.R, 0, 7); ctx.fill();
+      if (id === me.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
+      ctx.fillStyle = '#111'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pname(id).slice(0, 1), x, y + 1);
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - 32, 40, 5); ctx.fillStyle = hp > 50 ? '#63d08f' : hp > 25 ? '#f0c04d' : '#f0685c'; ctx.fillRect(x - 20, y - 32, (40 * Math.max(0, hp)) / 100, 5);
+      ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.fillText(pname(id), x, y - 42);
+      ctx.globalAlpha = 1;
+    };
+    for (const [id, o] of Object.entries(sh.others)) {
+      if (sh.mine[id]) continue;
+      const k = Math.min(1, (now - o.at) / (sh.iv || 120));
+      draw(id, o.px + (o.x - o.px) * k, o.py + (o.y - o.py) * k, o.a, o.hp, o.al, 0);
+    }
+    for (const b of Object.values(sh.mine)) draw(b.id, b.x, b.y, b.ang, b.hp, b.alive, b.inv);
+    ctx.restore();
+    // 画面外的人：边上画一个箭头，知道他们在哪里
+    const offs = [...Object.entries(sh.others).filter(([id, o]) => !sh.mine[id] && o.al).map(([id, o]) => [id, o.x, o.y]), ...Object.values(sh.mine).filter(b => b.id !== me.id && b.alive).map(b => [b.id, b.x, b.y])];
+    for (const [id, x, y] of offs) {
+      const sx = Wd / 2 + (x - fx0) * scale, sy = Hd / 2 + (y - fy0) * scale;
+      if (sx > 14 && sx < Wd - 14 && sy > 58 && sy < Hd - 14) continue;
+      const ax = clamp(sx, 20, Wd - 20), ay = clamp(sy, 64, Hd - 20), an = Math.atan2(sy - ay, sx - ax);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.globalAlpha = 0.85; ctx.fillStyle = shCol(g, id);
+      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, -8); ctx.lineTo(-3, 0); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(pname(id).slice(0, 4), clamp(ax - Math.cos(an) * 20, 22, Wd - 22), clamp(ay - Math.sin(an) * 16, 70, Hd - 14)); ctx.globalAlpha = 1;
+    }
+    for (const s of [sh.stickL, sh.stickR]) {
+      if (!s) continue;
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.ox, s.oy, 46, 0, 7); ctx.stroke();
+      const dx = s.x - s.ox, dy = s.y - s.oy, d = Math.hypot(dx, dy), k = d > 46 ? 46 / d : 1;
+      ctx.fillStyle = s === sh.stickR ? 'rgba(240,104,92,.75)' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(s.ox + dx * k, s.oy + dy * k, 22, 0, 7); ctx.fill();
+    }
+    ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff';
+    const secs = Math.max(0, Math.ceil(left / 1000));
+    ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${sh.kills[me.id] || 0} 杀 ${sh.deaths[me.id] || 0} 死`, 12, 10);
+    ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
+    if (g.teams) { const sc = [0, 1].map(t => g.ids.filter(id => shTeam(g, id) === t).reduce((s, id) => s + (sh.kills[id] || 0), 0)); ctx.font = '800 16px sans-serif'; ctx.fillStyle = '#ff7b7b'; ctx.fillText(`红 ${sc[0]}`, Wd - 70, 10); ctx.fillStyle = '#5ec8f2'; ctx.fillText(`蓝 ${sc[1]}`, Wd - 12, 10); }
+    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
+    ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
+    sh.feed.filter(f => now - f.at < 4000).forEach((f, i) => { ctx.fillStyle = f.v === me.id ? '#ff9a7a' : f.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(`${pname(f.k)} 🔫 ${pname(f.v)}`, 12, 34 + i * 16); });
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (meB && !meB.alive && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; ctx.fillText(`被打死了，${Math.max(0, meB.respawn).toFixed(1)} 秒后复活`, Wd / 2, Hd / 2); }
+    if (now < sh.local) {
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
+      ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('左手：走路　　右手：瞄准，按着就开枪', Wd / 2, Hd / 2 + 60);
+      if (g.teams && meB) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = shCol(g, me.id); ctx.fillText(`你是${shTeam(g, me.id) ? '蓝' : '红'}队`, Wd / 2, Hd / 2 + 92); }
+    }
+    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
+  }
+
   GAMES.shoot = {
     icon: '🔫', name: '大乱斗', sub: '左手走路，右手开枪', how: '2 分钟内看谁杀最多。被打死 2 秒后复活。可以分红蓝两队。', tags: ['动作', '合作'], color: '#5a9a4a', min: 1, max: 12, chips: false, full: true,
     defaults: { teams: false, dur: 120 },
@@ -2312,7 +2383,7 @@
       const g = V.g, res = g.results || {}, rank = shRank(g), done = g.ph === 'done';
       const top = g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : '';
       const end = done ? `<div class="endcard"><h3>${g.teams ? top : '🔫 成绩'}</h3><div class="sub">${g.teams ? `红 ${g.score[0]} 杀　蓝 ${g.score[1]} 杀` : '杀最多的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="shAgain">再来一局（新地图）</button><button class="btn" id="shLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
