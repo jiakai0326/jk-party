@@ -611,6 +611,14 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (!inn) { ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(gouByes(G).includes(id) ? '⏳' : '💀', x + 18, oy + 17); } if (!G.team && (!G.duel || (G.fin && G.pairs[0].includes(id)))) for (let q = 0; q < gouWinN(G); q++) { ctx.beginPath(); ctx.arc(x + 9 + q * 9, oy + 39, 3.2, 0, 7); ctx.fillStyle = q < w ? '#ffd43b' : 'rgba(20,16,34,.55)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1b3d'; ctx.stroke(); } });
     return bx;
   }
+  function gouTipSpot(n, o) { // 倒数数字 + 提示放哪里：离原本位置最近、什么都不盖住的那一格；放不下就少写几行。站着不动就用上次找到的
+    const mk = o.me0 ? Math.round(o.me0[0].x / 6) + ',' + Math.round(o.me0[0].y / 6) : '', key = [n, o.W, o.H, o.land, mk, o.bx.length].join('|'); if (gou.tipK === key) return gou.tipS;
+    const R = gou.canvas.getBoundingClientRect(), ob = o.bx.map(b => [b.x, b.y, b.x + b.w, b.y + b.h]); for (const q of ['#gouJoy', '#gouH', '#gouP', '#gouF', '#gouC']) { const e = $(q); if (!e || !e.offsetParent) continue; const r = e.getBoundingClientRect(); ob.push([r.left - R.left, r.top - R.top, r.right - R.left, r.bottom - R.top]); }
+    if (o.me0) ob.push([o.me0[0].x - 38, o.me0[1].y - 28, o.me0[0].x + 38, o.me0[0].y + 14]);
+    const free = (x0, y0, x1, y1) => x0 >= 2 && y0 >= 2 && x1 <= o.W - 2 && y1 <= o.H - 2 && !ob.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]); let best = null;
+    for (const k of n > 1 ? [n, ...[3, 2, 1].filter(x => x < n)] : [n]) { for (const w of [o.cw, 270, 224]) { if (w > o.cw) continue; let bd = 1e9; for (let y = 36; y < o.H - 40; y += 6) for (let x = w / 2 + 2; x <= o.W - w / 2 - 2; x += 8) { const d = Math.abs(x - o.cx) + Math.abs(y - o.ny) * 1.2; if (d < bd && free(x - 32, y - 34, x + 32, y + 34) && free(x - w / 2, y + o.td, x + w / 2, y + o.td + k * o.lh + 10)) { bd = d; best = { c: x, y, w, n: k }; } } if (best) break; } if (best) break; }
+    if (!best) best = { c: o.cx, y: o.ny, w: o.cw, n }; gou.tipK = key; return (gou.tipS = best);
+  }
   function gouOverlay(ctx, G, el, dt, W, H, P, ku) {
     const t = performance.now(), m = gou.me, iAmIn = gouIn(G, me.id) && !m.out, R = GOU.R;
     const eating = gouEating(G);
@@ -666,14 +674,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
         ctx.font = f(22); ctx.fillStyle = '#fff'; ctx.fillText(G.duel ? gouDuelLine(G) : gouScore(G), cx, y0 + 84 * k); ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(`先赢 ${gouWinN(G)} 局的${G.team ? '队' : '人'}赢 · 大家满血重来`, cx, y0 + 120 * k);
       } else {
         const tips = G.duel ? (rd === 1 ? [G.fin ? '⚔️ 单挑 · 三战两胜' : `⚔️ 单挑赛 · 第 1 轮`, gouLane(G, me.id) >= 0 ? `你的对手：${gouN4(gouLanes(G)[gouLane(G, me.id)].find(o => o !== me.id))}` : gouByes(G).includes(me.id) ? '⏳ 你这轮轮空，直接进下一轮' : '👀 看他们打', '🪝 ⚡ 按住会转方向，放手才出', G.fin ? '没有道具、没有障碍' : '隔壁打不到你，赢了等墙打开'] : [gouDuelLine(G)]) : rd === 1 ? (G.pure ? [`⚔️ 纯对决 · 五局三胜`, G.team ? `你是 ${GOU_TN[G.team[me.id]] || '观众'}，同队打不到` : '最后站着的赢这局', '🪝 ⚡ 按住会转方向，放手才出', '没有道具、没有障碍，只靠走位'] : [`${GM.e} ${GM.n} · 五局三胜`, G.team ? `你是 ${GOU_TN[G.team[me.id]] || '观众'}，同队打不到` : '最后站着的赢这局', '🪝 ⚡ 按住会转方向，放手才出', '🌿 躲草丛敌人看不到你', '边缘的 😋 吞噬 ✨ 净化要用钩子勾']) : [`第 ${rd} 局 · ${gouScore(G)}`];
-        const lh = land ? 18 : 22, th = tips.length * lh + 10, td = (land ? 46 : 64) - lh * 0.72; let ny = land ? H * 0.27 : H * 0.36, tc = cx, tw = cw; // 倒数和提示不可以盖住自己：先看自己站在画面哪里，再让开
-        if (iAmIn) {
-          const a = P(m.x, m.y, 0), b = P(m.x, m.y, gou.r3 ? 132 : 198), l = a.x - 38, r = a.x + 38, u = b.y - 28, d = a.y + 14, on = (x, w, y, h) => x - w / 2 < r && x + w / 2 > l && y < d && y + h > u;
-          if (on(tc, tw, ny + td, th) || on(tc, 64, ny - 34, 68)) {
-            if (land) { const wr = Math.min(cw, cR - r - 8), wl = Math.min(cw, l - 8 - cL); if (Math.max(wr, wl) >= 210) { if (wr >= wl) { tw = wr; tc = r + 8 + wr / 2; } else { tw = wl; tc = l - 8 - wl / 2; } } }
-            else if (u - 8 - th - td - 34 >= 118 + Y0) ny = u - 8 - th - td; else if (d + 42 + td + th <= H * 0.7) ny = d + 42;
-          }
-        }
+        const lh = land ? 18 : 22, td = (land ? 46 : 64) - lh * 0.72, me0 = iAmIn ? [P(m.x, m.y, 0), P(m.x, m.y, gou.r3 ? 132 : 198)] : null, sp = gouTipSpot(tips.length, { W, H, cx, cw, lh, td, ny: land ? H * 0.27 : H * 0.36, land, bx, me0 }), tc = sp.c, tw = sp.w, ny = sp.y, th = sp.n * lh + 10; // 不盖住自己、按钮、上面那排
+        if (sp.n < tips.length) { const k = sp.n > 2 ? [0, 1, 2, 3].slice(0, sp.n) : sp.n > 1 ? [0, 2] : [2]; tips.splice(0, tips.length, ...k.map(i => tips[i]).filter(Boolean)); }
         ctx.font = f(land ? 72 : 84); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; bx.push({ n: 'count', x: tc - 30, y: ny - 34, w: 60, h: 68 }); ctx.strokeText(Math.ceil(-el), tc, ny); ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), tc, ny);
         ctx.font = `800 ${land ? 12 : 14}px sans-serif`;
         const ty0 = ny + (land ? 46 : 64); ctx.fillStyle = 'rgba(0,0,0,.55)'; bx.push({ n: 'tips', x: tc - tw / 2, y: ty0 - lh * 0.72, w: tw, h: th }); ctx.beginPath(); ctx.roundRect(tc - tw / 2, ty0 - lh * 0.72, tw, th, 12); ctx.fill(); ctx.fillStyle = '#fff'; tips.forEach((s, i) => ctx.fillText(s, tc, ty0 + i * lh, tw - 12));
