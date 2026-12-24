@@ -51,16 +51,17 @@
     WKX.u.uAt.value = wkAtlas();
     WKX.toon = wkPatch(new T.MeshToonMaterial({ gradientMap: grad })); WKX.toonLo = wkPatch(new T.MeshBasicMaterial(), { lo: 1 }); WKX.leaf = wkPatch(new T.MeshToonMaterial({ gradientMap: grad, side: T.DoubleSide }), { key: 'f' }); WKX.leafLo = wkPatch(new T.MeshBasicMaterial({ side: T.DoubleSide }), { lo: 1, key: 'f' });
     WKX.glass = wkPatch(new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.42, depthWrite: false }), { key: 'g' });
-    WKX.ol = new T.ShaderMaterial({ side: T.BackSide, fog: true, uniforms: Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { uC: { value: new T.Color(WK_OL) } }),
-      vertexShader: '#include <common>\n#include <fog_pars_vertex>\nattribute vec4 aN, aL, aC; uniform float uT, uOl; uniform vec3 uC; varying vec3 vO; void main() { float lf = step(.004, aL.a); vO = mix(uC, pow(aC.rgb, vec3(2.2)) * vec3(.2, .24, .3) + uC * .25, lf); vec3 transformed = position; ' + WK_SWAY + `
+    WKX.ol = new T.ShaderMaterial({ side: T.BackSide, fog: true, clipping: true, /* 躲猫猫会切掉挡镜头的墙；没有设切面时不多算 */ uniforms: Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { uC: { value: new T.Color(WK_OL) } }),
+      vertexShader: '#include <common>\n#include <fog_pars_vertex>\n#include <clipping_planes_pars_vertex>\nattribute vec4 aN, aL, aC; uniform float uT, uOl; uniform vec3 uC; varying vec3 vO; void main() { float lf = step(.004, aL.a); vO = mix(uC, pow(aC.rgb, vec3(2.2)) * vec3(.2, .24, .3) + uC * .25, lf); vec3 transformed = position; ' + WK_SWAY + `
  vec4 q = vec4(transformed, 1.); vec3 n = aN.xyz;
 #ifdef USE_INSTANCING
  q = instanceMatrix * q; n = mat3(instanceMatrix) * n;
 #endif
  vec4 mvPosition = modelViewMatrix * q; float d = -mvPosition.z; mvPosition.xyz += normalize(normalMatrix * n) * aN.w * uOl * mix(.0021, .0015, lf) * clamp(d, 2., 16.) * (1. - smoothstep(26., 60., d)); gl_Position = aN.w > .004 ? projectionMatrix * mvPosition : vec4(2., 2., 2., 1.);
  #include <fog_vertex>
+ #include <clipping_planes_vertex>
  }`,
-      fragmentShader: '#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vO; void main() { gl_FragColor = vec4(vO, 1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}' });
+      fragmentShader: '#include <common>\n#include <fog_pars_fragment>\n#include <clipping_planes_pars_fragment>\nvarying vec3 vO; void main() {\n#include <clipping_planes_fragment>\n gl_FragColor = vec4(vO, 1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}' });
     WKX.ol.uniforms.uT = WKX.u.uT; WKX.ol.uniforms.uOl = WKX.u.uOl;
     // 光晕：永远面对镜头的软圆，一个 mesh 画完全部
     WKX.halo = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: WKX.u.uT, uK: { value: 1 } },
