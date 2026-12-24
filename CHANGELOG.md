@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.37.0 — 2026-12-24 20:12
+- 勾勾乐最后一击 3D 动画、每场评分、准备和徽章、开麦更稳
+- Previous README: `docs/archive/README_2026-12-24_2012.md`
+
 ## v0.36.0 — 2026-12-24 18:47
 - 勾勾乐 ⚔️ 单挑赛上线：2–8 人一对一，断线算弃权，3D 人物省一半 CPU
 - Previous README: `docs/archive/README_2026-12-24_1847.md`
