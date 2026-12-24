@@ -734,7 +734,7 @@
     tqHost(now, g); tqAimSend(now);
     const tm = document.getElementById('tqTm'); if (tm) { const left = g.o.timer && g.ph === 'play' && !tq.sim && tq.shown && tq.shown.n === g.n ? Math.max(0, Math.ceil(g.o.timer - (now - tq.turnAt) / 1000)) : -1, t = left >= 0 ? '⏱ ' + left : ''; if (tm.textContent !== t) tm.textContent = t; }
     if (!tq.M) return; // 刚重画过整页：下一帧再量大小
-    if (tq.dirty || tqSeen(now, g) || (tq.anim && now - tq.drawAt > 50)) { tq.dirty = 0; tq.drawAt = now; tqSeen(now, g); tqDraw(now, g); tq.draws = (tq.draws || 0) + 1; }
+    if (tq.dirty || tqSeen(now, g) || now - tq.drawAt > (tq.anim ? 50 : 3000)) { /* 没变也 3 秒画一次：iPhone 切出去再回来，画布有时候会被清空 */ tq.dirty = 0; tq.drawAt = now; tqSeen(now, g); tqDraw(now, g); tq.draws = (tq.draws || 0) + 1; }
   }
   // 画面上看得到的东西有没有变（没变就不重画：球停着的时候不用一秒画 20 次）。有变 → 记下新的，回 true
   function tqSeen(now, g) {
