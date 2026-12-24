@@ -1,4 +1,13 @@
-import sys
+import sys, re
+# 🆕 每次上线都要写「更新了什么」：src/news.js 最上面（不算草稿）那条的版本要等于 CHANGELOG.md 最上面的版本，不然停在这里
+_m=re.search(r'^## v(\d+\.\d+\.\d+)', open('CHANGELOG.md',encoding='utf8').read(), re.M)
+if not _m: sys.exit('build.py 停：CHANGELOG.md 找不到「## v1.2.3」这样的版本行')
+VERSION=_m.group(1); _k=lambda v: tuple(int(x) for x in v.split('.'))
+_nv=re.findall(r"^\s*\{\s*v:\s*'(\d+\.\d+\.\d+)'", open('src/news.js',encoding='utf8').read(), re.M)
+_live=[v for v in _nv if _k(v)<=_k(VERSION)]
+if not _live or _live[0]!=VERSION:
+    sys.exit('build.py 停：CHANGELOG.md 最上面是 v%s，可是 src/news.js 没有这一版的「更新了什么」（现在最新的是 %s）。\n  → 在 src/news.js 的 NEWS 最上面加一条：{ v: \'%s\', d: \'年-月-日\', t: [\'🎯 一句玩家看得懂的话\'] }，再 build。' % (VERSION, ('v'+_live[0]) if _live else '没有', VERSION))
+if _nv!=sorted(_nv,key=_k,reverse=True) or len(set(_nv))!=len(_nv): sys.exit('build.py 停：src/news.js 的 NEWS 要新的在上面、版本不可以重复：'+', '.join(_nv))
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()  # offline.js 要先跑（✈️ 离线模式）
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
@@ -8,8 +17,15 @@ import os
 for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
+extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
+extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
+css+=open('src/news.css',encoding='utf8').read()
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
 out=t.replace('/*CSS*/',css,1).replace('/*APP*/',app,1)
+assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
+open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit
+_d=[v for v in _nv if _k(v)>_k(VERSION)]
+print('news: v%s ok'%VERSION + (('，草稿（玩家还看不到）：'+', '.join(_d)) if _d else ''))
 open('party.html','w',encoding='utf8').write(out); print(len(out))

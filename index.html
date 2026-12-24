@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0908">
 <title>朋友局 · JK 派对</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
 :root{--hair:rgba(246,226,168,.10);--hair2:rgba(246,226,168,.22);--goldbg:linear-gradient(180deg,#f4dfa3,#d3ad5f);--bg:#0b0908;--panel:#191411;--panel2:#221b16;--line:#33291f;--ink:#f5eee2;--mute:#a59988;--dim:#73695b;--gold:#d9b46a;--gold2:#f6e2a8;--gold3:#8a6a34;--red:#d2443a;--red2:#7d1712;--up:#63d08f;--dn:#f0685c;--ivory:#fbf6ea;
@@ -76,7 +76,7 @@ input::placeholder{color:var(--dim)}
 .coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b84f 55%,#9c7422);box-shadow:inset 0 0 0 1.5px rgba(120,80,10,.55);vertical-align:-2px;margin-right:4px;flex:none}
 
 /* ── 上面那排 ── */
-.top{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;flex:none;position:sticky;top:0;z-index:20;background:rgba(9,8,7,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;flex:none;position:sticky;top:0;z-index:20;background:rgba(9,8,7,.94)}
 .page>.top{margin:0 -16px 10px}
 .roomchip{font:800 14px var(--fb);letter-spacing:.14em;color:var(--gold2);background:rgba(217,180,106,.1);border:1px solid rgba(217,180,106,.35);border-radius:10px;padding:5px 10px;display:flex;align-items:center;gap:6px}
 .roomchip i{font-style:normal;font-weight:400;font-size:10px;letter-spacing:0;color:var(--mute)}@media (max-width:380px){.roomchip i{display:none}}
@@ -1141,7 +1141,7 @@ details.acct[open] summary{margin-bottom:12px}details.acct input{margin-bottom:8
 .crowd .plist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:8px 14px 2px}.crowd .plist::-webkit-scrollbar{display:none}
 .crowd .pp{flex:none;width:58px}.pp.me .av{box-shadow:0 0 0 2px #17120c,0 0 0 4px var(--gold2)}
 .crowd .nrow{margin:12px -14px 0;padding:0 14px}
-.gbar{position:sticky;top:48px;z-index:15;margin:10px -16px 0;padding:8px 16px 8px;background:rgba(11,9,8,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gbar{position:sticky;top:48px;z-index:15;margin:10px -16px 0;padding:8px 16px 8px;background:rgba(11,9,8,.96)}
 .gbar .gsearch{display:flex;gap:8px;margin:0 0 8px}.gbar .gsearch input{flex:1;min-width:0}
 .gbar .gsearch #gClear{right:60px}.gbar .gsearch:not(:has(.dice)) #gClear{right:6px}
 .gsearch .dice{position:static;transform:none;flex:none;width:46px;height:auto;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:21px}
@@ -1492,6 +1492,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
 .ib.mic.wait{animation:micWait 1s ease-in-out infinite}
 @keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}
+#awayN{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:58;max-width:92vw;padding:6px 14px;border-radius:99px;background:#1c1712;border:1px solid rgba(255,200,90,.5);color:#ffe2a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#awayN[hidden]{display:none}
 
 /* ═══ 高级感改版（2026-12-16，v0.17.0）═══
    只改外观：颜色、边线、阴影、字距。不改结构、不改 class 名字。
@@ -1576,6 +1577,43 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .offp{border-color:var(--hair2)}
 .off-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}.off-h span{font-size:30px}.off-h b{display:block;font:900 18px var(--fd);color:var(--gold2);letter-spacing:.08em}.off-h small{display:block;font-size:12.5px;color:var(--mute);line-height:1.5;margin-top:2px}
 .offbtn{font-size:14px;font-weight:600;margin:4px 0 12px}
+
+/* 🆕 更新了什么（news.js） */
+#newsLay{position:relative;z-index:80}
+.nw-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));animation:bgin .18s ease-out}
+.nw-card{width:100%;max-width:400px;max-height:calc(100svh - 32px);display:flex;flex-direction:column;background:linear-gradient(180deg,#221a14,#15110e);border:1px solid var(--hair2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);padding:16px 16px 14px;animation:nwin .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes nwin{from{transform:translateY(14px) scale(.96);opacity:0}}
+.nw-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:none;margin-bottom:8px}
+.nw-h b{font:900 20px var(--fd);color:var(--gold2);letter-spacing:.06em}
+.nw-h span{font-size:12px;color:var(--mute)}
+.nw-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.nw-v{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.nw-v:first-child{border-top:0;padding-top:2px}
+.nw-vh{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.nw-vh b{font-size:12px;color:#1a140a;background:var(--goldbg);border-radius:99px;padding:2px 9px;font-weight:800}
+.nw-vh span{font-size:12px;color:var(--mute)}
+.nw-vh em{font-style:normal;font-size:11px;color:var(--up);margin-left:auto}
+.nw-v ul{list-style:none;margin:0;padding:0}
+.nw-v li{font-size:14px;line-height:1.5;color:var(--ink);padding:2px 0}
+.nw-f{flex:none;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.nw-f .btn{margin-top:6px}
+.nw-f .link{padding:9px 16px 2px}
+.nw-now{font-size:13px;color:var(--mute);margin:0 0 6px}
+.nw-now b{color:var(--gold2);font-size:15px}
+.nw-sheet .nw-v:first-of-type{border-top:0}
+.newsln{display:block;margin:2px auto 0;color:var(--dim);font-size:12px;text-decoration:none;padding:10px 14px}
+.mlist .mver{color:var(--dim);font-size:12px;margin-left:8px}
+#newsBar{display:block;width:100%;border:0;border-bottom:1px solid #6b5327;background:linear-gradient(180deg,#3a2c14,#2a2010);color:var(--gold2);font:inherit;font-size:14px;font-weight:700;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;text-align:center;letter-spacing:.02em}
+#newsBar[hidden]{display:none}
+@media (orientation:landscape) and (max-height:480px){
+  .nw-card{max-width:560px;padding:10px 14px}
+  .nw-h{margin-bottom:2px}
+  .nw-v{padding:5px 0}
+  .nw-v li{font-size:13px;line-height:1.4;padding:1px 0}
+  .nw-f{flex-direction:row;justify-content:center;gap:14px;padding-top:4px}
+  .nw-f .btn{width:auto;padding:8px 30px;margin-top:0}
+  .nw-f .link{padding:8px}
+}
 </style>
 </head>
 <body>
@@ -2067,6 +2105,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
   const pcolor = id => COLORS[pidx(id) % COLORS.length];
   const isBot = id => (id || '').startsWith('bot');
+  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000); // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
   const HALL = 'HALL'; // 大家默认都进这个大厅
   // 房间自己出的题目（房主在大厅打字加的）
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
@@ -2140,7 +2179,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       <section class="shelf"><div class="lbl">大家最爱玩</div>
         <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>`;
+      <p class="tiny">仅供娱乐，请理性游戏</p>
+      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
     { // 我的人物：会动，点一下开选人画面
       const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
       if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
@@ -2175,6 +2215,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
+    on('newsBtn', newsAll);
+    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -2473,31 +2515,47 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
   function applyState(st, v) {
     clearTimeout(provT); provT = null; Sreal = null;
-    S = st; ver = v;
+    const was = role; S = st; ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
+    if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
     render();
   }
 
+  // 网络抖一下：同一份再送几次（0.4 / 1.2 / 2.5 秒），不要一失败就把人家刚按的丢掉。一次最多等 6 秒，不然换 wifi 时会永远卡在「存着」、之后什么都按不动
+  const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
+  const netRace = p => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 6000)))]).finally(() => clearTimeout(t)); };
+  const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)); // 数据库会换栏位的次序，所以排好再对
+  let netToast = 0, netFail = 0;
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
-    while (busy) await new Promise(r => setTimeout(r, 40));
-    if (!S || !code) return false;
+    const nf = netFail; while (busy) { await new Promise(r => setTimeout(r, 40)); }
+    if (!S || !code || nf !== netFail) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
     busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {
-        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
+        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code, prev = S;
         if (mutate(next) === false) { if (tries) render(); return false; }
         { const sk = chxSkins(next.players, next.phase === 'lobby'); for (const p of next.players) if (p.ch || p.bot) p.sk = sk[p.id]; } // 每个人的人物和颜色：分好就跟着房间走，同一个人物自动不同颜色
-        S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
+        { const was = role; S = next; role = S.hostId === me.id ? 'host' : 'guest'; if (was && was !== role) invalidate(); } render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
         if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
-        const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
-        if (code !== c) return false;
-        if (error) { fx.toast('存不进去：' + error.message); ver = base - 1; refresh(); return false; }
+        let data, error, again = false;
+        for (const w of [0, 400, 1200, 2500]) {
+          if (w) { again = true; await new Promise(r => setTimeout(r, w)); if (code !== c) return false; }
+          ({ data, error } = await netRace(sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver')));
+          if (code !== c) return false;
+          if (!netErr(error)) break;
+        }
+        if (error) { // 真的送不出去：画面退回去（不要骗人说按到了），讲一次就好
+          netFail++; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
+          if (ver === base) { S = prev; role = S.hostId === me.id ? 'host' : 'guest'; ver = base - 1; render(); } refresh(); return false;
+        }
         if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); } catch {} return true; }
         await new Promise(r => setTimeout(r, 60 + Math.random() * 160));
-        const fresh = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+        const fresh = await netRace(sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle());
         if (code !== c) return false;
+        if (again && fresh.data && fresh.data.ver === base + 1 && canon(fresh.data.state) === canon(next)) { S = fresh.data.state; ver = base + 1; return true; } // 其实上一次已经存到，只是回条丢了：不要再做一次
+        if (!fresh.data && ver === base) S = prev; // 拿不到新的：从没改过的那份再做，不可以叠上去变成按两次
         if (fresh.data) { S = fresh.data.state; ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
       }
       fx.toast('太多人同时按，再按一次');
@@ -2610,7 +2668,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
       save(st => {
         const G2 = GAMES[st.game];
-        const ids = st.players.map(p => p.id).filter(isOn).slice(0, G2.max); // 不在线的人不发牌
+        const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
         st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
@@ -8029,7 +8087,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function wwBotTurn(g) { // 电脑的夜晚动作（房主算）
     const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
     setTimeout(() => save(st => {
-      const G = st.g, live = G.ids.filter(id => G.alive[id]);
+      const G = st.g; if (st.game !== 'wolf' || !G.alive) return false; const live = G.ids.filter(id => G.alive[id]);
       if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
       if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
       if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
@@ -8378,7 +8436,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (tt.garb) { const k = Math.min(tt.garb, 8); tt.garb -= k; const hole = Math.floor(Math.random() * 10); for (let i = 0; i < k; i++) { tt.b.splice(0, 10); const row = Array(10).fill(7); row[hole] = -1; tt.b.push(...row); } sfx.hit(); fx.shake('#ttcv'); }
     ttNext();
   }
-  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[me.id]) return false; g.dead[me.id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [me.id]: tt.lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }); }
+  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => ttOut(st, me.id, tt ? tt.lines : 0)); }
+  function ttOut(st, id, lines) { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[id]) return false; g.dead[id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [id]: lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
@@ -8512,7 +8571,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
-  function slSave(G, dist, id) { id = id || me.id; save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }); }
+  function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
+  function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -12605,7 +12665,7 @@ void main() { vec3 n = normalize(v); float y = abs(n.y); vec3 k = mix(c, b, smoo
     const put = () => { const S = L[a.i], p = pr(a.i); a.q = S[0]; a.half = wkHalf = S[2] ? 1 : 0; world.quality(a.q); renderer.setPixelRatio(a.mic === 2 && a.touch ? Math.max(Math.min(1, p), p * 0.87) : p); a.n = a.s = a.m1 = a.m2 = a.good = a.bad = 0; a.skip = 1.2; }; // 自己开着麦：少画四分之一的点（看不太出来，凉一点）
     const go = (i, save) => { a.i = i; a.at = a.tr = 0; put(); if (save) try { localStorage.setItem(a.key, JSON.stringify({ v: 2, i, t: Date.now() })); } catch {} };
     if (a.w !== world) { Object.assign(a, { w: world, i: Math.min(a.i, L.findIndex(s => s[2]) - 1), cap: 0, need: 6, cpu: 0, lock: 0, ok: {}, f0: null, tr: 0, at: 0, mic: micNow() }); put(); a.skip = 3; } // 新的一局：先热身，不算
-    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
+    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden) || (typeof COV !== 'undefined' && COV.k)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
     a.n++; a.s += realDt; if (realDt > a.m1) { a.m2 = a.m1; a.m1 = realDt; } else if (realDt > a.m2) a.m2 = realDt; if (a.s < 1.6) return a.q;
     const f = a.n > 8 ? (a.n - 2) / (a.s - a.m1 - a.m2) : a.n / a.s; a.at += a.s; a.n = a.s = a.m1 = a.m2 = 0; a.fps = f; // 最久的两格不算：卡一下不是慢
     const m = micNow(); if (m !== a.mic) { const p = a.mic === 2 || m === 2; a.mic = m; if (p) { put(); return a.q; } } if (a.at > 45) a.ok[a.i] = 1; // 这一级玩过 45 秒：之后才掉 = 热了，不是手机不行
@@ -14245,10 +14305,10 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
       if (g.dead[by] || g.dead[to] || g.num[to] !== n || !g.ids.includes(by)) return false;
       g.dead[to] = Object.keys(g.dead).length + 1; g.kills[by] = (g.kills[by] || 0) + 1; g.killer[to] = by; g.num[by] = cmNewNum(g);
       g.feed = { k: ((g.feed && g.feed.k) || 0) + 1, by, to, n };
-      const alive = g.ids.filter(id => !g.dead[id]);
-      if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); }
+      camEnd(st);
     });
   }
+  function camEnd(st) { const g = st.g, alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); } }
   function cmFire(n) {
     const G = S && S.g; if (!cm || !G || S.game !== 'cam' || G.ph !== 'play' || !cmAlive(G, me.id)) return;
     if (fx.t('cam:' + G.seed) / 1000 - 3.2 < 0) return;
@@ -14327,29 +14387,75 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     ctx.shadowBlur = 0;
   }
+  // 3D 上面那层字：先把「这一格要画什么」记下来，跟上一格一模一样就不画（有阴影的字盖满整个画面，每秒画 60 次很烫）。游戏照样每格叫，不用自己算有没有变。
+  // paint 只可以用下面这些；会动的图（影片、渐层）不要放进来
+  const HUD_F = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'moveTo', 'lineTo', 'arc', 'fill', 'stroke', 'fillText', 'strokeText', 'fillRect', 'strokeRect'], HUD_P = ['fillStyle', 'strokeStyle', 'lineWidth', 'font', 'textAlign', 'textBaseline', 'shadowColor', 'shadowBlur', 'globalAlpha'];
+  function hudRec(ctx) {
+    const R = { ctx, a: [], b: [], n: 0, m: -1, draws: 0 }, h = (R.h = {}), put = v => { R.a[R.n++] = v; };
+    HUD_F.forEach((k, i) => (h[k] = (...v) => { put(i); put(v.length); for (const x of v) put(x); }));
+    HUD_P.forEach((k, i) => { let cur = ctx[k]; Object.defineProperty(h, k, { get: () => cur, set: v => { cur = v; put(-1 - i); put(v); } }); });
+    h.measureText = t => { ctx.font = h.font; return ctx.measureText(t); };
+    return R;
+  }
+  function hudDraw(hc, W, H, dpr, paint) {
+    const R = hc.jkHud || (hc.jkHud = hudRec(hc.getContext('2d'))), c = R.ctx, w = Math.round(W * dpr), y = Math.round(H * dpr); R.n = 0; paint(R.h);
+    let same = hc.width === w && hc.height === y && R.n === R.m; for (let i = 0; same && i < R.n; i++) if (R.a[i] !== R.b[i]) same = false; if (same) return;
+    if (hc.width !== w || hc.height !== y) { hc.width = w; hc.height = y; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); R.draws++;
+    const a = R.a; for (let i = 0; i < R.n;) { const k = a[i++]; if (k < 0) c[HUD_P[-1 - k]] = a[i++]; else { const n = a[i++]; c[HUD_F[k]](...a.slice(i, i + n)); i += n; } }
+    R.a = R.b; R.b = a; R.m = R.n;
+  }
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
   // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上
+  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；t = 现在这一格；fast = 荧幕是不是 100 格以上
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
+  // ── 🥱 被盖住就少画（所有游戏共用，2D 也算，2026-12-24）──
+  // 成绩卡、菜单、换人物盖着游戏的时候，下面以前照样一秒画 60 格（卡片还要每格重新模糊一次）：大家看成绩看多久，手机就白烫多久。
+  // COV.k：0 看得到，照常 / 1 菜单盖在还在玩的游戏上 / 2 全屏的卡片盖着，可是这一局还在跑（别人还在玩、下一局快开始）/ 3 打完了，全屏成绩卡 / 4 打完了，小张的卡，看得到后面
+  // 还在跑的（1、2）：游戏自己的计算照 30 格走（房主的手机还要帮大家算），只是 3D 少画。打完的（3）：整个循环一秒醒 4 次。卡片一收起来 gfxWake 马上叫醒，不会等。
+  const COV = { k: 0, at: -1e9, el: null, solid: 0, t0: 0, run: 0, tag: 0, own: new WeakSet(), nap: new Map() }, COV_W = [0, 29, 29, 240, 29], COV_D = [0, 120, 500, 1000, 0]; // W = 循环最少隔几毫秒；D = 3D 最少隔几毫秒画一次
+  const COV_END = new Set(['over', 'done', 'end']);
+  function gfxCover(t) { // 一秒最多看 10 次
+    if (t >= COV.at && t - COV.at < 100) return COV.k; COV.at = t; let k = 0;
+    if (S && S.phase === 'play') {
+      const e = document.querySelector('#app .endcard, #app .bw-card, #app .bnd-card, #app .mvr-end'); if (e !== COV.el) { COV.el = e; COV.solid = 0; COV.t0 = t; }
+      if (e && !COV.solid && +getComputedStyle(e).opacity > 0.97) COV.solid = 1; // 卡片还没浮出来（最后一击、领奖台）：照常画
+      const over = COV_END.has(S.g && S.g.ph) || !!(S.res && S.res.game === S.game && S.res.gid === S.gid);
+      if (e && COV.solid) k = e.matches('.bnd-card, .mvr-end') ? (t - COV.t0 > 6000 ? 4 : 0) : over ? 3 : 2;
+      if (k < 2 && document.querySelector('.chx-pk')) k = 2; else if (!k && ov.firstElementChild) k = 1;
+    } else COV.el = null;
+    return (COV.k = k);
+  }
+  function gfxWake() { // 画面换了：马上重新看一次；睡着的循环叫醒
+    COV.at = -1e9; if (!COV.nap.size || gfxCover(performance.now()) === 3) return; const l = [...COV.nap.values()]; COV.nap.clear(); for (const f of l) f();
+  }
+  function gfxHide(r) { // 这一格 3D 要不要跳过（留着上一张）。同一格画几次的（天空一次、人一次）要一起画或一起跳过
+    const g = COV_D[COV.k]; if (!g || r.domElement.closest('.chx-pk')) { r.jkD = 0; return false; } if (r.jkF === GFX.t) return r.jkH;
+    const c = r.domElement, z = c.width + 'x' + c.height, n = performance.now(); r.jkF = GFX.t; r.jkH = r.jkZ === z && n - r.jkD < g && r.jkD > 0; if (!r.jkH) { r.jkD = n; r.jkZ = z; } return r.jkH; // 转了横竖（大小变了）画布会空白：马上补一张
+  }
   function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
-    if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
-    const wait = () => (gfxHalf() ? 29 : GFX.fast > 40 ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
-    window.requestAnimationFrame = cb => {
-      if (!GFX.rs.length || !gfxOn()) return raf(cb);
-      const id = -(++seq), go = t => {
+    if (!window.requestAnimationFrame || window.requestAnimationFrame === GFX.wrap) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    const hot = () => GFX.rs.length > 0 && gfxOn(), wait = () => (gfxHalf() ? 29 : GFX.fast > 40 && gfxOn() ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
+    GFX.wrap = window.requestAnimationFrame = cb => {
+      if (!hot() && !(S && S.phase === 'play')) return raf(cb);
+      if (COV.tag) COV.own.add(cb); const id = -(++seq), own = COV.own.has(cb) || cb.name === 'chxBudTick', go = t => { // own = 盖在上面的那张自己的动画（换人物、头像）：不慢下来
         if (t !== GFX.last) { const d = t - GFX.last; GFX.last = t; GFX.fast = d > 0 && d < 10.5 ? Math.min(60, GFX.fast + 1) : Math.max(0, GFX.fast - 2); }
-        const d = t - GFX.run; if (d === 0 || d >= wait() || d < 0) { GFX.run = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); }
+        const k = own ? 0 : gfxCover(t), w = Math.max(wait(), COV_W[k]), d = t - (k ? COV.run : GFX.run);
+        if (d === 0 || d >= w || d < 0) { if (k) COV.run = t; else GFX.run = t; GFX.t = t; map.delete(id); cb(t); return; }
+        GFX.skip++; if (w < 200) { map.set(id, raf(go)); return; }
+        const up = () => { clearTimeout(n); COV.nap.delete(id); map.set(id, raf(go)); }, n = setTimeout(up, Math.max(0, w - d - 12)); COV.nap.set(id, up); map.set(id, -n); // 真的睡，不是每格醒来看一下
       };
       map.set(id, raf(go)); return id;
     };
-    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (n != null) caf(n); } else caf(id); };
+    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (COV.nap.delete(id)) clearTimeout(-n); else if (n != null) caf(n); } else caf(id); };
   }
+  gfxRaf();
   function gfxTick(r) { // 主画面每画一格叫一次
     const now = performance.now(), dt = (now - r.jkT) / 1000; if (dt < 0.004) return; r.jkT = now; // 同一格画几次只算一次
     if (r.jkSelf || !gfxOn() || r !== GFX.rs[GFX.rs.length - 1] || typeof wkAuto !== 'function') return;
@@ -14371,7 +14477,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
         const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); };
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
         this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
         GFX.rs.push(this);
@@ -14457,9 +14563,8 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     r3.line.visible = !!sh;
     if (sh) { const q = cm.pos[cm.shot.id], at = r3.line.geometry.attributes.position; at.setXYZ(0, mp.x, 60, mp.y); at.setXYZ(1, q.x, 60, q.y); at.needsUpdate = true; }
     r3.renderer.render(r3.scene, r3.cam);
-    const hc = cm.canvas, ctx = hc.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); cmHud(ctx, G, el, W, H);
+    const hc = cm.canvas, dpr = Math.min(2, window.devicePixelRatio || 1);
+    hudDraw(hc, W, H, dpr, h => cmHud(h, G, el, W, H));
   }
   GAMES.cam = {
     icon: '📸', name: '镜头大逃杀', sub: '真的脸上地图，看到号码就开枪',
@@ -15245,7 +15350,7 @@ self.onmessage = async e => {
     r3.sm = r3.sm.filter(s => { const age = now - s.at; if (age > HM.SMOKE + 800) { r3.scene.remove(s.m); return false; } const k = Math.min(1, age / 500); s.m.scale.set(k, k, k); s.mat.opacity = age > HM.SMOKE ? Math.max(0, 0.94 * (1 - (age - HM.SMOKE) / 800)) : 0.94; return true; });
     r3.renderer.render(r3.scene, r3.cam);
     if (hm.snapReq) { hm.snapReq = 0; try { hmShowPhoto(r3.renderer.domElement.toDataURL('image/jpeg', 0.85)); } catch {} } // 同一格读，不用 preserveDrawingBuffer
-    hmHud(hmHudCtx(W, H), G, el, W, H);
+    hudDraw(hm.canvas, W, H, Math.min(2, window.devicePixelRatio || 1), h => hmHud(h, G, el, W, H));
   }
   GAMES.hao = {
     icon: '🔢', name: '头顶号码', sub: '3D 小镇，看到四位数就按',
@@ -15458,7 +15563,8 @@ self.onmessage = async e => {
     const G = S && S.phase === 'play' && S.game === 'bow' && S.g; if (!G || !bw) return;
     if (G.ph === 'play' && bw.round !== G.round) bwNewRound(G);
     const now = performance.now(), el = bwEl(G);
-    if (G.ids.includes(me.id)) bwDetect(now);
+    if (G.ph === 'over' && bw.stream) bwCamOff(); // 打完了：镜头关掉
+    if (G.ids.includes(me.id) && !(bw.draw && bw.draw.src === 'touch') && (bw.draw || (G.ph === 'play' && bw.myN < BW.N && el <= BW.LIMIT))) bwDetect(now); // 用得到才认手（最吃电）：我射完了、看成绩、用手指拉的时候不认
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
     if (bw.r3) bw3Draw(G, el, now); else bw2Draw(G, el, now);
@@ -27302,13 +27408,235 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 }
 `; document.head.appendChild(s); })();
 
+  // ═════════ 📡 有人断线 / 锁屏：不要全部人一直等（2026-12-24）═════════
+  // 以前：轮到的人不在，回合制的游戏就停在那里，只能房主结束。现在：不见 AWAY_S 秒，裁判（房主）先帮他玩 / 跳过，他回来就接着玩（位置、手牌都还在）。
+  // 房主自己不见了：HOST_S 秒后换下一个在线的人当房主；原本的房主回来、回到大厅时自动还给他。
+  // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
+  const AWAY_S = 15, HOST_S = 12;
+  const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
+  const awIds = g => (g && (g.ids || g.order || g.p)) || [];
+  const awGone = id => (isBot(id) || id === me.id || online.has(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
+  const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
+  const awHere = (ids, off) => ids.filter(id => !off(id));
+  function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
+  const AWAY = {
+    maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
+    gomoku(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; goPut(st, goBot(g.b, g.turn)); },
+    c4(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; c4Put(st, c4Drop(g.b, c4Bot(g.b, g.turn))); },
+    memory(st, off) { const g = st.g, j = awNext(g.ids, g.turn, off); if (g.ph !== 'play' || !off(g.ids[g.turn]) || g.open.length === 2 || j < 0) return false; g.open = []; g.turn = j; },
+    numbomb(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.ids[g.turn])) return false; nbGuess(st, g.lo + Math.floor(Math.random() * (g.hi - g.lo + 1))); },
+    cross(st, off) { const g = st.g, n = g.ids.length, j = awNext(g.ids, g.turn % n, off); if (g.ph !== 'clue' || !off(g.ids[g.turn % n]) || j < 0) return false; g.turn += (j - (g.turn % n) + n) % n; },
+    dixit(st, off) {
+      const g = st.g, t = g.ids[g.teller], oth = g.ids.filter(id => id !== t);
+      if (g.ph === 'tell') { const j = awNext(g.ids, g.teller, off); if (!off(t) || j < 0) return false; g.teller = j; g.sub = {}; return; }
+      if (g.ph === 'pick') { const l = oth.filter(id => off(id) && !g.sub[id]); if (!l.length) return false; l.forEach(id => (g.sub[id] = kt.pick(g.hands[id]))); if (g.ids.every(id => g.sub[id])) { g.order = shuffle(Object.keys(g.sub)); g.ph = 'vote'; } return; }
+      if (g.ph === 'vote') { const l = oth.filter(id => off(id) && !g.votes[id]); if (!l.length) return false; l.forEach(id => (g.votes[id] = kt.pick(g.order.filter(x => x !== id)))); if (oth.every(id => g.votes[id])) dxScore(g); return; }
+      return false;
+    },
+    wolf(st, off) {
+      const g = st.g, live = g.ids.filter(id => g.alive[id]), of = r => live.find(id => g.roles[id] === r);
+      if (g.ph === 'n_w') { const ws = live.filter(id => g.roles[id] === 'w'), l = ws.filter(id => off(id) && !g.wv[id]); if (!l.length) return false; const lead = ws.find(id => g.wv[id]); if (!lead && ws.some(id => !off(id))) return false; const v = lead ? g.wv[lead] : kt.pick(live.filter(id => g.roles[id] !== 'w')); l.forEach(id => (g.wv[id] = v)); if (ws.every(id => g.wv[id])) { g.victim = kt.pick(kt.tally(g.wv).top); wwStep(st, 'n_s'); } return; }
+      if (g.ph === 'n_s' || g.ph === 'n_s2') { if (!off(of('s') || g.ids.find(id => g.roles[id] === 's'))) return false; wwStep(st, 'n_h'); return; }
+      if (g.ph === 'n_h') { if (!off(of('h'))) return false; wwDawn(st); return; }
+      if (g.ph === 'vote' && awVotes(g, live, off)) { wwTally(st); return; }
+      return false;
+    },
+    cham(st, off) {
+      const g = st.g;
+      if (g.ph === 'clue') { const h = awHere(g.ids, off); if (h.length === g.ids.length || !h.length || !h.every(id => g.clues[id])) return false; g.ids.forEach(id => { if (!g.clues[id]) g.clues[id] = '（断线）'; }); g.ph = 'vote'; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { chamTally(st); return; }
+      if (g.ph === 'guess' && off(g.cham)) { chamEnd(st, 't'); return; }
+      return false;
+    },
+    just(st, off) {
+      const g = st.g, n = g.ids.length, gu = g.ids[g.gi % n];
+      if (g.ph === 'clue') {
+        if (off(gu)) { const j = awNext(g.ids, g.gi % n, off); if (j < 0) return false; g.gi += (j - (g.gi % n) + n) % n; g.clues = {}; g.deck[g.card] = kt.pick(KT_WORDS()); return; } // 换人猜：他刚才看过词，所以换一张
+        const w = g.ids.filter(id => id !== gu), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.clues[id])) return false; justReveal(g); return;
+      }
+      if (g.ph === 'guess' && off(gu)) { g.guess = null; g.ok = null; justScore(g); return; }
+      return false;
+    },
+    insider(st, off) {
+      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; return; }
+      if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
+    },
+    spyf(st, off) { const g = st.g; if (g.ph === 'vote' && awVotes(g, g.ids, off)) { spyfTally(st); return; } if (g.ph === 'guess' && off(g.spy)) { spyfEnd(st, 'crew'); return; } return false; },
+    wave(st, off) {
+      const g = st.g; if (g.ph === 'clue') { const j = awNext(g.humans, g.humans.indexOf(g.giver), off); if (!off(g.giver) || j < 0) return false; g.giver = g.humans[j]; g.at = Date.now(); return; }
+      if (g.ph !== 'guess') return false; const w = g.ids.filter(id => id !== g.giver && !isBot(id)), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.lock[id])) return false; return wvReveal(st);
+    },
+    banluck(st, off) {
+      const g = st.g;
+      if (g.ph === 'players') { const l = g.ids.filter(id => off(id) && !g.done[id]); if (!l.length) return false; l.forEach(id => { while (!BL.canStand(g.hands[id]) && g.hands[id].length < 5) g.hands[id].push(g.deck.shift()); g.done[id] = true; }); if (g.ids.every(id => g.done[id])) g.ph = 'banker'; return; }
+      if (g.ph === 'banker' && off(g.banker)) { const h = g.hands[g.banker]; while (!BL.canStand(h) && h.length < 5) h.push(g.deck.shift()); g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; return; }
+      return false;
+    },
+    mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）
+      const g = st.g; if (g.ph !== 'play') return false; if (g.vote && awHere(mindVoters(g), off).every(id => g.vote.ok[id])) return mindStar(st);
+      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0]) : false;
+    },
+    avalon(st, off) {
+      const g = st.g, l = g.order.filter(off); if (!l.length) return false;
+      if (g.ph === 'team') { const j = awNext(g.order, g.leader, off); if (!off(g.order[g.leader]) || j < 0) return false; g.leader = j; g.team = []; }
+      else if (g.ph === 'vote') { const w = l.filter(id => g.votes[id] == null); if (!w.length) return false; w.forEach(id => (g.votes[id] = true)); }
+      else if (g.ph === 'quest') { const w = l.filter(id => g.team.includes(id) && g.qcards[id] == null); if (!w.length) return false; w.forEach(id => (g.qcards[id] = true)); }
+      else if (g.ph === 'assassin' && l.some(id => g.roles[id] === 'assassin')) avShoot(g, kt.pick(g.order.filter(id => AV.ROLE[g.roles[id]].good)));
+      else return false;
+      avResolve(st); avAward(st);
+    },
+    blind(st, off) { const g = st.g; if (g.ph !== 'ready') return false; const r = bdRoles(g, g.cur); if (!off(Object.keys(r).find(id => r[id] === 'm')) || !awHere(g.ids, off).length) return false; bdNextTurn(st); },
+    defuse(st, off) {
+      const g = st.g; if (g.ph !== 'run') return false; if (Date.now() - g.st0 > g.tl * 1000 + 2500) { g.ph = 'boom'; g.boom = 't'; return; } // 换了房主：旧的计时没人管了
+      const h = awHere(g.ids, off); if (h.length < 2 || h.length === g.ids.length) return false;
+      if (off(g.def)) { const all = g.ids; g.ids = h; dfLevel(g); g.ids = all; all.forEach(id => { if (!h.includes(id)) g.man[id] = []; }); return; }
+      const l = g.ids.filter(id => off(id) && (g.man[id] || []).length), to = h.filter(id => id !== g.def); if (!l.length) return false; l.forEach(id => { g.man[id].forEach((m, i) => { const x = g.man[to[i % to.length]]; if (!x.includes(m)) x.push(m); }); g.man[id] = []; }); // 说明书给还在的人看
+    },
+    // 动作类：只有自己的手机会讲「我死了」，不在的人就永远不会死 → 算他出局
+    tetris(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length || l.length === g.ids.length) return false; l.forEach(id => ttOut(st, id, 0)); },
+    slope(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && (g.res || {})[id] == null) : []; if (!l.length) return false; l.forEach(id => slOut(st, id, Math.max(0, Math.round((sl && sl.others[id] && sl.others[id].z) || 0)))); },
+    brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
+    cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
+  };
+  const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
+  function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
+    if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
+  }
+  function awTick() {
+    const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
+    if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
+    for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
+    for (const p of S.players) if (!isBot(p.id) && (online.has(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
+    // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
+    if (hg > 2 && !document.hidden && online.has(me.id)) {
+      const q = S.players.filter(p => !isBot(p.id) && online.has(p.id)).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
+      awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${code === HALL ? '等一下自动换人当房主' : `${left} 秒后换 ${pname(q[0])} 当房主`}` : '');
+      if (code !== HALL && i >= 0 && hg >= HOST_S + i * 6) { const old = S.hostId; awSeen[old] = now; save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; st.hostWas = { id: (st.hostWas && st.hostWas.by === old && st.hostWas.id) || old, by: me.id }; }).then(ok => { if (ok) { awSeen[old] = 1; fx.toast('房主断线了，先换你当房主'); } }); }
+      return;
+    }
+    // 原本的房主回来了：在大厅才还（玩到一半换房主会卡一下）
+    const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && online.has(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
+    const f = play && AWAY[S.game], g = S.g; if (!f || !g || g.ph === 'over') { awNote(''); return; }
+    const l = awIds(g).map(id => [id, awGone(id)]).filter(x => x[1] > 3).sort((a, b) => b[1] - a[1]);
+    if (!l.length) awNote(''); else { const [id, s] = l[0], left = Math.ceil(AWAY_S - s), n = pname(id) + (l.length > 1 ? ` 等 ${l.length} 个人` : ''); awNote(left > 0 ? `📡 ${n} 断线了，再等 ${left} 秒` : `📡 ${n} 断线中，先不等他`); }
+    if (role !== 'host' || busy || now < awHold) return;
+    const off = id => awGone(id) >= AWAY_S; if (!l.some(x => x[1] >= AWAY_S) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g))) return;
+    const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
+  }
+  let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);
+
+  // ═══ 🆕 更新了什么（2026-12-25）═══
+  // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
+  // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
+  const NEWS = [
+    { v: '0.43.0', d: '2026-12-25', t: ['📶 网络不好时会自己重试，刚按的东西不会不见', '🤝 有人掉线，大家不用一直等他', '🧊 看成绩、开菜单的时候手机没那么烫', '🆕 每次更新了什么，打开就看得到'] },
+    { v: '0.42.0', d: '2026-12-25', t: ['🪑 新游戏「躲猫猫」：家里和夜市两张地图，自己玩也有电脑陪你', '🪄 躲的人：走到东西旁边变成它，然后不要动；出声可以多拿分', '👉 抓的人：看哪样东西怪怪的就戳，戳错手指会痛'] },
+    { v: '0.41.0', d: '2026-12-25', t: ['🥊 勾勾乐用打的打死，最后一击换了新动画，更帅'] },
+    { v: '0.40.0', d: '2026-12-25', t: ['👆 勾勾乐滑屏幕看地图：现在可以滑到地图最边', '↩️ 放手，画面自己回到你身上', '📍 滑走的时候有小箭头指着你在哪里', '🏎️ 漂移小车多了新赛道：老街甘榜'] },
+    { v: '0.39.1', d: '2026-12-24', t: ['👉 勾勾乐滑屏幕看地图：手指往右就看右边，不再反过来'] },
+    { v: '0.39.0', d: '2026-12-24', t: ['🏮 勾勾乐多了一张地图：马来西亚老街', '🏅 打满 3 场才会排名，比较公平', '🎨 人物的颜色出来得更快'] },
+    { v: '0.38.0', d: '2026-12-24', t: ['🧑‍🤝‍🧑 人物精选成 12 个，每个有 4 种颜色可以换'] },
+    { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
+    { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
+  ];
+  const APP_V = '0.43.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+  const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
+  if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
+  const newsUnseen = () => { const s = store.get('pg.newsSeen', null); return s ? NEWS_ON.filter(n => newsCmp(n.v, s) > 0) : NEWS_ON; };
+  const newsItem = n => `<div class="nw-v"><div class="nw-vh"><b>v${n.v}</b><span>${+n.d.slice(5, 7)}月${+n.d.slice(8, 10)}日</span>${n.v === APP_V ? '<em>你现在的版本</em>' : ''}</div><ul>${n.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  let newsLay = null, newsAfter = null;
+  function newsClose() { if (newsLay) { newsLay.remove(); newsLay = null; } const f = newsAfter; newsAfter = null; if (f) f(); }
+  function newsShow(html) {
+    if (!newsLay) { newsLay = document.createElement('div'); newsLay.id = 'newsLay'; document.body.appendChild(newsLay); }
+    newsLay.innerHTML = html;
+  }
+  function newsAll() { // 菜单 / 首页最下面：整张名单 + 现在跑的版本
+    newsShow(`<div class="sheetbg" id="nwBg"><div class="sheet nw-sheet" id="nwBox">
+      <div class="sh-h"><b>🆕 更新了什么</b><button class="ib" id="nwX" aria-label="关掉">×</button></div>
+      <p class="nw-now">你现在的版本：<b id="nwVer">v${APP_V}</b></p>
+      ${NEWS_ON.map(newsItem).join('')}
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.id === 'nwBg' || e.target.closest('#nwX')) newsClose(); };
+  }
+  function newsCard(list) { // 新版第一次打开：小卡，点哪里都关
+    const more = list.length > 3 || NEWS_ON.length > Math.min(3, list.length);
+    newsShow(`<div class="nw-bg" id="nwBg"><div class="nw-card" id="nwCard">
+      <div class="nw-h"><b>🆕 更新了什么</b><span>v${APP_V}</span></div>
+      <div class="nw-body">${list.slice(0, 3).map(newsItem).join('')}</div>
+      <div class="nw-f"><button class="btn gold" id="nwOk">知道了</button>${more ? '<button class="link" id="nwAll">看全部</button>' : ''}</div>
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.closest('#nwAll')) return newsAll(); newsClose(); };
+  }
+  // 首页画好之后叫一次：有没看过的就弹。带房间链接进来的不弹（下次回首页才弹），同一版只弹一次
+  function newsHome(room) {
+    newsBar();
+    if (room || newsLay) { if (room) newsAfter = null; return; }
+    const list = newsUnseen();
+    if (!list.length) { newsAfter = null; return; }
+    store.set('pg.newsSeen', APP_V);
+    newsCard(list);
+  }
+
+  // ── 有新版：开着不关的人会一直是旧版。回到前面时、最多 10 分钟一次，悄悄问一个很小的 version.json；只在首页 / 大厅问，游戏中不问也不显示，永远不自己重载 ──
+  let newsRemote = null, newsAt = Date.now(), newsBusy = false, newsBarEl = null;
+  const newsIdle = () => !S || S.phase !== 'play';
+  async function newsCheck(force) {
+    if (OFF || newsBusy || document.hidden || !newsIdle() || navigator.onLine === false || !/^https?:$/.test(location.protocol)) return;
+    if (force !== true && Date.now() - newsAt < 6e5) return;
+    newsAt = Date.now(); newsBusy = true;
+    try {
+      const r = await fetch('version.json?t=' + newsAt, { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (j && /^\d+\.\d+\.\d+$/.test(j.v) && newsCmp(j.v, APP_V) > 0) newsRemote = j.v; }
+    } catch {}
+    newsBusy = false; newsBar();
+  }
+  function newsBar() { // 只在要变的时候才碰画面
+    const show = !!newsRemote && newsIdle();
+    if (!show) { if (newsBarEl && !newsBarEl.hidden) newsBarEl.hidden = true; return; }
+    if (!newsBarEl) {
+      newsBarEl = document.createElement('button'); newsBarEl.id = 'newsBar';
+      newsBarEl.onclick = () => { // 留在同一个房间：带着房间码重新载入
+        const p = new URLSearchParams(location.search); if (code) p.set('room', code); p.set('v', newsRemote);
+        location.replace(location.pathname + '?' + p.toString());
+      };
+      document.body.insertBefore(newsBarEl, document.body.firstChild);
+    }
+    newsBarEl.textContent = '🆕 有新版 v' + newsRemote + '，点一下更新';
+    if (newsBarEl.hidden) newsBarEl.hidden = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) newsCheck(); });
+  setInterval(newsCheck, 605000);
+
   // ═══ MAIN ═══
   if (!chxKey[me.ch]) { me.ch = chxOf(me.ch).k; store.set('pg.ch', me.ch); } // 存着的人物已经拿掉、也没写在 CHX_OLD：换一个
   // ═════════ 画面总管 ═════════
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
   let pendingRender = false, spinning = false, lastHTML = '', lastScr = '', lastOv = '', rdyFired = 0;
-  function invalidate() { lastHTML = ''; lastOv = ''; }
+  function invalidate() { lastHTML = ''; lastOv = ''; lobT = null; }
+  // 大厅只换有变的地方：以前有人进来 / 断线 / 按一下，整个大厅（八十几个游戏）重来，手指刚好按着的那格会换掉 = 白按、闪一下。
+  // 拿「上次的样子」和「新的样子」对，不看画面上自己加的记号（搜索藏起来的、开麦的）；对不上就老实整块换。
+  let lobT = null;
+  const htmlT = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  const nkey = n => (n.nodeType === 1 ? n.id || n.dataset.game || n.dataset.pp || n.dataset.cat || '' : '');
+  function domPatch(live, was, now) {
+    const L = [...live.childNodes], W = [...was.childNodes], N = [...now.childNodes]; if (L.length !== W.length) { live.replaceChildren(...N.map(n => n.cloneNode(true))); return; }
+    const byKey = new Map(), plain = [], used = new Set(); W.forEach((w, i) => { const k = nkey(w); if (k && !byKey.has(k)) byKey.set(k, i); else plain.push(i); });
+    const out = N.map(n => {
+      const k = nkey(n); let i = -1; if (k) { if (byKey.has(k)) i = byKey.get(k); } else { const j = plain.findIndex(q => W[q].nodeName === n.nodeName); if (j >= 0) i = plain.splice(j, 1)[0]; }
+      if (i < 0 || used.has(i) || W[i].nodeName !== n.nodeName) return n.cloneNode(true);
+      used.add(i); const l = L[i], w = W[i]; if (w.isEqualNode(n)) return l;
+      if (n.nodeType !== 1) { l.data = n.data; return l; }
+      for (const a of [...w.attributes]) if (!n.hasAttribute(a.name)) l.removeAttribute(a.name);
+      for (const a of [...n.attributes]) if (w.getAttribute(a.name) !== a.value) { l.setAttribute(a.name, a.value); if (a.name === 'value' && l !== document.activeElement) l.value = a.value; }
+      domPatch(l, w, n); return l;
+    });
+    L.forEach((l, i) => { if (!used.has(i)) l.remove(); });
+    let at = live.firstChild; for (const o of out) { if (o === at) at = at.nextSibling; else live.insertBefore(o, at); }
+  }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
@@ -27379,7 +27707,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
-  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); }
+  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); COV.tag = 1; try { chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); } finally { COV.tag = 0; } gfxWake(); }
 
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
@@ -27428,6 +27756,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
         <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
+        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
         <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
         ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
         ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
@@ -27437,7 +27766,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 
   // 规则一句一行（照句号切；太短的规则就不切）
   const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
-  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isOn(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
+  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
     const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
@@ -27502,6 +27831,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
+    newsBar(); // 「有新版」那条：游戏中收起来
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
@@ -27554,7 +27884,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
-      app.innerHTML = html;
+      const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
+      if (nt && lobT && keep && !force) domPatch(app, lobT, nt); else app.innerHTML = html;
+      lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
     }
@@ -27587,6 +27919,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
+    on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
     on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
@@ -27618,6 +27951,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    if (inGame) gfxWake(); // 成绩卡 / 菜单开了或收了：下面的游戏马上知道
     if (spinTo && doMain) spinAnim(spinTo);
   }
 
@@ -27635,7 +27969,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
+  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
 })();
 
