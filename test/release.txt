@@ -50,3 +50,4 @@ t_hide:2 120
 t_hide:3 120
 t_hide:4 120
 t_hide:5 120
+t_news 60
