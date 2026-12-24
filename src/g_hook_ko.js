@@ -96,7 +96,7 @@
     if (my) { for (const x of [290, 1110]) bx(x, -200, 580, 308, 260); for (const z of [212, 888]) bx(-200, z, 308, 425, 260); for (const z of [100, 300, 780, 980]) bx(W + 52, z, 40, 187, 50); for (const x of [105, 290, 475, 925, 1110, 1295]) bx(x, H + 52, 187, 40, 50); }
     else { for (let x = 0; x <= W; x += 350) { bx(x, -13, 48, 48, 72); bx(x, H + 13, 48, 48, 72); } for (let z = 275; z < H; z += 275) { bx(-13, z, 48, 48, 72); bx(W + 13, z, 48, 48, 72); } for (const [x, y, r] of GM.rocks) if (r > 60) bx(x, y, 40, 40, 112); } return B;
   }
-  const gkoRk = (x, y, z, [a, b, r]) => r * 0.64 * (1 + 0.14 * Math.sin((x * 0.21 + y * 0.37 + z * 0.53) * r / (Math.hypot(x, y, z) || 1) + a + b)); // 石头那个方向有多大
+  const gkoRk = (x, y, z, [a, b, r]) => r * 0.93 * (1 + 0.14 * Math.sin((x * 0.21 + y * 0.37 + z * 0.53) * r / (Math.hypot(x, y, z) || 1) + a + b)); // 石头那个方向有多大
   let gkoHit = 0; // 上一次是哪一条线被挡：先试它，很快就知道不行
   function gouKoHid(fk, sp, B, m, max) {
     const hk = !!fk.h, U = GOU_CH, c = Math.cos(sp.A), n = Math.sin(sp.A), R = GM.rocks, my = GM.my; L = gouKoRay(hk), N = L.length, j0 = gkoHit % N; let hit = 0;
