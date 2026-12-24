@@ -596,6 +596,8 @@
   // 真的东西一块一块合成（7 米一块，三种精细度）；变成东西的人 = 只有一个东西的「一块」。两边走同一段代码（hidBake）：
   // 同样的形状、同样的位置算法、同样的灯、同样的精细度（跟他站的那一块一样）→ 站定以后画出来一个点都不差。
   const HID_CH = 7;
+  // 自己的画质表（2026-12-24 减过：以前一格 20 万个三角形，手机会烫）。地图的墙、树不用最细的、不描边；可以变的东西才描边。d0 d1 = 多近用细 / 中，ol = 描边到几米，max = 东西一共最多几个三角形
+  const HID_Q = { high: { d0: 7.5, d1: 14, ol: 13, max: 34000 }, medium: { d0: 0, d1: 9, ol: 8, max: 20000 }, low: { d0: 0, d1: 6, ol: 0, max: 14000 } }, hidFix = p => p.k === 'stall'; // 摊子有灯，留在地图里画
   function hidRaw(k, v, l) { const r = hid.r3, K = k + '|' + v + '|' + l; return r.raw[K] || (r.raw[K] = wkRaw(k, { seed: v + 1, ...(HID_P[k].o ? HID_P[k].o(v) : {}) }, l)); }
   function hidMat(x, y, z, a, tilt, sy, sx) { const o = hid.r3.o; o.position.set(x, y, z); o.rotation.set(0, a, tilt || 0); o.scale.set(sx || 1, sy || 1, sx || 1); o.updateMatrix(); return o.matrix; }
   function hidBake(L, l) { // L: [{k, v, x, y, z, a}] → [主体, 玻璃] 两份形状
@@ -618,7 +620,7 @@
     if (only != null && C.h !== undefined) return; if (C.h) { C.G.remove(C.h); C.h.geometry.dispose(); } C.h = hidHalos(L); if (C.h) { C.h.renderOrder = 20 + ord; C.G.add(C.h); } C.sd = 0;
   }
   function hidStampSet() { // 停着的东西（真的 + 变的）的软影子全部放同一份、照位置排：两个影子叠在一起时，看不出哪个是后来的
-    const r = hid.r3, L = hid.M.props.filter(p => !HID_P[p.k].no && !p.off && p !== r.sno); for (const id in r.gh) if (r.gh[id].rs) L.push(r.gh[id].b); L.sort((a, b) => a.x - b.x || a.z - b.z || a.a - b.a || (a.k < b.k ? -1 : 1));
+    const r = hid.r3, L = hid.M.props.filter(p => !hidFix(p) && !p.off && p !== r.sno); for (const id in r.gh) if (r.gh[id].rs) L.push(r.gh[id].b); L.sort((a, b) => a.x - b.x || a.z - b.z || a.a - b.a || (a.k < b.k ? -1 : 1));
     if (r.st) { r.set.remove(r.st); hidGeoOff(r.st); } r.st = hidStamps(L); if (r.st) r.set.add(r.st); r.sd = 0; for (const C of Object.values(r.ch)) if (C.sd) hidSoftSet(C);
   }
   function hidHole(C, r, p, off) { // 被戳到在抖的那个：先从大块里拿掉，另外画一个会动的
@@ -626,11 +628,11 @@
   }
   function hidOff(p, off) { if (!!p.off === !!off || p.ci == null) return; const C = hidCh(p.x, p.z); for (const r of C.v) if (r) hidHole(C, r, p, off); p.off = off; hid.r3.sd = C.sd = 1; if (!off) p.sv = null; }
   function hidLod(cam, force) { // 每一块现在画多细（近的细、远的粗；太多三角形就整体放宽）
-    const r = hid.r3, Q = r.world.Q, p = cam.position, cs = Object.values(r.ch); r.fr.setFromProjectionMatrix(r.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const max = Q.low ? 18000 : r.world.q === 'medium' ? 42000 : 95000;
+    const r = hid.r3, p = cam.position, cs = Object.values(r.ch); r.fr.setFromProjectionMatrix(r.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const D = HID_Q[r.world.q] || HID_Q.medium, max = D.max;
     for (const C of cs) { C.d = Math.hypot(Math.max(C.x0 - p.x, 0, p.x - C.x1), Math.max(C.z0 - p.z, 0, p.z - C.z1), Math.max(p.y - 2, 0)); r.bx.min.set(C.x0, 0, C.z0); r.bx.max.set(C.x1, 2.4, C.z1); C.vis = r.fr.intersectsBox(r.bx); }
-    const lv = (C, k) => (Q.low ? (C.d < Q.d1 * k ? 1 : 2) : C.d < Q.d0 * k ? 0 : C.d < Q.d1 * k ? 1 : 2), sum = k => cs.reduce((a, C) => { if (!C.vis || !C.L.length) return a; const l = lv(C, k), v = C.v[l]; return a + (v ? v.tris : C.v[1].tris * 2.2) * (!Q.low && C.d < Q.ol * k ? 2 : 1); }, 0);
+    const lv = (C, k) => (C.d + 3 < D.d0 * k ? 0 : C.d < D.d1 * k ? 1 : 2), sum = k => cs.reduce((a, C) => { if (!C.vis || !C.L.length) return a; const l = lv(C, k), v = C.v[l]; return a + (v ? v.tris : C.v[1].tris * 2.2) * (C.d < D.ol * k ? 2 : 1); }, 0);
     if (sum(r.K) > max || (r.K < 1.4 && sum(r.K) < max * 0.6)) r.K = [1.4, 1.2, 1, 0.85, 0.7, 0.58, 0.46, 0.36, 0.26, 0.18, 0.1, 0.02].find(k => sum(k) <= max * 0.92) || 0.02;
-    for (const C of cs) { let l = lv(C, r.K); C.want = l; if (C.L.length && !C.v[l]) l = 1; const ol = !Q.low && C.d < Q.ol * r.K, key = l * 2 + (ol ? 1 : 0); if (key === C.lod && !force) continue; C.lod = key; C.l = l; C.ol = ol; C.v.forEach((v, i) => { if (!v) return; const on = i === l; if (v.m) v.m.visible = on; if (v.g) v.g.visible = on; if (v.o) v.o.visible = on && ol; }); }
+    for (const C of cs) { let l = lv(C, r.K); C.want = l; if (C.L.length && !C.v[l]) l = 1; const ol = C.d < D.ol * r.K, key = l * 2 + (ol ? 1 : 0); if (key === C.lod && !force) continue; C.lod = key; C.l = l; C.ol = ol; C.v.forEach((v, i) => { if (!v) return; const on = i === l; if (v.m) v.m.visible = on; if (v.g) v.g.visible = on; if (v.o) v.o.visible = on && ol; }); }
     for (const C of cs) if (C.cast) C.cast.geometry = C.v[C.d < 9 ? 1 : 2].m.geometry;
   }
   function hidMore(ms) { const t0 = performance.now(), W = Object.values(hid.r3.ch).filter(C => C.L.length && C.want === 0 && !C.v[0]).sort((a, b) => a.d - b.d); for (const C of W) { while ((C.pre = C.pre || 0) < C.L.length) { hidRaw(C.L[C.pre].k, C.L[C.pre].v, 0); C.pre++; if (performance.now() - t0 > ms) return; } hidChMake(C, 0); C.lod = -1; if (performance.now() - t0 > ms) return; } } // 最细的慢慢补，不卡
@@ -649,10 +651,10 @@
   function hidGhostOff(id) { const r = hid.r3, g = r.gh[id]; if (!g) return; const had = g.c; hidGhostClear(g); r.scene.remove(g.G); delete r.gh[id]; if (g.rs) { r.sd = 1; if (g.rc) g.rc.sd = 1; } if (had) r.world.reshadow(); }
   function hid3Map() { // 起这一局的场景
     const h = hid, r = h.r3, T = THREE, M = h.M; if (!r || !M) return; hid3Drop(); const sc = (r.scene = new T.Scene()), hs = M.kind === 'house', w = M.x1 - M.x0, d = M.z1 - M.z0; Object.assign(r, { ch: {}, gh: {}, raw: {}, K: 1, fn: 0, fr: new T.Frustum(), bx: new T.Box3(), set: new T.Group() }); sc.add(r.set);
-    const items = M.props.filter(p => HID_P[p.k].no).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]), hs ? hidWalls(M) : []);
-    r.world = wkMap(sc, r.renderer, hs ? 'house' : 'market', { seed: M.seed % 997, size: Math.max(w, d), items, ground: hs ? { w: 48, d: 44 } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) });
-    const cut = () => { r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.55 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
-    for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (HID_P[p.k].no) continue; const C = hidCh(p.x, p.z); p.ci = C.L.push(p) - 1; } for (const C of Object.values(r.ch)) { if (!C.L.length) continue; r.set.add(C.G); hidChFill(C); } r.st = r.sno = null; hidStampSet();
+    const items = M.props.filter(hidFix).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]), hs ? hidWalls(M) : []);
+    r.world = wkMap(sc, r.renderer, hs ? 'house' : 'market', { seed: M.seed % 997, size: Math.max(w, d), beltN: 0.55, items, ground: hs ? { w: 48, d: 44 } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) });
+    const cut = () => { r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 16 : r.world.q === 'medium' ? 9 : 6, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
+    for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (hidFix(p)) continue; const C = hidCh(p.x, p.z); p.ci = C.L.push(p) - 1; } for (const C of Object.values(r.ch)) { if (!C.L.length) continue; r.set.add(C.G); hidChFill(C); } r.st = r.sno = null; hidStampSet();
     if (!r.foam) r.foam = hidFoam(); const G = hidG(); if (G) for (const id of G.ids) hid3Man(id); // 人先全部做好，打的时候才不会卡
   }
   function hidWalls(M) { // 房子的墙：每一面照它朝着的那间房贴墙纸；门洞、窗都开好
@@ -668,8 +670,9 @@
   }
   function hid3Fx(k, x, y, z) { const f = hid.r3.fx; if (!f) return; const go = (n, ...a) => { try { if (f[n]) f[n](...a); } catch {} }; if (k === 'poof' || k === 'smoke') go('smoke', x, y, z); else if (k === 'confetti') { go('confetti', x, y, z); go('smoke', x, y, z); } else if (k === 'hit') go('hit', x, y, z); else if (k === 'caught') { go('confetti', x, y, z); go('spark', x, y, z); } else if (k === 'no') go('dust', x, y, z); }
   function hidFoam() { // 抓的人手上的大海绵手指
-    const T = THREE, g = new T.Group(), m = wkMat('#ffcf3f'), w = wkMat('#ff7a59'), add = (geo, mat, x, y, z, sx, sy, sz) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; }; const s = new T.SphereGeometry(1, 14, 10), c = new T.CapsuleGeometry(0.5, 1, 4, 10);
-    add(s, m, 0, 0.02, 0.1, 0.13, 0.15, 0.15); const f = add(c, m, 0, 0.09, 0.33, 0.1, 0.17, 0.1); f.rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) add(s, m, 0, 0.02 - i * 0.055, 0.22, 0.075, 0.04, 0.07); add(s, m, 0.1, 0.05, 0.13, 0.04, 0.045, 0.08); add(new T.CylinderGeometry(0.11, 0.13, 0.09, 14), w, 0, 0, -0.03, 1, 1, 1).rotation.x = Math.PI / 2; return g;
+    const T = THREE, g = new T.Group(), m = wkMat('#ffcf3f'), w = wkMat('#ff7a59'), L = [], add = (geo, mat, x, y, z, sx, sy, sz) => { const o = new T.Object3D(); o.geo = geo; o.position.set(x, y, z); o.scale.set(sx, sy, sz); if (mat === m) L.push(o); else L.w = o; return o; }; const s = new T.SphereGeometry(1, 14, 10), c = new T.CapsuleGeometry(0.5, 1, 4, 10);
+    add(s, m, 0, 0.02, 0.1, 0.13, 0.15, 0.15); const f = add(c, m, 0, 0.09, 0.33, 0.1, 0.17, 0.1); f.rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) add(s, m, 0, 0.02 - i * 0.055, 0.22, 0.075, 0.04, 0.07); add(s, m, 0.1, 0.05, 0.13, 0.04, 0.045, 0.08); add(new T.CylinderGeometry(0.11, 0.13, 0.09, 14), w, 0, 0, -0.03, 1, 1, 1).rotation.x = Math.PI / 2;
+    const one = (os, mat) => { const p = [], n = [], ix = []; for (const o of os) { o.updateMatrix(); const q = o.geo.clone().applyMatrix4(o.matrix), v0 = p.length / 3; p.push(...q.attributes.position.array); n.push(...q.attributes.normal.array); for (const i of q.index.array) ix.push(i + v0); q.dispose(); o.geo.dispose(); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); G.setIndex(ix); g.add(new T.Mesh(G, mat)); }; one(L, m); one([L.w], w); return g; // 每种颜色合成一个：一只手 2 次绘制（以前 8 次）
   }
   function hid3Man(id) { const h = hid, r = h.r3, o = chx3(id, { h: 1.6, ring: true, even: true }), f = r.foam.clone(), b = wkBlob(0.36); r.scene.add(o.g, b); if (o.hr) o.hr.add(f); f.visible = o.g.visible = b.visible = false; return (r.pl[id] = { o, f, b }); }
   function hid3Cam(G, dt, pose) {
@@ -705,7 +708,7 @@
       if (!m) m = hid3Man(id); const o = m.o; o.g.visible = !hd && Math.hypot(b.x - cam.position.x, b.y + 1 - cam.position.y, b.z - cam.position.z) > (id === me.id ? 0.95 : Math.min(2.2, h.cf.D * 0.45)); m.b.visible = !hd && r.world.blob; if (hd) continue; m.b.position.set(b.x, (b.air ? 0 : b.y) + 0.024, b.z); const dc = Math.hypot(b.x - cam.position.x, b.z - cam.position.z), lo = r.world.q === 'low' || men > 6 || dc > 13 ? 1 : 0; if (m.lo !== lo) { m.lo = lo; o.lod(lo); } o.g.position.set(b.x, b.y, b.z); o.g.rotation.y = b.a; m.f.visible = seek; const an = hidAnim(G, id, b, seek); o.set(an, an === 'run' || an === 'walk' ? { speed: b.mv } : an === 'punch' ? { speed: 1.5 } : undefined); const md = b.act === 'got' || b.stun > 0 ? 'ko' : seek ? (b.act === 'poke' ? 'angry' : 'focus') : G.ph === 'seek' ? 'scared' : 'happy'; if (m.md !== md) { m.md = md; o.face(md, 0); } o.tick(dt);
     }
     if (!blind) for (const d of pose.d) dyn('d' + d.x.toFixed(2) + ',' + d.z.toFixed(2), M.props[d.p], d.x, d.y, d.z, d.a, 0, 1, 1); for (const id in r.gh) if (r.gh[id].on !== r.fn) hidGhostOff(id); if (r.sd) hidStampSet();
-    r.world.focus(h.cf.x, h.cf.z); r.world.tick(dt, cam); r.fx.tick(dt); r.renderer.render(r.scene, cam); const v = r.v;
+    r.world.focus(h.cf.x, h.cf.z); r.world.tick(dt, cam); r.fx.tick(dt); if (r.world.q === 'high' && r.world.sun) { const sh = r.world.sun.shadow; sh.autoUpdate = false; if (r.fn & 1) sh.needsUpdate = true; } /* 影子隔一格算一次就够 */ r.renderer.render(r.scene, cam); const v = r.v;
     return (x, y, z) => { v.set(x, y, z); const d = v.distanceTo(cam.position); v.project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z, k: 90 / d }; };
   }
 
