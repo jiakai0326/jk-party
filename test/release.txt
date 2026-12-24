@@ -56,3 +56,4 @@ t_news 60 opt
 t_hook_feel:maps 90 opt
 t_hook_feel:feel 60 opt
 t_hook_feel:lat 80 pc opt
+t_hook_klcc 110 pc opt
