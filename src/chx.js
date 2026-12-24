@@ -447,6 +447,7 @@
   // ┌ 加主角：在 CHX 里多放一格 { k, id, main: 1, n, tag, line, c, v, s, face, paint, mk }，k（emoji）和 id 不可以跟别人一样。别的文件都不用改，选人画面自己排。
   // │ 减主角：删掉那一格，再到下面 CHX_OLD 把它的 emoji 和 id 写给留下来的人（存着旧选择的人会变成那个人；忘了写也不会坏，会随便给一个）。拿掉 main: 1 = 变成「大家」。
   // │ 换颜色 v：每一串 = 多一种颜色，写 '#原本>#新的 #原本>#新的'，最多 8 对，第一对就是选人画面的小圆点。模型和贴图共用，只在画的时候换，所以加颜色不会变重。
+  // │ 两种颜色交界有一圈旧颜色时，加旁边的颜色：'#原本>#新的/#旁边的'（老虎的橙毛旁边是白脸）。
   // │ 原本的颜色要跟 mk / paint 里写的一模一样；纯白 #ffffff 不能换；太靠近的颜色会一起变，就加 @34（默认 @60，越小越挑）。主角只换衣服，皮肤、头发、脸不要换。避开大片大红、大蓝（那是队伍的颜色）。
   // └ 做完：py build.py，node test/t_chx.js，node test/chx_sheet.js shots cols 看全部颜色。
   const CHX_VN = 8;
@@ -631,7 +632,7 @@
 
     // ═════ 大家 ═════
     { k: '🦊', id: 'fox', n: '阿狐', tag: '外卖小哥', line: '五分钟就到！……塞车不算。', c: ['#ff8a3c', '#12808c', '#ffc93c'],
-      v: ['#12808c>#7354bd #0f6d78>#5b409c #0a5963>#432e78 #ff5b45>#ffb52e', '#12808c>#e56fa6 #0f6d78>#c4548a #0a5963>#8f3560 #ff5b45>#3fae96', '#12808c>#6b9a3a #0f6d78>#557e2b #0a5963>#3b5a1c #ff5b45>#ffb52e #ff8a3c>#aeb6ca'],
+      v: ['#12808c>#7354bd #0f6d78>#5b409c #0a5963>#432e78 #ff5b45>#ffb52e', '#12808c>#e56fa6 #0f6d78>#c4548a #0a5963>#8f3560 #ff5b45>#3fae96', '#12808c>#6b9a3a #0f6d78>#557e2b #0a5963>#3b5a1c #ff5b45>#ffb52e #ff8a3c>#aeb6ca/#fff3df'],
       s: { ko: 'sit', head: { c: [0, 0.205, 0.012], r: [0.232, 0.2, 0.205], p: 2.25, q: 2.15, tp: 0.04, bumps: [[0.95, -0.42, 0.35, 0.03, 0.42], [-0.95, -0.42, 0.35, 0.03, 0.42], [0, -0.33, 1, 0.062, 0.36]] },
         body: [[0.165, 0.1, 0.085], [0.2, 0.14, 0.12], [0.27, 0.15, 0.132, 0.004], [0.36, 0.142, 0.122, 0.004], [0.45, 0.128, 0.104], [0.51, 0.09, 0.08], [0.545, 0.07, 0.065]],
         ear: [0.13, 0.9, -0.01], tail: [[0.02, 0.22, -0.08], [0.15, 0.19, -0.17], [0.3, 0.3, -0.21]] },
@@ -696,7 +697,7 @@
       } },
 
     { k: '🐸', id: 'frog', n: '呱呱', tag: '雨季专家', line: '下雨天，我最精神。', c: ['#7ed957', '#ffd12e', '#3f7df0'],
-      v: ['#ffd12e>#ff97b8 #f0ae12>#e5719a #f0503c>#7a5cc0', '#ffd12e>#9374e2 #f0ae12>#7354c4 #f0503c>#ffb52e', '#ffd12e>#3dbba8 #f0ae12>#279585 #7ed957>#f2a950 #eaf7c4>#fdeccb #3c7d35>#a8641f'],
+      v: ['#ffd12e>#ff97b8 #f0ae12>#e5719a #f0503c>#7a5cc0', '#ffd12e>#9374e2 #f0ae12>#7354c4 #f0503c>#ffb52e', '#ffd12e>#3dbba8 #f0ae12>#279585 #7ed957>#f2a950/#eaf7c4 #67be4a>#d98d3a@40 #3c7d35>#a8641f'],
       bg: '#4f9fe0', s: { ko: 'back', hipY: 0.205, hipX: 0.075, armOut: 0.3, shX: 0.125, shY: 0.44, chY: 0.31, nkY: 0.49, head: { c: [0, 0.18, 0.015], r: [0.262, 0.17, 0.215], p: 2.2, q: 2.15, tp: 0.14, bumps: [[0.62, 0.7, 0.3, 0.03, 0.45], [-0.62, 0.7, 0.3, 0.03, 0.45], [0, -0.2, 1, 0.03, 0.6]] },
         body: [[0.15, 0.1, 0.09], [0.19, 0.14, 0.125], [0.26, 0.15, 0.135], [0.35, 0.14, 0.125], [0.43, 0.12, 0.1], [0.48, 0.09, 0.08], [0.515, 0.07, 0.065]], ear: [0, 0.88, -0.16] },
       face: { dome: [[0.152, 0.165, 0.062, 0.096]], ex: 0.61, ey: -0.675, ew: 0.175, eh: 0.205, iris: '#2f6b2a', sc: '#fffbe6', my: 0.2, mw: 0.44, mt: 0.055, ck: '#ffb199', cx: 0.7, cy: 0.1, cr: 0.12, by: 0.03 },
@@ -726,7 +727,7 @@
       } },
 
     { k: '🐯', id: 'tiger', n: '虎妞', tag: '守门员', line: '来！我接得住！……大概。', c: ['#ff9d2e', '#22c08a', '#fff04d'],
-      v: ['#22c08a>#8c60dd #ff4d6a>#ffa53a #d9506a>#d9506a', '#22c08a>#f07ab0 #fff04d>#7fe3cf #ff4d6a>#7a5cc0', '#22c08a>#545a80 #ff9d2e>#eceef6 #ff4d6a>#f5a13a'],
+      v: ['#22c08a>#8c60dd/#ffffff #ff4d6a>#ffa53a', '#22c08a>#f07ab0/#ffffff #fff04d>#7fe3cf #ff4d6a>#7a5cc0', '#22c08a>#545a80/#ffffff #ff9d2e>#eceef6/#3a2430 #ff9d2e>#eceef6/#fff6e4 #ff4d6a>#f5a13a'],
       s: { sz: 1, ko: 'sit', leg: 0.36, hipX: 0.075, shX: 0.145, armOut: 0.2, bk: 0.2, head: { c: [0, 0.2, 0.012], r: [0.225, 0.192, 0.2], p: 2.25, q: 2.15, bumps: [[0.95, -0.42, 0.35, 0.03, 0.42], [-0.95, -0.42, 0.35, 0.03, 0.42], [0, -0.35, 1, 0.042, 0.34]] },
         body: [[0.165, 0.1, 0.088], [0.2, 0.138, 0.118], [0.26, 0.128, 0.112], [0.32, 0.128, 0.11], [0.4, 0.145, 0.118], [0.46, 0.138, 0.105], [0.515, 0.09, 0.078], [0.545, 0.07, 0.065]], ear: [0.15, 0.88, -0.01], tail: [[0, 0.22, -0.1], [0.1, 0.16, -0.22], [0.2, 0.25, -0.28]], cape: [[0, 0.86, -0.2], [0, 0.72, -0.3]] },
       face: { ex: 0.37, ey: 0.03, ew: 0.11, eh: 0.175, iris: '#1f8f5f', my: 0.54, mw: 0.15, mt: 0.05, wm: 1, brow: '#3a2430', bw: 0.075, by: 0.07, ck: '#ff7a4a', cx: 0.58, cy: 0.32, cr: 0.1, lash: 1 },
@@ -752,7 +753,7 @@
       } },
 
     { k: '🤖', id: 'can', n: '阿锡', tag: '咖啡罐机器人', line: '少糖少奶，系统正常。', c: ['#c9d6e2', '#d9402f', '#ffe27a'],
-      v: ['#d9402f>#34a06f', '#d9402f>#8360cc #ff9a3d>#5cc9b5', '#d9402f>#f0a42c #ff9a3d>#7a5cc0'],
+      v: ['#d9402f>#34a06f/#fff1d6', '#d9402f>#8360cc/#fff1d6 #ff9a3d>#5cc9b5', '#d9402f>#f0a42c/#fff1d6 #ff9a3d>#7a5cc0'],
       bg: '#c4874a', s: { ko: 'back', koY: -0.02, gl: 1, bq: 2, hipX: 0.075, shX: 0.17, shY: 0.44, armOut: 0.18, au: 0.11, af: 0.1, head: { c: [0, 0.205, 0], r: [0.198, 0.172, 0.198], p: 7, q: 2 },
         body: [[0.17, 0.13, 0.13], [0.185, 0.158, 0.158], [0.21, 0.16, 0.16], [0.225, 0.146, 0.146], [0.3, 0.147, 0.147], [0.4, 0.147, 0.147], [0.45, 0.146, 0.146], [0.465, 0.16, 0.16], [0.49, 0.158, 0.158], [0.5, 0.13, 0.13]], ear: [0, 0.885, -0.185], cape: [[0, 0.5, -0.1], [0, 0.4, -0.16]] },
       face: { st: 'led', ex: 0.29, ey: -0.02, ew: 0.115, eh: 0.16, iris: '#ffe27a', my: 0.33, mw: 0.13, mt: 0.05 },
@@ -856,8 +857,8 @@
   const CHX_OLD = { fox: '🦊 🐶 🐵 🐔', panda: '🐼 🐨 🐷 🤠 🎅 uncle', frog: '🐸 🐲 🦖 🦈 durian', tiger: '🐯 🦸 🦁 🐝 lion', can: '🤖 👽 🐙 🧟 octo ot', bunny: '🐰 🦄 👻 🐧 👸 ghost boba', cat: '🐱 🧙 🧛 🥷 granny ninja' };
   // 换颜色：'#a>#b@60' -> 原本的颜色（开根号，暗的比较分得开）、多靠近才算、新的颜色。三维在着色器里换，二维用同一条公式（chxRe）
   const chxLinH = h => chxRGB(h).map(c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
-  const chxVp = s => { const f = new Float32Array(CHX_VN * 4), t = new Float32Array(CHX_VN * 3), q = s ? s.trim().split(/\s+/).slice(0, CHX_VN) : []; q.forEach((x, i) => { const [, a, b, r] = /^(#\w+)>(#\w+?)(?:@(\d+))?$/.exec(x), A = chxLinH(a).map(Math.sqrt), w = Math.hypot(1 - A[0], 1 - A[1], 1 - A[2]); f.set(A, i * 4); f[i * 4 + 3] = Math.min((r || 60) / 1000, w * 0.7); t.set(chxLinH(b), i * 3); }); return { n: q.length, f, t }; }; // 靠近纯白的颜色自动挑得细一点，眼白、鞋子不会跟着变
-  const chxRe = (v, c) => { const r = c[0], g = c[1], b = c[2], x = Math.sqrt(r), y = Math.sqrt(g), z = Math.sqrt(b), f = v.f, t = v.t; for (let i = 0; i < v.n; i++) { const k = i * 4, R = f[k + 3], d = Math.hypot(x - f[k], y - f[k + 1], z - f[k + 2]); if (d >= R) continue; const w = 1 - chxSS(R * 0.5, R, d); c[0] += (t[i * 3] - c[0]) * w; c[1] += (t[i * 3 + 1] - c[1]) * w; c[2] += (t[i * 3 + 2] - c[2]) * w; } return c; }; // c = 线性颜色，直接改
+  const chxVp = s => { const f = new Float32Array(CHX_VN * 4), t = new Float32Array(CHX_VN * 3), e = new Float32Array(CHX_VN * 3), q = s ? s.trim().split(/\s+/).slice(0, CHX_VN) : []; q.forEach((x, i) => { const [, a, b, n, r] = /^(#\w+)>(#\w+)(?:\/(#\w+))?(?:@(\d+))?$/.exec(x), S = h => chxLinH(h).map(Math.sqrt), A = S(a), w = Math.hypot(1 - A[0], 1 - A[1], 1 - A[2]); f.set(A, i * 4); f[i * 4 + 3] = Math.min((r || 60) / 1000, w * 0.7); t.set(S(b), i * 3); e.set(n ? S(n) : A, i * 3); }); return { n: q.length, f, t, e }; }; // 靠近纯白的颜色自动挑得细一点，眼白、鞋子不会跟着变
+  const chxRe = (v, c) => { const x = Math.sqrt(c[0]), y = Math.sqrt(c[1]), z = Math.sqrt(c[2]), { f, t, e } = v; for (let i = 0; i < v.n; i++) { const k = i * 4, j = i * 3, R = f[k + 3], X = e[j] - f[k], Y = e[j + 1] - f[k + 1], Z = e[j + 2] - f[k + 2], u = x - f[k], g = y - f[k + 1], h = z - f[k + 2], m = Math.max(0, Math.min(1, (u * X + g * Y + h * Z) / Math.max(1e-6, X * X + Y * Y + Z * Z))), d = Math.hypot(u - X * m, g - Y * m, h - Z * m); if (d >= R) continue; const w = 1 - chxSS(R * 0.5, R, d); for (let q = 0; q < 3; q++) { const o = t[j + q] + (e[j + q] - t[j + q]) * m; c[q] += (o * o - c[q]) * w; } } return c; }; // c = 线性颜色，直接改。m = 在「原本」和「旁边」中间的哪里
   const chxV0 = chxVp(''), chxVars = {}, chxKey = Object.create(null); // chxVars.fox = [原本, 颜色 1, 颜色 2...]：每一种 = 同一个人物，只有 vn（第几种）、vk（名字 fox-1）、vp（换哪些颜色）不一样
   CHX.forEach(d => { d.vn = 0; d.vk = d.id; d.vp = chxV0; chxVars[d.id] = [d, ...(d.v || []).map((x, i) => Object.assign(Object.create(d), { base: d, vn: i + 1, vk: d.id + '-' + (i + 1), vp: chxVp(x), dot: x.trim().split('>')[0] }))]; });
   CHX.forEach(d => (CHX_OLD[d.id] || '').split(' ').forEach(e => { if (e) chxKey[e] = d; })); CHX.forEach(d => { chxKey[d.k] = d; chxVars[d.id].forEach(v => (chxKey[v.vk] = v)); });
@@ -1001,7 +1002,7 @@
   };
   // 一次画完的人（身体、外线、脸、围巾同一次）。chxo = [外线多粗, 光泽, 是外线?, 1 脸 / 2 围巾]；骨头最多两根（少读一半贴图）；chxFm 脸图、chxFc 脸的中心、chxTm 队伍颜色、chxEd 很远的人用描边代替外线
   const chxHookM = m => {
-    m.userData.chx = { chxFl: { value: new THREE.Vector4(1, 1, 1, 0) }, chxFd: { value: 1 }, chxW: { value: 0.011 }, chxFm: { value: null }, chxFc: { value: new THREE.Vector2() }, chxTm: { value: new THREE.Color(1, 1, 1) }, chxEd: { value: 0 }, chxVn: { value: 0 }, chxVf: { value: chxV0.f }, chxVt: { value: chxV0.t }, chxIk: { value: new THREE.Color(CHX_INK) } };
+    m.userData.chx = { chxFl: { value: new THREE.Vector4(1, 1, 1, 0) }, chxFd: { value: 1 }, chxW: { value: 0.011 }, chxFm: { value: null }, chxFc: { value: new THREE.Vector2() }, chxTm: { value: new THREE.Color(1, 1, 1) }, chxEd: { value: 0 }, chxVn: { value: 0 }, chxVf: { value: chxV0.f }, chxVt: { value: chxV0.t }, chxVe: { value: chxV0.e }, chxIk: { value: new THREE.Color(CHX_INK) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, m.userData.chx);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 chxo; uniform float chxW, chxEd; uniform vec2 chxFc; varying vec4 vCx; varying vec2 vCxf;')
@@ -1009,7 +1010,7 @@
         .replace('#include <skinnormal_vertex>', 'objectNormal = (cxSk * vec4(objectNormal, 0.0)).xyz;').replace('#include <skinning_vertex>', 'transformed = (cxSk * vec4(transformed, 1.0)).xyz;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCx = vec4(chxo.w > 0.5 && chxo.w < 1.5 ? 1.0 : 0.0, chxo.y, chxo.z, chxo.w > 1.5 ? 1.0 : 0.0); vCxf = (position.xy - chxFc) * 2.0 + 0.5;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nif (chxo.z > 0.5) { mvPosition.xyz += normalize(transformedNormal) * chxW * chxo.x * clamp(-mvPosition.z * 0.0032 / chxW, 0.75, 2.4); mvPosition.xyz *= 1.0 + chxW * (0.5 + (1.0 - chxo.x) * 5.0) / max(0.1, -mvPosition.z); gl_Position = projectionMatrix * mvPosition; } else if (chxEd > 0.5) { mvPosition.xyz += normalize(transformedNormal) * chxW * 0.75; gl_Position = projectionMatrix * mvPosition; }');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vCx; varying vec2 vCxf; uniform sampler2D chxFm; uniform vec3 chxTm, chxIk; uniform float chxEd, chxVn; uniform vec4 chxVf[' + CHX_VN + ']; uniform vec3 chxVt[' + CHX_VN + '];\n#define vChxo vCx.y\n' + CHX_GL_PARS).replace('#include <gradientmap_pars_fragment>', 'vec3 getGradientIrradiance(vec3 n, vec3 l) { return vec3(dot(n, l) * 0.5 + 0.5); }').replace('#include <lights_toon_fragment>', 'ToonMaterial material; material.diffuseColor = vec3(1.0);').replace('#include <color_fragment>', '#include <color_fragment>\nif (chxVn > 0.5 && vCx.z < 0.5 && vCx.w < 0.5) { vec3 cq = sqrt(max(diffuseColor.rgb, 0.0)); for (int i = 0; i < ' + CHX_VN + '; i++) { if (float(i) >= chxVn) break; diffuseColor.rgb = mix(diffuseColor.rgb, chxVt[i], 1.0 - smoothstep(chxVf[i].w * 0.5, chxVf[i].w, distance(cq, chxVf[i].xyz))); } }\ndiffuseColor.rgb *= mix(vec3(1.0), chxTm, vCx.w);')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vCx; varying vec2 vCxf; uniform sampler2D chxFm; uniform vec3 chxTm, chxIk; uniform float chxEd, chxVn; uniform vec4 chxVf[' + CHX_VN + ']; uniform vec3 chxVt[' + CHX_VN + '], chxVe[' + CHX_VN + '];\n#define vChxo vCx.y\n' + CHX_GL_PARS).replace('#include <gradientmap_pars_fragment>', 'vec3 getGradientIrradiance(vec3 n, vec3 l) { return vec3(dot(n, l) * 0.5 + 0.5); }').replace('#include <lights_toon_fragment>', 'ToonMaterial material; material.diffuseColor = vec3(1.0);').replace('#include <color_fragment>', '#include <color_fragment>\nif (chxVn > 0.5 && vCx.z < 0.5 && vCx.w < 0.5) { vec3 cq = sqrt(max(diffuseColor.rgb, 0.0)); for (int i = 0; i < ' + CHX_VN + '; i++) { if (float(i) >= chxVn) break; vec3 ce = chxVe[i] - chxVf[i].xyz, cu = cq - chxVf[i].xyz; float cm = clamp(dot(cu, ce) / max(dot(ce, ce), 1e-6), 0.0, 1.0); vec3 co = mix(chxVt[i], chxVe[i], cm); diffuseColor.rgb = mix(diffuseColor.rgb, co * co, 1.0 - smoothstep(chxVf[i].w * 0.5, chxVf[i].w, length(cu - ce * cm))); } }\ndiffuseColor.rgb *= mix(vec3(1.0), chxTm, vCx.w);')
         .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', CHX_GL_TOON.replace('outgoingLight = mix(outgoingLight, chxFl.rgb, chxFl.a);', 'outgoingLight = mix(outgoingLight, chxIk, chxEd * smoothstep(0.74, 0.86, cxF));\nvec4 cxFt = texture2D(chxFm, vCxf); outgoingLight = mix(outgoingLight, cxFt.rgb, cxFt.a * smoothstep(0.4, 0.6, vCx.x));\noutgoingLight = mix(outgoingLight, chxIk, step(0.5, vCx.z)); outgoingLight = mix(outgoingLight, chxFl.rgb, chxFl.a * (1.0 - 0.3 * step(0.5, vCx.z)));')).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + CHX_GL_FADE);
     };
     m.customProgramCacheKey = () => 'chxM'; return m;
@@ -1065,7 +1066,7 @@
     bones.forEach((b, i) => { (CHX_PAR[i] < 0 ? root : bones[CHX_PAR[i]]).add(b); b.position.set(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); });
     const skel = new T.Skeleton(bones, inv), mat = chxHookM(new T.MeshToonMaterial({ map: skin, vertexColors: true })), U = mat.userData.chx; let line = !!o.outline; if (!hd) { if (!pack.ready(lod)) lod = pack.ready(1) ? 1 : pack.ready(2) ? 2 : 1; for (let l = best; l < 4; l++) pack.want(l); } // 会用到的精细度先请旁边的线做，做好才换；现在先用已经有的那一份
     const body = new T.SkinnedMesh(pack.geo(lod, line), mat); body.bindMode = 'attached'; body.bind(skel, new T.Matrix4()); body.boundingSphere = new T.Sphere(new T.Vector3(0, 0.55, 0), 1.15); body.castShadow = !!o.shadow; body.receiveShadow = !!o.recv; root.add(body);
-    U.chxW.value = 0.012 * o.h; U.chxFc.value.set(d.s.head.c[0] || 0, R.B[7] + d.s.head.c[1]); if (tc) U.chxTm.value.set(tc); const tint = v => { U.chxVn.value = v.vp ? v.vp.n : 0; if (v.vp) { U.chxVf.value = v.vp.f; U.chxVt.value = v.vp.t; } }; tint(d);
+    U.chxW.value = 0.012 * o.h; U.chxFc.value.set(d.s.head.c[0] || 0, R.B[7] + d.s.head.c[1]); if (tc) U.chxTm.value.set(tc); const tint = v => { U.chxVn.value = v.vp ? v.vp.n : 0; if (v.vp) { U.chxVf.value = v.vp.f; U.chxVt.value = v.vp.t; U.chxVe.value = v.vp.e; } }; tint(d);
     // 脚下的圈
     const pl = typeof P === 'function' && typeof who === 'string' ? P().find(x => x.id === who) : null, rc = !o.ring ? '' : typeof o.ring === 'string' ? chxSolid(o.ring) : tc || (pl ? chxSolid(pcolor(who)) : '');
     let ring = null; if (o.ring || o.shadow) { ring = new T.Mesh(take('ring', chxRingQ), chxRingMat(rc)); ring.position.y = 0.006; rig.add(ring); }
