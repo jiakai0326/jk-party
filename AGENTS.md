@@ -8,6 +8,11 @@
 
 ## Hard rules
 - **做好、测试全过就直接上线**（2026-12-15 他说「下次直接上线罢了」）：只改 `src/`，`py build.py`，测试过了就把 `party.html` 复制成 `index.html`、commit、推到 main，再确认线上版本。不用再问「要上线吗」。测试没过不推。
+- **小改动先上线（2026-12-25 他定）**：
+  - 小 = 只动一个游戏或一个画面，没动共用的（存档、网络、大厅、开麦、共用的 3D 载入、chx.js）。上线前一定要有：build 成功、t_smoke、那个游戏自己的测试全绿、测试记录没有报错、3D 不比线上重。相关测试红了就不能推。
+  - 动到共用的，或很多分支一起合：先跑完整串测试才推。
+  - 小改动推完，马上在推上去的那一版补跑剩下的测试。真的红了：马上修好，或把那次上线退回去。
+  - 每次上线都要写更新了什么：只写玩的人看得到的，用简单华语。
 - **push 前确认账号**：一定用 `jiakai0326`（私人）。`jiakai-0326` 是公司账号，没有权限。commit 的 user/email 也用私人的，不用公司邮箱。
 - 不把 token、密码、service_role key 放进 repo（repo 是 public）。页面里的 Supabase publishable key 本来就公开，可以留。
 - **Supabase 只碰私人 project `jk-party`（ref `eyxmacwkdylpfapbketz`）。** 不碰 `abmlvwusrfarbyiyysrv`（钱的 app）和 `unzllnfqdxvrtzqoxsok`（公司的）。改数据库先把 SQL 给他看。
