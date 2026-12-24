@@ -250,11 +250,21 @@
     const up = () => { const t = performance.now(); while (tx.length) { const x = tx.pop(); try { if (x.isTexture) r.initTexture(x); else { x.getUniforms(); x.getAttributes(); } } catch {} if (performance.now() - t > 6) break; } return !tx.length; }; // 图片、画法的资料分几格做，一格最多 6 毫秒
     const sky = b => { if (!b || !b.isTexture || b.isCubeTexture) return null; const T = THREE, q = T.ShaderLib.background, m = new T.ShaderMaterial({ name: 'BackgroundMaterial', uniforms: T.UniformsUtils.clone(q.uniforms), vertexShader: q.vertexShader, fragmentShader: q.fragmentShader, side: T.FrontSide, depthTest: false, depthWrite: false, fog: false }); m.map = b; return new T.Mesh(new T.PlaneGeometry(2, 2), m); }; // 背景是图片：three 自己画背景的那一种也先编译
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
+    let pm = null; const B30 = 1 << 30; // 第一次真的画：每样东西都要把模型放进显卡、接好画法，全部挤在一格会卡。先一小批一小批画在角落的 1 个点上（看不到），都放好了才整张画出来
+    const prime = (sc, ca) => { // true = 还没放完
+      if (!pm) { pm = { o: [], li: [], i: 0, n: 10, v: new THREE.Vector4() }; sc.traverseVisible(o => { if (o.isLight) pm.li.push(o); else if (o.material && (o.geometry || o.isSprite)) pm.o.push(o); }); if (!pm.o.length) { pm = null; return false; } }
+      const P = pm, t = performance.now(), ch = P.o.slice(P.i, P.i + P.n).concat(P.li).filter(o => !(o.layers.mask & B30)), cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v);
+      for (const o of ch) o.layers.mask |= B30; ca.layers.mask = B30;
+      try { r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.jkRaw(sc, ca); } catch {} finally { r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm; for (const o of ch) o.layers.mask &= ~B30; }
+      P.i += P.n; const d = performance.now() - t; P.n = d < 3 ? Math.min(400, P.n * 2) : d > 8 ? Math.max(4, P.n >> 1) : P.n; // 一批大概 3～8 毫秒
+      if (P.i < P.o.length) return true; pm = null; return false;
+    };
     const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
       if (st === 0) { st = 1; t0 = now; F.length = 0; reps = []; mats = new Set(); tx = []; const sg = new Map(); sc.traverse(o => { mark(o); let nu = 0; for (const m of list(o)) { const k = sig(o); let q = sg.get(m); if (!q) sg.set(m, q = new Set()); if (!q.has(k)) { q.add(k); nu = 1; } } if (nu) reps.push(o); }); const bg = sky(sc.background); if (bg) reps.push(bg); return hide(sc, ca); } // 每种画法只拿一个代表去编译
       if (st === 1 && reps) { const t = performance.now(); do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() - t < 7); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); } // 一格最多做 7 毫秒，分几格交给显卡
-      if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 2; mats = tx = null; }
+      if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 3; mats = tx = null; }
+      if (st === 3) { if (now - t0 < 2500 && r.jkRaw && prime(sc, ca)) return hide(sc, ca); pm = null; st = 2; }
       if (F.length) {
         const nu = [], ks = []; for (const o of F.splice(0)) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } });
         if (nu.length) { const P = r.info.programs, n = P.length; r.compile({ traverse: f => nu.forEach(f), traverseVisible() {} }, ca, sc); const N = new Set(P.slice(n)); if (N.size) hold.push({ M: new Set(nu.flatMap(list).filter(m => progs(m).some(p => N.has(p)))), t: now, f: flag(), ks: [] }); } // 用旧画法的新东西（子弹、碎片）不等
@@ -263,7 +273,7 @@
       for (let i = hold.length - 1; i >= 0; i--) { const h = hold[i]; if (now - h.t < 500) { if (h.f && now > h.t && past(h.f)) h.f = null; if (now === h.t || h.f || !ready(h.M)) continue; } for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.splice(i, 1); }
       return false;
     };
-    go.reset = () => { for (const h of hold) for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.length = 0; st = 0; ask = 0; mats = tx = fl = reps = null; };
+    go.reset = () => { for (const h of hold) for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.length = 0; st = 0; ask = 0; mats = tx = fl = reps = pm = null; };
     return go;
   }
   // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
@@ -286,7 +296,7 @@
       constructor(o, pk) {
         super(o); GFX.made++; const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio, cv = this.domElement, EV = []; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1, tok = null;
         for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(me, a); } finally { cur = p; } }; }
-        const draw = this.render, warm = gfxWarm(this), fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
+        const draw = this.render, warm = gfxWarm(this); this.jkRaw = draw; const fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         if (!window.__jkTest || window.__gfxOn) this.debug.checkShaderErrors = false; // 上线时不问「有没有编译错」：问一次就要停下来等
         const begin = () => { me.jkT = 0; me.jkSelf = 0; me.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; }; begin(); this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
