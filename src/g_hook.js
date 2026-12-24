@@ -263,7 +263,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       const a = Math.min(b.sh, m.d); b.sh -= a; if (b.sh <= 0) { b.sh = 0; b.shT = 0; }
       m = { ...m, d: m.d - a }; if (m.d <= 0) { gouPull(b, b.x + m.x * 0.5, b.y + m.y * 0.5, 0.1); b.hitT = 0.15; return 'block'; }
     }
-    b.lastBy = m.by; b.hitT = 0.22; b.rev = GOU.REV;
+    b.lastBy = m.by; b.lastK = m.k; b.hitT = 0.22; b.rev = GOU.REV;
     if (m.k === 'u') { b.eat = { by: m.by, t: GOU.EAT_T, k: 0 }; b.pull = null; b.stun = 0; return true; } // 😋 被吞
     b.hp = Math.max(0, b.hp - m.d);
     if (m.k === 'h') { const o = gouOf(m.by); b.pull = { by: m.by, t: 0 }; b.stun = GOU.H_STUN + Math.min(1, (o ? Math.hypot(o.x - b.x, o.y - b.y) : 300) / GOU.H_BACK); }
@@ -379,12 +379,17 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     }
   }
   function gouDie(b, id, G) { // 倒下：这一局出局（不复活），下一局再来
-    const by = b.lastBy, ox = b.x, oy = b.y, rd = G.round;
+    const by = b.lastBy, ox = b.x, oy = b.y, rd = G.round, hk = b.lastK === 'h', kp = by && gouOf(by) ? [gouOf(by).x, gouOf(by).y] : null;
     gou.fx.push({ k: 'ko', x: ox, y: oy, t: 0 }); gouPop(ox, oy - 50, '💥 KO', '#ff6b6b', 1);
     if (id === me.id) { sfx.die(); fx.vib(300); gou.aim = null; gou.shk = 0.4; } else sfx.boom();
     b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
     gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1 });
-    save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); });
+    save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
+  }
+  function gouFinal(g, v, by, h, x, y, kp) { // 这一下决定了整场 → 记下来，大家的手机都演「最后一击」（g_hook_ko.js）。只是演，不影响谁赢
+    if (g.ph !== 'over') return; const good = id => id && id !== v && (g.team ? g.winT >= 0 && g.team[id] === g.winT : g.win === id); let k = good(by) ? by : null, hk = k ? h : false;
+    if (!k) { k = g.team ? (g.rank || []).find(id => good(id) && gouIn(g, id)) : good(g.win) ? g.win : null; const p = k && gouOf(k); kp = p ? [p.x, p.y] : null; } if (!k || !(g.rw === gouKey(g, k) || String(g.rw) === gouKey(g, k))) return;
+    g.fk = { v, k, h: hk ? 1 : 0, x: Math.round(x), y: Math.round(y), kx: Math.round(kp ? kp[0] : x - 200), ky: Math.round(kp ? kp[1] : y) };
   }
   const gouKey = (g, id) => (g.team ? String(g.team[id]) : id);
   function gouRoundEnd(st, force, hp) { // 这局完了没？完了 → 赢的人 / 队 +1，先到 3 的赢整场；不然下一局
@@ -494,6 +499,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
     if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) gouNewRound(G); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
     gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
+    if (G.ph === 'play') gou.saw = 1; else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
     if (gou.stop > 0) { gou.stop -= dt; gouDraw(G, gouEl(G), 0); return; } // 打中那一下停 0.06–0.09 秒
     const el = gouEl(G), run = el >= 0 && el < GOU.R_TIME && G.ph === 'play', m = gou.me, alive = gouIn(G, me.id) && !m.out;
     if (G.duel) for (const id of G.ids) { const b = gouOf(id), w = b && b.w; if (!w) continue; const k = clamp((el + gouCD(G) - 0.9) / GOU_DU.WALK, 0, 1), ax = w.tx - w.x, ay = w.ty - w.y; b.x = w.x + ax * k; b.y = w.y + ay * k; b.walk += dt; b.face = k < 1 && Math.hypot(ax, ay) > 8 ? Math.atan2(ay, ax) : w.f; if (k >= 1) b.w = null; } // 墙沉下去，走出来
@@ -799,7 +805,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     renderer.domElement.className = 'gou3d';
     gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
-    try { gouGearPic(); } catch {}
+    try { gouGearPic(); } catch {} try { gouKoPre(); } catch (e) { console.error('gouKoPre', e); }
     for (const ty of Object.keys(GOU_IT)) { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); } // 道具先做好藏着：第一次出道具才不会卡一下
   }
   // ── 四套钩子装备：身体是玩家自己的人物，选的是「背什么、甩什么」。单位：1 = 人物身高，钩子朝 +z ──
@@ -1024,7 +1030,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
           }
           const tap = (id, f) => { const b = $(id); if (b) b.onpointerdown = e => { e.preventDefault(); f(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }; };
           tap('#gouP', () => (s.hitQ = 1)); tap('#gouC', () => gouCleanse());
-          if (done && fx.once('gouDone:' + g.seed)) { const won = g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.win === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); }
+          if (done) { gouKoCard(g); if (!s.kof) gouKoWin(); }
         },
       };
     },
