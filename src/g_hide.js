@@ -79,13 +79,14 @@
     return [nx * c.c + nz * c.s, -nx * c.s + nz * c.c];
   }
   const hidEdge = (c, x, z) => { const dx = x - c.x, dz = z - c.z, lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; return Math.hypot(Math.max(0, Math.abs(lx) - c.hw), Math.max(0, Math.abs(lz) - c.hd)); }; // 离方块边边多远
+  const hidHit = { t: 1, x: 0, z: 0, nx: 0, nz: 0 }; // 上一次 hidSeg 碰到的那一面（朝向起点）；nx nz 都是 0 = 碰到的是顶
   function hidSeg(M, x0, y0, z0, x1, y1, z1, tall, dyn, near) { // 一条线第一次碰到「高的东西 / 墙」在哪里（0–1，1 = 没挡）
-    let best = 1; const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2 + 0.5, list = near || (L > 6 ? M.col : hidNear(M, mx, mz, L));
+    let best = 1; hidHit.t = 1; const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2 + 0.5, list = near || (L > 6 ? M.col : hidNear(M, mx, mz, L));
     const X0 = Math.min(x0, x1), X1 = Math.max(x0, x1), Z0 = Math.min(z0, z1), Z1 = Math.max(z0, z1), test = c => {
       const cr = c.rr + 0.01; if (c.x + cr < X0 || c.x - cr > X1 || c.z + cr < Z0 || c.z - cr > Z1 || c.y1 - c.y0 < 0.01 || (tall && !c.wall && !c.cam && (c.y1 < tall || c.y0 > 0.3))) return;
-      const ox = (x0 - c.x) * c.c - (z0 - c.z) * c.s, oz = (x0 - c.x) * c.s + (z0 - c.z) * c.c, dx = (x1 - x0) * c.c - (z1 - z0) * c.s, dz = (x1 - x0) * c.s + (z1 - z0) * c.c; let a = 0, b = best;
-      for (let n = 0; n < 3; n++) { const o = n === 0 ? ox : n === 1 ? oz : y0, d = n === 0 ? dx : n === 1 ? dz : y1 - y0, lo = n === 0 ? -c.hw : n === 1 ? -c.hd : c.y0, hi = n === 0 ? c.hw : n === 1 ? c.hd : c.y1; if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return; continue; } let t0 = (lo - o) / d, t1 = (hi - o) / d; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; } a = Math.max(a, t0); b = Math.min(b, t1); if (a > b) return; }
-      if (tall && a === 0 && best > 0) return; if (a < best) best = a; // 起点已经在里面（贴着架子站）：不算挡
+      const ox = (x0 - c.x) * c.c - (z0 - c.z) * c.s, oz = (x0 - c.x) * c.s + (z0 - c.z) * c.c, dx = (x1 - x0) * c.c - (z1 - z0) * c.s, dz = (x1 - x0) * c.s + (z1 - z0) * c.c; let a = 0, b = best, an = -1, as = 0;
+      for (let n = 0; n < 3; n++) { const o = n === 0 ? ox : n === 1 ? oz : y0, d = n === 0 ? dx : n === 1 ? dz : y1 - y0, lo = n === 0 ? -c.hw : n === 1 ? -c.hd : c.y0, hi = n === 0 ? c.hw : n === 1 ? c.hd : c.y1; if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return; continue; } let t0 = (lo - o) / d, t1 = (hi - o) / d; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; } if (t0 > a) { a = t0; an = n; as = d > 0 ? -1 : 1; } b = Math.min(b, t1); if (a > b) return; }
+      if (tall && a === 0 && best > 0) return; if (a < best) { best = a; hidHit.t = a; hidHit.x = x0 + (x1 - x0) * a; hidHit.z = z0 + (z1 - z0) * a; hidHit.nx = an === 0 ? c.c * as : an === 1 ? c.s * as : 0; hidHit.nz = an === 0 ? -c.s * as : an === 1 ? c.c * as : 0; } // 起点已经在里面（贴着架子站）：不算挡
     };
     for (let i = 0; i < list.length; i++) test(list[i]); if (dyn) for (let i = 0; i < dyn.length; i++) test(dyn[i]); return best;
   }
@@ -683,8 +684,8 @@
   }
   function hid3Man(id) { const h = hid, r = h.r3, o = chx3(id, { h: 1.6, ring: true, even: true }), f = r.foam.clone(), b = wkBlob(0.36); r.scene.add(o.g, b); if (o.hr) o.hr.add(f); f.visible = o.g.visible = b.visible = false; return (r.pl[id] = { o, f, b }); }
   const hidClipOn = (r, q) => { // 切掉镜头和人中间的东西；没挡住的时候完全关掉（不多花力气）
-    const on = q && (q.y < 3.5 || r.cw > 0); if (r.cw > 0) r.cw--; if (!on) return 0; const T = THREE, P = r.cp || (r.cp = [new T.Plane(new T.Vector3(), 0), new T.Plane(new T.Vector3(0, -1, 0), 0)]);
-    P[0].normal.set(q.s || 0, 0, q.c || 0); P[0].constant = -((q.cx || 0) * (q.s || 0) + (q.cz || 0) * (q.c || 0)); P[1].constant = q.y; if (!r.cm) { r.cm = new Set(); r.scene.traverse(o => { if (o.isMesh && /^wk(ol|ct|glass)?$/.test(o.name)) for (const m of [].concat(o.material)) r.cm.add(m); }); }
+    const on = q && (q.y < 3.5 || r.cw > 0); if (r.cw > 0) r.cw--; if (!on) return 0; const T = THREE, P = r.cp || (r.cp = [new T.Plane(new T.Vector3(), 0), new T.Plane(new T.Vector3(0, -1, 0), 0), new T.Plane(new T.Vector3(), 0)]), fx = q.nx || q.nz ? q.nx : q.s || 0, fz = q.nx || q.nz ? q.nz : q.c || 0; // 照挡住的那一面墙切：墙这边的东西（包括自己）一点都不会切到
+    P[0].normal.set(fx, 0, fz); P[0].constant = -((q.hx || 0) * fx + (q.hz || 0) * fz); P[1].constant = q.y; P[2].normal.set(q.s || 0, 0, q.c || 0); P[2].constant = -((q.px || 0) * (q.s || 0) + (q.pz || 0) * (q.c || 0)); if (!r.cm) { r.cm = new Set(); r.scene.traverse(o => { if (o.isMesh && /^wk(ol|ct|glass)?$/.test(o.name)) for (const m of [].concat(o.material)) r.cm.add(m); }); }
     for (const m of r.cm) { m.clippingPlanes = P; m.clipIntersection = true; } return 1;
   }, hidClipOff = r => { for (const m of r.cm) { m.clippingPlanes = null; m.clipIntersection = false; } }; // 材质是大家共用的：画完一定还原
   function hid3Cam(G, dt, pose) {
@@ -697,10 +698,10 @@
     const y0 = c.y + c.hd, free = blind || !h.inG || G.ph === 'over', q = h.cq || (h.cq = { at: 0, on: 0, hit: 0, y: 3.6 }), nw = performance.now(), b = h.me;
     if (free) { q.on = 0; q.at = 0; } else if (nw - q.at > 80 || jump) {
       q.at = nw; const cp = Math.cos(pit) * (c.D + 0.4), S = Math.sin(yaw), C = Math.cos(yaw), Y = y0 + Math.sin(pit) * (c.D + 0.4), X = c.x - S * cp, Z = c.z - C * cp, near = hidNear(M, c.x, c.z, c.D + 0.9), tall = hidDyn(me.id).filter(k => k.y1 - k.y0 > 1.5); let t = 1;
-      for (let i = -1; i < 2 && t === 1; i++) for (const y of [y0, c.y + 0.3]) t = Math.min(t, hidSeg(M, c.x, y, c.z, X + C * i * 0.7, Y, Z - S * i * 0.7, 1.5, tall, near)); if (t < 1) { q.on = 1; q.hit = nw; } else if (nw - q.hit > 350) q.on = 0;
+      for (let i = -1; i < 2 && t === 1; i++) for (const y of [y0, c.y + 0.3]) { const u = hidSeg(M, c.x, y, c.z, X + C * [0, -1, 1][i + 1] * 0.7, Y, Z - S * [0, -1, 1][i + 1] * 0.7, 1.5, tall, near); if (u < t) { t = u; q.nx = hidHit.nx; q.nz = hidHit.nz; q.hx = hidHit.x + q.nx * 0.04; q.hz = hidHit.z + q.nz * 0.04; } } if (t < 1) { q.on = 1; q.hit = nw; } else if (nw - q.hit > 350) q.on = 0;
     }
     q.y += ((q.on ? 0.05 : 3.6) - q.y) * (jump ? 1 : 1 - Math.exp(-dt * (q.on ? 16 : 9)));
-    if (b && b.p >= 0 && G.ph !== 'rev') { const z = hidSize(hidPropOf(b).k); q.r = Math.hypot(z[0], z[2]) / 2 + 0.1; } else q.r = G.ph === 'rev' ? 1.2 : 0.42; q.cx = c.x - Math.sin(yaw) * q.r; q.cz = c.z - Math.cos(yaw) * q.r; q.s = Math.sin(yaw); q.c = Math.cos(yaw);
+    if (b && b.p >= 0 && G.ph !== 'rev') { const z = hidSize(hidPropOf(b).k); q.r = Math.hypot(z[0], z[2]) / 2 + 0.1; } else q.r = G.ph === 'rev' ? 1.2 : 0.42; q.s = Math.sin(yaw); q.c = Math.cos(yaw); q.px = c.x + q.s * 1.1; q.pz = c.z + q.c * 1.1; if (!q.nx && !q.nz) { q.hx = c.x - q.s * q.r; q.hz = c.z - q.c * q.r; }
     const cp = Math.cos(pit), dx = -Math.sin(yaw) * cp, dy = Math.sin(pit), dz = -Math.cos(yaw) * cp; c.D += (D - c.D) * k2; const s = h.shake > 0 ? h.shake * 0.12 : 0;
     cam.position.set(c.x + dx * c.D + (Math.random() - 0.5) * s, y0 + dy * c.D + (Math.random() - 0.5) * s, c.z + dz * c.D); const up = 0.12; cam.lookAt(cam.position.x + Math.sin(yaw) * Math.cos(pit - up), cam.position.y - Math.sin(pit - up), cam.position.z + Math.cos(yaw) * Math.cos(pit - up)); h.cam = [cam.position.x, cam.position.y, cam.position.z];
   }
