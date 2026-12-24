@@ -1,5 +1,5 @@
 // 勾勾乐一格要花多少：8 个人（1 真 + 7 电脑）、草丛森林、直屏三倍屏。时钟换成假的（每格刚好 16.7 毫秒）、随机数固定，连续算 420 格，每格都把 8 个人钉在同样的位置（慢慢绕圈）：新旧版的镜头和人数一样，电脑忙不忙都比得准
-// GPU=1 node test/perf_hook.js [标签] [land]
+// 选地图：MAP=klcc GPU=1 node test/perf_hook_map.js [标签] [land]
 const { boot, client, sleep, done } = require('./lib');
 (async () => {
   const TAG = process.argv[2] || '', LAND = process.argv[3] === 'land', V = LAND ? { width: 844, height: 390 } : { width: 390, height: 760 };
@@ -7,7 +7,7 @@ const { boot, client, sleep, done } = require('./lib');
   await cdp.send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: 3, mobile: true });
   const seed = n => c.ev(n => { let sd = n; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; }, n); // 人物、钩子、出生点都是随机的：一开始就固定
   await c.ev(() => window.__party.lobby.setChar(window.__party.x('CHARS')[0]));
-  await c.ev(() => window.__party.lobby.pickGame('hook')); await until(async () => (await c.st()).game === 'hook'); await sleep(300); await c.ev(() => window.__party.lobby.opt('hook', 'map', process.env.MAP || 'forest')); await until(() => c.has('[data-opt="hook:map:' + (process.env.MAP || 'forest') + '"].on'));
+  await c.ev(() => window.__party.lobby.pickGame('hook')); await until(async () => (await c.st()).game === 'hook'); await sleep(300); await c.ev(m => window.__party.lobby.opt('hook', 'map', m), process.env.MAP || 'forest'); await until(() => c.has('[data-opt="hook:map:' + (process.env.MAP || 'forest') + '"].on'));
   for (let i = 1; i <= 7; i++) { await seed(1000 + i * 77); await c.ev(() => window.__party.lobby.bot()); await until(async () => (await c.st()).players.length === i + 1); }
   await seed(4242); await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; G.IT_FIRST = G.EG_FIRST = 1e9; window.__party.lobby.start(); }); await until(() => c.has('[data-gouhero="tie"]')); await sleep(300);
   await c.ev(() => window.__party.x('gouPickHero')('tie')); await until(async () => (await c.st()).g.ph === 'play'); await until(() => c.ev(() => window.__party.x('gouLive')() && !!window.__party.x('gou').r3)); await sleep(1500);
