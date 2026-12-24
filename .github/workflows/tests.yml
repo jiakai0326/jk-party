@@ -73,6 +73,15 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           grep -E '^(PASS|FAIL|PASSED ON RERUN|failed once|RESULT|REAL FAILURE|NOT RUN|LEFT OUT)' result.txt >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Show results as notes (readable without signing in)
+        if: always()
+        run: |
+          grep -E '^(PASS|PASSED ON RERUN|failed once|RESULT|NOT RUN)' result.txt | paste -sd'|' | sed 's/|/%0A/g; s/^/::notice title=part ${{ matrix.part }}::/' || true
+          for f in $(find shots/run -name '*.log' 2>/dev/null); do
+            if grep -qE '^FAIL|BAD [1-9]|ERR |Error:|^V .*exit [1-9]' "$f"; then
+              echo "::error title=$(basename $f)::$( (grep -E 'FAIL|BAD|ERR |Error|exit [1-9]' "$f" | head -14; echo ...; tail -5 "$f") | cut -c1-260 | sed 's/%/%25/g' | paste -sd'~' | sed 's/~/%0A/g')"
+            fi
+          done
       - name: Keep the logs and pictures
         if: always()
         uses: actions/upload-artifact@v4
