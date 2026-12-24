@@ -241,8 +241,9 @@
   // 只在一格的循环里（GFX.in）这样做；测试 / 做图片那种「叫一次就要画好」的照旧。
   const GFX_TX = ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'gradientMap', 'specularMap', 'roughnessMap', 'aoMap'];
   function gfxWarm(r) {
-    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, mats = null, tx = null, fl = null, ask = 0;
+    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, mats = null, tx = null, fl = null, ask = 0, reps = null;
     const list = o => (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []), kind = o => 1 | (o.isInstancedMesh ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.instanceColor ? 8 : 0);
+    const sig = o => { const g = o.geometry, a = g && g.attributes, mo = g && g.morphAttributes; return kind(o) | (a ? (a.color ? (a.color.itemSize === 4 ? 48 : 16) : 0) | (a.tangent ? 64 : 0) | (a.uv ? 0 : 128) | (a.uv1 ? 256 : 0) | (a.uv2 ? 512 : 0) | (a.uv3 ? 1024 : 0) | (a.normal ? 0 : 2048) : 0) | (o.isPoints ? 4096 : 0) | (o.isLine ? 8192 : 0) | (o.isSprite ? 16384 : 0) | (mo && (mo.position || mo.normal || mo.color) ? 32768 * (1 + ((mo.position || mo.normal || mo.color).length & 31)) : 0); }; // 同一个材质配上不一样的模型（会动的、一次画很多个的、有顶点颜色的…）是不一样的画法
     const mark = o => { let n = 0; for (const m of list(o)) { const k = kind(o), b = seen.get(m) || 0; if ((b & k) !== k) { seen.set(m, b | k); n = 1; } } return n; };
     const gl = r.getContext(), par = !!gl.getExtension('KHR_parallel_shader_compile'), progs = m => { const q = r.properties.get(m); return q.programs ? [...q.programs.values()] : []; }, ready = ms => { for (const m of ms) for (const p of progs(m)) if (!p.isReady()) return false; return true; }; // 一个材质可以有几种画法（透明的双面 = 先画背面再画正面）
     const flag = () => { if (par || !gl.fenceSync) return null; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return f; }, past = f => { if (!f) return true; if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); return true; }; // 不能问「编译好没」的手机：放一面旗，显卡做到旗子那里 = 前面的都编译了
@@ -251,7 +252,8 @@
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
     const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
-      if (st === 0) { st = 1; t0 = now; F.length = 0; sc.traverse(mark); const bg = sky(sc.background); mats = [...r.compile({ traverse: f => { sc.traverse(f); if (bg) f(bg); }, traverseVisible() {} }, ca, sc)]; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); }
+      if (st === 0) { st = 1; t0 = now; F.length = 0; reps = []; mats = new Set(); tx = []; const sg = new Map(); sc.traverse(o => { mark(o); let nu = 0; for (const m of list(o)) { const k = sig(o); let q = sg.get(m); if (!q) sg.set(m, q = new Set()); if (!q.has(k)) { q.add(k); nu = 1; } } if (nu) reps.push(o); }); const bg = sky(sc.background); if (bg) reps.push(bg); return hide(sc, ca); } // 每种画法只拿一个代表去编译
+      if (st === 1 && reps) { const t = performance.now(); do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() - t < 7); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); } // 一格最多做 7 毫秒，分几格交给显卡
       if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 2; mats = tx = null; }
       if (F.length) {
         const nu = [], ks = []; for (const o of F.splice(0)) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } });
@@ -261,7 +263,7 @@
       for (let i = hold.length - 1; i >= 0; i--) { const h = hold[i]; if (now - h.t < 500) { if (h.f && now > h.t && past(h.f)) h.f = null; if (now === h.t || h.f || !ready(h.M)) continue; } for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.splice(i, 1); }
       return false;
     };
-    go.reset = () => { for (const h of hold) for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.length = 0; st = 0; ask = 0; mats = tx = fl = null; };
+    go.reset = () => { for (const h of hold) for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.length = 0; st = 0; ask = 0; mats = tx = fl = reps = null; };
     return go;
   }
   // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
@@ -330,7 +332,11 @@
   }
   const GFX_3D = new Set(['cam', 'hao', 'bow', 'hook', 'snipe', 'horde', 'kart', 'rush', 'hide', 'movers']); // 房主一选到这些游戏，每台手机在大厅就先把 3D 工具载好、跑好：开始那一下不用等
   const GFX_AA = k => (k === 'hook' ? (typeof skAA === 'function' && skAA()) : k === 'cam' || k === 'hao' || k === 'bow' || k === 'movers' || k === 'hide'); // 哪些游戏要抗锯齿（跟各游戏 new WebGLRenderer 写的一样；写错只是少了预先开好，不会坏）
-  function cmPre(k) { if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().then(ok => { if (ok && GFX.pre && S && S.phase !== 'play') GFX.pre(GFX_AA(k)); }), 600); }
+  function gfxFonts() { // 画布上第一次写字（中文粗体、表情）要先载字体，会卡一下：在大厅（画面不动）一点一点先写过
+    if (gfxFonts.on || window.__jkTest && !window.__gfxPre) return; gfxFonts.on = 1; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), J = [['900 18px sans-serif', '家凯 A1 第局赢'], ['50px sans-serif', '🎁'], ['800 13px sans-serif', '等大家准备好 3 2 1'], ['900 84px sans-serif', '3'], ['16px sans-serif', '⏳🧲⏩'], ['bold 12px sans-serif', '12'], ['700 10px sans-serif', '家凯']]; let i = 0;
+    const step = () => { const j = J[i++]; if (!j || !x) return; try { x.font = j[0]; x.lineWidth = 4; x.measureText(j[1]); x.strokeText(j[1], 4, 60); x.fillText(j[1], 4, 60); } catch {} setTimeout(step, 300); }; setTimeout(step, 1200);
+  }
+  function cmPre(k) { gfxFonts(); if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().then(ok => { if (ok && GFX.pre && S && S.phase !== 'play') GFX.pre(GFX_AA(k)); }), 600); }
   function cmLoad3() {
     if (window.THREE) return Promise.resolve(cm3Free());
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
