@@ -8,15 +8,16 @@
   const bgkA = (c, a) => { const x = bgkRGB(c); return `rgba(${x[0]},${x[1]},${x[2]},${a})`; };
   const bgkCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   const bgkMem = new Map(); let bgkPx = 0;
-  function bgkLayer(key, w, h, k, draw) { // 回传 {c 画布, w, h}；太多就丢掉最久没用的
+  function bgkLayer(key, w, h, k, draw, op) { // op = 1：整张不透明（搬起来快很多）
+    // 回传 {c 画布, w, h}；太多就丢掉最久没用的
     let o = bgkMem.get(key); if (o) { if (o.at !== key) { bgkMem.delete(key); bgkMem.set(key, o); } return o; }
-    const c = bgkCv(w * k, h * k), x = c.getContext('2d'); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); o = { c, w, h }; bgkMem.set(key, o); bgkPx += c.width * c.height;
+    const c = bgkCv(w * k, h * k), x = c.getContext('2d', { alpha: !op }); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); o = { c, w, h, op }; bgkMem.set(key, o); bgkPx += c.width * c.height;
     for (const [q, v] of bgkMem) { if (bgkPx < 22e6 || q === key) break; bgkPx -= v.c.width * v.c.height; if (v.fit) { bgkPx -= v.fit.width * v.fit.height; v.fit.width = v.fit.height = 1; v.fit = null; } v.c.width = v.c.height = 1; bgkMem.delete(q); }
     return o;
   }
   // 一格一格对准贴上去（不用缩放，手机省很多力）：先照现在的大小存一张，之后只是搬像素。x,y = 画面位置，sc = 每单位几个画面像素
   function bgkBlit(ctx, o, x, y, sc, dpr, sy = sc) {
-    const W = Math.round(o.w * sc * dpr), H = Math.round(o.h * sy * dpr); let f = o.fit; if (!f || f.width !== W || f.height !== H) { if (f) { bgkPx -= f.width * f.height; f.width = f.height = 1; } if (W === o.c.width && H === o.c.height) f = null; else { f = bgkCv(W, H); const g = f.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(o.c, 0, 0, W, H); bgkPx += W * H; } o.fit = f; }
+    const W = Math.round(o.w * sc * dpr), H = Math.round(o.h * sy * dpr); let f = o.fit; if (!f || f.width !== W || f.height !== H) { if (f) { bgkPx -= f.width * f.height; f.width = f.height = 1; } if (W === o.c.width && H === o.c.height) f = null; else { f = bgkCv(W, H); const g = f.getContext('2d', { alpha: !o.op }); g.imageSmoothingQuality = 'high'; g.drawImage(o.c, 0, 0, W, H); bgkPx += W * H; } o.fit = f; }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f || o.c, Math.round(x * dpr), Math.round(y * dpr)); ctx.restore();
   }
   // 倒数的时候先把人的动作画好，开打才不会卡：px = 真的画面像素高，jobs = [chx2 的 o…]（会重复的动作给 all: 1，全部格都画）。同一个人物只画一次
@@ -44,7 +45,7 @@
   // 名字牌：小胶囊，左边一点是自己的颜色
   const bgkTag = (x, t, a, b, size, col, mine, tc) => { x.font = `800 ${size}px sans-serif`; const w = x.measureText(t).width + size * 1.5, h = size * 1.45; bgkB(x, mine ? 'rgba(255,224,102,.96)' : 'rgba(42,27,61,.78)', a - w / 2, b - h / 2, w, h, h / 2); bgkE(x, col, a - w / 2 + size * 0.62, b, size * 0.3, size * 0.3, mine ? BGK_INK : '#fff', 1); x.fillStyle = tc || (mine ? BGK_INK : '#fff'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a + size * 0.34, b + size * 0.06); return w; };
   // 头像（画布里的 HUD 用）
-  const bgkIm = {}; const bgkImg = u => { let i = bgkIm[u]; if (!i) { i = bgkIm[u] = new Image(); i.src = u; } return i.complete && i.naturalWidth ? i : null; };
+  const bgkIm = {}, bgkMiss = { n: 0 }; const bgkImg = u => { let i = bgkIm[u]; if (!i) { i = bgkIm[u] = new Image(); i.src = u; } if (i.complete && i.naturalWidth) return i; bgkMiss.n++; return null; };
   const bgkFace = (x, id, a, b, r, mood = 'ok', col, flip) => { const i = bgkImg(chxImg(id, 96, mood)); bgkE(x, '#fff1d6', a, b, r); if (i) { x.save(); x.beginPath(); x.arc(a, b, r, 0, 7); x.clip(); x.translate(a, b); if (flip) x.scale(-1, 1); x.drawImage(i, -r * 1.06, -r * 1.02, r * 2.12, r * 2.12); x.restore(); } bgkE(x, null, a, b, r, r, BGK_INK, 4); bgkE(x, null, a, b, r, r, col || pcolor(id), 2.4); };
   // 每个人的速度（只给画面选动作用，不影响玩法）：st = 自己留一个 {}
   const bgkVel = (st, id, x, y, now) => { const o = st[id] || (st[id] = { x, y, t: now, vx: 0, vy: 0 }), dt = (now - o.t) / 1000; if (dt > 0.012) { const jump = Math.abs(x - o.x) + Math.abs(y - o.y) > 300, k = Math.min(1, dt * 14); o.vx += ((jump ? 0 : (x - o.x) / dt) - o.vx) * k; o.vy += ((jump ? 0 : (y - o.y) / dt) - o.vy) * k; o.x = x; o.y = y; o.t = now; } return o; };

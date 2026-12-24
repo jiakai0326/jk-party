@@ -3,10 +3,10 @@
   // pplDraw(ctx, 玩家id, x, y脚底, 身高, {anim, t, dir, yaw, view, mood, rot, alpha, ring, shadow, even, dirs})：还没画好先用他上一张；一张都没有（开场头几格）回传 false。
   // pplWarm(ids, 画面上几个像素高, [{anim, ...}])：倒数的时候先画好。名字用 pplTag：同一个名字只画一次字。
   const PPL_CAP = 10e6, PPL_N = { idle: 6, aim: 2, sit: 4, drive: 2, down: 4, fall: 4, sleep: 4, block: 2, dance1: 10, dance2: 10, dance3: 10 };
-  const pplSets = new Map(), pplTags = new Map(), pplJobs = [], pplCur = {}, pplWas = {}; let pplPx = 0, pplBusy = 0, pplUse = 0, pplT = 0, pplSyncAt = 0;
+  const pplSets = new Map(), pplTags = new Map(), pplJobs = [], pplHot = [], pplCur = {}, pplWas = {}; let pplPx = 0, pplBusy = 0, pplUse = 0, pplT = 0, pplSyncAt = 0;
   const pplGrid = H => Math.max(14, Math.round(16 * Math.pow(1.09, Math.round(Math.log(H / 16) / Math.log(1.09))))); // 大小一级一级（9% 一级），镜头远近慢慢动也不会一直重画
   const pplFree = s => { for (const r of s.f.values()) { if (!r.c) continue; pplPx -= r.c.width * r.c.height; if (r.c.close) r.c.close(); else r.c.width = r.c.height = 1; r.c = null; } s.f.clear(); s.idle = null; };
-  const pplSweep = () => { pplT = 0; if (performance.now() - pplUse > 15000 && !pplBusy) { pplJobs.length = 0; for (const s of pplSets.values()) pplFree(s); pplSets.clear(); pplTags.clear(); for (const k in pplCur) delete pplCur[k]; for (const k in pplWas) delete pplWas[k]; return; } pplT = setTimeout(pplSweep, 8000); }; // 离开游戏 15 秒：全部放掉
+  const pplSweep = () => { pplT = 0; if (performance.now() - pplUse > 15000 && !pplBusy) { pplJobs.length = pplHot.length = 0; for (const s of pplSets.values()) pplFree(s); for (const v of pplBk.values()) v.c.width = v.c.height = 1; pplBk.clear(); pplBkPx = 0; pplSets.clear(); pplTags.clear(); for (const k in pplCur) delete pplCur[k]; for (const k in pplWas) delete pplWas[k]; return; } pplT = setTimeout(pplSweep, 8000); }; // 离开游戏 15 秒：全部放掉
   const pplLive = () => { if (!pplT) pplT = setTimeout(pplSweep, 8000); };
   const pplStore = (s, k, r) => {
     if (!r) { s.f.delete(k); return; } s.f.set(k, r); if (!s.idle || k.startsWith('idle')) s.idle = r; pplPx += r.c.width * r.c.height; pplLive();
@@ -15,7 +15,7 @@
   const pplMake = (d, o, f) => { const r = chxDraw(d, o); if (!f) return r; const c = chxCv(r.c.width, r.c.height), g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); return { c, x: c.width - r.x, y: r.y }; }; // 开不了 Worker 的手机：自己画
   const pplAsk = j => { const { s, k, d, o, f } = j; if (s.f.has(k)) return false; s.f.set(k, {}); // {} = 正在画
     if (chxWkAsk({ k: 'pic', d: d.vk, o, f }, r => { pplBusy--; if (pplSets.get(s.key) !== s) { if (r && r.c.close) r.c.close(); } else pplStore(s, k, r || pplMake(d, o, f)); pplPump(); })) pplBusy++; else pplStore(s, k, pplMake(d, o, f)); return true; };
-  const pplPump = () => { while (pplBusy < 2 && pplJobs.length) { if (pplAsk(pplJobs.shift()) && !pplBusy) { setTimeout(pplPump, 30); return; } } };
+  const pplPump = () => { while (pplBusy < 2 && (pplHot.length || pplJobs.length)) { if (pplAsk(pplHot.shift() || pplJobs.shift()) && !pplBusy) { setTimeout(pplPump, 30); return; } } };
   // o + 第几格 -> 哪一张
   const pplPic = (d, S, an, fr, n, o) => {
     const A = CHX_AN[an], N = o.dirs || 12, top = o.view === 'top', w = o.yaw == null ? -1 : ((Math.round(o.yaw / 6.28319 * N) % N) + N) % N, f = w >= 0 ? w > N / 2 : o.dir === -1, yaw = w >= 0 ? (f ? N - w : w) * 6.28319 / N : o.view === 'front' ? 0.25 : o.view === 'back' ? 2.84 : top ? 0.6 : 1, sk = d.vk + '|' + S + (top ? 't' : '') + (o.even ? 'e' : '');
@@ -28,7 +28,7 @@
     if (!(h > 1)) return false; const d = chxOf(who), m = ctx.getTransform(), z = Math.hypot(m.a, m.b), H = h * z, id = who.id || who, now = performance.now(), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], n = pplFrames(an), t = o.t || 0; pplUse = now;
     let S = pplCur[id]; if (!S || H / S > 1.1 || S / H > 1.1) S = pplCur[id] = pplGrid(H);
     const k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), j = pplPic(d, S, an, fr, n, o); let r = j.s.f.get(j.k);
-    if (!r && pplBusy < 2 && (chxWkGet() || now - pplSyncAt > 120)) { pplSyncAt = now; pplAsk(pplFull(j, S, o)); r = j.s.f.get(j.k); }
+    if (!r) { if (pplBusy >= 2) { if (pplHot.length < 12 && !pplHot.some(q => q.k === j.k && q.s === j.s)) pplHot.push(pplFull(j, S, o)); } else if (chxWkGet() || now - pplSyncAt > 120) { pplSyncAt = now; pplAsk(pplFull(j, S, o)); r = j.s.f.get(j.k); } } // 现在就要的排在前面
     if (r && r.c) pplWas[id] = r; else { r = pplWas[id]; if (!r || !r.c) r = j.s.idle; }
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(x, y, h * 0.24, h * (o.view === 'top' ? 0.17 : 0.06), 0, 0, 6.2832); ctx.fill(); }
     if (o.ring) { ctx.strokeStyle = o.ring; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(x, y, h * 0.28, h * (o.view === 'top' ? 0.2 : 0.075), 0, 0, 6.2832); ctx.stroke(); }
@@ -48,4 +48,15 @@
     const m = ctx.getTransform(), z = Math.max(8, Math.round(size * m.a * 2) / 2), k = txt + '|' + col + z + (mine ? 1 : 0) + (tc || ''); pplUse = performance.now(); let c = pplTags.get(k);
     if (!c) { let g = chxCv(2).getContext('2d'); g.font = `800 ${z}px sans-serif`; c = chxCv(Math.ceil(g.measureText(txt).width + z * 1.5) + 4, Math.ceil(z * 1.45) + 4); g = c.getContext('2d'); bgkTag(g, txt, c.width / 2, c.height / 2, z, col, mine, tc); if (pplTags.size > 200) pplTags.clear(); pplTags.set(k, c); pplLive(); }
     if (m.b) ctx.drawImage(c, x - c.width / 2 / m.a, y - c.height / 2 / m.a, c.width / m.a, c.height / m.a); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(m.a * x + m.e - c.width / 2), Math.round(m.d * y + m.f - c.height / 2)); ctx.setTransform(m); } return c.width / m.a;
+  }
+  // 会一直画的小东西（车身、箱子、头像格、字）：照现在的大小画一次存起来，key 一样就只是搬图。(x, y) = 基准点；l t r b = 往左、上、右、下多大。draw(g) 里 (0,0) 就是基准点
+  // 里面有头像、图还没载好（bgkMiss 变了）就这一格照画、不存。大小会慢慢变的东西先用 pplQ 把大小分级，不然每一格都重画
+  const pplBk = new Map(); let pplBkPx = 0; const pplQ = v => Math.pow(1.05, Math.round(Math.log(v) / Math.log(1.05)));
+  function pplBake(ctx, key, x, y, l, t, r, b, draw) {
+    const m = ctx.getTransform(), z = m.a, k = key + '|' + z.toFixed(3); let c = pplBk.get(k); pplUse = performance.now();
+    if (c) { if (pplUse - c.at > 1000) { c.at = pplUse; pplBk.delete(k); pplBk.set(k, c); } } else {
+      c = { c: chxCv(Math.ceil((l + r) * z) + 2, Math.ceil((t + b) * z) + 2), x: Math.round(l * z) + 1, y: Math.round(t * z) + 1, at: pplUse }; const g = c.c.getContext('2d'), n = bgkMiss.n; g.setTransform(z, 0, 0, z, c.x, c.y); g.lineJoin = 'round'; draw(g);
+      if (bgkMiss.n === n) { pplBk.set(k, c); pplBkPx += c.c.width * c.c.height; pplLive(); for (const [q, v] of pplBk) { if (pplBkPx < 5e6) break; if (q === k) continue; pplBkPx -= v.c.width * v.c.height; v.c.width = v.c.height = 1; pplBk.delete(q); } }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(z * x + m.e) - c.x, Math.round(z * y + m.f) - c.y); ctx.setTransform(m);
   }
