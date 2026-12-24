@@ -2609,8 +2609,8 @@
     const c = SN.enc(s.cells);
     if (g.mode === 'grow') snDrops(s.cells);
     s.cells = [];
-    snDeath(s.id, by);
-    bcast({ t: 'sd', id: s.id, by, c: g.mode === 'grow' ? c : '' });
+    snDeath(s.id, by); s.dn = (s.dn || 0) + 1; s.by = by || '';
+    bcast({ t: 'sd', id: s.id, by, c: g.mode === 'grow' ? c : '', n: s.dn });
     sn.dirty = true;
   }
   function snDrops(cells) { for (let i = 1; i < cells.length; i += 2) sn.drops.set(cells[i][0] + ',' + cells[i][1], 1); }
@@ -2691,7 +2691,7 @@
     const iv = g.mode === 'land' ? Math.max(125, 1000 / netHz(g.ids.length)) : 110;
     if ((sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
       sn.dirty = false; sn.lastSend = now;
-      const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best]) };
+      const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best, s.dn || 0, s.by || '']) };
       if (sn.eat.length) { m.e = sn.eat; sn.eat = []; }
       if (sn.eatD.length) { m.d = sn.eatD; sn.eatD = []; }
       const cl = Object.entries(sn.claim); if (cl.length) { m.c = cl.map(([p, c]) => [+p, c]); for (const [p, c] of m.c) sn.recent.push({ p, cells: c, at: now }); sn.claim = {}; sn.recent = sn.recent.filter(r => now - r.at < 2500); }
@@ -2806,12 +2806,15 @@
       if (!sn || !S || !S.g) return;
       const g = S.g, now = performance.now();
       if (m.t === 'sn') {
-        for (const [id, c, dir, al, best] of m.s) { const r = sn.rem[id]; if (!r) continue; const old = r.cells[0]; r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; }
+        for (const [id, c, dir, al, best, dn, by] of m.s) { const r = sn.rem[id]; if (!r) continue; const old = r.cells[0];
+          // 他死了几次（dn）：比我知道的多 = 「sd」那一条我没收到 → 现在补记（出局时间、谁撞的），只补一次
+          if (dn != null) { if (r.dn == null) { r.dn = dn; if (dn > 0 && !al && g.mode === 'land' && sn.out[id] == null) sn.out[id] = now - sn.local; } else if (dn > r.dn) { r.dn = dn; snDeath(id, by || null); } } r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; }
         for (const [i, k] of m.e || []) if (sn.foods[i] && sn.foods[i].k === k) snPlaceFood(g, i, k + 1);
         for (const k of m.d || []) sn.drops.delete(k);
         for (const [p, c] of m.c || []) { for (const i of c) sn.own[i] = p; sn.lastClaim = now; }
       }
-      if (m.t === 'sd') { if (m.c) snDrops(SN.dec(m.c));  if (sn.rem[m.id]) { sn.rem[m.id].alive = false; sn.rem[m.id].cells = []; } snDeath(m.id, m.by); }
+      if (m.t === 'sd') { const r = sn.rem[m.id]; if (m.n != null && r) { if (m.n <= (r.dn || 0)) return; r.dn = m.n; } // 已经从位置消息知道了：不算第二次
+        if (m.c) snDrops(SN.dec(m.c)); if (r) { r.alive = false; r.cells = []; } snDeath(m.id, m.by); }
       if (m.t === 'map' && role !== 'host') { SN.unrle(m.m, sn.own); sn.recent = sn.recent.filter(r => now - r.at < 2000); for (const r of sn.recent) for (const i of r.cells) sn.own[i] = r.p; }
     },
     render(V) {
@@ -3907,7 +3910,14 @@
   function cwStop() { if (cw) { clearInterval(cw.iv); clearTimeout(cw.holdT); cw = null; } }
   function cwAct(cid, val) { // 我按了我的机关
     if (!cw) return; if (!cwOnce(S.g.ctl[cid].type)) cw.my[cid] = val; sfx.tap(); fx.vib(15);
-    if (role === 'host') cwHost(cid, val, me.id); else bcast({ t: 'cw', c: cid, v: val, by: me.id });
+    if (role === 'host') { cwHost(cid, val, me.id); return; }
+    const m = { t: 'cw', c: cid, v: val, by: me.id, n: ++cw.an }; bcast(m);
+    if (S.g.ak) cw.pend.push({ m, at: performance.now(), k: 0 }); // 房主是新版（会回「收到」）才补发
+  }
+  const cwWait = () => Math.max(900, netGap() * 2.2 + 400); // 一来一回最久要多久（人多的时候消息是排队打包发的）
+  function cwResend(now) { // 没收到「收到」：再发，最多 2 次
+    for (const p of cw.pend) if (now - p.at > cwWait()) { p.at = now; p.k++; p.m.r = p.k; bcast(p.m); }
+    cw.pend = cw.pend.filter(p => p.k < 2 || now - p.at < cwWait());
   }
   function cwLoseLife(st, g) { g.lives -= 1; if (g.lives <= 0) cwOver(st, g, 'life'); }
   function cwOver(st, g, why) {
@@ -3915,12 +3925,13 @@
     st.crewBest = Math.max(st.crewBest || 0, g.mode === 'stage' ? g.stage - 1 : 0);
     if (g.ids.length > 1 && (g.mode === 'stage' ? g.stage > 1 : g.score >= 8)) awardTeam(st, g.ids, g.mode === 'stage' ? Math.min(3, g.stage - 1) : g.score >= 30 ? 3 : g.score >= 16 ? 2 : 1);
   }
-  function cwHost(cid, val, by) { // 裁判：有人按了机关
+  function cwHost(cid, val, by, late) { // 裁判：有人按了机关（late = 这一条是补发的）
     const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s || s.ph !== 'run' || !s.ctl[cid]) return;
     if (!cwOnce(s.ctl[cid].type)) cw.vals[cid] = val;
     const hit = Object.entries(s.ord).filter(([, o]) => o && o.cid === cid && o.val === val && !cw.doneN.has(o.n));
     if (!hit.length) { // 乱按：没有人要这个 → 全队扣一条命，记在犯错榜（同一个人 1.2 秒内只扣一次，免得手滑连按）
       if (isBot(by)) return;
+      if (late) { save(st => { if (st.g.ph !== 'run') return false; Object.assign(st.g.vals, cw.vals); }); return; } // 补发的到的时候指令已经换了：不是他乱按，不扣命
       const now = Date.now(); if (now - (cw.errAt[by] || 0) < 1200) { save(st => { Object.assign(st.g.vals, cw.vals); }); return; }
       cw.errAt[by] = now;
       save(st => { const g = st.g; if (g.ph !== 'run') return false; Object.assign(g.vals, cw.vals); g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; g.oops = { by, tx: cwText(g.ctl[cid], val), n: (g.oops ? g.oops.n : 0) + 1 }; cwLoseLife(st, g); });
@@ -3938,6 +3949,7 @@
   function cwTick() {
     const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s) return;
     const now = performance.now(), o = s.ord[me.id];
+    if (cw.pend.length) { if (s.ph === 'run') cwResend(now); else cw.pend = []; }
     if (o && s.ph === 'run') { // 我的指令的倒数条
       if (cw.ordN !== o.n) { cw.ordN = o.n; cw.ordAt = now; }
       const left = clamp(1 - (now - cw.ordAt) / (o.dur * 1000), 0, 1), bar = $('#cwBar');
@@ -3968,16 +3980,22 @@
     settings(V) { const o = gopt(V, 'crew'), stg = o.mode === 'stage'; return `<label>玩法</label><div class="seg"><button class="${stg ? 'on' : ''}" data-opt="crew:mode:stage">🏁 通关模式</button><button class="${!stg ? 'on' : ''}" data-opt="crew:mode:free">♾️ 一直玩到命没了</button></div><p class="hint">${stg ? `每关 ${CW_STAGE_T} 秒内要做够数量（第 1 关：每人 4 个机关，做 10 个）。越后面机关越多、越多种、名字越难念（第 3 关开始有绕口令）。${V.crewBest ? `最远过到第 ${V.crewBest} 关。` : ''}` : '一直玩，看全队撑到几分。'}乱按和超时都扣命（${CW_LIVES} 条）。</p>`; },
     start(st, ids) {
       const stage = gopt(st, 'crew').mode !== 'free';
-      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now() };
+      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now(), ak: 1 };
       cwSetup(g); return g;
     },
     acts: { nextStage() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; cwSetup(g); g.ph = 'run'; g.lives = CW_LIVES; g.last = null; g.oops = null; }); } },
     stop: cwStop,
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'cw' && role === 'host') cwHost(m.c, m.v, m.by); },
+    onMsg(m) {
+      if (!cw) return;
+      if (m.t === 'cwk' && m.by === me.id) cw.pend = cw.pend.filter(p => p.m.n !== m.n); // 房主收到了
+      if (m.t !== 'cw' || role !== 'host') return;
+      if (m.n != null) { const k = m.by + ':' + m.n, dup = cw.got.has(k); cw.got.add(k); bcast({ t: 'cwk', by: m.by, n: m.n }); if (dup) return; } // 同一次按只算一次；每次都回「收到」
+      cwHost(m.c, m.v, m.by, m.r > 0);
+    },
     render(V) {
       const g = V.g, isHost = role === 'host', inGame = g.ids.includes(V.you), o = g.ord[V.you], over = g.ph === 'over', K = `crew:${V.gid}`;
-      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {} }; cw.iv = setInterval(cwTick, 60); }
+      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {}, an: Math.floor(Math.random() * 1e6) * 1000, pend: [], got: new Set() }; cw.iv = setInterval(cwTick, 60); }
       const val = cid => (cw.my[cid] != null ? cw.my[cid] : g.vals[cid]);
       const ctlHTML = cid => {
         const c = g.ctl[cid], v = val(cid);
@@ -4067,7 +4085,7 @@
     }
     const ent = (id, i) => ({ id, c: sp[i % sp.length], pc: sp[i % sp.length], dir: -1, want: -1, alive: true, nb: 1, r: 2 });
     bl = { key, W, H, grid, pwAt, pw: new Map(), bombs: new Map(), fires: [], seq: 0, canvas: document.createElement('canvas'), local: performance.now() + 3600, acc: 0, last: performance.now(), ring: 0,
-      me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
+      me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, told: [], sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
     g.ids.forEach((id, i) => { if (id === me.id) return; if (role === 'host' && isBot(id)) bl.bots[id] = ent(id, i); else bl.rem[id] = { ...ent(id, i), at: performance.now() }; });
     const kmap = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
     bl.kd = e => { if (e.key in kmap) { e.preventDefault(); bl.keys[e.key] = 1; if (bl.me) bl.me.want = kmap[e.key]; } if (e.key === ' ') { e.preventDefault(); blDrop(bl.me); } };
@@ -4088,6 +4106,9 @@
     bl.raf = requestAnimationFrame(loop);
     return bl;
   }
+  const BL_RESEND = [1000, 2000, 4000, 8000];
+  // 活了多久：有收到「他死了」就用那个时间；一直没消息的人（关屏幕 / 断线 / 那条消息不见了）算到最后一次有消息为止，不可以算「没死」
+  const blLived = (id, now) => { const d = bl.dead[id], r = bl.rem[id]; return d ? d.t : r && now - r.at > 6000 ? Math.max(0, Math.round(r.at - bl.local)) : 999999; };
   const blBombAt = c => { for (const b of bl.bombs.values()) if (b.c === c) return b; return null; };
   const blFree = c => bl.grid[c] === 0 && !blBombAt(c);
   const blNext = (c, d) => c + BX.DX[d] + BX.DY[d] * bl.W;
@@ -4117,7 +4138,7 @@
   function blKill(G, e, by, tg) {
     if (!e.alive) return; e.alive = false; bl.dead[e.id] = { t: Math.round(tg), by };
     if (by && by !== e.id) bl.kills[by] = (bl.kills[by] || 0) + 1;
-    bcast({ t: 'bd', id: e.id, by, at: Math.round(tg) });
+    const m = { t: 'bd', id: e.id, by, at: Math.round(tg) }; bcast(m); bl.told.push({ m, n: 0, at: performance.now() }); // 这一条不见了，别人会以为他还活着（结果会写「没死」）→ blFrame 会再补发
     if (e === bl.me) { sfx.die(); fx.shake('#blcv'); fx.vib(200); fx.flash(); }
   }
   function blMove(e) { // 走一格：想走的方向走得通就走，走不通就停
@@ -4168,6 +4189,7 @@
       if (bl.grid[e.c] === 1) { blKill(G, e, null, tg); continue; }
       const f = bl.fires.find(f => f.cells.includes(e.c)); if (f) blKill(G, e, f.own, tg);
     }
+    for (const d of bl.told) if (now - d.at > BL_RESEND[Math.min(d.n, BL_RESEND.length - 1)]) { d.at = now; d.n++; bcast(d.m); } // 「谁死了」补发：1、2、4 秒后，之后每 8 秒一次（一条很小，收过的人不会算第二次）
     if (role !== 'host' || bl.ended) return;
     const alive = G.ids.filter(id => !bl.dead[id] && (id === me.id || bl.bots[id] || (bl.rem[id] && now - bl.rem[id].at < 6000)));
     const done = G.ids.length > 1 ? (G.teams ? new Set(alive.map(id => blTeam(G, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -4175,7 +4197,7 @@
     if (!bl.endAt) { bl.endAt = now; return; }
     if (now - bl.endAt < 1300) return;
     bl.ended = true;
-    const res = Object.fromEntries(G.ids.map(id => [id, { t: bl.dead[id] ? bl.dead[id].t : 999999, k: bl.kills[id] || 0 }]));
+    const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0 }]));
     save(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); } else award(st, rk); } });
   }
   function blDraw(g, now, tg) {
