@@ -6,7 +6,7 @@
   //   上面那排的 HTML 不跟着麦变（用 micPaint 直接改 DOM）→ 别人开关麦不会把游戏画面重画。
   const mic = { on: false, busy: false, stream: null, out: {}, inc: {}, els: {}, st: {}, tries: {} };
   // pres：每个人放在「在线名单」里的 {mic 开着麦, au 这台有没有声音（1 有 / 0 还没点过画面 / 2 切去别的画面）, mu 被他静音的人}
-  const MV = { pres: {}, talk: {}, wa: {}, gain: {}, vol: store.get('pg.micVol', {}), said: {}, tick: null, n: 0, lvAt: 0, slowAt: 0, key: '', hearK: '', sent: '', sentAt: 0, trT: 0, dirty: false, lvq: 0, an: null, lead: '', sheet: null, shH: '', held: 0, rx: {}, hr: {}, force: {}, hk: '', hkAt: 0, seen0: 0, retry: 0, zero: 0, rev: 0, need: 0, heldAt: 0, askAt: 0, onAt: 0 };
+  const MV = { pres: {}, talk: {}, wa: {}, gain: {}, vol: store.get('pg.micVol', {}), said: {}, tick: null, n: 0, lvAt: 0, slowAt: 0, key: '', hearK: '', sent: '', sentAt: 0, trT: 0, dirty: false, lvq: 0, an: null, lead: '', sheet: null, shH: '', held: 0, rx: {}, hr: {}, force: {}, hk: '', hkAt: 0, hT: 0, seen0: 0, retry: 0, zero: 0, rev: 0, need: 0, heldAt: 0, askAt: 0, onAt: 0 };
   let micReq = 0; // 每次跟手机要麦都有一个号码：号码过期的（他关了、重新要了）拿到也马上放掉，不会占着麦
   const micStop = s => { if (s) s.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); };
   const micIOS = () => !!window.__jkIOS || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
@@ -111,7 +111,7 @@
     if (md.k !== 'mic' || !pid) { try { c.close(); } catch {} return; }
     const old = mic.inc[pid]; if (old && old !== c) { try { old.close(); } catch {} }
     mic.inc[pid] = c;
-    try { c.answer(undefined, { sdpTransform: micSdp }); } catch {}
+    try { c.answer(undefined, md.raw ? undefined : { sdpTransform: micSdp }); } catch {}
     c.on('stream', s => micAudio(pid, s));
     c.on('close', () => micGone(pid, c)); c.on('error', () => micGone(pid, c));
   }
@@ -155,7 +155,8 @@
       if (c && !early && !lost && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
       if (c) { if (!early) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
-        const call = p2p.peer.call(p2pId(pid), mic.stream, { metadata: { k: 'mic', pid: me.id }, sdpTransform: micSdp }); if (!call) continue;
+        const raw = (mic.tries[pid] || 0) >= 2 ? 1 : 0; // 打了两次都不行：可能这台手机不收「省着送」的写法，改成原本的样子打
+        const call = p2p.peer.call(p2pId(pid), mic.stream, raw ? { metadata: { k: 'mic', pid: me.id, raw } } : { metadata: { k: 'mic', pid: me.id }, sdpTransform: micSdp }); if (!call) continue;
         call._t = Date.now(); call._dc = dc; mic.out[pid] = call; micWatch(pid, call);
         const gone = () => { if (mic.out[pid] === call) { delete mic.out[pid]; delete mic.st[pid]; } };
         call.on('close', gone); call.on('error', gone);
@@ -208,7 +209,7 @@
   function micHearSend() { // 告诉开麦的人：我这台现在听不听得到。有变才送，没变 5 秒一次
     if (!chan || !MV.tick) return; const o = micOthers(); if (!o.length) return;
     const h = {}; for (const id of o) h[id] = micHearCode(id);
-    const k = JSON.stringify(h), now = Date.now(); if (k === MV.hk ? now - MV.hkAt < 5000 : now - MV.hkAt < 250) return;
+    const k = JSON.stringify(h), now = Date.now(), w = now - MV.hkAt; if (k === MV.hk ? w < 5000 : w < 250) { if (k !== MV.hk && !MV.hT) MV.hT = setTimeout(() => { MV.hT = 0; micHearSend(); }, 260 - w); return; } // 有变可是刚刚才送过：0.25 秒后补送（以前丢掉，等下一秒那轮 → 他听到了，开麦的人还看到「0/1 听到」）
     MV.hk = k; MV.hkAt = now; try { chan.send({ type: 'broadcast', event: 'h', payload: { id: me.id, h } }); } catch {}
   }
   function micHearIn(p) {
