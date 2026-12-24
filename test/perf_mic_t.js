@@ -3,7 +3,7 @@
 //   first 第一次开 · again 关了再开 · app 手机把麦收走（切 App / 来电话）之后自己接回来 · net 断网 3 秒再回来
 //   heard = 对方那台真的有声音进来（经服务器的包数增加，或直连的声音在放）；shown = 开麦的人画面写「1 人听到」
 const { boot, client, sleep, done } = require('./lib');
-const E = process.env, PEER = E.PEER === '1', GAME = E.GAME || 'lobby', TRIES = +(E.TRIES || 10), D3 = E.D3 !== '0';
+const E = process.env, PEER = E.PEER === '1', GAME = E.GAME || 'lobby', TRIES = +(E.TRIES || 10), D3 = E.D3 !== '0', IOS = E.IOS === '1'; // IOS=1：走 iPhone 的做法（开 / 关麦会换声音模式 → 换新的 AudioContext）
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
 const until = async (f, ms, step = 25) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return Date.now() - t0; await sleep(step); } return -1; };
 const stat = a => { const s = a.filter(x => x >= 0).sort((x, y) => x - y); return { n: a.length, miss: a.length - s.length, min: s[0], med: s[s.length >> 1], max: s[s.length - 1], all: a }; };
@@ -11,6 +11,7 @@ const stat = a => { const s = a.filter(x => x >= 0).sort((x, y) => x - y); retur
   await boot({ lat: 30, args: FAKE });
   const o = { perm: ['camera', 'microphone'], peer: PEER }, a = await client('Jia Kai', o), b = await client('小明', { ...o, room: (await a.st()).code });
   if (PEER) await until(async () => (await a.ev(() => window.__party.x('p2pAll()'))) && (await b.ev(() => window.__party.x('p2pAll()'))), 40000, 300); else await sleep(1500);
+  if (IOS) for (const c of [a, b]) await c.ev(() => { window.__jkIOS = 1; });
   for (const c of [a, b]) await c.page.mouse.click(4, 500);
   if (GAME !== 'lobby') {
     if (!D3) for (const c of [a, b]) await c.ev(() => { window.__obNo3d = window.__katNo3d = 1; });
@@ -40,6 +41,6 @@ const stat = a => { const s = a.filter(x => x >= 0).sort((x, y) => x - y); retur
     }
     await off();
   }
-  for (const k in R) if (R[k].length) console.log('TIME ' + JSON.stringify({ tag: E.TAG || '', PEER, GAME, D3, k, heard: stat(R[k]), shown: stat(S[k]), ...(k === 'first' ? { gotMic: stat(G) } : {}) }));
+  for (const k in R) if (R[k].length) console.log('TIME ' + JSON.stringify({ tag: E.TAG || '', PEER, GAME, D3, IOS, k, heard: stat(R[k]), shown: stat(S[k]), ...(k === 'first' ? { gotMic: stat(G) } : {}) }));
   console.log('ERRORS', JSON.stringify(await done([])));
 })().catch(e => { console.error('perf failed', e); process.exit(1); });
