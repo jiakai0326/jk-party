@@ -38,7 +38,7 @@
     my: { n: '老街 Kampung', e: '🏮', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
-  GOU_MAPS.klcc = { n: '吉隆坡 KLCC', e: '🇲🇾', my: 2, kl: 1, rocks: GOU_MAPS.my.rocks, bush: GOU_MAPS.my.bush, th: { s: ['#4c8e56', '#55985c'], path: '#b55f4a', plaza: '#a39db0', rock: 0x8a94a3, out: 0x5a9a60, wall: [0x3a4468, 0xf4efe4] }, gap: 110 }; // 🇲🇾 马来西亚地图 = KLCC（2026-12-25）；布景、地板、彩蛋都在 src/my.js 的 gouKl*；会挡的东西和草丛的位置跟老街一样
+  GOU_MAPS.klcc = { n: '吉隆坡 KLCC', e: '🇲🇾', my: 2, kl: 1, rocks: GOU_MAPS.my.rocks, bush: GOU_MAPS.my.bush, th: { s: ['#4c8e56', '#55985c'], path: '#b55f4a', plaza: '#a39db0', rock: 0x8a94a3, out: 0x3e7a5c, wall: [0x3a4468, 0xf4efe4] }, gap: 110 }; // 🇲🇾 马来西亚地图 = KLCC（2026-12-25）；布景、地板、彩蛋都在 src/my.js 的 gouKl*；会挡的东西和草丛的位置跟老街一样
   const GOU_MK = ['plaza', 'forest', 'canyon', 'klcc', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚

@@ -416,9 +416,9 @@
       b.rod([0, 0, 0], [0, H, 0], 0.05, 0xe8ecf4, { n: 4 }); b.sph(0.09, 0xffd24a, { y: H + 0.05, n: 4, m: 2, e: 0.6 }); const h = w * 0.62, y = H - 0.08, m = w * 0.5; b.face([[0.05, y - h, 0], [m, y - h, 0.07], [m, y, 0.07], [0.05, y, 0]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0, 0], [0.5, 0], [0.5, 1], [0, 1]] }); b.face([[m, y - h, 0.07], [w, y - h, -0.03], [w, y, -0.03], [m, y, 0.07]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]] });
     },
     klamp(b) { b.box(0.5, 0.4, 0.5, 0x232c48); b.rod([0, 0.4, 0], [0, 2.6, 0], 0.06, 0xdfe4ee, { n: 4 }); b.sph(0.3, 0xfff0c0, { y: 2.85, n: 6, m: 3, e: 1 }); },
-    Hfount(b) { // 中间的喷泉池（会喷高的那一柱另外做，会动）
-      MYP.ring(b, 1.6, 0xd8d2de, 0); b.lathe([[1.4, 0.2], [1.46, 0.5], [1.3, 0.5]], 12, 0xe4dfea, { c2: 0xfbf8ff }); MYP.disc(b, 0, 0.44, 0, 1.31, 12, 0xffffff, { uv: 'qx', e: 0.62 }); b.lathe([[0.3, 0.44], [0.62, 0.95], [0.5, 0.95]], 8, 0xcfc8d8, { c2: 0xf4f0fa }); MYP.disc(b, 0, 0.92, 0, 0.5, 8, 0xbff0ff, { e: 0.8 });
-      for (let k = 0; k < 6; k++) { const a = k * 1.0472 + 0.5; b.lathe([[0.07, 0.44], [0.1, 0.8], [0, 1.12]], 4, 0xc8f0ff, { x: Math.sin(a) * 0.98, z: Math.cos(a) * 0.98, e: 0.85, c2: 0xffffff }); } b.lamp(0, 0.9, 0, 0x60d8ff, 2.3, 0.7);
+    Hfount(b) { // 中间的喷泉池，水里站着一对小双塔（在哪里打都看得到 KLCC；外面一圈水柱另外做，会动）
+      MYP.ring(b, 1.6, 0xd8d2de, 0); b.lathe([[1.4, 0.2], [1.46, 0.5], [1.3, 0.5]], 12, 0xe4dfea, { c2: 0xfbf8ff }); MYP.disc(b, 0, 0.44, 0, 1.31, 12, 0xffffff, { uv: 'qx', e: 0.62 }); b.lathe([[0.86, 0.44], [0.8, 0.62], [0, 0.62]], 8, 0x2c3c70, { c2: 0x4a64a8 });
+      for (const e of [-1, 1]) { const x = e * 0.42, z = -e * 0.42; for (const a of [0, 0.7854]) b.lathe([[0.37, 0.6], [0.37, 1.7], [0.3, 1.73], [0.3, 2.1], [0.2, 2.13], [0.17, 2.35], [0.03, 2.68]], 4, 0xe6ecf8, { x, z, a, uv: 'qt', e: 0.85, c2: 0xffffff }); b.rod([x, 2.6, z], [x, 3.2, z], 0.035, 0xffe08a, { e: 1, n: 4 }); } b.rod([-0.26, 1.46, 0.26], [0.26, 1.46, -0.26], 0.08, 0xf6faff, { e: 0.9, n: 4 }); for (const e of [-1, 1]) b.rod([e * 0.2, 1.05, -e * 0.2], [0, 1.44, 0], 0.03, 0xe4ebf6, { e: 0.7, n: 3 }); b.lamp(0, 0.9, 0, 0x60d8ff, 2.3, 0.7);
     },
     Htarik(b) { // 拉茶档：小推车、布棚、拉茶的人、两张凳
       MYP.ring(b, 1.25, 0xcbbfb0, 0); b.box(1.5, 0.78, 0.74, 0x2f8f86, { y: 0.2, z: -0.08, f: 'FKLRT', ct: 0xe6ebf2 }); b.face([[-0.7, 0.28, 0.295], [0.7, 0.28, 0.295], [0.7, 0.86, 0.295], [-0.7, 0.86, 0.295]], 0xffffff, { uv: 'qs', e: 0.45 });
@@ -459,6 +459,9 @@
     for (const [a, b] of GOU_SPAWN) { cir('rgba(255,255,255,.14)', a, b, 44); x.strokeStyle = 'rgba(255,246,214,.65)'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 44, 0, 7); x.stroke(); }
     const sh = (a, b, r, q) => { const g = x.createRadialGradient(a + 17, b - 2, r * 0.75, a + 17, b - 2, r + 18); g.addColorStop(0, `rgba(38,24,70,${q})`); g.addColorStop(1, 'rgba(38,24,70,0)'); x.fillStyle = g; x.beginPath(); x.arc(a + 17, b - 2, r + 18, 0, 7); x.fill(); }; for (const [a, b, r] of GM.rocks) sh(a, b, r, 0.5); for (const [a, b, r] of GM.bush) sh(a, b, r, 0.5);
     for (const [a, b, q] of [[0, 0, 190], [W, 0, 190], [0, H, 190], [W, H, 190], [0, 550, 250]]) { const g = x.createRadialGradient(a, b, 10, a, b, q); g.addColorStop(0, a || b !== 550 ? 'rgba(255,206,120,.5)' : 'rgba(214,232,255,.5)'); g.addColorStop(1, a || b !== 550 ? 'rgba(255,206,120,0)' : 'rgba(214,232,255,0)'); x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); }
+    // 天快黑了：整片压深一点、偏紫（人才跳得出来），再打上灯光：喷泉的冷光、每个摊子的暖光、跑道边的地灯
+    x.globalCompositeOperation = 'multiply'; box('#bfb2e0', 0, 0, W, H); x.globalCompositeOperation = 'lighter'; const glow = (a, b, r, c) => { const g = x.createRadialGradient(a, b, r * 0.12, a, b, r); g.addColorStop(0, `rgba(${c},.42)`); g.addColorStop(0.5, `rgba(${c},.16)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
+    glow(700, 550, 300, '70,150,190'); GM.rocks.forEach(([a, b, r], i) => i && glow(a, b, r * 3.1, '190,120,40')); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832 + 0.157, X = 700 + Math.cos(a) * 592, Y = 550 + Math.sin(a) * 442; glow(X, Y, 62, '210,150,60'); cir('rgba(255,226,150,.9)', X, Y, 5); } x.globalCompositeOperation = 'source-over';
     x.strokeStyle = 'rgba(30,24,60,.26)'; x.lineWidth = 30; x.strokeRect(0, 0, W, H); return c;
   }
   // 场外 + 场内：做法跟老街一样（合成几块、看不到的那段不画、草丛另外一块）
@@ -470,9 +473,9 @@
     for (const [x, z] of [[-13, -13], [W + 13, -13], [-13, H + 13], [W + 13, H + 13]]) { O(x, z, 0, 0, MYH_S); MYP.klamp(b); }
     // 场外的地：西边是双塔前面的广场和两个喷泉湖，其他三边是公园的草地和步道
     const Q = (x0, z0, x1, z1, c, o, y) => { const big = z1 - z0 > 220 || x1 - x0 > 220; O((x0 + x1) / 2, (z0 + z1) / 2, 0, y != null ? y : big ? -1.6 : -0.9, 1); if (big) b.tag('g'); const w = (x1 - x0) / 2, d = (z1 - z0) / 2; b.face([[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]], c, { N: [0, 1, 0], ...o }); };
-    const gr = 0x5a9a60, pv = 0x9d98ac; Q(-1300, -1500, -26, H + 1500, pv); Q(-26, -1500, W + 26, -26, gr); Q(-26, H + 26, W + 26, H + 1500, gr); Q(W + 26, -1500, W + 1500, H + 1500, gr);
-    Q(-26, -112, W + 26, -26, pv, 0, -1.2); Q(W + 26, -112, W + 118, H + 26, pv, 0, -1.2); Q(-26, H + 26, W + 118, H + 104, 0xb55f4a, 0, -1.2); // 上面、右边的步道，下面一段跑道
-    for (const z0 of [40, 700]) { Q(-352, z0 - 12, -34, z0 + 372, 0xf4efe4, 0, -1.1); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Q(-340 + i * 98, z0 + j * 120, -242 + i * 98, z0 + 120 + j * 120, 0xffffff, { uv: 'qx', e: 0.6 }, -0.7); } Q(-352, 428, -26, 672, 0xd8d2e2, 0, -1.1);
+    const gr = 0x3e7a5c, pv = 0x746d96; Q(-1300, -1500, -26, H + 1500, pv); Q(-26, -1500, W + 26, -26, gr); Q(-26, H + 26, W + 26, H + 1500, gr); Q(W + 26, -1500, W + 1500, H + 1500, gr);
+    Q(-26, -112, W + 26, -26, pv, 0, -1.2); Q(W + 26, -112, W + 118, H + 26, pv, 0, -1.2); Q(-26, H + 26, W + 118, H + 104, 0x8c4a4c, 0, -1.2); // 上面、右边的步道，下面一段跑道
+    for (const z0 of [40, 700]) { Q(-352, z0 - 12, -34, z0 + 372, 0xf4efe4, 0, -1.1); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Q(-340 + i * 98, z0 + j * 120, -242 + i * 98, z0 + 120 + j * 120, 0xffffff, { uv: 'qx', e: 0.6 }, -0.7); } Q(-352, 428, -26, 672, 0xa29ac2, 0, -1.1);
     // 双塔（影子画在地板上，从这里一直拉到场地另一头）
     O(-128, 550, 0, 0, S); MYP.ktwin(b);
     for (const [z, cs] of [[220, [0xff7ad0, 0xffd24a, 0x6ad8ff]], [880, [0x6ad8ff, 0xffd24a, 0xff7ad0]]]) { O(-200, z, 0, 0, S); MYP.kjets(b, [1.2, 2.0, 2.8, 2.0, 1.2], cs); O(-290, z, 0, 0, S); MYP.kjets(b, [0.9, 1.5, 0.9], cs); }
@@ -481,7 +484,7 @@
     // 上面：嘛嘛档、椰树、路灯；右边：LRT 入口；下面和右边：大红花篱笆
     O(250, -310, 0, 0, S); MYP.mamak(b, 1); for (const [x, z] of [[60, -150], [520, -190], [900, -190], [1340, -150], [-80, -70], [W + 280, 150], [W + 280, 950], [1120, -330]]) { O(x, z, 0, 0, S); MYP.palm(b, r); }
     for (const [x, z] of [[560, -70], [840, -70], [1130, -70]]) { O(x, z, 0, 0, S); MYP.klamp(b); }
-    O(W + 190, 550, -HP, 0, S); for (const x of [-1.6, 1.6]) for (const z of [-1, 1]) b.box(0.14, 2.5, 0.14, 0xdfe4ee, { x, z, f: 'FKLR' }); b.box(3.8, 0.16, 2.6, 0x232c48, { y: 2.5, f: 'FKLRT', ct: 0x3a4a78 }); b.face([[-0.9, 2.66, 1.3], [0.9, 2.66, 1.3], [0.9, 3.5, 1.3], [-0.9, 3.5, 1.3]], 0xffffff, { uv: 'ql', e: 0.7, ds: 1 }); b.face([[-1.4, 0.03, 0.9], [1.4, 0.03, 0.9], [1.4, 0.03, -0.9], [-1.4, 0.03, -0.9]], 0x2a2440, { N: [0, 1, 0] }); b.lamp(0, 2.2, 0, 0xfff0c8, 4, 0.8);
+    O(W + 190, 550, -HP, 0, S); for (const x of [-1.6, 1.6]) for (const z of [-1, 1]) b.box(0.14, 2.5, 0.14, 0xdfe4ee, { x, z, f: 'FKLR' }); b.box(3.8, 0.16, 2.6, 0x232c48, { y: 2.5, f: 'FKLRT', ct: 0x3a4a78 }); b.face([[-0.9, 2.66, 1.3], [0.9, 2.66, 1.3], [0.9, 3.5, 1.3], [-0.9, 3.5, 1.3]], 0xffffff, { uv: 'ql', e: 0.7, ds: 1 }); b.face([[-0.62, 2.67, 0.95], [0.62, 2.67, 0.95], [0.62, 2.67, -0.29], [-0.62, 2.67, -0.29]], 0xffffff, { N: [0, 1, 0], uv: 'ql', e: 0.7 }); b.face([[-1.4, 0.03, 0.9], [1.4, 0.03, 0.9], [1.4, 0.03, -0.9], [-1.4, 0.03, -0.9]], 0x2a2440, { N: [0, 1, 0] }); b.lamp(0, 2.2, 0, 0xfff0c8, 4, 0.8);
     const hg = (x, z, ry) => { O(x, z, ry, 0, S); MYP.hedge(b, 5.2); }; for (const z of [100, 300, 780, 980]) hg(W + 150, z, HP); for (const x of [105, 290, 475, 925, 1110, 1295]) hg(x, H + 138, 0);
     const ms = b.done(o => o.k || (o.x < 0 ? 'w' : o.x > W ? 'e' : o.x < 500 ? 'a' : o.x < 900 ? 'b' : 'c'), mat); ms.forEach(m => { m.frustumCulled = false; scene.add(m); });
     // 草丛（跟老街同一种做法；单挑赛借这个样子的时候没有草丛）
@@ -490,8 +493,8 @@
     const bushes = !n ? { hid: -1, lo: 0, hi: 0, on: false, mesh: bm, ord, at, put() {}, show() {} } : { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at,
       put(mb, lo, hi) { if (mb === this.hid && lo === this.lo && hi === this.hi) return; this.hid = mb; this.lo = lo; this.hi = hi; bg.clearGroups(); const [a, c] = mb < 0 ? [hi, 0] : at[mb]; if (!c || a < lo || a >= hi) return void bg.addGroup(lo, hi - lo, 0); if (a > lo) bg.addGroup(lo, a - lo, 0); if (a + c < hi) bg.addGroup(a + c, hi - a - c, 0); bg.addGroup(a, c, 1); },
       show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
-    // 会动的只有一样：中间喷泉最高的那一柱（一下高一下低）；天空只有选钩子的时候看得到
-    let jet = null; const fk = GM.rocks[0]; if (fk) { const q = myB({ pad: 500 }); q.obj(0, 0, 0, 0, MYH_S); q.lathe([[0.17, 0], [0.27, 0.8], [0.13, 1.5], [0, 1.9]], 6, 0xc8f2ff, { e: 0.88, c2: 0xffffff }); jet = q.done(0, mat)[0]; jet.position.set(fk[0], 36, fk[1]); jet.updateMatrix(); scene.add(jet); }
+    // 会动的只有一样：中间喷泉的一圈水柱（一下高一下低）；天空只有选钩子的时候看得到
+    let jet = null; const fk = GM.rocks[0]; if (fk) { const q = myB({ pad: 500 }); q.obj(0, 0, 0, 0, MYH_S); for (let k = 0; k < 6; k++) { const a = k * 1.0472 + 0.262; q.lathe([[0.08, 0], [0.13, 0.35], [0.07, 0.62], [0, 0.82]], 4, 0xc8f2ff, { x: Math.sin(a) * 1.04, z: Math.cos(a) * 1.04, e: 0.88, c2: 0xffffff }); } jet = q.done(0, mat)[0]; jet.position.set(fk[0], 18, fk[1]); jet.updateMatrix(); scene.add(jet); }
     const sky = mySky({ s: 4, city: -HP, kl: 1, sun: -HP - 0.08, top: '#6f86cc', h: 360 }, mat); sky.position.set(700, 0, 550); sky.updateMatrix(); scene.add(sky);
     return { ms, bushes, sky, jet, jetT: 0, kl: 1, tris: b.tris() + bb.tris(), n: ms.length };
   }
