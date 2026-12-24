@@ -210,3 +210,4 @@
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
 .ib.mic.wait{animation:micWait 1s ease-in-out infinite}
 @keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}
+#awayN{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:58;max-width:92vw;padding:6px 14px;border-radius:99px;background:#1c1712;border:1px solid rgba(255,200,90,.5);color:#ffe2a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#awayN[hidden]{display:none}

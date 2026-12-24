@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.44.0 — 2026-12-25 06:15
+- 勾勾乐新地图：吉隆坡 KLCC
+- Previous README: `docs/archive/README_2026-12-25_0615.md`
+
+## v0.43.0 — 2026-12-25 05:54
+- 断线和网络更稳；打开就看得到更新了什么
+- Previous README: `docs/archive/README_2026-12-25_0554.md`
+
 ## v0.42.0 — 2026-12-25 01:15
 - 新游戏躲猫猫：变成东西混在真的里面，抓的人来戳
 - Previous README: `docs/archive/README_2026-12-25_0115.md`

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0908">
 <title>朋友局 · JK 派对</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
 :root{--hair:rgba(246,226,168,.10);--hair2:rgba(246,226,168,.22);--goldbg:linear-gradient(180deg,#f4dfa3,#d3ad5f);--bg:#0b0908;--panel:#191411;--panel2:#221b16;--line:#33291f;--ink:#f5eee2;--mute:#a59988;--dim:#73695b;--gold:#d9b46a;--gold2:#f6e2a8;--gold3:#8a6a34;--red:#d2443a;--red2:#7d1712;--up:#63d08f;--dn:#f0685c;--ivory:#fbf6ea;
@@ -76,7 +76,7 @@ input::placeholder{color:var(--dim)}
 .coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b84f 55%,#9c7422);box-shadow:inset 0 0 0 1.5px rgba(120,80,10,.55);vertical-align:-2px;margin-right:4px;flex:none}
 
 /* ── 上面那排 ── */
-.top{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;flex:none;position:sticky;top:0;z-index:20;background:rgba(9,8,7,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;flex:none;position:sticky;top:0;z-index:20;background:rgba(9,8,7,.94)}
 .page>.top{margin:0 -16px 10px}
 .roomchip{font:800 14px var(--fb);letter-spacing:.14em;color:var(--gold2);background:rgba(217,180,106,.1);border:1px solid rgba(217,180,106,.35);border-radius:10px;padding:5px 10px;display:flex;align-items:center;gap:6px}
 .roomchip i{font-style:normal;font-weight:400;font-size:10px;letter-spacing:0;color:var(--mute)}@media (max-width:380px){.roomchip i{display:none}}
@@ -1141,7 +1141,7 @@ details.acct[open] summary{margin-bottom:12px}details.acct input{margin-bottom:8
 .crowd .plist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:8px 14px 2px}.crowd .plist::-webkit-scrollbar{display:none}
 .crowd .pp{flex:none;width:58px}.pp.me .av{box-shadow:0 0 0 2px #17120c,0 0 0 4px var(--gold2)}
 .crowd .nrow{margin:12px -14px 0;padding:0 14px}
-.gbar{position:sticky;top:48px;z-index:15;margin:10px -16px 0;padding:8px 16px 8px;background:rgba(11,9,8,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gbar{position:sticky;top:48px;z-index:15;margin:10px -16px 0;padding:8px 16px 8px;background:rgba(11,9,8,.96)}
 .gbar .gsearch{display:flex;gap:8px;margin:0 0 8px}.gbar .gsearch input{flex:1;min-width:0}
 .gbar .gsearch #gClear{right:60px}.gbar .gsearch:not(:has(.dice)) #gClear{right:6px}
 .gsearch .dice{position:static;transform:none;flex:none;width:46px;height:auto;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:21px}
@@ -1492,6 +1492,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
 .ib.mic.wait{animation:micWait 1s ease-in-out infinite}
 @keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}
+#awayN{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:58;max-width:92vw;padding:6px 14px;border-radius:99px;background:#1c1712;border:1px solid rgba(255,200,90,.5);color:#ffe2a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#awayN[hidden]{display:none}
 
 /* ═══ 高级感改版（2026-12-16，v0.17.0）═══
    只改外观：颜色、边线、阴影、字距。不改结构、不改 class 名字。
@@ -1576,6 +1577,43 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .offp{border-color:var(--hair2)}
 .off-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}.off-h span{font-size:30px}.off-h b{display:block;font:900 18px var(--fd);color:var(--gold2);letter-spacing:.08em}.off-h small{display:block;font-size:12.5px;color:var(--mute);line-height:1.5;margin-top:2px}
 .offbtn{font-size:14px;font-weight:600;margin:4px 0 12px}
+
+/* 🆕 更新了什么（news.js） */
+#newsLay{position:relative;z-index:80}
+.nw-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));animation:bgin .18s ease-out}
+.nw-card{width:100%;max-width:400px;max-height:calc(100svh - 32px);display:flex;flex-direction:column;background:linear-gradient(180deg,#221a14,#15110e);border:1px solid var(--hair2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);padding:16px 16px 14px;animation:nwin .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes nwin{from{transform:translateY(14px) scale(.96);opacity:0}}
+.nw-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:none;margin-bottom:8px}
+.nw-h b{font:900 20px var(--fd);color:var(--gold2);letter-spacing:.06em}
+.nw-h span{font-size:12px;color:var(--mute)}
+.nw-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.nw-v{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.nw-v:first-child{border-top:0;padding-top:2px}
+.nw-vh{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.nw-vh b{font-size:12px;color:#1a140a;background:var(--goldbg);border-radius:99px;padding:2px 9px;font-weight:800}
+.nw-vh span{font-size:12px;color:var(--mute)}
+.nw-vh em{font-style:normal;font-size:11px;color:var(--up);margin-left:auto}
+.nw-v ul{list-style:none;margin:0;padding:0}
+.nw-v li{font-size:14px;line-height:1.5;color:var(--ink);padding:2px 0}
+.nw-f{flex:none;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.nw-f .btn{margin-top:6px}
+.nw-f .link{padding:9px 16px 2px}
+.nw-now{font-size:13px;color:var(--mute);margin:0 0 6px}
+.nw-now b{color:var(--gold2);font-size:15px}
+.nw-sheet .nw-v:first-of-type{border-top:0}
+.newsln{display:block;margin:2px auto 0;color:var(--dim);font-size:12px;text-decoration:none;padding:10px 14px}
+.mlist .mver{color:var(--dim);font-size:12px;margin-left:8px}
+#newsBar{display:block;width:100%;border:0;border-bottom:1px solid #6b5327;background:linear-gradient(180deg,#3a2c14,#2a2010);color:var(--gold2);font:inherit;font-size:14px;font-weight:700;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;text-align:center;letter-spacing:.02em}
+#newsBar[hidden]{display:none}
+@media (orientation:landscape) and (max-height:480px){
+  .nw-card{max-width:560px;padding:10px 14px}
+  .nw-h{margin-bottom:2px}
+  .nw-v{padding:5px 0}
+  .nw-v li{font-size:13px;line-height:1.4;padding:1px 0}
+  .nw-f{flex-direction:row;justify-content:center;gap:14px;padding-top:4px}
+  .nw-f .btn{width:auto;padding:8px 30px;margin-top:0}
+  .nw-f .link{padding:8px}
+}
 </style>
 </head>
 <body>
@@ -2067,6 +2105,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
   const pcolor = id => COLORS[pidx(id) % COLORS.length];
   const isBot = id => (id || '').startsWith('bot');
+  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000); // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
   const HALL = 'HALL'; // 大家默认都进这个大厅
   // 房间自己出的题目（房主在大厅打字加的）
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
@@ -2140,7 +2179,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       <section class="shelf"><div class="lbl">大家最爱玩</div>
         <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>`;
+      <p class="tiny">仅供娱乐，请理性游戏</p>
+      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
     { // 我的人物：会动，点一下开选人画面
       const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
       if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
@@ -2175,6 +2215,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
+    on('newsBtn', newsAll);
+    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -2473,31 +2515,47 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
   function applyState(st, v) {
     clearTimeout(provT); provT = null; Sreal = null;
-    S = st; ver = v;
+    const was = role; S = st; ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
+    if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
     render();
   }
 
+  // 网络抖一下：同一份再送几次（0.4 / 1.2 / 2.5 秒），不要一失败就把人家刚按的丢掉。一次最多等 6 秒，不然换 wifi 时会永远卡在「存着」、之后什么都按不动
+  const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
+  const netRace = p => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 6000)))]).finally(() => clearTimeout(t)); };
+  const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)); // 数据库会换栏位的次序，所以排好再对
+  let netToast = 0, netFail = 0;
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
-    while (busy) await new Promise(r => setTimeout(r, 40));
-    if (!S || !code) return false;
+    const nf = netFail; while (busy) { await new Promise(r => setTimeout(r, 40)); }
+    if (!S || !code || nf !== netFail) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
     busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {
-        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code;
+        const next = JSON.parse(JSON.stringify(S)), base = ver, c = code, prev = S;
         if (mutate(next) === false) { if (tries) render(); return false; }
         { const sk = chxSkins(next.players, next.phase === 'lobby'); for (const p of next.players) if (p.ch || p.bot) p.sk = sk[p.id]; } // 每个人的人物和颜色：分好就跟着房间走，同一个人物自动不同颜色
-        S = next; role = S.hostId === me.id ? 'host' : 'guest'; render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
+        { const was = role; S = next; role = S.hostId === me.id ? 'host' : 'guest'; if (was && was !== role) invalidate(); } render(); // 自己先看到（不用等服务器），冲突了下面会拿新的重做
         if (!tries && (p2pAll() || window.__jkProv)) { try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next, pv: 1 } }); } catch {} }
-        const { data, error } = await sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver');
-        if (code !== c) return false;
-        if (error) { fx.toast('存不进去：' + error.message); ver = base - 1; refresh(); return false; }
+        let data, error, again = false;
+        for (const w of [0, 400, 1200, 2500]) {
+          if (w) { again = true; await new Promise(r => setTimeout(r, w)); if (code !== c) return false; }
+          ({ data, error } = await netRace(sb.from('ndg_rooms').update({ state: next, ver: base + 1, updated_at: new Date().toISOString() }).eq('code', c).eq('ver', base).select('ver')));
+          if (code !== c) return false;
+          if (!netErr(error)) break;
+        }
+        if (error) { // 真的送不出去：画面退回去（不要骗人说按到了），讲一次就好
+          netFail++; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
+          if (ver === base) { S = prev; role = S.hostId === me.id ? 'host' : 'guest'; ver = base - 1; render(); } refresh(); return false;
+        }
         if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); } catch {} return true; }
         await new Promise(r => setTimeout(r, 60 + Math.random() * 160));
-        const fresh = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+        const fresh = await netRace(sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle());
         if (code !== c) return false;
+        if (again && fresh.data && fresh.data.ver === base + 1 && canon(fresh.data.state) === canon(next)) { S = fresh.data.state; ver = base + 1; return true; } // 其实上一次已经存到，只是回条丢了：不要再做一次
+        if (!fresh.data && ver === base) S = prev; // 拿不到新的：从没改过的那份再做，不可以叠上去变成按两次
         if (fresh.data) { S = fresh.data.state; ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
       }
       fx.toast('太多人同时按，再按一次');
@@ -2610,7 +2668,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
       save(st => {
         const G2 = GAMES[st.game];
-        const ids = st.players.map(p => p.id).filter(isOn).slice(0, G2.max); // 不在线的人不发牌
+        const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
         st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
@@ -8029,7 +8087,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function wwBotTurn(g) { // 电脑的夜晚动作（房主算）
     const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
     setTimeout(() => save(st => {
-      const G = st.g, live = G.ids.filter(id => G.alive[id]);
+      const G = st.g; if (st.game !== 'wolf' || !G.alive) return false; const live = G.ids.filter(id => G.alive[id]);
       if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
       if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
       if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
@@ -8378,7 +8436,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (tt.garb) { const k = Math.min(tt.garb, 8); tt.garb -= k; const hole = Math.floor(Math.random() * 10); for (let i = 0; i < k; i++) { tt.b.splice(0, 10); const row = Array(10).fill(7); row[hole] = -1; tt.b.push(...row); } sfx.hit(); fx.shake('#ttcv'); }
     ttNext();
   }
-  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[me.id]) return false; g.dead[me.id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [me.id]: tt.lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }); }
+  function ttDie() { if (tt.dead) return; tt.dead = true; sfx.die(); fx.vib(300); save(st => ttOut(st, me.id, tt ? tt.lines : 0)); }
+  function ttOut(st, id, lines) { const g = st.g; if (g.ph !== 'play') return false; g.dead = g.dead || {}; if (g.dead[id]) return false; g.dead[id] = Object.keys(g.dead).length + 1; g.lines = { ...(g.lines || {}), [id]: lines }; const alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= (g.ids.length > 1 ? 1 : 0)) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((a, b) => g.dead[b] - g.dead[a])]; award(st, g.rank); } }
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
@@ -8512,7 +8571,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
-  function slSave(G, dist, id) { id = id || me.id; save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }); }
+  function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
+  function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -12605,7 +12665,7 @@ void main() { vec3 n = normalize(v); float y = abs(n.y); vec3 k = mix(c, b, smoo
     const put = () => { const S = L[a.i], p = pr(a.i); a.q = S[0]; a.half = wkHalf = S[2] ? 1 : 0; world.quality(a.q); renderer.setPixelRatio(a.mic === 2 && a.touch ? Math.max(Math.min(1, p), p * 0.87) : p); a.n = a.s = a.m1 = a.m2 = a.good = a.bad = 0; a.skip = 1.2; }; // 自己开着麦：少画四分之一的点（看不太出来，凉一点）
     const go = (i, save) => { a.i = i; a.at = a.tr = 0; put(); if (save) try { localStorage.setItem(a.key, JSON.stringify({ v: 2, i, t: Date.now() })); } catch {} };
     if (a.w !== world) { Object.assign(a, { w: world, i: Math.min(a.i, L.findIndex(s => s[2]) - 1), cap: 0, need: 6, cpu: 0, lock: 0, ok: {}, f0: null, tr: 0, at: 0, mic: micNow() }); put(); a.skip = 3; } // 新的一局：先热身，不算
-    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
+    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden) || (typeof COV !== 'undefined' && COV.k)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
     a.n++; a.s += realDt; if (realDt > a.m1) { a.m2 = a.m1; a.m1 = realDt; } else if (realDt > a.m2) a.m2 = realDt; if (a.s < 1.6) return a.q;
     const f = a.n > 8 ? (a.n - 2) / (a.s - a.m1 - a.m2) : a.n / a.s; a.at += a.s; a.n = a.s = a.m1 = a.m2 = 0; a.fps = f; // 最久的两格不算：卡一下不是慢
     const m = micNow(); if (m !== a.mic) { const p = a.mic === 2 || m === 2; a.mic = m; if (p) { put(); return a.q; } } if (a.at > 45) a.ok[a.i] = 1; // 这一级玩过 45 秒：之后才掉 = 热了，不是手机不行
@@ -13373,6 +13433,13 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     cell('pl', 320, 800, 64, 32, (w, h) => { box('#1c1a22', 0, 0, w, h); txt('JKM 8', 32, 17, 17, '#fff', FE, 56); });
     cell('sy', 384, 800, 128, 48, (w, h) => { box('#c5352b', 0, 0, w, h); x.strokeStyle = '#ffe08a'; x.lineWidth = 4; x.strokeRect(4, 4, w - 8, h - 8); txt('SATAY', w / 2, h / 2 + 2, 27, '#fff3c8', FE, w - 20); });
     cell('su', 512, 800, 64, 48, (w, h) => { box('#fff4dc', 0, 0, w, h); box('#2b2438', 6, 6, w - 12, 9); txt('SURAT', w / 2, 32, 15, '#b8302a', FE, w - 8); });
+    // 🏙️ KLCC 地图多用的：双塔的外墙、国旗、商场玻璃、LRT 牌、湖水、拉茶招牌（全部自己画，没有任何公司的标志）
+    cell('qt', 576, 800, 64, 224, (w, h) => { grd(0, 0, w, h, '#ffffff', '#b9c6de'); for (let j = 0; j < 37; j++) { const Y = j * 6 + 2; box('rgba(46,78,150,.62)', 0, Y, w, 2.8); for (let i = 0; i < 8; i++) if (R() < 0.55) box(R() < 0.72 ? 'rgba(255,236,160,.98)' : 'rgba(196,234,255,.98)', i * 8 + 1.2, Y, 5.6, 2.8); } for (let i = 0; i <= 8; i++) box('rgba(255,255,255,.6)', i * 8 - 0.8, 0, 1.6, h); grd(0, 0, w, h * 0.5, 'rgba(255,248,214,.75)', 'rgba(255,248,214,0)'); box('rgba(255,255,255,.92)', 29, 0, 6, h); });
+    cell('qf', 640, 800, 96, 64, (w, h) => { for (let i = 0; i < 14; i++) box(i % 2 ? '#fbfbfb' : '#d2232a', 0, i * h / 14, w, h / 14 + 0.5); box('#1b2a86', 0, 0, 50, h * 8 / 14); x.fillStyle = '#ffd21f'; x.beginPath(); x.arc(19, 18, 12.5, 0, 7); x.fill(); x.fillStyle = '#1b2a86'; x.beginPath(); x.arc(23.5, 18, 10.5, 0, 7); x.fill(); x.fillStyle = '#ffd21f'; x.beginPath(); for (let i = 0; i < 28; i++) { const a = i * 0.2244, q = i % 2 ? 4 : 9.5; x.lineTo(34 + Math.cos(a) * q, 18 + Math.sin(a) * q); } x.fill(); });
+    cell('qg', 736, 800, 128, 64, (w, h) => { grd(0, 0, w, h, '#33509a', '#1d2f62'); for (let j = 0; j < 5; j++) for (let i = 0; i < 16; i++) if (R() < 0.42) box(R() < 0.6 ? 'rgba(255,232,160,.9)' : 'rgba(170,220,255,.8)', i * 8 + 1, j * 8 + 2, 6, 5); for (let i = 0; i <= 16; i++) box('rgba(210,226,255,.35)', i * 8 - 0.6, 0, 1.2, 42); for (let j = 0; j < 6; j++) box('rgba(210,226,255,.35)', 0, j * 8, w, 1.2); grd(0, 42, w, 22, '#ffe6a8', '#f2a850'); for (let i = 0; i < 8; i++) { box('#2a3a6a', i * 16, 42, 2.4, 22); box(['#e2574c', '#3aa6c8', '#f4b942', '#7ac08a'][i % 4], i * 16 + 4, 52, 9, 12); } box('#dfe6f4', 0, 39, w, 3.4); });
+    cell('ql', 864, 800, 64, 64, (w, h) => { box('#1f5fc0', 0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(20, 9, 24, 27, 6); x.fill(); box('#1f5fc0', 23.5, 13, 17, 10); for (const X of [25.5, 38.5]) { x.fillStyle = '#ffd21f'; x.beginPath(); x.arc(X, 29.5, 2.4, 0, 7); x.fill(); } box('#fff', 22, 36, 4, 5); box('#fff', 38, 36, 4, 5); txt('LRT', w / 2, 51, 15, '#fff', FE, 50); });
+    cell('qx', 928, 800, 96, 64, (w, h) => { grd(0, 0, w, h, '#49b4d2', '#2a86bc'); x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const X = R() * w, Y = R() * h, L = 8 + R() * 16; x.strokeStyle = i % 3 ? 'rgba(220,246,255,.42)' : 'rgba(20,70,130,.3)'; x.lineWidth = 1.6 + R() * 1.4; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + L / 2, Y - 3, X + L, Y); x.stroke(); } for (let i = 0; i < 9; i++) { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(R() * w, R() * h, 1.3, 0, 7); x.fill(); } });
+    cell('qs', 640, 864, 128, 48, (w, h) => { box('#1f7a70', 0, 0, w, h); x.strokeStyle = '#ffe9b0'; x.lineWidth = 3.4; x.strokeRect(4, 4, w - 8, h - 8); txt('TEH TARIK', w / 2, h / 2 + 2, 21, '#fff3c8', FE, w - 18); });
     return (MY_CV = cv);
   }
   // 建模器：零件放进来就算好光（太阳 + 天空 + 贴地变暗 + 灯泡），最后照位置切成几块
@@ -13501,7 +13568,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   // 远景：天边的晚霞、云、山、城市和双塔剪影。全部一次画完，跟着原点不动
   function mySky(o = {}, mat) {
     const T3 = THREE, p = [], c = [], I = [], k = o.s || 1, C = h => { const q = new T3.Color(h); return [q.r, q.g, q.b]; }, v = (x, y, z, q) => { p.push(x * k, y * k, z * k); c.push(q[0], q[1], q[2]); return p.length / 3 - 1; }, at = (a, r, y, q) => v(Math.sin(a) * r, y, Math.cos(a) * r, q), quad = (a, b, d, e) => I.push(a, b, d, a, d, e), R = myRnd(9);
-    const S = [[-30, C('#f7c48e')], [8, C('#ffd9a0')], [55, C('#fbbd94')], [120, C('#c9b4cc')], [230, C(o.top || '#7fb0dc')]], n = o.n || 28; // 晚霞：上面刚好变成天空的颜色
+    const S = [[-30, C('#f7c48e')], [8, C('#ffd9a0')], [55, C('#fbbd94')], [120, C('#c9b4cc')], [o.h || 230, C(o.top || '#7fb0dc')]], n = o.n || 28; // 晚霞：上面刚好变成天空的颜色
     for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; quad(at(b, 640, S[j][0], S[j][1]), at(a, 640, S[j][0], S[j][1]), at(a, 640, S[j + 1][0], S[j + 1][1]), at(b, 640, S[j + 1][0], S[j + 1][1])); }
     const fan = (a, r, y, w, h, c0, c1, m = 14) => { const o0 = at(a, r, y, c0), ring = Array.from({ length: m }, (_, i) => { const g = i / m * 6.2832; return at(a + Math.cos(g) * w / r, r, y + Math.sin(g) * h, c1); }); for (let i = 0; i < m; i++) I.push(o0, ring[(i + 1) % m], ring[i]); };
     const sa = o.sun == null ? -0.82 : o.sun; fan(sa, 634, 62, 66, 60, C('#ffe9b4'), C('#fdc698'), 18); fan(sa, 632, 62, 25, 25, C('#fffbe8'), C('#fff0c0'), 18); // 太阳
@@ -13510,7 +13577,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     hill(600, 22, 58, '#c9a4b4', '#e8bc9c', 34, 5); 
     const rect = (a, r, w, y0, y1, q, w2 = w) => { const d = w / 2 / r, e = w2 / 2 / r; quad(at(a + d, r, y0, C(q)), at(a - d, r, y0, C(q)), at(a - e, r, y1, C(q)), at(a + e, r, y1, C(q))); }, ta = o.city == null ? 0.35 : o.city, tw = o.tw || 1;
     for (let i = 0; i < 30; i++) { const a = ta + (i - 15) * 0.052 + R() * 0.02, h = 24 + R() * 34 * (1 - Math.abs(i - 15) / 20); rect(a, 590 - (i % 3), 16 + R() * 14, -10, h, i % 2 ? '#b08aa6' : '#a07c9e'); }
-    for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); // 双塔和天桥
+    if (o.kl) { const a = ta + 0.11, q = '#8a6a96'; rect(a, 584, 5, -10, 84, q, 3.4); rect(a, 584, 8, 84, 90, q, 15); rect(a, 584, 15, 90, 96, q, 11); rect(a, 584, 3, 96, 104, q, 1.6); rect(a, 584, 1.2, 104, 124, q, 0.4); rect(a, 583, 13, 89.5, 91.5, '#ffd9a0'); } else {for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); } // 双塔和天桥
     hill(560, 7, 24, '#7fa08a', '#a9b88e', 40, 7);
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setIndex(I); const m = new T3.Mesh(myW(g, p.length / 3), mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'mysky'; return m;
   }
@@ -13519,12 +13586,13 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
 
   // ═══ 🪝 勾勾乐地图「老街 Kampung」（g_hook.js 只有几行叫这里）═══
   // 规矩：会挡人挡钩子的东西都站在一圈黑白路墩上，路墩的外缘 = GOU_MAPS.my.rocks 的半径；草丛的外缘 = bush 的半径。改大小两边一起改（test/t_hook_my.js 会量）。
+  let MY_RC = [0x2c2836, 0xfbf6ea]; // 路墩一圈的两种颜色（KLCC 换成深蓝 / 金）
   const MYH_S = 40; // 1 米 = 40 场地单位（人高 98）
   const MYH_ROCK = ['durian', 'kopi', 'kopi2', 'satay', 'kapcai', 'post', 'jar'], MYH_BUSH = ['hib', 'hib', 'ban', 'ban', 'hib', 'ban', 'hib', 'ban']; // 跟 rocks / bush 同一个顺序
   Object.assign(MYP, {
     disc(b, x, y, z, r, n, c, o = {}) { const P = [], T = []; for (let k = 0; k < n; k++) { const a = k / n * 6.2832; P.push([x + Math.sin(a) * r, y, z + Math.cos(a) * r]); T.push([0.5 + Math.sin(a) * 0.48, 0.5 - Math.cos(a) * 0.48]); } b.face(P, c, { ...o, N: [0, 1, 0], T }); },
     ring(b, R, top, uv, h = 0.24) { // 黑白路墩一圈 + 里面的地
-      const n = R > 1.5 ? 16 : R > 1 ? 14 : 10, r = R - 0.15; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, q = (k + 1) / n * 6.2832, A = [Math.sin(a), Math.cos(a)], Q = [Math.sin(q), Math.cos(q)], c = k % 2 ? 0x2c2836 : 0xfbf6ea; b.face([[A[0] * R, 0, A[1] * R], [Q[0] * R, 0, Q[1] * R], [Q[0] * R, h, Q[1] * R], [A[0] * R, h, A[1] * R]], c); b.face([[A[0] * R, h, A[1] * R], [Q[0] * R, h, Q[1] * R], [Q[0] * r, h, Q[1] * r], [A[0] * r, h, A[1] * r]], c); }
+      const n = R > 1.5 ? 16 : R > 1 ? 14 : 10, r = R - 0.15; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, q = (k + 1) / n * 6.2832, A = [Math.sin(a), Math.cos(a)], Q = [Math.sin(q), Math.cos(q)], c = MY_RC[k % 2 ? 0 : 1]; b.face([[A[0] * R, 0, A[1] * R], [Q[0] * R, 0, Q[1] * R], [Q[0] * R, h, Q[1] * R], [A[0] * R, h, A[1] * R]], c); b.face([[A[0] * R, h, A[1] * R], [Q[0] * R, h, Q[1] * R], [Q[0] * r, h, Q[1] * r], [A[0] * r, h, A[1] * r]], c); }
       MYP.disc(b, 0, h - 0.03, 0, r, R > 1 ? 12 : 8, top, uv ? { uv } : {});
     },
     pot(b, x, z, c, s = 1, y = 0) { b.lathe([[0.13 * s, 0], [0.19 * s, 0.26 * s]], 4, c, { x, y, z }); b.sph(0.27 * s, 0x4c9a48, { x, y: y + 0.42 * s, z, n: 5, m: 3, top: 1, c2: 0x9ccc58 }); },
@@ -13579,9 +13647,10 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   });
   // 一个会挡人的东西 / 一个草丛 → 建模器（测试量的也是这个）
   function gouMyPart(k, i, x, z, bush) { const b = myB({ pad: 200 }); gouMyPut(b, k, i, x, z, bush); return b; }
-  function gouMyPut(b, k, i, x, z, bush) { b.obj(x, z, bush || k === 'jar' || k === 'kopi' || k === 'kopi2' ? 0 : k === 'kapcai' ? 0.5 : k === 'satay' ? 0.6 : k === 'post' ? 0.785 : 0, 0, MYH_S); if (bush) MYP['B' + k](b, i); else MYP['H' + (k === 'kopi2' ? 'kopi' : k)](b, k === 'kopi2' ? 1 : 0); }
+  function gouMyPut(b, k, i, x, z, bush) { b.obj(x, z, bush || k === 'jar' || k === 'kopi' || k === 'kopi2' ? 0 : k === 'kapcai' ? 0.5 : k === 'satay' ? 0.6 : k === 'post' || k === 'lrt' || k === 'flag' || k === 'tarik' ? 0.785 : 0, 0, MYH_S); if (bush) MYP['B' + k](b, i); else MYP['H' + (k === 'kopi2' ? 'kopi' : k)](b, k === 'kopi2' ? 1 : 0); }
   // 地板：柏油路十字、五脚基花砖、甘榜草地、中间蜡染圆环。3D 贴图和 2D 画面同一张
   function gouMyFloor() {
+    if (GM.kl) return gouKlFloor();
     const c = document.createElement('canvas'), W = GOU.W, H = GOU.H, k = 1024 / W; c.width = 1024; c.height = Math.round(H * k); const x = c.getContext('2d'), R = myRnd(31); x.scale(k, k); const box = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, cir = (f, a, b, r, r2) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, r, r2 || r, 0, 0, 7); x.fill(); };
     // 上面两块：花砖人行道
     for (let j = 0; j < 9; j++) for (let i = 0; i < 28; i++) { const X = i * 50, Y = j * 50, q = (i + j) % 2; box(q ? '#d8b48c' : '#cda27a', X, Y, 50, 50); x.strokeStyle = 'rgba(110,60,50,.28)'; x.lineWidth = 2; x.strokeRect(X, Y, 50, 50); if (q) { x.fillStyle = 'rgba(66,128,122,.5)'; for (let g = 0; g < 4; g++) { x.save(); x.translate(X + 25, Y + 25); x.rotate(g * 1.5708); x.beginPath(); x.ellipse(0, -10, 4.5, 9, 0, 0, 7); x.fill(); x.restore(); } cir('rgba(178,72,52,.6)', X + 25, Y + 25, 4); } else { x.strokeStyle = 'rgba(255,240,214,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + 25, Y + 9); x.lineTo(X + 41, Y + 25); x.lineTo(X + 25, Y + 41); x.lineTo(X + 9, Y + 25); x.closePath(); x.stroke(); } }
@@ -13611,6 +13680,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   }
   // 场外 + 场内：全部合成几块（看不到的那块不画），草丛另外一块（自己躲的那团要变透明）
   function gouMy3(scene) {
+    if (GM.kl) return gouKl3(scene);
     const T3 = THREE, mat = myMat(), W = GOU.W, H = GOU.H, b = myB({ pad: 500 }), r = myRnd(17), S = 36, HP = Math.PI / 2, O = (x, z, ry, y, s) => b.obj(x, z, ry || 0, y || 0, s || S);
     // 场内
     GM.rocks.forEach(([x, z], i) => gouMyPut(b, MYH_ROCK[i], i, x, z));
@@ -13654,18 +13724,21 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   // ── 彩蛋：不影响输赢，不送讯息（每支手机自己算，大家看到的一样）──
   const MYH_WET = 9; // 雨下几秒
   function gouMyTick(G, el, dt, pick) {
+    if (GM.kl) return gouKlTick(G, el, dt, pick);
     const r3 = gou.r3, M = r3.my, now = performance.now(); if (M.sky.visible !== pick) M.sky.visible = pick;
     if (M.catT) { const t = (now - M.catT) / 700, c = M.cat; if (t >= 1) { M.catT = 0; c.position.y = 33; c.rotation.y = 0; } else { c.position.y = 33 + Math.sin(t * Math.PI) * 74; c.rotation.y = t * 6.2832; } c.updateMatrix(); }
     if (!M.wet && gou.rain == null && !pick && G.ph === 'play' && el >= 14 + G.seed % 12) { gou.rain = 1; M.wet = now; gouPop(gou.cam.x, gou.cam.y, '🌧️ 收衫啊！', '#d0ebff', 1); sfx.pop(); }
     if (M.wet) { const t = (now - M.wet) / 1000, k = clamp(Math.min(t / 0.7, (MYH_WET - t) / 1.2), 0, 1), R = M.rain; R.visible = k > 0 && !pick; M.wash.visible = t > MYH_WET + 2; r3.floor.material.color.setRGB(1 - k * 0.3, 1 - k * 0.24, 1 - k * 0.1); if (R.visible) { R.material.opacity = 0.8 * k; R.position.set(gou.cam.x, -((now * 0.9) % 310), gou.cam.y); R.updateMatrix(); } if (t > MYH_WET + 2) M.wet = 0; }
   }
   function gouMyHit(G, h) { // 钩子撞到东西：猫会跳、大榴莲会臭
+    if (GM.kl) return gouKlHit(G, h);
     const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
     if (near(1) && now - M.cat > 1200) { M.cat = now; if (gou.r3) gou.r3.my.catT = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '喵！', '#ffd8a8', 1); sfx.pop(); }
     else if (near(0) && now - M.du > 2500) { M.du = now; const k = GM.rocks[0]; gouPop(k[0], k[1] - 60, '🤢 好臭！', '#d8e86a', 1); let n = 0; for (const id of G.ids) { const p = gouOf(id); if (!p || !gouVis(G, id, p) || Math.hypot(p.x - k[0], p.y - k[1]) > 260) continue; if (n++ < 4) gouPop(p.x, p.y - 46, '🤧', '#fff'); const o = gou.r3 && gou.r3.pl[id]; if (o) o.c.face('hurt', 1.3); } }
   }
   // ── 2D（太卡 / 3D 还没载好）：同一张地板，东西画简单的样子 ──
   function gouMy2(ctx, X, Y, sc, top, mb) {
+    if (GM.kl && !top) return gouKl2(ctx, X, Y, sc);
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), r * sc, 0, 7); ctx.fill(); };
     if (!top) { ctx.drawImage(gou.fl || (gou.fl = gouMyFloor()), X(0), Y(0), GOU.W * sc, GOU.H * sc); ctx.strokeStyle = '#34303e'; ctx.lineWidth = 14 * sc; ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.strokeStyle = '#f6f1e6'; ctx.setLineDash([70 * sc, 70 * sc]); ctx.stroke(); ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.setLineDash([]);
       GM.rocks.forEach(([x, y, r], i) => { const k = MYH_ROCK[i]; dot(x, y, r, '#2c2836'); ctx.strokeStyle = '#fbf6ea'; ctx.lineWidth = 6 * sc; ctx.setLineDash([r * 0.314 * sc, r * 0.314 * sc]); ctx.beginPath(); ctx.arc(X(x), Y(y), (r - 3) * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); dot(x, y, r - 6, k === 'durian' || k === 'jar' ? '#5fa04a' : '#c9a286');
@@ -13676,6 +13749,133 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
         else { dot(x, y, 20, k === 'post' ? '#d62f26' : '#8a5230'); dot(x, y, 13, k === 'post' ? '#f0503c' : '#c79a62'); } }); return; }
     GM.bush.forEach(([x, y, r], i) => { ctx.globalAlpha = i === mb ? 0.35 : 0.92; if (MYH_BUSH[i] === 'hib') { for (let k = 0; k < 7; k++) dot(x + Math.cos(k * 0.898 + i) * r * 0.58, y + Math.sin(k * 0.898 + i) * r * 0.58, r * 0.42, '#33843f'); dot(x, y, r * 0.62, '#56a048'); for (let k = 0; k < 8; k++) dot(x + Math.cos(k * 2.4) * r * (k < 3 ? 0.26 : 0.68), y + Math.sin(k * 2.4) * r * (k < 3 ? 0.26 : 0.68), 6, '#f23a4a'); }
       else { dot(x, y, r * 0.8, '#2f7a44'); for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#4aa04a' : '#7cc254'; ctx.beginPath(); ctx.ellipse(X(x + Math.cos(k * 0.698) * r * 0.52), Y(y + Math.sin(k * 0.698) * r * 0.52), r * 0.47 * sc, r * 0.17 * sc, k * 0.698, 0, 7); ctx.fill(); } } }); ctx.globalAlpha = 1;
+  }
+  // ═══ 🏙️ 勾勾乐地图「吉隆坡 KLCC」（2026-12-25 他说：马来西亚地图要是 KLCC 的）═══
+  // 傍晚的 KLCC 公园：西边（竖屏的上面、横屏的左边，镜头真的看得到的那边）是亮灯的双塔、天桥和尖顶，两边是喷泉湖；
+  // 双塔长长的影子横过整个场地、中间是八角星地砖和喷泉；外面一圈红色跑道、椰树、国旗、嘛嘛档、LRT 入口。选钩子的画面朝西拍双塔。
+  // 场地大小、会挡的 7 样、8 丛草的位置跟老街一样（公平已经测过）；东西站在深蓝 / 金色的一圈上 = 会挡人挡钩子。全部自己画，没有公司标志。
+  const KLH_ROCK = ['fount', 'tarik', 'kopi2', 'planter', 'satay', 'lrt', 'flag'], KLH_BUSH = MYH_BUSH, KL_PK = [334, 607]; // KL_PK：选钩子的时候英雄站哪里（背后就是双塔）
+  Object.assign(MYP, {
+    ktower(b, z0) { // 一座塔：两个转 45 度的方柱叠起来 = 八角星，上面一层一层缩进去，圆球 + 尖顶
+      const P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]];
+      for (const a of [0, 0.7854]) b.lathe(P, 4, 0xd9e2f2, { z: z0, a, uv: 'qt', ur: 2, e: 0.72, c2: 0xffffff }); b.sph(0.2, 0xfff4cc, { y: 9.42, z: z0, n: 5, m: 3, e: 1 }); b.rod([0, 9.5, z0], [0, 11.2, z0], 0.05, 0xf6faff, { e: 0.9 });
+    },
+    ktwin(b) { // 双塔 + 天桥 + 后面的商场
+      MYP.ktower(b, -2.45); MYP.ktower(b, 2.45); b.box(0.5, 0.44, 3.4, 0xeef3fb, { y: 4.3, e: 0.82, f: 'FKLRTB' }); b.box(0.52, 0.1, 3.4, 0x4a6ab0, { y: 4.47, e: 0.5, f: 'LR' }); for (const e of [-1, 1]) b.rod([0, 3.0, e * 1.32], [0, 4.3, e * 0.14], 0.075, 0xe4ebf6, { e: 0.6, n: 4 });
+      b.face([[-1.0, 0, 4.4], [-1.0, 0, -4.4], [-1.0, 1.7, -4.4], [-1.0, 1.7, 4.4]], 0xffffff, { uv: 'qg', e: 0.7 }); b.face([[-1.0, 1.7, 4.4], [-1.0, 1.7, -4.4], [-4.4, 1.7, -4.4], [-4.4, 1.7, 4.4]], 0xb9c2d8, { N: [0, 1, 0] }); for (const e of [-1, 1]) b.face(e > 0 ? [[-4.4, 0, 4.4], [-1.0, 0, 4.4], [-1.0, 1.7, 4.4], [-4.4, 1.7, 4.4]] : [[-1.0, 0, -4.4], [-4.4, 0, -4.4], [-4.4, 1.7, -4.4], [-1.0, 1.7, -4.4]], 0x8fa0c4);
+      b.box(0.9, 0.12, 2.0, 0xf4efe4, { x: -0.6, y: 1.7, f: 'FKLRT', e: 0.3 }); b.lamp(0.6, 1.2, 0, 0xfff0c8, 4, 0.6);
+    },
+    kjets(b, hs, cs) { // 一排喷泉 + 水底的彩灯
+      hs.forEach((h, i) => { const z = (i - (hs.length - 1) / 2) * 1.5; MYP.disc(b, 0, 0.03, z, 0.62, 8, cs[i % cs.length], { e: 0.85 }); b.lathe([[0.11, 0], [0.2, h * 0.45], [0.1, h * 0.85], [0, h]], 5, 0xbfeaff, { z, e: 0.85, c2: 0xffffff }); });
+    },
+    kflag(b, H, w) { // 旗杆 + 国旗（斜斜的，横屏竖屏都看得到正面）
+      b.rod([0, 0, 0], [0, H, 0], 0.05, 0xe8ecf4, { n: 4 }); b.sph(0.09, 0xffd24a, { y: H + 0.05, n: 4, m: 2, e: 0.6 }); const h = w * 0.62, y = H - 0.08, m = w * 0.5; b.face([[0.05, y - h, 0], [m, y - h, 0.07], [m, y, 0.07], [0.05, y, 0]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0, 0], [0.5, 0], [0.5, 1], [0, 1]] }); b.face([[m, y - h, 0.07], [w, y - h, -0.03], [w, y, -0.03], [m, y, 0.07]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]] });
+    },
+    klamp(b) { b.box(0.5, 0.4, 0.5, 0x232c48); b.rod([0, 0.4, 0], [0, 2.6, 0], 0.06, 0xdfe4ee, { n: 4 }); b.sph(0.3, 0xfff0c0, { y: 2.85, n: 6, m: 3, e: 1 }); },
+    Hfount(b) { // 中间的喷泉池，水里站着一对小双塔（在哪里打都看得到 KLCC；外面一圈水柱另外做，会动）
+      MYP.ring(b, 1.6, 0xd8d2de, 0); b.lathe([[1.4, 0.2], [1.46, 0.5], [1.3, 0.5]], 12, 0xe4dfea, { c2: 0xfbf8ff }); MYP.disc(b, 0, 0.44, 0, 1.31, 12, 0xffffff, { uv: 'qx', e: 0.62 }); b.lathe([[0.86, 0.44], [0.8, 0.62], [0, 0.62]], 8, 0x2c3c70, { c2: 0x4a64a8 });
+      for (const e of [-1, 1]) { const x = e * 0.42, z = -e * 0.42; for (const a of [0, 0.7854]) b.lathe([[0.37, 0.6], [0.37, 1.7], [0.3, 1.73], [0.3, 2.1], [0.2, 2.13], [0.17, 2.35], [0.03, 2.68]], 4, 0xe6ecf8, { x, z, a, uv: 'qt', e: 0.85, c2: 0xffffff }); b.rod([x, 2.6, z], [x, 3.2, z], 0.035, 0xffe08a, { e: 1, n: 4 }); } b.rod([-0.26, 1.46, 0.26], [0.26, 1.46, -0.26], 0.08, 0xf6faff, { e: 0.9, n: 4 }); for (const e of [-1, 1]) b.rod([e * 0.2, 1.05, -e * 0.2], [0, 1.44, 0], 0.03, 0xe4ebf6, { e: 0.7, n: 3 }); b.lamp(0, 0.9, 0, 0x60d8ff, 2.3, 0.7);
+    },
+    Htarik(b) { // 拉茶档：小推车、布棚、拉茶的人、两张凳
+      MYP.ring(b, 1.25, 0xcbbfb0, 0); b.box(1.5, 0.78, 0.74, 0x2f8f86, { y: 0.2, z: -0.08, f: 'FKLRT', ct: 0xe6ebf2 }); b.face([[-0.7, 0.28, 0.295], [0.7, 0.28, 0.295], [0.7, 0.86, 0.295], [-0.7, 0.86, 0.295]], 0xffffff, { uv: 'qs', e: 0.45 });
+      for (const x of [-0.7, 0.7]) for (const z of [-0.4, 0.24]) b.rod([x, 0.98, z], [x, z > 0 ? 1.86 : 2.06, z], 0.03, 0xdfe4ee); b.face([[-0.86, 1.82, 0.42], [0.86, 1.82, 0.42], [0.86, 2.1, -0.55], [-0.86, 2.1, -0.55]], 0xffffff, { uv: 'st', ds: 1 });
+      b.lathe([[0.17, 0.98], [0.2, 1.22], [0.09, 1.34], [0, 1.36]], 6, 0xd8dfee, { x: 0.42, z: -0.05, c2: 0xffffff }); for (let i = 0; i < 3; i++) b.lathe([[0.06, 0.98], [0.085, 1.16], [0, 1.15]], 5, 0xfff6e6, { x: -0.5 + i * 0.2, z: 0.1, c2: 0xc98448 });
+      b.sph(0.27, 0xf4f0e4, { y: 1.0, z: -0.8, n: 6, m: 3, sy: 1.2 }); b.sph(0.2, 0x9a5f42, { y: 1.55, z: -0.8, n: 6, m: 3 }); b.sph(0.21, 0x2a2434, { y: 1.63, z: -0.84, n: 6, m: 2, sy: 0.7 }); b.rod([0.22, 1.3, -0.76], [0.42, 1.95, -0.6], 0.06, 0x9a5f42); b.rod([-0.22, 1.3, -0.76], [-0.34, 1.12, -0.5], 0.06, 0x9a5f42); b.lathe([[0.07, 0], [0.09, 0.16]], 5, 0xe8eef6, { x: 0.42, y: 1.9, z: -0.58 }); b.lathe([[0.07, 0], [0.09, 0.16]], 5, 0xe8eef6, { x: -0.34, y: 1.0, z: -0.46 }); b.rod([0.4, 1.92, -0.56], [-0.3, 1.14, -0.46], 0.03, 0xe09a54, { e: 0.4 });
+      for (const [x, c] of [[-0.56, 0xd93a30], [0.56, 0x2f6fd0]]) b.box(0.34, 0.42, 0.34, c, { x, y: 0.2, z: 0.82, t: 0.76, f: 'FKLRT' });
+    },
+    Hplanter(b) { // 圆花槽：苏铁 + 九重葛
+      MYP.ring(b, 1.25, 0xd8d2de, 0); b.lathe([[1.0, 0.2], [1.08, 0.64], [0.92, 0.64]], 10, 0xd2ccd8, { c2: 0xf6f2fa }); MYP.disc(b, 0, 0.6, 0, 0.93, 10, 0x4f8f4c); b.lathe([[0.2, 0.6], [0.15, 1.45]], 5, 0x8a6a4c, { uv: 'bk', c2: 0xb08a60 });
+      for (let k = 0; k < 8; k++) { const a = k * 0.7854 + 0.3, C = Math.sin(a), S = Math.cos(a), up = k % 2 ? 0.34 : 0.12, P = [[0.06, 1.45], [0.6, 1.5 + up], [1.08, 1.12 + up]], q = (n, e) => [C * P[n][0] + S * 0.17 * e * (n === 2 ? 0.25 : 1), P[n][1] - Math.abs(e) * 0.05, S * P[n][0] - C * 0.17 * e * (n === 2 ? 0.25 : 1)]; for (let n = 0; n < 2; n++) b.face([q(n, -1), q(n + 1, -1), q(n + 1, 1), q(n, 1)], k % 2 ? 0x4fa04c : 0x3f8f48, { N: [C * 0.3, 0.9, S * 0.3], uv: 'lf', ds: 1, c2: 0x9ccc58, c2k: [n, 1, 1, n] }); }
+      for (let k = 0; k < 6; k++) { const a = k * 1.0472; b.sph(0.2, k % 2 ? 0xff5aa8 : 0xf23a8a, { x: Math.sin(a) * 0.68, y: 0.66, z: Math.cos(a) * 0.68, n: 5, m: 2, top: 1, c2: 0xffb0d8 }); }
+    },
+    Hlrt(b) { // LRT 指示牌
+      MYP.ring(b, 0.7, 0xd8d2de, 0, 0.2); b.lathe([[0.5, 0.17], [0.5, 0.42], [0.3, 0.46]], 9, 0x232c48, { c2: 0x3a4a78 }); b.box(0.15, 1.75, 0.15, 0xdfe4ee, { y: 0.44, f: 'FKLR' }); b.box(0.9, 0.9, 0.13, 0x1f5fc0, { y: 2.0, f: 'LRT' });
+      b.face([[-0.45, 2.0, 0.066], [0.45, 2.0, 0.066], [0.45, 2.9, 0.066], [-0.45, 2.9, 0.066]], 0xffffff, { uv: 'ql', e: 0.7 }); b.face([[0.45, 2.0, -0.066], [-0.45, 2.0, -0.066], [-0.45, 2.9, -0.066], [0.45, 2.9, -0.066]], 0xffffff, { uv: 'ql', e: 0.7 });
+    },
+    Hflag(b) { MYP.ring(b, 0.7, 0xd8d2de, 0, 0.2); b.lathe([[0.5, 0.17], [0.5, 0.42], [0.2, 0.5]], 9, 0xf4efe4, { c2: 0xd8d2de }); MYP.kflag(b, 4.1, 0.68); }, // 国旗（Jalur Gemilang）
+  });
+  // 地板：草地、红色跑道、花岗岩广场、双塔的长影子、中间的八角星和喷泉、花槽
+  function gouKlFloor() {
+    const c = document.createElement('canvas'), W = GOU.W, H = GOU.H, k = 1024 / W; c.width = 1024; c.height = Math.round(H * k); const x = c.getContext('2d'), R = myRnd(47); x.scale(k, k); const box = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, cir = (f, a, b, r, r2) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, r, r2 || r, 0, 0, 7); x.fill(); }, ell = (rx, ry) => { x.beginPath(); x.ellipse(700, 550, rx, ry, 0, 0, 7); };
+    box('#4c8e56', 0, 0, W, H); for (let i = 0; i < W; i += 70) if ((i / 70) % 2) box('#55985c', i, 0, 70, H); for (let i = 0; i < 520; i++) { const X = R() * W, Y = R() * H; x.strokeStyle = i % 2 ? 'rgba(30,84,50,.5)' : 'rgba(170,214,120,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 2, Y - 8); x.moveTo(X + 4, Y); x.lineTo(X + 8, Y - 6); x.stroke(); } for (let i = 0; i < 60; i++) cir(['#fff6c0', '#ffffff', '#ffb0d0'][i % 3], R() * W, R() * H, 3.2);
+    // 跑道（KLCC 公园那条红色的）
+    x.strokeStyle = '#b55f4a'; x.lineWidth = 84; ell(640, 490); x.stroke(); x.strokeStyle = 'rgba(255,240,226,.85)'; x.lineWidth = 4; ell(680, 530); x.stroke(); ell(600, 450); x.stroke(); x.setLineDash([26, 22]); x.lineWidth = 3; x.strokeStyle = 'rgba(255,240,226,.6)'; ell(640, 490); x.stroke(); x.setLineDash([]);
+    // 广场的花岗岩地砖
+    x.save(); ell(598, 448); x.clip(); for (let j = 0; j < 22; j++) for (let i = 0; i < 28; i++) { box((i + j) % 2 ? '#a39db0' : '#aba5b7', i * 50, j * 50, 50, 50); if ((i + j) % 4 === 0) box('rgba(255,255,255,.07)', i * 50, j * 50, 50, 50); } x.strokeStyle = 'rgba(60,50,96,.2)'; x.lineWidth = 2; for (let i = 0; i <= 28; i++) { x.beginPath(); x.moveTo(i * 50, 0); x.lineTo(i * 50, H); x.stroke(); } for (let j = 0; j <= 22; j++) { x.beginPath(); x.moveTo(0, j * 50); x.lineTo(W, j * 50); x.stroke(); } for (let j = 1; j < 22; j += 2) for (let i = 1; i < 28; i += 2) { x.save(); x.translate(i * 50, j * 50); x.rotate(0.7854); box('rgba(242,236,224,.5)', -5, -5, 10, 10); x.restore(); }
+    for (let i = 0; i < 700; i++) box(R() < 0.5 ? 'rgba(255,250,240,.07)' : 'rgba(30,20,60,.07)', R() * W, R() * H, 3 + R() * 6, 2 + R() * 3); x.restore();
+    // 花槽（草丛种在里面）
+    for (const [a, b, r] of GM.bush) { cir('#f4efe4', a, b, r + 15); cir('#3f7a4a', a, b, r + 9); }
+    // 中间：八角星（两个方块叠起来，双塔从上面看就是这个形状）+ 喷泉的水光
+    cir('#f4efe4', 700, 550, 182); cir('#31457a', 700, 550, 174); x.lineJoin = 'miter'; for (const [rr, f, s, lw] of [[158, 'rgba(242,182,50,.3)', '#f6ecd6', 6], [112, 'rgba(120,214,236,.35)', '#f2b632', 5]]) for (const a of [0, 0.7854]) { x.save(); x.translate(700, 550); x.rotate(a); x.fillStyle = f; x.strokeStyle = s; x.lineWidth = lw; const q = rr * 0.7071; x.fillRect(-q, -q, q * 2, q * 2); x.strokeRect(-q, -q, q * 2, q * 2); x.restore(); }
+    for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.3927; cir('#f6ecd6', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 11); cir('#f2b632', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 6); } { const g = x.createRadialGradient(700, 550, 50, 700, 550, 112); g.addColorStop(0, 'rgba(150,240,255,.75)'); g.addColorStop(1, 'rgba(150,240,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(700, 550, 112, 0, 7); x.fill(); }
+    // 双塔的影子（太阳在西边、塔的后面）：每一层缩进去、圆球、尖顶、中间的天桥和斜撑都有
+    { const L = 101.6, X = y => -128 + y * L, P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]]; x.fillStyle = x.strokeStyle = 'rgba(44,32,92,.3)'; x.beginPath();
+      for (const e of [-1, 1]) { const z = 550 + e * 88; x.moveTo(X(0), z - 41); for (const [r, y] of P) x.lineTo(X(y), z - r * 36); for (const [r, y] of P.slice().reverse()) x.lineTo(X(y), z + r * 36); x.closePath(); x.moveTo(X(9.42) + 8, z); x.arc(X(9.42), z, 8, 0, 7); x.rect(X(9.45), z - 2.2, X(11.2) - X(9.45), 4.4); } x.rect(X(4.3), 550 - 48, X(4.74) - X(4.3), 96); x.fill(); x.lineWidth = 6; for (const e of [-1, 1]) { x.beginPath(); x.moveTo(X(3.0), 550 + e * 47); x.lineTo(X(4.3), 550 + e * 6); x.stroke(); } }
+    // 出生圈、东西的影子（往东）、路灯的光
+    for (const [a, b] of GOU_SPAWN) { cir('rgba(255,255,255,.14)', a, b, 44); x.strokeStyle = 'rgba(255,246,214,.65)'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 44, 0, 7); x.stroke(); }
+    const sh = (a, b, r, q) => { const g = x.createRadialGradient(a + 17, b - 2, r * 0.75, a + 17, b - 2, r + 18); g.addColorStop(0, `rgba(38,24,70,${q})`); g.addColorStop(1, 'rgba(38,24,70,0)'); x.fillStyle = g; x.beginPath(); x.arc(a + 17, b - 2, r + 18, 0, 7); x.fill(); }; for (const [a, b, r] of GM.rocks) sh(a, b, r, 0.5); for (const [a, b, r] of GM.bush) sh(a, b, r, 0.5);
+    for (const [a, b, q] of [[0, 0, 190], [W, 0, 190], [0, H, 190], [W, H, 190], [0, 550, 250]]) { const g = x.createRadialGradient(a, b, 10, a, b, q); g.addColorStop(0, a || b !== 550 ? 'rgba(255,206,120,.5)' : 'rgba(214,232,255,.5)'); g.addColorStop(1, a || b !== 550 ? 'rgba(255,206,120,0)' : 'rgba(214,232,255,0)'); x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); }
+    // 天快黑了：整片压深一点、偏紫（人才跳得出来），再打上灯光：喷泉的冷光、每个摊子的暖光、跑道边的地灯
+    x.globalCompositeOperation = 'multiply'; box('#bfb2e0', 0, 0, W, H); x.globalCompositeOperation = 'lighter'; const glow = (a, b, r, c) => { const g = x.createRadialGradient(a, b, r * 0.12, a, b, r); g.addColorStop(0, `rgba(${c},.42)`); g.addColorStop(0.5, `rgba(${c},.16)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
+    glow(700, 550, 300, '70,150,190'); GM.rocks.forEach(([a, b, r], i) => i && glow(a, b, r * 3.1, '190,120,40')); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832 + 0.157, X = 700 + Math.cos(a) * 592, Y = 550 + Math.sin(a) * 442; glow(X, Y, 62, '210,150,60'); cir('rgba(255,226,150,.9)', X, Y, 5); } x.globalCompositeOperation = 'source-over';
+    x.strokeStyle = 'rgba(30,24,60,.26)'; x.lineWidth = 30; x.strokeRect(0, 0, W, H); return c;
+  }
+  // 场外 + 场内：做法跟老街一样（合成几块、看不到的那段不画、草丛另外一块）
+  function gouKl3(scene) {
+    const T3 = THREE, mat = myMat(), W = GOU.W, H = GOU.H, b = myB({ pad: 500 }), r = myRnd(23), S = 36, HP = Math.PI / 2, O = (x, z, ry, y, s) => b.obj(x, z, ry || 0, y || 0, s || S), rc0 = MY_RC; MY_RC = [0x232c48, 0xf2b632];
+    GM.rocks.forEach(([x, z], i) => gouMyPut(b, KLH_ROCK[i], i, x, z)); MY_RC = rc0;
+    // 四边：深蓝 / 米白的路墩 + 四个角的路灯
+    const kb = (x, z, w, d, f, i) => { O(x, z, 0, 0, 1); b.box(w, 17, d, i % 2 ? 0x232c48 : 0xf4efe4, { f }); }; for (let i = 0; i < 14; i++) { const q = W / 14; kb(q * (i + 0.5), -13, q, 26, 'FT', i); kb(q * (i + 0.5), H + 13, q, 26, 'FT', i + 1); } for (let i = 0; i < 12; i++) { const q = H / 12; kb(-13, q * (i + 0.5), 26, q, 'RT', i + 1); kb(W + 13, q * (i + 0.5), 26, q, 'LT', i); }
+    for (const [x, z] of [[-13, -13], [W + 13, -13], [-13, H + 13], [W + 13, H + 13]]) { O(x, z, 0, 0, MYH_S); MYP.klamp(b); }
+    // 场外的地：西边是双塔前面的广场和两个喷泉湖，其他三边是公园的草地和步道
+    const Q = (x0, z0, x1, z1, c, o, y) => { const big = z1 - z0 > 220 || x1 - x0 > 220; O((x0 + x1) / 2, (z0 + z1) / 2, 0, y != null ? y : big ? -1.6 : -0.9, 1); if (big) b.tag('g'); const w = (x1 - x0) / 2, d = (z1 - z0) / 2; b.face([[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]], c, { N: [0, 1, 0], ...o }); };
+    const gr = 0x3e7a5c, pv = 0x746d96; Q(-1300, -1500, -26, H + 1500, pv); Q(-26, -1500, W + 26, -26, gr); Q(-26, H + 26, W + 26, H + 1500, gr); Q(W + 26, -1500, W + 1500, H + 1500, gr);
+    Q(-26, -112, W + 26, -26, pv, 0, -1.2); Q(W + 26, -112, W + 118, H + 26, pv, 0, -1.2); Q(-26, H + 26, W + 118, H + 104, 0x8c4a4c, 0, -1.2); // 上面、右边的步道，下面一段跑道
+    for (const z0 of [40, 700]) { Q(-352, z0 - 12, -34, z0 + 372, 0xf4efe4, 0, -1.1); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Q(-340 + i * 98, z0 + j * 120, -242 + i * 98, z0 + 120 + j * 120, 0xffffff, { uv: 'qx', e: 0.6 }, -0.7); } Q(-352, 428, -26, 672, 0xa29ac2, 0, -1.1);
+    // 双塔（影子画在地板上，从这里一直拉到场地另一头）
+    O(-128, 550, 0, 0, S); MYP.ktwin(b);
+    for (const [z, cs] of [[220, [0xff7ad0, 0xffd24a, 0x6ad8ff]], [880, [0x6ad8ff, 0xffd24a, 0xff7ad0]]]) { O(-200, z, 0, 0, S); MYP.kjets(b, [1.2, 2.0, 2.8, 2.0, 1.2], cs); O(-290, z, 0, 0, S); MYP.kjets(b, [0.9, 1.5, 0.9], cs); }
+    // 国旗：上面一排、湖边
+    for (const x of [180, 430, 970, 1220]) { O(x, -52, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); } for (const z of [20, 420, 680, 1080]) { O(-58, z, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); }
+    // 上面：嘛嘛档、椰树、路灯；右边：LRT 入口；下面和右边：大红花篱笆
+    O(250, -310, 0, 0, S); MYP.mamak(b, 1); for (const [x, z] of [[60, -150], [520, -190], [900, -190], [1340, -150], [-80, -70], [W + 280, 150], [W + 280, 950], [1120, -330]]) { O(x, z, 0, 0, S); MYP.palm(b, r); }
+    for (const [x, z] of [[560, -70], [840, -70], [1130, -70]]) { O(x, z, 0, 0, S); MYP.klamp(b); }
+    O(W + 190, 550, -HP, 0, S); for (const x of [-1.6, 1.6]) for (const z of [-1, 1]) b.box(0.14, 2.5, 0.14, 0xdfe4ee, { x, z, f: 'FKLR' }); b.box(3.8, 0.16, 2.6, 0x232c48, { y: 2.5, f: 'FKLRT', ct: 0x3a4a78 }); b.face([[-0.9, 2.66, 1.3], [0.9, 2.66, 1.3], [0.9, 3.5, 1.3], [-0.9, 3.5, 1.3]], 0xffffff, { uv: 'ql', e: 0.7, ds: 1 }); b.face([[-0.62, 2.67, 0.95], [0.62, 2.67, 0.95], [0.62, 2.67, -0.29], [-0.62, 2.67, -0.29]], 0xffffff, { N: [0, 1, 0], uv: 'ql', e: 0.7 }); b.face([[-1.4, 0.03, 0.9], [1.4, 0.03, 0.9], [1.4, 0.03, -0.9], [-1.4, 0.03, -0.9]], 0x2a2440, { N: [0, 1, 0] }); b.lamp(0, 2.2, 0, 0xfff0c8, 4, 0.8);
+    const hg = (x, z, ry) => { O(x, z, ry, 0, S); MYP.hedge(b, 5.2); }; for (const z of [100, 300, 780, 980]) hg(W + 150, z, HP); for (const x of [105, 290, 475, 925, 1110, 1295]) hg(x, H + 138, 0);
+    const ms = b.done(o => o.k || (o.x < 0 ? 'w' : o.x > W ? 'e' : o.x < 500 ? 'a' : o.x < 900 ? 'b' : 'c'), mat); ms.forEach(m => { m.frustumCulled = false; scene.add(m); });
+    // 草丛（跟老街同一种做法；单挑赛借这个样子的时候没有草丛）
+    const bb = myB({ pad: 500 }), at = []; let n = 0; const ord = GM.bush.map((q, i) => i).sort((a, c) => GM.bush[a][1] - GM.bush[c][1]); ord.forEach(i => { const [x, z] = GM.bush[i], t0 = bb.tris(); gouMyPut(bb, KLH_BUSH[i], i, x, z, 1); at[i] = [n, (bb.tris() - t0) * 3]; n += (bb.tris() - t0) * 3; });
+    const fade = mat.clone(); fade.transparent = true; fade.blending = T3.NormalBlending; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0] || new T3.Mesh(new T3.BufferGeometry(), [mat, fade]), bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm); bm.frustumCulled = false; if (!n) bm.visible = false;
+    const bushes = !n ? { hid: -1, lo: 0, hi: 0, on: false, mesh: bm, ord, at, put() {}, show() {} } : { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at,
+      put(mb, lo, hi) { if (mb === this.hid && lo === this.lo && hi === this.hi) return; this.hid = mb; this.lo = lo; this.hi = hi; bg.clearGroups(); const [a, c] = mb < 0 ? [hi, 0] : at[mb]; if (!c || a < lo || a >= hi) return void bg.addGroup(lo, hi - lo, 0); if (a > lo) bg.addGroup(lo, a - lo, 0); if (a + c < hi) bg.addGroup(a + c, hi - a - c, 0); bg.addGroup(a, c, 1); },
+      show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
+    // 会动的只有一样：中间喷泉的一圈水柱（一下高一下低）；天空只有选钩子的时候看得到
+    let jet = null; const fk = GM.rocks[0]; if (fk) { const q = myB({ pad: 500 }); q.obj(0, 0, 0, 0, MYH_S); for (let k = 0; k < 6; k++) { const a = k * 1.0472 + 0.262; q.lathe([[0.08, 0], [0.13, 0.35], [0.07, 0.62], [0, 0.82]], 4, 0xc8f2ff, { x: Math.sin(a) * 1.04, z: Math.cos(a) * 1.04, e: 0.88, c2: 0xffffff }); } jet = q.done(0, mat)[0]; jet.position.set(fk[0], 18, fk[1]); jet.updateMatrix(); scene.add(jet); }
+    const sky = mySky({ s: 4, city: -HP, kl: 1, sun: -HP - 0.08, top: '#6f86cc', h: 360 }, mat); sky.position.set(700, 0, 550); sky.updateMatrix(); scene.add(sky);
+    return { ms, bushes, sky, jet, jetT: 0, kl: 1, tris: b.tris() + bb.tris(), n: ms.length };
+  }
+  function gouKlTick(G, el, dt, pick) { // 每格只做两件小事：天空开关、喷泉那一柱的高度（不生新东西）
+    const M = gou.r3.my, j = M.jet; if (M.sky.visible !== pick) M.sky.visible = pick;
+    if (j) { const now = performance.now(), up = M.jetT ? Math.max(0, 1 - (now - M.jetT) / 900) : 0; if (!up) M.jetT = 0; j.scale.y = 1 + 0.16 * Math.sin(now / 230) + up * 0.9; j.updateMatrix(); }
+  }
+  function gouKlHit(G, h) { // 彩蛋：钩子撞到喷泉会喷高、撞到拉茶档老板会喊（不影响输赢、不送讯息）
+    const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return !!k && Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
+    if (near(0) && now - M.du > 1500) { M.du = now; if (gou.r3 && gou.r3.my) gou.r3.my.jetT = now; gouPop(GM.rocks[0][0], GM.rocks[0][1] - 60, '💦 好凉！', '#bff0ff', 1); sfx.pop(); }
+    else if (near(1) && now - M.cat > 2500) { M.cat = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '☕ Teh tarik satu!', '#ffe0a8', 1); sfx.pop(); }
+  }
+  function gouKlPick(cam, ld, og, cg) { // 选钩子：镜头从喷泉旁边斜斜朝西拍，英雄站在前面，背后是整座双塔到尖顶；横屏的时候镜头转右一点，英雄和塔在左边（右边是选英雄的卡）
+    if (og) { og.position.set(KL_PK[0], 0, KL_PK[1]); cg.position.copy(og.position); cg.rotation.y += 1.449; return; }
+    cam.position.set(850, 110, 670); if (ld) cam.lookAt(-31, -10, 229); else cam.lookAt(-128, -10, 550); // 镜头高一点：天桥刚好在英雄头上
+  }
+  function gouKl2(ctx, X, Y, sc) { // 2D：同一张地板 + 每样东西一个简单的样子
+    const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), r * sc, 0, 7); ctx.fill(); };
+    ctx.drawImage(gou.fl || (gou.fl = gouKlFloor()), X(0), Y(0), GOU.W * sc, GOU.H * sc); ctx.strokeStyle = '#232c48'; ctx.lineWidth = 14 * sc; ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.strokeStyle = '#f4efe4'; ctx.setLineDash([70 * sc, 70 * sc]); ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.setLineDash([]);
+    GM.rocks.forEach(([x, y, r], i) => { const k = KLH_ROCK[i]; dot(x, y, r, '#232c48'); ctx.strokeStyle = '#f2b632'; ctx.lineWidth = 6 * sc; ctx.setLineDash([r * 0.314 * sc, r * 0.314 * sc]); ctx.beginPath(); ctx.arc(X(x), Y(y), (r - 3) * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); dot(x, y, r - 6, '#d8d2de');
+      if (k === 'fount') { dot(x, y, 52, '#49b4d2'); dot(x, y, 22, '#e4dfea'); dot(x, y, 12, '#dff8ff'); } else if (k === 'tarik') { ctx.fillStyle = '#2f8f86'; ctx.fillRect(X(x - 30), Y(y - 16), 60 * sc, 30 * sc); ctx.fillStyle = '#e0483a'; for (let j = 0; j < 4; j++) ctx.fillRect(X(x - 30 + j * 16), Y(y - 26), 8 * sc, 14 * sc); dot(x, y + 2, 8, '#d8dfee'); }
+      else if (k === 'kopi2') { for (let j = 0; j < 4; j++) dot(x + Math.cos(j * 1.5708 + 1) * 36, y + Math.sin(j * 1.5708 + 1) * 36, 10, '#3a78d8'); dot(x, y, 27, '#7a4a34'); dot(x, y, 23, '#f4f1ea'); dot(x - 8, y - 6, 5, '#4f9a48'); }
+      else if (k === 'planter') { dot(x, y, 38, '#4f8f4c'); for (let j = 0; j < 6; j++) dot(x + Math.cos(j * 1.047) * 26, y + Math.sin(j * 1.047) * 26, 8, '#f23a8a'); dot(x, y, 12, '#3f8f48'); }
+      else if (k === 'satay') { ctx.fillStyle = '#b07a4c'; ctx.fillRect(X(x - 34), Y(y - 20), 68 * sc, 32 * sc); ctx.fillStyle = '#ff7a2a'; ctx.fillRect(X(x - 28), Y(y - 10), 56 * sc, 14 * sc); }
+      else { dot(x, y, 19, k === 'lrt' ? '#1f5fc0' : '#f4efe4'); dot(x, y, 9, k === 'lrt' ? '#ffffff' : '#d2232a'); } });
   }
   // ═══ 🏎️ 漂移小车第 4 条赛道「老街甘榜」（g_kart.js 只有几行叫这里：katMy3 / katMyTick / katMyPop）═══
   // 省电：路面 + 路肩 + 路边一整条画成一张图（一段路 4 个三角形），路和布景照赛道切成 10 段，看不到的那几段不画；光和影子先算好。
@@ -14245,10 +14445,10 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
       if (g.dead[by] || g.dead[to] || g.num[to] !== n || !g.ids.includes(by)) return false;
       g.dead[to] = Object.keys(g.dead).length + 1; g.kills[by] = (g.kills[by] || 0) + 1; g.killer[to] = by; g.num[by] = cmNewNum(g);
       g.feed = { k: ((g.feed && g.feed.k) || 0) + 1, by, to, n };
-      const alive = g.ids.filter(id => !g.dead[id]);
-      if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); }
+      camEnd(st);
     });
   }
+  function camEnd(st) { const g = st.g, alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); } }
   function cmFire(n) {
     const G = S && S.g; if (!cm || !G || S.game !== 'cam' || G.ph !== 'play' || !cmAlive(G, me.id)) return;
     if (fx.t('cam:' + G.seed) / 1000 - 3.2 < 0) return;
@@ -14327,29 +14527,75 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     ctx.shadowBlur = 0;
   }
+  // 3D 上面那层字：先把「这一格要画什么」记下来，跟上一格一模一样就不画（有阴影的字盖满整个画面，每秒画 60 次很烫）。游戏照样每格叫，不用自己算有没有变。
+  // paint 只可以用下面这些；会动的图（影片、渐层）不要放进来
+  const HUD_F = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'moveTo', 'lineTo', 'arc', 'fill', 'stroke', 'fillText', 'strokeText', 'fillRect', 'strokeRect'], HUD_P = ['fillStyle', 'strokeStyle', 'lineWidth', 'font', 'textAlign', 'textBaseline', 'shadowColor', 'shadowBlur', 'globalAlpha'];
+  function hudRec(ctx) {
+    const R = { ctx, a: [], b: [], n: 0, m: -1, draws: 0 }, h = (R.h = {}), put = v => { R.a[R.n++] = v; };
+    HUD_F.forEach((k, i) => (h[k] = (...v) => { put(i); put(v.length); for (const x of v) put(x); }));
+    HUD_P.forEach((k, i) => { let cur = ctx[k]; Object.defineProperty(h, k, { get: () => cur, set: v => { cur = v; put(-1 - i); put(v); } }); });
+    h.measureText = t => { ctx.font = h.font; return ctx.measureText(t); };
+    return R;
+  }
+  function hudDraw(hc, W, H, dpr, paint) {
+    const R = hc.jkHud || (hc.jkHud = hudRec(hc.getContext('2d'))), c = R.ctx, w = Math.round(W * dpr), y = Math.round(H * dpr); R.n = 0; paint(R.h);
+    let same = hc.width === w && hc.height === y && R.n === R.m; for (let i = 0; same && i < R.n; i++) if (R.a[i] !== R.b[i]) same = false; if (same) return;
+    if (hc.width !== w || hc.height !== y) { hc.width = w; hc.height = y; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); R.draws++;
+    const a = R.a; for (let i = 0; i < R.n;) { const k = a[i++]; if (k < 0) c[HUD_P[-1 - k]] = a[i++]; else { const n = a[i++]; c[HUD_F[k]](...a.slice(i, i + n)); i += n; } }
+    R.a = R.b; R.b = a; R.m = R.n;
+  }
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
   // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上
+  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；t = 现在这一格；fast = 荧幕是不是 100 格以上
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
+  // ── 🥱 被盖住就少画（所有游戏共用，2D 也算，2026-12-24）──
+  // 成绩卡、菜单、换人物盖着游戏的时候，下面以前照样一秒画 60 格（卡片还要每格重新模糊一次）：大家看成绩看多久，手机就白烫多久。
+  // COV.k：0 看得到，照常 / 1 菜单盖在还在玩的游戏上 / 2 全屏的卡片盖着，可是这一局还在跑（别人还在玩、下一局快开始）/ 3 打完了，全屏成绩卡 / 4 打完了，小张的卡，看得到后面
+  // 还在跑的（1、2）：游戏自己的计算照 30 格走（房主的手机还要帮大家算），只是 3D 少画。打完的（3）：整个循环一秒醒 4 次。卡片一收起来 gfxWake 马上叫醒，不会等。
+  const COV = { k: 0, at: -1e9, el: null, solid: 0, t0: 0, run: 0, tag: 0, own: new WeakSet(), nap: new Map() }, COV_W = [0, 29, 29, 240, 29], COV_D = [0, 120, 500, 1000, 0]; // W = 循环最少隔几毫秒；D = 3D 最少隔几毫秒画一次
+  const COV_END = new Set(['over', 'done', 'end']);
+  function gfxCover(t) { // 一秒最多看 10 次
+    if (t >= COV.at && t - COV.at < 100) return COV.k; COV.at = t; let k = 0;
+    if (S && S.phase === 'play') {
+      const e = document.querySelector('#app .endcard, #app .bw-card, #app .bnd-card, #app .mvr-end'); if (e !== COV.el) { COV.el = e; COV.solid = 0; COV.t0 = t; }
+      if (e && !COV.solid && +getComputedStyle(e).opacity > 0.97) COV.solid = 1; // 卡片还没浮出来（最后一击、领奖台）：照常画
+      const over = COV_END.has(S.g && S.g.ph) || !!(S.res && S.res.game === S.game && S.res.gid === S.gid);
+      if (e && COV.solid) k = e.matches('.bnd-card, .mvr-end') ? (t - COV.t0 > 6000 ? 4 : 0) : over ? 3 : 2;
+      if (k < 2 && document.querySelector('.chx-pk')) k = 2; else if (!k && ov.firstElementChild) k = 1;
+    } else COV.el = null;
+    return (COV.k = k);
+  }
+  function gfxWake() { // 画面换了：马上重新看一次；睡着的循环叫醒
+    COV.at = -1e9; if (!COV.nap.size || gfxCover(performance.now()) === 3) return; const l = [...COV.nap.values()]; COV.nap.clear(); for (const f of l) f();
+  }
+  function gfxHide(r) { // 这一格 3D 要不要跳过（留着上一张）。同一格画几次的（天空一次、人一次）要一起画或一起跳过
+    const g = COV_D[COV.k]; if (!g || r.domElement.closest('.chx-pk')) { r.jkD = 0; return false; } if (r.jkF === GFX.t) return r.jkH;
+    const c = r.domElement, z = c.width + 'x' + c.height, n = performance.now(); r.jkF = GFX.t; r.jkH = r.jkZ === z && n - r.jkD < g && r.jkD > 0; if (!r.jkH) { r.jkD = n; r.jkZ = z; } return r.jkH; // 转了横竖（大小变了）画布会空白：马上补一张
+  }
   function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
-    if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
-    const wait = () => (gfxHalf() ? 29 : GFX.fast > 40 ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
-    window.requestAnimationFrame = cb => {
-      if (!GFX.rs.length || !gfxOn()) return raf(cb);
-      const id = -(++seq), go = t => {
+    if (!window.requestAnimationFrame || window.requestAnimationFrame === GFX.wrap) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    const hot = () => GFX.rs.length > 0 && gfxOn(), wait = () => (gfxHalf() ? 29 : GFX.fast > 40 && gfxOn() ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
+    GFX.wrap = window.requestAnimationFrame = cb => {
+      if (!hot() && !(S && S.phase === 'play')) return raf(cb);
+      if (COV.tag) COV.own.add(cb); const id = -(++seq), own = COV.own.has(cb) || cb.name === 'chxBudTick', go = t => { // own = 盖在上面的那张自己的动画（换人物、头像）：不慢下来
         if (t !== GFX.last) { const d = t - GFX.last; GFX.last = t; GFX.fast = d > 0 && d < 10.5 ? Math.min(60, GFX.fast + 1) : Math.max(0, GFX.fast - 2); }
-        const d = t - GFX.run; if (d === 0 || d >= wait() || d < 0) { GFX.run = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); }
+        const k = own ? 0 : gfxCover(t), w = Math.max(wait(), COV_W[k]), d = t - (k ? COV.run : GFX.run);
+        if (d === 0 || d >= w || d < 0) { if (k) COV.run = t; else GFX.run = t; GFX.t = t; map.delete(id); cb(t); return; }
+        GFX.skip++; if (w < 200) { map.set(id, raf(go)); return; }
+        const up = () => { clearTimeout(n); COV.nap.delete(id); map.set(id, raf(go)); }, n = setTimeout(up, Math.max(0, w - d - 12)); COV.nap.set(id, up); map.set(id, -n); // 真的睡，不是每格醒来看一下
       };
       map.set(id, raf(go)); return id;
     };
-    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (n != null) caf(n); } else caf(id); };
+    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (COV.nap.delete(id)) clearTimeout(-n); else if (n != null) caf(n); } else caf(id); };
   }
+  gfxRaf();
   function gfxTick(r) { // 主画面每画一格叫一次
     const now = performance.now(), dt = (now - r.jkT) / 1000; if (dt < 0.004) return; r.jkT = now; // 同一格画几次只算一次
     if (r.jkSelf || !gfxOn() || r !== GFX.rs[GFX.rs.length - 1] || typeof wkAuto !== 'function') return;
@@ -14371,7 +14617,7 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
         const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); };
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
         this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
         GFX.rs.push(this);
@@ -14457,9 +14703,8 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     r3.line.visible = !!sh;
     if (sh) { const q = cm.pos[cm.shot.id], at = r3.line.geometry.attributes.position; at.setXYZ(0, mp.x, 60, mp.y); at.setXYZ(1, q.x, 60, q.y); at.needsUpdate = true; }
     r3.renderer.render(r3.scene, r3.cam);
-    const hc = cm.canvas, ctx = hc.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); cmHud(ctx, G, el, W, H);
+    const hc = cm.canvas, dpr = Math.min(2, window.devicePixelRatio || 1);
+    hudDraw(hc, W, H, dpr, h => cmHud(h, G, el, W, H));
   }
   GAMES.cam = {
     icon: '📸', name: '镜头大逃杀', sub: '真的脸上地图，看到号码就开枪',
@@ -15245,7 +15490,7 @@ self.onmessage = async e => {
     r3.sm = r3.sm.filter(s => { const age = now - s.at; if (age > HM.SMOKE + 800) { r3.scene.remove(s.m); return false; } const k = Math.min(1, age / 500); s.m.scale.set(k, k, k); s.mat.opacity = age > HM.SMOKE ? Math.max(0, 0.94 * (1 - (age - HM.SMOKE) / 800)) : 0.94; return true; });
     r3.renderer.render(r3.scene, r3.cam);
     if (hm.snapReq) { hm.snapReq = 0; try { hmShowPhoto(r3.renderer.domElement.toDataURL('image/jpeg', 0.85)); } catch {} } // 同一格读，不用 preserveDrawingBuffer
-    hmHud(hmHudCtx(W, H), G, el, W, H);
+    hudDraw(hm.canvas, W, H, Math.min(2, window.devicePixelRatio || 1), h => hmHud(h, G, el, W, H));
   }
   GAMES.hao = {
     icon: '🔢', name: '头顶号码', sub: '3D 小镇，看到四位数就按',
@@ -15458,7 +15703,8 @@ self.onmessage = async e => {
     const G = S && S.phase === 'play' && S.game === 'bow' && S.g; if (!G || !bw) return;
     if (G.ph === 'play' && bw.round !== G.round) bwNewRound(G);
     const now = performance.now(), el = bwEl(G);
-    if (G.ids.includes(me.id)) bwDetect(now);
+    if (G.ph === 'over' && bw.stream) bwCamOff(); // 打完了：镜头关掉
+    if (G.ids.includes(me.id) && !(bw.draw && bw.draw.src === 'touch') && (bw.draw || (G.ph === 'play' && bw.myN < BW.N && el <= BW.LIMIT))) bwDetect(now); // 用得到才认手（最吃电）：我射完了、看成绩、用手指拉的时候不认
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
     if (bw.r3) bw3Draw(G, el, now); else bw2Draw(G, el, now);
@@ -16520,10 +16766,11 @@ self.onmessage = async e => {
     plaza: { n: '草地广场', e: '🌳', rocks: [[400, 330, 56], [1000, 330, 56], [700, 550, 74], [400, 770, 56], [1000, 770, 56]], bush: [[250, 550, 62], [1150, 550, 62], [700, 250, 56], [700, 850, 56]], th: { s: ['#4f9d4a', '#5aa953'], path: '#c9a774', plaza: '#b8b0a0', rock: 0x8a94a3, out: 0x1c3a26 } },
     forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020 } },
     canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c } },
-    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
+    my: { n: '老街 Kampung', e: '🏮', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
-  const GOU_MK = ['plaza', 'forest', 'canyon', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
+  GOU_MAPS.klcc = { n: '吉隆坡 KLCC', e: '🇲🇾', my: 2, kl: 1, rocks: GOU_MAPS.my.rocks, bush: GOU_MAPS.my.bush, th: { s: ['#4c8e56', '#55985c'], path: '#b55f4a', plaza: '#a39db0', rock: 0x8a94a3, out: 0x3e7a5c, wall: [0x3a4468, 0xf4efe4] }, gap: 110 }; // 🇲🇾 马来西亚地图 = KLCC（2026-12-25）；布景、地板、彩蛋都在 src/my.js 的 gouKl*；会挡的东西和草丛的位置跟老街一样
+  const GOU_MK = ['plaza', 'forest', 'canyon', 'klcc', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚
   function gouLayout(n) {
@@ -17473,7 +17720,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.fov = 0; }
     const now = performance.now(), m = gou.me, iAmIn = gouIn(G, me.id) && !m.out, pick = G.ph === 'pick', cam = r3.cam;
     const tL = Math.tan(25 * Math.PI / 180), fov = pick || H >= W ? 50 : 2 * Math.atan(tL * H / W) * 180 / Math.PI; if (r3.fov !== fov) { r3.fov = cam.fov = fov; cam.updateProjectionMatrix(); } // 打的时候长边永远 50 度，横竖一样
-    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
+    if (pick) { const sx = gouLand(W, H) ? 110 : 0; const ld = sx > 0; cam.position.set(700 + sx * 0.75, 95, ld ? 1060 : 1155); cam.lookAt(700 + sx * 0.75, ld ? 46 : 8, 830); if (GM.kl) gouKlPick(cam, ld); } // 横屏：英雄放左边，右边是选英雄的卡 // 选英雄：站在下面空地拍自己的英雄
     else { // 斜斜往下看，跟着自己。距离照「看到的地面 = GOU_VIEW」算，横屏竖屏一样大
       const pit = 58 * Math.PI / 180, sp = Math.sin(pit), rr = Math.max(W, H) / Math.min(W, H), d = clamp(Math.sqrt(GOU_VIEW * sp * rr / 4) / tL, 700, 2000), up = H > W, vL = 2 * d * tL / (up ? sp : 1), vS = 2 * d * tL / rr / (up ? 1 : sp);
       gouCam(G, W, H, vL, vS, dt);
@@ -17493,7 +17740,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const hk = gouHero(G, id), tm = G.team ? G.team[id] : null; if (!o || o.hk !== hk || o.team !== tm) { if (!mine) { const fr = r3.renderer.info.render.frame; if (r3.mkF === fr) return; r3.mkF = fr; } if (o) gou3HeroOff(o); o = r3.pl[id] = gou3Hero(id, hk, tm); o.on = true; if (pick) o.c.set('cheer', { once: true, then: 'aim' }); }
       shown.add(id); gou3Show(o, true); const c = o.c; o.ring.visible = true; c.lod(mine || (r3.q < 1 && far.indexOf(id) < 2) ? 0 : 1); c.meshes.line.visible = mine || r3.q < 2;
       if (pick) { // 自己站在前面慢慢转，前面后面的装备都看得到
-        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
+        const a = Math.sin(now / 1500); o.g.position.set(700, 0, 830); c.g.position.copy(o.g.position); c.g.rotation.y = a * Math.abs(a) * 2.5 + 0.35; if (GM.kl) gouKlPick(0, 0, o.g, c.g); if (c.anim() !== 'cheer') c.set((G.picked || {})[id] ? 'wave' : 'aim'); c.tick(dt); o.ring.material.color.set(gouRingCol(G, id)); o.shield.visible = o.glow.visible = false; o.hook.visible = true; return;
       }
       o.g.position.set(p.x, 0, p.y);
       const mv = o.lx == null || dt <= 0 ? 0 : Math.hypot(p.x - o.lx, p.y - o.ly) / dt; o.lx = p.x; o.ly = p.y; o.wk += (Math.min(400, mv) - o.wk) * Math.min(1, dt * 12);
@@ -27302,13 +27549,236 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 }
 `; document.head.appendChild(s); })();
 
+  // ═════════ 📡 有人断线 / 锁屏：不要全部人一直等（2026-12-24）═════════
+  // 以前：轮到的人不在，回合制的游戏就停在那里，只能房主结束。现在：不见 AWAY_S 秒，裁判（房主）先帮他玩 / 跳过，他回来就接着玩（位置、手牌都还在）。
+  // 房主自己不见了：HOST_S 秒后换下一个在线的人当房主；原本的房主回来、回到大厅时自动还给他。
+  // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
+  const AWAY_S = 15, HOST_S = 12;
+  const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
+  const awIds = g => (g && (g.ids || g.order || g.p)) || [];
+  const awGone = id => (isBot(id) || id === me.id || online.has(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了
+  const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
+  const awHere = (ids, off) => ids.filter(id => !off(id));
+  function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
+  const AWAY = {
+    maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
+    gomoku(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; goPut(st, goBot(g.b, g.turn)); },
+    c4(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; c4Put(st, c4Drop(g.b, c4Bot(g.b, g.turn))); },
+    memory(st, off) { const g = st.g, j = awNext(g.ids, g.turn, off); if (g.ph !== 'play' || !off(g.ids[g.turn]) || g.open.length === 2 || j < 0) return false; g.open = []; g.turn = j; },
+    numbomb(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.ids[g.turn])) return false; nbGuess(st, g.lo + Math.floor(Math.random() * (g.hi - g.lo + 1))); },
+    cross(st, off) { const g = st.g, n = g.ids.length, j = awNext(g.ids, g.turn % n, off); if (g.ph !== 'clue' || !off(g.ids[g.turn % n]) || j < 0) return false; g.turn += (j - (g.turn % n) + n) % n; },
+    dixit(st, off) {
+      const g = st.g, t = g.ids[g.teller], oth = g.ids.filter(id => id !== t);
+      if (g.ph === 'tell') { const j = awNext(g.ids, g.teller, off); if (!off(t) || j < 0) return false; g.teller = j; g.sub = {}; return; }
+      if (g.ph === 'pick') { const l = oth.filter(id => off(id) && !g.sub[id]); if (!l.length) return false; l.forEach(id => (g.sub[id] = kt.pick(g.hands[id]))); if (g.ids.every(id => g.sub[id])) { g.order = shuffle(Object.keys(g.sub)); g.ph = 'vote'; } return; }
+      if (g.ph === 'vote') { const l = oth.filter(id => off(id) && !g.votes[id]); if (!l.length) return false; l.forEach(id => (g.votes[id] = kt.pick(g.order.filter(x => x !== id)))); if (oth.every(id => g.votes[id])) dxScore(g); return; }
+      return false;
+    },
+    wolf(st, off) {
+      const g = st.g, live = g.ids.filter(id => g.alive[id]), of = r => live.find(id => g.roles[id] === r);
+      if (g.ph === 'n_w') { const ws = live.filter(id => g.roles[id] === 'w'), l = ws.filter(id => off(id) && !g.wv[id]); if (!l.length) return false; const lead = ws.find(id => g.wv[id]); if (!lead && ws.some(id => !off(id))) return false; const v = lead ? g.wv[lead] : kt.pick(live.filter(id => g.roles[id] !== 'w')); l.forEach(id => (g.wv[id] = v)); if (ws.every(id => g.wv[id])) { g.victim = kt.pick(kt.tally(g.wv).top); wwStep(st, 'n_s'); } return; }
+      if (g.ph === 'n_s' || g.ph === 'n_s2') { if (!off(of('s') || g.ids.find(id => g.roles[id] === 's'))) return false; wwStep(st, 'n_h'); return; }
+      if (g.ph === 'n_h') { if (!off(of('h'))) return false; wwDawn(st); return; }
+      if (g.ph === 'vote' && awVotes(g, live, off)) { wwTally(st); return; }
+      return false;
+    },
+    cham(st, off) {
+      const g = st.g;
+      if (g.ph === 'clue') { const h = awHere(g.ids, off); if (h.length === g.ids.length || !h.length || !h.every(id => g.clues[id])) return false; g.ids.forEach(id => { if (!g.clues[id]) g.clues[id] = '（断线）'; }); g.ph = 'vote'; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { chamTally(st); return; }
+      if (g.ph === 'guess' && off(g.cham)) { chamEnd(st, 't'); return; }
+      return false;
+    },
+    just(st, off) {
+      const g = st.g, n = g.ids.length, gu = g.ids[g.gi % n];
+      if (g.ph === 'clue') {
+        if (off(gu)) { const j = awNext(g.ids, g.gi % n, off); if (j < 0) return false; g.gi += (j - (g.gi % n) + n) % n; g.clues = {}; g.deck[g.card] = kt.pick(KT_WORDS()); return; } // 换人猜：他刚才看过词，所以换一张
+        const w = g.ids.filter(id => id !== gu), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.clues[id])) return false; justReveal(g); return;
+      }
+      if (g.ph === 'guess' && off(gu)) { g.guess = null; g.ok = null; justScore(g); return; }
+      return false;
+    },
+    insider(st, off) {
+      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; return; }
+      if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
+      if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
+    },
+    spyf(st, off) { const g = st.g; if (g.ph === 'vote' && awVotes(g, g.ids, off)) { spyfTally(st); return; } if (g.ph === 'guess' && off(g.spy)) { spyfEnd(st, 'crew'); return; } return false; },
+    wave(st, off) {
+      const g = st.g; if (g.ph === 'clue') { const j = awNext(g.humans, g.humans.indexOf(g.giver), off); if (!off(g.giver) || j < 0) return false; g.giver = g.humans[j]; g.at = Date.now(); return; }
+      if (g.ph !== 'guess') return false; const w = g.ids.filter(id => id !== g.giver && !isBot(id)), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.lock[id])) return false; return wvReveal(st);
+    },
+    banluck(st, off) {
+      const g = st.g;
+      if (g.ph === 'players') { const l = g.ids.filter(id => off(id) && !g.done[id]); if (!l.length) return false; l.forEach(id => { while (!BL.canStand(g.hands[id]) && g.hands[id].length < 5) g.hands[id].push(g.deck.shift()); g.done[id] = true; }); if (g.ids.every(id => g.done[id])) g.ph = 'banker'; return; }
+      if (g.ph === 'banker' && off(g.banker)) { const h = g.hands[g.banker]; while (!BL.canStand(h) && h.length < 5) h.push(g.deck.shift()); g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; return; }
+      return false;
+    },
+    mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）
+      const g = st.g; if (g.ph !== 'play') return false; if (g.vote && awHere(mindVoters(g), off).every(id => g.vote.ok[id])) return mindStar(st);
+      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0]) : false;
+    },
+    avalon(st, off) {
+      const g = st.g, l = g.order.filter(off); if (!l.length) return false;
+      if (g.ph === 'team') { const j = awNext(g.order, g.leader, off); if (!off(g.order[g.leader]) || j < 0) return false; g.leader = j; g.team = []; }
+      else if (g.ph === 'vote') { const w = l.filter(id => g.votes[id] == null); if (!w.length) return false; w.forEach(id => (g.votes[id] = true)); }
+      else if (g.ph === 'quest') { const w = l.filter(id => g.team.includes(id) && g.qcards[id] == null); if (!w.length) return false; w.forEach(id => (g.qcards[id] = true)); }
+      else if (g.ph === 'assassin' && l.some(id => g.roles[id] === 'assassin')) avShoot(g, kt.pick(g.order.filter(id => AV.ROLE[g.roles[id]].good)));
+      else return false;
+      avResolve(st); avAward(st);
+    },
+    blind(st, off) { const g = st.g; if (g.ph !== 'ready') return false; const r = bdRoles(g, g.cur); if (!off(Object.keys(r).find(id => r[id] === 'm')) || !awHere(g.ids, off).length) return false; bdNextTurn(st); },
+    defuse(st, off) {
+      const g = st.g; if (g.ph !== 'run') return false; if (Date.now() - g.st0 > g.tl * 1000 + 2500) { g.ph = 'boom'; g.boom = 't'; return; } // 换了房主：旧的计时没人管了
+      const h = awHere(g.ids, off); if (h.length < 2 || h.length === g.ids.length) return false;
+      if (off(g.def)) { const all = g.ids; g.ids = h; dfLevel(g); g.ids = all; all.forEach(id => { if (!h.includes(id)) g.man[id] = []; }); return; }
+      const l = g.ids.filter(id => off(id) && (g.man[id] || []).length), to = h.filter(id => id !== g.def); if (!l.length) return false; l.forEach(id => { g.man[id].forEach((m, i) => { const x = g.man[to[i % to.length]]; if (!x.includes(m)) x.push(m); }); g.man[id] = []; }); // 说明书给还在的人看
+    },
+    // 动作类：只有自己的手机会讲「我死了」，不在的人就永远不会死 → 算他出局
+    tetris(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length || l.length === g.ids.length) return false; l.forEach(id => ttOut(st, id, 0)); },
+    slope(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && (g.res || {})[id] == null) : []; if (!l.length) return false; l.forEach(id => slOut(st, id, Math.max(0, Math.round((sl && sl.others[id] && sl.others[id].z) || 0)))); },
+    brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
+    cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
+  };
+  const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
+  function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
+    if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
+  }
+  function awTick() {
+    const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
+    if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
+    for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
+    for (const p of S.players) if (!isBot(p.id) && (online.has(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
+    // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
+    if (hg > 2 && !document.hidden && online.has(me.id)) {
+      const q = S.players.filter(p => !isBot(p.id) && online.has(p.id)).map(p => p.id), i = q.indexOf(me.id), left = Math.ceil(HOST_S - hg);
+      awNote(left > 0 ? `📡 房主 ${pname(S.hostId)} 断线了，${code === HALL ? '等一下自动换人当房主' : `${left} 秒后换 ${pname(q[0])} 当房主`}` : '');
+      if (code !== HALL && i >= 0 && hg >= HOST_S + i * 6) { const old = S.hostId; awSeen[old] = now; save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; st.hostWas = { id: (st.hostWas && st.hostWas.by === old && st.hostWas.id) || old, by: me.id }; }).then(ok => { if (ok) { awSeen[old] = 1; fx.toast('房主断线了，先换你当房主'); } }); }
+      return;
+    }
+    // 原本的房主回来了：在大厅才还（玩到一半换房主会卡一下）
+    const w = S.hostWas; if (w && role === 'host') { if (w.by !== me.id || w.id === me.id) save(st => { delete st.hostWas; }); else if (!play && !S.rdy && online.has(w.id) && S.players.some(p => p.id === w.id)) { if (!awBack) awBack = now; else if (now - awBack > 3000) { awBack = 0; save(st => { if (st.phase === 'play' || !st.hostWas || st.hostId !== me.id) return false; st.hostId = st.hostWas.id; delete st.hostWas; }); } } else awBack = 0; }
+    const f = play && AWAY[S.game], g = S.g; if (!f || !g || g.ph === 'over') { awNote(''); return; }
+    const l = awIds(g).map(id => [id, awGone(id)]).filter(x => x[1] > 3).sort((a, b) => b[1] - a[1]);
+    if (!l.length) awNote(''); else { const [id, s] = l[0], left = Math.ceil(AWAY_S - s), n = pname(id) + (l.length > 1 ? ` 等 ${l.length} 个人` : ''); awNote(left > 0 ? `📡 ${n} 断线了，再等 ${left} 秒` : `📡 ${n} 断线中，先不等他`); }
+    if (role !== 'host' || busy || now < awHold) return;
+    const off = id => awGone(id) >= AWAY_S; if (!l.some(x => x[1] >= AWAY_S) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g))) return;
+    const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
+  }
+  let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);
+
+  // ═══ 🆕 更新了什么（2026-12-25）═══
+  // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
+  // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
+  const NEWS = [
+    { v: '0.44.0', d: '2026-12-25', t: ['🏙️ 勾勾乐多了新地图「吉隆坡 KLCC」：傍晚的双塔、天桥和喷泉', '🏮 老街还在，两张都可以自己选'] },
+    { v: '0.43.0', d: '2026-12-25', t: ['📶 网络不好时会自己重试，刚按的东西不会不见', '🤝 有人掉线，大家不用一直等他', '🧊 看成绩、开菜单的时候手机没那么烫', '🆕 每次更新了什么，打开就看得到'] },
+    { v: '0.42.0', d: '2026-12-25', t: ['🪑 新游戏「躲猫猫」：家里和夜市两张地图，自己玩也有电脑陪你', '🪄 躲的人：走到东西旁边变成它，然后不要动；出声可以多拿分', '👉 抓的人：看哪样东西怪怪的就戳，戳错手指会痛'] },
+    { v: '0.41.0', d: '2026-12-25', t: ['🥊 勾勾乐用打的打死，最后一击换了新动画，更帅'] },
+    { v: '0.40.0', d: '2026-12-25', t: ['👆 勾勾乐滑屏幕看地图：现在可以滑到地图最边', '↩️ 放手，画面自己回到你身上', '📍 滑走的时候有小箭头指着你在哪里', '🏎️ 漂移小车多了新赛道：老街甘榜'] },
+    { v: '0.39.1', d: '2026-12-24', t: ['👉 勾勾乐滑屏幕看地图：手指往右就看右边，不再反过来'] },
+    { v: '0.39.0', d: '2026-12-24', t: ['🏮 勾勾乐多了一张地图：马来西亚老街', '🏅 打满 3 场才会排名，比较公平', '🎨 人物的颜色出来得更快'] },
+    { v: '0.38.0', d: '2026-12-24', t: ['🧑‍🤝‍🧑 人物精选成 12 个，每个有 4 种颜色可以换'] },
+    { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
+    { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
+  ];
+  const APP_V = '0.44.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+  const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
+  if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
+  const newsUnseen = () => { const s = store.get('pg.newsSeen', null); return s ? NEWS_ON.filter(n => newsCmp(n.v, s) > 0) : NEWS_ON; };
+  const newsItem = n => `<div class="nw-v"><div class="nw-vh"><b>v${n.v}</b><span>${+n.d.slice(5, 7)}月${+n.d.slice(8, 10)}日</span>${n.v === APP_V ? '<em>你现在的版本</em>' : ''}</div><ul>${n.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  let newsLay = null, newsAfter = null;
+  function newsClose() { if (newsLay) { newsLay.remove(); newsLay = null; } const f = newsAfter; newsAfter = null; if (f) f(); }
+  function newsShow(html) {
+    if (!newsLay) { newsLay = document.createElement('div'); newsLay.id = 'newsLay'; document.body.appendChild(newsLay); }
+    newsLay.innerHTML = html;
+  }
+  function newsAll() { // 菜单 / 首页最下面：整张名单 + 现在跑的版本
+    newsShow(`<div class="sheetbg" id="nwBg"><div class="sheet nw-sheet" id="nwBox">
+      <div class="sh-h"><b>🆕 更新了什么</b><button class="ib" id="nwX" aria-label="关掉">×</button></div>
+      <p class="nw-now">你现在的版本：<b id="nwVer">v${APP_V}</b></p>
+      ${NEWS_ON.map(newsItem).join('')}
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.id === 'nwBg' || e.target.closest('#nwX')) newsClose(); };
+  }
+  function newsCard(list) { // 新版第一次打开：小卡，点哪里都关
+    const more = list.length > 3 || NEWS_ON.length > Math.min(3, list.length);
+    newsShow(`<div class="nw-bg" id="nwBg"><div class="nw-card" id="nwCard">
+      <div class="nw-h"><b>🆕 更新了什么</b><span>v${APP_V}</span></div>
+      <div class="nw-body">${list.slice(0, 3).map(newsItem).join('')}</div>
+      <div class="nw-f"><button class="btn gold" id="nwOk">知道了</button>${more ? '<button class="link" id="nwAll">看全部</button>' : ''}</div>
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.closest('#nwAll')) return newsAll(); newsClose(); };
+  }
+  // 首页画好之后叫一次：有没看过的就弹。带房间链接进来的不弹（下次回首页才弹），同一版只弹一次
+  function newsHome(room) {
+    newsBar();
+    if (room || newsLay) { if (room) newsAfter = null; return; }
+    const list = newsUnseen();
+    if (!list.length) { newsAfter = null; return; }
+    store.set('pg.newsSeen', APP_V);
+    newsCard(list);
+  }
+
+  // ── 有新版：开着不关的人会一直是旧版。回到前面时、最多 10 分钟一次，悄悄问一个很小的 version.json；只在首页 / 大厅问，游戏中不问也不显示，永远不自己重载 ──
+  let newsRemote = null, newsAt = Date.now(), newsBusy = false, newsBarEl = null;
+  const newsIdle = () => !S || S.phase !== 'play';
+  async function newsCheck(force) {
+    if (OFF || newsBusy || document.hidden || !newsIdle() || navigator.onLine === false || !/^https?:$/.test(location.protocol)) return;
+    if (force !== true && Date.now() - newsAt < 6e5) return;
+    newsAt = Date.now(); newsBusy = true;
+    try {
+      const r = await fetch('version.json?t=' + newsAt, { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (j && /^\d+\.\d+\.\d+$/.test(j.v) && newsCmp(j.v, APP_V) > 0) newsRemote = j.v; }
+    } catch {}
+    newsBusy = false; newsBar();
+  }
+  function newsBar() { // 只在要变的时候才碰画面
+    const show = !!newsRemote && newsIdle();
+    if (!show) { if (newsBarEl && !newsBarEl.hidden) newsBarEl.hidden = true; return; }
+    if (!newsBarEl) {
+      newsBarEl = document.createElement('button'); newsBarEl.id = 'newsBar';
+      newsBarEl.onclick = () => { // 留在同一个房间：带着房间码重新载入
+        const p = new URLSearchParams(location.search); if (code) p.set('room', code); p.set('v', newsRemote);
+        location.replace(location.pathname + '?' + p.toString());
+      };
+      document.body.insertBefore(newsBarEl, document.body.firstChild);
+    }
+    newsBarEl.textContent = '🆕 有新版 v' + newsRemote + '，点一下更新';
+    if (newsBarEl.hidden) newsBarEl.hidden = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) newsCheck(); });
+  setInterval(newsCheck, 605000);
+
   // ═══ MAIN ═══
   if (!chxKey[me.ch]) { me.ch = chxOf(me.ch).k; store.set('pg.ch', me.ch); } // 存着的人物已经拿掉、也没写在 CHX_OLD：换一个
   // ═════════ 画面总管 ═════════
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
   let pendingRender = false, spinning = false, lastHTML = '', lastScr = '', lastOv = '', rdyFired = 0;
-  function invalidate() { lastHTML = ''; lastOv = ''; }
+  function invalidate() { lastHTML = ''; lastOv = ''; lobT = null; }
+  // 大厅只换有变的地方：以前有人进来 / 断线 / 按一下，整个大厅（八十几个游戏）重来，手指刚好按着的那格会换掉 = 白按、闪一下。
+  // 拿「上次的样子」和「新的样子」对，不看画面上自己加的记号（搜索藏起来的、开麦的）；对不上就老实整块换。
+  let lobT = null;
+  const htmlT = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  const nkey = n => (n.nodeType === 1 ? n.id || n.dataset.game || n.dataset.pp || n.dataset.cat || '' : '');
+  function domPatch(live, was, now) {
+    const L = [...live.childNodes], W = [...was.childNodes], N = [...now.childNodes]; if (L.length !== W.length) { live.replaceChildren(...N.map(n => n.cloneNode(true))); return; }
+    const byKey = new Map(), plain = [], used = new Set(); W.forEach((w, i) => { const k = nkey(w); if (k && !byKey.has(k)) byKey.set(k, i); else plain.push(i); });
+    const out = N.map(n => {
+      const k = nkey(n); let i = -1; if (k) { if (byKey.has(k)) i = byKey.get(k); } else { const j = plain.findIndex(q => W[q].nodeName === n.nodeName); if (j >= 0) i = plain.splice(j, 1)[0]; }
+      if (i < 0 || used.has(i) || W[i].nodeName !== n.nodeName) return n.cloneNode(true);
+      used.add(i); const l = L[i], w = W[i]; if (w.isEqualNode(n)) return l;
+      if (n.nodeType !== 1) { l.data = n.data; return l; }
+      for (const a of [...w.attributes]) if (!n.hasAttribute(a.name)) l.removeAttribute(a.name);
+      for (const a of [...n.attributes]) if (w.getAttribute(a.name) !== a.value) { l.setAttribute(a.name, a.value); if (a.name === 'value' && l !== document.activeElement) l.value = a.value; }
+      domPatch(l, w, n); return l;
+    });
+    L.forEach((l, i) => { if (!used.has(i)) l.remove(); });
+    let at = live.firstChild; for (const o of out) { if (o === at) at = at.nextSibling; else live.insertBefore(o, at); }
+  }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
@@ -27379,7 +27849,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
-  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); }
+  function charOpen() { const wh = () => S && (S.phase === 'play' ? S.game : S.phase), at = wh(); COV.tag = 1; try { chxPick({ cur: me.id, cw: me.cv, taken: P().filter(p => p.id !== me.id).map(p => ({ id: p.id, n: p.name, c: pcolor(p.id) })), alive: () => !!S && wh() === at, ok: (k, v) => { lobby.setChar(k, v); render('ov'); } }); } finally { COV.tag = 0; } gfxWake(); }
 
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
@@ -27428,6 +27898,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
         <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
+        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
         <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
         ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
         ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
@@ -27437,7 +27908,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 
   // 规则一句一行（照句号切；太短的规则就不切）
   const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
-  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isOn(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
+  const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
     const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
@@ -27502,6 +27973,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
+    newsBar(); // 「有新版」那条：游戏中收起来
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
@@ -27554,7 +28026,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
-      app.innerHTML = html;
+      const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
+      if (nt && lobT && keep && !force) domPatch(app, lobT, nt); else app.innerHTML = html;
+      lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
     }
@@ -27587,6 +28061,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
+    on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
     on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
@@ -27618,6 +28093,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    if (inGame) gfxWake(); // 成绩卡 / 菜单开了或收了：下面的游戏马上知道
     if (spinTo && doMain) spinAnim(spinTo);
   }
 
@@ -27635,7 +28111,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
+  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
 })();
 
