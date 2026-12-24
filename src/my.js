@@ -146,7 +146,7 @@
     palm(b, r) {
       const H = 6.2 + r() * 2.4, a = r() * 6.28, L = 0.8 + r() * 1.3, lx = Math.cos(a) * L, lz = Math.sin(a) * L; b.lathe([[0.3, 0], [0.2, H * 0.4], [0.15, H]], 4, 0xb08a68, { uv: 'bk', lx, lz, c2: 0xcaa67c });
       for (let k = 0; k < 8; k++) { const g = a + k * 0.785 + r() * 0.3, C = Math.cos(g), S = Math.sin(g), up = k % 2 ? 1.0 : 0.35, R = 2.9 + r() * 0.7, P = [[0, 0, 0.18], [R * 0.5, up * 0.95, 0.62], [R, up * 0.6 - 1.5, 0.05]], w = (i, e) => [lx + C * P[i][0] - S * P[i][2] * e, H + P[i][1] - Math.abs(e) * P[i][2] * 0.5, lz + S * P[i][0] + C * P[i][2] * e], N = [C * 0.25, 0.95, S * 0.25], cc = k % 2 ? 0x74b84c : 0x4f9a48, cd = k % 2 ? 0xb8d860 : 0x7cba50;
-        for (const e of [1, -1]) for (let i = 0; i < 2; i++) { const q = [w(i, 0), w(i, e), w(i + 1, e), w(i + 1, 0)], M = [N[0] - S * e * 0.35, N[1], N[2] + C * e * 0.35]; b.face(e > 0 ? [q[0], q[3], q[2], q[1]] : q, cc, { N: M, uv: 'lf', T: e > 0 ? [[0, i / 2], [0, i / 2 + 0.5], [1, i / 2 + 0.5], [1, i / 2]] : [[0, i / 2], [1, i / 2], [1, i / 2 + 0.5], [0, i / 2 + 0.5]], c2: cd, c2k: e > 0 ? [i, 1, 1, i] : [i, i, 1, 1] }); } }
+        for (const e of [1, -1]) for (let i = 0; i < 2; i++) { const q = [w(i, 0), w(i, e), w(i + 1, e), w(i + 1, 0)], M = [N[0] - S * e * 0.35, N[1], N[2] + C * e * 0.35]; b.face(e < 0 ? [q[0], q[3], q[2], q[1]] : q, cc, { N: M, uv: 'lf', T: e < 0 ? [[0, i / 2], [0, i / 2 + 0.5], [1, i / 2 + 0.5], [1, i / 2]] : [[0, i / 2], [1, i / 2], [1, i / 2 + 0.5], [0, i / 2 + 0.5]], c2: cd, c2k: e < 0 ? [i, 1, 1, i] : [i, i, 1, 1] }); } }
       for (let k = 0; k < 3; k++) b.sph(0.24, 0xc9903a, { x: lx + Math.cos(k * 2.1) * 0.26, y: H - 0.28, z: lz + Math.sin(k * 2.1) * 0.26, n: 4, m: 2, top: 1 });
     },
     rubber(b, r) { // 橡胶树：斜斜的割痕、小杯子、三团叶子
