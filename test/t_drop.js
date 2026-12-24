@@ -17,6 +17,16 @@ const at = c => c.ev(() => { const P = window.__party, S = P.state(); return { c
   // 手机刚解锁那一下，第一次问服务器失败
   await b.page.context().setOffline(true); await b.ev(() => document.dispatchEvent(new Event('visibilitychange'))); await sleep(700); await b.page.context().setOffline(false);
   say('unlock with the network not ready yet: still in the room', (await at(b)).code === code);
+  // 问服务器失败很多次（房间还在）：不可以被请出去；房主按踢 → 几秒内回首页，也不再连着大家（麦也断）
+  const c3 = await client('小华', { room: code }), idOf = c => c.ev(() => window.__party.x('me').id); await until(async () => (await a.ev(() => window.__party.state().players.length)) === 3);
+  const id3 = await idOf(c3); await a.ev(id => window.__party.lobby.kick(id), id3);
+  say('kicked by the host while online: home page within 10 s, with the right words', !!(await until(async () => { const x = await at(c3); return x.home && /请出房间/.test(x.err); }, 10000)), JSON.stringify(await at(c3)));
+  say('the others stay in the room', (await at(a)).code === code && (await at(b)).code === code);
+  const c4 = await client('小强', { room: code }); await until(async () => (await a.ev(() => window.__party.state().players.length)) === 3);
+  await c4.page.context().setOffline(true); await sleep(300); await a.ev(id => window.__party.lobby.kick(id), await idOf(c4)); await sleep(5000);
+  say('kicked while offline: still in the room until the server says so', (await at(c4)).code === code);
+  await c4.page.context().setOffline(false); await c4.ev(() => document.dispatchEvent(new Event('visibilitychange')));
+  say('kicked while offline, back online: home page', !!(await until(async () => { const x = await at(c4); return x.home && /请出房间/.test(x.err); }, 15000)), JSON.stringify(await at(c4)));
   // 房间真的没了，小明那时刚好没网（收不到「房主关了」那一下）：回来问服务器，问到「没有这间」才回首页
   await b.page.context().setOffline(true); await sleep(400);
   await a.ev(async () => { await window.__party.x('sb').from('ndg_rooms').delete().eq('code', window.__party.x('code')); });
