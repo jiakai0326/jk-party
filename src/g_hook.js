@@ -855,7 +855,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   function gou3Cull(r3, cam) { // 只留镜头看得到的，往前排；看到的没变就什么都不传
     const T = r3.T, F = r3.fr || (r3.fr = new T.Frustum()); cam.updateMatrixWorld(); F.setFromProjectionMatrix((r3.pm || (r3.pm = new T.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const V = r3.vis || (r3.vis = []);
+    if (r3.my) gouMyCull(r3); const V = r3.vis || (r3.vis = []);
     for (const q of r3.culls) {
       const bush = q.per === 7, on = !bush || q.im[0].userData.on; let n = 0, h = 7; if (on) for (let i = 0; i < q.at.length; i++) { const a = q.at[i]; if ((bush && i === r3.bushes.hid) || !gou3See(r3, a[0], a[1], a[2], a[3])) continue; V[n++] = i; h = (h * 31 + i + 1) | 0; }
       if (h === q.sig) continue; q.sig = h; const p = q.per;
