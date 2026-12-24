@@ -108,7 +108,8 @@
 .rdy-p{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);transition:border-color .2s}
 .rdy-p .nm{flex:1;font-weight:600}.rdy-p em{font-style:normal;font-size:12px;color:var(--mute)}
 .rdy-p.ok{border-color:color-mix(in srgb,var(--up) 55%,transparent)}.rdy-p.ok em{color:var(--up)}
-.rdy-go{margin-top:16px;display:grid;gap:10px}
+.rdy-go{margin:16px -16px calc(-18px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:2;background:linear-gradient(180deg,transparent,var(--panel) 14px)} /* 一直贴在下面：不用滑就按得到 */
+.rdy-go .btn.big{min-height:54px}
 .rdy-wait{text-align:center;color:var(--up);margin:8px 0;font-weight:600}
 .rdy-host{display:flex;gap:12px;align-items:center}.rdy-host .btn{flex:1}.rdy-host .link{white-space:nowrap;flex:none}
 
@@ -200,3 +201,5 @@
 }
 @media (min-width:820px) and (min-height:601px){.chx-gr{align-content:center}.chx-gr button{height:clamp(96px,14vh,180px)}.cxi{width:120px;height:120px;margin-left:-60px}.chx-gr em{font-size:15px}.chx-nm b{font-size:48px}.chx-say span{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
+.ib.mic.wait{animation:micWait 1s ease-in-out infinite}
+@keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}
