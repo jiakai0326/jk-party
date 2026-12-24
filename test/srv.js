@@ -13,6 +13,12 @@ module.exports = function start({ lat = 0, html }) {
     if (fn === 'jk_register' || fn === 'jk_login') { const u = db.users[a.p_name] || (db.users[a.p_name] = { id: 'u-' + a.p_name, name: a.p_name, token: 'tok-' + a.p_name }); return { ok: true, ...u }; }
     if (fn === 'party_stat_add') { db.statKeys = db.statKeys || new Set(); db.stats = db.stats || {}; if (!a.p_pid || db.statKeys.has(a.p_key)) return null; db.statKeys.add(a.p_key); const k = a.p_pid + '|' + a.p_game, r = db.stats[k] || (db.stats[k] = { pid: a.p_pid, game: a.p_game, name: '', plays: 0, wins: 0, top3: 0, pts: 0 }), rk = a.p_rank | 0; r.name = a.p_name; r.plays++; r.wins += rk === 1 ? 1 : 0; r.top3 += rk >= 1 && rk <= 3 ? 1 : 0; r.pts += rk >= 1 && rk <= 3 ? 4 - rk : 0; r.last_at = new Date().toISOString(); return null; }
     if (fn === 'party_stat_board') return Object.values(db.stats || {}).filter(r => !a.p_game || r.game === a.p_game);
+    if (fn === 'party_match_add') { // 跟 docs/match_sql_draft.sql 一样的规则
+      const M = db.matches || (db.matches = new Map()), d = a.p_d; db.matchCalls = (db.matchCalls || 0) + 1;
+      if (!a.p_pid || a.p_pid.length > 64 || !a.p_game || !a.p_key || a.p_key.length > 120 || !(a.p_score >= 0 && a.p_score <= 10) || !d || typeof d !== 'object' || Array.isArray(d) || JSON.stringify(d).length > 1000 || M.has(a.p_key)) return null;
+      M.set(a.p_key, { k: a.p_key, pid: a.p_pid, game: a.p_game, name: String(a.p_name || '').slice(0, 24), score: Math.round(a.p_score * 10) / 10, d, at: M.size }); return null; }
+    if (fn === 'party_match_board') { const P = {}; [...(db.matches || new Map()).values()].filter(r => r.game === a.p_game).sort((x, y) => y.at - x.at).forEach(r => (P[r.pid] = P[r.pid] || []).push(r));
+      return Object.values(P).map(L => { const l = L.slice(0, 20), d = {}; L.forEach(r => Object.entries(r.d).forEach(([k, v]) => { if (typeof v === 'number') d[k] = (d[k] || 0) + v; })); return { pid: L[0].pid, name: L[0].name, n: L.length, rating: Math.round(l.reduce((t, r) => t + r.score, 0) / l.length * 10) / 10, best: Math.max(...L.map(r => r.score)), d }; }).sort((x, y) => y.rating - x.rating || y.n - x.n); }
     if (fn === 'jk_board') return []; if (fn === 'jk_mine') return null; if (fn === 'jk_record') return true;
     if (fn === 'party_admin_set') { if (!adm(a.pw)) return false; db.party_config = db.party_config.filter(r => r.k !== a.key); db.party_config.push({ k: a.key, v: a.val }); return true; }
     if (fn === 'party_feedback_list') return adm(a.pw) ? db.party_feedback : [];
