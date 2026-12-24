@@ -68,11 +68,13 @@
   const gouRateOpen = (g, id) => gouRo === g.seed + ':' + id;
   function gouRateRows(V, g, rk, dot, sub) {
     const S0 = gouStat(g), F = x => [['出钩', x.shot], ['勾中', x.hit], ['命中率', x.shot ? x.rate + '%' : '–'], ['打倒', x.ko], ['赢', x.won + ' 局'], ['被勾', x.hooked], ['倒下', x.down], ['最远', x.far ? x.far + ' 米' : '–'], ['连中', x.streak], ['挡掉', x.save]];
-    return `<div class="gr-list ${(g.rank || []).length > 4 ? 'many' : ''}">${(g.rank || []).map((id, i) => { const x = S0.by[id]; if (!x) return ''; const o = gouRateOpen(g, id); return `<button class="gr-row ${id === V.you ? 'me' : ''} ${o ? 'on' : ''}" data-gr="${esc(id)}" aria-expanded="${o}"><span class="rk">${rk(id, i)}</span>${avatar(id, 'sm')}<span class="gr-n"><b>${dot(id)}<u>${esc(pname(id))}</u>${S0.mvp === id ? '<em>MVP</em>' : ''}</b><small>${sub(id)}</small></span><span class="gr-s">${x.score.toFixed(1)}</span><i class="gr-g g${x.grade}">${x.grade}</i></button><div class="gr-more" ${o ? '' : 'hidden'}>${F(x).map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>`; }).join('')}</div><p class="gr-tip">点一个人看详细数据</p>`;
+    return `<div class="gr-list ${(g.rank || []).length > 4 ? 'many' : ''}">${(g.rank || []).map((id, i) => { const x = S0.by[id]; if (!x) return ''; return `<button class="gr-row ${id === V.you ? 'me' : ''}" data-gr="${esc(id)}" aria-expanded="false"><span class="rk">${rk(id, i)}</span>${avatar(id, 'sm')}<span class="gr-n"><b>${dot(id)}<u>${esc(pname(id))}</u>${S0.mvp === id ? '<em>MVP</em>' : ''}</b><small>${sub(id)}</small></span><span class="gr-s">${x.score.toFixed(1)}</span><i class="gr-g g${x.grade}">${x.grade}</i></button><div class="gr-more" hidden>${F(x).map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>`; }).join('')}</div><p class="gr-tip">点一个人看详细数据</p>`;
   }
   function gouRateBind(V) {
     const g = V.g; if (!g || g.ph !== 'over') return; gouRateSave(V);
-    document.querySelectorAll('[data-gr]').forEach(b => (b.onclick = () => { sfx.tap(); const k = g.seed + ':' + b.dataset.gr; gouRo = gouRo === k ? null : k; document.querySelectorAll('[data-gr]').forEach(x => { const o = gouRateOpen(g, x.dataset.gr); x.classList.toggle('on', o); x.setAttribute('aria-expanded', o); x.nextElementSibling.hidden = !o; }); if (gouRo) b.nextElementSibling.scrollIntoView({ block: 'nearest' }); }));
+    const all = document.querySelectorAll('[data-gr]'), show = () => all.forEach(x => { const o = gouRateOpen(g, x.dataset.gr); x.classList.toggle('on', o); x.setAttribute('aria-expanded', o); x.nextElementSibling.hidden = !o; });
+    show(); // 打开谁不写进 html：不然点一下，下一次更新就整张卡重画、又淡进来一次
+    all.forEach(b => (b.onclick = () => { sfx.tap(); const k = g.seed + ':' + b.dataset.gr; gouRo = gouRo === k ? null : k; show(); if (gouRo) b.nextElementSibling.scrollIntoView({ block: 'nearest' }); }));
   }
   // 自己的手机记自己这一场，一场一次（服务器也按 key 只算一次）。等 2 秒：要是「整场完」没存成功、被别人的盖掉，就不记
   function gouRateSave(V) {
