@@ -574,10 +574,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const ps = G.ids.filter(id => gouIn(G, id)).map(gouOf).filter(p => p && !p.out);
     return ps.length ? [ps.reduce((s, p) => s + p.x, 0) / ps.length, ps.reduce((s, p) => s + p.y, 0) / ps.length] : [GOU.W / 2, GOU.H / 2];
   }
-  function gouSwipe(cv, s) { // 手指在空的地方滑 = 看别处；放手镜头自己回来（倒下 / 看别人打的时候留在那里）
+  function gouSwipe(cv, s) { // 手指在空的地方滑 = 看别处：手指往哪边，画面就去看哪边（2026-12-24 他说的，不是拖地图）；放手镜头自己回来（倒下 / 看别人打的时候留在那里）
     s.panId = null; const G0 = gouG(); cv.style.touchAction = G0 && G0.ph === 'play' ? 'none' : ''; // 不然手机会当成滑网页
     cv.onpointerdown = e => { if (s.panId != null || (e.target !== cv && e.target.tagName !== 'CANVAS')) return; const G = gouG(); if (!G || G.ph !== 'play') return; s.panId = e.pointerId; s.panX = e.clientX; s.panY = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} };
-    cv.onpointermove = e => { if (s.panId !== e.pointerId) return; const k = 1.25 / (s.pxu || 0.4), d = gouW2(e.clientX - s.panX, e.clientY - s.panY), p = s.pan; s.panX = e.clientX; s.panY = e.clientY; p.x = clamp(p.x - d.x * k, -GOU_PAN, GOU_PAN); p.y = clamp(p.y - d.y * k, -GOU_PAN, GOU_PAN); };
+    cv.onpointermove = e => { if (s.panId !== e.pointerId) return; const k = 1.25 / (s.pxu || 0.4), d = gouW2(e.clientX - s.panX, e.clientY - s.panY), p = s.pan; s.panX = e.clientX; s.panY = e.clientY; p.x = clamp(p.x + d.x * k, -GOU_PAN, GOU_PAN); p.y = clamp(p.y + d.y * k, -GOU_PAN, GOU_PAN); };
     cv.onpointerup = cv.onpointercancel = e => { if (s.panId === e.pointerId) s.panId = null; };
   }
   const GOU_PAN = 650; // 最多滑出去多远（场地 1400×1100）
