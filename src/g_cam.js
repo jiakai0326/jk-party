@@ -212,23 +212,51 @@
   // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上
+  const GFX = { rs: [], run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；t = 现在这一格；fast = 荧幕是不是 100 格以上
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
+  // ── 🥱 被盖住就少画（所有游戏共用，2D 也算，2026-12-24）──
+  // 成绩卡、菜单、换人物盖着游戏的时候，下面以前照样一秒画 60 格（卡片还要每格重新模糊一次）：大家看成绩看多久，手机就白烫多久。
+  // COV.k：0 看得到，照常 / 1 菜单盖在还在玩的游戏上 / 2 全屏的卡片盖着，可是这一局还在跑（别人还在玩、下一局快开始）/ 3 打完了，全屏成绩卡 / 4 打完了，小张的卡，看得到后面
+  // 还在跑的（1、2）：游戏自己的计算照 30 格走（房主的手机还要帮大家算），只是 3D 少画。打完的（3）：整个循环一秒醒 4 次。卡片一收起来 gfxWake 马上叫醒，不会等。
+  const COV = { k: 0, at: -1e9, el: null, solid: 0, t0: 0, run: 0, tag: 0, own: new WeakSet(), nap: new Map() }, COV_W = [0, 29, 29, 240, 29], COV_D = [0, 120, 500, 1000, 0]; // W = 循环最少隔几毫秒；D = 3D 最少隔几毫秒画一次
+  const COV_END = new Set(['over', 'done', 'end']);
+  function gfxCover(t) { // 一秒最多看 10 次
+    if (t >= COV.at && t - COV.at < 100) return COV.k; COV.at = t; let k = 0;
+    if (S && S.phase === 'play') {
+      const e = document.querySelector('#app .endcard, #app .bw-card, #app .bnd-card, #app .mvr-end'); if (e !== COV.el) { COV.el = e; COV.solid = 0; COV.t0 = t; }
+      if (e && !COV.solid && +getComputedStyle(e).opacity > 0.97) COV.solid = 1; // 卡片还没浮出来（最后一击、领奖台）：照常画
+      const over = COV_END.has(S.g && S.g.ph) || !!(S.res && S.res.game === S.game && S.res.gid === S.gid);
+      if (e && COV.solid) k = e.matches('.bnd-card, .mvr-end') ? (t - COV.t0 > 6000 ? 4 : 0) : over ? 3 : 2;
+      if (k < 2 && document.querySelector('.chx-pk')) k = 2; else if (!k && ov.firstElementChild) k = 1;
+    } else COV.el = null;
+    return (COV.k = k);
+  }
+  function gfxWake() { // 画面换了：马上重新看一次；睡着的循环叫醒
+    COV.at = -1e9; if (!COV.nap.size || gfxCover(performance.now()) === 3) return; const l = [...COV.nap.values()]; COV.nap.clear(); for (const f of l) f();
+  }
+  function gfxHide(r) { // 这一格 3D 要不要跳过（留着上一张）。同一格画几次的（天空一次、人一次）要一起画或一起跳过
+    const g = COV_D[COV.k]; if (!g || r.domElement.closest('.chx-pk')) { r.jkD = 0; return false; } if (r.jkF === GFX.t) return r.jkH;
+    const c = r.domElement, z = c.width + 'x' + c.height, n = performance.now(); r.jkF = GFX.t; r.jkH = r.jkZ === z && n - r.jkD < g && r.jkD > 0; if (!r.jkH) { r.jkD = n; r.jkZ = z; } return r.jkH; // 转了横竖（大小变了）画布会空白：马上补一张
+  }
   function gfxRaf() { // 30 格 / 60 格：整个画面（3D、上面那层字、游戏自己的计算）一起隔一格才跑。只少画 3D 的话，上面的名字和血条会抖
-    if (GFX.raf || !window.requestAnimationFrame) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
-    const wait = () => (gfxHalf() ? 29 : GFX.fast > 40 ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
-    window.requestAnimationFrame = cb => {
-      if (!GFX.rs.length || !gfxOn()) return raf(cb);
-      const id = -(++seq), go = t => {
+    if (!window.requestAnimationFrame || window.requestAnimationFrame === GFX.wrap) return; const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), map = new Map(); let seq = 0; GFX.raf = raf;
+    const hot = () => GFX.rs.length > 0 && gfxOn(), wait = () => (gfxHalf() ? 29 : GFX.fast > 40 && hot() ? 10.5 : 0); // 上次画完要过几毫秒才画下一格（0 = 每格都画）
+    GFX.wrap = window.requestAnimationFrame = cb => {
+      if (!hot() && !(S && S.phase === 'play')) return raf(cb);
+      if (COV.tag) COV.own.add(cb); const id = -(++seq), own = COV.own.has(cb) || cb.name === 'chxBudTick', go = t => { // own = 盖在上面的那张自己的动画（换人物、头像）：不慢下来
         if (t !== GFX.last) { const d = t - GFX.last; GFX.last = t; GFX.fast = d > 0 && d < 10.5 ? Math.min(60, GFX.fast + 1) : Math.max(0, GFX.fast - 2); }
-        const d = t - GFX.run; if (d === 0 || d >= wait() || d < 0) { GFX.run = t; map.delete(id); cb(t); } else { GFX.skip++; map.set(id, raf(go)); }
+        const k = own ? 0 : gfxCover(t), w = Math.max(wait(), COV_W[k]), d = t - (k ? COV.run : GFX.run);
+        if (d === 0 || d >= w || d < 0) { if (k) COV.run = t; else GFX.run = t; GFX.t = t; map.delete(id); cb(t); return; }
+        GFX.skip++; if (w < 200) { map.set(id, raf(go)); return; }
+        const up = () => { clearTimeout(n); COV.nap.delete(id); map.set(id, raf(go)); }, n = setTimeout(up, Math.max(0, w - d - 12)); COV.nap.set(id, up); map.set(id, -n); // 真的睡，不是每格醒来看一下
       };
       map.set(id, raf(go)); return id;
     };
-    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (n != null) caf(n); } else caf(id); };
+    window.cancelAnimationFrame = id => { if (id < 0) { const n = map.get(id); map.delete(id); if (COV.nap.delete(id)) clearTimeout(-n); else if (n != null) caf(n); } else caf(id); };
   }
+  gfxRaf();
   function gfxTick(r) { // 主画面每画一格叫一次
     const now = performance.now(), dt = (now - r.jkT) / 1000; if (dt < 0.004) return; r.jkT = now; // 同一格画几次只算一次
     if (r.jkSelf || !gfxOn() || r !== GFX.rs[GFX.rs.length - 1] || typeof wkAuto !== 'function') return;
@@ -250,7 +278,7 @@
         const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (!me.getRenderTarget()) gfxTick(me); return draw.call(me, sc, ca); };
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
         this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
         GFX.rs.push(this);
