@@ -55,8 +55,8 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
       x('gouAimStart')('test', null, 'h'); g.aim.a = 0; g.aim.drag = 1; x('gouFire')(); let n = 0, hp0 = A.hp; while (!(g.stop > 0) && n++ < 90) window.__step(1);
       out.catchStop = g.stop; out.catchSpark = g.fx.filter(e => e.k === 'spark' && e.big).length; out.catchSnd = (snd.gCatch || []).slice(); out.throwSnd = (snd.gThrow || []).slice(); out.hk = g.hooks[0] && { st: g.hooks[0].st, ct: g.hooks[0].ct > 0, tgt: g.hooks[0].tgt === ids[0] }; out.dmg = hp0 - A.hp; out.stun = +A.stun.toFixed(2);
       // 2) 停格的时候：我的位置照送、另一只电脑照动（它不关这一下的事）
-      let bx = B.x; const hold = window.__hold; window.__hold = () => { hold(); B.tgt = window.__party.me.id; B.think = 99; };
-      const m0 = g.me.sent, b0 = B.sent; let fr = 0; while (g.stop > 0 && fr++ < 12) window.__step(1); out.stopFrames = fr; out.meSent = g.me.sent > m0; out.botSent = B.sent > b0; out.botMoved = Math.abs(B.x - bx) > 1; out.aHeld = Math.abs(A.x - 650) < 1; window.__hold = hold;
+      let bx = B.x; const ax = A.x; const hold = window.__hold; window.__hold = () => { hold(); B.tgt = window.__party.me.id; B.think = 99; };
+      const m0 = g.me.sent, b0 = B.sent; let fr = 0; while (g.stop > 0 && fr++ < 12) window.__step(1); out.stopFrames = fr; out.meSent = g.me.sent > m0; out.botSent = B.sent > b0; out.botMoved = Math.abs(B.x - bx) > 1; out.aHeld = Math.abs(A.x - ax) < 1; window.__hold = hold;
       // 3) 拉到面前：到了有一圈灰、落地声
       n = 0; while (A.pull && n++ < 90) window.__step(1); out.arrive = Math.round(Math.hypot(A.x - g.me.x, A.y - g.me.y)); out.land = (snd.gLand || []).length; out.dust = g.fx.some(e => e.k === 'ring');
       // 4) 打晕的人 = 连招
@@ -68,7 +68,7 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
       // 7) 两只电脑互打（我在旁边看）：我不停格，只有小声
       place(); snd.gCatch = []; snd.gPunch = []; g.me.x = 700; g.me.y = 700; A.x = 500; A.y = 900; B.x = 900; B.y = 900; g.cam = null; window.__step(20); g.fx.length = 0; x('gouShoot')(A, ids[0], 0); n = 0; let st = 0; while (!B.pull && n++ < 90) { window.__step(1); st = Math.max(st, g.stop); } out.by = { stop: st, snd: snd.gCatch.slice(), spark: g.fx.filter(e => e.k === 'spark').length, pulled: !!B.pull }; window.__step(40);
       // 8) 我把 B 打倒（不是最后一个）：讯息带着是谁打的
-      place(); A.x = 1200; A.y = 200; B.x = 350; B.y = 950; B.hp = 5; g.fx.length = 0; g.hitQ = 1; window.__step(9); out.ko = { stop: g.stop, out: !!B.out, spark: g.fx.filter(e => e.k === 'spark' && e.big).length, ring: g.fx.some(e => e.k === 'ko') };
+      place(); A.x = 1200; A.y = 200; B.x = 350; B.y = 950; B.hp = 5; g.fx.length = 0; g.hitQ = 1; n = 0; while (!B.out && n++ < 30) window.__step(1); out.ko = { stop: g.stop, out: !!B.out, spark: g.fx.filter(e => e.k === 'spark' && e.big).length, ring: g.fx.some(e => e.k === 'ko') };
       return out; });
     say('勾到：只扣原本的 35、晕的时间照旧', r.dmg === 35 && r.stun > 1.2 && r.stun <= 2.2, JSON.stringify([r.dmg, r.stun]));
     say('勾到那一格：停格 0.09 秒、大火花、扣住声（全音量）、绳子记下扣住的时间', Math.abs(r.catchStop - 0.09) < 0.02 && r.catchSpark >= 1 && r.catchSnd.length === 1 && r.catchSnd[0] === 1 && r.throwSnd.length === 1 && r.hk && r.hk.ct && r.hk.tgt && r.hk.st === 'back', JSON.stringify([r.catchStop, r.catchSpark, r.catchSnd, r.throwSnd, r.hk]));
