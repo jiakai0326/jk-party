@@ -502,7 +502,7 @@
   // ── 彩蛋：不影响输赢、不送讯息（每支手机自己算）──
   const katMySay = (M, s, x, y, z, ms) => { if (M.pop.length > 3) M.pop.shift(); M.pop.push({ s, x, y, z, t: performance.now(), ms: ms || 1500 }); };
   function katMyTick(G, el, foc) {
-    const r3 = kat.r3, M = r3.my, T = kat.T, now = performance.now(), me_ = kat.me; if (M.warm && !--M.warm) M.rain.visible = M.umb.visible = false; { const f = foc.cut >= 0 ? 0.4 : (((foc.pr / T.N) % 1) + 1) % 1, on = f > 0.7 || f < 0.2; for (const m of M.near2) m.visible = on; } if (el < 0) return; // 老街的小东西：到老街附近才画
+    const r3 = kat.r3, M = r3.my, T = kat.T, now = performance.now(), me_ = kat.me; if (M.warm && !--M.warm) M.rain.visible = M.umb.visible = false; { const f = foc.tot == null ? 0 : (((foc.tot / T.N) % 1) + 1) % 1, on = f > 0.7 || f < 0.2; for (const m of M.near2) m.visible = on; } if (el < 0) return; // 老街的小东西：到老街附近才画
     // 🐱 有车经过茶室：猫跳起来
     if (M.catT) { const t = (now - M.catT) / 650, c = M.cat; if (t >= 1) { M.catT = 0; c.position.y = 0.95; } else c.position.y = 0.95 + Math.sin(t * Math.PI) * 2.2; c.updateMatrix(); }
     else if (now - (M.catL || 0) > 5000 && Math.hypot(foc.x - M.cp[0], foc.z - M.cp[1]) < 17) { M.catT = M.catL = now; katMySay(M, '喵！', M.cp[0], 3.4, M.cp[1]); if (foc === me_) sfx.pop(); }
