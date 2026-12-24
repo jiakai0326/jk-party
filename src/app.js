@@ -283,7 +283,7 @@
     history.replaceState(null, '', location.pathname + '?room=' + c);
     netMsg = '';
     applyState(data.state, data.ver);
-    await loadRows();
+    await loadRows(); seenAt = Date.now();
     subscribe();
     if (role === 'host') syncPlayers();
   }
@@ -293,18 +293,30 @@
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
     if (data && c === code) rows = data;
   }
+  // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
+  let seenAt = 0;
+  const rowGone = () => rows.length > 0 && !rows.some(r => r.pid === me.id);
+  async function checkRow() {
+    if (!rowGone()) { seenAt = Date.now(); return true; } // 名单上有我才算「看到过」，两次检查同时跑也不会误会
+    // 房主自己，或者在大厅锁屏太久被自动收走的人：补报名就好，不用赶回首页
+    if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000)) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
+    store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
+  }
   async function refresh() {
     if (!code) return;
     const c = code;
-    const { data } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
-    if (code !== c) return;
+    const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
+    if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
     if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
     if (data.ver !== ver && !busy) applyState(data.state, data.ver);
     await loadRows();
+    if (code !== c) return;
+    if (!(await checkRow()) || code !== c) return;
     if (role === 'host') syncPlayers(); else render();
   }
 
   function subscribe() {
+    const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
@@ -315,14 +327,17 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ndg_players', filter: 'code=eq.' + code }, async () => {
         await loadRows();
+        if (!here()) return;
+        if (rowGone()) setTimeout(refresh, 700); // 等一下再问：可能是整间房刚好在关
         if (role === 'host') syncPlayers(); else render();
       })
       .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
+        if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(micMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { netMsg = '网络不稳，重连中…'; render(); }
       });
