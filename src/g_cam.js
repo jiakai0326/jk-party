@@ -212,7 +212,7 @@
   // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来；2D 的游戏也一样）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], fresh: [], in: 0, run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上；fresh = 刚放进画面的东西；in = 现在在一格的循环里
+  const GFX = { rs: [], fresh: [], pool: {}, made: 0, in: 0, run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；fast = 荧幕是不是 100 格以上；fresh = 刚放进画面的东西；in = 现在在一格的循环里
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
@@ -249,7 +249,7 @@
     const up = () => { const t = performance.now(); while (tx.length) { const x = tx.pop(); try { if (x.isTexture) r.initTexture(x); else { x.getUniforms(); x.getAttributes(); } } catch {} if (performance.now() - t > 6) break; } return !tx.length; }; // 图片、画法的资料分几格做，一格最多 6 毫秒
     const sky = b => { if (!b || !b.isTexture || b.isCubeTexture) return null; const T = THREE, q = T.ShaderLib.background, m = new T.ShaderMaterial({ name: 'BackgroundMaterial', uniforms: T.UniformsUtils.clone(q.uniforms), vertexShader: q.vertexShader, fragmentShader: q.fragmentShader, side: T.FrontSide, depthTest: false, depthWrite: false, fog: false }); m.map = b; return new T.Mesh(new T.PlaneGeometry(2, 2), m); }; // 背景是图片：three 自己画背景的那一种也先编译
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
-    return (sc, ca) => { // true = 这一格先不画
+    const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
       if (st === 0) { st = 1; t0 = now; F.length = 0; sc.traverse(mark); const bg = sky(sc.background); mats = [...r.compile({ traverse: f => { sc.traverse(f); if (bg) f(bg); }, traverseVisible() {} }, ca, sc)]; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); }
       if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 2; mats = tx = null; }
@@ -261,6 +261,8 @@
       for (let i = hold.length - 1; i >= 0; i--) { const h = hold[i]; if (now - h.t < 500) { if (h.f && now > h.t && past(h.f)) h.f = null; if (now === h.t || h.f || !ready(h.M)) continue; } for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.splice(i, 1); }
       return false;
     };
+    go.reset = () => { for (const h of hold) for (const [k, m] of h.ks) if (!k.layers.mask) k.layers.mask = m; hold.length = 0; st = 0; ask = 0; mats = tx = fl = null; };
+    return go;
   }
   // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
   // 所以在这里（所有 3D 游戏都从 cmLoad3 进来）一次改好：dispose() = 原本的 + 共用的东西忘掉这个 renderer + 真的放掉画面。只做一次，游戏自己不用管。
@@ -272,24 +274,63 @@
       return add.call(this, t, f);
     };
     const put = T.Object3D.prototype.add; T.Object3D.prototype.add = function (...a) { if (GFX.rs.length) { for (const o of a) if (o && o.isObject3D) GFX.fresh.push(o); if (GFX.fresh.length > 6000) GFX.fresh.splice(0, 3000); } return put.apply(this, a); };
-    T.WebGLRenderer = class extends R0 {
-      constructor(o) {
-        super(o); const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1;
-        for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(this, a); } finally { cur = p; } }; }
+    // ── ♻️ 一个 renderer 用到底（2026-12-25）── 每个游戏自己开一份 WebGL 画面再丢掉：开一份要停 0.1～0.3 秒，画法每次重编，iPhone 开开关关多了还会把画面弄丢。
+    // 现在：同一种（有 / 没有抗锯齿）只开一份，游戏 dispose() = 还回来：这局放进显卡的模型和图片全部删掉、设定回到新的一样、canvas 拿出页面缩成 1×1；编译好的画法留着，再玩同一个游戏不用重编。
+    // 游戏不用改：new THREE.WebGLRenderer() 拿到的是「这一局的借用证」（Proxy），还了以后旧的证再叫 render 也不会画到下一个游戏。自己给 canvas 的（选角色的小窗）照旧：用完真的放掉。
+    // 关掉：window.__gfxPool = 0（或 localStorage jk-nopool = 1）→ 跟以前一样每局一份、用完放掉。
+    const poolOn = () => { if (window.__gfxPool != null) return !!window.__gfxPool; try { return localStorage.getItem('jk-nopool') !== '1'; } catch { return true; } };
+    const poolKey = o => { for (const k in o) if (k !== 'antialias' && k !== 'powerPreference') return null; return poolOn() ? (o.antialias ? 'a' : 'n') : null; };
+    const Raw = class extends R0 {
+      constructor(o, pk) {
+        super(o); GFX.made++; const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio, cv = this.domElement, EV = []; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1, tok = null;
+        for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(me, a); } finally { cur = p; } }; }
         const draw = this.render, warm = gfxWarm(this), fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         if (!window.__jkTest || window.__gfxOn) this.debug.checkShaderErrors = false; // 上线时不问「有没有编译错」：问一次就要停下来等
-        this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (!me.getRenderTarget()) { gfxTick(me); if (GFX.in && warm(sc, ca)) return; } return draw.call(me, sc, ca); };
-        this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
-        this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
-        GFX.rs.push(this);
+        const begin = () => { me.jkT = 0; me.jkSelf = 0; me.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; }; begin(); this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
+        this.render = function (sc, ca) { if (off) return; if (!me.getRenderTarget()) { gfxTick(me); if (GFX.in && warm(sc, ca)) return; } return draw.call(me, sc, ca); };
+        const out = () => { const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; };
+        const kill = () => { if (lost) return; out(); try { drop.call(me); } catch {} for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; lost = 1; off = 1; try { lose.call(me); } catch {} if (pk && GFX.pool[pk] === me) GFX.pool[pk] = null; };
+        if (!pk) { // 不共用的：跟以前一样，用完真的放掉
+          this.forceContextLoss = () => kill(); this.dispose = () => kill(); GFX.rs.push(this); return;
+        }
+        if (cv.addEventListener) { const ael = cv.addEventListener.bind(cv); cv.addEventListener = (t, f, q) => { EV.push([t, f, q]); return ael(t, f, q); }; } // 游戏挂在 canvas 上的监听：还的时候拆掉
+        const back = () => { // 还：这一局放进显卡的东西全部删掉（画法留着），设定回到新的
+          out(); if (tok) tok.on = 0; tok = null; off = 1; me.jkBusy = 0; warm.reset();
+          try { me.setAnimationLoop(null); me.setRenderTarget(null); } catch {}
+          const keep = []; for (const [w, f] of L) { const q = w.deref(); if (!q) continue; if (q.isMaterial) { if (q.hasEventListener('dispose', f)) keep.push([w, f]); continue; } try { if (q.hasEventListener('dispose', f)) f({ target: q }); } catch {} } L.length = 0; for (const q of keep) L.push(q); L.lim = Math.max(500, keep.length * 2);
+          for (const [t, f, q] of EV) try { cv.removeEventListener(t, f, q); } catch {} EV.length = 0;
+          try { cv.remove(); for (const at of [...cv.attributes]) if (at.name !== 'width' && at.name !== 'height') cv.removeAttribute(at.name); cv.style.display = 'block'; for (const k of ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'ontouchstart', 'ontouchmove', 'ontouchend', 'onmousedown', 'onmousemove', 'onmouseup', 'onwheel', 'oncontextmenu']) cv[k] = null; } catch {}
+          try { const P = T.PCFShadowMap; Object.assign(me.shadowMap, { enabled: false, autoUpdate: true, needsUpdate: false, type: P }); Object.assign(me, { autoClear: true, autoClearColor: true, autoClearDepth: true, autoClearStencil: true, sortObjects: true, clippingPlanes: [], localClippingEnabled: false, outputColorSpace: T.SRGBColorSpace, toneMapping: T.NoToneMapping, toneMappingExposure: 1 }); me.info.autoReset = true; me.info.reset();
+            me.setScissorTest(false); me.setClearColor(0x000000, 1); want = 1; gov = 9; pr = 1; spr.call(me, 1); me.setSize(1, 1, false); me.resetState(); } catch {} // 1×1：不占显存
+          if (me.info.programs && me.info.programs.length > 160) kill(); // 画法越积越多（不该发生）：整份放掉，下次开新的
+        };
+        this.jkBusy = 0; this.jkKill = kill; this.jkBack = back; this.forceContextLoss = () => {}; this.dispose = back;
+        this.jkTake = () => { // 借：给这一局一张新的证
+          off = 0; me.jkBusy = 1; begin(); const t = tok = { on: 1 }; let stub = null; GFX.rs.push(me);
+          return new Proxy(me, {
+            get(o, k) { const v = o[k]; if (t.on) return v; if (k === 'domElement') return stub || (stub = document.createElement('canvas')); return typeof v !== 'function' || k === 'getContext' ? v : k === 'getPixelRatio' ? () => 1 : () => {}; }, // 还了以后：什么都不做
+            set(o, k, v) { if (t.on) o[k] = v; return true; },
+          });
+        };
+        cv.addEventListener('webglcontextlost', () => { if (!me.jkBusy) kill(); }); EV.length = 0; // 闲着的时候画面被手机收走：下次开新的
+        off = 1;
       }
     };
+    const make = o => {
+      const k = poolKey(o); if (!k) return new Raw(o, null);
+      let r = GFX.pool[k]; if (r && !r.jkBusy && r.getContext().isContextLost()) { r.jkKill(); r = null; }
+      if (r && r.jkBusy) return new Raw(o, null); // 同时要两份（很少）：第二份照旧，用完放掉
+      if (!r) { r = GFX.pool[k] = new Raw({ antialias: !!o.antialias, powerPreference: 'high-performance' }, k); }
+      return r.jkTake();
+    };
+    T.WebGLRenderer = function (o) { return make(o || {}); }; T.WebGLRenderer.prototype = Raw.prototype;
+    GFX.pre = aa => { try { const k = poolKey({ antialias: !!aa }); if (k && !GFX.pool[k]) { const r = GFX.pool[k] = new Raw({ antialias: !!aa, powerPreference: 'high-performance' }, k); r.jkBack(); } } catch {} }; // 大厅里先开好（画面不动的时候）
     return true;
   }
   const GFX_3D = new Set(['cam', 'hao', 'bow', 'hook', 'snipe', 'horde', 'kart', 'rush', 'hide', 'movers']); // 房主一选到这些游戏，每台手机在大厅就先把 3D 工具载好、跑好：开始那一下不用等
-  function cmPre(k) { if (GFX_3D.has(k) && !cm3Load && !window.THREE && !window.__jkTest) setTimeout(cmLoad3, 600); }
+  const GFX_AA = k => (k === 'hook' ? (typeof skAA === 'function' && skAA()) : k === 'cam' || k === 'hao' || k === 'bow' || k === 'movers' || k === 'hide'); // 哪些游戏要抗锯齿（跟各游戏 new WebGLRenderer 写的一样；写错只是少了预先开好，不会坏）
+  function cmPre(k) { if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().then(ok => { if (ok && GFX.pre && S && S.phase !== 'play') GFX.pre(GFX_AA(k)); }), 600); }
   function cmLoad3() {
     if (window.THREE) return Promise.resolve(cm3Free());
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
