@@ -95,7 +95,7 @@
 
   // ───────── 首页 ─────────
   function home(err = '') {
-    leaveRoom(true);
+    joinN++; leaveRoom(true);
     app.className = ''; invalidate(); ov.innerHTML = '';
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const last = store.get('pg.lastRoom', null);
@@ -250,42 +250,61 @@
   }
   function loading(msg) { V = null; netMsg = msg; render(); }
 
+  // 进房间 / 开房间：网络一下子不通不要马上放弃（以前失败一次就回首页，还给一行英文）。安静地再试几次，画面写清楚在做什么。
+  // joinN：每按一次进房间 / 回首页就 +1；旧的那一次看到号码变了就自己停（连按两下不会进两次、不会连两条线）。
+  let joinN = 0;
+  const JOIN_WAIT = [0, 700, 1500, 3000];
+  const NET_SORRY = '连不到服务器。看一下网络（Wi-Fi / 流量），再按一次';
+  async function netTry(make, what, my) { // make() 做一次请求；只有「网络问题」才再试，服务器讲不可以的不再试。回 { stop } = 这一次已经被取消
+    let r;
+    for (let i = 0; i < JOIN_WAIT.length; i++) {
+      if (i) { loading(`${what}… 网络不太好，再试一次（${i}/${JOIN_WAIT.length - 1}）`); await new Promise(z => setTimeout(z, JOIN_WAIT[i])); if (my !== joinN) return { stop: true }; }
+      r = await netRace(make()); if (my !== joinN) return { stop: true };
+      r.tries = i; if (!netErr(r.error)) return r;
+    }
+    return r;
+  }
   async function createRoom() {
     if (!sb) return home('联机工具载入失败');
-    loading('正在开房间…');
+    const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
       const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null };
-      const { error } = await sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 });
-      if (!error) { await joinRoom(c); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
-      if (error.code !== '23505') return home('开房间失败：' + error.message);
+      const r = await netTry(() => sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 }), '正在开房间', my); if (r.stop) return;
+      let error = r.error;
+      if (error && error.code === '23505' && r.tries) { // 再试的时候说「已经有了」：多半是第一次其实开成功、只是回条丢了 → 是我开的就直接进去，不要再开第二间
+        const q = await netRace(sb.from('ndg_rooms').select('state').eq('code', c).maybeSingle()); if (my !== joinN) return;
+        if (q.data && q.data.state && q.data.state.hostId === me.id && q.data.state.players.length === 1) error = null;
+      }
+      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
+      if (error.code !== '23505') return home(netErr(error) ? NET_SORRY : '开房间失败：' + error.message);
     }
     home('开房间失败，再试一次');
   }
 
-  async function joinRoom(c) {
+  async function joinRoom(c, keep) {
     if (!sb) return home('联机工具载入失败');
-    loading('进入房间 ' + c + '…');
-    const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
-    if (error) return home('连不到服务器：' + error.message);
+    const my = keep || ++joinN; loading('进入房间 ' + c + '…');
+    const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
+    if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
     if (c === HALL && (!data || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
       const st = { v: VER, code: HALL, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, wins: {}, last: null };
-      const r = data ? await sb.from('ndg_rooms').update({ state: st, ver: (data.ver || 0) + 1 }).eq('code', HALL) : await sb.from('ndg_rooms').insert({ code: HALL, state: st, ver: 1 });
-      if (r.error && r.error.code !== '23505') return home('开大厅失败：' + r.error.message);
-      return joinRoom(HALL);
+      const r = await netTry(() => (data ? sb.from('ndg_rooms').update({ state: st, ver: (data.ver || 0) + 1 }).eq('code', HALL) : sb.from('ndg_rooms').insert({ code: HALL, state: st, ver: 1 })), '进入大厅', my); if (r.stop) return;
+      if (r.error && r.error.code !== '23505') return home(netErr(r.error) ? NET_SORRY : '开大厅失败：' + r.error.message);
+      return joinRoom(HALL, my);
     }
     if (!data) { store.del('pg.lastRoom'); return home('找不到房间 ' + c + '，房间码对吗？'); }
     if (data.state.v !== VER) { store.del('pg.lastRoom'); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
     if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
-    const { error: e2 } = await sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name });
-    if (e2) return home('加入失败：' + e2.message);
+    const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
+    if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
     code = c;
     store.set('pg.lastRoom', c);
     history.replaceState(null, '', location.pathname + '?room=' + c);
     netMsg = '';
     applyState(data.state, data.ver);
-    await loadRows(); seenAt = Date.now();
+    await loadRows(); seenAt = Date.now(); if (my !== joinN || code !== c) return; // 等名单的时候又按了别的：这一次不要再连线
     subscribe();
     if (role === 'host') syncPlayers();
   }
