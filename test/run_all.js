@@ -54,9 +54,9 @@ function pump() {
   while (waiting.length) {
     if (stopped) { waiting.shift().send({ done: 1 }); continue; }
     if (alone) break; // a rerun is going: everybody else waits
-    if (rerunQ.length) { if (busy.size) break; const j = rerunQ.shift(), w = waiting.shift(); alone = j; busy.set(j.id, j); say('RERUN ' + j.spec + ' alone (try 2 of 2) ...'); w.send({ ...pub(j), fresh: 1 }); continue; }
+    if (rerunQ.length) { if (busy.size) break; const j = rerunQ.shift(), w = waiting.shift(); alone = j; j.lane = w.lane; busy.set(j.id, j); say('RERUN ' + j.spec + ' alone (try 2 of 2) ...'); w.send({ ...pub(j), fresh: 1 }); continue; }
     if (!queue.length) { if (busy.size) break; waiting.shift().send({ done: 1 }); continue; } // a running test may still fail and need a rerun: wait for it
-    const j = queue.shift(), w = waiting.shift(); busy.set(j.id, j); w.send(pub(j));
+    const j = queue.shift(), w = waiting.shift(); j.lane = w.lane; busy.set(j.id, j); w.send(pub(j));
   }
 }
 function onResult(b) {
@@ -72,7 +72,7 @@ function onResult(b) {
 }
 const srv = http.createServer((req, res) => { const u = new URL(req.url, 'http://x'); let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
   const send = o => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-  if (u.pathname === '/next') { waiting.push({ send }); return pump(); }
+  if (u.pathname === '/next') { const lane = u.searchParams.get('lane'); waiting.push({ lane, send }); return pump(); }
   if (u.pathname === '/result') { send({}); return onResult(JSON.parse(body)); }
   send({}); }); });
 srv.listen(0, '127.0.0.1', () => {
@@ -82,7 +82,9 @@ srv.listen(0, '127.0.0.1', () => {
   const killAll = () => { for (const k of kids) { if (k.exitCode != null) continue; if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(k.pid), '/T', '/F'], { stdio: 'ignore' }); else { try { k.kill('SIGTERM'); } catch {} } } };
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { say('run_all: stopped by signal'); killAll(); process.exit(130); });
   for (let i = 1; i <= n; i++) { const lane = [path.join(__dirname, 'lane.js'), url, String(i)], k = spawn(process.execPath, slot ? [slot, process.execPath, ...lane] : lane, { cwd: ROOT, stdio: 'inherit' }); kids.push(k);
-    k.on('exit', code => { finishedLanes++; if (code && !stopped) say('run_all: lane ' + i + ' ended with code ' + code); if (finishedLanes === n) finish(); }); }
+    k.on('exit', code => { finishedLanes++; if (code && !stopped) say('run_all: lane ' + i + ' ended with code ' + code);
+      for (const j of [...busy.values()]) if (j.lane === String(i)) { try { fs.appendFileSync(logOf(j), '\nFAIL run_all: the lane died while this test ran\n'); } catch {} onResult({ id: j.id, lane: i, code: 1, secs: 0, timedOut: false }); } // its test counts as failed
+      if (finishedLanes === n) finish(); else pump(); }); }
   function finish() {
     const pass = jobs.filter(j => j.state === 'pass'), re = jobs.filter(j => j.state === 'rerun'), fail = jobs.filter(j => j.state === 'fail'), notRun = jobs.filter(j => !j.state);
     say('');
