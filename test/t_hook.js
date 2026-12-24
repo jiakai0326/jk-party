@@ -14,6 +14,7 @@ const hudHit = c => X(c, () => { // 按钮有没有盖住画在画布上的 HUD�
   const btn = ['#gouJoy', '#gouH', '#gouP', '#gouF', '#gouC'].map(q => [q, document.querySelector(q)]).filter(([, e]) => e && e.offsetParent && getComputedStyle(e).display !== 'none').map(([q, e]) => { const r = e.getBoundingClientRect(); return { n: q, x: r.left, y: r.top, w: r.width, h: r.height }; });
   const box = (g.boxes || []).map(b => ({ ...b, x: b.x + cr.left, y: b.y + cr.top }));
   for (const b of btn) { if (b.x < 0 || b.y < 0 || b.x + b.w > innerWidth + 1 || b.y + b.h > innerHeight + 1) bad.push(b.n + ' off screen'); for (const o of box) if (hit(b, o)) bad.push(b.n + ' covers ' + o.n); for (const o of btn) if (o !== b && o.n > b.n && hit(b, o)) bad.push(b.n + ' on ' + o.n); }
+  { const m = g.me, a = g.P(m.x, m.y, 0), b = g.P(m.x, m.y, g.r3 ? 132 : 198), mine = { x: a.x - 34 + cr.left, y: b.y - 24 + cr.top, w: 68, h: a.y - b.y + 32 }; for (const o of box) if ((o.n === 'tips' || o.n === 'count') && hit(mine, o)) bad.push(o.n + ' covers me'); } // 倒数的时候要看得到自己站哪里
   return { bad, boxes: box.map(b => b.n).join(','), land: window.__party.x('gouLand')(cr.width, cr.height) };
 });
 // 竖屏镜头转 90 度：画面往下 = 地图 +x，所以测试里竖屏往 +x 走按 's'

@@ -665,10 +665,18 @@ button.gou-pn{background:rgba(255,255,255,.14)}
         ctx.font = f(30); ctx.fillStyle = '#ffd43b'; ctx.fillText(G.duel ? `这一局：${gouRwName(G)}` : `第 ${rd - 1} 局：${gouRwName(G)}`, cx, y0 + 40 * k);
         ctx.font = f(22); ctx.fillStyle = '#fff'; ctx.fillText(G.duel ? gouDuelLine(G) : gouScore(G), cx, y0 + 84 * k); ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(`先赢 ${gouWinN(G)} 局的${G.team ? '队' : '人'}赢 · 大家满血重来`, cx, y0 + 120 * k);
       } else {
-        const ny = land ? H * 0.27 : H * 0.36; ctx.font = f(land ? 72 : 84); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; bx.push({ n: 'count', x: cx - 30, y: ny - 34, w: 60, h: 68 }); ctx.strokeText(Math.ceil(-el), cx, ny); ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), cx, ny);
-        ctx.font = `800 ${land ? 12 : 14}px sans-serif`;
         const tips = G.duel ? (rd === 1 ? [G.fin ? '⚔️ 单挑 · 三战两胜' : `⚔️ 单挑赛 · 第 1 轮`, gouLane(G, me.id) >= 0 ? `你的对手：${gouN4(gouLanes(G)[gouLane(G, me.id)].find(o => o !== me.id))}` : gouByes(G).includes(me.id) ? '⏳ 你这轮轮空，直接进下一轮' : '👀 看他们打', '🪝 ⚡ 按住会转方向，放手才出', G.fin ? '没有道具、没有障碍' : '隔壁打不到你，赢了等墙打开'] : [gouDuelLine(G)]) : rd === 1 ? (G.pure ? [`⚔️ 纯对决 · 五局三胜`, G.team ? `你是 ${GOU_TN[G.team[me.id]] || '观众'}，同队打不到` : '最后站着的赢这局', '🪝 ⚡ 按住会转方向，放手才出', '没有道具、没有障碍，只靠走位'] : [`${GM.e} ${GM.n} · 五局三胜`, G.team ? `你是 ${GOU_TN[G.team[me.id]] || '观众'}，同队打不到` : '最后站着的赢这局', '🪝 ⚡ 按住会转方向，放手才出', '🌿 躲草丛敌人看不到你', '边缘的 😋 吞噬 ✨ 净化要用钩子勾']) : [`第 ${rd} 局 · ${gouScore(G)}`];
-        const lh = land ? 18 : 22, ty0 = ny + (land ? 46 : 64); ctx.fillStyle = 'rgba(0,0,0,.55)'; bx.push({ n: 'tips', x: cx - cw / 2, y: ty0 - lh * 0.72, w: cw, h: tips.length * lh + 10 }); ctx.beginPath(); ctx.roundRect(cx - cw / 2, ty0 - lh * 0.72, cw, tips.length * lh + 10, 12); ctx.fill(); ctx.fillStyle = '#fff'; tips.forEach((s, i) => ctx.fillText(s, cx, ty0 + i * lh));
+        const lh = land ? 18 : 22, th = tips.length * lh + 10, td = (land ? 46 : 64) - lh * 0.72; let ny = land ? H * 0.27 : H * 0.36, tc = cx, tw = cw; // 倒数和提示不可以盖住自己：先看自己站在画面哪里，再让开
+        if (iAmIn) {
+          const a = P(m.x, m.y, 0), b = P(m.x, m.y, gou.r3 ? 132 : 198), l = a.x - 38, r = a.x + 38, u = b.y - 28, d = a.y + 14, on = (x, w, y, h) => x - w / 2 < r && x + w / 2 > l && y < d && y + h > u;
+          if (on(tc, tw, ny + td, th) || on(tc, 64, ny - 34, 68)) {
+            if (land) { const wr = Math.min(cw, cR - r - 8), wl = Math.min(cw, l - 8 - cL); if (Math.max(wr, wl) >= 210) { if (wr >= wl) { tw = wr; tc = r + 8 + wr / 2; } else { tw = wl; tc = l - 8 - wl / 2; } } }
+            else if (u - 8 - th - td - 34 >= 118 + Y0) ny = u - 8 - th - td; else if (d + 42 + td + th <= H * 0.7) ny = d + 42;
+          }
+        }
+        ctx.font = f(land ? 72 : 84); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; bx.push({ n: 'count', x: tc - 30, y: ny - 34, w: 60, h: 68 }); ctx.strokeText(Math.ceil(-el), tc, ny); ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), tc, ny);
+        ctx.font = `800 ${land ? 12 : 14}px sans-serif`;
+        const ty0 = ny + (land ? 46 : 64); ctx.fillStyle = 'rgba(0,0,0,.55)'; bx.push({ n: 'tips', x: tc - tw / 2, y: ty0 - lh * 0.72, w: tw, h: th }); ctx.beginPath(); ctx.roundRect(tc - tw / 2, ty0 - lh * 0.72, tw, th, 12); ctx.fill(); ctx.fillStyle = '#fff'; tips.forEach((s, i) => ctx.fillText(s, tc, ty0 + i * lh, tw - 12));
       }
     }
     if (G.ids.includes(me.id) && !iAmIn && G.ph === 'play' && el >= 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2, H * 0.22, cw, 44, 12); ctx.fill(); } else ctx.fillRect(0, H * 0.22, W, 44); ctx.fillStyle = '#fff'; ctx.font = '900 18px sans-serif'; ctx.fillText(!G.duel ? '💀 这局你倒下了，等下一局' : gouByes(G).includes(me.id) ? '⏳ 你轮空，先看他们打' : G.fin && G.pairs[0].includes(me.id) ? '💀 这局你倒下了，等下一局' : '👀 你出局了，看他们打', cx, H * 0.22 + 22); }
