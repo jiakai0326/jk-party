@@ -77,6 +77,13 @@
     cell('pl', 320, 800, 64, 32, (w, h) => { box('#1c1a22', 0, 0, w, h); txt('JKM 8', 32, 17, 17, '#fff', FE, 56); });
     cell('sy', 384, 800, 128, 48, (w, h) => { box('#c5352b', 0, 0, w, h); x.strokeStyle = '#ffe08a'; x.lineWidth = 4; x.strokeRect(4, 4, w - 8, h - 8); txt('SATAY', w / 2, h / 2 + 2, 27, '#fff3c8', FE, w - 20); });
     cell('su', 512, 800, 64, 48, (w, h) => { box('#fff4dc', 0, 0, w, h); box('#2b2438', 6, 6, w - 12, 9); txt('SURAT', w / 2, 32, 15, '#b8302a', FE, w - 8); });
+    // 🏙️ KLCC 地图多用的：双塔的外墙、国旗、商场玻璃、LRT 牌、湖水、拉茶招牌（全部自己画，没有任何公司的标志）
+    cell('qt', 576, 800, 64, 224, (w, h) => { grd(0, 0, w, h, '#ffffff', '#b9c6de'); for (let j = 0; j < 37; j++) { const Y = j * 6 + 2; box('rgba(46,78,150,.62)', 0, Y, w, 2.8); for (let i = 0; i < 8; i++) if (R() < 0.55) box(R() < 0.72 ? 'rgba(255,236,160,.98)' : 'rgba(196,234,255,.98)', i * 8 + 1.2, Y, 5.6, 2.8); } for (let i = 0; i <= 8; i++) box('rgba(255,255,255,.6)', i * 8 - 0.8, 0, 1.6, h); grd(0, 0, w, h * 0.5, 'rgba(255,248,214,.75)', 'rgba(255,248,214,0)'); box('rgba(255,255,255,.92)', 29, 0, 6, h); });
+    cell('qf', 640, 800, 96, 64, (w, h) => { for (let i = 0; i < 14; i++) box(i % 2 ? '#fbfbfb' : '#d2232a', 0, i * h / 14, w, h / 14 + 0.5); box('#1b2a86', 0, 0, 50, h * 8 / 14); x.fillStyle = '#ffd21f'; x.beginPath(); x.arc(19, 18, 12.5, 0, 7); x.fill(); x.fillStyle = '#1b2a86'; x.beginPath(); x.arc(23.5, 18, 10.5, 0, 7); x.fill(); x.fillStyle = '#ffd21f'; x.beginPath(); for (let i = 0; i < 28; i++) { const a = i * 0.2244, q = i % 2 ? 4 : 9.5; x.lineTo(34 + Math.cos(a) * q, 18 + Math.sin(a) * q); } x.fill(); });
+    cell('qg', 736, 800, 128, 64, (w, h) => { grd(0, 0, w, h, '#33509a', '#1d2f62'); for (let j = 0; j < 5; j++) for (let i = 0; i < 16; i++) if (R() < 0.42) box(R() < 0.6 ? 'rgba(255,232,160,.9)' : 'rgba(170,220,255,.8)', i * 8 + 1, j * 8 + 2, 6, 5); for (let i = 0; i <= 16; i++) box('rgba(210,226,255,.35)', i * 8 - 0.6, 0, 1.2, 42); for (let j = 0; j < 6; j++) box('rgba(210,226,255,.35)', 0, j * 8, w, 1.2); grd(0, 42, w, 22, '#ffe6a8', '#f2a850'); for (let i = 0; i < 8; i++) { box('#2a3a6a', i * 16, 42, 2.4, 22); box(['#e2574c', '#3aa6c8', '#f4b942', '#7ac08a'][i % 4], i * 16 + 4, 52, 9, 12); } box('#dfe6f4', 0, 39, w, 3.4); });
+    cell('ql', 864, 800, 64, 64, (w, h) => { box('#1f5fc0', 0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(20, 9, 24, 27, 6); x.fill(); box('#1f5fc0', 23.5, 13, 17, 10); for (const X of [25.5, 38.5]) { x.fillStyle = '#ffd21f'; x.beginPath(); x.arc(X, 29.5, 2.4, 0, 7); x.fill(); } box('#fff', 22, 36, 4, 5); box('#fff', 38, 36, 4, 5); txt('LRT', w / 2, 51, 15, '#fff', FE, 50); });
+    cell('qx', 928, 800, 96, 64, (w, h) => { grd(0, 0, w, h, '#49b4d2', '#2a86bc'); x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const X = R() * w, Y = R() * h, L = 8 + R() * 16; x.strokeStyle = i % 3 ? 'rgba(220,246,255,.42)' : 'rgba(20,70,130,.3)'; x.lineWidth = 1.6 + R() * 1.4; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + L / 2, Y - 3, X + L, Y); x.stroke(); } for (let i = 0; i < 9; i++) { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(R() * w, R() * h, 1.3, 0, 7); x.fill(); } });
+    cell('qs', 640, 864, 128, 48, (w, h) => { box('#1f7a70', 0, 0, w, h); x.strokeStyle = '#ffe9b0'; x.lineWidth = 3.4; x.strokeRect(4, 4, w - 8, h - 8); txt('TEH TARIK', w / 2, h / 2 + 2, 21, '#fff3c8', FE, w - 18); });
     return (MY_CV = cv);
   }
   // 建模器：零件放进来就算好光（太阳 + 天空 + 贴地变暗 + 灯泡），最后照位置切成几块
@@ -214,7 +221,7 @@
     hill(600, 22, 58, '#c9a4b4', '#e8bc9c', 34, 5); 
     const rect = (a, r, w, y0, y1, q, w2 = w) => { const d = w / 2 / r, e = w2 / 2 / r; quad(at(a + d, r, y0, C(q)), at(a - d, r, y0, C(q)), at(a - e, r, y1, C(q)), at(a + e, r, y1, C(q))); }, ta = o.city == null ? 0.35 : o.city, tw = o.tw || 1;
     for (let i = 0; i < 30; i++) { const a = ta + (i - 15) * 0.052 + R() * 0.02, h = 24 + R() * 34 * (1 - Math.abs(i - 15) / 20); rect(a, 590 - (i % 3), 16 + R() * 14, -10, h, i % 2 ? '#b08aa6' : '#a07c9e'); }
-    for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); // 双塔和天桥
+    if (o.kl) { const a = ta + 0.2, q = '#8a6a96'; rect(a, 584, 5, -10, 84, q, 3.4); rect(a, 584, 8, 84, 90, q, 15); rect(a, 584, 15, 90, 96, q, 11); rect(a, 584, 3, 96, 104, q, 1.6); rect(a, 584, 1.2, 104, 124, q, 0.4); rect(a, 583, 13, 89.5, 91.5, '#ffd9a0'); } else {for (const e of [-1, 1]) { const a = ta + e * 0.026, q = '#8a6a96'; let y = -10, w = 20; for (const [h, w2] of [[78, 20], [98, 17], [112, 13], [122, 8.5], [130, 4]]) { rect(a, 584, w2, y, h * tw, q); y = h * tw; } rect(a, 584, 1.6, 130 * tw, 156 * tw, q, 0.4); for (let i = 0; i < 7; i++) rect(a, 583, 14, 8 + i * 12, 11 + i * 12, '#ffd9a0'); } rect(ta, 583.5, 14, 56, 61, '#8a6a96'); for (const e of [-1, 1]) rect(ta + e * 0.005, 583.5, 1.6, 40, 56, '#8a6a96'); } // 双塔和天桥
     hill(560, 7, 24, '#7fa08a', '#a9b88e', 40, 7);
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setIndex(I); const m = new T3.Mesh(myW(g, p.length / 3), mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'mysky'; return m;
   }
@@ -223,12 +230,13 @@
 
   // ═══ 🪝 勾勾乐地图「老街 Kampung」（g_hook.js 只有几行叫这里）═══
   // 规矩：会挡人挡钩子的东西都站在一圈黑白路墩上，路墩的外缘 = GOU_MAPS.my.rocks 的半径；草丛的外缘 = bush 的半径。改大小两边一起改（test/t_hook_my.js 会量）。
+  let MY_RC = [0x2c2836, 0xfbf6ea]; // 路墩一圈的两种颜色（KLCC 换成深蓝 / 金）
   const MYH_S = 40; // 1 米 = 40 场地单位（人高 98）
   const MYH_ROCK = ['durian', 'kopi', 'kopi2', 'satay', 'kapcai', 'post', 'jar'], MYH_BUSH = ['hib', 'hib', 'ban', 'ban', 'hib', 'ban', 'hib', 'ban']; // 跟 rocks / bush 同一个顺序
   Object.assign(MYP, {
     disc(b, x, y, z, r, n, c, o = {}) { const P = [], T = []; for (let k = 0; k < n; k++) { const a = k / n * 6.2832; P.push([x + Math.sin(a) * r, y, z + Math.cos(a) * r]); T.push([0.5 + Math.sin(a) * 0.48, 0.5 - Math.cos(a) * 0.48]); } b.face(P, c, { ...o, N: [0, 1, 0], T }); },
     ring(b, R, top, uv, h = 0.24) { // 黑白路墩一圈 + 里面的地
-      const n = R > 1.5 ? 16 : R > 1 ? 14 : 10, r = R - 0.15; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, q = (k + 1) / n * 6.2832, A = [Math.sin(a), Math.cos(a)], Q = [Math.sin(q), Math.cos(q)], c = k % 2 ? 0x2c2836 : 0xfbf6ea; b.face([[A[0] * R, 0, A[1] * R], [Q[0] * R, 0, Q[1] * R], [Q[0] * R, h, Q[1] * R], [A[0] * R, h, A[1] * R]], c); b.face([[A[0] * R, h, A[1] * R], [Q[0] * R, h, Q[1] * R], [Q[0] * r, h, Q[1] * r], [A[0] * r, h, A[1] * r]], c); }
+      const n = R > 1.5 ? 16 : R > 1 ? 14 : 10, r = R - 0.15; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, q = (k + 1) / n * 6.2832, A = [Math.sin(a), Math.cos(a)], Q = [Math.sin(q), Math.cos(q)], c = MY_RC[k % 2 ? 0 : 1]; b.face([[A[0] * R, 0, A[1] * R], [Q[0] * R, 0, Q[1] * R], [Q[0] * R, h, Q[1] * R], [A[0] * R, h, A[1] * R]], c); b.face([[A[0] * R, h, A[1] * R], [Q[0] * R, h, Q[1] * R], [Q[0] * r, h, Q[1] * r], [A[0] * r, h, A[1] * r]], c); }
       MYP.disc(b, 0, h - 0.03, 0, r, R > 1 ? 12 : 8, top, uv ? { uv } : {});
     },
     pot(b, x, z, c, s = 1, y = 0) { b.lathe([[0.13 * s, 0], [0.19 * s, 0.26 * s]], 4, c, { x, y, z }); b.sph(0.27 * s, 0x4c9a48, { x, y: y + 0.42 * s, z, n: 5, m: 3, top: 1, c2: 0x9ccc58 }); },
@@ -283,9 +291,10 @@
   });
   // 一个会挡人的东西 / 一个草丛 → 建模器（测试量的也是这个）
   function gouMyPart(k, i, x, z, bush) { const b = myB({ pad: 200 }); gouMyPut(b, k, i, x, z, bush); return b; }
-  function gouMyPut(b, k, i, x, z, bush) { b.obj(x, z, bush || k === 'jar' || k === 'kopi' || k === 'kopi2' ? 0 : k === 'kapcai' ? 0.5 : k === 'satay' ? 0.6 : k === 'post' ? 0.785 : 0, 0, MYH_S); if (bush) MYP['B' + k](b, i); else MYP['H' + (k === 'kopi2' ? 'kopi' : k)](b, k === 'kopi2' ? 1 : 0); }
+  function gouMyPut(b, k, i, x, z, bush) { b.obj(x, z, bush || k === 'jar' || k === 'kopi' || k === 'kopi2' ? 0 : k === 'kapcai' ? 0.5 : k === 'satay' ? 0.6 : k === 'post' || k === 'lrt' || k === 'flag' || k === 'tarik' ? 0.785 : 0, 0, MYH_S); if (bush) MYP['B' + k](b, i); else MYP['H' + (k === 'kopi2' ? 'kopi' : k)](b, k === 'kopi2' ? 1 : 0); }
   // 地板：柏油路十字、五脚基花砖、甘榜草地、中间蜡染圆环。3D 贴图和 2D 画面同一张
   function gouMyFloor() {
+    if (GM.kl) return gouKlFloor();
     const c = document.createElement('canvas'), W = GOU.W, H = GOU.H, k = 1024 / W; c.width = 1024; c.height = Math.round(H * k); const x = c.getContext('2d'), R = myRnd(31); x.scale(k, k); const box = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, cir = (f, a, b, r, r2) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, r, r2 || r, 0, 0, 7); x.fill(); };
     // 上面两块：花砖人行道
     for (let j = 0; j < 9; j++) for (let i = 0; i < 28; i++) { const X = i * 50, Y = j * 50, q = (i + j) % 2; box(q ? '#d8b48c' : '#cda27a', X, Y, 50, 50); x.strokeStyle = 'rgba(110,60,50,.28)'; x.lineWidth = 2; x.strokeRect(X, Y, 50, 50); if (q) { x.fillStyle = 'rgba(66,128,122,.5)'; for (let g = 0; g < 4; g++) { x.save(); x.translate(X + 25, Y + 25); x.rotate(g * 1.5708); x.beginPath(); x.ellipse(0, -10, 4.5, 9, 0, 0, 7); x.fill(); x.restore(); } cir('rgba(178,72,52,.6)', X + 25, Y + 25, 4); } else { x.strokeStyle = 'rgba(255,240,214,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + 25, Y + 9); x.lineTo(X + 41, Y + 25); x.lineTo(X + 25, Y + 41); x.lineTo(X + 9, Y + 25); x.closePath(); x.stroke(); } }
@@ -315,6 +324,7 @@
   }
   // 场外 + 场内：全部合成几块（看不到的那块不画），草丛另外一块（自己躲的那团要变透明）
   function gouMy3(scene) {
+    if (GM.kl) return gouKl3(scene);
     const T3 = THREE, mat = myMat(), W = GOU.W, H = GOU.H, b = myB({ pad: 500 }), r = myRnd(17), S = 36, HP = Math.PI / 2, O = (x, z, ry, y, s) => b.obj(x, z, ry || 0, y || 0, s || S);
     // 场内
     GM.rocks.forEach(([x, z], i) => gouMyPut(b, MYH_ROCK[i], i, x, z));
@@ -358,18 +368,21 @@
   // ── 彩蛋：不影响输赢，不送讯息（每支手机自己算，大家看到的一样）──
   const MYH_WET = 9; // 雨下几秒
   function gouMyTick(G, el, dt, pick) {
+    if (GM.kl) return gouKlTick(G, el, dt, pick);
     const r3 = gou.r3, M = r3.my, now = performance.now(); if (M.sky.visible !== pick) M.sky.visible = pick;
     if (M.catT) { const t = (now - M.catT) / 700, c = M.cat; if (t >= 1) { M.catT = 0; c.position.y = 33; c.rotation.y = 0; } else { c.position.y = 33 + Math.sin(t * Math.PI) * 74; c.rotation.y = t * 6.2832; } c.updateMatrix(); }
     if (!M.wet && gou.rain == null && !pick && G.ph === 'play' && el >= 14 + G.seed % 12) { gou.rain = 1; M.wet = now; gouPop(gou.cam.x, gou.cam.y, '🌧️ 收衫啊！', '#d0ebff', 1); sfx.pop(); }
     if (M.wet) { const t = (now - M.wet) / 1000, k = clamp(Math.min(t / 0.7, (MYH_WET - t) / 1.2), 0, 1), R = M.rain; R.visible = k > 0 && !pick; M.wash.visible = t > MYH_WET + 2; r3.floor.material.color.setRGB(1 - k * 0.3, 1 - k * 0.24, 1 - k * 0.1); if (R.visible) { R.material.opacity = 0.8 * k; R.position.set(gou.cam.x, -((now * 0.9) % 310), gou.cam.y); R.updateMatrix(); } if (t > MYH_WET + 2) M.wet = 0; }
   }
   function gouMyHit(G, h) { // 钩子撞到东西：猫会跳、大榴莲会臭
+    if (GM.kl) return gouKlHit(G, h);
     const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
     if (near(1) && now - M.cat > 1200) { M.cat = now; if (gou.r3) gou.r3.my.catT = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '喵！', '#ffd8a8', 1); sfx.pop(); }
     else if (near(0) && now - M.du > 2500) { M.du = now; const k = GM.rocks[0]; gouPop(k[0], k[1] - 60, '🤢 好臭！', '#d8e86a', 1); let n = 0; for (const id of G.ids) { const p = gouOf(id); if (!p || !gouVis(G, id, p) || Math.hypot(p.x - k[0], p.y - k[1]) > 260) continue; if (n++ < 4) gouPop(p.x, p.y - 46, '🤧', '#fff'); const o = gou.r3 && gou.r3.pl[id]; if (o) o.c.face('hurt', 1.3); } }
   }
   // ── 2D（太卡 / 3D 还没载好）：同一张地板，东西画简单的样子 ──
   function gouMy2(ctx, X, Y, sc, top, mb) {
+    if (GM.kl && !top) return gouKl2(ctx, X, Y, sc);
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), r * sc, 0, 7); ctx.fill(); };
     if (!top) { ctx.drawImage(gou.fl || (gou.fl = gouMyFloor()), X(0), Y(0), GOU.W * sc, GOU.H * sc); ctx.strokeStyle = '#34303e'; ctx.lineWidth = 14 * sc; ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.strokeStyle = '#f6f1e6'; ctx.setLineDash([70 * sc, 70 * sc]); ctx.stroke(); ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.setLineDash([]);
       GM.rocks.forEach(([x, y, r], i) => { const k = MYH_ROCK[i]; dot(x, y, r, '#2c2836'); ctx.strokeStyle = '#fbf6ea'; ctx.lineWidth = 6 * sc; ctx.setLineDash([r * 0.314 * sc, r * 0.314 * sc]); ctx.beginPath(); ctx.arc(X(x), Y(y), (r - 3) * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); dot(x, y, r - 6, k === 'durian' || k === 'jar' ? '#5fa04a' : '#c9a286');
@@ -380,6 +393,130 @@
         else { dot(x, y, 20, k === 'post' ? '#d62f26' : '#8a5230'); dot(x, y, 13, k === 'post' ? '#f0503c' : '#c79a62'); } }); return; }
     GM.bush.forEach(([x, y, r], i) => { ctx.globalAlpha = i === mb ? 0.35 : 0.92; if (MYH_BUSH[i] === 'hib') { for (let k = 0; k < 7; k++) dot(x + Math.cos(k * 0.898 + i) * r * 0.58, y + Math.sin(k * 0.898 + i) * r * 0.58, r * 0.42, '#33843f'); dot(x, y, r * 0.62, '#56a048'); for (let k = 0; k < 8; k++) dot(x + Math.cos(k * 2.4) * r * (k < 3 ? 0.26 : 0.68), y + Math.sin(k * 2.4) * r * (k < 3 ? 0.26 : 0.68), 6, '#f23a4a'); }
       else { dot(x, y, r * 0.8, '#2f7a44'); for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#4aa04a' : '#7cc254'; ctx.beginPath(); ctx.ellipse(X(x + Math.cos(k * 0.698) * r * 0.52), Y(y + Math.sin(k * 0.698) * r * 0.52), r * 0.47 * sc, r * 0.17 * sc, k * 0.698, 0, 7); ctx.fill(); } } }); ctx.globalAlpha = 1;
+  }
+  // ═══ 🏙️ 勾勾乐地图「吉隆坡 KLCC」（2026-12-25 他说：马来西亚地图要是 KLCC 的）═══
+  // 傍晚的 KLCC 公园：西边（竖屏的上面、横屏的左边，镜头真的看得到的那边）是亮灯的双塔、天桥和尖顶，两边是喷泉湖；
+  // 双塔长长的影子横过整个场地、中间是八角星地砖和喷泉；外面一圈红色跑道、椰树、国旗、嘛嘛档、LRT 入口。选钩子的画面朝西拍双塔。
+  // 场地大小、会挡的 7 样、8 丛草的位置跟老街一样（公平已经测过）；东西站在深蓝 / 金色的一圈上 = 会挡人挡钩子。全部自己画，没有公司标志。
+  const KLH_ROCK = ['fount', 'tarik', 'kopi2', 'planter', 'satay', 'lrt', 'flag'], KLH_BUSH = MYH_BUSH, KL_PK = [330, 550]; // KL_PK：选钩子的时候英雄站哪里（背后就是双塔）
+  Object.assign(MYP, {
+    ktower(b, z0) { // 一座塔：两个转 45 度的方柱叠起来 = 八角星，上面一层一层缩进去，圆球 + 尖顶
+      const P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]];
+      for (const a of [0, 0.7854]) b.lathe(P, 4, 0xd9e2f2, { z: z0, a, uv: 'qt', ur: 2, e: 0.72, c2: 0xffffff }); b.sph(0.2, 0xfff4cc, { y: 9.42, z: z0, n: 5, m: 3, e: 1 }); b.rod([0, 9.5, z0], [0, 11.2, z0], 0.05, 0xf6faff, { e: 0.9 });
+    },
+    ktwin(b) { // 双塔 + 天桥 + 后面的商场
+      MYP.ktower(b, -2.45); MYP.ktower(b, 2.45); b.box(0.5, 0.44, 3.4, 0xeef3fb, { y: 4.3, e: 0.82, f: 'FKLRTB' }); b.box(0.52, 0.1, 3.4, 0x4a6ab0, { y: 4.47, e: 0.5, f: 'LR' }); for (const e of [-1, 1]) b.rod([0, 3.0, e * 1.32], [0, 4.3, e * 0.14], 0.075, 0xe4ebf6, { e: 0.6, n: 4 });
+      b.face([[-1.0, 0, 4.4], [-1.0, 0, -4.4], [-1.0, 1.7, -4.4], [-1.0, 1.7, 4.4]], 0xffffff, { uv: 'qg', e: 0.7 }); b.face([[-1.0, 1.7, 4.4], [-1.0, 1.7, -4.4], [-4.4, 1.7, -4.4], [-4.4, 1.7, 4.4]], 0xb9c2d8, { N: [0, 1, 0] }); for (const e of [-1, 1]) b.face(e > 0 ? [[-4.4, 0, 4.4], [-1.0, 0, 4.4], [-1.0, 1.7, 4.4], [-4.4, 1.7, 4.4]] : [[-1.0, 0, -4.4], [-4.4, 0, -4.4], [-4.4, 1.7, -4.4], [-1.0, 1.7, -4.4]], 0x8fa0c4);
+      b.box(0.9, 0.12, 2.0, 0xf4efe4, { x: -0.6, y: 1.7, f: 'FKLRT', e: 0.3 }); b.lamp(0.6, 1.2, 0, 0xfff0c8, 4, 0.6);
+    },
+    kjets(b, hs, cs) { // 一排喷泉 + 水底的彩灯
+      hs.forEach((h, i) => { const z = (i - (hs.length - 1) / 2) * 1.5; MYP.disc(b, 0, 0.03, z, 0.62, 8, cs[i % cs.length], { e: 0.85 }); b.lathe([[0.11, 0], [0.2, h * 0.45], [0.1, h * 0.85], [0, h]], 5, 0xbfeaff, { z, e: 0.85, c2: 0xffffff }); });
+    },
+    kflag(b, H, w) { // 旗杆 + 国旗（斜斜的，横屏竖屏都看得到正面）
+      b.rod([0, 0, 0], [0, H, 0], 0.05, 0xe8ecf4, { n: 4 }); b.sph(0.09, 0xffd24a, { y: H + 0.05, n: 4, m: 2, e: 0.6 }); const h = w * 0.62, y = H - 0.08, m = w * 0.5; b.face([[0.05, y - h, 0], [m, y - h, 0.07], [m, y, 0.07], [0.05, y, 0]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0, 0], [0.5, 0], [0.5, 1], [0, 1]] }); b.face([[m, y - h, 0.07], [w, y - h, -0.03], [w, y, -0.03], [m, y, 0.07]], 0xffffff, { uv: 'qf', ds: 1, e: 0.55, T: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]] });
+    },
+    klamp(b) { b.box(0.5, 0.4, 0.5, 0x232c48); b.rod([0, 0.4, 0], [0, 2.6, 0], 0.06, 0xdfe4ee, { n: 4 }); b.sph(0.3, 0xfff0c0, { y: 2.85, n: 6, m: 3, e: 1 }); },
+    Hfount(b) { // 中间的喷泉池（会喷高的那一柱另外做，会动）
+      MYP.ring(b, 1.6, 0xd8d2de, 0); b.lathe([[1.4, 0.2], [1.46, 0.5], [1.3, 0.5]], 12, 0xe4dfea, { c2: 0xfbf8ff }); MYP.disc(b, 0, 0.44, 0, 1.31, 12, 0xffffff, { uv: 'qx', e: 0.62 }); b.lathe([[0.3, 0.44], [0.62, 0.95], [0.5, 0.95]], 8, 0xcfc8d8, { c2: 0xf4f0fa }); MYP.disc(b, 0, 0.92, 0, 0.5, 8, 0xbff0ff, { e: 0.8 });
+      for (let k = 0; k < 6; k++) { const a = k * 1.0472 + 0.5; b.lathe([[0.07, 0.44], [0.1, 0.8], [0, 1.12]], 4, 0xc8f0ff, { x: Math.sin(a) * 0.98, z: Math.cos(a) * 0.98, e: 0.85, c2: 0xffffff }); } b.lamp(0, 0.9, 0, 0x60d8ff, 2.3, 0.7);
+    },
+    Htarik(b) { // 拉茶档：小推车、布棚、拉茶的人、两张凳
+      MYP.ring(b, 1.25, 0xcbbfb0, 0); b.box(1.5, 0.78, 0.74, 0x2f8f86, { y: 0.2, z: -0.08, f: 'FKLRT', ct: 0xe6ebf2 }); b.face([[-0.7, 0.28, 0.295], [0.7, 0.28, 0.295], [0.7, 0.86, 0.295], [-0.7, 0.86, 0.295]], 0xffffff, { uv: 'qs', e: 0.45 });
+      for (const x of [-0.7, 0.7]) for (const z of [-0.4, 0.24]) b.rod([x, 0.98, z], [x, z > 0 ? 1.86 : 2.06, z], 0.03, 0xdfe4ee); b.face([[-0.86, 1.82, 0.42], [0.86, 1.82, 0.42], [0.86, 2.1, -0.55], [-0.86, 2.1, -0.55]], 0xffffff, { uv: 'st', ds: 1 });
+      b.lathe([[0.17, 0.98], [0.2, 1.22], [0.09, 1.34], [0, 1.36]], 6, 0xd8dfee, { x: 0.42, z: -0.05, c2: 0xffffff }); for (let i = 0; i < 3; i++) b.lathe([[0.06, 0.98], [0.085, 1.16], [0, 1.15]], 5, 0xfff6e6, { x: -0.5 + i * 0.2, z: 0.1, c2: 0xc98448 });
+      b.sph(0.27, 0xf4f0e4, { y: 1.0, z: -0.8, n: 6, m: 3, sy: 1.2 }); b.sph(0.2, 0x9a5f42, { y: 1.55, z: -0.8, n: 6, m: 3 }); b.sph(0.21, 0x2a2434, { y: 1.63, z: -0.84, n: 6, m: 2, sy: 0.7 }); b.rod([0.22, 1.3, -0.76], [0.42, 1.95, -0.6], 0.06, 0x9a5f42); b.rod([-0.22, 1.3, -0.76], [-0.34, 1.12, -0.5], 0.06, 0x9a5f42); b.lathe([[0.07, 0], [0.09, 0.16]], 5, 0xe8eef6, { x: 0.42, y: 1.9, z: -0.58 }); b.lathe([[0.07, 0], [0.09, 0.16]], 5, 0xe8eef6, { x: -0.34, y: 1.0, z: -0.46 }); b.rod([0.4, 1.92, -0.56], [-0.3, 1.14, -0.46], 0.03, 0xe09a54, { e: 0.4 });
+      for (const [x, c] of [[-0.56, 0xd93a30], [0.56, 0x2f6fd0]]) b.box(0.34, 0.42, 0.34, c, { x, y: 0.2, z: 0.82, t: 0.76, f: 'FKLRT' });
+    },
+    Hplanter(b) { // 圆花槽：苏铁 + 九重葛
+      MYP.ring(b, 1.25, 0xd8d2de, 0); b.lathe([[1.0, 0.2], [1.08, 0.64], [0.92, 0.64]], 10, 0xd2ccd8, { c2: 0xf6f2fa }); MYP.disc(b, 0, 0.6, 0, 0.93, 10, 0x4f8f4c); b.lathe([[0.2, 0.6], [0.15, 1.45]], 5, 0x8a6a4c, { uv: 'bk', c2: 0xb08a60 });
+      for (let k = 0; k < 8; k++) { const a = k * 0.7854 + 0.3, C = Math.sin(a), S = Math.cos(a), up = k % 2 ? 0.34 : 0.12, P = [[0.06, 1.45], [0.6, 1.5 + up], [1.08, 1.12 + up]], q = (n, e) => [C * P[n][0] + S * 0.17 * e * (n === 2 ? 0.25 : 1), P[n][1] - Math.abs(e) * 0.05, S * P[n][0] - C * 0.17 * e * (n === 2 ? 0.25 : 1)]; for (let n = 0; n < 2; n++) b.face([q(n, -1), q(n + 1, -1), q(n + 1, 1), q(n, 1)], k % 2 ? 0x4fa04c : 0x3f8f48, { N: [C * 0.3, 0.9, S * 0.3], uv: 'lf', ds: 1, c2: 0x9ccc58, c2k: [n, 1, 1, n] }); }
+      for (let k = 0; k < 6; k++) { const a = k * 1.0472; b.sph(0.2, k % 2 ? 0xff5aa8 : 0xf23a8a, { x: Math.sin(a) * 0.68, y: 0.66, z: Math.cos(a) * 0.68, n: 5, m: 2, top: 1, c2: 0xffb0d8 }); }
+    },
+    Hlrt(b) { // LRT 指示牌
+      MYP.ring(b, 0.7, 0xd8d2de, 0, 0.2); b.lathe([[0.5, 0.17], [0.5, 0.42], [0.3, 0.46]], 9, 0x232c48, { c2: 0x3a4a78 }); b.box(0.15, 1.75, 0.15, 0xdfe4ee, { y: 0.44, f: 'FKLR' }); b.box(0.9, 0.9, 0.13, 0x1f5fc0, { y: 2.0, f: 'LRT' });
+      b.face([[-0.45, 2.0, 0.066], [0.45, 2.0, 0.066], [0.45, 2.9, 0.066], [-0.45, 2.9, 0.066]], 0xffffff, { uv: 'ql', e: 0.7 }); b.face([[0.45, 2.0, -0.066], [-0.45, 2.0, -0.066], [-0.45, 2.9, -0.066], [0.45, 2.9, -0.066]], 0xffffff, { uv: 'ql', e: 0.7 });
+    },
+    Hflag(b) { MYP.ring(b, 0.7, 0xd8d2de, 0, 0.2); b.lathe([[0.5, 0.17], [0.5, 0.42], [0.2, 0.5]], 9, 0xf4efe4, { c2: 0xd8d2de }); MYP.kflag(b, 4.1, 0.68); }, // 国旗（Jalur Gemilang）
+  });
+  // 地板：草地、红色跑道、花岗岩广场、双塔的长影子、中间的八角星和喷泉、花槽
+  function gouKlFloor() {
+    const c = document.createElement('canvas'), W = GOU.W, H = GOU.H, k = 1024 / W; c.width = 1024; c.height = Math.round(H * k); const x = c.getContext('2d'), R = myRnd(47); x.scale(k, k); const box = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, cir = (f, a, b, r, r2) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, r, r2 || r, 0, 0, 7); x.fill(); }, ell = (rx, ry) => { x.beginPath(); x.ellipse(700, 550, rx, ry, 0, 0, 7); };
+    box('#4c8e56', 0, 0, W, H); for (let i = 0; i < W; i += 70) if ((i / 70) % 2) box('#55985c', i, 0, 70, H); for (let i = 0; i < 520; i++) { const X = R() * W, Y = R() * H; x.strokeStyle = i % 2 ? 'rgba(30,84,50,.5)' : 'rgba(170,214,120,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 2, Y - 8); x.moveTo(X + 4, Y); x.lineTo(X + 8, Y - 6); x.stroke(); } for (let i = 0; i < 60; i++) cir(['#fff6c0', '#ffffff', '#ffb0d0'][i % 3], R() * W, R() * H, 3.2);
+    // 跑道（KLCC 公园那条红色的）
+    x.strokeStyle = '#b55f4a'; x.lineWidth = 84; ell(640, 490); x.stroke(); x.strokeStyle = 'rgba(255,240,226,.85)'; x.lineWidth = 4; ell(680, 530); x.stroke(); ell(600, 450); x.stroke(); x.setLineDash([26, 22]); x.lineWidth = 3; x.strokeStyle = 'rgba(255,240,226,.6)'; ell(640, 490); x.stroke(); x.setLineDash([]);
+    // 广场的花岗岩地砖
+    x.save(); ell(598, 448); x.clip(); for (let j = 0; j < 22; j++) for (let i = 0; i < 28; i++) { box((i + j) % 2 ? '#a39db0' : '#aba5b7', i * 50, j * 50, 50, 50); if ((i + j) % 4 === 0) box('rgba(255,255,255,.07)', i * 50, j * 50, 50, 50); } x.strokeStyle = 'rgba(60,50,96,.2)'; x.lineWidth = 2; for (let i = 0; i <= 28; i++) { x.beginPath(); x.moveTo(i * 50, 0); x.lineTo(i * 50, H); x.stroke(); } for (let j = 0; j <= 22; j++) { x.beginPath(); x.moveTo(0, j * 50); x.lineTo(W, j * 50); x.stroke(); } for (let j = 1; j < 22; j += 2) for (let i = 1; i < 28; i += 2) { x.save(); x.translate(i * 50, j * 50); x.rotate(0.7854); box('rgba(242,236,224,.5)', -5, -5, 10, 10); x.restore(); }
+    for (let i = 0; i < 700; i++) box(R() < 0.5 ? 'rgba(255,250,240,.07)' : 'rgba(30,20,60,.07)', R() * W, R() * H, 3 + R() * 6, 2 + R() * 3); x.restore();
+    // 花槽（草丛种在里面）
+    for (const [a, b, r] of GM.bush) { cir('#f4efe4', a, b, r + 15); cir('#3f7a4a', a, b, r + 9); }
+    // 中间：八角星（两个方块叠起来，双塔从上面看就是这个形状）+ 喷泉的水光
+    cir('#f4efe4', 700, 550, 182); cir('#31457a', 700, 550, 174); x.lineJoin = 'miter'; for (const [rr, f, s, lw] of [[158, 'rgba(242,182,50,.3)', '#f6ecd6', 6], [112, 'rgba(120,214,236,.35)', '#f2b632', 5]]) for (const a of [0, 0.7854]) { x.save(); x.translate(700, 550); x.rotate(a); x.fillStyle = f; x.strokeStyle = s; x.lineWidth = lw; const q = rr * 0.7071; x.fillRect(-q, -q, q * 2, q * 2); x.strokeRect(-q, -q, q * 2, q * 2); x.restore(); }
+    for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.3927; cir('#f6ecd6', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 11); cir('#f2b632', 700 + Math.cos(a) * 141, 550 + Math.sin(a) * 141, 6); } { const g = x.createRadialGradient(700, 550, 50, 700, 550, 112); g.addColorStop(0, 'rgba(150,240,255,.75)'); g.addColorStop(1, 'rgba(150,240,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(700, 550, 112, 0, 7); x.fill(); }
+    // 双塔的影子（太阳在西边、塔的后面）：每一层缩进去、圆球、尖顶、中间的天桥和斜撑都有
+    { const L = 101.6, X = y => -128 + y * L, P = [[1.15, 0], [1.15, 5.2], [1.0, 5.25], [1.0, 6.4], [0.84, 6.45], [0.84, 7.3], [0.66, 7.35], [0.66, 8.0], [0.46, 8.05], [0.46, 8.5], [0.25, 8.95], [0.1, 9.3]]; x.fillStyle = x.strokeStyle = 'rgba(44,32,92,.25)'; x.beginPath();
+      for (const e of [-1, 1]) { const z = 550 + e * 88; x.moveTo(X(0), z - 41); for (const [r, y] of P) x.lineTo(X(y), z - r * 36); for (const [r, y] of P.slice().reverse()) x.lineTo(X(y), z + r * 36); x.closePath(); x.moveTo(X(9.42) + 8, z); x.arc(X(9.42), z, 8, 0, 7); x.rect(X(9.45), z - 2.2, X(11.2) - X(9.45), 4.4); } x.rect(X(4.3), 550 - 48, X(4.74) - X(4.3), 96); x.fill(); x.lineWidth = 6; for (const e of [-1, 1]) { x.beginPath(); x.moveTo(X(3.0), 550 + e * 47); x.lineTo(X(4.3), 550 + e * 6); x.stroke(); } }
+    // 出生圈、东西的影子（往东）、路灯的光
+    for (const [a, b] of GOU_SPAWN) { cir('rgba(255,255,255,.14)', a, b, 44); x.strokeStyle = 'rgba(255,246,214,.65)'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 44, 0, 7); x.stroke(); }
+    const sh = (a, b, r, q) => { const g = x.createRadialGradient(a + 17, b - 2, r * 0.75, a + 17, b - 2, r + 18); g.addColorStop(0, `rgba(38,24,70,${q})`); g.addColorStop(1, 'rgba(38,24,70,0)'); x.fillStyle = g; x.beginPath(); x.arc(a + 17, b - 2, r + 18, 0, 7); x.fill(); }; for (const [a, b, r] of GM.rocks) sh(a, b, r, 0.5); for (const [a, b, r] of GM.bush) sh(a, b, r, 0.5);
+    for (const [a, b, q] of [[0, 0, 190], [W, 0, 190], [0, H, 190], [W, H, 190], [0, 550, 250]]) { const g = x.createRadialGradient(a, b, 10, a, b, q); g.addColorStop(0, a || b !== 550 ? 'rgba(255,206,120,.5)' : 'rgba(214,232,255,.5)'); g.addColorStop(1, a || b !== 550 ? 'rgba(255,206,120,0)' : 'rgba(214,232,255,0)'); x.fillStyle = g; x.fillRect(a - q, b - q, q * 2, q * 2); }
+    x.strokeStyle = 'rgba(30,24,60,.26)'; x.lineWidth = 30; x.strokeRect(0, 0, W, H); return c;
+  }
+  // 场外 + 场内：做法跟老街一样（合成几块、看不到的那段不画、草丛另外一块）
+  function gouKl3(scene) {
+    const T3 = THREE, mat = myMat(), W = GOU.W, H = GOU.H, b = myB({ pad: 500 }), r = myRnd(23), S = 36, HP = Math.PI / 2, O = (x, z, ry, y, s) => b.obj(x, z, ry || 0, y || 0, s || S), rc0 = MY_RC; MY_RC = [0x232c48, 0xf2b632];
+    GM.rocks.forEach(([x, z], i) => gouMyPut(b, KLH_ROCK[i], i, x, z)); MY_RC = rc0;
+    // 四边：深蓝 / 米白的路墩 + 四个角的路灯
+    const kb = (x, z, w, d, f, i) => { O(x, z, 0, 0, 1); b.box(w, 17, d, i % 2 ? 0x232c48 : 0xf4efe4, { f }); }; for (let i = 0; i < 14; i++) { const q = W / 14; kb(q * (i + 0.5), -13, q, 26, 'FT', i); kb(q * (i + 0.5), H + 13, q, 26, 'FT', i + 1); } for (let i = 0; i < 12; i++) { const q = H / 12; kb(-13, q * (i + 0.5), 26, q, 'RT', i + 1); kb(W + 13, q * (i + 0.5), 26, q, 'LT', i); }
+    for (const [x, z] of [[-13, -13], [W + 13, -13], [-13, H + 13], [W + 13, H + 13]]) { O(x, z, 0, 0, MYH_S); MYP.klamp(b); }
+    // 场外的地：西边是双塔前面的广场和两个喷泉湖，其他三边是公园的草地和步道
+    const Q = (x0, z0, x1, z1, c, o, y) => { const big = z1 - z0 > 220 || x1 - x0 > 220; O((x0 + x1) / 2, (z0 + z1) / 2, 0, y != null ? y : big ? -1.6 : -0.9, 1); if (big) b.tag('g'); const w = (x1 - x0) / 2, d = (z1 - z0) / 2; b.face([[-w, 0, d], [w, 0, d], [w, 0, -d], [-w, 0, -d]], c, { N: [0, 1, 0], ...o }); };
+    const gr = 0x5a9a60, pv = 0x9d98ac; Q(-1300, -1500, -26, H + 1500, pv); Q(-26, -1500, W + 26, -26, gr); Q(-26, H + 26, W + 26, H + 1500, gr); Q(W + 26, -1500, W + 1500, H + 1500, gr);
+    Q(-26, -112, W + 26, -26, pv, 0, -1.2); Q(W + 26, -112, W + 118, H + 26, pv, 0, -1.2); Q(-26, H + 26, W + 118, H + 104, 0xb55f4a, 0, -1.2); // 上面、右边的步道，下面一段跑道
+    for (const z0 of [40, 700]) { Q(-352, z0 - 12, -34, z0 + 372, 0xf4efe4, 0, -1.1); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Q(-340 + i * 98, z0 + j * 120, -242 + i * 98, z0 + 120 + j * 120, 0xffffff, { uv: 'qx', e: 0.6 }, -0.7); } Q(-352, 428, -26, 672, 0xd8d2e2, 0, -1.1);
+    // 双塔（影子画在地板上，从这里一直拉到场地另一头）
+    O(-128, 550, 0, 0, S); MYP.ktwin(b);
+    for (const [z, cs] of [[220, [0xff7ad0, 0xffd24a, 0x6ad8ff]], [880, [0x6ad8ff, 0xffd24a, 0xff7ad0]]]) { O(-200, z, 0, 0, S); MYP.kjets(b, [1.2, 2.0, 2.8, 2.0, 1.2], cs); O(-290, z, 0, 0, S); MYP.kjets(b, [0.9, 1.5, 0.9], cs); }
+    // 国旗：上面一排、湖边
+    for (const x of [180, 430, 970, 1220]) { O(x, -52, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); } for (const z of [20, 420, 680, 1080]) { O(-58, z, 0.785, 0, S); MYP.kflag(b, 4.6, 1.35); }
+    // 上面：嘛嘛档、椰树、路灯；右边：LRT 入口；下面和右边：大红花篱笆
+    O(250, -310, 0, 0, S); MYP.mamak(b, 1); for (const [x, z] of [[60, -150], [520, -190], [900, -190], [1340, -150], [-80, -70], [-80, H + 70], [W + 230, 150], [W + 230, 950], [1120, -330]]) { O(x, z, 0, 0, S); MYP.palm(b, r); }
+    for (const [x, z] of [[560, -70], [840, -70], [1130, -70]]) { O(x, z, 0, 0, S); MYP.klamp(b); }
+    O(W + 190, 550, -HP, 0, S); for (const x of [-1.6, 1.6]) for (const z of [-1, 1]) b.box(0.14, 2.5, 0.14, 0xdfe4ee, { x, z, f: 'FKLR' }); b.box(3.8, 0.16, 2.6, 0x232c48, { y: 2.5, f: 'FKLRT', ct: 0x3a4a78 }); b.face([[-0.9, 2.66, 1.3], [0.9, 2.66, 1.3], [0.9, 3.5, 1.3], [-0.9, 3.5, 1.3]], 0xffffff, { uv: 'ql', e: 0.7, ds: 1 }); b.face([[-1.4, 0.03, 0.9], [1.4, 0.03, 0.9], [1.4, 0.03, -0.9], [-1.4, 0.03, -0.9]], 0x2a2440, { N: [0, 1, 0] }); b.lamp(0, 2.2, 0, 0xfff0c8, 4, 0.8);
+    const hg = (x, z, ry) => { O(x, z, ry, 0, S); MYP.hedge(b, 5.2); }; for (const z of [100, 300, 780, 980]) hg(W + 150, z, HP); for (const x of [105, 290, 475, 925, 1110, 1295]) hg(x, H + 138, 0);
+    const ms = b.done(o => o.k || (o.x < 0 ? 'w' : o.x > W ? 'e' : o.x < 500 ? 'a' : o.x < 900 ? 'b' : 'c'), mat); ms.forEach(m => { m.frustumCulled = false; scene.add(m); });
+    // 草丛（跟老街同一种做法；单挑赛借这个样子的时候没有草丛）
+    const bb = myB({ pad: 500 }), at = []; let n = 0; const ord = GM.bush.map((q, i) => i).sort((a, c) => GM.bush[a][1] - GM.bush[c][1]); ord.forEach(i => { const [x, z] = GM.bush[i], t0 = bb.tris(); gouMyPut(bb, KLH_BUSH[i], i, x, z, 1); at[i] = [n, (bb.tris() - t0) * 3]; n += (bb.tris() - t0) * 3; });
+    const fade = mat.clone(); fade.transparent = true; fade.blending = T3.NormalBlending; fade.opacity = 0.42; fade.depthWrite = false; const bm = bb.done(0, [mat, fade])[0] || new T3.Mesh(new T3.BufferGeometry(), [mat, fade]), bg = bm.geometry; bm.name = 'mybush'; bg.addGroup(0, n, 0); scene.add(bm); bm.frustumCulled = false; if (!n) bm.visible = false;
+    const bushes = !n ? { hid: -1, lo: 0, hi: 0, on: false, mesh: bm, ord, at, put() {}, show() {} } : { hid: -1, lo: 0, hi: n, on: true, mesh: bm, ord, at,
+      put(mb, lo, hi) { if (mb === this.hid && lo === this.lo && hi === this.hi) return; this.hid = mb; this.lo = lo; this.hi = hi; bg.clearGroups(); const [a, c] = mb < 0 ? [hi, 0] : at[mb]; if (!c || a < lo || a >= hi) return void bg.addGroup(lo, hi - lo, 0); if (a > lo) bg.addGroup(lo, a - lo, 0); if (a + c < hi) bg.addGroup(a + c, hi - a - c, 0); bg.addGroup(a, c, 1); },
+      show(v, mb) { this.on = bm.visible = v; this.put(mb, this.lo, this.hi); } };
+    // 会动的只有一样：中间喷泉最高的那一柱（一下高一下低）；天空只有选钩子的时候看得到
+    let jet = null; const fk = GM.rocks[0]; if (fk) { const q = myB({ pad: 500 }); q.obj(0, 0, 0, 0, MYH_S); q.lathe([[0.17, 0], [0.27, 0.8], [0.13, 1.5], [0, 1.9]], 6, 0xc8f2ff, { e: 0.88, c2: 0xffffff }); jet = q.done(0, mat)[0]; jet.position.set(fk[0], 36, fk[1]); jet.updateMatrix(); scene.add(jet); }
+    const sky = mySky({ s: 4, city: -HP, kl: 1, sun: -HP + 0.11, top: '#6f86cc' }, mat); sky.position.set(700, 0, 550); sky.updateMatrix(); scene.add(sky);
+    return { ms, bushes, sky, jet, jetT: 0, kl: 1, tris: b.tris() + bb.tris(), n: ms.length };
+  }
+  function gouKlTick(G, el, dt, pick) { // 每格只做两件小事：天空开关、喷泉那一柱的高度（不生新东西）
+    const M = gou.r3.my, j = M.jet; if (M.sky.visible !== pick) M.sky.visible = pick;
+    if (j) { const now = performance.now(), up = M.jetT ? Math.max(0, 1 - (now - M.jetT) / 900) : 0; if (!up) M.jetT = 0; j.scale.y = 1 + 0.16 * Math.sin(now / 230) + up * 0.9; j.updateMatrix(); }
+  }
+  function gouKlHit(G, h) { // 彩蛋：钩子撞到喷泉会喷高、撞到拉茶档老板会喊（不影响输赢、不送讯息）
+    const M = gou.my || (gou.my = { cat: 0, du: 0 }), now = performance.now(), near = i => { const k = GM.rocks[i]; return !!k && Math.hypot(h.x - k[0], h.y - k[1]) < k[2] + 24; };
+    if (near(0) && now - M.du > 1500) { M.du = now; if (gou.r3 && gou.r3.my) gou.r3.my.jetT = now; gouPop(GM.rocks[0][0], GM.rocks[0][1] - 60, '💦 好凉！', '#bff0ff', 1); sfx.pop(); }
+    else if (near(1) && now - M.cat > 2500) { M.cat = now; gouPop(GM.rocks[1][0], GM.rocks[1][1] - 50, '☕ Teh tarik satu!', '#ffe0a8', 1); sfx.pop(); }
+  }
+  function gouKlPick(cam, ld, og, cg) { // 选钩子：英雄站在场地西边，镜头朝西拍，背后是整座双塔
+    if (og) { og.position.set(KL_PK[0], 0, KL_PK[1]); cg.position.copy(og.position); cg.rotation.y += Math.PI / 2; return; }
+    if (ld) { cam.position.set(KL_PK[0] + 300, 104, KL_PK[1] - 76); cam.lookAt(KL_PK[0], 76, KL_PK[1] - 76); } else { cam.position.set(KL_PK[0] + 420, 120, KL_PK[1]); cam.lookAt(KL_PK[0], 62, KL_PK[1]); }
+  }
+  function gouKl2(ctx, X, Y, sc) { // 2D：同一张地板 + 每样东西一个简单的样子
+    const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), r * sc, 0, 7); ctx.fill(); };
+    ctx.drawImage(gou.fl || (gou.fl = gouKlFloor()), X(0), Y(0), GOU.W * sc, GOU.H * sc); ctx.strokeStyle = '#232c48'; ctx.lineWidth = 14 * sc; ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.strokeStyle = '#f4efe4'; ctx.setLineDash([70 * sc, 70 * sc]); ctx.strokeRect(X(-7), Y(-7), (GOU.W + 14) * sc, (GOU.H + 14) * sc); ctx.setLineDash([]);
+    GM.rocks.forEach(([x, y, r], i) => { const k = KLH_ROCK[i]; dot(x, y, r, '#232c48'); ctx.strokeStyle = '#f2b632'; ctx.lineWidth = 6 * sc; ctx.setLineDash([r * 0.314 * sc, r * 0.314 * sc]); ctx.beginPath(); ctx.arc(X(x), Y(y), (r - 3) * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]); dot(x, y, r - 6, '#d8d2de');
+      if (k === 'fount') { dot(x, y, 52, '#49b4d2'); dot(x, y, 22, '#e4dfea'); dot(x, y, 12, '#dff8ff'); } else if (k === 'tarik') { ctx.fillStyle = '#2f8f86'; ctx.fillRect(X(x - 30), Y(y - 16), 60 * sc, 30 * sc); ctx.fillStyle = '#e0483a'; for (let j = 0; j < 4; j++) ctx.fillRect(X(x - 30 + j * 16), Y(y - 26), 8 * sc, 14 * sc); dot(x, y + 2, 8, '#d8dfee'); }
+      else if (k === 'kopi2') { for (let j = 0; j < 4; j++) dot(x + Math.cos(j * 1.5708 + 1) * 36, y + Math.sin(j * 1.5708 + 1) * 36, 10, '#3a78d8'); dot(x, y, 27, '#7a4a34'); dot(x, y, 23, '#f4f1ea'); dot(x - 8, y - 6, 5, '#4f9a48'); }
+      else if (k === 'planter') { dot(x, y, 38, '#4f8f4c'); for (let j = 0; j < 6; j++) dot(x + Math.cos(j * 1.047) * 26, y + Math.sin(j * 1.047) * 26, 8, '#f23a8a'); dot(x, y, 12, '#3f8f48'); }
+      else if (k === 'satay') { ctx.fillStyle = '#b07a4c'; ctx.fillRect(X(x - 34), Y(y - 20), 68 * sc, 32 * sc); ctx.fillStyle = '#ff7a2a'; ctx.fillRect(X(x - 28), Y(y - 10), 56 * sc, 14 * sc); }
+      else { dot(x, y, 19, k === 'lrt' ? '#1f5fc0' : '#f4efe4'); dot(x, y, 9, k === 'lrt' ? '#ffffff' : '#d2232a'); } });
   }
   // ═══ 🏎️ 漂移小车第 4 条赛道「老街甘榜」（g_kart.js 只有几行叫这里：katMy3 / katMyTick / katMyPop）═══
   // 省电：路面 + 路肩 + 路边一整条画成一张图（一段路 4 个三角形），路和布景照赛道切成 10 段，看不到的那几段不画；光和影子先算好。
