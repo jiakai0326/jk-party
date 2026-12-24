@@ -57,3 +57,5 @@ t_hook_feel:maps 90 opt
 t_hook_feel:feel 60 opt
 t_hook_feel:lat 80 pc opt
 t_hook_klcc 110 pc opt
+t_bot_walk 150
+t_ko_clear:duel 400
