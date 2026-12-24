@@ -29,7 +29,7 @@
     let S = pplCur[id]; if (!S || H / S > 1.1 || S / H > 1.1) S = pplCur[id] = pplGrid(H);
     const k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), j = pplPic(d, S, an, fr, n, o); let r = j.s.f.get(j.k);
     if (!r) { if (pplBusy >= 2) { if (pplHot.length < 12 && !pplHot.some(q => q.k === j.k && q.s === j.s)) pplHot.push(pplFull(j, S, o)); } else if (chxWkGet() || now - pplSyncAt > 120) { pplSyncAt = now; pplAsk(pplFull(j, S, o)); r = j.s.f.get(j.k); } } // 现在就要的排在前面
-    if (r && r.c) pplWas[id] = r; else { r = pplWas[id]; if (!r || !r.c) r = j.s.idle; }
+    if (r && r.c) pplWas[id] = r; else { r = pplWas[id]; if (!r || !r.c) r = j.s.idle; bgkMiss.n++; } // 还不是要的那一格：外面在存图的就先不存
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(x, y, h * 0.24, h * (o.view === 'top' ? 0.17 : 0.06), 0, 0, 6.2832); ctx.fill(); }
     if (o.ring) { ctx.strokeStyle = o.ring; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(x, y, h * 0.28, h * (o.view === 'top' ? 0.2 : 0.075), 0, 0, 6.2832); ctx.stroke(); }
     if (!r || !r.c) return false; const al = ctx.globalAlpha; if (o.alpha != null) ctx.globalAlpha = al * o.alpha;
