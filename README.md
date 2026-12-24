@@ -10,6 +10,7 @@ Jia Kai 跟朋友玩的手机联机派对游戏，117 个小游戏，一个网�
 ## Stack
 - 纯前端单页：`index.html`（由 `build.py` 拼出来，GitHub Pages 发布 main 分支）。
 - Supabase（私人 project `jk-party`，ref `eyxmacwkdylpfapbketz`，Sydney）：房间、玩家、账号、配置、feedback。supabase-js 2.49.4 从 unpkg 载入。
+  - 每场评分（2026-12-24 18:05 跑了 `docs/match_sql_draft.sql`）：表 `party_matches`（一场一个人一行，不开放直接读写），函数 `party_match_add`（存一场：评分 0–10 + 数据，同一个 key 只算一次）、`party_match_board`（每个人的场数、最近 20 场平均、最高、数据总和）。
 - PeerJS 1.5.4：手机直连（WebRTC mesh），连不到自动走 Supabase realtime。
 - 测试：Node 24 + Playwright + three@0.158.0（`package.json` devDependency；测试把 unpkg 的 three 换成本地的），用假的 Supabase。
 - Build：Python 3（Windows 上用 `py`，`python` 是 Microsoft Store 的空壳）。
