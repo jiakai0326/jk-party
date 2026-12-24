@@ -35,9 +35,10 @@
     plaza: { n: '草地广场', e: '🌳', rocks: [[400, 330, 56], [1000, 330, 56], [700, 550, 74], [400, 770, 56], [1000, 770, 56]], bush: [[250, 550, 62], [1150, 550, 62], [700, 250, 56], [700, 850, 56]], th: { s: ['#4f9d4a', '#5aa953'], path: '#c9a774', plaza: '#b8b0a0', rock: 0x8a94a3, out: 0x1c3a26 } },
     forest: { n: '草丛森林', e: '🌿', rocks: [[480, 420, 46], [920, 420, 46], [480, 680, 46], [920, 680, 46], [700, 550, 40]], bush: [[330, 300, 72], [1070, 300, 72], [330, 800, 72], [1070, 800, 72], [700, 330, 64], [700, 770, 64], [560, 550, 56], [840, 550, 56]], th: { s: ['#3b8040', '#44894a'], path: '#a8875a', plaza: '#8d9a6e', rock: 0x7d8a72, out: 0x163020 } },
     canyon: { n: '石头峡谷', e: '🏜️', rocks: [[380, 380, 48], [470, 380, 48], [560, 380, 48], [840, 380, 48], [930, 380, 48], [1020, 380, 48], [380, 720, 48], [470, 720, 48], [560, 720, 48], [840, 720, 48], [930, 720, 48], [1020, 720, 48], [700, 550, 50]], bush: [[700, 230, 60], [700, 870, 60], [250, 550, 64], [1150, 550, 64], [700, 380, 46], [700, 720, 46]], th: { s: ['#c98f55', '#d19a60'], path: '#e6c38f', plaza: '#b98a63', rock: 0xa0715a, out: 0x3a2a1c } },
+    my: { n: '老街 Kampung', e: '🇲🇾', my: 1, rocks: [[700, 550, 64], [420, 330, 50], [980, 330, 50], [420, 770, 50], [980, 770, 50], [700, 325, 28], [700, 775, 28]], bush: [[540, 190, 56], [860, 190, 56], [540, 910, 56], [860, 910, 56], [215, 370, 56], [215, 730, 56], [1185, 370, 56], [1185, 730, 56]], th: { s: ['#6da552', '#76ae58'], path: '#c39a66', plaza: '#efe2c6', rock: 0x8a94a3, out: 0x6f9a55 } }, // 🇲🇾 布景、地板、彩蛋都在 src/my.js
   };
   GOU_MAPS.flat = { n: '平地对决', e: '⚔️', rocks: [], bush: [], th: GOU_MAPS.plaza.th }; // ⚔️ 纯对决用：什么都没有
-  const GOU_MK = ['plaza', 'forest', 'canyon']; // 可以选 / 随机的地图（平地只给纯对决）
+  const GOU_MK = ['plaza', 'forest', 'canyon', 'my']; // 可以选 / 随机的地图（平地只给纯对决）
   // ⚔️ 单挑赛：几对就隔几格
   const GOU_DU = { WIN: 2, CD: 6.4, WALK: 3, PICK_T: 60, T: 14 }; // 决赛三战两胜；换轮倒数（走出来要 3 秒）；墙一半厚
   function gouLayout(n) {
@@ -463,7 +464,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       const o = gouOf(h.by); if (!o || o.out) { h.dead = 1; continue; }
       if (h.st === 'out') {
         h.d += GOU.H_SPD * dt; h.x = h.ox + Math.cos(h.a) * h.d; h.y = h.oy + Math.sin(h.a) * h.d;
-        if (h.d >= GOU.H_RANGE || gouWall(h.x, h.y, o.rm)) { h.st = 'back'; continue; }
+        if (h.d >= GOU.H_RANGE || gouWall(h.x, h.y, o.rm)) { h.st = 'back'; if (GM.my) gouMyHit(G, h); continue; }
         if (!h.mine) continue; // 出手的人（电脑是房主）判定勾到什么
         const it = (G.items || []).find(it => !gou.taken[it.i] && GOU_IT[it.ty] && GOU_IT[it.ty].hook && Math.hypot(it.x - h.x, it.y - h.y) < GOU.IT_R + GOU.H_HIT);
         if (it) { gouTake(o, h.by, it); h.st = 'back'; continue; } // 勾到边缘的道具
@@ -608,10 +609,11 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     ctx.fillStyle = '#0d1b14'; ctx.fillRect(0, 0, W, H);
     if (G.ph === 'pick') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0a0f18'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const lx = gouLand(W, H) ? W * 0.25 : W / 2, ly = gouLand(W, H) ? H * 0.78 : H * 0.46, ph = Math.min(H * 0.34, 230); gou.t2 = (gou.t2 || 0) + dt; chx2(ctx, me.id, lx, ly, ph, { anim: 'aim', t: gou.t2, yaw: 0.5, ring: '#ffd43b', team: G.team ? G.team[me.id] : null }); ctx.font = `${Math.round(ph * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_HERO[gouHero(G, me.id)].e, lx + ph * 0.42, ly - ph * 0.5); return { P, ku: sc }; }
     ctx.save(); if (rot) { ctx.translate(W / 2, H / 2); ctx.rotate(-rot); ctx.translate(-W / 2, -H / 2); }
+    if (GM.my) gouMy2(ctx, X, Y, sc, 0); else {
     const th = GM.th; ctx.fillStyle = th.s[0]; ctx.fillRect(X(0), Y(0), GOU.W * sc, GOU.H * sc);
     ctx.fillStyle = th.s[1]; for (let gx = 0; gx < GOU.W; gx += 100) for (let gy = 0; gy < GOU.H; gy += 100) if (((gx + gy) / 100) % 2 === 0) ctx.fillRect(X(gx), Y(gy), 100 * sc + 0.5, 100 * sc + 0.5);
     ctx.strokeStyle = '#a0723f'; ctx.lineWidth = 10 * sc; ctx.strokeRect(X(0) - 5 * sc, Y(0) - 5 * sc, (GOU.W + 10) * sc, (GOU.H + 10) * sc);
-    for (const [rx, ry, rr] of GM.rocks) upr(X(rx), Y(ry), () => { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(rx + 6), Y(ry + 10), rr * sc, rr * sc * 0.9, 0, 0, 7); ctx.fill(); const gr = ctx.createRadialGradient(X(rx - rr * 0.35), Y(ry - rr * 0.4), 4, X(rx), Y(ry), rr * sc); gr.addColorStop(0, '#b7c0c9'); gr.addColorStop(1, '#5b6570'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(rx), Y(ry), rr * sc, 0, 7); ctx.fill(); });
+    for (const [rx, ry, rr] of GM.rocks) upr(X(rx), Y(ry), () => { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(rx + 6), Y(ry + 10), rr * sc, rr * sc * 0.9, 0, 0, 7); ctx.fill(); const gr = ctx.createRadialGradient(X(rx - rr * 0.35), Y(ry - rr * 0.4), 4, X(rx), Y(ry), rr * sc); gr.addColorStop(0, '#b7c0c9'); gr.addColorStop(1, '#5b6570'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(rx), Y(ry), rr * sc, 0, 7); ctx.fill(); }); }
     const wk2 = gouWallK(G, gouEl(G)); if (wk2 > 0) for (const [x0, y0, x1, y1] of gouLayout(gouLanes(G).length).walls) { ctx.globalAlpha = wk2; ctx.fillStyle = '#6f6a62'; ctx.fillRect(X(x0), Y(y0), (x1 - x0) * sc, (y1 - y0) * sc); ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2; ctx.strokeRect(X(x0), Y(y0), (x1 - x0) * sc, (y1 - y0) * sc); ctx.globalAlpha = 1; } // 单挑赛的隔墙
     const t = performance.now();
     for (const it of G.items || []) { if (gou.taken[it.i] || !GOU_IT[it.ty]) continue; const b = Math.sin(t / 300 + it.i) * 3; upr(X(it.x), Y(it.y), () => { ctx.fillStyle = 'rgba(255,240,180,.9)'; ctx.beginPath(); ctx.arc(X(it.x), Y(it.y) + b, 18 * sc + 4, 0, 7); ctx.fill(); ctx.strokeStyle = GOU_IT[it.ty].c; ctx.lineWidth = 3; ctx.stroke(); ctx.font = `${Math.round(20 * sc + 6)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_IT[it.ty].e, X(it.x), Y(it.y) + b); }); }
@@ -635,7 +637,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       ctx.globalAlpha = 1;
     }
     const mb = iAmIn ? gouBush(m.x, m.y) : -1; // 草丛画在人上面；自己躲的那个变淡
-    GM.bush.forEach(([bx, by, br], i) => { ctx.globalAlpha = i === mb ? 0.35 : 0.88; ctx.fillStyle = '#2b7a3a'; for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; ctx.beginPath(); ctx.arc(X(bx + Math.cos(a) * br * 0.45), Y(by + Math.sin(a) * br * 0.45), br * 0.55 * sc, 0, 7); ctx.fill(); } ctx.fillStyle = '#3f9a4c'; ctx.beginPath(); ctx.arc(X(bx), Y(by), br * 0.6 * sc, 0, 7); ctx.fill(); });
+    if (GM.my) gouMy2(ctx, X, Y, sc, 1, mb); else GM.bush.forEach(([bx, by, br], i) => { ctx.globalAlpha = i === mb ? 0.35 : 0.88; ctx.fillStyle = '#2b7a3a'; for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; ctx.beginPath(); ctx.arc(X(bx + Math.cos(a) * br * 0.45), Y(by + Math.sin(a) * br * 0.45), br * 0.55 * sc, 0, 7); ctx.fill(); } ctx.fillStyle = '#3f9a4c'; ctx.beginPath(); ctx.arc(X(bx), Y(by), br * 0.6 * sc, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1; ctx.restore();
     return { P, ku: sc };
   }
@@ -766,7 +768,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     else if (iAmIn && m.stun > 0 && el >= 0) { ctx.fillStyle = '#ffd43b'; ctx.font = '900 16px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('💫 晕了！', cx, H * 0.17); ctx.fillText('💫 晕了！', cx, H * 0.17); }
   }
   // ── 3D 场景 ──
-  function gouFloorCanvas() { // 场地的地板：草坪 / 沙地条纹 + 小路 + 中间圆场 + 出生圈 + 小花
+  function gouFloorCanvas() { if (GM.my) return gou.fl || (gou.fl = gouMyFloor()); // 场地的地板：草坪 / 沙地条纹 + 小路 + 中间圆场 + 出生圈 + 小花
     const c = document.createElement('canvas'), k = 1024 / GOU.W, th = GM.th; c.width = 1024; c.height = Math.round(GOU.H * k); const x = c.getContext('2d'); x.scale(k, k);
     for (let i = 0; i < GOU.W; i += 70) { x.fillStyle = th.s[(i / 70) % 2]; x.fillRect(i, 0, 70, GOU.H); }
     let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -804,27 +806,28 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     const W = GOU.W, H = GOU.H, L = c => new T.MeshLambertMaterial({ color: c });
     const outside = new T.Mesh(new T.PlaneGeometry(W + 3000, H + 3000), L(GM.th.out)); outside.rotation.x = -Math.PI / 2; outside.position.set(W / 2, -3, H / 2); outside.material.depthWrite = false; outside.renderOrder = -1; scene.add(outside); // 先画、不写深度：两层地只差 3，竖屏停住不动时外面这层会抢到草地前面（一条条横纹 / 整块变深色）
     const tex = new T.CanvasTexture(gouFloorCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    const floor = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshLambertMaterial({ map: tex })); floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
+    const floor = new T.Mesh(new T.PlaneGeometry(W, H), GM.my ? myFlat(tex) : new T.MeshLambertMaterial({ map: tex })); if (GM.my) { floor.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); outside.visible = false; } floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
+    const my = GM.my ? gouMy3(scene) : null, RK = my ? [] : GM.rocks, BU = my ? [] : GM.bush; // 🇲🇾 自己有一整套布景：下面的墙、火把、树、石头、草丛都不做
     // 石头矮墙 + 柱子 + 四个角的火把
     const stone = new T.MeshLambertMaterial({ color: 0x8e8a80 }), cap = L(0xb3ada0), wallH = 30, th = 26;
     const at = (x, y, z) => { const o = new T.Object3D(); o.position.set(x, y, z); return o; }, stat = (L, mat) => { if (!L.length) return; const m = new T.Mesh(gouMerge(L), mat); scene.add(m); L.forEach(q => q[0].dispose()); }, wl = [], box = (w, h, d, x, y, z) => wl.push([new T.BoxGeometry(w, h, d), at(x, y, z)]);
-    box(W + th * 2, wallH, th, W / 2, wallH / 2, -th / 2); box(W + th * 2, wallH, th, W / 2, wallH / 2, H + th / 2); box(th, wallH, H, -th / 2, wallH / 2, H / 2); box(th, wallH, H, W + th / 2, wallH / 2, H / 2); stat(wl, stone);
+    box(W + th * 2, wallH, th, W / 2, wallH / 2, -th / 2); box(W + th * 2, wallH, th, W / 2, wallH / 2, H + th / 2); box(th, wallH, H, -th / 2, wallH / 2, H / 2); box(th, wallH, H, W + th / 2, wallH / 2, H / 2); stat(my ? [] : wl, stone);
     const flame = new T.MeshBasicMaterial({ color: 0xffb347 }), glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,200,90,1)'); g.addColorStop(1, 'rgba(255,120,30,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
     const pls = [], pillar = (x, z, torch) => { pls.push([x, z]); if (torch) { const f = new T.Mesh(new T.ConeGeometry(8, 22, 8), flame); f.position.set(x, 84, z); scene.add(f); const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); gl.scale.set(90, 90, 1); gl.position.set(x, 86, z); scene.add(gl); } };
-    for (let x = 0; x <= W; x += 350) { pillar(x, -th / 2, x === 0 || x >= W); pillar(x, H + th / 2, x === 0 || x >= W); }
-    for (let z = 275; z < H; z += 275) { pillar(-th / 2, z); pillar(W + th / 2, z); }
-    const inst = (geo, mat, list, f) => { const im = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach((q, i) => { f(o, q); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
+    for (let x = 0; x <= W && !my; x += 350) { pillar(x, -th / 2, x === 0 || x >= W); pillar(x, H + th / 2, x === 0 || x >= W); }
+    for (let z = 275; z < H && !my; z += 275) { pillar(-th / 2, z); pillar(W + th / 2, z); }
+    const inst = (geo, mat, list, f) => { const im = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach((q, i) => { f(o, q); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.visible = list.length > 0; scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
     inst(new T.BoxGeometry(44, 64, 44), stone, pls, (o, [x, z]) => o.position.set(x, 32, z)); inst(new T.BoxGeometry(52, 8, 52), cap, pls, (o, [x, z]) => o.position.set(x, 68, z));
     // 场外的树
     const trunk = L(0x6b4a2b), leafA = new T.MeshToonMaterial({ color: 0x2f8f46, gradientMap: grad }), leafB = new T.MeshToonMaterial({ color: 0x3fae55, gradientMap: grad });
     const coneA = new T.ConeGeometry(48, 90, 8, 1, true), coneB = new T.ConeGeometry(36, 70, 8, 1, true), trunkG = new T.CylinderGeometry(8, 11, 50, 6, 1, true); // 底面从上面看不到，不做
     let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const trees = []; for (let i = 0; i < 70; i++) { let x, z; do { x = -700 + rnd() * (W + 1400); z = -600 + rnd() * (H + 1200); } while (x > -110 && x < W + 110 && z > -110 && z < H + 110); trees.push([x, z, 0.8 + rnd() * 0.7]); }
+    const trees = []; for (let i = my ? 70 : 0; i < 70; i++) { let x, z; do { x = -700 + rnd() * (W + 1400); z = -600 + rnd() * (H + 1200); } while (x > -110 && x < W + 110 && z > -110 && z < H + 110); trees.push([x, z, 0.8 + rnd() * 0.7]); }
     const treeI = [[trunkG, trunk, 25], [coneA, leafA, 85], [coneB, leafB, 135]].map(([geo, mat, y]) => inst(geo, mat, trees, (o, [x, z, k]) => { o.position.set(x, y * k, z); o.scale.setScalar(k); })); treeI.forEach(q => { q.frustumCulled = false; }); // 看不看得到由 gou3Cull 自己算；three.js 只记第一格的范围，不关掉会整片树一起不见
     // 大石头：有棱有角 + 顶上一点青苔；大颗的长出发光水晶
     const moss = new T.MeshToonMaterial({ color: 0x5b9e45, gradientMap: grad }), crystal = new T.MeshToonMaterial({ color: 0x7ee8fa, emissive: 0x1d6f84, gradientMap: grad }), rockM = new T.MeshToonMaterial({ color: GM.th.rock, gradientMap: grad });
     const rk = [], ms = [], cy = [];
-    for (const [rx, ry, rr] of GM.rocks) {
+    for (const [rx, ry, rr] of RK) {
       const geo = new T.IcosahedronGeometry(rr, 1), pa = geo.attributes.position;
       for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), f = 1 + 0.14 * Math.sin(x * 0.21 + y * 0.37 + z * 0.53 + rx + ry); pa.setXYZ(i, x * f, y * f * 0.78, z * f); }
       geo.computeVertexNormals();
@@ -834,18 +837,18 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     }
     stat(rk, rockM); stat(ms, moss); stat(cy, crystal);
     // 草丛：一团一团的叶子；自己躲进去那团会变透明
-    const bushG = new T.IcosahedronGeometry(1, 1), BC = [0x37a048, 0x2f8f3f], bM = new T.MeshToonMaterial({ gradientMap: grad }), bF = new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.4, depthWrite: false }), bN = GM.bush.length * 7, bm = [];
-    GM.bush.forEach(([bx, by, br], i) => { for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, d = k ? br * 0.5 : 0, r0 = br * (k ? 0.5 : 0.62), m = at(bx + Math.cos(a) * d, r0 * 0.55, by + Math.sin(a) * d); m.scale.set(r0, r0 * 0.75, r0); m.updateMatrix(); bm.push(m.matrix); } });
-    const bAll = new T.InstancedMesh(bushG, bM, Math.max(1, bN)), bOne = new T.InstancedMesh(bushG, bF, 7); bAll.count = bN; bm.forEach((m, k) => { bAll.setMatrixAt(k, m); bAll.setColorAt(k, new T.Color(BC[((k / 7) | 0) % 2])); }); bOne.visible = false; bAll.frustumCulled = bOne.frustumCulled = false; scene.add(bAll); scene.add(bOne);
-    const bushes = { hid: -1, show(v, mb) { bAll.userData.on = v; bOne.visible = v && mb >= 0; if (mb === this.hid) return; this.hid = mb; if (mb >= 0) { for (let k = 0; k < 7; k++) bOne.setMatrixAt(k, bm[mb * 7 + k]); bOne.instanceMatrix.needsUpdate = true; bF.color.set(BC[mb % 2]); } } }; // 自己躲的那团变透明，其他的一次画完
-    const culls = [gou3CullOf(treeI, 1, trees.map(([x, z, k]) => [x, 85 * k, z, 100 * k])), gou3CullOf([bAll], 7, GM.bush.map(([x, z, q]) => [x, q * 0.35, z, q * 1.15]))]; // 看不到的树和草丛不画
+    const bushG = new T.IcosahedronGeometry(1, 1), BC = [0x37a048, 0x2f8f3f], bM = new T.MeshToonMaterial({ gradientMap: grad }), bF = new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.4, depthWrite: false }), bN = BU.length * 7, bm = [];
+    BU.forEach(([bx, by, br], i) => { for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, d = k ? br * 0.5 : 0, r0 = br * (k ? 0.5 : 0.62), m = at(bx + Math.cos(a) * d, r0 * 0.55, by + Math.sin(a) * d); m.scale.set(r0, r0 * 0.75, r0); m.updateMatrix(); bm.push(m.matrix); } });
+    const bAll = new T.InstancedMesh(bushG, bM, Math.max(1, bN)), bOne = new T.InstancedMesh(bushG, bF, 7); bAll.count = bN; bm.forEach((m, k) => { bAll.setMatrixAt(k, m); bAll.setColorAt(k, new T.Color(BC[((k / 7) | 0) % 2])); }); bOne.visible = false; bAll.visible = bN > 0; bAll.frustumCulled = bOne.frustumCulled = false; scene.add(bAll); scene.add(bOne);
+    const bushes = my ? my.bushes : { hid: -1, show(v, mb) { bAll.userData.on = v; bOne.visible = v && mb >= 0; if (mb === this.hid) return; this.hid = mb; if (mb >= 0) { for (let k = 0; k < 7; k++) bOne.setMatrixAt(k, bm[mb * 7 + k]); bOne.instanceMatrix.needsUpdate = true; bF.color.set(BC[mb % 2]); } } }; // 自己躲的那团变透明，其他的一次画完
+    const culls = my ? [] : [gou3CullOf(treeI, 1, trees.map(([x, z, k]) => [x, 85 * k, z, 100 * k])), gou3CullOf([bAll], 7, GM.bush.map(([x, z, q]) => [x, q * 0.35, z, q * 1.15]))]; // 看不到的树和草丛不画
     scene.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false; }); // 到这里为止的都不会动：不用每格重算位置
     // 瞄准线（自己的黄色 / 闪现蓝色 + 别人的淡色）
     const dash = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 40); return c; })();
     const stripGeo = new T.PlaneGeometry(14, 1); stripGeo.rotateX(-Math.PI / 2); stripGeo.translate(0, 0, 0.5);
     const mkStrip = col => { const t = new T.CanvasTexture(dash); t.wrapT = T.RepeatWrapping; t.repeat.set(1, GOU.H_RANGE / 36); const mm = new T.Mesh(stripGeo, new T.MeshBasicMaterial({ color: col, map: t, transparent: true, opacity: 0.9, depthWrite: false })); mm.scale.z = GOU.H_RANGE; mm.visible = false; mm.renderOrder = 2; scene.add(mm); return mm; };
     renderer.domElement.className = 'gou3d';
-    gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
+    gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, my, floor, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
     try { gouGearPic(); } catch {} try { gouKoPre(); } catch (e) { console.error('gouKoPre', e); }
     for (const ty of Object.keys(GOU_IT)) { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); } // 道具先做好藏着：第一次出道具才不会卡一下
@@ -900,7 +903,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
   }
   function gou3Cull(r3, cam) { // 只留镜头看得到的，往前排；看到的没变就什么都不传
     const T = r3.T, F = r3.fr || (r3.fr = new T.Frustum()); cam.updateMatrixWorld(); F.setFromProjectionMatrix((r3.pm || (r3.pm = new T.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const V = r3.vis || (r3.vis = []);
+    if (r3.my) gouMyCull(r3); const V = r3.vis || (r3.vis = []);
     for (const q of r3.culls) {
       const bush = q.per === 7, on = !bush || q.im[0].userData.on; let n = 0, h = 7; if (on) for (let i = 0; i < q.at.length; i++) { const a = q.at[i]; if ((bush && i === r3.bushes.hid) || !gou3See(r3, a[0], a[1], a[2], a[3])) continue; V[n++] = i; h = (h * 31 + i + 1) | 0; }
       if (h === q.sig) continue; q.sig = h; const p = q.per;
@@ -968,7 +971,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     gou3Walls(G, pick); cam.updateMatrixWorld(); const fn = r3.fn = (r3.fn || 0) + 1, pv = r3.pv || (r3.pv = new T.Vector3()), inView = (x, y) => { pv.set(x, 50, y).project(cam); return Math.abs(pv.x) < 1.3 && Math.abs(pv.y) < 1.35; };
     // 草丛：选英雄时收起来；自己躲的那团变透明
     const mb = iAmIn && !pick ? gouBush(m.x, m.y) : -1;
-    r3.bushes.show(!pick, mb);
+    r3.bushes.show(!pick, mb); if (r3.my) gouMyTick(G, pick ? -9 : gouEl(G), dt, pick);
     // 人
     const shown = new Set(), far = r3.far && fn % 8 && r3.farN === G.ids.length ? r3.far : (r3.farN = G.ids.length, r3.far = G.ids.filter(id => id !== me.id).map(id => [id, gouOf(id)]).filter(([, p]) => p).sort((a, b) => Math.hypot(a[1].x - m.x, a[1].y - m.y) - Math.hypot(b[1].x - m.x, b[1].y - m.y)).map(q => q[0])), eating = gouEating(G), el = pick ? -9 : gouEl(G);
     G.ids.forEach(id => {
