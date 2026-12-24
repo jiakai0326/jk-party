@@ -138,7 +138,8 @@
       <section class="shelf"><div class="lbl">大家最爱玩</div>
         <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
       </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>`;
+      <p class="tiny">仅供娱乐，请理性游戏</p>
+      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
     { // 我的人物：会动，点一下开选人画面
       const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
       if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
@@ -173,6 +174,8 @@
     on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
+    on('newsBtn', newsAll);
+    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -8996,6 +8999,7 @@
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
         <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
+        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
         <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
         ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
         ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
@@ -9070,6 +9074,7 @@
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
+    newsBar(); // 「有新版」那条：游戏中收起来
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
@@ -9157,6 +9162,7 @@
     $$('[data-cupn]').forEach(b => (b.onclick = () => { ui.cupN = +b.dataset.cupn; sfx.tap(); render('ov'); }));
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
+    on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
     on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
@@ -9206,7 +9212,7 @@
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) joinRoom('HALL');
+  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
 })();
 
