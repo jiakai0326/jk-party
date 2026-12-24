@@ -92,6 +92,7 @@ node test/t_bow.js               # 射箭
 node test/t_hook_ko.js [1-9]     # 🎬 勾勾乐最后一击：只有决定整场那一下才播、大家一起播、跳过、掉线、重开、2D
 node test/t_hook_rate.js [calc|live|card|page]  # 📊 勾勾乐评分：公式、几支手机数到一样、成绩卡、评分页
 node test/t_hook_ui.js           # 🪝 勾勾乐画面：准备按钮、3-2-1、领先徽章、滑屏幕看别处
+node test/t_hook_pan.js [probe|touch|hint|modes]  # 👀 勾勾乐滑屏幕看别处：两只手指真触控、方向、不延迟、滑到底、按钮之间、重画不断、箭头、提示
 node test/t_cast.js              # 🧍 12 个人物 + 颜色：拿掉的旧人物有人接、同人物不同颜色、每支手机一样
 node test/t_hook_cast.js         # 🎨 勾勾乐两个人同一个人物：头像、场上、最后一击、成绩卡分得出
 node test/t_hook_my.js           # 🇲🇾 勾勾乐老街地图

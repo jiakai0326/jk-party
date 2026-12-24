@@ -9154,7 +9154,7 @@
   const typing = e => e.target && e.target.closest && e.target.closest('input,textarea');
   document.addEventListener('contextmenu', e => { if (!typing(e)) e.preventDefault(); });
   document.addEventListener('selectstart', e => { if (!typing(e)) e.preventDefault(); });
-  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas') && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });
