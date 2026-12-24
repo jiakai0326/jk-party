@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.36.0 — 2026-12-24 18:47
+- 勾勾乐 ⚔️ 单挑赛上线：2–8 人一对一，断线算弃权，3D 人物省一半 CPU
+- Previous README: `docs/archive/README_2026-12-24_1847.md`
+
 ## v0.35.0 — 2026-12-24 10:12
 - 新游戏 🛋️ 搬家总动员：大家一队把整间屋子搬上车，8 关，1–8 个人，一个人也能跟电脑玩
 - Previous README: `docs/archive/README_2026-12-24_1012.md`

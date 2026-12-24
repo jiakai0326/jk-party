@@ -380,3 +380,11 @@
 - `state.out`：房主请出去的人的 id（最多 30 个），`lobby.kick` 写进去，重新进来时 `syncPlayers` 拿掉。大厅自动收人不写。
 - **Do not:** 不要把「问不到」当成「没有」；不要在别的地方删 `ndg_players` 又不写 `state.out`，那个人醒来会自己跑回大厅。
 - 测试：`node test/t_drop.js`、`node test/t_hall.js`。
+
+## 🪝 勾勾乐单挑赛 / 掉线 / 省电（v0.36.0）
+- **草地被盖住**：场地外面那层地（`outside`）跟草地高度只差 3，远看会抢着画。现在 `outside` 先画、`depthWrite: false`。**Do not:** 不要把 `outside` 的 `depthWrite` 打开。
+- **树整片不见**：看不到的树由 `gou3Cull` 重新排，three.js 只记第一格的范围，所以树、草丛的 `frustumCulled` 一定是 `false`。**Do not:** 不要打开；改了就跑 `GPU=1 node test/cull_hook.js`（要 0 点不同）。
+- **单挑赛**：`g.duel`，`g.pairs` = 这一轮的配对，`gouLanes` = 真的有打的几对（轮空不占一格），`gouFoe` 只认同一格的人；换轮的倒数用 `GOU_DU.CD`。
+- **掉线**：自己手机判自己倒下，所以手机睡着的人打不死。`gouAway`：3.5 秒没声音 → 房主写 `g.chk[id]`，醒着的手机自己删掉；再 5 秒没人删 → `gouForfeit`（`g.ff`）。房主自己不见了，id 最小、还在线的人接手。**Do not:** 不要只看 presence，锁屏的手机可能还显示在线。
+- 大乱斗 / 组队也一样：睡着的人这一局出局，下一局回来。
+- 测试：`t_hook_duel.js`、`t_hook_away.js`、`cull_hook.js`、`perf_hook.js`。
