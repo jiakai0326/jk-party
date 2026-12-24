@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.41.0 — 2026-12-25 01:00
+- 勾勾乐最后一击：用打的打死那种重做，从打中那一下直接接进动画
+- Previous README: `docs/archive/README_2026-12-25_0100.md`
+
 ## v0.40.0 — 2026-12-25 00:30
 - 勾勾乐滑屏幕看别处重做；漂移小车多一条老街甘榜赛道
 - Previous README: `docs/archive/README_2026-12-25_0030.md`
