@@ -42,7 +42,7 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   await h.ev(() => window.__party.lobby.pickGame('hook')); await sleep(300); await h.ev(() => window.__party.lobby.opt('hook', 'map', 'plaza')); await sleep(300); await h.ev(() => window.__party.lobby.start()); await sleep(1200);
   st = await h.st(); const ih = await X(h, () => window.__party.me.id), ia = await X(a, () => window.__party.me.id);
   console.log('hero pick first', st.g.ph === 'pick', '| cards', await h.has('[data-gouhero="tie"]') && await a.has('[data-gouhero="yue"]'), '| no pad yet', !(await h.has('#gouJoy')), '| map chosen by host = plaza', st.g.map === 'plaza', '| map shown on pick screen', await a.has('.gou-map'));
-  await sleep(600); await a.page.click('[data-gouhero="yue"]', { timeout: 25000 }); await sleep(400); await h.shot('hook_pick'); await h.page.click('[data-gouhero="tie"]', { timeout: 25000 }); await until(async () => (await h.st()).g.ph === 'play' && await h.has('#gouJoy') && await a.has('#gouJoy'), 8000, 60); await sleep(900);
+  await sleep(600); await a.page.click('[data-gouhero="yue"]', { timeout: 25000 }); await a.page.click('#gouGo', { timeout: 25000 }); await sleep(400); await h.shot('hook_pick'); await h.page.click('[data-gouhero="tie"]', { timeout: 25000 }); await h.page.click('#gouGo', { timeout: 25000 }); await until(async () => (await h.st()).g.ph === 'play' && await h.has('#gouJoy') && await a.has('#gouJoy'), 8000, 60); await sleep(900);
   st = await h.st(); console.log('picked heroes → play', st.g.ph === 'play', '| heroes saved', st.g.hero[ih] === 'tie' && st.g.hero[ia] === 'yue');
   for (const c of [h, a]) await calm(c);
   console.log('fps host', await X(h, () => new Promise(r => { let n = 0; const t0 = performance.now(), f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else r(n); }; f(); })));
@@ -185,7 +185,7 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   // 10) 一个人玩（石头峡谷）：有电脑；电脑会走、会打；勾电脑也会拉过来晕（房主那边直接算）；电脑看不到草丛里的人
   const s = await client('一个人');
   await s.ev(() => window.__party.lobby.pickGame('hook')); await sleep(300); await s.ev(() => window.__party.lobby.opt('hook', 'map', 'canyon')); await sleep(300); await s.ev(() => window.__party.lobby.start()); await sleep(800);
-  await s.page.click('[data-gouhero="teng"]'); await sleep(1600); await calm(s);
+  await s.page.click('[data-gouhero="teng"]'); await s.page.click('#gouGo', { timeout: 25000 }); await sleep(1600); await calm(s);
   st = await s.st(); const bot = st.g.ids.find(id => id.startsWith('bot'));
   console.log('solo: has a bot', st.g.ids.length === 2 && !!bot, '| canyon map', st.g.map === 'canyon' && await X(s, () => window.__party.x('GM').rocks.length === 13));
   await until(() => X(s, () => window.__party.x('gouLive')()), 12000, 100); const bp0 = await X(s, b => { const p = window.__party.x('gou').bots[b]; return [p.x, p.y]; }, bot); const bmv = await until(() => X(s, ([b, x, y]) => { const p = window.__party.x('gou').bots[b]; return Math.hypot(p.x - x, p.y - y) > 30; }, [bot, ...bp0]), 5000, 60);
