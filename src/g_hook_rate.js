@@ -100,10 +100,11 @@
     show('<div class="center"><div class="spin"></div><p>载入评分…</p></div>'); const at = app.firstElementChild;
     let r = null; try { r = await sb.rpc('party_match_board', { p_game: 'hook' }); } catch {} if (app.firstElementChild !== at) return; // 等的时候已经走开
     if (!r || r.error || !Array.isArray(r.data)) return show(note('评分现在拿不到，等一下再来看。之前打的都还在。'));
-    const L = r.data.map(p => ({ ...p, d: p.d || {} })); if (!L.length) return show(note('还没有人有评分，去打一场勾勾乐，第一个就是你。'));
+    // 打满 3 场才有名次，不然一场高分就排第一
+    const need = p => Math.max(0, 3 - (+p.n || 0)), A = r.data.map(p => ({ ...p, d: p.d || {} })), L = [...A.filter(p => !need(p)), ...A.filter(need)]; if (!L.length) return show(note('还没有人有评分，去打一场勾勾乐，第一个就是你。'));
     const f1 = v => (+v || 0).toFixed(1);
     show(`<section class="panel st-list"><div class="st-row gr-pr st-head"><span>#</span><span>谁</span><span>评分</span><span>最高</span><span>场</span><span>命中</span><span>打倒</span></div>
-      ${L.map((p, i) => `<div class="st-p ${p.pid === me.id ? 'me' : ''}"><div class="st-row gr-pr"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><b>${f1(p.rating)}</b><span>${f1(p.best)}</span><span>${+p.n || 0}</span><span>${+p.d.shot ? Math.round(100 * (+p.d.hit || 0) / +p.d.shot) + '%' : '–'}</span><span>${+p.d.ko || 0}</span></div></div>`).join('')}</section>`);
+      ${L.map((p, i) => `<div class="st-p ${p.pid === me.id ? 'me' : ''}"><div class="st-row gr-pr"><span>${need(p) ? '–' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}${need(p) ? `<small class="gr-need">再打 ${need(p)} 场上榜</small>` : ''}</span><b>${f1(p.rating)}</b><span>${f1(p.best)}</span><span>${+p.n || 0}</span><span>${+p.d.shot ? Math.round(100 * (+p.d.hit || 0) / +p.d.shot) + '%' : '–'}</span><span>${+p.d.ko || 0}</span></div></div>`).join('')}</section>`);
   }
   (() => { const s = document.createElement('style'); s.textContent = `
 .gr-card{overflow:hidden;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
@@ -131,6 +132,7 @@
 .gr-foot{flex:none;margin-top:auto;display:flex;gap:8px}
 .endcard .gr-foot>*{flex:1 1 0;width:auto;margin:0;min-width:0}
 .gr-pr{grid-template-columns:26px 1fr 40px 38px 28px 42px 36px;gap:4px;cursor:default}
+.gr-need{display:block;font-size:11px;font-weight:400;color:var(--mute)}
 .gr-note{padding:14px 4px;text-align:center}
 @media (orientation:landscape) and (max-height:560px){
 .gr-card{padding:6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}

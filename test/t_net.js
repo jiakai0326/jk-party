@@ -15,7 +15,8 @@ const until = async (f, ms = 8000) => { const t0 = Date.now(); let v; while (Dat
   if (r.ok === 'stuck') { await a.page.reload(); await sleep(1500); await a.ev(() => { window.__t = []; const f = window.__party.fx, o = f.toast; f.toast = t => { window.__t.push(String(t)); return o(t); }; }); } await toasts();
   const v2 = await val(); mode = 'dead'; n = 0; r = await add(); const r2 = add(); const back = await a.ev(() => window.__party.state().tst || 0); await r2; const tt = await toasts(); mode = ''; await sleep(500);
   say('no network at all: told once, in plain words', r.ok === false && tt.length === 1 && !/fetch|Error|存不进去/.test(tt[0]), JSON.stringify(tt)); say('and nothing was half done', (await val()) === v2 && (await a.ev(() => window.__party.state().tst || 0)) === v2, back);
-  r = await add(); await sleep(300); say('network back: works at once', r.ok && (await val()) === v2 + 1);
+  // 刚好排在另一个存档后面也不可以被丢掉（以前会没声没息不见）
+  a.ev(() => { window.__party.save(st => { st.tst2 = 1; }); }); r = await add(); await sleep(300); say('network back: works at once', r.ok && (await val()) === v2 + 1);
   // 按开始的那一秒，小明刚好闪断
   await h.ev(() => window.__party.lobby.pickGame('c4')); await sleep(300); const url = a.page.url(); await a.page.goto('about:blank'); await sleep(1200); await h.ev(() => window.__party.lobby.start()); await sleep(400); const s = await h.st();
   say('start while his phone blinks: he is still in the game', s.phase === 'play' && (s.g.p || s.g.ids || []).includes(id), JSON.stringify(s.g.p || s.g.ids)); await a.page.goto(url); say('and he comes back into it', await until(async () => a.has('.c4b')));

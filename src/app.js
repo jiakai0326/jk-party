@@ -481,12 +481,12 @@
   const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
   const netRace = p => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 6000)))]).finally(() => clearTimeout(t)); };
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)); // 数据库会换栏位的次序，所以排好再对
-  let netToast = 0, netDown = 0;
+  let netToast = 0, netFail = 0;
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
-    let q = false; while (busy) { q = true; await new Promise(r => setTimeout(r, 40)); }
-    if (!S || !code || (q && Date.now() < netDown)) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
+    const nf = netFail; while (busy) { await new Promise(r => setTimeout(r, 40)); }
+    if (!S || !code || nf !== netFail) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
     busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {
@@ -503,7 +503,7 @@
           if (!netErr(error)) break;
         }
         if (error) { // 真的送不出去：画面退回去（不要骗人说按到了），讲一次就好
-          netDown = Date.now() + 1500; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
+          netFail++; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
           if (ver === base) { S = prev; role = S.hostId === me.id ? 'host' : 'guest'; ver = base - 1; render(); } refresh(); return false;
         }
         if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); } catch {} return true; }
