@@ -429,7 +429,7 @@ void main() { vec3 n = normalize(v); float y = abs(n.y); vec3 k = mix(c, b, smoo
     const put = () => { const S = L[a.i], p = pr(a.i); a.q = S[0]; a.half = wkHalf = S[2] ? 1 : 0; world.quality(a.q); renderer.setPixelRatio(a.mic === 2 && a.touch ? Math.max(Math.min(1, p), p * 0.87) : p); a.n = a.s = a.m1 = a.m2 = a.good = a.bad = 0; a.skip = 1.2; }; // 自己开着麦：少画四分之一的点（看不太出来，凉一点）
     const go = (i, save) => { a.i = i; a.at = a.tr = 0; put(); if (save) try { localStorage.setItem(a.key, JSON.stringify({ v: 2, i, t: Date.now() })); } catch {} };
     if (a.w !== world) { Object.assign(a, { w: world, i: Math.min(a.i, L.findIndex(s => s[2]) - 1), cap: 0, need: 6, cpu: 0, lock: 0, ok: {}, f0: null, tr: 0, at: 0, mic: micNow() }); put(); a.skip = 3; } // 新的一局：先热身，不算
-    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
+    if (!(realDt > 0) || realDt > 1 || (typeof document !== 'undefined' && document.hidden) || (typeof COV !== 'undefined' && COV.k)) { a.n = a.s = a.m1 = a.m2 = 0; return a.q; } if (a.skip > 0) { a.skip -= realDt; return a.q; }
     a.n++; a.s += realDt; if (realDt > a.m1) { a.m2 = a.m1; a.m1 = realDt; } else if (realDt > a.m2) a.m2 = realDt; if (a.s < 1.6) return a.q;
     const f = a.n > 8 ? (a.n - 2) / (a.s - a.m1 - a.m2) : a.n / a.s; a.at += a.s; a.n = a.s = a.m1 = a.m2 = 0; a.fps = f; // 最久的两格不算：卡一下不是慢
     const m = micNow(); if (m !== a.mic) { const p = a.mic === 2 || m === 2; a.mic = m; if (p) { put(); return a.q; } } if (a.at > 45) a.ok[a.i] = 1; // 这一级玩过 45 秒：之后才掉 = 热了，不是手机不行
