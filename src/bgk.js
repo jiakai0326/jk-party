@@ -37,7 +37,9 @@
   const bgkB = (x, f, a, b, w, h, r = 0, s, lw = 2) => bgkP(x, f, s, lw, q => q.roundRect(a, b, w, h, r));
   const bgkL = (x, c, lw, ...p) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
   const bgkG = (x, x0, y0, x1, y1, ...st) => { const g = x.createLinearGradient(x0, y0, x1, y1); for (let i = 0; i < st.length; i += 2) g.addColorStop(st[i], st[i + 1]); return g; };
-  const bgkGlow = (x, cx, cy, r, c, a = 0.6) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, bgkA(c, a)); g.addColorStop(0.45, bgkA(c, a * 0.35)); g.addColorStop(1, bgkA(c, 0)); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  const bgkGlow = (x, cx, cy, r, c, a = 0.6) => { // 画面上的光照大小存好再搬（每格重算渐变很贵）；画进背景的照旧直接画
+    if (x.canvas.isConnected && !x.getTransform().b && a <= 1) { const al = x.globalAlpha, z = pplQ(r); x.globalAlpha = al * Math.max(0, a); pplBake(x, 'glow' + c + z.toFixed(1), cx, cy, z, z, z, z, g => bgkGlow(g, 0, 0, z, c, 1)); x.globalAlpha = al; return; }
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, bgkA(c, a)); g.addColorStop(0.45, bgkA(c, a * 0.35)); g.addColorStop(1, bgkA(c, 0)); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
   // 有厚度的方块：底色 + 右边暗 + 上面亮 + 外线
   const bgkBox = (x, c, a, b, w, h, r = 4, lw = 3) => { x.save(); x.beginPath(); x.roundRect(a, b, w, h, r); x.fillStyle = c; x.fill(); x.clip(); x.fillStyle = bgkA(bgkDk(c, 0.55), 0.5); x.fillRect(a + w * 0.8, b, w * 0.2, h); x.fillRect(a, b + h - Math.min(8, h * 0.16), w, h); x.fillStyle = bgkA(bgkLt(c, 0.6), 0.55); x.fillRect(a, b, w, Math.min(7, h * 0.12)); x.restore(); bgkB(x, null, a, b, w, h, r, BGK_INK, lw); };
   const bgkTx = (x, t, a, b, size, c, o = {}) => { x.font = `${o.w || 800} ${size}px ${o.f || 'sans-serif'}`; x.textAlign = o.al || 'center'; x.textBaseline = o.bl || 'middle'; x.lineJoin = 'round'; if (o.s !== 0) { x.lineWidth = o.lw || Math.max(3, size * 0.24); x.strokeStyle = o.s || BGK_INK; x.strokeText(t, a, b); } x.fillStyle = c; x.fillText(t, a, b); };

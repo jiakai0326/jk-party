@@ -170,6 +170,7 @@
     if (T % 1.6 < 0.8) for (const a of [692, 1108]) { bgkGlow(ctx, X(a), Y(-50), 34 * S2, '#ff4b4b', 0.8); bgkE(ctx, '#ff6b6b', X(a), Y(-50), 5 * S2); }
     // 箱子
     for (const c of Object.values(br.crates)) if (!c.taken) { const z = 38 * S2, x = X(c.x), y = Y(c.y); bgkGlow(ctx, x, y - z * 0.5, z * 1.7, c.k === 'gun' ? '#ffb03c' : c.k === 'heal' ? '#ff7d9c' : '#ffe066', 0.45 + 0.2 * Math.sin(T * 5)); bgkCrate(ctx, x, y, z); brIcon(ctx, c.k, x, y - z * (1.55 + 0.08 * Math.sin(T * 4)), z * 0.62); }
+    const tg = [];
     for (const b of br.bul) { const x = X(b.x), y = Y(b.y), d = Math.sign(b.vx) || 1; ctx.fillStyle = bgkG(ctx, x - d * 70 * S2, 0, x, 0, 0, 'rgba(255,190,60,0)', 1, 'rgba(255,230,140,.95)'); ctx.fillRect(Math.min(x, x - d * 70 * S2), y - 3.5 * S2, 70 * S2, 7 * S2); bgkE(ctx, '#fff6c8', x, y, 9 * S2, 6 * S2, BGK_INK, 2); }
     // 人：自己画在最前面
     const FH = 98, h = FH * S2; for (const id of [...G.ids.filter(i => i !== me.id), me.id]) {
@@ -187,7 +188,8 @@
       if (mine && el > 0 && G.ph === 'play') bgkP(ctx, '#ffe066', BGK_INK, 2.4, z => { const b = y - h * 1.62 - Math.sin(T * 5) * 3; z.moveTo(x - 7, b - 9); z.lineTo(x + 7, b - 9); z.lineTo(x, b); z.closePath(); });
       pplDraw(ctx, id, x, y, h, o); if (gun && !fly) bgkGun(ctx, x + f * h * 0.36, y - h * 0.42, f > 0 ? 0 : Math.PI, h * 0.42);
       if (prot) { const z = h * 0.68, k = 0.7 + 0.3 * Math.sin(T * 8); ctx.save(); ctx.globalAlpha = k; bgkE(ctx, 'rgba(150,230,255,.2)', x, y - h * 0.52, z, z, '#e9fbff', 3); bgkP(ctx, null, 'rgba(255,255,255,.9)', 4, c => c.arc(x, y - h * 0.52, z * 0.8, 3.5, 4.4)); ctx.restore(); }
-      const dmg = Math.round(dmgOf(p)); pplTag(ctx, `${mine ? '你' : pname(id).slice(0, 4)} ${dmg}%`, x, y - h * 1.38, Math.max(10, 14 * S2), pcolor(id), mine, mine ? null : dmg > 100 ? '#ff9d8a' : dmg > 50 ? '#ffe08a' : '#fff'); }
+      const dmg = Math.round(dmgOf(p)); tg.push([mine, `${mine ? '你' : pname(id).slice(0, 4)} ${dmg}%`, x, y - h * 1.38, pcolor(id), mine ? null : dmg > 100 ? '#ff9d8a' : dmg > 50 ? '#ffe08a' : '#fff']); }
+    { const z = Math.max(10, 14 * S2), q = []; for (const [mine, t, x, y0, col, c2] of tg.sort((a, b) => b[0] - a[0])) { let y = y0; for (let i = 0; i < 9 && q.some(o => Math.abs(o[0] - x) < z * 4.7 && Math.abs(o[1] - y) < z * 1.45); i++) y -= z * 0.75; q.push([x, y]); pplTag(ctx, t, x, y, z, col, mine, c2); } } // 名字不叠在一起
     for (const e of br.fx) { e.t += 0.03; const k = e.t * 2, x = X(e.x), y = Y(e.y); if (e.dust) bgkPuff(ctx, x, y, 24 * S2, k, '#f3dccf'); else if (e.ko) { const d = Math.atan2(H / 2 - y, W / 2 - x); ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(x, y); ctx.rotate(d); for (const [w, c] of [[70, e.ko], [40, '#fff']]) bgkP(ctx, c, null, 0, z => { z.moveTo(-60, -w * 0.3); z.lineTo(Math.max(W, H) * (0.3 + k), -w * (1 - k)); z.lineTo(Math.max(W, H) * (0.3 + k), w * (1 - k)); z.lineTo(-60, w * 0.3); }); ctx.restore(); bgkHit(ctx, x, y, 90 * S2 + 30, k, e.ko, e.x); } else bgkHit(ctx, x, y, (e.big ? 66 : 44) * S2, k, e.big ? '#ff8a4a' : '#ffd43b', e.x); } br.fx = br.fx.filter(e => e.t < 0.5);
     // 上面：头像 + % + 命
      const n = G.ids.length, col = Math.min(n, W > 620 ? 8 : 4), cw = Math.min(104, (W - 10) / col), sx = (W - cw * col) / 2;
