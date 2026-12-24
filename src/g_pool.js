@@ -686,8 +686,9 @@
     const P = sim ? sim.S.B.map(b => (b.on ? [b.x, b.y] : 0)) : tq.lay.slice(); if (!sim && mine && sh.hand && tq.cue) P[0] = tq.cue;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, tq.cw, tq.ch);
     tqScene(ctx, M, P, now, null);
-    if (sim || sh.ph !== 'play' || !P[0]) return;
+    tq.anim = 0; if (sim || sh.ph !== 'play' || !P[0]) return;
     const X = (x, y) => tqPX(M, x, y), Y = (x, y) => tqPY(M, x, y), pulse = 0.5 + 0.5 * Math.sin(now / 260);
+    tq.anim = (sh.hand && (mine || (tq.rem && tq.rem.n === sh.n))) || (mine && tq.call < 0 && tqNeedCall(sh)) ? 1 : 0; // 有东西在一闪一闪（可以放白球的范围、要选的袋）才需要一直画
     // 白球可以拖：范围 + 圈
     if (sh.hand && (mine || (tq.rem && tq.rem.n === sh.n))) {
       ctx.strokeStyle = `rgba(246,226,168,${0.35 + 0.3 * pulse})`; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
@@ -733,7 +734,14 @@
     tqHost(now, g); tqAimSend(now);
     const tm = document.getElementById('tqTm'); if (tm) { const left = g.o.timer && g.ph === 'play' && !tq.sim && tq.shown && tq.shown.n === g.n ? Math.max(0, Math.ceil(g.o.timer - (now - tq.turnAt) / 1000)) : -1, t = left >= 0 ? '⏱ ' + left : ''; if (tm.textContent !== t) tm.textContent = t; }
     if (!tq.M) return; // 刚重画过整页：下一帧再量大小
-    if (tq.dirty || now - tq.drawAt > 50) { tq.dirty = 0; tq.drawAt = now; tqDraw(now, g); }
+    if (tq.dirty || tqSeen(now, g) || (tq.anim && now - tq.drawAt > 50)) { tq.dirty = 0; tq.drawAt = now; tqSeen(now, g); tqDraw(now, g); tq.draws = (tq.draws || 0) + 1; }
+  }
+  // 画面上看得到的东西有没有变（没变就不重画：球停着的时候不用一秒画 20 次）。有变 → 记下新的，回 true
+  function tqSeen(now, g) {
+    const o = tq.sg || (tq.sg = []), sh = tq.shown || g, mine = tqMine(), c = tq.cue, rem = tq.rem && tq.rem.n === sh.n && now - tq.rem.at < 6000 ? tq.rem : null;
+    const v = [sh, g.ph, mine, tq.lay, tq.dx, tq.dy, tq.pw, tq.call, c ? c[0] : -1, c ? c[1] : -1, rem, mine && (tq.drag || now - tq.zt < 1600) ? 1 : 0, tqSet.zoom, tq.M, tq.tbl];
+    let ch = false; for (let i = 0; i < v.length; i++) if (o[i] !== v[i]) { o[i] = v[i]; ch = true; }
+    return ch;
   }
 
   // ── 手指 ──
