@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { spawn, spawnSync } = require('child_process');
 const ORCH = process.argv[2], LANE = process.argv[3], ROOT = path.join(__dirname, '..');
 let server = null, key = null, used = 0, launching = Promise.resolve();
-const closeBrowser = async () => { const s = server; server = null; key = null; used = 0; if (s) { try { await s.close(); } catch {} try { s.kill(); } catch {} } };
+const closeBrowser = async () => { const s = server; server = null; key = null; used = 0; if (s) { let ok = 0; try { await Promise.race([s.close().then(() => { ok = 1; }), new Promise(r => setTimeout(r, 15000))]); } catch {} if (!ok) console.log('lane ' + LANE + ': browser did not close in 15 s, killed'); try { process.kill(s.process().pid, 'SIGKILL'); } catch {} } };
 const lend = args => (launching = launching.then(async () => { // one at a time
   const k = JSON.stringify(args || []);
   if (server && k !== key) await closeBrowser();

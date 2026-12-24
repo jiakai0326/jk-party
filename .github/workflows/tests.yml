@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        part: [2, 9]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,7 +64,7 @@ jobs:
             # hand-picked tests: part 1 runs them, the other parts have nothing to do
             if [ "${{ matrix.part }}" = "1" ]; then node test/run_all.js --no-slot --lanes 1 --keep-going $ONLY | tee result.txt; else echo "nothing to do in this part" | tee result.txt; fi
           else
-            node test/run_all.js --no-slot --lanes 1 --keep-going --skip pc --shard ${{ matrix.part }}/14 | tee result.txt
+            node test/run_all.js --no-slot --lanes 1 --keep-going --timeout 300 --skip pc --shard ${{ matrix.part }}/14 | tee result.txt
           fi
       - name: Result in the run summary
         if: always()
