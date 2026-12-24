@@ -8838,7 +8838,27 @@
   const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   function peekHook() { const G = S && GAMES[S.game]; if (G && G.onPeek) G.onPeek(); }
   let pendingRender = false, spinning = false, lastHTML = '', lastScr = '', lastOv = '', rdyFired = 0;
-  function invalidate() { lastHTML = ''; lastOv = ''; }
+  function invalidate() { lastHTML = ''; lastOv = ''; lobT = null; }
+  // 大厅只换有变的地方：以前有人进来 / 断线 / 按一下，整个大厅（八十几个游戏）重来，手指刚好按着的那格会换掉 = 白按、闪一下。
+  // 拿「上次的样子」和「新的样子」对，不看画面上自己加的记号（搜索藏起来的、开麦的）；对不上就老实整块换。
+  let lobT = null;
+  const htmlT = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  const nkey = n => (n.nodeType === 1 ? n.id || n.dataset.game || n.dataset.pp || n.dataset.cat || '' : '');
+  function domPatch(live, was, now) {
+    const L = [...live.childNodes], W = [...was.childNodes], N = [...now.childNodes]; if (L.length !== W.length) { live.replaceChildren(...N.map(n => n.cloneNode(true))); return; }
+    const byKey = new Map(), plain = [], used = new Set(); W.forEach((w, i) => { const k = nkey(w); if (k && !byKey.has(k)) byKey.set(k, i); else plain.push(i); });
+    const out = N.map(n => {
+      const k = nkey(n); let i = -1; if (k) { if (byKey.has(k)) i = byKey.get(k); } else { const j = plain.findIndex(q => W[q].nodeName === n.nodeName); if (j >= 0) i = plain.splice(j, 1)[0]; }
+      if (i < 0 || used.has(i) || W[i].nodeName !== n.nodeName) return n.cloneNode(true);
+      used.add(i); const l = L[i], w = W[i]; if (w.isEqualNode(n)) return l;
+      if (n.nodeType !== 1) { l.data = n.data; return l; }
+      for (const a of [...w.attributes]) if (!n.hasAttribute(a.name)) l.removeAttribute(a.name);
+      for (const a of [...n.attributes]) if (w.getAttribute(a.name) !== a.value) { l.setAttribute(a.name, a.value); if (a.name === 'value' && l !== document.activeElement) l.value = a.value; }
+      domPatch(l, w, n); return l;
+    });
+    L.forEach((l, i) => { if (!used.has(i)) l.remove(); });
+    let at = live.firstChild; for (const o of out) { if (o === at) at = at.nextSibling; else live.insertBefore(o, at); }
+  }
   function stopAllGames() { for (const g of Object.values(GAMES)) if (g.stop) { try { g.stop(); } catch {} } fx.reset(); invalidate(); }
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
@@ -9084,7 +9104,9 @@
       const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
-      app.innerHTML = html;
+      const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
+      if (nt && lobT && keep && !force) domPatch(app, lobT, nt); else app.innerHTML = html;
+      lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
     }
