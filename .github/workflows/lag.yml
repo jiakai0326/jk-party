@@ -1,0 +1,22 @@
+name: lag
+on: { push: { branches: ["ci/lag"] } }
+permissions: { contents: read }
+jobs:
+  test:
+    name: part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/ms-playwright, key: "pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}" }
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          for i in 1 2 3 4; do for v in new old; do
+            r=$(HTML=$PWD/lagt/$v.html timeout 100 node lagt/kart_lag.js 2>&1 | grep -E 'LAG|FAIL |CRASH|Error' | cut -c1-150 | tr '\n' ' '); echo "$v $i $r"; echo "$v $i $r" >> out.txt; done; done
+          echo "::notice title=LAG ${{ matrix.part }}::$(tr '\n' '~' < out.txt)"
