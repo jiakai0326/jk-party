@@ -8,6 +8,7 @@ const { boot, client, sleep, done } = require('./lib'); let bad = 0; const say =
     say(k + ': the text layer is redrawn at most 8 times a second', r.hud <= 8 && r.frames > 12, JSON.stringify(r));
     const px = await h.ev(v => { const o = window.__party.x(v), c = o.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) s++; return s; }, v); say(k + ': and the text is there', px > 300, px); await h.shot('hud_' + k);
     // 倒数、冷却条照样会动
+    await h.ev(() => window.__party.save(st => { if (!st.g.dead || !st.g.dead[window.__party.me.id]) return false; delete st.g.dead[window.__party.me.id]; })); await sleep(300); // 刚好被电脑杀了就先救活
     const cd = await h.ev(async v => { const o = window.__party.x(v), c = o.canvas, x = c.getContext('2d'); let n = 0; const cr = x.clearRect.bind(x); x.clearRect = (...z) => { n++; cr(...z); }; o.cd = Date.now() + 1500; await new Promise(r => setTimeout(r, 1000)); delete x.clearRect; return n; }, v); say(k + ': the cooldown bar still moves smoothly', cd > 8, cd);
     await h.ev(() => window.__party.lobby.toLobby()); await sleep(700);
   }
