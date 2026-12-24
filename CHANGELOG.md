@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.40.0 — 2026-12-25 00:30
+- 勾勾乐滑屏幕看别处重做；漂移小车多一条老街甘榜赛道
+- Previous README: `docs/archive/README_2026-12-25_0030.md`
+
 ## v0.39.1 — 2026-12-24 23:29
 - 勾勾乐滑屏幕的方向反过来：手指往右就看右边
 - Previous README: `docs/archive/README_2026-12-24_2329.md`
