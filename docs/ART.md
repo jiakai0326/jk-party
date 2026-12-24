@@ -20,6 +20,10 @@ One definition per character draws all three versions (3D, 2D canvas, portrait),
 CHX                       // [{k:'🦊', id:'fox', n:'阿狐', tag:'外卖小哥', line:'口头禅', c:[main,second,accent], ...}]
 chxOf(who)                // character def. who = player id, bot id, emoji, character id or a def. Never null.
                           // Bots: worked out from the player list, the same on every phone; free characters first.
+                          // Colours: 12 characters x 4. d.id = 'fox', d.vk = 'fox-2' (character + colour), d.vn = 2. Two people with the same
+                          // character get different colours by themselves. Always pass the PLAYER ID to chx3 / chx2 / chxImg, not d.id, or the colour is lost.
+                          // Compare characters with d.id, never with ===. The room keeps the result in p.sk (written by save()), so it does not change during a match.
+chxVar(who, n)            // the same character in colour n (0..3)
 
 // 3D (after cmLoad3() resolved true)
 const o = chx3(who, opts) // {h:1.7, fwd:'z'|'-z'|'x', team:null|0|1|'#rrggbb', ring:true|false|'#rrggbb', lod:0|1, shadow:true, outline:true, recv:false, hd:false, even:false}
@@ -49,11 +53,13 @@ chxPick({cur, ok(emoji), taken:[{id,n,c}], alive()})   // full-screen picker. 3D
 chxImg(who, px=96, mood='ok')   // data URL, head and shoulders, transparent, cached. No three.js, works offline
 ```
 
-**Height.** `h` is the nominal height: floor to the TOP OF THE SKULL. Characters are drawn 0.84 h (granny) to 1.12 h (overtime guy, panda 1.1) so a room looks like different people; hit boxes and cameras still use `h` for everyone. **Games with aiming or hit boxes (snipe, horde, cam, bow, shoot, hook) and hide must pass `even:true` to `chx3` / `chx2`**: everybody is then exactly 1.0 h, so nobody is easier or harder to hit because of the character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
+**Height.** `h` is the nominal height: floor to the TOP OF THE SKULL. Characters are drawn 0.92 h (rabbit) to 1.1 h (panda) so a room looks like different people; hit boxes and cameras still use `h` for everyone. **Games with aiming or hit boxes (snipe, horde, cam, bow, shoot, hook) and hide must pass `even:true` to `chx3` / `chx2`**: everybody is then exactly 1.0 h, so nobody is easier or harder to hit because of the character. Ears, hats, hoods and lids stick out above it (up to about 0.35 h) and never count: use `h` for cameras and hit boxes. A good hit box is a capsule of radius `0.2 h`, height `h`; the head is about the top 45%.
 
 **Identity.** Player colour = ring / name tag / portrait border. Team = ring + scarf. Never recolour a character.
 
-**Cost.** lod 0: about 4k triangles + 3k outline, 5-6 draw calls (scarf adds 2). lod 1: about 1.6k + outline, at most 5. Geometry and textures are shared between copies. Use lod 1 for people further than about 12 h from the camera, or for everybody when more than 6 are on screen. `hd:true` is only for one big close-up (picker, winner stage). The first `chx3` of a character costs 20-60 ms: build everybody during loading, not in play.
+**Cost.** One person = 2 draw calls (body with outline, ring with blob shadow) whatever the character. Four levels of detail are picked by the height ON SCREEN in real pixels (`CHX_LV`): close-up, near (about 2k triangles, above 150 px), play distance (about 1.3k, 56-150 px), far (about 300). Nothing to call: `tick` does it, plus fewer animation steps far away and almost none off screen, no shadow for far ones. `o.lod(1)` only sets a ceiling (never the best level). The simpler levels are made in a Web Worker from the moment the lobby shows the portraits; until one is ready the better one is shown. `tick` creates no objects: keep it that way (`test/perf_chx.js` counts bytes per frame). `hd:true` is only for one big close-up (picker, winner stage). Build everybody during loading, not in play.
+
+**Your own big props** (cars, guns, monsters: one vertex-coloured body mesh + one outline mesh): call `chxLodM(body, line)` once and they get four levels by screen size too. For an InstancedMesh give a fixed level: `chxLodM(body, line, 2)`.
 
 **Light.** The toon light follows your directional + hemisphere light for direction and tint, but brightness is held in a readable range, so night maps work without extra lights.
 
@@ -65,7 +71,7 @@ function frame(dt) {
   for (const id in men) { const o = men[id], p = pos[id], v = Math.hypot(p.vx, p.vz);
     o.g.position.set(p.x, p.y, p.z); if (v > 0.2) o.g.rotation.y = Math.atan2(p.vx, p.vz);
     o.set(p.dead ? 'ko' : p.y > 0.05 ? (p.vy > 0 ? 'jump' : 'fall') : v > 4 ? 'sprint' : v > 1.6 ? 'run' : v > 0.2 ? 'walk' : 'idle', { speed: v });
-    o.floor(0); o.lod(o.g.position.distanceTo(camera.position) > 20 ? 1 : 0); o.tick(dt); }
+    o.floor(0); o.tick(dt); }
 }
 men[id].set('punch', { once: true, then: 'idle' }); men[id].flash('#fff', 0.12); men[id].face('hurt', 0.6);
 men[id].hr.add(gunMesh);                          // the grip at the anchor, barrel along +Z
@@ -150,12 +156,12 @@ A finished scene for a picture or a menu: `W.ready(camera)` once (loads all fine
 5. After changing `wk.js`: `node test/t_wk.js`.
 
 ## 4. Changing a shared file
-`chx.js` and `wk.js` have one owner each. If the contract does not work for you, say so; do not fork your own characters. New or changed characters: `node test/chx_sheet.js <folder> line face big all d2 img id=fox` draws the check sheets, then `node test/t_chx.js`.
+`chx.js` and `wk.js` have one owner each. If the contract does not work for you, say so; do not fork your own characters. New or changed characters: `node test/chx_sheet.js <folder> line face big all d2 img id=fox` draws the check sheets (`cols` = every colour), then `node test/t_chx.js` and `node test/t_cast.js`. How to add or remove a main character, or a colour: the comment above `const CHX` in `src/chx.js`. The shader knows nothing about colours. Each colour in use costs one list of vertex colours per level of detail (`chxMCv`) and one pattern texture drawn once with recoloured pens (`chxSkin`); the shape is shared, there are no extra draw calls, and everything is freed when the last person with that character is gone.
 
 ## 5. Judge your own pictures
 Take portrait 390x760 and landscape 844x390 screenshots of real play, look at them, and ask: would someone pay for this? Does any part look like a primitive somebody forgot to finish? Look at 1x and 2x pixel density, in daylight and at night, with people at their real size (60-120 px). At least three rounds. State in your report what still looks weak.
 
 ## 6. Quality levels and real-GPU pictures (added 2026-12-23 after review)
-- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 7k near, 3k far.
+- Budget per frame, everything included: map high 250k triangles / 60 draw calls, medium 130k, low 60k. One character with outline: about 2k above 150 px, 1.3k at play distance, 0.3k far.
 - The world kit provides three quality levels and one shared automatic switch. A game falls back to its 2D view only after "low" is still too slow, and measures with the real, unclamped frame time.
 - Take 3D pictures and fps numbers on the real GPU: `L.boot({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] })`. Logic tests stay on the default renderer.

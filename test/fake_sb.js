@@ -5,7 +5,7 @@
     update(row) { q.op = 'update'; q.row = row; return b; }, delete() { q.op = 'delete'; return b; }, eq(k, v) { q.filters.push([k, v]); return b; }, maybeSingle() { q.single = true; return b; },
     then(a, c) { return post('/db', q).then(a, c); } }; return b; };
   window.supabase = { createClient() { return {
-    rpc: (fn, args) => post('/rpc', { fn, args }), from: Q,
+    rpc: (fn, args) => (/^party_match_/.test(fn) && window.__matchFail ? (window.__matchFail === 'throw' ? Promise.reject(new Error('Failed to fetch')) : Promise.resolve({ data: null, error: { message: 'boom' } })) : post('/rpc', { fn, args })), from: Q, // __matchFail：假装评分的函数坏了
     channel(name, cfg) { const id = Math.random().toString(36).slice(2), key = cfg.config.presence.key, hs = []; let es, keys = [], metas = {};
       const ch = { on(type, f, cb) { hs.push({ type, f, cb }); return ch; },
         subscribe(cb) { es = new EventSource(`/rt?topic=${name}&key=${key}&id=${id}`); es.onmessage = e => { const m = JSON.parse(e.data);

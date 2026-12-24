@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.39.1 — 2026-12-24 23:29
+- 勾勾乐滑屏幕的方向反过来：手指往右就看右边
+- Previous README: `docs/archive/README_2026-12-24_2329.md`
+
+## v0.39.0 — 2026-12-24 21:39
+- 马来西亚老街地图、打满 3 场才排名、颜色画得更快
+- Previous README: `docs/archive/README_2026-12-24_2139.md`
+
+## v0.38.0 — 2026-12-24 20:59
+- 角色减到 12 个，每个 4 种颜色
+- Previous README: `docs/archive/README_2026-12-24_2059.md`
+
+## v0.37.0 — 2026-12-24 20:12
+- 勾勾乐最后一击 3D 动画、每场评分、准备和徽章、开麦更稳
+- Previous README: `docs/archive/README_2026-12-24_2012.md`
+
+## v0.36.0 — 2026-12-24 18:47
+- 勾勾乐 ⚔️ 单挑赛上线：2–8 人一对一，断线算弃权，3D 人物省一半 CPU
+- Previous README: `docs/archive/README_2026-12-24_1847.md`
+
+## v0.35.0 — 2026-12-24 10:12
+- 新游戏 🛋️ 搬家总动员：大家一队把整间屋子搬上车，8 关，1–8 个人，一个人也能跟电脑玩
+- Previous README: `docs/archive/README_2026-12-24_1012.md`
+
+## v0.34.3 — 2026-12-24 09:53
+- 断网几秒、刚解锁手机不会再被踢出房间；被房主请出去的人真的回首页；大厅锁屏太久的人会自己回来
+- Previous README: `docs/archive/README_2026-12-24_0953.md`
+
 ## v0.34.2 — 2026-12-24 04:46
 - 3D 游戏降温：120 格的手机只画 60 格，开麦时少画一点，真的慢了自己一级一级降
 - Previous README: `docs/archive/README_2026-12-24_0446.md`
