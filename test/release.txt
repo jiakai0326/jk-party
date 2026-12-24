@@ -1,0 +1,8 @@
+t_smoke 60
+t_mic_hear 83
+t_mic_auto 120
+t_mic 120
+t_mic_relay 65
+t_mic_raw 40
+t_drop 80
+t_net 60
