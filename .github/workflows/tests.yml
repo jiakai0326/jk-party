@@ -1,0 +1,12 @@
+name: release tests
+on:
+  push:
+    branches: ["ci/**"]
+concurrency:
+  group: release-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo stopped
