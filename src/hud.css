@@ -150,3 +150,11 @@ body:not(.glass) .cw-ord{background:linear-gradient(170deg,#2f57c8,#182a68 70%);
 body:not(.glass) .cw-ord small{color:#d5e0ff}
 body:not(.glass) .qo.q2{background:#a87a00}
 body:not(.glass) .qo.q3{background:#1b8a4b}
+body:not(.glass) .ft-pad{background:#0d1739}
+body:not(.glass) .ft-joy{background:rgba(120,150,235,.16);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24)}
+body:not(.glass) .ft-joy.on{background:rgba(120,150,235,.28)}
+body:not(.glass) .ft-joy b{background:var(--h-knob)}
+body:not(.glass) .ft-go{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}
+body:not(.glass) .seg button:not(.on){background:rgba(6,12,34,.5)}
+body:not(.glass) .ob-b{background:var(--h-btn);border-color:transparent;box-shadow:var(--h-btnsh)}
+body:not(.glass) .ob-b.ju{background:var(--h-pr);box-shadow:var(--h-prsh)}
