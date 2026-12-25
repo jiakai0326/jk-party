@@ -1,4 +1,4 @@
-// 🪝 勾勾乐：玩的人会碰到的小毛病。node test/t_hook_qa.js [names|back|alone|leave|sleep|tie|agree|fit|full-ffa|full-pure|full-team|full-duel]（不写 = 全部）
+// 🪝 勾勾乐：玩的人会碰到的小毛病。node test/t_hook_qa.js [names|back|dead|alone|leave|sleep|tie|agree|fit|full-ffa|full-pure|full-team|full-duel]（不写 = 全部）
 // names = 名字里有 emoji，切短的时候不可以切坏（出现 �）
 // back = 打到一半重新整理：时间跟别人一样、血和位置还在；中途进来看的人也不会再看一次 3 2 1
 const { boot, client, sleep, done } = require('./lib');
@@ -44,6 +44,15 @@ const dom = c => c.ev(h => { const re = new RegExp(h), out = [], w = document.cr
   }
   const two = async (n1 = 'Jia', n2 = '小明') => { const h = await client(n1), code = await h.ev(() => window.__party.x('code')), a = await client(n2, { room: code }); await until(async () => (await h.ev(() => window.__party.state().players.length)) === 2); return [h, a, code]; };
   const shut = async (...cs) => { for (const c of cs) await c.page.context().close().catch(() => {}); };
+  if (part('dead')) { // 倒下的人重开网页：这一局还是倒下的，不可以满血复活；重开的人看到的别人，倒下的也还是倒下
+    const h = await client('Jia'), code = await h.ev(() => window.__party.x('code')), a = await client('小明', { room: code }), b = await client('阿强', { room: code }), ia = await id(a); await until(async () => (await h.ev(() => window.__party.state().players.length)) === 3);
+    await go(h, [h, a, b], 'ffa'); await until(async () => (await el(a)) > 4); const rd = await h.ev(() => window.__party.state().g.round || 1);
+    await a.ev(() => { const m = window.__party.x('gou').me; m.inv = 0; m.hp = 0; }); const dead = await until(() => h.ev(i => !!window.__party.x('gouOf')(i).out, ia), 8000); say('dead: the others see him fall', !!dead); await sleep(600);
+    await a.page.reload(); await until(() => a.ev(() => !!window.__party.x('gou'))); await flat(a); await sleep(3600);
+    const r = await a.ev(() => { const x = window.__party.x, m = x('gou').me; return { out: !!m.out, hp: Math.round(m.hp), rd: x('gouG')().round || 1 }; }); say('dead: still down after a reload (same round)', r.rd !== rd || (r.out && r.hp <= 0), r);
+    await b.page.reload(); await until(() => b.ev(() => !!window.__party.x('gou'))); await flat(b); await sleep(3600);
+    const s = await b.ev(i => { const x = window.__party.x, p = x('gouOf')(i); return { out: !!p.out, hp: Math.round(p.hp), rd: x('gouG')().round || 1 }; }, ia); say('dead: a phone that reloads still sees him down', s.rd !== rd || s.out, s); await shut(h, a, b);
+  }
   if (part('alone')) { // 一个人跟电脑打：房主重开，电脑的血也不会补满，自己的冷却也还在
     const h = await client('Jia'); await go(h, [h], 'ffa'); await until(async () => (await el(h)) > 5);
     const b = await h.ev(() => { const x = window.__party.x, g = x('gou'), id = Object.keys(g.bots)[0]; g.bots[id].hp = 20; g.bots[id].stun = 9; g.me.inv = 0; g.me.hp = 41; g.me.x = 200; g.me.y = 900; g.me.fcd = 9; return id; }); await sleep(200); const e0 = await el(h);
