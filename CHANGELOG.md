@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.0 — 2026-12-25 15:09
+- 黑夜模式；开麦和声音再修一轮；挑战试用修四处
+- Previous README: `docs/archive/README_2026-12-25_1509.md`
+
 ## v0.59.0 — 2026-12-25 14:16
 - 登入和挑战放进 app，开关还关着；试用链接 ?try=1 只给试的那台手机开
 - Previous README: `docs/archive/README_2026-12-25_1416.md`
