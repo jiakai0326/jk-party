@@ -146,10 +146,11 @@
   function gouKoWarm(r3) { // 特效真的画一次（镜头搬到天外，看不到）：只 compile 不够，显卡要等第一次画才做完，以前就卡在最后一击那一格（0.35 秒）
     const c = r3.cam, p = c.position.clone(), M = r3.renderer.shadowMap, u = M.autoUpdate, n = M.needsUpdate; try { M.autoUpdate = M.needsUpdate = false; c.position.set(0, 1e6, 0); c.updateMatrixWorld(); r3.renderer.render(r3.scene, c); } finally { M.autoUpdate = u; M.needsUpdate = n; c.position.copy(p); c.updateMatrixWorld(); }
   }
-  function gouKoWarmT() { // 「K.O.」和「谁赢了」的大字也先画一次（画在看不到的画布）：第一次画，浏览器要做新的画法，以前就卡在落地后那三四格（每格约 0.1 秒）。选人物的时候一次画一张，不挤在一起
+  let gouKoWT = 0; // 1 = 这次打开已经画过，再打一场不用再画
+  function gouKoWarmT() { if (gouKoWT) return; // 「K.O.」和「谁赢了」的大字也先画一次（画在看不到的画布）：第一次画，浏览器要做新的画法，以前就卡在落地后那三四格（每格约 0.1 秒）。选人物的时候一次画一张，不挤在一起
     const s = gou, src = gou.canvas, W = src.clientWidth || 390, H = src.clientHeight || 600, dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const S0 = { k: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 } }, at = [[0.1, 0.07], [0.62, 0.6], [GKP.HT + 0.03, 1.3], ...[0.008, 0.03, 0.06, 0.09, 0.12, 0.16, 0.2, 0.3, 0.42, 0.7].map(q => [GKP.LT + 0.12 + q, 2])]; let i = 0;
-    const go = () => { const g = gou === s && s.r3 && !s.kof && gouG(); if (!g || i >= at.length) { c.width = c.height = 0; return; } const [t, w] = at[i++];
+    const go = () => { const g = gou === s && s.r3 && !s.kof && gouG(); if (!g || i >= at.length) { if (i >= at.length) gouKoWT = 1; c.width = c.height = 0; return; } const [t, w] = at[i++];
       try { x.clearRect(0, 0, W, H); gouKoText(x, g, { t, w, D: 0, HT: GKP.HT, LT: GKP.LT, END: GKP.END, hk: 0, S: S0, fk: { k: me.id } }, W, H, () => [W / 2, H / 2]); createImageBitmap(c, 0, 0, 1, 1).then(b => { b.close(); setTimeout(go, 100); }, () => {}); } catch {} }; setTimeout(() => { go(); const cv = $('#gouCv'), e = cv && gou === s && document.createElement('div'); if (!e) return; e.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:.01;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)'; cv.appendChild(e); setTimeout(() => e.remove(), 400); }, 1200); // 等 1.2 秒：场地先出来、不拖慢开场，这时大家还在选钩子。createImageBitmap = 叫浏览器真的画出来，不用读回来。e = 成绩卡后面的模糊也先做一次（淡到看不见）
   }
   function gouKoFx(r3, o, X, t) { // t = 停格之后的时间
