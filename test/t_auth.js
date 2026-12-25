@@ -1,5 +1,5 @@
 // 👤 登入（src/auth.js）：第一次、第二台手机、旧户口、朋友链接、没网络、登出、Google、忘记密码、坏名字。假服务器。
-const { boot, open, client, sleep, done } = require('./lib');
+const { boot, open, sleep, done } = require('./lib_auth');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : typeof x === 'string' ? x : JSON.stringify(x)); if (!ok) bad++; };
 const until = async (f, ms = 8000) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(120); } return v; };
 const txt = (c, s) => c.page.evaluate(s => (document.querySelector(s) || {}).textContent || '', s), has = (c, s) => c.page.evaluate(s => !!document.querySelector(s), s), isIn = c => until(() => c.x("code === 'HALL'")), err = (c, re) => until(async () => re.test(await txt(c, '#auErr')));
