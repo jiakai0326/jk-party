@@ -584,18 +584,18 @@
   }
   async function micRelayStart() { // 开麦的人：把声音切成 0.2 秒一包
     const c = micCtx(); if (!c || !mic.stream || MR.proc || MR.starting) return;
-    MR.starting = true;
+    const tok = MR.starting = {}, end = () => { if (MR.starting === tok) MR.starting = false; }; // 每次一个号码：上一次卡住不会挡住这一次
     try { c.resume(); } catch {}
     try {
       const src0 = MR.src = c.createMediaStreamSource(mic.stream); MR.mute = c.createGain(); MR.mute.gain.value = 0;
       let node = null;
-      if (c.audioWorklet && window.AudioWorkletNode) {
+      if (c.audioWorklet && window.AudioWorkletNode && !MR.noWl) {
         try {
           if (!MR.wl) { const u = URL.createObjectURL(new Blob([MR_WL], { type: 'application/javascript' })); MR.wl = c.audioWorklet.addModule(u); }
-          await MR.wl; if (!mic.on || MR.src !== src0) throw 0;
+          let late = 0; await Promise.race([MR.wl, new Promise((_, no) => { late = setTimeout(() => { if (MR.src === src0) MR.noWl = 1; no(1); }, 2500); })]).finally(() => clearTimeout(late)); if (!mic.on || MR.src !== src0) throw 0; // 2.5 秒都没回应：改用旧的做法，不可以一直等
           node = new AudioWorkletNode(c, 'jk-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
           node.port.onmessage = e => micRelaySend(e.data); MR.kind = 'worklet';
-        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { MR.starting = false; if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
+        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { end(); if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
       }
       if (!node) { // 旧手机：ScriptProcessor（主线程）
         node = c.createScriptProcessor(4096, 1, 1); MR.kind = 'sp';
@@ -604,12 +604,12 @@
       }
       MR.proc = node; MR.src.connect(node); node.connect(MR.mute); MR.mute.connect(c.destination);
     } catch { MR.proc = null; }
-    MR.starting = false;
+    end();
   }
   function micRelayStop() {
     try { MR.src && MR.src.disconnect(); } catch {} try { MR.proc && MR.proc.disconnect(); } catch {} try { MR.mute && MR.mute.disconnect(); } catch {}
     if (MR.proc && MR.proc.port) MR.proc.port.onmessage = null;
-    MR.src = MR.proc = MR.mute = null; MR.hang = 0;
+    MR.src = MR.proc = MR.mute = null; MR.hang = 0; MR.starting = false;
   }
   function micRelaySend(s) {
     if (!mic.on) return;
