@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.66.0 — 2026-12-25 18:39
+- 挑战：断网不会不见、过半夜算对天、数得更准
+- Previous README: `docs/archive/README_2026-12-25_1839.md`
+
 ## v0.65.0 — 2026-12-25 18:19
 - 加私隐说明页（Google 登入要用）
 - Previous README: `docs/archive/README_2026-12-25_1819.md`
