@@ -17,7 +17,7 @@ exports.client = async (name, o = {}) => {
   await page.click(o.room ? '#join' : o.hall ? '#hall' : '#host'); await page.waitForSelector('.lobby, .stage');
   exports.autoPick(page);
   const c = { page, name, ev: (f, a) => page.evaluate(f, a), st: () => page.evaluate(() => window.__party.state()), has: s => page.evaluate(s => !!document.querySelector(s), s),
-    click: async (s, w = 250) => { if (['#offOn', '#newsBtn'].includes(s) && !(await page.$(s))) await page.click('[data-nav=me]'); await page.click(s); await exports.sleep(w); }, shot: (n, full) => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png'), fullPage: !!full }) };
+    click: async (s, w = 250) => { if (/^\[data-nav|^#(offOn|newsBtn)$/.test(s) && (await page.$('#noRoom'))) await page.click('#noRoom'); /* 链接那页没有导航：先去大厅 */ if (['#offOn', '#newsBtn'].includes(s) && !(await page.$(s))) await page.click('[data-nav=me]'); await page.click(s); await exports.sleep(w); }, shot: (n, full) => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png'), fullPage: !!full }) };
   return c;
 };
 exports.done = async cs => { await exports.sleep(200); await browser.close(); srv.close(); return errs; };

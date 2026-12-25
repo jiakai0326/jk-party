@@ -6,7 +6,7 @@ const X = (c, s) => c.ev(s => window.__party.x(s), s), list = c => X(c, 'ONLINE.
 const hide = (c, h) => c.ev(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 const T = 'online-1';
 (async () => {
-  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>'), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
+  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>', { init: `localStorage.setItem('pg.roomOpen', 'false')` }), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
   const seen = async (c, name, f) => !!(await until(async () => (await who(c, name)).some(f)));
   say('a sees himself first', (await list(a))[0].me === true && (await list(a))[0].id === ida);
   await until(async () => (await X(b, '!!(S && S.pub)'))); await seen(a, 'Bob<b>', p => p.open); await X(b, 'ONLINE.open(false)'); // 开房间预设大厅看得到（12-25）：先关掉，关掉之后才送的都不可以有房间码
