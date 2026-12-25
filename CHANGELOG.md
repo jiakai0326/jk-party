@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.58.0 — 2026-12-25 13:12
+- 新游戏「脸上有蚊子」；勾勾乐换新声音
+- Previous README: `docs/archive/README_2026-12-25_1312.md`
+
 ## v0.57.0 — 2026-12-25 13:01
 - 更新卡和其他弹出来的卡字读得到了；iPhone 声音卡住时改用另一种方法放
 - Previous README: `docs/archive/README_2026-12-25_1301.md`
