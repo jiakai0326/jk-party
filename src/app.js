@@ -177,6 +177,7 @@
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
     on('newsBtn', newsAll);
+    olSync(1); // 🟢 谁在线：回到首页（online.js）
     newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
@@ -9107,6 +9108,7 @@
   let typingWait = false;
   document.addEventListener('focusout', () => setTimeout(() => { if (typingWait) render(); }, 60));
   function render(force) {
+    if (S) olSync(); // 🟢 谁在线：换房间 / 开始 / 结束都会到这里（online.js）
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
