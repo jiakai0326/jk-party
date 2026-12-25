@@ -99,7 +99,7 @@
         if (x != null) { const c = gou && (gou.base || gou.cam); if (!c) return 0; const dx = x - c.x, dy = y - c.y, d2 = dx * dx + dy * dy; v *= 1 / (1 + d2 / 78000); if (v < 0.07) return 0; pan = clamp((gou.rot ? -dy : dx) / 430, -0.85, 0.85); } // 280 远 = 一半；直着拿的时候地图是转 90 度的
         if (sfx.muted) return 0; if (!q.b && !q.pcm) { if (OLD[n]) sfx[OLD[n]](v); return 0; }
         const B = sfx.bus(); if (!B) return 0; if (B.c !== C) wire(B); level(); const t = C.currentTime, k = D[n].k;
-        if (x != null) { if (t - q.last < 0.04 && t >= q.last) return 0; q.last = t; } // 别人那边同一下出两次：一次就好
+        if (x != null) { const w = performance.now() / 1000; if (w - q.last < 0.04 && w >= q.last) return 0; q.last = w; } // 别人那边同一下出两次：一次就好。用手机的时钟，不用 C.currentTime：走后路（普通 <audio>）的时候那个一直是 0，响一次之后就不响了
         if (!q.b) { q.b = C.createBuffer(1, q.pcm.length, SR); q.b.getChannelData(0).set(q.pcm); q.pcm = null; }
         let on = 0, fr = null, low = null; for (const s of S) { if (s.end <= t) { if (!fr) fr = s; } else if (!s.off) { on++; if (!low || s.k < low.k || (s.k === low.k && s.id < low.id)) low = s; } }
         if (on >= MAX) { if (low.k > k) return 0; fade(low, t, 0.005); } if (!fr) return 0; // 满了：让最不重要、最旧的先停

@@ -1,11 +1,13 @@
-// 🔈 勾勾乐的声音。node test/t_hook_snd.js [calc | ev | ko | mix | cost]（不写 = 全部）· node test/t_hook_snd.js wav 文件夹 = 写出 preview.wav 和清单（给人听）
+// 🔈 勾勾乐的声音。node test/t_hook_snd.js [calc | ev | ko | mix | back | cost]（不写 = 全部）· node test/t_hook_snd.js wav 文件夹 = 写出 preview.wav 和清单（给人听）
 // calc 每一段：不破音、够响、多长、300 Hz 以上够不够（电话喇叭放不出低音）、两段会不会太像 · ev 每一件事刚好一声 · ko 最后一击的声音跟画面同一刻 · mix 经过真的那条线：左右、远近、静音、开麦变小、一起响不破 · cost 主线程花多少
 // 听起来好不好，机器不知道：要真的人听。
 const { boot, client, sleep, done } = require('./lib'), AN = require('./hook_snd_an'), fs = require('fs'), path = require('path');
 const PART = process.argv[2], part = p => (!PART && p !== 'wav') || PART === p; let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, typeof x === 'string' ? x : JSON.stringify(x)); };
 const until = async (f, ms = 25000) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await f(); if (v) return v; await sleep(50); } return v; }, X = (c, f, a) => c.ev(f, a);
 // 假的声音引擎：不出声，照时间表一次算完（跟真的走同一条线：gsn → sfx.bus() → 压缩器）
-const OFF = sec => `window.__SEC=${sec};window.AudioContext=window.webkitAudioContext=class extends OfflineAudioContext{constructor(){super(2,48000*window.__SEC,48000);window.__off=this;}get state(){return 'running';}resume(){return Promise.resolve();}close(){return Promise.resolve();}};window.__play=async list=>{const P=OfflineAudioContext.prototype,o=window.__party.x('sfx').bus().c;window.__same=o===window.__off;for(const [t,f] of list)P.suspend.call(o,t).then(()=>{try{f();}catch(e){console.error('snd '+e);}P.resume.call(o);});return P.startRendering.call(o);};`;
+const OFF = sec => `window.__SEC=${sec};window.AudioContext=window.webkitAudioContext=class extends OfflineAudioContext{constructor(){super(2,48000*window.__SEC,48000);window.__off=this;}get state(){return 'running';}resume(){return Promise.resolve();}close(){return Promise.resolve();}};window.__play=async list=>{const P=OfflineAudioContext.prototype,o=window.__party.x('sfx').bus().c;window.__same=o===window.__off;const pn=performance.now,b0=performance.now();performance.now=()=>b0+o.currentTime*1000;for(const [t,f] of list)P.suspend.call(o,t).then(()=>{try{f();}catch(e){console.error('snd '+e);}P.resume.call(o);});return P.startRendering.call(o).finally(()=>{performance.now=pn;});};`;
+// 走后路：当成 iPhone、上次已经换了普通 <audio>。放出来的每一段 WAV 都拿来解开，看有多大声
+const BACK = `window.__jkIOS=true;localStorage.setItem('pg.sndWav',JSON.stringify(Date.now()));{const m=new Map(),ou=URL.createObjectURL.bind(URL),pl=HTMLMediaElement.prototype.play;window.__wv=[];URL.createObjectURL=b=>{const u=ou(b);m.set(u,b);return u;};HTMLMediaElement.prototype.play=function(){const b=m.get(this.src),a=this,at=performance.now();if(b)b.arrayBuffer().then(q=>{const v=new Int16Array(q,44);let p=0;for(const x of v)p=Math.max(p,Math.abs(x)/32768);if(p>0.001)window.__wv.push([Math.round(at),+p.toFixed(3),a]);});return pl.call(this);};}`;
 const ready = async c => { await X(c, () => { window.__party.x('gsn').warm(); }); return until(() => X(c, () => window.__party.x('gsn').left === 0), 60000); };
 const wavOf = (b64, sr) => { const f = new Float32Array(Uint8Array.from(Buffer.from(b64, 'base64')).buffer), b = Buffer.alloc(44 + f.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + f.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(f.length * 2, 40); for (let i = 0; i < f.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, f[i])) * 32767), 44 + i * 2); return b; };
 async function start(c, opt, bots) {
@@ -32,7 +34,7 @@ const thaw = c => X(c, () => { if (window.__pn) performance.now = window.__pn; w
     say('全部存着不到 2.5 MB', g.names.reduce((s, n) => s + g.def[n].d * g.SR * 4, 0) < 2.5e6, Math.round(g.names.reduce((s, n) => s + g.def[n].d * g.SR * 4, 0) / 1024) + ' KB');
     say('没有另外开声音引擎', !/new\s*\(?\s*(window\.)?(webkit)?AudioContext/.test(fs.readFileSync(path.join(__dirname, '../src/hook_snd.js'), 'utf8')));
   }
-  if (!['ev', 'ko', 'mix', 'cost', 'wav'].some(part)) { console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); }
+  if (!['ev', 'ko', 'mix', 'back', 'cost', 'wav'].some(part)) { console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); }
   await boot({ lat: 5 }); const errs = [];
   if (part('ev') || part('ko')) {
     const c = await client('家凯');
@@ -83,6 +85,14 @@ const thaw = c => X(c, () => { if (window.__pn) performance.now = window.__pn; w
     say('mix 静音：正在响的马上停、之后完全没声音', r.muted === 0 && r.mute0[0] < -80 && r.mute0[1] < -80, r.mute0); say('mix 关掉静音就回来', Math.abs(r.back[0] - r.mid[0]) < 1.5, [r.mid, r.back]); say('mix 自己开麦：小声 5 dB 以上', r.mid[0] - r.mic[0] > 5, [r.mid[0], r.mic[0]]); say('mix 有人在讲话：再小声', r.mic[0] - r.talk[0] > 3, r.talk[0]); say('mix 关麦之后回到原本', Math.abs(r.after[0] - r.mid[0]) < 1.5, r.after[0]);
     say('mix 一次叫 60 个也最多 8 个', r.v1 <= 8 && r.v2 <= 8 && r.v3 <= 8 && r.v1 >= 5, [r.v1, r.v2, r.v3]); say('mix 最响的全部一起出也不破', r.peak <= 1, r.peak); say('mix 跟旧的比（300 Hz 以上，dB）', r.newHit[0] > r.oldHit[0] && r.newCatch[0] > r.oldCatch[0] - 1, { 打中: [r.oldHit[0], r.newHit[0]], 扣住: [r.oldCatch[0], r.newCatch[0]], 丢出去: [r.oldThrow[0], r.newThrow[0]], 旧的boom: r.oldBoom[0] });
     await c.page.context().close();
+  }
+  if (part('back')) { // 声音引擎完全不动、改用普通 <audio> 的时候（真 iPhone 2026-12-25）
+    const c = await client('Jia', { init: BACK }); await c.page.touchscreen.tap(195, 300); await sleep(700); await ready(c);
+    const three = pos => X(c, async pos => { window.__party.x('gou = { base: { x: 700, y: 550 }, rot: 0 }'); /* 在大厅里：画面一重画就会清掉，所以当场放 */ const s = window.__party.x('gsn'), n0 = window.__wv.length, z = ms => new Promise(r => setTimeout(r, ms)), id = []; for (let i = 0; i < 3; i++) { if (pos) window.__party.x('gou = { base: { x: 700, y: 550 }, rot: 0 }'); id.push(pos ? s.play('hit', 0.6, 760, 550) : s.play('hit', 0.6)); await z(400); } await z(300); return { id: id.map(v => v > 0), w: window.__wv.slice(n0).map(v => v[1]) }; }, pos), i0 = await X(c, () => window.__party.x('sfx').info());
+    say('back 真的在走后路', i0.wav === true, i0); const p = await three(1), q = await three(0), ok = r => r.id.every(Boolean) && r.w.length === 3 && r.w.every(v => v > 0.05);
+    say('back 走后路时，有位置的连打三下都有声', ok(p), p); say('back 走后路时，自己的连打三下都有声', ok(q), q);
+    const d = await X(c, async () => { window.__party.x('gou = { base: { x: 700, y: 550 }, rot: 0 }'); const s = window.__party.x('gsn'), a = s.play('hit', 0.6, 760, 550), b = s.play('hit', 0.6, 760, 550); await new Promise(r => setTimeout(r, 60)); window.__party.x('gou = { base: { x: 700, y: 550 }, rot: 0 }'); return [a > 0, b > 0, s.play('hit', 0.6, 760, 550) > 0]; }); say('back 同一下出两次还是只响一次，60 毫秒后的下一下会响', d.join() === 'true,false,true', d);
+    const i1 = await X(c, () => window.__party.x('sfx').info()); say('back 普通 <audio> 没有出错', i1.werr === 0 && i1.wok > 0, { wn: i1.wn, wok: i1.wok, werr: i1.werr }); await c.page.context().close();
   }
   if (part('cost')) {
     const c = await client('Jia'); await c.page.touchscreen.tap(195, 300); await sleep(500);
