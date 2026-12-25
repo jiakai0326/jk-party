@@ -5,7 +5,7 @@
 --   • 钱不经过这里。这里只记「每个人同意放多少」和「最后谁给谁多少」，朋友自己结。
 --   • 只看得到自己参加的挑战（有链接的人，开始前可以先看条件再决定要不要加入）。
 --   • 手机不能直接写表，只能叫下面的函数；做了多少只能记在自己名下；一开始就不能改条件。
---   • 有没有做到、分多少钱，都由这里算，不信手机算的。
+--   • 有没有做到那天的数、分多少钱，由这里算。但「做了几下、跑了几米」是手机报上来的，这里只挡时间和速度不可能的；会改程式的人骗得过，所以只适合信得过的朋友。
 --   • 一天 = 马来西亚时间半夜 12 点到半夜 12 点。
 -- 分钱规则跟 src/chal_split.js 一样，改一边要改两边（test/t_chal_sql.js 会对）。
 
@@ -13,7 +13,7 @@ begin;
 
 -- ───────── 表 ─────────
 create table public.ch_people (
-  id uuid primary key references auth.users (id),
+  id uuid primary key,                                        -- 登入的人的号码。特地不连去 auth.users：删登入户口不会被挡，也不会弄掉朋友的记录
   name text not null check (char_length(name) between 1 and 12),
   at timestamptz not null default now()
 );
@@ -29,6 +29,7 @@ create table public.ch_challenges (
   state text not null default 'open' check (state in ('open', 'live', 'void')), -- open = 等大家同意，live = 开始了，void = 取消
   v int not null default 1,                                   -- 条件改过几次；改了大家要重新同意
   started_at timestamptz,
+  barred uuid[] not null default '{}',                        -- 被请出去的人，不能用同一个链接回来
   at timestamptz not null default now()
 );
 create index ch_challenges_owner on public.ch_challenges (owner);
@@ -190,6 +191,7 @@ declare u uuid := (select auth.uid()); nm text := left(trim(coalesce(p_name, '')
 begin
   if u is null then raise exception '要先登入'; end if;
   if nm = '' then raise exception '先写你的名字'; end if;
+  if exists (select 1 from public.ch_members a join public.ch_members b on b.ch = a.ch and b.uid <> a.uid join public.ch_people x on x.id = b.uid where a.uid = u and x.name = nm) then raise exception '一起挑战的朋友已经用这个名字'; end if;
   insert into public.ch_people (id, name) values (u, nm) on conflict (id) do update set name = excluded.name;
   return nm;
 end $$;
@@ -215,6 +217,8 @@ create function public.ch_create(p_kind text, p_target int, p_days int, p_start 
 declare u uuid := public.ch_me(); b bytea := uuid_send(gen_random_uuid()); cd text := ''; k int; cid bigint;
 begin
   perform public.ch_check(p_kind, p_target, p_days, p_start, p_amount);
+  perform 1 from public.ch_people where id = u for no key update;
+  if (select count(*) from public.ch_challenges where owner = u and at > now() - interval '1 day') >= 20 then raise exception '今天开太多挑战了，明天再开'; end if;
   if (select count(*) from public.ch_challenges where owner = u and state = 'open') >= 10 then raise exception '你还有太多没开始的挑战，先取消几个'; end if;
   foreach k in array array[0, 1, 2, 3, 4, 5, 9, 10] loop cd := cd || substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', get_byte(b, k) % 31 + 1, 1); end loop;
   insert into public.ch_challenges (code, owner, kind, target, days, start_on, amount) values (cd, u, p_kind, p_target, p_days, p_start, p_amount) returning id into cid;
@@ -238,8 +242,10 @@ create function public.ch_join(p_code text, p_v int, p_amount int) returns jsonb
 declare u uuid := public.ch_me(); c public.ch_challenges := public.ch_find(p_code);
 begin
   if c.state <> 'open' then raise exception '这个挑战已经开始了，不能再加入'; end if;
+  if u = any (c.barred) then raise exception '你不能加入这个挑战'; end if;
   if p_v is distinct from c.v or p_amount is distinct from c.amount then raise exception '条件刚刚改了，再看一次'; end if;
   if not exists (select 1 from public.ch_members where ch = c.id and uid = u) and (select count(*) from public.ch_members where ch = c.id) >= 10 then raise exception '满了，最多 10 个人'; end if;
+  if exists (select 1 from public.ch_members m join public.ch_people x on x.id = m.uid where m.ch = c.id and m.uid <> u and x.name = (select name from public.ch_people where id = u)) then raise exception '这里已经有人用你的名字，先改名字'; end if;
   insert into public.ch_members (ch, uid, seat, agreed_v, amount) values (c.id, u, (select max(seat) + 1 from public.ch_members where ch = c.id), c.v, c.amount)
     on conflict (ch, uid) do update set agreed_v = excluded.agreed_v, amount = excluded.amount;
   return public.ch_state(c.id, u);
@@ -256,6 +262,7 @@ begin
   end if;
   if t = c.owner then raise exception '开挑战的人不能离开，可以取消挑战'; end if;
   delete from public.ch_members where ch = c.id and uid = t;
+  if found and t <> u then update public.ch_challenges set barred = barred || t where id = c.id; end if;
   return case when t = u then null else public.ch_state(c.id, u) end;
 end $$;
 
@@ -275,6 +282,7 @@ begin
   if (select count(*) from public.ch_members where ch = c.id) < 2 then raise exception '最少要 2 个人'; end if;
   if exists (select 1 from public.ch_members where ch = c.id and (agreed_v <> c.v or amount <> c.amount)) then raise exception '还有人没同意'; end if;
   if c.start_on < public.ch_day(public.ch_now()) then raise exception '开始日期已经过了，改一个日期'; end if;
+  if c.start_on = public.ch_day(public.ch_now()) and (public.ch_now() at time zone 'Asia/Kuala_Lumpur')::time >= time '18:00' then raise exception '今天太晚了，改成明天开始'; end if;
   update public.ch_challenges set state = 'live', started_at = public.ch_now() where id = c.id;
   return public.ch_state(c.id, u);
 end $$;
@@ -289,7 +297,7 @@ begin
   return true;
 end $$;
 
--- 做完：只能存自己开始的那一次，只能存一次。10 分钟内送到的，算做完的那一天
+-- 做完：只能存自己开始的那一次，只能存一次。算做完的那一天；过了半夜又迟过 10 分钟才送到就不算。同一个人同一段时间只算一次
 create function public.ch_save(p_id uuid, p_value int, p_secs int) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.ch_me(); p public.ch_proofs; c public.ch_challenges; t timestamptz := public.ch_now(); dd date;
 begin
@@ -301,7 +309,11 @@ begin
   if p_secs > extract(epoch from t - p.started_at) + 5 or t - p.started_at > interval '12 hours' then raise exception '时间不对，这一次不能算'; end if;
   if c.kind = 'push' and (p_value > 2000 or p_value > p_secs * 2) then raise exception '做得太快了，这一次不能算'; end if;
   if c.kind = 'run' and (p_value > 60000 or p_value > p_secs * 6.5) then raise exception '太快了，不像跑步，这一次不能算'; end if;
-  dd := public.ch_day(case when t <= p.started_at + make_interval(secs => p_secs + 600) then least(t, p.started_at + make_interval(secs => p_secs)) else t end);
+  dd := public.ch_day(least(t, p.started_at + make_interval(secs => p_secs)));
+  if dd <> public.ch_day(t) and t > p.started_at + make_interval(secs => p_secs + 600) then raise exception '太迟送到，这一次不能算'; end if;
+  perform 1 from public.ch_members where ch = p.ch and uid = u for no key update;
+  if exists (select 1 from public.ch_proofs q where q.ch = p.ch and q.uid = u and q.src <> 'app' and q.day is not null
+      and q.started_at < p.started_at + make_interval(secs => greatest(p_secs - 5, 1)) and p.started_at < q.started_at + make_interval(secs => greatest(q.secs - 5, 1))) then raise exception '同一段时间已经算过了'; end if;
   if dd < c.start_on or dd > c.start_on + c.days - 1 then raise exception '挑战已经结束了'; end if;
   update public.ch_proofs set day = dd, value = p_value, secs = p_secs where id = p.id;
   return public.ch_state(c.id, u);
@@ -349,6 +361,7 @@ create policy ch_members_read on public.ch_members for select to authenticated u
 create policy ch_proofs_read on public.ch_proofs for select to authenticated using (public.ch_in(ch));
 -- 没有写的 policy，也不给写的权限：手机只能经过上面的函数
 revoke all on public.ch_people, public.ch_challenges, public.ch_members, public.ch_proofs from public, anon, authenticated;
+revoke all on sequence public.ch_challenges_id_seq from public, anon, authenticated;
 grant select on public.ch_people, public.ch_challenges, public.ch_members, public.ch_proofs to authenticated;
 
 -- 函数：先全部关掉，再只开手机要用的给「登入了的人」
