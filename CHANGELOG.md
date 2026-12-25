@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.67.0 — 2026-12-25 18:42
+- 超级管理：游戏打勾和打 0 到 10 分；登入页更顺
+- Previous README: `docs/archive/README_2026-12-25_1842.md`
+
 ## v0.66.0 — 2026-12-25 18:39
 - 挑战：断网不会不见、过半夜算对天、数得更准
 - Previous README: `docs/archive/README_2026-12-25_1839.md`

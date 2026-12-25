@@ -1850,6 +1850,8 @@ body.glass[data-night] .sh-top :is(h1,small){text-shadow:0 0 4px #0a0f2c,0 2px 1
 .au input:not([hidden]){width:100%;min-height:54px;margin:0 0 10px;padding:14px 18px;border:0;border-radius:18px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);color:var(--g-ink);font:600 17px/1.3 var(--fb);outline:0}.au input::placeholder{color:var(--g-mu);font-weight:500;opacity:1}.au input:focus{box-shadow:inset 0 0 0 2.5px var(--g-pr)}
 .au input:-webkit-autofill{-webkit-text-fill-color:var(--g-ink);-webkit-box-shadow:inset 0 0 0 1.5px var(--g-ln),inset 0 0 0 99px var(--g-solid)}
 .au-w{width:100%;display:flex;gap:10px;align-items:center;justify-content:center}.au-w:disabled{opacity:.65}
+.au-big{min-height:60px;font-size:19px}.au-gg i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:none}.au-nb{display:inline-block}.au-gap{margin-top:10px}.au .au-n0{margin-top:4px}.au-tip{margin:10px 0 12px}.au-tip b{color:var(--g-ink)}.au-l:disabled{color:var(--g-mu);text-decoration:none}
+.au input.au-code{text-align:center;font-size:30px;font-weight:800;letter-spacing:.3em;padding-left:calc(18px + .3em);font-variant-numeric:tabular-nums}
 .au-or{text-align:center;color:var(--g-mu);font-size:14px;margin:12px 0}
 .au-err{color:var(--g-dn);font-weight:700;font-size:15px;line-height:1.4;margin:0 2px 8px}.au-err:empty{display:none}
 .au-s{text-align:center;color:var(--g-mu);font-size:14px;margin:12px 0 0}.au-l{align-self:center;min-height:44px;margin-top:4px;padding:0 16px;background:none;border:0;color:var(--g-ink);font:700 15px/1.3 var(--fb);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--g-mu)}
@@ -2227,7 +2229,6 @@ html.kb .gl-nav{display:none}
 .sh-mb{padding-top:4px}.sh-name{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important;margin:0}
 .sh-ne{max-width:280px;margin:0 auto}.sh-ne .sh-in{text-align:center;font-weight:900!important;font-size:22px!important}
 #chLn{margin:6px 0 0}#chLn b{color:var(--g-ink);margin-right:7px}
-#shStat{min-height:76px}
 .sh-st{display:flex;text-align:center;margin:12px 0 2px}.sh-st div{flex:1;font-size:14px;color:var(--g-mu)}.sh-st b{display:block;font:900 27px/1.25 var(--fb);color:var(--g-ink)}
 .sh .cen,.sh-sheet .cen{text-align:center}.sh-no{padding:16px 0 4px}
 .sh-rkn{margin:8px 0 0;font-size:13px}.sh-rks{padding:6px 14px}.sh-rks .cen{padding:14px 0}.sh-rk{display:flex;align-items:center;gap:11px;padding:7px 0}.sh-rk em{width:20px;text-align:center;font:800 16px var(--fb);color:var(--g-mu)}.sh-rk b{flex:1;min-width:0;font:700 16px var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-rk strong{font:800 16px var(--fb)}.sh-rk.me b,.sh-rk.me strong{color:var(--g-pr)}
@@ -2304,6 +2305,51 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 .cl-li{display:flex;align-items:center;gap:10px;min-height:56px}.cl-li+.cl-li{border-top:1px solid var(--g-ln)}.cl-li span{flex:1;min-width:0}.cl-li b{display:block;font:700 16px/1.3 var(--fb);color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-li small{display:block;font:500 14px/1.35 var(--fb);color:var(--g-mu)}
 .cl-li button{flex:none;min-width:92px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--g-pr);color:var(--g-on);font:700 15px/1 var(--fb)}.cl-li button:disabled{background:var(--g-ln);color:var(--g-mu)}
 #ov .hint.cl-tip{margin-top:10px}
+/* ✅ 超级管理那一页（adminpage.js）：自己一层，盖住大厅 / 房间；准备、叫你的小卡（60 以上）还是在它上面 */
+#asPg{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;background:var(--g-solid);color:var(--g-ink);font-family:var(--fb);-webkit-tap-highlight-color:transparent}
+#asPg button{border:0;cursor:pointer;color:var(--g-ink);font-family:var(--fb);touch-action:manipulation}
+#asPg :focus-visible{outline:3px solid var(--g-pr);outline-offset:1px}
+.as-w{width:100%;max-width:620px;margin:0 auto;padding:0 16px}
+.as-h{flex:none;padding:calc(6px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--g-ln)}
+.as-h header{display:flex;align-items:center;gap:4px;min-height:48px}
+.as-h header button{width:44px;height:44px;margin-left:-12px;background:none;display:grid;place-items:center}.as-h header svg{width:24px;height:24px;fill:currentColor;transform:scaleX(-1)}
+.as-h h1{flex:1;font:900 24px/1.2 var(--fb);color:var(--g-ink);background:none;margin:0}
+#asSt{font:600 14px/1.3 var(--fb);color:var(--g-mu)}#asSt.bad{color:var(--g-dn);font-weight:800}
+.as-q{display:flex;gap:8px}
+#asQ{flex:1;min-width:0;height:46px;border:0;border-radius:14px;padding:0 14px;font:600 17px/1.2 var(--fb);color:var(--g-ink);background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);-webkit-appearance:none;appearance:none}
+#asQ::placeholder{color:var(--g-mu);opacity:1}
+#asPg #asBy{flex:none;min-height:46px;padding:0 12px;border-radius:14px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);font:700 15px var(--fb)}
+.as-f{display:grid;grid-template-columns:1fr 1.25fr 1.4fr;gap:2px;margin-top:8px;padding:3px;border-radius:14px;background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-ln)}
+#asPg .as-f button{min-height:44px;padding:0 4px;border-radius:11px;background:none;font:700 15px var(--fb);white-space:nowrap}
+#asPg .as-f [aria-pressed=true]{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on)}
+.as-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.as-i{margin:12px 0 4px;font:500 14px/1.5 var(--fb);color:var(--g-mu)}
+.as-0{padding:40px 0;text-align:center;color:var(--g-mu);font-size:16px}
+.as-r{border-bottom:1px solid var(--g-ln)}
+.as-m{display:flex;align-items:center;gap:10px;min-height:72px}
+#asPg .as-m .sh-cov{position:relative;flex:none;width:46px;height:56px;border-radius:12px;overflow:hidden}#asPg .as-m .sh-cov i{font-size:24px;filter:none}
+.as-t{flex:1;min-width:0}.as-t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16px/1.3 var(--fb);color:var(--g-ink)}.as-t small{display:block;font:500 13px/1.4 var(--fb);color:var(--g-mu)}
+.as-r.off .sh-cov{opacity:.5}.as-r.off .as-t b{color:var(--g-mu)}
+#asPg .as-c{flex:none;width:46px;height:56px;padding:0;background:none;display:grid;place-items:center}
+.as-c i{position:relative;width:30px;height:30px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--g-mu);background:var(--g-soft)}
+.as-c[aria-checked=true] i{background:var(--g-pr);box-shadow:none}
+.as-c[aria-checked=true] i::after{content:"";position:absolute;left:10.5px;top:5px;width:7px;height:14px;border:solid var(--g-on);border-width:0 3px 3px 0;transform:rotate(42deg)}
+#asPg .as-s{flex:none;width:54px;height:46px;padding:0;border-radius:14px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);font:700 15px var(--fb)}
+#asPg .as-s.on,#asPg .as-s.hi,#asPg .as-s.z{font:900 21px var(--fb)}
+#asPg .as-s.on{box-shadow:inset 0 0 0 2px var(--g-pr)}#asPg .as-s.z{color:var(--g-dn);box-shadow:inset 0 0 0 2px var(--g-dn)}
+#asPg .as-s.hi{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on);box-shadow:none}
+.as-p{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:2px 0 12px}
+#asPg .as-p button{min-height:48px;padding:0;border-radius:13px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);font:800 19px var(--fb)}
+#asPg .as-p .z{color:var(--g-dn)}#asPg .as-p .no{font:700 15px var(--fb);color:var(--g-mu)}
+#asPg .as-p .on{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on);box-shadow:none}
+.as-n{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 10px;font:600 14px/1.4 var(--fb);color:var(--g-mu)}.as-n.bad{color:var(--g-dn)}
+#asPg .as-n button{flex:none;min-height:44px;padding:0 18px;border-radius:13px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);font:800 15px var(--fb)}
+#asPg button:active{opacity:.65}
+/* 「我」那页的入口 */
+#asLast[hidden]{display:none}#shStT{min-height:76px}
+.as-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin:12px 0 2px;padding:10px 16px;border:0;text-align:left}
+.as-go b{display:block;font:800 17px/1.35 var(--fb);color:var(--g-ink)}.as-go small{display:block;font:500 14px/1.4 var(--fb);color:var(--g-mu)}.as-go svg{width:20px;height:20px;fill:var(--g-mu);flex:none}
+@media (orientation:landscape) and (max-height:500px){.as-w{max-width:none;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}.as-h{padding-bottom:6px}.as-h .as-w{display:flex;align-items:center;gap:10px}.as-h h1{display:none}.as-q{flex:1}.as-f{margin:0;flex:none;width:300px}.as-p{grid-template-columns:repeat(12,1fr)}}
 </style>
 </head>
 <body>
@@ -24051,10 +24097,11 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 长按一个游戏（或按「✏️ 编辑」）→ 游戏会抖：✕ 移除（大家都看不到）、按住拖换位置、☆ 放进精选、点一下设成最上面的大卡。
   // 存在哪里：跟以前一样两行 party_config（只有超级密码写得进）——
   //   hidden   = { list: [收起来的] }
+  //   featured 里还有 score: { 游戏: 0 到 10 } = Jia Kai 打的分（adminpage.js），写精选的时候一定要带着
   //   featured = { list: [精选，照顺序], order: [全部游戏的顺序], hero: '大卡的游戏' | '' = 不要大卡 }   ← order / hero 是这次加的，没有就是照默认
   // 以后新加的游戏不在 order 里：这一版新的（fresh 3）排最前面、自动进精选；其它排最后。order 里已经没有的游戏直接跳过。
   // 前缀：函数 / 变量 ae…，画面 .ae… / #ae…
-  let aeP = null, aeNoClick = 0, aeTouchAt = 0, aeRaf = 0, aeSig = '', aeJobs = 0, aeDirty = {}, aeQ = Promise.resolve(), aeCfgSeen = 0, aeChecked = 0, aeHero0 = null, aeFS = new Set(), aeWas = 0;
+  let aeP = null, aeNoClick = 0, aeTouchAt = 0, aeRaf = 0, aeSig = '', aeJobs = 0, aeDirty = {}, aeQ = Promise.resolve(), aeCfgSeen = 0, aeChecked = 0, aeTl = 0, aeHero0 = null, aeFS = new Set(), aeWas = 0;
   try { aeWas = store.get('pg.aeAdm', 0) ? 1 : 0; } catch {}
   const aeCan = () => !!(sb && admin.ok && !OFF); // 离线不能改（改了也存不到大家那里）
   const aeOn = () => !!(ui.ae && aeCan() && S && S.phase !== 'play');
@@ -24079,9 +24126,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     for (const r of rows) {
       const v = (r && r.v) || {};
       if (r && r.k === 'hidden') admin.hidden = aeStrs(v.list) || [];
-      if (r && r.k === 'featured') { const o = aeStrs(v.order); admin.feat = aeStrs(v.list); admin.order = o && o.length ? o : null; admin.hero = typeof v.hero === 'string' ? v.hero : null; }
+      if (r && r.k === 'featured') { const o = aeStrs(v.order); admin.feat = aeStrs(v.list); admin.order = o && o.length ? o : null; admin.hero = typeof v.hero === 'string' ? v.hero : null; admin.score = asScores(v.score); }
     }
-    aeHeroFix();
+    aeHeroFix(); asAll(); asHead();
     const sig = aeSigNow();
     if (sig !== aeSig) { aeSig = sig; if (S && S.phase !== 'play') render(); } // 别人改了排版：大厅马上跟着变
   }
@@ -24114,21 +24161,24 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const aeList = (order, fs) => order.filter(k => fs.has(k));
 
   // 先改画面，再排队存进 Supabase（一个一个存，不会后发先到）
-  function aeCommit(p) {
+  // quiet = 从「超级管理」那一页改的：不重画房间，没存到由那一页自己讲
+  const aeSet = (key, val) => { let t = 0; const c = window.AbortController ? new AbortController() : null, q = sb.rpc('party_admin_set', { pw: admin.pw, key, val }), r = c && q.abortSignal ? q.abortSignal(c.signal) : q; return Promise.race([Promise.resolve(r).then(x => x.data === true), new Promise(y => { t = setTimeout(() => { if (c) c.abort(); y(false); }, 15000); })]).finally(() => clearTimeout(t)); }; // 网络卡住 15 秒当没存到，后面的才不会一直等
+  function aeCommit(p, quiet) {
     if (!aeCan()) return Promise.resolve(false);
-    if ('hidden' in p) { admin.hidden = p.hidden; aeDirty.h = 1; }
-    for (const k of ['feat', 'order', 'hero']) if (k in p) { admin[k] = p[k]; aeDirty.f = 1; }
-    aeHeroFix(); aeSig = aeSigNow(); render(true);
+    if ('hidden' in p) { admin.hidden = p.hidden; aeDirty.h = aeTl = 1; }
+    for (const k of ['feat', 'order', 'hero']) if (k in p) { admin[k] = p[k]; aeDirty.f = aeTl = 1; }
+    if ('score' in p) { admin.score = p.score; aeDirty.f = 1; } // 分数别人看不到：不用叫房间里的人重读
+    aeHeroFix(); aeSig = aeSigNow(); if (!quiet) render(true);
     aeJobs++;
     return (aeQ = aeQ.then(async () => {
       const d = aeDirty; aeDirty = {}; let ok = true;
       try {
-        if (d.h) ok = (await sb.rpc('party_admin_set', { pw: admin.pw, key: 'hidden', val: { list: admin.hidden } })).data === true && ok;
-        if (d.f) { const val = { list: admin.feat }; if (admin.order) val.order = admin.order; if (admin.hero != null) val.hero = admin.hero; ok = (await sb.rpc('party_admin_set', { pw: admin.pw, key: 'featured', val })).data === true && ok; }
+        if (d.h) ok = (await aeSet('hidden', { list: admin.hidden })) && ok;
+        if (d.f) { const val = { list: admin.feat }; if (admin.order) val.order = admin.order; if (admin.hero != null) val.hero = admin.hero; if (admin.score && Object.keys(admin.score).length) val.score = admin.score; ok = (await aeSet('featured', val)) && ok; }
       } catch { ok = false; }
       aeJobs--;
-      if (!ok) { fx.toast('没有存成功（密码可能改了，或者没网）'); sfx.err(); if (!aeJobs) adminLoadCfg(); return false; }
-      if (!aeJobs) { aeTell(); aeCheck(); }
+      if (!ok) { if (!quiet) { fx.toast('没有存成功（密码可能改了，或者没网）'); sfx.err(); } if (!aeJobs) adminLoadCfg(); return false; }
+      if (!aeJobs) { if (aeTl) { aeTl = 0; if (!quiet || !S || S.phase !== 'play') aeTell(); } aeCheck(); } // 正在玩：不动房间，他们一分钟内自己会重读
       return true;
     }));
   }
@@ -30407,7 +30457,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       ${grp('声音和麦', `${row('mSound', sfx.muted ? '🔇' : '🔊', sfx.muted ? '音效关着' : '音效开着', sfx.muted ? '点一下打开' : '点一下关掉', 'tg ' + (sfx.muted ? '' : 'on'))}${OFF ? '' : row('mMic', '🎤', '麦克风和每个人的音量')}${row('mFixSnd', '🔈', '没有声音？点这里修')}`)}
       ${grp('我', row('mChar', me.ch, '换角色', chxOf(me.id).n || ''))}
       ${grp('数据', `${night.length ? `<div class="mn-s"><b>今晚排行</b></div>${list(night, ([id, pts], i) => `<div><i>${i + 1}</i>${avatar(id, 'xs')}<span>${esc(pname(id))}</span><b>${pts} 分</b></div>`)}` : ''}${row('mStats', '📊', '每个人的数据表')}${row('mBoard', '🏆', '排行榜和战绩')}`)}
-      ${grp('其他', `${row('mNews', '🆕', '更新了什么', `<span class="mver">v${APP_V}</span>`)}${row('mFb', '💬', '写 feedback', '不好玩、有 bug、想加什么')}${admin.ok ? row('mAdmin', '⚙️', '超级管理', '只有你看到') : row('mPw', '🔑', '超级密码')}`)}
+      ${grp('其他', `${row('mNews', '🆕', '更新了什么', `<span class="mver">v${APP_V}</span>`)}${row('mFb', '💬', '写 feedback', '不好玩、有 bug、想加什么')}${admin.ok ? `${!inGame && aeCan() ? row('mScore', '✅', '游戏打勾和打分', '哪个给大家看，打几分') : ''}${row('mAdmin', '⚙️', '超级管理', '只有你看到')}` : row('mPw', '🔑', '超级密码')}`)}
       ${grp(isHost ? '小心按，会先问你' : '离开', isHost ? `${row('mChips', '🪙', '全部人的筹码重来', '', 'dg')}${row('mNight', '🧹', '今晚排行清零', '', 'dg')}${row('mClose', '⛔', '关掉房间', '大家都会被请出去', 'dg')}` : row('mLeave', '🚪', '离开这个房间', '', 'dg'), 'dgr')}
       </div>
     </div></div>`;
@@ -30637,22 +30687,21 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     shStAt = Date.now(); return (shSt = { id: me.id, list: Object.values(P).filter(p => p.plays > 0).sort((x, y) => y.pts - x.pts || y.wins - x.wins || y.plays - x.plays), mine: (b && b.data) || null });
   }
   function shStatH(s) {
-    if (!s) return ''; const i = s.list.findIndex(p => p.id === me.id), p = s.list[i], on = new Map(shPeople().map(u => [u.id, u])), rec = s.mine ? BOARD.filter(([k]) => s.mine[k] != null) : [];
+    if (!s) return ['', '']; const i = s.list.findIndex(p => p.id === me.id), p = s.list[i], on = new Map(shPeople().map(u => [u.id, u])), rec = s.mine ? BOARD.filter(([k]) => s.mine[k] != null) : [];
     const face = q => (q.id === me.id ? shAv(shMe()) : on.has(q.id) ? shAv(on.get(q.id)) : shLet(q.name)), row = (q, n) => `<div class="sh-rk ${q.id === me.id ? 'me' : ''}"><em>${n + 1}</em>${face(q)}<b>${q.id === me.id ? '你' : esc(q.name || '朋友')}</b><strong>${q.pts} 分</strong></div>`;
-    return `${p ? `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`}
-      ${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: s.mine[k] })}</b></div>`).join('')}</div>` : ''}
-      ${s.list.length ? shH('朋友排行', '<button id="shAllS">全部</button>') + `<div class="gl sh-rks">${s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '')}</div><p class="gl-mu cen sh-rkn">每玩完一局自动记分，分多的排前面</p>` : ''}`;
+    return [p ? `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`, `${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: s.mine[k] })}</b></div>`).join('')}</div>` : ''}
+      ${s.list.length ? shH('朋友排行', '<button id="shAllS">全部</button>') + `<div class="gl sh-rks">${s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '')}</div><p class="gl-mu cen sh-rkn">每玩完一局自动记分，分多的排前面</p>` : ''}`];
   }
   const shRow = (id, t, s = '', r = shSvg('go')) => `<button class="sh-sr" id="${id}"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${r}</button>`;
   function shMeP() {
     const A = shAuth(), au = A && A.on ? A : null, u = au ? au.user() : acct;
     return `<section class="sh-hero mid">${shScene}<header class="sh-top"><span></span><button class="gl-btn sm soft" id="shSkin">换样子</button></header><div class="sh-stage"><button class="sh-p meP" id="chBig" aria-label="换人物"><canvas></canvas></button></div></section>
-      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p><div id="shStat"></div>
+      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p><div id="shStT"></div>${OFF ? '' : '<div id="asTop"></div>'}<div id="shStat"></div>
       ${OFF ? '' : `<h2 class="sh-gt">朋友</h2><div class="gl sh-set"><button class="sh-sw" id="shCallOn" role="switch" aria-checked="${!shGet(() => ONLINE.callOff(), false)}"><span><b>朋友可以叫我</b><small>朋友按「叫他来」，你这里会弹一张小卡。关掉就不会弹</small></span><i></i></button></div>`}
       <h2 class="sh-gt">声音和麦克风</h2><div class="gl sh-set"><button class="sh-sw" id="shSnd" role="switch" aria-checked="${!sfx.muted}"><span><b>音效</b></span><i></i></button>${shRow('shFix', '没有声音？点这里修', '会放一段声音给你听')}<div class="sh-sr"><span><b>麦克风</b><small>进房间后按上面的 🎤 就可以讲话</small></span></div></div><h2 class="sh-gt">画面</h2><div class="gl sh-set">${NT.row()}</div>
       ${OFF ? '' : `<h2 class="sh-gt">账号</h2><div class="gl sh-set">${u ? (au ? shRow('shRen', '改名字', '朋友看到的名字') + (au.hasOld() ? '' : shRow('shOld', '接旧成绩', '以前用名字和密码登入过的人')) : '') + shRow('logout', '登出', au ? esc(u.email || '') : `现在是 ${esc(u.name || '')}`) : au ? shRow('shLogin', '登入', '登入一次就好，成绩会跟着你') : `<details class="sh-ac" ${window.__jkTest || shErr ? 'open' : ''}><summary class="sh-sr"><span><b>登入户口</b><small>登入一次就好，成绩会跟着你</small></span>${shSvg('go')}</summary><div class="in"><input id="aname" class="sh-in" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username"><input id="apw" class="sh-in" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password"><div class="sh-two"><button class="gl-btn" id="login">登入</button><button class="gl-btn soft" id="register">注册</button></div></div></details>`}${shRow('boardBtn', '各个游戏的最高纪录')}</div>`}
       <h2 class="sh-gt">帮忙</h2><div class="gl sh-set">${shRow('newsBtn', '更新了什么', `现在是 v${APP_V}`)}${OFF ? shRow('offOff', '回到联机', '有网了就按这里') : shRow('shFb', '写 feedback', '哪里不好玩、想加什么') + shRow('offOn', '离线玩', '没网的时候，一台手机对电脑')}</div>
-      ${OFF ? '' : `<div class="gl sh-set last">${shRow('shPw', '超级密码', admin.ok ? '已经开了，进房间后在菜单里' : '')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
+      ${OFF ? '' : `<div class="gl sh-set last" id="asLast">${shRow('shPw', '超级管理', '要超级密码')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
   }
   function shRename() { // 账号的名字：大家都不一样，所以要问过服务器才算改好
     shSheet(`<h3>改名字</h3><p class="gl-mu">朋友看到的名字</p><input id="rnm" class="sh-in" maxlength="12" autocomplete="nickname" aria-label="新的名字" value="${esc(me.name)}"><p class="sh-bad" id="rnE" role="alert" hidden></p><button class="gl-btn" id="rnOk">存</button>`);
@@ -30690,10 +30739,10 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', !shOpenOK()); sfx.tap(); });
     { const b = $('#chalBox'), s = $('#soonCv'); if (b) { try { shChal().mount(b); } catch (e) { console.error(e); b.innerHTML = '<p class="err">挑战载不到，等一下再试。</p>'; } } if (s) shFig('soon', s, chxVar(me.ch, me.cv), 1); }
     if (!room && shT === 'me') {
-      const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; e.innerHTML = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});
+      const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; [$('#shStT').innerHTML, e.innerHTML] = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});
       const i = $('#nm'); if (i) i.onchange = () => { const n = i.value.trim(); if (!n) { i.value = me.name; return; } me.name = n; store.set('pg.name', n); shGet(() => olSync(1)); fx.toast('名字改好了'); };
       on('shCallOn', () => { const v = !ONLINE.callOff(); ONLINE.callOff(v); $('#shCallOn').setAttribute('aria-checked', !v); sfx.tap(); fx.toast(v ? '关了，朋友叫不到你' : '开了，朋友可以叫你'); }); on('shSnd', () => { sfx.toggle(); $('#shSnd').setAttribute('aria-checked', !sfx.muted); }); on('shFix', sndFix);
-      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) { fx.toast('🔑 超级管理开了，进房间后在菜单里'); if (shAlive()) shellDraw(); } }); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
+      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) asOpen(); }); asMe(); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
       const auth = async fn => {
         const n = ($('#aname').value || '').trim(), pw = $('#apw').value || '', { data, error } = await sb.rpc(fn, { p_name: n, p_pw: pw }); if (error) return home((error.message || '').replace(/^.*?:\s*/, '') || '出错了');
         acct = data; store.set('pg.acct', acct); me.id = acct.id; me.name = acct.name; store.set('pg.name', acct.name); store.del('pg.lastRoom'); home(); adminAuto();
@@ -30707,6 +30756,116 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }, 500); }
   function shTdUp() { const e = $('#shTd'); if (!e || !shAlive() || shT !== 'hall') return; const h = shToday(); if (e._h === h) return; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } // 今天的挑战变了：只换那一格
   setTimeout(() => { try { shOnl().on(shUp); } catch {} try { const C = shChal(); if (C && C.on) C.on(shTdUp); } catch {} }, 0);
+
+  // ═════════ ✅ 超级管理那一页：每个游戏打勾（大家看不看得到）+ 0 到 10 分（2026-12-25）═════════
+  // Jia Kai：「给我一个 zero to ten，我会打分，零就是 delete，十就是你要一直去 optimize 它的」。在「我」那页按一下就到，不用进房间。
+  // 存在哪里：打勾 = party_config 'hidden'（跟以前一样）；分数 = 'featured' 里面的 score: { 游戏: 0 到 10 }。读和写都走 adminedit.js 的 aeCfgIn / aeCommit。
+  // 改了先放 asEd（也放一份在手机，app 突然关掉下次打开会接着存），停手半秒才一起存；存以前先重读一次，才不会把别的手机改的盖掉。
+  // 这一页是自己一层（#asPg），不在 #ov：房间里有人进来、画面重画，都不会跳回最上面。前缀：as… / .as-
+  let asPg = null, asCode = '', asF = 'all', asBy = 'now', asQ = '', asOp = '', asT = 0, asT0 = 0, asBusy = false, asCh = false, asEd = {}, asBad = {};
+  const asN = v => (Number.isInteger(v) && v >= 0 && v <= 10 ? v : null);
+  const asScores = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (k !== '__proto__' && asN(o[k]) != null) r[k] = o[k]; return r; }; // 坏的当没有；这一版不认识的游戏也留着，不要弄丢
+  const asCur = k => { const e = asEd[k] || {}, s = admin.score || {}; return { h: 'h' in e ? e.h : admin.hidden.includes(k), s: 's' in e ? e.s : Object.prototype.hasOwnProperty.call(s, k) ? s[k] : null }; };
+  const asKeep = () => { try { Object.keys(asEd).length ? store.set('pg.asEd', { at: Date.now(), ed: asEd }) : store.del('pg.asEd'); } catch {} };
+
+  // ── 改 ──
+  function asEdit(k, p) {
+    asEd[k] = { ...(asEd[k] || {}), ...p }; delete asBad[k]; asCh = true; asKeep();
+    const now = Date.now(); if (!asT) asT0 = now; clearTimeout(asT); asT = setTimeout(asFlush, Math.max(0, Math.min(500, asT0 + 2000 - now))); // 一直按也最多等 2 秒
+    asPaint(k); asHead();
+  }
+  function asScore(k, n) { const c = asCur(k), p = { s: n }; if (n === 0) p.h = true; else if (c.s === 0) p.h = false; sfx.tap(); asOp = ''; asEdit(k, p); }
+  function asTick(k) { const c = asCur(k), p = { h: !c.h }; if (c.h && c.s === 0) p.s = null; sfx.tap(); asEdit(k, p); } // 0 分的打勾回来 = 还原，变回没打分
+
+  // ── 存 ──
+  const asWait = (q, ms) => Promise.race([q, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+  async function asLoad() { try { const { data, error } = await asWait(sb.from('party_config').select('k,v'), 12000); if (error || !Array.isArray(data)) return false; aeCfgIn(data); return true; } catch { return false; } }
+  async function asFlush() {
+    clearTimeout(asT); asT = 0; const ks = Object.keys(asEd); if (asBusy || !ks.length) return;
+    asBusy = true; asHead(); const E = { ...asEd }; let ok = false;
+    try {
+      if (aeCan() && (await asLoad())) { // 读不到就不写：不知道现在的顺序和精选，写下去会盖掉
+        const hid = new Set(admin.hidden), sc = { ...(admin.score || {}) }, p = {};
+        for (const k of ks) { const e = E[k]; if ('h' in e) { e.h ? hid.add(k) : hid.delete(k); p.hidden = 1; } if ('s' in e) { if (e.s == null) delete sc[k]; else sc[k] = e.s; p.score = 1; } }
+        if (p.hidden) p.hidden = [...hid]; if (p.score) p.score = sc;
+        ok = await aeCommit(p, true);
+      }
+    } catch (e) { console.warn('asFlush', e); }
+    asBusy = false; let more = false;
+    for (const k of ks) { if (asEd[k] !== E[k]) { more = true; continue; } if (ok) { delete asEd[k]; delete asBad[k]; } else asBad[k] = 1; } // 存的时候又改了的：留着下一次存
+    if (!more) more = Object.keys(asEd).some(k => !asBad[k]);
+    asKeep(); ks.forEach(asPaint); asHead(); if (!ok) sfx.err();
+    if (more && !asT) { asT0 = Date.now(); asT = setTimeout(asFlush, 300); }
+  }
+  const asAgain = () => { asBad = {}; asFlush(); asAll(); };
+
+  // ── 画面 ──
+  function asKeys() {
+    const q = asQ.trim().toLowerCase(), rk = k => { const s = asCur(k).s; return s == null ? 0.5 : s || -1; }; // 分数高到低，没打分的在后面，0 分最后
+    let L = aeOrder(); if (asBy === 'score') L = L.map((k, i) => [k, i, rk(k)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(a => a[0]);
+    return L.filter(k => { const c = asCur(k), g = GAMES[k]; return (asF === 'all' || (asF === 'none' ? c.s == null : c.h)) && (!q || q.split(/\s+/).every(w => (g.name + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase().includes(w))); });
+  }
+  const asRowH = k => `<div class="as-r" data-k="${k}"><div class="as-m">${shCov(k)}<div class="as-t"><b>${GAMES[k].name}</b><small></small></div><button class="as-c" role="checkbox" aria-label="${esc(GAMES[k].name)}：大家看得到"><i></i></button><button class="as-s" aria-label="${esc(GAMES[k].name)}：打分"></button></div><div class="as-x"></div></div>`;
+  const asRow = k => asPg && asPg.querySelector(`.as-r[data-k="${k}"]`);
+  function asPaint(k, el) { // 只改那一行
+    const r = el && el.dataset ? el : asRow(k); if (!r) return; const c = asCur(k), op = asOp === k, bad = !!asBad[k], sig = [c.h, c.s, op, bad].join(); if (r._s === sig) return; r._s = sig;
+    r.classList.toggle('off', c.h); r.querySelector('small').textContent = c.h ? '大家看不到' : shPpl(GAMES[k]);
+    r.querySelector('.as-c').setAttribute('aria-checked', !c.h);
+    const s = r.querySelector('.as-s'); s.className = 'as-s ' + (c.s == null ? '' : c.s === 0 ? 'z' : c.s >= 7 ? 'hi' : 'on'); s.textContent = c.s == null ? '打分' : c.s; s.setAttribute('aria-expanded', op);
+    r.querySelector('.as-x').innerHTML = (op ? `<div class="as-p">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-n="${n}" class="${c.s === n ? 'on' : n ? '' : 'z'}">${n}</button>`).join('')}<button data-n="" class="no">不打</button></div>` : '')
+      + (c.s === 0 ? '<div class="as-n"><span>0 = 不要了，已经收起来</span><button data-bk>还原</button></div>' : '') + (bad ? '<div class="as-n bad" role="alert"><span>这个没有存到，检查网络再按</span><button data-rt>再存</button></div>' : '');
+  }
+  function asAll() { if (asPg) asPg.querySelectorAll('.as-r').forEach(r => asPaint(r.dataset.k, r)); }
+  function asHead() { // 上面的状态和每一格的数目
+    if (!asPg) return; const all = Object.keys(GAMES).map(asCur), nb = Object.keys(asBad).length, e = asPg.querySelector('#asSt');
+    e.textContent = nb ? `${nb} 个没存到` : asBusy || asT ? '正在存' : asCh ? '都存好了' : `${all.length} 个游戏`; e.classList.toggle('bad', !!nb);
+    for (const [f, t] of [['all', '全部'], ['none', `没打分 ${all.filter(c => c.s == null).length}`], ['hid', `收起来的 ${all.filter(c => c.h).length}`]]) { const b = asPg.querySelector(`[data-f=${f}]`); b.textContent = t; b.setAttribute('aria-pressed', asF === f); }
+    asPg.querySelector('#asBy').textContent = asBy === 'score' ? '分数高到低' : '现在的顺序';
+  }
+  function asList(top) {
+    if (!asPg) return; const L = asKeys(), b = asPg.querySelector('#asL'); asOp = '';
+    b.innerHTML = L.length ? L.map(asRowH).join('') : `<p class="as-0">${asQ.trim() ? '找不到，换个字试试' : asF === 'none' ? '全部都打分了' : '没有收起来的游戏'}</p>`; asAll(); asHead(); if (top) asPg.querySelector('.as-b').scrollTop = 0;
+  }
+  function asOpenRow(k) { // 展开 / 收起打分；上面那一行收起来时，手指按着的这一行不要跑掉
+    const r = asRow(k), box = asPg.querySelector('.as-b'), y = r.getBoundingClientRect().top, old = asOp; asOp = old === k ? '' : k; sfx.tap(); if (old && old !== k) asPaint(old); asPaint(k);
+    box.scrollTop += r.getBoundingClientRect().top - y; const d = r.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 8; if (asOp && d > 0) box.scrollTop += d;
+  }
+  function asOpen() {
+    if (OFF) return void fx.toast('离线不能改，上网后再来'); if (!aeCan()) return; if (asPg) asShut();
+    asCode = code || ''; asCh = false; asOp = ''; asQ = ''; asF = 'all';
+    asPg = document.createElement('div'); asPg.id = 'asPg'; asPg.setAttribute('role', 'dialog'); asPg.setAttribute('aria-label', '超级管理');
+    asPg.innerHTML = `<div class="as-h"><div class="as-w"><header><button id="asX" aria-label="回去">${shSvg('go')}</button><h1>超级管理</h1><span id="asSt" role="status"></span></header><div class="as-q"><input id="asQ" type="search" placeholder="找游戏" autocomplete="off" aria-label="找游戏"><button id="asBy" aria-label="换排法"></button></div><div class="as-f"><button data-f="all"></button><button data-f="none"></button><button data-f="hid"></button></div></div></div>
+      <div class="as-b"><div class="as-w"><p class="as-i">打勾 = 大家看得到。分数只有我和 Claude 用来决定先修哪个。</p><div id="asL"></div></div></div>`;
+    document.body.appendChild(asPg); asList(true);
+    asPg.querySelector('#asX').onclick = () => { sfx.tap(); asShut(); };
+    asPg.querySelector('#asBy').onclick = () => { sfx.tap(); asBy = asBy === 'score' ? 'now' : 'score'; asList(true); };
+    asPg.querySelector('.as-f').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { sfx.tap(); asF = b.dataset.f; asList(true); } };
+    { const i = asPg.querySelector('#asQ'); let t = 0; i.oninput = () => { clearTimeout(t); t = setTimeout(() => { asQ = i.value; asList(true); }, 120); }; i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; }
+    asPg.querySelector('#asL').onclick = e => {
+      const b = e.target.closest('button'), r = b && b.closest('.as-r'); if (!r) return; const k = r.dataset.k;
+      if (b.classList.contains('as-c') || 'bk' in b.dataset) asTick(k); else if (b.classList.contains('as-s')) asOpenRow(k); else if ('rt' in b.dataset) { sfx.tap(); asAgain(); } else if ('n' in b.dataset) asScore(k, b.dataset.n === '' ? null : +b.dataset.n);
+    };
+    asLoad().then(ok => { if (ok && asPg && !asCh && !asOp && !asQ) asList(); else asAll(); asHead(); if (Object.keys(asEd).length) asAgain(); });
+  }
+  function asShut() { if (!asPg) return; asPg.remove(); asPg = null; asOp = ''; asFlush(); asMe(); if (asCh && S && S.phase !== 'play') render(true); }
+  function asWatch(inGame) { if (asPg && (inGame || (code || '') !== asCode)) asShut(); } // app.js 的 render：开始玩了 / 换了房间，这一页自己收起来（没存的照样存）
+
+  // ── 「我」那页的入口：开过的手机放在名字和成绩下面，没开过的留在最下面 ──
+  function asMe() {
+    const t = $('#asTop'), l = $('#asLast'); if (!t || !l) return; const on2 = aeCan();
+    t.innerHTML = on2 ? `<button class="gl as-go" id="asGo"><span><b>超级管理</b><small>哪个游戏给大家看，打几分</small></span>${shSvg('go')}</button>` : ''; l.hidden = on2;
+    if (on2) $('#asGo').onclick = () => { sfx.tap(); asOpen(); };
+  }
+  { // 密码对了 / 登出了：入口马上跟着变（admin.ok 在 app.js、auth.js、shell.js 几个地方改，看着它就不用每个地方加一行）
+    let v = admin.ok;
+    Object.defineProperty(admin, 'ok', { get: () => v, set(x) { const c = v !== x; v = x; if (c) setTimeout(() => {
+      asMe(); if (!v) { if (asPg) asShut(); return; }
+      try { const o = store.get('pg.asEd', null); if (o && o.ed && Date.now() - o.at < 864e5) for (const k of Object.keys(o.ed)) { const e = o.ed[k], q = {}; if (!aeHas(k) || asEd[k] || !e) continue; if (typeof e.h === 'boolean') q.h = e.h; if ('s' in e && (e.s === null || asN(e.s) != null)) q.s = e.s; if (Object.keys(q).length) asEd[k] = q; } } catch {}
+      asFlush(); // 上次没存完就关掉的：接着存
+    }, 0); } });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && asT) asFlush(); }); // 切去别的 app：不等半秒，马上存
+  window.addEventListener('online', () => { if (Object.keys(asBad).length) asAgain(); });
 
   // ───────── 🏆 结算画面（全部游戏共用）─────────
   // 每个游戏自己画 .endcard（标题、名次、按钮）；这里在上面加一个小领奖台：赢的人跳起来，第 2、3 名站旁边；按钮收在最下面。
@@ -30736,6 +30895,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.67.0', d: '2026-12-25', t: ['⭐ 超级管理回来了：哪个游戏给大家看打勾，还可以打 0 到 10 分', '👤 登入更顺：同一个 email 就是同一个账号，换手机成绩都在', '🔁 去看信箱或页面被关掉，回来会接着去原本的房间'] },
     { v: '0.66.0', d: '2026-12-25', t: ['💪 挑战更稳：做完没网络会自己重送，不会不见；做到一半过半夜，两天各算各的', '📷 俯卧撑：站太远、手没伸直会告诉你；镜头被断会自己重开，没人的时候少用电', '🏃 跑步：塞车不会多算，停红绿灯不会漏', '💰 结果直接写「你要给谁 RM 几」'] },
     { v: '0.65.0', d: '2026-12-25', t: ['📄 有一页「私隐说明」：我们存什么、镜头和麦克风怎样用，写清楚了'] },
     { v: '0.64.0', d: '2026-12-25', t: ['💪 挑战开放了：俯卧撑用镜头数、跑步用 GPS，看朋友今天做了没有、谁领先', '👤 现在要用 email 登入，登入一次就好，这台手机以前的成绩会接过来', '🎨 13 个游戏换新画面，主角是你自己选的人物：叠高楼、别踩白块、眼力王、飞飞鸟、切水果、接红包、小恐龙快跑、荡秋千、百米冲刺、木头人、篮球传奇、天台大乱斗、黄金矿工', '🔋 这些游戏画起来更轻，手机没那么累', '📊 「我」的成绩和排行改成看得懂的字，大厅点朋友看他的成绩'] },
@@ -30769,7 +30929,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.66.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.67.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -31020,8 +31180,8 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const AUTH_ON = {
     on: true,      // 登入开着：一打开没登入就叫登入（2026-12-25 对全部人开）。出事就改 false，马上变回以前（写名字就玩）
     must: true,    // 要登入才能进房间（Jia Kai 2026-12-25：「不要给他们这样方便，不然没有 data」）。登入真的坏掉（服务器回错误、没反应）才出现「先直接玩」，看 auBad
-    google: false, // 「用 Google 登入」按钮。Supabase 和 Google 都设定好才改 true
-    mail: false,   // 寄得到信给外面的人（自己的 SMTP 设定好）。没有的话不显示「忘记密码」：Supabase 自带的寄信只寄给 project 里面的人
+    google: false, // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
+    mail: false,   // 寄得到信给外面的人（自己的 SMTP + 信的模板有 {{ .Token }}，第 2 步）。开了 = 写 email 收 6 个数字就登入，密码收在后面。没开的话忘记密码只能找 Jia Kai
   };
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
   // 别的地方只用这些：
@@ -31040,7 +31200,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     if (navigator.onLine === false) return; const first = !au.bad; au.bad = 1; const p = $('#auErr'); if (p && !$('#auSkp')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'au-l'; b.id = 'auSkp'; b.textContent = '登入坏了，这次先直接玩'; p.closest('form').append(b); auTap('auSkp', auSkip); }
     if (first) try { sb.from('party_feedback').insert({ msg: `${where}：${String((e && (e.code || e.message)) || e || '').slice(0, 200)} · v${APP_V} · ${navigator.userAgent.slice(0, 160)}`, game: '👤 登入', name: '' }).then(() => {}, () => {}); } catch {}
   }
-  const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null };
+  const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null, how: '', open: false, typo: '' }; // how = 这次怎样登入：pw 密码 / code 验证码 / 空 = Google 或上次登入到一半
   const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
   function auClient() {
     if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
@@ -31063,7 +31223,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { const a = store.get('pg.acct', null); if (a && (!o || a.id !== o.id)) store.set('pg.acct0', a); } // 这台手机本来登入着旧户口、还没接：先收好，等他接
     acct = o; if (o) { store.set('pg.acct', o); store.del('pg.acct0'); } else store.del('pg.acct');
     auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
-    store.set('pg.name', me.name); store.set('pg.auSeen', true); if (acct) adminAuto();
+    store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
   }
   function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; return true; }
 
@@ -31072,7 +31232,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
     if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
   }
-  const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', session_expired: '登入过期了，再登入一次' };
+  const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', otp_disabled: '现在不开放注册', reauthentication_needed: '登入太久了，登出再登入一次才可以换', session_expired: '登入过期了，再登入一次' };
   const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? '网络不通，等一下再试' : '登入不到，等一下再试');
 
   // ── 画面 ──
@@ -31103,69 +31263,133 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
   const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
   function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
-  const auWeb = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent); // 别的 app 里面的小浏览器：Google 不给登入
+  // 别的 app 里面的小浏览器（WhatsApp / FB / IG）：Google 一定不给登入（403 disallowed_useragent），要换去真的浏览器。iPhone：真的 Safari / Chrome 的名字里有 Safari/，小浏览器没有；加到主画面的也没有，但是它有 standalone，而且走得通
+  const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
+  const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
   const auHome = () => location.origin + location.pathname;
 
   const auSkip = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} auQuit(); };
-  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
-  function auPage(err) { // 第 1 步：Google 或 email
-    const g = AUTH_ON.google && !auWeb(), rm = au.go ? au.go.room || '' : '', inv = rm && rm !== HALL;
-    auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
-      ${g ? `<button type="button" class="gl-btn soft au-w" id="auGg">${AU_G}用 Google 登入</button><div class="au-or">或者用 email</div>` : ''}
-      <input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
-      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p>${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit });
-    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip);
-    auTap('auNx', () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); au.email = e; auPw(); });
-    auTap('auGg', b => auBusy(b, async () => { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&]chal=/.test(location.search) ? location.search : '', mk: (au.go && au.go.mk) || null }), at: Date.now() }); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome() } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
+  // 去 Google 会重开页、去信箱看验证码 iPhone 也可能把页关掉：先记住他本来要做什么（进哪间房 / 哪个挑战 / 开房间），回来接着做。g = 去了 Google
+  function auGoSave(g) { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&](chal|room)=/.test(location.search) ? location.search : '', mk: (au.go && au.go.mk) || null }), g: g ? 1 : 0, at: Date.now() }); }
+  const AU_DOM = { gmail: 'gmial|gmai|gamil|gmal|gnail|gmil|gmaill|gmali|ggmail', hotmail: 'hotmial|hotmai|hotmal|hotamil', yahoo: 'yaho|yahooo|yhaoo', outlook: 'outlok|outloook|oulook', icloud: 'iclod|icoud|icloude' };
+  function auTypo(e) { // 写错的 email 收不到信、以后也拿不回账号：常见的写错先帮他改，再按一次才走
+    const [n, d] = e.split('@'), h = d.split('.')[0], k = Object.keys(AU_DOM).find(k => h === k || AU_DOM[k].split('|').includes(h)); if (!k) return e; const tail = d.slice(h.length); return n + '@' + k + (/^\.(con|cm|om|comm|cpm|vom|co)$/.test(tail) || (k === 'gmail' && tail !== '.com') ? '.com' : tail);
   }
-  function auPw(err) { // 第 2 步：密码。第一次来 = 多写一个名字
-    const reg = au.reg;
-    auShow(`<h1 class="gl-h1">${reg ? '第一次来' : '欢迎回来'}</h1><p class="au-p au-em">${esc(au.email)}</p>
-      <div class="au-sg" role="tablist"><button type="button" role="tab" aria-selected="${reg}" id="auR1">我是新的</button><button type="button" role="tab" aria-selected="${!reg}" id="auR0">我来过</button></div>
+  function auPage(err) { // 第 1 步：Google（开了就是主角）或 email
+    const G = AUTH_ON.google, web = G && auWeb(), M = AUTH_ON.mail, rm = au.go ? au.go.room || '' : '', inv = rm && rm !== HALL, em = !G || au.open; // em = email 那格打开着
+    auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
+      ${web ? `<button type="button" class="gl-btn au-w au-big" id="auOut"${em ? '' : ' data-go'}>用 ${auIos() ? 'Safari' : 'Chrome'} 打开</button><p class="au-s au-tip" id="auTip">你在别的 app 里面，Google 不给登入。</p>` : G ? `<button type="button" class="gl-btn au-w au-big au-gg" id="auGg"${em ? '' : ' data-go'}><i>${AU_G}</i>用 Google 登入</button>` : ''}
+      ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
+      ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
+      <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'}</p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
+    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
+    auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
+    const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
+    auTap('auNx', b => { if (!get()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
+    auTap('auGg', b => auBusy(b, async () => { auGoSave(1); /* prompt：每次给他选哪一个 Google，不会静静用错另一个 */ const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+  }
+  function auOut() { // 小浏览器 → 真的浏览器。iPhone：x-safari-https（iOS 17 起可以，16 和有些 app 不给）；安卓：intent。跳不过去就教他自己开，链接先复制好
+    const q = new URLSearchParams(location.search); if (au.go && au.go.room) q.set('room', au.go.room); const s = q.toString(), rest = location.host + location.pathname + (s ? '?' + s : ''), url = location.protocol + '//' + rest, ios = auIos(), at = au.seq;
+    let ok = false; try { const i = document.createElement('textarea'); i.value = url; i.style.cssText = 'position:fixed;opacity:0'; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } catch {}
+    try { if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {}); } catch {}
+    window.__out = ios ? 'x-safari-' + url : `intent://${rest}#Intent;scheme=${location.protocol.slice(0, -1)};action=android.intent.action.VIEW;end`; if (!window.__jkTest) location.href = window.__out;
+    setTimeout(() => { const e = at === au.seq && $('#auTip'); if (e) e.innerHTML = `没有跳过去？按右上角的 <b>⋯</b>，选「${ios ? '在 Safari 打开' : '用浏览器打开'}」。${ok ? `<br>链接也复制好了，可以自己打开 ${ios ? 'Safari' : 'Chrome'} 贴上去。` : ''}`; }, 700);
+  }
+
+  // ── 验证码（AUTH_ON.mail）：写 email → 信里 6 个数字 → 打进去就登入。没有账号的会自动开一个 ──
+  const AU_LEN = 6, AU_EXP = 36e5, AU_GAP = 60; // 跟 Supabase 的设定一样：6 个数字、1 小时过期、同一个人隔 60 秒才可以再寄
+  const auOtp = () => { const o = store.get('pg.auOtp', null); return AUTH_ON.mail && o && o.e && Date.now() - o.at < AU_EXP ? o : null; }; // 去信箱看的时候页被关掉：回来还在写数字那页
+  async function auSend(pw, again) { // pw = 1：忘记密码来的，登入后给他换新密码
+    const at = au.seq, email = au.email, { error } = await auRace(auClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true } })); if (at !== au.seq) return;
+    const w = error && /after (\d+) sec/i.exec(error.message || ''), old = auOtp(); // 刚刚才寄过（换了页又回来）：信已经在路上，照样去写数字
+    if (error && !w) { const lim = error.code === 'over_email_send_rate_limit', net = netErr(error); auErr(lim ? '刚刚寄信太多了，等一小时，或者用密码登入' : AU_E[error.code] || (net ? '网络不通，等一下再试' : '现在寄不出信，用密码登入，或者告诉 Jia Kai')); if (lim || !AU_E[error.code]) auBad('寄验证码', error); return; }
+    auGoSave(0); store.set('pg.auOtp', { e: email, at: w && old && old.e === email ? old.at : Date.now(), nx: Date.now() + (w ? +w[1] : AU_GAP) * 1000, pw: pw || (again && old && old.pw) || 0 }); auCode(); if (w) auErr('刚刚寄过了，先看信箱里最新那封'); else if (again) fx.toast('再寄了一封，看最新那封');
+  }
+  function auCode() {
+    const o = store.get('pg.auOtp', {}); au.email = o.e;
+    auShow(`<h1 class="gl-h1">看信箱，写 6 个数字</h1><p class="au-p">寄去了 <b>${esc(o.e)}</b></p>
+      <input id="auC" class="au-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go" aria-label="验证码" placeholder="······">
+      ${auBtn('auDo', o.pw ? '下一步' : '登入')}<button type="button" class="au-l" id="auRe"></button><p class="au-s au-n0">找不到就看垃圾信。写错 email 就按左上角回去改。</p>${o.pw ? '' : '<button type="button" class="au-l" id="auPwL">收不到？用密码登入</button>'}`, { back: () => { store.del('pg.auOtp'); au.open = true; auPage(); }, small: 1 });
+    const at = au.seq, re = $('#auRe'), i = $('#auC'); let last = '', bad = 0;
+    const tick = () => { if (at !== au.seq || !re.isConnected) return; const s = Math.ceil((o.nx - Date.now()) / 1000); if (re.dataset.b) return void setTimeout(tick, 1000); re.disabled = s > 0; re.textContent = s > 0 ? `再寄一次（等 ${s} 秒）` : '再寄一次'; if (s > 0) setTimeout(tick, 1000); }; tick(); // 只改这一颗按钮的字，数完就停
+    const send = () => auBusy($('#auDo'), async () => {
+      const v = i.value.replace(/\D/g, ''); if (v.length < AU_LEN) return auErr('要写 6 个数字'); last = v; auErr('');
+      const { data, error } = await auRace(auClient().auth.verifyOtp({ email: o.e, token: v, type: 'email' })); if (at !== au.seq) return;
+      if (error || !data || !data.session) { const e = error || {}; // Supabase 打错和过期回的是同一个 otp_expired：用寄出的时间分
+        if (e.code === 'otp_expired') { bad++; return auErr(Date.now() - o.at > AU_EXP - 6e4 ? '这个验证码过期了，按「再寄一次」' : bad > 2 ? '还是不对。按「再寄一次」，用新的那封' : '数字不对，看最新那封信'); } const m = auErrT(e); auErr(m); if (!AU_E[e.code]) auBad('验证码', e); return; }
+      store.del('pg.auOtp'); au.how = 'code'; if (o.pw) return auNewPw(data.session, 1); await auFinish(data.session);
+    });
+    i.oninput = () => { const v = i.value.replace(/\D/g, ''); if (v.length === AU_LEN && v !== last) send(); }; auTap('auDo', send); // 写满 6 个 / iPhone 自动填：不用再按
+    auTap('auRe', () => { re.dataset.b = 1; re.disabled = true; re.textContent = '寄着…'; auSend(o.pw, 1).finally(() => { if (at === au.seq && re.isConnected) { delete re.dataset.b; tick(); } }); }); auTap('auPwL', () => auPw()); i.focus();
+  }
+  function auPw(err) { // 密码。没开寄信：第一次来 = 多写一个名字。开了寄信：只留给来过的人当备用（新的人用验证码）
+    const M = AUTH_ON.mail, reg = au.reg && !M;
+    auShow(`<h1 class="gl-h1">${M ? '用密码登入' : reg ? '第一次来' : '欢迎回来'}</h1><p class="au-p au-em">${esc(au.email)}</p>
+      ${M ? '' : `<div class="au-sg" role="tablist"><button type="button" role="tab" aria-selected="${reg}" id="auR1">我是新的</button><button type="button" role="tab" aria-selected="${!reg}" id="auR0">我来过</button></div>`}
       <input type="email" autocomplete="username" value="${esc(au.email)}" hidden readonly>
       ${reg ? `<input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="next" aria-label="你的名字" placeholder="你的名字，例如 Jia Kai" value="${esc(au.name || me.name || '')}">` : ''}
       <div class="au-pw"><input id="auP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" enterkeyhint="go" aria-label="密码" placeholder="${reg ? '想一个密码，最少 8 个字' : '密码'}"><button type="button" id="auEye" aria-label="看密码">看</button></div>
-      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : AUTH_ON.mail ? '<button type="button" class="au-l" id="auFg">忘记密码</button>' : '<p class="au-s">忘记密码就找 Jia Kai。</p>'}`, { back: () => auPage(), small: 1 });
-    if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', auForgot);
+      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1 });
+    if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', b => auBusy(b, () => auSend(1)));
     auTap('auEye', b => { const p = $('#auP'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? '藏' : '看'; });
     auTap('auDo', b => { const nm = reg ? olName($('#auN').value) : '', pw = $('#auP').value; auErr(''); if (reg && !nm) return auErr('写你的名字'); if (reg ? pw.length < 8 : !pw) return auErr(reg ? '密码最少 8 个字' : '写密码'); au.name = nm; auBusy(b, () => auSign(pw)); });
   }
   async function auSign(password) {
     const at = au.seq, A = auClient().auth, email = au.email, inn = () => auRace(A.signInWithPassword({ email, password })); let r;
-    if (au.reg) { r = await auRace(A.signUp({ email, password, options: { data: { name: au.name }, emailRedirectTo: auHome() } })); if (at !== au.seq) return;
+    if (au.reg && !AUTH_ON.mail) { r = await auRace(A.signUp({ email, password, options: { data: { name: au.name }, emailRedirectTo: auHome() } })); if (at !== au.seq) return;
       const had = r.error ? /user_already_exists|email_exists/.test(r.error.code) || /already registered/i.test(r.error.message) : !r.data.session && r.data.user && r.data.user.identities && !r.data.user.identities.length;
       if (had) { r = await inn(); if (at !== au.seq) return; if (r.error && !netErr(r.error)) { au.reg = false; store.set('pg.auSeen', true); return auPw(r.error.code === 'email_not_confirmed' ? AU_E.email_not_confirmed : AU_E.user_already_exists); } } // 上一次其实成功、只是回条丢了；或者他忘了来过
     } else r = await inn();
-    if (at !== au.seq) return; if (r.error) { const m = auErrT(r.error); auErr(m); if (!AU_E[r.error.code] && m !== AU_E.user_already_exists && m !== AU_E.invalid_credentials) auBad('登入', r.error); return; } if (!r.data.session) return auMail('confirm');
-    await auFinish(r.data.session);
+    if (at !== au.seq) return; if (r.error) { const m = auErrT(r.error); auErr(!AUTH_ON.mail ? m : r.error.code === 'email_not_confirmed' ? '这个 email 还没确认，先用验证码登入一次' : m === AU_E.invalid_credentials ? m + '。第一次来就用验证码' : m); if (!AU_E[r.error.code] && m !== AU_E.user_already_exists && m !== AU_E.invalid_credentials) auBad('登入', r.error); return; } if (!r.data.session) return auMail();
+    au.how = 'pw'; store.set('pg.auMine', r.data.session.user.id); await auFinish(r.data.session);
   }
-  function auMail(why) {
-    auShow(`<h1 class="gl-h1">去信箱看一下</h1><p class="au-p">${why === 'confirm' ? '我们寄了一封确认信去' : '如果这个 email 有账号，会收到一封改密码的信：'}<br><b>${esc(au.email)}</b><br>按信里的链接就好。找不到就看垃圾信。</p>${auBtn('auOk', why === 'confirm' ? '我按了，登入' : '知道了')}`, { back: () => auPw(), small: 1 });
+  function auMail() { // 只有「Confirm email 开着、可是 app 的 mail 开关没开」才会到这里
+    auShow(`<h1 class="gl-h1">去信箱看一下</h1><p class="au-p">我们寄了一封确认信去<br><b>${esc(au.email)}</b><br>按信里的链接就好。找不到就看垃圾信。</p>${auBtn('auOk', '我按了，登入')}`, { back: () => auPw(), small: 1 });
     auTap('auOk', () => { au.reg = false; auPw(); });
   }
-  const auForgot = () => auBusy($('#auFg'), async () => { const at = au.seq, { error } = await auRace(auClient().auth.resetPasswordForEmail(au.email, { redirectTo: auHome() })); if (at !== au.seq) return; if (error) return auErr(auErrT(error)); auMail('reset'); });
-  function auNewPw(s) { // 从「忘记密码」的信回来
-    auShow(`<h1 class="gl-h1">换一个新密码</h1><p class="au-p">${esc((s.user && s.user.email) || '')}</p><input type="email" autocomplete="username" value="${esc((s.user && s.user.email) || '')}" hidden readonly><input id="auP" type="password" autocomplete="new-password" enterkeyhint="go" aria-label="新密码" placeholder="最少 8 个字">${auBtn('auDo', '换好，进去玩')}`, { small: 1 });
-    auTap('auDo', b => { const pw = $('#auP').value; if (pw.length < 8) return auErr('密码最少 8 个字'); auBusy(b, async () => { const at = au.seq, { error } = await auRace(auClient().auth.updateUser({ password: pw })); if (at !== au.seq) return; if (error && error.code !== 'same_password') return auErr(auErrT(error)); au.rec = false; await auFinish(s); }); });
+  function auNewPw(s, skip) { // 忘记密码：验证码对了（或从重设密码的信回来）→ 换新密码。Supabase 换密码会顺便登出别的手机
+    const e = esc((s.user && s.user.email) || ''); auShow(`<h1 class="gl-h1">换一个新密码</h1><p class="au-p au-em">${e}</p><input type="email" autocomplete="username" value="${e}" hidden readonly><input id="auP" type="password" autocomplete="new-password" enterkeyhint="go" aria-label="新密码" placeholder="最少 8 个字">${auBtn('auDo', '换好，进去玩')}${skip ? '<button type="button" class="au-l" id="auSk">不用密码，直接进去</button>' : ''}`, { small: 1 }); auTap('auSk', b => auBusy(b, () => auFinish(s)));
+    auTap('auDo', b => { const pw = $('#auP').value; if (pw.length < 8) return auErr('密码最少 8 个字'); auBusy(b, async () => { const at = au.seq, { error } = await auRace(auClient().auth.updateUser({ password: pw })); if (at !== au.seq) return; if (error && error.code !== 'same_password') return auErr(auErrT(error)); au.rec = false; store.set('pg.auMine', s.user.id); await auFinish(s); }); });
+  }
+
+  // ── 这个 email 以前没有确认过是谁的（Confirm email 关着的时候用密码开的）：真的主人第一次用 Google / 验证码进来时问一次。
+  // 不问的话，抢先拿他 email 开账号的人，旧密码一直能用（Supabase 当那个账号已经确认过，接上 Google 也不会拿掉密码）。
+  const auWeak = u => { const c = Date.parse(u.created_at), k = Date.parse(u.email_confirmed_at); return (u.identities || []).some(i => i.provider === 'email' && Math.abs(Date.parse(i.created_at) - c) < 2000) && k - c < 2000; }; // 一开就「确认好」= 没有真的确认过。这几个时间是服务器写的，手机改不到
+  function auMineP(s, p) {
+    const n = p && p.name; auShow(`<h1 class="gl-h1">这个账号是你开的吗</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>以前有人用这个 email 和密码开过${n ? `，名字叫 <b class="au-nb">${esc(n)}</b>` : ''}。</p>${auBtn('auYes', '是我开的')}<button type="button" class="gl-btn soft au-w au-gap" id="auNo">不是我</button><p class="au-s">按「不是我」：旧密码马上没用，别的手机会登出。</p>`, { small: 1 });
+    const ok = () => { store.set('pg.auMine', s.user.id); };
+    auTap('auYes', b => auBusy(b, () => { ok(); return auFinish(s); }));
+    auTap('auNo', b => auBusy(b, async () => { const at = au.seq, r = crypto.getRandomValues(new Uint8Array(24)), { error } = await auRace(auClient().auth.updateUser({ password: 'Aa1!' + btoa(String.fromCharCode(...r)) })); if (at !== au.seq) return; if (error) return auErr(auErrT(error)); ok(); if (!n) return auFinish(s); auNameP(s, '', '', async nm => { const r = await auApi('pp_save', { p_name: nm }); if (r.err) return r.err; await auFinish(s); }); }));
+  }
+  const auHide = e => e.replace(/^(.{1,2})[^@]*/, '$1•••');
+  function auOtherP(s, old) { // 用 Google / 验证码进来，可是是另一个 email、没有账号：先问，不然成绩会分成两份
+    auShow(`<h1 class="gl-h1">这个 email 是新的</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>这台手机上次用 <b>${esc(auHide(old))}</b> 登入，以前的成绩在那边。</p>${auBtn('auOldE', '用回上次那个')}<button type="button" class="gl-btn soft au-w au-gap" id="auNewE">开一个新的</button>`, { small: 1 });
+    auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; try { localStorage.removeItem(NS + AU_K); } catch {} au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
+    auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s); }));
   }
 
   // 登入好了 → 拿自己的资料；第一次就写名字、接这台手机的成绩
   async function auFinish(s) {
     const at = au.seq, u = s.user, r = await auApi('pp_me'); if (at !== au.seq) return;
     if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}`, { small: 1 }); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
+    const now = !(r.data && r.data.pid) && Date.parse(u.last_sign_in_at) - Date.parse(u.created_at) < AU_EXP; // 刚刚才开的账号（收验证码时开的）：就是他自己，不用问
+    if (auWeak(u) && !now && au.how !== 'pw' && store.get('pg.auMine', '') !== u.id) return auMineP(s, r.data);
+    const last = store.get('pg.auLast', ''); if ((!r.data || !r.data.pid) && au.how !== 'pw' && last && u.email && last !== u.email.toLowerCase()) return auOtherP(s, last);
     if (!r.data || !r.data.pid) { const g = u.user_metadata || {}, n = olName(au.name || g.name || ''); return au.name ? auMake(s, n) : auNameP(s, n || olName(me.name || g.full_name || '')); }
     let p = r.data; const ph = store.get('pg.pid', ''), mark = u.id + '|' + ph;
-    if (ph && ph !== p.pid && store.get('pg.auLinked', '') !== mark) { const q = await auApi('pp_link', { p_pid: ph }); if (at !== au.seq) return; if (!q.err) { p = q.data; store.set('pg.auLinked', mark); } } // 第二台手机：原来的成绩也接过来。不成功不挡他玩，下次再试
+    if (ph && ph !== p.pid && store.get('pg.auLinked', '') !== mark) { const q = await auApi('pp_link', { p_pid: ph }); if (at !== au.seq) return; if (!q.err) { p = q.data; store.set('pg.auLinked', mark); if (q.data.taken) fx.toast('这台手机以前的成绩在另一个账号，没有接过来', 6000); else if (q.data.full) fx.toast('这个账号已经接了 6 台手机，这台以前的成绩没有接过来', 6000); } } // 第二台手机：原来的成绩也接过来。不成功不挡他玩，下次再试
     await auOldTry(s, p);
   }
   async function auMake(s, name) {
     const at = au.seq, r = await auApi('pp_start', { p_name: name, p_ch: me.ch || '', p_cv: me.cv == null ? null : me.cv, p_pid: store.get('pg.pid', null) }); if (at !== au.seq) return;
     if (r.err) { auNameP(s, name, r.err); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
   }
-  function auNameP(s, name, err) { // Google 来的人，或名字有人用了
+  function auNameP(s, name, err, save) { // Google / 验证码来的人，或名字有人用了。save = 账号已经有了，只是换名字（回错误的一句，或没有）
     auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}`, { small: 1 });
-    if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, () => auMake(s, n)); });
+    if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
   }
   async function auOldTry(s, p) { // 这台手机登入着旧的名字户口：先用手机里的钥匙接，不行才问旧密码
     const a = store.get('pg.acct', null) || store.get('pg.acct0', null); if (p.old || !a || !a.token || store.get('pg.auSkip', '') === s.user.id) return auDone(s, p);
@@ -31177,19 +31401,19 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     auTap('auSk', skip); auTap('auDo', b => { const n = $('#auN').value.trim(), pw = $('#auP').value; if (!n || !pw) return auErr('写名字和密码'); auBusy(b, async () => { const at = au.seq, r = await auApi('pp_link_old', { p_name: n, p_pw: pw }); if (at !== au.seq) return; if (r.err) return auErr(r.err); if (!r.data.old) return auErr('接不到，等一下再试'); fx.toast('以前的成绩接回来了'); auDone(s, r.data); }); });
   }
   function auDone(s, p) {
-    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = ''; ui.page = null; sfx.ok();
-    const g = store.get('pg.auGo', null), fresh = g && Date.now() - g.at < 18e5; store.del('pg.auGo'); au.go = null;
-    if (fresh && g.mk && au.back) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
+    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok();
+    const g = store.get('pg.auGo', null), fresh = g && au.back && Date.now() - g.at < 18e5; store.del('pg.auGo'); au.go = null;
+    if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
     if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); } // 去 Google 之前是要进哪间房（别的链接，例如挑战：重开一次照原来的路走）
     const f = au.next || (() => home()); au.next = null; au.inv = ''; f();
   }
 
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
   function auBoot(go) {
-    if (!auOn()) return go(); const had = auWear();
+    if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; if (had && auMe().email) store.set('pg.auLast', auMe().email); // back：去了 Google / 信箱、页重开过，要接着做原本的事
     if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
       if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
-      if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
+      if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(au.back && was.g ? 'Google 还没登入好，再按一次，或者用 email' : ''); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
     const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
     au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
     auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
@@ -31197,9 +31421,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       if (s && au.rec) return auNewPw(s); if (s) return auFinish(s);
       if (had) { au.next = null; ui.page = null; return go(); } const e = q.get('error_code') || ''; auPage(AU_E[e] || '登入没有成功，再试一次'); }); }; run();
   }
-  function auAsk() { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
-    if (ui.page === 'auth') return; if (!auKept()) return auPage();
-    const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => { if (at !== au.seq) return; if (s === AU_SLOW) return auSlow(run); if (s) auFinish(s); else auPage(); }); }; run();
+  function auAsk(err) { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
+    if (ui.page === 'auth') return; if (!auKept()) return auOtp() ? auCode() : auPage(err);
+    const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => { if (at !== au.seq) return; if (s === AU_SLOW) return auSlow(run); if (s) auFinish(s); else if (auOtp()) auCode(); else auPage(err); }); }; run();
   }
   async function auFresh() { // 登入着的人：看看别的手机有没有改过名字 / 人物。没网络就算了
     const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
@@ -31211,14 +31435,14 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     get on() { return auOn(); }, get guest() { return auGuest(); }, client: auClient, // guest = 没登入，可是登入坏了、选了先直接玩（照旧写名字）
     user() { const u = auUser(); return u ? { id: u.id, name: u.name, email: u.email } : null; },
     async ready() { if (!auOn()) return null; if (!auUser()) await auSess(); return AUTH.user(); },
-    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; auAsk(); },
+    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; au.back = false; /* 现在要做的比之前记住的新 */ auAsk(); },
     gate(cb, go) { if (!auOn() || auUser() || auGuest()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
     async save(o) { const u = auUser(); if (!u) return { err: '要先登入' }; const a = {}; if (o.name != null) a.p_name = o.name; if (o.ch != null) { a.p_ch = o.ch; a.p_cv = o.cv == null ? null : o.cv; } const r = await auApi('pp_save', a); if (r.err) return r; if (auMe() && auMe().id === u.id) { auApply(u.id, u.email, r.data); olSync(); } return {}; },
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
     async logout() { // 画面马上回登入页；没网络也要登得出
-      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };
@@ -31970,7 +32194,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       return;
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
-    uiGlass(!inGame);
+    uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
@@ -32051,7 +32275,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
     on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
-    on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
+    on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen); on('mScore', () => { ui.menu = false; render('ov'); asOpen(); });
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));
