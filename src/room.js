@@ -159,7 +159,7 @@
       ${grp('声音和麦', `${row('mSound', sfx.muted ? '🔇' : '🔊', sfx.muted ? '音效关着' : '音效开着', sfx.muted ? '点一下打开' : '点一下关掉', 'tg ' + (sfx.muted ? '' : 'on'))}${OFF ? '' : row('mMic', '🎤', '麦克风和每个人的音量')}${row('mFixSnd', '🔈', '没有声音？点这里修')}`)}
       ${grp('我', row('mChar', me.ch, '换角色', chxOf(me.id).n || ''))}
       ${grp('数据', `${night.length ? `<div class="mn-s"><b>今晚排行</b></div>${list(night, ([id, pts], i) => `<div><i>${i + 1}</i>${avatar(id, 'xs')}<span>${esc(pname(id))}</span><b>${pts} 分</b></div>`)}` : ''}${row('mStats', '📊', '每个人的数据表')}${row('mBoard', '🏆', '排行榜和战绩')}`)}
-      ${grp('其他', `${row('mNews', '🆕', '更新了什么', `<span class="mver">v${APP_V}</span>`)}${row('mFb', '💬', '写 feedback', '不好玩、有 bug、想加什么')}${admin.ok ? row('mAdmin', '⚙️', '超级管理', '只有你看到') : row('mPw', '🔑', '超级密码')}`)}
+      ${grp('其他', `${row('mNews', '🆕', '更新了什么', `<span class="mver">v${APP_V}</span>`)}${row('mFb', '💬', '写 feedback', '不好玩、有 bug、想加什么')}${admin.ok ? `${!inGame && aeCan() ? row('mScore', '✅', '游戏打勾和打分', '哪个给大家看，打几分') : ''}${row('mAdmin', '⚙️', '超级管理', '只有你看到')}` : row('mPw', '🔑', '超级密码')}`)}
       ${grp(isHost ? '小心按，会先问你' : '离开', isHost ? `${row('mChips', '🪙', '全部人的筹码重来', '', 'dg')}${row('mNight', '🧹', '今晚排行清零', '', 'dg')}${row('mClose', '⛔', '关掉房间', '大家都会被请出去', 'dg')}` : row('mLeave', '🚪', '离开这个房间', '', 'dg'), 'dgr')}
       </div>
     </div></div>`;

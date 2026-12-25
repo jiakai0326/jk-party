@@ -24,6 +24,7 @@ extra+='\n'+open('src/look_1.js',encoding='utf8').read()  # 🎨 LOOK1：叠高�
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
 extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/data.js',encoding='utf8').read()  # 📈 大家的数据：「我」页、个人卡、朋友今天
+extra+='\n'+open('src/adminpage.js',encoding='utf8').read()  # ✅ 超级管理：打勾和打分
 extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
 extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
@@ -37,6 +38,7 @@ css+=open('src/room.css',encoding='utf8').read()  # 房间、换游戏、设置�
 css+=open('src/chal.css',encoding='utf8').read()
 css+=open('src/shell.css',encoding='utf8').read()  # 外壳
 css+=open('src/data.css',encoding='utf8').read()  # 大家的数据
+css+=open('src/adminpage.css',encoding='utf8').read()  # 超级管理那一页
 # 🖼️ 游戏封面：covers/ 里有什么图就登记什么（网址带内容指纹，换了图手机才会重新下载）
 import hashlib, json
 _cv={f[:-5]:hashlib.md5(open('covers/'+f,'rb').read()).hexdigest()[:6] for f in (sorted(os.listdir('covers')) if os.path.isdir('covers') else []) if f.endswith('.webp')}
