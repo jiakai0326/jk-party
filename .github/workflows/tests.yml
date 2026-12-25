@@ -1,0 +1,29 @@
+# Release tests on GitHub's free runners (the repo is public), 14 machines at once.
+# Results show as notes on the run page (readable without signing in): one GREEN/RED note per part, one error note per failed test with its FAIL lines.
+# Starts by hand (Actions tab -> "release tests" -> Run workflow) or by pushing a branch named ci/<anything>. Never on a normal push.
+# Uses only the fake Supabase in test/ (test/srv.js + test/fake_sb.js). No secrets, read-only token.
+# Needs in the repo: test/run_all.js, test/lane.js, test/release.txt, the lib.js and t_all.js of branch agent/test-speed.
+name: release tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these tests (space separated, e.g. t_smoke t_hook:duo). Empty = whole cloud list."
+        required: false
+        default: ""
+  push:
+    branches: ["ci/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo merged into ci/soc-all
