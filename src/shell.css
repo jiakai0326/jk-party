@@ -179,3 +179,4 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 }
 @media (prefers-reduced-motion:reduce){.sh main,.sh-bg,.sh-sheet{animation:none}.sh-p{transition:none}}
 .sh-bad{color:var(--g-dn);font-size:14px;font-weight:700;margin:10px 0}
+.sh-hero{isolation:isolate} /* 大厅画面里的层级只在里面算，不会盖住弹出来的卡 */
