@@ -57,3 +57,9 @@ reversed, append a new entry saying so.
 **Choice:** 顺序和大卡塞进 `featured` 那一行的 JSON（`{ list, order, hero }`），`hidden` 照旧；写还是 `party_admin_set(pw, key, val)`。同房间的人靠房间状态的 `cfgN` 被叫去重读。恢复默认不会把已移除的游戏放回来。
 **Why:** 这两个 key 线上本来就写得进，不用新 SQL、不用等他跑；旧版页面只读 `list`，不会坏。「已移除」是他挑过的，不该被一个按钮清掉。
 **Cost:** 如果真的 `party_admin_set` 只挑 `list` 存，顺序会存不进（第一次存完会读回来检查并提醒）。存了顺序之后「全部」不再自动把常玩的排前面。两个超级管理同时改，后存的盖掉先存的。
+
+## 2026-12-25 — 🤝 朋友挑战：钱不经过 app，数字全部由服务器算
+**Context:** Jia Kai 要把 app 变成 social：登入、跟朋友挑战（俯卧撑 / 跑步）、放钱，没做的分给有做的。
+**Choice:** app 只记「每人同意放多少」和「最后谁给谁」，没有付款、银行、充值的代码。每人的钱平均分到每一天，那天没做的分给那天有做的；用整数的仙，规则写在 `src/chal_split.js`，数据库里是同一套。挑战用自己的一条 Supabase 连线登入（email + 密码），派对游戏那条照旧不登入。整个 app 要不要登入是一个开关（`CH_ON.loginAll`，关着）。
+**Why:** 真的收钱要另外查清楚法律和付款公司；先看朋友会不会用。用另一条连线，是因为登入后身份会从 anon 变 authenticated，原来派对的表可能就读不到。
+**Cost:** 朋友要自己转钱。同一套分钱规则写了两次（JS、SQL），`test/t_chal_sql.js` 拿两边对。

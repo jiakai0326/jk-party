@@ -338,7 +338,7 @@
     if (G.ph === 'play' && el < 0) {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H / 2 - 110, W, 190);
       T(G.round === BW.ROUNDS ? `第 ${G.round} 局 · 决胜局` : `第 ${G.round} 局`, W / 2, H / 2 - 72, '900 28px sans-serif', '#fff', 'center', 'middle');
-      T(Math.ceil(-el), W / 2, H / 2, '900 80px sans-serif', '#f6e2a8', 'center', 'middle');
+      T(Math.ceil(-el), W / 2, H / 2, '900 80px sans-serif', '#ffe08a', 'center', 'middle');
       T(`每人 ${BW.N} 支 · 先赢 ${BW.WINS} 局${G.round === 2 ? ' · 风变大了' : G.round === 3 ? ' · 靶会动' : ''}`, W / 2, H / 2 + 58, '800 14px sans-serif', '#fff', 'center', 'middle');
     }
   }
