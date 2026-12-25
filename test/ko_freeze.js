@@ -1,6 +1,6 @@
 // 勾勾乐：最后一拳打死 → 成绩卡出来，有没有哪一格卡住、卡在做什么。新旧两版在同一次里轮流跑（一样忙），每次都是全新的浏览器。
 // GPU=1 LIVE=线上的index.html node test/ko_freeze.js [几次] [hook]　　MID=第三版的html（可以不给）。不给 LIVE = 只跑新的
-// COLD=1：每次把 shader 改一点点（看不出来），显卡没见过，等于手机第一次玩。TRACE=0：不录（默认录，有卡才写原因）
+// COLD=1：每次把 shader 改一点点（看不出来），显卡没见过，等于手机第一次玩。DPR=3：像手机的细屏幕；LAND=1：横屏。TRACE=0：不录（默认录，有卡才写原因）
 // 开场：screen = 选钩子的画面出来，3D = 场地好了，stuck = 超过 50 毫秒的部分加起来（开场 / 选钩子的时候 / 开打头 4 秒）。PICK=选钩子等几毫秒（默认 4000，像真人）
 // 算卡：成绩卡出来前一格超过 50 毫秒；出来后超过 330 毫秒（卡盖住以后故意一秒画 4 次，不算）。raw = 不经过那个慢画，浏览器自己的每一格，超过 100 毫秒都列出来。
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -18,7 +18,7 @@ function why(ev, wall) { // 卡住那一段：每条线上最久的事
 }
 const R = { live: [], mid: [], new: [] }, errs = [];
 async function run(tag, r) {
-  fs.copyFileSync({ live: LIVE, mid: MID, new: NEW }[tag], tmp); await boot({ lat: 5 }); const c = await client('家凯', { init }); await c.page.setViewportSize({ width: 390, height: 844 });
+  fs.copyFileSync({ live: LIVE, mid: MID, new: NEW }[tag], tmp); await boot({ lat: 5 }); const c = await client('家凯', { init }); const V = process.env.LAND ? { width: 844, height: 390 } : { width: 390, height: 844 }; await c.page.setViewportSize(V); if (process.env.DPR) await (await c.page.context().newCDPSession(c.page)).send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: +process.env.DPR, mobile: true });
   const until = async f => { for (let i = 0; i < 400; i++) { if (await f()) return; await sleep(60); } throw Error('slow ' + f); };
   await c.ev(() => window.__party.save(st => { st.game = 'hook'; for (let i = 0; i < 7; i++) st.players.push({ id: 'bot' + i, name: '电脑' + i, bot: true, chips: 0 }); st.opts.hook = { mode: 'ffa', map: 'forest' }; })); await sleep(400);
   await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; window.__fz.go = performance.now(); window.__party.lobby.start(); });
