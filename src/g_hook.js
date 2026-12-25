@@ -118,6 +118,7 @@
 .gou-b.p{right:118px;bottom:4px;width:72px;height:72px;background:radial-gradient(circle at 40% 30%,#ffa45c,#d9480f 70%,#7a2306);font-size:30px}
 .gou-b.f{right:14px;bottom:120px;width:66px;height:66px;background:radial-gradient(circle at 40% 30%,#6cc4ff,#1864ab 70%,#0b3460);font-size:26px}
 .gou-b.c{right:112px;bottom:92px;width:58px;height:58px;background:radial-gradient(circle at 40% 30%,#ffc9e3,#d6336c 70%,#6b1033);font-size:24px}
+.gou-b.f small{white-space:normal;width:3.2em;line-height:1.05;margin-top:1px;text-align:center}
 .gou-b .cdn{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;font-style:normal}
 .gou-b .cdn:empty{display:none}
 .gou-b .ub{position:absolute;z-index:3;top:6px;right:10px;font-size:22px;display:none}
@@ -198,8 +199,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     document.body.appendChild(d); const c = getComputedStyle(d), v = k => parseFloat(c[k]) || 0, r = { t: v('paddingTop'), r: v('paddingRight'), b: v('paddingBottom'), l: v('paddingLeft') }; d.remove(); return r;
   }
   let gouAdj = { s: 0, r: 0, v: 0 }; // 中途才进来的手机：这一局的时间要多加几秒，才跟别人一样（gouBack）
-  const gouCuts = new Map(), gouCut = (s, n) => { // 名字切短：照「看到的一个字」切，表情不会切坏变成 �。切过的记下来（每格都要用）
-    const k = n + s; let v = gouCuts.get(k); if (v == null) { let a; try { a = Array.from(new Intl.Segmenter().segment(s), x => x.segment); } catch { a = [...s]; } v = a.slice(0, n).join(''); if (gouCuts.size > 200) gouCuts.clear(); gouCuts.set(k, v); } return v;
+  const gouCuts = new Map(), gouCut = (s, n) => { // 名字切短到 n 个中文字宽（英文字母算半个，「Jia Kai」不会变「Jia」）；照「看到的一个字」切，表情不会切坏变成 �。切过的记下来（每格都要用）
+    const k = n + s; let v = gouCuts.get(k); if (v == null) { let a; try { a = Array.from(new Intl.Segmenter().segment(s), x => x.segment); } catch { a = [...s]; } let w = 0; v = ''; for (const c of a) { w += /^[\x20-\x7e]$/.test(c) ? 0.55 : 1; if (w > n + 0.01) break; v += c; } v = v.trim(); if (gouCuts.size > 200) gouCuts.clear(); gouCuts.set(k, v); } return v;
   };
   const gouG = () => S && S.phase === 'play' && S.game === 'hook' && S.g;
   const gouCD = G => ((G.round || 1) > 1 ? (G.stR ? GOU_DU.CD : GOU.CDN) : GOU.CD1); // 单挑赛换轮要走出来，倒数长一点
