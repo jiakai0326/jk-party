@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.55.0 — 2026-12-25 12:31
+- 整个 app 换成新的：大厅、谁在线、直接进房间、游戏页、房间和菜单
+- Previous README: `docs/archive/README_2026-12-25_1231.md`
+
 ## v0.54.0 — 2026-12-25 11:51
 - 躲猫猫新地图 吉隆坡 KLCC
 - Previous README: `docs/archive/README_2026-12-25_1151.md`
