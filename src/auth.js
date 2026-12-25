@@ -3,8 +3,8 @@
   const AUTH_ON = {
     on: true,      // 登入开着：一打开没登入就叫登入（2026-12-25 对全部人开）。出事就改 false，马上变回以前（写名字就玩）
     must: true,    // 要登入才能进房间（Jia Kai 2026-12-25：「不要给他们这样方便，不然没有 data」）。登入真的坏掉（服务器回错误、没反应）才出现「先直接玩」，看 auBad
-    google: false, // 「用 Google 登入」按钮。Supabase 和 Google 都设定好才改 true
-    mail: false,   // 寄得到信给外面的人（自己的 SMTP 设定好）。没有的话不显示「忘记密码」：Supabase 自带的寄信只寄给 project 里面的人
+    google: false, // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
+    mail: false,   // 寄得到信给外面的人（自己的 SMTP + 信的模板有 {{ .Token }}，第 2 步）。开了 = 写 email 收 6 个数字就登入，密码收在后面。没开的话忘记密码只能找 Jia Kai
   };
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
   // 别的地方只用这些：
@@ -23,7 +23,7 @@
     if (navigator.onLine === false) return; const first = !au.bad; au.bad = 1; const p = $('#auErr'); if (p && !$('#auSkp')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'au-l'; b.id = 'auSkp'; b.textContent = '登入坏了，这次先直接玩'; p.closest('form').append(b); auTap('auSkp', auSkip); }
     if (first) try { sb.from('party_feedback').insert({ msg: `${where}：${String((e && (e.code || e.message)) || e || '').slice(0, 200)} · v${APP_V} · ${navigator.userAgent.slice(0, 160)}`, game: '👤 登入', name: '' }).then(() => {}, () => {}); } catch {}
   }
-  const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null };
+  const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null, how: '', open: false, typo: '' }; // how = 这次怎样登入：pw 密码 / code 验证码 / 空 = Google 或上次登入到一半
   const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
   function auClient() {
     if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
@@ -46,7 +46,7 @@
     { const a = store.get('pg.acct', null); if (a && (!o || a.id !== o.id)) store.set('pg.acct0', a); } // 这台手机本来登入着旧户口、还没接：先收好，等他接
     acct = o; if (o) { store.set('pg.acct', o); store.del('pg.acct0'); } else store.del('pg.acct');
     auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
-    store.set('pg.name', me.name); store.set('pg.auSeen', true); if (acct) adminAuto();
+    store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
   }
   function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; return true; }
 
@@ -55,7 +55,7 @@
     const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
     if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
   }
-  const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', session_expired: '登入过期了，再登入一次' };
+  const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', otp_disabled: '现在不开放注册', reauthentication_needed: '登入太久了，登出再登入一次才可以换', session_expired: '登入过期了，再登入一次' };
   const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? '网络不通，等一下再试' : '登入不到，等一下再试');
 
   // ── 画面 ──
@@ -86,69 +86,133 @@
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
   const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
   function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
-  const auWeb = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent); // 别的 app 里面的小浏览器：Google 不给登入
+  // 别的 app 里面的小浏览器（WhatsApp / FB / IG）：Google 一定不给登入（403 disallowed_useragent），要换去真的浏览器。iPhone：真的 Safari / Chrome 的名字里有 Safari/，小浏览器没有；加到主画面的也没有，但是它有 standalone，而且走得通
+  const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
+  const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
   const auHome = () => location.origin + location.pathname;
 
   const auSkip = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} auQuit(); };
-  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
-  function auPage(err) { // 第 1 步：Google 或 email
-    const g = AUTH_ON.google && !auWeb(), rm = au.go ? au.go.room || '' : '', inv = rm && rm !== HALL;
-    auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
-      ${g ? `<button type="button" class="gl-btn soft au-w" id="auGg">${AU_G}用 Google 登入</button><div class="au-or">或者用 email</div>` : ''}
-      <input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
-      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p>${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit });
-    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip);
-    auTap('auNx', () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); au.email = e; auPw(); });
-    auTap('auGg', b => auBusy(b, async () => { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&]chal=/.test(location.search) ? location.search : '', mk: (au.go && au.go.mk) || null }), at: Date.now() }); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome() } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
+  // 去 Google 会重开页、去信箱看验证码 iPhone 也可能把页关掉：先记住他本来要做什么（进哪间房 / 哪个挑战 / 开房间），回来接着做。g = 去了 Google
+  function auGoSave(g) { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&](chal|room)=/.test(location.search) ? location.search : '', mk: (au.go && au.go.mk) || null }), g: g ? 1 : 0, at: Date.now() }); }
+  const AU_DOM = { gmail: 'gmial|gmai|gamil|gmal|gnail|gmil|gmaill|gmali|ggmail', hotmail: 'hotmial|hotmai|hotmal|hotamil', yahoo: 'yaho|yahooo|yhaoo', outlook: 'outlok|outloook|oulook', icloud: 'iclod|icoud|icloude' };
+  function auTypo(e) { // 写错的 email 收不到信、以后也拿不回账号：常见的写错先帮他改，再按一次才走
+    const [n, d] = e.split('@'), h = d.split('.')[0], k = Object.keys(AU_DOM).find(k => h === k || AU_DOM[k].split('|').includes(h)); if (!k) return e; const tail = d.slice(h.length); return n + '@' + k + (/^\.(con|cm|om|comm|cpm|vom|co)$/.test(tail) || (k === 'gmail' && tail !== '.com') ? '.com' : tail);
   }
-  function auPw(err) { // 第 2 步：密码。第一次来 = 多写一个名字
-    const reg = au.reg;
-    auShow(`<h1 class="gl-h1">${reg ? '第一次来' : '欢迎回来'}</h1><p class="au-p au-em">${esc(au.email)}</p>
-      <div class="au-sg" role="tablist"><button type="button" role="tab" aria-selected="${reg}" id="auR1">我是新的</button><button type="button" role="tab" aria-selected="${!reg}" id="auR0">我来过</button></div>
+  function auPage(err) { // 第 1 步：Google（开了就是主角）或 email
+    const G = AUTH_ON.google, web = G && auWeb(), M = AUTH_ON.mail, rm = au.go ? au.go.room || '' : '', inv = rm && rm !== HALL, em = !G || au.open; // em = email 那格打开着
+    auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
+      ${web ? `<button type="button" class="gl-btn au-w au-big" id="auOut"${em ? '' : ' data-go'}>用 ${auIos() ? 'Safari' : 'Chrome'} 打开</button><p class="au-s au-tip" id="auTip">你在别的 app 里面，Google 不给登入。</p>` : G ? `<button type="button" class="gl-btn au-w au-big au-gg" id="auGg"${em ? '' : ' data-go'}><i>${AU_G}</i>用 Google 登入</button>` : ''}
+      ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
+      ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
+      <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'}</p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
+    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
+    auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
+    const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
+    auTap('auNx', b => { if (!get()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
+    auTap('auGg', b => auBusy(b, async () => { auGoSave(1); /* prompt：每次给他选哪一个 Google，不会静静用错另一个 */ const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+  }
+  function auOut() { // 小浏览器 → 真的浏览器。iPhone：x-safari-https（iOS 17 起可以，16 和有些 app 不给）；安卓：intent。跳不过去就教他自己开，链接先复制好
+    const q = new URLSearchParams(location.search); if (au.go && au.go.room) q.set('room', au.go.room); const s = q.toString(), rest = location.host + location.pathname + (s ? '?' + s : ''), url = location.protocol + '//' + rest, ios = auIos(), at = au.seq;
+    let ok = false; try { const i = document.createElement('textarea'); i.value = url; i.style.cssText = 'position:fixed;opacity:0'; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } catch {}
+    try { if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {}); } catch {}
+    window.__out = ios ? 'x-safari-' + url : `intent://${rest}#Intent;scheme=${location.protocol.slice(0, -1)};action=android.intent.action.VIEW;end`; if (!window.__jkTest) location.href = window.__out;
+    setTimeout(() => { const e = at === au.seq && $('#auTip'); if (e) e.innerHTML = `没有跳过去？按右上角的 <b>⋯</b>，选「${ios ? '在 Safari 打开' : '用浏览器打开'}」。${ok ? `<br>链接也复制好了，可以自己打开 ${ios ? 'Safari' : 'Chrome'} 贴上去。` : ''}`; }, 700);
+  }
+
+  // ── 验证码（AUTH_ON.mail）：写 email → 信里 6 个数字 → 打进去就登入。没有账号的会自动开一个 ──
+  const AU_LEN = 6, AU_EXP = 36e5, AU_GAP = 60; // 跟 Supabase 的设定一样：6 个数字、1 小时过期、同一个人隔 60 秒才可以再寄
+  const auOtp = () => { const o = store.get('pg.auOtp', null); return AUTH_ON.mail && o && o.e && Date.now() - o.at < AU_EXP ? o : null; }; // 去信箱看的时候页被关掉：回来还在写数字那页
+  async function auSend(pw, again) { // pw = 1：忘记密码来的，登入后给他换新密码
+    const at = au.seq, email = au.email, { error } = await auRace(auClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true } })); if (at !== au.seq) return;
+    const w = error && /after (\d+) sec/i.exec(error.message || ''), old = auOtp(); // 刚刚才寄过（换了页又回来）：信已经在路上，照样去写数字
+    if (error && !w) { const lim = error.code === 'over_email_send_rate_limit', net = netErr(error); auErr(lim ? '刚刚寄信太多了，等一小时，或者用密码登入' : AU_E[error.code] || (net ? '网络不通，等一下再试' : '现在寄不出信，用密码登入，或者告诉 Jia Kai')); if (lim || !AU_E[error.code]) auBad('寄验证码', error); return; }
+    auGoSave(0); store.set('pg.auOtp', { e: email, at: w && old && old.e === email ? old.at : Date.now(), nx: Date.now() + (w ? +w[1] : AU_GAP) * 1000, pw: pw || (again && old && old.pw) || 0 }); auCode(); if (w) auErr('刚刚寄过了，先看信箱里最新那封'); else if (again) fx.toast('再寄了一封，看最新那封');
+  }
+  function auCode() {
+    const o = store.get('pg.auOtp', {}); au.email = o.e;
+    auShow(`<h1 class="gl-h1">看信箱，写 6 个数字</h1><p class="au-p">寄去了 <b>${esc(o.e)}</b></p>
+      <input id="auC" class="au-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go" aria-label="验证码" placeholder="······">
+      ${auBtn('auDo', o.pw ? '下一步' : '登入')}<button type="button" class="au-l" id="auRe"></button><p class="au-s au-n0">找不到就看垃圾信。写错 email 就按左上角回去改。</p>${o.pw ? '' : '<button type="button" class="au-l" id="auPwL">收不到？用密码登入</button>'}`, { back: () => { store.del('pg.auOtp'); au.open = true; auPage(); }, small: 1 });
+    const at = au.seq, re = $('#auRe'), i = $('#auC'); let last = '', bad = 0;
+    const tick = () => { if (at !== au.seq || !re.isConnected) return; const s = Math.ceil((o.nx - Date.now()) / 1000); if (re.dataset.b) return void setTimeout(tick, 1000); re.disabled = s > 0; re.textContent = s > 0 ? `再寄一次（等 ${s} 秒）` : '再寄一次'; if (s > 0) setTimeout(tick, 1000); }; tick(); // 只改这一颗按钮的字，数完就停
+    const send = () => auBusy($('#auDo'), async () => {
+      const v = i.value.replace(/\D/g, ''); if (v.length < AU_LEN) return auErr('要写 6 个数字'); last = v; auErr('');
+      const { data, error } = await auRace(auClient().auth.verifyOtp({ email: o.e, token: v, type: 'email' })); if (at !== au.seq) return;
+      if (error || !data || !data.session) { const e = error || {}; // Supabase 打错和过期回的是同一个 otp_expired：用寄出的时间分
+        if (e.code === 'otp_expired') { bad++; return auErr(Date.now() - o.at > AU_EXP - 6e4 ? '这个验证码过期了，按「再寄一次」' : bad > 2 ? '还是不对。按「再寄一次」，用新的那封' : '数字不对，看最新那封信'); } const m = auErrT(e); auErr(m); if (!AU_E[e.code]) auBad('验证码', e); return; }
+      store.del('pg.auOtp'); au.how = 'code'; if (o.pw) return auNewPw(data.session, 1); await auFinish(data.session);
+    });
+    i.oninput = () => { const v = i.value.replace(/\D/g, ''); if (v.length === AU_LEN && v !== last) send(); }; auTap('auDo', send); // 写满 6 个 / iPhone 自动填：不用再按
+    auTap('auRe', () => { re.dataset.b = 1; re.disabled = true; re.textContent = '寄着…'; auSend(o.pw, 1).finally(() => { if (at === au.seq && re.isConnected) { delete re.dataset.b; tick(); } }); }); auTap('auPwL', () => auPw()); i.focus();
+  }
+  function auPw(err) { // 密码。没开寄信：第一次来 = 多写一个名字。开了寄信：只留给来过的人当备用（新的人用验证码）
+    const M = AUTH_ON.mail, reg = au.reg && !M;
+    auShow(`<h1 class="gl-h1">${M ? '用密码登入' : reg ? '第一次来' : '欢迎回来'}</h1><p class="au-p au-em">${esc(au.email)}</p>
+      ${M ? '' : `<div class="au-sg" role="tablist"><button type="button" role="tab" aria-selected="${reg}" id="auR1">我是新的</button><button type="button" role="tab" aria-selected="${!reg}" id="auR0">我来过</button></div>`}
       <input type="email" autocomplete="username" value="${esc(au.email)}" hidden readonly>
       ${reg ? `<input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="next" aria-label="你的名字" placeholder="你的名字，例如 Jia Kai" value="${esc(au.name || me.name || '')}">` : ''}
       <div class="au-pw"><input id="auP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" enterkeyhint="go" aria-label="密码" placeholder="${reg ? '想一个密码，最少 8 个字' : '密码'}"><button type="button" id="auEye" aria-label="看密码">看</button></div>
-      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : AUTH_ON.mail ? '<button type="button" class="au-l" id="auFg">忘记密码</button>' : '<p class="au-s">忘记密码就找 Jia Kai。</p>'}`, { back: () => auPage(), small: 1 });
-    if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', auForgot);
+      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1 });
+    if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', b => auBusy(b, () => auSend(1)));
     auTap('auEye', b => { const p = $('#auP'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? '藏' : '看'; });
     auTap('auDo', b => { const nm = reg ? olName($('#auN').value) : '', pw = $('#auP').value; auErr(''); if (reg && !nm) return auErr('写你的名字'); if (reg ? pw.length < 8 : !pw) return auErr(reg ? '密码最少 8 个字' : '写密码'); au.name = nm; auBusy(b, () => auSign(pw)); });
   }
   async function auSign(password) {
     const at = au.seq, A = auClient().auth, email = au.email, inn = () => auRace(A.signInWithPassword({ email, password })); let r;
-    if (au.reg) { r = await auRace(A.signUp({ email, password, options: { data: { name: au.name }, emailRedirectTo: auHome() } })); if (at !== au.seq) return;
+    if (au.reg && !AUTH_ON.mail) { r = await auRace(A.signUp({ email, password, options: { data: { name: au.name }, emailRedirectTo: auHome() } })); if (at !== au.seq) return;
       const had = r.error ? /user_already_exists|email_exists/.test(r.error.code) || /already registered/i.test(r.error.message) : !r.data.session && r.data.user && r.data.user.identities && !r.data.user.identities.length;
       if (had) { r = await inn(); if (at !== au.seq) return; if (r.error && !netErr(r.error)) { au.reg = false; store.set('pg.auSeen', true); return auPw(r.error.code === 'email_not_confirmed' ? AU_E.email_not_confirmed : AU_E.user_already_exists); } } // 上一次其实成功、只是回条丢了；或者他忘了来过
     } else r = await inn();
-    if (at !== au.seq) return; if (r.error) { const m = auErrT(r.error); auErr(m); if (!AU_E[r.error.code] && m !== AU_E.user_already_exists && m !== AU_E.invalid_credentials) auBad('登入', r.error); return; } if (!r.data.session) return auMail('confirm');
-    await auFinish(r.data.session);
+    if (at !== au.seq) return; if (r.error) { const m = auErrT(r.error); auErr(!AUTH_ON.mail ? m : r.error.code === 'email_not_confirmed' ? '这个 email 还没确认，先用验证码登入一次' : m === AU_E.invalid_credentials ? m + '。第一次来就用验证码' : m); if (!AU_E[r.error.code] && m !== AU_E.user_already_exists && m !== AU_E.invalid_credentials) auBad('登入', r.error); return; } if (!r.data.session) return auMail();
+    au.how = 'pw'; store.set('pg.auMine', r.data.session.user.id); await auFinish(r.data.session);
   }
-  function auMail(why) {
-    auShow(`<h1 class="gl-h1">去信箱看一下</h1><p class="au-p">${why === 'confirm' ? '我们寄了一封确认信去' : '如果这个 email 有账号，会收到一封改密码的信：'}<br><b>${esc(au.email)}</b><br>按信里的链接就好。找不到就看垃圾信。</p>${auBtn('auOk', why === 'confirm' ? '我按了，登入' : '知道了')}`, { back: () => auPw(), small: 1 });
+  function auMail() { // 只有「Confirm email 开着、可是 app 的 mail 开关没开」才会到这里
+    auShow(`<h1 class="gl-h1">去信箱看一下</h1><p class="au-p">我们寄了一封确认信去<br><b>${esc(au.email)}</b><br>按信里的链接就好。找不到就看垃圾信。</p>${auBtn('auOk', '我按了，登入')}`, { back: () => auPw(), small: 1 });
     auTap('auOk', () => { au.reg = false; auPw(); });
   }
-  const auForgot = () => auBusy($('#auFg'), async () => { const at = au.seq, { error } = await auRace(auClient().auth.resetPasswordForEmail(au.email, { redirectTo: auHome() })); if (at !== au.seq) return; if (error) return auErr(auErrT(error)); auMail('reset'); });
-  function auNewPw(s) { // 从「忘记密码」的信回来
-    auShow(`<h1 class="gl-h1">换一个新密码</h1><p class="au-p">${esc((s.user && s.user.email) || '')}</p><input type="email" autocomplete="username" value="${esc((s.user && s.user.email) || '')}" hidden readonly><input id="auP" type="password" autocomplete="new-password" enterkeyhint="go" aria-label="新密码" placeholder="最少 8 个字">${auBtn('auDo', '换好，进去玩')}`, { small: 1 });
-    auTap('auDo', b => { const pw = $('#auP').value; if (pw.length < 8) return auErr('密码最少 8 个字'); auBusy(b, async () => { const at = au.seq, { error } = await auRace(auClient().auth.updateUser({ password: pw })); if (at !== au.seq) return; if (error && error.code !== 'same_password') return auErr(auErrT(error)); au.rec = false; await auFinish(s); }); });
+  function auNewPw(s, skip) { // 忘记密码：验证码对了（或从重设密码的信回来）→ 换新密码。Supabase 换密码会顺便登出别的手机
+    const e = esc((s.user && s.user.email) || ''); auShow(`<h1 class="gl-h1">换一个新密码</h1><p class="au-p au-em">${e}</p><input type="email" autocomplete="username" value="${e}" hidden readonly><input id="auP" type="password" autocomplete="new-password" enterkeyhint="go" aria-label="新密码" placeholder="最少 8 个字">${auBtn('auDo', '换好，进去玩')}${skip ? '<button type="button" class="au-l" id="auSk">不用密码，直接进去</button>' : ''}`, { small: 1 }); auTap('auSk', b => auBusy(b, () => auFinish(s)));
+    auTap('auDo', b => { const pw = $('#auP').value; if (pw.length < 8) return auErr('密码最少 8 个字'); auBusy(b, async () => { const at = au.seq, { error } = await auRace(auClient().auth.updateUser({ password: pw })); if (at !== au.seq) return; if (error && error.code !== 'same_password') return auErr(auErrT(error)); au.rec = false; store.set('pg.auMine', s.user.id); await auFinish(s); }); });
+  }
+
+  // ── 这个 email 以前没有确认过是谁的（Confirm email 关着的时候用密码开的）：真的主人第一次用 Google / 验证码进来时问一次。
+  // 不问的话，抢先拿他 email 开账号的人，旧密码一直能用（Supabase 当那个账号已经确认过，接上 Google 也不会拿掉密码）。
+  const auWeak = u => { const c = Date.parse(u.created_at), k = Date.parse(u.email_confirmed_at); return (u.identities || []).some(i => i.provider === 'email' && Math.abs(Date.parse(i.created_at) - c) < 2000) && k - c < 2000; }; // 一开就「确认好」= 没有真的确认过。这几个时间是服务器写的，手机改不到
+  function auMineP(s, p) {
+    const n = p && p.name; auShow(`<h1 class="gl-h1">这个账号是你开的吗</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>以前有人用这个 email 和密码开过${n ? `，名字叫 <b class="au-nb">${esc(n)}</b>` : ''}。</p>${auBtn('auYes', '是我开的')}<button type="button" class="gl-btn soft au-w au-gap" id="auNo">不是我</button><p class="au-s">按「不是我」：旧密码马上没用，别的手机会登出。</p>`, { small: 1 });
+    const ok = () => { store.set('pg.auMine', s.user.id); };
+    auTap('auYes', b => auBusy(b, () => { ok(); return auFinish(s); }));
+    auTap('auNo', b => auBusy(b, async () => { const at = au.seq, r = crypto.getRandomValues(new Uint8Array(24)), { error } = await auRace(auClient().auth.updateUser({ password: 'Aa1!' + btoa(String.fromCharCode(...r)) })); if (at !== au.seq) return; if (error) return auErr(auErrT(error)); ok(); if (!n) return auFinish(s); auNameP(s, '', '', async nm => { const r = await auApi('pp_save', { p_name: nm }); if (r.err) return r.err; await auFinish(s); }); }));
+  }
+  const auHide = e => e.replace(/^(.{1,2})[^@]*/, '$1•••');
+  function auOtherP(s, old) { // 用 Google / 验证码进来，可是是另一个 email、没有账号：先问，不然成绩会分成两份
+    auShow(`<h1 class="gl-h1">这个 email 是新的</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>这台手机上次用 <b>${esc(auHide(old))}</b> 登入，以前的成绩在那边。</p>${auBtn('auOldE', '用回上次那个')}<button type="button" class="gl-btn soft au-w au-gap" id="auNewE">开一个新的</button>`, { small: 1 });
+    auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; try { localStorage.removeItem(NS + AU_K); } catch {} au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
+    auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s); }));
   }
 
   // 登入好了 → 拿自己的资料；第一次就写名字、接这台手机的成绩
   async function auFinish(s) {
     const at = au.seq, u = s.user, r = await auApi('pp_me'); if (at !== au.seq) return;
     if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}`, { small: 1 }); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
+    const now = !(r.data && r.data.pid) && Date.parse(u.last_sign_in_at) - Date.parse(u.created_at) < AU_EXP; // 刚刚才开的账号（收验证码时开的）：就是他自己，不用问
+    if (auWeak(u) && !now && au.how !== 'pw' && store.get('pg.auMine', '') !== u.id) return auMineP(s, r.data);
+    const last = store.get('pg.auLast', ''); if ((!r.data || !r.data.pid) && au.how !== 'pw' && last && u.email && last !== u.email.toLowerCase()) return auOtherP(s, last);
     if (!r.data || !r.data.pid) { const g = u.user_metadata || {}, n = olName(au.name || g.name || ''); return au.name ? auMake(s, n) : auNameP(s, n || olName(me.name || g.full_name || '')); }
     let p = r.data; const ph = store.get('pg.pid', ''), mark = u.id + '|' + ph;
-    if (ph && ph !== p.pid && store.get('pg.auLinked', '') !== mark) { const q = await auApi('pp_link', { p_pid: ph }); if (at !== au.seq) return; if (!q.err) { p = q.data; store.set('pg.auLinked', mark); } } // 第二台手机：原来的成绩也接过来。不成功不挡他玩，下次再试
+    if (ph && ph !== p.pid && store.get('pg.auLinked', '') !== mark) { const q = await auApi('pp_link', { p_pid: ph }); if (at !== au.seq) return; if (!q.err) { p = q.data; store.set('pg.auLinked', mark); if (q.data.taken) fx.toast('这台手机以前的成绩在另一个账号，没有接过来', 6000); else if (q.data.full) fx.toast('这个账号已经接了 6 台手机，这台以前的成绩没有接过来', 6000); } } // 第二台手机：原来的成绩也接过来。不成功不挡他玩，下次再试
     await auOldTry(s, p);
   }
   async function auMake(s, name) {
     const at = au.seq, r = await auApi('pp_start', { p_name: name, p_ch: me.ch || '', p_cv: me.cv == null ? null : me.cv, p_pid: store.get('pg.pid', null) }); if (at !== au.seq) return;
     if (r.err) { auNameP(s, name, r.err); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
   }
-  function auNameP(s, name, err) { // Google 来的人，或名字有人用了
+  function auNameP(s, name, err, save) { // Google / 验证码来的人，或名字有人用了。save = 账号已经有了，只是换名字（回错误的一句，或没有）
     auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}`, { small: 1 });
-    if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, () => auMake(s, n)); });
+    if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
   }
   async function auOldTry(s, p) { // 这台手机登入着旧的名字户口：先用手机里的钥匙接，不行才问旧密码
     const a = store.get('pg.acct', null) || store.get('pg.acct0', null); if (p.old || !a || !a.token || store.get('pg.auSkip', '') === s.user.id) return auDone(s, p);
@@ -160,19 +224,19 @@
     auTap('auSk', skip); auTap('auDo', b => { const n = $('#auN').value.trim(), pw = $('#auP').value; if (!n || !pw) return auErr('写名字和密码'); auBusy(b, async () => { const at = au.seq, r = await auApi('pp_link_old', { p_name: n, p_pw: pw }); if (at !== au.seq) return; if (r.err) return auErr(r.err); if (!r.data.old) return auErr('接不到，等一下再试'); fx.toast('以前的成绩接回来了'); auDone(s, r.data); }); });
   }
   function auDone(s, p) {
-    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = ''; ui.page = null; sfx.ok();
-    const g = store.get('pg.auGo', null), fresh = g && Date.now() - g.at < 18e5; store.del('pg.auGo'); au.go = null;
-    if (fresh && g.mk && au.back) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
+    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok();
+    const g = store.get('pg.auGo', null), fresh = g && au.back && Date.now() - g.at < 18e5; store.del('pg.auGo'); au.go = null;
+    if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
     if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); } // 去 Google 之前是要进哪间房（别的链接，例如挑战：重开一次照原来的路走）
     const f = au.next || (() => home()); au.next = null; au.inv = ''; f();
   }
 
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
   function auBoot(go) {
-    if (!auOn()) return go(); const had = auWear();
+    if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; if (had && auMe().email) store.set('pg.auLast', auMe().email); // back：去了 Google / 信箱、页重开过，要接着做原本的事
     if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
       if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
-      if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
+      if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(au.back && was.g ? 'Google 还没登入好，再按一次，或者用 email' : ''); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
     const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
     au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
     auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
@@ -180,9 +244,9 @@
       if (s && au.rec) return auNewPw(s); if (s) return auFinish(s);
       if (had) { au.next = null; ui.page = null; return go(); } const e = q.get('error_code') || ''; auPage(AU_E[e] || '登入没有成功，再试一次'); }); }; run();
   }
-  function auAsk() { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
-    if (ui.page === 'auth') return; if (!auKept()) return auPage();
-    const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => { if (at !== au.seq) return; if (s === AU_SLOW) return auSlow(run); if (s) auFinish(s); else auPage(); }); }; run();
+  function auAsk(err) { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
+    if (ui.page === 'auth') return; if (!auKept()) return auOtp() ? auCode() : auPage(err);
+    const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => { if (at !== au.seq) return; if (s === AU_SLOW) return auSlow(run); if (s) auFinish(s); else if (auOtp()) auCode(); else auPage(err); }); }; run();
   }
   async function auFresh() { // 登入着的人：看看别的手机有没有改过名字 / 人物。没网络就算了
     const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
@@ -194,14 +258,14 @@
     get on() { return auOn(); }, get guest() { return auGuest(); }, client: auClient, // guest = 没登入，可是登入坏了、选了先直接玩（照旧写名字）
     user() { const u = auUser(); return u ? { id: u.id, name: u.name, email: u.email } : null; },
     async ready() { if (!auOn()) return null; if (!auUser()) await auSess(); return AUTH.user(); },
-    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; auAsk(); },
+    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; au.back = false; /* 现在要做的比之前记住的新 */ auAsk(); },
     gate(cb, go) { if (!auOn() || auUser() || auGuest()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
     async save(o) { const u = auUser(); if (!u) return { err: '要先登入' }; const a = {}; if (o.name != null) a.p_name = o.name; if (o.ch != null) { a.p_ch = o.ch; a.p_cv = o.cv == null ? null : o.cv; } const r = await auApi('pp_save', a); if (r.err) return r; if (auMe() && auMe().id === u.id) { auApply(u.id, u.email, r.data); olSync(); } return {}; },
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
     async logout() { // 画面马上回登入页；没网络也要登得出
-      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };

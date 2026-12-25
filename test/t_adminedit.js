@@ -151,7 +151,7 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   const vis = sel => s.ev(q => { const e = document.querySelector(q); if (!e) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && !!t && (t === e || e.contains(t)); }, sel);
   say('landscape: 完成 + action buttons on screen, not covered', (await vis('#aeDone2')) && (await vis('[data-aeh="kill"]')) && (await vis('.aeact [data-aex="kill"]')));
   await s.ev(() => window.scrollTo(0, 500)); await sleep(150);
-  const room = await s.ev(() => document.querySelector('.aeact').getBoundingClientRect().top - Math.max(document.querySelector('.top').getBoundingClientRect().bottom, document.querySelector('.gbar').getBoundingClientRect().bottom));
+  const room = await s.ev(() => document.querySelector('.aeact').getBoundingClientRect().top - Math.max(document.querySelector('.top') ? document.querySelector('.top').getBoundingClientRect().bottom : 0, document.querySelector('.gbar').getBoundingClientRect().bottom));
   say('landscape: room left to see tiles (top strip scrolls away)', room > 230, Math.round(room) + 'px');
   await s.shot('ae_edit_landscape');
   o = await keys(s); pa = await at(s, tile(o[11])); pb = await at(s, tile(o[9]), false);

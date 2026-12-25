@@ -33,6 +33,7 @@ const SCAN = night => {
   await E('ui.iv=true'); await E('render(true)'); await look('叫朋友', '.sheet'); await E('ui.iv=false'); await E('render(true)');
   await E('ui.cup=true'); await E('render(true)'); await look('杯赛', '.sheet'); await E('ui.cup=false'); await E('render(true)');
   await E("admin.pw='x'"); await E('admin.fb=[{id:1,at:Date.now(),name:"阿明",game:"勾勾乐",msg:"很好玩",done:false},{id:2,at:Date.now(),name:"",game:"",msg:"改好的",done:true}]'); await E('ui.admin=true'); await E('render(true)'); await look('超级管理', '.sheet'); await E('ui.admin=false'); await E('render(true)');
+  await E('admin.ok=true'); await sleep(100); await E("asOpen()"); await sleep(500); await E("asEd={hook:{s:9},ndg:{s:3},[aeOrder()[1]]:{s:0,h:true},[aeOrder()[2]]:{h:true}};asBad={[aeOrder()[2]]:1};asList();asOpenRow(aeOrder()[0])"); await look('打勾和打分', '#asPg .as-p'); await E('asEd={};asBad={};asShut();admin.ok=false'); await sleep(100); await E('render(true)');
   await E('ui.pkOn=true'); await E('render(true)'); await look('换游戏', '#allTiles'); for (const k of (process.env.KEYS || 'hook,ndg,kart,hide,pool8,wyr,avalon').split(',')) { await E(`ui.gs='${k}'`); await E('render(true)'); await look('设定 ' + k, '.gsheet'); } await E('ui.gs=null'); await E('ui.pkOn=false'); await E('render(true)');
   await M('mStats', '每个人的数据表'); await E('render(true)'); await M('mBoard', '排行榜和战绩'); await E('render(true)'); await M('mMic', '麦克风'); await E('fx.toast("测试的小提示 abc")'); await look('小提示'); await M('mChar', '换角色');
   await c.page.goto(c.page.url().split('?')[0]); await sleep(1200);
