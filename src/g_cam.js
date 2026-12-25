@@ -296,15 +296,16 @@
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
     let pm = null; const B30 = 1 << 30; // 第一次真的画：每样东西都要把模型放进显卡、接好画法，全部挤在一格会卡。先一小批一小批画在角落的 1 个点上（看不到），都放好了才整张画出来
     const prime = (sc, ca) => { // true = 还没放完
-      if (!pm) { pm = { o: [], li: [], i: 0, n: 10, v: new THREE.Vector4() }; sc.traverseVisible(o => { if (o.isLight) pm.li.push(o); else if (o.material && (o.geometry || o.isSprite)) pm.o.push(o); }); if (!pm.o.length) { pm = null; return false; } }
-      const P = pm, cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); ca.layers.mask = B30;
+      if (!pm) { pm = { o: [], li: [], i: 0, n: 10, v: new THREE.Vector4(), sk: new Set() }; sc.traverseVisible(o => { if (o.isLight) pm.li.push(o); else if (o.material && (o.geometry || o.isSprite)) pm.o.push(o); }); if (!pm.o.length) { pm = null; return false; } }
+      const P = pm, cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); ca.layers.mask = B30; const M = r.shadowMap, au = M.autoUpdate, li = P.li.filter(l => l.shadow);
       do { // 一批一批，做到这一格的时间用完
         const t = performance.now(), ch = P.o.slice(P.i, P.i + P.n).concat(P.li).filter(o => !(o.layers.mask & B30)); for (const o of ch) o.layers.mask |= B30;
+        let sh = 0; for (const o of ch) if (o.castShadow && !o.isLight) { const k = sig(o) + '|' + list(o).map(m => m.side + (m.alphaTest > 0 ? 'a' : '')); if (!P.sk.has(k)) { P.sk.add(k); sh = 1; } } M.autoUpdate = false; M.needsUpdate = !!sh; if (sh) for (const l of li) l.shadow.needsUpdate = true; // 影子图很贵：有新的一种才画，不是每批都画
         try { r.jkRaw(sc, ca); } catch {} for (const o of ch) o.layers.mask &= ~B30;
         P.i += P.n; const d = performance.now() - t; P.n = d < 6 ? Math.min(400, P.n * 2) : d > 12 ? Math.max(4, P.n >> 1) : P.n;
       } while (P.i < P.o.length && performance.now() < end);
-      r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm;
-      if (P.i < P.o.length) return true; for (const l of P.li) if (l.shadow) l.shadow.needsUpdate = true; r.shadowMap.needsUpdate = true; pm = null; return false; /* 影子图刚才只画了一小批：整张再算一次 */
+      r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm; M.autoUpdate = au;
+      if (P.i < P.o.length) return true; for (const l of li) l.shadow.needsUpdate = true; M.needsUpdate = true; pm = null; return false; /* 影子图刚才只画了一小批：整张再算一次 */
     };
     const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh; end = now + 20; // 3D 还没出来的时候，一格最多做 20 毫秒（只有上面那层字在动，看不出来；太小份反而拖更久才看到画面）
@@ -351,7 +352,7 @@
   }
   const GFX_3D = new Set(['cam', 'hao', 'bow', 'hook', 'snipe', 'horde', 'kart', 'rush', 'hide', 'movers']); // 房主一选到这些游戏，每台手机在大厅就先把 3D 工具载好、跑好：开始那一下不用等
   function gfxFonts() { // 画布上第一次写字（中文粗体、表情）要先载字体，会卡一下：在大厅（画面不动）一点一点先写过
-    if (gfxFonts.on || window.__jkTest && !window.__gfxPre) return; gfxFonts.on = 1; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), J = [['900 18px sans-serif', '家凯 A1 第局赢'], ['50px sans-serif', '🎁'], ['800 13px sans-serif', '等大家准备好 3 2 1'], ['900 84px sans-serif', '3'], ['16px sans-serif', '⏳🧲⏩'], ['bold 12px sans-serif', '12'], ['700 10px sans-serif', '家凯']]; let i = 0;
+    if (gfxFonts.on || window.__jkTest && !window.__gfxPre) return; gfxFonts.on = 1; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), J = [['900 18px sans-serif', '⏱ 1:00 家凯 A1 第局赢'], ['50px sans-serif', '🎁'], ['800 13px sans-serif', '等大家准备好 3 2 1'], ['900 84px sans-serif', '3'], ['16px sans-serif', '⏳🧲⏩'], ['800 12px sans-serif', '我 12'], ['bold 12px sans-serif', '12'], ['700 11px sans-serif', '家凯'], ['900 11px sans-serif', '🧲 磁铁绞盘'], ['900 13px sans-serif', '第 1 局 · 先赢 3'], ['800 14px sans-serif', '🌿 草丛森林'], ['800 14px sans-serif', '🪝 ⚡ 按住会转方向，'], ['800 14px sans-serif', '😋 吞噬 ✨'], ['70px sans-serif', '❤️'], ['70px sans-serif', '👟'], ['70px sans-serif', '🔄'], ['70px sans-serif', '😋'], ['70px sans-serif', '✨']]; let i = 0;
     const step = () => { const j = J[i++]; if (!j || !x) return; try { x.font = j[0]; x.lineWidth = 4; x.measureText(j[1]); x.strokeText(j[1], 4, 60); x.fillText(j[1], 4, 60); } catch {} setTimeout(step, 300); }; setTimeout(step, 1200);
   }
   function cmPre(k) { gfxFonts(); if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().catch(() => {}), 600); }
