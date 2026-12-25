@@ -54,22 +54,22 @@
 #katCv>canvas.kat3d{z-index:0}
 #katCv>canvas.kat2d{z-index:1;pointer-events:none}
 .kat-hud{position:absolute;inset:0;z-index:4;pointer-events:none;font-variant-numeric:tabular-nums}
-.kat-bx{background:rgba(11,9,8,.66);border:1px solid var(--hair2);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kat-bx{background:rgba(18,29,65,.66);border:1px solid var(--hair2);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .kat-pos{position:absolute;left:calc(8px + env(safe-area-inset-left));top:8px;min-width:58px;padding:3px 11px 6px;display:flex;align-items:baseline;gap:2px;color:var(--ink)}
 .kat-pos b{font:900 40px/1 var(--fd);color:var(--gold2)}
 .kat-pos small{font-size:13px;color:var(--mute);white-space:nowrap}
 .kat-lap{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:5px 12px 6px;text-align:center;white-space:nowrap;line-height:1.15}
 .kat-lap b{display:block;font:900 16px var(--fd);color:var(--gold2)}
 .kat-lap span{font-size:12px;color:var(--ink)}
-#katCv canvas.kat-map{position:absolute;inset:auto;left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;width:92px;height:92px;border-radius:14px;border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.4);background:rgba(11,9,8,.6)}
-.kat-set{position:absolute;pointer-events:auto;right:calc(8px + env(safe-area-inset-right));top:108px;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair2);background:rgba(11,9,8,.66);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#katCv canvas.kat-map{position:absolute;inset:auto;left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;width:92px;height:92px;border-radius:14px;border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.4);background:rgba(18,29,65,.6)}
+.kat-set{position:absolute;pointer-events:auto;right:calc(8px + env(safe-area-inset-right));top:108px;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair2);background:rgba(18,29,65,.66);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .kat-feed{position:absolute;left:calc(8px + env(safe-area-inset-left));top:66px;width:210px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.kat-feed div{max-width:100%;padding:2px 8px;border-radius:8px;background:rgba(11,9,8,.62);font-size:11px;line-height:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rowin .25s both}
-.kat-feed div b{color:var(--gold2);font-weight:800}.kat-feed div.me{box-shadow:inset 0 0 0 1px rgba(217,180,106,.55)}
+.kat-feed div{max-width:100%;padding:2px 8px;border-radius:8px;background:rgba(18,29,65,.62);font-size:11px;line-height:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rowin .25s both}
+.kat-feed div b{color:var(--gold2);font-weight:800}.kat-feed div.me{box-shadow:inset 0 0 0 1px rgba(255,207,61,.55)}
 .kat-warn{position:absolute;left:50%;top:33%;transform:translateX(-50%);padding:5px 14px;border-radius:99px;background:rgba(120,20,16,.8);border:1px solid rgba(255,140,120,.5);color:#ffe0da;font-size:13px;font-weight:800;white-space:nowrap;display:none}
 .kat-warn.on{display:block;animation:katPulse .8s ease-in-out infinite}
 @keyframes katPulse{50%{opacity:.55}}
-.kat-msg{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(300px,78%);padding:12px 14px;border-radius:16px;background:rgba(11,9,8,.72);border:1px solid var(--hair2);text-align:center;color:var(--ink);display:none;box-sizing:border-box}
+.kat-msg{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(300px,78%);padding:12px 14px;border-radius:16px;background:rgba(18,29,65,.72);border:1px solid var(--hair2);text-align:center;color:var(--ink);display:none;box-sizing:border-box}
 .kat-msg.on{display:block}
 .kat-msg h4{margin:0;font:900 46px/1 var(--fd);color:var(--gold2)}
 .kat-msg h5{margin:0 0 4px;font:900 21px/1.2 var(--fd);color:var(--gold2)}
@@ -83,25 +83,25 @@
 .kat-pad>*{pointer-events:auto}
 #katCv.fin .kat-pad{display:none}
 .kat-steer{position:relative;display:flex;gap:10px}
-.kat-b{position:relative;border-radius:50%;border:1px solid var(--hair2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 40% 30%,rgba(60,48,34,.82),rgba(14,11,9,.86));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;padding:0}
+.kat-b{position:relative;border-radius:50%;border:1px solid var(--hair2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 40% 30%,rgba(41,63,121,.82),rgba(19,31,68,.86));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;padding:0}
 .kat-b span{position:relative;z-index:1}
 .kat-b small{position:relative;z-index:1;font-size:9px;font-weight:700;margin-top:3px;color:var(--mute);white-space:nowrap}
 .kat-b.st{width:80px;height:80px;border-radius:26px;font-size:30px;color:var(--gold2)}
-.kat-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.9),rgba(40,30,16,.92));transform:scale(.95)}
-.kat-wheel{position:relative;width:170px;height:92px;border-radius:26px;border:1px solid var(--hair2);background:radial-gradient(ellipse at 50% 40%,rgba(60,48,34,.5),rgba(14,11,9,.72));touch-action:none;box-sizing:border-box;overflow:hidden}
+.kat-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.9),rgba(31,48,95,.92));transform:scale(.95)}
+.kat-wheel{position:relative;width:170px;height:92px;border-radius:26px;border:1px solid var(--hair2);background:radial-gradient(ellipse at 50% 40%,rgba(41,63,121,.5),rgba(19,31,68,.72));touch-action:none;box-sizing:border-box;overflow:hidden}
 .kat-wheel::before{content:'◀　　拖　　▶';position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:10px;color:var(--mute)}
-.kat-wheel b{position:absolute;left:50%;top:44%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#f6e2a8,#b88f45 70%,#5e4520);box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none}
+.kat-wheel b{position:absolute;left:50%;top:44%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#ffe08a,#b88f45 70%,#5e4520);box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none}
 .kat-wheel:not(.on) b{transition:transform .12s ease-out}
 .kat-acts{position:relative;width:178px;height:178px;pointer-events:none}
 .kat-acts .kat-b{position:absolute;pointer-events:auto}
-.kat-b.dr{right:0;bottom:0;width:98px;height:98px;font-size:34px;border:1.5px solid var(--gold);box-shadow:0 0 0 4px rgba(217,180,106,.14),0 6px 18px rgba(0,0,0,.5)}
+.kat-b.dr{right:0;bottom:0;width:98px;height:98px;font-size:34px;border:1.5px solid var(--gold);box-shadow:0 0 0 4px rgba(255,207,61,.14),0 6px 18px rgba(0,0,0,.5)}
 .kat-b.dr::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--dc,rgba(120,200,255,.55)) calc(var(--cd,0) * 1turn),transparent 0);pointer-events:none}
 .kat-b.dr.l1{--dc:rgba(255,170,60,.6)}.kat-b.dr.l2{--dc:rgba(255,80,160,.65)}
 .kat-b.it{right:104px;bottom:102px;width:74px;height:74px;font-size:32px}
-.kat-b.it.has{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(217,180,106,.2),0 6px 18px rgba(0,0,0,.5);animation:katPop .3s ease-out}
+.kat-b.it.has{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(255,207,61,.2),0 6px 18px rgba(0,0,0,.5);animation:katPop .3s ease-out}
 .kat-b.it:not(.has) span{opacity:.35;filter:grayscale(1)}
 @keyframes katPop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
-.kat-ctr{position:absolute;left:0;bottom:calc(100% + 10px);height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--gold);background:rgba(11,9,8,.72);color:var(--gold2);font:800 12px inherit;white-space:nowrap;display:none}
+.kat-ctr{position:absolute;left:0;bottom:calc(100% + 10px);height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--gold);background:rgba(18,29,65,.72);color:var(--gold2);font:800 12px inherit;white-space:nowrap;display:none}
 #katCv.tilt .kat-ctr{display:block}
 #katCv .endcard .erow b small{color:var(--mute);font-weight:400}
 .kat-sheet{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px;box-sizing:border-box}
@@ -115,8 +115,8 @@
 .kat-sw:checked{background:var(--gold)}.kat-sw:checked::after{transform:translateX(20px);background:#fff}
 .kat-row input[type=range]{width:118px;accent-color:var(--gold)}
 .kat-two{display:flex;gap:6px;flex:none}
-.kat-two button{font:inherit;font-size:13px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:#0f0c0a;color:var(--mute);white-space:nowrap}
-.kat-two button.on{border-color:var(--gold);color:var(--gold2);background:#261c10;font-weight:700}
+.kat-two button{font:inherit;font-size:13px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:#111d40;color:var(--mute);white-space:nowrap}
+.kat-two button.on{border-color:var(--gold);color:var(--gold2);background:#1b2b57;font-weight:700}
 .kat-ty{font-size:11px;color:#ffb4a8;font-style:normal}.kat-ty:empty{display:none}
 .kat-bt2{display:flex;gap:8px;margin-top:8px}.kat-bt2 .btn{flex:1;margin:0}
 .kat-rdy{border:1px solid var(--line);border-radius:14px;padding:2px 12px;margin-top:10px}
@@ -567,7 +567,7 @@
     ctx.lineJoin = ctx.lineCap = 'round';
     if (full) { ctx.fillStyle = th.ground; ctx.fillRect(0, 0, w, h); line(T.px, T.pz, true, T.lim * 2 * s, th.sh); for (const q of T.cuts) line(q.px, q.pz, false, (q.hw + 1) * 2 * s, th.sh); }
     for (const q of T.cuts) line(q.px, q.pz, false, full ? q.hw * 2 * s : 2.2, full ? (q.dirt ? th.dirt : th.road) : 'rgba(246,226,168,.45)');
-    line(T.px, T.pz, true, full ? T.hw * 2 * s : 4.6, full ? th.road : 'rgba(255,255,255,.2)'); if (!full) line(T.px, T.pz, true, 2.2, '#f6e2a8');
+    line(T.px, T.pz, true, full ? T.hw * 2 * s : 4.6, full ? th.road : 'rgba(255,255,255,.2)'); if (!full) line(T.px, T.pz, true, 2.2, '#ffe08a');
     const [sx, sy] = f(T.px[0], T.pz[0]); ctx.fillStyle = '#fff'; ctx.fillRect(sx - 2.5, sy - 2.5, 5, 5);
     if (!full) return;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '14px sans-serif';
@@ -583,7 +583,7 @@
     const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(kat.mapBg, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const { f } = katMapXY(T, W, H, 7), dot = (c, r, col, ring) => { const [x, y] = f(c.x, c.z); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = col; ctx.fill(); if (ring) { ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke(); } };
     for (const id of G.ids) { if (id === me.id) continue; const c = katOf(id); if (c) dot(c, 2.6, G.team ? KAT_TC[G.team[id]] : pcolor(id)); }
-    if (kat.me) dot(kat.me, 3.8, G.team ? KAT_TC[G.team[me.id]] : '#f6e2a8', 1);
+    if (kat.me) dot(kat.me, 3.8, G.team ? KAT_TC[G.team[me.id]] : '#ffe08a', 1);
   }
   // ── 画面 ──
   function katDraw(G, el, dt) {

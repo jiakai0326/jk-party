@@ -103,14 +103,14 @@
 #gouCv>canvas:not(.gou3d){z-index:1;pointer-events:none}
 .gou-pad{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;padding:10px calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
 .gou-pad>*{pointer-events:auto}
-.gou-joy{position:relative;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,rgba(20,30,45,.35) 55%,rgba(255,214,120,.18));border:2px solid rgba(255,214,120,.45);box-shadow:0 0 18px rgba(0,0,0,.35) inset;touch-action:none;box-sizing:border-box}
+.gou-joy{position:relative;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,rgba(20,30,45,.35) 55%,rgba(255,224,138,.18));border:2px solid rgba(255,224,138,.45);box-shadow:0 0 18px rgba(0,0,0,.35) inset;touch-action:none;box-sizing:border-box}
 .gou-joy b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7dc,#d9b25f 70%,#8a6420);box-shadow:0 3px 10px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.25);pointer-events:none}
 .gou-joy:not(.on) b{transition:transform .12s ease-out}
 .gou-joy small{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:10px;font-weight:800;color:#fff;opacity:.6;pointer-events:none}
 .gou-btns{position:relative;width:196px;height:186px;touch-action:none}
 .stage .gou-pad>.gou-btns{pointer-events:none}
 #gouCv.gou-on,#gouCv.gou-on>canvas{touch-action:none}
-.gou-b{pointer-events:auto;position:absolute;border:0;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 3px #e9c46a,0 0 0 6px rgba(20,16,10,.75),0 6px 16px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.45),inset 0 4px 10px rgba(255,255,255,.25);overflow:hidden;padding:0}
+.gou-b{pointer-events:auto;position:absolute;border:0;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 3px #ffcf3d,0 0 0 6px rgba(22,35,74,.75),0 6px 16px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.45),inset 0 4px 10px rgba(255,255,255,.25);overflow:hidden;padding:0}
 .gou-b span{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .gou-b small{position:relative;z-index:1;font-size:10px;font-weight:900;margin-top:3px;opacity:.95;text-shadow:0 1px 2px #000;white-space:nowrap}
 .gou-b::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.66) calc(var(--cd,0) * 1turn),transparent 0);pointer-events:none}
@@ -125,9 +125,9 @@
 .gou-b.h.ult .ub{display:block}
 .gou-b.on{transform:scale(.93);filter:brightness(1.25)}
 .gou-b.h.on,.gou-b.f.on{box-shadow:0 0 0 3px #fff3b0,0 0 0 7px #ffd43b,0 0 22px #ffd43b,inset 0 -6px 12px rgba(0,0,0,.45)}
-.gou-pick{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(8,10,18,.82) 22%,rgba(8,10,18,.95));color:#fff;text-align:center}
+.gou-pick{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:12px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(18,30,66,.82) 22%,rgba(18,30,66,.95));color:#fff;text-align:center}
 .gou-pt{font-size:20px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 6px #000}
-.gou-pt b{display:inline-block;min-width:32px;margin-left:6px;padding:0 6px;border-radius:8px;background:#e9c46a;color:#1d1405;font-size:18px}
+.gou-pt b{display:inline-block;min-width:32px;margin-left:6px;padding:0 6px;border-radius:8px;background:#ffcf3d;color:#1d1405;font-size:18px}
 .gou-map{display:inline-block;margin:6px 4px 0;padding:3px 12px;border-radius:99px;font-weight:900;font-size:13px;background:rgba(255,255,255,.14)}
 .gou-team{display:inline-block;margin:6px 4px 0;padding:3px 12px;border-radius:99px;font-weight:900;font-size:13px;background:var(--tc);color:#fff;box-shadow:0 0 12px var(--tc)}
 .gou-vs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:7px}
@@ -136,12 +136,12 @@
 .gou-pn{border:0;background:transparent;color:#fff;font:inherit;padding:5px 7px;border-radius:99px;white-space:nowrap}
 button.gou-pn{background:rgba(255,255,255,.14)}
 .gou-pn.me{color:#ffd43b}
-.gou-pn.sel{background:#e9c46a;color:#1d1405}
+.gou-pn.sel{background:#ffcf3d;color:#1d1405}
 .gou-rr{border:0;border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;font-weight:900;background:#5a2bc4;color:#fff}
 .gou-vh{font-size:10px;opacity:.75;margin-top:3px}
 .gou-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
 .gou-card{position:relative;border:0;border-radius:14px;padding:8px 3px 7px;color:#fff;font:inherit;background:linear-gradient(170deg,var(--hc) 0%,rgba(20,20,30,.9) 75%);box-shadow:0 0 0 2px rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px}
-.gou-card i{font-style:normal;font-size:24px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,var(--hc2),var(--hc));box-shadow:0 0 0 2px #e9c46a,0 3px 8px rgba(0,0,0,.5)}
+.gou-card i{font-style:normal;font-size:24px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,var(--hc2),var(--hc));box-shadow:0 0 0 2px #ffcf3d,0 3px 8px rgba(0,0,0,.5)}
 .gou-card i img{width:122%;height:122%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .gou-card b{font-size:12px;font-weight:900;text-shadow:0 1px 3px #000}
 .gou-card small{font-size:10px;line-height:1.25;opacity:.85}
@@ -172,7 +172,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
 .gou-b.c{right:88px;bottom:72px;width:48px;height:48px;font-size:19px}
 .gou-b .cdn{font-size:19px}
 .gou-b .ub{top:3px;right:6px;font-size:17px}
-.gou-pick{top:0;left:auto;width:min(440px,56%);display:flex;flex-direction:column;justify-content:center;padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 26px;background:linear-gradient(90deg,transparent,rgba(8,10,18,.86) 16%,rgba(8,10,18,.95))}
+.gou-pick{top:0;left:auto;width:min(440px,56%);display:flex;flex-direction:column;justify-content:center;padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 26px;background:linear-gradient(90deg,transparent,rgba(18,30,66,.86) 16%,rgba(18,30,66,.95))}
 .gou-pt{font-size:17px}
 .gou-cards{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:5px}
 .gou-card{min-height:0;padding:5px 3px}
@@ -628,7 +628,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill(); ctx.stroke(); if (fc) ctx.drawImage(fc, -15, -15, 30, 30); else { ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1b3d'; ctx.fillText('我', 0, 1); } ctx.restore();
       bx.push({ n: 'meArrow', x: x - 30, y: y - 30, w: 60, h: 60 });
     } else if (gou.swH && gou.panId == null) {
-      const b = gouPadBox(), x = land ? (b.l + b.r) / 2 : W / 2, y = land ? H - 26 - sa.b : b.t - 26, w = 158; ctx.fillStyle = 'rgba(10,12,20,.62)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 15, w, 30, 15); ctx.fill();
+      const b = gouPadBox(), x = land ? (b.l + b.r) / 2 : W / 2, y = land ? H - 26 - sa.b : b.t - 26, w = 158; ctx.fillStyle = 'rgba(13,23,56,.7)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 15, w, 30, 15); ctx.fill();
       gouLabel(ctx, '滑屏幕看别处', x + 14, y + 10, 14, '#ffe8a3', 'rgba(0,0,0,.6)'); gouLabel(ctx, '👆', x - 54 + Math.sin(performance.now() / 260) * 9, y + 12, 17, '#fff', 'rgba(0,0,0,0)'); bx.push({ n: 'swipe', x: x - w / 2, y: y - 15, w, h: 30 });
     }
   }
@@ -721,8 +721,8 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     if (G.ids.includes(me.id)) {
       bx.push({ n: 'hero', x: X0 + 6, y: Y0 + 6, w: 176, h: 40 });
       ctx.save(); ctx.translate(X0, Y0);
-      ctx.fillStyle = 'rgba(10,12,20,.72)'; ctx.beginPath(); ctx.roundRect(6, 6, 176, 40, 20); ctx.fill(); ctx.strokeStyle = '#e9c46a'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = myH.c; ctx.beginPath(); ctx.arc(26, 26, 16, 0, 7); ctx.fill(); ctx.strokeStyle = '#e9c46a'; ctx.stroke(); const pi = gouFace(me.id); if (pi) ctx.drawImage(pi, 9, 8, 34, 34); else { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(myH.e, 26, 27); }
+      ctx.fillStyle = 'rgba(13,23,56,.76)'; ctx.beginPath(); ctx.roundRect(6, 6, 176, 40, 20); ctx.fill(); ctx.strokeStyle = 'rgba(206,220,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = myH.c; ctx.beginPath(); ctx.arc(26, 26, 16, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(206,220,255,.7)'; ctx.stroke(); const pi = gouFace(me.id); if (pi) ctx.drawImage(pi, 9, 8, 34, 34); else { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(myH.e, 26, 27); }
       const hp = Math.max(0, m.hp); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(48, 24, 124, 9); ctx.fillStyle = hp > 50 ? '#51cf66' : hp > 25 ? '#ffd43b' : '#ff6b6b'; ctx.fillRect(48, 24, 124 * hp / GOU.HP, 9); if (m.sh > 0) { ctx.fillStyle = '#a5d8ff'; ctx.fillRect(48, 33, 124 * m.sh / GOU.SHIELD, 3); }
       ctx.font = '900 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.fillText(`${myH.e} ${myH.n}${m.sh > 0 ? ' 🛡️' : ''}${m.spd > 0 ? ' 👟' + Math.ceil(m.spd) : ''}${m.ult ? ' 😋' : ''}${m.cl > 0 ? ' ✨' : ''}`, 48, 20);
       if (gou.lead === me.id) ctx.drawImage(gouBadge(), 158, 2, 30, 30);
@@ -732,7 +732,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     { const s = G.duel ? gouDuelLine(G) : `第 ${G.round || 1} 局 · ${G.team ? gouScore(G) : '先赢 ' + GOU.WIN + ' 局'}`; ctx.textAlign = 'center'; ctx.font = '900 13px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.65)'; const sy = land ? 14 + Y0 : 52 + Y0, sx = land ? Math.max(X0 + 200 + ctx.measureText(s).width / 2, W / 2) : W / 2; bx.push({ n: 'score', x: sx - ctx.measureText(s).width / 2, y: sy, w: ctx.measureText(s).width, h: 14 }); ctx.strokeText(s, sx, sy); ctx.fillStyle = '#ffe8a3'; ctx.fillText(s, sx, sy); }
     ctx.font = '800 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     const all = G.team ? G.ids.filter(id => id !== me.id) : [me.id, ...G.ids.filter(id => id !== me.id)].filter(id => G.ids.includes(id)), cw2 = 42, oy = land ? 50 + Y0 : 72 + Y0, ox = land ? X0 + 8 : W / 2 - Math.min(all.length, 8) * cw2 / 2 + 3; // 一排头像：赢了几局（⭐）、倒下的变灰
-    all.forEach((id, i) => { const x = ox + i * cw2, fc = gouFace(id), inn = gouIn(G, id), w = (G.wins || {})[id] || 0; ctx.globalAlpha = inn ? 1 : 0.45; ctx.fillStyle = G.team && G.team[id] != null ? GOU_TC[G.team[id]] : id === me.id ? '#ffd43b' : 'rgba(20,16,34,.75)'; ctx.beginPath(); ctx.roundRect(x, oy, 36, 34, 10); ctx.fill(); ctx.strokeStyle = '#2a1b3d'; ctx.lineWidth = 2; ctx.stroke(); if (fc) ctx.drawImage(fc, x + 3, oy + 2, 30, 30); ctx.globalAlpha = 1; if (id === gou.lead) ctx.drawImage(gouBadge(), x + 19, oy - 7, 22, 22);
+    all.forEach((id, i) => { const x = ox + i * cw2, fc = gouFace(id), inn = gouIn(G, id), w = (G.wins || {})[id] || 0; ctx.globalAlpha = inn ? 1 : 0.45; ctx.fillStyle = G.team && G.team[id] != null ? GOU_TC[G.team[id]] : id === me.id ? '#ffd43b' : 'rgba(13,23,56,.76)'; ctx.beginPath(); ctx.roundRect(x, oy, 36, 34, 10); ctx.fill(); ctx.strokeStyle = '#2a1b3d'; ctx.lineWidth = 2; ctx.stroke(); if (fc) ctx.drawImage(fc, x + 3, oy + 2, 30, 30); ctx.globalAlpha = 1; if (id === gou.lead) ctx.drawImage(gouBadge(), x + 19, oy - 7, 22, 22);
       if (!inn) { ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(gouByes(G).includes(id) ? '⏳' : '💀', x + 18, oy + 17); } if (!G.team && (!G.duel || (G.fin && G.pairs[0].includes(id)))) for (let q = 0; q < gouWinN(G); q++) { ctx.beginPath(); ctx.arc(x + 9 + q * 9, oy + 39, 3.2, 0, 7); ctx.fillStyle = q < w ? '#ffd43b' : 'rgba(20,16,34,.55)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1b3d'; ctx.stroke(); } });
     return bx;
   }
@@ -791,13 +791,13 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       const rd = G.round || 1, k = land ? 0.8 : 1, bandY = bh => { const y0 = land ? H * 0.2 : H * 0.24; if (!iAmIn) return y0; const a = P(m.x, m.y, gou.r3 ? 132 : 198).y - 28, b = P(m.x, m.y, 0).y + 14, y = a < y0 + bh && b > y0 ? Math.min(b, H - bh - 8) : y0, c = gou.bdY; if (c && c.r === rd && c.h === H && Math.abs(c.y - y) < 26) return c.y; gou.bdY = { r: rd, h: H, y }; return y; } /* 牌子盖到自己就移去脚下面 */, f = n => `900 ${Math.round(n * k)}px sans-serif`;
       if (G.duel && G.stR) { // 单挑赛换轮：墙打开，赢的走出来
         const bh = 124 * k, y0 = bandY(bh), vs = gouVs(G), bye = gouByes(G); bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.04, y: y0, w: land ? cw + 20 : W * 0.92, h: bh });
-        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); if (land) ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); else ctx.roundRect(W * 0.04, y0, W * 0.92, bh, 14); ctx.fill();
+        ctx.fillStyle = 'rgba(13,23,56,.74)'; ctx.beginPath(); if (land) ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); else ctx.roundRect(W * 0.04, y0, W * 0.92, bh, 14); ctx.fill();
         ctx.font = f(24); ctx.fillStyle = '#ffd43b'; ctx.fillText(G.fin ? `🏆 决赛 ${Math.ceil(-el)}` : `第 ${G.stage} 轮 ${Math.ceil(-el)}`, cx, y0 + 28 * k);
         ctx.font = f(vs.length > 2 ? 13 : 19); ctx.fillStyle = '#fff'; const ls = vs.length > 2 ? [vs.slice(0, 2).join('　'), vs.slice(2).join('　')] : [vs.join('　')]; ls.forEach((t2, i) => ctx.fillText(t2, cx, y0 + (62 + (i - (ls.length - 1) / 2) * 20) * k, land ? cw : W * 0.88));
         ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(G.fin ? '大家满血 · 三战两胜' : `墙打开，换对手 · 满血${bye.length ? ` · ${gouN4(bye[0])} 轮空` : ''}`, cx, y0 + 98 * k);
       } else if (rd > 1 && el < -3) { // 局跟局中间：上一局谁赢 + 比分
         const bh = 150 * k, y0 = bandY(bh); bx.push({ n: 'roundScore', x: land ? cx - cw / 2 - 10 : W * 0.15, y: y0, w: land ? cw + 20 : W * 0.7, h: bh });
-        ctx.fillStyle = 'rgba(0,0,0,.6)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); ctx.fill(); } else ctx.fillRect(0, y0, W, bh);
+        ctx.fillStyle = 'rgba(13,23,56,.74)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2 - 10, y0, cw + 20, bh, 14); ctx.fill(); } else ctx.fillRect(0, y0, W, bh);
         ctx.font = f(30); ctx.fillStyle = '#ffd43b'; ctx.fillText(G.duel ? `这一局：${gouRwName(G)}` : `第 ${rd - 1} 局：${gouRwName(G)}`, cx, y0 + 40 * k);
         ctx.font = f(22); ctx.fillStyle = '#fff'; ctx.fillText(G.duel ? gouDuelLine(G) : gouScore(G), cx, y0 + 84 * k); ctx.font = `800 ${land ? 11 : 13}px sans-serif`; ctx.fillStyle = '#ffe8a3'; ctx.fillText(`先赢 ${gouWinN(G)} 局的${G.team ? '队' : '人'}赢 · 大家满血重来`, cx, y0 + 120 * k);
       } else {
@@ -806,11 +806,11 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
         if (sp.n < tips.length) { const k = sp.n > 2 ? [0, 1, 2, 3].slice(0, sp.n) : sp.n > 1 ? [0, 2] : [2]; tips.splice(0, tips.length, ...k.map(i => tips[i]).filter(Boolean)); }
         ctx.font = f(land ? 72 : 84); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; bx.push({ n: 'count', x: tc - 30, y: ny - 34, w: 60, h: 68 }); ctx.strokeText(Math.ceil(-el), tc, ny); ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), tc, ny);
         ctx.font = `800 ${land ? 12 : 14}px sans-serif`;
-        const ty0 = ny + (land ? 46 : 64); ctx.fillStyle = 'rgba(0,0,0,.55)'; bx.push({ n: 'tips', x: tc - tw / 2, y: ty0 - lh * 0.72, w: tw, h: th }); ctx.beginPath(); ctx.roundRect(tc - tw / 2, ty0 - lh * 0.72, tw, th, 12); ctx.fill(); ctx.fillStyle = '#fff'; tips.forEach((s, i) => ctx.fillText(s, tc, ty0 + i * lh, tw - 12));
+        const ty0 = ny + (land ? 46 : 64); ctx.fillStyle = 'rgba(13,23,56,.72)'; bx.push({ n: 'tips', x: tc - tw / 2, y: ty0 - lh * 0.72, w: tw, h: th }); ctx.beginPath(); ctx.roundRect(tc - tw / 2, ty0 - lh * 0.72, tw, th, 12); ctx.fill(); ctx.fillStyle = '#fff'; tips.forEach((s, i) => ctx.fillText(s, tc, ty0 + i * lh, tw - 12));
       }
     }
-    if (G.ids.includes(me.id) && !iAmIn && G.ph === 'play' && el >= 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2, H * 0.22, cw, 44, 12); ctx.fill(); } else ctx.fillRect(0, H * 0.22, W, 44); ctx.fillStyle = '#fff'; ctx.font = '900 18px sans-serif'; ctx.fillText(!G.duel ? '💀 这局你倒下了，等下一局' : gouByes(G).includes(me.id) ? '⏳ 你轮空，先看他们打' : G.fin && G.pairs[0].includes(me.id) ? '💀 这局你倒下了，等下一局' : '👀 你出局了，看他们打', cx, H * 0.22 + 22); }
-    else if (iAmIn && G.ph === 'play' && el >= 0 && gouLaneOver(G, me.id)) { const s = '✅ 你赢了！等隔壁打完'; ctx.font = '900 16px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(cx - 115, H * 0.17 - 17, 230, 34, 12); ctx.fill(); ctx.fillStyle = '#b2f2bb'; ctx.fillText(s, cx, H * 0.17); }
+    if (G.ids.includes(me.id) && !iAmIn && G.ph === 'play' && el >= 0) { ctx.fillStyle = 'rgba(13,23,56,.7)'; if (land) { ctx.beginPath(); ctx.roundRect(cx - cw / 2, H * 0.22, cw, 44, 12); ctx.fill(); } else ctx.fillRect(0, H * 0.22, W, 44); ctx.fillStyle = '#fff'; ctx.font = '900 18px sans-serif'; ctx.fillText(!G.duel ? '💀 这局你倒下了，等下一局' : gouByes(G).includes(me.id) ? '⏳ 你轮空，先看他们打' : G.fin && G.pairs[0].includes(me.id) ? '💀 这局你倒下了，等下一局' : '👀 你出局了，看他们打', cx, H * 0.22 + 22); }
+    else if (iAmIn && G.ph === 'play' && el >= 0 && gouLaneOver(G, me.id)) { const s = '✅ 你赢了！等隔壁打完'; ctx.font = '900 16px sans-serif'; ctx.fillStyle = 'rgba(13,23,56,.72)'; ctx.beginPath(); ctx.roundRect(cx - 115, H * 0.17 - 17, 230, 34, 12); ctx.fill(); ctx.fillStyle = '#b2f2bb'; ctx.fillText(s, cx, H * 0.17); }
     else if (iAmIn && G.duel && G.ph === 'play' && el >= 0 && gouGone(gouOpp(G, me.id)) >= GOU.ASK) { const o = gouOpp(G, me.id), s = `📡 ${gouN4(o)} 断线了，再等 ${Math.max(1, Math.ceil(GOU.GONE + 0.5 - gouGone(o)))} 秒就算你赢`; ctx.font = '900 15px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.roundRect(cx - 140, H * 0.17 - 17, 280, 34, 12); ctx.fill(); ctx.fillStyle = '#ffe8a3'; ctx.fillText(s, cx, H * 0.17, 268); }
     else if (iAmIn && m.stun > 0 && el >= 0) { ctx.fillStyle = '#ffd43b'; ctx.font = '900 16px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('💫 晕了！', cx, H * 0.17); ctx.fillText('💫 晕了！', cx, H * 0.17); }
   }

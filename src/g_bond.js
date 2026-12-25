@@ -46,7 +46,7 @@
 .bnd-pad>*{pointer-events:auto}
 #bndMove{position:relative;width:156px;height:78px;border-radius:22px;display:flex;touch-action:none;background:rgba(15,25,45,.42);border:2px solid rgba(255,255,255,.35);box-sizing:border-box;overflow:hidden}
 #bndMove b{flex:1;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;opacity:.85;pointer-events:none}
-#bndMove b.on{background:rgba(255,214,120,.45);opacity:1}
+#bndMove b.on{background:rgba(255,224,138,.45);opacity:1}
 .bnd-btns{position:relative;width:176px;height:150px;pointer-events:none}
 .bnd-b{pointer-events:auto;position:absolute;border:0;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.35)}
 .bnd-b small{font-size:11px;font-weight:900;margin-top:2px;text-shadow:0 1px 2px #000;white-space:nowrap}
@@ -59,7 +59,7 @@
 #bndPop{position:absolute;z-index:5;right:8px;top:44px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(12,20,38,.94);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #bndPop button{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:900;font-size:14px;color:#fff;background:#33415c;text-align:left}
 #bndPop small{color:#cbd5e1;font-size:11px;max-width:190px;line-height:1.35}
-.bnd-card{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,86%);max-height:88%;overflow:auto;padding:16px 16px 14px;border-radius:20px;background:rgba(14,22,42,.95);color:#fff;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 2px rgba(255,214,120,.5)}
+.bnd-card{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,86%);max-height:88%;overflow:auto;padding:16px 16px 14px;border-radius:20px;background:rgba(14,22,42,.95);color:#fff;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 2px rgba(255,224,138,.5)}
 .bnd-card h3{margin:0 0 4px;font-size:22px}
 .bnd-card .bnd-st{font-size:34px;letter-spacing:4px;margin:4px 0}
 .bnd-card p{margin:4px 0;font-size:13px;opacity:.92}
