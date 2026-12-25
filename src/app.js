@@ -9020,7 +9020,7 @@
   function menuHTML(V, inGame, G) {
     const isHost = role === 'host';
     const chips = V.players.slice().sort((a, b) => b.chips - a.chips);
-    const night = Object.entries(V.night || {}).sort((a, b) => b[1] - a[1]);
+    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]); // 离开房间的人没有名字可以写：不列（以前是一排「?」）
     return `<div class="sheetbg" id="menuBg"><div class="sheet" id="menuBox">
       <div class="sh-h"><b>房间 ${esc(V.code)}</b><button class="ib" id="menuX">×</button></div>
       ${inGame && G.chips ? `<div class="lbl">筹码</div>${chips.map((p, i) => `<div class="line"><span>${i + 1}. ${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`).join('')}` : ''}
