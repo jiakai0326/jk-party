@@ -79,6 +79,8 @@ const IRULE = () => {
   md.getUserMedia = async o => { if (g.delay) await new Promise(r => setTimeout(r, g.delay)); const s = await gum(o); for (const t of s.getAudioTracks()) { g.live.add(t); const st = t.stop.bind(t); t.stop = () => { if (g.live.delete(t)) mode(); st(); }; } mode(); return s; };
   const WS = window.WebSocket, srv = (window.__srv = { down: false, n: 0, all: new Set() });
   window.WebSocket = class { constructor(u, p) { if (!/peerjs/.test(u)) return p ? new WS(u, p) : new WS(u); srv.n++; this.readyState = 0; const dead = srv.down; setTimeout(() => { if (this.x) return; if (dead) { this.readyState = 3; this.onclose && this.onclose({}); return; } srv.all.add(this); this.readyState = 1; this.onopen && this.onopen({}); this.onmessage && this.onmessage({ data: '{"type":"OPEN"}' }); }, dead ? 5 : 40); } send() {} close() { this.x = 1; this.readyState = 3; srv.all.delete(this); } };
+  let hid = false; Object.defineProperty(document, 'hidden', { get: () => hid }); Object.defineProperty(document, 'visibilityState', { get: () => (hid ? 'hidden' : 'visible') });
+  g.away = on => { hid = on; const r = g.ctx.filter(c => c.state === 'running'); document.dispatchEvent(new Event('visibilitychange')); if (on) setTimeout(() => r.forEach(c => { if (c.state === 'running') g.deaf.add(c); }), 200); }; // 切出去时还在跑的：回来「在跑、时间也在走，可是没声」（WebKit 276687 / 291892）
   srv.drop = () => { srv.down = true; for (const s of [...srv.all]) { srv.all.delete(s); s.readyState = 3; s.onclose && s.onclose({}); } };
 };
 async function rules() {
@@ -109,6 +111,10 @@ async function rules() {
   await a.page.tap('#micBtn'); await sleep(1000); await a.ev(() => { AudioWorklet.prototype.addModule = () => new Promise(() => {}); });
   await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000);
   say('rules: loader never answers: falls back within 4 s', !!(await until(() => X(a, '!!MR.proc'), 4000)), await X(a, 'MR.kind'));
+  // R8 听的人切去别的 App / 锁屏再回来：听朋友的那条声音引擎不可以是「在跑可是没声」的那一条
+  await sleep(1500); await b.ev(() => window.__r.away(true)); await sleep(700); await b.ev(() => window.__r.away(false)); await sleep(500); await tap(b); await sleep(800);
+  const w8 = await b.ev(() => { const c = window.__party.x('MR').ctx; return { st: c ? c.state : 'none', deaf: window.__r.deaf.has(c) }; });
+  say('rules: listener back from another app: after one tap the voice engine is a working one', w8.st === 'running' && !w8.deaf, JSON.stringify(w8));
   // R4 听的人的声音通道「说在跑可是不动」：提示写「点一下就听到」，就要真的一下
   await sleep(1500); await b.ev(() => { const c = window.__party.x('MR').ctx; window.__old = c; c.ice(); });
   const bar = await until(() => tapBar(b), 6000); await tap(b); await sleep(700);
