@@ -1,0 +1,89 @@
+  // ═══ 🆕 更新了什么（2026-12-25）═══
+  // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
+  // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
+  const NEWS = [
+    { v: '0.50.0', d: '2026-12-25', t: ['🥊 街头格斗换新画面：用你自己的人物，在老街开打'] },
+    { v: '0.49.0', d: '2026-12-25', t: ['🙈 躲猫猫画得更省力，手机没那么累，样子不变'] },
+    { v: '0.48.0', d: '2026-12-25', t: ['📱 有人锁屏或断线，手忙脚乱、接龙密码、找搭档、盲人司机、扫雷指挥、火箭升空可以继续玩', '📶 网络不好，进房间会自动再试几次', '🎱 台球没人动的时候更省电'] },
+    { v: '0.47.0', d: '2026-12-25', t: ['🎤 开麦更省电，几个人一起讲话手机没那么累', '👂 有人听到你，按钮上更快显示'] },
+    { v: '0.46.0', d: '2026-12-25', t: ['🏎️ 漂移小车多了新赛道「吉隆坡 KLCC」：从双塔中间、天桥下面冲过去'] },
+    { v: '0.45.0', d: '2026-12-25', t: ['🪝 勾勾乐：勾中、打中有新的声音和火花，更有感觉', '⚔️ 单挑赛可以选场地，KLCC、老街都有', '🤖 电脑不会再顶着石头走不动'] },
+    { v: '0.44.0', d: '2026-12-25', t: ['🏙️ 勾勾乐多了新地图「吉隆坡 KLCC」：傍晚的双塔、天桥和喷泉', '🏮 老街还在，两张都可以自己选'] },
+    { v: '0.43.0', d: '2026-12-25', t: ['📶 网络不好时会自己重试，刚按的东西不会不见', '🤝 有人掉线，大家不用一直等他', '🧊 看成绩、开菜单的时候手机没那么烫', '🆕 每次更新了什么，打开就看得到'] },
+    { v: '0.42.0', d: '2026-12-25', t: ['🪑 新游戏「躲猫猫」：家里和夜市两张地图，自己玩也有电脑陪你', '🪄 躲的人：走到东西旁边变成它，然后不要动；出声可以多拿分', '👉 抓的人：看哪样东西怪怪的就戳，戳错手指会痛'] },
+    { v: '0.41.0', d: '2026-12-25', t: ['🥊 勾勾乐用打的打死，最后一击换了新动画，更帅'] },
+    { v: '0.40.0', d: '2026-12-25', t: ['👆 勾勾乐滑屏幕看地图：现在可以滑到地图最边', '↩️ 放手，画面自己回到你身上', '📍 滑走的时候有小箭头指着你在哪里', '🏎️ 漂移小车多了新赛道：老街甘榜'] },
+    { v: '0.39.1', d: '2026-12-24', t: ['👉 勾勾乐滑屏幕看地图：手指往右就看右边，不再反过来'] },
+    { v: '0.39.0', d: '2026-12-24', t: ['🏮 勾勾乐多了一张地图：马来西亚老街', '🏅 打满 3 场才会排名，比较公平', '🎨 人物的颜色出来得更快'] },
+    { v: '0.38.0', d: '2026-12-24', t: ['🧑‍🤝‍🧑 人物精选成 12 个，每个有 4 种颜色可以换'] },
+    { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
+    { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
+  ];
+  const APP_V = '__JKP_VER__'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+  const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
+  if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
+  const newsUnseen = () => { const s = store.get('pg.newsSeen', null); return s ? NEWS_ON.filter(n => newsCmp(n.v, s) > 0) : NEWS_ON; };
+  const newsItem = n => `<div class="nw-v"><div class="nw-vh"><b>v${n.v}</b><span>${+n.d.slice(5, 7)}月${+n.d.slice(8, 10)}日</span>${n.v === APP_V ? '<em>你现在的版本</em>' : ''}</div><ul>${n.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  let newsLay = null, newsAfter = null;
+  function newsClose() { if (newsLay) { newsLay.remove(); newsLay = null; } const f = newsAfter; newsAfter = null; if (f) f(); }
+  function newsShow(html) {
+    if (!newsLay) { newsLay = document.createElement('div'); newsLay.id = 'newsLay'; document.body.appendChild(newsLay); }
+    newsLay.innerHTML = html;
+  }
+  function newsAll() { // 菜单 / 首页最下面：整张名单 + 现在跑的版本
+    newsShow(`<div class="sheetbg" id="nwBg"><div class="sheet nw-sheet" id="nwBox">
+      <div class="sh-h"><b>🆕 更新了什么</b><button class="ib" id="nwX" aria-label="关掉">×</button></div>
+      <p class="nw-now">你现在的版本：<b id="nwVer">v${APP_V}</b></p>
+      ${NEWS_ON.map(newsItem).join('')}
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.id === 'nwBg' || e.target.closest('#nwX')) newsClose(); };
+  }
+  function newsCard(list) { // 新版第一次打开：小卡，点哪里都关
+    const more = list.length > 3 || NEWS_ON.length > Math.min(3, list.length);
+    newsShow(`<div class="nw-bg" id="nwBg"><div class="nw-card" id="nwCard">
+      <div class="nw-h"><b>🆕 更新了什么</b><span>v${APP_V}</span></div>
+      <div class="nw-body">${list.slice(0, 3).map(newsItem).join('')}</div>
+      <div class="nw-f"><button class="btn gold" id="nwOk">知道了</button>${more ? '<button class="link" id="nwAll">看全部</button>' : ''}</div>
+    </div></div>`);
+    newsLay.onclick = e => { if (e.target.closest('#nwAll')) return newsAll(); newsClose(); };
+  }
+  // 首页画好之后叫一次：有没看过的就弹。带房间链接进来的不弹（下次回首页才弹），同一版只弹一次
+  function newsHome(room) {
+    newsBar();
+    if (room || newsLay) { if (room) newsAfter = null; return; }
+    const list = newsUnseen();
+    if (!list.length) { newsAfter = null; return; }
+    store.set('pg.newsSeen', APP_V);
+    newsCard(list);
+  }
+
+  // ── 有新版：开着不关的人会一直是旧版。回到前面时、最多 10 分钟一次，悄悄问一个很小的 version.json；只在首页 / 大厅问，游戏中不问也不显示，永远不自己重载 ──
+  let newsRemote = null, newsAt = Date.now(), newsBusy = false, newsBarEl = null;
+  const newsIdle = () => !S || S.phase !== 'play';
+  async function newsCheck(force) {
+    if (OFF || newsBusy || document.hidden || !newsIdle() || navigator.onLine === false || !/^https?:$/.test(location.protocol)) return;
+    if (force !== true && Date.now() - newsAt < 6e5) return;
+    newsAt = Date.now(); newsBusy = true;
+    try {
+      const r = await fetch('version.json?t=' + newsAt, { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (j && /^\d+\.\d+\.\d+$/.test(j.v) && newsCmp(j.v, APP_V) > 0) newsRemote = j.v; }
+    } catch {}
+    newsBusy = false; newsBar();
+  }
+  function newsBar() { // 只在要变的时候才碰画面
+    const show = !!newsRemote && newsIdle();
+    if (!show) { if (newsBarEl && !newsBarEl.hidden) newsBarEl.hidden = true; return; }
+    if (!newsBarEl) {
+      newsBarEl = document.createElement('button'); newsBarEl.id = 'newsBar';
+      newsBarEl.onclick = () => { // 留在同一个房间：带着房间码重新载入
+        const p = new URLSearchParams(location.search); if (code) p.set('room', code); p.set('v', newsRemote);
+        location.replace(location.pathname + '?' + p.toString());
+      };
+      document.body.insertBefore(newsBarEl, document.body.firstChild);
+    }
+    newsBarEl.textContent = '🆕 有新版 v' + newsRemote + '，点一下更新';
+    if (newsBarEl.hidden) newsBarEl.hidden = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) newsCheck(); });
+  setInterval(newsCheck, 605000);

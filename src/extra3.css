@@ -35,7 +35,7 @@
 /* 🏹 手势射箭（2026-12-15） */
 .cv canvas.bw3d{z-index:0}
 #bwcv>canvas:not(.bw3d){z-index:1}
-.bw-card{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:10px;padding:16px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;color:#fff;animation:rowin .3s both}
+.bw-card{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:10px;padding:16px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:rowin .3s both}
 .bw-rd{background:linear-gradient(180deg,rgba(10,32,18,.9),rgba(8,18,12,.94))}
 .bw-k{text-align:center;font:800 13px sans-serif;letter-spacing:3px;color:#9fe0b0;opacity:.9}
 .bw-title{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font:900 22px/1.25 sans-serif;color:#ffd84a;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -137,17 +137,16 @@
 .mic-chip.talk{background:#2ecc71;color:#08130c;border-color:#2ecc71;animation:mvChip .9s ease-in-out infinite}
 .mic-chip.warn{border-color:#f6c344;color:#f6c344;background:rgba(246,195,68,.12)}
 .mic-chip.warn.talk{background:#f6c344;color:#221a05}
-@keyframes mvChip{50%{box-shadow:0 0 0 4px rgba(46,204,113,.28)}}
+@keyframes mvChip{50%{opacity:.72}}
 .tr{min-width:0}
 .ib.mic .mic-lv{display:none;position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:rgba(0,0,0,.35);overflow:hidden}
 .ib.mic.on .mic-lv{display:block}
-.ib.mic .mic-lv::after{content:'';position:absolute;inset:0;background:#b6ffd0;transform-origin:left center;transform:scaleX(var(--lv,0));transition:transform .13s linear}
+.ib.mic .mic-lv::after{content:'';position:absolute;inset:0;background:#b6ffd0;transform-origin:left center;transform:scaleX(var(--lv,0));transition:transform .2s linear}
 .ib.mic.held{background:#7a5a1c}
 .av.mv-on::after{content:'🎤';position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#14110e;box-shadow:0 0 0 1.5px #2ecc71;font:400 10px/17px sans-serif;text-align:center;z-index:3}
 .av.sm.mv-on::after{width:13px;height:13px;font-size:8px;line-height:13px;right:-4px;bottom:-4px}
-.av.mv-talk{box-shadow:0 0 0 2px #14110e,0 0 0 4px #2ecc71,0 0 14px rgba(46,204,113,.7)!important;animation:mvTalk .8s ease-in-out infinite}
+.av.mv-talk{box-shadow:0 0 0 2px #14110e,0 0 0 4px #2ecc71,0 0 14px rgba(46,204,113,.7)!important}
 .av.mv-talk::after{background:#2ecc71}
-@keyframes mvTalk{50%{box-shadow:0 0 0 2px #14110e,0 0 0 6px rgba(46,204,113,.55),0 0 18px rgba(46,204,113,.8)}}
 .mic-tap{bottom:calc(22px + env(safe-area-inset-bottom));width:min(92vw,440px);max-width:none;padding:18px 20px;border-radius:20px;font:900 18px/1.3 sans-serif;text-align:center;box-shadow:0 0 0 4px rgba(46,204,113,.3),0 10px 34px rgba(0,0,0,.6)}
 .mic-sh{display:flex;flex-direction:column;gap:10px}
 .mic-shh{display:flex;align-items:center;justify-content:space-between;font-size:16px}
@@ -158,7 +157,7 @@
 .mic-rn{flex:1;min-width:0;display:flex;flex-direction:column}.mic-rn b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}.mic-rn small{opacity:.7;font-size:12px}
 .mic-row input[type=range]{flex:0 1 96px;min-width:60px}
 .mic-row .pill{flex:none}
-@media (prefers-reduced-motion:reduce){.mic-chip.talk,.av.mv-talk{animation:none}}
+@media (prefers-reduced-motion:reduce){.mic-chip.talk{animation:none}}
 
 /* ═══ 🧍 人物：主页的小人、选人画面（src/chx.js）═══ */
 .chx-me{position:relative;flex:none;width:112px;height:132px;padding:0;border:0;border-radius:20px;overflow:hidden;background:radial-gradient(90% 60% at 50% 88%,rgba(246,226,168,.32),transparent 70%),linear-gradient(180deg,#3a2a1c,#1a1410);box-shadow:inset 0 0 0 1px rgba(246,226,168,.28)}
@@ -210,3 +209,4 @@
 @media (prefers-reduced-motion:reduce){.chx-pk,.chx-say{animation:none}}
 .ib.mic.wait{animation:micWait 1s ease-in-out infinite}
 @keyframes micWait{50%{background:#7a5a1c;box-shadow:0 0 0 4px rgba(246,195,68,.35)}}
+#awayN{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:58;max-width:92vw;padding:6px 14px;border-radius:99px;background:#1c1712;border:1px solid rgba(255,200,90,.5);color:#ffe2a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#awayN[hidden]{display:none}
