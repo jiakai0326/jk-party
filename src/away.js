@@ -4,7 +4,7 @@
   // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
   const AWAY_S = 15, HOST_S = 12;
   const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
-  const awIds = g => (g && (g.ids || g.order || g.p)) || [];
+  const awIds = g => (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || [];
   // 锁屏 / 切去别的 app：手机的线还连着（要等几十秒才真的断），所以以前大家一直等他。现在手机自己先讲一声「我的画面关了」（跟着在线名单走，hid），
   // 别人就从那一刻开始算他不在；只是看一下讯息几秒就回来的人，时间还没到，什么都不会发生，回来就从零再算。
   const awHid = {};
@@ -16,6 +16,7 @@
   const awNext = (ids, i, off) => { for (let k = 1; k <= ids.length; k++) { const j = (i + k) % ids.length; if (!off(ids[j])) return j; } return -1; };
   const awHere = (ids, off) => ids.filter(id => !off(id));
   function awVotes(g, ids, off) { const h = awHere(ids, off); return h.length > 0 && h.length < ids.length && h.every(id => g.votes[id] != null); } // 在的人都投了
+  const awDone = (ids, off, has, min = 1) => { const h = ids.filter(id => !isBot(id)), a = h.filter(id => !off(id)); return a.length > 0 && a.length < h.length && a.every(has) && ids.filter(has).length >= min; }; // 在的人都交了（投了），只差不在的人 = 可以往下走，跟房主按「不等了」一样
   const AWAY_DUE_CO = {};
   const AWAY = {
     maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
@@ -97,8 +98,67 @@
     brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
     cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
   };
+  // ── 大家都要答 / 投的，和轮流的（以前要等房主按「不等了 / 跳过」）
+  Object.assign(AWAY, {
+    same(st, off) { const g = st.g; return g.ph === 'ask' && awDone(g.ids, off, id => g.ans[id] != null) ? smShow(st) : false; },
+    likely(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.votes[id])) return false; likeShow(g); },
+    wyr(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.votes[id])) return false; wyrShow(g); },
+    quip(st, off) {
+      const g = st.g;
+      if (g.ph === 'write' && awDone(g.ids, off, id => g.ans[id], 2)) { g.ph = 'vote'; g.order = shuffle(Object.keys(g.ans)); return; }
+      if (g.ph === 'vote' && awDone(g.ids, off, id => g.votes[id])) { quipShow(g); return; }
+      return false;
+    },
+    quiz(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ans[id])) return false; quizBots(g, true); quizShow(g); },
+    fib(st, off) {
+      const g = st.g;
+      if (g.ph === 'lie' && awDone(g.ids, off, id => g.lies[id])) { fibPick(g); return; }
+      if (g.ph === 'pick' && awDone(g.ids, off, id => g.picks[id])) { fibShow(g); return; }
+      return false;
+    },
+    gartic(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.sub[id])) return false; g.ids.forEach((id, i) => { const ci = (i - g.step + g.n * 10) % g.n; if (!g.chains[ci][g.step]) g.chains[ci][g.step] = { by: id, v: g.step % 2 ? '' : '（没写）' }; }); garNext(g); },
+    rps(st, off) { const g = st.g; if (g.ph !== 'pick' || !awDone(g.ids, off, id => g.picks[id])) return false; g.ids.forEach(id => { if (!g.picks[id]) g.picks[id] = kt.pick(['r', 'p', 's']); }); rpsShow(g); }, // 帮他随便出一个
+    split(st, off) { const g = st.g, ids = g.ph === 'pick' ? g.pairs.flat() : []; if (!awDone(ids, off, id => g.pick[id])) return false; ids.forEach(id => { if (!g.pick[id]) g.pick[id] = 's'; }); spResolve(g); },
+    truth2(st, off) {
+      const g = st.g;
+      if (g.ph === 'write' && awDone(g.ids, off, id => g.st[id], 2)) { g.ph = 'vote'; g.order = shuffle(g.ids.filter(id => g.st[id])); g.oi = 0; g.votes = {}; return; } // 没写的人不用公开，回来还可以猜
+      if (g.ph === 'vote' && awDone(g.ids.filter(id => id !== g.order[g.oi]), off, id => g.votes[id] != null)) { t2Show(g); return; }
+      return false;
+    },
+    guessnum(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ans[id] != null)) return false; gnShow(g); },
+    mini(st, off) { const g = st.g; return g.ph === 'play' && awDone(g.ids, off, id => g.res[id] != null) ? miniScore(st, true) : false; },
+    spy(st, off) { const g = st.g; return g.ph === 'vote' && awDone(g.ids.filter(id => g.alive[id]), off, id => g.votes[id]) ? spyTally(st) : false; },
+    ndg(st, off) { // 不在的人：帮他开牌 / 帮他出拳
+      const g = st.g, r = g.rps; if (g.phase === 'rps' && r) { const id = [r.a, r.b].find(x => off(x) && r.p[x] == null); return id ? ndgRps(st, id, Math.floor(Math.random() * 3)) : false; }
+      if (g.phase !== 'deal') return false; const l = g.inRound.filter(id => off(id) && !(g.open || {})[id]); if (!l.length) return false; for (const id of l) if (g.phase === 'deal') ndgOpen(st, id);
+    },
+    liar(st, off) { const g = st.g; return g.ph === 'bid' && off(g.ids[g.turn]) ? lrBot(st, g.ids[g.turn]) : false; },
+    big2(st, off) { const g = st.g; return g.ph === 'play' && off(g.seats[g.turn]) ? b2Bot(st, g.seats[g.turn]) : false; },
+    code(st, off) { // 队长不在：队里还有两个人在就换队长，不然跳过这回合；猜的人全部不在也跳过
+      const g = st.g, t = g.turn, c = g.cap[t], m = g.ids.filter(id => g.team[id] === t && id !== c), h = m.filter(id => !off(id));
+      if (g.ph === 'clue' && off(c)) { const n = h.length > 1 && h.find(id => !isBot(id)); if (n) { g.cap[t] = n; g.at = Date.now(); } else cdPass(st); return; }
+      if (g.ph === 'guess' && m.length && !h.length) { cdPass(st); return; }
+      return false;
+    },
+    draw(st, off) { const g = st.g; return g.ph === 'pick' && off(dgDrawer(g)) ? dgNext(st) : false; }, // 轮到他画，他不在：换下一个人画
+    charades(st, off) { // 轮到他上场，他不在：排到最后；后面没有人了就结算
+      const g = st.g; if (g.ph !== 'ready' || !off(g.ids[g.ti])) return false;
+      if (g.ids.slice(g.ti + 1).some(id => !off(id))) { g.ids.push(g.ids.splice(g.ti, 1)[0]); return; }
+      g.ph = 'over'; award(st, g.ids.slice().sort((a, b) => (g.n[b] || 0) - (g.n[a] || 0)));
+    },
+    tod(st, off) { const g = st.g; if (g.ph !== 'choose' || !off(g.who)) return false; const l = g.ids.filter(id => !off(id)); if (!l.length) return false; g.who = kt.pick(l); g.cnt[g.who] = (g.cnt[g.who] || 0) + 1; }, // 转到不在的人：换一个在的
+    count(st, off) { const g = st.g, l = awHere(g.ids, off); if (g.ph !== 'play' || l.length !== 1 || g.last !== l[0]) return false; g.last = null; }, // 只剩一个人：让他可以连续数
+    imp(st, off) { // 船员不在：他的任务每 10 秒帮他做一个（不然任务永远做不完，船员赢不了）
+      const g = st.g, un = id => g.tasks[id].find(t => !(g.done[id] || {})[t]), id = g.ph === 'play' && Date.now() - (g.awT || 0) > 10000 && g.ids.find(x => off(x) && !g.imp.includes(x) && un(x) != null); if (!id) return false;
+      g.awT = Date.now(); g.done[id] = { ...(g.done[id] || {}), [un(id)]: 1 }; imCheck(st);
+    },
+    whoami(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.got[id])) return false; whoEnd(st); }, // 在的人都猜到了就结束
+    escape(st, off) { // 操作的人 / 有线索的人不在：线索重新发给在的人（跟按「线索重新发」一样）
+      const g = st.g; if (g.ph !== 'run' || !g.ids.some(off) || !awHere(g.ids, off).length) return false; g.dn++; ezDeal(st, g); ezBump(g, 2, '有人断线，线索重新发了，看一下自己的', null);
+    },
+  });
   // ── 合作通关：有人不在 → 记在 g.off，各个游戏照着少一个人玩（他的东西分给别人 / 房主帮他按）；他回来（连线 2 秒内有消息）就拿掉
-  const AWAY_FAST = { crew: 6, chain: 6, pair: 6, taxi: 6, mine: 6, rocket: 6 }; // 这几个是抢时间的：6 秒就不等（别的游戏 15 秒）
+  const AWAY_FAST = { crew: 6, chain: 6, pair: 6, taxi: 6, mine: 6, rocket: 6, burger: 6, boat: 6, tilt: 6, keepup: 6, snakec: 6, seq: 6, simon: 6, sum: 6, mix: 6, lock: 6, sort: 6, memo: 6, diff: 6, herd: 6 }; // 这几个是抢时间的：6 秒就不等（别的游戏 15 秒）
   function awCo(fix) {
     return (st, off) => {
       const g = st.g; if (g.ph !== 'run' && g.ph !== 'clear') return false;
@@ -118,6 +178,23 @@
     taxi: awCo((st, g, gone, here) => { if (gone(g.driver) || !here.includes(g.driver)) g.driver = here[0]; g.navs = here.filter(id => id !== g.driver); }), // 司机不在 → 换人开；看路的人不在 → 他看的那几种分给别人看
     mine: awCo((st, g, gone, here) => { if (gone(g.who) || !here.includes(g.who)) g.who = here[0]; g.navs = here.filter(id => id !== g.who); }),
     rocket: awCo((st, g) => { rkTell(g); }), // 不在的人不用在范围里；谁告诉谁重新排
+    burger: awCo((st, g, gone, here) => { if (gone(g.ord.w)) g.ord.w = here[g.ord.n % here.length]; }), // 点菜员不在 → 单子给别人看；他的材料房主帮放（bgTick）
+    boat: awCo((st, g, gone, here) => { if (!here.includes(g.look)) g.look = here[0]; const r = g.ids.filter(id => id !== g.look && !gone(id)); g.side = coSplit(g.side, r.length ? r : [g.look], 'L', 'R', 'B'); }), // 舵手不在 → 换人看河；左右两边重新平均
+    tilt: awCo((st, g, gone, here) => { g.axis = coSplit(g.axis, here, 'x', 'y', 'xy'); }), // 两个方向都一定有人管
+    keepup: awCo((st, g, gone, here, was) => { // 他的气球分给别人拍；回来就拿一个回去
+      const on = g.ids.filter(id => !gone(id)), n = id => g.own.filter(o => o === id).length, by = d => on.slice().sort((a, b) => (n(a) - n(b)) * d)[0];
+      g.own.forEach((o, i) => { if (gone(o)) g.own[i] = by(1); }); for (const id of here) if (was(id) && !n(id)) { const t = by(-1); if (n(t) > 1) g.own[g.own.lastIndexOf(t)] = id; } }),
+    snakec: awCo((st, g, gone, here, was) => { coHand(g.dirs, gone, here, was); for (const id in g.dirs) if (gone(id)) delete g.dirs[id]; }), // 他的方向键分给别人
+    seq: awCo(null), simon: awCo(null), // 他的数字 / 颜色：房主帮他按
+    sum: awCo((st, g, gone, here, was) => { const l = g.humans.filter(id => gone(id) && !was(id)); if (l.length) { CZ.sum.round(g); czSay(g, `📡 ${esc(pname(l[0]))} 断线了，换一题`); } else here.forEach(id => { if (was(id) && !g.cards[id].length) g.cards[id] = CZ.sum.hand(g); }); }), // 答案可能要用他的牌 → 换一题；回来就发牌给他
+    mix: awCo((st, g, gone, here, was) => { coHand(g.own, gone, here, was); if (gone(g.who)) g.who = czRot(g); }), // 画家不在 → 换画家；他的颜料分给别人
+    lock: awCo((st, g, gone, here, was) => { if (gone(g.who)) { g.who = czRot(g); g.inp = []; } const t = here.filter(id => id !== g.who); coHand(g.clue, id => gone(id) || (t.length > 0 && id === g.who), t.length ? t : here, was); }), // 锁匠不在 → 换锁匠；线索分给别人念
+    sort: awCo(null), // 他收什么直接写在他的按钮上
+    memo: awCo((st, g, gone, here, was) => { // 只有他看过的格子没有人知道：还在看就换人看，已经盖掉就直接打开
+      const l = g.cell.map((c, i) => i).filter(i => gone(g.seer[i]) && !g.open.includes(g.cell[i])); if (!l.length) return;
+      if (Date.now() < g.st0 - 2500) { l.forEach((i, k) => (g.seer[i] = here[k % here.length])); return; }
+      czSay(g, `📡 ${esc(pname(g.seer[l[0]]))} 断线了，他看到的 ${l.length} 格直接打开`); l.forEach(i => { g.open.push(g.cell[i]); g.got++; }); if (g.got >= g.need) coClear(st, g, 'memo'); }),
+    diff: awCo(null), herd: awCo(null), // 找不同：只剩一个人就快点提示；赶羊：他的狗收起来
   });
   for (const k in AWAY_FAST) AWAY_DUE_CO[k] = awCoDue;
   const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的

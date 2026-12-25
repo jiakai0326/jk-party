@@ -112,7 +112,7 @@
 .gr-card>.hint{margin:2px 0 6px;text-align:center;flex:none}
 .gr-list{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;gap:3px}
 .gr-row{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 8px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left}
-.gr-row.me{background:rgba(217,180,106,.15);box-shadow:inset 0 0 0 1px rgba(217,180,106,.45)}
+.gr-row.me{background:rgba(255,207,61,.15);box-shadow:inset 0 0 0 1px rgba(255,207,61,.45)}
 .gr-row.on{background:rgba(255,255,255,.13)}
 .gr-row .rk{width:22px;flex:none;text-align:center;font-size:15px}
 .gr-n{flex:1;min-width:0;display:block}

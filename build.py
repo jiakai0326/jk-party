@@ -11,18 +11,38 @@ if _nv!=sorted(_nv,key=_k,reverse=True) or len(set(_nv))!=len(_nv): sys.exit('bu
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()  # offline.js 要先跑（✈️ 离线模式）
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
-extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','mic.js'] if __import__('os').path.exists('src/'+f))
+extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','skin_bond.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','mic.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
 import os
 for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
+extra+='\n'+open('src/snd.js',encoding='utf8').read(); css+=open('src/snd.css',encoding='utf8').read()  # 🔈 没有声音的小牌子和修理卡
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
+extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
+extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
+extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
+extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
+extra+='\n'+open('src/auth.js',encoding='utf8').read()  # 👤 登入
 css+=open('src/news.css',encoding='utf8').read()
+for f in ['chal_split.js','chal_count.js','chal_login.js','chal_curve.js','chal.js','chal_cam.js','chal_run.js']: extra+='\n'+open('src/'+f,encoding='utf8').read()  # 🤝 朋友挑战
+css+=open('src/hud.css',encoding='utf8').read()  # 游戏里面的玻璃（只在 body 没有 .glass 的时候）
+css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
+css+=open('src/auth.css',encoding='utf8').read()  # 登入画面（用玻璃的颜色）
+css+=open('src/room.css',encoding='utf8').read()  # 房间、换游戏、设置单、准备、菜单
+css+=open('src/chal.css',encoding='utf8').read()
+css+=open('src/shell.css',encoding='utf8').read()  # 外壳
+# 🖼️ 游戏封面：covers/ 里有什么图就登记什么（网址带内容指纹，换了图手机才会重新下载）
+import hashlib, json
+_cv={f[:-5]:hashlib.md5(open('covers/'+f,'rb').read()).hexdigest()[:6] for f in (sorted(os.listdir('covers')) if os.path.isdir('covers') else []) if f.endswith('.webp')}
+extra+='\n'+open('src/covers.js',encoding='utf8').read().replace('__COVERS__',json.dumps(_cv,separators=(',',':')),1)
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
+# 🧷 最外层的 function 同名：后面的会静静盖掉前面的（2026-12-25 大厅盖掉大乱斗的 shDraw），有就停
+_fn=re.findall(r'^  (?:async )?function\*? ?([A-Za-z_$][\w$]*)',app,re.M); _dup=sorted({x for x in _fn if _fn.count(x)>1})
+assert not _dup,'同名的 function：'+', '.join(_dup)
 out=t.replace('/*CSS*/',css,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit

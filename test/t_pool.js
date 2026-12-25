@@ -171,7 +171,7 @@ console.log(fails ? `NODE PART: ${fails} FAIL` : 'NODE PART: all ok');
 if (process.argv.includes('--node')) process.exit(fails ? 1 : 0);
 
 // ═══════════ 第二段：浏览器 ═══════════
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick } = require('./lib');
 const X = (c, f, a) => c.ev(f, a);
 const TQ_ = c => X(c, () => { const P = window.__party, t = P.x('tq'), g = P.state().g; return t ? { n: t.n, shownN: t.shown && t.shown.n, sim: !!t.sim, mineN: t.mineN, diff: t.diff, rep: t.rep, shots: t.shots, mine: P.x('tqMine')(), lay: JSON.stringify(t.lay), gb: JSON.stringify(g && g.b), gn: g && g.n, ph: g && g.ph, err: !!t.err, horiz: t.horiz, box: t.box, cue: t.cue, ang: t.ang, pw: t.pw, sa: t.sa, sb: t.sb, rem: t.rem && { n: t.rem.n, id: t.rem.id }, call: t.call } : null; });
 const until = async (f, ms = 20000, step = 150) => { const t0 = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t0 > ms) return null; await sleep(step); } };
@@ -348,7 +348,7 @@ async function layoutOk(c, tag) {
   await o.ev(() => { localStorage.setItem('pg.offline', '1'); location.href = location.pathname; }).catch(() => {});
   await o.page.waitForSelector('#offGo', { timeout: 15000 }); await o.click('#offGo', 1500);
   say('offline room', /^OF/.test((await o.st()).code) && (await o.ev(() => window.__jkOff)) === 'flag');
-  const tiles = await o.ev(() => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline lobby lists both games', tiles.includes('pool8') && tiles.includes('snooker'));
+  await pick(o); const tiles = await o.ev(() => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline lobby lists both games', tiles.includes('pool8') && tiles.includes('snooker'));
   await o.page.context().setOffline(true);
   for (const [k, opts] of [['pool8', { lv: 1, call: 1 }], ['snooker', { lv: 1, reds: 6 }]]) {
     await startGame(o, k, opts); st = await o.st();

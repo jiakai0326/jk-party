@@ -1,0 +1,18 @@
+// 躲猫猫 KLCC 地图拍照（躲的人、抓的人、从上面看；直 390×844、横 844×390）：GPU=1 node test/shot_hide_klcc.js [名字] [klcc|market|house] [1 = 只拍四张]
+const { boot, client, sleep, done } = require('./lib');
+(async () => {
+  const [, , tag = 'klcc', MAP = 'klcc', few = ''] = process.argv, P = { width: 390, height: 844 }, L = { width: 844, height: 390 }; await boot({ lat: 5, ...(process.env.GPU ? { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] } : {}) });
+  const c = await client('家凯'); await c.page.setViewportSize(P); await c.ev(() => { window.__wkQ = 'high'; window.__party.lobby.pickGame('hide'); }); await sleep(500);
+  await c.ev(m => { let sd = 4242; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; Object.assign(window.__party.GAMES.hide.defaults, { map: m, n: 2, T: 150, fill: 8, diff: 1 }); window.__party.lobby.start(); }, MAP);
+  for (let i = 0; i < 300 && !(await c.ev(() => { const h = window.__party.x('hid'); return !!(h && h.r3 && h.r3.world && h.pk); })); i++) await sleep(100); await sleep(2500);
+  const shot = async n => { await sleep(700); await c.shot(`hk_${tag}_${n}`); }, info = () => c.ev(() => { const h = window.__party.x('hid'), i = h.r3.renderer.info.render; return [h.M.kind, h.pk, h.r3.world.q, i.triangles, i.calls].join(' '); });
+  await c.ev(() => { const h = window.__party.x('hid'); h.noForce = 1; }); await shot('hider_p'); console.log(await info()); await c.page.setViewportSize(L); await shot('hider_l'); await c.page.setViewportSize(P);
+  const put = (x, z, yaw, pit) => c.ev(([x, z, yaw, pit]) => { const h = window.__party.x('hid'); h.botsOff = 1; h.me.x = x; h.me.z = z; h.me.y = 0; h.yaw = yaw; h.pit = pit; h.cf = null; }, [x, z, yaw, pit]);
+  if (!few) for (const [n, x, z, y, p] of [['towers', 0, 4.4, Math.PI, 0.1], ['mamak', -9.2, 3.6, -Math.PI / 2, 0.25], ['durian', 10.6, -5.4, Math.PI, 0.25], ['taxi', 5.4, 7.2, 0.5, 0.3], ['park', -9, -1, -2.3, 0.3]]) { await put(x, z, y, p); await shot(n + '_p'); await c.page.setViewportSize(L); await shot(n + '_l'); await c.page.setViewportSize(P); console.log(n, await info()); }
+  await c.ev(() => { const h = window.__party.x('hid'), P = window.__party, T = P.x('hidSpot')(P.x('hidG')(), h.me, 0); h.botsOff = 0; if (T) { h.me.x = T.x; h.me.z = T.z; h.me.p = T.src; h.me.a = T.a; h.cf = null; } }); await shot('prop_p');
+  await c.ev(() => { window.__party.x('hid').fast = 10; }); for (let i = 0; i < 200 && !(await c.ev(() => window.__party.x('hid').pk.endsWith('seek'))); i++) await sleep(60); await c.ev(() => { window.__party.x('hid').fast = 1; });
+  await c.ev(() => { const h = window.__party.x('hid'), P = window.__party, G = P.x('hidG')(), I = P.x('hidIsSeek'); h.got[P.me.id] = { t: 1 }; h.me.p = -1; h.me.x = 0; h.me.z = 3.6; h.yaw = Math.PI * 0.93; h.pit = 0.24; h.cf = null; }); await shot('seeker_p'); await c.page.setViewportSize(L); await shot('seeker_l'); await c.page.setViewportSize(P); console.log(await info());
+  // 从上面看
+  for (const [n, V, y] of [['top_p', P, 40], ['top_l', L, 27]]) { await c.page.setViewportSize(V); await sleep(500); await c.ev(y => { const h = window.__party.x('hid'), r = h.r3, F = window.__party.x('hidCull'); cancelAnimationFrame(h.raf); h.raf = 0; const cam = r.cam, port = cam.aspect < 1; r.nc = 1; cam.position.set(port ? 0.01 : 0, y, port ? 6 : 13); cam.lookAt(0, 0, port ? -2 : -2); cam.updateMatrixWorld(); r.fn++; F(cam); window.__party.x('hidLod')(cam); r.renderer.render(r.scene, cam); }, y); await c.shot(`hk_${tag}_${n}`); await c.ev(() => { window.__party.x('hidFrame')(); }); }
+  console.log('ERRORS', await done([]));
+})().catch(e => { console.error('ERR', e); process.exit(1); });

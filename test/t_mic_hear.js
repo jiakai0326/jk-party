@@ -85,11 +85,12 @@ async function rules() {
   const o = { perm: ['microphone'], init: IRULE }, tap = c => c.page.touchscreen.tap(4, 300);
   const a = await client('Jia Kai', o), b = await client('小明', { ...o, room: (await a.st()).code }); await sleep(1000);
   await tap(a); await sleep(400); await tap(b); await sleep(400);
-  // R1 碰过一次画面之后，备好的 <audio> 要真的「按过」：没有手指的时候对方的声音来了，直接放得出来
-  const r1 = await b.ev(async () => { const c = new AudioContext(), d = c.createMediaStreamDestination(), P = window.__party, x = n => P.x(n), pool = x('MR').pool, n = pool.filter(e => window.__r.ok.has(e)).length; const e = pool[0]; if (!e) return { n, played: false }; let played = true; e.srcObject = d.stream; try { await Promise.race([e.play(), new Promise(r => setTimeout(r, 500))]); } catch { played = false; } e.pause(); return { n, played }; });
-  say('rules: after one tap the spare <audio> may play by itself', r1.n >= 4 && r1.played, JSON.stringify(r1));
   // R2 麦自己重拿（来电话、换耳机之后）：别人的声音、游戏音效不可以变成「说在放可是没声」
   await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000); await sleep(900);
+  await until(() => X(b, 'micAny()'), 6000); await tap(b); await sleep(400);
+  // R1 有人开麦之后碰一次画面，备好的 <audio> 要真的「按过」：没有手指的时候对方的声音来了，直接放得出来
+  const r1 = await b.ev(async () => { const c = new AudioContext(), d = c.createMediaStreamDestination(), P = window.__party, x = n => P.x(n), pool = x('MR').pool, n = pool.filter(e => window.__r.ok.has(e)).length; const e = pool[0]; if (!e) return { n, played: false }; let played = true; e.srcObject = d.stream; try { await Promise.race([e.play(), new Promise(r => setTimeout(r, 500))]); } catch { played = false; } e.pause(); return { n, played }; });
+  say('rules: after one tap the spare <audio> may play by itself', r1.n >= 4 && r1.played, JSON.stringify(r1));
   await a.ev(() => { const x = n => window.__party.x(n), c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); const e = document.createElement('audio'); document.body.appendChild(e); e.srcObject = d.stream; window.__other = e; x('mic').els.zz = e; e.play(); });
   await tap(a); await sleep(1400); await tap(a); await sleep(300);
   const deaf = () => a.ev(() => ({ voice: !!(window.__other && window.__other.__deaf) || window.__other.paused, game: window.__r.deaf.has(window.__party.x('sfx').ctx), mic: window.__r.deaf.has(window.__party.x('MR').ctx) }));

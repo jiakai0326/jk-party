@@ -1,8 +1,11 @@
 // 🚪 合作游戏里有人不见了（关屏幕 / 断线 / 走开）：整队不可以被他拖死；他回来就接回去（2026-12-25 加）
 //   crew 手忙脚乱、chain 接龙密码、pair 找搭档、taxi 盲人司机、mine 扫雷指挥、rocket 火箭升空。旧版：一直等他 / 一直扣命 = FAIL。
 //   node test/t_gone.js [crew|chain|pair|taxi|mine|rocket]
+//   第二批（锁屏：手机还连着，可是画面关了）：burger 汉堡流水线、boat 龙舟、tilt 一起滚球、keepup 托气球、snakec 一人一个方向、seq 数字接力、simon 跟着闪、
+//   sum 凑数、mix 调色盘、lock 密码锁、sort 快递分拣、memo 你看我按、diff 找不同、herd 赶羊。 node test/t_gone.js set1 | set2 | set3 = 一次跑几个
 const { boot, client, sleep, done } = require('./lib');
-const only = process.argv.slice(2), want = k => !only.length || only.includes(k); let bad = 0;
+const SETS = { set1: ['burger', 'boat', 'tilt', 'keepup', 'snakec'], set2: ['seq', 'simon', 'sum', 'mix', 'lock'], set3: ['sort', 'memo', 'diff', 'herd'] };
+const only = process.argv.slice(2).flatMap(k => SETS[k] || [k]), want = k => !only.length || only.includes(k); let bad = 0;
 const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 const until = async (f, ms, step = 150) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(step); } return v; };
 const id = c => c.ev(() => window.__party.me.id);
@@ -88,6 +91,51 @@ const id = c => c.ev(() => window.__party.me.id);
     say('rocket: who-tells-whom is only between people who are here', await G(h, 'g.tell[H] === B && g.tell[B] === H && !g.tell[A]'));
     await back(); say('rocket: he comes back and is in the circle again', (await onA()) && (await G(h, 'Object.keys(g.tell).length === 3')));
     for (const c of [h, b]) await c.ev(() => clearInterval(window.__rk));
+  }
+  // ── 第二批：小明锁屏（手机还连着）。每个游戏：摆成「就等他」→ 锁屏 → 6 秒后剩下两个人玩得下去 → 他打开手机接回去
+  const lock = on => a.ev(on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+  const drive = async (js, end, ms = 25000) => until(async () => { if (await G(h, end)) return true; for (const c of [h, b]) await c.ev(js => { const P = window.__party, g = P.state().g, me = P.me.id, send = P.x('czSend'); new Function('P', 'g', 'me', 'send', js)(P, g, me, send); }, js); await sleep(250); return G(h, end); }, ms);
+  const two = {
+    burger: { set: 'const t = g.ord.items[0]; g.ord.w = A; for (const i of [H, B]) g.have[i] = g.have[i].filter(x => x !== t); if (!g.have[A].includes(t)) g.have[A].push(t); g.tl = 300;', blip: 'g.ord.w === A',
+      gone: [['someone who is here reads the order now', 'g.ord.w === H || g.ord.w === B'], ['the ingredient only he has is put in for him', 'g.done >= 1 || g.got >= 1', 8000]] },
+    boat: { set: 'g.look = A; g.side = { [H]: "L", [B]: "R" }; g.tl = 300; g.st0 = Date.now() + 60000;', blip: 'g.look === A',
+      gone: [['someone who is here steers, the other one has both paddles', '[H, B].includes(g.look) && Object.keys(g.side).length === 1 && g.side[g.look === H ? B : H] === "B"']], back: [['he paddles on one side, both sides have someone', 'g.look !== A && !!g.side[A] && Object.values(g.side).sort().join("") === "LR"']] },
+    tilt: { set: 'g.axis = { [A]: "x", [H]: "y", [B]: "y" }; g.tl = 300; g.st0 = Date.now() + 60000;', blip: 'g.axis[A] === "x"',
+      gone: [['left-right and up-down both have someone who is here', '!g.axis[A] && [g.axis[H], g.axis[B]].sort().join("") === "xy"']], back: [['he has a direction again', '!!g.axis[A]']] },
+    keepup: { set: 'g.own = [A, H, B]; g.n = 3; g.tl = 300; g.st0 = Date.now() + 500;',
+      pre: () => h.ev(A => { clearInterval(window.__ku); window.__ku = setInterval(() => { const P = window.__party, g = P.state().g, co = P.x('co'); if (co && co.h && co.h.b && g.own) co.h.b.forEach((q, i) => { if (g.own[i] !== A && q.y > 280 && q.vy > 0) q.vy = -150; }); }, 40); }, A),
+      gone: [['his balloon belongs to someone who is here', '!g.own.includes(A) && g.own.length === 3'], ['no life lost while waiting for him', 'g.lives === g.L']], back: [['he has a balloon again', 'g.own.includes(A)']], post: () => h.ev(() => clearInterval(window.__ku)) },
+    snakec: { set: 'g.dirs = { [A]: ["l", "u"], [H]: ["r"], [B]: ["d"] }; g.st0 = Date.now() + 60000;',
+      gone: [['all four directions are with people who are here', '!g.dirs[A] && [...g.dirs[H], ...g.dirs[B]].sort().join("") === "dlru"']], back: [['he has a direction again, still all four', '(g.dirs[A] || []).length >= 1 && Object.values(g.dirs).flat().sort().join("") === "dlru"']] },
+    seq: { set: 'g.seq = [1, 2, 3, 4, 5, 6]; g.have = { [A]: [1, 4], [H]: [2, 5], [B]: [3, 6] }; g.need = 6; g.done = 0; g.desc = false; g.tl = 300;',
+      play: ['the two who are here finish the level (his numbers are pressed for him)', 'const x = g.ph === "run" && g.seq[g.done]; if (x && g.have[me].includes(x)) send("seq", x);', 'g.ph === "clear"'] },
+    simon: { set: 'g.cs = [0, 1, 2]; g.own = { [A]: [0], [H]: [1], [B]: [2] }; g.sq = [0, 1, 0, 2]; g.need = 1; g.done = 0; g.tl = 300;',
+      play: ['the two who are here finish the level (his colour is pressed for him)', 'const x = g.ph === "run" ? g.sq[g.done] : null; if (x != null && g.own[me].includes(x) && P.x("CZ").simon.showing(g, P.x("co").key) >= g.sq.length) send("simon", x);', 'g.ph === "clear"'] },
+    sum: { set: 'g.cards = { [A]: [3, 4, 5, 6], [H]: [1, 1, 1, 1], [B]: [1, 1, 1, 1] }; g.on = { [A]: [], [H]: [], [B]: [] }; g.sol = [[A, 0], [A, 3]]; g.target = 200; g.tl = 300;',
+      gone: [['a new target without his cards', 'g.target !== 200 && !g.cards[A].length && g.sol.length > 0 && g.sol.every(s => s[0] !== A)']],
+      play: ['the two who are here hit the target', 'const m = g.sol.filter(s => s[0] === me && !g.on[me].includes(s[1])); if (!g.got && m.length) send("sum", m[0][1]);', 'g.got >= 1'], back: [['he has cards again', 'g.cards[A].length >= 3']] },
+    mix: { set: 'g.who = A; g.tgt = 0; g.pot = []; g.own = { [A]: ["R", "Y"], [H]: ["B", "W"], [B]: ["K"] }; g.tl = 300;', blip: 'g.who === A',
+      gone: [['someone who is here is the painter, his paints are with people who are here', '[H, B].includes(g.who) && !g.own[A].length && ["R", "Y"].every(c => g.own[H].includes(c) || g.own[B].includes(c))']],
+      play: ['the two who are here mix the colour', 'const R = P.x("MX_R")[g.tgt][1], c = g.own[me].find(c => R.includes(c) !== g.pot.includes(c)); if (g.got) return; if (c) send("mix", c); else if (g.who === me && [...R].every(c => g.pot.includes(c)) && g.pot.length === R.length) send("mix", "go");', 'g.got >= 1'], back: [['he has paint again', 'g.own[A].length >= 1']] },
+    lock: { set: 'g.who = A; g.clue = { [A]: [], [H]: ["x", "y"], [B]: ["z"] }; g.tl = 300;', blip: 'g.who === A',
+      gone: [['someone who is here is the locksmith, every clue is with the other one', '[H, B].includes(g.who) && g.clue[g.who === H ? B : H].length === 3 && !g.clue[A].length']],
+      play: ['the two who are here open the lock', 'if (!g.got && g.who === me && g.inp.length < g.code.length) send("lock", String(g.code[g.inp.length]));', 'g.got >= 1'], back: [['he has a clue again', 'g.clue[A].length >= 1']] },
+    sort: { set: 'g.tl = 300;', gone: [['everybody can see what he collects', 'document.querySelector(`[data-cz="${A}"]`).textContent.includes(g.bin[A])', 3000]], back: [['and it is a secret again', '!document.querySelector(`[data-cz="${A}"]`).textContent.includes(g.bin[A])', 3000]] },
+    memo: { set: 'g.cell = [0, 1, 2, 3]; g.seer = [A, H, B, A]; g.need = 4; g.st0 = Date.now() - 500; g.tl = 300;',
+      gone: [['the cells only he saw are opened', 'g.open.includes(0) && g.open.includes(3) && g.got === 2 && g.lives === g.L']],
+      play: ['the two who are here finish the level', 'const i = g.cell.findIndex((c, k) => !g.open.includes(c) && g.seer[k] !== me); if (g.ph === "run" && i >= 0) send("memo", g.cell[i]);', 'g.ph === "clear"'] },
+    diff: { set: 'g.ids = [H, A]; g.humans = [H, A]; g.tl = 300;', mid: async () => { await h.ev(() => window.__party.save(st => { st.g.rn = (st.g.rn || 0) + 1; })); await sleep(600); }, /* 不在之后才开始算：以前要 16 秒才提示 */ gone: [['one person left cannot compare: the cell lights up early', '!!document.querySelector(".df-grid .glow")', 9000]] },
+    herd: { set: 'g.tl = 300;', gone: [['his dog is off the field (it would stand in the way)', 'P.x("co").h && !P.x("co").h.d[A] && !!P.x("co").h.d[B]', 3000]], back: [['his dog is on the field again', '!!P.x("co").h.d[A]', 3000]] },
+  };
+  for (const k of Object.keys(two)) {
+    if (!want(k)) continue; const c = two[k]; console.log(`── ${k} ──`);
+    await go(k, c.set); if (!(await ready(k))) { say(k + ': starts on all phones', false); continue; } if (c.pre) await c.pre();
+    if (c.blip) { await lock(true); await sleep(3000); await lock(false); await sleep(2500); say(k + ': phone off for 3 s, he keeps his role', await G(h, c.blip)); }
+    await lock(true); const t0 = Date.now(); say(k + ': host notices his screen is off', await offA(), ((Date.now() - t0) / 1000).toFixed(1) + ' s'); if (c.mid) await c.mid();
+    for (const [t, f, ms] of c.gone || []) say(`${k}: ${t}`, !!(await until(() => G(h, f), ms || 1500)), JSON.stringify(await G(h, '({ lives: g.lives, got: g.got, ph: g.ph })')));
+    if (c.play) say(`${k}: ${c.play[0]}`, !!(await drive(c.play[1], c.play[2])), JSON.stringify(await G(h, '({ lives: g.lives, got: g.got, ph: g.ph })')));
+    await lock(false); say(k + ': he comes back', !!(await onA())); for (const [t, f, ms] of c.back || []) say(`${k}: ${t}`, !!(await until(() => G(h, f), ms || 1500)));
+    if (c.post) await c.post();
   }
   const e = (await done([])).filter(x => !/Failed to fetch|ERR_/.test(x));
   console.log('ERRORS', JSON.stringify(e)); console.log(bad || e.length ? 'BAD ' + bad : 'ALL OK'); process.exit(bad || e.length ? 1 : 0);
