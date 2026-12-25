@@ -23,6 +23,11 @@ const { boot, client, sleep, done } = require('./lib');
     const two = await c.ev(() => { const v = document.querySelector('.ch-cam video'), t = v && v.srcObject && v.srcObject.getVideoTracks()[0]; return { n: window.__gum, live: !!t && t.readyState === 'live', same: !!v && v.srcObject === window.__cam, paused: !v || v.paused }; });
     say('离开再回来：镜头断了会自己重开', two.n === 2 && two.live && two.same && !two.paused, two);
     await c.click('#chX', 400); await c.ev(() => document.dispatchEvent(new Event('visibilitychange'))); await sleep(300); say('关掉以后不会再偷开镜头', (await c.ev(() => window.__gum)) === 2); }
+  // 跑步：手机不给保持亮屏（省电模式 / 旧 iPhone）要讲出来，不然 30 秒锁屏、GPS 停了都不知道
+  for (const [nm, no] of [['亮屏', false], ['不亮', true]]) { const c = await client(nm, { perm: ['geolocation'] }); await c.page.goto(base + '?chal=try'); await sleep(900);
+    await c.ev(no => { if (no) Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.reject(new DOMException('no', 'NotAllowedError')) }, configurable: true }); else Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => ({ release() {}, addEventListener() {} }) }, configurable: true }); }, no);
+    await c.click('#chT2', 400); await c.click('#chCgo', 4300); const t = await c.ev(() => { const e = document.querySelector('.ch-msg'); return e ? e.textContent : ''; });
+    say(no ? '跑步：手机不给亮屏，会讲' : '跑步：亮屏拿到了，不乱讲', no ? /会自己锁屏/.test(t) : t === '屏幕要一直开着', t); await c.page.close(); }
   r = await st(a, '?try=0'); say('?try=0：关掉', !r.on && !r.ch, r);
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); const e = await done([]); console.log('ERRORS', e); process.exit(bad || e.length ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });
