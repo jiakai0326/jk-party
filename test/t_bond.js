@@ -132,7 +132,7 @@ const center = async (c, sel) => { const r = await X(c, sel => { const e = docum
   // ── ✈️ 离线 ──
   const o = await client('离线的人'); await X(o, () => window.__party.x('home')()); await sleep(400);
   const reqs = []; await o.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); reqs.push(q.url()); return r.abort(); });
-  await o.click('#offOn', 1500); await o.click('#offGo', 1500);
+  await o.click('#offOn', 1500); await o.click('#offGo', 1500); reqs.length = 0; /* 离线的开关在「我」那页，那页会先读战绩：进了离线才开始数 */
   await pick(o); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: 绑在一起 is in the list', tiles.includes('bond'));
   g = await startBond(o, 7); say('offline: starts with me + 2 computers', !!g && g.n === 3 && g.local === true, g && g.n);
   await auto(o, 6); const oc = await until(async () => { const q = await G(o); return q && (q.lv === 7 || q.ph === 'clear') ? q : null; }, 30000, 250); say('offline: a level clears', !!oc);
