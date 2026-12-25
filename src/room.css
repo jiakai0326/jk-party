@@ -57,7 +57,7 @@ body.glass .mbar{background:var(--g-soft);border-color:var(--g-edge)}body.glass 
 .rm-set{display:flex;flex-wrap:wrap;border:0;padding:11px 4px 4px;font:inherit;text-align:center;width:100%}
 .rm-set span{flex:1 1 0;min-width:0;padding:0 6px}.rm-set span+span{border-left:1px solid var(--g-ln)}.rm-set small{display:block;font:600 12.500px/1.4 var(--fb);color:var(--g-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rm-set b{display:block;font:800 15px/1.4 var(--fb);color:var(--g-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm-set em{flex:1 0 100%;font:700 13px/30px var(--fb);color:var(--g-pr)}
-.rm .nrow{margin:0 -16px}body.glass .nn{border:0;background:var(--g-soft);color:var(--g-ink);font-size:13px;min-height:36px}body.glass .nn.top{background:var(--g-ye);color:var(--g-yi)}body.glass .nn.top b{color:inherit}
+.rm .nrow{margin:0 -16px}body.glass .nn{border:0;background:var(--g-soft);color:var(--g-ink);font-size:13px;min-height:36px}body.glass .nn.top{position:static;z-index:auto;height:auto;background:var(--g-ye);color:var(--g-yi)}body.glass .nn.top b{color:inherit}
 .rm>.rm-go{position:sticky;bottom:0;z-index:5;margin:auto -16px calc(-28px - env(safe-area-inset-bottom));padding:14px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,color-mix(in srgb,var(--bg),transparent 14%) 26%,var(--bg))}
 .rm-go .gl-btn{width:100%;min-height:56px;font-size:19px}.rm-go .gl-btn.soft{color:var(--g-ok)}
 .rm-go p{margin:9px 0 0;font:600 14px/1.45 var(--fb);color:var(--g-mu)}
