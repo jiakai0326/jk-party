@@ -7,7 +7,7 @@ const INIT = () => {
   window.AudioContext = window.webkitAudioContext = class extends AC {
     constructor(...a) { super(...a); g.all.push(this); this.an = super.createAnalyser(); this.an.fftSize = 2048; if (performance.now() - g.tap > 60) super.suspend(); }
     resume() { if (g.stuck.has(this) || g.dead.has(this)) return new Promise(() => {}); return performance.now() - g.tap < 60 ? super.resume() : new Promise(() => {}); }
-    get state() { return g.dead.has(this) ? 'running' : super.state; } // dead = 说自己在跑，其实不动
+    get state() { return super.state !== 'closed' && g.dead.has(this) ? 'running' : super.state; } // dead = 说自己在跑，其实不动
     kill() { g.dead.add(this); return super.suspend(); }
     stick() { g.stuck.add(this); return super.suspend(); }
   };
@@ -21,11 +21,11 @@ const INIT = () => {
   say('a tap wakes it, a game sound really comes out', (await play('sfx.gCatch()')) > 0.05);
   const n0 = await X(() => window.__a.all.length); for (let i = 0; i < 8; i++) { await tap(); await sleep(330); } say('healthy: tapping does not rebuild it', (await X(() => window.__a.all.length)) === n0, n0);
   const cur = () => X(() => { const a = window.__a.all.filter(c => c.state !== 'closed'); return a.length; });
-  await X(() => Promise.all(window.__a.all.map(c => c.kill()))); await tap(); await sleep(700); await tap(); await sleep(400);
+  await X(() => Promise.all(window.__a.all.filter(c => c.state !== 'closed').map(c => c.kill()))); await tap(); await sleep(700); await tap(); await sleep(400);
   say('after lock screen (says running, does not move): two taps bring sound back', (await play('sfx.gCatch()')) > 0.05);
-  await X(() => Promise.all(window.__a.all.map(c => c.stick()))); await sleep(1300); await tap(); await sleep(700); await tap(); await sleep(400);
+  await X(() => Promise.all(window.__a.all.filter(c => c.state !== 'closed').map(c => c.stick()))); await sleep(1300); await tap(); await sleep(700); await tap(); await sleep(400);
   say('interrupted and cannot be woken: two taps bring sound back', (await play('sfx.gCatch()')) > 0.05);
-  await sleep(1300); const n1 = await X(() => { window.__party.x('micRec')(false); return window.__a.all.length; }); await tap(); await sleep(400); say('mic switched on / off: next tap renews it', (await X(() => window.__a.all.length)) > n1 && (await play('sfx.gCatch()')) > 0.05);
+  await sleep(1300); const n1 = await X(() => { const r = window.__party.x('micRec'); r(true); r(false); return window.__a.all.length; }); await tap(); await sleep(400); say('mic switched on / off: next tap renews it', (await X(() => window.__a.all.length)) > n1 && (await play('sfx.gCatch()')) > 0.05);
   await sleep(300); await X(() => { window.__party.x('hid = { me: { x: 0, z: 0 }, yaw: 0 }'); }); const h = await play("hidSnd('t0', 1, 1)"); await X(() => window.__party.x('hid = null')); say('躲猫猫: its sounds come out without a tap at that moment', h > 0.02, h);
   const z = await play("zpSnd('shot')"); say('真人枪战: its sounds come out', z > 0.02, z);
   say('a loud burst does not clip', (await play('for (let i = 0; i < 6; i++) sfx.boom()')) <= 1.05);
