@@ -28,6 +28,10 @@ css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
 css+=open('src/room.css',encoding='utf8').read()  # 房间、换游戏、设置单、准备、菜单
 css+=open('src/chal.css',encoding='utf8').read()
 css+=open('src/shell.css',encoding='utf8').read()  # 外壳
+# 🖼️ 游戏封面：covers/ 里有什么图就登记什么（网址带内容指纹，换了图手机才会重新下载）
+import hashlib, json
+_cv={f[:-5]:hashlib.md5(open('covers/'+f,'rb').read()).hexdigest()[:6] for f in (sorted(os.listdir('covers')) if os.path.isdir('covers') else []) if f.endswith('.webp')}
+extra+='\n'+open('src/covers.js',encoding='utf8').read().replace('__COVERS__',json.dumps(_cv,separators=(',',':')),1)
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
