@@ -8970,7 +8970,7 @@
       ${hall || OFF ? '' : `<div class="mn-c iv-pub">${pubHTML('ivPub')}</div>`}
       <button class="btn gold" id="copy">复制链接</button>
       <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent((hall ? '来玩朋友局，进大厅就看到我们：' : '来玩朋友局，点进来：') + link)}" target="_blank" rel="noopener">发 WhatsApp</a>
-      ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}
+      ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}${hall || OFF ? '' : clListH()}
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关
