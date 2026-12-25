@@ -208,11 +208,11 @@
   const MZ_ROW = [[], [1], [2], [3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4]];
   function mzRows(ids, a, max) { // 像拍合照：后排高、前排低
     const wide = a.w > a.h * 1.5, R = ids.length <= 4 && wide ? [ids.length] : MZ_ROW[ids.length] || [4, 4], out = []; let i = 0; const rh = a.h / R.length, cw = a.w / Math.max(...R), H = Math.min(cw / 1.32, rh / (R.length > 1 ? 1.8 : 1.85), max);
-    R.forEach((n, r) => { const w = Math.min(a.w / n, H * 1.9); for (let k = 0; k < n; k++) out.push({ id: ids[i++], x: a.x + a.w / 2 + (k - (n - 1) / 2) * w, y: a.y + rh * (r + 1) - (R.length > 1 ? Math.min(rh * 0.24, H * 0.42) : Math.min(rh * 0.36, H * 0.95)), H, r }); }); return out;
+    R.forEach((n, r) => { const w = Math.min(a.w / n, H * 1.9); for (let k = 0; k < n; k++) out.push({ id: ids[i++], x: a.x + a.w / 2 + (k - (n - 1) / 2) * w, y: a.y + rh * (r + 1) - (R.length > 1 ? Math.min(rh * 0.24, H * 0.42) : Math.min(rh * 0.36, H * 0.95)), H, r, cw: w }); }); return out;
   }
   function mzLayout(g, W, H, mode) {
     const s = $('#mzSafe'), cr = mz.cv.getBoundingClientRect(), sr = s ? s.getBoundingClientRect() : cr, L = Math.max(0, sr.left - cr.left), R = Math.max(0, cr.right - sr.right), B = Math.max(0, cr.bottom - sr.bottom), land = W > H * 1.05, inG = g.ids.includes(me.id), o = { W, H, land, mode, p: [], me: null, fl: land ? H * 0.5 : H * 0.34 };
-    if (mode === 'end') { const cd = $('#mzEnd'), c = cd ? cd.getBoundingClientRect() : { width: 0, height: 0 }; o.ph = land ? { x: L + 14, y: 14, w: W - L - R - c.width - 40, h: H - B - 28 } : { x: L + 12, y: 12, w: W - L - R - 24, h: H - B - c.height - 34 }; const q = o.ph; o.fl = q.y + q.h * 0.55; o.p = mzRows(g.ids, { x: q.x + 12, y: q.y + q.h * 0.16, w: q.w - 24, h: q.h * 0.72 }, 150); return o; }
+    if (mode === 'end') { const cd = $('#mzEnd'), c = cd ? { width: cd.offsetWidth, height: cd.offsetHeight } : { width: 0, height: 0 }; /* 卡片还在弹出来：用真正的大小 */ o.ph = land ? { x: L + 14, y: 14, w: W - L - R - c.width - 40, h: H - B - 28 } : { x: L + 12, y: 12, w: W - L - R - 24, h: H - B - c.height - 34 }; const q = o.ph; o.fl = q.y + q.h * 0.55; o.p = mzRows(g.ids, { x: q.x + 12, y: q.y + q.h * 0.16, w: q.w - 24, h: q.h * 0.72 }, 150); return o; }
     const top = 52, fr = g.ids.filter(id => id !== me.id || !inG);
     if (land) { const pw = inG ? (W - L - R) * 0.42 : 0; if (inG) o.pan = { x: W - R - pw - 10, y: top + 8, w: pw, h: H - B - top - 18 }; o.p = mzRows(fr, { x: L + 8, y: top + 6, w: W - L - R - pw - 26, h: H - B - top - 4 }, 150); }
     else { const ph = inG ? clamp(H * 0.4, 200, 340) : 0; if (inG) o.pan = { x: L + 10, y: H - B - ph - 10, w: W - L - R - 20, h: ph }; o.p = mzRows(fr, { x: L + 8, y: top + 14, w: W - L - R - 16, h: H - B - ph - top - 40 }, 170); }
@@ -268,7 +268,7 @@
     }
     for (const p of L.p) bgkTag(x, pname(p.id).slice(0, 6) + (coGone(g, p.id) ? ' 📡' : ''), p.x, p.y + p.H * 0.24, clamp(p.H * 0.15, 11.5, 17), pcolor(p.id)); // 名字最后画：不会被前排的人盖住
     for (const p of L.p) { const b = bugs[p.id]; if (!b || pr[b.n + ':' + b.m] || (sk === 5 && !mzSees(g, me.id, p.id))) continue; const a = mzT(g, b); if (a < b.f) continue; const bot = isBot(p.id); // 头上教你喊什么
-      const txt = bot ? (b.k === 'b' ? '蜜蜂！别碰他' : b.k === 'f' ? '点他，帮他甩！' : '点虫，帮他打！') : b.k === 'b' ? '喊：别动！' : b.k === 'f' ? '喊：快摇手机！' : sk === 1 ? `喊：${MZ.Z[mzZone(b, a)].n}！` : ''; if (txt) mzBubble(x, txt, p.x, Math.max(66, p.y - p.H * 1.42), clamp(p.H * 0.15, 13, 18), p.x, b.k === 'b' ? '#ffe27a' : '#fff'); }
+      const zn = MZ.Z[mzZone(b, a)].n, sm = p.cw < 128; const txt = bot ? (b.k === 'b' ? (sm ? '别碰！' : '蜜蜂！别碰他') : b.k === 'f' ? (sm ? '点他甩！' : '点他，帮他甩！') : sm ? '点虫！' : '点虫，帮他打！') : b.k === 'b' ? '喊：别动！' : b.k === 'f' ? (sm ? '喊：摇！' : '喊：快摇手机！') : sk === 1 ? `喊：${zn}！` : ''; if (txt) mzBubble(x, txt, p.x, Math.max(66, p.y - p.H * 1.42), clamp(p.H * 0.15, 13, 18), p.x, b.k === 'b' ? '#ffe27a' : '#fff', BGK_INK, Math.max(76, p.cw - 2)); }
     if (L.me) {
       const q = L.pan, m = L.me, b0 = bugs[me.id], b = b0 && !pr[b0.n + ':' + b0.m] && mzT(g, b0) > 350 ? b0 : null, rm = bgkLayer(`mzr${mir ? 1 : 0}|${pcolor(me.id)}|${Math.round(q.w)}x${Math.round(q.h)}`, q.w, q.h, dpr, (c, w, h) => mzRoom(c, w, h, pcolor(me.id), mir)); bgkGlow(x, m.x, q.y + q.h / 2, q.w * 0.62, b ? '#ff5a4a' : '#ffc978', b ? 0.55 + 0.3 * Math.sin(t * 9) : 0.3); bgkBlit(x, rm, q.x, q.y, 1, dpr);
       x.save(); x.beginPath(); x.rect(0, 0, W, q.y + q.h - 6); x.clip(); mzPerson(x, g, m, now, dpr, { mine: 1, bug: b, mir, cut: m.H, mood: g.ph === 'clear' ? 'happy' : 'ok' }); x.restore();
