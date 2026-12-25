@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.56.0 — 2026-12-25 12:45
+- iPhone 没有声音第二次修正：没人用麦就不碰麦那套、卡住先停一下再开、开关麦马上换新的；有问题自己记下来
+- Previous README: `docs/archive/README_2026-12-25_1245.md`
+
 ## v0.55.0 — 2026-12-25 12:31
 - 整个 app 换成新的：大厅、谁在线、直接进房间、游戏页、房间和菜单
 - Previous README: `docs/archive/README_2026-12-25_1231.md`
