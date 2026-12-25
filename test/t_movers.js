@@ -84,7 +84,7 @@ const press = async (c, q, ms = 60) => { const [x, y] = await center(c, q); awai
 
   // ── ✈️ 离线 ──
   const o = await client('离线的人'); await X(o, () => window.__party.x('home')()); await sleep(400); const reqs = []; await o.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); reqs.push(q.url()); return r.abort(); });
-  await o.click('#offOn', 1500); await o.click('#offGo', 1500); await pick(o); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: in the list', tiles.includes('movers'));
+  await o.click('#offOn', 1500); await o.click('#offGo', 1500); reqs.length = 0; /* 离线的开关在「我」那页，那页会先读战绩：进了离线才开始数 */ await pick(o); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: in the list', tiles.includes('movers'));
   g = await start(o, 4); say('offline: me + 2 computers', !!g && g.n === 3 && g.local === true); await auto(o, 8); g = await until(async () => { const q = await G(o); return q && q.ph === 'clear' ? q : null; }, 60000, 250); say('offline: a level clears', !!g && g.res[3].all === 1); say('offline: no network at all', reqs.length === 0, reqs.slice(0, 3).join(' '));
   const errors = await done([]); console.log('ERRORS', JSON.stringify(errors)); say('no page errors', !errors || !errors.length); console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed', e.stack); process.exit(1); });

@@ -128,7 +128,7 @@
             const m = (v + k) * 3, y = 1 - e; c[m] = Math.min(1, CC[k * 4] * (g0 * y + e)); c[m + 1] = Math.min(1, CC[k * 4 + 1] * (g1 * y + e)); c[m + 2] = Math.min(1, CC[k * 4 + 2] * (g2 * y + e)); }
           if (typeof cell === 'function') { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let k = 0; k < n * 3; k++) { const q = P[k], j = k % 3; if (q < lo[j]) lo[j] = q; if (q > hi[j]) hi[j] = q; } rg.push([w, w + o.i.length, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2]); }
           v += n; w += o.i.length; }
-        const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(p, 3)); g.setAttribute('color', new T3.BufferAttribute(c, 3)); g.setAttribute('uv', new T3.BufferAttribute(u, 2)); g.setIndex(new T3.BufferAttribute(I, 1)); g.computeBoundingSphere(); const m = new T3.Mesh(g, mat); m.matrixAutoUpdate = false; m.name = 'my'; m.rg = rg; m.flat = L[0].k === 'g'; out.push(m);
+        const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(p, 3)); g.setAttribute('color', new T3.BufferAttribute(c, 3)); g.setAttribute('uv', new T3.BufferAttribute(u, 2)); g.setIndex(new T3.BufferAttribute(I, 1)); g.computeBoundingSphere(); const m = new T3.Mesh(g, mat); m.matrixAutoUpdate = false; m.name = 'my'; m.rg = rg; m.flat = L[0].k === 'g'; m.k = L[0].k; out.push(m);
       } return out;
     };
     B.tag = k => { cur.k = k; return B; };

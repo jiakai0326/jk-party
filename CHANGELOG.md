@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.54.0 — 2026-12-25 11:51
+- 躲猫猫新地图 吉隆坡 KLCC
+- Previous README: `docs/archive/README_2026-12-25_1151.md`
+
 ## v0.53.0 — 2026-12-25 11:27
 - 绑在一起换新画面，用自己的人物，也变轻了
 - Previous README: `docs/archive/README_2026-12-25_1127.md`
