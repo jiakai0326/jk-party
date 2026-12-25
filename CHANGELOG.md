@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.63.0 — 2026-12-25 17:00
+- 勾勾乐重开网页的血条、挑战页进度
+- Previous README: `docs/archive/README_2026-12-25_1700.md`
+
 ## v0.62.0 — 2026-12-25 16:21
 - 没登入：一打开就叫登入
 - Previous README: `docs/archive/README_2026-12-25_1621.md`

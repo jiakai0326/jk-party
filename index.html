@@ -2098,6 +2098,10 @@ body.glass:has(.ch,.ch-full) .toast{color:var(--g-on);border-radius:99px;box-sha
 @media (max-width:374px){.ch-me{width:124px}.ch-hero .n b{font-size:54px}}
 @media (orientation:landscape) and (max-height:520px){.ch-cnt{justify-content:flex-start;padding-left:calc(24px + env(safe-area-inset-left));font-size:58vh;right:auto;transform-origin:0 50%}.ch-bt{left:auto;width:300px;padding-right:calc(16px + env(safe-area-inset-right))}.ch-cam .sh{background:linear-gradient(90deg,var(--g-cam),var(--g-cam0) 40%,var(--g-cam0) 58%,var(--g-cam))}.ch-km{font-size:96px}.ch-run .two{margin:8px 0}.ch-run{padding-top:14px;padding-bottom:14px}.ch-msg{margin-top:6px;min-height:26px}.ch-how svg.pic{max-height:170px}}
 @media (prefers-reduced-motion:reduce){.ch-cnt.hit,.ch-load i{animation:none}}
+/* 第二批：每个人今天的进度条、谁还没做、空的时候的三步（颜色只用 --g-*，黑夜跟着变）*/
+.ch-pb{display:block;height:6px;border-radius:6px;background:var(--g-tr);overflow:hidden;margin-top:6px;max-width:220px}.ch-pb span{display:block;height:100%;border-radius:6px;background:var(--g-ye)}.ch-pb.ok span{background:var(--g-ok)}
+.ch-whos{display:flex;flex-wrap:wrap;gap:8px 22px;padding:2px 0 12px}.ch-who small{display:block;font:700 13px var(--fb);color:var(--g-mu)}.ch-who .ch-avs{margin-top:5px;padding-right:5px}.ch-who.all small{color:var(--g-ok);font-size:14.5px}
+.ch-steps .ch-rules i{font:800 14px/1.6 var(--fb);color:var(--g-mu)}.ch-steps .ch-rules li:first-child{border-top:0}
 /* 🏠 外壳（shell.js）：大厅 / 游戏 / 开房间 / 挑战 / 我。颜色只用 --g-*（glass.css）；这里多加的几个也放在最上面，黑夜模式一起换 */
 body.glass{--sh-mint:#bfe8d3;--sh-low:#bcdcfb;--sh-tag:rgba(255,255,255,.88);--sh-veil:rgba(15,28,54,.42);--sh-shade:linear-gradient(transparent,rgba(10,16,34,.84));--sh-off:rgba(15,40,90,.24);--sh-trunk:#8a5a3c}
 body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-gradient(var(--sh-mint),var(--sh-low))}
@@ -18428,6 +18432,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (isBot(id) && role === 'host') { gou.bots[id] = { ...gouBody(sp), think: 0, tgt: null, wob: 0, sent: 0 }; gou.pos[id] = gou.bots[id]; }
       else gou.pos[id] = gouBody(sp);
     });
+    if (!g.duel) for (const id of g.ids) { const b = gouOf(id); if (b && !gouIn(g, id)) { b.out = 1; b.hp = 0; } } // 重开网页进来：这一局已经倒下的还是倒下，血条不可以变满
     if (g.duel) { gou.bench = {}; g.ids.forEach(id => { const b = gouOf(id); if (!b) return; b.rm = gouRoom(g, id); const c = [b.x, b.y], L = gouLanes(g)[gouLane(g, id)], op = L && L.find(o => o !== id), q = op && gouOf(op); b.face = q ? Math.atan2(q.y - b.y, q.x - b.x) : Math.PI / 2; if (!gouIn(g, id)) { b.out = 1; gou.bench[id] = { hp: GOU.HP, bench: 1, walk: 0, face: Math.PI / 2, t0: -1e9 }; } if (g.stR && was[id]) { b.w = { x: was[id][0], y: was[id][1], tx: c[0], ty: c[1], f: b.face }; b.x = was[id][0]; b.y = was[id][1]; } }); } // 换轮：从刚刚站的地方走过去
   }
   // ── 打到一半重开网页 / 迟到进来看 / 换局的时候锁屏：时间跟别人一样，自己的血、位置、冷却接下去 ──
@@ -30363,6 +30368,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.63.0', d: '2026-12-25', t: ['🪝 勾勾乐：倒下以后重开网页，血条不会再变满', '🤝 试用挑战的人：看到每个人今天做了多少、谁还没做'] },
     { v: '0.62.0', d: '2026-12-25', t: ['👤 试用登入的人：没登入的话，一打开就是登入页，登入一次就一直记住', '🔗 点朋友的房间链接，登入好直接进那间房'] },
     { v: '0.61.0', d: '2026-12-25', t: ['📣 大厅「叫他来」：朋友手机马上弹出来，一按就进你的房间', '🎨 119 个游戏全部有封面', '🔁 勾勾乐、漂移小车、投篮、灌篮打到一半重开网页，接着玩', '🙈 躲猫猫不会再隔墙抓到人，墙头和摊子顶上现在抓得到', '🎱 8 球按钮不再叠到力度条；刚好打完时断网，这局会正常结束'] },
     { v: '0.60.0', d: '2026-12-25', t: ['🌙 黑夜模式来了：「我」里面可以选白天、晚上、自动', '🎤 开麦更稳：没网络时手机不会一直重连发烫，切出去再回来也听得到'] },
@@ -30392,7 +30398,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.62.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.63.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -31145,7 +31151,11 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function chRows(c, dots) { // 每个人：今天做了没、连续几天、多拿 / 少拿多少。别人的挑战没有钱
     const ph = chPhase(c), T = chLast(c), L = c.people.map((p, i) => i).sort((a, b) => chSum(c.people[b], T) - chSum(c.people[a], T) || a - b);
     return L.map(i => { const p = c.people[i], v = ph === 'live' ? p.vals[c.day - 1] : 0, done = v >= c.target, st = chStreak(c, p), tdy = ph !== 'live' ? '' : done ? '<span class="ch-ok">今天做完了</span>' : v ? `今天 ${chAmt(c.kind, v)}/${chAmt(c.kind, c.target)}` : '今天还没做';
-      return `<div class="ch-p">${chAv(c, i)}<span class="nm"><b>${esc(p.name)}${i === c.me ? '<em>你</em>' : ''}</b><small>${[st ? `连续 ${st} 天` : '', tdy].filter(Boolean).join('，') || '还没开始'}</small>${dots ? chDots(c, p) : ''}</span>${c.watch ? '' : `<span class="rt ${p.net < 0 ? 'ch-bad' : p.net ? 'ch-ok' : ''}">${CHS.rm(p.net, 1)}</span>`}</div>`; }).join('');
+      return `<div class="ch-p">${chAv(c, i)}<span class="nm"><b>${esc(p.name)}${i === c.me ? '<em>你</em>' : ''}</b><small>${[st ? `连续 ${st} 天` : '', tdy].filter(Boolean).join('，') || '还没开始'}</small>${ph === 'live' ? `<span class="ch-pb ${done ? 'ok' : ''}"><span style="width:${Math.round(Math.min(1, v / c.target) * 100)}%"></span></span>` : ''}${dots ? chDots(c, p) : ''}</span>${c.watch ? '' : `<span class="rt ${p.net < 0 ? 'ch-bad' : p.net ? 'ch-ok' : ''}">${CHS.rm(p.net, 1)}</span>`}</div>`; }).join('');
+  }
+  function chWhos(c) { // 今天谁做完了、谁还没做：头像排一排，一眼看到要去叫谁
+    if (chPhase(c) !== 'live') return ''; const no = [], ok = []; c.people.forEach((p, i) => (p.vals[c.day - 1] >= c.target ? ok : no).push(i)); const row = (L, k, t) => (L.length ? `<div class="ch-who ${k}"><small>${t} ${L.length}</small><span class="ch-avs">${L.slice(0, 7).map(i => chAv(c, i, 'sm')).join('')}${L.length > 7 ? `<em>+${L.length - 7}</em>` : ''}</span></div>` : '');
+    return `<div class="ch-whos">${no.length ? row(no, 'no', '还没做') : '<div class="ch-who all"><small>今天全部人都做到了</small></div>'}${row(ok, 'ok', '做完了')}</div>`;
   }
   const chItem = c => { // 列表里的一条
     const ph = chPhase(c), p = c.people[c.me], v = chNow(c), n = c.people.length;
@@ -31167,8 +31177,8 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       shown = JSON.stringify(D); const L = D.list, h = chPickHero(L), live = h && chPhase(h) === 'live', rest = L.filter(c => c !== h), on = rest.filter(c => chPhase(c) !== 'end'), old = rest.filter(c => chPhase(c) === 'end'); chTdSet(L);
       const own = chAu() === CHA ? `<button class="ch-link" id="chMe">${esc(chNm)}，改名字或登出</button>` : '';
       at = chShow(`${chTop('挑战', '<button class="gl-btn sm soft" id="chNew">开一个挑战</button>', 1)}
-        ${h ? chHero(h) : `<section class="ch-hero"><div class="tp"><div class="l"><span>${L.length ? '现在没有挑战' : '第一个挑战'}</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">每人放一点钱，每天做到就拿回。没做的那天，分给有做的人。</p><button class="gl-btn ye ch-w" id="chNew2">开一个挑战</button></section>`}
-        ${live ? `${chCurve(h)}<section class="gl ch-card"><div class="ch-hd"><h2>今天 ${chDone(h)}/${h.people.length} 个人做到</h2><small>第 ${h.day}/${h.days} 天</small></div>${chRows(h)}<button class="ch-more" data-chc="${h.code}">看每一天</button></section>` : ''}
+        ${h ? chHero(h) : `<section class="ch-hero"><div class="tp"><div class="l"><span>${L.length ? '现在没有挑战' : '第一个挑战'}</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">每人放一点钱，每天做到就拿回。没做的那天，分给有做的人。</p><button class="gl-btn ye ch-w" id="chNew2">开一个挑战</button></section>${L.length ? '' : '<section class="gl ch-card ch-steps"><div class="ch-hd"><h2>怎么玩</h2></div><ul class="ch-rules"><li><i>1</i><span>选 <b>俯卧撑</b> 或 <b>跑步</b>，定每天做多少、几天</span></li><li><i>2</i><span>把链接发给朋友，大家同意了才开始</span></li><li><i>3</i><span>每天用手机数。这里看得到<b>谁做了、谁还没做</b></span></li></ul></section>'}`}
+        ${live ? `${chCurve(h)}<section class="gl ch-card"><div class="ch-hd"><h2>今天 ${chDone(h)}/${h.people.length} 个人做到</h2><small>第 ${h.day}/${h.days} 天</small></div>${chWhos(h)}${chRows(h)}<button class="ch-more" data-chc="${h.code}">看每一天</button></section>` : ''}
         ${on.length ? `<div class="gl-h2">${h ? '我的其他挑战' : '我的挑战'}</div>${on.map(chItem).join('')}` : ''}
         ${D.pub.length ? `<div class="gl-h2">看别人的挑战<small>${D.pub.length} 个</small></div>${D.pub.map(chItem).join('')}` : ''}
         ${old.length ? `<div class="gl-h2">结束了的</div>${old.map(chItem).join('')}` : ''}${chCash()}${own}`, 'me', keep); bind(h); again();
