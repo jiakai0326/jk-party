@@ -9,8 +9,10 @@ const T = 'online-1';
   const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>'), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
   const seen = async (c, name, f) => !!(await until(async () => (await who(c, name)).some(f)));
   say('a sees himself first', (await list(a))[0].me === true && (await list(a))[0].id === ida);
+  await until(async () => (await X(b, '!!(S && S.pub)'))); await seen(a, 'Bob<b>', p => p.open); await X(b, 'ONLINE.open(false)'); // 开房间预设大厅看得到（12-25）：先关掉，关掉之后才送的都不可以有房间码
+  await seen(a, 'Bob<b>', p => p.at === 'room' && !p.open); const mark = srv.tracks.length - 1;
   say('b is in a private room, no room code sent', await seen(a, 'Bob<b>', p => p.at === 'room' && p.room === '' && !p.open), JSON.stringify(await list(a)));
-  const codeB = await X(b, 'code'); say('... the code is nowhere in what b sent', !JSON.stringify(srv.tracks.filter(t => t.topic === T && t.key === id)).includes(codeB));
+  const codeB = await X(b, 'code'); say('... the code is nowhere in what b sent', srv.tracks.length > mark && !JSON.stringify(srv.tracks.slice(mark).filter(t => t.topic === T && t.key === id)).includes(codeB));
   await a.ev(() => { window.__n = 0; window.__off = window.__party.x('ONLINE').on(() => window.__n++); });
   await X(b, 'ONLINE.open(true)');
   say('opened: a sees the room, the code and how many', await seen(a, 'Bob<b>', p => p.room === codeB && p.open && p.n === 1 && p.host && p.need >= 0), JSON.stringify(await list(a)));
