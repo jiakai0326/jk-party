@@ -1,13 +1,11 @@
   // ═════════ 👤 登入：email / Google，登入一次就一直记住（2026-12-25）═════════
   // 开关全关 = 跟以前一样（自己写名字 + jk_login 旧户口），连登入工具都不会开。开之前要做的事：docs/social_setup.md。SQL：docs/social_sql_draft.sql。
   const AUTH_ON = {
-    on: false,     // 每个人都要登入才能玩。跑了 SQL 才可以改 true
+    on: true,      // 登入开着：一打开没登入就叫登入（2026-12-25 对全部人开）。出事就改 false，马上变回以前（写名字就玩）
+    must: false,   // true = 不登入不能进房间。现在 false：可以按「先不登入，直接玩」（真的账号还没有人用过，不可以把朋友挡在外面）。挑战一定要登入，不看这个
     google: false, // 「用 Google 登入」按钮。Supabase 和 Google 都设定好才改 true
     mail: false,   // 寄得到信给外面的人（自己的 SMTP 设定好）。没有的话不显示「忘记密码」：Supabase 自带的寄信只寄给 project 里面的人
   };
-  // 🧪 试用：打开过 ?try=1 的手机才有登入和挑战，别人照旧；?try=0 关掉。全部人开了以后这段拿掉
-  const auTry = (() => { const q = new URLSearchParams(location.search).get('try'); if (q === '1') store.set('pg.try', true); if (q === '0') store.del('pg.try'); return store.get('pg.try', false) === true; })();
-  if (auTry) AUTH_ON.on = true;
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
   // 别的地方只用这些：
   //   AUTH.on        → 开关　　AUTH.user() → null 或 { id, name, email }（没网络也照旧是登入着）
@@ -19,6 +17,7 @@
   // me.id = 账号的成绩号码（pid），不是登入的 id：第一次登入的那台手机号码不变，旧成绩就跟着。
   const AU_K = 'pg.auth', auMe = () => store.get('pg.me', null); // pg.me = { id, name, email, pid, ch, cv, old }：自己存一份，没网络也知道是谁
   const auOn = () => AUTH_ON.on && !OFF && !!sb, auUser = () => { const u = auOn() ? auMe() : null; return u && u.id && u.name && u.pid ? u : null; };
+  const auGuest = () => { try { return !AUTH_ON.must && auOn() && !auUser() && sessionStorage.getItem('pg.auGuest') === '1'; } catch { return false; } }; // 按了「先不登入，直接玩」：这次打开都算，重新整理不再问；关掉再开会再叫一次
   const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null };
   const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
   function auClient() {
@@ -86,14 +85,14 @@
   const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
   const auHome = () => location.origin + location.pathname;
 
-  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
+  const auQuit = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
   function auPage(err) { // 第 1 步：Google 或 email
     const g = AUTH_ON.google && !auWeb(), rm = au.go ? au.go.room || '' : '', inv = rm && rm !== HALL;
     auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
       ${g ? `<button type="button" class="gl-btn soft au-w" id="auGg">${AU_G}用 Google 登入</button><div class="au-or">或者用 email</div>` : ''}
       <input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
-      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p><button type="button" class="au-l" id="auOff">没网？离线玩</button>`, { back: auQuit });
-    if (err) auErr(err); auTap('auOff', () => offSet(true));
+      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p>${AUTH_ON.must ? '' : '<button type="button" class="au-l" id="auSkp">先不登入，直接玩</button>'}<button type="button" class="au-l" id="auOff">没网？离线玩</button>`, { back: auQuit });
+    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auQuit);
     auTap('auNx', () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); au.email = e; auPw(); });
     auTap('auGg', b => auBusy(b, async () => { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&]chal=/.test(location.search) ? location.search : '', mk: (au.go && au.go.mk) || null }), at: Date.now() }); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome() } })); if (error) auErr('Google 登入开不了，先用 email'); }));
   }
@@ -167,7 +166,7 @@
     if (!auOn()) return go(); const had = auWear();
     if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
       if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
-      const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
+      if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
     const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
     au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
     auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
@@ -186,17 +185,17 @@
   // 登入之后排行榜用新的函数：同一个人几个号码加在一起。包一层，叫的人不用改
   if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => f(M[n] || n, ...x); }
   const AUTH = {
-    get on() { return auOn(); }, client: auClient,
+    get on() { return auOn(); }, get guest() { return auGuest(); }, // guest = 没登入，可是选了直接玩（照旧写名字） client: auClient,
     user() { const u = auUser(); return u ? { id: u.id, name: u.name, email: u.email } : null; },
     async ready() { if (!auOn()) return null; if (!auUser()) await auSess(); return AUTH.user(); },
     need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; auAsk(); },
-    gate(cb, go) { if (!auOn() || auUser()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
+    gate(cb, go) { if (!auOn() || auUser() || auGuest()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
     async save(o) { const u = auUser(); if (!u) return { err: '要先登入' }; const a = {}; if (o.name != null) a.p_name = o.name; if (o.ch != null) { a.p_ch = o.ch; a.p_cv = o.cv == null ? null : o.cv; } const r = await auApi('pp_save', a); if (r.err) return r; if (auMe() && auMe().id === u.id) { auApply(u.id, u.email, r.data); olSync(); } return {}; },
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
     async logout() { // 画面马上回登入页；没网络也要登得出
-      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };
