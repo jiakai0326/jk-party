@@ -19,6 +19,7 @@ for f in ['extra2.css','extra3.css','premium.css']:
 extra+='\n'+open('src/snd.js',encoding='utf8').read(); css+=open('src/snd.css',encoding='utf8').read()  # 🔈 没有声音的小牌子和修理卡
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
+extra+='\n'+open('src/look_1.js',encoding='utf8').read()  # 🎨 LOOK1：叠高楼、别踩白块、眼力王的画面
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
 extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
