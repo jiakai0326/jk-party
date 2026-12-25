@@ -6340,7 +6340,19 @@
     const alive = G.ids.filter(id => !su.cars[id].out);
     if (!su.ended && (alive.length <= 1 && G.ids.length > 1 || alive.length === 0)) { su.ended = true; const rank = [...alive, ...su.out.slice().reverse()]; setTimeout(() => save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.rank = rank; award(st, rank); }), 1200); }
   }
-  // 画面 suDraw 在 skin1.js
+  function suDraw(G, el, Rr) {
+    const cv = su.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sc = Math.min(W, H) / (SU.R0 * 2 + 60), X = x => W / 2 + x * sc, Y = y => H / 2 + y * sc;
+    ctx.fillStyle = '#0d1b2a'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1f3b57'; ctx.beginPath(); ctx.arc(X(0), Y(0), SU.R0 * sc, 0, 7); ctx.fill();
+    const gr = ctx.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), Rr * sc); gr.addColorStop(0, '#d9f0ff'); gr.addColorStop(1, '#8fc4e8'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    for (const id of G.ids) { const c = su.cars[id]; if (!c || c.out) continue; const x = X(c.x), y = Y(c.y), r = SU.CAR * sc; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.35, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = id === me.id ? 4 : 2; ctx.strokeStyle = id === me.id ? '#fff' : 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.font = `900 ${Math.round(r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(id === me.id ? '我' : pname(id).slice(0, 1), x, y + 1); }
+    ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`还剩 ${G.ids.filter(id => su.cars[id] && !su.cars[id].out).length} 台`, 10, 10);
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (su.dcd > 0) { const b = $('#suDash'); if (b) b.style.setProperty('--p', (1 - su.dcd / SU.DCD).toFixed(2)); }
+  }
   GAMES.sumo = {
     icon: '🚗', name: '碰碰车相扑', sub: '把别人撞下台，最后一台赢', how: '每人一台碰碰车在冰台上。摇杆开车，按「冲」可以冲一下撞人。台会越来越小，掉下去就出局，最后留在台上的赢。', tags: ['动作', '派对'], color: '#0097e6', min: 1, max: 12, chips: false, full: true, fresh: true,
     start(st, ids) { ids = ids.slice(); let k = 0; while (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); } return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', t0: Date.now() }; },
@@ -6666,7 +6678,43 @@
     for (const [cid, c] of Object.entries(br.crates)) if (!c.taken) for (const [id, b] of Object.entries(br.bots)) if (G.lives[id] > 0 && Math.abs(c.x - b.x) < 34 && Math.abs(c.y - b.y) < 50) brPick(cid, id);
   }
   function brEnd(st) { const g = st.g, live = g.ids.filter(id => g.lives[id] > 0); if (live.length > 1 || g.ids.length < 2 && live.length) return; g.ph = 'over'; g.win = live[0] || null; const rk = g.ids.slice().sort((a, b) => (g.lives[b] || 0) - (g.lives[a] || 0) || (g.ko[b] || 0) - (g.ko[a] || 0)); g.rank = rk; award(st, rk); }
-  // 画面 brDraw 在 skin1.js
+  function brDraw(G, el) {
+    const cv = br.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 镜头：包住全部活着的人
+    const ps = G.ids.filter(id => G.lives[id] > 0).map(id => (id === me.id ? br.me : br.pos[id])).filter(Boolean);
+    let x0 = Math.min(...ps.map(p => p.x)) - 220, x1 = Math.max(...ps.map(p => p.x)) + 220, y0 = Math.min(...ps.map(p => p.y)) - 260, y1 = Math.max(...ps.map(p => p.y)) + 200; if (x1 - x0 < 760) { const c = (x0 + x1) / 2; x0 = c - 380; x1 = c + 380; } if (y1 - y0 < 520) { const c = (y0 + y1) / 2; y0 = c - 260; y1 = c + 260; }
+    const sc = Math.min(W / (x1 - x0), H / (y1 - y0), 1.3), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    br.cam = br.cam || { sc, cx, cy }; br.cam.sc += (sc - br.cam.sc) * 0.08; br.cam.cx += (cx - br.cam.cx) * 0.08; br.cam.cy += (cy - br.cam.cy) * 0.08;
+    const shk = br.shk > 0 ? br.shk * 60 : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;
+    const S2 = br.cam.sc, X = x => W / 2 + (x - br.cam.cx) * S2 + shx, Y = y => H / 2 + (y - br.cam.cy) * S2 + shy;
+    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1b1036'); sky.addColorStop(0.6, '#e2725b'); sky.addColorStop(1, '#2a1a2e'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // 远处的楼
+    ctx.fillStyle = 'rgba(30,20,50,.75)'; for (let i = 0; i < 24; i++) { const bx = -400 + i * 110, bh = 260 + ((i * 97) % 300); ctx.fillRect(W / 2 + (bx - br.cam.cx) * S2 * 0.5, H / 2 + (900 - bh - br.cam.cy) * S2 * 0.5, 90 * S2 * 0.5, bh * S2); }
+    // 天台
+    for (const [x, w, top, big] of BR_PLAT) { if (big) { ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(x), Y(top), w * S2, (1300 - top) * S2); ctx.fillStyle = '#ffd166'; for (let wx = x + 20; wx < x + w - 20; wx += 46) for (let wy = top + 40; wy < 1200; wy += 60) if (((wx * 7 + wy * 3) | 0) % 5) ctx.fillRect(X(wx), Y(wy), 18 * S2, 24 * S2); ctx.fillStyle = '#8d99ae'; ctx.fillRect(X(x) - 4, Y(top) - 6 * S2, w * S2 + 8, 10 * S2); } else { ctx.fillStyle = '#6c757d'; ctx.fillRect(X(x), Y(top), w * S2, 14 * S2); ctx.fillStyle = '#495057'; ctx.fillRect(X(x + 10), Y(top + 14), 6 * S2, 120 * S2); ctx.fillRect(X(x + w - 16), Y(top + 14), 6 * S2, 120 * S2); } }
+    // 箱子
+    for (const c of Object.values(br.crates)) if (!c.taken) { ctx.fillStyle = '#b07d3a'; ctx.fillRect(X(c.x - 18), Y(c.y - 36), 36 * S2, 36 * S2); ctx.font = `${Math.round(22 * S2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.k === 'gun' ? '🔫' : c.k === 'heal' ? '❤️' : '⭐', X(c.x), Y(c.y - 18)); }
+    // 子弹
+    ctx.fillStyle = '#ffe066'; for (const b of br.bul) ctx.fillRect(X(b.x) - 6, Y(b.y) - 2, 12, 4);
+    // 人
+    for (const id of G.ids) { if (!(G.lives[id] > 0)) continue; const p = id === me.id ? br.me : br.pos[id]; if (!p) continue; const x = X(p.x), y = Y(p.y), s = S2 * 1.35, f = p.face || 1;
+      const prot = id === me.id ? p.inv > 0 : role === 'host' && br.bots[id] ? br.bots[id].inv > 0 : !!p.i; // 只有「刚复活 / 无敌」才闪，平时是实心的
+      ctx.globalAlpha = prot ? 0.72 + 0.28 * Math.sin(performance.now() / 60) : 1;
+      if (prot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 38 * s, 40 * s, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = p.hitT > 0 ? '#fff' : pcolor(id); ctx.beginPath(); ctx.roundRect(x - 13 * s, y - 50 * s, 26 * s, 34 * s, 10 * s); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - 60 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x + f * 4 * s - 2 * s, y - 63 * s, 4 * s, 4 * s);
+      ctx.strokeStyle = pcolor(id); ctx.lineWidth = 6 * s; ctx.lineCap = 'round'; ctx.beginPath(); const run = Math.sin(performance.now() / 70) * (p.air ? 0 : 1); ctx.moveTo(x - 6 * s, y - 18 * s); ctx.lineTo(x - 6 * s - run * 6 * s, y); ctx.moveTo(x + 6 * s, y - 18 * s); ctx.lineTo(x + 6 * s + run * 6 * s, y); ctx.stroke();
+      const punching = p.punch > 0 || p.p; ctx.beginPath(); ctx.moveTo(x, y - 40 * s); ctx.lineTo(x + f * (punching ? 46 : 16) * s, y - (punching ? 40 : 28) * s); ctx.stroke(); if (punching) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 7 * s, 0, 7); ctx.fill(); }
+      if (p.gun > 0 || p.g > 0) { ctx.font = `${Math.round(18 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🔫', x + f * 22 * s, y - 34 * s); }
+      ctx.globalAlpha = 1; const dmg = Math.round(p.dmg != null ? p.dmg : p.d || 0); ctx.font = `800 ${Math.max(10, Math.round(13 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tag = `${id === me.id ? '我' : pname(id).slice(0, 5)} ${dmg}%`; ctx.strokeText(tag, x, y - 76 * s); ctx.fillStyle = dmg > 100 ? '#ff6b6b' : dmg > 50 ? '#ffd166' : '#fff'; ctx.fillText(tag, x, y - 76 * s); ctx.textBaseline = 'middle'; }
+    for (const e of br.fx) { e.t += 0.03; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); if (e.big) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(e.x), Y(e.y), (14 + e.t * 110) * S2, 0, 7); ctx.stroke(); } ctx.font = `900 ${Math.round((e.big ? 44 : 26) * S2)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('💥', X(e.x), Y(e.y)); } ctx.globalAlpha = 1; br.fx = br.fx.filter(e => e.t < 0.5);
+    // 上面：命
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '700 12px sans-serif'; G.ids.forEach((id, i) => { ctx.fillStyle = pcolor(id); ctx.fillText(`${pname(id).slice(0, 5)} ${'❤️'.repeat(Math.max(0, G.lives[id] || 0))}${(G.ko || {})[id] ? ' 💀' + G.ko[id] : ''}`, 8 + (i % 3) * (W / 3), 6 + Math.floor(i / 3) * 16); });
+    if (br.red > 0) { br.red -= 0.016; ctx.fillStyle = `rgba(255,40,40,${Math.min(0.35, br.red)})`; ctx.fillRect(0, 0, W, H); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffd166'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (G.ids.includes(me.id) && !(G.lives[me.id] > 0) && G.ph === 'play') { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 20px sans-serif'; ctx.fillText('💀 你出局了，在旁边看', W / 2, H * 0.3); }
+  }
   GAMES.brawl = {
     icon: '🥊', name: '天台大乱斗', sub: '城市天台上跳来跳去互打', how: '大家在城市天台上，◀ ▶ 走路，「跳」可以跳两段，「打」出拳。被打越多（头上的 % 越高）就会飞越远，掉下天台扣一条命。天上会掉箱子：🔫 枪、❤️ 补血、⭐ 无敌。每人 3 条命，最后还活着的赢。横过来玩更好打！', tags: ['动作', '派对'], color: '#ef476f', min: 1, max: 8, chips: false, full: true, fresh: true,
     start(st, ids) { ids = ids.slice(); let k = 0; while (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); } return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', lives: Object.fromEntries(ids.map(id => [id, BR.LIVES])), ko: {}, t0: Date.now() }; },
