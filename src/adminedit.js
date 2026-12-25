@@ -2,10 +2,11 @@
   // 长按一个游戏（或按「✏️ 编辑」）→ 游戏会抖：✕ 移除（大家都看不到）、按住拖换位置、☆ 放进精选、点一下设成最上面的大卡。
   // 存在哪里：跟以前一样两行 party_config（只有超级密码写得进）——
   //   hidden   = { list: [收起来的] }
+  //   featured 里还有 score: { 游戏: 0 到 10 } = Jia Kai 打的分（adminpage.js），写精选的时候一定要带着
   //   featured = { list: [精选，照顺序], order: [全部游戏的顺序], hero: '大卡的游戏' | '' = 不要大卡 }   ← order / hero 是这次加的，没有就是照默认
   // 以后新加的游戏不在 order 里：这一版新的（fresh 3）排最前面、自动进精选；其它排最后。order 里已经没有的游戏直接跳过。
   // 前缀：函数 / 变量 ae…，画面 .ae… / #ae…
-  let aeP = null, aeNoClick = 0, aeTouchAt = 0, aeRaf = 0, aeSig = '', aeJobs = 0, aeDirty = {}, aeQ = Promise.resolve(), aeCfgSeen = 0, aeChecked = 0, aeHero0 = null, aeFS = new Set(), aeWas = 0;
+  let aeP = null, aeNoClick = 0, aeTouchAt = 0, aeRaf = 0, aeSig = '', aeJobs = 0, aeDirty = {}, aeQ = Promise.resolve(), aeCfgSeen = 0, aeChecked = 0, aeTl = 0, aeHero0 = null, aeFS = new Set(), aeWas = 0;
   try { aeWas = store.get('pg.aeAdm', 0) ? 1 : 0; } catch {}
   const aeCan = () => !!(sb && admin.ok && !OFF); // 离线不能改（改了也存不到大家那里）
   const aeOn = () => !!(ui.ae && aeCan() && S && S.phase !== 'play');
@@ -30,9 +31,9 @@
     for (const r of rows) {
       const v = (r && r.v) || {};
       if (r && r.k === 'hidden') admin.hidden = aeStrs(v.list) || [];
-      if (r && r.k === 'featured') { const o = aeStrs(v.order); admin.feat = aeStrs(v.list); admin.order = o && o.length ? o : null; admin.hero = typeof v.hero === 'string' ? v.hero : null; }
+      if (r && r.k === 'featured') { const o = aeStrs(v.order); admin.feat = aeStrs(v.list); admin.order = o && o.length ? o : null; admin.hero = typeof v.hero === 'string' ? v.hero : null; admin.score = asScores(v.score); }
     }
-    aeHeroFix();
+    aeHeroFix(); asAll(); asHead();
     const sig = aeSigNow();
     if (sig !== aeSig) { aeSig = sig; if (S && S.phase !== 'play') render(); } // 别人改了排版：大厅马上跟着变
   }
@@ -65,21 +66,24 @@
   const aeList = (order, fs) => order.filter(k => fs.has(k));
 
   // 先改画面，再排队存进 Supabase（一个一个存，不会后发先到）
-  function aeCommit(p) {
+  // quiet = 从「超级管理」那一页改的：不重画房间，没存到由那一页自己讲
+  const aeSet = (key, val) => { let t = 0; const c = window.AbortController ? new AbortController() : null, q = sb.rpc('party_admin_set', { pw: admin.pw, key, val }), r = c && q.abortSignal ? q.abortSignal(c.signal) : q; return Promise.race([Promise.resolve(r).then(x => x.data === true), new Promise(y => { t = setTimeout(() => { if (c) c.abort(); y(false); }, 15000); })]).finally(() => clearTimeout(t)); }; // 网络卡住 15 秒当没存到，后面的才不会一直等
+  function aeCommit(p, quiet) {
     if (!aeCan()) return Promise.resolve(false);
-    if ('hidden' in p) { admin.hidden = p.hidden; aeDirty.h = 1; }
-    for (const k of ['feat', 'order', 'hero']) if (k in p) { admin[k] = p[k]; aeDirty.f = 1; }
-    aeHeroFix(); aeSig = aeSigNow(); render(true);
+    if ('hidden' in p) { admin.hidden = p.hidden; aeDirty.h = aeTl = 1; }
+    for (const k of ['feat', 'order', 'hero']) if (k in p) { admin[k] = p[k]; aeDirty.f = aeTl = 1; }
+    if ('score' in p) { admin.score = p.score; aeDirty.f = 1; } // 分数别人看不到：不用叫房间里的人重读
+    aeHeroFix(); aeSig = aeSigNow(); if (!quiet) render(true);
     aeJobs++;
     return (aeQ = aeQ.then(async () => {
       const d = aeDirty; aeDirty = {}; let ok = true;
       try {
-        if (d.h) ok = (await sb.rpc('party_admin_set', { pw: admin.pw, key: 'hidden', val: { list: admin.hidden } })).data === true && ok;
-        if (d.f) { const val = { list: admin.feat }; if (admin.order) val.order = admin.order; if (admin.hero != null) val.hero = admin.hero; ok = (await sb.rpc('party_admin_set', { pw: admin.pw, key: 'featured', val })).data === true && ok; }
+        if (d.h) ok = (await aeSet('hidden', { list: admin.hidden })) && ok;
+        if (d.f) { const val = { list: admin.feat }; if (admin.order) val.order = admin.order; if (admin.hero != null) val.hero = admin.hero; if (admin.score && Object.keys(admin.score).length) val.score = admin.score; ok = (await aeSet('featured', val)) && ok; }
       } catch { ok = false; }
       aeJobs--;
-      if (!ok) { fx.toast('没有存成功（密码可能改了，或者没网）'); sfx.err(); if (!aeJobs) adminLoadCfg(); return false; }
-      if (!aeJobs) { aeTell(); aeCheck(); }
+      if (!ok) { if (!quiet) { fx.toast('没有存成功（密码可能改了，或者没网）'); sfx.err(); } if (!aeJobs) adminLoadCfg(); return false; }
+      if (!aeJobs) { if (aeTl) { aeTl = 0; if (!quiet || !S || S.phase !== 'play') aeTell(); } aeCheck(); } // 正在玩：不动房间，他们一分钟内自己会重读
       return true;
     }));
   }
