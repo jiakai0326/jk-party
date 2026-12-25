@@ -1,0 +1,9 @@
+# Release test list for test/run_all.js.   spec  seconds-when-the-PC-is-quiet  [pc]  [badok=prefix,prefix]
+# pc = has to run on the real PC (measures real time, the weight of 3D drawing, or a lost graphics context); `--skip pc` leaves those out (cloud run).
+# opt = the file is not in every branch (new game still on its own branch): missing -> printed as ABSENT, not run.
+# badok = BAD entries that are known and allowed (avalon and wolf need more players than t_all has).
+t_all@5 70
+t_all@4 70
+t_all@3 70
+t_all@2 70
+t_all@1 70
