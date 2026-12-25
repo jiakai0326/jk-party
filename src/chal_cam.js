@@ -14,7 +14,7 @@
     const secs = () => Math.max(1, Math.ceil(lastS));
     const finish = () => { if (ended) return; ended = true; const n = P.n, s = secs(); close(); o.end(n, s, n + ' 下'); };
     root.innerHTML = `<button class="ch-ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h1 class="gl-h1">手机放旁边，拍侧面</h1>${CH_PIC}
-      <section class="gl ch-card"><ul class="ch-rules"><li><i>📱</i><span>靠着墙或水瓶，离你 <b>两米</b>左右</span></li><li><i>👤</i><span>从头到脚都在画面里</span></li><li><i>💪</i><span>下去要<b>弯到底</b>，上来要<b>伸直</b>，才算一下</span></li><li><i>🔒</i><span>影片不会离开你的手机，也不会录。只存几下、几点、做多久。</span></li></ul></section><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="gl-btn ye ch-w" id="chCgo">开镜头</button></div>`;
+      <section class="gl ch-card"><ul class="ch-rules"><li><i>📱</i><span>靠着墙或水瓶，离你 <b>两米</b>左右</span></li><li><i>🧍</i><span>从头到脚都在画面里</span></li><li><i>💪</i><span>下去要<b>弯到底</b>，上来要<b>伸直</b>，才算一下</span></li><li><i>🔒</i><span>影片不会离开你的手机，也不会录。只存几下、几点、做多久。</span></li></ul></section><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="gl-btn ye ch-w" id="chCgo">开镜头</button></div>`;
     Q('#chX').onclick = finish;
     Q('#chCgo').onclick = e => chBusy(e.currentTarget, async () => { sfx.unlock(); Q('#chCe').textContent = ''; const er = await o.begin(); if (!alive) return; if (er) { Q('#chCe').textContent = er; sfx.err(); return; } t0 = performance.now(); if (!(await open(face))) return; live(); });
     async function open(f) { opening = true; try { return await open1(f); } finally { opening = false; } }
