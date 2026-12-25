@@ -331,8 +331,11 @@
   }
   function katMyFinish(c) {
     const ms = c.fin, G = katG(); sfx.win(); fx.vib(60); kat.in.l = kat.in.r = kat.in.d = 0;
-    if (!G) return; const seed = G.seed;
-    katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = g.fin || {}; if (g.fin[me.id]) return false; g.fin[me.id] = ms; });
+    if (G) katFinSave(G, ms);
+  }
+  function katFinSave(G, ms) { // 冲线那一下刚好断网：存不进去就每 3 秒再试
+    const seed = G.seed, k0 = kat, end = () => { k0.finAt = performance.now(); }; kat.finAt = 1e15;
+    katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = g.fin || {}; if (g.fin[me.id]) return false; g.fin[me.id] = ms; }).then(end, end);
   }
   // ── 名次：跑完的照时间，没跑完的照跑了多远 ──
   function katRank(G) {
@@ -397,13 +400,13 @@
   }
   // ── 网络：位置 ──
   const katFl = c => (c.dr ? 1 : 0) | (c.bo > 0 ? 2 : 0) | (c.sp > 0 ? 4 : 0) | (c.sh > 0 ? 8 : 0) | (c.sn > 0 ? 16 : 0) | (c.fin ? 32 : 0) | (c.sl > 0 ? 64 : 0);
-  const katMsg = c => ({ t: 'katm', id: c.id, x: katNum(c.x, 2), z: katNum(c.z, 2), h: katNum(c.h, 3), a: katNum(c.va, 3), v: katNum(c.v, 1), y: katNum(c.y, 1), s: katNum(c.st, 1), p: katNum(c.tot, 2), f: katFl(c), d: c.dr ? c.dd : 0, g: kat.seed, e: katNum(katEl({ seed: kat.seed }), 1) });
+  const katMsg = c => ({ t: 'katm', id: c.id, x: katNum(c.x, 2), z: katNum(c.z, 2), h: katNum(c.h, 3), a: katNum(c.va, 3), v: katNum(c.v, 1), y: katNum(c.y, 1), s: katNum(c.st, 1), p: katNum(c.tot, 2), f: katFl(c), d: c.dr ? c.dd : 0, g: kat.seed, e: katNum(katEl({ seed: kat.seed }), 1), n: c.fin || 0 });
   function katNet(m) { // 别人的车：记下在哪、往哪、多快；画的时候照速度往前推
     const G = katG(), now = performance.now(); let p = kat.pos[m.id];
     if (G && m.g === G.seed && m.e - katEl(G) > 6) kat.tOff += m.e - katEl(G); // 半路进来 / 手机睡着过：比赛的时间跟大家一样（慢几秒开始的不动）
     if (!p) p = kat.pos[m.id] = { id: m.id, x: m.x, z: m.z, h: m.h, va: m.a, v: m.v, y: 0, st: 0, tot: m.p, slot: G ? Math.max(0, G.ids.indexOf(m.id)) : 0, tx: null, spA: 0 };
     if (p.tx == null || Math.hypot(m.x - p.x, m.z - p.z) > 30) { p.x = m.x; p.z = m.z; p.h = m.h; }
-    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? p.fin || 1 : 0, sl: m.f & 64 ? 1 : 0 });
+    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? m.n || p.fin || 1e12 : 0, sl: m.f & 64 ? 1 : 0 });
   }
   function katSmooth(dt, now) {
     for (const p of Object.values(kat.pos)) {
@@ -457,7 +460,7 @@
   // ── 重新整理 / 离开再回来：每秒记一次，回来接着跑（时间也接着走，不然会算成比别人快）──
   function katKeep(G, now, el) {
     if (now - (kat.kept || 0) < 1000 || G.ph !== 'play' || !kat.me || katLocal(G)) return; kat.kept = now;
-    const c = o => { const q = { ...o }; delete q.seen; return q; }, b = {}; if (role === 'host') for (const id in kat.bots) b[id] = c(kat.bots[id]);
+    const c = o => { const q = { ...o }; delete q.seen; delete q.sent; return q; }, b = {}; if (role === 'host') for (const id in kat.bots) b[id] = c(kat.bots[id]);
     try { sessionStorage.setItem('katMe', JSON.stringify({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b })); } catch {}
   }
   function katBack(g) {
@@ -490,7 +493,7 @@
     const all = { ...fin, ...add }, hum = G.ids.filter(id => !isBot(id)), ts = Object.values(all), first = ts.length ? Math.min(...ts) : 0;
     const over = (hum.length ? hum.every(id => all[id]) : G.ids.every(id => all[id])) || (first && el * 1000 > first + KAT.END_AFTER * 1000) || el > KAT.MAXT;
     if (!over && !Object.keys(add).length) return;
-    const prog = {}; if (over) for (const id of G.ids) if (!all[id]) { const c = katOf(id); prog[id] = c ? c.tot : -99; }
+    const prog = {}; if (over) for (const id of G.ids) if (!all[id]) { const c = katOf(id); if (c && c.fin && c.fin < 1e9) { add[id] = c.fin; continue; } prog[id] = c ? c.tot : -99; }
     const seed = G.seed, full = kat.laps * kat.T.N; kat.saving = 1;
     const done = () => { if (kat) kat.saving = 0; };
     katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = { ...(g.fin || {}), ...add }; if (over) katOver(st, prog, full); }).then(done, done);
@@ -514,6 +517,7 @@
     if (run && fx.once('katgo:' + G.seed)) sfx.go();
     katBotsEnsure(G); kat.over = G.ph === 'over'; katKeep(G, now, el);
     if (me_ && (G.fin || {})[me.id] && !me_.fin) me_.fin = G.fin[me.id];
+    if (me_ && me_.fin && G.ph === 'play' && !(G.fin || {})[me.id] && now - (kat.finAt || 0) > 3000 && navigator.onLine !== false) katFinSave(G, me_.fin);
     kat.shake = Math.max(0, kat.shake - dt); kat.hurt = Math.max(0, kat.hurt - dt);
     if (run || G.ph === 'over') {
       const n = kat.rk.length;
