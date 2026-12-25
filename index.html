@@ -2780,32 +2780,63 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   // ═════════ 音效（全部现场合成，不用下载）═════════
   const sfx = (() => {
     let ctx = null, master = null, nbuf = null, muted = store.get('pg.mute', false);
+    let bad = false, stale = false, chk = 0, okAt = 0, madeAt = 0, tapAt = -1e9, seenT = -1, seenAt = 0, hush = null; // bad = 上次碰画面之后去看，声音没有真的在走
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function ac() {
       if (!ctx) {
-        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } catch { return null; }
+        try {
+          ctx = new (window.AudioContext || window.webkitAudioContext)(); madeAt = performance.now(); master = ctx.createGain(); master.gain.value = 1;
+          const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12; // 电话喇叭小：整体大声一点，太大的压住不破音
+          master.connect(lim); lim.connect(ctx.destination);
+        } catch { ctx = null; return null; }
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {}); // iPhone：suspended / interrupted 都要叫醒
       return ctx;
     }
+    // 还没叫醒的时候不要一直排队，不然醒来那一下全部一起响
+    function live() { const c = ac(); return c && (c.state === 'running' || performance.now() - tapAt < 1500) ? c : null; }
+    // iPhone 锁屏、切出去、开关麦之后，会说自己在跑（running）可是时间不动，整场没声音，叫也叫不醒：只能换一个新的
+    function renew() { const o = ctx; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} } }
+    function check() {
+      const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return;
+      chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running'; if (!bad) okAt = performance.now(); }, 450);
+    }
+    // iPhone 旧版没有 audioSession：静音键开着会把游戏声音关掉。放一段没声音的音乐，手机就当它是「播放」
+    function hushOn() {
+      if (!IOS || navigator.audioSession) return;
+      if (window.__jkRec || muted || document.hidden) { if (hush && !hush.paused) hush.pause(); return; }
+      if (!hush) {
+        const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o, x) => { for (let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
+        s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+        hush = document.createElement('audio'); hush.setAttribute('playsinline', ''); hush.setAttribute('x-webkit-airplay', 'deny'); hush.loop = true; hush.src = 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b));
+      }
+      if (hush.paused) { try { hush.play().catch(() => {}); } catch {} }
+    }
     // iPhone 解锁：在手指碰的那一刻放一个没声音的音，之后才可以出声；也叫系统当它是「播放」，静音键开着也有声音
     let unlocked = false;
-    function unlock() {
+    function unlock(e) {
       // 开麦时（window.__jkRec）不能是 playback：iPhone 会报 InvalidStateError「AudioSession category is not compatible with audio capture」
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
+      if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); return; }
+      const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive); // iPhone 只认放开手指那一下
+      if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 900) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
+      if (real && ctx && (bad || stale) && performance.now() - madeAt > 1200) renew();
+      tapAt = performance.now(); if (e) hushOn();
       const c = ac(); if (!c) return;
       if (!unlocked || c.state !== 'running') {
         try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); unlocked = c.state === 'running'; } catch {}
       }
+      if (e) check();
     }
     function tone(f, d, { type = 'sine', v = 0.15, at = 0, to = 0, a = 0.006 } = {}) {
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = live(); if (!c) return;
       const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.03);
     }
     function noise(d, { v = 0.2, at = 0, f = 2000, q = 1, type = 'bandpass', to = 0 } = {}) {
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = live(); if (!c) return;
       if (!nbuf) { nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = nbuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
       const t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
       s.buffer = nbuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d);
@@ -2815,6 +2846,13 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     const R = n => Math.random() * n;
     return {
       unlock,
+      stale() { stale = true; }, // 开 / 关麦换了声音模式：下一次碰画面就换新的
+      bus() { if (muted) return null; const c = live(); return c && { c, out: master }; }, // 有自己声音的游戏也走这一条，才会一起解锁、一起修
+      get ctx() { return ctx; },
+      fix() { // 菜单「没有声音？」：换新的、放一段大声的，再看它有没有真的在走
+        muted = false; store.set('pg.mute', false); renew(); unlock({ type: 'click' }); this.big(); noise(0.25, { f: 1800, v: 0.5, at: 0.7 });
+        return new Promise(r => setTimeout(() => { const c = ctx, t0 = c ? c.currentTime : 0; setTimeout(() => r({ ok: !!c && c === ctx && c.state === 'running' && c.currentTime > t0, st: c ? c.state : '没有', as: navigator.audioSession ? navigator.audioSession.type : '旧版' }), 300); }, 700));
+      },
       card(at = 0) { noise(0.09, { v: 0.28, f: 3400, q: 0.7, to: 1300, at }); },
       flip(at = 0) { noise(0.045, { v: 0.22, f: 5000, at }); tone(950, 0.04, { v: 0.05, type: 'triangle', at }); },
       chip(at = 0) { tone(2300 + R(600), 0.08, { v: 0.1, type: 'triangle', at }); tone(3500 + R(700), 0.05, { v: 0.06, at: at + 0.014 }); },
@@ -2838,7 +2876,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       // 🪝 勾勾乐每一下的声音（v = 多大声：自己的 1，旁边别人的小声）：短、干净，跟画面同一格出
       gThrow(v = 1) { noise(0.11, { f: 900, to: 3400, v: 0.13 * v, q: 0.7 }); tone(560, 0.07, { to: 240, v: 0.07 * v, type: 'triangle' }); }, // 甩出去
       gCatch(v = 1) { tone(1650, 0.045, { type: 'triangle', v: 0.16 * v, a: 0.002 }); noise(0.04, { f: 3800, v: 0.14 * v, q: 0.8 }); tone(170, 0.15, { to: 62, v: 0.34 * v }); tone(300, 0.1, { to: 640, v: 0.08 * v, type: 'triangle', at: 0.04 }); }, // 扣住：金属一声 + 闷的一下 + 绳子绷紧
-      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
+      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); tone(big ? 420 : 520, 0.06, { to: 210, v: 0.13 * v, type: 'triangle' }); /* 电话喇叭放不出低音：加一点中音 */ noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
       gLand(v = 1) { tone(110, 0.09, { to: 55, v: 0.16 * v }); noise(0.05, { f: 420, type: 'lowpass', v: 0.12 * v }); }, // 被拉到面前停住
       clack(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(2000 + R(400), 0.03, { type: 'triangle', v: 0.04 + 0.16 * v, a: 0.002 }); noise(0.022, { f: 4200, v: 0.03 + 0.2 * v, q: 0.8 }); }, // 🎱 球碰球
       cush(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(150, 0.09, { to: 70, v: 0.04 + 0.16 * v }); noise(0.05, { f: 520, type: 'lowpass', v: 0.03 + 0.1 * v }); }, // 🎱 吃库
@@ -2850,8 +2888,8 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       get muted() { return muted; },
     };
   })();
-  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => sfx.unlock(), { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sfx.unlock(); });
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, e => sfx.unlock(e), { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { sfx.unlock(); });
 
   // ═════════ 动画小工具 ═════════
   const fx = (() => {
@@ -20336,11 +20374,10 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     return { why: 'low', d: a.d };
   }
   const zpPairs = G => { const ids = G.ids.filter(id => (G.col || {})[id]), out = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const d = zpDist(G.col[ids[i]], G.col[ids[j]]); if (d < ZP.CLOSE) out.push([ids[i], ids[j], d]); } return out; };
-  // ── 声音（自己的 AudioContext；静音键跟着 sfx）──
-  let zpAC = null, zpNB = null;
+  // ── 声音（跟大家同一条 sfx.bus）──
+  let zpNB = null;
   function zpSnd(k) {
-    if (sfx.muted) return; try { if (!zpAC) zpAC = new (window.AudioContext || window.webkitAudioContext)(); if (zpAC.state !== 'running') zpAC.resume().catch(() => {}); } catch { return; }
-    const c = zpAC, t = c.currentTime, out = c.createGain(); out.gain.value = 0.7; out.connect(c.destination);
+    const B0 = sfx.bus(); if (!B0) return; const c = B0.c, t = c.currentTime, out = c.createGain(); out.gain.value = 0.7; out.connect(B0.out);
     const nz = (d, f, v, at = 0, type = 'lowpass', to = 0) => { if (!zpNB) { zpNB = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = zpNB.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; } const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = zpNB; fl.type = type; fl.frequency.setValueAtTime(f, t + at); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); s.connect(fl); fl.connect(g); g.connect(out); s.start(t + at, Math.random() * 0.4); s.stop(t + at + d + 0.02); };
     const tn = (f, d, v, at = 0, type = 'sine', to = 0) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + d + 0.02); };
     if (k === 'shot') { nz(0.05, 9000, 0.9, 0, 'highpass'); nz(0.32, 2400, 1.1, 0, 'lowpass', 180); tn(150, 0.22, 0.9, 0, 'sine', 38); nz(0.5, 700, 0.18, 0.06, 'bandpass', 200); }
@@ -26877,9 +26914,8 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const shuffleSeed = (a, s) => { const r = rng32(s ^ 77); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 
   // ───── 声音：照位置决定左右和大小声（躲的人出声，抓的人听得出在哪一边）─────
-  let hidAC = null; // 自己的 AudioContext；静音键跟着 sfx
   function hidSnd(k, x, z) {
-    const h = hid; if (!h || h.mute || sfx.muted) return; try { if (!hidAC) hidAC = new (window.AudioContext || window.webkitAudioContext)(); if (hidAC.state !== 'running') hidAC.resume().catch(() => {}); } catch { return; } const o = { m: hidAC.destination }, c = hidAC, b = h.me, dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), v = 1 / (1 + d / 6), t = c.currentTime, g = c.createGain(); g.gain.value = v;
+    const h = hid; if (!h || h.mute || sfx.muted) return; const B0 = sfx.bus(); if (!B0) return; const o = { m: B0.out }, c = B0.c, b = h.me, dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), v = 1 / (1 + d / 6), t = c.currentTime, g = c.createGain(); g.gain.value = v;
     if (c.createStereoPanner) { const p = c.createStereoPanner(), r = -dx * Math.cos(h.yaw) + dz * Math.sin(h.yaw); p.pan.value = d > 0.6 ? clamp(r / d, -1, 1) * 0.85 : 0; g.connect(p); p.connect(o.m); } else g.connect(o.m);
     const T = (f, to, at, len, vol, type, vib) => { const q = c.createOscillator(), a = c.createGain(); q.type = type || 'sine'; q.frequency.setValueAtTime(f, t + at); if (to) q.frequency.exponentialRampToValueAtTime(to, t + at + len); if (vib) { const l = c.createOscillator(), m = c.createGain(); l.frequency.value = vib; m.gain.value = f * 0.12; l.connect(m); m.connect(q.frequency); l.start(t + at); l.stop(t + at + len); } a.gain.setValueAtTime(0.0001, t + at); a.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); a.gain.setValueAtTime(vol, t + at + len * 0.55); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len); q.connect(a); a.connect(g); q.start(t + at); q.stop(t + at + len + 0.02); };
     const N = (at, len, vol, f, to, type) => { const n = Math.floor(c.sampleRate * len), B = c.createBuffer(1, n, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < n; i++) D[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); s.buffer = B; l.type = type || 'bandpass'; l.frequency.setValueAtTime(f, t + at); if (to) l.frequency.exponentialRampToValueAtTime(to, t + at + len); a.gain.setValueAtTime(vol, t + at); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len); s.connect(l); l.connect(a); a.connect(g); s.start(t + at); };
@@ -27617,8 +27653,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     else fx.toast(`🎤 开着 · ${h.ok.length}/${all.length} 个人听得到你` + (h.relay ? '（有人经服务器）' : '') + '。' + h.no.slice(0, 2).map(([id, w]) => pname(id) + ' ' + w).join('、'), 6000);
   }
   function micRec(on) { // iPhone：开麦要「可以录音」的声音模式；关了换回「只播放」（静音键开着也有游戏声音）
-    window.__jkRec = on;
+    const was = !!window.__jkRec; window.__jkRec = on;
     try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'playback'; } catch {}
+    if (micIOS() && was !== !!on) sfx.stale(); // 游戏音效那一条也会跟着变没声音
   }
   async function micGet(plain) { // plain = 什么都不挑，给麦就好（有些手机不肯照要求给）
     const opt = plain ? { audio: true, video: false } : { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
@@ -28274,6 +28311,8 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.52.0', d: '2026-12-25', t: ['🏆 今晚排行修好了：离开房间的人不会再变成一排「?」'] },
+    { v: '0.51.0', d: '2026-12-25', t: ['🔊 iPhone 没有声音修了：锁屏、切出去、开关麦之后，碰一两下画面声音就回来', '👻 躲猫猫和真人枪战在 iPhone 上也有声音了', '🔈 菜单多了「没有声音？点这里修」'] },
     { v: '0.50.0', d: '2026-12-25', t: ['🥊 街头格斗换新画面：用你自己的人物，在老街开打'] },
     { v: '0.49.0', d: '2026-12-25', t: ['🙈 躲猫猫画得更省力，手机没那么累，样子不变'] },
     { v: '0.48.0', d: '2026-12-25', t: ['📱 有人锁屏或断线，手忙脚乱、接龙密码、找搭档、盲人司机、扫雷指挥、火箭升空可以继续玩', '📶 网络不好，进房间会自动再试几次', '🎱 台球没人动的时候更省电'] },
@@ -28291,7 +28330,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.50.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.52.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -28494,7 +28533,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function menuHTML(V, inGame, G) {
     const isHost = role === 'host';
     const chips = V.players.slice().sort((a, b) => b.chips - a.chips);
-    const night = Object.entries(V.night || {}).sort((a, b) => b[1] - a[1]);
+    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]); // 离开房间的人没有名字可以写：不列（以前是一排「?」）
     return `<div class="sheetbg" id="menuBg"><div class="sheet" id="menuBox">
       <div class="sh-h"><b>房间 ${esc(V.code)}</b><button class="ib" id="menuX">×</button></div>
       ${inGame && G.chips ? `<div class="lbl">筹码</div>${chips.map((p, i) => `<div class="line"><span>${i + 1}. ${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`).join('')}` : ''}
@@ -28502,6 +28541,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       <div class="mlist">
         ${admin.ok ? `<button id="mAdmin">⚙️ 超级管理（只有你看到）</button>` : ''}
         <button id="mSound">${sfx.muted ? '🔇 音效关着，点一下打开' : '🔊 音效开着，点一下关掉'}</button>
+        <button id="mFixSnd">🔈 没有声音？点这里修</button>
         ${isHost && inGame ? `<button id="mLobby">🏠 回大厅换游戏</button>` : ''}
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
@@ -28658,6 +28698,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       catch { fx.toast('把手机横过来就可以（iPhone 要先关掉「竖屏锁定」）'); } });
     $$('[data-emo]').forEach(b => (b.onclick = () => sendEmoji(b.dataset.emo)));
     on('mSound', () => { sfx.toggle(); render('ov'); });
+    on('mFixSnd', () => { sfx.fix().then(r => { fx.toast(r.ok ? '🔈 刚才放了一段声音。还是听不到：把音量键按大、看有没有连着蓝牙耳机' : `❌ 手机没有放出声音（${r.st} · ${r.as}）。截图这个发给 Claude`, 7000); render('ov'); }); });
     on('mLobby', () => { ui.menu = false; lobby.toLobby(); });
     on('mBoard', () => { ui.menu = false; boardPage(); }); on('mStats', () => { ui.menu = false; statsPage(); });
     $$('[data-gh2]').forEach(b => (b.onclick = () => { if (confirm('让 ' + pname(b.dataset.gh2) + ' 当房主？')) { ui.menu = false; lobby.giveHost(b.dataset.gh2); } }));

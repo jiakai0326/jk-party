@@ -1,0 +1,21 @@
+
+/* ───── 玻璃（白天）：大厅、游戏、房间、挑战、我。游戏里面还是原本的深色（第 4 步才改） ─────
+   开关：body.glass（app.js uiGlass）。黑夜模式过后做：只要在 body.glass[data-night] 换下面这一段颜色，不要在别处写死颜色。
+   省电规矩：玻璃 = 半透明渐变 + 上缘亮线，后面的底是平滑渐变，不用 backdrop-filter 看起来一样。只有 .gl-nav 可以真的模糊。 */
+body.glass{--g-ink:#0f1c36;--g-mu:#3d4c69;--g-ln:rgba(15,40,90,.13);--g-pr:#1f55ee;--g-pr2:#5f86f8;--g-on:#fff;--g-ye:#ffcf3d;--g-yi:#2b2100;--g-ok:#0b7f4f;--g-dn:#c23526;
+--g-card:rgba(255,255,255,.56);--g-hi:rgba(255,255,255,.95);--g-hi2:rgba(255,255,255,.72);--g-edge:rgba(255,255,255,.45);--g-soft:rgba(255,255,255,.75);--g-solid:#eef6ff;--g-sh:rgba(20,60,120,.16);
+--g-sky1:#5fb0ff;--g-sky2:#d5efff;--g-sun:#fff3c4;--g-far:#a9d3f7;--g-tower:#fff;--g-line:#bcd9f3;--g-grass:#7ed08a;--g-tree:#49b26a;--g-tree2:#69c57e;--g-plaza:#f4e3c2;--g-plaza2:#fff6e2;
+/* 旧画面用的名字：换成白天的颜色，旧的设定 / 菜单 / 排行榜就跟着变 */
+--bg:#cfe6fb;--panel:rgba(255,255,255,.6);--panel2:rgba(255,255,255,.82);--line:rgba(15,40,90,.14);--hair:rgba(15,40,90,.1);--hair2:rgba(15,40,90,.2);--ink:var(--g-ink);--mute:var(--g-mu);--dim:#5a6884;--gold:var(--g-pr);--gold2:#1a47c8;--gold3:#9db8f5;--goldbg:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);--up:var(--g-ok);--dn:var(--g-dn);--ivory:#fff;
+--fd:var(--fb);color:var(--g-ink);background:#cfe6fb;background-image:none}
+body.glass::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#7cbfff 0,#c9e6ff 34%,#dcf1ea 62%,#bcdcfb 100%)}
+.gl{background:linear-gradient(155deg,var(--g-hi2),var(--g-card) 46%);border-radius:22px;box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-edge),0 10px 26px var(--g-sh);color:var(--g-ink)}
+.gl-btn{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on);border:0;border-radius:18px;min-height:52px;padding:0 20px;font:800 17px/1.2 var(--fb);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px rgba(31,85,238,.3)}
+.gl-btn.sm{min-height:44px;border-radius:99px;font-size:16px;padding:0 18px}
+.gl-btn.ye{background:var(--g-ye);color:var(--g-yi);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.gl-btn.soft{background:linear-gradient(155deg,var(--g-hi2),var(--g-card) 46%);color:var(--g-ink);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-edge),0 6px 16px var(--g-sh)}
+.gl-btn:active{transform:scale(.97)}
+.gl-h1{font:900 28px/1.2 var(--fb);letter-spacing:-.01em;color:var(--g-ink)}
+.gl-h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 9px;font:800 18px/1.3 var(--fb);color:var(--g-ink)}
+.gl-h2 button,.gl-h2 small{font:600 14px/1.3 var(--fb);color:var(--g-mu);background:none;border:0;min-height:32px}
+.gl-mu{color:var(--g-mu);font-size:14px}

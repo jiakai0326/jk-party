@@ -94,8 +94,10 @@
   function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ───────── 首页 ─────────
+  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
   function home(err = '') {
     if (chGate()) return; // 🤝 整个 app 要先登入的开关（chal.js，现在关着）
+    uiGlass(true);
     joinN++; leaveRoom(true);
     app.className = ''; invalidate(); ov.innerHTML = '';
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -742,32 +744,63 @@
   // ═════════ 音效（全部现场合成，不用下载）═════════
   const sfx = (() => {
     let ctx = null, master = null, nbuf = null, muted = store.get('pg.mute', false);
+    let bad = false, stale = false, chk = 0, okAt = 0, madeAt = 0, tapAt = -1e9, seenT = -1, seenAt = 0, hush = null; // bad = 上次碰画面之后去看，声音没有真的在走
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function ac() {
       if (!ctx) {
-        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } catch { return null; }
+        try {
+          ctx = new (window.AudioContext || window.webkitAudioContext)(); madeAt = performance.now(); master = ctx.createGain(); master.gain.value = 1;
+          const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12; // 电话喇叭小：整体大声一点，太大的压住不破音
+          master.connect(lim); lim.connect(ctx.destination);
+        } catch { ctx = null; return null; }
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {}); // iPhone：suspended / interrupted 都要叫醒
       return ctx;
     }
+    // 还没叫醒的时候不要一直排队，不然醒来那一下全部一起响
+    function live() { const c = ac(); return c && (c.state === 'running' || performance.now() - tapAt < 1500) ? c : null; }
+    // iPhone 锁屏、切出去、开关麦之后，会说自己在跑（running）可是时间不动，整场没声音，叫也叫不醒：只能换一个新的
+    function renew() { const o = ctx; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} } }
+    function check() {
+      const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return;
+      chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running'; if (!bad) okAt = performance.now(); }, 450);
+    }
+    // iPhone 旧版没有 audioSession：静音键开着会把游戏声音关掉。放一段没声音的音乐，手机就当它是「播放」
+    function hushOn() {
+      if (!IOS || navigator.audioSession) return;
+      if (window.__jkRec || muted || document.hidden) { if (hush && !hush.paused) hush.pause(); return; }
+      if (!hush) {
+        const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o, x) => { for (let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
+        s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+        hush = document.createElement('audio'); hush.setAttribute('playsinline', ''); hush.setAttribute('x-webkit-airplay', 'deny'); hush.loop = true; hush.src = 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b));
+      }
+      if (hush.paused) { try { hush.play().catch(() => {}); } catch {} }
+    }
     // iPhone 解锁：在手指碰的那一刻放一个没声音的音，之后才可以出声；也叫系统当它是「播放」，静音键开着也有声音
     let unlocked = false;
-    function unlock() {
+    function unlock(e) {
       // 开麦时（window.__jkRec）不能是 playback：iPhone 会报 InvalidStateError「AudioSession category is not compatible with audio capture」
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
+      if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); return; }
+      const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive); // iPhone 只认放开手指那一下
+      if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 900) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
+      if (real && ctx && (bad || stale) && performance.now() - madeAt > 1200) renew();
+      tapAt = performance.now(); if (e) hushOn();
       const c = ac(); if (!c) return;
       if (!unlocked || c.state !== 'running') {
         try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); unlocked = c.state === 'running'; } catch {}
       }
+      if (e) check();
     }
     function tone(f, d, { type = 'sine', v = 0.15, at = 0, to = 0, a = 0.006 } = {}) {
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = live(); if (!c) return;
       const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.03);
     }
     function noise(d, { v = 0.2, at = 0, f = 2000, q = 1, type = 'bandpass', to = 0 } = {}) {
-      if (muted) return; const c = ac(); if (!c) return;
+      if (muted) return; const c = live(); if (!c) return;
       if (!nbuf) { nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = nbuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
       const t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
       s.buffer = nbuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d);
@@ -777,6 +810,13 @@
     const R = n => Math.random() * n;
     return {
       unlock,
+      stale() { stale = true; }, // 开 / 关麦换了声音模式：下一次碰画面就换新的
+      bus() { if (muted) return null; const c = live(); return c && { c, out: master }; }, // 有自己声音的游戏也走这一条，才会一起解锁、一起修
+      get ctx() { return ctx; },
+      fix() { // 菜单「没有声音？」：换新的、放一段大声的，再看它有没有真的在走
+        muted = false; store.set('pg.mute', false); renew(); unlock({ type: 'click' }); this.big(); noise(0.25, { f: 1800, v: 0.5, at: 0.7 });
+        return new Promise(r => setTimeout(() => { const c = ctx, t0 = c ? c.currentTime : 0; setTimeout(() => r({ ok: !!c && c === ctx && c.state === 'running' && c.currentTime > t0, st: c ? c.state : '没有', as: navigator.audioSession ? navigator.audioSession.type : '旧版' }), 300); }, 700));
+      },
       card(at = 0) { noise(0.09, { v: 0.28, f: 3400, q: 0.7, to: 1300, at }); },
       flip(at = 0) { noise(0.045, { v: 0.22, f: 5000, at }); tone(950, 0.04, { v: 0.05, type: 'triangle', at }); },
       chip(at = 0) { tone(2300 + R(600), 0.08, { v: 0.1, type: 'triangle', at }); tone(3500 + R(700), 0.05, { v: 0.06, at: at + 0.014 }); },
@@ -800,7 +840,7 @@
       // 🪝 勾勾乐每一下的声音（v = 多大声：自己的 1，旁边别人的小声）：短、干净，跟画面同一格出
       gThrow(v = 1) { noise(0.11, { f: 900, to: 3400, v: 0.13 * v, q: 0.7 }); tone(560, 0.07, { to: 240, v: 0.07 * v, type: 'triangle' }); }, // 甩出去
       gCatch(v = 1) { tone(1650, 0.045, { type: 'triangle', v: 0.16 * v, a: 0.002 }); noise(0.04, { f: 3800, v: 0.14 * v, q: 0.8 }); tone(170, 0.15, { to: 62, v: 0.34 * v }); tone(300, 0.1, { to: 640, v: 0.08 * v, type: 'triangle', at: 0.04 }); }, // 扣住：金属一声 + 闷的一下 + 绳子绷紧
-      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
+      gPunch(v = 1, big = 0) { tone(big ? 130 : 165, 0.13, { to: 50, v: 0.34 * v }); tone(big ? 420 : 520, 0.06, { to: 210, v: 0.13 * v, type: 'triangle' }); /* 电话喇叭放不出低音：加一点中音 */ noise(0.055, { f: big ? 700 : 950, type: 'lowpass', v: 0.3 * v }); if (big) noise(0.035, { f: 3200, v: 0.16 * v, q: 0.7 }); }, // 打中（big = 连招）
       gLand(v = 1) { tone(110, 0.09, { to: 55, v: 0.16 * v }); noise(0.05, { f: 420, type: 'lowpass', v: 0.12 * v }); }, // 被拉到面前停住
       clack(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(2000 + R(400), 0.03, { type: 'triangle', v: 0.04 + 0.16 * v, a: 0.002 }); noise(0.022, { f: 4200, v: 0.03 + 0.2 * v, q: 0.8 }); }, // 🎱 球碰球
       cush(v = 1) { v = Math.max(0.05, Math.min(1, v)); tone(150, 0.09, { to: 70, v: 0.04 + 0.16 * v }); noise(0.05, { f: 520, type: 'lowpass', v: 0.03 + 0.1 * v }); }, // 🎱 吃库
@@ -812,8 +852,8 @@
       get muted() { return muted; },
     };
   })();
-  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => sfx.unlock(), { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sfx.unlock(); });
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, e => sfx.unlock(e), { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { sfx.unlock(); });
 
   // ═════════ 动画小工具 ═════════
   const fx = (() => {
@@ -8984,7 +9024,7 @@
   function menuHTML(V, inGame, G) {
     const isHost = role === 'host';
     const chips = V.players.slice().sort((a, b) => b.chips - a.chips);
-    const night = Object.entries(V.night || {}).sort((a, b) => b[1] - a[1]);
+    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]); // 离开房间的人没有名字可以写：不列（以前是一排「?」）
     return `<div class="sheetbg" id="menuBg"><div class="sheet" id="menuBox">
       <div class="sh-h"><b>房间 ${esc(V.code)}</b><button class="ib" id="menuX">×</button></div>
       ${inGame && G.chips ? `<div class="lbl">筹码</div>${chips.map((p, i) => `<div class="line"><span>${i + 1}. ${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`).join('')}` : ''}
@@ -8992,6 +9032,7 @@
       <div class="mlist">
         ${admin.ok ? `<button id="mAdmin">⚙️ 超级管理（只有你看到）</button>` : ''}
         <button id="mSound">${sfx.muted ? '🔇 音效关着，点一下打开' : '🔊 音效开着，点一下关掉'}</button>
+        <button id="mFixSnd">🔈 没有声音？点这里修</button>
         ${isHost && inGame ? `<button id="mLobby">🏠 回大厅换游戏</button>` : ''}
         <button id="mStats">📊 每个人的数据表</button>
         <button id="mBoard">🏆 排行榜和战绩</button>
@@ -9080,6 +9121,7 @@
       return;
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
+    uiGlass(!inGame);
     if (inGame) { ui.gs = null; ui.iv = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
@@ -9148,6 +9190,7 @@
       catch { fx.toast('把手机横过来就可以（iPhone 要先关掉「竖屏锁定」）'); } });
     $$('[data-emo]').forEach(b => (b.onclick = () => sendEmoji(b.dataset.emo)));
     on('mSound', () => { sfx.toggle(); render('ov'); });
+    on('mFixSnd', () => { sfx.fix().then(r => { fx.toast(r.ok ? '🔈 刚才放了一段声音。还是听不到：把音量键按大、看有没有连着蓝牙耳机' : `❌ 手机没有放出声音（${r.st} · ${r.as}）。截图这个发给 Claude`, 7000); render('ov'); }); });
     on('mLobby', () => { ui.menu = false; lobby.toLobby(); });
     on('mBoard', () => { ui.menu = false; boardPage(); }); on('mStats', () => { ui.menu = false; statsPage(); });
     $$('[data-gh2]').forEach(b => (b.onclick = () => { if (confirm('让 ' + pname(b.dataset.gh2) + ' 当房主？')) { ui.menu = false; lobby.giveHost(b.dataset.gh2); } }));

@@ -128,11 +128,10 @@
     return { why: 'low', d: a.d };
   }
   const zpPairs = G => { const ids = G.ids.filter(id => (G.col || {})[id]), out = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const d = zpDist(G.col[ids[i]], G.col[ids[j]]); if (d < ZP.CLOSE) out.push([ids[i], ids[j], d]); } return out; };
-  // ── 声音（自己的 AudioContext；静音键跟着 sfx）──
-  let zpAC = null, zpNB = null;
+  // ── 声音（跟大家同一条 sfx.bus）──
+  let zpNB = null;
   function zpSnd(k) {
-    if (sfx.muted) return; try { if (!zpAC) zpAC = new (window.AudioContext || window.webkitAudioContext)(); if (zpAC.state !== 'running') zpAC.resume().catch(() => {}); } catch { return; }
-    const c = zpAC, t = c.currentTime, out = c.createGain(); out.gain.value = 0.7; out.connect(c.destination);
+    const B0 = sfx.bus(); if (!B0) return; const c = B0.c, t = c.currentTime, out = c.createGain(); out.gain.value = 0.7; out.connect(B0.out);
     const nz = (d, f, v, at = 0, type = 'lowpass', to = 0) => { if (!zpNB) { zpNB = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = zpNB.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; } const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = zpNB; fl.type = type; fl.frequency.setValueAtTime(f, t + at); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); s.connect(fl); fl.connect(g); g.connect(out); s.start(t + at, Math.random() * 0.4); s.stop(t + at + d + 0.02); };
     const tn = (f, d, v, at = 0, type = 'sine', to = 0) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + d); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + d + 0.02); };
     if (k === 'shot') { nz(0.05, 9000, 0.9, 0, 'highpass'); nz(0.32, 2400, 1.1, 0, 'lowpass', 180); tn(150, 0.22, 0.9, 0, 'sine', 38); nz(0.5, 700, 0.18, 0.06, 'bandpass', 200); }
