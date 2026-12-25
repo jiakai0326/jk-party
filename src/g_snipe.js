@@ -162,7 +162,7 @@
   const zjEl = G => fx.t('snq:' + G.seed + ':' + (G.round || 1)) / 1000 - ((G.round || 1) > 1 ? ZJ.CDN : ZJ.CD1) + (zj ? zj.tOff || 0 : 0); // 每局重新倒数（tOff：测试用，快转）
   const zjLocal = G => { G = G || zjG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
   function zjSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
-    if (!zjLocal()) return save(fn);
+    if (!zjLocal()) return saveSure(fn, () => role === 'host'); // 都是房主记的（谁倒下、这局结束）：断网要再试，不然这局会卡住
     const next = JSON.parse(JSON.stringify(S)); if (fn(next) === false) return Promise.resolve(false);
     S = next; render(); return Promise.resolve(true);
   }
@@ -705,7 +705,7 @@
         zjBots(G, el, dt, now);
         zj.zt += rdt; if (zj.zt >= 1) { zj.zt = Math.min(1, zj.zt - 1); zjZoneTick(G, el); }
       } else if (el < 0) for (const [id, b] of Object.entries(zj.bots)) if (now - (b.sent || 0) > 300) { b.sent = now; zjSend(zjMsg(id, b)); }
-      if (el >= ZJ.R_TIME && zj.ended !== G.round) { zj.ended = G.round; const hp = {}; G.ids.forEach(id => (hp[id] = zj.hp[id])); const rd = G.round; zjSave(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; zjRoundEnd(st, 1, hp); }); }
+      if (el >= ZJ.R_TIME && zj.ended !== G.round) { zj.ended = G.round; const key = zj.key, hp = {}; G.ids.forEach(id => (hp[id] = zj.hp[id])); const rd = G.round; zjSave(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; zjRoundEnd(st, 1, hp); }).then(() => { if (zj && zj.key === key && zj.ended === rd) zj.ended = 0; }); }
     }
     if (G.ph === 'play') zjNades(G, Math.min(0.25, rdt)); /* 手雷照真时间飞：每台手机一样 */
     for (const t of zj.tr) t.t += dt; zj.tr = zj.tr.filter(t => t.t < 0.45);

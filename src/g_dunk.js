@@ -153,7 +153,7 @@
       if (run) for (const id of G.ids) if (isBot(id)) dkBot(G, id, now);
       if (el > DK.TIME + 2 && !dk.ended) {
         dk.ended = 1; const seed = G.seed;
-        save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); });
+        saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); }, () => role === 'host').then(() => { if (dk && dk.seed === seed) dk.ended = 0; }); // 中间换过房主又换回来：还可以再结束一次
       }
     }
     dkDraw(G, el);

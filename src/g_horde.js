@@ -126,8 +126,8 @@
   // ── 小工具 ──
   const hrdG = () => S && S.phase === 'play' && S.game === 'horde' && S.g;
   const hrdLocal = G => { G = G || hrdG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
-  function hrdSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
-    if (!hrdLocal()) return save(fn);
+  function hrdSave(fn, sure) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
+    if (!hrdLocal()) return sure ? saveSure(fn, () => role === 'host') : save(fn);
     const next = JSON.parse(JSON.stringify(S)); if (fn(next) === false) return Promise.resolve(false);
     S = next; render(); return Promise.resolve(true);
   }
@@ -412,7 +412,7 @@
       const g = st.g; if (!g || st.game !== 'horde' || g.ph !== 'play' || g.seed !== seed) return false;
       g.ph = 'over'; g.win = win ? 1 : 0; g.wave = wave; g.stat = stat; g.rank = rank; g.mvp = rank[0] || null;
       const hum = g.ids.filter(id => !isBot(id)); if (win) awardTeam(st, hum); else stampRes(st, Object.fromEntries(hum.map(id => [id, 0]))); // 赢：全队拿分；输：只记有玩
-    }), win ? 1300 : 1700);
+    }, 1), win ? 1300 : 1700);
   }
   function hrdHostInit(G, take) { // 房主的东西；take = 半路接手当房主（这一波重来）
     const h = hrd; Object.assign(h, { queue: [], spT: 0, spI: 6, pk: 0, pkN: 4, pgN: 1, pg: 0, pgs: [0], nid: 1, crT: 8, crN: 0, picked: {}, wt: 0, hk: 1, wg: [0], gw: [0, 0, 0, 0], dk: [0.7, 1, 1.35][G.diff] || 1 });

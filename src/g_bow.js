@@ -168,7 +168,7 @@
   function bwHost(G, el, now) {
     if (G.ph === 'round') { // 局间：5.5 秒后自动进下一局
       if (!bw.nextRd || bw.nextRd.r !== G.round) bw.nextRd = { r: G.round, at: now + BW.GAP * 1000 };
-      if (now >= bw.nextRd.at && !bw.nextRd.sent) { bw.nextRd.sent = 1; bwNext(G.round); }
+      if (now >= bw.nextRd.at && !bw.nextRd.sent) { const n = bw.nextRd; n.sent = 1; bwNext(G.round).then(() => { n.sent = 0; }); }
       return;
     }
     for (const id of G.ids) if (isBot(id)) { // 电脑：每 3–5 秒射一支，大多中 6–10 环
@@ -178,19 +178,19 @@
     const all = G.ids.every(id => bwShots(G, id).length >= BW.N);
     if ((all || el > BW.LIMIT + 2) && !bw.ended) {
       if (!bw.endAt) bw.endAt = now + 1600;
-      if (now >= bw.endAt) { bw.ended = true; bwEndRound(G.seed, G.round); }
+      if (now >= bw.endAt) { bw.ended = true; const k = bw.key; bwEndRound(G.seed, G.round).then(() => { if (bw && bw.key === k) bw.ended = false; }); }
     }
   }
   function bwEndRound(seed, rd) { // 这局谁赢 → 有人赢 2 局（或打完 3 局）就结束，不然出局间结算
-    return save(st => {
+    return saveSure(st => {
       const g = st.g; if (st.game !== 'bow' || !g || g.seed !== seed || g.ph !== 'play' || g.round !== rd) return false;
       const win = bwRoundWin(g); g.hist.push({ sc: g.sc, win }); win.forEach(id => { g.wins[id] = (g.wins[id] || 0) + 1; });
       g.sc = Object.fromEntries(g.ids.map(id => [id, []]));
       if (Math.max(...g.ids.map(id => bwWins(g, id))) >= BW.WINS || g.round >= BW.ROUNDS) { g.ph = 'over'; g.rank = bwRank(g); award(st, g.rank); }
       else g.ph = 'round';
-    });
+    }, () => role === 'host');
   }
-  function bwNext(rd) { const seed = S && S.g && S.g.seed; return save(st => { const g = st.g; if (st.game !== 'bow' || !g || g.seed !== seed || g.ph !== 'round' || g.round !== rd) return false; g.round++; g.ph = 'play'; }); }
+  function bwNext(rd) { const seed = S && S.g && S.g.seed; return saveSure(st => { const g = st.g; if (st.game !== 'bow' || !g || g.seed !== seed || g.ph !== 'round' || g.round !== rd) return false; g.round++; g.ph = 'play'; }, () => role === 'host'); }
   function bwCamView(W, H) { // 视野：窄的那边看得到 BW.VIS 米（靶大概占画面一半宽）
     const visH = W < H ? BW.VIS * H / W : BW.VIS, f = H * BW.D / visH, fov = 2 * Math.atan(visH / 2 / BW.D) * 180 / Math.PI;
     return { W, H, f, fov, P: (x, y, z) => ({ x: W / 2 + x / -z * f, y: H / 2 - (y - BW.TY) / -z * f }) };

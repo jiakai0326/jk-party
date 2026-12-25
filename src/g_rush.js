@@ -82,7 +82,7 @@
   const obEl = G => fx.t(obKey(G)) / 1000 - (G.round > 1 ? OB.CDN : OB.CD1) + (ob && ob.round === G.round ? (ob.off || 0) + (ob.tOff || 0) : 0); // 这一关开始了几秒（倒数时是负的）；off = 跟房主对的钟，tOff = 测试快转
   const obLocal = G => { G = G || obG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
   function obSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
-    if (!obLocal()) return save(fn);
+    if (!obLocal()) return saveSure(fn, () => role === 'host'); // 谁过关 / 谁掉了：断网要再试，不然这关会卡住
     const next = JSON.parse(JSON.stringify(S)); if (fn(next) === false) return Promise.resolve(false);
     S = next; render(); return Promise.resolve(true);
   }

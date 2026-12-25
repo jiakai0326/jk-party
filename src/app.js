@@ -467,6 +467,17 @@
     } finally { busy = false; }
   }
 
+  // 一定要存进去的（这局结束、谁倒下了）：断网就每秒再试，直到存到、这局换了、或 keep() 说不用了。普通的 save 失败一次就算了，计时器不会再叫第二次
+  async function saveSure(mutate, keep) {
+    const c = code, gid = S && S.gid;
+    for (;;) {
+      let no = false; const ok = await save(st => { const r = mutate(st); no = r === false; return r; });
+      if (ok || no) return ok;
+      await new Promise(r => setTimeout(r, 1000));
+      if (code !== c || !S || S.gid !== gid || S.phase !== 'play' || (keep && !keep())) return false;
+    }
+  }
+
   // 报名的人还没进 players 的，房主帮他们加进去
   function syncPlayers() {
     if (!S) return;
