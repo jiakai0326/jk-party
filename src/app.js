@@ -133,9 +133,9 @@
   const recorded = new Set();
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
   function statRec(V) {
-    const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+    dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(() => {}, () => {});
+    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
   }
   // 📊 每个人的数据表
   async function statsPage() {
@@ -150,7 +150,7 @@
     const played = {}; rows.forEach(r => (played[r.game] = (played[r.game] || 0) + r.plays));
     const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
-    const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
+    const best = p => { const g = dpBest(p.g); return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
       <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
