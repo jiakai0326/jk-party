@@ -1,0 +1,7 @@
+// temporary, CI only: how long until another phone is back in the lobby after the host leaves 搬家总动员 / 漂移小车? live and new build take turns
+const { spawnSync } = require('child_process'), path = require('path');
+if (process.env.XMV) { const { boot, client, sleep, done } = require('./lib'); (async () => { await boot({ lat: 30 }); const h = await client('Jia Kai'), code = (await h.st()).code, a = await client('小明', { room: code }), b = await client('阿强', { room: code }); await sleep(700); await h.click('#bot', 500); const o = [];
+  for (const k of ['movers', 'kart']) { await h.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await h.ev(() => window.__party.lobby.start()); await sleep(1300); const t = Date.now(); await h.ev(() => window.__party.lobby.toLobby()); while ((await b.st()).phase !== 'lobby' && Date.now() - t < 15000) await sleep(20); o.push(Date.now() - t); await sleep(1500); }
+  console.log('T ' + o.join(',')); await done([h, a, b]); process.exit(0); })().catch(e => { console.log('T err'); process.exit(1); }); }
+else { const r = { live: [[], []], mine: [[], []] }; for (let i = 0; i < 6; i++) for (const w of i % 2 ? ['live', 'mine'] : ['mine', 'live']) { const x = spawnSync(process.execPath, [__filename], { encoding: 'utf8', timeout: 60000, env: { ...process.env, XMV: '1', ...(w === 'live' ? { HTML: path.join(__dirname, '..', 'index.html') } : {}) } }), m = (x.stdout || '').match(/T (\d+),(\d+)/); r[w][0].push(m ? +m[1] : -1); r[w][1].push(m ? +m[2] : -1); }
+  console.log('FAIL data ' + JSON.stringify(r)); process.exit(1); }
