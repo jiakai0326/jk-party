@@ -783,7 +783,7 @@
     function unlock(e) {
       // 开麦时（window.__jkRec）不能是 playback：iPhone 会报 InvalidStateError「AudioSession category is not compatible with audio capture」
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
-      if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); return; }
+      if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); return; } // iPhone：type 是 playback 的时候，锁屏 / 切出去系统不会帮忙停，一直耗电发烫。自己停；回来 ac() 会叫醒
       const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive); // iPhone 只认放开手指那一下
       if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 900) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
       if (real && ctx && (bad || stale) && performance.now() - madeAt > 1200) renew();

@@ -522,7 +522,7 @@
   }
   // ───── 回到这个画面（切 App、锁屏、来电话之后）：声音自己接回去 ─────
   function micWake() {
-    if (!micAny()) return;
+    if (!micAny()) { const c = MR.ctx; if (c) try { if (document.hidden) { if (c.state === 'running') c.suspend().catch(() => {}); } else if (c.state !== 'running') c.resume().catch(() => {}); } catch {} return; } // 没有人开麦：切出去就停掉，不要在背后一直跑
     if (document.hidden) { micTrackSoon(1); return; }
     const c = MR.ctx; if (c && c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} }
     for (const a of Object.values(mic.els)) if (a.paused && a.srcObject) a.play().then(micAfter, () => {});
