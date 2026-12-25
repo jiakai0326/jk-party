@@ -94,7 +94,9 @@
   function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ───────── 首页 ─────────
+  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
   function home(err = '') {
+    uiGlass(true);
     joinN++; leaveRoom(true);
     app.className = ''; invalidate(); ov.innerHTML = '';
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -9117,6 +9119,7 @@
       return;
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
+    uiGlass(!inGame);
     if (inGame) { ui.gs = null; ui.iv = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
