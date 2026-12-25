@@ -20,7 +20,7 @@
   const bwRoundWin = g => { const s = g.ids.slice().sort((a, b) => bwCmpRound(g, a, b)); return s.filter(id => !bwCmpRound(g, id, s[0])); }; // 一样的都算赢
   const bwWins = (g, id) => (g.wins || {})[id] || 0;
   const bwRank = g => g.ids.slice().sort((a, b) => bwWins(g, b) - bwWins(g, a) || bwSum(bwAll(g, b)) - bwSum(bwAll(g, a)) || bwTens(bwAll(g, b)) - bwTens(bwAll(g, a)));
-  const bwEl = G => (G.ph === 'play' ? fx.t('bow:' + G.seed + ':' + G.round) / 1000 - 3 : 0); // 这一局开始几秒（前 3 秒倒数）
+  const bwEl = G => (G.ph === 'play' ? fx.tk('bow:' + G.seed + ':' + G.round) / 1000 - 3 : 0); // 这一局开始几秒（前 3 秒倒数）
   function bwWinds(seed, rd) { const r = cmRng((seed ^ 0x5bd1e995) + rd * 7919), w = []; for (let i = 0; i < BW.N; i++) w.push(Math.round((r() * 2 - 1) * (rd === 1 ? 1.2 : 2.4) * 10) / 10); return w; }
   function bwStop() {
     if (!bw) return; cancelAnimationFrame(bw.raf); bwPtrOff();

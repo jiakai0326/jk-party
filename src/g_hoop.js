@@ -56,14 +56,14 @@
   }
   function hpSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (hp && hp.key === key) return hp; hpStop();
-    hp = { key, seed: g.seed, canvas: document.createElement('canvas'), balls: [], last: performance.now(), ready: 0, my: { pts: 0, made: 0, shots: 0, streak: 0, best: 0 }, pops: [], net: 0, flashT: 0,
+    hp = { key, seed: g.seed, canvas: document.createElement('canvas'), balls: [], last: performance.now(), ready: 0, my: { pts: (g.pts || {})[me.id] || 0, made: (g.made || {})[me.id] || 0, shots: 0, streak: 0, best: (g.best || {})[me.id] || 0 }, pops: [], net: 0, flashT: 0,
       hand: { st: 'off', ph: 'idle', hist: [], set: null, push: null, fol: null, cd: 0, x: null, y: null, s: 0, lm: null, seen: 0 }, arm: null, armBall: null, shotT: -1e9, video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
     hp.kd = e => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); hpShoot(1 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 14, 'key'); } }; // 电脑：空白键随便投
     window.addEventListener('keydown', hp.kd);
     const loop = () => { if (!hp || hp.key !== key) return; hpFrame(); hp.raf = requestAnimationFrame(loop); }; hp.raf = requestAnimationFrame(loop);
     return hp;
   }
-  const hpEl = G => fx.t('hoop:' + G.seed) / 1000 - 3.2;
+  const hpEl = G => fx.tk('hoop:' + G.seed) / 1000 - 3.2;
   // 投一颗：r 力（1 刚好）、a 方向（度）、by：'swipe' / 'hand' / 'key' / 'test'
   function hpShoot(r, a, by, flick) {
     const G = S && S.phase === 'play' && S.game === 'hoop' && S.g; if (!G || !hp || G.ph !== 'play' || !G.ids.includes(me.id)) return null;

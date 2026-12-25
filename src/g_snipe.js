@@ -159,7 +159,7 @@
 
   // ── 小工具 ──
   const zjG = () => S && S.phase === 'play' && S.game === 'snipe' && S.g;
-  const zjEl = G => fx.t('snq:' + G.seed + ':' + (G.round || 1)) / 1000 - ((G.round || 1) > 1 ? ZJ.CDN : ZJ.CD1) + (zj ? zj.tOff || 0 : 0); // 每局重新倒数（tOff：测试用，快转）
+  const zjEl = G => fx.tk('snq:' + G.seed + ':' + (G.round || 1)) / 1000 - ((G.round || 1) > 1 ? ZJ.CDN : ZJ.CD1) + (zj ? zj.tOff || 0 : 0); // 每局重新倒数（tOff：测试用，快转）
   const zjLocal = G => { G = G || zjG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
   function zjSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
     if (!zjLocal()) return saveSure(fn, () => role === 'host'); // 都是房主记的（谁倒下、这局结束）：断网要再试，不然这局会卡住

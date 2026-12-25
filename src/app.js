@@ -864,6 +864,11 @@
     const layer = document.createElement('div'); layer.id = 'fx'; document.body.appendChild(layer);
     // 第一次看到这个时刻 = 0；之后 = 过了多少毫秒。重画页面时动画可以接下去，不会重头来
     const t = key => { const now = performance.now(); if (!seen.has(key)) { seen.set(key, now); return 0; } return now - seen.get(key); };
+    // 跟 t 一样，但是记在手机里：玩到一半重开网页，时间接着走，不会从头倒数
+    const tk = key => {
+      if (!seen.has(key)) { const o = store.get('pg.tk', {}) || {}, d = Date.now() - o[key]; if (d >= 0 && d < 36e5) seen.set(key, performance.now() - d); else { t(key); store.set('pg.tk', Object.fromEntries([...Object.entries(o).slice(-7), [key, Date.now()]])); } }
+      return t(key);
+    };
     const once = key => { if (seen.has(key)) return false; seen.set(key, performance.now()); return true; };
     const el = (key, extra = '') => `style="--el:-${Math.round(t(key))}ms;${extra}"`;
     const rectOf = x => { const e = typeof x === 'string' ? document.querySelector(x) : x; if (!e) return null; const r = e.getBoundingClientRect(); return r.width || r.height ? r : null; };
@@ -932,7 +937,7 @@
       const d = document.createElement('div'); d.className = 'bigword ' + cls; d.textContent = text; layer.appendChild(d);
       d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1500, fill: 'both' }).onfinish = () => d.remove();
     };
-    return { t, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
+    return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
   })();
 
   const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
