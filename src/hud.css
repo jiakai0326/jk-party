@@ -143,3 +143,10 @@ body:not(.glass) .endcard .btn.gold.big{min-height:58px;font-size:19px;border-ra
 body:not(.glass) .endcard h3{font-size:22px;margin:2px 0}
 }
 @media (prefers-reduced-motion:reduce){.he-pod .he-p.w canvas{animation:none}}
+/* 小游戏的身份卡、点点乐：原本棕色的条纹换成蓝色 */
+body:not(.glass) .rolecard{background:repeating-linear-gradient(45deg,#2a4796,#2a4796 6px,#1d3373 6px,#1d3373 12px);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) .mg.tapg{background:radial-gradient(circle at 50% 55%,#2b478f,#16244b 70%)}
+body:not(.glass) .cw-ord{background:linear-gradient(170deg,#2f57c8,#182a68 70%);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) .cw-ord small{color:#d5e0ff}
+body:not(.glass) .qo.q2{background:#a87a00}
+body:not(.glass) .qo.q3{background:#1b8a4b}
