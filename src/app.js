@@ -221,8 +221,9 @@
       if (r.error && r.error.code !== '23505') return home(netErr(r.error) ? NET_SORRY : '开大厅失败：' + r.error.message);
       return joinRoom(HALL, my);
     }
-    if (!data) { store.del('pg.lastRoom'); return home('找不到房间 ' + c + '，房间码对吗？'); }
-    if (data.state.v !== VER) { store.del('pg.lastRoom'); return home('这个房间是旧版开的，请开一个新房间'); }
+    const lk = auRoom() === c, was = lk || store.get('pg.lastRoom', null) === c, gone = () => { store.del('pg.lastRoom'); if (lk) history.replaceState(null, '', location.pathname); }; // 从链接来、房间没有了：拿掉网址的房间码，不然一直停在「朋友叫你进房间」
+    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
+    if (data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
     if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
