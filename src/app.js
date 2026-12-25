@@ -6783,6 +6783,7 @@
     for (const c of Object.values(br.crates)) if (!c.taken) { ctx.fillStyle = '#b07d3a'; ctx.fillRect(X(c.x - 18), Y(c.y - 36), 36 * S2, 36 * S2); ctx.font = `${Math.round(22 * S2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.k === 'gun' ? '🔫' : c.k === 'heal' ? '❤️' : '⭐', X(c.x), Y(c.y - 18)); }
     // 子弹
     ctx.fillStyle = '#ffe066'; for (const b of br.bul) ctx.fillRect(X(b.x) - 6, Y(b.y) - 2, 12, 4);
+    lk5BrWarm(br, G.ids, 84 * 1.35 * dpr * Math.min(W / 760, H / 520, 1.3)); // 镜头最近的时候的大小
     // 人
     for (const id of G.ids) { if (!(G.lives[id] > 0)) continue; const p = id === me.id ? br.me : br.pos[id]; if (!p) continue; const x = X(p.x), y = Y(p.y), s = S2 * 1.35, f = p.face || 1;
       const prot = id === me.id ? p.inv > 0 : role === 'host' && br.bots[id] ? br.bots[id].inv > 0 : !!p.i; // 只有「刚复活 / 无敌」才闪，平时是实心的

@@ -20,7 +20,7 @@
   // 天台大乱斗的人：自己选的人物，走 / 跳 / 打 / 被打各有动作
   function lk5BrMan(ctx, id, p, x, y, s, punching) { const f = p.face || 1, t = performance.now() / 1000, hit = p.hitT > 0, mv = lk5Moving('br' + id, p.x), an = hit ? 'hit' : punching ? 'punch' : p.air || p.a ? (p.vy > 60 ? 'fall' : 'jump') : mv ? 'run' : 'idle', A = CHX_AN[an];
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 17 * s, 4.5 * s, 0, 0, 7); ctx.fill();
-    chx2(ctx, id, x, y, 84 * s, { anim: an, t: A && !A.loop ? A.d * (an === 'punch' ? 0.55 : 0.4) : t, dir: f, shadow: false, mood: hit ? 'hurt' : punching ? 'angry' : undefined, alpha: ctx.globalAlpha, ring: pcolor(id) });
+    chx2(ctx, id, x, y, 84 * s, { anim: an, t: A && !A.loop ? A.d * (an === 'punch' ? 0.55 : 0.4) : t, dir: f, shadow: false, mood: hit ? 'hurt' : punching ? 'angry' : undefined, nb: 1, alpha: ctx.globalAlpha, ring: pcolor(id) });
     if (punching) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x + f * 30 * s, y - 42 * s, 20 * s, f > 0 ? -0.9 : Math.PI - 0.9, f > 0 ? 0.9 : Math.PI + 0.9); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 6 * s, 0, 7); ctx.fill(); }
     if (hit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * s; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; ctx.moveTo(x + Math.cos(a) * 24 * s, y - 42 * s + Math.sin(a) * 24 * s); ctx.lineTo(x + Math.cos(a) * 36 * s, y - 42 * s + Math.sin(a) * 36 * s); } ctx.stroke(); }
   }
@@ -41,6 +41,8 @@
   // 篮球传奇的人：自己选的角色 + 队伍颜色
   function lk5KbMan(ctx, id, p, x, y, s, team, hasBall, charging) { const t = performance.now() / 1000, mv = Math.abs(p.vx || 0) > 40 || lk5Moving('kb' + id, p.x), an = p.air ? (p.vy > 80 ? 'fall' : 'jump') : charging ? 'throw' : mv ? 'run' : 'idle', A = CHX_AN[an];
     chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, nb: 1, fit: 1 }); }
+  // 大乱斗：倒数的时候先画好每个人的动作（镜头远近几种大小），打起来才不会一顿一顿
+  function lk5BrWarm(br, ids, h) { if (br.lk5w) return; br.lk5w = 1; const J = [['run'], ['idle'], ['fall'], ['jump'], ['punch', 'angry', 0.55], ['hit', 'hurt']].map(([a, mood, q]) => { const A = CHX_AN[a]; return A && { anim: a, mood, nb: 1, all: A.loop ? 1 : 0, t: A.loop ? 0 : A.d * (q || 0.4) }; }).filter(Boolean); for (const k of [1, 0.7, 0.5]) bgkWarm(ids, h * k, J); }
   // 「进了！」这种字：画一次存在 e.pic，之后 1:1 贴（每格重画字很吃力）
   function lk5Txt(ctx, e, x, y, z) { let c = e.pic; if (!c) { c = e.pic = document.createElement('canvas'); let g = c.getContext('2d'); const f = `900 ${Math.round(32 * z)}px sans-serif`; g.font = f; c.width = Math.ceil(g.measureText(e.txt).width + 16 * z); c.height = Math.ceil(50 * z); g = c.getContext('2d'); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4 * z; g.strokeStyle = 'rgba(0,0,0,.6)'; g.fillStyle = e.c; g.strokeText(e.txt, c.width / 2, c.height / 2); g.fillText(e.txt, c.width / 2, c.height / 2); }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(x * z - c.width / 2), Math.round(y * z - c.height / 2)); ctx.restore(); }
