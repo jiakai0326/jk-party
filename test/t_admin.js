@@ -1,4 +1,5 @@
 // ✅ 超级管理那一页（src/adminpage.js）：「我」一按就到、打勾别人看得到、0 到 10 分、0 分收起来可以还原、改精选不会弄丢分数、连按 10 个都存到、存不到讲清楚、不是管理的人看不到
+// node test/t_on.js admin：照上线的开关（要登入），管理的手机是以前打对过超级密码的
 // SHOT=1：375x667 白天和晚上的截图放 shots/adm_*.png
 const { boot, client, sleep, done } = require('./lib');
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : x); };
@@ -11,7 +12,7 @@ let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((o
   const row = k => `.as-r[data-k="${k}"]`, see = c => c.ev(() => [...document.querySelectorAll('.as-r')].map(r => r.dataset.k)), saved = c => until(() => c.ev(() => document.querySelector('#asSt').textContent === '都存好了'));
   const rate = async (c, k, n, w = 60) => { await c.click(`${row(k)} .as-s`, w); await c.click(`${row(k)} [data-n="${n}"]`, w); }, txt = (c, s) => c.ev(s => { const e = document.querySelector(s); return e ? e.textContent : null; }, s);
 
-  const s = await client('shuaideman', { acct: true }), b = await client('小明'); for (const c of [s, b]) await c.page.setViewportSize({ width: 375, height: 667 });
+  const s = await client('shuaideman', global.AUTH_ON ? { init: () => { try { localStorage.setItem('jkp_pw', 'test123'); } catch {} } } : { acct: true }), b = await client('小明'); for (const c of [s, b]) await c.page.setViewportSize({ width: 375, height: 667 });
   await X(s, "NT.set('day')"); await X(b, "NT.set('day')");
   // ── 不是管理的人 ──
   await home(b); say('不是管理：上面没有入口，最下面写「超级管理」', !(await b.has('#asGo')) && /^超级管理/.test(await txt(b, '#shPw')) && !(await b.has('#asPg')));
