@@ -1,4 +1,4 @@
-  // ═══ 🤝 挑战：数俯卧撑、量跑步（纯计算，不碰镜头、不碰画面，node 可以直接测）═══
+  // ═══ 🤝 挑战：数俯卧撑和深蹲、算平板撑几秒、量跑步（纯计算，不碰镜头、不碰画面，node 可以直接测）═══
   const CHC = (() => {
     // ── 💪 俯卧撑 ──
     // 收姿势点（MediaPipe 33 点，[x, y, 看得清楚吗]，0–1），一格一格喂。只有「手伸直 → 弯下去 → 再伸直」整个做完才 +1。
@@ -61,6 +61,98 @@
       };
     }
 
+    // ── 🦵 深蹲 ──
+    // 正面、侧面都要能数，所以不看膝盖的角度（正面看不出来），看三样：大腿剩多高（膝盖到屁股，直的那一段）、屁股离地剩多高、屁股真的有往下。
+    // 站直量一次当标准 → 大腿差不多平 → 再站直，才 +1。脚不可以走开。抬腿、弯腰、走路、弓步，屁股不会下到那么低，不算。
+    const SQ = { DOWN: 0.45, DROP: 0.35, HIP: 0.18, UP: 0.86, UPH: 0.93, HALF: 0.14, HALF_MS: 250, MOVE: 0.35, JUMP: 0.28, NEAR: 0.4, BIG: 1.25, SMALL: 0.65, ARM_MS: 600, BACK_MS: 170, REP_MS: 600, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, LAG: 0.07, DARK: 0.19, TINY: 52, STILL: 0.22 };
+    function legs(L, W, H) { // 一个人 → 量出来的东西（像素）；看不清楚回 { why }
+      if (!L || L.length < 29) return { why: 'none' };
+      const P = i => ({ x: L[i][0] * W, y: L[i][1] * H, v: L[i][2] == null ? 1 : L[i][2] }), av = (a, k) => a.reduce((s, p) => s + p[k], 0) / a.length;
+      const sh = [P(11), P(12)].filter(p => p.v >= 0.4), hp = [P(23), P(24)].filter(p => p.v >= 0.4); if (!sh.length && !hp.length) return { why: 'none' };
+      const G = [0, 1].map(s => [23, 25, 27].map(i => P(i + s))).filter(g => g.every(p => p.v >= 0.5) && g[2].y <= H * 1.01); if (!sh.length || !G.length) return { why: 'body' };
+      const an = [P(27), P(28)].filter(p => p.v >= 0.3 && p.y <= H * 1.01), gy = Math.max(...an.map(p => p.y)), hipY = av(G.map(g => g[0]), 'y'), shin = av(G.map(g => ({ d: dist(g[1], g[2]) })), 'd');
+      return { h: gy - hipY, th: av(G.map(g => ({ d: g[1].y - g[0].y })), 'd'), hipY, ty: hipY - av(sh, 'y'), knee: Math.min(...G.map(g => ang(g[0], g[1], g[2]))), shin, at: { x: av(G.map(g => g[2]), 'x'), y: gy }, sv: { x: G[0][1].x - G[0][2].x, y: G[0][1].y - G[0][2].y, s: G.length > 1 ? 2 : P(25).v >= 0.5 ? 0 : 1 } }; // sv = 小腿（哪一只）
+    }
+    function squat() {
+      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, th0 = 0, hip0 = 0, sh0 = 0, f0 = null, a0 = null, h = null, th = 0, rh = 0, dip = 0, upT = 0, seeT = 0, dn = 0, opened = 0, repT = -1e9, gap = 0, hint = 'none', jit = 0, s1 = null, s2 = null, mem = null;
+      const lose = () => { if (st !== 'find' && mem) mem.t = last; st = 'find'; okT = 0; h = null; dip = 0; dn = 0; opened = 0; f0 = null; };
+      const pick = (ps, W, H) => { // 开始数之后只认同一个人（脚在同一个地方、大小差不多）；旁边有人走过不可以换过去
+        let b = null, bs = -1e9, why = 'none'; for (const L of ps || []) { const m = legs(L, W, H); if (m.why) { if (why === 'none') why = m.why; continue; }
+          if (f0) { const d = dist(m.at, f0); if (d > top * SQ.NEAR || m.shin > sh0 * SQ.BIG || m.shin < sh0 * SQ.SMALL) continue; if (-d > bs) { b = m; bs = -d; } } else { const s = (m.shin + m.ty) * (1.2 - Math.abs(m.at.x / W - 0.5)) + (okT && dist(m.at, a0) < (m.shin * 2) * SQ.STILL ? 1e4 : 0); if (s > bs) { b = m; bs = s; } } } return b || { why }; // 还没开始：选大的、在中间的、已经站好的那个
+      };
+      return {
+        get n() { return n; }, get st() { return st; }, get hint() { return hint; }, get jit() { return jit; }, get r() { return th0 ? th / th0 : 1; }, get drop() { return top && h != null ? 1 - h / top : 0; },
+        get wait() { return st === 'find' ? 120 : gap >= 1500 ? 75 : 50; }, // 跟俯卧撑一样或更少
+        lose,
+        feed(ps, W, H, t) { // 回 '' | 'ready' | 'rep' | 'half' | 'lock'
+          const dt = t - last; last = t; if (dt > SQ.GAP_MS) lose();
+          let m = pick(ps, W, H); const q = Math.min(4, Math.max(1, (t - seeT) / 66)); if (!m.why && f0 && Math.abs(m.h - rh) > top * SQ.JUMP * q) m = { why: 'none' }; // 一格就高很多 / 矮很多 = 认错人了，这一格不要
+          if (m.why) { if (!badT) badT = t; if (t - badT > SQ.LOSE_MS || (st === 'find' && t - badT >= SQ.FIND_MS)) { lose(); hint = m.why; } return ''; }
+          badT = 0; seeT = t; rh = m.h; const s = m.sv; if (s1 && s2 && s1.s === s.s && s2.s === s.s) jit += (Math.min(0.6, Math.hypot(s.x - 2 * s1.x + s2.x, s.y - 2 * s1.y + s2.y) / (m.shin * 2)) - jit) * 0.1; s2 = s1; s1 = s; // 小腿很稳，它一直抖 = 点认得很乱（太暗）
+          const k = h == null ? 1 : 1 - Math.exp(-Math.max(1, dt) / 60); h = h == null ? m.h : h + (m.h - h) * k; th = k === 1 ? m.th : th + (m.th - th) * k;
+          if (jit > SQ.DARK) { if (st !== 'find') lose(); okT = 0; hint = 'dark'; return ''; }
+          if (st === 'find') {
+            if (m.h > 0 && m.shin * 2 < SQ.TINY + (hint === 'far' ? 2 : 0)) { okT = 0; hint = 'far'; return ''; }
+            const up = m.knee >= 155 && th > h * 0.38 && th < h * 0.66 && m.ty > h * 0.35; // 站直：大腿和小腿差不多长、肩膀在上面
+            if (!up || (okT && dist(m.at, a0) > h * SQ.STILL)) { okT = 0; hint = 'stand'; return ''; }
+            if (!okT) { okT = t; a0 = m.at; } hint = 'stand'; const same = mem && t - mem.t < 15000 && Math.abs(h - mem.h) < mem.h * 0.08 && Math.abs(m.shin - mem.sh) < mem.sh * 0.15 && dist(m.at, mem.f) < mem.h * SQ.NEAR; // 刚才那个人（被挡住一下）站回原地：不用再停一下
+            if (t - okT < (same ? SQ.BACK_MS : SQ.ARM_MS)) return '';
+            st = 'up'; top = h; th0 = th; hip0 = m.hipY; sh0 = m.shin; mem = { h, sh: sh0, f: m.at, t: 0 }; f0 = { x: m.at.x, y: m.at.y }; dip = 0; upT = t; hint = 'go'; return 'ready';
+          }
+          if (dist(m.at, f0) > top * SQ.MOVE) { lose(); hint = 'stand'; return ''; } f0.x += (m.at.x - f0.x) * 0.05; f0.y += (m.at.y - f0.y) * 0.05; // 走开了；手机滑一点点就跟着
+          const hu = Math.max(h, Math.min(m.h, h + top * SQ.LAG)), r = th / th0, isUp = hu >= top * SQ.UPH && Math.max(r, Math.min(m.th / th0, r + SQ.LAG)) >= SQ.UP, isDown = r <= SQ.DOWN && h <= top * (1 - SQ.DROP) && m.hipY - hip0 >= top * SQ.HIP;
+          if (st === 'up') {
+            if (isDown) { if (++dn >= 2) { st = 'down'; dn = 0; opened = 0; } return ''; } dn = 0;
+            if (isUp) { const half = dip >= SQ.HALF && t - upT >= SQ.HALF_MS; dip = 0; upT = t; if (h > top * 1.04) { top = h; th0 = th; } top += (Math.max(h, top * 0.98) - top) * 0.1; th0 += (Math.max(th, th0 * 0.98) - th0) * 0.1; hip0 += (m.hipY - hip0) * 0.1; if (half) { hint = 'low'; return 'half'; } } else dip = Math.max(dip, 1 - h / top);
+            return '';
+          }
+          if (isUp) { st = 'up'; dip = 0; upT = t; if (t - repT < SQ.REP_MS) return ''; gap = t - repT; repT = t; n++; hint = 'go'; return 'rep'; }
+          if (h > top * 0.76) opened = 1; else if (opened && isDown) { opened = 0; hint = 'lock'; return 'lock'; } // 没站直又蹲下去
+          return '';
+        },
+      };
+    }
+
+    // ── 🧱 平板撑 ──
+    // 从旁边拍。身体（肩、屁股、脚）一条直线、膝盖离地、手肘或手撑着，才走秒；看不到的时间不算。手肘撑、手掌撑都可以。
+    const PK = { FLAT: 36, SAG: 0.075, HIGH: 0.11, KNEE: 0.055, SUP: 0.13, ARM_MS: 500, FIND_MS: 350, BAD_MS: 350, LOSE_MS: 900, GAP_MS: 700, SMOOTH: 160, DARK: 0.05, TINY: 50 };
+    function board(L, W, H, side) {
+      if (!L || L.length < 29) return { why: 'none' };
+      const P = i => ({ x: L[i][0] * W, y: L[i][1] * H, v: L[i][2] == null ? 1 : L[i][2] }), one = s => { const a = [11, 13, 15, 23, 25, 27].map(i => P(i + s)); return { a, v: Math.min(a[0].v, a[3].v), s }; };
+      let l = one(0), r = one(1), b = l.v > r.v ? l : r; if (side === 0 && l.v > 0.5 && l.v > r.v - 0.2) b = l; if (side === 1 && r.v > 0.5 && r.v > l.v - 0.2) b = r;
+      const [sh, el, wr, hip, kn, an] = b.a; if (sh.v < 0.4 && hip.v < 0.4) return { why: 'none' }; if (sh.v < 0.5 || (el.v < 0.4 && wr.v < 0.4)) return { why: 'arm' }; if (hip.v < 0.4 || kn.v < 0.3 || an.v < 0.3) return { why: 'body' };
+      const long = dist(sh, an), sup = [el, wr].filter(p => p.v >= 0.4).sort((x, y) => y.y - x.y)[0], on = (a, z, p) => { const w = z.x - a.x; return a.y + (Math.abs(w) < 1 ? 0.5 : Math.max(-0.2, Math.min(1.2, (p.x - a.x) / w))) * (z.y - a.y); };
+      const lie = flat(sh, an) <= PK.FLAT + 8, m = { long, side: b.s, at: { x: hip.x, y: hip.y }, lie, fl: flat(sh, an), hd: (on(sh, an, hip) - hip.y) / long, kd: Math.max((kn.y - on(hip, an, kn)) / Math.max(1, dist(hip, an)), ang(hip, kn, an) < 145 ? 0.2 : -1), ht: (sup.y - sh.y) / long, sx: Math.abs(sup.x - sh.x) / long, arm: dist(sh, el), body: dist(sh, hip) * 2.6 };
+      if (long < m.arm * 2.6) return { why: 'side' }; return m;
+    }
+    function plank() {
+      let st = 'find', ms = 0, last = 0, okT = 0, badT = 0, good = 0, hint = 'none', side = null, pos = null, size = 0, v = null, vT = 0, jit = 0, lg = 0;
+      const lose = () => { if (st === 'hold') st = 'off'; okT = 0; good = 0; v = null; pos = null; jit = 0; lg = 0; };
+      const pick = (ps, W, H) => { let b = null, bs = -1e9, why = 'none'; for (const L of ps || []) { const m = board(L, W, H, side); if (m.why) { if (why === 'none') why = m.why; continue; } const d = pos ? dist(m.at, pos) : 0; if (pos && st === 'hold' && (d > size * 0.35 || m.long < size * 0.6 || m.long > size * 1.5)) continue; const s = (m.lie ? 1e4 : 0) + m.long - d * 2; if (s > bs) { b = m; bs = s; } } return b || { why }; };
+      const bad = (m, k) => (m.ht < PK.SUP * k || m.sx > 0.4 ? 'low' : m.kd > PK.KNEE / k ? 'knee' : m.fl > PK.FLAT ? 'flat' : m.hd < -PK.SAG / k ? 'sag' : m.hd > PK.HIGH / k ? 'high' : '');
+      return {
+        get n() { return Math.floor(ms / 1000 + 1e-6); }, get ms() { return ms; }, get st() { return st; }, get hint() { return hint; }, get jit() { return jit; }, get v() { return v; },
+        get wait() { return st === 'hold' ? 200 : 140; }, // 不用数上下，一秒看五次就够：比俯卧撑省电
+        lose,
+        feed(ps, W, H, t) { // 回 '' | 'ready' | 'sec' | 'stop'
+          const dt = t - last; last = t; if (dt > 1500) { const was = st === 'hold'; lose(); hint = 'none'; if (was) return 'stop'; }
+          const m = pick(ps, W, H); let why = m.why || '';
+          if (!why) {
+            if (side !== m.side) { side = m.side; v = null; lg = 0; } const k = v ? 1 - Math.exp(-Math.max(1, dt) / PK.SMOOTH) : 1; v = v || { ...m }; for (const q of ['hd', 'kd', 'ht', 'fl', 'sx']) v[q] += (m[q] - v[q]) * k;
+            if (lg) jit += (Math.min(0.3, Math.abs(m.long - lg) / m.long) - jit) * 0.1; lg = lg ? lg + (m.long - lg) * 0.25 : m.long; pos = m.at; size = size && st === 'hold' ? size + (m.long - size) * 0.05 : m.long;
+            why = m.body < PK.TINY ? 'far' : jit > PK.DARK ? 'dark' : bad(v, st === 'hold' ? 1 : 1.12);
+          }
+          if (st === 'hold') {
+            if (why) { if (!badT) badT = t; if (t - badT >= (m.why ? PK.LOSE_MS : PK.BAD_MS)) { lose(); okT = 0; badT = 0; hint = why; return 'stop'; } return ''; } // 不直的那一刻起就不加，等一下下才说停（点抖一格不要吵）
+            badT = 0; const a = Math.floor(ms / 1000 + 1e-6); if (good && t - good <= PK.GAP_MS) ms += t - good; good = t; hint = 'go'; return Math.floor(ms / 1000 + 1e-6) > a ? 'sec' : '';
+          }
+          if (why) { if (!badT) badT = t; okT = 0; if (!m.why || t - badT >= PK.FIND_MS || hint === 'none') hint = why; if (m.why && t - badT > PK.LOSE_MS) { v = null; pos = null; hint = why; } return ''; }
+          badT = 0; if (!okT) okT = t; hint = 'hold'; if (t - okT < PK.ARM_MS) return '';
+          st = 'hold'; ms += t - okT; good = t; hint = 'go'; return 'ready'; // 这半秒也是直的，算进去
+        },
+      };
+    }
+
     // ── 🏃 跑步 ──
     const RU = { ACC: 35, GAP: 15000, MIN_T: 3000, MAX: 6.5, SLOW: 0.4, WIN: 30000, FAR: 20, FARX: 45, RIDE: 4, COOL: 75000 };
     const geo = (a, b) => { const R = 6371008.8, q = Math.PI / 180, x = Math.sin((b.lat - a.lat) * q / 2), y = Math.sin((b.lon - a.lon) * q / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * q) * Math.cos(b.lat * q) * y * y))); };
@@ -90,6 +182,6 @@
         },
       };
     }
-    return { push, run, measure, PU, RU, geo };
+    return { push, squat, plank, run, measure, legs, board, PU, SQ, PK, RU, geo };
   })();
   if (typeof module !== 'undefined' && module.exports) module.exports = CHC;

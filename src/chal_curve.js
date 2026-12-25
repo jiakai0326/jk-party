@@ -14,12 +14,12 @@
     const who = chCv.who, ord = P.map((p, i) => i).sort((a, b) => (a === who) - (b === who) || (b === c.me) - (a === c.me)); // 自己的粗线垫底，别人的细线叠上去，一样多的时候两条都看得到
     const line = i => { const on = who < 0 || who === i, m = i === c.me; return `<g style="stroke:${chCol(c, i)};fill:${chCol(c, i)}" opacity="${on ? 1 : 0.16}"><path d="M${S2[i].map((v, k) => n1(X(k)) + ' ' + n1(Y(v))).join('L')}" fill="none" stroke-width="${m ? 5 : 2.6}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${n1(X(d))}" cy="${n1(Y(S2[i][d]))}" r="${m ? 6 : 4.5}" class="pt"/></g>`; };
     const step = T <= 7 ? 1 : T <= 14 ? 2 : T <= 30 ? 5 : 10, ticks = []; for (let k = step; k <= T; k += step) if (T - k >= step * 0.6 || k === T) ticks.push(k); if (!ticks.includes(T)) ticks.push(T);
-    const u = CH_K[c.kind].u, lab = k => (k === c.day && c.day <= c.days ? '今天' : T <= 7 ? `第${k}天` : String(k));
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="到第 ${d} 天一共：${P.map((p, i) => esc(p.name) + ' ' + chAmt(c.kind, S2[i][d]) + u).join('，')}">
+    const u = c.kind === 'plank' ? '多久' : `（${CH_K[c.kind].u}）`, lab = k => (k === c.day && c.day <= c.days ? '今天' : T <= 7 ? `第${k}天` : String(k));
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="到第 ${d} 天一共：${P.map((p, i) => esc(p.name) + ' ' + chVu(c.kind, S2[i][d])).join('，')}">
         <path d="M${L} ${top}H${R}M${L} ${(top + bot) / 2}H${R}M${L} ${bot}H${R}" class="gr"/><path d="M${n1(X(0))} ${n1(Y(0))}L${n1(X(T))} ${n1(Y(c.target * T))}" class="tg"/>
         <path d="M${n1(X(d))} ${top - 6}V${bot}" class="cu"/>${ord.map(line).join('')}
         ${ticks.map(k => `<text x="${n1(X(k))}" y="${bot + 20}" text-anchor="middle" class="${k === d ? 'on' : ''}">${lab(k)}</text>`).join('')}</svg>
-      <div class="ch-lgh"><b>${d === c.day && c.day <= c.days ? '到今天' : `到第 ${d} 天`}一共（${u}）</b><span><i></i>目标 ${chAmt(c.kind, c.target * d)}</span></div>
+      <div class="ch-lgh"><b>${d === c.day && c.day <= c.days ? '到今天' : `到第 ${d} 天`}一共${u}</b><span><i></i>目标 ${chAmt(c.kind, c.target * d)}</span></div>
       <div class="ch-lg">${P.map((p, i) => `<button data-chw="${i}" class="${who === i ? 'on' : ''} ${who >= 0 && who !== i ? 'dim' : ''}" aria-pressed="${who === i}"><i style="background:${chCol(c, i)}"></i><span>${i === c.me ? '你' : esc(p.name)}</span><b>${chAmt(c.kind, S2[i][d])}</b></button>`).join('')}</div>`;
   }
   function chCvBind(c) {
