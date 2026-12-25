@@ -203,7 +203,7 @@
       const t = dead[me.id] ? `💀 你被 ${pname(G.killer[me.id])} 杀了 · 现在看全场` : '👀 你在旁边看全场';
       ctx.font = '800 14px sans-serif'; const tw = ctx.measureText(t).width + 20; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - tw / 2, H - 40, tw, 28); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, H - 26);
     }
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     ctx.shadowBlur = 0;
   }
   // 3D 上面那层字：先把「这一格要画什么」记下来，跟上一格一模一样就不画（有阴影的字盖满整个画面，每秒画 60 次很烫）。游戏照样每格叫，不用自己算有没有变。

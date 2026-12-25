@@ -36,7 +36,7 @@
 #hrdCv.hurt::after{opacity:1;transition:none;animation:none}
 @keyframes hrdPulse{50%{opacity:.3}}
 .hrd-hud{position:absolute;inset:0;z-index:4;pointer-events:none;font-variant-numeric:tabular-nums}
-.hrd-hp{position:absolute;left:calc(8px + env(safe-area-inset-left));top:8px;box-sizing:border-box;width:132px;padding:7px 10px 7px;border-radius:12px;background:rgba(11,9,8,.66);border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hrd-hp{position:absolute;left:calc(8px + env(safe-area-inset-left));top:8px;box-sizing:border-box;width:132px;padding:7px 10px 7px;border-radius:12px;background:rgba(18,29,65,.66);border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .hrd-hpl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink)}
 .hrd-hpl span{width:14px;font-size:11px;text-align:center}
 .hrd-hpl i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -45,18 +45,18 @@
 .hrd-hpl em{font-style:normal;font-weight:800;width:26px;text-align:right;color:var(--gold2)}
 .hrd-st{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;line-height:1;color:var(--ink);white-space:nowrap}
 .hrd-st b{color:var(--gold2);font-weight:800}.hrd-st b.out{color:#ff7b6b}
-.hrd-mid{position:absolute;left:50%;top:8px;transform:translateX(-50%);min-width:98px;padding:5px 11px 6px;border-radius:12px;background:rgba(11,9,8,.66);border:1px solid var(--hair2);text-align:center;line-height:1.15;white-space:nowrap}
+.hrd-mid{position:absolute;left:50%;top:8px;transform:translateX(-50%);min-width:98px;padding:5px 11px 6px;border-radius:12px;background:rgba(18,29,65,.66);border:1px solid var(--hair2);text-align:center;line-height:1.15;white-space:nowrap}
 .hrd-mid b{font:900 16px/1.15 var(--fd);color:var(--gold2)}
 .hrd-mid span{display:block;font-size:11px;color:var(--ink);margin-top:2px}
 .hrd-bossbar{display:none;height:6px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 .hrd-bossbar.on{display:block}.hrd-bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9a4cff,#ff5b7a);transition:width .15s}
-#hrdCv canvas.hrd-map{position:absolute;inset:auto;right:calc(8px + env(safe-area-inset-right));left:auto;top:8px;width:84px;height:84px;border-radius:12px;border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.4);background:rgba(11,9,8,.6)}
+#hrdCv canvas.hrd-map{position:absolute;inset:auto;right:calc(8px + env(safe-area-inset-right));left:auto;top:8px;width:84px;height:84px;border-radius:12px;border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.4);background:rgba(18,29,65,.6)}
 .hrd-say{position:absolute;left:50%;top:100px;transform:translateX(-50%);width:min(310px,84%);display:flex;flex-direction:column;align-items:center;gap:4px}
-.hrd-say div{box-sizing:border-box;max-width:100%;padding:4px 12px;border-radius:99px;background:rgba(11,9,8,.74);border:1px solid var(--hair2);font-size:13px;line-height:18px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rowin .22s both}
+.hrd-say div{box-sizing:border-box;max-width:100%;padding:4px 12px;border-radius:99px;background:rgba(18,29,65,.74);border:1px solid var(--hair2);font-size:13px;line-height:18px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rowin .22s both}
 .hrd-say div.bad{background:rgba(120,20,16,.82);border-color:rgba(255,140,120,.5);color:#ffe0da}
 .hrd-say div.ok{color:#bff0cf;border-color:rgba(120,220,150,.45)}
 .hrd-say div.big{font:900 20px/26px var(--fd);color:var(--gold2);padding:5px 18px;border-color:var(--gold)}
-.hrd-msg{position:absolute;left:50%;top:max(30%,212px);transform:translateX(-50%);box-sizing:border-box;width:min(290px,76%);padding:10px 14px;border-radius:16px;background:rgba(11,9,8,.6);border:1px solid var(--hair2);text-align:center;color:var(--ink);display:none}
+.hrd-msg{position:absolute;left:50%;top:max(30%,212px);transform:translateX(-50%);box-sizing:border-box;width:min(290px,76%);padding:10px 14px;border-radius:16px;background:rgba(18,29,65,.6);border:1px solid var(--hair2);text-align:center;color:var(--ink);display:none}
 .hrd-msg.on{display:block}
 .hrd-msg h4{margin:0;font:900 44px/1 var(--fd);color:var(--gold2)}
 .hrd-msg h5{margin:0;font:900 20px/1.2 var(--fd);color:var(--gold2)}
@@ -65,30 +65,30 @@
 .hrd-pad{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));pointer-events:none;user-select:none;-webkit-user-select:none}
 .hrd-pad>*{pointer-events:auto}
 #hrdCv.out .hrd-pad{display:none}
-.hrd-joy,.hrd-aim{position:relative;border-radius:50%;background:radial-gradient(circle,rgba(11,9,8,.3) 55%,rgba(217,180,106,.16));border:1px solid var(--hair2);touch-action:none;box-sizing:border-box}
+.hrd-joy,.hrd-aim{position:relative;border-radius:50%;background:radial-gradient(circle,rgba(18,29,65,.3) 55%,rgba(255,207,61,.16));border:1px solid var(--hair2);touch-action:none;box-sizing:border-box}
 .hrd-joy{width:124px;height:124px}
-.hrd-joy b,.hrd-aim b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6e2a8,#b88f45 70%,#5e4520);box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none}
+.hrd-joy b,.hrd-aim b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#b88f45 70%,#5e4520);box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none}
 .hrd-aim b{background:radial-gradient(circle at 35% 30%,#ffd0c4,#d2443a 70%,#5e1a14)}
 .hrd-joy:not(.on) b,.hrd-aim:not(.on) b{transition:transform .12s ease-out}
 .hrd-btns{position:relative;width:196px;height:186px;pointer-events:none}
 .hrd-aim{pointer-events:auto;position:absolute;right:0;bottom:0;width:112px;height:112px}
 .hrd-aim small{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:9px;font-weight:700;color:var(--mute);pointer-events:none}
 .hrd-aim.on small{display:none}
-.hrd-b{pointer-events:auto;position:absolute;border-radius:50%;border:1px solid var(--hair2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 40% 30%,rgba(60,48,34,.84),rgba(14,11,9,.88));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;padding:0}
+.hrd-b{pointer-events:auto;position:absolute;border-radius:50%;border:1px solid var(--hair2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 40% 30%,rgba(41,63,121,.84),rgba(19,31,68,.88));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;padding:0}
 .hrd-b span{position:relative;z-index:1}
 .hrd-b small{position:relative;z-index:1;font-size:9px;font-weight:700;margin-top:3px;color:var(--mute);white-space:nowrap}
 .hrd-b::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0) * 1turn),transparent 0);pointer-events:none}
 .hrd-b.ac{right:120px;bottom:4px;width:72px;height:72px;font-size:27px}
 .hrd-b.nd{right:128px;bottom:86px;width:56px;height:56px;font-size:21px}
 .hrd-b.ds{right:30px;bottom:122px;width:56px;height:56px;font-size:21px}
-.hrd-b.ac.go{border:1.5px solid var(--gold);box-shadow:0 0 0 4px rgba(217,180,106,.2),0 6px 18px rgba(0,0,0,.5);animation:hrdGo .8s ease-in-out infinite}
+.hrd-b.ac.go{border:1.5px solid var(--gold);box-shadow:0 0 0 4px rgba(255,207,61,.2),0 6px 18px rgba(0,0,0,.5);animation:hrdGo .8s ease-in-out infinite}
 .hrd-b.ac.go small{color:var(--gold2)}
 .hrd-b.ac.sos{border:1.5px solid #ff7b6b;box-shadow:0 0 0 4px rgba(255,90,70,.25);animation:hrdGo .35s ease-in-out infinite}
 .hrd-b.ac.dim{opacity:.45}
-.hrd-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.92),rgba(40,30,16,.94))}
+.hrd-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.92),rgba(31,48,95,.94))}
 .hrd-b.no{opacity:.4}
 @keyframes hrdGo{50%{transform:scale(1.07)}}
-.hrd-shop{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(6,5,4,.82);padding:12px;box-sizing:border-box}
+.hrd-shop{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(15,26,59,.82);padding:12px;box-sizing:border-box}
 .hrd-shop.on{display:flex}
 .hrd-shop h5{margin:0;font:900 21px var(--fd);color:var(--gold2)}
 .hrd-shop p{margin:0;font-size:12px;color:var(--mute)}
@@ -97,7 +97,7 @@
 .hrd-card:nth-child(2){animation-delay:.06s}.hrd-card:nth-child(3){animation-delay:.12s}
 .hrd-card>span{font-size:34px;line-height:1}
 .hrd-card b{display:block;font-size:16px;color:var(--gold2)}.hrd-card small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
-.hrd-card.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,106,.28)}
+.hrd-card.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,61,.28)}
 .hrd-card.off{opacity:.3}
 .hrd-tbar{width:min(330px,100%);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .hrd-tbar i{display:block;height:100%;background:var(--gold);border-radius:3px}
@@ -454,7 +454,7 @@
     else if (m.k === 'gt') { hrdSay(`💥 ${HRD_GN[m.i]} 破了！`, 'bad'); sfx.boom(); h.shake = Math.max(h.shake, 0.4); h.gfl[m.i] = 0.3; }
     else if (m.k === 'gl') { hrdSay(`⚠️ ${HRD_GN[m.i]} 快破了，去按住 🔧 修`, 'bad'); sfx.tick(); }
     else if (m.k === 'cr') { const C = HRD_CR[m.ty]; if (C) hrdSay(`📦 ${C[0]} ${C[1]}掉下来了，快去捡`, ''); sfx.pop(); }
-    else if (m.k === 'cp') { const C = HRD_CR[m.ty]; if (!C) return; if (m.ty === 'ammo') h.ammo = Math.min(h.amax, h.ammo + 90); if (m.ty === 'nade') h.nade = Math.min(6, h.nade + 1); hrdSay(`${C[0]} ${nm(m.by)} 捡到${C[1]}：${C[2]}`, 'ok'); hrdPart(m.x, 0.6, m.z, 10, '#f6e2a8', 5); sfx.ok(); if (m.by === me.id) fx.vib(20); }
+    else if (m.k === 'cp') { const C = HRD_CR[m.ty]; if (!C) return; if (m.ty === 'ammo') h.ammo = Math.min(h.amax, h.ammo + 90); if (m.ty === 'nade') h.nade = Math.min(6, h.nade + 1); hrdSay(`${C[0]} ${nm(m.by)} 捡到${C[1]}：${C[2]}`, 'ok'); hrdPart(m.x, 0.6, m.z, 10, '#ffe08a', 5); sfx.ok(); if (m.by === me.id) fx.vib(20); }
     else if (m.k === 'bk') { hrdSay('👑 夜王倒了！', 'ok'); sfx.big(); }
   }
   function hrdOnSnap(G, m) { // 不是房主：照房主的快照更新
@@ -614,9 +614,9 @@
     x.fillStyle = 'rgba(90,74,54,.75)'; x.fillRect(X(-H), X(-H), 2 * H * k, 2 * H * k); x.strokeStyle = 'rgba(160,128,84,.9)'; x.lineWidth = 1; x.strokeRect(X(-H), X(-H), 2 * H * k, 2 * H * k);
     x.fillStyle = '#ffb84d'; x.beginPath(); x.arc(X(0), X(0), 2, 0, 7); x.fill();
     HRD_GD.forEach((g, i) => { const v = h.gates[i] / HRD.GATE, gx = X(g[0] * H), gz = X(g[1] * H), L = HRD.GW * k / 2 + 1; if (v <= 0 && Math.floor(now / 250) % 2) return; x.strokeStyle = v <= 0 ? '#ff3b3b' : v < 0.4 ? '#ff8a3c' : v < 0.99 ? '#e8d25a' : '#63d08f'; x.lineWidth = 3; x.beginPath(); x.moveTo(gx + g[1] * L, gz - g[0] * L); x.lineTo(gx - g[1] * L, gz + g[0] * L); x.stroke(); });
-    for (const cr of h.crates) { x.fillStyle = '#f6e2a8'; x.fillRect(X(cr.x) - 2.5, X(cr.z) - 2.5, 5, 5); }
+    for (const cr of h.crates) { x.fillStyle = '#ffe08a'; x.fillRect(X(cr.x) - 2.5, X(cr.z) - 2.5, 5, 5); }
     for (const e of h.en.values()) { if (e.gone) continue; x.fillStyle = e.k === 5 ? '#c08cff' : e.k === 3 ? '#ff6fa0' : '#ff5b4a'; x.beginPath(); x.arc(X(e.x), X(e.z), e.k === 5 ? 3.5 : e.k === 2 ? 2.4 : 1.5, 0, 7); x.fill(); }
-    for (const id of G.ids) { const p = hrdOf(id); if (!p) continue; const mine = id === me.id, dn = h.down[id]; if (dn && Math.floor(now / 300) % 2) continue; x.fillStyle = dn ? '#ff3b3b' : mine ? '#f6e2a8' : pcolor(id); x.beginPath(); x.arc(X(p.x), X(p.z), mine ? 3 : 2.4, 0, 7); x.fill(); if (mine) { x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke(); } }
+    for (const id of G.ids) { const p = hrdOf(id); if (!p) continue; const mine = id === me.id, dn = h.down[id]; if (dn && Math.floor(now / 300) % 2) continue; x.fillStyle = dn ? '#ff3b3b' : mine ? '#ffe08a' : pcolor(id); x.beginPath(); x.arc(X(p.x), X(p.z), mine ? 3 : 2.4, 0, 7); x.fill(); if (mine) { x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke(); } }
   }
   // ── 画：3D 或 2D；名字 / 血条 / 字 / 箭头画在上面那层 2D ──
   function hrdDraw(G, dt, raw) {
@@ -646,7 +646,7 @@
     });
     const gc = [0, 0, 0, 0]; for (const e of h.en.values()) { if (e.gone || (Math.abs(e.x) <= HRD.H && Math.abs(e.z) <= HRD.H)) continue; const gi = Math.abs(e.x) > Math.abs(e.z) ? (e.x > 0 ? 1 : 3) : e.z < 0 ? 0 : 2; if (Math.hypot(e.x - HRD_GD[gi][0] * HRD.H, e.z - HRD_GD[gi][1] * HRD.H) < 9) gc[gi]++; }
     HRD_GD.forEach((g, i) => { if (gc[i] >= 2 && h.gates[i] / HRD.GATE >= 0.4) arrow(g[0] * HRD.H, g[1] * HRD.H, String(gc[i]), '#ff5b4a'); }); // 画面外面的门有怪在冲：红箭头 + 几只
-    for (const c of h.crates) { const C = HRD_CR[c.ty]; if (!C) continue; if (arrow(c.x, c.z, C[0], '#f6e2a8')) continue; const q = P(c.x, 1.5 + Math.sin(now / 300 + c.id) * 0.15, c.z); ctx.font = '22px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(C[0], q.x, q.y); }
+    for (const c of h.crates) { const C = HRD_CR[c.ty]; if (!C) continue; if (arrow(c.x, c.z, C[0], '#ffe08a')) continue; const q = P(c.x, 1.5 + Math.sin(now / 300 + c.id) * 0.15, c.z); ctx.font = '22px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(C[0], q.x, q.y); }
     for (const e of h.en.values()) { // 大只的怪：头上有血条
       if (e.gone || (e.k !== 2 && e.k !== 3)) continue; const T = HRD_T[e.k], q = P(e.x, T.y * 2 + 0.5, e.z); if (q.z > 1 || q.x < -30 || q.x > W + 30) continue;
       bar(q.x, q.y, e.k === 2 ? 36 : 28, (e.php != null ? e.php : e.hp) / e.mx, e.k === 3 ? '#ff6fa0' : '#c79bff');
@@ -656,9 +656,9 @@
       if (dn && !mine && arrow(p.x, p.z, '💀', '#ff5b4a')) continue; if (h.grab[id] && !mine && arrow(p.x, p.z, '🆘', '#ff6fa0')) continue;
       if (q.z > 1 || q.x < -40 || q.x > W + 40) continue;
       if (!mine) { txt(pname(id).slice(0, 6), q.x, q.y - 8, dn ? '#ff9a8c' : '#fff'); if (!dn) bar(q.x, q.y, 34, h.hp[id] / (h.mx[id] || 100), h.hp[id] / (h.mx[id] || 100) > 0.35 ? '#8fe3a8' : '#ff7b6b'); }
-      if (dn) { const f = P(p.x, 0.4, p.z); ring(f.x, f.y, h.rev[id] || 0, '#8fe3a8'); ctx.font = '17px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('💀', f.x, f.y + 1); if (!mine && !(h.rev[id] > 0.02)) txt('按住 ➕ 救', q.x, q.y + 6, '#f6e2a8', '800 11px sans-serif'); }
+      if (dn) { const f = P(p.x, 0.4, p.z); ring(f.x, f.y, h.rev[id] || 0, '#8fe3a8'); ctx.font = '17px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('💀', f.x, f.y + 1); if (!mine && !(h.rev[id] > 0.02)) txt('按住 ➕ 救', q.x, q.y + 6, '#ffe08a', '800 11px sans-serif'); }
       if (h.grab[id]) txt('🆘', q.x, q.y - (mine ? 4 : 24), '#fff', '18px sans-serif');
-      const m = h.me; if (mine && h.hold && m.act && m.act[0] === 'g') { const gi = +m.act[1], gq = P(HRD_GD[gi][0] * HRD.H, 0.6, HRD_GD[gi][1] * HRD.H); ring(gq.x, gq.y, h.gates[gi] / HRD.GATE, '#f6e2a8'); ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🔧', gq.x, gq.y + 1); }
+      const m = h.me; if (mine && h.hold && m.act && m.act[0] === 'g') { const gi = +m.act[1], gq = P(HRD_GD[gi][0] * HRD.H, 0.6, HRD_GD[gi][1] * HRD.H); ring(gq.x, gq.y, h.gates[gi] / HRD.GATE, '#ffe08a'); ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🔧', gq.x, gq.y + 1); }
     }
     for (const n of h.nums) { const q = P(n.x, 1.6, n.z); if (q.z > 1) continue; ctx.globalAlpha = Math.max(0, 1 - n.t / 0.6); txt(String(n.txt), q.x, q.y - n.t * 46, n.c, `900 ${n.big ? 18 : 13}px sans-serif`); } ctx.globalAlpha = 1;
   }
@@ -672,7 +672,7 @@
     HRD_GD.forEach(g => [-1, 1].forEach(sg => { const a = sg * HRD.GW / 2, b = sg * HH, tx = -g[1], tz = g[0]; ctx.moveTo(X(g[0] * HH + tx * a), Y(g[1] * HH + tz * a)); ctx.lineTo(X(g[0] * HH + tx * b), Y(g[1] * HH + tz * b)); })); ctx.stroke();
     HRD_GD.forEach((g, i) => { const v = h.gates[i] / HRD.GATE; if (v <= 0) return; const a = HRD.GW / 2, tx = -g[1], tz = g[0]; ctx.strokeStyle = h.gfl[i] > 0 ? '#fff' : v < 0.4 ? '#c0573c' : '#b08a52'; ctx.lineWidth = Math.max(2, (0.15 + 0.3 * v) * s); ctx.beginPath(); ctx.moveTo(X(g[0] * HH - tx * a), Y(g[1] * HH - tz * a)); ctx.lineTo(X(g[0] * HH + tx * a), Y(g[1] * HH + tz * a)); ctx.stroke(); });
     if (h.slam) { ctx.fillStyle = `rgba(255,60,60,${0.18 + 0.3 * h.slam.p})`; dot(h.slam.x, h.slam.z, h.slam.r); ctx.fillStyle = 'rgba(255,60,60,.35)'; dot(h.slam.x, h.slam.z, h.slam.r * h.slam.p); }
-    for (const c of h.crates) { ctx.fillStyle = '#8a6a42'; ctx.fillRect(X(c.x) - 0.5 * s, Y(c.z) - 0.5 * s, s, s); ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2; ctx.strokeRect(X(c.x) - 0.5 * s, Y(c.z) - 0.5 * s, s, s); }
+    for (const c of h.crates) { ctx.fillStyle = '#8a6a42'; ctx.fillRect(X(c.x) - 0.5 * s, Y(c.z) - 0.5 * s, s, s); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.strokeRect(X(c.x) - 0.5 * s, Y(c.z) - 0.5 * s, s, s); }
     for (const t of h.tur) { ctx.fillStyle = '#6f7880'; dot(t.x, t.z, 0.5); ctx.strokeStyle = '#cfd6dc'; ctx.lineWidth = Math.max(2, 0.16 * s); ctx.beginPath(); ctx.moveTo(X(t.x), Y(t.z)); ctx.lineTo(X(t.x + Math.cos(t.a || 0) * 0.9), Y(t.z + Math.sin(t.a || 0) * 0.9)); ctx.stroke(); }
     for (const e of h.en.values()) { // 怪：一颗球 + 两个眼睛
       if (e.gone) continue; const T = HRD_T[e.k], fa = e.fa || 0, pr = e.k === 4 ? 1 + Math.sin(now * 14 + e.id) * 0.1 : 1; if (X(e.x) < -40 || X(e.x) > W + 40 || Y(e.z) < -40 || Y(e.z) > H + 40) continue;
@@ -681,7 +681,7 @@
     }
     for (const id of G.ids) { // 人
       const p = hrdOf(id); if (!p) continue; const mine = id === me.id, dn = h.down[id]; ctx.globalAlpha = dn ? 0.45 : 1;
-      if (mine) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(p.x), Y(p.z), 0.72 * s, 0, 7); ctx.stroke(); }
+      if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(p.x), Y(p.z), 0.72 * s, 0, 7); ctx.stroke(); }
       ctx.fillStyle = pcolor(id); dot(p.x, p.z, 0.45); if (!dn) { ctx.strokeStyle = p.fl > 0 ? '#fff3c4' : '#1c1814'; ctx.lineWidth = Math.max(3, 0.2 * s); ctx.beginPath(); ctx.moveTo(X(p.x + Math.cos(p.a) * 0.3), Y(p.z + Math.sin(p.a) * 0.3)); ctx.lineTo(X(p.x + Math.cos(p.a) * 0.95), Y(p.z + Math.sin(p.a) * 0.95)); ctx.stroke(); }
       ctx.globalAlpha = 1;
     }

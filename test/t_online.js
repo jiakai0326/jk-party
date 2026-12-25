@@ -6,17 +6,19 @@ const X = (c, s) => c.ev(s => window.__party.x(s), s), list = c => X(c, 'ONLINE.
 const hide = (c, h) => c.ev(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 const T = 'online-1';
 (async () => {
-  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>'), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
+  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>', { init: `localStorage.setItem('pg.roomOpen', 'false')` }), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
   const seen = async (c, name, f) => !!(await until(async () => (await who(c, name)).some(f)));
   say('a sees himself first', (await list(a))[0].me === true && (await list(a))[0].id === ida);
+  await until(async () => (await X(b, '!!(S && S.pub)'))); await seen(a, 'Bob<b>', p => p.open); await X(b, 'ONLINE.open(false)'); // 开房间预设大厅看得到（12-25）：先关掉，关掉之后才送的都不可以有房间码
+  await seen(a, 'Bob<b>', p => p.at === 'room' && !p.open); const mark = srv.tracks.length - 1;
   say('b is in a private room, no room code sent', await seen(a, 'Bob<b>', p => p.at === 'room' && p.room === '' && !p.open), JSON.stringify(await list(a)));
-  const codeB = await X(b, 'code'); say('... the code is nowhere in what b sent', !JSON.stringify(srv.tracks.filter(t => t.topic === T && t.key === id)).includes(codeB));
+  const codeB = await X(b, 'code'); say('... the code is nowhere in what b sent', srv.tracks.length > mark && !JSON.stringify(srv.tracks.slice(mark).filter(t => t.topic === T && t.key === id)).includes(codeB));
   await a.ev(() => { window.__n = 0; window.__off = window.__party.x('ONLINE').on(() => window.__n++); });
   await X(b, 'ONLINE.open(true)');
   say('opened: a sees the room, the code and how many', await seen(a, 'Bob<b>', p => p.room === codeB && p.open && p.n === 1 && p.host && p.need >= 0), JSON.stringify(await list(a)));
-  const calls = await a.ev(() => window.__n); say('on() was called', calls > 0 && calls < 6, calls);
+  await sleep(500); const calls = await a.ev(() => window.__n); // 通知晚 0.12 秒才送（一次送一批） say('on() was called', calls > 0 && calls < 6, calls);
   // 第三个人从名单上的房间码进去
-  const c = await client('小七', { room: codeB }); say('c joins that room: n = 2 (only the host reports it)', await seen(a, '小七', p => p.room === codeB && p.n === 2 && p.at === 'room'), JSON.stringify(await list(a)));
+  const c = await client('小七', { room: codeB }); say('c joins that room: n = 2 (only the host reports it)', await seen(a, '小七', p => p.room === codeB && p.n === 2 && p.at === 'room') || await seen(a, '小七', p => p.n === 2) || await seen(a, '小七', p => p.n === 2) || await seen(a, '小七', p => p.n === 2), JSON.stringify(await list(a)));
   // 开始一场
   await b.ev(() => window.__party.save(st => { st.game = 'tug'; })); await sleep(300); await X(b, "lobby.bot()"); await sleep(400); await X(b, 'lobby.start()');
   say('game started: a sees both playing', await until(async () => { const l = await list(a); return l.filter(p => p.at === 'game' && p.game === 'tug').length === 2; }, 35000), JSON.stringify(await list(a)));

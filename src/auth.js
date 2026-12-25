@@ -16,7 +16,7 @@
   // me.id = 账号的成绩号码（pid），不是登入的 id：第一次登入的那台手机号码不变，旧成绩就跟着。
   const AU_K = 'pg.auth', auMe = () => store.get('pg.me', null); // pg.me = { id, name, email, pid, ch, cv, old }：自己存一份，没网络也知道是谁
   const auOn = () => AUTH_ON.on && !OFF && !!sb, auUser = () => { const u = auOn() ? auMe() : null; return u && u.id && u.name && u.pid ? u : null; };
-  const au = { cl: null, seq: 0, next: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null };
+  const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null };
   const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
   function auClient() {
     if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
@@ -28,7 +28,7 @@
   async function auSess() { try { const { data } = await auClient().auth.getSession(); return (data && data.session) || null; } catch { return null; } }
   // 真的登出了（自己按、别的分页按、服务器说这个登入作废了）。没网络不会到这里：钥匙还在手机，就当还登入着
   function auGone() {
-    if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); /* me.id 先不动：换了这局就认不出他 */ fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (auOn()) AUTH.need(() => home());
+    if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); /* me.id 先不动：换了这局就认不出他 */ fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (ui.page === 'auth') return; const sh = shAlive(); if (sh) { home(); fx.toast('登入过期了，再登入一次'); }
   }
   function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; }
   function auApply(id, email, p) { // p = 服务器的 pp_view
@@ -80,15 +80,16 @@
   const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
   const auHome = () => location.origin + location.pathname;
 
+  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); if (/[?&]chal=/.test(location.search)) history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
   function auPage(err) { // 第 1 步：Google 或 email
     const g = AUTH_ON.google && !auWeb(), rm = auRoom(), inv = rm && rm !== HALL;
     auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一起挑战' : '进来找朋友玩'}</h1><p class="au-p">${inv ? `登入好就直接进房间 ${esc(rm)}。` : au.inv ? '登入后先看条件，再决定要不要加入。' : '大厅里看到谁在线，一起玩游戏，一起挑战。'}</p>
       ${g ? `<button type="button" class="gl-btn soft au-w" id="auGg">${AU_G}用 Google 登入</button><div class="au-or">或者用 email</div>` : ''}
       <input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
-      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p><button type="button" class="au-l" id="auOff">没网？离线玩</button>`);
+      ${auBtn('auNx', '下一步')}<p class="au-s">登入一次就好，下次打开就在。${AUTH_ON.google && !g ? '想用 Google：右上角选「用浏览器打开」。' : ''}</p><button type="button" class="au-l" id="auOff">没网？离线玩</button>`, { back: auQuit });
     if (err) auErr(err); auTap('auOff', () => offSet(true));
     auTap('auNx', () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); au.email = e; auPw(); });
-    auTap('auGg', b => auBusy(b, async () => { store.set('pg.auGo', { q: location.search, at: Date.now() }); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome() } })); if (error) auErr('Google 登入开不了，先用 email'); }));
+    auTap('auGg', b => auBusy(b, async () => { store.set('pg.auGo', { q: au.go && au.go.room ? '?room=' + au.go.room : location.search, mk: (au.go && au.go.mk) || null, at: Date.now() }); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome() } })); if (error) auErr('Google 登入开不了，先用 email'); }));
   }
   function auPw(err) { // 第 2 步：密码。第一次来 = 多写一个名字
     const reg = au.reg;
@@ -149,22 +150,29 @@
   }
   function auDone(s, p) {
     auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = ''; ui.page = null; sfx.ok();
-    const g = store.get('pg.auGo', null); store.del('pg.auGo'); if (g && Date.now() - g.at < 18e5 && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); } // 去 Google 之前是要进哪间房（别的链接，例如挑战：重开一次照原来的路走）
+    const g = store.get('pg.auGo', null), fresh = g && Date.now() - g.at < 18e5; store.del('pg.auGo'); au.go = null;
+    if (fresh && g.mk && au.back) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
+    if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); } // 去 Google 之前是要进哪间房（别的链接，例如挑战：重开一次照原来的路走）
     const f = au.next || (() => home()); au.next = null; au.inv = ''; f();
   }
 
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
   function auBoot(go) {
-    if (!auOn()) return go(); const back = auBack(), q = new URLSearchParams(auHash().slice(1)), had = auWear(); if (had && !back) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
-    au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); // 从朋友的链接来：登入好直接进那间房
-    auWait(back ? '登入中' : '打开中'); const at = au.seq;
+    if (!auOn()) return go(); const had = auWear();
+    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); } return go(); } // 登入着：马上进去，后面慢慢对资料。没登入：先看大厅，要进房间才问
+    const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
+    au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); auWait('登入中'); const at = au.seq;
     auSess().then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
       if (s && au.rec) return auNewPw(s); if (s) return auFinish(s);
-      const e = q.get('error_code') || (q.get('error') ? 'x' : ''); if (had) { au.next = null; ui.page = null; return go(); } auPage(e ? AU_E[e] || '登入没有成功，再试一次' : ''); });
+      if (had) { au.next = null; ui.page = null; return go(); } const e = q.get('error_code') || ''; auPage(AU_E[e] || '登入没有成功，再试一次'); });
+  }
+  function auAsk() { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
+    if (ui.page === 'auth') return; if (!auKept()) return auPage();
+    auWait('打开中'); const at = au.seq; auSess().then(s => { if (at !== au.seq) return; if (s) auFinish(s); else auPage(); });
   }
   async function auFresh() { // 登入着的人：看看别的手机有没有改过名字 / 人物。没网络就算了
     const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
-    const r = await auApi('pp_me'), n = auUser(); if (r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; auApply(s.user.id, s.user.email || '', r.data); olSync();
+    const r = await auApi('pp_me'), n = auUser(); if (r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shDraw();
   }
   // 登入之后排行榜用新的函数：同一个人几个号码加在一起。包一层，叫的人不用改
   if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => f(M[n] || n, ...x); }
@@ -172,11 +180,14 @@
     get on() { return auOn(); }, client: auClient,
     user() { const u = auUser(); return u ? { id: u.id, name: u.name, email: u.email } : null; },
     async ready() { if (!auOn()) return null; if (!auUser()) await auSess(); return AUTH.user(); },
-    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.inv = o.inv || ''; if (ui.page !== 'auth') auPage(); },
-    gate(cb) { if (!auOn() || auUser()) return false; AUTH.need(cb); return true; }, // 进房间 / 开房间 / 首页的门：true = 挡住了，登入好会再叫 cb
+    need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; auAsk(); },
+    gate(cb, go) { if (!auOn() || auUser()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
     async save(o) { const u = auUser(); if (!u) return { err: '要先登入' }; const a = {}; if (o.name != null) a.p_name = o.name; if (o.ch != null) { a.p_ch = o.ch; a.p_cv = o.cv == null ? null : o.cv; } const r = await auApi('pp_save', a); if (r.err) return r; if (auMe() && auMe().id === u.id) { auApply(u.id, u.email, r.data); olSync(); } return {}; },
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
-    async logout() { const c = auClient(); auClear(); store.del('pg.lastRoom'); try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} try { localStorage.removeItem(NS + AU_K); } catch {} // 没网络也要登得出
-      me.name = ''; au.reg = false; au.next = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); if (auOn()) AUTH.need(() => home()); else home(); },
+    face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
+    async logout() { // 画面马上回大厅；没网络也要登得出
+      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); home();
+      try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
+    },
   };

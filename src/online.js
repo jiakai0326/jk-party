@@ -14,11 +14,11 @@
   const olDev = (() => { let d = store.get('pg.dev', ''); if (typeof d !== 'string' || !/^\w{4,16}$/.test(d)) store.set('pg.dev', (d = uid())); return d; })(); // 这台手机的号码：重连后旧的自己还没消失，靠它知道是同一台
   const olInt = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : 0);
   const olName = s => [...String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').trim()].slice(0, 12).join('');
-  const olWant = () => (!OFF && !!sb && !document.hidden && (typeof AUTH === 'undefined' || !AUTH.on || !!AUTH.user()) ? me.id : ''); // 不连 = ''
+  const olWant = () => (!OFF && !!sb && !document.hidden ? me.id : ''); // 不连 = ''
 
   // 我现在的样子（从房间状态算，不用每个画面自己报）
   function olMine() {
-    const name = olName(me.name || ''); if (!name) return null; // 还没写名字的人：看得到别人，别人看不到他
+    const name = olName(me.name || ''); if (!name || (AUTH.on && !AUTH.user())) return null; // 要登入可是还没登入，或 还没写名字的人：看得到别人，别人看不到他
     const st = S, play = !!st && st.phase === 'play', hall = code === HALL, pub = !!st && (hall || !!st.pub), host = !!st && role === 'host' && !hall;
     const p = { id: me.id, name, ch: chxKey[me.ch] ? me.ch : '', cv: olInt(me.cv, 0, 40) || null, at: !st ? (ui.page === 'chal' ? 'chal' : 'hall') : play ? 'game' : hall ? 'hall' : 'room', game: '', room: pub ? code : '', open: false, need: 0, n: 0, host: host && pub, me: true };
     if (play || p.host) p.game = GAMES[st.game] ? st.game : '';

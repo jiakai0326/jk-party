@@ -157,7 +157,7 @@ alter table public.pp_people enable row level security;
 alter table public.pp_pids enable row level security;
 alter table public.pp_old enable row level security;
 revoke all on public.pp_people, public.pp_pids, public.pp_old from public, anon, authenticated;
-grant select on public.pp_people to authenticated;             -- 只看得到自己那一行；没有写的权限，也没有写的 policy
+grant select (id, name, ch, cv) on public.pp_people to authenticated; -- 只看得到自己那一行；没有写的权限，也没有写的 policy
 create policy pp_people_mine on public.pp_people for select to authenticated using (id = (select auth.uid()));
 
 -- 函数：先全部关掉，再只开手机要用的
@@ -171,7 +171,4 @@ end $$;
 
 commit;
 
--- ───────── 跟挑战共用一张名字表 ─────────
--- 挑战的草稿（docs/challenge_sql_draft.sql）不改也可以跑，两边不会撞。最好共用：先跑这一份，再跑挑战那份，挑战那份只改两样：
---   ① 删掉「create table public.ch_people (…);」   ② 其他的 ch_people 全部换成 pp_people
--- test/t_social_sql.js 会照这样做一次，确定跑得过。
+-- 跟挑战一起跑的那一份：docs/social_all.sql（node test/mk_social_all.js 拼出来的，共用 pp_people）。

@@ -10,12 +10,18 @@ exports.client = async (name, o = {}) => {
   page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|INFO: Created TensorFlow Lite/.test(m.text())) errs.push(name + ': ' + m.text()); });
   page.on('dialog', d => d.accept());
   if (!o.raw) await page.addInitScript(() => { window.__jkTest = 1; }); if (o.init) await page.addInitScript(o.init); /* o.init：开页前先跑的一段（例如假的 120 Hz 屏幕） */ if (process.env.PROV) await page.addInitScript(() => { window.__jkProv = 1; });
+  if (o.acct) { await page.goto(base); await page.click('[data-nav=me]'); await page.fill('#aname', name); await page.fill('#apw', 'pw1234'); await page.click('#register'); await page.waitForSelector('.who2'); } // 户口在「我」那页（shell.js）
   await page.goto(base + (o.room ? '?room=' + o.room : ''));
   await page.waitForSelector('#hall, #join');
-  if (o.acct) { await page.fill('#aname', name); await page.fill('#apw', 'pw1234'); await page.click('#register'); await page.waitForSelector('.who2'); } else await page.fill('#nm', name);
+  if (!o.acct) await page.fill('#nm', name);
   await page.click(o.room ? '#join' : o.hall ? '#hall' : '#host'); await page.waitForSelector('.lobby, .stage');
+  exports.autoPick(page);
   const c = { page, name, ev: (f, a) => page.evaluate(f, a), st: () => page.evaluate(() => window.__party.state()), has: s => page.evaluate(s => !!document.querySelector(s), s),
-    click: async (s, w = 250) => { await page.click(s); await exports.sleep(w); }, shot: (n, full) => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png'), fullPage: !!full }) };
+    click: async (s, w = 250) => { if (/^\[data-nav|^#(offOn|newsBtn)$/.test(s) && (await page.$('#noRoom'))) await page.click('#noRoom'); /* 链接那页没有导航：先去大厅 */ if (['#offOn', '#newsBtn'].includes(s) && !(await page.$(s))) await page.click('[data-nav=me]'); await page.click(s); await exports.sleep(w); }, shot: (n, full) => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png'), fullPage: !!full }) };
   return c;
 };
 exports.done = async cs => { await exports.sleep(200); await browser.close(); srv.close(); return errs; };
+// 房间和「换游戏」是两页（2026-12-25）：要按游戏 / 搜索 / 分类就先开那一页，要按房间的东西就先回房间。测试照旧写 click('[data-game=x]')
+const PICK = /#allTiles|\[data-game|\.gt\b|#gSearch|#gClear|\[data-cat|#cupOpen|#spin\b/, ROOM = /#invite|#bot\b|#sbInfo|#menuBtn\b|#micBtn|#emoBtn|\[data-pp|\[data-kick|^#start\b|\[data-opt|\[data-match|\[data-chips/;
+exports.pick = (page, on) => (page.page || page).evaluate(on => { const P = window.__party, S = P && P.state(); if (!S || S.phase !== 'lobby' || !document.querySelector('.lobby')) return; const u = P.ui(); if (!!u.pk === on || (!on && (u.gs || u.ae))) return; u.pk = on; if (on) u.gs = null; P.x('render')(true); }, on !== false);
+exports.autoPick = page => { for (const k of ['click', 'fill']) { const f = page[k].bind(page); page[k] = async (s, ...a) => { if (typeof s === 'string') { if (PICK.test(s)) await exports.pick(page, true); else if (ROOM.test(s)) await exports.pick(page, false); } return f(s, ...a); }; } };

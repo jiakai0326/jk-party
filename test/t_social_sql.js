@@ -1,9 +1,9 @@
 // 👤 账号的 SQL 草稿：真的跑得动吗、冒充 / 偷成绩 / 改别人的挡得住吗、跟挑战那份会不会撞。
-// 用装在记忆体里的 Postgres：PGLITE=<解开的 package 文件夹> node test/t_social_sql.js。没有就跳过。不碰真的数据库。CHAL_SQL=<挑战的草稿> 才会测两份一起跑。
+// 用装在记忆体里的 Postgres：PGLITE=<解开的 package 文件夹> node test/t_social_sql.js。没有就跳过。不碰真的数据库。同一套攻击跑两次：只有账号的草稿、跟挑战拼在一起的 docs/social_all.sql。
 const fs = require('fs'), path = require('path');
-let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : JSON.stringify(x)); };
+let bad = 0, tag = ''; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + tag + t, ok ? '' : JSON.stringify(x)); };
 if (!process.env.PGLITE) { console.log('SKIP：没有给 PGLITE'); process.exit(0); }
-const rd = f => fs.readFileSync(path.join(__dirname, '../docs', f), 'utf8'), draft = rd('social_sql_draft.sql');
+const rd = f => fs.readFileSync(path.join(__dirname, '../docs', f), 'utf8');
 const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 (async () => {
   const { PGlite } = await import('file:///' + path.join(process.env.PGLITE, 'dist/index.js').replace(/\\/g, '/'));
@@ -15,7 +15,8 @@ const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
       create function jk_login(p_name text, p_pw text) returns json language plpgsql security definer set search_path = public as $$ declare r jk_fake; begin select * into r from jk_fake where name = p_name and pw = p_pw; if not found then raise exception '名字或密码不对'; end if; return json_build_object('id', r.id, 'name', r.name, 'token', r.token); end $$;
       create function party_super(pw text) returns boolean language sql security definer set search_path = public as $$ select pw = 'super' $$;
       insert into jk_fake (name, pw, token) values ('Jenson', 'old1', 'tokJ'), ('Wai Hao', 'old2', 'tokW');`); return pg; }; // 旧户口的表：假的，只有「用 jk_login 会回 id / name / token」是照 app 现在的用法
-  const pg = await fresh(), snap = async () => JSON.stringify((await pg.query(`select c.oid::regclass::text n, coalesce(c.relacl::text, '') || c.relrowsecurity a from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname in ('public', 'auth') and c.relname not like 'pp\\_%' union all select p.oid::regprocedure::text, coalesce(p.proacl::text, '') || md5(p.prosrc) from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname in ('public', 'auth') and p.proname not like 'pp\\_%' order by 1`)).rows);
+  const run = async draft => {
+  const pg = await fresh(), snap = async () => JSON.stringify((await pg.query(`select c.oid::regclass::text n, coalesce(c.relacl::text, '') || c.relrowsecurity a from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname in ('public', 'auth') and c.relname !~ '^(pp|ch)_' union all select p.oid::regprocedure::text, coalesce(p.proacl::text, '') || md5(p.prosrc) from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname in ('public', 'auth') and p.proname !~ '^(pp|ch)_' order by 1`)).rows);
   const st = (pid, name, game, rank, k) => pg.query('select party_stat_add($1,$2,$3,$4,$5)', [pid, name, game, rank, k]), mt = (pid, name, sc, k) => pg.query("select party_match_add($1,$2,'hook',$3,'{\"hit\":2}',$4)", [pid, name, sc, k]);
   const J = (await pg.query("select id::text from jk_fake where name = 'Jenson'")).rows[0].id;
   for (let i = 0; i < 5; i++) await st('aaaa1111', '小明', 'tug', 1, 'k' + i); await st('bbbb2222', '小明电脑', 'tug', 2, 'kb'); await st(J, 'Jenson', 'uno', 1, 'kj'); await mt('aaaa1111', '小明', 8, 'm1'); await mt('bbbb2222', '小明电脑', 6, 'm2');
@@ -54,10 +55,16 @@ const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
   const defs = (await pg.query("select p.proname from pg_proc p where proname like 'pp\\_%' and prosecdef and (proconfig is null or not proconfig::text like '%search_path%')")).rows; say('every definer function has a fixed search_path', !defs.length, defs);
   // 看得懂钥匙之后（真的跑之前要补的那一行）
   await pg.exec("create or replace function public.pp_old_by_token(p_token text) returns jsonb language sql stable set search_path = '' as $$ select jsonb_build_object('id', id, 'name', name, 'token', token) from public.jk_fake where token = p_token $$"); await fn(6, 'pp_start', { p_name: 'Wai Hao' }); r = await fn(6, 'pp_link_old', { p_token: 'tokW' }); say('with the key looked up: linked without a password', r.d.old && r.d.old.name === 'Wai Hao', r); say('... a wrong key still asks for the password', (await fn(3, 'pp_link_old', { p_token: 'nope' })).d.need_pw === true);
-  // 跟挑战那份一起
-  const cf = process.env.CHAL_SQL; if (cf) { const chal = fs.readFileSync(cf, 'utf8'); await pg.exec(chal); say('challenge draft runs after this one, unchanged', true);
-    const p2 = await fresh(); await p2.exec(draft); const one = chal.replace(/create table public\.ch_people \([\s\S]*?\n\);\n/, ''); say('... found its name table', one !== chal); await p2.exec(one.replace(/ch_people/g, 'pp_people')); say('challenge draft on the shared name table runs', true);
-    await p2.exec(`set role authenticated; select set_config('request.uid', '${U(1)}', false);`); await p2.query("select pp_start('小明')"); const c = (await p2.query("select ch_create('push', 20, 3, current_date + 2, 500) r")).rows[0].r; say('... the name from the account is the name in the challenge', c.people[0].name === '小明', c); let er = ''; try { await p2.query("update pp_people set name = 'x'"); } catch (e) { er = e.message; } say('... and still locked', /permission denied/.test(er), er); }
-  else console.log('SKIP：没有给 CHAL_SQL，没测两份一起跑');
+  if (!tag) return;
+  // 两份共用一张名字表：挑战那边也不能冒充
+  say('one name table only', (await pg.query("select count(*)::int n from pg_class where relname in ('pp_people', 'ch_people') and relkind = 'r'")).rows[0].n === 1);
+  const day = (await pg.query('select (public.ch_day(now()) + 2)::text d')).rows[0].d, mk = await fn(4, 'ch_create', { p_kind: 'push', p_target: 20, p_days: 3, p_start: day, p_amount: 500 }); say('the account name is the name in the challenge', mk.d && mk.d.people[0].name === 'Jenson', mk);
+  say('ch_name: a taken name is refused', /有人用了/.test((await fn(2, 'ch_name', { p_name: 'jen\u200bson' })).err || '')); say('ch_name: nobody without a login', /permission denied/.test((await q(0, "select public.ch_name('x')", 'anon')).err || ''));
+  const jn = await fn(2, 'ch_join', { p_code: mk.d.code, p_v: 1, p_amount: 500 }); say('a friend joins', jn.d && jn.d.people.length === 2, jn); const see = (await q(2, 'select id, name from public.pp_people order by name')).d; say('he reads names of people in his challenge, nobody else', see.length === 2 && !see.some(x => x.name === '小明'), see);
+  for (const s of ['select pid from public.pp_people', 'select * from public.pp_people', "update public.pp_people set name = 'x'", 'select * from public.pp_old']) say('still locked: ' + s.slice(0, 40), /permission denied/.test((await q(2, s)).err || ''));
+  // 先从挑战登记名字、后来才接成绩的人
+  say('named by the challenge first: fine', (await fn(7, 'ch_name', { p_name: '阿七' })).d === '阿七'); r = await fn(7, 'pp_start', { p_name: '阿七', p_pid: 'gggg7777' }); say('... then his phone number is linked as usual', r.d && r.d.pid === 'gggg7777', r);
+  };
+  await run(rd('social_sql_draft.sql')); tag = '[all] '; const all = rd('social_all.sql'); say('docs/social_all.sql is up to date (node test/mk_social_all.js)', all.replace(/\r/g, '') === require('./mk_social_all')()); await run(all);
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('FAIL t_social_sql', String(e.stack || e).slice(0, 900)); process.exit(1); });

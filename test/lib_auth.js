@@ -10,6 +10,7 @@ exports.open = async (name, o = {}) => {
   await page.route(u => u.hostname !== 'localhost', r => (r.request().url().includes('unpkg.com') && r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.abort())); // 别的网站一律不给连
   page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); }); page.on('dialog', d => d.accept());
   await page.addInitScript(([on, st]) => { window.__jkTest = 1; if (location.protocol === 'about:') return; if (on) window.__authOn = on; if (!localStorage.getItem('__seed')) { localStorage.setItem('__seed', '1'); const p = window.__jkNS || ''; Object.entries(st || {}).forEach(([k, v]) => localStorage.setItem(p + k, JSON.stringify(v))); } }, [o.on || null, o.store || {}]);
-  await page.goto(base + (o.room ? '?room=' + o.room : '') + (o.hash || ''));
+  if (o.init) await page.addInitScript(o.init);
+  await page.goto(base + (o.room ? '?room=' + o.room : o.q || '') + (o.hash || ''));
   return { page, ctx, name, base, x: s => page.evaluate(s => window.__party.x(s), s), shot: n => page.screenshot({ path: path.join(__dirname, '..', 'shots', n + '.png') }) };
 };

@@ -95,90 +95,12 @@
 
   // ───────── 首页 ─────────
   const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
-  function home(err = '') {
+  function home(err = '') { // 首页 = 外壳（shell.js：大厅 / 游戏 / 开房间 / 挑战 / 我）
     uiGlass(true);
-    joinN++; leaveRoom(true);
-    app.className = ''; invalidate(); ov.innerHTML = '';
-    const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-    const last = store.get('pg.lastRoom', null);
-    const games = Object.values(GAMES);
-    const who = `<div class="mecard"><button class="chx-me" id="chBig" aria-label="换人物"><canvas></canvas><span>换人物</span></button>${acct ? `<div class="who2"><b>${esc(acct.name)}</b><span>已登入，成绩会记进排行榜</span></div>` : `<div class="mename"><label for="nm">你的名字</label><input id="nm" maxlength="12" placeholder="例如：Jia Kai" value="${esc(me.name)}"></div>`}<p class="chx-ln" id="chLn"></p></div>`;
-
-    app.innerHTML = `
-      <header class="hero h2">
-        <div class="seal">派对</div>
-        <div><h1>朋友局</h1><p>${games.length} 个小游戏，手机打开就玩，不用下载</p></div>
-      </header>
-      ${OFF ? `<section class="panel offp">
-          <div class="off-h"><span>✈️</span><div><b>离线模式</b><small>${OFF === 'flag' ? '不用上网' : '现在没有网络'}，一台手机对电脑玩。成绩只记在这台手机。</small></div></div>
-          ${who}
-          <button class="btn gold big" id="offGo">开始玩</button>
-          ${last && last.startsWith('OF') ? `<button class="btn ghost" id="resume">回到刚才的离线房间</button>` : ''}
-          <button class="link" id="offOff">📶 有网了？回到联机</button>
-        </section>` : room ? `<section class="panel invite">
-          <div class="inv-t">朋友叫你进房间</div><div class="inv-code">${esc(room)}</div>
-          ${who}
-          <button class="btn gold big" id="join">进去玩</button>
-          <button class="link" id="noRoom">不要这个房间，我要开别的</button>
-        </section>` : `<section class="panel">
-          ${who}
-          <button class="btn gold big" id="hall">进大厅</button>
-          <p class="hint center">大家都在同一个大厅，进去就看到谁在线</p>
-          <div class="joinrow"><button class="btn" id="host">开私人房间</button><input id="code" maxlength="4" placeholder="房间码" autocapitalize="characters"><button class="btn" id="join">加入</button></div>
-          ${last ? `<button class="btn ghost" id="resume">回到刚才的房间 ${esc(last)}</button>` : ''}
-        </section>`}
-      ${err ? `<p class="err">${esc(err)}</p>` : ''}
-      ${sb ? '' : `<p class="err">联机工具载入失败，检查网络再重新整理。</p>`}
-      ${OFF ? '' : `<button class="btn ghost offbtn" id="offOn">✈️ 没网？离线玩（一台手机对电脑）</button>`}
-      ${OFF ? '' : acct ? `<div class="row2 acctrow"><button class="btn sm" id="boardBtn">🏆 排行榜和战绩</button><button class="btn sm ghost" id="logout">登出 ${esc(acct.name)}</button></div>`
-      : `<details class="panel acct" ${window.__jkTest || err ? 'open' : ''}><summary>🏆 登入户口，成绩记进排行榜</summary>
-          <input id="aname" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username">
-          <input id="apw" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password">
-          <div class="row2"><button class="btn" id="login">登入</button><button class="btn" id="register">注册</button></div>
-          <button class="link" id="boardBtn">先看排行榜</button>
-        </details>`}
-      <section class="shelf"><div class="lbl">大家最爱玩</div>
-        <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
-      </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>
-      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
-    { // 我的人物：会动，点一下开选人画面
-      const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
-      if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
-    }
-    const name = () => {
-      if (acct) return acct.name;
-      const n = $('#nm').value.trim();
-      if (!n) { $('#nm').focus(); $('#nm').classList.add('shake'); return null; }
-      me.name = n; store.set('pg.name', n); return n;
-    };
-    const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = () => { sfx.unlock(); fn(); }; };
-    on('host', () => name() && createRoom());
-    on('offGo', () => name() && createRoom());
-    on('offOn', () => offSet(true)); on('offOff', () => offSet(false));
-    on('hall', () => name() && joinRoom(HALL));
-    on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); home(); });
-    on('join', () => {
-      const c = room || ($('#code').value || '').trim().toUpperCase();
-      if (!name()) return;
-      if (!/^[A-Z]{4}$/.test(c)) return home('房间码是 4 个英文字母');
-      joinRoom(c);
-    });
-    on('resume', () => name() && joinRoom(last));
-    const auth = async fn => {
-      const n = ($('#aname').value || '').trim(), pw = $('#apw').value || '';
-      const { data, error } = await sb.rpc(fn, { p_name: n, p_pw: pw });
-      if (error) return home((error.message || '').replace(/^.*?:\s*/, '') || '出错了');
-      acct = data; store.set('pg.acct', acct); me.id = acct.id; me.name = acct.name; store.set('pg.name', acct.name);
-      store.del('pg.lastRoom');
-      home(); adminAuto();
-    };
-    on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
-    on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
-    on('boardBtn', boardPage);
-    on('newsBtn', newsAll);
-    olSync(1); // 🟢 谁在线：回到首页（online.js）
-    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
+    joinN++; leaveRoom(true); invalidate(); ov.innerHTML = ''; shErr = err;
+    if (OFF) { let k = ''; try { k = sessionStorage.getItem('pg.offGame') || ''; sessionStorage.removeItem('pg.offGame'); } catch {} if (k && offOK(k) && (acct || me.name)) return openRoom(k); } // 在游戏页按了「离线跟电脑玩」
+    shDraw();
+    newsHome((new URLSearchParams(location.search).get('room') || '')); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -191,7 +113,7 @@
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
   async function boardPage() {
-    ui.page = 'board'; app.className = ''; invalidate(); ov.innerHTML = '';
+    ui.page = 'board'; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
     const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
     const B = b.data || {}, M = m.data;
@@ -199,7 +121,7 @@
     const cur = BOARD.find(x => x[0] === tab) || BOARD[0];
     const list = B[cur[0]] || [];
     app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">排行榜</b><span></span></div>
+      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">各个游戏的最高纪录</b><span></span></div>
       ${M ? `<section class="panel"><div class="lbl">我的战绩</div><div class="mystats">${BOARD.map(([k, t, f]) => (M[k] != null ? `<div><span>${t}</span><b>${f({ v: M[k] })}</b></div>` : '')).join('') || '<p class="hint">还没有记录，去玩一局</p>'}</div></section>` : `<p class="hint center">登入之后，这里会有你自己的战绩</p>`}
       <div class="tabs">${BOARD.map(([k, t]) => `<button class="tab ${k === cur[0] ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
       <section class="panel">${list.length ? list.map((r, i) => `<div class="line ${acct && r.name === acct.name ? 'meRow' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.name)}</span><b>${cur[2](r)}</b></div>`).join('') : '<p class="hint">还没有人上榜，第一个就是你</p>'}</section>`;
@@ -218,7 +140,7 @@
   // 📊 每个人的数据表
   async function statsPage() {
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
-    ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    ui.page = 'stats'; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
     const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
     const rows = data || [], P = {};
@@ -230,11 +152,11 @@
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '–'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
     const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
-      <p class="hint st-intro">每玩完一局自动记：玩了几局、拿第一几次、前三几次。不用登录（按手机记）；登录了换手机也跟着你。点一个人看他每个游戏。</p>
+      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
+      <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
       <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
       ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
-        <div class="st-row st-head"><span>#</span><span>谁</span><span>局</span><span>🥇</span><span>胜率</span><span>分</span></div>
+        <div class="st-row st-head"><span></span><span>名字</span><span>局数</span><span>第一</span><span>胜率</span><span>分</span></div>
         ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
           <div class="st-more">${best(p) ? `<p class="st-best">${best(p)}</p>` : ''}${p.g.slice().sort((a, b) => b.plays - a.plays).map(r => `<div class="st-g"><span>${gn(r.game)}</span><small>${r.plays} 局 · 🥇${r.wins} · 前三 ${r.top3}</small><b>${pct(r.wins, r.plays)}</b></div>`).join('')}</div></details>`).join('')}
       </section>`}`;
@@ -270,26 +192,26 @@
     }
     return r;
   }
-  async function createRoom() {
-    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(createRoom)) return; // 👤 要先登入（auth.js；开关没开 = 不挡）
+  async function createRoom(o = {}) { // o：{game 先选好的游戏, pub 大厅看得到、可以直接进（ONLINE 看 st.pub）, then 进去之后做什么}
+    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => createRoom(o), { mk: { game: o.game || '', pub: o.pub } })) return; // 👤 要先登入（auth.js；开关没开 = 不挡）
     const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
-      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null };
+      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.pub ? { pub: 1 } : {}) };
       const r = await netTry(() => sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 }), '正在开房间', my); if (r.stop) return;
       let error = r.error;
       if (error && error.code === '23505' && r.tries) { // 再试的时候说「已经有了」：多半是第一次其实开成功、只是回条丢了 → 是我开的就直接进去，不要再开第二间
         const q = await netRace(sb.from('ndg_rooms').select('state').eq('code', c).maybeSingle()); if (my !== joinN) return;
         if (q.data && q.data.state && q.data.state.hostId === me.id && q.data.state.players.length === 1) error = null;
       }
-      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
+      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); if (o.then && code === c) o.then(); return; }
       if (error.code !== '23505') return home(netErr(error) ? NET_SORRY : '开房间失败：' + error.message);
     }
     home('开房间失败，再试一次');
   }
 
   async function joinRoom(c, keep) {
-    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => joinRoom(c))) return;
+    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => joinRoom(c), { room: c })) return;
     const my = keep || ++joinN; loading('进入房间 ' + c + '…');
     const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
     if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
@@ -633,7 +555,8 @@
       const G = GAMES[S.game];
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
       if (rdyNeed(S).length <= 1) return lobby.start();
-      save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), ok: { [me.id]: 1 } }; });
+      if (rmPreAll(S)) return lobby.start(); // 大家在房间里都先按了「准备好了」
+      save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), ok: { ...rmPreOk(st), [me.id]: 1 } }; });
     },
     rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
     rdyCancel() { save(st => { st.rdy = null; }); },
@@ -682,7 +605,7 @@
       history.replaceState(null, '', location.pathname);
       home();
     },
-    setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
+    setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
     takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
     requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && Date.now() - st.hostReq.at < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
@@ -696,7 +619,7 @@
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
     async feedback() {
       const g = S && GAMES[S.game], msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`) || '').trim(); if (!msg) return;
-      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: (pname(me.id) || '').slice(0, 60) });
+      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
       if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
     },
     giveHost(id) { save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; }); fx.toast(pname(id) + ' 现在是房主'); },
@@ -882,7 +805,7 @@
       }
     }
     function confetti(n = 70) {
-      const cols = ['#f6e2a8', '#d9b46a', '#d2443a', '#63d08f', '#5ec8f2', '#fff'];
+      const cols = ['#ffe08a', '#d9b46a', '#d2443a', '#63d08f', '#5ec8f2', '#fff'];
       const W = innerWidth, H = innerHeight;
       for (let i = 0; i < n; i++) {
         const d = document.createElement('i'); d.className = 'conf'; d.style.background = cols[i % cols.length]; layer.appendChild(d);
@@ -2055,7 +1978,7 @@
       const p = sw.pts[i];
       if (p.x < camX - 50) continue; if (p.x > camX + VW + 50) break;
       if (i === aim) { ctx.strokeStyle = 'rgba(246,226,168,.5)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(meB.x, meB.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(246,226,168,.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#f6e2a8'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; ctx.stroke();
     }
     // 火墙
     if (type === 'survive' && started) {
@@ -2099,17 +2022,17 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!started) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil(-tt), W / 2, H / 2 - 20);
+      ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil(-tt), W / 2, H / 2 - 20);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(type === 'race' ? '比快：先到终点赢' : '撑最久：3 条命，落后会被火墙烧，最后死的人赢', W / 2, H / 2 + 60);
       ctx.fillText('按住 = 甩绳勾住　放手 = 飞出去', W / 2, H / 2 + 86);
-    } else if (tt < 0.7) { ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText('GO', W / 2, H / 2 - 20); }
+    } else if (tt < 0.7) { ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText('GO', W / 2, H / 2 - 20); }
     if (meB && g.ph === 'run') {
       ctx.font = '800 22px sans-serif';
       if (meB.dead > 0) { ctx.fillStyle = '#ff9a7a'; ctx.fillText(`${WHY[meB.why] || '死了'}${type === 'survive' ? '，剩 ' + meB.lives + ' 条命' : '，回到检查点'}`, W / 2, H * 0.4); }
       else if (meB.won) { ctx.fillStyle = '#a6f0c0'; ctx.fillText(`🏆 你撑到最后！${meB.t.toFixed(1)} 秒`, W / 2, H * 0.36); }
       else if (meB.out) { ctx.fillStyle = '#ff9a7a'; ctx.fillText(`${WHY[meB.why] || '出局'}，撑了 ${meB.t.toFixed(1)} 秒`, W / 2, H * 0.36); }
       else if (meB.fin) { ctx.fillStyle = '#a6f0c0'; ctx.fillText(`到终点！${meB.t.toFixed(2)} 秒`, W / 2, H * 0.36); }
-      else if (started && meB.auto && meB.t < 4) { ctx.fillStyle = '#f6e2a8'; ctx.font = '700 17px sans-serif'; ctx.fillText('放手就飞出去，再按住勾下一个', W / 2, H * 0.62); }
+      else if (started && meB.auto && meB.t < 4) { ctx.fillStyle = '#ffe08a'; ctx.font = '700 17px sans-serif'; ctx.fillText('放手就飞出去，再按住勾下一个', W / 2, H * 0.62); }
     }
     if (watched && g.mode === 'phone' && g.ph === 'run') { ctx.fillStyle = '#cfe8d6'; ctx.font = '600 14px sans-serif'; ctx.fillText(`👀 在看 ${pname(watched.id)}（点画面换人）`, W / 2, H - 22); }
   }
@@ -2430,17 +2353,17 @@
     ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${sh.kills[me.id] || 0} 杀 ${sh.deaths[me.id] || 0} 死`, 12, 10);
     ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
     if (g.teams) { const sc = [0, 1].map(t => g.ids.filter(id => shTeam(g, id) === t).reduce((s, id) => s + (sh.kills[id] || 0), 0)); ctx.font = '800 16px sans-serif'; ctx.fillStyle = '#ff7b7b'; ctx.fillText(`红 ${sc[0]}`, Wd - 70, 10); ctx.fillStyle = '#5ec8f2'; ctx.fillText(`蓝 ${sc[1]}`, Wd - 12, 10); }
-    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
+    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
     ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
     sh.feed.filter(f => now - f.at < 4000).forEach((f, i) => { ctx.fillStyle = f.v === me.id ? '#ff9a7a' : f.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(`${pname(f.k)} 🔫 ${pname(f.v)}`, 12, 34 + i * 16); });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (meB && !meB.alive && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; ctx.fillText(`被打死了，${Math.max(0, meB.respawn).toFixed(1)} 秒后复活`, Wd / 2, Hd / 2); }
     if (now < sh.local) {
-      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('左手：走路　　右手：瞄准，按着就开枪', Wd / 2, Hd / 2 + 60);
       if (g.teams && meB) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = shCol(g, me.id); ctx.fillText(`你是${shTeam(g, me.id) ? '蓝' : '红'}队`, Wd / 2, Hd / 2 + 92); }
     }
-    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
+    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ffe08a'; ctx.font = '900 34px sans-serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
   }
 
   GAMES.shoot = {
@@ -2469,7 +2392,7 @@
       const g = V.g, res = g.results || {}, rank = shRank(g), done = g.ph === 'done';
       const top = g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : '';
       const end = done ? `<div class="endcard"><h3>${g.teams ? top : '🔫 成绩'}</h3><div class="sub">${g.teams ? `红 ${g.score[0]} 杀　蓝 ${g.score[1]} 杀` : '杀最多的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="shAgain">再来一局（新地图）</button><button class="btn" id="shLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
@@ -2837,22 +2760,23 @@
     const secs = Math.max(0, Math.ceil(left / 1000)), tot = N * N;
     let score = id => (sn.mine[id] ? sn.mine[id].best : sn.best[id] || 0), unit = '节';
     if (g.mode === 'land') { if (now - (sn.pctAt || 0) > 300) { sn.pctAt = now; sn.pct = snPct(g); } score = sn.pct; unit = '%'; }
-    ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${g.mode === 'grow' ? '最长 ' + score(me.id) + ' 节' : '还剩 ' + g.ids.filter(id => sn.out[id] == null).length + ' 人　我的格子 ' + score(me.id) + '%'}`, 12, 10);
+    const hs = `⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${g.mode === 'grow' ? '最长 ' + score(me.id) + ' 节' : '还剩 ' + g.ids.filter(id => sn.out[id] == null).length + ' 人　我的格子 ' + score(me.id) + '%'}`, hn = g.teams ? 0 : Math.min(4, g.ids.length), hw = ctx.measureText(hs).width + 20; // 深蓝玻璃底：什么地图上字都看得到
+    ctx.fillStyle = 'rgba(13,23,56,.74)'; ctx.beginPath(); ctx.roundRect(6, 5, hw, 27, 13); if (hn) ctx.roundRect(W - 122, 5, 116, hn * 16 + 9, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(hs, 16, 11);
     ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
     if (g.teams) { ctx.font = '800 16px sans-serif'; ctx.fillStyle = TEAMCOL[0]; ctx.fillText(`红 ${score(g.ids[0])}%`, W - 84, 10); ctx.fillStyle = TEAMCOL[1]; ctx.fillText(`蓝 ${score(g.ids[1])}%`, W - 12, 10); }
-    else g.ids.slice().sort((a, b) => score(b) - score(a)).slice(0, 4).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : snCol(g, id); ctx.fillText(`${i + 1}. ${pname(id)} ${score(id)}${unit}`, W - 12, 10 + i * 16); });
+    else g.ids.slice().sort((a, b) => score(b) - score(a)).slice(0, 4).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : snCol(g, id); ctx.fillText(`${i + 1}. ${pname(id)} ${score(id)}${unit}`, W - 14, 11 + i * 16, 100); });
     ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
     sn.feed.filter(x => now - x.at < 4000).forEach((x, i) => { ctx.fillStyle = x.v === me.id ? '#ff9a7a' : x.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(x.k ? `${pname(x.k)} 干掉了 ${pname(x.v)}` : `${pname(x.v)} 撞墙了`, 12, 34 + i * 16); });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (meS && !meS.alive && started && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; if (g.mode === 'land') { const al = g.ids.filter(id => sn.out[id] == null).length; ctx.fillText('你出局了', W / 2, H / 2); ctx.font = '600 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`还有 ${al} 个人在跑，看他们`, W / 2, H / 2 + 28); } else ctx.fillText(`死了，${Math.max(0, meS.respawn * SN.TICK).toFixed(1)} 秒后复活`, W / 2, H / 2); }
     if (!started) {
-      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sn.local - now) / 1000), W / 2, H / 2 - 30);
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil((sn.local - now) / 1000), W / 2, H / 2 - 30);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff';
       ctx.fillText('在屏幕上滑动来转弯', W / 2, H / 2 + 50);
       ctx.fillText(g.mode === 'grow' ? '吃豆变长，头撞到别人的身体就死' : '身体走过就是墙（自己的也会撞死）。边边可以穿过去，活到最后的赢', W / 2, H / 2 + 76);
       if (g.teams && meS) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = snCol(g, me.id); ctx.fillText(`你是${snVal(g, me.id) === 1 ? '红' : '蓝'}队`, W / 2, H / 2 + 108); }
     }
-    if ((left <= 0 || sn.forceEnd) && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText(left <= 0 ? '时间到' : '格子占完了', W / 2, H / 2); }
+    if ((left <= 0 || sn.forceEnd) && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ffe08a'; ctx.font = '900 34px sans-serif'; ctx.fillText(left <= 0 ? '时间到' : '格子占完了', W / 2, H / 2); }
   }
 
   GAMES.snake = {
@@ -2890,7 +2814,7 @@
       const g = V.g, res = g.results || {}, rank = snRank(g), done = g.ph === 'done', unit = g.mode === 'land' ? '%' : ' 节';
       const title = g.mode === 'land' && done ? (g.teams ? (g.winT ? (g.winT === 1 ? '🔴 红队' : '🔵 蓝队') + '活到最后' : '平手') : `🏆 ${esc(pname(rank[0]))} 活到最后`) : g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : g.mode === 'land' ? '🧱 格子最多' : '🐍 最长的蛇';
       const end = done ? `<div class="endcard"><h3>${title}</h3><div class="sub">${g.mode === 'land' ? '身体走过就是墙，活越久排越前' : g.teams ? `红 ${g.score[0]}%　蓝 ${g.score[1]}%` : '长到最长的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { v: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${snCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${g.mode === 'land' ? (r.t >= 1e9 ? '活到最后' : Math.round(r.t / 1000) + ' 秒出局') + ' · ' + r.v + '%' : g.teams ? '' : r.v + unit} <small>${r.k} 杀</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { v: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${snCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${g.mode === 'land' ? (r.t >= 1e9 ? '活到最后' : Math.round(r.t / 1000) + ' 秒出局') + ' · ' + r.v + '%' : g.teams ? '' : r.v + unit} <small>${r.k} 杀</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="snAgain">再来一局</button><button class="btn" id="snLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
@@ -3334,10 +3258,10 @@
     render(V) {
       const g = V.g, inGame = g.ids.includes(V.you), my = inGame ? tgTeam(g, V.you) : -1, done = g.ph === 'done';
       const team = k => g.ids.filter(id => tgTeam(g, id) === k);
-      const tm = (k, name) => `<div class="tt ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你这队）' : ''}</b><div class="tavs">${team(k).map(id => `<span class="tav ${id === V.you ? 'me' : ''}" data-tv="${esc(id)}"><span class="av sm" style="--c:${TEAMCOL[k]}">${esc(pname(id).slice(0, 1))}</span><small>${esc(pname(id).slice(0, 4))}</small><i>0</i></span>`).join('')}</div><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i> 下</em></div>`;
+      const tm = (k, name) => `<div class="tt ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你这队）' : ''}</b><div class="tavs">${team(k).map(id => `<span class="tav ${id === V.you ? 'me' : ''}" data-tv="${esc(id)}"><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[k]}">${esc(pname(id).slice(0, 1))}</span><small>${esc(pname(id).slice(0, 4))}</small><i>0</i></span>`).join('')}</div><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i> 下</em></div>`;
       const taps = g.taps || {};
       const end = done ? `<div class="endcard"><h3>${g.winner < 0 ? '平手' : (g.winner ? '🔵 蓝队' : '🔴 红队') + '赢了'}</h3><div class="sub">点最多的人是 MVP</div>
-        ${g.ids.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i === 0 ? '⭐' : i + 1}</span><span class="av sm" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
+        ${g.ids.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i === 0 ? '⭐' : i + 1}</span><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="tgAgain">再来一局（重新分队）</button><button class="btn" id="tgLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
         html: `<div class="smain tug">
@@ -3792,7 +3716,7 @@
       if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
       ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
       ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-      if (mine) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2.5; ctx.stroke(); }
+      if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5; ctx.stroke(); }
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, r * 0.15, r * 0.55, r * 0.32, alive ? Math.sin(now / 60) * 0.5 : 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.3, r * 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.14, 0, 7); ctx.fill();
       ctx.fillStyle = '#ff9d3c'; ctx.beginPath(); ctx.moveTo(r * 0.8, -r * 0.05); ctx.lineTo(r * 1.45, r * 0.15); ctx.lineTo(r * 0.8, r * 0.38); ctx.closePath(); ctx.fill();
@@ -3813,7 +3737,7 @@
     ctx.font = '900 46px sans-serif'; ctx.strokeText(sco, W / 2, 14); ctx.fillText(sco, W / 2, 14);
     ctx.font = '600 13px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#cfe8d6'; ctx.fillText(`还在飞 ${aliveN} / ${g.ids.length}`, W - 12, 14);
     ctx.textAlign = 'center';
-    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
+    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
     else if (fl.me && !fl.me.alive && g.ph === 'run') { ctx.font = '800 20px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.textBaseline = 'middle'; ctx.strokeText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); ctx.fillText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); }
   }
   GAMES.flap = {
@@ -4285,16 +4209,16 @@
     if (warn > bl.ring && Math.floor(now / 250) % 2) { ctx.fillStyle = 'rgba(226,59,46,.28)'; for (let i = 0; i < W * H; i++) { const xx = i % W, yy = (i / W) | 0; if (bl.grid[i] !== 1 && Math.min(xx, yy, W - 1 - xx, H - 1 - yy) === warn) ctx.fillRect(X(i), Y(i), cs, cs); } }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(cs * 0.56)}px sans-serif`;
     for (const [i, p] of bl.pw) { ctx.fillStyle = p === 'b' ? '#2b4f7a' : '#7a3a1c'; ctx.beginPath(); ctx.arc(X(i) + cs / 2, Y(i) + cs / 2, cs * 0.4, 0, 7); ctx.fill(); ctx.fillText(p === 'b' ? '💣' : '🔥', X(i) + cs / 2, Y(i) + cs / 2 + 1); }
-    for (const b of bl.bombs.values()) { const k = clamp(1 - (b.at - tg) / BX.FUSE, 0, 1), s = 0.3 + 0.07 * Math.sin(now / (130 - k * 80)); ctx.fillStyle = k > 0.75 ? '#b3261c' : '#111'; ctx.beginPath(); ctx.arc(X(b.c) + cs / 2, Y(b.c) + cs / 2 + 1, cs * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(X(b.c) + cs * 0.68, Y(b.c) + cs * 0.24, cs * 0.09, 0, 7); ctx.fill(); }
+    for (const b of bl.bombs.values()) { const k = clamp(1 - (b.at - tg) / BX.FUSE, 0, 1), s = 0.3 + 0.07 * Math.sin(now / (130 - k * 80)); ctx.fillStyle = k > 0.75 ? '#b3261c' : '#111'; ctx.beginPath(); ctx.arc(X(b.c) + cs / 2, Y(b.c) + cs / 2 + 1, cs * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(X(b.c) + cs * 0.68, Y(b.c) + cs * 0.24, cs * 0.09, 0, 7); ctx.fill(); }
     for (const f of bl.fires) { const a = clamp((f.until - tg) / BX.FIRE, 0, 1); for (const i of f.cells) { ctx.fillStyle = `rgba(255,${Math.round(120 + a * 110)},40,${0.35 + a * 0.6})`; ctx.fillRect(X(i) + 1, Y(i) + 1, cs - 2, cs - 2); ctx.fillStyle = `rgba(255,245,200,${a * 0.8})`; ctx.fillRect(X(i) + cs * 0.28, Y(i) + cs * 0.28, cs * 0.44, cs * 0.44); } }
     const f = clamp(bl.acc / BX.STEP, 0, 1);
     const man = (e, mine) => {
       if (!e.alive) return;
       const px = X(e.pc) + (X(e.c) - X(e.pc)) * f + cs / 2, py = Y(e.pc) + (Y(e.c) - Y(e.pc)) * f + cs / 2, r = cs * 0.38;
       ctx.fillStyle = blCol(g, e.id); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
-      ctx.strokeStyle = mine ? '#f6e2a8' : 'rgba(0,0,0,.55)'; ctx.lineWidth = mine ? 3 : 1.5; ctx.stroke();
+      ctx.strokeStyle = mine ? '#ffe08a' : 'rgba(0,0,0,.55)'; ctx.lineWidth = mine ? 3 : 1.5; ctx.stroke();
       ctx.fillStyle = '#10100c'; ctx.font = `800 ${Math.round(cs * 0.4)}px sans-serif`; ctx.fillText(pname(e.id).slice(0, 1), px, py + 1);
-      if (mine && tg < 4000) { ctx.fillStyle = '#f6e2a8'; ctx.font = '800 12px sans-serif'; ctx.fillText('▼ 你', px, py - r - 9); }
+      if (mine && tg < 4000) { ctx.fillStyle = '#ffe08a'; ctx.font = '800 12px sans-serif'; ctx.fillText('▼ 你', px, py - r - 9); }
     };
     for (const e of Object.values(bl.rem)) man(e, false);
     for (const e of Object.values(bl.bots)) man(e, false);
@@ -4302,9 +4226,9 @@
     const aliveN = g.ids.filter(id => !bl.dead[id]).length, secs = Math.max(0, Math.floor(tg / 1000));
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#fff';
     ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　还剩 ${aliveN} 人${tg > BX.SHRINK - 8000 && tg < BX.SHRINK ? '　地图快缩了！' : bl.ring ? '　地图在缩！' : ''}`, 10, 6);
-    if (bl.me) { ctx.textAlign = 'right'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(`💣×${bl.me.nb}　🔥×${bl.me.r}　${bl.kills[me.id] || 0} 杀`, Wc - 10, 6); }
+    if (bl.me) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffe08a'; ctx.fillText(`💣×${bl.me.nb}　🔥×${bl.me.r}　${bl.kills[me.id] || 0} 杀`, Wc - 10, 6); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
-    if (tg < 0) { const n = Math.max(1, Math.ceil(-tg / 1000)); ctx.font = '900 96px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.strokeText(n, Wc / 2, Hc * 0.42); ctx.fillText(n, Wc / 2, Hc * 0.42); ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); ctx.fillText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); }
+    if (tg < 0) { const n = Math.max(1, Math.ceil(-tg / 1000)); ctx.font = '900 96px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.strokeText(n, Wc / 2, Hc * 0.42); ctx.fillText(n, Wc / 2, Hc * 0.42); ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); ctx.fillText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); }
     else if (bl.me && !bl.me.alive && g.ph === 'run') { ctx.font = '800 22px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.strokeText('你被炸了，看他们打', Wc / 2, top + 30); ctx.fillText('你被炸了，看他们打', Wc / 2, top + 30); }
   }
   GAMES.blast = {
@@ -4327,7 +4251,7 @@
       const g = V.g, done = g.ph === 'done', res = g.results || {}, rank = blRank(g), inGame = g.ids.includes(V.you);
       const title = !done ? '' : g.teams ? (g.winT < 0 ? '平手' : (g.winT ? '🔵 蓝队' : '🔴 红队') + '赢了') : `🏆 ${esc(pname(rank[0]))} 活到最后`;
       const end = done ? `<div class="endcard"><h3>${title}</h3><div class="sub">活越久排越前</div>
-        ${rank.map((id, i) => { const r = res[id] || { t: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${blCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.t >= 999999 ? '没死' : Math.round(r.t / 1000) + ' 秒'} <small>${r.k} 杀</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { t: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${blCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.t >= 999999 ? '没死' : Math.round(r.t / 1000) + ' 秒'} <small>${r.k} 杀</small></b></div>`; }).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="blAgain">再来一局</button><button class="btn" id="blLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
         html: `<div class="cv" id="blcv">${end}</div>${inGame && !done ? `<div class="bl-pad"><div class="bl-dp nohold" id="blDp"><i class="u">▲</i><i class="r">▶</i><i class="d">▼</i><i class="l">◀</i></div><button class="bl-bomb nohold" id="blBomb">💣<small>放炸弹</small></button></div>` : ''}`,
@@ -5195,8 +5119,8 @@
     { const ns = [...ft.gone].filter(id => id[0] === 's').length; ctx.font = '15px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(G.mode === 'star' || G.mode === 'endless' ? `⭐ × ${ns}` : '⭐'.repeat(ns) + '☆'.repeat(Math.max(0, 3 - ns)), 10, 52); ctx.font = '800 14px sans-serif'; }
     if (G.hell) { ctx.textAlign = 'right'; ctx.font = '900 14px sans-serif'; ctx.fillStyle = '#ff5a4a'; ctx.strokeText('😈 地狱', W - 10, 40); ctx.fillText('😈 地狱', W - 10, 40); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '800 14px sans-serif'; }
     if (G.mode !== 'vs') { const lv = ft.rings[Math.max(0, mk)].lives; ctx.font = '16px sans-serif'; ctx.fillText('❤️'.repeat(Math.max(0, lv)) + '🖤'.repeat(Math.max(0, (G.hell ? FT_HELL_LIVES : FT_LIVES) - lv)), 10, 30); }
-    const bw = Math.min(160, W * 0.4); if (G.mode !== 'endless') ft.rings.forEach((r, k) => { const p = clamp(-r.y / c.L, 0, 1), yy = 12 + k * 12; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W - bw - 10, yy, bw, 8); ctx.fillStyle = G.mode === 'vs' ? TEAMCOL[k] : '#ff8a3c'; ctx.fillRect(W - bw - 10, yy, bw * p, 8); if (k === mk) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 1.5; ctx.strokeRect(W - bw - 10, yy, bw, 8); } });
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.lineWidth = 6; const n = Math.max(1, Math.ceil(-el)); ctx.strokeText(n, W / 2, H * 0.35); ctx.fillText(n, W / 2, H * 0.35);
+    const bw = Math.min(160, W * 0.4); if (G.mode !== 'endless') ft.rings.forEach((r, k) => { const p = clamp(-r.y / c.L, 0, 1), yy = 12 + k * 12; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W - bw - 10, yy, bw, 8); ctx.fillStyle = G.mode === 'vs' ? TEAMCOL[k] : '#ff8a3c'; ctx.fillRect(W - bw - 10, yy, bw * p, 8); if (k === mk) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.5; ctx.strokeRect(W - bw - 10, yy, bw, 8); } });
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.lineWidth = 6; const n = Math.max(1, Math.ceil(-el)); ctx.strokeText(n, W / 2, H * 0.35); ctx.fillText(n, W / 2, H * 0.35);
       const tips = ['按住 💨 = 放屁，泳圈往反方向走', '◀ ▶ / 摇杆：整个圈随便走，背对要去的方向才放', G.mode === 'star' ? `⭐ ${FT_STAR_T} 秒内拿最多星星！` : G.mode === 'endless' ? '♾️ 没有终点，越后面越难，看能漂多远' : '碰到岸边 💣🐊🦈⚡ 会死！急流要一起放'], ty0 = H * 0.35 + 62; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(W / 2 - 160, ty0 - 16, 320, tips.length * 22 + 12, 12); ctx.fill(); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; tips.forEach((tp, i) => ctx.fillText(tp, W / 2, ty0 + i * 22)); }
     // 噗！字
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (const p of ft.pops) { p.t += 1 / 60; if (p.t < 0) continue; const life = p.big ? 1.8 : 1; ctx.globalAlpha = Math.max(0, Math.min(1, (life - p.t) * 2)); ctx.font = `900 ${Math.round((p.big ? 22 : 18) + Math.min(p.t, 0.4) * 12)}px sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#2b3d10'; ctx.strokeText(p.w, X(p.x), Y(p.y) - p.t * 30); ctx.fillStyle = p.big ? '#fff' : '#d8f56a'; ctx.fillText(p.w, X(p.x), Y(p.y) - p.t * 30); } ctx.globalAlpha = 1; ft.pops = ft.pops.filter(p => p.t < (p.big ? 1.8 : 1));
@@ -6433,7 +6357,7 @@
     ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     for (const id of G.ids) { const c = su.cars[id]; if (!c || c.out) continue; const x = X(c.x), y = Y(c.y), r = SU.CAR * sc; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.35, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = id === me.id ? 4 : 2; ctx.strokeStyle = id === me.id ? '#fff' : 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.font = `900 ${Math.round(r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(id === me.id ? '我' : pname(id).slice(0, 1), x, y + 1); }
     ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`还剩 ${G.ids.filter(id => su.cars[id] && !su.cars[id].out).length} 台`, 10, 10);
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     if (su.dcd > 0) { const b = $('#suDash'); if (b) b.style.setProperty('--p', (1 - su.dcd / SU.DCD).toFixed(2)); }
   }
   GAMES.sumo = {
@@ -6507,7 +6431,7 @@
     const rx = ox + cs * 10 + 10; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '800 14px sans-serif'; ctx.fillText(`${tt.lines} 行`, rx, oy + 18); ctx.font = '700 11px sans-serif'; ctx.fillText(`送出 ${tt.sent}`, rx, oy + 38);
     if (tt.garb) { ctx.fillStyle = '#e74c3c'; ctx.fillRect(rx, oy + cs * 20 - tt.garb * cs, 8, tt.garb * cs); ctx.fillText(`+${tt.garb}`, rx + 12, oy + cs * 20 - 4); }
     if (tt.dead) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(ox, oy, cs * 10, cs * 20); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '900 22px sans-serif'; ctx.fillText('💀 爆了', ox + cs * 5, oy + cs * 10); }
-    if (el < 0) { ctx.fillStyle = '#f6e2a8'; ctx.textAlign = 'center'; ctx.font = '900 70px sans-serif'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center'; ctx.font = '900 70px sans-serif'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
   }
   GAMES.tetris = {
     icon: '🧱', name: '方块大战', sub: '消行塞垃圾给别人，最后活着的赢', how: '每人自己玩俄罗斯方块。一次消 2 行以上，会把垃圾行塞去别人那边（消 4 行塞 4 行！）。方块堆到顶就爆，最后一个还活着的赢。按钮：◀ ▶ 移动，⟳ 转，▼ 慢慢下，⤓ 直接掉。', tags: ['动作'], color: '#6c5ce7', min: 1, max: 12, chips: false, full: true, fresh: true,
@@ -6653,7 +6577,7 @@
     // 上面：距离 + 排名
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.font = '900 22px sans-serif'; ctx.fillText(`${Math.floor(m.z)} m`, 12, 10); ctx.font = '700 12px sans-serif'; ctx.fillStyle = '#9ff'; ctx.fillText(`速度 ${Math.round(m.v * 3.6)} km/h`, 12, 36);
     const list = [[me.id, m.z, m.dead], ...Object.entries(sl.others).map(([id, o]) => [id, o.z, o.d])].filter(([id]) => G.ids.includes(id)).sort((a, b) => b[1] - a[1]);
-    ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10, 10 + i * 16); });
+    ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10, 10 + i * 16); });
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#3dff8f'; ctx.fillText(Math.ceil(-el), W / 2, H * 0.5); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('按住左边 / 右边闪开红色方块和洞', W / 2, H * 0.5 + 60); }
     if (m.dead) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H * 0.4, W, 70); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.fillText(`${m.dead === 'block' ? '💥 撞到了' : '🕳️ 掉下去了'}　${Math.floor(m.z)} m`, W / 2, H * 0.4 + 26); ctx.font = '700 13px sans-serif'; ctx.fillText('等其他人滚完…', W / 2, H * 0.4 + 52); }
   }
@@ -7199,12 +7123,12 @@
     for (const p of az.pops) { p.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (0.9 - p.t) * 3)); azT(ctx, p.w, p.x, p.y - p.t * 46, `900 ${p.big ? 26 : 17}px sans-serif`, p.col); } ctx.globalAlpha = 1; az.pops = az.pops.filter(p => p.t < 0.9);
     // 上面：分数、时间、大家的分数
     const fmt = spec.fmt || (v => String(v));
-    if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#f6e2a8', 'left');
+    if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#ffe08a', 'left');
     if (spec.dur) { const l = Math.max(0, Math.ceil(spec.dur - tt)); azT(ctx, `⏱ ${l}`, VW / 2, 22, '800 16px sans-serif', l <= 5 ? '#ff6b5a' : '#fff'); }
     if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
-    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#f6e2a8' : '#e6e6e6', 'right'));
-    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px serif', '#f6e2a8'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
-    else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px serif', '#f6e2a8'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
+    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
+    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
+    else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px sans-serif', '#ffe08a'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
     ctx.restore();
   }
   function azDef(key, spec) {
@@ -7385,7 +7309,7 @@
       ctx.fillStyle = i % 2 ? '#c8644a' : '#d06e52'; ctx.fillRect(x, 100, lw, 388); if (mine) { ctx.fillStyle = 'rgba(246,226,168,.22)'; ctx.fillRect(x, 100, lw, 388); }
       ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x, 100, lw, 388);
       azE(ctx, m >= 100 ? '🏁' : mine ? e : '🏃', x + lw / 2, 470 - clamp(m, 0, 100) * 3.5, Math.min(34, lw * 0.8), 0, false);
-      azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#f6e2a8' : '#fff'); });
+      azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#ffe08a' : '#fff'); });
     for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#111' : '#fff'; ctx.fillRect(x0 + (i * lw * n) / 12, 106, (lw * n) / 12 + 1, 8); }
   }
 
@@ -7424,7 +7348,7 @@
     draw(ctx, s, env) {
       ctx.fillStyle = '#2f7d3a'; ctx.fillRect(0, 0, 360, 560); azTrack(ctx, env, s.m, s.trip ? '😵' : '🏃');
       const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
-      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#f6e2a8' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
+      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#ffe08a' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
       azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
     },
   });
@@ -7451,7 +7375,7 @@
       const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
       azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
       ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#f6e2a8' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
+      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#ffe08a' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
     },
   });
 
@@ -7480,7 +7404,7 @@
       env.board.forEach((b, i) => { if (b.id === me.id || !b.p) return; const x = 60 + (b.p - 1) * 120 + ((i % 3) - 1) * 26; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x, 520, 13, 0, 7); ctx.fillStyle = pcolor(b.id); ctx.fill(); azT(ctx, pname(b.id).slice(0, 1), x, 521, '800 12px sans-serif', '#111', 'center', null); ctx.globalAlpha = 1; });
       ctx.globalAlpha = s.inv && Math.floor(env.now / 90) % 2 ? 0.4 : 1; azE(ctx, s.down ? '😵' : '🧙', 60 + s.lane * 120, 450, 54); ctx.globalAlpha = 1;
       azT(ctx, s.down ? `躺 ${s.down.toFixed(1)} 秒` : '❤️'.repeat(s.hp) + '🖤'.repeat(3 - s.hp), 60 + s.lane * 120, 404, '14px sans-serif');
-      azT(ctx, `你打了 ${s.score}`, 12, 24, '900 18px sans-serif', '#f6e2a8', 'left');
+      azT(ctx, `你打了 ${s.score}`, 12, 24, '900 18px sans-serif', '#ffe08a', 'left');
     },
     noScore: true,
   });
@@ -8452,6 +8376,14 @@
   // 合作游戏里「不在的人」（g.off，房主在 away.js 里记）：少一个人照样过得了关，他回来就接回去
   function coGone(g, id) { return !!(g && g.off && g.off[id]); }
   function coAct(g) { const h = g.humans || g.ids.filter(id => !isBot(id)), a = h.filter(id => !coGone(g, id)); return a.length ? a : h; }
+  // 两种位置（左边 / 右边、左右 / 上下）照「现在在的人」排：本来在的人尽量不换；只剩一个人就两种都给他
+  const coSplit = (old, ids, a, b, ab) => { const o = {}, n = { [a]: 0, [b]: 0 }, put = (id, s) => { o[id] = s; n[s]++; }; if (ids.length === 1) return { [ids[0]]: ab }; ids.forEach(id => { if (old[id] === a || old[id] === b) put(id, old[id]); }); ids.forEach(id => { if (!o[id]) put(id, n[a] <= n[b] ? a : b); }); if (ids.length && (!n[a] || !n[b])) o[ids[ids.length - 1]] = n[a] ? b : a; return o; };
+  // 不在的人手上的东西分给在的人（先给最少的；有人已经有一样的就不用再给）；回来的人从最多的那个人拿一些
+  function coHand(m, gone, here, was) {
+    const by = d => here.slice().sort((a, b) => (m[a].length - m[b].length) * d)[0]; here.forEach(id => { if (!m[id]) m[id] = []; });
+    for (const id of Object.keys(m)) if (gone(id)) { const l = m[id]; m[id] = []; l.forEach(x => { if (!here.some(h => m[h].includes(x))) m[by(1)].push(x); }); }
+    for (const id of here) if (was(id) && !m[id].length) for (let t = by(-1); m[t].length > m[id].length + 1; t = by(-1)) m[id].push(m[t].pop());
+  }
   const coNew = (ids, setup, L = 3) => { const g = { ids, humans: ids.filter(id => !isBot(id)), stage: 1, L, lives: L, ph: 'run', okBy: {}, err: {}, try: 0 }; setup(g); return g; };
   const coActs = setup => ({
     next() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; g.lives = g.L; g.try = 0; setup(g); g.ph = 'run'; }); },
@@ -8554,7 +8486,7 @@
   // ───────── 🍔 汉堡流水线：一个人看单子喊，材料在大家手机上，照顺序放 ─────────
   const BG_ING = [['🥬', '生菜'], ['🍅', '番茄'], ['🧀', '芝士'], ['🥩', '牛肉'], ['🍳', '煎蛋'], ['🥓', '培根'], ['🧅', '洋葱'], ['🥒', '黄瓜'], ['🍄', '蘑菇'], ['🌶️', '辣椒'], ['🐟', '鱼排'], ['🍗', '鸡排'], ['🥑', '牛油果'], ['🍍', '黄梨']];
   const BG_T = 70, bgLen = s => Math.min(7, 2 + s), bgNeed = s => 3 + s, bgTypes = (s, n) => Math.min(BG_ING.length, Math.max(4 + 2 * s, n * 3));
-  function bgOrder(g) { g.seq = (g.seq || 0) + 1; const w = g.humans[(g.seq + (g.wo || 0)) % g.humans.length]; g.ord = { n: g.seq, w, items: Array.from({ length: bgLen(g.stage) }, () => g.types[Math.floor(Math.random() * g.types.length)]) }; g.done = 0; }
+  function bgOrder(g) { g.seq = (g.seq || 0) + 1; const hs = coAct(g), w = hs[(g.seq + (g.wo || 0)) % hs.length]; g.ord = { n: g.seq, w, items: Array.from({ length: bgLen(g.stage) }, () => g.types[Math.floor(Math.random() * g.types.length)]) }; g.done = 0; }
   function bgSetup(g) {
     const n = g.ids.length, T = bgTypes(g.stage, n), per = clamp(Math.ceil(T / n), n <= 4 ? 3 : 2, 6);
     g.types = shuffle(BG_ING.map((x, i) => i)).slice(0, T); g.have = {}; const order = shuffle(g.ids); let k = 0;
@@ -8578,8 +8510,8 @@
     if (g.ph !== 'run') return; coShowTime(coTimeLeft(g));
     if (role !== 'host' || Date.now() < g.st0) return;
     if (Date.now() - g.st0 > g.tl * 1000) { ptGid = S.gid; ptOnce(`bg:to:${g.stage}:${g.try}`, () => save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); })); return; }
-    const want = g.ord.items[g.done], own = g.ids.filter(id => g.have[id].includes(want)); // 这样材料只有电脑有 → 电脑自己放
-    if (own.length && own.every(isBot)) { const k = 'b' + g.ord.n + ':' + g.done; co.at[k] = co.at[k] || Date.now() + 900 + Math.random() * 900; if (Date.now() > co.at[k]) bgTap(own[0], want); }
+    const want = g.ord.items[g.done], own = g.ids.filter(id => g.have[id].includes(want)); // 这样材料只有电脑（或者不在的人）有 → 房主帮他放
+    if (own.length && own.every(id => isBot(id) || coGone(g, id))) { const k = 'b' + g.ord.n + ':' + g.done; co.at[k] = co.at[k] || Date.now() + 900 + Math.random() * 900; if (Date.now() > co.at[k]) bgTap(own[0], want); }
   }
   const bgSetupFn = g => bgSetup(g);
   GAMES.burger = {
@@ -8707,8 +8639,8 @@
   const BO_T = 70, boLen = s => 80 + s * 20;
   function boRocks(seed, stage) { const rnd = rng32(seed), len = boLen(stage), gap = Math.max(5.5, 10.5 - stage), out = []; for (let d = 14; d < len - 6; d += gap * (0.8 + rnd() * 0.5)) { out.push({ d, x: [-0.62, 0, 0.62][Math.floor(rnd() * 3)] + (rnd() - 0.5) * 0.2, r: 0.26 }); if (stage >= 3 && rnd() < 0.3) out.push({ d: d + 0.5, x: (rnd() - 0.5) * 1.6, r: 0.2 }); } return out; }
   function boSetup(g) {
-    const hs = g.humans; g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + 3000; g.hit = null;
-    const rowers = g.ids.filter(id => id !== g.look); g.side = {};
+    const hs = coAct(g); g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + 3000; g.hit = null;
+    const rowers = g.ids.filter(id => id !== g.look && !coGone(g, id)); g.side = {};
     if (!rowers.length) g.side[g.look] = 'B'; else if (rowers.length === 1) g.side[rowers[0]] = 'B'; else shuffle(rowers).forEach((id, i) => (g.side[id] = i % 2 ? 'R' : 'L'));
   }
   function boHostTick(g) {
@@ -8803,7 +8735,7 @@
   ];
   const TI_W = 9, TI_H = 11, TI_R = 0.3, tiMap = s => TI_MAPS[(s - 1) % TI_MAPS.length], tiT = s => Math.max(35, 75 - Math.floor((s - 1) / TI_MAPS.length) * 15);
   const tiFind = (m, ch) => { for (let y = 0; y < TI_H; y++) { const x = m[y].indexOf(ch); if (x >= 0) return { x: x + 0.5, y: y + 0.5 }; } return { x: 0.5, y: 0.5 }; };
-  function tiSetup(g) { g.axis = {}; const hs = shuffle(g.humans); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
+  function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
   function tiHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
     if (!co.q || co.q.key !== key) { const s = tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: 0 }; }
@@ -8934,52 +8866,12 @@
     const c = $('#gClear'); if (c) c.classList.toggle('hide', !q);
   }
 
-  function lobbyHTML(V) {
-    const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL';
-    const cat = ui.cat || DEF_CAT(), feat = featList(), plays = V.plays || {};
-    const fi = k => { const i = feat.indexOf(k); return i < 0 ? 999 : i; };
-    const keys = aeSort(Object.keys(GAMES).filter(k => (!admin.hidden.includes(k) || k === V.game) && (!OFF || offOK(k) || k === V.game)).sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0))));
-    const shown = k => (cat === '⭐ 精选' ? feat.includes(k) : gameShown(k, cat, V));
-    const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}${aeBadge(k)}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
-    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
-    const onl = V.players.filter(p => p.online && !isBot(p.id)).length;
-    return `<div class="lobby">
-      <section class="crowd roomcard">
-        <div class="crowd-h"><div class="lbl">${OFF ? '✈️ 离线 · 只有这台手机' : hall ? `大厅　${onl} 个人在线` : `${n} / ${MAX} 人在房间`}</div>${OFF ? '' : '<button class="pill gold" id="invite">＋ 叫朋友来</button>'}</div>
-        <div class="plist">${V.players.map(p => `<div class="pp ${p.online ? '' : 'off'} ${p.id === me.id ? 'me' : ''}" data-pp="${esc(p.id)}">${(V.wins || {})[p.id] ? `<i class="wn">🥇${V.wins[p.id]}</i>` : ''}${avatar(p.id, 'lg')}${p.id === V.hostId ? '<i class="crown">房主</i>' : ''}<span>${esc(p.name)}</span>${isHost && p.id !== V.hostId ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请出去">×</button>` : ''}</div>`).join('')}${isHost && n < MAX ? `<button class="pp add" id="bot"><span class="av lg plus">+</span><span>加电脑</span></button>` : ''}</div>
-        ${night.length ? `<div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div>` : ''}
-      </section>
-      <div class="gbar">
-        <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button>${isHost ? `<button class="dice cupbtn" id="cupOpen" aria-label="对决模式">🏆</button><button class="dice" id="spin" aria-label="帮我选一个">🎲</button>` : ''}</div>
-        ${aeTop()}<div class="cats">${aeChip()}${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
-      </div>
-      <section class="pick">
-        <div class="gts" id="allTiles">${keys.map(tile).join('')}</div><p class="hint center gnone hide"></p>${aeTray()}
-        ${cat !== '全部' ? `<button class="btn ghost seeall" data-cat="全部">看全部 ${keys.length} 个游戏</button>` : ''}
-      </section>
-      ${window.__jkTest && isHost && !ui.gs ? setHTML(V) : ''}
-      ${aeOn() ? aeAct() : ui.gs && GAMES[ui.gs] ? '' : `<div class="startbar sb2" style="--gc:${G.color}"><button class="sb-g" id="sbInfo"><span class="ti">${G.icon}</span><span class="tx"><small>${isHost ? '现在选的' : '房主选的'}</small><b>${G.name}</b></span><i>${isHost ? '规则和设置' : '怎么玩'}</i></button>${isHost ? `<button class="btn gold" id="start">开始</button>` : hostGone() ? `<button class="btn gold" id="takeover">我来当房主</button>` : admin.ok ? `<button class="btn gold" id="lSuper">🔑 拿房主</button>` : `<button class="btn" id="lReq">👑 抢房主</button>`}</div>`}
-    </div>`;
-  }
-
-  const setHTML = V => { const G = GAMES[V.game]; return `<div class="si-body"><label>比分模式（连玩几局，每局赢的人 +1）</label><div class="seg">${[[0, '关'], [3, '3 局'], [5, '5 局'], [10, '10 局'], [99, '一直玩']].map(([n2, t]) => `<button class="${(V.match && V.match.game === V.game ? V.match.n : 0) === n2 ? 'on' : ''}" data-match="${n2}">${t}</button>`).join('')}</div>${G.settings ? G.settings(V) : ''}${G.chips ? `<label>每个人开局几个筹码</label><div class="seg">${[50, 100, 200, 500, 1000].map(c => `<button class="${V.startChips === c ? 'on' : ''}" data-chips="${c}">${c}</button>`).join('')}</div>` : ''}</div>`; }; // 这个游戏的玩法设置
-  function gameSheetHTML(V) { // 点一个游戏：从下面滑上来，规则 + 设置 + 开始，不用滑来滑去
-    const k = ui.gs, G = GAMES[k]; if (!G || V.phase === 'play') return '';
-    const isHost = role === 'host', n = V.players.length, cur = V.game === k;
-    const still = ui.gsAnim === k; ui.gsAnim = k; // 只有刚打开那一下才滑上来，之后重画不要再滑
-    return `<div class="sheetbg ${still ? 'still' : ''}" id="gsBg"><div class="sheet gsheet ${still ? 'still' : ''}" id="gsBox" style="--gc:${G.color}">
-      <div class="gs-h"><span class="ti">${G.icon}</span><div><b>${G.name}</b><small>${G.sub}</small></div><button class="ib" id="gsX" aria-label="关掉">×</button></div>
-      <div class="gs-tags"><span>${G.min}–${G.max} 人</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}${n < G.min ? `<span class="warn">还差 ${G.min - n} 个人</span>` : ''}</div>
-      <div class="gs-how">${howHTML(G.how)}</div>
-      ${isHost && cur ? setHTML(V) : ''}
-      <div class="gs-go">${isHost ? `<button class="btn gold big" id="start" ${cur ? '' : 'disabled'}>开始 ${G.name}</button>` + (n < MAX ? `<button class="link" id="bot2">人不够？＋ 加一个电脑（现在 ${n} 人）</button>` : '') : `<p class="hint center">房主 ${esc(pname(V.hostId))} 才能选游戏和开始</p>`}</div>
-    </div></div>`;
-  }
   function inviteHTML(V) {
     const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code), hall = V.code === 'HALL';
     return `<div class="sheetbg" id="ivBg"><div class="sheet" id="ivBox">
       <div class="sh-h"><b>叫朋友来</b><button class="ib" id="ivX" aria-label="关掉">×</button></div>
       ${hall ? `<p class="hint">朋友打开链接，进大厅就看到你们。</p>` : `<div class="iv-code"><small>房间码</small><b>${esc(V.code)}</b></div>`}
+      ${hall || OFF ? '' : `<div class="mn-c iv-pub">${pubHTML('ivPub')}</div>`}
       <button class="btn gold" id="copy">复制链接</button>
       <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent((hall ? '来玩朋友局，进大厅就看到我们：' : '来玩朋友局，点进来：') + link)}" target="_blank" rel="noopener">发 WhatsApp</a>
       ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}
@@ -9006,63 +8898,10 @@
     return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
   }
 
-  function adminHTML() { // ⚙️ 超级管理：收起游戏 + 看 feedback
-    const fb = admin.fb, open = (fb || []).filter(f => !f.done), done = (fb || []).filter(f => f.done);
-    const row = f => `<div class="fbrow ${f.done ? 'done' : ''}"><div><b>${esc(f.name || '无名')}</b>${f.game ? ` <i>${esc(f.game)}</i>` : ''}<small>${new Date(f.at).toLocaleString('zh', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><p>${esc(f.msg)}</p></div><button class="pill" data-fbd="${f.id}" data-v="${f.done ? 0 : 1}">${f.done ? '↩️' : '✅ 改好了'}</button></div>`;
-    return `<div class="sheetbg" id="adBg"><div class="sheet" id="adBox">
-      <div class="sh-h"><b>⚙️ 超级管理</b><button class="ib" id="adX">×</button></div>
-      <div class="lbl">💬 大家的 feedback（${fb ? open.length + ' 条还没改' : '载入中…'}）</div>
-      <p class="hint">叫 Claude「看 feedback」，它会照着改。</p>
-      ${fb ? (open.length ? open.map(row).join('') : '<p class="hint">没有新的 feedback</p>') + (done.length ? `<details><summary class="hint">已经改好的 ${done.length} 条</summary>${done.map(row).join('')}</details>` : '') : ''}
-      <div class="lbl" style="margin-top:14px">🎮 游戏（点一下换：普通 → ⭐ 精选 → 🙈 收起）</div>
-      <p class="hint">⭐ 精选会排在大厅最前面；🙈 收起的大家都看不到。</p>${aeAdBtn()}
-      <div class="adgames">${Object.keys(GAMES).map(k => { const h = admin.hidden.includes(k), f = !h && featList(true).includes(k); return `<button class="${h ? 'off' : f ? 'ft' : ''}" data-gst="${k}">${GAMES[k].icon} ${GAMES[k].name}<small>${h ? '🙈 收起来了' : f ? '⭐ 精选' : '普通'}</small></button>`; }).join('')}</div>
-    </div></div>`;
-  }
-
-  function menuHTML(V, inGame, G) {
-    const isHost = role === 'host';
-    const chips = V.players.slice().sort((a, b) => b.chips - a.chips);
-    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]); // 离开房间的人没有名字可以写：不列（以前是一排「?」）
-    return `<div class="sheetbg" id="menuBg"><div class="sheet" id="menuBox">
-      <div class="sh-h"><b>房间 ${esc(V.code)}</b><button class="ib" id="menuX">×</button></div>
-      ${inGame && G.chips ? `<div class="lbl">筹码</div>${chips.map((p, i) => `<div class="line"><span>${i + 1}. ${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`).join('')}` : ''}
-      ${night.length ? `<div class="lbl" style="margin-top:14px">今晚排行</div>${night.map(([id, pts], i) => `<div class="line"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(pname(id))}</span><b>${pts} 分</b></div>`).join('')}` : ''}
-      <div class="mlist">
-        ${admin.ok ? `<button id="mAdmin">⚙️ 超级管理（只有你看到）</button>` : ''}
-        <button id="mSound">${sfx.muted ? '🔇 音效关着，点一下打开' : '🔊 音效开着，点一下关掉'}</button>
-        <button id="mFixSnd">🔈 没有声音？点这里修</button>
-        ${isHost && inGame ? `<button id="mLobby">🏠 回大厅换游戏</button>` : ''}
-        <button id="mStats">📊 每个人的数据表</button>
-        <button id="mBoard">🏆 排行榜和战绩</button>
-        <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
-        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
-        <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
-        ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
-        ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
-      </div>
-    </div></div>`;
-  }
-
   // 规则一句一行（照句号切；太短的规则就不切）
   const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
-  function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
-    const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
-    const isHost = role === 'host', need = rdyNeed(V), ok = r.ok || {}, n = need.filter(id => ok[id]).length, mine = !!ok[V.you];
-    const pk = V.pickTeam || {}, ppl = V.players.filter(p => isOn(p.id)), free = ppl.filter(p => pk[p.id] !== 0 && pk[p.id] !== 1);
-    const col = t => ppl.filter(p => pk[p.id] === t).map(p => `<span>${avatar(p.id, 'xs')}${esc(p.name)}</span>`).join('') || '<i>还没有人</i>';
-    return `<div class="sheetbg" id="rdyBg"><div class="sheet rdy" id="rdyBox" style="--gc:${G.color}">
-      <div class="rdy-h"><span class="ti">${G.icon}</span><div><small>准备开始 · ${n}/${need.length} 人准备好</small><b>${G.name}</b></div></div>
-      <div class="rdy-how"><b>怎么玩</b>${howHTML(G.how)}</div>
-      ${G.rdyExtra ? G.rdyExtra(V) : ''}
-      ${teamOn(V, V.game) ? `<div class="rdy-lbl">选队：点一边加入</div><div class="rdy-teams">${[0, 1].map(t => `<button class="rdy-t t${t} ${pk[V.you] === t ? 'on' : ''}" data-pt="${t}"><b>${t ? '🔵 蓝队' : '🔴 红队'}</b><div>${col(t)}</div></button>`).join('')}</div><p class="hint">${free.length ? '还没选：' + free.map(p => esc(p.name)).join('、') + '，会补进人少的那队。' : ''}两队人数会自动拉平。</p>` : ''}
-      <div class="rdy-lbl">谁准备好了</div>
-      <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}">${avatar(id, 'sm')}<b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '✅ 准备好' : '⏳ 在看规则'}</em></div>`).join('')}</div>
-      <div class="rdy-go">${mine ? '<p class="rdy-wait">✅ 你准备好了，等其他人…</p>' : '<button class="btn gold big" id="rdyOk">✅ 我看懂了，准备好</button>'}${isHost ? '<div class="rdy-host"><button class="btn ghost" id="rdyGo">⏩ 不等了，直接开始</button><button class="link" id="rdyX">取消</button></div>' : ''}</div>
-    </div></div>`;
-  }
   function hostReqHTML() { // 抢房主的提示
     const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq; if (!r || Date.now() - r.at > 15000) return '';
@@ -9072,7 +8911,7 @@
     return '';
   }
   function spinAnim(target) {
-    if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q) { ui.cat = '⭐ 精选'; ui.q = ''; render(true); }
+    if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q || !ui.pk) { ui.cat = '⭐ 精选'; ui.q = ''; ui.pk = true; ui.gs = null; render(true); }
     const tiles = $$('#allTiles .gt:not(.hide)');
     const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
     if (end < 0) return;
@@ -9083,7 +8922,7 @@
       tiles.forEach(c => c.classList.remove('pk'));
       const t = tiles[at(j)]; t.classList.add('pk'); sfx.tick();
       if (j === 0 && t.scrollIntoView) tiles[end].scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.gs = target; render(true); }, 600); return; }
+      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.pk = false; ui.gs = target; render(true); }, 600); return; }
       j++;
       setTimeout(step, 60 + j * 10);
     };
@@ -9122,13 +8961,12 @@
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
     uiGlass(!inGame);
-    if (inGame) { ui.gs = null; ui.iv = false; }
+    if (inGame) { ui.gs = null; ui.iv = false; ui.pk = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;
       if (ui.pickN == null) ui.pickN = pn; else if (pn !== ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; }
-      body = lobbyHTML(V);
     } else {
       try {
         if (V.broken) throw new Error('broken');
@@ -9147,7 +8985,7 @@
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
         <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
-    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}`;
+    const html = inGame ? `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}` : `<div class="page rm-page">${lobbyHTML(V, `${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${matchBar(V)}${cupBar(V, false)}`)}</div>${hostReqHTML()}`; // 房间的上面那排在 room.js 的封面上
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
     const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
@@ -9162,8 +9000,8 @@
     if (doMain) {
       lastHTML = html;
       // 重画不要让画面跳：记住滑到哪里（整页 + 横排），画完放回去
-      const scr = inGame ? 'g' + V.gid : 'lobby', keep = scr === lastScr, sy = window.scrollY;
-      const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
+      const scr = inGame ? 'g' + V.gid : ui.pk ? 'pick' : 'lobby', keep = scr === lastScr, sy = window.scrollY;
+      const KEEP = ['.cats', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
       const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
@@ -9171,6 +9009,7 @@
       lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
+      if (inGame) hudEnd(V); // 🏆 结算画面加领奖台（hud.js）
     }
     if (!ui.gs) ui.gsAnim = null;
     if (doOv) { // 刚才已经开着的那张：不再播滑上来、滑到哪里照旧
@@ -9209,23 +9048,22 @@
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));
     on('mReq', () => { ui.menu = false; lobby.requestHost(); }); on('mSuper', () => { ui.menu = false; render('ov'); lobby.superHost(); });
     on('hrYes', () => lobby.answerHost(true)); on('hrNo', () => lobby.answerHost(false));
-    on('mLeave', lobby.leave); on('mTake', () => { ui.menu = false; lobby.takeover(); }); on('takeover', lobby.takeover);
+    on('mTake', () => { ui.menu = false; lobby.takeover(); }); on('takeover', lobby.takeover);
     if (!inGame) {
       const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code);
       on('copy', () => { const done = () => { fx.toast('链接复制了，丢进群'); sfx.ok(); }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => fx.toast(link)); else fx.toast(link); });
       on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom(); });
-      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render('ov'); });
+      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render(); });
       on('rdyOk', () => { sfx.ok(); lobby.rdyOk(); }); on('rdyGo', () => { sfx.go(); lobby.start(); }); on('rdyX', lobby.rdyCancel);
       $$('[data-pt]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.pickTeam(+b.dataset.pt); })); on('spin', lobby.spin);
-      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; if (isHost) lobby.pickGame(ui.gs); render('ov'); })); // 不再跳去最上面：原地弹出来
-      const gsClose = () => { ui.gs = null; render('ov'); };
+      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; ui.gsMore = ui.gsHow = null; if (isHost) lobby.pickGame(ui.gs); render('ov'); })); // 不再跳去最上面：原地弹出来
+      const gsClose = () => { ui.gs = null; render(); };
       on('gsX', gsClose); on('gsBg', e => { if (e.target.id === 'gsBg') gsClose(); });
-      on('sbInfo', () => { ui.gs = V.game; render('ov'); });
       on('invite', () => { ui.iv = true; render('ov'); }); on('ivX', () => { ui.iv = false; render('ov'); }); on('ivBg', e => { if (e.target.id === 'ivBg') { ui.iv = false; render('ov'); } });
       $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) charOpen(); else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
       $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; ui.q = ''; render(true); }));
       const gs = $('#gSearch'); if (gs) { gs.oninput = gameFilter; gameFilter(); } on('gClear', () => { const g2 = $('#gSearch'); if (g2) { g2.value = ''; gameFilter(); g2.focus(); } });
-      $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); lobby.kick(b.dataset.kick); }));
+      $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); const id = b.dataset.kick; if (isBot(id) || confirm('请 ' + pname(id) + ' 出去？')) lobby.kick(id); }));
       $$('[data-chips]').forEach(b => (b.onclick = () => lobby.chips(b.dataset.chips)));
       $$('[data-match]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.match(+b.dataset.match); }));
       $$('[data-optt]').forEach(b => (b.onclick = () => { const [g, k, id] = b.dataset.optt.split(':'); lobby.optToggle(g, k, id); }));
@@ -9234,6 +9072,7 @@
       aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    rmBind(inGame, isHost);
     if (inGame) gfxWake(); // 成绩卡 / 菜单开了或收了：下面的游戏马上知道
     if (spinTo && doMain) spinAnim(spinTo);
   }
@@ -9249,12 +9088,11 @@
 
   window.__party = { x: n => eval(n), az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-  // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
+  // 一打开就是大厅（看到谁在线）；重新整理的时候还在房间里（网址有房间码）就回到那个房间
   const lastR = store.get('pg.lastRoom', null);
-  auBoot(() => { // 👤 要登入的话先登入（auth.js），登入好 / 不用登入才做下面的
+  auBoot(() => chBoot(() => { // 👤 登入（auth.js）；🤝 挑战的链接 ?chal= 先看（chal.js）；没有就照旧
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
-  });
+  }));
 })();
 

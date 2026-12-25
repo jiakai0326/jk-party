@@ -1,5 +1,5 @@
 // ✏️ 超级管理像 iPhone 那样编辑大厅排版（src/adminedit.js）：长按 / 按钮进编辑、✕ 移除、托盘放回来、拖着换位置、☆ 精选、👑 大卡、恢复默认、不是超级管理的人碰不到
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick: page2 } = require('./lib');
 const path = require('path');
 let fails = 0;
 const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
@@ -14,12 +14,12 @@ const glide = async (c, a, b, n = 10, ms = 25) => { for (let i = 1; i <= n; i++)
 const pick = async (c, k) => { if (!(await c.has(`[data-aeh="${k}"]`))) await tap(c, tile(k), 500); }; // 点一下游戏：下面出现它的按钮
 const tile = k => `#allTiles .gt[data-game="${k}"]`;
 const cfg = srv => Object.fromEntries(srv.db.party_config.map(r => [r.k, r.v]));
-const reload = async c => { await c.page.reload(); try { await c.page.waitForSelector('.lobby', { timeout: 12000 }); } catch (e) { console.log('RELOAD STUCK', c.name, await c.ev(() => document.body.innerText.slice(0, 300).replace(/\n/g, ' | '))); await c.shot('ae_stuck'); throw e; } await sleep(900); };
+const reload = async c => { await c.page.reload(); try { await c.page.waitForSelector('.lobby', { timeout: 12000 }); } catch (e) { console.log('RELOAD STUCK', c.name, await c.ev(() => document.body.innerText.slice(0, 300).replace(/\n/g, ' | '))); await c.shot('ae_stuck'); throw e; } await sleep(900); await page2(c); };
 
 (async () => {
   const srv = await boot({ lat: 40 });
   const h = await client('Jia Kai'); const code = (await h.st()).code;
-  const s = await client('shuaideman', { room: code, acct: true }), b = await client('小明', { room: code }); await sleep(1300);
+  const s = await client('shuaideman', { room: code, acct: true }), b = await client('小明', { room: code }); await sleep(1300); for (const c of [h, s, b]) await page2(c); // 编排在「换游戏」那一页
   const N = await s.ev(() => Object.keys(window.__party.GAMES).length);
 
   // ── 谁看得到 ──
@@ -45,7 +45,7 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   say('others see nothing of edit mode', !(await h.has('.aebar')) && !(await b.has('.aex')));
   await s.shot('ae_edit_portrait');
   await tap(s, '#aeDone');
-  say('完成 exits', !(await s.has('.aebar')) && !(await s.has('.aex')) && (await s.has('#aeEdit')) && (await s.has('#sbInfo')));
+  say('完成 exits', !(await s.has('.aebar')) && !(await s.has('.aex')) && (await s.has('#aeEdit')) && (await s.ev(() => getComputedStyle(document.querySelector('.gsearch')).display)) !== 'none');
   // 一滑就不是长按（在滑页面）
   await s.ev(() => window.scrollTo(0, 0)); p = await at(s, tile('spy'), false); const y0 = await s.ev(() => window.scrollY);
   await touch(s, 'touchStart', p.x, p.y); await glide(s, p, { x: p.x, y: p.y - 180 }, 8, 20); await sleep(600); await touch(s, 'touchEnd'); await sleep(400);
@@ -84,13 +84,13 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   say('order saved in party_config.featured.order', Array.isArray(cfg(srv).featured.order) && cfg(srv).featured.order.length === N && cfg(srv).featured.order.indexOf(A) === 2, (cfg(srv).featured.order || []).slice(0, 5).join(','));
   say('another phone sees the new order without reloading', JSON.stringify(await keys(b)) === JSON.stringify(o2) && JSON.stringify(await keys(h)) === JSON.stringify(o2));
   // ── 拖：手指（按住 0.25 秒拿起来，页面不能跟着滑）──
-  o = await keys(s); const C = o[4], D = o[9];
+  o = await keys(s); const C = o[4], D = o[6]; // 格子大了：再远就到下面边缘，页面会自己滑（那个下面另外测）
   pa = await at(s, tile(C)); pb = await at(s, tile(D), false); const sy = await s.ev(() => window.scrollY);
   await touch(s, 'touchStart', pa.x, pa.y); await sleep(320);
   say('touch hold picks the tile up', await s.has(tile(C) + '.aedrag'));
   await glide(s, pa, pb, 12, 25); await touch(s, 'touchEnd'); await sleep(1500);
   o2 = await keys(s);
-  say('touch drag: tile moved', o2.indexOf(C) === 9 && o2.indexOf(D) === 8, C + ' -> ' + o2.indexOf(C));
+  say('touch drag: tile moved', o2.indexOf(C) === 6 && o2.indexOf(D) === 5, C + ' -> ' + o2.indexOf(C));
   say('page did not scroll while dragging', Math.abs((await s.ev(() => window.scrollY)) - sy) < 3);
   // 编辑中快快一滑 = 滑页面，不是拖
   pa = await at(s, tile(o2[6])); const sy2 = await s.ev(() => window.scrollY);
@@ -109,10 +109,10 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   await reload(s); say('order persists after reload (admin)', JSON.stringify(await allKeys(s)) === JSON.stringify(saved) && !(await s.has('.aebar')));
   await reload(b); say('order persists after reload (other)', JSON.stringify(await allKeys(b)) === JSON.stringify(saved));
   // 长按进编辑，手指不放直接拖
-  await s.ev(() => window.scrollTo(0, 0)); o = await keys(s); pa = await at(s, tile(o[5]), false); pb = await at(s, tile(o[1]), false);
+  await s.ev(() => window.scrollTo(0, 0)); o = await keys(s); pa = await at(s, tile(o[4]), false); pb = await at(s, tile(o[1]), false); // 第 5 格以后在画面外面，手指按不到
   await touch(s, 'touchStart', pa.x, pa.y); await sleep(700); await glide(s, pa, pb, 10, 25); await touch(s, 'touchEnd'); await sleep(1500);
   o2 = await keys(s);
-  say('long-press then drag in one go', (await s.has('.aebar')) && o2.indexOf(o[5]) === 1, o[5] + ' -> ' + o2.indexOf(o[5]));
+  say('long-press then drag in one go', (await s.has('.aebar')) && o2.indexOf(o[4]) === 1, o[4] + ' -> ' + o2.indexOf(o[4]));
 
   // ── ☆ 精选 ──
   const feat = c => c.ev(() => window.__party.x('featList')());

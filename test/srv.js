@@ -2,6 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 module.exports = function start({ lat = 0, html }) {
   const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [];
+  const chal = require('./fake_chal')(); // 🤝 挑战
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
   const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
   const pres = topic => { const on = [...subs].filter(s => s.topic === topic && s.tracked); emit(topic, { t: 'presence', keys: [...new Set(on.map(s => s.key))], metas: Object.fromEntries(on.map(s => [s.key, s.meta || {}])), ...(topic.startsWith('online') ? { all: on.reduce((o, s) => ((o[s.key] = o[s.key] || []).push(s.meta || {}), o), Object.create(null)) } : {}) }); };
@@ -30,16 +31,23 @@ module.exports = function start({ lat = 0, html }) {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(html)); }
     if (u.pathname === '/version.json') { const f = path.join(path.dirname(html), 'version.json'), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' }); return res.end(ok ? fs.readFileSync(f) : '{}'); } // 🆕 有新版的提示问这个（news.js）
+    if (/^\/covers\/[a-z0-9_]+\.webp$/.test(u.pathname)) { const f = path.join(path.dirname(html), u.pathname), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'image/webp' }); return res.end(ok ? fs.readFileSync(f) : ''); } // 游戏封面
     if (u.pathname === '/fake-sb.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(fs.readFileSync(path.join(__dirname, 'fake_sb.js'))); }
     if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
       if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
-      if (u.pathname === '/auth') return json(au.auth(b.fn, b.a || {}, b.token));
+      if (u.pathname === '/auth' && !/chauth$/.test(b.k || '')) return json(au.auth(b.fn, b.a || {}, b.token)); // AUTH 开着：一个登入，挑战也用它
+      if (u.pathname === '/rpc' && /^ch_/.test(b.fn) && /^au-/.test(b.token || '')) { // 共用名字表（docs/social_all.sql）
+        const id = b.token.slice(3), D = chal.db; if (!au.users.some(x => x.id === id) || au.dead.has(id)) return json({ data: null, error: { message: '要先登入' } }); D.uniq = true; for (const x of au.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, p] of Object.entries(au.people)) { D.people.set(k, p.name); D.face.set(k, { ch: p.ch, cv: p.cv }); }
+        const r = chal.rpc(b.fn, b.args, 'ch-' + id); if (b.fn === 'ch_name' && !r.error) { const p = au.people[id] || (au.people[id] = { pid: '' }), f = D.face.get(id) || {}; Object.assign(p, { name: D.people.get(id), ch: f.ch || '', cv: f.cv ?? null }); } return json(r); }
       if (u.pathname === '/rpc' && b.fn === 'pp_stat_board') return json({ data: au.fold(rpc('party_stat_board', b.args || {})), error: null });
       if (u.pathname === '/rpc' && /^pp_/.test(b.fn) && b.fn !== 'pp_match_board') return json(au.rpc(b.fn, b.args, b.token));
+      if (u.pathname === '/auth') return json(chal.auth(b.fn, b.a || {}));
+      if (u.pathname === '/rpc' && /^ch_/.test(b.fn)) return json(chal.rpc(b.fn, b.args, b.token));
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
+      if (u.pathname === '/db' && /^ch_/.test(b.table)) return json({ data: null, error: { message: 'permission denied for table ' + b.table, code: '42501' } }); // 挑战的表：手机不能直接写
       if (u.pathname === '/db') {
         const T = db[b.table] || (db[b.table] = []), f = b.filters || [];
         if (b.op === 'select') { const r = T.filter(x => match(x, f)); return json({ data: b.single ? r[0] || null : r, error: null }); }
@@ -50,6 +58,6 @@ module.exports = function start({ lat = 0, html }) {
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, tracks, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, chal, tracks, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
     drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
