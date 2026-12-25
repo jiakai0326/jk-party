@@ -252,7 +252,7 @@
     const M = mz; if (!M || !M.cv.isConnected) return; const now = performance.now(), mode = g.ph === 'over' ? 'end' : 'run', tk = `${g.stage}:${g.try}:${g.ph}`;
     if (M.tk !== tk) { M.tk = tk; M.t0k = now; M.dirty = 1; M.L = null; if (g.ph === 'run') { M.pred = {}; M.pend = []; M.hud = ''; for (const id in M.fa) M.fa[id].red = []; } }
     for (const e of g.ev || []) if (fx.once(`${M.key}:e${e.n}`)) { if (M.L && now - M.t0k < 1e9 && M.evOk) mzEvent(g, e); } M.evOk = 1; // 刚进来 / 重新连线：以前的事不要重播
-    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0, inn = wait > 0; sf = $('#mzSafe'); if (sf && sf.classList.contains('in') !== inn) sf.classList.toggle('in', inn); /* 画面重画会洗掉，所以每格看一下 */ if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
+    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0, inn = wait > 0, sf = $('#mzSafe'); if (sf && sf.classList.contains('in') !== inn) sf.classList.toggle('in', inn); /* 画面重画会洗掉，所以每格看一下 */ if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
     // 没有东西在动就不画：打完的合照 3.4 秒后停；没有虫的时候一秒 20 格（只有眨眼、呼吸）
     const hot = M.dirty || M.parts.length || wait > -500 || Object.keys(g.bugs || {}).length || Object.values(M.fa).some(f => now - f.sl < 700 || now - f.sh < 400);
     if (g.ph === 'over' ? age > 3400 && !M.dirty : !hot && now - (M.at || 0) < 48) return; if (now - (M.at || 0) < 14) return; M.at = now; M.dirty = 0;
