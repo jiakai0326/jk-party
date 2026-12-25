@@ -119,7 +119,7 @@
     const C = shChal(), d = C && C.today ? shGet(() => C.today(), null) : null; // CHAL.today()：字串 = 直接放；{t 标题, s 一句, p 0..1}
     if (typeof d === 'string' && d) return `<button class="gl sh-ch" data-go="chal">${d}</button>`;
     if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
-    return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.mount ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.mount ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
+    return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }
   function shPerson(id) { // 点一个人
     const u = shPeople().find(x => String(x.id) === id); if (!u) return; const can = !!u.room, g = GAMES[u.game], d = u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
