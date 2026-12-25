@@ -62,8 +62,10 @@ async function one(cfg) {
     if (!D3) for (const c of cs) await X(c, () => { window.__obNo3d = window.__katNo3d = 1; });
     await X(cs[0], g => window.__party.lobby.pickGame(g), GAME); await sleep(500); await X(cs[0], () => window.__party.lobby.start()); await sleep(1500);
     for (let k = 0; k < 3; k++) for (const c of cs) { // 准备好 / 选英雄
-      await X(c, () => { const r = document.getElementById('rdyOk'); if (r && r.offsetParent) r.click(); const h = document.querySelector('[data-gouhero]'); if (h && h.offsetParent) h.click(); }); await sleep(120);
+      await X(c, () => { const r = document.getElementById('rdyOk'); if (r && r.offsetParent) r.click(); const h = document.querySelector('[data-gouhero]'); if (h && h.offsetParent) { h.click(); try { window.__party.x('gouReady')(); } catch {} } }); await sleep(120);
     }
+    if (GAME === 'hook') for (const c of cs) await X(c, () => { // 真的在打：每个人一直走、出钩、打；血补满，不会一局就完
+      const x = window.__party.x, O = x('GOU'); O.R_TIME = 9000; O.SLOW = 1e9; let k = Math.random() * 100; setInterval(() => { const g = x('gou'); if (!g || !g.me) return; k += 0.1; g.me.hp = 100; g.joy = { x: Math.cos(k), y: Math.sin(k * 0.8) }; if (g.aim) { if (Math.random() < 0.2) x('gouFire')(); } else if (g.me.hcd <= 0) x('gouAimStart')('test', null, 'h'); if (Math.random() < 0.05) g.hitQ = 1; }, 100); });
     await sleep(2500); if (!D3) for (const c of cs) await X(c, () => { try { window.__party.x('gou3Off')(); } catch {} }); await sleep(2000);
     game = await X(probe, () => { const s = window.__party.state(), q = n => { try { return window.__party.x(n); } catch { return null; } }, g3 = q('gou'), ob = q('ob'), kt = q('kat'); return { game: s.game, phase: s.phase, ph: s.g && s.g.ph, ids: s.g && s.g.ids && s.g.ids.length, d3: !!((g3 && g3.r3) || (ob && ob.r3) || (kt && kt.r3)) }; });
   }
@@ -108,6 +110,7 @@ async function one(cfg) {
     heap: Math.round(m1.JSHeapUsedSize / 1e6), nodes: m1.Nodes, audioHandlers: m1.AudioHandlers };
   console.log('PERF ' + JSON.stringify({ tag: E.TAG || '', QUIET, ...res }));
   console.log('  files ms/s', JSON.stringify(A.files)); console.log('  top fns ms/s', JSON.stringify(A.fns)); console.log('  mic fns ms/s', JSON.stringify(A.micFns)); if (tr) console.log('  main thread by kind [name, ms/s, n/s]', JSON.stringify(tr));
+  if (process.env.GITHUB_ACTIONS) console.log('::notice title=PERF ' + [N, GAME, MIC, PEER ? 'peer' : 'srv', E.TAG || ''].join(' ') + '::' + [JSON.stringify(res), 'files ' + JSON.stringify(A.files), 'fns ' + JSON.stringify(A.fns), 'mic ' + JSON.stringify(A.micFns), 'kinds ' + JSON.stringify(tr)].join('%0A')); // GitHub 上跑：数字写在那一页
   if (E.OUT) fs.appendFileSync(E.OUT, JSON.stringify({ at: new Date().toISOString(), tag: E.TAG || '', ...res, files: A.files, fns: A.fns, micFns: A.micFns, kinds: tr }) + '\n');
   for (const c of cs) { try { await c.page.context().close(); } catch {} }
 }
