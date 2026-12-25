@@ -559,12 +559,15 @@
     if (!micCtxOk()) { if (MR.badAt && Date.now() - MR.badAt > 1200) { micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
     if (!c) return;
     if (c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {} }
+    // iPhone 手指按下去（pointerdown）那一刻不算数，play() 会被拒：放开的时候（touchend / click）要再按一次，不然这几个都是「没按过」的
+    const press = a => { const pr = a.play(); if (pr && pr.then) pr.then(() => { a._no = 0; if (MR.pool.includes(a)) a.pause(); }, () => { a._no = 1; }); };
+    for (const a of MR.pool) if (a._no && a.srcObject) try { press(a); } catch {}
     if (MR.pool.length < 4 && c.createMediaStreamDestination) {
       try {
         const d = MR.sink || (MR.sink = c.createMediaStreamDestination());
         while (MR.pool.length < 4) {
           const a = document.createElement('audio'); a.playsInline = true; a.setAttribute('playsinline', ''); a.style.display = 'none'; a.srcObject = d.stream; document.body.appendChild(a);
-          const pr = a.play(); if (pr && pr.then) pr.then(() => { if (MR.pool.includes(a)) a.pause(); }, () => {}); MR.pool.push(a);
+          MR.pool.push(a); press(a);
         }
       } catch {}
     }
