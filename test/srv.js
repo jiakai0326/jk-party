@@ -2,6 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 module.exports = function start({ lat = 0, html }) {
   const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set();
+  const chal = require('./fake_chal')(); // 🤝 挑战
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
   const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
   const pres = topic => { const on = [...subs].filter(s => s.topic === topic && s.tracked); emit(topic, { t: 'presence', keys: [...new Set(on.map(s => s.key))], metas: Object.fromEntries(on.map(s => [s.key, s.meta || {}])) }); };
@@ -35,7 +36,10 @@ module.exports = function start({ lat = 0, html }) {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
       if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
+      if (u.pathname === '/auth') return json(chal.auth(b.fn, b.a || {}));
+      if (u.pathname === '/rpc' && /^ch_/.test(b.fn)) return json(chal.rpc(b.fn, b.args, b.token));
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
+      if (u.pathname === '/db' && /^ch_/.test(b.table)) return json({ data: null, error: { message: 'permission denied for table ' + b.table, code: '42501' } }); // 挑战的表：手机不能直接写
       if (u.pathname === '/db') {
         const T = db[b.table] || (db[b.table] = []), f = b.filters || [];
         if (b.op === 'select') { const r = T.filter(x => match(x, f)); return json({ data: b.single ? r[0] || null : r, error: null }); }
@@ -46,5 +50,5 @@ module.exports = function start({ lat = 0, html }) {
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, chal, drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
