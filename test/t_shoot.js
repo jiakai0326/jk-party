@@ -47,12 +47,12 @@ const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - 
   // ═══ 刚好打完的时候存不进去（网络断 12 秒）：网络回来以后一定要结束 ═══
   if (want('end')) for (const k of keys('horde,snipe,hoop,dunk,bow')) {
     const r = await room(2); await go(r, k, k === 'horde' || k === 'snipe' ? 1 : 0); await until(async () => r.h.ev(v => !!window.__party.x(v), VAR[k]), 5000); await sleep(k === 'horde' || k === 'snipe' ? 7500 : 4500);
-    let block = true; await r.h.page.route('**/ndg_rooms**', q => (block && q.request().method() !== 'GET' ? q.abort() : q.continue()));
+    let block = true; let hit = 0; await r.h.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); }); // 假的数据库走 /db
     if (k === 'horde') await r.h.ev(() => { const x = window.__party.x; x('hrdEnd')(x('hrdG')(), 1); });
     if (k === 'snipe') for (const c of r.all) await c.ev(() => { window.__party.x('ZJ').R_TIME = 5; });
     if (k === 'hoop') await r.h.ev(() => { window.__party.x('HP').TIME = 1; }); if (k === 'dunk') await r.h.ev(() => { window.__party.x('DK').TIME = 1; }); if (k === 'bow') await r.h.ev(() => { window.__party.x('BW').LIMIT = 1; });
     const s0 = await r.g[0].st(), sig = s => s.g.ph + '/' + (s.g.round || 0) + '/' + (s.g.hist || []).length; await sleep(12000); const mid = sig(await r.g[0].st()); block = false;
-    const ok = await until(async () => { const s = sig(await r.g[0].st()); return s !== mid && s; }, 25000); say(k + ': the save failed at the end, network is back: the round still ends', !!ok && mid === sig(s0), `${sig(s0)} -> ${mid} -> ${ok || sig(await r.g[0].st())}`); await close(r);
+    say(k + ': setup, the saves at the end really failed', hit > 0, hit + ' blocked'); const ok = await until(async () => { const s = sig(await r.g[0].st()); return s !== mid && s; }, 25000); say(k + ': the save failed at the end, network is back: the round still ends', !!ok && mid === sig(s0), `${sig(s0)} -> ${mid} -> ${ok || sig(await r.g[0].st())}`); await close(r);
   }
   // ═══ 玩到一半网页重开：分数接着算，时间也跟大家一样 ═══
   if (want('reload')) for (const k of keys('hoop,dunk')) {
