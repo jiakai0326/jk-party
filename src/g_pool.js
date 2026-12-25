@@ -417,7 +417,7 @@
 .tq-msg.fl{color:#ffc2b8}
 .tq-msg.pop{animation:tqPop .5s ease-out}
 @keyframes tqPop{0%{transform:scale(1.08);filter:brightness(1.5)}100%{transform:none}}
-.tq-pow,.tq-fine{position:absolute;top:96px;bottom:56px;width:44px;z-index:3;touch-action:none;box-sizing:border-box;border-radius:14px;border:1px solid var(--hair);background:rgba(22,36,75,.7);overflow:hidden;display:none}
+.tq-pow,.tq-fine{position:absolute;top:96px;bottom:calc(56px + env(safe-area-inset-bottom));width:44px;z-index:3;touch-action:none;box-sizing:border-box;border-radius:14px;border:1px solid var(--hair);background:rgba(22,36,75,.7);overflow:hidden;display:none}
 .tq-pow{left:calc(3px + env(safe-area-inset-left))}.tq-fine{right:calc(3px + env(safe-area-inset-right))}
 #tqCv.mine .tq-pow,#tqCv.mine .tq-fine{display:block}
 .tq-pow i{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(180deg,rgba(255,207,61,.22),rgba(210,68,58,.6))}
@@ -425,7 +425,7 @@
 .tq-pow em{position:absolute;left:0;right:0;bottom:20px;text-align:center;font:900 13px var(--fd);color:var(--gold2);font-style:normal}
 .tq-pow small,.tq-fine small{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:10px;color:var(--mute);pointer-events:none}
 .tq-fine i{position:absolute;inset:6px 8px 24px;border-radius:9px;background:repeating-linear-gradient(180deg,rgba(255,224,138,.5) 0 1px,transparent 1px 9px);background-position-y:var(--fy,0px);box-shadow:inset 0 0 0 1px var(--hair),inset 0 14px 14px -8px #000,inset 0 -14px 14px -8px #000}
-.tq-bar{position:absolute;left:0;right:0;bottom:0;height:52px;z-index:3;box-sizing:border-box;padding:0 calc(8px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;align-items:center;gap:8px;pointer-events:none}
+.tq-bar{position:absolute;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom));z-index:3;box-sizing:border-box;padding:0 calc(8px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;align-items:center;gap:8px;pointer-events:none}
 .tq-bar>*{pointer-events:auto}
 .tq-btn{height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid var(--hair2);background:rgba(26,41,84,.92);color:var(--ink);font:700 12px var(--fb);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex:none}
 .tq-btn.on{border-color:var(--gold);color:var(--gold2)}
@@ -450,12 +450,12 @@
 .tq-side{padding:2px 8px;gap:1px}.tq-side .tq-sc{font-size:18px}.tq-side .tq-nm{font-size:12px}
 .tq-mid{padding:2px 6px}
 .tq-pow,.tq-fine{top:48px;width:50px}
-.tq-pow{bottom:46px}.tq-fine{bottom:88px}
+.tq-pow{bottom:calc(46px + env(safe-area-inset-bottom))}.tq-fine{bottom:calc(88px + env(safe-area-inset-bottom))}
 .tq-bar{inset:0;height:auto;padding:0;display:block}
 .tq-bar .tq-btn{position:absolute;height:36px;min-width:50px;padding:0 6px;font-size:11px}
-.tq-bar .tq-spin{right:calc(3px + env(safe-area-inset-right));bottom:46px}
-.tq-bar .tq-zoom{right:calc(3px + env(safe-area-inset-right));bottom:6px}
-.tq-bar .tq-quit{left:calc(3px + env(safe-area-inset-left));bottom:6px}
+.tq-bar .tq-spin{right:calc(3px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom))}
+.tq-bar .tq-zoom{right:calc(3px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom))}
+.tq-bar .tq-quit{left:calc(3px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom))}
 .tq-tip{display:none}
 .tq-pk{padding:8px 14px 10px}.tq-pk p{display:none}.tq-pb{width:140px;height:140px}
 }
@@ -595,7 +595,7 @@
   function tqLayout() {
     const cv = tq.cv, box = cv.parentElement; if (!box) return; const cw = box.clientWidth, ch = box.clientHeight; if (!cw || !ch) return;
     const dpr = Math.min(3, window.devicePixelRatio || 1), T = tq.T; tq.cw = cw; tq.ch = ch; tq.dpr = dpr; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    const land = matchMedia('(orientation:landscape) and (max-height:560px)').matches, pad = land ? { t: 48, b: 4, l: 58, r: 58 } : { t: 96, b: 56, l: 50, r: 50 }; if (tqMid() != null) { if (land) pad.r += TQC_W; else pad.t += TQC_H; } // 比赛：留位置给「其他桌」那一排
+    const land = matchMedia('(orientation:landscape) and (max-height:560px)').matches, pad = land ? { t: 48, b: 4, l: 58, r: 58 } : { t: 96, b: Math.max(56, ((box.querySelector('.tq-bar') || {}).offsetHeight || 0) + 4), l: 50, r: 50 }; /* 没有 Home 键的 iPhone：下面那排会高一点 */ if (tqMid() != null) { if (land) pad.r += TQC_W; else pad.t += TQC_H; } // 比赛：留位置给「其他桌」那一排
     const aw = cw - pad.l - pad.r, ah = ch - pad.t - pad.b, m = T.R * 4.2, horiz = aw > ah, tw = (horiz ? T.L : T.W) + 2 * m, th = (horiz ? T.W : T.L) + 2 * m, s = Math.max(0.02, Math.min(aw / tw, ah / th));
     const ox = pad.l + (aw - tw * s) / 2 + m * s, oy = pad.t + (ah - th * s) / 2 + m * s;
     tq.M = horiz ? { a: s, b: 0, c: 0, d: s, e: ox, f: oy, k: s } : { a: 0, b: -s, c: s, d: 0, e: ox, f: oy + T.L * s, k: s }; // 直屏：球台竖着画（开球那一头在下面）
