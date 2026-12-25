@@ -3,8 +3,10 @@
   const lk3C = {}, lk3Col = ['#ff6b5a', '#ffd84a', '#5ac8ff', '#8dffb8', '#ff9ad5', '#fff', '#c58cff', '#ffa94a'];
   function lk3Cv(key, w, h, paint) { let c = lk3C[key]; if (!c) { c = lk3C[key] = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); paint(g); } return c; }
   const lk3H = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
-  function lk3Me(ctx, x, y, now) { const b = Math.sin(now / 160) * 2; ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.moveTo(x, y + b); ctx.lineTo(x - 6, y - 7 + b); ctx.lineTo(x + 6, y - 7 + b); ctx.fill(); ctx.fillRect(x - 10, y - 21 + b, 20, 15); ctx.fillStyle = '#2a1a08'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('你', x, y - 13 + b); }
-  function lk3Ring(ctx, x, y, r, col) { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.38, 0, 0, 7); ctx.stroke(); }
+  // 「你」的小牌子和脚下的圈：画一次，之后搬图
+  const lk3Pic = (ctx, key, w, h, x, y, f) => { const m = ctx.getTransform(), o = bgkLayer('lk3' + key + '|' + m.a.toFixed(3), w, h, m.a, f); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o.c, Math.round(m.e + x * m.a), Math.round(m.f + y * m.d)); ctx.restore(); };
+  function lk3Me(ctx, x, y, now) { lk3Pic(ctx, 'me', 24, 24, x - 12, y - 22 + Math.sin(now / 160) * 2, g => { g.fillStyle = '#ffd84a'; g.beginPath(); g.moveTo(12, 22); g.lineTo(6, 15); g.lineTo(18, 15); g.fill(); g.fillRect(2, 1, 20, 15); g.fillStyle = '#2a1a08'; g.font = '900 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('你', 12, 9); }); }
+  function lk3Ring(ctx, x, y, r, col) { const w = r * 2 + 6, h = r * 0.76 + 6; lk3Pic(ctx, 'ring' + col + r.toFixed(1), w, h, x - w / 2, y - h / 2, g => { g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.ellipse(w / 2, h / 2, r, r * 0.38, 0, 0, 7); g.stroke(); }); }
   function lk3Crowd(g, x, y, w, h) { g.fillStyle = '#2b3350'; g.fillRect(x, y, w, h); let k = x * 7 + y; for (let yy = y + 7; yy < y + h - 2; yy += 12) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, yy + 5, w, 2); for (let xx = x + 6 + (yy % 24 ? 0 : 5); xx < x + w - 4; xx += 11) { g.fillStyle = lk3Col[Math.floor(lk3H(k++) * 8)]; g.beginPath(); g.arc(xx, yy, 3.6, 0, 7); g.fill(); g.fillRect(xx - 3, yy + 3, 6, 4); } } }
   function lk3Tree(g, x, y, s) { g.fillStyle = '#6b4a22'; g.fillRect(x - s * 0.09, y - s * 0.5, s * 0.18, s * 0.5); for (const [dx, dy, r, c] of [[0, -0.62, 0.34, '#2f8a45'], [-0.24, -0.5, 0.25, '#277a3c'], [0.24, -0.5, 0.25, '#37994e'], [0, -0.82, 0.24, '#43a85a']]) { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); } }
 
@@ -19,15 +21,16 @@
     const c = Math.max(6, Math.round(W / 9)), cw = W / c; for (let r = 0; r < 2; r++) for (let i = 0; i < c; i++) { g.fillStyle = (i + r) % 2 ? '#111' : '#fff'; g.fillRect(x0 + i * cw, 104 + r * 6, cw + 0.5, 6); }
     g.fillStyle = '#e8e8f0'; g.fillRect(x0 - 6, 92, 3, 26); g.fillRect(x0 + W + 3, 92, 3, 26); g.fillStyle = '#ffd84a'; g.fillRect(x0 - 6, 92, 9, 6); g.fillRect(x0 + W - 3, 92, 9, 6);
   }
+  let lk3W = null;
   function lk3Track(ctx, env, myM, o) {
-    const B = env.board, n = B.length, lw = Math.min(70, 336 / n), x0 = 180 - (lw * n) / 2, now = env.now, T = now / 1000, hh = clamp(lw * 1.05, 34, 62);
-    ctx.drawImage(lk3Cv('tr' + n + (o.red ? 'r' : 's'), 360, 560, g => lk3TrackBg(g, n, lw, x0, o.red)), 0, 0, 360, 560);
-    if (o.red && o.stop) { ctx.fillStyle = 'rgba(210,30,30,.24)'; ctx.fillRect(0, 0, 360, 560); }
+    const B = env.board, n = B.length, lw = Math.min(70, 336 / n), x0 = 180 - (lw * n) / 2, now = env.now, T = now / 1000, hh = clamp(lw * 1.05, 34, 62), mi = B.findIndex(b => b.id === me.id);
+    lk2Blit(ctx, bgkLayer('lk3tr' + n + (o.red ? 'r' : 's') + (o.stop ? 1 : '') + '|' + mi, 360, 560, 2, g => { lk3TrackBg(g, n, lw, x0, o.red); if (mi >= 0) { g.fillStyle = 'rgba(255,224,138,.26)'; g.fillRect(x0 + mi * lw, 100, lw, 388); } if (o.stop) { g.fillStyle = 'rgba(210,30,30,.24)'; g.fillRect(0, 0, 360, 560); g.fillStyle = 'rgba(255,70,50,.13)'; g.beginPath(); g.moveTo(56, 52); g.lineTo(0, 500); g.lineTo(360, 500); g.fill(); } }, 1)); // 一格对一格搬
+    if (lk3W !== env.g.seed) { lk3W = env.g.seed; const v = { view: 'back', nb: 1, all: 1 }; bgkWarm(env.g.ids, hh * ctx.getTransform().a, [{ anim: 'run', ...v }, { anim: 'idle', ...v }, ...(o.red ? [] : [{ anim: 'sprint', ...v }])]); const Z = ctx.getTransform().a; if (o.red) { bgkWarm([me.id], hh * Z, [{ anim: 'ko', mood: 'scared', ...v }]); bgkWarm(['lk3-giant'], 86 * Z, [{ anim: 'idle', view: 'back', nb: 1, all: 1 }, { anim: 'point', view: 'front', mood: 'angry', all: 1 }]); } else bgkWarm([me.id], hh * Z, [{ anim: 'hit', ...v }]); } // 倒数的时候先画好人，跑起来不卡
     B.forEach((b, i) => { const x = x0 + i * lw, cx = x + lw / 2, mine = b.id === me.id, m = clamp(mine ? myM : b.sc >= 1000 ? 100 : b.p || 0, 0, 100), fin = m >= 100, y = 470 - m * 3.5 + hh * 0.42;
-      if (mine) { ctx.fillStyle = 'rgba(255,224,138,.26)'; ctx.fillRect(x, 100, lw, 388); lk3Ring(ctx, cx, y, hh * 0.3, '#ffd84a'); }
+      if (mine) lk3Ring(ctx, cx, y, hh * 0.3, '#ffd84a');
       let an = 'run', t = T + i * 0.13, mood;
       if (fin) { an = 'cheer'; } else if (mine) { if (o.st === 'trip') { an = 'hit'; t = o.k; } else if (o.st === 'caught') { an = 'ko'; t = o.k; mood = 'scared'; } else if (o.st === 'idle') an = 'idle'; else if (o.v > 7) an = 'sprint'; } else if (o.stop || m <= 0) an = 'idle';
-      chx2(ctx, b.id, cx, y, hh, { view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine });
+      chx2(ctx, b.id, cx, y, hh, { view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine, fit: 1, nb: 1 });
       if (fin) azE(ctx, '🏁', cx + hh * 0.3, y - hh * 0.9, 16, 0, false);
       if (mine) lk3Me(ctx, cx, y - hh - 3, now);
       azT(ctx, pname(b.id).slice(0, 3), cx, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#ffe08a' : '#fff'); });
@@ -35,32 +38,33 @@
   // 🚦 木头人：那个会转头的大人物（平常背对大家抱着树，变红就转过来指着你）
   function lk3Giant(ctx, st, now) {
     const red = st === 'red', warn = st === 'warn', sx = warn ? Math.cos(now / 60) : 1;
-    if (red) { ctx.fillStyle = 'rgba(255,70,50,.13)'; ctx.beginPath(); ctx.moveTo(56, 52); ctx.lineTo(0, 500); ctx.lineTo(360, 500); ctx.fill(); }
-    ctx.save(); ctx.translate(56, 99); ctx.scale(sx || 0.05, 1); chx2(ctx, 'lk3-giant', 0, 0, 86, { view: red || (warn && sx < 0) ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000 }); ctx.restore();
+    if (warn) { const o = bgkLayer('lk3g' + (sx < 0), 110, 110, 2, g => chx2(g, 'lk3-giant', 55, 104, 86, { view: sx < 0 ? 'front' : 'back', anim: 'idle', mood: 'ok', t: 0.5 })), w = 110 * Math.max(0.05, Math.abs(sx)); ctx.drawImage(o.c, 56 - w / 2, -5, w, 110); } // 转身那一下：搬同一张图压扁
+    else chx2(ctx, 'lk3-giant', 56, 99, 86, { view: red ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000, fit: 1, nb: 1 });
     if (red) azE(ctx, '❗', 92, 26 + Math.sin(now / 70) * 2, 22, 0, false);
   }
 
   // 🪢 跳大绳
-  function lk3RopeBg(x) {
-    x.drawImage(lk3Cv('rope', 360, 380, g => { const s = g.createLinearGradient(0, 0, 0, 300); s.addColorStop(0, '#2b3f6e'); s.addColorStop(1, '#f0a36a'); g.fillStyle = s; g.fillRect(0, 0, 360, 300);
+  function lk3RopeBg(x, gap) {
+    lk5Blit(x, bgkLayer('lk3rope', 360, 380, 2, g => { const s = g.createLinearGradient(0, 0, 0, 300); s.addColorStop(0, '#2b3f6e'); s.addColorStop(1, '#f0a36a'); g.fillStyle = s; g.fillRect(0, 0, 360, 300);
       g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(292, 70, 20, 0, 7); g.fill();
       g.fillStyle = '#3a3558'; g.fillRect(60, 150, 240, 130); g.fillStyle = '#4a4470'; g.fillRect(150, 120, 60, 160); g.fillStyle = '#ffd98a'; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) if (lk3H(r * 9 + c) > 0.35) g.fillRect(72 + c * 25, 162 + r * 28, 12, 14);
       lk3Tree(g, 30, 300, 120); lk3Tree(g, 334, 300, 110);
       g.fillStyle = '#5a4a3a'; for (let i = 0; i < 360; i += 18) g.fillRect(i, 262, 3, 38); g.fillRect(0, 270, 360, 3);
       g.fillStyle = '#c98a5a'; g.fillRect(0, 300, 360, 80); g.fillStyle = 'rgba(255,255,255,.1)'; for (let i = 0; i < 26; i++) g.fillRect(lk3H(i) * 350, 306 + lk3H(i + 50) * 70, 8, 2);
-      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 3; g.beginPath(); g.ellipse(180, 334, 150, 26, 0, 0, 7); g.stroke(); }), 0, 0, 360, 380);
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 3; g.beginPath(); g.ellipse(180, 334, 150, 26, 0, 0, 7); g.stroke(); }, 1).c, 0, 0, 360, 380);
+    if (lk3W !== co.key) { lk3W = co.key; const k = x.getTransform().a, S = coS('rope'), hh = clamp(gap * 1.4, 44, 74); if (S) bgkWarm(S.ids, hh * k, [{ anim: 'idle', view: 'front', nb: 1, all: 1 }, { anim: 'jump', view: 'front', mood: 'happy', all: 1 }]); bgkWarm(['lk3-tl', 'lk3-tr'], 150 * k, [{ anim: 'wave', view: 'side', all: 1 }]); } // 倒数的时候先画好人
   }
   function lk3Jumper(x, id, px, up, trip, mine, now, t, gap, f) {
     const hh = clamp(gap * 1.4, 44, 74), air = up > 0, s = 1 - up / 110;
     x.fillStyle = 'rgba(40,20,10,.3)'; x.beginPath(); x.ellipse(px, 302, hh * 0.24 * s, 5 * s, 0, 0, 7); x.fill();
     if (mine) lk3Ring(x, px, 302, hh * 0.3, '#ffd84a');
     if (t >= 1 && t < 1.35) { x.fillStyle = `rgba(255,240,220,${0.7 - (t - 1) * 2})`; const r = 3 + (t - 1) * 14; x.beginPath(); x.arc(px - 12 - r, 300, r, 0, 7); x.arc(px + 12 + r, 300, r, 0, 7); x.fill(); }
-    chx2(x, id, px, 300 - up, hh, { view: 'front', anim: trip ? 'hit' : air ? 'jump' : 'idle', t: trip ? 0.14 : air ? t * 0.42 : now / 1000 + px, mood: trip ? 'hurt' : air ? 'happy' : undefined, shadow: false });
+    chx2(x, id, px, 300 - up, hh, { view: 'front', anim: trip ? 'hit' : air ? 'jump' : 'idle', t: trip ? 0.14 : air ? t * 0.42 : now / 1000 + px, mood: trip ? 'hurt' : air ? 'happy' : undefined, shadow: false, fit: 1, nb: 1 });
     if (air && f > 0.44 && f < 0.6) { x.strokeStyle = '#fff6a8'; x.lineWidth = 2; x.beginPath(); for (let i = -1; i <= 1; i++) { x.moveTo(px + i * 9, 300 - up + 6); x.lineTo(px + i * 13, 300 - up + 14); } x.stroke(); }
     if (trip) coEmo(x, '💫', px, 300 - up - hh - 4, 18);
     if (mine) lk3Me(x, px, 300 - up - hh - (trip ? 16 : 3), now);
   }
-  function lk3Turners(x, ang, now) { const t = now / 1000; chx2(x, 'lk3-tl', 16, 304, 150, { view: 'side', dir: 1, anim: 'wave', t }); chx2(x, 'lk3-tr', 344, 304, 150, { view: 'side', dir: -1, anim: 'wave', t: t + 0.4 }); }
+  function lk3Turners(x, ang, now) { const t = now / 1000; chx2(x, 'lk3-tl', 16, 304, 150, { view: 'side', dir: 1, anim: 'wave', t, fit: 1 }); chx2(x, 'lk3-tr', 344, 304, 150, { view: 'side', dir: -1, anim: 'wave', t: t + 0.4, fit: 1 }); }
 
   // 🐑 赶羊
   function lk3HerdBg(x) {

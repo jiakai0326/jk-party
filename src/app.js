@@ -6776,7 +6776,7 @@
     const shk = br.shk > 0 ? br.shk * 60 : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;
     const S2 = br.cam.sc, X = x => W / 2 + (x - br.cam.cx) * S2 + shx, Y = y => H / 2 + (y - br.cam.cy) * S2 + shy;
     // 城市夜景（画一次存成图，跟着镜头慢慢移）
-    { const bg = lk5City(W, H), ox = Math.max(0, Math.min(1, br.cam.cx / BR.W)) * (bg.width - W); ctx.drawImage(bg, -ox, 0); }
+    { const bg = lk5City(W, H), ox = Math.max(0, Math.min(1, br.cam.cx / BR.W)) * (bg.width - W); lk5Blit(ctx, bg, -ox, 0, bg.width, bg.height); }
     // 天台
     for (const [x, w, top, big] of BR_PLAT) { if (big) { ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(x), Y(top), w * S2, (1300 - top) * S2); ctx.fillStyle = '#ffd166'; for (let wx = x + 20; wx < x + w - 20; wx += 46) for (let wy = top + 40; wy < 1200; wy += 60) if (((wx * 7 + wy * 3) | 0) % 5) ctx.fillRect(X(wx), Y(wy), 18 * S2, 24 * S2); ctx.fillStyle = '#8d99ae'; ctx.fillRect(X(x) - 4, Y(top) - 6 * S2, w * S2 + 8, 10 * S2); } else { ctx.fillStyle = '#6c757d'; ctx.fillRect(X(x), Y(top), w * S2, 14 * S2); ctx.fillStyle = '#495057'; ctx.fillRect(X(x + 10), Y(top + 14), 6 * S2, 120 * S2); ctx.fillRect(X(x + w - 16), Y(top + 14), 6 * S2, 120 * S2); } }
     // 箱子
@@ -6922,7 +6922,7 @@
     const b = kb.ball, bx = role === 'host' || !b.h ? b.x : b.dx || b.x, by = role === 'host' || !b.h ? b.y : b.dy || b.y;
     const viewW = Math.min(KB.W, Math.max(W > H ? 900 : 620, W * 1.1)), sc = Math.min(W / viewW, H / 560); kb.camX = kb.camX == null ? bx : kb.camX + (clamp(bx, viewW / 2, KB.W - viewW / 2) - kb.camX) * 0.08;
     const X = x => W / 2 + (x - kb.camX) * sc, Y = y => H * (W > H ? 0.92 : 0.86) - (KB.FLOOR - y) * sc;
-    { const yf = Y(KB.FLOOR), bg = lk5Arena(W, H, sc, yf, KB); ctx.drawImage(bg, X(-400), 0, bg.width / bg.q, bg.height / bg.q); } // 球馆（画一次存成图）
+    { const yf = Y(KB.FLOOR), bg = lk5Arena(W, H, sc, yf, KB); lk5Blit(ctx, bg, X(-400), 0, bg.width / bg.q, bg.height / bg.q); } // 球馆（画一次存成图）
     // 篮框
     for (const [i, hx] of KB.HOOP.entries()) { const d = hx < 700 ? 1 : -1, bd = hx - d * 14; ctx.fillStyle = '#ddd'; ctx.fillRect(X(bd - d * 60), Y(KB.FLOOR), 8 * sc, -(KB.FLOOR - KB.RIMY + 90) * sc); ctx.fillStyle = '#fff'; ctx.fillRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc); ctx.strokeStyle = i ? '#ff6b6b' : '#4dabf7'; ctx.lineWidth = 3; ctx.strokeRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc);
       ctx.strokeStyle = '#ff6a00'; ctx.lineWidth = 5 * sc; ctx.beginPath(); ctx.moveTo(X(hx - KB.RIMR), Y(KB.RIMY)); ctx.lineTo(X(hx + KB.RIMR), Y(KB.RIMY)); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(X(hx + k * 11), Y(KB.RIMY)); ctx.lineTo(X(hx + k * 6), Y(KB.RIMY + 46)); ctx.stroke(); } }
@@ -7184,11 +7184,12 @@
     if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
     const { VW, VH, s } = az, sc = Math.min(Wd / VW, Hd / VH), ox = (Wd - VW * sc) / 2, oy = (Hd - VH * sc) / 2;
     az.shake = Math.max(0, az.shake - dt * 40); const sx = (Math.random() - 0.5) * az.shake, sy = (Math.random() - 0.5) * az.shake;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, Wd, Hd);
-    ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     const tt = Math.max(0, t), ids = G.ids, lim = spec.dur || spec.cap || 120;
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
     const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
+    if (spec.same) { const q = env.run && G.ph === 'run' && !az.parts.length && !az.pops.length && !az.shake && spec.same(s, env), k = q ? [c.width, c.height, q, Math.ceil(env.left), board.map(b => pname(b.id) + b.sc + b.d)].join() : ''; if (k && k === az.qk) return; az.qk = k; } // 跟上一格一模一样就不用重画（手机不发热）
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, Wd, Hd);
+    ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     spec.draw(ctx, s, env);
     for (const p of az.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; az.parts = az.parts.filter(p => p.t < p.life);
     for (const p of az.pops) { p.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (0.9 - p.t) * 3)); azT(ctx, p.w, p.x, p.y - p.t * 46, `900 ${p.big ? 26 : 17}px sans-serif`, p.col); } ctx.globalAlpha = 1; az.pops = az.pops.filter(p => p.t < 0.9);
@@ -7338,7 +7339,7 @@
         if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
     },
     draw(ctx, s, env) {
-      ctx.drawImage(lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
+      lk5Blit(ctx, lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
       for (const i of s.items) { if (i.e === '🟡') lk5Gold(ctx, i.x, i.y, i.r, env.t); else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
       const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
       lk5Claw(ctx, hx, hy, s.ang, !!s.got); lk5Miner(ctx, s, env.t);
@@ -7369,6 +7370,7 @@
         if (cy * s.n + cx === s.odd) { s.score++; azPop(p.x, p.y - 20, '✓', '#8dffb8', 1); azBurst(p.x, p.y, `hsl(${s.h},70%,60%)`, 12); sfx.ok(); s.next(t); }
         else { s.frz = 0.6; azShake(8); sfx.err(); fx.vib(40); azPop(p.x, p.y - 20, '✗', '#ff6b5a', 1); } break; }
     },
+    same: (s, env) => (s.lk1 && s.lk1.sc === s.score && !s.frz && env.t - s.born > 0.3 && !(env.now - s.lk1.at < 1100) ? s.born + '|' + s.score + '|' + s.odd : ''),
     draw(ctx, s, env) { lk1Eye(ctx, s, env); },
   });
 

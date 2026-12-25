@@ -1,6 +1,10 @@
   // ═════════ look_5：天台大乱斗、篮球传奇等的画面（背景画一次存成图，人物用 chx2 的缓存图）═════════
   // 背景：key 一样就拿旧的，不一样（换大小）才重画一次
-  function lk5Bg(key, w, h, paint) { const m = lk5Bg.m || (lk5Bg.m = {}), k = key + '|' + w + 'x' + h; let c = m[key]; if (c && c.k === k) return c; c = document.createElement('canvas'); c.k = k; c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); const g = c.getContext('2d'); try { paint(g, c.width, c.height); } catch (e) { console.warn('lk5Bg', e); } m[key] = c; return c; }
+  function lk5Bg(key, w, h, paint) { const m = lk5Bg.m || (lk5Bg.m = {}), k = key + '|' + w + 'x' + h; let c = m[key]; if (c && c.k === k) return c; c = document.createElement('canvas'); c.k = k; c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); const g = c.getContext('2d', { alpha: false }); try { paint(g, c.width, c.height); } catch (e) { console.warn('lk5Bg', e); } m[key] = c; return c; }
+  // 贴背景不缩放：照现在画面的大小存一张（c.fit），之后每格只是搬像素
+  function lk5Blit(ctx, c, x, y, w, h) { const m = ctx.getTransform(), W = Math.round(w * m.a), H = Math.round(h * m.d); let f = c;
+    if (Math.abs(c.width - W) > 1 || Math.abs(c.height - H) > 1) { f = c.fit; if (!f || f.width !== W || f.height !== H) { if (f) f.width = f.height = 1; f = c.fit = document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d', { alpha: false }); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, W, H); } }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(m.e + x * m.a), Math.round(m.f + y * m.d)); ctx.restore(); }
   const lk5R = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   // 城市夜景：天、月亮、星星、两排楼和亮着的窗（画一次，宽 1.6 倍给镜头左右移）
   function lk5City(W, H) { return lk5Bg('city', Math.round(W * 1.6), H, (g, w, h) => {
@@ -21,7 +25,7 @@
     if (hit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * s; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; ctx.moveTo(x + Math.cos(a) * 24 * s, y - 42 * s + Math.sin(a) * 24 * s); ctx.lineTo(x + Math.cos(a) * 36 * s, y - 42 * s + Math.sin(a) * 36 * s); } ctx.stroke(); }
   }
   // 篮球传奇的球馆：墙、灯、观众、广告板、木地板和线，整个球场画一次（世界 x 从 -400 到 KB.W+400）
-  function lk5Arena(W, H, sc, yf, KBc) { const d = Math.min(1.5, window.devicePixelRatio || 1), ww = (KBc.W + 800) * sc; const c = lk5Bg('arena', Math.round(ww * d) + sc.toFixed(3).length * 0 + Math.round(sc * 1000) / 1e6, Math.round(H * d) + Math.round(yf) / 1e4, (g, cw, chh) => { g.setTransform(cw / ww, 0, 0, cw / ww, 0, 0); const px = x => (x + 400) * sc;
+  function lk5Arena(W, H, sc, yf, KBc) { const d = Math.min(2, window.devicePixelRatio || 1), ww = (KBc.W + 800) * sc; const c = lk5Bg('arena', Math.round(ww * d) + sc.toFixed(3).length * 0 + Math.round(sc * 1000) / 1e6, Math.round(H * d) + Math.round(yf) / 1e4, (g, cw, chh) => { g.setTransform(cw / ww, 0, 0, cw / ww, 0, 0); const px = x => (x + 400) * sc;
     const wall = g.createLinearGradient(0, 0, 0, yf); wall.addColorStop(0, '#0b0d22'); wall.addColorStop(0.55, '#1d1a3d'); wall.addColorStop(1, '#2c2452'); g.fillStyle = wall; g.fillRect(0, 0, ww, yf);
     // 看台和观众（4 排，越后面越暗）
     for (let r = 3; r >= 0; r--) { const ry = yf - (150 + r * 58) * sc; g.fillStyle = ['#3a3163', '#322a58', '#2a234c', '#231d40'][r]; g.fillRect(0, ry, ww, 62 * sc); const step = 30 * sc; for (let i = 0, x = (r % 2) * step / 2; x < ww; i++, x += step) { const k = i * 13 + r * 71, up = lk5R(k) < 0.22 ? 9 * sc : 0, hue = Math.floor(lk5R(k + 3) * 360), lt = 34 + r * -4 + lk5R(k + 5) * 14; g.fillStyle = `hsl(${hue},45%,${lt}%)`; g.beginPath(); g.roundRect(x - 10 * sc, ry + 8 * sc - up, 20 * sc, 30 * sc, 6 * sc); g.fill(); g.fillStyle = ['#f1c27d', '#e0ac69', '#c68642', '#ffdbac'][Math.floor(lk5R(k + 9) * 4)]; g.beginPath(); g.arc(x, ry - up, 8 * sc, 0, 7); g.fill(); if (up) { g.strokeStyle = g.fillStyle; g.lineWidth = 3.5 * sc; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 9 * sc, ry + 10 * sc - up); g.lineTo(x - 14 * sc, ry - 12 * sc - up); g.moveTo(x + 9 * sc, ry + 10 * sc - up); g.lineTo(x + 14 * sc, ry - 12 * sc - up); g.stroke(); } } }
@@ -36,7 +40,7 @@
   }); c.q = W && c.width / ww; return c; }
   // 篮球传奇的人：自己选的角色 + 队伍颜色
   function lk5KbMan(ctx, id, p, x, y, s, team, hasBall, charging) { const t = performance.now() / 1000, mv = Math.abs(p.vx || 0) > 40 || lk5Moving('kb' + id, p.x), an = p.air ? (p.vy > 80 ? 'fall' : 'jump') : charging ? 'throw' : mv ? 'run' : 'idle', A = CHX_AN[an];
-    chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, mood: hasBall ? 'happy' : undefined }); }
+    chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, mood: hasBall ? 'happy' : undefined, fit: 1 }); }
   // 黄金矿工的矿洞：天、山、草地、三层土、石头和木架（360×560，画一次）
   function lk5Mine() { return lk5Bg('mine', 720, 1120, g => { g.setTransform(2, 0, 0, 2, 0, 0);
     const sky = g.createLinearGradient(0, 0, 0, 110); sky.addColorStop(0, '#5fb4ea'); sky.addColorStop(1, '#c9ecff'); g.fillStyle = sky; g.fillRect(0, 0, 360, 110);
@@ -53,7 +57,7 @@
   function lk5Gold(ctx, x, y, r, t) { ctx.fillStyle = '#b7791f'; ctx.beginPath(); ctx.arc(x, y + r * 0.08, r, 0, 7); ctx.fill(); ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.6, y - r * 0.75); ctx.lineTo(x + r * 0.15, y - r); ctx.lineTo(x + r * 0.85, y - r * 0.5); ctx.lineTo(x + r, y + r * 0.2); ctx.lineTo(x + r * 0.4, y + r * 0.85); ctx.lineTo(x - r * 0.55, y + r * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.moveTo(x - r * 0.55, y - r * 0.6); ctx.lineTo(x + r * 0.1, y - r * 0.8); ctx.lineTo(x - r * 0.1, y - r * 0.2); ctx.lineTo(x - r * 0.65, y - r * 0.05); ctx.closePath(); ctx.fill(); const k = (t * 1.3 + x * 0.013) % 2; if (k < 0.3) { const q = r * 0.5 * Math.sin(k / 0.3 * Math.PI); ctx.fillStyle = '#fff'; ctx.fillRect(x + r * 0.35 - q, y - r * 0.45 - 1, q * 2, 2); ctx.fillRect(x + r * 0.35 - 1, y - r * 0.45 - q, 2, q * 2); } }
   // 钩爪（向量画的，跟着绳子的角度）
   function lk5Claw(ctx, x, y, ang, shut) { ctx.save(); ctx.translate(x, y); ctx.rotate(-ang); ctx.fillStyle = '#868e96'; ctx.fillRect(-5, -3, 10, 8); ctx.strokeStyle = '#ced4da'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; const o = shut ? 5 : 11; ctx.beginPath(); ctx.moveTo(-4, 4); ctx.quadraticCurveTo(-o - 5, 10, -o + 3, 20); ctx.moveTo(4, 4); ctx.quadraticCurveTo(o + 5, 10, o - 3, 20); ctx.moveTo(0, 5); ctx.lineTo(0, 15); ctx.stroke(); ctx.restore(); }
-  function lk5Miner(ctx, s, t) { chx2(ctx, me.id, 180, 101, 50, { anim: s.st === 'back' ? 'pull' : s.st === 'out' ? 'throw' : 'idle', t: s.st === 'out' ? CHX_AN.throw.d * 0.7 : t, view: 'front', shadow: false, mood: s.got ? 'happy' : undefined }); }
+  function lk5Miner(ctx, s, t) { chx2(ctx, me.id, 180, 101, 50, { anim: s.st === 'back' ? 'pull' : s.st === 'out' ? 'throw' : 'idle', t: s.st === 'out' ? CHX_AN.throw.d * 0.7 : t, view: 'front', shadow: false, mood: s.got ? 'happy' : undefined, fit: 1 }); }
   // 托气球的背景：傍晚的派对天空、彩旗、云，下面一排仙人掌刺（360×480，画一次）
   function lk5Party() { return lk5Bg('party', 720, 960, g => { g.setTransform(2, 0, 0, 2, 0, 0);
     const sky = g.createLinearGradient(0, 0, 0, 480); sky.addColorStop(0, '#16224a'); sky.addColorStop(0.6, '#3b3f8f'); sky.addColorStop(1, '#c2608f'); g.fillStyle = sky; g.fillRect(0, 0, 360, 480);
