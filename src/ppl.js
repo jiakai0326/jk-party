@@ -22,7 +22,7 @@
     let s = pplSets.get(sk); if (!s) pplSets.set(sk, (s = { key: sk, S, f: new Map(), idle: null, at: 0 })); s.at = pplUse; const aim = o.aim ? Math.round(o.aim * 3) / 3 : 0;
     return { s, d, f, mir, n, an, fr, yaw, aim, k: an + fr + (f ? 'L' : 'R') + Math.round(yaw * 10) + (o.mood || '') + (aim ? '^' + aim : '') };
   };
-  const pplFull = (j, S, o) => { const A = CHX_AN[j.an]; j.o = { lod: S >= 150 ? 0 : 1, yaw: j.yaw, el: o.view === 'top' ? 0.85 : 0.1, anim: j.an, k: j.fr / j.n, t: 0, mood: o.mood || A.m || 'ok', bl: A.shut && !o.mood ? 2 : 0, S, aim: j.aim, even: o.even ? 1 : 0 }; return j; };
+  const pplFull = (j, S, o) => { const A = CHX_AN[j.an]; j.o = { lod: S >= 200 ? 0 : 1, yaw: j.yaw, el: o.view === 'top' ? 0.85 : 0.1, anim: j.an, k: j.fr / j.n, t: 0, mood: o.mood || A.m || 'ok', bl: A.shut && !o.mood ? 2 : 0, S, aim: j.aim, even: o.even ? 1 : 0 }; return j; };
   const pplFrames = an => PPL_N[an] || (CHX_AN[an].loop ? 8 : Math.max(3, Math.round(CHX_AN[an].d * 12)));
   function pplDraw(ctx, who, x, y, h, o) {
     if (!(h > 1)) return false; const d = chxOf(who), m = ctx.getTransform(), z = Math.hypot(m.a, m.b), H = h * z, id = who.id || who, now = performance.now(), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], n = pplFrames(an), t = o.t || 0; pplUse = now;

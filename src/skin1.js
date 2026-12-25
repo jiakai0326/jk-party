@@ -88,9 +88,9 @@
       const b = sf.body[id]; if (!b) continue; const v = sfVis(id), x = X(b.x), y = Y(b.y), air = b.lv > 0 || b.y < SF.FLOOR - 26; if (v.air && !air) { v.land = 0; if (b.st !== 'ko') sf.fx.push({ x: b.x, y: SF.FLOOR, t: 0, e: 'dust' }); } v.air = air; v.land += dt;
       const p = sfPose(b, G, id, el, now), h = FH * s, gy = Y(SF.FLOOR), hk = clamp((SF.FLOOR - b.y) / 300, 0, 0.7); bgkE(ctx, `rgba(28,18,56,${0.42 - hk * 0.35})`, x, gy + 2, h * 0.3 * (1 - hk * 0.5), h * 0.075 * (1 - hk * 0.5));
       if (b.st === 'tackle' || (b.st === 'hurt' && b.t < 0.25)) { v.tr.push([b.x, b.y, p]); if (v.tr.length > 5) v.tr.shift(); } else if (v.tr.length) v.tr.shift();
-      v.tr.forEach((t, i) => { if (Math.hypot(t[0] - b.x, t[1] - b.y) > 12) pplDraw(ctx, id, X(t[0]), Y(t[1]), h, { ...t[2], dir: b.face, alpha: 0.12 + i * 0.07, shadow: false }); });
+      v.tr.forEach((t, i) => { if (Math.hypot(t[0] - b.x, t[1] - b.y) > 12) pplDraw(ctx, id, X(t[0]), Y(t[1]), h, { ...t[2], step: 1.12, dir: b.face, alpha: 0.12 + i * 0.07, shadow: false }); });
       if (b.st === 'tackle') { ctx.save(); ctx.translate(x, y - h * 0.5); ctx.scale(b.face, 1); ctx.rotate(0.75); for (const [d, l] of [[-0.34, 1.1], [0, 1.5], [0.32, 1]]) bgkL(ctx, 'rgba(255,255,255,.85)', Math.max(2, 5 * s), -h * (0.5 + l * 0.35), d * h, -h * 0.45, d * h); ctx.restore(); }
-      pplDraw(ctx, id, x, y, h, { ...p, dir: b.face, ring: air || b.st === 'ko' ? null : pcolor(id), shadow: false });
+      pplDraw(ctx, id, x, y, h, { ...p, step: 1.12, dir: b.face, ring: air || b.st === 'ko' ? null : pcolor(id), shadow: false });
       if (b.st === 'ko' && b.t > 0.6) bgkStars(ctx, x - b.face * h * 0.3, y - h * 0.62, h * 0.3, now / 1000);
       pplTag(ctx, id === me.id ? '你' : pname(id).slice(0, 6), x, Math.max(top + 9, y - h * 1.5), Math.max(11, 15 * s), pcolor(id), id === me.id); }
     // 大招
