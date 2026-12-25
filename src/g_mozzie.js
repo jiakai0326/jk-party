@@ -312,6 +312,8 @@
 .mz-end{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:20px;background:#fff6e2;border:3.5px solid #2a1b3d;box-shadow:0 6px 0 rgba(0,0,0,.3);color:#3a2750;pointer-events:auto;font:700 14px/1.35 sans-serif;animation:rowin .3s .5s both}
 .mz-end h3{margin:0 0 2px;font:900 24px/1.15 sans-serif;color:#d2382f;text-align:center}.mz-end.w h3{color:#1f8f55}.mz-end p{margin:0 0 8px;text-align:center;color:#75618c}
 .mz-end ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}.mz-end li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:12px;background:#ffe7bd}.mz-end li span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mz-end li b{white-space:nowrap}.mz-end li .av{flex:none}
+@media (orientation:portrait){.stage:has(#mzBox) .top .ttl{font-size:clamp(9.5px,3.5vw,14px);letter-spacing:-.03em;text-overflow:clip}} /* 名字五个字：直着拿缩小一点，不要变成「脸上…」（只改这个游戏） */
+#mzBox .mz-ask .pill{background:linear-gradient(180deg,#ffe795,#f2b63c);border:2.5px solid #2a1b3d;color:#3a2750;font-weight:800}
 .mz-end .row2{margin:0}.mz-end .btn{margin:0;white-space:nowrap}.mz-end .btn:not(.gold){color:#3a2750;background:#e9dcf5;border-color:#bfa8d8}.mz-end .wait{color:#75618c;text-align:center}
 @media (orientation:landscape){.mz-end .btn{font-size:16px;letter-spacing:0;padding-left:6px;padding-right:6px}.mz-hud{right:auto;width:min(430px,56%)}.mz-end{left:auto;right:12px;top:12px;bottom:12px;width:min(330px,44%);overflow:auto;display:flex;flex-direction:column;justify-content:center}.mz-sh{bottom:46px;width:66px;height:66px}.mz-ask{left:auto;right:calc(42% - 76px);bottom:52px;max-width:80px}}
 `; document.head.appendChild(s); })();
