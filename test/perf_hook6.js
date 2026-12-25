@@ -4,7 +4,7 @@
 const { boot, client, sleep, done } = require('./lib');
 const ghNote = (k, s) => { if (process.env.GITHUB_ACTIONS) try { require('fs').writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=' + k + '::' + String(s).replace(/\r?\n/g, '%0A').slice(0, 3500) + '\n'); } catch {} }; // GitHub 上跑：数字写在那一页
 (async () => {
-  const A = process.argv.slice(2), LAND = A.includes('land'), TAG = A[0] || 'now', MAP = A.find(a => ['forest', 'plaza', 'my', 'klcc', 'desert'].includes(a)) || 'forest', V = LAND ? { width: 667, height: 375 } : { width: 375, height: 667 }, PASS = +(process.env.PASS || 6), N = 600;
+  const A = process.argv.slice(2).flatMap(a => a.split('_')), LAND = A.includes('land'), TAG = A[0] || 'now', MAP = A.find(a => ['forest', 'plaza', 'my', 'klcc', 'desert'].includes(a)) || 'forest', V = LAND ? { width: 667, height: 375 } : { width: 375, height: 667 }, PASS = +(process.env.PASS || 6), N = 600;
   await boot({ lat: 5 }); const c = await client('家凯'), cdp = await c.page.context().newCDPSession(c.page), until = async (f, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return; await sleep(60); } throw Error('setup too slow: ' + f); };
   await cdp.send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: 2, mobile: true });
   const seed = n => c.ev(n => { let sd = n; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; }, n);
