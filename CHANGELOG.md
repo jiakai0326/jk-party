@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.59.0 — 2026-12-25 14:16
+- 登入和挑战放进 app，开关还关着；试用链接 ?try=1 只给试的那台手机开
+- Previous README: `docs/archive/README_2026-12-25_1416.md`
+
+## v0.58.0 — 2026-12-25 13:12
+- 新游戏「脸上有蚊子」；勾勾乐换新声音
+- Previous README: `docs/archive/README_2026-12-25_1312.md`
+
+## v0.57.0 — 2026-12-25 13:01
+- 更新卡和其他弹出来的卡字读得到了；iPhone 声音卡住时改用另一种方法放
+- Previous README: `docs/archive/README_2026-12-25_1301.md`
+
+## v0.56.0 — 2026-12-25 12:45
+- iPhone 没有声音第二次修正：没人用麦就不碰麦那套、卡住先停一下再开、开关麦马上换新的；有问题自己记下来
+- Previous README: `docs/archive/README_2026-12-25_1245.md`
+
+## v0.55.0 — 2026-12-25 12:31
+- 整个 app 换成新的：大厅、谁在线、直接进房间、游戏页、房间和菜单
+- Previous README: `docs/archive/README_2026-12-25_1231.md`
+
+## v0.54.0 — 2026-12-25 11:51
+- 躲猫猫新地图 吉隆坡 KLCC
+- Previous README: `docs/archive/README_2026-12-25_1151.md`
+
+## v0.53.0 — 2026-12-25 11:27
+- 绑在一起换新画面，用自己的人物，也变轻了
+- Previous README: `docs/archive/README_2026-12-25_1127.md`
+
+## v0.52.0 — 2026-12-25 10:33
+- 修好今晚排行的问号
+- Previous README: `docs/archive/README_2026-12-25_1033.md`
+
 ## v0.51.0 — 2026-12-25 10:05
 - iPhone 声音修好：卡死自动换新的，躲猫猫和真人枪战也有声音
 - Previous README: `docs/archive/README_2026-12-25_1005.md`

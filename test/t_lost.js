@@ -48,7 +48,9 @@ const tap = c => c.ev(() => { if (window.__tapped) return; window.__tapped = 1; 
 
   if (want('snake')) {
     console.log('── snake（生存）──');
-    const r = await room(); await go(r, 'snake', { mode: 'land', dur: 120 });
+    // 没有人转弯的话，三条蛇直直走：同时开始的话最多 1.35 秒就有一条撞死（模拟过 2 万张地图，5% 半秒内就撞石头），慢的机器等不到「三条都活着」。所以测试里每台手机用电脑的走法帮自己转弯
+    const r = await room(); for (const c of [r.h, r.a, r.b]) await c.ev(() => setInterval(() => { const P = window.__party, s = P.x('sn'), m = s && s.mine[P.me.id]; if (m) m.bot = true; }, 50));
+    await go(r, 'snake', { mode: 'land', dur: 120 });
     say('snake: all three moving', await all(r, c => c.ev(() => { const s = window.__party.x('sn'); return !!s && performance.now() > s.local + 500 && Object.values(s.mine).some(x => x.alive); }), 12000));
     await sleep(900); // 至少一次位置消息先到
     await r.a.ev(() => { window.__drop = m => m.t === 'sd'; });

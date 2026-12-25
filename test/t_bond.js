@@ -2,7 +2,7 @@
 // 第一部分（不开浏览器）= test/t_bond_sim.js：每一关 1 / 2 / 6 / 8 个人都过得了、隔着延迟也过得了、真人按按钮、掉下去回存档点、投票、房主走了。
 // 第二部分（浏览器）：一个人整局（真的按按钮：走、跳、吞、拖着瞄准吐、喊话、⋯ 重来 / 跳过）、按钮不挡 HUD（直 390×760、横 760×360）、
 //                    成绩卡 + 今晚积分、3 部手机隔着延迟一起过关（别人的身体看得到、被吞看得到）、房主走了、中途进来的人、✈️ 离线。
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick } = require('./lib');
 const { spawnSync } = require('child_process'), path = require('path');
 const X = (c, f, a) => c.ev(f, a);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
@@ -132,8 +132,8 @@ const center = async (c, sel) => { const r = await X(c, sel => { const e = docum
   // ── ✈️ 离线 ──
   const o = await client('离线的人'); await X(o, () => window.__party.x('home')()); await sleep(400);
   const reqs = []; await o.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); reqs.push(q.url()); return r.abort(); });
-  await o.click('#offOn', 1500); await o.click('#offGo', 1500);
-  const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: 绑在一起 is in the list', tiles.includes('bond'));
+  await o.click('#offOn', 1500); await o.click('#offGo', 1500); reqs.length = 0; /* 离线的开关在「我」那页，那页会先读战绩：进了离线才开始数 */
+  await pick(o); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: 绑在一起 is in the list', tiles.includes('bond'));
   g = await startBond(o, 7); say('offline: starts with me + 2 computers', !!g && g.n === 3 && g.local === true, g && g.n);
   await auto(o, 6); const oc = await until(async () => { const q = await G(o); return q && (q.lv === 7 || q.ph === 'clear') ? q : null; }, 30000, 250); say('offline: a level clears', !!oc);
   say('offline: no network at all', reqs.length === 0, reqs.slice(0, 3).join(' '));
