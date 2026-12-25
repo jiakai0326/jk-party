@@ -17,7 +17,7 @@ const go = (r, k, nb = 0) => r.h.ev(([k, ids, nb]) => window.__party.save(st => 
 }), [k, r.all.map(c => c.id), nb]);
 const close = async r => { for (const c of r.all) await c.page.context().close(); };
 const VAR = { horde: 'hrd', snipe: 'zj', rush: 'ob', dunk: 'dk', hoop: 'hp', bow: 'bw' }, OF = { horde: 'hrdOf', snipe: 'zjOf', rush: 'obOf' };
-const bots = (c, k) => c.ev(([v, of]) => { const P = window.__party, G = P.state().g, f = P.x(of), o = {}; if (!P.x(v)) return o; for (const i of (G.alive || G.ids)) if (/^bot/.test(i)) { const b = f(i); if (b) o[i] = [b.x, b.z]; } return o; }, [VAR[k], OF[k]]);
+const bots = (c, k) => c.ev(([v, of]) => { const P = window.__party, G = P.state().g, f = P.x(of), o = {}; if (!P.x(v)) return o; for (const i of (G.alive || G.ids)) if (/^bot/.test(i) && !(G.dead || {})[i]) { /* 倒下的不用看 */ const b = f(i); if (b) o[i] = [b.x, b.z]; } return o; }, [VAR[k], OF[k]]);
 const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]) > 0.3).length;
 (async () => {
   await boot({ lat: 200 });
@@ -27,7 +27,7 @@ const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - 
     for (const c of r.all) await c.ev(k => { const x = window.__party.x; if (k === 'horde') x('HRD').SLOW = 9; if (k === 'snipe') { x('ZJ').SLOW = 9; x('ZJ').R_TIME = 900; } if (k === 'rush') { x('OB').SLOW = 9; x('OB').RACE_T = 300; } }, k);
     if (k === 'rush') await r.h.ev(() => { window.__obKinds = ['spin', 'climb', 'floor']; });
     await go(r, k, k === 'rush' ? 5 : 2); await sleep(k === 'snipe' ? 8000 : 7000);
-    const a0 = await bots(r.g[0], k); await sleep(2500); say(k + ': setup, computer players move', moved(a0, await bots(r.g[0], k)) > 0, JSON.stringify(a0));
+    const a0 = await bots(r.g[0], k); say(k + ': setup, computer players move', !!(await until(async () => moved(a0, await bots(r.g[0], k)) > 0, 12000)), JSON.stringify(a0));
     if (k === 'horde') for (const c of r.all) await c.ev(() => { const h = window.__party.x('hrd'); for (const i in h.hp) h.hp[i] = h.mx[i] = 1e6; });
     await vis(r.h, true); const got = await until(async () => { const s = await r.g[0].st(); return s.hostId !== r.h.id && s.hostId; }, 40000); say(k + ': someone else becomes host', !!got);
     const N = r.g.find(c => c.id === got) || r.g[0], O = r.g.find(c => c !== N); await sleep(3000);
