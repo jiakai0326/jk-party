@@ -435,7 +435,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (p.tx != null && Math.hypot(m.x - p.tx, m.y - p.ty) < 400) { p.nvx = (m.x - p.tx) / dtn; p.nvy = (m.y - p.ty) / dtn; } else { p.nvx = p.nvy = 0; if (!p.pull) { p.x = m.x; p.y = m.y; } }
     p.tx = m.x; p.ty = m.y; p.nt = now;
     if (m.n == null) { p.st = null; return; } // 旧版的人：没有写几点送的，照旧的算法
-    const lag = now - m.n; if (p.of == null || lag < p.of || lag - p.of > 5000) p.of = lag; else p.of += Math.min(1, (lag - p.of) * 0.02); // 最快要多久才到：比这个慢的 = 路上卡住
+    const lag = now - m.n; if (p.of == null || lag < p.of || lag - p.of > 800) p.of = lag; else p.of += Math.min(1, (lag - p.of) * 0.02); // 最快要多久才到：比这个慢的 = 路上卡住；差太多 = 换了一台手机在送（房主换人，电脑归别人管），重新算
     if (p.ln != null) p.gp = (p.gp || 60) * 0.7 + clamp(m.n - p.ln, 30, 600) * 0.3; p.ln = m.n; p.st = m.n + p.of; p.nvx = m.w ? m.w[0] : 0; p.nvy = m.w ? m.w[1] : 0;
   }
   const GOU_EX = { A: 0.3, T: 0.25, M: 0.7, R1: 10, R2: 9, C: 240 }; // 猜他走到哪里：0.3 秒内照他的速度，再久慢慢收，最多 0.7 秒；R = 对准多快，C = 对准时一秒最多补几格（差很远才更快）
@@ -1135,7 +1135,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     onMsg(m) {
       if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
       if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 上一局迟到的位置，不要（不然倒数的时候，电脑会带着上一局的血站在旧的地方）
-      if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && p.n - m.n < 5000) return; p.n = m.n; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
+      if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
       if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
       if (m.t === 'gox') gouOnHit(m);
