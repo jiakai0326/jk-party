@@ -8,6 +8,8 @@
 .au input:not([hidden]){width:100%;min-height:54px;margin:0 0 10px;padding:14px 18px;border:0;border-radius:18px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);color:var(--g-ink);font:600 17px/1.3 var(--fb);outline:0}.au input::placeholder{color:var(--g-mu);font-weight:500;opacity:1}.au input:focus{box-shadow:inset 0 0 0 2.5px var(--g-pr)}
 .au input:-webkit-autofill{-webkit-text-fill-color:var(--g-ink);-webkit-box-shadow:inset 0 0 0 1.5px var(--g-ln),inset 0 0 0 99px var(--g-solid)}
 .au-w{width:100%;display:flex;gap:10px;align-items:center;justify-content:center}.au-w:disabled{opacity:.65}
+.au-big{min-height:60px;font-size:19px}.au-gg i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:none}.au-nb{display:inline-block}.au-gap{margin-top:10px}.au .au-n0{margin-top:4px}.au-tip{margin:10px 0 12px}.au-tip b{color:var(--g-ink)}.au-l:disabled{color:var(--g-mu);text-decoration:none}
+.au input.au-code{text-align:center;font-size:30px;font-weight:800;letter-spacing:.3em;padding-left:calc(18px + .3em);font-variant-numeric:tabular-nums}
 .au-or{text-align:center;color:var(--g-mu);font-size:14px;margin:12px 0}
 .au-err{color:var(--g-dn);font-weight:700;font-size:15px;line-height:1.4;margin:0 2px 8px}.au-err:empty{display:none}
 .au-s{text-align:center;color:var(--g-mu);font-size:14px;margin:12px 0 0}.au-l{align-self:center;min-height:44px;margin-top:4px;padding:0 16px;background:none;border:0;color:var(--g-ink);font:700 15px/1.3 var(--fb);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--g-mu)}
