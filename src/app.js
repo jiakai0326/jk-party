@@ -632,7 +632,8 @@
       const G = GAMES[S.game];
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
       if (rdyNeed(S).length <= 1) return lobby.start();
-      save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), ok: { [me.id]: 1 } }; });
+      if (rmPreAll(S)) return lobby.start(); // 大家在房间里都先按了「准备好了」
+      save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), ok: { ...rmPreOk(st), [me.id]: 1 } }; });
     },
     rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
     rdyCancel() { save(st => { st.rdy = null; }); },
@@ -8933,47 +8934,6 @@
     const c = $('#gClear'); if (c) c.classList.toggle('hide', !q);
   }
 
-  function lobbyHTML(V) {
-    const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL';
-    const cat = ui.cat || DEF_CAT(), feat = featList(), plays = V.plays || {};
-    const fi = k => { const i = feat.indexOf(k); return i < 0 ? 999 : i; };
-    const keys = aeSort(Object.keys(GAMES).filter(k => (!admin.hidden.includes(k) || k === V.game) && (!OFF || offOK(k) || k === V.game)).sort((x, y) => (fi(x) - fi(y)) || ((plays[y] || 0) - (plays[x] || 0))));
-    const shown = k => (cat === '⭐ 精选' ? feat.includes(k) : gameShown(k, cat, V));
-    const tile = k => { const g = GAMES[k], ok = shown(k), ppl = n >= g.min ? (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`) : `差 ${g.min - n} 人`; return `<button class="gt ${HERO[k] ? 'wide' : ''} ${V.game === k ? 'sel' : ''} ${n < g.min ? 'dim' : ''} ${ok ? '' : 'hide'}" data-show="${ok ? 1 : 0}" data-game="${k}" data-s="${esc((g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase())}" data-min="${g.min}" data-max="${g.max}" style="--gc:${g.color}">${g.fresh === 3 ? '<i class="nw">新</i>' : ''}${aeBadge(k)}<span class="ti">${g.icon}</span>${HERO[k] ? `<span class="wx"><i class="kick">${HERO[k]}</i><b>${g.name}</b><small class="sb">${g.sub}</small><em>${ppl}</em></span><span class="go">›</span>` : `<b>${g.name}</b><em>${ppl}</em>`}</button>`; };
-    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
-    const onl = V.players.filter(p => p.online && !isBot(p.id)).length;
-    return `<div class="lobby">
-      <section class="crowd roomcard">
-        <div class="crowd-h"><div class="lbl">${OFF ? '✈️ 离线 · 只有这台手机' : hall ? `大厅　${onl} 个人在线` : `${n} / ${MAX} 人在房间`}</div>${OFF ? '' : '<button class="pill gold" id="invite">＋ 叫朋友来</button>'}</div>
-        <div class="plist">${V.players.map(p => `<div class="pp ${p.online ? '' : 'off'} ${p.id === me.id ? 'me' : ''}" data-pp="${esc(p.id)}">${(V.wins || {})[p.id] ? `<i class="wn">🥇${V.wins[p.id]}</i>` : ''}${avatar(p.id, 'lg')}${p.id === V.hostId ? '<i class="crown">房主</i>' : ''}<span>${esc(p.name)}</span>${isHost && p.id !== V.hostId ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请出去">×</button>` : ''}</div>`).join('')}${isHost && n < MAX ? `<button class="pp add" id="bot"><span class="av lg plus">+</span><span>加电脑</span></button>` : ''}</div>
-        ${night.length ? `<div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div>` : ''}
-      </section>
-      <div class="gbar">
-        <div class="gsearch"><input id="gSearch" type="search" placeholder="🔍 找游戏：名字、玩法、几个人" value="${esc(ui.q || '')}" autocomplete="off"><button id="gClear" class="${ui.q ? '' : 'hide'}" aria-label="清除">×</button>${isHost ? `<button class="dice cupbtn" id="cupOpen" aria-label="对决模式">🏆</button><button class="dice" id="spin" aria-label="帮我选一个">🎲</button>` : ''}</div>
-        ${aeTop()}<div class="cats">${aeChip()}${CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
-      </div>
-      <section class="pick">
-        <div class="gts" id="allTiles">${keys.map(tile).join('')}</div><p class="hint center gnone hide"></p>${aeTray()}
-        ${cat !== '全部' ? `<button class="btn ghost seeall" data-cat="全部">看全部 ${keys.length} 个游戏</button>` : ''}
-      </section>
-      ${window.__jkTest && isHost && !ui.gs ? setHTML(V) : ''}
-      ${aeOn() ? aeAct() : ui.gs && GAMES[ui.gs] ? '' : `<div class="startbar sb2" style="--gc:${G.color}"><button class="sb-g" id="sbInfo"><span class="ti">${G.icon}</span><span class="tx"><small>${isHost ? '现在选的' : '房主选的'}</small><b>${G.name}</b></span><i>${isHost ? '规则和设置' : '怎么玩'}</i></button>${isHost ? `<button class="btn gold" id="start">开始</button>` : hostGone() ? `<button class="btn gold" id="takeover">我来当房主</button>` : admin.ok ? `<button class="btn gold" id="lSuper">🔑 拿房主</button>` : `<button class="btn" id="lReq">👑 抢房主</button>`}</div>`}
-    </div>`;
-  }
-
-  const setHTML = V => { const G = GAMES[V.game]; return `<div class="si-body"><label>比分模式（连玩几局，每局赢的人 +1）</label><div class="seg">${[[0, '关'], [3, '3 局'], [5, '5 局'], [10, '10 局'], [99, '一直玩']].map(([n2, t]) => `<button class="${(V.match && V.match.game === V.game ? V.match.n : 0) === n2 ? 'on' : ''}" data-match="${n2}">${t}</button>`).join('')}</div>${G.settings ? G.settings(V) : ''}${G.chips ? `<label>每个人开局几个筹码</label><div class="seg">${[50, 100, 200, 500, 1000].map(c => `<button class="${V.startChips === c ? 'on' : ''}" data-chips="${c}">${c}</button>`).join('')}</div>` : ''}</div>`; }; // 这个游戏的玩法设置
-  function gameSheetHTML(V) { // 点一个游戏：从下面滑上来，规则 + 设置 + 开始，不用滑来滑去
-    const k = ui.gs, G = GAMES[k]; if (!G || V.phase === 'play') return '';
-    const isHost = role === 'host', n = V.players.length, cur = V.game === k;
-    const still = ui.gsAnim === k; ui.gsAnim = k; // 只有刚打开那一下才滑上来，之后重画不要再滑
-    return `<div class="sheetbg ${still ? 'still' : ''}" id="gsBg"><div class="sheet gsheet ${still ? 'still' : ''}" id="gsBox" style="--gc:${G.color}">
-      <div class="gs-h"><span class="ti">${G.icon}</span><div><b>${G.name}</b><small>${G.sub}</small></div><button class="ib" id="gsX" aria-label="关掉">×</button></div>
-      <div class="gs-tags"><span>${G.min}–${G.max} 人</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}${n < G.min ? `<span class="warn">还差 ${G.min - n} 个人</span>` : ''}</div>
-      <div class="gs-how">${howHTML(G.how)}</div>
-      ${isHost && cur ? setHTML(V) : ''}
-      <div class="gs-go">${isHost ? `<button class="btn gold big" id="start" ${cur ? '' : 'disabled'}>开始 ${G.name}</button>` + (n < MAX ? `<button class="link" id="bot2">人不够？＋ 加一个电脑（现在 ${n} 人）</button>` : '') : `<p class="hint center">房主 ${esc(pname(V.hostId))} 才能选游戏和开始</p>`}</div>
-    </div></div>`;
-  }
   function inviteHTML(V) {
     const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code), hall = V.code === 'HALL';
     return `<div class="sheetbg" id="ivBg"><div class="sheet" id="ivBox">
@@ -9005,63 +8965,10 @@
     return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
   }
 
-  function adminHTML() { // ⚙️ 超级管理：收起游戏 + 看 feedback
-    const fb = admin.fb, open = (fb || []).filter(f => !f.done), done = (fb || []).filter(f => f.done);
-    const row = f => `<div class="fbrow ${f.done ? 'done' : ''}"><div><b>${esc(f.name || '无名')}</b>${f.game ? ` <i>${esc(f.game)}</i>` : ''}<small>${new Date(f.at).toLocaleString('zh', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><p>${esc(f.msg)}</p></div><button class="pill" data-fbd="${f.id}" data-v="${f.done ? 0 : 1}">${f.done ? '↩️' : '✅ 改好了'}</button></div>`;
-    return `<div class="sheetbg" id="adBg"><div class="sheet" id="adBox">
-      <div class="sh-h"><b>⚙️ 超级管理</b><button class="ib" id="adX">×</button></div>
-      <div class="lbl">💬 大家的 feedback（${fb ? open.length + ' 条还没改' : '载入中…'}）</div>
-      <p class="hint">叫 Claude「看 feedback」，它会照着改。</p>
-      ${fb ? (open.length ? open.map(row).join('') : '<p class="hint">没有新的 feedback</p>') + (done.length ? `<details><summary class="hint">已经改好的 ${done.length} 条</summary>${done.map(row).join('')}</details>` : '') : ''}
-      <div class="lbl" style="margin-top:14px">🎮 游戏（点一下换：普通 → ⭐ 精选 → 🙈 收起）</div>
-      <p class="hint">⭐ 精选会排在大厅最前面；🙈 收起的大家都看不到。</p>${aeAdBtn()}
-      <div class="adgames">${Object.keys(GAMES).map(k => { const h = admin.hidden.includes(k), f = !h && featList(true).includes(k); return `<button class="${h ? 'off' : f ? 'ft' : ''}" data-gst="${k}">${GAMES[k].icon} ${GAMES[k].name}<small>${h ? '🙈 收起来了' : f ? '⭐ 精选' : '普通'}</small></button>`; }).join('')}</div>
-    </div></div>`;
-  }
-
-  function menuHTML(V, inGame, G) {
-    const isHost = role === 'host';
-    const chips = V.players.slice().sort((a, b) => b.chips - a.chips);
-    const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]); // 离开房间的人没有名字可以写：不列（以前是一排「?」）
-    return `<div class="sheetbg" id="menuBg"><div class="sheet" id="menuBox">
-      <div class="sh-h"><b>房间 ${esc(V.code)}</b><button class="ib" id="menuX">×</button></div>
-      ${inGame && G.chips ? `<div class="lbl">筹码</div>${chips.map((p, i) => `<div class="line"><span>${i + 1}. ${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`).join('')}` : ''}
-      ${night.length ? `<div class="lbl" style="margin-top:14px">今晚排行</div>${night.map(([id, pts], i) => `<div class="line"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(pname(id))}</span><b>${pts} 分</b></div>`).join('')}` : ''}
-      <div class="mlist">
-        ${admin.ok ? `<button id="mAdmin">⚙️ 超级管理（只有你看到）</button>` : ''}
-        <button id="mSound">${sfx.muted ? '🔇 音效关着，点一下打开' : '🔊 音效开着，点一下关掉'}</button>
-        <button id="mFixSnd">🔈 没有声音？点这里修</button>
-        ${isHost && inGame ? `<button id="mLobby">🏠 回大厅换游戏</button>` : ''}
-        <button id="mStats">📊 每个人的数据表</button>
-        <button id="mBoard">🏆 排行榜和战绩</button>
-        <button id="mFb">💬 写 feedback（不好玩 / bug / 想加什么）</button>
-        <button id="mNews">🆕 更新了什么<small class="mver">v${APP_V}</small></button>
-        <button id="mChar">${me.ch} 换角色</button>${admin.ok ? '' : `<button id="mPw">🔑 超级密码</button>`}
-        ${isHost && V.players.some(p => p.id !== V.hostId && !isBot(p.id) && p.online) ? `<div class="lbl">👑 转房主给</div><div class="hostto">${V.players.filter(p => p.id !== V.hostId && !isBot(p.id) && p.online).map(p => `<button data-gh2="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
-        ${isHost ? `<button id="mChips">🪙 全部人筹码重来</button><button id="mNight">🧹 今晚排行清零</button><button id="mExit">🚪 回首页（房间留着）</button><button id="mClose" class="danger">关掉房间</button>` : `${hostGone() ? `<button id="mTake">👑 房主不在线，我来当房主</button>` : `<button id="mReq">👑 抢房主（房主 10 秒没回就给我）</button>`}<button id="mSuper">${admin.ok ? '🔑 马上当房主' : '🔑 用超级密码马上当房主'}</button><button id="mLeave" class="danger">离开这个房间</button>`}
-      </div>
-    </div></div>`;
-  }
-
   // 规则一句一行（照句号切；太短的规则就不切）
   const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
-  function rdyHTML(V) { // 开始前：每个人看规则、按「准备好」才开始；分队的游戏在这里选红 / 蓝
-    const r = V.rdy, G = r && GAMES[V.game]; if (!G) return '';
-    const isHost = role === 'host', need = rdyNeed(V), ok = r.ok || {}, n = need.filter(id => ok[id]).length, mine = !!ok[V.you];
-    const pk = V.pickTeam || {}, ppl = V.players.filter(p => isOn(p.id)), free = ppl.filter(p => pk[p.id] !== 0 && pk[p.id] !== 1);
-    const col = t => ppl.filter(p => pk[p.id] === t).map(p => `<span>${avatar(p.id, 'xs')}${esc(p.name)}</span>`).join('') || '<i>还没有人</i>';
-    return `<div class="sheetbg" id="rdyBg"><div class="sheet rdy" id="rdyBox" style="--gc:${G.color}">
-      <div class="rdy-h"><span class="ti">${G.icon}</span><div><small>准备开始 · ${n}/${need.length} 人准备好</small><b>${G.name}</b></div></div>
-      <div class="rdy-how"><b>怎么玩</b>${howHTML(G.how)}</div>
-      ${G.rdyExtra ? G.rdyExtra(V) : ''}
-      ${teamOn(V, V.game) ? `<div class="rdy-lbl">选队：点一边加入</div><div class="rdy-teams">${[0, 1].map(t => `<button class="rdy-t t${t} ${pk[V.you] === t ? 'on' : ''}" data-pt="${t}"><b>${t ? '🔵 蓝队' : '🔴 红队'}</b><div>${col(t)}</div></button>`).join('')}</div><p class="hint">${free.length ? '还没选：' + free.map(p => esc(p.name)).join('、') + '，会补进人少的那队。' : ''}两队人数会自动拉平。</p>` : ''}
-      <div class="rdy-lbl">谁准备好了</div>
-      <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}">${avatar(id, 'sm')}<b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '✅ 准备好' : '⏳ 在看规则'}</em></div>`).join('')}</div>
-      <div class="rdy-go">${mine ? '<p class="rdy-wait">✅ 你准备好了，等其他人…</p>' : '<button class="btn gold big" id="rdyOk">✅ 我看懂了，准备好</button>'}${isHost ? '<div class="rdy-host"><button class="btn ghost" id="rdyGo">⏩ 不等了，直接开始</button><button class="link" id="rdyX">取消</button></div>' : ''}</div>
-    </div></div>`;
-  }
   function hostReqHTML() { // 抢房主的提示
     const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq; if (!r || Date.now() - r.at > 15000) return '';
@@ -9071,7 +8978,7 @@
     return '';
   }
   function spinAnim(target) {
-    if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q) { ui.cat = '⭐ 精选'; ui.q = ''; render(true); }
+    if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q || !ui.pk) { ui.cat = '⭐ 精选'; ui.q = ''; ui.pk = true; ui.gs = null; render(true); }
     const tiles = $$('#allTiles .gt:not(.hide)');
     const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
     if (end < 0) return;
@@ -9082,7 +8989,7 @@
       tiles.forEach(c => c.classList.remove('pk'));
       const t = tiles[at(j)]; t.classList.add('pk'); sfx.tick();
       if (j === 0 && t.scrollIntoView) tiles[end].scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.gs = target; render(true); }, 600); return; }
+      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.pk = false; ui.gs = target; render(true); }, 600); return; }
       j++;
       setTimeout(step, 60 + j * 10);
     };
@@ -9120,13 +9027,12 @@
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
     uiGlass(!inGame);
-    if (inGame) { ui.gs = null; ui.iv = false; }
+    if (inGame) { ui.gs = null; ui.iv = false; ui.pk = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;
       if (ui.pickN == null) ui.pickN = pn; else if (pn !== ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; }
-      body = lobbyHTML(V);
     } else {
       try {
         if (V.broken) throw new Error('broken');
@@ -9145,7 +9051,7 @@
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
         <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
-    const html = `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}`;
+    const html = inGame ? `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}` : `<div class="page rm-page">${lobbyHTML(V, `${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${matchBar(V)}${cupBar(V, false)}`)}</div>${hostReqHTML()}`; // 房间的上面那排在 room.js 的封面上
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
     const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
@@ -9160,8 +9066,8 @@
     if (doMain) {
       lastHTML = html;
       // 重画不要让画面跳：记住滑到哪里（整页 + 横排），画完放回去
-      const scr = inGame ? 'g' + V.gid : 'lobby', keep = scr === lastScr, sy = window.scrollY;
-      const KEEP = ['.cats', '.crowd .plist', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
+      const scr = inGame ? 'g' + V.gid : ui.pk ? 'pick' : 'lobby', keep = scr === lastScr, sy = window.scrollY;
+      const KEEP = ['.cats', '.nrow'], pos = keep ? KEEP.map(q => { const e = $(q); return e ? [e.scrollLeft, e.scrollTop] : null; }) : [];
       lastScr = scr;
       app.className = (full ? 'full' : '') + (keep ? '' : ' enter');
       const nt = !inGame && !aeOn() ? htmlT(html) : null; // 大厅、别人那边来的更新：只换有变的
@@ -9207,23 +9113,22 @@
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));
     on('mReq', () => { ui.menu = false; lobby.requestHost(); }); on('mSuper', () => { ui.menu = false; render('ov'); lobby.superHost(); });
     on('hrYes', () => lobby.answerHost(true)); on('hrNo', () => lobby.answerHost(false));
-    on('mLeave', lobby.leave); on('mTake', () => { ui.menu = false; lobby.takeover(); }); on('takeover', lobby.takeover);
+    on('mTake', () => { ui.menu = false; lobby.takeover(); }); on('takeover', lobby.takeover);
     if (!inGame) {
       const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code);
       on('copy', () => { const done = () => { fx.toast('链接复制了，丢进群'); sfx.ok(); }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => fx.toast(link)); else fx.toast(link); });
       on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom(); });
-      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render('ov'); });
+      on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render(); });
       on('rdyOk', () => { sfx.ok(); lobby.rdyOk(); }); on('rdyGo', () => { sfx.go(); lobby.start(); }); on('rdyX', lobby.rdyCancel);
       $$('[data-pt]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.pickTeam(+b.dataset.pt); })); on('spin', lobby.spin);
-      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; if (isHost) lobby.pickGame(ui.gs); render('ov'); })); // 不再跳去最上面：原地弹出来
-      const gsClose = () => { ui.gs = null; render('ov'); };
+      $$('[data-game]').forEach(b => (b.onclick = () => { sfx.tap(); ui.gs = b.dataset.game; ui.gsMore = ui.gsHow = null; if (isHost) lobby.pickGame(ui.gs); render('ov'); })); // 不再跳去最上面：原地弹出来
+      const gsClose = () => { ui.gs = null; render(); };
       on('gsX', gsClose); on('gsBg', e => { if (e.target.id === 'gsBg') gsClose(); });
-      on('sbInfo', () => { ui.gs = V.game; render('ov'); });
       on('invite', () => { ui.iv = true; render('ov'); }); on('ivX', () => { ui.iv = false; render('ov'); }); on('ivBg', e => { if (e.target.id === 'ivBg') { ui.iv = false; render('ov'); } });
       $$('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; if (id === me.id) charOpen(); else if (isHost && !isBot(id) && id !== V.hostId && confirm('让 ' + pname(id) + ' 当房主？')) lobby.giveHost(id); }));
       $$('[data-cat]').forEach(b => (b.onclick = () => { ui.cat = b.dataset.cat; ui.q = ''; render(true); }));
       const gs = $('#gSearch'); if (gs) { gs.oninput = gameFilter; gameFilter(); } on('gClear', () => { const g2 = $('#gSearch'); if (g2) { g2.value = ''; gameFilter(); g2.focus(); } });
-      $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); lobby.kick(b.dataset.kick); }));
+      $$('[data-kick]').forEach(b => (b.onclick = e => { e.stopPropagation(); const id = b.dataset.kick; if (isBot(id) || confirm('请 ' + pname(id) + ' 出去？')) lobby.kick(id); }));
       $$('[data-chips]').forEach(b => (b.onclick = () => lobby.chips(b.dataset.chips)));
       $$('[data-match]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.match(+b.dataset.match); }));
       $$('[data-optt]').forEach(b => (b.onclick = () => { const [g, k, id] = b.dataset.optt.split(':'); lobby.optToggle(g, k, id); }));
@@ -9232,6 +9137,7 @@
       aeBind(); // ✏️ 超级管理编辑排版（adminedit.js）
     } else if (fx.once('go:' + V.code + ':' + V.gid)) sfx.go();
     if (bind && doMain) { try { bind(); } catch (e) { console.error(e); } }
+    rmBind(inGame, isHost);
     if (inGame) gfxWake(); // 成绩卡 / 菜单开了或收了：下面的游戏马上知道
     if (spinTo && doMain) spinAnim(spinTo);
   }
