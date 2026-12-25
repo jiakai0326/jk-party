@@ -1,10 +1,12 @@
 // 👀 白天的画面：每一页、每一张弹出来的卡，字都要看得清楚（2026-12-25「读不到都看不到」：更新卡底是黑的、字也是深的）
 // 每段字拿自己的颜色跟后面叠起来的底色比；底是渐变就拿每一个颜色、最差的来算。BASE=1 只列出来不算红
+// 🌙 晚上的画面：node test/t_contrast.js night（GitHub：t_contrast:night）。同样的 28 个画面，先在「我」页按「晚上」；不写 = 先按「白天」
 const { boot, client, sleep, done } = require('./lib');
-const SCAN = () => {
+const NIGHT = process.argv.includes('night') || !!process.env.NIGHT;
+const SCAN = night => {
   const P = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] == null ? 1 : v[3]]; };
   const mix = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), lum = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
-  const rat = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, SKY = [[188, 220, 251, 1], [124, 191, 255, 1]], out = {};
+  const rat = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, SKY = night ? [[7, 11, 34, 1], [46, 44, 116, 1]] : [[188, 220, 251, 1], [124, 191, 255, 1]], out = {};
   const back = e => { // 从自己往外找，直到不透明的底；渐变的每个颜色都算一条
     const lay = []; for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const s = getComputedStyle(n), g = s.backgroundImage !== 'none' ? (s.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(P) : [], c = P(s.backgroundColor);
       if (/url\(/.test(s.backgroundImage) && !g.length) return null; if (g.length) lay.push(g); if (c && c[3] > 0) lay.push([c]); if ((g.length && g.every(x => x[3] >= 0.98)) || (c && c[3] >= 0.98)) break; if (s.position === 'fixed' && n.parentElement !== document.body && !lay.length) continue; }
@@ -20,8 +22,11 @@ const SCAN = () => {
 };
 (async () => {
   let bad = 0, seen = 0; await boot({ lat: 5 }); const c = await client('家凯', { perm: ['microphone'] }), X = (f, a) => c.ev(f, a);
-  const look = async (n, must) => { await sleep(450); for (let i = 0; i < 40 && (await X(() => document.getAnimations().some(q => { const e = q.effect && q.effect.getComputedTiming(); return q.playState === 'running' && e && isFinite(e.endTime) && e.endTime < 5000; }))); i++) await sleep(100); /* 淡入还没走完，字是半透明的：等它（慢电脑会误报）*/ const has = !must || (await X(q => !!document.querySelector(q), must)); const r = await X(SCAN), k = Object.keys(r); seen++; if (!has || k.length) bad++; console.log(!has || k.length ? 'FAIL' : 'ok  ', n, has ? '' : '（没有打开）', k.map(q => `\n       ${q} ${r[q]}`).join('')); if (process.env.SHOT) await c.shot('ct_' + n.replace(/\W+/g, '_') + seen); };
+  const look = async (n, must) => { await sleep(450); for (let i = 0; i < 40 && (await X(() => document.getAnimations().some(q => { const e = q.effect && q.effect.getComputedTiming(); return q.playState === 'running' && e && isFinite(e.endTime) && e.endTime < 5000; }))); i++) await sleep(100); /* 淡入还没走完，字是半透明的：等它（慢电脑会误报）*/ const has = !must || (await X(q => !!document.querySelector(q), must)); const r = await X(SCAN, NIGHT), k = Object.keys(r); seen++; if (!has || k.length) bad++; console.log(!has || k.length ? 'FAIL' : 'ok  ', n, has ? '' : '（没有打开）', k.map(q => `\n       ${q} ${r[q]}`).join('')); if (process.env.SHOT) await c.shot((NIGHT ? 'nt_' : 'ct_') + n.replace(/\W+/g, '_') + seen); };
   const E = s => X(s => { try { window.__party.x(s); } catch (e) { return String(e); } }, s), shut = () => X(() => { for (const q of ['#menuX', '#nwOk', '#nwX', '#gsX', '#ivX', '.sheetbg #x', '#admX', '#sndYes']) { const b = document.querySelector(q); if (b) b.click(); } document.querySelectorAll('.mic-card,.snd-card,.chx-pk').forEach(e => e.remove()); });
+  const say = (n, ok, x = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n, ok ? '' : x); }, TH = () => X(() => ({ n: document.body.hasAttribute('data-night'), g: document.body.classList.contains('glass'), m: document.querySelector('meta[name=theme-color]').content, p: window.NT.get() }));
+  { const a = await X(() => { const N = window.NT, o = []; N.set('auto'); o.push(N.get(), N.is(12), N.is(20), N.is(3), N.is(7), N.is(19)); N.set('night'); o.push(N.is(12)); N.set('day'); o.push(N.is(22)); return o.join(); }); say('自动 = 晚上 7 点到早上 7 点是晚上；选了白天 / 晚上就不看时间', a === 'auto,false,true,true,false,true,true,false', a); }
+  await X(m => window.NT.set(m), NIGHT ? 'night' : 'day'); { const r = await TH(); say('房间里：' + (NIGHT ? '晚上' : '白天'), r.n === NIGHT && r.g && r.m === (NIGHT ? '#070b22' : '#7cbfff'), JSON.stringify(r)); }
   await X(() => { for (let i = 0; i < 3; i++) window.__party.lobby.bot(); }); await sleep(600); await look('房间', '.lobby');
   const M = async (id, n) => { await E('ui.menu=true'); await E("render('ov')"); await sleep(250); if (!id) return look(n, '#menuBox'); const b = await c.page.$('#' + id); if (!b) { bad++; return console.log('FAIL 没有这个按钮', id); } await X(i => document.getElementById(i).click(), id); await sleep(700); await look(n); await X(() => history.length); await E('ui.menu=false'); await shut(); const k = await c.page.$('#bk'); if (k) await k.click(); await E('render(true)'); await sleep(300); };
   await M('', '菜单'); await E('ui.menu=false'); await E('render(true)');
@@ -36,5 +41,12 @@ const SCAN = () => {
   for (const t of ['hall', 'games', 'new', 'chal', 'me']) { await c.page.click(`[data-nav=${t}]`).catch(() => {}); await look('页 ' + t, '.sh'); }
   await E('sndFix()'); await sleep(1500); await look('没有声音的卡', '#sndCard'); await shut();
   await c.page.goto(c.page.url().split('?')[0] + '?room=ABCD'); await sleep(1000); await look('朋友的链接'); await c.page.goto(c.page.url().split('?')[0]); await sleep(1000); await E('newsClose()');
+  await c.page.click('[data-nav=me]'); await sleep(400); await X(m => document.querySelector(`[data-nt=${m}]`).click(), NIGHT ? 'day' : 'night'); await sleep(150); { const r = await TH(); say('「我」页按另一个，马上换', r.n === !NIGHT && r.m === (!NIGHT ? '#070b22' : '#7cbfff'), JSON.stringify(r)); }
+  await X(m => document.querySelector(`[data-nt=${m}]`).click(), NIGHT ? 'night' : 'day'); await sleep(150);
+  { const r = await TH(), p = await X(() => [...document.querySelectorAll('[data-nt]')].map(b => b.dataset.nt + ':' + b.getAttribute('aria-pressed') + ':' + (b.getBoundingClientRect().height >= 44)).join()); say('按回来，三个键够大、亮的是选的那个', r.n === NIGHT && r.g && r.m === (NIGHT ? '#070b22' : '#7cbfff') && p === `auto:false:true,day:${!NIGHT}:true,night:${NIGHT}:true`, JSON.stringify(r) + ' ' + p); }
+  if (process.env.SHOT) { await X(() => document.querySelector('.nt-row').scrollIntoView({ block: 'center' })); await sleep(300); await c.shot((NIGHT ? 'nt_' : 'ct_') + 'row'); }
+  await c.page.addInitScript(() => { window.__nt0 = null; new MutationObserver(() => { if (window.__nt0 == null && document.body && document.getElementById('app')) window.__nt0 = document.body.hasAttribute('data-night'); }).observe(document, { childList: true, subtree: true }); }); // 重开 app：画面的第一个格子（#app）出现时就已经决定好，不会先闪白天的
+  await c.page.reload(); await sleep(1200); { const r = await TH(), f = await X(() => window.__nt0); say('关掉再开还记得，而且画面出来以前就换好', r.n === NIGHT && f === NIGHT && r.p === (NIGHT ? 'night' : 'day') && r.m === (NIGHT ? '#070b22' : '#7cbfff'), JSON.stringify(r) + ' first=' + f); }
+  { const u = c.page.url().split('?')[0]; await c.page.goto(u + '?try=1'); await sleep(1000); await E('newsClose()'); await c.page.click('[data-nav=chal]').catch(() => {}); await look('挑战页（试用链接）', '.sh'); await E('AUTH.need(() => {})'); await sleep(500); await look('登入页（试用链接）', '#auE'); await c.page.goto(u + '?try=0'); await sleep(800); } // 2 个试用链接才有的画面
   console.log(seen + ' 个画面'); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', await done([])); process.exit(bad && !process.env.BASE ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });

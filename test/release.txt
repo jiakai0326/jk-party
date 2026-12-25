@@ -85,3 +85,4 @@ t_on:shell 120
 t_on:online 90
 t_contrast 60
 t_try 30
+t_call 60
