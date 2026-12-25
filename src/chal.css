@@ -85,3 +85,4 @@ body.glass:has(.ch,.ch-full) .toast{color:var(--g-on);border-radius:99px;box-sha
 .ch-pb{display:block;height:6px;border-radius:6px;background:var(--g-tr);overflow:hidden;margin-top:6px;max-width:220px}.ch-pb span{display:block;height:100%;border-radius:6px;background:var(--g-ye)}.ch-pb.ok span{background:var(--g-ok)}
 .ch-whos{display:flex;flex-wrap:wrap;gap:8px 22px;padding:2px 0 12px}.ch-who small{display:block;font:700 13px var(--fb);color:var(--g-mu)}.ch-who .ch-avs{margin-top:5px;padding-right:5px}.ch-who.all small{color:var(--g-ok);font-size:14.5px}
 .ch-steps .ch-rules i{font:800 14px/1.6 var(--fb);color:var(--g-mu)}.ch-steps .ch-rules li:first-child{border-top:0}
+.ch-pend{box-shadow:inset 0 0 0 2px var(--g-ye);margin:0 0 12px}.ch-pend b{font-weight:800}.ch-pend .gl-btn{margin-top:10px}.ch-you{font-size:16px;line-height:1.5;padding:2px 0 8px}
