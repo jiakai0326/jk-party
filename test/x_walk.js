@@ -23,7 +23,7 @@ const W = +process.env.W || 375, H = +process.env.H || 760, OUT = process.env.OU
   // 没写名字就按「进去」
   await p.click('#hall'); await sleep(700); await shot(p, '2_noname_tap');
   notes.push('dbg host: ' + JSON.stringify(await X(h, '[!!S.pub, ol.up, olMine()]')) + ' new: ' + JSON.stringify(await X(p, '[ol.up, ol.key, ONLINE.list().length, [...ol.who.keys()].length]')));
-  await p.fill('#nm', '新朋友'); await p.evaluate(() => document.querySelector('#nm').dispatchEvent(new Event('change'))); await sleep(1500);
+  await p.fill('#nm', '新朋友'); await sleep(800);
   const rc = await p.$(`[data-room="${code}"]`); notes.push('room card on hall: ' + !!rc); await shot(p, '2b_named');
   if (rc) await rc.click(); else { notes.push('!! no room card; using joinRoom'); await X(p, `joinRoom(${JSON.stringify(code)})`); }
   await p.waitForSelector('.lobby', { timeout: 20000 }); await shot(p, '3_room');
