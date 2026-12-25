@@ -4,7 +4,7 @@
   // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
   const AWAY_S = 15, HOST_S = 12;
   const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
-  const awIds = g => (g && (g.ids || g.order || g.p)) || [];
+  const awIds = g => (g && (g.ids || g.seats || g.order || g.p)) || [];
   // 锁屏 / 切去别的 app：手机的线还连着（要等几十秒才真的断），所以以前大家一直等他。现在手机自己先讲一声「我的画面关了」（跟着在线名单走，hid），
   // 别人就从那一刻开始算他不在；只是看一下讯息几秒就回来的人，时间还没到，什么都不会发生，回来就从零再算。
   const awHid = {};
@@ -98,7 +98,7 @@
     cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
   };
   // ── 合作通关：有人不在 → 记在 g.off，各个游戏照着少一个人玩（他的东西分给别人 / 房主帮他按）；他回来（连线 2 秒内有消息）就拿掉
-  const AWAY_FAST = { crew: 6, chain: 6, pair: 6, taxi: 6, mine: 6, rocket: 6 }; // 这几个是抢时间的：6 秒就不等（别的游戏 15 秒）
+  const AWAY_FAST = { crew: 6, chain: 6, pair: 6, taxi: 6, mine: 6, rocket: 6, burger: 6, boat: 6, tilt: 6, keepup: 6, snakec: 6, seq: 6, simon: 6, sum: 6, mix: 6, lock: 6, sort: 6, memo: 6, diff: 6, herd: 6 }; // 这几个是抢时间的：6 秒就不等（别的游戏 15 秒）
   function awCo(fix) {
     return (st, off) => {
       const g = st.g; if (g.ph !== 'run' && g.ph !== 'clear') return false;
@@ -118,6 +118,23 @@
     taxi: awCo((st, g, gone, here) => { if (gone(g.driver) || !here.includes(g.driver)) g.driver = here[0]; g.navs = here.filter(id => id !== g.driver); }), // 司机不在 → 换人开；看路的人不在 → 他看的那几种分给别人看
     mine: awCo((st, g, gone, here) => { if (gone(g.who) || !here.includes(g.who)) g.who = here[0]; g.navs = here.filter(id => id !== g.who); }),
     rocket: awCo((st, g) => { rkTell(g); }), // 不在的人不用在范围里；谁告诉谁重新排
+    burger: awCo((st, g, gone, here) => { if (gone(g.ord.w)) g.ord.w = here[g.ord.n % here.length]; }), // 点菜员不在 → 单子给别人看；他的材料房主帮放（bgTick）
+    boat: awCo((st, g, gone, here) => { if (!here.includes(g.look)) g.look = here[0]; const r = g.ids.filter(id => id !== g.look && !gone(id)); g.side = coSplit(g.side, r.length ? r : [g.look], 'L', 'R', 'B'); }), // 舵手不在 → 换人看河；左右两边重新平均
+    tilt: awCo((st, g, gone, here) => { g.axis = coSplit(g.axis, here, 'x', 'y', 'xy'); }), // 两个方向都一定有人管
+    keepup: awCo((st, g, gone, here, was) => { // 他的气球分给别人拍；回来就拿一个回去
+      const on = g.ids.filter(id => !gone(id)), n = id => g.own.filter(o => o === id).length, by = d => on.slice().sort((a, b) => (n(a) - n(b)) * d)[0];
+      g.own.forEach((o, i) => { if (gone(o)) g.own[i] = by(1); }); for (const id of here) if (was(id) && !n(id)) { const t = by(-1); if (n(t) > 1) g.own[g.own.lastIndexOf(t)] = id; } }),
+    snakec: awCo((st, g, gone, here, was) => { coHand(g.dirs, gone, here, was); for (const id in g.dirs) if (gone(id)) delete g.dirs[id]; }), // 他的方向键分给别人
+    seq: awCo(null), simon: awCo(null), // 他的数字 / 颜色：房主帮他按
+    sum: awCo((st, g, gone, here, was) => { const l = g.humans.filter(id => gone(id) && !was(id)); if (l.length) { CZ.sum.round(g); czSay(g, `📡 ${esc(pname(l[0]))} 断线了，换一题`); } else here.forEach(id => { if (was(id) && !g.cards[id].length) g.cards[id] = CZ.sum.hand(g); }); }), // 答案可能要用他的牌 → 换一题；回来就发牌给他
+    mix: awCo((st, g, gone, here, was) => { coHand(g.own, gone, here, was); if (gone(g.who)) g.who = czRot(g); }), // 画家不在 → 换画家；他的颜料分给别人
+    lock: awCo((st, g, gone, here, was) => { if (gone(g.who)) { g.who = czRot(g); g.inp = []; } const t = here.filter(id => id !== g.who); coHand(g.clue, id => gone(id) || (t.length > 0 && id === g.who), t.length ? t : here, was); }), // 锁匠不在 → 换锁匠；线索分给别人念
+    sort: awCo(null), // 他收什么直接写在他的按钮上
+    memo: awCo((st, g, gone, here, was) => { // 只有他看过的格子没有人知道：还在看就换人看，已经盖掉就直接打开
+      const l = g.cell.map((c, i) => i).filter(i => gone(g.seer[i]) && !g.open.includes(g.cell[i])); if (!l.length) return;
+      if (Date.now() < g.st0 - 2500) { l.forEach((i, k) => (g.seer[i] = here[k % here.length])); return; }
+      czSay(g, `📡 ${esc(pname(g.seer[l[0]]))} 断线了，他看到的 ${l.length} 格直接打开`); l.forEach(i => { g.open.push(g.cell[i]); g.got++; }); if (g.got >= g.need) coClear(st, g, 'memo'); }),
+    diff: awCo(null), herd: awCo(null), // 找不同：只剩一个人就快点提示；赶羊：他的狗收起来
   });
   for (const k in AWAY_FAST) AWAY_DUE_CO[k] = awCoDue;
   const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的

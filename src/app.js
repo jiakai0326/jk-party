@@ -8411,6 +8411,14 @@
   // 合作游戏里「不在的人」（g.off，房主在 away.js 里记）：少一个人照样过得了关，他回来就接回去
   function coGone(g, id) { return !!(g && g.off && g.off[id]); }
   function coAct(g) { const h = g.humans || g.ids.filter(id => !isBot(id)), a = h.filter(id => !coGone(g, id)); return a.length ? a : h; }
+  // 两种位置（左边 / 右边、左右 / 上下）照「现在在的人」排：本来在的人尽量不换；只剩一个人就两种都给他
+  const coSplit = (old, ids, a, b, ab) => { const o = {}, n = { [a]: 0, [b]: 0 }, put = (id, s) => { o[id] = s; n[s]++; }; if (ids.length === 1) return { [ids[0]]: ab }; ids.forEach(id => { if (old[id] === a || old[id] === b) put(id, old[id]); }); ids.forEach(id => { if (!o[id]) put(id, n[a] <= n[b] ? a : b); }); if (ids.length && (!n[a] || !n[b])) o[ids[ids.length - 1]] = n[a] ? b : a; return o; };
+  // 不在的人手上的东西分给在的人（先给最少的；有人已经有一样的就不用再给）；回来的人从最多的那个人拿一些
+  function coHand(m, gone, here, was) {
+    const by = d => here.slice().sort((a, b) => (m[a].length - m[b].length) * d)[0]; here.forEach(id => { if (!m[id]) m[id] = []; });
+    for (const id of Object.keys(m)) if (gone(id)) { const l = m[id]; m[id] = []; l.forEach(x => { if (!here.some(h => m[h].includes(x))) m[by(1)].push(x); }); }
+    for (const id of here) if (was(id) && !m[id].length) for (let t = by(-1); m[t].length > m[id].length + 1; t = by(-1)) m[id].push(m[t].pop());
+  }
   const coNew = (ids, setup, L = 3) => { const g = { ids, humans: ids.filter(id => !isBot(id)), stage: 1, L, lives: L, ph: 'run', okBy: {}, err: {}, try: 0 }; setup(g); return g; };
   const coActs = setup => ({
     next() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; g.lives = g.L; g.try = 0; setup(g); g.ph = 'run'; }); },
@@ -8513,7 +8521,7 @@
   // ───────── 🍔 汉堡流水线：一个人看单子喊，材料在大家手机上，照顺序放 ─────────
   const BG_ING = [['🥬', '生菜'], ['🍅', '番茄'], ['🧀', '芝士'], ['🥩', '牛肉'], ['🍳', '煎蛋'], ['🥓', '培根'], ['🧅', '洋葱'], ['🥒', '黄瓜'], ['🍄', '蘑菇'], ['🌶️', '辣椒'], ['🐟', '鱼排'], ['🍗', '鸡排'], ['🥑', '牛油果'], ['🍍', '黄梨']];
   const BG_T = 70, bgLen = s => Math.min(7, 2 + s), bgNeed = s => 3 + s, bgTypes = (s, n) => Math.min(BG_ING.length, Math.max(4 + 2 * s, n * 3));
-  function bgOrder(g) { g.seq = (g.seq || 0) + 1; const w = g.humans[(g.seq + (g.wo || 0)) % g.humans.length]; g.ord = { n: g.seq, w, items: Array.from({ length: bgLen(g.stage) }, () => g.types[Math.floor(Math.random() * g.types.length)]) }; g.done = 0; }
+  function bgOrder(g) { g.seq = (g.seq || 0) + 1; const hs = coAct(g), w = hs[(g.seq + (g.wo || 0)) % hs.length]; g.ord = { n: g.seq, w, items: Array.from({ length: bgLen(g.stage) }, () => g.types[Math.floor(Math.random() * g.types.length)]) }; g.done = 0; }
   function bgSetup(g) {
     const n = g.ids.length, T = bgTypes(g.stage, n), per = clamp(Math.ceil(T / n), n <= 4 ? 3 : 2, 6);
     g.types = shuffle(BG_ING.map((x, i) => i)).slice(0, T); g.have = {}; const order = shuffle(g.ids); let k = 0;
@@ -8537,8 +8545,8 @@
     if (g.ph !== 'run') return; coShowTime(coTimeLeft(g));
     if (role !== 'host' || Date.now() < g.st0) return;
     if (Date.now() - g.st0 > g.tl * 1000) { ptGid = S.gid; ptOnce(`bg:to:${g.stage}:${g.try}`, () => save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); })); return; }
-    const want = g.ord.items[g.done], own = g.ids.filter(id => g.have[id].includes(want)); // 这样材料只有电脑有 → 电脑自己放
-    if (own.length && own.every(isBot)) { const k = 'b' + g.ord.n + ':' + g.done; co.at[k] = co.at[k] || Date.now() + 900 + Math.random() * 900; if (Date.now() > co.at[k]) bgTap(own[0], want); }
+    const want = g.ord.items[g.done], own = g.ids.filter(id => g.have[id].includes(want)); // 这样材料只有电脑（或者不在的人）有 → 房主帮他放
+    if (own.length && own.every(id => isBot(id) || coGone(g, id))) { const k = 'b' + g.ord.n + ':' + g.done; co.at[k] = co.at[k] || Date.now() + 900 + Math.random() * 900; if (Date.now() > co.at[k]) bgTap(own[0], want); }
   }
   const bgSetupFn = g => bgSetup(g);
   GAMES.burger = {
@@ -8666,8 +8674,8 @@
   const BO_T = 70, boLen = s => 80 + s * 20;
   function boRocks(seed, stage) { const rnd = rng32(seed), len = boLen(stage), gap = Math.max(5.5, 10.5 - stage), out = []; for (let d = 14; d < len - 6; d += gap * (0.8 + rnd() * 0.5)) { out.push({ d, x: [-0.62, 0, 0.62][Math.floor(rnd() * 3)] + (rnd() - 0.5) * 0.2, r: 0.26 }); if (stage >= 3 && rnd() < 0.3) out.push({ d: d + 0.5, x: (rnd() - 0.5) * 1.6, r: 0.2 }); } return out; }
   function boSetup(g) {
-    const hs = g.humans; g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + 3000; g.hit = null;
-    const rowers = g.ids.filter(id => id !== g.look); g.side = {};
+    const hs = coAct(g); g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + 3000; g.hit = null;
+    const rowers = g.ids.filter(id => id !== g.look && !coGone(g, id)); g.side = {};
     if (!rowers.length) g.side[g.look] = 'B'; else if (rowers.length === 1) g.side[rowers[0]] = 'B'; else shuffle(rowers).forEach((id, i) => (g.side[id] = i % 2 ? 'R' : 'L'));
   }
   function boHostTick(g) {
@@ -8762,7 +8770,7 @@
   ];
   const TI_W = 9, TI_H = 11, TI_R = 0.3, tiMap = s => TI_MAPS[(s - 1) % TI_MAPS.length], tiT = s => Math.max(35, 75 - Math.floor((s - 1) / TI_MAPS.length) * 15);
   const tiFind = (m, ch) => { for (let y = 0; y < TI_H; y++) { const x = m[y].indexOf(ch); if (x >= 0) return { x: x + 0.5, y: y + 0.5 }; } return { x: 0.5, y: 0.5 }; };
-  function tiSetup(g) { g.axis = {}; const hs = shuffle(g.humans); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
+  function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
   function tiHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
     if (!co.q || co.q.key !== key) { const s = tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: 0 }; }
