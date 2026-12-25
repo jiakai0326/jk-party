@@ -741,7 +741,7 @@
   const sfx = (() => {
     let ctx = null, master = null, nbuf = null, muted = store.get('pg.mute', false);
     let bad = false, stale = false, chk = 0, okAt = 0, madeAt = 0, tapAt = -1e9, seenT = -1, seenAt = 0, hush = null, resAt = 0, redo = 0, made = 0, kicked = false, awayAt = 0, away = false, mvT = 0; // bad = 上次碰画面之后去看，声音没有真的在走
-    let wantAt = 0, lookT = 0, lookC = null, lookN = -1, miss = 0, offAt = 0, out = null, alt = store.get('pg.sndAlt', false); // alt = 第二条路：声音改从 <audio> 出去（他说「没听到」才换，听到了才记住）
+    let wantAt = 0, lookT = 0, lookC = null, lookN = -1, miss = 0, offAt = 0; const altOn = () => Date.now() - (+store.get('pg.sndWav', 0) || 0) < 2592e5; // 他按「没听到」换了后路、说听到了：记三天
     const IOS = !!window.__jkIOS || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function ac(force) {
       if (IOS && document.hidden) return null; // 切出去了：不要在后面又叫醒它
@@ -749,21 +749,49 @@
         try {
           ctx = new (window.AudioContext || window.webkitAudioContext)(); madeAt = performance.now(); made++; master = ctx.createGain(); master.gain.value = IOS && window.__jkRec ? 1.7 : 1; // 开着麦：iPhone 当成在讲电话，别的声音会变小声（WebKit 236219）→ 自己大声一点，后面有 limiter 不会破
           const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12; // 电话喇叭小：整体大声一点，太大的压住不破音
-          master.connect(lim); route(lim);
+          master.connect(lim); lim.connect(ctx.destination);
         } catch { ctx = null; return null; }
       }
       if (ctx.state !== 'running' && (force || performance.now() - resAt > 250)) { resAt = performance.now(); ctx.resume().catch(() => {}); } // iPhone：suspended / interrupted 都要叫醒
       return ctx;
     }
-    function route(lim) {
-      const d = alt && IOS && ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
-      if (!d) { lim.connect(ctx.destination); if (out) { out.pause(); out.srcObject = null; } return; }
-      lim.connect(d); if (!out) { out = document.createElement('audio'); out.setAttribute('playsinline', ''); }
-      out.srcObject = d.stream; try { out.play().catch(() => {}); } catch {}
+    // ── 后路：AudioContext 完全不动的时候（真 iPhone 2026-12-25 12:22），音效先算成一小段 WAV，用普通的 <audio> 放。同一种音效只算一次。
+    // 平时完全不开。手指碰画面的那一下先把 4 个 <audio> 解锁好（prime），之后不用手指也放得出
+    let wav = false, forced = false, pool = [], wq = [], wb = null, soon = 0, wn = 0, wok = 0, werr = 0, wbad = 0, wat = [], wlast = {}; const wurl = new Map(), WR = 24000;
+    if (IOS && altOn()) wav = forced = true;
+    function wavOf(chs, n) { // 16 位 WAV；后面没声音的那一段剪掉
+      const C = chs.length; let e = n; while (e > 1200 && chs.every(d => Math.abs(d[e - 1]) < 0.0015)) e--; const v = new DataView(new ArrayBuffer(44 + e * 2 * C)), s = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+      s(0, 'RIFF'); v.setUint32(4, 36 + e * 2 * C, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, C, true); v.setUint32(24, WR, true); v.setUint32(28, WR * 2 * C, true); v.setUint16(32, 2 * C, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, e * 2 * C, true);
+      for (let i = 0, o = 44; i < e; i++) for (let k = 0; k < C; k++, o += 2) v.setInt16(o, Math.max(-1, Math.min(1, chs[k][i])) * 32767, true); return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
     }
+    function prime() { // 一定要在真的手指那一下里面叫
+      if (!IOS) return; const u = pool.length ? '' : wavOf([new Float32Array(1200)], 1200);
+      while (pool.length < 4) { const a = document.createElement('audio'); a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.src = u; a._at = 0; a._ok = 0; pool.push(a); }
+      for (const a of pool) if (!a._ok) { try { a.play().then(() => { a._ok = 1; }, () => {}); } catch {} }
+    }
+    function wavGo() { const o = ctx; wav = true; ctx = master = nbuf = null; bad = stale = false; miss = redo = 0; clearTimeout(chk); chk = 0; if (o) try { o.close().catch(() => {}); } catch {} sndPill(''); hushOn(); }
+    function wavOff() { wav = forced = false; wbad = 0; for (const a of pool) if (!a.paused) a.pause(); }
+    function wplay(url, tmp) {
+      const now = performance.now(); wat = wat.filter(x => now - x < 1000); if (wat.length >= 12 || document.hidden || muted) { if (tmp) URL.revokeObjectURL(url); return; } wat.push(now); // 一秒最多 12 个，不会烫
+      const free = pool.filter(a => a.paused || a.ended), a = free.find(a => a._u === url) || free.sort((x, y) => x._at - y._at)[0] || pool.slice().sort((x, y) => x._at - y._at)[0]; if (!a) return;
+      if (a._u !== url) { if (a._tmp) URL.revokeObjectURL(a._u); a.src = url; a._u = url; a._tmp = tmp; } else a.currentTime = 0; a._at = now; wn++;
+      const no = () => { werr++; if (++wbad >= 3) sndPill('dead'); };
+      try { a.play().then(() => { a._ok = 1; setTimeout(() => { if (a._at !== now) return; if (a.currentTime > 0) { wok++; wbad = 0; } else no(); }, 250); }, e => { if (a._at === now && (!e || e.name !== 'AbortError')) no(); }); } catch { no(); }
+    }
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    function woff(ch, len) { const c = new OAC(ch, Math.ceil(WR * len), WR), l = c.createDynamicsCompressor(), m = c.createGain(); l.threshold.value = -12; l.knee.value = 8; l.ratio.value = 12; l.attack.value = 0.002; l.release.value = 0.12; m.connect(l); l.connect(c.destination); return { c, out: m }; }
+    const wrun = (o, f) => o.c.startRendering().then(b => { const d = []; for (let i = 0; i < b.numberOfChannels; i++) d.push(b.getChannelData(i)); f(wavOf(d, b.length)); }).catch(() => { werr++; });
+    function wflush() { // 同一下叫的几个音合成一段
+      soon = 0; const q = wq, b = wb; wq = []; wb = null; if (b) wrun(b, u => wplay(u, true)); if (!q.length) return;
+      const k = q.map(x => x.k).join('|'), now = performance.now(); if (now - (wlast[k] || -1e9) < 45) return; wlast[k] = now; const h = wurl.get(k); if (h) { wurl.delete(k); wurl.set(k, h); return wplay(h); }
+      const o = woff(1, Math.min(4, Math.max(...q.map(x => x.end)) + 0.03)); for (const x of q) x.f(o.c, o.out);
+      wrun(o, u => { wurl.set(k, u); if (wurl.size > 60) { const [k0, u0] = wurl.entries().next().value; wurl.delete(k0); delete wlast[k0]; if (!pool.some(a => a._u === u0)) URL.revokeObjectURL(u0); } wplay(u); });
+    }
+    const wsoon = () => { if (!soon) { soon = 1; Promise.resolve().then(wflush); } }, wr = x => (x ? Math.round(Math.log2(x) * 5) : 0); // 差一点点的（随机高低、大小声）当同一个，才存得住
+    function wput(end, k, f) { if (!pool.length || document.hidden) return; wq.push({ end, k, f }); wsoon(); }
     // 游戏想出声的时候顺便看一下：声音有没有真的在走。连续两次没有 = 没声音，出小牌子（snd.js）。没人出声就不看，不费电
     function want() {
-      const now = performance.now(); wantAt = now; if (lookT) return;
+      const now = performance.now(); wantAt = now; if (lookT || (wav && !muted)) return;
       if (muted ? offAt && now - offAt > 8000 : now - okAt < 3000) return;
       lookC = ctx; lookN = ctx ? ctx.currentTime : -1; lookT = setTimeout(look, 900);
     }
@@ -777,12 +805,12 @@
     // 还没叫醒的时候不要一直排队，不然醒来那一下全部一起响
     function live() { const c = ac(); return c && (c.state === 'running' || performance.now() - tapAt < 1500) ? c : null; }
     // iPhone 锁屏、切出去、开关麦之后，会说自己在跑（running）可是时间不动，整场没声音，叫也叫不醒：只能换一个新的
-    function renew() { const o = ctx; redo++; miss = 0; kicked = false; if (IOS) { if (hush) hush.pause(); if (out) { out.pause(); out.srcObject = null; } micDrop(); } /* 先把旧的全部真的停掉，再开新的：2026-12-25 真 iPhone 换了新的还是「running 可是时间不动」 */ clearTimeout(lookT); lookT = 0; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} }
+    function renew() { const o = ctx; redo++; miss = 0; kicked = false; if (IOS) { if (hush) hush.pause(); micDrop(); } /* 先把旧的全部真的停掉，再开新的：2026-12-25 真 iPhone 换了新的还是「running 可是时间不动」 */ clearTimeout(lookT); lookT = 0; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} }
       if (IOS && navigator.audioSession && !window.__jkRec && !window.__jkMic) try { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } catch {} } // 同样的字再写一次手机不理：先换开再换回来，才会真的重新设定
     function kick() { const c = ctx; if (c) try { c.suspend().catch(() => {}); c.resume().catch(() => {}); } catch {} }
     function check() {
       const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return;
-      const t0 = c.currentTime; chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running' || c.currentTime === t0; if (!bad) { okAt = performance.now(); redo = 0; sndPill(''); } }, 450);
+      const t0 = c.currentTime; chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running' || c.currentTime === t0; if (!bad) { okAt = performance.now(); redo = 0; sndPill(''); } else if (!kicked) { kicked = 1; kick(); check(); } else if (pool.length && !stale) { if (kicked === 2) wavGo(); else { kicked = 2; check(); } } }, 450); // 不动：先停一下再开；连看两次还是不动（慢的手机醒得久）才走后路
     }
     // iPhone：放一段没声音的音乐垫底，手机就当这一页在「播放」，静音键开着也有声音。2026-12-25 起不只旧版：新版靠 audioSession 也有人回报没声音。开麦、关音效、切出去就停（不抢麦、不费电）
     function hushOn() {
@@ -801,32 +829,38 @@
       // 开麦时（window.__jkRec）不能是 playback：iPhone 会报 InvalidStateError「AudioSession category is not compatible with audio capture」
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
       if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); if (IOS) { away = true; awayAt = Date.now(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); } return; } // iPhone：在后面还开着的声音，回来会「说在跑、时间也在走，可是没声音」，看不出来（WebKit 276687 / 291892）→ 走之前自己停
-      if (away) { away = false; stale = true; if (hush) hushOn(); } // 回来先叫醒旧的，第一次真的碰画面再换新的
+      if (away) { away = false; if (!forced) { wav = false; stale = true; } if (hush) hushOn(); } // 回来先叫醒旧的，第一次真的碰画面再换新的
       const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive || !!window.__jkCap); /* __jkCap = 真的拿着麦：手机不用手指也给开声音 */ // iPhone 只认放开手指那一下
       if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 900) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
-      if (real && ctx && bad && !stale && redo > 0 && !kicked && ctx.state === 'running') { kicked = true; bad = false; okAt = 0; kick(); } // 刚换的新的也不动：先停一下再开，下一次碰画面还不行才再换
-      else if (real && ctx && (bad || stale) && performance.now() - madeAt > (stale ? 1200 : 1200 * 2 ** Math.min(redo, 4))) renew(); // 换了还是不行：越等越久，不会一直换
-      tapAt = performance.now(); if (e && e.type !== 'pointerdown') { hushOn(); if (alt && out && out.paused && out.srcObject) try { out.play().catch(() => {}); } catch {} }
+      if (real && ctx && (bad || stale) && performance.now() - madeAt > (stale ? 1200 : 1200 * 2 ** Math.min(redo, 4))) { if (bad) prime(); renew(); } // 换了还是不行：越等越久，不会一直换
+      tapAt = performance.now(); if (e && e.type !== 'pointerdown') hushOn();
+      if (wav) { if (real) prime(); return; }
       const c = ac(true); if (!c) return;
       if (!unlocked || c.state !== 'running') {
         try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); unlocked = c.state === 'running'; } catch {}
       }
-      if (e) check();
+      if (e && !e.nochk) check();
     }
     function tone(f, d, { type = 'sine', v = 0.15, at = 0, to = 0, a = 0.006 } = {}) {
-      want(); if (muted) return; const c = live(); if (!c) return;
+      want(); if (muted) return; if (wav) return wput(at + d, `t${type[1]}${wr(f)},${wr(to)},${wr(d)},${wr(v)},${Math.round(at * 25)}`, (c, m) => toneAt(c, m, f, d, type, v, at, to, a));
+      const c = live(); if (c) toneAt(c, master, f, d, type, v, at, to, a);
+    }
+    function toneAt(c, m, f, d, type, v, at, to, a) {
       const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.03);
+      o.connect(g); g.connect(m); o.start(t); o.stop(t + d + 0.03);
     }
     function noise(d, { v = 0.2, at = 0, f = 2000, q = 1, type = 'bandpass', to = 0 } = {}) {
-      want(); if (muted) return; const c = live(); if (!c) return;
+      want(); if (muted) return; if (wav) return wput(at + d, `n${type[0]}${wr(f)},${wr(to)},${wr(d)},${wr(v)},${Math.round(at * 25)}`, (c, m) => noiseAt(c, m, d, v, at, f, q, type, to));
+      const c = live(); if (c) noiseAt(c, master, d, v, at, f, q, type, to);
+    }
+    function noiseAt(c, m, d, v, at, f, q, type, to) {
       if (!nbuf) { nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const ch = nbuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
       const t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
       s.buffer = nbuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.03);
+      s.connect(fl); fl.connect(g); g.connect(m); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.03);
     }
     const R = n => Math.random() * n;
     return {
@@ -834,19 +868,20 @@
       stale() { stale = true; }, // 开 / 关麦换了声音模式：下一次碰画面就换新的
       quiet() { if (hush && !hush.paused) hush.pause(); }, // 要开麦了：垫底的先停
       moved() { // 开麦 / 关麦 / 麦重拿：手机换了声音路线，旧的会没声音。拿着麦、或刚刚碰过画面 = 现在就换新的；不然等下一次碰画面
-        if (!IOS) return; const ua = navigator.userActivation; clearTimeout(mvT);
+        if (!IOS || wav) return; const ua = navigator.userActivation; clearTimeout(mvT);
         if (!window.__jkCap && !(ua && ua.isActive)) { stale = true; return; }
         renew(); ac(true); want(); mvT = setTimeout(() => { stale = true; want(); }, 900); // 路线还会再动一下：下一次碰画面再换一次保险，之后就不换了
       },
-      bus() { want(); if (muted) return null; const c = live(); return c && { c, out: master }; }, // 有自己声音的游戏也走这一条，才会一起解锁、一起修
+      bus() { want(); if (muted) return null; if (wav) { if (!pool.length || document.hidden) return null; wsoon(); return wb || (wb = woff(2, 2.2)); } const c = live(); return c && { c, out: master }; }, // 有自己声音的游戏也走这一条，才会一起解锁、一起修
       get ctx() { return ctx; },
-      wake() { offAt = -1e9; if (muted) { muted = false; store.set('pg.mute', false); } if (!ctx || performance.now() - madeAt > 300) renew(); unlock({ type: 'click' }); this.ok(); }, // 小牌子点一下
-      info() { const c = ctx; return { st: c ? c.state : '没有', ct: c ? c.currentTime : 0, sr: c ? c.sampleRate : 0, go: !!c && c.state === 'running' && c.currentTime > 0, as: navigator.audioSession ? navigator.audioSession.type : '旧版', hush: hush && !hush.paused ? '开' : '关', ht: hush ? hush.currentTime : 0, he: hush && hush.error ? hush.error.code : 0, on: [hush, out].filter(a => a && !a.paused).length, alt, made, muted, away: awayAt ? Math.round((Date.now() - awayAt) / 1000) : -1 }; },
-      keep(ok) { if (!ok && alt !== store.get('pg.sndAlt', false)) { alt = !alt; stale = true; } else store.set('pg.sndAlt', alt); }, // 听到了才记住这条路；没听到就换回原来的
-      fix(n) { // 菜单「没有声音？」：换新的（n = 换另一条路）、放一段大声的，再看它有没有真的在走
-        muted = false; store.set('pg.mute', false); offAt = -1e9; if (n) alt = !alt; renew(); unlock({ type: 'click' }); this.big(); noise(0.25, { f: 1800, v: 0.5, at: 0.7 });
-        const go = () => new Promise(r => { const c = ctx, t0 = c ? c.currentTime : 0; setTimeout(() => r(!!c && c === ctx && c.state === 'running' && c.currentTime > t0), 300); });
-        return new Promise(r => setTimeout(r, 700)).then(go).then(ok => { if (ok || !ctx) return ok; kick(); kicked = true; this.big(); return new Promise(r => setTimeout(r, 400)).then(go).then(k => { bad = !k; return k; }); }).then(ok => ({ ...this.info(), ok, go: ok, kicked }));
+      wake() { offAt = -1e9; if (muted) { muted = false; store.set('pg.mute', false); } if (!forced) wavOff(); prime(); if (!wav && (!ctx || performance.now() - madeAt > 300)) renew(); unlock({ type: 'click' }); this.ok(); }, // 小牌子点一下
+      info() { const c = ctx; return { st: c ? c.state : '没有', ct: c ? c.currentTime : 0, sr: c ? c.sampleRate : 0, go: !!c && c.state === 'running' && c.currentTime > 0, as: navigator.audioSession ? navigator.audioSession.type : '旧版', hush: hush && !hush.paused ? '开' : '关', ht: hush ? hush.currentTime : 0, he: hush && hush.error ? hush.error.code : 0, on: [hush, ...pool].filter(a => a && !a.paused).length, wav, wn, wok, werr, made, muted, away: awayAt ? Math.round((Date.now() - awayAt) / 1000) : -1 }; },
+      keep(ok) { if (forced) { store.set('pg.sndWav', ok ? Date.now() : 0); if (!ok) { wavOff(); stale = true; } } }, // 听到了才记住后路；没听到就换回原来的
+      fix(n) { // 菜单「没有声音？」：换新的、放一段大声的，再看它有没有真的在走；还是不动就自己走后路。n = 他说没听到 → iPhone 直接走后路（普通 <audio>）
+        muted = false; store.set('pg.mute', false); offAt = -1e9; wavOff(); prime(); if (n && IOS) { wavGo(); forced = true; } else renew(); unlock({ type: 'click', nochk: 1 });
+        const ding = () => { this.big(); noise(0.25, { f: 1800, v: 0.5, at: 0.7 }); }, wait = ms => new Promise(r => setTimeout(r, ms)), k0 = wok; ding();
+        const go = () => { const c = ctx, t0 = c ? c.currentTime : 0; return wait(300).then(() => (wav ? wok > k0 : !!c && c === ctx && c.state === 'running' && c.currentTime > t0)); }; let was = null;
+        return wait(700).then(go).then(ok => { if (ok || wav || !ctx) return ok; kicked = true; kick(); ding(); return wait(400).then(go).then(k => { if (k) return k; was = { ct: ctx ? ctx.currentTime : 0, st: ctx ? ctx.state : '没有' }; if (!pool.length) { bad = true; return k; } wavGo(); ding(); return wait(500).then(go); }); }).then(ok => ({ ...this.info(), ok, go: ok && !wav, was, kicked }));
       },
       card(at = 0) { noise(0.09, { v: 0.28, f: 3400, q: 0.7, to: 1300, at }); },
       flip(at = 0) { noise(0.045, { v: 0.22, f: 5000, at }); tone(950, 0.04, { v: 0.05, type: 'triangle', at }); },
