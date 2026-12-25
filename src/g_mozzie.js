@@ -207,8 +207,8 @@
   // ── 排位置 ──
   const MZ_ROW = [[], [1], [2], [3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4]];
   function mzRows(ids, a, max) { // 像拍合照：后排高、前排低
-    const wide = a.w > a.h * 1.5, R = ids.length <= 4 && wide ? [ids.length] : MZ_ROW[ids.length] || [4, 4], out = []; let i = 0; const rh = a.h / R.length, cw = a.w / Math.max(...R), H = Math.min(cw / 1.32, rh / (R.length > 1 ? 1.5 : 1.75), max);
-    R.forEach((n, r) => { const w = Math.min(a.w / n, H * 1.9); for (let k = 0; k < n; k++) out.push({ id: ids[i++], x: a.x + a.w / 2 + (k - (n - 1) / 2) * w, y: a.y + rh * (r + 1) - Math.min(rh * 0.24, H * 0.42), H, r }); }); return out;
+    const wide = a.w > a.h * 1.5, R = ids.length <= 4 && wide ? [ids.length] : MZ_ROW[ids.length] || [4, 4], out = []; let i = 0; const rh = a.h / R.length, cw = a.w / Math.max(...R), H = Math.min(cw / 1.32, rh / (R.length > 1 ? 1.8 : 1.85), max);
+    R.forEach((n, r) => { const w = Math.min(a.w / n, H * 1.9); for (let k = 0; k < n; k++) out.push({ id: ids[i++], x: a.x + a.w / 2 + (k - (n - 1) / 2) * w, y: a.y + rh * (r + 1) - (R.length > 1 ? Math.min(rh * 0.24, H * 0.42) : Math.min(rh * 0.36, H * 0.95)), H, r }); }); return out;
   }
   function mzLayout(g, W, H, mode) {
     const s = $('#mzSafe'), cr = mz.cv.getBoundingClientRect(), sr = s ? s.getBoundingClientRect() : cr, L = Math.max(0, sr.left - cr.left), R = Math.max(0, cr.right - sr.right), B = Math.max(0, cr.bottom - sr.bottom), land = W > H * 1.05, inG = g.ids.includes(me.id), o = { W, H, land, mode, p: [], me: null, fl: land ? H * 0.5 : H * 0.34 };
@@ -231,7 +231,7 @@
       const key = chxOf(p.id).vk + Math.round(H * dpr); let c = mzDk.get(key); if (!c) { if (mzDk.size > 16) mzDk.clear(); c = bgkCv(H * 2.6 * dpr, H * 2.9 * dpr); const q = c.getContext('2d'); q.scale(dpr, dpr); q.translate(H * 1.3, H * 1.6); mzMan(q, p, 1, 'ok', {}); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(20,16,58,.93)'; q.fillRect(-H * 2, -H * 2, H * 4, H * 4); mzDk.set(key, c); if (now - mz.t0k < 900) mzDk.delete(key); }
       x.drawImage(c, -H * 1.3, -H * 1.6, H * 2.6, H * 2.9); if (!blink) for (const d of [-0.2, 0.2]) { bgkE(x, '#fff', d * H, -H * 0.42, H * 0.075, H * 0.09); bgkE(x, BGK_INK, d * H + Math.sin(t) * H * 0.02, -H * 0.41, H * 0.034, H * 0.045); } x.restore(); return; }
     x.scale(mir, 1); if (!o.nobody) { const h = H / 0.44; x.save(); x.beginPath(); x.rect(-H * 1.2, -H * 0.12, H * 2.4, o.cut || H * 1.4); x.clip(); chx2(x, p.id, 0, h * 0.56, h, { anim: 'idle', t: 0, yaw: 0, shadow: false }); x.restore(); }
-    x.rotate(rot * mir); bgkHead(x, p.id, 0, 0, H, { yaw: 0, mood, blink, sx: 1 + sq, sy: 1 - sq });
+    x.rotate(rot * mir); bgkHead(x, p.id, 0, 0, H, { yaw: 0, mood: mood === 'ok' ? undefined : mood, blink, sx: 1 + sq, sy: 1 - sq, hq: mine });
     (g.mk[p.id] || []).forEach((m, j) => mzMark(x, MZ.Z[m[0]].x * H, -MZ.Z[m[0]].y * H, H, m[1], j + 1)); f.red = f.red.filter(r => now - r.at < 2600); for (const r of f.red) mzPrint(x, MZ.Z[r.z].x * H, -MZ.Z[r.z].y * H, H * 0.24, Math.min(0.75, (2600 - (now - r.at)) / 1200), MZ.Z[r.z].x > 0 ? -1 : 1);
     if (b && !mine) { // 别人脸上的虫：只有这里才画得到
       const a = mzT(g, b), zi = mzZone(b, a), Z = MZ.Z[zi], hx = b.h ? a - b.f - b.h : -1, k = clamp(a / b.f, 0, 1), e = 1 - Math.pow(1 - k, 2), sd = b.n % 2 ? 1 : -1; let bx = Z.x * H, by = -Z.y * H, fly = k < 1;
@@ -252,7 +252,7 @@
     const M = mz; if (!M || !M.cv.isConnected) return; const now = performance.now(), mode = g.ph === 'over' ? 'end' : 'run', tk = `${g.stage}:${g.try}:${g.ph}`;
     if (M.tk !== tk) { M.tk = tk; M.t0k = now; M.dirty = 1; M.L = null; if (g.ph === 'run') { M.pred = {}; M.pend = []; M.hud = ''; for (const id in M.fa) M.fa[id].red = []; } }
     for (const e of g.ev || []) if (fx.once(`${M.key}:e${e.n}`)) { if (M.L && now - M.t0k < 1e9 && M.evOk) mzEvent(g, e); } M.evOk = 1; // 刚进来 / 重新连线：以前的事不要重播
-    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0; if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
+    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0, inn = wait > 0; if (M.inn !== inn || M.hud === '') { M.inn = inn; const b = $('#mzSafe'); if (b) b.classList.toggle('in', inn); } if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
     // 没有东西在动就不画：打完的合照 3.4 秒后停；没有虫的时候一秒 20 格（只有眨眼、呼吸）
     const hot = M.dirty || M.parts.length || wait > -500 || Object.keys(g.bugs || {}).length || Object.values(M.fa).some(f => now - f.sl < 700 || now - f.sh < 400);
     if (g.ph === 'over' ? age > 3400 && !M.dirty : !hot && now - (M.at || 0) < 48) return; if (now - (M.at || 0) < 14) return; M.at = now; M.dirty = 0;
@@ -260,12 +260,13 @@
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; if (g.ph === 'over') return mzPhoto(x, g, L, now, age, dpr);
     const sk = g.stage, t = now / 1000, mir = g.stage === 4, bg = bgkLayer(`mz${sk}|${W}x${H}`, W, H, dpr, (q, w, h) => mzScene(q, w, h, sk, L.fl), 1); bgkBlit(x, bg, 0, 0, 1, dpr);
     for (let i = 0; i < 7; i++) { const a = W * (0.08 + ((i * 41) % 84) / 100) + Math.sin(t * 0.7 + i * 2) * 16, b = L.fl * (0.45 + ((i * 29) % 40) / 100) + Math.cos(t * 0.9 + i) * 9, k = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.9); if (k > 0.15) { bgkGlow(x, a, b, 11, '#d8ff7a', k * 0.8); bgkE(x, `rgba(240,255,170,${k})`, a, b, 1.7); } } // 萤火虫
-    const pr = M.pred || {}, bugs = g.ph === 'run' ? g.bugs : {}; let help = null;
+    const pr = M.pred || {}, bugs = g.ph === 'run' ? g.bugs : {}; 
     for (const p of L.p) {
       const see = sk !== 5 || g.ph !== 'run' || mzSees(g, me.id, p.id) || !g.ids.includes(me.id), gone = coGone(g, p.id), b0 = bugs[p.id], b = b0 && !pr[b0.n + ':' + b0.m] ? b0 : null; if (sk === 5 && see) bgkGlow(x, p.x, p.y - p.H * 0.3, p.H * 1.25, '#ffb45a', 0.55);
       x.globalAlpha = gone ? 0.35 : 1; mzPerson(x, g, p, now, dpr, { bug: b, dark: !see, mood: g.ph === 'clear' ? 'happy' : 'ok' }); x.globalAlpha = 1;
-      bgkTag(x, pname(p.id).slice(0, 6) + (gone ? ' 📡' : ''), p.x, p.y + p.H * 0.24, clamp(p.H * 0.15, 11.5, 17), pcolor(p.id)); if (b && see) help = help || [p, b]; if (!see) bgkTx(x, '太黑看不到', p.x, p.y - p.H * 1.12, 12, '#b9b0ec');
+      if (!see) bgkTx(x, '太黑看不到', p.x, p.y - p.H * 1.12, 12, '#b9b0ec');
     }
+    for (const p of L.p) bgkTag(x, pname(p.id).slice(0, 6) + (coGone(g, p.id) ? ' 📡' : ''), p.x, p.y + p.H * 0.24, clamp(p.H * 0.15, 11.5, 17), pcolor(p.id)); // 名字最后画：不会被前排的人盖住
     for (const p of L.p) { const b = bugs[p.id]; if (!b || pr[b.n + ':' + b.m] || (sk === 5 && !mzSees(g, me.id, p.id))) continue; const a = mzT(g, b); if (a < b.f) continue; const bot = isBot(p.id); // 头上教你喊什么
       const txt = bot ? (b.k === 'b' ? '蜜蜂！别碰他' : b.k === 'f' ? '点他，帮他甩！' : '点虫，帮他打！') : b.k === 'b' ? '喊：别动！' : b.k === 'f' ? '喊：快摇手机！' : sk === 1 ? `喊：${MZ.Z[mzZone(b, a)].n}！` : ''; if (txt) mzBubble(x, txt, p.x, Math.max(66, p.y - p.H * 1.42), clamp(p.H * 0.15, 13, 18), p.x, b.k === 'b' ? '#ffe27a' : '#fff'); }
     if (L.me) {
@@ -278,10 +279,14 @@
     }
     mzParts(x, now);
     if (g.ph === 'clear') { const k = Math.min(1, age / 260); x.fillStyle = `rgba(14,8,44,${0.45 * k})`; x.fillRect(0, 0, W, H); bgkRays(x, W, H, W / 2, H * 0.4, 'rgba(255,224,130,.16)', t); bgkBig(x, '撑过去了！', W / 2, H * 0.4, Math.min(58, W * 0.14) * (0.6 + 0.4 * k)); bgkTx(x, `${MZ.ST[g.stage].tm} ✓`, W / 2, H * 0.4 + 52, 20, '#fff'); }
-    else if (wait > -300) mzIntro(x, g, L, now, wait);
+    else if (wait > -300) { mzIntro(x, g, L, now, wait); if (L.me && wait > 300) mzWarm(L.me.H, dpr); }
+  }
+  const MZ_MOOD = [undefined, 0, 'scared', 'angry', 'happy', 'hurt', 'ko'];
+  function mzWarm(H, dpr) { // 看说明的时候，先把自己大脸的每个表情画好（一格一个）：打下去才不会卡
+    const k = me.ch + '|' + me.cv + '|' + Math.round(H * dpr); if (mz.wk !== k) { mz.wk = k; mz.wi = 0; } if (mz.wi >= MZ_MOOD.length) return; const c = mz.wc || (mz.wc = document.createElement('canvas')), q = c.getContext('2d'), m = MZ_MOOD[mz.wi++]; c.width = c.height = 2; q.setTransform(dpr, 0, 0, dpr, 0, 0); bgkHead(q, me.id, -9999, 0, H, { yaw: 0, mood: m || undefined, blink: m === 0, hq: 1 });
   }
   function mzIntro(x, g, L, now, wait) { // 每关开头：几点、新来了什么、怎样办
-    const { W, H } = L, s = MZ.ST[g.stage], t = now / 1000, al = clamp((wait + 300) / 300, 0, 1), w = Math.min(W - 28, 400), h = 262, a = W / 2, b = clamp(H * 0.44, h / 2 + 8, H - h / 2 - 8), sc = Math.min(1, (H - 16) / h); x.save(); x.globalAlpha = al; x.fillStyle = 'rgba(12,8,40,.6)'; x.fillRect(0, 0, W, H); x.translate(a, b); x.scale(sc, sc); bgkB(x, '#2a1b3d', -w / 2 + 3, -h / 2 + 7, w, h, 26); bgkB(x, bgkG(x, 0, -h / 2, 0, h / 2, 0, '#4b3a8c', 1, '#2f2463'), -w / 2, -h / 2, w, h, 26, BGK_INK, 4); bgkB(x, null, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 21, 'rgba(255,224,130,.55)', 2);
+    const { W, H } = L, s = MZ.ST[g.stage], t = now / 1000, al = clamp((wait + 300) / 300, 0, 1), w = Math.min(W - 28, 400), h = 262, free = L.land && L.pan ? L.pan.x : W, a = free / 2, b = clamp(H * 0.44, h / 2 + 8, Math.max(h / 2 + 8, H - h / 2 - 8)), sc = Math.min(1, (H - 16) / h, (free - 16) / w); x.save(); x.globalAlpha = al; x.fillStyle = 'rgba(12,8,40,.6)'; x.fillRect(0, 0, W, H); x.translate(a, b); x.scale(sc, sc); bgkB(x, '#2a1b3d', -w / 2 + 3, -h / 2 + 7, w, h, 26); bgkB(x, bgkG(x, 0, -h / 2, 0, h / 2, 0, '#4b3a8c', 1, '#2f2463'), -w / 2, -h / 2, w, h, 26, BGK_INK, 4); bgkB(x, null, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 21, 'rgba(255,224,130,.55)', 2);
     bgkTx(x, `第 ${g.stage} / 5 关 · ${s.tm}`, 0, -h / 2 + 28, 16, '#ffe27a'); const y = -h / 2 + 90; bgkGlow(x, 0, y, 74, '#ffd98a', 0.5);
     if (s.new === 'm') mzMos(x, 6, y, 44, t, 0.25 + 0.25 * Math.sin(t * 2), 0); else if (s.new === 'b') mzBee(x, 0, y, 44, t, 1); else if (s.new === 'f') mzFlies(x, 0, y, 42, t); else if (s.new === 'x') { bgkE(x, '#ffc93c', 0, y, 40, 47, BGK_INK, 4); bgkE(x, '#bfe3f4', 0, y, 31, 38, BGK_INK, 3); bgkHead(x, me.id, 0, y + 26, 40, { yaw: 0, dir: -1, mood: 'wow' }); } else { bgkE(x, '#ffb347', 0, y - 26, 9, 16 + Math.sin(t * 11) * 2, BGK_INK, 3); bgkE(x, '#fff3b0', 0, y - 22, 4, 8); bgkB(x, '#fff1d6', -13, y - 8, 26, 46, 5, BGK_INK, 3.5); bgkE(x, '#c98a4b', 0, y + 40, 32, 8, BGK_INK, 3); }
     bgkBig(x, s.h + '！', 0, 26, 32); const ls = g.stage === 1 ? ['自己的手机看不到，', '朋友看到会喊 → 打自己脸上那里'] : [s.s]; ls.forEach((l, i) => { let z = 17; x.font = `800 ${z}px sans-serif`; const m = x.measureText(l).width; if (m > w - 34) z *= (w - 34) / m; bgkTx(x, l, 0, 62 + i * 24, z, '#fff', { lw: 3 }); }); bgkTx(x, g.stage === 1 ? mzTeach : `被咬 ${g.L} 次就输`, 0, h / 2 - 20, 12.5, '#c9bff5', { s: 0 }); const c = Math.ceil(wait / 1000); if (c > 0 && c <= 3) { bgkE(x, '#ff6b5a', w / 2 - 14, -h / 2 + 14, 21, 21, BGK_INK, 3.5); bgkTx(x, String(c), w / 2 - 14, -h / 2 + 15, 22, '#fff'); if (fx.once(`${mz.key}:cd${g.stage}:${g.try}:${c}`)) sfx.tick(); } x.restore();
@@ -298,7 +303,7 @@
 .cv.mz canvas{z-index:0}
 .mz-safe{position:absolute;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:0;bottom:env(safe-area-inset-bottom);pointer-events:none;z-index:2}
 .mz-hud{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:rgba(30,18,62,.86);border:2px solid #2a1b3d;box-shadow:inset 0 0 0 1.5px rgba(255,224,130,.35);color:#fff;font:800 14px sans-serif}
-.mz-lv{display:flex;gap:3px}.mz-lv i{width:17px;height:16px;background:radial-gradient(circle at 35% 30%,#ffb3c0,#ff4d6d 55%);clip-path:path('M8.5 15.5C-4 6 2-1.5 8.5 3.5 15-1.5 21 6 8.5 15.5Z')}.mz-lv i.x{background:#5a4a80}
+.mz-safe.in .mz-hud,.mz-safe.in .mz-sh{opacity:0}.mz-hud,.mz-sh{transition:opacity .2s}.mz-lv{display:flex;gap:3px}.mz-lv i{width:17px;height:16px;background:radial-gradient(circle at 35% 30%,#ffb3c0,#ff4d6d 55%);clip-path:path('M8.5 15.5C-4 6 2-1.5 8.5 3.5 15-1.5 21 6 8.5 15.5Z')}.mz-lv i.x{background:#5a4a80}
 .mz-hud b{flex:none;color:#ffe27a;font-weight:900;white-space:nowrap}
 .mz-pg{flex:1;min-width:60px;position:relative;height:18px;border-radius:9px;background:#120a30;overflow:hidden;border:1.5px solid #2a1b3d}.mz-pg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#a6ffbf,#36c46e);transition:width .25s}.mz-pg span{position:absolute;inset:0;display:grid;place-items:center;font:800 11.5px sans-serif;text-shadow:0 1px 2px #000}
 .mz-sh{position:absolute;right:18px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3.5px solid #2a1b3d;background:radial-gradient(circle at 38% 28%,#9fe8ff,#2f9fe0 62%,#1f78c0);color:#fff;font:900 21px/1 sans-serif;text-shadow:0 2px 0 #14406e;box-shadow:0 5px 0 #14406e,0 9px 16px rgba(0,0,0,.35);pointer-events:auto;touch-action:none}
@@ -306,7 +311,7 @@
 .mz-ask{position:absolute;left:16px;bottom:56px;pointer-events:auto;max-width:92px}.mz-ask .pill{white-space:normal;font-size:12px;line-height:1.25;padding:8px 10px;border-radius:14px}
 .mz-end{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:20px;background:#fff6e2;border:3.5px solid #2a1b3d;box-shadow:0 6px 0 rgba(0,0,0,.3);color:#3a2750;pointer-events:auto;font:700 14px/1.35 sans-serif;animation:rowin .3s .5s both}
 .mz-end h3{margin:0 0 2px;font:900 24px/1.15 sans-serif;color:#d2382f;text-align:center}.mz-end.w h3{color:#1f8f55}.mz-end p{margin:0 0 8px;text-align:center;color:#75618c}
-.mz-end ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}.mz-end li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:12px;background:#ffe7bd}.mz-end li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mz-end li b{white-space:nowrap}
+.mz-end ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}.mz-end li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:12px;background:#ffe7bd}.mz-end li span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mz-end li b{white-space:nowrap}.mz-end li .av{flex:none}
 .mz-end .row2{margin:0}.mz-end .btn{margin:0}.mz-end .btn:not(.gold){color:#3a2750;background:#e9dcf5;border-color:#bfa8d8}.mz-end .wait{color:#75618c;text-align:center}
 @media (orientation:landscape){.mz-hud{right:auto;width:min(430px,56%)}.mz-end{left:auto;right:12px;top:12px;bottom:12px;width:min(330px,44%);overflow:auto;display:flex;flex-direction:column;justify-content:center}.mz-sh{bottom:46px;width:66px;height:66px}.mz-ask{left:auto;right:calc(42% - 76px);bottom:52px;max-width:80px}}
 `; document.head.appendChild(s); })();
