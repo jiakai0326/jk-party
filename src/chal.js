@@ -19,7 +19,7 @@
     const { data, error } = await netRace(chC().rpc(fn, a || {})); if (!error) return { data };
     const m = String(error.message || ''); if (/要先登入|jwt|not authenticated/i.test(m)) { await chSess(); if (!chU) return { err: '要先登入', auth: 1 }; }
     if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') };
-    return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试' };
+    return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 }; // srv = 服务器自己坏了（不是它说「不能算」）
   }
   const chId = () => { try { return crypto.randomUUID(); } catch { const h = [...crypto.getRandomValues(new Uint8Array(16))]; h[6] = (h[6] & 15) | 64; h[8] = (h[8] & 63) | 128; const s = h.map(x => x.toString(16).padStart(2, '0')).join(''); return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`; } };
 
@@ -91,7 +91,9 @@
   async function chFlush() { // 回 { data } = 送到了；{ net } = 还在手机；{ err } = 不能算
     const d = chDraft.get(); if (!d) return {}; if (!(d.v > 0) || !chU || d.u !== chU.id) { if (!(d.v > 0)) chDraft.del(); return {}; }
     const r = await chApi('ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
-    if (r.data) { chDraft.del(); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d }; chDraft.del(); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
+    if (r.data) { chDraft.del(); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
+    if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } } // 服务器一时出错（真的 Supabase 会回有号码的错）：做了的不可以就这样丢，留着再送；一天半还是不行才放弃
+    chDraft.del(); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
   }
   async function chFlushSay() { const r = await chFlush(); if (r.data) fx.toast(`帮你存好刚才的 ${chAmt(r.d.k, r.d.v)} ${CH_K[r.d.k].u}`); else if (r.err) fx.toast(`上次的 ${chAmt(r.d.k, r.d.v)} ${CH_K[r.d.k].u}没有算：${r.err}`, 6000); return r; }
 
