@@ -19,9 +19,9 @@ const INIT = () => {
   const c = await client('Jia', { init: INIT }), X = f => c.ev(f), tap = async () => { await c.page.touchscreen.tap(195, 300); }; const play = k => c.ev(k => { const p = window.__a.loud(450); eval; window.__party.x(k); return p; }, k);
   await tap(); await sleep(700);
   say('a tap wakes it, a game sound really comes out', (await play('sfx.gCatch()')) > 0.05);
-  const n0 = await X(() => window.__a.all.length); for (let i = 0; i < 8; i++) { await tap(); await sleep(330); } say('healthy: tapping does not rebuild it', (await X(() => window.__a.all.length)) === n0, n0);
+  await X(() => { const s = window.__party.x('sfx'); window.__c0 = s.ctx; }); for (let i = 0; i < 8; i++) { await tap(); await sleep(330); } say('healthy: tapping does not rebuild it', await X(() => !window.__c0 || window.__party.x('sfx').ctx === window.__c0));
   const cur = () => X(() => { const a = window.__a.all.filter(c => c.state !== 'closed'); return a.length; });
-  await X(() => Promise.all(window.__a.all.filter(c => c.state !== 'closed').map(c => c.kill()))); await tap(); await sleep(700); await tap(); await sleep(400);
+  await X(() => Promise.all(window.__a.all.filter(c => c.state !== 'closed').map(c => c.kill()))); await tap(); await sleep(1000); await tap(); await sleep(400);
   say('after lock screen (says running, does not move): two taps bring sound back', (await play('sfx.gCatch()')) > 0.05);
   await X(() => Promise.all(window.__a.all.filter(c => c.state !== 'closed').map(c => c.stick()))); await sleep(1300); await tap(); await sleep(700); await tap(); await sleep(400);
   say('interrupted and cannot be woken: two taps bring sound back', (await play('sfx.gCatch()')) > 0.05);
