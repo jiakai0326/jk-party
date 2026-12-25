@@ -26,7 +26,7 @@ const INIT = () => {
 (async () => {
   let bad = 0; const say = (n, ok, x = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n, x); };
   await boot({ lat: 5, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-  const c = await client('Jia', { init: INIT, perm: ['microphone'] }), X = (f, a) => c.ev(f, a), tap = async () => { await c.page.touchscreen.tap(195, 330); };
+  const c = await client('Jia', { init: INIT, perm: ['microphone'] }), X = (f, a) => c.ev(f, a), tap = async () => { await X(() => { if (!document.getElementById('tz')) { const d = document.createElement('div'); d.id = 'tz'; d.style.cssText = 'position:fixed;left:0;top:300px;width:24px;height:24px;z-index:99999'; document.body.appendChild(d); } }); await c.page.touchscreen.tap(12, 312); }; // 专门给测试点的小格子：不会按到「叫朋友」、自己的人物
   const play = k => X(k => { const p = window.__a.loud(450); window.__party.x(k); return p; }, k), HIT = 'sfx.gCatch()';
   const pill = () => X(() => (document.getElementById('sndPill') || {}).textContent || ''), want = async ms => { for (let t = 0; t < ms; t += 300) { await X(() => window.__party.x('sfx.tick()')); await sleep(300); } };
   const hook = () => X(() => { const sb = window.__party.x('sb'), f = sb.from; window.__sndRows = JSON.parse(sessionStorage.getItem('rows') || '[]'); sb.from = function (n) { const q = f.call(this, n); if (n === 'party_feedback') return { insert: r => { if (window.__sndFail) return Promise.reject(new Error('offline')); window.__sndRows.push(r); sessionStorage.setItem('rows', JSON.stringify(window.__sndRows)); return Promise.resolve({ error: null }); } }; return q; }; }); await hook();
