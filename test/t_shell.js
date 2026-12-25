@@ -4,7 +4,7 @@ let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL 
 const NM = ['Wai Hao', 'Jenson', '轩丰', '虎妞', '阿狐', '一个名字很长很长的朋友', 'Alexander Longname', '小明'];
 const CH = ['waihao', 'jenson', 'xuanfeng'];
 // 假的「谁在线」只在测试里：window.ONLINE（真的由 online.js 做）
-const init = () => { const L = []; let cb = () => {}; window.__told = []; window.ONLINE = { list: () => L.slice(), set: o => window.__told.push(o), on: f => { cb = f; } }; window.__ppl = a => { L.length = 0; L.push(...a); cb(); }; };
+const init = () => { const L = []; let cb = () => {}; window.__told = []; window.__onl = { list: () => L.slice(), set: o => window.__told.push(o), on: f => { cb = f; } }; window.__ppl = a => { L.length = 0; L.push(...a); cb(); }; };
 const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM[i % NM.length], ch: i < 3 ? CH[i] : ['🐯', '🦊', '🐸', '🐼', '🐰'][i % 5], at: ['game', 'hall', 'room', 'chal'][i % 4], game: i % 4 === 0 ? 'hook' : i % 4 === 2 ? 'kart' : '', room: i % 4 === 0 ? 'ABCD' : i % 4 === 2 ? 'WXY' + 'ZQ'[i % 8 === 2 ? 0 : 1] : '', open: true, need: i % 4 === 2 ? 2 : 0, n: 3 }));
 (async () => {
   const srv = await boot({ lat: 10 }), h = await client('Jia Kai', { init, raw: 0 }), p = h.page; const code = (await h.st()).code;

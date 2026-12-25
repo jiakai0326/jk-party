@@ -45,7 +45,7 @@ body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-
 html.kb .gl-nav{display:none}
 
 /* 大厅的广场 */
-.sh-hero{position:relative;height:clamp(292px,43svh,364px);overflow:hidden}
+.sh-hero{position:relative;height:clamp(324px,43svh,364px);overflow:hidden}
 .sh-hero.mid{height:clamp(240px,34svh,290px)}
 .sh-hero.tall{height:clamp(270px,48svh,420px)}
 .sh-sc{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}

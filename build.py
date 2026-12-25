@@ -20,6 +20,7 @@ extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
 extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
+extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
 css+=open('src/news.css',encoding='utf8').read()
 css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
 css+=open('src/shell.css',encoding='utf8').read()  # 外壳

@@ -3,7 +3,7 @@
   // 别人做的东西（ONLINE 谁在线、AUTH 登入、COVER 封面、CHAL 挑战）有真的就用真的，没有就用下面很小的替身。不可以出现假的人、假的数字。
   let shT = 'hall', shErr = '', shSeq = 0, shCat = '', shQ = '', shFind = false, shMore = false, shOrder = [];
   const shGet = (f, d) => { try { return f() || d; } catch { return d; } };
-  const shOnl = () => shGet(() => ONLINE, null) || window.ONLINE || SH_ONL, shAuth = () => shGet(() => AUTH, null) || window.AUTH || null, shCovr = () => shGet(() => COVER, null) || window.COVER || null, shChal = () => shGet(() => CHAL, null) || window.CHAL || null;
+  const shOnl = () => (window.__jkTest && window.__onl) || shGet(() => ONLINE, null) || window.ONLINE || SH_ONL, shAuth = () => shGet(() => AUTH, null) || window.AUTH || null, shCovr = () => shGet(() => COVER, null) || window.COVER || null, shChal = () => shGet(() => CHAL, null) || window.CHAL || null;
   const SH_ONL = { list: () => [], set() {}, on() {} }; // 替身：不知道别人在不在，就只显示自己
   const shAlive = () => !code && !!document.querySelector('.sh');
   const shIc = { hall: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', games: '<path d="M7 8h10a5 5 0 015 5c0 4-1 6-3 6s-3-3-5-3h-4c-2 0-3 3-5 3s-3-2-3-6a5 5 0 015-5z"/>', chal: '<path d="M13 2L5 13h5l-1 9 9-12h-6z"/>', me: '<path d="M12 12a4.500 4.500 0 100-9 4.500 4.500 0 000 9zm-9 9c0-5 4-7 9-7s9 2 9 7z"/>', find: '<path d="M10.500 3a7.500 7.500 0 015.900 12.100l4.700 4.700-1.800 1.800-4.700-4.700A7.500 7.500 0 1110.500 3zm0 2.600a4.900 4.900 0 100 9.800 4.900 4.900 0 000-9.800z"/>', go: '<path d="M9 5l7 7-7 7-1.800-1.800L12.400 12 7.200 6.800z"/>' };
@@ -77,7 +77,7 @@
   }
   const shDo = u => (u.at === 'game' ? '玩' + ((GAMES[u.game] || {}).name || '游戏') : u.at === 'chal' ? '在做挑战' : u.at === 'room' || u.room ? '在房间' : '');
   // 站的位置：[左右 %, 离广场底几像素, 身高]。人少站中间，人多两边错开；最多 6 个人 + 我，其他缩成「还有 N 人」
-  const SH_AT = { a: [7.5, 58, 84], b: [20, 134, 76], c: [34, 58, 84], d: [66, 58, 84], e: [80, 134, 76], f: [92.5, 58, 84], c1: [30, 66, 94], d1: [70, 66, 94] }, SH_SET = ['', 'd1', 'c1 d1', 'c d e', 'c d e b', 'c d e b f', 'c d e b f a'];
+  const SH_AT = { a: [7.5, 66, 82], b: [20, 136, 74], c: [34, 62, 84], d: [66, 62, 84], e: [80, 136, 74], f: [92.5, 66, 82], c1: [30, 66, 94], d1: [70, 66, 94] }, SH_SET = ['', 'd1', 'c1 d1', 'c d e', 'c d e b', 'c d e b f', 'c d e b f a'];
   function shRooms(L) { // 开着的房间：只从真的在线的人算出来
     const R = {}; for (const u of L) if (u.room) { // 有房间码 = 房主开放了（私人房间不会送房间码）
       const r = R[u.room] || (R[u.room] = { code: u.room, us: [], game: '', n: 0, need: 0, at: '', host: null }); if (u.host) r.host = u; r.us.push(u); r.game = u.game || r.game; r.n = Math.max(r.n, +u.n || 0, r.us.length); r.need = Math.max(r.need, +u.need || 0); if (u.at === 'game') r.at = 'game'; }
@@ -162,7 +162,7 @@
   function shNew() {
     const top = shFeat().filter(k => shKeys().includes(k)).slice(0, 9);
     return `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">开房间</h1></header>${shErrH()}
-      <div class="gl sh-nw"><b>先开空房</b><p class="gl-mu">进去再选游戏，边等朋友边选。</p><button class="gl-btn" id="host">开房间</button>${OFF ? '' : `<button class="sh-sw" id="shPub" role="switch" aria-checked="${shOpenOK()}"><span><b>大厅的人可以直接进来</b><small>关掉：要有房间码或链接才进得来</small></span><i></i></button>`}</div>
+      <div class="gl sh-nw"><b>先开空房</b><p class="gl-mu">进去再选游戏，边等朋友边选。</p><button class="gl-btn" id="host">开房间</button>${OFF ? '' : `<button class="sh-sw" id="shPub" role="switch" aria-checked="${!shOpenOK()}"><span><b>只有有房间码的人能进</b><small>关掉：大厅的人看得到，可以直接进来</small></span><i></i></button>`}</div>
       ${OFF ? '' : `<div class="gl sh-nw"><b>朋友给了房间码？</b><div class="sh-cd"><input id="code" class="sh-in" maxlength="4" placeholder="4 个英文字母" autocapitalize="characters" autocomplete="off" aria-label="房间码"><button class="gl-btn" id="join">进去</button></div></div>`}
       ${shH('选一个马上开', '<button data-go="games">全部游戏</button>')}<div class="sh-g3">${top.map(k => shCard(k)).join('')}</div></div>`;
   }
@@ -222,7 +222,7 @@
     if (room) shLinkWho(room);
     if (shT === 'games' || shT === 'new') shBindGames(app);
     on('shFindB', () => { const f = $('#shFind'); shFind = f.hidden; f.hidden = !shFind; if (shFind) f.focus(); else if (shQ) { shQ = f.value = ''; shPaintGames(); } }); { const f = $('#shFind'); let t = 0; if (f) f.oninput = () => { clearTimeout(t); t = setTimeout(() => { shQ = f.value; shPaintGames(); }, 120); }; }
-    on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', shOpenOK()); sfx.tap(); });
+    on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', !shOpenOK()); sfx.tap(); });
     { const b = $('#chalBox'), s = $('#soonCv'); if (b) { try { shChal().mount(b); } catch (e) { console.error(e); b.innerHTML = '<p class="err">挑战载不到，等一下再试。</p>'; } } if (s) shFig('soon', s, chxVar(me.ch, me.cv), 1); }
     if (!room && shT === 'me') {
       const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; e.innerHTML = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});

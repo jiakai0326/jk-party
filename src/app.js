@@ -9030,6 +9030,7 @@
   let typingWait = false;
   document.addEventListener('focusout', () => setTimeout(() => { if (typingWait) render(); }, 60));
   function render(force) {
+    if (S) olSync(); // 🟢 谁在线：换房间 / 开始 / 结束都会到这里（online.js）
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
