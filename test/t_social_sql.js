@@ -64,6 +64,9 @@ const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
   for (const s of ['select pid from public.pp_people', 'select * from public.pp_people', "update public.pp_people set name = 'x'", 'select * from public.pp_old']) say('still locked: ' + s.slice(0, 40), /permission denied/.test((await q(2, s)).err || ''));
   // 先从挑战登记名字、后来才接成绩的人
   say('named by the challenge first: fine', (await fn(7, 'ch_name', { p_name: '阿七' })).d === '阿七'); r = await fn(7, 'pp_start', { p_name: '阿七', p_pid: 'gggg7777' }); say('... then his phone number is linked as usual', r.d && r.d.pid === 'gggg7777', r);
+  // 退回：全部拿掉，旧的一样都没少；还可以再跑一次
+  const undo = rd('social_undo.sql').replace(/\r/g, ''), left = async () => (await pg.query("select (select count(*) from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = 'public' and c.relname ~ '^(pp|ch)_')::int + (select count(*) from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname ~ '^(pp|ch)_')::int n")).rows[0].n, r1 = await raw(), had = await left();
+  await pg.exec(undo); say('undo: up to date, everything new is gone', undo === require('./mk_social_all').undo() && had > 40 && (await left()) === 0, [had, await left()]); say('undo: old functions, rights and results are as before', before === await snap() && r1 === await raw()); await pg.exec(draft); say('undo: can be installed again', (await left()) === had);
   };
   await run(rd('social_sql_draft.sql')); tag = '[all] '; const all = rd('social_all.sql'); say('docs/social_all.sql is up to date (node test/mk_social_all.js)', all.replace(/\r/g, '') === require('./mk_social_all')()); await run(all);
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

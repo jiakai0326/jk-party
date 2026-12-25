@@ -18,6 +18,8 @@ const HEAD = `-- 🎉 朋友局：登入 + 挑战，一份跑完（2026-12-25）
 --   • 现在的房间、成绩、排行、旧户口、超级密码：一行都不改，一个都不删。
 --   • 现在的 app：跑完照样玩，看不出不同。要等 AI 打开开关，新功能才出现。
 --
+-- 不要了怎样退回：先叫 AI 关开关（资料留着）。真的要拿干净才跑 social_undo.sql。
+--
 -- 谁看得到、谁改得到：
 --   • 手机不能直接写这些表，只能叫下面写好的函数，而且只能改自己的。
 --   • 放多少钱、谁给谁，只有参加那个挑战的人看得到。
@@ -34,4 +36,19 @@ module.exports = () => {
   c = sub(c, 'grant select on public.pp_people, public.ch_challenges,', 'grant select (id, name, ch, cv) on public.pp_people to authenticated;   -- 一起挑战的人看得到彼此的名字和人物，别的栏位看不到\ngrant select on public.ch_challenges,');
   return `${HEAD}\nbegin;\n\n-- ═════════════ 第一部分：账号 ═════════════\n\n${a}\n\n-- ═════════════ 第二部分：挑战 ═════════════\n\n${c}\n\ncommit;\n`;
 };
-if (require.main === module) { fs.writeFileSync(path.join(D, 'social_all.sql'), module.exports()); console.log('docs/social_all.sql ok'); }
+// 退回：点名拿掉 social_all.sql 加的每一样，别的都不碰
+module.exports.undo = () => { const s = module.exports(), of = re => [...s.matchAll(re)].map(m => m[1]), T = of(/^create table public\.(\w+)/gm).reverse(), F = of(/^create function public\.(\w+)/gm);
+  return `-- ↩️ 退回 social_all.sql：把它加的东西全部拿掉，数据库变回跑之前的样子。只在 jk-party 跑。
+--
+-- 平常不用跑这份。要停新功能，叫 AI 关掉开关就好，资料会留着。
+-- ⚠️ 跑了就找不回来：大家在新账号里写的名字、接旧成绩的记录、全部挑战（谁做了多少、谁给谁多少）都会没有。
+-- 不会动：旧的成绩、排行、旧户口、房间。登入的 email 名单在 Supabase 的 Authentication 里，也不会动。
+-- 先叫 AI 关开关、上线了，才跑这份。
+-- 不要改这一份：node test/mk_social_all.js 拼出来的。
+
+begin;
+${T.map(t => `drop table if exists public.${t} cascade;`).join('\n')}
+${F.map(f => `drop function if exists public.${f};`).join('\n')}
+commit;
+`; };
+if (require.main === module) { fs.writeFileSync(path.join(D, 'social_all.sql'), module.exports()); fs.writeFileSync(path.join(D, 'social_undo.sql'), module.exports.undo()); console.log('docs/social_all.sql, social_undo.sql ok'); }
