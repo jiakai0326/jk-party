@@ -28,7 +28,7 @@
   async function auSess() { try { const { data } = await auClient().auth.getSession(); return (data && data.session) || null; } catch { return null; } }
   // 真的登出了（自己按、别的分页按、服务器说这个登入作废了）。没网络不会到这里：钥匙还在手机，就当还登入着
   function auGone() {
-    if (auKept() || !auMe()) return; auClear(); if (code) { fx.toast('登入过期了，这局玩完再登入一次'); return; } if (auOn()) AUTH.need(() => home());
+    if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); /* me.id 先不动：换了这局就认不出他 */ fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (auOn()) AUTH.need(() => home());
   }
   function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; }
   function auApply(id, email, p) { // p = 服务器的 pp_view
