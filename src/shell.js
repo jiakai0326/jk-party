@@ -44,7 +44,7 @@
 
   // ── 小零件 ──
   const shWho = u => chxVar(u.ch || u.id, u.cv), shAv = (u, c = '') => `<span class="cxi sh-av ${c} ${chxCls(shWho(u))}"></span>`, shMe = () => ({ id: me.id, name: me.name, ch: me.ch, cv: me.cv });
-  const shLet = n => `<span class="sh-av let">${esc([...String(n || '?')][0] || '?')}</span>`;
+  const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
   const shPpl = g => (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`);
   const shCov = (k, big) => { const g = GAMES[k], c = shCovr(), u = c && c.url ? shGet(() => c.url(k), '') : ''; return `<span class="sh-cov${big ? ' big' : ''}" style="--gc:${g ? g.color : 'var(--g-pr)'}"><i>${g ? g.icon : '🏠'}</i>${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`; };
   const SH_TOP = ['hook', 'kart', 'hide', 'street', 'snipe', 'pool8'], shFeat = () => [...new Set([...SH_TOP, ...featList()])]; // 大家爱玩：Jia Kai 最爱的固定在最前面，后面才是精选名单
@@ -125,7 +125,7 @@
   function shPerson(id) { // 点一个人：在线的（大厅、名单）或不在线的（排行、朋友今天）。成绩那一块在 data.js
     const on = shPeople().find(x => String(x.id) === id), q = on ? null : dpList().find(p => p.id === id), u = on || (q && { id, name: q.name }); if (!u) return;
     const can = !!u.room, g = GAMES[u.game], who = on || dpFaceU(id, u.name), d = !on ? `现在不在线${dpAgo(q.last) ? `，${dpAgo(q.last)}玩过` : ''}` : u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
-    shSheet(`<div class="sh-gd"><div class="dp-hd">${who ? '<canvas id="shPcv"></canvas>' : shLet(u.name)}<div><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div></div><div id="dpPc" data-id="${esc(id)}"></div></div><div class="sh-ft">${!on ? '<button class="gl-btn" id="pcInv">发链接叫他来</button>' : `${can ? '<button class="gl-btn" id="pcGo">去他的房间</button>' : ''}<button class="gl-btn ${can ? 'soft' : ''}" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他关了「可以被叫」' : '叫他来'}</button><p class="gl-mu cen" id="pcNote">${u.nc ? '把房间的链接发给他就可以' : `${!can && (u.at === 'room' || u.at === 'game') ? '他在私人房间，要房间码才进得去。' : ''}他的 app 要开着才收得到，没开着就发链接给他`}</p>`}</div>`, 'gd dp-pf');
+    shSheet(`<div class="sh-gd"><div class="dp-hd">${who ? '<canvas id="shPcv"></canvas>' : shLet(u.name)}<div><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div></div><div id="dpPc" data-id="${esc(id)}"></div></div><div class="sh-ft">${!on ? '<button class="gl-btn" id="pcInv">发链接叫他来</button>' : `${can ? '<button class="gl-btn" id="pcGo">去他的房间</button>' : ''}<button class="gl-btn ${can ? 'soft' : ''}" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他关了「可以被叫」' : '叫他来'}</button><p class="gl-mu cen" id="pcNote">${u.nc ? '把房间的链接发给他就可以' : `${!can && (u.at === 'room' || u.at === 'game') ? '他在私人房间，要房间码才进得去。' : ''}${code && code !== HALL ? '' : '会先开一个房间。'}他的 app 要开着才收得到，没开着就发链接给他`}</p>`}</div>`, 'gd dp-pf');
     if (who) try { shPaint({ cv: $('#shPcv'), who: shWho(who) }, 'wave', 0.3); } catch {}
     dpCard(id); const iv = $('#pcInv'); if (iv) return void (iv.onclick = () => { sfx.tap(); shInvite(); });
     const go = $('#pcGo'); if (go) go.onclick = () => shNeed(() => { shShut(); joinRoom(u.room); });
