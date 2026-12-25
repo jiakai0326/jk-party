@@ -124,14 +124,14 @@ const id = c => c.ev(() => window.__party.me.id);
     memo: { set: 'g.cell = [0, 1, 2, 3]; g.seer = [A, H, B, A]; g.need = 4; g.st0 = Date.now() - 500; g.tl = 300;',
       gone: [['the cells only he saw are opened', 'g.open.includes(0) && g.open.includes(3) && g.got === 2 && g.lives === g.L']],
       play: ['the two who are here finish the level', 'const i = g.cell.findIndex((c, k) => !g.open.includes(c) && g.seer[k] !== me); if (g.ph === "run" && i >= 0) send("memo", g.cell[i]);', 'g.ph === "clear"'] },
-    diff: { set: 'g.ids = [H, A]; g.humans = [H, A]; g.tl = 300;', gone: [['one person left cannot compare: the cell lights up early', '!!document.querySelector(".df-grid .glow")', 5000]] },
+    diff: { set: 'g.ids = [H, A]; g.humans = [H, A]; g.tl = 300;', mid: async () => { await h.ev(() => window.__party.save(st => { st.g.rn = (st.g.rn || 0) + 1; })); await sleep(600); }, /* 不在之后才开始算：以前要 16 秒才提示 */ gone: [['one person left cannot compare: the cell lights up early', '!!document.querySelector(".df-grid .glow")', 9000]] },
     herd: { set: 'g.tl = 300;', gone: [['his dog is off the field (it would stand in the way)', 'P.x("co").h && !P.x("co").h.d[A] && !!P.x("co").h.d[B]', 3000]], back: [['his dog is on the field again', '!!P.x("co").h.d[A]', 3000]] },
   };
   for (const k of Object.keys(two)) {
     if (!want(k)) continue; const c = two[k]; console.log(`── ${k} ──`);
     await go(k, c.set); if (!(await ready(k))) { say(k + ': starts on all phones', false); continue; } if (c.pre) await c.pre();
     if (c.blip) { await lock(true); await sleep(3000); await lock(false); await sleep(2500); say(k + ': phone off for 3 s, he keeps his role', await G(h, c.blip)); }
-    await lock(true); const t0 = Date.now(); say(k + ': host notices his screen is off', await offA(), ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+    await lock(true); const t0 = Date.now(); say(k + ': host notices his screen is off', await offA(), ((Date.now() - t0) / 1000).toFixed(1) + ' s'); if (c.mid) await c.mid();
     for (const [t, f, ms] of c.gone || []) say(`${k}: ${t}`, !!(await until(() => G(h, f), ms || 1500)), JSON.stringify(await G(h, '({ lives: g.lives, got: g.got, ph: g.ph })')));
     if (c.play) say(`${k}: ${c.play[0]}`, !!(await drive(c.play[1], c.play[2])), JSON.stringify(await G(h, '({ lives: g.lives, got: g.got, ph: g.ph })')));
     await lock(false); say(k + ': he comes back', !!(await onA())); for (const [t, f, ms] of c.back || []) say(`${k}: ${t}`, !!(await until(() => G(h, f), ms || 1500)));
