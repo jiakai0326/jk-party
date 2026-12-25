@@ -33,7 +33,7 @@
     clock: { n: '老爷钟', e: '🕰️', z: 1, w: 0.58, h: 1.93, d: 0.34, v: 2 }, books: { n: '一叠书', e: '📚', z: 0, w: 0.42, h: 0.37, d: 0.33, v: 2 }, statue: { n: '石像', e: '🗿', z: 1, w: 0.6, h: 1.59, d: 0.6, v: 1 }, guitar: { n: '吉他', e: '🎸', z: 0, w: 0.38, h: 1.05, d: 0.3, v: 2 }, cattree: { n: '猫爬架', e: '🐱', z: 2, w: 0.84, h: 1.75, d: 0.84, v: 1 }, pot: { n: '汤锅', e: '🍲', z: 0, w: 0.36, h: 0.34, d: 0.36, v: 2 },
     radio: { n: '收音机', e: '📻', z: 0, w: 0.44, h: 0.42, d: 0.22, v: 1 }, fishbowl: { n: '金鱼缸', e: '🐟', z: 0, w: 0.46, h: 0.4, d: 0.45, v: 1 }, balloonstand: { n: '气球架', e: '🎈', z: 1, w: 0.5, h: 2.32, d: 0.5, v: 1 }, sink: { n: '洗碗槽', e: '🚰', z: 2, w: 1, h: 1.2, d: 0.67, v: 1 }, piano: { n: '钢琴', e: '🎹', z: 2, w: 1.5, h: 1.21, d: 0.64, v: 1, no: 1 }, tableround: { n: '圆桌', e: '🟤', z: 2, w: 1.2, h: 0.76, d: 1.2, v: 1, no: 1 },
     // 吉隆坡 KLCC
-    redchair: { n: '塑料椅', e: '🪑', z: 1, w: 0.52, h: 0.86, d: 0.54, v: 3 }, durianbasket: { n: '一篮榴莲', e: '🧺', z: 1, w: 0.74, h: 0.74, d: 0.74, v: 2 }, bollard: { n: '路墩', e: '💡', z: 0, w: 0.34, h: 0.92, d: 0.34, v: 2 }, streetsign: { n: '路牌', e: '🪧', z: 1, w: 1.24, h: 1.22, d: 0.2, v: 3 },
+    redchair: { n: '塑料椅', e: '🪑', z: 1, w: 0.52, h: 0.86, d: 0.54, v: 3 }, durianbasket: { n: '一篮榴莲', e: '🧺', z: 1, w: 0.74, h: 0.79, d: 0.74, v: 2 }, bollard: { n: '路墩', e: '💡', z: 0, w: 0.34, h: 0.92, d: 0.34, v: 2 }, streetsign: { n: '路牌', e: '🪧', z: 1, w: 1.24, h: 1.22, d: 0.2, v: 3 },
     planterbox: { n: '长花槽', e: '🌺', z: 1, w: 1.32, h: 0.92, d: 0.54, v: 2 }, flagstand: { n: '国旗', e: '🇲🇾', z: 0, w: 0.4, h: 1.78, d: 0.4, v: 1 }, bush: { n: '草丛', e: '🌳', z: 1, w: 1.5, h: 0.91, d: 1.2, v: 2, o: v => (v ? { v: 'flower' } : {}) }, mailbox: { n: '信箱', e: '📮', z: 0, w: 0.35, h: 1.17, d: 0.48, v: 1, o: () => ({ color: 0xe4402f }) }, hydrant: { n: '消防栓', e: '🧯', z: 0, w: 0.48, h: 0.83, d: 0.44, v: 1 },
     car: { n: '德士', e: '🚕', z: 2, w: 2.03, h: 1.46, d: 3.82, v: 1, no: 1, o: () => ({ v: 0 }) },
   };
@@ -278,7 +278,7 @@
     if (gone.size) { const G = new Set([...gone].map(p => p.c)); M.col = M.col.filter(c => !G.has(c)); M.props = M.props.filter(p => !gone.has(p)); M.props.forEach((p, i) => { p.i = i; if (p.c) p.c.i = i; }); }
   }
   const HID_KL_TH = { n: '吉隆坡傍晚', sky: ['#1f2a6e', '#6a4fa6', '#f28f8a', '#ffc98a'], fog: ['#7a5a98', 30, 150], sun: { c: '#ffd2a8', i: 1.35, d: [-0.55, 0.72, 0.42], disc: 1 }, hemi: ['#b4a8ff', '#e08a92', 1.5], rim: '#ffc0a0', rimK: 0.45, stars: 1, cloud: ['#f0a0a0', '#5a4290', 0.8], ncloud: 7,
-    far: [['city', '#8a62a4', 17, 1], ['city', '#6b4a90', 11, 2], ['city', '#4c3878', 6.5, 3]], ground: { k: 'asphalt', a: '#6d6494', b: '#5c5484', c: '#7a70a0', edge: '#453e6c' }, path: { a: '#8d83a8', b: '#756b93', c: '#a79dc0', e: '#4a4469' }, glow: 1.1, lamps: 1 };
+    far: [['city', '#8a62a4', 17, 1], ['city', '#6b4a90', 11, 2], ['city', '#4c3878', 6.5, 3]], ground: { k: 'asphalt', a: '#6d6494', b: '#5c5484', c: '#7a70a0', edge: '#453e6c' }, path: { a: '#8d83a8', b: '#756b93', c: '#a79dc0', e: '#4a4469' }, glow: 1, lamps: 0.45 };
   function hidKlPaint(c, U, V, px) { // 整片地：花岗岩广场、湖（有双塔的倒影）、草地、红跑道、八角星、嘛嘛档的瓷砖、马路和德士格、双塔的影子
     const R = myRnd(11), box = (q, x, z, w, d) => { c.fillStyle = q; c.fillRect(U(x), V(z), w * px, d * px); }, el = (x, z, a, b) => { c.beginPath(); c.ellipse(U(x), V(z), a * px, b * px, 0, 0, 7); }, line = (q, w, P) => { c.strokeStyle = q; c.lineWidth = w * px; c.beginPath(); P.forEach(([x, z], i) => (i ? c.lineTo(U(x), V(z)) : c.moveTo(U(x), V(z)))); c.stroke(); }, [fx, fz] = HID_KL.fount;
     const tiles = (x0, z0, x1, z1, s, A) => { for (let z = z0, j = 0; z < z1 - 0.01; z += s, j++) for (let x = x0, i = 0; x < x1 - 0.01; x += s, i++) box(A[(i + j) % 2 + (R() < 0.12 ? 2 : 0)], x, z, Math.min(s, x1 - x) + 0.02, Math.min(s, z1 - z) + 0.02); }; c.lineCap = 'butt'; c.lineJoin = 'miter';
@@ -322,7 +322,7 @@
     O('W', -19.2, 4.1, Q); MYP.mamak(b); bld('W', -27, 3, Q, 14, 10, 5, 0xd8b8e8); bld('W', -24, -8, Q, 8, 7, 5, 0xb0c4f4); for (const z of [-8.4, -4.6, -1.4]) palm('W', -17.4 - (z < -4 ? 0 : 1), z, 0.9);
     O('E', 16.4, 3.4, -Q, 1.15); MYP.Hlrt(b); bld('E', 24, -5, -Q, 9, 12, 5, 0xc4b4f0); bld('E', 24, 6, -Q, 10, 8, 5, 0xf0c8b8); for (const z of [-7.5, -3, 6.8]) palm('E', 17.6, z, 0.9); for (const z of [-5, 0]) { O('E', 16.1, z, Q); MYP.hedge(b, 3.4); }
     [[-19, 9, 12], [-9.5, 8, 9], [0, 9, 13], [10, 8, 8], [19.5, 9, 11]].forEach(([x, w, h], i) => bld('S', x, 20, Math.PI, w, h, 5, [0xb4c0f6, 0xf2c6b6, 0xc6b6f0, 0xf4d6a8, 0xb0d0ea][i])); for (const x of [-15, -8.5, -2, 4.5, 11]) palm('S', x, 12.8, 0.9); for (const x of [-11.6, -4.9, 1.8, 8.4]) { O('S', x, 12.3); MYP.hedge(b, 3.6); }
-    const ms = b.done(o => o.k, mat); r.cg.push(mat, mat.map); for (const m of ms) { const g = m.geometry; r.cg.push(g); g.computeBoundingBox(); m.name = 'wk'; /* 挡住镜头时跟别的东西一起切 */ m.frustumCulled = false; sc.add(m); const bx = g.boundingBox.clone(); if (m.k === 'J') { bx.max.y += 0.8; r.jet = m; } hidUnit(bx, [m]); }
+    const ms = b.done(o => o.k, mat); r.cg.push(mat, mat.map); for (const m of ms) { const g = m.geometry; r.cg.push(g); g.computeBoundingBox(); m.name = 'wkct'; /* 挡住镜头时跟别的东西一起切；不能叫 'wk'，换画质时会被换掉材质变成全黑 */ m.frustumCulled = false; sc.add(m); const bx = g.boundingBox.clone(); if (m.k === 'J') { bx.max.y += 0.8; r.jet = m; } hidUnit(bx, [m]); }
   }
 
   // ───── 身体 ─────
