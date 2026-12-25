@@ -292,12 +292,12 @@
       co.lk = ph.k; co.lf = ph.f; },
     jump() { const now = performance.now(); if (co.jt && now - co.jt < 560) return; co.jt = now; sfx.tap(); fx.vib(15); bcast({ t: 'rj', id: me.id }); },
     msg(m) { if (m.t === 'rp' && role !== 'host') co.rx = { ...m, at: performance.now() }; if (m.t === 'rj') (co.oj = co.oj || {})[m.id] = performance.now(); if (m.t === 'rm' && role === 'host') { const now = performance.now(); co.trips = co.trips || {}; if (now - (co.trips[m.id] || 0) > 1200) { co.trips[m.id] = now; n4Hurt('rope'); } } },
-    frame(g) { const x = coCanvas('n4Cv', 360, 380); if (!x) return; const now = performance.now(), ph = this.phase(g) || { k: 0, f: 0.56 }; x.fillStyle = '#263a5e'; x.fillRect(0, 0, 360, 380); x.fillStyle = '#3d6b3a'; x.fillRect(0, 300, 360, 80);
+    frame(g) { const x = coCanvas('n4Cv', 360, 380); if (!x) return; const now = performance.now(), ph = this.phase(g) || { k: 0, f: 0.56 }; lk3RopeBg(x);
       const ang = ph.f * Math.PI * 2, ry = 170 - Math.cos(ang) * 132, front = Math.sin(ang) > 0, rope = () => { x.strokeStyle = front ? '#f5d90a' : '#a8901c'; x.lineWidth = front ? 6 : 4; x.beginPath(); x.moveTo(14, 170); x.quadraticCurveTo(180, ry * 2 - 170, 346, 170); x.stroke(); };
       if (!front) rope(); const n = g.ids.length, gap = Math.min(54, 300 / n);
       g.ids.forEach((id, i) => { const jt = id === me.id ? co.jt : isBot(id) ? (ph.f > 0.3 && ph.f < 0.62 ? now - 200 : 0) : (co.oj || {})[id], t = jt ? (now - jt) / 520 : 9, up = t < 1 ? Math.sin(t * Math.PI) * 62 : 0, px = 180 + (i - (n - 1) / 2) * gap, py = 298 - up, trip = id === me.id && co.trip && now - co.trip < 700;
-        x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(px, 302, 16 - up / 8, 5, 0, 0, 7); x.fill(); x.fillStyle = pcolor(id); x.beginPath(); x.arc(px, py - 20, 19, 0, 7); x.fill(); if (id === me.id) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); } coEmo(x, trip ? '😵' : pchar(id) || pname(id).slice(0, 1), px, py - 19, 22); });
-      if (front) rope(); coEmo(x, '🧍', 10, 180, 30); coEmo(x, '🧍', 350, 180, 30);
+        lk3Jumper(x, id, px, up, trip, id === me.id, now, t, gap, ph.f); });
+      if (front) rope(); lk3Turners(x, ang, now);
       const mid = $('#coMid'); if (mid) mid.textContent = `${Math.min(ph.k, g.need)}/${g.need} 圈`; n4Count(x, g, 360, 380); },
     reset() { co.lk = null; co.jt = 0; co.oj = {}; }, mid: g => `0/${g.need} 圈`, hint: () => '绳子到脚下的时候要在空中', next: s => `下一关：${8 + s * 4} 圈，绳子更快${s >= 3 ? '，忽快忽慢' : ''}`,
     body: (V, g, you) => `<canvas id="n4Cv" class="co-cv n4 rp"></canvas>${g.ids.includes(you) ? `<button class="bo-pad nohold rp-j" id="rpJ">⬆<b>跳！</b><small>点这里，或者把手机往上甩</small></button>` : ''}`,

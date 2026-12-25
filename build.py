@@ -17,6 +17,7 @@ import os
 for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/snd.js',encoding='utf8').read(); css+=open('src/snd.css',encoding='utf8').read()  # 🔈 没有声音的小牌子和修理卡
+extra+='\n'+open('src/look_3.js',encoding='utf8').read()  # look_3：跑道、木头人、龙舟、跳绳、赶羊的画面
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面

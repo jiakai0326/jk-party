@@ -7442,7 +7442,7 @@
       if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
     },
     draw(ctx, s, env) {
-      ctx.fillStyle = '#2f7d3a'; ctx.fillRect(0, 0, 360, 560); azTrack(ctx, env, s.m, s.trip ? '😵' : '🏃');
+      lk3Track(ctx, env, s.m, { st: s.trip ? 'trip' : s.v > 0.6 ? 'run' : 'idle', k: 0.4 - s.trip, v: s.v });
       const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
       [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#ffe08a' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
       azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
@@ -7465,9 +7465,8 @@
       if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
     },
     draw(ctx, s, env) {
-      const red = s.st === 'red', warn = s.st === 'warn'; ctx.fillStyle = red ? '#5a1616' : '#24563a'; ctx.fillRect(0, 0, 360, 560);
-      azTrack(ctx, env, s.m, s.frz ? '😱' : s.run ? '🏃' : '🧍');
-      azE(ctx, red ? '👀' : warn ? '🫣' : '🙈', 74, 62, 50, warn ? Math.sin(env.now / 30) * 0.2 : 0);
+      const red = s.st === 'red', warn = s.st === 'warn';
+      lk3Track(ctx, env, s.m, { red: 1, stop: red, st: s.frz ? 'caught' : s.run ? 'run' : 'idle', k: 1.1 - s.frz, v: 0 }); lk3Giant(ctx, s.st, env.now);
       const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
       azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
       ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
