@@ -285,29 +285,32 @@
   // 只在一格的循环里（GFX.in）这样做；测试 / 做图片那种「叫一次就要画好」的照旧。
   const GFX_TX = ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'gradientMap', 'specularMap', 'roughnessMap', 'aoMap'];
   function gfxWarm(r) {
-    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, mats = null, tx = null, fl = null, ask = 0, reps = null;
+    const seen = new WeakMap(), hold = []; let st = 0, t0 = 0, end = 0, mats = null, tx = null, fl = null, ask = 0, reps = null;
     const list = o => (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []), kind = o => 1 | (o.isInstancedMesh ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.instanceColor ? 8 : 0);
     const sig = o => { const g = o.geometry, a = g && g.attributes, mo = g && g.morphAttributes; return kind(o) | (a ? (a.color ? (a.color.itemSize === 4 ? 48 : 16) : 0) | (a.tangent ? 64 : 0) | (a.uv ? 0 : 128) | (a.uv1 ? 256 : 0) | (a.uv2 ? 512 : 0) | (a.uv3 ? 1024 : 0) | (a.normal ? 0 : 2048) : 0) | (o.isPoints ? 4096 : 0) | (o.isLine ? 8192 : 0) | (o.isSprite ? 16384 : 0) | (mo && (mo.position || mo.normal || mo.color) ? 32768 * (1 + ((mo.position || mo.normal || mo.color).length & 31)) : 0); }; // 同一个材质配上不一样的模型（会动的、一次画很多个的、有顶点颜色的…）是不一样的画法
     const mark = o => { let n = 0; for (const m of list(o)) { const k = kind(o), b = seen.get(m) || 0; if ((b & k) !== k) { seen.set(m, b | k); n = 1; } } return n; };
     const gl = r.getContext(), par = !!gl.getExtension('KHR_parallel_shader_compile'), progs = m => { const q = r.properties.get(m); return q.programs ? [...q.programs.values()] : []; }, ready = ms => { for (const m of ms) for (const p of progs(m)) if (!p.isReady()) return false; return true; }; // 一个材质可以有几种画法（透明的双面 = 先画背面再画正面）
     const flag = () => { if (par || !gl.fenceSync) return null; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return f; }, past = f => { if (!f) return true; if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); return true; }; // 不能问「编译好没」的手机：放一面旗，显卡做到旗子那里 = 前面的都编译了
-    const up = () => { const t = performance.now(); while (tx.length) { const x = tx.pop(); try { if (x.isTexture) r.initTexture(x); else { x.getUniforms(); x.getAttributes(); } } catch {} if (performance.now() - t > 6) break; } return !tx.length; }; // 图片、画法的资料分几格做，一格最多 6 毫秒
+    const up = () => { while (tx.length) { const x = tx.pop(); try { if (x.isTexture) r.initTexture(x); else { x.getUniforms(); x.getAttributes(); } } catch {} if (performance.now() > end) break; } return !tx.length; }; // 图片、画法的资料分几格做
     const sky = b => { if (!b || !b.isTexture || b.isCubeTexture) return null; const T = THREE, q = T.ShaderLib.background, m = new T.ShaderMaterial({ name: 'BackgroundMaterial', uniforms: T.UniformsUtils.clone(q.uniforms), vertexShader: q.vertexShader, fragmentShader: q.fragmentShader, side: T.FrontSide, depthTest: false, depthWrite: false, fog: false }); m.map = b; return new T.Mesh(new T.PlaneGeometry(2, 2), m); }; // 背景是图片：three 自己画背景的那一种也先编译
     const hide = (sc, ca) => { sc.updateMatrixWorld(); if (!ca.parent) ca.updateMatrixWorld(); return true; }; // 不画，但位置照算（上面那层字要用）
     let pm = null; const B30 = 1 << 30; // 第一次真的画：每样东西都要把模型放进显卡、接好画法，全部挤在一格会卡。先一小批一小批画在角落的 1 个点上（看不到），都放好了才整张画出来
     const prime = (sc, ca) => { // true = 还没放完
       if (!pm) { pm = { o: [], li: [], i: 0, n: 10, v: new THREE.Vector4() }; sc.traverseVisible(o => { if (o.isLight) pm.li.push(o); else if (o.material && (o.geometry || o.isSprite)) pm.o.push(o); }); if (!pm.o.length) { pm = null; return false; } }
-      const P = pm, t = performance.now(), ch = P.o.slice(P.i, P.i + P.n).concat(P.li).filter(o => !(o.layers.mask & B30)), cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v);
-      for (const o of ch) o.layers.mask |= B30; ca.layers.mask = B30;
-      try { r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.jkRaw(sc, ca); } catch {} finally { r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm; for (const o of ch) o.layers.mask &= ~B30; }
-      P.i += P.n; const d = performance.now() - t; P.n = d < 5 ? Math.min(400, P.n * 2) : d > 11 ? Math.max(4, P.n >> 1) : P.n; // 一批大概 5～11 毫秒
+      const P = pm, cm = ca.layers.mask, s0 = r.getScissorTest(); r.getScissor(P.v); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); ca.layers.mask = B30;
+      do { // 一批一批，做到这一格的时间用完
+        const t = performance.now(), ch = P.o.slice(P.i, P.i + P.n).concat(P.li).filter(o => !(o.layers.mask & B30)); for (const o of ch) o.layers.mask |= B30;
+        try { r.jkRaw(sc, ca); } catch {} for (const o of ch) o.layers.mask &= ~B30;
+        P.i += P.n; const d = performance.now() - t; P.n = d < 6 ? Math.min(400, P.n * 2) : d > 12 ? Math.max(4, P.n >> 1) : P.n;
+      } while (P.i < P.o.length && performance.now() < end);
+      r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm;
       if (P.i < P.o.length) return true; for (const l of P.li) if (l.shadow) l.shadow.needsUpdate = true; r.shadowMap.needsUpdate = true; pm = null; return false; /* 影子图刚才只画了一小批：整张再算一次 */
     };
     const go = (sc, ca) => { // true = 这一格先不画
-      const now = performance.now(), F = GFX.fresh;
-      if (st === 0) { st = 1; t0 = now; F.length = 0; reps = []; mats = new Set(); tx = []; const sg = new Map(); sc.traverse(o => { mark(o); let nu = 0; for (const m of list(o)) { const k = sig(o); let q = sg.get(m); if (!q) sg.set(m, q = new Set()); if (!q.has(k)) { q.add(k); nu = 1; } } if (nu) reps.push(o); }); const bg = sky(sc.background); if (bg) reps.push(bg); return hide(sc, ca); } // 每种画法只拿一个代表去编译
-      if (st === 1 && reps) { const t = performance.now(); do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() - t < 11); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); return hide(sc, ca); } // 一格最多做 11 毫秒，分几格交给显卡（这时 3D 还没出来，只有上面那层字在动）
-      if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 3; mats = tx = null; }
+      const now = performance.now(), F = GFX.fresh; end = now + 20; // 3D 还没出来的时候，一格最多做 20 毫秒（只有上面那层字在动，看不出来；太小份反而拖更久才看到画面）
+      if (st === 0) { st = 1; t0 = now; F.length = 0; reps = []; mats = new Set(); tx = []; const sg = new Map(); sc.traverse(o => { mark(o); let nu = 0; for (const m of list(o)) { const k = sig(o); let q = sg.get(m); if (!q) sg.set(m, q = new Set()); if (!q.has(k)) { q.add(k); nu = 1; } } if (nu) reps.push(o); }); const bg = sky(sc.background); if (bg) reps.push(bg); } // 每种画法只拿一个代表去编译
+      if (st === 1 && reps) { do { const ch = reps.splice(0, 3); for (const m of r.compile({ traverse: f => ch.forEach(f), traverseVisible() {} }, ca, sc)) mats.add(m); } while (reps.length && performance.now() < end); if (reps.length) return hide(sc, ca); reps = null; const S = new Set(); for (const m of mats) for (const k of GFX_TX) { const x = m[k], g = x && x.image; if (x && x.version > 0 && g && g.complete !== false && !x.isRenderTargetTexture) S.add(x); } tx = [...S]; fl = flag(); GFX.hidT = [Math.round(performance.now() - t0)]; return hide(sc, ca); } // 分几格交给显卡
+      if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 3; mats = tx = null; GFX.hidT.push(Math.round(performance.now() - t0)); }
       if (st === 3) { if (now - t0 < 2500 && r.jkRaw && prime(sc, ca)) return hide(sc, ca); pm = null; st = 2; GFX.hid = Math.round(now - t0); } // GFX.hid = 这次从场景做好到第一张图隔了多久（量用的）
       if (F.length) {
         const nu = [], ks = []; for (const o of F.splice(0)) { let q = o; while (q.parent) q = q.parent; if (q === sc) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } }); } // 只管真的在这个场景里的（选角色的小窗有自己的 renderer）
