@@ -7,13 +7,14 @@
   const CH_ON = {
     chal: false,     // 挑战开不开放。数据库弄好（跑了 SQL、登入好了）才改 true
   };
+  if (auTry) CH_ON.chal = true; // 试用链接（auth.js）
   if (window.__chalOn) Object.assign(CH_ON, window.__chalOn); // 测试用
   const chAvail = () => CH_ON.chal && !OFF && !!sb;
   const CH_K = { push: { i: '💪', n: '俯卧撑', u: '下', go: '开镜头做' }, run: { i: '🏃', n: '跑步', u: '公里', go: '开始跑' } };
   let chU = null, chNm = '', chSeq = 0, chTm = 0, chIn = 'page', chBox = null; // chIn：'box' = 在外壳的格子里，'page' = 自己一整页（从链接打开）
   const chAu = () => (typeof AUTH !== 'undefined' && AUTH.on ? AUTH : CHA), chC = () => (chAu().client || CHA.client)();
   async function chSess() { const a = chAu(); try { if (a.ready) await a.ready(); chU = a.user(); } catch { chU = null; } return chU; }
-  const chNeed = (next, inv) => chAu().need(async () => { await chSess(); next(); }, { inv });
+  const chNeed = (next, inv) => { const box = chIn === 'box'; chAu().need(async () => { await chSess(); if (box && !(chBox && chBox.isConnected)) { ui.page = null; shT = 'chal'; return home(); } next(); }, { inv }); }; // AUTH 的登入是整页：登入好先回外壳的挑战页，它会自己画
   async function chApi(fn, a) { // 回 { data } 或 { err: 看得懂的一句, net: 是不是网络问题 }
     const { data, error } = await netRace(chC().rpc(fn, a || {})); if (!error) return { data };
     const m = String(error.message || ''); if (/要先登入|jwt|not authenticated/i.test(m)) { await chSess(); if (!chU) return { err: '要先登入', auth: 1 }; }
