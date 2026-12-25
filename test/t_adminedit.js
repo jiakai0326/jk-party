@@ -1,5 +1,5 @@
 // ✏️ 超级管理像 iPhone 那样编辑大厅排版（src/adminedit.js）：长按 / 按钮进编辑、✕ 移除、托盘放回来、拖着换位置、☆ 精选、👑 大卡、恢复默认、不是超级管理的人碰不到
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick: page2 } = require('./lib');
 const path = require('path');
 let fails = 0;
 const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
@@ -14,12 +14,12 @@ const glide = async (c, a, b, n = 10, ms = 25) => { for (let i = 1; i <= n; i++)
 const pick = async (c, k) => { if (!(await c.has(`[data-aeh="${k}"]`))) await tap(c, tile(k), 500); }; // 点一下游戏：下面出现它的按钮
 const tile = k => `#allTiles .gt[data-game="${k}"]`;
 const cfg = srv => Object.fromEntries(srv.db.party_config.map(r => [r.k, r.v]));
-const reload = async c => { await c.page.reload(); try { await c.page.waitForSelector('.lobby', { timeout: 12000 }); } catch (e) { console.log('RELOAD STUCK', c.name, await c.ev(() => document.body.innerText.slice(0, 300).replace(/\n/g, ' | '))); await c.shot('ae_stuck'); throw e; } await sleep(900); };
+const reload = async c => { await c.page.reload(); try { await c.page.waitForSelector('.lobby', { timeout: 12000 }); } catch (e) { console.log('RELOAD STUCK', c.name, await c.ev(() => document.body.innerText.slice(0, 300).replace(/\n/g, ' | '))); await c.shot('ae_stuck'); throw e; } await sleep(900); await page2(c); };
 
 (async () => {
   const srv = await boot({ lat: 40 });
   const h = await client('Jia Kai'); const code = (await h.st()).code;
-  const s = await client('shuaideman', { room: code, acct: true }), b = await client('小明', { room: code }); await sleep(1300);
+  const s = await client('shuaideman', { room: code, acct: true }), b = await client('小明', { room: code }); await sleep(1300); for (const c of [h, s, b]) await page2(c); // 编排在「换游戏」那一页
   const N = await s.ev(() => Object.keys(window.__party.GAMES).length);
 
   // ── 谁看得到 ──

@@ -2,7 +2,7 @@
 // 第一部分（不开浏览器）= test/t_movers_sim.js：每一关 1 / 2 / 4 / 6 / 8 个人都搬得完、隔着延迟也搬得完、房主走了、中途进来、规则、投票。
 // 第二部分（浏览器）：一个人（真的按按钮：摇杆、抓、放、按住丢、喊话、⋯ 重来 / 跳过）、按钮不挡 HUD（直 390×760、横 844×390、760×360）、
 //                    成绩卡、总成绩 + 今晚积分、3 部手机隔着延迟（一起抬、看到同一个东西在同一个地方、搬完）、房主走了、中途进来、✈️ 离线。
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick } = require('./lib');
 const { spawnSync } = require('child_process'), path = require('path'), quick = process.argv.includes('quick');
 const X = (c, f, a) => c.ev(f, a);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
@@ -84,7 +84,7 @@ const press = async (c, q, ms = 60) => { const [x, y] = await center(c, q); awai
 
   // ── ✈️ 离线 ──
   const o = await client('离线的人'); await X(o, () => window.__party.x('home')()); await sleep(400); const reqs = []; await o.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); reqs.push(q.url()); return r.abort(); });
-  await o.click('#offOn', 1500); await o.click('#offGo', 1500); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: in the list', tiles.includes('movers'));
+  await o.click('#offOn', 1500); await o.click('#offGo', 1500); await pick(o); const tiles = await X(o, () => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game)); say('offline: in the list', tiles.includes('movers'));
   g = await start(o, 4); say('offline: me + 2 computers', !!g && g.n === 3 && g.local === true); await auto(o, 8); g = await until(async () => { const q = await G(o); return q && q.ph === 'clear' ? q : null; }, 60000, 250); say('offline: a level clears', !!g && g.res[3].all === 1); say('offline: no network at all', reqs.length === 0, reqs.slice(0, 3).join(' '));
   const errors = await done([]); console.log('ERRORS', JSON.stringify(errors)); say('no page errors', !errors || !errors.length); console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed', e.stack); process.exit(1); });

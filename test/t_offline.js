@@ -1,5 +1,5 @@
 // ✈️ 离线模式（2026-12-16）：没网也能一个人对电脑玩。服务器在手机里面（src/offline.js），不碰网络。
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, pick } = require('./lib');
 const path = require('path');
 (async () => {
   await boot({ lat: 20 });
@@ -19,7 +19,7 @@ const path = require('path');
   say('offline room code starts with OF', /^OF[A-Z]{2}$/.test(st.code), st.code);
   say('two computer players added', st.players.filter(p => p.bot).length === 2, st.players.map(p => p.name).join(','));
   say('no invite button', !(await h.has('#invite')));
-  const tiles = await h.ev(() => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game));
+  await pick(h); const tiles = await h.ev(() => [...document.querySelectorAll('#allTiles .gt')].map(t => t.dataset.game));
   say('lobby only shows offline games', !tiles.some(k => ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap', 'wolf', 'spy', 'draw'].includes(k)) && tiles.length >= 30, tiles.length);
   await h.page.screenshot({ path: path.join(__dirname, '..', 'shots', 'off_lobby.png') });
   // 每个离线游戏都开一次：开得起来、没有错误
