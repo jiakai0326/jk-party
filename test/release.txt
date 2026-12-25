@@ -85,3 +85,7 @@ t_on:shell 120
 t_on:online 90
 t_contrast 60
 t_try 30
+t_hook_qa:full-team 130
+t_hook_qa:fit 60
+t_hook_qa:back 31
+t_hook_qa:names 25
