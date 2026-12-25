@@ -1,10 +1,10 @@
 // 假的 Supabase：内存表 + SSE 当 realtime。只给测试用。
 const http = require('http'), fs = require('fs'), path = require('path');
 module.exports = function start({ lat = 0, html }) {
-  const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set();
+  const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [];
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
   const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
-  const pres = topic => { const on = [...subs].filter(s => s.topic === topic && s.tracked); emit(topic, { t: 'presence', keys: [...new Set(on.map(s => s.key))], metas: Object.fromEntries(on.map(s => [s.key, s.meta || {}])) }); };
+  const pres = topic => { const on = [...subs].filter(s => s.topic === topic && s.tracked); emit(topic, { t: 'presence', keys: [...new Set(on.map(s => s.key))], metas: Object.fromEntries(on.map(s => [s.key, s.meta || {}])), ...(topic.startsWith('online') ? { all: on.reduce((o, s) => ((o[s.key] = o[s.key] || []).push(s.meta || {}), o), Object.create(null)) } : {}) }); };
   const change = (table, ev, nw, old) => { for (const s of subs) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify({ t: 'pg', table, ev, new: nw, old }) + '\n\n'); } catch {} }, lat + 30); };
   const match = (r, f) => f.every(([k, v]) => String(r[k]) === String(v));
   const rpc = (fn, a) => {
@@ -33,7 +33,7 @@ module.exports = function start({ lat = 0, html }) {
     if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
-      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; pres(s.topic); } return json({}); }
+      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
       if (u.pathname === '/db') {
@@ -46,5 +46,6 @@ module.exports = function start({ lat = 0, html }) {
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, tracks, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
+    drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
