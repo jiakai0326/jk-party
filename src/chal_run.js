@@ -26,6 +26,7 @@
       Q('.ch-km').textContent = (Math.floor(m / 10) / 100).toFixed(2); Q('#chTi').textContent = hms; Q('#chPa').textContent = pc && pc < 3600 ? `${Math.floor(pc / 60)}:${String(Math.floor(pc % 60)).padStart(2, '0')}` : '–';
       Q('#chTot').textContent = `${(Math.floor(a / 10) / 100).toFixed(2)} / ${chKm(o.goal)} 公里`; Q('.ch-bar i').style.width = Math.min(100, a / o.goal * 100) + '%'; Q('.ch-bar').classList.toggle('ok', a >= o.goal);
       const old = fixAt && Date.now() - fixAt > 12000, g = Q('.ch-gps'), good = !R.weak && !old; g.className = 'ch-gps ' + (good ? 'g' : fixAt ? 'w' : ''); g.textContent = good ? 'GPS 好' : fixAt ? 'GPS 弱' : '找 GPS…';
-      const e = Q('.ch-msg'), t = err || (R.fast ? '太快了，不像跑步。这段不算' : msg || (!good && fixAt ? 'GPS 弱，去空旷一点的地方' : '')); const dim = !t && s >= 3 && !!wake && !wake.ok(); /* 手机不给保持亮屏（例如旧 iPhone）：不讲的话 30 秒就锁屏，GPS 停了他还不知道 */ e.textContent = t || (dim ? '这台手机会自己锁屏：每半分钟碰一下屏幕，或去设定把「自动锁定」改成永不' : '屏幕要一直开着'); const ok = !!t && t === msg && !msgW; e.classList.toggle('wn', (!!t && !ok) || dim); e.classList.toggle('ok', ok);
+      const e = Q('.ch-msg'), t = err || (R.fast ? '太快了，不像跑步。这段不算' : msg || (R.cool ? '刚才像坐车。再跑一分钟，就会接着算' : '') || (!good && fixAt ? 'GPS 弱，去空旷一点的地方' : '')); const dim = !t && s >= 3 && !!wake && !wake.ok(); /* 手机不给保持亮屏（例如旧 iPhone）：不讲的话 30 秒就锁屏，GPS 停了他还不知道 */ e.textContent = t || (dim ? '这台手机会自己锁屏：每半分钟碰一下屏幕，或去设定把「自动锁定」改成永不' : '屏幕要一直开着'); const ok = !!t && t === msg && !msgW; e.classList.toggle('wn', (!!t && !ok) || dim); e.classList.toggle('ok', ok);
     }
+    return { finish };
   }
