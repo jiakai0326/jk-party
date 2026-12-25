@@ -1,0 +1,5 @@
+/* 🔈 没有声音的小牌子和卡片 */
+.snd-pill{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));z-index:9998;min-height:44px;max-width:70vw;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:22px;background:rgba(20,22,28,.9);color:#fff;font:700 14px/1.2 sans-serif}
+.snd-card{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10001;width:min(92vw,360px);max-height:80vh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#fff;color:#1b1f2a;box-shadow:0 12px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;font:500 15px/1.5 sans-serif}
+.snd-card b{font-size:17px}.snd-card p{margin:0}.snd-card small{font-size:13px;line-height:1.5;word-break:break-word;background:#eef0f5;border-radius:10px;padding:10px;user-select:text;-webkit-user-select:text}
+.snd-card div{display:flex;gap:10px}.snd-card button{flex:1;min-height:46px;border:none;border-radius:12px;background:#e5e8f0;color:#1b1f2a;font:800 16px sans-serif}.snd-card #sndYes{background:#2563eb;color:#fff}

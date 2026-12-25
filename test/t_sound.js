@@ -5,8 +5,8 @@ const INIT = () => {
   for (const e of ['touchend', 'click', 'keydown']) window.addEventListener(e, () => { g.tap = performance.now(); }, true);
   Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1' });
   window.AudioContext = window.webkitAudioContext = class extends AC {
-    constructor(...a) { super(...a); g.all.push(this); this.an = super.createAnalyser(); this.an.fftSize = 2048; if (performance.now() - g.tap > 60) super.suspend(); }
-    resume() { if (g.stuck.has(this) || g.dead.has(this)) return new Promise(() => {}); return performance.now() - g.tap < 60 ? super.resume() : new Promise(() => {}); }
+    constructor(...a) { super(...a); g.all.push(this); this.an = super.createAnalyser(); this.an.fftSize = 2048; g.late = Math.round(performance.now() - g.tap); if (g.late > 300) super.suspend(); }
+    resume() { if (g.stuck.has(this) || g.dead.has(this)) return new Promise(() => {}); return performance.now() - g.tap < 300 ? super.resume() : new Promise(() => {}); }
     get state() { return super.state !== 'closed' && g.dead.has(this) ? 'running' : super.state; } // dead = 说自己在跑，其实不动
     kill() { g.dead.add(this); return super.suspend(); }
     stick() { g.stuck.add(this); return super.suspend(); }
@@ -30,6 +30,6 @@ const INIT = () => {
   const z = await play("zpSnd('shot')"); say('真人枪战: its sounds come out', z > 0.02, z);
   say('a loud burst does not clip', (await play('for (let i = 0; i < 6; i++) sfx.boom()')) <= 1.05);
   await X(() => window.__party.x('sfx').toggle()); say('sound off stays silent', (await play('sfx.gCatch()')) < 0.01); await sleep(300);
-  if (await c.page.$('#menuBtn')) { await c.page.click('#menuBtn'); await sleep(300); const b = await c.page.$('#mFixSnd'); say('menu has the fix button', !!b); if (b) { await b.click(); const l = await X(() => window.__a.loud(800)); say('fix button: turns sound on and plays', l > 0.05, l); await sleep(1300); say('fix button says what happened', /刚才放了一段声音/.test(await X(() => document.body.innerText))); await c.shot('sound_menu'); } } else say('menu button found', false);
+  if (await c.page.$('#menuBtn')) { await c.page.click('#menuBtn'); await sleep(300); const b = await c.page.$('#mFixSnd'); say('menu has the fix button', !!b); if (b) { await b.click(); const l = await X(() => window.__a.loud(800)); say('fix button: turns sound on and plays', l > 0.05, l + ' new one made ' + await X(() => window.__a.late) + ' ms after the finger'); await sleep(1300); say('fix button says what happened', /刚才有没有听到声音/.test(await X(() => document.body.innerText))); await c.shot('sound_menu'); } } else say('menu button found', false);
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', await done([])); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });

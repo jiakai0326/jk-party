@@ -49,6 +49,7 @@ const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM
   // 正在开的房间：按「进去」
   await h.ev(c => window.__ppl([{ id: 'x1', name: 'Wai Hao', ch: 'waihao', at: 'room', game: 'kart', room: c, open: true, host: true, need: 1, n: 1 }]), code); await h.click('[data-nav=hall]', 900); await h.click(`[data-room="${code}"]`, 1200); say('room card goes in', (await h.st() || {}).code === code); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
   // 横着拿
+  await h.click('[data-nav=me]', 900); await h.click('#shFix', 1500); say('我 page: 没有声音 opens the repair card', await h.ev(() => /有没有听到/.test((document.getElementById('sndCard') || {}).innerText || ''))); await h.ev(() => { const b = document.getElementById('sndYes'); if (b) b.click(); });
   await p.setViewportSize({ width: 844, height: 390 }); await h.ev(a => window.__ppl(a), people(20)); await h.click('[data-nav=hall]', 1500); await clean('landscape hall'); await shot('land_hall'); for (const t of ['games', 'new', 'chal', 'me']) { await h.click(`[data-nav=${t}]`, 700); await clean('landscape ' + t); await shot('land_' + t); }
   await p.setViewportSize({ width: 1280, height: 800 }); await h.click('[data-nav=hall]', 1200); await clean('desktop hall'); await shot('desk_hall');
   // 从朋友的链接进来（没有名字）
