@@ -16,7 +16,7 @@
     function live() {
       t0 = performance.now(); root.classList.add('ch-run'); wake = chWake(); document.addEventListener('visibilitychange', vc);
       root.innerHTML = `<div class="ch-gps">找 GPS…</div><div class="ch-km">0.00</div><small>公里</small><div class="two"><div><b id="chTi">0:00</b><small>时间</small></div><div><b id="chPa">–</b><small>每公里</small></div></div>
-        <div class="goal"><div class="ch-bar"><i></i></div><p><span>今天</span><span id="chTot"></span></p></div><div class="ch-msg"></div><button class="btn ch-hold" id="chEnd"><i></i><span>按住：跑完，存起来</span></button>`;
+        <div class="ch-goal"><div class="ch-bar"><i></i></div><p><span>今天</span><span id="chTot"></span></p></div><div class="ch-msg"></div><button class="btn ch-hold" id="chEnd"><i></i><span>按住：跑完，存起来</span></button>`;
       const b = Q('#chEnd'), up = () => { clearTimeout(holdT); b.classList.remove('on'); }; // 按住才停：放口袋碰到不会停
       b.onpointerdown = () => { b.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(finish, 900); }; b.onpointerup = b.onpointercancel = b.onpointerleave = up;
       wid = navigator.geolocation.watchPosition(p => { if (!alive) return; err = ''; fixAt = Date.now(); const c = p.coords, ev = R.feed({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: p.timestamp }); if (ev === 'add') { o.keep(R.m, secs()); if (!hit && o.base < o.goal && o.base + R.m >= o.goal) { hit = true; sfx.big(); fx.vib(200); note('今天做到了！可以继续跑'); } } if (ev === 'gap' && !msg) note('GPS 断了一下，那段没有算'); draw(); }, x => { err = x && x.code === 1 ? '位置被拒绝了。去手机设定 → 隐私 → 定位服务 → Safari，选「使用期间」' : ''; draw(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
