@@ -47,7 +47,7 @@
   }
   const czWho = (g, id, role2, you) => `<div class="tx-who">${avatar(id, 'sm')} <b>${esc(pname(id))}</b> ${role2}${id === you ? '（就是你！）' : ''}</div>`;
   const czDeal = (ids, items, per) => { const have = {}; ids.forEach(id => (have[id] = [])); const order = shuffle(ids); items.forEach((x, i) => have[order[i % order.length]].push(x)); if (per) { let k = 0; for (const id of order) while (have[id].length < per) have[id].push(items[k++ % items.length]); } return have; };
-  const czRot = (g, n = 0) => g.humans[(g.stage - 1 + (g.rot || 0) + (g.rn || 0) + n) % g.humans.length];
+  const czRot = (g, n = 0) => { const hs = coAct(g); return hs[(g.stage - 1 + (g.rot || 0) + (g.rn || 0) + n) % hs.length]; }; // 轮到谁：只从在的人里面挑
 
   // ───────── 🔢 数字接力：数字分散在大家手机上，照顺序按 ─────────
   czDef('seq', { icon: '🔢', name: '数字接力', sub: '数字在大家手机上，照顺序一个一个按', how: '一堆数字分散在大家的手机上。要全队照顺序（从小到大，后面的关会变成从大到小）一个一个按完。所以要喊：「我有 7！谁有 8？」按错顺序全队扣一条命。越后面数字越多、越乱。', color: '#3d8bd9', tip: '第 1 关是 1 到 12。', fail: '按之前先喊你的数字' }, {
@@ -125,7 +125,7 @@
 
   // ───────── 💣 扫雷指挥：挖的人看不到炸弹 ─────────
   czDef('mine', { icon: '💣', name: '扫雷指挥', sub: '挖的人看不到炸弹，大家指挥', how: '每一关轮一个人挖宝。挖的人看到的是一片空地，其他人才看得到宝藏 💎 和炸弹 💣（每个人只看到其中几个炸弹）。大家要指挥：「第三排第二个是宝藏！」「右上角不要按！」挖到炸弹扣一条命，把宝藏全部挖完就过关。越后面炸弹越多。', color: '#6b7a3a', tip: '格子是 5×5。', over: '💥 炸到没命了', fail: '指挥的人讲「第几排第几个」' }, {
-    setup(g) { const s = g.stage, cells = shuffle(Array.from({ length: 25 }, (_, i) => i)), K = Math.min(6, 2 + s), B = Math.min(12, 4 + s * 2); g.who = czRot(g); g.gem = cells.slice(0, K); g.bomb = cells.slice(K, K + B); g.open = []; g.need = K; g.tl = 60; g.navs = g.humans.filter(id => id !== g.who); },
+    setup(g) { const s = g.stage, cells = shuffle(Array.from({ length: 25 }, (_, i) => i)), K = Math.min(6, 2 + s), B = Math.min(12, 4 + s * 2); g.who = czRot(g); g.gem = cells.slice(0, K); g.bomb = cells.slice(K, K + B); g.open = []; g.need = K; g.tl = 60; g.navs = coAct(g).filter(id => id !== g.who); },
     tap(st, g, id, x) { x = +x; if (id !== g.who || g.open.includes(x)) return false; g.open.push(x); if (g.gem.includes(x)) czOk(g, id, '💎 挖到了！'); else if (g.bomb.includes(x)) czBad(st, g, id, '💥 炸弹！　-❤️'); else czSay(g, '空的'); },
     say: (g, you) => (g.who === you ? '你来挖，听大家指挥！' : '告诉他哪里可以挖！'), hint: (g, you) => (g.who === you ? '你看不到炸弹' : g.navs.length > 1 ? '你只看到一部分炸弹，别人看到别的' : '只有你看得到'), next: s => `下一关换人挖，${Math.min(6, 2 + s)} 个宝藏、${Math.min(12, 4 + s * 2)} 个炸弹`,
     body(V, g, you) { const isW = g.who === you, ni = g.navs.indexOf(you), all = !g.navs.length || ni < 0 && !isW;
@@ -254,22 +254,23 @@
   });
 
   // ───────── 🚀 火箭升空：你的安全范围写在别人手机上 ─────────
+  function rkTell(g) { const hs = coAct(g); g.tell = {}; if (hs.length > 1) hs.forEach((id, i) => (g.tell[id] = hs[(i + 1) % hs.length])); } // 谁告诉谁：只在「在的人」里面绕一圈
   n4Def('rocket', { icon: '🚀', name: '火箭升空', sub: '你的安全范围，写在别人的手机上', how: '每个人有一个压力表，数字会自己乱飘，用 ▲ ▼ 把它调回来。问题是：你要保持在多少到多少，只有另一个人的手机上有写！所以要一直问：「我的要多少？」「你的 40 到 60！」全部人都在安全范围里，火箭才会往上飞。有人跑出范围超过 4 秒，扣一条命。范围每几秒会换。飞到 100% 就过关。', color: '#5b6ee1', tip: '一个人玩的话，范围会直接给你看。', over: '💥 火箭爆了', fail: '每次范围换了，马上互相报一次' }, {
-    setup(g) { g.key = 'rocket'; g.tl = 80; g.w = Math.max(12, 26 - g.stage * 3); g.zn = 0; this.zones(g); const hs = g.humans; g.tell = {}; hs.forEach((id, i) => (g.tell[id] = hs[(i + 1) % hs.length])); },
+    setup(g) { g.key = 'rocket'; g.tl = 80; g.w = Math.max(12, 26 - g.stage * 3); g.zn = 0; this.zones(g); rkTell(g); },
     zones(g) { g.zone = {}; g.humans.forEach(id => (g.zone[id] = 8 + Math.floor(Math.random() * (84 - g.w)))); g.zn++; },
     tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
       if (g.zone[me.id] != null) { co.v = co.v == null ? 50 : co.v; const dt = Math.min(0.1, (now - (co.lt || now)) / 1000); co.lt = now; if (run) { co.dr = (co.dr || 0) + (Math.random() - 0.5) * 60 * dt; co.dr = clamp(co.dr, -9 - g.stage * 2, 9 + g.stage * 2); co.v = clamp(co.v + co.dr * dt, 0, 100); if (co.v <= 0 || co.v >= 100) co.dr *= -0.5; }
         const lo = g.zone[me.id], ok = co.v >= lo && co.v <= lo + g.w ? 1 : 0; co.okMe = ok; const el = $('#rkV'); if (el) el.textContent = Math.round(co.v); const nd = $('#rkN'); if (nd) nd.style.top = (100 - co.v) + '%';
         if (now - (co.sentR || 0) > 350) { co.sentR = now; if (role === 'host') { if (co.h) co.h.ok[me.id] = { ok, at: now }; } else bcast({ t: 'rk', id: me.id, ok }); } }
-      if (role === 'host') { const h = n4Host(g, () => ({ alt: 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = g.humans, oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
-          for (const id of hs) { if (oks.includes(id)) h.bad[id] = 0; else { h.bad[id] = (h.bad[id] || 0) + h.dt; if (h.bad[id] > 4) { h.bad[id] = 0; n4Hurt('rocket'); } } }
+      if (role === 'host') { const h = n4Host(g, () => ({ alt: 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = coAct(g), oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); /* 不在的人不算（不然火箭永远不飞，还一直扣命） */ const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
+          for (const id of hs) { if (oks.includes(id) || awGone(id) > 0) h.bad[id] = 0; else { h.bad[id] = (h.bad[id] || 0) + h.dt; if (h.bad[id] > 4) { h.bad[id] = 0; n4Hurt('rocket'); } } }
           h.zt += h.dt; if (h.zt > Math.max(7, 13 - g.stage)) { h.zt = 0; save(st => { const q = st.g; if (q.ph !== 'run') return false; this.zones(q); }); }
           if (h.alt >= 100 && !h.fin) { h.fin = true; n4End('rocket', true); } }
         if (h.now - h.sent > 250) { h.sent = h.now; const p = { t: 'rh', a: Math.round(h.alt), o: g.humans.map(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500 ? 1 : 0; }) }; bcast(p); co.rx = p; } }
       const rx = co.rx; if (rx) { const f = $('#rkF'); if (f) f.style.height = clamp(rx.a, 0, 100) + '%'; const mid = $('#coMid'); if (mid) mid.textContent = clamp(rx.a, 0, 100) + '%'; g.humans.forEach((id, i) => { const e = $(`[data-rko="${i}"]`); if (e) e.className = rx.o[i] ? 'ok' : 'no'; }); } },
     msg(m) { if (m.t === 'rh' && role !== 'host') co.rx = m; if (m.t === 'rk' && role === 'host' && co.h) co.h.ok[m.id] = { ok: m.ok, at: performance.now() }; },
     reset() { co.v = 50; co.dr = 0; }, mid: () => '0%', hint: () => '全部人都在范围里，火箭才会飞', next: s => `下一关：安全范围更窄，飘更快`,
-    body(V, g, you) { const t = g.tell[you], solo = g.humans.length < 2, mine = g.zone[you] != null;
+    body(V, g, you) { const t = g.tell[you], solo = coAct(g).length < 2, mine = g.zone[you] != null;
       return `<div class="rkt"><div class="rkt-sky"><i id="rkF"></i><span>🚀</span></div><div class="rkt-main">${mine ? `<div class="rkt-g"><div class="rkt-bar"><i id="rkN"></i>${solo ? `<em style="top:${100 - g.zone[you] - g.w}%;height:${g.w}%"></em>` : ''}</div><div class="rkt-num"><small>你的压力</small><b id="rkV">50</b></div></div>` : '<p class="hint center">这局你在旁边看</p>'}
         ${t && !solo ? `<div class="rkt-tell"><small>告诉 ${avatar(t, 'sm')} <b>${esc(pname(t))}</b>（只有你看到）</small><b>${g.zone[t]} 到 ${g.zone[t] + g.w}</b></div>` : ''}<div class="rkt-all">${g.humans.map((id, i) => `<i data-rko="${i}" class="no">${avatar(id, 'sm')}</i>`).join('')}</div></div></div>${mine ? `<div class="tx-btns"><button class="btn big nohold" id="rkD">▼ 降</button><button class="btn big nohold" id="rkU">▲ 升</button></div>` : ''}`; },
     bind(V, g) { const adj = d => e => { e.preventDefault(); co.v = clamp((co.v == null ? 50 : co.v) + d, 0, 100); co.dr = (co.dr || 0) * 0.5; sfx.tap(); fx.vib(10); }; const u = $('#rkU'), d = $('#rkD'); if (u) u.onpointerdown = adj(4); if (d) d.onpointerdown = adj(-4); if (fx.once(`rk:${V.gid}:${g.stage}:${g.try}:z${g.zn}`) && g.zn > 1) { sfx.pop(); fx.toast('🔀 安全范围换了！快问'); } },

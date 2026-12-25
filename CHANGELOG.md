@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.48.0 — 2026-12-25 08:22
+- 掉线和锁屏更稳：合作游戏可以继续玩，进房间会自动再试
+- Previous README: `docs/archive/README_2026-12-25_0822.md`
+
 ## v0.47.0 — 2026-12-25 07:56
 - 开麦更省电，更快显示有几个人听到
 - Previous README: `docs/archive/README_2026-12-25_0756.md`
