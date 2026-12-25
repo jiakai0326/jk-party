@@ -127,6 +127,7 @@
           <div class="joinrow"><button class="btn" id="host">开私人房间</button><input id="code" maxlength="4" placeholder="房间码" autocapitalize="characters"><button class="btn" id="join">加入</button></div>
           ${last ? `<button class="btn ghost" id="resume">回到刚才的房间 ${esc(last)}</button>` : ''}
         </section>`}
+      ${chCard()}
       ${err ? `<p class="err">${esc(err)}</p>` : ''}
       ${sb ? '' : `<p class="err">联机工具载入失败，检查网络再重新整理。</p>`}
       ${OFF ? '' : `<button class="btn ghost offbtn" id="offOn">✈️ 没网？离线玩（一台手机对电脑）</button>`}
@@ -176,7 +177,7 @@
     on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
     on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
     on('boardBtn', boardPage);
-    on('newsBtn', newsAll);
+    on('newsBtn', newsAll); chCardBind();
     olSync(1); // 🟢 谁在线：回到首页（online.js）
     newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
@@ -9157,8 +9158,10 @@
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
+  chBoot(() => { // 🤝 挑战的链接 ?chal= 先看（chal.js），没有就照旧
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
   else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
+  });
 })();
 
