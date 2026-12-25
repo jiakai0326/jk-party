@@ -141,7 +141,10 @@
     const im = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const dust = im(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9cbb0, emissive: 0x4a4038 }), 18), rock = im(new T.DodecahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x8b7f78 }), 14), rd = [...Array(18)].map(() => [rnd(), rnd(), rnd(), rnd()]);
     gouKoRay(true); gouKoRay(false); r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
-    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); } catch {} r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
+    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); gouKoWarm(r3); } catch {} r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
+  }
+  function gouKoWarm(r3) { // 特效真的画一次（镜头搬到天外，看不到）：只 compile 不够，显卡要等第一次画才做完，以前就卡在最后一击那一格（0.35 秒）
+    const c = r3.cam, p = c.position.clone(), M = r3.renderer.shadowMap, u = M.autoUpdate, n = M.needsUpdate; try { M.autoUpdate = M.needsUpdate = false; c.position.set(0, 1e6, 0); c.updateMatrixWorld(); r3.renderer.render(r3.scene, c); } finally { M.autoUpdate = u; M.needsUpdate = n; c.position.copy(p); c.updateMatrixWorld(); }
   }
   function gouKoFx(r3, o, X, t) { // t = 停格之后的时间
     const F = r3.ko, U = GOU_CH, L = GKO, d = t - L.LAND, q = F.o; if (!F.g.parent) r3.scene.add(F.g); const S = o.S; const pw = o.hk ? 1 : 1.32; F.g.position.set(o.hk ? o.sp.x : o.ox, 0, o.hk ? o.sp.y : o.oz); F.g.rotation.y = -o.sp.A;
