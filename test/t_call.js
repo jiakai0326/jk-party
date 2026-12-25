@@ -9,7 +9,7 @@ const raw = (c, p) => c.ev(p => window.__party.x('ol').ch.send({ type: 'broadcas
 (async () => {
   const srv = await boot({ lat: 15 }), a = await client('小安<i>', { init }), b = await client('Bob', { init }), c = await client('小七', { init });
   const [ida, idb, idc] = [await X(a, 'me.id'), await X(b, 'me.id'), await X(c, 'me.id')], codeA = await X(a, 'code');
-  await a.ev(() => window.__party.save(st => { st.game = 'tug'; })); await X(b, '(leaveRoom(), home())'); // b 回到大厅那一页（没有房间）
+  await a.ev(() => window.__party.save(st => { st.game = 'tug'; })); await X(b, 'lobby.exit()'); // b 回到大厅那一页（没有房间）
   for (const q of [b, c]) await q.ev(() => { const s = window.__party.x('sfx'), f = s.ok; window.__okN = 0; s.ok = function () { window.__okN++; return f.apply(this, arguments); }; });
   say('everyone sees everyone', (await sees(a, idb)) && (await sees(a, idc)) && (await sees(b, ida)) && (await sees(c, ida)));
   const tug = await X(a, 'GAMES.tug.name');
@@ -56,14 +56,14 @@ const raw = (c, p) => c.ev(p => window.__party.x('ol').ch.send({ type: 'broadcas
   await X(a, "(ui.iv = false, render('ov'))");
 
   // 7. 从大厅点一个人 → 叫他来：先开房间，再叫
-  await X(c, '(leaveRoom(), home())'); await c.page.click('[data-nav=me]'); await c.page.waitForSelector('#shCallOn');
+  await X(c, 'lobby.exit()'); await c.page.click('[data-nav=me]'); await c.page.waitForSelector('#shCallOn');
   say('「我」page has the switch, it shows off', (await c.ev(() => document.querySelector('#shCallOn').getAttribute('aria-checked'))) === 'false'); await c.page.click('#shCallOn');
   say('switched on again', (await c.ev(() => document.querySelector('#shCallOn').getAttribute('aria-checked'))) === 'true' && (await sees(a, idc, p => !p.nc && p.at === 'hall')));
-  await X(b, '(leaveRoom(), home())'); await sees(b, idc, p => !p.nc); await X(b, `shPerson(${JSON.stringify(idc)})`); await b.page.waitForSelector('#pcCall');
+  await X(b, 'lobby.exit()'); await sees(b, idc, p => !p.nc); await X(b, `shPerson(${JSON.stringify(idc)})`); await b.page.waitForSelector('#pcCall');
   say('person sheet says it honestly', /app 要开着才收得到/.test(await b.ev(() => document.querySelector('#pcNote').textContent)));
   await b.page.click('#pcCall'); await until(async () => (await X(b, "!!S && !!code && code !== 'HALL'")), 20000); const codeB = await X(b, 'code');
   const k7 = await until(() => card(c), 15000); say('b (had no room) calls c: a room opens and c gets the card', !!codeB && codeB !== codeA && !!k7 && k7.cls === 'cl-card' && k7.text.startsWith('Bob 叫你玩'), codeB + ' ' + JSON.stringify(k7));
   await c.page.click('#clGo'); say('c taps 进去 from the 「我」 page: in b\'s room', await until(async () => (await X(c, 'code')) === codeB && (await X(c, '!!S && S.players.length === 2'))), await X(c, 'code'));
   say('only real calls were sent (3), nothing else on the wire', srv.bcs.filter(x => x.payload && x.payload.v === 1 && [ida, idb].includes(x.key)).length >= 3 && srv.bcs.every(x => x.topic === 'online-1'), srv.bcs.length);
   const e = await done([]); console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', JSON.stringify(e)); process.exit(bad || e.length ? 1 : 0);
-})().catch(e => { console.error('FAIL t_call', String(e.stack || e).slice(0, 700)); process.exit(1); });
+})().catch(e => { console.error('FAIL t_call', String(e.stack || e).replace(/\s*\n\s*/g, ' ¶ ').slice(0, 900)); process.exit(1); });

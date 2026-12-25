@@ -58,7 +58,7 @@
   function shNeed(cb) {
     if (shAu()) return cb(); // 账号开着：不用问名字。进房间 / 开房间自己会先叫登入（auth.js 的门）
     if (acct) return cb(); const el = $('#nm');
-    const take = i => { const n = i.value.trim(); if (!n) { i.focus(); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); return false; } me.name = n; store.set('pg.name', n); return true; };
+    const take = i => { const n = i.value.trim(); if (!n) { i.placeholder = '先写你的名字，才进得去'; i.focus(); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); return false; } me.name = n; store.set('pg.name', n); return true; };
     if (el) return void (take(el) && cb()); if (me.name) return cb();
     shSheet(`<h3>你叫什么名字？</h3><p class="gl-mu">朋友会看到这个名字</p><input id="nm" class="sh-in" maxlength="12" placeholder="例如：Jia Kai"><button class="gl-btn" id="nmOk">好了</button>`);
     const i = $('#nm'), ok = () => { if (take(i)) { shShut(); cb(); } }; $('#nmOk').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); }; i.focus();

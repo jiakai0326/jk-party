@@ -182,7 +182,7 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 .sh-hero{isolation:isolate} /* 大厅画面里的层级只在里面算，不会盖住弹出来的卡 */
 
 /* 📣 叫他来：弹出来的小卡（大厅用玻璃的颜色；游戏里没有 --g-*，用后面那个） */
-#clCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:9000;box-sizing:border-box;font-family:var(--fb,system-ui,sans-serif)}
+#clCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:10002;box-sizing:border-box;font-family:var(--fb,system-ui,sans-serif)}
 #clCard p{margin:0;overflow:hidden;text-overflow:ellipsis}
 #clCard.cl-card{width:min(92vw,400px);padding:14px;border-radius:22px;background:var(--g-solid,#fff);color:var(--g-ink,#0f1c36);border:1px solid var(--g-ln,rgba(15,40,90,.13));box-shadow:0 12px 32px rgba(8,20,50,.3);animation:clin .22s cubic-bezier(.2,.8,.2,1)}
 #clCard.cl-card p{font-size:18px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}#clCard.cl-card p b{font-weight:800}
