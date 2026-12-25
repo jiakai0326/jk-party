@@ -567,18 +567,15 @@
   function micUnlock() { // 手指碰画面的时候叫：Web Audio 开起来 + 准备几个「按过」的 <audio>（iPhone 之后才肯自己放）
     if (micIOS() && !micAny() && !mic.busy) return; // iPhone：没有人用麦就完全不碰麦这一套（以前一碰画面就多开一个 AudioContext + 4 个 <audio>，一直开着：发烫，也可能把游戏声音弄没）。有人开麦之后，碰一下画面就开
     let c = micCtx(); if (!c) return;
-    if (!micCtxOk()) { if (MR.frozen || (MR.badAt && Date.now() - MR.badAt > 1200)) { /* 已经量到时间不动：第一下就换，不用他再点一次 */ micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
+    if (!micCtxOk()) { if (MR.badAt && Date.now() - MR.badAt > 1200) { micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
     if (!c) return;
     if (c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {} }
-    // iPhone 手指按下去（pointerdown）那一刻不算数，play() 会被拒：放开的时候（touchend / click）要再按一次，不然这几个都是「没按过」的
-    const press = a => { const pr = a.play(); if (pr && pr.then) pr.then(() => { a._no = 0; if (MR.pool.includes(a)) a.pause(); }, () => { a._no = 1; }); };
-    for (const a of MR.pool) if (a._no && a.srcObject) try { press(a); } catch {}
     if (MR.pool.length < 4 && c.createMediaStreamDestination) {
       try {
         const d = MR.sink || (MR.sink = c.createMediaStreamDestination());
         while (MR.pool.length < 4) {
           const a = document.createElement('audio'); a.playsInline = true; a.setAttribute('playsinline', ''); a.style.display = 'none'; a.srcObject = d.stream; document.body.appendChild(a);
-          MR.pool.push(a); press(a);
+          const pr = a.play(); if (pr && pr.then) pr.then(() => { if (MR.pool.includes(a)) a.pause(); }, () => {}); MR.pool.push(a);
         }
       } catch {}
     }
@@ -595,18 +592,18 @@
   }
   async function micRelayStart() { // 开麦的人：把声音切成 0.2 秒一包
     const c = micCtx(); if (!c || !mic.stream || MR.proc || MR.starting) return;
-    const tok = MR.starting = {}, end = () => { if (MR.starting === tok) MR.starting = false; }; // 每次一个号码：上一次卡住不会挡住这一次
+    MR.starting = true;
     try { c.resume(); } catch {}
     try {
       const src0 = MR.src = c.createMediaStreamSource(mic.stream); MR.mute = c.createGain(); MR.mute.gain.value = 0;
       let node = null;
-      if (c.audioWorklet && window.AudioWorkletNode && !MR.noWl) {
+      if (c.audioWorklet && window.AudioWorkletNode) {
         try {
           if (!MR.wl) { const u = URL.createObjectURL(new Blob([MR_WL], { type: 'application/javascript' })); MR.wl = c.audioWorklet.addModule(u); }
-          let late = 0; await Promise.race([MR.wl, new Promise((_, no) => { late = setTimeout(() => { if (MR.src === src0) MR.noWl = 1; no(1); }, 2500); })]).finally(() => clearTimeout(late)); if (!mic.on || MR.src !== src0) throw 0; // 2.5 秒都没回应：改用旧的做法，不可以一直等
+          await MR.wl; if (!mic.on || MR.src !== src0) throw 0;
           node = new AudioWorkletNode(c, 'jk-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
           node.port.onmessage = e => micRelaySend(e.data); MR.kind = 'worklet';
-        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { end(); if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
+        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { MR.starting = false; if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
       }
       if (!node) { // 旧手机：ScriptProcessor（主线程）
         node = c.createScriptProcessor(4096, 1, 1); MR.kind = 'sp';
@@ -615,12 +612,12 @@
       }
       MR.proc = node; MR.src.connect(node); node.connect(MR.mute); MR.mute.connect(c.destination);
     } catch { MR.proc = null; }
-    end();
+    MR.starting = false;
   }
   function micRelayStop() {
     try { MR.src && MR.src.disconnect(); } catch {} try { MR.proc && MR.proc.disconnect(); } catch {} try { MR.mute && MR.mute.disconnect(); } catch {}
     if (MR.proc && MR.proc.port) MR.proc.port.onmessage = null;
-    MR.src = MR.proc = MR.mute = null; MR.hang = 0; MR.starting = false;
+    MR.src = MR.proc = MR.mute = null; MR.hang = 0;
   }
   function micRelaySend(s) {
     if (!mic.on) return;
