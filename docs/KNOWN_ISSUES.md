@@ -434,3 +434,13 @@
 - 检查过 SQL 后定的规矩（SQL、`fake_chal.js`、画面三边一样）：晚上 6 点后不能「今天开始」，画面给「改成明天开始」，大家要再同意；被请出去的人不能用同一个链接回来；一次算在做完的那一天，过了半夜又迟过 10 分钟才送到就不算（手机丢掉那一次并告诉人）；同一个人同一段时间只算一次；同一个挑战里不能同名；一天最多开 20 个；`ch_people.id` 特地不连 `auth.users`。
 - 别的 app 跑的，算在**送出的那一天**（半夜 12 点后才送昨天的，会算今天）。画面有写。
 - 站着不动时 GPS 会原地乱漂，一步一步加会多一公里：`chal_count.js` 要最近 30 秒真的有走远才加。所以刚起跑几秒会停在 0.00，是正常的。
+## 🔈 iPhone 玩游戏没有声音（第二轮，2026-12-25，还没有真 iPhone 确认）
+- **回报**：v0.53 / v0.54「刚刚我玩又没有声音了」，没有开麦也没有。
+- **看旧代码证明了的**：① 没人用麦，一碰画面也会多开一个 AudioContext + 4 个接 MediaStream 的 `<audio>`，而且一直开着；② 切出去时游戏声音没有停；③ 拿到麦 / 重拿麦之后游戏音效没有马上换新的（只等下一次点画面，等手机给麦时先点了就换早了）；④ `pg.mute` 存着也没有提示；⑤ 只拖摇杆不点按时换不了新的，也没有提示。
+- **照 WebKit 资料猜的**：切出去还开着的 AudioContext，回来会「running、currentTime 也在走，可是没声」，网页量不到（[276687](https://bugs.webkit.org/show_bug.cgi?id=276687)、[291892](https://bugs.webkit.org/show_bug.cgi?id=291892)）；iOS 26.0 主画面版第一次之后没声，26.2 有一个人说好了（291892）。
+- **静音键**：WebKit 原始码里 `audioSession.type='playback'` 就是「播放」类，照理不被静音键关掉（[251532](https://bugs.webkit.org/show_bug.cgi?id=251532)、[237322](https://bugs.webkit.org/show_bug.cgi?id=237322)）。垫底的无声循环是多一层保险，没有证明一定要。
+- **开麦**：`play-and-record` 在 WebKit 里预设走喇叭，不是听筒；可是 Web Audio 会变小声（[236219](https://bugs.webkit.org/show_bug.cgi?id=236219)、[218012](https://bugs.webkit.org/show_bug.cgi?id=218012)），音量也是另外算。开麦时音效放大 1.7 倍。**不要关 `echoCancellation`**：朋友会听到回音，而且有人回报会改去听筒（[326286](https://bugs.webkit.org/show_bug.cgi?id=326286)）。
+- **现在**：iPhone 没人用麦就不碰麦那套；切出去 `suspend()`，回来第一次真的碰画面换新的；开 / 关 / 重拿麦走 `micMoved()` → `sfx.moved()`；叫不醒出 `#sndPill`；`src/snd.js` 的修理卡会换第二条路（声音改从 `<audio>` 出），听到了才记住。
+- **代价**：朋友开麦时，iPhone 要再点一下画面才听到（会出「点一下就听到」），以前可能不用。
+- **Do not:** 不要在没人用麦时开第二个 AudioContext；不要在菜单另外接 `#mFixSnd`（snd.js 自己接，会放两次）；网页看不出「在走可是没声」，不要写成检查得到。
+- **测试**：`test/t_sound_ios.js`（假手机，旧版 15 个红）、`test/t_sound.js`。
