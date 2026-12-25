@@ -236,7 +236,7 @@
   }
 
   // ───────── 发线索 ─────────
-  const ezOnIds = st => st.players.map(p => p.id).filter(id => !isBot(id) && isOn(id)).slice(0, EZ.MAXP);
+  const ezOnIds = st => st.players.map(p => p.id).filter(id => !isBot(id) && isOn(id) && awGone(id) < 10).slice(0, EZ.MAXP); // 锁屏的人还算连着，可是看不到线索
   function ezDeal(st, g) {
     const on = ezOnIds(st), keep = g.ids.filter(id => on.includes(id)), ids = [...keep, ...on.filter(id => !keep.includes(id))].slice(0, EZ.MAXP);
     if (ids.length) g.ids = ids; // 掉线的人不发；中途进来的人从这里开始有份
