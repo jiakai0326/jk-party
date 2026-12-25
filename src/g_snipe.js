@@ -159,10 +159,10 @@
 
   // ── 小工具 ──
   const zjG = () => S && S.phase === 'play' && S.game === 'snipe' && S.g;
-  const zjEl = G => fx.t('snq:' + G.seed + ':' + (G.round || 1)) / 1000 - ((G.round || 1) > 1 ? ZJ.CDN : ZJ.CD1) + (zj ? zj.tOff || 0 : 0); // 每局重新倒数（tOff：测试用，快转）
+  const zjEl = G => fx.tk('snq:' + G.seed + ':' + (G.round || 1)) / 1000 - ((G.round || 1) > 1 ? ZJ.CDN : ZJ.CD1) + (zj ? zj.tOff || 0 : 0); // 每局重新倒数（tOff：测试用，快转）
   const zjLocal = G => { G = G || zjG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
   function zjSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
-    if (!zjLocal()) return save(fn);
+    if (!zjLocal()) return saveSure(fn, () => role === 'host'); // 都是房主记的（谁倒下、这局结束）：断网要再试，不然这局会卡住
     const next = JSON.parse(JSON.stringify(S)); if (fn(next) === false) return Promise.resolve(false);
     S = next; render(); return Promise.resolve(true);
   }
@@ -404,12 +404,19 @@
     if (!window.__zjNo3d) cmLoad3().then(ok => { if (zj && zj.key === key) { if (ok) zj3Init(); else zj.no3d = 1; } }); else zj.no3d = 1; // 3D 慢慢载，载好之前先画 2D
     return zj;
   }
+  const zjBotNew = b => ({ ...b, inv: { frag: Math.random() < 0.35 ? 1 : 0, smoke: Math.random() < 0.3 ? 1 : 0 }, think: Math.random() * 0.4, tgt: null, react: 0, wp: null, stuck: 0, sent: 0, lastD: 1e9, mvT: 2 + Math.random() * 5 }); // mvT：先走几秒找位置
+  function zjHostSwap(G) { // 房主换人：新房主接手电脑（从大家看到的位置接着走），旧房主改成听新房主的
+    if (role === 'host') {
+      for (const id of G.ids) if (isBot(id) && !zj.bots[id]) { const p = zj.pos[id]; if (!p) continue; delete zj.pos[id]; zj.bots[id] = { ...zjBotNew(p), tx: null, vy: 0 }; }
+      Object.assign(zj.htaken, zj.taken); for (const id in zj.dead) if (G.ph === 'play' && !(G.dead || {})[id]) zjDie(G, id, null, 0); // 旧房主来不及记的
+    } else for (const id in zj.bots) { zj.pos[id] = { ...zj.bots[id], tx: null }; delete zj.bots[id]; }
+  }
   function zjNewRound(G) { // 每局：回出生点、满血、弹夹满、道具重新放
     const sp = zjSpawns(G); zj.round = G.round; zj.dead = {}; zj.taken = {}; zj.htaken = {}; zj.tr = []; zj.fx = []; zj.feed = []; zj.zt = 0; zj.ht = 0; zj.ended = 0; zj.scopePid = null; zj.cam = null; zj.claim = {}; zj.nades = []; zj.smokes = []; zj.boom = []; zj.kn = {}; zj.knR = {}; zj.bled = {}; zj.rv = null; zj.jq = 0;
     zj.items = zjItemsFor(G); zj.me = zjBody(sp[me.id] || { x: 0, z: 0, yaw: 0 }); zj.bots = {}; zj.pos = {};
     G.ids.forEach(id => {
       zj.hp[id] = ZJ.HP; zj.ar[id] = 0; if (id === me.id) return;
-      if (isBot(id) && role === 'host') zj.bots[id] = { ...zjBody(sp[id]), inv: { frag: Math.random() < 0.35 ? 1 : 0, smoke: Math.random() < 0.3 ? 1 : 0 }, think: Math.random() * 0.4, tgt: null, react: 0, wp: null, stuck: 0, sent: 0, lastD: 1e9, mvT: 2 + Math.random() * 5 }; // mvT：先走几秒找位置
+      if (isBot(id) && role === 'host') zj.bots[id] = zjBotNew(zjBody(sp[id]));
       else zj.pos[id] = { ...zjBody(sp[id]), tx: null };
     });
     const f = $('#zjFeed'); if (f) f.innerHTML = '';
@@ -673,6 +680,7 @@
     const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; zj.rdt = rdt; // rdt：真的过了多久（圈扣血、倒地倒数照真时间算，手机卡也一样）
     if (G.ph === 'play' && zj.round !== G.round) zjNewRound(G); // 新的一局
     for (const id of Object.keys(G.dead || {})) if (!zj.dead[id]) { zj.dead[id] = 1; zj.hp[id] = 0; }
+    if (zj.hs !== role) { zj.hs = role; zjHostSwap(G); }
     const el = zjEl(G), run = G.ph === 'play' && el >= 0 && el < ZJ.R_TIME, m = zj.me, alive = zjAlive(G, me.id);
     for (const id of G.ids) { const p = zjOf(id); if (p) p.kn = zjKn(G, id) ? 1 : 0; }
     zjSmooth(dt, now); zj.hurt = Math.max(0, (zj.hurt || 0) - dt); zj.fogHit = Math.max(0, (zj.fogHit || 0) - dt);
@@ -705,7 +713,7 @@
         zjBots(G, el, dt, now);
         zj.zt += rdt; if (zj.zt >= 1) { zj.zt = Math.min(1, zj.zt - 1); zjZoneTick(G, el); }
       } else if (el < 0) for (const [id, b] of Object.entries(zj.bots)) if (now - (b.sent || 0) > 300) { b.sent = now; zjSend(zjMsg(id, b)); }
-      if (el >= ZJ.R_TIME && zj.ended !== G.round) { zj.ended = G.round; const hp = {}; G.ids.forEach(id => (hp[id] = zj.hp[id])); const rd = G.round; zjSave(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; zjRoundEnd(st, 1, hp); }); }
+      if (el >= ZJ.R_TIME && zj.ended !== G.round) { zj.ended = G.round; const key = zj.key, hp = {}; G.ids.forEach(id => (hp[id] = zj.hp[id])); const rd = G.round; zjSave(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; zjRoundEnd(st, 1, hp); }).then(() => { if (zj && zj.key === key && zj.ended === rd) zj.ended = 0; }); }
     }
     if (G.ph === 'play') zjNades(G, Math.min(0.25, rdt)); /* 手雷照真时间飞：每台手机一样 */
     for (const t of zj.tr) t.t += dt; zj.tr = zj.tr.filter(t => t.t < 0.45);

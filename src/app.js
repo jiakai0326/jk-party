@@ -473,6 +473,17 @@
     } finally { busy = false; }
   }
 
+  // 一定要存进去的（这局结束、谁倒下了）：断网就每秒再试，直到存到、这局换了、或 keep() 说不用了。普通的 save 失败一次就算了，计时器不会再叫第二次
+  async function saveSure(mutate, keep) {
+    const c = code, gid = S && S.gid;
+    for (;;) {
+      let no = false; const ok = await save(st => { const r = mutate(st); no = r === false; return r; });
+      if (ok || no) return ok;
+      await new Promise(r => setTimeout(r, 1000));
+      if (code !== c || !S || S.gid !== gid || S.phase !== 'play' || (keep && !keep())) return false;
+    }
+  }
+
   // 报名的人还没进 players 的，房主帮他们加进去
   function syncPlayers() {
     if (!S) return;
@@ -859,6 +870,11 @@
     const layer = document.createElement('div'); layer.id = 'fx'; document.body.appendChild(layer);
     // 第一次看到这个时刻 = 0；之后 = 过了多少毫秒。重画页面时动画可以接下去，不会重头来
     const t = key => { const now = performance.now(); if (!seen.has(key)) { seen.set(key, now); return 0; } return now - seen.get(key); };
+    // 跟 t 一样，但是记在手机里：玩到一半重开网页，时间接着走，不会从头倒数
+    const tk = key => {
+      if (!seen.has(key)) { const o = store.get('pg.tk', {}) || {}, d = Date.now() - o[key]; if (d >= 0 && d < 36e5) seen.set(key, performance.now() - d); else { t(key); store.set('pg.tk', Object.fromEntries([...Object.entries(o).slice(-7), [key, Date.now()]])); } }
+      return t(key);
+    };
     const once = key => { if (seen.has(key)) return false; seen.set(key, performance.now()); return true; };
     const el = (key, extra = '') => `style="--el:-${Math.round(t(key))}ms;${extra}"`;
     const rectOf = x => { const e = typeof x === 'string' ? document.querySelector(x) : x; if (!e) return null; const r = e.getBoundingClientRect(); return r.width || r.height ? r : null; };
@@ -927,7 +943,7 @@
       const d = document.createElement('div'); d.className = 'bigword ' + cls; d.textContent = text; layer.appendChild(d);
       d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1500, fill: 'both' }).onfinish = () => d.remove();
     };
-    return { t, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
+    return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
   })();
 
   const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
@@ -3759,7 +3775,7 @@
         const alive = id => (id === me.id ? fl.me && fl.me.alive : fl.bots[id] ? fl.bots[id].alive : fl.dead[id] == null && fl.rem[id] && now - fl.rem[id].at < 6000);
         if (role === 'host' && !fl.ended && t > 1.5 && !G.ids.some(alive)) {
           fl.ended = true; const res = Object.fromEntries(G.ids.map(id => [id, Math.round(fl.dead[id] != null ? fl.dead[id] : fl.rem[id] ? fl.rem[id].lx || 0 : 0)]));
-          setTimeout(() => save(st => { const gg = st.g; if (st.game !== 'flap' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; if (gg.ids.length > 1) award(st, flRank(gg)); }), 1100);
+          setTimeout(() => saveSure(st => { const gg = st.g; if (st.game !== 'flap' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; if (gg.ids.length > 1) award(st, flRank(gg)); }), 1100);
         }
       }
       flDraw(G, now, t, x);
@@ -4267,7 +4283,7 @@
     if (now - bl.endAt < 1300) return;
     bl.ended = true;
     const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0 }]));
-    save(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); } else award(st, rk); } });
+    saveSure(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); } else award(st, rk); } });
   }
   function blDraw(g, now, tg) {
     const c = bl.canvas, ctx = c.getContext('2d'), Wc = c.clientWidth, Hc = c.clientHeight; if (!Wc || !Hc) return;
@@ -5064,7 +5080,7 @@
       const timeUp = G.mode === 'star' && el >= FT_STAR_T, all = G.rings.every((r, k) => ft.done[k] || ft.rings[k].out), first = G.mode === 'vs' && G.rings.some((r, k) => ft.done[k]);
       if (!ft.ended && (timeUp || all || first)) {
         ft.ended = true; const stars = [...ft.gone].filter(id => id[0] === 's').length, lives = ft.rings.map(r => r.lives), times = G.rings.map((r, k) => ft.done[k] || null), prog = ft.rings.map(r => Math.round(clamp(-r.y / ft.c.L, 0, 1) * 100)), dist = Math.round(Math.max(...ft.rings.map(r => Math.max(r.far || 0, -r.y))) / 10);
-        setTimeout(() => save(st => {
+        setTimeout(() => saveSure(st => {
           const g = st.g; if (st.game !== 'fart' || g.seed !== G.seed || g.ph !== 'run') return false;
           g.ph = 'done'; g.times = times; g.prog = prog; g.lives = lives; g.stars = stars; g.dist = dist;
           if (g.mode === 'star') { g.rec = stars > (st.fartStarBest || 0); st.fartStarBest = Math.max(st.fartStarBest || 0, stars); if (stars > 0) awardTeam(st, g.ids, g.rec ? 2 : 1); }
@@ -6421,7 +6437,7 @@
     for (const id of ids) { const c = su.cars[id]; if (Math.hypot(c.x, c.y) > Rr + SU.CAR * 0.4) { c.out = true; su.out.push(id); bcast({ t: 'so', id }); sfx.boom(); } }
     if (performance.now() - su.snap > 66) { su.snap = performance.now(); bcast({ t: 'ss', c: Object.fromEntries(G.ids.map(id => { const c = su.cars[id]; return [id, [Math.round(c.x), Math.round(c.y), c.out ? 1 : 0]]; })) }); }
     const alive = G.ids.filter(id => !su.cars[id].out);
-    if (!su.ended && (alive.length <= 1 && G.ids.length > 1 || alive.length === 0)) { su.ended = true; const rank = [...alive, ...su.out.slice().reverse()]; setTimeout(() => save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.rank = rank; award(st, rank); }), 1200); }
+    if (!su.ended && (alive.length <= 1 && G.ids.length > 1 || alive.length === 0)) { su.ended = true; const rank = [...alive, ...su.out.slice().reverse()]; setTimeout(() => saveSure(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.rank = rank; award(st, rank); }), 1200); }
   }
   function suDraw(G, el, Rr) {
     const cv = su.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
@@ -6494,9 +6510,13 @@
   }
   function ttDraw(G, el) {
     const cv = tt.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const opp = G.ids.filter(id => id !== me.id);
+    // 方块一秒才掉一格：跟上一张一样就不画（手机不发热）
+    const sig = [cv.width, cv.height, tt.x, tt.y, tt.rot, tt.cur, tt.lines, tt.sent, tt.garb, tt.dead, el < 0 ? Math.ceil(-el) : '', tt.b.join(''), ...opp.slice(0, 8).map(id => { const o = tt.opp[id]; return `${id}${pname(id)}${pcolor(id)}${(G.dead || {})[id] || ''}/${o ? o.h + '/' + o.l : ''}`; })].join('|');
+    if (sig === tt.sig) return; tt.sig = sig;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#10131c'; ctx.fillRect(0, 0, W, H);
-    const opp = G.ids.filter(id => id !== me.id), top = opp.length ? 74 : 8, cs = Math.floor(Math.min((W - 90) / 10, (H - top - 10) / 20)), ox = Math.floor((W - cs * 10) / 2) - 30, oy = top;
+    const top = opp.length ? 74 : 8, cs = Math.floor(Math.min((W - 90) / 10, (H - top - 10) / 20)), ox = Math.floor((W - cs * 10) / 2) - 30, oy = top;
     // 对手迷你
     opp.slice(0, 8).forEach((id, i) => { const o = tt.opp[id] || { h: Array(10).fill(0) }, x0 = 8 + i * (W / Math.min(8, opp.length)), mw = 3; ctx.fillStyle = (G.dead || {})[id] ? '#3a1f1f' : '#1d2333'; ctx.fillRect(x0, 6, mw * 10 + 4, 44); ctx.fillStyle = pcolor(id); o.h.forEach((h, c) => ctx.fillRect(x0 + 2 + c * mw, 48 - h * 2, mw - 0.5, h * 2)); ctx.fillStyle = '#fff'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(pname(id).slice(0, 5) + ((G.dead || {})[id] ? ' 💀' : ''), x0 + mw * 10 + 6, 18); ctx.fillText((o.l || 0) + ' 行', x0 + mw * 10 + 6, 32); });
     ctx.fillStyle = '#1b2030'; ctx.fillRect(ox, oy, cs * 10, cs * 20);
@@ -6555,7 +6575,7 @@
     $$('.hole').forEach(b => { const h = +b.dataset.h, m = mo.list.find(x => x.h === h && el >= x.t && el < x.t + x.d && mo.got[x.i] !== true && typeof mo.got[x.i] !== 'string'); const sp = b.querySelector('.mol'); if (m) { b.dataset.m = m.i; b.className = 'hole up ' + m.k; sp.textContent = m.k === 'bomb' ? '💣' : m.k === 'gold' ? '🌟' : '🐹'; } else { b.dataset.m = ''; if (!b.classList.contains('hit') || Math.random() < 0.2) b.className = 'hole'; sp.textContent = ''; } });
     const me2 = $('#moMe'); if (me2) me2.textContent = mo.score[me.id] || 0;
     const sc = $('#moSc'); if (sc) { const html = G.ids.slice().sort((a, b) => (mo.score[b] || 0) - (mo.score[a] || 0)).map(id => `<div class="erow noanim">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${mo.score[id] || 0}</b></div>`).join(''); if (sc.dataset.h !== html) { sc.dataset.h = html; sc.innerHTML = html; } }
-    if (role === 'host') { G.ids.filter(isBot).forEach(id => { const m = mo.list.find(x => el >= x.t + 0.35 && el < x.t + x.d && !mo.got[x.i] && x.k !== 'bomb'); if (m && Math.random() < 0.06) moClaim(m.i, id); }); if (el > 45 && !mo.ended) { mo.ended = true; const sc2 = { ...mo.score }; save(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.score = sc2; g.rank = g.ids.slice().sort((a, b) => (sc2[b] || 0) - (sc2[a] || 0)); award(st, g.rank); }); } }
+    if (role === 'host') { G.ids.filter(isBot).forEach(id => { const m = mo.list.find(x => el >= x.t + 0.35 && el < x.t + x.d && !mo.got[x.i] && x.k !== 'bomb'); if (m && Math.random() < 0.06) moClaim(m.i, id); }); if (el > 45 && !mo.ended) { mo.ended = true; const sc2 = { ...mo.score }; saveSure(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.score = sc2; g.rank = g.ids.slice().sort((a, b) => (sc2[b] || 0) - (sc2[a] || 0)); award(st, g.rank); }); } }
   }
   function moClaim(i, by) { if (mo.got[i] === true) return; mo.got[i] = true; moApply(i, by); bcast({ t: 'mw', m: i, by }); }
   function moApply(i, by) { const m = mo.list[i]; mo.got[i] = true; if (mo.applied && mo.applied[i]) return; (mo.applied = mo.applied || {})[i] = by; mo.score[by] = (mo.score[by] || 0) + (m.k === 'gold' ? 3 : m.k === 'bomb' ? -2 : 1); if (by === me.id) { if (m.k === 'bomb') { sfx.boom(); fx.vib(200); } else sfx.ok(); } }
@@ -7032,9 +7052,9 @@
     b.c = nc; b.lv = 0; b.hp -= h.d + (wall ? 5 : 0); b.stun = 0.4; b.st = 'hurt'; b.t = 0; b.mt = Math.min(100, b.mt + SG.E_GOT);
     if (wall) sf.fx.push({ x: sgX(b.c), y: SF.FLOOR - 60, t: 0, e: '🧱' });
     if (id === me.id) { fx.vib(wall ? [80, 40, 120] : 50); if (wall || h.d > 15) fx.shake('#sfcv'); }
-    if (b.hp <= 0 && !sf.ended) { b.hp = 0; b.st = 'ko'; b.stun = 99; sf.ended = true; sfx.boom(); const G = S.g, w = sfOpp(G, id); save(st => sfRoundEnd(st, w)); bcast({ t: 'sfko', id }); }
+    if (b.hp <= 0 && !sf.ended) { b.hp = 0; b.st = 'ko'; b.stun = 99; sf.ended = true; sfx.boom(); const G = S.g, w = sfOpp(G, id), rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); bcast({ t: 'sfko', id }); }
   }
-  function sfRoundEnd(st, w) { const g = st.g; if (g.ph !== 'fight' || g.roundWin[g.round]) return false; g.roundWin[g.round] = w; g.wins[w] = (g.wins[w] || 0) + 1; if (g.wins[w] >= SF.WINS) { g.ph = 'over'; g.win = w; award(st, [w, sfOpp(g, w)]); st.streetKing = { id: w, n: (st.streetKing && st.streetKing.id === w ? st.streetKing.n : 0) + 1 }; } else { g.ph = 'between'; g.next = Date.now(); } }
+  function sfRoundEnd(st, w, rd) { const g = st.g; if (g.ph !== 'fight' || g.round !== rd || g.roundWin[rd]) return false; g.roundWin[g.round] = w; g.wins[w] = (g.wins[w] || 0) + 1; if (g.wins[w] >= SF.WINS) { g.ph = 'over'; g.win = w; award(st, [w, sfOpp(g, w)]); st.streetKing = { id: w, n: (st.streetKing && st.streetKing.id === w ? st.streetKing.n : 0) + 1 }; } else { g.ph = 'between'; g.next = Date.now(); } }
   function sfTick(b, dt, G, id) { // 计时、掉下来、画面位置慢慢靠过去
     b.t += dt; b.cd = Math.max(0, b.cd - dt); b.stun = Math.max(0, b.stun - dt);
     if (b.lv > 0) { b.hang -= dt; if (b.hang <= 0) { b.lv--; b.hang = 0.22; } }
@@ -7060,8 +7080,8 @@
     if (role === 'host') for (const id of G.pair) if (isBot(id)) { const b = sf.body[id]; if (fight) sfBot(b, G, id, dt); sfTick(b, dt, G, id); if (!b.sent || now - b.sent > 50) { b.sent = now; bcast({ t: 'sfm', id, c: b.c, lv: b.lv, f: b.face, s: b.st, hp: b.hp, m: b.mt }); } }
     for (const id of G.pair) { if (id === mine || (isBot(id) && role === 'host')) continue; const b = sf.body[id]; if (b) sfTick(b, dt, G, id); }
     for (const p of sf.prj) { p.x += p.vx * dt; p.t += dt; } sf.prj = sf.prj.filter(p => p.t < 1.4);
-    if (role === 'host' && G.ph === 'fight' && el > SF.TIME && !sf.ended) { sf.ended = true; const [a, b2] = G.pair, w = (sf.body[a].hp >= sf.body[b2].hp) ? a : b2; save(st => sfRoundEnd(st, w)); }
-    if (role === 'host' && G.ph === 'between' && Date.now() - G.next > 2600 && fx.once('sfnext:' + G.seed + ':' + G.round)) save(st => { const g = st.g; if (g.ph !== 'between') return false; g.round += 1; g.ph = 'fight'; });
+    if (role === 'host' && G.ph === 'fight' && el > SF.TIME && !sf.ended) { sf.ended = true; const [a, b2] = G.pair, w = (sf.body[a].hp >= sf.body[b2].hp) ? a : b2, rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); }
+    if (role === 'host' && G.ph === 'between' && Date.now() - G.next > 2600 && fx.once('sfnext:' + G.seed + ':' + G.round)) saveSure(st => { const g = st.g; if (g.ph !== 'between' || g.round !== G.round) return false; g.round += 1; g.ph = 'fight'; });
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
   }
@@ -7176,7 +7196,7 @@
     if (!((got.length && !waiting.length) || t > lim + 5)) return;
     az.ended = true;
     const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; });
-    setTimeout(() => save(st => {
+    setTimeout(() => saveSure(st => {
       const gg = st.g; if (!gg || gg.seed !== G.seed || gg.ph !== 'run') return false;
       gg.res = res; gg.ph = 'done';
       if (spec.coop) { gg.tot = Object.values(res).reduce((a, b) => a + b, 0); gg.goal = azGoal(spec, gg); gg.win = gg.tot >= gg.goal; if (gg.win && gg.ids.length > 1) awardTeam(st, gg.ids, 2); }
@@ -8950,7 +8970,7 @@
       ${hall || OFF ? '' : `<div class="mn-c iv-pub">${pubHTML('ivPub')}</div>`}
       <button class="btn gold" id="copy">复制链接</button>
       <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent((hall ? '来玩朋友局，进大厅就看到我们：' : '来玩朋友局，点进来：') + link)}" target="_blank" rel="noopener">发 WhatsApp</a>
-      ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}
+      ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}${hall || OFF ? '' : clListH()}
     </div></div>`;
   }
   // 换人物：大厅、游戏里都可以；按「就是你了」整个房间马上看到。大厅 / 游戏换了画面就自己关

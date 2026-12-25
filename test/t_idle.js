@@ -1,5 +1,6 @@
 // 🧊 没东西在动就不要一直画（2026-12-25 加）：手机不发热
 //   node test/t_idle.js pool   → 🎱 8 球 / 斯诺克：球停着、没东西在闪 → 2 秒里最多画 2 次；手指一动马上画；画出来的跟重新画一次一模一样
+//   node test/t_idle.js tetris → 🧱 方块大战：方块没动就不画；一按马上画；画面跟重新画一次一模一样
 //   node test/t_idle.js fps    → 平面游戏：在 120 Hz 的屏幕上一秒最多画 60 多次（用假的 120 Hz 时钟量）
 const { boot, client, sleep, done } = require('./lib');
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x === '' ? '' : x); };
@@ -57,8 +58,20 @@ async function pool(kind) {
   await c.page.close();
 }
 
+async function tetris() {
+  console.log('── tetris ──'); const c = await client('方块'); await startGame(c, 'tetris'); await sleep(3500); await until(() => X(c, () => { const t = window.__party.x('tt'); return t && t.y >= 1; }));
+  const cntOn = () => X(c, () => { const x = window.__party.x('tt').canvas.getContext('2d'); if (!x.__n) { x.__n = { n: 0 }; const o = x.setTransform.bind(x); x.setTransform = (...a) => { x.__n.n++; return o(...a); }; } x.__n.n = 0; }), cnt = () => X(c, () => window.__party.x('tt').canvas.getContext('2d').__n.n);
+  const shot = () => X(c, () => { const P = window.__party, t = P.x('tt'), G = P.state().g, el = 1, h = () => { const d = t.canvas.getContext('2d').getImageData(0, 0, t.canvas.width, t.canvas.height).data; let q = 0; for (let i = 0; i < d.length; i += 4) q = (q * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return q; }; const a = h(); t.sig = null; P.x('ttDraw')(G, el); return [a, h()]; });
+  await cntOn(); await sleep(3000); let n = await cnt(); say('tetris: a falling piece is redrawn only when it moves (was about 180 in 3 s)', n >= 2 && n <= 12, n + ' draws in 3 s');
+  let s = await shot(); say('tetris: the screen is identical to a fresh full redraw', s[0] === s[1], s.join(' / '));
+  await cntOn(); const x0 = await X(c, () => window.__party.x('tt').x); await X(c, () => window.__party.x('ttMove')(-1)); await sleep(150); n = await cnt(); s = await shot(); say('tetris: moving a piece shows at once', n >= 1 && s[0] === s[1] && (await X(c, () => window.__party.x('tt').x)) === x0 - 1, n + ' draws');
+  await X(c, () => window.__party.x('ttDrop')(true)); await sleep(150); s = await shot(); say('tetris: dropping and locking a piece shows', s[0] === s[1]);
+  await c.page.setViewportSize({ width: 844, height: 390 }); await sleep(500); s = await shot(); say('tetris: turning the phone redraws', s[0] === s[1]); await c.page.close();
+}
+
 (async () => {
   await boot({});
+  if (run('tetris')) await tetris();
   if (run('pool')) { await pool('pool8'); await pool('snooker'); }
   if (run('fps')) await require('./t_idle_fps')({ client, sleep, say, X, startGame });
   const errs = await done();

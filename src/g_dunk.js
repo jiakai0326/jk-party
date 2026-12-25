@@ -12,7 +12,7 @@
   function dkStop() { if (!dk) return; cancelAnimationFrame(dk.raf); window.removeEventListener('keydown', dk.kd); if (dk.stream) dk.stream.getTracks().forEach(t => t.stop()); dk = null; }
   function dkSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (dk && dk.key === key) return dk; dkStop();
-    dk = { key, seed: g.seed, canvas: document.createElement('canvas'), last: performance.now(), lv: 0, rnd: Math.random, my: { pts: 0, made: 0, shots: 0, dunks: 0, breaks: 0, streak: 0, best: 0 }, pops: [], shake: 0, flash: 0, rimBend: 0, net: 0, ball: null, cam: null,
+    dk = { key, seed: g.seed, canvas: document.createElement('canvas'), last: performance.now(), lv: 0, rnd: Math.random, my: { pts: (g.pts || {})[me.id] || 0, made: (g.made || {})[me.id] || 0, shots: 0, dunks: (g.dunks || {})[me.id] || 0, breaks: (g.breaks || {})[me.id] || 0, streak: 0, best: 0 }, pops: [], shake: 0, flash: 0, rimBend: 0, net: 0, ball: null, cam: null,
       hand: { st: 'off', ph: 'idle', hist: [], set: null, push: null, fol: null, cd: 0, x: null, y: null, s: 0, lm: null, seen: 0, xoT: 0, dr: { dir: -1, ext: null, top: null, bot: null } },
       video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
     dkNew(performance.now(), 1);
@@ -21,7 +21,7 @@
     const loop = () => { if (!dk || dk.key !== key) return; dkFrame(); dk.raf = requestAnimationFrame(loop); }; dk.raf = requestAnimationFrame(loop);
     return dk;
   }
-  const dkEl = G => fx.t('dunk:' + G.seed) / 1000 - 3.2;
+  const dkEl = G => fx.tk('dunk:' + G.seed) / 1000 - 3.2;
   const dkG = () => S && S.phase === 'play' && S.game === 'dunk' && S.g;
   const dkLive = () => { const G = dkG(); if (!G || !dk || G.ph !== 'play' || !G.ids.includes(me.id)) return false; const el = dkEl(G); return el >= 0 && el < DK.TIME && dk.pos.ph === 'live'; };
   // 新的一个回合：人在三分线外，防守的人在前面
@@ -153,7 +153,7 @@
       if (run) for (const id of G.ids) if (isBot(id)) dkBot(G, id, now);
       if (el > DK.TIME + 2 && !dk.ended) {
         dk.ended = 1; const seed = G.seed;
-        save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); });
+        saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); }, () => role === 'host').then(() => { if (dk && dk.seed === seed) dk.ended = 0; }); // 中间换过房主又换回来：还可以再结束一次
       }
     }
     dkDraw(G, el);
@@ -207,7 +207,8 @@
     }
   }
   function dkBot(G, id, now) { // 电脑：每 3.5–6 秒一个回合，0 / 2 / 3 / 4 分
-    const bt = dk.bots[id] || (dk.bots[id] = { next: now + 3000, pts: 0, made: 0 }); if (now < bt.next) return;
+    const bt = dk.bots[id] || (dk.bots[id] = { next: now + 3000, pts: 0, made: 0 }), p0 = G.pts[id] || 0; if (now < bt.next) return;
+    if (p0 > bt.pts) { bt.pts = p0; bt.made = G.made[id] || 0; } // 半路接手当房主：接着原本的分数算
     bt.next = now + 3500 + Math.random() * 2500; const r = Math.random(); if (r < 0.45) return;
     bt.made++; bt.pts += r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
     const seed = G.seed, v = { ...bt };

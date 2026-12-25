@@ -56,14 +56,14 @@
   }
   function hpSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (hp && hp.key === key) return hp; hpStop();
-    hp = { key, seed: g.seed, canvas: document.createElement('canvas'), balls: [], last: performance.now(), ready: 0, my: { pts: 0, made: 0, shots: 0, streak: 0, best: 0 }, pops: [], net: 0, flashT: 0,
+    hp = { key, seed: g.seed, canvas: document.createElement('canvas'), balls: [], last: performance.now(), ready: 0, my: { pts: (g.pts || {})[me.id] || 0, made: (g.made || {})[me.id] || 0, shots: 0, streak: 0, best: (g.best || {})[me.id] || 0 }, pops: [], net: 0, flashT: 0,
       hand: { st: 'off', ph: 'idle', hist: [], set: null, push: null, fol: null, cd: 0, x: null, y: null, s: 0, lm: null, seen: 0 }, arm: null, armBall: null, shotT: -1e9, video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
     hp.kd = e => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); hpShoot(1 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 14, 'key'); } }; // 电脑：空白键随便投
     window.addEventListener('keydown', hp.kd);
     const loop = () => { if (!hp || hp.key !== key) return; hpFrame(); hp.raf = requestAnimationFrame(loop); }; hp.raf = requestAnimationFrame(loop);
     return hp;
   }
-  const hpEl = G => fx.t('hoop:' + G.seed) / 1000 - 3.2;
+  const hpEl = G => fx.tk('hoop:' + G.seed) / 1000 - 3.2;
   // 投一颗：r 力（1 刚好）、a 方向（度）、by：'swipe' / 'hand' / 'key' / 'test'
   function hpShoot(r, a, by, flick) {
     const G = S && S.phase === 'play' && S.game === 'hoop' && S.g; if (!G || !hp || G.ph !== 'play' || !G.ids.includes(me.id)) return null;
@@ -171,13 +171,14 @@
       if (run) for (const id of G.ids) if (isBot(id)) hpBot(G, id, now);
       if (el > HP.TIME + 2 && !hp.ended) { // 时间到（等最后几颗球落地）：排名
         hp.ended = 1; const seed = G.seed;
-        save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); });
+        saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); }, () => role === 'host').then(() => { if (hp && hp.seed === seed) hp.ended = 0; }); // 中间换过房主又换回来：还可以再结束一次
       }
     }
     hpDraw(G, el, hx);
   }
   function hpBot(G, id, now) { // 电脑：每 1.6–2.8 秒投一颗，一半进
-    const bt = hp.bots[id] || (hp.bots[id] = { next: now + 1500, pts: 0, made: 0, streak: 0 }); if (now < bt.next) return;
+    const bt = hp.bots[id] || (hp.bots[id] = { next: now + 1500, pts: 0, made: 0, streak: 0 }), p0 = G.pts[id] || 0; if (now < bt.next) return;
+    if (p0 > bt.pts) { bt.pts = p0; bt.made = G.made[id] || 0; } // 半路接手当房主：接着原本的分数算
     bt.next = now + 1600 + Math.random() * 1200; if (Math.random() > 0.5) { bt.streak = 0; return; }
     bt.streak++; bt.made++; bt.pts += 2 + (Math.random() < 0.3 ? 1 : 0) + (bt.streak >= 3 ? 1 : 0);
     const seed = G.seed, v = { ...bt };

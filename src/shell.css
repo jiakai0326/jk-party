@@ -137,7 +137,7 @@ html.kb .gl-nav{display:none}
 .sh-x{position:absolute;z-index:3;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--sh-tag);color:var(--g-ink);font:600 24px/1 var(--fb);box-shadow:0 2px 8px var(--g-sh)}
 .sh-pc{text-align:center;padding-bottom:12px}.sh-pc canvas{display:block;margin:-6px auto 0;width:190px;height:180px}.sh-pc h3{padding:0 44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-ls{margin-top:8px}.sh-li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:none;text-align:left;color:var(--g-ink);opacity:1}.sh-li+.sh-li{border-top:1px solid var(--g-ln)}.sh-li .tx{min-width:0;flex:1}.sh-li b{display:block;font:700 16px/1.3 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-li small{font-size:14px;color:var(--g-mu)}
-.sh-sheet.gd{padding:0;display:flex;flex-direction:column;overflow:hidden}.gd>.sh-cov{width:100%;height:190px;border-radius:0}.gd>.sh-cov i{font-size:92px}.sh-gd{overflow:auto;padding:16px 18px 6px;min-height:0}.sh-gd h3{padding:0}
+.sh-sheet.gd{padding:0;display:flex;flex-direction:column;overflow:hidden}.gd>.sh-cov{width:100%;height:190px;border-radius:0}.gd>.sh-cov i{font-size:92px}.gd>.sh-cov img{object-position:50% 30%}.sh-gd{overflow:auto;padding:16px 18px 6px;min-height:0}.sh-gd h3{padding:0}
 .sh-gd .sh-tg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.sh-gd .sh-tg span{font:700 13px/1 var(--fb);padding:7px 11px;border-radius:99px;background:var(--g-ln);color:var(--g-ink)}.sh-gd .gs-how{color:var(--g-ink)}
 .sh-ft{flex:none;padding:12px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--g-ln)}
 
@@ -180,3 +180,21 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 @media (prefers-reduced-motion:reduce){.sh main,.sh-bg,.sh-sheet{animation:none}.sh-p{transition:none}}
 .sh-bad{color:var(--g-dn);font-size:14px;font-weight:700;margin:10px 0}
 .sh-hero{isolation:isolate} /* 大厅画面里的层级只在里面算，不会盖住弹出来的卡 */
+
+/* 📣 叫他来：弹出来的小卡（大厅用玻璃的颜色；游戏里没有 --g-*，用后面那个） */
+#clCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:10002;box-sizing:border-box;font-family:var(--fb,system-ui,sans-serif)}
+#clCard p{margin:0;overflow:hidden;text-overflow:ellipsis}
+#clCard.cl-card{width:min(92vw,400px);padding:14px;border-radius:22px;background:var(--g-solid,#fff);color:var(--g-ink,#0f1c36);border:1px solid var(--g-ln,rgba(15,40,90,.13));box-shadow:0 12px 32px rgba(8,20,50,.3);animation:clin .22s cubic-bezier(.2,.8,.2,1)}
+#clCard.cl-card p{font-size:18px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}#clCard.cl-card p b{font-weight:800}
+#clCard.cl-card div{display:flex;gap:10px;margin-top:12px}
+#clCard button{flex:1;min-height:48px;border:0;border-radius:15px;font:700 17px/1 var(--fb,system-ui,sans-serif)}
+#clNo{background:var(--g-ln,rgba(15,40,90,.13));color:var(--g-ink,#0f1c36)}#clGo{flex:1.6;background:var(--g-pr,#1f55ee);color:var(--g-on,#fff)}
+#clCard.cl-strip{pointer-events:none;top:calc(3px + env(safe-area-inset-top,0px));max-width:min(84vw,360px);padding:5px 14px;border-radius:99px;background:rgba(10,14,26,.84);color:#fff;animation:clin .22s ease-out}
+#clCard.cl-strip p{font-size:13.5px;line-height:1.35;font-weight:500;white-space:nowrap}#clCard.cl-strip b{font-weight:800}#clCard.cl-strip small{margin-left:8px;font-size:12.5px;opacity:.78}
+@keyframes clin{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#clCard{animation:none!important}}
+@media (orientation:landscape) and (max-height:480px){#clCard.cl-card{width:min(70vw,420px);padding:10px 12px;display:flex;align-items:center;gap:12px}#clCard.cl-card p{flex:1;font-size:16px}#clCard.cl-card div{margin-top:0;flex:none}#clCard.cl-card button{min-width:76px;min-height:44px}}
+.cl-ls{margin-top:14px;padding-top:10px;border-top:1px solid var(--g-ln)}.cl-ls h4{margin:0 0 2px;font:700 15px/1.4 var(--fb);color:var(--g-mu)}
+.cl-li{display:flex;align-items:center;gap:10px;min-height:56px}.cl-li+.cl-li{border-top:1px solid var(--g-ln)}.cl-li span{flex:1;min-width:0}.cl-li b{display:block;font:700 16px/1.3 var(--fb);color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-li small{display:block;font:500 14px/1.35 var(--fb);color:var(--g-mu)}
+.cl-li button{flex:none;min-width:92px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--g-pr);color:var(--g-on);font:700 15px/1 var(--fb)}.cl-li button:disabled{background:var(--g-ln);color:var(--g-mu)}
+#ov .hint.cl-tip{margin-top:10px}

@@ -331,8 +331,11 @@
   }
   function katMyFinish(c) {
     const ms = c.fin, G = katG(); sfx.win(); fx.vib(60); kat.in.l = kat.in.r = kat.in.d = 0;
-    if (!G) return; const seed = G.seed;
-    katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = g.fin || {}; if (g.fin[me.id]) return false; g.fin[me.id] = ms; });
+    if (G) katFinSave(G, ms);
+  }
+  function katFinSave(G, ms) { // 冲线那一下刚好断网：存不进去就每 3 秒再试
+    const seed = G.seed, k0 = kat, end = () => { k0.finAt = performance.now(); }; kat.finAt = 1e15;
+    katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = g.fin || {}; if (g.fin[me.id]) return false; g.fin[me.id] = ms; }).then(end, end);
   }
   // ── 名次：跑完的照时间，没跑完的照跑了多远 ──
   function katRank(G) {
@@ -376,9 +379,10 @@
     if (role === 'host') {
       G.ids.forEach((id, k) => {
         if (!isBot(id) || kat.bots[id]) return;
-        const b = katCar(id, T, k), p = kat.pos[id], lv = G.lv === 'easy' ? 0 : G.lv === 'hard' ? 2 : 1, r = rng32((G.seed ^ (k * 7919)) >>> 0), u = r();
+        const b = katCar(id, T, k), p = kat.pos[id], o = !(p && p.tx != null) && kat.old && kat.old.b[id], lv = G.lv === 'easy' ? 0 : G.lv === 'hard' ? 2 : 1, r = rng32((G.seed ^ (k * 7919)) >>> 0), u = r();
         b.skill = [0.8, 0.87, 0.94][lv] + u * 0.08; b.care = [0.45, 0.72, 0.9][lv] + u * 0.08; b.pro = lv === 2 || (lv === 1 && u > 0.6);
         if (p && p.tx != null) { Object.assign(b, { x: p.x, z: p.z, h: p.h, va: p.va, v: p.v, tot: p.tot, fin: p.fin || 0 }); b.i = katNear(T, b.x, b.z, 0, 0, T.N - 1); b.pr = b.i; b.lapN = Math.max(0, Math.floor(b.tot / T.N)); }
+        if (o) Object.assign(b, o, { slot: k }); // 房主重新整理：电脑车接着跑，不回起点
         if ((G.fin || {})[id]) b.fin = G.fin[id];
         kat.bots[id] = b; delete kat.pos[id];
       });
@@ -396,12 +400,13 @@
   }
   // ── 网络：位置 ──
   const katFl = c => (c.dr ? 1 : 0) | (c.bo > 0 ? 2 : 0) | (c.sp > 0 ? 4 : 0) | (c.sh > 0 ? 8 : 0) | (c.sn > 0 ? 16 : 0) | (c.fin ? 32 : 0) | (c.sl > 0 ? 64 : 0);
-  const katMsg = c => ({ t: 'katm', id: c.id, x: katNum(c.x, 2), z: katNum(c.z, 2), h: katNum(c.h, 3), a: katNum(c.va, 3), v: katNum(c.v, 1), y: katNum(c.y, 1), s: katNum(c.st, 1), p: katNum(c.tot, 2), f: katFl(c), d: c.dr ? c.dd : 0 });
+  const katMsg = c => ({ t: 'katm', id: c.id, x: katNum(c.x, 2), z: katNum(c.z, 2), h: katNum(c.h, 3), a: katNum(c.va, 3), v: katNum(c.v, 1), y: katNum(c.y, 1), s: katNum(c.st, 1), p: katNum(c.tot, 2), f: katFl(c), d: c.dr ? c.dd : 0, g: kat.seed, e: katNum(katEl({ seed: kat.seed }), 1), n: c.fin || 0 });
   function katNet(m) { // 别人的车：记下在哪、往哪、多快；画的时候照速度往前推
     const G = katG(), now = performance.now(); let p = kat.pos[m.id];
+    if (G && m.g === G.seed && m.e - katEl(G) > 6) kat.tOff += m.e - katEl(G); // 半路进来 / 手机睡着过：比赛的时间跟大家一样（慢几秒开始的不动）
     if (!p) p = kat.pos[m.id] = { id: m.id, x: m.x, z: m.z, h: m.h, va: m.a, v: m.v, y: 0, st: 0, tot: m.p, slot: G ? Math.max(0, G.ids.indexOf(m.id)) : 0, tx: null, spA: 0 };
     if (p.tx == null || Math.hypot(m.x - p.x, m.z - p.z) > 30) { p.x = m.x; p.z = m.z; p.h = m.h; }
-    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? p.fin || 1 : 0, sl: m.f & 64 ? 1 : 0 });
+    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? m.n || p.fin || 1e12 : 0, sl: m.f & 64 ? 1 : 0 });
   }
   function katSmooth(dt, now) {
     for (const p of Object.values(kat.pos)) {
@@ -452,6 +457,16 @@
     if (t.id === 'katRdyTilt') { const ok = await katSetTilt(t.checked); t.checked = ok; sfx.tap(); }
   });
 
+  // ── 重新整理 / 离开再回来：每秒记一次，回来接着跑（时间也接着走，不然会算成比别人快）──
+  function katKeep(G, now, el) {
+    if (now - (kat.kept || 0) < 1000 || G.ph !== 'play' || !kat.me || katLocal(G)) return; kat.kept = now;
+    const c = o => { const q = { ...o }; delete q.seen; delete q.sent; return q; }, b = {}; if (role === 'host') for (const id in kat.bots) b[id] = c(kat.bots[id]);
+    try { sessionStorage.setItem('katMe', JSON.stringify({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b })); } catch {}
+  }
+  function katBack(g) {
+    try { const q = JSON.parse(sessionStorage.getItem('katMe') || 'null'); if (!q || q.k !== kat.key || !kat.me || g.ph !== 'play') return; kat.old = q; Object.assign(kat.me, q.me, { v: Math.min(7, q.me.v) }); const e = q.e + Math.max(0, Date.now() - q.at) / 1000; if (e > katEl(g)) kat.tOff += e - katEl(g); } catch {}
+  }
+
   // ── 开一局 / 收掉 ──
   function katStop() { if (!kat) return; katTiltOff(); cancelAnimationFrame(kat.raf); window.removeEventListener('keydown', kat.kd); window.removeEventListener('keyup', kat.ku); window.removeEventListener('pointerup', kat.pu); window.removeEventListener('pointercancel', kat.pu); if (kat.r3) { try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} } kat = null; }
   function katSetup(V) {
@@ -459,7 +474,7 @@
     const T = katTrack(g.trk || 0);
     kat = { key, seed: g.seed, T, laps: g.laps || 3, canvas: document.createElement('canvas'), me: null, bots: {}, pos: {}, soaps: [], rings: [], fly: [], puffs: [], boxT: [], feed: [], rk: g.ids.slice(), sn: 0, in: { l: 0, r: 0, d: 0, wh: 0, keys: {} }, last: performance.now(), sent: 0, hud: 0, rkT: 0, hostT: 0, tOff: 0, camH: null, tilt0: 0, tiltA: 0, shake: 0, hurt: 0, note: null, ema: 0.016 };
     kat.canvas.className = 'kat2d';
-    const k = g.ids.indexOf(me.id); if (k >= 0) { kat.me = katCar(me.id, T, k); if ((g.fin || {})[me.id]) kat.me.fin = g.fin[me.id]; }
+    const k = g.ids.indexOf(me.id); if (k >= 0) { kat.me = katCar(me.id, T, k); katBack(g); if ((g.fin || {})[me.id]) kat.me.fin = g.fin[me.id]; }
     katBotsEnsure(g);
     kat.kd = e => { if (!kat) return; const kk = (e.key || '').toLowerCase(); if (['arrowleft', 'arrowright', 'a', 'd', ' ', 'shift'].includes(kk)) { kat.in.keys[kk] = 1; if (kk.startsWith('arrow') || kk === ' ') e.preventDefault(); } if (e.repeat) return; if (kk === 'e' || kk === 'enter' || kk === 'arrowup') { if (kat.me) katUse(kat.me); } };
     kat.ku = e => { if (kat) delete kat.in.keys[(e.key || '').toLowerCase()]; };
@@ -478,7 +493,7 @@
     const all = { ...fin, ...add }, hum = G.ids.filter(id => !isBot(id)), ts = Object.values(all), first = ts.length ? Math.min(...ts) : 0;
     const over = (hum.length ? hum.every(id => all[id]) : G.ids.every(id => all[id])) || (first && el * 1000 > first + KAT.END_AFTER * 1000) || el > KAT.MAXT;
     if (!over && !Object.keys(add).length) return;
-    const prog = {}; if (over) for (const id of G.ids) if (!all[id]) { const c = katOf(id); prog[id] = c ? c.tot : -99; }
+    const prog = {}; if (over) for (const id of G.ids) if (!all[id]) { const c = katOf(id); if (c && c.fin && c.fin < 1e9) { add[id] = c.fin; continue; } prog[id] = c ? c.tot : -99; }
     const seed = G.seed, full = kat.laps * kat.T.N; kat.saving = 1;
     const done = () => { if (kat) kat.saving = 0; };
     katSave(st => { const g = st.g; if (!g || st.game !== 'kart' || g.seed !== seed || g.ph !== 'play') return false; g.fin = { ...(g.fin || {}), ...add }; if (over) katOver(st, prog, full); }).then(done, done);
@@ -500,8 +515,9 @@
     const el = katEl(G), run = G.ph === 'play' && el >= 0, me_ = kat.me;
     if (G.ph === 'play' && el < 0) { const n = Math.ceil(-el); if (n <= 3 && fx.once('katc:' + G.seed + ':' + n)) sfx.tick(); }
     if (run && fx.once('katgo:' + G.seed)) sfx.go();
-    katBotsEnsure(G); kat.over = G.ph === 'over';
+    katBotsEnsure(G); kat.over = G.ph === 'over'; katKeep(G, now, el);
     if (me_ && (G.fin || {})[me.id] && !me_.fin) me_.fin = G.fin[me.id];
+    if (me_ && me_.fin && G.ph === 'play' && !(G.fin || {})[me.id] && now - (kat.finAt || 0) > 3000 && navigator.onLine !== false) katFinSave(G, me_.fin);
     kat.shake = Math.max(0, kat.shake - dt); kat.hurt = Math.max(0, kat.hurt - dt);
     if (run || G.ph === 'over') {
       const n = kat.rk.length;
