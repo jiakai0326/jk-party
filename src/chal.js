@@ -152,7 +152,7 @@
   async function chDetail(cd, data) {
     let at, shown = ''; if (!data) { chWait(); at = chSeq; await chFlushSay(); let r = await chApi('ch_get', { p_code: cd }); if (r.err === '先写你的名字' && (await chNeedName())) r = await chApi('ch_get', { p_code: cd }); if (at !== chSeq) return; if (r.auth) return chLogin(() => chDetail(cd), cd); if (r.err) { chShow(`${chTop('挑战')}<div class="ch-emp"><i>🤔</i><b>${esc(r.err)}</b></div><button class="btn gold" id="chRe">${r.net ? '再试' : '看我的挑战'}</button>`, r.net ? cd : 'me'); chTap('chBk', chLeave); chTap('chRe', () => (r.net ? chDetail(cd) : chList())); return; } data = r.data; }
     const draw = c => { shown = JSON.stringify(c); const y = window.scrollY, ph = chPhase(c), first = !at || !$('.ch-body'); at = chShow(`${chTop(ph === 'end' ? '结果' : '每天' + chGoal(c))}<div class="ch-body">${ph === 'open' ? chOpenHTML(c) : ph === 'end' ? chEndHTML(c) : chLiveHTML(c, ph)}</div>`, c.code); if (!first) window.scrollTo(0, y); bind(c); again(); };
-    const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (document.hidden || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq || $('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) draw(r.data); else again(); }, window.__chPoll || 8000); };
+    const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (document.hidden || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) draw(r.data); else again(); }, window.__chPoll || 8000); };
     const act = (fn, a) => async b => chBusy(b, async () => { const r = await chApi(fn, a); if (r.err) { fx.toast(r.err); sfx.err(); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } return null; } sfx.ok(); if (r.data && r.data.people) draw(r.data); return r.data; });
     const bind = c => {
       chTap('chBk', chList);
@@ -203,7 +203,7 @@
     const begin = async () => { const r = await chApi('ch_begin', { p_code: c.code, p_id: id }); return r.err || ''; };
     const keep = (v, s) => chDraft.set({ id, code: c.code, k: c.kind, v, s, u: chU.id }); // 每一下都先放手机
     const end = async v => { if (!(v > 0)) { chDraft.del(); return; } const r = await chFlush(); if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (base < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) fx.toast('网络不通。先放在手机，下次打开自动送', 4500); else if (r.err) { sfx.err(); fx.toast(r.err, 4500); } };
-    await chFlushSay(); (c.kind === 'push' ? chCam : chRun)({ goal: c.target, base, begin, keep, end });
+    if ((await chFlushSay()).net) { fx.toast('网络不通，刚才那次还没送出去。等一下再开始'); return; } (c.kind === 'push' ? chCam : chRun)({ goal: c.target, base, begin, keep, end });
   }
   function chClaim(c, draw) { // 用别的 app 跑的
     const b = document.createElement('div'); b.className = 'sheetbg'; b.innerHTML = `<div class="sheet"><div class="sh-h"><b>用别的 app 跑了</b><button class="ib" id="chCx" aria-label="关掉">×</button></div><p class="hint">写今天跑的。朋友看过你的截图、按确认，才算。</p>
