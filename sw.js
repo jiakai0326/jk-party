@@ -14,6 +14,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (/\/privacy\.html$/.test(u.pathname)) return; // 私隐说明是另外一页：不可以存成没网时的游戏页
   if (u.origin === self.location.origin) {
     if (r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) {
       e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put('./index.html', cp)); } return res; })
