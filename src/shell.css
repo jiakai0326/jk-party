@@ -178,3 +178,4 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
   .sh-sheet{max-height:96svh;border-radius:24px;margin-bottom:2svh}.gd>.sh-cov{height:96px}.gd>.sh-cov i{font-size:56px}.sh-pc canvas{width:130px;height:122px}
 }
 @media (prefers-reduced-motion:reduce){.sh main,.sh-bg,.sh-sheet{animation:none}.sh-p{transition:none}}
+.sh-bad{color:var(--g-dn);font-size:14px;font-weight:700;margin:10px 0}

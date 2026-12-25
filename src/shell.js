@@ -198,7 +198,7 @@
       ${OFF ? '' : `<div class="gl sh-set last">${shRow('shPw', '超级密码', admin.ok ? '已经开了，进房间后在菜单里' : '')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
   }
   function shRename() { // 账号的名字：大家都不一样，所以要问过服务器才算改好
-    shSheet(`<h3>改名字</h3><p class="gl-mu">朋友看到的名字</p><input id="rnm" class="sh-in" maxlength="12" autocomplete="nickname" aria-label="新的名字" value="${esc(me.name)}"><p class="err" id="rnE" role="alert" hidden></p><button class="gl-btn" id="rnOk">存</button>`);
+    shSheet(`<h3>改名字</h3><p class="gl-mu">朋友看到的名字</p><input id="rnm" class="sh-in" maxlength="12" autocomplete="nickname" aria-label="新的名字" value="${esc(me.name)}"><p class="sh-bad" id="rnE" role="alert" hidden></p><button class="gl-btn" id="rnOk">存</button>`);
     const i = $('#rnm'), b = $('#rnOk'), e = $('#rnE'), no = t => { e.textContent = t; e.hidden = false; sfx.err(); };
     b.onclick = async () => { const n = i.value.trim(); if (!n) return no('写你的名字'); b.disabled = true; const r = await AUTH.save({ name: n }); b.disabled = false; if (!i.isConnected) return; if (r.err) return no(r.err); shShut(); fx.toast('名字改好了'); if (shAlive()) shDraw(); };
     i.onkeydown = ev => { if (ev.key === 'Enter') b.click(); }; i.focus();
