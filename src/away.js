@@ -152,6 +152,7 @@
       const g = st.g, un = id => g.tasks[id].find(t => !(g.done[id] || {})[t]), id = g.ph === 'play' && Date.now() - (g.awT || 0) > 10000 && g.ids.find(x => off(x) && !g.imp.includes(x) && un(x) != null); if (!id) return false;
       g.awT = Date.now(); g.done[id] = { ...(g.done[id] || {}), [un(id)]: 1 }; imCheck(st);
     },
+    whoami(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.got[id])) return false; whoEnd(st); }, // 在的人都猜到了就结束
     escape(st, off) { // 操作的人 / 有线索的人不在：线索重新发给在的人（跟按「线索重新发」一样）
       const g = st.g; if (g.ph !== 'run' || !g.ids.some(off) || !awHere(g.ids, off).length) return false; g.dn++; ezDeal(st, g); ezBump(g, 2, '有人断线，线索重新发了，看一下自己的', null);
     },

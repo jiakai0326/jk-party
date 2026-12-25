@@ -54,6 +54,7 @@ const ASK = {
   charades: { n: 3, set: 'g.ids = [A, H, B]; g.ti = 0; g.ph = "ready"', stuck: 'g.ph === "ready" && g.ids[g.ti] === A' },
   tod: { n: 3, set: 'g.ph = "choose"; g.who = A', stuck: 'g.ph === "choose" && g.who === A' },
   count: { n: 2, set: 'g.ph = "play"; g.count = 1; g.last = H; g.hist = [{ k: 1, by: H }]', stuck: 'g.last === H' },
+  whoami: { n: 3, set: 'g.got = { [H]: 1, [B]: 2 }', stuck: 'g.ph === "play"' },
   escape: { n: 3, set: 'g.ids = [H, A, B]; g.deal = { [H]: [], [A]: [0], [B]: [] }', stuck: 'g.ids.includes(A)' },
   imp: { n: 3, bots: 1, set: 'g.imp = [H]; g.ph = "play"; g.done = {}', stuck: '!Object.keys(g.done[A] || {}).length' },
 };
