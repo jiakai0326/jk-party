@@ -1813,6 +1813,33 @@ body.glass #newsBar{background:var(--g-pr);color:var(--g-on);border-bottom:0}
 body.glass .pill:not(.on):not(.gold){background:var(--panel2);color:var(--g-ink);border-color:var(--g-ln)}
 body.glass .pill.on{color:var(--g-on)}
 body.glass .chx-pk{--gold:#ffcf3d;--gold2:#ffe08a;--ink:#fff;--mute:#c9d3ea} /* 换角色整页是深色的：字和框用亮的颜色 */
+/* ───── 🌙 晚上（body.glass[data-night]，谁开：tpl.html 的 NT）：吉隆坡晚上的天空。玻璃卡是深色半透明、上缘一条亮线，字是亮的。
+   只换颜色，不加动画、不加模糊：跟白天一样省电。星星是一张不会动的底图，远处大楼的窗灯是一个 SVG 图案（#ntWin）。 */
+body.glass[data-night]{--g-ink:#f2f5ff;--g-mu:#b4c0e0;--g-ln:rgba(170,190,255,.17);--g-pr:#4d7dff;--g-pr2:#6189f9;--g-on:#fff;--g-ye:#ffcf3d;--g-yi:#2b2100;--g-ok:#5fe6ab;--g-dn:#ff9c90;
+--g-card:rgba(38,52,108,.5);--g-hi:rgba(255,255,255,.22);--g-hi2:rgba(98,122,214,.3);--g-edge:rgba(170,190,255,.13);--g-soft:rgba(150,172,255,.13);--g-solid:#141c40;--g-sh:rgba(0,0,12,.42);
+--g-sky1:#070b22;--g-sky2:#2e2c74;--g-sun:rgba(150,150,255,.17);--g-far:url(#ntWin) #161d4c;--g-tower:#2d3a7a;--g-line:#ffe2a0;--g-grass:#123a36;--g-tree:#0f4438;--g-tree2:#175c49;--g-plaza:#2b315f;--g-plaza2:#5661a8;
+--sh-mint:#0f2440;--sh-low:#0a1330;--sh-tag:rgba(14,20,48,.84);--sh-veil:rgba(2,6,20,.6);--sh-off:rgba(170,190,255,.26);--sh-trunk:#2c211d;
+--bg:#0a1330;--panel:rgba(38,52,108,.52);--panel2:rgba(46,62,124,.86);--line:rgba(170,190,255,.17);--hair:rgba(170,190,255,.12);--hair2:rgba(170,190,255,.24);--dim:#93a0c4;--gold:#8fb0ff;--gold2:#b9ccff;--gold3:#3b4c8c;
+background:#0a1330;color-scheme:dark}
+body.glass[data-night]::before{background:linear-gradient(#070b22 0,#272768 34%,#10263f 62%,#0a1330 100%)}
+body.glass[data-night] .sh-sc{background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#dfe6ff 0 .8px,transparent 1.4px),radial-gradient(circle,#fff 0 .7px,transparent 1.3px);background-size:173px 131px,97px 113px,61px 149px;background-position:20px 14px,58px 40px,7px 66px;background-repeat:repeat}
+body.glass[data-night] .toast{color:#0f1c36}
+body.glass[data-night] .nw-bg,body.glass[data-night] .sheetbg{background:rgba(2,6,20,.62)}
+body.glass[data-night] .nw-card{background:linear-gradient(180deg,#232e60,var(--g-solid));border-color:rgba(170,190,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+/* 大标题原本后面藏着一条金色渐变（只画在字里面，看不到）：晚上拿掉，量对比才量得对；底部导航要够深，选中的那个用亮蓝 */
+body.glass[data-night] .gl-h1{background:none;filter:none}
+body.glass[data-night] .gl-nav{background:linear-gradient(155deg,rgba(50,64,130,.86),rgba(16,23,56,.9) 60%)}
+body.glass[data-night] .gl-nav .on,body.glass[data-night] .sh-inv .cd{color:#a9c2ff}
+/* 🔈 没有声音的卡：晚上不要一张白卡 */
+body.glass[data-night] .snd-card{background:linear-gradient(180deg,#232e60,var(--g-solid));color:var(--g-ink);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(170,190,255,.16)}
+body.glass[data-night] .snd-card small{background:rgba(170,190,255,.12)}
+body.glass[data-night] .snd-card button:not(#sndYes){background:rgba(170,190,255,.2);color:var(--g-ink)}
+/* 「我」页的选择：自动 / 白天 / 晚上 */
+.nt-row{flex-wrap:wrap}
+.nt-seg{display:flex;flex:none;gap:2px;padding:3px;border-radius:99px;background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-ln)}
+.nt-seg button{min-width:56px;min-height:44px;padding:0 12px;border:0;border-radius:99px;background:none;font:700 15px/1 var(--fb);color:var(--g-ink)}
+.sh .nt-seg button[aria-pressed=true]{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on);box-shadow:0 3px 10px var(--g-sh)}
+body.glass[data-night] .sh-top :is(h1,small){text-shadow:0 0 4px #0a0f2c,0 2px 12px #0a0f2c,0 0 18px #0a0f2c} /* 标题压在亮灯的塔上也读得到 */
 
 /* ───── 👤 登入画面（auth.js）：颜色只用 --g-* ───── */
 .au{margin:0 -16px;min-height:100dvh;display:flex;flex-direction:column}
@@ -2256,6 +2283,18 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="ntWin" width="26" height="30" patternUnits="userSpaceOnUse"><rect width="26" height="30" fill="#161d4c"/><g fill="#ffd27a"><rect x="3" y="4" width="3" height="4" opacity=".9"/><rect x="15" y="4" width="3" height="4" opacity=".35"/><rect x="9" y="12" width="3" height="4" opacity=".7"/><rect x="21" y="12" width="3" height="4" opacity=".9"/><rect x="3" y="20" width="3" height="4" opacity=".4"/><rect x="15" y="20" width="3" height="4" opacity=".8"/></g></pattern></defs></svg>
+<script>/* 🌙 白天 / 晚上（glass.css 的 body.glass[data-night]）。放在最前面：画面出来以前就决定，开 app 不会先闪白的。jk_theme = day / night，没有 = 自动（跟手机，或晚上 7 点到早上 7 点） */
+(function(){var d=document,K='jk_theme',L=[['auto','自动'],['day','白天'],['night','晚上']],mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function get(){try{var v=localStorage.getItem(K);if(v==='day'||v==='night')return v}catch(e){}return'auto'}
+function is(h){var p=get();if(p!=='auto')return p==='night';if(mq&&mq.matches)return true;if(h==null){if(window.__jkTest)return false;h=new Date().getHours()}return h>=19||h<7}
+function apply(){var n=is(),b=d.body,m=d.querySelector('meta[name=theme-color]'),c=b.classList.contains('glass')?(n?'#070b22':'#7cbfff'):'#0b0908',q=d.querySelectorAll('[data-nt]'),p=get(),i;
+if(b.hasAttribute('data-night')!==n){if(n)b.setAttribute('data-night','');else b.removeAttribute('data-night')}if(m&&m.getAttribute('content')!==c)m.setAttribute('content',c);
+for(i=0;i<q.length;i++)q[i].setAttribute('aria-pressed',q[i].getAttribute('data-nt')===p)}
+function tick(){apply();var t=new Date(),h=t.getHours(),x=new Date(t.getTime());x.setHours(h<7?7:h<19?19:31,0,5,0);setTimeout(tick,Math.max(5000,x-t))}
+window.NT={get:get,is:is,apply:apply,set:function(v){try{if(v==='day'||v==='night')localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}apply()},
+row:function(){var p=get(),s='';for(var i=0;i<3;i++)s+='<button type="button" data-nt="'+L[i][0]+'" aria-pressed="'+(L[i][0]===p)+'" onclick="NT.set(\''+L[i][0]+'\')">'+L[i][1]+'</button>';return'<div class="sh-sr nt-row"><span><b>白天 / 晚上</b><small>自动 = 跟手机，或晚上 7 点到早上 7 点</small></span><span class="nt-seg" role="group" aria-label="白天或晚上">'+s+'</span></div>'}};
+tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply)}d.addEventListener('visibilitychange',function(){if(!d.hidden)apply()})})();</script>
 <div id="app"></div>
 <script>// 牛冬菇 1.0 规则引擎（纯函数，不碰网络和画面）
 // 牌：{r:1..13, s:'S'|'H'|'D'|'C'} ；鬼牌：{j:1}（id 用来分辨）
@@ -2774,7 +2813,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ───────── 首页 ─────────
-  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
+  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); window.NT.apply(); /* 状态栏颜色：白天 / 晚上 / 游戏里（tpl.html 的 NT）*/ }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
   function home(err = '') { // 首页 = 外壳（shell.js：大厅 / 游戏 / 开房间 / 挑战 / 我）
     uiGlass(true);
     joinN++; leaveRoom(true); invalidate(); ov.innerHTML = ''; shErr = err;
@@ -3047,21 +3086,27 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   async function p2pStart() {
     if (OFF) return; // 离线：只有自己
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
-    if (!(await loadPeer())) { p2p.err = 'PeerJS 载入失败'; return; }
+    for (let n = 0; !(await loadPeer()); n++) { // 进房间那一刻网络抖一下：以前就整场没有直连。现在隔 3、6、12…最多 30 秒再载一次
+      p2p.err = 'PeerJS 载入失败'; await new Promise(r => setTimeout(r, Math.min(30000, 3000 * Math.pow(2, n)))); if (p2p.room !== room || code !== room) return;
+    }
     if (p2p.room !== room || code !== room) return;
-    let re = 0;
+    let re = 0, rn = 0, rt = 0; // rn = 跟 PeerJS 服务器断线后试了几次
     const mk = () => { try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
-      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; p2pDial(); });
+      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
-      peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
+      // 断线：第一次马上接，之后隔 1、2、4…最多 15 秒。以前没有等：没网络时 WebSocket 一开就断，变成一秒重连几十上百次（手机烫）
+      const again = () => { clearTimeout(rt); rt = 0; if (p2p.peer !== peer || peer.destroyed || !peer.disconnected) return; try { peer.reconnect(); } catch {} };
+      peer.on('disconnected', () => { if (p2p.peer !== peer || rt) return; rt = setTimeout(again, rn ? Math.min(15000, 1000 * Math.pow(2, rn - 1)) : 0); rn++; });
+      p2p.redo = again; // 网络回来 / 回到这个画面：不用等
       peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error';
         // 重开网页：旧的那一页还没让出这个号码（unavailable-id）→ 以前就整场没有直连。现在等一下再试，最多 5 次，越等越久，旧的先关掉
         if (e && e.type === 'unavailable-id' && p2p.peer === peer && re < 5) setTimeout(() => { if (p2p.peer !== peer || p2p.room !== room || code !== room) return; try { peer.destroy(); } catch {} mk(); }, 2500 * ++re); });
     } catch {} };
     mk();
   }
+  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
@@ -28858,7 +28903,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function micCtxRebuild() { // iPhone 开 / 关麦会换声音模式，旧的 AudioContext 会变成没声音：换一个新的
     const c = MR.ctx, rel = !!MR.proc; micRelayStop(); micMeterOff();
     for (const id in MV.wa) micWaOff(id);
-    MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null;
+    MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null; MR.away = 0;
     if (c) { c.onstatechange = null; try { c.close().catch(() => {}); } catch {} }
     const n = micCtx(); if (n && n.state !== 'running') { try { n.resume().then(micAfter, () => {}); } catch {} }
     if (mic.on && mic.stream) { micMeterOn(); if (rel) micRelayNeed(); }
@@ -29165,7 +29210,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // ───── 回到这个画面（切 App、锁屏、来电话之后）：声音自己接回去 ─────
   function micWake() {
     if (!micAny()) return;
-    if (document.hidden) { micTrackSoon(1); return; }
+    if (document.hidden) { if (micIOS() && MR.ctx) { MR.away = 1; if (!mic.on && MR.ctx.state === 'running') MR.ctx.suspend().catch(() => {}); } micTrackSoon(1); return; } // iPhone：在后面还开着的声音引擎，回来会「说在跑、时间也在走，可是没声」（跟游戏音效同一个毛病）→ 只是听的人走之前先停，回来第一次碰画面换新的
     const c = MR.ctx; if (c && c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} }
     for (const a of Object.values(mic.els)) if (a.paused && a.srcObject) a.play().then(micAfter, () => {});
     if (mic.on && mic.stream) {
@@ -29199,15 +29244,19 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function micUnlock() { // 手指碰画面的时候叫：Web Audio 开起来 + 准备几个「按过」的 <audio>（iPhone 之后才肯自己放）
     if (micIOS() && !micAny() && !mic.busy) return; // iPhone：没有人用麦就完全不碰麦这一套（以前一碰画面就多开一个 AudioContext + 4 个 <audio>，一直开着：发烫，也可能把游戏声音弄没）。有人开麦之后，碰一下画面就开
     let c = micCtx(); if (!c) return;
-    if (!micCtxOk()) { if (MR.badAt && Date.now() - MR.badAt > 1200) { micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
+    if (MR.away && !document.hidden) { micCtxRebuild(); c = MR.ctx; if (!c) return; } // 切出去回来：旧的那条可能已经没声音，看不出来，直接换
+    if (!micCtxOk()) { if (MR.frozen || (MR.badAt && Date.now() - MR.badAt > 1200)) { /* 已经量到时间不动：第一下就换，不用他再点一次 */ micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
     if (!c) return;
     if (c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {} }
+    // iPhone 手指按下去（pointerdown）那一刻不算数，play() 会被拒：放开的时候（touchend / click）要再按一次，不然这几个都是「没按过」的
+    const press = a => { const pr = a.play(); if (pr && pr.then) pr.then(() => { a._no = 0; if (MR.pool.includes(a)) a.pause(); }, () => { a._no = 1; }); };
+    for (const a of MR.pool) if (a._no && a.srcObject) try { press(a); } catch {}
     if (MR.pool.length < 4 && c.createMediaStreamDestination) {
       try {
         const d = MR.sink || (MR.sink = c.createMediaStreamDestination());
         while (MR.pool.length < 4) {
           const a = document.createElement('audio'); a.playsInline = true; a.setAttribute('playsinline', ''); a.style.display = 'none'; a.srcObject = d.stream; document.body.appendChild(a);
-          const pr = a.play(); if (pr && pr.then) pr.then(() => { if (MR.pool.includes(a)) a.pause(); }, () => {}); MR.pool.push(a);
+          MR.pool.push(a); press(a);
         }
       } catch {}
     }
@@ -29224,18 +29273,18 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   }
   async function micRelayStart() { // 开麦的人：把声音切成 0.2 秒一包
     const c = micCtx(); if (!c || !mic.stream || MR.proc || MR.starting) return;
-    MR.starting = true;
+    const tok = MR.starting = {}, end = () => { if (MR.starting === tok) MR.starting = false; }; // 每次一个号码：上一次卡住不会挡住这一次
     try { c.resume(); } catch {}
     try {
       const src0 = MR.src = c.createMediaStreamSource(mic.stream); MR.mute = c.createGain(); MR.mute.gain.value = 0;
       let node = null;
-      if (c.audioWorklet && window.AudioWorkletNode) {
+      if (c.audioWorklet && window.AudioWorkletNode && !MR.noWl) {
         try {
           if (!MR.wl) { const u = URL.createObjectURL(new Blob([MR_WL], { type: 'application/javascript' })); MR.wl = c.audioWorklet.addModule(u); }
-          await MR.wl; if (!mic.on || MR.src !== src0) throw 0;
+          let late = 0; await Promise.race([MR.wl, new Promise((_, no) => { late = setTimeout(() => { if (MR.src === src0) MR.noWl = 1; no(1); }, 2500); })]).finally(() => clearTimeout(late)); if (!mic.on || MR.src !== src0) throw 0; // 2.5 秒都没回应：改用旧的做法，不可以一直等
           node = new AudioWorkletNode(c, 'jk-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
           node.port.onmessage = e => micRelaySend(e.data); MR.kind = 'worklet';
-        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { MR.starting = false; if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
+        } catch (e) { node = null; if (!mic.on || !MR.src || MR.src !== src0) { end(); if (MR.src === src0) micRelayStop(); if (mic.on) setTimeout(micRelayNeed, 0); return; } }
       }
       if (!node) { // 旧手机：ScriptProcessor（主线程）
         node = c.createScriptProcessor(4096, 1, 1); MR.kind = 'sp';
@@ -29244,12 +29293,12 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       }
       MR.proc = node; MR.src.connect(node); node.connect(MR.mute); MR.mute.connect(c.destination);
     } catch { MR.proc = null; }
-    MR.starting = false;
+    end();
   }
   function micRelayStop() {
     try { MR.src && MR.src.disconnect(); } catch {} try { MR.proc && MR.proc.disconnect(); } catch {} try { MR.mute && MR.mute.disconnect(); } catch {}
     if (MR.proc && MR.proc.port) MR.proc.port.onmessage = null;
-    MR.src = MR.proc = MR.mute = null; MR.hang = 0;
+    MR.src = MR.proc = MR.mute = null; MR.hang = 0; MR.starting = false;
   }
   function micRelaySend(s) {
     if (!mic.on) return;
@@ -30113,7 +30162,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     const A = shAuth(), au = A && A.on ? A : null, u = au ? au.user() : acct;
     return `<section class="sh-hero mid">${shScene}<header class="sh-top"><span></span><button class="gl-btn sm soft" id="shSkin">换样子</button></header><div class="sh-stage"><button class="sh-p meP" id="chBig" aria-label="换人物"><canvas></canvas></button></div></section>
       <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p><div id="shStat"></div>
-      <h2 class="sh-gt">声音和麦克风</h2><div class="gl sh-set"><button class="sh-sw" id="shSnd" role="switch" aria-checked="${!sfx.muted}"><span><b>音效</b></span><i></i></button>${shRow('shFix', '没有声音？点这里修', '会放一段声音给你听')}<div class="sh-sr"><span><b>麦克风</b><small>进房间后按上面的 🎤 就可以讲话</small></span></div></div>
+      <h2 class="sh-gt">声音和麦克风</h2><div class="gl sh-set"><button class="sh-sw" id="shSnd" role="switch" aria-checked="${!sfx.muted}"><span><b>音效</b></span><i></i></button>${shRow('shFix', '没有声音？点这里修', '会放一段声音给你听')}<div class="sh-sr"><span><b>麦克风</b><small>进房间后按上面的 🎤 就可以讲话</small></span></div></div><h2 class="sh-gt">画面</h2><div class="gl sh-set">${NT.row()}</div>
       ${OFF ? '' : `<h2 class="sh-gt">账号</h2><div class="gl sh-set">${u ? (au ? shRow('shRen', '改名字', '朋友看到的名字') + (au.hasOld() ? '' : shRow('shOld', '接旧成绩', '以前用名字和密码登入过的人')) : '') + shRow('logout', '登出', au ? esc(u.email || '') : `现在是 ${esc(u.name || '')}`) : au ? shRow('shLogin', '登入', '登入一次就好，成绩会跟着你') : `<details class="sh-ac" ${window.__jkTest || shErr ? 'open' : ''}><summary class="sh-sr"><span><b>登入户口</b><small>登入一次就好，成绩会跟着你</small></span>${shSvg('go')}</summary><div class="in"><input id="aname" class="sh-in" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username"><input id="apw" class="sh-in" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password"><div class="sh-two"><button class="gl-btn" id="login">登入</button><button class="gl-btn soft" id="register">注册</button></div></div></details>`}${shRow('boardBtn', '各个游戏的最高纪录')}</div>`}
       <h2 class="sh-gt">帮忙</h2><div class="gl sh-set">${shRow('newsBtn', '更新了什么', `现在是 v${APP_V}`)}${OFF ? shRow('offOff', '回到联机', '有网了就按这里') : shRow('shFb', '写 feedback', '哪里不好玩、想加什么') + shRow('offOn', '离线玩', '没网的时候，一台手机对电脑')}</div>
       ${OFF ? '' : `<div class="gl sh-set last">${shRow('shPw', '超级密码', admin.ok ? '已经开了，进房间后在菜单里' : '')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
@@ -30200,6 +30249,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.60.0', d: '2026-12-25', t: ['🌙 黑夜模式来了：「我」里面可以选白天、晚上、自动', '🎤 开麦更稳：没网络时手机不会一直重连发烫，切出去再回来也听得到'] },
     { v: '0.59.0', d: '2026-12-25', t: ['🤝 登入和朋友挑战（俯卧撑、跑步）快好了，试过没问题就开放'] },
     { v: '0.58.0', d: '2026-12-25', t: ['🦟 新游戏：脸上有蚊子！看到朋友脸上有虫就喊，自己脸上的自己看不到', '🪝 勾勾乐换了新声音'] },
     { v: '0.57.0', d: '2026-12-25', t: ['👀 「更新了什么」那张卡的字看得到了，其他弹出来的卡也全部检查过', '🔊 iPhone 声音卡住的时候，会自动换另一种方法放游戏声音'] },
@@ -30226,7 +30276,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.59.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.60.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -30813,7 +30863,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     const { data, error } = await netRace(chC().rpc(fn, a || {})); if (!error) return { data };
     const m = String(error.message || ''); if (/要先登入|jwt|not authenticated/i.test(m)) { await chSess(); if (!chU) return { err: '要先登入', auth: 1 }; }
     if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') };
-    return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试' };
+    return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 }; // srv = 服务器自己坏了（不是它说「不能算」）
   }
   const chId = () => { try { return crypto.randomUUID(); } catch { const h = [...crypto.getRandomValues(new Uint8Array(16))]; h[6] = (h[6] & 15) | 64; h[8] = (h[8] & 63) | 128; const s = h.map(x => x.toString(16).padStart(2, '0')).join(''); return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`; } };
 
@@ -30830,7 +30880,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const chStreak = (c, p) => { const t = Math.min(c.day, c.days); let n = 0; for (let d = (p.vals[t - 1] || 0) >= c.target ? t : t - 1; d >= 1 && p.vals[d - 1] >= c.target; d--) n++; return n; };
   const chPhase = c => (c.state === 'open' ? 'open' : c.day < 1 ? 'soon' : c.day <= c.days ? 'live' : 'end');
   const chNow = c => (chPhase(c) === 'live' && c.me >= 0 ? c.people[c.me].vals[c.day - 1] || 0 : 0), chDone = c => c.people.filter(p => chPhase(c) === 'live' && p.vals[c.day - 1] >= c.target).length;
-  const chUrl = code => location.origin + location.pathname + '?chal=' + code;
+  const chUrl = code => location.origin + location.pathname + '?chal=' + code + (auTry ? '&try=1' : ''); // 试用期间：朋友的手机本来是关着的，链接要顺便帮他打开，不然点进来只看到大厅
 
   // ── 换画面 ──
   const chScr = () => { for (let e = chIn === 'box' && chBox; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight) return e; return document.scrollingElement || document.documentElement; };
@@ -30885,7 +30935,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   async function chFlush() { // 回 { data } = 送到了；{ net } = 还在手机；{ err } = 不能算
     const d = chDraft.get(); if (!d) return {}; if (!(d.v > 0) || !chU || d.u !== chU.id) { if (!(d.v > 0)) chDraft.del(); return {}; }
     const r = await chApi('ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
-    if (r.data) { chDraft.del(); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d }; chDraft.del(); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
+    if (r.data) { chDraft.del(); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
+    if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } } // 服务器一时出错（真的 Supabase 会回有号码的错）：做了的不可以就这样丢，留着再送；一天半还是不行才放弃
+    chDraft.del(); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
   }
   async function chFlushSay() { const r = await chFlush(); if (r.data) fx.toast(`帮你存好刚才的 ${chAmt(r.d.k, r.d.v)} ${CH_K[r.d.k].u}`); else if (r.err) fx.toast(`上次的 ${chAmt(r.d.k, r.d.v)} ${CH_K[r.d.k].u}没有算：${r.err}`, 6000); return r; }
 
@@ -31078,7 +31130,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     const root = document.createElement('div'); root.className = 'ch-full'; document.body.appendChild(root);
     const Q = s => root.querySelector(s), P = CHC.push(); let vid = null, stream = null, face = 'user', alive = true, raf = 0, vis = null, busy = false, t0 = 0, lastS = 0, tip = '', tipT = 0, wake = null, gc = null, ms = 0, ended = false;
     const camOff = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (vid) vid.srcObject = null; };
-    const close = () => { alive = false; cancelAnimationFrame(raf); camOff(); if (wake) wake.off(); root.remove(); };
+    const back = async () => { if (document.hidden || !alive || !vid || !root.classList.contains('ch-cam')) return; P.lose(); const t = stream && stream.getVideoTracks()[0]; if (!t || t.readyState === 'ended') { if (!(await open(face)) || !alive) return; vid.srcObject = stream; } vid.play().catch(() => {}); }; // 切去别的 app / 锁屏回来：iPhone 会停掉镜头或把画面定住。再播一次，断了就重开
+    document.addEventListener('visibilitychange', back);
+    const close = () => { alive = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', back); camOff(); if (wake) wake.off(); root.remove(); };
     const secs = () => Math.max(1, Math.ceil(lastS));
     const finish = () => { if (ended) return; ended = true; const n = P.n, s = secs(); close(); o.end(n, s, n + ' 下'); };
     root.innerHTML = `<button class="ch-ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h1 class="gl-h1">手机放旁边，拍侧面</h1>${CH_PIC}
@@ -31151,7 +31205,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       Q('.ch-km').textContent = (Math.floor(m / 10) / 100).toFixed(2); Q('#chTi').textContent = hms; Q('#chPa').textContent = pc && pc < 3600 ? `${Math.floor(pc / 60)}:${String(Math.floor(pc % 60)).padStart(2, '0')}` : '–';
       Q('#chTot').textContent = `${(Math.floor(a / 10) / 100).toFixed(2)} / ${chKm(o.goal)} 公里`; Q('.ch-bar i').style.width = Math.min(100, a / o.goal * 100) + '%'; Q('.ch-bar').classList.toggle('ok', a >= o.goal);
       const old = fixAt && Date.now() - fixAt > 12000, g = Q('.ch-gps'), good = !R.weak && !old; g.className = 'ch-gps ' + (good ? 'g' : fixAt ? 'w' : ''); g.textContent = good ? 'GPS 好' : fixAt ? 'GPS 弱' : '找 GPS…';
-      const e = Q('.ch-msg'), t = err || (R.fast ? '太快了，不像跑步。这段不算' : msg || (!good && fixAt ? 'GPS 弱，去空旷一点的地方' : '')); e.textContent = t || '屏幕要一直开着'; const ok = !!t && t === msg && !msgW; e.classList.toggle('wn', !!t && !ok); e.classList.toggle('ok', ok);
+      const e = Q('.ch-msg'), t = err || (R.fast ? '太快了，不像跑步。这段不算' : msg || (!good && fixAt ? 'GPS 弱，去空旷一点的地方' : '')); const dim = !t && s >= 3 && !!wake && !wake.ok(); /* 手机不给保持亮屏（例如旧 iPhone）：不讲的话 30 秒就锁屏，GPS 停了他还不知道 */ e.textContent = t || (dim ? '这台手机会自己锁屏：每半分钟碰一下屏幕，或去设定把「自动锁定」改成永不' : '屏幕要一直开着'); const ok = !!t && t === msg && !msgW; e.classList.toggle('wn', (!!t && !ok) || dim); e.classList.toggle('ok', ok);
     }
   }
 

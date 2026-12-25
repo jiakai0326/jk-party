@@ -8,7 +8,9 @@
     const root = document.createElement('div'); root.className = 'ch-full'; document.body.appendChild(root);
     const Q = s => root.querySelector(s), P = CHC.push(); let vid = null, stream = null, face = 'user', alive = true, raf = 0, vis = null, busy = false, t0 = 0, lastS = 0, tip = '', tipT = 0, wake = null, gc = null, ms = 0, ended = false;
     const camOff = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (vid) vid.srcObject = null; };
-    const close = () => { alive = false; cancelAnimationFrame(raf); camOff(); if (wake) wake.off(); root.remove(); };
+    const back = async () => { if (document.hidden || !alive || !vid || !root.classList.contains('ch-cam')) return; P.lose(); const t = stream && stream.getVideoTracks()[0]; if (!t || t.readyState === 'ended') { if (!(await open(face)) || !alive) return; vid.srcObject = stream; } vid.play().catch(() => {}); }; // 切去别的 app / 锁屏回来：iPhone 会停掉镜头或把画面定住。再播一次，断了就重开
+    document.addEventListener('visibilitychange', back);
+    const close = () => { alive = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', back); camOff(); if (wake) wake.off(); root.remove(); };
     const secs = () => Math.max(1, Math.ceil(lastS));
     const finish = () => { if (ended) return; ended = true; const n = P.n, s = secs(); close(); o.end(n, s, n + ' 下'); };
     root.innerHTML = `<button class="ch-ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h1 class="gl-h1">手机放旁边，拍侧面</h1>${CH_PIC}
