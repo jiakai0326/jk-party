@@ -99,7 +99,10 @@
 
   // 大厅：朋友今天
   function dpTodayH() { const T = OFF ? { L: [] } : dpToday(); return T.L.length ? `${shH('朋友今天', T.n > 1 ? `<small>${T.n} 个人玩过</small>` : '')}<div class="gl sh-rks dp-td">${T.L.map(r => `<button class="sh-rk" ${r.id ? `data-pu="${esc(r.id)}"` : 'data-dpgo="chal"'}>${r.u && r.u.ch ? shAv({ id: r.id, ch: r.u.ch, cv: r.u.cv }) : dpFace(r.id, r.name)}<span><b>${esc(r.name || '朋友')}</b><small>${r.s}</small></span>${r.t ? `<em>${dpAgo(r.t)}</em>` : '<em class="ok">✓</em>'}</button>`).join('')}</div>` : ''; }
-  function dpTdUp() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const h = dpTodayH(); if (e._h === h) return; e.innerHTML = e._h = h; dpBind(e); }
+  function dpSolo() { // 新来的人、朋友今天也没有人玩：大厅不要空空的，给他几个自己一个人就能玩的
+    if (OFF || !dpNew(dpV().at, 864e5) || dpV().who !== me.id || dpList().some(p => p.id === me.id)) return ''; const L = shFeat().filter(k => GAMES[k].min <= 1 && shKeys().includes(k)).slice(0, 3); return L.length ? `${shH('先自己玩一局', '<small>不用等朋友</small>')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div>` : '';
+  }
+  function dpTdUp() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
   function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
   setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
 

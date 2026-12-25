@@ -2,7 +2,7 @@
 /* ───── 👤 登入画面（auth.js）：颜色只用 --g-* ───── */
 .au{margin:0 -16px;min-height:100dvh;display:flex;flex-direction:column}
 .au-hero{position:relative;height:clamp(200px,44vh,400px);flex:none;overflow:hidden;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}.au.sm .au-hero{height:clamp(150px,28vh,250px)}
-.au-hero>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.au-hero>*{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%}
 .au-b{position:relative;padding:14px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column}.au-b .gl-h1{font-size:29px;margin:0}
 .au-p{color:var(--g-mu);font-size:16px;line-height:1.5;margin:6px 0 16px;overflow-wrap:anywhere}.au-p b{color:var(--g-ink)}.au-em{margin-bottom:12px}
 .au input:not([hidden]){width:100%;min-height:54px;margin:0 0 10px;padding:14px 18px;border:0;border-radius:18px;background:var(--g-soft);box-shadow:inset 0 0 0 1.5px var(--g-ln);color:var(--g-ink);font:600 17px/1.3 var(--fb);outline:0}.au input::placeholder{color:var(--g-mu);font-weight:500;opacity:1}.au input:focus{box-shadow:inset 0 0 0 2.5px var(--g-pr)}
@@ -16,7 +16,10 @@
 .au-bk{position:absolute;left:16px;top:-46px;width:44px;height:44px;border:0;border-radius:50%;background:var(--g-hi);box-shadow:0 4px 14px var(--g-sh);display:grid;place-items:center}.au-bk svg{width:24px;height:24px;fill:none;stroke:var(--g-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .au-sg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:18px;background:var(--g-card);box-shadow:inset 0 0 0 1px var(--g-edge)}.au-sg button{flex:1;min-height:44px;border:0;border-radius:14px;background:none;color:var(--g-mu);font:700 16px/1.2 var(--fb)}.au-sg [aria-selected=true]{background:var(--g-hi);color:var(--g-ink);box-shadow:0 2px 8px var(--g-sh)}
 .au-pw{position:relative}.au-pw input{padding-right:64px}.au-pw button{position:absolute;right:5px;top:5px;width:52px;height:44px;border:0;background:none;color:var(--g-pr);font:800 15px/1 var(--fb)}
-.kb .au-hero,.kb .au.sm .au-hero{height:96px}
+.kb .au-hero,.kb .au.sm .au-hero{height:50px}@media (orientation:portrait){.kb .au-hero canvas{display:none}} /* 键盘出来：上面只留返回那一条，「下一步」才不会被盖住 */
+body:has(.au):not(:has(#auSkp)) #newsBar{display:none} /* 登入到一半不要叫他更新（会丢掉写好的）；登入坏了才给，新版可能修好了 */
 @media (orientation:portrait) and (max-height:620px){.au-hero{height:170px}.au.sm .au-hero{height:130px}}
 #app:has(>.au){max-width:none}@media (min-width:600px) and (min-height:521px){.au-b{width:100%;max-width:440px;align-self:center}}
-@media (orientation:landscape) and (max-height:520px){.au{flex-direction:row}.au .au-hero,.au.sm .au-hero,.kb .au .au-hero{flex:1 1 44%;height:100dvh;-webkit-mask:none;mask:none}.au-b{flex:1 1 56%;padding-top:16px}.au-bk{position:static;margin-bottom:8px}}
+@media (orientation:landscape) and (max-height:520px){.au{flex-direction:row}.au .au-hero,.au.sm .au-hero,.kb .au .au-hero,.kb .au.sm .au-hero{flex:1 1 44%;height:100dvh;-webkit-mask:none;mask:none}.au-b{flex:1 1 56%;padding:12px max(24px,env(safe-area-inset-right)) 16px 24px}.au-b .gl-h1{padding-right:56px}.au-bk{left:auto;right:max(24px,env(safe-area-inset-right));top:10px}.au-p{margin:4px 0 10px}.au input:not([hidden]){min-height:50px;padding:12px 18px;margin-bottom:8px}.au-sg{margin-bottom:8px}.au-pw button{top:3px}}
+/* 打开 app 那几秒（tpl.html 的 #boot）：程式还在下载，先让他看到有东西 */
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#5fb0ff,#d5efff 70%);color:#0f1c36;text-align:center;font:600 16px/1.5 var(--fb)}#boot b{font-size:26px;font-weight:900}#boot p{margin:0}#boot svg{width:88px;height:88px}[data-night] #boot{background:linear-gradient(#0a0f33,#2b2a6b 70%);color:#eef2ff}
