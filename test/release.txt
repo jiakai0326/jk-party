@@ -83,8 +83,10 @@ t_ui_keys 60 opt
 t_on:smoke 70
 t_on:shell 120
 t_on:online 90
+t_on:guest-smoke 70
+t_on:guest-shell 120
 t_contrast 60
-t_try 30
+t_try 45
 t_call 60
 t_contrast:night 60
 t_hook_qa:full-team 130

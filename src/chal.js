@@ -5,9 +5,8 @@
   // 文件：chal_split 分钱、chal_count 数俯卧撑和量跑步、chal_login 登入的小替身、chal_curve 曲线、chal_cam 镜头、chal_run 跑步、chal.css。颜色只用 --g-*。
   // 给外壳（HOME）：CHAL.mount(el)、CHAL.today()、CHAL.on(cb)，在这个文件最下面。
   const CH_ON = {
-    chal: false,     // 挑战开不开放。数据库弄好（跑了 SQL、登入好了）才改 true
+    chal: true,      // 挑战开不开放（2026-12-25 对全部人开）。要登入才能用
   };
-  if (auTry) CH_ON.chal = true; // 试用链接（auth.js）
   if (window.__chalOn) Object.assign(CH_ON, window.__chalOn); // 测试用
   const chAvail = () => CH_ON.chal && !OFF && !!sb;
   const CH_K = { push: { i: '💪', n: '俯卧撑', u: '下', go: '开镜头做' }, run: { i: '🏃', n: '跑步', u: '公里', go: '开始跑' } };
@@ -36,7 +35,7 @@
   const chStreak = (c, p) => { const t = Math.min(c.day, c.days); let n = 0; for (let d = (p.vals[t - 1] || 0) >= c.target ? t : t - 1; d >= 1 && p.vals[d - 1] >= c.target; d--) n++; return n; };
   const chPhase = c => (c.state === 'open' ? 'open' : c.day < 1 ? 'soon' : c.day <= c.days ? 'live' : 'end');
   const chNow = c => (chPhase(c) === 'live' && c.me >= 0 ? c.people[c.me].vals[c.day - 1] || 0 : 0), chDone = c => c.people.filter(p => chPhase(c) === 'live' && p.vals[c.day - 1] >= c.target).length;
-  const chUrl = code => location.origin + location.pathname + '?chal=' + code + (auTry ? '&try=1' : ''); // 试用期间：朋友的手机本来是关着的，链接要顺便帮他打开，不然点进来只看到大厅
+  const chUrl = code => location.origin + location.pathname + '?chal=' + code;
 
   // ── 换画面 ──
   const chScr = () => { for (let e = chIn === 'box' && chBox; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight) return e; return document.scrollingElement || document.documentElement; };

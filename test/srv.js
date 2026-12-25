@@ -1,6 +1,7 @@
 // 假的 Supabase：内存表 + SSE 当 realtime。只给测试用。
 const http = require('http'), fs = require('fs'), path = require('path');
-module.exports = function start({ lat = 0, html }) {
+module.exports = function start({ lat = 0, html, live }) { // live：照上线的开关跑。平常的测试先关掉登入和挑战（登入的画面由 t_auth、t_try、t_on 测），不然每个测试都会先看到登入页
+  const page = () => { const t = fs.readFileSync(html, 'utf8'); return live ? t : t.replace(/<script/, '<script>window.__authOn = window.__authOn || { on: false }; window.__chalOn = window.__chalOn || { chal: false };</script><script'); };
   const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [], bcs = [];
   const chal = require('./fake_chal')(); // 🤝 挑战
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
@@ -29,7 +30,7 @@ module.exports = function start({ lat = 0, html }) {
   const au = db.au = require('./fake_auth')(db, (n, pw) => { const u = db.users[n]; return u && (u.pw || 'pw1234') === pw ? u : null; }); // 👤 登入
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
-    if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(html)); }
+    if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(page()); }
     if (u.pathname === '/version.json') { const f = path.join(path.dirname(html), 'version.json'), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' }); return res.end(ok ? fs.readFileSync(f) : '{}'); } // 🆕 有新版的提示问这个（news.js）
     if (/^\/covers\/[a-z0-9_]+\.webp$/.test(u.pathname)) { const f = path.join(path.dirname(html), u.pathname), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'image/webp' }); return res.end(ok ? fs.readFileSync(f) : ''); } // 游戏封面
     if (u.pathname === '/fake-sb.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(fs.readFileSync(path.join(__dirname, 'fake_sb.js'))); }
