@@ -54,3 +54,4 @@ t_hide:4 90 pc opt
 t_hide:5 90 opt
 t_news 60 opt
 t_brawl 40
+t_street 60
