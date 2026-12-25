@@ -58,14 +58,3 @@
   // 钩爪（向量画的，跟着绳子的角度）
   function lk5Claw(ctx, x, y, ang, shut) { ctx.save(); ctx.translate(x, y); ctx.rotate(-ang); ctx.fillStyle = '#868e96'; ctx.fillRect(-5, -3, 10, 8); ctx.strokeStyle = '#ced4da'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; const o = shut ? 5 : 11; ctx.beginPath(); ctx.moveTo(-4, 4); ctx.quadraticCurveTo(-o - 5, 10, -o + 3, 20); ctx.moveTo(4, 4); ctx.quadraticCurveTo(o + 5, 10, o - 3, 20); ctx.moveTo(0, 5); ctx.lineTo(0, 15); ctx.stroke(); ctx.restore(); }
   function lk5Miner(ctx, s, t) { chx2(ctx, me.id, 180, 101, 50, { anim: s.st === 'back' ? 'pull' : s.st === 'out' ? 'throw' : 'idle', t: s.st === 'out' ? CHX_AN.throw.d * 0.7 : t, view: 'front', shadow: false, mood: s.got ? 'happy' : undefined, fit: 1 }); }
-  // 托气球的背景：傍晚的派对天空、彩旗、云，下面一排仙人掌刺（360×480，画一次）
-  function lk5Party() { return lk5Bg('party', 720, 960, g => { g.setTransform(2, 0, 0, 2, 0, 0);
-    const sky = g.createLinearGradient(0, 0, 0, 480); sky.addColorStop(0, '#16224a'); sky.addColorStop(0.6, '#3b3f8f'); sky.addColorStop(1, '#c2608f'); g.fillStyle = sky; g.fillRect(0, 0, 360, 480);
-    g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { g.globalAlpha = 0.3 + lk5R(i) * 0.6; g.fillRect(lk5R(i + 20) * 360, lk5R(i + 60) * 260, 1.5, 1.5); } g.globalAlpha = 1;
-    g.fillStyle = 'rgba(255,255,255,.1)'; for (const [x, y, r] of [[50, 150, 22], [78, 144, 28], [108, 152, 20], [250, 250, 18], [274, 244, 24], [300, 252, 17]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-    const cols = ['#ff6b6b', '#ffd43b', '#51cf66', '#4dabf7', '#da77f2']; for (const [y0, sag] of [[18, 30], [8, 46]]) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(180, y0 + sag * 2, 360, y0); g.stroke(); for (let i = 1; i < 12; i++) { const k = i / 12, x = k * 360, y = y0 + sag * 4 * k * (1 - k) * 0.98; g.fillStyle = cols[(i + (sag > 40 ? 2 : 0)) % 5]; g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.lineTo(x, y + 17); g.fill(); } }
-    g.fillStyle = '#2a1640'; g.beginPath(); g.moveTo(0, 480); g.lineTo(0, 440); for (let x = 0; x <= 360; x += 30) g.quadraticCurveTo(x + 15, 426 + lk5R(x) * 10, x + 30, 440); g.lineTo(360, 480); g.fill();
-    g.fillStyle = '#7a2a2a'; g.fillRect(0, 462, 360, 18); g.fillStyle = '#e03131'; for (let x = 0; x < 360; x += 12) { g.beginPath(); g.moveTo(x, 463); g.lineTo(x + 6, 450); g.lineTo(x + 12, 463); g.fill(); } g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('碰到这里就破', 180, 474);
-  }); }
-  // 气球的反光和下面的小结
-  function lk5Shine(x, bx, by, col) { x.fillStyle = col; x.beginPath(); x.moveTo(bx - 5, by + 33); x.lineTo(bx + 5, by + 33); x.lineTo(bx, by + 27); x.fill(); x.fillStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.ellipse(bx - 10, by - 13, 5, 9, 0.6, 0, 7); x.fill(); }

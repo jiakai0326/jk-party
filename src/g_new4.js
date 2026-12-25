@@ -196,11 +196,11 @@
       if (h.now - h.sent > 90) { h.sent = h.now; const p = { t: 'ku', b: h.b.flatMap(b => [Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy)]) }; bcast(p); co.rx = { ...p, at: h.now }; } },
     hit(g, id, x, y) { const h = co.h; if (!h || !h.run) return; let best = -1, bd = 70; h.b.forEach((b, i) => { if (g.own[i] !== id) return; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { const b = h.b[best]; b.vy = -165; b.vx = clamp((b.x - x) * 2.2, -70, 70) + (Math.random() - 0.5) * 30; h.sent = 0; } },
     msg(m) { const g = coS('keepup'); if (!g) return; if (m.t === 'ku' && role !== 'host') co.rx = { ...m, at: performance.now() }; if (m.t === 'kh' && role === 'host') this.hit(g, m.id, m.x, m.y); },
-    frame(g) { const x = coCanvas('n4Cv', 360, 480); if (!x) return; lk5Blit(x, lk5Party(), 0, 0, 360, 480); x.font = '12px sans-serif'; x.textAlign = 'center';
+    frame(g) { const x = coCanvas('n4Cv', 360, 480); if (!x) return; x.fillStyle = '#1c2a4a'; x.fillRect(0, 0, 360, 480); x.fillStyle = '#7a2a2a'; x.fillRect(0, 462, 360, 18); x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.fillText('碰到这里就破', 180, 474);
       const rx = co.rx, run = g.ph === 'run' && Date.now() >= g.st0; if (rx) { const age = run ? Math.min(0.25, (performance.now() - rx.at) / 1000) : 0; co.sm = co.sm || []; for (let i = 0; i < g.n; i++) { const tx = rx.b[i * 4] + rx.b[i * 4 + 2] * age, ty = rx.b[i * 4 + 1] + rx.b[i * 4 + 3] * age, s = co.sm[i] || (co.sm[i] = { x: tx, y: ty }); if (Math.abs(ty - s.y) > 150) { s.x = tx; s.y = ty; } s.x += (tx - s.x) * 0.45; s.y += (ty - s.y) * 0.45; const o = g.own[i], mine = o === me.id, low = s.y > 340;
         x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 1; x.beginPath(); x.moveTo(s.x, s.y + 26); x.lineTo(s.x + 3, s.y + 52); x.stroke();
-        lk3Pic(x, 'bal' + pcolor(o) + (mine ? 1 : 0) + (pchar(o) || pname(o).slice(0, 1)), 56, 70, s.x - 28, s.y - 33, q => { q.globalAlpha = mine ? 1 : 0.82; q.fillStyle = pcolor(o); q.beginPath(); q.ellipse(28, 33, 25, 29, 0, 0, 7); q.fill(); q.globalAlpha = 1; if (mine) { q.strokeStyle = '#fff'; q.lineWidth = 3; q.stroke(); } lk5Shine(q, 28, 33, pcolor(o)); coEmo(q, pchar(o) || pname(o).slice(0, 1), 28, 34, 24); }); /* 气球画一次，之后搬图 */ if (low && Math.floor(performance.now() / 160) % 2) { x.strokeStyle = '#ff4040'; x.lineWidth = 4; x.beginPath(); x.ellipse(s.x, s.y, 31, 35, 0, 0, 7); x.stroke(); }
-        } }
+        x.globalAlpha = mine ? 1 : 0.82; x.fillStyle = pcolor(o); x.beginPath(); x.ellipse(s.x, s.y, 25, 29, 0, 0, 7); x.fill(); x.globalAlpha = 1; if (mine) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); } if (low && Math.floor(performance.now() / 160) % 2) { x.strokeStyle = '#ff4040'; x.lineWidth = 4; x.beginPath(); x.ellipse(s.x, s.y, 31, 35, 0, 0, 7); x.stroke(); }
+        coEmo(x, pchar(o) || pname(o).slice(0, 1), s.x, s.y + 1, 24); x.fillStyle = '#000'; } }
       for (const p of co.pops || []) { p.t += 0.05; x.globalAlpha = Math.max(0, 1 - p.t); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(p.x, p.y, 10 + p.t * 40, 0, 7); x.stroke(); x.globalAlpha = 1; } co.pops = (co.pops || []).filter(p => p.t < 1); n4Count(x, g, 360, 480); },
     reset() { co.sm = null; }, hint: () => '只拍得动有白边的（你的）气球', next: s => `下一关：气球更多、掉更快${s >= 3 ? '，还有风' : ''}`, mid: () => '撑住！',
     body: () => `<canvas id="n4Cv" class="co-cv n4"></canvas>`,
@@ -292,12 +292,12 @@
       co.lk = ph.k; co.lf = ph.f; },
     jump() { const now = performance.now(); if (co.jt && now - co.jt < 560) return; co.jt = now; sfx.tap(); fx.vib(15); bcast({ t: 'rj', id: me.id }); },
     msg(m) { if (m.t === 'rp' && role !== 'host') co.rx = { ...m, at: performance.now() }; if (m.t === 'rj') (co.oj = co.oj || {})[m.id] = performance.now(); if (m.t === 'rm' && role === 'host') { const now = performance.now(); co.trips = co.trips || {}; if (now - (co.trips[m.id] || 0) > 1200) { co.trips[m.id] = now; n4Hurt('rope'); } } },
-    frame(g) { const x = coCanvas('n4Cv', 360, 380); if (!x) return; const now = performance.now(), ph = this.phase(g) || { k: 0, f: 0.56 };
+    frame(g) { const x = coCanvas('n4Cv', 360, 380); if (!x) return; const now = performance.now(), ph = this.phase(g) || { k: 0, f: 0.56 }; x.fillStyle = '#263a5e'; x.fillRect(0, 0, 360, 380); x.fillStyle = '#3d6b3a'; x.fillRect(0, 300, 360, 80);
       const ang = ph.f * Math.PI * 2, ry = 170 - Math.cos(ang) * 132, front = Math.sin(ang) > 0, rope = () => { x.strokeStyle = front ? '#f5d90a' : '#a8901c'; x.lineWidth = front ? 6 : 4; x.beginPath(); x.moveTo(14, 170); x.quadraticCurveTo(180, ry * 2 - 170, 346, 170); x.stroke(); };
-      const n = g.ids.length, gap = Math.min(54, 300 / n); lk3RopeBg(x, gap); if (!front) rope();
+      if (!front) rope(); const n = g.ids.length, gap = Math.min(54, 300 / n);
       g.ids.forEach((id, i) => { const jt = id === me.id ? co.jt : isBot(id) ? (ph.f > 0.3 && ph.f < 0.62 ? now - 200 : 0) : (co.oj || {})[id], t = jt ? (now - jt) / 520 : 9, up = t < 1 ? Math.sin(t * Math.PI) * 62 : 0, px = 180 + (i - (n - 1) / 2) * gap, py = 298 - up, trip = id === me.id && co.trip && now - co.trip < 700;
-        lk3Jumper(x, id, px, up, trip, id === me.id, now, t, gap, ph.f); });
-      if (front) rope(); lk3Turners(x, ang, now);
+        x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(px, 302, 16 - up / 8, 5, 0, 0, 7); x.fill(); x.fillStyle = pcolor(id); x.beginPath(); x.arc(px, py - 20, 19, 0, 7); x.fill(); if (id === me.id) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); } coEmo(x, trip ? '😵' : pchar(id) || pname(id).slice(0, 1), px, py - 19, 22); });
+      if (front) rope(); coEmo(x, '🧍', 10, 180, 30); coEmo(x, '🧍', 350, 180, 30);
       const mid = $('#coMid'); if (mid) mid.textContent = `${Math.min(ph.k, g.need)}/${g.need} 圈`; n4Count(x, g, 360, 380); },
     reset() { co.lk = null; co.jt = 0; co.oj = {}; }, mid: g => `0/${g.need} 圈`, hint: () => '绳子到脚下的时候要在空中', next: s => `下一关：${8 + s * 4} 圈，绳子更快${s >= 3 ? '，忽快忽慢' : ''}`,
     body: (V, g, you) => `<canvas id="n4Cv" class="co-cv n4 rp"></canvas>${g.ids.includes(you) ? `<button class="bo-pad nohold rp-j" id="rpJ">⬆<b>跳！</b><small>点这里，或者把手机往上甩</small></button>` : ''}`,

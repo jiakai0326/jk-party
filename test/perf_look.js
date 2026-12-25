@@ -12,7 +12,7 @@ const init = () => { // 每格开始到画完的时间；没有画布被碰 = �
 const TAP = { swing: 700, flap: 330, dino: 700, miner: 900, keepup: 260, rope: 900, tiles: 0, stack: 0, eye: 0 };
 async function setup(html, k) {
   const L = fresh(html), { boot, client, sleep, done } = L; await boot({}); const c = await client('Jia', { init }), cdp = await c.page.context().newCDPSession(c.page), m = c.page.mouse, kb = c.page.keyboard;
-  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 2, mobile: true });
+  if (!process.env.PLAIN) await cdp.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 2, mobile: true });
   await c.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); if (k === 'swing') await c.ev(() => window.__party.lobby.opt('swing', 'type', 'race')); for (let i = 0; i < 3; i++) { await c.ev(() => window.__party.lobby.bot()); await sleep(120); }
   await c.ev(k => { let sd = 4242; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const s = window.__party.GAMES[k].spec; if (s) { const t = s.tick; s.tick = (st, dt, I, tt) => { if (k === 'tiles' && !(st.__n = ((st.__n || 0) + 1) % 12)) { const r = st.rows.find(r => !r.hit); if (r) I.kp.push('dfjk'[r.c]); } t(st, dt, I, tt); st.dead = st.done = false; }; } window.__party.lobby.start(); }, k);
   await sleep(700); for (let i = 0; i < 3; i++) if (await c.has('#rdyOk')) await c.click('#rdyOk', 400); await sleep(5200);

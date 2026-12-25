@@ -7188,7 +7188,7 @@
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
     const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
     if (spec.same) { const q = env.run && G.ph === 'run' && !az.parts.length && !az.pops.length && !az.shake && spec.same(s, env), k = q ? [c.width, c.height, q, Math.ceil(env.left), board.map(b => pname(b.id) + b.sc + b.d)].join() : ''; if (k && k === az.qk) return; az.qk = k; } // 跟上一格一模一样就不用重画（手机不发热）
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, Wd, Hd);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; if (spec.bg && !az.shake) { if (oy > 0) { ctx.fillRect(0, 0, Wd, oy + 1); ctx.fillRect(0, Hd - oy - 1, Wd, oy + 1); } if (ox > 0) { ctx.fillRect(0, 0, ox + 1, Hd); ctx.fillRect(Wd - ox - 1, 0, ox + 1, Hd); } } else ctx.fillRect(0, 0, Wd, Hd); // bg = 游戏自己会盖满整张：只涂旁边的黑边，不涂两次
     ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     spec.draw(ctx, s, env);
     for (const p of az.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; az.parts = az.parts.filter(p => p.t < p.life);
@@ -7230,6 +7230,7 @@
 
   // ───────── 🍉 切水果 ─────────
   azDef('fruit', {
+    bg: 1,
     icon: '🍉', name: '切水果', sub: '手指划过去切，别切到炸弹', how: '水果从下面飞上来，手指划过去就切开，一刀切越多越高分。切到炸弹 💣 扣 5 分。45 秒内看谁切最多。', tags: ['动作', '小游戏', '对战'], color: '#e84d5b', dur: 45, botRate: 1.1,
     tip: ['手指划过水果就切开', '一刀切 3 个以上有加分，💣 不要碰'],
     init: ({ rnd }) => ({ rnd, items: [], next: 0.6, trail: [], cut: 0, cutT: 0 }),
@@ -7249,6 +7250,7 @@
 
   // ───────── 🏗️ 叠高楼 ─────────
   azDef('stack', {
+    bg: 1,
     icon: '🏗️', name: '叠高楼', sub: '看准了点一下，叠越高越好', how: '方块左右移动，点一下就放下去。没对准的部分会被切掉，方块越来越小；完全没叠到就结束。对得很准有奖励，方块会变回大一点。看谁叠最高。', tags: ['动作', '小游戏', '对战'], color: '#4aa3df', cap: 90, botRate: 0.75, unit: ' 层',
     tip: ['方块移到正上方就点一下', '对得准 = 完美，方块变大'],
     fmt: v => v + ' 层',
@@ -7273,6 +7275,7 @@
 
   // ───────── 🧧 接红包 ─────────
   azDef('catch', {
+    bg: 1,
     icon: '🧧', name: '接红包', sub: '拖着篮子接红包，躲炸弹', how: '手指左右拖动篮子。接到 🧧 +1、🍊 +1、💰 +3；接到 💣 扣 3 分还会晕一下。越后面掉越快。40 秒看谁接最多。', tags: ['动作', '小游戏', '对战'], color: '#d2443a', dur: 40, botRate: 1.5,
     tip: ['手指按着左右拖篮子', '🧧 🍊 💰 要接，💣 要躲'],
     init: ({ rnd }) => ({ rnd, bx: 180, items: [], next: 0.4, stun: 0 }),
@@ -7291,6 +7294,7 @@
 
   // ───────── 🎹 别踩白块 ─────────
   azDef('tiles', {
+    bg: 1,
     icon: '🎹', name: '别踩白块', sub: '只踩黑色的，越来越快', how: '黑色方块一直往下掉，每个都要点到。点到白色的、或者漏掉一个黑色的就结束。越后面越快，看谁点最多。电脑可以用 D F J K。', tags: ['动作', '小游戏', '对战'], color: '#555b66', cap: 75, botRate: 2.6, unit: ' 块',
     tip: ['只点黑色的方块', '点到白色 / 漏掉一个 = 结束'], fmt: v => v + ' 块',
     init: ({ rnd }) => ({ rnd, rows: [], off: 0, n: 0, bad: null }),
@@ -7311,6 +7315,7 @@
 
   // ───────── 🦖 小恐龙快跑 ─────────
   azDef('dino', {
+    bg: 1,
     icon: '🦖', name: '小恐龙快跑', sub: '点一下跳，可以二段跳', how: '恐龙自己跑，点一下跳过仙人掌 🌵，在空中可以再跳一次。飞鸟 🦅 飞得低就跳过去，飞得高就不要跳。撞到就结束，越跑越快，看谁跑最远。', tags: ['动作', '小游戏', '对战'], color: '#6aa84f', cap: 90, botRate: 9, unit: ' 米',
     tip: ['点一下 = 跳，空中再点 = 二段跳', '🌵 跳过去，高的 🦅 不要跳'], fmt: v => v + ' 米',
     init: ({ rnd }) => ({ rnd, y: 0, vy: 0, jumps: 0, obs: [], next: 1.2, dist: 0, leg: 0 }),
@@ -7328,6 +7333,7 @@
 
   // ───────── ⛏️ 黄金矿工 ─────────
   azDef('miner', {
+    bg: 1,
     icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。抓到的东西越重拉越慢：大金块 5 分、小金块 2 分、钻石 💎 8 分（很轻）、石头 🪨 1 分（很重，浪费时间）、礼物 🎁 随机。45 秒看谁抓最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.85,
     tip: ['钩子指着金子的时候点一下', '💎 最值钱，🪨 浪费时间'],
     init: ({ rnd }) => { const s = { rnd, ang: 0, at: 0, len: 40, st: 'swing', got: null, items: [] }; s.fill = () => { for (let i = 0; i < 9; i++) { const r = rnd(), k = r < 0.3 ? ['🟡', 5, 22, 0.35] : r < 0.6 ? ['🟡', 2, 13, 0.75] : r < 0.75 ? ['💎', 8, 13, 1.1] : r < 0.93 ? ['🪨', 1, 20, 0.28] : ['🎁', 0, 15, 0.8]; s.items.push({ e: k[0], v: k[1], r: k[2], sp: k[3], x: 30 + rnd() * 300, y: 200 + rnd() * 320 }); } }; s.fill(); return s; },
@@ -7361,6 +7367,7 @@
 
   // ───────── 👀 眼力王 ─────────
   azDef('eye', {
+    bg: 1,
     icon: '👀', name: '眼力王', sub: '找出颜色不一样的那一格', how: '一堆格子里面有一格颜色有一点点不一样，找到就点它。越后面格子越多、颜色越像。点错会卡 0.6 秒。40 秒看谁找到最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, botRate: 0.75, unit: ' 关',
     tip: ['找出颜色不一样的那一格', '点错会卡一下'], fmt: v => v + ' 关',
     init: ({ rnd }) => { const s = { rnd, frz: 0, born: 0 }; s.next = t => { const lv = s.score || 0, n = Math.min(7, 2 + Math.floor((lv + 1) / 2)); s.n = n; s.odd = Math.floor(rnd() * n * n); s.h = Math.floor(rnd() * 360); s.d = Math.max(4, 22 - lv * 1.2) * (rnd() < 0.5 ? 1 : -1); s.born = t; }; s.next(0); return s; },
@@ -7376,6 +7383,7 @@
 
   // ───────── 🏃 百米冲刺 ─────────
   azDef('sprint', {
+    bg: 1,
     icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，看谁最快', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['左、右、左、右 轮流按', '同一边连按会绊倒'],
     bot: (k, t) => { const v = 4.6 + k * 3.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
@@ -7399,6 +7407,7 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
+    bg: 1,
     icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑；她一回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米'],
     bot: (k, t) => { const v = 2.2 + k * 2.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },

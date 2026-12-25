@@ -49,13 +49,15 @@
   // ───────── 🎹 别踩白块：钢琴的白键，黑键掉下来 ─────────
   function lk1Tiles(ctx, s, env) {
     const H = 130, L = s.lk1 || (s.lk1 = { sc: 0 });
-    const bx = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }; // 琴键的底：几个平的方块，比搬一整张图便宜
-    bx('#f6f3ec', 0, 0, 360, 560); for (let i = 0; i < 4; i++) { bx('#e3ddd0', i * 90 + 84, 0, 6, 560); if (i) bx('#c9c2b4', i * 90 - 0.5, 0, 1, 560); } bx('#8a2b2b', 0, 0, 360, 4); bx('#e4e0d8', 0, 4, 360, 5); lk1On(ctx);
-    const key = (k, f, f2, mark, mc) => g => { g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, 90, H); const q = g.createLinearGradient(0, 0, 0, H - 4); q.addColorStop(0, f2); q.addColorStop(1, f); lk1RR(g, 0, 0, 86, H - 4, 8, q); g.fillStyle = 'rgba(255,255,255,.13)'; lk1RR(g, 5, 5, 76, 16, 6, 'rgba(255,255,255,.13)'); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(6, H - 14, 74, 5); g.fillStyle = mc; g.font = '900 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(mark, 43, (H - 4) / 2 + 2); };
-    for (const r of s.rows) { const y = s.off - r.i * H - H, x = r.c * 90 + 2;
-      if (r.hit) lk1Img(ctx, 'tk1', x, y + 2, 86, H - 4, key(1, '#aab6c4', '#cfe0ee', '♪', '#ffffff'), null, 1); else lk1Img(ctx, 'tk0', x, y + 2, 86, H - 4, key(0, '#0e1014', '#2a2f3a', '♪', '#f2c230'), null, 1);
-      if (s.bad && s.bad.i === r.i) lk1Img(ctx, 'tk2', s.bad.col * 90 + 2, y + 2, 86, H - 4, key(2, '#c8362b', '#f0655a', '✗', '#ffffff'), null, 1); }
-    lk1Off(ctx); const good = s.score !== L.sc && s.score % 10 === 0 && s.score > 0; L.sc = s.score; lk1Fan(ctx, L, env.now, 180, 64, 26, good, s.dead);
+    lk1On(ctx); const Z = lk1Z, bx = (c, x, y, w, h) => { const X = Math.round(x * Z + lk1E), Y = Math.round(y * Z + lk1F); ctx.fillStyle = c; ctx.fillRect(X, Y, Math.round((x + w) * Z + lk1E) - X, Math.round((y + h) * Z + lk1F) - Y); }; // 琴键的底：几个平的方块，对准像素，比搬一整张图便宜
+    bx('#f6f3ec', 0, 0, 360, 560); for (let i = 0; i < 4; i++) { bx('#e3ddd0', i * 90 + 84, 0, 6, 560); if (i) bx('#c9c2b4', i * 90 - 0.5, 0, 1, 560); } bx('#8a2b2b', 0, 0, 360, 4); bx('#e4e0d8', 0, 4, 360, 5);
+    const note = (k, bg, w, col) => g => { g.fillStyle = bg; g.fillRect(0, 0, 40, 40); g.fillStyle = col; g.font = '900 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 20, 21); };
+    const tile = (col, y, k, bg, hi, lo, w, c) => { const x = col * 90 + 3; bx(bg, x, y + 2, 84, H - 4); bx(hi, x + 5, y + 7, 74, 12); bx(lo, x, y + H - 14, 84, 12); T.push([k, x + 22, y + 42, note(k, bg, w, c)]); }, T = []; // 琴键 = 三个平的方块 + 一个小音符
+    for (const r of s.rows) { const y = s.off - r.i * H - H;
+      if (r.hit) tile(r.c, y, 'tk1', '#b9c9d8', '#d6e4f0', '#93a2b2', '♪', '#ffffff'); else tile(r.c, y, 'tk0', '#191c24', '#363c4a', '#07080b', '♪', '#f2c230');
+      if (s.bad && s.bad.i === r.i) tile(s.bad.col, y, 'tk2', '#d8463a', '#f58478', '#96281e', '✗', '#ffffff'); }
+    for (const [k, x, y, f] of T) lk1Img(ctx, k, x, y, 40, 40, f, null, 1);
+    lk1Off(ctx); const good = s.score !== L.sc && s.score % 10 === 0 && s.score > 0; L.sc = s.score; if (good || s.dead || env.now - L.at < 1000) lk1Fan(ctx, L, env.now, 180, 64, 34, good, s.dead); // 每 10 块跳出来笑一下，平常不挡住琴键
   }
 
   // ───────── 👀 眼力王：宝石店，找出颜色不一样的那一颗 ─────────
