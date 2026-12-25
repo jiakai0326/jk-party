@@ -3,7 +3,7 @@
   function chRun(o) { // 跟 chCam 一样的 o；goal / base 是米
     const root = document.createElement('div'); root.className = 'ch-full'; document.body.appendChild(root);
     const Q = s => root.querySelector(s), R = CHC.run(); let alive = true, wid = null, t0 = 0, wake = null, tick = 0, err = '', msg = '', msgW = false, msgT = 0, hidAt = 0, fixAt = 0, hit = false, holdT = 0, ended = false;
-    const vc = () => { if (document.hidden) { hidAt = Date.now(); R.brk(); } else if (hidAt) { const s = Math.round((Date.now() - hidAt) / 1000); hidAt = 0; if (t0) note(`刚才离开画面 ${s} 秒，那段没有算`); } };
+    const vc = () => { if (document.hidden) { hidAt = Date.now(); R.brk(); } else if (hidAt) { const s = Math.round((Date.now() - hidAt) / 1000); hidAt = 0; if (t0) note(`刚才离开画面 ${s} 秒，那段没有算`, 1); } };
     const close = () => { alive = false; clearInterval(tick); clearTimeout(holdT); if (wid != null) navigator.geolocation.clearWatch(wid); document.removeEventListener('visibilitychange', vc); if (wake) wake.off(); root.remove(); };
     const secs = () => Math.max(1, Math.ceil((performance.now() - t0) / 1000));
     const finish = () => { if (ended) return; ended = true; const m = Math.floor(R.m), s = t0 ? secs() : 1; close(); o.end(m, s, chKm(Math.floor(m / 10) * 10) + ' 公里'); };
