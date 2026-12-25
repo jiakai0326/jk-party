@@ -6940,11 +6940,12 @@
   // 连按两下 A / D：往后闪 / 往前冲撞。按住「后」= 挡。手机有按钮。其他人在旁边看，赢的人留下打下一个。
   // 网络：两个人各自算自己的身体；打中对方时送「打中」，对方自己扣血、被打飞。电脑由房主算。
   const SF = { W: 1000, FLOOR: 560, G: 2500, JMP: 900, JMP2: 780, HP: 100, TIME: 60, WINS: 2 };
+  // 四种招式（跟人物无关：打的人 = 自己选的人物；这里只有速度、力气、大招）。atk = 撞下去时的动作
   const SF_CH = [
-    { k: 'pig', n: '大猪哥', e: '🐷', c: '#d98c8c', spd: 0.85, pow: 1.25, prj: '🍉' },
-    { k: 'chick', n: '小鸡仔', e: '🐔', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚' },
-    { k: 'kid', n: '草帽仔', e: '🧢', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅' },
-    { k: 'gma', n: '辣阿嫲', e: '👵', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦' },
+    { k: 'pig', n: '重拳派', c: '#e88a6b', spd: 0.85, pow: 1.25, prj: '🍉', pn: '西瓜', atk: 'punch' },
+    { k: 'chick', n: '快脚派', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚', pn: '鸡蛋', atk: 'kick' },
+    { k: 'kid', n: '街头派', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅', pn: '番茄', atk: 'kick' },
+    { k: 'gma', n: '拖鞋派', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦', pn: '拖鞋', atk: 'throw' },
   ];
   // 格子打法：地上 9 格、上面 2 层。← → 一次走一格；↑ 跳高一层（再按一次上两层）；在空中按 ↓ 或往前 = 斜斜撞下去（唯一的攻击）。
   // 每撞中一次存能量，能量满了可以放 POWER（地上一整排冲击波，只有跳到最高那层才闪得开）。
@@ -7023,63 +7024,7 @@
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
   }
-  function sfDrawFighter(ctx, b, X, Y, s, id, G) {
-    const C = SF_CH[b.ch], x = X(b.x), y = Y(b.y), f = b.face, st = b.st, t = b.t || 0;
-    ctx.save(); ctx.translate(x, y); if (st === 'ko' || (st === 'down' && b.air)) ctx.rotate(-f * Math.min(1.4, t * 4)); if (b.inv > 0 && Math.floor(performance.now() / 60) % 2) ctx.globalAlpha = 0.5;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, (Y(SF.FLOOR) - y) + 2, 34 * s, 8 * s, 0, 0, 7); ctx.fill();
-    const walk = st === 'walk' ? Math.sin(performance.now() / 90) : 0, lean = st === 'tackle' ? 0.45 * f : st === 'hurt' || st === 'down' ? -0.3 * f : 0;
-    ctx.rotate(lean);
-    // 腿
-    ctx.strokeStyle = '#2d3a5a'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round'; ctx.beginPath();
-    if (st === 'kick') { ctx.moveTo(-6 * s, -38 * s); ctx.lineTo(-10 * s, -8 * s); ctx.moveTo(6 * s, -38 * s); ctx.lineTo(f * 46 * s, -14 * s); }
-    else { ctx.moveTo(-8 * s, -38 * s); ctx.lineTo((-10 - walk * 10) * s, 0); ctx.moveTo(8 * s, -38 * s); ctx.lineTo((10 + walk * 10) * s, 0); }
-    ctx.stroke();
-    // 身体
-    ctx.fillStyle = C.c; ctx.beginPath(); ctx.roundRect(-22 * s, -86 * s, 44 * s, 52 * s, 14 * s); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
-    // 手
-    ctx.strokeStyle = C.c; ctx.lineWidth = 10 * s; ctx.beginPath();
-    const reach = st === 'punch' ? (t < 0.14 ? 1 : Math.max(0, 1 - (t - 0.14) * 6)) : st === 'throw' ? 1 : 0, up = st === 'punch' && b.combo === 3 ? -24 : 0;
-    ctx.moveTo(f * 14 * s, -72 * s); ctx.lineTo(f * (18 + reach * 46) * s, (-62 + up * reach) * s);
-    if (st === 'block') { ctx.moveTo(f * 10 * s, -74 * s); ctx.lineTo(f * 30 * s, -96 * s); }
-    else { ctx.moveTo(-f * 14 * s, -72 * s); ctx.lineTo(-f * 26 * s, (-52 + walk * 6) * s); }
-    ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f * (18 + reach * 50) * s, (-62 + up * reach) * s, 8 * s, 0, 7); ctx.fill();
-    // 大头
-    ctx.font = `${Math.round(58 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(0, -112 * s); ctx.scale(f, 1); ctx.fillText(C.e, 0, 0); ctx.restore();
-    if (st === 'block') { ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f * 20 * s, -80 * s, 40 * s, -1.2, 1.2); ctx.stroke(); }
-    ctx.restore();
-    ctx.font = `800 ${Math.max(11, Math.round(14 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const nm = id === me.id ? '我' : pname(id).slice(0, 6); ctx.strokeText(nm, x, y - 150 * s); ctx.fillStyle = id === me.id ? '#ffe066' : '#fff'; ctx.fillText(nm, x, y - 150 * s);
-  }
-  function sfDraw(G, el) {
-    const cv = sf.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const s = Math.min(Math.max(W / SF.W, H / 1100), H / 620), bs = G.pair.map(id => sf.body[id]).filter(Boolean), mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
-    // 街景：天空、房子、人行道、马路、车
-    ctx.fillStyle = '#bfe3f0'; ctx.fillRect(0, 0, W, H);
-    const hs = [['#e9c7a0', 40, 200, 150], ['#c9d8b6', 200, 260, 210], ['#d97a5b', 470, 300, 230], ['#d9c2e0', 790, 200, 170]];
-    for (const [c, x, w, h] of hs) { ctx.fillStyle = c; ctx.fillRect(X(x), Y(420 - h), w * s, h * s); ctx.fillStyle = '#7a4f3a'; ctx.beginPath(); ctx.moveTo(X(x - 14), Y(420 - h)); ctx.lineTo(X(x + w / 2), Y(420 - h - 60)); ctx.lineTo(X(x + w + 14), Y(420 - h)); ctx.fill(); ctx.fillStyle = '#5c86a8'; for (let k = 0; k < Math.floor(w / 70); k++) ctx.fillRect(X(x + 20 + k * 70), Y(420 - h + 30), 36 * s, 40 * s); ctx.fillStyle = '#6b4b3a'; ctx.fillRect(X(x + w / 2 - 18), Y(360), 36 * s, 60 * s); }
-    ctx.fillStyle = '#7fae5a'; ctx.fillRect(0, Y(420), W, 60 * s); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(0, Y(480), W, 50 * s); ctx.fillStyle = '#c9b996'; ctx.fillRect(0, Y(528), W, 6 * s);
-    ctx.fillStyle = '#55595f'; ctx.fillRect(0, Y(534), W, H); ctx.fillStyle = '#f2d14b'; for (let x = 0; x < SF.W; x += 120) ctx.fillRect(X(x), Y(640), 60 * s, 6 * s);
-    ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.roundRect(X(-80), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill(); ctx.fillStyle = '#2f6db5'; ctx.beginPath(); ctx.roundRect(X(840), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill();
-    // 格子
-    for (let c = 0; c < SG.N; c++) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.strokeRect(X(sgX(c) - SG.CW / 2 + 4), Y(SF.FLOOR) - 4 * s, (SG.CW - 8) * s, 14 * s); for (let lv = 1; lv <= 2; lv++) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(X(sgX(c) - SG.CW / 2 + 10), Y(sgY(lv)) - 2, (SG.CW - 20) * s, 3); } }
-    // 人
-    for (const id of G.pair) { const b = sf.body[id]; if (b) sfDrawFighter(ctx, b, X, Y, s, id, G); }
-    for (const p of sf.prj) { ctx.font = `${Math.round(40 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(p.t * 12); ctx.fillText(p.e, 0, 0); ctx.restore(); }
-    for (const e of sf.fx) { e.t += 0.025; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); ctx.font = `${Math.round((40 + e.t * 30) * s)}px sans-serif`; ctx.fillText(e.e, X(e.x), Y(e.y)); } ctx.globalAlpha = 1; sf.fx = sf.fx.filter(e => e.t < 0.5);
-    // 上面：血条、大招格、时间
-    const bar = (id, side) => { const b = sf.body[id]; if (!b) return; const bw = Math.min(W * 0.38, 300), x0 = side ? W - 12 - bw : 12, C = SF_CH[b.ch];
-      ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(x0 - 4, 8, bw + 8, 46, 10); ctx.fill(); ctx.fillStyle = '#123'; ctx.fillRect(x0 + 34, 14, bw - 38, 14); const hp = clamp(b.hp / SF.HP, 0, 1); ctx.fillStyle = hp > 0.3 ? '#ffc93c' : '#ff5a5a'; ctx.fillRect(side ? x0 + 34 + (bw - 38) * (1 - hp) : x0 + 34, 14, (bw - 38) * hp, 14);
-      ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(C.e, side ? x0 + bw - 14 : x0 + 16, 30);
-      ctx.fillStyle = '#223'; ctx.fillRect(x0 + 34, 34, bw - 38, 10); ctx.fillStyle = b.mt >= 100 ? `hsl(${(performance.now() / 4) % 360},90%,60%)` : '#5ad7ff'; const ew = (bw - 38) * clamp(b.mt / 100, 0, 1); ctx.fillRect(side ? x0 + 34 + (bw - 38) - ew : x0 + 34, 34, ew, 10); if (b.mt >= 100) { ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('POWER!', x0 + 34 + (bw - 38) / 2, 40); }
-      ctx.fillStyle = '#fff'; ctx.font = '800 11px sans-serif'; ctx.textAlign = side ? 'right' : 'left'; ctx.fillText(`${pname(id).slice(0, 6)} ${'🏆'.repeat(G.wins[id] || 0)}`, side ? x0 + bw - 40 : x0 + 40, 66); };
-    bar(G.pair[0], 0); bar(G.pair[1], 1);
-    const left = Math.max(0, Math.ceil(SF.TIME - Math.max(0, el))); ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(W / 2 - 30, 6, 60, 40, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.ph === 'fight' ? left : '--', W / 2, 27);
-    const big = (t, c) => { ctx.font = '900 52px sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = '#3a1f0f'; ctx.fillStyle = c || '#fff'; ctx.textAlign = 'center'; ctx.strokeText(t, W / 2, H * 0.42); ctx.fillText(t, W / 2, H * 0.42); };
-    if (G.ph === 'fight' && el < 0) big(el < -1.2 ? `第 ${G.round} 局` : '开打！', '#ffe066');
-    if (G.ph === 'between' || (sf.ended && G.ph === 'fight')) big('K.O.!', '#ff5a5a');
-    if (G.ph === 'fight' && el > -0.5 && el < 4 && G.round === 1) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.textAlign = 'center'; ctx.fillText('← → 一格一格走　↑ 跳高　在空中按 ↓ 或往前 = 斜斜撞下去', W / 2, 84); }
-    if (!G.pair.includes(me.id)) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.fillText(`👀 你在看：${pname(G.pair[0])} VS ${pname(G.pair[1])}`, W / 2, 62); }
-  }
+  // 画面 sfDraw、选招式的小画布 sfPickLoop 在 skin1.js
   GAMES.street = {
     icon: '🥋', name: '街头格斗', sub: '一对一街头打架，三局两胜', how: '一对一，三局两胜。只有四个方向：← → 一次走一格；↑ 跳高一层（再按一次跳更高）。攻击只有一种：在空中按 ↓ 或往对方那边按，就会斜斜撞下去（跳一层冲 2 格、两层冲 4 格，越高撞越痛）。在地上撞不到人，要先跳。被撞的时候跳高可以闪。每撞中一次存能量，满了按 POWER 放大招：一整排冲击波，只有跳到最高那层才闪得开。把人撞到墙会多扣血。键盘：W A S D 或方向键，空白键 / E 放 POWER。其他人在旁边看，赢的人留下打下一个。', tags: ['动作', '派对'], color: '#2f9e44', min: 1, max: 12, chips: false, full: true, fresh: true,
     defaults: {},
@@ -7107,10 +7052,10 @@
       const g = V.g, A = this.acts, inPair = g.pair.includes(V.you);
       if (g.ph === 'pick') {
         const my = g.ch[V.you];
-        return { html: `<div class="spy"><div class="spy-t big">${esc(pname(g.pair[0]))} 🆚 ${esc(pname(g.pair[1]))}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的人物</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><b>${c.e}</b><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.prj}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
+        return { html: `<div class="spy"><div class="sfvs">${g.pair.map((id, i) => `<div style="--c:${pcolor(id)}"><img src="${chxImg(id, 220, i ? 'angry' : 'smug')}" alt=""><b>${esc(pname(id))}</b></div>`).join('<i>VS</i>')}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的招式</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><canvas></canvas><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.pn}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
           <div class="klist"><div class="erow"><span>← →</span><b>一次走一格</b></div><div class="erow"><span>↑</span><b>跳高一层（两下更高）</b></div><div class="erow"><span>空中 ↓ / 往前</span><b>斜斜撞下去（越高撞越痛，存能量）</b></div><div class="erow"><span>⚡ POWER</span><b>能量满了放大招（空白键 / E）</b></div></div></div>
           <div class="startbar"><div>${role === 'host' ? '<button class="btn gold big" id="sfGo">开打（没选的用默认）</button>' : '<div class="wait">两个人选好就开打</div>'}</div></div>`,
-          bind() { if (inPair) $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); on('sfGo', A.go); } };
+          bind() { if (inPair) { $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); requestAnimationFrame(sfPickLoop); } on('sfGo', A.go); } };
       }
       const done = g.ph === 'over';
       const end = done ? `<div class="endcard"><h3>🏆 ${esc(pname(g.win))} 赢了</h3><div class="sub">${g.pair.map(id => `${esc(pname(id))} ${g.wins[id] || 0}`).join(' : ')}${V.streetKing && V.streetKing.id === g.win && V.streetKing.n > 1 ? `　连赢 ${V.streetKing.n} 场！` : ''}</div><p class="hint">下一场：${esc(pname(g.win))} 🆚 ${esc(pname(g.queue.find(id => id !== g.win && !g.pair.includes(id)) || g.pair.find(id => id !== g.win)))}</p><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="sfNext">下一场</button><button class="btn" id="sfLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
