@@ -1,0 +1,15 @@
+// 🦟 脸上有蚊子一格要花多少（跟 perf_hide.js 同一个量法：8 个人、直屏三倍屏、假时钟每格 16.7 毫秒）。GPU=1 node test/perf_mozzie.js [land]
+const { boot, client, sleep, done } = require('./lib');
+(async () => {
+  const LAND = process.argv[2] === 'land', V = LAND ? { width: 844, height: 390 } : { width: 390, height: 760 }; await boot({ lat: 5 }); const c = await client('Jia'), cdp = await c.page.context().newCDPSession(c.page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: 3, mobile: true });
+  await c.ev(() => window.__party.save(st => { const me = window.__party.me.id, ids = [me]; st.players = st.players.filter(p => !p.bot); for (let i = 0; i < 7; i++) { const id = 'bot' + 'abcdefg'[i] + i; st.players.push({ id, name: '朋友' + i, chips: 100, bot: true }); ids.push(id); } st.game = 'mozzie'; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.GAMES.mozzie.start(st, ids); })); await sleep(3000);
+  for (const s of [1, 3, 4, 5]) {
+    await c.ev(s => window.__party.save(st => { const g = st.g, now = Date.now(), me = window.__party.me.id; g.stage = s; g.ph = 'run'; g.try = (g.try || 0) + 1; g.st0 = now; g.in = 0; g.sp = now + 9e8; g.need = 99; g.got = 5; g.bugs = {}; g.see = Object.fromEntries(g.ids.map(id => [id, g.ids.filter(x => x !== id).slice(0, 4)])); g.ids.forEach((id, i) => { if (i < 5) { g.bn = (g.bn || 0) + 1; g.bugs[id] = { n: g.bn, m: 0, k: s < 3 ? 'm' : 'mbf'[i % 3], z: i % 5, t: now - 9000, f: 900, d: 6e5 }; } g.mk[id] = [[i % 7, 'm'], [(i + 3) % 7, 'b']]; }); }), s); await sleep(1800);
+    const r = await c.ev(async s => { const P = window.__party, M = P.x('mz'), f = P.x('mzFrame'), g = P.state().g, real = performance.now.bind(performance); let vt = real(); performance.now = () => vt; const ms = [], sp = P.x('chxSpr'); try { for (let i = 0; i < 480; i++) { vt += 1000 / 60; const a = real(); f(g); const b = real() - a; if (i >= 120) ms.push(b); if (i % 20 === 19) await new Promise(r => setTimeout(r, 0)); } } finally { performance.now = real; M.at = 0; M.t0k = real() - 9000; } ms.sort((a, b) => a - b); const q = k => +ms[Math.floor(ms.length * k)].toFixed(2); return { stage: s, people: g.ids.length, frames: ms.length, medMs: q(0.5), p95Ms: q(0.95), maxMs: q(0.999), px: M.cv.width + 'x' + M.cv.height, sprites: sp.size, sprMpx: +(P.x('chxSprPx') / 1e6).toFixed(1) }; /* sprMpx 顶到 12 = 人物图存不下，会一直重画 */ }, s);
+    await cdp.send('HeapProfiler.startSampling', { samplingInterval: 2048, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    await c.ev(() => { const P = window.__party, f = P.x('mzFrame'), g = P.state().g, real = performance.now.bind(performance); let vt = real(); performance.now = () => vt; try { for (let i = 0; i < 60; i++) { vt += 1000 / 60; f(g); } } finally { performance.now = real; P.x('mz').at = 0; } });
+    let all = 0; (function w(n) { all += n.selfSize; n.children.forEach(w); })((await cdp.send('HeapProfiler.stopSampling')).profile.head); r.kBnew = +(all / 60 / 1024).toFixed(1); console.log(LAND ? 'land' : 'port', JSON.stringify(r));
+  }
+  console.log('ERRORS', await done([c]));
+})().catch(e => { console.error('ERR', e); process.exit(1); });
