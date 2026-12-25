@@ -22,7 +22,7 @@ let bad = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console
   };
 
   // 没开放：好看的「快来了」，没有数字
-  const Z = await open(null, { on: {} }); say('closed: coming soon, no made-up numbers', /快来了/.test(await Z.txt()) && !/RM\d|\/100|领先/.test(await Z.txt()) && (await Z.ev(() => window.__CHAL.today())) === null); await Z.fit('soon'); await Z.shot('soon'); await Z.page.close();
+  const Z = await open(null, { on: { chal: false } }); say('closed: coming soon, no made-up numbers', /快来了/.test(await Z.txt()) && !/RM\d|\/100|领先/.test(await Z.txt()) && (await Z.ev(() => window.__CHAL.today())) === null); await Z.fit('soon'); await Z.shot('soon'); await Z.page.close();
   // 没登入：先有一张卡，按了才登入；登入好留在格子里
   ck.fix = NOW; const N = await open(null); say('not logged in: a door, not thrown to login', (await N.has('#chIn')) && !(await N.has('#chE'))); await N.fit('door'); await N.shot('door'); await N.click('#chIn'); await N.click('#chSw'); await N.page.fill('#chE', '8@t.test'); await N.page.fill('#chP', 'test-pass-1'); await N.shot('login'); await N.click('#chDo', 900); say('logged in, still inside the shell slot, nothing yet', (await N.has('#slot #chNew2')) && !(await N.has('#chBk'))); await N.fit('empty'); await N.shot('empty', true); await N.page.close();
 
