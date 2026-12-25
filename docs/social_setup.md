@@ -2,7 +2,7 @@
 
 写于 2026-12-25，照当天的官方文件。按键的名字可能会改，找不到就按每一步下面的链接。
 
-**现在什么都没开**：app 照旧用自己写的名字。下面做完，AI 才把 `src/auth.js` 的开关打开。
+**现在什么都没开**：app 照旧用自己写的名字。下面做完，AI 才把开关打开（登入在 `src/auth.js` 的 `AUTH_ON`，挑战在 `src/chal.js` 的 `CH_ON`）。
 **建议**：先开 Google 登入，email 当后备。原因在第 3 步。
 
 只在 **jk-party** 这个 project 做。钱的 app 和公司的 project 不要碰。
@@ -11,7 +11,7 @@
 1. 先给 AI 看真的 `jk_login` 长怎样：Supabase → jk-party → **SQL Editor**，跑
    `select pg_get_functiondef('public.jk_login'::regproc);`，把结果贴给 AI。只有函数，没有密码。
    （有了它，手机里还登入着旧户口的人不用再打旧密码。不做也可以，只是他们要打一次。）
-2. 打开 `docs/social_sql_draft.sql`，全部复制，贴进 SQL Editor，按 **Run**。
+2. 打开 `docs/social_all.sql`（登入和挑战合成一份，跑这一份就好），全部复制，贴进 SQL Editor，按 **Run**。
 3. 出现 Success 就好。有红字就整段不会生效，截图给 AI。
 
 它只加新的东西，旧的成绩一行都不改。
