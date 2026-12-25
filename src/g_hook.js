@@ -252,6 +252,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (isBot(id) && role === 'host') { gou.bots[id] = { ...gouBody(sp), think: 0, tgt: null, wob: 0, sent: 0 }; gou.pos[id] = gou.bots[id]; }
       else gou.pos[id] = gouBody(sp);
     });
+    if (!g.duel) for (const id of g.ids) { const b = gouOf(id); if (b && !gouIn(g, id)) { b.out = 1; b.hp = 0; } } // 重开网页进来：这一局已经倒下的还是倒下，血条不可以变满
     if (g.duel) { gou.bench = {}; g.ids.forEach(id => { const b = gouOf(id); if (!b) return; b.rm = gouRoom(g, id); const c = [b.x, b.y], L = gouLanes(g)[gouLane(g, id)], op = L && L.find(o => o !== id), q = op && gouOf(op); b.face = q ? Math.atan2(q.y - b.y, q.x - b.x) : Math.PI / 2; if (!gouIn(g, id)) { b.out = 1; gou.bench[id] = { hp: GOU.HP, bench: 1, walk: 0, face: Math.PI / 2, t0: -1e9 }; } if (g.stR && was[id]) { b.w = { x: was[id][0], y: was[id][1], tx: c[0], ty: c[1], f: b.face }; b.x = was[id][0]; b.y = was[id][1]; } }); } // 换轮：从刚刚站的地方走过去
   }
   // ── 打到一半重开网页 / 迟到进来看 / 换局的时候锁屏：时间跟别人一样，自己的血、位置、冷却接下去 ──

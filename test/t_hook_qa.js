@@ -1,4 +1,4 @@
-// 🪝 勾勾乐：玩的人会碰到的小毛病。node test/t_hook_qa.js [names|back|alone|leave|sleep|tie|agree|fit|full-ffa|full-pure|full-team|full-duel]（不写 = 全部）
+// 🪝 勾勾乐：玩的人会碰到的小毛病。node test/t_hook_qa.js [names|back|dead|alone|leave|sleep|tie|agree|fit|full-ffa|full-pure|full-team|full-duel]（不写 = 全部）
 // names = 名字里有 emoji，切短的时候不可以切坏（出现 �）
 // back = 打到一半重新整理：时间跟别人一样、血和位置还在；中途进来看的人也不会再看一次 3 2 1
 const { boot, client, sleep, done } = require('./lib');
