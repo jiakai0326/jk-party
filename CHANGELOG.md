@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.0 — 2026-12-25 15:55
+- 叫他来、119 张封面、断线重开接着玩、躲猫猫和 8 球修正
+- Previous README: `docs/archive/README_2026-12-25_1555.md`
+
 ## v0.60.0 — 2026-12-25 15:09
 - 黑夜模式；开麦和声音再修一轮；挑战试用修四处
 - Previous README: `docs/archive/README_2026-12-25_1509.md`
