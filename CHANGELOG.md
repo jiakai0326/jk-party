@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.59.0 — 2026-12-25 14:16
+- 登入和挑战放进 app，开关还关着；试用链接 ?try=1 只给试的那台手机开
+- Previous README: `docs/archive/README_2026-12-25_1416.md`
+
 ## v0.58.0 — 2026-12-25 13:12
 - 新游戏「脸上有蚊子」；勾勾乐换新声音
 - Previous README: `docs/archive/README_2026-12-25_1312.md`
