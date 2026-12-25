@@ -18,7 +18,7 @@
 
   // 我现在的样子（从房间状态算，不用每个画面自己报）
   function olMine() {
-    const name = olName(me.name || ''); if (!name || (AUTH.on && !AUTH.user())) return null; // 要登入可是还没登入，或 还没写名字的人：看得到别人，别人看不到他
+    const name = olName(me.name || ''); if (!name || (AUTH.on && !AUTH.user() && !AUTH.guest)) return null; // 要登入可是还没登入，或 还没写名字的人：看得到别人，别人看不到他
     const st = S, play = !!st && st.phase === 'play', hall = code === HALL, pub = !!st && (hall || !!st.pub), host = !!st && role === 'host' && !hall;
     const p = { id: me.id, name, ch: chxKey[me.ch] ? me.ch : '', cv: olInt(me.cv, 0, 40) || null, at: !st ? (ui.page === 'chal' ? 'chal' : 'hall') : play ? 'game' : hall ? 'hall' : 'room', game: '', room: pub ? code : '', open: false, need: 0, n: 0, host: host && pub, me: true };
     if (play || p.host) p.game = GAMES[st.game] ? st.game : '';

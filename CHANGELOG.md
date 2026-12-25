@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.64.0 — 2026-12-25 18:14
+- 挑战对全部人开、要登入才能玩、13 个游戏换新画面
+- Previous README: `docs/archive/README_2026-12-25_1814.md`
+
 ## v0.63.0 — 2026-12-25 17:00
 - 勾勾乐重开网页的血条、挑战页进度
 - Previous README: `docs/archive/README_2026-12-25_1700.md`
