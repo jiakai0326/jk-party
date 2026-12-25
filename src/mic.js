@@ -226,7 +226,7 @@
   function micCtxRebuild() { // iPhone 开 / 关麦会换声音模式，旧的 AudioContext 会变成没声音：换一个新的
     const c = MR.ctx, rel = !!MR.proc; micRelayStop(); micMeterOff();
     for (const id in MV.wa) micWaOff(id);
-    MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null;
+    MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null; MR.away = 0;
     if (c) { c.onstatechange = null; try { c.close().catch(() => {}); } catch {} }
     const n = micCtx(); if (n && n.state !== 'running') { try { n.resume().then(micAfter, () => {}); } catch {} }
     if (mic.on && mic.stream) { micMeterOn(); if (rel) micRelayNeed(); }
@@ -533,7 +533,7 @@
   // ───── 回到这个画面（切 App、锁屏、来电话之后）：声音自己接回去 ─────
   function micWake() {
     if (!micAny()) return;
-    if (document.hidden) { micTrackSoon(1); return; }
+    if (document.hidden) { if (micIOS() && MR.ctx) { MR.away = 1; if (!mic.on && MR.ctx.state === 'running') MR.ctx.suspend().catch(() => {}); } micTrackSoon(1); return; } // iPhone：在后面还开着的声音引擎，回来会「说在跑、时间也在走，可是没声」（跟游戏音效同一个毛病）→ 只是听的人走之前先停，回来第一次碰画面换新的
     const c = MR.ctx; if (c && c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} }
     for (const a of Object.values(mic.els)) if (a.paused && a.srcObject) a.play().then(micAfter, () => {});
     if (mic.on && mic.stream) {
@@ -567,6 +567,7 @@
   function micUnlock() { // 手指碰画面的时候叫：Web Audio 开起来 + 准备几个「按过」的 <audio>（iPhone 之后才肯自己放）
     if (micIOS() && !micAny() && !mic.busy) return; // iPhone：没有人用麦就完全不碰麦这一套（以前一碰画面就多开一个 AudioContext + 4 个 <audio>，一直开着：发烫，也可能把游戏声音弄没）。有人开麦之后，碰一下画面就开
     let c = micCtx(); if (!c) return;
+    if (MR.away && !document.hidden) { micCtxRebuild(); c = MR.ctx; if (!c) return; } // 切出去回来：旧的那条可能已经没声音，看不出来，直接换
     if (!micCtxOk()) { if (MR.frozen || (MR.badAt && Date.now() - MR.badAt > 1200)) { /* 已经量到时间不动：第一下就换，不用他再点一次 */ micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
     if (!c) return;
     if (c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {} }
