@@ -110,7 +110,11 @@
   function chRows(c, dots) { // 每个人：今天做了没、连续几天、多拿 / 少拿多少。别人的挑战没有钱
     const ph = chPhase(c), T = chLast(c), L = c.people.map((p, i) => i).sort((a, b) => chSum(c.people[b], T) - chSum(c.people[a], T) || a - b);
     return L.map(i => { const p = c.people[i], v = ph === 'live' ? p.vals[c.day - 1] : 0, done = v >= c.target, st = chStreak(c, p), tdy = ph !== 'live' ? '' : done ? '<span class="ch-ok">今天做完了</span>' : v ? `今天 ${chAmt(c.kind, v)}/${chAmt(c.kind, c.target)}` : '今天还没做';
-      return `<div class="ch-p">${chAv(c, i)}<span class="nm"><b>${esc(p.name)}${i === c.me ? '<em>你</em>' : ''}</b><small>${[st ? `连续 ${st} 天` : '', tdy].filter(Boolean).join('，') || '还没开始'}</small>${dots ? chDots(c, p) : ''}</span>${c.watch ? '' : `<span class="rt ${p.net < 0 ? 'ch-bad' : p.net ? 'ch-ok' : ''}">${CHS.rm(p.net, 1)}</span>`}</div>`; }).join('');
+      return `<div class="ch-p">${chAv(c, i)}<span class="nm"><b>${esc(p.name)}${i === c.me ? '<em>你</em>' : ''}</b><small>${[st ? `连续 ${st} 天` : '', tdy].filter(Boolean).join('，') || '还没开始'}</small>${ph === 'live' ? `<span class="ch-pb ${done ? 'ok' : ''}"><span style="width:${Math.round(Math.min(1, v / c.target) * 100)}%"></span></span>` : ''}${dots ? chDots(c, p) : ''}</span>${c.watch ? '' : `<span class="rt ${p.net < 0 ? 'ch-bad' : p.net ? 'ch-ok' : ''}">${CHS.rm(p.net, 1)}</span>`}</div>`; }).join('');
+  }
+  function chWhos(c) { // 今天谁做完了、谁还没做：头像排一排，一眼看到要去叫谁
+    if (chPhase(c) !== 'live') return ''; const no = [], ok = []; c.people.forEach((p, i) => (p.vals[c.day - 1] >= c.target ? ok : no).push(i)); const row = (L, k, t) => (L.length ? `<div class="ch-who ${k}"><small>${t} ${L.length}</small><span class="ch-avs">${L.slice(0, 7).map(i => chAv(c, i, 'sm')).join('')}${L.length > 7 ? `<em>+${L.length - 7}</em>` : ''}</span></div>` : '');
+    return `<div class="ch-whos">${no.length ? row(no, 'no', '还没做') : '<div class="ch-who all"><small>今天全部人都做到了</small></div>'}${row(ok, 'ok', '做完了')}</div>`;
   }
   const chItem = c => { // 列表里的一条
     const ph = chPhase(c), p = c.people[c.me], v = chNow(c), n = c.people.length;
@@ -132,8 +136,8 @@
       shown = JSON.stringify(D); const L = D.list, h = chPickHero(L), live = h && chPhase(h) === 'live', rest = L.filter(c => c !== h), on = rest.filter(c => chPhase(c) !== 'end'), old = rest.filter(c => chPhase(c) === 'end'); chTdSet(L);
       const own = chAu() === CHA ? `<button class="ch-link" id="chMe">${esc(chNm)}，改名字或登出</button>` : '';
       at = chShow(`${chTop('挑战', '<button class="gl-btn sm soft" id="chNew">开一个挑战</button>', 1)}
-        ${h ? chHero(h) : `<section class="ch-hero"><div class="tp"><div class="l"><span>${L.length ? '现在没有挑战' : '第一个挑战'}</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">每人放一点钱，每天做到就拿回。没做的那天，分给有做的人。</p><button class="gl-btn ye ch-w" id="chNew2">开一个挑战</button></section>`}
-        ${live ? `${chCurve(h)}<section class="gl ch-card"><div class="ch-hd"><h2>今天 ${chDone(h)}/${h.people.length} 个人做到</h2><small>第 ${h.day}/${h.days} 天</small></div>${chRows(h)}<button class="ch-more" data-chc="${h.code}">看每一天</button></section>` : ''}
+        ${h ? chHero(h) : `<section class="ch-hero"><div class="tp"><div class="l"><span>${L.length ? '现在没有挑战' : '第一个挑战'}</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">每人放一点钱，每天做到就拿回。没做的那天，分给有做的人。</p><button class="gl-btn ye ch-w" id="chNew2">开一个挑战</button></section>${L.length ? '' : '<section class="gl ch-card ch-steps"><div class="ch-hd"><h2>怎么玩</h2></div><ul class="ch-rules"><li><i>1</i><span>选 <b>俯卧撑</b> 或 <b>跑步</b>，定每天做多少、几天</span></li><li><i>2</i><span>把链接发给朋友，大家同意了才开始</span></li><li><i>3</i><span>每天用手机数。这里看得到<b>谁做了、谁还没做</b></span></li></ul></section>'}`}
+        ${live ? `${chCurve(h)}<section class="gl ch-card"><div class="ch-hd"><h2>今天 ${chDone(h)}/${h.people.length} 个人做到</h2><small>第 ${h.day}/${h.days} 天</small></div>${chWhos(h)}${chRows(h)}<button class="ch-more" data-chc="${h.code}">看每一天</button></section>` : ''}
         ${on.length ? `<div class="gl-h2">${h ? '我的其他挑战' : '我的挑战'}</div>${on.map(chItem).join('')}` : ''}
         ${D.pub.length ? `<div class="gl-h2">看别人的挑战<small>${D.pub.length} 个</small></div>${D.pub.map(chItem).join('')}` : ''}
         ${old.length ? `<div class="gl-h2">结束了的</div>${old.map(chItem).join('')}` : ''}${chCash()}${own}`, 'me', keep); bind(h); again();

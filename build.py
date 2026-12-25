@@ -45,6 +45,11 @@ if extra:
 # 🧷 最外层的 function 同名：后面的会静静盖掉前面的（2026-12-25 大厅盖掉大乱斗的 shDraw），有就停
 _fn=re.findall(r'^  (?:async )?function\*? ?([A-Za-z_$][\w$]*)',app,re.M); _dup=sorted({x for x in _fn if _fn.count(x)>1})
 assert not _dup,'同名的 function：'+', '.join(_dup)
+# 🧷 整个程式读不读得起来：const 跟 function 同名、少一个括号，页面会整张空白（2026-12-25 挑战页的 chWho）。没有 node 的机器就跳过
+import subprocess, shutil
+if shutil.which('node'):
+    _r=subprocess.run(['node','--check','-'],input=app.encode('utf8'),capture_output=True)
+    if _r.returncode: sys.exit('build.py 停：程式读不起来\n'+'\n'.join(l[:300] for l in _r.stderr.decode('utf8','replace').splitlines()[:6]))
 out=t.replace('/*CSS*/',css,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit

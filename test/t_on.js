@@ -13,7 +13,7 @@ async function login(page, name) { if (await page.evaluate(() => !!(window.__aut
   }, name);
   await page.reload(); await page.waitForSelector('#hall, #join');
 }
-const wrap = ctx => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => { const page = await np(), fill = page.fill.bind(page); await page.addInitScript(SW); page.fill = (s, v, ...a) => (s === '#nm' ? login(page, v) : fill(s, v, ...a)); return page; }; return ctx; };
+const wrap = ctx => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => { const page = await np(), fill = page.fill.bind(page), wait = page.waitForSelector.bind(page); await page.addInitScript(SW); page.waitForSelector = (s, ...a) => wait(s === '#hall, #join' ? s + ', #auE' : s, ...a); /* 没登入：一打开是登入页 */ page.fill = (s, v, ...a) => (s === '#nm' ? login(page, v) : fill(s, v, ...a)); return page; }; return ctx; };
 pw.chromium.launch = async o => { const b = await real(o), nc = b.newContext.bind(b); b.newContext = async c => wrap(await nc(c)); return b; };
 process.on('exit', () => { if (!logins) { console.log('FAIL 开关没有打开：没有一个人真的登入过，这次等于没测'); process.exitCode = 1; } });
 global.AUTH_ON = true; console.log('both switches on: t_' + which); require(path.join(__dirname, 't_' + which + '.js'));
