@@ -172,7 +172,7 @@
   }
   async function auFresh() { // 登入着的人：看看别的手机有没有改过名字 / 人物。没网络就算了
     const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
-    const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || /* 正在换人物：不要盖回旧的 */ r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shDraw();
+    const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || /* 正在换人物：不要盖回旧的 */ r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shellDraw();
   }
   // 登入之后排行榜用新的函数：同一个人几个号码加在一起。包一层，叫的人不用改
   if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => f(M[n] || n, ...x); }

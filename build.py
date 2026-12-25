@@ -39,6 +39,9 @@ extra+='\n'+open('src/covers.js',encoding='utf8').read().replace('__COVERS__',js
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
+# 🧷 最外层的 function 同名：后面的会静静盖掉前面的（2026-12-25 大厅盖掉大乱斗的 shDraw），有就停
+_fn=re.findall(r'^  (?:async )?function\*? ?([A-Za-z_$][\w$]*)',app,re.M); _dup=sorted({x for x in _fn if _fn.count(x)>1})
+assert not _dup,'同名的 function：'+', '.join(_dup)
 out=t.replace('/*CSS*/',css,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit

@@ -1,5 +1,5 @@
   // ═════════ 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我（社交 app 的首页，2026-12-25）═════════
-  // 首页整页都在这里画；app.js 的 home() 只收拾干净再叫 shDraw()。进了房间就是 app.js 的 render()。
+  // 首页整页都在这里画；app.js 的 home() 只收拾干净再叫 shellDraw()。进了房间就是 app.js 的 render()。
   // 别人做的东西（ONLINE 谁在线、AUTH 登入、COVER 封面、CHAL 挑战）有真的就用真的，没有就用下面很小的替身。不可以出现假的人、假的数字。
   let shT = 'hall', shErr = '', shSeq = 0, shCat = '', shQ = '', shFind = false, shMore = false, shOrder = [];
   const shGet = (f, d) => { try { return f() || d; } catch { return d; } };
@@ -200,14 +200,14 @@
   function shRename() { // 账号的名字：大家都不一样，所以要问过服务器才算改好
     shSheet(`<h3>改名字</h3><p class="gl-mu">朋友看到的名字</p><input id="rnm" class="sh-in" maxlength="12" autocomplete="nickname" aria-label="新的名字" value="${esc(me.name)}"><p class="sh-bad" id="rnE" role="alert" hidden></p><button class="gl-btn" id="rnOk">存</button>`);
     const i = $('#rnm'), b = $('#rnOk'), e = $('#rnE'), no = t => { e.textContent = t; e.hidden = false; sfx.err(); };
-    b.onclick = async () => { const n = i.value.trim(); if (!n) return no('写你的名字'); b.disabled = true; const r = await AUTH.save({ name: n }); b.disabled = false; if (!i.isConnected) return; if (r.err) return no(r.err); shShut(); fx.toast('名字改好了'); if (shAlive()) shDraw(); };
+    b.onclick = async () => { const n = i.value.trim(); if (!n) return no('写你的名字'); b.disabled = true; const r = await AUTH.save({ name: n }); b.disabled = false; if (!i.isConnected) return; if (r.err) return no(r.err); shShut(); fx.toast('名字改好了'); if (shAlive()) shellDraw(); };
     i.onkeydown = ev => { if (ev.key === 'Enter') b.click(); }; i.focus();
   }
   const shErrH = () => (shErr ? `<p class="err">${esc(shErr)}</p>` : '') + (sb ? '' : '<p class="err">联机工具载入失败，检查网络再重新整理。</p>');
 
   // ── 画 ──
-  function shGo(t) { shErr = ''; shT = t; shDraw(); window.scrollTo(0, 0); }
-  function shDraw() {
+  function shGo(t) { shErr = ''; shT = t; shellDraw(); window.scrollTo(0, 0); }
+  function shellDraw() {
     const room = OFF ? '' : (new URLSearchParams(location.search).get('room') || '').toUpperCase(), nav = (k, t) => `<button data-nav="${k}" class="${shT === k ? 'on' : ''}" ${shT === k ? 'aria-current="page"' : ''}>${shSvg(k)}<span>${t}</span></button>`;
     shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
     app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', '挑战')}${nav('me', '我')}</nav>`}</div>`;
@@ -236,7 +236,7 @@
       const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; e.innerHTML = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});
       const i = $('#nm'); if (i) i.onchange = () => { const n = i.value.trim(); if (!n) { i.value = me.name; return; } me.name = n; store.set('pg.name', n); shGet(() => olSync(1)); fx.toast('名字改好了'); };
       on('shSnd', () => { sfx.toggle(); $('#shSnd').setAttribute('aria-checked', !sfx.muted); }); on('shFix', () => sfx.fix().then(r => fx.toast(r.ok ? '🔈 刚才放了一段声音。还是听不到：把音量键按大、看有没有连着蓝牙耳机' : `❌ 手机没有放出声音（${r.st} · ${r.as}）。截图这个发给 Claude`, 7000)));
-      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) { fx.toast('🔑 超级管理开了，进房间后在菜单里'); if (shAlive()) shDraw(); } }); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
+      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) { fx.toast('🔑 超级管理开了，进房间后在菜单里'); if (shAlive()) shellDraw(); } }); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
       const auth = async fn => {
         const n = ($('#aname').value || '').trim(), pw = $('#apw').value || '', { data, error } = await sb.rpc(fn, { p_name: n, p_pw: pw }); if (error) return home((error.message || '').replace(/^.*?:\s*/, '') || '出错了');
         acct = data; store.set('pg.acct', acct); me.id = acct.id; me.name = acct.name; store.set('pg.name', acct.name); store.del('pg.lastRoom'); home(); adminAuto();
