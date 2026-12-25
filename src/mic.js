@@ -244,6 +244,12 @@
     if (!micIOS()) return; const t = mic.on && mic.stream && mic.stream.getAudioTracks()[0]; window.__jkCap = !!t && t.readyState === 'live';
     sfx.moved(); clearTimeout(MV.mvT); MV.mvT = setTimeout(() => { for (const id in mic.els) micKickEl(id); }, 400);
   }
+  function micDrop() { // 没有人用麦：麦那一条和备用的 <audio> 全部真的停掉、丢掉（它们会一直占着手机的「播放」）
+    if (!micIOS() || micAny() || mic.busy) return; const c = MR.ctx; micRelayStop(); micMeterOff();
+    for (const a of MR.pool) { try { a.pause(); a.srcObject = null; a.remove(); } catch {} } MR.pool = [];
+    MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null;
+    if (c) { c.onstatechange = null; try { c.close().catch(() => {}); } catch {} }
+  }
   function micSndFix() { if (!micAny()) return; micCtxRebuild(); micUnlock(); for (const id in mic.els) micKickEl(id); } // 「没有声音？」也修听朋友的那一边（要在 click 里面叫）
   async function micRevive() { // 麦断了 / 没声音（切去别的 App、来电话、iPhone 给了死的麦）：自己重拿，按钮一直是开着的
     if (!mic.on || mic.busy || MV.rev) return;

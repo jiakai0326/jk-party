@@ -426,6 +426,8 @@
 
 ## 🔈 iPhone 玩游戏没有声音（第二轮，2026-12-25，还没有真 iPhone 确认）
 - **回报**：v0.53 / v0.54「刚刚我玩又没有声音了」，没有开麦也没有。
+- **真 iPhone（12:22，v0.54.0，没开麦，静音键开着）**：按修理换了全新的 AudioContext，还是 `running · playback` 可是时间不动；动态岛一直有一个没声音的「播放」。所以换新的之前先把旧的全部停掉；换了还不动就先停一下再开（`kick()`），再不行才再换。
+- **自动记录**：按修理 / 小牌子 / 答听到没听到，会存一行进 `party_feedback`（`game = '🔈 声音'`，没有名字，一次开页面最多 6 行）。
 - **看旧代码证明了的**：① 没人用麦，一碰画面也会多开一个 AudioContext + 4 个接 MediaStream 的 `<audio>`，而且一直开着；② 切出去时游戏声音没有停；③ 拿到麦 / 重拿麦之后游戏音效没有马上换新的（只等下一次点画面，等手机给麦时先点了就换早了）；④ `pg.mute` 存着也没有提示；⑤ 只拖摇杆不点按时换不了新的，也没有提示。
 - **照 WebKit 资料猜的**：切出去还开着的 AudioContext，回来会「running、currentTime 也在走，可是没声」，网页量不到（[276687](https://bugs.webkit.org/show_bug.cgi?id=276687)、[291892](https://bugs.webkit.org/show_bug.cgi?id=291892)）；iOS 26.0 主画面版第一次之后没声，26.2 有一个人说好了（291892）。
 - **静音键**：WebKit 原始码里 `audioSession.type='playback'` 就是「播放」类，照理不被静音键关掉（[251532](https://bugs.webkit.org/show_bug.cgi?id=251532)、[237322](https://bugs.webkit.org/show_bug.cgi?id=237322)）。垫底的无声循环是多一层保险，没有证明一定要。
