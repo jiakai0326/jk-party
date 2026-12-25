@@ -300,6 +300,7 @@
   function micRec(on) { // iPhone：开麦要「可以录音」的声音模式；关了换回「只播放」（静音键开着也有游戏声音）
     window.__jkRec = on;
     try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'playback'; } catch {}
+    if (micIOS()) sfx.stale(); // 游戏音效那一条也会跟着变没声音
   }
   async function micGet(plain) { // plain = 什么都不挑，给麦就好（有些手机不肯照要求给）
     const opt = plain ? { audio: true, video: false } : { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
