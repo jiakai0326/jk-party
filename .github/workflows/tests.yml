@@ -1,0 +1,142 @@
+# Release tests on GitHub's free runners (the repo is public), 14 machines at once.
+# Results show as notes on the run page (readable without signing in): one GREEN/RED note per part, one error note per failed test with its FAIL lines.
+# Starts by hand (Actions tab -> "release tests" -> Run workflow) or by pushing a branch named ci/<anything>. Never on a normal push.
+# Uses only the fake Supabase in test/ (test/srv.js + test/fake_sb.js). No secrets, read-only token.
+# Needs in the repo: test/run_all.js, test/lane.js, test/release.txt, the lib.js and t_all.js of branch agent/test-speed.
+name: release tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these tests (space separated, e.g. t_smoke t_hook:duo). Empty = whole cloud list."
+        required: false
+        default: ""
+  push:
+    branches: ["ci/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: part ${{ matrix.part }} of 14
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages (exact versions from package-lock.json)
+        run: npm ci
+      - name: Browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install the test browser, Chinese and emoji fonts
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: Build the page
+        run: PYTHONUTF8=1 python build.py
+      - name: Run this part (one line per test; a failed test is run once more alone and marked PASSED ON RERUN)
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          set -o pipefail
+          if [ -n "$ONLY" ]; then
+            # hand-picked tests: part 1 runs them, the other parts have nothing to do
+            if [ "${{ matrix.part }}" = "1" ]; then node test/run_all.js --no-slot --lanes 1 --keep-going $ONLY | tee result.txt; else echo "nothing to do in this part" | tee result.txt; fi
+          else
+            node test/run_all.js --no-slot --lanes 1 --keep-going --skip pc --shard ${{ matrix.part }}/14 | tee result.txt
+          fi
+      - name: Result in the run summary
+        if: always()
+        run: |
+          echo '### part ${{ matrix.part }}' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^(PASS|FAIL|PASSED ON RERUN|failed once|    \||RESULT|REAL FAILURE|NOT RUN|LEFT OUT|ABSENT)' result.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the logs and pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-part-${{ matrix.part }}
+          path: |
+            result.txt
+            shots/run/
+            shots/*.png
+          retention-days: 7
+          if-no-files-found: ignore
+
+  all-green:
+    name: all parts green
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "parts: ${{ needs.test.result }}"
+          test "${{ needs.test.result }}" = "success"
+
+  meas:
+    name: meas ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [cover_live_1, cover_new_1, cover_live_2, cover_new_2, cover_live_3, cover_new_3, cover_live_4, cover_new_4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - run: cp index.html live.html && PYTHONUTF8=1 python build.py && mkdir -p shots
+      - name: Measure
+        env:
+          N: ${{ matrix.n }}
+        run: |
+          set +e
+          case $N in
+            cover_live_*) HTML=$PWD/live.html timeout 1200 node test/t_cover.js > out.txt 2>&1;;
+            cover_new_*) HTML=$PWD/party.html timeout 1200 node test/t_cover.js > out.txt 2>&1;;
+            snipe_live_*) HTML=$PWD/live.html timeout 1200 node test/t_snipe.js > out.txt 2>&1;;
+            snipe_new_*) HTML=$PWD/party.html timeout 1200 node test/t_snipe.js > out.txt 2>&1;;
+            flow_*) g=${N#flow_}; case $g in forest|klcc) k=hook; o="{\"mode\":\"ffa\",\"map\":\"$g\"}";; kart) k=kart; o='{"trk":0}';; hide) k=hide; o='{"map":"house"}';; esac
+              for r in 1 2 3 4 5; do V="live new"; [ $((r%2)) = 0 ] && V="new live"; for v in $V; do H=$PWD/party.html; [ $v = live ] && H=$PWD/live.html; SW=1 RATE=2 TH=80 QUIET=1 NOKILL=1 TAG=$v PLAY=3000 ROUNDS=2 HTML=$H timeout 150 node test/m_flow.js $k "$o" 2>&1 | grep 'FLOW\|HID\|ERRORS\|CRASH' >> out.txt; done; done;;
+            pics_*) for g in $(echo ${N#pics_} | tr _ ' '); do q=high; case $g in *@*) q=${g#*@}; g=${g%@*};; esac; LIVE=$PWD/live.html NEW=$PWD/party.html timeout 600 node test/m_pics.js $g $q >> out.txt 2>&1; done;;
+          esac
+          echo "exit $?" >> out.txt; cat out.txt
+          case $N in flow*) L=$(grep 'start\|HID.*phases [0-9]\|CRASH\|ERRORS .*[a-z]' out.txt | sed 's/{.*} start/ start/; s/ | shader.*//; s/%/%25/g' | cut -c1-200 | tr '\n' '~' | sed 's/~/%0A/g');; snipe*|cover*) L="ok lines $(grep -c '^ok' out.txt) FAILS $(grep -c FAIL out.txt)%0A$(grep 'FAIL\|ERRORS\|BAD\|CRASH\|Error' out.txt | head -12 | cut -c1-300 | sed 's/%/%25/g' | tr '\n' '~' | sed 's/~/%0A/g')$(tail -1 out.txt)";; *) L=$(grep 'PIC\|ERRORS\|CRASH\|NO3D\|Error' out.txt | cut -c1-330 | sed 's/%/%25/g' | tr '\n' '~' | sed 's/~/%0A/g');; esac
+          echo "::notice title=MEAS $N::$L"
