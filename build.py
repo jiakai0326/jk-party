@@ -17,6 +17,7 @@ import os
 for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
+extra+='\n'+'\n'.join(open('src/'+f,encoding='utf8').read() for f in ['skin_2d.js','skin_sw.js','skin_sl.js','skin_fl.js','skin_ft.js','skin_im.js'] if os.path.exists('src/'+f))  # 旧的 2D 游戏换新画面：一个游戏一个文件（可以分开上线）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
 css+=open('src/news.css',encoding='utf8').read()
