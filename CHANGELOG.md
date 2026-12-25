@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.0 — 2026-12-25 10:05
+- iPhone 声音修好：卡死自动换新的，躲猫猫和真人枪战也有声音
+- Previous README: `docs/archive/README_2026-12-25_1005.md`
+
 ## v0.50.0 — 2026-12-25 08:36
 - 街头格斗换新画面：用自己的人物，在老街开打
 - Previous README: `docs/archive/README_2026-12-25_0836.md`
