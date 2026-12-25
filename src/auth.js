@@ -255,7 +255,7 @@
   // 登入之后排行榜用新的函数：同一个人几个号码加在一起。包一层，叫的人不用改
   if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => f(M[n] || n, ...x); }
   const AUTH = {
-    get on() { return auOn(); }, get guest() { return auGuest(); }, // guest = 没登入，可是选了直接玩（照旧写名字） client: auClient,
+    get on() { return auOn(); }, get guest() { return auGuest(); }, client: auClient, // guest = 没登入，可是登入坏了、选了先直接玩（照旧写名字）
     user() { const u = auUser(); return u ? { id: u.id, name: u.name, email: u.email } : null; },
     async ready() { if (!auOn()) return null; if (!auUser()) await auSess(); return AUTH.user(); },
     need(cb, o = {}) { if (!auOn() || auUser()) return cb(); au.next = cb; au.go = o.go || null; au.inv = o.inv || ''; au.back = false; /* 现在要做的比之前记住的新 */ auAsk(); },
