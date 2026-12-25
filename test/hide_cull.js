@@ -3,7 +3,7 @@
 const { boot, client, sleep, done } = require('./lib'), fs = require('fs'), path = require('path');
 (async () => {
   const [, , WH = 'both', NV = '40', o = ''] = process.argv, V = o === 'land' ? { width: 844, height: 390 } : { width: 390, height: 844 }, SHOT = process.env.SHOT || ''; let bad = 0; await boot({ lat: 5 });
-  for (const MAP of WH === 'both' ? ['house', 'market'] : [WH]) {
+  for (const MAP of WH === 'both' ? ['house', 'market', 'klcc'] : [WH]) {
     const c = await client('Jia'), cdp = await c.page.context().newCDPSession(c.page); await cdp.send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: 2, mobile: true });
     await c.ev(q => { window.__wkQ = q; }, process.env.Q || 'high'); await c.ev(() => window.__party.lobby.setChar(window.__party.x('CHARS')[0])); await c.ev(() => window.__party.lobby.pickGame('hide')); await sleep(500);
     await c.ev(m => { let sd = 4242; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; Object.assign(window.__party.GAMES.hide.defaults, { map: m, n: 2, T: 150, fill: 8, diff: 1 }); window.__party.lobby.start(); }, MAP);

@@ -1,4 +1,4 @@
-// 🪑 变变变躲猫猫（2026-12-23 加）：一个人对电脑（不用网络）、两张地图照种子一样、变 / 戳 / 出声 / 分身 / 听、血量、被抓到变成抓的人、
+// 🪑 变变变躲猫猫（2026-12-23 加）：一个人对电脑（不用网络）、三张地图照种子一样、变 / 戳 / 出声 / 分身 / 听、血量、被抓到变成抓的人、
 // 3 个真人 + 电脑（位置、变的东西、谁被抓、分数一样；站定以后不抖）、变的东西跟真的画出来一模一样、按钮不挡 HUD（直 390×760、横 740×360 / 844×390）、
 // 整场打完到成绩、3D 载不到 → 2D。（✈️ 离线开得起来看 t_offline）
 const { boot, client, sleep, done } = require('./lib');
@@ -31,10 +31,10 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
   let began = 0; const solo = async () => { began = 0; s = await client('一个人'); sid = await meId(s); s.page.on('request', q => { const d = q.postData() || ''; if (/"t":"hid|"game":"hide"/.test(d)) net.push(d.slice(0, 80)); if (/"event":"g"/.test(d) && /"phase":"play"/.test(d)) began = 1; }); say('solo: starts', await start(s, { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 })); await calm(s); st = await s.st(); await until(async () => began, 8000); await sleep(300); net.length = 0; /* 「开始」那一条要先送完才开始数（手机忙着搭 3D 的时候会晚一点才送） */ await until(() => X(s, () => !!window.__party.x('hid').r3), 20000); };
   // ═══ 1) 一个人对电脑 ═══
   if (want(1)) { await solo();
-  say('solo: 6 people, 3 rounds, both maps, local', st.g.ids.length === 6 && st.g.n === 3 && new Set(st.g.maps).size === 2 && await X(s, () => window.__party.x('hidLocal')()));
+  say('solo: 6 people, 3 rounds, all three maps, local', st.g.ids.length === 6 && st.g.n === 3 && new Set(st.g.maps).size === 3 && await X(s, () => window.__party.x('hidLocal')()));
   say('solo: I hide first, seek in round 2', !st.g.sk[0].includes(sid) && st.g.sk[1].includes(sid), JSON.stringify(st.g.sk.map(r => r.length)));
   say('3D on', !!(await until(() => X(s, () => !!window.__party.x('hid').r3), 9000)));
-  const maps = await X(s, () => { const P = window.__party, m = P.x('hidMap'), sig = M => JSON.stringify(M.props.map(p => [p.k, p.v, p.x, p.y, p.z, p.a])), out = []; for (const k of ['house', 'market']) for (const q of [5, 77, 4242]) { const A = m(k, q), B = m(k, q), C = m(k, q + 1); out.push({ k, same: sig(A) === sig(B), diff: sig(A) !== sig(C), n: A.props.length, reach: A.nav.reach / A.nav.open }); } return out; });
+  const maps = await X(s, () => { const P = window.__party, m = P.x('hidMap'), sig = M => JSON.stringify(M.props.map(p => [p.k, p.v, p.x, p.y, p.z, p.a])), out = []; for (const k of ['house', 'market', 'klcc']) for (const q of [5, 77, 4242]) { const A = m(k, q), B = m(k, q), C = m(k, q + 1); out.push({ k, same: sig(A) === sig(B), diff: sig(A) !== sig(C), n: A.props.length, reach: A.nav.reach / A.nav.open }); } return out; });
   say('same seed = same map, other seed = other map', maps.every(m => m.same && m.diff), maps.map(m => m.n).join(','));
   say('maps are dense and every corner can be reached', maps.every(m => m.n >= 120 && m.reach > 0.97));
   // 变
@@ -65,11 +65,11 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
     try { for (let i = 0; i < 300; i++) { if (!(b.ai && b.ai.spot)) b.ai = { set: 1, spot: null, mvT: 0, tn: 9 }; F(G, b, 0.034); if (b.ai.spot && b.ai.spot.src >= 0) back++; } } catch (e) { err = e.message; } Object.assign(b, b0); b.ai = {}; sk.forEach((q, i) => { [q.x, q.z] = k0[i]; }); return { err, back }; });
   say('a bot that lost its prop looks for a new one, the match goes on', !lost.err && lost.back > 100, JSON.stringify(lost));
   await s.page.close(); }
-  // ═══ 2) 变的东西 = 真的东西：先画真的，再把真的拿走、换成变的，画出来一点都不能差（两张地图 × 三种画质）═══
+  // ═══ 2) 变的东西 = 真的东西：先画真的，再把真的拿走、换成变的，画出来一点都不能差（三张地图 × 三种画质）═══
   if (want(2)) { await solo(); const px = await X(s, async () => {
     const P = window.__party, h = P.x('hid'), G = P.x('hidG')(), r = h.r3, F = n => P.x(n); cancelAnimationFrame(h.raf); const T = THREE, out = [], N = 220, rt = new T.WebGLRenderTarget(N, N), cam = new T.PerspectiveCamera(50, 1, 0.1, 100), M0 = h.M;
     const read = () => { r.renderer.setRenderTarget(rt); r.renderer.render(r.scene, cam); const b = new Uint8Array(N * N * 4); r.renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); r.renderer.setRenderTarget(null); return b; };
-    for (const kind of ['house', 'market']) {
+    for (const kind of ['house', 'market', 'klcc']) {
       h.M = F('hidMap')(kind, 77); F('hid3Map')(); for (const id in r.pl) r.pl[id].o.g.visible = false; const W = r.world, M = h.M, L = M.props.filter(p => !F('HID_P')[p.k].no).filter((p, i, A) => A.findIndex(q => q.k === p.k) === i);
       for (const q of ['high', 'medium', 'low']) {
         W.quality(q); for (const p of L.filter((_, i) => q === 'high' || i % 3 === (q === 'low' ? 1 : 0))) {
@@ -81,7 +81,7 @@ const fillHud = c => X(c, () => { const P = window.__party; P.x('hidMsg')('📡 
     }
     h.M = M0; F('hid3Map')(); const loop = () => { if (P.x('hid') !== h) return; P.x('hidFrame')(); h.raf = requestAnimationFrame(loop); }; loop(); return out;
   });
-  say('disguise = real prop, pixel for pixel (2 maps x 3 quality levels)', px.length >= 60 && px.every(q => q[1] === 0), px.length + ' checks, ' + (px.filter(q => q[1]).map(q => q.join(':')).join(' ') || '0 different'));
+  say('disguise = real prop, pixel for pixel (3 maps x 3 quality levels)', px.length >= 60 && px.every(q => q[1] === 0), px.length + ' checks, ' + (px.filter(q => q[1]).map(q => q.join(':')).join(' ') || '0 different'));
   say('…and the prop was really in the picture', px.filter(q => q[2] > 200).length >= px.length * 0.85, px.filter(q => q[2] <= 200).map(q => q[0]).join());
   await s.page.close(); }
   // ═══ 3) 整场（电脑真的动）→ 成绩 ═══
