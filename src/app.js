@@ -6504,9 +6504,13 @@
   }
   function ttDraw(G, el) {
     const cv = tt.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const opp = G.ids.filter(id => id !== me.id);
+    // 方块一秒才掉一格：跟上一张一样就不画（手机不发热）
+    const sig = [cv.width, cv.height, tt.x, tt.y, tt.rot, tt.cur, tt.lines, tt.sent, tt.garb, tt.dead, el < 0 ? Math.ceil(-el) : '', tt.b.join(''), ...opp.slice(0, 8).map(id => { const o = tt.opp[id]; return `${id}${pname(id)}${pcolor(id)}${(G.dead || {})[id] || ''}/${o ? o.h + '/' + o.l : ''}`; })].join('|');
+    if (sig === tt.sig) return; tt.sig = sig;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#10131c'; ctx.fillRect(0, 0, W, H);
-    const opp = G.ids.filter(id => id !== me.id), top = opp.length ? 74 : 8, cs = Math.floor(Math.min((W - 90) / 10, (H - top - 10) / 20)), ox = Math.floor((W - cs * 10) / 2) - 30, oy = top;
+    const top = opp.length ? 74 : 8, cs = Math.floor(Math.min((W - 90) / 10, (H - top - 10) / 20)), ox = Math.floor((W - cs * 10) / 2) - 30, oy = top;
     // 对手迷你
     opp.slice(0, 8).forEach((id, i) => { const o = tt.opp[id] || { h: Array(10).fill(0) }, x0 = 8 + i * (W / Math.min(8, opp.length)), mw = 3; ctx.fillStyle = (G.dead || {})[id] ? '#3a1f1f' : '#1d2333'; ctx.fillRect(x0, 6, mw * 10 + 4, 44); ctx.fillStyle = pcolor(id); o.h.forEach((h, c) => ctx.fillRect(x0 + 2 + c * mw, 48 - h * 2, mw - 0.5, h * 2)); ctx.fillStyle = '#fff'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(pname(id).slice(0, 5) + ((G.dead || {})[id] ? ' 💀' : ''), x0 + mw * 10 + 6, 18); ctx.fillText((o.l || 0) + ' 行', x0 + mw * 10 + 6, 32); });
     ctx.fillStyle = '#1b2030'; ctx.fillRect(ox, oy, cs * 10, cs * 20);
