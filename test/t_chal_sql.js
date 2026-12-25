@@ -82,7 +82,7 @@ if (!process.env.PGLITE) { console.log('SKIP：没有给 PGLITE'); process.exit(
 
   // 权限
   const q = (role, u, s) => asRole(role, u, async () => (await pg.query(s)).rows);
-  await mk('P', { p_kind: 'push', p_target: 40, p_days: 7, p_start: '2027-02-02', p_amount: 1000 });
+  await mk('P', { p_kind: 'push', p_target: 40, p_days: 7, p_start: '2027-03-20', p_amount: 1000 });
   say('not logged in: no reading, no calling', !!(await q('anon', '', 'select * from public.ch_challenges')).err && !!(await sql('', 'ch_list', {}, 'anon')).err);
   const cnt = async (u, tb) => (await q('authenticated', u, `select count(*)::int n from public.${tb}`)).data[0].n; say('people only read challenges they are in', (await cnt(U[2], 'ch_challenges')) === 2 && (await cnt(U[0], 'ch_challenges')) === 5 && (await cnt(U[1], 'ch_proofs')) > 0, [await cnt(U[2], 'ch_challenges'), await cnt(U[0], 'ch_challenges')].join());
   const X = '00000000-0000-4000-8000-000000000009'; await pg.query('insert into auth.users values ($1)', [X]); let see = 0; for (const tb of ['ch_people', 'ch_challenges', 'ch_members', 'ch_proofs']) see += await cnt(X, tb); say('a stranger reads nothing', see === 0, see);
