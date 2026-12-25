@@ -3,7 +3,7 @@
   const chWake = () => { let w = null, on = true; const go = async () => { try { if (on && !w && navigator.wakeLock && !document.hidden) { const x = await navigator.wakeLock.request('screen'); if (!on) { x.release(); return; } w = x; x.addEventListener('release', () => { w = null; }); } } catch {} }; const vc = () => { if (!document.hidden) go(); }; document.addEventListener('visibilitychange', vc); go(); return { ok: () => !!w, off() { on = false; document.removeEventListener('visibilitychange', vc); try { w && w.release(); } catch {} w = null; } }; }; // 屏幕不要自己暗
   const CH_TIP = { load: '载入认人工具…', none: '看不到你，退后一点', arm: '看不清楚你的手', body: '脚也要在画面里', flat: '身体放平，做俯卧撑的姿势', side: '手机放旁边，从侧面拍', line: '身体要直，屁股不要翘', hand: '手撑在肩膀下面', hold: '手伸直，停一下', go: '可以了，开始！', low: '再低一点', lock: '手要伸直', slow: '手机认得有点慢，做慢一点' };
   // 图：人在后面横着做，手机在前面中间对着人的侧面（跟 chal_count.js 要的一样，不可以画在头那边）
-  const CH_PIC = `<svg class="pic" viewBox="0 0 320 196" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 96H298" stroke="#33291f" stroke-width="3"/><path d="M160 138 L58 24 M160 138 L280 90" stroke="#d9b46a" stroke-width="1.5" stroke-dasharray="4 6" opacity=".75"/><g stroke="#f6e2a8" stroke-width="10"><path d="M92 46 L186 70 L262 90"/><path d="M92 46 L100 70 L88 92"/></g><circle cx="70" cy="34" r="14" fill="#f6e2a8"/><rect x="143" y="126" width="34" height="58" rx="7" fill="#17130f" stroke="#d9b46a" stroke-width="3"/><circle cx="152" cy="136" r="3" fill="#d9b46a"/><g fill="#a59988" font-size="13"><text x="188" y="162">手机，对着你的侧面</text><text x="132" y="162" text-anchor="end">离两米</text></g></svg>`;
+  const CH_PIC = `<svg class="pic ch-pic" viewBox="0 0 320 196" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="fl" d="M22 96H298" stroke-width="3"/><path class="ry" d="M160 138 L58 24 M160 138 L280 90" stroke-width="1.8" stroke-dasharray="4 6"/><g class="bd" stroke-width="10"><path d="M92 46 L186 70 L262 90"/><path d="M92 46 L100 70 L88 92"/></g><circle class="hd" cx="70" cy="34" r="14"/><rect class="ph" x="143" y="126" width="34" height="58" rx="7" stroke-width="3"/><circle class="ln" cx="152" cy="136" r="3"/><g><text x="188" y="162">手机，对着你的侧面</text><text x="132" y="162" text-anchor="end">离两米</text></g></svg>`;
   function chCam(o) { // o: goal 今天要几下、base 已经几下、begin() 回错误字、keep(几下, 几秒)、end(几下, 几秒, 字)
     const root = document.createElement('div'); root.className = 'ch-full'; document.body.appendChild(root);
     const Q = s => root.querySelector(s), P = CHC.push(); let vid = null, stream = null, face = 'user', alive = true, raf = 0, vis = null, busy = false, t0 = 0, lastS = 0, tip = '', tipT = 0, wake = null, gc = null, ms = 0, ended = false;
@@ -11,9 +11,8 @@
     const close = () => { alive = false; cancelAnimationFrame(raf); camOff(); if (wake) wake.off(); root.remove(); };
     const secs = () => Math.max(1, Math.ceil(lastS));
     const finish = () => { if (ended) return; ended = true; const n = P.n, s = secs(); close(); o.end(n, s, n + ' 下'); };
-    root.innerHTML = `<button class="ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h2>手机放旁边，拍侧面</h2>${CH_PIC}
-      <ul class="ch-rules"><li><i>📱</i><span>靠着墙或水瓶，离你 <b>两米</b>左右</span></li><li><i>👤</i><span>从头到脚都在画面里</span></li><li><i>💪</i><span>下去要<b>弯到底</b>，上来要<b>伸直</b>，才算一下</span></li></ul>
-      <div class="ch-cash"><i>🔒</i><span>影片不会离开你的手机，也不会录。只存几下、几点、做多久。</span></div><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="btn gold big" id="chCgo">开镜头</button></div>`;
+    root.innerHTML = `<button class="ch-ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h1 class="gl-h1">手机放旁边，拍侧面</h1>${CH_PIC}
+      <section class="gl ch-card"><ul class="ch-rules"><li><i>📱</i><span>靠着墙或水瓶，离你 <b>两米</b>左右</span></li><li><i>👤</i><span>从头到脚都在画面里</span></li><li><i>💪</i><span>下去要<b>弯到底</b>，上来要<b>伸直</b>，才算一下</span></li><li><i>🔒</i><span>影片不会离开你的手机，也不会录。只存几下、几点、做多久。</span></li></ul></section><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="gl-btn ye ch-w" id="chCgo">开镜头</button></div>`;
     Q('#chX').onclick = finish;
     Q('#chCgo').onclick = e => chBusy(e.currentTarget, async () => { sfx.unlock(); Q('#chCe').textContent = ''; const er = await o.begin(); if (!alive) return; if (er) { Q('#chCe').textContent = er; sfx.err(); return; } t0 = performance.now(); if (!(await open(face))) return; live(); });
     async function open(f) {
@@ -28,8 +27,8 @@
     const num = hit => { const c = Q('.ch-cnt'); c.textContent = P.n; c.classList.toggle('d3', P.n > 99); if (hit) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } const a = o.base + P.n; Q('#chTot').textContent = `${a} / ${o.goal}`; Q('.ch-bar').classList.toggle('ok', a >= o.goal); Q('.ch-bar i').style.width = Math.min(100, a / o.goal * 100) + '%'; };
     function live() {
       root.classList.add('ch-cam'); root.classList.toggle('front', face === 'user');
-      root.innerHTML = `<video playsinline muted autoplay></video><canvas class="sk"></canvas><div class="sh"></div><button class="ib x" id="chX" aria-label="关掉">×</button><button class="ib x" id="chFl" aria-label="换镜头" style="left:auto;right:calc(12px + env(safe-area-inset-right))">🔄</button><div class="ch-tip"><span></span></div><div class="ch-cnt idle">0</div>
-        <div class="ch-bt"><div class="ln"><span>今天</span><b id="chTot"></b></div><div class="ch-bar"><i></i></div><button class="btn gold big" id="chEnd">做完，存起来</button><p class="pv">🔒 影片不会离开手机，也不会录</p></div>`;
+      root.innerHTML = `<video playsinline muted autoplay></video><canvas class="sk"></canvas><div class="sh"></div><button class="ch-ib x" id="chX" aria-label="关掉">×</button><button class="ch-ib x" id="chFl" aria-label="换镜头" style="left:auto;right:calc(14px + env(safe-area-inset-right))"><svg viewBox="0 0 24 24"><path d="M20 8A8.5 8.5 0 0 0 5 7M4 3v4.500h4.500M4 16a8.500 8.500 0 0 0 15 1M20 21v-4.500h-4.500"/></svg></button><div class="ch-tip"><span></span></div><div class="ch-cnt idle">0</div>
+        <div class="ch-bt"><div class="ln"><span>今天</span><b id="chTot"></b></div><div class="ch-bar"><i></i></div><button class="gl-btn ye ch-w" id="chEnd">做完，存起来</button><p class="pv">影片不会离开手机，也不会录</p></div>`;
       vid = Q('video'); vid.srcObject = stream; vid.play().catch(() => {}); wake = chWake(); num(); say('load');
       Q('#chX').onclick = Q('#chEnd').onclick = finish; Q('#chFl').onclick = async () => { sfx.tap(); P.lose(); if (await open(face === 'user' ? 'environment' : 'user')) { vid.srcObject = stream; vid.play().catch(() => {}); root.classList.toggle('front', face === 'user'); } };
       if (window.__chPose) vis = { detect: null }; else zpLoadVis().then(v => { vis = v; }, () => { if (alive) { say('认人工具载不到，看一下网络再开一次', 1e9); sfx.err(); } });
@@ -49,7 +48,7 @@
       else say(P.st === 'find' ? P.hint : ms > 220 ? 'slow' : 'go');
     }
     function sk(ps, w, h) { // 画出认到的手和身体，看得出有没有认对
-      const cv = Q('canvas.sk'); if (!cv) return; if (cv.width !== w * 2 || cv.height !== h * 2) { cv.width = w * 2; cv.height = h * 2; } const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.lineCap = 'round'; x.lineWidth = 5; x.strokeStyle = P.st === 'find' ? 'rgba(255,255,255,.55)' : '#63d08f';
+      const cv = Q('canvas.sk'); if (!cv) return; if (cv.width !== w * 2 || cv.height !== h * 2) { cv.width = w * 2; cv.height = h * 2; } const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.lineCap = 'round'; x.lineWidth = 5; x.strokeStyle = getComputedStyle(cv).getPropertyValue(P.st === 'find' ? '--g-camt' : '--g-camok'); x.globalAlpha = P.st === 'find' ? 0.55 : 1;
       for (const L of ps || []) for (const ln of [[15, 13, 11, 23, 25, 27], [16, 14, 12, 24, 26, 28]]) { x.beginPath(); let on = false; for (const i of ln) { const p = L[i]; if (!p || p[2] < 0.5) { on = false; continue; } on ? x.lineTo(p[0] * cv.width, p[1] * cv.height) : x.moveTo(p[0] * cv.width, p[1] * cv.height); on = true; } x.stroke(); }
     }
   }

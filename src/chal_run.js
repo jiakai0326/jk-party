@@ -8,15 +8,14 @@
     const secs = () => Math.max(1, Math.ceil((performance.now() - t0) / 1000));
     const finish = () => { if (ended) return; ended = true; const m = Math.floor(R.m), s = t0 ? secs() : 1; close(); o.end(m, s, chKm(Math.floor(m / 10) * 10) + ' 公里'); };
     const note = t => { msg = t; msgT = Date.now() + 9000; draw(); };
-    root.innerHTML = `<button class="ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h2>屏幕要一直开着</h2><p class="sub" style="margin-top:8px">iPhone 一锁屏，GPS 就停。锁屏或切去别的 app 的那段，不会算。</p>
-      <ul class="ch-rules"><li><i>🔆</i><span>不要按旁边的锁屏键，拿着或绑在手臂上</span></li><li><i>📍</i><span>等上面写 <b>GPS 好</b> 才起跑</span></li><li><i>🚗</i><span>太快（像坐车）那段不算</span></li></ul>
-      <div class="ch-cash"><i>🔒</i><span>跑去哪里不会存，也不会送出去。只存几公里、几点、跑多久。</span></div><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="btn gold big" id="chCgo">开始跑</button></div>`;
+    root.innerHTML = `<button class="ch-ib x" id="chX" aria-label="关掉">×</button><div class="ch-how"><h1 class="gl-h1">屏幕要一直开着</h1><p class="ch-mu">iPhone 一锁屏，GPS 就停。锁屏或切去别的 app 的那段，不会算。</p>
+      <section class="gl ch-card"><ul class="ch-rules"><li><i>🔆</i><span>不要按旁边的锁屏键，拿着或绑在手臂上</span></li><li><i>📍</i><span>等上面写 <b>GPS 好</b> 才起跑</span></li><li><i>🚗</i><span>太快（像坐车）那段不算</span></li><li><i>🔒</i><span>跑去哪里不会存，也不会送出去。只存几公里、几点、跑多久。</span></li></ul></section><div class="sp"></div><p class="ch-err" id="chCe"></p><button class="gl-btn ye ch-w" id="chCgo">开始跑</button></div>`;
     Q('#chX').onclick = finish;
     Q('#chCgo').onclick = e => chBusy(e.currentTarget, async () => { sfx.unlock(); if (!navigator.geolocation) { Q('#chCe').textContent = '这台手机拿不到位置'; return; } const er = await o.begin(); if (!alive) return; if (er) { Q('#chCe').textContent = er; sfx.err(); return; } live(); });
     function live() {
       t0 = performance.now(); root.classList.add('ch-run'); wake = chWake(); document.addEventListener('visibilitychange', vc);
       root.innerHTML = `<div class="ch-gps">找 GPS…</div><div class="ch-km">0.00</div><small>公里</small><div class="two"><div><b id="chTi">0:00</b><small>时间</small></div><div><b id="chPa">–</b><small>每公里</small></div></div>
-        <div class="ch-goal"><div class="ch-bar"><i></i></div><p><span>今天</span><span id="chTot"></span></p></div><div class="ch-msg"></div><button class="btn ch-hold" id="chEnd"><i></i><span>按住：跑完，存起来</span></button>`;
+        <div class="ch-goal"><div class="ch-bar"><i></i></div><p><span>今天</span><span id="chTot"></span></p></div><div class="ch-msg"></div><button class="gl-btn ch-hold" id="chEnd"><i></i><span>按住：跑完，存起来</span></button>`;
       const b = Q('#chEnd'), up = () => { clearTimeout(holdT); b.classList.remove('on'); }; // 按住才停：放口袋碰到不会停
       b.onpointerdown = () => { b.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(finish, 900); }; b.onpointerup = b.onpointercancel = b.onpointerleave = up;
       wid = navigator.geolocation.watchPosition(p => { if (!alive) return; err = ''; fixAt = Date.now(); const c = p.coords, ev = R.feed({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: p.timestamp }); if (ev === 'add') { o.keep(R.m, secs()); if (!hit && o.base < o.goal && o.base + R.m >= o.goal) { hit = true; sfx.big(); fx.vib(200); note('今天做到了！可以继续跑'); } } if (ev === 'gap' && !msg) note('GPS 断了一下，那段没有算'); draw(); }, x => { err = x && x.code === 1 ? '位置被拒绝了。去手机设定 → 隐私 → 定位服务 → Safari，选「使用期间」' : ''; draw(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });

@@ -96,7 +96,6 @@
   // ───────── 首页 ─────────
   const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
   function home(err = '') {
-    if (chGate()) return; // 🤝 整个 app 要先登入的开关（chal.js，现在关着）
     uiGlass(true);
     joinN++; leaveRoom(true);
     app.className = ''; invalidate(); ov.innerHTML = '';

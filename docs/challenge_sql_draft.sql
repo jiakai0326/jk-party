@@ -3,7 +3,8 @@
 --
 -- 用一句话讲：
 --   • 钱不经过这里。这里只记「每个人同意放多少」和「最后谁给谁多少」，朋友自己结。
---   • 只看得到自己参加的挑战（有链接的人，开始前可以先看条件再决定要不要加入）。
+--   • 开挑战的人选「大家看得到」或「只有参加的人」。选大家看得到：登入了的人可以看进度和曲线，看不到放多少钱、谁给谁、别的 app 的记录；没有镜头画面（从来不送上来）。
+--   • 不是自己参加的，直接读表什么都读不到，只能经过 ch_public / ch_get 拿到已经拿掉钱的那一份。开始前的挑战不会出现在大家的列表，要有链接。
 --   • 手机不能直接写表，只能叫下面的函数；做了多少只能记在自己名下；一开始就不能改条件。
 --   • 有没有做到那天的数、分多少钱，由这里算。但「做了几下、跑了几米」是手机报上来的，这里只挡时间和速度不可能的；会改程式的人骗得过，所以只适合信得过的朋友。
 --   • 一天 = 马来西亚时间半夜 12 点到半夜 12 点。
@@ -15,8 +16,11 @@ begin;
 create table public.ch_people (
   id uuid primary key,                                        -- 登入的人的号码。特地不连去 auth.users：删登入户口不会被挡，也不会弄掉朋友的记录
   name text not null check (char_length(name) between 1 and 12),
+  ch text check (char_length(ch) <= 16),                      -- 他的人物，朋友的画面才画得出来
+  cv int check (cv between 0 and 99),                         -- 人物的第几种颜色，空 = 自动
   at timestamptz not null default now()
 );
+-- 合并：社交那边的 profile 表（docs/social_sql_draft.sql）好了，就不要 ch_people：把下面的 public.ch_people 换成那张表（要有 id, name, ch, cv），ch_name 换成那边改名字的函数。
 create table public.ch_challenges (
   id bigint generated always as identity primary key,
   code text not null unique,
@@ -27,12 +31,14 @@ create table public.ch_challenges (
   start_on date not null,
   amount int not null check (amount between 100 and 20000),   -- 每人放多少，单位是仙：RM1 到 RM200
   state text not null default 'open' check (state in ('open', 'live', 'void')), -- open = 等大家同意，live = 开始了，void = 取消
+  vis text not null default 'in' check (vis in ('all', 'in')), -- all = 登入了的人都看得到进度，in = 只有参加的人
   v int not null default 1,                                   -- 条件改过几次；改了大家要重新同意
   started_at timestamptz,
   barred uuid[] not null default '{}',                        -- 被请出去的人，不能用同一个链接回来
   at timestamptz not null default now()
 );
 create index ch_challenges_owner on public.ch_challenges (owner);
+create index ch_challenges_vis on public.ch_challenges (id desc) where vis = 'all' and state = 'live';
 create table public.ch_members (
   ch bigint not null references public.ch_challenges (id) on delete cascade,
   uid uuid not null references public.ch_people (id),
@@ -158,14 +164,20 @@ begin
   end if;
   select array_agg(got[i] - lost[i] order by i) into net from generate_series(1, n) i;
   if c.state = 'live' and over_d = c.days then pay := public.ch_transfers(net); end if;
-  select jsonb_agg(jsonb_build_object('seat', m.seat, 'name', pe.name, 'ok', m.agreed_v = c.v, 'amount', m.amount, 'lost', lost[m.i], 'got', got[m.i], 'net', net[m.i],
+  select jsonb_agg(jsonb_build_object('seat', m.seat, 'name', pe.name, 'ch', pe.ch, 'cv', pe.cv, 'ok', m.agreed_v = c.v, 'amount', m.amount, 'lost', lost[m.i], 'got', got[m.i], 'net', net[m.i],
       'vals', case when c.state = 'live' then (select jsonb_agg(coalesce((select sum(p.value) from public.ch_proofs p where p.ch = c.id and p.uid = m.uid and p.day = c.start_on + (d - 1) and (p.src <> 'app' or p.by_uid is not null)), 0) order by d) from generate_series(1, c.days) d) else '[]'::jsonb end) order by m.i)
     into ppl from (select mm.*, (row_number() over (order by mm.seat))::int as i from public.ch_members mm where mm.ch = c.id) m join public.ch_people pe on pe.id = m.uid;
   select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'who', array_position(u, p.uid) - 1, 'd', p.day - c.start_on + 1, 'value', p.value, 'secs', p.secs, 'note', p.note, 'by', array_position(u, p.by_uid) - 1, 'open', p.by_uid is null and today <= p.day + 1) order by p.day, p.started_at, p.id), '[]')
     into claims from public.ch_proofs p where p.ch = c.id and p.src = 'app';
-  return jsonb_build_object('code', c.code, 'kind', c.kind, 'target', c.target, 'days', c.days, 'start', c.start_on, 'amount', c.amount, 'state', c.state, 'v', c.v,
+  return jsonb_build_object('code', c.code, 'kind', c.kind, 'target', c.target, 'days', c.days, 'start', c.start_on, 'amount', c.amount, 'state', c.state, 'vis', c.vis, 'v', c.v,
     'today', today, 'day', today - c.start_on + 1, 'over', over_d, 'final', fin, 'me', coalesce(array_position(u, p_uid) - 1, -1), 'owner', array_position(u, c.owner) - 1, 'people', ppl, 'claims', claims, 'pay', pay);
 end $$;
+
+-- 给没有参加的人看的那一份：钱、谁给谁、别的 app 的记录全部拿掉，只留进度
+create function public.ch_look(s jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select (s - array['amount', 'pay', 'claims', 'me', 'final', 'v']) || jsonb_build_object('me', -1, 'watch', true, 'people',
+    (select jsonb_agg(jsonb_build_object('seat', p -> 'seat', 'name', p -> 'name', 'ch', p -> 'ch', 'cv', p -> 'cv', 'vals', p -> 'vals') order by i) from jsonb_array_elements(s -> 'people') with ordinality x (p, i)))
+$$;
 
 -- 找挑战 + 锁住那一行：两个人同时按也不会乱
 create function public.ch_find(p_code text) returns public.ch_challenges language plpgsql security definer set search_path = '' as $$
@@ -186,22 +198,22 @@ begin
 end $$;
 
 -- ───────── 手机叫的函数 ─────────
-create function public.ch_name(p_name text) returns text language plpgsql security definer set search_path = '' as $$
+create function public.ch_name(p_name text, p_ch text default null, p_cv int default null) returns text language plpgsql security definer set search_path = '' as $$
 declare u uuid := (select auth.uid()); nm text := left(trim(coalesce(p_name, '')), 12);
 begin
   if u is null then raise exception '要先登入'; end if;
   if nm = '' then raise exception '先写你的名字'; end if;
   if exists (select 1 from public.ch_members a join public.ch_members b on b.ch = a.ch and b.uid <> a.uid join public.ch_people x on x.id = b.uid where a.uid = u and x.name = nm) then raise exception '一起挑战的朋友已经用这个名字'; end if;
-  insert into public.ch_people (id, name) values (u, nm) on conflict (id) do update set name = excluded.name;
+  insert into public.ch_people (id, name, ch, cv) values (u, nm, nullif(left(p_ch, 16), ''), case when p_cv between 0 and 99 then p_cv end) on conflict (id) do update set name = excluded.name, ch = coalesce(excluded.ch, public.ch_people.ch), cv = case when excluded.ch is null then public.ch_people.cv else excluded.cv end;
   return nm;
 end $$;
 
 create function public.ch_list() returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare u uuid := (select auth.uid()); nm text;
+declare u uuid := (select auth.uid()); nm text; h text; hv int;
 begin
   if u is null then raise exception '要先登入'; end if;
-  select name into nm from public.ch_people where id = u;
-  return jsonb_build_object('name', nm, 'list', coalesce((select jsonb_agg(public.ch_state(x.id, u) order by x.id desc) from (select c.id from public.ch_challenges c join public.ch_members m on m.ch = c.id where m.uid = u and c.state <> 'void' order by c.id desc limit 20) x), '[]'));
+  select name, ch, cv into nm, h, hv from public.ch_people where id = u;
+  return jsonb_build_object('name', nm, 'ch', h, 'cv', hv, 'list', coalesce((select jsonb_agg(public.ch_state(x.id, u) order by x.id desc) from (select c.id from public.ch_challenges c join public.ch_members m on m.ch = c.id where m.uid = u and c.state <> 'void' order by c.id desc limit 20) x), '[]'));
 end $$;
 
 create function public.ch_get(p_code text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -209,30 +221,44 @@ declare u uuid := public.ch_me(); c public.ch_challenges;
 begin
   select * into c from public.ch_challenges where code = upper(trim(p_code)) and state <> 'void';
   if not found then raise exception '找不到这个挑战'; end if;
-  if c.state <> 'open' and not exists (select 1 from public.ch_members where ch = c.id and uid = u) then raise exception '这个挑战已经开始了，不能再加入'; end if;
+  if c.state <> 'open' and not exists (select 1 from public.ch_members where ch = c.id and uid = u) then
+    if c.vis = 'all' and not u = any (c.barred) then return public.ch_look(public.ch_state(c.id, u)); end if;
+    raise exception '这个挑战已经开始了，不能再加入';
+  end if;
   return public.ch_state(c.id, u);
 end $$;
 
-create function public.ch_create(p_kind text, p_target int, p_days int, p_start date, p_amount int) returns jsonb language plpgsql security definer set search_path = '' as $$
+-- 别人的挑战：开始了（结束后再留 3 天）、开的人选了「大家看得到」、自己没有参加
+create function public.ch_public() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare u uuid := public.ch_me(); t date := public.ch_day(public.ch_now());
+begin
+  return coalesce((select jsonb_agg(public.ch_look(public.ch_state(x.id, u)) order by x.id desc) from (
+    select c.id from public.ch_challenges c where c.state = 'live' and c.vis = 'all' and c.start_on + c.days + 2 >= t and not u = any (c.barred)
+      and not exists (select 1 from public.ch_members m where m.ch = c.id and m.uid = u) order by c.id desc limit 20) x), '[]');
+end $$;
+
+create function public.ch_create(p_kind text, p_target int, p_days int, p_start date, p_amount int, p_vis text default 'in') returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.ch_me(); b bytea := uuid_send(gen_random_uuid()); cd text := ''; k int; cid bigint;
 begin
   perform public.ch_check(p_kind, p_target, p_days, p_start, p_amount);
+  if p_vis is null or p_vis not in ('all', 'in') then raise exception '选谁看得到'; end if;
   perform 1 from public.ch_people where id = u for no key update;
   if (select count(*) from public.ch_challenges where owner = u and at > now() - interval '1 day') >= 20 then raise exception '今天开太多挑战了，明天再开'; end if;
   if (select count(*) from public.ch_challenges where owner = u and state = 'open') >= 10 then raise exception '你还有太多没开始的挑战，先取消几个'; end if;
   foreach k in array array[0, 1, 2, 3, 4, 5, 9, 10] loop cd := cd || substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', get_byte(b, k) % 31 + 1, 1); end loop;
-  insert into public.ch_challenges (code, owner, kind, target, days, start_on, amount) values (cd, u, p_kind, p_target, p_days, p_start, p_amount) returning id into cid;
+  insert into public.ch_challenges (code, owner, kind, target, days, start_on, amount, vis) values (cd, u, p_kind, p_target, p_days, p_start, p_amount, p_vis) returning id into cid;
   insert into public.ch_members (ch, uid, seat, agreed_v, amount) values (cid, u, 1, 1, p_amount);
   return public.ch_state(cid, u);
 end $$;
 
-create function public.ch_edit(p_code text, p_kind text, p_target int, p_days int, p_start date, p_amount int) returns jsonb language plpgsql security definer set search_path = '' as $$
+create function public.ch_edit(p_code text, p_kind text, p_target int, p_days int, p_start date, p_amount int, p_vis text default 'in') returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.ch_me(); c public.ch_challenges := public.ch_find(p_code);
 begin
   if c.owner <> u then raise exception '只有开挑战的人可以改'; end if;
   if c.state <> 'open' then raise exception '已经开始了，条件不能改'; end if;
   perform public.ch_check(p_kind, p_target, p_days, p_start, p_amount);
-  update public.ch_challenges set kind = p_kind, target = p_target, days = p_days, start_on = p_start, amount = p_amount, v = v + 1 where id = c.id;
+  if p_vis is null or p_vis not in ('all', 'in') then raise exception '选谁看得到'; end if;
+  update public.ch_challenges set kind = p_kind, target = p_target, days = p_days, start_on = p_start, amount = p_amount, vis = p_vis, v = v + 1 where id = c.id;
   update public.ch_members set agreed_v = c.v + 1, amount = p_amount where ch = c.id and uid = u; -- 其他人要重新同意
   return public.ch_state(c.id, u);
 end $$;
@@ -368,7 +394,7 @@ grant select on public.ch_people, public.ch_challenges, public.ch_members, publi
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname like 'ch\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname in ('ch_name', 'ch_list', 'ch_get', 'ch_create', 'ch_edit', 'ch_join', 'ch_out', 'ch_cancel', 'ch_start', 'ch_begin', 'ch_save', 'ch_claim', 'ch_confirm', 'ch_in', 'ch_knows') then
+    if f.proname in ('ch_name', 'ch_list', 'ch_public', 'ch_get', 'ch_create', 'ch_edit', 'ch_join', 'ch_out', 'ch_cancel', 'ch_start', 'ch_begin', 'ch_save', 'ch_claim', 'ch_confirm', 'ch_in', 'ch_knows') then
       execute format('grant execute on function %s to authenticated', f.sig);
     end if;
   end loop;

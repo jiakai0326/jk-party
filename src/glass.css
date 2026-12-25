@@ -8,7 +8,7 @@ body.glass{--g-ink:#0f1c36;--g-mu:#3d4c69;--g-ln:rgba(15,40,90,.13);--g-pr:#1f55
 /* 旧画面用的名字：换成白天的颜色，旧的设定 / 菜单 / 排行榜就跟着变 */
 --bg:#cfe6fb;--panel:rgba(255,255,255,.6);--panel2:rgba(255,255,255,.82);--line:rgba(15,40,90,.14);--hair:rgba(15,40,90,.1);--hair2:rgba(15,40,90,.2);--ink:var(--g-ink);--mute:var(--g-mu);--dim:#5a6884;--gold:var(--g-pr);--gold2:#1a47c8;--gold3:#9db8f5;--goldbg:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);--up:var(--g-ok);--dn:var(--g-dn);--ivory:#fff;
 --fd:var(--fb);color:var(--g-ink);background:#cfe6fb;background-image:none}
-body.glass::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#7cbfff 0,#c9e6ff 34%,#dcf1ea 62%,#bcdcfb 100%)}
+body.glass::before{content:"";position:fixed;inset:0;z-index:-1;opacity:1;background:linear-gradient(#7cbfff 0,#c9e6ff 34%,#dcf1ea 62%,#bcdcfb 100%)}
 .gl{background:linear-gradient(155deg,var(--g-hi2),var(--g-card) 46%);border-radius:22px;box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-edge),0 10px 26px var(--g-sh);color:var(--g-ink)}
 .gl-btn{background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);color:var(--g-on);border:0;border-radius:18px;min-height:52px;padding:0 20px;font:800 17px/1.2 var(--fb);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px rgba(31,85,238,.3)}
 .gl-btn.sm{min-height:44px;border-radius:99px;font-size:16px;padding:0 18px}
