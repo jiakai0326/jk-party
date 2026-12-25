@@ -49,24 +49,24 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
   if (part('feel')) {
     await start(c, { mode: 'ffa', map: 'plaza' }, 2); await go(c); await freeze(c);
     const r = await X(c, () => { const x = window.__party.x, g = x('gou'), G = x('gouG')(), GOU = x('GOU'), ids = Object.keys(g.bots), A = g.bots[ids[0]], B = g.bots[ids[1]], out = {};
-      const snd = {}, sf = window.__party.sfx; for (const k of ['gThrow', 'gCatch', 'gPunch', 'gLand', 'boom', 'clack', 'whoosh', 'hit']) { const o = sf[k]; sf[k] = (...a) => { (snd[k] || (snd[k] = [])).push(a[0] == null ? 1 : a[0]); return o.apply(sf, a); }; }
+      const snd = {}, sn = x('gsn'), pl = sn.play; sn.play = (k, ...a) => { (snd[k] || (snd[k] = [])).push(a[0] == null ? 1 : a[0]); return pl(k, ...a); };
       const place = () => { Object.assign(g.me, { x: 300, y: 950, face: 0, hp: 100, inv: 0, stun: 0, pull: null, hcd: 0, pcd: 0, wind: null }); Object.assign(A, { x: 650, y: 950, hp: 100, stun: 0, pull: null, sh: 0, cl: 0 }); Object.assign(B, { x: 1150, y: 150, hp: 100, stun: 0, pull: null }); g.hooks.length = 0; g.fx.length = 0; g.stop = 0; }; place(); window.__step(5);
       // 1) 我勾到电脑 A
       x('gouAimStart')('test', null, 'h'); g.aim.a = 0; g.aim.drag = 1; x('gouFire')(); let n = 0, hp0 = A.hp; while (!(g.stop > 0) && n++ < 90) window.__step(1);
-      out.catchStop = g.stop; out.catchSpark = g.fx.filter(e => e.k === 'spark' && e.big).length; out.catchSnd = (snd.gCatch || []).slice(); out.throwSnd = (snd.gThrow || []).slice(); out.hk = g.hooks[0] && { st: g.hooks[0].st, ct: g.hooks[0].ct > 0, tgt: g.hooks[0].tgt === ids[0] }; out.dmg = hp0 - A.hp; out.stun = +A.stun.toFixed(2);
+      out.catchStop = g.stop; out.catchSpark = g.fx.filter(e => e.k === 'spark' && e.big).length; out.catchSnd = (snd.catch || []).slice(); out.throwSnd = (snd.throw || []).slice(); out.hk = g.hooks[0] && { st: g.hooks[0].st, ct: g.hooks[0].ct > 0, tgt: g.hooks[0].tgt === ids[0] }; out.dmg = hp0 - A.hp; out.stun = +A.stun.toFixed(2);
       // 2) 停格的时候：我的位置照送、另一只电脑照动（它不关这一下的事）
       let bx = B.x; const ax = A.x; const hold = window.__hold; window.__hold = () => { hold(); B.tgt = window.__party.me.id; B.think = 99; };
       const m0 = g.me.sent, b0 = B.sent; let fr = 0; while (g.stop > 0 && fr++ < 12) window.__step(1); out.stopFrames = fr; out.meSent = g.me.sent > m0; out.botSent = B.sent > b0; out.botMoved = Math.abs(B.x - bx) > 1; out.aHeld = Math.abs(A.x - ax) < 1; window.__hold = hold;
       // 3) 拉到面前：到了有一圈灰、落地声
-      n = 0; while (A.pull && n++ < 90) window.__step(1); out.arrive = Math.round(Math.hypot(A.x - g.me.x, A.y - g.me.y)); out.land = (snd.gLand || []).length; out.dust = g.fx.some(e => e.k === 'ring');
+      n = 0; while (A.pull && n++ < 90) window.__step(1); out.arrive = Math.round(Math.hypot(A.x - g.me.x, A.y - g.me.y)); out.land = (snd.land || []).length; out.dust = g.fx.some(e => e.k === 'ring');
       // 4) 打晕的人 = 连招
-      g.fx.length = 0; g.hitQ = 1; hp0 = A.hp; window.__step(1); out.pDmg = hp0 - A.hp; out.pStop = g.stop; out.pSnd = (snd.gPunch || []).slice(); out.pSpark = g.fx.filter(e => e.k === 'spark').map(e => e.big); window.__step(12);
+      g.fx.length = 0; g.hitQ = 1; hp0 = A.hp; window.__step(1); out.pDmg = hp0 - A.hp; out.pStop = g.stop; out.pSnd = (snd.heavy || []).slice(); out.pSpark = g.fx.filter(e => e.k === 'spark').map(e => e.big); window.__step(12);
       // 5) 被挡掉：不停格
-      place(); A.sh = 40; A.shT = 9; snd.gCatch = []; snd.clack = []; window.__step(3); x('gouAimStart')('test', null, 'h'); g.aim.a = 0; g.aim.drag = 1; x('gouFire')(); n = 0; while (A.sh > 0 && n++ < 90) window.__step(1); out.blk = { stop: g.stop, clack: (snd.clack || []).length, catch: (snd.gCatch || []).length, hp: A.hp, pull: !!A.pull, tgt: g.hooks[0] ? g.hooks[0].tgt : 'gone' }; window.__step(30);
+      place(); A.sh = 40; A.shT = 9; snd.catch = []; snd.block = []; window.__step(3); x('gouAimStart')('test', null, 'h'); g.aim.a = 0; g.aim.drag = 1; x('gouFire')(); n = 0; while (A.sh > 0 && n++ < 90) window.__step(1); out.blk = { stop: g.stop, clack: (snd.block || []).length, catch: (snd.catch || []).length, hp: A.hp, pull: !!A.pull, tgt: g.hooks[0] ? g.hooks[0].tgt : 'gone' }; window.__step(30);
       // 6) 电脑 A 勾我：我这边停格 + 声音
-      place(); snd.gCatch = []; g.me.x = 650; g.me.y = 950; A.x = 300; x('gouShoot')(A, ids[0], 0); n = 0; while (!(g.stop > 0) && n++ < 90) window.__step(1); out.hurt = { stop: g.stop, snd: snd.gCatch.slice(), hp: g.me.hp, red: g.red > 0, spark: g.fx.filter(e => e.k === 'spark').length }; window.__step(40);
+      place(); snd.caught = []; g.me.x = 650; g.me.y = 950; A.x = 300; x('gouShoot')(A, ids[0], 0); n = 0; while (!(g.stop > 0) && n++ < 90) window.__step(1); out.hurt = { stop: g.stop, snd: snd.caught.slice(), hp: g.me.hp, red: g.red > 0, spark: g.fx.filter(e => e.k === 'spark').length }; window.__step(40);
       // 7) 两只电脑互打（我在旁边看）：我不停格，只有小声
-      place(); snd.gCatch = []; snd.gPunch = []; g.me.x = 700; g.me.y = 700; A.x = 500; A.y = 900; B.x = 900; B.y = 900; g.cam = null; window.__step(20); g.fx.length = 0; x('gouShoot')(A, ids[0], 0); n = 0; let st = 0; while (!B.pull && n++ < 90) { window.__step(1); st = Math.max(st, g.stop); } out.by = { stop: st, snd: snd.gCatch.slice(), spark: g.fx.filter(e => e.k === 'spark').length, pulled: !!B.pull }; window.__step(40);
+      place(); snd.catch = []; snd.heavy = []; g.me.x = 700; g.me.y = 700; A.x = 500; A.y = 900; B.x = 900; B.y = 900; g.cam = null; window.__step(20); g.fx.length = 0; x('gouShoot')(A, ids[0], 0); n = 0; let st = 0; while (!B.pull && n++ < 90) { window.__step(1); st = Math.max(st, g.stop); } out.by = { stop: st, snd: snd.catch.slice(), spark: g.fx.filter(e => e.k === 'spark').length, pulled: !!B.pull }; window.__step(40);
       // 8) 我把 B 打倒（不是最后一个）：讯息带着是谁打的
       place(); A.x = 1200; A.y = 200; B.x = 350; B.y = 950; B.hp = 5; g.fx.length = 0; g.hitQ = 1; n = 0; while (!B.out && n++ < 30) window.__step(1); out.ko = { stop: g.stop, out: !!B.out, spark: g.fx.filter(e => e.k === 'spark' && e.big).length, ring: g.fx.some(e => e.k === 'ko') };
       return out; });

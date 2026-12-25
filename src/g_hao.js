@@ -248,7 +248,7 @@
       ctx.font = '800 15px sans-serif'; const tw = ctx.measureText(t).width + 24; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(W / 2 - tw / 2, H / 2 - 18, tw, 36); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, W / 2, H / 2);
     }
     if (hm.no3d) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('这部手机开不了 3D，换 Chrome / Safari 试试', W / 2, H / 2 + 40); }
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     ctx.shadowBlur = 0;
   }
   function hmHudCtx(W, H) { const hc = hm.canvas, ctx = hc.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); return ctx; }

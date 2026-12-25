@@ -26,7 +26,7 @@ async function go(c, key, o) { await X(c, ([key, o]) => window.__party.save(st =
   if (ONLY.includes('A')) {
     console.log('── 一个人 + 7 个电脑 ──'); const s = await client('阿明'); cs.push(s); const id = await meId(s); await tim(s, T0);
     await go(s, 'pool8', { mode: 'cup', fill: 8, lv: 1 }); const net = []; s.page.on('request', r => { if (/\/(db|bc)$/.test(r.url()) && r.method() === 'POST') { const b = r.postData() || ''; if (/"op":"update"|payload/.test(b)) net.push(b.slice(0, 60)); } });
-    await X(s, () => document.querySelector('[data-game="pool8"]').click()); await sleep(600);
+    await require('./lib').pick(s); await X(s, () => document.querySelector('[data-game="pool8"]').click()); await sleep(600);
     const set = await X(s, () => document.querySelector('#gsBox').textContent); say('settings: tournament options, says what 8 people means', /比赛/.test(set) && /小组赛 \+ 四强/.test(set) && /直接淘汰/.test(set) && /自己选位置/.test(set) && /1 个真人 \+ 7 个电脑/.test(set)); await X(s, () => { document.querySelector('#gsBox').scrollTop = 330; }); await sleep(200); await s.shot('cup_settings');
     await X(s, () => window.__party.lobby.start()); await sleep(1300); let g = await G(s); const st0 = await s.st();
     say('start: 8 people, 2 groups, draw is showing', g.cup === 1 && g.ph === 'draw' && g.ids.length === 8 && g.T.gr.length === 2 && g.T.gr[0].length === 4 && (await s.has('#tqcDraw')) && st0.players.length === 8); await s.shot('cup_draw_portrait');

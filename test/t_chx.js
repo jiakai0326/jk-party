@@ -50,6 +50,10 @@ const path = require('path');
   say('even:true makes 3D heights equal', !ev3.length, JSON.stringify(ev3));
   say('head anchor sits near the top', d3.head > 0.75 && d3.head < 1.35, d3.head.toFixed(2));
   // 头像：大厅里每个人都是画出来的头像，不是 emoji；旧的 emoji 也有
+  // （房间里是站着的全身画，不是圆的；圆的头像另外放一排出来量）
+  await h.page.waitForFunction(() => { const r = [...document.querySelectorAll('.plist .pp:not(.add) .av')]; return r.length > 2 && r.every(e => /url\(/.test(getComputedStyle(e).backgroundImage) && getComputedStyle(e).fontSize === '0px'); }, null, { timeout: 15000 }).catch(() => 0);
+  const body = await h.ev(() => { const r = [...document.querySelectorAll('.plist .pp:not(.add) .av')]; return { n: r.length, img: r.every(e => /url\(/.test(getComputedStyle(e).backgroundImage)), mv: r.every(e => e.dataset.mv), txt: r.every(e => getComputedStyle(e).fontSize === '0px') }; }); say('room: everyone is a drawn body, no emoji, mic ring still works', body.n > 2 && body.img && body.mv && body.txt, JSON.stringify(body));
+  await h.ev(() => { const x = window.__party.x, d = document.createElement('div'); d.id = 'avRow'; d.innerHTML = x('P')().map(p => x('avatar')(p.id, 'sm')).join(''); document.body.appendChild(d); });
   await h.page.waitForFunction(() => { const a = [...document.querySelectorAll('.av.chr')]; return a.length > 2 && a.every(e => /cxp-/.test(e.className) && /url\(/.test(getComputedStyle(e).backgroundImage) && getComputedStyle(e).fontSize === '0px'); }, null, { timeout: 15000 }).catch(() => 0);
   const av = await h.ev(() => { const x = window.__party.x, a = [...document.querySelectorAll('.av.chr')], t0 = performance.now(); for (let i = 0; i < 2000; i++) x('avatar')(x('P')()[i % x('P')().length].id, 'sm'); return { n: a.length, img: a.every(e => /url\(/.test(getComputedStyle(e).backgroundImage)), mv: a.every(e => e.dataset.mv), us: (performance.now() - t0) / 2, sizes: a.every(e => e.offsetWidth === e.offsetHeight && e.offsetWidth >= 18) }; });
   say('avatars are portraits, round, still draggable', av.n > 2 && av.img && av.mv && av.sizes, `${av.n} on screen, avatar() ${av.us.toFixed(1)}us each`);

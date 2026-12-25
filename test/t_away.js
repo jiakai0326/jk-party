@@ -1,5 +1,5 @@
 // 📡 有人断线：轮到他的游戏不可以停住（先帮他玩 / 跳过，他回来照常）；房主走了也有人接。线上旧版会停住 = FAIL。
-// node test/t_away.js [turn|back|host]
+// node test/t_away.js [turn|ask|back|host]
 const { boot, client, sleep, done } = require('./lib');
 const only = process.argv[2], want = k => !only || only === k; let bad = 0;
 const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
@@ -30,17 +30,46 @@ const CASES = {
   brawl: { n: 2, set: '', stuck: 'g.ph === "play" && g.lives[A] > 0' },
   cam: { n: 2, set: '', stuck: 'g.ph === "play" && !(g.dead || {})[A]' },
 };
+// 大家都要答 / 投的（A 没交，其他人都交了），和其他轮流的：以前要等房主按「不等了 / 跳过」
+const ASK = {
+  same: { n: 3, set: 'g.ans = { [H]: "x", [B]: "y" }', stuck: 'g.ph === "ask"' },
+  likely: { n: 3, set: 'g.votes = { [H]: A, [B]: A }', stuck: 'g.ph === "ask"' },
+  wyr: { n: 3, set: 'g.votes = { [H]: "a", [B]: "b" }', stuck: 'g.ph === "ask"' },
+  quip: { n: 3, set: 'g.ans = { [H]: "x", [B]: "y" }', stuck: 'g.ph === "write"' },
+  quip2: { game: 'quip', n: 3, set: 'g.ans = { [H]: "x", [A]: "z", [B]: "y" }; g.order = [H, A, B]; g.ph = "vote"; g.votes = { [H]: B, [B]: H }', stuck: 'g.ph === "vote"' },
+  quiz: { n: 3, set: 'g.ans = { [H]: { i: 0, t: 1000 }, [B]: { i: 1, t: 2000 } }', stuck: 'g.ph === "ask"' },
+  fib: { n: 3, set: 'g.lies = { [H]: "x", [B]: "y" }', stuck: 'g.ph === "lie"' },
+  gartic: { n: 3, set: 'const s = id => { const ci = g.ids.indexOf(id); g.chains[ci][0] = { by: id, v: "x" }; g.sub[id] = 1; }; s(H); s(B)', stuck: 'g.ph === "play" && g.step === 0' },
+  rps: { n: 3, set: 'g.picks = { [H]: "r", [B]: "p" }', stuck: 'g.ph === "pick"' },
+  split: { n: 3, set: 'g.pairs = [[H, A]]; g.solo = B; g.pick = { [H]: "s" }', stuck: 'g.ph === "pick"' },
+  truth2: { n: 3, set: 'g.st = { [H]: { s: ["1", "2", "3"], lie: 0 }, [B]: { s: ["1", "2", "3"], lie: 1 } }', stuck: 'g.ph === "write"' },
+  guessnum: { n: 3, set: 'g.ans = { [H]: 5, [B]: 9 }', stuck: 'g.ph === "ask"' },
+  mini: { n: 3, set: 'g.res = { [H]: 5, [B]: 9 }', stuck: 'g.ph === "play"' },
+  spy: { n: 3, set: 'g.ph = "vote"; g.votes = { [H]: B, [B]: H }', stuck: 'g.ph === "vote"' },
+  ndg: { n: 3, set: 'const x = window.__party.x; g.deck = x("NDG").newDeck(1); g.stage = 2; g.phase = "deal"; g.ids = undefined; for (const i of [H, A, B]) g.hands[i] = g.deck.splice(0, 3); g.open = { [H]: true, [B]: true }', stuck: 'g.phase === "deal"' },
+  liar: { n: 3, set: 'g.turn = g.ids.indexOf(A)', stuck: 'g.ph === "bid" && g.ids[g.turn] === A' },
+  big2: { n: 3, set: 'g.turn = g.seats.indexOf(A); g.first = false; g.last = null', stuck: 'g.ph === "play" && g.seats[g.turn] === A' },
+  code: { n: 3, bots: 1, set: 'g.turn = g.team[A]; g.cap[g.turn] = A; g.ph = "clue"', stuck: 'g.ph === "clue" && g.cap[g.turn] === A' },
+  draw: { n: 3, set: 'g.di = 0; g.order = [A, H, B]; g.ph = "pick"', stuck: 'g.ph === "pick" && g.order[g.di] === A' },
+  charades: { n: 3, set: 'g.ids = [A, H, B]; g.ti = 0; g.ph = "ready"', stuck: 'g.ph === "ready" && g.ids[g.ti] === A' },
+  tod: { n: 3, set: 'g.ph = "choose"; g.who = A', stuck: 'g.ph === "choose" && g.who === A' },
+  count: { n: 2, set: 'g.ph = "play"; g.count = 1; g.last = H; g.hist = [{ k: 1, by: H }]', stuck: 'g.last === H' },
+  whoami: { n: 3, set: 'g.got = { [H]: 1, [B]: 2 }', stuck: 'g.ph === "play"' },
+  escape: { n: 3, set: 'g.ids = [H, A, B]; g.deal = { [H]: [], [A]: [0], [B]: [] }', stuck: 'g.ids.includes(A)' },
+  imp: { n: 3, bots: 1, set: 'g.imp = [H]; g.ph = "play"; g.done = {}', stuck: '!Object.keys(g.done[A] || {}).length' },
+};
+Object.assign(CASES, ASK);
 (async () => {
   await boot({ lat: 40 });
   const room = async () => { const h = await client('Jia'); h.page.on('pageerror', e => console.log('PAGEERROR', String(e.stack).split('\n').slice(0, 4).join(' | '))); const code = await h.ev(() => window.__party.state().code); const b = await client('小红', { room: code }), a = await client('小明', { room: code }); await until(async () => (await h.st()).players.length === 3, 8000); return { h, a, b, H: await id(h), A: await id(a), B: await id(b), code }; };
   const go = (r, k) => r.h.ev(([k, c, H, A, B]) => window.__party.save(st => {
     st.players = st.players.filter(p => !p.bot); const ids = c.n === 2 ? [A, H] : [H, A, B]; for (let i = 0; i < (c.bots || 0); i++) { const b = 'bot' + k + i; st.players.push({ id: b, name: '电脑 ' + i, chips: 100, bot: true }); ids.push(b); }
-    st.game = k; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[k].start(st, ids) || st.g; const g = st.g; new Function('g', 'H', 'A', 'B', c.set)(g, H, A, B);
+    st.game = c.game || k; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[c.game || k].start(st, ids) || st.g; const g = st.g; new Function('g', 'H', 'A', 'B', c.set)(g, H, A, B);
   }), [k, CASES[k], r.H, r.A, r.B]);
-  const stuck = (c, k, r) => c.ev(([s, k, H, A, B]) => { const st = window.__party.state(), g = st.g; return st.game === k && !!new Function('g', 'H', 'A', 'B', 'return ' + s)(g, H, A, B); }, [CASES[k].stuck, k, r.H, r.A, r.B]);
+  const stuck = (c, k, r) => c.ev(([s, k, H, A, B]) => { const st = window.__party.state(), g = st.g; return st.game === k ? !!new Function('g', 'H', 'A', 'B', 'return ' + s)(g, H, A, B) : false; }, [CASES[k].stuck, CASES[k].game || k, r.H, r.A, r.B]);
   const note = c => c.ev(() => { const e = document.getElementById('awayN'); return e && !e.hidden ? e.textContent : ''; });
-  if (want('turn')) {
-    const r = await room(), keys = (process.env.KEYS || Object.keys(CASES).join(',')).split(',');
+  for (const grp of ['turn', 'ask']) if (want(grp)) {
+    const r = await room(), keys = (process.env.KEYS || Object.keys(CASES).filter(k => !!ASK[k] === (grp === 'ask')).join(',')).split(',');
     await go(r, keys[0]); await r.a.page.close(); const t0 = Date.now(); await sleep(6000);
     say('6 s after he is gone: still waiting for him, with a line that says so', (await stuck(r.h, keys[0], r)) && /小明.*断线/.test(await note(r.b)), await note(r.b)); await r.b.shot('away_note');
     for (const k of keys) {

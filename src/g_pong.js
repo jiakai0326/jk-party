@@ -340,7 +340,7 @@ self.onmessage = async e => {
       ctx.font = '800 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; say('力度 ' + Math.round(L.p * 100) + (L.d < -0.3 ? '  ⬅ 往左' : L.d > 0.3 ? '  往右 ➡' : '  ⬆ 中间'), bx, by - 3, '#fff', 3);
     }
     if (pq.msg && now - pq.msg.at < 1100) { const a = 1 - (now - pq.msg.at) / 1100; ctx.globalAlpha = Math.min(1, a * 2); ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; say(pq.msg.txt, W / 2, H * 0.38 - (1 - a) * 20, pq.msg.col, 6); ctx.globalAlpha = 1; }
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; say(String(Math.ceil(-el)), W / 2, H / 2, '#f6e2a8', 8); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; say(String(Math.ceil(-el)), W / 2, H / 2, '#ffe08a', 8); }
   }
   GAMES.pong = {
     icon: '🏓', name: '手挥大乒乓', sub: '开镜头，在空中挥手打来打去',
