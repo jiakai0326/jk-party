@@ -65,7 +65,7 @@ const hears = async (c, ms = 7000) => { const n = await relIn(c); return !!(awai
       say('direct: B confirms real packets', !!(await until(async () => (await code()) === 1, 12000)), await code());
       await sleep(1200); say('confirmed direct: server route switches off', !!(await until(() => a.ev(() => !window.__party.x('MR').proc), 4000)));
       // 直连的包断了（线还说通着）→ 换服务器
-      await b.ev(id => { const pc = window.__party.x('mic').inc[id].peerConnection; pc.getStats = async () => new Map(); }, ia); await talk(a);
+      await b.ev(id => { const c = window.__party.x('mic').inc[id], pc = c.peerConnection; pc.getStats = async () => new Map(); c._rcv = { getSynchronizationSources: () => [{ timestamp: 1, audioLevel: 0 }] }; }, ia); await talk(a);
       const h = await until(async () => { await talk(a); return (await code()) === 2; }, 12000);
       say('packets stop: moves to the server by itself', !!h && await hears(b), await code());
     }
