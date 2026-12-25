@@ -740,7 +740,7 @@
   // ═════════ 音效（全部现场合成，不用下载）═════════
   const sfx = (() => {
     let ctx = null, master = null, nbuf = null, muted = store.get('pg.mute', false);
-    let bad = false, stale = false, chk = 0, okAt = 0, madeAt = 0, tapAt = -1e9, hush = null; // bad = 上次碰画面之后去看，声音没有真的在走
+    let bad = false, stale = false, chk = 0, okAt = 0, madeAt = 0, tapAt = -1e9, seenT = -1, seenAt = 0, hush = null; // bad = 上次碰画面之后去看，声音没有真的在走
     const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function ac() {
       if (!ctx) {
@@ -756,7 +756,7 @@
     // 还没叫醒的时候不要一直排队，不然醒来那一下全部一起响
     function live() { const c = ac(); return c && (c.state === 'running' || performance.now() - tapAt < 1500) ? c : null; }
     // iPhone 锁屏、切出去、开关麦之后，会说自己在跑（running）可是时间不动，整场没声音，叫也叫不醒：只能换一个新的
-    function renew() { const o = ctx; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} } }
+    function renew() { const o = ctx; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} } }
     function check() {
       const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return; const t0 = c.currentTime;
       chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running' || c.currentTime === t0; if (!bad) okAt = performance.now(); }, 450);
@@ -779,6 +779,7 @@
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
       if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); return; }
       const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive); // iPhone 只认放开手指那一下
+      if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 400) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
       if (real && ctx && (bad || stale) && performance.now() - madeAt > 1200) renew();
       tapAt = performance.now(); if (e) hushOn();
       const c = ac(); if (!c) return;
