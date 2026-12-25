@@ -128,7 +128,7 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   // 首页上的那一条（不在房间）
   const h = await open('homebar', { vp: { width: 375, height: 667 }, remote: '99.0.0' });
   await h.ev(() => window.__party.x('newsCheck')(true)); await sleep(400);
-  say('bar on the home page (375x667)', (await vis(h, '#newsBar')) && (await vis(h, '#hall'))); await h.shot('news_bar_375');
+  say('bar on the home page (375x667)', (await vis(h, '#newsBar')) && (await h.has('#hall')) && (await h.ev(() => document.querySelector('.sh-top').getBoundingClientRect().top >= document.querySelector('#newsBar').getBoundingClientRect().bottom - 0.5))); await h.shot('news_bar_375');
   // 回到前面才问：切走再回来，10 分钟内只问一次
   h.hits.length = 0;
   await h.ev(() => { window.__party.x('newsAt = 0'); document.dispatchEvent(new Event('visibilitychange')); }); await sleep(300);
