@@ -758,8 +758,8 @@
     // iPhone 锁屏、切出去、开关麦之后，会说自己在跑（running）可是时间不动，整场没声音，叫也叫不醒：只能换一个新的
     function renew() { const o = ctx; ctx = master = nbuf = null; bad = stale = unlocked = false; okAt = 0; seenT = -1; clearTimeout(chk); chk = 0; if (o) { try { o.close().catch(() => {}); } catch {} } }
     function check() {
-      const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return; const t0 = c.currentTime;
-      chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running' || c.currentTime === t0; if (!bad) okAt = performance.now(); }, 450);
+      const c = ctx, now = performance.now(); if (!c || chk || (!bad && c.state === 'running' && now - okAt < 2000)) return;
+      chk = setTimeout(() => { chk = 0; if (c !== ctx || document.hidden) return; bad = c.state !== 'running'; if (!bad) okAt = performance.now(); }, 450);
     }
     // iPhone 旧版没有 audioSession：静音键开着会把游戏声音关掉。放一段没声音的音乐，手机就当它是「播放」
     function hushOn() {
@@ -779,7 +779,7 @@
       try { const want = window.__jkRec ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; } catch {}
       if (document.hidden) { okAt = 0; if (hush && !hush.paused) hush.pause(); return; }
       const ua = navigator.userActivation, real = !!e && e.type !== 'pointerdown' && (!ua || ua.isActive); // iPhone 只认放开手指那一下
-      if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 400) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
+      if (e && ctx) { const now = performance.now(); if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; seenAt = now; } else if (ctx.state === 'running' && now - seenAt > 900) bad = true; } // 跟上次碰画面时一样 = 没在走，这一下就换
       if (real && ctx && (bad || stale) && performance.now() - madeAt > 1200) renew();
       tapAt = performance.now(); if (e) hushOn();
       const c = ac(); if (!c) return;
