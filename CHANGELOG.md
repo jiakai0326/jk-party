@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.65.0 — 2026-12-25 18:19
+- 加私隐说明页（Google 登入要用）
+- Previous README: `docs/archive/README_2026-12-25_1819.md`
+
 ## v0.64.0 — 2026-12-25 18:14
 - 挑战对全部人开、要登入才能玩、13 个游戏换新画面
 - Previous README: `docs/archive/README_2026-12-25_1814.md`
