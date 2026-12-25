@@ -1,0 +1,7 @@
+t_hide:1 90
+t_hide:2 90
+t_hide:3 90
+t_hide:5 90
+t_hook_my 90
+t_wk 110
+t_all@2 100 badok=avalon:lobby:,wolf:lobby:
