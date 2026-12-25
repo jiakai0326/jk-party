@@ -1,8 +1,10 @@
 // 🔛 登入和挑战两个开关都打开，再跑原本的测试：node test/t_on.js smoke（= t_smoke.js）、shell、online…
 // 测试照旧写 page.fill('#nm', 名字)：这里换成「用这个名字登入好了」（同一个名字 = 同一个账号）。第一次登入的画面由 t_auth.js 测。
+delete process.env.JK_BROKER; // 共用的浏览器走 chromium.connect，下面的开关打不进去 = 全部关着在测（2026-12-25 GitHub 上真的发生过）。这里一定自己开浏览器
 const pw = require('playwright'), path = require('path'), which = process.argv.splice(2, 1)[0] || 'smoke', real = pw.chromium.launch.bind(pw.chromium);
 const SW = () => { window.__authOn = { on: true, google: false, mail: false }; window.__chalOn = { chal: true }; };
-async function login(page, name) {
+let logins = 0;
+async function login(page, name) { if (await page.evaluate(() => !!(window.__authOn && window.__authOn.on))) logins++;
   await page.evaluate(async name => {
     const NS = '', post = (u, b) => fetch(u, { method: 'POST', body: JSON.stringify(b) }).then(r => r.json()), get = k => { try { return JSON.parse(localStorage.getItem(NS + k)); } catch { return null; } };
     const a = { email: encodeURIComponent(name).toLowerCase().replace(/[^a-z0-9]/g, '.') + '@on.test', password: 'on-test-pass' }; let r = await post('/auth', { fn: 'signUp', a }); if (r.error) r = await post('/auth', { fn: 'signIn', a }); const s = r.data.session;
@@ -13,4 +15,5 @@ async function login(page, name) {
 }
 const wrap = ctx => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => { const page = await np(), fill = page.fill.bind(page); await page.addInitScript(SW); page.fill = (s, v, ...a) => (s === '#nm' ? login(page, v) : fill(s, v, ...a)); return page; }; return ctx; };
 pw.chromium.launch = async o => { const b = await real(o), nc = b.newContext.bind(b); b.newContext = async c => wrap(await nc(c)); return b; };
+process.on('exit', () => { if (!logins) { console.log('FAIL 开关没有打开：没有一个人真的登入过，这次等于没测'); process.exitCode = 1; } });
 global.AUTH_ON = true; console.log('both switches on: t_' + which); require(path.join(__dirname, 't_' + which + '.js'));
