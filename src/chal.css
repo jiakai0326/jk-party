@@ -1,9 +1,10 @@
 /* ═══ 🤝 挑战（src/chal*.js）═══ 全部用 .ch- 开头，颜色只用 --g-*（底在 glass.css）。
    曲线：自己 = --g-pr（粗），别人照加入的先后 --g-c1…c9。相邻的颜色在色弱眼里也分得开（对过），白天、黑夜各一套。
    --g-cam*：镜头画面上的字和底。那里后面是真的影片，白天黑夜都一样。 */
+body.glass::before{opacity:1} /* premium.css 的纸纹把天空弄成几乎透明；room.css 也有同一句 */
 body.glass{--g-c1:#dc6600;--g-c2:#08836a;--g-c3:#b07800;--g-c4:#d6408f;--g-c5:#2f7d10;--g-c6:#7a3fd0;--g-c7:#d23434;--g-c8:#0a93b8;--g-c9:#56637d;--g-tr:rgba(15,40,90,.1);--g-wa:#157a48;
   --g-cam:rgba(8,16,38,.72);--g-cam0:rgba(8,16,38,.08);--g-camt:#fff;--g-camb:rgba(255,255,255,.28);--g-camok:#63e0a0}
-body.glass[data-night]{--g-c1:#f08a3c;--g-c2:#22b295;--g-c3:#c79a22;--g-c4:#e2609f;--g-c5:#4fa934;--g-c6:#9b7cf2;--g-c7:#e8645e;--g-c8:#2ba6ca;--g-c9:#93a0bd;--g-tr:rgba(255,255,255,.16)}
+body.glass[data-night]{--g-c1:#dd7726;--g-c2:#22b295;--g-c3:#b88b12;--g-c4:#e2609f;--g-c5:#4fa934;--g-c6:#9b7cf2;--g-c7:#e8645e;--g-c8:#2ba6ca;--g-c9:#93a0bd;--g-tr:rgba(255,255,255,.16)}
 .ch,.ch-sheet,.ch-full{color:var(--g-ink);font-family:var(--fb);font-size:15px;line-height:1.45;letter-spacing:0}
 .ch{padding:calc(10px + env(safe-area-inset-top)) 0 24px}.ch.in{padding-top:0}
 .ch .gl{border:0}.ch-w{display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none}.ch .gl-btn,.ch-sheet .gl-btn,.ch-full .gl-btn{letter-spacing:0}.ch .gl-btn[disabled]:not(.dis){opacity:.45;box-shadow:none}.gl-btn.dis{opacity:.6}.ch-wa{background:var(--g-wa);line-height:52px;padding:0 20px;box-shadow:inset 0 1px 0 var(--g-edge),0 8px 20px var(--g-sh)}
