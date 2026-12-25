@@ -3656,54 +3656,7 @@
     fl.raf = requestAnimationFrame(loop);
     return fl;
   }
-  function flDraw(g, now, t, x) {
-    const c = fl.canvas, ctx = c.getContext('2d'), W = c.clientWidth, Hc = c.clientHeight; if (!W || !Hc) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(Hc * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(Hc * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sc = Hc / (FL.H + 40), bx = Math.min(W * 0.3, 150), X = wx => bx + (wx - x) * sc, Y = wy => wy * sc;
-    const sky = ctx.createLinearGradient(0, 0, 0, Hc); sky.addColorStop(0, '#0b1220'); sky.addColorStop(1, '#1d3148'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, Hc);
-    ctx.fillStyle = '#fff'; for (const s of fl.stars) { ctx.globalAlpha = 0.25 + s[2] * 0.5; const sx = (((s[0] * W * 2 - x * sc * 0.12) % (W * 2)) + W * 2) % (W * 2) - W * 0.5; ctx.fillRect(sx, s[1] * Hc, 2, 2); } ctx.globalAlpha = 1;
-    const i0 = Math.max(0, Math.floor((x - bx / sc - FL.FIRST) / FL.GAPX) - 1);
-    for (let i = i0; i < i0 + 8; i++) { // 水管
-      const p = fl.pipes[i]; if (!p) break; const px = X(p.x), pw = FL.PW * sc; if (px > W + 10) break;
-      const top = Y(p.c - p.gap / 2), bot = Y(p.c + p.gap / 2);
-      const gr = ctx.createLinearGradient(px, 0, px + pw, 0); gr.addColorStop(0, '#2a7a52'); gr.addColorStop(0.45, '#6fd69a'); gr.addColorStop(1, '#1f5c3d'); ctx.fillStyle = gr;
-      ctx.fillRect(px, 0, pw, top); ctx.fillRect(px, bot, pw, Hc - bot);
-      ctx.fillStyle = '#8fe8b0'; ctx.fillRect(px - 4, top - 14 * sc, pw + 8, 14 * sc); ctx.fillRect(px - 4, bot, pw + 8, 14 * sc);
-      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `700 ${Math.round(13 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(i + 1, px + pw / 2, bot + 34 * sc);
-    }
-    ctx.fillStyle = '#3a2a18'; ctx.fillRect(0, Y(FL.H), W, Hc - Y(FL.H)); ctx.fillStyle = '#d9b46a'; ctx.fillRect(0, Y(FL.H), W, 3);
-    const bird = (id, wx, wy, vy, alive, mine) => {
-      const px = X(wx), py = Y(Math.min(wy, FL.H - FL.R)), r = FL.R * sc * (mine ? 1.15 : 1); if (px < -30 || px > W + 30) return;
-      ctx.save(); ctx.translate(px, py); ctx.globalAlpha = mine ? 1 : alive ? 0.62 : 0.3;
-      if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
-      ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
-      ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-      if (mine) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2.5; ctx.stroke(); }
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, r * 0.15, r * 0.55, r * 0.32, alive ? Math.sin(now / 60) * 0.5 : 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.3, r * 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.14, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ff9d3c'; ctx.beginPath(); ctx.moveTo(r * 0.8, -r * 0.05); ctx.lineTo(r * 1.45, r * 0.15); ctx.lineTo(r * 0.8, r * 0.38); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    };
-    let aliveN = 0;
-    for (const id of g.ids) {
-      if (id === me.id) continue;
-      const b = fl.bots[id], r = fl.rem[id], dx = fl.dead[id];
-      if (dx != null) { bird(id, dx, FL.H - FL.R, 0, false, false); continue; }
-      if (b) { aliveN++; bird(id, x, b.y, b.vy, true, false); }
-      else if (r) { const tau = (now - r.at) / 1000; aliveN++; bird(id, x, clamp(r.y + r.vy * tau + 0.5 * FL.G * tau * tau, FL.R, FL.H - FL.R), r.vy + FL.G * tau, true, false); }
-      else if (now < fl.local + 1500) { aliveN++; bird(id, x, 300, 0, true, false); }
-    }
-    if (fl.me) { if (fl.me.alive) aliveN++; bird(me.id, fl.me.alive ? x : fl.me.x, now < fl.local ? 300 + Math.sin(now / 200) * 8 : fl.me.y, fl.me.vy, fl.me.alive, true); if (now < fl.local) fl.me.y = 300 + Math.sin(now / 200) * 8; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
-    const myX = fl.me && !fl.me.alive ? fl.me.x : x, sco = FL.score(myX);
-    ctx.font = '900 46px sans-serif'; ctx.strokeText(sco, W / 2, 14); ctx.fillText(sco, W / 2, 14);
-    ctx.font = '600 13px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#cfe8d6'; ctx.fillText(`还在飞 ${aliveN} / ${g.ids.length}`, W - 12, 14);
-    ctx.textAlign = 'center';
-    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
-    else if (fl.me && !fl.me.alive && g.ph === 'run') { ctx.font = '800 20px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.textBaseline = 'middle'; ctx.strokeText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); ctx.fillText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); }
-  }
+  // 画面（flDraw）在 skin_fl.js
   GAMES.flap = {
     icon: '🐤', name: '飞飞鸟', sub: '点一下飞一下，看谁飞最远', how: '点屏幕飞一下，穿过水管。全部人同时飞同一条路，看得到别人的鸟。撞到就出局，飞最远的赢。', tags: ['动作'], color: '#e0a92b', min: 1, max: 12, chips: false, full: true,
     start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'run', results: null }; },
