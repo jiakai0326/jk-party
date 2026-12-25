@@ -3790,28 +3790,20 @@
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(Hc * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(Hc * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sc = Hc / (FL.H + 40), bx = Math.min(W * 0.3, 150), X = wx => bx + (wx - x) * sc, Y = wy => wy * sc;
-    const sky = ctx.createLinearGradient(0, 0, 0, Hc); sky.addColorStop(0, '#0b1220'); sky.addColorStop(1, '#1d3148'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, Hc);
-    ctx.fillStyle = '#fff'; for (const s of fl.stars) { ctx.globalAlpha = 0.25 + s[2] * 0.5; const sx = (((s[0] * W * 2 - x * sc * 0.12) % (W * 2)) + W * 2) % (W * 2) - W * 0.5; ctx.fillRect(sx, s[1] * Hc, 2, 2); } ctx.globalAlpha = 1;
+    lk2FlapBg(ctx, W, Hc, Math.round(Y(FL.H))); // 背景、水管、鸟的样子在 look_2.js
     const i0 = Math.max(0, Math.floor((x - bx / sc - FL.FIRST) / FL.GAPX) - 1);
     for (let i = i0; i < i0 + 8; i++) { // 水管
       const p = fl.pipes[i]; if (!p) break; const px = X(p.x), pw = FL.PW * sc; if (px > W + 10) break;
       const top = Y(p.c - p.gap / 2), bot = Y(p.c + p.gap / 2);
-      const gr = ctx.createLinearGradient(px, 0, px + pw, 0); gr.addColorStop(0, '#2a7a52'); gr.addColorStop(0.45, '#6fd69a'); gr.addColorStop(1, '#1f5c3d'); ctx.fillStyle = gr;
-      ctx.fillRect(px, 0, pw, top); ctx.fillRect(px, bot, pw, Hc - bot);
-      ctx.fillStyle = '#8fe8b0'; ctx.fillRect(px - 4, top - 14 * sc, pw + 8, 14 * sc); ctx.fillRect(px - 4, bot, pw + 8, 14 * sc);
+      lk2Pipe(ctx, px, pw, top, bot, Y(FL.H), sc);
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `700 ${Math.round(13 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(i + 1, px + pw / 2, bot + 34 * sc);
     }
-    ctx.fillStyle = '#3a2a18'; ctx.fillRect(0, Y(FL.H), W, Hc - Y(FL.H)); ctx.fillStyle = '#d9b46a'; ctx.fillRect(0, Y(FL.H), W, 3);
     const bird = (id, wx, wy, vy, alive, mine) => {
       const px = X(wx), py = Y(Math.min(wy, FL.H - FL.R)), r = FL.R * sc * (mine ? 1.15 : 1); if (px < -30 || px > W + 30) return;
       ctx.save(); ctx.translate(px, py); ctx.globalAlpha = mine ? 1 : alive ? 0.62 : 0.3;
       if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
       ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
-      ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-      if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5; ctx.stroke(); }
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, r * 0.15, r * 0.55, r * 0.32, alive ? Math.sin(now / 60) * 0.5 : 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.3, r * 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.14, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ff9d3c'; ctx.beginPath(); ctx.moveTo(r * 0.8, -r * 0.05); ctx.lineTo(r * 1.45, r * 0.15); ctx.lineTo(r * 0.8, r * 0.38); ctx.closePath(); ctx.fill();
+      lk2Bird(ctx, id, r, alive, mine, now, fl.key);
       ctx.restore();
     };
     let aliveN = 0;
@@ -7262,16 +7254,12 @@
       if (t >= s.next) { s.next = t + Math.max(0.45, 1.05 - t * 0.012); const n = 1 + Math.floor(s.rnd() * (t > 20 ? 4 : 3)); for (let i = 0; i < n; i++) { const bomb = s.rnd() < 0.13, x = 50 + s.rnd() * 260; s.items.push({ e: bomb ? '💣' : F[Math.floor(s.rnd() * F.length)], bomb, x, y: 590, vx: (180 - x) * (0.4 + s.rnd() * 0.5), vy: -(610 + s.rnd() * 150), r: 0, vr: (s.rnd() - 0.5) * 6, c: C }); } }
       for (const f of s.items) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 620 * dt; f.r += f.vr * dt; }
       if (I.down && I.path.length > 1) { const [[x0, y0], [x1, y1]] = [I.path[0], I.path[I.path.length - 1]]; s.trail.push([x1, y1, t]);
-        for (const f of s.items) { if (f.hit) continue; const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, k = clamp(((f.x - x0) * dx + (f.y - y0) * dy) / L, 0, 1); if (Math.hypot(f.x - x0 - dx * k, f.y - y0 - dy * k) < 30) { f.hit = true;
+        for (const f of s.items) { if (f.hit) continue; const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, k = clamp(((f.x - x0) * dx + (f.y - y0) * dy) / L, 0, 1); if (Math.hypot(f.x - x0 - dx * k, f.y - y0 - dy * k) < 30) { f.hit = true; lk2Cut(f, dx, dy);
           if (f.bomb) { s.score = Math.max(0, s.score - 5); azPop(f.x, f.y, '-5 💥', '#ff6b5a', 1); azBurst(f.x, f.y, '#ffb03c', 26, 300); azShake(14); sfx.boom(); fx.vib(120); }
           else { s.cut = t - s.cutT < 0.35 ? s.cut + 1 : 1; s.cutT = t; const add = s.cut >= 3 ? 2 : 1; s.score += add; azPop(f.x, f.y, s.cut >= 3 ? `连切 ×${s.cut}  +${add}` : '+1', s.cut >= 3 ? '#ffd84a' : '#fff'); azBurst(f.x, f.y, f.c[f.e] || '#fff', 12); sfx.pop(); } } } }
       s.trail = s.trail.filter(p => t - p[2] < 0.18); s.items = s.items.filter(f => !f.hit && f.y < 620);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#3b2416'); g.addColorStop(1, '#1d120b'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 2; for (let y = 40; y < 560; y += 70) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(360, y); ctx.stroke(); }
-      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 52, f.r);
-      if (s.trail.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < s.trail.length; i++) { ctx.strokeStyle = `rgba(255,255,255,${i / s.trail.length})`; ctx.lineWidth = 2 + (i / s.trail.length) * 7; ctx.beginPath(); ctx.moveTo(s.trail[i - 1][0], s.trail[i - 1][1]); ctx.lineTo(s.trail[i][0], s.trail[i][1]); ctx.stroke(); } }
+    draw(ctx, s, env) { lk2FruitDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
@@ -7320,12 +7308,7 @@
         else { const add = f.e === '💰' ? 3 : 1; s.score += add; azPop(f.x, 450, '+' + add, add > 1 ? '#ffd84a' : '#fff', add > 1); azBurst(f.x, 480, f.e === '🍊' ? '#ffa53c' : '#ff5a4a', 8); sfx.pop(); } } }
       s.items = s.items.filter(f => !f.got && f.y < 600);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#5a1512'); g.addColorStop(1, '#22090a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      for (let i = 0; i < 7; i++) azE(ctx, '🏮', 30 + i * 50, 74 + Math.sin(env.now / 600 + i) * 4, 26);
-      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 40, f.r);
-      azE(ctx, s.stun ? '😵' : '🧺', s.bx, 496, 66, s.stun ? Math.sin(env.now / 40) * 0.2 : 0);
-      ctx.fillStyle = '#3a0e0c'; ctx.fillRect(0, 530, 360, 30);
+    draw(ctx, s, env) { lk2CatchDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
@@ -7366,13 +7349,7 @@
       for (const o of s.obs) { o.x -= sp * dt; if (Math.abs(o.x - 70) < o.w / 2 + 14 && s.y < o.h + o.t - 6 && s.y + 44 > o.h + 6) { s.dead = true; azBurst(70, 380 - s.y, '#ff6b5a', 20, 260); } }
       s.obs = s.obs.filter(o => o.x > -50);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#8fd3ff'); g.addColorStop(1, '#e8f6ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      azE(ctx, '☀️', 300, 110, 46); for (let i = 0; i < 4; i++) azE(ctx, '☁️', ((i * 130 - s.dist * 0.08) % 520 + 520) % 520 - 60, 130 + (i % 2) * 46, 40);
-      ctx.fillStyle = '#b9dca0'; for (let i = 0; i < 5; i++) { const x = ((i * 120 - s.dist * 0.25) % 600 + 600) % 600 - 120; ctx.beginPath(); ctx.arc(x, 420, 90, Math.PI, 0); ctx.fill(); }
-      ctx.fillStyle = '#d9b77a'; ctx.fillRect(0, 420, 360, 140); ctx.fillStyle = '#b89355'; for (let i = 0; i < 9; i++) ctx.fillRect(((i * 50 - s.dist) % 450 + 450) % 450 - 40, 436 + (i % 3) * 22, 22, 4);
-      for (const o of s.obs) { azE(ctx, o.e, o.x, 420 - o.h - o.t / 2 + 2, o.t + 6, 0, o.e === '🦅'); if (o.two) azE(ctx, '🌵', o.x + 18, 400, 40); }
-      azE(ctx, s.dead ? '😵' : '🦖', 70, 396 - s.y + (s.y ? 0 : Math.sin(s.leg) * 2), 50, s.y ? -0.2 : 0, true);
+    draw(ctx, s, env) { lk2DinoDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
