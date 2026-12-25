@@ -44,7 +44,7 @@
 
   // ── 小零件 ──
   const shWho = u => chxVar(u.ch || u.id, u.cv), shAv = (u, c = '') => `<span class="cxi sh-av ${c} ${chxCls(shWho(u))}"></span>`, shMe = () => ({ id: me.id, name: me.name, ch: me.ch, cv: me.cv });
-  const shLet = n => `<span class="sh-av let">${esc([...String(n || '?')][0] || '?')}</span>`;
+  const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
   const shPpl = g => (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`);
   const shCov = (k, big) => { const g = GAMES[k], c = shCovr(), u = c && c.url ? shGet(() => c.url(k), '') : ''; return `<span class="sh-cov${big ? ' big' : ''}" style="--gc:${g ? g.color : 'var(--g-pr)'}"><i>${g ? g.icon : '🏠'}</i>${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`; };
   const SH_TOP = ['hook', 'kart', 'hide', 'street', 'snipe', 'pool8'], shFeat = () => [...new Set([...SH_TOP, ...featList()])]; // 大家爱玩：Jia Kai 最爱的固定在最前面，后面才是精选名单
@@ -192,9 +192,9 @@
   function shStatH(s) {
     if (!s) return ''; const i = s.list.findIndex(p => p.id === me.id), p = s.list[i], on = new Map(shPeople().map(u => [u.id, u])), rec = s.mine ? BOARD.filter(([k]) => s.mine[k] != null) : [];
     const face = q => (q.id === me.id ? shAv(shMe()) : on.has(q.id) ? shAv(on.get(q.id)) : shLet(q.name)), row = (q, n) => `<div class="sh-rk ${q.id === me.id ? 'me' : ''}"><em>${n + 1}</em>${face(q)}<b>${q.id === me.id ? '你' : esc(q.name || '朋友')}</b><strong>${q.pts} 分</strong></div>`;
-    return `${p ? `<div class="sh-st"><div><b>${p.plays}</b>玩了几局</div><div><b>${Math.round((100 * p.wins) / p.plays)}%</b>拿第一</div><div><b>${p.pts}</b>总分</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`}
+    return `${p ? `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`}
       ${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: s.mine[k] })}</b></div>`).join('')}</div>` : ''}
-      ${shH('朋友排行', '<button id="shAllS">全部</button>')}<div class="gl sh-rks">${s.list.length ? s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '') : '<p class="gl-mu cen">还没有人上榜，第一个就是你</p>'}</div>`;
+      ${s.list.length ? shH('朋友排行', '<button id="shAllS">全部</button>') + `<div class="gl sh-rks">${s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '')}</div><p class="gl-mu cen sh-rkn">每玩完一局自动记分，分多的排前面</p>` : ''}`;
   }
   const shRow = (id, t, s = '', r = shSvg('go')) => `<button class="sh-sr" id="${id}"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${r}</button>`;
   function shMeP() {
