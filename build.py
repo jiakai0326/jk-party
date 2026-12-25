@@ -18,8 +18,10 @@ for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
+extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
 css+=open('src/news.css',encoding='utf8').read()
+css+=open('src/hud.css',encoding='utf8').read()  # 游戏里面的玻璃（只在 body 没有 .glass 的时候）
 css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
 MARK='  // ═══ MAIN ═══'
 if extra:

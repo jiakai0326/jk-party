@@ -881,7 +881,7 @@
       }
     }
     function confetti(n = 70) {
-      const cols = ['#f6e2a8', '#d9b46a', '#d2443a', '#63d08f', '#5ec8f2', '#fff'];
+      const cols = ['#ffe08a', '#d9b46a', '#d2443a', '#63d08f', '#5ec8f2', '#fff'];
       const W = innerWidth, H = innerHeight;
       for (let i = 0; i < n; i++) {
         const d = document.createElement('i'); d.className = 'conf'; d.style.background = cols[i % cols.length]; layer.appendChild(d);
@@ -2054,7 +2054,7 @@
       const p = sw.pts[i];
       if (p.x < camX - 50) continue; if (p.x > camX + VW + 50) break;
       if (i === aim) { ctx.strokeStyle = 'rgba(246,226,168,.5)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(meB.x, meB.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(246,226,168,.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#f6e2a8'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; ctx.stroke();
     }
     // 火墙
     if (type === 'survive' && started) {
@@ -2098,17 +2098,17 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!started) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil(-tt), W / 2, H / 2 - 20);
+      ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil(-tt), W / 2, H / 2 - 20);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(type === 'race' ? '比快：先到终点赢' : '撑最久：3 条命，落后会被火墙烧，最后死的人赢', W / 2, H / 2 + 60);
       ctx.fillText('按住 = 甩绳勾住　放手 = 飞出去', W / 2, H / 2 + 86);
-    } else if (tt < 0.7) { ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText('GO', W / 2, H / 2 - 20); }
+    } else if (tt < 0.7) { ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText('GO', W / 2, H / 2 - 20); }
     if (meB && g.ph === 'run') {
       ctx.font = '800 22px sans-serif';
       if (meB.dead > 0) { ctx.fillStyle = '#ff9a7a'; ctx.fillText(`${WHY[meB.why] || '死了'}${type === 'survive' ? '，剩 ' + meB.lives + ' 条命' : '，回到检查点'}`, W / 2, H * 0.4); }
       else if (meB.won) { ctx.fillStyle = '#a6f0c0'; ctx.fillText(`🏆 你撑到最后！${meB.t.toFixed(1)} 秒`, W / 2, H * 0.36); }
       else if (meB.out) { ctx.fillStyle = '#ff9a7a'; ctx.fillText(`${WHY[meB.why] || '出局'}，撑了 ${meB.t.toFixed(1)} 秒`, W / 2, H * 0.36); }
       else if (meB.fin) { ctx.fillStyle = '#a6f0c0'; ctx.fillText(`到终点！${meB.t.toFixed(2)} 秒`, W / 2, H * 0.36); }
-      else if (started && meB.auto && meB.t < 4) { ctx.fillStyle = '#f6e2a8'; ctx.font = '700 17px sans-serif'; ctx.fillText('放手就飞出去，再按住勾下一个', W / 2, H * 0.62); }
+      else if (started && meB.auto && meB.t < 4) { ctx.fillStyle = '#ffe08a'; ctx.font = '700 17px sans-serif'; ctx.fillText('放手就飞出去，再按住勾下一个', W / 2, H * 0.62); }
     }
     if (watched && g.mode === 'phone' && g.ph === 'run') { ctx.fillStyle = '#cfe8d6'; ctx.font = '600 14px sans-serif'; ctx.fillText(`👀 在看 ${pname(watched.id)}（点画面换人）`, W / 2, H - 22); }
   }
@@ -2429,17 +2429,17 @@
     ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${sh.kills[me.id] || 0} 杀 ${sh.deaths[me.id] || 0} 死`, 12, 10);
     ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
     if (g.teams) { const sc = [0, 1].map(t => g.ids.filter(id => shTeam(g, id) === t).reduce((s, id) => s + (sh.kills[id] || 0), 0)); ctx.font = '800 16px sans-serif'; ctx.fillStyle = '#ff7b7b'; ctx.fillText(`红 ${sc[0]}`, Wd - 70, 10); ctx.fillStyle = '#5ec8f2'; ctx.fillText(`蓝 ${sc[1]}`, Wd - 12, 10); }
-    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
+    else g.ids.slice().sort((a, b) => (sh.kills[b] || 0) - (sh.kills[a] || 0)).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : '#ddd'; ctx.fillText(`${i + 1}. ${pname(id)} ${sh.kills[id] || 0}`, Wd - 12, 10 + i * 16); });
     ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
     sh.feed.filter(f => now - f.at < 4000).forEach((f, i) => { ctx.fillStyle = f.v === me.id ? '#ff9a7a' : f.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(`${pname(f.k)} 🔫 ${pname(f.v)}`, 12, 34 + i * 16); });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (meB && !meB.alive && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; ctx.fillText(`被打死了，${Math.max(0, meB.respawn).toFixed(1)} 秒后复活`, Wd / 2, Hd / 2); }
     if (now < sh.local) {
-      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil((sh.local - now) / 1000), Wd / 2, Hd / 2 - 20);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('左手：走路　　右手：瞄准，按着就开枪', Wd / 2, Hd / 2 + 60);
       if (g.teams && meB) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = shCol(g, me.id); ctx.fillText(`你是${shTeam(g, me.id) ? '蓝' : '红'}队`, Wd / 2, Hd / 2 + 92); }
     }
-    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
+    if (left <= 0 && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#ffe08a'; ctx.font = '900 34px sans-serif'; ctx.fillText('时间到', Wd / 2, Hd / 2); }
   }
 
   GAMES.shoot = {
@@ -2468,7 +2468,7 @@
       const g = V.g, res = g.results || {}, rank = shRank(g), done = g.ph === 'done';
       const top = g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : '';
       const end = done ? `<div class="endcard"><h3>${g.teams ? top : '🔫 成绩'}</h3><div class="sub">${g.teams ? `红 ${g.score[0]} 杀　蓝 ${g.score[1]} 杀` : '杀最多的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { k: 0, d: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${shCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.k} 杀 <small>${r.d} 死</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="shAgain">再来一局（新地图）</button><button class="btn" id="shLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
@@ -2836,22 +2836,23 @@
     const secs = Math.max(0, Math.ceil(left / 1000)), tot = N * N;
     let score = id => (sn.mine[id] ? sn.mine[id].best : sn.best[id] || 0), unit = '节';
     if (g.mode === 'land') { if (now - (sn.pctAt || 0) > 300) { sn.pctAt = now; sn.pct = snPct(g); } score = sn.pct; unit = '%'; }
-    ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${g.mode === 'grow' ? '最长 ' + score(me.id) + ' 节' : '还剩 ' + g.ids.filter(id => sn.out[id] == null).length + ' 人　我的格子 ' + score(me.id) + '%'}`, 12, 10);
+    const hs = `⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　${g.mode === 'grow' ? '最长 ' + score(me.id) + ' 节' : '还剩 ' + g.ids.filter(id => sn.out[id] == null).length + ' 人　我的格子 ' + score(me.id) + '%'}`, hn = g.teams ? 0 : Math.min(4, g.ids.length), hw = ctx.measureText(hs).width + 20; // 深蓝玻璃底：什么地图上字都看得到
+    ctx.fillStyle = 'rgba(13,23,56,.74)'; ctx.beginPath(); ctx.roundRect(6, 5, hw, 27, 13); if (hn) ctx.roundRect(W - 122, 5, 116, hn * 16 + 9, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(hs, 16, 11);
     ctx.textAlign = 'right'; ctx.font = '600 12px sans-serif';
     if (g.teams) { ctx.font = '800 16px sans-serif'; ctx.fillStyle = TEAMCOL[0]; ctx.fillText(`红 ${score(g.ids[0])}%`, W - 84, 10); ctx.fillStyle = TEAMCOL[1]; ctx.fillText(`蓝 ${score(g.ids[1])}%`, W - 12, 10); }
-    else g.ids.slice().sort((a, b) => score(b) - score(a)).slice(0, 4).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : snCol(g, id); ctx.fillText(`${i + 1}. ${pname(id)} ${score(id)}${unit}`, W - 12, 10 + i * 16); });
+    else g.ids.slice().sort((a, b) => score(b) - score(a)).slice(0, 4).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : snCol(g, id); ctx.fillText(`${i + 1}. ${pname(id)} ${score(id)}${unit}`, W - 14, 11 + i * 16, 100); });
     ctx.textAlign = 'left'; ctx.font = '12px sans-serif';
     sn.feed.filter(x => now - x.at < 4000).forEach((x, i) => { ctx.fillStyle = x.v === me.id ? '#ff9a7a' : x.k === me.id ? '#a6f0c0' : '#cfe8d6'; ctx.fillText(x.k ? `${pname(x.k)} 干掉了 ${pname(x.v)}` : `${pname(x.v)} 撞墙了`, 12, 34 + i * 16); });
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (meS && !meS.alive && started && left > 0) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ff9a7a'; ctx.font = '800 22px sans-serif'; if (g.mode === 'land') { const al = g.ids.filter(id => sn.out[id] == null).length; ctx.fillText('你出局了', W / 2, H / 2); ctx.font = '600 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`还有 ${al} 个人在跑，看他们`, W / 2, H / 2 + 28); } else ctx.fillText(`死了，${Math.max(0, meS.respawn * SN.TICK).toFixed(1)} 秒后复活`, W / 2, H / 2); }
     if (!started) {
-      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 96px serif'; ctx.fillText(Math.ceil((sn.local - now) / 1000), W / 2, H / 2 - 30);
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ffe08a'; ctx.font = '900 96px sans-serif'; ctx.fillText(Math.ceil((sn.local - now) / 1000), W / 2, H / 2 - 30);
       ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff';
       ctx.fillText('在屏幕上滑动来转弯', W / 2, H / 2 + 50);
       ctx.fillText(g.mode === 'grow' ? '吃豆变长，头撞到别人的身体就死' : '身体走过就是墙（自己的也会撞死）。边边可以穿过去，活到最后的赢', W / 2, H / 2 + 76);
       if (g.teams && meS) { ctx.font = '800 20px sans-serif'; ctx.fillStyle = snCol(g, me.id); ctx.fillText(`你是${snVal(g, me.id) === 1 ? '红' : '蓝'}队`, W / 2, H / 2 + 108); }
     }
-    if ((left <= 0 || sn.forceEnd) && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f6e2a8'; ctx.font = '900 34px serif'; ctx.fillText(left <= 0 ? '时间到' : '格子占完了', W / 2, H / 2); }
+    if ((left <= 0 || sn.forceEnd) && g.ph !== 'done') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ffe08a'; ctx.font = '900 34px sans-serif'; ctx.fillText(left <= 0 ? '时间到' : '格子占完了', W / 2, H / 2); }
   }
 
   GAMES.snake = {
@@ -2889,7 +2890,7 @@
       const g = V.g, res = g.results || {}, rank = snRank(g), done = g.ph === 'done', unit = g.mode === 'land' ? '%' : ' 节';
       const title = g.mode === 'land' && done ? (g.teams ? (g.winT ? (g.winT === 1 ? '🔴 红队' : '🔵 蓝队') + '活到最后' : '平手') : `🏆 ${esc(pname(rank[0]))} 活到最后`) : g.teams && g.score ? (g.score[0] === g.score[1] ? '平手' : (g.score[0] > g.score[1] ? '🔴 红队' : '🔵 蓝队') + '赢了') : g.mode === 'land' ? '🧱 格子最多' : '🐍 最长的蛇';
       const end = done ? `<div class="endcard"><h3>${title}</h3><div class="sub">${g.mode === 'land' ? '身体走过就是墙，活越久排越前' : g.teams ? `红 ${g.score[0]}%　蓝 ${g.score[1]}%` : '长到最长的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { v: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${snCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${g.mode === 'land' ? (r.t >= 1e9 ? '活到最后' : Math.round(r.t / 1000) + ' 秒出局') + ' · ' + r.v + '%' : g.teams ? '' : r.v + unit} <small>${r.k} 杀</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { v: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${snCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${g.mode === 'land' ? (r.t >= 1e9 ? '活到最后' : Math.round(r.t / 1000) + ' 秒出局') + ' · ' + r.v + '%' : g.teams ? '' : r.v + unit} <small>${r.k} 杀</small></b></div>`; }).join('')}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="snAgain">再来一局</button><button class="btn" id="snLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
@@ -3333,10 +3334,10 @@
     render(V) {
       const g = V.g, inGame = g.ids.includes(V.you), my = inGame ? tgTeam(g, V.you) : -1, done = g.ph === 'done';
       const team = k => g.ids.filter(id => tgTeam(g, id) === k);
-      const tm = (k, name) => `<div class="tt ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你这队）' : ''}</b><div class="tavs">${team(k).map(id => `<span class="tav ${id === V.you ? 'me' : ''}" data-tv="${esc(id)}"><span class="av sm" style="--c:${TEAMCOL[k]}">${esc(pname(id).slice(0, 1))}</span><small>${esc(pname(id).slice(0, 4))}</small><i>0</i></span>`).join('')}</div><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i> 下</em></div>`;
+      const tm = (k, name) => `<div class="tt ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你这队）' : ''}</b><div class="tavs">${team(k).map(id => `<span class="tav ${id === V.you ? 'me' : ''}" data-tv="${esc(id)}"><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[k]}">${esc(pname(id).slice(0, 1))}</span><small>${esc(pname(id).slice(0, 4))}</small><i>0</i></span>`).join('')}</div><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i> 下</em></div>`;
       const taps = g.taps || {};
       const end = done ? `<div class="endcard"><h3>${g.winner < 0 ? '平手' : (g.winner ? '🔵 蓝队' : '🔴 红队') + '赢了'}</h3><div class="sub">点最多的人是 MVP</div>
-        ${g.ids.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i === 0 ? '⭐' : i + 1}</span><span class="av sm" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
+        ${g.ids.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i === 0 ? '⭐' : i + 1}</span><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="tgAgain">再来一局（重新分队）</button><button class="btn" id="tgLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
         html: `<div class="smain tug">
@@ -3791,7 +3792,7 @@
       if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
       ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
       ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-      if (mine) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2.5; ctx.stroke(); }
+      if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5; ctx.stroke(); }
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, r * 0.15, r * 0.55, r * 0.32, alive ? Math.sin(now / 60) * 0.5 : 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.3, r * 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.14, 0, 7); ctx.fill();
       ctx.fillStyle = '#ff9d3c'; ctx.beginPath(); ctx.moveTo(r * 0.8, -r * 0.05); ctx.lineTo(r * 1.45, r * 0.15); ctx.lineTo(r * 0.8, r * 0.38); ctx.closePath(); ctx.fill();
@@ -3812,7 +3813,7 @@
     ctx.font = '900 46px sans-serif'; ctx.strokeText(sco, W / 2, 14); ctx.fillText(sco, W / 2, 14);
     ctx.font = '600 13px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#cfe8d6'; ctx.fillText(`还在飞 ${aliveN} / ${g.ids.length}`, W - 12, 14);
     ctx.textAlign = 'center';
-    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
+    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
     else if (fl.me && !fl.me.alive && g.ph === 'run') { ctx.font = '800 20px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.textBaseline = 'middle'; ctx.strokeText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); ctx.fillText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); }
   }
   GAMES.flap = {
@@ -4284,16 +4285,16 @@
     if (warn > bl.ring && Math.floor(now / 250) % 2) { ctx.fillStyle = 'rgba(226,59,46,.28)'; for (let i = 0; i < W * H; i++) { const xx = i % W, yy = (i / W) | 0; if (bl.grid[i] !== 1 && Math.min(xx, yy, W - 1 - xx, H - 1 - yy) === warn) ctx.fillRect(X(i), Y(i), cs, cs); } }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(cs * 0.56)}px sans-serif`;
     for (const [i, p] of bl.pw) { ctx.fillStyle = p === 'b' ? '#2b4f7a' : '#7a3a1c'; ctx.beginPath(); ctx.arc(X(i) + cs / 2, Y(i) + cs / 2, cs * 0.4, 0, 7); ctx.fill(); ctx.fillText(p === 'b' ? '💣' : '🔥', X(i) + cs / 2, Y(i) + cs / 2 + 1); }
-    for (const b of bl.bombs.values()) { const k = clamp(1 - (b.at - tg) / BX.FUSE, 0, 1), s = 0.3 + 0.07 * Math.sin(now / (130 - k * 80)); ctx.fillStyle = k > 0.75 ? '#b3261c' : '#111'; ctx.beginPath(); ctx.arc(X(b.c) + cs / 2, Y(b.c) + cs / 2 + 1, cs * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(X(b.c) + cs * 0.68, Y(b.c) + cs * 0.24, cs * 0.09, 0, 7); ctx.fill(); }
+    for (const b of bl.bombs.values()) { const k = clamp(1 - (b.at - tg) / BX.FUSE, 0, 1), s = 0.3 + 0.07 * Math.sin(now / (130 - k * 80)); ctx.fillStyle = k > 0.75 ? '#b3261c' : '#111'; ctx.beginPath(); ctx.arc(X(b.c) + cs / 2, Y(b.c) + cs / 2 + 1, cs * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(X(b.c) + cs * 0.68, Y(b.c) + cs * 0.24, cs * 0.09, 0, 7); ctx.fill(); }
     for (const f of bl.fires) { const a = clamp((f.until - tg) / BX.FIRE, 0, 1); for (const i of f.cells) { ctx.fillStyle = `rgba(255,${Math.round(120 + a * 110)},40,${0.35 + a * 0.6})`; ctx.fillRect(X(i) + 1, Y(i) + 1, cs - 2, cs - 2); ctx.fillStyle = `rgba(255,245,200,${a * 0.8})`; ctx.fillRect(X(i) + cs * 0.28, Y(i) + cs * 0.28, cs * 0.44, cs * 0.44); } }
     const f = clamp(bl.acc / BX.STEP, 0, 1);
     const man = (e, mine) => {
       if (!e.alive) return;
       const px = X(e.pc) + (X(e.c) - X(e.pc)) * f + cs / 2, py = Y(e.pc) + (Y(e.c) - Y(e.pc)) * f + cs / 2, r = cs * 0.38;
       ctx.fillStyle = blCol(g, e.id); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
-      ctx.strokeStyle = mine ? '#f6e2a8' : 'rgba(0,0,0,.55)'; ctx.lineWidth = mine ? 3 : 1.5; ctx.stroke();
+      ctx.strokeStyle = mine ? '#ffe08a' : 'rgba(0,0,0,.55)'; ctx.lineWidth = mine ? 3 : 1.5; ctx.stroke();
       ctx.fillStyle = '#10100c'; ctx.font = `800 ${Math.round(cs * 0.4)}px sans-serif`; ctx.fillText(pname(e.id).slice(0, 1), px, py + 1);
-      if (mine && tg < 4000) { ctx.fillStyle = '#f6e2a8'; ctx.font = '800 12px sans-serif'; ctx.fillText('▼ 你', px, py - r - 9); }
+      if (mine && tg < 4000) { ctx.fillStyle = '#ffe08a'; ctx.font = '800 12px sans-serif'; ctx.fillText('▼ 你', px, py - r - 9); }
     };
     for (const e of Object.values(bl.rem)) man(e, false);
     for (const e of Object.values(bl.bots)) man(e, false);
@@ -4301,9 +4302,9 @@
     const aliveN = g.ids.filter(id => !bl.dead[id]).length, secs = Math.max(0, Math.floor(tg / 1000));
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#fff';
     ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　还剩 ${aliveN} 人${tg > BX.SHRINK - 8000 && tg < BX.SHRINK ? '　地图快缩了！' : bl.ring ? '　地图在缩！' : ''}`, 10, 6);
-    if (bl.me) { ctx.textAlign = 'right'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(`💣×${bl.me.nb}　🔥×${bl.me.r}　${bl.kills[me.id] || 0} 杀`, Wc - 10, 6); }
+    if (bl.me) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffe08a'; ctx.fillText(`💣×${bl.me.nb}　🔥×${bl.me.r}　${bl.kills[me.id] || 0} 杀`, Wc - 10, 6); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
-    if (tg < 0) { const n = Math.max(1, Math.ceil(-tg / 1000)); ctx.font = '900 96px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.strokeText(n, Wc / 2, Hc * 0.42); ctx.fillText(n, Wc / 2, Hc * 0.42); ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); ctx.fillText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); }
+    if (tg < 0) { const n = Math.max(1, Math.ceil(-tg / 1000)); ctx.font = '900 96px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.strokeText(n, Wc / 2, Hc * 0.42); ctx.fillText(n, Wc / 2, Hc * 0.42); ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); ctx.fillText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); }
     else if (bl.me && !bl.me.alive && g.ph === 'run') { ctx.font = '800 22px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.strokeText('你被炸了，看他们打', Wc / 2, top + 30); ctx.fillText('你被炸了，看他们打', Wc / 2, top + 30); }
   }
   GAMES.blast = {
@@ -4326,7 +4327,7 @@
       const g = V.g, done = g.ph === 'done', res = g.results || {}, rank = blRank(g), inGame = g.ids.includes(V.you);
       const title = !done ? '' : g.teams ? (g.winT < 0 ? '平手' : (g.winT ? '🔵 蓝队' : '🔴 红队') + '赢了') : `🏆 ${esc(pname(rank[0]))} 活到最后`;
       const end = done ? `<div class="endcard"><h3>${title}</h3><div class="sub">活越久排越前</div>
-        ${rank.map((id, i) => { const r = res[id] || { t: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" style="--c:${blCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.t >= 999999 ? '没死' : Math.round(r.t / 1000) + ' 秒'} <small>${r.k} 杀</small></b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { t: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${blCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.t >= 999999 ? '没死' : Math.round(r.t / 1000) + ' 秒'} <small>${r.k} 杀</small></b></div>`; }).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="blAgain">再来一局</button><button class="btn" id="blLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
         html: `<div class="cv" id="blcv">${end}</div>${inGame && !done ? `<div class="bl-pad"><div class="bl-dp nohold" id="blDp"><i class="u">▲</i><i class="r">▶</i><i class="d">▼</i><i class="l">◀</i></div><button class="bl-bomb nohold" id="blBomb">💣<small>放炸弹</small></button></div>` : ''}`,
@@ -5194,8 +5195,8 @@
     { const ns = [...ft.gone].filter(id => id[0] === 's').length; ctx.font = '15px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(G.mode === 'star' || G.mode === 'endless' ? `⭐ × ${ns}` : '⭐'.repeat(ns) + '☆'.repeat(Math.max(0, 3 - ns)), 10, 52); ctx.font = '800 14px sans-serif'; }
     if (G.hell) { ctx.textAlign = 'right'; ctx.font = '900 14px sans-serif'; ctx.fillStyle = '#ff5a4a'; ctx.strokeText('😈 地狱', W - 10, 40); ctx.fillText('😈 地狱', W - 10, 40); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '800 14px sans-serif'; }
     if (G.mode !== 'vs') { const lv = ft.rings[Math.max(0, mk)].lives; ctx.font = '16px sans-serif'; ctx.fillText('❤️'.repeat(Math.max(0, lv)) + '🖤'.repeat(Math.max(0, (G.hell ? FT_HELL_LIVES : FT_LIVES) - lv)), 10, 30); }
-    const bw = Math.min(160, W * 0.4); if (G.mode !== 'endless') ft.rings.forEach((r, k) => { const p = clamp(-r.y / c.L, 0, 1), yy = 12 + k * 12; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W - bw - 10, yy, bw, 8); ctx.fillStyle = G.mode === 'vs' ? TEAMCOL[k] : '#ff8a3c'; ctx.fillRect(W - bw - 10, yy, bw * p, 8); if (k === mk) { ctx.strokeStyle = '#f6e2a8'; ctx.lineWidth = 1.5; ctx.strokeRect(W - bw - 10, yy, bw, 8); } });
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.lineWidth = 6; const n = Math.max(1, Math.ceil(-el)); ctx.strokeText(n, W / 2, H * 0.35); ctx.fillText(n, W / 2, H * 0.35);
+    const bw = Math.min(160, W * 0.4); if (G.mode !== 'endless') ft.rings.forEach((r, k) => { const p = clamp(-r.y / c.L, 0, 1), yy = 12 + k * 12; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W - bw - 10, yy, bw, 8); ctx.fillStyle = G.mode === 'vs' ? TEAMCOL[k] : '#ff8a3c'; ctx.fillRect(W - bw - 10, yy, bw * p, 8); if (k === mk) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.5; ctx.strokeRect(W - bw - 10, yy, bw, 8); } });
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.lineWidth = 6; const n = Math.max(1, Math.ceil(-el)); ctx.strokeText(n, W / 2, H * 0.35); ctx.fillText(n, W / 2, H * 0.35);
       const tips = ['按住 💨 = 放屁，泳圈往反方向走', '◀ ▶ / 摇杆：整个圈随便走，背对要去的方向才放', G.mode === 'star' ? `⭐ ${FT_STAR_T} 秒内拿最多星星！` : G.mode === 'endless' ? '♾️ 没有终点，越后面越难，看能漂多远' : '碰到岸边 💣🐊🦈⚡ 会死！急流要一起放'], ty0 = H * 0.35 + 62; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(W / 2 - 160, ty0 - 16, 320, tips.length * 22 + 12, 12); ctx.fill(); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; tips.forEach((tp, i) => ctx.fillText(tp, W / 2, ty0 + i * 22)); }
     // 噗！字
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (const p of ft.pops) { p.t += 1 / 60; if (p.t < 0) continue; const life = p.big ? 1.8 : 1; ctx.globalAlpha = Math.max(0, Math.min(1, (life - p.t) * 2)); ctx.font = `900 ${Math.round((p.big ? 22 : 18) + Math.min(p.t, 0.4) * 12)}px sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#2b3d10'; ctx.strokeText(p.w, X(p.x), Y(p.y) - p.t * 30); ctx.fillStyle = p.big ? '#fff' : '#d8f56a'; ctx.fillText(p.w, X(p.x), Y(p.y) - p.t * 30); } ctx.globalAlpha = 1; ft.pops = ft.pops.filter(p => p.t < (p.big ? 1.8 : 1));
@@ -6432,7 +6433,7 @@
     ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(X(0), Y(0), Rr * sc, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     for (const id of G.ids) { const c = su.cars[id]; if (!c || c.out) continue; const x = X(c.x), y = Y(c.y), r = SU.CAR * sc; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.35, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = id === me.id ? 4 : 2; ctx.strokeStyle = id === me.id ? '#fff' : 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.fillStyle = '#111'; ctx.font = `900 ${Math.round(r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(id === me.id ? '我' : pname(id).slice(0, 1), x, y + 1); }
     ctx.fillStyle = '#fff'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`还剩 ${G.ids.filter(id => su.cars[id] && !su.cars[id].out).length} 台`, 10, 10);
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#f6e2a8'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
     if (su.dcd > 0) { const b = $('#suDash'); if (b) b.style.setProperty('--p', (1 - su.dcd / SU.DCD).toFixed(2)); }
   }
   GAMES.sumo = {
@@ -6506,7 +6507,7 @@
     const rx = ox + cs * 10 + 10; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '800 14px sans-serif'; ctx.fillText(`${tt.lines} 行`, rx, oy + 18); ctx.font = '700 11px sans-serif'; ctx.fillText(`送出 ${tt.sent}`, rx, oy + 38);
     if (tt.garb) { ctx.fillStyle = '#e74c3c'; ctx.fillRect(rx, oy + cs * 20 - tt.garb * cs, 8, tt.garb * cs); ctx.fillText(`+${tt.garb}`, rx + 12, oy + cs * 20 - 4); }
     if (tt.dead) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(ox, oy, cs * 10, cs * 20); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '900 22px sans-serif'; ctx.fillText('💀 爆了', ox + cs * 5, oy + cs * 10); }
-    if (el < 0) { ctx.fillStyle = '#f6e2a8'; ctx.textAlign = 'center'; ctx.font = '900 70px sans-serif'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
+    if (el < 0) { ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center'; ctx.font = '900 70px sans-serif'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
   }
   GAMES.tetris = {
     icon: '🧱', name: '方块大战', sub: '消行塞垃圾给别人，最后活着的赢', how: '每人自己玩俄罗斯方块。一次消 2 行以上，会把垃圾行塞去别人那边（消 4 行塞 4 行！）。方块堆到顶就爆，最后一个还活着的赢。按钮：◀ ▶ 移动，⟳ 转，▼ 慢慢下，⤓ 直接掉。', tags: ['动作'], color: '#6c5ce7', min: 1, max: 12, chips: false, full: true, fresh: true,
@@ -6652,7 +6653,7 @@
     // 上面：距离 + 排名
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.font = '900 22px sans-serif'; ctx.fillText(`${Math.floor(m.z)} m`, 12, 10); ctx.font = '700 12px sans-serif'; ctx.fillStyle = '#9ff'; ctx.fillText(`速度 ${Math.round(m.v * 3.6)} km/h`, 12, 36);
     const list = [[me.id, m.z, m.dead], ...Object.entries(sl.others).map(([id, o]) => [id, o.z, o.d])].filter(([id]) => G.ids.includes(id)).sort((a, b) => b[1] - a[1]);
-    ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10, 10 + i * 16); });
+    ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10, 10 + i * 16); });
     if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#3dff8f'; ctx.fillText(Math.ceil(-el), W / 2, H * 0.5); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('按住左边 / 右边闪开红色方块和洞', W / 2, H * 0.5 + 60); }
     if (m.dead) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H * 0.4, W, 70); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.fillText(`${m.dead === 'block' ? '💥 撞到了' : '🕳️ 掉下去了'}　${Math.floor(m.z)} m`, W / 2, H * 0.4 + 26); ctx.font = '700 13px sans-serif'; ctx.fillText('等其他人滚完…', W / 2, H * 0.4 + 52); }
   }
@@ -7198,12 +7199,12 @@
     for (const p of az.pops) { p.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (0.9 - p.t) * 3)); azT(ctx, p.w, p.x, p.y - p.t * 46, `900 ${p.big ? 26 : 17}px sans-serif`, p.col); } ctx.globalAlpha = 1; az.pops = az.pops.filter(p => p.t < 0.9);
     // 上面：分数、时间、大家的分数
     const fmt = spec.fmt || (v => String(v));
-    if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#f6e2a8', 'left');
+    if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#ffe08a', 'left');
     if (spec.dur) { const l = Math.max(0, Math.ceil(spec.dur - tt)); azT(ctx, `⏱ ${l}`, VW / 2, 22, '800 16px sans-serif', l <= 5 ? '#ff6b5a' : '#fff'); }
     if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
-    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#f6e2a8' : '#e6e6e6', 'right'));
-    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px serif', '#f6e2a8'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
-    else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px serif', '#f6e2a8'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
+    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
+    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
+    else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px sans-serif', '#ffe08a'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
     ctx.restore();
   }
   function azDef(key, spec) {
@@ -7384,7 +7385,7 @@
       ctx.fillStyle = i % 2 ? '#c8644a' : '#d06e52'; ctx.fillRect(x, 100, lw, 388); if (mine) { ctx.fillStyle = 'rgba(246,226,168,.22)'; ctx.fillRect(x, 100, lw, 388); }
       ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x, 100, lw, 388);
       azE(ctx, m >= 100 ? '🏁' : mine ? e : '🏃', x + lw / 2, 470 - clamp(m, 0, 100) * 3.5, Math.min(34, lw * 0.8), 0, false);
-      azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#f6e2a8' : '#fff'); });
+      azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#ffe08a' : '#fff'); });
     for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#111' : '#fff'; ctx.fillRect(x0 + (i * lw * n) / 12, 106, (lw * n) / 12 + 1, 8); }
   }
 
@@ -7423,7 +7424,7 @@
     draw(ctx, s, env) {
       ctx.fillStyle = '#2f7d3a'; ctx.fillRect(0, 0, 360, 560); azTrack(ctx, env, s.m, s.trip ? '😵' : '🏃');
       const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
-      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#f6e2a8' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
+      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#ffe08a' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
       azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
     },
   });
@@ -7450,7 +7451,7 @@
       const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
       azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
       ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#f6e2a8' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
+      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#ffe08a' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
     },
   });
 
@@ -7479,7 +7480,7 @@
       env.board.forEach((b, i) => { if (b.id === me.id || !b.p) return; const x = 60 + (b.p - 1) * 120 + ((i % 3) - 1) * 26; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x, 520, 13, 0, 7); ctx.fillStyle = pcolor(b.id); ctx.fill(); azT(ctx, pname(b.id).slice(0, 1), x, 521, '800 12px sans-serif', '#111', 'center', null); ctx.globalAlpha = 1; });
       ctx.globalAlpha = s.inv && Math.floor(env.now / 90) % 2 ? 0.4 : 1; azE(ctx, s.down ? '😵' : '🧙', 60 + s.lane * 120, 450, 54); ctx.globalAlpha = 1;
       azT(ctx, s.down ? `躺 ${s.down.toFixed(1)} 秒` : '❤️'.repeat(s.hp) + '🖤'.repeat(3 - s.hp), 60 + s.lane * 120, 404, '14px sans-serif');
-      azT(ctx, `你打了 ${s.score}`, 12, 24, '900 18px sans-serif', '#f6e2a8', 'left');
+      azT(ctx, `你打了 ${s.score}`, 12, 24, '900 18px sans-serif', '#ffe08a', 'left');
     },
     noScore: true,
   });
@@ -9169,6 +9170,7 @@
       lobT = nt;
       if (keep) { KEEP.forEach((q, i) => { const e = $(q); if (e && pos[i]) { e.scrollLeft = pos[i][0]; e.scrollTop = pos[i][1]; } }); if (window.scrollY !== sy) window.scrollTo(0, sy); } else window.scrollTo(0, 0);
       $$('.sq:not(.open)').forEach(mountSqueeze);
+      if (inGame) hudEnd(V); // 🏆 结算画面加领奖台（hud.js）
     }
     if (!ui.gs) ui.gsAnim = null;
     if (doOv) { // 刚才已经开着的那张：不再播滑上来、滑到哪里照旧
