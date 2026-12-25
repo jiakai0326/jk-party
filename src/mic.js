@@ -556,7 +556,7 @@
   }
   function micUnlock() { // 手指碰画面的时候叫：Web Audio 开起来 + 准备几个「按过」的 <audio>（iPhone 之后才肯自己放）
     let c = micCtx(); if (!c) return;
-    if (!micCtxOk()) { if (MR.badAt && Date.now() - MR.badAt > 1200) { micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
+    if (!micCtxOk()) { if (MR.frozen || (MR.badAt && Date.now() - MR.badAt > 1200)) { /* 已经量到时间不动：第一下就换，不用他再点一次 */ micCtxRebuild(); c = MR.ctx; } else if (!MR.badAt) MR.badAt = Date.now(); } else MR.badAt = 0; // 点了还是叫不醒：换新的
     if (!c) return;
     if (c.state !== 'running') { try { c.resume().then(micAfter, () => {}); } catch {} try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {} }
     // iPhone 手指按下去（pointerdown）那一刻不算数，play() 会被拒：放开的时候（touchend / click）要再按一次，不然这几个都是「没按过」的
