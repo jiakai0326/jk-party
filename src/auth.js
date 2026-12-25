@@ -165,7 +165,9 @@
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
   function auBoot(go) {
     if (!auOn()) return go(); const had = auWear();
-    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); } return go(); } // 登入着：马上进去，后面慢慢对资料。没登入：先看大厅，要进房间才问
+    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
+      if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
+      const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
     const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
     au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
     auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
@@ -193,8 +195,8 @@
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
-    async logout() { // 画面马上回大厅；没网络也要登得出
-      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); home();
+    async logout() { // 画面马上回登入页；没网络也要登得出
+      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };

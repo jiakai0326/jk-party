@@ -7,6 +7,11 @@ const { boot, client, sleep, done } = require('./lib');
   let r = await st(a, ''); say('没有链接：关着', !r.on && !r.ch, r);
   r = await st(a, '?try=1'); say('?try=1：登入和挑战都开', r.on === true && r.ch === true && !r.gg, r);
   r = await st(a, ''); say('再打开：还是开着', r.on === true && r.ch === true, r);
+  // 没登入：一打开就是登入页（2026-12-25 Jia Kai：「如果我没有登入就叫我登入」），按返回才先看大厅
+  const scr = c => c.ev(() => ({ e: !!document.querySelector('#auE'), lob: !!document.querySelector('[data-nav=new]'), t: document.body.innerText.slice(0, 80) }));
+  let q = await scr(a); say('没登入：一打开就是登入页', q.e && !q.lob, q);
+  await st(a, '?room=QWER'); q = await scr(a); say('没登入点朋友的房间链接：叫登入，讲清楚是哪间房', q.e && /QWER/.test(q.t), q);
+  await st(a, ''); await a.click('#auBk', 500); q = await scr(a); say('按返回：可以先看大厅', !q.e && q.lob, q);
   await a.click('[data-nav=new]', 500); await a.ev(() => { const e = document.querySelector('#shMake, .sh-new .gl-btn') || [...document.querySelectorAll('button')].find(e => e.textContent.trim() === '开房间' && !e.dataset.nav); e.click(); }); await sleep(700);
   say('没登入开房间：先叫登入', !!(await a.page.$('#auE')) && !(await a.page.$('.lobby')), await a.ev(() => document.body.innerText.slice(0, 120)));
   r = await st(b, ''); say('朋友的手机：关着', !r.on && !r.ch, r);
