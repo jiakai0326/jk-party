@@ -1,7 +1,14 @@
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path');
 let browser, srv, base; const errs = [];
 exports.sleep = ms => new Promise(r => setTimeout(r, ms));
-exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch({ args: o.args || (process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : []) }); return srv; }; // GPU=1：用真的显卡画（几个测试一起跑时，CPU 画图会互相抢到没得跑） // o.args：例如假镜头 / 假麦克风
+// GPU=1：用真的显卡画（几个测试一起跑时，CPU 画图会互相抢到没得跑） // o.args：例如假镜头 / 假麦克风
+// JK_BROKER（test/run_all.js 的 lane 给的）：不自己开浏览器，跟 lane 要一个开着的（同样的 args），每个测试还是自己全新的 context。没有 JK_BROKER 就跟以前一样自己开。
+const launchArgs = o => o.args || (process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : []);
+async function getBrowser(args) {
+  if (process.env.JK_BROKER) { try { const r = await fetch(process.env.JK_BROKER, { method: 'POST', body: JSON.stringify({ args }) }), j = await r.json(); if (j.ws) return await chromium.connect(j.ws); console.error('lib: broker gave no browser, launching own: ' + (j.err || '')); } catch (e) { console.error('lib: broker failed, launching own: ' + e.message); } }
+  return chromium.launch({ args });
+}
+exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await getBrowser(launchArgs(o)); return srv; };
 exports.client = async (name, o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1, permissions: o.perm || [] }), page = await ctx.newPage();
   await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.request().url().includes('/three@') ? r.fulfill({ path: path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.min.js'), contentType: 'text/javascript' }) : o.peer && r.request().url().includes('peerjs') ? r.continue() : r.abort()); // o.peer：用真的 PeerJS（要上网）测手机直连
