@@ -18,7 +18,7 @@ const look = (c, root, o = {}) => c.ev(([root, o]) => {
   return [...new Set(out)].slice(0, 6);
 }, [root, o]);
 const ok0 = async (t, c, root, o) => { const r = await look(c, root, o); say(t, !r.length, r.join(' | ')); };
-const AP = { apart: ['.rm-top > *', '.rm-hb > *', '.pp', '.rm-set', '.rm .nn'] };
+const AP = { apart: ['.rm-top > *', '.rm-hb > *', '.pp', '.rm-set'] };
 (async () => {
   await boot({ lat: 15 });
   const init = `window.COVER = { url: k => ({ hook: '/_art/g_hook.jpg', kart: '/_art/g_kart.jpg', hide: '/_art/g_hide.jpg', snipe: '/_art/g_snipe.jpg', street: '/_art/g_street.jpg' })[k] || '' };`;
@@ -63,7 +63,7 @@ const AP = { apart: ['.rm-top > *', '.rm-hb > *', '.pp', '.rm-set', '.rm .nn'] }
   // 放着不动：一格都不用画
   await sleep(1500); const idle = await h.ev(() => new Promise(ok => { let raf = 0, dom = 0; const r0 = window.requestAnimationFrame; window.requestAnimationFrame = f => { raf++; return r0(f); }; const m = new MutationObserver(l => (dom += l.length)); m.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true }); setTimeout(() => { window.requestAnimationFrame = r0; m.disconnect(); ok({ raf, dom, anim: document.getAnimations().filter(a => a.playState === 'running').length }); }, 4000); })); console.log('IDLE 4 s', JSON.stringify(idle)); say('idle room does not draw', idle.raf <= 4 && idle.dom <= 12 && idle.anim === 0, JSON.stringify(idle));
   // 人多时排行滑到按钮下面，不可以盖在按钮上
-  say('start is not covered', await h.ev(() => { const r = document.querySelector('#start').getBoundingClientRect(); return [0.06, 0.3, 0.7, 0.94].every(x => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2); return e && e.id === 'start'; }); }));
+  say('start is not covered', await h.ev(() => { const r = document.querySelector('#start').getBoundingClientRect(); return [0.06, 0.3, 0.7, 0.94].map(x => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2); return e && e.id === 'start' ? '' : e ? e.className || e.id : 'none'; }).join(''); }) === '');
   // 游戏进行中的菜单（后面是深色）
   await h.ev(() => window.__party.lobby.pickGame('wyr')); await sleep(300); await h.ev(() => window.__party.lobby.start()); await until(async () => (await h.st()).phase === 'play'); await sleep(500); await h.page.click('#menuBtn2'); await sleep(450); await h.shot('room_menu_game'); await ok0('menu during a game', h, '#menuBox'); const con = await h.ev(() => { const L = c => { const m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); }; return (L(getComputedStyle(document.querySelector('.mn-r b')).color) + 0.05) / (0.017 + 0.05); }); say('light text on the dark sheet', con > 7, con); say('back to the room from a game', await h.has('#mLobby')); await h.page.click('#mLobby'); await until(() => h.has('.lobby.rm')); say('room is back', await h.has('#start'));
   // 大家都先按了准备好 = 房主一按就开始

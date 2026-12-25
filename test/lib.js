@@ -2,10 +2,6 @@ const { chromium } = require('playwright'), start = require('./srv'), path = req
 let browser, srv, base; const errs = [];
 exports.sleep = ms => new Promise(r => setTimeout(r, ms));
 exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch({ args: o.args || (process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : []) }); return srv; }; // GPU=1：用真的显卡画（几个测试一起跑时，CPU 画图会互相抢到没得跑） // o.args：例如假镜头 / 假麦克风
-// 房间和「换游戏」是两页（2026-12-25）：要按游戏 / 搜索 / 分类就先开那一页，要按房间的东西就先回房间。测试照旧写 click('[data-game=x]')
-const PICK = /#allTiles|\[data-game|\.gt\b|#gSearch|#gClear|\[data-cat|#cupOpen|#spin\b/, ROOM = /#invite|#bot\b|#sbInfo|#menuBtn\b|#micBtn|#emoBtn|\[data-pp|\[data-kick|^#start\b|\[data-opt|\[data-match|\[data-chips/;
-exports.pick = (page, on) => (page.page || page).evaluate(on => { const P = window.__party, S = P && P.state(); if (!S || S.phase !== 'lobby' || !document.querySelector('.lobby')) return; const u = P.ui(); if (!!u.pk === on || (!on && (u.gs || u.ae))) return; u.pk = on; if (on) u.gs = null; P.x('render')(true); }, on !== false);
-exports.autoPick = page => { for (const k of ['click', 'fill']) { const f = page[k].bind(page); page[k] = async (s, ...a) => { if (typeof s === 'string') { if (PICK.test(s)) await exports.pick(page, true); else if (ROOM.test(s)) await exports.pick(page, false); } return f(s, ...a); }; } };
 exports.client = async (name, o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1, permissions: o.perm || [] }), page = await ctx.newPage();
   await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.request().url().includes('/three@') ? r.fulfill({ path: path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.min.js'), contentType: 'text/javascript' }) : o.peer && r.request().url().includes('peerjs') ? r.continue() : r.abort()); // o.peer：用真的 PeerJS（要上网）测手机直连
@@ -24,3 +20,7 @@ exports.client = async (name, o = {}) => {
   return c;
 };
 exports.done = async cs => { await exports.sleep(200); await browser.close(); srv.close(); return errs; };
+// 房间和「换游戏」是两页（2026-12-25）：要按游戏 / 搜索 / 分类就先开那一页，要按房间的东西就先回房间。测试照旧写 click('[data-game=x]')
+const PICK = /#allTiles|\[data-game|\.gt\b|#gSearch|#gClear|\[data-cat|#cupOpen|#spin\b/, ROOM = /#invite|#bot\b|#sbInfo|#menuBtn\b|#micBtn|#emoBtn|\[data-pp|\[data-kick|^#start\b|\[data-opt|\[data-match|\[data-chips/;
+exports.pick = (page, on) => (page.page || page).evaluate(on => { const P = window.__party, S = P && P.state(); if (!S || S.phase !== 'lobby' || !document.querySelector('.lobby')) return; const u = P.ui(); if (!!u.pk === on || (!on && (u.gs || u.ae))) return; u.pk = on; if (on) u.gs = null; P.x('render')(true); }, on !== false);
+exports.autoPick = page => { for (const k of ['click', 'fill']) { const f = page[k].bind(page); page[k] = async (s, ...a) => { if (typeof s === 'string') { if (PICK.test(s)) await exports.pick(page, true); else if (ROOM.test(s)) await exports.pick(page, false); } return f(s, ...a); }; } };
