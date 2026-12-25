@@ -13,4 +13,4 @@ async function login(page, name) {
 }
 const wrap = ctx => { const np = ctx.newPage.bind(ctx); ctx.newPage = async () => { const page = await np(), fill = page.fill.bind(page); await page.addInitScript(SW); page.fill = (s, v, ...a) => (s === '#nm' ? login(page, v) : fill(s, v, ...a)); return page; }; return ctx; };
 pw.chromium.launch = async o => { const b = await real(o), nc = b.newContext.bind(b); b.newContext = async c => wrap(await nc(c)); return b; };
-console.log('both switches on: t_' + which); require(path.join(__dirname, 't_' + which + '.js'));
+global.AUTH_ON = true; console.log('both switches on: t_' + which); require(path.join(__dirname, 't_' + which + '.js'));
