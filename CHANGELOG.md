@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.0 — 2026-12-25 11:27
+- 绑在一起换新画面，用自己的人物，也变轻了
+- Previous README: `docs/archive/README_2026-12-25_1127.md`
+
 ## v0.52.0 — 2026-12-25 10:33
 - 修好今晚排行的问号
 - Previous README: `docs/archive/README_2026-12-25_1033.md`
