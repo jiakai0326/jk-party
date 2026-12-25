@@ -7,6 +7,6 @@ const { boot, client, sleep, done } = require('./lib');
   console.log('games', keys.length); const bad = [];
   for (const k of keys) { await h.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await h.ev(() => window.__party.lobby.start()); await sleep(1300);
     const s = await a.st(), ok = s.phase === 'play' && s.game === k, dom = await a.ev(() => document.querySelector('#app').innerText.length); if (!ok || dom < 5) bad.push(k + ':' + s.phase + ':' + dom);
-    await h.ev(() => window.__party.lobby.toLobby()); await sleep(450); const s2 = await b.st(); if (s2.phase !== 'lobby') bad.push(k + ':noback'); }
+    await h.ev(() => window.__party.lobby.toLobby()); const t0 = Date.now(); let s2; do { await sleep(150); s2 = await b.st(); } while (s2.phase !== 'lobby' && Date.now() - t0 < 6000); await sleep(300); /* 没有显卡的机器，3D 游戏收起来可以超过半秒：等到回来，最多 6 秒 */ const w = Date.now() - t0; if (w > 1500) console.log('slow back', k, w); if (s2.phase !== 'lobby') bad.push(k + ':noback'); }
   console.log('BAD', JSON.stringify(bad)); console.log('ERRORS', JSON.stringify(await done([h, a, b])).slice(0, 3000));
 })();
