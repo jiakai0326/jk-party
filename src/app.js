@@ -6783,9 +6783,8 @@
     br.cam = br.cam || { sc, cx, cy }; br.cam.sc += (sc - br.cam.sc) * 0.08; br.cam.cx += (cx - br.cam.cx) * 0.08; br.cam.cy += (cy - br.cam.cy) * 0.08;
     const shk = br.shk > 0 ? br.shk * 60 : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;
     const S2 = br.cam.sc, X = x => W / 2 + (x - br.cam.cx) * S2 + shx, Y = y => H / 2 + (y - br.cam.cy) * S2 + shy;
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1b1036'); sky.addColorStop(0.6, '#e2725b'); sky.addColorStop(1, '#2a1a2e'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    // 远处的楼
-    ctx.fillStyle = 'rgba(30,20,50,.75)'; for (let i = 0; i < 24; i++) { const bx = -400 + i * 110, bh = 260 + ((i * 97) % 300); ctx.fillRect(W / 2 + (bx - br.cam.cx) * S2 * 0.5, H / 2 + (900 - bh - br.cam.cy) * S2 * 0.5, 90 * S2 * 0.5, bh * S2); }
+    // 城市夜景（画一次存成图，跟着镜头慢慢移）
+    { const bg = lk5City(W, H), ox = Math.max(0, Math.min(1, br.cam.cx / BR.W)) * (bg.width - W); ctx.drawImage(bg, -ox, 0); }
     // 天台
     for (const [x, w, top, big] of BR_PLAT) { if (big) { ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(x), Y(top), w * S2, (1300 - top) * S2); ctx.fillStyle = '#ffd166'; for (let wx = x + 20; wx < x + w - 20; wx += 46) for (let wy = top + 40; wy < 1200; wy += 60) if (((wx * 7 + wy * 3) | 0) % 5) ctx.fillRect(X(wx), Y(wy), 18 * S2, 24 * S2); ctx.fillStyle = '#8d99ae'; ctx.fillRect(X(x) - 4, Y(top) - 6 * S2, w * S2 + 8, 10 * S2); } else { ctx.fillStyle = '#6c757d'; ctx.fillRect(X(x), Y(top), w * S2, 14 * S2); ctx.fillStyle = '#495057'; ctx.fillRect(X(x + 10), Y(top + 14), 6 * S2, 120 * S2); ctx.fillRect(X(x + w - 16), Y(top + 14), 6 * S2, 120 * S2); } }
     // 箱子
@@ -6797,10 +6796,7 @@
       const prot = id === me.id ? p.inv > 0 : role === 'host' && br.bots[id] ? br.bots[id].inv > 0 : !!p.i; // 只有「刚复活 / 无敌」才闪，平时是实心的
       ctx.globalAlpha = prot ? 0.72 + 0.28 * Math.sin(performance.now() / 60) : 1;
       if (prot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 38 * s, 40 * s, 0, 7); ctx.stroke(); }
-      ctx.fillStyle = p.hitT > 0 ? '#fff' : pcolor(id); ctx.beginPath(); ctx.roundRect(x - 13 * s, y - 50 * s, 26 * s, 34 * s, 10 * s); ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y - 60 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x + f * 4 * s - 2 * s, y - 63 * s, 4 * s, 4 * s);
-      ctx.strokeStyle = pcolor(id); ctx.lineWidth = 6 * s; ctx.lineCap = 'round'; ctx.beginPath(); const run = Math.sin(performance.now() / 70) * (p.air ? 0 : 1); ctx.moveTo(x - 6 * s, y - 18 * s); ctx.lineTo(x - 6 * s - run * 6 * s, y); ctx.moveTo(x + 6 * s, y - 18 * s); ctx.lineTo(x + 6 * s + run * 6 * s, y); ctx.stroke();
-      const punching = p.punch > 0 || p.p; ctx.beginPath(); ctx.moveTo(x, y - 40 * s); ctx.lineTo(x + f * (punching ? 46 : 16) * s, y - (punching ? 40 : 28) * s); ctx.stroke(); if (punching) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 7 * s, 0, 7); ctx.fill(); }
+      lk5BrMan(ctx, id, p, x, y, s, p.punch > 0 || p.p);
       if (p.gun > 0 || p.g > 0) { ctx.font = `${Math.round(18 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🔫', x + f * 22 * s, y - 34 * s); }
       ctx.globalAlpha = 1; const dmg = Math.round(p.dmg != null ? p.dmg : p.d || 0); ctx.font = `800 ${Math.max(10, Math.round(13 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tag = `${id === me.id ? '我' : pname(id).slice(0, 5)} ${dmg}%`; ctx.strokeText(tag, x, y - 76 * s); ctx.fillStyle = dmg > 100 ? '#ff6b6b' : dmg > 50 ? '#ffd166' : '#fff'; ctx.fillText(tag, x, y - 76 * s); ctx.textBaseline = 'middle'; }
     for (const e of br.fx) { e.t += 0.03; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); if (e.big) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(e.x), Y(e.y), (14 + e.t * 110) * S2, 0, 7); ctx.stroke(); } ctx.font = `900 ${Math.round((e.big ? 44 : 26) * S2)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('💥', X(e.x), Y(e.y)); } ctx.globalAlpha = 1; br.fx = br.fx.filter(e => e.t < 0.5);
@@ -6934,19 +6930,14 @@
     const b = kb.ball, bx = role === 'host' || !b.h ? b.x : b.dx || b.x, by = role === 'host' || !b.h ? b.y : b.dy || b.y;
     const viewW = Math.min(KB.W, Math.max(W > H ? 900 : 620, W * 1.1)), sc = Math.min(W / viewW, H / 560); kb.camX = kb.camX == null ? bx : kb.camX + (clamp(bx, viewW / 2, KB.W - viewW / 2) - kb.camX) * 0.08;
     const X = x => W / 2 + (x - kb.camX) * sc, Y = y => H * (W > H ? 0.92 : 0.86) - (KB.FLOOR - y) * sc;
-    ctx.fillStyle = '#1d1a2f'; ctx.fillRect(0, 0, W, H); // 观众席
-    for (let i = 0; i < 60; i++) { ctx.fillStyle = `hsl(${(i * 47) % 360},40%,${30 + (i % 3) * 8}%)`; ctx.beginPath(); ctx.arc(X(i * 26 - 80), Y(220 + (i % 2) * 30), 9 * sc, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#c98b4b'; ctx.fillRect(0, Y(KB.FLOOR), W, H); ctx.fillStyle = '#b5773a'; for (let x = 0; x < KB.W; x += 60) ctx.fillRect(X(x), Y(KB.FLOOR), 2, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(700), Y(KB.FLOOR)); ctx.lineTo(X(700), Y(KB.FLOOR) + 30); ctx.stroke(); for (const hx of KB.HOOP) { const d = hx < 700 ? 1 : -1; ctx.beginPath(); ctx.moveTo(X(hx + d * KB.THREE), Y(KB.FLOOR) + 2); ctx.lineTo(X(hx + d * KB.THREE), Y(KB.FLOOR) + 22); ctx.stroke(); }
+    { const yf = Y(KB.FLOOR), bg = lk5Arena(W, H, sc, yf, KB); ctx.drawImage(bg, X(-400), 0, bg.width / bg.q, bg.height / bg.q); } // 球馆（画一次存成图）
     // 篮框
     for (const [i, hx] of KB.HOOP.entries()) { const d = hx < 700 ? 1 : -1, bd = hx - d * 14; ctx.fillStyle = '#ddd'; ctx.fillRect(X(bd - d * 60), Y(KB.FLOOR), 8 * sc, -(KB.FLOOR - KB.RIMY + 90) * sc); ctx.fillStyle = '#fff'; ctx.fillRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc); ctx.strokeStyle = i ? '#ff6b6b' : '#4dabf7'; ctx.lineWidth = 3; ctx.strokeRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc);
       ctx.strokeStyle = '#ff6a00'; ctx.lineWidth = 5 * sc; ctx.beginPath(); ctx.moveTo(X(hx - KB.RIMR), Y(KB.RIMY)); ctx.lineTo(X(hx + KB.RIMR), Y(KB.RIMY)); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(X(hx + k * 11), Y(KB.RIMY)); ctx.lineTo(X(hx + k * 6), Y(KB.RIMY + 46)); ctx.stroke(); } }
     // 人（大头）
     for (const id of G.ids) { const p = kbP(id); if (!p) continue; const x = X(p.x), y = Y(p.y), s = sc, f = p.face || 1, col = kbTeam(G, id) ? '#1971c2' : '#e03131';
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, Y(KB.FLOOR), 22 * s, 6 * s, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 7 * s; ctx.lineCap = 'round'; const run = p.air ? 0 : Math.sin(performance.now() / 80) * Math.min(1, Math.abs(p.vx || 0) / 100 + (isBot(id) || id === me.id ? 0 : 0.5)); ctx.beginPath(); ctx.moveTo(x - 7 * s, y - 34 * s); ctx.lineTo(x - 7 * s - run * 8 * s, y); ctx.moveTo(x + 7 * s, y - 34 * s); ctx.lineTo(x + 7 * s + run * 8 * s, y); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - 16 * s, y - 72 * s, 32 * s, 40 * s, 8 * s); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(14 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(G.ids.indexOf(id) + 1), x, y - 52 * s);
-      ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(x, y - 98 * s, 28 * s, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y - 112 * s, 24 * s, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x + f * 10 * s, y - 98 * s, 3.5 * s, 0, 7); ctx.fill(); ctx.fillRect(x + f * 4 * s - 4 * s, y - 84 * s, 10 * s, 2.5 * s);
+      lk5KbMan(ctx, id, p, x, y, s, kbTeam(G, id), kb.ball.h === id, id === me.id && kb.charge != null); ctx.textAlign = 'center';
       ctx.font = `800 ${Math.max(10, Math.round(12 * s))}px sans-serif`; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const nm = id === me.id ? '我' : pname(id).slice(0, 5); ctx.strokeText(nm, x, y - 132 * s); ctx.fillStyle = id === me.id ? '#ffd43b' : '#fff'; ctx.fillText(nm, x, y - 132 * s); ctx.textBaseline = 'middle';
       if (id === me.id && kb.charge != null) { const pw = kbPower(kb.charge); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x + 32 * s, y - 120 * s, 10 * s, 70 * s); ctx.fillStyle = 'rgba(80,220,120,.6)'; ctx.fillRect(x + 32 * s, y - 120 * s + 70 * s * (1 - 0.9), 10 * s, 70 * s * 0.16); ctx.fillStyle = Math.abs(pw - 0.82) < 0.08 ? '#51cf66' : '#ffd43b'; ctx.fillRect(x + 32 * s, y - 50 * s - 70 * s * pw, 10 * s, 4 * s); } }
     // 球
@@ -6954,7 +6945,7 @@
     // 比分
     const left = Math.max(0, Math.ceil(KB.TIME - Math.max(0, el))); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 100, 6, 200, 40); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 22px sans-serif'; ctx.fillStyle = '#ff6b6b'; ctx.fillText(G.score[0], W / 2 - 60, 26); ctx.fillStyle = '#4dabf7'; ctx.fillText(G.score[1], W / 2 + 60, 26); ctx.fillStyle = '#fff'; ctx.font = '700 13px sans-serif'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}　先到 ${KB.WIN}`, W / 2, 26);
     ctx.font = '700 11px sans-serif'; ctx.fillText(`你是${kbTeam(G, me.id) ? '🔵 蓝队（往左投）' : '🔴 红队（往右投）'}`, W / 2, 56);
-    for (const e of kb.fx) { e.t += 0.016; ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); ctx.font = '900 30px sans-serif'; ctx.fillStyle = e.c; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.strokeText(e.txt, W / 2, H * 0.3 - e.t * 30); ctx.fillText(e.txt, W / 2, H * 0.3 - e.t * 30); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
+    for (const e of kb.fx) { e.t += 0.016; ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); if (e.t < 0.35) { ctx.fillStyle = e.c; ctx.globalAlpha *= 0.25 * (1 - e.t / 0.35); ctx.fillRect(0, H * 0.3 - 34, W, 52); ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); } ctx.font = `900 ${Math.round(30 * (1 + Math.max(0, 0.25 - e.t) * 2.4))}px sans-serif`; ctx.fillStyle = e.c; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.strokeText(e.txt, W / 2, H * 0.3 - e.t * 30); ctx.fillText(e.txt, W / 2, H * 0.3 - e.t * 30); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
     if (el < 0) { ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
   }
   GAMES.bball = {
@@ -7355,10 +7346,10 @@
         if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
     },
     draw(ctx, s, env) {
-      ctx.fillStyle = '#87c9f0'; ctx.fillRect(0, 0, 360, 110); const g = ctx.createLinearGradient(0, 110, 0, 560); g.addColorStop(0, '#7a4f2a'); g.addColorStop(1, '#3a2412'); ctx.fillStyle = g; ctx.fillRect(0, 110, 360, 450); ctx.fillStyle = '#5c9a3c'; ctx.fillRect(0, 104, 360, 10);
-      for (const i of s.items) { if (i.e === '🟡') { ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(i.x - i.r * 0.3, i.y - i.r * 0.3, i.r * 0.3, 0, 7); ctx.fill(); } else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
-      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
-      azE(ctx, '🪝', hx, hy + 6, 26, -s.ang); azE(ctx, '👷', 180, 78, 44);
+      ctx.drawImage(lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
+      for (const i of s.items) { if (i.e === '🟡') lk5Gold(ctx, i.x, i.y, i.r, env.t); else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
+      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
+      lk5Claw(ctx, hx, hy, s.ang, !!s.got); lk5Miner(ctx, s, env.t);
     },
   });
 
