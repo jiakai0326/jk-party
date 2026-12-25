@@ -308,7 +308,7 @@
     for (const [x, z] of HID_KL.palms) { c.fillStyle = 'rgba(30,22,74,.3)'; for (let i = 0; i < 8; i++) { const a = i * 0.785 + x; c.save(); c.translate(U(x + 0.7), V(z + 0.5)); c.rotate(a); c.beginPath(); c.ellipse(0.95 * px, 0, 0.95 * px, 0.2 * px, 0, 0, 7); c.fill(); c.restore(); } line('rgba(30,22,74,.3)', 0.2, [[x, z], [x + 0.7, z + 0.5]]); }
   }
   function hidKlScene(sc, r) { // 看的东西：双塔 + 商场、喷泉、栏杆、国旗、嘛嘛档、榴莲档、棕榈树、对面的楼。一种材质，分几块，看不到的不画
-    const b = myB(), rd = myRnd(23), Q = Math.PI / 2, O = (k, x, z, ry = 0, s = 1, y = 0) => b.obj(x, z, ry, y, s).tag(k), palm = (k, x, z, s = 0.85) => { O(k, x, z, 0, s); MYP.palm(b, rd); };
+    const mat = myMat() /* 要先画好贴图，下面才找得到每一格 */, b = myB(), rd = myRnd(23), Q = Math.PI / 2, O = (k, x, z, ry = 0, s = 1, y = 0) => b.obj(x, z, ry, y, s).tag(k), palm = (k, x, z, s = 0.85) => { O(k, x, z, 0, s); MYP.palm(b, rd); };
     O('N', 0, -21.6, -Q, 1.75); MYP.ktwin(b); for (const e of [-1, 1]) { O('N', e * 4.29, -21.6, 0, 1.75); b.lathe([[1.36, 0], [1.36, 0.62], [1.12, 0.72]], 8, 0xffffff, { uv: 'qg', e: 0.85, a: 0.3927 }); } // 塔脚亮着的大堂
     const bld = (k, x, z, ry, w, h, d, c, uv = 'qt') => { O(k, x, z, ry); b.box(w, h, d, c, { f: 'FLRT', uv, all: 1, e: 0.5, ct: 0x5a5288 }); }; bld('N', -17, -25, 0.25, 7, 13, 5, 0xc0b0ea); bld('N', 17.5, -25, -0.25, 7, 11, 5, 0xf0c0d0); bld('N', -26, -27, 0.4, 6, 9, 5, 0xa8b8f0); bld('N', 27, -26, -0.4, 6, 14, 5, 0xb8c8f8);
     for (const x of [-11.5, 11.5]) { palm('N', x, -18.4, 1); palm('N', x * 1.35, -18.6, 1.1); }
@@ -322,7 +322,7 @@
     O('W', -19.2, 4.1, Q); MYP.mamak(b); bld('W', -27, 3, Q, 14, 10, 5, 0xd8b8e8); bld('W', -24, -8, Q, 8, 7, 5, 0xb0c4f4); for (const z of [-8.4, -4.6, -1.4]) palm('W', -17.4 - (z < -4 ? 0 : 1), z, 0.9);
     O('E', 16.4, 3.4, -Q, 1.15); MYP.Hlrt(b); bld('E', 24, -5, -Q, 9, 12, 5, 0xc4b4f0); bld('E', 24, 6, -Q, 10, 8, 5, 0xf0c8b8); for (const z of [-7.5, -3, 6.8]) palm('E', 17.6, z, 0.9); for (const z of [-5, 0]) { O('E', 16.1, z, Q); MYP.hedge(b, 3.4); }
     [[-19, 9, 12], [-9.5, 8, 9], [0, 9, 13], [10, 8, 8], [19.5, 9, 11]].forEach(([x, w, h], i) => bld('S', x, 20, Math.PI, w, h, 5, [0xb4c0f6, 0xf2c6b6, 0xc6b6f0, 0xf4d6a8, 0xb0d0ea][i])); for (const x of [-15, -8.5, -2, 4.5, 11]) palm('S', x, 12.8, 0.9); for (const x of [-11.6, -4.9, 1.8, 8.4]) { O('S', x, 12.3); MYP.hedge(b, 3.6); }
-    const mat = myMat(), ms = b.done(o => o.k, mat); r.cg.push(mat, mat.map); for (const m of ms) { const g = m.geometry; r.cg.push(g); g.computeBoundingBox(); m.name = 'wk'; /* 挡住镜头时跟别的东西一起切 */ m.frustumCulled = false; sc.add(m); const bx = g.boundingBox.clone(); if (m.k === 'J') { bx.max.y += 0.8; r.jet = m; } hidUnit(bx, [m]); }
+    const ms = b.done(o => o.k, mat); r.cg.push(mat, mat.map); for (const m of ms) { const g = m.geometry; r.cg.push(g); g.computeBoundingBox(); m.name = 'wk'; /* 挡住镜头时跟别的东西一起切 */ m.frustumCulled = false; sc.add(m); const bx = g.boundingBox.clone(); if (m.k === 'J') { bx.max.y += 0.8; r.jet = m; } hidUnit(bx, [m]); }
   }
 
   // ───── 身体 ─────
