@@ -81,3 +81,7 @@ body.glass:has(.ch,.ch-full) .toast{color:var(--g-on);border-radius:99px;box-sha
 @media (max-width:374px){.ch-me{width:124px}.ch-hero .n b{font-size:54px}}
 @media (orientation:landscape) and (max-height:520px){.ch-cnt{justify-content:flex-start;padding-left:calc(24px + env(safe-area-inset-left));font-size:58vh;right:auto;transform-origin:0 50%}.ch-bt{left:auto;width:300px;padding-right:calc(16px + env(safe-area-inset-right))}.ch-cam .sh{background:linear-gradient(90deg,var(--g-cam),var(--g-cam0) 40%,var(--g-cam0) 58%,var(--g-cam))}.ch-km{font-size:96px}.ch-run .two{margin:8px 0}.ch-run{padding-top:14px;padding-bottom:14px}.ch-msg{margin-top:6px;min-height:26px}.ch-how svg.pic{max-height:170px}}
 @media (prefers-reduced-motion:reduce){.ch-cnt.hit,.ch-load i{animation:none}}
+/* 第二批：每个人今天的进度条、谁还没做、空的时候的三步（颜色只用 --g-*，黑夜跟着变）*/
+.ch-pb{display:block;height:6px;border-radius:6px;background:var(--g-tr);overflow:hidden;margin-top:6px;max-width:220px}.ch-pb span{display:block;height:100%;border-radius:6px;background:var(--g-ye)}.ch-pb.ok span{background:var(--g-ok)}
+.ch-whos{display:flex;flex-wrap:wrap;gap:8px 22px;padding:2px 0 12px}.ch-who small{display:block;font:700 13px var(--fb);color:var(--g-mu)}.ch-who .ch-avs{margin-top:5px}.ch-who.all small{color:var(--g-ok);font-size:14.5px}
+.ch-steps .ch-rules i{font:800 14px/1.6 var(--fb);color:var(--g-mu)}.ch-steps .ch-rules li:first-child{border-top:0}
