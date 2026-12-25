@@ -224,7 +224,7 @@
     fx.toast('🔧 换了一条声音路线，叫他讲一句试试', 3500); setTimeout(micAfter, 300); micSheetDraw();
   }
   function micCtxRebuild() { // iPhone 开 / 关麦会换声音模式，旧的 AudioContext 会变成没声音：换一个新的
-    const c = MR.ctx, rel = !!MR.proc; micRelayStop(); micMeterOff();
+    const c = MR.ctx, rel = !!MR.proc; micRelayStop(); micMeterOff(); if (micIOS()) sfx.stale(); // 游戏音效那一条也一样：真的拿到麦 / 放掉麦之后才算数（按 🎤 到拿到麦中间换的那个会再坏一次）
     for (const id in MV.wa) micWaOff(id);
     MV.gain = {}; MR.next = {}; MR.wl = null; MR.sink = null; MR.frozen = false; MR.ct = -1; MR.badAt = 0; MR.ctx = null;
     if (c) { c.onstatechange = null; try { c.close().catch(() => {}); } catch {} }
@@ -255,6 +255,7 @@
     mic.stream = s; micTrackHook(s); const t = s.getAudioTracks()[0];
     for (const c of Object.values(mic.out)) { try { const z = c.peerConnection.getSenders().find(z => z.track && z.track.kind === 'audio'); if (z) z.replaceTrack(t).catch(() => {}); } catch {} }
     micCtxRebuild(); micSync(); micRelayNeed(); micPaint();
+    if (micIOS()) setTimeout(() => { for (const id in mic.els) micKickEl(id); }, 400); // 跟按 🎤 一样：声音模式换过，别人的声音要重新放
   }
   function micTrackHook(s) { // 手机自己把麦停掉（切去别的 App、来电话、换耳机）：自己拿回来
     const tr = s.getAudioTracks()[0]; MV.seen0 = 0; MV.gotAt = MV.heldAt = Date.now(); if (!tr) return; MV.held = tr.muted ? 1 : 0;
