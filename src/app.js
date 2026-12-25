@@ -442,21 +442,27 @@
   async function p2pStart() {
     if (OFF) return; // 离线：只有自己
     const room = code; if (!room || p2p.room === room) return; p2pStop(); p2p.room = room;
-    if (!(await loadPeer())) { p2p.err = 'PeerJS 载入失败'; return; }
+    for (let n = 0; !(await loadPeer()); n++) { // 进房间那一刻网络抖一下：以前就整场没有直连。现在隔 3、6、12…最多 30 秒再载一次
+      p2p.err = 'PeerJS 载入失败'; await new Promise(r => setTimeout(r, Math.min(30000, 3000 * Math.pow(2, n)))); if (p2p.room !== room || code !== room) return;
+    }
     if (p2p.room !== room || code !== room) return;
-    let re = 0;
+    let re = 0, rn = 0, rt = 0; // rn = 跟 PeerJS 服务器断线后试了几次
     const mk = () => { try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
-      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; p2pDial(); });
+      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
-      peer.on('disconnected', () => { if (p2p.peer === peer && !peer.destroyed) { try { peer.reconnect(); } catch {} } });
+      // 断线：第一次马上接，之后隔 1、2、4…最多 15 秒。以前没有等：没网络时 WebSocket 一开就断，变成一秒重连几十上百次（手机烫）
+      const again = () => { clearTimeout(rt); rt = 0; if (p2p.peer !== peer || peer.destroyed || !peer.disconnected) return; try { peer.reconnect(); } catch {} };
+      peer.on('disconnected', () => { if (p2p.peer !== peer || rt) return; rt = setTimeout(again, rn ? Math.min(15000, 1000 * Math.pow(2, rn - 1)) : 0); rn++; });
+      p2p.redo = again; // 网络回来 / 回到这个画面：不用等
       peer.on('error', e => { p2p.err = (e && (e.type || e.message)) || 'error';
         // 重开网页：旧的那一页还没让出这个号码（unavailable-id）→ 以前就整场没有直连。现在等一下再试，最多 5 次，越等越久，旧的先关掉
         if (e && e.type === 'unavailable-id' && p2p.peer === peer && re < 5) setTimeout(() => { if (p2p.peer !== peer || p2p.room !== room || code !== room) return; try { peer.destroy(); } catch {} mk(); }, 2500 * ++re); });
     } catch {} };
     mk();
   }
+  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
