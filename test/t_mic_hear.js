@@ -55,8 +55,82 @@ const reopen = async (c, room, peer) => {
 };
 const topH = c => c.ev(() => Math.round(document.querySelector('.top').getBoundingClientRect().height));
 
+// 第三段（`node test/t_mic_hear.js rules` 只跑这段）：照 WebKit 原始码写的 iPhone 规矩（2026-12-25 重新查过）：
+//   · 手指按下去（pointerdown）不算碰过，放开（touchend / click）才算；算的那一下叫过 play() 的 <audio> 之后才肯自己放
+//   · 正在录音的网页，AudioContext 和「放对方声音」的 <audio> 不用手指也可以开
+//   · 开始录 / 停止录会换声音模式：之前就在放的 AudioContext、<audio> 变成「说在放，可是没声」，重新来过才有（WebKit 239996 / 212669 的回报）
+//   · PeerJS 的服务器是假的（__srv.down = 连不上）
+const IRULE = () => {
+  window.__jkIOS = 1; const g = (window.__r = { tap: -1e9, live: new Set(), ctx: [], deaf: new Set(), ok: new WeakSet() });
+  for (const ev of ['touchend', 'click', 'keydown']) window.addEventListener(ev, e => { if (e.isTrusted) g.tap = performance.now(); }, true);
+  const tap = () => performance.now() - g.tap < 60, may = () => tap() || g.live.size > 0;
+  const mode = () => { g.ctx.forEach(c => g.deaf.add(c)); document.querySelectorAll('audio').forEach(a => { if (!a.paused && a.srcObject) a.__deaf = true; }); };
+  const AC = window.AudioContext;
+  window.AudioContext = window.webkitAudioContext = class extends AC {
+    constructor(...a) { super(...a); g.ctx.push(this); if (may()) this.__ok = 1; else super.suspend(); }
+    resume() { if (may()) this.__ok = 1; return this.__ok && !this.__ice ? super.resume() : new Promise(() => {}); }
+    get state() { return this.__ice && super.state !== 'closed' ? 'running' : super.state; }
+    ice() { this.__ice = 1; return super.suspend(); } // 说在跑，可是时间不动（WebKit 263627）
+  };
+  const P = HTMLMediaElement.prototype, play = P.play, ad = Object.getOwnPropertyDescriptor(P, 'autoplay');
+  P.play = function () { if (tap()) g.ok.add(this); if (!g.ok.has(this) && !(this.srcObject && g.live.size)) return Promise.reject(new DOMException('no gesture', 'NotAllowedError')); if (this.paused) this.__deaf = false; return play.call(this); };
+  Object.defineProperty(P, 'autoplay', { configurable: true, get() { return false; }, set() { ad.set.call(this, false); } });
+  const md = navigator.mediaDevices, gum = md.getUserMedia.bind(md);
+  md.getUserMedia = async o => { if (g.delay) await new Promise(r => setTimeout(r, g.delay)); const s = await gum(o); for (const t of s.getAudioTracks()) { g.live.add(t); const st = t.stop.bind(t); t.stop = () => { if (g.live.delete(t)) mode(); st(); }; } mode(); return s; };
+  const WS = window.WebSocket, srv = (window.__srv = { down: false, n: 0, all: new Set() });
+  window.WebSocket = class { constructor(u, p) { if (!/peerjs/.test(u)) return p ? new WS(u, p) : new WS(u); srv.n++; this.readyState = 0; const dead = srv.down; setTimeout(() => { if (this.x) return; if (dead) { this.readyState = 3; this.onclose && this.onclose({}); return; } srv.all.add(this); this.readyState = 1; this.onopen && this.onopen({}); this.onmessage && this.onmessage({ data: '{"type":"OPEN"}' }); }, dead ? 5 : 40); } send() {} close() { this.x = 1; this.readyState = 3; srv.all.delete(this); } };
+  srv.drop = () => { srv.down = true; for (const s of [...srv.all]) { srv.all.delete(s); s.readyState = 3; s.onclose && s.onclose({}); } };
+};
+async function rules() {
+  const o = { perm: ['microphone'], init: IRULE }, tap = c => c.page.touchscreen.tap(4, 300);
+  const a = await client('Jia Kai', o), b = await client('小明', { ...o, room: (await a.st()).code }); await sleep(1000);
+  await tap(a); await sleep(400); await tap(b); await sleep(400);
+  // R1 碰过一次画面之后，备好的 <audio> 要真的「按过」：没有手指的时候对方的声音来了，直接放得出来
+  const r1 = await b.ev(async () => { const c = new AudioContext(), d = c.createMediaStreamDestination(), P = window.__party, x = n => P.x(n), pool = x('MR').pool, n = pool.filter(e => window.__r.ok.has(e)).length; const e = pool[0]; if (!e) return { n, played: false }; let played = true; e.srcObject = d.stream; try { await Promise.race([e.play(), new Promise(r => setTimeout(r, 500))]); } catch { played = false; } e.pause(); return { n, played }; });
+  say('rules: after one tap the spare <audio> may play by itself', r1.n >= 4 && r1.played, JSON.stringify(r1));
+  // R2 麦自己重拿（来电话、换耳机之后）：别人的声音、游戏音效不可以变成「说在放可是没声」
+  await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000); await sleep(900);
+  await a.ev(() => { const x = n => window.__party.x(n), c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); const e = document.createElement('audio'); document.body.appendChild(e); e.srcObject = d.stream; window.__other = e; x('mic').els.zz = e; e.play(); });
+  await tap(a); await sleep(1400); await tap(a); await sleep(300);
+  const deaf = () => a.ev(() => ({ voice: !!(window.__other && window.__other.__deaf) || window.__other.paused, game: window.__r.deaf.has(window.__party.x('sfx').ctx), mic: window.__r.deaf.has(window.__party.x('MR').ctx) }));
+  const d0 = await deaf(); await X(a, 'micRevive() && 0'); await until(() => a.ev(() => window.__micRefresh === 1 && !window.__party.x('MV').rev), 5000); await sleep(1300); await tap(a); await sleep(300); const d1 = await deaf();
+  say('rules: mic re-acquired by itself: other voices still audible', !d0.voice && !d1.voice, JSON.stringify([d0, d1]));
+  say('rules: mic re-acquired by itself: game sound back at the next tap', !d1.game, JSON.stringify(d1));
+  await a.ev(() => { delete window.__party.x('mic').els.zz; window.__other.remove(); });
+  // R2b 等手机给麦的那一两秒里他还在按画面：麦开好之后，游戏音效也要回来
+  await a.page.tap('#micBtn'); await sleep(1300); await tap(a); await sleep(1300); await a.ev(() => { window.__r.delay = 1500; }); await a.page.tap('#micBtn'); await sleep(500); await tap(a); await until(() => X(a, 'mic.on'), 6000); await sleep(1300); await tap(a); await sleep(400);
+  say('rules: tapping while the phone is still giving the mic: game sound back at the next tap', !(await deaf()).game, JSON.stringify(await deaf())); await a.ev(() => { window.__r.delay = 0; });
+  // R3 声音切片（AudioWorklet）载入一直没回应：不可以整场都不送
+  await a.page.tap('#micBtn'); await sleep(600);
+  await a.ev(() => { const p = AudioWorklet.prototype, o = p.addModule; let n = 0; p.addModule = function (...z) { return n++ ? o.apply(this, z) : new Promise(() => {}); }; });
+  await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000); await sleep(300); await sleep(700); await a.page.tap('#micBtn'); await sleep(400); await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000);
+  say('rules: loader stuck, mic off and on: voice is sent', !!(await until(() => X(a, '!!MR.proc'), 4000)), await X(a, 'MR.starting + " " + MR.kind'));
+  await a.page.tap('#micBtn'); await sleep(1000); await a.ev(() => { AudioWorklet.prototype.addModule = () => new Promise(() => {}); });
+  await a.page.tap('#micBtn'); await until(() => X(a, 'mic.on'), 5000);
+  say('rules: loader never answers: falls back within 4 s', !!(await until(() => X(a, '!!MR.proc'), 4000)), await X(a, 'MR.kind'));
+  // R4 听的人的声音通道「说在跑可是不动」：提示写「点一下就听到」，就要真的一下
+  await sleep(1500); await b.ev(() => { const c = window.__party.x('MR').ctx; window.__old = c; c.ice(); });
+  const bar = await until(() => tapBar(b), 6000); await tap(b); await sleep(700);
+  say('rules: listener frozen: one tap is enough', !!bar && (await b.ev(() => { const c = window.__party.x('MR').ctx; return c !== window.__old && c.state === 'running'; })), bar);
+  await a.page.context().close(); await b.page.context().close();
+  // R5 断网：不可以疯狂重连（手机会烫）；网络回来几秒内接回
+  const c = await client('Jia Kai', { ...o, peer: true }); 
+  if (!(await until(() => X(c, 'p2p.ok === true'), 15000))) { console.log('SKIP rules: PeerJS 载不到'); return; }
+  await c.ev(() => { window.__srv.n = 0; window.__srv.drop(); }); await sleep(6000); const n = await c.ev(() => window.__srv.n);
+  say('rules: 6 s without network: few reconnects', n <= 6, n);
+  await c.ev(() => { window.__party.x('p2p').tries.zz = 5; window.__party.x('p2p').dial.zz = Date.now(); window.__srv.down = false; window.dispatchEvent(new Event('online')); }); const t0 = Date.now(), up = await until(() => X(c, '!!(p2p.peer && p2p.peer.open)'), 9000, 50);
+  say('rules: network back: signalling back within 2 s, waits start over', !!up && Date.now() - t0 < 2000 && !(await X(c, 'p2p.tries.zz')), Date.now() - t0 + 'ms ' + (await X(c, 'p2p.tries.zz')));
+  await c.page.context().close();
+  // R6 进房间那一刻 PeerJS 载不到（网络抖一下）：之后自己再试，不会整场没有直连
+  const e = await client('阿强', { ...o, init: IRULE }); await e.page.unrouteAll(); await e.page.route('**/*supabase*', r => r.abort());
+  say('rules: PeerJS failed to load once: tried again by itself', !!(await until(() => X(e, 'p2p.ok === true'), 25000)), await X(e, 'p2p.err'));
+  await e.page.context().close();
+}
+
 (async () => {
   port = (await boot({ lat: 30, args: ARGS })).port;
+  await rules();
+  if (process.argv[2] === 'rules') { console.log(fails.length ? 'FAILED ' + fails.length + ': ' + fails.join(' | ') : 'ALL OK'); console.log('ERRORS', JSON.stringify(await done([]))); return; }
   const o = { perm: ['microphone', 'camera'] };
   let a = await client('Jia Kai', o); const code = (await a.st()).code;
   let b = await client('小明', { ...o, room: code });
