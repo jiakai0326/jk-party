@@ -40,7 +40,12 @@
   }); c.q = W && c.width / ww; return c; }
   // 篮球传奇的人：自己选的角色 + 队伍颜色
   function lk5KbMan(ctx, id, p, x, y, s, team, hasBall, charging) { const t = performance.now() / 1000, mv = Math.abs(p.vx || 0) > 40 || lk5Moving('kb' + id, p.x), an = p.air ? (p.vy > 80 ? 'fall' : 'jump') : charging ? 'throw' : mv ? 'run' : 'idle', A = CHX_AN[an];
-    chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, mood: hasBall ? 'happy' : undefined, fit: 1 }); }
+    chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, nb: 1, fit: 1 }); }
+  // 「进了！」这种字：画一次存在 e.pic，之后 1:1 贴（每格重画字很吃力）
+  function lk5Txt(ctx, e, x, y, z) { let c = e.pic; if (!c) { c = e.pic = document.createElement('canvas'); let g = c.getContext('2d'); const f = `900 ${Math.round(32 * z)}px sans-serif`; g.font = f; c.width = Math.ceil(g.measureText(e.txt).width + 16 * z); c.height = Math.ceil(50 * z); g = c.getContext('2d'); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4 * z; g.strokeStyle = 'rgba(0,0,0,.6)'; g.fillStyle = e.c; g.strokeText(e.txt, c.width / 2, c.height / 2); g.fillText(e.txt, c.width / 2, c.height / 2); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(x * z - c.width / 2), Math.round(y * z - c.height / 2)); ctx.restore(); }
+  // 倒数的时候先把每个球员的动作画好，进场才不会一卡一卡
+  function lk5KbWarm(kb, ids, h, teamOf) { const k = Math.round(h) + ids.join(); if (kb.lk5w === k) return; kb.lk5w = k; for (const id of ids) { const b = { team: teamOf(id), nb: 1, fit: 1 }, J = []; for (const dir of [1, -1]) { for (const a of ['run', 'idle']) J.push({ ...b, dir, anim: a, all: 1 }); for (const a of ['jump', 'fall', 'throw']) { const A = CHX_AN[a]; if (A) J.push({ ...b, dir, anim: a, all: A.loop ? 1 : 0, t: A.loop ? 0 : A.d * 0.35 }); } } bgkWarm([id], h, J); } }
   // 黄金矿工的矿洞：天、山、草地、三层土、石头和木架（360×560，画一次）
   function lk5Mine() { return lk5Bg('mine', 720, 1120, g => { g.setTransform(2, 0, 0, 2, 0, 0);
     const sky = g.createLinearGradient(0, 0, 0, 110); sky.addColorStop(0, '#5fb4ea'); sky.addColorStop(1, '#c9ecff'); g.fillStyle = sky; g.fillRect(0, 0, 360, 110);

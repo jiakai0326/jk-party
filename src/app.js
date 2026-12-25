@@ -6922,6 +6922,7 @@
     const b = kb.ball, bx = role === 'host' || !b.h ? b.x : b.dx || b.x, by = role === 'host' || !b.h ? b.y : b.dy || b.y;
     const viewW = Math.min(KB.W, Math.max(W > H ? 900 : 620, W * 1.1)), sc = Math.min(W / viewW, H / 560); kb.camX = kb.camX == null ? bx : kb.camX + (clamp(bx, viewW / 2, KB.W - viewW / 2) - kb.camX) * 0.08;
     const X = x => W / 2 + (x - kb.camX) * sc, Y = y => H * (W > H ? 0.92 : 0.86) - (KB.FLOOR - y) * sc;
+    lk5KbWarm(kb, G.ids, 124 * sc * dpr, id => kbTeam(G, id));
     { const yf = Y(KB.FLOOR), bg = lk5Arena(W, H, sc, yf, KB); lk5Blit(ctx, bg, X(-400), 0, bg.width / bg.q, bg.height / bg.q); } // 球馆（画一次存成图）
     // 篮框
     for (const [i, hx] of KB.HOOP.entries()) { const d = hx < 700 ? 1 : -1, bd = hx - d * 14; ctx.fillStyle = '#ddd'; ctx.fillRect(X(bd - d * 60), Y(KB.FLOOR), 8 * sc, -(KB.FLOOR - KB.RIMY + 90) * sc); ctx.fillStyle = '#fff'; ctx.fillRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc); ctx.strokeStyle = i ? '#ff6b6b' : '#4dabf7'; ctx.lineWidth = 3; ctx.strokeRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc);
@@ -6937,7 +6938,7 @@
     // 比分
     const left = Math.max(0, Math.ceil(KB.TIME - Math.max(0, el))); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 100, 6, 200, 40); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 22px sans-serif'; ctx.fillStyle = '#ff6b6b'; ctx.fillText(G.score[0], W / 2 - 60, 26); ctx.fillStyle = '#4dabf7'; ctx.fillText(G.score[1], W / 2 + 60, 26); ctx.fillStyle = '#fff'; ctx.font = '700 13px sans-serif'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}　先到 ${KB.WIN}`, W / 2, 26);
     ctx.font = '700 11px sans-serif'; ctx.fillText(`你是${kbTeam(G, me.id) ? '🔵 蓝队（往左投）' : '🔴 红队（往右投）'}`, W / 2, 56);
-    for (const e of kb.fx) { e.t += 0.016; ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); if (e.t < 0.35) { ctx.fillStyle = e.c; ctx.globalAlpha *= 0.25 * (1 - e.t / 0.35); ctx.fillRect(0, H * 0.3 - 34, W, 52); ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); } ctx.font = `900 ${Math.round(30 * (1 + Math.max(0, 0.25 - e.t) * 2.4))}px sans-serif`; ctx.fillStyle = e.c; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.strokeText(e.txt, W / 2, H * 0.3 - e.t * 30); ctx.fillText(e.txt, W / 2, H * 0.3 - e.t * 30); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
+    for (const e of kb.fx) { e.t += 0.016; const al = Math.max(0, 1 - e.t / 1.2); if (e.t < 0.35) { ctx.fillStyle = e.c; ctx.globalAlpha = al * 0.25 * (1 - e.t / 0.35); ctx.fillRect(0, H * 0.3 - 34, W, 52); } ctx.globalAlpha = al; lk5Txt(ctx, e, W / 2, H * 0.3 - e.t * 30, dpr); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
     if (el < 0) { ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
   }
   GAMES.bball = {
