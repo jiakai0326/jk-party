@@ -95,91 +95,12 @@
 
   // ───────── 首页 ─────────
   const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
-  function home(err = '') {
+  function home(err = '') { // 首页 = 外壳（shell.js：大厅 / 游戏 / 开房间 / 挑战 / 我）
     uiGlass(true);
-    joinN++; leaveRoom(true);
-    app.className = ''; invalidate(); ov.innerHTML = '';
-    const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-    const last = store.get('pg.lastRoom', null);
-    const games = Object.values(GAMES);
-    const who = `<div class="mecard"><button class="chx-me" id="chBig" aria-label="换人物"><canvas></canvas><span>换人物</span></button>${acct ? `<div class="who2"><b>${esc(acct.name)}</b><span>已登入，成绩会记进排行榜</span></div>` : `<div class="mename"><label for="nm">你的名字</label><input id="nm" maxlength="12" placeholder="例如：Jia Kai" value="${esc(me.name)}"></div>`}<p class="chx-ln" id="chLn"></p></div>`;
-
-    app.innerHTML = `
-      <header class="hero h2">
-        <div class="seal">派对</div>
-        <div><h1>朋友局</h1><p>${games.length} 个小游戏，手机打开就玩，不用下载</p></div>
-      </header>
-      ${OFF ? `<section class="panel offp">
-          <div class="off-h"><span>✈️</span><div><b>离线模式</b><small>${OFF === 'flag' ? '不用上网' : '现在没有网络'}，一台手机对电脑玩。成绩只记在这台手机。</small></div></div>
-          ${who}
-          <button class="btn gold big" id="offGo">开始玩</button>
-          ${last && last.startsWith('OF') ? `<button class="btn ghost" id="resume">回到刚才的离线房间</button>` : ''}
-          <button class="link" id="offOff">📶 有网了？回到联机</button>
-        </section>` : room ? `<section class="panel invite">
-          <div class="inv-t">朋友叫你进房间</div><div class="inv-code">${esc(room)}</div>
-          ${who}
-          <button class="btn gold big" id="join">进去玩</button>
-          <button class="link" id="noRoom">不要这个房间，我要开别的</button>
-        </section>` : `<section class="panel">
-          ${who}
-          <button class="btn gold big" id="hall">进大厅</button>
-          <p class="hint center">大家都在同一个大厅，进去就看到谁在线</p>
-          <div class="joinrow"><button class="btn" id="host">开私人房间</button><input id="code" maxlength="4" placeholder="房间码" autocapitalize="characters"><button class="btn" id="join">加入</button></div>
-          ${last ? `<button class="btn ghost" id="resume">回到刚才的房间 ${esc(last)}</button>` : ''}
-        </section>`}
-      ${chCard()}
-      ${err ? `<p class="err">${esc(err)}</p>` : ''}
-      ${sb ? '' : `<p class="err">联机工具载入失败，检查网络再重新整理。</p>`}
-      ${OFF ? '' : `<button class="btn ghost offbtn" id="offOn">✈️ 没网？离线玩（一台手机对电脑）</button>`}
-      ${OFF ? '' : acct ? `<div class="row2 acctrow"><button class="btn sm" id="boardBtn">🏆 排行榜和战绩</button><button class="btn sm ghost" id="logout">登出 ${esc(acct.name)}</button></div>`
-      : `<details class="panel acct" ${window.__jkTest || err ? 'open' : ''}><summary>🏆 登入户口，成绩记进排行榜</summary>
-          <input id="aname" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username">
-          <input id="apw" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password">
-          <div class="row2"><button class="btn" id="login">登入</button><button class="btn" id="register">注册</button></div>
-          <button class="link" id="boardBtn">先看排行榜</button>
-        </details>`}
-      <section class="shelf"><div class="lbl">大家最爱玩</div>
-        <div class="shelfgrid">${featList().filter(k => !OFF || offOK(k)).slice(0, 9).map(k => { const g = GAMES[k]; return `<div class="sg" style="--gc:${g.color}"><span>${g.icon}</span><b>${g.name}</b></div>`; }).join('')}</div>
-      </section>
-      <p class="tiny">仅供娱乐，请理性游戏</p>
-      <button class="link newsln" id="newsBtn">🆕 更新了什么 · v${APP_V}</button>`;
-    { // 我的人物：会动，点一下开选人画面
-      const cb = $('#chBig'), ln = () => { const d = chxOf(me.ch), e = $('#chLn'); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; ln();
-      if (cb) { const lv = chxLive(cb.querySelector('canvas'), chxVar(me.ch, me.cv)); cb.onclick = () => { sfx.unlock(); sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => cb.isConnected, ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); lv.set(chxVar(k, v)); ln(); } }); }; }
-    }
-    const name = () => {
-      if (acct) return acct.name;
-      const n = $('#nm').value.trim();
-      if (!n) { $('#nm').focus(); $('#nm').classList.add('shake'); return null; }
-      me.name = n; store.set('pg.name', n); return n;
-    };
-    const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = () => { sfx.unlock(); fn(); }; };
-    on('host', () => name() && createRoom());
-    on('offGo', () => name() && createRoom());
-    on('offOn', () => offSet(true)); on('offOff', () => offSet(false));
-    on('hall', () => name() && joinRoom(HALL));
-    on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); home(); });
-    on('join', () => {
-      const c = room || ($('#code').value || '').trim().toUpperCase();
-      if (!name()) return;
-      if (!/^[A-Z]{4}$/.test(c)) return home('房间码是 4 个英文字母');
-      joinRoom(c);
-    });
-    on('resume', () => name() && joinRoom(last));
-    const auth = async fn => {
-      const n = ($('#aname').value || '').trim(), pw = $('#apw').value || '';
-      const { data, error } = await sb.rpc(fn, { p_name: n, p_pw: pw });
-      if (error) return home((error.message || '').replace(/^.*?:\s*/, '') || '出错了');
-      acct = data; store.set('pg.acct', acct); me.id = acct.id; me.name = acct.name; store.set('pg.name', acct.name);
-      store.del('pg.lastRoom');
-      home(); adminAuto();
-    };
-    on('login', () => auth('jk_login')); on('register', () => auth('jk_register'));
-    on('logout', () => { acct = null; store.del('pg.acct'); admin.ok = false; admin.byAcct = false; setTimeout(adminAuto, 0); me.id = store.get('pg.pid'); me.name = store.get('pg.name', ''); store.del('pg.lastRoom'); home(); });
-    on('boardBtn', boardPage);
-    on('newsBtn', newsAll); chCardBind();
-    olSync(1); // 🟢 谁在线：回到首页（online.js）
-    newsHome(room); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
+    joinN++; leaveRoom(true); invalidate(); ov.innerHTML = ''; shErr = err;
+    if (OFF) { let k = ''; try { k = sessionStorage.getItem('pg.offGame') || ''; sessionStorage.removeItem('pg.offGame'); } catch {} if (k && offOK(k) && (acct || me.name)) return openRoom(k); } // 在游戏页按了「离线跟电脑玩」
+    shDraw();
+    newsHome((new URLSearchParams(location.search).get('room') || '')); // 🆕 新版第一次打开：弹「更新了什么」（news.js）
   }
 
   // ───────── 排行榜 + 我的战绩 ─────────
@@ -192,7 +113,7 @@
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
   async function boardPage() {
-    ui.page = 'board'; app.className = ''; invalidate(); ov.innerHTML = '';
+    ui.page = 'board'; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
     const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
     const B = b.data || {}, M = m.data;
@@ -200,7 +121,7 @@
     const cur = BOARD.find(x => x[0] === tab) || BOARD[0];
     const list = B[cur[0]] || [];
     app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">排行榜</b><span></span></div>
+      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">各个游戏的最高纪录</b><span></span></div>
       ${M ? `<section class="panel"><div class="lbl">我的战绩</div><div class="mystats">${BOARD.map(([k, t, f]) => (M[k] != null ? `<div><span>${t}</span><b>${f({ v: M[k] })}</b></div>` : '')).join('') || '<p class="hint">还没有记录，去玩一局</p>'}</div></section>` : `<p class="hint center">登入之后，这里会有你自己的战绩</p>`}
       <div class="tabs">${BOARD.map(([k, t]) => `<button class="tab ${k === cur[0] ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
       <section class="panel">${list.length ? list.map((r, i) => `<div class="line ${acct && r.name === acct.name ? 'meRow' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.name)}</span><b>${cur[2](r)}</b></div>`).join('') : '<p class="hint">还没有人上榜，第一个就是你</p>'}</section>`;
@@ -219,7 +140,7 @@
   // 📊 每个人的数据表
   async function statsPage() {
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
-    ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    ui.page = 'stats'; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
     const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
     const rows = data || [], P = {};
@@ -231,11 +152,11 @@
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '–'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
     const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
-      <p class="hint st-intro">每玩完一局自动记：玩了几局、拿第一几次、前三几次。不用登录（按手机记）；登录了换手机也跟着你。点一个人看他每个游戏。</p>
+      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
+      <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
       <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
       ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
-        <div class="st-row st-head"><span>#</span><span>谁</span><span>局</span><span>🥇</span><span>胜率</span><span>分</span></div>
+        <div class="st-row st-head"><span></span><span>名字</span><span>局数</span><span>第一</span><span>胜率</span><span>分</span></div>
         ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
           <div class="st-more">${best(p) ? `<p class="st-best">${best(p)}</p>` : ''}${p.g.slice().sort((a, b) => b.plays - a.plays).map(r => `<div class="st-g"><span>${gn(r.game)}</span><small>${r.plays} 局 · 🥇${r.wins} · 前三 ${r.top3}</small><b>${pct(r.wins, r.plays)}</b></div>`).join('')}</div></details>`).join('')}
       </section>`}`;
@@ -271,19 +192,19 @@
     }
     return r;
   }
-  async function createRoom() {
+  async function createRoom(o = {}) { // o：{game 先选好的游戏, pub 大厅看得到、可以直接进（ONLINE 看 st.pub）, then 进去之后做什么}
     if (!sb) return home('联机工具载入失败');
     const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
-      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null };
+      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.pub ? { pub: 1 } : {}) };
       const r = await netTry(() => sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 }), '正在开房间', my); if (r.stop) return;
       let error = r.error;
       if (error && error.code === '23505' && r.tries) { // 再试的时候说「已经有了」：多半是第一次其实开成功、只是回条丢了 → 是我开的就直接进去，不要再开第二间
         const q = await netRace(sb.from('ndg_rooms').select('state').eq('code', c).maybeSingle()); if (my !== joinN) return;
         if (q.data && q.data.state && q.data.state.hostId === me.id && q.data.state.players.length === 1) error = null;
       }
-      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
+      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); if (o.then && code === c) o.then(); return; }
       if (error.code !== '23505') return home(netErr(error) ? NET_SORRY : '开房间失败：' + error.message);
     }
     home('开房间失败，再试一次');
@@ -698,7 +619,7 @@
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
     async feedback() {
       const g = S && GAMES[S.game], msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`) || '').trim(); if (!msg) return;
-      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: (pname(me.id) || '').slice(0, 60) });
+      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
       if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
     },
     giveHost(id) { save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; }); fx.toast(pname(id) + ' 现在是房主'); },
@@ -9157,11 +9078,10 @@
 
   window.__party = { x: n => eval(n), az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-  // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
+  // 一打开就是大厅（看到谁在线）；重新整理的时候还在房间里（网址有房间码）就回到那个房间
   const lastR = store.get('pg.lastRoom', null);
   chBoot(() => { // 🤝 挑战的链接 ?chal= 先看（chal.js），没有就照旧
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
-  else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
   });
 })();

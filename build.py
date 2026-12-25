@@ -19,6 +19,7 @@ for f in ['extra2.css','extra3.css','premium.css']:
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
+extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
 extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
 css+=open('src/news.css',encoding='utf8').read()
@@ -26,6 +27,7 @@ for f in ['chal_split.js','chal_count.js','chal_login.js','chal_curve.js','chal.
 css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
 css+=open('src/room.css',encoding='utf8').read()  # 房间、换游戏、设置单、准备、菜单
 css+=open('src/chal.css',encoding='utf8').read()
+css+=open('src/shell.css',encoding='utf8').read()  # 外壳
 MARK='  // ═══ MAIN ═══'
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
