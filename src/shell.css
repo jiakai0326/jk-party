@@ -84,7 +84,7 @@ html.kb .gl-nav{display:none}
 .sh-nm label{display:block;margin:0 0 8px;font:800 16px/1.3 var(--fb);color:var(--g-ink);letter-spacing:0}
 .sh-off b,.sh-nw>b{display:block;font:800 18px/1.3 var(--fb)}.sh-off p,.sh-nw p{margin:3px 0 12px}.sh-off .gl-btn+.gl-btn{margin-top:10px}
 .sh-ch{display:block;width:100%;text-align:left;border:0;padding:14px 16px}
-.sh-ch b{display:block;font:800 17px/1.3 var(--fb)}.sh-ch span{font-size:14px;color:var(--g-mu)}.sh-ch .bar{display:block;height:12px;border-radius:9px;margin-top:12px;background:var(--g-ln);overflow:hidden}.sh-ch .bar u{display:block;height:100%;border-radius:9px;background:var(--g-ye)}
+.sh-ch b{display:block;font:800 17px/1.3 var(--fb)}.sh-ch span{font-size:14px;color:var(--g-mu)}.sh-ch .bar{display:block;height:12px;min-height:0;padding:0;border-radius:9px;margin-top:12px;background:var(--g-ln);overflow:hidden}.sh-ch .bar u{display:block;height:100%;border-radius:9px;background:var(--g-ye)}
 .sh-ch.soon{display:flex;gap:12px;align-items:center}.sh-ch .ic{flex:none;width:48px;height:48px;border-radius:15px;background:var(--g-ye);display:flex;align-items:center;justify-content:center}.sh-ch .ic svg{width:28px;height:28px;fill:var(--g-yi)}
 
 /* 朋友的链接 */

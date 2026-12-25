@@ -25,7 +25,7 @@ const H = 36e5, iso = ms => new Date(Date.now() - ms).toISOString(), kl = (add =
 
   // 玩很多的人
   const a = await open(jk, { chal: 1 }); let t = await a.txt('#dpTd');
-  say('朋友今天: who did the challenge, who played; not me, nobody from other days', /朋友今天/.test(t) && /Wai Hao 做完今天的挑战/.test(t) && /名字很长.*赢了/.test(t) && !/Jia Kai|小明|阿强/.test(t), t); await a.fit('hall 375'); await a.shot('hall', '#dpTd .gl-h2');
+  say('朋友今天: who did the challenge, who played; not me, nobody from other days', /朋友今天/.test(t) && /Wai Hao 做完今天的挑战/.test(t) && /名字很长.*赢了/.test(t) && !/Jia Kai|小明|阿强/.test(t) && t.split('Wai Hao').length === 2, t); say('the bar of the challenge card stays thin', await a.ev(() => { const e = document.querySelector('.sh-ch .bar'); return !!e && e.getBoundingClientRect().height < 20; })); await a.fit('hall 375'); await a.shot('hall', '#dpTd .gl-h2');
   await a.go('me'); t = await a.txt('#shStT'); say('我: 63 局 31 赢 49%', /49% 赢/.test(t) && /63局 赢了 31 局/.test(t), t); say('我: best and most played', /最厉害 勾勾乐 21 局赢 15/.test(t) && /最常玩 漂移小车 玩了 26 局/.test(t) && /还没试过/.test(t), t);
   say('我: hook rating and place', /勾勾乐评分 7.5A 级 第 2 名，最高 8.2/.test(t), t); say('我: challenge streak = 4 days up to yesterday', /挑战 4天连续 今天还没做完/.test(t), t); say('nothing that needs the new tables', !/这 7 天|最常一起玩/.test(t) && !a.sent.length, t);
   t = await a.txt('#shStat'); say('排行 is there', /朋友排行/.test(t) && /你/.test(t), t); await a.fit('me 375'); await a.shot('me1'); await a.shot('me2', '.dp-g3'); await a.shot('me3', '#shStat');

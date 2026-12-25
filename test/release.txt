@@ -102,3 +102,4 @@ t_shootlay 90
 t_idle:tetris 40
 t_hide_qa 170
 t_kart_qa 170
+t_data 75

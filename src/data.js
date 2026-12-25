@@ -39,8 +39,8 @@
   const dpDay = t => new Date(Date.parse(t) + 8 * 36e5).toISOString().slice(0, 10); // 马来西亚的哪一天
   function dpAgo(t) { const d = Date.now() - Date.parse(t), m = Math.floor(d / 6e4); if (!isFinite(d)) return ''; if (m < 2) return '刚刚'; if (m < 60) return m + ' 分钟前'; if (dpDay(t) === chToday()) return Math.floor(m / 60) + ' 小时前'; const n = Math.round((Date.parse(chToday()) - Date.parse(dpDay(t))) / 864e5); return n < 2 ? '昨天' : n < 60 ? n + ' 天前' : ''; }
   function dpToday() { // 朋友今天：谁做完挑战、谁玩了什么。赢了没有：全部局都赢 = 最后那局一定赢，才写「赢了」；其他只写「玩了」
-    const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map();
-    for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
+    const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(p => p.done >= chTd.v.x.goal).map(p => p.name) : []); // 做完挑战的人只写一行
+    for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); if (!did.has(p.name)) out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
     out.sort((a, b) => (a.t < b.t ? 1 : -1)); const done = c ? chTd.v.x.ppl.filter(p => !p.me && p.done >= chTd.v.x.goal).map(p => ({ id: byN.get(p.name) || '', name: p.name, u: p, s: '做完今天的挑战' })) : [];
     if (dpLife() && Array.isArray((dpV().life || {}).today)) for (const w of dpV().life.today) { const o = out.find(x => x.id === w.pid); if (o && dpHas(w.game)) o.s = '赢了' + GAMES[w.game].name; } // 开了才有：今天赢过的
     return { n: seen.size, L: [...done.slice(0, 2), ...out].slice(0, 3) };
