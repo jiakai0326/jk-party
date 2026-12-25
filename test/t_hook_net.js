@@ -2,7 +2,8 @@
 // 🪝 勾勾乐在网络慢的时候：延迟 150 毫秒、每 20 条有一条卡 0.3 秒（后面的跟着一起到，真的网络就是这样）。看别人走路顺不顺、被我勾回来会不会弹回去
 // 时钟是假的，一格一格走；「对方」用游戏自己的身体和讯息（gouMsg / gouHurt / gouTick），只是晚到。拿旧版来量：HTML=旧的 party.html node test/t_hook_net.js
 const { boot, client, sleep, done } = require('./lib');
-const PART = process.argv[2], part = p => !PART || PART === p; let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
+const ghNote = (k, s) => { if (process.env.GITHUB_ACTIONS) try { require('fs').writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=' + k + '::' + String(s).replace(/\r?\n/g, '%0A').slice(0, 3500) + '\n'); } catch {} }; // GitHub 上跑：数字写在那一页
+const PART = process.argv[2], part = p => !PART || PART === p; let bad = 0; const all = [], say = (t, ok, x = '') => { all.push((ok ? 'ok ' : 'FAIL ') + t + ' ' + x); if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 const until = async (f, ms = 40000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return; await sleep(60); } throw Error('太慢：' + f); };
 (async () => {
   await boot({ lat: 5 }); const c = await client('家凯'), X = (f, a) => c.ev(f, a);
@@ -31,6 +32,6 @@ const until = async (f, ms = 40000) => { const t0 = Date.now(); while (Date.now(
   if (part('walk')) for (const hop of [-3000, 3000]) { const r = await X(h => window.__walk(50, 40, 0, {}, h), hop); say('换一台手机送（时钟差 ' + hop / 1000 + ' 秒）：一样顺，不会停住', r.wobble <= 0.3 && r.stopPct <= 5 && r.err95 < 40, JSON.stringify(r)); }
   if (part('pull')) for (const [nm, gap, lat] of [['直连、延迟 40', 50, 40], ['直连、延迟 150', 50, 150], ['直连、延迟 250', 50, 250], ['经服务器、延迟 150', 430, 150]]) { const r = await X(a => window.__pull(...a), [gap, lat]); say(nm + '：我勾到的人拉到面前就留在面前，不会弹回去', r.back < 25 && r.hpUp <= 0 && r.end < 80, JSON.stringify(r)); }
   if (part('pull')) { const r = await X(() => window.__pull(50, 150, 1)); say('两个人同时打他：听得到他收到了，画的位置跟他真的位置一样', !r.stuck && Math.abs(r.end - r.his) < 20, JSON.stringify(r)); }
-  console.log('BAD', bad, 'ERRORS', JSON.stringify(await done([])));
+  ghNote('NET', all.join('\n')); console.log('BAD', bad, 'ERRORS', JSON.stringify(await done([])));
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR FAIL', e); process.exit(1); });
