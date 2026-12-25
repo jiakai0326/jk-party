@@ -271,7 +271,7 @@
     return r;
   }
   async function createRoom() {
-    if (!sb) return home('联机工具载入失败');
+    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(createRoom)) return; // 👤 要先登入（auth.js；开关没开 = 不挡）
     const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
@@ -289,7 +289,7 @@
   }
 
   async function joinRoom(c, keep) {
-    if (!sb) return home('联机工具载入失败');
+    if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => joinRoom(c))) return;
     const my = keep || ++joinN; loading('进入房间 ' + c + '…');
     const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
     if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
@@ -9251,8 +9251,10 @@
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 有名字的人一打开就进大厅（或者刚才的房间）；链接带房间码就去那个房间
   const lastR = store.get('pg.lastRoom', null);
+  auBoot(() => { // 👤 要登入的话先登入（auth.js），登入好 / 不用登入才做下面的
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
   else if (!OFF && sb && me.name && !qRoom && (lastR === 'HALL' || !lastR) && store.get('pg.hallOk', true) !== false) { if (newsUnseen().length) { newsAfter = () => joinRoom('HALL'); home(); } else joinRoom('HALL'); } // 有没看过的更新：先在首页弹一下，关了就照旧进大厅
   else home();
+  });
 })();
 

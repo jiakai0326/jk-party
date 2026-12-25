@@ -25,6 +25,7 @@ module.exports = function start({ lat = 0, html }) {
     if (fn === 'party_feedback_done') { const f = db.party_feedback.find(x => x.id === a.fid); if (f) f.done = a.d; return true; }
     return null;
   };
+  const au = db.au = require('./fake_auth')(db, (n, pw) => { const u = db.users[n]; return u && (u.pw || 'pw1234') === pw ? u : null; }); // 👤 登入
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(html)); }
@@ -35,6 +36,9 @@ module.exports = function start({ lat = 0, html }) {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
       if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
+      if (u.pathname === '/auth') return json(au.auth(b.fn, b.a || {}, b.token));
+      if (u.pathname === '/rpc' && b.fn === 'pp_stat_board') return json({ data: au.fold(rpc('party_stat_board', b.args || {})), error: null });
+      if (u.pathname === '/rpc' && /^pp_/.test(b.fn) && b.fn !== 'pp_match_board') return json(au.rpc(b.fn, b.args, b.token));
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
       if (u.pathname === '/db') {
         const T = db[b.table] || (db[b.table] = []), f = b.filters || [];
