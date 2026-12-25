@@ -2035,11 +2035,7 @@
     sw.cam = sw.cam == null ? fx0 : sw.cam + (fx0 - sw.cam) * 0.18;
     const camX = sw.cam - (W / scale) * (g.mode === 'screen' ? 0.55 : 0.32), VW = W / scale;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0a1326'); sky.addColorStop(0.6, '#1a2a4a'); sky.addColorStop(1, '#3a2030');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#fff';
-    for (const s of sw.stars) { const x = ((s[0] * 2000 - camX * 0.08) % W + W) % W; ctx.globalAlpha = 0.25 + s[2] * 0.5; ctx.fillRect(x, s[1] * H, 1.5, 1.5); }
-    ctx.globalAlpha = 1;
+    lk2SwingBg(ctx, W, H); // 背景和人的样子在 look_2.js
     ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, 0);
     for (const [par, col, h0] of [[0.75, 'rgba(255,255,255,.035)', 500], [0.5, 'rgba(255,255,255,.05)', 590]]) {
       ctx.fillStyle = col;
@@ -2088,11 +2084,7 @@
       if (tr) for (let i = 0; i < tr.length; i++) { ctx.globalAlpha = (i / tr.length) * 0.35; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tr[i][0], tr[i][1], 5 + (i / tr.length) * 9, 0, 7); ctx.fill(); }
       ctx.globalAlpha = p.ghost ? 0.78 : p.inv && Math.floor(now / 100) % 2 ? 0.4 : 1;
       if (p.a >= 0 && sw.pts[p.a]) { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(sw.pts[p.a].x, sw.pts[p.a].y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, 7); ctx.fill();
-      if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-      const ang = Math.atan2(p.vy, p.vx || 1), ex = Math.cos(ang) * 5, ey = Math.sin(ang) * 5;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x - 6 + ex, p.y - 3 + ey, 5, 0, 7); ctx.arc(p.x + 6 + ex, p.y - 3 + ey, 5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(p.x - 6 + ex * 1.5, p.y - 3 + ey * 1.5, 2.3, 0, 7); ctx.arc(p.x + 6 + ex * 1.5, p.y - 3 + ey * 1.5, 2.3, 0, 7); ctx.fill();
+      lk2Head(ctx, p.id, p.x, p.y, 17, 'ok', clamp(p.vx / 900, -0.5, 0.5)); if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 18.5, 0, 7); ctx.stroke(); }
       ctx.fillStyle = '#fff'; ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(pname(p.id), p.x, p.y - 28);
       ctx.globalAlpha = 1;
     }

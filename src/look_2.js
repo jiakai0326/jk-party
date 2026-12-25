@@ -13,7 +13,9 @@
   }
   const lk2Em = (e, s) => bgkLayer('lk2e' + e + s, s * 1.3, s * 1.3, 2, (q, w) => { q.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(e, w / 2, w / 2 + s * 0.04); });
   function lk2E(ctx, e, x, y, s, rot) { const o = lk2Em(e, s); if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(o.c, -o.w / 2, -o.h / 2, o.w, o.h); ctx.restore(); } else ctx.drawImage(o.c, x - o.w / 2, y - o.h / 2, o.w, o.h); }
-  const lk2Strip = (ctx, o, off, y) => { const x0 = -(((off % o.w) + o.w) % o.w); ctx.drawImage(o.c, x0, y, o.w, o.h); if (x0 + o.w < 360) ctx.drawImage(o.c, x0 + o.w, y, o.w, o.h); };
+  // 背景不缩放：照现在画面的大小存一张，每格只是搬像素（缩放大图在手机上很贵）
+  const lk2Blit = (ctx, o, x = 0, y = 0) => { const m = ctx.getTransform(); bgkBlit(ctx, o, m.e + x * m.a, m.f + y * m.d, m.a, 1, m.d); };
+  const lk2Strip = (ctx, o, off, y) => { const x0 = -(((off % o.w) + o.w) % o.w); lk2Blit(ctx, o, x0, y); if (x0 + o.w < 360) lk2Blit(ctx, o, x0 + o.w - 0.5, y); };
 
   // ───────── 🍉 切水果：木砧板 ─────────
   function lk2FruitBg(x) {
@@ -29,7 +31,7 @@
   }
   function lk2Cut(f, dx, dy) { const L = lk2St(), now = performance.now(); if (f.bomb) L.bomb = now; if (L.cuts.length > 14) L.cuts.shift(); L.cuts.push({ e: f.e, x: f.x, y: f.y, vx: f.vx, vy: f.vy, g: Math.atan2(dy, dx), t: now, bomb: f.bomb, c: (f.c && f.c[f.e]) || '#fff' }); }
   function lk2FruitDraw(ctx, s, env) {
-    const L = lk2St(), now = env.now, bg = lk2L('fruitbg', 360, 560, lk2FruitBg, 1); ctx.drawImage(bg.c, 0, 0, 360, 560);
+    const L = lk2St(), now = env.now, bg = lk2L('fruitbg', 360, 560, lk2FruitBg, 1); lk2Blit(ctx, bg);
     for (const f of s.items) lk2E(ctx, f.e, f.x, f.y, 52, f.r);
     if (L.cuts.length) { L.cuts = L.cuts.filter(c => now - c.t < 520);
       for (const c of L.cuts) { const a = (now - c.t) / 1000;
@@ -65,7 +67,7 @@
     bgkB(x, '#f0b860', 2, 5, 92, 9, 4.5, BGK_INK, 2.6); bgkB(x, 'rgba(255,255,255,.4)', 8, 7, 80, 2, 1); bgkB(x, '#e2483c', 36, 20, 24, 12, 3, BGK_INK, 2); bgkTx(x, '福', 48, 26.5, 9, '#ffe08a', { w: 900, s: 0 });
   }
   function lk2CatchDraw(ctx, s, env) {
-    const L = lk2St(), now = env.now, bg = lk2L('catchbg', 360, 560, lk2CatchBg, 1); ctx.drawImage(bg.c, 0, 0, 360, 560);
+    const L = lk2St(), now = env.now, bg = lk2L('catchbg', 360, 560, lk2CatchBg, 1); lk2Blit(ctx, bg);
     if (s.score !== L.sc) { L.bt = now; L.up = s.score > L.sc; L.sc = s.score; }
     for (const f of s.items) lk2E(ctx, f.e, f.x, f.y, 40, f.r);
     const b = Math.max(0, 1 - (now - L.bt) / 200), stun = s.stun > 0, wob = stun ? Math.sin(now / 40) * 0.2 : 0, bk = lk2L('basket', 96, 44, lk2BasketArt), by = 463 + b * 5;
@@ -112,7 +114,7 @@
     bgkE(x, '#fff', 12, 14.5, 3.4, 3.4, k, 1.4); bgkE(x, k, 11.2, 14.8, 1.5); bgkP(x, '#ffb93c', k, 2, q => { q.moveTo(10, 17); q.lineTo(1, 19.5); q.lineTo(10, 22); q.closePath(); });
   }; }
   function lk2DinoDraw(ctx, s, env) {
-    const L = lk2St(), now = env.now; ctx.drawImage(lk2L('dinobg', 360, 560, lk2DinoBg, 1).c, 0, 0, 360, 560);
+    const L = lk2St(), now = env.now; lk2Blit(ctx, lk2L('dinobg', 360, 560, lk2DinoBg, 1));
     lk2Strip(ctx, lk2L('dinocl', 520, 110, lk2DinoCloud), s.dist * 0.08, 70); lk2Strip(ctx, lk2L('dinohl', 600, 130, lk2DinoHill), s.dist * 0.25, 296); lk2Strip(ctx, lk2L('dinogr', 450, 140, lk2DinoGround, 1), s.dist, 420);
     const ca = lk2L('cactus', 30, 50, lk2CactusArt), fr = Math.floor(now / 130) % 2, bd = lk2L('bird' + fr, 40, 34, lk2BirdArt(fr));
     for (const o of s.obs) { if (o.e === '🦅') { ctx.drawImage(bd.c, o.x - 18, 420 - o.h - o.t - 1, 36, 36); continue; } if (o.two) { ctx.drawImage(ca.c, o.x - 24, 372, 30, 50); ctx.drawImage(ca.c, o.x - 6, 372, 30, 50); } else ctx.drawImage(ca.c, o.x - 15, 372, 30, 50); }
@@ -132,13 +134,12 @@
       x.save(); x.translate(0, gy - Hc); bgkCity(x, W, Hc, Hc * 0.14, Hc * 0.36, '#9a5a9c', '#ffd98a', 11, { w: 70 }); bgkCity(x, W, Hc, Hc * 0.06, Hc * 0.2, '#5e3f88', '#ffcf7a', 23, { w: 86 }); x.restore();
       x.fillStyle = bgkG(x, 0, gy, 0, Hc, 0, '#6a4a2a', 1, '#3a2a18'); x.fillRect(0, gy, W, Hc - gy); x.fillStyle = '#8fd66a'; x.fillRect(0, gy, W, 4); x.fillStyle = '#2f6f3a'; x.fillRect(0, gy + 4, W, 2);
     }, 1);
-    ctx.drawImage(o.c, 0, 0, W, Hc);
+    lk2Blit(ctx, o);
   }
-  function lk2PipeArt(x) { x.fillStyle = bgkG(x, 0, 0, 58, 0, 0, '#2a8a56', 0.18, '#57c987', 0.42, '#b6f5c8', 0.6, '#57c987', 1, '#1f6a44'); x.fillRect(0, 0, 58, 8); x.fillStyle = BGK_INK; x.fillRect(0, 0, 2.5, 8); x.fillRect(55.5, 0, 2.5, 8); }
   function lk2CapArt(x) { bgkB(x, bgkG(x, 0, 0, 66, 0, 0, '#35a468', 0.2, '#74dca0', 0.42, '#d2fbdc', 0.62, '#74dca0', 1, '#27805a'), 1.3, 1.3, 63.4, 13.4, 3, BGK_INK, 2.6); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(5, 3, 56, 1.6); }
   function lk2Pipe(ctx, px, pw, top, bot, Hc, sc) {
-    const b = lk2L('pipe', 58, 8, lk2PipeArt, 1), c = lk2L('pipecap', 66, 14, lk2CapArt), ch = 14 * sc;
-    if (top > ch) ctx.drawImage(b.c, px, 0, pw, top - ch + 2); ctx.drawImage(b.c, px, bot + ch - 2, pw, Hc - bot - ch + 2);
+    const c = lk2L('pipecap', 66, 14, lk2CapArt), ch = 14 * sc, h2 = Hc - bot; // 管身用平的颜色画（最便宜）
+    ctx.fillStyle = '#4fc083'; ctx.fillRect(px, 0, pw, top); ctx.fillRect(px, bot, pw, h2); ctx.fillStyle = '#a8f0c0'; ctx.fillRect(px + pw * 0.24, 0, pw * 0.16, top); ctx.fillRect(px + pw * 0.24, bot, pw * 0.16, h2); ctx.fillStyle = '#27805a'; ctx.fillRect(px + pw * 0.76, 0, pw * 0.24, top); ctx.fillRect(px + pw * 0.76, bot, pw * 0.24, h2); ctx.fillStyle = BGK_INK; ctx.fillRect(px, 0, 2, top); ctx.fillRect(px + pw - 2, 0, 2, top); ctx.fillRect(px, bot, 2, h2); ctx.fillRect(px + pw - 2, bot, 2, h2);
     ctx.drawImage(c.c, px - 4, top - ch, pw + 8, ch); ctx.drawImage(c.c, px - 4, bot, pw + 8, ch);
   }
   function lk2Bird(ctx, id, r, alive, mine, now, key) { // 画在已经搬好、转好的地方；r = 会撞到的圈
@@ -146,4 +147,14 @@
     lk2Head(ctx, id, 0, 0, r, alive ? 'ok' : 'ko');
     if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r + 1.5, 0, 7); ctx.stroke(); }
     if (mine && !alive) { if (lk2S.flk !== key) { lk2S.flk = key; lk2S.flat = now; } const k = (now - lk2S.flat) / 420; if (k < 1) bgkHit(ctx, 0, 0, r * 2.6, k, '#ffd43b'); }
+  }
+
+  // ───────── 🪢 Swing 荡秋千：火山的晚上 ─────────
+  function lk2SwingBg(ctx, W, H) {
+    const k = Math.min(2, window.devicePixelRatio || 1), o = bgkLayer('lk2sw' + W + 'x' + H, W, H, k, x => {
+      bgkSky(x, W, H, [0, '#0a1030', 0.45, '#2a1f5a', 0.72, '#7a2a4a', 0.9, '#d2502a', 1, '#ff9a3c'], { stars: 60, seed: 12, sun: [W * 0.78, H * 0.2, Math.min(34, W * 0.07), '#e8e0ff'], moon: 1 });
+      const r = rng32(5); for (const [c, base, amp] of [['#3a1f4a', 0.74, 0.3], ['#24122e', 0.84, 0.22]]) bgkP(x, c, null, 0, q => { q.moveTo(0, H); let a = -40; while (a < W + 40) { const w = 120 + r() * 160, h = H * amp * (0.45 + r() * 0.55); q.lineTo(a, H * base); q.lineTo(a + w * 0.42, H * base - h); q.lineTo(a + w * 0.5, H * base - h + 10); q.lineTo(a + w * 0.58, H * base - h); a += w; } q.lineTo(W + 40, H * base); q.lineTo(W, H); });
+      x.fillStyle = bgkG(x, 0, H * 0.7, 0, H, 0, 'rgba(255,120,40,0)', 1, 'rgba(255,120,40,.4)'); x.fillRect(0, H * 0.7, W, H * 0.3);
+    }, 1);
+    lk2Blit(ctx, o);
   }
