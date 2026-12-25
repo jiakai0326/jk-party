@@ -7380,10 +7380,10 @@
         if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
     },
     draw(ctx, s, env) {
-      ctx.fillStyle = '#87c9f0'; ctx.fillRect(0, 0, 360, 110); const g = ctx.createLinearGradient(0, 110, 0, 560); g.addColorStop(0, '#7a4f2a'); g.addColorStop(1, '#3a2412'); ctx.fillStyle = g; ctx.fillRect(0, 110, 360, 450); ctx.fillStyle = '#5c9a3c'; ctx.fillRect(0, 104, 360, 10);
-      for (const i of s.items) { if (i.e === '🟡') { ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(i.x - i.r * 0.3, i.y - i.r * 0.3, i.r * 0.3, 0, 7); ctx.fill(); } else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
-      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
-      azE(ctx, '🪝', hx, hy + 6, 26, -s.ang); azE(ctx, '👷', 180, 78, 44);
+      ctx.drawImage(lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
+      for (const i of s.items) { if (i.e === '🟡') lk5Gold(ctx, i.x, i.y, i.r, env.t); else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
+      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
+      lk5Claw(ctx, hx, hy, s.ang, !!s.got); lk5Miner(ctx, s, env.t);
     },
   });
 
