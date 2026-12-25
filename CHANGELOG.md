@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.50.0 — 2026-12-25 08:36
+- 街头格斗换新画面：用自己的人物，在老街开打
+- Previous README: `docs/archive/README_2026-12-25_0836.md`
+
+## v0.49.0 — 2026-12-25 08:34
+- 躲猫猫画得更省力
+- Previous README: `docs/archive/README_2026-12-25_0834.md`
+
 ## v0.48.0 — 2026-12-25 08:22
 - 掉线和锁屏更稳：合作游戏可以继续玩，进房间会自动再试
 - Previous README: `docs/archive/README_2026-12-25_0822.md`

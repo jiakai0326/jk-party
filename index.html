@@ -900,9 +900,9 @@ b.win{color:#4ad66d}b.lose{color:#ff6b6b}
 .kbpow{display:none}
 
 /* 街头格斗 */
-.sfch{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:420px;margin:8px auto}
+.sfvs{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 8px;max-width:400px;padding:0 6px}.sfvs div{flex:1;text-align:center;border-radius:20px;padding:6px 6px 8px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 75%,#fff4d8),color-mix(in srgb,var(--c) 45%,#33205f) 75%);border:3px solid #2a1b3d;box-shadow:0 0 0 2px var(--c)}.sfvs img{width:100%;max-height:100px;object-fit:contain;display:block}.sfvs div:last-child img{transform:scaleX(-1)}.sfvs b{color:#fff;font-size:15px;text-shadow:0 1px 3px #2a1b3d}.sfvs i{font:900 34px sans-serif;color:#ffe066;-webkit-text-stroke:7px #2a1b3d;paint-order:stroke fill}.sfch{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:420px;margin:8px auto}
 .sfc{border:2px solid transparent;border-radius:16px;background:color-mix(in srgb,var(--c) 30%,#1b1b24);color:#fff;padding:10px;font:inherit;text-align:center}
-.sfc b{font-size:46px;display:block}.sfc span{font-weight:900;display:block}.sfc small{display:block;font-size:11px;opacity:.85;margin-top:4px;line-height:1.5}.sfc.on{border-color:#ffe066;box-shadow:0 0 14px rgba(255,224,102,.5)}
+.sfc canvas{width:100%;height:92px;display:block;pointer-events:none}.sfc span{font-weight:900;display:block}.sfc small{display:block;font-size:11px;opacity:.85;margin-top:4px;line-height:1.5}.sfc.on{border-color:#ffe066;box-shadow:0 0 14px rgba(255,224,102,.5)}
 .sf-r{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
 .br-b.sm{width:58px;height:46px;font-size:18px;border-radius:14px}.br-b.sp{background:#3b5bdb}
 .sf-r .jump{grid-column:2}.sf-r .hit{grid-column:3}
@@ -8980,11 +8980,12 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   // 连按两下 A / D：往后闪 / 往前冲撞。按住「后」= 挡。手机有按钮。其他人在旁边看，赢的人留下打下一个。
   // 网络：两个人各自算自己的身体；打中对方时送「打中」，对方自己扣血、被打飞。电脑由房主算。
   const SF = { W: 1000, FLOOR: 560, G: 2500, JMP: 900, JMP2: 780, HP: 100, TIME: 60, WINS: 2 };
+  // 四种招式（跟人物无关：打的人 = 自己选的人物；这里只有速度、力气、大招）。atk = 撞下去时的动作
   const SF_CH = [
-    { k: 'pig', n: '大猪哥', e: '🐷', c: '#d98c8c', spd: 0.85, pow: 1.25, prj: '🍉' },
-    { k: 'chick', n: '小鸡仔', e: '🐔', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚' },
-    { k: 'kid', n: '草帽仔', e: '🧢', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅' },
-    { k: 'gma', n: '辣阿嫲', e: '👵', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦' },
+    { k: 'pig', n: '重拳派', c: '#e88a6b', spd: 0.85, pow: 1.25, prj: '🍉', pn: '西瓜', atk: 'punch' },
+    { k: 'chick', n: '快脚派', c: '#f2c14e', spd: 1.25, pow: 0.85, prj: '🥚', pn: '鸡蛋', atk: 'kick' },
+    { k: 'kid', n: '街头派', c: '#6fbf73', spd: 1.05, pow: 1, prj: '🍅', pn: '番茄', atk: 'kick' },
+    { k: 'gma', n: '拖鞋派', c: '#a78bfa', spd: 0.95, pow: 1.1, prj: '🧦', pn: '拖鞋', atk: 'throw' },
   ];
   // 格子打法：地上 9 格、上面 2 层。← → 一次走一格；↑ 跳高一层（再按一次上两层）；在空中按 ↓ 或往前 = 斜斜撞下去（唯一的攻击）。
   // 每撞中一次存能量，能量满了可以放 POWER（地上一整排冲击波，只有跳到最高那层才闪得开）。
@@ -9063,63 +9064,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
   }
-  function sfDrawFighter(ctx, b, X, Y, s, id, G) {
-    const C = SF_CH[b.ch], x = X(b.x), y = Y(b.y), f = b.face, st = b.st, t = b.t || 0;
-    ctx.save(); ctx.translate(x, y); if (st === 'ko' || (st === 'down' && b.air)) ctx.rotate(-f * Math.min(1.4, t * 4)); if (b.inv > 0 && Math.floor(performance.now() / 60) % 2) ctx.globalAlpha = 0.5;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, (Y(SF.FLOOR) - y) + 2, 34 * s, 8 * s, 0, 0, 7); ctx.fill();
-    const walk = st === 'walk' ? Math.sin(performance.now() / 90) : 0, lean = st === 'tackle' ? 0.45 * f : st === 'hurt' || st === 'down' ? -0.3 * f : 0;
-    ctx.rotate(lean);
-    // 腿
-    ctx.strokeStyle = '#2d3a5a'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round'; ctx.beginPath();
-    if (st === 'kick') { ctx.moveTo(-6 * s, -38 * s); ctx.lineTo(-10 * s, -8 * s); ctx.moveTo(6 * s, -38 * s); ctx.lineTo(f * 46 * s, -14 * s); }
-    else { ctx.moveTo(-8 * s, -38 * s); ctx.lineTo((-10 - walk * 10) * s, 0); ctx.moveTo(8 * s, -38 * s); ctx.lineTo((10 + walk * 10) * s, 0); }
-    ctx.stroke();
-    // 身体
-    ctx.fillStyle = C.c; ctx.beginPath(); ctx.roundRect(-22 * s, -86 * s, 44 * s, 52 * s, 14 * s); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.stroke();
-    // 手
-    ctx.strokeStyle = C.c; ctx.lineWidth = 10 * s; ctx.beginPath();
-    const reach = st === 'punch' ? (t < 0.14 ? 1 : Math.max(0, 1 - (t - 0.14) * 6)) : st === 'throw' ? 1 : 0, up = st === 'punch' && b.combo === 3 ? -24 : 0;
-    ctx.moveTo(f * 14 * s, -72 * s); ctx.lineTo(f * (18 + reach * 46) * s, (-62 + up * reach) * s);
-    if (st === 'block') { ctx.moveTo(f * 10 * s, -74 * s); ctx.lineTo(f * 30 * s, -96 * s); }
-    else { ctx.moveTo(-f * 14 * s, -72 * s); ctx.lineTo(-f * 26 * s, (-52 + walk * 6) * s); }
-    ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f * (18 + reach * 50) * s, (-62 + up * reach) * s, 8 * s, 0, 7); ctx.fill();
-    // 大头
-    ctx.font = `${Math.round(58 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(0, -112 * s); ctx.scale(f, 1); ctx.fillText(C.e, 0, 0); ctx.restore();
-    if (st === 'block') { ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f * 20 * s, -80 * s, 40 * s, -1.2, 1.2); ctx.stroke(); }
-    ctx.restore();
-    ctx.font = `800 ${Math.max(11, Math.round(14 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const nm = id === me.id ? '我' : pname(id).slice(0, 6); ctx.strokeText(nm, x, y - 150 * s); ctx.fillStyle = id === me.id ? '#ffe066' : '#fff'; ctx.fillText(nm, x, y - 150 * s);
-  }
-  function sfDraw(G, el) {
-    const cv = sf.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const s = Math.min(Math.max(W / SF.W, H / 1100), H / 620), bs = G.pair.map(id => sf.body[id]).filter(Boolean), mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
-    // 街景：天空、房子、人行道、马路、车
-    ctx.fillStyle = '#bfe3f0'; ctx.fillRect(0, 0, W, H);
-    const hs = [['#e9c7a0', 40, 200, 150], ['#c9d8b6', 200, 260, 210], ['#d97a5b', 470, 300, 230], ['#d9c2e0', 790, 200, 170]];
-    for (const [c, x, w, h] of hs) { ctx.fillStyle = c; ctx.fillRect(X(x), Y(420 - h), w * s, h * s); ctx.fillStyle = '#7a4f3a'; ctx.beginPath(); ctx.moveTo(X(x - 14), Y(420 - h)); ctx.lineTo(X(x + w / 2), Y(420 - h - 60)); ctx.lineTo(X(x + w + 14), Y(420 - h)); ctx.fill(); ctx.fillStyle = '#5c86a8'; for (let k = 0; k < Math.floor(w / 70); k++) ctx.fillRect(X(x + 20 + k * 70), Y(420 - h + 30), 36 * s, 40 * s); ctx.fillStyle = '#6b4b3a'; ctx.fillRect(X(x + w / 2 - 18), Y(360), 36 * s, 60 * s); }
-    ctx.fillStyle = '#7fae5a'; ctx.fillRect(0, Y(420), W, 60 * s); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(0, Y(480), W, 50 * s); ctx.fillStyle = '#c9b996'; ctx.fillRect(0, Y(528), W, 6 * s);
-    ctx.fillStyle = '#55595f'; ctx.fillRect(0, Y(534), W, H); ctx.fillStyle = '#f2d14b'; for (let x = 0; x < SF.W; x += 120) ctx.fillRect(X(x), Y(640), 60 * s, 6 * s);
-    ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.roundRect(X(-80), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill(); ctx.fillStyle = '#2f6db5'; ctx.beginPath(); ctx.roundRect(X(840), Y(650), 260 * s, 80 * s, 20 * s); ctx.fill();
-    // 格子
-    for (let c = 0; c < SG.N; c++) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.strokeRect(X(sgX(c) - SG.CW / 2 + 4), Y(SF.FLOOR) - 4 * s, (SG.CW - 8) * s, 14 * s); for (let lv = 1; lv <= 2; lv++) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(X(sgX(c) - SG.CW / 2 + 10), Y(sgY(lv)) - 2, (SG.CW - 20) * s, 3); } }
-    // 人
-    for (const id of G.pair) { const b = sf.body[id]; if (b) sfDrawFighter(ctx, b, X, Y, s, id, G); }
-    for (const p of sf.prj) { ctx.font = `${Math.round(40 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(p.t * 12); ctx.fillText(p.e, 0, 0); ctx.restore(); }
-    for (const e of sf.fx) { e.t += 0.025; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); ctx.font = `${Math.round((40 + e.t * 30) * s)}px sans-serif`; ctx.fillText(e.e, X(e.x), Y(e.y)); } ctx.globalAlpha = 1; sf.fx = sf.fx.filter(e => e.t < 0.5);
-    // 上面：血条、大招格、时间
-    const bar = (id, side) => { const b = sf.body[id]; if (!b) return; const bw = Math.min(W * 0.38, 300), x0 = side ? W - 12 - bw : 12, C = SF_CH[b.ch];
-      ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(x0 - 4, 8, bw + 8, 46, 10); ctx.fill(); ctx.fillStyle = '#123'; ctx.fillRect(x0 + 34, 14, bw - 38, 14); const hp = clamp(b.hp / SF.HP, 0, 1); ctx.fillStyle = hp > 0.3 ? '#ffc93c' : '#ff5a5a'; ctx.fillRect(side ? x0 + 34 + (bw - 38) * (1 - hp) : x0 + 34, 14, (bw - 38) * hp, 14);
-      ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(C.e, side ? x0 + bw - 14 : x0 + 16, 30);
-      ctx.fillStyle = '#223'; ctx.fillRect(x0 + 34, 34, bw - 38, 10); ctx.fillStyle = b.mt >= 100 ? `hsl(${(performance.now() / 4) % 360},90%,60%)` : '#5ad7ff'; const ew = (bw - 38) * clamp(b.mt / 100, 0, 1); ctx.fillRect(side ? x0 + 34 + (bw - 38) - ew : x0 + 34, 34, ew, 10); if (b.mt >= 100) { ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('POWER!', x0 + 34 + (bw - 38) / 2, 40); }
-      ctx.fillStyle = '#fff'; ctx.font = '800 11px sans-serif'; ctx.textAlign = side ? 'right' : 'left'; ctx.fillText(`${pname(id).slice(0, 6)} ${'🏆'.repeat(G.wins[id] || 0)}`, side ? x0 + bw - 40 : x0 + 40, 66); };
-    bar(G.pair[0], 0); bar(G.pair[1], 1);
-    const left = Math.max(0, Math.ceil(SF.TIME - Math.max(0, el))); ctx.fillStyle = '#1f7a4d'; ctx.beginPath(); ctx.roundRect(W / 2 - 30, 6, 60, 40, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.ph === 'fight' ? left : '--', W / 2, 27);
-    const big = (t, c) => { ctx.font = '900 52px sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = '#3a1f0f'; ctx.fillStyle = c || '#fff'; ctx.textAlign = 'center'; ctx.strokeText(t, W / 2, H * 0.42); ctx.fillText(t, W / 2, H * 0.42); };
-    if (G.ph === 'fight' && el < 0) big(el < -1.2 ? `第 ${G.round} 局` : '开打！', '#ffe066');
-    if (G.ph === 'between' || (sf.ended && G.ph === 'fight')) big('K.O.!', '#ff5a5a');
-    if (G.ph === 'fight' && el > -0.5 && el < 4 && G.round === 1) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.textAlign = 'center'; ctx.fillText('← → 一格一格走　↑ 跳高　在空中按 ↓ 或往前 = 斜斜撞下去', W / 2, 84); }
-    if (!G.pair.includes(me.id)) { ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#123'; ctx.fillText(`👀 你在看：${pname(G.pair[0])} VS ${pname(G.pair[1])}`, W / 2, 62); }
-  }
+  // 画面 sfDraw、选招式的小画布 sfPickLoop 在 skin1.js
   GAMES.street = {
     icon: '🥋', name: '街头格斗', sub: '一对一街头打架，三局两胜', how: '一对一，三局两胜。只有四个方向：← → 一次走一格；↑ 跳高一层（再按一次跳更高）。攻击只有一种：在空中按 ↓ 或往对方那边按，就会斜斜撞下去（跳一层冲 2 格、两层冲 4 格，越高撞越痛）。在地上撞不到人，要先跳。被撞的时候跳高可以闪。每撞中一次存能量，满了按 POWER 放大招：一整排冲击波，只有跳到最高那层才闪得开。把人撞到墙会多扣血。键盘：W A S D 或方向键，空白键 / E 放 POWER。其他人在旁边看，赢的人留下打下一个。', tags: ['动作', '派对'], color: '#2f9e44', min: 1, max: 12, chips: false, full: true, fresh: true,
     defaults: {},
@@ -9147,10 +9092,10 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
       const g = V.g, A = this.acts, inPair = g.pair.includes(V.you);
       if (g.ph === 'pick') {
         const my = g.ch[V.you];
-        return { html: `<div class="spy"><div class="spy-t big">${esc(pname(g.pair[0]))} 🆚 ${esc(pname(g.pair[1]))}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的人物</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><b>${c.e}</b><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.prj}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
+        return { html: `<div class="spy"><div class="sfvs">${g.pair.map((id, i) => `<div style="--c:${pcolor(id)}"><img src="${chxImg(id, 220, i ? 'angry' : 'smug')}" alt=""><b>${esc(pname(id))}</b></div>`).join('<i>VS</i>')}</div>${V.streetKing ? `<p class="hint center">👑 擂台王：${esc(pname(V.streetKing.id))}（连赢 ${V.streetKing.n} 场）</p>` : ''}${inPair ? `<div class="spy-t">选你的招式</div><div class="sfch">${SF_CH.map((c, i) => `<button class="sfc ${my === i ? 'on' : ''}" data-c="${i}" style="--c:${c.c}"><canvas></canvas><span>${c.n}</span><small>速度 ${'●'.repeat(Math.round(c.spd * 3))}<br>力气 ${'●'.repeat(Math.round(c.pow * 3))}<br>大招 ${c.pn}</small></button>`).join('')}</div>${g.picked[V.you] ? '<p class="hint center">选好了，等对手</p>' : ''}` : `<p class="hint center">你在旁边看，下一场换你（排队：${g.queue.filter(id => !g.pair.includes(id)).map(pname).map(esc).join(' → ')}）</p>`}
           <div class="klist"><div class="erow"><span>← →</span><b>一次走一格</b></div><div class="erow"><span>↑</span><b>跳高一层（两下更高）</b></div><div class="erow"><span>空中 ↓ / 往前</span><b>斜斜撞下去（越高撞越痛，存能量）</b></div><div class="erow"><span>⚡ POWER</span><b>能量满了放大招（空白键 / E）</b></div></div></div>
           <div class="startbar"><div>${role === 'host' ? '<button class="btn gold big" id="sfGo">开打（没选的用默认）</button>' : '<div class="wait">两个人选好就开打</div>'}</div></div>`,
-          bind() { if (inPair) $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); on('sfGo', A.go); } };
+          bind() { if (inPair) { $$('.sfc').forEach(b => (b.onclick = () => { sfx.tap(); A.pick(+b.dataset.c); })); requestAnimationFrame(sfPickLoop); } on('sfGo', A.go); } };
       }
       const done = g.ph === 'over';
       const end = done ? `<div class="endcard"><h3>🏆 ${esc(pname(g.win))} 赢了</h3><div class="sub">${g.pair.map(id => `${esc(pname(id))} ${g.wins[id] || 0}`).join(' : ')}${V.streetKing && V.streetKing.id === g.win && V.streetKing.n > 1 ? `　连赢 ${V.streetKing.n} 场！` : ''}</div><p class="hint">下一场：${esc(pname(g.win))} 🆚 ${esc(pname(g.queue.find(id => id !== g.win && !g.pair.includes(id)) || g.pair.find(id => id !== g.win)))}</p><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="sfNext">下一场</button><button class="btn" id="sfLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
@@ -14153,6 +14098,342 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
     const t = Math.max(0, el), z = 88 * Math.sin(t * 0.16 + 0.9), up = M.jetT ? Math.max(0, 1 - (now - M.jetT) / 2600) : 0; M.train.position.z = z; M.train.updateMatrix(); if (!up) M.jetT = 0; M.jet.scale.y = 0.72 + 0.28 * Math.sin(now / 420) + up * 0.9; M.jet.updateMatrix(); if (el < 0) return;
     const c = kat.me; if (!c || c.fin || G.ph !== 'play') return; const d = katWrap(c.pr - M.P.tw, T.N); if (d >= 0 && d < 6 && M.br !== c.lapN) { M.br = c.lapN; if (c.lapN === 0) katMySay(M, '🌉 穿过双塔！', 0, 0, null, 1500); else if (c.lapN === kat.laps - 1) { M.jetT = now; katMySay(M, '⛲ 最后一圈，喷泉全开！', 0, 0, null, 1900); } else return; sfx.pop(); }
   }
+
+  // ═════════ 🎨 2D 场景工具（前缀 bgk / BGK）：2D 小游戏共用的背景、道具、特效（2026-12-23 加）═════════
+  // 人物一律用 chx.js；这里只画「地方」和「东西」。画法跟人物一样：深紫色外线、暖光、紫蓝色的影子。
+  // 背景只画一次：bgkLayer(key, 宽, 高, 每单位几像素, 画法) 存成一张图，每一格只是 drawImage，不花时间。
+  const BGK_INK = '#2a1b3d', BGK_TAU = Math.PI * 2;
+  const bgkHex = {}, bgkRGB = c => bgkHex[c] || (bgkHex[c] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+  const bgkMix = (a, b, t) => { const x = bgkRGB(a), y = bgkRGB(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const bgkDk = (c, t = 0.35) => bgkMix(c, '#33205f', t), bgkLt = (c, t = 0.35) => bgkMix(c, '#fff4d8', t); // 暗 = 往紫蓝走，亮 = 往暖白走
+  const bgkA = (c, a) => { const x = bgkRGB(c); return `rgba(${x[0]},${x[1]},${x[2]},${a})`; };
+  const bgkCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+  const bgkMem = new Map(); let bgkPx = 0;
+  function bgkLayer(key, w, h, k, draw, op) { // op = 1：整张不透明（搬起来快很多）
+    // 回传 {c 画布, w, h}；太多就丢掉最久没用的
+    let o = bgkMem.get(key); if (o) { if (o.at !== key) { bgkMem.delete(key); bgkMem.set(key, o); } return o; }
+    const c = bgkCv(w * k, h * k), x = c.getContext('2d', { alpha: !op }); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); o = { c, w, h, op }; bgkMem.set(key, o); bgkPx += c.width * c.height;
+    for (const [q, v] of bgkMem) { if (bgkPx < 22e6 || q === key) break; bgkPx -= v.c.width * v.c.height; if (v.fit) { bgkPx -= v.fit.width * v.fit.height; v.fit.width = v.fit.height = 1; v.fit = null; } v.c.width = v.c.height = 1; bgkMem.delete(q); }
+    return o;
+  }
+  // 一格一格对准贴上去（不用缩放，手机省很多力）：先照现在的大小存一张，之后只是搬像素。x,y = 画面位置，sc = 每单位几个画面像素
+  function bgkBlit(ctx, o, x, y, sc, dpr, sy = sc) {
+    const W = Math.round(o.w * sc * dpr), H = Math.round(o.h * sy * dpr); let f = o.fit; if (!f || f.width !== W || f.height !== H) { if (f) { bgkPx -= f.width * f.height; f.width = f.height = 1; } if (W === o.c.width && H === o.c.height) f = null; else { f = bgkCv(W, H); const g = f.getContext('2d', { alpha: !o.op }); g.imageSmoothingQuality = 'high'; g.drawImage(o.c, 0, 0, W, H); bgkPx += W * H; } o.fit = f; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f || o.c, Math.round(x * dpr), Math.round(y * dpr)); ctx.restore();
+  }
+  // 倒数的时候先把人的动作画好，开打才不会卡：px = 真的画面像素高，jobs = [chx2 的 o…]（会重复的动作给 all: 1，全部格都画）。同一个人物只画一次
+  function bgkWarm(ids, px, jobs) {
+    const seen = {}, q = [], x = bgkCv(2, 2).getContext('2d'); for (const id of ids) { const k = chxOf(id).id; if (seen[k]) continue; seen[k] = 1; for (const o of jobs) { const A = CHX_AN[o.anim]; if (!A) continue; const n = Math.max(6, Math.min(12, Math.round(A.d * 14))); if (!o.all) q.push([id, o]); else for (let i = 0; i < n; i++) q.push([id, { ...o, t: (i + 0.5) * A.d / n }]); } }
+    const go = () => { const t0 = performance.now(); while (q.length && performance.now() - t0 < 8) { const [id, o] = q.shift(); chxBudT = performance.now(); chxBud = 99; chx2(x, id, -999, 0, px, { ...o, shadow: false }); } chxBud = 7; if (q.length) setTimeout(go, 12); }; if (q.length) setTimeout(go, 0);
+  }
+  const bgkK = (k, dpr) => Math.max(0.5, Math.ceil(k * dpr * 5) / 5); // 每单位几像素，取整一点免得一直重画
+  function bgkFit(cv, mx = 2) { // 画布对好大小，回传 [ctx, W, H, dpr]；看不到就 null。mx = 最多几倍清楚（整个画面都在动的游戏用小一点，手机省力）
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null; const dpr = Math.min(mx, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineJoin = 'round'; return [ctx, W, H, dpr];
+  }
+  // ── 画笔 ──
+  const bgkP = (x, f, s, lw, fn) => { x.beginPath(); fn(x); if (f) { x.fillStyle = f; x.fill(); } if (s) { x.strokeStyle = s; x.lineWidth = lw; x.stroke(); } };
+  const bgkE = (x, f, cx, cy, a, b = a, s, lw = 2, r = 0) => bgkP(x, f, s, lw, q => q.ellipse(cx, cy, Math.max(0.01, a), Math.max(0.01, b), r, 0, BGK_TAU));
+  const bgkB = (x, f, a, b, w, h, r = 0, s, lw = 2) => bgkP(x, f, s, lw, q => q.roundRect(a, b, w, h, r));
+  const bgkL = (x, c, lw, ...p) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
+  const bgkG = (x, x0, y0, x1, y1, ...st) => { const g = x.createLinearGradient(x0, y0, x1, y1); for (let i = 0; i < st.length; i += 2) g.addColorStop(st[i], st[i + 1]); return g; };
+  const bgkGlow = (x, cx, cy, r, c, a = 0.6) => { // 画面上的光照大小存好再搬（每格重算渐变很贵）；画进背景的照旧直接画
+    if (x.canvas.isConnected && !x.getTransform().b && a <= 1) { const al = x.globalAlpha, z = Math.pow(1.15, Math.round(Math.log(r) / Math.log(1.15))); x.globalAlpha = al * Math.max(0, a); pplBake(x, 'glow' + c + z.toFixed(1), cx, cy, z, z, z, z, g => bgkGlow(g, 0, 0, z, c, 1)); x.globalAlpha = al; return; }
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, bgkA(c, a)); g.addColorStop(0.45, bgkA(c, a * 0.35)); g.addColorStop(1, bgkA(c, 0)); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  // 有厚度的方块：底色 + 右边暗 + 上面亮 + 外线
+  const bgkBox = (x, c, a, b, w, h, r = 4, lw = 3) => { x.save(); x.beginPath(); x.roundRect(a, b, w, h, r); x.fillStyle = c; x.fill(); x.clip(); x.fillStyle = bgkA(bgkDk(c, 0.55), 0.5); x.fillRect(a + w * 0.8, b, w * 0.2, h); x.fillRect(a, b + h - Math.min(8, h * 0.16), w, h); x.fillStyle = bgkA(bgkLt(c, 0.6), 0.55); x.fillRect(a, b, w, Math.min(7, h * 0.12)); x.restore(); bgkB(x, null, a, b, w, h, r, BGK_INK, lw); };
+  const bgkTx = (x, t, a, b, size, c, o = {}) => { x.font = `${o.w || 800} ${size}px ${o.f || 'sans-serif'}`; x.textAlign = o.al || 'center'; x.textBaseline = o.bl || 'middle'; x.lineJoin = 'round'; if (o.s !== 0) { x.lineWidth = o.lw || Math.max(3, size * 0.24); x.strokeStyle = o.s || BGK_INK; x.strokeText(t, a, b); } x.fillStyle = c; x.fillText(t, a, b); };
+  const bgkBig = (x, t, a, b, size, c = '#ffe066') => { x.save(); x.font = `900 ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = size * 0.24; x.strokeStyle = BGK_INK; x.fillStyle = BGK_INK; x.strokeText(t, a, b + size * 0.07); x.strokeText(t, a, b); x.fillStyle = bgkG(x, 0, b - size * 0.5, 0, b + size * 0.45, 0, '#ffffff', 0.35, c, 1, bgkMix(c, '#f0503c', 0.45)); x.fillText(t, a, b); x.restore(); };
+  // 名字牌：小胶囊，左边一点是自己的颜色
+  const bgkTag = (x, t, a, b, size, col, mine, tc) => { x.font = `800 ${size}px sans-serif`; const w = x.measureText(t).width + size * 1.5, h = size * 1.45; bgkB(x, mine ? 'rgba(255,224,102,.96)' : 'rgba(42,27,61,.78)', a - w / 2, b - h / 2, w, h, h / 2); bgkE(x, col, a - w / 2 + size * 0.62, b, size * 0.3, size * 0.3, mine ? BGK_INK : '#fff', 1); x.fillStyle = tc || (mine ? BGK_INK : '#fff'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a + size * 0.34, b + size * 0.06); return w; };
+  // 头像（画布里的 HUD 用）
+  const bgkIm = {}, bgkMiss = { n: 0 }; const bgkImg = u => { let i = bgkIm[u]; if (!i) { i = bgkIm[u] = new Image(); i.src = u; } if (i.complete && i.naturalWidth) return i; bgkMiss.n++; return null; };
+  const bgkFace = (x, id, a, b, r, mood = 'ok', col, flip) => { const i = bgkImg(chxImg(id, 96, mood)); bgkE(x, '#fff1d6', a, b, r); if (i) { x.save(); x.beginPath(); x.arc(a, b, r, 0, 7); x.clip(); x.translate(a, b); if (flip) x.scale(-1, 1); x.drawImage(i, -r * 1.06, -r * 1.02, r * 2.12, r * 2.12); x.restore(); } bgkE(x, null, a, b, r, r, BGK_INK, 4); bgkE(x, null, a, b, r, r, col || pcolor(id), 2.4); };
+  // 每个人的速度（只给画面选动作用，不影响玩法）：st = 自己留一个 {}
+  const bgkVel = (st, id, x, y, now) => { const o = st[id] || (st[id] = { x, y, t: now, vx: 0, vy: 0 }), dt = (now - o.t) / 1000; if (dt > 0.012) { const jump = Math.abs(x - o.x) + Math.abs(y - o.y) > 300, k = Math.min(1, dt * 14); o.vx += ((jump ? 0 : (x - o.x) / dt) - o.vx) * k; o.vy += ((jump ? 0 : (y - o.y) / dt) - o.vy) * k; o.x = x; o.y = y; o.t = now; } return o; };
+
+  // ── 天空 ──
+  const bgkCloud = (x, a, b, s, c, sh) => { const puff = [[-1.5, 0, 0.55], [-0.8, -0.35, 0.75], [0.1, -0.6, 0.95], [0.95, -0.25, 0.72], [1.6, 0.02, 0.5]]; for (const [col, dy] of [[sh, 0.16], [c, 0]]) { x.fillStyle = col; x.beginPath(); for (const [px, py, r] of puff) { x.moveTo(a + px * s + r * s, b + (py + dy) * s); x.arc(a + px * s, b + (py + dy) * s, r * s, 0, 7); } x.rect(a - 1.6 * s, b - 0.1 * s + dy * s, 3.2 * s, 0.5 * s); x.fill(); } };
+  function bgkSky(x, w, h, st, o = {}) { // st = 渐层；o：{sun:[x,y,r,色], stars:n, clouds:[色,影子色,n], seed}
+    x.fillStyle = bgkG(x, 0, 0, 0, h, ...st); x.fillRect(0, 0, w, h); const r = rng32(o.seed || 5);
+    for (let i = 0; i < (o.stars || 0); i++) { const q = r(); x.fillStyle = `rgba(255,246,214,${0.35 + q * 0.6})`; const a = r() * w, b = r() * r() * h * 0.7, z = 0.8 + q * 1.3; x.beginPath(); x.arc(a, b, z, 0, 7); x.fill(); }
+    if (o.sun) { const [a, b, z, c] = o.sun; bgkGlow(x, a, b, z * 4.2, c, 0.55); bgkE(x, bgkLt(c, 0.6), a, b, z); if (o.moon) for (const [p, q, m] of [[-0.3, -0.2, 0.2], [0.25, 0.3, 0.26], [0.35, -0.35, 0.12]]) bgkE(x, bgkA('#c9b8e8', 0.5), a + p * z, b + q * z, m * z); }
+    if (o.clouds) { const [c, s, n] = o.clouds; for (let i = 0; i < n; i++) bgkCloud(x, (i + 0.2 + r() * 0.6) * w / n, h * (0.12 + r() * 0.4), (0.5 + r() * 0.8) * (o.cs || 26), c, s); }
+  }
+  // 远处的楼（一条，左右接得起来）：lit = 窗口颜色
+  function bgkCity(x, w, base, hMin, hMax, c, lit, seed, o = {}) { const r = rng32(seed); let a = 0; while (a < w - 1) { let bw = (o.w || 60) * (0.7 + r() * 0.9); if (w - a - bw < 30) bw = w - a; const h = hMin + r() * (hMax - hMin), top = base - h, k = Math.floor(r() * 5), cc = bgkMix(c, bgkDk(c, 0.3), r());
+      x.fillStyle = cc; if (k === 0) { x.beginPath(); x.moveTo(a, base); x.lineTo(a, top); x.lineTo(a + bw * 0.5, top - bw * 0.35); x.lineTo(a + bw, top); x.lineTo(a + bw, base); x.fill(); } else if (k === 1) { x.beginPath(); x.moveTo(a, base); x.lineTo(a, top + 14); x.arc(a + bw / 2, top + bw / 2, bw / 2, Math.PI, 0); x.lineTo(a + bw, base); x.fill(); } else { x.fillRect(a, top, bw + 0.6, h); if (k === 2) { x.fillRect(a + bw * 0.25, top - 14, bw * 0.5, 16); x.fillRect(a + bw * 0.48, top - 42, 3, 30); } if (k === 3) { x.fillRect(a + bw * 0.15, top - 18, bw * 0.3, 13); x.fillRect(a + bw * 0.18, top - 8, 3, 9); x.fillRect(a + bw * 0.4, top - 8, 3, 9); } }
+      x.fillStyle = bgkA(bgkLt(c, 0.5), 0.18); x.fillRect(a, top + (k === 1 ? bw / 2 : 0), 3, h);
+      if (lit) for (let wy = top + 16 + (k === 1 ? bw * 0.4 : 0); wy < base - 10; wy += 15) for (let wx = a + 8; wx < a + bw - 9; wx += 12) { const q = r(); if (q > 0.45) { x.fillStyle = bgkA(q > 0.93 ? '#8fe3ff' : lit, 0.25 + q * 0.5); x.fillRect(wx, wy, 6, 8); } }
+      a += bw; } }
+  // ── 植物 ──
+  const bgkPalm = (x, a, b, h, o = {}) => { const c = o.c || '#3f9e5a', lean = (o.lean || 0.12) * h, tx = a + lean, ty = b - h, lw = o.lw == null ? 3 : o.lw, ink = o.ink || BGK_INK;
+    bgkP(x, o.trunk || '#a8703f', lw && ink, lw, q => { q.moveTo(a - h * 0.045, b); q.quadraticCurveTo(a + lean * 0.15 - h * 0.02, b - h * 0.55, tx - h * 0.018, ty); q.lineTo(tx + h * 0.018, ty); q.quadraticCurveTo(a + lean * 0.3 + h * 0.03, b - h * 0.5, a + h * 0.05, b); q.closePath(); });
+    if (lw) for (let i = 1; i < 7; i++) { const t = i / 7.5, px = a + lean * t * t, py = b - h * t; bgkL(x, bgkA(BGK_INK, 0.35), 2, px - h * 0.03, py, px + h * 0.03, py - 3); }
+    for (const [an, l, d] of [[2.75, 0.5, 1], [0.4, 0.5, 1], [3.5, 0.52, 0], [-0.35, 0.52, 0], [4.15, 0.46, 0], [-1.0, 0.46, 0]]) { const L = l * h, ex = tx + Math.cos(an) * L, ey = ty + Math.sin(an) * L * 0.55 + L * 0.28, mx = tx + Math.cos(an) * L * 0.55, my = ty + Math.sin(an) * L * 0.75 - L * 0.2, w = h * 0.075;
+      bgkP(x, d ? bgkDk(c, 0.3) : c, lw && ink, lw, q => { q.moveTo(tx, ty); q.quadraticCurveTo(mx, my - w, ex, ey); q.quadraticCurveTo(mx + w * 0.1, my + w * 1.5, tx, ty + 3); }); if (!d) bgkP(x, null, bgkLt(c, 0.35), Math.max(1.4, lw * 0.6), q => { q.moveTo(tx, ty); q.quadraticCurveTo(mx, my + w * 0.05, ex, ey); }); }
+    if (o.nut !== 0) for (const [p, q] of [[-0.03, 0.035], [0.035, 0.04], [0, 0.06]]) bgkE(x, '#8a5a35', tx + p * h, ty + q * h, h * 0.03, h * 0.03, lw && ink, lw * 0.8); };
+  const bgkTree = (x, a, b, h, o = {}) => { const c = o.c || '#4fae6a', lw = o.lw == null ? 3 : o.lw, ink = o.ink || BGK_INK; bgkP(x, o.trunk || '#8a5a3c', lw && ink, lw, q => { q.moveTo(a - h * 0.07, b); q.quadraticCurveTo(a - h * 0.03, b - h * 0.2, a - h * 0.05, b - h * 0.45); q.lineTo(a + h * 0.05, b - h * 0.45); q.quadraticCurveTo(a + h * 0.03, b - h * 0.2, a + h * 0.08, b); q.closePath(); });
+    const pf = [[-0.24, -0.5, 0.2], [0.25, -0.5, 0.2], [-0.13, -0.72, 0.21], [0.15, -0.72, 0.2], [0, -0.56, 0.25], [0, -0.84, 0.16]]; const blob = (col, s, dx, dy) => { x.fillStyle = col; x.beginPath(); for (const [p, q, r] of pf) { x.moveTo(a + (p + dx) * h + r * h * s, b + (q + dy) * h); x.arc(a + (p + dx) * h, b + (q + dy) * h, r * h * s, 0, 7); } x.fill(); };
+    if (lw) { x.strokeStyle = ink; x.lineWidth = lw * 2; x.beginPath(); for (const [p, q, r] of pf) { x.moveTo(a + p * h + r * h, b + q * h); x.arc(a + p * h, b + q * h, r * h, 0, 7); } x.stroke(); } blob(bgkDk(c, 0.32), 1, 0, 0); blob(c, 0.86, -0.025, -0.035); blob(bgkLt(c, 0.28), 0.42, -0.08, -0.09); };
+  const bgkBush = (x, a, b, s, c = '#4fae6a', lw = 3) => { const pf = [[-0.9, -0.3, 0.5], [-0.3, -0.62, 0.62], [0.42, -0.5, 0.58], [1, -0.26, 0.42]]; const P = (r2, dx, dy) => { x.beginPath(); for (const [p, q, r] of pf) { x.moveTo(a + (p + dx) * s + r * s * r2, b + (q + dy) * s); x.arc(a + (p + dx) * s, b + (q + dy) * s, r * s * r2, 0, 7); } x.rect(a - 1.2 * s, b - 0.3 * s, 2.4 * s, 0.3 * s); }; if (lw) { P(1, 0, 0); x.strokeStyle = BGK_INK; x.lineWidth = lw * 2; x.stroke(); } P(1, 0, 0); x.fillStyle = bgkDk(c, 0.3); x.fill(); P(0.8, -0.06, -0.08); x.fillStyle = c; x.fill(); x.fillStyle = bgkLt(c, 0.3); for (const [p, q, r] of pf) { x.beginPath(); x.arc(a + (p - 0.16) * s, b + (q - 0.26) * s, r * s * 0.36, 0, 7); x.fill(); } };
+  const bgkTuft = (x, a, b, s, c) => { for (const [d, h] of [[-0.6, 0.7], [-0.2, 1.05], [0.25, 0.9], [0.65, 0.6]]) bgkP(x, c, null, 0, q => { q.moveTo(a + d * s * 0.6 - s * 0.16, b); q.quadraticCurveTo(a + d * s * 0.7, b - h * s * 0.6, a + d * s * 1.3, b - h * s); q.quadraticCurveTo(a + d * s * 0.9, b - h * s * 0.4, a + d * s * 0.6 + s * 0.16, b); }); };
+  // ── 街上的东西 ──
+  // 老店屋一间：x 左边、b 地面、w 宽、h 高。o：{c 墙色, sh 百叶窗色, sign 招牌字, sc 招牌色, lit 有开灯, seed, in 店里颜色}
+  function bgkShop(x, a, b, w, h, o) { const c = o.c, sh = o.sh, r = rng32(o.seed || 3), gh = h * 0.42, up = b - h, ink = BGK_INK, tr = bgkLt(c, 0.62);
+    bgkB(x, c, a, up, w, h, 0, ink, 4); x.fillStyle = bgkG(x, 0, up, 0, b, 0, bgkA(bgkLt(c, 0.5), 0.35), 0.5, bgkA(c, 0), 1, bgkA('#33205f', 0.35)); x.fillRect(a + 2, up + 2, w - 4, h - 4);
+    for (let i = 0; i < 5; i++) { x.fillStyle = bgkA(r() > 0.5 ? bgkDk(c, 0.4) : bgkLt(c, 0.5), 0.16); x.beginPath(); x.ellipse(a + r() * w, up + r() * h * 0.5, 10 + r() * 30, 6 + r() * 12, 0, 0, 7); x.fill(); }
+    // 屋顶的山墙
+    const pk = Math.floor(r() * 3), py = up - (pk === 1 ? 34 : 44); bgkP(x, tr, ink, 4, q => { q.moveTo(a - 5, up + 8); q.lineTo(a - 5, up - 10); if (pk === 0) { q.lineTo(a + w * 0.24, up - 10); q.quadraticCurveTo(a + w * 0.3, py, a + w / 2, py); q.quadraticCurveTo(a + w * 0.7, py, a + w * 0.76, up - 10); } else if (pk === 1) { q.lineTo(a + w * 0.2, up - 10); q.lineTo(a + w * 0.2, py + 10); q.lineTo(a + w * 0.36, py + 10); q.lineTo(a + w * 0.36, py - 8); q.lineTo(a + w * 0.64, py - 8); q.lineTo(a + w * 0.64, py + 10); q.lineTo(a + w * 0.8, py + 10); q.lineTo(a + w * 0.8, up - 10); } else { q.lineTo(a + w * 0.3, up - 10); q.lineTo(a + w / 2, py - 4); q.lineTo(a + w * 0.7, up - 10); } q.lineTo(a + w + 5, up - 10); q.lineTo(a + w + 5, up + 8); q.closePath(); });
+    bgkE(x, sh, a + w / 2, up - 16, 9, 9, ink, 3); bgkB(x, bgkDk(tr, 0.2), a - 5, up + 6, w + 10, 7, 0, ink, 2.5); for (const s of [0.04, 0.96]) bgkE(x, tr, a + w * s, up - 18, 7, 9, ink, 3);
+    // 楼上：拱窗 + 百叶
+    const n = w > 230 ? 3 : 2, ww = Math.min(52, w / n * 0.5), wh = h * 0.27, wy = up + h * 0.13; for (let i = 0; i < n; i++) { const cx = a + w * (i + 0.5) / n, lit = o.lit && r() > 0.3, op = r() > 0.45; bgkP(x, lit ? '#ffd87a' : '#4a3a78', ink, 3.5, q => { q.moveTo(cx - ww / 2, wy + wh); q.lineTo(cx - ww / 2, wy + ww / 2); q.arc(cx, wy + ww / 2, ww / 2, Math.PI, 0); q.lineTo(cx + ww / 2, wy + wh); q.closePath(); }); if (lit) { bgkL(x, '#c9782e', 2.5, cx, wy, cx, wy + wh); bgkL(x, '#c9782e', 2.5, cx - ww / 2, wy + ww / 2, cx + ww / 2, wy + ww / 2); x.fillStyle = 'rgba(180,80,40,.35)'; x.fillRect(cx - ww * 0.4, wy + wh * 0.55, ww * 0.35, wh * 0.45); }
+      for (const s of [-1, 1]) { const sw = ww * (op ? 0.42 : 0.5), sx = op ? cx + s * (ww / 2 + sw / 2 + 2) : cx + s * ww * 0.25; bgkB(x, sh, sx - sw / 2, wy + ww * 0.36, sw, wh - ww * 0.36, 1, ink, 3); for (let yy = wy + ww * 0.36 + 7; yy < wy + wh - 4; yy += 7) bgkL(x, bgkDk(sh, 0.45), 1.8, sx - sw / 2 + 3, yy, sx + sw / 2 - 3, yy); }
+      bgkB(x, tr, cx - ww * 0.75, wy + wh, ww * 1.5, 7, 2, ink, 2.5); if (r() > 0.5) { bgkB(x, '#c9673f', cx - 14, wy + wh - 11, 28, 11, 2, ink, 2.5); bgkTuft(x, cx - 6, wy + wh - 10, 13, '#4fae6a'); bgkTuft(x, cx + 7, wy + wh - 10, 11, '#6ac27a'); bgkE(x, '#ff7d9c', cx + 2, wy + wh - 20, 3.4); } }
+    // 冷气机、水管
+    if (r() > 0.35) { const ax = a + w * (r() > 0.5 ? 0.12 : 0.88) - 16, ay = up + h * 0.47; bgkB(x, '#e8e2ee', ax, ay, 32, 20, 3, ink, 2.5); bgkE(x, '#b9b0cc', ax + 12, ay + 10, 7, 7, ink, 2); bgkL(x, ink, 1.6, ax + 23, ay + 5, ax + 28, ay + 5); bgkL(x, ink, 1.6, ax + 23, ay + 10, ax + 28, ay + 10); }
+    // 五脚基：骑楼
+    const g0 = b - gh; x.fillStyle = o.in || '#6a3f63'; x.fillRect(a + 3, g0, w - 6, gh); if (o.lit) { x.fillStyle = bgkG(x, 0, g0, 0, b, 0, 'rgba(255,200,110,.95)', 0.7, 'rgba(240,140,80,.6)', 1, 'rgba(120,60,90,.5)'); x.fillRect(a + 3, g0, w - 6, gh); }
+    for (let k = 0; k < 3; k++) { const sy = g0 + gh * (0.3 + k * 0.2); bgkL(x, '#7a4632', 4, a + w * 0.16, sy, a + w * 0.84, sy); for (let xx = a + w * 0.18; xx < a + w * 0.82; xx += 13) { const q = r(); if (q > 0.22) bgkB(x, ['#e2574c', '#3aa58c', '#f2b642', '#5b7fd6', '#f3ead6', '#b86bd0'][Math.floor(q * 6)], xx, sy - 9 - q * 8, 9, 7 + q * 8, 2, bgkA(BGK_INK, 0.7), 1.5); } }
+    if (o.front) o.front(x, a, b, w, gh, r);
+    for (const px of [a, a + w - 20]) { bgkB(x, tr, px, g0 - 2, 20, gh + 2, 0, ink, 3.5); x.fillStyle = bgkA('#33205f', 0.25); x.fillRect(px + 13, g0, 6, gh); bgkB(x, sh, px - 2, b - 26, 24, 26, 1, ink, 3); bgkB(x, tr, px - 3, g0 + 4, 26, 9, 1, ink, 2.5); }
+    // 招牌
+    if (o.sign) { const sc = o.sc || '#c8322b', sy = g0 - 38; bgkB(x, bgkDk(sc, 0.4), a + 13, sy + 4, w - 26, 40, 4); bgkB(x, sc, a + 12, sy, w - 24, 39, 4, ink, 4); bgkB(x, null, a + 17, sy + 5, w - 34, 29, 2, '#ffd98a', 2); let z = 22; x.font = `900 ${z}px sans-serif`; while (x.measureText(o.sign).width > w - 48 && z > 9) x.font = `900 ${--z}px sans-serif`; bgkTx(x, o.sign, a + w / 2, sy + 21, z, '#fff3d0', { s: bgkDk(sc, 0.6), lw: 3 }); }
+  }
+  const bgkLant = (x, a, b, s, c = '#ff5a4a') => { bgkGlow(x, a, b, s * 3.4, '#ffb347', 0.5); bgkL(x, BGK_INK, 2, a, b - s * 1.4, a, b - s * 0.9); bgkE(x, c, a, b, s, s * 0.86, BGK_INK, 2.6); bgkE(x, null, a, b, s * 0.48, s * 0.86, bgkDk(c, 0.35), 1.6); bgkE(x, bgkA('#fff0b0', 0.75), a - s * 0.18, b + s * 0.05, s * 0.34, s * 0.5); for (const d of [-1, 1]) bgkB(x, '#ffcf5a', a - s * 0.42, b + d * s * 0.84 - s * 0.12, s * 0.84, s * 0.24, 1, BGK_INK, 1.8); bgkL(x, '#ffcf5a', 2.4, a, b + s, a, b + s * 1.55); };
+  const bgkWire = (x, x0, y0, x1, y1, sag, c = BGK_INK, lw = 2.4) => bgkP(x, null, c, lw, q => { q.moveTo(x0, y0); q.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sag * 2, x1, y1); });
+  const bgkOnWire = (x0, y0, x1, y1, sag, t) => [x0 + (x1 - x0) * t, (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * ((y0 + y1) / 2 + sag * 2) + t * t * y1];
+  const bgkStool = (x, a, b, s, c) => { for (const d of [-1, 1]) bgkP(x, bgkDk(c, 0.25), BGK_INK, 2.6, q => { q.moveTo(a + d * s * 0.32, b - s * 0.9); q.lineTo(a + d * s * 0.52, b); q.lineTo(a + d * s * 0.34, b); q.lineTo(a + d * s * 0.16, b - s * 0.9); q.closePath(); }); bgkL(x, bgkDk(c, 0.25), 3, a - s * 0.38, b - s * 0.4, a + s * 0.38, b - s * 0.4); bgkB(x, c, a - s * 0.48, b - s * 1.08, s * 0.96, s * 0.24, 3, BGK_INK, 2.6); bgkL(x, bgkLt(c, 0.5), 2, a - s * 0.36, b - s, a + s * 0.3, b - s); };
+  const bgkCrate = (x, a, b, s, c = '#c98a4b') => { bgkB(x, c, a - s / 2, b - s, s, s, s * 0.07, BGK_INK, 3); x.fillStyle = bgkA('#33205f', 0.22); x.fillRect(a + s * 0.3, b - s + 2, s * 0.18, s - 4); for (const q of [0.33, 0.66]) bgkL(x, bgkDk(c, 0.35), 2, a - s * 0.38, b - s * q, a + s * 0.38, b - s * q); for (const q of [0.09, 0.91]) { bgkB(x, bgkLt(c, 0.22), a - s / 2, b - s * q - s * 0.09, s, s * 0.18, 2, BGK_INK, 2.4); for (const d of [-0.42, 0.42]) bgkE(x, bgkDk(c, 0.6), a + d * s, b - s * q, 1.8); } };
+  // 小动物、灯
+  const bgkCat = (x, a, b, s, c = '#f0a04b', wag = 0) => { bgkP(x, null, BGK_INK, s * 0.26, q => { q.moveTo(a + s * 0.5, b - s * 0.1); q.quadraticCurveTo(a + s * 1.2, b - s * 0.1, a + s * (1.1 + wag * 0.2), b - s * (0.8 + wag * 0.1)); }); bgkP(x, null, c, s * 0.15, q => { q.moveTo(a + s * 0.5, b - s * 0.1); q.quadraticCurveTo(a + s * 1.2, b - s * 0.1, a + s * (1.1 + wag * 0.2), b - s * (0.8 + wag * 0.1)); }); bgkE(x, c, a + s * 0.12, b - s * 0.42, s * 0.5, s * 0.44, BGK_INK, 2.4); bgkP(x, c, BGK_INK, 2.4, q => { q.moveTo(a - s * 0.62, b - s * 0.95); q.lineTo(a - s * 0.56, b - s * 1.42); q.lineTo(a - s * 0.28, b - s * 1.2); q.lineTo(a - s * 0.02, b - s * 1.22); q.lineTo(a + s * 0.24, b - s * 1.4); q.lineTo(a + s * 0.24, b - s * 0.95); q.quadraticCurveTo(a - s * 0.2, b - s * 0.45, a - s * 0.62, b - s * 0.95); }); for (const d of [-0.36, 0]) bgkE(x, BGK_INK, a + d * s, b - s * 0.93, s * 0.06, s * 0.1); };
+  const bgkLamp = (x, a, b, h, d = 1) => { bgkP(x, null, BGK_INK, 9, q => { q.moveTo(a, b); q.lineTo(a, b - h + 24); q.quadraticCurveTo(a, b - h, a + d * 34, b - h); }); bgkP(x, null, '#5f7d8c', 4, q => { q.moveTo(a, b); q.lineTo(a, b - h + 24); q.quadraticCurveTo(a, b - h, a + d * 34, b - h); }); bgkB(x, '#5f7d8c', a - 9, b - 16, 18, 16, 2, BGK_INK, 3); const lx = a + d * 40; bgkGlow(x, lx, b - h + 12, 110, '#ffd27a', 0.55); bgkP(x, '#3f5866', BGK_INK, 3, q => { q.moveTo(lx - 18, b - h + 8); q.quadraticCurveTo(lx, b - h - 14, lx + 18, b - h + 8); q.closePath(); }); bgkE(x, '#fff0b8', lx, b - h + 10, 12, 6, BGK_INK, 2.4); };
+
+  // ── 要拿的东西（以前是 emoji）──
+  const bgkGun = (x, a, b, an, L, c = '#ff7a3c') => { x.save(); x.translate(a, b); x.rotate(an); if (Math.cos(an) < 0) x.scale(1, -1); const s = L / 30; x.scale(s, s); const k = BGK_INK, lw = Math.max(2, 1.4 / s);
+    bgkP(x, '#4b3f78', k, lw, q => { q.moveTo(-3, 2); q.lineTo(-7, 13); q.lineTo(1, 14); q.lineTo(5, 3); q.closePath(); }); bgkB(x, c, -8, -6, 24, 11, 4, k, lw); bgkB(x, '#ffe9b8', 15, -4, 10, 7, 2, k, lw); bgkB(x, '#36c5d9', 24, -5.5, 6, 10, 2, k, lw); bgkB(x, '#36c5d9', -2, -11, 11, 6, 3, k, lw); x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(-4, -4, 14, 2.4); x.restore(); };
+  const bgkHeart = (x, a, b, s, c = '#ff4d6d') => { const P = q => { q.moveTo(a, b + s * 0.9); q.bezierCurveTo(a - s * 1.5, b - s * 0.1, a - s * 0.8, b - s * 1.15, a, b - s * 0.4); q.bezierCurveTo(a + s * 0.8, b - s * 1.15, a + s * 1.5, b - s * 0.1, a, b + s * 0.9); }; bgkP(x, c, BGK_INK, Math.max(2, s * 0.24), P); bgkE(x, 'rgba(255,255,255,.75)', a - s * 0.45, b - s * 0.32, s * 0.2, s * 0.14, null, 0, -0.6); };
+  const bgkStarP = (q, a, b, r, r2, n, rot = -Math.PI / 2) => { for (let i = 0; i < n * 2; i++) { const g = rot + i * Math.PI / n, z = i % 2 ? r2 : r; q.lineTo(a + Math.cos(g) * z, b + Math.sin(g) * z); } q.closePath(); };
+  const bgkStar = (x, a, b, s, c = '#ffd43b', rot) => { bgkP(x, c, BGK_INK, Math.max(2, s * 0.2), q => bgkStarP(q, a, b, s, s * 0.52, 5, rot)); bgkE(x, 'rgba(255,255,255,.75)', a - s * 0.2, b - s * 0.24, s * 0.16, s * 0.1); };
+  const bgkKey = (x, a, b, s) => { const k = BGK_INK, c = '#ffd043'; for (const [col, w] of [[k, s * 0.5], [c, s * 0.26]]) { bgkE(x, null, a, b - s * 0.5, s * 0.42, s * 0.42, col, w); bgkL(x, col, w, a, b - s * 0.05, a, b + s); bgkL(x, col, w, a, b + s * 0.9, a + s * 0.4, b + s * 0.9); bgkL(x, col, w, a, b + s * 0.5, a + s * 0.32, b + s * 0.5); } bgkL(x, '#fff3b8', s * 0.09, a - s * 0.38, b - s * 0.7, a - s * 0.16, b - s * 0.88); };
+
+  // ── 特效（每一格画的，都很便宜）──
+  const bgkHit = (x, a, b, r, k, c = '#ffd43b', seed = 0) => { // k 0..1：漫画爆炸
+    if (k >= 1) return; if (x.canvas.isConnected && !x.getTransform().b) { const q = pplQ(r), n = Math.max(0, Math.floor(k * 8)), s = Math.abs(Math.round(seed)) % 3, e = q * 2.4; return pplBake(x, 'hit' + c + n + s + '|' + q.toFixed(1), a, b, e, e, e, e, g => bgkHit(g, 0, 0, q, n / 8, c, s)); } const z = r * (0.55 + 0.6 * Math.sqrt(k)), al = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45; x.save(); x.globalAlpha *= al; const rot = seed * 1.7;
+    bgkP(x, c, BGK_INK, Math.max(2, r * 0.09), q => { for (let i = 0; i < 18; i++) { const g = rot + i * BGK_TAU / 18, m = i % 2 ? 0.56 : 0.86 + ((i * 7 + 3) % 5) * 0.055; q.lineTo(a + Math.cos(g) * z * m, b + Math.sin(g) * z * m); } q.closePath(); }); bgkP(x, '#fff', null, 0, q => bgkStarP(q, a, b, z * 0.52, z * 0.27, 7, rot));
+    for (let i = 0; i < 5; i++) { const g = rot + i * 1.26 + 0.4, d = z * (0.9 + k * 0.8); bgkE(x, i % 2 ? '#fff' : c, a + Math.cos(g) * d, b + Math.sin(g) * d, r * 0.09 * (1 - k * 0.5), undefined, BGK_INK, 1.4); } x.restore(); };
+  const bgkPuff = (x, a, b, r, k, c = '#fff', dir = 0) => { if (k >= 1) return; if (x.canvas.isConnected && !x.getTransform().b) { const q = pplQ(r), n = Math.max(0, Math.floor(k * 8)), e = q * 2.1; return pplBake(x, 'puff' + c + n + dir + '|' + q.toFixed(1), a, b, e, e, e, q, g => bgkPuff(g, 0, 0, q, n / 8, c, dir)); } x.save(); x.globalAlpha *= (1 - k) * 0.85; for (let i = 0; i < 4; i++) { const g = dir ? Math.PI + (i - 1.5) * 0.4 : i * 1.57 + 0.6, d = r * k * 1.5; bgkE(x, c, a + Math.cos(g) * d * (dir || 1), b - Math.abs(Math.sin(g)) * d * 0.5 - r * 0.1, r * (0.42 - k * 0.2) * (1 - (i % 2) * 0.25)); } x.restore(); };
+  const bgkStars = (x, a, b, r, t, n = 3) => { for (let i = 0; i < n; i++) { const g = t * 4 + i * BGK_TAU / n; bgkStar(x, a + Math.cos(g) * r, b + Math.sin(g) * r * 0.32, r * 0.24, '#ffd43b', t * 3); } }; // 头晕的星星
+  const bgkRays = (x, W, H, a, b, c, t, n = 26) => { x.save(); x.fillStyle = c; const R = Math.hypot(W, H); for (let i = 0; i < n; i++) { const g = i * BGK_TAU / n + ((i * 37) % 11) * 0.02, r0 = Math.min(W, H) * (0.42 + ((i * 53 + Math.floor(t * 14) * 29) % 17) / 90), w = 0.018 + (i % 3) * 0.01; x.beginPath(); x.moveTo(a + Math.cos(g) * r0, b + Math.sin(g) * r0); x.lineTo(a + Math.cos(g - w) * R, b + Math.sin(g - w) * R); x.lineTo(a + Math.cos(g + w) * R, b + Math.sin(g + w) * R); x.fill(); } x.restore(); };
+  // ── 只有头的人物（圆圆的角色用：绑在一起、飞的、滚的）：同一个人物的模型，只留头、耳朵、帽子 ──
+  // x, y = 下巴的位置；H = 下巴到头顶（像素，帽子耳朵另外算）；o：{mood, dir, rot, sx, sy, yaw, el, alpha}
+  const bgkHdD = {};
+  const bgkHdDef = d => { if (bgkHdD[d.vk]) return bgkHdD[d.vk]; const e = Object.create(d); e.id = d.id + '_hd'; e.vk = d.vk + '_hd'; for (const lod of [-1, 0, 1]) { if (chxDat[e.id + lod]) continue; const D = chxData(d, lod), I = [], on = v => { const b = D.J[v * 4]; return b === 2 || b === 18 || b === 19; }; for (let i = 0; i < D.I.length; i += 3) if (on(D.I[i]) && on(D.I[i + 1]) && on(D.I[i + 2])) I.push(D.I[i], D.I[i + 1], D.I[i + 2]); const Q = { ...D, I: Uint32Array.from(I), face: null, CL: null }; delete Q.face; delete Q.CL; delete Q.CLv; chxDat[e.id + lod] = Q; } return (bgkHdD[d.vk] = e); };
+  function bgkHead(ctx, who, x, y, H, o = {}) {
+    if (!(H > 1)) return; const d = bgkHdDef(chxOf(who)), m = ctx.getTransform(), k = Math.min(3, Math.max(0.5, Math.hypot(m.a, m.b))), mood = o.mood || 'ok', S = [48, 72, 104, 150, 220, 320].find(v => v >= H * k * 1.6) || 440, yq = Math.round((o.yaw == null ? 0.62 : o.yaw) / (Math.PI / 12)), el = o.el == null ? 0.08 : o.el, bl = o.blink && !o.mood ? 2 : 0, K = 'hd' + d.vk + S + yq + ':' + el;
+    const s = chxSprite(K + mood + bl, K, () => { let q = null; const r = chxDraw(d, { lod: S >= 150 ? 0 : 1, yaw: yq * Math.PI / 12, el, anim: 'idle', k: 0, t: 0, mood, bl, S, box: (D, V) => { let a = 9, b = -9, c = 9, e = -9; for (const i of D.I) { a = Math.min(a, V[i * 3]); b = Math.max(b, V[i * 3]); c = Math.min(c, V[i * 3 + 1]); e = Math.max(e, V[i * 3 + 1]); } q = [a, b, c, e]; return [a - 0.03, b + 0.03, c - 0.03, e + 0.03]; } }); const cx = chxOf(who).s.head.c[0] || 0; r.y0 = -q[2] * S; r.H = (1 - q[2]) * S; r.cx = cx; return r; }), z = H / s.H;
+    ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y); if (o.rot) { ctx.translate(0, -H / 2); ctx.rotate(o.rot); ctx.translate(0, H / 2); } ctx.scale((o.dir === -1 ? -1 : 1) * (o.sx || 1), o.sy || 1); ctx.drawImage(s.c, -s.x * z, (-s.y - s.y0) * z, s.c.width * z, s.c.height * z); ctx.restore();
+  }
+
+  // ═════════ 🧍 平面（2D）游戏里的人：外面选好的那个人物（前缀 ppl）2026-12-24 ═════════
+  // 参数跟 chx2 一样。不同的地方：chx2 每一格都把小图放大缩小，手机很吃力；这里每个动作先在旁边（Web Worker）照现在的大小画好，游戏里只是一格对一格搬过去，主线不会停。
+  // pplDraw(ctx, 玩家id, x, y脚底, 身高, {anim, t, dir, yaw, view, mood, rot, alpha, ring, shadow, even, dirs})：还没画好先用他上一张；一张都没有（开场头几格）回传 false。
+  // pplWarm(ids, 画面上几个像素高, [{anim, ...}])：倒数的时候先画好。名字用 pplTag：同一个名字只画一次字。
+  const PPL_CAP = 10e6, PPL_N = { idle: 6, aim: 2, sit: 4, drive: 2, down: 4, fall: 4, sleep: 4, block: 2, dance1: 10, dance2: 10, dance3: 10 };
+  const pplSets = new Map(), pplTags = new Map(), pplJobs = [], pplHot = [], pplCur = {}, pplWas = {}; let pplPx = 0, pplBusy = 0, pplUse = 0, pplT = 0, pplSyncAt = 0;
+  const pplGrid = H => Math.max(14, Math.round(16 * Math.pow(1.09, Math.round(Math.log(H / 16) / Math.log(1.09))))); // 大小一级一级（9% 一级），镜头远近慢慢动也不会一直重画
+  const pplFree = s => { for (const r of s.f.values()) { if (!r.c) continue; pplPx -= r.c.width * r.c.height; if (r.c.close) r.c.close(); else r.c.width = r.c.height = 1; r.c = null; } s.f.clear(); s.idle = null; };
+  const pplSweep = () => { pplT = 0; if (performance.now() - pplUse > 15000 && !pplBusy) { pplJobs.length = pplHot.length = 0; for (const s of pplSets.values()) pplFree(s); for (const v of pplBk.values()) v.c.width = v.c.height = 1; pplBk.clear(); pplBkPx = 0; pplSets.clear(); pplTags.clear(); for (const k in pplCur) delete pplCur[k]; for (const k in pplWas) delete pplWas[k]; return; } pplT = setTimeout(pplSweep, 8000); }; // 离开游戏 15 秒：全部放掉
+  const pplLive = () => { if (!pplT) pplT = setTimeout(pplSweep, 8000); };
+  const pplStore = (s, k, r) => {
+    if (!r) { s.f.delete(k); return; } r.S = s.S; s.f.set(k, r); if (!s.idle || k.startsWith('idle')) s.idle = r; pplPx += r.c.width * r.c.height; pplLive();
+    if (pplPx > PPL_CAP) for (const [q, v] of [...pplSets].sort((a, b) => a[1].at - b[1].at)) { if (pplPx <= PPL_CAP * 0.8 || pplUse - v.at < 400) break; pplFree(v); pplSets.delete(q); }
+  };
+  const pplMake = (d, o, f) => { const r = chxDraw(d, o); if (!f) return r; const c = chxCv(r.c.width, r.c.height), g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); return { c, x: c.width - r.x, y: r.y }; }; // 开不了 Worker 的手机：自己画
+  const pplAsk = j => { const { s, k, d, o, f } = j; if (s.f.has(k)) return false; s.f.set(k, {}); // {} = 正在画
+    if (chxWkAsk({ k: 'pic', d: d.vk, o, f }, r => { pplBusy--; if (pplSets.get(s.key) !== s) { if (r && r.c.close) r.c.close(); } else pplStore(s, k, r || pplMake(d, o, f)); pplPump(); })) pplBusy++; else pplStore(s, k, pplMake(d, o, f)); return true; };
+  const pplPump = () => { while (pplBusy < 2 && (pplHot.length || pplJobs.length)) { if (pplAsk(pplHot.shift() || pplJobs.shift()) && !pplBusy) { setTimeout(pplPump, 30); return; } } };
+  // o + 第几格 -> 哪一张
+  const pplPic = (d, S, an, fr, n, o) => {
+    const A = CHX_AN[an], N = o.dirs || 12, top = o.view === 'top', w = o.yaw == null ? -1 : ((Math.round(o.yaw / 6.28319 * N) % N) + N) % N, mir = w >= 0 ? w > N / 2 : o.dir === -1, f = mir && !o.step, yaw = w >= 0 ? (mir ? N - w : w) * 6.28319 / N : o.view === 'front' ? 0.25 : o.view === 'back' ? 2.84 : top ? 0.6 : 1, sk = d.vk + '|' + S + (top ? 't' : '') + (o.even ? 'e' : '');
+    let s = pplSets.get(sk); if (!s) pplSets.set(sk, (s = { key: sk, S, f: new Map(), idle: null, at: 0 })); s.at = pplUse; const aim = o.aim ? Math.round(o.aim * 3) / 3 : 0;
+    return { s, d, f, mir, n, an, fr, yaw, aim, k: an + fr + (f ? 'L' : 'R') + Math.round(yaw * 10) + (o.mood || '') + (aim ? '^' + aim : '') };
+  };
+  const pplFull = (j, S, o) => { const A = CHX_AN[j.an]; j.o = { lod: S >= 200 ? 0 : 1, yaw: j.yaw, el: o.view === 'top' ? 0.85 : 0.1, anim: j.an, k: j.fr / j.n, t: 0, mood: o.mood || A.m || 'ok', bl: A.shut && !o.mood ? 2 : 0, S, aim: j.aim, even: o.even ? 1 : 0 }; return j; };
+  const pplFrames = an => PPL_N[an] || (CHX_AN[an].loop ? 8 : Math.max(3, Math.round(CHX_AN[an].d * 12)));
+  function pplDraw(ctx, who, x, y, h, o) {
+    if (!(h > 1)) return false; const d = chxOf(who), m = ctx.getTransform(), z = Math.hypot(m.a, m.b), H = h * z, id = who.id || who, now = performance.now(), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], n = pplFrames(an), t = o.t || 0; pplUse = now;
+    const st = o.step || 1.1; let S = pplCur[id]; if (!S || H / S > st || S / H > st) S = pplCur[id] = pplGrid(H);
+    const k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), j = pplPic(d, S, an, fr, n, o); let r = j.s.f.get(j.k);
+    if (!r) { if (pplBusy >= 2) { if (pplHot.length < 12 && !pplHot.some(q => q.k === j.k && q.s === j.s)) pplHot.push(pplFull(j, S, o)); } else if (chxWkGet() || now - pplSyncAt > 120) { pplSyncAt = now; pplAsk(pplFull(j, S, o)); r = j.s.f.get(j.k); } } // 现在就要的排在前面
+    if (r && r.c) pplWas[id] = r; else { r = pplWas[id]; if (!r || !r.c) r = j.s.idle; bgkMiss.n++; } // 还不是要的那一格：外面在存图的就先不存
+    if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(x, y, h * 0.24, h * (o.view === 'top' ? 0.17 : 0.06), 0, 0, 6.2832); ctx.fill(); }
+    if (o.ring) { ctx.strokeStyle = o.ring; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(x, y, h * 0.28, h * (o.view === 'top' ? 0.2 : 0.075), 0, 0, 6.2832); ctx.stroke(); }
+    if (!r || !r.c) return false; const al = ctx.globalAlpha; if (o.alpha != null) ctx.globalAlpha = al * o.alpha;
+    const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f, rot = (o.rot || 0) + (m.b ? Math.atan2(m.b, m.a) : 0);
+    const sk = o.step ? H / r.S : 1, mx = o.step && j.mir ? -sk : sk; // o.step：镜头一直远近的游戏，大小差这么多倍才重画，中间放大缩小搬（不然旁边的 Worker 一直在画，手机会热）
+    if (rot) { const c = Math.cos(rot), q = Math.sin(rot), u = H * 0.45, c0 = m.a / z, q0 = m.b / z; ctx.setTransform(c * mx, q * mx, -q * sk, c * sk, X + q0 * u, Y - c0 * u); ctx.drawImage(r.c, -r.x, u / sk - r.y); } else if (o.step) { ctx.setTransform(mx, 0, 0, sk, X, Y); ctx.drawImage(r.c, -r.x, -r.y); } else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(r.c, Math.round(X - r.x), Math.round(Y - r.y)); }
+    ctx.setTransform(m); if (o.alpha != null) ctx.globalAlpha = al; return true;
+  }
+  // 倒数的时候先画好。px = 画面上几个像素高；jobs = [{anim, view, yaws: [..], both: 1（左右都要）, ...}]
+  function pplWarm(ids, px, jobs) {
+    const S = pplGrid(px); pplUse = performance.now(); pplLive(); for (const q of jobs) for (const id of ids) { if (!CHX_AN[q.anim]) continue; const d = chxOf(id), n = pplFrames(q.anim), last = CHX_AN[q.anim].loop ? n - 1 : n;
+      for (const v of q.yaws ? q.yaws.map(yaw => ({ ...q, yaw })) : q.both ? [q, { ...q, dir: -1 }] : [q]) for (let fr = 0; fr <= (q.one ? 0 : last); fr++) pplJobs.push(pplFull(pplPic(d, S, q.anim, fr, n, v), S, v)); }
+    if (pplJobs.length > 900) pplJobs.length = 900; pplPump();
+  }
+  // 名字牌（小胶囊，左边一点是自己的颜色；样子跟 bgkTag 一样）：每个名字只画一次，之后是搬图。x, y = 正中间。回传宽度
+  function pplTag(ctx, txt, x, y, size, col, mine, tc) {
+    const m = ctx.getTransform(), z = Math.max(8, Math.round(size * m.a * 2) / 2), k = txt + '|' + col + z + (mine ? 1 : 0) + (tc || ''); pplUse = performance.now(); let c = pplTags.get(k);
+    if (!c) { let g = chxCv(2).getContext('2d'); g.font = `800 ${z}px sans-serif`; c = chxCv(Math.ceil(g.measureText(txt).width + z * 1.5) + 4, Math.ceil(z * 1.45) + 4); g = c.getContext('2d'); bgkTag(g, txt, c.width / 2, c.height / 2, z, col, mine, tc); if (pplTags.size > 200) pplTags.clear(); pplTags.set(k, c); pplLive(); }
+    if (m.b) ctx.drawImage(c, x - c.width / 2 / m.a, y - c.height / 2 / m.a, c.width / m.a, c.height / m.a); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, Math.round(m.a * x + m.e - c.width / 2), Math.round(m.d * y + m.f - c.height / 2)); ctx.setTransform(m); } return c.width / m.a;
+  }
+  // 会一直画的小东西（车身、箱子、头像格、字）：照现在的大小画一次存起来，key 一样就只是搬图。(x, y) = 基准点；l t r b = 往左、上、右、下多大。draw(g) 里 (0,0) 就是基准点
+  // 里面有头像、图还没载好（bgkMiss 变了）就这一格照画、不存。大小会慢慢变的东西先用 pplQ 把大小分级，不然每一格都重画
+  const pplBk = new Map(); let pplBkPx = 0; const pplQ = v => Math.pow(1.05, Math.round(Math.log(v) / Math.log(1.05)));
+  function pplGet(key, z, l, t, r, b, draw) {
+    const k = key + '|' + z.toFixed(3); let c = pplBk.get(k); pplUse = performance.now();
+    if (c) { if (pplUse - c.at > 1000) { c.at = pplUse; pplBk.delete(k); pplBk.set(k, c); } return c; }
+    c = { c: chxCv(Math.ceil((l + r) * z) + 2, Math.ceil((t + b) * z) + 2), x: Math.round(l * z) + 1, y: Math.round(t * z) + 1, at: pplUse }; const g = c.c.getContext('2d'), n = bgkMiss.n; g.setTransform(z, 0, 0, z, c.x, c.y); g.lineJoin = g.lineCap = 'round'; draw(g);
+    if (bgkMiss.n === n) { pplBk.set(k, c); pplBkPx += c.c.width * c.c.height; pplLive(); for (const [q, v] of pplBk) { if (pplBkPx < 5e6) break; if (q === k) continue; pplBkPx -= v.c.width * v.c.height; v.c.width = v.c.height = 1; pplBk.delete(q); } }
+    return c;
+  }
+  function pplBake(ctx, key, x, y, l, t, r, b, draw) {
+    const m = ctx.getTransform(), c = pplGet(key, m.a, l, t, r, b, draw); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(m.a * x + m.e) - c.x, Math.round(m.a * y + m.f) - c.y); ctx.setTransform(m);
+  }
+  // 只有头（跟 bgkHead 一样的参数）：照现在的大小存一张，没有歪、没有压扁就一格对一格搬
+  function pplHead(ctx, id, x, y, H, o = {}) {
+    const m = ctx.getTransform(), z = Math.hypot(m.a, m.b), S = pplQ(H * z), d = chxOf(id), dir = o.dir === -1 ? -1 : 1, c = pplGet('hd' + d.vk + (o.mood || 'ok') + dir + (o.yaw == null ? '' : o.yaw) + '|' + S.toFixed(1), 1, S * 0.95, S * 1.7, S * 0.95, S * 0.35, g => bgkHead(g, id, 0, 0, S, { mood: o.mood, yaw: o.yaw, dir }));
+    const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f, rot = (o.rot || 0) + (m.b ? Math.atan2(m.b, m.a) : 0), sx = o.sx || 1, sy = o.sy || 1;
+    if (Math.abs(rot) < 0.03 && Math.abs(sx - 1) < 0.03 && Math.abs(sy - 1) < 0.03) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(X) - c.x, Math.round(Y) - c.y); }
+    else { const a = Math.cos(rot), q = Math.sin(rot), u = S / 2, a0 = m.a / z, q0 = m.b / z; ctx.setTransform(a * sx, q * sx, -q * sy, a * sy, X + q0 * u, Y - a0 * u); ctx.drawImage(c.c, -c.x, u - c.y); }
+    ctx.setTransform(m);
+  }
+
+  // ═════════ 🎨 2D 游戏的画面：🥋 街头格斗（天台、相扑的新画面在 agent/skins，还比线上重，没放）═════════
+  // 只有画面：规则、碰撞、网络都在 app.js 原本的地方。人物 = 自己选的那个（chx2），场景工具在 bgk.js。
+
+  // ───────── 🥋 街头格斗：黄昏的老街 ─────────
+  // 两层：远的（天空 + 楼，跟着镜头走 0.3）和近的（店屋 + 路，跟着地面走）
+  const SFB = { X: -260, Y: -700, W: 1520, H: 1640, G: 452 }; // 近的那层盖住世界哪里；G = 店屋的地面
+  function sfFarArt(x, w, h) {
+    bgkSky(x, w, h, [0, '#3a2a86', 0.3, '#7d4bb0', 0.52, '#e0688f', 0.7, '#ff9d6e', 0.84, '#ffd58c', 1, '#ffe3a8'], { stars: 46, seed: 4, sun: [w * 0.62, h * 0.72, 46, '#ffd27a'] });
+    for (const [a, b, s, c, d] of [[0.16, 0.36, 46, '#ff9f9a', '#a35bb5'], [0.5, 0.2, 34, '#c77fcf', '#6b459f'], [0.84, 0.42, 58, '#ffb79a', '#c46aa6'], [0.36, 0.55, 30, '#ffd0a0', '#e88a8e']]) bgkCloud(x, w * a, h * b, s, c, d);
+    bgkCity(x, w, h, h * 0.16, h * 0.4, '#a05a9c', '#ffd98a', 11, { w: 74 }); x.fillStyle = bgkG(x, 0, h * 0.6, 0, h, 0, 'rgba(255,170,130,0)', 1, 'rgba(255,190,140,.55)'); x.fillRect(0, h * 0.6, w, h * 0.4);
+    bgkCity(x, w, h, h * 0.08, h * 0.25, '#6e4490', '#ffcf7a', 23, { w: 92 });
+  }
+  function sfStreetArt(x) {
+    x.translate(-SFB.X, -SFB.Y); const G = SFB.G, L = SFB.X, R = SFB.X + SFB.W, r = rng32(77);
+    // 店屋
+    const kopi = (q, a, b, w) => { bgkB(q, '#8a4a32', a + 34, b - 46, w - 68, 46, 3, BGK_INK, 3); for (let i = 0; i < 6; i++) bgkL(q, '#6b3626', 2, a + 44 + i * (w - 88) / 5, b - 42, a + 44 + i * (w - 88) / 5, b - 4); bgkB(q, '#f3e3c2', a + 28, b - 54, w - 56, 10, 3, BGK_INK, 3); for (const [i, c] of [[0.24, '#f6f0e4'], [0.36, '#3aa58c'], [0.5, '#f6f0e4'], [0.64, '#e2574c']]) { bgkB(q, c, a + w * i, b - 70, 13, 16, 3, BGK_INK, 2.4); bgkE(q, '#5a2f22', a + w * i + 6.5, b - 69, 4.5, 2); } };
+    const barber = (q, a, b, w) => { const cx = a + w - 40; bgkB(q, '#ffffff', cx, b - 116, 14, 62, 6, BGK_INK, 3); q.save(); q.beginPath(); q.rect(cx + 1, b - 112, 12, 54); q.clip(); for (let i = 0; i < 9; i++) bgkL(q, i % 2 ? '#e2574c' : '#3f7fd6', 5, cx - 4, b - 112 + i * 9, cx + 20, b - 122 + i * 9); q.restore(); bgkB(q, '#5a7fb8', a + 44, b - 62, 46, 40, 5, BGK_INK, 3); bgkB(q, '#5a7fb8', a + 40, b - 30, 54, 14, 5, BGK_INK, 3); bgkB(q, '#c9d2e2', a + 62, b - 16, 9, 16, 1, BGK_INK, 2.4); };
+    const cloth = (q, a, b, w, gh) => { ['#e2574c', '#f2b642', '#3aa58c', '#8a5bd0', '#ff8fb0', '#3f7fd6'].forEach((c, i) => { const px = a + 30 + i * (w - 60) / 6; bgkB(q, c, px, b - gh * 0.72, (w - 60) / 6 - 5, gh * 0.62, 2, BGK_INK, 2.4); for (let k = 0; k < 4; k++) bgkE(q, bgkLt(c, 0.5), px + 9, b - gh * 0.62 + k * 17, 3); }); };
+    [[-270, 290, 520, { c: '#3fa79a', sh: '#e8b04a', sign: '布庄 KAIN', sc: '#7a3f9c', front: cloth }], [18, 272, 470, { c: '#f2c36b', sh: '#2f8f7a', sign: '老街茶室 KOPITIAM', sc: '#2b7a5f', front: kopi }], [288, 244, 548, { c: '#e88a8a', sh: '#4a6fb8', sign: '理发 GUNTING', sc: '#2f5fa8', front: barber }], [530, 268, 486, { c: '#8fb6e6', sh: '#c8553f', sign: '跌打 · 凉茶', sc: '#b8322b' }], [796, 240, 540, { c: '#f0a273', sh: '#5b4a9c', sign: '杂货 RUNCIT', sc: '#a8452f' }], [1034, 260, 480, { c: '#b9d68a', sh: '#a8483f', sign: '唱片 KEDAI LAGU', sc: '#33476f' }]].forEach(([a, w, h, o], i) => bgkShop(x, a, G, w, h, { lit: 1, seed: 40 + i * 13, ...o }));
+    // 电线（会摇的灯笼每一格画，这里只有线）
+    bgkWire(x, L, -60, 560, -110, 46); bgkWire(x, 520, -90, R, -40, 52);
+    // 骑楼地 + 路沿
+    x.fillStyle = bgkG(x, 0, G, 0, 505, 0, '#8d6a8e', 1, '#c08a86'); x.fillRect(L, G, SFB.W, 50); for (let a = L; a < R; a += 34) { bgkL(x, 'rgba(60,35,90,.35)', 2, a, G + 2, a - 16, 498); bgkP(x, (Math.round((a - L) / 34) % 2) ? 'rgba(255,214,150,.2)' : 'rgba(90,60,130,.18)', null, 0, q => { q.moveTo(a, G + 2); q.lineTo(a + 34, G + 2); q.lineTo(a + 18, 498); q.lineTo(a - 16, 498); }); } bgkL(x, 'rgba(60,35,90,.35)', 2, L, 474, R, 474);
+    x.fillStyle = 'rgba(42,27,61,.35)'; x.fillRect(L, G, SFB.W, 9);
+    bgkB(x, '#d9b3a0', L - 5, 496, SFB.W + 10, 9, 0); for (let a = L, i = 0; a < R; a += 62, i++) bgkB(x, i % 2 ? '#f0e4e0' : '#4a3a62', a, 504, 62, 13, 0); bgkL(x, BGK_INK, 3.5, L, 496, R, 496); bgkL(x, BGK_INK, 3.5, L, 518, R, 518);
+    // 路：湿湿的，照出店的灯
+    x.fillStyle = bgkG(x, 0, 518, 0, 960, 0, '#6b557f', 0.25, '#57467a', 1, '#33285c'); x.fillRect(L, 519, SFB.W, 500);
+    for (let i = 0; i < 420; i++) { const a = L + r() * SFB.W, b = 524 + r() * 400, s = 1 + r() * 2.6; x.fillStyle = r() > 0.5 ? 'rgba(255,220,190,.10)' : 'rgba(30,18,60,.20)'; x.beginPath(); x.ellipse(a, b, s * 2.2, s, 0, 0, 7); x.fill(); }
+    for (const [a, c] of [[-120, '#ffb0d0'], [150, '#ffd27a'], [410, '#ffb27a'], [660, '#ffd27a'], [910, '#ffc27a'], [1160, '#a8f0d0']]) { x.save(); x.translate(a, 640); x.scale(1, 1.5); bgkGlow(x, 0, 0, 100, c, 0.32); x.restore(); for (let k = 0; k < 6; k++) { x.fillStyle = bgkA(c, 0.13); x.beginPath(); x.ellipse(a + (r() - 0.5) * 90, 600 + k * 24, 34 + r() * 34, 3, 0, 0, 7); x.fill(); } }
+    // 打架的场：地上画的格子
+    bgkB(x, 'rgba(255,206,120,.12)', 46, 536, 908, 54, 8); for (let c = 0; c < SG.N; c++) { const a = sgX(c); bgkP(x, c % 2 ? 'rgba(255,236,200,.16)' : 'rgba(255,170,110,.18)', 'rgba(255,240,214,.62)', 3, q => { q.moveTo(a - 43, 542); q.lineTo(a + 43, 542); q.lineTo(a + 47, 582); q.lineTo(a - 47, 582); q.closePath(); }); }
+    for (const [a, d] of [[62, 1], [938, -1]]) { const z = a - d * 34; bgkB(x, '#ff7a3c', z - 13, 540, 26, 9, 3, BGK_INK, 3); bgkP(x, '#ff7a3c', BGK_INK, 3, q => { q.moveTo(z - 9, 541); q.lineTo(z - 3, 500); q.lineTo(z + 3, 500); q.lineTo(z + 9, 541); q.closePath(); }); bgkB(x, '#ffffff', z - 6, 516, 12, 8, 0); }
+    for (let a = L + 10; a < R; a += 150) bgkB(x, 'rgba(255,214,110,.75)', a, 668, 78, 9, 3);
+    bgkE(x, '#4a3b6b', 690, 720, 46, 17, BGK_INK, 3.5); for (let i = -2; i < 3; i++) bgkL(x, '#7a679c', 3.5, 690 + i * 15, 709 + Math.abs(i) * 2, 690 + i * 15, 731 - Math.abs(i) * 2);
+    // 骑楼下的东西：摩托、桌椅、花盆、箱子、猫
+    const moto = (a, b, c) => { for (const d of [-34, 36]) { bgkE(x, '#33285c', a + d, b - 15, 16, 16, BGK_INK, 4); bgkE(x, '#cfc6e2', a + d, b - 15, 7, 7, BGK_INK, 2); } bgkP(x, c, BGK_INK, 3.5, q => { q.moveTo(a - 46, b - 32); q.quadraticCurveTo(a - 20, b - 54, a + 2, b - 34); q.lineTo(a + 16, b - 24); q.lineTo(a + 30, b - 58); q.lineTo(a + 42, b - 56); q.quadraticCurveTo(a + 50, b - 30, a + 36, b - 28); q.quadraticCurveTo(a + 20, b - 6, a - 12, b - 12); q.quadraticCurveTo(a - 40, b - 14, a - 46, b - 32); }); bgkB(x, '#33285c', a - 38, b - 54, 42, 10, 5, BGK_INK, 3); bgkL(x, BGK_INK, 4.5, a + 32, b - 56, a + 24, b - 70); bgkE(x, '#fff0b8', a + 44, b - 48, 6, 6, BGK_INK, 2.4); }; moto(330, 494, '#3aa58c'); moto(1096, 496, '#e2574c');
+    const tb = (a, b) => { bgkL(x, BGK_INK, 6, a - 20, b, a + 16, b - 34); bgkL(x, BGK_INK, 6, a + 20, b, a - 16, b - 34); bgkE(x, '#f4ecdf', a, b - 37, 40, 9, BGK_INK, 3.5); bgkB(x, '#e2574c', a - 16, b - 52, 9, 14, 2, BGK_INK, 2); bgkB(x, '#ffffff', a + 4, b - 48, 14, 10, 3, BGK_INK, 2); }; bgkStool(x, 78, 492, 34, '#e2574c'); tb(128, 494); bgkStool(x, 180, 494, 34, '#3f7fd6'); bgkStool(x, 214, 490, 32, '#e2574c');
+    for (const [a, c] of [[572, '#c9673f'], [606, '#3f7fd6'], [838, '#c9673f']]) { bgkP(x, c, BGK_INK, 3, q => { q.moveTo(a - 16, 466); q.lineTo(a + 16, 466); q.lineTo(a + 11, 494); q.lineTo(a - 11, 494); q.closePath(); }); bgkBush(x, a, 468, 17, a === 606 ? '#5fc27a' : '#3f9e5a', 2.6); }
+    bgkCrate(x, 952, 494, 40); bgkCrate(x, 990, 494, 34, '#b8763f'); bgkCrate(x, 968, 455, 32, '#d99a55'); for (const [a, b, c] of [[958, 420, '#ff8a3c'], [970, 418, '#ff8a3c'], [978, 421, '#ffb03c']]) bgkE(x, c, a, b, 6.5, 6.5, BGK_INK, 2.2);
+    bgkCat(x, 706, 492, 23, '#f0a04b'); bgkLamp(x, 262, 500, 236, 1); bgkLamp(x, 776, 500, 236, -1);
+    // 整个近景压一点点紫，人才会跳出来（天空那边留透明）
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = bgkG(x, 0, -100, 0, 500, 0, 'rgba(70,40,130,.26)', 0.7, 'rgba(70,35,110,.08)', 1, 'rgba(70,35,110,0)'); x.fillRect(L, SFB.Y, SFB.W, 1210); x.globalCompositeOperation = 'source-over';
+  }
+  // 大招丢出去的东西
+  const sfPrj = (x, e, s) => { const k = BGK_INK, lw = Math.max(2, s * 0.08);
+    if (e === '🍉') { bgkE(x, '#3a9e4f', 0, 0, s * 0.62, s * 0.56, k, lw); x.save(); x.beginPath(); x.ellipse(0, 0, s * 0.6, s * 0.54, 0, 0, 7); x.clip(); for (const d of [-0.36, -0.12, 0.14, 0.38]) bgkP(x, null, '#1f6b3a', s * 0.1, q => { q.moveTo(d * s, -s * 0.6); q.quadraticCurveTo(d * s * 1.7, 0, d * s, s * 0.6); }); x.restore(); bgkE(x, 'rgba(255,255,255,.5)', -s * 0.24, -s * 0.28, s * 0.13, s * 0.08); }
+    else if (e === '🥚') { bgkP(x, '#fff4e0', k, lw, q => { q.moveTo(0, -s * 0.62); q.bezierCurveTo(s * 0.5, -s * 0.5, s * 0.62, s * 0.5, 0, s * 0.52); q.bezierCurveTo(-s * 0.62, s * 0.5, -s * 0.5, -s * 0.5, 0, -s * 0.62); }); for (const [a, b] of [[-0.15, -0.1], [0.2, 0.15], [-0.05, 0.3], [0.12, -0.28]]) bgkE(x, '#d9a26b', a * s, b * s, s * 0.05); }
+    else if (e === '🍅') { bgkE(x, '#ff4d3f', 0, 0, s * 0.6, s * 0.52, k, lw); bgkP(x, '#3a9e4f', k, lw * 0.7, q => bgkStarP(q, 0, -s * 0.44, s * 0.3, s * 0.1, 5)); bgkE(x, 'rgba(255,255,255,.65)', -s * 0.24, -s * 0.12, s * 0.12, s * 0.08); }
+    else { bgkE(x, '#5ad1e8', 0, 0, s * 0.66, s * 0.3, k, lw); bgkE(x, '#bdf3ff', 0, 0, s * 0.5, s * 0.2); bgkP(x, null, '#ff5a7a', s * 0.13, q => { q.moveTo(-s * 0.05, -s * 0.24); q.lineTo(s * 0.32, 0); q.lineTo(-s * 0.05, s * 0.24); }); } }; // 拖鞋
+  const sfVis = id => sf.vis[id] || (sf.vis[id] = { tr: [], hp: SF.HP, land: 9, air: 0 });
+  // 打架的人现在用哪个动作
+  function sfPose(b, G, id, el, now) {
+    const C = SF_CH[b.ch] || SF_CH[0], v = sfVis(id), t = b.t || 0;
+    if (b.st === 'ko') return { anim: 'ko', t, mood: 'ko' };
+    if (G.ph === 'between' || G.ph === 'over' || sf.ended) return { anim: G.ph === 'over' ? 'dance1' : 'cheer', t: now / 1000 };
+    if (el < 0) return el < -1.2 ? { anim: 'idle', t: now / 1000, mood: 'smug' } : { anim: 'block', t: now / 1000 };
+    if (b.st === 'tackle') return { anim: C.atk, t: 0.13 + t * 0.35, rot: 0.42, mood: 'angry' };
+    if (b.st === 'hurt') return { anim: 'hit', t: Math.min(0.3, t * 0.8), rot: -0.25 * Math.max(0, 1 - t * 2.5), mood: 'hurt' };
+    if (b.st === 'throw') return { anim: 'throw', t: 0.12 + t * 0.9 };
+    if (b.lv > 0 || b.y < SF.FLOOR - 26) return b.hang > 0.3 ? { anim: 'jump', t: 0.24 + Math.max(0, 0.55 - b.hang) } : { anim: 'fall', t: now / 1000 };
+    if (v.land < 0.26) return { anim: 'land', t: v.land * 1.2 };
+    if (Math.abs(b.x - sgX(b.c)) > 9) return { anim: 'run', t: now / 1000 };
+    return { anim: 'block', t: now / 1000 };
+  }
+  function sfDraw(G, el) {
+    const q = bgkFit(sf.canvas); if (!q) return; const [ctx, W, H, dpr] = q, now = performance.now(), dt = Math.min(0.05, (now - (sf.dAt || now)) / 1000); sf.dAt = now; sf.vis = sf.vis || {};
+    if (el < 0) { const k = Math.floor(now / 90) % 10, id = G.pair[k & 1]; if (id) bgkImg(chxImg(id, 96, ['ok', 'hurt', 'angry', 'scared', 'ko'][k >> 1])); } // 血条的头像：倒数的时候先画好
+    const s0 = Math.min(Math.max(W / SF.W, H / 1100), H / 620), bs = G.pair.map(id => sf.body[id]).filter(Boolean), over = sf.ended || G.ph === 'between' || G.ph === 'over';
+    const s = s0;
+    const mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
+    // 背景
+    // 天空、店屋、灯笼合成一张不透明的（没有一层一层叠），每一格只搬一次
+    const c0 = Math.min(half, 500), c1 = Math.max(SF.W - half, 500), wx0 = c0 - half, wW = c1 - c0 + 2 * half, wy0 = SF.FLOOR - H * 0.8 / s, wH = H / s, all = bgkLayer('sfAll' + W + 'x' + H, wW, wH, s * dpr, x => {
+      x.translate(-wx0, -wy0); const fk = Math.max((SFB.G - 60 - wy0) / 700, wW * 1.02 / 1100), fw = 1100 * fk; x.fillStyle = '#4a3a6e'; x.fillRect(wx0, wy0, wW, wH); x.save(); x.translate(wx0 + (wW - fw) / 2, SFB.G - 60 - 700 * fk); x.scale(fk, fk); sfFarArt(x, 1100, 700); x.restore();
+      const near = bgkCv(SFB.W * s * dpr, SFB.H * s * dpr), y = near.getContext('2d'); y.scale(s * dpr, s * dpr); y.lineJoin = y.lineCap = 'round'; sfStreetArt(y, SFB.W, SFB.H); x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); for (const e of [SFB.X, SFB.X + SFB.W]) if (e === SFB.X ? wx0 < e : wx0 + wW > e) { x.save(); x.translate(e * 2, 0); x.scale(-1, 1); x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); x.restore(); } /* 很宽的手机：两边用翻过来的补满 */ near.width = near.height = 1; x.lineJoin = x.lineCap = 'round';
+      for (const [x0, y0, x1, y1, sag, n] of [[SFB.X, -60, 560, -110, 46, 6], [520, -90, SFB.X + SFB.W, -40, 52, 5]]) for (let i = 0; i < n; i++) { const p = bgkOnWire(x0, y0, x1, y1, sag, (i + 0.6) / n); x.save(); x.translate(p[0], p[1]); x.rotate(Math.sin(i * 1.3 + x0) * 0.1); bgkLant(x, 0, 34, 19, i % 2 ? '#ff5a4a' : '#ff9a3c'); x.restore(); } x.fillStyle = bgkG(x, 0, wy0, 0, wy0 + 96 / s, 0, 'rgba(32,18,58,.72)', 1, 'rgba(32,18,58,0)'); x.fillRect(wx0, wy0, wW, 96 / s); }, 1); // 上面压暗也画进去
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(all.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - all.c.width, 0), 0); ctx.restore();
+    ctx.save(); ctx.translate(X(0), Y(0)); ctx.scale(s, s);
+    for (let i = 0; i < 5; i++) { const k = (now / 2600 + i / 5) % 1; bgkE(ctx, `rgba(255,240,225,${0.2 * (1 - k)})`, 152 + Math.sin(k * 6 + i) * 9, 384 - k * 120, 6 + k * 17); } // 茶室的热气
+    ctx.restore();
+    // 围观的 = 在排队的朋友，看到打中会跳起来
+    const hot = now < (sf.hot || 0), wat = G.queue.filter(id => !G.pair.includes(id) && P().some(p => p.id === id)).slice(0, 10), wx = i => 500 + (i - (wat.length - 1) / 2) * Math.min(150, 860 / wat.length);
+    wat.forEach((id, i) => pplDraw(ctx, id, X(wx(i)), Y(486), 82 * s, { anim: hot || over ? 'cheer' : ['idle', 'dance1', 'idle', 'wave'][i % 4], t: now / 1000 + i * 0.37, view: 'front', dir: wx(i) > 500 ? -1 : 1 }));
+    wat.forEach((id, i) => pplTag(ctx, id === me.id ? '你（排队）' : pname(id).slice(0, 5), X(wx(i)), Y(486) + 6, 8.5, pcolor(id), id === me.id));
+    for (const id of G.pair) { const b = sf.body[id]; if (b && b.mt >= 100 && b.st !== 'ko') { ctx.save(); ctx.translate(X(b.x), Y(SF.FLOOR)); ctx.scale(1, 0.3); ctx.strokeStyle = `hsla(${(now / 5) % 360},95%,70%,.95)`; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(0, 0, (54 + Math.sin(now / 90) * 6) * s, 0, 7); ctx.stroke(); ctx.restore(); } }
+    // 两个人（出招的画在前面）
+    const FH = 142, top = 78, rk = id => ((sf.body[id] || {}).st === 'tackle' ? 1 : 0); for (const id of G.pair.slice().sort((a, b) => rk(a) - rk(b))) {
+      const b = sf.body[id]; if (!b) continue; const v = sfVis(id), x = X(b.x), y = Y(b.y), air = b.lv > 0 || b.y < SF.FLOOR - 26; if (v.air && !air) { v.land = 0; if (b.st !== 'ko') sf.fx.push({ x: b.x, y: SF.FLOOR, t: 0, e: 'dust' }); } v.air = air; v.land += dt;
+      const p = sfPose(b, G, id, el, now), h = FH * s, gy = Y(SF.FLOOR), hk = clamp((SF.FLOOR - b.y) / 300, 0, 0.7); bgkE(ctx, `rgba(28,18,56,${0.42 - hk * 0.35})`, x, gy + 2, h * 0.3 * (1 - hk * 0.5), h * 0.075 * (1 - hk * 0.5));
+      if (b.st === 'tackle' || (b.st === 'hurt' && b.t < 0.25)) { v.tr.push([b.x, b.y, p]); if (v.tr.length > 5) v.tr.shift(); } else if (v.tr.length) v.tr.shift();
+      v.tr.forEach((t, i) => { if (Math.hypot(t[0] - b.x, t[1] - b.y) > 12) pplDraw(ctx, id, X(t[0]), Y(t[1]), h, { ...t[2], step: 1.12, dir: b.face, alpha: 0.12 + i * 0.07, shadow: false }); });
+      if (b.st === 'tackle') { ctx.save(); ctx.translate(x, y - h * 0.5); ctx.scale(b.face, 1); ctx.rotate(0.75); for (const [d, l] of [[-0.34, 1.1], [0, 1.5], [0.32, 1]]) bgkL(ctx, 'rgba(255,255,255,.85)', Math.max(2, 5 * s), -h * (0.5 + l * 0.35), d * h, -h * 0.45, d * h); ctx.restore(); }
+      pplDraw(ctx, id, x, y, h, { ...p, step: 1.12, dir: b.face, ring: air || b.st === 'ko' ? null : pcolor(id), shadow: false });
+      if (b.st === 'ko' && b.t > 0.6) bgkStars(ctx, x - b.face * h * 0.3, y - h * 0.62, h * 0.3, now / 1000);
+      pplTag(ctx, id === me.id ? '你' : pname(id).slice(0, 6), x, Math.max(top + 9, y - h * 1.5), Math.max(11, 15 * s), pcolor(id), id === me.id); }
+    // 大招
+    for (const p of sf.prj) { const x = X(p.x), y = Y(SF.FLOOR), d = Math.sign(p.vx) || 1, z = 74 * s; ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); for (let i = 0; i < 4; i++) bgkP(ctx, ['rgba(90,215,255,.18)', 'rgba(90,215,255,.35)', 'rgba(150,240,255,.7)', '#ffffff'][i], i === 2 ? BGK_INK : null, 2.4, c => { const k = 1 - i * 0.2, w = z * (1.5 - i * 0.28); c.moveTo(-w, 0); c.quadraticCurveTo(-w * 0.1, -z * 1.9 * k, z * 0.55 * k, -z * 1.55 * k + Math.sin(now / 40) * 3); c.quadraticCurveTo(z * 0.25 * k, -z * 0.7 * k, z * 0.85 * k, 0); c.closePath(); }); ctx.restore();
+      ctx.save(); ctx.translate(x + d * z * 0.1, y - z * 0.72); ctx.rotate(p.t * 13 * d); sfPrj(ctx, p.e, z * 0.86); ctx.restore(); for (let i = 1; i < 5; i++) bgkPuff(ctx, x - d * i * z * 0.62, y, z * 0.4, (p.t * 3 + i * 0.2) % 1, '#bdefff'); }
+    for (const e of sf.fx) { e.t += 0.025; const k = e.t * 2; if (e.e === 'dust') { bgkPuff(ctx, X(e.x), Y(e.y), 34 * s, k, '#e9d3dc'); continue; } const wall = e.e === '🧱'; if (!e.on) { e.on = 1; sf.hot = now + 900; } bgkHit(ctx, X(e.x), Y(e.y), (wall ? 64 : 54) * s, k, wall ? '#ff8a4a' : '#ffd43b', e.x);
+      if (wall) for (let i = 0; i < 6; i++) bgkB(ctx, '#d98a6b', X(e.x) + (i - 2.5) * 20 * s * (1 + k), Y(e.y) - (60 * Math.sin(k * 2.6 + i) - 60 * k) * s, 13 * s, 9 * s, 2, BGK_INK, 1.8); } sf.fx = sf.fx.filter(e => e.t < 0.5);
+    if (over) bgkRays(ctx, W, H, W / 2, H * 0.5, 'rgba(255,240,200,.35)', now / 1000);
+    // 上面：血条、大招格、时间
+    const bw = Math.min(W * 0.5 - 38, 330), bar = (id, side) => { const b = sf.body[id]; if (!b) return; const v = sfVis(id), hp = clamp(b.hp / SF.HP, 0, 1), d = side ? -1 : 1, x0 = side ? W - 8 : 8; v.hp += (b.hp - v.hp) * (b.hp > v.hp ? 1 : Math.min(1, dt * 3)); const lag = clamp(v.hp / SF.HP, 0, 1);
+      const lq = Math.ceil(lag * 50) / 50, pw = b.mt >= 100, md = b.st === 'ko' ? 'ko' : b.st === 'hurt' ? 'hurt' : hp < 0.3 ? 'scared' : pw ? 'angry' : 'ok', bx = side ? W - bw - 60 : 0, xb = side ? bw + 52 : 8, m = clamp(b.mt / 100, 0, 1), mw = bw * 0.74;
+      const sk = (ctx, y, w, h, c, k = 1) => bgkP(ctx, c, null, 0, z => { z.moveTo(36, y); z.lineTo(36 + (w - 36) * k + 0.01, y); z.lineTo(36 + (w - 36) * k - (k > 0.02 ? 7 : 0), y + h); z.lineTo(36, y + h); z.closePath(); });
+      // 框、头像、名字、星星存成一张（很少变）；血和大招格另外一张，分 50 格，有变才重画
+      pplBake(ctx, ['sfBar', id, side, W, md, G.wins[id] || 0].join('|'), bx, 0, 0, 0, bw + 60, 70, ctx => {
+        ctx.save(); ctx.translate(xb, 0); ctx.scale(d, 1); bgkP(ctx, BGK_INK, 'rgba(255,240,214,.9)', 2, z => { z.moveTo(20, 9); z.lineTo(bw + 5, 9); z.lineTo(bw - 5, 31); z.lineTo(20, 31); z.closePath(); }); sk(ctx, 13, bw, 14, '#4a3570');
+        bgkP(ctx, BGK_INK, null, 0, z => { z.moveTo(20, 33); z.lineTo(mw + 4, 33); z.lineTo(mw - 2, 45); z.lineTo(20, 45); z.closePath(); }); sk(ctx, 35, mw, 7, '#3d2f63'); ctx.restore(); bgkFace(ctx, id, xb + d * 20, 28, 20, md, pcolor(id), !side);
+        bgkTx(ctx, pname(id).slice(0, 6), xb + d * 44, 56, 12, id === me.id ? '#ffe066' : '#fff', { al: side ? 'right' : 'left' }); for (let i = 0; i < SF.WINS; i++) bgkStar(ctx, xb + d * (bw - 14 - i * 19), 41, 8, i < (G.wins[id] || 0) ? '#ffd43b' : '#6a5590'); });
+      { const hq = Math.ceil(hp * 50) / 50, mq = Math.round(m * 25) / 25, hue = pw ? Math.floor(now / 120) % 8 : -1; pplBake(ctx, ['sfHp', side, W, hq, lq, mq, hue].join('|'), bx, 0, 0, 0, bw + 60, 48, ctx => { ctx.save(); ctx.translate(xb, 0); ctx.scale(d, 1); if (lq > hq + 0.005) sk(ctx, 13, bw, 14, '#ffffff', lq); if (hq > 0) sk(ctx, 13, bw, 14, bgkG(ctx, 0, 13, 0, 27, 0, hp > 0.3 ? '#ffe98a' : '#ff9d8a', 1, hp > 0.3 ? '#ff9a2e' : '#e8303a'), hq); if (hq > 0.05) sk(ctx, 14.5, bw, 3, 'rgba(255,255,255,.55)', hq);
+      if (mq > 0.02) sk(ctx, 35, mw, 7, pw ? `hsl(${hue * 45},95%,68%)` : '#5ad7ff', mq); ctx.fillStyle = BGK_INK; ctx.beginPath(); for (let i = 1; i < 4; i++) ctx.rect(36 + (mw - 36) * i / 4 - 4, 34, 2, 9); ctx.fill(); ctx.restore(); }); }
+      if (pw) pplBake(ctx, 'sfPow', bx + xb + d * (mw * 0.55), 39, 30, 9, 30, 9, ctx => bgkTx(ctx, 'POWER!', 0, 0, 9, '#fff', { w: 900, lw: 3 })); };
+    bar(G.pair[0], 0); bar(G.pair[1], 1);
+    const left = Math.max(0, Math.ceil(SF.TIME - Math.max(0, el))); pplBake(ctx, 'sfT' + left + G.ph + (el > 0 ? 1 : 0), W / 2, 0, 34, 0, 34, 60, ctx => { const W = 0; bgkP(ctx, left <= 10 && G.ph === 'fight' && el > 0 ? '#e8303a' : '#5b3f9c', BGK_INK, 4, z => { for (let i = 0; i < 6; i++) z.lineTo(W / 2 + Math.cos(i * Math.PI / 3) * 27, 27 + Math.sin(i * Math.PI / 3) * 24); z.closePath(); }); bgkTx(ctx, G.ph === 'fight' ? String(left) : '--', W / 2, 28, 22, '#fff', { w: 900 }); });
+    if (G.ph === 'fight' && el < 0) bgkBig(ctx, el < -1.2 ? `第 ${G.round} 局` : '开打！', W / 2, H * 0.4, el < -1.2 ? 50 : 50 + Math.max(0, -el - 0.9) * 120);
+    if (over && G.ph !== 'over') bgkBig(ctx, 'K.O.!', W / 2, H * 0.36, 66, '#ff8a5a');
+    const pill = (ls, y) => { ctx.font = '700 12px sans-serif'; const w = Math.max(...ls.map(l => ctx.measureText(l).width)) + 22; bgkB(ctx, 'rgba(42,27,61,.8)', W / 2 - w / 2, y, w, ls.length * 17 + 8, 12); ls.forEach((l, i) => bgkTx(ctx, l, W / 2, y + 13 + i * 17, 12, '#ffeec4', { w: 700, s: 0 })); };
+    if (G.ph === 'fight' && el > -0.5 && el < 4 && G.round === 1 && G.pair.includes(me.id)) pill(W > 500 ? ['← → 一格一格走　↑ 跳高　在空中按 ↓ 或往前 = 斜斜撞下去'] : ['← → 一格一格走　↑ 跳高', '在空中按 ↓ 或往前 = 斜斜撞下去'], 70);
+    if (!over && !G.pair.includes(me.id)) pill([`👀 你在看：${pname(G.pair[0])} VS ${pname(G.pair[1])}`], 70);
+  }
+  // 选招式的卡：自己的人物在做那一派的招
+  let sfPkT = 0, sfPkF = 0; // 只有一个圈在跑（点一次选招会重画整页）；一秒 20 格就够
+  function sfPickLoop() { cancelAnimationFrame(sfPkF); const cs = $$('.sfc canvas'); if (!cs.length) return; sfPkF = requestAnimationFrame(sfPickLoop); if (performance.now() - sfPkT < 48 && cs[0].dataset.on) return; sfPkT = performance.now(); cs[0].dataset.on = 1; const now = performance.now() / 1000; cs.forEach((c, i) => { const q = bgkFit(c); if (!q) return; const [x, W, H] = q, C = SF_CH[i], k = (now + i * 0.6) % 2.2, on = k < 0.5; x.clearRect(0, 0, W, H); bgkGlow(x, W / 2, H * 0.5, H * 0.5, C.c, 0.8); if (on) { x.save(); x.translate(W * 0.82, H * 0.5); x.rotate(k * 9); sfPrj(x, C.prj, H * 0.2); x.restore(); } pplDraw(x, me.id, W * 0.45, H * 0.94, H * 0.7, { anim: on ? C.atk : 'block', t: on ? k * 0.8 : now, ring: pcolor(me.id) }); }); }
 
   // ═════════ 合作通关（第四批）：14 个新的配合游戏 ═════════
   // 「按」的那一类共用一套：手机按 → 告诉房主 → 房主判对错。画面的字和按钮每个游戏自己写。
@@ -26181,8 +26462,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // ───── 碰撞：全部是会转的长方块（x z 半宽 半深 角度 底 顶）+ 圆的人 ─────
   const hidCol = (x, z, w, d, a, y0, y1, o) => ({ x, z, hw: w / 2, hd: d / 2, c: Math.cos(a), s: Math.sin(a), y0, y1, rr: Math.hypot(w, d) / 2, ...o });
   function hidPropCol(k, x, y, z, a, o) { const s = hidSize(k); return hidCol(x, z, s[0], s[2], a, y, y + s[1], o); }
-  function hidNear(M, x, z, r) { // 附近的固定东西（2 米一格）
-    const out = [], q = ++M.mark; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((z - r) / 2); j <= Math.floor((z + r) / 2); j++) { const L = M.hash.get(i * 4096 + j); if (L) for (let n = 0; n < L.length; n++) { const c = L[n]; if (c.mk !== q) { c.mk = q; out.push(c); } } }
+  const HID_NB = []; // 推开、找地板每一格都要用：同一个清单重复用，不一直丢新的给手机清
+  function hidNear(M, x, z, r, to) { // 附近的固定东西（2 米一格）
+    const out = to || [], q = ++M.mark; out.length = 0; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((z - r) / 2); j <= Math.floor((z + r) / 2); j++) { const L = M.hash.get(i * 4096 + j); if (L) for (let n = 0; n < L.length; n++) { const c = L[n]; if (c.mk !== q) { c.mk = q; out.push(c); } } }
     return out;
   }
   function hidHash(M) { M.hash = new Map(); M.mark = 0; for (const c of M.col) { const r = c.rr + 0.05; for (let i = Math.floor((c.x - r) / 2); i <= Math.floor((c.x + r) / 2); i++) for (let j = Math.floor((c.z - r) / 2); j <= Math.floor((c.z + r) / 2); j++) { const k = i * 4096 + j; let L = M.hash.get(k); if (!L) M.hash.set(k, (L = [])); L.push(c); } } }
@@ -26361,10 +26643,10 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   }
   function hidPush(b, dyn) { // 推出墙和家具
     const M = hid.M, T = hidTall(b), cs = hidCirc(b); let hit = 0;
-    for (let it = 0; it < 3; it++) { let any = 0; for (const [ox, oz, r] of cs) { const L = hidNear(M, b.x + ox, b.z + oz, r + 0.1); for (const c of dyn ? L.concat(dyn) : L) { if (b.y >= c.y1 - HID.STEP || b.y + T <= c.y0 + 0.02) continue; const o = hidOut(c, b.x + ox, b.z + oz, r); if (o) { b.x += o[0]; b.z += o[1]; any = hit = 1; } } } if (!any) break; }
+    for (let it = 0; it < 3; it++) { let any = 0; for (const [ox, oz, r] of cs) { const L = hidNear(M, b.x + ox, b.z + oz, r + 0.1, HID_NB), n = L.length, m = dyn ? dyn.length : 0; for (let i = 0; i < n + m; i++) { const c = i < n ? L[i] : dyn[i - n]; if (b.y >= c.y1 - HID.STEP || b.y + T <= c.y0 + 0.02) continue; const o = hidOut(c, b.x + ox, b.z + oz, r); if (o) { b.x += o[0]; b.z += o[1]; any = hit = 1; } } } if (!any) break; }
     b.x = clamp(b.x, M.x0 + 0.3, M.x1 - 0.3); b.z = clamp(b.z, M.z0 + 0.3, M.z1 - 0.3); return hit;
   }
-  function hidFloor(b, dyn) { let y = 0; for (const [ox, oz, r] of hidCirc(b)) { const x = b.x + ox, z = b.z + oz, L = hidNear(hid.M, x, z, r); for (const c of dyn ? L.concat(dyn) : L) if (c.y1 <= b.y + HID.STEP && c.y1 > y && hidEdge(c, x, z) < r * 0.55) y = c.y1; } return y; }
+  function hidFloor(b, dyn) { let y = 0; for (const [ox, oz, r] of hidCirc(b)) { const x = b.x + ox, z = b.z + oz, L = hidNear(hid.M, x, z, r, HID_NB), n = L.length, m = dyn ? dyn.length : 0; for (let i = 0; i < n + m; i++) { const c = i < n ? L[i] : dyn[i - n]; if (c.y1 <= b.y + HID.STEP && c.y1 > y && hidEdge(c, x, z) < r * 0.55) y = c.y1; } } return y; }
   function hidFits(b) { const L = hidNear(hid.M, b.x, b.z, 2).concat(hidDyn(b.id)), T = hidTall(b); for (const [ox, oz, r] of hidCirc(b)) for (const c of L) if (b.y < c.y1 - HID.STEP && b.y + T > c.y0 + 0.02) { const o = hidOut(c, b.x + ox, b.z + oz, r); if (o && Math.hypot(o[0], o[1]) > 0.09) return false; } return true; }
   const HID_CD = ['dash', 'flee', 'stun', 'slow', 'pcd', 'scd', 'tcd', 'trcd', 'actT'];
   function hidMove(G, b, c, dt) { // c = { x, z 方向（长度 0–1）, jump, rot }
@@ -26713,7 +26995,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     h.r3 = { renderer, cam: new T.PerspectiveCamera(58, 1, 0.1, 160), W: 0, Hh: 0, v: new T.Vector3(), m: new T.Matrix4(), o: new T.Object3D(), pl: {} }; hid3Map(); const cv = $('#hidCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
   function hid3Drop() { // 拆掉旧的场景
-    const r = hid.r3; if (!r || !r.scene) return; for (const id in r.pl) { try { r.pl[id].b && r.pl[id].b.geometry.dispose(); r.pl[id].o.dispose(); } catch {} } r.pl = {}; for (const id in r.gh || {}) hidGhostClear(r.gh[id]); r.gh = {}; if (r.set) hidGeoOff(r.set); try { r.fx && r.fx.dispose(); r.world && r.world.dispose(); } catch {}
+    const r = hid.r3; if (!r || !r.scene) return; for (const id in r.pl) { try { r.pl[id].b && r.pl[id].b.geometry.dispose(); r.pl[id].o.dispose(); } catch {} } r.pl = {}; for (const id in r.gh || {}) hidGhostClear(r.gh[id]); r.gh = {}; if (r.set) hidGeoOff(r.set); for (const G of r.own || []) G.dispose(); for (const g of r.cg || []) g.dispose(); r.own = []; r.cg = []; r.un = []; r.far = null; try { r.fx && r.fx.dispose(); r.world && r.world.dispose(); } catch {}
     r.scene = r.world = r.fx = r.set = null; r.ch = {}; r.raw = {};
   }
   // ── 东西怎么画 ──
@@ -26730,17 +27012,24 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   }
   function hidHalos(L) { const W = hid.r3.world, out = []; for (const p of L) { const q = hidRaw(p.k, p.v, 1); if (q.halos.length) { const m = hidMat(p.x, p.y, p.z, p.a), v = hid.r3.v; for (const h of q.halos) { v.set(h.x, h.y, h.z).applyMatrix4(m); out.push({ x: v.x, y: v.y, z: v.z, c: h.c, s: h.s, k: h.k * (W.th.lamps || 0) }); } } } return wkHaloMesh(out); }
   function hidStamps(L) { const s = []; for (const p of L) { const q = WK_PROPS[p.k]; if (q.ns || p.y > 0.3) continue; const f = q.foot || [q.size[0], q.size[2]]; s.push({ x: p.x, z: p.z, ry: p.a, w: f[0], d: f[1], y: 0.016 }); } return s.length ? wkFloors([], { stamps: s }) : null; }
+  // 房子照房间切（一间再切成大约 5 米一格）：墙后面的房间整块不用画。夜市没有墙，照格子切
+  function hidCell2(x, z) {
+    const M = hid.M, R = M.kind === 'house' ? M.rooms : null, o = hidCell2.o || (hidCell2.o = { K: '', x0: 0, x1: 0, z0: 0, z1: 0 }); let n = -1; if (R) for (let i = 0; i < R.length; i++) if (x > R[i].x0 && x <= R[i].x1 && z > R[i].z0 && z <= R[i].z1) { n = i; break; }
+    if (n < 0) { const i = Math.round(x / HID_CH), j = Math.round(z / HID_CH); o.K = i + ',' + j; o.x0 = i * HID_CH - HID_CH / 2; o.x1 = o.x0 + HID_CH; o.z0 = j * HID_CH - HID_CH / 2; o.z1 = o.z0 + HID_CH; return o; }
+    const q = R[n], nx = Math.max(1, Math.round((q.x1 - q.x0) / 5.4)), nz = Math.max(1, Math.round((q.z1 - q.z0) / 5.4)), sx = (q.x1 - q.x0) / nx, sz = (q.z1 - q.z0) / nz, i = Math.min(nx - 1, Math.floor((x - q.x0) / sx)), j = Math.min(nz - 1, Math.floor((z - q.z0) / sz));
+    o.K = 'r' + n + ',' + i + ',' + j; o.x0 = q.x0 + i * sx; o.x1 = o.x0 + sx; o.z0 = q.z0 + j * sz; o.z1 = o.z0 + sz; return o;
+  }
   const hidGeoOff = G => G.traverse(o => { if (o.geometry && o.name !== 'wkol' && o.name !== 'wkcast') o.geometry.dispose(); });
   function hidCh(x, z) { // 这个位置属于哪一块（没有东西的块也有，变成东西的人站在那里也照它的精细度）
-    const r = hid.r3, i = Math.round(x / HID_CH), j = Math.round(z / HID_CH), K = i + ',' + j; return r.ch[K] || (r.ch[K] = { L: [], v: [], lod: -1, l: 1, ol: false, d: 0, G: new THREE.Group(), x0: i * HID_CH - 3.5, x1: i * HID_CH + 3.5, z0: j * HID_CH - 3.5, z1: j * HID_CH + 3.5 });
+    const r = hid.r3, q = hidCell2(x, z); return r.ch[q.K] || (r.ch[q.K] = { L: [], v: [], lod: -1, l: 1, ol: false, d: 0, G: new THREE.Group(), x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, no: ++r.nch, vis: true, bx: null });
   }
-  function hidChMake(C, l) { const g = hidBake(C.L, l); if (g[1]) g[1].dispose(); g[1] = null; const r = wkMeshes(g, { shadow: false }, C.G); r.tris = g.reduce((a, q) => a + (q ? q.index.count / 3 : 0), 0); r.at = C.L.map(() => null); let a = 0, b = 0; C.L.forEach((p, i) => { const t = hidRaw(p.k, p.v, l).t, n0 = t[0] ? t[0].i.length : 0, n1 = t[1] ? t[1].i.length : 0; r.at[i] = [a, n0, b, n1]; a += n0; b += n1; }); C.v[l] = r; hidSoftSet(C, l); for (const o of [r.m, r.g, r.o]) if (o) o.visible = false; for (const p of C.L) if (p.off) hidHole(C, r, p, 1); return r; }
-  function hidChFill(C) { hidChMake(C, 1); hidChMake(C, 2); C.cast = new THREE.Mesh(C.v[1].m.geometry, WKX.toon); C.cast.castShadow = true; C.cast.visible = false; C.cast.name = 'wkcast'; C.G.add(C.cast); C.lod = -1; } // 一块：中、粗两种先做，影子用简单的
+  function hidChMake(C, l) { const g = hidBake(C.L, l); if (g[1]) g[1].dispose(); g[1] = null; const r = wkMeshes(g, { shadow: false }, C.G); r.tris = g.reduce((a, q) => a + (q ? q.index.count / 3 : 0), 0); r.at = C.L.map(() => null); let a = 0, b = 0; C.L.forEach((p, i) => { const t = hidRaw(p.k, p.v, l).t, n0 = t[0] ? t[0].i.length : 0, n1 = t[1] ? t[1].i.length : 0; r.at[i] = [a, n0, b, n1]; a += n0; b += n1; }); C.v[l] = r; hidRng(r); hidSoftSet(C, l); for (const o of [r.m, r.g, r.o]) if (o) o.visible = false; C.dirty = 1; for (const p of C.L) if (p.off) hidHole(C, r, p, 1); return r; }
+  function hidChFill(C) { hidChMake(C, 1); hidChMake(C, 2); C.cast = new THREE.Mesh(hidShell(C.v[2].m.geometry), WKX.toon); C.cast.castShadow = true; C.cast.visible = false; C.cast.name = 'wkcast'; C.G.add(C.cast); C.lod = -1; } // 一块：中、粗两种先做，影子用简单的
   // 透明的（玻璃、灯的光晕）也一样：每一块一份，真的 + 站定的变的一起照位置排，不然叠在一起的地方颜色会差一点点
   const hidSoftSort = L => L.sort((a, b) => a.x - b.x || a.z - b.z || a.y - b.y || a.a - b.a || (a.k < b.k ? -1 : 1));
   function hidSoftSet(C, only) {
-    const r = hid.r3, L = C.L.filter(p => !p.off && p !== r.sno); for (const id in r.gh) { const g = r.gh[id]; if (g.rs && g.rc === C) L.push(g.b); } hidSoftSort(L); const ord = 0.001 * (Math.round(C.x0 / HID_CH) + 20 + (Math.round(C.z0 / HID_CH) + 10) * 40) / 10;
-    C.v.forEach((v, l) => { if (!v || (only != null && only !== l)) return; if (v.g) { C.G.remove(v.g); v.g.geometry.dispose(); v.g = null; } const q = L.filter(p => hidRaw(p.k, p.v, l).t[1]); if (!q.length) return; const g = hidBake(q, l); if (g[0]) g[0].dispose(); v.g = new THREE.Mesh(g[1], WKX.glass); v.g.renderOrder = 6 + ord; v.g.name = 'wkglass'; v.g.visible = C.l === l; C.G.add(v.g); });
+    const r = hid.r3, L = C.L.filter(p => !p.off && p !== r.sno); for (const id in r.gh) { const g = r.gh[id]; if (g.rs && g.rc === C) L.push(g.b); } hidSoftSort(L); const ord = 0.0001 * C.no;
+    C.v.forEach((v, l) => { if (!v || (only != null && only !== l)) return; if (v.g) { C.G.remove(v.g); v.g.geometry.dispose(); v.g = null; } const q = L.filter(p => hidRaw(p.k, p.v, l).t[1]); if (!q.length) return; const g = hidBake(q, l); if (g[0]) g[0].dispose(); v.g = new THREE.Mesh(g[1], WKX.glass); v.g.renderOrder = 6 + ord; v.g.name = 'wkglass'; v.g.visible = C.l === l; C.G.add(v.g); C.dirty = 1; });
     if (only != null && C.h !== undefined) return; if (C.h) { C.G.remove(C.h); C.h.geometry.dispose(); } C.h = hidHalos(L); if (C.h) { C.h.renderOrder = 20 + ord; C.G.add(C.h); } C.sd = 0;
   }
   function hidStampSet() { // 停着的东西（真的 + 变的）的软影子全部放同一份、照位置排：两个影子叠在一起时，看不出哪个是后来的
@@ -26752,33 +27041,106 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   }
   function hidOff(p, off) { if (!!p.off === !!off || p.ci == null) return; const C = hidCh(p.x, p.z); for (const r of C.v) if (r) hidHole(C, r, p, off); p.off = off; hid.r3.sd = C.sd = 1; if (!off) p.sv = null; }
   function hidLod(cam, force) { // 每一块现在画多细（近的细、远的粗；太多三角形就整体放宽）
-    const r = hid.r3, p = cam.position, cs = Object.values(r.ch); r.fr.setFromProjectionMatrix(r.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const D = HID_Q[r.world.q] || HID_Q.medium, max = D.max;
-    for (const C of cs) { C.d = Math.hypot(Math.max(C.x0 - p.x, 0, p.x - C.x1), Math.max(C.z0 - p.z, 0, p.z - C.z1), Math.max(p.y - 2, 0)); r.bx.min.set(C.x0, 0, C.z0); r.bx.max.set(C.x1, 2.4, C.z1); C.vis = r.fr.intersectsBox(r.bx); }
+    const r = hid.r3, p = cam.position, cs = Object.values(r.ch); const D = HID_Q[r.world.q] || HID_Q.medium, max = D.max, top = hid.M.kind === 'house' ? 0.1 : 0.26; // top：最细就到这里（跟以前打的时候一样细），不会因为转头看到的东西少就突然变细又变粗
+    for (const C of cs) { C.d = Math.hypot(Math.max(C.x0 - p.x, 0, p.x - C.x1), Math.max(C.z0 - p.z, 0, p.z - C.z1), Math.max(p.y - 2, 0)); }
     const lv = (C, k) => (C.d + 3 < D.d0 * k ? 0 : C.d < D.d1 * k ? 1 : 2), sum = k => cs.reduce((a, C) => { if (!C.vis || !C.L.length) return a; const l = lv(C, k), v = C.v[l]; return a + (v ? v.tris : C.v[1].tris * 2.2) * (C.d < D.ol * k ? 2 : 1); }, 0);
-    if (!r.kf && (sum(r.K) > max || (r.K < 1.4 && sum(r.K) < max * 0.6))) /* kf：测试比图时锁住 */ r.K = [1.4, 1.2, 1, 0.85, 0.7, 0.58, 0.46, 0.36, 0.26, 0.18, 0.1, 0.02].find(k => sum(k) <= max * 0.92) || 0.02;
+    if (!r.kf && (sum(r.K) > max || r.K > top || (r.K < top && sum(r.K) < max * 0.6))) /* kf：测试比图时锁住 */ r.K = [0.26, 0.18, 0.1, 0.02].find(k => k <= top && sum(k) <= max * 0.92) || 0.02;
     for (const C of cs) { let l = lv(C, r.K); C.want = l; if (C.L.length && !C.v[l]) l = 1; const ol = C.d < D.ol * r.K, key = l * 2 + (ol ? 1 : 0); if (key === C.lod && !force) continue; C.lod = key; C.l = l; C.ol = ol; C.v.forEach((v, i) => { if (!v) return; const on = i === l; if (v.m) v.m.visible = on; if (v.g) v.g.visible = on; if (v.o) v.o.visible = on && ol; }); }
-    for (const C of cs) if (C.cast) C.cast.geometry = C.v[C.d < 9 ? 1 : 2].m.geometry;
   }
+  function hidRoomLod(cam) { const r = hid.r3, p = cam.position, hi = r.world.q === 'high'; for (const C of r.rs) { const b = C.box, d = Math.hypot(Math.max(b.min.x - p.x, 0, p.x - b.max.x), Math.max(b.min.z - p.z, 0, p.z - b.max.z)), l = hi && d < (C.lod === 0 ? 3.5 : 3) ? 0 : 1; if (l === C.lod) continue; C.lod = l; C.v.forEach((v, i) => { for (const o of [v.m, v.g]) if (o) o.visible = i === l; }); } } // 自己这间房的墙（窗帘、门框）用中等的，别间用简单的
   function hidMore(ms) { const t0 = performance.now(), W = Object.values(hid.r3.ch).filter(C => C.L.length && C.want === 0 && !C.v[0]).sort((a, b) => a.d - b.d); for (const C of W) { while ((C.pre = C.pre || 0) < C.L.length) { hidRaw(C.L[C.pre].k, C.L[C.pre].v, 0); C.pre++; if (performance.now() - t0 > ms) return; } hidChMake(C, 0); C.lod = -1; if (performance.now() - t0 > ms) return; } } // 最细的慢慢补，不卡
   // 会动的东西（变成东西的人、分身、在抖的）：停下来就照现在的位置重新烤；动的时候只是搬动，偶尔重烤一次（灯光才跟得上）
   function hidGhost(id, p, x, y, z, a, tilt, sy, sx) {
     const r = hid.r3, now = performance.now(); let g = r.gh[id]; if (g && (g.k !== p.k || g.v !== p.v)) { hidGhostOff(id); g = null; }
     if (!g) { g = r.gh[id] = { k: p.k, v: p.v, G: new THREE.Group(), t: 0 }; g.G.matrixAutoUpdate = false; r.scene.add(g.G); }
     g.on = r.fn; const C = hidCh(x, z), still = !tilt && (sy == null || sy === 1) && (sx == null || sx === 1), same = g.x === x && g.y === y && g.z === z && g.a === a; g.sn = same && still ? (g.sn || 0) + 1 : 0; g.x = x; g.y = y; g.z = z; g.a = a; const B = g.b, at = B && B.x === x && B.y === y && B.z === z && B.a === a;
-    if (!B || B.l !== C.l || (!at && (g.sn > 0 || now - g.t > 260))) { hidGhostClear(g); g.t = now; const L = [{ k: p.k, v: p.v, x, y, z, a }], q = hidBake(L, C.l), m = wkMeshes(q, { shadow: false }, g.G); g.b = { k: p.k, v: p.v, x, y, z, a, l: C.l, inv: hidMat(x, y, z, a).clone().invert() }; g.m = m; const h = hidHalos(L), s = hidStamps(L); if (h) g.G.add(h); if (s) g.G.add(s); g.s = [s, h, m.g]; if (r.world.q !== 'low') { const c = hidBake(L, C.d < 9 ? 1 : 2); if (c[1]) c[1].dispose(); if (c[0]) { g.cg = c[0]; g.c = new THREE.Mesh(c[0], WKX.toon); g.c.castShadow = true; g.c.visible = false; g.c.name = 'wkcast'; g.cn = C.d < 9; } } }
-    else if (g.c && g.cn !== C.d < 9 && still) { g.b.l = -1; } // 影子的粗细也要跟旁边一样
+    if (!B || B.l !== C.l || (!at && (g.sn > 0 || now - g.t > 260))) { hidGhostClear(g); g.t = now; const L = [{ k: p.k, v: p.v, x, y, z, a }], q = hidBake(L, C.l), m = wkMeshes(q, { shadow: false }, g.G); g.b = { k: p.k, v: p.v, x, y, z, a, l: C.l, inv: hidMat(x, y, z, a).clone().invert() }; g.m = m; const h = hidHalos(L), s = hidStamps(L); if (h) g.G.add(h); if (s) g.G.add(s); g.s = [s, h, m.g]; if (r.world.q !== 'low') { const c = hidBake(L, 2); if (c[1]) c[1].dispose(); if (c[0]) { g.cg = c[0]; g.c = new THREE.Mesh(c[0], WKX.toon); g.c.castShadow = true; g.c.visible = false; g.c.name = 'wkcast'; } } }
     if (g.m.o) g.m.o.visible = C.ol; const rest = at || (g.b.x === x && g.b.y === y && g.b.z === z && g.b.a === a); if (rest && still) g.G.matrix.identity(); else g.G.matrix.multiplyMatrices(hidMat(x, y, z, a, tilt, sy, sx), g.b.inv); g.G.matrixWorldNeedsUpdate = true;
     { const rs = !!(rest && still && g.sn > 0); if (rs !== !!g.rs || (rs && g.rc !== C)) { if (g.rc) g.rc.sd = 1; g.rs = rs; g.rc = rs ? C : null; C.sd = r.sd = 1; } if (g.s) g.s.forEach((q, i) => { if (q) q.visible = !rs || (i > 0 && !C.L.length); }); } // 整块没有真东西：玻璃和光晕留在自己身上
     if (g.c) { const show = r.world.q === 'high' || (rest && still); if (show !== !!g.c.parent) { if (show) g.G.add(g.c); else g.G.remove(g.c); r.world.reshadow(); } }
   }
   function hidGhostClear(g) { hidGeoOff(g.G); if (g.cg) g.cg.dispose(); g.G.clear(); g.c = g.cg = g.s = null; }
   function hidGhostOff(id) { const r = hid.r3, g = r.gh[id]; if (!g) return; const had = g.c; hidGhostClear(g); r.scene.remove(g.G); delete r.gh[id]; if (g.rs) { r.sd = 1; if (g.rc) g.rc.sd = 1; } if (had) r.world.reshadow(); }
+  // ── 看不到的不画（2026-12-25）── 一块 = 一个「单位」：不在镜头里、或者整块被墙挡住，就叫显卡跳过（用 layers，不碰 visible，所以换精细度、画影子都不受影响）
+  // 被墙挡住 = 从镜头往前面扫一排线，每条线记住「还看得到的高低范围」：过一面墙，只剩墙顶上面 + 门洞 / 窗里面。门洞算宽一点、看过的多留 0.4 秒，转头走路都不会忽然冒出来
+  function hidOcc(M) { // 会挡住视线的墙：[横的?, 位置, 从, 到, 高, [[从, 到, 底, 顶]…]]
+    if (M.kind !== 'house') return []; return M.wl.filter(w => !w.rail).map(w => { const a = w.hz ? w.x0 : w.z0, at = w.hz ? w.z0 : w.x0, g = w.gaps.map(q => [a + q[0] - q[1] / 2 - 0.3, a + q[0] + q[1] / 2 + 0.3, -1, 2.2]); for (const q of M.wins) if (Math.abs((w.hz ? q[1] : q[0]) - at) < 0.1) { const c = w.hz ? q[0] : q[1]; if (c > a && c < a + w.L) g.push([c - q[2] / 2 - 0.3, c + q[2] / 2 + 0.3, 0.95, 2.2]); } return { hz: w.hz, at, a, b: a + w.L, h: w.h - 0.03, g }; });
+  }
+  function hidUnit(box, ms, C, k) { const r = hid.r3, sd = WKX.u.uSunD.value, h = Math.max(0, box.max.y - box.min.y) / Math.max(0.3, sd.y), sb = box.clone(); sb.expandByPoint(r.v.set(box.min.x - sd.x * h, box.min.y, box.min.z - sd.z * h)).expandByPoint(r.v.set(box.max.x - sd.x * h, box.min.y, box.max.z - sd.z * h)); const u = { box, sb, ms, C, on: true, co: true, seen: -99, k: k || 0 }; if (C) C.u = u; r.un.push(u); return u; } // ms = 固定几个 mesh；C = 有几种精细度的一块（C.v）
+  const HID_S = new Float32Array(20 * 4), HID_O = new Int16Array(16), HID_T = new Float32Array(16);
+  function hidSee(cam) { // 哪几块没被墙完全挡住
+    const h = hid, r = h.r3, U = r.un, W = r.oc, q = h.cq || {}, e = cam.matrixWorld.elements, X = e[12], Y = e[13], Z = e[14], fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz) || 1, ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, sp = Math.abs(e[9]), fwd = fl - ty * sp, half = Math.min(Math.PI, (fwd < 0.05 ? Math.PI : Math.atan2(tx, fwd)) + 0.32), N = Math.min(150, Math.ceil(half * 2 / 0.03)), y0 = Math.atan2(fx, fz);
+    const cl = q.on || (q.y != null && q.y < 3.5), nx = q.nx || q.nz ? q.nx : q.s || 0, nz = q.nx || q.nz ? q.nz : q.c || 0, c0 = -((q.hx || 0) * nx + (q.hz || 0) * nz), c2 = -((q.px || 0) * (q.s || 0) + (q.pz || 0) * (q.c || 0)), S = HID_S, fn = r.fn; let left = 0; for (const u of U) if (u.seen !== fn) left++;
+    for (let i = 0; i <= N && left; i++) {
+      const a = y0 - half + half * 2 * i / N, dx = Math.sin(a), dz = Math.cos(a); let n = 0; // 这条线碰到的墙，近的先
+      for (let k = 0; k < W.length; k++) { const w = W[k], d = w.hz ? dz : dx; if (Math.abs(d) < 1e-4) continue; const t = (w.at - (w.hz ? Z : X)) / d; if (t < 0.02 || t > 60) continue; const p = w.hz ? X + dx * t : Z + dz * t; if (p < w.a || p > w.b) continue; if (cl) { const px = X + dx * t, pz = Z + dz * t; if (px * nx + pz * nz + c0 < 0.05 && px * q.s + pz * q.c + c2 < 0.05) continue; } let j = n++; while (j > 0 && HID_T[j - 1] > t) { HID_T[j] = HID_T[j - 1]; HID_O[j] = HID_O[j - 1]; j--; } HID_T[j] = t; HID_O[j] = k; if (n > 15) break; }
+      let ov = -1e9, lo = 1, hi = 0; S[0] = 0.01; S[1] = ov; S[2] = lo; S[3] = hi; let m = 1; // 每一段：[从多远, 墙顶上面看得到的最低斜度, 门洞里看得到的斜度 从, 到]
+      for (let j = 0; j < n; j++) { const t = HID_T[j], w = W[HID_O[j]], p = w.hz ? X + dx * t : Z + dz * t, top = (w.h - Y) / t; let l2 = 1e9, h2 = -1e9; for (let k = 0; k < w.g.length; k++) { const g = w.g[k]; if (p < g[0] || p > g[1]) continue; const s0 = (g[2] - Y) / t, s1 = (g[3] - Y) / t, a0 = Math.max(s0, ov); if (a0 < s1) { l2 = Math.min(l2, a0); h2 = Math.max(h2, s1); } if (hi > lo) { const b0 = Math.max(s0, lo), b1 = Math.min(s1, hi); if (b0 < b1) { l2 = Math.min(l2, b0); h2 = Math.max(h2, b1); } } } if (hi > lo && hi > top) { l2 = Math.min(l2, Math.max(lo, top)); h2 = Math.max(h2, hi); } ov = Math.max(ov, top); if (h2 > l2) { lo = l2; hi = h2; } else { lo = 1; hi = 0; } const o = m++ * 4; S[o] = t; S[o + 1] = ov; S[o + 2] = lo; S[o + 3] = hi; }
+      for (let k = 0; k < U.length; k++) {
+        const u = U[k]; if (u.seen === fn) continue; const b = u.box, ex = Math.min(u.k, (b.max.x - b.min.x) * 0.4), ez = Math.min(u.k, (b.max.z - b.min.z) * 0.4); let t0 = 0.01, t1 = 1e3; // u.k：墙本身的单位往里缩一点，隔壁间的墙才不会算进来
+        if (Math.abs(dx) < 1e-5) { if (X < b.min.x || X > b.max.x) continue; } else { const p = (b.min.x + ex - X) / dx, v = (b.max.x - ex - X) / dx; t0 = Math.max(t0, Math.min(p, v)); t1 = Math.min(t1, Math.max(p, v)); } if (Math.abs(dz) < 1e-5) { if (Z < b.min.z || Z > b.max.z) continue; } else { const p = (b.min.z + ez - Z) / dz, v = (b.max.z - ez - Z) / dz; t0 = Math.max(t0, Math.min(p, v)); t1 = Math.min(t1, Math.max(p, v)); } if (t0 > t1) continue;
+        for (let j = 0; j < m; j++) { const A = Math.max(t0, S[j * 4]), B = Math.min(t1, j < m - 1 ? S[j * 4 + 4] : 1e3); if (A > B) continue; const tp = b.max.y - Y, bt = b.min.y - Y, sT = tp > 0 ? tp / A : tp / B, sB = bt > 0 ? bt / B : bt / A; if (sT > S[j * 4 + 1] || (S[j * 4 + 3] > S[j * 4 + 2] && S[j * 4 + 3] > sB && S[j * 4 + 2] < sT)) { u.seen = fn; left--; break; } }
+      }
+    }
+  }
+  function hidMask(u) { const m = u.on ? 1 : 0; if (u.ms) for (const o of u.ms) o.layers.mask = m; if (u.C) for (const v of u.C.v) if (v) { if (v.m) v.m.layers.mask = m; if (v.g) v.g.layers.mask = m; if (v.o) v.o.layers.mask = m; } }
+  function hidCull(cam) { // 每一格：镜头照不到的不画；墙挡住的每几格算一次
+    const r = hid.r3, U = r.un, hi = r.world.q === 'high', q = hid.cq || {}, e = cam.matrixWorld.elements, L = r.ls || (r.ls = { f: -99, x: 0, z: 0, a: 0, on: 0 }), a = Math.atan2(-e[8], -e[10]); let da = Math.abs(a - L.a); if (da > Math.PI) da = 6.28319 - da;
+    r.fr.setFromProjectionMatrix(r.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if (r.oc.length && (r.fn - L.f > 3 || da > 0.12 || Math.abs(e[12] - L.x) + Math.abs(e[14] - L.z) > 0.3 || L.on !== q.on)) { L.f = r.fn; L.x = e[12]; L.z = e[14]; L.a = a; L.on = q.on; hidSee(cam); }
+    for (let i = 0; i < U.length; i++) { const u = U[i], cs = u.C && (u.C.cm || u.C.cast); if (cs && cs.layers) { const co = r.nc || !hi || ((!r.oc.length || r.fn - u.seen < 24) && r.fr.intersectsBox(u.sb)); if (co !== u.co) { u.co = co; cs.layers.mask = co ? 1 : 0; } } /* 高画质影子一直重画：影子掉不进画面的就不画 */ const on = r.nc || ((!r.oc.length || r.fn - u.seen < 24) && r.fr.intersectsBox(u.box)); /* nc：测试用，全部都画 */ if (on !== u.on || (u.C && u.C.dirty)) { u.on = on; if (u.C) { u.C.vis = on; u.C.dirty = 0; } hidMask(u); } if (on && u.C) for (const v of u.C.v) if (v && v.rg && v.m.visible) hidRngSet(v, r.fr.planes, r.nc); }
+    if (r.far) { const f = r.far, n = f.n, hv = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect / 0.8) + 0.26; if (hv > f.hv || hv < f.hv - 0.3) hidFarSet(f, hv + 0.08); const k = ((Math.round(a / 6.283185 * n) % n) + n) % n; if (k !== f.k) { f.k = k; f.g.setDrawRange(f.at[k], f.at[k + 1] - f.at[k]); } }
+  }
+  // 远处的城市 / 山是绕一圈的：只画镜头前面那一段。先分好 16 个方向，每个方向一段连着的三角形（先后次序不变）
+  function hidFarSet(f, hv) {
+    const n = f.n, ix = f.ix, P = f.g.attributes.position, out = [], A = new Float32Array(ix.length / 3); f.hv = hv; f.k = -1; f.at = [0]; for (let i = 0; i < A.length; i++) { let x = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(ix[i * 3 + k]); z += P.getZ(ix[i * 3 + k]); } A[i] = Math.atan2(x, z); }
+    for (let s = 0; s < n; s++) { const c = s / n * 6.283185; for (let i = 0; i < A.length; i++) { let d = Math.abs(A[i] - c); if (d > Math.PI) d = 6.283185 - d; if (d < hv + Math.PI / n) out.push(ix[i * 3], ix[i * 3 + 1], ix[i * 3 + 2]); } f.at.push(out.length); }
+    f.g.setIndex(out);
+  }
+  // 平的格子（地上、地板）：顶点颜色跟旁边连成一条直线的那几排拿掉，画出来一样。P = 格子的起点，nx nz = 几排，zi = 1：z 在里面那一圈
+  function hidThin(g, b0, nx, nz, zi, tol, out) {
+    const c = g.attributes.aC.array, l = g.attributes.aL.array, p = g.attributes.position.array, id = (i, j) => b0 + (zi ? i * nz + j : j * nx + i), pick = (N, M, at, ax) => { const keep = [0]; let a = 0; while (a < N - 1) { let b = a + 1; for (let e = a + 2; e < N; e++) { let ok = true; for (let k = a + 1; k < e && ok; k++) for (let m = 0; m < M && ok; m++) { const A = at(a, m), B = at(e, m), C = at(k, m), t = (p[C * 3 + ax] - p[A * 3 + ax]) / (p[B * 3 + ax] - p[A * 3 + ax]); if (Math.abs(p[C * 3 + 1] - p[A * 3 + 1]) > 1e-4 || Math.abs(p[B * 3 + 1] - p[A * 3 + 1]) > 1e-4) ok = false; for (let q = 0; q < 3 && ok; q++) if (Math.abs(c[C * 4 + q] - c[A * 4 + q] - (c[B * 4 + q] - c[A * 4 + q]) * t) > tol || Math.abs(l[C * 4 + q] - l[A * 4 + q] - (l[B * 4 + q] - l[A * 4 + q]) * t) > tol) ok = false; } if (!ok) break; b = e; } keep.push(b); a = b; } return keep; };
+    const X = pick(nx, nz, (a, m) => id(a, m), 0), Z = pick(nz, nx, (a, m) => id(m, a), 2); for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) { const a = id(X[i], Z[j]), b = id(X[i], Z[j + 1]), d = id(X[i + 1], Z[j + 1]), e = id(X[i + 1], Z[j]); out.push(a, b, d, a, d, e); }
+  }
+  function hidThinGround(m, tol) { const g = m.geometry, p = g.attributes.position.array, n = p.length / 3; let nx = 1; while (nx < n && p[nx * 3 + 2] === p[2]) nx++; if (n % nx) return; const o = []; hidThin(g, 0, nx, n / nx, 0, tol, o); g.setIndex(o); }
+  function hidThinFloors(fl, rooms) { for (const m of fl.children) { if (m.name !== 'wkfl') continue; const g = m.geometry, p = g.attributes.position.array, ix = g.index.array, o = [], N = p.length / 3, nm = g.attributes.normal.array; let b0 = 0, bad = 0; for (const q of rooms) { if (q.fl !== m.userData.fl) continue; let nz = 1; while (b0 + nz < N && p[(b0 + nz) * 3] === p[b0 * 3]) nz++; let nx = 1; while (b0 + nx * nz < N && p[(b0 + nx * nz) * 3 + 2] === p[b0 * 3 + 2] && nm[(b0 + nx * nz) * 4 + 1] === 127) nx++; if (Math.abs(p[b0 * 3] - q.x0) > 0.01 || nx < 2 || nz < 2) { bad = 1; break; } hidThin(g, b0, nx, nz, 1, 1, o); b0 += nx * nz + 16; } if (bad) continue; for (let i = 0; i < ix.length; i += 3) if (nm[ix[i] * 4 + 1] !== 127) o.push(ix[i], ix[i + 1], ix[i + 2]); g.setIndex(o); } }
+  const HID_NBK = new Map(), hidBackOn = () => { for (const [t, i] of HID_NBK) t.i = i; HID_NBK.clear(); }; // 形状是全部游戏共用的：我们的地图搭好就还回去
+  function hidNoBack(k, o, D) { for (const l of [1, 2]) { const q = wkRaw(k, o, l), t = q.t[0]; if (!t || HID_NBK.has(t)) continue; HID_NBK.set(t, t.i); const out = []; for (let i = 0; i < t.i.length; i += 3) { let b = 0; for (let e = 0; e < 3; e++) { const v = t.i[i + e]; if (t.n[v * 4 + 2] < -120 && t.p[v * 3 + 2] < D) b++; } if (b < 3) out.push(t.i[i], t.i[i + 1], t.i[i + 2]); } t.i = new Uint32Array(out); } } // 贴着另一面墙的背面、店屋的后面：永远看不到，不要
+  // 布景（树、店屋、篱笆）朝外面的那一半：镜头永远在场地里，从哪里看都看不到 → 不要。影子还是用完整的
+  function hidTrim(C, bx) {
+    const r = hid.r3, X = [bx.min.x, bx.max.x], Y = [bx.min.y, bx.max.y], Z = [bx.min.z, bx.max.z]; let full = null; C.v.forEach((v, l) => {
+      if (!v || !v.m) return; const g = v.m.geometry, p = g.attributes.position.array, ix = g.index, a = ix.array, out = new a.constructor(a.length); let n = 0;
+      for (let i = 0; i < a.length; i += 3) { const A = a[i] * 3, B = a[i + 1] * 3, D = a[i + 2] * 3, ux = p[B] - p[A], uy = p[B + 1] - p[A + 1], uz = p[B + 2] - p[A + 2], vx = p[D] - p[A], vy = p[D + 1] - p[A + 1], vz = p[D + 2] - p[A + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (nx * (X[nx > 0 ? 1 : 0] - p[A]) + ny * (Y[ny > 0 ? 1 : 0] - p[A + 1]) + nz * (Z[nz > 0 ? 1 : 0] - p[A + 2]) <= 0) continue; out[n++] = a[i]; out[n++] = a[i + 1]; out[n++] = a[i + 2]; }
+      if (l === C.v.length - 1 && C.cm) { full = hidShell(g); C.cm.geometry = full; if (C.cast) C.cast[0] = C.cast[1] = full; }
+      hidLine(p, out, n); g.setIndex(new THREE.BufferAttribute(out.slice(0, n), 1)); hidRng(v); v.tris = n / 3 + (v.g ? v.g.geometry.index.count / 3 : 0);
+    });
+  }
+  function hidLine(p, ix, n) { // 三角形照长的那一边排好（每 0.7 米一排），镜头只照到一半的时候就只画那一段
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { const x = p[ix[i] * 3], z = p[ix[i] * 3 + 2]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } const k = x1 - x0 > z1 - z0 ? 0 : 2, m = k ? z0 : x0, N = Math.ceil(Math.max(x1 - x0, z1 - z0) / 0.7) + 1, B = Array.from({ length: N }, () => []);
+    for (let i = 0; i < n; i += 3) B[Math.floor(((p[ix[i] * 3 + k] + p[ix[i + 1] * 3 + k] + p[ix[i + 2] * 3 + k]) / 3 - m) / 0.7)].push(ix[i], ix[i + 1], ix[i + 2]); let j = 0; for (const b of B) for (const v of b) ix[j++] = v;
+  }
+  const HID_RT = 32; // 每 32 个三角形包一个球
+  function hidRng(v) { if (!v || !v.m) return; const g = v.m.geometry, p = g.attributes.position.array, a = g.index.array, st = HID_RT * 3, n = Math.ceil(a.length / st), b = new Float32Array(n * 4); for (let i = 0; i < n; i++) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = i * st; j < Math.min(a.length, i * st + st); j++) { const q = a[j] * 3; x0 = Math.min(x0, p[q]); x1 = Math.max(x1, p[q]); y0 = Math.min(y0, p[q + 1]); y1 = Math.max(y1, p[q + 1]); z0 = Math.min(z0, p[q + 2]); z1 = Math.max(z1, p[q + 2]); } b.set([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 0.06], i * 4); } v.rg = { b, n, st, a: 0, z: n }; }
+  function hidRngSet(v, P, all) { // 一块里面只画头一个照得到的到最后一个照得到的
+    const R = v.rg, b = R.b, see = i => { for (let k = 0; k < 4; k++) { const q = P[k], o = q.normal; if (o.x * b[i * 4] + o.y * b[i * 4 + 1] + o.z * b[i * 4 + 2] + q.constant < -b[i * 4 + 3]) return false; } return true; }; let s = 0, e = R.n; if (!all) { while (s < e && !see(s)) s++; while (e > s && !see(e - 1)) e--; } if (s !== R.a || e !== R.z) { R.a = s; R.z = e; v.m.geometry.setDrawRange(s * R.st, (e - s) * R.st); }
+  }
+  // 影子用的那份：共用同样的点，但是自己一份「画哪一段」，镜头的裁切才不会切到影子
+  function hidShell(g) { const r = hid.r3, f = new THREE.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(g.index); if (!g.boundingSphere) g.computeBoundingSphere(); f.boundingSphere = g.boundingSphere; f.boundingBox = g.boundingBox; r.cg.push(f); return f; }
+  function hidRoomSets(L) { // 房子里不会动的（墙、画、地毯）照房间分组，院子外面一圈照 12 米一格：每组自己决定画不画
+    const r = hid.r3, B = {}, sc = r.world.map; for (const it of L) { const q = it.q, nx = q ? Math.max(1, Math.round((q.x1 - q.x0) / 7.5)) : 1, K = q ? q.n + clamp(Math.floor((it[1] - q.x0) / (q.x1 - q.x0) * nx), 0, nx - 1) : 'o' + (Math.abs(it[1]) > 10.9 ? Math.sign(it[1]) : 'z' + Math.round(it[2])) + (Math.abs(it[1]) > 10.9 ? '' : Math.round(it[1] / 9)); (B[K] || (B[K] = [])).push(it); }
+    for (const K in B) { const G = hidOwnSet(B[K], { chunk: 0, lods: [1, 2] }, 0.16); for (const C of G.chunks) { if (C.cast) C.cm.geometry = C.cast[1]; r.rs.push(C); } }
+  }
+  function hidOwnSet(L, o, k) { const r = hid.r3, G = wkSet(L, { lamps: 0, seed: 1, ...o }); r.world.map.add(G); r.own.push(G); for (const C of G.chunks) { C.v.forEach(v => { if (v.o) { G.remove(v.o); v.o = null; } }); hidUnit(C.box, null, C, k); } return G; }
   function hid3Map() { // 起这一局的场景
-    const h = hid, r = h.r3, T = THREE, M = h.M; if (!r || !M) return; hid3Drop(); const sc = (r.scene = new T.Scene()), hs = M.kind === 'house', w = M.x1 - M.x0, d = M.z1 - M.z0; Object.assign(r, { ch: {}, gh: {}, raw: {}, K: 1, fn: 0, fr: new T.Frustum(), bx: new T.Box3(), set: new T.Group() }); sc.add(r.set);
-    const items = M.props.filter(hidFix).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]), hs ? hidWalls(M) : []);
-    r.world = wkMap(sc, r.renderer, hs ? 'house' : 'market', { seed: M.seed % 997, size: Math.max(w, d), beltN: hs ? 0.34 : 0.45, items, ground: hs ? { w: 48, d: 44, tufts: 0.3 } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) });
-    r.cm = null; r.cw = 3; r.renderer.localClippingEnabled = true; const cut = () => { r.cm = null; r.cw = 2; r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 4 : -1, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
-    for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (hidFix(p)) continue; const C = hidCh(p.x, p.z); p.ci = C.L.push(p) - 1; } for (const C of Object.values(r.ch)) { if (!C.L.length) continue; r.set.add(C.G); hidChFill(C); } r.st = r.sno = null; hidStampSet();
+    const h = hid, r = h.r3, T = THREE, M = h.M; if (!r || !M) return; hid3Drop(); const sc = (r.scene = new T.Scene()), hs = M.kind === 'house', w = M.x1 - M.x0, d = M.z1 - M.z0; Object.assign(r, { ch: {}, gh: {}, raw: {}, K: 1, fn: 0, nch: 0, un: [], own: [], blt: null, rs: [], cg: [], oc: hidOcc(M), ls: null, far: null, fr: new T.Frustum(), bx: new T.Box3(), set: new T.Group() }); sc.add(r.set);
+    const inn = q => hs && /^(rug|painting|wallclock)$/.test(q[0]), items = M.props.filter(hidFix).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.filter(q => !inn(q)).map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }])), gd = hs ? { w: 48, d: 44, tufts: 0.3 } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, bo = { seed: M.seed % 997, beltN: hs ? 0.34 : 0.45, ground: gd, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) };
+    items.forEach((it, i) => { if (it[4].seed == null) it[4].seed = 1 + i % 5; if (it[0] === 'shophouse') hidNoBack('shophouse', it[4], 9); });
+    r.world = wkMap(sc, r.renderer, hs ? 'house' : 'market', { ...bo, size: Math.max(w, d), items, belt: hs ? false : undefined }); hidBackOn();
+    if (hs) { const at = q => M.rooms.find(o => q[1] > o.x0 && q[1] <= o.x1 && q[2] > o.z0 && q[2] <= o.z1), W = hidWalls(M); W.forEach((it, i) => { it[4].seed = 1 + i % 5; if (it[4].h > 1.5) hidNoBack('wall', it[4], -(it[4].d || 0.16) / 2 + 0.002); }); hidRoomSets(W.concat(M.deco.filter(inn).map(q => { const it = [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]; it.q = at(q); return it; }))); hidBackOn(); r.blt = hidOwnSet(wkBelt('house', bo), { chunk: 11, lods: [2] }, 0); }
+    const eg = hs ? 6 : 1.5, eye = new T.Box3(new T.Vector3(M.x0 - eg, 0.5, M.z0 - eg), new T.Vector3(M.x1 + eg, 14, M.z1 + eg)); // 镜头可能在的地方
+    { const W = r.world, gr = W.ground.children.find(m => m.name === 'wkgr'); if (gr) hidThinGround(gr, hs ? 1 : 7); if (W.floors) hidThinFloors(W.floors, M.rooms); for (const C of W.set.chunks) { if (C.cast) { C.cast[0] = C.cast[1]; C.cm.geometry = C.cast[1]; } hidTrim(C, eye); hidUnit(C.box, null, C); } for (const G of r.own) for (const C of G.chunks) hidTrim(C, eye); for (const m of W.ground.children) if (m.children.length || m.name === 'wktuft') m.traverse(o => { if (o.name !== 'wktuft') return; o.computeBoundingBox(); hidUnit(o.boundingBox, [o]); });
+      const sky = W.g.children[0], far = W.g.children.find(m => m.isMesh && m.renderOrder === -998); if (sky && sky.geometry.type === 'SphereGeometry') { sky.geometry.dispose(); sky.geometry = r.sky || (r.sky = new T.SphereGeometry(10, 12, 8)); } if (far) r.far = { g: far.geometry, ix: far.geometry.index.array.slice(), n: 16, hv: 0, k: -1, at: [] }; }
+    r.cm = null; r.cw = 3; r.renderer.localClippingEnabled = true; const cut = () => { r.cm = null; r.cw = 2; r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 3 : -1, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const C of r.rs) C.lod = -1; r.world.ground.traverse(o => { if (o.name === 'wktuft') o.count = Math.min(o.count, Math.ceil(o.instanceMatrix.count * 0.5)); }); for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
+    for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (hidFix(p)) continue; const C = hidCh(p.x, p.z); C.L.push(p); } for (const C of Object.values(r.ch)) { if (!C.L.length) continue; const ax = C.x1 - C.x0 > C.z1 - C.z0 ? 'x' : 'z'; C.L.sort((a, b) => a[ax] - b[ax]); C.L.forEach((p, i) => (p.ci = i)); r.set.add(C.G); hidChFill(C); C.bx = new T.Box3(new T.Vector3(C.x0 - 0.05, 0, C.z0 - 0.05), new T.Vector3(C.x1 + 0.05, 2.5, C.z1 + 0.05)); for (const v of C.v) if (v) for (const o of [v.m, v.g]) if (o) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); C.bx.union(o.geometry.boundingBox); } hidUnit(C.bx, null, C, 0.12); } r.st = r.sno = null; hidStampSet();
     r.world.map.updateMatrixWorld(true); sc.matrixAutoUpdate = r.world.map.matrixWorldAutoUpdate = r.set.matrixWorldAutoUpdate = false; /* 地图和东西不会动（位置都烤进去了）：不用每一格重算几百个 */ if (!r.foam) r.foam = hidFoam(); const G = hidG(); if (G) for (const id of G.ids) hid3Man(id); // 人先全部做好，打的时候才不会卡
   }
   function hidWalls(M) { // 房子的墙：每一面照它朝着的那间房贴墙纸；门洞、窗都开好
@@ -26788,14 +27150,14 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       const P = (t, s) => (w.hz ? [w.x0 + t, w.z0 + s] : [w.x0 + s, w.z0 + t]), hole = w.gaps.map(g => ({ p: g[0], w: g[1], h: 2.08, y: 0, k: 'arch' })).concat(M.wins.filter(q => (w.hz ? Math.abs(q[1] - w.z0) < 0.1 && q[0] > w.x0 && q[0] < w.x0 + w.L : Math.abs(q[0] - w.x0) < 0.1 && q[1] > w.z0 && q[1] < w.z0 + w.L)).map(q => ({ p: w.hz ? q[0] - w.x0 : q[1] - w.z0, w: q[2], y: 1.05, h: 1.02, k: 'window' })));
       for (const s of [-1, 1]) {
         const cuts = [0, w.L]; for (const q of M.rooms) for (const e of w.hz ? [q.x0, q.x1] : [q.z0, q.z1]) { const t = e - (w.hz ? w.x0 : w.z0); if (t > 0.1 && t < w.L - 0.1 && !hole.some(o => Math.abs(o.p - t) < o.w / 2 + 0.1)) cuts.push(t); } cuts.sort((a, b) => a - b); const cs = []; cuts.forEach((c, i) => { const p = cs[cs.length - 1]; if (p != null && c - p < 0.05) return; if (p != null && c - p > 8) { const n = Math.ceil((c - p) / 7); for (let j = 1; j < n; j++) { let t = p + (c - p) * j / n; for (const o of hole) if (Math.abs(o.p - t) < o.w / 2 + 0.25) t = o.p + (t < o.p ? -1 : 1) * (o.w / 2 + 0.25); if (t - cs[cs.length - 1] > 0.6 && c - t > 0.6) cs.push(t); } } cs.push(c); });
-        for (let i = 0; i < cs.length - 1; i++) { const a = cs[i], b = cs[i + 1], m = (a + b) / 2, [cx, cz] = P(m, s * 0.05), q0 = P(m, s * 0.4), rm = at(q0[0], q0[1]), st = (rm && rm.w) || ['plain', 0xffe6c8], ry = w.hz ? (s > 0 ? 0 : Math.PI) : s > 0 ? Math.PI / 2 : -Math.PI / 2, dir = w.hz ? s : -s; out.push(['wall', cx, cz, ry, { len: b - a, h: w.h, d: 0.1, v: st[0], color: st[1], holes: hole.filter(o => o.p > a && o.p < b).map(o => ({ x: dir * (o.p - m), w: o.w, y: o.y, h: o.h, k: o.k, ...(o.k === 'window' && !(rm && rm.w) ? { cur: 0, sill: 0 } : { sill: 0 }) })) }]); }
+        for (let i = 0; i < cs.length - 1; i++) { const a = cs[i], b = cs[i + 1], m = (a + b) / 2, [cx, cz] = P(m, s * 0.05), q0 = P(m, s * 0.4), rm = at(q0[0], q0[1]), st = (rm && rm.w) || ['plain', 0xffe6c8], ry = w.hz ? (s > 0 ? 0 : Math.PI) : s > 0 ? Math.PI / 2 : -Math.PI / 2, dir = w.hz ? s : -s; const it = ['wall', cx, cz, ry, { len: b - a, h: w.h, d: 0.1, v: st[0], color: st[1], holes: hole.filter(o => o.p > a && o.p < b).map(o => ({ x: dir * (o.p - m), w: o.w, y: o.y, h: o.h, k: o.k, ...(o.k === 'window' && !(rm && rm.w) ? { cur: 0, sill: 0 } : { sill: 0 }) })) }]; it.q = rm; out.push(it); }
       }
     } return out;
   }
   function hid3Fx(k, x, y, z) { const f = hid.r3.fx; if (!f) return; const go = (n, ...a) => { try { if (f[n]) f[n](...a); } catch {} }; if (k === 'poof' || k === 'smoke') go('smoke', x, y, z); else if (k === 'confetti') { go('confetti', x, y, z); go('smoke', x, y, z); } else if (k === 'hit') go('hit', x, y, z); else if (k === 'caught') { go('confetti', x, y, z); go('spark', x, y, z); } else if (k === 'no') go('dust', x, y, z); }
   function hidFoam() { // 抓的人手上的大海绵手指
-    const T = THREE, g = new T.Group(), m = wkMat('#ffcf3f'), w = wkMat('#ff7a59'), L = [], add = (geo, mat, x, y, z, sx, sy, sz) => { const o = new T.Object3D(); o.geo = geo; o.position.set(x, y, z); o.scale.set(sx, sy, sz); if (mat === m) L.push(o); else L.w = o; return o; }; const s = new T.SphereGeometry(1, 9, 6), c = new T.CapsuleGeometry(0.5, 1, 2, 8);
-    add(s, m, 0, 0.02, 0.1, 0.13, 0.15, 0.15); const f = add(c, m, 0, 0.09, 0.33, 0.1, 0.17, 0.1); f.rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) add(s, m, 0, 0.02 - i * 0.055, 0.22, 0.075, 0.04, 0.07); add(s, m, 0.1, 0.05, 0.13, 0.04, 0.045, 0.08); add(new T.CylinderGeometry(0.11, 0.13, 0.09, 10), w, 0, 0, -0.03, 1, 1, 1).rotation.x = Math.PI / 2;
+    const T = THREE, g = new T.Group(), m = wkMat('#ffcf3f'), w = wkMat('#ff7a59'), L = [], add = (geo, mat, x, y, z, sx, sy, sz) => { const o = new T.Object3D(); o.geo = geo; o.position.set(x, y, z); o.scale.set(sx, sy, sz); if (mat === m) L.push(o); else L.w = o; return o; }; const s = new T.SphereGeometry(1, 8, 5), s2 = new T.SphereGeometry(1, 6, 4), c = new T.CapsuleGeometry(0.5, 1, 2, 7);
+    add(s, m, 0, 0.02, 0.1, 0.13, 0.15, 0.15); const f = add(c, m, 0, 0.09, 0.33, 0.1, 0.17, 0.1); f.rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) add(s2, m, 0, 0.02 - i * 0.055, 0.22, 0.075, 0.04, 0.07); add(s2, m, 0.1, 0.05, 0.13, 0.04, 0.045, 0.08); add(new T.CylinderGeometry(0.11, 0.13, 0.09, 10), w, 0, 0, -0.03, 1, 1, 1).rotation.x = Math.PI / 2;
     const one = (os, mat) => { const p = [], n = [], ix = []; for (const o of os) { o.updateMatrix(); const q = o.geo.clone().applyMatrix4(o.matrix), v0 = p.length / 3; p.push(...q.attributes.position.array); n.push(...q.attributes.normal.array); for (const i of q.index.array) ix.push(i + v0); q.dispose(); o.geo.dispose(); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); G.setIndex(ix); g.add(new T.Mesh(G, mat)); }; one(L, m); one([L.w], w); return g; // 每种颜色合成一个：一只手 2 次绘制（以前 8 次）
   }
   function hid3Man(id) { const h = hid, r = h.r3, o = chx3(id, { h: 1.6, ring: true, even: true }), f = r.foam.clone(), b = wkBlob(0.36); r.scene.add(o.g, b); if (o.hr) o.hr.add(f); f.visible = o.g.visible = b.visible = false; return (r.pl[id] = { o, f, b }); }
@@ -26825,13 +27187,13 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function hid3Draw(G, dt, pose, W, H) {
     const h = hid, r = h.r3, cam = r.cam, M = h.M, now = performance.now() / 1000; if (r.W !== W || r.Hh !== H) { r.W = W; r.Hh = H; r.renderer.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 62 : 52; cam.updateProjectionMatrix(); }
     const blind = hidIsSeek(G, me.id) && G.ph === 'hide' && h.inG; if (h.d2) { h.d2 = 0; h.pit = 0.42; h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.cf = null; } /* 3D 还没载好时先看 2D：换过来镜头要摆回正常 */ hid3Cam(G, dt, pose);
-    r.fn++; cam.updateMatrixWorld(); if (r.fn % 6 === 1) { hidLod(cam); hidMore(4); } const dyn = (id, p, x, y, z, a, tl, sy, sx) => hidGhost(id, p, x, y, z, a, tl, sy, sx);
+    r.fn++; cam.updateMatrixWorld(); hidCull(cam); if (r.fn % 6 === 1) { hidLod(cam); hidRoomLod(cam); hidMore(4); } const dyn = (id, p, x, y, z, a, tl, sy, sx) => hidGhost(id, p, x, y, z, a, tl, sy, sx);
     for (const i of h.wobEnd) hidOff(M.props[i], 0); h.wobEnd = []; for (const i in h.wob) { const p = M.props[i], t = h.wob[i], e = Math.max(0, 1 - t / 0.6); if (p.ci == null) continue; hidOff(p, 1); dyn('w' + i, p, p.x, p.y, p.z, p.a, Math.sin(t * 42) * 0.13 * e, 1 + Math.sin(t * 30) * 0.06 * e, 1); }
     const men = G.ids.filter(id => pose.b[id] && pose.b[id].p < 0).length;
     for (const id of G.ids) {
       const b = pose.b[id]; if (!b) continue; const seek = b.rp ? (G.sk[G.rn] || []).includes(id) || ((G.got || {})[id] && G.got[id].t < pose.rp) : hidIsSeek(G, id), hd = !seek && blind; let m = r.pl[id];
       if (b.p >= 0) { if (m) m.o.g.visible = m.b.visible = m.o.g.matrixWorldAutoUpdate = false; /* 看不到的人骨头也不用算 */ if (hd) continue; const mv = b.mv > 0.95 ? 1 : 0, hop = mv ? Math.abs(Math.sin(b.walk * 3.4)) : 0, w = b.act === 'taunt' ? Math.sin(b.actT * 46) * 0.09 : b.act === 'hurt' ? Math.sin(b.actT * 60) * 0.16 : 0, q = b.sq > 0 ? Math.sin(b.sq * Math.PI * 2) * 0.16 * b.sq : 0; dyn(id, M.props[b.p], b.x, b.y + hop * 0.13, b.z, b.a, w + (mv ? Math.sin(b.walk * 3.4) * 0.07 : 0), 1 + q, 1 - q * 0.6); continue; }
-      if (!m) m = hid3Man(id); const o = m.o; o.g.visible = !hd && Math.hypot(b.x - cam.position.x, b.y + 1 - cam.position.y, b.z - cam.position.z) > (id === me.id ? 0.95 : Math.min(2.2, h.cf.D * 0.45)); o.g.matrixWorldAutoUpdate = o.g.visible; m.b.visible = !hd && r.world.blob; if (hd) continue; m.b.position.set(b.x, (b.air ? 0 : b.y) + 0.024, b.z); const dc = Math.hypot(b.x - cam.position.x, b.z - cam.position.z), lo = r.world.q === 'low' || men > 6 || dc > 13 ? 1 : 0; if (m.lo !== lo) { m.lo = lo; o.lod(lo); } o.g.position.set(b.x, b.y, b.z); o.g.rotation.y = b.a; m.f.visible = seek; const an = hidAnim(G, id, b, seek); o.set(an, an === 'run' || an === 'walk' ? { speed: b.mv } : an === 'punch' ? { speed: 1.5 } : undefined); const md = b.act === 'got' || b.stun > 0 ? 'ko' : seek ? (b.act === 'poke' ? 'angry' : 'focus') : G.ph === 'seek' ? 'scared' : 'happy'; if (m.md !== md) { m.md = md; o.face(md, 0); } o.tick(dt);
+      if (!m) m = hid3Man(id); const o = m.o; o.g.visible = !hd && Math.hypot(b.x - cam.position.x, b.y + 1 - cam.position.y, b.z - cam.position.z) > (id === me.id ? 0.95 : Math.min(2.2, h.cf.D * 0.45)); o.g.matrixWorldAutoUpdate = o.g.visible; m.b.visible = !hd && r.world.blob; if (hd) continue; m.b.position.set(b.x, (b.air ? 0 : b.y) + 0.024, b.z); const dc = Math.hypot(b.x - cam.position.x, b.z - cam.position.z), lo = r.world.q === 'low' || men > 4 || dc > 7.5 ? 1 : 0; if (m.lo !== lo) { m.lo = lo; o.lod(lo); } o.g.position.set(b.x, b.y, b.z); o.g.rotation.y = b.a; m.f.visible = seek; const an = hidAnim(G, id, b, seek); o.set(an, an === 'run' || an === 'walk' ? { speed: b.mv } : an === 'punch' ? { speed: 1.5 } : undefined); const md = b.act === 'got' || b.stun > 0 ? 'ko' : seek ? (b.act === 'poke' ? 'angry' : 'focus') : G.ph === 'seek' ? 'scared' : 'happy'; if (m.md !== md) { m.md = md; o.face(md, 0); } o.tick(dt);
     }
     if (!blind) for (const d of pose.d) dyn('d' + d.x.toFixed(2) + ',' + d.z.toFixed(2), M.props[d.p], d.x, d.y, d.z, d.a, 0, 1, 1); for (const id in r.gh) if (r.gh[id].on !== r.fn) hidGhostOff(id); if (r.sd) hidStampSet();
     r.world.focus(h.cf.x, h.cf.z); r.world.tick(dt, cam); r.fx.tick(dt); if (r.world.q === 'high' && r.world.sun) { const sh = r.world.sun.shadow; sh.autoUpdate = false; if (r.fn & 1) sh.needsUpdate = true; } /* 影子隔一格算一次就够 */ const cl = hidClipOn(r, h.cq); try { r.renderer.render(r.scene, cam); } finally { if (cl) hidClipOff(r); } const v = r.v;
@@ -27912,7 +28274,9 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
-    { v: '0.48.0', d: '2026-12-25', t: ['📱 有人锁屏或断线，船员、连锁、双人、的士、挖矿、火箭可以继续玩', '📶 网络不好，进房间会自动再试几次', '🎱 台球没人动的时候更省电'] },
+    { v: '0.50.0', d: '2026-12-25', t: ['🥊 街头格斗换新画面：用你自己的人物，在老街开打'] },
+    { v: '0.49.0', d: '2026-12-25', t: ['🙈 躲猫猫画得更省力，手机没那么累，样子不变'] },
+    { v: '0.48.0', d: '2026-12-25', t: ['📱 有人锁屏或断线，手忙脚乱、接龙密码、找搭档、盲人司机、扫雷指挥、火箭升空可以继续玩', '📶 网络不好，进房间会自动再试几次', '🎱 台球没人动的时候更省电'] },
     { v: '0.47.0', d: '2026-12-25', t: ['🎤 开麦更省电，几个人一起讲话手机没那么累', '👂 有人听到你，按钮上更快显示'] },
     { v: '0.46.0', d: '2026-12-25', t: ['🏎️ 漂移小车多了新赛道「吉隆坡 KLCC」：从双塔中间、天桥下面冲过去'] },
     { v: '0.45.0', d: '2026-12-25', t: ['🪝 勾勾乐：勾中、打中有新的声音和火花，更有感觉', '⚔️ 单挑赛可以选场地，KLCC、老街都有', '🤖 电脑不会再顶着石头走不动'] },
@@ -27927,7 +28291,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.48.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.50.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
