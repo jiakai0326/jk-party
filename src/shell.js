@@ -122,9 +122,18 @@
     if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
     return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }
+  function shPcSt(s, id) { // 小卡上的成绩：只放朋友排行里真的有的
+    if (!s || s.bad) return '<p class="gl-mu cen">成绩现在载不到，等一下再看</p>'; const i = s.list.findIndex(p => String(p.id) === id), p = s.list[i]; if (!p) return '<p class="gl-mu cen">还没有成绩，他玩完一局就会出现在这里</p>';
+    const top = (p.g || []).filter(r => r.wins > 0 && GAMES[r.game]).sort((a, b) => b.wins - a.wins || b.plays - a.plays)[0];
+    return `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div><p class="gl-mu cen">${top ? `最会玩：${esc(GAMES[top.game].name)}（赢 ${top.wins} 场）` : '还没拿过第一'}</p>`;
+  }
   function shPerson(id) { // 点一个人
     const u = shPeople().find(x => String(x.id) === id); if (!u) return; const can = !!u.room, g = GAMES[u.game], d = u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
-    shSheet(`<div class="sh-pc"><canvas id="shPcv"></canvas><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div>${can ? '<button class="gl-btn" id="pcGo">去他的房间</button>' : u.at === 'room' || u.at === 'game' ? '<p class="gl-mu cen">私人房间要他给你房间码才进得去</p>' : ''}<button class="gl-btn ${can ? 'soft' : ''}" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他关了「可以被叫」' : '叫他来'}</button><p class="gl-mu cen" id="pcNote">${u.nc ? '把房间的链接发给他就可以' : `${code && code !== HALL ? '' : '会先开一个房间。'}他的手机会弹一张小卡。他的 app 要开着才收得到，没开着就发链接给他`}</p>`);
+    const why = u.nc ? '他关了「可以被叫」，把房间的链接发给他就可以' : `${code && code !== HALL ? '' : '会先开一个房间。'}他的手机会弹一张小卡。他的 app 要开着才收得到，没开着就发链接给他`;
+    shSheet(`<div class="sh-pc"><canvas id="shPcv"></canvas><h3>${esc(u.name || '朋友')}</h3><p class="sh-pd">${d}</p></div><div id="pcSt" class="sh-pst"><p class="gl-mu cen">正在看他的成绩…</p></div>
+      <div class="sh-two sh-pb"><button class="gl-btn" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他不要被叫' : '叫他来'}</button>${can ? '<button class="gl-btn soft" id="pcGo">进他的房间</button>' : '<button class="gl-btn soft" id="pcNo" disabled>进他的房间</button>'}</div>
+      <p class="gl-mu cen" id="pcNote">${can ? '' : u.at === 'room' || u.at === 'game' ? '他在私人房间，要他给你房间码才进得去。' : '他还没开房间。'}${why}</p>`, 'pc');
+    shStats().then(st => { const e = $('#pcSt'); if (e && e.isConnected) e.innerHTML = shPcSt(st, id); }).catch(() => {}); // 跟「我」页同一份（30 秒内不再问服务器）
     try { shPaint({ cv: $('#shPcv'), who: shWho(u) }, 'wave', 0.3); } catch {}
     const go = $('#pcGo'); if (go) go.onclick = () => shNeed(() => { shShut(); joinRoom(u.room); });
     $('#pcCall').onclick = () => shNeed(() => { shShut(); openRoom('', () => { const O = shOnl(); let why = '叫不到他'; if (O.call) { try { why = O.call(u.id); } catch {} } if (!why) return void fx.toast(`叫了 ${u.name}，等他按「进去」`); fx.toast(why + '。发链接给他也可以', 4200); ui.iv = true; render('ov'); }); });
@@ -177,7 +186,7 @@
     if (!sb) return null; if (shSt && Date.now() - shStAt < 30000 && shSt.id === me.id) return shSt;
     const [a, b] = await Promise.all([Promise.resolve(sb.rpc('party_stat_board', { p_game: null })).catch(() => ({})), acct ? Promise.resolve(sb.rpc('jk_mine', { p_token: acct.token })).catch(() => ({})) : {}]);
     if (!a || a.error || !Array.isArray(a.data)) return { id: me.id, bad: true, list: [], mine: (b && b.data) || null };
-    const P = {}; a.data.forEach(r => { const p = P[r.pid] || (P[r.pid] = { id: r.pid, name: r.name, plays: 0, wins: 0, pts: 0, at: '' }); p.plays += r.plays; p.wins += r.wins; p.pts += r.pts; if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
+    const P = {}; a.data.forEach(r => { const p = P[r.pid] || (P[r.pid] = { id: r.pid, name: r.name, plays: 0, wins: 0, pts: 0, at: '', g: [] }); p.g.push(r); p.plays += r.plays; p.wins += r.wins; p.pts += r.pts; if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
     shStAt = Date.now(); return (shSt = { id: me.id, list: Object.values(P).filter(p => p.plays > 0).sort((x, y) => y.pts - x.pts || y.wins - x.wins || y.plays - x.plays), mine: (b && b.data) || null });
   }
   function shStatH(s) {
