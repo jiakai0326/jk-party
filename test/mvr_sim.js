@@ -51,7 +51,7 @@ function start(o = {}) {
   cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.movers.start(st, st.players.map(p => p.id)); net.truth = st;
   for (const c of cs) { c.env.S = clone(st); c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); if (o.auto !== false) c.mvr().auto = 1; }
   // 八个「真人」用同一个脑袋、又看不到彼此要去哪里：最后只剩小东西时八个人一起挤电梯（只能站 6 个）→ 超重、全部出来、再一起进去，永远搬不完。真人看得到别人走去哪里，所以一秒告诉大家一次
-  if (o.auto !== false && hum.length > 1) { const tick = net.tick; let at = 0; net.tick = ms => { tick(ms); if (net.now < at) return; at = net.now + 1000; for (const a of cs) { const p = a.mvr() && a.mvr().p[a.id]; if (a.off || !p || !p.b) continue; for (const c of cs) { const q = c !== a && !c.off && c.mvr() && c.mvr().p[a.id]; if (q) q.b = { ...p.b, no: { ...p.b.no } }; } } }; }
+  if (o.auto !== false && hum.length > 1) { const tick = net.tick; let at = 0; net.tick = ms => { tick(ms); cs.forEach((a, i) => { const p = !a.off && a.mvr() && a.mvr().p[a.id], b = p && p.b; if (b && b.out > (b.o1 || 0)) b.out = b.o1 = b.out + i * 0.7; }); /* 超重出来以后，不会八个人同一秒再走进去 */ if (net.now < at) return; at = net.now + 1000; for (const a of cs) { const p = a.mvr() && a.mvr().p[a.id]; if (a.off || !p || !p.b) continue; for (const c of cs) { const q = c !== a && !c.off && c.mvr() && c.mvr().p[a.id]; if (q) q.b = { ...p.b, no: { ...p.b.no } }; } } }; }
   return { net, cs, st: () => net.truth, g: () => (cs.find(c => !c.off) || cs[0]).env.S.g };
 }
 module.exports = { mkNet, mkClient, start, isBot };
