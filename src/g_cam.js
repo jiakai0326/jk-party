@@ -227,10 +227,10 @@
   // ── 3D（three.js）──
   let cm3Load = null;
   // ── 🌡️ 降温（所有 3D 游戏共用，2026-12-24）──
-  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来；2D 的游戏也一样）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
+  // 一个地方管全部 3D 游戏：① 画面倍数最高 2；② 120 格的手机只画 60 格（少一半的热，看不太出来）；③ 真的慢了几秒才自己一级一级降，顺了再回来。
   // 怎么降只有一份：wk.js 的 wkAuto（先降画面倍数，再降模型和影子，最后一秒 30 格）。有共用地图的游戏自己叫 wkAuto；没叫的（旧的八个）由 gfxTick 替它叫，只能调倍数和 30 格。
   // 游戏不用改：renderer 一做出来就接上（cm3Free）。测试里（__jkTest）不自动降，免得每个测试的快慢都变；要测就设 window.__gfxOn = 1。
-  const GFX = { rs: [], fresh: [], pool: {}, made: 0, in: 0, run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；t = 现在这一格；fast = 荧幕是不是 100 格以上；fresh = 刚放进画面的东西；in = 现在在一格的循环里
+  const GFX = { rs: [], fresh: [], in: 0, run: 0, last: 0, fast: 0, skip: 0 }; // rs = 还开着的 renderer，最后一个 = 现在在玩的；run = 上次真的画的时间；t = 现在这一格；fast = 荧幕是不是 100 格以上；fresh = 刚放进画面的东西；in = 现在在一格的循环里
   function gfxOn() { return !window.__jkTest || !!window.__gfxOn; }
   function gfxMic() { if (window.__gfxMic != null) return +window.__gfxMic; if (window.__jkMic != null) return +window.__jkMic; try { return mic.on ? 2 : micOthers().length ? 1 : 0; } catch { return 0; } } // 0 没人开麦 / 1 只是在听 / 2 自己开着（mic.js 写的）
   function gfxHalf() { return GFX.rs.length > 0 && gfxOn() && typeof wkHalf !== 'undefined' && !!wkHalf; }
@@ -280,7 +280,6 @@
     if (r.jkSelf || !gfxOn() || r !== GFX.rs[GFX.rs.length - 1] || typeof wkAuto !== 'function') return;
     wkAuto(r.jkW, r.jkP, dt);
   }
-  gfxRaf();
   // ── ⚡ 不要在玩的时候才准备画法（shader）── 手机第一次画一种新东西要先编译，会整个停 0.1～1 秒：开局、第一枪、第一个道具最明显。
   // 改成：开场先把场景里的（连还没出现的）全部交给显卡在后面编译，好了才一次画出来；玩的时候新放进来的东西，晚几格出现，不停画面。游戏不用改。
   // 只在一格的循环里（GFX.in）这样做；测试 / 做图片那种「叫一次就要画好」的照旧。
@@ -302,7 +301,7 @@
       for (const o of ch) o.layers.mask |= B30; ca.layers.mask = B30;
       try { r.setScissor(0, 0, 1, 1); r.setScissorTest(true); r.jkRaw(sc, ca); } catch {} finally { r.setScissor(P.v); r.setScissorTest(s0); ca.layers.mask = cm; for (const o of ch) o.layers.mask &= ~B30; }
       P.i += P.n; const d = performance.now() - t; P.n = d < 5 ? Math.min(400, P.n * 2) : d > 11 ? Math.max(4, P.n >> 1) : P.n; // 一批大概 5～11 毫秒
-      if (P.i < P.o.length) return true; pm = null; return false;
+      if (P.i < P.o.length) return true; for (const l of P.li) if (l.shadow) l.shadow.needsUpdate = true; r.shadowMap.needsUpdate = true; pm = null; return false; /* 影子图刚才只画了一小批：整张再算一次 */
     };
     const go = (sc, ca) => { // true = 这一格先不画
       const now = performance.now(), F = GFX.fresh;
@@ -311,7 +310,7 @@
       if (st === 1) { if (fl && past(fl)) fl = null; if (!ask && !fl && ready(mats)) { ask = 1; tx.push(...r.info.programs); } if (!(up() && ask) && now - t0 < 1500) return hide(sc, ca); st = 3; mats = tx = null; }
       if (st === 3) { if (now - t0 < 2500 && r.jkRaw && prime(sc, ca)) return hide(sc, ca); pm = null; st = 2; GFX.hid = Math.round(now - t0); } // GFX.hid = 这次从场景做好到第一张图隔了多久（量用的）
       if (F.length) {
-        const nu = [], ks = []; for (const o of F.splice(0)) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } });
+        const nu = [], ks = []; for (const o of F.splice(0)) { let q = o; while (q.parent) q = q.parent; if (q === sc) o.traverse(k => { if (k.material) { ks.push(k); if (mark(k)) nu.push(k); } }); } // 只管真的在这个场景里的（选角色的小窗有自己的 renderer）
         if (nu.length) { const P = r.info.programs, n = P.length; r.compile({ traverse: f => nu.forEach(f), traverseVisible() {} }, ca, sc); const N = new Set(P.slice(n)); if (N.size) hold.push({ M: new Set(nu.flatMap(list).filter(m => progs(m).some(p => N.has(p)))), t: now, f: flag(), ks: [] }); } // 用旧画法的新东西（子弹、碎片）不等
         if (hold.length) for (const k of ks) { const h = hold.find(h => list(k).some(m => h.M.has(m))); if (h && k.layers.mask) { h.ks.push([k, k.layers.mask]); k.layers.mask = 0; } }
       }
@@ -325,73 +324,34 @@
   // 所以在这里（所有 3D 游戏都从 cmLoad3 进来）一次改好：dispose() = 原本的 + 共用的东西忘掉这个 renderer + 真的放掉画面。只做一次，游戏自己不用管。
   // 注意：放掉以后那个 canvas 不能再用，要新的 renderer 就用新的 canvas。
   function cm3Free() {
-    const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null;
+    const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null; gfxRaf();
     if (window.WeakRef) E.addEventListener = function (t, f) { // 哪个 renderer 在画的时候，谁挂了 dispose 监听：记下来，离开时拆掉
       if (cur && t === 'dispose') { cur.push([new WeakRef(this), f]); if (cur.length > cur.lim) { const k = cur.filter(([w, g]) => { const o = w.deref(); return o && o.hasEventListener('dispose', g); }); cur.length = 0; for (const q of k) cur.push(q); cur.lim = Math.max(500, k.length * 2); } }
       return add.call(this, t, f);
     };
     const put = T.Object3D.prototype.add; T.Object3D.prototype.add = function (...a) { if (GFX.rs.length) { for (const o of a) if (o && o.isObject3D) GFX.fresh.push(o); if (GFX.fresh.length > 6000) GFX.fresh.splice(0, 3000); } return put.apply(this, a); };
-    // ── ♻️ 一个 renderer 用到底（2026-12-25）── 每个游戏自己开一份 WebGL 画面再丢掉：开一份要停 0.1～0.3 秒，画法每次重编，iPhone 开开关关多了还会把画面弄丢。
-    // 现在：同一种（有 / 没有抗锯齿）只开一份，游戏 dispose() = 还回来：这局放进显卡的模型和图片全部删掉、设定回到新的一样、canvas 拿出页面缩成 1×1；编译好的画法留着，再玩同一个游戏不用重编。
-    // 游戏不用改：new THREE.WebGLRenderer() 拿到的是「这一局的借用证」（Proxy），还了以后旧的证再叫 render 也不会画到下一个游戏。自己给 canvas 的（选角色的小窗）照旧：用完真的放掉。
-    // 关掉：window.__gfxPool = 0（或 localStorage jk-nopool = 1）→ 跟以前一样每局一份、用完放掉。
-    const poolOn = () => { if (window.__gfxPool != null) return !!window.__gfxPool; try { return localStorage.getItem('jk-nopool') !== '1'; } catch { return true; } };
-    const poolKey = o => { for (const k in o) if (k !== 'antialias' && k !== 'powerPreference') return null; return poolOn() ? (o.antialias ? 'a' : 'n') : null; };
-    const Raw = class extends R0 {
-      constructor(o, pk) {
-        super(o); GFX.made++; const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio, cv = this.domElement, EV = []; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1, tok = null;
-        for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(me, a); } finally { cur = p; } }; }
+    T.WebGLRenderer = class extends R0 {
+      constructor(o) {
+        super(o); const me = this, L = [], drop = this.dispose, lose = this.forceContextLoss, spr = this.setPixelRatio; L.lim = 500; let off = 0, lost = 0, want = 1, gov = 9, pr = 1;
+        for (const k of ['render', 'compile', 'initTexture', 'setRenderTarget']) { const f = this[k]; if (f) this[k] = function (...a) { const p = cur; cur = L; try { return f.apply(this, a); } finally { cur = p; } }; }
         const draw = this.render, warm = gfxWarm(this); this.jkRaw = draw; const fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         if (!window.__jkTest || window.__gfxOn) this.debug.checkShaderErrors = false; // 上线时不问「有没有编译错」：问一次就要停下来等
-        const begin = () => { me.jkT = 0; me.jkSelf = 0; me.jkD = 0; me.jkF = me.jkZ = null; me.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; }; begin(); this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (off) return; if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); if (GFX.in && warm(sc, ca)) return; } return draw.call(me, sc, ca); };
-        const out = () => { const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; };
-        const kill = () => { if (lost) return; out(); try { drop.call(me); } catch {} for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; lost = 1; off = 1; try { lose.call(me); } catch {} if (pk && GFX.pool[pk] === me) GFX.pool[pk] = null; };
-        if (!pk) { // 不共用的：跟以前一样，用完真的放掉
-          this.forceContextLoss = () => kill(); this.dispose = () => kill(); GFX.rs.push(this); return;
-        }
-        if (cv.addEventListener) { const ael = cv.addEventListener.bind(cv); cv.addEventListener = (t, f, q) => { EV.push([t, f, q]); return ael(t, f, q); }; } // 游戏挂在 canvas 上的监听：还的时候拆掉
-        const back = () => { // 还：这一局放进显卡的东西全部删掉（画法留着），设定回到新的
-          out(); if (tok) tok.on = 0; tok = null; off = 1; me.jkBusy = 0; warm.reset();
-          try { me.setAnimationLoop(null); me.setRenderTarget(null); } catch {}
-          const keep = []; for (const [w, f] of L) { const q = w.deref(); if (!q) continue; if (q.isMaterial) { if (q.hasEventListener('dispose', f)) keep.push([w, f]); continue; } try { if (q.hasEventListener('dispose', f)) f({ target: q }); } catch {} } L.length = 0; for (const q of keep) L.push(q); L.lim = Math.max(500, keep.length * 2);
-          for (const [t, f, q] of EV) try { cv.removeEventListener(t, f, q); } catch {} EV.length = 0;
-          try { cv.remove(); for (const at of [...cv.attributes]) if (at.name !== 'width' && at.name !== 'height') cv.removeAttribute(at.name); cv.style.display = 'block'; for (const k of ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'ontouchstart', 'ontouchmove', 'ontouchend', 'onmousedown', 'onmousemove', 'onmouseup', 'onwheel', 'oncontextmenu']) cv[k] = null; } catch {}
-          try { me.resetState(); const P = T.PCFShadowMap; Object.assign(me.shadowMap, { enabled: false, autoUpdate: true, needsUpdate: false, type: P }); Object.assign(me, { autoClear: true, autoClearColor: true, autoClearDepth: true, autoClearStencil: true, sortObjects: true, clippingPlanes: [], localClippingEnabled: false, outputColorSpace: T.SRGBColorSpace, toneMapping: T.NoToneMapping, toneMappingExposure: 1 }); me.info.autoReset = true; me.info.reset();
-            me.setScissorTest(false); me.setClearColor(0x000000, 1); want = 1; gov = 9; pr = 1; spr.call(me, 1); me.setSize(1, 1, false); } catch {} // 1×1：不占显存
-          if (me.info.programs && me.info.programs.length > 160) kill(); // 画法越积越多（不该发生）：整份放掉，下次开新的
-        };
-        this.jkBusy = 0; this.jkKill = kill; this.jkBack = back; this.forceContextLoss = () => {}; this.dispose = back;
-        this.jkTake = () => { // 借：给这一局一张新的证
-          off = 0; me.jkBusy = 1; begin(); const t = tok = { on: 1 }; let stub = null; GFX.rs.push(me);
-          return new Proxy(me, {
-            get(o, k) { const v = o[k]; if (t.on) return v; if (k === 'domElement') return stub || (stub = document.createElement('canvas')); return typeof v !== 'function' || k === 'getContext' ? v : k === 'getPixelRatio' ? () => 1 : () => {}; }, // 还了以后：什么都不做
-            set(o, k, v) { if (t.on) o[k] = v; return true; },
-          });
-        };
-        cv.addEventListener('webglcontextlost', () => { if (!me.jkBusy) kill(); }); EV.length = 0; // 闲着的时候画面被手机收走：下次开新的
-        off = 1;
+        this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); if (GFX.in && warm(sc, ca)) return; } return draw.call(me, sc, ca); };
+        this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
+        this.dispose = () => { if (off) return; off = 1; warm.reset(); const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length) { GFX.fresh.length = 0; if (typeof wkHalf !== 'undefined') wkHalf = 0; } drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+        GFX.rs.push(this);
       }
     };
-    const make = o => {
-      const k = poolKey(o); if (!k) return new Raw(o, null);
-      let r = GFX.pool[k]; if (r && !r.jkBusy && r.getContext().isContextLost()) { r.jkKill(); r = null; }
-      if (r && r.jkBusy) return new Raw(o, null); // 同时要两份（很少）：第二份照旧，用完放掉
-      if (!r) { r = GFX.pool[k] = new Raw({ antialias: !!o.antialias, powerPreference: 'high-performance' }, k); }
-      return r.jkTake();
-    };
-    T.WebGLRenderer = function (o) { return make(o || {}); }; T.WebGLRenderer.prototype = Raw.prototype;
-    GFX.pre = aa => { try { const k = poolKey({ antialias: !!aa }); if (k && !GFX.pool[k]) { const r = GFX.pool[k] = new Raw({ antialias: !!aa, powerPreference: 'high-performance' }, k); r.jkBack(); } } catch {} }; // 大厅里先开好（画面不动的时候）
     return true;
   }
   const GFX_3D = new Set(['cam', 'hao', 'bow', 'hook', 'snipe', 'horde', 'kart', 'rush', 'hide', 'movers']); // 房主一选到这些游戏，每台手机在大厅就先把 3D 工具载好、跑好：开始那一下不用等
-  const GFX_AA = k => (k === 'hook' ? (typeof skAA === 'function' && skAA()) : k === 'cam' || k === 'hao' || k === 'bow' || k === 'movers' || k === 'hide'); // 哪些游戏要抗锯齿（跟各游戏 new WebGLRenderer 写的一样；写错只是少了预先开好，不会坏）
   function gfxFonts() { // 画布上第一次写字（中文粗体、表情）要先载字体，会卡一下：在大厅（画面不动）一点一点先写过
     if (gfxFonts.on || window.__jkTest && !window.__gfxPre) return; gfxFonts.on = 1; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), J = [['900 18px sans-serif', '家凯 A1 第局赢'], ['50px sans-serif', '🎁'], ['800 13px sans-serif', '等大家准备好 3 2 1'], ['900 84px sans-serif', '3'], ['16px sans-serif', '⏳🧲⏩'], ['bold 12px sans-serif', '12'], ['700 10px sans-serif', '家凯']]; let i = 0;
     const step = () => { const j = J[i++]; if (!j || !x) return; try { x.font = j[0]; x.lineWidth = 4; x.measureText(j[1]); x.strokeText(j[1], 4, 60); x.fillText(j[1], 4, 60); } catch {} setTimeout(step, 300); }; setTimeout(step, 1200);
   }
-  function cmPre(k) { gfxFonts(); if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().then(ok => { if (ok && GFX.pre && S && S.phase !== 'play') GFX.pre(GFX_AA(k)); }), 600); }
+  function cmPre(k) { gfxFonts(); if (!GFX_3D.has(k) || window.__jkTest && !window.__gfxPre) return; if (cmPre.k === k) return; cmPre.k = k; setTimeout(() => cmLoad3().catch(() => {}), 600); }
   function cmLoad3() {
     if (window.THREE) return Promise.resolve(cm3Free());
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });

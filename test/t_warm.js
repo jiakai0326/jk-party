@@ -5,10 +5,10 @@ let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 
 (async () => {
   await boot({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await client('家凯', { perm: ['camera', 'microphone'] }), until = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return Date.now() - t || 1; await sleep(60); } return 0; };
-  await c.ev(() => { // 假装是会说「编译好没」的手机（要 300 毫秒才好）；还没好就去问别的 = 整个画面停住，记一次 wait
+  await c.ev(() => { // 假装是会说「编译好没」的手机（要 300 毫秒才好）；还没好就去问别的 = 整个画面停住，记一次 wait（只算一格一格的循环里；游戏自己开场时画小图的不算）
     const P = WebGL2RenderingContext.prototype, W = window.__W = { wait: 0, link: 0 }, at = new WeakMap(), L = P.linkProgram, X = P.getExtension, slow = p => at.has(p) && performance.now() - at.get(p) < 300; P.linkProgram = function (p) { W.link++; at.set(p, performance.now()); return L.call(this, p); };
     P.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? (window.__nopar ? null : { COMPLETION_STATUS_KHR: 0x91B1 }) : X.call(this, n); };
-    for (const f of ['getProgramParameter', 'getProgramInfoLog']) { const G = P[f]; P[f] = function (p, k) { if (k === 0x91B1) return !slow(p); if (slow(p)) { W.wait++; W.src = (this.getAttachedShaders(p) || []).map(s => (this.getShaderSource(s).match(/#define [A-Z_]+[^\n]*/g) || []).filter(d => !/PRECISION|SHADER_NAME /.test(d)).join(',')).join(' || ').slice(0, 600); at.delete(p); } return G.call(this, p, k); }; }
+    for (const f of ['getProgramParameter', 'getProgramInfoLog']) { const G = P[f]; P[f] = function (p, k) { if (k === 0x91B1) return !slow(p); if (slow(p) && window.__party.x('GFX').in) { W.wait++; W.src = (this.getAttachedShaders(p) || []).map(s => (this.getShaderSource(s).match(/#define [A-Z_]+[^\n]*/g) || []).filter(d => !/PRECISION|SHADER_NAME /.test(d)).join(',')).join(' || ').slice(0, 600); at.delete(p); } return G.call(this, p, k); }; }
   });
   for (const k of ks) {
     await c.ev(k => { Object.assign(window.__W, { wait: 0, link: 0, src: undefined }); window.__party.lobby.pickGame(k); }, k); await sleep(200); await c.ev(() => window.__party.lobby.start());
