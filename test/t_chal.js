@@ -25,7 +25,7 @@ let bad = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console
   const jump = async (ms, all) => { ck.t += ms; for (const c of all) await c.ev(ms => { window.__day = (window.__day || 0) + ms; }, ms); await sleep(1300); };
 
   // 开关关着：什么都看不到，链接也只是回首页
-  const z = await open('路人', { on: {}, url: '?chal=ABCDEFGH' }); await z.wait('#hall'); say('switch off: no card, link just opens home', !(await z.has('#chGo'))); await z.page.close();
+  const z = await open('路人', { on: { chal: false }, url: '?chal=ABCDEFGH' }); await z.wait('#hall'); say('switch off: no card, link just opens home', !(await z.has('#chGo'))); await z.page.close();
 
   const A = await open('Jia Kai'); await A.wait('#hall'); say('home shows today\'s challenge, party games still first', (await A.has('[data-go="chal"]')) && (await A.has('#hall'))); await A.shot('chal_1_home');
   await A.click('[data-go="chal"]', 500); say('not logged in: a door first', (await A.has('#chIn')) && !(await A.has('#chE'))); await A.click('#chIn', 400); await A.shot('chal_2_login'); await A.wide('login');
