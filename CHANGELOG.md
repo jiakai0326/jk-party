@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.50.0 — 2026-12-25 08:36
+- 街头格斗换新画面：用自己的人物，在老街开打
+- Previous README: `docs/archive/README_2026-12-25_0836.md`
+
 ## v0.49.0 — 2026-12-25 08:34
 - 躲猫猫画得更省力
 - Previous README: `docs/archive/README_2026-12-25_0834.md`
