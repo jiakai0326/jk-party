@@ -415,7 +415,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouPickHero(k) { gouGear(k); gouReady(); } // 测试用：选样子 + 准备一次做完
   const gouNeed = G => G.ids.filter(id => !isBot(id) && isOn(id)); // 要按「准备」的人：在线的真人
   function gouGo(G) { save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick' || g.seed !== G.seed) return false; g.ph = 'play'; g.t0 = Date.now(); }); }
-  const gouMsg = (id, b, aim) => { const ha = aim && aim.k === 'h' ? aim.a : b.wind ? b.wind.a : null; return { t: 'gom', id, ...(gou.me.rm || b.rm ? { r: gou.round } : {}), x: Math.round(b.x), y: Math.round(b.y), f: +(+b.face || 0).toFixed(2), h: Math.round(b.hp), s: b.stun > 0 ? 1 : 0, i: b.inv > 0 ? 1 : 0, p: b.punch > 0 ? 1 : 0, ...(b.sh > 0 ? { sh: 1 } : {}), ...(b.spd > 0 ? { sp: 1 } : {}), ...(b.cl > 0 ? { c: 1 } : {}), ...(b.rev > 0 ? { v: 1 } : {}), ...(b.eat ? { e: b.eat.by } : {}), ...(b.ult ? { u: 1 } : {}), ...(ha != null ? { a: +ha.toFixed(2) } : {}) }; };
+  const gouMsg = (id, b, aim) => { const ha = aim && aim.k === 'h' ? aim.a : b.wind ? b.wind.a : null; return { t: 'gom', id, r: gou.round, x: Math.round(b.x), y: Math.round(b.y), f: +(+b.face || 0).toFixed(2), h: Math.round(b.hp), s: b.stun > 0 ? 1 : 0, i: b.inv > 0 ? 1 : 0, p: b.punch > 0 ? 1 : 0, ...(b.sh > 0 ? { sh: 1 } : {}), ...(b.spd > 0 ? { sp: 1 } : {}), ...(b.cl > 0 ? { c: 1 } : {}), ...(b.rev > 0 ? { v: 1 } : {}), ...(b.eat ? { e: b.eat.by } : {}), ...(b.ult ? { u: 1 } : {}), ...(ha != null ? { a: +ha.toFixed(2) } : {}) }; };
   function gouSend(id, b, aim, now) { // 有变才一直送；完全没变：先多送几次（别的手机才算得出「停了」），之后一秒 4 次报平安
     b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
     b.sb = now; bcast(m);
@@ -1111,7 +1111,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     view: st => st.g, stop: gouStop,
     onMsg(m) {
       if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
-      if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 单挑赛：上一轮的位置，不要
+      if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 上一局迟到的位置，不要（不然倒数的时候，电脑会带着上一局的血站在旧的地方）
       if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
       if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
