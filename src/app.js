@@ -6508,43 +6508,7 @@
   }
   function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
   function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
-  function slDraw(G, el) {
-    const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const m = sl.me, camZ = m.z - 4.2, camX = m.x * 0.85, hor = H * 0.34, F = Math.min(W, H * 1.2) * 0.9;
-    const P = (x, y, z) => { const dz = Math.max(0.05, z - camZ); return [W / 2 + ((x - camX) * F) / dz, hor + ((SL.CAMH - y) * F) / dz]; };
-    // 天空
-    const sky = ctx.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, '#05010f'); sky.addColorStop(1, '#2a0a3a'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#0a0412'; ctx.fillRect(0, hor, W, H - hor);
-    ctx.strokeStyle = 'rgba(255,60,180,.25)'; ctx.lineWidth = 1; for (let i = -10; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(W / 2 + i * W * 0.15, H); ctx.lineTo(W / 2 + i * 8, hor); ctx.stroke(); }
-    // 跑道：从远画到近
-    const z0 = Math.floor(camZ) + 1, z1 = z0 + SL.VIEW;
-    for (let z = z1; z >= z0; z--) {
-      const row = slR(G.seed, z), fade = 1 - (z - camZ) / SL.VIEW;
-      for (let l = 0; l < SL.LANES; l++) {
-        if (!row.tiles[l]) continue; const x0 = l - SL.HALF + row.off, x1 = x0 + 1, next = slR(G.seed, z + 1), nx = next.off - row.off;
-        const a = P(x0, 0, z), b = P(x1, 0, z), c = P(x1 + nx, 0, z + 1), d = P(x0 + nx, 0, z + 1);
-        ctx.fillStyle = `rgba(${20 + 30 * fade},${180 * fade + 40},${90 * fade + 30},1)`; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = `rgba(160,255,190,${0.55 * fade + 0.1})`; ctx.lineWidth = 1.2; ctx.stroke();
-      }
-      for (const l of row.blocks) { // 红色方块
-        const x0 = l - SL.HALF + row.off + 0.12, x1 = x0 + 0.76, zz = z + 0.25, h = 0.7;
-        const fa = P(x0, 0, zz), fb = P(x1, 0, zz), fc = P(x1, h, zz), fd = P(x0, h, zz), ta = P(x0, h, zz + 0.6), tb = P(x1, h, zz + 0.6);
-        ctx.fillStyle = '#ff2a6d'; ctx.beginPath(); ctx.moveTo(...fd); ctx.lineTo(...fc); ctx.lineTo(...tb); ctx.lineTo(...ta); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#c4004c'; ctx.beginPath(); ctx.moveTo(...fa); ctx.lineTo(...fb); ctx.lineTo(...fc); ctx.lineTo(...fd); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9cc4'; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-      // 别人的影子球
-      for (const [id, o] of Object.entries(sl.others)) { if (o.d || Math.floor(o.z) !== z || id === me.id || o.z - camZ < 2.2) continue; const [bx, by] = P(o.x, 0.35, o.z), r = (0.35 * F) / Math.max(0.3, o.z - camZ); ctx.globalAlpha = 0.5; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.font = `700 ${clamp(Math.round(r * 0.6), 9, 14)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(pname(id).slice(0, 4), bx, by - r - 4); }
-    }
-    // 我的球
-    if (G.ids.includes(me.id)) { const [bx, by] = P(m.x, 0.35 + (m.y || 0), m.z), r = (0.35 * F) / Math.max(0.3, m.z - camZ); const gl = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.1, bx, by, r); gl.addColorStop(0, '#eaffef'); gl.addColorStop(1, '#19d36b'); ctx.shadowColor = '#3dff8f'; ctx.shadowBlur = 18; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(bx, by, r * (m.dead === 'block' ? 1 + m.fall : 1), 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,80,30,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(bx, by, r * Math.abs(Math.cos(m.roll * 2)), r, 0, 0, 7); ctx.stroke(); }
-    // 上面：距离 + 排名
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.font = '900 22px sans-serif'; ctx.fillText(`${Math.floor(m.z)} m`, 12, 10); ctx.font = '700 12px sans-serif'; ctx.fillStyle = '#9ff'; ctx.fillText(`速度 ${Math.round(m.v * 3.6)} km/h`, 12, 36);
-    const list = [[me.id, m.z, m.dead], ...Object.entries(sl.others).map(([id, o]) => [id, o.z, o.d])].filter(([id]) => G.ids.includes(id)).sort((a, b) => b[1] - a[1]);
-    ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#f6e2a8' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10, 10 + i * 16); });
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#3dff8f'; ctx.fillText(Math.ceil(-el), W / 2, H * 0.5); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('按住左边 / 右边闪开红色方块和洞', W / 2, H * 0.5 + 60); }
-    if (m.dead) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H * 0.4, W, 70); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.fillText(`${m.dead === 'block' ? '💥 撞到了' : '🕳️ 掉下去了'}　${Math.floor(m.z)} m`, W / 2, H * 0.4 + 26); ctx.font = '700 13px sans-serif'; ctx.fillText('等其他人滚完…', W / 2, H * 0.4 + 52); }
-  }
+  // 画面（slDraw）在 skin_sl.js
   GAMES.slope = {
     icon: '🟢', name: '滚球冲冲冲', sub: '球越滚越快，闪开障碍，看谁最远', how: '大家同一条跑道。球会一直往前滚，越来越快。按住左边或右边闪开红色方块，不要掉进洞、不要滚出跑道。你看得到别人的影子球。最后看谁滚最远。（横过来玩更爽）', tags: ['动作'], color: '#19d36b', min: 1, max: 12, chips: false, full: true, fresh: true,
     start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e6), ph: 'play', res: {}, t0: Date.now(), best: st.slopeBest || 0 }; },
