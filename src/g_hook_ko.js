@@ -141,10 +141,16 @@
     const im = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const dust = im(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9cbb0, emissive: 0x4a4038 }), 18), rock = im(new T.DodecahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x8b7f78 }), 14), rd = [...Array(18)].map(() => [rnd(), rnd(), rnd(), rnd()]);
     gouKoRay(true); gouKoRay(false); r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
-    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); gouKoWarm(r3); } catch {} r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
+    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); gouKoWarm(r3); } catch {} gouKoWarmT(); r3.scene.remove(g); // 平常不放在场景里：藏着也会每格算位置
   }
   function gouKoWarm(r3) { // 特效真的画一次（镜头搬到天外，看不到）：只 compile 不够，显卡要等第一次画才做完，以前就卡在最后一击那一格（0.35 秒）
     const c = r3.cam, p = c.position.clone(), M = r3.renderer.shadowMap, u = M.autoUpdate, n = M.needsUpdate; try { M.autoUpdate = M.needsUpdate = false; c.position.set(0, 1e6, 0); c.updateMatrixWorld(); r3.renderer.render(r3.scene, c); } finally { M.autoUpdate = u; M.needsUpdate = n; c.position.copy(p); c.updateMatrixWorld(); }
+  }
+  function gouKoWarmT() { // 「K.O.」和「谁赢了」的大字也先画一次（画在看不到的画布）：第一次画，浏览器要做新的画法，以前就卡在落地后那三四格（每格约 0.1 秒）。选人物的时候一次画一张，不挤在一起
+    const s = gou, src = gou.canvas, W = src.clientWidth || 390, H = src.clientHeight || 600, dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const S0 = { k: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 } }, at = [[0.1, 0.07], [0.62, 0.6], [GKP.HT + 0.03, 1.3], ...[0.03, 0.08, 0.14, 0.2, 0.3, 0.42, 0.7].map(q => [GKP.LT + 0.12 + q, 2])]; let i = 0;
+    const go = () => { const g = gou === s && s.r3 && !s.kof && gouG(); if (!g || i >= at.length) { c.width = c.height = 0; return; } const [t, w] = at[i++];
+      try { x.clearRect(0, 0, W, H); gouKoText(x, g, { t, w, D: 0, HT: GKP.HT, LT: GKP.LT, END: GKP.END, hk: 0, S: S0, fk: { k: me.id } }, W, H, () => [W / 2, H / 2]); createImageBitmap(c, 0, 0, 1, 1).then(b => { b.close(); setTimeout(go, 60); }, () => {}); } catch {} }; setTimeout(go, 300); // createImageBitmap：叫浏览器真的画出来，不用读回来
   }
   function gouKoFx(r3, o, X, t) { // t = 停格之后的时间
     const F = r3.ko, U = GOU_CH, L = GKO, d = t - L.LAND, q = F.o; if (!F.g.parent) r3.scene.add(F.g); const S = o.S; const pw = o.hk ? 1 : 1.32; F.g.position.set(o.hk ? o.sp.x : o.ox, 0, o.hk ? o.sp.y : o.oz); F.g.rotation.y = -o.sp.A;
