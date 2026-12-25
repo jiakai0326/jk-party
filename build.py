@@ -11,7 +11,7 @@ if _nv!=sorted(_nv,key=_k,reverse=True) or len(set(_nv))!=len(_nv): sys.exit('bu
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()  # offline.js 要先跑（✈️ 离线模式）
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
-extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','mic.js'] if __import__('os').path.exists('src/'+f))
+extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','mic.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
 import os
 for f in ['extra2.css','extra3.css','premium.css']:
