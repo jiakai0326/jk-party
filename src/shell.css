@@ -121,7 +121,6 @@ html.kb .gl-nav{display:none}
 .sh-mb{padding-top:4px}.sh-name{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important;margin:0}
 .sh-ne{max-width:280px;margin:0 auto}.sh-ne .sh-in{text-align:center;font-weight:900!important;font-size:22px!important}
 #chLn{margin:6px 0 0}#chLn b{color:var(--g-ink);margin-right:7px}
-#shStat{min-height:76px}
 .sh-st{display:flex;text-align:center;margin:12px 0 2px}.sh-st div{flex:1;font-size:14px;color:var(--g-mu)}.sh-st b{display:block;font:900 27px/1.25 var(--fb);color:var(--g-ink)}
 .sh .cen,.sh-sheet .cen{text-align:center}.sh-no{padding:16px 0 4px}
 .sh-rks{padding:6px 14px}.sh-rks .cen{padding:14px 0}.sh-rk{display:flex;align-items:center;gap:11px;padding:7px 0}.sh-rk em{width:20px;text-align:center;font:800 16px var(--fb);color:var(--g-mu)}.sh-rk b{flex:1;min-width:0;font:700 16px var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-rk strong{font:800 16px var(--fb)}.sh-rk.me b,.sh-rk.me strong{color:var(--g-pr)}
