@@ -1,5 +1,5 @@
 // 动作 / 打球的 8 个游戏：房主锁屏再回来、存不进去的时候刚好打完、玩到一半重开网页（2026-12-25 加）
-//   node test/t_shoot.js [host|end|reload][-游戏]   例如 host-horde
+//   node test/t_shoot.js [host|end|fin|reload][-游戏]   例如 host-horde
 const { boot, client, sleep, done } = require('./lib');
 const [only, one] = (process.argv[2] || '').split('-'), want = k => !only || only === k; let bad = 0;
 const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
@@ -53,6 +53,17 @@ const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - 
     if (k === 'hoop') await r.h.ev(() => { window.__party.x('HP').TIME = 1; }); if (k === 'dunk') await r.h.ev(() => { window.__party.x('DK').TIME = 1; }); if (k === 'bow') await r.h.ev(() => { window.__party.x('BW').LIMIT = 1; });
     const s0 = await r.g[0].st(), sig = s => s.g.ph + '/' + (s.g.round || 0) + '/' + (s.g.hist || []).length; await sleep(12000); const mid = sig(await r.g[0].st()); block = false;
     say(k + ': setup, the saves at the end really failed', hit > 0, hit + ' blocked'); const ok = await until(async () => { const s = sig(await r.g[0].st()); return s !== mid && s; }, 25000); say(k + ': the save failed at the end, network is back: the round still ends', !!ok && mid === sig(s0), `${sig(s0)} -> ${mid} -> ${ok || sig(await r.g[0].st())}`); await close(r);
+  }
+  // ═══ 同一个问题，旧的对打小游戏：最后一下存不进去 ═══
+  if (want('fin')) for (const k of keys('street,blast,mole,sumo,flap,fart,fruit')) {
+    const v = { street: 'sf', blast: 'bl', mole: 'mo', sumo: 'su', flap: 'fl', fart: 'ft', fruit: 'az' }[k], r = await room(2); await go(r, k, 0); if (k === 'street') await r.h.ev(() => window.__party.save(st => { st.g.ph = 'fight'; }));
+    say(k + ': setup, the game is on', !!(await until(async () => r.h.ev(v => !!window.__party.x(v), v), 8000))); await sleep(k === 'mole' ? 40000 : 4500);
+    let block = true, hit = 0; await r.h.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); });
+    await r.h.ev(([k, o]) => { const x = window.__party.x, G = window.__party.state().g;
+      if (k === 'street') x('SF').TIME = 1; if (k === 'blast') x('bl').dead[o] = { t: 5000 }; if (k === 'sumo') { x('su').cars[o].out = true; x('su').out.push(o); } if (k === 'fart') G.rings.forEach((_, i) => { x('ft').done[i] = 10; }); if (k === 'fruit') { x('az').s.over = true; x('az').fin[o] = 5; } }, [k, r.g[0].id]);
+    const sig = s => s.g.ph + '/' + (s.g.round || 0), s0 = sig(await r.g[0].st()); await sleep(14000); const mid = sig(await r.g[0].st()); block = false;
+    say(k + ': setup, the saves at the end really failed', hit > 0, hit + ' blocked'); const ok = await until(async () => { const s = sig(await r.g[0].st()); return s !== mid && s; }, 20000);
+    say(k + ': the save failed at the end, network is back: the round still ends', !!ok && mid === s0, `${s0} -> ${mid} -> ${ok || sig(await r.g[0].st())}`); await close(r);
   }
   // ═══ 玩到一半网页重开：分数接着算，时间也跟大家一样 ═══
   if (want('reload')) for (const k of keys('hoop,dunk')) {
