@@ -50,7 +50,7 @@
   }
   const rmGrp = g => `<div class="gs-s" data-gi="${g.i}">${g.l ? `<label>${esc(g.l)}${g.x ? `<small>${esc(g.x)}</small>` : ''}</label>` : ''}${g.h || ''}</div>`;
   const setHTML = V => { // 这个游戏的玩法设置（房主）：重要的先，其他收进「更多设定」。以前的都还在，只是排过
-    const all = rmGroups(V), main = all.filter(g => g.k < 9).sort((a, b) => a.k - b.k || a.i - b.i), top = [...all.filter(g => !g.l), ...main.slice(0, 3)], more = [...main.slice(3), ...all.filter(g => g.l && g.k === 9)], open = ui.gsMore == null ? !!window.__jkTest : ui.gsMore;
+    const all = rmGroups(V), main = all.filter(g => g.k < 9).sort((a, b) => a.k - b.k || a.i - b.i), own = all.filter(g => g.l && g.k === 9), up = main.length ? [] : own.filter(g => /wordsIn/.test(g.h)), top = [...all.filter(g => !g.l), ...main.slice(0, 3), ...up], more = [...main.slice(3), ...own.filter(g => !up.includes(g))], open = ui.gsMore == null ? !!window.__jkTest : ui.gsMore;
     return `<div class="si-body">${top.map(rmGrp).join('')}${more.length ? `<button class="gs-more ${open ? 'on' : ''}" id="gsMore" aria-expanded="${open}"><span><b>更多设定</b><small>${more.map(g => esc(g.l)).join('、')}</small></span><i></i></button>${open ? `<div class="gs-ms">${more.map(rmGrp).join('')}</div>` : ''}` : ''}</div>`;
   };
 
@@ -62,7 +62,7 @@
     const onl = V.players.filter(p => isOn(p.id)), need = rdyNeed(V), wait = need.filter(id => id !== V.hostId && !rmPre(V, id)), mine = rmPre(V, me.id), short = G.min - onl.length, gone = hostGone();
     const slot = p => {
       const bot = isBot(p.id), on2 = isOn(p.id), host = p.id === V.hostId, ok = on2 && !host && (bot || rmPre(V, p.id)), w = (V.wins || {})[p.id];
-      return `<div class="pp gl ${p.online || on2 ? '' : 'off'} ${p.id === me.id ? 'me' : ''} ${ok || host ? 'ok' : ''}" data-pp="${esc(p.id)}">${w ? `<i class="wn">🥇${w}</i>` : ''}<span class="av rm-ch ${rmPose(p.id, !on2 ? 'idle' : ok ? 'cheer' : host ? 'wave' : 'idle')}" data-mv="${esc(p.id)}"></span><b>${p.id === me.id ? `${esc(p.name)}<em>你</em>` : esc(p.name)}</b><small>${!on2 ? '不在线' : host ? '<i class="crown">房主</i>' : bot ? '电脑' : ok ? '准备好了' : '还没准备'}</small>${isHost && !host ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请 ${esc(p.name)} 出去">×</button>` : ''}</div>`;
+      return `<div class="pp gl ${p.online || on2 ? '' : 'off'} ${p.id === me.id ? 'me' : ''} ${ok || host ? 'ok' : ''}" data-pp="${esc(p.id)}">${w ? `<i class="wn">🥇${w}</i>` : ''}<span class="av rm-ch ${rmPose(p.id, !on2 ? 'idle' : ok ? 'cheer' : host ? 'wave' : 'idle')}" data-mv="${esc(p.id)}"></span><b>${p.id === me.id ? `${esc(p.name)}<em>你</em>` : esc(p.name)}</b><small>${!on2 ? '不在线' : host ? '<i class="crown">房主</i>' : ok ? '准备好了' : '还没准备'}</small>${isHost && !host ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请 ${esc(p.name)} 出去">×</button>` : ''}</div>`;
     };
     const say = gone ? `房主 ${esc(pname(V.hostId))} 不在线，你可以接手` : isHost ? (short > 0 ? `还差 ${short} 个人${full ? '' : '。叫朋友，或者加电脑'}` : wait.length ? `还在等 ${rmNames(wait)}，也可以先开始` : need.length > 1 ? '大家都准备好了，按开始' : '人够了，按开始') : mine ? (wait.length ? `还在等 ${rmNames(wait)}` : `大家都好了，等房主 ${esc(pname(V.hostId))} 开始`) : `等房主 ${esc(pname(V.hostId))} 开始。先按准备好，就不用大家等`;
     return `<div class="lobby rm">
