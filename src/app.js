@@ -95,7 +95,7 @@
 
   // ───────── 首页 ─────────
   function home(err = '') {
-    leaveRoom(true);
+    joinN++; leaveRoom(true);
     app.className = ''; invalidate(); ov.innerHTML = '';
     const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     const last = store.get('pg.lastRoom', null);
@@ -253,42 +253,61 @@
   }
   function loading(msg) { V = null; netMsg = msg; render(); }
 
+  // 进房间 / 开房间：网络一下子不通不要马上放弃（以前失败一次就回首页，还给一行英文）。安静地再试几次，画面写清楚在做什么。
+  // joinN：每按一次进房间 / 回首页就 +1；旧的那一次看到号码变了就自己停（连按两下不会进两次、不会连两条线）。
+  let joinN = 0;
+  const JOIN_WAIT = [0, 700, 1500, 3000];
+  const NET_SORRY = '连不到服务器。看一下网络（Wi-Fi / 流量），再按一次';
+  async function netTry(make, what, my) { // make() 做一次请求；只有「网络问题」才再试，服务器讲不可以的不再试。回 { stop } = 这一次已经被取消
+    let r;
+    for (let i = 0; i < JOIN_WAIT.length; i++) {
+      if (i) { loading(`${what}… 网络不太好，再试一次（${i}/${JOIN_WAIT.length - 1}）`); await new Promise(z => setTimeout(z, JOIN_WAIT[i])); if (my !== joinN) return { stop: true }; }
+      r = await netRace(make()); if (my !== joinN) return { stop: true };
+      r.tries = i; if (!netErr(r.error)) return r;
+    }
+    return r;
+  }
   async function createRoom() {
     if (!sb) return home('联机工具载入失败');
-    loading('正在开房间…');
+    const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
       const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null };
-      const { error } = await sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 });
-      if (!error) { await joinRoom(c); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
-      if (error.code !== '23505') return home('开房间失败：' + error.message);
+      const r = await netTry(() => sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 }), '正在开房间', my); if (r.stop) return;
+      let error = r.error;
+      if (error && error.code === '23505' && r.tries) { // 再试的时候说「已经有了」：多半是第一次其实开成功、只是回条丢了 → 是我开的就直接进去，不要再开第二间
+        const q = await netRace(sb.from('ndg_rooms').select('state').eq('code', c).maybeSingle()); if (my !== joinN) return;
+        if (q.data && q.data.state && q.data.state.hostId === me.id && q.data.state.players.length === 1) error = null;
+      }
+      if (!error) { await joinRoom(c, my); if (OFF && code === c) for (let i = 1; i <= 2; i++) await save(st => { st.players.push({ id: 'bot' + uid(), name: '电脑 ' + i, chips: st.startChips, bot: true }); }); return; }
+      if (error.code !== '23505') return home(netErr(error) ? NET_SORRY : '开房间失败：' + error.message);
     }
     home('开房间失败，再试一次');
   }
 
-  async function joinRoom(c) {
+  async function joinRoom(c, keep) {
     if (!sb) return home('联机工具载入失败');
-    loading('进入房间 ' + c + '…');
-    const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
-    if (error) return home('连不到服务器：' + error.message);
+    const my = keep || ++joinN; loading('进入房间 ' + c + '…');
+    const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
+    if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
     if (c === HALL && (!data || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
       const st = { v: VER, code: HALL, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, wins: {}, last: null };
-      const r = data ? await sb.from('ndg_rooms').update({ state: st, ver: (data.ver || 0) + 1 }).eq('code', HALL) : await sb.from('ndg_rooms').insert({ code: HALL, state: st, ver: 1 });
-      if (r.error && r.error.code !== '23505') return home('开大厅失败：' + r.error.message);
-      return joinRoom(HALL);
+      const r = await netTry(() => (data ? sb.from('ndg_rooms').update({ state: st, ver: (data.ver || 0) + 1 }).eq('code', HALL) : sb.from('ndg_rooms').insert({ code: HALL, state: st, ver: 1 })), '进入大厅', my); if (r.stop) return;
+      if (r.error && r.error.code !== '23505') return home(netErr(r.error) ? NET_SORRY : '开大厅失败：' + r.error.message);
+      return joinRoom(HALL, my);
     }
     if (!data) { store.del('pg.lastRoom'); return home('找不到房间 ' + c + '，房间码对吗？'); }
     if (data.state.v !== VER) { store.del('pg.lastRoom'); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
     if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
-    const { error: e2 } = await sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name });
-    if (e2) return home('加入失败：' + e2.message);
+    const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
+    if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
     code = c;
     store.set('pg.lastRoom', c);
     history.replaceState(null, '', location.pathname + '?room=' + c);
     netMsg = '';
     applyState(data.state, data.ver);
-    await loadRows(); seenAt = Date.now();
+    await loadRows(); seenAt = Date.now(); if (my !== joinN || code !== c) return; // 等名单的时候又按了别的：这一次不要再连线
     subscribe();
     if (role === 'host') syncPlayers();
   }
@@ -323,6 +342,7 @@
   function subscribe() {
     const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
+    { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
         if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
@@ -340,10 +360,10 @@
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
-        if (status === 'SUBSCRIBED') { chan.track(micMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
+        if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
@@ -2617,8 +2637,8 @@
     const c = SN.enc(s.cells);
     if (g.mode === 'grow') snDrops(s.cells);
     s.cells = [];
-    snDeath(s.id, by);
-    bcast({ t: 'sd', id: s.id, by, c: g.mode === 'grow' ? c : '' });
+    snDeath(s.id, by); s.dn = (s.dn || 0) + 1; s.by = by || '';
+    bcast({ t: 'sd', id: s.id, by, c: g.mode === 'grow' ? c : '', n: s.dn });
     sn.dirty = true;
   }
   function snDrops(cells) { for (let i = 1; i < cells.length; i += 2) sn.drops.set(cells[i][0] + ',' + cells[i][1], 1); }
@@ -2699,7 +2719,7 @@
     const iv = g.mode === 'land' ? Math.max(125, 1000 / netHz(g.ids.length)) : 110;
     if ((sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
       sn.dirty = false; sn.lastSend = now;
-      const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best]) };
+      const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best, s.dn || 0, s.by || '']) };
       if (sn.eat.length) { m.e = sn.eat; sn.eat = []; }
       if (sn.eatD.length) { m.d = sn.eatD; sn.eatD = []; }
       const cl = Object.entries(sn.claim); if (cl.length) { m.c = cl.map(([p, c]) => [+p, c]); for (const [p, c] of m.c) sn.recent.push({ p, cells: c, at: now }); sn.claim = {}; sn.recent = sn.recent.filter(r => now - r.at < 2500); }
@@ -2814,12 +2834,15 @@
       if (!sn || !S || !S.g) return;
       const g = S.g, now = performance.now();
       if (m.t === 'sn') {
-        for (const [id, c, dir, al, best] of m.s) { const r = sn.rem[id]; if (!r) continue; const old = r.cells[0]; r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; }
+        for (const [id, c, dir, al, best, dn, by] of m.s) { const r = sn.rem[id]; if (!r) continue; const old = r.cells[0];
+          // 他死了几次（dn）：比我知道的多 = 「sd」那一条我没收到 → 现在补记（出局时间、谁撞的），只补一次
+          if (dn != null) { if (r.dn == null) { r.dn = dn; if (dn > 0 && !al && g.mode === 'land' && sn.out[id] == null) sn.out[id] = now - sn.local; } else if (dn > r.dn) { r.dn = dn; snDeath(id, by || null); } } r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; }
         for (const [i, k] of m.e || []) if (sn.foods[i] && sn.foods[i].k === k) snPlaceFood(g, i, k + 1);
         for (const k of m.d || []) sn.drops.delete(k);
         for (const [p, c] of m.c || []) { for (const i of c) sn.own[i] = p; sn.lastClaim = now; }
       }
-      if (m.t === 'sd') { if (m.c) snDrops(SN.dec(m.c));  if (sn.rem[m.id]) { sn.rem[m.id].alive = false; sn.rem[m.id].cells = []; } snDeath(m.id, m.by); }
+      if (m.t === 'sd') { const r = sn.rem[m.id]; if (m.n != null && r) { if (m.n <= (r.dn || 0)) return; r.dn = m.n; } // 已经从位置消息知道了：不算第二次
+        if (m.c) snDrops(SN.dec(m.c)); if (r) { r.alive = false; r.cells = []; } snDeath(m.id, m.by); }
       if (m.t === 'map' && role !== 'host') { SN.unrle(m.m, sn.own); sn.recent = sn.recent.filter(r => now - r.at < 2000); for (const r of sn.recent) for (const i of r.cells) sn.own[i] = r.p; }
     },
     render(V) {
@@ -3909,13 +3932,20 @@
       panel[id] = shuffle(panel[id]);
     });
     Object.assign(g, { ctl, panel, vals, ord: {}, got: 0, lvl: 0, need: g.mode === 'stage' ? cwNeed(g.stage) : 0, st0: Date.now() + 1500, tl: g.mode === 'stage' ? CW_STAGE_T : 0 });
-    g.humans.forEach(id => cwOrder(g, id));
+    g.humans.forEach(id => { if (!coGone(g, id)) cwOrder(g, id); });
   }
   let cw = null;
   function cwStop() { if (cw) { clearInterval(cw.iv); clearTimeout(cw.holdT); cw = null; } }
   function cwAct(cid, val) { // 我按了我的机关
     if (!cw) return; if (!cwOnce(S.g.ctl[cid].type)) cw.my[cid] = val; sfx.tap(); fx.vib(15);
-    if (role === 'host') cwHost(cid, val, me.id); else bcast({ t: 'cw', c: cid, v: val, by: me.id });
+    if (role === 'host') { cwHost(cid, val, me.id); return; }
+    const m = { t: 'cw', c: cid, v: val, by: me.id, n: ++cw.an }; bcast(m);
+    if (S.g.ak) cw.pend.push({ m, at: performance.now(), k: 0 }); // 房主是新版（会回「收到」）才补发
+  }
+  const cwWait = () => Math.max(900, netGap() * 2.2 + 400); // 一来一回最久要多久（人多的时候消息是排队打包发的）
+  function cwResend(now) { // 没收到「收到」：再发，最多 2 次
+    for (const p of cw.pend) if (now - p.at > cwWait()) { p.at = now; p.k++; p.m.r = p.k; bcast(p.m); }
+    cw.pend = cw.pend.filter(p => p.k < 2 || now - p.at < cwWait());
   }
   function cwLoseLife(st, g) { g.lives -= 1; if (g.lives <= 0) cwOver(st, g, 'life'); }
   function cwOver(st, g, why) {
@@ -3923,12 +3953,13 @@
     st.crewBest = Math.max(st.crewBest || 0, g.mode === 'stage' ? g.stage - 1 : 0);
     if (g.ids.length > 1 && (g.mode === 'stage' ? g.stage > 1 : g.score >= 8)) awardTeam(st, g.ids, g.mode === 'stage' ? Math.min(3, g.stage - 1) : g.score >= 30 ? 3 : g.score >= 16 ? 2 : 1);
   }
-  function cwHost(cid, val, by) { // 裁判：有人按了机关
+  function cwHost(cid, val, by, late) { // 裁判：有人按了机关（late = 这一条是补发的）
     const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s || s.ph !== 'run' || !s.ctl[cid]) return;
     if (!cwOnce(s.ctl[cid].type)) cw.vals[cid] = val;
     const hit = Object.entries(s.ord).filter(([, o]) => o && o.cid === cid && o.val === val && !cw.doneN.has(o.n));
     if (!hit.length) { // 乱按：没有人要这个 → 全队扣一条命，记在犯错榜（同一个人 1.2 秒内只扣一次，免得手滑连按）
-      if (isBot(by)) return;
+      if (isBot(by) || coGone(s, by)) return;
+      if (late) { save(st => { if (st.g.ph !== 'run') return false; Object.assign(st.g.vals, cw.vals); }); return; } // 补发的到的时候指令已经换了：不是他乱按，不扣命
       const now = Date.now(); if (now - (cw.errAt[by] || 0) < 1200) { save(st => { Object.assign(st.g.vals, cw.vals); }); return; }
       cw.errAt[by] = now;
       save(st => { const g = st.g; if (g.ph !== 'run') return false; Object.assign(g.vals, cw.vals); g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; g.oops = { by, tx: cwText(g.ctl[cid], val), n: (g.oops ? g.oops.n : 0) + 1 }; cwLoseLife(st, g); });
@@ -3946,6 +3977,7 @@
   function cwTick() {
     const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s) return;
     const now = performance.now(), o = s.ord[me.id];
+    if (cw.pend.length) { if (s.ph === 'run') cwResend(now); else cw.pend = []; }
     if (o && s.ph === 'run') { // 我的指令的倒数条
       if (cw.ordN !== o.n) { cw.ordN = o.n; cw.ordAt = now; }
       const left = clamp(1 - (now - cw.ordAt) / (o.dur * 1000), 0, 1), bar = $('#cwBar');
@@ -3963,7 +3995,7 @@
       const od = s.ord[id]; if (!od) continue;
       if (!cw.seen[id] || cw.seen[id].n !== od.n) cw.seen[id] = { n: od.n, at: now, bot: 1800 + Math.random() * 2600 };
       const el = now - cw.seen[id].at, c = s.ctl[od.cid];
-      if (c && isBot(c.own) && el > cw.seen[id].bot && !cw.doneN.has(od.n)) { cwHost(od.cid, od.val, c.own); continue; }
+      if (c && (isBot(c.own) || coGone(s, c.own)) && el > cw.seen[id].bot && !cw.doneN.has(od.n)) { cwHost(od.cid, od.val, c.own); continue; } // 机关在电脑 / 不在的人那边：房主帮按
       if (el > od.dur * 1000 + 400 && !cw.doneN.has(od.n)) {
         cw.doneN.add(od.n);
         save(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; Object.assign(g.vals, cw.vals); g.last = { tx: od.tx, for: id, ok: false, n: od.n }; cwLoseLife(st, g); if (g.ph === 'run') cwOrder(g, id); });
@@ -3976,16 +4008,22 @@
     settings(V) { const o = gopt(V, 'crew'), stg = o.mode === 'stage'; return `<label>玩法</label><div class="seg"><button class="${stg ? 'on' : ''}" data-opt="crew:mode:stage">🏁 通关模式</button><button class="${!stg ? 'on' : ''}" data-opt="crew:mode:free">♾️ 一直玩到命没了</button></div><p class="hint">${stg ? `每关 ${CW_STAGE_T} 秒内要做够数量（第 1 关：每人 4 个机关，做 10 个）。越后面机关越多、越多种、名字越难念（第 3 关开始有绕口令）。${V.crewBest ? `最远过到第 ${V.crewBest} 关。` : ''}` : '一直玩，看全队撑到几分。'}乱按和超时都扣命（${CW_LIVES} 条）。</p>`; },
     start(st, ids) {
       const stage = gopt(st, 'crew').mode !== 'free';
-      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now() };
+      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: Date.now(), ak: 1 };
       cwSetup(g); return g;
     },
     acts: { nextStage() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; cwSetup(g); g.ph = 'run'; g.lives = CW_LIVES; g.last = null; g.oops = null; }); } },
     stop: cwStop,
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'cw' && role === 'host') cwHost(m.c, m.v, m.by); },
+    onMsg(m) {
+      if (!cw) return;
+      if (m.t === 'cwk' && m.by === me.id) cw.pend = cw.pend.filter(p => p.m.n !== m.n); // 房主收到了
+      if (m.t !== 'cw' || role !== 'host') return;
+      if (m.n != null) { const k = m.by + ':' + m.n, dup = cw.got.has(k); cw.got.add(k); bcast({ t: 'cwk', by: m.by, n: m.n }); if (dup) return; } // 同一次按只算一次；每次都回「收到」
+      cwHost(m.c, m.v, m.by, m.r > 0);
+    },
     render(V) {
       const g = V.g, isHost = role === 'host', inGame = g.ids.includes(V.you), o = g.ord[V.you], over = g.ph === 'over', K = `crew:${V.gid}`;
-      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {} }; cw.iv = setInterval(cwTick, 60); }
+      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {}, an: Math.floor(Math.random() * 1e6) * 1000, pend: [], got: new Set() }; cw.iv = setInterval(cwTick, 60); }
       const val = cid => (cw.my[cid] != null ? cw.my[cid] : g.vals[cid]);
       const ctlHTML = cid => {
         const c = g.ctl[cid], v = val(cid);
@@ -4075,7 +4113,7 @@
     }
     const ent = (id, i) => ({ id, c: sp[i % sp.length], pc: sp[i % sp.length], dir: -1, want: -1, alive: true, nb: 1, r: 2 });
     bl = { key, W, H, grid, pwAt, pw: new Map(), bombs: new Map(), fires: [], seq: 0, canvas: document.createElement('canvas'), local: performance.now() + 3600, acc: 0, last: performance.now(), ring: 0,
-      me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
+      me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, told: [], sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
     g.ids.forEach((id, i) => { if (id === me.id) return; if (role === 'host' && isBot(id)) bl.bots[id] = ent(id, i); else bl.rem[id] = { ...ent(id, i), at: performance.now() }; });
     const kmap = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
     bl.kd = e => { if (e.key in kmap) { e.preventDefault(); bl.keys[e.key] = 1; if (bl.me) bl.me.want = kmap[e.key]; } if (e.key === ' ') { e.preventDefault(); blDrop(bl.me); } };
@@ -4096,6 +4134,9 @@
     bl.raf = requestAnimationFrame(loop);
     return bl;
   }
+  const BL_RESEND = [1000, 2000, 4000, 8000];
+  // 活了多久：有收到「他死了」就用那个时间；一直没消息的人（关屏幕 / 断线 / 那条消息不见了）算到最后一次有消息为止，不可以算「没死」
+  const blLived = (id, now) => { const d = bl.dead[id], r = bl.rem[id]; return d ? d.t : r && now - r.at > 6000 ? Math.max(0, Math.round(r.at - bl.local)) : 999999; };
   const blBombAt = c => { for (const b of bl.bombs.values()) if (b.c === c) return b; return null; };
   const blFree = c => bl.grid[c] === 0 && !blBombAt(c);
   const blNext = (c, d) => c + BX.DX[d] + BX.DY[d] * bl.W;
@@ -4125,7 +4166,7 @@
   function blKill(G, e, by, tg) {
     if (!e.alive) return; e.alive = false; bl.dead[e.id] = { t: Math.round(tg), by };
     if (by && by !== e.id) bl.kills[by] = (bl.kills[by] || 0) + 1;
-    bcast({ t: 'bd', id: e.id, by, at: Math.round(tg) });
+    const m = { t: 'bd', id: e.id, by, at: Math.round(tg) }; bcast(m); bl.told.push({ m, n: 0, at: performance.now() }); // 这一条不见了，别人会以为他还活着（结果会写「没死」）→ blFrame 会再补发
     if (e === bl.me) { sfx.die(); fx.shake('#blcv'); fx.vib(200); fx.flash(); }
   }
   function blMove(e) { // 走一格：想走的方向走得通就走，走不通就停
@@ -4176,6 +4217,7 @@
       if (bl.grid[e.c] === 1) { blKill(G, e, null, tg); continue; }
       const f = bl.fires.find(f => f.cells.includes(e.c)); if (f) blKill(G, e, f.own, tg);
     }
+    for (const d of bl.told) if (now - d.at > BL_RESEND[Math.min(d.n, BL_RESEND.length - 1)]) { d.at = now; d.n++; bcast(d.m); } // 「谁死了」补发：1、2、4 秒后，之后每 8 秒一次（一条很小，收过的人不会算第二次）
     if (role !== 'host' || bl.ended) return;
     const alive = G.ids.filter(id => !bl.dead[id] && (id === me.id || bl.bots[id] || (bl.rem[id] && now - bl.rem[id].at < 6000)));
     const done = G.ids.length > 1 ? (G.teams ? new Set(alive.map(id => blTeam(G, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -4183,7 +4225,7 @@
     if (!bl.endAt) { bl.endAt = now; return; }
     if (now - bl.endAt < 1300) return;
     bl.ended = true;
-    const res = Object.fromEntries(G.ids.map(id => [id, { t: bl.dead[id] ? bl.dead[id].t : 999999, k: bl.kills[id] || 0 }]));
+    const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0 }]));
     save(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); } else award(st, rk); } });
   }
   function blDraw(g, now, tg) {
@@ -8294,7 +8336,7 @@
     return c;
   }
   function chLevel(g) {
-    const e = chEff(g), n = chN(e), pool = shuffle(CH_SYM.slice()), code = pool.slice(0, n), hs = shuffle(g.ids.slice());
+    const e = chEff(g), n = chN(e), pool = shuffle(CH_SYM.slice()), code = pool.slice(0, n), act = coAct(g), hs = shuffle(act.slice()); // 不在的人这一关不拿符号和线索
     const own = code.map((_, i) => hs[i % hs.length]), types = CH_POOL[Math.min(5, e)];
     let clues = [];
     if (e === 1) clues = code.map((s, i) => (i ? { t: 'adjA', s, x: code[i - 1] } : { t: 'first', s }));
@@ -8310,7 +8352,7 @@
       }
     }
     // 第 5 关的难度开始：线索不一定在「本人」手上，可能是别人拿着讲你的符号
-    const hold = c => { const me2 = own[code.indexOf(c.s)]; if (e < 5 || g.ids.length < 2 || Math.random() < 0.35) return me2; const o = g.ids.filter(id => id !== me2); return o[Math.floor(Math.random() * o.length)]; };
+    const hold = c => { const me2 = own[code.indexOf(c.s)]; if (e < 5 || act.length < 2 || Math.random() < 0.35) return me2; const o = act.filter(id => id !== me2); return o[Math.floor(Math.random() * o.length)]; };
     const cl = {}; g.ids.forEach(id => (cl[id] = [])); shuffle(clues).forEach(c => cl[hold(c)].push(c));
     const keys = {}; g.ids.forEach(id => { const mine = code.filter((_, i) => own[i] === id), deco = e >= 3 ? pool.slice(n, n + 4).sort(() => Math.random() - 0.5).slice(0, Math.min(2, e - 2)) : []; keys[id] = shuffle([...mine, ...deco]); });
     Object.assign(g, { code, own, cl, keys, prog: 0, strikes: 0, bad: null, ph: 'run', st0: Date.now() + 1500, tl: 30 + n * 7 + (e >= 3 ? 30 : 0) + (e >= 5 ? 25 : 0), boom: null }); delete g.clue;
@@ -8421,6 +8463,9 @@
   function coClear(st, g, key) { g.ph = 'clear'; st.best = st.best || {}; st.best[key] = Math.max(st.best[key] || 0, g.stage); if (g.ids.length > 1) awardTeam(st, g.ids, 1); }
   function coOver(st, g, why) { g.ph = 'over'; g.why = why; }
   function coHurt(st, g, by) { g.lives -= 1; if (by && !isBot(by)) { g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; } if (g.lives <= 0) coOver(st, g, 'life'); }
+  // 合作游戏里「不在的人」（g.off，房主在 away.js 里记）：少一个人照样过得了关，他回来就接回去
+  function coGone(g, id) { return !!(g && g.off && g.off[id]); }
+  function coAct(g) { const h = g.humans || g.ids.filter(id => !isBot(id)), a = h.filter(id => !coGone(g, id)); return a.length ? a : h; }
   const coNew = (ids, setup, L = 3) => { const g = { ids, humans: ids.filter(id => !isBot(id)), stage: 1, L, lives: L, ph: 'run', okBy: {}, err: {}, try: 0 }; setup(g); return g; };
   const coActs = setup => ({
     next() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; g.lives = g.L; g.try = 0; setup(g); g.ph = 'run'; }); },
@@ -8443,7 +8488,7 @@
   function prAddPair(g) { // 新的一对：挑两个人（第 3 关开始有时候三个人），各换一张牌成同一个图
     const inPair = new Set(g.pairs.flatMap(p => p.m)), free = shuffle(g.ids.filter(id => !inPair.has(id))), rest = shuffle(g.ids.filter(id => inPair.has(id)));
     const order = [...free, ...rest], k = g.stage >= 3 && g.ids.length >= 3 && Math.random() < 0.35 ? 3 : 2, m = order.slice(0, Math.min(k, g.ids.length));
-    if (m.length < 2 || !m.some(id => !isBot(id))) { if (!g.humans.length) return; const h = shuffle(g.humans)[0]; if (!m.includes(h)) m[0] = h; if (m.length < 2) return; }
+    if (m.length < 2 || !m.some(id => !isBot(id) && !coGone(g, id))) { const hh = coAct(g); if (!hh.length) return; const h = shuffle(hh)[0]; if (!m.includes(h)) m[0] = h; if (m.length < 2) return; }
     const used = new Set(Object.values(g.hand).flat()), pairS = new Set(g.pairs.map(p => p.s)), sym = shuffle(prPool(g).filter(x => !used.has(x)))[0]; if (!sym) return;
     for (const id of m) { const h = g.hand[id], idx = shuffle(h.map((x, i) => i).filter(i => !pairS.has(h[i])))[0]; if (idx == null) return; h[idx] = sym; }
     g.seq = (g.seq || 0) + 1; g.pairs.push({ n: g.seq, s: sym, m });
@@ -8483,7 +8528,7 @@
     if (sig !== co.sig) { co.sig = sig; render(); }
     if (role !== 'host' || Date.now() < g.st0) return;
     if (Date.now() - g.st0 > g.tl * 1000) { ptGid = S.gid; ptOnce(`pr:to:${g.stage}:${g.try}`, () => save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); })); return; }
-    for (const p of g.pairs) for (const id of p.m) if (isBot(id) && !(co.holds || {})[id]) { co.at['b' + p.n + id] = co.at['b' + p.n + id] || Date.now() + 1500 + Math.random() * 2000; if (Date.now() > co.at['b' + p.n + id]) prHold(id, p.s, 1); } // 电脑自己按住
+    for (const p of g.pairs) for (const id of p.m) if ((isBot(id) || coGone(g, id)) && !(co.holds || {})[id]) { co.at['b' + p.n + id] = co.at['b' + p.n + id] || Date.now() + 1500 + Math.random() * 2000; if (Date.now() > co.at['b' + p.n + id]) prHold(id, p.s, 1); } // 电脑自己按住
   }
   function prSend(s, d) { if (role === 'host') prHold(me.id, s, d); else bcast({ t: 'pr', id: me.id, s, d }); }
   const prSetupFn = g => prSetup(g);
@@ -8600,8 +8645,8 @@
     return rows;
   }
   function txSetup(g) {
-    g.driver = g.humans[(g.stage - 1 + (g.rot || 0)) % g.humans.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = txLen(g.stage);
-    g.navs = g.humans.filter(id => id !== g.driver); g.hit = null; g.st0 = Date.now() + 3000;
+    const hs = coAct(g); g.driver = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = txLen(g.stage);
+    g.navs = hs.filter(id => id !== g.driver); g.hit = null; g.st0 = Date.now() + 3000;
   }
   const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); }; // 我看得到哪几种障碍
   function txHostTick(g) {
