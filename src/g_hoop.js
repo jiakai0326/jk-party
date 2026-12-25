@@ -177,7 +177,8 @@
     hpDraw(G, el, hx);
   }
   function hpBot(G, id, now) { // 电脑：每 1.6–2.8 秒投一颗，一半进
-    const bt = hp.bots[id] || (hp.bots[id] = { next: now + 1500, pts: 0, made: 0, streak: 0 }); if (now < bt.next) return;
+    const bt = hp.bots[id] || (hp.bots[id] = { next: now + 1500, pts: 0, made: 0, streak: 0 }), p0 = G.pts[id] || 0; if (now < bt.next) return;
+    if (p0 > bt.pts) { bt.pts = p0; bt.made = G.made[id] || 0; } // 半路接手当房主：接着原本的分数算
     bt.next = now + 1600 + Math.random() * 1200; if (Math.random() > 0.5) { bt.streak = 0; return; }
     bt.streak++; bt.made++; bt.pts += 2 + (Math.random() < 0.3 ? 1 : 0) + (bt.streak >= 3 ? 1 : 0);
     const seed = G.seed, v = { ...bt };

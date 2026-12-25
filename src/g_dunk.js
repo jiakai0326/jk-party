@@ -207,7 +207,8 @@
     }
   }
   function dkBot(G, id, now) { // 电脑：每 3.5–6 秒一个回合，0 / 2 / 3 / 4 分
-    const bt = dk.bots[id] || (dk.bots[id] = { next: now + 3000, pts: 0, made: 0 }); if (now < bt.next) return;
+    const bt = dk.bots[id] || (dk.bots[id] = { next: now + 3000, pts: 0, made: 0 }), p0 = G.pts[id] || 0; if (now < bt.next) return;
+    if (p0 > bt.pts) { bt.pts = p0; bt.made = G.made[id] || 0; } // 半路接手当房主：接着原本的分数算
     bt.next = now + 3500 + Math.random() * 2500; const r = Math.random(); if (r < 0.45) return;
     bt.made++; bt.pts += r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
     const seed = G.seed, v = { ...bt };

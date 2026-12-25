@@ -247,17 +247,25 @@
   }
   // ── 每一关开始 ──
   const obOf = id => (!ob ? null : id === me.id && ob.me ? ob.me : ob.bots[id] || ob.pos[id] || null);
+  function obBotNew(G, b, id) { const lv = G.lv === 'easy' ? [0.35, 0.7, 0.76, 0.9] : G.lv === 'hard' ? [0.78, 0.98, 0.93, 1] : [0.5, 0.92, 0.84, 0.97]; return { ...b, id, sk: lv[0] + Math.random() * (lv[1] - lv[0]), spd: lv[2] + Math.random() * (lv[3] - lv[2]), lane: (Math.random() < 0.5 ? -1 : 1) * (0.67 + Math.random() * 0.33), lane2: Math.random() * 2 - 1, th: Math.random() * 0.4 }; }
+  function obHostSwap(G) { // 房主换人：新房主接手电脑（从大家看到的位置接着跑），旧房主改成听新房主的
+    const L = ob.L, now = performance.now();
+    if (role === 'host') for (const id of G.alive) {
+      const p = isBot(id) && !ob.bots[id] && ob.pos[id]; if (!p) continue; delete ob.pos[id];
+      const b = obBotNew(G, { ...obBody(p), yaw: p.yaw, best: p.z, cp: 0 }, id); if (L.race) while (b.cp + 1 < L.cps.length && b.z <= L.cps[b.cp + 1].z + 2.2) b.cp++;
+      b.fin = p.fin || G.q.includes(id) ? 1 : 0; b.out = G.x.includes(id) || (p.hide && !L.resp) ? 1 : 0; if (p.hide && L.resp) b.fall = 0.45; ob.bots[id] = b;
+    } else { for (const id in ob.bots) { const b = ob.bots[id]; ob.pos[id] = { ...b, tx: null, nt: now, hide: b.out }; delete ob.bots[id]; } ob.pend = { q: [], x: [] }; ob.force = 0; ob.bw = null; }
+  }
   function obNewRound(G) {
     const over = G.ph === 'over', ids = over ? (G.rank || []).slice(0, 3) : G.alive, L = obLevel(over ? 'pod' : G.kind, G.seed + (over ? 99 : G.round) * 7919, ids.length), now = performance.now();
     Object.assign(ob, { round: over ? 'over' : G.round, L, off: 0, offN: 0, me: null, bots: {}, pos: {}, pend: { q: [], x: [] }, force: 0, bw: null, repT: 0, spec: false, watch: null, seenQ: 0, seenX: 0, cam: null, finAt: 0, feed: [], feedDirty: 1, dirty3: 1, msgH: null, ball: L.ball ? { x: 0, z: 0, vx: 0, vz: 0, r: OB.BR, rx: 0, rz: 0, tx: null } : null });
     obTick(L, 0); L.t0 = null;
     if (L.ball) { const cnt = [0, 0]; ids.forEach((id, i) => { const tm = G.team && G.team[id] === 1 ? 1 : 0, k = cnt[tm]++, n = ids.filter(q => (G.team && G.team[q] === 1 ? 1 : 0) === tm).length; L.sp[i] = { x: (k - (n - 1) / 2) * 2.4, y: 0, z: tm ? -7 : 7, yaw: tm ? 0 : Math.PI, cp: tm }; }); }
-    const lv = G.lv === 'easy' ? [0.35, 0.7, 0.76, 0.9] : G.lv === 'hard' ? [0.78, 0.98, 0.93, 1] : [0.5, 0.92, 0.84, 0.97];
     ids.forEach((id, i) => {
       const sp = L.sp[i] || { x: 0, y: 0, z: 0 };
       if (over) ob.bots[id] = obBody(sp);
       else if (id === me.id) ob.me = { ...obBody(sp), id };
-      else if (isBot(id) && role === 'host') ob.bots[id] = { ...obBody(sp), id, sk: lv[0] + Math.random() * (lv[1] - lv[0]), spd: lv[2] + Math.random() * (lv[3] - lv[2]), lane: (Math.random() < 0.5 ? -1 : 1) * (0.67 + Math.random() * 0.33), lane2: Math.random() * 2 - 1, th: Math.random() * 0.4 };
+      else if (isBot(id) && role === 'host') ob.bots[id] = obBotNew(G, obBody(sp), id);
       else ob.pos[id] = { ...obBody(sp), id, tx: null, nt: now };
     });
     const f = $('#obFeed'); if (f) f.innerHTML = '';
@@ -337,6 +345,7 @@
     if (!over && el < 0) { const n = Math.ceil(-el); if (n <= 3 && fx.once('obc:' + obKey(G) + ':' + n)) sfx.tick(); }
     if (run && fx.once('obgo:' + obKey(G))) sfx.go();
     obSmooth(real, now);
+    if (!over && ob.hs !== role) { ob.hs = role; obHostSwap(G); }
     const all = ob.all; all.length = 0; if (m) all.push(m); for (const id in ob.bots) all.push(ob.bots[id]); for (const id in ob.pos) all.push(ob.pos[id]);
     if (over) { let i = 0; for (const id in ob.bots) { const inp = ob.binp; inp.x = inp.y = inp.dive = 0; inp.jump = i === 0 || Math.random() < 0.015 ? 1 : 0; obStep(L, ob.bots[id], inp, real, t, null); i++; } }
     else {

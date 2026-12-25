@@ -404,12 +404,19 @@
     if (!window.__zjNo3d) cmLoad3().then(ok => { if (zj && zj.key === key) { if (ok) zj3Init(); else zj.no3d = 1; } }); else zj.no3d = 1; // 3D 慢慢载，载好之前先画 2D
     return zj;
   }
+  const zjBotNew = b => ({ ...b, inv: { frag: Math.random() < 0.35 ? 1 : 0, smoke: Math.random() < 0.3 ? 1 : 0 }, think: Math.random() * 0.4, tgt: null, react: 0, wp: null, stuck: 0, sent: 0, lastD: 1e9, mvT: 2 + Math.random() * 5 }); // mvT：先走几秒找位置
+  function zjHostSwap(G) { // 房主换人：新房主接手电脑（从大家看到的位置接着走），旧房主改成听新房主的
+    if (role === 'host') {
+      for (const id of G.ids) if (isBot(id) && !zj.bots[id]) { const p = zj.pos[id]; if (!p) continue; delete zj.pos[id]; zj.bots[id] = { ...zjBotNew(p), tx: null, vy: 0 }; }
+      Object.assign(zj.htaken, zj.taken); for (const id in zj.dead) if (G.ph === 'play' && !(G.dead || {})[id]) zjDie(G, id, null, 0); // 旧房主来不及记的
+    } else for (const id in zj.bots) { zj.pos[id] = { ...zj.bots[id], tx: null }; delete zj.bots[id]; }
+  }
   function zjNewRound(G) { // 每局：回出生点、满血、弹夹满、道具重新放
     const sp = zjSpawns(G); zj.round = G.round; zj.dead = {}; zj.taken = {}; zj.htaken = {}; zj.tr = []; zj.fx = []; zj.feed = []; zj.zt = 0; zj.ht = 0; zj.ended = 0; zj.scopePid = null; zj.cam = null; zj.claim = {}; zj.nades = []; zj.smokes = []; zj.boom = []; zj.kn = {}; zj.knR = {}; zj.bled = {}; zj.rv = null; zj.jq = 0;
     zj.items = zjItemsFor(G); zj.me = zjBody(sp[me.id] || { x: 0, z: 0, yaw: 0 }); zj.bots = {}; zj.pos = {};
     G.ids.forEach(id => {
       zj.hp[id] = ZJ.HP; zj.ar[id] = 0; if (id === me.id) return;
-      if (isBot(id) && role === 'host') zj.bots[id] = { ...zjBody(sp[id]), inv: { frag: Math.random() < 0.35 ? 1 : 0, smoke: Math.random() < 0.3 ? 1 : 0 }, think: Math.random() * 0.4, tgt: null, react: 0, wp: null, stuck: 0, sent: 0, lastD: 1e9, mvT: 2 + Math.random() * 5 }; // mvT：先走几秒找位置
+      if (isBot(id) && role === 'host') zj.bots[id] = zjBotNew(zjBody(sp[id]));
       else zj.pos[id] = { ...zjBody(sp[id]), tx: null };
     });
     const f = $('#zjFeed'); if (f) f.innerHTML = '';
@@ -673,6 +680,7 @@
     const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; zj.rdt = rdt; // rdt：真的过了多久（圈扣血、倒地倒数照真时间算，手机卡也一样）
     if (G.ph === 'play' && zj.round !== G.round) zjNewRound(G); // 新的一局
     for (const id of Object.keys(G.dead || {})) if (!zj.dead[id]) { zj.dead[id] = 1; zj.hp[id] = 0; }
+    if (zj.hs !== role) { zj.hs = role; zjHostSwap(G); }
     const el = zjEl(G), run = G.ph === 'play' && el >= 0 && el < ZJ.R_TIME, m = zj.me, alive = zjAlive(G, me.id);
     for (const id of G.ids) { const p = zjOf(id); if (p) p.kn = zjKn(G, id) ? 1 : 0; }
     zjSmooth(dt, now); zj.hurt = Math.max(0, (zj.hurt || 0) - dt); zj.fogHit = Math.max(0, (zj.fogHit || 0) - dt);

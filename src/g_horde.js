@@ -417,7 +417,10 @@
   function hrdHostInit(G, take) { // 房主的东西；take = 半路接手当房主（这一波重来）
     const h = hrd; Object.assign(h, { queue: [], spT: 0, spI: 6, pk: 0, pkN: 4, pgN: 1, pg: 0, pgs: [0], nid: 1, crT: 8, crN: 0, picked: {}, wt: 0, hk: 1, wg: [0], gw: [0, 0, 0, 0], dk: [0.7, 1, 1.35][G.diff] || 1 });
     if (!take) return; h.en.clear(); h.slam = null; h.grab = {}; h.ph = 'pre'; h.pt = 3; h.wave = Math.max(0, h.wave - 1); let bo = 0;
-    for (const id of G.ids) if (isBot(id) && !h.bots[id]) { const p = h.pos[id] || hrdBody(0, 3); delete h.pos[id]; h.bots[id] = { ...p, tx: null, up: { rate: 1, dmg: 1, pierce: 0, multi: 0 }, th: 0.2, goal: null, bo: bo++, nt: 12 }; }
+    for (const id of G.ids) if (isBot(id) && !h.bots[id]) { const p = h.pos[id] || hrdBody(0, 3); delete h.pos[id]; h.bots[id] = { ...p, tx: null, up: p.up || { rate: 1, dmg: 1, pierce: 0, multi: 0 }, th: 0.2, goal: null, bo: bo++, nt: 12 }; }
+  }
+  function hrdHostOff() { // 我不再是房主：电脑队友改成听新房主的，下次再当房主就重新接手
+    const h = hrd; h.queue = null; h.ended = 0; for (const id in h.bots) { h.pos[id] = { ...h.bots[id], tx: null }; delete h.bots[id]; }
   }
   function hrdHost(G, dt, now) {
     const h = hrd;
@@ -558,6 +561,7 @@
   function hrdStep(G, dt, now) {
     const h = hrd;
     if (role === 'host' && !h.queue) hrdHostInit(G, true); // 半路变成房主
+    else if (role !== 'host' && h.queue) hrdHostOff();
     if (h.inG) hrdMe(G, dt, now);
     if (role === 'host') hrdHost(G, dt, now);
     else { if (h.ph === 'pre' || h.ph === 'shop') h.pt = Math.max(0, h.pt - dt); for (const e of h.en.values()) { hrdGlide(e, dt, now); e.fl = Math.max(0, e.fl - dt); } }
