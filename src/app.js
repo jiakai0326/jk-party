@@ -7296,14 +7296,7 @@
       s.cam += (Math.max(0, s.blocks.length - 6) * 30 - s.cam) * Math.min(1, dt * 6);
       for (const f of s.falls) { f.vy += 900 * dt; f.y += f.vy * dt; } s.falls = s.falls.filter(f => f.y < 700);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560), h0 = (200 + s.score * 4) % 360; g.addColorStop(0, `hsl(${h0},45%,22%)`); g.addColorStop(1, `hsl(${(h0 + 40) % 360},50%,10%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      const Y = lv => 470 - lv * 30 + s.cam, col = lv => `hsl(${(lv * 14 + 190) % 360},70%,58%)`;
-      s.blocks.forEach((b, i) => { if (Y(i) > 600) return; azRR(ctx, b.x, Y(i), b.w, 28, 5, col(i)); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(b.x + 3, Y(i) + 3, b.w - 6, 5); });
-      for (const f of s.falls) { ctx.globalAlpha = 0.7; azRR(ctx, f.x, Y(f.lv) + f.y, f.w, 28, 5, col(f.lv)); ctx.globalAlpha = 1; }
-      if (!s.dead) { const c = s.cur, lv = s.blocks.length; azRR(ctx, c.x, Y(lv) - 14, c.w, 28, 5, col(lv), '#fff'); }
-      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(0, 498 + s.cam, 360, 80);
-    },
+    draw(ctx, s, env) { lk1Stack(ctx, s, env); },
   });
 
   // ───────── 🧧 接红包 ─────────
@@ -7346,11 +7339,7 @@
       for (const r of s.rows) if (!r.hit && Y(r) > 560) { s.bad = { col: r.c, i: r.i }; s.dead = true; s.off -= 120; return; }
       s.rows = s.rows.filter(r => Y(r) < 600);
     },
-    draw(ctx, s, env) {
-      const H = 130; ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, 0, 360, 560);
-      for (const r of s.rows) { const y = s.off - r.i * H - H; ctx.fillStyle = r.hit ? '#b9c2cc' : '#14161a'; azRR(ctx, r.c * 90 + 2, y + 2, 86, H - 4, 8, ctx.fillStyle); if (s.bad && s.bad.i === r.i) azRR(ctx, s.bad.col * 90 + 2, y + 2, 86, H - 4, 8, '#e5483b'); }
-      ctx.strokeStyle = '#d6d0c4'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * 90, 0); ctx.lineTo(i * 90, 560); ctx.stroke(); }
-    },
+    draw(ctx, s, env) { lk1Tiles(ctx, s, env); },
   });
 
   // ───────── 🦖 小恐龙快跑 ─────────
@@ -7420,12 +7409,7 @@
         if (cy * s.n + cx === s.odd) { s.score++; azPop(p.x, p.y - 20, '✓', '#8dffb8', 1); azBurst(p.x, p.y, `hsl(${s.h},70%,60%)`, 12); sfx.ok(); s.next(t); }
         else { s.frz = 0.6; azShake(8); sfx.err(); fx.vib(40); azPop(p.x, p.y - 20, '✗', '#ff6b5a', 1); } break; }
     },
-    draw(ctx, s, env) {
-      ctx.fillStyle = '#16121f'; ctx.fillRect(0, 0, 360, 560); azT(ctx, `${s.n} × ${s.n}`, 180, 112, '700 14px sans-serif', '#b9a8d8');
-      const cs = 320 / s.n, k = Math.min(1, (env.t - s.born) * 6 + 0.3);
-      for (let i = 0; i < s.n * s.n; i++) { const x = 20 + (i % s.n) * cs, y = 140 + Math.floor(i / s.n) * cs, g = (cs - 6) * (1 - k) / 2; azRR(ctx, x + 3 + g, y + 3 + g, (cs - 6) * k, (cs - 6) * k, Math.min(14, cs / 5), `hsl(${s.h},62%,${52 + (i === s.odd ? s.d : 0)}%)`); }
-      if (s.frz) { ctx.fillStyle = 'rgba(255,60,60,.18)'; ctx.fillRect(0, 0, 360, 560); }
-    },
+    draw(ctx, s, env) { lk1Eye(ctx, s, env); },
   });
 
   // ───────── 🏃 百米冲刺 ─────────
