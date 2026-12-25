@@ -7,6 +7,7 @@
   const CH_ON = {
     chal: false,     // 挑战开不开放。数据库弄好（跑了 SQL、登入好了）才改 true
   };
+  if (auTry) CH_ON.chal = true; // 试用链接（auth.js）
   if (window.__chalOn) Object.assign(CH_ON, window.__chalOn); // 测试用
   const chAvail = () => CH_ON.chal && !OFF && !!sb;
   const CH_K = { push: { i: '💪', n: '俯卧撑', u: '下', go: '开镜头做' }, run: { i: '🏃', n: '跑步', u: '公里', go: '开始跑' } };

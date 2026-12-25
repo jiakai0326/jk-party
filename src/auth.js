@@ -5,6 +5,9 @@
     google: false, // 「用 Google 登入」按钮。Supabase 和 Google 都设定好才改 true
     mail: false,   // 寄得到信给外面的人（自己的 SMTP 设定好）。没有的话不显示「忘记密码」：Supabase 自带的寄信只寄给 project 里面的人
   };
+  // 🧪 试用：打开过 ?try=1 的手机才有登入和挑战，别人照旧；?try=0 关掉。全部人开了以后这段拿掉
+  const auTry = (() => { const q = new URLSearchParams(location.search).get('try'); if (q === '1') store.set('pg.try', true); if (q === '0') store.del('pg.try'); return store.get('pg.try', false) === true; })();
+  if (auTry) AUTH_ON.on = true;
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
   // 别的地方只用这些：
   //   AUTH.on        → 开关　　AUTH.user() → null 或 { id, name, email }（没网络也照旧是登入着）
