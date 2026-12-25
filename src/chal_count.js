@@ -15,8 +15,8 @@
       const [sh, el, wr, hip, knee, ank] = b.a; if (b.v < 0.5) return { why: sh.v < 0.5 && hip.v < 0.5 ? 'none' : 'arm' };
       const far = ank.v >= 0.3 ? ank : knee.v >= 0.3 ? knee : null; if (hip.v < 0.4 || !far) return { why: 'body' };
       const arm = dist(sh, el) + dist(el, wr), long = dist(sh, far);
-      if (flat(sh, far) > PU.FLAT || flat(sh, hip) > PU.HIPF) return { why: 'flat' };
       if (long < arm * (far === ank ? 1.5 : 1.1)) return { why: 'side' };       // 从头那边拍：看不出身体平不平
+      if (flat(sh, far) > PU.FLAT || flat(sh, hip) > PU.HIPF) return { why: 'flat' };
       if (ang(sh, hip, far) < PU.LINE) return { why: 'line' };                    // 屁股翘太高 / 坐着
       const ht = wr.y - sh.y; if (ht < arm * 0.08) return { why: 'hand' };          // 手没有撑在下面
       return { e: ang(sh, el, wr), ht, arm, wr: { x: wr.x, y: wr.y }, side: b.s, size: long, at: { x: hip.x, y: hip.y } };
@@ -52,23 +52,27 @@
     }
 
     // ── 🏃 跑步 ──
-    const RU = { ACC: 35, GAP: 15000, MIN_T: 3000, MAX: 6.5, SLOW: 0.4 };
+    const RU = { ACC: 35, GAP: 15000, MIN_T: 3000, MAX: 6.5, SLOW: 0.4, WIN: 30000, FAR: 20, FARX: 30 };
     const geo = (a, b) => { const R = 6371008.8, q = Math.PI / 180, x = Math.sin((b.lat - a.lat) * q / 2), y = Math.sin((b.lon - a.lon) * q / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * q) * Math.cos(b.lat * q) * y * y))); };
     function run() {
-      let m = 0, mov = 0, anc = null, last = null, fast = 0, gaps = 0, lostMs = 0, weak = 0;
+      let m = 0, mov = 0, anc = null, last = null, fast = 0, gaps = 0, lostMs = 0, weak = 0, win = [], held = [];
+      const fresh = () => { win = []; held = []; };
+      // 真的有在走吗：最近 30 秒里，离现在最远的那点够不够远。站着不动时 GPS 会在原地乱漂，一步一步加起来 30 分钟会多一公里
+      const going = f => { win.push(f); while (f.t - win[0].t > RU.WIN) win.shift(); const need = Math.min(RU.FARX, Math.max(RU.FAR, f.acc * 2)); return win.some(p => geo(p, f) >= need); };
       return {
         get m() { return m; }, get sec() { return mov / 1000; }, get gaps() { return gaps; }, get lost() { return lostMs / 1000; }, get fast() { return fast >= 2; }, get weak() { return weak >= 3 || !last; }, get acc() { return last ? last.acc : null; },
-        brk() { if (anc) { anc = null; gaps++; } },            // 屏幕暗了 / 切走了：中间那段不算
+        brk() { if (anc) { anc = null; gaps++; fresh(); } },            // 屏幕暗了 / 切走了：中间那段不算
         feed(f) { // { lat, lon, acc, t(毫秒) }；回 'first' | 'weak' | 'gap' | 'fast' | 'add' | ''
           if (!f || !isFinite(f.lat) || !isFinite(f.lon) || !(f.acc >= 0) || (last && f.t <= last.t)) return '';
           if (f.acc > RU.ACC) { weak++; return 'weak'; }
           weak = 0; const pv = last; last = f;
           if (!anc) { if (pv) lostMs += f.t - pv.t; anc = f; return pv ? 'gap' : 'first'; }
-          if (f.t - pv.t > RU.GAP) { gaps++; lostMs += f.t - pv.t; anc = f; return 'gap'; }
+          const go = going(f); if (f.t - pv.t > RU.GAP) { fresh(); gaps++; lostMs += f.t - pv.t; anc = f; return 'gap'; }
           const dt = f.t - anc.t, d = geo(anc, f); if (dt < RU.MIN_T || d < Math.max(6, f.acc * 0.5)) return '';
-          const v = d / (dt / 1000); if (v > RU.MAX) { fast++; anc = f; return 'fast'; }
+          const v = d / (dt / 1000); if (v > RU.MAX) { fast++; anc = f; fresh(); return 'fast'; }
           fast = 0; anc = f; if (v < RU.SLOW) return '';         // 站着不动时 GPS 自己会漂
-          m += d; mov += dt; return 'add';
+          held.push({ t: f.t, d, dt }); while (f.t - held[0].t > RU.WIN) held.shift(); if (!go) return ''; // 先记着，确定有在走才加
+          for (const h of held) { m += h.d; mov += h.dt; } held = []; return 'add';
         },
       };
     }

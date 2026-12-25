@@ -8,6 +8,7 @@
 .ch-card .go{color:var(--gold);font-size:24px;opacity:.8}
 .ch{padding-bottom:30px}.ch .top{margin:0 -16px 10px;padding-top:env(safe-area-inset-top);height:calc(52px + env(safe-area-inset-top))}
 .ch h2{font:900 26px var(--fd);letter-spacing:.05em;color:var(--gold2);margin:14px 0 4px}
+.ch .top .ib{width:44px;height:44px}.ch .top .pill{min-height:40px;padding:0 14px}.ch .link{min-height:44px}
 .ch .sub{color:var(--mute);font-size:14px;line-height:1.6}
 .ch .panel label{margin-top:14px}.ch .panel label:first-child{margin-top:0}
 .ch-err{color:#ff9a8f;font-size:14px;margin-top:10px;min-height:20px;line-height:1.5}
