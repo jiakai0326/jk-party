@@ -16,11 +16,11 @@ begin;
 create table public.ch_people (
   id uuid primary key,                                        -- 登入的人的号码。特地不连去 auth.users：删登入户口不会被挡，也不会弄掉朋友的记录
   name text not null check (char_length(name) between 1 and 12),
-  ch text check (char_length(ch) <= 16),                      -- 他的人物，朋友的画面才画得出来
-  cv int check (cv between 0 and 99),                         -- 人物的第几种颜色，空 = 自动
+  ch text not null default '' check (ch ~ '^[^<>"''&\\]{0,24}$'), -- 他的人物，朋友的画面才画得出来（跟 pp_people 一样的规矩）
+  cv int check (cv between 0 and 40),                         -- 人物的第几种颜色，空 = 自动
   at timestamptz not null default now()
 );
--- 合并：社交那边的 profile 表（docs/social_sql_draft.sql）好了，就不要 ch_people：把下面的 public.ch_people 换成那张表（要有 id, name, ch, cv），ch_name 换成那边改名字的函数。
+-- 合并：社交那边的 profile 表（docs/social_sql_draft.sql）好了，就不要 ch_people：删掉上面这张，其他的 ch_people 全部换成 pp_people（栏位一样）。soc_auth 的 test/t_social_sql.js 会照这样跑一次。
 create table public.ch_challenges (
   id bigint generated always as identity primary key,
   code text not null unique,
@@ -204,7 +204,7 @@ begin
   if u is null then raise exception '要先登入'; end if;
   if nm = '' then raise exception '先写你的名字'; end if;
   if exists (select 1 from public.ch_members a join public.ch_members b on b.ch = a.ch and b.uid <> a.uid join public.ch_people x on x.id = b.uid where a.uid = u and x.name = nm) then raise exception '一起挑战的朋友已经用这个名字'; end if;
-  insert into public.ch_people (id, name, ch, cv) values (u, nm, nullif(left(p_ch, 16), ''), case when p_cv between 0 and 99 then p_cv end) on conflict (id) do update set name = excluded.name, ch = coalesce(excluded.ch, public.ch_people.ch), cv = case when excluded.ch is null then public.ch_people.cv else excluded.cv end;
+  insert into public.ch_people (id, name, ch, cv) values (u, nm, case when p_ch ~ '^[^<>"''&\\]{0,24}$' then p_ch else '' end, case when p_cv between 0 and 40 then p_cv end) on conflict (id) do update set name = excluded.name, ch = case when excluded.ch = '' then public.ch_people.ch else excluded.ch end, cv = case when excluded.ch = '' then public.ch_people.cv else excluded.cv end;
   return nm;
 end $$;
 

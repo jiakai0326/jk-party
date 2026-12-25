@@ -9,7 +9,7 @@
     return `<section class="gl ch-card"><div class="ch-hd"><h2>大家的曲线</h2><small>${chLead(c)}</small></div><div class="ch-cv" id="chCv">${chCvIn(c)}</div></section>`;
   }
   function chCvIn(c) {
-    const T = chLast(c), W = 330, H = 172, L = 10, R = 316, top = 14, bot = 144, P = c.people, d = Math.max(1, Math.min(chCv.d, T)); if (!T) return '<p class="ch-mu">开始后，这里会有每个人的线。</p>';
+    const T = chLast(c), W = 330, H = 172, L = 10, R = 306, top = 14, bot = 144, P = c.people, d = Math.max(1, Math.min(chCv.d, T)); if (!T) return '<p class="ch-mu">开始后，这里会有每个人的线。</p>';
     const S2 = P.map(p => { let s = 0; return [0, ...p.vals.slice(0, T).map(v => (s += v || 0))]; }), mx = Math.max(c.target * T, ...S2.map(s => s[T])) * 1.04, X = k => L + (R - L) * k / T, Y = v => bot - (bot - top) * v / mx, n1 = v => v.toFixed(1);
     const who = chCv.who, ord = P.map((p, i) => i).sort((a, b) => (a === who) - (b === who) || (b === c.me) - (a === c.me)); // 自己的粗线垫底，别人的细线叠上去，一样多的时候两条都看得到
     const line = i => { const on = who < 0 || who === i, m = i === c.me; return `<g style="stroke:${chCol(c, i)};fill:${chCol(c, i)}" opacity="${on ? 1 : 0.16}"><path d="M${S2[i].map((v, k) => n1(X(k)) + ' ' + n1(Y(v))).join('L')}" fill="none" stroke-width="${m ? 5 : 2.6}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${n1(X(d))}" cy="${n1(Y(S2[i][d]))}" r="${m ? 6 : 4.5}" class="pt"/></g>`; };
@@ -18,7 +18,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="到第 ${d} 天一共：${P.map((p, i) => esc(p.name) + ' ' + chAmt(c.kind, S2[i][d]) + u).join('，')}">
         <path d="M${L} ${top}H${R}M${L} ${(top + bot) / 2}H${R}M${L} ${bot}H${R}" class="gr"/><path d="M${n1(X(0))} ${n1(Y(0))}L${n1(X(T))} ${n1(Y(c.target * T))}" class="tg"/>
         <path d="M${n1(X(d))} ${top - 6}V${bot}" class="cu"/>${ord.map(line).join('')}
-        ${ticks.map(k => `<text x="${n1(k === T ? R + 6 : X(k))}" y="${bot + 20}" text-anchor="${k === T ? 'end' : 'middle'}" class="${k === d ? 'on' : ''}">${lab(k)}</text>`).join('')}</svg>
+        ${ticks.map(k => `<text x="${n1(X(k))}" y="${bot + 20}" text-anchor="middle" class="${k === d ? 'on' : ''}">${lab(k)}</text>`).join('')}</svg>
       <div class="ch-lgh"><b>${d === c.day && c.day <= c.days ? '到今天' : `到第 ${d} 天`}一共（${u}）</b><span><i></i>目标 ${chAmt(c.kind, c.target * d)}</span></div>
       <div class="ch-lg">${P.map((p, i) => `<button data-chw="${i}" class="${who === i ? 'on' : ''} ${who >= 0 && who !== i ? 'dim' : ''}" aria-pressed="${who === i}"><i style="background:${chCol(c, i)}"></i><span>${i === c.me ? '你' : esc(p.name)}</span><b>${chAmt(c.kind, S2[i][d])}</b></button>`).join('')}</div>`;
   }
@@ -26,6 +26,6 @@
     const box = $('#chCv'); if (!box || !chLast(c)) return; const T = chLast(c), re = () => { box.innerHTML = chCvIn(c); };
     box.onclick = e => {
       const w = e.target.closest('[data-chw]'); if (w) { sfx.tap(); chCv.who = chCv.who === +w.dataset.chw ? -1 : +w.dataset.chw; return re(); }
-      const s = e.target.closest('svg'); if (!s) return; const r = s.getBoundingClientRect(), k = Math.round(((e.clientX - r.left) / r.width * 330 - 10) / 306 * T); chCv.d = Math.max(1, Math.min(T, k)); sfx.tap(); re();
+      const s = e.target.closest('svg'); if (!s) return; const r = s.getBoundingClientRect(), k = Math.round(((e.clientX - r.left) / r.width * 330 - 10) / 296 * T); chCv.d = Math.max(1, Math.min(T, k)); sfx.tap(); re();
     };
   }
