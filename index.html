@@ -2192,7 +2192,7 @@ html.kb .gl-nav{display:none}
 .sh-nm label{display:block;margin:0 0 8px;font:800 16px/1.3 var(--fb);color:var(--g-ink);letter-spacing:0}
 .sh-off b,.sh-nw>b{display:block;font:800 18px/1.3 var(--fb)}.sh-off p,.sh-nw p{margin:3px 0 12px}.sh-off .gl-btn+.gl-btn{margin-top:10px}
 .sh-ch{display:block;width:100%;text-align:left;border:0;padding:14px 16px}
-.sh-ch b{display:block;font:800 17px/1.3 var(--fb)}.sh-ch span{font-size:14px;color:var(--g-mu)}.sh-ch .bar{display:block;height:12px;border-radius:9px;margin-top:12px;background:var(--g-ln);overflow:hidden}.sh-ch .bar u{display:block;height:100%;border-radius:9px;background:var(--g-ye)}
+.sh-ch b{display:block;font:800 17px/1.3 var(--fb)}.sh-ch span{font-size:14px;color:var(--g-mu)}.sh-ch .bar{display:block;height:12px;min-height:0;padding:0;border-radius:9px;margin-top:12px;background:var(--g-ln);overflow:hidden}.sh-ch .bar u{display:block;height:100%;border-radius:9px;background:var(--g-ye)}
 .sh-ch.soon{display:flex;gap:12px;align-items:center}.sh-ch .ic{flex:none;width:48px;height:48px;border-radius:15px;background:var(--g-ye);display:flex;align-items:center;justify-content:center}.sh-ch .ic svg{width:28px;height:28px;fill:var(--g-yi)}
 
 /* 朋友的链接 */
@@ -2305,6 +2305,33 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 .cl-li{display:flex;align-items:center;gap:10px;min-height:56px}.cl-li+.cl-li{border-top:1px solid var(--g-ln)}.cl-li span{flex:1;min-width:0}.cl-li b{display:block;font:700 16px/1.3 var(--fb);color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-li small{display:block;font:500 14px/1.35 var(--fb);color:var(--g-mu)}
 .cl-li button{flex:none;min-width:92px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--g-pr);color:var(--g-on);font:700 15px/1 var(--fb)}.cl-li button:disabled{background:var(--g-ln);color:var(--g-mu)}
 #ov .hint.cl-tip{margin-top:10px}
+/* 📈 大家的数据（data.js）。颜色只用 --g-*，白天晚上一起换；全部不会动 */
+.dp-sum{display:flex;align-items:center;gap:18px;padding:14px 18px;margin-top:12px}.dp-sum.wait{height:128px;opacity:.5}
+.dp-ring{position:relative;flex:none;width:100px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dp-ring svg{position:absolute;inset:0;width:100%;height:100%}.dp-ring circle{fill:none;stroke:var(--g-ln);stroke-width:11}.dp-ring .v{stroke:var(--g-pr);stroke-linecap:round}
+.dp-ring b{font:900 25px/1 var(--fb);color:var(--g-ink)}.dp-ring small{font:700 13px/1.2 var(--fb);color:var(--g-mu);margin-top:3px}
+.dp-big{min-width:0}.dp-big b{display:block;font:900 42px/1.05 var(--fb);color:var(--g-ink);letter-spacing:-.02em}.dp-big i{font:800 18px var(--fb);margin-left:5px;letter-spacing:0}
+.dp-big span{display:block;font:600 15px/1.45 var(--fb);color:var(--g-mu)}.dp-big .no{color:var(--g-pr);font-weight:800}
+body.glass[data-night] .dp-big .no,body.glass[data-night] .dp-t i{color:#a9c0ff}
+.dp-g3{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;margin-top:10px}
+.dp-g3 .sh-gc{height:132px;border-radius:18px;contain-intrinsic-size:auto 132px}.dp-g3 .sh-cov{border-radius:18px}.dp-g3 .sh-gc .sh-cov i{font-size:44px}.dp-g3 .tx{padding:26px 10px 9px}.dp-g3 .sh-gc .tx b{font-size:15px}.dp-g3 .sh-gc .tx small{font-size:13px;white-space:nowrap}.dp-g3.n1 .sh-gc .tx b{font-size:20px}
+.dp-tag{position:absolute;z-index:1;left:7px;top:7px;padding:5px 9px;border-radius:99px;font:800 12.5px/1 var(--fb);text-decoration:none;white-space:nowrap;background:var(--g-solid);color:var(--g-ink)}
+.dp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dp-2.n1{grid-template-columns:1fr}
+.dp-t{display:block;width:100%;min-width:0;padding:12px 15px;border:0;text-align:left}.dp-t small,.dp-t span{display:block;font:600 14px/1.4 var(--fb);color:var(--g-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-t b{display:block;font:900 30px/1.2 var(--fb);color:var(--g-ink)}.dp-t i{font:800 15px var(--fb);margin-left:7px;color:var(--g-pr)}
+.dp-bars{padding:6px 16px 10px}.dp-bars button{display:block;width:100%;min-height:50px;padding:7px 0;border:0;background:none;text-align:left}
+.dp-bars span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.dp-bars b{font:700 16px/1.35 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-bars em{flex:none;font:600 14px var(--fb);color:var(--g-mu)}
+.dp-bars i{display:flex;height:11px;margin-top:5px;border-radius:0 4px 4px 0;overflow:hidden;background:var(--sh-off)}.dp-bars u{background:var(--g-pr);box-shadow:2px 0 0 var(--g-solid)}
+.dp-key{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:3px;background:var(--g-pr);vertical-align:-1px}
+.dp-hint{margin-top:12px}.dp-tog{text-align:center;margin:10px 0 0;font:600 16px var(--fb);color:var(--g-ink)}
+.dp-wk{margin-top:10px;padding:14px 16px 10px}.dp-wk .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dp-wk .hd b{font:900 20px/1.3 var(--fb)}.dp-wk .hd span{font:600 14px var(--fb);color:var(--g-mu)}.dp-wk p{margin:8px 0 0;font:600 15px var(--fb)}
+.dp-wk .bs{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;height:100px;margin-top:6px}.dp-wk .bs div{display:flex;flex-direction:column;align-items:center}.dp-wk .bs i{width:20px;border-radius:4px 4px 0 0;background:var(--g-pr)}.dp-wk .bs em{font:700 14px/1.4 var(--fb)}.dp-wk .bs small{font:600 13px/1.6 var(--fb);color:var(--g-mu)}.dp-wk .t small{color:var(--g-ink);font-weight:800}
+button.sh-rk{width:100%;min-height:56px;border:0;background:none;text-align:left}button.sh-rk+button.sh-rk{border-top:1px solid var(--g-ln)}.sh-rk span:not(.sh-av){flex:1;min-width:0}
+.dp-td .sh-rk b{display:block;line-height:1.3}.dp-td small{display:block;font:500 14px/1.4 var(--fb);color:var(--g-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-td .sh-rk em{width:auto;flex:none;font:600 13.5px var(--fb)}.dp-td .sh-rk .ok{font:900 20px var(--fb);color:var(--g-ok)}
+/* 个人卡 */
+.dp-hd{display:flex;align-items:center;gap:14px;padding-right:40px}.dp-hd canvas{flex:none;width:104px;height:108px}.dp-hd .sh-av{width:64px!important;height:64px!important;font-size:28px;margin:6px 0!important}.dp-hd div{min-width:0}.dp-hd h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-gd .dp-sum{margin-top:8px}.sh-gd .dp-g3 .sh-gc{height:104px}.sh-ft .cen{margin:8px 0 0}.sh-ft>.gl-mu:first-child{margin:0 0 8px}.dp-pf .sh-two{margin:0}.dp-pf .sh-two .gl-btn{margin:0;flex:1}
+@media (orientation:landscape) and (max-height:600px){.dp-hd canvas{width:84px;height:84px}.dp-g3 .sh-gc{height:112px}.dp-pf .sh-ft{display:flex;flex-wrap:wrap;gap:0 10px;padding-top:8px;padding-bottom:8px}.dp-pf .sh-ft>.gl-btn,.dp-pf .sh-two{flex:1;margin:0}.dp-pf .sh-ft .gl-btn{min-height:46px}.dp-pf .sh-ft .gl-mu{flex-basis:100%;margin:4px 0 0}}
 /* ✅ 超级管理那一页（adminpage.js）：自己一层，盖住大厅 / 房间；准备、叫你的小卡（60 以上）还是在它上面 */
 #asPg{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;background:var(--g-solid);color:var(--g-ink);font-family:var(--fb);-webkit-tap-highlight-color:transparent}
 #asPg button{border:0;cursor:pointer;color:var(--g-ink);font-family:var(--fb);touch-action:manipulation}
@@ -2922,9 +2949,9 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
   const recorded = new Set();
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
   function statRec(V) {
-    const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+    dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(() => {}, () => {});
+    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
   }
   // 📊 每个人的数据表
   async function statsPage() {
@@ -2939,7 +2966,7 @@ if (typeof module !== 'undefined') module.exports = { BL, AV };
     const played = {}; rows.forEach(r => (played[r.game] = (played[r.game] || 0) + r.plays));
     const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
-    const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
+    const best = p => { const g = dpBest(p.g); return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
       <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
@@ -29931,7 +29958,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     setTimeout(() => {
       const now = gouG(), g = now && now.seed === seed ? now : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
       const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
-      try { sb.rpc('party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }).then(() => {}, () => {}); } catch {}
+      try { sb.rpc('party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }).then(dpHookOld, () => {}); } catch {}
     }, 2000);
   }
 
@@ -30610,7 +30637,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       : `${nmBox}${last && last !== HALL && !String(last).startsWith('OF') ? `<button class="gl sh-row1" id="resume"><span>回到刚才的房间 <b>${esc(last)}</b></span>${shSvg('go')}</button>` : ''}
         <div id="shRooms">${shRoomsH(R)}</div>
         <div class="sh-two"><button class="gl-btn soft" id="host">开自己的房间</button><button class="gl-btn soft" id="shCode">输入房间码</button></div>
-        ${shH('今天的挑战')}<div id="shTd" style="display:contents">${shToday()}</div>`}</div>`;
+        ${shH('今天的挑战')}<div id="shTd" style="display:contents">${shToday()}</div><div id="dpTd" style="display:contents"></div>`}</div>`;
   }
   function shRoomsH(R) { const all = R.some(r => r.code === HALL) ? R : [...R, { code: HALL, us: [], n: 0 }], cut = shMore ? all : all.slice(0, 3); if (!cut.some(r => r.code === HALL)) cut[2] = all.find(r => r.code === HALL); return shH('正在开的房间', all.length > 3 ? `<button id="shAllR">${shMore ? '收起来' : `全部 ${all.length} 间`}</button>` : '') + cut.map(shRoomCard).join(''); }
   function shToday() {
@@ -30619,19 +30646,12 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
     return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }
-  function shPcSt(s, id) { // 小卡上的成绩：只放朋友排行里真的有的
-    if (!s || s.bad) return '<p class="gl-mu cen">成绩现在载不到，等一下再看</p>'; const i = s.list.findIndex(p => String(p.id) === id), p = s.list[i]; if (!p) return '<p class="gl-mu cen">还没有成绩，他玩完一局就会出现在这里</p>';
-    const top = (p.g || []).filter(r => r.wins > 0 && GAMES[r.game]).sort((a, b) => b.wins - a.wins || b.plays - a.plays)[0];
-    return `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div><p class="gl-mu cen">${top ? `最会玩：${esc(GAMES[top.game].name)}（赢 ${top.wins} 场）` : '还没拿过第一'}</p>`;
-  }
-  function shPerson(id) { // 点一个人
-    const u = shPeople().find(x => String(x.id) === id); if (!u) return; const can = !!u.room, g = GAMES[u.game], d = u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
-    const why = u.nc ? '他关了「可以被叫」，把房间的链接发给他就可以' : `${code && code !== HALL ? '' : '会先开一个房间。'}他的手机会弹一张小卡。他的 app 要开着才收得到，没开着就发链接给他`;
-    shSheet(`<div class="sh-pc"><canvas id="shPcv"></canvas><h3>${esc(u.name || '朋友')}</h3><p class="sh-pd">${d}</p></div><div id="pcSt" class="sh-pst"><p class="gl-mu cen">正在看他的成绩…</p></div>
-      <div class="sh-two sh-pb"><button class="gl-btn" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他不要被叫' : '叫他来'}</button>${can ? '<button class="gl-btn soft" id="pcGo">进他的房间</button>' : '<button class="gl-btn soft" id="pcNo" disabled>进他的房间</button>'}</div>
-      <p class="gl-mu cen" id="pcNote">${can ? '' : u.at === 'room' || u.at === 'game' ? '他在私人房间，要他给你房间码才进得去。' : '他还没开房间。'}${why}</p>`, 'pc');
-    shStats().then(st => { const e = $('#pcSt'); if (e && e.isConnected) e.innerHTML = shPcSt(st, id); }).catch(() => {}); // 跟「我」页同一份（30 秒内不再问服务器）
-    try { shPaint({ cv: $('#shPcv'), who: shWho(u) }, 'wave', 0.3); } catch {}
+  function shPerson(id) { // 点一个人：在线的（大厅、名单）或不在线的（排行、朋友今天）。成绩那一块在 data.js
+    const on = shPeople().find(x => String(x.id) === id), q = on ? null : dpList().find(p => p.id === id), u = on || (q && { id, name: q.name }); if (!u) return;
+    const can = !!u.room, g = GAMES[u.game], who = on || dpFaceU(id, u.name), d = !on ? `现在不在线${dpAgo(q.last) ? `，${dpAgo(q.last)}玩过` : ''}` : u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
+    shSheet(`<div class="sh-gd"><div class="dp-hd">${who ? '<canvas id="shPcv"></canvas>' : shLet(u.name)}<div><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div></div><div id="dpPc" data-id="${esc(id)}"></div></div><div class="sh-ft">${!on ? '<button class="gl-btn" id="pcInv">发链接叫他来</button>' : `<div class="sh-two"><button class="gl-btn" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他不要被叫' : '叫他来'}</button><button class="gl-btn soft" id="${can ? 'pcGo"' : 'pcNo" disabled'}>进他的房间</button></div><p class="gl-mu cen" id="pcNote">${u.nc ? '他关了「可以被叫」，把房间的链接发给他就可以' : `${!can && (u.at === 'room' || u.at === 'game') ? '他在私人房间，要房间码才进得去。' : ''}${code && code !== HALL ? '' : '会先开一个房间。'}他的 app 要开着才收得到，没开着就发链接给他`}</p>`}</div>`, 'gd dp-pf');
+    if (who) try { shPaint({ cv: $('#shPcv'), who: shWho(who) }, 'wave', 0.3); } catch {}
+    dpCard(id); const iv = $('#pcInv'); if (iv) return void (iv.onclick = () => { sfx.tap(); shInvite(); });
     const go = $('#pcGo'); if (go) go.onclick = () => shNeed(() => { shShut(); joinRoom(u.room); });
     $('#pcCall').onclick = () => shNeed(() => { shShut(); openRoom('', () => { const O = shOnl(); let why = '叫不到他'; if (O.call) { try { why = O.call(u.id); } catch {} } if (!why) return void fx.toast(`叫了 ${u.name}，等他按「进去」`); fx.toast(why + '。发链接给他也可以', 4200); ui.iv = true; render('ov'); }); });
   }
@@ -30678,25 +30698,11 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const shChalP = () => { const C = shChal(); return C && C.mount ? '<div id="chalBox" class="sh-body sh-pg"></div>' : `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">挑战</h1></header><div class="sh-soon"><div><h2>快来了</h2><p>和朋友一起运动，互相看到今天谁做完。做好了就会开在这里。</p></div><canvas id="soonCv"></canvas></div><button class="gl-btn soft sh-wide" data-go="games">先去玩游戏</button></div>`; };
 
   // ── 我 ──
-  let shSt = null, shStAt = 0;
-  async function shStats() { // 真的战绩：每个人的数据表 + 户口的纪录
-    if (!sb) return null; if (shSt && Date.now() - shStAt < 30000 && shSt.id === me.id) return shSt;
-    const [a, b] = await Promise.all([Promise.resolve(sb.rpc('party_stat_board', { p_game: null })).catch(() => ({})), acct ? Promise.resolve(sb.rpc('jk_mine', { p_token: acct.token })).catch(() => ({})) : {}]);
-    if (!a || a.error || !Array.isArray(a.data)) return { id: me.id, bad: true, list: [], mine: (b && b.data) || null };
-    const P = {}; a.data.forEach(r => { const p = P[r.pid] || (P[r.pid] = { id: r.pid, name: r.name, plays: 0, wins: 0, pts: 0, at: '', g: [] }); p.g.push(r); p.plays += r.plays; p.wins += r.wins; p.pts += r.pts; if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
-    shStAt = Date.now(); return (shSt = { id: me.id, list: Object.values(P).filter(p => p.plays > 0).sort((x, y) => y.pts - x.pts || y.wins - x.wins || y.plays - x.plays), mine: (b && b.data) || null });
-  }
-  function shStatH(s) {
-    if (!s) return ['', '']; const i = s.list.findIndex(p => p.id === me.id), p = s.list[i], on = new Map(shPeople().map(u => [u.id, u])), rec = s.mine ? BOARD.filter(([k]) => s.mine[k] != null) : [];
-    const face = q => (q.id === me.id ? shAv(shMe()) : on.has(q.id) ? shAv(on.get(q.id)) : shLet(q.name)), row = (q, n) => `<div class="sh-rk ${q.id === me.id ? 'me' : ''}"><em>${n + 1}</em>${face(q)}<b>${q.id === me.id ? '你' : esc(q.name || '朋友')}</b><strong>${q.pts} 分</strong></div>`;
-    return [p ? `<div class="sh-st"><div><b>第 ${i + 1}</b>朋友排行</div><div><b>${p.plays}</b>玩了几局</div><div><b>${p.wins}</b>赢了几场</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`, `${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: s.mine[k] })}</b></div>`).join('')}</div>` : ''}
-      ${s.list.length ? shH('朋友排行', '<button id="shAllS">全部</button>') + `<div class="gl sh-rks">${s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '')}</div><p class="gl-mu cen sh-rkn">每玩完一局自动记分，分多的排前面</p>` : ''}`];
-  }
   const shRow = (id, t, s = '', r = shSvg('go')) => `<button class="sh-sr" id="${id}"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${r}</button>`;
   function shMeP() {
     const A = shAuth(), au = A && A.on ? A : null, u = au ? au.user() : acct;
     return `<section class="sh-hero mid">${shScene}<header class="sh-top"><span></span><button class="gl-btn sm soft" id="shSkin">换样子</button></header><div class="sh-stage"><button class="sh-p meP" id="chBig" aria-label="换人物"><canvas></canvas></button></div></section>
-      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p><div id="shStT"></div>${OFF ? '' : '<div id="asTop"></div>'}<div id="shStat"></div>
+      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p>${OFF ? '' : '<div id="asTop"></div>'}<div id="shStT"></div><div id="shStat"></div>
       ${OFF ? '' : `<h2 class="sh-gt">朋友</h2><div class="gl sh-set"><button class="sh-sw" id="shCallOn" role="switch" aria-checked="${!shGet(() => ONLINE.callOff(), false)}"><span><b>朋友可以叫我</b><small>朋友按「叫他来」，你这里会弹一张小卡。关掉就不会弹</small></span><i></i></button></div>`}
       <h2 class="sh-gt">声音和麦克风</h2><div class="gl sh-set"><button class="sh-sw" id="shSnd" role="switch" aria-checked="${!sfx.muted}"><span><b>音效</b></span><i></i></button>${shRow('shFix', '没有声音？点这里修', '会放一段声音给你听')}<div class="sh-sr"><span><b>麦克风</b><small>进房间后按上面的 🎤 就可以讲话</small></span></div></div><h2 class="sh-gt">画面</h2><div class="gl sh-set">${NT.row()}</div>
       ${OFF ? '' : `<h2 class="sh-gt">账号</h2><div class="gl sh-set">${u ? (au ? shRow('shRen', '改名字', '朋友看到的名字') + (au.hasOld() ? '' : shRow('shOld', '接旧成绩', '以前用名字和密码登入过的人')) : '') + shRow('logout', '登出', au ? esc(u.email || '') : `现在是 ${esc(u.name || '')}`) : au ? shRow('shLogin', '登入', '登入一次就好，成绩会跟着你') : `<details class="sh-ac" ${window.__jkTest || shErr ? 'open' : ''}><summary class="sh-sr"><span><b>登入户口</b><small>登入一次就好，成绩会跟着你</small></span>${shSvg('go')}</summary><div class="in"><input id="aname" class="sh-in" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username"><input id="apw" class="sh-in" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password"><div class="sh-two"><button class="gl-btn" id="login">登入</button><button class="gl-btn soft" id="register">注册</button></div></div></details>`}${shRow('boardBtn', '各个游戏的最高纪录')}</div>`}
@@ -30732,14 +30738,14 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); shT = 'hall'; home(); });
     on('join', () => { const v = room || (($('#code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) return home('房间码是 4 个英文字母'); shNeed(() => joinRoom(v)); }); { const i = $('#code'); if (i) i.onkeydown = e => { if (e.key === 'Enter') $('#join').click(); }; }
     on('resume', () => shNeed(() => joinRoom(last)));
-    if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); }
+    if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); dpHall(); }
     if (room) shLinkWho(room);
     if (shT === 'games' || shT === 'new') shBindGames(app);
     on('shFindB', () => { const f = $('#shFind'); shFind = f.hidden; f.hidden = !shFind; if (shFind) f.focus(); else if (shQ) { shQ = f.value = ''; shPaintGames(); } }); { const f = $('#shFind'); let t = 0; if (f) f.oninput = () => { clearTimeout(t); t = setTimeout(() => { shQ = f.value; shPaintGames(); }, 120); }; }
     on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', !shOpenOK()); sfx.tap(); });
     { const b = $('#chalBox'), s = $('#soonCv'); if (b) { try { shChal().mount(b); } catch (e) { console.error(e); b.innerHTML = '<p class="err">挑战载不到，等一下再试。</p>'; } } if (s) shFig('soon', s, chxVar(me.ch, me.cv), 1); }
     if (!room && shT === 'me') {
-      const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; [$('#shStT').innerHTML, e.innerHTML] = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});
+      dpMe();
       const i = $('#nm'); if (i) i.onchange = () => { const n = i.value.trim(); if (!n) { i.value = me.name; return; } me.name = n; store.set('pg.name', n); shGet(() => olSync(1)); fx.toast('名字改好了'); };
       on('shCallOn', () => { const v = !ONLINE.callOff(); ONLINE.callOff(v); $('#shCallOn').setAttribute('aria-checked', !v); sfx.tap(); fx.toast(v ? '关了，朋友叫不到你' : '开了，朋友可以叫你'); }); on('shSnd', () => { sfx.toggle(); $('#shSnd').setAttribute('aria-checked', !sfx.muted); }); on('shFix', sndFix);
       on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) asOpen(); }); asMe(); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
@@ -30756,6 +30762,115 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }, 500); }
   function shTdUp() { const e = $('#shTd'); if (!e || !shAlive() || shT !== 'hall') return; const h = shToday(); if (e._h === h) return; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } // 今天的挑战变了：只换那一格
   setTimeout(() => { try { shOnl().on(shUp); } catch {} try { const C = shChal(); if (C && C.on) C.on(shTdUp); } catch {} }, 0);
+
+  // ═════════ 📈 大家的数据：「我」页、点朋友的个人卡、大厅「朋友今天」（2026-12-25）═════════
+  // 数字全部来自服务器已经存的：party_stats（每个人每个游戏几局、赢几局、上次几时）、party_matches（勾勾乐评分）、挑战（chal.js 问好的）。没有的就不显示，不可以编。
+  // 一次读完放在手机（pg.dp），「我」页和个人卡 5 分钟、大厅 10 分钟内不再问服务器；自己玩完一局直接加在手机这一份，也不用重读。
+  // DP_ON.life = 还没存的那几样（每天几局、连续几天有来、跟谁一起、一局几分钟）。要先跑 docs/data_sql_draft.sql 才可以开；关着 = 不送、不问、不显示。
+  const DP_ON = { life: false }; if (window.__dpOn) Object.assign(DP_ON, window.__dpOn);
+  const DP_ME = 3e5, DP_HALL = 6e5, DP_BAD = 6e4, dp = { v: null, p: null, bad: 0, badH: 0, gid: null, t0: 0 };
+  const dpHas = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(GAMES, k), dpLife = () => DP_ON.life && !!AUTH.user();
+  // v = { at 几时读的, hat 评分几时读的, who 谁读的, rows: [[pid, 名字, 游戏, 局, 赢, 前三, 分, 上次]], hook: [[pid, 场, 评分, 最高]], mine 旧户口的纪录, life, keys 已经加过的局 }
+  function dpV() { if (!dp.v) { const v = store.get('pg.dp', null); dp.v = v && Array.isArray(v.rows) && Array.isArray(v.hook) ? v : { at: 0, hat: 0, who: '', rows: [], hook: [], mine: null, life: null, keys: [] }; } return dp.v; }
+  const dpKeep = () => store.set('pg.dp', dp.v), dpNew = (at, ttl) => at > 0 && at <= Date.now() && Date.now() - at < ttl;
+  const dpRow = r => [String(r.pid), String(r.name || ''), String(r.game), +r.plays || 0, +r.wins || 0, +r.top3 || 0, +r.pts || 0, r.last_at || ''];
+  function dpLoad(ttl) { // 不够新才问；同时叫几次只问一次；问不到就用旧的，一分钟后才再试
+    const v = dpV(), own = v.who === me.id, t = Date.now(), a = t - dp.bad > DP_BAD && (!own || !dpNew(v.at, ttl)), b = t - dp.badH > DP_BAD && (!own || !dpNew(v.hat, ttl)); if (dp.p) return dp.p; if (OFF || !sb || !(a || b)) return Promise.resolve(v);
+    const who = me.id, ask = (on, q) => (on ? Promise.resolve().then(q).catch(() => null) : null), ok = r => r && !r.error;
+    dp.p = Promise.all([ask(a, () => sb.rpc('party_stat_board', { p_game: null })), ask(b, () => sb.rpc('party_match_board', { p_game: 'hook' })), ask(a && acct, () => sb.rpc('jk_mine', { p_token: acct.token })), ask(a && dpLife(), () => auClient().rpc('pp_life'))]).then(([s, h, m, l]) => {
+      dp.p = null; if (who !== me.id) return dpV(); if (!own) { v.mine = v.life = null; v.at = v.hat = 0; } v.who = who;
+      if (a) { if (ok(s) && Array.isArray(s.data)) { v.rows = s.data.map(dpRow); v.at = Date.now(); } else dp.bad = Date.now(); if (ok(m)) v.mine = m.data || null; if (ok(l)) v.life = l.data || null; }
+      if (b) { if (ok(h) && Array.isArray(h.data)) { v.hook = h.data.map(r => [String(r.pid), +r.n || 0, +r.rating || 0, +r.best || 0]); v.hat = Date.now(); } else dp.badH = Date.now(); }
+      dpKeep(); return v;
+    });
+    return dp.p;
+  }
+  function dpMine(k, game, rank) { // 自己刚玩完、服务器收到了：手机这一份也加上去（重开网页会再送一次，服务器不重复算，这里也不可以）
+    const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12);
+    let r = v.rows.find(x => x[0] === me.id && x[2] === game); if (!r) v.rows.push((r = [me.id, me.name || '', game, 0, 0, 0, 0, ''])); r[3]++; if (rank === 1) r[4]++; if (rank >= 1 && rank <= 3) { r[5]++; r[6] += 4 - rank; } r[7] = new Date().toISOString(); dpKeep();
+  }
+  const dpHookOld = () => { const v = dpV(); v.hat = 0; }; // 自己刚打完一场勾勾乐：下次打开才重读评分
+
+  // ── 算 ──
+  function dpList() { // 每个人加起来，分数高的在前面
+    const P = new Map(); for (const [id, name, k, plays, wins, , pts, last] of dpV().rows) { let p = P.get(id); if (!p) P.set(id, (p = { id, name, plays: 0, wins: 0, pts: 0, last: '', g: [] })); p.plays += plays; p.wins += wins; p.pts += pts; if (last >= p.last) { p.last = last; p.name = name || p.name; } if (dpHas(k) && plays > 0) p.g.push({ k, plays, wins, last }); }
+    const L = [...P.values()].filter(p => p.plays > 0).sort((x, y) => y.pts - x.pts || y.wins - x.wins || y.plays - x.plays); L.forEach((p, i) => { p.no = i + 1; p.g.sort((a, b) => b.plays - a.plays || b.wins - a.wins); }); return L;
+  }
+  const dpBest = g => g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / (b.plays + 2) - a.wins / (a.plays + 2) || b.plays - a.plays)[0] || null; // 最厉害：赢的比例，玩得太少的打折（2 局全赢不会赢过 20 局赢 16 局）
+  function dpHook(id) { const H = dpV().hook, r = H.find(x => x[0] === id); if (!r || !r[1]) return null; const need = Math.max(0, 3 - r[1]); return { n: r[1], rate: r[2], best: r[3], need, no: need ? 0 : H.filter(x => x[1] >= 3).findIndex(x => x[0] === id) + 1 }; } // 跟评分页一样：3 场才有名次
+  function dpChal(name) { // 现在这个挑战（挑战页问好的那一份，不另外问）。name = 朋友；不写 = 自己
+    const v = chTd.v, u = chAvail() && chAu().user(); if (!v || !u || v.u !== u.id || v.on !== chToday()) return null; const p = v.x.ppl.find(q => (name == null ? q.me : !q.me && q.name === name)); return p ? { st: p.st || 0, ok: p.done >= v.x.goal } : null;
+  }
+  const dpDay = t => new Date(Date.parse(t) + 8 * 36e5).toISOString().slice(0, 10); // 马来西亚的哪一天
+  function dpAgo(t) { const d = Date.now() - Date.parse(t), m = Math.floor(d / 6e4); if (!isFinite(d)) return ''; if (m < 2) return '刚刚'; if (m < 60) return m + ' 分钟前'; if (dpDay(t) === chToday()) return Math.floor(m / 60) + ' 小时前'; const n = Math.round((Date.parse(chToday()) - Date.parse(dpDay(t))) / 864e5); return n < 2 ? '昨天' : n < 60 ? n + ' 天前' : ''; }
+  function dpToday() { // 朋友今天：谁做完挑战、谁玩了什么。赢了没有：全部局都赢 = 最后那局一定赢，才写「赢了」；其他只写「玩了」
+    const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(p => p.done >= chTd.v.x.goal).map(p => p.name) : []); // 做完挑战的人只写一行
+    for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); if (!did.has(p.name)) out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
+    out.sort((a, b) => (a.t < b.t ? 1 : -1)); const done = c ? chTd.v.x.ppl.filter(p => !p.me && p.done >= chTd.v.x.goal).map(p => ({ id: byN.get(p.name) || '', name: p.name, u: p, s: '做完今天的挑战' })) : [];
+    if (dpLife() && Array.isArray((dpV().life || {}).today)) for (const w of dpV().life.today) { const o = out.find(x => x.id === w.pid); if (o && dpHas(w.game)) o.s = '赢了' + GAMES[w.game].name; } // 开了才有：今天赢过的
+    return { n: seen.size, L: [...done.slice(0, 2), ...out].slice(0, 3) };
+  }
+
+  // ── 画（全部是不会动的 HTML / SVG）──
+  const dpN = v => (v > 9999 ? (v / 1e4).toFixed(1) + '万' : String(v)), dpPct = r => Math.round((100 * r.wins) / r.plays);
+  function dpFaceU(id, name) { const o = shPeople().find(u => u.id === id); if (o) return o; const L = dpV().life || {}, f = [...(L.mates || []), ...(L.today || [])].find(x => x.pid === id && x.ch) || (dpChal() && chTd.v.x.ppl.find(p => p.name === name && p.ch)); return f ? { id, ch: f.ch, cv: f.cv } : null; } // 知道他的人物才画，不知道就写第一个字
+  const dpFace = (id, name) => { const u = id === me.id ? shMe() : dpFaceU(id, name); return u ? shAv(u) : shLet(name); };
+  function dpSum(p, rank) { // 大结论：赢几成 + 几局
+    const c = 2 * Math.PI * 42, q = p.wins / p.plays, few = p.plays < 5;
+    return `<div class="gl dp-sum"><div class="dp-ring" role="img" aria-label="${p.plays} 局赢 ${p.wins} 局"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${p.wins ? `<circle class="v" cx="50" cy="50" r="42" stroke-dasharray="${(c * q).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}</svg><b>${few ? `${p.wins}/${p.plays}` : dpPct(p) + '%'}</b><small>赢</small></div>
+      <div class="dp-big"><b>${dpN(p.plays)}<i>局</i></b><span>赢了 ${dpN(p.wins)} 局</span>${rank > 1 ? `<span class="no">朋友里第 ${p.no} 名</span>` : ''}</div></div>`;
+  }
+  const dpTile = (k, tag, sub) => `<button class="sh-gc" data-shg="${k}">${shCov(k)}<u class="dp-tag">${tag}</u><span class="tx"><b>${GAMES[k].name}</b><small>${sub}</small></span></button>`;
+  function dpPop(not) { const n = {}; dpV().rows.forEach(r => { if (r[0] !== me.id) n[r[2]] = (n[r[2]] || 0) + r[3]; }); const ks = shKeys().filter(k => !not.includes(k)), hot = ks.filter(k => n[k]).sort((a, b) => n[b] - n[a]); return { hot, all: [...hot, ...shFeat().filter(k => ks.includes(k) && !n[k])] }; } // 朋友最常玩、我还没玩过的
+  function dpTiles(p, mine) {
+    const b = dpBest(p.g), m = p.g[0], T = []; if (b) T.push(dpTile(b.k, b.k === m.k ? '最厉害、最常玩' : '最厉害', `${b.plays} 局赢 ${b.wins}`)); if (m && (!b || b.k !== m.k)) T.push(dpTile(m.k, '最常玩', `玩了 ${m.plays} 局`));
+    if (mine) { const k = dpPop(p.g.map(r => r.k)).hot[0]; if (k) T.push(dpTile(k, '还没试过', '朋友常玩')); } return T.length ? `<div class="dp-g3 n${T.length}">${T.join('')}</div>` : '';
+  }
+  function dpTwo(id, name, mine) { // 勾勾乐评分、挑战
+    const h = dpHook(id), c = dpChal(mine ? null : name), T = [], el = (go, t, big, s) => (mine ? `<button class="gl dp-t" data-dpgo="${go}"><small>${t}</small><b>${big}</b><span>${s}</span></button>` : `<div class="gl dp-t"><small>${t}</small><b>${big}</b><span>${s}</span></div>`);
+    if (h) T.push(el('hook', '勾勾乐评分', `${h.rate.toFixed(1)}<i>${gouGrade(h.rate)} 级</i>`, h.need ? `再打 ${h.need} 场上榜` : `第 ${h.no} 名，最高 ${h.best.toFixed(1)}`)); if (c && (c.st || mine)) T.push(el('chal', '挑战', c.st ? `${c.st}<i>天连续</i>` : '今天开始', c.ok ? '今天做完了' : '今天还没做完'));
+    return T.length ? `<div class="dp-2 n${T.length}">${T.join('')}</div>` : '';
+  }
+  function dpBars(g) { // 常玩的游戏：长 = 玩几局，深色 = 赢的
+    const L = g.slice(0, 4), top = L[0] && L[0].plays; if (L.length < 2) return ''; return `${shH('常玩的游戏', '<small><i class="dp-key"></i>赢的</small>')}<div class="gl dp-bars">${L.map(r => `<button data-shg="${r.k}"><span><b>${GAMES[r.k].name}</b><em>${r.plays} 局，赢 ${r.wins}</em></span><i style="width:${Math.max(6, (100 * r.plays) / top).toFixed(1)}%">${r.wins ? `<u style="width:${((100 * r.wins) / r.plays).toFixed(1)}%"></u>` : ''}</i></button>`).join('')}</div>`;
+  }
+  function dpLifeH() { // 这 7 天、连续几天有来、最常跟谁玩（DP_ON.life 开了才有）
+    const l = dpLife() && dpV().life; if (!l || !Array.isArray(l.days)) return ''; const by = Object.fromEntries(l.days.map(d => [d.d, +d.n || 0])), D = Array.from({ length: 14 }, (_, i) => by[chToday(i - 13)] || 0), was = D.slice(0, 7).reduce((a, b) => a + b, 0), W = D.slice(7), now = W.reduce((a, b) => a + b, 0), top = Math.max(1, ...W), M = (l.mates || []).slice(0, 3); if (!now && !was) return '';
+    const wd = i => '日一二三四五六'[new Date(chToday(i - 6) + 'T00:00:00Z').getUTCDay()];
+    return `<div class="gl dp-wk"><div class="hd"><b>这 7 天 ${now} 局</b><span>${was ? (now === was ? '跟前 7 天一样' : `比前 7 天${now > was ? '多' : '少'} ${Math.abs(now - was)} 局`) : ''}</span></div><div class="bs">${W.map((n, i) => `<div class="${i === 6 ? 't' : ''}"><em>${n || ''}</em><i style="height:${n ? Math.max(6, Math.round((56 * n) / top)) : 2}px"></i><small>${i === 6 ? '今天' : wd(i)}</small></div>`).join('')}</div>${l.streak > 1 ? `<p>连续 <b>${l.streak} 天</b>有来</p>` : ''}</div>
+      ${M.length ? `${shH('最常一起玩')}<div class="gl sh-rks">${M.map(q => `<button class="sh-rk" data-pu="${esc(q.pid)}">${dpFace(q.pid, q.name)}<b>${esc(q.name)}</b><strong>${+q.n || 0} 局</strong></button>`).join('')}</div>` : ''}`;
+  }
+  function dpNext() { // 还没玩过：下一步玩什么（朋友最常玩的；没有就精选）
+    const P = dpPop([]), L = P.all.slice(0, 3); return `${shH('下一步玩什么', P.hot.length ? '<small>朋友最常玩</small>' : '')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div><p class="gl-mu cen dp-hint">玩完第一局，这里就有你的成绩</p>`;
+  }
+  // 「我」页：[上面我自己的, 下面朋友排行]。分两块，中间留给别的东西
+  function dpMeH() {
+    const v = dpV(), L = dpList(), p = L.find(q => q.id === me.id), rec = v.who === me.id && v.mine ? BOARD.filter(([k]) => v.mine[k] != null) : [];
+    if (!v.at && !L.length) return dp.bad ? ['<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>', ''] : ['<div class="gl dp-sum wait"></div>', ''];
+    const row = q => { const my = q.id === me.id, t = my ? 'div' : 'button'; return `<${t} class="sh-rk ${my ? 'me' : ''}" ${my ? '' : `data-pu="${esc(q.id)}"`}><em>${q.no}</em>${dpFace(q.id, q.name)}<b>${my ? '你' : esc(q.name || '朋友')}</b><strong>${dpN(q.pts)} 分</strong></${t}>`; };
+    return [p ? dpSum(p, L.length) + dpTiles(p, 1) + dpTwo(me.id, me.name, 1) + dpLifeH() + dpBars(p.g) : dpNext() + dpTwo(me.id, me.name, 1),
+      `${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: v.mine[k] })}</b></div>`).join('')}</div>` : ''}${L.length ? `${shH('朋友排行', '<button id="shAllS">全部</button>')}<div class="gl sh-rks">${L.slice(0, 5).map(row).join('')}${p && p.no > 5 ? row(p) : ''}</div>` : ''}`];
+  }
+  function dpMeUp() { const a = $('#shStT'), b = $('#shStat'); if (!a || !b || !shAlive() || shT !== 'me') return; const [x, y] = dpMeH(); if (a._h !== x) { a.innerHTML = a._h = x; dpBind(a); } if (b._h !== y) { b.innerHTML = b._h = y; dpBind(b); } }
+  function dpBind(box) {
+    shBindGames(box); box.querySelectorAll('[data-pu]').forEach(b => (b.onclick = () => { sfx.tap(); shPerson(b.dataset.pu); })); const a = box.querySelector('#shAllS'); if (a) a.onclick = () => { ui.sgame = ''; statsPage(); };
+    box.querySelectorAll('[data-dpgo]').forEach(b => (b.onclick = () => { sfx.tap(); if (b.dataset.dpgo === 'hook') { ui.sgame = '@hook'; statsPage(); } else shGo('chal'); }));
+  }
+  function dpMe() { dpMeUp(); dpLoad(DP_ME).then(dpMeUp); }
+
+  // 个人卡：点大厅的人、排行榜的人、朋友今天的人
+  const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLife() && dpV().life, m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
+  function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(up); }
+
+  // 大厅：朋友今天
+  function dpTodayH() { const T = OFF ? { L: [] } : dpToday(); return T.L.length ? `${shH('朋友今天', T.n > 1 ? `<small>${T.n} 个人玩过</small>` : '')}<div class="gl sh-rks dp-td">${T.L.map(r => `<button class="sh-rk" ${r.id ? `data-pu="${esc(r.id)}"` : 'data-dpgo="chal"'}>${r.u && r.u.ch ? shAv({ id: r.id, ch: r.u.ch, cv: r.u.cv }) : dpFace(r.id, r.name)}<span><b>${esc(r.name || '朋友')}</b><small>${r.s}</small></span>${r.t ? `<em>${dpAgo(r.t)}</em>` : '<em class="ok">✓</em>'}</button>`).join('')}</div>` : ''; }
+  function dpTdUp() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const h = dpTodayH(); if (e._h === h) return; e.innerHTML = e._h = h; dpBind(e); }
+  function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
+  setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
+
+  // ── 开关后面：每一局送一行（谁、什么游戏、第几名、几分钟、几个人）。只有登入的人，存自己的 ──
+  function dpSee(V) { if (!DP_ON.life || !V || V.phase !== 'play') { if (V) dp.gid = V.gid || 0; return; } if (dp.gid != null && dp.gid !== V.gid) dp.t0 = Date.now(); dp.gid = V.gid; } // 看到它开始才算得出几分钟；玩到一半才打开的不算
+  function dpPlay(V) { const r = V.res; if (!dpLife()) return; const s = dp.t0 && r.t > dp.t0 ? Math.round((r.t - dp.t0) / 1000) : 0; dp.t0 = 0; try { auClient().rpc('pp_play_add', { p_m: `${V.code}:${r.gid}:${r.t}`, p_game: r.game, p_rank: r.rank[me.id] || 0, p_secs: s > 0 && s < 7200 ? s : null, p_n: r.ids.length }).then(() => {}, () => {}); } catch {} }
 
   // ═════════ ✅ 超级管理那一页：每个游戏打勾（大家看不看得到）+ 0 到 10 分（2026-12-25）═════════
   // Jia Kai：「给我一个 zero to ten，我会打分，零就是 delete，十就是你要一直去 optimize 它的」。在「我」那页按一下就到，不用进房间。
@@ -30895,6 +31010,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.68.0', d: '2026-12-25', t: ['📊 「我」变成你的数据页：赢几成、第几名、最厉害和最常玩的游戏、勾勾乐评分、挑战连续几天', '👥 点朋友看他的成绩卡，他不在线也看得到', '🏠 大厅多了「朋友今天」：谁玩了什么、谁做完挑战', '🎮 新朋友会看到「下一步玩什么」'] },
     { v: '0.67.0', d: '2026-12-25', t: ['⭐ 超级管理回来了：哪个游戏给大家看打勾，还可以打 0 到 10 分', '👤 登入更顺：同一个 email 就是同一个账号，换手机成绩都在', '🔁 去看信箱或页面被关掉，回来会接着去原本的房间'] },
     { v: '0.66.0', d: '2026-12-25', t: ['💪 挑战更稳：做完没网络会自己重送，不会不见；做到一半过半夜，两天各算各的', '📷 俯卧撑：站太远、手没伸直会告诉你；镜头被断会自己重开，没人的时候少用电', '🏃 跑步：塞车不会多算，停红绿灯不会漏', '💰 结果直接写「你要给谁 RM 几」'] },
     { v: '0.65.0', d: '2026-12-25', t: ['📄 有一页「私隐说明」：我们存什么、镜头和麦克风怎样用，写清楚了'] },
@@ -30929,7 +31045,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.67.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.68.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -31933,13 +32049,13 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
 
   // ═══ 给外壳（HOME）用的 ═══
   //   CHAL.mount(el)  把挑战页放进 el（el 拿掉或藏起来就自己停；再进来再叫一次）。没开放 = 「快来了」
-  //   CHAL.today()    大厅那一格：null 或 { title, unit, done, goal, day, days, code, s 一句话, p 0..1, ppl: [{ name, ch, cv, done, me }] }，done / goal 是今天的数（俯卧撑 = 几下，跑步 = 公里）
+  //   CHAL.today()    大厅那一格：null 或 { title, unit, done, goal, day, days, code, s 一句话, p 0..1, ppl: [{ name, ch, cv, done, st 连续几天, me }] }，done / goal 是今天的数（俯卧撑 = 几下，跑步 = 公里）
   //   CHAL.on(cb)     上面的数字变了会叫 cb；回传「不要再叫」的函数
   //   CHAL.open(code) 直接看那一个挑战
   const chTd = { v: store.get('pg.chToday', null), at: 0, cb: new Set() };
   function chTdSet(L) {
     const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null, f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
-    const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), me: i === c.me })) } } : null;
+    const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), st: chStreak(c, p), me: i === c.me })) } } : null;
     if (JSON.stringify(n) === JSON.stringify(chTd.v)) return; chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
   }
   const chTdTell = () => chTd.cb.forEach(f => { try { f(); } catch (e) { console.warn('CHAL.on', e); } });
