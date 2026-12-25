@@ -88,7 +88,7 @@
         if (error) return chErr(CH_AE[error.code] || (/already registered/i.test(error.message) ? CH_AE.user_already_exists : /invalid login/i.test(error.message) ? CH_AE.invalid_credentials : netErr(error) ? '网络不通，等一下再试' : '登入不到，等一下再试'));
         store.set('pg.chReg', true);
         if (!data.session) { if (data.user && data.user.identities && !data.user.identities.length) return chErr(CH_AE.user_already_exists); chShow(`${chTop('注册')}<div class="ch-emp"><i>📮</i><b>去信箱按确认</b><p class="sub">我们寄了一封信去<br>${esc(email)}<br>按信里的链接，再回来登入。</p></div><button class="btn gold big" id="chBack">我按了，登入</button>`); chTap('chBk', chLeave); chTap('chBack', () => { reg = false; draw(); }); return; }
-        chU = data.session.user; if (nm) await chApi('ch_name', { p_name: nm }); sfx.ok(); next();
+        chU = data.session.user; if (nm) { await chApi('ch_name', { p_name: nm }); chNm = nm; } sfx.ok(); next();
       });
       chTap('chDo', go); $('#chP').onkeydown = e => { if (e.key === 'Enter') go($('#chDo')); };
     }; draw();
