@@ -94,7 +94,7 @@
   function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // ───────── 首页 ─────────
-  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#7cbfff' : '#0b0908'; }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
+  const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); window.NT.apply(); /* 状态栏颜色：白天 / 晚上 / 游戏里（tpl.html 的 NT）*/ }; // 🪟 游戏外面 = 玻璃；进游戏 = 原本的深色
   function home(err = '') { // 首页 = 外壳（shell.js：大厅 / 游戏 / 开房间 / 挑战 / 我）
     uiGlass(true);
     joinN++; leaveRoom(true); invalidate(); ov.innerHTML = ''; shErr = err;
