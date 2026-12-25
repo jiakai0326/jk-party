@@ -2,6 +2,8 @@
 _Updated: 2026-12-24 by Claude Code_
 
 ## Now
+- [ ] 🤝 朋友挑战第一版（分支 `agent/challenge`，还没上线，开关全关）：Jia Kai 看 `docs/challenge_sql_draft.sql` → 跑 SQL → 设定 email 登入 → `src/chal.js` 的 `CH_ON.chal` 改 true。
+- [ ] 真手机试：打开 `?chal=try`，做 20 下俯卧撑、跑 1 公里，看数得准不准、烫不烫。
 - [x] 街头格斗换新画面：用自己的人物，在老街开打（v0.50.0，2026-12-25 上线）
 - [ ] 真手机试：街头格斗打一场，直的横的都看，看顺不顺、烫不烫。
 - [x] 躲猫猫画得更省力（v0.49.0，2026-12-25 上线）
