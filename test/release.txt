@@ -91,3 +91,11 @@ t_hook_qa:full-team 130
 t_hook_qa:fit 60
 t_hook_qa:back 31
 t_hook_qa:names 25
+t_shoot:end 130
+t_shoot:host 90
+t_shoot:reload 90
+t_shoot:fin 100
+t_shootlay 90
+t_idle:tetris 40
+t_hide_qa 170
+t_kart_qa 170
