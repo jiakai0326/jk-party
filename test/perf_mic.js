@@ -110,7 +110,7 @@ async function one(cfg) {
     heap: Math.round(m1.JSHeapUsedSize / 1e6), nodes: m1.Nodes, audioHandlers: m1.AudioHandlers };
   console.log('PERF ' + JSON.stringify({ tag: E.TAG || '', QUIET, ...res }));
   console.log('  files ms/s', JSON.stringify(A.files)); console.log('  top fns ms/s', JSON.stringify(A.fns)); console.log('  mic fns ms/s', JSON.stringify(A.micFns)); if (tr) console.log('  main thread by kind [name, ms/s, n/s]', JSON.stringify(tr));
-  if (process.env.GITHUB_ACTIONS) console.log('::notice title=PERF ' + [N, GAME, MIC, PEER ? 'peer' : 'srv', E.TAG || ''].join(' ') + '::' + [JSON.stringify(res), 'files ' + JSON.stringify(A.files), 'fns ' + JSON.stringify(A.fns), 'mic ' + JSON.stringify(A.micFns), 'kinds ' + JSON.stringify(tr)].join('%0A')); // GitHub 上跑：数字写在那一页
+  if (process.env.GITHUB_ACTIONS) fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=PERF ' + [N, GAME, MIC, PEER ? 'peer' : 'srv', E.TAG || ''].join(' ') + '::' + [JSON.stringify(res), 'files ' + JSON.stringify(A.files), 'fns ' + JSON.stringify(A.fns), 'mic ' + JSON.stringify(A.micFns), 'kinds ' + JSON.stringify(tr)].join('%0A') + '\n'); // GitHub 上跑：数字写在那一页
   if (E.OUT) fs.appendFileSync(E.OUT, JSON.stringify({ at: new Date().toISOString(), tag: E.TAG || '', ...res, files: A.files, fns: A.fns, micFns: A.micFns, kinds: tr }) + '\n');
   for (const c of cs) { try { await c.page.context().close(); } catch {} }
 }
