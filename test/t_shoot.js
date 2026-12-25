@@ -62,5 +62,9 @@ const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - 
     const el = c => c.ev(f => window.__party.x(f)(window.__party.state().g), fn), [e1, e2] = await Promise.all([el(me), el(r.h)]); say(k + ': page reloaded mid-round, same clock as the others', Math.abs(e1 - e2) < 2.5, `${e1.toFixed(1)} s vs ${e2.toFixed(1)} s`);
     await until(async () => (await el(me)) > 0.2, 6000); await score(me, 1); await sleep(1500); const p1 = (await r.h.st()).g.pts[me.id]; say(k + ': and the next points are added to the old ones', p1 > p0, `${p0} -> ${p1}`); await close(r);
   }
+  if (want('reload')) for (const [k, fn] of [['bow', 'bwEl'], ['snipe', 'zjEl']].filter(x => !one || x[0] === one)) {
+    const r = await room(2), me = r.g[0], url = me.page.url(); await go(r, k, k === 'snipe' ? 2 : 0); await sleep(9000); await me.page.goto(url); await until(() => me.ev(v => !!window.__party.x(v), VAR[k]), 15000); await sleep(1500);
+    const el = c => c.ev(f => window.__party.x(f)(window.__party.state().g), fn), [e1, e2] = await Promise.all([el(me), el(r.h)]); say(k + ': page reloaded mid-round, same clock as the others', Math.abs(e1 - e2) < 2.5, `${e1.toFixed(1)} s vs ${e2.toFixed(1)} s`); await close(r);
+  }
   const e = (await done([])).filter(x => !/Failed to fetch|ERR_/.test(x)); console.log('ERRORS', JSON.stringify(e)); console.log(bad || e.length ? 'BAD ' + bad : 'ALL OK'); process.exit(bad || e.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
