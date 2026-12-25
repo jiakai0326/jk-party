@@ -18,6 +18,7 @@ function why(ev, wall) { // 卡住那一段：每条线上最久的事
 }
 const R = { live: [], mid: [], new: [] }, errs = [];
 async function run(tag, r) {
+  for (let i = 0; i < 60 && os.freemem() < 1.5e9; i++) await sleep(5000); // 电脑快没记忆体：等一下，不要硬跑
   fs.copyFileSync({ live: LIVE, mid: MID, new: NEW }[tag], tmp); await boot({ lat: 5 }); const c = await client('家凯', { init }); const V = process.env.LAND ? { width: 844, height: 390 } : { width: 390, height: 844 }; await c.page.setViewportSize(V); if (process.env.DPR) await (await c.page.context().newCDPSession(c.page)).send('Emulation.setDeviceMetricsOverride', { ...V, deviceScaleFactor: +process.env.DPR, mobile: true });
   const until = async f => { for (let i = 0; i < 400; i++) { if (await f()) return; await sleep(60); } throw Error('slow ' + f); };
   await c.ev(() => window.__party.save(st => { st.game = 'hook'; for (let i = 0; i < 7; i++) st.players.push({ id: 'bot' + i, name: '电脑' + i, bot: true, chips: 0 }); st.opts.hook = { mode: 'ffa', map: 'forest' }; })); await sleep(400);
