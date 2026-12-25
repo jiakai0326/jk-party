@@ -90,6 +90,7 @@ t_contrast:night 60
 t_hook_qa:full-team 130
 t_hook_qa:fit 60
 t_hook_qa:back 31
+t_hook_qa:dead 40
 t_hook_qa:names 25
 t_shoot:end 130
 t_shoot:host 90
