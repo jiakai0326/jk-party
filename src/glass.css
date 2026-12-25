@@ -46,6 +46,10 @@ body.glass[data-night] .sh-sc{background-image:radial-gradient(circle,#fff 0 1px
 body.glass[data-night] .toast{color:#0f1c36}
 body.glass[data-night] .nw-bg,body.glass[data-night] .sheetbg{background:rgba(2,6,20,.62)}
 body.glass[data-night] .nw-card{background:linear-gradient(180deg,#232e60,var(--g-solid));border-color:rgba(170,190,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+/* 大标题原本后面藏着一条金色渐变（只画在字里面，看不到）：晚上拿掉，量对比才量得对；底部导航要够深，选中的那个用亮蓝 */
+body.glass[data-night] .gl-h1{background:none;filter:none}
+body.glass[data-night] .gl-nav{background:linear-gradient(155deg,rgba(50,64,130,.86),rgba(16,23,56,.9) 60%)}
+body.glass[data-night] .gl-nav .on,body.glass[data-night] .sh-inv .cd{color:#a9c2ff}
 /* 🔈 没有声音的卡：晚上不要一张白卡 */
 body.glass[data-night] .snd-card{background:linear-gradient(180deg,#232e60,var(--g-solid));color:var(--g-ink);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(170,190,255,.16)}
 body.glass[data-night] .snd-card small{background:rgba(170,190,255,.12)}
