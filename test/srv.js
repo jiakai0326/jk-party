@@ -1,7 +1,7 @@
 // 假的 Supabase：内存表 + SSE 当 realtime。只给测试用。
 const http = require('http'), fs = require('fs'), path = require('path');
 module.exports = function start({ lat = 0, html }) {
-  const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [];
+  const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [], bcs = [];
   const chal = require('./fake_chal')(); // 🤝 挑战
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
   const emit = (topic, msg, except) => { for (const s of subs) if (s.topic === topic && s !== except) setTimeout(() => { try { s.res.write('data: ' + JSON.stringify(msg) + '\n\n'); } catch {} }, lat); };
@@ -37,7 +37,7 @@ module.exports = function start({ lat = 0, html }) {
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
       if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
-      if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
+      if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); if (b.event === 'call') bcs.push({ topic: b.topic, key: s && s.key, at: Date.now(), payload: b.payload }); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
       if (u.pathname === '/auth' && !/chauth$/.test(b.k || '')) return json(au.auth(b.fn, b.a || {}, b.token)); // AUTH 开着：一个登入，挑战也用它
       if (u.pathname === '/rpc' && /^ch_/.test(b.fn) && /^au-/.test(b.token || '')) { // 共用名字表（docs/social_all.sql）
         const id = b.token.slice(3), D = chal.db; if (!au.users.some(x => x.id === id) || au.dead.has(id)) return json({ data: null, error: { message: '要先登入' } }); D.uniq = true; for (const x of au.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, p] of Object.entries(au.people)) { D.people.set(k, p.name); D.face.set(k, { ch: p.ch, cv: p.cv }); }
@@ -58,6 +58,6 @@ module.exports = function start({ lat = 0, html }) {
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, chal, tracks, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, chal, tracks, bcs, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
     drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
