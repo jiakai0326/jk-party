@@ -22,6 +22,9 @@
   const rmPreUse = st => !teamOn(st, st.game) && !GAMES[st.game].rdyExtra; // 要选队 / 选位置的游戏：一定要看准备画面
   const rmPreOk = st => (rmPreUse(st) ? Object.fromEntries(rdyNeed(st).filter(id => rmPre(st, id)).map(id => [id, 1])) : {});
   const rmPreAll = st => rmPreUse(st) && rdyNeed(st).every(id => id === st.hostId || rmPre(st, id));
+  // 大厅看不看得到这个房间（st.pub，ONLINE 也看这个）：房主才能改；朋友大厅和离线房间没有这个
+  lobby.setPub = on => (role === 'host' && code !== 'HALL' && !OFF ? save(st => { if (!!st.pub === !!on) return false; st.pub = on ? 1 : 0; }) : Promise.resolve(false));
+  function pubHTML(id) { if (!S || code === 'HALL' || OFF) return ''; const on = !!S.pub, isHost = role === 'host'; return `<button class="mn-r tg ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" ${isHost ? '' : 'disabled'}><i>🌏</i><span><b>大厅看得到这个房间</b><small>${on ? '开着，别人可以自己进来' : '关着，有房间码才能进来'}${isHost ? '' : '。只有房主能改'}</small></span></button>`; }
   lobby.preRdy = () => save(st => { if (st.phase !== 'lobby') return false; const k = rmPK(st), p = {}; for (const [id, v] of Object.entries(st.pre || {})) if (v === k) p[id] = v; if (p[me.id]) delete p[me.id]; else p[me.id] = k; st.pre = p; });
 
   // ── 每个游戏的设定：把「标题 + 一排按钮」拆开，重要的（地图、玩法、局数）放前面 ──
@@ -149,7 +152,7 @@
       <div class="sh-h"><div><b>${OFF ? '离线房间' : hall ? '朋友大厅' : `房间 ${esc(V.code)}`}</b><small>${inGame ? '正在玩 ' : '选了 '}${G.name}，${V.players.length} 人</small></div><button class="ib" id="menuX" aria-label="关掉">×</button></div>
       ${inGame && G.chips ? grp('筹码', list(V.players.slice().sort((a, b) => b.chips - a.chips), (p, i) => `<div><i>${i + 1}</i>${avatar(p.id, 'xs')}<span>${esc(p.name)}</span><b class="${p.chips < 0 ? 'dn' : ''}">${p.chips}</b></div>`)) : ''}
       <div class="mn-w">
-      ${grp('这个房间', `${isHost && inGame ? row('mLobby', '🎮', '结束这局，换游戏', '大家一起回房间') : ''}${!inGame ? row('mSwitch', '🎮', isHost ? '换游戏' : '看全部游戏') : ''}${!inGame && !OFF ? row('mInv', '👋', '叫朋友来') : ''}
+      ${grp('这个房间', `${isHost && inGame ? row('mLobby', '🎮', '结束这局，换游戏', '大家一起回房间') : ''}${!inGame ? row('mSwitch', '🎮', isHost ? '换游戏' : '看全部游戏') : ''}${!inGame && !OFF ? row('mInv', '👋', '叫朋友来') : ''}${pubHTML('mPub')}
         ${isHost ? '' : `${hostGone() ? row('mTake', '👑', '我来当房主', '房主不在线') : row('mReq', '👑', '我想当房主', '房主 10 秒没回就给你')}${row('mSuper', '🔑', admin.ok ? '马上当房主' : '用超级密码当房主')}`}
         ${isHost && real.length ? `<div class="mn-s"><b>让谁当房主</b>${chip(real, 'gh2')}</div>` : ''}${isHost && others.length && !inGame ? `<div class="mn-s"><b>请谁出去</b>${chip(others, 'mk')}</div>` : ''}
         ${isHost ? row('mExit', '🚪', '回首页', '房间还留着') : ''}`)}
@@ -177,6 +180,7 @@
   const rmPick = v => { ui.pk = v; if (v) ui.menu = false; ui.gs = null; render(); };
   let rmWas = { k: '', ok: {} };
   function rmBind(inGame, isHost) { // 每次画完都会叫（app.js 的 render）
+    for (const id of ['mPub', 'ivPub']) on(id, () => { sfx.tap(); lobby.setPub(!S.pub); });
     on('mInv', () => { ui.menu = false; ui.iv = true; render('ov'); }); on('mSwitch', () => { sfx.tap(); rmPick(true); }); on('mMic', () => { ui.menu = false; render('ov'); micSheet(); });
     $$('[data-mk]').forEach(b => (b.onclick = () => { const id = b.dataset.mk; if (isBot(id) || confirm('请 ' + pname(id) + ' 出去？')) lobby.kick(id); }));
     on('mLeave', () => { if (confirm('离开这个房间？')) lobby.leave(); });

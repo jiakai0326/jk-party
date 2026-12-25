@@ -8939,6 +8939,7 @@
     return `<div class="sheetbg" id="ivBg"><div class="sheet" id="ivBox">
       <div class="sh-h"><b>叫朋友来</b><button class="ib" id="ivX" aria-label="关掉">×</button></div>
       ${hall ? `<p class="hint">朋友打开链接，进大厅就看到你们。</p>` : `<div class="iv-code"><small>房间码</small><b>${esc(V.code)}</b></div>`}
+      ${hall || OFF ? '' : `<div class="mn-c iv-pub">${pubHTML('ivPub')}</div>`}
       <button class="btn gold" id="copy">复制链接</button>
       <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent((hall ? '来玩朋友局，进大厅就看到我们：' : '来玩朋友局，点进来：') + link)}" target="_blank" rel="noopener">发 WhatsApp</a>
       ${hall ? `<button class="btn" id="privRoom">开一个只有我们的私人房间</button>` : ''}
