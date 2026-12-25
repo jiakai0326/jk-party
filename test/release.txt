@@ -1,0 +1,56 @@
+# Release test list for test/run_all.js.   spec  seconds-when-the-PC-is-quiet  [pc]  [badok=prefix,prefix]
+# pc = has to run on the real PC (measures real time, the weight of 3D drawing, or a lost graphics context); `--skip pc` leaves those out (cloud run).
+# opt = the file is not in every branch (new game still on its own branch): missing -> printed as ABSENT, not run.
+# badok = BAD entries that are known and allowed (avalon and wolf need more players than t_all has).
+t_mic_truth 170 pc
+t_kart 150 pc
+t_hook_my 110 pc
+t_ctx:a 80 pc
+t_ctx:b 62 pc
+t_gfx 61 pc
+t_movers:quick 150
+t_mic_auto 120
+t_mic 120
+t_hook_duel 120
+t_hook_ko:456 110
+t_wk 110
+t_hook_away:345 108
+t_hook_ui 105
+t_hook_away:12 100
+t_offline 100
+t_hook:solo 99
+t_hook:duo 98
+t_hook_ko:123 94
+t_stats 89
+t_mic_hear 83
+t_hook:team 81
+t_drop 80
+t_hook_rate:card 79
+t_hook_rate:calc 74
+t_hook_away:6 69
+t_movers_sim 69
+t_hook_rate:live 68
+t_mic_relay 65
+t_hall 61
+t_cast 60
+t_smoke 60
+t_hook_ko:789 59
+t_hook_rate:page 52
+t_reg 50
+t_ready 43
+t_chx 26
+t_hook_cast 18
+sim_gfx 16
+t_all@1 90 badok=avalon:lobby:,wolf:lobby:
+t_all@2 100 badok=avalon:lobby:,wolf:lobby:
+t_all@3 83 badok=avalon:lobby:,wolf:lobby:
+t_all@4 110 badok=avalon:lobby:,wolf:lobby:
+t_all@5 150 badok=avalon:lobby:,wolf:lobby:
+t_hook_pan 120 opt
+t_hide:1 90 opt
+t_hide:2 90 opt
+t_hide:3 90 opt
+t_hide:4 90 pc opt
+t_hide:5 90 opt
+t_news 60 opt
+t_brawl 40
