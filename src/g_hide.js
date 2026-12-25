@@ -354,7 +354,8 @@
   const HID_CD = ['dash', 'flee', 'stun', 'slow', 'pcd', 'scd', 'tcd', 'trcd', 'actT'];
   function hidRoomy(b) { // 薄的东西（书架）塞在缝里，变回人放不下：站去最近走得出去的地方（同一间房）
     const M = hid.M; if (b.y > 0.3 || !hidNear(M, b.x, b.z, 0.5).some(c => { if (b.y >= c.y1 - HID.STEP || b.y + 1.6 <= c.y0 + 0.02) return false; const o = hidOut(c, b.x, b.z, HID.R); return o && Math.hypot(o[0], o[1]) > 0.09; })) return;
-    const c = hidCell(M, b.x, b.z); if (c < 0) return; const i = c % M.nav.nx, x = M.x0 + (i + 0.5) * HID.CELL, z = M.z0 + ((c - i) / M.nav.nx + 0.5) * HID.CELL; if (Math.hypot(x - b.x, z - b.z) < 1.4 && hidSeg(M, b.x, 0.5, b.z, x, 0.5, z, 0, null, hidWallsBy(b.x, b.z, 1.6)) >= 1) { b.x = x; b.z = z; }
+    const N = M.nav, C = HID.CELL, W = hidWallsBy(b.x, b.z, 1.8), ci = Math.floor((b.x - M.x0) / C), cj = Math.floor((b.z - M.z0) / C); let bd = 1.6, to = null;
+    for (let j = Math.max(0, cj - 4); j <= Math.min(N.nz - 1, cj + 4); j++) for (let i = Math.max(0, ci - 4); i <= Math.min(N.nx - 1, ci + 4); i++) { if (!N.ok[j * N.nx + i]) continue; const x = M.x0 + (i + 0.5) * C, z = M.z0 + (j + 0.5) * C, d = Math.hypot(x - b.x, z - b.z); if (d < bd && hidSeg(M, x, 0.5, z, b.x, 0.5, b.z, 0, null, W) > 0.98) { bd = d; to = [x, z]; } } if (to) [b.x, b.z] = to;
   }
   function hidMove(G, b, c, dt) { // c = { x, z 方向（长度 0–1）, jump, rot }
     const seek = hidIsSeek(G, b.id), rush = seek && hidLeft(G) < HID.RUSH; let mag = Math.min(1, Math.hypot(c.x, c.z)), sp;
