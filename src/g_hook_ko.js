@@ -141,7 +141,10 @@
     const im = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const dust = im(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9cbb0, emissive: 0x4a4038 }), 18), rock = im(new T.DodecahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x8b7f78 }), 14), rd = [...Array(18)].map(() => [rnd(), rnd(), rnd(), rnd()]);
     gouKoRay(true); gouKoRay(false); r3.scene.add(g); r3.ko = { g, crack, wave, sh, tr, dust, rock, rd, o: new T.Object3D() };
-    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); } catch {} r3.scene.remove(g); /* 平常不放在场景里：藏着也会每格算位置 */ gouKoWarmT();
+    try { r3.renderer.initTexture(tex); g.visible = true; r3.renderer.compile(r3.scene, r3.cam); gouKoWarm(r3); } catch {} r3.scene.remove(g); /* 平常不放在场景里：藏着也会每格算位置 */ gouKoWarmT();
+  }
+  function gouKoWarm(r3) { // 3D 特效真的画一次（镜头搬到天外，看不到）：只 compile 不够，第一次画还要花约 20 毫秒，会加在打死那一格上
+    const c = r3.cam, p = c.position.clone(), M = r3.renderer.shadowMap, u = M.autoUpdate, n = M.needsUpdate; try { M.autoUpdate = M.needsUpdate = false; c.position.set(0, 1e6, 0); c.updateMatrixWorld(); r3.renderer.render(r3.scene, c); } finally { M.autoUpdate = u; M.needsUpdate = n; c.position.copy(p); c.updateMatrixWorld(); }
   }
   let gouKoWT = 0; // 1 = 这次打开已经画过，再打一场不用再画
   function gouKoWarmT() { if (gouKoWT) return; // 「K.O.」和「谁赢了」的大字也先画一次（画在看不到的画布）：第一次画，浏览器要做新的画法，以前就卡在落地后那三四格（每格约 0.1 秒）。选人物的时候一次画一张，不挤在一起
