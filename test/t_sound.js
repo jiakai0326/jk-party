@@ -30,6 +30,6 @@ const INIT = () => {
   const z = await play("zpSnd('shot')"); say('真人枪战: its sounds come out', z > 0.02, z);
   say('a loud burst does not clip', (await play('for (let i = 0; i < 6; i++) sfx.boom()')) <= 1.05);
   await X(() => window.__party.x('sfx').toggle()); say('sound off stays silent', (await play('sfx.gCatch()')) < 0.01); await sleep(300);
-  if (await c.page.$('#menuBtn')) { await c.page.click('#menuBtn'); await sleep(300); const b = await c.page.$('#mFixSnd'); say('menu has the fix button', !!b); if (b) { await b.click(); const l = await X(() => window.__a.loud(800)); say('fix button: turns sound on and plays', l > 0.05, l); await sleep(1300); say('fix button says what happened', /刚才放了一段声音/.test(await X(() => document.body.innerText))); await c.shot('sound_menu'); } } else say('menu button found', false);
+  if (await c.page.$('#menuBtn')) { await c.page.click('#menuBtn'); await sleep(300); const b = await c.page.$('#mFixSnd'); say('menu has the fix button', !!b); if (b) { await b.click(); const l = await X(() => window.__a.loud(800)); say('fix button: turns sound on and plays', l > 0.05, l); await sleep(1300); say('fix button says what happened', /刚才有没有听到声音/.test(await X(() => document.body.innerText))); await c.shot('sound_menu'); } } else say('menu button found', false);
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); console.log('ERRORS', await done([])); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(1); });
