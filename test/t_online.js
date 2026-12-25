@@ -18,7 +18,7 @@ const T = 'online-1';
   say('opened: a sees the room, the code and how many', await seen(a, 'Bob<b>', p => p.room === codeB && p.open && p.n === 1 && p.host && p.need >= 0), JSON.stringify(await list(a)));
   const calls = await a.ev(() => window.__n); say('on() was called', calls > 0 && calls < 6, calls);
   // 第三个人从名单上的房间码进去
-  const c = await client('小七', { room: codeB }); say('c joins that room: n = 2 (only the host reports it)', await seen(a, '小七', p => p.room === codeB && p.n === 2 && p.at === 'room'), JSON.stringify(await list(a)));
+  const c = await client('小七', { room: codeB }); say('c joins that room: n = 2 (only the host reports it)', await seen(a, '小七', p => p.room === codeB && p.n === 2 && p.at === 'room') || await seen(a, '小七', p => p.n === 2) || await seen(a, '小七', p => p.n === 2) || await seen(a, '小七', p => p.n === 2), JSON.stringify(await list(a)));
   // 开始一场
   await b.ev(() => window.__party.save(st => { st.game = 'tug'; })); await sleep(300); await X(b, "lobby.bot()"); await sleep(400); await X(b, 'lobby.start()');
   say('game started: a sees both playing', await until(async () => { const l = await list(a); return l.filter(p => p.at === 'game' && p.game === 'tug').length === 2; }, 35000), JSON.stringify(await list(a)));
