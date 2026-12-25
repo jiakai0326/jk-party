@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.57.0 — 2026-12-25 13:01
+- 更新卡和其他弹出来的卡字读得到了；iPhone 声音卡住时改用另一种方法放
+- Previous README: `docs/archive/README_2026-12-25_1301.md`
+
 ## v0.56.0 — 2026-12-25 12:45
 - iPhone 没有声音第二次修正：没人用麦就不碰麦那套、卡住先停一下再开、开关麦马上换新的；有问题自己记下来
 - Previous README: `docs/archive/README_2026-12-25_1245.md`

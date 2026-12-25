@@ -22,3 +22,14 @@ body.glass::before{content:"";position:fixed;inset:0;z-index:-1;background:linea
 /* 旧画面的纸纹会盖住天空；小提示要看得清楚 */
 body.glass::before{opacity:1}
 body.glass .toast{background:var(--g-ink);color:#fff;border-radius:99px;box-shadow:0 8px 24px var(--g-sh)}
+/* 🆕 更新卡、「有新版」横条：白天是浅色的卡（2026-12-25：底黑字也深，读不到） */
+body.glass .nw-bg{background:rgba(15,32,64,.42)}
+body.glass .nw-card{background:linear-gradient(180deg,#fff,var(--g-solid));border-color:rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(15,40,90,.35),inset 0 1px 0 #fff}
+body.glass .nw-v{border-top-color:var(--g-ln)}
+body.glass .nw-v li{font-size:15px}
+body.glass .nw-vh b{color:var(--g-on);background:var(--g-pr)}
+body.glass .nw-vh em{color:var(--g-ok);font-weight:700}
+body.glass #newsBar{background:var(--g-pr);color:var(--g-on);border-bottom:0}
+body.glass .pill:not(.on):not(.gold){background:var(--panel2);color:var(--g-ink);border-color:var(--g-ln)}
+body.glass .pill.on{color:var(--g-on)}
+body.glass .chx-pk{--gold:#ffcf3d;--gold2:#ffe08a;--ink:#fff;--mute:#c9d3ea} /* 换角色整页是深色的：字和框用亮的颜色 */
