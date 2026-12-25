@@ -252,7 +252,7 @@
     const M = mz; if (!M || !M.cv.isConnected) return; const now = performance.now(), mode = g.ph === 'over' ? 'end' : 'run', tk = `${g.stage}:${g.try}:${g.ph}`;
     if (M.tk !== tk) { M.tk = tk; M.t0k = now; M.dirty = 1; M.L = null; if (g.ph === 'run') { M.pred = {}; M.pend = []; M.hud = ''; for (const id in M.fa) M.fa[id].red = []; } }
     for (const e of g.ev || []) if (fx.once(`${M.key}:e${e.n}`)) { if (M.L && now - M.t0k < 1e9 && M.evOk) mzEvent(g, e); } M.evOk = 1; // 刚进来 / 重新连线：以前的事不要重播
-    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0, inn = wait > 0; if (M.inn !== inn || M.hud === '') { M.inn = inn; const b = $('#mzSafe'); if (b) b.classList.toggle('in', inn); } if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
+    const age = now - M.t0k, wait = g.ph === 'run' ? mzWait(g) : 0, inn = wait > 0; sf = $('#mzSafe'); if (sf && sf.classList.contains('in') !== inn) sf.classList.toggle('in', inn); /* 画面重画会洗掉，所以每格看一下 */ if (now - (M.szAt || 0) > 400) { M.szAt = now; const w = M.cv.clientWidth, h = M.cv.clientHeight; if (w !== M.cw || h !== M.ch) { M.cw = w; M.ch = h; M.L = null; M.dirty = 1; } }
     // 没有东西在动就不画：打完的合照 3.4 秒后停；没有虫的时候一秒 20 格（只有眨眼、呼吸）
     const hot = M.dirty || M.parts.length || wait > -500 || Object.keys(g.bugs || {}).length || Object.values(M.fa).some(f => now - f.sl < 700 || now - f.sh < 400);
     if (g.ph === 'over' ? age > 3400 && !M.dirty : !hot && now - (M.at || 0) < 48) return; if (now - (M.at || 0) < 14) return; M.at = now; M.dirty = 0;
@@ -268,7 +268,7 @@
     }
     for (const p of L.p) bgkTag(x, pname(p.id).slice(0, 6) + (coGone(g, p.id) ? ' 📡' : ''), p.x, p.y + p.H * 0.24, clamp(p.H * 0.15, 11.5, 17), pcolor(p.id)); // 名字最后画：不会被前排的人盖住
     for (const p of L.p) { const b = bugs[p.id]; if (!b || pr[b.n + ':' + b.m] || (sk === 5 && !mzSees(g, me.id, p.id))) continue; const a = mzT(g, b); if (a < b.f) continue; const bot = isBot(p.id); // 头上教你喊什么
-      const zn = MZ.Z[mzZone(b, a)].n, sm = p.cw < 128; const txt = bot ? (b.k === 'b' ? (sm ? '别碰！' : '蜜蜂！别碰他') : b.k === 'f' ? (sm ? '点他甩！' : '点他，帮他甩！') : sm ? '点虫！' : '点虫，帮他打！') : b.k === 'b' ? '喊：别动！' : b.k === 'f' ? (sm ? '喊：摇！' : '喊：快摇手机！') : sk === 1 ? `喊：${zn}！` : ''; if (txt) mzBubble(x, txt, p.x, Math.max(66, p.y - p.H * 1.42), clamp(p.H * 0.15, 13, 18), p.x, b.k === 'b' ? '#ffe27a' : '#fff', BGK_INK, Math.max(76, p.cw - 2)); }
+      const zn = MZ.Z[mzZone(b, a)].n, sm = p.cw < 128; const txt = bot ? (b.k === 'b' ? (sm ? '别碰！' : '蜜蜂！别碰他') : b.k === 'f' ? (sm ? '点他甩！' : '点他，帮他甩！') : sm ? '点虫！' : '点虫，帮他打！') : b.k === 'b' ? '喊：别动！' : b.k === 'f' ? (sm ? '喊：摇！' : '喊：快摇手机！') : sk === 1 ? `喊：${zn}！` : ''; if (txt) mzBubble(x, txt, p.x, Math.max(66, p.y - p.H * (p.r ? 1.26 : 1.42)), clamp(p.H * 0.15, 13, 18), p.x, b.k === 'b' ? '#ffe27a' : '#fff', BGK_INK, Math.max(76, p.cw - 2)); }
     if (L.me) {
       const q = L.pan, m = L.me, b0 = bugs[me.id], b = b0 && !pr[b0.n + ':' + b0.m] && mzT(g, b0) > 350 ? b0 : null, rm = bgkLayer(`mzr${mir ? 1 : 0}|${pcolor(me.id)}|${Math.round(q.w)}x${Math.round(q.h)}`, q.w, q.h, dpr, (c, w, h) => mzRoom(c, w, h, pcolor(me.id), mir)); bgkGlow(x, m.x, q.y + q.h / 2, q.w * 0.62, b ? '#ff5a4a' : '#ffc978', b ? 0.55 + 0.3 * Math.sin(t * 9) : 0.3); bgkBlit(x, rm, q.x, q.y, 1, dpr);
       x.save(); x.beginPath(); x.rect(0, 0, W, q.y + q.h - 6); x.clip(); mzPerson(x, g, m, now, dpr, { mine: 1, bug: b, mir, cut: m.H, mood: g.ph === 'clear' ? 'happy' : 'ok' }); x.restore();
@@ -308,12 +308,12 @@
 .mz-pg{flex:1;min-width:60px;position:relative;height:18px;border-radius:9px;background:#120a30;overflow:hidden;border:1.5px solid #2a1b3d}.mz-pg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#a6ffbf,#36c46e);transition:width .25s}.mz-pg span{position:absolute;inset:0;display:grid;place-items:center;font:800 11.5px sans-serif;text-shadow:0 1px 2px #000}
 .mz-sh{position:absolute;right:18px;bottom:52px;width:74px;height:74px;border-radius:50%;border:3.5px solid #2a1b3d;background:radial-gradient(circle at 38% 28%,#9fe8ff,#2f9fe0 62%,#1f78c0);color:#fff;font:900 21px/1 sans-serif;text-shadow:0 2px 0 #14406e;box-shadow:0 5px 0 #14406e,0 9px 16px rgba(0,0,0,.35);pointer-events:auto;touch-action:none}
 .mz-sh small{display:block;font:800 10px/1 sans-serif;margin-top:4px}.mz-sh:active,.mz-sh.on{transform:translateY(4px) rotate(-7deg);box-shadow:0 1px 0 #14406e}
-.mz-ask{position:absolute;left:16px;bottom:56px;pointer-events:auto;max-width:92px}.mz-ask .pill{white-space:normal;font-size:12px;line-height:1.25;padding:8px 10px;border-radius:14px}
+.mz-ask{position:absolute;left:16px;bottom:56px;pointer-events:auto;max-width:92px}.mz-ask .pill{white-space:nowrap;text-align:center;font-size:12px;line-height:1.25;padding:8px 10px;border-radius:14px}
 .mz-end{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:20px;background:#fff6e2;border:3.5px solid #2a1b3d;box-shadow:0 6px 0 rgba(0,0,0,.3);color:#3a2750;pointer-events:auto;font:700 14px/1.35 sans-serif;animation:rowin .3s .5s both}
 .mz-end h3{margin:0 0 2px;font:900 24px/1.15 sans-serif;color:#d2382f;text-align:center}.mz-end.w h3{color:#1f8f55}.mz-end p{margin:0 0 8px;text-align:center;color:#75618c}
 .mz-end ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}.mz-end li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:12px;background:#ffe7bd}.mz-end li span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mz-end li b{white-space:nowrap}.mz-end li .av{flex:none}
-.mz-end .row2{margin:0}.mz-end .btn{margin:0}.mz-end .btn:not(.gold){color:#3a2750;background:#e9dcf5;border-color:#bfa8d8}.mz-end .wait{color:#75618c;text-align:center}
-@media (orientation:landscape){.mz-hud{right:auto;width:min(430px,56%)}.mz-end{left:auto;right:12px;top:12px;bottom:12px;width:min(330px,44%);overflow:auto;display:flex;flex-direction:column;justify-content:center}.mz-sh{bottom:46px;width:66px;height:66px}.mz-ask{left:auto;right:calc(42% - 76px);bottom:52px;max-width:80px}}
+.mz-end .row2{margin:0}.mz-end .btn{margin:0;white-space:nowrap}.mz-end .btn:not(.gold){color:#3a2750;background:#e9dcf5;border-color:#bfa8d8}.mz-end .wait{color:#75618c;text-align:center}
+@media (orientation:landscape){.mz-end .btn{font-size:16px;letter-spacing:0;padding-left:6px;padding-right:6px}.mz-hud{right:auto;width:min(430px,56%)}.mz-end{left:auto;right:12px;top:12px;bottom:12px;width:min(330px,44%);overflow:auto;display:flex;flex-direction:column;justify-content:center}.mz-sh{bottom:46px;width:66px;height:66px}.mz-ask{left:auto;right:calc(42% - 76px);bottom:52px;max-width:80px}}
 `; document.head.appendChild(s); })();
 
   GAMES.mozzie = {
@@ -336,7 +336,7 @@
         const top = (i, min) => { const l = g.ids.map(id => [id, ((g.tot || {})[id] || [0, 0, 0])[i]]).sort((a, b) => b[1] - a[1]); return l[0] && l[0][1] >= min ? l[0] : null; }, row = (e, t, r, u) => (r ? `<li>${avatar(r[0], 'sm')}<span>${e} ${t}：${esc(pname(r[0]))}</span><b>${r[1]} ${u}</b></li>` : '');
         end = `<div class="mz-end${g.win ? ' w' : ''}" id="mzEnd"><h3>${g.win ? '天亮了，全部人撑过去！' : '全部人满脸包…'}</h3><p>${g.win ? '5 关全过，今晚睡得着了' : `倒在第 ${g.stage} 关（${MZ.ST[g.stage].tm}），打了 ${g.got} / ${g.need} 只`}</p><ul>${row('🤚', '最会打自己', top(1, 1), '下白打')}${row('🦟', '虫最爱', top(2, 1), '个包')}${row('👑', '反应最快', top(0, 1), '只')}</ul>${role === 'host' ? `<div class="row2">${g.win ? '<button class="btn gold big" id="mzAgain">再过一晚</button>' : `<button class="btn gold big" id="coRetry">再试第 ${g.stage} 关</button>`}<button class="btn big" id="coLobby">回大厅</button></div>` : `<div class="wait">等房主按${g.win ? '再过一晚' : '再试一次'}</div>`}</div>`;
       }
-      const hud = over ? '' : `<div class="mz-hud"><div class="mz-lv" id="mzLv"></div><b>${MZ.ST[g.stage].tm}</b><div class="mz-pg" id="mzPg"><i></i><span></span></div></div>${inG ? `<button class="mz-sh nohold" id="mzSh">摇！<small>狂按</small></button><div class="mz-ask">${moBtn('打开摇一摇')}</div>` : ''}`;
+      const hud = over ? '' : `<div class="mz-hud"><div class="mz-lv" id="mzLv"></div><b>${MZ.ST[g.stage].tm}</b><div class="mz-pg" id="mzPg"><i></i><span></span></div></div>${inG ? `<button class="mz-sh nohold" id="mzSh">摇！<small>狂按</small></button><div class="mz-ask">${moBtn('打开<br>摇一摇')}</div>` : ''}`;
       return {
         html: `<div class="cv mz" id="mzBox"><div class="mz-safe" id="mzSafe">${hud}${end}</div></div>`,
         bind() {
