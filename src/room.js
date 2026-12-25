@@ -1,6 +1,6 @@
   // ═════════ 🏠 房间（2026-12-25 social 大改）：房间、换游戏、规则和设置单、准备画面、菜单、超级管理的画面 ═════════
   // 样子在 room.css（颜色只用 --g-*）。旧的 id / class（.lobby #start #sbInfo #allTiles .gt #rdyOk #menuBox …）测试在用，不要拿掉。
-  // ui.pk = 换游戏那一页开着；ui.gsMore = 「更多设定」打开；ui.gsHow = 规则全部打开
+  // ui.pkOn = 换游戏那一页开着；ui.gsMore = 「更多设定」打开；ui.gsHow = 规则全部打开
   const rmCov = k => { try { return typeof COVER !== 'undefined' && COVER && COVER.url ? COVER.url(k) || '' : ''; } catch { return ''; } };
   const rmArt = (k, eager) => { const g = GAMES[k], u = rmCov(k); return `<span class="rm-art ${u ? '' : 'no'}" style="--gc:${g.color}">${u ? `<img src="${esc(u)}" alt="" decoding="async"${eager ? '' : ' loading="lazy"'}>` : `<i>${g.icon}</i>`}</span>`; };
 
@@ -59,7 +59,7 @@
 
   const rmNames = l => { const n = l.slice(0, 2).map(id => esc(pname(id))); return n.join('、') + (l.length > 2 ? ` 和另外 ${l.length - 2} 个人` : ''); };
   function lobbyHTML(V, note = '') {
-    if (aeOn()) ui.pk = true; if (ui.pk) return pickHTML(V, note);
+    if (aeOn()) ui.pkOn = true; if (ui.pkOn) return pickHTML(V, note);
     const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL', full = n >= MAX;
     const night = Object.entries(V.night || {}).filter(([id]) => V.players.some(p => p.id === id)).sort((a, b) => b[1] - a[1]);
     const onl = V.players.filter(p => isOn(p.id)), need = rdyNeed(V), wait = need.filter(id => id !== V.hostId && !rmPre(V, id)), mine = rmPre(V, me.id), short = G.min - onl.length, gone = hostGone();
@@ -120,7 +120,7 @@
       <div class="gs-tags"><span>${G.min === G.max ? G.min : `${G.min}–${G.max}`} 人</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}${n < G.min ? `<span class="warn">还差 ${G.min - n} 个人</span>` : ''}</div>
       <div class="gs-how ${long ? 'cut' : ''}">${how}${long ? '<button class="rm-l" id="gsHow">看全部规则</button>' : ''}</div>
       ${isHost && cur ? setHTML(V) : cur ? `<div class="gs-ro">${rmGroups(V).filter(g => g.l && g.n && g.v.length).map(g => `<div><span>${esc(g.l)}</span><b>${esc(g.v.map(rmClean).join('、'))}</b></div>`).join('')}</div>` : ''}
-      <div class="gs-go">${isHost ? `<div class="gs-2">${ui.pk ? '<button class="gl-btn soft" id="gsOk">选好了</button>' : ''}<button class="gl-btn" id="start" ${cur ? '' : 'disabled'}>开始</button></div>` + (n < MAX ? `<button class="rm-l" id="bot2">人不够？加一个电脑（现在 ${n} 人）</button>` : '') : `<p class="hint center">房主 ${esc(pname(V.hostId))} 才能选游戏和开始</p>`}</div>
+      <div class="gs-go">${isHost ? `<div class="gs-2">${ui.pkOn ? '<button class="gl-btn soft" id="gsOk">选好了</button>' : ''}<button class="gl-btn" id="start" ${cur ? '' : 'disabled'}>开始</button></div>` + (n < MAX ? `<button class="rm-l" id="bot2">人不够？加一个电脑（现在 ${n} 人）</button>` : '') : `<p class="hint center">房主 ${esc(pname(V.hostId))} 才能选游戏和开始</p>`}</div>
     </div></div>`;
   }
 
@@ -177,7 +177,7 @@
     </div></div>`;
   }
 
-  const rmPick = v => { ui.pk = v; if (v) ui.menu = false; ui.gs = null; render(); };
+  const rmPick = v => { ui.pkOn = v; if (v) ui.menu = false; ui.gs = null; render(); };
   let rmWas = { k: '', ok: {} };
   function rmBind(inGame, isHost) { // 每次画完都会叫（app.js 的 render）
     for (const id of ['mPub', 'ivPub']) on(id, () => { sfx.tap(); lobby.setPub(!S.pub); });
