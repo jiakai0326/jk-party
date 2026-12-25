@@ -129,11 +129,11 @@ body:not(.glass) .endcard .btn.gold.big{min-height:58px;font-size:19px;border-ra
 .he-pod{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:var(--ph,150px);margin:4px auto 10px;width:100%;max-width:340px;order:0}
 .he-p{position:relative;flex:1 1 0;min-width:0;height:80%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .he-p.w{flex:1.25 1 0;height:100%}
-.he-p canvas{flex:1 1 0;min-height:0;width:100%;object-fit:contain;object-position:50% 100%;position:relative;z-index:1}
+.he-pod .he-p canvas{flex:1 1 0;min-height:0;width:100%!important;height:auto!important;object-fit:contain;object-position:50% 100%;position:relative!important;inset:auto!important;z-index:1}
 .he-p i{flex:none;width:100%;box-sizing:border-box;padding:4px 6px 5px;border-radius:12px 12px 6px 6px;font:800 12px/1.3 var(--fb);color:#e6edff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .he-p.w i{padding:7px 6px 9px;font-size:14px;color:#2b2100;background:linear-gradient(180deg,#ffe07a,#ffc21f)}
-.he-p.w canvas{transform-origin:50% 100%;animation:heHop .72s cubic-bezier(.3,0,.5,1) .35s 4 both}
-.he-pod.still canvas,.he-pod.lost canvas{animation:none!important}
+.he-pod .he-p.w canvas{transform-origin:50% 100%;animation:heHop .72s cubic-bezier(.3,0,.5,1) .35s 4 both}
+.he-pod.still .he-p canvas,.he-pod.lost .he-p canvas{animation:none!important}
 @keyframes heHop{0%,100%{transform:none}14%{transform:scale(1.07,.9)}46%{transform:translateY(-15%) scale(.97,1.04)}82%{transform:scale(1.05,.93)}}
 @media (orientation:landscape) and (max-height:560px){
 .endcard.he:not(.gr-card){padding-left:calc(38% + env(safe-area-inset-left))}
@@ -142,4 +142,4 @@ body:not(.glass) .endcard .btn.gold.big{min-height:58px;font-size:19px;border-ra
 .gr-card>.he-pod{display:none}
 body:not(.glass) .endcard h3{font-size:22px;margin:2px 0}
 }
-@media (prefers-reduced-motion:reduce){.he-p.w canvas{animation:none}}
+@media (prefers-reduced-motion:reduce){.he-pod .he-p.w canvas{animation:none}}
