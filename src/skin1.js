@@ -184,7 +184,10 @@
     const tg = [];
     for (const b of br.bul) { const x = X(b.x), y = Y(b.y), d = Math.sign(b.vx) || 1; ctx.fillStyle = bgkG(ctx, x - d * 70 * S2, 0, x, 0, 0, 'rgba(255,190,60,0)', 1, 'rgba(255,230,140,.95)'); ctx.fillRect(Math.min(x, x - d * 70 * S2), y - 3.5 * S2, 70 * S2, 7 * S2); bgkE(ctx, '#fff6c8', x, y, 9 * S2, 6 * S2, BGK_INK, 2); }
     // 人：自己画在最前面
-    const FH = 98, h = FH * S2; for (const id of [...G.ids.filter(i => i !== me.id), me.id]) {
+    const FH = 98, h = FH * S2; if (el < 0) { // 倒数的时候先画好：动作叫 Worker 画，头像一次一张
+      if (!br.warm) { br.warm = 1; pplWarm(G.ids, h * dpr, [{ anim: 'run' }, { anim: 'idle' }, { anim: 'fall' }, { anim: 'punch', mood: 'angry' }, { anim: 'kick', mood: 'angry' }].map(o => ({ ...o, step: 1.4 }))); }
+      const k = Math.floor(now / 80) % (G.ids.length * 3); bgkImg(chxImg(G.ids[k % G.ids.length], 96, ['ok', 'scared', 'ko'][k / G.ids.length | 0])); }
+    for (const id of [...G.ids.filter(i => i !== me.id), me.id]) {
       if (!G.ids.includes(id)) continue; const p = id === me.id ? br.me : br.pos[id], v = br.vis[id] || (br.vis[id] = { lv: G.lives[id], pt: -9, st: -9, t: 0 }); if (!p) continue;
       if (G.lives[id] < v.lv) br.fx.push({ x: clamp(v.x, x0 + 40, x1 - 40), y: clamp(v.y, y0 + 60, y1 - 30), t: 0, ko: pcolor(id) }); v.lv = G.lives[id]; if (!(G.lives[id] > 0)) continue; v.x = p.x; v.y = p.y;
       const mine = id === me.id, host = role === 'host' && br.bots[id], src = host ? br.bots[id] : p, sp = bgkVel(br.vv, id, p.x, p.y, now), x = X(p.x), y = Y(p.y), f = p.face || 1, gun = (src.gun || 0) > 0 || p.g > 0, prot = mine ? p.inv > 0 : host ? src.inv > 0 : !!p.i, pun = src.punch > 0 || p.p > 0; // 只有「刚复活 / 无敌」才有泡泡
