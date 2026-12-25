@@ -3,7 +3,7 @@
   const AUTH_ON = {
     on: true,      // 登入开着：一打开没登入就叫登入（2026-12-25 对全部人开）。出事就改 false，马上变回以前（写名字就玩）
     must: true,    // 要登入才能进房间（Jia Kai 2026-12-25：「不要给他们这样方便，不然没有 data」）。登入真的坏掉（服务器回错误、没反应）才出现「先直接玩」，看 auBad
-    google: false, // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
+    google: true,  // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
     mail: false,   // 寄得到信给外面的人（自己的 SMTP + 信的模板有 {{ .Token }}，第 2 步）。开了 = 写 email 收 6 个数字就登入，密码收在后面。没开的话忘记密码只能找 Jia Kai
   };
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
@@ -107,7 +107,7 @@
       ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
       ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
       <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
-      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'}</p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
     if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
     auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
     const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
