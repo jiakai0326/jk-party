@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.52.0 — 2026-12-25 10:33
+- 修好今晚排行的问号
+- Previous README: `docs/archive/README_2026-12-25_1033.md`
+
 ## v0.51.0 — 2026-12-25 10:05
 - iPhone 声音修好：卡死自动换新的，躲猫猫和真人枪战也有声音
 - Previous README: `docs/archive/README_2026-12-25_1005.md`
