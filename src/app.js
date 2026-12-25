@@ -5266,42 +5266,7 @@
     const a = near(p), b = near(t);
     return a === b ? [a] : [a, hub, b];
   }
-  function imDraw(G, alive, ghost, isImp, now) {
-    const cv = im.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const inG = G.ids.includes(me.id), m = inG ? im.me : { x: 800, y: 550 }, sc = inG ? Math.min(1.15, Math.max(0.7, W / 520)) : Math.min(W / IM.W, H / IM.H);
-    const X = x => W / 2 + (x - m.x) * sc, Y = y => H / 2 + (y - m.y) * sc;
-    ctx.fillStyle = '#0b0f1a'; ctx.fillRect(0, 0, W, H);
-    // 星星背景
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 60; i++) { const sx = ((i * 137.5 - m.x * 0.2) % W + W) % W, sy = ((i * 91.3 - m.y * 0.2) % H + H) % H; ctx.fillRect(sx, sy, 1.5, 1.5); }
-    // 地板
-    ctx.fillStyle = '#2b3240'; for (const [x, y, w, h] of IM_HALL) ctx.fillRect(X(x), Y(y), w * sc, h * sc);
-    for (const r of IM_ROOMS) { ctx.fillStyle = r.c; ctx.fillRect(X(r.x), Y(r.y), r.w * sc, r.h * sc); ctx.strokeStyle = '#8fa3c0'; ctx.lineWidth = 3; ctx.strokeRect(X(r.x), Y(r.y), r.w * sc, r.h * sc); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `800 ${Math.round(18 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.n, X(r.x + r.w / 2), Y(r.y + 26)); }
-    for (const [x, y, w, h] of IM_HALL) { ctx.fillStyle = '#2b3240'; ctx.fillRect(X(x) + 3, Y(y) + 3, w * sc - 6, h * sc - 6); }
-    // 紧急按钮
-    ctx.fillStyle = '#7a1f1f'; ctx.beginPath(); ctx.arc(X(IM_BTN.x), Y(IM_BTN.y), 30 * sc, 0, 7); ctx.fill(); ctx.fillStyle = '#ff4d4d'; ctx.beginPath(); ctx.arc(X(IM_BTN.x), Y(IM_BTN.y) - 3 * sc, 20 * sc, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(11 * sc)}px sans-serif`; ctx.fillText('紧急', X(IM_BTN.x), Y(IM_BTN.y) - 3 * sc);
-    // 任务点（只显示自己的）
-    const myT = G.tasks[me.id] || [], myD = G.done[me.id] || {};
-    IM_TASKS.forEach((t, i) => { const mine = myT.includes(i) && !myD[i]; ctx.fillStyle = mine ? '#ffd23c' : 'rgba(255,255,255,.12)'; ctx.fillRect(X(t.x) - 14 * sc, Y(t.y) - 14 * sc, 28 * sc, 28 * sc); if (mine && !isImp) { ctx.fillStyle = '#1a1a1a'; ctx.font = `900 ${Math.round(18 * sc)}px sans-serif`; ctx.fillText('!', X(t.x), Y(t.y) + 1); const bob = Math.sin(now / 250) * 4; ctx.fillStyle = '#ffd23c'; ctx.font = `700 ${Math.round(12 * sc)}px sans-serif`; ctx.fillText(t.n, X(t.x), Y(t.y) - 26 * sc + bob); } });
-    // 尸体
-    for (const id in G.dead) { const d = G.dead[id]; if (d.gone) continue; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.ellipse(X(d.x), Y(d.y) + 6 * sc, 20 * sc, 11 * sc, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(X(d.x) - 3 * sc, Y(d.y) - 12 * sc, 6 * sc, 14 * sc); ctx.font = `${Math.round(16 * sc)}px sans-serif`; ctx.fillText('🦴', X(d.x) + 14 * sc, Y(d.y) - 4 * sc); }
-    // 人
-    const drawP = (id, p, ghostly) => { const x = X(p.x), y = Y(p.y), r = IM.R * sc, f = p.f || p.face || 1;
-      ctx.globalAlpha = ghostly ? 0.45 : 1; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.2, 0, 0, 7); ctx.fill(); ctx.fillRect(x - f * r * 1.15, y - r * 0.4, r * 0.45 * f, r * 0.9);
-      ctx.fillStyle = '#bfe6ff'; ctx.beginPath(); ctx.ellipse(x + f * r * 0.35, y - r * 0.35, r * 0.6, r * 0.38, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
-      const nm = id === me.id ? '我' : pname(id).slice(0, 6); ctx.font = `700 ${Math.round(12 * sc)}px sans-serif`; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(nm, x, y - r * 1.3); ctx.fillStyle = isImp && G.imp.includes(id) ? '#ff6b6b' : '#fff'; ctx.fillText(nm, x, y - r * 1.3); ctx.textBaseline = 'middle'; ctx.globalAlpha = 1; };
-    for (const id of G.ids) { if (id === me.id) continue; const p = im.pos[id]; if (!p) continue; const dead = !imAlive(G, id); if (dead && !(ghost || !inG)) continue; if (G.out[id]) continue; drawP(id, p, dead); }
-    if (inG && !G.out[me.id]) drawP(me.id, im.me, ghost);
-    // 视野（活着的人只看得到身边）
-    if (inG && alive) { const vr = (isImp ? IM.IVIS : IM.VIS) * sc, gx = X(im.me.x), gy = Y(im.me.y); const gr = ctx.createRadialGradient(gx, gy, vr * 0.75, gx, gy, vr); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.93)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
-    // 上面：任务进度
-    const crew = G.ids.filter(id => !G.imp.includes(id)), tot = crew.reduce((a, id) => a + G.tasks[id].length, 0), dn = crew.reduce((a, id) => a + Object.keys(G.done[id] || {}).length, 0);
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, Math.min(220, W - 20), 22); ctx.fillStyle = '#4ad66d'; ctx.fillRect(12, 12, (Math.min(220, W - 20) - 4) * (tot ? dn / tot : 0), 18); ctx.fillStyle = '#fff'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`全部任务 ${dn}/${tot}`, 16, 21);
-    ctx.textAlign = 'right'; ctx.font = '800 13px sans-serif'; ctx.fillStyle = isImp ? '#ff6b6b' : ghost ? '#bbb' : '#7fd6ff'; ctx.fillText(isImp ? (alive ? '😈 你是内鬼' : '😈 内鬼（死了）') : ghost ? '👻 你死了，还可以做任务' : inG ? '🧑‍🚀 你是船员' : '👀 旁观', W - 10, 21); ctx.textAlign = 'center';
-    if (im.flash > 0) { im.flash -= 0.02; ctx.fillStyle = `rgba(200,0,0,${im.flash})`; ctx.fillRect(0, 0, W, H); }
-  }
+  // 画面（imDraw）在 skin_im.js
   GAMES.imp = {
     icon: '👽', name: '太空内鬼', sub: '做任务、抓内鬼，内鬼偷偷杀人', how: '大家在太空船上走来走去做任务（黄色 ! 的地方按住「使用」）。里面有内鬼会偷偷杀人。看到尸体按「报警」，或者去餐厅按紧急按钮开会，大家投票丢一个人出去。船员把任务做完、或者丢出全部内鬼就赢；内鬼杀到人数跟船员一样就赢。左边摇杆走路。', tags: ['动作', '心机', '派对'], color: '#c0392b', min: 3, max: 12, chips: false, full: true, fresh: true,
     defaults: { imps: 0 },
