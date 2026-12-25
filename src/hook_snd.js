@@ -86,7 +86,7 @@
     // ── 放 ──
     let C = null, bus = null, S = [], ser = 0, lvl = 1; // S = 12 条一直接好的线（大小 + 左右），打的时候只新开一个「播放」
     const OLD = { throw: 'gThrow', catch: 'gCatch', caught: 'gCatch', land: 'gLand', hit: 'gPunch', heavy: 'gPunch', hurt: 'gPunch', kill: 'boom', down: 'boom', dead: 'die', win: 'big', lose: 'lose', fKick: 'hit', fSlam: 'boom', blink: 'whoosh', block: 'clack', clank: 'clack', item: 'chip' }; // 还没算好就先用旧的
-    const duck = () => { const m = window.__jkRec ? 2 : window.__jkMic || 0; if (!m) return 1; const now = Date.now(); for (const id in MV.talk) if (id !== me.id && now - MV.talk[id] < 900) return 0.28; return m === 2 ? 0.45 : 0.6; }; // 开麦：小声；有人正在讲话：更小声
+    const duck = () => { const m = window.__jkRec ? 2 : window.__jkMic || 0; if (!m) return 0.88; /* 0.88：八个最响的一起出也不破音 */ const now = Date.now(); for (const id in MV.talk) if (id !== me.id && now - MV.talk[id] < 900) return 0.28; return m === 2 ? 0.4 : 0.55; }; // 开麦：小声；有人正在讲话：更小声
     function level() { if (!bus) return; const v = sfx.muted ? 0 : duck(); if (v === lvl) return; lvl = v; bus.gain.cancelScheduledValues(0); bus.gain.setTargetAtTime(v, C.currentTime, v < 0.5 ? 0.03 : 0.2); }
     function wire(B) { // 声音引擎换了新的（锁屏、开关麦之后）：线也重新接
       C = B.c; lvl = sfx.muted ? 0 : duck(); bus = C.createGain(); bus.gain.value = lvl; bus.connect(B.out); S = [];
