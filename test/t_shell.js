@@ -8,7 +8,7 @@ const init = () => { const L = []; let cb = () => {}; window.__told = []; window
 const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM[i % NM.length], ch: i < 3 ? CH[i] : ['🐯', '🦊', '🐸', '🐼', '🐰'][i % 5], at: ['game', 'hall', 'room', 'chal'][i % 4], game: i % 4 === 0 ? 'hook' : i % 4 === 2 ? 'kart' : '', room: i % 4 === 0 ? 'ABCD' : i % 4 === 2 ? 'WXY' + 'ZQ'[i % 8 === 2 ? 0 : 1] : '', open: true, need: i % 4 === 2 ? 2 : 0, n: 3 }));
 (async () => {
   const srv = await boot({ lat: 10 }), h = await client('Jia Kai', { init, raw: 0 }), p = h.page; const code = (await h.st()).code;
-  say('told: in an open room', await h.ev(() => { const o = window.__told[window.__told.length - 1]; return o.at === 'room' && o.open === true && o.n === 1 && !!o.room; }));
+  say('room from the hall is open to the hall', (await h.st()).pub === 1);
   await h.ev(() => { history.replaceState(null, '', location.pathname); window.__party.x('home')(); }); await sleep(900);
   const shot = n => p.screenshot({ path: path.join(__dirname, '..', 'shots', 'shell_' + n + '.png') });
   // 切字、重叠、出界、太小的按键
@@ -18,6 +18,7 @@ const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM
     for (const e of document.querySelectorAll('.sh button, .sh input, .sh-sheet button')) { const r = vis(e); if (r && !e.closest('.sh-tabs') && (r.height < 43.5 && !['shMore'].includes(e.id))) out.push('small ' + (e.id || e.className || e.textContent) + ' ' + Math.round(r.height)); if (r && !e.closest('.sh-tabs') && (r.left < -1 || r.right > innerWidth + 1) && !e.matches('.sh-p')) out.push('off ' + (e.id || e.textContent)); }
     const tags = [...document.querySelectorAll('.sh-p b, .sh-p .bub, .sh-top h1, .sh-top button, #shMore')].map(e => [e, vis(e)]).filter(x => x[1]);
     for (let i = 0; i < tags.length; i++) { const [e, r] = tags[i]; if (r.left < -1 || r.right > innerWidth + 1) out.push('tag off ' + e.textContent); for (let j = i + 1; j < tags.length; j++) if (hit(r, tags[j][1])) out.push('overlap ' + e.textContent + ' × ' + tags[j][0].textContent); }
+    for (const b of document.querySelectorAll('.sh-p[data-u] .bub')) { const r = vis(b); if (r) for (const c of document.querySelectorAll('.sh-p[data-u] canvas')) { if (b.parentElement === c.parentElement) continue; const q = c.getBoundingClientRect(), face = { left: q.left + q.width * 0.34, right: q.right - q.width * 0.34, top: q.top + q.height * 0.2, bottom: q.top + q.height * 0.5 }; if (hit(r, face)) out.push('bubble on a face: ' + b.textContent); } }
     for (const e of document.querySelectorAll('.gl-btn, .gl-nav span, .gl-h1')) if (vis(e) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push('cut ' + e.textContent);
     return out; });
   const clean = async t => { const o = await look(); say(t, !o.length, o.join(' | ')); };
@@ -37,14 +38,16 @@ const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM
   // 放着不动：10 秒画几次
   await sleep(500); const a = await h.ev(() => window.__party.x('shPaints')); await sleep(10000); const b = (await h.ev(() => window.__party.x('shPaints'))) - a; say('idle hall: at most 4 small draws a second', b <= 40, b + ' draws in 10 s');
   await h.click('[data-nav=games]', 600); const g0 = await h.ev(() => window.__party.x('shPaints')); await sleep(5000); say('games page: no drawing', (await h.ev(() => window.__party.x('shPaints'))) === g0);
+  say('大家爱玩: his favourites first', (await h.ev(() => [...document.querySelectorAll('#shGrid [data-shg]')].slice(0, 6).map(e => e.dataset.shg).join())) === 'hook,kart,hide,street,snipe,pool8');
+  await h.click('[data-nav=hall]', 400); say('hall scrolls until the last box is clear of the nav', await h.ev(() => { window.scrollTo(0, 1e6); const b = [...document.querySelectorAll('.sh-body > *')].pop().getBoundingClientRect(), n = document.querySelector('.gl-nav .add i').getBoundingClientRect(); return b.bottom <= n.top; })); await sleep(300); await shot('hall_bottom'); await h.click('[data-nav=games]', 300);
   // 游戏：分类、搜索、说明
   await h.click('#shTabs [data-shc="合作"]', 300); say('category', (await h.ev(() => document.querySelectorAll('#shGrid .sh-gc').length)) > 5); await h.click('#shFindB', 200); await p.fill('#shFind', '勾勾乐'); await sleep(350); say('search', (await h.ev(() => document.querySelector('#shGrid [data-shg]').dataset.shg)) === 'hook');
-  await h.click('#shGrid [data-shg=hook]', 500); await clean('game sheet'); await shot('game'); await h.click('#gdGo', 1200); let s = await h.st(); say('open a room with this game', s && s.game === 'hook' && s.code !== code && !s.priv, s && s.code);
+  await h.click('#shGrid [data-shg=hook]', 500); await clean('game sheet'); await shot('game'); await h.click('#gdGo', 1200); let s = await h.st(); say('open a room with this game', s && s.game === 'hook' && s.code !== code && s.pub === 1, s && s.code);
   await h.ev(() => window.__party.lobby.exit()); await sleep(400); say('back on the shell', await h.has('.sh'));
-  await h.click('[data-nav=new]', 300); await h.click('#shPub', 100); await h.click('#host', 1200); s = await h.st(); say('private room: not shown to the hall', s && s.priv === 1 && (await h.ev(() => window.__told[window.__told.length - 1].open)) === false); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
+  await h.click('[data-nav=new]', 300); await h.click('#shPub', 100); await h.click('#host', 1200); s = await h.st(); say('private room: not shown to the hall', s && !s.pub); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
   await h.click('[data-nav=new]', 200); await h.click('#shPub', 100); await p.fill('#code', code.toLowerCase()); await h.click('#join', 1200); say('join by code', (await h.st() || {}).code === code); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
   // 正在开的房间：按「进去」
-  await h.ev(c => window.__ppl([{ id: 'x1', name: 'Wai Hao', ch: 'waihao', at: 'room', game: 'kart', room: c, open: true, need: 1, n: 1 }]), code); await h.click('[data-nav=hall]', 900); await h.click(`[data-room="${code}"]`, 1200); say('room card goes in', (await h.st() || {}).code === code); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
+  await h.ev(c => window.__ppl([{ id: 'x1', name: 'Wai Hao', ch: 'waihao', at: 'room', game: 'kart', room: c, open: true, host: true, need: 1, n: 1 }]), code); await h.click('[data-nav=hall]', 900); await h.click(`[data-room="${code}"]`, 1200); say('room card goes in', (await h.st() || {}).code === code); await h.ev(() => window.__party.lobby.exit()); await sleep(300);
   // 横着拿
   await p.setViewportSize({ width: 844, height: 390 }); await h.ev(a => window.__ppl(a), people(20)); await h.click('[data-nav=hall]', 1500); await clean('landscape hall'); await shot('land_hall'); for (const t of ['games', 'new', 'chal', 'me']) { await h.click(`[data-nav=${t}]`, 700); await clean('landscape ' + t); await shot('land_' + t); }
   await p.setViewportSize({ width: 1280, height: 800 }); await h.click('[data-nav=hall]', 1200); await clean('desktop hall'); await shot('desk_hall');

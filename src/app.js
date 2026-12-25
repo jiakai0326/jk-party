@@ -192,12 +192,12 @@
     }
     return r;
   }
-  async function createRoom(o = {}) { // o：{game 先选好的游戏, priv 大厅看不到, then 进去之后做什么}
+  async function createRoom(o = {}) { // o：{game 先选好的游戏, pub 大厅看得到、可以直接进（ONLINE 看 st.pub）, then 进去之后做什么}
     if (!sb) return home('联机工具载入失败');
     const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
-      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.priv ? { priv: 1 } : {}) };
+      const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.pub ? { pub: 1 } : {}) };
       const r = await netTry(() => sb.from('ndg_rooms').insert({ code: c, state: st, ver: 1 }), '正在开房间', my); if (r.stop) return;
       let error = r.error;
       if (error && error.code === '23505' && r.tries) { // 再试的时候说「已经有了」：多半是第一次其实开成功、只是回条丢了 → 是我开的就直接进去，不要再开第二间
@@ -9035,7 +9035,6 @@
     pendingRender = false;
     newsBar(); // 「有新版」那条：游戏中收起来
     if (S) V = viewFor(me.id);
-    try { if (S) shTell(); } catch {} // 告诉大厅的人我在哪里（shell.js）
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
       app.innerHTML = `<div class="center"><div class="spin"></div><p>${esc(netMsg || '载入中…')}</p><button class="btn ghost" id="back">回首页</button></div>`;
@@ -9135,7 +9134,7 @@
     if (!inGame) {
       const link = location.origin + location.pathname + (V.code === 'HALL' ? '' : '?room=' + V.code);
       on('copy', () => { const done = () => { fx.toast('链接复制了，丢进群'); sfx.ok(); }; if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => fx.toast(link)); else fx.toast(link); });
-      on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom({ priv: 1 }); });
+      on('privRoom', () => { if (confirm('开一个只有你们的私人房间？')) createRoom(); });
       on('bot', lobby.bot); on('bot2', lobby.bot); on('start', () => { sfx.tap(); ui.gs = null; lobby.ready(); render('ov'); });
       on('rdyOk', () => { sfx.ok(); lobby.rdyOk(); }); on('rdyGo', () => { sfx.go(); lobby.start(); }); on('rdyX', lobby.rdyCancel);
       $$('[data-pt]').forEach(b => (b.onclick = () => { sfx.tap(); lobby.pickTeam(+b.dataset.pt); })); on('spin', lobby.spin);

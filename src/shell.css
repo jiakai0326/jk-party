@@ -1,8 +1,9 @@
 /* 🏠 外壳（shell.js）：大厅 / 游戏 / 开房间 / 挑战 / 我。颜色只用 --g-*（glass.css）；这里多加的几个也放在最上面，黑夜模式一起换 */
-body.glass{--sh-mint:#bfe8d3;--sh-low:#bcdcfb;--sh-tag:rgba(255,255,255,.88);--sh-veil:rgba(15,28,54,.42);--sh-shade:linear-gradient(transparent,rgba(10,16,34,.84));--sh-off:rgba(15,40,90,.24)}
+body.glass{--sh-mint:#bfe8d3;--sh-low:#bcdcfb;--sh-tag:rgba(255,255,255,.88);--sh-veil:rgba(15,28,54,.42);--sh-shade:linear-gradient(transparent,rgba(10,16,34,.84));--sh-off:rgba(15,40,90,.24);--sh-trunk:#8a5a3c}
 body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-gradient(var(--sh-mint),var(--sh-low))}
 #app.sh-on{max-width:none;padding:0}
 #app.sh-on.enter>*{animation:none}
+.sh>.mecard{display:none!important}
 .sh{position:relative;min-height:100svh;font-family:var(--fb);color:var(--g-ink);background:linear-gradient(var(--g-sky1) 0,var(--g-sky2) 250px,var(--g-grass) 352px,var(--sh-mint) 520px,var(--sh-low) 900px)}
 .sh[data-t=games],.sh[data-t=new],.sh[data-t=chal]{background:linear-gradient(var(--g-sky1) 0,var(--g-sky2) 300px,var(--sh-mint) 620px,var(--sh-low) 1000px)}
 .sh button{font-family:var(--fb);color:inherit}
@@ -59,7 +60,7 @@ html.kb .gl-nav{display:none}
 .sh-p .bub{position:relative;z-index:4;font:700 13px/1.35 var(--fb);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px;margin-bottom:calc(var(--h)*-.22);border-radius:12px;color:var(--g-ink);background:var(--sh-tag);box-shadow:0 2px 8px var(--g-sh)}
 .sh-p .bub.go{background:var(--g-ye);color:var(--g-yi)}
 .sh-p .bub:empty{display:none}
-.sh-p.L b,.sh-p.L .bub{align-self:flex-start;margin-left:10px}.sh-p.R b,.sh-p.R .bub{align-self:flex-end;margin-right:10px}
+.sh-p.L b,.sh-p.L .bub{align-self:flex-start;margin-left:20px;max-width:68px}.sh-p.R b,.sh-p.R .bub{align-self:flex-end;margin-right:20px;max-width:68px}
 .sh-p.meP{--h:108px;left:50%;bottom:6px;width:68px;z-index:190}.sh-p.meP canvas{margin:0 -70px}
 .sh-p.meP b{background:var(--g-pr);color:var(--g-on)}
 .mid .sh-p.meP{--h:150px;bottom:12px;width:110px}.tall .sh-p.meP{--h:148px;bottom:20px;width:110px}
@@ -136,7 +137,7 @@ html.kb .gl-nav{display:none}
 .sh-pc{text-align:center;padding-bottom:12px}.sh-pc canvas{display:block;margin:-6px auto 0;width:190px;height:180px}.sh-pc h3{padding:0 44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-ls{margin-top:8px}.sh-li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:none;text-align:left;color:var(--g-ink);opacity:1}.sh-li+.sh-li{border-top:1px solid var(--g-ln)}.sh-li .tx{min-width:0;flex:1}.sh-li b{display:block;font:700 16px/1.3 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-li small{font-size:14px;color:var(--g-mu)}
 .sh-sheet.gd{padding:0;display:flex;flex-direction:column;overflow:hidden}.gd>.sh-cov{width:100%;height:190px;border-radius:0}.gd>.sh-cov i{font-size:92px}.sh-gd{overflow:auto;padding:16px 18px 6px;min-height:0}.sh-gd h3{padding:0}
-.sh-gd .tg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.sh-gd .tg span{font:700 13px/1 var(--fb);padding:7px 11px;border-radius:99px;background:var(--g-ln);color:var(--g-ink)}.sh-gd .gs-how{color:var(--g-ink)}
+.sh-gd .sh-tg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.sh-gd .sh-tg span{font:700 13px/1 var(--fb);padding:7px 11px;border-radius:99px;background:var(--g-ln);color:var(--g-ink)}.sh-gd .gs-how{color:var(--g-ink)}
 .sh-ft{flex:none;padding:12px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--g-ln)}
 
 /* 排行榜、数据表 */
@@ -156,9 +157,9 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 
 /* 横着拿、电脑：大厅左边广场、右边名单；导航在左边 / 下面 */
 @media (min-width:820px) and (min-height:601px){
-  .sh-hero{height:min(50svh,460px)}.sh-stage{width:560px}
+  .sh-hero{height:min(46svh,400px);max-width:760px;margin:18px auto 0;border-radius:30px;background:linear-gradient(var(--g-sky1),var(--g-sky2) 70%)}.sh-sc{-webkit-mask:none;mask:none}.sh-stage{width:600px;bottom:8px}.sh-hero+.sh-body{padding-top:18px}
   .sh-body{max-width:760px}.sh-gg{grid-template-columns:repeat(3,1fr)}.sh-gc{height:180px}.sh-gc.w{height:300px}
-  .sh{background:linear-gradient(var(--g-sky1) 0,var(--g-sky2) 40svh,var(--g-grass) 50svh,var(--sh-mint) 74svh,var(--sh-low) 1100px)}
+  .sh{background:linear-gradient(var(--g-sky2),var(--sh-mint) 60%,var(--sh-low))}
 }
 @media (orientation:landscape) and (max-height:600px){
   .sh main{padding:0 max(14px,env(safe-area-inset-right)) 16px calc(88px + env(safe-area-inset-left))}
@@ -170,7 +171,7 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
   .sh[data-t=hall] .sh-body,.sh[data-t=me] .sh-body,.sh[data-t=link] .sh-body{width:100%;padding:12px 4px 0 10px}
   .sh{background:linear-gradient(var(--g-sky2),var(--sh-mint) 60%,var(--sh-low))}
   .sh-sc{-webkit-mask:none;mask:none;border-radius:0}.sh-hero{background:linear-gradient(var(--g-sky1),var(--g-sky2) 70%)}
-  .sh-stage{bottom:8px}.sh-top{left:16px;right:12px;top:10px}
+  .sh-stage{bottom:8px}.sh-hero{border-radius:0 0 24px 24px}.sh-top{left:16px;right:12px;top:10px}
   .sh-gg{grid-template-columns:repeat(4,1fr)}.sh-gc.w{grid-column:span 2;grid-row:span 2;height:auto}.sh-g3{grid-template-columns:repeat(5,1fr)}.sh-body.sh-pg{max-width:none}
   .sh-inv{margin-top:0}.sh-inv .gl{padding:12px 16px 6px}.sh-inv .cd{font-size:32px}
   .sh-sheet{max-height:96svh;border-radius:24px;margin-bottom:2svh}.gd>.sh-cov{height:96px}.gd>.sh-cov i{font-size:56px}.sh-pc canvas{width:130px;height:122px}
