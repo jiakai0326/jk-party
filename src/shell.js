@@ -168,7 +168,7 @@
   }
 
   // ── 挑战 ──
-  const shChalP = () => { const C = shChal(); return C && C.mount ? '<div id="chalBox"></div>' : `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">挑战</h1></header><div class="sh-soon"><div><h2>快来了</h2><p>和朋友一起运动，互相看到今天谁做完。做好了就会开在这里。</p></div><canvas id="soonCv"></canvas></div><button class="gl-btn soft sh-wide" data-go="games">先去玩游戏</button></div>`; };
+  const shChalP = () => { const C = shChal(); return C && C.mount ? '<div id="chalBox" class="sh-body sh-pg"></div>' : `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">挑战</h1></header><div class="sh-soon"><div><h2>快来了</h2><p>和朋友一起运动，互相看到今天谁做完。做好了就会开在这里。</p></div><canvas id="soonCv"></canvas></div><button class="gl-btn soft sh-wide" data-go="games">先去玩游戏</button></div>`; };
 
   // ── 我 ──
   let shSt = null, shStAt = 0;

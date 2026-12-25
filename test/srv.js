@@ -30,6 +30,7 @@ module.exports = function start({ lat = 0, html }) {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(html)); }
     if (u.pathname === '/version.json') { const f = path.join(path.dirname(html), 'version.json'), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json' }); return res.end(ok ? fs.readFileSync(f) : '{}'); } // 🆕 有新版的提示问这个（news.js）
+    if (/^\/covers\/[a-z0-9_]+\.webp$/.test(u.pathname)) { const f = path.join(path.dirname(html), u.pathname), ok = fs.existsSync(f); res.writeHead(ok ? 200 : 404, { 'content-type': 'image/webp' }); return res.end(ok ? fs.readFileSync(f) : ''); } // 游戏封面
     if (u.pathname === '/fake-sb.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(fs.readFileSync(path.join(__dirname, 'fake_sb.js'))); }
     if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
