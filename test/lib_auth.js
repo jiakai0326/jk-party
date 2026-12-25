@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path');
 let browser, srv, base; const errs = [];
 exports.sleep = ms => new Promise(r => setTimeout(r, ms));
-exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html') }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch(); return srv; };
+exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html'), live: o.live }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch(); return srv; };
 exports.done = async () => { await exports.sleep(200); await browser.close(); srv.close(); return errs; };
 // 只开页、不按任何东西（登入画面用）。o：{ w, h, store: { 'pg.xx': 值 }, on: 登入开关, hash, room, ctx: 用同一台手机再开一页 }
 exports.open = async (name, o = {}) => {

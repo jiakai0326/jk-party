@@ -11,14 +11,16 @@ if _nv!=sorted(_nv,key=_k,reverse=True) or len(set(_nv))!=len(_nv): sys.exit('bu
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()  # offline.js 要先跑（✈️ 离线模式）
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
-extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','skin_bond.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','mic.js'] if __import__('os').path.exists('src/'+f))
+extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin1.js','skin_bond.js','look_2.js','look_5.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','mic.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
 import os
 for f in ['extra2.css','extra3.css','premium.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/snd.js',encoding='utf8').read(); css+=open('src/snd.css',encoding='utf8').read()  # 🔈 没有声音的小牌子和修理卡
+extra+='\n'+open('src/look_3.js',encoding='utf8').read()  # look_3：跑道、木头人、龙舟、跳绳、赶羊的画面
 extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
+extra+='\n'+open('src/look_1.js',encoding='utf8').read()  # 🎨 LOOK1：叠高楼、别踩白块、眼力王的画面
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
 extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
