@@ -7,7 +7,7 @@ const path = require('path');
   const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
   // 在线首页有「离线玩」的按钮
   await h.ev(() => window.__party.x('home')()); await sleep(400);
-  say('online home shows offline button', await h.has('#offOn'));
+  await h.click('[data-nav=me]'); say('online home shows offline button', await h.has('#offOn')); await h.click('[data-nav=hall]');
   // 按了之后：重新载入，变离线模式；之后整个页面完全不准上网
   // 页面本身、字体、脚本可以（真手机上由 sw.js 存起来）；房间 / 数据库 / realtime / 直连一个都不准
   const net = []; await h.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); net.push(t + ' ' + q.url()); return r.abort(); });
@@ -43,6 +43,6 @@ const path = require('path');
   say('no network used', net.length === 0, net.slice(0, 5).join(' '));
   // 回到联机
   await h.ev(() => window.__party.x('home')()); await sleep(300); await h.page.unroute('**/*');
-  await h.click('#offOff', 1500); say('back online', (await h.ev(() => window.__jkOff)) === '' && (await h.has('#offOn')));
+  await h.click('#offOff', 1500); say('back online', (await h.ev(() => window.__jkOff)) === '' && (await h.has('#hall')));
   console.log('ERRORS', JSON.stringify(await done([h])));
 })();

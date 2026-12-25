@@ -28,14 +28,14 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   const a = await open('new');
   say('first visit: no card', !(await a.has('#newsLay')) && (await a.has('#hall')));
   say('first visit: marked as seen', (await a.seen()) === APP_V, await a.seen());
-  say('home shows the running version', (await a.ev(() => document.querySelector('#newsBtn').textContent)).includes('v' + APP_V));
+  await a.page.click('[data-nav=me]'); say('home shows the running version', (await a.ev(() => document.querySelector('#newsBtn').textContent)).includes('v' + APP_V));
   await a.page.click('#newsBtn'); await sleep(300);
   const all = await a.ev(() => ({ n: document.querySelectorAll('#nwBox .nw-v').length, ver: document.querySelector('#nwVer').textContent, vs: [...document.querySelectorAll('#nwBox .nw-vh b')].map(b => b.textContent), lines: [...document.querySelectorAll('#nwBox .nw-v')].map(v => v.querySelectorAll('li').length) }));
   say('whole list from home', all.n >= 5 && all.ver === 'v' + APP_V && all.vs[0] === 'v' + APP_V, JSON.stringify(all.vs));
   say('every version has 1 to 5 lines', all.lines.every(n => n >= 1 && n <= 5), all.lines.join(','));
   const cmp = (x, y) => { const p = x.split('.'), q = y.split('.'); for (let i = 0; i < 3; i++) if (+p[i] !== +q[i]) return +p[i] - +q[i]; return 0; };
   say('versions newer than this build are hidden', all.vs.every(v => cmp(v.slice(1), APP_V) <= 0));
-  await a.page.click('#nwX'); await sleep(200); say('list closes with one tap', !(await a.has('#newsLay')));
+  await a.page.click('#nwX'); await sleep(200); say('list closes with one tap', !(await a.has('#newsLay'))); await a.page.click('[data-nav=hall]');
   // 2. 菜单里的入口（大厅）
   await a.page.fill('#nm', '新人'); await a.page.click('#host'); await a.page.waitForSelector('.lobby'); await sleep(400);
   say('no card after entering a room', !(await a.has('#newsLay')));
@@ -80,8 +80,8 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   say('card shows the last 3 missed versions + see all', card.vs.length === 3 && card.vs[0] === 'v' + APP_V && card.more, card.vs.join(' '));
   say('card fits the screen (390x844)', (await vis(b, '#nwCard')) && (await vis(b, '#nwOk')));
   await b.shot('news_card_390');
-  await b.page.mouse.click(12, 12); await b.page.waitForSelector('.lobby'); await sleep(400);
-  say('one tap closes, then into the hall as before', !(await b.has('#newsLay')) && (await b.room()) === 'HALL', await b.room());
+  await b.page.mouse.click(12, 12); await sleep(400);
+  say('one tap closes, then the plaza (not a room)', !(await b.has('#newsLay')) && (await b.room()) === null && (await b.has('#hall')), await b.room());
   await b.page.reload(); await b.page.waitForSelector('.lobby, #hall'); await sleep(600);
   say('never twice for the same version', !(await b.has('#newsLay')) && (await b.seen()) === APP_V);
   await b.ev(() => window.__party.x('home')()); await sleep(300);
@@ -96,8 +96,8 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   await c.page.click('#nwAll'); await sleep(300);
   say('see all opens the whole list', (await c.ev(() => document.querySelectorAll('#nwBox .nw-v').length)) === all.n);
   await c.shot('news_list_375');
-  await c.page.click('#nwX'); await c.page.waitForSelector('.lobby'); await sleep(300);
-  say('closing the list continues into the hall', (await c.room()) === 'HALL');
+  await c.page.click('#nwX'); await sleep(300);
+  say('closing the list: the plaza', (await c.room()) === null && (await c.has('#hall')));
 
   // 6. 以前就在玩、还没有记录的人（这个功能第一次上线）：看最近 3 版
   const d = await open('legacy', { seed: { 'pg.name': '阿强' }, vp: { width: 375, height: 667 } });
@@ -122,7 +122,7 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   await f.shot('news_card_740');
   await f.page.click('#nwAll'); await sleep(300); say('list fits (740x360)', (await vis(f, '#nwX')) && (await f.ev(() => document.querySelector('#nwBox').getBoundingClientRect().top >= 0)));
   await f.shot('news_list_740');
-  await f.page.click('#nwX'); await f.page.waitForSelector('.lobby'); await sleep(300);
+  await f.page.click('#nwX'); await sleep(300);
   f.st.remote = '99.0.0'; await f.ev(() => window.__party.x('newsCheck')(true)); await sleep(400);
   say('bar fits (740x360)', await vis(f, '#newsBar')); await f.shot('news_bar_740');
   // 首页上的那一条（不在房间）
@@ -138,7 +138,7 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   // 9. 离线模式：不问
   const o = await open('off', { seed: { 'pg.offline': '1' }, remote: '99.0.0' });
   await o.page.waitForSelector('#offGo'); o.hits.length = 0; await o.ev(() => window.__party.x('newsCheck')(true)); await sleep(300);
-  say('offline mode: no check, page works', o.hits.length === 0 && !(await vis(o, '#newsBar')) && (await o.has('#newsBtn')));
+  say('offline mode: no check, page works', o.hits.length === 0 && !(await vis(o, '#newsBar')) && (await o.has('#offGo')));
 
   await browser.close(); srv.close();
 
