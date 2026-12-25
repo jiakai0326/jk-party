@@ -1,0 +1,160 @@
+
+/* ───── 游戏里面的玻璃（HUD）─────
+   只在游戏里：body 没有 .glass 的时候。每条都用 body:not(.glass) 开头，才盖得过各个游戏自己后来加的样式。
+   只改颜色、字体、边线、阴影；按键的位置和大小在各个游戏里，这里不碰（手感）。
+   玻璃 = 半透明深蓝 + 上缘一条亮线。不用 backdrop-filter、不放一直动的效果（手机会烫）。换颜色只换最上面这一段。 */
+:root{--h-box:rgba(13,23,56,.72);--h-box2:rgba(13,23,56,.9);--h-top:rgba(255,255,255,.34);--h-edge:rgba(196,214,255,.22);
+--h-sh:inset 0 1px 0 var(--h-top),inset 0 0 0 1px var(--h-edge),0 4px 12px rgba(4,10,30,.28);
+--h-btn:linear-gradient(170deg,rgba(92,122,196,.78),rgba(20,33,78,.82) 62%);--h-btnsh:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(196,214,255,.32),0 5px 12px rgba(4,10,30,.36);
+--h-pr:linear-gradient(170deg,#6f93ff,#1f55ee 60%);--h-prsh:inset 0 1.5px 0 rgba(255,255,255,.6),0 6px 16px rgba(20,60,190,.38);
+--h-knob:radial-gradient(circle at 36% 28%,#fff,#dfe8ff 52%,#9fb6ee);--h-ye:#ffcf3d}
+body:not(.glass){--bg:#0a1230;--panel:#13214d;--panel2:#1b2c62;--line:rgba(176,198,255,.2);--hair:rgba(196,214,255,.16);--hair2:rgba(196,214,255,.28);
+--ink:#f4f7ff;--mute:#b6c3e2;--dim:#8d9bc2;--gold:#ffcf3d;--gold2:#ffe08a;--gold3:rgba(150,178,255,.5);--goldbg:linear-gradient(180deg,#ffe07a,#ffc928);--ivory:#fff;--surf:linear-gradient(180deg,#1b2c62,#111d45);--fd:var(--fb);
+background-color:#0a1230;background-image:linear-gradient(180deg,#1a3273 0,#101d4b 44%,#0a1230 100%)}
+body:not(.glass)::before{display:none}
+
+/* 基本元件 */
+body:not(.glass) .btn{background:linear-gradient(170deg,#2c4182,#1a2b61 62%);border-color:rgba(196,214,255,.2);color:#f4f7ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 5px 14px rgba(4,10,30,.3);letter-spacing:0}
+body:not(.glass) .btn.big{letter-spacing:.02em}
+body:not(.glass) .btn.gold{background:var(--h-pr);color:#fff;box-shadow:var(--h-prsh)}
+body:not(.glass) .btn.ghost{background:none;box-shadow:none;color:#cfdcff}
+body:not(.glass) .btn.evilbtn{background:linear-gradient(170deg,#c8443c,#8d211d);border-color:rgba(255,190,180,.35);color:#fff}
+body:not(.glass) .btn.wa{background:linear-gradient(170deg,#33b071,#1b8a50);border-color:transparent;color:#fff}
+body:not(.glass) .panel{background:linear-gradient(170deg,rgba(38,58,120,.9),rgba(17,29,70,.92) 60%);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) input:not([type=range]):not([type=checkbox]),body:not(.glass) textarea{background:rgba(6,12,34,.6);border-color:rgba(176,198,255,.28);color:#f4f7ff}
+body:not(.glass) input:focus,body:not(.glass) textarea:focus{border-color:#8fabff}
+body:not(.glass) .pill{background:rgba(120,150,235,.22);border-color:rgba(196,214,255,.3);color:#f4f7ff}
+body:not(.glass) .link{color:#b9ccff}
+body:not(.glass) .note{background:rgba(255,207,61,.16);border-color:rgba(255,207,61,.36);color:#ffe9ad}
+body:not(.glass) .line.meRow{background:rgba(111,147,255,.24)}
+body:not(.glass) .spin{border-color:rgba(196,214,255,.2);border-top-color:#8fabff}
+body:not(.glass) .tab.on,body:not(.glass) .cat.on,body:not(.glass) .seg button.on{background:var(--h-pr);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+body:not(.glass) .startbar{background:linear-gradient(180deg,rgba(10,18,48,0),rgba(10,18,48,.94) 36%)}
+body:not(.glass) .sheet{background:linear-gradient(180deg,#1d3070,#111d48 180px);border-top-color:rgba(255,255,255,.34)}
+body:not(.glass) .sheetbg{background:rgba(5,10,30,.62)}
+body:not(.glass) .sh-h b{color:#fff;letter-spacing:0}
+
+/* 上面那排：细一点，画面多一点 */
+body:not(.glass) .top{height:42px;gap:6px;padding:0 8px;background:#101c48;box-shadow:inset 0 -1px 0 rgba(196,214,255,.16)}
+body:not(.glass) .roomchip{height:30px;padding:0 10px;border-radius:99px;border-color:transparent;letter-spacing:.08em;color:#fff;background:rgba(120,150,235,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+body:not(.glass) .ttl{font-weight:800;letter-spacing:0;color:#fff}
+body:not(.glass) .ib{background:rgba(120,150,235,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(196,214,255,.12)}
+body:not(.glass) .ib.mic.on{background:#e8413c;box-shadow:0 0 0 2px rgba(255,120,110,.5)}
+body:not(.glass) .emobar{background:#17265a}
+@media (max-width:430px){body:not(.glass) .roomchip i{display:none}}
+@media (orientation:landscape) and (max-height:560px){body:not(.glass) .stage .top{height:40px}}
+body:not(.glass) .toast{background:var(--h-box2);color:#fff;border-radius:99px;box-shadow:var(--h-sh);padding:10px 18px}
+
+/* ── 各个游戏上面的小格子 ── */
+body:not(.glass) :is(.kat-bx,.sn-hp,.sn-mid,.zp-hp,.zp-time,.zp-kd,.hid-me,.hid-mid:not(.hot),.hid-sc,.tq-mid,.tq-side,.kat-msg,.sn-msg){background:var(--h-box);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) :is(.kat-feed,.sn-feed,.hid-feed,.zp-feed)>div{background:rgba(13,23,56,.66)}
+body:not(.glass) :is(.kat-feed,.sn-feed)>div.me{box-shadow:inset 0 0 0 1px rgba(143,171,255,.8)}
+body:not(.glass) :is(.kat-pos b,.kat-lap b,.sn-mid b,.kat-msg h4,.sn-msg h4){color:#fff}
+body:not(.glass) :is(.kat-set,.sn-set,.kat-ctr,.sn-ctr,.sn-nsw){background:var(--h-box);border-color:transparent;box-shadow:var(--h-sh);color:#fff}
+body:not(.glass) :is(#katCv canvas.kat-map,#zjCv canvas.sn-map){border-color:transparent;background:rgba(13,23,56,.6);box-shadow:0 0 0 1px var(--h-edge),0 4px 12px rgba(4,10,30,.28)}
+body:not(.glass) :is(.kat-sh,.sn-sh,.tq-pk){background:linear-gradient(180deg,#22367a,#121f4c 150px);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 40px rgba(2,6,22,.55)}
+body:not(.glass) :is(.kat-sw,.sn-sw):checked{background:#3d6bf5}
+body:not(.glass) .kat-two button.on{background:var(--h-pr);color:#fff;border-color:transparent}
+
+/* ── 摇杆和按键（大小、位置不变）── */
+body:not(.glass) :is(.gou-joy,.sn-joy,.hid-joy){background:radial-gradient(circle,rgba(13,23,56,.32) 56%,rgba(143,171,255,.24));border-color:rgba(214,226,255,.42);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}
+body:not(.glass) .hid-joy{box-shadow:inset 0 0 0 1.5px rgba(214,226,255,.42),inset 0 2.5px 0 rgba(255,255,255,.3)}
+body:not(.glass) :is(.gou-joy b,.sn-joy b,.hid-joy b,.kat-wheel b){background:var(--h-knob);box-shadow:0 3px 9px rgba(4,10,30,.42)}
+body:not(.glass) :is(.kat-b,.sn-b,.hid-b,.zp-rl,.zp-tap){background:var(--h-btn);border-color:transparent;box-shadow:var(--h-btnsh);color:#fff}
+body:not(.glass) :is(.kat-b small,.sn-b small,.kat-wheel::before){color:#e3eaff}
+body:not(.glass) .kat-b.st{color:#fff}
+body:not(.glass) .kat-wheel{background:var(--h-btn);border-color:transparent;box-shadow:var(--h-btnsh)}
+body:not(.glass) :is(.kat-b.dr,.sn-b.sc,.hid-b.mn){background:var(--h-pr);box-shadow:var(--h-prsh)}
+body:not(.glass) #hidCv.seek .hid-b.mn{background:linear-gradient(170deg,#ffa05a,#e2611b 62%)}
+body:not(.glass) .hid-b.s2.go{background:linear-gradient(170deg,#4cc98d,#1f8656 62%)}
+body:not(.glass) .kat-b.it.has{background:linear-gradient(170deg,#ffe58c,#ffc21f 62%);color:#2b2100;box-shadow:var(--h-btnsh)}
+body:not(.glass) .kat-b.it.has small{color:#2b2100}
+body:not(.glass) :is(.kat-b.on,.sn-b.on){background:linear-gradient(170deg,#8fabff,#3d6bf5 62%)}
+body:not(.glass) .hid-b.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+body:not(.glass) .gou-b{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 0 0 1.5px rgba(255,255,255,.26),0 5px 13px rgba(4,10,30,.4)}
+body:not(.glass) .gou-b.h{background:linear-gradient(170deg,#a486ff,#5b31d6 64%)}
+body:not(.glass) .gou-b.p{background:linear-gradient(170deg,#ffab6b,#e2571b 64%)}
+body:not(.glass) .gou-b.f{background:linear-gradient(170deg,#7cc8ff,#1f74cf 64%)}
+body:not(.glass) .gou-b.c{background:linear-gradient(170deg,#ff9cc4,#d6407c 64%)}
+body:not(.glass) .gou-b.h.ult{box-shadow:0 0 0 3px #ffd8a8,0 0 0 6px #ff922b,inset 0 2px 0 rgba(255,255,255,.55)}
+body:not(.glass) :is(.gou-b.h.on,.gou-b.f.on){box-shadow:0 0 0 3px var(--h-ye),inset 0 2px 0 rgba(255,255,255,.55)}
+body:not(.glass) .zp-fire{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 0 0 1.5px rgba(255,255,255,.28),0 6px 16px rgba(4,10,30,.45)}
+body:not(.glass) .zp-tap.on{box-shadow:inset 0 0 0 2px var(--h-ye);color:var(--h-ye)}
+
+/* 其他游戏的小格子和按键（同一套） */
+body:not(.glass) :is(.hrd-hp,.hrd-mid,.hrd-msg,.ob-chip,.ob-msg,.ob-who,.mvr-hl,.mvr-hr span,.mvr-hr button,#mvrMeter){background:var(--h-box);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) :is(.hrd-say div:not(.bad),.ob-emo button){background:var(--h-box);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) :is(.hrd-joy,.hrd-aim,.ob-joy){background:radial-gradient(circle,rgba(13,23,56,.32) 56%,rgba(143,171,255,.24));border-color:rgba(214,226,255,.42);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}
+body:not(.glass) :is(.hrd-joy b,.ob-joy b){background:var(--h-knob);box-shadow:0 3px 9px rgba(4,10,30,.42)}
+body:not(.glass) .hrd-b{background:var(--h-btn);border-color:transparent;box-shadow:var(--h-btnsh);color:#fff}
+body:not(.glass) .hrd-b.on{background:linear-gradient(170deg,#8fabff,#3d6bf5 62%)}
+body:not(.glass) .hrd-card{background:linear-gradient(170deg,#2a4186,#182759 62%);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) #bndMove{background:var(--h-box);border-color:rgba(214,226,255,.4)}
+body:not(.glass) :is(.sgk,.br-b,.ttpad button,.sl-b,.im-b){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),0 4px 10px rgba(4,10,30,.3)}
+body:not(.glass) :is(.sgk:not(.d),.br-b:not(.jump,.hit,.shoot,.sp),.ttpad button:not(.hd)){background:linear-gradient(170deg,#4a64ab,#24366f 62%)}
+body:not(.glass) :is(.sgk.d,.br-b.hit){background:linear-gradient(170deg,#ff6f91,#cf2350 62%)}
+body:not(.glass) .sgpw{border-color:#5b83ff;background:#101c48}
+body:not(.glass) .sgpw.ready{border-color:#ffe066}
+body:not(.glass) :is(.br-pad,.sgpad,.ttpad){background-color:transparent}
+
+/* 勾勾乐：准备那一页 */
+body:not(.glass) .gou-pick{background:linear-gradient(180deg,rgba(12,21,54,0),rgba(12,21,54,.86) 20%,rgba(12,21,54,.96))}
+body:not(.glass) .gou-pt{letter-spacing:0}
+body:not(.glass) .gou-pt b{background:var(--h-ye);color:#2b2100}
+body:not(.glass) .gou-card{background:linear-gradient(170deg,color-mix(in srgb,var(--hc) 82%,#fff),color-mix(in srgb,var(--hc) 46%,#101c48) 78%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
+body:not(.glass) .gou-card.on{box-shadow:0 0 0 3px var(--h-ye),inset 0 1.5px 0 rgba(255,255,255,.5)}
+body:not(.glass) .gou-card i{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55)}
+body:not(.glass) .gou-pn.sel{background:var(--h-ye);color:#2b2100}
+body:not(.glass) .gou-go.ok{background:rgba(63,190,120,.3);color:#d9ffe8;box-shadow:inset 0 0 0 1px rgba(120,230,170,.5)}
+body:not(.glass) .gou-nw{font-family:var(--fb)}
+
+/* ── 结算：谁赢、名次、一个大按钮 ── */
+body:not(.glass) .endcard{background:linear-gradient(180deg,#2450c4 0,#152a6c 36%,#0c1740 74%);-webkit-backdrop-filter:none;backdrop-filter:none}
+body:not(.glass) .endcard h3{color:#fff;font-weight:900;letter-spacing:0;line-height:1.2}
+body:not(.glass) .endcard :is(.sub,.hint){color:#cddaff}
+body:not(.glass) .erow{color:#f4f7ff}
+body:not(.glass) .endcard .erow{flex:none;padding:8px 12px;margin-bottom:5px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+body:not(.glass) .endcard .erow b{color:#fff}
+body:not(.glass) :is(.erow.me,.endcard .erow.me){background:rgba(255,207,61,.2);box-shadow:inset 0 0 0 1.5px rgba(255,214,92,.75)}
+body:not(.glass) .erow.me b{color:#ffe08a}
+body:not(.glass) .gr-row{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body:not(.glass) .gr-row.on{background:rgba(255,255,255,.18)}
+body:not(.glass) .gr-row.me{background:rgba(255,207,61,.2);box-shadow:inset 0 0 0 1.5px rgba(255,214,92,.75)}
+body:not(.glass) .gr-s{color:#fff}
+body:not(.glass) .gr-more span{background:rgba(6,12,34,.42)}
+body:not(.glass) .endcard .btn{min-height:48px}
+body:not(.glass) .endcard .btn.gold.big{min-height:58px;font-size:19px;border-radius:18px}
+.he-foot{flex:none;position:sticky;bottom:0;z-index:2;padding-top:6px}
+.he-foot .btn+.btn{margin-top:8px}
+.he-pod{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:var(--ph,150px);margin:4px auto 10px;width:100%;max-width:340px;order:0}
+.he-p{position:relative;flex:1 1 0;min-width:0;height:80%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.he-p.w{flex:1.25 1 0;height:100%}
+.he-pod .he-p canvas{flex:1 1 0;min-height:0;width:100%!important;height:auto!important;object-fit:contain;object-position:50% 100%;position:relative!important;inset:auto!important;z-index:1}
+.he-p i{flex:none;width:100%;box-sizing:border-box;padding:4px 6px 5px;border-radius:12px 12px 6px 6px;font:800 12px/1.3 var(--fb);color:#e6edff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.he-p.w i{padding:7px 6px 9px;font-size:14px;color:#2b2100;background:linear-gradient(180deg,#ffe07a,#ffc21f)}
+.he-pod .he-p.w canvas{transform-origin:50% 100%;animation:heHop .72s cubic-bezier(.3,0,.5,1) .35s 4 both}
+.he-pod.still .he-p canvas,.he-pod.lost .he-p canvas{animation:none!important}
+@keyframes heHop{0%,100%{transform:none}14%{transform:scale(1.07,.9)}46%{transform:translateY(-15%) scale(.97,1.04)}82%{transform:scale(1.05,.93)}}
+@media (orientation:landscape) and (max-height:560px){
+.endcard.he:not(.gr-card){padding-left:calc(38% + env(safe-area-inset-left))}
+.endcard.he:not(.gr-card)>.he-pod{position:absolute;left:calc(12px + env(safe-area-inset-left));top:12px;bottom:130px;height:auto;width:calc(38% - 28px);margin:0}
+.endcard.he:not(.gr-card)>.he-foot{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:calc(38% - 28px)}
+.gr-card>.he-pod{display:none}
+body:not(.glass) .endcard h3{font-size:22px;margin:2px 0}
+}
+@media (prefers-reduced-motion:reduce){.he-pod .he-p.w canvas{animation:none}}
+/* 小游戏的身份卡、点点乐：原本棕色的条纹换成蓝色 */
+body:not(.glass) .rolecard{background:repeating-linear-gradient(45deg,#2a4796,#2a4796 6px,#1d3373 6px,#1d3373 12px);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) .mg.tapg{background:radial-gradient(circle at 50% 55%,#2b478f,#16244b 70%)}
+body:not(.glass) .cw-ord{background:linear-gradient(170deg,#2f57c8,#182a68 70%);border-color:transparent;box-shadow:var(--h-sh)}
+body:not(.glass) .cw-ord small{color:#d5e0ff}
+body:not(.glass) .qo.q2{background:#a87a00}
+body:not(.glass) .qo.q3{background:#1b8a4b}
+body:not(.glass) .ft-pad{background:#0d1739}
+body:not(.glass) .ft-joy{background:rgba(120,150,235,.16);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24)}
+body:not(.glass) .ft-joy.on{background:rgba(120,150,235,.28)}
+body:not(.glass) .ft-joy b{background:var(--h-knob)}
+body:not(.glass) .ft-go{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}
+body:not(.glass) .seg button:not(.on){background:rgba(6,12,34,.5)}
+body:not(.glass) .ob-b{background:var(--h-btn);border-color:transparent;box-shadow:var(--h-btnsh)}
+body:not(.glass) .ob-b.ju{background:var(--h-pr);box-shadow:var(--h-prsh)}

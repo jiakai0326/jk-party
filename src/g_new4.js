@@ -47,13 +47,15 @@
   }
   const czWho = (g, id, role2, you) => `<div class="tx-who">${avatar(id, 'sm')} <b>${esc(pname(id))}</b> ${role2}${id === you ? '（就是你！）' : ''}</div>`;
   const czDeal = (ids, items, per) => { const have = {}; ids.forEach(id => (have[id] = [])); const order = shuffle(ids); items.forEach((x, i) => have[order[i % order.length]].push(x)); if (per) { let k = 0; for (const id of order) while (have[id].length < per) have[id].push(items[k++ % items.length]); } return have; };
+  const czDealOn = (g, items, per) => { const ids = g.ids.filter(id => !coGone(g, id)), have = czDeal(ids, items, ids.length <= 2 ? 0 : per); g.ids.forEach(id => (have[id] = have[id] || [])); return have; }; // 只发给在的人
+  const czBotOr = (g, own) => { const o = own[0]; return o && (isBot(o) || own.every(id => isBot(id) || coGone(g, id))) ? o : null; }; // 电脑、或者不在的人：房主帮他按
   const czRot = (g, n = 0) => { const hs = coAct(g); return hs[(g.stage - 1 + (g.rot || 0) + (g.rn || 0) + n) % hs.length]; }; // 轮到谁：只从在的人里面挑
 
   // ───────── 🔢 数字接力：数字分散在大家手机上，照顺序按 ─────────
   czDef('seq', { icon: '🔢', name: '数字接力', sub: '数字在大家手机上，照顺序一个一个按', how: '一堆数字分散在大家的手机上。要全队照顺序（从小到大，后面的关会变成从大到小）一个一个按完。所以要喊：「我有 7！谁有 8？」按错顺序全队扣一条命。越后面数字越多、越乱。', color: '#3d8bd9', tip: '第 1 关是 1 到 12。', fail: '按之前先喊你的数字' }, {
     setup(g) { const s = g.stage, n = Math.min(24, 9 + s * 3 + Math.max(0, g.ids.length - 3)), pool = s === 1 ? Array.from({ length: n }, (_, i) => i + 1) : shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n); g.desc = s >= 3 && s % 2 === 1; g.seq = pool.sort((a, b) => (g.desc ? b - a : a - b)); g.have = czDeal(g.ids, shuffle(g.seq)); g.done = 0; g.need = n; g.tl = 40 + n * 2; },
     tap(st, g, id, x) { x = +x; if (!(g.have[id] || []).includes(x) || g.seq.indexOf(x) < g.done) return false; if (x === g.seq[g.done]) { g.done++; czOk(g, id, `✓ ${esc(pname(id))} 按了 ${x}`); } else czBad(st, g, id, `✗ ${esc(pname(id))} 按了 ${x}，还没轮到　-❤️`); },
-    bot(g) { const x = g.seq[g.done], o = g.ids.find(id => g.have[id].includes(x)); return o && isBot(o) ? [o, x] : null; },
+    bot(g) { const x = g.seq[g.done], o = czBotOr(g, g.ids.filter(id => g.have[id].includes(x))); return o ? [o, x] : null; },
     say: g => (g.desc ? '这关从大到小！' : '从小到大，喊出来！'), hint: g => (g.desc ? '⬇ 从大到小' : '⬆ 从小到大') + '，按错扣命',
     next: s => `下一关：${Math.min(24, 9 + s * 3)} 个数字${s >= 2 ? '，不是连号的' : ''}${s >= 3 && s % 2 === 1 ? '，而且从大到小' : ''}`,
     body: (V, g, you) => `<div class="cz-grid c3">${(g.have[you] || []).slice().sort((a, b) => a - b).map(x => `<button class="cz-b nohold ${g.seq.indexOf(x) < g.done ? 'done' : ''}" data-cz="${x}" ${g.seq.indexOf(x) < g.done ? 'disabled' : ''}>${x}</button>`).join('') || '<p class="hint center">这局你在旁边看</p>'}</div>`,
@@ -62,7 +64,8 @@
   // ───────── 🧮 凑数：大家的牌加起来刚好等于目标 ─────────
   czDef('sum', { icon: '🧮', name: '凑数', sub: '每人几张数字牌，加起来要刚好', how: '画面上有一个目标数字。每个人手上有几张数字牌，按一下就加进去，再按一下拿回来。全队加起来刚好等于目标就过一题。你只看到自己加了什么和现在的总数，所以要讲：「我加 7，你再加 5」。时间内凑够题数就过关。后面的关数字更大，还有负数。', color: '#2aa198', tip: '没有扣命，只有时间。', over: '⏰ 时间到！', fail: '一个人指挥，其他人报自己有什么牌' }, {
     setup(g) { g.L = 3; g.lives = 3; g.need = 3 + g.stage; g.tl = 70; this.round(g); },
-    round(g) { const s = g.stage, mx = s === 1 ? 9 : s === 2 ? 15 : 25, per = g.ids.length > 6 ? 3 : 4; g.cards = {}; g.on = {}; g.ids.forEach(id => { g.cards[id] = Array.from({ length: per }, () => (s >= 3 && Math.random() < 0.25 ? -1 : 1) * (1 + Math.floor(Math.random() * mx))); g.on[id] = []; });
+    hand(g) { const s = g.stage, mx = s === 1 ? 9 : s === 2 ? 15 : 25; return Array.from({ length: g.ids.length > 6 ? 3 : 4 }, () => (s >= 3 && Math.random() < 0.25 ? -1 : 1) * (1 + Math.floor(Math.random() * mx))); },
+    round(g) { const s = g.stage; g.cards = {}; g.on = {}; g.ids.forEach(id => { g.cards[id] = coGone(g, id) ? [] : this.hand(g); g.on[id] = []; }); // 不在的人不发牌（不然答案要用到他的牌）
       const pick = shuffle(g.ids.flatMap(id => g.cards[id].map((v, i) => [id, i, v]))).slice(0, clamp(2 + Math.floor(s / 2) + Math.floor(g.ids.length / 2), 2, 7)); g.sol = pick.map(p => [p[0], p[1]]); g.target = pick.reduce((a, p) => a + p[2], 0); g.rn = (g.rn || 0) + 1; },
     tap(st, g, id, x) { const i = +x, c = g.cards[id]; if (!c || c[i] == null) return false; const on = g.on[id], j = on.indexOf(i); if (j >= 0) on.splice(j, 1); else on.push(i);
       const tot = g.ids.reduce((a, p) => a + g.on[p].reduce((b, k) => b + g.cards[p][k], 0), 0); if (tot === g.target && g.ids.some(p => g.on[p].length)) { czOk(g, id, `🎯 刚好 ${g.target}！`); if (g.got < g.need) this.round(g); } },
@@ -76,7 +79,7 @@
   const MX_C = { R: ['红', '#e5484d'], Y: ['黄', '#f5d90a'], B: ['蓝', '#3e63dd'], W: ['白', '#f4f4f4'], K: ['黑', '#1b1b1b'] };
   const MX_R = [['橙色', 'RY', '#f76808'], ['绿色', 'BY', '#30a46c'], ['紫色', 'BR', '#8e4ec6'], ['粉红色', 'RW', '#f9a8c4'], ['浅蓝色', 'BW', '#96c7f2'], ['灰色', 'KW', '#8b8d98'], ['浅黄色', 'WY', '#fff3a3'], ['深红色', 'KR', '#7a1c22'], ['深蓝色', 'BK', '#1a2a6c'], ['咖啡色', 'BRY', '#7c4a2d'], ['墨绿色', 'BKY', '#1d4d3a'], ['粉紫色', 'BRW', '#c9a3e6'], ['土黄色', 'KRY', '#9a6b1f'], ['浅绿色', 'BWY', '#a6e3b8']];
   czDef('mix', { icon: '🎨', name: '调色盘', sub: '只有一个人知道要调什么颜色', how: '每题只有一个人（轮流当画家）知道要调出什么颜色，比如「紫色」。红、黄、蓝、白、黑五桶颜料分散在大家手机上，按一下倒进去，再按一下拿出来。画家要喊出颜色，大家自己想要加哪几种（紫色 = 红 + 蓝）。画家觉得对了就按「调好了」。调错扣一条命。后面的关要三种颜色一起调。', color: '#8e4ec6', tip: '橙 = 红 + 黄，绿 = 黄 + 蓝，紫 = 红 + 蓝。', fail: '不确定就先讨论，画家不要急着按' }, {
-    setup(g) { g.need = 4 + g.stage; g.tl = 75; g.own = czDeal(g.ids, shuffle(Object.keys(MX_C)), g.ids.length <= 2 ? 0 : 1); this.round(g); },
+    setup(g) { g.need = 4 + g.stage; g.tl = 75; g.own = czDealOn(g, shuffle(Object.keys(MX_C)), 1); this.round(g); },
     round(g) { const pool = MX_R.map((r, i) => i).filter(i => (g.stage <= 1 ? MX_R[i][1].length === 2 && i < 6 : g.stage === 2 ? MX_R[i][1].length === 2 : true) && i !== g.tgt); g.tgt = pool[Math.floor(Math.random() * pool.length)]; g.pot = []; g.rn = (g.rn || 0) + 1; g.who = czRot(g); },
     tap(st, g, id, x) { if (x === 'go') { if (id !== g.who) return false; const p = g.pot.slice().sort().join(''), R = MX_R[g.tgt]; if (p === R[1]) { czOk(g, id, `🎨 ${R[0]} 调对了！`); if (g.got < g.need) this.round(g); } else { czBad(st, g, id, `✗ 调错了！${R[0]} 是 ${[...R[1]].map(c => MX_C[c][0]).join(' + ')}　-❤️`); if (g.ph === 'run') this.round(g); } return; }
       if (!(g.own[id] || []).includes(x)) return false; const j = g.pot.indexOf(x); if (j >= 0) g.pot.splice(j, 1); else g.pot.push(x); },
@@ -93,7 +96,7 @@
     round(g) { const s = g.stage, L = s === 1 ? 3 : s <= 3 ? 4 : 5; g.rn = (g.rn || 0) + 1; g.who = czRot(g); g.code = Array.from({ length: L }, () => Math.floor(Math.random() * 10)); g.inp = [];
       const clues = [], anchor = Math.floor(Math.random() * L);
       for (let i = 0; i < L; i++) { if (s === 1 || i === anchor) clues.push(`第 ${i + 1} 位是 ${g.code[i]}`); else { const j = s >= 3 && Math.random() < 0.5 ? (i + 1 + Math.floor(Math.random() * (L - 1))) % L : anchor, d = g.code[i] - g.code[j]; clues.push(d === 0 ? `第 ${i + 1} 位跟第 ${j + 1} 位一样` : `第 ${i + 1} 位比第 ${j + 1} 位${d > 0 ? '大' : '小'} ${Math.abs(d)}`); } }
-      const tell = g.humans.filter(id => id !== g.who); g.clue = {}; g.ids.forEach(id => (g.clue[id] = [])); shuffle(clues).forEach((c, i) => g.clue[tell.length ? tell[i % tell.length] : g.who].push(c)); },
+      const tell = coAct(g).filter(id => id !== g.who); g.clue = {}; g.ids.forEach(id => (g.clue[id] = [])); shuffle(clues).forEach((c, i) => g.clue[tell.length ? tell[i % tell.length] : g.who].push(c)); },
     tap(st, g, id, x) { if (id !== g.who) return false; if (x === 'del') { g.inp.pop(); return; } if (g.inp.length >= g.code.length) return false; g.inp.push(+x); if (g.inp.length < g.code.length) return;
       if (g.inp.join('') === g.code.join('')) { czOk(g, id, `🔓 开了！密码是 ${g.code.join('')}`); if (g.got < g.need) this.round(g); } else { czBad(st, g, id, `✗ ${g.inp.join('')} 不对　-❤️`); g.inp = []; } },
     say: (g, you) => (g.who === you ? '你是锁匠，叫大家念线索！' : '把你的线索念出来！'), hint: (g, you) => (g.who === you ? '按满就会自动试，错了扣命' : '你没有键盘，只能讲'), next: s => `下一关：${s === 1 ? 3 : s <= 3 ? 4 : 5} 位数${s >= 2 ? '，线索要算' : ''}`,
@@ -106,9 +109,10 @@
     setup(g) { g.need = 3 + g.stage; g.tl = 70; this.round(g); },
     round(g) { const s = g.stage, N = s === 1 ? 3 : s <= 3 ? 4 : 5, pool = shuffle((s <= 1 ? PR_EASY : PR_HARD[(s - 2) % PR_HARD.length]).slice()); g.N = N; g.grid = pool.slice(0, N * N); if (g.grid.length < N * N) g.grid = g.grid.concat(shuffle(PR_EASY).slice(0, N * N - g.grid.length)); g.odd = Math.floor(Math.random() * N * N); const alt = pool.slice(N * N).concat(shuffle(PR_EASY)).filter(x => !g.grid.includes(x)); g.alt = {}; g.ids.forEach((id, i) => (g.alt[id] = alt[i % alt.length])); g.rn = (g.rn || 0) + 1; },
     tap(st, g, id, x) { if (+x === g.odd) { czOk(g, id, `✓ ${esc(pname(id))} 找到了！`); if (g.got < g.need) this.round(g); } else czBad(st, g, id, `✗ ${esc(pname(id))} 按错格　-❤️`); },
-    local(g) { const k = co.key + ':df:' + g.stage + ':' + g.try + ':' + g.rn, h = fx.t(k) > 16000; if (h !== co.dfH) { co.dfH = h; render(); } },
+    wait: g => (g.humans.length > 1 && coAct(g).length < 2 ? 4000 : 16000), // 只剩一个人就没有人可以对：快点提示
+    local(g) { const k = co.key + ':df:' + g.stage + ':' + g.try + ':' + g.rn, h = fx.t(k) > this.wait(g); if (h !== co.dfH) { co.dfH = h; render(); } },
     say: () => '哪一格你们不一样？', hint: () => '找到不一样的那一格，谁按都可以', next: s => `下一关：${s === 1 ? '3×3' : s <= 3 ? '4×4' : '5×5'}，图更像`,
-    body: (V, g, you, K) => `<div class="df-grid" style="--n:${g.N}">${g.grid.map((e, i) => `<button class="nohold ${i === g.odd && fx.t(K + ':df:' + g.stage + ':' + g.try + ':' + g.rn) > 16000 ? 'glow' : ''}" data-cz="${i}">${i === g.odd ? g.alt[you] || e : e}</button>`).join('')}</div>`,
+    body: (V, g, you, K) => `<div class="df-grid" style="--n:${g.N}">${g.grid.map((e, i) => `<button class="nohold ${i === g.odd && fx.t(K + ':df:' + g.stage + ':' + g.try + ':' + g.rn) > CZ.diff.wait(g) ? 'glow' : ''}" data-cz="${i}">${i === g.odd ? g.alt[you] || e : e}</button>`).join('')}</div>`,
   });
 
   // ───────── 📦 快递分拣：谁收什么只有他自己知道 ─────────
@@ -120,7 +124,7 @@
     tap(st, g, id, x) { if (!g.ids.includes(x) || x === id || !g.par[id]) return false; if (g.bin[x] === g.par[id]) { czOk(g, id, `📦 ${esc(pname(id))} → ${esc(pname(x))} ${g.par[id]}`); if (g.stage >= 2 && g.got % 4 === 0 && g.got < g.need) { this.bins(g); g.ids.forEach(p => this.give(g, p)); g.last.t = '🔀 大家收的图案换了！'; g.last.soft = 1; } else this.give(g, id); } else { czBad(st, g, id, `✗ ${esc(pname(id))} 丢错人　-❤️`); this.give(g, id); } },
     bot(g) { const id = g.ids.find(isBot); if (!id) return null; const o = g.ids.find(x => x !== id && g.bin[x] === g.par[id]); return o && Math.random() < 0.25 ? [id, o] : null; },
     say: () => '先问清楚谁收什么！', hint: () => '按一个人 = 把包裹丢给他', next: s => `下一关：要送 ${6 + s * 2} 个${s >= 2 ? '，每送 4 个会换图案' : ''}`,
-    body: (V, g, you) => `<div class="st-top"><div class="st-mine"><small>你收（只有你看到）</small><b>${g.bin[you] || '-'}</b></div><div class="st-par"><small>你手上的包裹</small><b>📦 ${g.par[you] || ''}</b></div></div><div class="cz-grid c${g.ids.length > 5 ? 3 : 2}">${g.ids.filter(id => id !== you).map(id => `<button class="cz-b st nohold" data-cz="${esc(id)}">${avatar(id, 'lg')}<small>${esc(pname(id))}${isBot(id) ? ' 收 ' + g.bin[id] : ''}</small></button>`).join('')}</div>`,
+    body: (V, g, you) => `<div class="st-top"><div class="st-mine"><small>你收（只有你看到）</small><b>${g.bin[you] || '-'}</b></div><div class="st-par"><small>你手上的包裹</small><b>📦 ${g.par[you] || ''}</b></div></div><div class="cz-grid c${g.ids.length > 5 ? 3 : 2}">${g.ids.filter(id => id !== you).map(id => `<button class="cz-b st nohold" data-cz="${esc(id)}">${avatar(id, 'lg')}<small>${esc(pname(id))}${isBot(id) || coGone(g, id) ? ' 收 ' + g.bin[id] : ''}</small></button>`).join('')}</div>`,
   });
 
   // ───────── 💣 扫雷指挥：挖的人看不到炸弹 ─────────
@@ -142,7 +146,7 @@
     showing: (g, K) => Math.floor((fx.t(K + ':sm:' + g.stage + ':' + g.try + ':' + g.rn) - 900) / 750),
     local(g) { const i = this.showing(g, co.key); if (i !== co.smI) { co.smI = i; if (i >= 0 && i < g.sq.length) sfx.pop(); if (i <= g.sq.length) render(); } },
     pre(g) { return CZ.simon.showing(g, co.key) >= g.sq.length; },
-    bot(g) { if (this.showing(g, co.key) < g.sq.length) return null; const x = g.sq[g.done], o = g.ids.find(id => g.own[id].includes(x)); return o && isBot(o) ? [o, x] : null; },
+    bot(g) { if (this.showing(g, co.key) < g.sq.length) return null; const x = g.sq[g.done], o = czBotOr(g, g.ids.filter(id => g.own[id].includes(x))); return o ? [o, x] : null; },
     say: () => '看好了！', hint: (g) => '闪完才可以按', next: s => `下一关：闪 ${Math.min(9, 3 + s)} 个`,
     body(V, g, you, K) { const i = this.showing(g, K), show = i < g.sq.length, c = show && i >= 0 ? SM_C[g.sq[i]] : null, own = g.own[you] || [];
       return `<div class="sm-show ${c ? 'on' : ''}" style="--c:${c ? c[1] : '#222'}">${show ? (c ? `<b>${c[0]}</b><small>第 ${i + 1} 个</small>` : '<b>注意看…</b>') : `<b>${g.done}/${g.sq.length}</b><small>照刚才的顺序按回去</small>`}</div><div class="cz-grid c${Math.max(2, Math.min(3, own.length))}">${own.map(x => `<button class="cz-b mx nohold" style="--c:${SM_C[x][1]};--ink:${x === 3 ? '#222' : '#fff'}" data-cz="${x}" ${show ? 'disabled' : ''}>${SM_C[x][0]}</button>`).join('')}</div>`; },
@@ -150,9 +154,9 @@
 
   // ───────── 🧠 你看我按：你看到的格子，只能叫别人按 ─────────
   czDef('memo', { icon: '🧠', name: '你看我按', sub: '你看到的格子自己不能按，要叫别人按', how: '开始的 4 秒，每个人会看到几格亮起来（每个人看到的不一样），然后全部盖掉。规则是：你看到的格子，你自己不能按，一定要讲给别人按：「第二排第四个！」按到不是亮过的格子，全队扣一条命。全部找出来就过关。越后面要记的越多。', color: '#5b6ee1', tip: '格子是 5×5，先看 4 秒。', fail: '先记好「第几排第几个」再讲' }, {
-    setup(g) { const K = Math.min(12, 3 + g.stage * 2), cells = shuffle(Array.from({ length: 25 }, (_, i) => i)).slice(0, K); g.cell = cells; g.seer = cells.map((_, i) => g.humans[i % g.humans.length]); g.open = []; g.bad = []; g.need = K; g.tl = 50; g.st0 = Date.now() + 5200; },
-    tap(st, g, id, x) { x = +x; if (g.open.includes(x) || g.bad.includes(x)) return false; const i = g.cell.indexOf(x); if (i < 0) { g.bad.push(x); czBad(st, g, id, `✗ ${esc(pname(id))} 按错格　-❤️`); return; } if (g.seer[i] === id && g.humans.length > 1) return false; g.open.push(x); czOk(g, id, `✓ ${esc(pname(id))} 按对了`); },
-    pre(g, you, x) { const i = g.cell.indexOf(+x); if (i >= 0 && g.seer[i] === you && g.humans.length > 1) { fx.toast('这格是你看到的，要叫别人按'); sfx.err(); return false; } },
+    setup(g) { const K = Math.min(12, 3 + g.stage * 2), cells = shuffle(Array.from({ length: 25 }, (_, i) => i)).slice(0, K); g.cell = cells; const hs = coAct(g); g.seer = cells.map((_, i) => hs[i % hs.length]); g.open = []; g.bad = []; g.need = K; g.tl = 50; g.st0 = Date.now() + 5200; },
+    tap(st, g, id, x) { x = +x; if (g.open.includes(x) || g.bad.includes(x)) return false; const i = g.cell.indexOf(x); if (i < 0) { g.bad.push(x); czBad(st, g, id, `✗ ${esc(pname(id))} 按错格　-❤️`); return; } if (g.seer[i] === id && coAct(g).length > 1) return false; g.open.push(x); czOk(g, id, `✓ ${esc(pname(id))} 按对了`); },
+    pre(g, you, x) { const i = g.cell.indexOf(+x); if (i >= 0 && g.seer[i] === you && coAct(g).length > 1) { fx.toast('这格是你看到的，要叫别人按'); sfx.err(); return false; } },
     local(g) { const sh = Date.now() < g.st0 - 1000; if (sh !== co.mmS) { co.mmS = sh; render(); } },
     say: () => '记住你看到的！', hint: () => '你看到的格子自己不能按，讲给别人按', next: s => `下一关：要记 ${Math.min(12, 3 + s * 2)} 格`,
     body(V, g, you) { const show = Date.now() < g.st0 - 1000;
@@ -183,11 +187,11 @@
 
   // ───────── 🎈 托气球：只有自己颜色的气球才拍得到 ─────────
   n4Def('keepup', { icon: '🎈', name: '托气球', sub: '气球不能掉地上，只能拍自己颜色的', how: '大家看同一个画面，气球一直往下掉。点一下气球就会把它拍上去，但是你只拍得动自己颜色的气球（气球上有你的角色）。别人的快掉了，要喊他！气球碰到地上扣一条命（3 条），撑到时间结束就过关。越后面气球越多、掉越快，还有风。', color: '#e0568f', tip: '点气球旁边一点也算。', over: '🎈 气球掉光了', fail: '看到别人的气球快掉，马上喊名字' }, {
-    setup(g) { g.tl = 35 + g.stage * 3; g.surv = 1; g.key = 'keepup'; g.n = clamp(g.humans.length + Math.floor(g.stage / 2), 2, 9); g.own = Array.from({ length: g.n }, (_, i) => g.ids[i % g.ids.length]); },
+    setup(g) { const on = g.ids.filter(id => !coGone(g, id)); g.tl = 35 + g.stage * 3; g.surv = 1; g.key = 'keepup'; g.n = clamp(coAct(g).length + Math.floor(g.stage / 2), 2, 9); g.own = Array.from({ length: g.n }, (_, i) => on[i % on.length]); },
     init: g => ({ b: g.own.map((o, i) => ({ x: 40 + (i * 97) % 280, y: 60 + (i * 53) % 120, vx: 0, vy: 0 })) }),
     tick(g) { if (role !== 'host') return; const h = n4Host(g, () => this.init(g)); if (!h.run) return; const G = 34 + g.stage * 9, wind = g.stage >= 3 ? Math.sin(h.now / 2300) * 26 : 0;
       h.b.forEach((b, i) => { b.vy = Math.min(b.vy + G * h.dt, 150); b.vx += (wind - b.vx) * h.dt * 0.8; b.x += b.vx * h.dt; b.y += b.vy * h.dt; if (b.x < 24) { b.x = 24; b.vx = Math.abs(b.vx); } if (b.x > 336) { b.x = 336; b.vx = -Math.abs(b.vx); } if (b.y < 24) { b.y = 24; b.vy = 20; }
-        if (isBot(g.own[i]) && b.y > 250 + ((i * 37) % 90) && b.vy > 0) { b.vy = -150; b.vx = (Math.random() - 0.5) * 80; }
+        if ((isBot(g.own[i]) || awGone(g.own[i]) > 0) && b.y > 250 + ((i * 37) % 90) && b.vy > 0) { b.vy = -150; b.vx = (Math.random() - 0.5) * 80; }
         if (b.y > 452) { b.y = 40; b.vy = 0; b.x = 40 + Math.random() * 280; n4Hurt('keepup'); } });
       if (h.now - h.sent > 90) { h.sent = h.now; const p = { t: 'ku', b: h.b.flatMap(b => [Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy)]) }; bcast(p); co.rx = { ...p, at: h.now }; } },
     hit(g, id, x, y) { const h = co.h; if (!h || !h.run) return; let best = -1, bd = 70; h.b.forEach((b, i) => { if (g.own[i] !== id) return; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { const b = h.b[best]; b.vy = -165; b.vx = clamp((b.x - x) * 2.2, -70, 70) + (Math.random() - 0.5) * 30; h.sent = 0; } },
@@ -208,7 +212,7 @@
     setup(g) { g.tl = 60; g.key = 'herd'; g.n = Math.min(16, 4 + g.stage * 2); },
     init: g => ({ s: Array.from({ length: g.n }, (_, i) => ({ x: 50 + (i * 71) % 260, y: 250 + (i * 43) % 180, vx: 0, vy: 0, in: 0 })), d: Object.fromEntries(g.ids.map((id, i) => [id, { x: 60 + (i * 80) % 240, y: 440 }])) }),
     tick(g) { const now = performance.now(); if (co.my && now - (co.sentD || 0) > 110 && role !== 'host') { co.sentD = now; bcast({ t: 'hd', id: me.id, x: Math.round(co.my.x), y: Math.round(co.my.y) }); }
-      if (role !== 'host') return; const h = n4Host(g, () => this.init(g)); if (co.my) h.d[me.id] = { ...co.my }; if (!h.run) return; const sp = 62 + g.stage * 9;
+      if (role !== 'host') return; const h = n4Host(g, () => this.init(g)); if (co.my) h.d[me.id] = { ...co.my }; g.humans.forEach((id, i) => { if (coGone(g, id)) delete h.d[id]; else if (!h.d[id]) h.d[id] = { x: 60 + (i * 80) % 240, y: 440 }; }); /* 不在的人的狗先收起来（站着不动会挡住羊） */ if (!h.run) return; const sp = 62 + g.stage * 9;
       for (const [id, d] of Object.entries(h.d)) if (isBot(id)) { const t = h.s.filter(s => !s.in).sort((a, b) => b.y - a.y)[0]; if (t) { const gx = t.x + (t.x - 180) * 0.25, gy = t.y + 46; d.x += clamp(gx - d.x, -1, 1) * 90 * h.dt; d.y += clamp(gy - d.y, -1, 1) * 90 * h.dt; } }
       const dogs = Object.values(h.d); let left = 0;
       for (const s of h.s) { if (s.in) { s.x += (180 + ((s.in * 37) % 80) - 40 - s.x) * h.dt * 2; s.y += (48 - s.y) * h.dt * 2; continue; } left++; let fx2 = (Math.random() - 0.5) * 30, fy = (Math.random() - 0.5) * 30;
@@ -234,7 +238,7 @@
   // ───────── 🐍 一人一个方向：一条蛇，每个人只管一个方向 ─────────
   const SK_D = { u: [0, -1, '⬆', '上'], d: [0, 1, '⬇', '下'], l: [-1, 0, '⬅', '左'], r: [1, 0, '➡', '右'] }, SK_W = 12, SK_H = 14;
   n4Def('snakec', { icon: '🐍', name: '一人一个方向', sub: '一条蛇，每个人只能按一个方向', how: '大家一起控制一条蛇，但是每个人手上只有一两个方向键（有人只有「上」，有人只有「左」）。要喊：「左！左！快按左！」吃到够多苹果就过关。撞墙或者咬到自己扣一条命（3 条）。越后面蛇越快，要吃的越多。', color: '#3aa35a', tip: '2 个人的话：一个管上下，一个管左右。', over: '🐍 蛇撞没命了', fail: '选一个人专门喊方向' }, {
-    setup(g) { g.key = 'snakec'; g.need = 4 + g.stage * 2; g.tl = 0; g.dirs = czDeal(g.humans, shuffle(g.humans.length === 2 ? ['u', 'l'] : ['u', 'd', 'l', 'r']), 0); if (g.humans.length === 2) { const [a, b] = g.humans; const ud = g.dirs[a].includes('u') ? a : b, lr = ud === a ? b : a; g.dirs[ud] = ['u', 'd']; g.dirs[lr] = ['l', 'r']; } if (g.humans.length === 1) g.dirs[g.humans[0]] = ['u', 'd', 'l', 'r']; g.got = 0; },
+    setup(g) { g.key = 'snakec'; g.need = 4 + g.stage * 2; g.tl = 0; const hs = coAct(g); g.dirs = czDeal(hs, shuffle(hs.length === 2 ? ['u', 'l'] : ['u', 'd', 'l', 'r']), 0); if (hs.length === 2) { const [a, b] = hs; const ud = g.dirs[a].includes('u') ? a : b, lr = ud === a ? b : a; g.dirs[ud] = ['u', 'd']; g.dirs[lr] = ['l', 'r']; } if (hs.length === 1) g.dirs[hs[0]] = ['u', 'd', 'l', 'r']; g.got = 0; },
     fresh: () => ({ body: [[5, 9], [5, 10], [5, 11]], dir: 'u', nd: 'u', acc: 0 }),
     apple(h) { for (let i = 0; i < 200; i++) { const a = [Math.floor(Math.random() * SK_W), Math.floor(Math.random() * SK_H)]; if (!h.body.some(b => b[0] === a[0] && b[1] === a[1])) return a; } return [0, 0]; },
     tick(g) { if (role !== 'host') return; const h = n4Host(g, () => { const f = this.fresh(); return { ...f, ap: this.apple(f), got: 0, wait: 0 }; }); if (!h.run) return; if (h.wait > 0) { h.wait -= h.dt; return; }
@@ -283,7 +287,7 @@
     phase(g) { const now = performance.now(); if (role === 'host') { const h = co.h; if (!h) return null; return { k: h.k, f: h.f }; } const rx = co.rx; if (!rx) return null; let k = rx.k, f = rx.f + (now - rx.at) / 1000 / this.perAt(g, rx.k); while (f >= 1) { f -= 1; k++; } return { k, f }; },
     tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
       if (role === 'host') { const h = n4Host(g, () => ({ k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; bcast({ t: 'rp', k: h.k, f: +h.f.toFixed(3) }); } }
-      const ph = this.phase(g); if (!ph || !run || !g.ids.includes(me.id)) return; const air = co.jt && now - co.jt < 520; // 绳子到脚下 = f 过 0.5
+      const ph = this.phase(g); if (!ph || !run || !g.ids.includes(me.id)) return; const air = co.jt && now - co.jt < 520; if (now - (co.rt || now) > 700) co.lk = null; co.rt = now; // 绳子到脚下 = f 过 0.5。手机刚睡醒：中间甩过的不算他绊到
       if (co.lk == null) { co.lk = ph.k; co.lf = ph.f; } if ((ph.k === co.lk && co.lf < 0.5 && ph.f >= 0.5) || (ph.k > co.lk && co.lf < 0.5)) { if (!air && !(co.safe > now)) { co.safe = now + 1500; co.trip = now; sfx.err(); fx.vib([80, 40, 80]); if (role === 'host') n4Hurt('rope'); else bcast({ t: 'rm', id: me.id }); } else if (air) sfx.ok(); }
       co.lk = ph.k; co.lf = ph.f; },
     jump() { const now = performance.now(); if (co.jt && now - co.jt < 560) return; co.jt = now; sfx.tap(); fx.vib(15); bcast({ t: 'rj', id: me.id }); },
