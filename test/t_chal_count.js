@@ -27,6 +27,27 @@ r = play(reps(2, 75), 11.8); let c = r.c; r = play(stand(t => Math.sin(t * 5)), 
 const f = reps(2, 75), g = stand(t => Math.sin(t * 5)); r = play(t => [...g(t), lm(body(f(t)))], 21.8); say('a friend waving in the back: only the push-ups count', r.n === 10, r.n);
 r = play(t => (t > 6 && t < 6.5 ? null : f(t)), 21.8); say('picture lost for half a second: still counts', r.n >= 9 && r.n <= 10, r.n);
 
+// ── 第二批（12-25）：做很快、做很慢、手机晃、人走开、灯暗。规矩：宁可少数并且讲原因，绝对不可以多数 ──
+const repsN = (per, lo, n, lead = 1.2) => t => (t < lead || t > lead + per * n ? 172 : 172 - (172 - lo) * (1 - Math.cos(2 * Math.PI * (t - lead) / per)) / 2), cam1 = (f, cam) => t => [lm(body(f(t)), cam ? cam(t) : {})];
+function drops(fn, sec, p, o = {}) { return play(t => (rnd() < p ? [] : fn(t)), sec, o); } // 灯暗：有些格认不到人
+for (const fps of [10, 15, 30]) { r = play(repsN(0.7, 78, 12), 1.2 + 8.4 + 1.5, { fps }); say('12 very fast ones (0.7 s each), ' + fps + ' pictures a second', fps < 15 ? r.n >= 10 && r.n <= 12 : r.n === 12, r.n + ' ' + JSON.stringify(r.ev)); }
+r = play(repsN(12, 72, 3), 1.2 + 36 + 1); say('3 very slow ones (12 s each)', r.n === 3, r.n);
+r = play(t => { if (t < 1.2) return 172; const q = (t - 1.2) % 10; return q < 3 ? 172 - 100 * q / 3 : q < 6 ? 72 + 4 * Math.sin(q * 7) : q < 9 ? 72 + 100 * (q - 6) / 3 : 172; }, 31.9); say('slow, resting 3 s at the bottom and wobbling: 3', r.n === 3, r.n + ' ' + JSON.stringify(r.ev));
+r = play(t => { if (t < 1.2) return 172; const q = (t - 1.2) % 6; return q < 1 ? 172 - 42 * q : q < 2 ? 130 + 42 * (q - 1) : q < 3.5 ? 172 - 100 * (q - 2) / 1.5 : q < 5 ? 72 + 100 * (q - 3.5) / 1.5 : 172; }, 31.9); say('starts down, comes back, then a full one (x5): 5, the half ones are not counted', r.n === 5, r.n + ' ' + JSON.stringify(r.ev));
+const shake = a => t => ({ cx: 0.5 + a * Math.sin(t * 19) + gs() * a * 0.3, floor: 0.62 + a * Math.sin(t * 23 + 1) + gs() * a * 0.3 });
+for (const a of [0.01, 0.03]) { r = play(cam1(reps(2, 75), shake(a)), 22); say('phone shaking ' + a * 100 + '% of the picture: still 10', r.n === 10, r.n + ' ' + JSON.stringify(r.ev)); }
+for (const a of [0.03, 0.06]) { r = play(cam1(() => 172, shake(a)), 20); say('holding a plank while the phone shakes ' + a * 100 + '%: 0', r.n === 0, r.n); }
+r = play(cam1(() => 172, t => ({ floor: 0.62 + 0.08 * Math.sin(t * 3) })), 20); say('plank, phone bobbing up and down: 0', r.n === 0, r.n); r = play(cam1(() => 172, t => ({ scale: 0.23 * (1 + 0.25 * Math.sin(t * 3)) })), 20); say('plank, phone moving nearer and farther: 0', r.n === 0, r.n);
+r = play(cam1(reps(2, 75), t => (t > 9.3 ? { cx: 0.6, floor: 0.65 } : {})), 22); say('phone bumped once and slid a little: goes on counting, 10', r.n === 10, r.n + ' ' + JSON.stringify(r.ev));
+r = play(t => (t > 9.2 ? [] : cam1(reps(2, 75))(t)), 22); say('phone falls over after 4: stays 4', r.n === 4, r.n);
+{ const dn = t => (t < 1.2 ? 172 : t < 2.2 ? 172 - 97 * (t - 1.2) : 75); let q = play(dn, 3); q = play(cam1(() => 172, () => ({ cx: 0.3 })), 5, { c: q.c, t0: q.t }); say('down, then straight arms somewhere else in the picture (someone else): 0', q.n === 0, q.n);
+  q = play(dn, 3); q = play(() => [], 3, { c: q.c, t0: q.t }); q = play(() => 172, 5, { c: q.c, t0: q.t }); say('down, walked out for 3 s, back in a plank: 0', q.n === 0, q.n);
+  const walk = t => [lm({ sh: [0, 1.4], hip: [0.02, 0.9], kn: [0, 0.5], an: [0, 0.08], el: [0.1, 1.1], wr: [0.15, 0.85] }, { floor: 0.95, scale: 0.5 * W / H, cx: 0.5 + t * 0.2 })]; q = play(reps(2, 75), 11.2); const c2 = q.c; q = play(walk, 3, { c: c2, t0: q.t }); q = play(() => [], 6, { c: c2, t0: q.t }); q = play(walk, 2, { c: c2, t0: q.t }); q = play(reps(2, 75), 11.8, { c: c2, t0: q.t }); say('5, gets up and walks out, comes back, 5 more: 10', q.n === 10, q.n); }
+r = drops(cam1(repsN(2, 75, 10, 3), () => ({ noise: 0.008, vis: 0.7 })), 3 + 20 + 1, 0.1); say('a bit dark (shaky points, 1 picture in 10 lost): 9 or 10', r.n >= 9 && r.n <= 10, r.n + ' ' + JSON.stringify(r.ev) + ' ' + r.c.hint);
+for (const nz of [0.012, 0.018]) { r = drops(cam1(repsN(2, 75, 10, 3), () => ({ noise: nz, vis: 0.6 })), 24, 0.25); say('dark (noise ' + nz + '): never more than done', r.n <= 10, r.n + ' ' + r.c.hint);
+  for (const [nm, f] of [['plank', () => 172], ['near the top', t => (t < 1.5 ? 172 : 150)], ['half-way', t => (t < 1.5 ? 172 : t < 2.5 ? 172 - 52 * (t - 1.5) : 120)], ['the bottom', t => (t < 1.5 ? 172 : t < 2.5 ? 172 - 97 * (t - 1.5) : 75)]]) { let tot = 0, dark = 0; for (let i = 0; i < 4; i++) { r = drops(cam1(f, () => ({ noise: nz, vis: 0.6 })), 30, i * 0.13); tot += r.n; dark += r.c.hint === 'dark'; } say('dark (noise ' + nz + '), not moving at ' + nm + ' for 2 minutes: 0', tot === 0, tot + ' dark ' + dark); } }
+r = play(cam1(() => 172, () => ({ noise: 0.02, vis: 0.6 })), 20); say('very dark: says to turn on the light', r.n === 0 && r.c.hint === 'dark', r.n + ' ' + r.c.hint);
+
 // 🏃 跑步
 const at = (x, y) => ({ lat: 3.15 + y / 111195, lon: 101.7 + x / (111195 * Math.cos(rad(3.15))) });
 function go(fn, sec, { acc = 6, noise = 2, every = 1, c = C.run(), t0 = 0 } = {}) { const ev = {}; let nx = 0, ny = 0; for (let s = 0; s <= sec; s += every) { nx = nx * 0.9 + gs() * noise * 0.44; ny = ny * 0.9 + gs() * noise * 0.44; const p = fn(s); if (!p) continue; const e = c.feed({ ...at(p[0] + nx, p[1] + ny), acc: p[2] || acc, t: t0 + s * 1000 }); if (e) ev[e] = (ev[e] || 0) + 1; } return { m: c.m, sec: c.sec, ev, c }; }

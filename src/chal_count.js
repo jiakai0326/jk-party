@@ -3,7 +3,7 @@
     // ── 💪 俯卧撑 ──
     // 收姿势点（MediaPipe 33 点，[x, y, 看得清楚吗]，0–1），一格一格喂。只有「手伸直 → 弯下去 → 再伸直」整个做完才 +1。
     // 要同时：身体大概是平的、整个人在画面里（从旁边拍）、手撑在肩膀下面、手没有移动。所以站着挥手、躺着挥手都不会算。
-    const PU = { FLAT: 35, HIPF: 42, LINE: 128, UP: 152, DOWN: 108, DOWN2: 135, DROP: 0.3, DROP2: 0.45, MOVE: 0.4, ARM_MS: 500, REP_MS: 500, LOSE_MS: 900, GAP_MS: 1500 };
+    const PU = { FLAT: 35, HIPF: 42, LINE: 128, UP: 152, DOWN: 108, DOWN2: 135, DROP: 0.3, DROP2: 0.45, MOVE: 0.4, ARM_MS: 500, REP_MS: 500, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, JUMP: 0.65, LAG: 12, DARK: 0.085 };
     const ang = (a, b, c) => { const x = Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x); let d = Math.abs(x) * 180 / Math.PI; return d > 180 ? 360 - d : d; };
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const flat = (a, b) => { const d = Math.abs(Math.atan2(b.y - a.y, b.x - a.x)) * 180 / Math.PI; return Math.min(d, 180 - d); }; // 跟地面差几度
@@ -19,28 +19,35 @@
       if (flat(sh, far) > PU.FLAT || flat(sh, hip) > PU.HIPF) return { why: 'flat' };
       if (ang(sh, hip, far) < PU.LINE) return { why: 'line' };                    // 屁股翘太高 / 坐着
       const ht = wr.y - sh.y; if (ht < arm * 0.08) return { why: 'hand' };          // 手没有撑在下面
-      return { e: ang(sh, el, wr), ht, arm, wr: { x: wr.x, y: wr.y }, side: b.s, size: long, at: { x: hip.x, y: hip.y } };
+      return { e: ang(sh, el, wr), ht, arm, wr: { x: wr.x, y: wr.y }, side: b.s, size: long, at: { x: hip.x, y: hip.y }, span: dist(wr, far) };
     }
     function push() {
-      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null;
+      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null, rel0 = null, wl = null, spE = 0, jit = 0, dn = 0;
       const lose = () => { st = 'find'; okT = 0; wr0 = null; e = null; dip = 180; opened = 0; };
       const pick = (ps, W, H) => { let b = null, bs = -1, why = 'none'; for (const L of ps || []) { const m = measure(L, W, H, side); if (m.why) { if (why === 'none') why = m.why; continue; } const s = m.size - (pos ? dist(m.at, pos) * 2 : 0); if (!b || s > bs) { b = m; bs = s; } } return b || { why }; };
       return {
-        get n() { return n; }, get st() { return st; }, get hint() { return hint; }, get deg() { return e; }, get depth() { return top ? Math.max(0, Math.min(1, (1 - ht / top) / 0.5)) : 0; },
+        get n() { return n; }, get st() { return st; }, get hint() { return hint; }, get deg() { return e; }, get jit() { return jit; }, get depth() { return top ? Math.max(0, Math.min(1, (1 - ht / top) / 0.5)) : 0; },
         lose,
         feed(ps, W, H, t) { // ps = 画面里的每个人；回 '' | 'ready' | 'rep' | 'half' | 'lock'
           const dt = t - last; last = t; if (dt > PU.GAP_MS) lose();
           const m = pick(ps, W, H);
-          if (m.why) { if (!badT) badT = t; if (t - badT > PU.LOSE_MS || st === 'find') { lose(); hint = m.why; } return ''; }
-          badT = 0; if (side !== m.side) { side = m.side; e = null; } pos = m.at; const k = e == null ? 1 : 1 - Math.exp(-Math.max(1, dt) / 60); e = e == null ? m.e : e + (m.e - e) * k; ht = k === 1 ? m.ht : ht + (m.ht - ht) * k; arm = Math.max(arm * 0.995, m.arm);
+          if (m.why) { if (!badT) badT = t; if (t - badT > PU.LOSE_MS || (st === 'find' && t - badT >= PU.FIND_MS)) { lose(); hint = m.why; } return ''; } // 灯暗时认人会一格有一格没有：还在找姿势时，漏一两格不要从头算「停一下」
+          badT = 0; if (side !== m.side) { side = m.side; e = null; spE = 0; }
+          // 手和脚都在地上，中间的距离不应该变。它一直跳 = 点认得很乱（灯太暗 / 太远）：这时候角度也是乱的，会乱加，所以不数，叫他开灯
+          if (!spE) spE = m.span; else { jit += (Math.min(0.5, Math.abs(m.span - spE) / m.arm) - jit) * 0.12; spE += (m.span - spE) * 0.25; }
+          if (jit > PU.DARK) { if (st !== 'find') lose(); okT = 0; hint = 'dark'; return ''; } pos = m.at; const k = e == null ? 1 : 1 - Math.exp(-Math.max(1, dt) / 60); e = e == null ? m.e : e + (m.e - e) * k; ht = k === 1 ? m.ht : ht + (m.ht - ht) * k; arm = Math.max(arm * 0.995, m.arm);
           if (st === 'find') {
-            if (e >= PU.UP && ht >= arm * 0.7) { if (!okT) okT = t; if (t - okT >= PU.ARM_MS) { st = 'up'; top = ht; wr0 = m.wr; hint = 'go'; dip = 180; return 'ready'; } } else okT = 0;
+            if (e >= PU.UP && ht >= arm * 0.7) { if (!okT) okT = t; if (t - okT >= PU.ARM_MS) { st = 'up'; top = ht; wr0 = { x: m.wr.x, y: m.wr.y }; wl = m.wr; rel0 = { x: m.wr.x - m.at.x, y: m.wr.y - m.at.y }; hint = 'go'; dip = 180; return 'ready'; } } else okT = 0;
             hint = 'hold'; return '';
           }
-          if (dist(m.wr, wr0) > arm * PU.MOVE) { lose(); hint = 'hold'; return ''; } // 手移动了：不是同一个姿势
-          const drop = 1 - ht / top, isUp = e >= PU.UP && drop <= 0.14, isDown = (e <= PU.DOWN && drop >= PU.DROP) || (e <= PU.DOWN2 && drop >= PU.DROP2);
+          // 手移动了 = 不是同一个姿势。手机晃 / 被碰到时整个画面一起动：手跟屁股的相对位置没变就不算移动，记的位置跟着走。一格跳很远 = 换了人 / 手机倒了
+          const rel = { x: m.wr.x - m.at.x, y: m.wr.y - m.at.y }, same = dist(rel, rel0) <= arm * PU.MOVE, jump = dist(m.wr, wl); wl = m.wr;
+          if (jump > arm * PU.JUMP || (!same && dist(m.wr, wr0) > arm * PU.MOVE)) { lose(); hint = 'hold'; return ''; }
+          if (same) { wr0.x += (m.wr.x - wr0.x) * 0.3; wr0.y += (m.wr.y - wr0.y) * 0.3; }
+          const eu = Math.max(e, Math.min(m.e, e + PU.LAG)); // 做很快时平滑过的角度会慢半拍、到不了「伸直」：这一格量到伸直了，就让它快最多 12 度
+          const drop = 1 - ht / top, isUp = eu >= PU.UP && drop <= 0.14, isDown = (e <= PU.DOWN && drop >= PU.DROP) || (e <= PU.DOWN2 && drop >= PU.DROP2);
           if (st === 'up') {
-            if (isDown) { st = 'down'; opened = 0; return ''; }
+            if (isDown) { if (++dn >= 2) { st = 'down'; opened = 0; dn = 0; } return ''; } dn = 0; // 要连续两格都是「下去了」：点乱跳的一格不算
             if (isUp) { const half = dip < 138; dip = 180; top += (Math.max(ht, top * 0.98) - top) * 0.1; wr0.x += (m.wr.x - wr0.x) * 0.05; wr0.y += (m.wr.y - wr0.y) * 0.05; if (half) { hint = 'low'; return 'half'; } } else dip = Math.min(dip, e);
             return '';
           }

@@ -28,7 +28,9 @@
     return au.cl;
   }
   const auKept = () => { try { return !!localStorage.getItem(NS + AU_K); } catch { return false; } };
-  async function auSess() { try { const { data } = await auClient().auth.getSession(); return (data && data.session) || null; } catch { return null; } }
+  // 网络很慢时 supabase 的 getSession 会自己等约 30 秒：最多等 AU_T。tell = 要知道是「太慢」(AU_SLOW) 还是「没有登入」(null)；不管哪个都不清掉存着的登入
+  const AU_SLOW = { slow: 1 }, AU_T = () => window.__auT || 6000;
+  async function auSess(tell) { try { const r = await auRace(auClient().auth.getSession(), AU_T()); if (r && r.error && r.error.message === 'timeout') return tell ? AU_SLOW : null; return (r && r.data && r.data.session) || null; } catch { return null; } }
   // 真的登出了（自己按、别的分页按、服务器说这个登入作废了）。没网络不会到这里：钥匙还在手机，就当还登入着
   function auGone() {
     if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); /* me.id 先不动：换了这局就认不出他 */ fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (ui.page === 'auth') return; const sh = shAlive(); if (sh) { home(); fx.toast('登入过期了，再登入一次'); }
@@ -79,6 +81,7 @@
   async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
   const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
+  function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
   const auWeb = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent); // 别的 app 里面的小浏览器：Google 不给登入
   const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
   const auHome = () => location.origin + location.pathname;
@@ -162,16 +165,19 @@
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
   function auBoot(go) {
     if (!auOn()) return go(); const had = auWear();
-    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); } return go(); } // 登入着：马上进去，后面慢慢对资料。没登入：先看大厅，要进房间才问
+    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
+      if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
+      const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
     const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
-    au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); auWait('登入中'); const at = au.seq;
-    auSess().then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
+    au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
+    auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
+      if (s === AU_SLOW) { if (had) { au.next = null; ui.page = null; return go(); } return auSlow(run); } // 太慢：登入着的先进大厅；还没登入的给他重试
       if (s && au.rec) return auNewPw(s); if (s) return auFinish(s);
-      if (had) { au.next = null; ui.page = null; return go(); } const e = q.get('error_code') || ''; auPage(AU_E[e] || '登入没有成功，再试一次'); });
+      if (had) { au.next = null; ui.page = null; return go(); } const e = q.get('error_code') || ''; auPage(AU_E[e] || '登入没有成功，再试一次'); }); }; run();
   }
   function auAsk() { // 要登入了。上次登入到一半（写名字之前关掉）：接着做，不用再打密码
     if (ui.page === 'auth') return; if (!auKept()) return auPage();
-    auWait('打开中'); const at = au.seq; auSess().then(s => { if (at !== au.seq) return; if (s) auFinish(s); else auPage(); });
+    const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => { if (at !== au.seq) return; if (s === AU_SLOW) return auSlow(run); if (s) auFinish(s); else auPage(); }); }; run();
   }
   async function auFresh() { // 登入着的人：看看别的手机有没有改过名字 / 人物。没网络就算了
     const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
@@ -189,8 +195,8 @@
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
-    async logout() { // 画面马上回大厅；没网络也要登得出
-      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); home();
+    async logout() { // 画面马上回登入页；没网络也要登得出
+      const c = auClient(); auClear(); store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = false; au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };
