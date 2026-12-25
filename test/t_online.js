@@ -6,7 +6,7 @@ const X = (c, s) => c.ev(s => window.__party.x(s), s), list = c => X(c, 'ONLINE.
 const hide = (c, h) => c.ev(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 const T = 'online-1';
 (async () => {
-  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>'), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
+  const srv = await boot({ lat: 15 }), a = await client('小安', { hall: 1 }), b = await client('Bob<b>', { init: `localStorage.setItem('pg.roomOpen', 'false')` }), id = await X(b, 'me.id'), ida = await X(a, 'me.id');
   const seen = async (c, name, f) => !!(await until(async () => (await who(c, name)).some(f)));
   say('a sees himself first', (await list(a))[0].me === true && (await list(a))[0].id === ida);
   say('b is in a private room, no room code sent', await seen(a, 'Bob<b>', p => p.at === 'room' && p.room === '' && !p.open), JSON.stringify(await list(a)));
