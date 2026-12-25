@@ -64,14 +64,14 @@
     // ── 🦵 深蹲 ──
     // 正面、侧面都要能数，所以不看膝盖的角度（正面看不出来），看三样：大腿剩多高（膝盖到屁股，直的那一段）、屁股离地剩多高、屁股真的有往下。
     // 站直量一次当标准 → 大腿差不多平 → 再站直，才 +1。脚不可以走开。抬腿、弯腰、走路、弓步，屁股不会下到那么低，不算。
-    const SQ = { DOWN: 0.45, DROP: 0.35, HIP: 0.18, UP: 0.86, UPH: 0.93, HALF: 0.14, HALF_MS: 250, MOVE: 0.35, JUMP: 0.28, NEAR: 0.4, BIG: 1.25, SMALL: 0.65, ARM_MS: 600, BACK_MS: 170, REP_MS: 600, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, LAG: 0.07, DARK: 0.19, TINY: 52, STILL: 0.22 };
+    const SQ = { DOWN: 0.45, DROP: 0.35, HIP: 0.18, UP: 0.86, UPH: 0.93, HALF: 0.14, HALF_MS: 250, MOVE: 0.35, JUMP: 0.28, NEAR: 0.4, BIG: 1.25, SMALL: 0.65, ARM_MS: 600, BACK_MS: 170, REP_MS: 600, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, LAG: 0.07, DARK: 0.19, TINY: 52, STILL: 0.22, EVEN: 0.42 };
     function legs(L, W, H) { // 一个人 → 量出来的东西（像素）；看不清楚回 { why }
       if (!L || L.length < 29) return { why: 'none' };
       const P = i => ({ x: L[i][0] * W, y: L[i][1] * H, v: L[i][2] == null ? 1 : L[i][2] }), av = (a, k) => a.reduce((s, p) => s + p[k], 0) / a.length;
       const sh = [P(11), P(12)].filter(p => p.v >= 0.4), hp = [P(23), P(24)].filter(p => p.v >= 0.4); if (!sh.length && !hp.length) return { why: 'none' };
       const G = [0, 1].map(s => [23, 25, 27].map(i => P(i + s))).filter(g => g.every(p => p.v >= 0.5) && g[2].y <= H * 1.01); if (!sh.length || !G.length) return { why: 'body' };
       const an = [P(27), P(28)].filter(p => p.v >= 0.3 && p.y <= H * 1.01), gy = Math.max(...an.map(p => p.y)), hipY = av(G.map(g => g[0]), 'y'), shin = av(G.map(g => ({ d: dist(g[1], g[2]) })), 'd');
-      return { h: gy - hipY, th: av(G.map(g => ({ d: g[1].y - g[0].y })), 'd'), hipY, ty: hipY - av(sh, 'y'), knee: Math.min(...G.map(g => ang(g[0], g[1], g[2]))), shin, at: { x: av(G.map(g => g[2]), 'x'), y: gy }, sv: { x: G[0][1].x - G[0][2].x, y: G[0][1].y - G[0][2].y, s: G.length > 1 ? 2 : P(25).v >= 0.5 ? 0 : 1 } }; // sv = 小腿（哪一只）
+      return { h: gy - hipY, th: av(G.map(g => ({ d: g[1].y - g[0].y })), 'd'), hipY, ty: hipY - av(sh, 'y'), knee: Math.min(...G.map(g => ang(g[0], g[1], g[2]))), shin, odd: G.length > 1 ? Math.abs((G[0][1].y - G[0][2].y) - (G[1][1].y - G[1][2].y)) / shin : 0, at: { x: av(G.map(g => g[2]), 'x'), y: gy }, sv: { x: G[0][1].x - G[0][2].x, y: G[0][1].y - G[0][2].y, s: G.length > 1 ? 2 : P(25).v >= 0.5 ? 0 : 1 } }; // sv = 小腿（哪一只）
     }
     function squat() {
       let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, th0 = 0, hip0 = 0, sh0 = 0, f0 = null, a0 = null, h = null, th = 0, rh = 0, dip = 0, upT = 0, seeT = 0, dn = 0, opened = 0, repT = -1e9, gap = 0, hint = 'none', jit = 0, s1 = null, s2 = null, mem = null;
@@ -100,7 +100,7 @@
             st = 'up'; top = h; th0 = th; hip0 = m.hipY; sh0 = m.shin; mem = { h, sh: sh0, f: m.at, t: 0 }; f0 = { x: m.at.x, y: m.at.y }; dip = 0; upT = t; hint = 'go'; return 'ready';
           }
           if (dist(m.at, f0) > top * SQ.MOVE) { lose(); hint = 'stand'; return ''; } f0.x += (m.at.x - f0.x) * 0.05; f0.y += (m.at.y - f0.y) * 0.05; // 走开了；手机滑一点点就跟着
-          const hu = Math.max(h, Math.min(m.h, h + top * SQ.LAG)), r = th / th0, isUp = hu >= top * SQ.UPH && Math.max(r, Math.min(m.th / th0, r + SQ.LAG)) >= SQ.UP, isDown = r <= SQ.DOWN && h <= top * (1 - SQ.DROP) && m.hipY - hip0 >= top * SQ.HIP;
+          const hu = Math.max(h, Math.min(m.h, h + top * SQ.LAG)), r = th / th0, isUp = hu >= top * SQ.UPH && Math.max(r, Math.min(m.th / th0, r + SQ.LAG)) >= SQ.UP, isDown = r <= SQ.DOWN && h <= top * (1 - SQ.DROP) && m.hipY - hip0 >= top * SQ.HIP && m.odd < SQ.EVEN; // odd = 两边膝盖一高一低（弓步），不算深蹲
           if (st === 'up') {
             if (isDown) { if (++dn >= 2) { st = 'down'; dn = 0; opened = 0; } return ''; } dn = 0;
             if (isUp) { const half = dip >= SQ.HALF && t - upT >= SQ.HALF_MS; dip = 0; upT = t; if (h > top * 1.04) { top = h; th0 = th; } top += (Math.max(h, top * 0.98) - top) * 0.1; th0 += (Math.max(th, th0 * 0.98) - th0) * 0.1; hip0 += (m.hipY - hip0) * 0.1; if (half) { hint = 'low'; return 'half'; } } else dip = Math.max(dip, 1 - h / top);
