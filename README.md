@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.60.0 · **In effect:** 2026-12-25 15:09 → now
-**Previous:** v0.59.0 (2026-12-25 14:16 → 2026-12-25 15:09) — docs/archive/README_2026-12-25_1509.md
+**Version:** v0.61.0 · **In effect:** 2026-12-25 15:55 → now
+**Previous:** v0.60.0 (2026-12-25 15:09 → 2026-12-25 15:55) — docs/archive/README_2026-12-25_1555.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，117 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
@@ -118,6 +118,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
+- 2026-12-25 v0.61.0：叫他来、119 张封面、断线重开接着玩、躲猫猫和 8 球修正。真手机还没试。
 - 2026-12-25 v0.60.0：黑夜模式；开麦和声音再修一轮；挑战试用修四处。真手机还没试。
 - 2026-12-25 v0.59.0：登入和挑战放进 app，开关还关着；试用链接 ?try=1 只给试的那台手机开。真手机还没试。
 - 2026-12-25 v0.58.0：新游戏「脸上有蚊子」；勾勾乐换新声音。真手机还没试。

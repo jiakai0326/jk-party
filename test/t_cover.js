@@ -17,7 +17,7 @@ const KEYS = (process.env.KEYS || 'hao,kart,hoop,snipe,bow,shoot,sumo,tetris,pon
   const all = r => r.d3 + r.d2;
   for (const k of KEYS) {
     await a.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await a.ev(() => window.__party.lobby.start()); await sleep(6500);
-    const r0 = await rate(2500), is3 = r0.d3 > 2; if (all(r0) < 4) { say(`[${k}] draws while playing`, k === 'pool', JSON.stringify(r0)); }
+    const r0 = await rate(2500), is3 = r0.d3 > 2; if (all(r0) < 4) { say(`[${k}] draws while playing`, k === 'pool' || (k === 'tetris' && r0.d2 > 0.3), JSON.stringify(r0)); } // 方块一秒掉一格才画一次（t_idle:tetris 管按了马上画）
     // 菜单盖着：3D 少画，游戏自己还在跑
     await a.ev(() => document.getElementById('menuBtn').click()); await sleep(500); const r1 = await rate(2500); const still = await a.ev(() => !!document.querySelector('#ov #menuBox'));
     if (is3) say(`[${k}] menu over a running game: 3D nearly stops`, still && r1.d3 <= 10 && (r0.d3 < 14 || r1.d3 < r0.d3 * 0.7), JSON.stringify([r0, r1]));
