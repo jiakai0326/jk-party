@@ -55,3 +55,5 @@ t_hide:5 90 opt
 t_news 60 opt
 t_brawl 40
 t_street 60
+t_lock 60
+t_lost 60
