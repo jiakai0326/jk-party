@@ -284,7 +284,7 @@
     };
     o.begin = async () => (await first()).err || '';
     o.keep = (v, s) => { // 每一下都先放手机
-      if (chToday() !== day) { day = chToday(); const y = chDraft.mine().find(d => d.id === id); off = pv; o.base = -off; id = chId(); if (y) chSend(y); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
+      if (chToday() !== day) { day = chToday(); const y = chDraft.mine().find(d => d.id === id); off = pv; o.base = -off; id = chId(); if (y) chSend(y).then(r => { if (r.err) fx.toast(`半夜前的 ${chVu(y.k, y.v)}没有算：${r.err}`, 7000); }); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
       pv = v; ps = s; pt = performance.now(); put();
     };
     o.end = async () => {
