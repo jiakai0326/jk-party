@@ -339,7 +339,7 @@
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); awPres(ps); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
@@ -378,11 +378,11 @@
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
   const NET_BUDGET = 70, POS_T = new Set(['hm', 'pp', 'pb', 'ps', 'fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
-  let outQ = [], outAt = 0, outTimer = null;
+  let outQ = [], outAt = 0, outTimer = null, netSolo = false; // netSolo = 名单说房间里真的只有这一页（自己跟电脑玩）：位置没有人收，就不送（以前一秒 17 包，手机的网络一直醒着）。别的讯息照送；有人进来，下一条位置马上就有
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
   function bcast(payload) {
-    if (!chan || !payload) return;
+    if (!chan || !payload || (netSolo && (POS_T.has(payload.t) || payload.t === 'gom'))) return;
     const k = payload.t && (POS_T.has(payload.t) || (payload.t === 'bm' && 'x' in payload)) ? payload.t + ':' + (payload.id || '') : null;
     const i = k ? outQ.findIndex(q => q.k === k) : -1;
     if (i >= 0) outQ[i].p = payload; else outQ.push({ k, p: payload });
@@ -468,7 +468,7 @@
     if (chan) { try { sb.removeChannel(chan); } catch {} }
     chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer = null; outQ = []; p2pStop();
     clearTimeout(provT); provT = null; Sreal = null;
-    code = null; S = null; V = null; rows = []; online = new Set(); role = null; ui = {};
+    code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
     if (!keepLast) store.del('pg.lastRoom');
     if (typeof stopAllGames === 'function') stopAllGames();
   }
