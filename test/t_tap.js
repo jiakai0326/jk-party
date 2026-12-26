@@ -57,7 +57,7 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
   if (WHAT === 'slide') { // 飞船危机的拉杆：拉到一半，别人做对了一个指令，画面更新，放手有没有算
     const R = { 手指: [0, 0], 滑鼠: [0, 0] }; for (const c of all) c.id = await c.p('me.id');
     for (let i = 0; i < 24 && R.手指[1] + R.滑鼠[1] < 16; i++) { const how = i % 2 ? '滑鼠' : '手指';
-      await H.p("window.__party.lobby.pickGame('crew')"); await sleep(250); await H.p('window.__party.lobby.start()'); await sleep(2700);
+      await H.p("window.__party.lobby.pickGame('crew')"); await sleep(200); await H.p("window.__party.lobby.opt('crew', 'mode', 'free')"); /* 第 1 关没有拉杆，自由模式才有 */ await sleep(250); await H.p('window.__party.lobby.start()'); await sleep(2700);
       for (const c of all) { const q = await c.ev(() => { const e = document.querySelector('#app [data-cws]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { cid: e.dataset.cws, x: r.x, y: r.y + r.height / 2, w: r.width }; }); if (!q) continue;
         const o = await H.ev(([id, cid]) => { const g = window.__party.state().g, L = Object.values(g.ord).filter(o => o && o.cid !== cid && g.ctl[o.cid].own !== id)[0]; return L ? { cid: L.cid, val: L.val, own: g.ctl[L.cid].own } : null; }, [c.id, q.cid]), him = o && all.find(x => x.id === o.own); if (!him) continue;
         const at = k => [q.x + 12 + (q.w - 24) * k, q.y], T = (type, p) => c.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), mv = p => (how === '手指' ? T('touchMove', p) : c.page.mouse.move(...p));
