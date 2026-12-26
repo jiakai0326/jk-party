@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.87.0 — 2026-12-26 23:34
+- 挑战：半夜前做完的不会变成新一天的，大厅今天的挑战马上更新
+- Previous README: `docs/archive/README_2026-12-26_2334.md`
+
+## v0.86.0 — 2026-12-26 22:33
+- 开麦单按着不会白按、断网回来早一点接回直连
+- Previous README: `docs/archive/README_2026-12-26_2233.md`
+
 ## v0.85.0 — 2026-12-26 22:25
 - 旧 iPhone（iOS 16.4 以前）打得开
 - Previous README: `docs/archive/README_2026-12-26_2225.md`

@@ -33,15 +33,16 @@
   }
   const dpBest = g => g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / (b.plays + 2) - a.wins / (a.plays + 2) || b.plays - a.plays)[0] || null; // 最厉害：赢的比例，玩得太少的打折（2 局全赢不会赢过 20 局赢 16 局）
   function dpHook(id) { const H = dpV().hook, r = H.find(x => x[0] === id); if (!r || !r[1]) return null; const need = Math.max(0, 3 - r[1]); return { n: r[1], rate: r[2], best: r[3], need, no: need ? 0 : H.filter(x => x[1] >= 3).findIndex(x => x[0] === id) + 1 }; } // 跟评分页一样：3 场才有名次
+  const dpOk = p => (p.ok == null ? p.done >= chTd.v.x.goal : p.ok); // 照真的米数看有没有做到，不是照画面上取两位的公里
   function dpChal(name) { // 现在这个挑战（挑战页问好的那一份，不另外问）。name = 朋友；不写 = 自己
-    const v = chTd.v, u = chAvail() && chAu().user(); if (!v || !u || v.u !== u.id || v.on !== chToday()) return null; const p = v.x.ppl.find(q => (name == null ? q.me : !q.me && q.name === name)); return p ? { st: p.st || 0, ok: p.done >= v.x.goal } : null;
+    const v = chTd.v, u = chAvail() && chAu().user(); if (!v || !u || v.u !== u.id || v.on !== chToday()) return null; const p = v.x.ppl.find(q => (name == null ? q.me : !q.me && q.name === name)); return p ? { st: p.st || 0, ok: dpOk(p) } : null;
   }
   const dpDay = t => new Date(Date.parse(t) + 8 * 36e5).toISOString().slice(0, 10); // 马来西亚的哪一天
   function dpAgo(t) { const d = Date.now() - Date.parse(t), m = Math.floor(d / 6e4); if (!isFinite(d)) return ''; if (m < 2) return '刚刚'; if (m < 60) return m + ' 分钟前'; if (dpDay(t) === chToday()) return Math.floor(m / 60) + ' 小时前'; const n = Math.round((Date.parse(chToday()) - Date.parse(dpDay(t))) / 864e5); return n < 2 ? '昨天' : n < 60 ? n + ' 天前' : ''; }
   function dpToday() { // 朋友今天：谁做完挑战、谁玩了什么。赢了没有：全部局都赢 = 最后那局一定赢，才写「赢了」；其他只写「玩了」
-    const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(p => p.done >= chTd.v.x.goal).map(p => p.name) : []); // 做完挑战的人只写一行
+    const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(dpOk).map(p => p.name) : []); // 做完挑战的人只写一行
     for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); if (!did.has(p.name)) out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
-    out.sort((a, b) => (a.t < b.t ? 1 : -1)); const done = c ? chTd.v.x.ppl.filter(p => !p.me && p.done >= chTd.v.x.goal).map(p => ({ id: byN.get(p.name) || '', name: p.name, u: p, s: '做完今天的挑战' })) : [];
+    out.sort((a, b) => (a.t < b.t ? 1 : -1)); const done = c ? chTd.v.x.ppl.filter(p => !p.me && dpOk(p)).map(p => ({ id: byN.get(p.name) || '', name: p.name, u: p, s: '做完今天的挑战' })) : [];
     if (dpLife() && Array.isArray((dpV().life || {}).today)) for (const w of dpV().life.today) { const o = out.find(x => x.id === w.pid); if (o && dpHas(w.game)) o.s = '赢了' + GAMES[w.game].name; } // 开了才有：今天赢过的
     return { n: seen.size, L: [...done.slice(0, 2), ...out].slice(0, 3) };
   }
@@ -92,7 +93,7 @@
     shBindGames(box); box.querySelectorAll('[data-pu]').forEach(b => (b.onclick = () => { sfx.tap(); shPerson(b.dataset.pu); })); const a = box.querySelector('#shAllS'); if (a) a.onclick = () => { ui.sgame = ''; statsPage(); };
     box.querySelectorAll('[data-dpgo]').forEach(b => (b.onclick = () => { sfx.tap(); if (b.dataset.dpgo === 'hook') { ui.sgame = '@hook'; statsPage(); } else shGo('chal'); }));
   }
-  function dpMe() { dpMeUp(); dpLoad(DP_ME).then(dpMeUp); }
+  function dpMe() { shGet(() => CHAL.today(), null); dpMeUp(); dpLoad(DP_ME).then(dpMeUp); }
 
   // 个人卡：点大厅的人、排行榜的人、朋友今天的人
   const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLife() && dpV().life, m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
@@ -106,6 +107,7 @@
   function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
   function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
   setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && shAlive()) shT === 'hall' ? dpHall() : shT === 'me' && dpMe(); }); // 放着很久才回来：太旧就重新问（没过几分钟的不会问）
 
   // ── 开关后面：每一局送一行（谁、什么游戏、第几名、几分钟、几个人）。只有登入的人，存自己的 ──
   function dpSee(V) { if (!DP_ON.life || !V || V.phase !== 'play') { if (V) dp.gid = V.gid || 0; return; } if (dp.gid != null && dp.gid !== V.gid) dp.t0 = Date.now(); dp.gid = V.gid; } // 看到它开始才算得出几分钟；玩到一半才打开的不算
