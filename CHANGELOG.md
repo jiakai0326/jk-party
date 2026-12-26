@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.77.0 — 2026-12-26 13:34
+- 修好 14 个 bug：断网不会全部人卡住，成绩和运动不会不见
+- Previous README: `docs/archive/README_2026-12-26_1334.md`
+
 ## v0.76.0 — 2026-12-26 13:16
 - 更顺：换页、开房间、勾勾乐进场少很多停顿
 - Previous README: `docs/archive/README_2026-12-26_1316.md`
