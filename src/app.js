@@ -695,8 +695,11 @@
       save(st => {
         const G = GAMES[st.game];
         if (G && G.chips && st.g && st.g.chips0) { // 牌局：这次赢最多的三个人拿分
-          const d = st.players.filter(p => st.g.chips0[p.id] != null).map(p => [p.id, p.chips - st.g.chips0[p.id]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-          if (d.length) award(st, d.map(x => x[0]));
+          const g = st.g, all = st.players.filter(p => g.chips0[p.id] != null).map(p => [p.id, p.chips - g.chips0[p.id]]), d = all.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), r = st.res, had = r && r.gid === st.gid && r.game === st.game; // had：大老二每一手打完已经算了，不要再算一次
+          if (!had && all.some(x => x[1])) { // 筹码都没有动 = 一手都没打完，不算
+            g.ids = all.filter(x => x[1] || [...(g.ids || []), ...(g.inRound || []), g.banker].includes(x[0])).map(x => x[0]); // 输的人、庄家也有玩
+            if (d.length) award(st, d.map(x => x[0])); else stampRes(st, {});
+          }
         }
         st.phase = 'lobby'; st.g = {};
       });
