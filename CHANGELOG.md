@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.0 — 2026-12-26 13:16
+- 更顺：换页、开房间、勾勾乐进场少很多停顿
+- Previous README: `docs/archive/README_2026-12-26_1316.md`
+
 ## v0.75.0 — 2026-12-26 12:00
 - 随时记运动：不用参加挑战，没有 camera 也可以自己填
 - Previous README: `docs/archive/README_2026-12-26_1200.md`
