@@ -622,14 +622,14 @@
     }
     c.done = true; c.fin = false; st.phase = 'lobby'; st.g = {}; return true;
   }
-  function award(st, ids) {
-    matchWin(st, ids.slice(0, 1)); cupWin(st, ids);
+  function award(st, all) {
+    matchWin(st, all.slice(0, 1)); cupWin(st, all);
     st.night = st.night || {};
-    ids = ids.filter(id => !isBot(id));
+    const ids = all.filter(id => !isBot(id)); // 今晚的分：真人里面排
     ids.slice(0, 3).forEach((id, i) => { st.night[id] = (st.night[id] || 0) + 3 - i; });
-    if (ids[0]) { st.wins = st.wins || {}; st.wins[ids[0]] = (st.wins[ids[0]] || 0) + 1; } // 拿第一的次数
+    if (ids[0] && ids[0] === all[0]) { st.wins = st.wins || {}; st.wins[ids[0]] = (st.wins[ids[0]] || 0) + 1; } // 拿第一的次数
     st.last = { game: st.game, top: ids.slice(0, 3) };
-    stampRes(st, Object.fromEntries(ids.map((id, i) => [id, i + 1])));
+    stampRes(st, Object.fromEntries(ids.map(id => [id, all.indexOf(id) + 1]))); // 数据表记真的名次：电脑赢了，真人不可以写第一
   }
   // 这一局的结果（每个人的手机各自记自己的进数据表）：rank 1 = 第一 / 赢的那队，0 = 有玩没名次
   const resWho = (k, g) => (k === 'gomoku' || k === 'c4' ? g.p : k === 'street' ? g.pair : k === 'avalon' ? g.order : k === 'uno' || k === 'big2' ? g.seats : g.ids); // 真的有下场的人：旁边看的、排队等的不算；这几个游戏的名单不叫 ids
