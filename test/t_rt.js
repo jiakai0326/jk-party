@@ -27,5 +27,5 @@ async function go(lib, mine, { net, sock, join, blip }) { // net = 断几毫秒�
     if (c.net === 1500 && c.join === 120 && !c.blip) say(nm + '：网络回来 1.8 秒内回到房间', b.last - Math.max(c.net, c.sock) < 1800, b.last);
   }
   { const O = [], N = []; let n = 0; for (const join of [150, 600, 2000]) for (let blip = 1600; blip < 6500; blip += 100) { const c = { net: 1500, sock: 100, join, blip }, a = await go(lib, 0, c), b = await go(lib, 1, c); n++; if (a.state !== 'joined') O.push(join + '@' + blip); if (b.state !== 'joined') N.push(join + '@' + blip); } rows.push('回来以后又断一次，再也回不来：' + O.length + ' → ' + N.length + '（' + n + ' 种时间）'); say('回来以后在任何一刻又断一次：都回得到房间（原本 ' + n + ' 种有 ' + O.length + ' 种再也回不来）', !N.length, N.slice(0, 12)); }
-  if (process.env.GITHUB_ACTIONS) console.log('::notice title=RT::' + rows.join('%0A')); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
+  if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=RT::' + ['几毫秒回到房间，原本 → 现在', ...rows].join('%0A') + '\n'); } catch {} console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.stack); process.exit(1); });
