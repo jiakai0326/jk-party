@@ -22,7 +22,7 @@ const init = `(() => {
   document.addEventListener('DOMContentLoaded', () => new MutationObserver(m => { L.mut += m.length; }).observe(document.body, { childList: true, subtree: true }));
 })()`;
 (async () => {
-  await boot({ lat: 5, live: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
+  await boot({ lat: 5, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
   const H = await client('房主', { init, perm: ['camera', 'microphone'] }); H.cdp = await H.page.context().newCDPSession(H.page); await H.cdp.send('Performance.enable'); H.p = s => H.ev(s => window.__party.x(s), s);
   let A = null; const met = async () => Object.fromEntries((await H.cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const evs = async () => { const r = {}; for (const w of ['window', 'document', 'document.body', 'window.visualViewport']) { const o = await H.cdp.send('Runtime.evaluate', { expression: w }), l = (await H.cdp.send('DOMDebugger.getEventListeners', { objectId: o.result.objectId })).listeners; for (const x of l) { const k = w.replace('window.', '') + ':' + x.type + '@' + x.lineNumber + ':' + x.columnNumber; r[k] = (r[k] || 0) + 1; } } return r; };

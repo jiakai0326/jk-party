@@ -7,7 +7,7 @@ let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = 
 const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=TAP ' + process.argv.slice(2).join(' ') + '::' + out.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
 const lim = (p, ms) => Promise.race([p, sleep(ms)]);
 (async () => {
-  await boot({ lat: 5, live: true });
+  await boot({ lat: 5 });
   const H = await client('房主'), code = (await H.st()).code, A = await client('阿一', { room: code }), B = await client('阿二', { room: code }); await sleep(900); const all = [H, A, B];
   for (const c of all) {
     c.cdp = await c.page.context().newCDPSession(c.page); c.p = s => c.ev(s => window.__party.x(s), s);
