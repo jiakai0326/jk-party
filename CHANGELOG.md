@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.79.0 — 2026-12-26 15:23
+- 勾勾乐：有人网络停一下再回来，很快就站回对的地方
+- Previous README: `docs/archive/README_2026-12-26_1523.md`
+
 ## v0.78.0 — 2026-12-26 14:28
 - 再修 7 个 bug，成绩画面和自己玩更省电
 - Previous README: `docs/archive/README_2026-12-26_1428.md`
