@@ -11,6 +11,7 @@ const CASES = {
   snake: { long: 1, sig: 'ph', setup: st => { st.g.dur = 5; } },
   tug: { long: 1, sig: 'ph', setup: st => { st.g.dur = 8; } },
   draw: { long: 1, sig: 'ph', setup: st => { st.g.ph = 'draw'; st.g.word = '猫'; st.g.dur = 8; } },
+  zap: { sig: 'ph', setup: st => { st.g = { mode: 'solo', ids: st.g.ids, seed: 5, ph: 'play', go: Date.now(), ps: {}, rank: [] }; }, all: () => { window.__party.x('ZP').PRACT = 5; } },
   taxi: { sig: 'ph', setup: st => { st.g.len = 8; st.g.lives = 99; } },
   boat: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
   tilt: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
