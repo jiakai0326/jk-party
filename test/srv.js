@@ -40,16 +40,16 @@ module.exports = function start({ lat = 0, html, live }) { // live：照上线�
       if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
       if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); if (b.event === 'call') bcs.push({ topic: b.topic, key: s && s.key, at: Date.now(), payload: b.payload }); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
       if (u.pathname === '/auth' && !/chauth$/.test(b.k || '')) return json(au.auth(b.fn, b.a || {}, b.token, b.rt)); // AUTH 开着：一个登入，挑战也用它
-      if (u.pathname === '/rpc' && /^ch_/.test(b.fn) && /^au-/.test(b.token || '')) { // 共用名字表（docs/social_all.sql）
-        const id = b.token.slice(3), D = chal.db; if (!au.users.some(x => x.id === id) || au.dead.has(id)) return json({ data: null, error: { message: '要先登入' } }); D.uniq = true; for (const x of au.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, p] of Object.entries(au.people)) { D.people.set(k, p.name); D.face.set(k, { ch: p.ch, cv: p.cv }); }
+      if (u.pathname === '/rpc' && /^(ch|sp)_/.test(b.fn) && /^au-/.test(b.token || '')) { // 共用名字表（docs/social_all.sql）
+        const id = b.token.slice(3), D = chal.db; if (!au.users.some(x => x.id === id) || au.dead.has(id)) return json({ data: null, error: { message: '要先登入' } }); D.uniq = true; for (const x of au.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, p] of Object.entries(au.people)) { D.people.set(k, p.name); D.face.set(k, { ch: p.ch, cv: p.cv }); D.pid.set(k, p.pid); } for (const [k, q] of Object.entries(au.pids)) D.pids.set(k, q.uid);
         const r = chal.rpc(b.fn, b.args, 'ch-' + id); if (b.fn === 'ch_name' && !r.error) { const p = au.people[id] || (au.people[id] = { pid: '' }), f = D.face.get(id) || {}; Object.assign(p, { name: D.people.get(id), ch: f.ch || '', cv: f.cv ?? null }); } return json(r); }
       if (u.pathname === '/rpc' && b.fn === 'pp_stat_board') return json({ data: au.fold(rpc('party_stat_board', b.args || {})), error: null });
       if (u.pathname === '/rpc' && b.fn === 'pp_match_board') return json({ data: rpc('party_match_board', b.args || {}), error: null });
       if (u.pathname === '/rpc' && /^pp_/.test(b.fn)) return json(au.rpc(b.fn, b.args, b.token));
       if (u.pathname === '/auth') return json(chal.auth(b.fn, b.a || {}));
-      if (u.pathname === '/rpc' && /^ch_/.test(b.fn)) return json(chal.rpc(b.fn, b.args, b.token));
+      if (u.pathname === '/rpc' && /^(ch|sp)_/.test(b.fn)) return json(chal.rpc(b.fn, b.args, b.token));
       if (u.pathname === '/rpc') return json({ data: rpc(b.fn, b.args || {}), error: null });
-      if (u.pathname === '/db' && /^ch_/.test(b.table)) return json({ data: null, error: { message: 'permission denied for table ' + b.table, code: '42501' } }); // 挑战的表：手机不能直接写
+      if (u.pathname === '/db' && /^(ch|sp)_/.test(b.table)) return json({ data: null, error: { message: 'permission denied for table ' + b.table, code: '42501' } }); // 挑战的表：手机不能直接写
       if (u.pathname === '/db') {
         const T = db[b.table] || (db[b.table] = []), f = b.filters || [];
         if (b.op === 'select') { const r = T.filter(x => match(x, f)); return json({ data: b.single ? r[0] || null : r, error: null }); }

@@ -5,7 +5,7 @@ let bad = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console
 (async () => {
   const srv = await start({ lat: 5, html: process.env.HTML || path.join(ROOT, 'party.html') }), base = 'http://localhost:' + srv.port + '/', browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }), ck = srv.chal.clock;
   ck.fix = Date.parse('2026-12-25T12:00:00+08:00'); // 服务器的时间自己拨，不跟着电脑走
-  const open = async (name, { on = { chal: true }, url = '', vp = { width: 390, height: 844 } } = {}) => {
+  const open = async (name, { on = { chal: true, more: false, sport: false }, url = '', vp = { width: 390, height: 844 } } = {}) => {
     const ctx = await browser.newContext({ viewport: vp, hasTouch: true, deviceScaleFactor: 2, permissions: ['camera', 'clipboard-read', 'clipboard-write'] }), page = await ctx.newPage();
     await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.request().url().includes('/three@') ? r.fulfill({ path: path.join(ROOT, 'node_modules', 'three', 'build', 'three.min.js'), contentType: 'text/javascript' }) : r.abort());
     for (const u of ['**/fonts.g*/**', '**/cdn.jsdelivr.net/**', '**/storage.googleapis.com/**']) await page.route(u, r => r.abort());
