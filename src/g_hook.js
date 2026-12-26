@@ -681,13 +681,18 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gou.rot = gouRot(W, H);
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr) || !gou.sa) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gou.sa = gouSA(); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let P, ku;
-    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou3Off(); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
-    if (gou.r3) { const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
+    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou2Go(G, W, H, dpr); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
+    if (gou.r3 && (!gou.r3.wait || G.ph === 'play')) { gou.r3.wait = 0; const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
     else { const r = gou2Draw(ctx, G, dt, W, H); P = r.P; ku = r.ku; }
     gou.pxu = ku; // 一格地图 = 几个像素（滑屏幕用）
     gou.P = P; // 测试拿来量两种拿法看到的范围
     if (G.ph === 'pick') return;
     gouOverlay(ctx, G, el, dt, W, H, P, ku);
+  }
+  function gou2Go(G, W, H, dpr) { // 要换 2D 了：先叫 Worker 把每个人画好一张，再换，换的那一下才不会停
+    const r3 = gou.r3; if (r3.off) return; if (chxWkBad) return gou3Off(); r3.off = 1; let left = 1, end = 0; const c = chxCv(2), g = c.getContext('2d'), h = GOU.R * Math.sqrt(W * H / GOU_VIEW) * 3.3; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const go = () => { if (end) return; end = 1; if (!gou || gou.r3 !== r3) return; const q = gouG(); if (gou.kof || !q || q.ph !== 'play') { r3.off = 0; return; } gou3Off(); }, one = () => { if (!--left) go(); }; setTimeout(go, 1200);
+    for (const id of G.ids) { const p = gouOf(id); left++; if (chx2Soon(g, id, -999, 0, h, { anim: 'idle', t: 0, yaw: Math.PI / 2 - ((p && +p.face) || 0) + gou.rot, shadow: false, team: G.team ? G.team[id] : null, even: true }, one)) left--; } one();
   }
   function gou2Draw(ctx, G, dt, W, H) { // 2D（3D 还没载好 / 载不到 / 太卡）
     const R = GOU.R, m = gou.me, iAmIn = gouIn(G, me.id) && !m.out;
@@ -696,7 +701,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const X = x => W / 2 + (x - gou.cam.x) * sc + shx, Y = y => H / 2 + (y - gou.cam.y) * sc + shy, P = (x, y, h) => { const a = X(x), b = Y(y), u = (h || 0) * sc * 0.5; return rot ? { x: W / 2 - (b - H / 2), y: H / 2 + (a - W / 2) - u, z: 0 } : { x: a, y: b - u, z: 0 }; };
     const upr = (x, y, f) => { if (!rot) return f(); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.translate(-x, -y); f(); ctx.restore(); }; // 竖屏整张地图转 90 度画，人和道具转回正的
     ctx.fillStyle = '#0d1b14'; ctx.fillRect(0, 0, W, H);
-    if (G.ph === 'pick') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0a0f18'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const lx = gouLand(W, H) ? W * 0.25 : W / 2, ly = gouLand(W, H) ? H * 0.78 : H * 0.46, ph = Math.min(H * 0.34, 230); gou.t2 = (gou.t2 || 0) + dt; chx2(ctx, me.id, lx, ly, ph, { anim: 'aim', t: gou.t2, yaw: 0.5, ring: '#ffd43b', team: G.team ? G.team[me.id] : null }); ctx.font = `${Math.round(ph * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_HERO[gouHero(G, me.id)].e, lx + ph * 0.42, ly - ph * 0.5); return { P, ku: sc }; }
+    if (G.ph === 'pick') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0a0f18'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const lx = gouLand(W, H) ? W * 0.25 : W / 2, ly = gouLand(W, H) ? H * 0.78 : H * 0.46, ph = Math.min(H * 0.34, 230); gou.t2 = (gou.t2 || 0) + dt; chx2(ctx, me.id, lx, ly, ph, { wk: 2, anim: 'aim', t: gou.t2, yaw: 0.5, ring: '#ffd43b', team: G.team ? G.team[me.id] : null }); ctx.font = `${Math.round(ph * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_HERO[gouHero(G, me.id)].e, lx + ph * 0.42, ly - ph * 0.5); return { P, ku: sc }; }
     ctx.save(); if (rot) { ctx.translate(W / 2, H / 2); ctx.rotate(-rot); ctx.translate(-W / 2, -H / 2); }
     if (GM.my) gouMy2(ctx, X, Y, sc, 0); else {
     const th = GM.th; ctx.fillStyle = th.s[0]; ctx.fillRect(X(0), Y(0), GOU.W * sc, GOU.H * sc);
@@ -720,7 +725,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (punch) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, (GOU.P_RANGE + R) * sc, f - GOU.P_ARC / 2, f + GOU.P_ARC / 2); ctx.closePath(); ctx.fill(); }
       const q = gou.w2 || (gou.w2 = {}), w = q[id] || (q[id] = { x: p.x, y: p.y, v: 0, t: 0 }); if (dt > 0) { w.v += (Math.min(400, Math.hypot(p.x - w.x, p.y - w.y) / dt) - w.v) * 0.3; w.x = p.x; w.y = p.y; w.t += dt; }
       const an = p.pull ? 'fall' : p.stun > 0 || p.s ? 'down' : punch ? 'punch' : p.a != null || (id === me.id && gou.aim) ? 'aim' : p.hitT > 0 ? 'hit' : w.v > 60 ? 'run' : 'idle', ch = r * 3.3; ctx.font = `${Math.round(r * 1.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const bk = Math.sin(f) > 0, gx = x - Math.cos(f) * r * 0.9, gy = y - r * 1.2; if (bk) ctx.fillText(H0.e, gx, gy); // 背上的装备：朝镜头的时候在后面
-      chx2(ctx, id, x, y + r * 0.7, ch, { anim: an, t: w.t, yaw: Math.PI / 2 - f, shadow: false, team: G.team ? G.team[id] : null, alpha: ctx.globalAlpha, even: true }); if (!bk) ctx.fillText(H0.e, gx, gy);
+      chx2(ctx, id, x, y + r * 0.7, ch, { wk: 1, anim: an, t: w.t, yaw: Math.PI / 2 - f, shadow: false, team: G.team ? G.team[id] : null, alpha: ctx.globalAlpha, even: true }); if (!bk) ctx.fillText(H0.e, gx, gy);
       if (p.sh > 0) { ctx.strokeStyle = 'rgba(116,192,252,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, 7); ctx.stroke(); }
       });
       ctx.globalAlpha = 1;
@@ -740,7 +745,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     return G.ids.slice().sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${id === me.id ? '我' : gouCut(pname(id), 4)}：${W(id)}`).join('　');
   }
   const gouRwName = G => (G.rw == null ? '平手' : G.team ? GOU_TN[+G.rw] + ' 赢' : (G.rw === me.id ? '你' : pname(G.rw)) + ' 赢');
-  const gouFace = id => { const c = gou.pic || (gou.pic = {}), d = chxOf(id), k = d.vk || d.id; /* 同一个人物、不同颜色 = 不同的头像 */ if (!c[k]) { const u = chxImg(id, 96); if (!u) return null; c[k] = new Image(); c[k].src = u; } return c[k].complete && c[k].naturalWidth ? c[k] : null; }; // 人物的头像
+  const gouFace = id => { const c = gou.pic || (gou.pic = {}), d = chxOf(id), k = d.vk || d.id; /* 同一个人物、不同颜色 = 不同的头像 */ if (!c[k]) { const m = (c[k] = new Image()); chxImgSoon(id, 96, 'ok', u => { m.src = u; }); } return c[k].complete && c[k].naturalWidth ? c[k] : null; }; // 人物的头像
   function gouLead(G) { // 现在领先的人：打倒最多；一样多就看谁赢的局多；还是一样就没有人
     let b = null, bv = 0, tie = false; for (let i = 0; i < G.ids.length; i++) { const id = G.ids[i], k = (G.ko || GOU_NO)[id] || 0; if (!k) continue; const v = k * 100 + ((G.wins || GOU_NO)[G.team ? G.team[id] : id] || 0); if (v > bv) { bv = v; b = id; tie = false; } else if (v === bv) tie = true; } return tie ? null : b;
   }
@@ -942,8 +947,12 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     renderer.domElement.className = 'gou3d';
     gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, my, floor, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
-    try { gouGearPic(); } catch {} try { gouKoPre(); } catch (e) { console.error('gouKoPre', e); }
-    for (const ty of Object.keys(GOU_IT)) { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); } // 道具先做好藏着：第一次出道具才不会卡一下
+    const r3 = gou.r3; r3.wait = 1;
+    // 下面这些不急着现在要：一次做一件，中间让画面先走，按开始才不会停很久。道具排在最后一击前面：那一步会把场景里藏着的全部先编好，第一次出道具才不会卡一下
+    // 前面几件（自己的人、地板、材质）做好之前先继续画 2D（r3.wait），第一格 3D 才不会全部挤在一起；已经开打就不等
+    const mk = id => () => { const q = gouG(); if (!q || !q.ids.includes(id) || r3.pl[id]) return; const o = (r3.pl[id] = gou3Hero(id, gouHero(q, id), q.team ? q.team[id] : null)); gou3Show(o, false); }, G0 = gouG();
+    const todo = [mk(me.id), () => renderer.initTexture(tex), () => renderer.compile(scene, cam), () => {}, () => { r3.wait = 0; const o = r3.pl[me.id], q = gouG(); if (o && q && q.ph === 'pick') o.c.set('cheer', { once: true, then: 'aim' }); }, ...gouGearPic(), ...GOU_HK.map(k => () => gouGearGeo(k)), ...(G0 ? G0.ids : []).map(mk), () => { if (!r3.hk.length) r3.hk.push(gou3HookObj()); }, ...Object.keys(GOU_IT).map(ty => () => { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); }), gouKoPre];
+    const go = () => { if (!gou || gou.r3 !== r3) return; const f = todo.shift(); if (!f) return; try { f(); } catch (e) { console.error('gou3Init', e); } setTimeout(go, 40); }; setTimeout(go, 40);
   }
   // ── 四套钩子装备：身体是玩家自己的人物，选的是「背什么、甩什么」。单位：1 = 人物身高，钩子朝 +z ──
   function gouHookB(hk, b) { // 钩子头（拿在手上、飞出去是同一个）；原点 = 接绳子的地方
@@ -975,13 +984,13 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
   const GOU_CH = 98; // 人物身高（场地单位）
   const gouAttach = (o, k, hk, bg, hg, mats) => { const b = skMesh(bg, { mats, keep: 1 }), h = skMesh(hg, { mats, keep: 1 }); b.g.scale.setScalar(k); h.g.scale.setScalar(k * 1.1); h.g.rotation.x = Math.PI / 2; o.back.add(b.g); o.hr.add(h.g); return { b, h }; };
   const gouGearGeo = hk => { const r3 = gou.r3, c = r3.gg || (r3.gg = {}); return c[hk] || (c[hk] = [gouBackB(hk, skB()).geo(), gouHookB(hk, skB()).geo()]); };
-  function gouGearPic() { // 选钩子的卡片用：把四套装备各拍一张小图（只拍一次）
-    const r3 = gou && gou.r3; if (!r3 || GOU_HK.every(k => GOU_HERO[k].img)) return; const T = r3.T, S = 192, rt = new T.WebGLRenderTarget(S, S, { samples: 4 }), px = new Uint8Array(S * S * 4), lut = Array.from({ length: 256 }, (_, i) => Math.round(255 * (i < 1 ? 0 : 1.055 * Math.pow(i / 255, 1 / 2.4) - 0.055)));
-    for (const k of GOU_HK) { const sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 20), ms = skMats(0.018), [bg, hg] = gouGearGeo(k), b = skMesh(bg, { mats: ms, keep: 1 }).g, h = skMesh(hg, { mats: ms, keep: 1 }).g; sc.add(new T.HemisphereLight(0xfff4e2, 0x8f86c8, 1.1)); const sun = new T.DirectionalLight(0xfff1dd, 2.4); sun.position.set(-2.4, 4.5, 3); sc.add(sun);
+  function gouGearPic() { // 选钩子的卡片用：把四套装备各拍一张小图（只拍一次）。回传一件一件的工作，四张都好了才换上去
+    const r3 = gou && gou.r3; if (!r3 || GOU_HK.every(k => GOU_HERO[k].img)) return []; const T = r3.T, S = 192, rt = new T.WebGLRenderTarget(S, S, { samples: 4 }), px = new Uint8Array(S * S * 4), lut = Array.from({ length: 256 }, (_, i) => Math.round(255 * (i < 1 ? 0 : 1.055 * Math.pow(i / 255, 1 / 2.4) - 0.055)));
+    const one = k => { const sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 20), ms = skMats(0.018), [bg, hg] = gouGearGeo(k), b = skMesh(bg, { mats: ms, keep: 1 }).g, h = skMesh(hg, { mats: ms, keep: 1 }).g; sc.add(new T.HemisphereLight(0xfff4e2, 0x8f86c8, 1.1)); const sun = new T.DirectionalLight(0xfff1dd, 2.4); sun.position.set(-2.4, 4.5, 3); sc.add(sun);
       b.position.set(0.12, -0.12, -0.2); b.rotation.y = 3.5; b.scale.setScalar(0.78); h.position.set(-0.32, -0.42, 0.5); h.rotation.set(-0.75, 0.75, 0); h.scale.setScalar(1.25); sc.add(b); sc.add(h); cam.position.set(0, 0.35, 3.7); cam.lookAt(0, 0.02, 0);
       r3.renderer.setRenderTarget(rt); r3.renderer.setClearColor(0, 0); r3.renderer.clear(); r3.renderer.render(sc, cam); r3.renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); r3.renderer.setRenderTarget(null);
-      const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) { const a = (y * S + i) * 4, d = ((S - 1 - y) * S + i) * 4; for (let q = 0; q < 3; q++) im.data[d + q] = lut[px[a + q]]; im.data[d + 3] = px[a + 3]; } x.putImageData(im, 0, 0); GOU_HERO[k].img = c.toDataURL(); ms.forEach(m => m.dispose()); }
-    rt.dispose(); document.querySelectorAll('[data-gouhero]').forEach(b => { const i = b.querySelector('i'); if (i) i.innerHTML = `<img src="${GOU_HERO[b.dataset.gouhero].img}" alt="">`; });
+      const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) { const a = (y * S + i) * 4, d = ((S - 1 - y) * S + i) * 4; for (let q = 0; q < 3; q++) im.data[d + q] = lut[px[a + q]]; im.data[d + 3] = px[a + 3]; } x.putImageData(im, 0, 0); pic[k] = c.toDataURL(); ms.forEach(m => m.dispose()); }, pic = {};
+    return [...GOU_HK.map(k => () => one(k)), () => { rt.dispose(); if (GOU_HK.some(k => !pic[k])) return; for (const k of GOU_HK) GOU_HERO[k].img = pic[k]; document.querySelectorAll('[data-gouhero]').forEach(b => { const i = b.querySelector('i'); if (i) i.innerHTML = `<img src="${GOU_HERO[b.dataset.gouhero].img}" alt="">`; }); }];
   }
   function gou3Hero(id, hk, team) { // 玩家自己的人物 + 选的钩子装备（背上一件、右手拿着钩子）
     const T = THREE, r3 = gou.r3, g = new T.Group(), c = chx3(id, { h: GOU_CH, even: true, team, ring: false, lod: id === me.id ? 0 : 1 }), mats = skMats(1.5), [bg, hg] = gouGearGeo(hk), a = gouAttach(c, GOU_CH, hk, bg, hg, mats); r3.scene.add(g); r3.scene.add(c.g);

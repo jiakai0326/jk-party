@@ -134,3 +134,5 @@ t_aubugb_room:clock 45
 t_aubugb_room:cup 40
 t_aubugb_gps 80
 t_aubugb_five:mix 95
+# 人物小图叫 Worker 画（2026-12-26）
+t_chx_wk 10

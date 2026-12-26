@@ -8,11 +8,11 @@
   const rmPQ = [], rmPS = {}, RM_POSE = { idle: ['idle', 0.25, 'ok'], wave: ['wave', 0.3, 'happy'], cheer: ['cheer', 0.02, 'happy'] }; let rmPT = 0, rmPE = null;
   const rmPGo = () => {
     rmPT = 0; const j = rmPQ.shift(); if (!j) return; const [d, an] = j, p = RM_POSE[an];
-    try {
-      const S = 184, r = chxDraw(d, { lod: 0, even: 1, yaw: -0.22, el: 0.06, anim: p[0], k: p[1], t: 0, mood: p[2], S }), c = chxCv(250, 244); c.getContext('2d').drawImage(r.c, 125 - r.x, 236 - r.y);
+    const o = { lod: 0, even: 1, yaw: -0.22, el: 0.06, anim: p[0], k: p[1], t: 0, mood: p[2], S: 184 }, put = r => { try { // 叫 Worker 画，进房间不会停一下
+      if (!r) r = chxDraw(d, o); const c = chxCv(250, 244); c.getContext('2d').drawImage(r.c, 125 - r.x, 236 - r.y);
       if (!rmPE) { rmPE = document.createElement('style'); rmPE.id = 'rmCss'; document.head.appendChild(rmPE); }
       rmPE.appendChild(document.createTextNode(`.rmp-${d.vk}-${an}{background-image:url(${c.toDataURL('image/webp', 0.9)})}`));
-    } catch (e) { console.warn('room portrait', e); }
+    } catch (e) { console.warn('room portrait', e); } }; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, put)) put();
     if (rmPQ.length) rmPT = setTimeout(rmPGo, 16);
   };
   const rmPose = (id, an) => { const d = chxOf(id), k = d.vk + '-' + an; if (!rmPS[k]) { rmPS[k] = 1; rmPQ.push([d, an]); if (!rmPT) rmPT = setTimeout(rmPGo, 0); } return 'rmp-' + k; };
