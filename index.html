@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4030049' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4035503' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -78,7 +78,7 @@ const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test
 const uiGlass = on => { if (document.body.classList.contains('glass') === !!on) return; document.body.classList.toggle('glass', !!on); window.NT.apply(); };
 const olName = s => [...String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').trim()].slice(0, 12).join('');
 let joinN = 0, code = null, acct = store.get('pg.acct', null); const app = root, ov = {}, OFF = '', HALL = 'HALL', SB_URL = '', SB_KEY = '', APP_V = '', chxKey = {}, CHX_AN = {}, GAMES = {}, S = null, ui = {}, admin = {}, no = () => {};
-const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
+const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, shFace = no, shCalm = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
 const AUTH_ON = {
 on: true,
 must: true,
@@ -120,10 +120,10 @@ function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.
 const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
 async function auApi(fn, a) {
 const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
-if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
+if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: navigator.onLine === false ? AU_OFF : '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
 }
 const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', otp_disabled: '现在不开放注册', reauthentication_needed: '登入太久了，登出再登入一次才可以换', session_expired: '登入过期了，再登入一次' };
-const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? '网络不通，等一下再试' : '登入不到，等一下再试');
+const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? (navigator.onLine === false ? AU_OFF : '网络不通，等一下再试') : '登入不到，等一下再试');
 const AU_G = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.200c0-.7-.1-1.400-.2-2H12v3.900h5.600a4.800 4.800 0 01-2 3.100v2.600h3.300C20.900 18 22 15.300 22 12.200z"/><path fill="#34A853" d="M12 22c2.700 0 5-.9 6.900-2.400l-3.300-2.600a6 6 0 01-9-3.200H3.200v2.700A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.600 13.900a6 6 0 010-3.800V7.400H3.200a10 10 0 000 9.200z"/><path fill="#EA4335" d="M12 6c1.500 0 2.800.5 3.900 1.500l2.900-2.900A10 10 0 003.200 7.400l3.400 2.700A6 6 0 0112 6z"/></svg>';
 const auScene = () => {
 const r = (x, y, w, h, f, q = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="var(--g-${f})"/>`;
@@ -138,7 +138,21 @@ cv.width = Math.round(W * d); cv.height = Math.round(H * d); const g = cv.getCon
 const go = () => { if (at !== au.seq || !cv.isConnected || i >= AU_CAST.length) return; const [w, x, h, y, an] = AU_CAST[i++]; try { g.setTransform(d, 0, 0, d, 0, 0); chx2(g, chxKey[w] ? w : '🦊', ox + x * k, oy + y * k, h * k, { anim: CHX_AN[an] ? an : 'wave', t: 0.55, view: 'front' }); } catch (e) { console.warn('auth cast', e); } setTimeout(go, 0); }; go();
 }
 let auRz = 0; const auFit = () => { clearTimeout(auRz); auRz = setTimeout(() => { const c = ui.page === 'auth' && app.querySelector('.au-hero canvas'); if (c && (Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > 0.02)) auPaint(c); }, 180); }; window.addEventListener('resize', auFit); if (window.visualViewport) visualViewport.addEventListener('resize', auFit);
+const auH = window.__auH || (window.__auH = { p: 0, t: 0 }), auAt = () => +(history.state && history.state.au) || 0;
+function auSync() {
+if (au.d == null || auH.p) return; const n = auAt();
+if (n < au.d) { for (let i = n + 1; i <= au.d; i++) history.pushState({ au: i }, '', location.href); return; }
+if (n > au.d) { auH.p = 1; clearTimeout(auH.t); auH.t = setTimeout(() => { if (auH.p) { auH.p = 0; auEnd(); } }, 800); return history.go(au.d - n); } auEnd();
+}
+const auEnd = () => { const f = au.end; if (!f) return; au.end = null; au.d = null; f(); };
+const auLeave = f => { au.end = f; au.d = 0; auSync(); };
+window.addEventListener('popstate', () => {
+if (au.d == null) return; if (auH.p) { auH.p = 0; clearTimeout(auH.t); return auSync(); }
+const n = auAt(); if (ui.page !== 'auth' || n >= au.d) return auSync(); const one = n === au.d - 1, b = au.bk; au.d = n; if ($('#auN')) au.name = $('#auN').value;
+if (one && b && b !== auQuit) return b(); store.del('pg.auOtp'); au.open = n > 0; auPage();
+});
 function auShow(html, o = {}) {
+au.bk = o.back; if (!auUser()) { au.d = o.d != null ? o.d : o.back ? au.d || 0 : Math.max(au.d || 0, o.wait ? 0 : 1); Promise.resolve().then(auSync); }
 au.seq++; joinN++; if (code) leaveRoom(true); uiGlass(true); ui.page = 'auth'; app.className = ''; invalidate(); ov.innerHTML = '';
 app.innerHTML = `<div class="au ${o.small ? 'sm' : ''}"><div class="au-hero">${auScene()}<canvas></canvas></div><form class="au-b" novalidate>${o.back ? '<button type="button" class="au-bk" id="auBk" aria-label="回去"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}${html}</form></div>`;
 window.scrollTo(0, 0); const cv = app.querySelector('.au-hero canvas'), at = au.seq; requestAnimationFrame(() => { if (at === au.seq) auPaint(cv); });
@@ -147,17 +161,19 @@ app.querySelector('form').onkeydown = e => { if (e.key !== 'Enter' || e.isCompos
 if (o.back) auTap('auBk', o.back); return au.seq;
 }
 const auTap = (id, f) => { const e = $('#' + id); if (e) e.onclick = ev => { ev.preventDefault(); sfx.unlock(); sfx.tap(); f(e); }; };
+const AU_OFF = '没有网络。连上网再按一次', auOff = () => navigator.onLine === false && (auErr(AU_OFF), true);
+window.addEventListener('online', () => { const e = $('#auErr'); if (e && e.textContent === AU_OFF) e.textContent = '有网络了，再按一次'; });
 const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (t) sfx.err(); };
 async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
 const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
-const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
+const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
 function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
 const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
 const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
 const auHome = () => location.origin + location.pathname;
 const auSkip = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} auQuit(); };
-const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); };
+const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; auLeave(() => { if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); }); };
 function auGoSave(g) { const o = au.back && store.get('pg.auGo', null); store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&](chal|room)=/.test(location.search) ? location.search : au.chal && !(au.go && au.go.mk) ? '?chal=' + au.chal : '', mk: (au.go && au.go.mk) || null }), g: g ? 1 : 0, at: Date.now() }); }
 const AU_DOM = { gmail: 'gmial|gmai|gamil|gmal|gnail|gmil|gmaill|gmali|ggmail', hotmail: 'hotmial|hotmai|hotmal|hotamil', yahoo: 'yaho|yahooo|yhaoo', outlook: 'outlok|outloook|oulook', icloud: 'iclod|icoud|icloude' };
 function auTypo(e) {
@@ -170,12 +186,12 @@ auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一�
       ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
       ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
       <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
-      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
-if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em, d: G && em ? 1 : 0 });
+if (err) auErr(err); auTap('auOff', () => auLeave(() => offSet(true))); auTap('auSkp', auSkip); auTap('auOut', auOut);
 auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
 const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
-auTap('auNx', b => { if (!get()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
-auTap('auGg', b => auBusy(b, async () => { auGoSave(1); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+auTap('auNx', b => { if (!get() || auOff()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
+auTap('auGg', b => auOff() || auBusy(b, async () => { auGoSave(1); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
 }
 function auOut() {
 const q = new URLSearchParams(location.search); if (au.go && au.go.room) q.set('room', au.go.room); const s = q.toString(), rest = location.host + location.pathname + (s ? '?' + s : ''), url = location.protocol + '//' + rest, ios = auIos(), at = au.seq;
@@ -216,7 +232,7 @@ auShow(`<h1 class="gl-h1">${M ? '用密码登入' : reg ? '第一次来' : '欢�
       <input type="email" autocomplete="username" value="${esc(au.email)}" hidden readonly>
       ${reg ? `<input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="next" aria-label="你的名字" placeholder="你的名字，例如 Jia Kai" value="${esc(au.name || me.name || '')}">` : ''}
       <div class="au-pw"><input id="auP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" enterkeyhint="go" aria-label="密码" placeholder="${reg ? '想一个密码，最少 8 个字' : '密码'}"><button type="button" id="auEye" aria-label="看密码">看</button></div>
-      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1 });
+      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1, d: AUTH_ON.google ? 2 : 1 });
 if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', b => auBusy(b, () => auSend(1)));
 auTap('auEye', b => { const p = $('#auP'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? '藏' : '看'; });
 auTap('auDo', b => { const nm = reg ? olName($('#auN').value) : '', pw = $('#auP').value; auErr(''); if (reg && !nm) return auErr('写你的名字'); if (reg ? pw.length < 8 : !pw) return auErr(reg ? '密码最少 8 个字' : '写密码'); au.name = nm; auBusy(b, () => auSign(pw)); });
@@ -280,7 +296,9 @@ auShow(`<h1 class="gl-h1">接回以前的成绩</h1><p class="au-p">写以前的
 auTap('auSk', skip); auTap('auDo', b => { const n = $('#auN').value.trim(), pw = $('#auP').value; if (!n || !pw) return auErr('写名字和密码'); auBusy(b, async () => { const at = au.seq, r = await auApi('pp_link_old', { p_name: n, p_pw: pw }); if (at !== au.seq) return; if (r.err) return auErr(r.err); if (!r.data.old) return auErr('接不到，等一下再试'); fx.toast('以前的成绩接回来了'); auDone(s, r.data); }); });
 }
 function auDone(s, p) {
-auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok();
+auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok(); auLeave(() => auGoOn());
+}
+function auGoOn() {
 const g = store.get('pg.auGo', null), fresh = g && au.back && Date.now() - g.at < 18e5; store.del('pg.auGo'); const cd = au.go ? '' : au.chal; au.go = null; au.chal = '';
 if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false;
 if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); }
@@ -304,7 +322,7 @@ const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => 
 }
 async function auFresh() {
 const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
-const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shellDraw();
+const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const id0 = me.id, was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shFace(id0 === me.id);
 }
 if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => (/^party_(stat|match)_add$/.test(n) && auUser() ? auClient().rpc(n, ...x) : f(M[n] || n, ...x)); }
 const AUTH = {
@@ -333,7 +351,7 @@ E.busy = () => !!(E.id || E.out || val('#auE') || $('#auP') || (document.activeE
 E.save = () => { try { const e = val('#auE') || au.email, n = val('#auN') || au.name; if (e || n) sessionStorage.setItem(K, JSON.stringify([e, n])); } catch {} };
 const snap = () => { const a = document.activeElement, i = a && a.closest && a.closest('.au input') ? a.id : ''; let r = null; try { r = i && [a.selectionStart, a.selectionEnd]; } catch {} return { two: !!$('#auP'), email: au.email, typo: au.typo, reg: au.reg, open: au.open, name: $('#auN') ? val('#auN') : au.name, e: val('#auE'), p: val('#auP'), show: !!$('#auP') && $('#auP').type === 'text', err: $('#auErr') ? $('#auErr').textContent : '', at: i, r }; };
 const give = id => { const s = snap(), m = E.m; E.end(); m.go(); m.fill(s, id); };
-E.end = () => { E.ok = true; E.on = false; E.id = ''; ui.page = null; clearTimeout(E.t); try { sessionStorage.removeItem(K); } catch {} document.removeEventListener('click', tap, true); };
+E.end = () => { E.ok = true; E.on = false; E.id = ''; ui.page = null; au.d = null; clearTimeout(E.t); try { sessionStorage.removeItem(K); } catch {} document.removeEventListener('click', tap, true); };
 E.main = m => { E.ok = true; E.m = m; if (E.id || !E.busy()) return give(E.id); m.hold(); };
 const tap = e => { const b = e.target.closest && e.target.closest('.au button'); if (!b || !E.on) return;
 if (b.id === 'elAg') { e.stopPropagation(); return again(); } if (E.m) { e.preventDefault(); e.stopPropagation(); return give(b.id); }
@@ -29025,6 +29043,12 @@ for (let j = 1; j <= N && !chxWkBad; j++) { left++; if (chx2Soon(g, f.who, -999,
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(shActT); shActT = 0; } else if (shAlive()) shAct(); });
 window.addEventListener('resize', () => { if (!shAlive()) return; clearTimeout(shFigs.t); shFigs.t = setTimeout(() => { if (!shAlive()) return; shFigs.forEach((f, k) => { if (f.cv && f.cv.isConnected) shFig(k, f.cv, f.who, f.me); }); }, 200); });
+const shLate = new Map(); let shHeld = false, shHeldT = 0;
+const shLateGo = () => { shHeld = false; clearTimeout(shHeldT); const L = [...shLate.values()]; shLate.clear(); for (const f of L) try { f(); } catch (e) { console.error(e); } };
+function shCalm(k, f) { if (shHeld) return void shLate.set(k, f); shLate.delete(k); f(); }
+{ const on = (t, f) => window.addEventListener(t, f, { capture: true, passive: true }), wait = ms => { clearTimeout(shHeldT); shHeldT = setTimeout(shLateGo, ms); };
+on('pointerdown', () => { if (code) return; shHeld = true; wait(1500); }); on('pointercancel', shLateGo);
+on('pointerup', () => { if (shHeld) wait(350); }); on('click', () => { if (!shHeld && !shLate.size) return; shHeld = false; wait(0); }); }
 const shWho = u => chxVar(u.ch || u.id, u.cv), shAv = (u, c = '') => `<span class="cxi sh-av ${c} ${chxCls(shWho(u))}"></span>`, shMe = () => ({ id: me.id, name: me.name, ch: me.ch, cv: me.cv });
 const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
 const shPpl = g => (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`);
@@ -29167,6 +29191,11 @@ app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : 
 shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell();
 }
 const shLn = () => { const e = $('#chLn'), d = e && chxOf(me.ch); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; };
+function shFace(same) {
+if (!same) return shellDraw(); shCalm('face', () => {
+if (!shAlive()) return; const c = $('#chBig canvas'), n = $('.sh-name.who2') || $('.sh[data-t="link"] #chBig b'); if (c) shFig('me', c, chxVar(me.ch, me.cv), 1); if (n) n.textContent = me.name; shLn(); $$('.ch-me').forEach(e => chFig(e));
+});
+}
 const shPick = () => { sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => shAlive(), ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); shLn(); const c = $('#chBig canvas'); if (c) shFig('me', c, chxVar(k, v), 1); shGet(() => olSync(1)); AUTH.face(); } }); };
 function shBindRooms() { $$('[data-room]').forEach(b => (b.onclick = () => { sfx.tap(); shNeed(() => joinRoom(b.dataset.room)); })); const h = $('#hall'); if (h) h.onclick = () => { sfx.unlock(); shNeed(() => joinRoom(HALL)); }; const a = $('#shAllR'); if (a) a.onclick = () => { shMore = !shMore; $('#shRooms').innerHTML = shRoomsH(shRooms(shPeople())); shBindRooms(); }; }
 function shBindGames(box) { box.querySelectorAll('[data-shg]').forEach(b => (b.onclick = () => { sfx.tap(); shGame(b.dataset.shg); })); box.querySelectorAll('[data-shc]').forEach(b => (b.onclick = () => { sfx.tap(); shCat = b.dataset.shc; shQ = ''; const f = $('#shFind'); if (f) f.value = ''; shPaintGames(); if (!b.closest('#shTabs')) window.scrollTo(0, 0); })); }
@@ -29199,8 +29228,10 @@ on('logout', () => { const A = shAuth(); if (A && A.on) return void A.logout(); 
 }
 }
 let shUpT = 0;
-function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }, 500); }
-function shTdUp() { if (!shAlive() || shT !== 'hall') return; for (const [e, h] of [[$('#shTd'), shToday()], [$('#shCh'), shChNote()]]) { if (!e || (e._h == null ? e.innerHTML : e._h) === h) continue; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } }
+function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; shCalm('up', shUpGo); }, 500); }
+function shUpGo() { if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }
+const shTdUp = () => shCalm('td', shTdGo);
+function shTdGo() { if (!shAlive() || shT !== 'hall') return; for (const [e, h] of [[$('#shTd'), shToday()], [$('#shCh'), shChNote()]]) { if (!e || (e._h == null ? e.innerHTML : e._h) === h) continue; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } }
 setTimeout(() => { try { shOnl().on(shUp); } catch {} try { const C = shChal(); if (C && C.on) C.on(shTdUp); } catch {} }, 0);
 const DP_ON = { life: true }; if (window.__dpOn) Object.assign(DP_ON, window.__dpOn);
 const DP_ME = 3e5, DP_HALL = 6e5, DP_BAD = 6e4, dp = { v: null, p: null, bad: 0, badH: 0, gid: null, t0: 0 };
@@ -29280,19 +29311,20 @@ const row = q => { const my = q.id === me.id, t = my ? 'div' : 'button'; return 
 return [p ? dpSum(p, L.length) + dpTiles(p, 1) + dpTwo(me.id, me.name, 1) + dpLifeH() + dpBars(p.g) : dpNext() + dpTwo(me.id, me.name, 1),
 `${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: v.mine[k] })}</b></div>`).join('')}</div>` : ''}${L.length ? `${shH('朋友排行', '<button id="shAllS">全部</button>')}<div class="gl sh-rks">${L.slice(0, 5).map(row).join('')}${p && p.no > 5 ? row(p) : ''}</div>` : ''}`];
 }
-function dpMeUp() { const a = $('#shStT'), b = $('#shStat'); if (!a || !b || !shAlive() || shT !== 'me') return; const [x, y] = dpMeH(); if (a._h !== x) { a.innerHTML = a._h = x; dpBind(a); } if (b._h !== y) { b.innerHTML = b._h = y; dpBind(b); } }
+const dpMeUp = () => shCalm('dpMe', dpMeGo), dpTdUp = () => shCalm('dpTd', dpTdGo);
+function dpMeGo() { const a = $('#shStT'), b = $('#shStat'); if (!a || !b || !shAlive() || shT !== 'me') return; const [x, y] = dpMeH(); if (a._h !== x) { a.innerHTML = a._h = x; dpBind(a); } if (b._h !== y) { b.innerHTML = b._h = y; dpBind(b); } }
 function dpBind(box) {
 shBindGames(box); box.querySelectorAll('[data-pu]').forEach(b => (b.onclick = () => { sfx.tap(); shPerson(b.dataset.pu); })); const a = box.querySelector('#shAllS'); if (a) a.onclick = () => { ui.sgame = ''; statsPage(); };
 box.querySelectorAll('[data-dpgo]').forEach(b => (b.onclick = () => { sfx.tap(); if (b.dataset.dpgo === 'hook') { ui.sgame = '@hook'; statsPage(); } else shGo('chal'); }));
 }
 function dpMe() { dpMeUp(); dpLoad(DP_ME).then(dpMeUp); }
 const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLife() && dpV().life, m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
-function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(up); spCard(id); }
+function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(() => shCalm('dpCard', up)); spCard(id); }
 function dpTodayH() { const T = OFF ? { L: [] } : dpToday(); return T.L.length ? `${shH('朋友今天', T.n > 1 ? `<small>${T.n} 个人玩过</small>` : '')}<div class="gl sh-rks dp-td">${T.L.map(r => `<button class="sh-rk" ${r.id ? `data-pu="${esc(r.id)}"` : 'data-dpgo="chal"'}>${r.u && r.u.ch ? shAv({ id: r.id, ch: r.u.ch, cv: r.u.cv }) : dpFace(r.id, r.name)}<span><b>${esc(r.name || '朋友')}</b><small>${r.s}</small></span>${r.t ? `<em>${dpAgo(r.t)}</em>` : '<em class="ok">✓</em>'}</button>`).join('')}</div>` : ''; }
 function dpSolo() {
 if (OFF || !dpNew(dpV().at, 864e5) || dpV().who !== me.id || dpList().some(p => p.id === me.id)) return ''; const L = shFeat().filter(k => GAMES[k].min <= 1 && shKeys().includes(k)).slice(0, 3); return L.length ? `${shH('先自己玩一局', '<small>不用等朋友</small>')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div>` : '';
 }
-function dpTdUp() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); e.innerHTML = e._h = h; dpBind(e); }
+function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); e.innerHTML = e._h = h; dpBind(e); }
 function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
 setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
 function dpSee(V) { if (!DP_ON.life || !V || V.phase !== 'play') { if (V) dp.gid = V.gid || 0; return; } if (dp.gid != null && dp.gid !== V.gid) dp.t0 = Date.now(); dp.gid = V.gid; }
@@ -29414,6 +29446,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.83.0', d: '2026-12-26', t: ['👆 大厅和运动：手指按下去那一刻，按钮不会突然被换掉', '↩️ 登入到一半按返回：回上一步，不会整个离开', '📶 登入时没有网：马上告诉你，连上再按就可以', '🏃 看朋友的运动：等的时候写载入中，断网可以再试', '✨ 别的手机改过名字，大厅不会再闪一下'] },
 { v: '0.82.0', d: '2026-12-26', t: ['🎤 开麦有问题，手机会自己记下来（没有名字），不用截图'] },
 { v: '0.81.0', d: '2026-12-26', t: ['🎤 网络抖一下，朋友的声音不会再断 3 秒多', '🔋 开着麦没人讲话时，画面少重画很多，省一点电'] },
 { v: '0.80.0', d: '2026-12-26', t: ['👋 刚开好挑战：「发 WhatsApp 叫朋友」放最上面，不用找', '⌨️ 改名字、横着登入：键盘出来，按钮不会再被挡住', '💰 谁给谁钱：名字整个看得到，不会切掉', '🏃 跑步写「不用 GPS，自己填」，横着看也不会挡字', '📱 横着的大厅，游戏名字看得完'] },
@@ -29463,7 +29496,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.82.0';
+const APP_V = '0.83.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -29715,10 +29748,10 @@ function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.
 const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
 async function auApi(fn, a) {
 const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
-if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
+if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: navigator.onLine === false ? AU_OFF : '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
 }
 const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', otp_disabled: '现在不开放注册', reauthentication_needed: '登入太久了，登出再登入一次才可以换', session_expired: '登入过期了，再登入一次' };
-const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? '网络不通，等一下再试' : '登入不到，等一下再试');
+const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? (navigator.onLine === false ? AU_OFF : '网络不通，等一下再试') : '登入不到，等一下再试');
 const AU_G = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.200c0-.7-.1-1.400-.2-2H12v3.900h5.600a4.800 4.800 0 01-2 3.100v2.600h3.300C20.900 18 22 15.300 22 12.200z"/><path fill="#34A853" d="M12 22c2.700 0 5-.9 6.900-2.400l-3.300-2.600a6 6 0 01-9-3.200H3.200v2.700A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.600 13.900a6 6 0 010-3.800V7.400H3.200a10 10 0 000 9.200z"/><path fill="#EA4335" d="M12 6c1.500 0 2.800.5 3.900 1.500l2.900-2.900A10 10 0 003.200 7.400l3.400 2.700A6 6 0 0112 6z"/></svg>';
 const auScene = () => {
 const r = (x, y, w, h, f, q = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="var(--g-${f})"/>`;
@@ -29733,7 +29766,21 @@ cv.width = Math.round(W * d); cv.height = Math.round(H * d); const g = cv.getCon
 const go = () => { if (at !== au.seq || !cv.isConnected || i >= AU_CAST.length) return; const [w, x, h, y, an] = AU_CAST[i++]; try { g.setTransform(d, 0, 0, d, 0, 0); chx2(g, chxKey[w] ? w : '🦊', ox + x * k, oy + y * k, h * k, { anim: CHX_AN[an] ? an : 'wave', t: 0.55, view: 'front' }); } catch (e) { console.warn('auth cast', e); } setTimeout(go, 0); }; go();
 }
 let auRz = 0; const auFit = () => { clearTimeout(auRz); auRz = setTimeout(() => { const c = ui.page === 'auth' && app.querySelector('.au-hero canvas'); if (c && (Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > 0.02)) auPaint(c); }, 180); }; window.addEventListener('resize', auFit); if (window.visualViewport) visualViewport.addEventListener('resize', auFit);
+const auH = window.__auH || (window.__auH = { p: 0, t: 0 }), auAt = () => +(history.state && history.state.au) || 0;
+function auSync() {
+if (au.d == null || auH.p) return; const n = auAt();
+if (n < au.d) { for (let i = n + 1; i <= au.d; i++) history.pushState({ au: i }, '', location.href); return; }
+if (n > au.d) { auH.p = 1; clearTimeout(auH.t); auH.t = setTimeout(() => { if (auH.p) { auH.p = 0; auEnd(); } }, 800); return history.go(au.d - n); } auEnd();
+}
+const auEnd = () => { const f = au.end; if (!f) return; au.end = null; au.d = null; f(); };
+const auLeave = f => { au.end = f; au.d = 0; auSync(); };
+window.addEventListener('popstate', () => {
+if (au.d == null) return; if (auH.p) { auH.p = 0; clearTimeout(auH.t); return auSync(); }
+const n = auAt(); if (ui.page !== 'auth' || n >= au.d) return auSync(); const one = n === au.d - 1, b = au.bk; au.d = n; if ($('#auN')) au.name = $('#auN').value;
+if (one && b && b !== auQuit) return b(); store.del('pg.auOtp'); au.open = n > 0; auPage();
+});
 function auShow(html, o = {}) {
+au.bk = o.back; if (!auUser()) { au.d = o.d != null ? o.d : o.back ? au.d || 0 : Math.max(au.d || 0, o.wait ? 0 : 1); Promise.resolve().then(auSync); }
 au.seq++; joinN++; if (code) leaveRoom(true); uiGlass(true); ui.page = 'auth'; app.className = ''; invalidate(); ov.innerHTML = '';
 app.innerHTML = `<div class="au ${o.small ? 'sm' : ''}"><div class="au-hero">${auScene()}<canvas></canvas></div><form class="au-b" novalidate>${o.back ? '<button type="button" class="au-bk" id="auBk" aria-label="回去"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}${html}</form></div>`;
 window.scrollTo(0, 0); const cv = app.querySelector('.au-hero canvas'), at = au.seq; requestAnimationFrame(() => { if (at === au.seq) auPaint(cv); });
@@ -29742,17 +29789,19 @@ app.querySelector('form').onkeydown = e => { if (e.key !== 'Enter' || e.isCompos
 if (o.back) auTap('auBk', o.back); return au.seq;
 }
 const auTap = (id, f) => { const e = $('#' + id); if (e) e.onclick = ev => { ev.preventDefault(); sfx.unlock(); sfx.tap(); f(e); }; };
+const AU_OFF = '没有网络。连上网再按一次', auOff = () => navigator.onLine === false && (auErr(AU_OFF), true);
+window.addEventListener('online', () => { const e = $('#auErr'); if (e && e.textContent === AU_OFF) e.textContent = '有网络了，再按一次'; });
 const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (t) sfx.err(); };
 async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
 const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
-const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
+const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
 function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
 const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
 const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
 const auHome = () => location.origin + location.pathname;
 const auSkip = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} auQuit(); };
-const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); };
+const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; auLeave(() => { if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); }); };
 function auGoSave(g) { const o = au.back && store.get('pg.auGo', null); store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&](chal|room)=/.test(location.search) ? location.search : au.chal && !(au.go && au.go.mk) ? '?chal=' + au.chal : '', mk: (au.go && au.go.mk) || null }), g: g ? 1 : 0, at: Date.now() }); }
 const AU_DOM = { gmail: 'gmial|gmai|gamil|gmal|gnail|gmil|gmaill|gmali|ggmail', hotmail: 'hotmial|hotmai|hotmal|hotamil', yahoo: 'yaho|yahooo|yhaoo', outlook: 'outlok|outloook|oulook', icloud: 'iclod|icoud|icloude' };
 function auTypo(e) {
@@ -29765,12 +29814,12 @@ auShow(`<h1 class="gl-h1">${inv ? '朋友在等你' : au.inv ? '朋友叫你一�
       ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
       ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
       <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
-      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
-if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em, d: G && em ? 1 : 0 });
+if (err) auErr(err); auTap('auOff', () => auLeave(() => offSet(true))); auTap('auSkp', auSkip); auTap('auOut', auOut);
 auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
 const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
-auTap('auNx', b => { if (!get()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
-auTap('auGg', b => auBusy(b, async () => { auGoSave(1); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+auTap('auNx', b => { if (!get() || auOff()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
+auTap('auGg', b => auOff() || auBusy(b, async () => { auGoSave(1); const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
 }
 function auOut() {
 const q = new URLSearchParams(location.search); if (au.go && au.go.room) q.set('room', au.go.room); const s = q.toString(), rest = location.host + location.pathname + (s ? '?' + s : ''), url = location.protocol + '//' + rest, ios = auIos(), at = au.seq;
@@ -29811,7 +29860,7 @@ auShow(`<h1 class="gl-h1">${M ? '用密码登入' : reg ? '第一次来' : '欢�
       <input type="email" autocomplete="username" value="${esc(au.email)}" hidden readonly>
       ${reg ? `<input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="next" aria-label="你的名字" placeholder="你的名字，例如 Jia Kai" value="${esc(au.name || me.name || '')}">` : ''}
       <div class="au-pw"><input id="auP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" enterkeyhint="go" aria-label="密码" placeholder="${reg ? '想一个密码，最少 8 个字' : '密码'}"><button type="button" id="auEye" aria-label="看密码">看</button></div>
-      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1 });
+      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1, d: AUTH_ON.google ? 2 : 1 });
 if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', b => auBusy(b, () => auSend(1)));
 auTap('auEye', b => { const p = $('#auP'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? '藏' : '看'; });
 auTap('auDo', b => { const nm = reg ? olName($('#auN').value) : '', pw = $('#auP').value; auErr(''); if (reg && !nm) return auErr('写你的名字'); if (reg ? pw.length < 8 : !pw) return auErr(reg ? '密码最少 8 个字' : '写密码'); au.name = nm; auBusy(b, () => auSign(pw)); });
@@ -29875,7 +29924,9 @@ auShow(`<h1 class="gl-h1">接回以前的成绩</h1><p class="au-p">写以前的
 auTap('auSk', skip); auTap('auDo', b => { const n = $('#auN').value.trim(), pw = $('#auP').value; if (!n || !pw) return auErr('写名字和密码'); auBusy(b, async () => { const at = au.seq, r = await auApi('pp_link_old', { p_name: n, p_pw: pw }); if (at !== au.seq) return; if (r.err) return auErr(r.err); if (!r.data.old) return auErr('接不到，等一下再试'); fx.toast('以前的成绩接回来了'); auDone(s, r.data); }); });
 }
 function auDone(s, p) {
-auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok();
+auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok(); auLeave(() => auGoOn());
+}
+function auGoOn() {
 const g = store.get('pg.auGo', null), fresh = g && au.back && Date.now() - g.at < 18e5; store.del('pg.auGo'); const cd = au.go ? '' : au.chal; au.go = null; au.chal = '';
 if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false;
 if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); }
@@ -29899,7 +29950,7 @@ const run = () => { auWait('打开中'); const at = au.seq; auSess(1).then(s => 
 }
 async function auFresh() {
 const u = auUser(); if (!u) return; const s = await auSess(); if (!s) return void (auKept() || auGone()); if (s.user.id !== u.id || code && S && S.phase === 'play') return;
-const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shellDraw();
+const face = me.ch + '|' + me.cv, r = await auApi('pp_me'), n = auUser(); if (face !== me.ch + '|' + me.cv || r.err || !r.data || !r.data.pid || !n || n.id !== s.user.id) return; if (r.data.pid !== me.id && code) return; const id0 = me.id, was = me.name + me.ch + me.cv + me.id; auApply(s.user.id, s.user.email || '', r.data); olSync(); if (was !== me.name + me.ch + me.cv + me.id && shAlive() && !ov.firstChild) shFace(id0 === me.id);
 }
 if (auOn()) { const f = sb.rpc.bind(sb), M = { party_stat_board: 'pp_stat_board', party_match_board: 'pp_match_board' }; sb.rpc = (n, ...x) => (/^party_(stat|match)_add$/.test(n) && auUser() ? auClient().rpc(n, ...x) : f(M[n] || n, ...x)); }
 const AUTH = {
@@ -30328,7 +30379,7 @@ at = chShow(`${chTop('挑战', '<button class="gl-btn sm soft" id="chNew">开一
         ${D.pub.length ? `<div class="gl-h2">看别人的挑战<small>${D.pub.length} 个</small></div>${D.pub.map(chItem).join('')}` : ''}
         ${old.length ? `<div class="gl-h2">结束了的</div>${old.map(chItem).join('')}` : ''}${chCash()}${own}`, 'me', keep); bind(h); again();
 };
-const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('ch_list'), p = await chApi('ch_public'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb')) { D = { list: r.data.list || [], pub: p.data || D.pub }; if (JSON.stringify(D) !== shown) return draw(1); } again(); }, window.__chPoll || 20000); };
+const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('ch_list'), p = await chApi('ch_public'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb')) { D = { list: r.data.list || [], pub: p.data || D.pub }; if (JSON.stringify(D) !== shown) return shCalm('ch', () => { if (my !== chSeq) return; $('.ch-full,.ch-sb') ? again() : draw(1); }); } again(); }, window.__chPoll || 20000); };
 const put = c => { D.list = D.list.map(x => (x.code === c.code ? c : x)); draw(1); };
 const bind = h => {
 chPendBind(); chTap('chBk', chLeave); chTap('chNew', () => chForm()); chTap('chNew2', () => chForm()); $$('.ch [data-chc]').forEach(b => (b.onclick = () => { sfx.tap(); chDetail(b.dataset.chc); }));
@@ -30371,7 +30422,7 @@ chWait(); at = chSeq; await chFlushSay(); let r = await chApi('ch_get', { p_code
 if (r.auth) return chNeed(() => chDetail(cd), cd); if (r.err) return chBad(r, () => chDetail(cd), cd); data = r.data;
 }
 const draw = c => { shown = JSON.stringify(c); const ph = chPhase(c), rd = chReady(c), first = !at || !$('.ch-body') || ph !== was || top || (rd && rdy === false); if (rd && rdy === false) sfx.ok(); was = ph; rdy = rd; top = 0; chTdOne(c); at = chShow(`${chTop(c.watch ? `${esc(c.people[c.owner].name)} 的挑战` : ph === 'end' ? '结果' : ph === 'open' ? '看条件' : ph === 'soon' ? '快开始了' : '今天')}<div class="ch-body">${c.watch ? chWatchHTML(c, ph) : ph === 'open' ? chOpenHTML(c, late || chLate()) : ph === 'end' ? chEndHTML(c) : chLiveHTML(c, ph)}</div>`, c.code, !first); bind(c); again(); };
-const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (!chSee() || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) draw(r.data); else again(); }, window.__chPoll || 8000); };
+const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (!chSee() || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) shCalm('ch', () => { if (my === chSeq) $('.ch-full') ? again() : draw(r.data); }); else again(); }, window.__chPoll || 8000); };
 const act = (fn, a) => async b => chBusy(b, async () => { const r = await chApi(fn, a); if (r.err) { fx.toast(r.err); sfx.err(); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } return null; } sfx.ok(); if (r.data && r.data.people) draw(r.data); return r.data; });
 const bind = c => {
 chPendBind(); chTap('chBk', chList); chCvBind(c); chTap('chLike', () => chForm(null, c));
@@ -30659,7 +30710,7 @@ async function spHome() {
 sp.side = 'rec'; if (sp.D && sp.u === (chU || {}).id) spDraw(); else { sp.D = null; sp.k = 'all'; chWait('', 1); }
 const at = chSeq; await chFlushSay(); let r = await chApi('sp_home'); if (at !== chSeq) return; if (r.auth) return chNeed(spHome);
 if (r.err === '先写你的名字' && (await chNeedName())) { r = await chApi('sp_home'); if (at !== chSeq) return; }
-if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) spDraw(!!$('#spGo'));
+if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) shCalm('ch', () => { if (at === chSeq) spDraw(!!$('#spGo')); });
 }
 const spLock = (r, t) => r.old || (r.c && r.d < t);
 const spRow = (r, t, mine) => `<div class="ch-p sp-r">${spIco(r.k)}<span class="nm"><b>${esc(spWhat(r))}</b><small>${spTag(r.src)}${[r.v != null && r.s && r.k !== 'plank' ? chMin(r.s) : '', mine && r.c ? '算进挑战' : '', r.t ? esc(r.t) : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</small></span>${mine ? (spLock(r, t) ? '' : `<button class="ch-ib" data-spd="${r.id}" aria-label="删掉 ${esc(spWhat(r))}">×</button>`) : ''}</div>`;
@@ -30678,7 +30729,7 @@ chTap('spGo', spPick); chTap('spAll', () => { sp.all = 1; spDraw(1); });
 $$('[data-spn]').forEach(b => (b.onclick = () => { sfx.tap(); sp.n = +b.dataset.spn; sp.d = ''; spDraw(1); })); $$('[data-spc]').forEach(b => (b.onclick = () => { sfx.tap(); const x = b.parentElement.scrollLeft; sp.k = b.dataset.spc; spDraw(1); const q = $('.sp-ks'); if (q) q.scrollLeft = x; }));
 $$('[data-spu]').forEach(b => (b.onclick = () => { sfx.tap(); spWho(b.dataset.spu, D.pals.find(p => p.pid === b.dataset.spu)); }));
 $$('[data-spd]').forEach(b => (b.onclick = () => { const r = L.find(x => x.id === b.dataset.spd); if (!r || !confirm(`删掉「${spWhat(r)}」？${r.c ? '挑战里的也会拿掉。' : ''}`)) return; chBusy(b, async () => { const q = await chApi('sp_del', { p_id: r.id }); if (q.err) { sfx.err(); return fx.toast(q.err, 4500); } fx.toast('删掉了'); sp.D.logs = L.filter(x => x !== r); if (at === chSeq) spDraw(1); }); }));
-const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) { sp.D = r.data; return spDraw(1); } again(); }, window.__chPoll || 30000); }; again();
+const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) return shCalm('ch', () => { if (my !== chSeq) return; if ($('.ch-full,.ch-sb')) return again(); sp.D = r.data; spDraw(1); }); again(); }, window.__chPoll || 30000); }; again();
 }
 function spSheet(html) {
 const b = document.createElement('div'); b.className = 'sheetbg ch-sb sp-sb'; b.innerHTML = `<div class="sheet ch-sheet sp-sh" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(b);
@@ -30727,9 +30778,11 @@ const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data;
 const spSelf = (c, p) => { const L = (p.self || []).map((v, i) => [i + 1, v]).filter(x => x[1]); return CH_ON.sport && L.length ? `<small class="sp-me">自己填：${L.slice(-5).map(([d, v]) => `${d === c.day && chPhase(c) === 'live' ? '今天' : `第 ${d} 天`} ${chVu(c.kind, v)}`).join('、')}${L.length > 5 ? `，前面还有 ${L.length - 5} 天` : ''}</small>` : ''; };
 function spWho(pid, p) { shPerson(pid); if (!$('#dpPc') || $('#dpPc').dataset.id !== pid) { shSheet(`<div class="sh-gd"><h3>${esc(p.name)}</h3><div id="dpPc" data-id="${esc(pid)}"></div></div>`, 'gd dp-pf'); spCard(pid); } }
 async function spCard(id) {
-const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); if (!(await chSess())) return;
-const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected || !r.data) return; const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
-e.innerHTML = `<div class="gl-h2"><span>运动</span></div>${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
+const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); const hd = '<div class="gl-h2"><span>运动</span></div>';
+e.innerHTML = hd + '<p class="gl-mu cen sh-no" role="status">载入中…</p>'; const u = await chSess(); if (!e.isConnected) return; if (!u) return e.remove();
+const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected) return; if (r.err && !r.auth) { e.innerHTML = `${hd}<p class="gl-mu cen sh-no">${r.net ? '网络不通，他的运动还没载到' : esc(r.err)}</p><button class="gl-btn soft ch-w" id="spRe">再试</button>`; chTap('spRe', () => { e.remove(); spCard(id); }); return; }
+if (!r.data) return e.remove(); const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
+e.innerHTML = `${hd}${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
 const b = e.querySelector('#spWc'); if (b) spCvTap(b, 7, T, d => { o.d = d; b.innerHTML = spCurve(L, T, o); });
 }
 const COVER = (() => { const m = {"angpao":"6b3239","archery":"9740b3","avalon":"ab28b4","balloon":"60e73d","banluck":"05139e","bball":"2cae8a","big2":"5af0b1","blast":"5a1663","blind":"e48ff7","boat":"b2d832","bomb":"7d987d","bond":"3e588e","boss":"f0df2d","bow":"ab07d1","brawl":"a87f08","burger":"0c63ba","c4":"08acbc","cam":"7b9699","catch":"69fd88","chain":"7a422e","chairs":"9d0fc2","cham":"d27022","charades":"7d1479","code":"c3eb6a","count":"80314c","crew":"6ca29a","cross":"f3c10a","defuse":"179554","diff":"4da5cc","dino":"913d6d","dixit":"d91ecb","draw":"4b846e","drum":"7ad2f4","dunk":"59cf48","emoji":"5db25b","escape":"0de812","eye":"ad34ff","fart":"708465","fib":"030fae","flap":"8a92e0","fruit":"5e9692","gartic":"eb9c37","gomoku":"0f36f0","guessnum":"070953","hao":"e0b050","herd":"593819","hide":"d228c2","hoo":"6f6810","hook":"f843c9","hoop":"3dad05","horde":"1a5a17","imp":"0ff6ec","insider":"c380f5","just":"91d381","kart":"d5dd13","keepup":"b91b31","kill":"ccdef8","ladder":"d7a0ae","liar":"6c545c","likely":"9281e8","lock":"2cd560","maid":"5447cb","memo":"b2c97c","memory":"2ba3fd","mind":"fb8cc0","mine":"f51726","miner":"6aca5c","mini":"a6ca80","mix":"2c9180","mole":"7da6e4","movers":"011977","mozzie":"395ef9","ndg":"963b9f","numbomb":"0692e4","pair":"7f784f","pong":"a10cd6","pool8":"96c160","quip":"f78dd0","quiz":"96eea8","redlight":"6e42c4","rocket":"9e6f55","rope":"23831b","rps":"620821","rush":"e6dbe3","same":"760ac1","seq":"9a50aa","seven":"3d2347","shoot":"375d27","simon":"5d7a87","slap":"7673b0","slope":"83b28f","snake":"c0ad91","snakec":"a24a3f","snipe":"b625da","snooker":"969ddb","sort":"c71f10","split":"b5872e","sprint":"487859","spy":"eaa2ec","spyf":"5babd7","stack":"9d23e6","street":"e72eef","sum":"7254d5","sumo":"fdf10c","swing":"9c786f","taxi":"dc6e8c","tetris":"97ab1b","tiles":"2e2a52","tilt":"44c953","tod":"89ee33","truth2":"f88777","tug":"cfd729","uno":"b5dc89","wave":"10a90b","wheel":"f71a2d","whoami":"ba98a2","wolf":"0766e7","wyr":"dc411c","zap":"148cb1"}; return { url: k => (m[k] ? 'covers/' + k + '.webp?' + m[k] : '') }; })();
