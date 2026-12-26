@@ -53,10 +53,10 @@
   const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
   async function auApi(fn, a) { // 回 { data } 或 { err: 看得懂的一句, net }
     const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
-    if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
+    if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') }; return netErr(error) ? { err: navigator.onLine === false ? AU_OFF : '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
   }
   const AU_E = { user_already_exists: '这个 email 注册过了，直接写密码登入', email_exists: '这个 email 注册过了，直接写密码登入', invalid_credentials: 'email 或密码不对', email_not_confirmed: '还没确认 email，去信箱按链接', weak_password: '密码太简单，换长一点的', same_password: '跟旧密码一样，换一个', validation_failed: 'email 写得不对', email_address_invalid: 'email 写得不对', over_request_rate_limit: '试太多次了，等几分钟', over_email_send_rate_limit: '寄信太多了，等一小时再试', email_address_not_authorized: '现在寄不出信，告诉 Jia Kai', signup_disabled: '现在不开放注册', otp_expired: '这个链接过期了，再寄一次', otp_disabled: '现在不开放注册', reauthentication_needed: '登入太久了，登出再登入一次才可以换', session_expired: '登入过期了，再登入一次' };
-  const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? '网络不通，等一下再试' : '登入不到，等一下再试');
+  const auErrT = e => AU_E[e.code] || (/already registered/i.test(e.message) ? AU_E.user_already_exists : /invalid login/i.test(e.message) ? AU_E.invalid_credentials : netErr(e) ? (navigator.onLine === false ? AU_OFF : '网络不通，等一下再试') : '登入不到，等一下再试');
 
   // ── 画面 ──
   const AU_G = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.200c0-.7-.1-1.400-.2-2H12v3.900h5.600a4.800 4.800 0 01-2 3.100v2.600h3.300C20.900 18 22 15.300 22 12.200z"/><path fill="#34A853" d="M12 22c2.700 0 5-.9 6.900-2.400l-3.300-2.600a6 6 0 01-9-3.200H3.200v2.700A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.600 13.900a6 6 0 010-3.800V7.400H3.200a10 10 0 000 9.200z"/><path fill="#EA4335" d="M12 6c1.500 0 2.800.5 3.900 1.500l2.900-2.900A10 10 0 003.200 7.400l3.400 2.700A6 6 0 0112 6z"/></svg>';
@@ -82,6 +82,9 @@
     if (o.back) auTap('auBk', o.back); return au.seq;
   }
   const auTap = (id, f) => { const e = $('#' + id); if (e) e.onclick = ev => { ev.preventDefault(); sfx.unlock(); sfx.tap(); f(e); }; };
+  // 没有网：马上讲，不用等。连上了那句自己换掉，直接再按就可以
+  const AU_OFF = '没有网络。连上网再按一次', auOff = () => navigator.onLine === false && (auErr(AU_OFF), true);
+  window.addEventListener('online', () => { const e = $('#auErr'); if (e && e.textContent === AU_OFF) e.textContent = '有网络了，再按一次'; });
   const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (t) sfx.err(); };
   async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
@@ -112,8 +115,8 @@
     if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
     auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
     const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
-    auTap('auNx', b => { if (!get()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
-    auTap('auGg', b => auBusy(b, async () => { auGoSave(1); /* prompt：每次给他选哪一个 Google，不会静静用错另一个 */ const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
+    auTap('auNx', b => { if (!get() || auOff()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
+    auTap('auGg', b => auOff() || auBusy(b, async () => { auGoSave(1); /* prompt：每次给他选哪一个 Google，不会静静用错另一个 */ const { error } = await auRace(auClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: auHome(), queryParams: { prompt: 'select_account' } } })); if (error) { auErr('Google 登入开不了，先用 email'); auBad('Google', error); } }));
   }
   function auOut() { // 小浏览器 → 真的浏览器。iPhone：x-safari-https（iOS 17 起可以，16 和有些 app 不给）；安卓：intent。跳不过去就教他自己开，链接先复制好
     const q = new URLSearchParams(location.search); if (au.go && au.go.room) q.set('room', au.go.room); const s = q.toString(), rest = location.host + location.pathname + (s ? '?' + s : ''), url = location.protocol + '//' + rest, ios = auIos(), at = au.seq;
