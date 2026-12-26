@@ -6,14 +6,24 @@
 (() => {
   const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
   const again = () => { E.save && E.save(); location.reload(); };
-  // 下载断了（页面到底了，app.js 还没跑到最后）：讲清楚，给他再试；没碰过的人自己再试两次
+  // 下载断了：浏览器不会讲（GitHub 上试过 Chrome 和 Safari 的引擎，断了页面一直停在「载入中」）。所以自己看：正在收的那段程式有没有变长，太久没变长 = 断了。
+  // 讲清楚，给他再试；没碰过的人自己再试两次。断了以后又动起来：当作没断
+  const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; }; // 第二个：在等联机工具（别的网站），不算断
+  let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
   const lost = () => {
-    if (E.ok) return; E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; sessionStorage.setItem('jk_again', n + 1); } catch {}
-    const p = document.querySelector('#boot p'), auto = n < 2 && !(E.busy && E.busy()), t = '网络断了一下，没有下载完。' + (auto ? '马上再试…' : ''); if (auto) setTimeout(() => (E.busy && E.busy() ? E.say('网络断了一下，没有下载完。', true) : again()), 2500);
-    if (E.on) return E.say(t, !auto); if (!p) return; p.textContent = t; if (auto) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'gl-btn'; b.id = 'elAg'; b.textContent = '再试一次'; b.onclick = again; p.after(b);
+    E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
+    const auto = n < 2 && !busy(), s = '网络断了一下，没有下载完。'; if (auto) { setTimeout(() => { if (E.ok || !E.lost) return; if (busy()) return E.say(s, true); try { sessionStorage.setItem('jk_again', n + 1); } catch {} again(); }, 2500); }
+    if (E.on) return E.say(auto ? s + '马上再试…' : s, !auto); tell(auto ? s + '马上再试…' : s); const p = document.querySelector('#boot p'); if (auto || !p || document.getElementById('elAg')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gl-btn'; b.id = 'elAg'; b.textContent = '再试一次'; b.onclick = again; p.after(b);
   };
-  document.addEventListener('DOMContentLoaded', () => { if (E.ok) { try { sessionStorage.removeItem('jk_again'); } catch {} } else lost(); });
-  setTimeout(() => { if (E.ok || E.lost) return; const p = document.querySelector('#boot p'); if (p) p.textContent = '网络很慢，还在下载，不用关掉'; else if (E.id) E.say('网络很慢，还在下载。好了会自己继续'); }, 20000);
+  const look = () => {
+    if (E.ok) { try { sessionStorage.removeItem('jk_again'); } catch {} return; } const [n, wait] = tail(), now = Date.now();
+    if (n !== len || wait) { len = n; at = now; if (E.lost && !wait) { E.lost = false; const b = document.getElementById('elAg'); if (b) b.remove(); if (E.on) E.say('又连上了，还在下载'); else tell('又连上了，还在下载'); } }
+    let end = 0; try { end = performance.getEntriesByType('navigation')[0].responseEnd; } catch {}
+    if (!E.lost && now - at > (end > 0 || document.readyState !== 'loading' ? Math.min(T, 3000) : T)) lost(); // end > 0：浏览器说收完了，可是 app.js 没跑到最后
+    if (!slow && !E.lost && now - t0 > 20000) { slow = 1; if (E.id) E.say('网络很慢，还在下载。好了会自己继续'); else tell('网络很慢，还在下载，不用关掉'); }
+    setTimeout(look, 500);
+  }; setTimeout(look, 500);
   try { (() => { // 要一层 function：同名的 function 才可以后面盖前面
     /*__PRE__*/
     let joinN = 0, code = null, acct = store.get('pg.acct', null); const app = root, ov = {}, OFF = '', HALL = 'HALL', SB_URL = '', SB_KEY = '', APP_V = '', chxKey = {}, CHX_AN = {}, GAMES = {}, S = null, ui = {}, admin = {}, no = () => {};

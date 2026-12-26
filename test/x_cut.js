@@ -1,8 +1,0 @@
-const lib = require('./lib_open'), pw = require('playwright'), cp = require('child_process'), ENG = process.argv[2];
-(async () => { if (ENG === 'webkit') cp.spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'inherit' });
-  const S = await lib(), b = await pw[ENG].launch(), p = await (await b.newContext()).newPage(), sl = ms => new Promise(r => setTimeout(r, ms)); S.cut = () => 0.4;
-  await p.addInitScript(() => { window.__L = []; const l = (k) => window.__L.push(k + '@' + Math.round(performance.now())); document.addEventListener('DOMContentLoaded', () => l('dcl')); window.addEventListener('load', () => l('load')); document.addEventListener('readystatechange', () => l('rs:' + document.readyState)); });
-  let done = ''; p.goto(S.url, { timeout: 60000 }).then(() => (done = 'ok'), e => (done = String(e).slice(0, 80))); const out = [];
-  for (let i = 0; i < 8; i++) { await sl(900); out.push(await Promise.race([sl(3000).then(() => 'hang'), p.evaluate(() => { const s = [...document.scripts].pop(), n = performance.getEntriesByType('navigation')[0] || {}; return [Math.round(performance.now()), document.readyState, Math.round(n.responseEnd || 0), n.encodedBodySize || 0, document.scripts.length, s ? s.textContent.length : 0, !!(window.__early || {}).lost]; }).catch(e => String(e).slice(0, 60))])); }
-  console.log('FAIL ' + ENG + ' goto=' + done + ' ' + JSON.stringify(out)); console.log('FAIL L ' + JSON.stringify(await Promise.race([sl(3000), p.evaluate(() => window.__L)])));
-  process.exit(1); })().catch(e => { console.log('FAIL ' + String(e).slice(0, 200)); process.exit(1); });

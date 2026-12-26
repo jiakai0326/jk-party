@@ -3,7 +3,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), start = require('./srv');
 const ROOT = path.join(__dirname, '..'), NEW = process.env.HTML || path.join(ROOT, 'party.html'), OLD = path.join(ROOT, 'index.html');
 module.exports = async (o = {}) => {
-  const S = { rate: 200e3, rtt: 150, html: () => NEW, cut: () => 0, hits: [], ...o }, back = await start({ html: NEW, live: true }), Q = new Set(), memo = new Map(), seen = new WeakSet();
+  const S = { age: 600, rate: 200e3, rtt: 150, html: () => NEW, cut: () => 0, hits: [], ...o }, back = await start({ html: NEW, live: true }), Q = new Set(), memo = new Map(), seen = new WeakSet();
   const sbJs = zlib.gzipSync(Buffer.concat([fs.readFileSync(path.join(__dirname, 'fake_sb.js')), Buffer.from('\n//' + crypto.randomBytes(24e3).toString('base64'))])); // 真的 supabase.js 压缩后约 35 KB：补到差不多大
   const page = f => { const k = f + fs.statSync(f).mtimeMs; if (!memo.has(k)) { const t = fs.readFileSync(f, 'utf8').replace(/https:\/\/unpkg\.com\/@supabase\/[^"']*(?="><\/script>)/, '/sb.js').replace(/<link[^>]*fonts\.googleapis[^>]*>/g, ''), z = zlib.gzipSync(t, { level: 6 }); memo.set(k, { z, tag: '"' + crypto.createHash('md5').update(z).digest('hex') + '"' }); } return memo.get(k); };
   const tick = setInterval(() => { if (!S.rate) return; let left = S.rate / 50; const L = [...Q]; for (const q of L) { const n = Math.min(Math.ceil(left / L.length), q.b.length - q.at); q.res.write(q.b.subarray(q.at, q.at + n)); q.at += n; if (q.at >= q.end) { Q.delete(q); if (q.end < q.b.length) q.res.socket && q.res.socket.destroy(); else q.res.end(); } } }, 20);
@@ -11,7 +11,7 @@ module.exports = async (o = {}) => {
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), late = S.rtt * (seen.has(req.socket) ? 1 : 3); seen.add(req.socket); S.hits.push(u.pathname);
     const go = () => {
-      if (u.pathname === '/' || u.pathname === '/index.html') { const { z, tag } = page(S.html()), c = S.cut(); res.setHeader('etag', tag); res.setHeader('cache-control', 'max-age=600'); if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); } res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-encoding': 'gzip', 'content-length': z.length }); return send(res, z, c ? Math.floor(z.length * c) : z.length); }
+      if (u.pathname === '/' || u.pathname === '/index.html') { const { z, tag } = page(S.html()), c = S.cut(); res.setHeader('etag', tag); res.setHeader('cache-control', 'max-age=' + S.age); if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); } res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-encoding': 'gzip', 'content-length': z.length }); return send(res, z, c ? Math.floor(z.length * c) : z.length); }
       if (u.pathname === '/sb.js') { res.writeHead(200, { 'content-type': 'text/javascript', 'content-encoding': 'gzip', 'content-length': sbJs.length, 'cache-control': 'max-age=31536000' }); return send(res, sbJs, sbJs.length); }
       if (u.pathname === '/sw.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(fs.readFileSync(path.join(ROOT, 'sw.js'))); }
       const p = http.request({ port: back.port, path: req.url, method: req.method, headers: { ...req.headers, connection: 'close' } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); }); p.on('error', () => res.destroy()); res.on('close', () => p.destroy()); req.pipe(p);
