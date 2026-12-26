@@ -1,7 +1,8 @@
-// 🚶 当第一次用的朋友从头走一遍，每一步拍照、自动量：挤出去、字被切、按钮太小、被盖住、看不清。node test/t_newbie.js <login|hall|make|play|eight|sport>。名字全部是假的
+// 🚶 当第一次用的朋友从头走一遍，每一步拍照、自动量：挤出去、字被切、按钮太小、被盖住、看不清。node test/t_newbie.js [fix|login|hall|make|play|eight|sport]
+// fix（没写就是它）= 2026-12-26 找到的那几个，错了会红；其他几份只拍照给人看，不挡上线。名字全部是假的
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..'), SHOTS = path.join(ROOT, 'shots'), sleep = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(SHOTS, { recursive: true });
-const WHAT = process.argv[2] || 'login', P = { width: 375, height: 667 }, T = { width: 390, height: 844 }, L = { width: 667, height: 375 };
+const WHAT = process.argv[2] || 'fix', P = { width: 375, height: 667 }, T = { width: 390, height: 844 }, L = { width: 667, height: 375 };
 const SCAN = /const SCAN = (night => \{[\s\S]*?\n\});/.exec(fs.readFileSync(path.join(__dirname, 't_contrast.js'), 'utf8').replace(/\r/g, ''))[1];
 let bad = 0, no = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
 const FIT = () => { // 一页里面不对的地方
@@ -38,6 +39,18 @@ const FIT = () => { // 一页里面不对的地方
   const did = (u, k, v, s) => r(u, 'sp_add', { p_id: 'x' + Math.random(), p_kind: k, p_value: v, p_secs: s, p_day: day(0) });
   const NM = ['Alexandria陈小明', '一二三四五六七八九十甲乙', 'WWWWWWWWWWWW', '阿花', 'Muhammad Ali', '小鱼Fish', 'Bob', '最后一个很长的名字啊啊'];
 
+  if (WHAT === 'fix') {
+    const cut = (c, s) => c.ev(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).map(e => e.textContent), s), g0 = await open('g0', { vp: L }); await g0.wait('#auBk'); await sleep(500);
+    { const b = await g0.ev(() => { const r = document.querySelector('#auBk').getBoundingClientRect(); return [r.x + 22, r.y + 22]; }); await g0.page.mouse.click(b[0], b[1]); await sleep(600); say('① 手机横着，登入页的返回按得到', !(await g0.has('.au'))); } await g0.page.close();
+    const U = NM.map(mk), a = await open('a', { store: seed(U[0]) }); await a.wait('#host'); await a.click('[data-nav=me]', 500); await a.click('#shRen'); await a.kb('#rnm'); await a.see('#rnOk', '② 改名字：键盘开着看得到「存」，按得到'); await a.page.screenshot({ path: path.join(SHOTS, 'newbie_fix_2.png') }); await a.kb0(); await a.click('.sh-x');
+    await a.click('[data-nav=chal]', 600); await a.click('[data-sps=ch]', 600); await a.click('#chNew2', 500); await a.click('[data-ch="kind:run"]'); await a.click('#chMk', 900); await a.wait('.ch-wa'); await a.see('.ch-wa', '③ 开好挑战：375x667「发 WhatsApp 叫朋友」不用滑就看到'); await a.see('#chShare', '③「复制链接」也是'); await a.page.screenshot({ path: path.join(SHOTS, 'newbie_fix_3.png') }); await a.size(T); await a.see('.ch-wa', '③ 390x844 也是'); say('③ 只有一颗，没有重复', await a.ev(() => document.querySelectorAll('.ch-wa').length === 1 && document.querySelectorAll('#chShare').length === 1)); await a.size(P);
+    say('④ 跑步的条件没有叫人用 camera', !/camera/.test(await a.txt())); const cr = chal([U[1], U[0]], { k: 'run', t: 3000 }), d = await open('d', { store: seed(U[1]), url: '?chal=' + cr, vp: L, perm: [], init: 'navigator.geolocation.watchPosition = (a, b) => { setTimeout(() => b({ code: 1 }), 200); return 1; };' }); await d.wait('#chSelf'); say('④ 跑步那天的按钮也没有', !/camera/.test(await d.txt()), await d.ev(() => document.querySelector('#chSelf').textContent)); await d.click('#chDoit', 400); await d.click('#chCgo', 1500);
+    say('⑤ 横着跑步：红字没有被「跑完」盖住', await d.ev(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.ch-msg')); const m = r.getBoundingClientRect(); return m.height > 0 && m.bottom <= document.querySelector('#chEnd').getBoundingClientRect().top; })); await d.page.screenshot({ path: path.join(SHOTS, 'newbie_fix_5.png') }); await d.page.close();
+    const cd = chal(U, { days: 14 }); for (let i = 0; i < 14; i++) { U.forEach((u, k) => { if ((i * 3 + k * 5) % 7 > k % 5) did(u, 'push', 100 + k, 600); }); if (i === 6) { const m = await open('m', { store: seed(U[1]), url: '?chal=' + cd }); await m.wait('#chDoit'); const x = await cut(m, '.ch-p .nm b'); say('⑥ 挑战里 12 个字的名字和「你」整个看得到', !x.length, x); await m.page.close(); } ck.t += 864e5; }
+    const e = await open('e', { store: seed(U[1]), url: '?chal=' + cd }); await e.wait('.ch-pay'); for (const v of [P, T]) { await e.size(v); const x = await cut(e, '.ch-pay .w b'); say(`⑦ 谁给谁：名字没有被切（${v.width}）`, !x.length, x); const o = await e.ev(() => [...document.querySelectorAll('.ch-pay')].filter(r => [...r.children].some((c, i, A) => i && c.getBoundingClientRect().left < A[i - 1].getBoundingClientRect().right - 1) || r.lastElementChild.getBoundingClientRect().right > r.getBoundingClientRect().right + 1).length); say(`⑦ 没有叠在一起（${v.width}）`, !o, String(o)); } await e.size(P); await e.page.screenshot({ path: path.join(SHOTS, 'newbie_fix_7.png'), fullPage: true });
+    const fake = `window.__onl = { list: () => [{ id: 'z1', name: 'WWWWWWWWWWWW', ch: '🐼', cv: 0, at: 'game', room: 'ABCD', host: 1, n: 3, game: 'hook' }], set() {}, on() {} };`, h = await open('h', { store: seed(U[3]), init: fake }); await h.wait('.sh-rm'); await sleep(1200); for (const v of [P, L]) { await h.size(v); await sleep(400); const x = await h.ev(() => [...document.querySelectorAll('.sh-rm .tx>span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)); say(`⑧ 大厅的房间：长名字没有跑到「进去」下面（${v.width}）`, !x.length, x); await h.page.screenshot({ path: path.join(SHOTS, `newbie_fix_8_${v.width}.png`) }); }
+    const s = await open('s', { store: seed(mk('阿新')), vp: L }); await s.wait('.sh-gc'); await sleep(1500); const x = await cut(s, '.sh-gc .tx b'); say('⑨ 横着的大厅：游戏名字整个看得到', !x.length, x); await s.ev(() => document.querySelector('.sh-gc').scrollIntoView()); await s.page.screenshot({ path: path.join(SHOTS, 'newbie_fix_9.png') });
+  }
   if (WHAT === 'login') {
     const h = await open('host', { store: seed(mk('阿主')) }); await h.wait('#host'); await h.click('#host', 900); await h.wait('.lobby'); const rm = await h.ev(() => new URLSearchParams(location.search).get('room'));
     const a = await open('a', { url: '?room=' + rm }); await a.wait('#auEm'); await a.look('room_link', { w: 900 }); await a.see('#auGg', '有房间号：Google 按钮一打开就看到'); await a.size(T); await a.look('room_link'); await a.size(L); await a.look('room_link'); await a.size(P);
@@ -87,5 +100,5 @@ const FIT = () => { // 一页里面不对的地方
     await a.ctx.setOffline(true); await a.click('#spGo'); await a.click('[data-spk=gym]'); await a.fill('#spI_m', '30'); await a.click('#spOk'); await a.click('#spY', 900); await a.look('offline'); await a.ctx.setOffline(false);
     const b = await open('b', { store: seed(A), night: 1 }); await b.wait('#host'); await b.click('[data-nav=chal]', 1000); await b.look('many_night');
   }
-  say('没有程式错误', !errs.length, errs.slice(0, 5).join(' | ')); await B.close(); srv.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(process.env.STRICT && bad ? 1 : 0);
-})().catch(e => { console.error('CRASH', (e.stack || e.message).slice(0, 900)); process.exit(0); });
+  say('没有程式错误', !errs.length, errs.slice(0, 5).join(' | ')); await B.close(); srv.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(WHAT === 'fix' && bad ? 1 : 0);
+})().catch(e => { console.error('CRASH', (e.stack || e.message).slice(0, 900)); process.exit(1); });
