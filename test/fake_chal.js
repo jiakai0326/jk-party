@@ -68,5 +68,5 @@ module.exports = function make() {
     if (fn === 'signUp') { if (u) return bad('User already registered', 'user_already_exists'); if (String(a.password || '').length < 6) return bad('Password should be at least 6 characters.', 'weak_password'); const x = { id: '00000000-0000-4000-8000-' + String(db.users.length + 1).padStart(12, '0'), email: e, pw: a.password, meta: (a.options || {}).data || {} }; db.users.push(x); return out(x); }
     return u && u.pw === a.password ? out(u) : bad('Invalid login credentials', 'invalid_credentials');
   }
-  return { db, clock, now, F, auth, rpc(fn, a, token) { if (!F[fn]) return { data: null, error: { message: 'no function ' + fn } }; const u = String(token || '').replace(/^ch-/, ''); try { return { data: F[fn](db.users.some(x => x.id === u) ? u : null, a || {}), error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } } };
+  return { db, clock, now, F, auth, rpc(fn, a, token) { if (!F[fn]) return { data: null, error: { message: 'no function ' + fn } }; const u = String(token || '').replace(/^ch-/, ''); try { return { data: F[fn](db.users.some(x => x.id === u) ? u : null, a || {}), error: null }; } catch (e) { return { data: null, error: { message: e.message, ...(/^no function/.test(e.message) ? { code: 'PGRST202' } : {}) } }; } } };
 };
