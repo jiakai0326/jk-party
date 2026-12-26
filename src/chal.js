@@ -105,9 +105,10 @@
   // ── 还没送出去的那一次（网络断 / 手机关掉）：先放手机，下次打开自动送 ──
   const chDraft = { // 可以不只一份（做到一半过了半夜，会分成昨天和今天）
     all: () => [].concat(store.get('pg.chDraft', null) || []).filter(d => d && d.v > 0), put: L => (L.length ? store.set('pg.chDraft', L.length > 1 ? L : L[0]) : store.del('pg.chDraft')),
-    set(d) { chDraft.put([...chDraft.all().filter(x => x.id !== d.id), d]); }, del(id) { chDraft.put(chDraft.all().filter(x => x.id !== id)); }, mine: () => chDraft.all().filter(d => chU && d.u === chU.id),
+    set(d) { chDraft.put([...chDraft.all().filter(x => x.id !== d.id), d]); }, del(id) { chDraft.put(chDraft.all().filter(x => x.id !== id)); }, mine: () => { const a = chAu().user(); return chDraft.all().filter(d => chU && d.u === chU.id && (!a || a.id === d.u)); },
   };
   async function chSend(d) { // 回 { data } = 送到了；{ net } = 还在手机；{ err } = 不能算
+    if (((chAu().user() || {}).id || '') !== d.u) return { net: 1, d }; // chU 是上次看的，换人登入时会慢一步：现在登入的不是做的那个人就不送，等他自己登入
     const r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
     if (r.data) { chDraft.del(d.id); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
     if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } } // 服务器一时出错（真的 Supabase 会回有号码的错）：做了的不可以就这样丢，留着再送；一天半还是不行才放弃

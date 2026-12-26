@@ -127,3 +127,4 @@ t_aubug_keep:clock 40
 t_aubug_keep:store 15
 t_aubug_full 70
 t_aubug_two 40
+t_aubugb_who 25
