@@ -1,0 +1,7 @@
+ios: WebKit 27.2
+CRASH page.evaluate: TypeError: Illegal constructor
+    at /home/runner/work/jk-party/jk-party/test/ios.js:10:20
+    at Object.send (/home/runner/work/jk-party/jk-party/test/ios.js:26:121)
+    at press (/home/runner/work/jk-party/jk-party/test/t_tap.js:19:35)
+    at async /home/runner/work/jk-party/jk-party/test/t_tap.js:52:425
+FAIL crash page.evaluate: TypeError: Illegal constructor

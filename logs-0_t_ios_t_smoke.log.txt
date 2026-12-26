@@ -1,0 +1,21 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart multipathd.service packagekit.service php8.3-fpm.service
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ios: WebKit 27.2
+players Jia Kai,小明,阿强 games 119
+burger play run
+burger got 2
+ERRORS []

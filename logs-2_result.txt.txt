@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_ios:t_newbie:mid 52s lane 1 [1/1, 0.9 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 0.9 min
+::notice title=GREEN::PASS t_ios:t_newbie:mid 52s%0A0.9 min
+seconds: t_ios:t_newbie:mid 52

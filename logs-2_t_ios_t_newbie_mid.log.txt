@@ -1,0 +1,29 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart multipathd.service packagekit.service php8.3-fpm.service
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ios: WebKit 27.2
+ok   newbie_mid_01_half_375 
+ok   关掉再开：还记得朋友的房间 
+ok   newbie_mid_02_half_reopen_375 
+ok   重来一次照样进到那间房 
+INFO 按手机的返回以后在 http://localhost:44507/?room=UDNH 朋友在等你  登入好就直接进房间 UDNH。  用 Google 登入 或者用 email 下一步  登入一次就好，下次打开就在。 私隐说明
+INFO 再往前 朋友在等你  登入好就直接进房间 UDNH。  用 Google 登入 或者用 email 下一步  登入一次就好，下次打开就在。 私隐说明
+ok   newbie_mid_03_offline_open_375 
+ok   newbie_mid_04_email_kb_667 
+ok   横的键盘开着看得到「下一步」 
+ok   newbie_mid_05_email_offline_375 
+ok   没有程式错误 
+ALL OK

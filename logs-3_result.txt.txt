@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_tap:hold 35s lane 1 | exit 1; 1 FAIL line(s): FAIL crash page.evaluate: TypeError: Illegal constructor | will run it again alone
+    | CRASH page.evaluate: TypeError: Illegal constructor
+    | FAIL crash page.evaluate: TypeError: Illegal constructor
+RERUN t_ios:t_tap:hold alone (try 2 of 2) ...
+FAIL t_ios:t_tap:hold 7s lane 1 | exit 1; 1 FAIL line(s): FAIL crash page.evaluate: TypeError: Illegal constructor | failed twice (alone too): REAL FAILURE, going on with the rest
+    | CRASH page.evaluate: TypeError: Illegal constructor
+    | FAIL crash page.evaluate: TypeError: Illegal constructor
+::error title=FAIL t_ios t_tap hold (twice)::second try: exit 1; 1 FAIL line(s): FAIL crash page.evaluate: TypeError: Illegal constructor%0ACRASH page.evaluate: TypeError: Illegal constructor%0AFAIL crash page.evaluate: TypeError: Illegal constructor%0Afirst try: exit 1; 1 FAIL line(s): FAIL crash page.evaluate: TypeError: Illegal constructor%0ACRASH page.evaluate: TypeError: Illegal constructor%0AFAIL crash page.evaluate: TypeError: Illegal constructor
+
+REAL FAILURE: t_ios:t_tap:hold [exit 1; 1 FAIL line(s): FAIL crash page.evaluate: TypeError: Illegal constructor]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.7 min
+::error title=RED::FAIL t_ios:t_tap:hold 35s%0A0.7 min
+seconds: t_ios:t_tap:hold 35

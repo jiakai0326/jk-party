@@ -1,0 +1,23 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart multipathd.service packagekit.service php8.3-fpm.service
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+ios: WebKit 27.2
+CRASH page.evaluate: TypeError: Illegal constructor
+    at /home/runner/work/jk-party/jk-party/test/ios.js:10:20
+    at Object.send (/home/runner/work/jk-party/jk-party/test/ios.js:26:121)
+    at press (/home/runner/work/jk-party/jk-party/test/t_tap.js:19:35)
+    at async /home/runner/work/jk-party/jk-party/test/t_tap.js:52:425
+FAIL crash page.evaluate: TypeError: Illegal constructor
