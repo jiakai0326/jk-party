@@ -28,7 +28,7 @@
   try { (() => { // 要一层 function：同名的 function 才可以后面盖前面
     /*__PRE__*/
     let joinN = 0, code = null, acct = store.get('pg.acct', null); const app = root, ov = {}, OFF = '', HALL = 'HALL', SB_URL = '', SB_KEY = '', APP_V = '', chxKey = {}, CHX_AN = {}, GAMES = {}, S = null, ui = {}, admin = {}, no = () => {};
-    const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, shCalm = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
+    const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, shFace = no, shCalm = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
     /*__AUTH__*/
     // 同名的后面盖前面：这三个在这里不做真的
     function auPaint() {} // 人物的程式（chx.js）还没到，先只有背景；到了马上补画
