@@ -28,7 +28,7 @@
   try { (() => { // 要一层 function：同名的 function 才可以后面盖前面
     /*__PRE__*/
     let joinN = 0, code = null, acct = store.get('pg.acct', null); const app = root, ov = {}, OFF = '', HALL = 'HALL', SB_URL = '', SB_KEY = '', APP_V = '', chxKey = {}, CHX_AN = {}, GAMES = {}, S = null, ui = {}, admin = {}, no = () => {};
-    const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
+    const me = { id: '', name: (acct && acct.name) || store.get('pg.name', '') }, sb = { rpc: no }, sfx = { unlock: no, tap: no, err: no, ok: no }, fx = { toast: no }, invalidate = no, leaveRoom = no, home = no, offSet = no, adminAuto = no, olSync = no, shAlive = no, shellDraw = no, shFace = no, shCalm = no, chx2 = no, createRoom = no, joinRoom = no, chAvail = no, chOpen = no;
     /*__AUTH__*/
     // 同名的后面盖前面：这三个在这里不做真的
     function auPaint() {} // 人物的程式（chx.js）还没到，先只有背景；到了马上补画
@@ -42,7 +42,7 @@
     E.save = () => { try { const e = val('#auE') || au.email, n = val('#auN') || au.name; if (e || n) sessionStorage.setItem(K, JSON.stringify([e, n])); } catch {} }; // 重新下载：写好的 email 和名字留着，密码不存
     const snap = () => { const a = document.activeElement, i = a && a.closest && a.closest('.au input') ? a.id : ''; let r = null; try { r = i && [a.selectionStart, a.selectionEnd]; } catch {} return { two: !!$('#auP'), email: au.email, typo: au.typo, reg: au.reg, open: au.open, name: $('#auN') ? val('#auN') : au.name, e: val('#auE'), p: val('#auP'), show: !!$('#auP') && $('#auP').type === 'text', err: $('#auErr') ? $('#auErr').textContent : '', at: i, r }; };
     const give = id => { const s = snap(), m = E.m; E.end(); m.go(); m.fill(s, id); }; // 交给 app.js
-    E.end = () => { E.ok = true; E.on = false; E.id = ''; ui.page = null; clearTimeout(E.t); try { sessionStorage.removeItem(K); } catch {} document.removeEventListener('click', tap, true); };
+    E.end = () => { E.ok = true; E.on = false; E.id = ''; ui.page = null; au.d = null; clearTimeout(E.t); try { sessionStorage.removeItem(K); } catch {} document.removeEventListener('click', tap, true); };
     E.main = m => { E.ok = true; E.m = m; if (E.id || !E.busy()) return give(E.id); m.hold(); }; // app.js 到了
     const tap = e => { const b = e.target.closest && e.target.closest('.au button'); if (!b || !E.on) return;
       if (b.id === 'elAg') { e.stopPropagation(); return again(); } if (E.m) { e.preventDefault(); e.stopPropagation(); return give(b.id); }

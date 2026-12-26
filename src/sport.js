@@ -44,7 +44,7 @@
     sp.side = 'rec'; if (sp.D && sp.u === (chU || {}).id) spDraw(); else { sp.D = null; sp.k = 'all'; chWait('', 1); }
     const at = chSeq; await chFlushSay(); let r = await chApi('sp_home'); if (at !== chSeq) return; if (r.auth) return chNeed(spHome);
     if (r.err === '先写你的名字' && (await chNeedName())) { r = await chApi('sp_home'); if (at !== chSeq) return; }
-    if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) spDraw(!!$('#spGo'));
+    if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) shCalm('ch', () => { if (at === chSeq) spDraw(!!$('#spGo')); });
   }
   const spLock = (r, t) => r.old || (r.c && r.d < t); // 在挑战里做的、算进挑战而那天过了的：不能删
   const spRow = (r, t, mine) => `<div class="ch-p sp-r">${spIco(r.k)}<span class="nm"><b>${esc(spWhat(r))}</b><small>${spTag(r.src)}${[r.v != null && r.s && r.k !== 'plank' ? chMin(r.s) : '', mine && r.c ? '算进挑战' : '', r.t ? esc(r.t) : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</small></span>${mine ? (spLock(r, t) ? '' : `<button class="ch-ib" data-spd="${r.id}" aria-label="删掉 ${esc(spWhat(r))}">×</button>`) : ''}</div>`;
@@ -63,7 +63,7 @@
     $$('[data-spn]').forEach(b => (b.onclick = () => { sfx.tap(); sp.n = +b.dataset.spn; sp.d = ''; spDraw(1); })); $$('[data-spc]').forEach(b => (b.onclick = () => { sfx.tap(); const x = b.parentElement.scrollLeft; sp.k = b.dataset.spc; spDraw(1); const q = $('.sp-ks'); if (q) q.scrollLeft = x; }));
     $$('[data-spu]').forEach(b => (b.onclick = () => { sfx.tap(); spWho(b.dataset.spu, D.pals.find(p => p.pid === b.dataset.spu)); }));
     $$('[data-spd]').forEach(b => (b.onclick = () => { const r = L.find(x => x.id === b.dataset.spd); if (!r || !confirm(`删掉「${spWhat(r)}」？${r.c ? '挑战里的也会拿掉。' : ''}`)) return; chBusy(b, async () => { const q = await chApi('sp_del', { p_id: r.id }); if (q.err) { sfx.err(); return fx.toast(q.err, 4500); } fx.toast('删掉了'); sp.D.logs = L.filter(x => x !== r); if (at === chSeq) spDraw(1); }); }));
-    const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) { sp.D = r.data; return spDraw(1); } again(); }, window.__chPoll || 30000); }; again();
+    const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) return shCalm('ch', () => { if (my !== chSeq) return; if ($('.ch-full,.ch-sb')) return again(); sp.D = r.data; spDraw(1); }); again(); }, window.__chPoll || 30000); }; again();
   }
 
   // ── 记一次：选运动 → 用镜头 / GPS，或自己填 ──
@@ -119,8 +119,10 @@
   // ── 点一个朋友：他这 7 天的运动（放在 data.js 那张卡的下面）──
   function spWho(pid, p) { shPerson(pid); if (!$('#dpPc') || $('#dpPc').dataset.id !== pid) { shSheet(`<div class="sh-gd"><h3>${esc(p.name)}</h3><div id="dpPc" data-id="${esc(pid)}"></div></div>`, 'gd dp-pf'); spCard(pid); } }
   async function spCard(id) {
-    const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); if (!(await chSess())) return;
-    const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected || !r.data) return; const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
-    e.innerHTML = `<div class="gl-h2"><span>运动</span></div>${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
+    const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); const hd = '<div class="gl-h2"><span>运动</span></div>';
+    e.innerHTML = hd + '<p class="gl-mu cen sh-no" role="status">载入中…</p>'; const u = await chSess(); if (!e.isConnected) return; if (!u) return e.remove();
+    const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected) return; if (r.err && !r.auth) { e.innerHTML = `${hd}<p class="gl-mu cen sh-no">${r.net ? '网络不通，他的运动还没载到' : esc(r.err)}</p><button class="gl-btn soft ch-w" id="spRe">再试</button>`; chTap('spRe', () => { e.remove(); spCard(id); }); return; }
+    if (!r.data) return e.remove(); const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
+    e.innerHTML = `${hd}${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
     const b = e.querySelector('#spWc'); if (b) spCvTap(b, 7, T, d => { o.d = d; b.innerHTML = spCurve(L, T, o); });
   }
