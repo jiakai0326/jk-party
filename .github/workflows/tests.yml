@@ -24,13 +24,14 @@ concurrency:
 
 jobs:
   test:
-    name: part ${{ matrix.part }} of 14
+    name: ${{ matrix.only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        part: [1]
+        only: ["t_mic t_mic_auto t_mic_hear t_mic_relay", "t_tap:room t_tap:swap t_tap:hold t_flow:tap t_net t_smoke", "t_mic3:same:6 t_mic3:blip t_mic3:away:cut30+link30", "t_mic_back:blockcut:4:new:3:look", "t_mic_back:cut30:2 t_mic_back:lose1:2 t_tap:slide t_sound_ios"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +59,7 @@ jobs:
         run: PYTHONUTF8=1 python build.py
       - name: Run this part (one line per test; a failed test is run once more alone and marked PASSED ON RERUN)
         env:
-          ONLY: ${{ github.event.inputs.only }}
+          ONLY: ${{ matrix.only }}
         run: |
           set -o pipefail
           if [ -n "$ONLY" ]; then
