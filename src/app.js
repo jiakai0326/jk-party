@@ -22,8 +22,8 @@
   if (acct) { me.id = acct.id; me.name = acct.name; }
 
   // 房间的线断了，隔多久再接（线和频道各有一个钟，都用这个）。原本 1、2、5、10 秒：频道第一次看的时候线还没开好，要 3 秒才回到房间；网络晚一点点才好，要 8 秒。
-  // 线还没通 = 看密一点，越等越久，最多还是 10 秒。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间
-  const RT_WAIT = n => (sb && sb.realtime && sb.realtime.isConnected() ? 11000 : [400, 600, 1000, 1500, 2500, 5000][n - 1] || 10000);
+  // 线还没通 = 头 4 秒看密一点（0.4 秒），之后 1 秒一次（线本来就一直是 1 秒拨一次；频道那个只是看一眼，不用网络）。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间
+  let rtOff = 0; const RT_WAIT = () => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return 11000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
