@@ -1,0 +1,62 @@
+ok   switch off: the tab is still called 挑战 
+ok   switch off: straight to the challenges, nothing about records 
+ok   SQL not run yet: says so, no broken page 
+ok   and the challenge side still works 
+ok   the tab is called 运动 
+ok   new here: one line and the big button, no zeros 
+ok   ten kinds to choose 
+ok   push: "用镜头数" or by hand 
+ok   squat: "用镜头数" or by hand 
+ok   plank: "用镜头算秒" or by hand 
+ok   run: "用 GPS 量" or by hand 
+ok   before saving: exactly those words, two buttons 
+ok   nothing saved yet 
+ok   go back: what I typed is still there 
+ok   saved: marked 自己填, with the note 
+ok   only what we said is kept 
+ok   asked again every time 
+ok   swim by km, own name 
+ok   minutes add up, and says which ones have no minutes 
+ok   stopped with a reason: push {"v":2000} 
+ok   stopped with a reason: run {"v":10,"m":10} 
+ok   stopped with a reason: run {"v":5} 
+ok   stopped with a reason: push {"v":"abc"} 
+ok   stopped with a reason: push {"v":0} 
+ok   stopped with a reason: walk {"v":9,"m":30} 
+ok   stopped with a reason: gym {} 
+ok   stopped with a reason: other {"m":10} 
+ok   yesterday: the box says which day 
+ok   back-dated ones sit under their own day 
+ok   7 days back is the furthest 
+ok   one kind: today 30, 50 in 7 days 
+ok   tap a day to see that day 
+ok   30 days 
+ok   swimming in km 
+ok   no network: kept on the phone and says so 
+ok   back online: sent by itself, once 
+ok   and it shows up 
+ok   three quick taps: one record 
+ok   a friend sees who did what today 
+ok   not yesterday, not the note 
+ok   tap the friend: his sport, with the curve 
+ok   what was logged before the challenge started does not sneak in 
+ok   today, same kind: counted in the challenge by itself 
+ok   yesterday: only in the records 
+ok   challenge side: 25 of 60, and a "no camera" button 
+ok   from the challenge: only today, the same box 
+ok   same words 
+ok   counts at once, nobody has to confirm 
+ok   the challenge page says how much was filled in by hand, and which day 
+ok   a challenge link still goes straight to that challenge; the other one sees it too 
+ok   and it is in my records 
+ok   in a private challenge: others do not see it in the records 
+ok   delete mine today: asks first, and out of the challenge too 
+ok   camera with no goal: no bar, no "of" 
+ok   camera push-ups: saved as 镜头, and in the challenge 
+ok   counted and the day is over: no delete button, and it says why 
+ok   the server says no too 
+ok   real sign-in: saved 
+ok   lobby card goes to the challenge side 
+ok   real sign-in: the friend card has his sport 
+ok   no page errors 
+ALL OK

@@ -1,0 +1,64 @@
+ok   none: all on one 375x667 page, nothing cut off 
+ok   none: right buttons 
+ok   none: forgot password = ask Jia Kai, on screen 
+ok   google: all on one 375x667 page, nothing cut off 
+ok   google: right buttons 
+ok   google: email opens under Google 
+ok   google: forgot password = ask Jia Kai, on screen 
+ok   mail: all on one 375x667 page, nothing cut off 
+ok   mail: right buttons 
+ok   both: all on one 375x667 page, nothing cut off 
+ok   both: right buttons 
+ok   both: email opens under Google 
+ok   inside another app: "open in Safari" instead of a Google button that cannot work 
+ok   ... opens the same room in Safari 
+ok   ... still here: told how to do it by hand 
+ok   ... fits 
+ok   ... email still works here 
+ok   Android inside Instagram: intent link 
+ok   added to the home screen: normal Google button 
+ok   ... came back without logging in: told, and the button is there 
+ok   mistyped gmail is caught before a mail goes nowhere 
+ok   code page: fits, iPhone can fill it in, says where it went 
+ok   one mail, no password asked 
+ok   send again has to wait, counts down 
+ok   ... it moves 
+ok   too short is told 
+ok   wrong code is told 
+ok   iPhone closed the page while he was in the mail app: back on the code page 
+ok   back and again within a minute: no error wall, the code page says one is on the way 
+ok   send again: a new mail 
+ok   the older code no longer works, told to use the newest 
+ok   after an hour: says expired 
+ok   right code (pasted with a space): in by itself, only the name is asked 
+ok   new person is in, old results of this phone came along 
+ok   ... the pending code is gone 
+ok   the login client is there for the challenge page 
+ok   mail limit reached: told, and not locked out 
+ok   password is the spare way: log in only, no sign-up tabs 
+ok   wrong password: points to the code 
+ok   forgot password: code, then a new password (or none) 
+ok   ... in, the new password is saved 
+ok   old phone: logged in, old name account linked 
+ok   old phone: 5... all of it in one line (4 + 10) 
+ok   new phone, Google with the same email: asked once if that account is his 
+ok   ... fits 
+ok   ... same account, not a second one 
+ok   new phone sees everything, its own 3 games added too 
+ok   both phones: same numbers 
+ok   both phones: my page shows the same text 
+ok   no row was moved or deleted 
+ok   password still works for him 
+ok   third phone with a code: same account, same numbers 
+ok   other Google on the same phone: asked before a second account is made 
+ok   ... back to the old one: straight in, not asked again 
+ok   taken email: the thief is in (email is not checked today) 
+ok   Supabase alone would leave the thief his password 
+ok   real owner took it back: his name, his games 
+ok   ... the old password is dead, the other phone is logged out 
+ok   ... he stays in and is not asked again 
+ok   with "Confirm email" on: nobody can hold an email that is not his 
+ok   open a game → code → page closed and opened: that room is open 
+ok   sideways: nothing cut off 
+ok   no page errors 
+ALL OK

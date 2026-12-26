@@ -1,0 +1,56 @@
+ok   room from the hall is open to the hall 
+ok   hall 0 people 390 
+ok     right people, all drawn {"n":0,"h":"只有你在线","m":"","ink":true}
+ok   hall 1 people 390 
+ok     right people, all drawn {"n":1,"h":"2 人在线","m":"","ink":true}
+ok   hall 4 people 390 
+ok     right people, all drawn {"n":4,"h":"5 人在线","m":"","ink":true}
+ok   hall 20 people 390 
+ok     right people, all drawn {"n":6,"h":"21 人在线","m":"还有 14 人","ink":true}
+ok   hall button is on the first screen 
+ok   games 390 
+ok   new 390 
+ok   chal 390 
+ok   me 390 
+ok   hall 0 people 375 
+ok     right people, all drawn {"n":0,"h":"只有你在线","m":"","ink":true}
+ok   hall 1 people 375 
+ok     right people, all drawn {"n":1,"h":"2 人在线","m":"","ink":true}
+ok   hall 4 people 375 
+ok     right people, all drawn {"n":4,"h":"5 人在线","m":"","ink":true}
+ok   hall 20 people 375 
+ok     right people, all drawn {"n":6,"h":"21 人在线","m":"还有 14 人","ink":true}
+ok   hall button is on the first screen 
+ok   games 375 
+ok   new 375 
+ok   chal 375 
+ok   me 375 
+ok   person card 
+ok   card: nothing to join for someone in the hall 
+ok   card: his results or an honest "none yet", and both buttons 
+ok   full list 
+ok   idle hall: at most 4 small draws a second 20 draws in 10 s
+ok   games page: no drawing 
+ok   大家爱玩: his favourites first 
+ok   hall scrolls until the last box is clear of the nav 
+ok   category 
+ok   search 
+ok   game sheet 
+ok   open a room with this game HCMD
+ok   back on the shell 
+ok   private room: not shown to the hall 
+ok   join by code 
+ok   room card goes in 
+ok   我 page: 没有声音 opens the repair card 
+ok   landscape hall 
+ok   landscape games 
+ok   landscape new 
+ok   landscape chal 
+ok   landscape me 
+ok   desktop hall 
+ok   link: big button, code, who opened it 
+ok   link: no name yet, stays and asks 
+ok   link: in 
+ok   opening the app later: plaza, not a room 
+ERRORS []
+ALL OK
