@@ -26,7 +26,8 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 <div id="app"><div id="boot"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#fff3c4"/><path d="M26 74V34l5-12 5 12v40zM52 74V34l5-12 5 12v40z" fill="#1f55ee"/><path d="M36 46h16v5H36z" fill="#1f55ee"/></svg><b>朋友局</b><p>打开中，第一次要等几秒</p></div></div>
 <script>/*EARLY*/</script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<style>/*CSS*/</style>
+<style id="css">/*CSS*/</style>
+<script>document.head.append(document.getElementById('css'))/* 搬回 head：程式自己加的样式（人物头像那些）都加在 head 最后，要排在这份后面才盖得过 */</script>
 <script>// 牛冬菇 1.0 规则引擎（纯函数，不碰网络和画面）
 // 牌：{r:1..13, s:'S'|'H'|'D'|'C'} ；鬼牌：{j:1}（id 用来分辨）
 const NDG = (() => {
