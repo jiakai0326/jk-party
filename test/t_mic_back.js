@@ -3,7 +3,7 @@
 const L = require('./lib_mic3'); if (!L.root(__filename)) return;
 const fs = require('fs'), path = require('path'), { sleep, room, micAll, pull, pairs, span, end, heard } = L, [K = 'cut30', N = '4', V = 'new', R = '1', LOG = ''] = (process.argv[2] || '').split(':'), n = +N;
 let bad = 0; const J = JSON.stringify, now = () => Date.now(), say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
-const CUR = '/tmp/mic_back_cur.html'; process.env.HTML = CUR; const use = v => fs.copyFileSync(path.join(__dirname, '..', v === 'old' ? 'index.html' : 'party.html'), CUR); use('new');
+const CUR = '/tmp/mic_back_' + process.pid + '.html'; process.env.HTML = CUR; const use = v => fs.writeFileSync(CUR, fs.readFileSync(path.join(__dirname, '..', v === 'old' ? 'index.html' : 'party.html'))); use('new');
 const X = (i, s) => require('child_process').execFileSync('bash', ['-c', `ip netns exec p${i} ${s}`]);
 // 每 0.25 秒看一次跟第 2 台有关的线，有变才记一行
 const TRACE = hz => { const H = window.__h, x = window.__party.x, I = window.__ids, no = new WeakMap(); let k = 0, last = ''; const id = c => { if (!c) return '-'; if (!no.has(c)) no.set(c, ++k); return '#' + no.get(c); }, ic = c => c ? id(c) + ((c.peerConnection || {}).iceConnectionState || '无').slice(0, 5) + '/' + ((c.peerConnection || {}).signalingState || '').slice(0, 6) + (c.open ? '' : '(没接)') : '-'; H.tr = [];
