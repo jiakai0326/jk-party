@@ -2,6 +2,6 @@
 // 只在 GitHub 跑（要另外装 WebKit）。怎样换的看 test/ios.js。WebKit 不等于真 iPhone：声音、麦、相机、显卡都不一样
 const cp = require('child_process'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 const a = process.argv[2] || 't_smoke', m = /^(?:(\d+x\d+)-)?(tap-)?([^@:]+)(?:@(\d+)|:(.*))?$/.exec(a), env = { ...process.env }; delete env.JK_BROKER; if (m[1]) env.IOS_VP = m[1]; if (m[2]) env.IOS_TAP = '1'; if (m[4]) env.KEYPART = m[4] + '/5';
-if (!fs.existsSync(require('playwright').webkit.executablePath())) for (let i = 0; i < 3; i++) { const r = cp.spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'ignore', timeout: 150000, killSignal: 'SIGKILL' }); if (r.status === 0) break; console.log('ios: 装 WebKit 第 ' + (i + 1) + ' 次没成功'); }
+if (!fs.existsSync(require('playwright').webkit.executablePath())) for (let i = 0; i < 3; i++) { const r = cp.spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'ignore', timeout: 150000, killSignal: 'SIGKILL' }); if (r.status === 0) break; console.log('ios: 装 WebKit 第 ' + (i + 1) + ' 次没成功'); cp.spawnSync('bash', ['-c', 'sudo pkill -9 apt-get; sudo dpkg --configure -a; rm -rf ~/.cache/ms-playwright/webkit-* ~/.cache/ms-playwright/__dirlock'], { stdio: 'ignore', timeout: 60000 }); }
 const r = cp.spawnSync(process.execPath, ['-r', path.join(__dirname, 'ios.js'), path.join(__dirname, m[3] + '.js'), ...(m[5] != null ? [m[5]] : [])], { cwd: ROOT, env, stdio: 'inherit' });
 process.exit(r.status == null ? 1 : r.status);

@@ -566,3 +566,12 @@
 - 量到的（GitHub，没有显卡，只能同一台前后比）：3D 游戏连玩 40 局，JS 内存 13.8 → 15.8 → 17.5 → 18.4 MB，第 20 局后就平了；计时器 11、监听 81、声音引擎 2、WebGL 1 全部没变多；每格 16.7 毫秒没变。小游戏 30 局 8.6 → 9.4 MB。大厅放 8 分钟：画面改 0 次、一分钟问服务器 1 次、内存 4.4 → 4.4 MB。
 - 躲猫猫同一局里贴图和几何会慢慢多：跳出来的字（`wk.js` 的 `tc`，最多 40 张，看过到 61 就停）和远近那几级第一次看到才送进显卡，换一局就清掉。**不是漏**，不要为了这个拿掉缓存。
 - **躲猫猫转横直，旧的一份会留在显卡里**（`g_hide.js` 的 `hidFarSet`，修好了）：远处的山和城市照镜头宽度重排，以前只换 `setIndex`，three.js 不会帮你还旧的，直的变横的再变直的一次多 0.1 到 0.4 MB（看地图），一直到关掉页面。**画过的几何要换 `setIndex` / `setAttribute`，先 `geometry.dispose()`。** 测试 `t_long:turn`。
+
+## 🍎 用 Safari 的引擎测（2026-12-26）
+- **怎样跑（只在 GitHub）**：`t_ios:<原本的测试>`，例如 `t_ios:t_shell`、`t_ios:t_hide:1`、`t_ios:t_all@3`、`t_ios:320x568-t_newbie:fix`（换小屏）、`t_ios:tap-t_tap:hold`（手指换成 WebKit 自己的点一下）。`test/ios.js` 在测试开始前把 chromium 换成 WebKit、把 click 换成 tap，测试本身不用改；没有走 `t_ios` 就完全不影响。
+- **`(?<=…)` 和 `(?<!…)` 不可以写**：iOS 16.4 以前的 Safari 看不懂，不是那一行坏，是整份程式不跑，app 停在「打开中」。`build.py` 看到会停。
+- **`color-mix()` 要 iOS 16.2**：句子里有 `var()` 的时候，写两句 `background` 当后备没有用（旧的 Safari 收下来，算的时候才变透明）。后备写在 `shell.css` 最后的 `@supports not (…)`；新的单、按钮条用 color-mix 当底色，那里要加一句。
+- **`roundRect` 要 iOS 16**：`app.js` 最前面补了一个。
+- 旧 iPhone 的测试：`t_ios_old:1.22.2`（Safari 15.4，测试里再拿掉 roundRect）、`t_ios_old:1.27.1`（Safari 16.0），用 Playwright 官方的旧镜像，要 docker。
+- 每个游戏的画面：`t_fit_all:1of4:TURN`（跑出画面、按钮被盖住、输入格字太小；转横、切出去再回来），只印 LOOK 给人看。
+- **GitHub 的 WebKit 少的东西，不是 app 坏**：没有 `new Touch`、没有倾斜感应的权限（`t_kart` 那 3 条）、没有真的麦；没有显卡，3D 开局慢（`t_all@5` 的躲猫猫 1.3 秒还没开好）。
