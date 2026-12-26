@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4018781' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4023364' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -68,9 +68,10 @@ try { (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const NS = (() => { try { const a = (new URLSearchParams(location.search).get('as') || '').replace(/\W/g, ''); return a ? a + ':' : ''; } catch { return ''; } })();
 const store = {
-get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch {} },
-del(k) { try { localStorage.removeItem(NS + k); } catch {} },
+m: new Map(),
+get(k, d) { try { const v = store.m.has(k) ? store.m.get(k) : localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(NS + k, s); store.m.delete(k); } catch { store.m.set(k, s); } },
+del(k) { store.m.delete(k); try { localStorage.removeItem(NS + k); } catch {} },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
@@ -3172,9 +3173,10 @@ const app = $('#app');
 const ov = document.createElement('div'); ov.id = 'ov'; document.body.appendChild(ov);
 const NS = (() => { try { const a = (new URLSearchParams(location.search).get('as') || '').replace(/\W/g, ''); return a ? a + ':' : ''; } catch { return ''; } })();
 const store = {
-get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch {} },
-del(k) { try { localStorage.removeItem(NS + k); } catch {} },
+m: new Map(),
+get(k, d) { try { const v = store.m.has(k) ? store.m.get(k) : localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(NS + k, s); store.m.delete(k); } catch { store.m.set(k, s); } },
+del(k) { store.m.delete(k); try { localStorage.removeItem(NS + k); } catch {} },
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸'];
@@ -3292,10 +3294,30 @@ $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
 $$('[data-tab]').forEach(el => (el.onclick = () => { ui.btab = el.dataset.tab; boardPage(); }));
 }
 const recorded = new Set();
+const OBX = { busy: false, ok: {} };
+const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && x.a && Date.now() - x.at < 2592e5) : []; };
+const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
+function boxSend(k, fn, a, done) {
+if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
+OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0 }]); boxFlush();
+}
+async function boxFlush() {
+if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
+try {
+for (let x; (x = boxGet().find(q => !bad.has(q.k) && q.a.p_pid === me.id)); ) {
+const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break;
+if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; }
+boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
+}
+} catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
+}
+{ const kick = () => { if (!document.hidden && boxGet().length) boxFlush(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); setInterval(kick, 15000); setTimeout(kick, 4000); }
+const srSaw = { c: null, k: '' };
 function statRec(V) {
-dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+dpSee(V); const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
+if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
 const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
+boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
 }
 async function statsPage() {
 if (ui.sgame === '@hook') return gouRatePage();
@@ -3379,7 +3401,10 @@ if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再�
 if (isO(data.state) && data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
 if (!stOK(data.state)) { gone(); return home('这个房间坏了，请开一个新房间'); }
 const known = data.state.players.some(p => p.id === me.id);
-if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
+if (!known && c !== HALL && data.state.players.length >= MAX) {
+const { data: rw, stop: s3 } = await netTry(() => sb.from('ndg_players').select('pid,name').eq('code', c), '进入房间 ' + c, my); if (s3) return;
+if (!rw || seatN(data.state, rw) >= MAX) return home(ROOM_FULL);
+}
 const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return;
 if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
 code = c;
@@ -3391,17 +3416,30 @@ await loadRows(); seenAt = Date.now(); if (my !== joinN || code !== c) return;
 subscribe();
 if (role === 'host') syncPlayers();
 }
+const ROOM_FULL = '房间满了（最多 ' + MAX + ' 人）', seatIn = (st, rw, p) => isBot(p.id) || p.id === st.hostId || rw.some(x => x.pid === p.id);
+const seatN = (st, rw) => st.players.filter(p => seatIn(st, rw, p)).length;
+let noSeat = 0;
+const hallFull = () => online.has(S.hostId) && S.players.filter(p => isOn(p.id)).length >= MAX;
+setInterval(async () => {
+if (!S || !code || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || !(code === HALL ? hallFull() : seatN(S, rows) >= MAX)) { noSeat = 0; return; }
+if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(c === HALL ? '大厅满了（最多 ' + MAX + ' 人）。等一下再进，或者自己开一间' : ROOM_FULL); }
+}, 2000);
+let rowN = 0, rowMin = 0;
 async function loadRows() {
-const c = code;
+const c = code, n = ++rowN;
 const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
-if (data && c === code) rows = netClean(data);
+if (data && c === code && n > rowMin) { rowMin = n; rows = netClean(data); }
 }
-let seenAt = 0;
+let seenAt = 0, goneAt = 0;
 const rowGone = () => rows.length > 0 && !rows.some(r => r.pid === me.id);
 async function checkRow() {
-if (!rowGone()) { seenAt = Date.now(); return true; }
+if (!rowGone()) { seenAt = Date.now(); goneAt = 0; return true; }
 if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000 && !(S && S.out || []).includes(me.id))) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
-store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
+if (!(S && S.out || []).includes(me.id)) {
+const now = Date.now(); if (!goneAt || now - goneAt > 20000) { goneAt = now; setTimeout(refresh, 4200); }
+if (now - goneAt > 4000) { goneAt = 0; await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); } return true;
+}
+goneAt = 0; store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
 }
 async function refresh() {
 if (!code) return;
@@ -3630,7 +3668,8 @@ let ch = false;
 for (const r of rows) {
 const p = st.players.find(x => x.id === r.pid);
 if (p) { if (p.name !== r.name) { p.name = r.name; ch = true; } }
-else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
+else { if (st.players.length >= MAX) { const i = st.players.findIndex(q => !seatIn(st, rows, q) && !isOn(q.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(q.id))); if (i >= 0) st.players.splice(i, 1); }
+if (st.players.length >= MAX) continue; st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
 }
 return ch;
 });
@@ -3687,11 +3726,11 @@ st.players.push({ id: 'bot' + uid(), name: '电脑 ' + n, chips: st.startChips, 
 },
 async kick(id) {
 if (id === S.hostId) return;
-if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
+if (!isBot(id)) { const c = code; await sb.from('ndg_players').delete().eq('code', c).eq('pid', id); if (code !== c) return; rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
 save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); });
 },
 cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
-cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
+cupNext() { const i = S && S.cup ? S.cup.i : -1; save(st => { const c = st.cup; if (!c || c.done || c.i !== i ) return false; c.i += 1; return cupBegin(st); }); },
 cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
 match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
 pickGame(g) { if (S.game !== g) save(st => { st.game = g; st.rdy = null; }); },
@@ -3751,7 +3790,7 @@ home();
 },
 setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); },
 takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
-requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && Date.now() - st.hostReq.at < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
+requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
 answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
 async superHost() {
 if (!(await adminPw())) return;
@@ -3774,9 +3813,11 @@ exit() { leaveRoom(false); history.replaceState(null, '', location.pathname); ho
 };
 const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
 setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && (p.ch !== me.ch || (p.cw == null ? null : p.cw) !== me.cv)) lobby.setChar(me.ch); }, 2500);
+let hrQ = { c: '', k: '', t: 0 };
+function hrAge(r) { const k = r ? r.id + r.at : ''; if (hrQ.c !== code || hrQ.k !== k) hrQ = { c: code, k, t: r && (r.id === me.id || hrQ.c !== code) ? r.at : Date.now() }; return r ? Date.now() - hrQ.t : 0; }
 setInterval(() => {
-if (!S || !S.hostReq) return;
-const r = S.hostReq, left = Math.max(0, Math.ceil((10000 - (Date.now() - r.at)) / 1000));
+if (!S) return; const r = S.hostReq, age = hrAge(r); if (!r) return;
+const left = Math.max(0, Math.ceil((10000 - age) / 1000));
 $$('.hrLeft').forEach(e => (e.textContent = left));
 if (r.id === me.id && Date.now() - r.at >= 10000) save(st => { const q = st.hostReq; if (!q || q.id !== me.id || Date.now() - q.at < 10000) return false; st.hostId = me.id; st.hostReq = null; });
 if (!S.players.some(p => p.id === r.id) && role === 'host') save(st => { st.hostReq = null; });
@@ -5340,7 +5381,7 @@ if (now >= sh.local && left > 0 && G2.ph === 'run') shTick(G2, dt, now);
 if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) {
 sh.ended = true;
 const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
-save(st => {
+saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
 gg.results = out; gg.ph = 'done';
 if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); } else award(st, shRank(gg)); }
@@ -5636,7 +5677,7 @@ if ((left <= 0 || sn.forceEnd) && !sn.ended && (role === 'host' || left < -6000)
 sn.ended = true;
 const tot = N * N, pct = snPct(G2);
 const out = Object.fromEntries(G2.ids.map(id => [id, G2.mode === 'land' ? { v: pct(id), k: sn.kills[id] || 0, t: sn.out[id] == null ? 1e9 : Math.round(sn.out[id]) } : { v: Math.max(sn.best[id] || 0, (sn.mine[id] || {}).best || 0), k: sn.kills[id] || 0 }]));
-save(st => {
+saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
 gg.results = out; gg.ph = 'done';
 if (gg.ids.length > 1) {
@@ -6332,7 +6373,7 @@ const over = Math.abs(pos) >= 1 || el >= g.dur;
 if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
 tg.ended = true;
 const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
-save(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
+saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
 }
 }
 GAMES.tug = {
@@ -6621,7 +6662,7 @@ for (const id of g.ids) if (g.got[id] && !dg.seen[id]) { dg.seen[id] = 1; dgFeed
 set('#dgPpl', g.ids.filter(id => id !== dr).map(id => `<span class="${g.got[id] ? 'ok' : ''}">${avatar(id, 'sm')}<i>${g.got[id] ? '✓' : ''}</i></span>`).join(''), true);
 set('#dgFeed', dg.feed.slice(-5).map(f => `<p class="${f.cls}">${esc(f.tx)}</p>`).join(''), true);
 const box = $('#dgBox'); if (box) box.classList.toggle('got', !!g.got[me.id]);
-if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) save(st => dgEnd(st));
+if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) { const n = g.rno; saveSure(st => (st.g.rno !== n ? false : dgEnd(st))); }
 if (role === 'host') {
 if (!dg.bot) dg.bot = Object.fromEntries(g.ids.filter(isBot).map(id => [id, Math.random() < 0.7 ? 14 + Math.random() * 45 : 1e9]));
 for (const [id, t] of Object.entries(dg.bot)) if (el > t && !g.got[id]) { dg.bot[id] = 1e9; save(st => dgGot(st, id)); }
@@ -8365,8 +8406,8 @@ if (now - im.sent > 100) { im.sent = now; bcast({ t: 'ip', id: me.id, x: Math.ro
 if (im.task != null) { const t = IM_TASKS[im.task]; if (Math.hypot(t.x - im.me.x, t.y - im.me.y) > IM.USE + 10 || !im.holding) { im.task = null; im.prog = 0; } else { im.prog += dt / IM.TASK; if (im.prog >= 1) { const ti = im.task; im.task = null; im.prog = 0; sfx.ok(); fx.vib(40); save(st => { const g = st.g; if (g.ph !== 'play' || !g.tasks[me.id] || !g.tasks[me.id].includes(ti)) return false; g.done[me.id] = { ...(g.done[me.id] || {}), [ti]: 1 }; imCheck(st); }); } } }
 }
 if (role === 'host' && play) imBots(G, dt, now);
-if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) save(st => { if (st.g.ph !== 'meet') return false; imTally(st); });
-if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) save(st => { const g = st.g; if (g.ph !== 'eject') return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
+if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) saveSure(st => { if (st.g.ph !== 'meet' || st.g.meet.at !== G.meet.at) return false; imTally(st); });
+if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) saveSure(st => { const g = st.g; if (g.ph !== 'eject' || g.ejAt !== G.ejAt) return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
 if (inG && play) imButtons(G, alive, isImp, now);
 imDraw(G, alive, ghost, isImp, now);
 }
@@ -10231,7 +10272,7 @@ if (ptT[game]) return;
 ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now()); } catch (e) { console.error(e); } } }, ms);
 }
 let ptGid = 0;
-const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); f(); };
+const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); };
 const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 const blPop = () => 6 + Math.floor(Math.random() * 18);
 function blPump(st, id, n) {
@@ -11286,7 +11327,7 @@ while (t.chk < g.len && t.d >= t.chk) {
 const r = t.chk++, k = t.rows[r][t.lane];
 if (k >= 0) save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
 }
-if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
+if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
 if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane }); co.rx = { d: t.d, l: t.lane, at: now }; }
 }
 function txTick(g) { if (role === 'host') txHostTick(g); }
@@ -11367,8 +11408,8 @@ if (g.stage >= 3) b.u += Math.sin(b.d / 13 + g.seed) * 0.16 * dt * Math.min(2, g
 b.d += b.v * dt; b.x += b.u * dt; b.inv = Math.max(0, b.inv - dt);
 if (Math.abs(b.x) > 0.9) { b.x = clamp(b.x, -0.9, 0.9); b.u = 0; b.v *= Math.exp(-2.5 * dt); }
 if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
-if (b.d >= g.len && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coClear(st, q, 'boat'); }); }
-else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); }); }
+if (b.d >= g.len && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coClear(st, q, 'boat'); }); }
+else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
 if (now - b.sent > 200) { b.sent = now; const p = { t: 'bp', d: +b.d.toFixed(2), x: +b.x.toFixed(3), v: +b.v.toFixed(2), u: +b.u.toFixed(2), i: b.inv > 0 ? 1 : 0 }; bcast(p); co.rx = { ...p, at: now }; }
 }
 function boStroke(s) {
@@ -11458,9 +11499,9 @@ const x2 = q.x + q.vx * dt; if (wall(x2, q.y)) q.vx *= -0.35; else q.x = x2;
 const y2 = q.y + q.vy * dt; if (wall(q.x, y2)) q.vy *= -0.35; else q.y = y2;
 const cx = Math.floor(q.x), cy = Math.floor(q.y), c = m[cy][cx], dc = Math.hypot(q.x - cx - 0.5, q.y - cy - 0.5);
 if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; save(st => { const s = st.g; if (s.ph !== 'run') return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
-else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coClear(st, s, 'tilt'); }); }
+else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coClear(st, s, 'tilt'); }); }
 }
-if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coOver(st, s, 'time'); }); }
+if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
 if (now - q.sent > 110) { q.sent = now; const p = { t: 'tb', x: +q.x.toFixed(3), y: +q.y.toFixed(3), vx: +q.vx.toFixed(2), vy: +q.vy.toFixed(2), k: q.dead > 0 ? 1 : 0, ax: +ax.toFixed(2), ay: +ay.toFixed(2) }; bcast(p); co.rx = { ...p, at: now }; }
 }
 function tiTick(g) {
@@ -18008,7 +18049,7 @@ gou.fx.push({ k: 'spark', x: ox, y: oy, big: 1, t: 0 });
 gsn.stop(b.sv); if (id === me.id) { gsn.play('dead'); gouBuzz(300); gou.aim = null; gou.shk = 0.4; } else if (by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, ox, oy);
 b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
 gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1, ...(by ? { by } : null) });
-save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
+saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
 }
 function gouFinal(g, v, by, h, x, y, kp) {
 if (g.ph !== 'over') return; const good = id => id && id !== v && (g.team ? g.winT >= 0 && g.team[id] === g.winT : g.win === id); let k = good(by) ? by : null, hk = k ? h : false;
@@ -18157,7 +18198,7 @@ gou.itT -= dt; if (gou.itT <= 0) { gou.itT = GOU.IT_EVERY; gouSpawnItem(G, 0); }
 gou.egT -= dt; if (gou.egT <= 0) { gou.egT = GOU.EG_EVERY; gouSpawnItem(G, 1); }
 }
 }
-if (el >= GOU.R_TIME && gou.ended !== G.round) { gou.ended = G.round; const hp = {}; G.ids.forEach(id => { const p = gouOf(id); if (p) hp[id] = p.hp; }); const rd = G.round; save(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; gouRoundEnd(st, 1, hp); }); }
+if (el >= GOU.R_TIME && gou.ended !== G.round) { gou.ended = G.round; const hp = {}; G.ids.forEach(id => { const p = gouOf(id); if (p) hp[id] = p.hp; }); const rd = G.round; saveSure(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; gouRoundEnd(st, 1, hp); }); }
 }
 gouDraw(G, el, dt);
 if (now - gou.hud > 60) { gou.hud = now; gsn.tick(G, el); const hw = gou.hw || (gou.hw = {}), set = (sel, v) => { const e = $(sel), k = v.toFixed(3), o = hw[sel]; if (e && (!o || o.e !== e || o.k !== k)) { hw[sel] = { e, k }; e.style.setProperty('--cd', k); } };
@@ -20979,7 +21020,7 @@ const el = zpEl(), E = zpEnd(G);
 r.classList.toggle('c3', el < 0); if (el < 0) { const n = Math.ceil(-el); if (n !== zp.c3Last) { zp.c3Last = n; const c = zpQ('.zp-c3'); if (c) c.textContent = n; sfx.tick(); } } else if (zp.c3Last) { zp.c3Last = 0; zpMsg('开打！', '#ffd43b', 900); sfx.go(); }
 if (zp.rel && now >= zp.rel) { zp.rel = 0; zp.ammo = ZP.MAG; }
 if (zp.dead && !zp.out && zp.respawnAt && now >= zp.respawnAt) zpRespawn();
-if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => save(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else save(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
+if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
 if (G.mode === 'solo' && el >= E.dur && !zp.soloSent) zpSoloSave();
 if (!zp.dead && el > -1 && !document.hidden && (zp.vis || zp.fake) && now - zp.liveT > ZP.LIVE_MS && !zp.liveBusy && !(zp.vis && zp.vis.busy)) { zp.liveT = now; zpLive(G); }
 zpHud(G, el, E, now);
@@ -28401,7 +28442,7 @@ const g0 = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id
 setTimeout(() => {
 const now = gouG(), g = now && now.seed === seed ? now : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
 const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
-try { sb.rpc('party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }).then(dpHookOld, () => {}); } catch {}
+try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
 }, 2000);
 }
 async function gouRatePage() {
@@ -29346,6 +29387,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.77.0', d: '2026-12-26', t: ['📶 打完那一刻断网：不会全部人停在 0:00，成绩有网自动补送', '🏃 做运动跨过半夜：后面做的不会不见', '👥 同一台手机换人登入：前一个人没送出去的运动不会算到你', '🚪 有人走了位子会让出来；大厅满了会讲清楚', '👑 「我想当房主」和「下一场」按了不会乱'] },
 { v: '0.76.0', d: '2026-12-26', t: ['⚡ 按「挑战」「我」、开房间：不会再停一下', '🪝 勾勾乐选好英雄进场，停顿短了一半多', '🎁 勾勾乐第一次出道具、第一次出钩子不会顿'] },
 { v: '0.75.0', d: '2026-12-26', t: ['🏃 「挑战」变成「运动」：随时可以记，俯卧撑、深蹲、平板撑、跑步、走路、游泳、骑脚车、打球、健身都可以', '✍️ 没有 camera 可以自己填，存之前会问你准不准，大家看得到哪些是自己填的', '📈 自己和朋友的曲线，7 天和 30 天；今天做的会自动算进同一种的挑战', '💪 挑战可以选深蹲和平板撑', '📊 「我」那页多了：每天玩几局、连续几天、最常跟谁玩'] },
 { v: '0.74.0', d: '2026-12-26', t: ['🔒 更安全：坏掉的资料不会弄坏大家的画面，也不会让人一直转圈', '📱 同一台手机换人登入：上一个人的旧户口和超级密码不会留给下一个人'] },
@@ -29389,7 +29431,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.76.0';
+const APP_V = '0.77.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -30189,9 +30231,10 @@ b.querySelector('#chRs').onclick = e => chBusy(e.currentTarget, async () => { co
 }
 const chDraft = {
 all: () => [].concat(store.get('pg.chDraft', null) || []).filter(d => d && d.v > 0), put: L => (L.length ? store.set('pg.chDraft', L.length > 1 ? L : L[0]) : store.del('pg.chDraft')),
-set(d) { chDraft.put([...chDraft.all().filter(x => x.id !== d.id), d]); }, del(id) { chDraft.put(chDraft.all().filter(x => x.id !== id)); }, mine: () => chDraft.all().filter(d => chU && d.u === chU.id),
+set(d) { chDraft.put([...chDraft.all().filter(x => x.id !== d.id), d]); }, del(id) { chDraft.put(chDraft.all().filter(x => x.id !== id)); }, mine: () => { const a = chAu().user(); return chDraft.all().filter(d => chU && d.u === chU.id && (!a || a.id === d.u)); },
 };
 async function chSend(d) {
+if (((chAu().user() || {}).id || '') !== d.u) return { net: 1, d };
 const r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
 if (r.data) { chDraft.del(d.id); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
 if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } }
@@ -30348,17 +30391,17 @@ if (chWk || $('.ch-full')) return; chWk = 1; try { await chWork1(c, draw); } fin
 async function chWork1(c, draw) {
 if ((await chFlushSay()).net) { fx.toast('网络不通，刚才那次还没送出去。等一下再开始'); return; }
 if (c.today !== chToday() && !c.free) { const g = await chApi('ch_get', { p_code: c.code }); if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } }
-let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, wait = 0, late = 0, ui = null;
+let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, ui = null;
 const o = { goal: c.target, base: c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0 }, first = () => c.free ? chApi('sp_begin', { p_id: id, p_kind: c.kind }) : chApi('ch_begin', { p_code: c.code, p_id: id });
 const put = () => { if (pv > off && !wait && !late) chDraft.set({ id, code: c.code, k: c.kind, v: pv - off, s: Math.max(1, ps - s0), u: chU.id, ...(c.free ? { sp: 1 } : {}) }); };
 const next = async s => {
-wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = s; late = 0; return put(); } if (r.net || r.srv || r.auth) { late = 1; return; }
+wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 4); late = 0; return put(); } if (r.net || r.srv || r.auth) { late = 1; return; }
 late = 2; if (ui) ui.finish(); fx.toast(`昨天的存好了。半夜后的没有算：${r.err}`, 6000);
 };
 o.begin = async () => (await first()).err || '';
 o.keep = (v, s) => {
-if (chToday() !== day) { day = chToday(); const y = chDraft.mine().find(d => d.id === id); off = pv; o.base = -off; id = chId(); if (y) chSend(y); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
-pv = v; ps = s; put();
+if (chToday() !== day) { day = chToday(); const y = chDraft.mine().find(d => d.id === id); off = pv; o.base = -off; id = chId(); if (y) chSend(y).then(r => { if (r.err) fx.toast(`半夜前的 ${chVu(y.k, y.v)}没有算：${r.err}`, 7000); }); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
+pv = v; ps = s; pt = performance.now(); put();
 };
 o.end = async () => {
 if (!chDraft.mine().length) { if (off && pv > off && late !== 2) fx.toast('网络不通，半夜后做的没有存到', 5000); return; }
@@ -30722,8 +30765,8 @@ const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p =
 const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
 function hostReqHTML() {
 const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
-const r = S && S.hostReq; if (!r || Date.now() - r.at > 15000) return '';
-const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - (Date.now() - r.at)) / 1000))}</b>`;
+const r = S && S.hostReq, age = r ? hrAge(r) : 0; if (!r || age > 15000) return '';
+const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - age) / 1000))}</b>`;
 if (role === 'host') return `<div class="hreq host"><div>👑 <b>${esc(pname(r.id))}</b> 想当房主</div><small>${left} 秒内不回就自动给他</small><div class="hrb"><button class="btn gold" id="hrYes">给他</button><button class="btn" id="hrNo">不给</button></div></div>`;
 if (r.id === me.id) return `<div class="hreq"><div>👑 等房主回答…</div><small>${left} 秒后没回就是你</small></div>`;
 return '';
