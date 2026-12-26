@@ -222,3 +222,4 @@
 .smain:has(>.lk-pad)>.lk-code i{width:40px;height:42px;font-size:26px;line-height:38px}.smain:has(>.lk-pad)>.lk-clue{padding:6px 12px}.smain:has(>.lk-pad)>.lk-clue p{font-size:16px;line-height:1.35;margin:1px 0}
 .crew>.bg-top{min-height:130px}.smain.co>.lk-pad button{font-size:22px}.crew>.bg-ing span{font-size:32px}.crew>.cw-panel .cw-c{padding:4px;gap:5px}.crew>.cw-panel .cw-btn{width:54px;height:54px;font-size:15px}.crew>.cw-panel .cw-dial button{width:38px;height:44px}
 }
+@media (orientation:landscape) and (max-height:300px){.smain.co:has(>.mx-top){row-gap:4px}.smain.co:has(>.mx-top)>.tx-who{display:none}.smain.co>.mx-top>div{padding:4px 5px}.smain.co>.mx-top small{font-size:10px;white-space:nowrap}.smain.co>.mx-top~.btn.gold{min-height:44px;padding-top:0;padding-bottom:0}} /* 320 的手机：「调好了」不用滑就看得到 */
