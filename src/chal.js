@@ -6,8 +6,8 @@
   // 给外壳（HOME）：CHAL.mount(el)、CHAL.today()、CHAL.on(cb)，在这个文件最下面。
   const CH_ON = {
     chal: true,      // 挑战开不开放（2026-12-25 对全部人开）。要登入才能用
-    more: false,     // 深蹲、平板撑可不可以开新的。要先在数据库跑 docs/chal_more_draft.sql 才可以改成 true，不然按「开好」会被服务器拒绝
-    sport: false,    // 运动记录（sport.js）：「挑战」那个 tab 变成「运动」。要先在数据库跑 docs/sport_sql_draft.sql 才可以改成 true
+    more: true,     // 深蹲、平板撑可不可以开新的。要先在数据库跑 docs/chal_more_draft.sql 才可以改成 true，不然按「开好」会被服务器拒绝
+    sport: true,    // 运动记录（sport.js）：「挑战」那个 tab 变成「运动」。要先在数据库跑 docs/sport_sql_draft.sql 才可以改成 true
   };
   if (window.__chalOn) Object.assign(CH_ON, window.__chalOn); // 测试用
   const chAvail = () => CH_ON.chal && !OFF && !!sb;

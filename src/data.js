@@ -2,7 +2,7 @@
   // 数字全部来自服务器已经存的：party_stats（每个人每个游戏几局、赢几局、上次几时）、party_matches（勾勾乐评分）、挑战（chal.js 问好的）。没有的就不显示，不可以编。
   // 一次读完放在手机（pg.dp），「我」页和个人卡 5 分钟、大厅 10 分钟内不再问服务器；自己玩完一局直接加在手机这一份，也不用重读。
   // DP_ON.life = 还没存的那几样（每天几局、连续几天有来、跟谁一起、一局几分钟）。要先跑 docs/data_sql_draft.sql 才可以开；关着 = 不送、不问、不显示。
-  const DP_ON = { life: false }; if (window.__dpOn) Object.assign(DP_ON, window.__dpOn);
+  const DP_ON = { life: true }; if (window.__dpOn) Object.assign(DP_ON, window.__dpOn);
   const DP_ME = 3e5, DP_HALL = 6e5, DP_BAD = 6e4, dp = { v: null, p: null, bad: 0, badH: 0, gid: null, t0: 0 };
   const dpHas = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(GAMES, k), dpLife = () => DP_ON.life && !!AUTH.user();
   // v = { at 几时读的, hat 评分几时读的, who 谁读的, rows: [[pid, 名字, 游戏, 局, 赢, 前三, 分, 上次]], hook: [[pid, 场, 评分, 最高]], mine 旧户口的纪录, life, keys 已经加过的局 }
