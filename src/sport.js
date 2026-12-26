@@ -107,7 +107,7 @@
     q('#spY').onclick = e => chBusy(e.currentTarget, async () => { // 先放手机才送：关掉 app、断网都不会不见
       const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') } };
       chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
-      if (r.net) { fx.toast('网络不通。先放在手机，有网络会自动送', 4500); chLater(); return void (c ? draw(c) : spHome()); }
+      if (r.net) { fx.toast('网络不通。' + chKeepT(), 4500); chLater(); return void (c ? draw(c) : spHome()); }
       sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
       const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data; spSaid(r.data, r.data.chs.includes(c.code) ? '' : '。没有算进这个挑战'); sp.D = null; if (z) { if (was < c.target && chNow(z) >= c.target) { fx.confetti(60); sfx.big(); } draw(z); }
     });

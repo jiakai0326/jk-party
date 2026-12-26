@@ -194,6 +194,7 @@ t_match 5
 t_win 30
 # 旧户口的最高纪录：断网、重开、换户口、登入过期，不会不见、不会送错人（纯 node）
 t_rec 5
+t_acct 10
 # 直连死掉的那几秒，打中、抢到、谁倒下会不会不见；会不会算两次、多送、挤爆服务器（纯 node）；net = 真的 WebRTC（只在 GitHub）
 t_link 15
 t_link_net:nat:3 120
