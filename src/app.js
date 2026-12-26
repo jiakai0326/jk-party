@@ -341,7 +341,7 @@
         if (rowGone()) setTimeout(refresh, 700); // 等一下再问：可能是整间房刚好在关
         if (role === 'host') syncPlayers(); else render();
       })
-      .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
+      .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload, 1))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
@@ -400,14 +400,15 @@
     netOut({ b });
   }
   // ───── 直连（WebRTC）：手机跟手机直接讲，不用绕去服务器，快很多；连不到的人才走服务器 ─────
-  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, ret: {}, room: '', ok: false }, netSeen = Object.create(null);
+  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, ret: {}, hey: {}, room: '', ok: false }, netSeen = Object.create(null);
   const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0)); // 9s → 18s → 36s → 72s → 最多 2 分钟
   let netSeq = Math.floor(Math.random() * 1e9);
   const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
   const p2pPeers = () => [...online].filter(id => id !== me.id);
-  const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(id => p2p.conns[id] && p2p.conns[id].open); };
+  const p2pOK = id => { const c = p2p.conns[id]; return !!(c && c.open && !(c._bk && p2pDown(c))); }; // 线断着、可是看到他在（_bk）= 直连死了：重打好以前当作直连不到，也走服务器。他切去别的 App 不算（没有 _bk），别人照样快
+  const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(p2pOK); };
   function p2pWire(c, pid) {
-    c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); else c._bk = 0; }); } catch { c._bad = Infinity; }
+    c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); else c._bk = 0; if (p2p.conns[pid] === c && p2pDown(c)) p2pHey(pid); }); } catch { c._bad = Infinity; }
       const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
     c.on('data', d => netIn(d));
     const gone = () => { if (p2p.conns[pid] === c) { delete p2p.conns[pid]; if (S) render(); } };
@@ -432,7 +433,7 @@
   function p2pBack(pid) { // 看到他回来了：断着的线记下时间。他还切在别的 App（au 2）不算，等他真的回来才开始数
     const hid = (MV.pres[pid] || {}).au === 2; let n = 0;
     for (const [c, b] of [[p2p.conns[pid], 1], [mic.out[pid], 2]]) if (hid) { if (c) c._bk = 0; } else if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; if (b === 1 || c._dAt) p2p.ret[pid] |= b; }
-    if (n) setTimeout(p2pDial, 4100);
+    if (n) { netAgain(); setTimeout(p2pDial, 4100); }
   }
   const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
   // 他一回来就重打的那一通，可能刚好碰到他在换介绍人那条线，丢了，没有人接：以前要再等 11 到 14 秒（声音）、18 到 22 秒（资料线）。
@@ -441,7 +442,7 @@
   const p2pLost = nc => !!(nc && nc._re && Date.now() - nc._re > 4000 && (nc.peerConnection || {}).signalingState === 'have-local-offer'); // 已经有回答、正在接的不算
   // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。1.5 秒后还有人没有直连就换一条新的（要比 4 秒的重打早，不然刚打出去的会跟旧的那条一起丢掉），接好会自己重打（只换介绍人那条，通着的声音和资料线不受影响）
   function p2pMine() {
-    p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
+    p2p.mineAt = Date.now(); p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
     p2p.mineT = setTimeout(() => { if (p2p.peer !== peer || !peer || peer.destroyed || peer.disconnected || !p2p.ok) return; if (p2pPeers().some(id => { const c = p2p.conns[id]; return !(c && c.open) || p2pDown(c); })) try { peer.disconnect(); } catch {} }, 1500);
   }
   function p2pDial() { // 两个人里 id 比较小的那个负责打过去
@@ -479,15 +480,31 @@
     mk();
   }
   window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); p2pMine(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
-  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.ret = {}; p2p.room = ''; p2p.ok = false; }
+  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.ret = {}; p2p.hey = {}; netKept = []; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
-    for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } else miss = true; }
+    for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } if (!p2pOK(id)) miss = true; }
+    if (body.b && S) { const L = body.b.filter(m => m && NET_KEEP.has(S.game + ':' + m.t)); if (L.length) { netKept.push([Date.now(), pkt.q, netKey(), L]); if (netKept.length > 40) netKept.splice(0, 20); } }
     if (miss) { try { chan.send({ type: 'broadcast', event: 'g', payload: pkt }); } catch {} }
   }
-  function netIn(pkt) {
+  // 📮 直连死了要五秒左右手机才知道，那几秒送的还在旧的线里，重打就不见了。会影响输赢、大家看到不一样的那几种（打中、抢到、谁倒下）留 8 秒，
+  // 知道线断了、他回来了、我回来了的时候，经服务器再给一次（很多下包成一条）。每一下带原本的号码 q，收过的不会算两次；换了一局 / 一回合的不要。位置不用留：下一个就补上。旧版看不懂 r，当作没有。
+  // 加新的：迟几秒到也没关系的才可以放（子弹、丢东西、跟时间有关的不要）；自己会再送的不用放（rush、blast、crew、mozzie）
+  const NET_KEEP = new Set('hook:gox hook:goi street:sfh street:sfko brawl:bh brawl:bk brawl:bw brawl:bc tetris:tg mole:mh mole:mw flap:fd snake:sd shoot:kill draw:ds draw:dc draw:du draw:dg mini:mp tug:tg cam:fk hao:hk hao:hpk zap:zph zap:zpm snipe:zjd snipe:zjp snipe:zjpi snipe:zjrvd horde:hrh horde:hre hide:hidp hide:hidh bond:bndx bond:bnds bond:bnde'.split(' '));
+  let netKept = []; const netKey = () => { const g = S && S.phase === 'play' && S.g; return g ? [S.game, S.gid, g.seed, g.round, g.stage, g.rn, g.ph].join() : ''; };
+  let netAg = 0; function netAgain() { // 同一刻几条线一起断：只送一条。每一下最多再给三次，不会一直送
+    if (netAg) return; netAg = 1; Promise.resolve().then(() => { netAg = 0; if (!chan) return;
+      const k = netKey(), now = Date.now(), L = k ? netKept.filter(x => x[2] === k && now - x[0] < 8000 && (x[4] = (x[4] || 0) + 1) < 4).map(x => [x[1], x[3]]) : [];
+      try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, k, r: L } }); } catch {} });
+  }
+  function p2pHey(pid) { // 我跟他的线断了：我还在的话讲一声（顺便补送），他那边就知道是线死了、不是我走了。以前只等「他回来」：断一两秒换了网络（Wi-Fi 变流量），回来的时候线还没写断，就没有人重打
+    if (document.hidden) return; if (Date.now() - (p2p.hey[pid] || 0) < 12000) p2pBack(pid);
+    netAgain(); if (Date.now() - (p2p.mineAt || 0) < 20000) { p2pMine(); p2p.mineAt = 0; } // 我刚换了网络：那时候线还没写断，跟介绍人的那条没有换到，现在换（不换的话重打的没有人收到）
+  }
+  function netIn(pkt, srv) {
     if (!isO(pkt)) return;
-    if (typeof pkt.f === 'string' && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 300) s.splice(0, 150); }
+    if (typeof pkt.f === 'string' && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 1500) s.splice(0, 500); } // 记久一点：断着的线自己接回来，会把十几秒前的再送一次
+    if (Array.isArray(pkt.r)) { if (srv && pkt.f !== me.id) { p2p.hey[pkt.f] = Date.now(); p2pBack(pkt.f); } if (pkt.r.length && pkt.k === netKey()) for (const x of pkt.r) if (Array.isArray(x) && Array.isArray(x[1])) netIn({ f: pkt.f, q: x[0], b: x[1] }); return; }
     if (pkt.s) { if (pkt.s.c !== code) return; if (pkt.s.pv) { if (pkt.s.v === ver + 1) provShow(pkt.s.st); } else if (pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; } // 新状态：比等数据库通知快
     if (pkt.e) { fx.emoji(pkt.e.e, pname(pkt.e.id), pcolor(pkt.e.id)); return; }
     const G = S && S.phase === 'play' && GAMES[S.game]; if (!G || !G.onMsg) return;
@@ -7125,14 +7142,14 @@
     b.c = nc; b.lv = 0; b.hang = 0;
     if (hit) { b.mt = Math.min(100, b.mt + SG.E_HIT); sfSendHit(sfOpp(G, id), Math.round(SG.DMG * (0.7 + 0.5 * L) * C.pow), 1 + L, dir, id); sf.fx.push({ x: sgX(b.c + dir * 0.5), y: SF.FLOOR - 70, t: 0, e: '💥' }); }
   }
-  function sfSendHit(to, dmg, push, dir, by) { if (to === me.id || (sf.bot[to] && role === 'host') || (role === 'host' && isBot(to))) sfTakeHit(to, { d: dmg, p: push, f: dir, by }); else bcast({ t: 'sfh', to, d: dmg, p: push, f: dir, by }); sfx.hit(); if (sf) sf.stop = 0.08; if (by === me.id) { fx.vib(45); fx.shake('#sfcv'); } }
+  function sfSendHit(to, dmg, push, dir, by) { if (to === me.id || (sf.bot[to] && role === 'host') || (role === 'host' && isBot(to))) sfTakeHit(to, { d: dmg, p: push, f: dir, by }); else bcast({ t: 'sfh', to, d: dmg, p: push, f: dir, by, r: S.g.round }); sfx.hit(); if (sf) sf.stop = 0.08; if (by === me.id) { fx.vib(45); fx.shake('#sfcv'); } }
   function sfTakeHit(id, h) { // 被撞（只有自己 / 房主替电脑算）
     const b = sf.body[id]; if (!b || b.st === 'ko') return;
     let wall = 0, nc = b.c; for (let k = 0; k < h.p; k++) { const c2 = nc + h.f; if (c2 < 0 || c2 >= SG.N) { wall = 1; break; } nc = c2; }
     b.c = nc; b.lv = 0; b.hp -= h.d + (wall ? 5 : 0); b.stun = 0.4; b.st = 'hurt'; b.t = 0; b.mt = Math.min(100, b.mt + SG.E_GOT);
     if (wall) sf.fx.push({ x: sgX(b.c), y: SF.FLOOR - 60, t: 0, e: '🧱' });
     if (id === me.id) { fx.vib(wall ? [80, 40, 120] : 50); if (wall || h.d > 15) fx.shake('#sfcv'); }
-    if (b.hp <= 0 && !sf.ended) { b.hp = 0; b.st = 'ko'; b.stun = 99; sf.ended = true; sfx.boom(); const G = S.g, w = sfOpp(G, id), rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); bcast({ t: 'sfko', id }); }
+    if (b.hp <= 0 && !sf.ended) { b.hp = 0; b.st = 'ko'; b.stun = 99; sf.ended = true; sfx.boom(); const G = S.g, w = sfOpp(G, id), rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); bcast({ t: 'sfko', id, r: rd }); }
   }
   function sfRoundEnd(st, w, rd) { const g = st.g; if (g.ph !== 'fight' || g.round !== rd || g.roundWin[rd]) return false; g.roundWin[g.round] = w; g.wins[w] = (g.wins[w] || 0) + 1; if (g.wins[w] >= SF.WINS) { g.ph = 'over'; g.win = w; award(st, [w, sfOpp(g, w)]); st.streetKing = { id: w, n: (st.streetKing && st.streetKing.id === w ? st.streetKing.n : 0) + 1 }; } else { g.ph = 'between'; g.next = Date.now(); } }
   function sfTick(b, dt, G, id) { // 计时、掉下来、画面位置慢慢靠过去
@@ -7184,6 +7201,7 @@
     onMsg(m) {
       if (!sf) return;
       if (m.t === 'sfm' && m.id !== me.id && !(role === 'host' && isBot(m.id))) { const b = sf.body[m.id]; if (b) { if (b.st !== m.s) b.t = 0; Object.assign(b, { c: m.c, lv: m.lv, hang: 1, face: m.f, st: m.s, hp: m.hp, mt: m.m }); } }
+      if ((m.t === 'sfh' || m.t === 'sfko') && m.r && S.g && m.r !== S.g.round) return; // 上一回合迟到的：不要（以前「倒下」晚到，下一回合两个人都打不到，一直卡着）
       if (m.t === 'sfh' && (m.to === me.id || (role === 'host' && isBot(m.to)))) sfTakeHit(m.to, m);
       if (m.t === 'sfh') sfx.hit();
       if (m.t === 'sfp' && m.by !== me.id) sf.prj.push({ x: m.x, y: m.y, vx: m.vx, by: m.by, e: m.e, t: 0, hit: false });
