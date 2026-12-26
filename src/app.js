@@ -423,13 +423,17 @@
   // 断网半分钟再回来：旧的线会一直停在 disconnected，手机不会说它死了，也不会自己好（2026-12-26 量过，一分钟后还是这样）→ 声音和游戏都一直经服务器。
   // 只看「断了多久」就重打也不行：他只是切去别的 App，回来线会自己通。所以要先看到「他回来了」（他又回报、又更新名单，或我自己的房间线接回来），再等 4 秒，线还是断的才重打
   const p2pDown = c => !!(c && c.peerConnection && c.peerConnection.iceConnectionState === 'disconnected');
-  function p2pBack(pid) { let n = 0; for (const c of [p2p.conns[pid], mic.out[pid]]) if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; } if (n) setTimeout(p2pDial, 4100); }
-  const p2pDead = (pid, c) => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c) && (MV.pres[pid] || {}).au !== 2);
+  function p2pBack(pid) { // 看到他回来了：断着的线记下时间。他还切在别的 App（au 2）不算，等他真的回来才开始数
+    const hid = (MV.pres[pid] || {}).au === 2; let n = 0;
+    for (const c of [p2p.conns[pid], mic.out[pid]]) if (hid) { if (c) c._bk = 0; } else if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; }
+    if (n) setTimeout(p2pDial, 4100);
+  }
+  const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
   function p2pDial() { // 两个人里 id 比较小的那个负责打过去
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     p2pSweep();
     for (const pid of p2pPeers()) {
-      const c = p2p.conns[pid]; if ((c && c.open && !p2pDead(pid, c)) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
+      const c = p2p.conns[pid]; if ((c && c.open && !p2pDead(c)) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
       if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1;
       p2p.dial[pid] = Date.now();
       const old = p2p.pend[pid]; if (old && !old.open) { try { old.close(); } catch {} } // 上一条没接通：挂掉再打

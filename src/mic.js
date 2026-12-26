@@ -151,7 +151,7 @@
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
       const early = c && !c.open && mic.st[pid] !== 'ok' && dc && !c._dc && Date.now() - c._t > 1500; // 打的时候对方还没上线好（刚进房间），现在资料线通了：马上再打一次，只一次
-      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (p2pDead(pid, c) || Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）先不重打：他回来线会自己通。看到他回来了 4 秒还是断的，才重打（p2pDead）
+      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (p2pDead(c) || Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）先不重打：他回来线会自己通。看到他回来了 4 秒还是断的，才重打（p2pDead）
       if (c && !early && !lost && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
       if (c) { if (!early) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
@@ -409,14 +409,14 @@
     }, now ? 0 : Math.max(500, MV.sentAt + 2000 - Date.now()));
   }
   function micPres(ps) { // 名单变了
-    const now = {};
+    const now = {}, bk = [];
     for (const k in ps || {}) {
       const a = ps[k], m = (Array.isArray(a) && a[a.length - 1]) || {};
-      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg, at: m.at }; if (k !== me.id && (MV.pres[k] || {}).at !== m.at) p2pBack(k);
+      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg, at: m.at }; if (k !== me.id && (MV.pres[k] || {}).at !== m.at) bk.push(k);
       if (!m.mic) delete MV.force[k];
       if (k !== me.id) { if (m.mic) micNotice(k); else if (m.v) delete MV.said[k]; } // 他明明白白关了麦：下次开再提示
     }
-    MV.pres = now; micKick(); micPaint(); micSheetDraw();
+    MV.pres = now; bk.forEach(p2pBack); /* 他重新放上名单 = 他在：断着的线可以准备重打 */ micKick(); micPaint(); micSheetDraw();
   }
   // ───── 每秒 5 次看一下谁在讲话；没有人开麦就完全不跑 ─────
   // 2026-12-24：慢的那部分（约一秒一次）看时钟，不数次数：游戏很卡的时候这个钟会慢，以前一慢就以为「直连没声音」→ 全部人改经服务器 → 更卡。
