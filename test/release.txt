@@ -117,3 +117,4 @@ t_aubug_end:hook,hookdie,shoot,snake,tug,draw 190
 t_aubug_end:taxi,boat,tilt,imp,impout,charades,chairs 220
 t_aubug_keep:net 60
 t_aubug_keep:clock 40
+t_aubug_keep:store 15

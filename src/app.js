@@ -7,9 +7,10 @@
   const ov = document.createElement('div'); ov.id = 'ov'; document.body.appendChild(ov); // 弹出来的那几张放这里，不跟游戏画面一起重画
   const NS = (() => { try { const a = (new URLSearchParams(location.search).get('as') || '').replace(/\W/g, ''); return a ? a + ':' : ''; } catch { return ''; } })(); // ?as=xx：同一个浏览器开第二个身份（测试用）
   const store = {
-    get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch {} },
-    del(k) { try { localStorage.removeItem(NS + k); } catch {} },
+    m: new Map(), // 手机不给存（空间满了、浏览器关掉储存）：先放在这里，关网页之前都还在。不然做完的挑战没送出去就没有了，也没有讲
+    get(k, d) { try { const v = store.m.has(k) ? store.m.get(k) : localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(NS + k, s); store.m.delete(k); } catch { store.m.set(k, s); } },
+    del(k) { store.m.delete(k); try { localStorage.removeItem(NS + k); } catch {} },
   };
   const uid = () => Math.random().toString(36).slice(2, 10);
   const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸']; // 新来的人随机抽一个（都认得，会变成留下来的人物）。人物名单在 chx.js 的 CHX，加减主角不用改这里
