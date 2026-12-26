@@ -482,3 +482,4 @@
 - 注解和行首空格 build 时拿掉（压缩后省约 180 KB）。用 node 自带的解析器切，切完每个 token 对一次，不一样就停。`chx.js` 的 `// ═══ chx` 两行一定要留：它开 Worker 时靠这两行找自己的程式。没有 node 的机器不切，照样能用，只是大一点。
 - 下载断掉时浏览器不会讲（Chrome 和 Safari 的引擎都一样：一直停在 loading，没有 DOMContentLoaded），所以 `early.js` 看正在收的 `<script>` 有没有变长，15 秒没变 = 断。测试用 `window.__elT` 改短。
 - 测试：`t_open:slow`、`t_open:cut`、`t_open:off`；量新旧：`node test/perf_open.js 1`（1 = CPU 不放慢，`4` = 慢 4 倍，`1,webkit` = Safari 的引擎）。
+- 勾勾乐测试用 `place()` 瞬间搬人：别人的手机上，跳 400 格以上直接到位，200 到 400 格会照每秒 240 格慢慢追（`GOU_EX.C`），0.6 秒追不完。出生点跟房间的随机数走，所以同一份测试有时过有时坏，看起来像新改动弄坏的。搬完要用 `seen()` 等对方真的看到人到位才出拳。真的玩没有这种跳：闪现会发 `gob`，换局两边各自摆回出生点。（2026-12-26，`test/t_hook.js` 第 9 段）
