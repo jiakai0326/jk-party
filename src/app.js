@@ -399,8 +399,8 @@
   let netSeq = Math.floor(Math.random() * 1e9);
   const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
   // 名单上突然没有这个人：可能只是房间的线（Supabase）断了一下、几秒就回来，直连还好好的。以前马上把直连挂掉 → 他三四秒什么都听不到。
-  // 现在线还通着就先留 12 秒；真的走掉的人，线自己会断，马上收
-  const p2pLeft = pid => { if (online.has(pid)) { delete p2p.gone[pid]; return false; } const c = p2p.conns[pid], t = p2p.gone[pid] || (p2p.gone[pid] = Date.now()); return !(c && c.open) || Date.now() - t > 12000; };
+  // 现在线真的还通着就先留 12 秒；真的走掉的人、断了网的人，线是断的，照旧马上收
+  const p2pLeft = pid => { if (online.has(pid)) { delete p2p.gone[pid]; return false; } const c = p2p.conns[pid], t = p2p.gone[pid] || (p2p.gone[pid] = Date.now()); return !(c && c.open && /^(connected|completed)$/.test((c.peerConnection || {}).iceConnectionState)) || Date.now() - t > 12000; };
   const p2pPeers = () => [...online].filter(id => id !== me.id);
   const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(id => p2p.conns[id] && p2p.conns[id].open); };
   function p2pWire(c, pid) {
