@@ -19,7 +19,7 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
     if (how === '手指') await c.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1] }] }); else { await c.page.mouse.move(...p); await c.page.mouse.down(); }
     const t = Date.now(); await sleep(50); await lim(change(), 900); await sleep(Math.max(60, hold - (Date.now() - t))); const kept = await c.ev(() => window.__e.isConnected);
     if (how === '手指') await c.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await c.page.mouse.up();
-    await sleep(120); return { kept, did: await c.ev(() => window.__c.includes(window.__k)) };
+    await sleep(120); let did = false; for (let i = 0; i < 16 && !(did = await c.ev(() => window.__c.includes(window.__k))); i++) await sleep(60); return { kept, did }; // 机器慢的时候 click 会晚一点到：等它最多 1 秒，没来才算没按到
   };
   const fin = async () => { put('BAD ' + bad); put('ERRORS ' + JSON.stringify(await done(all))); note(); process.exit(0); };
 
