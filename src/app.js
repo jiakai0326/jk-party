@@ -343,7 +343,7 @@
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { netMsg = '网络不稳，重连中…'; render(); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
     p2pStart();

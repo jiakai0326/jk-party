@@ -441,6 +441,21 @@
     if (Date.now() - MV.gotAt <= 4000 || c.currentTime <= 1) return;
     if (MV.zero++ < 2) micRevive(); else { MV.seen0 = 1; fx.toast('🎤 收不到你的声音：讲一句试试，不行就关掉再开', 5000); } // 房间太安静也会这样，所以不关他的麦
   }
+  // 自动记录（跟 🔈 声音 那个一样，他说不要截图）：开着麦、房间里有别人满 60 秒存一行，10 分钟再一行。写几个人直连、几个经服务器、听不到多久、房间的线断几次。
+  // 为什么：直连不通的人多会撞到 Supabase 免费版一秒 100 条，只有真的手机才知道有没有。没有名字、没有个人资料；一次开页面最多 2 行；存不到就算了
+  const ML = { n: 0, t: 0, at: 0, d0: 0, max: 0, rMax: 0, r: 0, no: 0, noMax: 0, late: [60, 600] };
+  function micLog(h) {
+    const now = Date.now(), dt = Math.min(3, (now - ML.at) / 1000), all = p2pPeers().length; if (!ML.at) ML.d0 = p2p.drop || 0; const first = !ML.at || now - ML.at > 5000; ML.at = now;
+    if (first || !all || ML.n >= ML.late.length) return;
+    ML.t += dt; ML.max = Math.max(ML.max, all + 1); ML.rMax = Math.max(ML.rMax, h.relay); if (h.relay) ML.r += dt;
+    if (h.no.some(x => x[1] === '还在接通')) { ML.no += dt; ML.noMax = Math.max(ML.noMax, ML.no); } else ML.no = 0; // 只算「接不通」，不算他自己静音 / 切出去
+    if (ML.t < ML.late[ML.n]) return; ML.n++;
+    try {
+      const u = navigator.userAgent || '', os = /iP(hone|ad|od)/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : 'PC';
+      const msg = `开麦 ${Math.round(ML.t)} 秒 · 最多 ${ML.max} 人 · 经服务器最多 ${ML.rMax} 人、共 ${Math.round(ML.r)} 秒 · 有人听不到最久 ${Math.round(ML.noMax)} 秒 · 房间的线断 ${(p2p.drop || 0) - ML.d0} 次 · ${os} · v${APP_V} · ${S ? (S.phase === 'lobby' ? '大厅' : (GAMES[S.game] || {}).name || S.game) : '首页'}`;
+      sb.from('party_feedback').insert({ msg, game: '🎤 麦', name: '自动' }).then(() => {}, () => {});
+    } catch {}
+  }
   function micTick() {
     const now = Date.now(), hid = document.hidden; MV.n++; window.__micTicks = (window.__micTicks || 0) + 1;
     if (mic.on && MV.an) {
@@ -456,7 +471,7 @@
       const c = MR.ctx; if (c && c.state === 'running') { const f = c.currentTime === MR.ct; MR.ct = c.currentTime; MR.frozen = f; if (f && mic.on) micCtxRebuild(); } // 说在跑可是时间不动
       micRxPoll(); micAfter();
       if (mic.on && !MV.rev) { if (MV.need || (MV.held && now - MV.heldAt > 3500)) micRevive(); else if (MV.seen0 && !MV.held && now - MV.gotAt > 10000) MV.retry = MV.zero = 0; } // 被手机停住太久：自己拿回来
-      if (mic.on) { if (now - MR.hereAt > 3000) micHere(1); micRelayNeed(); micRedial(); const h = micHear(); MV.hearK = h.ok.length + '/' + h.no.map(x => x.join(':')).join(); } else MV.hearK = '';
+      if (mic.on) { if (now - MR.hereAt > 3000) micHere(1); micRelayNeed(); micRedial(); const h = micHear(); MV.hearK = h.ok.length + '/' + h.no.map(x => x.join(':')).join(); micLog(h); } else MV.hearK = '';
       micFlag();
     }
     if (hid) return; // 切去别的画面：不用画
