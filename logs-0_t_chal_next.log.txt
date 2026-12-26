@@ -1,0 +1,8 @@
+ERR page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#chNew') to be visible
+
+    at /home/runner/work/jk-party/jk-party/test/t_chal_next.js:11:169 {
+  log: [ "  - waiting for locator('#chNew') to be visible" ],
+  name: 'TimeoutError'
+}
