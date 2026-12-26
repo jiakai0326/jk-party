@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:mid 15s lane 1 | 3 FAIL line(s): FAIL 横的键盘开着看得到「下一步」 #auNx | will run it again alone
+    | FAIL 横的键盘开着看得到「下一步」 #auNx
+    | FAIL 没有程式错误 b: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+    | FAILED 2
+RERUN t_newbie:mid alone (try 2 of 2) ...
+FAIL t_newbie:mid 15s lane 1 | 3 FAIL line(s): FAIL 横的键盘开着看得到「下一步」 #auNx | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 横的键盘开着看得到「下一步」 #auNx
+    | FAIL 没有程式错误 b: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+    | FAILED 2
+::error title=FAIL t_newbie mid (twice)::second try: 3 FAIL line(s): FAIL 横的键盘开着看得到「下一步」 #auNx%0AFAIL 横的键盘开着看得到「下一步」 #auNx%0AFAIL 没有程式错误 b: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.%0AFAILED 2%0Afirst try: 3 FAIL line(s): FAIL 横的键盘开着看得到「下一步」 #auNx%0AFAIL 横的键盘开着看得到「下一步」 #auNx%0AFAIL 没有程式错误 b: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.%0AFAILED 2
+
+REAL FAILURE: t_newbie:mid [3 FAIL line(s): FAIL 横的键盘开着看得到「下一步」 #auNx]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.5 min
+::error title=RED::FAIL t_newbie:mid 15s%0A0.5 min
+seconds: t_newbie:mid 15

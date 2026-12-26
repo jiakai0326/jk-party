@@ -1,0 +1,55 @@
+ok   switch off: no card, link just opens home 
+ok   home shows today's challenge, party games still first 
+ok   not logged in: a door first 
+ok   short password refused 
+ok   shows what a missed day costs 
+ok   cannot start alone 
+ok   share link RGGTVB62
+ok   invited: has to log in first 
+ok   sees the terms before joining, not in yet 
+ok   says friends settle it themselves 
+ok   people who agreed to the old terms must agree again 
+ok   everyone agreed: can start 
+ok   started for everyone, terms locked 
+ok   page goes to the top when it starts 
+ok   public one: outsider can watch, but no money and no buttons to do anything 
+ok   can open one with the same terms 
+ok   listed under others 
+ok   phones cannot write the tables 
+ok   camera screen says the video stays on the phone 
+ok   half push-ups do not count 再低一点
+ok   one set saved 3
+ok   sets add up, today is done 6
+ok   no network: kept on the phone 
+ok   sent by itself next time 
+ok   video is gone after closing 
+ok   new day starts at zero 
+ok   day 3: the one who missed is down, the others are up 
+ok   result: Jia Kai gets RM11.66 back 
+ok   nobody did day 3: nothing moved for it 
+ok   only 2 payments, both from 阿强 阿强 小明 RM1.67;阿强 你 RM1.66
+ok   private one: outsider cannot look in 
+ok   tells to keep the screen on 
+ok   GPS distance 0.44
+ok   riding is not counted, and it says so 
+ok   run screen: nothing on top of each other 
+ok   a tap does not stop the run 
+ok   run saved, today done 1.1
+ok   impossible speed refused 
+ok   run from another app waits for a friend 
+ok   confirmed: counts for 小明 
+ok   run result: 阿强 loses all, split in two RM5,RM5
+ok   terms say the count comes from the phone 
+ok   same name: asked for another 
+ok   renamed and in, with one tap 
+ok   18:30: offers tomorrow instead of start 
+ok   moved to tomorrow: friend has to agree again 
+ok   starts, first day is tomorrow 
+ok   sent the next morning: told it did not count, not sent again, today stays 0 true 0
+ok   removed: cannot come back 
+ok   party games still work for guests 
+ok   wrong password says so 
+ok   same account on another phone sees the same result 
+ok   try page works without login or database 
+ERRORS []
+ALL OK

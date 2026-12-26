@@ -1,0 +1,12 @@
+ok   newbie_mid_01_half_375 
+ok   关掉再开：还记得朋友的房间 
+ok   newbie_mid_02_half_reopen_375 
+ok   重来一次照样进到那间房 
+INFO 按手机的返回以后在 about:blank 
+INFO 再往前 朋友在等你  登入好就直接进房间 XGAW。  用 Google 登入 用 email 登入  不用记密码。登入一次就好，下次打开就在。 私隐说明
+ok   newbie_mid_03_offline_open_375 
+ok   newbie_mid_04_email_kb_667 
+FAIL 横的键盘开着看得到「下一步」 #auNx
+ok   newbie_mid_05_email_offline_375 
+FAIL 没有程式错误 b: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+FAILED 2
