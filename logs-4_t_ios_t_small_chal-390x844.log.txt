@@ -1,0 +1,71 @@
+env 244 剩 0
+ios: WebKit 27.2
+fine sp_empty web 
+fine sp_empty app 
+fine sp_empty land 
+fine sp_pick web 
+fine sp_pick app 
+LOOK sp_pick land end BUTTON「游泳」 160,249,98,77 lim 319
+fine sp_swim web 
+fine sp_swim app 
+fine sp_swim land 
+fine sp_swim 键盘 web 
+fine sp_swim 键盘 land 
+fine sp_note 键盘 web 
+fine sp_note 键盘 land 
+fine sp_sure web 
+fine sp_sure app 
+LOOK sp_sure land end #spY「准的，存」 160,276,257,52 lim 319
+fine sp_many web 
+fine sp_many app 
+fine sp_many land 
+fine ch_empty web 
+fine ch_empty app 
+LOOK ch_empty land first #chNew2「开一个挑战」 169,331,594,52 off
+LOOK ch_form web first #chMk「开好，叫朋友来」 18,934,354,52 off
+LOOK ch_form app first #chMk「开好，叫朋友来」 18,981,354,52 off
+LOOK ch_form land first #chMk「开好，叫朋友来」 153,804,626,52 off
+LOOK ch_own web first #chMk「开好，叫朋友来」 18,861,354,52 off
+LOOK ch_own app first #chMk「开好，叫朋友来」 18,908,354,52 off
+LOOK ch_own land first #chMk「开好，叫朋友来」 153,516,626,52 off
+fine ch_own 键盘 web 
+fine ch_own 键盘 land 
+LOOK ch_amount 键盘 web #chI_amount 看不到 515到567 剩 354 | #chI_amount 看不到 515到567 剩 354
+LOOK ch_amount 键盘 land #chI_amount 看不到 288到340 剩 143 | #chI_amount 看不到 288到340 剩 143
+fine ch_ready web 
+fine ch_ready app 
+fine ch_ready land 
+fine ch_terms web 
+fine ch_terms app 
+LOOK ch_terms land first #chYes「我同意，放 RM200」 158,556,528,52 off
+LOOK ch_day1 web cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_day1 app cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+fine ch_day1 land 
+fine ch_self web 
+fine ch_self app 
+fine ch_self land 
+fine ch_self 键盘 web 
+fine ch_self 键盘 land 
+fine ch_how web 
+fine ch_how app 
+fine ch_how land 
+fine ch_cam web 
+fine ch_cam app 
+fine ch_cam land 
+fine ch_runhow web 
+fine ch_runhow app 
+fine ch_runhow land 
+fine ch_run web 
+fine ch_run app 
+LOOK ch_run land notch ch-gps「GPS 好」 732,16,96,36 | end #chEnd「按住：跑完，存起来」 212,274,420,52 lim 319
+LOOK ch_mid web cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_mid app cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+fine ch_mid land 
+fine ch_hall web 
+LOOK ch_hall land end gl「和朋友一起做挑战点进去看」 479,248,314,76 lim 319
+LOOK ch_end web first gl-btn「发结果到 WhatsAp」 16,3531,358,52 off | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_end app first gl-btn「发结果到 WhatsAp」 16,3578,358,52 off | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_end land first gl-btn「发结果到 WhatsAp」 158,2745,528,52 off | cut SPAN「WWWWWWWWWWWW」
+用了 79 秒
+ok   没有程式错误 
+ALL OK

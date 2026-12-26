@@ -1,0 +1,53 @@
+env 244 剩 0
+ios: WebKit 27.2
+LOOK room1 web cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,430,215 by B「牛冬菇」
+LOOK room1 app cut SMALL「第三关凑十，谁有「帮我自」
+LOOK room1 land notch SPAN「骰子定底注，四关比输赢」 22,76,182,36 | notch #emoBtn「😀」 868,6,44,44 | notch SMALL「底注」 32,145,116,18 | notch B「丢骰子」 32,163,116,21 | cut SMALL「第三关凑十，谁有「帮我自」 | notch EM「规则和设置」 26,184,387,30 | notch #start「开始」 22,230,395,56 | notch P「还差 1 个人。叫朋友，」 22,295,395,20 | covered 4/5 #rmCov「换游戏」 6,0,411,142 by B「牛冬菇」
+LOOK guest web cut B「Alexandria陈小」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,430,215 by B「牛冬菇」
+LOOK guest land notch SPAN「骰子定底注，四关比输赢」 22,76,182,36 | notch #emoBtn「😀」 868,6,44,44 | cut B「Alexandria陈小」 | notch SMALL「底注」 32,145,116,18 | notch B「丢骰子」 32,163,116,21 | cut SMALL「第三关凑十，谁有「帮我自」 | notch EM「看规则」 26,184,387,30 | notch #rmRdy「准备好了」 22,230,395,56 | notch P「等房主 Alexandr」 22,295,395,20 | covered 4/5 #rmCov「换游戏」 6,0,411,142 by B「牛冬菇」
+LOOK room6 web cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,430,215 by B「牛冬菇」
+LOOK room6 app cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut SMALL「第三关凑十，谁有「帮我自」
+LOOK room6 land notch SPAN「骰子定底注，四关比输赢」 22,76,182,36 | notch #emoBtn「😀」 868,6,44,44 | cut B「WWWWWWWWWWWW」 | notch B「阿花」 803,137,101,20 | notch SMALL「准备好了」 828,157,52,18 | notch x「×」 866,56,44,44 | cut B「Muhammad Ali」 | notch B「加电脑」 803,265,101,20 | notch SMALL「底注」 32,145,116,18 | notch B「丢骰子」 32,163,116,21 | cut SMALL「第三关凑十，谁有「帮我自」 | notch EM「规则和设置」 26,184,387,30
+LOOK room12 web cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,430,215 by B「牛冬菇」
+LOOK room12 app cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」
+LOOK room12 land notch SPAN「骰子定底注，四关比输赢」 22,76,182,36 | notch #emoBtn「😀」 868,6,44,44 | cut B「WWWWWWWWWWWW」 | notch B「阿花」 801,143,105,18 | notch SMALL「准备好了」 830,161,48,16 | notch x「×」 870,56,40,40 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | notch B「最后一个很长的名字啊啊」 801,279,105,18 | notch SMALL「准备好了」 830,297,48,16 | notch x「×」 870,192,40,40 | cut B「MMMMMMMMMMMM」
+LOOK guest12 web cut B「Alexandria陈小」 | cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,430,215 by B「牛冬菇」
+LOOK guest12 land notch SPAN「骰子定底注，四关比输赢」 22,76,182,36 | notch #emoBtn「😀」 868,6,44,44 | cut B「WWWWWWWWWWWW」 | notch B「阿花」 801,143,105,18 | notch SMALL「准备好了」 830,161,48,16 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | notch B「最后一个很长的名字啊啊」 801,279,105,18 | notch SMALL「准备好了」 830,297,48,16 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | notch B「Christopher1」 801,415,105,18
+fine invite2 web 
+fine invite2 app 
+fine invite2 land 
+fine pick web 
+fine pick app 
+LOOK pick land notch #cupOpen「🏆 对决」 836,8,74,44 | notch nw「新」 31,183,28,22 | notch kick「旗舰 · 烧脑合作」 35,287,862,18 | notch B「密室逃脱」 35,305,862,33 | notch sb「5 间上锁的房间，线索分」 35,338,862,20 | notch EM「1–6 人」 35,358,862,18 | notch B「手忙脚乱」 35,484,189,22 | notch EM「2–12 人」 35,506,189,18 | notch B「调色盘」 709,484,189,22 | notch EM「2–12 人」 709,506,189,18 | notch nw「新」 31,553,28,22 | notch B「密码锁」 35,632,189,22
+fine set_hook web 
+fine set_hook app 
+fine set_hook land 
+fine set_hide web 
+fine set_hide app 
+fine set_hide land 
+fine set_kart web 
+fine set_kart app 
+fine set_kart land 
+fine set_ndg web 
+fine set_ndg app 
+fine set_ndg land 
+fine menu web 
+fine menu app 
+fine menu land 
+mic undefinedfalse
+LOOK mic web cut ib「✕」 | cut av「🦊」 | cut B「WWWWWWWWWWWW」 | cut pill「🔊 听着」 | cut av「🤖」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK mic app cut ib「✕」 | cut av「🦊」 | cut B「WWWWWWWWWWWW」 | cut pill「🔊 听着」 | cut av「🤖」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK mic land cut ib「✕」 | cut av「🦊」 | cut pill「🔊 听着」 | cut av「🤖」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK ready_tug web cut nm「WWWWWWWWWWWW」
+LOOK ready_tug app cut nm「WWWWWWWWWWWW」
+LOOK ready_tug land cut nm「Alexandria陈小」 | cut nm「WWWWWWWWWWWW」
+LOOK ready_tug_g web cut nm「WWWWWWWWWWWW」
+LOOK ready_tug_g land cut nm「Alexandria陈小」 | cut nm「WWWWWWWWWWWW」
+LOOK ready_hook web cut nm「WWWWWWWWWWWW」
+LOOK ready_hook app cut nm「WWWWWWWWWWWW」
+LOOK ready_hook land cut nm「Alexandria陈小」 | cut nm「WWWWWWWWWWWW」
+LOOK ready_hook_g web cut nm「WWWWWWWWWWWW」
+LOOK ready_hook_g land cut nm「Alexandria陈小」 | cut nm「WWWWWWWWWWWW」
+用了 82 秒
+ok   没有程式错误 
+ALL OK

@@ -1,0 +1,14 @@
+env 244 剩 0
+ios: WebKit 27.2
+LOOK g_hook web small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hook app small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hook land notch I「房间」 19,13,20,14 | notch #emoBtn「😀」 846,2,36,36 | notch #menuBtn2「☰」 888,2,36,36 | small 98x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide web small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide app small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide land notch I「房间」 19,13,20,14 | notch #emoBtn「😀」 846,2,36,36 | notch #menuBtn2「☰」 888,2,36,36 | small 98x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_kart web small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK g_kart app small 72x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK g_kart land notch I「房间」 19,13,20,14 | notch #emoBtn「😀」 846,2,36,36 | notch #menuBtn2「☰」 888,2,36,36 | small 98x30 #menuBtn「房间EBMK」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 32x32 #katSet「⚙️」
+用了 43 秒
+ok   没有程式错误 
+ALL OK
