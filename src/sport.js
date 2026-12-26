@@ -29,15 +29,15 @@
     const by = spBy(L, o.k), P = SPR.days(L, today, o.n, o.k, by), mx = Math.max(...P.map(p => p.v)), at = P.find(p => p.d === o.d) || P[P.length - 1], n1 = v => v.toFixed(1), tot = P.reduce((a, p) => a + p.v, 0), me = P.reduce((a, p) => a + p.self, 0);
     const miss = L.filter(r => r.d >= P[0].d && (o.k === 'all' || r.k === o.k) && (by === 's' ? r.s : r.v) == null).length, note = miss ? `<p class="ch-mu">${miss} 笔没写${by === 's' ? '几分钟' : '多少'}，没有算在里面。</p>` : '';
     if (!mx) return `<p class="ch-mu sp-no">这 ${o.n} 天没有${o.k === 'all' ? (miss ? '写几分钟的' : '') : SPR.K[o.k].n}记录。</p>${o.k === 'all' && miss ? note : ''}`;
-    const W = 330, L0 = 14, R = 316, top = 16, bot = 132, X = i => L0 + (R - L0) * i / (o.n - 1), Y = v => bot - (bot - top) * v / mx, tk = o.n <= 7 ? P.map((p, i) => i) : [0, 7, 14, 21, 29], wk = d => '日一二三四五六'[new Date(d + 'T00:00:00Z').getUTCDay()];
+    const W = 330, L0 = 20, R = 310, top = 16, bot = 132, X = i => L0 + (R - L0) * i / (o.n - 1), Y = v => bot - (bot - top) * v / mx, tk = o.n <= 7 ? P.map((p, i) => i) : [0, 7, 14, 21, 29], wk = d => '日一二三四五六'[new Date(d + 'T00:00:00Z').getUTCDay()];
     return `<div class="sp-now"><b>${spFmt(o.k, by, at.v)}</b><span>${spDay(at.d, today)}${at.self ? (at.self === at.v ? '，自己填' : `，其中自己填 ${spFmt(o.k, by, at.self)}`) : ''}</span></div>
       <svg viewBox="0 0 ${W} 158" role="img" aria-label="${o.n} 天，${P.filter(p => p.v).map(p => spDay(p.d, today) + ' ' + spFmt(o.k, by, p.v)).join('，')}"><path d="M${L0} ${top}H${R}M${L0} ${(top + bot) / 2}H${R}M${L0} ${bot}H${R}" class="gr"/><path d="M${n1(X(P.indexOf(at)))} ${top - 6}V${bot}" class="cu"/>
         <path class="sp-ar" d="M${L0} ${bot}L${P.map((p, i) => n1(X(i)) + ' ' + n1(Y(p.v))).join('L')}L${R} ${bot}Z"/><path class="sp-ln" d="M${P.map((p, i) => n1(X(i)) + ' ' + n1(Y(p.v))).join('L')}"/>
         ${P.map((p, i) => (p.v || p === at ? `<circle class="sp-pt ${p.self ? 'me' : ''}" cx="${n1(X(i))}" cy="${n1(Y(p.v))}" r="${p === at ? 6.5 : o.n > 7 ? 3.5 : 5}"/>` : '')).join('')}
-        ${tk.map(i => `<text x="${n1(X(i))}" y="152" text-anchor="${i ? (i === o.n - 1 ? 'end' : 'middle') : 'start'}" class="${P[i] === at ? 'on' : ''}">${P[i].d === today ? '今天' : o.n <= 7 ? '周' + wk(P[i].d) : `${+P[i].d.slice(5, 7)}/${+P[i].d.slice(8)}`}</text>`).join('')}</svg>
+        ${tk.map(i => `<text x="${n1(X(i))}" y="152" text-anchor="middle" class="${P[i] === at ? 'on' : ''}">${P[i].d === today ? '今天' : o.n <= 7 ? '周' + wk(P[i].d) : `${+P[i].d.slice(5, 7)}/${+P[i].d.slice(8)}`}</text>`).join('')}</svg>
       <div class="ch-lgh"><b>${o.n} 天一共 ${spFmt(o.k, by, tot)}</b>${me ? `<span><i class="sp-o"></i>${me === tot ? '全部自己填' : '有自己填的'}</span>` : ''}</div>${note}`;
   }
-  const spCvTap = (box, n, today, ok) => { box.onclick = e => { const s = e.target.closest('svg'); if (!s) return; const r = s.getBoundingClientRect(), i = Math.round(((e.clientX - r.left) / r.width * 330 - 14) / 302 * (n - 1)); sfx.tap(); ok(SPR.add(today, Math.max(0, Math.min(n - 1, i)) - n + 1)); }; };
+  const spCvTap = (box, n, today, ok) => { box.onclick = e => { const s = e.target.closest('svg'); if (!s) return; const r = s.getBoundingClientRect(), i = Math.round(((e.clientX - r.left) / r.width * 330 - 20) / 290 * (n - 1)); sfx.tap(); ok(SPR.add(today, Math.max(0, Math.min(n - 1, i)) - n + 1)); }; };
 
   // ── 记录页 ──
   async function spHome() {
