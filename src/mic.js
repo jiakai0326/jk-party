@@ -146,7 +146,7 @@
   }
   function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
     if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
-    for (const pid of Object.keys(mic.out)) if (p2pLeft(pid) || (!online.has(pid) && mic.st[pid] !== 'ok')) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
+    for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
     const outs = Object.keys(mic.out);
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
@@ -445,7 +445,7 @@
     const now = Date.now(), hid = document.hidden; MV.n++; window.__micTicks = (window.__micTicks || 0) + 1;
     if (mic.on && MV.an) {
       const lv = micAnLevel(MV.an); if (!MV.seen0) micDeadCheck(); if (lv > 0.012) MV.talk[me.id] = now;
-      const q = lv < (MV.lvq ? 0.01 : 0.02) ? 0 : Math.max(0.1, Math.round(Math.min(1, lv * 5) * 10) / 10); // 房间里的杂音不算：以前没人讲话也在 0 和 1 格之间一直跳，静静的大厅一秒重画三十几次（2026-12-26 量过）。要够大声才亮，变很小声才灭
+      const q = now - (MV.talk[me.id] || 0) >= 1500 ? 0 : Math.max(0.1, Math.round(Math.min(1, lv * 5) * 10) / 10); // 跟「讲话灯」同一条线（0.012）才亮，静下来 1.5 秒才灭。以前房间的杂音让它在 0 和 1 格之间一直跳，静静的大厅一秒重画三十几次（2026-12-26 量过）
       if (q !== MV.lvq && !hid) { MV.lvq = q; const b = document.getElementById('micBtn'); if (b) b.style.setProperty('--lv', q); }
     }
     if (now - MV.lvAt >= 300) { MV.lvAt = now; for (const pid in mic.inc) if (micInLevel(pid) > 0.015) MV.talk[pid] = now; } // 一秒 2–3 次就够：问一次音量，主线程要停下来等声音那条线回答（8 个人的时候以前一秒问 50 次）。看时钟，不数次数：卡的时候才不会漏掉
