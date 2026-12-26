@@ -8,7 +8,7 @@ const { boot, sleep, done, browser, raw, url } = require('./lib_live');
   const seen = (p, s) => p.evaluate(s => { const L = [...document.querySelectorAll('.ch *, .sh-body *')].filter(e => e.textContent.includes(s) && ![...e.children].some(c => c.textContent.includes(s))); return L.some(e => { const r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t) || t.contains(e)); }); }, s);
   const until = async (f, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await sleep(150)) if (await f()) return true; return false; };
 
-  const a = await pg(); await a.goto(base); await login(a, 'a@test.local', '阿一'); await a.waitForSelector('[data-nav=chal]'); await a.click('[data-nav=chal]'); await a.waitForSelector('#chNew'); await a.click('#chNew'); await a.waitForSelector('#chMk'); await a.click('#chMk'); await a.waitForSelector('.ch-wa');
+  const a = await pg(); await a.goto(base); await login(a, 'a@test.local', '阿一'); await a.waitForSelector('[data-nav=chal]'); await a.click('[data-nav=chal]'); await a.waitForSelector('[data-sps=ch], #chNew'); if (!(await a.$('#chNew'))) await a.click('[data-sps=ch]'); /* 运动开了以后，先到「记录」，挑战在旁边那一页 */ await a.waitForSelector('#chNew'); await a.click('#chNew'); await a.waitForSelector('#chMk'); await a.click('#chMk'); await a.waitForSelector('.ch-wa');
   const cd = await a.evaluate(() => /chal=([A-Z2-9]{8})/.exec(decodeURIComponent(document.querySelector('.ch-wa').href))[1]); say('只有自己：没有说大家都同意', !/大家都同意了，按开始/.test(await txt(a)));
 
   // ① 同意了
