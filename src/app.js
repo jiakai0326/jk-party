@@ -394,7 +394,7 @@
     netOut({ b });
   }
   // ───── 直连（WebRTC）：手机跟手机直接讲，不用绕去服务器，快很多；连不到的人才走服务器 ─────
-  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, room: '', ok: false }, netSeen = Object.create(null);
+  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, ret: {}, room: '', ok: false }, netSeen = Object.create(null);
   const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0)); // 9s → 18s → 36s → 72s → 最多 2 分钟
   let netSeq = Math.floor(Math.random() * 1e9);
   const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
@@ -414,7 +414,7 @@
     const cut = (pid, c, o) => { if (c && p2p.conns[pid] === c) { delete p2p.conns[pid]; try { c.close(); } catch {} } if (o && mic.out[pid] === o) { delete mic.out[pid]; delete mic.st[pid]; try { o.close(); } catch {} } };
     for (const pid of new Set([...Object.keys(p2p.conns), ...Object.keys(mic.out), ...Object.keys(p2p.gone)])) {
       const c = p2p.conns[pid], o = mic.out[pid], g = p2p.gone[pid], pg = (MV.pres[pid] || {}).pg;
-      if (online.has(pid)) { if (c && pg) c._pg = pg; if (g) { delete p2p.gone[pid]; if (g.keep && pg !== g.pg) cut(pid, g.c, g.o); } continue; }
+      if (online.has(pid)) { if (c && pg) c._pg = pg; if (g) { delete p2p.gone[pid]; if (g.keep && pg !== g.pg) cut(pid, g.c, g.o); if (!g.keep || pg !== g.pg) p2p.ret[pid] = 3; } continue; }
       const good = !!(c && c.open && c._pg && !(Date.now() - (c._bad || 0) < 40000) && (!o || mic.st[pid] === 'ok'));
       if (!g) p2p.gone[pid] = { at: Date.now(), c, o, pg: c && c._pg, keep: good }; else if (g.keep && (!good || Date.now() - g.at > 12000)) g.keep = false;
       if (!p2pKept(pid)) cut(pid, c, o);
@@ -425,10 +425,14 @@
   const p2pDown = c => !!(c && c.peerConnection && c.peerConnection.iceConnectionState === 'disconnected');
   function p2pBack(pid) { // 看到他回来了：断着的线记下时间。他还切在别的 App（au 2）不算，等他真的回来才开始数
     const hid = (MV.pres[pid] || {}).au === 2; let n = 0;
-    for (const c of [p2p.conns[pid], mic.out[pid]]) if (hid) { if (c) c._bk = 0; } else if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; }
+    for (const [c, b] of [[p2p.conns[pid], 1], [mic.out[pid], 2]]) if (hid) { if (c) c._bk = 0; } else if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; if (b === 1 || c._dAt) p2p.ret[pid] |= b; }
     if (n) setTimeout(p2pDial, 4100);
   }
   const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
+  // 他一回来就重打的那一通，可能刚好碰到他在换介绍人那条线，丢了，没有人接：以前要再等 11 到 14 秒（声音）、18 到 22 秒（资料线）。
+  // 现在 4 秒还没有人接就马上再打一次。他回来一次，声音和资料各只多打这一次（p2p.ret：1 资料 2 声音，用掉就没有），原本下一轮的时间不变，所以不会一直打
+  const p2pOnce = (nc, pid, b) => { if (p2p.ret[pid] & b) { p2p.ret[pid] &= ~b; nc._re = Date.now(); setTimeout(p2pDial, 4100); } };
+  const p2pLost = nc => !!(nc && nc._re && Date.now() - nc._re > 4000 && (nc.peerConnection || {}).signalingState === 'have-local-offer'); // 已经有回答、正在接的不算
   // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。1.5 秒后还有人没有直连就换一条新的（要比 4 秒的重打早，不然刚打出去的会跟旧的那条一起丢掉），接好会自己重打（只换介绍人那条，通着的声音和资料线不受影响）
   function p2pMine() {
     p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
@@ -438,11 +442,10 @@
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     p2pSweep();
     for (const pid of p2pPeers()) {
-      const c = p2p.conns[pid]; if ((c && c.open && !p2pDead(c)) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
-      if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1;
-      p2p.dial[pid] = Date.now();
+      const c = p2p.conns[pid], ag = !!p2p.dial[pid] && p2pLost(p2p.pend[pid]); if ((c && c.open && !p2pDead(c)) || me.id > pid || (!ag && Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid]))) continue;
+      if (!ag) { if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1; p2p.dial[pid] = Date.now(); }
       const old = p2p.pend[pid]; if (old && !old.open) { try { old.close(); } catch {} } // 上一条没接通：挂掉再打
-      try { const nc = p2p.peer.connect(p2pId(pid), { reliable: true, serialization: 'json', metadata: { pid: me.id } }); if (nc) { p2p.pend[pid] = nc; p2pWire(nc, pid); } } catch {}
+      try { const nc = p2p.peer.connect(p2pId(pid), { reliable: true, serialization: 'json', metadata: { pid: me.id } }); if (nc) { p2p.pend[pid] = nc; p2pWire(nc, pid); if (!ag) p2pOnce(nc, pid, 1); } } catch {}
     }
     try { micSync(); } catch {} // 开着麦：新来的人也打给他
   }
@@ -470,7 +473,7 @@
     mk();
   }
   window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); p2pMine(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
-  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.room = ''; p2p.ok = false; }
+  function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.ret = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
     for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } else miss = true; }

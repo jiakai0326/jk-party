@@ -152,12 +152,13 @@
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
       const early = c && !c.open && mic.st[pid] !== 'ok' && dc && !c._dc && Date.now() - c._t > 1500; // 打的时候对方还没上线好（刚进房间），现在资料线通了：马上再打一次，只一次
       const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (p2pDead(c) || Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）先不重打：他回来线会自己通。看到他回来了 4 秒还是断的，才重打（p2pDead）
-      if (c && !early && !lost && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
-      if (c) { if (!early) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
+      const ag = !!c && !early && !lost && !!c._t && mic.st[pid] !== 'ok' && p2pLost(c); // 他回来了重打的那一通 4 秒没有人接：再打一次，只一次，下一轮的时间不变（app.js 的 p2pOnce）
+      if (c && !early && !lost && !ag && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
+      if (c) { if (!early && !ag) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
         const raw = (mic.tries[pid] || 0) >= 2 ? 1 : 0; // 打了两次都不行：可能这台手机不收「省着送」的写法，改成原本的样子打
         const call = p2p.peer.call(p2pId(pid), mic.stream, raw ? { metadata: { k: 'mic', pid: me.id, raw } } : { metadata: { k: 'mic', pid: me.id }, sdpTransform: micSdp }); if (!call) continue;
-        call._t = Date.now(); call._dc = dc; mic.out[pid] = call; micWatch(pid, call);
+        call._t = ag ? c._t : Date.now(); call._dc = dc; if (!ag) p2pOnce(call, pid, 2); mic.out[pid] = call; micWatch(pid, call);
         const gone = () => { if (mic.out[pid] === call) { delete mic.out[pid]; delete mic.st[pid]; } };
         call.on('close', gone); call.on('error', gone);
       } catch {}
