@@ -1200,14 +1200,19 @@
     for (let y = 0; y < h; y++) { const inY = y >= R2 && y < h - R2; for (let x = 0; x < w; x++) { const i = y * w + x, z = zb[i], safe = inY && x >= R2 && x < w - R2; let e = false; for (let k = z > -90 ? 8 : 0; k < 16; k++) { if (!safe) { const X = x + kx1[k], Y = y + ky1[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; } const zz = zb[i + ko[k]]; if (zz > -90 && (z < -90 || (kf[k] && zz - z > 0.075))) { e = true; break; } } px[i] = e ? ink : z > -90 ? src[i] : 0; } }
     const big = chxCv(w, h); big.getContext('2d').putImageData(id, 0, 0); const c = chxCv(w / SS, h / SS), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, w / SS, h / SS); return { c, x: -x0 * o.S, y: y1 * o.S };
   }
+  // 头像的画布：头 + 耳朵 / 帽子整个看得到，下面切到胸口，正方形
+  const chxImC = (d, S, mood) => {
+    const r = chxDraw(d, { lod: S > 128 ? -1 : 0, even: 1, yaw: -0.42, el: 0.06, anim: 'idle', k: 0.25, t: 0, mood, S: S * (d.s.pz || 1.22), box: (D, V, a, b, c, y1) => { const y0 = 0.36, h = Math.max(0.68, y1 - y0 + 0.03), cx = V.length ? (() => { let lo = 9, hi = -9; for (let i = 0; i < V.length / 3; i++) if (D.J[i * 4] === 2) { lo = Math.min(lo, V[i * 3]); hi = Math.max(hi, V[i * 3]); } return (lo + hi) / 2; })() : 0; return [cx - h / 2, cx + h / 2, y0, y0 + h]; } });
+    const c = chxCv(S), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(r.c, 0, 0, S, S); return c;
+  };
   // Worker 里面跑的那一件
-  const chxWkRun = m => { const d = m.d && chxKey[m.d]; if (m.k === 'simp') return [chxSimp(m.D, m.cut), []]; if (m.k === 'mesh') { const M = m.s ? chxScarfM(d, m.l) : chxMesh(d, m.l, 0); return [M, [M.P, M.N, M.U, M.C, M.J, M.W, M.X, M.I].map(a => a.buffer)]; } const r = chxDraw(d, m.o); let c = r.c; if (m.f) { c = chxCv(r.c.width, r.c.height); const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); } const b = c.transferToImageBitmap(); return [{ c: b, x: m.f ? b.width - r.x : r.x, y: r.y }, [b]]; };
+  const chxWkRun = m => { const d = m.d && chxKey[m.d]; if (m.k === 'img') return chxImC(d, m.S, m.mood).convertToBlob({ type: 'image/webp', quality: 0.92 }).then(b => [new FileReaderSync().readAsDataURL(b), []]); if (m.k === 'simp') return [chxSimp(m.D, m.cut), []]; if (m.k === 'mesh') { const M = m.s ? chxScarfM(d, m.l) : chxMesh(d, m.l, 0); return [M, [M.P, M.N, M.U, M.C, M.J, M.W, M.X, M.I].map(a => a.buffer)]; } const r = chxDraw(d, m.o); let c = r.c; if (m.f) { c = chxCv(r.c.width, r.c.height); const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(r.c, 0, 0); } const b = c.transferToImageBitmap(); return [{ c: b, x: m.f ? b.width - r.x : r.x, y: r.y }, [b]]; };
 
   // ═══ chx 只在页面 ═══ （上面到这里为止的程式，Worker 也会用到；下面只有页面用）
   // ───────── 在旁边慢慢做（Web Worker）─────────
   // 画小图、省三角形都很花时间。放到另一条线去做，游戏那一条就不会停一下。Worker 的程式 = 这一页里 chx.js 自己的文字（不用多载一份）。开不了 Worker 的手机：回到原来的线，一格做一点点
   let chxWk = null, chxWkBad = 0, chxWkN = 0, chxWkT = 0; const chxWkQ = new Map();
-  const chxWkIn = `;self.onmessage = e => { const m = e.data; let r = null, t = []; try { [r, t] = chxWkRun(m); if (m.k === 'mesh') for (const k in chxDat) if (chxDat[k] === r) delete chxDat[k]; } catch (x) { r = null; t = []; } self.postMessage([m.i, r], t); };`;
+  const chxWkIn = `;self.onmessage = e => { const m = e.data; let r = null, t = []; try { const z = chxWkRun(m); if (z.then) { z.then(q => self.postMessage([m.i, q[0]]), () => self.postMessage([m.i, null])); return; } [r, t] = z; if (m.k === 'mesh') for (const k in chxDat) if (chxDat[k] === r) delete chxDat[k]; } catch (x) { r = null; t = []; } self.postMessage([m.i, r], t); };`;
   const chxWkGet = () => {
     if (chxWk || chxWkBad) return chxWk; try {
       if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' || !OffscreenCanvas.prototype.transferToImageBitmap || window.__chxNoWorker) throw 0;
@@ -1222,12 +1227,16 @@
   const chxPrepped = {};
   function chxPrep(whos, team, lv) { if (!chxWkGet()) return false; for (const w of [].concat(whos)) { const d = w && w.id ? w : chxOf(w); if (chxKey[d.id] !== (d.base || d)) return false; for (const l of lv || [1, 2, 3, 0]) for (const s of team ? [0, 1] : [0]) { const k = d.id + 'm' + l + (s ? 's' : ''); if (chxDat[k] || chxPrepped[k]) continue; chxPrepped[k] = 1; chxWkAsk({ k: 'mesh', d: d.id, l, s }, M => { delete chxPrepped[k]; if (!chxDat[k]) { if (M) chxDat[k] = M; else chxJob(() => { if (chxDat[k]) return false; s ? chxScarfM(d, l) : chxMesh(d, l, 0); }); } }); } } return true; }
 
+  // 小图叫 Worker 画：同一张只叫一次，画好放进 chxSpr 再叫 ok()。回传 false = 这台没有 Worker
+  const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r && !chxSpr.has(key)) chxSprPut(key, r); for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
+  let chxNeed = null, chxBg = null; // chxNeed：chx2Soon 问「这一张有没有」；chxBg：chx2 的 o.wk，换动作时叫 Worker 画，画好之前先用上一张
+  const chxSprPut = (key, s) => { chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } };
   const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0, chxBudOn = 0;
   // 一格画面加满一次（跟着 requestAnimationFrame，不看时钟：慢的一格不可以自己加满好几次）；画面停了（切去别的 app）就 0.25 秒加一次
   const chxBudTick = () => { chxBudT = performance.now(); chxBud = 7; if (chxBudOn > 1) { chxBudOn = 1; requestAnimationFrame(chxBudTick); } else chxBudOn = 0; };
   const chxSprite = (key, last, make) => { // 有就拿；没有就画，一格最多花 7 毫秒，画不完先用上一张
     let s = chxSpr.get(key); const now = performance.now(); if (now - chxBudT > 250) { chxBudT = now; chxBud = 7; } if (!chxBudOn) requestAnimationFrame(chxBudTick); chxBudOn = 2;
-    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { const old = chxLast[last]; if (chxBud <= 0 && old) return old; s = make(); chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } const dt = performance.now() - now; chxBud -= dt; }
+    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } const old = chxLast[last]; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
     chxLast[last] = s; return s;
   };
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
@@ -1237,7 +1246,7 @@
     const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
     const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
     const mood = o.mood || A.m || 'ok', bl = o.nb ? 0 : A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
-    const tm = o.fit && !o.rot && ctx.getTransform(), s = chxSprite(K + an + fr + mood + bl + aim, K, () => chxDraw(d, { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev })), q = h / S;
+    const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; const s = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }), q = h / S; chxBg = null; if (!s) { chxNeed.d = d; return; }
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
     const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
@@ -1250,18 +1259,19 @@
     }
     if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore();
   }
+  // 跟 chx2 一样，可是没画过的叫 Worker 画，不会停一下。回传 true = 现在就画好了；false = 还没，画好会叫 ok()，那时再叫一次 chx2 就有
+  function chx2Soon(g, who, x, y, h, o, ok) { const n = (chxNeed = {}); try { chx2(g, who, x, y, h, o); } finally { chxNeed = null; } if (!n.o) return true; if (chxAskPic(n.key, n.d, n.o, ok)) return false; chxBudT = performance.now(); chxBud = 99; chx2(g, who, x, y, h, o); return true; }
   // 先把会用到的画好（倒数 3-2-1 的时候叫一次，进场就不会卡）：chx2Warm(['🦊', id2], 96, ['idle','run','jump'], {view:'side'})
   function chx2Warm(whos, h, anims, o = {}) { const c = chxCv(2), g = c.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1), jobs = []; for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)); for (let i = 0; i <= n - (A.loop ? 1 : 0); i++) jobs.push([w, a, (i + 0.01) * A.d / n]); } g.setTransform(dpr, 0, 0, dpr, 0, 0); return new Promise(ok => { const go = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 10) { const [w, a, t] = jobs.shift(); chxBudT = performance.now(); chxBud = 99; chx2(g, w, -999, 0, h, { ...o, anim: a, t }); } jobs.length ? setTimeout(go, 12) : ok(); }; go(); }); }
   const chxSolid2 = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + [1, 2, 3].map(i => c[i] + c[i]).join('') : '#ff4d4d');
   // 头像：头和肩膀，透明底。同步回传 data URL，画过的存着
   const chxIm = {};
-  function chxImg(who, px = 96, mood = 'ok') {
-    const d = chxOf(who); if (typeof who === 'string' && !chxKey[who] && !d.pre) { d.pre = 1; setTimeout(() => chxPrep(d, 0, [1, 2, 3]), 1500); } // 房间里有这个人：3D 的模型先在旁边做好，开始玩就不用等
-    const S = px <= 64 ? 64 : px <= 128 ? 128 : 256, k = (d.vk || d.id) + S + mood; if (chxIm[k]) return chxIm[k];
-    // 框：头 + 耳朵 / 帽子整个看得到，下面切到胸口，正方形
-    const r = chxDraw(d, { lod: S > 128 ? -1 : 0, even: 1, yaw: -0.42, el: 0.06, anim: 'idle', k: 0.25, t: 0, mood, S: S * (d.s.pz || 1.22), box: (D, V, a, b, c, y1) => { const y0 = 0.36, h = Math.max(0.68, y1 - y0 + 0.03), cx = V.length ? (() => { let lo = 9, hi = -9; for (let i = 0; i < V.length / 3; i++) if (D.J[i * 4] === 2) { lo = Math.min(lo, V[i * 3]); hi = Math.max(hi, V[i * 3]); } return (lo + hi) / 2; })() : 0; return [cx - h / 2, cx + h / 2, y0, y0 + h]; } });
-    const c = chxCv(S), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(r.c, 0, 0, S, S); return (chxIm[k] = c.toDataURL('image/webp', 0.92));
-  }
+  const chxImK = (who, d, px, mood) => { // 房间里有这个人：3D 的模型先在旁边做好，开始玩就不用等
+    if (typeof who === 'string' && !chxKey[who] && !d.pre) { d.pre = 1; setTimeout(() => chxPrep(d, 0, [1, 2, 3]), 1500); } const S = px <= 64 ? 64 : px <= 128 ? 128 : 256; return [(d.vk || d.id) + S + mood, S];
+  };
+  function chxImg(who, px = 96, mood = 'ok') { const d = chxOf(who), [k, S] = chxImK(who, d, px, mood); return chxIm[k] || (chxIm[k] = chxImC(d, S, mood).toDataURL('image/webp', 0.92)); }
+  // 不急的头像：没画过的叫 Worker 画，好了叫 ok(data URL)
+  function chxImgSoon(who, px, mood, ok) { const d = chxOf(who), [k, S] = chxImK(who, d, px, mood), now = () => ok(chxIm[k] || (chxIm[k] = chxImC(d, S, mood).toDataURL('image/webp', 0.92))); if (chxIm[k] || chxKey[d.vk] !== d || !chxWkAsk({ k: 'img', d: d.vk, S, mood }, u => { if (u) chxIm[k] = chxIm[k] || u; now(); })) now(); }
 
   // ───────── 头像：avatar() 只加一个 class，图放在样式表里（画面重画多少次都不用再读图）─────────
   const chxCss = {}, chxCssQ = []; let chxCssT = 0, chxCssEl = null;

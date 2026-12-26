@@ -20,13 +20,14 @@
 
   // ── 站着的人：平常是一张画好的图（不重画）；每几秒只有一个人动一下，一秒 10 张。看不见就停 ──
   const shFigs = new Map(); let shJobs = [], shJobT = 0, shActT = 0, shPaints = 0; // shPaints：画了几次（测试看这个数字）
-  function shPaint(f, an, t) {
+  function shPaint(f, an, t, ok) { // ok：没画过就叫 Worker 画，好了叫 ok()，现在先回传 false
     const cv = f.cv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr), g = cv.getContext('2d');
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    chxBudT = performance.now(); chxBud = 99; chx2(g, f.who, w / 2, h - 7, h * 0.74, { anim: an, t, view: 'front' }); shPaints++; return true;
+    const o = { anim: an, t, view: 'front' }; if (ok) { if (!chx2Soon(g, f.who, w / 2, h - 7, h * 0.74, o, ok)) return false; } else { chxBudT = performance.now(); chxBud = 99; chx2(g, f.who, w / 2, h - 7, h * 0.74, o); } shPaints++; return true;
   }
-  const shRest = f => shPaint(f, f.me ? 'cheer' : 'idle', f.me ? 0.58 : 0.8);
-  function shJobGo() { shJobT = 0; const f = shJobs.shift(); if (f && f.cv.isConnected) { try { shRest(f); f.cv.classList.add('in'); } catch (e) { console.warn('shell fig', e); } } if (shJobs.length) shJobT = setTimeout(shJobGo, 16); }
+  const shRest = (f, ok) => shPaint(f, f.me ? 'cheer' : 'idle', f.me ? 0.58 : 0.8, ok);
+  const shIn = f => { if (f.cv.isConnected) { shRest(f); f.cv.classList.add('in'); } };
+  function shJobGo() { shJobT = 0; const f = shJobs.shift(); if (f && f.cv.isConnected) { try { if (shRest(f, () => shIn(f))) f.cv.classList.add('in'); } catch (e) { console.warn('shell fig', e); } } if (shJobs.length) shJobT = setTimeout(shJobGo, 16); }
   function shFig(key, cv, who, mine) { const f = { cv, who, me: !!mine }; shFigs.set(key, f); shJobs = shJobs.filter(j => j.cv !== cv); if (mine) shJobs.unshift(f); else shJobs.push(f); if (!shJobT) shJobT = setTimeout(shJobGo, 0); shAct(); return f; }
   const shBusy = () => document.hidden || !!ov.firstChild || !!document.querySelector('.chx-pk,#newsLay');
   function shAct() { // 排下一次「有人动一下」
@@ -35,8 +36,10 @@
       shActT = 0; if (!shAlive()) return;
       const L = [...shFigs.values()].filter(f => { if (!f.cv.isConnected || !f.cv.width) return false; const r = f.cv.getBoundingClientRect(); return r.bottom > 40 && r.top < innerHeight - 60; });
       if (shBusy() || !L.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return shAct();
-      const f = L[Math.floor(Math.random() * L.length)], an = f.me ? 'cheer' : 'wave', N = f.me ? 7 : 11, seq = shSeq; let i = 0;
-      const st = () => { shActT = 0; if (seq !== shSeq || !f.cv.isConnected || document.hidden) return shAct(); if (i++ < N) { shPaint(f, an, ((f.me ? 0.58 : 0) + i / 10) % (f.me ? 0.72 : 1.1)); shActT = setTimeout(st, 100); } else { shRest(f); shAct(); } }; st();
+      const f = L[Math.floor(Math.random() * L.length)], an = f.me ? 'cheer' : 'wave', N = f.me ? 7 : 11, seq = shSeq, at = i => ((f.me ? 0.58 : 0) + i / 10) % (f.me ? 0.72 : 1.1); let i = 0;
+      const st = () => { shActT = 0; if (seq !== shSeq || !f.cv.isConnected || document.hidden) return shAct(); if (i++ < N) { shPaint(f, an, at(i)); shActT = setTimeout(st, 100); } else { shRest(f); shAct(); } };
+      if (chxWkBad) return st(); let left = 1; const one = () => { if (!--left) { if (shActT) return; st(); } }; const u = chxCv(2), g = u.getContext('2d'), k = Math.min(2, window.devicePixelRatio || 1), h = f.cv.clientHeight; g.setTransform(k, 0, 0, k, 0, 0); // 这几张先叫 Worker 画好才开始动，滑的时候不会顿
+      for (let j = 1; j <= N && !chxWkBad; j++) { left++; if (chx2Soon(g, f.who, -999, 0, h * 0.74, { anim: an, t: at(j), view: 'front' }, one)) left--; } one();
     }, 4200);
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(shActT); shActT = 0; } else if (shAlive()) shAct(); });

@@ -56,11 +56,11 @@
     const y = keep ? chScr().scrollTop : 0; uiGlass(true);
     if (chIn === 'box') chBox.innerHTML = `<div class="ch in">${html}</div>`;
     else { if (code) leaveRoom(true); ui.page = 'chal'; app.className = ''; invalidate(); ov.innerHTML = ''; app.innerHTML = `<div class="ch">${html}</div>`; if (q !== undefined) history.replaceState(null, '', location.pathname + (q ? '?chal=' + q : '')); }
-    chScr().scrollTop = y; $$('.ch-me').forEach(chFig); return chSeq;
+    chScr().scrollTop = y; $$('.ch-me').forEach(e => chFig(e)); return chSeq;
   }
-  function chFig(cv) { // 自己的人物：画一次就好，不会一直动（省电）
+  function chFig(cv, ok) { // 自己的人物：画一次就好，不会一直动（省电）。没画过的叫 Worker 画，按进来不会停一下；画好再淡进来
     const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1); if (!w || !h) return; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    try { chx2(g, chxVar(me.ch, me.cv), w / 2, h - 10, h * (cv.dataset.an === 'cheer' ? 0.7 : 0.76), { anim: cv.dataset.an || 'wave', t: cv.dataset.an === 'cheer' ? 0.32 : 0.2, view: 'front', even: 1 }); } catch (e) { console.warn('chal figure', e); }
+    const late = ok === 1; try { (late ? chx2 : chx2Soon)(g, chxVar(me.ch, me.cv), w / 2, h - 10, h * (cv.dataset.an === 'cheer' ? 0.7 : 0.76), { anim: cv.dataset.an || 'wave', t: cv.dataset.an === 'cheer' ? 0.32 : 0.2, view: 'front', even: 1 }, () => { if (cv.isConnected) chFig(cv, 1); }); } catch (e) { console.warn('chal figure', e); } if (late && cv.animate) cv.animate([{ opacity: 0 }, { opacity: 1 }], 160);
   }
   const chTap = (id, fn) => { const e = $('#' + id); if (e) e.onclick = () => { sfx.tap(); fn(e); }; };
   const chWait = (t, top) => chShow(`${chTop('挑战', '', top)}<div class="ch-load"><i></i><p>${t || '载入中…'}</p></div>`);
