@@ -196,8 +196,8 @@
   function cmHud(ctx, G, el, W, H) { // 字：几个人、杀了几个、冷却、倒数（2D、3D 都用）
     const dead = G.dead || {}, meIn = cmAlive(G, me.id), mp = cm.pos[me.id], follow = meIn && mp, alive = G.ids.filter(id => !dead[id] && cm.pos[id]);
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4;
-    ctx.fillText(`还剩 ${alive.length} 人`, 10, 10); if (meIn) ctx.fillText(`🔪 ${G.kills[me.id] || 0}`, 10, 30);
-    if (follow && cmInBush(mp)) { ctx.fillStyle = '#9be89b'; ctx.fillText('🌿 你在草丛里', 10, 50); }
+    ctx.fillText(`还剩 ${alive.length} 人`, 10 + nzAt(0), 10); if (meIn) ctx.fillText(`🔪 ${G.kills[me.id] || 0}`, 10 + nzAt(0), 30);
+    if (follow && cmInBush(mp)) { ctx.fillStyle = '#9be89b'; ctx.fillText('🌿 你在草丛里', 10 + nzAt(0), 50); }
     if (meIn && Date.now() < cm.cd) { const q = (cm.cd - Date.now()) / CM.CD; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - 60, 12, 120, 10); ctx.fillStyle = '#ff5e57'; ctx.fillRect(W / 2 - 60, 12, 120 * q, 10); }
     if (!meIn && G.ph === 'play') {
       const t = dead[me.id] ? `💀 你被 ${pname(G.killer[me.id])} 杀了 · 现在看全场` : '👀 你在旁边看全场';

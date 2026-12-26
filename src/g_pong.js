@@ -332,10 +332,10 @@ self.onmessage = async e => {
       if (pq.vdk !== dk) { pq.vdk = dk; const d = pq.vdot.style; if (!dk) d.display = 'none'; else { d.display = 'block'; d.left = pq.hand.rx * 100 + '%'; d.top = pq.hand.y * 100 + '%'; d.background = pq.arm ? '#f6c344' : '#2ecc71'; } }
     }
     const hs = { ok: '✋ 认到手了：球来就挥', look: '✋ 把手举到镜头前面', load: '⏳ 在载入认手（第一次比较久）…', cam: '📷 等镜头…', nocam: '👆 没有镜头：手指往前一甩', nohand: '👆 认不了手：手指往前一甩', off: '👆 手指往前一甩（📷 开镜头可以用手挥）' }[pq.hand.st] || '';
-    if (inG && G.ph === 'play') { ctx.font = '800 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; say(hs, W - 10, 12, '#fff', 3); }
+    if (inG && G.ph === 'play') { ctx.font = '800 13px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; say(hs, W - 10 - nzAt(1), 12, '#fff', 3); }
     // 上一下挥拍的力度条 + 方向
     if (inG && pq.lastSw && now - pq.lastSw.at < 1500) {
-      const L = pq.lastSw, bw = 90, bx = 12, by = H - 26; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(bx, by, bw, 10);
+      const L = pq.lastSw, bw = 90, bx = 12 + nzAt(0), by = H - 26; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(bx, by, bw, 10);
       ctx.fillStyle = L.p > 0.72 ? '#ff7675' : L.p < 0.3 ? '#74b9ff' : '#55efc4'; ctx.fillRect(bx, by, bw * Math.max(0.06, L.p), 10);
       ctx.font = '800 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; say('力度 ' + Math.round(L.p * 100) + (L.d < -0.3 ? '  ⬅ 往左' : L.d > 0.3 ? '  往右 ➡' : '  ⬆ 中间'), bx, by - 3, '#fff', 3);
     }

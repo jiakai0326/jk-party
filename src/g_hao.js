@@ -227,12 +227,12 @@
     ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4; ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
     if (hm.zoom && alive) { const r = Math.min(W, H) * 0.46; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.92)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(W / 2 + r, H / 2); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2, true); ctx.fill('evenodd'); ctx.restore(); }
     const left = Math.max(0, Math.ceil(G.dur - Math.max(0, el)));
-    ctx.textAlign = 'left'; ctx.font = '800 15px sans-serif'; ctx.fillText(`⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 10, 10);
-    if (inG) ctx.fillText(`🔪 ${G.kills[me.id] || 0}  💀 ${G.deaths[me.id] || 0}`, 10, 30);
-    if (alive) { const fx1 = [], sec = t => Math.ceil(t / 1000); if (hm.zoomTo > now) fx1.push('🔭' + sec(hm.zoomTo - now)); if (hmMasked(G, me.id)) fx1.push('🎭' + sec(G.mask[me.id] - Date.now())); if (hm.shoeTo > now) fx1.push('👟' + sec(hm.shoeTo - now)); if (fx1.length) { ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(fx1.join('  '), 10, 50); ctx.fillStyle = '#fff'; } }
+    ctx.textAlign = 'left'; ctx.font = '800 15px sans-serif'; ctx.fillText(`⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 10 + nzAt(0), 10);
+    if (inG) ctx.fillText(`🔪 ${G.kills[me.id] || 0}  💀 ${G.deaths[me.id] || 0}`, 10 + nzAt(0), 30);
+    if (alive) { const fx1 = [], sec = t => Math.ceil(t / 1000); if (hm.zoomTo > now) fx1.push('🔭' + sec(hm.zoomTo - now)); if (hmMasked(G, me.id)) fx1.push('🎭' + sec(G.mask[me.id] - Date.now())); if (hm.shoeTo > now) fx1.push('👟' + sec(hm.shoeTo - now)); if (fx1.length) { ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(fx1.join('  '), 10 + nzAt(0), 50); ctx.fillStyle = '#fff'; } }
     if (hm.got && now - hm.got.at < 900) { const k = (now - hm.got.at) / 900; ctx.save(); ctx.globalAlpha = 1 - k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(60 + 50 * k)}px sans-serif`; ctx.fillText(hm.got.e, W / 2, H / 2 - 40 - 60 * k); ctx.restore(); }
     ctx.textAlign = 'right'; ctx.font = '700 12px sans-serif';
-    hmRank(G).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6c344' : '#fff'; ctx.fillText(`${i + 1}. ${pname(id)} ${G.kills[id] || 0}`, W - 10, 10 + i * 16); });
+    hmRank(G).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6c344' : '#fff'; ctx.fillText(`${i + 1}. ${pname(id)} ${G.kills[id] || 0}`, W - 10 - nzAt(1), 10 + i * 16); });
     ctx.fillStyle = '#fff';
     if (inG) { ctx.textAlign = 'center'; ctx.font = '900 13px sans-serif'; ctx.fillText('你的号码  ? ? ? ?', W / 2, 10); }
     if (alive) {
