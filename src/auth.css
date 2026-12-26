@@ -16,6 +16,7 @@
 .au-bk{position:absolute;left:16px;top:-46px;width:44px;height:44px;border:0;border-radius:50%;background:var(--g-hi);box-shadow:0 4px 14px var(--g-sh);display:grid;place-items:center}.au-bk svg{width:24px;height:24px;fill:none;stroke:var(--g-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .au-sg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:18px;background:var(--g-card);box-shadow:inset 0 0 0 1px var(--g-edge)}.au-sg button{flex:1;min-height:44px;border:0;border-radius:14px;background:none;color:var(--g-mu);font:700 16px/1.2 var(--fb)}.au-sg [aria-selected=true]{background:var(--g-hi);color:var(--g-ink);box-shadow:0 2px 8px var(--g-sh)}
 .au-pw{position:relative}.au-pw input{padding-right:64px}.au-pw button{position:absolute;right:5px;top:5px;width:52px;height:44px;border:0;background:none;color:var(--g-pr);font:800 15px/1 var(--fb)}
+.kb .au .au-gg,.kb .au .au-or,.kb .au #auOut,.kb .au .au-tip{display:none} /* 写 email 时键盘出来：Google 那颗先收起来，键盘收了再出来 */
 .kb .au-hero,.kb .au.sm .au-hero{height:50px}@media (orientation:portrait){.kb .au-hero canvas{display:none}} /* 键盘出来：上面只留返回那一条，「下一步」才不会被盖住 */
 body:has(.au):not(:has(#auSkp)) #newsBar{display:none} /* 登入到一半不要叫他更新（会丢掉写好的）；登入坏了才给，新版可能修好了 */
 @media (orientation:portrait) and (max-height:620px){.au-hero{height:170px}.au.sm .au-hero{height:130px}}

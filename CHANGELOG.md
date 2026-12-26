@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.70.0 — 2026-12-26 09:31
+- 可以用 Google 按一下就登入
+- Previous README: `docs/archive/README_2026-12-26_0931.md`
+
 ## v0.69.0 — 2026-12-26 09:09
 - 第一次来的朋友更顺：打开马上有画面，登入不会卡住
 - Previous README: `docs/archive/README_2026-12-26_0909.md`

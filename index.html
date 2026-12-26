@@ -1858,6 +1858,7 @@ body.glass[data-night] .sh-top :is(h1,small){text-shadow:0 0 4px #0a0f2c,0 2px 1
 .au-bk{position:absolute;left:16px;top:-46px;width:44px;height:44px;border:0;border-radius:50%;background:var(--g-hi);box-shadow:0 4px 14px var(--g-sh);display:grid;place-items:center}.au-bk svg{width:24px;height:24px;fill:none;stroke:var(--g-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .au-sg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:18px;background:var(--g-card);box-shadow:inset 0 0 0 1px var(--g-edge)}.au-sg button{flex:1;min-height:44px;border:0;border-radius:14px;background:none;color:var(--g-mu);font:700 16px/1.2 var(--fb)}.au-sg [aria-selected=true]{background:var(--g-hi);color:var(--g-ink);box-shadow:0 2px 8px var(--g-sh)}
 .au-pw{position:relative}.au-pw input{padding-right:64px}.au-pw button{position:absolute;right:5px;top:5px;width:52px;height:44px;border:0;background:none;color:var(--g-pr);font:800 15px/1 var(--fb)}
+.kb .au .au-gg,.kb .au .au-or,.kb .au #auOut,.kb .au .au-tip{display:none} /* 写 email 时键盘出来：Google 那颗先收起来，键盘收了再出来 */
 .kb .au-hero,.kb .au.sm .au-hero{height:50px}@media (orientation:portrait){.kb .au-hero canvas{display:none}} /* 键盘出来：上面只留返回那一条，「下一步」才不会被盖住 */
 body:has(.au):not(:has(#auSkp)) #newsBar{display:none} /* 登入到一半不要叫他更新（会丢掉写好的）；登入坏了才给，新版可能修好了 */
 @media (orientation:portrait) and (max-height:620px){.au-hero{height:170px}.au.sm .au-hero{height:130px}}
@@ -31017,6 +31018,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.70.0', d: '2026-12-26', t: ['👤 可以用 Google 按一下就登入，不用记密码', '✉️ 以前用 email 登入的，照旧可以用'] },
     { v: '0.69.0', d: '2026-12-26', t: ['⚡ 网络慢的时候，一打开马上看到「打开中」，不会白白一片', '🚪 房间已经关了会直接带你去大厅，不会卡住', '⌨️ 登入写字的时候，按键不会被键盘盖住', '🎮 一个人进来也有东西玩：大厅有「先自己玩一局」'] },
     { v: '0.68.0', d: '2026-12-25', t: ['📊 「我」变成你的数据页：赢几成、第几名、最厉害和最常玩的游戏、勾勾乐评分、挑战连续几天', '👥 点朋友看他的成绩卡，他不在线也看得到', '🏠 大厅多了「朋友今天」：谁玩了什么、谁做完挑战', '🎮 新朋友会看到「下一步玩什么」'] },
     { v: '0.67.0', d: '2026-12-25', t: ['⭐ 超级管理回来了：哪个游戏给大家看打勾，还可以打 0 到 10 分', '👤 登入更顺：同一个 email 就是同一个账号，换手机成绩都在', '🔁 去看信箱或页面被关掉，回来会接着去原本的房间'] },
@@ -31053,7 +31055,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.69.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.70.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
@@ -31304,7 +31306,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   const AUTH_ON = {
     on: true,      // 登入开着：一打开没登入就叫登入（2026-12-25 对全部人开）。出事就改 false，马上变回以前（写名字就玩）
     must: true,    // 要登入才能进房间（Jia Kai 2026-12-25：「不要给他们这样方便，不然没有 data」）。登入真的坏掉（服务器回错误、没反应）才出现「先直接玩」，看 auBad
-    google: false, // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
+    google: true,  // 「用 Google 登入」当主角，email 收在下面。Supabase 和 Google 都设定好才改 true（docs/social_setup.md 第 1 步）
     mail: false,   // 寄得到信给外面的人（自己的 SMTP + 信的模板有 {{ .Token }}，第 2 步）。开了 = 写 email 收 6 个数字就登入，密码收在后面。没开的话忘记密码只能找 Jia Kai
   };
   if (window.__authOn) Object.assign(AUTH_ON, window.__authOn); // 测试用
@@ -31409,7 +31411,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
       ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
       ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
       <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
-      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'}</p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
     if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
     auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
     const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
