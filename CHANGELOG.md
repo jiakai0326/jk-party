@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.95.0 — 2026-12-27 05:41
+- 换网络停得更短，勾勾乐大家的时间一样
+- Previous README: `docs/archive/README_2026-12-27_0541.md`
+
 ## v0.94.0 — 2026-12-27 05:30
 - 登入更稳：服务器忙、手机时间不准都不会被登出
 - Previous README: `docs/archive/README_2026-12-27_0530.md`

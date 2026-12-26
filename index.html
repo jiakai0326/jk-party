@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4067148' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4068848' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3269,7 +3269,9 @@ if (!me.ch || typeof me.ch !== 'string') { me.ch = CHARS[Math.floor(Math.random(
 store.set('pg.pid', me.id);
 let acct = store.get('pg.acct', null);
 if (acct) { me.id = acct.id; me.name = acct.name; }
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
+const rtFix = c => { const j = c && c.joinPush; if (j && j.timeoutTimer) { clearTimeout(j.timeoutTimer); j.timeoutTimer = undefined; } };
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
 const OFF = window.__jkOff || '';
 const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
 const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap'];
@@ -3566,7 +3568,7 @@ if (role === 'host') syncPlayers(); else render();
 .subscribe(status => {
 if (!here()) return;
 if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
-else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
+else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { rtFix(chan); p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
 });
 poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
 p2pStart();
@@ -3702,18 +3704,22 @@ p2pWatch(); netIn(d);
 }
 const p2pWatch = () => { if (!ckT) { ckAt = Date.now(); ckT = setTimeout(p2pCheck, 200); } };
 function p2pCheck() {
-ckT = 0; const now = Date.now(), late = now - ckAt > 600, tx = now - (p2p.txAt || 0) < 600, bad = []; let on = 0; ckAt = now;
+ckT = 0; const now = Date.now(), late = now - ckAt > 600, tx = now - (p2p.txAt || 0) < 600, bad = [], me1 = p2pMe(); let on = 0; ckAt = now;
 if (!chan || document.hidden || !S || S.phase !== 'play') return; if (ckG !== S.gid) { ckG = S.gid; ckG0 = now; } const load = now - ckG0 < 3000;
 for (const id of p2pPeers()) {
 const c = p2p.conns[id]; if (!c || !c.open || !c._pp) continue;
 if (late || load || awHid[id] || (MV.pres[id] || {}).au === 2 || p2pDown(c)) { if (!late) c._sd = c._rn = 0; c._pi = c._sq = 0; c._rx = now; if (tx || late) on = 1; continue; }
-if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && c._nn < 3 && now - c._nt > 1100) bad.push(id); }
+if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && (me1 ? c._nn < 9 && now - c._nt > 450 : c._nn < 3 && now - c._nt > 1100)) bad.push(id); }
 else if (c._pi) { on = 1; if (now - c._pi > Math.max(P2P_W, (c._rt || 0) * 2 + 300)) { c._sq = now; c._nn = 0; bad.push(id); } }
 else if (tx || c._rn >= 5) { on = 1; if (now - c._rx > P2P_Q) p2pAsk(c); }
 }
 if (bad.length) p2pTell(bad); if (on) { ckT = setTimeout(p2pCheck, 200); }
 }
-function p2pTell(ids) { for (const id of ids) { const c = p2p.conns[id]; c._nt = Date.now(); c._nn = (c._nn || 0) + 1; } try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, r: [], z: ids } }); } catch {} }
+const p2pMe = () => { let n = 0; for (const id of p2pPeers()) { const c = p2p.conns[id]; if (!c || !c.open || !c._pp || awHid[id] || (MV.pres[id] || {}).au === 2) continue; if (!c._sq && !c._sd && !p2pDown(c)) return false; n++; } return n > 0; };
+function p2pTell(ids) {
+for (const id of ids) { const c = p2p.conns[id]; c._nt = Date.now(); c._nn = (c._nn || 0) + 1; } const to = chan; let r; try { r = chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, r: [], z: ids } }); } catch {}
+if (p2pMe()) Promise.resolve(r).then(ok => { if (ok !== 'ok' || chan !== to || !p2pMe()) return; let n = 0; for (const id of ids) { const c = p2p.conns[id]; if (c && c._sq && !c._sd && !p2pDown(c)) { c._sd = Date.now(); n = 1; } } if (n) for (const [q, b] of netHold(netKey())) netSlow({ q, b }); }, () => {});
+}
 function p2pTold(id, ack) {
 const c = p2p.conns[id], now = Date.now(); if (!c || !c.open || !c._pp || p2pDown(c) || document.hidden || (ack ? !c._sq || c._sd : now - (c._st || 0) < 900)) return;
 if (!c._sd) { p2pAsk(c); p2pWatch(); } c._sd = now; if (!ack) { c._st = now; netSlowZ.add(id); }
@@ -18184,8 +18190,9 @@ if (s < 0.25 && !b.pull && !b.eat && !(b.stun > 0) && vx * vx + vy * vy > 400 &&
 function gouDirect(m) {
 for (const id in p2p.conns) { const c = p2p.conns[id]; if (c && c.open && online.has(id)) { try { c.send({ f: me.id, q: ++netSeq, b: [m] }); } catch {} } }
 }
+function gouClock(k) { const G = gouG(); if (!G || G.ph !== 'play' || gou.fresh || gou.round !== (G.round || 1) || !(k < GOU.R_TIME)) return; const r = G.round || 1, d = k - gouEl(G); if (d > 0.25) gouAdj = { s: G.seed, r, v: (gouAdj.s === G.seed && gouAdj.r === r ? gouAdj.v : 0) + d }; }
 function gouSend(id, b, aim, now) {
-b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
+b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
 b.sb = now; bcast(m); if (!p2pAll()) gouDirect(m);
 }
 function gouNet(p, m) {
@@ -18881,6 +18888,7 @@ view: st => st.g, stop: gouStop,
 onMsg(m) {
 if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
 if (m.t === 'gom' && m.r && m.r !== gou.round) return;
+if (m.t === 'gom' && m.k != null && m.id !== me.id) gouClock(m.k);
 if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
 if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
 if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
@@ -26177,7 +26185,7 @@ function mvrThink(h, p, b) {
 const ids = h.G.ids, real = !h.auto && ids.some(id => !h.p[id].ai && isOn(id)), free = ids.filter(id => (h.p[id].ai || h.auto) && h.cl[id].i < 0), smalls = h.it.filter((o, i) => !MVR_K[o.k].big && o.st < 4 && o.st !== 1 && !(i === h.ci && h.ct.m === 3)).length, heavy = h.it.some(o => MVR_K[o.k].big && o.st < 3); let best = null;
 h.it.forEach((o, i) => { const K = MVR_K[o.k]; if (o.st > 2 || o.st === 1 || (b.no[i] || 0) > h.t || (i === h.ci && h.ct.m === 3)) return; const d = Math.hypot(o.x - p.x, o.z - p.z) + Math.abs(o.y - p.y) * 4;
 if (K.big) { if (mvrLock(h, i)) return; const c = o.by.length, asg = ids.filter(id => id !== p.id && h.p[id].b && h.p[id].b.i === i && h.cl[id].i < 0).length; if (c + asg >= K.need) return; let s;
-if (c > 0) { const near = free.filter(id => id !== p.id && !(h.p[id].b && h.p[id].b.i === i) && Math.hypot(h.p[id].x - o.x, h.p[id].z - o.z) < d - 0.4).length; if (near >= K.need - c - asg) return; s = d - 40; }
+if (c > 0) { const near = free.filter(id => id !== p.id && !(h.p[id].b && h.p[id].b.i === i) && Math.hypot(h.p[id].x - o.x, h.p[id].z - o.z) + Math.abs(o.y - h.p[id].y) * 4 < d - 0.4).length; if (near >= K.need - c - asg) return; s = d - 40; }
 else if (asg) s = d - 20; else if (real) { if (smalls > 0) return; s = 20 + d; } else if (free.length >= K.need || ids.length < K.need) s = d + 1.5; else { if (smalls > 0) return; s = 14 + d; }
 if (!best || s < best.s) best = { s, i, big: 1 }; return; }
 if (ids.some(id => id !== p.id && h.p[id].b && h.p[id].b.i === i && h.cl[id].i < 0)) return; let s = d + (K.fr && heavy ? 3 : 0) + (K.k === 'carton' && h.ci >= 0 && h.it[h.ci].st !== 4 ? 3 : 0); if (i === h.ci) { const want = h.it.filter((q, j) => MVR_K[q.k].big && q.st < 3 && !mvrLock(h, j)).length; s += want ? 7 : -8; } if (!best || s < best.s) best = { s, i }; });
@@ -29602,6 +29610,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.95.0', d: '2026-12-27', t: ['Wi-Fi 换流量：别人停住的时间从约 5 秒变成 2 到 3 秒，断线后一定接得回来', '勾勾乐：每台手机的倒数和时间一样，不会有人慢一秒', '搬家总动员：有人在楼上等，电脑队友会上去帮忙抬'] },
 { v: '0.94.0', d: '2026-12-27', t: ['登入更稳：服务器忙一下、手机时间不准，不会再被登出', '按 Google 又取消，换 email 登入，照样去到朋友的房间或挑战', '登出前会先把没送出的运动送出去；朋友借手机开户口，不会拿到你的人物', '发起人取消挑战，会马上讲'] },
 { v: '0.93.0', d: '2026-12-27', t: ['两台手机之间的线断了：别人停住的时间从约 7 秒变成约 2 秒', '断网时破的最高纪录，有网会自己补上'] },
 { v: '0.92.0', d: '2026-12-27', t: ['换网络或断线几秒：打中、抢到、谁倒下不会不见，会自己接回来', '街头格斗：不会因为上一回合的讯息晚到，下一回合打不到人'] },
@@ -29663,7 +29672,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.94.0';
+const APP_V = '0.95.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
