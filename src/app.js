@@ -24,6 +24,8 @@
   // 房间的线断了，隔多久再接（线和频道各有一个钟，都用这个）。原本 1、2、5、10 秒：频道第一次看的时候线还没开好，要 3 秒才回到房间；网络晚一点点才好，要 8 秒。
   // 线还没通 = 头 4 秒看密一点（0.4 秒），之后 1 秒一次（线本来就一直是 1 秒拨一次；频道那个只是看一眼，不用网络）。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间
   let rtOff = 0; const RT_WAIT = () => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return 11000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
+  // supabase-js 2.49.4 的错：正在加入房间、还没有回，线又断了，旧的计时器留着，之后怎样加入都当作没有回，这台手机一直收不到服务器的讯息，要重开网页才好。线一断就把它清掉
+  const rtFix = c => { const j = c && c.joinPush; if (j && j.timeoutTimer) { clearTimeout(j.timeoutTimer); j.timeoutTimer = undefined; } };
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
@@ -353,7 +355,7 @@
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { rtFix(chan); p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
     p2pStart();
