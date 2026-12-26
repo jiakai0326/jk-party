@@ -86,7 +86,8 @@
     return [p ? dpSum(p, L.length) + dpTiles(p, 1) + dpTwo(me.id, me.name, 1) + dpLifeH() + dpBars(p.g) : dpNext() + dpTwo(me.id, me.name, 1),
       `${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: v.mine[k] })}</b></div>`).join('')}</div>` : ''}${L.length ? `${shH('朋友排行', '<button id="shAllS">全部</button>')}<div class="gl sh-rks">${L.slice(0, 5).map(row).join('')}${p && p.no > 5 ? row(p) : ''}</div>` : ''}`];
   }
-  function dpMeUp() { const a = $('#shStT'), b = $('#shStat'); if (!a || !b || !shAlive() || shT !== 'me') return; const [x, y] = dpMeH(); if (a._h !== x) { a.innerHTML = a._h = x; dpBind(a); } if (b._h !== y) { b.innerHTML = b._h = y; dpBind(b); } }
+  const dpMeUp = () => shCalm('dpMe', dpMeGo), dpTdUp = () => shCalm('dpTd', dpTdGo); // 手指按着就等放开才换（shell.js）
+  function dpMeGo() { const a = $('#shStT'), b = $('#shStat'); if (!a || !b || !shAlive() || shT !== 'me') return; const [x, y] = dpMeH(); if (a._h !== x) { a.innerHTML = a._h = x; dpBind(a); } if (b._h !== y) { b.innerHTML = b._h = y; dpBind(b); } }
   function dpBind(box) {
     shBindGames(box); box.querySelectorAll('[data-pu]').forEach(b => (b.onclick = () => { sfx.tap(); shPerson(b.dataset.pu); })); const a = box.querySelector('#shAllS'); if (a) a.onclick = () => { ui.sgame = ''; statsPage(); };
     box.querySelectorAll('[data-dpgo]').forEach(b => (b.onclick = () => { sfx.tap(); if (b.dataset.dpgo === 'hook') { ui.sgame = '@hook'; statsPage(); } else shGo('chal'); }));
@@ -95,14 +96,14 @@
 
   // 个人卡：点大厅的人、排行榜的人、朋友今天的人
   const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLife() && dpV().life, m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
-  function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(up); spCard(id); }
+  function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(() => shCalm('dpCard', up)); spCard(id); }
 
   // 大厅：朋友今天
   function dpTodayH() { const T = OFF ? { L: [] } : dpToday(); return T.L.length ? `${shH('朋友今天', T.n > 1 ? `<small>${T.n} 个人玩过</small>` : '')}<div class="gl sh-rks dp-td">${T.L.map(r => `<button class="sh-rk" ${r.id ? `data-pu="${esc(r.id)}"` : 'data-dpgo="chal"'}>${r.u && r.u.ch ? shAv({ id: r.id, ch: r.u.ch, cv: r.u.cv }) : dpFace(r.id, r.name)}<span><b>${esc(r.name || '朋友')}</b><small>${r.s}</small></span>${r.t ? `<em>${dpAgo(r.t)}</em>` : '<em class="ok">✓</em>'}</button>`).join('')}</div>` : ''; }
   function dpSolo() { // 新来的人、朋友今天也没有人玩：大厅不要空空的，给他几个自己一个人就能玩的
     if (OFF || !dpNew(dpV().at, 864e5) || dpV().who !== me.id || dpList().some(p => p.id === me.id)) return ''; const L = shFeat().filter(k => GAMES[k].min <= 1 && shKeys().includes(k)).slice(0, 3); return L.length ? `${shH('先自己玩一局', '<small>不用等朋友</small>')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div>` : '';
   }
-  function dpTdUp() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
+  function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
   function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
   setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
 

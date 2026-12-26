@@ -44,7 +44,7 @@
     sp.side = 'rec'; if (sp.D && sp.u === (chU || {}).id) spDraw(); else { sp.D = null; sp.k = 'all'; chWait('', 1); }
     const at = chSeq; await chFlushSay(); let r = await chApi('sp_home'); if (at !== chSeq) return; if (r.auth) return chNeed(spHome);
     if (r.err === '先写你的名字' && (await chNeedName())) { r = await chApi('sp_home'); if (at !== chSeq) return; }
-    if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) spDraw(!!$('#spGo'));
+    if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) shCalm('ch', () => { if (at === chSeq) spDraw(!!$('#spGo')); });
   }
   const spLock = (r, t) => r.old || (r.c && r.d < t); // 在挑战里做的、算进挑战而那天过了的：不能删
   const spRow = (r, t, mine) => `<div class="ch-p sp-r">${spIco(r.k)}<span class="nm"><b>${esc(spWhat(r))}</b><small>${spTag(r.src)}${[r.v != null && r.s && r.k !== 'plank' ? chMin(r.s) : '', mine && r.c ? '算进挑战' : '', r.t ? esc(r.t) : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</small></span>${mine ? (spLock(r, t) ? '' : `<button class="ch-ib" data-spd="${r.id}" aria-label="删掉 ${esc(spWhat(r))}">×</button>`) : ''}</div>`;
@@ -63,7 +63,7 @@
     $$('[data-spn]').forEach(b => (b.onclick = () => { sfx.tap(); sp.n = +b.dataset.spn; sp.d = ''; spDraw(1); })); $$('[data-spc]').forEach(b => (b.onclick = () => { sfx.tap(); const x = b.parentElement.scrollLeft; sp.k = b.dataset.spc; spDraw(1); const q = $('.sp-ks'); if (q) q.scrollLeft = x; }));
     $$('[data-spu]').forEach(b => (b.onclick = () => { sfx.tap(); spWho(b.dataset.spu, D.pals.find(p => p.pid === b.dataset.spu)); }));
     $$('[data-spd]').forEach(b => (b.onclick = () => { const r = L.find(x => x.id === b.dataset.spd); if (!r || !confirm(`删掉「${spWhat(r)}」？${r.c ? '挑战里的也会拿掉。' : ''}`)) return; chBusy(b, async () => { const q = await chApi('sp_del', { p_id: r.id }); if (q.err) { sfx.err(); return fx.toast(q.err, 4500); } fx.toast('删掉了'); sp.D.logs = L.filter(x => x !== r); if (at === chSeq) spDraw(1); }); }));
-    const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) { sp.D = r.data; return spDraw(1); } again(); }, window.__chPoll || 30000); }; again();
+    const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) return shCalm('ch', () => { if (my !== chSeq) return; if ($('.ch-full,.ch-sb')) return again(); sp.D = r.data; spDraw(1); }); again(); }, window.__chPoll || 30000); }; again();
   }
 
   // ── 记一次：选运动 → 用镜头 / GPS，或自己填 ──
