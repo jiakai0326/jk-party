@@ -9,8 +9,8 @@ let bad = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console
   await page.addInitScript(`window.__jkTest = 1; window.__chalOn = { chal: true, more: true, sport: false }; window.__body = ${pose.body.toString()}; window.__lm = ${pose.lm.toString()};`);
   const go = async heal => { // heal = 重开以后会不会好
     await page.goto('http://localhost:' + srv.port + '/?chal=try'); await page.waitForSelector('#chT1');
-    await ev(h => { window.__load = 0; window.__dead = false; window.__heal = h; window.__det = () => { const t = performance.now() / 1000, W = 216, H = 288; return [window.__lm(window.__body(window.__stop ? 172 : 123 + 49 * Math.cos(6.2832 * t / 2.4)), { W, H })]; };
-      window.__party.x('zpLoadVis = () => { window.__load++; if (window.__heal) window.__dead = false; return Promise.resolve({ detect: async () => window.__dead ? null : window.__det() }); }'); window.__stop = true; }, heal);
+    await ev(h => { window.__load = 0; window.__dead = false; window.__heal = h; window.__det = im => { const t = performance.now() / 1000, W = im.width, H = im.height; return [window.__lm(window.__body(window.__stop ? 172 : 123 + 49 * Math.cos(6.2832 * t / 2.4)), { W, H })]; };
+      window.__party.x('zpLoadVis = () => { window.__load++; if (window.__heal) window.__dead = false; return Promise.resolve({ detect: async im => window.__dead ? null : window.__det(im) }); }'); window.__stop = true; }, heal);
     await page.click('#chT1'); await page.click('#chCgo'); await page.waitForFunction(() => { const e = document.querySelector('.ch-tip'); return e && /可以了/.test(e.textContent); }, null, { timeout: 15000 }); await ev(() => { window.__stop = false; });
   }, cnt = () => ev(() => +document.querySelector('.ch-cnt').textContent), until = n => page.waitForFunction(n => +document.querySelector('.ch-cnt').textContent >= n, n, { timeout: 20000 }).then(() => 1, () => 0);
   await go(true); say('counts before', await until(2)); const a = await cnt(); await ev(() => { window.__dead = true; }); await sleep(2500); const b = await cnt(), ld = await ev(() => window.__load);
