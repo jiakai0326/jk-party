@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'room').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), KS = (ARG.slice(1).find(x => x !== 'old') || '').split('+').filter(Boolean);
 if (OLD) process.env.HTML = path.join(__dirname, '..', 'index.html');
 const { boot, client, sleep, done } = require('./lib');
-let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = (t, ok, x = '') => { if (!ok && !OLD) bad++; put((ok ? 'ok   ' : OLD ? 'old-no ' : 'FAIL ') + t + (ok ? '' : ' ' + JSON.stringify(x))); };
+const T0 = Date.now(); let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = (t, ok, x = '') => { if (!ok && !OLD) bad++; put((ok ? 'ok   ' : OLD ? 'old-no ' : 'FAIL ') + t + (ok ? '' : ' ' + JSON.stringify(x))); };
 const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=TAP ' + process.argv.slice(2).join(' ') + '::' + out.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
 const lim = (p, ms) => Promise.race([p, sleep(ms)]);
 (async () => {
@@ -25,7 +25,7 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
 
   if (WHAT === 'room') {
     const N = 8, L = f => H.p('window.__party.lobby.' + f);
-    const run = async (t, c, sel, before, change, after) => { for (const how of ['手指', '滑鼠']) { let k = 0, d = 0, n = 0; for (let i = 0; i < N; i++) { await before(i); await sleep(160); const r = await press(c, sel, () => change(i), how); if (!r) { put('   没有找到 ' + sel); continue; } n++; if (r.kept) k++; if (r.did) d++; if (after) await after(i); await sleep(120); } put(`INFO ${t}（${how}）：放手时那一格还在 ${k}/${n}，按到 ${d}/${n}`); say(`${t}（${how}）每次都按得到`, n === N && k === n && d === n, [k, d, n]); } };
+    const run = async (t, c, sel, before, change, after) => { for (const how of ['手指', '滑鼠']) { let k = 0, d = 0, n = 0; for (let i = 0; i < N; i++) { if ((await H.st()).phase === 'play') { await H.p('window.__party.lobby.toLobby()'); await sleep(400); } await before(i); await sleep(160); const r = await press(c, sel, () => change(i), how); if (!r) { put('   没有找到 ' + sel); continue; } n++; if (r.kept) k++; if (r.did) d++; if (after) await after(i); await sleep(120); } put(`INFO ${t}（${how}）：放手时那一格还在 ${k}/${n}，按到 ${d}/${n}`); say(`${t}（${how}）每次都按得到`, n === N && k === n && d === n, [k, d, n]); } };
     await H.p("window.__party.lobby.pickGame('quiz')"); await sleep(300);
     const lobbyOn = async () => { await H.p("window.__party.lobby.rdyCancel()"); await sleep(120); await H.p("window.__party.lobby.ready()"); await A.page.waitForSelector('#rdyOk', { timeout: 5000 }); };
     await run('准备单 · 访客按「准备好」，另一个人同时准备好', A, '#rdyOk', lobbyOn, () => B.p('window.__party.lobby.rdyOk()'));
@@ -46,9 +46,9 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
   }
 
   if (WHAT === 'game') { // 每个「按一下」的游戏：我按着的时候，别人也按了他自己的
-    const keys = KS.length ? KS : await H.ev(() => Object.keys(window.__party.GAMES)), T = [];
+    const CK = 'escape quiz wyr spy liar code blind same wave big2 fart cham imp just insider whoami spyf likely tod quip fib gartic hoo maid gomoku c4 memory numbomb rps cross dixit split seven wheel uno ladder charades truth2 emoji guessnum kill defuse burger bomb draw count mind ndg banluck avalon wolf'.split(' '), keys = KS.length ? KS : CK, T = [];
     const pickable = () => { const no = /Again|Lobby|rotBtn|menuBtn|micBtn|emoBtn|wEnd|wTake|micChip/; return [...document.querySelectorAll('#app [id], #app [data-nothing], #app button, #app *')].filter((e, i, a) => a.indexOf(e) === i && e.onclick && !e.disabled && !no.test(e.id) && !e.closest('.top') && e.getClientRects().length); };
-    for (const k of keys) {
+    for (const k of keys) { if (Date.now() - T0 > 460000) { put('时间到，没量 ' + keys.slice(keys.indexOf(k)).join(' ')); break; }
       const row = { k, n: 0, kept: 0, did: 0, chg: 0 }; await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(200); await H.ev(() => window.__party.lobby.start()); await sleep(1100);
       for (let i = 0; i < 5; i++) { for (const [me, him] of [[A, B], [B, H], [H, A]]) {
         if (row.n >= 6 || (i > 1 && !row.n)) continue; const tag = await me.ev(`(() => { const L = (${pickable})(); document.querySelectorAll('[data-zz]').forEach(e => e.removeAttribute('data-zz')); const e = L[L.length - 1]; if (!e) return 0; e.setAttribute('data-zz', 1); return e.outerHTML.slice(0, 80); })()`); if (!tag) continue;

@@ -9074,6 +9074,16 @@
   new MutationObserver(() => { const b = document.getElementById('nl-badge-frame'); if (b) b.remove(); }).observe(document.body, { childList: true });
   let typingWait = false;
   document.addEventListener('focusout', () => setTimeout(() => { if (typingWait) render(); }, 60));
+  // 👆 房间和游戏里：手指按着一个按钮，刚好别人动作，整块重画会把那一格换掉 = 白按（准备单、投票、选答案）。
+  // 同一题 / 同一段、那个按钮还在 → 等放开、按到了才画（shCalm，最多 1.5 秒）。换题、换人出牌、开始、结束 → 照旧马上画，不会把这一下算去下一题。
+  let rmEl = null, rmElK = '', rmF = 0;
+  const rmKeyOf = () => (S ? JSON.stringify([code, S.phase, S.game, S.gid, S.hostId, S.rdy && S.rdy.at, S.phase === 'play' ? Object.values(S.g || {}).filter(v => v === null || typeof v !== 'object') : 0]) : '');
+  function rmPress(e) { // 只管「按一下」的按钮（onclick）；摇杆、按着不放的那些不等
+    let t = e.target; while (t && t !== document && !t.onclick) t = t.parentElement;
+    if (!t || t === document || /^(CANVAS|INPUT|TEXTAREA)$/.test(t.tagName) || t.classList.contains('sheetbg') || !(app.contains(t) || ov.contains(t))) return false;
+    rmEl = t; rmElK = rmKeyOf(); return true;
+  }
+  const rmStill = h => { const e = rmEl, D = x => Object.keys(x.dataset); return [...htmlT(h).querySelectorAll(e.tagName)].some(x => x.id === e.id && !x.disabled === !e.disabled && (x.id || D(x).length ? D(x).every(k => x.dataset[k] === e.dataset[k]) : x.className === e.className && x.textContent === e.textContent)); };
   function render(force) {
     if (S) olSync(); // 🟢 谁在线：换房间 / 开始 / 结束都会到这里（online.js）
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
@@ -9121,6 +9131,11 @@
     if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
     const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
+    if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf() && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小
+      rmF = force === true || rmF === true ? true : rmF === 0 ? force || 'any' : rmF === force ? force : 'any';
+      const c = code; return shCalm('rm', () => { const f = rmF; rmF = 0; if (S && code === c) render(f === 'any' ? undefined : f); });
+    }
+    if (rmF === true) force = true; rmF = 0;
     // 正在打字：先不要重画（重画会把输入格换掉，手机键盘就收起来 / 出不来）。打完（离开输入格）再画
     const ae = document.activeElement, typingIn = (box, h) => ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.type !== 'range' && ae.id && box.contains(ae) && h.includes(`id="${ae.id}"`);
     if ((doMain && typingIn(app, html)) || (doOv && typingIn(ov, sheets))) { typingWait = true; return; }

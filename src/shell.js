@@ -52,7 +52,7 @@
   const shLateGo = () => { shHeld = false; clearTimeout(shHeldT); const L = [...shLate.values()]; shLate.clear(); for (const f of L) try { f(); } catch (e) { console.error(e); } };
   function shCalm(k, f) { if (shHeld) return void shLate.set(k, f); shLate.delete(k); f(); }
   { const on = (t, f) => window.addEventListener(t, f, { capture: true, passive: true }), wait = ms => { clearTimeout(shHeldT); shHeldT = setTimeout(shLateGo, ms); };
-    on('pointerdown', () => { if (code) return; shHeld = true; wait(1500); }); on('pointercancel', shLateGo);
+    on('pointerdown', e => { if (code && !rmPress(e)) return; shHeld = true; wait(1500); }); on('pointercancel', shLateGo);
     on('pointerup', () => { if (shHeld) wait(350); }); on('click', () => { if (!shHeld && !shLate.size) return; shHeld = false; wait(0); }); } // 放开以后 click 才来：按钮自己做完事，再换列表
 
   // ── 小零件 ──

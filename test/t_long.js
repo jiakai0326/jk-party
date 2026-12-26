@@ -4,7 +4,7 @@
 const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'play').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), D3 = !ARG.includes('mix'), NUM = +ARG.find(x => /^\d+$/.test(x)) || 0;
 if (OLD) process.env.HTML = path.join(__dirname, '..', 'index.html');
 const { boot, client, sleep, done } = require('./lib');
-let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = (t, ok, x = '') => { if (!ok && !OLD) bad++; put((ok ? 'ok   ' : OLD ? 'old-no ' : 'FAIL ') + t + (ok ? '' : ' ' + (typeof x === 'string' ? x : JSON.stringify(x)))); };
+const T0 = Date.now(); let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = (t, ok, x = '') => { if (!ok && !OLD) bad++; put((ok ? 'ok   ' : OLD ? 'old-no ' : 'FAIL ') + t + (ok ? '' : ' ' + (typeof x === 'string' ? x : JSON.stringify(x)))); };
 const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=LONG ' + process.argv.slice(2).join(' ') + '::' + out.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
 const init = `(() => {
   const L = window.__L = { iv: new Map(), raf: 0, rafN: {}, ac: [], gl: [], wk: 0, url: 0, http: {}, mut: 0, F: [] }; window.__wkQ = 'low';
@@ -21,9 +21,18 @@ const init = `(() => {
   const fe = window.fetch; window.fetch = function (u, o) { let k = String(u && u.url || u).replace(/https?:\\/\\/[^/]+/, '').split('?')[0]; try { const b = JSON.parse(o.body); k += ' ' + (b.fn || (b.table ? b.table + ' ' + (b.op || b.act || '') : '')); } catch {} L.http[k] = (L.http[k] || 0) + 1; return fe.apply(this, arguments); };
   document.addEventListener('DOMContentLoaded', () => new MutationObserver(m => { L.mut += m.length; }).observe(document.body, { childList: true, subtree: true }));
 })()`;
+let endHall = null;
+async function hallPage() { // 两个登入了的朋友都在大厅；量第一个
+  const { chromium } = require('playwright'), start = require('./srv'), srv = await start({ lat: 5, live: true, html: process.env.HTML || path.join(__dirname, '..', 'party.html') }), B = await chromium.launch({ args: ['--js-flags=--expose-gc'] }), au = srv.db.au, D = srv.chal.db, errs = []; D.more = D.sport = true; D.uniq = true;
+  const mk = name => { const u = au.mk('u' + (au.users.length + 1) + '@test.local', 'test-pass-1', {}), r = au.rpc('pp_start', { p_name: name, p_ch: ['🐼', '🐸'][au.users.length % 2], p_cv: 0, p_pid: null }, 'au-' + u.id); if (r.error) throw Error(r.error.message); D.users.push({ id: u.id, email: 'au ' + u.email }); D.people.set(u.id, name); D.face.set(u.id, { ch: au.people[u.id].ch, cv: 0 }); D.pid.set(u.id, au.people[u.id].pid); D.pids.set(au.people[u.id].pid, u.id); return u; };
+  const open = async (u, first) => { const p = au.people[u.id], st = { 'pg.auth': au.ses(u), 'pg.me': { id: u.id, email: u.email, name: p.name, pid: p.pid, ch: p.ch, cv: 0, old: 0 }, 'pg.ch': p.ch, 'pg.cv': 0, 'pg.auSeen': true, 'pg.auMine': u.id, 'pg.newsSeen': '99.0.0' }, page = await (await B.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true })).newPage();
+    await page.route(q => q.hostname !== 'localhost', r => (r.request().url().includes('unpkg.com') && r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.abort())); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(m.text()); });
+    await page.addInitScript(`window.__jkTest = 1; if (location.protocol !== 'about:' && !localStorage.getItem('__s')) { localStorage.setItem('__s', 1); const st = ${JSON.stringify(st)}; for (const k in st) localStorage.setItem(k, JSON.stringify(st[k])); }`); if (first) await page.addInitScript(init); await page.goto('http://localhost:' + srv.port + '/'); await page.waitForSelector('[data-nav=chal]', { timeout: 30000 }); return page; };
+  const a = mk('阿一'), b = mk('阿二'), page = await open(a, 1); await open(b); await sleep(4000); endHall = async () => { await B.close(); srv.close(); return errs; }; return { page, ev: (f, x) => page.evaluate(f, x) };
+}
 (async () => {
-  await boot({ lat: 5, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
-  const H = await client('房主', { init, perm: ['camera', 'microphone'] }); H.cdp = await H.page.context().newCDPSession(H.page); await H.cdp.send('Performance.enable'); H.p = s => H.ev(s => window.__party.x(s), s);
+  if (WHAT !== 'hall') await boot({ lat: 5, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
+  const H = WHAT === 'hall' ? await hallPage() : await client('房主', { init, perm: ['camera', 'microphone'] }); H.cdp = await H.page.context().newCDPSession(H.page); await H.cdp.send('Performance.enable'); H.p = s => H.ev(s => window.__party.x(s), s);
   let A = null; const met = async () => Object.fromEntries((await H.cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const evs = async () => { const r = {}; for (const w of ['window', 'document', 'document.body', 'window.visualViewport']) { const o = await H.cdp.send('Runtime.evaluate', { expression: w }), l = (await H.cdp.send('DOMDebugger.getEventListeners', { objectId: o.result.objectId })).listeners; for (const x of l) { const k = w.replace('window.', '') + ':' + x.type + '@' + x.lineNumber + ':' + x.columnNumber; r[k] = (r[k] || 0) + 1; } } return r; };
   const meas = async () => { for (let i = 0; i < 3; i++) { await H.cdp.send('HeapProfiler.collectGarbage'); await sleep(150); } const e = await evs(), m0 = await H.ev(() => { const L = window.__L; L.raf = 0; L.rafN = {}; L.F.length = 0; L.mut = 0; }); await sleep(1500);
@@ -31,7 +40,7 @@ const init = `(() => {
     const m = await met(); return { heap: +(m.JSHeapUsedSize / 1048576).toFixed(1), nodes: m.Nodes, lis: m.JSEventListeners, aud: m.AudioHandlers, docs: m.Documents, ev: Object.values(e).reduce((a, b) => a + b, 0), evL: e, ...o }; };
   const KEYS = ['heap', 'nodes', 'dom', 'lis', 'ev', 'iv', 'raf', 'ac', 'aud', 'gl', 'glHeld', 'wk', 'url', 'sty', 'S', 'ls', 'mut', 'f50', 'f95'], R = [], row = (t, r) => { R.push(r); put(t.padEnd(14) + KEYS.map(k => k + '=' + r[k]).join(' ')); };
   const diff = (a, b) => { const c = {}; for (const x of a.ivL) c[x] = (c[x] || 0) - 1; for (const x of b.ivL) c[x] = (c[x] || 0) + 1; const e = {}; for (const k of new Set([...Object.keys(a.evL), ...Object.keys(b.evL)])) { const d = (b.evL[k] || 0) - (a.evL[k] || 0); if (d) e[k] = d; } return { 计时器: Object.fromEntries(Object.entries(c).filter(x => x[1])), 监听: e, raf: b.rafN }; };
-  const fin = async () => { put('BAD ' + bad); put('ERRORS ' + JSON.stringify(await done([H]))); note(); process.exit(0); };
+  const fin = async () => { put('BAD ' + bad); put('ERRORS ' + JSON.stringify(endHall ? await endHall() : await done([H]))); note(); process.exit(0); };
 
   if (WHAT === 'play') {
     const G = D3 ? ['hook', 'kart', 'hide', 'rush', 'hao'] : ['tug', 'shoot', 'quiz', 'snake', 'crew', 'snipe', 'draw', 'blast', 'bomb', 'horde'], N = NUM || (D3 ? 25 : 30), every = 5, GF = {}, ends = [];
@@ -46,9 +55,9 @@ const init = `(() => {
       await H.ev(() => window.__party.lobby.toLobby()); await sleep(900);
     };
     for (const k of G) await play(k, -1); await sleep(1500); const zero = await meas(); row('热身后', zero);
-    for (let i = 0; i < N; i++) { await play(G[i % G.length], i);
+    for (let i = 0; i < N; i++) { if (Date.now() - T0 > 470000) { put('时间到，只玩了 ' + i + ' 局'); break; } await play(G[i % G.length], i);
       if (i % every === every - 1) { if (i % 10 === 9) { // 回首页再开一间
-          await H.p('home()'); await sleep(500); await H.page.click('#host'); await H.page.waitForSelector('.lobby', { timeout: 9000 }); await sleep(300); const c = (await H.st()).code; await A.ev(c => window.__party.x('joinRoom')(c), c); await sleep(900); await H.click('#bot', 300); }
+          await H.p('window.__party.lobby.exit()'); await sleep(700); await H.p('void createRoom()'); await H.page.waitForSelector('.lobby', { timeout: 9000 }); await sleep(300); const c = (await H.st()).code; await A.ev(c => window.__party.x('joinRoom')(c), c); await sleep(900); await H.click('#bot', 300); }
         await sleep(1200); row('第 ' + (i + 1) + ' 局后', await meas()); } }
     const last = R[R.length - 1]; put('多了什么：' + JSON.stringify(diff(zero, last))); put('有成绩卡：' + ends.length + ' 次 ' + [...new Set(ends)].join(' '));
     for (const k in GF) put(k + '：' + GF[k].map(x => `#${x.i + 1} js${x.js} ${x.f50}/${x.f95}ms tex${x.tex} buf${x.buf} prog${x.prog}`).join(' | '));
@@ -69,9 +78,16 @@ const init = `(() => {
     }
     await fin();
   }
-  if (WHAT === 'hall') { // 首页放着：时钟照走，每分钟记一次重画和问服务器
-    await H.p('home()'); await sleep(1500); const T = [], min = NUM || 5, z = await meas(); row('大厅 开始', z); // 真的时间，不调快：调快的时钟连动画也快，重画次数会假
-    for (let i = 0; i < min; i++) { await H.ev(() => { const L = window.__L; L.http = {}; L.mut = 0; L.raf = 0; L.F.length = 0; }); const a = await met(); await sleep(60000); const b = await met(), r = await H.ev(() => ({ http: window.__L.http, mut: window.__L.mut, raf: window.__L.raf, fr: window.__L.F.length })); T.push({ 分: i + 1, 改画面: r.mut, 问服务器: Object.values(r.http).reduce((x, y) => x + y, 0), rAF每秒: +(r.raf / 60).toFixed(1), 排版每秒: +((b.LayoutCount - a.LayoutCount) / 60).toFixed(1), 算样式每秒: +((b.RecalcStyleCount - a.RecalcStyleCount) / 60).toFixed(1), js每秒毫秒: +((b.ScriptDuration - a.ScriptDuration) * 1000 / 60).toFixed(1), 问什么: r.http }); put(JSON.stringify(T[T.length - 1])); }
+  if (WHAT === 'stay') { // 同一局放着打：显卡里的贴图、几何有没有一直往上（人物远近那几级会慢慢补齐，补齐就要停）
+    await H.click('#bot', 300); await H.click('#bot', 300); const Q = ['hook', 'kart', 'hide', 'rush'].filter(k => ARG.length < 2 || !ARG.some(x => ['hook', 'kart', 'hide', 'rush'].includes(x)) || ARG.includes(k));
+    for (const k of Q) { await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(4000); const L = [];
+      for (let i = 0; i <= 8; i++) { await H.cdp.send('HeapProfiler.collectGarbage'); const m = await met(); L.push({ s: 4 + i * 12, heap: +(m.JSHeapUsedSize / 1048576).toFixed(1), nodes: m.Nodes, ...(await H.ev(() => { const g = window.__L.gl.map(w => w.deref()).filter(g => g && !g.isContextLost()), S = window.__party.state(), f = window.__L.F.splice(0).sort((a, b) => a - b); return { ...(g[0] || {}).__n, f50: Math.round(f[f.length >> 1] || 0), ph: S.g && S.g.ph, r: S.g && S.g.round }; })) }); if (i < 8) { for (let j = 0; j < 4; j++) { await H.page.setViewportSize(i >= 4 && j % 2 ? { width: 760, height: 390 } : { width: 390, height: 760 }); await sleep(3000); } } }
+      put(k + '（头 5 次没转，后面一直转横直）\n   ' + L.map(x => JSON.stringify(x)).join('\n   ')); await H.page.setViewportSize({ width: 390, height: 760 }); await H.ev(() => window.__party.lobby.toLobby()); await sleep(900); }
+    await fin();
+  }
+  if (WHAT === 'hall') { // 首页放着：登入、挑战、谁在线全部照上线的开关开着；真的时间，不调快（调快连动画也快，重画次数会假）
+    const T = [], min = NUM || 8, z = await meas(); row('大厅 开始', z);
+    for (let i = 0; i < min; i++) { await H.ev(() => { const L = window.__L; L.http = {}; L.mut = 0; L.raf = 0; L.F.length = 0; }); const a = await met(); await sleep(60000); const b = await met(), r = await H.ev(() => ({ http: window.__L.http, mut: window.__L.mut, raf: window.__L.raf })); T.push({ 分: i + 1, 改画面: r.mut, 问服务器: Object.values(r.http).reduce((x, y) => x + y, 0), rAF每秒: +(r.raf / 60).toFixed(1), 排版每秒: +((b.LayoutCount - a.LayoutCount) / 60).toFixed(1), 算样式每秒: +((b.RecalcStyleCount - a.RecalcStyleCount) / 60).toFixed(1), js每秒毫秒: +((b.ScriptDuration - a.ScriptDuration) * 1000 / 60).toFixed(1), 问什么: r.http }); put(JSON.stringify(T[T.length - 1])); }
     const w = await meas(); row('大厅 ' + min + ' 分后', w); put('   多了 ' + JSON.stringify(diff(z, w))); say('放着：一分钟问服务器没有越来越多', T[T.length - 1].问服务器 <= T[0].问服务器 + 3, T.map(t => t.问服务器)); say('放着：计时器、监听没有变多', w.iv <= z.iv && w.ev <= z.ev, [z.iv, w.iv, z.ev, w.ev]);
     await fin();
   }
