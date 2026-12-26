@@ -467,3 +467,14 @@
 - **代价**：朋友开麦时，iPhone 要再点一下画面才听到（会出「点一下就听到」），以前可能不用。
 - **Do not:** 不要在没人用麦时开第二个 AudioContext；不要在菜单另外接 `#mFixSnd`（snd.js 自己接，会放两次）；网页看不出「在走可是没声」，不要写成检查得到。
 - **测试**：`test/t_sound_ios.js`（假手机，旧版 15 个红）、`test/t_sound.js`。
+
+## 🚪 打开更快：登入页先到（2026-12-26，`src/early.js`、`src/squeeze.js`、`build.py`）
+- `index.html` 还是一个文件，没有拆档案：没有「旧页面配新游戏档」、没有另外要下载的游戏档，离线照旧靠 `sw.js` 存的那一页。只是换了先后：登入页（压缩后约 22 KB）→ 联机工具 → 整份 CSS → 整个 app。
+- 先到的登入页 = `src/early.js` 里面塞进**整份 `src/auth.js`**，外面放假的 `sb`、`sfx`、`home`…。所以改 `auth.js` 不用改两边；但是 `auth.js` 用到新的外面的东西时，`early.js` 上面那排假的也要加，不然会退回「打开中」（控制台有 `early` 那行，`t_open:slow` 会红）。
+- `build.py` 的 `cut()` 从 `app.js`、`online.js` 剪几行（`store`、`esc`、`kbFit`…）。那几行改了开头，build 会停，照讯息改 `cut` 就好。
+- 先到的页不上网：登入、返回、Google 只记住按了什么（`E.id`），`app.js` 最后一段 `EL.main({ go, hold, fill })` 接过去再按一次。他正在写的时候 app 到了，要等他按按钮才换画面（iPhone 键盘会收起来），这段时间 `ui.page = 'auth'`，不可以拿掉，不然大厅会盖上来；`go` 之前要清成 `null`，不然 `auAsk` 不做事。
+- 登入页用的 CSS 是 `css_early()` 从整份 CSS 挑的，后面整份会再来一次，最后样子不变。看 class / id 有没有出现在 `auth.js` 的 `class="…"`、`id="…"`。
+- 整份 CSS 在 body 里面收，收完马上搬回 `head`（`tpl.html`）。程式自己加的样式（人物头像 `chxCls`）加在 head 最后，CSS 留在 body 就会盖掉它们，房间里的人物会不见（2026-12-26 `t_chx` 抓到）。
+- 注解和行首空格 build 时拿掉（压缩后省约 180 KB）。用 node 自带的解析器切，切完每个 token 对一次，不一样就停。`chx.js` 的 `// ═══ chx` 两行一定要留：它开 Worker 时靠这两行找自己的程式。没有 node 的机器不切，照样能用，只是大一点。
+- 下载断掉时浏览器不会讲（Chrome 和 Safari 的引擎都一样：一直停在 loading，没有 DOMContentLoaded），所以 `early.js` 看正在收的 `<script>` 有没有变长，15 秒没变 = 断。测试用 `window.__elT` 改短。
+- 测试：`t_open:slow`、`t_open:cut`、`t_open:off`；量新旧：`node test/perf_open.js 1`（1 = CPU 不放慢，`4` = 慢 4 倍，`1,webkit` = Safari 的引擎）。
