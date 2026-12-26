@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_sploop:3 461s lane 1 [1/1, 7.7 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 7.7 min
+::notice title=GREEN::PASS t_sploop:3 461s%0A7.7 min
+seconds: t_sploop:3 461

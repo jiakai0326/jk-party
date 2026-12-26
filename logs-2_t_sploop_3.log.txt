@@ -1,0 +1,10 @@
+LOOP bad 916 917 × 阿一 运动 77 分钟 今天，自己填 周一 周二 周三 周四 周五 周六 今天 7 天一共 117 分钟 全部自己填 2 笔没写几分钟，没有算在里面。 今天 跳绳 10 分钟 自己填 俯卧撑 30 下 自己填 5 分钟 早上做的 健身 15 分钟 自己填 健身 40 分钟 自己填 游泳 1.2 公里 自己填 ## pointerdown 2245 sp-tg self true | pointerup 2245 sp-tg self true | click 2245 sp-tg self true
+LOOP good 915 -1 
+LOOP good 915 -1 
+LOOP good 915 -1 
+LOOP good 916 -1 
+LOOP good 915 -1 
+LOOP good 914 -1 
+LOOP bad 915 916 × 阿一 运动 77 分钟 今天，自己填 周一 周二 周三 周四 周五 周六 今天 7 天一共 117 分钟 全部自己填 2 笔没写几分钟，没有算在里面。 今天 跳绳 10 分钟 自己填 健身 40 分钟 自己填 游泳 1.2 公里 自己填 健身 15 分钟 自己填 俯卧撑 30 下 自己填 5 分钟 早上做的 ## pointerdown 2247 sp-tg self true | pointerup 2247 sp-tg self true | click 2247 sp-tg self true
+LOOP good 915 -1 
+SUM good 7 bad 2
