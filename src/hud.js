@@ -18,6 +18,6 @@
     const h = e.querySelector('.sub,.hint') || e.querySelector('h3'); h ? h.after(pod) : e.prepend(pod); e.classList.add('he');
     const cs = [...pod.querySelectorAll('canvas')], r = Math.min(2, window.devicePixelRatio || 1); let n = 0;
     const draw = () => { if (n >= cs.length || !pod.isConnected) return; const c = cs[n], i = seat[n++], up = (i === 0 || flat) && !tie && !lost; c.width = c.height = 190 * r; const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0);
-      try { chxBudT = performance.now(); chxBud = 99; chx2(x, ids[i], 95, 184, up ? 136 : 150, { anim: up ? 'cheer' : 'idle', t: up ? 0.25 : 0.4, view: 'front', mood: lost ? 'hurt' : 'happy' }); } catch (err) { console.warn('hudEnd', err); } setTimeout(draw, 16); };
+      try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, up ? 136 : 150, { anim: up ? 'cheer' : 'idle', t: up ? 0.25 : 0.4, view: 'front', mood: lost ? 'hurt' : 'happy' }]; chx2Soon(...a, () => { if (c.isConnected) chx2(...a); }); } catch (err) { console.warn('hudEnd', err); } setTimeout(draw, 16); };
     setTimeout(draw, 30);
   }

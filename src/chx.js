@@ -1229,14 +1229,14 @@
 
   // 小图叫 Worker 画：同一张只叫一次，画好放进 chxSpr 再叫 ok()。回传 false = 这台没有 Worker
   const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r && !chxSpr.has(key)) chxSprPut(key, r); for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
-  let chxNeed = null, chxBg = null; // chxNeed：chx2Soon 问「这一张有没有」；chxBg：chx2 的 o.wk，换动作时叫 Worker 画，画好之前先用上一张
+  let chxNeed = null, chxBg = null, chxBg2 = 0; // chxNeed：chx2Soon 问「这一张有没有」；chxBg：chx2 的 o.wk，换动作时叫 Worker 画，画好之前先用上一张（一张都没有就当场画；wk: 2 = 先空着）
   const chxSprPut = (key, s) => { chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } };
   const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0, chxBudOn = 0;
   // 一格画面加满一次（跟着 requestAnimationFrame，不看时钟：慢的一格不可以自己加满好几次）；画面停了（切去别的 app）就 0.25 秒加一次
   const chxBudTick = () => { chxBudT = performance.now(); chxBud = 7; if (chxBudOn > 1) { chxBudOn = 1; requestAnimationFrame(chxBudTick); } else chxBudOn = 0; };
   const chxSprite = (key, last, make) => { // 有就拿；没有就画，一格最多花 7 毫秒，画不完先用上一张
     let s = chxSpr.get(key); const now = performance.now(); if (now - chxBudT > 250) { chxBudT = now; chxBud = 7; } if (!chxBudOn) requestAnimationFrame(chxBudTick); chxBudOn = 2;
-    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } const old = chxLast[last]; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
+    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } if (chxBg2 && !chxLast[last] && chxAskPic(key, chxBg, make(1))) return null; const old = chxLast[last]; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
     chxLast[last] = s; return s;
   };
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
@@ -1246,7 +1246,7 @@
     const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
     const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
     const mood = o.mood || A.m || 'ok', bl = o.nb ? 0 : A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
-    const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; const s = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }), q = h / S; chxBg = null; if (!s) { chxNeed.d = d; return; }
+    const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; chxBg2 = o.wk === 2; const s = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }), q = h / S; chxBg = null; chxBg2 = 0; if (!s) { if (chxNeed) chxNeed.d = d; return; }
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
     const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
@@ -1277,10 +1277,10 @@
   const chxCss = {}, chxCssQ = []; let chxCssT = 0, chxCssEl = null;
   const chxCssGo = () => {
     chxCssT = 0; const d = chxCssQ.shift(); if (!d) return;
-    try {
-      const u = chxImg(d.vk, 128); if (!chxCssEl) { chxCssEl = document.createElement('style'); chxCssEl.id = 'chxCss'; document.head.appendChild(chxCssEl); }
+    chxImgSoon(d.vk, 128, 'ok', u => { try {
+      if (!chxCssEl) { chxCssEl = document.createElement('style'); chxCssEl.id = 'chxCss'; document.head.appendChild(chxCssEl); }
       chxCssEl.appendChild(document.createTextNode(`.av.chr.cxp-${d.vk}.cxp-${d.vk}{font-size:0;text-shadow:none;background:url(${u}) center/100% 100% no-repeat,radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 74%)}.cxp-${d.vk}>.cxi,.cxi.cxp-${d.vk}{background-image:url(${u})}`));
-    } catch (e) { console.warn('chx portrait', e); } // 画不到就继续看到原来的 emoji
+    } catch (e) { console.warn('chx portrait', e); } }); // 画不到就继续看到原来的 emoji
     if (chxCssQ.length) chxCssT = setTimeout(chxCssGo, 8);
   };
   const chxCls = who => { const d = chxOf(who); if (!chxCss[d.vk]) { chxCss[d.vk] = 1; chxCssQ.push(d); if (!chxCssT) chxCssT = setTimeout(chxCssGo, 0); } return 'cxp-' + d.vk; };
