@@ -31,11 +31,13 @@ extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
 extra+='\n'+open('src/auth.js',encoding='utf8').read()  # 👤 登入
 css+=open('src/news.css',encoding='utf8').read()
 for f in ['chal_split.js','chal_count.js','chal_login.js','chal_curve.js','chal.js','chal_cam.js','chal_run.js']: extra+='\n'+open('src/'+f,encoding='utf8').read()  # 🤝 朋友挑战
+for f in ['sport_rule.js','sport.js']: extra+='\n'+open('src/'+f,encoding='utf8').read()  # 🏃 运动记录（要在 chal.js 后面）
 css+=open('src/hud.css',encoding='utf8').read()  # 游戏里面的玻璃（只在 body 没有 .glass 的时候）
 css+=open('src/glass.css',encoding='utf8').read()  # 玻璃（要最后）
 css+=open('src/auth.css',encoding='utf8').read()  # 登入画面（用玻璃的颜色）
 css+=open('src/room.css',encoding='utf8').read()  # 房间、换游戏、设置单、准备、菜单
 css+=open('src/chal.css',encoding='utf8').read()
+css+=open('src/sport.css',encoding='utf8').read()  # 运动记录
 css+=open('src/shell.css',encoding='utf8').read()  # 外壳
 css+=open('src/data.css',encoding='utf8').read()  # 大家的数据
 css+=open('src/adminpage.css',encoding='utf8').read()  # 超级管理那一页
