@@ -146,7 +146,7 @@
   }
   function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
     if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
-    for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
+    for (const pid of Object.keys(mic.out)) if (!online.has(pid) && !p2pKept(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
     const outs = Object.keys(mic.out);
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
@@ -391,7 +391,7 @@
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#micChip')) micSheet(); });
 
   // ───── 名单（presence）：谁开着麦、这台手机有没有声音。很少送：只有变了才送，最快两秒一次 ─────
-  function micMeta0() { return { at: Date.now(), v: 2, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
+  function micMeta0() { return { at: Date.now(), v: 2, pg: p2pPg, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
   const micMetaKey = m => m.mic + '|' + m.au + '|' + m.mu.join();
   function micAu() { // 1 有声音 / 0 还没点过画面 / 2 切去别的画面了
     if (document.hidden) return 2;
@@ -412,7 +412,7 @@
     const now = {};
     for (const k in ps || {}) {
       const a = ps[k], m = (Array.isArray(a) && a[a.length - 1]) || {};
-      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0 };
+      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg };
       if (!m.mic) delete MV.force[k];
       if (k !== me.id) { if (m.mic) micNotice(k); else if (m.v) delete MV.said[k]; } // 他明明白白关了麦：下次开再提示
     }
@@ -445,7 +445,7 @@
     const now = Date.now(), hid = document.hidden; MV.n++; window.__micTicks = (window.__micTicks || 0) + 1;
     if (mic.on && MV.an) {
       const lv = micAnLevel(MV.an); if (!MV.seen0) micDeadCheck(); if (lv > 0.012) MV.talk[me.id] = now;
-      const q = now - (MV.talk[me.id] || 0) >= 1500 ? 0 : Math.max(0.1, Math.round(Math.min(1, lv * 5) * 10) / 10); // 跟「讲话灯」同一条线（0.012）才亮，静下来 1.5 秒才灭。以前房间的杂音让它在 0 和 1 格之间一直跳，静静的大厅一秒重画三十几次（2026-12-26 量过）
+      const r = Math.min(1, lv * 5), q = now - (MV.talk[me.id] || 0) >= 3000 ? 0 : MV.lvq && Math.abs(r - MV.lvq) < 0.08 ? MV.lvq : Math.max(0.1, Math.round(r * 10) / 10); // 跟「讲话灯」同一条线（0.012）就亮，静 3 秒才灭；差一点点不改。以前房间的杂音让它在 0 和 1 格之间一直跳，静静的大厅一秒重画三十几次（2026-12-26 量过）
       if (q !== MV.lvq && !hid) { MV.lvq = q; const b = document.getElementById('micBtn'); if (b) b.style.setProperty('--lv', q); }
     }
     if (now - MV.lvAt >= 300) { MV.lvAt = now; for (const pid in mic.inc) if (micInLevel(pid) > 0.015) MV.talk[pid] = now; } // 一秒 2–3 次就够：问一次音量，主线程要停下来等声音那条线回答（8 个人的时候以前一秒问 50 次）。看时钟，不数次数：卡的时候才不会漏掉
