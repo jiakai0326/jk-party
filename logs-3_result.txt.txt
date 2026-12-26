@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_on:shell 64s lane 1 [1/1, 1.1 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 1.1 min
+::notice title=GREEN::PASS t_on:shell 64s%0A1.1 min
+seconds: t_on:shell 64
