@@ -197,3 +197,10 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 .cl-li{display:flex;align-items:center;gap:10px;min-height:56px}.cl-li+.cl-li{border-top:1px solid var(--g-ln)}.cl-li span{flex:1;min-width:0}.cl-li b{display:block;font:700 16px/1.3 var(--fb);color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-li small{display:block;font:500 14px/1.35 var(--fb);color:var(--g-mu)}
 .cl-li button{flex:none;min-width:92px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--g-pr);color:var(--g-on);font:700 15px/1 var(--fb)}.cl-li button:disabled{background:var(--g-ln);color:var(--g-mu)}
 #ov .hint.cl-tip{margin-top:10px}
+/* iOS 16.2 以前的 Safari 不懂 color-mix，整句 background 会变透明（写两句也没用，因为里面有 var）：单、按钮条给一个平的底色 */
+@supports not (color:color-mix(in srgb,red,red)){
+#ov .sheet,body.glass .sheet{background:var(--g-solid)}#ov :is(.gs-go,.rdy-go){background:linear-gradient(transparent,var(--g-solid) 20px)}
+.rm>.rm-go{background:linear-gradient(transparent,var(--bg) 26%)}.rm-pk .gbar{background:var(--g-sky1)}.rm-art,.sh-cov{background:var(--gc)}
+#ov .rdy-t{background:var(--g-solid);box-shadow:inset 0 0 0 1px var(--tc)}body:not(.glass) .gou-card{background:var(--hc)}
+.sfc{background:#1b1b24}.cw-col button{background:#142045;border-color:var(--c)}.df-big{background:var(--c)}.chx-gr button{background:var(--b)}
+}
