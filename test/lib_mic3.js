@@ -16,7 +16,7 @@ exports.root = file => { if (process.platform !== 'linux') { console.log('SKIP �
   const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('sudo pkill -f headless_shell; sudo pkill -f t_mic3.js'); process.exit(1); }, 520000);
   k.on('exit', c => { clearTimeout(late); note(); process.exit(c == null ? 1 : c); }); return false; };
 
-function PROBE({ hz, list }) { // 每一页先跑：假的麦 + 量声音的耳朵
+function PROBE({ hz }) { if (!navigator.mediaDevices) return; // 每一页先跑：假的麦 + 量声音的耳朵
   window.__jkTest = 1; const H = (window.__h = { hz, on: true, log: [], amp: 0.12, noise: 0, taps: new Set(), sent: {}, sentB: 0, sentAt: {}, paints: 0, lvSets: 0 });
   const AC = window.AudioContext, conn = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (d, ...r) { const x = conn.call(this, d, ...r); if (d instanceof AudioDestinationNode && !d.context.__mine) { let t = d.context.__tap; if (!t) { t = d.context.__tap = d.context.createAnalyser(); t.fftSize = 4096; t.smoothingTimeConstant = 0; H.taps.add(t); } conn.call(this, t); } return x; };
