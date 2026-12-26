@@ -133,9 +133,9 @@
   // 记成绩（有户口才记；同一局只记一次）
   const recorded = new Set();
   // 📮 成绩要送到为止：打完那一刻断网 / 锁屏 / 切去 WhatsApp，先记在手机（pg.outbox），有网再送。服务器按 key 只算一次，多送也没事（没有按 key 只算一次的不可以放进来）。
-  // 一条 = { k, fn, a, at, n }。最多 40 条、留 3 天、服务器连续不收 8 次就不要了。
+  // 一条 = { k, fn, a, at, n }。最多 40 条、留 3 天、服务器连续不收 8 次就不要了。换了人登入：前一个人的先放着，不用别人的登入去送。
   const OBX = { busy: false, ok: {} };
-  const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && Date.now() - x.at < 2592e5) : []; };
+  const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && x.a && Date.now() - x.at < 2592e5) : []; };
   const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
   function boxSend(k, fn, a, done) { // done() = 服务器收到了
     if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
@@ -144,7 +144,7 @@
   async function boxFlush() {
     if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
     try {
-      for (let x; (x = boxGet().find(q => !bad.has(q.k))); ) {
+      for (let x; (x = boxGet().find(q => !bad.has(q.k) && q.a.p_pid === me.id)); ) {
         const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break; // 没网：全部留着，等下一次
         if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; } // 服务器一时出错：下一轮再试
         boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();

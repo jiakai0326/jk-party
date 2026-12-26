@@ -29,7 +29,7 @@ const CASES = {
     await h.ev(([game, ids, f]) => window.__party.save(st => { st.players = st.players.filter(p => !p.bot); st.game = game; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[game].start(st, ids) || st.g; eval('(' + f + ')')(st); }), [C.game || k, ids, C.setup.toString()]);
     await sleep(k === 'hookdie' ? 6000 : 4000);
     const who = C.guest ? g : h, watch = C.guest ? h : g; let block = true, hit = 0;
-    await who.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); }); // 假的数据库走 /db
+    for (const c of all) await c.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); }); // 假的数据库走 /db。大家同一个 Wi-Fi，断就一起断：只断房主的话，有些游戏别人会代交，看不出来
     const sig = s => C.sig.split(',').map(f => s.g[f]).join('/') + (C.hit ? '/' + Object.keys(s.g.dead || {}).length : ''), s0 = sig(await watch.st());
     if (C.hit) await who.ev(C.hit);
     await until(async () => hit > 0, 15000); await sleep(9000); const mid = sig(await watch.st()); block = false;
