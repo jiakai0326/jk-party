@@ -1,0 +1,89 @@
+ios: WebKit 27.2
+ok   game is listed: key kart, 1–8 players 
+ok   4 tracks, each with pads, a jump, boxes, moving hazards, puddles and a shortcut 
+ok   settings: track / laps / computers / level / mode 
+ok   solo start: phase play, game kart (no ready screen alone) 
+ok   solo: computers fill to 6 cars, 3 laps, track 0 6
+ok   solo: plays without network (local mode) 
+ok   pad + HUD there 
+ok   3D on true
+ok   countdown: track, laps, how to steer 3🏖️ 椰林海湾 · 3 圈 · 车自己会加油，你只管转弯转弯：◀ ▶ 按钮 · 右上角 ⚙️ 可以换
+ok   nobody moves during the countdown [0,-7]
+ok   portrait countdown: buttons clear of HUD {"bad":[],"btn":5,"boxes":"#katPos,#katLap,#katMap,#katMsg"}
+ok   GO: the car accelerates by itself [12.72,-3.69]
+ok   hold ▶: button lit, car turns right -0.30
+ok   let go: stops turning 
+ok   keyboard ← turns left 0.42
+ok   hold 💨 while turning: drifting, charge goes up [1,1,0.44]
+ok   drift button shows the charge ring 
+ok   let go after a short drift: small boost [0.59,1.3]
+ok   long drift: big boost [1.14,1.42]
+ok   💨 without turning does nothing 
+ok   boost pad: speed burst [1.1,1.38]
+ok   boosted car goes faster than normal top speed 35.87
+ok   jump: the car flies 0.9
+ok   lands past the creek with a little boost [8,0.45]
+ok   moving hazard (crab): spin out [1.04,2.34,"🦀 你 撞到螃蟹"]
+ok   hit: red flash on screen 
+ok   just after a hit: safe for a moment (no second spin) 1.12
+ok   🫧 shield blocks one hit and pops [0,0]
+ok   puddle: slippery 
+ok   gift box: item roulette starts 
+ok   the box disappears for a moment 
+ok   roulette ends: got the item, button shows it horn
+ok   📢 horn: spins the computer next to me, not the far one [1.1,0,"🦀 你 撞到螃蟹 | 🫧 你 挡住了 | 📢 你 震到 电脑 4"]
+FAIL 🫧 shield: on for 9 seconds 9
+ok   🌶️ chili: long strong boost [1.7,1.5]
+ok   🧼 soap: dropped behind me {"n":1,"behind":-3.360079378548852,"by":"96v0nyv1"}
+ok   a computer drives over my soap: spins, soap is gone [0.86,"🫧 你 挡住了 | 📢 你 震到 电脑 4 | 🧼 电脑 1 踩到 你 的肥皂"]
+ok   rank: the computer ahead is first 
+ok   🐌 snail: sticks to the leader and slows them [3.5,"📢 你 震到 电脑 4 | 🧼 电脑 1 踩到 你 的肥皂 | 🐌 你 黏住 电脑 3"]
+ok   a horn next to me: I spin (my phone decides) [1,"🧼 电脑 1 踩到 你 的肥皂 | 🐌 你 黏住 电脑 3 | 📢 电脑 4 震到 你"]
+ok   …with a shield up: blocked 
+ok   a snail on me: slowed, green edge [1.99,16.84]
+ok   a horn far away does nothing 
+ok   items: the leader never rolls a snail; last place gets far more chili {"first":{"shield":148,"soap":156,"horn":57,"chili":39},"last":{"chili":170,"snail":119,"horn":54,"shield":38,"soap":19}}
+ok   computers use their items 
+ok   wrong way: warning shown 
+ok   after ~3s: turned back the right way 
+ok   warning gone 
+ok   shortcut: on the sand path, slower without a boost [0,2,16.26]
+ok   shortcut: comes back onto the road further along [143,147]
+ok   portrait play (feed full, wrong-way warning): clear {"bad":[],"btn":5,"boxes":"#katPos,#katLap,#katMap,#katFeed,#katWarn"}
+ok   landscape 740×360: buttons clear of HUD + each other {"bad":[],"btn":5,"boxes":"#katPos,#katLap,#katMap,#katFeed,#katWarn"}
+ok   landscape 844×390: buttons clear of HUD + each other {"bad":[],"btn":5,"boxes":"#katPos,#katLap,#katMap,#katFeed,#katWarn"}
+ok   crossing the line: lap 2 
+ok   going back and crossing again does not count twice 
+ok   last lap message 🔥 最后一圈！
+ok   a computer finishes first: its time is saved, race goes on 
+ok   3 laps done: finished, time recorded 31918
+ok   my time saved in the room 
+ok   every person done → race over: the computer first, me second ["bot4ka","96v0ny","botaso","botayf","bot7vq","both6b"]
+ok   results: times for finishers, % for the rest ["🥇🤖电脑 40:31.03","🥈🐸一个人0:31.92","🥉🤖电脑 3没跑完 · 17%"]
+ok   tonight points: best person +3 {"96v0nyv1":3}
+ok   host buttons: again / lobby 
+ok   solo game: no broadcast, no save to the server 
+ok   again: new race 
+ok   defaults: buttons, tilt off 
+ok   ⚙️ opens the settings 
+ok   pick 🎡 wheel: saved on this phone, wheel on screen, sheet stays open 
+FAIL drag the wheel right: steers right 0.7692307692307693
+ok   let go: wheel back to the middle 
+ok   wheel layout portrait: clear {"bad":[],"btn":4,"boxes":"#katPos,#katLap,#katMap,#katWarn"}
+ok   wheel layout landscape 740×360: clear {"bad":[],"btn":4,"boxes":"#katPos,#katLap,#katMap,#katWarn"}
+FAIL tilt permission refused → switch stays off, buttons keep working 
+FAIL permission given → 🌀 tilt on: saved 
+FAIL no sensor data after 1.5s: says so, buttons still work 
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Illegal constructor
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_kart.js:5:26)
+    at ori (/home/runner/work/jk-party/jk-party/test/t_kart.js:193:27)
+    at /home/runner/work/jk-party/jk-party/test/t_kart.js:195:9 {
+  log: []
+}
+
+Node.js v24.22.3

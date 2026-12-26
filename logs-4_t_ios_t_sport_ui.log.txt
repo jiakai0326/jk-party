@@ -1,0 +1,70 @@
+ios: WebKit 27.2
+ok   fits: new here 
+ok   readable: new here 
+ok   new here: the big button is seen without scrolling 
+ok   fits: records 
+ok   readable: records 
+ok   records: the big button first, the curve without scrolling 
+ok   fits: 30 days, one kind 
+ok   readable: 30 days, one kind 
+ok   fits: 30 days 
+ok   readable: 30 days 
+ok   fits: pick 
+ok   readable: pick 
+ok   pick: all ten seen without scrolling 
+ok   fits: camera or by hand 
+ok   readable: camera or by hand 
+ok   fits: form 
+ok   readable: form 
+ok   fits: form, keyboard up 
+ok   readable: form, keyboard up 
+ok   form, keyboard up: 存 and the box I type in are both seen 
+ok   fits: last box, keyboard up 
+ok   readable: last box, keyboard up 
+ok   last box, keyboard up: 存 and the box I type in are both seen 
+ok   fits: confirm 
+ok   readable: confirm 
+ok   confirm: both buttons seen 
+ok   fits: form, older days 
+ok   readable: form, older days 
+ok   fits: form with an error 
+ok   readable: form with an error 
+ok   the reason is seen 
+ok   fits: records, 320 wide 
+ok   readable: records, 320 wide 
+ok   fits: pick, 320 wide 
+ok   readable: pick, 320 wide 
+ok   fits: form, 320 wide 
+ok   readable: form, 320 wide 
+ok   fits: confirm, 320 wide 
+ok   readable: confirm, 320 wide 
+ok   fits: friend with long words 
+ok   readable: friend with long words 
+ok   fits: friend 
+ok   readable: friend 
+ok   fits: challenge side 
+ok   readable: challenge side 
+ok   fits: one challenge 
+ok   readable: one challenge 
+ok   night is on 
+ok   fits: records, night 
+ok   readable: records, night 
+ok   fits: records, landscape 
+ok   readable: records, landscape 
+ok   landscape: the big button without scrolling 
+ok   fits: pick, landscape 
+ok   readable: pick, landscape 
+ok   landscape pick: all ten seen 
+ok   fits: camera or by hand, landscape 
+ok   readable: camera or by hand, landscape 
+ok   landscape: both seen 
+ok   fits: landscape form, keyboard up 
+ok   readable: landscape form, keyboard up 
+ok   landscape form, keyboard up: 存 and the box I type in are both seen 
+ok   fits: confirm, landscape 
+ok   readable: confirm, landscape 
+ok   landscape confirm: both buttons seen 
+ok   fits: friend, landscape night 
+ok   readable: friend, landscape night 
+ok   no page errors 
+ALL OK

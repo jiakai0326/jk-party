@@ -1,0 +1,36 @@
+ios: WebKit 27.2
+ok   1 hook ready button without scrolling 390,760 
+ok   1 hook ready button without scrolling 360,600 
+ok   1 hook ready button without scrolling 320,568 
+ok   1 hook ready button without scrolling 844,390 
+ok   1 hook ready button without scrolling 667,331 
+ok   1 tug ready button without scrolling 390,760 
+ok   1 tug ready button without scrolling 360,600 
+ok   1 tug ready button without scrolling 320,568 
+ok   1 tug ready button without scrolling 844,390 
+ok   1 tug ready button without scrolling 667,331 
+ok   2 in-game ready button without scrolling 390,760 
+ok   2 in-game ready button without scrolling 360,600 
+ok   2 in-game ready button without scrolling 320,568 
+ok   2 in-game ready button without scrolling 844,390 
+ok   2 in-game ready button without scrolling 667,331 
+ok   2 two of three ready: still waiting 
+ok   2 host can start without the slow one 
+ok   2 all ready: 3 2 1 first -3.2
+ok   2 gear kept 
+ok   3 nobody has a knock-out: no badge 
+ok   3 most knock-outs leads on both phones 
+ok   3 a tie: no badge 
+ok   4 swipe left and up: the view goes left and up 390,760 138,75
+ok   4 my character did not walk 
+ok   4 joystick works while the other finger holds the view 
+ok   4 let go: view comes back 0.0
+ok   4 page did not scroll 
+ok   4 swipe left and up: the view goes left and up 844,390 144,86
+ok   4 my character did not walk 
+ok   4 joystick works while the other finger holds the view 
+ok   4 let go: view comes back 0.0
+ok   4 page did not scroll 
+ok   5 last gear is remembered tie [["pg.pid","\"n2s742yr\""],["pg.gouGear","\"tie\""]]
+ok   5 someone offline does not block the start 
+BAD 0 ERRORS []

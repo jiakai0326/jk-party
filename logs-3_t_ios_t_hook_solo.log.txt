@@ -1,0 +1,13 @@
+ios: WebKit 27.2
+solo: has a bot true | canyon map true
+bot moves true | 3D on true
+bot cannot see me in the bush from far true | sees me up close true
+hook the bot: pulled + stunned + hp 65 true 208 65
+bot fights back true 90
+portrait: buttons do not cover the HUD true [] hero,time,score,heads,swipe
+landscape play: detected true | smaller buttons true 84 | nothing covered true [] hero,time,score,heads,swipe
+landscape between rounds: score panel not covered true [] | 3-2-1 not covered true []
+back to portrait: big buttons again true | nothing covered true []
+same view 3D: drawn in 3D true | size portrait / landscape true 1.17 | same part of the map true 0.76 | people same size true 1.00 | keys follow the screen true [[true,true,true,true],[true,true,true,true]] | aim follows the finger true
+same view 2D: drawn in 2D true | size portrait / landscape true 0.92 | same part of the map true 0.73 | people same size true 1.09 | keys follow the screen true [[true,true,true,true],[true,true,true,true]] | aim follows the finger true
+ERRORS []

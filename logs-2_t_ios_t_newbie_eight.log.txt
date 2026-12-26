@@ -1,0 +1,19 @@
+ios: WebKit 27.2
+FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_02_day1_667 
+FAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_05_mid_hall_390 
+ok   newbie_eight_06_mid_rec_390 
+FAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_08_watch_night_375 cut gl-h1「Alexandria陈小」 | cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_09_last_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_10_counting_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_11_end_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_13_end_667 cut SPAN「WWWWWWWWWWWW」
+FAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_15_ready8_375 
+ok   newbie_eight_16_ninth_375 
+ok   没有程式错误 
+FAILED 11

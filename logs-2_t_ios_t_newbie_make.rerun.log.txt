@@ -1,0 +1,29 @@
+ios: WebKit 27.2
+ok   newbie_make_01_empty_375 
+ok   没有挑战：「开一个挑战」一进来就看到 
+ok   newbie_make_02_empty_667 
+ok   newbie_make_03_form_375 
+ok   newbie_make_04_form_squat_375 
+ok   newbie_make_05_form_plank_375 
+ok   newbie_make_06_form_run_375 
+ok   newbie_make_07_form_own_kb_375 
+ok   newbie_make_08_form_all_own_375 
+FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+ok   哪里不对看得到 
+FAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+ok   newbie_make_11_made_375 
+ok   开好以后「发 WhatsApp 叫朋友」不用滑就看到 
+ok   newbie_make_12_made_390 
+ok   newbie_make_13_copied_375 
+ok   newbie_make_14_friend_login_375 
+ok   newbie_make_15_friend_terms_375 
+ok   newbie_make_16_friend_terms_667 
+ok   newbie_make_17_friend_in_375 
+ok   newbie_make_18_ready_375 
+ok   大家同意了：「开始挑战」不用滑就看到 
+ok   newbie_make_19_started_375 
+ok   newbie_make_20_friend_started_375 
+ok   newbie_make_21_bad_code_375 
+ok   newbie_make_22_gone_375 
+ok   没有程式错误 
+FAILED 2

@@ -1,0 +1,18 @@
+ios: WebKit 27.2
+INFO uno：手指点「按一下」的按钮，有反应 17/18
+FAIL uno · 手指点得到 ["<button class=\"un-c c-g   nohold\" data-un=\"u67\" data-zz=\"1\"><i>5</i><b"]
+INFO big2：手指点「按一下」的按钮，有反应 4/4
+ok   big2 · 手指点得到
+INFO draw：现在没有这种按钮
+INFO defuse：手指点「按一下」的按钮，有反应 1/1
+ok   defuse · 手指点得到
+INFO code：手指点「按一下」的按钮，有反应 18/18
+ok   code · 手指点得到
+INFO escape：现在没有这种按钮
+INFO ndg：现在没有这种按钮
+INFO liar：手指点「按一下」的按钮，有反应 6/6
+ok   liar · 手指点得到
+INFO quiz：现在没有这种按钮
+INFO rps：现在没有这种按钮
+BAD 1
+ERRORS []

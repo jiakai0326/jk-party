@@ -1,0 +1,29 @@
+run_all: 3 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_ios:t_hook:solo 66s lane 1 [1/3, 1.1 min]
+failed once t_ios:t_hook_ui 42s lane 1 | 1 FAIL line(s): FAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]; BAD 1 | will run it again alone
+    | FAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]
+    | BAD 1 ERRORS []
+RERUN t_ios:t_hook_ui alone (try 2 of 2) ...
+PASSED ON RERUN t_ios:t_hook_ui 42s lane 1 | first try failed: 1 FAIL line(s): FAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]; BAD 1 [2/3, 2.5 min]
+::warning title=PASSED ON RERUN t_ios t_hook_ui::first try failed: 1 FAIL line(s): FAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]; BAD 1%0AFAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]%0ABAD 1 ERRORS []
+failed once t_ios:t_kart 42s lane 1 | exit 1; 5 FAIL line(s): FAIL 🫧 shield: on for 9 seconds 9 | will run it again alone
+    | FAIL 🫧 shield: on for 9 seconds 9
+    | FAIL drag the wheel right: steers right 0.7692307692307693
+    | FAIL tilt permission refused → switch stays off, buttons keep working
+    | FAIL permission given → 🌀 tilt on: saved
+    | FAIL no sensor data after 1.5s: says so, buttons still work
+    | page.evaluate: TypeError: Illegal constructor
+RERUN t_ios:t_kart alone (try 2 of 2) ...
+FAIL t_ios:t_kart 42s lane 1 | exit 1; 4 FAIL line(s): FAIL 🫧 shield: on for 9 seconds 9 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 🫧 shield: on for 9 seconds 9
+    | FAIL tilt permission refused → switch stays off, buttons keep working
+    | FAIL permission given → 🌀 tilt on: saved
+    | FAIL no sensor data after 1.5s: says so, buttons still work
+    | page.evaluate: TypeError: Illegal constructor
+::error title=FAIL t_ios t_kart (twice)::second try: exit 1; 4 FAIL line(s): FAIL 🫧 shield: on for 9 seconds 9%0AFAIL 🫧 shield: on for 9 seconds 9%0AFAIL tilt permission refused → switch stays off, buttons keep working%0AFAIL permission given → 🌀 tilt on: saved%0AFAIL no sensor data after 1.5s: says so, buttons still work%0Apage.evaluate: TypeError: Illegal constructor%0Afirst try: exit 1; 5 FAIL line(s): FAIL 🫧 shield: on for 9 seconds 9%0AFAIL 🫧 shield: on for 9 seconds 9%0AFAIL drag the wheel right: steers right 0.7692307692307693%0AFAIL tilt permission refused → switch stays off, buttons keep working%0AFAIL permission given → 🌀 tilt on: saved%0AFAIL no sensor data after 1.5s: says so, buttons still work%0Apage.evaluate: TypeError: Illegal constructor
+
+PASSED ON RERUN (1): t_ios:t_hook_ui [first: 1 FAIL line(s): FAIL 1 hook ready button without scrolling 390,760 [714,766,760,"gl-btn"] [763,811,760,null]; BAD 1]
+REAL FAILURE: t_ios:t_kart [exit 1; 4 FAIL line(s): FAIL 🫧 shield: on for 9 seconds 9]
+RESULT RED: 1 passed first time, 1 passed on rerun, 1 failed, 0 not run, 3.9 min
+::error title=RED::PASS t_ios:t_hook:solo 66s | PASSED ON RERUN t_ios:t_hook_ui 42s | FAIL t_ios:t_kart 42s%0A3.9 min
+seconds: t_ios:t_hook:solo 66, t_ios:t_hook_ui 42, t_ios:t_kart 42

@@ -1,0 +1,8 @@
+run_all: 3 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_ios:t_hide:1 54s lane 1 [1/3, 0.9 min]
+PASS t_ios:t_login 70s lane 1 [2/3, 2.1 min]
+PASS t_ios:t_room_ui 38s lane 1 [3/3, 2.7 min]
+
+RESULT GREEN: 3 passed first time, 0 passed on rerun, 0 failed, 0 not run, 2.7 min
+::notice title=GREEN::PASS t_ios:t_hide:1 54s | PASS t_ios:t_login 70s | PASS t_ios:t_room_ui 38s%0A2.7 min
+seconds: t_ios:t_hide:1 54, t_ios:t_login 70, t_ios:t_room_ui 38

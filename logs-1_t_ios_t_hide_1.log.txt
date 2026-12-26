@@ -1,0 +1,30 @@
+ios: WebKit 27.2
+ok   solo: starts 
+ok   solo: 6 people, 3 rounds, all three maps, local 
+ok   solo: I hide first, seek in round 2 [2,2,2]
+ok   3D on 
+ok   same seed = same map, other seed = other map 168,172,171,168,179,180,152,165,160
+ok   maps are dense and every corner can be reached 
+ok   aims at the prop next to me 
+ok   🪄 turns me into it plasticstool
+ok   taunting is closed while they count 
+ok   ↻ turns me 
+ok   hider HUD clear 390x760 6
+ok   hider HUD clear 740x360 6
+ok   hider HUD clear 844x390 6
+ok   hide → seek 
+ok   📢 near a seeker gives a lot 20
+ok   📢 far away gives little 3
+ok   big prop: 3 hearts, a poke takes 1, then I sprint {"a":3,"b":2,"flee":true,"got":false}
+ok   💨 leaves a copy and I am a person again 
+ok   poking the copy: seeker stunned, I get points {"stun":1.7,"dec":0,"pts":10}
+ok   wrong poke costs a finger and slows 
+ok   forced noise after a long silence 
+ok   caught → I am a seeker right away 
+ok   seeker HUD clear 390x760 4
+ok   seeker HUD clear 740x360 4
+ok   seeker HUD clear 844x390 4
+ok   📡 gives a circle with someone inside {"z":1,"cd":24,"d":1.34536240470737,"r":3.2}
+ok   a bot that lost its prop looks for a new one, the match goes on {"err":"","back":300}
+ERRORS []
+ALL OK

@@ -1,0 +1,43 @@
+ios: WebKit 27.2
+ok   closed: coming soon, no made-up numbers 
+ok   fits: soon 
+ok   not logged in: a door, not thrown to login 
+ok   fits: door 
+ok   logged in, still inside the shell slot, nothing yet 
+ok   fits: empty 
+ok   fits: home 
+ok   home: 60/100 and what is left 
+ok   leader is right 
+ok   streak and money per person 
+ok   curve numbers are the real sums 
+ok   tap the chart: numbers of that day 
+ok   tap a name: only that line stands out 
+ok   polling does not lose the chosen day 
+ok   CHAL.today for the lobby {"title":"每天 100 下俯卧撑","unit":"下","done":60,"goal":100,"day":4,"days":7,"code":"JBXYW84S","s":"今天 60/100 下，第 4/7 天","p":0.6,"ppl":[{"name":"Jia Kai","ch":"jiakai","cv":null,"done":60,"st":3,"me":true},{"name":"Wai Hao","ch":"waihao","cv":null,"done":105,"st":4,"me":false},{"name":"Jenson","ch":"jenson","cv":null,"done":0,"st":0,"me":false}]}
+ok   lobby only, page never opened: today arrives by CHAL.on "今天 60/100 下，第 4/7 天"
+ok   updates by itself, tells the lobby 
+ok   fits: detail 
+ok   back stays in the slot 
+ok   watching 8 people: no money 
+ok   fits: watch 8 
+ok   left the tab: does not come back over it 
+ok   fits: 8 people 375 
+ok   fits: 8 people detail 375 
+ok   fits: landscape 
+ok   fits: 320 
+ok   fits: day 1, zero done, 1000 a day 
+ok   day 1 with zero: nobody is called the leader 
+ok   fits: 8-day one + waiting one 
+ok   fits: one person, waiting 
+ok   fits: edit 
+ok   fits: not started 
+ok   fits: result 
+ok   result: lost, says who gets it 
+ok   fits: 30 days run 
+ok   fits: 30 days detail 
+ok   uses AUTH when it is on 
+ok   server hiccup (code, no Chinese): the unsent reps stay on the phone {"net":true,"err":"","kept":true}
+ok   no network: the unsent reps stay on the phone {"net":true,"err":"","kept":true}
+ok   server says it cannot count: dropped, with the reason {"net":false,"err":"找不到这一次的记录","kept":false}
+ERRORS []
+ALL OK

@@ -1,0 +1,55 @@
+ios: WebKit 27.2
+ok   1 person 390 
+ok   alone: invite, bot, start are there 
+ok   guest 375, long name 
+ok   guest: ready button, no start, no bot 
+ok   host is told who we wait for 
+ok   guest ready: seen by the host 
+ok   press again = not ready 
+ok   three settings of the game 
+ok   game sheet 
+ok   更多设定 opens the rest 
+ok   game sheet, all open 
+ok   a setting still changes the room 
+ok   guest sheet 
+ok   guest reads the settings, cannot change them 
+ok   every setting of every game is still there 
+ok   pick page 
+ok   pick: search, dice, duel, all games 
+ok   search finds a few 
+ok   tap = chosen, sheet is open 
+ok   选好了 = back in the room 
+ok   guest pick page 375 
+ok   guest: can look, no dice 
+ok   duel sheet 
+ok   ready sheet with teams 375 
+ok   ready sheet host 
+ok   cancel closes it for all 
+ok   menu host 390 
+ok   menu host: every item 
+ok   danger is last and red 
+ok   danger asks first 
+ok   sound toggles 
+ok   menu guest 375 
+ok   menu guest: every item 
+ok   menu: the room shows in the hall 
+ok   invite sheet 
+ok   invite sheet: the same switch 
+ok   guest sees it, cannot change it 
+ok   8 people 390 
+ok   12 people 375x667 
+ok   12 people: full, start stays on screen 
+ok   landscape 
+ok   landscape: start on screen 
+ok   landscape menu 
+ok   landscape sheet 
+IDLE 4 s {"raf":0,"dom":0,"anim":0}
+ok   idle room does not draw 
+ok   start is not covered 
+ok   menu during a game 
+ok   light text on the dark sheet 
+ok   back to the room from a game 
+ok   room is back 
+ok   all ready before = starts at once 
+ALL OK
+ERRORS []

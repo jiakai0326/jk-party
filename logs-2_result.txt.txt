@@ -1,0 +1,64 @@
+run_all: 5 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_newbie:eight 66s lane 1 | 12 FAIL line(s): FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | will run it again alone
+    | FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_08_watch_night_375 cut gl-h1「Alexandria陈小」 | cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_09_last_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_10_counting_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_11_end_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_13_end_667 cut SPAN「WWWWWWWWWWWW」
+    | FAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAILED 11
+RERUN t_ios:t_newbie:eight alone (try 2 of 2) ...
+FAIL t_ios:t_newbie:eight 17s lane 1 | 12 FAIL line(s): FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_08_watch_night_375 cut gl-h1「Alexandria陈小」 | cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_09_last_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_10_counting_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_11_end_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAIL newbie_eight_13_end_667 cut SPAN「WWWWWWWWWWWW」
+    | FAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+    | FAILED 11
+::error title=FAIL t_ios t_newbie eight (twice)::second try: 12 FAIL line(s): FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_08_watch_night_375 cut gl-h1「Alexandria陈小」 | cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_09_last_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_10_counting_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_11_end_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_13_end_667 cut SPAN「WWWWWWWWWWWW」%0AFAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAILED 11%0Afirst try: 12 FAIL line(s): FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_08_watch_night_375 cut gl-h1「Alexandria陈小」 | cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_09_last_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_10_counting_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_11_end_375 cut SMALL「WWWWWWWWWWWW」 | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAIL newbie_eight_13_end_667 cut SPAN「WWWWWWWWWWWW」%0AFAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」%0AFAILED 11
+PASS t_ios:t_newbie:fix 22s lane 1 [2/5, 1.8 min]
+failed once t_ios:t_newbie:make 29s lane 1 | 3 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」 | will run it again alone
+    | FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAILED 2
+RERUN t_ios:t_newbie:make alone (try 2 of 2) ...
+FAIL t_ios:t_newbie:make 29s lane 1 | 3 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAILED 2
+::error title=FAIL t_ios t_newbie make (twice)::second try: 3 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAILED 2%0Afirst try: 3 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAILED 2
+failed once t_ios:t_newbie:play 35s lane 1 | 7 FAIL line(s): FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」 | will run it again alone
+    | FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」
+    | FAIL newbie_play_11_cam_denied_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」
+    | FAIL newbie_play_12_run_today_375 cut SPAN「Alexandria陈小」
+    | FAIL newbie_play_15_run_denied_375 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+    | FAIL newbie_play_16_run_denied_667 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+    | FAIL newbie_play_19_run_667 dim div.ch-msg < ch-full 2.4 「这台手机会自己锁屏：每半分钟」
+    | FAILED 6
+RERUN t_ios:t_newbie:play alone (try 2 of 2) ...
+FAIL t_ios:t_newbie:play 35s lane 1 | 7 FAIL line(s): FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」
+    | FAIL newbie_play_11_cam_denied_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」
+    | FAIL newbie_play_12_run_today_375 cut SPAN「Alexandria陈小」
+    | FAIL newbie_play_15_run_denied_375 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+    | FAIL newbie_play_16_run_denied_667 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+    | FAIL newbie_play_19_run_667 dim div.ch-msg < ch-full 2.4 「这台手机会自己锁屏：每半分钟」
+    | FAILED 6
+::error title=FAIL t_ios t_newbie play (twice)::second try: 7 FAIL line(s): FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_11_cam_denied_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_12_run_today_375 cut SPAN「Alexandria陈小」%0AFAIL newbie_play_15_run_denied_375 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」%0AFAIL newbie_play_16_run_denied_667 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」%0AFAIL newbie_play_19_run_667 dim div.ch-msg < ch-full 2.4 「这台手机会自己锁屏：每半分钟」%0AFAILED 6%0Afirst try: 7 FAIL line(s): FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_11_cam_denied_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」%0AFAIL newbie_play_12_run_today_375 cut SPAN「Alexandria陈小」%0AFAIL newbie_play_15_run_denied_375 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」%0AFAIL newbie_play_16_run_denied_667 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」%0AFAIL newbie_play_19_run_667 dim div.ch-msg < ch-full 2.4 「这台手机会自己锁屏：每半分钟」%0AFAILED 6
+PASS t_ios:t_newbie:sport 29s lane 1 [5/5, 4.4 min]
+
+REAL FAILURE: t_ios:t_newbie:eight [12 FAIL line(s): FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」] ; t_ios:t_newbie:make [3 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」] ; t_ios:t_newbie:play [7 FAIL line(s): FAIL newbie_play_05_cam_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」]
+RESULT RED: 2 passed first time, 0 passed on rerun, 3 failed, 0 not run, 4.4 min
+::error title=RED::FAIL t_ios:t_newbie:eight 66s | PASS t_ios:t_newbie:fix 22s | FAIL t_ios:t_newbie:make 29s | FAIL t_ios:t_newbie:play 35s | PASS t_ios:t_newbie:sport 29s%0A4.4 min
+seconds: t_ios:t_newbie:eight 66, t_ios:t_newbie:fix 22, t_ios:t_newbie:make 29, t_ios:t_newbie:play 35, t_ios:t_newbie:sport 29

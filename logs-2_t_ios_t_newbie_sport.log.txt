@@ -1,0 +1,25 @@
+ios: WebKit 27.2
+ok   newbie_sport_01_empty_375 
+ok   「记运动」一进来就看到 
+ok   newbie_sport_02_empty_667 
+ok   newbie_sport_03_pick_375 
+ok   newbie_sport_04_pick_667 
+ok   newbie_sport_05_swim_375 
+ok   newbie_sport_06_swim_blank_375 
+ok   newbie_sport_07_swim_kb_375 
+ok   键盘开着看得到「存」 
+ok   newbie_sport_08_swim_667 
+ok   newbie_sport_09_swim_kb_667 
+ok   newbie_sport_10_sure_375 
+ok   newbie_sport_11_one_375 
+ok   newbie_sport_12_many_375 
+ok   newbie_sport_13_many_390 
+ok   newbie_sport_14_many_667 
+ok   newbie_sport_15_bike30_375 
+ok   newbie_sport_16_friend_375 
+ok   删之前会问 
+ok   newbie_sport_17_deleted_375 
+ok   newbie_sport_18_offline_375 
+ok   newbie_sport_19_many_night_375 
+ok   没有程式错误 
+ALL OK
