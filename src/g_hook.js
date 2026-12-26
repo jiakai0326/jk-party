@@ -489,7 +489,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (g.team) {
       const side = [0, 1].map(t => g.ids.filter(id => g.team[id] === t)), w0 = W('0'), w1 = W('1'), wt = w0 !== w1 ? (w0 > w1 ? 0 : 1) : -1;
       g.winT = wt; g.rank = wt < 0 ? byKo(g.ids) : [...byKo(side[wt]), ...byKo(side[1 - wt])]; g.win = wt < 0 ? null : g.rank[0];
-      if (wt >= 0) awardTeam(st, side[wt]);
+      if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {}); // 平手：有玩，没有人赢
       return;
     }
     const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; award(st, rk);
