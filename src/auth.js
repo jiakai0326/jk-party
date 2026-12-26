@@ -73,7 +73,24 @@
     const go = () => { if (at !== au.seq || !cv.isConnected || i >= AU_CAST.length) return; const [w, x, h, y, an] = AU_CAST[i++]; try { g.setTransform(d, 0, 0, d, 0, 0); chx2(g, chxKey[w] ? w : '🦊', ox + x * k, oy + y * k, h * k, { anim: CHX_AN[an] ? an : 'wave', t: 0.55, view: 'front' }); } catch (e) { console.warn('auth cast', e); } setTimeout(go, 0); }; go();
   }
   let auRz = 0; const auFit = () => { clearTimeout(auRz); auRz = setTimeout(() => { const c = ui.page === 'auth' && app.querySelector('.au-hero canvas'); if (c && (Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > 0.02)) auPaint(c); }, 180); }; window.addEventListener('resize', auFit); if (window.visualViewport) visualViewport.addEventListener('resize', auFit); // 转手机 / 键盘开了收了（iPhone 的键盘只有 visualViewport 会讲）：比例变了才重画
+  // ── 手机的返回：登入每走一步，历史记录多一格（history.state.au = 第几步），按返回就回上一步，第一步才离开 ──
+  // 登入好 / 回大厅：先把多出来的格子退掉才走，所以大厅、房间、游戏的返回跟以前一样，网址（?room=、?chal=）也是原本那一格的。
+  // 先到的登入页（early.js）和 app.js 各有一份这段程式，共用 window.__auH；au.d 是空的那一份不管事
+  const auH = window.__auH || (window.__auH = { p: 0, t: 0 }), auAt = () => +(history.state && history.state.au) || 0;
+  function auSync() { // 让历史记录的格数跟画面一样
+    if (au.d == null || auH.p) return; const n = auAt();
+    if (n < au.d) { for (let i = n + 1; i <= au.d; i++) history.pushState({ au: i }, '', location.href); return; }
+    if (n > au.d) { auH.p = 1; clearTimeout(auH.t); auH.t = setTimeout(() => { if (auH.p) { auH.p = 0; auEnd(); } }, 800); return history.go(au.d - n); } auEnd(); // 退格子是慢一拍的：等 popstate；没来也照走
+  }
+  const auEnd = () => { const f = au.end; if (!f) return; au.end = null; au.d = null; f(); };
+  const auLeave = f => { au.end = f; au.d = 0; auSync(); }; // 离开登入才做 f（没有多出来的格子 = 马上做）
+  window.addEventListener('popstate', () => {
+    if (au.d == null) return; if (auH.p) { auH.p = 0; clearTimeout(auH.t); return auSync(); }
+    const n = auAt(); if (ui.page !== 'auth' || n >= au.d) return auSync(); const one = n === au.d - 1, b = au.bk; au.d = n; if ($('#auN')) au.name = $('#auN').value;
+    if (one && b && b !== auQuit) return b(); store.del('pg.auOtp'); au.open = n > 0; auPage();
+  });
   function auShow(html, o = {}) {
+    au.bk = o.back; if (!auUser()) { au.d = o.d != null ? o.d : o.back ? au.d || 0 : Math.max(au.d || 0, o.wait ? 0 : 1); Promise.resolve().then(auSync); } // 登入着（接旧成绩）：跟以前一样，不加格子
     au.seq++; joinN++; if (code) leaveRoom(true); uiGlass(true); ui.page = 'auth'; app.className = ''; invalidate(); ov.innerHTML = '';
     app.innerHTML = `<div class="au ${o.small ? 'sm' : ''}"><div class="au-hero">${auScene()}<canvas></canvas></div><form class="au-b" novalidate>${o.back ? '<button type="button" class="au-bk" id="auBk" aria-label="回去"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}${html}</form></div>`;
     window.scrollTo(0, 0); const cv = app.querySelector('.au-hero canvas'), at = au.seq; requestAnimationFrame(() => { if (at === au.seq) auPaint(cv); });
@@ -88,7 +105,7 @@
   const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (t) sfx.err(); };
   async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
-  const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`);
+  const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
   function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
   // 别的 app 里面的小浏览器（WhatsApp / FB / IG）：Google 一定不给登入（403 disallowed_useragent），要换去真的浏览器。iPhone：真的 Safari / Chrome 的名字里有 Safari/，小浏览器没有；加到主画面的也没有，但是它有 standalone，而且走得通
   const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
@@ -97,7 +114,7 @@
   const auHome = () => location.origin + location.pathname;
 
   const auSkip = () => { try { sessionStorage.setItem('pg.auGuest', '1'); } catch {} auQuit(); };
-  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); }; // 先不登入：回大厅看看
+  const auQuit = () => { au.seq++; au.next = au.go = null; au.inv = ''; ui.page = null; store.del('pg.auGo'); store.del('pg.auOtp'); au.open = false; auLeave(() => { if (/[?&]chal=/.test(location.search)) au.chal = (/[?&]chal=([A-Z2-9]{8})(&|$)/i.exec(location.search) || ['', ''])[1], history.replaceState(null, '', location.pathname); home(); }); }; // 先不登入：回大厅看看
   // 去 Google 会重开页、去信箱看验证码 iPhone 也可能把页关掉：先记住他本来要做什么（进哪间房 / 哪个挑战 / 开房间），回来接着做。g = 去了 Google
   function auGoSave(g) { const o = au.back && store.get('pg.auGo', null); /* 上次按了取消、再试：还是去原来那里 */ store.set('pg.auGo', { ...(o || { q: au.go && au.go.room ? '?room=' + au.go.room : /[?&](chal|room)=/.test(location.search) ? location.search : au.chal && !(au.go && au.go.mk) ? '?chal=' + au.chal : '', mk: (au.go && au.go.mk) || null }), g: g ? 1 : 0, at: Date.now() }); }
   const AU_DOM = { gmail: 'gmial|gmai|gamil|gmal|gnail|gmil|gmaill|gmali|ggmail', hotmail: 'hotmial|hotmai|hotmal|hotamil', yahoo: 'yaho|yahooo|yhaoo', outlook: 'outlok|outloook|oulook', icloud: 'iclod|icoud|icloude' };
@@ -111,8 +128,8 @@
       ${G && em ? '<div class="au-or">或者用 email</div>' : ''}
       ${em ? `<input id="auE" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="email" placeholder="you@gmail.com" value="${esc(au.email)}">
       <p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w${G ? ' soft' : ''}" id="auNx" data-go>${M ? '寄验证码给我' : '下一步'}</button>` : '<p class="au-err" id="auErr" role="alert"></p><button type="button" class="gl-btn soft au-w au-gap" id="auEm">用 email 登入</button>'}
-      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em });
-    if (err) auErr(err); auTap('auOff', () => offSet(true)); auTap('auSkp', auSkip); auTap('auOut', auOut);
+      <p class="au-s">${M && em ? '不用密码，信里有 6 个数字。' : G && !web && !em ? '不用记密码。登入一次就好，下次打开就在。' : '登入一次就好，下次打开就在。'} <a href="privacy.html" style="color:inherit;white-space:nowrap">私隐说明</a></p>${M && em ? '<button type="button" class="au-l" id="auPwL">用密码登入</button>' : ''}${AUTH_ON.must && !au.bad ? '' : `<button type="button" class="au-l" id="auSkp">${au.bad ? '登入坏了，这次先直接玩' : '先不登入，直接玩'}</button>`}${navigator.onLine === false ? '<button type="button" class="au-l" id="auOff">没网？离线玩</button>' : ''}`, { back: auQuit, small: G && em, d: G && em ? 1 : 0 });
+    if (err) auErr(err); auTap('auOff', () => auLeave(() => offSet(true))); auTap('auSkp', auSkip); auTap('auOut', auOut);
     auTap('auEm', () => { au.open = true; auPage(); const i = $('#auE'); if (i) i.focus(); });
     const get = () => { const e = $('#auE').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return auErr('email 写得不对'); const f = auTypo(e); if (f !== e && au.typo !== e) { au.typo = e; $('#auE').value = f; return auErr(`是不是 ${f}？对就再按一次`); } return (au.email = e); };
     auTap('auNx', b => { if (!get() || auOff()) return; if (M) return auBusy(b, () => auSend(0)); auPw(); }); auTap('auPwL', () => { if (get()) auPw(); });
@@ -159,7 +176,7 @@
       <input type="email" autocomplete="username" value="${esc(au.email)}" hidden readonly>
       ${reg ? `<input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="next" aria-label="你的名字" placeholder="你的名字，例如 Jia Kai" value="${esc(au.name || me.name || '')}">` : ''}
       <div class="au-pw"><input id="auP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" enterkeyhint="go" aria-label="密码" placeholder="${reg ? '想一个密码，最少 8 个字' : '密码'}"><button type="button" id="auEye" aria-label="看密码">看</button></div>
-      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1 });
+      ${auBtn('auDo', reg ? '开始玩' : '登入')}${reg ? '<p class="au-s">不要用 Gmail 的密码，另外想一个。</p>' : M ? '<button type="button" class="au-l" id="auFg">忘记密码？寄验证码给我</button>' : '<p class="au-s" id="auHelp">忘记密码？叫 Jia Kai 帮你。成绩都还在。</p>'}`, { back: () => { if (auOtp()) return auCode(); au.open = true; auPage(); }, small: 1, d: AUTH_ON.google ? 2 : 1 });
     if (err) auErr(err); const flip = v => { if (au.reg === v) return; if ($('#auN')) au.name = $('#auN').value; au.reg = v; auPw(); }; auTap('auR1', () => flip(true)); auTap('auR0', () => flip(false)); auTap('auFg', b => auBusy(b, () => auSend(1)));
     auTap('auEye', b => { const p = $('#auP'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? '藏' : '看'; });
     auTap('auDo', b => { const nm = reg ? olName($('#auN').value) : '', pw = $('#auP').value; auErr(''); if (reg && !nm) return auErr('写你的名字'); if (reg ? pw.length < 8 : !pw) return auErr(reg ? '密码最少 8 个字' : '写密码'); au.name = nm; auBusy(b, () => auSign(pw)); });
@@ -228,7 +245,9 @@
     auTap('auSk', skip); auTap('auDo', b => { const n = $('#auN').value.trim(), pw = $('#auP').value; if (!n || !pw) return auErr('写名字和密码'); auBusy(b, async () => { const at = au.seq, r = await auApi('pp_link_old', { p_name: n, p_pw: pw }); if (at !== au.seq) return; if (r.err) return auErr(r.err); if (!r.data.old) return auErr('接不到，等一下再试'); fx.toast('以前的成绩接回来了'); auDone(s, r.data); }); });
   }
   function auDone(s, p) {
-    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok();
+    auApply(s.user.id, s.user.email || '', p); au.seq++; au.name = au.how = au.typo = ''; au.open = false; store.del('pg.auOtp'); ui.page = null; sfx.ok(); auLeave(() => auGoOn());
+  }
+  function auGoOn() { // 登入好：接着做他本来要做的事
     const g = store.get('pg.auGo', null), fresh = g && au.back && Date.now() - g.at < 18e5; store.del('pg.auGo'); const cd = au.go ? '' : au.chal; au.go = null; au.chal = '';
     if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: GAMES[g.mk.game] ? g.mk.game : '', pub: !!g.mk.pub }); } au.back = false; // 去 Google 之前按了「开房间」
     if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); } // 去 Google 之前是要进哪间房（别的链接，例如挑战：重开一次照原来的路走）
