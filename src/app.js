@@ -59,6 +59,19 @@
   const COLORS = ['#f2c14e', '#5ec8f2', '#f2708f', '#7fe08a', '#b99cff', '#ff9d5c', '#4fe3cf', '#ff7b7b', '#cfe35a', '#8fb0ff', '#ffc6ec', '#e8e4da'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sign = n => (n > 0 ? '+' + n : String(n));
+  // 房间资料、名单、别人手机传来的消息：进来先走这里，后面每个游戏的画面都不用自己再防。
+  // netClean：字照样显示，只是不会变成网页的东西（像标签的 < 换成全形；引号和 = 一起出现的字，引号换成弯的）。只在有这种字才换，平常什么都不改
+  const NC_X = /<(?=[a-z!\/?])/gi;
+  const ncStr = s => { if (s.indexOf('<') >= 0) s = s.replace(NC_X, '＜'); if (s.indexOf('=') >= 0 && (s.indexOf('"') >= 0 || s.indexOf("'") >= 0)) s = s.replace(/"/g, '”').replace(/'/g, '’'); return s; };
+  function netClean(v, n = 0) {
+    if (typeof v === 'string') return ncStr(v); if (!v || typeof v !== 'object') return v; if (n > 40) return null;
+    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) { const x = v[i]; if (typeof x === 'string' || (x && typeof x === 'object')) v[i] = netClean(x, n + 1); } return v; }
+    if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v;
+    for (const k of Object.keys(v)) { const x = v[k], q = ncStr(k); if (q !== k || k === '__proto__') { delete v[k]; if (k !== '__proto__') v[q] = netClean(x, n + 1); } else if (typeof x === 'string' || (x && typeof x === 'object')) v[k] = netClean(x, n + 1); }
+    return v;
+  }
+  // stOK：房间资料的样子对不对。不对的不拿来画（一份坏的会让房间里每个人都卡住）
+  const isO = x => !!x && typeof x === 'object' && !Array.isArray(x), stOK = st => isO(st) && typeof st.hostId === 'string' && Array.isArray(st.players) && st.players.every(p => isO(p) && typeof p.id === 'string') && isO(st.opts) && !!st.g && typeof st.g === 'object';
   const P = () => (V || S || { players: [] }).players;
   const pname = id => (P().find(p => p.id === id) || {}).name || '?';
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
@@ -215,7 +228,7 @@
     const my = keep || ++joinN; loading('进入房间 ' + c + '…');
     const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
     if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
-    if (c === HALL && (!data || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
+    if (c === HALL && (!data || !stOK(data.state) || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
       const st = { v: VER, code: HALL, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, wins: {}, last: null };
       const r = await netTry(() => (data ? sb.from('ndg_rooms').update({ state: st, ver: (data.ver || 0) + 1 }).eq('code', HALL) : sb.from('ndg_rooms').insert({ code: HALL, state: st, ver: 1 })), '进入大厅', my); if (r.stop) return;
       if (r.error && r.error.code !== '23505') return home(netErr(r.error) ? NET_SORRY : '开大厅失败：' + r.error.message);
@@ -223,7 +236,8 @@
     }
     const lk = auRoom() === c, was = lk || store.get('pg.lastRoom', null) === c, gone = () => { store.del('pg.lastRoom'); if (lk) history.replaceState(null, '', location.pathname); }; // 从链接来、房间没有了：拿掉网址的房间码，不然一直停在「朋友叫你进房间」
     if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
-    if (data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
+    if (isO(data.state) && data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
+    if (!stOK(data.state)) { gone(); return home('这个房间坏了，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
     if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
@@ -241,7 +255,7 @@
   async function loadRows() {
     const c = code;
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
-    if (data && c === code) rows = data;
+    if (data && c === code) rows = netClean(data);
   }
   // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
   let seenAt = 0;
@@ -312,7 +326,7 @@
     try {
       if (asScreen) {
         fast.peer = new Peer(id, { debug: 0 });
-        fast.peer.on('connection', c => c.on('data', m => onMsg(m)));
+        fast.peer.on('connection', c => c.on('data', m => { if (isO(m)) onMsg(netClean(m)); }));
       } else {
         fast.peer = new Peer({ debug: 0 });
         fast.peer.on('open', () => { fast.conn = fast.peer.connect(id, { reliable: false }); });
@@ -341,7 +355,7 @@
     netOut({ b });
   }
   // ───── 直连（WebRTC）：手机跟手机直接讲，不用绕去服务器，快很多；连不到的人才走服务器 ─────
-  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, room: '', ok: false }, netSeen = {};
+  const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, room: '', ok: false }, netSeen = Object.create(null);
   const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0)); // 9s → 18s → 36s → 72s → 最多 2 分钟
   let netSeq = Math.floor(Math.random() * 1e9);
   const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
@@ -396,12 +410,12 @@
     if (miss) { try { chan.send({ type: 'broadcast', event: 'g', payload: pkt }); } catch {} }
   }
   function netIn(pkt) {
-    if (!pkt) return;
-    if (pkt.f && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 300) s.splice(0, 150); }
+    if (!isO(pkt)) return;
+    if (typeof pkt.f === 'string' && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 300) s.splice(0, 150); }
     if (pkt.s) { if (pkt.s.c !== code) return; if (pkt.s.pv) { if (pkt.s.v === ver + 1) provShow(pkt.s.st); } else if (pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; } // 新状态：比等数据库通知快
     if (pkt.e) { fx.emoji(pkt.e.e, pname(pkt.e.id), pcolor(pkt.e.id)); return; }
     const G = S && S.phase === 'play' && GAMES[S.game]; if (!G || !G.onMsg) return;
-    for (const m of pkt.b || [pkt]) { try { G.onMsg(m); } catch (e) { console.error(e); } }
+    for (const m of Array.isArray(pkt.b) ? pkt.b : [pkt]) { try { if (isO(m)) G.onMsg(netClean(m)); } catch (e) { console.error(e); } }
   }
   // 免费服务器一秒最多 100 条消息：人越多，每个人发得越慢
   const netHz = n => clamp(Math.floor(64 / Math.max(1, n)), 4, 12);
@@ -423,13 +437,15 @@
   // 「先给你看」：房主一改就直接传给大家先画出来，不用等数据库（那一下要 0.2 秒）。真的存进去之后会再对一次；1.5 秒没对上就退回去。
   let Sreal = null, provT = null;
   function provDrop() { clearTimeout(provT); provT = null; if (Sreal) { S = Sreal; Sreal = null; return true; } return false; }
-  function provShow(st) { if (busy || !S) return; if (!Sreal) Sreal = S; S = st; clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); render(); }
+  function provShow(st) { if (busy || !S || !stOK(st)) return; if (!Sreal) Sreal = S; S = netClean(st); clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); netDraw(); }
+  const netDraw = () => { try { render(); } catch (e) { console.error(e); } }; // 别人传来的那份画不出来：留在上一个画面，等下一份。以前会整个停住，进房间的人一直转圈
   function applyState(st, v) {
+    if (!stOK(st)) return;
     clearTimeout(provT); provT = null; Sreal = null;
-    const was = role; S = st; ver = v;
+    const was = role; S = netClean(st); ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
     if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
-    render();
+    netDraw();
   }
 
   // 网络抖一下：同一份再送几次（0.4 / 1.2 / 2.5 秒），不要一失败就把人家刚按的丢掉。一次最多等 6 秒，不然换 wifi 时会永远卡在「存着」、之后什么都按不动
@@ -465,9 +481,9 @@
         await new Promise(r => setTimeout(r, 60 + Math.random() * 160));
         const fresh = await netRace(sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle());
         if (code !== c) return false;
-        if (again && fresh.data && fresh.data.ver === base + 1 && canon(fresh.data.state) === canon(next)) { S = fresh.data.state; ver = base + 1; return true; } // 其实上一次已经存到，只是回条丢了：不要再做一次
+        if (again && fresh.data && fresh.data.ver === base + 1 && canon(fresh.data.state) === canon(next)) { S = netClean(fresh.data.state); ver = base + 1; return true; } // 其实上一次已经存到，只是回条丢了：不要再做一次
         if (!fresh.data && ver === base) S = prev; // 拿不到新的：从没改过的那份再做，不可以叠上去变成按两次
-        if (fresh.data) { S = fresh.data.state; ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
+        if (fresh.data) { S = stOK(fresh.data.state) ? netClean(fresh.data.state) : prev; /* 坏的那份：用没坏的盖回去 */ ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
       }
       fx.toast('太多人同时按，再按一次');
       return false;
