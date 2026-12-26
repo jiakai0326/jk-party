@@ -1,0 +1,40 @@
+env 280 剩 0
+ios: WebKit 27.2
+ok   刘海 room1 844x340 
+ok   刘海 room1 932x380 
+ok   刘海 guest 844x340 
+ok   刘海 guest 932x380 
+ok   刘海 room6 844x340 
+ok   刘海 room6 932x380 
+ok   刘海 room12 844x340 
+ok   刘海 room12 932x380 
+ok   刘海 guest12 844x340 
+ok   刘海 guest12 932x380 
+ok   刘海 invite2 844x340 
+ok   刘海 invite2 932x380 
+ok   刘海 pick 844x340 
+ok   刘海 pick 932x380 
+ok   刘海 set_hook 844x340 
+ok   刘海 set_hook 932x380 
+ok   刘海 set_hide 844x340 
+ok   刘海 set_hide 932x380 
+ok   刘海 set_kart 844x340 
+ok   刘海 set_kart 932x380 
+ok   刘海 set_ndg 844x340 
+ok   刘海 set_ndg 932x380 
+ok   刘海 menu 844x340 
+ok   刘海 menu 932x380 
+mic undefinedfalse
+ok   刘海 mic 844x340 
+ok   刘海 mic 932x380 
+ok   刘海 ready_tug 844x340 
+ok   刘海 ready_tug 932x380 
+ok   刘海 ready_tug_g 844x340 
+ok   刘海 ready_tug_g 932x380 
+ok   刘海 ready_hook 844x340 
+ok   刘海 ready_hook 932x380 
+ok   刘海 ready_hook_g 844x340 
+ok   刘海 ready_hook_g 932x380 
+用了 60 秒
+ok   没有程式错误 
+ALL OK
