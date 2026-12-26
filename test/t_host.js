@@ -10,7 +10,7 @@ const real = p => { p.w.URL = { createObjectURL: () => 'blob:x', revokeObjectURL
 const G = {
   brawl: { t: 'bm', bot: 1, n: 1 }, blast: { t: 'bM', n: 1 }, flap: { t: 'fb', n: 3, pre: 7000 },
   tug: { t: 'tg', n: 2, set: 'g.dur = 60', v: (m, st) => Math.min(...st.g.ids.filter(i => i.startsWith('bot')).map(i => m.n[i] ?? 1e9)) },
-  slope: { t: 'sl', bot: 1, n: 1, v: m => m.z, pre: 7000 },
+  slope: { t: 'sl', bot: 1, n: 1, v: m => m.z, pre: 7000, out: (m, st) => (st.g.res || {})[m.id] != null },
   taxi: { t: 'tx', n: 1, v: m => m.d, set: 'g.lives = 99' }, boat: { t: 'bp', n: 2, v: m => m.d, pre: 14000, set: 'g.lives = 99' },
   tilt: { t: 'tb', n: 1, v: m => m.x + m.y, push: "co.pad = { x: 0.35, y: 0.35 }", pre: 5200 },
   snakec: { t: 'ns', n: 1, v: m => m.n, put: "co.h && (co.h.got = 3)", pre: 5000 },
@@ -26,7 +26,7 @@ const G = {
     if (c.set) await h.save(st => { new Function('g', c.set)(st.g); });
     if (c.push) for (const p of L) p.x(c.push);
     if (c.put) { await W.run(3500); h.x(c.put); }
-    await W.run(c.pre || 9000); const st = W.db(), last = log.filter(e => e[1] === 'pa').pop(), at = W.now; if (go < 8 && (!last || at - last[0] > 1000)) continue; // 房主还没走，电脑就已经输了 / 这一关已经完了：没有东西可以接，再开一局
+    await W.run(c.pre || 9000); const st = W.db(), last = log.filter(e => e[1] === 'pa').pop(), at = W.now; if (go < 8 && (!last || at - last[0] > 1000 || (c.out && c.out(last[2], st)))) continue; // 房主还没走，电脑就已经输了 / 这一关已经完了：没有东西可以接，再开一局
     h.dead = 1; for (const x of [...W.chans]) if (x.p === h) W.chans.delete(x); for (const x of W.chans) for (const y of x.hs) if (y.type === 'presence') y.cb(); // 整支手机不见了
     const took = await W.until(() => W.db().hostId !== 'pa', 20000), t1 = W.now; await W.run(3000); const nw = log.filter(e => e[1] === W.db().hostId && e[0] >= at);
     say(`${g}: somebody else is host within 15 s`, took && t1 - at < 15000, ((t1 - at) / 1000).toFixed(1) + ' s');
