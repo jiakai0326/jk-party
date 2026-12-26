@@ -1,0 +1,65 @@
+// 👆 房间里和游戏里：手指按着的那一下，刚好别人动作、画面重画，放手有没有反应。node test/t_tap.js [room|game|swap][:old][:游戏+游戏]
+// old = 拿 index.html（线上那一版）量，只印数字。名字全部是假的
+const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'room').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), KS = (ARG.slice(1).find(x => x !== 'old') || '').split('+').filter(Boolean);
+if (OLD) process.env.HTML = path.join(__dirname, '..', 'index.html');
+const { boot, client, sleep, done } = require('./lib');
+let bad = 0; const out = [], put = s => { out.push(s); console.log(s); }, say = (t, ok, x = '') => { if (!ok && !OLD) bad++; put((ok ? 'ok   ' : OLD ? 'old-no ' : 'FAIL ') + t + (ok ? '' : ' ' + JSON.stringify(x))); };
+const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=TAP ' + process.argv.slice(2).join(' ') + '::' + out.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
+const lim = (p, ms) => Promise.race([p, sleep(ms)]);
+(async () => {
+  await boot({ lat: 5, live: true });
+  const H = await client('房主'), code = (await H.st()).code, A = await client('阿一', { room: code }), B = await client('阿二', { room: code }); await sleep(900); const all = [H, A, B];
+  for (const c of all) {
+    c.cdp = await c.page.context().newCDPSession(c.page); c.p = s => c.ev(s => window.__party.x(s), s);
+    await c.ev(() => { window.__c = []; const f = e => { let t = e.target; while (t && t !== document && !t.onclick) t = t.parentElement; if (t && t !== document && t.onclick) window.__c.push(t.id || JSON.stringify(t.dataset)); }; addEventListener('click', f, true); });
+  }
+  // 按着 sel，60 毫秒后别人做事，一共按 hold 毫秒才放。kept = 放手时那一格还是同一个；did = 放手真的按到「同一个」按钮
+  const press = async (c, sel, change, how, hold = 200) => {
+    const p = await c.ev(s => { const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return null; e.scrollIntoView({ block: 'center' }); window.__e = e; window.__k = e.id || JSON.stringify(e.dataset); window.__c.length = 0; const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, h = document.elementFromPoint(x, y); return h && e.contains(h) ? [x, y] : null; }, sel); if (!p) return null;
+    if (how === '手指') await c.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1] }] }); else { await c.page.mouse.move(...p); await c.page.mouse.down(); }
+    const t = Date.now(); await sleep(50); await lim(change(), 900); await sleep(Math.max(60, hold - (Date.now() - t))); const kept = await c.ev(() => window.__e.isConnected);
+    if (how === '手指') await c.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await c.page.mouse.up();
+    await sleep(120); return { kept, did: await c.ev(() => window.__c.includes(window.__k)) };
+  };
+  const fin = async () => { put('BAD ' + bad); put('ERRORS ' + JSON.stringify(await done(all))); note(); process.exit(0); };
+
+  if (WHAT === 'room') {
+    const N = 8, L = f => H.p('window.__party.lobby.' + f);
+    const run = async (t, c, sel, before, change, after) => { for (const how of ['手指', '滑鼠']) { let k = 0, d = 0, n = 0; for (let i = 0; i < N; i++) { await before(i); await sleep(160); const r = await press(c, sel, () => change(i), how); if (!r) { put('   没有找到 ' + sel); continue; } n++; if (r.kept) k++; if (r.did) d++; if (after) await after(i); await sleep(120); } put(`INFO ${t}（${how}）：放手时那一格还在 ${k}/${n}，按到 ${d}/${n}`); say(`${t}（${how}）每次都按得到`, n === N && k === n && d === n, [k, d, n]); } };
+    await H.p("window.__party.lobby.pickGame('quiz')"); await sleep(300);
+    const lobbyOn = async () => { await H.p("window.__party.lobby.rdyCancel()"); await sleep(120); await H.p("window.__party.lobby.ready()"); await A.page.waitForSelector('#rdyOk', { timeout: 5000 }); };
+    await run('准备单 · 访客按「准备好」，另一个人同时准备好', A, '#rdyOk', lobbyOn, () => B.p('window.__party.lobby.rdyOk()'));
+    await run('准备单 · 房主按「直接开始」，有人同时准备好', H, '#rdyGo', lobbyOn, () => B.p('window.__party.lobby.rdyOk()'), async () => { await H.p('window.__party.lobby.toLobby()'); await sleep(350); });
+    await H.p('window.__party.lobby.rdyCancel()'); await sleep(300);
+    const other = i => B.p('window.__party.lobby.preRdy()');
+    await run('房间 · 访客按「准备」，另一个人同时按', A, '#rmRdy', async () => {}, other);
+    await run('房间 · 房主按「开始」，有人同时准备', H, '#start', async () => { await H.p('window.__party.lobby.rdyCancel()'); await sleep(150); }, other, async () => { await H.p('window.__party.lobby.rdyCancel()'); await sleep(150); });
+    await H.p('window.__party.lobby.rdyCancel()'); await sleep(200);
+    await run('菜单 · 房主按「换游戏」，有人同时改名单', H, '#mSwitch', async () => { await H.p("(rmPick(false), ui.menu = true, render('ov'))"); }, i => H.p(i % 2 ? "window.__party.save(st => { st.players = st.players.filter(p => !p.bot && !String(p.id).startsWith('bot')); })" : 'window.__party.lobby.bot()'), async () => { await H.p("(rmPick(false), ui.menu = false, render('ov'))"); });
+    await H.p("window.__party.save(st => { st.players = st.players.filter(p => !p.bot && !String(p.id).startsWith('bot')); })"); await sleep(300);
+    await run('菜单 · 房主按「请出去」，有人同时进来', H, '[data-mk]', async () => { await H.ev(() => { window.confirm = () => false; }); await H.p("(ui.menu = true, render('ov'))"); }, i => H.p(i % 2 ? "window.__party.save(st => { st.players = st.players.filter(p => !p.bot && !String(p.id).startsWith('bot')); })" : 'window.__party.lobby.bot()'), async () => { await H.p("(ui.menu = false, render('ov'))"); });
+    await H.p("window.__party.save(st => { st.players = st.players.filter(p => !p.bot && !String(p.id).startsWith('bot')); })"); await sleep(300);
+    await run('选游戏 · 房主按一个游戏，有人同时准备', H, '#allTiles [data-game=hook]', async () => { await H.p("(ui.gs = null, rmPick(true), render(true))"); }, other, async () => { await H.p("(ui.gs = null, render('ov'))"); });
+    await run('游戏设定 · 房主按一个选项，有人同时准备', H, '#gsBox [data-opt]', async () => { await H.p("(ui.gs = 'hook', ui.gsMore = true, render('ov'))"); }, other);
+    await H.p("(ui.gs = null, rmPick(false), render(true))");
+    await fin();
+  }
+
+  if (WHAT === 'game') { // 每个「按一下」的游戏：我按着的时候，别人也按了他自己的
+    const keys = KS.length ? KS : await H.ev(() => Object.keys(window.__party.GAMES)), T = [];
+    const pickable = () => { const no = /Again|Lobby|rotBtn|menuBtn|micBtn|emoBtn|wEnd|wTake|micChip/; return [...document.querySelectorAll('#app [id], #app [data-nothing], #app button, #app *')].filter((e, i, a) => a.indexOf(e) === i && e.onclick && !e.disabled && !no.test(e.id) && !e.closest('.top') && e.getClientRects().length); };
+    for (const k of keys) {
+      const row = { k, n: 0, kept: 0, did: 0, chg: 0 }; await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(200); await H.ev(() => window.__party.lobby.start()); await sleep(1100);
+      for (let i = 0; i < 5; i++) { for (const [me, him] of [[A, B], [B, H], [H, A]]) {
+        if (row.n >= 6 || (i > 1 && !row.n)) continue; const tag = await me.ev(`(() => { const L = (${pickable})(); document.querySelectorAll('[data-zz]').forEach(e => e.removeAttribute('data-zz')); const e = L[L.length - 1]; if (!e) return 0; e.setAttribute('data-zz', 1); return e.outerHTML.slice(0, 80); })()`); if (!tag) continue;
+        const v0 = await me.ev(() => document.querySelector('#app').innerHTML.length + document.querySelector('#app').innerText);
+        const r = await press(me, '[data-zz]', () => him.ev(`(() => { const L = (${pickable})(); const e = L[Math.floor(Math.random() * L.length)]; if (e) e.click(); })()`), i % 2 ? '滑鼠' : '手指', 230); if (!r) continue; row.n++; if (r.kept) row.kept++; if (r.did) row.did++;
+        if (!r.kept || !r.did) row.eg = tag; } await sleep(250); }
+      T.push(row); if (row.n && (row.kept < row.n || row.did < row.n)) put(`INFO ${k}：还在 ${row.kept}/${row.n}，按到 ${row.did}/${row.n}  ${row.eg}`);
+      await H.ev(() => window.__party.lobby.toLobby()); await sleep(400);
+    }
+    put('INFO 有按钮的游戏 ' + T.filter(r => r.n).length + ' 个；没事的 ' + T.filter(r => r.n && r.kept === r.n && r.did === r.n).map(r => r.k).join(' ') + '；没有 onclick 按钮的 ' + T.filter(r => !r.n).map(r => r.k).join(' '));
+    put('INFO 合计 还在 ' + T.reduce((a, r) => a + r.kept, 0) + '/' + T.reduce((a, r) => a + r.n, 0) + '，按到 ' + T.reduce((a, r) => a + r.did, 0));
+    await fin();
+  }
+})().catch(e => { console.log('CRASH', e.stack); put('FAIL crash ' + e.message); note(); process.exit(1); });
