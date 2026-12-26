@@ -34,6 +34,9 @@ t_mic_relay 65
 t_hall 61
 t_cast 60
 t_smoke 60
+t_open:slow 70
+t_open:cut 30
+t_open:off 15
 t_admin 60
 t_hook_ko:789 59
 t_hook_rate:page 52

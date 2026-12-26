@@ -56,8 +56,44 @@ import subprocess, shutil
 if shutil.which('node'):
     _r=subprocess.run(['node','--check','-'],input=app.encode('utf8'),capture_output=True)
     if _r.returncode: sys.exit('build.py 停：程式读不起来\n'+'\n'.join(l[:300] for l in _r.stderr.decode('utf8','replace').splitlines()[:6]))
-out=t.replace('/*CSS*/',css,1).replace('/*APP*/',app,1)
+# 🚪 先到的登入页（src/early.js）：放在最前面，大段的东西还在下载就看得到、写得进去。登入页的程式和 CSS 都是从正本剪来的，不会两边不一样
+def cut(f,a,b):  # 剪 f 里面从 a 到 b（包括 b）的那一段；找不到或有两段就停
+    s=open('src/'+f,encoding='utf8').read(); assert s.count(a)==1,'early 剪不到：%s %s'%(f,a); i=s.index(a); return s[i:s.index(b,i)+len(b)]
+_auth=open('src/auth.js',encoding='utf8').read()
+_pre='\n'.join([cut('app.js','  const $ = s =>','\n'),cut('app.js','  const NS = (','\n'),cut('app.js','  const store = {','\n  };\n'),cut('app.js','  const esc = s =>','\n'),cut('app.js','  const netErr = ','\n'),cut('app.js','  const uiGlass = ','\n'),cut('online.js','  const olName = ','\n')])
+early=open('src/early.js',encoding='utf8').read()
+for k,v in [('/*__PRE__*/',_pre),('/*__AUTH__*/',_auth),('/*__KB__*/',cut('app.js','  const vv = window.visualViewport;',"document.addEventListener('focusout', () => setTimeout(kbFit, 120));"))]:
+    assert early.count(k)==1,k; early=early.replace(k,v)
+css=re.sub(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|/\*.*?\*/',lambda m:'' if m[0][:2]=='/*' else m[0],css,flags=re.S)
+def css_early(s,words):  # 只留登入页用得到的规则（顺序不变）。后面整份 CSS 会再来一次，所以最后的样子跟以前一模一样
+    out=[]; i=0
+    while i<len(s):
+        j=s.find('{',i); k=s.find(';',i)
+        if j<0: break
+        if 0<=k<j: out.append(s[i:k+1].strip()); i=k+1; continue  # @import 这种没有大括号的
+        d=1; e=j+1
+        while d: d+={'{':1,'}':-1}.get(s[e],0); e+=1
+        h=s[i:j].strip(); body=s[j+1:e-1]; i=e
+        if re.match(r'@(media|supports|layer|container)',h):
+            x=css_early(body,words)
+            if x: out.append(h+'{'+x+'}')
+        elif h.startswith('@') or any(set(re.findall(r'[.#]([A-Za-z_][\w-]*)',re.sub(r':not\([^()]*\)','',q)))<=words for q in re.split(r',(?![^()]*\))',h)): out.append(h+'{'+body+'}')
+    return ''.join(out)
+_cls=lambda s:[x[0]+x[1] for x in re.findall(r'(?:class|id)="([^"]*)"|className = \'([^\']*)\'',s)]
+_w=set(re.findall(r'[A-Za-z_][\w-]*',' '.join(_cls(early)+_cls(t[:t.index('/*EARLY*/')]))))|set(re.findall(r"auBtn\('(\w+)'",_auth))|{'glass','kb','sm'}
+css0=css_early(css,_w); _kf=set(re.findall(r'animation(?:-name)?:([^;}]+)',re.sub(r'@(?:-webkit-)?keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}','',css0)))
+css0=re.sub(r'@(?:-webkit-)?keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}',lambda m:m[0] if any(re.search(r'(?<![\w-])'+re.escape(m[1])+r'(?![\w-])',x) for x in _kf) else '',css0)
+# ✂️ 拿掉程式里的注解和每行前面的空格（压缩后省约 13%）。用 node 自己的解析器切，切完再读一次，每一个字都要跟原本一样，不一样就停。没有 node = 不切，照样能用
+def squeeze(js,name):
+    if not shutil.which('node'): print('没有 node：注解没拿掉'); return js
+    r=subprocess.run(['node','--no-warnings','--expose-internals','src/squeeze.js'],input=js.encode('utf8'),capture_output=True)
+    if r.returncode: sys.exit('build.py 停：%s 拿掉注解以后不一样\n%s'%(name,r.stderr.decode('utf8','replace')[:600]))
+    return r.stdout.decode('utf8')
+app=squeeze(app,'app'); early=squeeze(early,'early')
+assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式
+out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
+assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(len(out)))
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit
 _d=[v for v in _nv if _k(v)>_k(VERSION)]
 print('news: v%s ok'%VERSION + (('，草稿（玩家还看不到）：'+', '.join(_d)) if _d else ''))
