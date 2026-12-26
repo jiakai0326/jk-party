@@ -680,7 +680,9 @@
       home();
     },
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
-    takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
+    takeover() { save(st => { // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
+      if (!st.players.some(p => p.id === me.id)) { if (st.players.length >= MAX) { const i = st.players.findIndex(p => !isOn(p.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(p.id))); if (i < 0) return false; st.players.splice(i, 1); } st.players.push({ id: me.id, name: me.name, chips: st.startChips, ch: me.ch }); }
+      st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
     requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
     answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
@@ -729,7 +731,7 @@
     // 房主不在 15 秒：在线的人里面 id 最小的那个自动当房主
     if (role === 'guest' && !online.has(S.hostId)) {
       if (!hostGoneSince) hostGoneSince = Date.now();
-      const first = [...online].filter(id => S.players.some(p => p.id === id)).sort()[0];
+      const on = [...online].sort(), first = on.find(id => S.players.some(p => p.id === id)) || on.find(id => rows.some(r => r.pid === id)); // 名单上的人全部断线了：换刚进来、还没有人帮他加进名单的人，不然没有房主就永远加不进
       if (Date.now() - hostGoneSince > 10000 && first === me.id) lobby.takeover();
     }
     // 房主：大厅里离线超过 1 分钟的人请出去（不然名单一直变长）
