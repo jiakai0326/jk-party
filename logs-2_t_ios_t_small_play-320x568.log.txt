@@ -1,0 +1,14 @@
+env 239 剩 0
+ios: WebKit 27.2
+LOOK g_hook web cut ttl「🪝 勾勾乐」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hook app cut ttl「🪝 勾勾乐」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hook land small 94x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide web cut ttl「🪑 躲猫猫」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide app cut ttl「🪑 躲猫猫」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_hide land small 94x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK g_kart web cut ttl「🏎️ 漂移小车」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK g_kart app cut ttl「🏎️ 漂移小车」 | small 68x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK g_kart land small 94x30 #menuBtn「房间TVGY」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 32x32 #katSet「⚙️」
+用了 47 秒
+ok   没有程式错误 
+ALL OK

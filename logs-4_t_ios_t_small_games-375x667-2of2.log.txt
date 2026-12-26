@@ -1,0 +1,123 @@
+env 239 剩 0
+ios: WebKit 27.2
+LOOK banluck web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK banluck land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK swing web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK swing land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snake web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snake land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spy web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spy land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tug web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tug land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK bomb web out av「🤖」 335,204,58,58 | out SMALL「WWWWWWWWWWWW」 293,266,142,17 | out av「🤖」 335,317,58,58 | out SMALL「小鱼Fish」 340,379,47,17 | small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK bomb land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK flap web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK flap land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK crew web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 35x40 nohold「⬆」 | small 35x40 nohold「➡」 | small 35x40 nohold「⬇」 | small 35x40 nohold「⬅」
+LOOK crew land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 nohold「⬆」 113,213,40,40 by nohold「1」 | covered 3/5 nohold「➡」 156,213,40,40 by cw-dial「123」 | covered 3/5 nohold「⬇」 200,213,40,40 by cw-dial「123」 | covered 4/5 nohold「⬅」 243,213,40,40 by nohold「3」 | small 74x24 cw-btn「按」 | covered 3/5 cw-btn「按」 433,229,74,24 by cw-sw「关着」
+LOOK blind web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK blind land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK count web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK count land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK big2 web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 70x34 b2o「单张3♠」 | small 70x34 b2o「单张4♥」 | small 70x34 b2o「单张5♥」 | small 70x34 b2o「单张5♠」
+LOOK big2 land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 70x34 b2o「单张3♠」 | covered 1/5 b2o「单张3♠」 70,70,70,34 by SMALL「1000」 | small 70x34 b2o「单张4♥」 | small 70x34 b2o「单张5♥」 | small 70x34 b2o「单张5♠」
+LOOK cham web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cham land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK just web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK just land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK whoami web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 52x34 #wEnd「结束这局」
+LOOK whoami land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 52x34 #wEnd「结束这局」
+LOOK likely web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK likely land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tod web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 39x34 #tdEnd「回大厅」
+LOOK tod land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 39x34 #tdEnd「回大厅」
+LOOK quiz web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 104x34 #qzShow「不等了，公布答案」
+LOOK quiz land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 104x34 #qzShow「不等了，公布答案」
+LOOK gartic web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK gartic land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hoo web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hoo land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK maid web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK maid land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK c4 web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK c4 land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK numbomb web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK numbomb land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cross web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cross land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sumo web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sumo land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mole web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mole land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK brawl web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK brawl land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK street web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK street land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | end SPAN「⚡ POWER」 128,403,71,21 lim 325
+LOOK stack web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK stack land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tiles web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tiles land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK miner web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK miner land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sprint web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sprint land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boss web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boss land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK archery web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK archery land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chairs web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chairs land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK split web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK split land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wheel web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wheel land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK ladder web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK ladder land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK truth2 web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK truth2 land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK guessnum web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK guessnum land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK defuse web small 72x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 57x31 pill「✂️ 剪」
+LOOK defuse land small 98x30 #menuBtn「房间REWE」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 57x31 pill「✂️ 剪」
+LOOK pair web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK pair land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK taxi web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK taxi land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tilt web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tilt land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sum web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sum land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 264x19 cz-b「+8」 | covered 4/5 cz-b「+8」 66,203,264,19 by cz-b「+2」 | small 264x19 cz-b「+4」 | covered 4/5 cz-b「+4」 338,203,264,19 by cz-b「+5」 | small 264x19 cz-b「+2」 | small 264x19 cz-b「+5」
+LOOK lock web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 112x26 nohold「1」 | small 112x26 nohold「2」 | small 112x26 nohold「3」 | small 112x26 nohold「4」 | small 112x26 nohold「5」 | small 112x26 nohold「6」 | small 112x26 nohold「7」
+LOOK lock land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 174x2 nohold「1」 | small 174x2 nohold「2」 | small 174x2 nohold「3」 | small 174x2 nohold「4」 | small 174x2 nohold「5」 | small 174x2 nohold「6」 | small 174x2 nohold「7」
+LOOK sort web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sort land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 173x23 cz-b「🤖一二三四五六七八九十」 | covered 3/5 cz-b「🤖一二三四五六七八九十」 66,195,173,23 by av「🤖」 | small 173x23 cz-b「🤖WWWWWWWWWW」 | covered 3/5 cz-b「🤖WWWWWWWWWW」 247,195,173,23 by av「🤖」 | small 173x23 cz-b「🤖阿花 收 🌵」 | small 173x23 cz-b「🤖Muhammad A」 | covered 3/5 cz-b「🤖Muhammad A」 66,226,173,23 by SMALL「一二三四五六七八九十甲乙」
+LOOK simon web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK simon land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK keepup web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK keepup land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snakec web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snakec land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rope web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rope land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK pong web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #pqCam「📷 关镜头」
+LOOK pong land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #pqCam「📷 关镜头」
+LOOK bow web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #bwCam「📷 关镜头」
+LOOK bow land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #bwCam「📷 关镜头」
+LOOK dunk web out B「0」 372,512,24,20 | out I「4」 420,515,8,13 | out EM「阿花」 452,513,26,18 | out B「0」 485,512,24,20 | out I「5」 533,515,8,13 | out EM「Muhammad Ali」 564,514,64,15 | out B「0」 635,512,24,20 | out I「6」 683,515,8,13 | out EM「小鱼Fish」 715,513,56,18
+LOOK dunk land out I「6」 683,287,8,13 | out EM「小鱼Fish」 715,285,56,18 | out B「0」 778,284,24,20 | small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 60x36 #dkCam「📷 关」
+LOOK escape web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK escape land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK zap web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 115x30 #zpTap「👆 点画面开枪：关」 | covered 0/5 #zpTap「👆 点画面开枪：关」 13,490,115,30 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpRl「🔄换弹」 192,460,60,60 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpFire「◉开枪」 264,430,96,96 by zp-err「📷 镜头被拒绝了这个游」
+LOOK zap land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 115x30 #zpTap「👆 点画面开枪：关」 | covered 0/5 #zpTap「👆 点画面开枪：关」 13,262,115,30 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpRl「🔄换弹」 504,238,54,54 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpFire「◉开枪」 568,214,84,84 by zp-err「📷 镜头被拒绝了这个游」
+LOOK snooker web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snooker land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 56x36 #tqSpin「塞」 | small 50x36 #tqZoom「🔍」 | small 50x36 #tqQuit「认输」
+LOOK kart web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK kart land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 32x32 #katSet「⚙️」
+LOOK horde web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK horde land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hide web small 72x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 #hidJump「⬆️跳」 217,407,58,58 by #hidMain「🪄变成冰桶」
+LOOK hide land small 98x30 #menuBtn「房间REWE」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 #hidJump「⬆️跳」 509,185,58,58 by #hidMain「🪄变成冰桶」
+用了 197 秒
+ok   没有程式错误 
+ALL OK
