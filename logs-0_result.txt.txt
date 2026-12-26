@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_chal_next 31s lane 1 | exit 1 | will run it again alone
+    | name: 'TimeoutError'
+    | at /home/runner/work/jk-party/jk-party/test/t_chal_next.js:11:169 {
+    | log: [ "  - waiting for locator('#chNew') to be visible" ],
+    | }
+RERUN t_chal_next alone (try 2 of 2) ...
+FAIL t_chal_next 31s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | name: 'TimeoutError'
+    | at /home/runner/work/jk-party/jk-party/test/t_chal_next.js:11:169 {
+    | log: [ "  - waiting for locator('#chNew') to be visible" ],
+    | }
+::error title=FAIL t_chal_next (twice)::second try: exit 1%0Aname: 'TimeoutError'%0Aat /home/runner/work/jk-party/jk-party/test/t_chal_next.js:11:169 {%0Alog: [ "  - waiting for locator('#chNew') to be visible" ],%0A}%0Afirst try: exit 1%0Aname: 'TimeoutError'%0Aat /home/runner/work/jk-party/jk-party/test/t_chal_next.js:11:169 {%0Alog: [ "  - waiting for locator('#chNew') to be visible" ],%0A}
+
+REAL FAILURE: t_chal_next [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.0 min
+::error title=RED::FAIL t_chal_next 31s%0A1.0 min
+seconds: t_chal_next 31

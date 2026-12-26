@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:blink 38s lane 1 | 4 FAIL line(s): FAIL blink no challenge | will run it again alone
+    | FAIL blink no challenge
+    | FAIL blink challenge
+    | FAIL blink not logged in
+    | FAILED 3
+RERUN t_newbie:blink alone (try 2 of 2) ...
+FAIL t_newbie:blink 38s lane 1 | 4 FAIL line(s): FAIL blink no challenge | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL blink no challenge
+    | FAIL blink challenge
+    | FAIL blink not logged in
+    | FAILED 3
+::error title=FAIL t_newbie blink (twice)::second try: 4 FAIL line(s): FAIL blink no challenge%0AFAIL blink no challenge%0AFAIL blink challenge%0AFAIL blink not logged in%0AFAILED 3%0Afirst try: 4 FAIL line(s): FAIL blink no challenge%0AFAIL blink no challenge%0AFAIL blink challenge%0AFAIL blink not logged in%0AFAILED 3
+
+REAL FAILURE: t_newbie:blink [4 FAIL line(s): FAIL blink no challenge]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.3 min
+::error title=RED::FAIL t_newbie:blink 38s%0A1.3 min
+seconds: t_newbie:blink 38

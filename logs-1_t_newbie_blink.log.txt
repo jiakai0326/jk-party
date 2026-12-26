@@ -1,0 +1,11 @@
+INFO no challenge: ["draw 255","fade end 530","draw 1762","fade end 1980"]
+INFO no challenge second time: ["draw 124","fade end 340"]
+FAIL blink no challenge 
+INFO challenge: ["draw 214","fade end 483","draw 1720","fade end 1949"]
+INFO challenge second time: ["draw 124","fade end 353"]
+FAIL blink challenge 
+INFO not logged in: []
+INFO not logged in second time: []
+FAIL blink not logged in 
+ok   没有程式错误 
+FAILED 3
