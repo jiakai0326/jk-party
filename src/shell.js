@@ -109,7 +109,7 @@
     show.forEach((u, i) => {
       const id = String(u.id), [x, y, h] = SH_AT[at[i]]; let e = has[id]; const who = shWho(u), k = who.vk || who.id; keep.add(id);
       if (!e) { e = document.createElement('button'); e.className = 'sh-p'; e.dataset.u = id; e.innerHTML = '<i class="bub"></i><canvas></canvas><b></b>'; e.onclick = () => { sfx.tap(); shPerson(id); }; box.appendChild(e); }
-      e.style.cssText = `left:${x}%;bottom:${y - 26}px;--h:${h}px;z-index:${200 - y}`; e.classList.toggle('L', x < 15); e.classList.toggle('R', x > 85);
+      e.style.cssText = `left:${x}%;bottom:${y - 26}px;--h:${h}px;z-index:${200 - y}`; e.classList.toggle('L', x < 15); e.classList.toggle('R', x > 85); e.classList.toggle('B', y > 100);
       const d = shDo(u), b = e.firstChild; if (b.textContent !== d) b.textContent = d; b.className = 'bub' + (u.at === 'game' ? ' go' : ''); if (e.lastChild.textContent !== (u.name || '朋友')) e.lastChild.textContent = u.name || '朋友';
       e.setAttribute('aria-label', `${u.name || '朋友'} ${d}`); if (e.dataset.k !== k + h) { e.dataset.k = k + h; shFig(id, e.children[1], who); }
     });

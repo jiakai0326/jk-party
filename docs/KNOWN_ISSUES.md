@@ -2,6 +2,12 @@
 
 ## OPEN
 
+### 📱 小屏（320 宽、横放很矮）（2026-12-26，agent/audit-small）
+- 只给小屏的 css 都写在 `max-width:374px` 或 `(orientation:landscape) and (max-height:300px)` 里面，375 以上不会变。大厅的人在这里用 `--h:…!important` 盖掉 `shStage` 写在 style 的位置，改 `SH_AT` 要一起看。
+- 后面那排的人有 `.B`（`shStage` 加的）：小屏名字放头上，不会被前面的人盖住。
+- 横放（矮过 400）时汉堡、密码锁、调色、凑数、快递、跟着闪、手忙脚乱分左右两边（`extra3.css` 最后一段），键的高度是画面减 92px。上面或下面的条改高了，这个 92 要一起改，再跑 `t_ios:t_small:keys`。
+- `t_small.js` 其他的写法（`shell-375x667` 那种）只印 `LOOK` 和拍图，绿不等于没有问题，要自己看。
+
 ### 🔈 勾勾乐的声音 `src/hook_snd.js`（2026-12-25）
 - 只可以走 `sfx.bus()`，不要自己开 AudioContext。引擎换新的（锁屏、开关麦）之后，`wire()` 会在下一声自动重新接线，不要把 `C` / `bus` 存去别的地方。
 - 声音在选钩子时先算好（一次最多 4 毫秒）；还没好就先用旧的 `sfx.gThrow` 那几个，所以那几个不要删。

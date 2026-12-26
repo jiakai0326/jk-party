@@ -68,6 +68,7 @@ body.glass .mbar{background:var(--g-soft);border-color:var(--g-edge)}body.glass 
 .rm-pk .gbar{top:0;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:linear-gradient(#a9d6ff,#c3e2ff);background:linear-gradient(color-mix(in srgb,var(--g-sky1),var(--g-sky2) 52%),color-mix(in srgb,var(--g-sky1),var(--g-sky2) 74%))}
 .pk-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pk-h>div{flex:1;min-width:0}.pk-h b{display:block;font:900 21px/1.2 var(--fb)}.pk-h small{display:block;font:600 13px/1.4 var(--fb);color:var(--g-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-b{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:99px;font:800 14px/1 var(--fb);color:var(--g-ink);background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-edge)}.pk-b.cupbtn{background:var(--g-ye);color:var(--g-yi)}
+@media (max-width:374px){.pk-h{gap:6px}.pk-h b{font-size:18px;white-space:nowrap}.pk-b{padding:0 8px;font-size:12.5px}}
 .rm-pk .gbar .gsearch{margin:0 0 4px}
 .rm-pk .gsearch input{height:46px;border:0;border-radius:16px;background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-edge);color:var(--g-ink);font-size:16px}.rm-pk .gsearch input::placeholder{color:var(--g-mu);opacity:1}.rm-pk .gsearch input:focus{outline-color:var(--g-pr)}
 .rm-pk .gsearch input::-webkit-search-cancel-button{display:none}.rm-pk .gbar .gsearch #gClear{right:2px;width:44px;height:44px;background:none;color:var(--g-mu);font-size:22px}
@@ -146,6 +147,7 @@ body.glass .hreq{background:var(--g-solid);border:0;color:var(--g-ink)}body.glas
 
 @media (min-width:480px){.rm-pk .gts{grid-template-columns:repeat(3,1fr)}}
 @media (max-height:700px) and (orientation:portrait){.rm-hero{height:186px}}
+@media (max-width:374px) and (max-height:500px) and (orientation:portrait){.rm-hero{height:158px}.rm-hb{bottom:46px}.rm-hb .rm-sw,.rm-sw{min-height:40px}}
 /* 横放：左边游戏和按钮，右边人物 */
 @media (orientation:landscape) and (max-height:520px){
 #app:has(.rm){max-width:920px}#app:has(.rm-pk){max-width:920px}.rm-pk .gts{grid-template-columns:repeat(4,1fr)}.rm-pk .gbar{position:static}
@@ -153,3 +155,4 @@ body.glass .hreq{background:var(--g-solid);border:0;color:var(--g-ink)}body.glas
 .rm>*{grid-column:1}.rm-hero{height:142px;margin:0 0 -20px -16px}.rm-hb{bottom:26px}.rm .crowd{grid-column:2;grid-row:1/span 20;padding-top:6px}.rm>.rm-go{position:static;margin:0;padding:0;background:none}.rm .nrow{margin:0}
 .rm .crowd .plist{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rm .pp,.rm .many .pp{height:128px}
 #ov .sheet{max-width:760px;max-height:96svh}.mn-w{columns:2;column-gap:14px}.mn-g{break-inside:avoid}#ov .gs-h{height:104px}#ov .gs-h .rm-art i{font-size:54px}}
+@media (orientation:landscape) and (max-height:300px){.rm-page .top.rm-top{min-height:50px;padding-top:4px;padding-bottom:2px}.rm-hero{height:100px;margin-bottom:-4px}.rm-hb{bottom:4px}.rm-sw{min-height:40px}.rm-set{padding-top:7px;padding-bottom:0}.rm-set em{line-height:24px}.rm-go .gl-btn{min-height:48px}} /* 320 的手机横着：「开始」不用滑就看得到 */
