@@ -90,6 +90,8 @@ def squeeze(js,name):
     if r.returncode: sys.exit('build.py 停：%s 拿掉注解以后不一样\n%s'%(name,r.stderr.decode('utf8','replace')[:600]))
     return r.stdout.decode('utf8')
 app=squeeze(app,'app'); early=squeeze(early,'early')
+for _s in (app,early):  # iOS 16.4 以前的 Safari 看不懂 (?<=…) 和 (?<!…)：有一个，整份程式就不跑，app 开不了
+    if '(?<=' in _s or '(?<!' in _s: sys.exit('build.py 停：程式里有 (?<= 或 (?<! ，旧 iPhone 会整个开不了，换个写法')
 assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式
 out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
