@@ -187,3 +187,7 @@ t_hook_room 60
 t_match 5
 # 谁赢谁输、今晚排行、个人数据、对决模式：几部手机跑整份 app（纯 node）
 t_win 30
+# 直连死掉的那几秒，打中、抢到、谁倒下会不会不见；会不会算两次、多送、挤爆服务器（纯 node）；net = 真的 WebRTC（只在 GitHub）
+t_link 15
+t_link_net:nat:3 120
+t_link_net:wall:3 120
