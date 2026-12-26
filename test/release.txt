@@ -70,6 +70,7 @@ t_lock:turn 80
 t_lock:host 50
 t_away 120
 t_net 100
+t_solo 30
 t_lobby 80
 t_safe 60
 t_pool 120
