@@ -1,6 +1,7 @@
 // JK 派对 v4：大厅 + 多个游戏（网络：Supabase。房间存在服务器，房主切去 WhatsApp 也不会掉）
 (() => {
   const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
+  { const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; } // iOS 15 没有 roundRect，少了它很多游戏的画面会停
   const MAX = 12, VER = 4;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const app = $('#app');
@@ -9044,7 +9045,8 @@
   }
 
   // 规则一句一行（照句号切；太短的规则就不切）
-  const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
+  // 不可以用 (?<=…)：iOS 16.4 以前的 Safari 看不懂，整份程式都不跑，app 开不了
+  const howHTML = how => { const s = (String(how || '').match(/[^。！？]*[。！？]?/g) || []).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function hostReqHTML() { // 抢房主的提示
