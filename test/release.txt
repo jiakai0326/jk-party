@@ -167,3 +167,4 @@ t_long:play:quick 150
 t_long:turn 80
 # 挑战、运动、大厅的数字，跟另外算的一份对（纯 node，25 组人）
 t_days 90
+t_chal_next 45
