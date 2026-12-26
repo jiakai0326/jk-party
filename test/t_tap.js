@@ -45,6 +45,27 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
     await fin();
   }
 
+  if (WHAT === 'hold') { // 用手指真的点一下：每一颗「按一下」的按钮都要有 click（以前写了 nohold 的在手机上按了没反应）
+    const keys = KS.length ? KS : 'uno big2 draw defuse code escape ndg liar quiz rps'.split(' ');
+    for (const k of keys) { await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(2600); let n = 0, d = 0; const no = [];
+      for (const c of all) for (let i = 0; i < 6; i++) { // 每次重找：按了画面会换
+        const s = await c.ev(i => { const L = [...document.querySelectorAll('#app .nohold')].filter(e => e.onclick && !e.onpointerdown && !e.disabled && e.getClientRects().length); document.querySelectorAll('[data-zz]').forEach(e => e.removeAttribute('data-zz')); const e = L[(i * 3) % Math.max(1, L.length)]; if (!e) return ''; e.setAttribute('data-zz', 1); return e.outerHTML.slice(0, 70); }, i); if (!s) break; const r = await press(c, '[data-zz]', async () => {}, '手指', 90); if (!r) continue; n++; if (r.did) d++; else no.push(s); }
+      if (n) { put(`INFO ${k}：手指点「按一下」的按钮，有反应 ${d}/${n}`); say(`${k} · 手指点得到`, n > 0 && d === n, no.slice(0, 2)); } else put(`INFO ${k}：现在没有这种按钮`); await H.ev(() => window.__party.lobby.toLobby()); await sleep(450); }
+    await fin();
+  }
+
+  if (WHAT === 'swap') { // 抢答：同一题 = 按得到、放手后补上；换了题 = 马上换，这一下不可以算去下一题；按着不放也会更新
+    const start = async () => { if ((await H.st()).phase === 'play') { await H.p('window.__party.lobby.toLobby()'); await sleep(400); } await H.p("window.__party.lobby.pickGame('quiz')"); await sleep(250); await H.p('window.__party.lobby.start()'); await A.page.waitForSelector('[data-qo="1"]'); await sleep(700); };
+    const ans = (c, i) => c.ev(i => document.querySelector(`[data-qo="${i}"]`).click(), i), N = 5; let kept = 0, did = 0, saved = 0, fresh = 0, moved = 0, wrong = 0, gone = 0;
+    for (let i = 0; i < N; i++) for (const how of ['手指', '滑鼠']) { await start(); const r = await press(A, '[data-qo="1"]', () => ans(B, 2), how); await sleep(400); if (r.kept) kept++; if (r.did) did++; const s = await H.st(); if (s.g.ans[await A.p('me.id')] && s.g.ans[await A.p('me.id')].i === 1) saved++; if (/2\/3 答了/.test(await A.ev(() => document.querySelector('#app').innerText))) fresh++; }
+    put(`INFO 抢答 · 别人同时答：那一格还在 ${kept}/${N * 2}，按到 ${did}/${N * 2}，答案真的存进去 ${saved}/${N * 2}，放手后画面是新的 ${fresh}/${N * 2}`); say('抢答 · 别人同时答，我按的也算，画面有补上', kept === N * 2 && did === N * 2 && saved === N * 2 && fresh === N * 2, [kept, did, saved, fresh]);
+    for (let i = 0; i < N; i++) { await start(); const r = await press(A, '[data-qo="1"]', () => H.ev(() => window.__party.save(st => { const g = st.g; g.round += 1; g.qi = g.q[g.round]; g.ans = {}; })), '滑鼠'); await sleep(400); if (!r.kept) moved++; if (r.did) wrong++; if ((await H.st()).g.ans[await A.p('me.id')]) gone++; }
+    put(`INFO 按着的时候换了题：马上换 ${moved}/${N}，按到旧的 ${wrong}/${N}，算去下一题 ${gone}/${N}`); say('按着的时候换了题：马上换，不会算去下一题', moved === N && !wrong && !gone, [moved, wrong, gone]);
+    await start(); const p = await A.ev(() => { const r = document.querySelector('[data-qo="1"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await A.page.mouse.move(...p); await A.page.mouse.down(); await ans(B, 2); await sleep(700); const has = () => A.ev(() => /1\/3 答了/.test(document.querySelector('#app').innerText)), early = await has(); await sleep(1300); const late = await has(); await A.page.mouse.move(5, 5); await A.page.mouse.up(); say('一直按着：1.5 秒后照样更新', (OLD || !early) && late, [early, late]);
+    await start(); await A.page.mouse.move(...p); await A.page.mouse.down(); await ans(B, 2); await sleep(150); await A.page.mouse.move(5, 5); await A.page.mouse.up(); await sleep(600); say('按了又滑开：画面照样补上，没有算答', (await has()) && !(await H.st()).g.ans[await A.p('me.id')]);
+    await fin();
+  }
+
   if (WHAT === 'game') { // 每个「按一下」的游戏：我按着的时候，别人也按了他自己的
     const CK = 'escape quiz wyr spy liar code blind same wave big2 fart cham imp just insider whoami spyf likely tod quip fib gartic hoo maid gomoku c4 memory numbomb rps cross dixit split seven wheel uno ladder charades truth2 emoji guessnum kill defuse burger bomb draw count mind ndg banluck avalon wolf'.split(' '), keys = KS.length ? KS : CK, T = [];
     const pickable = () => { const no = /Again|Lobby|rotBtn|menuBtn|micBtn|emoBtn|wEnd|wTake|micChip/; return [...document.querySelectorAll('#app [id], #app [data-nothing], #app button, #app *')].filter((e, i, a) => a.indexOf(e) === i && e.onclick && !e.disabled && !no.test(e.id) && !e.closest('.top') && e.getClientRects().length); };

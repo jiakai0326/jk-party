@@ -9223,7 +9223,9 @@
   const typing = e => e.target && e.target.closest && e.target.closest('input,textarea');
   document.addEventListener('contextmenu', e => { if (!typing(e)) e.preventDefault(); });
   document.addEventListener('selectstart', e => { if (!typing(e)) e.preventDefault(); });
-  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas') && e.cancelable) e.preventDefault(); }, { passive: false });
+  // 按一下才算的按钮（只有 onclick）不可以挡：挡了 touchstart，手机就不会给 click，用手指按永远没反应（UNO 的牌、锄大地的牌、拆弹的剪线）。电脑的滑鼠没有这件事，所以以前看不出来
+  const tapOnly = e => { let t = e.target; while (t && t !== document && !t.onclick && !t.onpointerdown) t = t.parentElement; return !!t && t !== document && t.tagName !== 'CANVAS' && !!t.onclick && !t.onpointerdown; };
+  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas') && e.cancelable && !tapOnly(e)) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });
