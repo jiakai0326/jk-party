@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.88.0 — 2026-12-26 23:58
+- 横着玩按得到、小屏手机不再叠在一起
+- Previous README: `docs/archive/README_2026-12-26_2358.md`
+
 ## v0.87.0 — 2026-12-26 23:34
 - 挑战：半夜前做完的不会变成新一天的，大厅今天的挑战马上更新
 - Previous README: `docs/archive/README_2026-12-26_2334.md`
