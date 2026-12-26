@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.93.0 — 2026-12-27 04:35
+- 断线时画面停顿变短，最高纪录会补送
+- Previous README: `docs/archive/README_2026-12-27_0435.md`
+
 ## v0.92.0 — 2026-12-27 03:28
 - 断线几秒，打中和倒下不会不见
 - Previous README: `docs/archive/README_2026-12-27_0328.md`

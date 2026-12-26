@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4056972' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4061445' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3360,16 +3360,19 @@ $$('[data-tab]').forEach(el => (el.onclick = () => { ui.btab = el.dataset.tab; b
 const recorded = new Set();
 const OBX = { busy: false, ok: {} };
 const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && x.a && Date.now() - x.at < 2592e5) : []; };
-const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
-function boxSend(k, fn, a, done) {
+const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-80)); else store.del('pg.outbox'); };
+const boxMine = q => (q.fn === 'jk_record' ? !!(acct && acct.token && q.u === acct.id) : q.a.p_pid === me.id);
+function boxSend(k, fn, a, done, u) {
 if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
-OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0 }]); boxFlush();
+OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0, ...(u ? { u } : null) }]); boxFlush();
 }
 async function boxFlush() {
 if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
 try {
-for (let x; (x = boxGet().find(q => !bad.has(q.k) && q.a.p_pid === me.id)); ) {
-const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break;
+for (let x; (x = boxGet().find(q => !bad.has(q.k) && boxMine(q))); ) {
+const tk = x.u && acct.token, { error } = await netRace(sb.rpc(x.fn, x.u ? { p_token: tk, ...x.a } : x.a));
+if (x.u && error && /重新登入/.test(error.message)) { bad.add(x.k); if (acct && acct.token === tk) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); } continue; }
+if (netErr(error)) break;
 if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; }
 boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
 }
@@ -3413,10 +3416,7 @@ $$('[data-sg]').forEach(el => (el.onclick = () => { ui.sgame = el.dataset.sg; st
 }
 function record(game, kind, value, extra, key) {
 if (!acct || recorded.has(key) || value == null || isNaN(value)) return;
-recorded.add(key);
-sb.rpc('jk_record', { p_token: acct.token, p_game: game, p_kind: kind, p_value: value, p_extra: extra || {}, p_key: key }).then(({ error }) => {
-if (error && /重新登入/.test(error.message)) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); }
-});
+recorded.add(key); boxSend(acct.id + '|' + key, 'jk_record', { p_game: game, p_kind: kind, p_value: value, p_extra: extra || {}, p_key: key }, () => {}, acct.id);
 }
 function newCode() {
 const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -3579,9 +3579,10 @@ const NET_BUDGET = 70, POS_T = new Set(['hm', 'pp', 'pb', 'ps', 'fm', 'fc', 'su'
 let outQ = [], outAt = 0, outTimer = null, netSolo = false;
 function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
 function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
+const posKey = m => (m.t && (POS_T.has(m.t) || (m.t === 'bm' && 'x' in m)) ? m.t + ':' + (m.id || '') : null);
 function bcast(payload) {
 if (!chan || !payload || (netSolo && online.size === 1 && (POS_T.has(payload.t) || payload.t === 'gom'))) return;
-const k = payload.t && (POS_T.has(payload.t) || (payload.t === 'bm' && 'x' in payload)) ? payload.t + ':' + (payload.id || '') : null;
+const k = posKey(payload);
 const i = k ? outQ.findIndex(q => q.k === k) : -1;
 if (i >= 0) outQ[i].p = payload; else outQ.push({ k, p: payload });
 if (!outTimer) outTimer = setTimeout(netFlush, Math.max(0, outAt + netGap() - Date.now()));
@@ -3591,7 +3592,7 @@ outTimer = null; if (!chan || !outQ.length) { outQ = []; return; }
 const b = outQ.map(q => q.p); outQ = []; outAt = Date.now();
 netOut({ b });
 }
-const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, ret: {}, hey: {}, room: '', ok: false }, netSeen = Object.create(null);
+const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, ret: {}, hey: {}, room: '', ok: false }, netSeen = Object.create(null), netTop = Object.create(null);
 const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0));
 let netSeq = Math.floor(Math.random() * 1e9);
 const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
@@ -3601,7 +3602,7 @@ const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(p
 function p2pWire(c, pid) {
 c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); else c._bk = 0; if (p2p.conns[pid] === c && p2pDown(c)) p2pHey(pid); }); } catch { c._bad = Infinity; }
 const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
-c.on('data', d => netIn(d));
+c.on('open', () => p2pAsk(c)); c.on('data', d => p2pGot(c, d));
 const gone = () => { if (p2p.conns[pid] === c) { delete p2p.conns[pid]; if (S) render(); } };
 c.on('close', gone); c.on('error', gone);
 }
@@ -3662,18 +3663,55 @@ if (e && e.type === 'unavailable-id' && p2p.peer === peer && re < 5) setTimeout(
 mk();
 }
 window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); p2pMine(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
-function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.ret = {}; p2p.hey = {}; netKept = []; p2p.room = ''; p2p.ok = false; }
+function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.ret = {}; p2p.hey = {}; netKept = []; netSlowQ = []; clearTimeout(netSlowT); netSlowT = 0; netSlowZ.clear(); p2p.room = ''; p2p.ok = false; }
 function netOut(body) {
-if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
-for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } if (!p2pOK(id)) miss = true; }
+if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length, sus = 0;
+for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } if (!p2pOK(id)) miss = true; else if (c._sd && !p2pDown(c)) sus = 1; }
+p2p.txAt = Date.now(); p2pWatch();
 if (body.b && S) { const L = body.b.filter(m => m && NET_KEEP.has(S.game + ':' + m.t)); if (L.length) { netKept.push([Date.now(), pkt.q, netKey(), L]); if (netKept.length > 40) netKept.splice(0, 20); } }
-if (miss) { try { chan.send({ type: 'broadcast', event: 'g', payload: pkt }); } catch {} }
+if (miss) { try { chan.send({ type: 'broadcast', event: 'g', payload: pkt }); } catch {} } else if (sus && body.b) netSlow(pkt);
+}
+const P2P_Q = 600, P2P_W = 700; let ckT = 0, ckAt = 0, ckG = 0, ckG0 = 0;
+const p2pAsk = c => { c._pi = c._pi || Date.now(); c._pa = Date.now(); try { c.send({ f: me.id, b: [], pi: c._pa }); } catch {} };
+function p2pGot(c, d) {
+const now = Date.now(); c._rn = now - (c._rx || 0) > 500 ? 1 : (c._rn || 0) + 1; c._rx = now; c._pi = c._sq = 0;
+if (isO(d) && d.pi) { c._pp = 1; try { c.send({ f: me.id, b: [], po: d.pi }); } catch {} return; }
+if (isO(d) && d.po) { c._pp = 1; c._rn = 0; c._sd = 0; const r = now - d.po; if (r >= 0 && r < 20000) c._rt = Math.max(r, (c._rt || 0) * 0.9); return; }
+p2pWatch(); netIn(d);
+}
+const p2pWatch = () => { if (!ckT) { ckAt = Date.now(); ckT = setTimeout(p2pCheck, 200); } };
+function p2pCheck() {
+ckT = 0; const now = Date.now(), late = now - ckAt > 600, tx = now - (p2p.txAt || 0) < 600, bad = []; let on = 0; ckAt = now;
+if (!chan || document.hidden || !S || S.phase !== 'play') return; if (ckG !== S.gid) { ckG = S.gid; ckG0 = now; } const load = now - ckG0 < 3000;
+for (const id of p2pPeers()) {
+const c = p2p.conns[id]; if (!c || !c.open || !c._pp) continue;
+if (late || load || awHid[id] || (MV.pres[id] || {}).au === 2 || p2pDown(c)) { if (!late) c._sd = c._rn = 0; c._pi = c._sq = 0; c._rx = now; if (tx || late) on = 1; continue; }
+if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && c._nn < 3 && now - c._nt > 1100) bad.push(id); }
+else if (c._pi) { on = 1; if (now - c._pi > Math.max(P2P_W, (c._rt || 0) * 2 + 300)) { c._sq = now; c._nn = 0; bad.push(id); } }
+else if (tx || c._rn >= 5) { on = 1; if (now - c._rx > P2P_Q) p2pAsk(c); }
+}
+if (bad.length) p2pTell(bad); if (on) { ckT = setTimeout(p2pCheck, 200); }
+}
+function p2pTell(ids) { for (const id of ids) { const c = p2p.conns[id]; c._nt = Date.now(); c._nn = (c._nn || 0) + 1; } try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, r: [], z: ids } }); } catch {} }
+function p2pTold(id, ack) {
+const c = p2p.conns[id], now = Date.now(); if (!c || !c.open || !c._pp || p2pDown(c) || document.hidden || (ack ? !c._sq || c._sd : now - (c._st || 0) < 900)) return;
+if (!c._sd) { p2pAsk(c); p2pWatch(); } c._sd = now; if (!ack) { c._st = now; netSlowZ.add(id); }
+for (const [q, b] of netHold(netKey())) netSlow({ q, b }); netSlowGo();
+}
+let netSlowQ = [], netSlowT = 0, netSlowAt = 0; const netSlowZ = new Set();
+function netSlow(pkt) {
+for (const m of pkt.b) { if (!m || m.t === 'fc' || netSlowQ.some(x => x[1] === m)) continue; const k = posKey(m); if (k) netSlowQ = netSlowQ.filter(x => x[2] !== k); netSlowQ.push([pkt.q, m, k]); } if (netSlowQ.length) netSlowGo();
+}
+function netSlowGo() {
+if (netSlowT) return; const n = netPeers(), gap = Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)), w = netSlowAt + gap - Date.now();
+netSlowT = setTimeout(() => { netSlowT = 0; netSlowAt = Date.now(); const u = [], z = [...netSlowZ]; netSlowZ.clear(); netSlowQ.sort((a, b) => a[0] - b[0]); for (const [q, m] of netSlowQ) { const l = u[u.length - 1]; if (l && l[0] === q) l[1].push(m); else u.push([q, [m]]); } netSlowQ = [];
+if (chan && (u.length || z.length)) try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, k: netKey(), b: [], u, y: z } }); } catch {} }, w > 0 ? w : Math.random() * Math.min(gap, 400));
 }
 const NET_KEEP = new Set('hook:gox hook:goi street:sfh street:sfko brawl:bh brawl:bk brawl:bw brawl:bc tetris:tg mole:mh mole:mw flap:fd snake:sd shoot:kill draw:ds draw:dc draw:du draw:dg mini:mp tug:tg cam:fk hao:hk hao:hpk zap:zph zap:zpm snipe:zjd snipe:zjp snipe:zjpi snipe:zjrvd horde:hrh horde:hre hide:hidp hide:hidh bond:bndx bond:bnds bond:bnde'.split(' '));
 let netKept = []; const netKey = () => { const g = S && S.phase === 'play' && S.g; return g ? [S.game, S.gid, g.seed, g.round, g.stage, g.rn, g.ph].join() : ''; };
+const netHold = k => (k ? netKept.filter(x => x[2] === k && Date.now() - x[0] < 8000 && (x[4] = (x[4] || 0) + 1) < 4).map(x => [x[1], x[3]]) : []);
 let netAg = 0; function netAgain() {
-if (netAg) return; netAg = 1; Promise.resolve().then(() => { netAg = 0; if (!chan) return;
-const k = netKey(), now = Date.now(), L = k ? netKept.filter(x => x[2] === k && now - x[0] < 8000 && (x[4] = (x[4] || 0) + 1) < 4).map(x => [x[1], x[3]]) : [];
+if (netAg) return; netAg = 1; Promise.resolve().then(() => { netAg = 0; if (!chan) return; const k = netKey(), L = netHold(k);
 try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, k, r: L } }); } catch {} });
 }
 function p2pHey(pid) {
@@ -3683,11 +3721,14 @@ netAgain(); if (Date.now() - (p2p.mineAt || 0) < 20000) { p2pMine(); p2p.mineAt 
 function netIn(pkt, srv) {
 if (!isO(pkt)) return;
 if (typeof pkt.f === 'string' && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 1500) s.splice(0, 500); }
+if (srv && pkt.f !== me.id) for (const L of [pkt.z, pkt.y]) if (Array.isArray(L) && L.includes(me.id)) p2pTold(pkt.f, L === pkt.y);
+if (Array.isArray(pkt.u)) { let t = 0; const same = pkt.k === netKey(); for (const x of pkt.u) if (Array.isArray(x) && Array.isArray(x[1]) && (same || x[1].every(m => isO(m) && posKey(m)))) { t = Math.max(t, +x[0] || 0); netIn({ f: pkt.f, q: x[0], b: x[1] }); } if (t && typeof pkt.f === 'string') netTop[pkt.f] = t; return; }
 if (Array.isArray(pkt.r)) { if (srv && pkt.f !== me.id) { p2p.hey[pkt.f] = Date.now(); p2pBack(pkt.f); } if (pkt.r.length && pkt.k === netKey()) for (const x of pkt.r) if (Array.isArray(x) && Array.isArray(x[1])) netIn({ f: pkt.f, q: x[0], b: x[1] }); return; }
 if (pkt.s) { if (pkt.s.c !== code) return; if (pkt.s.pv) { if (pkt.s.v === ver + 1) provShow(pkt.s.st); } else if (pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; }
 if (pkt.e) { fx.emoji(pkt.e.e, pname(pkt.e.id), pcolor(pkt.e.id)); return; }
 const G = S && S.phase === 'play' && GAMES[S.game]; if (!G || !G.onMsg) return;
-for (const m of Array.isArray(pkt.b) ? pkt.b : [pkt]) { try { if (isO(m)) G.onMsg(netClean(m)); } catch (e) { console.error(e); } }
+const old = netTop[pkt.f] - pkt.q, dead = old > 0 && old < 3000;
+for (const m of Array.isArray(pkt.b) ? pkt.b : [pkt]) { try { if (isO(m) && !(dead && posKey(m))) G.onMsg(netClean(m)); } catch (e) { console.error(e); } }
 }
 const netHz = n => clamp(Math.floor(64 / Math.max(1, n)), 4, 12);
 let lastEmoji = 0;
@@ -29540,6 +29581,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.93.0', d: '2026-12-27', t: ['两台手机之间的线断了：别人停住的时间从约 7 秒变成约 2 秒', '断网时破的最高纪录，有网会自己补上'] },
 { v: '0.92.0', d: '2026-12-27', t: ['换网络或断线几秒：打中、抢到、谁倒下不会不见，会自己接回来', '街头格斗：不会因为上一回合的讯息晚到，下一回合打不到人'] },
 { v: '0.91.0', d: '2026-12-27', t: ['个人数据：同一局不会算两次，旁边看的人不会被记输', '阿瓦隆、Ban Luck、牛冬菇输的人也会记一局，赢率更准', '平手也算玩了一局，电脑赢了不会写成你第一'] },
 { v: '0.90.0', d: '2026-12-27', t: ['手机横着：返回、×、分数和时间不会再被刘海盖住', '手机横着看游戏说明，两颗按钮放同一排，不挡规则'] },
@@ -29599,7 +29641,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.92.0';
+const APP_V = '0.93.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
