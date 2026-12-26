@@ -28,7 +28,8 @@ t_drop 80
 t_hook_rate:card 79
 t_hook_rate:calc 74
 t_hook_away:6 69
-t_movers_sim 69
+t_movers_sim 75
+t_host 75
 t_hook_rate:live 68
 t_mic_relay 65
 t_hall 61
