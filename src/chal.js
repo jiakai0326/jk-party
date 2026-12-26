@@ -209,7 +209,7 @@
       chTap('chBk', () => (c ? chDetail(c.code) : chList()));
       $$('[data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); const [k, v] = b.dataset.ch.split(':'); own[k] = 0; F[k] = /^(kind|start|vis)$/.test(k) ? v : +v; if (k === 'kind') { F.target = CH_K[v].D; own.target = 0; } draw(1); }));
       $$('[data-cho]').forEach(b => (b.onclick = () => { sfx.tap(); own[b.dataset.cho] = 1; draw(1); const i = $('#chI_' + b.dataset.cho); if (i) { i.focus(); if (i.select) i.select(); } }));
-      ['target', 'days', 'amount', 'start'].forEach(k => { const i = $('#chI_' + k); if (i) i.oninput = () => { if (k === 'start') { F.start = i.value; return; } const v = parseFloat(i.value.replace(',', '.')); F[k] = !isFinite(v) ? 0 : k === 'amount' ? Math.round(v * 100) : k === 'target' && F.kind === 'run' ? Math.round(v * 1000) : Math.round(v); if (F.days > 0 && F.amount > 0) $('#chSum').innerHTML = sum(); }; });
+      ['target', 'days', 'amount', 'start'].forEach(k => { const i = $('#chI_' + k); if (i) i.oninput = () => { if (k === 'start') { F.start = i.value; return; } const v = parseFloat(i.value.replace(',', '.')); F[k] = !isFinite(v) ? 0 : k === 'amount' ? Math.round(v * 100) : k === 'target' && F.kind === 'run' ? Math.round(v * 100) * 10 : Math.round(v); if (F.days > 0 && F.amount > 0) $('#chSum').innerHTML = sum(); }; });
       chTap('chMk', b => chBusy(b, async () => { chErr(''); const a = { p_kind: F.kind, p_target: F.target, p_days: F.days, p_start: F.start || null, p_amount: F.amount, p_vis: F.vis }, r = await chApi(c ? 'ch_edit' : 'ch_create', c ? { p_code: c.code, ...a } : a); if (r.err) return chErr(r.err); sfx.ok(); chDetail(r.data.code, r.data); }));
     }; draw();
   }
@@ -331,7 +331,7 @@
     const q = L.find(chReady), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
     clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater(); // 我开的还在等人：停在大厅时半分钟问一次，齐了就跳出来
     const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null, f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
-    const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${c.kind === 'plank' ? `${chSec(chNow(c))}/${chSec(c.target)}` : `${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}`}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), st: chStreak(c, p), me: i === c.me })) } } : null;
+    const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${c.kind === 'plank' ? `${chSec(chNow(c))}/${chSec(c.target)}` : `${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}`}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), ok: p.vals[c.day - 1] >= c.target, st: chStreak(c, p), me: i === c.me })) } } : null;
     if (JSON.stringify(n) === JSON.stringify(chTd.v)) return void (ch && chTdTell()); chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
   }
   const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chTdRdy = c => (chU ? { u: chU.id, c: c.code, t: chReadyT(c), s: chReadyS(c) } : null);
