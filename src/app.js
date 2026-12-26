@@ -169,12 +169,15 @@
   }
   { const kick = () => { if (!document.hidden && boxGet().length) boxFlush(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); setInterval(kick, 15000); setTimeout(kick, 4000); }
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
-  const srSaw = { c: null, k: '' }; // 进房间时已经在那里的那一局：太久以前的不算。在我面前打完的一定算，不看手机时间（有人的手机时间快了二十分钟，成绩就一直不见）
+  const srSaw = { c: null, k: [] }, rKey = r => r.gid + ':' + r.t; // 进房间时已经在那里的那几局：太久以前的不算。在我面前打完的一定算，不看手机时间（有人的手机时间快了二十分钟，成绩就一直不见）
   function statRec(V) {
-    dpSee(V); if (busy || Sreal) return; /* 还没真的存到的那一份不算：撞了会重做（时间不一样就算两次），断网会退回去。存好以后 save() 会再叫一次 */ const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
-    if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
-    const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
+    dpSee(V); if (busy || Sreal) return; // 还没真的存到的那一份不算：撞了会重做（时间不一样就算两次），断网会退回去。存好以后 save() 会再叫一次
+    const L = V.res ? [V.res, ...(V.res.old || [])] : []; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = L.map(rKey); }
+    if (sb) for (const r of L) { // old = 前面几局：锁屏、断网时别人又打完一局，回来还补得到自己那局
+      if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue;
+      const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
+      boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
+    }
   }
   // 📊 每个人的数据表
   async function statsPage() {
@@ -633,7 +636,7 @@
   }
   // 这一局的结果（每个人的手机各自记自己的进数据表）：rank 1 = 第一 / 赢的那队，0 = 有玩没名次
   const resWho = (k, g) => (k === 'gomoku' || k === 'c4' ? g.p : k === 'street' ? g.pair : k === 'avalon' ? g.order : k === 'uno' || k === 'big2' ? g.seats : g.ids); // 真的有下场的人：旁边看的、排队等的不算；这几个游戏的名单不叫 ids
-  function stampRes(st, rank) { const ids = ((st.g && resWho(st.game, st.g)) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank }; }
+  function stampRes(st, rank) { const ids = ((st.g && resWho(st.game, st.g)) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); const { old = [], ...was } = st.res || {}; st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank, old: (was.gid && (was.gid !== st.gid || Date.now() - was.t > 3000) ? [was, ...old] : old).slice(0, 3) }; } // old = 前面三局，给锁屏的人补；同一局马上再盖一次的（台球杯）不留
 
   const awardTeam = (st, ids, pts = 2) => { if (!(pts > 0)) return stampRes(st, {}); /* 合作拿 0 分 = 有玩，不是大家赢 */ matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 
