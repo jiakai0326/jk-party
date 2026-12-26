@@ -67,6 +67,7 @@ const PRE = shape => `
     r = await call("insert into ndg_players values ('MINE', 'cccc', 'c')", [], '', { 'x-room': 'MINE', 'x-pid': 'ssss' }); ok('不可以帮别人报名', /row-level security/.test(r), r); await x.join('MINE'); r = await x.save('MINE', 2); await x.close('MINE'); await x.out('MINE', 'aaaa'); ok('进来的朋友可以出手，可是关不掉、请不走别人', r.length === 1 && await has('MINE') && await seats('MINE') === 'aaaa,ssss', r); ok('数据库不再广播房间', (await own('select 1 from pg_publication_tables')).length === 0);
 
     // ── 退回 ──
+    e = ''; try { await pg.exec(undo(ONE)); } catch (x) { e = x.message; } await pg.exec('rollback'); ok('第二段还在，第一段不给退', /先退回第二段/.test(e), e);
     await pg.exec(undo(TWO)); await night('退回第二段，旧版 app', 0, 0, 'OLDC'); ok('原来的规矩和广播都回来', (await own("select 1 from pg_policies where policyname = 'all ok'")).length === 2 && (await own('select 1 from pg_publication_tables')).length === 2);
     await pg.exec(undo(ONE)); ok('退回第一段，函数跟原来一模一样', f0 === JSON.stringify(await fns()) && (await own("select 1 from pg_namespace where nspname = 'jk_guard'")).length === 0); await night('全部退回，旧版 app', 0, 0, 'OLDD'); ok('退回后登入照旧', await sup('right') === true && await log('pw') === 'old-ming'); await pg.close();
   }

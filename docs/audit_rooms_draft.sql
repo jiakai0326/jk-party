@@ -94,6 +94,7 @@ end $do$;
 create function jk_guard.phone() returns boolean language sql stable set search_path = '' as $$ select coalesce(current_setting('role', true), '') in ('anon', 'authenticated') $$;
 
 create function jk_guard.room_row() returns trigger language plpgsql security definer set search_path = '' as $$
+declare s jsonb;
 begin
   if not jk_guard.phone() then return case tg_op when 'DELETE' then old else new end; end if;
   if tg_op = 'DELETE' then if old.code = 'HALL' then return null; end if; return old; end if;
@@ -103,7 +104,7 @@ begin
     if new.code is distinct from old.code or new.ver is distinct from coalesce(old.ver, 0) + 1 then raise exception '房间的样子不对'; end if;
     if nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-room' is null then perform setval('jk_guard.old_app', extract(epoch from now())::bigint); end if;
   end if;
-  if jsonb_typeof(to_jsonb(new.state)) is distinct from 'object' or jsonb_typeof(to_jsonb(new.state) -> 'players') is distinct from 'array' or pg_column_size(new.state) > 1000000 then raise exception '房间的样子不对'; end if;
+  s := to_jsonb(new.state); if jsonb_typeof(s) is distinct from 'object' or jsonb_typeof(s -> 'players') is distinct from 'array' or pg_column_size(new.state) > 1000000 then raise exception '房间的样子不对'; end if;
   return new;
 end $$;
 create trigger jk_room_row before insert or update or delete on public.ndg_rooms for each row execute function jk_guard.room_row();
@@ -138,6 +139,7 @@ commit;
 
 /* UNDO-BEGIN
 begin;
+do $$ begin if to_regclass('jk_guard.old_policy') is not null then raise exception '先退回第二段'; end if; end $$;
 drop trigger if exists jk_room_row on public.ndg_rooms; drop trigger if exists jk_one_room_u on public.ndg_rooms; drop trigger if exists jk_one_room_d on public.ndg_rooms;
 drop trigger if exists jk_player_row on public.ndg_players; drop trigger if exists jk_one_room_u on public.ndg_players; drop trigger if exists jk_one_room_d on public.ndg_players;
 do $do$ declare f record; begin
