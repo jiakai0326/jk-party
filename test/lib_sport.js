@@ -6,8 +6,8 @@ exports.P = { width: 375, height: 667 }; exports.L = { width: 667, height: 375 }
 exports.boot = async (o = {}) => {
   const srv = await start({ lat: 2, html: process.env.HTML || path.join(ROOT, 'party.html') }), base = 'http://localhost:' + srv.port + '/', ck = srv.chal.clock, db = srv.chal.db; ck.fix = Date.parse(o.now || '2026-12-20T10:00:00+08:00'); db.more = !!o.more; db.sport = o.sql !== false;
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
-  const open = async (name, { on = { chal: true, more: !!o.more, sport: true }, url = '', vp = exports.P, theme = 'day', geo } = {}) => {
-    const ctx = await browser.newContext({ viewport: vp, hasTouch: true, deviceScaleFactor: 2, permissions: ['camera', 'geolocation'], ...(geo ? { geolocation: geo } : {}) }), page = await ctx.newPage(), dlg = [];
+  const open = async (name, { on = { chal: true, more: !!o.more, sport: true }, url = '', vp = exports.P, theme = 'day', geo, ctx: c0 } = {}) => { // ctx：同一个浏览器再开一页
+    const ctx = c0 || await browser.newContext({ viewport: vp, hasTouch: true, deviceScaleFactor: 2, permissions: ['camera', 'geolocation'], ...(geo ? { geolocation: geo } : {}) }), page = await ctx.newPage(), dlg = [];
     await page.route('**/unpkg.com/**', r => (r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.abort())); for (const u of ['**/fonts.g*/**', '**/cdn.jsdelivr.net/**', '**/storage.googleapis.com/**']) await page.route(u, r => r.abort());
     page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(name + ': ' + m.text()); }); page.on('dialog', d => { dlg.push(d.message()); d.accept(); });
     await page.addInitScript(`window.__jkTest = 1; window.__chalOn = ${JSON.stringify(on)}; window.__chPoll = 700; localStorage.setItem('jk_theme', '${theme}');
