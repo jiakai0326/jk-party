@@ -1,0 +1,20 @@
+ok   newbie_hall_01_alone_375 
+ok   newbie_hall_02_alone_top_375 
+ok   newbie_hall_03_alone_390 
+FAIL newbie_hall_04_alone_667 cut I「🏎️」 | cut B「漂移小车」 | cut I「🪑」 | cut B「躲猫猫」
+ok   newbie_hall_05_invite_375 
+ok   newbie_hall_06_new_375 
+ok   newbie_hall_07_new_kb_375 
+FAIL 键盘开着看得到「进去」 #join
+ok   newbie_hall_08_code_wrong_375 
+ok   newbie_hall_09_me_375 
+ok   newbie_hall_10_rename_kb_375 
+FAIL 键盘开着看得到「存」 #rnOk
+ok   newbie_hall_11_games_375 
+FAIL newbie_hall_12_busy_375 cut SPAN「WWWWWWWWWWWW」
+ok   newbie_hall_13_busy_390 
+FAIL newbie_hall_14_busy_667 cut SPAN「WWWWWWWWWWWW」 | cut I「🏎️」 | cut B「漂移小车」 | cut I「🪑」 | cut B「躲猫猫」 | covered sh-p「在运动阿花」 by sh-p「在房间小鱼Fish」
+ok   newbie_hall_15_all_375 
+FAIL newbie_hall_16_person_375 cut H3「一二三四五六七八九十甲乙」
+ok   没有程式错误 
+FAILED 6

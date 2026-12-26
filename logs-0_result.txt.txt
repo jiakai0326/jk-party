@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:login 37s lane 1 | 5 FAIL line(s): FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」 | will run it again alone
+    | FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」
+    | FAIL newbie_login_11_new_667 covered #auBk「」 by gl-h1「第一次来」
+    | FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAILED 4
+RERUN t_newbie:login alone (try 2 of 2) ...
+FAIL t_newbie:login 37s lane 1 | 5 FAIL line(s): FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」
+    | FAIL newbie_login_11_new_667 covered #auBk「」 by gl-h1「第一次来」
+    | FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAILED 4
+::error title=FAIL t_newbie login (twice)::second try: 5 FAIL line(s): FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」%0AFAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」%0AFAIL newbie_login_11_new_667 covered #auBk「」 by gl-h1「第一次来」%0AFAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」%0AFAILED 4%0Afirst try: 5 FAIL line(s): FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」%0AFAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」%0AFAIL newbie_login_11_new_667 covered #auBk「」 by gl-h1「第一次来」%0AFAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」%0AFAILED 4
+
+REAL FAILURE: t_newbie:login [5 FAIL line(s): FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL t_newbie:login 37s%0A1.2 min
+seconds: t_newbie:login 37

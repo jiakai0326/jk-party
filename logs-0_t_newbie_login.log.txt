@@ -1,0 +1,33 @@
+ok   newbie_login_01_room_link_375 
+ok   有房间号：Google 按钮一打开就看到 
+ok   newbie_login_02_room_link_390 
+FAIL newbie_login_03_room_link_667 covered #auBk「」 by gl-h1「朋友在等你」
+ok   newbie_login_04_email_375 
+ok   newbie_login_05_email_kb_375 
+ok   键盘开着看得到下一步 
+ok   newbie_login_06_email_bad_375 
+ok   newbie_login_07_email_typo_375 
+ok   newbie_login_08_new_375 
+ok   newbie_login_09_new_noname_375 
+ok   newbie_login_10_new_short_kb_375 
+ok   键盘开着看得到「开始玩」 
+FAIL newbie_login_11_new_667 covered #auBk「」 by gl-h1「第一次来」
+ok   newbie_login_12_back_375 
+ok   newbie_login_13_back_wrong_375 
+ok   newbie_login_14_new_offline_375 
+ok   登入好直接进那间房 
+FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」
+FAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」
+ok   newbie_login_17_plain_375 
+ok   newbie_login_18_plain_back_375 
+ok   newbie_login_19_plain_back_chal_375 
+ok   newbie_login_20_plain_back_me_375 
+ok   newbie_login_21_need_login_375 
+ok   newbie_login_22_email_used_375 
+ok   newbie_login_23_whatsapp_375 
+ok   newbie_login_24_whatsapp_out_375 
+ok   newbie_login_25_google_name_375 
+ok   newbie_login_26_google_name_taken_375 
+ok   newbie_login_27_room_gone_375 
+ok   没有程式错误 
+FAILED 4

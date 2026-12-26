@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:make 28s lane 1 | 4 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」 | will run it again alone
+    | FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL 开好以后「发 WhatsApp 叫朋友」不用滑就看到 .ch-wa
+    | FAILED 3
+RERUN t_newbie:make alone (try 2 of 2) ...
+FAIL t_newbie:make 28s lane 1 | 4 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」
+    | FAIL 开好以后「发 WhatsApp 叫朋友」不用滑就看到 .ch-wa
+    | FAILED 3
+::error title=FAIL t_newbie make (twice)::second try: 4 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL 开好以后「发 WhatsApp 叫朋友」不用滑就看到 .ch-wa%0AFAILED 3%0Afirst try: 4 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL newbie_make_10_form_667 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」%0AFAIL 开好以后「发 WhatsApp 叫朋友」不用滑就看到 .ch-wa%0AFAILED 3
+
+REAL FAILURE: t_newbie:make [4 FAIL line(s): FAIL newbie_make_09_form_err_375 dim #chErr < ch 2.4 「跑步每天 0.5 到 42 」]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.9 min
+::error title=RED::FAIL t_newbie:make 28s%0A0.9 min
+seconds: t_newbie:make 28
