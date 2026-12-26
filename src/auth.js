@@ -43,7 +43,7 @@
   function auApply(id, email, p) { // p = 服务器的 pp_view
     const o = p.old && p.old.token && String(p.old.id) === p.pid ? p.old : null;
     store.set('pg.me', { id, email, name: p.name, pid: p.pid, ch: p.ch || '', cv: p.cv, old: o ? 1 : 0 });
-    { const a = store.get('pg.acct', null); if (a && (!o || a.id !== o.id)) store.set('pg.acct0', a); } // 这台手机本来登入着旧户口、还没接：先收好，等他接
+    { const a = store.get('pg.acct', null); if (a && (!o || a.id !== o.id)) store.set('pg.acct0', { ...a, by: id }); } // 这台手机本来登入着旧户口、还没接：先收好，等他接（by = 谁的：换了人登入就不拿来用）
     acct = o; if (o) { store.set('pg.acct', o); store.del('pg.acct0'); } else store.del('pg.acct');
     auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
     store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
@@ -216,7 +216,7 @@
     if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
   }
   async function auOldTry(s, p) { // 这台手机登入着旧的名字户口：先用手机里的钥匙接，不行才问旧密码
-    const a = store.get('pg.acct', null) || store.get('pg.acct0', null); if (p.old || !a || !a.token || store.get('pg.auSkip', '') === s.user.id) return auDone(s, p);
+    const a0 = store.get('pg.acct0', null), a = store.get('pg.acct', null) || (a0 && (!a0.by || a0.by === s.user.id) ? a0 : null); if (p.old || !a || !a.token || store.get('pg.auSkip', '') === s.user.id) return auDone(s, p);
     const at = au.seq, r = await auApi('pp_link_old', { p_token: a.token }); if (at !== au.seq) return; if (!r.err && r.data && r.data.old) return auDone(s, r.data); if (r.net) return auDone(s, p); // 没网络：下次再接
     auOldP(s, p, a.name, () => { store.set('pg.auSkip', s.user.id); auDone(s, p); });
   }
@@ -263,10 +263,10 @@
     gate(cb, go) { if (!auOn() || auUser() || auGuest()) return false; AUTH.need(cb, { go }); return true; }, // 进房间 / 开房间的门：true = 挡住了，登入好会再叫 cb。go = { room } 或 { mk: { game, pub } }：去 Google 会重开页，靠它记得要做什么
     async save(o) { const u = auUser(); if (!u) return { err: '要先登入' }; const a = {}; if (o.name != null) a.p_name = o.name; if (o.ch != null) { a.p_ch = o.ch; a.p_cv = o.cv == null ? null : o.cv; } const r = await auApi('pp_save', a); if (r.err) return r; if (auMe() && auMe().id === u.id) { auApply(u.id, u.email, r.data); olSync(); } return {}; },
     hasOld() { const u = auUser(); return !!(u && u.old); },
-    linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a ? a.name : '', back); }); },
+    linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a && (!a.by || a.by === s.user.id) ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
     async logout() { // 画面马上回登入页；没网络也要登得出
-      const c = auClient(); auClear(); try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+      const c = auClient(); auClear(); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} /* 超级密码也不留给下一个用这台手机的人 */ try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
       try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
     },
   };

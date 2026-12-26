@@ -21,5 +21,9 @@ const until = async (f, ms = 8000) => { const t0 = Date.now(); let v; while (Dat
   const N = await client('小安', { hall: true }); say('broken lobby: the next one in gets a working lobby', await until(async () => (await N.st()).code === 'HALL' && (await N.has('.plist')) && Array.isArray(srv.db.ndg_rooms.find(r => r.code === 'HALL').state.players)));
   // 排行：不认得的游戏
   srv.db.stats = { x: { pid: 'zzzz9999', game: T, name: '甲', plays: 3, wins: 2, top3: 2, pts: 6, last_at: '2026-12-01' } }; await N.ev(() => { window.__party.x('statsPage')(); }); await N.page.waitForSelector('.st-list'); say('results page: a game it does not know is shown as text', !(await N.has('.zz')) && await N.ev(() => document.querySelector('.st-list').textContent.includes('1 <u')));
+  // 一台手机两个人轮流登入：上一个人还没接的旧户口、超级密码，不会留给下一个
+  const r = await N.ev(async () => { const X = window.__party.x, st = localStorage, calls = window.__calls = []; st.setItem('jkp_pw', 'x'); st.setItem('pg.acct', JSON.stringify({ id: 'old1', name: 'Old', token: 'T' })); X("auApi = async (fn, a) => { window.__calls.push(fn); return { data: { old: true } }; }, auDone = () => {}, auPage = () => {}, 1");
+    X('auApply')('uA', 'a@x.y', { name: '甲', pid: 'pppp1111' }); await X('auOldTry')({ user: { id: 'uA' } }, { pid: 'pppp1111' }); const own = calls.length; calls.length = 0; await X('AUTH').logout(); await X('auOldTry')({ user: { id: 'uB' } }, { pid: 'pppp2222' }); return { own, other: calls.length, pw: st.getItem('jkp_pw') }; });
+  say('shared phone: his own old account is found, the next person does not get it', r.own === 1 && r.other === 0 && r.pw === null, r);
   const errs = (await done([])).filter(e => !/__none__/.test(e)); say('no errors', !errs.length, errs.slice(0, 4)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.stack); process.exit(1); });
