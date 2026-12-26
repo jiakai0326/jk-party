@@ -426,8 +426,11 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouDirect(m) { // 有人直连不到：大家的讯息都要排队（6 个人 0.43 秒一条）。直连得到的人，位置照样马上给他，不用陪着等；同一条晚点再从服务器来，看 n 就丢掉
     for (const id in p2p.conns) { const c = p2p.conns[id]; if (c && c.open && online.has(id)) { try { c.send({ f: me.id, q: ++netSeq, b: [m] }); } catch {} } }
   }
+  // 这一局开始几秒了：每台从自己看到的那一刻开始数，晚收到（网络慢、在载地图、锁过屏）的整局都会慢那么多，大家已经在打，他还在倒数（2026-12-27 量到 0.5 到 1.1 秒）。
+  // 所以位置多带一个 k = 我这台几秒了。没有人会早过真的开始，所以跟最快的那台：差 0.25 秒以上就往前补，永远不往后退。正在问人的（fresh）还不准，不送也不收。旧版没有 k，照旧
+  function gouClock(k) { const G = gouG(); if (!G || G.ph !== 'play' || gou.fresh || gou.round !== (G.round || 1) || !(k < GOU.R_TIME)) return; const r = G.round || 1, d = k - gouEl(G); if (d > 0.25) gouAdj = { s: G.seed, r, v: (gouAdj.s === G.seed && gouAdj.r === r ? gouAdj.v : 0) + d }; }
   function gouSend(id, b, aim, now) { // 有变才一直送；完全没变：先多送几次（别的手机才算得出「停了」），之后一秒 4 次报平安
-    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
+    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
     b.sb = now; bcast(m); if (!p2pAll()) gouDirect(m);
   }
   function gouNet(p, m) { // 别人的位置：记下「要去哪里」和速度，画的时候顺顺地追过去
@@ -1144,6 +1147,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     onMsg(m) {
       if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
       if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 上一局迟到的位置，不要（不然倒数的时候，电脑会带着上一局的血站在旧的地方）
+      if (m.t === 'gom' && m.k != null && m.id !== me.id) gouClock(m.k);
       if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
       if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }

@@ -8,7 +8,7 @@ function phone(net, id, off, src) {
   const seen = noop, any = new Proxy(noop, { get: () => seen }), c = { id, out: [], outAt: -1e9, off };
   const now = () => net.now + off, el = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop }, setAttribute: noop, appendChild: noop, addEventListener: noop, getContext: () => null, remove: noop });
   const env = c.env = { S: null, me: { id, name: id }, role: 'guest', online: new Set(net.ids), POS_T: new Set(), GAMES: {}, isBot: () => false, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), pcolor: () => '#fff', pname: x => x, esc: String, sfx: any, gsn: any,
-    fx: { t: () => net.now - net.t0 + 9000, vib: noop, once: () => true }, document: { createElement: el, head: { appendChild: noop }, body: { appendChild: noop }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop }, window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, navigator: {},
+    fx: { t: () => net.now - net.t0 + 9000 - ((net.late || {})[id] || 0), /* late：这支手机晚几毫秒才看到这一局开始 */ vib: noop, once: () => true }, document: { createElement: el, head: { appendChild: noop }, body: { appendChild: noop }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop }, window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, navigator: {},
     performance: { now, timeOrigin: 0 }, Date: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop, setTimeout: () => 0, clearTimeout: noop, outTimer: null, netGap: () => net.gap, p2pAll: () => net.gap < 100, p2p: { conns: {} }, netSeq: 0, isOn: () => true,
     store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => new Promise(noop), $: () => null, $$: () => [], save: noop, saveSure: noop, render: noop, on: noop, lobby: {}, gopt: () => ({}), netFlush: () => c.flush(),
     gouRateMsg: noop, gouRateHit: noop, gouRatePut: noop, gouRateRows: () => '', gouKoFrame: () => false, gouKoCard: noop, gouKoWin: noop,
@@ -19,7 +19,7 @@ function phone(net, id, off, src) {
 }
 // o = { lat 毫秒, jit 抖多少, loss 丢几成, gap 多久打包一次, stall: [[从, 到, 谁的网络]…], seed }
 function match(o = {}) {
-  const src = fs.readFileSync(o.src || SRC, 'utf8'), R = rng(o.seed || 7), net = { now: 1e6, gap: o.gap || 33, ids: ['pa', 'pb'], ph: [], q: [], sent: 0 }, stall = o.stall || [];
+  const src = fs.readFileSync(o.src || SRC, 'utf8'), R = rng(o.seed || 7), net = { now: 1e6, gap: o.gap || 33, ids: ['pa', 'pb'], ph: [], q: [], sent: 0, late: o.late }, stall = o.stall || [];
   net.t0 = net.now; const last = {}, blocked = (t, a, b) => { for (const s of stall) if (t >= net.t0 + s[0] && t < net.t0 + s[1] && (!s[2] || s[2] === a.id || s[2] === b.id)) return net.t0 + s[1]; return 0; };
   net.put = (a, b, m) => { net.sent++; let at = net.now + o.lat + R() * (o.jit || 0); if (R() < (o.loss || 0)) at += 200 + 2 * o.lat; const w = blocked(net.now, a, b) || blocked(at, a, b); if (w) at = Math.max(at, w + o.lat * 0.5 + R() * 30); const k = a.id + b.id; at = last[k] = Math.max(at, last[k] || 0); net.q.push([at, b, m]); };
   net.ph = [phone(net, 'pa', 1234.5, src), phone(net, 'pb', 987654.25, src)]; if (o.ex) for (const c of net.ph) Object.assign(c.x('GOU_EX'), o.ex);
