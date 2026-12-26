@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.92.0 — 2026-12-27 03:28
+- 断线几秒，打中和倒下不会不见
+- Previous README: `docs/archive/README_2026-12-27_0328.md`
+
 ## v0.91.0 — 2026-12-27 01:32
 - 谁赢谁输记得更准：同一局不会算两次，输的人也有记
 - Previous README: `docs/archive/README_2026-12-27_0132.md`
