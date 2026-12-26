@@ -21,7 +21,10 @@
   let acct = store.get('pg.acct', null); // 有户口：{id, name, token}
   if (acct) { me.id = acct.id; me.name = acct.name; }
 
-  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
+  // 房间的线断了，隔多久再接（线和频道各有一个钟，都用这个）。原本 1、2、5、10 秒：频道第一次看的时候线还没开好，要 3 秒才回到房间；网络晚一点点才好，要 8 秒。
+  // 线还没通 = 看密一点，越等越久，最多还是 10 秒。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间
+  const RT_WAIT = n => (sb && sb.realtime && sb.realtime.isConnected() ? 11000 : [400, 600, 1000, 1500, 2500, 5000][n - 1] || 10000);
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
   const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
@@ -504,18 +507,24 @@
   }
   const p2pWatch = () => { if (!ckT) { ckAt = Date.now(); ckT = setTimeout(p2pCheck, 200); } }; // 有人在送才看，大家都安静就停，不会一直醒着
   function p2pCheck() {
-    ckT = 0; const now = Date.now(), late = now - ckAt > 600, tx = now - (p2p.txAt || 0) < 600, bad = []; let on = 0; ckAt = now; // late：我自己的画面卡住了，不是他没有声音
+    ckT = 0; const now = Date.now(), late = now - ckAt > 600, tx = now - (p2p.txAt || 0) < 600, bad = [], me1 = p2pMe(); let on = 0; ckAt = now; // late：我自己的画面卡住了，不是他没有声音
     if (!chan || document.hidden || !S || S.phase !== 'play') return; if (ckG !== S.gid) { ckG = S.gid; ckG0 = now; } const load = now - ckG0 < 3000; // 刚开局大家的手机在载地图，会卡一两秒
     for (const id of p2pPeers()) {
       const c = p2p.conns[id]; if (!c || !c.open || !c._pp) continue;
       if (late || load || awHid[id] || (MV.pres[id] || {}).au === 2 || p2pDown(c)) { if (!late) c._sd = c._rn = 0; c._pi = c._sq = 0; c._rx = now; if (tx || late) on = 1; continue; }
-      if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && c._nn < 3 && now - c._nt > 1100) bad.push(id); } // 直连通了没有：一直问到有答。讲了没有人回（他刚好断网）：再讲两次
+      if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && (me1 ? c._nn < 9 && now - c._nt > 450 : c._nn < 3 && now - c._nt > 1100)) bad.push(id); } // 直连通了没有：一直问到有答。讲了没有人回（他刚好断网）：再讲两次
       else if (c._pi) { on = 1; if (now - c._pi > Math.max(P2P_W, (c._rt || 0) * 2 + 300)) { c._sq = now; c._nn = 0; bad.push(id); } }
       else if (tx || c._rn >= 5) { on = 1; if (now - c._rx > P2P_Q) p2pAsk(c); }
     }
     if (bad.length) p2pTell(bad); if (on) { ckT = setTimeout(p2pCheck, 200); }
   }
-  function p2pTell(ids) { for (const id of ids) { const c = p2p.conns[id]; c._nt = Date.now(); c._nn = (c._nn || 0) + 1; } try { chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, r: [], z: ids } }); } catch {} }
+  // 直连的人全部一起没有声音 = 多半是我自己换了网络（Wi-Fi 变流量），不是他们。那时候别人讲「听不到你」我收不到（房间的线还没接回来），以前要等手机写断，别人看我停五秒。
+  // 所以：讲「听不到你们」讲密一点（0.45 秒一次，最多 9 次），服务器说收到了 = 我的网络是通的，马上开始经服务器多送一份，跟 p2pTold 一样，直连有答或写断就停。没有收到 = 我还没有网络，不送
+  const p2pMe = () => { let n = 0; for (const id of p2pPeers()) { const c = p2p.conns[id]; if (!c || !c.open || !c._pp || awHid[id] || (MV.pres[id] || {}).au === 2) continue; if (!c._sq && !c._sd && !p2pDown(c)) return false; n++; } return n > 0; };
+  function p2pTell(ids) {
+    for (const id of ids) { const c = p2p.conns[id]; c._nt = Date.now(); c._nn = (c._nn || 0) + 1; } const to = chan; let r; try { r = chan.send({ type: 'broadcast', event: 'g', payload: { f: me.id, q: ++netSeq, r: [], z: ids } }); } catch {}
+    if (p2pMe()) Promise.resolve(r).then(ok => { if (ok !== 'ok' || chan !== to || !p2pMe()) return; let n = 0; for (const id of ids) { const c = p2p.conns[id]; if (c && c._sq && !c._sd && !p2pDown(c)) { c._sd = Date.now(); n = 1; } } if (n) for (const [q, b] of netHold(netKey())) netSlow({ q, b }); }, () => {});
+  }
   function p2pTold(id, ack) { // 他经服务器讲：听不到我（z）；或他回我「我还在」（y，不用再回，不然两边会一直回来回去）
     const c = p2p.conns[id], now = Date.now(); if (!c || !c.open || !c._pp || p2pDown(c) || document.hidden || (ack ? !c._sq || c._sd : now - (c._st || 0) < 900)) return;
     if (!c._sd) { p2pAsk(c); p2pWatch(); } c._sd = now; if (!ack) { c._st = now; netSlowZ.add(id); }
