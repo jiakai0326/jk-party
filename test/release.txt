@@ -113,8 +113,8 @@ t_priv 5
 t_chal_qa 40
 t_first 15
 # 断网的那一下：打完要结束、成绩不会不见、满人房间（2026-12-26）
-t_aubug_end:hook,hookdie,shoot,snake,tug,draw 190
-t_aubug_end:taxi,boat,tilt,imp,impout,charades,chairs 220
+t_aubug_end:hook+hookdie+shoot+snake+tug+draw 190
+t_aubug_end:taxi+boat+tilt+imp+impout+charades+chairs 220
 t_aubug_keep:net 60
 t_aubug_keep:clock 40
 t_aubug_keep:store 15

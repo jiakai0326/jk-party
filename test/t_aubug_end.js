@@ -1,7 +1,7 @@
 // 刚好打完的那一下网络断了：回来以后一定要结束，不可以全部人停在 0:00（t_shoot 的 end / fin 没有顾到的游戏）
-//   node test/t_aubug_end.js [游戏,游戏]
+//   node test/t_aubug_end.js [游戏+游戏]（不可以用逗号，run_all 会拆开）
 const { boot, client, sleep, done } = require('./lib');
-const only = (process.argv[2] || '').split(',').filter(Boolean); let bad = 0;
+const only = (process.argv[2] || '').split('+').filter(Boolean); let bad = 0;
 const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 const until = async (f, ms) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(150); } return v; };
 const CASES = {
