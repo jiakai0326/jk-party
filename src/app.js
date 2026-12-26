@@ -3933,6 +3933,8 @@
           if (step(fl.me, true)) { sfx.die(); fx.shake('#flcv'); fx.vib(120); bcast({ t: 'fd', id: me.id, x: Math.round(x) }); }
           else if (now - fl.sent > 900) { fl.sent = now; bcast({ t: 'fp', id: me.id, y: Math.round(fl.me.y), vy: Math.round(fl.me.vy) }); }
         }
+        if (role === 'host') for (const id of G.ids) if (isBot(id) && !fl.bots[id] && fl.dead[id] == null) { const p = fl.pipes[Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1)]; fl.bots[id] = { y: p.c, vy: 0, alive: true, x: 0, off: 0, bad: 0, seen: -1, skill: 0.045 }; } // 刚接手当房主：还没撞的电脑换我来飞（从下一个洞口中间接下去）
+        if (role !== 'host') for (const id in fl.bots) delete fl.bots[id];
         for (const [id, b] of Object.entries(fl.bots)) { // 电脑：低过洞口中间就飞一下，偶尔会失误
           if (!b.alive) continue; b.id = id;
           const i = Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1), p = fl.pipes[i];
@@ -4417,7 +4419,12 @@
     if (d === -2 || d === -1) { const o = [0, 1, 2, 3].filter(k => safeStep(blNext(e.c, k))); d = o.length && Math.random() < 0.5 ? o[Math.floor(Math.random() * o.length)] : -1; }
     e.want = d;
   }
+  function blRole() { // 换房主：电脑交给新房主来算（从大家看到的那一格接下去）；我不再是房主就改成听别人的
+    const h = role === 'host', from = h ? bl.rem : bl.bots, to = h ? bl.bots : bl.rem;
+    for (const [id, e] of Object.entries(from)) if (isBot(id)) { delete from[id]; to[id] = { ...e, pc: e.c, dir: -1, want: -1, at: performance.now() }; }
+  }
   function blStep(G, tg) {
+    blRole();
     if (bl.me) blMove(bl.me);
     for (const b of Object.values(bl.bots)) { if (b.alive) blBot(G, b, tg); blMove(b); }
     for (const r of Object.values(bl.rem)) { r.pc = r.c; if (r.alive && r.dir >= 0 && blFree(blNext(r.c, r.dir)) && performance.now() - r.at < 1500) r.c = blNext(r.c, r.dir); }
@@ -6918,6 +6925,7 @@
     // 子弹
     for (const b of br.bul) { b.x += b.vx * dt; b.t += dt; if (b.by === me.id || (role === 'host' && br.bots[b.by])) for (const id of G.ids) { if (id === b.by || !(G.lives[id] > 0)) continue; const t = id === me.id ? m : br.bots[id] || br.pos[id]; if (t && Math.abs(t.x - b.x) < 20 && b.y > t.y - BR.PH && b.y < t.y) { b.t = 9; const att = br.bots[b.by] || m; if (br.bots[b.by]) { if (id === me.id) brKnock(m, Math.sign(b.vx), 6, 200); else if (br.bots[id]) brKnock(br.bots[id], Math.sign(b.vx), 6, 200); else bcast({ t: 'bh', to: id, f: Math.sign(b.vx), d: 6, k: 200, by: b.by }); } else brHitSend(id, Math.sign(b.vx), 6, 200); sfx.hit(); break; } } }
     br.bul = br.bul.filter(b => b.t < 1.4);
+    if (role === 'host') for (const id of G.ids) if (isBot(id) && !br.bots[id]) { const p = br.pos[id] || brSpawn(0); br.bots[id] = { ...brSpawn(0), x: p.x, y: p.y, face: p.face || 1, dmg: p.dmg || 0, gun: p.g || 0, think: 0, tgt: null }; } // 刚接手当房主：电脑换我来算（从大家看到的位置接下去）
     if (role === 'host' && run) brBots(G, dt, now, el);
     brDraw(G, el);
   }
