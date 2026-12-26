@@ -1,6 +1,6 @@
 // 🎤 直连不上（2026-12-22 他截图「0/1 人接通 · ⚡没有」）：声音改走服务器，听的人不用按就听到。
 // 这里不开 PeerJS（等于直连全部连不上），A 开麦 → B 收到服务器送来的声音、自己播放；A 的报告说「经服务器」，不跳出错误卡；A 关麦 → 不再送。
-const { boot, client, sleep, done } = require('./lib');
+const { boot, client, sleep, done, db } = require('./lib');
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const toast = c => c.ev(() => (document.querySelector('.toast.on') || {}).textContent || '');
 const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
@@ -29,6 +29,9 @@ const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
   await sleep(5000);
   const rep = await toast(a);
   say('A report says relay, no error card', /经服务器/.test(rep) && !(await a.has('#micCard')), rep);
+  // 手机自己记一行（真的手机有没有经服务器、听不到多久），没有名字，只记一次；超级管理的 feedback 不会被它塞满
+  const rows = () => db().party_feedback.filter(x => x.game === '🎤 麦'), before = rows().length; await a.ev(() => { window.__party.x('ML').late = [3, 600]; }); await sleep(3500);
+  say('mic log: one line, says via server, no names', before === 0 && rows().length === 1 && /经服务器最多 1 人/.test(rows()[0].msg) && !/Jia Kai|小明/.test(JSON.stringify(rows())), JSON.stringify(rows()));
   // 音质：编码再解码误差小
   const err = await a.ev(() => { const P = window.__party, enc = P.x('muEnc'), dec = P.x('MU_DEC'); let m = 0; for (let v = -0.99; v < 1; v += 0.013) m = Math.max(m, Math.abs(dec[enc(v)] - v) / Math.max(0.02, Math.abs(v))); return m; });
   say('mu-law round trip ok', err < 0.08, err.toFixed(3));
