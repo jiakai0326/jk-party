@@ -171,7 +171,7 @@
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
   const srSaw = { c: null, k: '' }; // 进房间时已经在那里的那一局：太久以前的不算。在我面前打完的一定算，不看手机时间（有人的手机时间快了二十分钟，成绩就一直不见）
   function statRec(V) {
-    dpSee(V); const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
+    dpSee(V); if (busy || Sreal) return; /* 还没真的存到的那一份不算：撞了会重做（时间不一样就算两次），断网会退回去。存好以后 save() 会再叫一次 */ const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
     if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
     boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
@@ -560,7 +560,7 @@
       }
       fx.toast('太多人同时按，再按一次');
       return false;
-    } finally { busy = false; }
+    } finally { busy = false; try { if (S && code) statRec(S); } catch (e) { console.error(e); } }
   }
 
   // 一定要存进去的（这局结束、谁倒下了）：断网就每秒再试，直到存到、这局换了、或 keep() 说不用了。普通的 save 失败一次就算了，计时器不会再叫第二次
