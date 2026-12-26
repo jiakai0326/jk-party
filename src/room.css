@@ -68,6 +68,7 @@ body.glass .mbar{background:var(--g-soft);border-color:var(--g-edge)}body.glass 
 .rm-pk .gbar{top:0;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:linear-gradient(#a9d6ff,#c3e2ff);background:linear-gradient(color-mix(in srgb,var(--g-sky1),var(--g-sky2) 52%),color-mix(in srgb,var(--g-sky1),var(--g-sky2) 74%))}
 .pk-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pk-h>div{flex:1;min-width:0}.pk-h b{display:block;font:900 21px/1.2 var(--fb)}.pk-h small{display:block;font:600 13px/1.4 var(--fb);color:var(--g-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-b{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:99px;font:800 14px/1 var(--fb);color:var(--g-ink);background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-edge)}.pk-b.cupbtn{background:var(--g-ye);color:var(--g-yi)}
+@media (max-width:374px){.pk-h{gap:6px}.pk-h b{font-size:18px;white-space:nowrap}.pk-b{padding:0 8px;font-size:12.5px}}
 .rm-pk .gbar .gsearch{margin:0 0 4px}
 .rm-pk .gsearch input{height:46px;border:0;border-radius:16px;background:var(--g-soft);box-shadow:inset 0 0 0 1px var(--g-edge);color:var(--g-ink);font-size:16px}.rm-pk .gsearch input::placeholder{color:var(--g-mu);opacity:1}.rm-pk .gsearch input:focus{outline-color:var(--g-pr)}
 .rm-pk .gsearch input::-webkit-search-cancel-button{display:none}.rm-pk .gbar .gsearch #gClear{right:2px;width:44px;height:44px;background:none;color:var(--g-mu);font-size:22px}
