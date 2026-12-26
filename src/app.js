@@ -149,7 +149,7 @@
     const list = Object.values(P).map(p => { const g = gf ? p.g.filter(r => r.game === gf) : p.g; return { ...p, plays: sum(g, 'plays'), wins: sum(g, 'wins'), top3: sum(g, 'top3'), pts: sum(g, 'pts') }; }).filter(p => p.plays > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.plays - a.plays);
     const played = {}; rows.forEach(r => (played[r.game] = (played[r.game] || 0) + r.plays));
     const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
-    const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : esc(k));
     const best = p => { const g = dpBest(p.g); return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
