@@ -1,0 +1,125 @@
+env 239 剩 0
+ios: WebKit 27.2
+LOOK ndg web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 59x23 #ndgRules「📜 规则」 | small 40x32 on「🎲」 | small 40x32 BUTTON「2」
+LOOK ndg land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 59x23 #ndgRules「📜 规则」 | small 40x32 on「🎲」 | small 40x32 BUTTON「2」 | small 40x32 BUTTON「5」
+LOOK avalon web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK avalon land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK shoot web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK shoot land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mind web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 206x26 #mStar「⭐ 卡住了？提议用飞镖（」
+LOOK mind land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 206x26 #mStar「⭐ 卡住了？提议用飞镖（」
+LOOK mini web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mini land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK liar web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK liar land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK draw web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK draw land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK code web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 117x26 #cdSkip「卡住了，跳过这回合」
+LOOK code land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 117x26 #cdSkip「卡住了，跳过这回合」
+LOOK blast web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK blast land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK same web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK same land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wave web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wave land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fart web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fart land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK imp web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK imp land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK insider web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK insider land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spyf web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spyf land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wyr web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 77x31 #wySkip「⏭ 换一题」
+LOOK wyr land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 77x31 #wySkip「⏭ 换一题」
+LOOK quip web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK quip land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fib web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fib land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wolf web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wolf land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK slap web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK slap land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK gomoku web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 25x25 gcell「」
+LOOK gomoku land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 33x33 gcell「」
+LOOK memory web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK memory land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rps web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rps land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK dixit web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK dixit land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tetris web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tetris land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK slope web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK slope land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK bball web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK bball land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fruit web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK fruit land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK catch web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK catch land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK dino web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK dino land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK eye web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK eye land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK redlight web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK redlight land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK drum web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK drum land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK balloon web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK balloon land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK angpao web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK angpao land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK seven web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK seven land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK uno web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK uno land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK charades web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK charades land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK emoji web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK emoji land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK kill web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK kill land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chain web small 67x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chain land small 93x30 #menuBtn「房间YTCZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK burger web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK burger land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boat web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boat land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK seq web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK seq land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mix web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mix land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK diff web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK diff land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」
+LOOK mine web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mine land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 29x29 nohold「💣」 | small 29x29 nohold「」 | small 29x29 nohold「💎」
+LOOK memo web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK memo land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK herd web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK herd land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rocket web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rocket land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cam web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 58x34 cm-k「1」 | small 58x34 cm-k「2」 | small 58x34 cm-k「3」 | small 58x34 cm-k「4」 | small 58x34 cm-k「5」 | small 58x34 cm-k「6」 | small 58x34 cm-k「7」
+LOOK cam land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 156x34 cm-k「1」 | small 156x34 cm-k「2」 | small 156x34 cm-k「3」 | small 156x34 cm-k「4」 | small 156x34 cm-k「5」 | small 156x34 cm-k「6」 | small 156x34 cm-k「7」
+LOOK hao web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 58x34 cm-k「1」 | small 58x34 cm-k「2」 | small 58x34 cm-k「3」 | small 58x34 cm-k「4」 | small 58x34 cm-k「5」 | small 58x34 cm-k「6」
+LOOK hao land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 156x34 cm-k「1」 | small 156x34 cm-k「2」 | small 156x34 cm-k「3」 | small 156x34 cm-k「4」 | small 156x34 cm-k「5」 | small 156x34 cm-k「6」
+LOOK hoop web out B「0」 372,512,24,20 | out I「4」 420,515,8,13 | out EM「阿花」 452,513,26,18 | out B「0」 485,512,24,20 | out I「5」 533,515,8,13 | out EM「Muhammad Ali」 564,514,64,15 | out B「0」 635,512,24,20 | out I「6」 683,515,8,13 | out EM「小鱼Fish」 715,513,56,18
+LOOK hoop land out I「6」 683,515,8,13 | out EM「小鱼Fish」 715,513,56,18 | out B「0」 778,512,24,20 | small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 60x36 #hpCam「📷 关」
+LOOK hook web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hook land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snipe web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #zjSet「⚙️」
+LOOK snipe land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 32x32 #zjSet「⚙️」
+LOOK pool8 web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK pool8 land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 56x36 #tqSpin「塞」 | small 50x36 #tqZoom「🔍」 | small 50x36 #tqQuit「认输」
+LOOK bond web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 34x30 #bndMenuB「⋯」 | small 44x30 BUTTON「跳！」 | small 44x30 BUTTON「等我」 | small 57x30 BUTTON「吐我！」 | small 44x30 BUTTON「过来」
+LOOK bond land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 34x30 #bndMenuB「⋯」 | small 44x30 BUTTON「跳！」 | small 44x30 BUTTON「等我」 | small 57x30 BUTTON「吐我！」 | small 44x30 BUTTON「过来」
+LOOK rush web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rush land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK movers web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 38x34 #mvrMenu「⋯」 | small 52x38 BUTTON「左！」 | small 52x38 BUTTON「右！」 | small 52x38 BUTTON「慢！」 | small 64x38 BUTTON「放手！」 | small 64x38 BUTTON「帮我！」
+LOOK movers land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 38x34 #mvrMenu「⋯」 | small 46x34 BUTTON「左！」 | small 46x34 BUTTON「右！」 | small 46x34 BUTTON「慢！」 | small 57x34 BUTTON「放手！」 | small 57x34 BUTTON「帮我！」
+LOOK mozzie web small 67x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mozzie land small 93x30 #menuBtn「房间YTCZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+用了 193 秒
+ok   没有程式错误 
+ALL OK
