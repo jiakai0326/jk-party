@@ -454,7 +454,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
         const a = clamp((now - p.st) / 1000, 0, GOU_EX.M), q = a <= GOU_EX.A ? 1 : Math.exp((GOU_EX.A - a) / GOU_EX.T), e = a <= GOU_EX.A ? a : GOU_EX.A + GOU_EX.T * (1 - q), s = a < GOU_EX.M ? q * dt : 0, r = 1 - Math.exp(-dt * (p.gp > 120 ? GOU_EX.R2 : GOU_EX.R1));
         p.x += p.nvx * s; p.y += p.nvy * s; const ex = p.tx + p.nvx * e - p.x, ey = p.ty + p.nvy * e - p.y, d = Math.sqrt(ex * ex + ey * ey), c = d * r > GOU_EX.C * dt && d < 260 ? GOU_EX.C * dt / d : r; p.x += ex * c; p.y += ey * c; gouCollide(p); continue;
       }
-      const age = Math.min(0.1, (now - p.nt) / 1000), gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k;
+      const age = p.nt ? Math.min(0.1, (now - p.nt) / 1000) : 0, gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k; // 没有 nt = 还没收过他的位置，先收到闪现 / 被吞（刚重开网页）
     }
   }
   function gouKoMine() { gou.stop = GOU.STOP_H; gou.shk = Math.max(gou.shk, 0.3); gouBuzz([40, 30, 80]); } // 我把人打倒：停一格、晃一下、震一下（只有我的手机）
