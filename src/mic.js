@@ -122,7 +122,7 @@
       const pc = call.peerConnection; if (!pc) { if (++tries < 40) setTimeout(hook, 250); return; }
       const chk = () => {
         if (mic.out[pid] !== call) return; const s = pc.iceConnectionState;
-        if (s === 'connected' || s === 'completed') { mic.st[pid] = 'ok'; mic.tries[pid] = 0; call._dAt = 0; micRelayNeed(); }
+        if (s === 'connected' || s === 'completed') { mic.st[pid] = 'ok'; mic.tries[pid] = 0; call._dAt = call._bk = 0; micRelayNeed(); }
         else if (s === 'failed') { mic.st[pid] = 'fail'; micRelayNeed(); }
         else if (s === 'disconnected' && mic.st[pid] === 'ok') { mic.st[pid] = 'calling'; call._dAt = Date.now(); micRelayNeed(); setTimeout(() => { if (mic.out[pid] === call && call._dAt) micSync(); }, 4200); } // 线断断续续：马上改经服务器，通了再换回来（以前要等到 failed 才换 → 中间没声音）
       };
@@ -151,7 +151,7 @@
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
       const early = c && !c.open && mic.st[pid] !== 'ok' && dc && !c._dc && Date.now() - c._t > 1500; // 打的时候对方还没上线好（刚进房间），现在资料线通了：马上再打一次，只一次
-      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）不重打：他回来线会自己通
+      const lost = c && c._dAt && mic.st[pid] !== 'ok' && Date.now() - c._dAt > 4000 && (MV.pres[pid] || {}).au !== 2 && (p2pDead(pid, c) || Date.now() - (MV.netAt || 0) < 20000 || (outs.length > 1 && outs.every(id => mic.st[id] !== 'ok'))); // 2026-12-25：我这台换了网络（网络刚回来，或每一条线同时断）→ 断了 4 秒就重打，不等手机自己判它死（要半分钟，这段时间都经服务器）。只有一个人断（他切去别的 App）先不重打：他回来线会自己通。看到他回来了 4 秒还是断的，才重打（p2pDead）
       if (c && !early && !lost && (mic.st[pid] === 'ok' || c.open || Date.now() - c._t < micWait(mic.tries[pid]))) continue;
       if (c) { if (!early) mic.tries[pid] = (mic.tries[pid] || 0) + 1; delete mic.out[pid]; try { c.close(); } catch {} } // 上一条没接通：挂掉（以前不挂 → 一直加线、手机烫）
       try {
@@ -214,7 +214,7 @@
   }
   function micHearIn(p) {
     if (!p || !p.id || !p.h || p.id === me.id || !(me.id in p.h)) return;
-    const o = MV.hr[p.id], c = p.h[me.id]; MV.hr[p.id] = { c, at: Date.now(), since: o && o.c === c ? o.since : Date.now() };
+    p2pBack(p.id); const o = MV.hr[p.id], c = p.h[me.id]; MV.hr[p.id] = { c, at: Date.now(), since: o && o.c === c ? o.since : Date.now() };
     if (mic.on && (!o || o.c !== c)) { micRelayNeed(); micPaint(); micSheetDraw(); }
   }
   const micConf = pid => { const p = MV.pres[pid], h = MV.hr[pid]; if (!h && (!p || p.v < 2)) return null; return h && Date.now() - h.at < 14000 ? h.c : 0; }; // null = 他还是旧版，不会回报
@@ -412,7 +412,7 @@
     const now = {};
     for (const k in ps || {}) {
       const a = ps[k], m = (Array.isArray(a) && a[a.length - 1]) || {};
-      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg };
+      now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg, at: m.at }; if (k !== me.id && (MV.pres[k] || {}).at !== m.at) p2pBack(k);
       if (!m.mic) delete MV.force[k];
       if (k !== me.id) { if (m.mic) micNotice(k); else if (m.v) delete MV.said[k]; } // 他明明白白关了麦：下次开再提示
     }
