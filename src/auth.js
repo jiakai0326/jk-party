@@ -25,13 +25,29 @@
   }
   const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null, how: '', open: false, typo: '', chal: '' }; // chal = 从挑战链接来、按了返回先看大厅：登入好还是带他去那个挑战。how = 这次怎样登入：pw 密码 / code 验证码 / 空 = Google 或上次登入到一半
   const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
+  // 登入的钥匙自己放。登入工具写不进手机（空间满了）就连读都不读，本来登入着的人会变成没登入：读照旧读，写不进的先放在这里
+  const auBox = { m: new Map(), getItem(k) { if (auBox.m.has(k)) return auBox.m.get(k); try { return localStorage.getItem(k); } catch { return null; } }, setItem(k, v) { try { localStorage.setItem(k, v); auBox.m.delete(k); } catch { auBox.m.set(k, v); } }, removeItem(k) { auBox.m.delete(k); try { localStorage.removeItem(k); } catch {} } };
+  // 登入工具上网都走这里，补它三样：
+  //   1. 换新钥匙时服务器忙（429）或自己坏了（500、520…）：它会当成登入作废，把人登出。改成 503，它就会留着、等一下再换。只有服务器真的说不行（400、401、403、422 而且是 JSON）才算作废
+  //   2. 几点过期照这台手机的时间算（服务器给的是真的时间）：手机快几个小时的话，每问一次就换一次钥匙
+  //   3. 手机时间慢 / 改过时间：手机以为钥匙还没过期，服务器说过期了。换一把再问一次
+  async function auFetch(u, o) {
+    const s = String(u), r = await fetch(u, o), st = r.status;
+    if (r.ok && /\/auth\/v1\/(token|signup|verify)\b/.test(s)) { const d = await r.json(); if (d) delete d.expires_at; return new Response(JSON.stringify(d), { status: st, headers: { 'content-type': 'application/json' } }); }
+    if (!r.ok && /grant_type=refresh_token/.test(s) && !([400, 401, 403, 422].includes(st) && /json/.test(r.headers.get('content-type') || ''))) return new Response('{}', { status: 503 });
+    if (st === 401 && /\/rest\/v1\//.test(s) && /jwt expired/i.test(await r.clone().text())) {
+      au.rf = au.rf || au.cl.auth.refreshSession().finally(() => (au.rf = null)); const n = await au.rf.catch(() => null), k = n && n.data && n.data.session; // 同时几个一起问：只换一次
+      if (k) { const h = new Headers(o.headers); h.set('Authorization', 'Bearer ' + k.access_token); return fetch(u, { ...o, headers: h }); }
+    }
+    return r;
+  }
   function auClient() {
     if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
-    au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K } });
+    au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K, storage: auBox }, global: { fetch: auFetch } });
     au.cl.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') au.rec = true; if (ev === 'SIGNED_OUT') setTimeout(auGone, 0); }); // 里面不可以直接叫 supabase（会互相等）
     return au.cl;
   }
-  const auKept = () => { try { return !!localStorage.getItem(NS + AU_K); } catch { return false; } };
+  const auKept = () => !!auBox.getItem(NS + AU_K);
   // 网络很慢时 supabase 的 getSession 会自己等约 30 秒：最多等 AU_T。tell = 要知道是「太慢」(AU_SLOW) 还是「没有登入」(null)；不管哪个都不清掉存着的登入
   const AU_SLOW = { slow: 1 }, AU_T = () => window.__auT || 6000;
   async function auSess(tell) { try { const r = await auRace(auClient().auth.getSession(), AU_T()); if (r && r.error && r.error.message === 'timeout') return tell ? AU_SLOW : null; return (r && r.data && r.data.session) || null; } catch { return null; } }
@@ -211,7 +227,7 @@
   const auHide = e => e.replace(/^(.{1,2})[^@]*/, '$1•••');
   function auOtherP(s, old) { // 用 Google / 验证码进来，可是是另一个 email、没有账号：先问，不然成绩会分成两份
     auShow(`<h1 class="gl-h1">这个 email 是新的</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>这台手机上次用 <b>${esc(auHide(old))}</b> 登入，以前的成绩在那边。</p>${auBtn('auOldE', '用回上次那个')}<button type="button" class="gl-btn soft au-w au-gap" id="auNewE">开一个新的</button>`, { small: 1 });
-    auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; try { localStorage.removeItem(NS + AU_K); } catch {} au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
+    auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; auBox.removeItem(NS + AU_K); au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
     auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s); }));
   }
 
