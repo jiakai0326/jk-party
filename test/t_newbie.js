@@ -106,5 +106,5 @@ const FIT = () => { // 一页里面不对的地方
     await a.ctx.setOffline(true); await a.click('#spGo'); await a.click('[data-spk=gym]'); await a.fill('#spI_m', '30'); await a.click('#spOk'); await a.click('#spY', 900); await a.look('offline'); await a.ctx.setOffline(false);
     const b = await open('b', { store: seed(A), night: 1 }); await b.wait('#host'); await b.click('[data-nav=chal]', 1000); await b.look('many_night');
   }
-  { const E = errs.filter(x => !/Access is denied for this document/.test(x)); say('没有程式错误', !E.length, E.slice(0, 5).join(' | ')); } // about:blank 不给用 localStorage，不是我们的 await B.close(); srv.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(WHAT === 'fix' && bad ? 1 : 0);
+  { const E = errs.filter(x => !/Access is denied for this document/.test(x)); say('没有程式错误', !E.length, E.slice(0, 5).join(' | ')); } /* about:blank 不给用 localStorage，不是我们的 */ await B.close(); srv.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(WHAT === 'fix' && bad ? 1 : 0);
 })().catch(e => { console.error('CRASH', (e.stack || e.message).slice(0, 900)); process.exit(1); });
