@@ -9142,9 +9142,16 @@
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 一打开就是大厅（看到谁在线）；重新整理的时候还在房间里（网址有房间码）就回到那个房间
   const lastR = store.get('pg.lastRoom', null);
-  auBoot(() => chBoot(() => { // 👤 登入（auth.js）；🤝 挑战的链接 ?chal= 先看（chal.js）；没有就照旧
+  const go0 = () => auBoot(() => chBoot(() => { // 👤 登入（auth.js）；🤝 挑战的链接 ?chal= 先看（chal.js）；没有就照旧
   if (sb && me.name && qRoom && qRoom === lastR && (!OFF || qRoom.startsWith('OF'))) joinRoom(qRoom);
   else home();
   }));
+  // 🚪 先到的登入页（early.js）已经在画面上：接过来，写好的字、按过的按钮都接着用。hold = 他正在写，先不换画面，只补画人物，等他按按钮才 go + fill
+  const EL = window.__early;
+  if (EL && EL.on && auOn() && !auUser()) EL.main({ go: go0, hold() { ui.page = 'auth'; const c = app.querySelector('.au-hero canvas'); if (c) auPaint(c); }, fill(s, id) {
+    if (ui.page !== 'auth') return; Object.assign(au, { email: s.email, typo: s.typo, reg: s.reg, open: s.open, name: s.name }); if (s.two) auPw(); else if (s.open) auPage();
+    for (const [k, v] of [['#auE', s.e], ['#auN', s.name], ['#auP', s.p], ['#auErr', s.err]]) { const e = $(k); if (e && v) e[k === '#auErr' ? 'textContent' : 'value'] = v; } if (s.show && $('#auP')) { $('#auP').type = 'text'; $('#auEye').textContent = '藏'; }
+    const f = s.at && $('#' + s.at); if (f) { f.focus(); try { f.setSelectionRange(...s.r); } catch {} } const b = id && $('#' + id); if (b) b.click(); } });
+  else { if (EL) EL.end(); go0(); }
 })();
 
