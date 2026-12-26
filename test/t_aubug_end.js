@@ -7,10 +7,10 @@ const until = async (f, ms) => { const t0 = Date.now(); let v; while (Date.now()
 const CASES = {
   hook: { sig: 'ph,round', setup: st => { st.g.ph = 'play'; }, all: () => { window.__party.x('GOU').R_TIME = 7; } },
   hookdie: { game: 'hook', sig: 'ph,round', setup: st => { st.g.ph = 'play'; }, guest: 1, hit: () => { window.__party.x('gou').me.hp = 0; } },
-  shoot: { sig: 'ph', setup: st => { st.g.dur = 5; } },
-  snake: { sig: 'ph', setup: st => { st.g.dur = 5; } },
-  tug: { sig: 'ph', setup: st => { st.g.dur = 8; } },
-  draw: { sig: 'ph', setup: st => { st.g.ph = 'draw'; st.g.word = '猫'; st.g.dur = 8; } },
+  shoot: { long: 1, sig: 'ph', setup: st => { st.g.dur = 5; } },
+  snake: { long: 1, sig: 'ph', setup: st => { st.g.dur = 5; } },
+  tug: { long: 1, sig: 'ph', setup: st => { st.g.dur = 8; } },
+  draw: { long: 1, sig: 'ph', setup: st => { st.g.ph = 'draw'; st.g.word = '猫'; st.g.dur = 8; } },
   taxi: { sig: 'ph', setup: st => { st.g.len = 8; st.g.lives = 99; } },
   boat: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
   tilt: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
@@ -32,7 +32,7 @@ const CASES = {
     for (const c of all) await c.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); }); // 假的数据库走 /db。大家同一个 Wi-Fi，断就一起断：只断房主的话，有些游戏别人会代交，看不出来
     const sig = s => C.sig.split(',').map(f => s.g[f]).join('/') + (C.hit ? '/' + Object.keys(s.g.dead || {}).length : ''), s0 = sig(real());
     if (C.hit) await who.ev(C.hit);
-    await until(async () => hit > 0, 15000); await sleep(9000); const mid = sig(real()); block = false;
+    await until(async () => hit > 0, 15000); await sleep(C.long ? 18000 : 9000); /* long：房主没交的话，别人 6 秒后会代交；断久一点，两个人都送不出去 */ const mid = sig(real()); block = false;
     say(k + ': setup, the save at the end really failed', hit > 0 && mid === s0, `${hit} blocked, ${s0} -> ${mid}`);
     const ok = await until(async () => { const s = sig(real()); return s !== mid && s; }, 15000); await sleep(1200); const see = []; for (const c of all) see.push(sig(await c.st()));
     say(k + ': the network is back, the game goes on for everyone', !!ok && see.every(s => s !== mid), `${mid} -> ${ok || sig(real())}, phones ${see}`);
