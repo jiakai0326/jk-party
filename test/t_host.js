@@ -34,5 +34,18 @@ const G = {
     if (c.v) { const x = last ? c.v(last[2], st) : NaN, y = nw[0] ? c.v(nw[0][2], st) : NaN; say(`${g}: goes on from where everybody was, not from the start`, x > 0 && y >= x - 1, `${(+x).toFixed(2)} -> ${(+y).toFixed(2)}`); }
     say(`${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
   }
+  if (!only.length || only.includes('back')) for (const g of ['brawl', 'blast', 'taxi', 'rope']) { // 房主断网 30 秒，有人接手了他才回来：只可以有一个房主，不可以把旧的盖上去
+    const c = G[g], k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h, a, b] = L, log = []; W.onSrv = (id, m) => { for (const e of (m.payload || {}).b || []) if (e && e.t === c.t && (!c.bot || String(e.id).startsWith('bot'))) log.push([W.now, id, e]); };
+    for (let i = 0; i < c.n; i++) { h.lobby.bot(); await W.run(300); }
+    await h.save(st => { st.game = g; }); await W.run(300); h.lobby.start(); await W.run(6000); W.cut('pa', 30000); const t0 = W.now; await W.run(29900); const ver = W.rooms[W.code].ver, mid = W.db().hostId; await W.run(5000); const t1 = W.now; await W.run(5000);
+    say(`back ${g}: one host only, and the old one listens`, mid !== 'pa' && W.db().hostId === mid && L.every(p => p.st().hostId === mid) && h.x('role') === 'guest', L.map(p => p.x('role')).join(' '));
+    say(`back ${g}: the old host does not send his old copy any more, the room does not go back`, !log.some(e => e[1] === 'pa' && e[0] > t1) && W.rooms[W.code].ver >= ver && L.every(p => p.st().g.seed === W.db().g.seed), `old host sent ${log.filter(e => e[1] === 'pa' && e[0] > t0 + 30000).length}`);
+    say(`back ${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
+  }
+  if (!only.length || only.includes('two')) for (const gap of [0, 20, 90]) { // 两个人差不多同时变房主：只有一个存得进去，另一个听他的
+    const k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h, a, b] = L; await h.save(st => { st.game = 'taxi'; }); h.lobby.start(); await W.run(5000); h.dead = 1; for (const x of [...W.chans]) if (x.p === h) W.chans.delete(x);
+    const take = p => p.x("(old => save(st => { if (st.hostId !== old) return false; st.hostId = me.id; st.hostReq = null; }))")('pa'); let ok = []; take(a).then(r => ok.push(r)); await W.run(gap); take(b).then(r => ok.push(r)); await W.run(4000);
+    say(`two take over ${gap} ms apart: one host, everybody agrees`, [a, b].filter(p => p.x('role') === 'host').length === 1 && a.st().hostId === W.db().hostId && b.st().hostId === W.db().hostId && a.x('ver') === b.x('ver'), JSON.stringify([ok, W.db().hostId]));
+  }
   console.log(bad ? `FAIL ${bad}` : 'ALL OK'); process.exit(bad ? 1 : 0);
 })();
