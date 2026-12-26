@@ -1,0 +1,23 @@
+env 244 剩 0
+ios: WebKit 27.2
+ok   横放 burger 375x667:land：每颗键按得到 
+ok   横放 burger 390x844:land：每颗键按得到 
+ok   横放 burger 320x568:land：每颗键按得到 
+ok   横放 lock 375x667:land：每颗键按得到 
+ok   横放 lock 390x844:land：每颗键按得到 
+ok   横放 lock 320x568:land：每颗键按得到 
+ok   横放 mix 375x667:land：每颗键按得到 
+ok   横放 mix 390x844:land：每颗键按得到 
+FAIL 横放 mix 320x568:land：每颗键按得到 ["调好了！ 231到287"]
+ok   横放 sum 375x667:land：每颗键按得到 
+ok   横放 sum 390x844:land：每颗键按得到 
+ok   横放 sum 320x568:land：每颗键按得到 
+ok   横放 sort 375x667:land：每颗键按得到 
+ok   横放 sort 390x844:land：每颗键按得到 
+ok   横放 sort 320x568:land：每颗键按得到 
+ok   横放 crew 375x667:land：每颗键按得到 
+ok   横放 crew 390x844:land：每颗键按得到 
+ok   横放 crew 320x568:land：每颗键按得到 
+用了 52 秒
+ok   没有程式错误 
+FAILED 1
