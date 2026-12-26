@@ -176,9 +176,12 @@ t_ios:t_small:keys 110
 t_ios:t_small:notch-shell 60
 t_ios:t_small:notch-chal 90
 t_ios:t_small:notch-room 85
-t_ios:t_small:notch-games-390x844-1of3 220
-t_ios:t_small:notch-games-390x844-2of3 220
-t_ios:t_small:notch-games-390x844-3of3 220
+t_ios:t_small:notch-games-390x844-1of6 130
+t_ios:t_small:notch-games-390x844-2of6 130
+t_ios:t_small:notch-games-390x844-3of6 130
+t_ios:t_small:notch-games-390x844-4of6 130
+t_ios:t_small:notch-games-390x844-5of6 130
+t_ios:t_small:notch-games-390x844-6of6 130
 # 挑战、运动、大厅的数字，跟另外算的一份对（纯 node，25 组人）
 t_days 90
 t_chal_next 45
