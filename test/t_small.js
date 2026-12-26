@@ -8,7 +8,7 @@ const NOTCH = (process.argv[2] || '').startsWith('notch-'), A = (process.argv[2]
 const VIEWS = { // [宽, 高, 上, 右, 下, 左]
   '320x568': { web: [320, 454, 0, 0, 0, 0], app: [320, 568, 20, 0, 0, 0], land: [568, 250, 0, 0, 0, 0] }, '375x667': { web: [375, 553, 0, 0, 0, 0], app: [375, 667, 20, 0, 0, 0], land: [667, 325, 0, 0, 0, 0] },
   '390x844': { web: [390, 664, 0, 0, 0, 0], app: [390, 844, 47, 0, 34, 0], land: [844, 340, 0, 47, 21, 47] }, '430x932': { web: [430, 740, 0, 0, 0, 0], app: [430, 932, 59, 0, 34, 0], land: [932, 380, 0, 59, 21, 59] } };
-// WebKit 偶尔整页不回答，page.evaluate 自己没有时间限制，会一直等到整份被砍（540 秒）。每一步最多等 45 秒，超过就红，写清楚卡在哪里
+// 有一次整份超过 540 秒被砍，看不出卡在哪里（page.evaluate 自己没有时间限制，页面不回答就会一直等）。每一步最多等 45 秒，超过就红，写清楚卡在哪里
 let HERE = ''; const tmo = (p, what) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(Error('卡住 45 秒：' + what + ' ' + HERE)), 45000); })]).finally(() => clearTimeout(t)); };
 let bad = 0; const errs = [], say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
 const SCAN = () => {
