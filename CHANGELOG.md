@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.72.0 — 2026-12-26 10:25
+- 勾勾乐：网络慢的时候别人走路不再一顿一顿，勾到的人不会弹回去
+- Previous README: `docs/archive/README_2026-12-26_1025.md`
+
 ## v0.71.0 — 2026-12-26 10:03
 - 挑战：同意后、可以开始时、挑战码错了，都讲清楚下一步
 - Previous README: `docs/archive/README_2026-12-26_1003.md`
