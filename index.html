@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4049002' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4050146' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -28469,24 +28469,31 @@ x.fillStyle = mine ? '#fff' : pcolor(id); x.beginPath(); x.arc(0, y, mine ? 7 : 
 coEmo(x, '🐲', 0, -46, 26);
 }
 const gouRc = { seed: null, by: {}, v: 0 };
-function gouRr(id) {
+function gouRr(id, z) {
 const g = gouG(); if (!g || g.ph !== 'play' || !g.ids.includes(id)) return null;
 if (gouRc.seed !== g.seed) { gouRc.seed = g.seed; gouRc.by = {}; }
 let a = gouRc.by[id]; const b = g.rs && g.rs[id]; if (!a || (b && b[0] > a[0])) a = gouRc.by[id] = b ? b.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
+if (Number.isFinite(z)) { if (a[9] && id !== me.id && !isBot(id) && (a[9] - z + 1e8) % 1e8 < 5e7) return null; a[9] = z; }
 a[0]++; gouRc.v++; return a;
 }
+const gouRz = () => (gouZ = Math.max(gouZ + 1, Math.round(GOU_T0 + performance.now())) % 1e8);
+const gouRateOff = id => gouGone(isBot(id) && !gou.bots[id] ? S.hostId : id) >= GOU.ASK;
+const gouRateCut = g => { let n = 0; for (const id of g.ids) if (id !== me.id && !isBot(id) && gouIn(g, id)) { if (!gouRateOff(id)) return false; n++; } return n > 0; };
 function gouRateMsg(m, own) {
-if (!own && (m.id === me.id || (gou && gou.bots[m.id]))) return; let a;
-if (m.t === 'gof') { if ((a = gouRr(m.id))) { if (a[7]) a[6] = 0; a[1]++; a[7] = 1; } }
-else if (m.t === 'goi') { if (GOU_IT[m.ty] && GOU_IT[m.ty].hook && (a = gouRr(m.id))) { if (a[7]) a[1]--; a[7] = 0; } }
+if (!own && (m.id === me.id || (gou && gou.bots[m.id]))) return; let a; const g = gouG();
+if (own && (m.t === 'gof' || m.t === 'goi')) { m.z = gouRz(); if (m.t === 'gof' && g && gouRateCut(g)) m.g = 1; }
+if (m.t === 'gof') { if ((a = gouRr(m.id, m.z))) { if (a[7]) a[6] = 0; a[7] = 0; if (!m.g) { a[1]++; a[7] = 1; } } }
+else if (m.t === 'goi') { if (GOU_IT[m.ty] && GOU_IT[m.ty].hook && (a = gouRr(m.id, m.z))) { if (a[7]) a[1]--; a[7] = 0; } }
 else if (m.t === 'goc' && !own) gouRateFree(gou && gou.pos[m.id], m.id);
 }
 function gouRateFree(b, id) { if (b && (b.stun > 0 || b.pull || b.eat || b.s || b.e)) { const a = gouRr(id); if (a) a[8]++; } }
+const gouRateFar = (m, t) => Math.round(Math.hypot(t.x - m.x, t.y - m.y) + (m.k === 'h' ? GOU.R * 2 + 10 : 0));
 function gouRateHit(m) {
 if (m.k !== 'h' && m.k !== 'u') return; const t = gouOf(m.to); if (!t || ((m.to === me.id || gou.bots[m.to]) && (gouSafe(t) || t.hp <= 0))) return;
-const a = gouRr(m.by); if (a) a[7] = 0;
+if (m.f == null && (m.by === me.id || gou.bots[m.by])) { m.f = gouRateFar(m, t); if (m.to !== me.id && !gou.bots[m.to] && gouRateOff(m.to)) m.g = 1; }
+const a = gouRr(m.by, m.z); if (!a) return; if (m.g) { if (a[7]) a[1]--; a[7] = 0; return; } a[7] = 0;
 if (t.sh > 0 || t.cl > 0) { const c = gouRr(m.to); if (c) c[8]++; return; }
-if (a) { a[2]++; a[6]++; a[5] = Math.max(a[5], a[6]); a[4] = Math.max(a[4], Math.min(GOU.H_RANGE + GOU.R, Math.round(Math.hypot(t.x - m.x, t.y - m.y) + (m.k === 'h' ? GOU.R * 2 + 10 : 0)))); }
+a[2]++; a[6]++; a[5] = Math.max(a[5], a[6]); a[4] = Math.max(a[4], Math.min(GOU.H_RANGE + GOU.R, Number.isFinite(m.f) ? m.f : gouRateFar(m, t)));
 const c = gouRr(m.to); if (c) c[3]++;
 }
 function gouRatePut(g) {
@@ -28536,10 +28543,11 @@ const all = document.querySelectorAll('[data-gr]'), show = () => all.forEach(x =
 show();
 all.forEach(b => (b.onclick = () => { sfx.tap(); const k = g.seed + ':' + b.dataset.gr; gouRo = gouRo === k ? null : k; show(); if (gouRo) b.nextElementSibling.scrollIntoView({ block: 'nearest' }); }));
 }
+let gouRl = null;
 function gouRateSave(V) {
-const g0 = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
+const g0 = gouRl = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
 setTimeout(() => {
-const now = gouG(), g = now && now.seed === seed ? now : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
+const now = gouG(), g = now && now.seed === seed ? now : gouRl.seed === seed ? gouRl : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
 const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
 try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
 }, 2000);
@@ -29502,6 +29510,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.89.0', d: '2026-12-27', t: ['勾勾乐：有人断线停住时打到他，不算勾中，评分更公平', '勾勾乐：打完马上按「再来一局」，不会记错上一场的分', '比分赛打平再打，会写「加赛」'] },
 { v: '0.88.0', d: '2026-12-26', t: ['横着玩：密码锁、汉堡、调色、凑数、快递、跟着闪、手忙脚乱的按钮按得到了', '小手机：大厅「进去」不会被底部挡住，名字不会叠，跑步「跑完」按得到'] },
 { v: '0.87.0', d: '2026-12-26', t: ['挑战：半夜 12 点前做完的，不会因为手机慢一两秒就算去第二天', '大厅「今天的挑战」做完马上更新，过了半夜也会换成新的一天', '跑步还差几米，不会先写做到了'] },
 { v: '0.86.0', d: '2026-12-26', t: ['开麦那张单：按着「静音」时别人刚好开关麦，不会白按、不会静音到别人，音量拉到一半不会断', '断网回来，声音和游戏动作早一点接回直连'] },
@@ -29557,7 +29566,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.88.0';
+const APP_V = '0.89.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -30916,7 +30925,7 @@ function matchBar(V) {
 const m = V.match; if (!m || m.game !== V.game) return '';
 const ids = V.players.map(p => p.id), sc = ids.map(id => [id, m.score[id] || 0]).sort((a, b) => b[1] - a[1]), top = sc[0] && sc[0][1];
 const lead = sc.filter(x => x[1] === top && top > 0);
-return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
+return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : m.n && m.n < 99 && m.round > m.n ? '🏁 比分赛 加赛' : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
 }
 const howHTML = how => { const s = (String(how || '').match(/[^。！？]*[。！？]?/g) || []).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
 const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id);

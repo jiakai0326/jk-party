@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.89.0 — 2026-12-27 00:53
+- 勾勾乐评分更准：断线打影子不算，每台手机记的一样
+- Previous README: `docs/archive/README_2026-12-27_0053.md`
+
 ## v0.88.0 — 2026-12-26 23:58
 - 横着玩按得到、小屏手机不再叠在一起
 - Previous README: `docs/archive/README_2026-12-26_2358.md`
