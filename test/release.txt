@@ -90,6 +90,9 @@ t_on:shell 120
 t_on:online 90
 t_on:guest-smoke 70
 t_on:guest-shell 120
+t_on:room-smoke 70
+t_on:room-lobby 90
+t_rooms 40
 t_contrast 60
 t_try 45
 t_call 60

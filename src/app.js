@@ -19,7 +19,15 @@
   let acct = store.get('pg.acct', null); // 有户口：{id, name, token}
   if (acct) { me.id = acct.id; me.name = acct.name; }
 
-  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
+  // 🏠 房间的新规矩（docs/audit_rooms_draft.sql、audit_rooms2_draft.sql）。key = true：每个碰房间的请求在头里写明「哪一间、我是谁」，房间变了自己在频道喊一声，不再听数据库广播。
+  // 关着 = 跟以前一样。第二段 SQL 一定要等这个开着的版本上线、旧版没人用了才跑；跑了之后这个不可以再关
+  const ROOM_ON = Object.assign({ key: false }, window.__roomOn);
+  const roomFetch = (u, o) => { // 只加两行头，不多一趟来回。房间码从这个请求自己拿，不会写错间
+    const url = String(u); if (!/\/rest\/v1\/ndg_(rooms|players)\b/.test(url)) return fetch(u, o);
+    let c = (url.match(/[?&]code=eq\.([A-Z0-9]+)/) || [])[1]; if (!c) { try { c = JSON.parse(o.body).code; } catch {} }
+    const h = new Headers(o && o.headers); if (/^[A-Z0-9]{1,12}$/.test(c || '')) h.set('x-room', c); if (/^[\w-]{1,64}$/.test(me.id)) h.set('x-pid', me.id); return fetch(u, { ...o, headers: h });
+  };
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, ...(ROOM_ON.key ? { global: { fetch: roomFetch } } : {}) }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
   const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
@@ -36,7 +44,8 @@
   // 超级管理：收起来的游戏（大家都看不到）+ feedback。密码存在自己手机，对不对由 Supabase 决定
   const admin = { hidden: [], feat: null, pw: '', fb: null, ok: false }; // ok = 这支手机打对过超级密码
   try { admin.pw = localStorage.getItem('jkp_pw') || ''; } catch {}
-  const pwOk = async pw => { try { const { data } = await sb.rpc('party_super', { pw }); return data === true; } catch { return false; } };
+  let pwWait = ''; // 试太多次，数据库叫等一下
+  const pwOk = async pw => { try { const { data, error } = await sb.rpc('party_super', { pw }); pwWait = error && /试太多次/.test(error.message) ? error.message : ''; return data === true; } catch { return false; } };
   // 用超级管理的户口登入 = 自动是超级管理，不用打密码（对不对一样由 Supabase 决定）
   async function adminAuto() {
     if (!sb) return false;
@@ -49,7 +58,7 @@
     if (admin.ok && admin.pw) return true;
     if (await adminAuto()) return true;
     const pw = (prompt('🔑 超级密码') || '').trim(); if (!pw) return false;
-    if (!(await pwOk(pw))) { fx.toast('密码不对'); sfx.err(); return false; }
+    if (!(await pwOk(pw))) { fx.toast(pwWait || '密码不对'); sfx.err(); return false; }
     admin.pw = pw; admin.ok = true; admin.byAcct = false; try { localStorage.setItem('jkp_pw', pw); } catch {} if (S) render(true); return true;
   }
   async function adminLoadCfg() { try { const { data } = await sb.from('party_config').select('k,v'); aeCfgIn(data); } catch {} } // 读进来的东西在 adminedit.js 里整理（收起、精选、顺序、大卡）
@@ -279,11 +288,13 @@
     if (role === 'host') syncPlayers(); else render();
   }
 
+  let pokeT = 0; const roomPoke = () => { if (ROOM_ON.key && chan) try { chan.send({ type: 'broadcast', event: 'r', payload: {} }); } catch {} }; // 名单变了 / 关房间 / 状态太大没有直接送：叫大家去看一下
   function subscribe() {
     const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
-    chan
+    if (ROOM_ON.key) chan.on('broadcast', { event: 'r' }, () => { if (!pokeT) pokeT = setTimeout(() => { pokeT = 0; if (here()) refresh(); }, 60); }); // 有人喊「房间变了」：自己去数据库看，不信喊的内容；很多声算一声
+    else chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
         if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
       })
@@ -295,12 +306,13 @@
         if (!here()) return;
         if (rowGone()) setTimeout(refresh, 700); // 等一下再问：可能是整间房刚好在关
         if (role === 'host') syncPlayers(); else render();
-      })
+      });
+    chan
       .on('broadcast', { event: 'g' }, ({ payload }) => netIn(payload))
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); awPres(ps); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(), was = online; online = new Set(Object.keys(ps)); if (ROOM_ON.key && [...online].some(id => !was.has(id) && !rows.some(r => r.pid === id))) refresh(); /* 名单上没有的人进来了 */ awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
@@ -477,7 +489,7 @@
           netFail++; if (Date.now() - netToast > 5000) { netToast = Date.now(); fx.toast(netErr(error) ? '📶 网络断了一下，刚才那下没送到，再按一次' : '存不进去：' + error.message); }
           if (ver === base) { S = prev; role = S.hostId === me.id ? 'host' : 'guest'; ver = base - 1; render(); } refresh(); return false;
         }
-        if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); } catch {} return true; }
+        if (data && data.length) { if (base + 1 >= ver) { ver = base + 1; S = next; } try { const js = JSON.stringify(next); if (js.length < 40000) netOut({ s: { c, v: base + 1, st: next } }); else roomPoke(); } catch {} return true; }
         await new Promise(r => setTimeout(r, 60 + Math.random() * 160));
         const fresh = await netRace(sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle());
         if (code !== c) return false;
@@ -577,7 +589,7 @@
     },
     async kick(id) {
       if (id === S.hostId) return;
-      if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
+      if (!isBot(id)) { await sb.from('ndg_players').delete().eq('code', code).eq('pid', id); roomPoke(); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
@@ -635,7 +647,7 @@
       if (!confirm('关掉这个房间？大家会被请出去。')) return;
       const c = code;
       await sb.from('ndg_players').delete().eq('code', c);
-      await sb.from('ndg_rooms').delete().eq('code', c);
+      await sb.from('ndg_rooms').delete().eq('code', c); roomPoke();
       history.replaceState(null, '', location.pathname);
       home();
     },
@@ -658,7 +670,7 @@
     },
     giveHost(id) { save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; }); fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
-      if (code) await sb.from('ndg_players').delete().eq('code', code).eq('pid', me.id);
+      if (code) { await sb.from('ndg_players').delete().eq('code', code).eq('pid', me.id); roomPoke(); }
       leaveRoom(false); history.replaceState(null, '', location.pathname); home();
     },
     exit() { leaveRoom(false); history.replaceState(null, '', location.pathname); home(); }, // 房主先走开，房间还在
