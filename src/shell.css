@@ -42,7 +42,7 @@ body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-
 .gl-nav .add{color:var(--g-ink)}.gl-nav .add.on{color:var(--g-pr)}
 .gl-nav .add i{position:absolute;top:-12px;width:54px;height:48px;border-radius:18px;font:700 28px/46px var(--fb);font-style:normal;text-align:center;color:var(--g-on);background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);box-shadow:inset 0 1px 0 var(--g-edge),0 8px 18px var(--g-sh)}
 .gl-nav button:active{opacity:.7}
-html.kb .gl-nav{display:none}
+html.kb .gl-nav{display:none}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb .sh-sheet{max-height:100%;margin-bottom:0} /* 键盘出来：单缩到看得到的高度，「存」才不会在键盘后面 */
 
 /* 大厅的广场 */
 .sh-hero{position:relative;height:clamp(324px,43svh,364px);overflow:hidden}
