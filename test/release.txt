@@ -112,3 +112,5 @@ t_login 55
 t_priv 5
 t_chal_qa 40
 t_first 15
+# 人物小图叫 Worker 画（2026-12-26）
+t_chx_wk 10

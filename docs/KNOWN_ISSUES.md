@@ -478,3 +478,11 @@
 - 注解和行首空格 build 时拿掉（压缩后省约 180 KB）。用 node 自带的解析器切，切完每个 token 对一次，不一样就停。`chx.js` 的 `// ═══ chx` 两行一定要留：它开 Worker 时靠这两行找自己的程式。没有 node 的机器不切，照样能用，只是大一点。
 - 下载断掉时浏览器不会讲（Chrome 和 Safari 的引擎都一样：一直停在 loading，没有 DOMContentLoaded），所以 `early.js` 看正在收的 `<script>` 有没有变长，15 秒没变 = 断。测试用 `window.__elT` 改短。
 - 测试：`t_open:slow`、`t_open:cut`、`t_open:off`；量新旧：`node test/perf_open.js 1`（1 = CPU 不放慢，`4` = 慢 4 倍，`1,webkit` = Safari 的引擎）。
+
+## 🧈 换页、开场不停一下（2026-12-26，`src/chx.js` 的 chx2Soon / chxImgSoon）
+- 人物小图第一次画很花时间（电脑慢 4 倍时一张 100 到 400 毫秒）。现在换页、头像、房间里站着的人、领奖台都叫 Worker 画，画好才放上去。新的页面要画人：用 `chx2Soon(g, 谁, x, y, h, o, 好了叫我)`，回传 false = 还没好，好了再叫一次 `chx2` 就有。头像用 `chxImgSoon`。不要在按下去那一刻直接叫 `chx2` / `chxImg` 画没画过的人。
+- 没有 Worker 的手机（旧 iPhone）会自动回到当场画，跟以前一样。
+- 每格都会换动作的 2D 画面：`chx2` 加 `wk: 1`，新动作画好之前先用上一张；`wk: 2` = 一张都没有就先空着。
+- 勾勾乐 `gou3Init` 后面那串 `todo` 是一次做一件（隔 40 毫秒）。`r3.wait` = 自己的人和材质还没好，先继续画 2D。**会在打的时候才第一次出现的 3D 东西（道具、钩子、最后一击）要在 `gouKoPre` 之前先做好**：它会把场景里藏着的全部先编好。加了新的东西就跑 `perf_smooth:hook_new_2`，「新程式」要是 0。
+- 太卡换 2D 走 `gou2Go`：先叫 Worker 把每个人画好一张再换。
+- 量：`node test/perf_smooth.js <idle|tabs|five|hook|leak>_<old|new|ab>_<次数>`。old = `index.html`（线上），new = `party.html`。`tabs` 和 `hook` 最后一次只印哪个函数慢，不算数字，所以要三次就填 4。没有显卡的机器，勾勾乐 8 秒后会自己换 2D，量 3D 要先把 `GOU.SLOW` 调大（`hook` 已经有做）。
