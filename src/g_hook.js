@@ -678,7 +678,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   const gouTooSlow = (r3, raw) => { if (!(raw > 0) || raw > 1) return false; r3.ema = (r3.ema || 0.016) * 0.96 + Math.min(0.4, raw) * 0.04; r3.pt = (r3.pt || 0) + raw; return r3.ema > GOU.SLOW && (r3.pt > 8 || GOU.SLOW < 0.01); }; // 用真的每格时间（没有截短）；切去别的 app 回来那一格不算
   function gouDraw(G, el, dt) {
-    const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gou.rot = gouRot(W, H);
+    const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; if (gou.r3 && gfxCover(performance.now()) === 3) { const n = performance.now(), z = W + 'x' + H; if (gou.cvZ === z && n - gou.cvT < 990) return; gou.cvZ = z; gou.cvT = n; } else gou.cvZ = ''; /* 打完了、成绩卡盖满：3D 本来就一秒才画一张，上面的名字血条也跟它一起，不用每次重算 */ gou.rot = gouRot(W, H);
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr) || !gou.sa) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gou.sa = gouSA(); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let P, ku;
     if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou2Go(G, W, H, dpr); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
