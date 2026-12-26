@@ -201,3 +201,6 @@ t_link 15
 t_link_net:nat:3 120
 t_link_net:wall:3 120
 t_rt 5
+# 慢手机、断一下、休息完再做，数得准不准（纯 node）；eye = 认人工具自己停了要重开（浏览器）
+t_chal_slow 5
+t_chal_eye 40
