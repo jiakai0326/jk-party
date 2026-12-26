@@ -44,7 +44,7 @@
 
   // ── 小零件 ──
   const shWho = u => chxVar(u.ch || u.id, u.cv), shAv = (u, c = '') => `<span class="cxi sh-av ${c} ${chxCls(shWho(u))}"></span>`, shMe = () => ({ id: me.id, name: me.name, ch: me.ch, cv: me.cv });
-  const shLet = n => `<span class="sh-av let">${esc([...String(n || '?')][0] || '?')}</span>`;
+  const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
   const shPpl = g => (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`);
   const shCov = (k, big) => { const g = GAMES[k], c = shCovr(), u = c && c.url ? shGet(() => c.url(k), '') : ''; return `<span class="sh-cov${big ? ' big' : ''}" style="--gc:${g ? g.color : 'var(--g-pr)'}"><i>${g ? g.icon : '🏠'}</i>${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`; };
   const SH_TOP = ['hook', 'kart', 'hide', 'street', 'snipe', 'pool8'], shFeat = () => [...new Set([...SH_TOP, ...featList()])]; // 大家爱玩：Jia Kai 最爱的固定在最前面，后面才是精选名单
@@ -113,7 +113,7 @@
       : `${nmBox}${last && last !== HALL && !String(last).startsWith('OF') ? `<button class="gl sh-row1" id="resume"><span>回到刚才的房间 <b>${esc(last)}</b></span>${shSvg('go')}</button>` : ''}
         <div id="shRooms">${shRoomsH(R)}</div>
         <div class="sh-two"><button class="gl-btn soft" id="host">开自己的房间</button><button class="gl-btn soft" id="shCode">输入房间码</button></div>
-        ${shH('今天的挑战')}<div id="shTd" style="display:contents">${shToday()}</div>`}</div>`;
+        ${shH('今天的挑战')}<div id="shTd" style="display:contents">${shToday()}</div><div id="dpTd" style="display:contents"></div>`}</div>`;
   }
   function shRoomsH(R) { const all = R.some(r => r.code === HALL) ? R : [...R, { code: HALL, us: [], n: 0 }], cut = shMore ? all : all.slice(0, 3); if (!cut.some(r => r.code === HALL)) cut[2] = all.find(r => r.code === HALL); return shH('正在开的房间', all.length > 3 ? `<button id="shAllR">${shMore ? '收起来' : `全部 ${all.length} 间`}</button>` : '') + cut.map(shRoomCard).join(''); }
   function shToday() {
@@ -122,10 +122,12 @@
     if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
     return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }
-  function shPerson(id) { // 点一个人
-    const u = shPeople().find(x => String(x.id) === id); if (!u) return; const can = !!u.room, g = GAMES[u.game], d = u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
-    shSheet(`<div class="sh-pc"><canvas id="shPcv"></canvas><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div>${can ? '<button class="gl-btn" id="pcGo">去他的房间</button>' : u.at === 'room' || u.at === 'game' ? '<p class="gl-mu cen">私人房间要他给你房间码才进得去</p>' : ''}<button class="gl-btn ${can ? 'soft' : ''}" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他关了「可以被叫」' : '叫他来'}</button><p class="gl-mu cen" id="pcNote">${u.nc ? '把房间的链接发给他就可以' : `${code && code !== HALL ? '' : '会先开一个房间。'}他的手机会弹一张小卡。他的 app 要开着才收得到，没开着就发链接给他`}</p>`);
-    try { shPaint({ cv: $('#shPcv'), who: shWho(u) }, 'wave', 0.3); } catch {}
+  function shPerson(id) { // 点一个人：在线的（大厅、名单）或不在线的（排行、朋友今天）。成绩那一块在 data.js
+    const on = shPeople().find(x => String(x.id) === id), q = on ? null : dpList().find(p => p.id === id), u = on || (q && { id, name: q.name }); if (!u) return;
+    const can = !!u.room, g = GAMES[u.game], who = on || dpFaceU(id, u.name), d = !on ? `现在不在线${dpAgo(q.last) ? `，${dpAgo(q.last)}玩过` : ''}` : u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
+    shSheet(`<div class="sh-gd"><div class="dp-hd">${who ? '<canvas id="shPcv"></canvas>' : shLet(u.name)}<div><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div></div><div id="dpPc" data-id="${esc(id)}"></div></div><div class="sh-ft">${!on ? '<button class="gl-btn" id="pcInv">发链接叫他来</button>' : `<div class="sh-two"><button class="gl-btn" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他不要被叫' : '叫他来'}</button><button class="gl-btn soft" id="${can ? 'pcGo"' : 'pcNo" disabled'}>进他的房间</button></div><p class="gl-mu cen" id="pcNote">${u.nc ? '他关了「可以被叫」，把房间的链接发给他就可以' : `${!can && (u.at === 'room' || u.at === 'game') ? '他在私人房间，要房间码才进得去。' : ''}${code && code !== HALL ? '' : '会先开一个房间。'}他的 app 要开着才收得到，没开着就发链接给他`}</p>`}</div>`, 'gd dp-pf');
+    if (who) try { shPaint({ cv: $('#shPcv'), who: shWho(who) }, 'wave', 0.3); } catch {}
+    dpCard(id); const iv = $('#pcInv'); if (iv) return void (iv.onclick = () => { sfx.tap(); shInvite(); });
     const go = $('#pcGo'); if (go) go.onclick = () => shNeed(() => { shShut(); joinRoom(u.room); });
     $('#pcCall').onclick = () => shNeed(() => { shShut(); openRoom('', () => { const O = shOnl(); let why = '叫不到他'; if (O.call) { try { why = O.call(u.id); } catch {} } if (!why) return void fx.toast(`叫了 ${u.name}，等他按「进去」`); fx.toast(why + '。发链接给他也可以', 4200); ui.iv = true; render('ov'); }); });
   }
@@ -172,31 +174,16 @@
   const shChalP = () => { const C = shChal(); return C && C.mount ? '<div id="chalBox" class="sh-body sh-pg"></div>' : `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">挑战</h1></header><div class="sh-soon"><div><h2>快来了</h2><p>和朋友一起运动，互相看到今天谁做完。做好了就会开在这里。</p></div><canvas id="soonCv"></canvas></div><button class="gl-btn soft sh-wide" data-go="games">先去玩游戏</button></div>`; };
 
   // ── 我 ──
-  let shSt = null, shStAt = 0;
-  async function shStats() { // 真的战绩：每个人的数据表 + 户口的纪录
-    if (!sb) return null; if (shSt && Date.now() - shStAt < 30000 && shSt.id === me.id) return shSt;
-    const [a, b] = await Promise.all([Promise.resolve(sb.rpc('party_stat_board', { p_game: null })).catch(() => ({})), acct ? Promise.resolve(sb.rpc('jk_mine', { p_token: acct.token })).catch(() => ({})) : {}]);
-    if (!a || a.error || !Array.isArray(a.data)) return { id: me.id, bad: true, list: [], mine: (b && b.data) || null };
-    const P = {}; a.data.forEach(r => { const p = P[r.pid] || (P[r.pid] = { id: r.pid, name: r.name, plays: 0, wins: 0, pts: 0, at: '' }); p.plays += r.plays; p.wins += r.wins; p.pts += r.pts; if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
-    shStAt = Date.now(); return (shSt = { id: me.id, list: Object.values(P).filter(p => p.plays > 0).sort((x, y) => y.pts - x.pts || y.wins - x.wins || y.plays - x.plays), mine: (b && b.data) || null });
-  }
-  function shStatH(s) {
-    if (!s) return ''; const i = s.list.findIndex(p => p.id === me.id), p = s.list[i], on = new Map(shPeople().map(u => [u.id, u])), rec = s.mine ? BOARD.filter(([k]) => s.mine[k] != null) : [];
-    const face = q => (q.id === me.id ? shAv(shMe()) : on.has(q.id) ? shAv(on.get(q.id)) : shLet(q.name)), row = (q, n) => `<div class="sh-rk ${q.id === me.id ? 'me' : ''}"><em>${n + 1}</em>${face(q)}<b>${q.id === me.id ? '你' : esc(q.name || '朋友')}</b><strong>${q.pts} 分</strong></div>`;
-    return `${p ? `<div class="sh-st"><div><b>${p.plays}</b>玩了几局</div><div><b>${Math.round((100 * p.wins) / p.plays)}%</b>拿第一</div><div><b>${p.pts}</b>总分</div></div>` : `<p class="gl-mu cen sh-no">${s.bad ? '战绩暂时载不到，等一下再看' : '还没有成绩，玩完一局就会记在这里'}</p>`}
-      ${rec.length ? shH('我的纪录') + `<div class="gl sh-rec">${rec.map(([k, t, f]) => `<div><span>${t}</span><b>${f({ v: s.mine[k] })}</b></div>`).join('')}</div>` : ''}
-      ${shH('朋友排行', '<button id="shAllS">全部</button>')}<div class="gl sh-rks">${s.list.length ? s.list.slice(0, 5).map(row).join('') + (i > 4 ? row(p, i) : '') : '<p class="gl-mu cen">还没有人上榜，第一个就是你</p>'}</div>`;
-  }
   const shRow = (id, t, s = '', r = shSvg('go')) => `<button class="sh-sr" id="${id}"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${r}</button>`;
   function shMeP() {
     const A = shAuth(), au = A && A.on ? A : null, u = au ? au.user() : acct;
     return `<section class="sh-hero mid">${shScene}<header class="sh-top"><span></span><button class="gl-btn sm soft" id="shSkin">换样子</button></header><div class="sh-stage"><button class="sh-p meP" id="chBig" aria-label="换人物"><canvas></canvas></button></div></section>
-      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p><div id="shStat"></div>
+      <div class="sh-body sh-mb">${shErrH()}${u ? `<h1 class="gl-h1 sh-name who2">${esc(u.name || me.name)}</h1>` : au && !au.guest ? `<h1 class="gl-h1 sh-name">还没登入</h1>` : `<div class="sh-ne"><input id="nm" class="sh-in" maxlength="12" placeholder="你叫什么名字" aria-label="你的名字" value="${esc(me.name)}"></div>`}<p class="gl-mu cen" id="chLn"><b>${chxOf(me.ch).n}</b>${chxOf(me.ch).tag}</p>${OFF ? '' : '<div id="asTop"></div>'}<div id="shStT"></div><div id="shStat"></div>
       ${OFF ? '' : `<h2 class="sh-gt">朋友</h2><div class="gl sh-set"><button class="sh-sw" id="shCallOn" role="switch" aria-checked="${!shGet(() => ONLINE.callOff(), false)}"><span><b>朋友可以叫我</b><small>朋友按「叫他来」，你这里会弹一张小卡。关掉就不会弹</small></span><i></i></button></div>`}
       <h2 class="sh-gt">声音和麦克风</h2><div class="gl sh-set"><button class="sh-sw" id="shSnd" role="switch" aria-checked="${!sfx.muted}"><span><b>音效</b></span><i></i></button>${shRow('shFix', '没有声音？点这里修', '会放一段声音给你听')}<div class="sh-sr"><span><b>麦克风</b><small>进房间后按上面的 🎤 就可以讲话</small></span></div></div><h2 class="sh-gt">画面</h2><div class="gl sh-set">${NT.row()}</div>
       ${OFF ? '' : `<h2 class="sh-gt">账号</h2><div class="gl sh-set">${u ? (au ? shRow('shRen', '改名字', '朋友看到的名字') + (au.hasOld() ? '' : shRow('shOld', '接旧成绩', '以前用名字和密码登入过的人')) : '') + shRow('logout', '登出', au ? esc(u.email || '') : `现在是 ${esc(u.name || '')}`) : au ? shRow('shLogin', '登入', '登入一次就好，成绩会跟着你') : `<details class="sh-ac" ${window.__jkTest || shErr ? 'open' : ''}><summary class="sh-sr"><span><b>登入户口</b><small>登入一次就好，成绩会跟着你</small></span>${shSvg('go')}</summary><div class="in"><input id="aname" class="sh-in" maxlength="12" placeholder="名字（2–12 个字）" autocomplete="username"><input id="apw" class="sh-in" type="password" placeholder="密码（最少 4 个字）" autocomplete="current-password"><div class="sh-two"><button class="gl-btn" id="login">登入</button><button class="gl-btn soft" id="register">注册</button></div></div></details>`}${shRow('boardBtn', '各个游戏的最高纪录')}</div>`}
       <h2 class="sh-gt">帮忙</h2><div class="gl sh-set">${shRow('newsBtn', '更新了什么', `现在是 v${APP_V}`)}${OFF ? shRow('offOff', '回到联机', '有网了就按这里') : shRow('shFb', '写 feedback', '哪里不好玩、想加什么') + shRow('offOn', '离线玩', '没网的时候，一台手机对电脑')}</div>
-      ${OFF ? '' : `<div class="gl sh-set last">${shRow('shPw', '超级密码', admin.ok ? '已经开了，进房间后在菜单里' : '')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
+      ${OFF ? '' : `<div class="gl sh-set last" id="asLast">${shRow('shPw', '超级管理', '要超级密码')}</div>`}<p class="sh-tiny">仅供娱乐，请理性游戏</p></div>`;
   }
   function shRename() { // 账号的名字：大家都不一样，所以要问过服务器才算改好
     shSheet(`<h3>改名字</h3><p class="gl-mu">朋友看到的名字</p><input id="rnm" class="sh-in" maxlength="12" autocomplete="nickname" aria-label="新的名字" value="${esc(me.name)}"><p class="sh-bad" id="rnE" role="alert" hidden></p><button class="gl-btn" id="rnOk">存</button>`);
@@ -227,17 +214,17 @@
     on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); shT = 'hall'; home(); });
     on('join', () => { const v = room || (($('#code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) return home('房间码是 4 个英文字母'); shNeed(() => joinRoom(v)); }); { const i = $('#code'); if (i) i.onkeydown = e => { if (e.key === 'Enter') $('#join').click(); }; }
     on('resume', () => shNeed(() => joinRoom(last)));
-    if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); }
+    if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); dpHall(); }
     if (room) shLinkWho(room);
     if (shT === 'games' || shT === 'new') shBindGames(app);
     on('shFindB', () => { const f = $('#shFind'); shFind = f.hidden; f.hidden = !shFind; if (shFind) f.focus(); else if (shQ) { shQ = f.value = ''; shPaintGames(); } }); { const f = $('#shFind'); let t = 0; if (f) f.oninput = () => { clearTimeout(t); t = setTimeout(() => { shQ = f.value; shPaintGames(); }, 120); }; }
     on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', !shOpenOK()); sfx.tap(); });
     { const b = $('#chalBox'), s = $('#soonCv'); if (b) { try { shChal().mount(b); } catch (e) { console.error(e); b.innerHTML = '<p class="err">挑战载不到，等一下再试。</p>'; } } if (s) shFig('soon', s, chxVar(me.ch, me.cv), 1); }
     if (!room && shT === 'me') {
-      const q = shSeq; shStats().then(s => { const e = $('#shStat'); if (q !== shSeq || !e) return; e.innerHTML = shStatH(s); const a = $('#shAllS'); if (a) a.onclick = statsPage; }).catch(() => {});
+      dpMe();
       const i = $('#nm'); if (i) i.onchange = () => { const n = i.value.trim(); if (!n) { i.value = me.name; return; } me.name = n; store.set('pg.name', n); shGet(() => olSync(1)); fx.toast('名字改好了'); };
       on('shCallOn', () => { const v = !ONLINE.callOff(); ONLINE.callOff(v); $('#shCallOn').setAttribute('aria-checked', !v); sfx.tap(); fx.toast(v ? '关了，朋友叫不到你' : '开了，朋友可以叫你'); }); on('shSnd', () => { sfx.toggle(); $('#shSnd').setAttribute('aria-checked', !sfx.muted); }); on('shFix', sndFix);
-      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) { fx.toast('🔑 超级管理开了，进房间后在菜单里'); if (shAlive()) shellDraw(); } }); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
+      on('shFb', () => lobby.feedback()); on('shPw', async () => { if (await adminPw()) asOpen(); }); asMe(); on('newsBtn', newsAll); on('boardBtn', boardPage); on('shLogin', () => shAuth().need(() => home())); on('shRen', shRename); on('shOld', () => AUTH.linkOld());
       const auth = async fn => {
         const n = ($('#aname').value || '').trim(), pw = $('#apw').value || '', { data, error } = await sb.rpc(fn, { p_name: n, p_pw: pw }); if (error) return home((error.message || '').replace(/^.*?:\s*/, '') || '出错了');
         acct = data; store.set('pg.acct', acct); me.id = acct.id; me.name = acct.name; store.set('pg.name', acct.name); store.del('pg.lastRoom'); home(); adminAuto();

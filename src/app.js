@@ -133,9 +133,9 @@
   const recorded = new Set();
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
   function statRec(V) {
-    const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+    dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(() => {}, () => {});
+    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
   }
   // 📊 每个人的数据表
   async function statsPage() {
@@ -149,15 +149,15 @@
     const list = Object.values(P).map(p => { const g = gf ? p.g.filter(r => r.game === gf) : p.g; return { ...p, plays: sum(g, 'plays'), wins: sum(g, 'wins'), top3: sum(g, 'top3'), pts: sum(g, 'pts') }; }).filter(p => p.plays > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.plays - a.plays);
     const played = {}; rows.forEach(r => (played[r.game] = (played[r.game] || 0) + r.plays));
     const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
-    const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '–'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
-    const best = p => { const g = p.g.filter(r => r.plays >= 2 && r.wins).sort((a, b) => b.wins / b.plays - a.wins / a.plays || b.plays - a.plays)[0]; return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : k);
+    const best = p => { const g = dpBest(p.g); return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
     app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
       <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
       <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
       ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
-        <div class="st-row st-head"><span></span><span>名字</span><span>局数</span><span>第一</span><span>胜率</span><span>分</span></div>
-        ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '？')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
+        <div class="st-row st-head"><span></span><span>名字</span><span>玩</span><span>赢</span><span>赢的%</span><span>分</span></div>
+        ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '没写名字')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
           <div class="st-more">${best(p) ? `<p class="st-best">${best(p)}</p>` : ''}${p.g.slice().sort((a, b) => b.plays - a.plays).map(r => `<div class="st-g"><span>${gn(r.game)}</span><small>${r.plays} 局 · 🥇${r.wins} · 前三 ${r.top3}</small><b>${pct(r.wins, r.plays)}</b></div>`).join('')}</div></details>`).join('')}
       </section>`}`;
     $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
@@ -221,8 +221,9 @@
       if (r.error && r.error.code !== '23505') return home(netErr(r.error) ? NET_SORRY : '开大厅失败：' + r.error.message);
       return joinRoom(HALL, my);
     }
-    if (!data) { store.del('pg.lastRoom'); return home('找不到房间 ' + c + '，房间码对吗？'); }
-    if (data.state.v !== VER) { store.del('pg.lastRoom'); return home('这个房间是旧版开的，请开一个新房间'); }
+    const lk = auRoom() === c, was = lk || store.get('pg.lastRoom', null) === c, gone = () => { store.del('pg.lastRoom'); if (lk) history.replaceState(null, '', location.pathname); }; // 从链接来、房间没有了：拿掉网址的房间码，不然一直停在「朋友叫你进房间」
+    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
+    if (data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
     if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
@@ -2035,11 +2036,7 @@
     sw.cam = sw.cam == null ? fx0 : sw.cam + (fx0 - sw.cam) * 0.18;
     const camX = sw.cam - (W / scale) * (g.mode === 'screen' ? 0.55 : 0.32), VW = W / scale;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0a1326'); sky.addColorStop(0.6, '#1a2a4a'); sky.addColorStop(1, '#3a2030');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#fff';
-    for (const s of sw.stars) { const x = ((s[0] * 2000 - camX * 0.08) % W + W) % W; ctx.globalAlpha = 0.25 + s[2] * 0.5; ctx.fillRect(x, s[1] * H, 1.5, 1.5); }
-    ctx.globalAlpha = 1;
+    lk2SwingBg(ctx, W, H); // 背景和人的样子在 look_2.js
     ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, 0);
     for (const [par, col, h0] of [[0.75, 'rgba(255,255,255,.035)', 500], [0.5, 'rgba(255,255,255,.05)', 590]]) {
       ctx.fillStyle = col;
@@ -2088,11 +2085,7 @@
       if (tr) for (let i = 0; i < tr.length; i++) { ctx.globalAlpha = (i / tr.length) * 0.35; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tr[i][0], tr[i][1], 5 + (i / tr.length) * 9, 0, 7); ctx.fill(); }
       ctx.globalAlpha = p.ghost ? 0.78 : p.inv && Math.floor(now / 100) % 2 ? 0.4 : 1;
       if (p.a >= 0 && sw.pts[p.a]) { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(sw.pts[p.a].x, sw.pts[p.a].y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, 7); ctx.fill();
-      if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-      const ang = Math.atan2(p.vy, p.vx || 1), ex = Math.cos(ang) * 5, ey = Math.sin(ang) * 5;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x - 6 + ex, p.y - 3 + ey, 5, 0, 7); ctx.arc(p.x + 6 + ex, p.y - 3 + ey, 5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(p.x - 6 + ex * 1.5, p.y - 3 + ey * 1.5, 2.3, 0, 7); ctx.arc(p.x + 6 + ex * 1.5, p.y - 3 + ey * 1.5, 2.3, 0, 7); ctx.fill();
+      lk2Head(ctx, p.id, p.x, p.y, 17, 'ok', clamp(p.vx / 900, -0.5, 0.5)); if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 18.5, 0, 7); ctx.stroke(); }
       ctx.fillStyle = '#fff'; ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(pname(p.id), p.x, p.y - 28);
       ctx.globalAlpha = 1;
     }
@@ -3790,28 +3783,20 @@
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(Hc * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(Hc * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sc = Hc / (FL.H + 40), bx = Math.min(W * 0.3, 150), X = wx => bx + (wx - x) * sc, Y = wy => wy * sc;
-    const sky = ctx.createLinearGradient(0, 0, 0, Hc); sky.addColorStop(0, '#0b1220'); sky.addColorStop(1, '#1d3148'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, Hc);
-    ctx.fillStyle = '#fff'; for (const s of fl.stars) { ctx.globalAlpha = 0.25 + s[2] * 0.5; const sx = (((s[0] * W * 2 - x * sc * 0.12) % (W * 2)) + W * 2) % (W * 2) - W * 0.5; ctx.fillRect(sx, s[1] * Hc, 2, 2); } ctx.globalAlpha = 1;
+    lk2FlapBg(ctx, W, Hc, Math.round(Y(FL.H))); // 背景、水管、鸟的样子在 look_2.js
     const i0 = Math.max(0, Math.floor((x - bx / sc - FL.FIRST) / FL.GAPX) - 1);
     for (let i = i0; i < i0 + 8; i++) { // 水管
       const p = fl.pipes[i]; if (!p) break; const px = X(p.x), pw = FL.PW * sc; if (px > W + 10) break;
       const top = Y(p.c - p.gap / 2), bot = Y(p.c + p.gap / 2);
-      const gr = ctx.createLinearGradient(px, 0, px + pw, 0); gr.addColorStop(0, '#2a7a52'); gr.addColorStop(0.45, '#6fd69a'); gr.addColorStop(1, '#1f5c3d'); ctx.fillStyle = gr;
-      ctx.fillRect(px, 0, pw, top); ctx.fillRect(px, bot, pw, Hc - bot);
-      ctx.fillStyle = '#8fe8b0'; ctx.fillRect(px - 4, top - 14 * sc, pw + 8, 14 * sc); ctx.fillRect(px - 4, bot, pw + 8, 14 * sc);
+      lk2Pipe(ctx, px, pw, top, bot, Y(FL.H), sc);
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `700 ${Math.round(13 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(i + 1, px + pw / 2, bot + 34 * sc);
     }
-    ctx.fillStyle = '#3a2a18'; ctx.fillRect(0, Y(FL.H), W, Hc - Y(FL.H)); ctx.fillStyle = '#d9b46a'; ctx.fillRect(0, Y(FL.H), W, 3);
     const bird = (id, wx, wy, vy, alive, mine) => {
       const px = X(wx), py = Y(Math.min(wy, FL.H - FL.R)), r = FL.R * sc * (mine ? 1.15 : 1); if (px < -30 || px > W + 30) return;
       ctx.save(); ctx.translate(px, py); ctx.globalAlpha = mine ? 1 : alive ? 0.62 : 0.3;
       if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
       ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
-      ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
-      if (mine) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5; ctx.stroke(); }
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(-r * 0.25, r * 0.15, r * 0.55, r * 0.32, alive ? Math.sin(now / 60) * 0.5 : 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.3, r * 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.14, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ff9d3c'; ctx.beginPath(); ctx.moveTo(r * 0.8, -r * 0.05); ctx.lineTo(r * 1.45, r * 0.15); ctx.lineTo(r * 0.8, r * 0.38); ctx.closePath(); ctx.fill();
+      lk2Bird(ctx, id, r, alive, mine, now, fl.key);
       ctx.restore();
     };
     let aliveN = 0;
@@ -6791,24 +6776,21 @@
     br.cam = br.cam || { sc, cx, cy }; br.cam.sc += (sc - br.cam.sc) * 0.08; br.cam.cx += (cx - br.cam.cx) * 0.08; br.cam.cy += (cy - br.cam.cy) * 0.08;
     const shk = br.shk > 0 ? br.shk * 60 : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk;
     const S2 = br.cam.sc, X = x => W / 2 + (x - br.cam.cx) * S2 + shx, Y = y => H / 2 + (y - br.cam.cy) * S2 + shy;
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1b1036'); sky.addColorStop(0.6, '#e2725b'); sky.addColorStop(1, '#2a1a2e'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    // 远处的楼
-    ctx.fillStyle = 'rgba(30,20,50,.75)'; for (let i = 0; i < 24; i++) { const bx = -400 + i * 110, bh = 260 + ((i * 97) % 300); ctx.fillRect(W / 2 + (bx - br.cam.cx) * S2 * 0.5, H / 2 + (900 - bh - br.cam.cy) * S2 * 0.5, 90 * S2 * 0.5, bh * S2); }
+    // 城市夜景（画一次存成图，跟着镜头慢慢移）
+    { const bg = lk5City(W, H), ox = Math.max(0, Math.min(1, br.cam.cx / BR.W)) * (bg.width - W); lk5Blit(ctx, bg, -ox, 0, bg.width, bg.height); }
     // 天台
     for (const [x, w, top, big] of BR_PLAT) { if (big) { ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(x), Y(top), w * S2, (1300 - top) * S2); ctx.fillStyle = '#ffd166'; for (let wx = x + 20; wx < x + w - 20; wx += 46) for (let wy = top + 40; wy < 1200; wy += 60) if (((wx * 7 + wy * 3) | 0) % 5) ctx.fillRect(X(wx), Y(wy), 18 * S2, 24 * S2); ctx.fillStyle = '#8d99ae'; ctx.fillRect(X(x) - 4, Y(top) - 6 * S2, w * S2 + 8, 10 * S2); } else { ctx.fillStyle = '#6c757d'; ctx.fillRect(X(x), Y(top), w * S2, 14 * S2); ctx.fillStyle = '#495057'; ctx.fillRect(X(x + 10), Y(top + 14), 6 * S2, 120 * S2); ctx.fillRect(X(x + w - 16), Y(top + 14), 6 * S2, 120 * S2); } }
     // 箱子
     for (const c of Object.values(br.crates)) if (!c.taken) { ctx.fillStyle = '#b07d3a'; ctx.fillRect(X(c.x - 18), Y(c.y - 36), 36 * S2, 36 * S2); ctx.font = `${Math.round(22 * S2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.k === 'gun' ? '🔫' : c.k === 'heal' ? '❤️' : '⭐', X(c.x), Y(c.y - 18)); }
     // 子弹
     ctx.fillStyle = '#ffe066'; for (const b of br.bul) ctx.fillRect(X(b.x) - 6, Y(b.y) - 2, 12, 4);
+    lk5BrWarm(br, G.ids, 84 * 1.35 * dpr * Math.min(W / 760, H / 520, 1.3)); // 镜头最近的时候的大小
     // 人
     for (const id of G.ids) { if (!(G.lives[id] > 0)) continue; const p = id === me.id ? br.me : br.pos[id]; if (!p) continue; const x = X(p.x), y = Y(p.y), s = S2 * 1.35, f = p.face || 1;
       const prot = id === me.id ? p.inv > 0 : role === 'host' && br.bots[id] ? br.bots[id].inv > 0 : !!p.i; // 只有「刚复活 / 无敌」才闪，平时是实心的
       ctx.globalAlpha = prot ? 0.72 + 0.28 * Math.sin(performance.now() / 60) : 1;
       if (prot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 38 * s, 40 * s, 0, 7); ctx.stroke(); }
-      ctx.fillStyle = p.hitT > 0 ? '#fff' : pcolor(id); ctx.beginPath(); ctx.roundRect(x - 13 * s, y - 50 * s, 26 * s, 34 * s, 10 * s); ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y - 60 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x + f * 4 * s - 2 * s, y - 63 * s, 4 * s, 4 * s);
-      ctx.strokeStyle = pcolor(id); ctx.lineWidth = 6 * s; ctx.lineCap = 'round'; ctx.beginPath(); const run = Math.sin(performance.now() / 70) * (p.air ? 0 : 1); ctx.moveTo(x - 6 * s, y - 18 * s); ctx.lineTo(x - 6 * s - run * 6 * s, y); ctx.moveTo(x + 6 * s, y - 18 * s); ctx.lineTo(x + 6 * s + run * 6 * s, y); ctx.stroke();
-      const punching = p.punch > 0 || p.p; ctx.beginPath(); ctx.moveTo(x, y - 40 * s); ctx.lineTo(x + f * (punching ? 46 : 16) * s, y - (punching ? 40 : 28) * s); ctx.stroke(); if (punching) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 7 * s, 0, 7); ctx.fill(); }
+      lk5BrMan(ctx, id, p, x, y, s, p.punch > 0 || p.p);
       if (p.gun > 0 || p.g > 0) { ctx.font = `${Math.round(18 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🔫', x + f * 22 * s, y - 34 * s); }
       ctx.globalAlpha = 1; const dmg = Math.round(p.dmg != null ? p.dmg : p.d || 0); ctx.font = `800 ${Math.max(10, Math.round(13 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tag = `${id === me.id ? '我' : pname(id).slice(0, 5)} ${dmg}%`; ctx.strokeText(tag, x, y - 76 * s); ctx.fillStyle = dmg > 100 ? '#ff6b6b' : dmg > 50 ? '#ffd166' : '#fff'; ctx.fillText(tag, x, y - 76 * s); ctx.textBaseline = 'middle'; }
     for (const e of br.fx) { e.t += 0.03; ctx.globalAlpha = Math.max(0, 1 - e.t * 2); if (e.big) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X(e.x), Y(e.y), (14 + e.t * 110) * S2, 0, 7); ctx.stroke(); } ctx.font = `900 ${Math.round((e.big ? 44 : 26) * S2)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('💥', X(e.x), Y(e.y)); } ctx.globalAlpha = 1; br.fx = br.fx.filter(e => e.t < 0.5);
@@ -6942,19 +6924,15 @@
     const b = kb.ball, bx = role === 'host' || !b.h ? b.x : b.dx || b.x, by = role === 'host' || !b.h ? b.y : b.dy || b.y;
     const viewW = Math.min(KB.W, Math.max(W > H ? 900 : 620, W * 1.1)), sc = Math.min(W / viewW, H / 560); kb.camX = kb.camX == null ? bx : kb.camX + (clamp(bx, viewW / 2, KB.W - viewW / 2) - kb.camX) * 0.08;
     const X = x => W / 2 + (x - kb.camX) * sc, Y = y => H * (W > H ? 0.92 : 0.86) - (KB.FLOOR - y) * sc;
-    ctx.fillStyle = '#1d1a2f'; ctx.fillRect(0, 0, W, H); // 观众席
-    for (let i = 0; i < 60; i++) { ctx.fillStyle = `hsl(${(i * 47) % 360},40%,${30 + (i % 3) * 8}%)`; ctx.beginPath(); ctx.arc(X(i * 26 - 80), Y(220 + (i % 2) * 30), 9 * sc, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#c98b4b'; ctx.fillRect(0, Y(KB.FLOOR), W, H); ctx.fillStyle = '#b5773a'; for (let x = 0; x < KB.W; x += 60) ctx.fillRect(X(x), Y(KB.FLOOR), 2, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(700), Y(KB.FLOOR)); ctx.lineTo(X(700), Y(KB.FLOOR) + 30); ctx.stroke(); for (const hx of KB.HOOP) { const d = hx < 700 ? 1 : -1; ctx.beginPath(); ctx.moveTo(X(hx + d * KB.THREE), Y(KB.FLOOR) + 2); ctx.lineTo(X(hx + d * KB.THREE), Y(KB.FLOOR) + 22); ctx.stroke(); }
+    lk5KbWarm(kb, G.ids, 124 * sc * dpr, id => kbTeam(G, id));
+    { const yf = Y(KB.FLOOR), bg = lk5Arena(W, H, sc, yf, KB); lk5Blit(ctx, bg, X(-400), 0, bg.width / bg.q, bg.height / bg.q); } // 球馆（画一次存成图）
     // 篮框
     for (const [i, hx] of KB.HOOP.entries()) { const d = hx < 700 ? 1 : -1, bd = hx - d * 14; ctx.fillStyle = '#ddd'; ctx.fillRect(X(bd - d * 60), Y(KB.FLOOR), 8 * sc, -(KB.FLOOR - KB.RIMY + 90) * sc); ctx.fillStyle = '#fff'; ctx.fillRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc); ctx.strokeStyle = i ? '#ff6b6b' : '#4dabf7'; ctx.lineWidth = 3; ctx.strokeRect(X(bd) - 4 * sc, Y(KB.RIMY - 120), 8 * sc, 130 * sc);
       ctx.strokeStyle = '#ff6a00'; ctx.lineWidth = 5 * sc; ctx.beginPath(); ctx.moveTo(X(hx - KB.RIMR), Y(KB.RIMY)); ctx.lineTo(X(hx + KB.RIMR), Y(KB.RIMY)); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(X(hx + k * 11), Y(KB.RIMY)); ctx.lineTo(X(hx + k * 6), Y(KB.RIMY + 46)); ctx.stroke(); } }
     // 人（大头）
     for (const id of G.ids) { const p = kbP(id); if (!p) continue; const x = X(p.x), y = Y(p.y), s = sc, f = p.face || 1, col = kbTeam(G, id) ? '#1971c2' : '#e03131';
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, Y(KB.FLOOR), 22 * s, 6 * s, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 7 * s; ctx.lineCap = 'round'; const run = p.air ? 0 : Math.sin(performance.now() / 80) * Math.min(1, Math.abs(p.vx || 0) / 100 + (isBot(id) || id === me.id ? 0 : 0.5)); ctx.beginPath(); ctx.moveTo(x - 7 * s, y - 34 * s); ctx.lineTo(x - 7 * s - run * 8 * s, y); ctx.moveTo(x + 7 * s, y - 34 * s); ctx.lineTo(x + 7 * s + run * 8 * s, y); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - 16 * s, y - 72 * s, 32 * s, 40 * s, 8 * s); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(14 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(G.ids.indexOf(id) + 1), x, y - 52 * s);
-      ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(x, y - 98 * s, 28 * s, 0, 7); ctx.fill(); ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(x, y - 112 * s, 24 * s, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x + f * 10 * s, y - 98 * s, 3.5 * s, 0, 7); ctx.fill(); ctx.fillRect(x + f * 4 * s - 4 * s, y - 84 * s, 10 * s, 2.5 * s);
+      lk5KbMan(ctx, id, p, x, y, s, kbTeam(G, id), kb.ball.h === id, id === me.id && kb.charge != null); ctx.textAlign = 'center';
       ctx.font = `800 ${Math.max(10, Math.round(12 * s))}px sans-serif`; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const nm = id === me.id ? '我' : pname(id).slice(0, 5); ctx.strokeText(nm, x, y - 132 * s); ctx.fillStyle = id === me.id ? '#ffd43b' : '#fff'; ctx.fillText(nm, x, y - 132 * s); ctx.textBaseline = 'middle';
       if (id === me.id && kb.charge != null) { const pw = kbPower(kb.charge); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x + 32 * s, y - 120 * s, 10 * s, 70 * s); ctx.fillStyle = 'rgba(80,220,120,.6)'; ctx.fillRect(x + 32 * s, y - 120 * s + 70 * s * (1 - 0.9), 10 * s, 70 * s * 0.16); ctx.fillStyle = Math.abs(pw - 0.82) < 0.08 ? '#51cf66' : '#ffd43b'; ctx.fillRect(x + 32 * s, y - 50 * s - 70 * s * pw, 10 * s, 4 * s); } }
     // 球
@@ -6962,7 +6940,7 @@
     // 比分
     const left = Math.max(0, Math.ceil(KB.TIME - Math.max(0, el))); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 100, 6, 200, 40); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 22px sans-serif'; ctx.fillStyle = '#ff6b6b'; ctx.fillText(G.score[0], W / 2 - 60, 26); ctx.fillStyle = '#4dabf7'; ctx.fillText(G.score[1], W / 2 + 60, 26); ctx.fillStyle = '#fff'; ctx.font = '700 13px sans-serif'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}　先到 ${KB.WIN}`, W / 2, 26);
     ctx.font = '700 11px sans-serif'; ctx.fillText(`你是${kbTeam(G, me.id) ? '🔵 蓝队（往左投）' : '🔴 红队（往右投）'}`, W / 2, 56);
-    for (const e of kb.fx) { e.t += 0.016; ctx.globalAlpha = Math.max(0, 1 - e.t / 1.2); ctx.font = '900 30px sans-serif'; ctx.fillStyle = e.c; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.strokeText(e.txt, W / 2, H * 0.3 - e.t * 30); ctx.fillText(e.txt, W / 2, H * 0.3 - e.t * 30); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
+    for (const e of kb.fx) { e.t += 0.016; const al = Math.max(0, 1 - e.t / 1.2); if (e.t < 0.35) { ctx.fillStyle = e.c; ctx.globalAlpha = al * 0.25 * (1 - e.t / 0.35); ctx.fillRect(0, H * 0.3 - 34, W, 52); } ctx.globalAlpha = al; lk5Txt(ctx, e, W / 2, H * 0.3 - e.t * 30, dpr); } ctx.globalAlpha = 1; kb.fx = kb.fx.filter(e => e.t < 1.2);
     if (el < 0) { ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText(Math.ceil(-el), W / 2, H / 2); }
   }
   GAMES.bball = {
@@ -7209,11 +7187,12 @@
     if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
     const { VW, VH, s } = az, sc = Math.min(Wd / VW, Hd / VH), ox = (Wd - VW * sc) / 2, oy = (Hd - VH * sc) / 2;
     az.shake = Math.max(0, az.shake - dt * 40); const sx = (Math.random() - 0.5) * az.shake, sy = (Math.random() - 0.5) * az.shake;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; ctx.fillRect(0, 0, Wd, Hd);
-    ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     const tt = Math.max(0, t), ids = G.ids, lim = spec.dur || spec.cap || 120;
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
     const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
+    if (spec.same) { const q = env.run && G.ph === 'run' && !az.parts.length && !az.pops.length && !az.shake && spec.same(s, env), k = q ? [c.width, c.height, q, Math.ceil(env.left), board.map(b => pname(b.id) + b.sc + b.d)].join() : ''; if (k && k === az.qk) return; az.qk = k; } // 跟上一格一模一样就不用重画（手机不发热）
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; if (spec.bg) { const bx = ox + Math.abs(sx), by = oy + Math.abs(sy); if (by > 0) { ctx.fillRect(0, 0, Wd, by + 1); ctx.fillRect(0, Hd - by - 1, Wd, by + 1); } if (bx > 0) { ctx.fillRect(0, 0, bx + 1, Hd); ctx.fillRect(Wd - bx - 1, 0, bx + 1, Hd); } } else ctx.fillRect(0, 0, Wd, Hd); // bg = 游戏自己会盖满整张：只涂旁边的黑边，不涂两次
+    ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     spec.draw(ctx, s, env);
     for (const p of az.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; az.parts = az.parts.filter(p => p.t < p.life);
     for (const p of az.pops) { p.t += dt; ctx.globalAlpha = Math.max(0, Math.min(1, (0.9 - p.t) * 3)); azT(ctx, p.w, p.x, p.y - p.t * 46, `900 ${p.big ? 26 : 17}px sans-serif`, p.col); } ctx.globalAlpha = 1; az.pops = az.pops.filter(p => p.t < 0.9);
@@ -7254,6 +7233,7 @@
 
   // ───────── 🍉 切水果 ─────────
   azDef('fruit', {
+    bg: 1,
     icon: '🍉', name: '切水果', sub: '手指划过去切，别切到炸弹', how: '水果从下面飞上来，手指划过去就切开，一刀切越多越高分。切到炸弹 💣 扣 5 分。45 秒内看谁切最多。', tags: ['动作', '小游戏', '对战'], color: '#e84d5b', dur: 45, botRate: 1.1,
     tip: ['手指划过水果就切开', '一刀切 3 个以上有加分，💣 不要碰'],
     init: ({ rnd }) => ({ rnd, items: [], next: 0.6, trail: [], cut: 0, cutT: 0 }),
@@ -7262,21 +7242,18 @@
       if (t >= s.next) { s.next = t + Math.max(0.45, 1.05 - t * 0.012); const n = 1 + Math.floor(s.rnd() * (t > 20 ? 4 : 3)); for (let i = 0; i < n; i++) { const bomb = s.rnd() < 0.13, x = 50 + s.rnd() * 260; s.items.push({ e: bomb ? '💣' : F[Math.floor(s.rnd() * F.length)], bomb, x, y: 590, vx: (180 - x) * (0.4 + s.rnd() * 0.5), vy: -(610 + s.rnd() * 150), r: 0, vr: (s.rnd() - 0.5) * 6, c: C }); } }
       for (const f of s.items) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 620 * dt; f.r += f.vr * dt; }
       if (I.down && I.path.length > 1) { const [[x0, y0], [x1, y1]] = [I.path[0], I.path[I.path.length - 1]]; s.trail.push([x1, y1, t]);
-        for (const f of s.items) { if (f.hit) continue; const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, k = clamp(((f.x - x0) * dx + (f.y - y0) * dy) / L, 0, 1); if (Math.hypot(f.x - x0 - dx * k, f.y - y0 - dy * k) < 30) { f.hit = true;
+        for (const f of s.items) { if (f.hit) continue; const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, k = clamp(((f.x - x0) * dx + (f.y - y0) * dy) / L, 0, 1); if (Math.hypot(f.x - x0 - dx * k, f.y - y0 - dy * k) < 30) { f.hit = true; lk2Cut(f, dx, dy);
           if (f.bomb) { s.score = Math.max(0, s.score - 5); azPop(f.x, f.y, '-5 💥', '#ff6b5a', 1); azBurst(f.x, f.y, '#ffb03c', 26, 300); azShake(14); sfx.boom(); fx.vib(120); }
           else { s.cut = t - s.cutT < 0.35 ? s.cut + 1 : 1; s.cutT = t; const add = s.cut >= 3 ? 2 : 1; s.score += add; azPop(f.x, f.y, s.cut >= 3 ? `连切 ×${s.cut}  +${add}` : '+1', s.cut >= 3 ? '#ffd84a' : '#fff'); azBurst(f.x, f.y, f.c[f.e] || '#fff', 12); sfx.pop(); } } } }
       s.trail = s.trail.filter(p => t - p[2] < 0.18); s.items = s.items.filter(f => !f.hit && f.y < 620);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#3b2416'); g.addColorStop(1, '#1d120b'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 2; for (let y = 40; y < 560; y += 70) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(360, y); ctx.stroke(); }
-      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 52, f.r);
-      if (s.trail.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < s.trail.length; i++) { ctx.strokeStyle = `rgba(255,255,255,${i / s.trail.length})`; ctx.lineWidth = 2 + (i / s.trail.length) * 7; ctx.beginPath(); ctx.moveTo(s.trail[i - 1][0], s.trail[i - 1][1]); ctx.lineTo(s.trail[i][0], s.trail[i][1]); ctx.stroke(); } }
+    draw(ctx, s, env) { lk2FruitDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
   // ───────── 🏗️ 叠高楼 ─────────
   azDef('stack', {
+    bg: 1,
     icon: '🏗️', name: '叠高楼', sub: '看准了点一下，叠越高越好', how: '方块左右移动，点一下就放下去。没对准的部分会被切掉，方块越来越小；完全没叠到就结束。对得很准有奖励，方块会变回大一点。看谁叠最高。', tags: ['动作', '小游戏', '对战'], color: '#4aa3df', cap: 90, botRate: 0.75, unit: ' 层',
     tip: ['方块移到正上方就点一下', '对得准 = 完美，方块变大'],
     fmt: v => v + ' 层',
@@ -7296,18 +7273,12 @@
       s.cam += (Math.max(0, s.blocks.length - 6) * 30 - s.cam) * Math.min(1, dt * 6);
       for (const f of s.falls) { f.vy += 900 * dt; f.y += f.vy * dt; } s.falls = s.falls.filter(f => f.y < 700);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560), h0 = (200 + s.score * 4) % 360; g.addColorStop(0, `hsl(${h0},45%,22%)`); g.addColorStop(1, `hsl(${(h0 + 40) % 360},50%,10%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      const Y = lv => 470 - lv * 30 + s.cam, col = lv => `hsl(${(lv * 14 + 190) % 360},70%,58%)`;
-      s.blocks.forEach((b, i) => { if (Y(i) > 600) return; azRR(ctx, b.x, Y(i), b.w, 28, 5, col(i)); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(b.x + 3, Y(i) + 3, b.w - 6, 5); });
-      for (const f of s.falls) { ctx.globalAlpha = 0.7; azRR(ctx, f.x, Y(f.lv) + f.y, f.w, 28, 5, col(f.lv)); ctx.globalAlpha = 1; }
-      if (!s.dead) { const c = s.cur, lv = s.blocks.length; azRR(ctx, c.x, Y(lv) - 14, c.w, 28, 5, col(lv), '#fff'); }
-      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(0, 498 + s.cam, 360, 80);
-    },
+    draw(ctx, s, env) { lk1Stack(ctx, s, env); },
   });
 
   // ───────── 🧧 接红包 ─────────
   azDef('catch', {
+    bg: 1,
     icon: '🧧', name: '接红包', sub: '拖着篮子接红包，躲炸弹', how: '手指左右拖动篮子。接到 🧧 +1、🍊 +1、💰 +3；接到 💣 扣 3 分还会晕一下。越后面掉越快。40 秒看谁接最多。', tags: ['动作', '小游戏', '对战'], color: '#d2443a', dur: 40, botRate: 1.5,
     tip: ['手指按着左右拖篮子', '🧧 🍊 💰 要接，💣 要躲'],
     init: ({ rnd }) => ({ rnd, bx: 180, items: [], next: 0.4, stun: 0 }),
@@ -7320,17 +7291,13 @@
         else { const add = f.e === '💰' ? 3 : 1; s.score += add; azPop(f.x, 450, '+' + add, add > 1 ? '#ffd84a' : '#fff', add > 1); azBurst(f.x, 480, f.e === '🍊' ? '#ffa53c' : '#ff5a4a', 8); sfx.pop(); } } }
       s.items = s.items.filter(f => !f.got && f.y < 600);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#5a1512'); g.addColorStop(1, '#22090a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      for (let i = 0; i < 7; i++) azE(ctx, '🏮', 30 + i * 50, 74 + Math.sin(env.now / 600 + i) * 4, 26);
-      for (const f of s.items) azE(ctx, f.e, f.x, f.y, 40, f.r);
-      azE(ctx, s.stun ? '😵' : '🧺', s.bx, 496, 66, s.stun ? Math.sin(env.now / 40) * 0.2 : 0);
-      ctx.fillStyle = '#3a0e0c'; ctx.fillRect(0, 530, 360, 30);
+    draw(ctx, s, env) { lk2CatchDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
   // ───────── 🎹 别踩白块 ─────────
   azDef('tiles', {
+    bg: 1,
     icon: '🎹', name: '别踩白块', sub: '只踩黑色的，越来越快', how: '黑色方块一直往下掉，每个都要点到。点到白色的、或者漏掉一个黑色的就结束。越后面越快，看谁点最多。电脑可以用 D F J K。', tags: ['动作', '小游戏', '对战'], color: '#555b66', cap: 75, botRate: 2.6, unit: ' 块',
     tip: ['只点黑色的方块', '点到白色 / 漏掉一个 = 结束'], fmt: v => v + ' 块',
     init: ({ rnd }) => ({ rnd, rows: [], off: 0, n: 0, bad: null }),
@@ -7346,15 +7313,12 @@
       for (const r of s.rows) if (!r.hit && Y(r) > 560) { s.bad = { col: r.c, i: r.i }; s.dead = true; s.off -= 120; return; }
       s.rows = s.rows.filter(r => Y(r) < 600);
     },
-    draw(ctx, s, env) {
-      const H = 130; ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, 0, 360, 560);
-      for (const r of s.rows) { const y = s.off - r.i * H - H; ctx.fillStyle = r.hit ? '#b9c2cc' : '#14161a'; azRR(ctx, r.c * 90 + 2, y + 2, 86, H - 4, 8, ctx.fillStyle); if (s.bad && s.bad.i === r.i) azRR(ctx, s.bad.col * 90 + 2, y + 2, 86, H - 4, 8, '#e5483b'); }
-      ctx.strokeStyle = '#d6d0c4'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * 90, 0); ctx.lineTo(i * 90, 560); ctx.stroke(); }
-    },
+    draw(ctx, s, env) { lk1Tiles(ctx, s, env); },
   });
 
   // ───────── 🦖 小恐龙快跑 ─────────
   azDef('dino', {
+    bg: 1,
     icon: '🦖', name: '小恐龙快跑', sub: '点一下跳，可以二段跳', how: '恐龙自己跑，点一下跳过仙人掌 🌵，在空中可以再跳一次。飞鸟 🦅 飞得低就跳过去，飞得高就不要跳。撞到就结束，越跑越快，看谁跑最远。', tags: ['动作', '小游戏', '对战'], color: '#6aa84f', cap: 90, botRate: 9, unit: ' 米',
     tip: ['点一下 = 跳，空中再点 = 二段跳', '🌵 跳过去，高的 🦅 不要跳'], fmt: v => v + ' 米',
     init: ({ rnd }) => ({ rnd, y: 0, vy: 0, jumps: 0, obs: [], next: 1.2, dist: 0, leg: 0 }),
@@ -7366,18 +7330,13 @@
       for (const o of s.obs) { o.x -= sp * dt; if (Math.abs(o.x - 70) < o.w / 2 + 14 && s.y < o.h + o.t - 6 && s.y + 44 > o.h + 6) { s.dead = true; azBurst(70, 380 - s.y, '#ff6b5a', 20, 260); } }
       s.obs = s.obs.filter(o => o.x > -50);
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#8fd3ff'); g.addColorStop(1, '#e8f6ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      azE(ctx, '☀️', 300, 110, 46); for (let i = 0; i < 4; i++) azE(ctx, '☁️', ((i * 130 - s.dist * 0.08) % 520 + 520) % 520 - 60, 130 + (i % 2) * 46, 40);
-      ctx.fillStyle = '#b9dca0'; for (let i = 0; i < 5; i++) { const x = ((i * 120 - s.dist * 0.25) % 600 + 600) % 600 - 120; ctx.beginPath(); ctx.arc(x, 420, 90, Math.PI, 0); ctx.fill(); }
-      ctx.fillStyle = '#d9b77a'; ctx.fillRect(0, 420, 360, 140); ctx.fillStyle = '#b89355'; for (let i = 0; i < 9; i++) ctx.fillRect(((i * 50 - s.dist) % 450 + 450) % 450 - 40, 436 + (i % 3) * 22, 22, 4);
-      for (const o of s.obs) { azE(ctx, o.e, o.x, 420 - o.h - o.t / 2 + 2, o.t + 6, 0, o.e === '🦅'); if (o.two) azE(ctx, '🌵', o.x + 18, 400, 40); }
-      azE(ctx, s.dead ? '😵' : '🦖', 70, 396 - s.y + (s.y ? 0 : Math.sin(s.leg) * 2), 50, s.y ? -0.2 : 0, true);
+    draw(ctx, s, env) { lk2DinoDraw(ctx, s, env); // 画面在 look_2.js
     },
   });
 
   // ───────── ⛏️ 黄金矿工 ─────────
   azDef('miner', {
+    bg: 1,
     icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。抓到的东西越重拉越慢：大金块 5 分、小金块 2 分、钻石 💎 8 分（很轻）、石头 🪨 1 分（很重，浪费时间）、礼物 🎁 随机。45 秒看谁抓最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.85,
     tip: ['钩子指着金子的时候点一下', '💎 最值钱，🪨 浪费时间'],
     init: ({ rnd }) => { const s = { rnd, ang: 0, at: 0, len: 40, st: 'swing', got: null, items: [] }; s.fill = () => { for (let i = 0; i < 9; i++) { const r = rnd(), k = r < 0.3 ? ['🟡', 5, 22, 0.35] : r < 0.6 ? ['🟡', 2, 13, 0.75] : r < 0.75 ? ['💎', 8, 13, 1.1] : r < 0.93 ? ['🪨', 1, 20, 0.28] : ['🎁', 0, 15, 0.8]; s.items.push({ e: k[0], v: k[1], r: k[2], sp: k[3], x: 30 + rnd() * 300, y: 200 + rnd() * 320 }); } }; s.fill(); return s; },
@@ -7389,10 +7348,10 @@
         if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
     },
     draw(ctx, s, env) {
-      ctx.fillStyle = '#87c9f0'; ctx.fillRect(0, 0, 360, 110); const g = ctx.createLinearGradient(0, 110, 0, 560); g.addColorStop(0, '#7a4f2a'); g.addColorStop(1, '#3a2412'); ctx.fillStyle = g; ctx.fillRect(0, 110, 360, 450); ctx.fillStyle = '#5c9a3c'; ctx.fillRect(0, 104, 360, 10);
-      for (const i of s.items) { if (i.e === '🟡') { ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(i.x - i.r * 0.3, i.y - i.r * 0.3, i.r * 0.3, 0, 7); ctx.fill(); } else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
-      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
-      azE(ctx, '🪝', hx, hy + 6, 26, -s.ang); azE(ctx, '👷', 180, 78, 44);
+      lk5Blit(ctx, lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
+      for (const i of s.items) { if (i.e === '🟡') lk5Gold(ctx, i.x, i.y, i.r, env.t); else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
+      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
+      lk5Claw(ctx, hx, hy, s.ang, !!s.got); lk5Miner(ctx, s, env.t);
     },
   });
 
@@ -7411,6 +7370,7 @@
 
   // ───────── 👀 眼力王 ─────────
   azDef('eye', {
+    bg: 1,
     icon: '👀', name: '眼力王', sub: '找出颜色不一样的那一格', how: '一堆格子里面有一格颜色有一点点不一样，找到就点它。越后面格子越多、颜色越像。点错会卡 0.6 秒。40 秒看谁找到最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, botRate: 0.75, unit: ' 关',
     tip: ['找出颜色不一样的那一格', '点错会卡一下'], fmt: v => v + ' 关',
     init: ({ rnd }) => { const s = { rnd, frz: 0, born: 0 }; s.next = t => { const lv = s.score || 0, n = Math.min(7, 2 + Math.floor((lv + 1) / 2)); s.n = n; s.odd = Math.floor(rnd() * n * n); s.h = Math.floor(rnd() * 360); s.d = Math.max(4, 22 - lv * 1.2) * (rnd() < 0.5 ? 1 : -1); s.born = t; }; s.next(0); return s; },
@@ -7420,16 +7380,13 @@
         if (cy * s.n + cx === s.odd) { s.score++; azPop(p.x, p.y - 20, '✓', '#8dffb8', 1); azBurst(p.x, p.y, `hsl(${s.h},70%,60%)`, 12); sfx.ok(); s.next(t); }
         else { s.frz = 0.6; azShake(8); sfx.err(); fx.vib(40); azPop(p.x, p.y - 20, '✗', '#ff6b5a', 1); } break; }
     },
-    draw(ctx, s, env) {
-      ctx.fillStyle = '#16121f'; ctx.fillRect(0, 0, 360, 560); azT(ctx, `${s.n} × ${s.n}`, 180, 112, '700 14px sans-serif', '#b9a8d8');
-      const cs = 320 / s.n, k = Math.min(1, (env.t - s.born) * 6 + 0.3);
-      for (let i = 0; i < s.n * s.n; i++) { const x = 20 + (i % s.n) * cs, y = 140 + Math.floor(i / s.n) * cs, g = (cs - 6) * (1 - k) / 2; azRR(ctx, x + 3 + g, y + 3 + g, (cs - 6) * k, (cs - 6) * k, Math.min(14, cs / 5), `hsl(${s.h},62%,${52 + (i === s.odd ? s.d : 0)}%)`); }
-      if (s.frz) { ctx.fillStyle = 'rgba(255,60,60,.18)'; ctx.fillRect(0, 0, 360, 560); }
-    },
+    same: (s, env) => (s.lk1 && s.lk1.sc === s.score && !s.frz && env.t - s.born > 0.3 && !(env.now - s.lk1.at < 1100) ? s.born + '|' + s.score + '|' + s.odd : ''),
+    draw(ctx, s, env) { lk1Eye(ctx, s, env); },
   });
 
   // ───────── 🏃 百米冲刺 ─────────
   azDef('sprint', {
+    bg: 1,
     icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，看谁最快', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['左、右、左、右 轮流按', '同一边连按会绊倒'],
     bot: (k, t) => { const v = 4.6 + k * 3.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
@@ -7442,7 +7399,7 @@
       if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
     },
     draw(ctx, s, env) {
-      ctx.fillStyle = '#2f7d3a'; ctx.fillRect(0, 0, 360, 560); azTrack(ctx, env, s.m, s.trip ? '😵' : '🏃');
+      lk3Track(ctx, env, s.m, { st: s.trip ? 'trip' : s.v > 0.6 ? 'run' : 'idle', k: 0.4 - s.trip, v: s.v });
       const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
       [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#ffe08a' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
       azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
@@ -7453,6 +7410,7 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
+    bg: 1,
     icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑；她一回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米'],
     bot: (k, t) => { const v = 2.2 + k * 2.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
@@ -7465,9 +7423,8 @@
       if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
     },
     draw(ctx, s, env) {
-      const red = s.st === 'red', warn = s.st === 'warn'; ctx.fillStyle = red ? '#5a1616' : '#24563a'; ctx.fillRect(0, 0, 360, 560);
-      azTrack(ctx, env, s.m, s.frz ? '😱' : s.run ? '🏃' : '🧍');
-      azE(ctx, red ? '👀' : warn ? '🫣' : '🙈', 74, 62, 50, warn ? Math.sin(env.now / 30) * 0.2 : 0);
+      const red = s.st === 'red', warn = s.st === 'warn';
+      lk3Track(ctx, env, s.m, { red: 1, stop: red, st: s.frz ? 'caught' : s.run ? 'run' : 'idle', k: 1.1 - s.frz, v: 0 }); lk3Giant(ctx, s.st, env.now);
       const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
       azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
       ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
@@ -9056,7 +9013,7 @@
       return;
     }
     const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
-    uiGlass(!inGame);
+    uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
     let body = '', bind = null, full = false, spinTo = null;
@@ -9137,7 +9094,7 @@
     on('cupGo', () => { sfx.go(); const n = ui.cupN || 5; ui.cup = false; ui.gs = null; lobby.cupStart(n); }); on('cupNext', () => { sfx.tap(); lobby.cupNext(); }); on('cupClose', lobby.cupEnd); on('cupAgain', () => { const n = V.cup ? V.cup.games.length : 5; lobby.cupEnd(); setTimeout(() => lobby.cupStart(n), 700); });
     { const c = V.cup; if (c) { const K = 'cup:' + c.n0; if (inGame && !c.fin && fx.once(K + ':g:' + c.i)) fx.toast(`🏆 第 ${c.i + 1}/${c.games.length} 场：${G.icon} ${G.name}`); if (c.fin && fx.once(K + ':f:' + c.i)) sfx.win(); if (c.done && fx.once(K + ':done')) { sfx.big(); fx.confetti(); } } }
     on('mNews', () => { ui.menu = false; render('ov'); newsAll(); });
-    on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen);
+    on('mFb', () => { ui.menu = false; render('ov'); lobby.feedback(); }); on('mAdmin', lobby.adminOpen); on('mScore', () => { ui.menu = false; render('ov'); asOpen(); });
     on('adX', () => { ui.admin = false; render('ov'); }); on('adBg', e => { if (e.target.id === 'adBg') { ui.admin = false; render('ov'); } });
     $$('[data-gst]').forEach(b => (b.onclick = () => lobby.setGameState(b.dataset.gst)));
     $$('[data-fbd]').forEach(b => (b.onclick = () => lobby.fbDone(+b.dataset.fbd, b.dataset.v === '1')));

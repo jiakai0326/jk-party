@@ -1231,15 +1231,23 @@
     chxLast[last] = s; return s;
   };
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
+  let chxTrim = null;
   function chx2(ctx, who, x, y, h, o = {}) {
     if (!(h > 1)) return; const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], t = o.t || 0, view = o.view || 'side', dpr = Math.min(3, Math.max(0.5, Math.hypot(ctx.getTransform().a, ctx.getTransform().b))), H = h * dpr, S = [28, 40, 56, 80, 112, 160, 220, 320].find(v => v >= H * 0.92) || 440;
     const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
     const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
-    const mood = o.mood || A.m || 'ok', bl = A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
-    const s = chxSprite(K + an + fr + mood + bl + aim, K, () => chxDraw(d, { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev })), q = h / S;
+    const mood = o.mood || A.m || 'ok', bl = o.nb ? 0 : A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
+    const tm = o.fit && !o.rot && ctx.getTransform(), s = chxSprite(K + an + fr + mood + bl + aim, K, () => chxDraw(d, { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev })), q = h / S;
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
     const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
+    if (tm && !tm.b && !tm.c && tm.a > 0) { // o.fit：照现在的大小存一张，之后一格对一格搬，不缩放（手机省很多力）
+      const w = Math.max(1, Math.round(s.c.width * q * tm.a)), hh = Math.max(1, Math.round(s.c.height * q * tm.d)), fk = w + (flip ? 'f' : ''), F = s.fit || (s.fit = {}); let f = F[fk]; // 只留有画到的那一块，旁边空的切掉
+      if (!f) { if (Object.keys(F).length > 2) for (const z in F) { F[z].width = F[z].height = 1; delete F[z]; } const u = chxTrim || (chxTrim = document.createElement('canvas')), g = u.getContext('2d', { willReadFrequently: true }); if (u.width < w || u.height < hh) { u.width = Math.max(u.width, w); u.height = Math.max(u.height, hh); } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, u.width, u.height); g.imageSmoothingQuality = 'high'; if (flip) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(s.c, 0, 0, w, hh);
+        const D = new Uint32Array(g.getImageData(0, 0, w, hh).data.buffer); let x0 = w, x1 = 0, y0 = hh, y1 = 0; for (let j = 0, i = 0; j < hh; j++) for (let e = 0; e < w; e++, i++) if (D[i]) { if (e < x0) x0 = e; if (e > x1) x1 = e; if (j < y0) y0 = j; if (j > y1) y1 = j; } if (x1 < x0) x0 = x1 = y0 = y1 = 0;
+        f = F[fk] = document.createElement('canvas'); f.width = x1 - x0 + 1; f.height = y1 - y0 + 1; f.ox = x0; f.oy = y0; f.getContext('2d').drawImage(u, x0, y0, f.width, f.height, 0, 0, f.width, f.height); }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(tm.e + (x - (flip ? s.c.width - s.x : s.x) * q) * tm.a) + f.ox, Math.round(tm.f + (y - s.y * q) * tm.d) + f.oy); ctx.restore(); return;
+    }
     if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore();
   }
   // 先把会用到的画好（倒数 3-2-1 的时候叫一次，进场就不会卡）：chx2Warm(['🦊', id2], 96, ['idle','run','jump'], {view:'side'})

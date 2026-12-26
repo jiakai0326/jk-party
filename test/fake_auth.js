@@ -1,17 +1,27 @@
 // 👤 假的登入 + 账号函数（跟 docs/social_sql_draft.sql 一样的规则）。只给测试用：srv.js 的 /auth 和 pp_ 函数。
 module.exports = (db, old) => {
-  const A = { users: [], people: {}, pids: {}, olds: {}, mail: [], dead: new Set() }, ok = d => ({ data: d, error: null }), no = (code, message) => ({ data: { user: null, session: null }, error: { code, message: message || code } });
-  const ses = u => ({ access_token: 'au-' + u.id, refresh_token: 'r-' + u.id, user: { id: u.id, email: u.email, user_metadata: u.meta || {}, identities: [{}] } });
+  // 登入那边照 Supabase Auth 的原码（github.com/supabase/auth，2026-12-25 看的 linking.go / external.go / magic_link.go / verify.go / user.go）：
+  //   A.confirm = 「Confirm email」开关。关着（现在）= 一注册就当确认好了（email_confirmed_at 跟 created_at 同一秒），谁的 email 都可以拿去注册。
+  //   Google：同一个 email 已经有人 → 接在同一个账号（号码不变）。那个账号「没确认过」→ 拿掉密码和 email 那个身份；「确认过」→ 密码照旧能用。
+  //   验证码：没有账号就开一个；没确认过的账号有密码 → 先拿掉。同一个人 60 秒内不可以再寄；打错和过期都回 otp_expired。
+  //   换密码：别的手机全部登出，自己留着。
+  const A = { users: [], people: {}, pids: {}, olds: {}, mail: [], dead: new Set(), confirm: false, mailDown: '', skew: 0, live: [] }, ok = d => ({ data: d, error: null }), no = (code, message) => ({ data: { user: null, session: null }, error: { code, message: message || code } });
+  const iso = () => new Date(Date.now() + A.skew).toISOString(), idn = (u, provider) => u.identities.push({ provider, created_at: iso(), identity_data: { email: u.email, email_verified: provider !== 'email' } });
+  const pub = u => ({ id: u.id, email: u.email, created_at: u.created_at, email_confirmed_at: u.ok_at, last_sign_in_at: iso(), user_metadata: u.meta || {}, app_metadata: { providers: (u.identities || []).map(i => i.provider) }, identities: (u.identities || []).map(i => ({ ...i })) });
+  let sn = 0; const ses = u => { const r = 'r-' + u.id + '~' + ++sn; A.live.push(r); return { access_token: 'au-' + u.id, refresh_token: r, user: pub(u) }; };
   const clean = s => [...String(s || '').replace(/[\u0000-\u001f\u007f-\u00a0\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u206f\u3000\u3164\ufeff]/g, ' ').replace(/ +/g, ' ').trim()].slice(0, 12).join(''), nk = s => s.replace(/ /g, '').toLowerCase(), err = m => { throw new Error(m); };
-  const mk = (email, password, meta) => { const u = { id: '00000000-0000-4000-8000-' + String(A.users.length + 1).padStart(12, '0'), email, password, meta }; A.users.push(u); return u; };
+  const mk = (email, password, meta, prov = 'email') => { const u = { id: '00000000-0000-4000-8000-' + String(A.users.length + 1).padStart(12, '0'), email, password, meta, created_at: iso(), ok_at: null, identities: [] }; if (prov !== 'email' || !A.confirm) u.ok_at = iso(); idn(u, prov); A.users.push(u); return u; };
   A.mk = mk; A.ses = ses;
-  A.auth = (fn, a, token) => {
+  const post = u => { if (A.mailDown) return no(A.mailDown, A.mailDown === 'over_email_send_rate_limit' ? 'email rate limit exceeded' : 'Error sending email'); const left = Math.ceil((60e3 - (Date.now() + A.skew - (u.sent || -1e9))) / 1000); if (left > 0) return no('over_email_send_rate_limit', `For security purposes, you can only request this after ${left} seconds.`); u.sent = Date.now() + A.skew; u.code = String(100000 + Math.floor(Math.random() * 9e5)); A.mail.push(u.email); return ok({ user: null, session: null }); };
+  A.auth = (fn, a, token, rt) => {
     const u = A.users.find(x => x.email === a.email);
-    if (fn === 'signUp') { if (u) return no('user_already_exists', 'User already registered'); return ok({ user: {}, session: ses(mk(a.email, a.password, a.options && a.options.data)) }); }
-    if (fn === 'signIn') return u && u.password === a.password ? ok({ session: ses(u), user: {} }) : no('invalid_credentials', 'Invalid login credentials');
+    if (fn === 'signUp') { if (u && (u.ok_at || !A.confirm)) return A.confirm ? ok({ user: { identities: [] }, session: null }) : no('user_already_exists', 'User already registered'); const n = u || mk(a.email, a.password, a.options && a.options.data); if (A.confirm) { const e = post(n); return e.error ? e : ok({ user: pub(n), session: null }); } return ok({ user: {}, session: ses(n) }); }
+    if (fn === 'signIn') return !(u && u.password && u.password === a.password) ? no('invalid_credentials', 'Invalid login credentials') : u.ok_at || !('ok_at' in u) ? ok({ session: ses(u), user: {} }) : no('email_not_confirmed', 'Email not confirmed');
+    if (fn === 'otp') { if (u && !u.ok_at) u.password = null; if (!u && a.options && a.options.shouldCreateUser === false) return no('otp_disabled', 'Signups not allowed for otp'); return post(u || mk(a.email, 'temp-' + Math.random(), {})); }
+    if (fn === 'verify') { if (!u || a.type !== 'email' || !u.code || u.code !== a.token || Date.now() + A.skew - u.sent > 36e5) return no('otp_expired', 'Token has expired or is invalid'); u.code = null; if (!u.ok_at) u.ok_at = iso(); return ok({ session: ses(u), user: {} }); }
     if (fn === 'reset') { A.mail.push(a.email); return ok({}); }
-    if (fn === 'update') { const m = A.users.find(x => 'au-' + x.id === token); if (!m) return no('session_not_found'); m.password = a.password; return ok({ user: {} }); }
-    if (fn === 'google') { const g = u || mk(a.email, null, { full_name: a.full_name }); return ok(ses(g)); }
+    if (fn === 'update') { const m = A.users.find(x => 'au-' + x.id === token); if (!m) return no('session_not_found'); if (m.password === a.password) return no('same_password'); m.password = a.password; A.live = A.live.filter(r => !r.startsWith('r-' + m.id + '~') || r === rt); return ok({ user: {} }); }
+    if (fn === 'google') { if (!u) return ok(ses(mk(a.email, null, { full_name: a.full_name, name: a.full_name }, 'google'))); if (!u.identities.some(i => i.provider === 'google')) { if (!u.ok_at) { u.password = null; u.identities = []; u.ok_at = iso(); } idn(u, 'google'); } u.meta = { ...u.meta, full_name: a.full_name, name: a.full_name }; return ok(ses(u)); }
     return no('bad');
   };
   const view = u => { const p = A.people[u]; return p ? { ...p, old: A.olds[u] || null, phones: Object.values(A.pids).filter(x => x.uid === u && x.how === 'phone').length } : null; }, phone = p => /^[a-z0-9]{4,10}$/.test(p || '') && /[a-z]/.test(p), taken = (nm, u) => Object.entries(A.people).some(([k, p]) => k !== u && nk(p.name) === nk(nm)) && err('这个名字有人用了，加一个字');

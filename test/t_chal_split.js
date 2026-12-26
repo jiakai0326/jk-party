@@ -24,4 +24,5 @@ for (let k = 0; k < 3000; k++) {
 for (let k = 0; k < 300; k++) { const v = Array.from({ length: 5 }, () => rnd(9) - 4); v.push(-sum(v)); const t = chk(v); if (t < 0) okT = false; if (t !== brute(v)) okB = false; } // 小数字：常常刚好互相抵掉
 say('3000 random challenges: always adds up to 0, nobody loses more than they put in', ok); say('random: transfers settle everyone exactly', okT); say('random: number of transfers is the smallest possible', okB);
 say('RM text', eq([C.rm(1000), C.rm(143), C.rm(-50, 1), C.rm(286, 1), C.rm(0, 1)], ['RM10', 'RM1.43', '−RM0.50', '+RM2.86', 'RM0']), C.rm(-50, 1));
+{ let z = 0, k = 0; for (let n = 2; n <= 10; n++) for (let days = 1; days <= 60; days++) for (const am of [100, 333, 1000, 20000]) { const done = Array.from({ length: days }, () => Array.from({ length: n }, () => rnd(3) > 0)), q = C.nets(Array(n).fill(am), days, done); k++; if (sum(q.net) !== 0 || chk(q.net) < 0 || q.net.some(v => v < -am)) z++; } say('every group size 2 to 10 and every length 1 to 60 days: adds up to 0, payments settle it', z === 0, k + ' challenges'); }
 console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

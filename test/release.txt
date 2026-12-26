@@ -34,6 +34,7 @@ t_mic_relay 65
 t_hall 61
 t_cast 60
 t_smoke 60
+t_admin 60
 t_hook_ko:789 59
 t_hook_rate:page 52
 t_reg 50
@@ -102,3 +103,9 @@ t_shootlay 90
 t_idle:tetris 40
 t_hide_qa 170
 t_kart_qa 170
+t_data 75
+# 登入、数据隐私、挑战 QA、第一次来的朋友（2026-12-25）
+t_login 55
+t_priv 5
+t_chal_qa 40
+t_first 15

@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.69.0 — 2026-12-26 09:09
+- 第一次来的朋友更顺：打开马上有画面，登入不会卡住
+- Previous README: `docs/archive/README_2026-12-26_0909.md`
+
+## v0.68.0 — 2026-12-25 19:16
+- 每个人有自己的数据页，大厅看到朋友今天做了什么
+- Previous README: `docs/archive/README_2026-12-25_1916.md`
+
+## v0.67.0 — 2026-12-25 18:42
+- 超级管理：游戏打勾和打 0 到 10 分；登入页更顺
+- Previous README: `docs/archive/README_2026-12-25_1842.md`
+
+## v0.66.0 — 2026-12-25 18:39
+- 挑战：断网不会不见、过半夜算对天、数得更准
+- Previous README: `docs/archive/README_2026-12-25_1839.md`
+
+## v0.65.0 — 2026-12-25 18:19
+- 加私隐说明页（Google 登入要用）
+- Previous README: `docs/archive/README_2026-12-25_1819.md`
+
+## v0.64.0 — 2026-12-25 18:14
+- 挑战对全部人开、要登入才能玩、13 个游戏换新画面
+- Previous README: `docs/archive/README_2026-12-25_1814.md`
+
 ## v0.63.0 — 2026-12-25 17:00
 - 勾勾乐重开网页的血条、挑战页进度
 - Previous README: `docs/archive/README_2026-12-25_1700.md`
