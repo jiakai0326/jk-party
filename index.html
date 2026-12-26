@@ -18752,7 +18752,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   }
   const gouPull = (b, tx, ty, d) => { b.pull = { fx: b.x, fy: b.y, tx, ty, t: 0, d }; };
   function gouHurt(b, m) { // 被打的人（自己 / 房主替电脑）自己扣血、被拉、晕、被吞；护盾 / 净化先挡
-    if (gouSafe(b) || b.hp <= 0) return false;
+    if (m.z) b.oz = [m.z, ...(b.oz || []).slice(0, 2)]; if (gouSafe(b) || b.hp <= 0) return false; // oz：跟大家说「这几下我收到了」（留 3 下：两个人同时打，每个人都找得到自己那一下）
     const hk = m.k === 'h' || m.k === 'u';
     if (hk && b.cl > 0) { b.cl = 0; b.hitT = 0.15; return 'block'; } // ✨ 净化：挡掉一个钩子
     if (b.sh > 0) {
@@ -18776,7 +18776,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   const gouNear = (x, y) => { const c = gou.cam; return !!c && Math.abs(x - c.x) < 460 && Math.abs(y - c.y) < 460; }; // 大概在画面里：别人打别人才出小小声
   function gouPop(x, y, txt, c, big) { gou.fx.push({ k: 'txt', x, y, txt, c: c || '#fff', big: big ? 1 : 0, t: 0 }); }
   function gouNow(m) { gouRateMsg(m, 1); bcast(m); try { if (outTimer) clearTimeout(outTimer); netFlush(); } catch {} } // 打中 / 射钩子 / 闪现 / 捡道具：不排队，马上送出去
-  function gouHitSend(to, by, k, d, x, y) { const m = { t: 'gox', to, by, k, d, x: Math.round(x), y: Math.round(y) }; gouOnHit(m); gouNow(m); }
+  let gouZ = 0;
+  function gouHitSend(to, by, k, d, x, y) { const m = { t: 'gox', to, by, k, d, x: Math.round(x), y: Math.round(y), z: (gouZ = (Math.max(gouZ + 1, Math.round(GOU_T0 + performance.now()))) % 1e8) }; gouOnHit(m); gouNow(m); }
   function gouOnHit(m) {
     gouRateHit(m);
     const now = performance.now(), hk = m.k === 'h' || m.k === 'u', mine = m.by === me.id; let blk = 0, px = null, py = 0;
@@ -18788,7 +18789,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     else { const p = gou.pos[m.to]; if (p) {
       if (hk && (p.sh || p.cl)) { blk = 1; if (p.cl) p.cl = 0; else p.sh = 0; p.ign = now + 200; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#74c0fc', t: 0 }); gouPop(p.x, p.y - 40, '🛡️ 挡住', '#74c0fc', mine); } // 他有护盾 / 净化：不猜他被拉
       else if (m.k === 'u') { p.e = m.by; p.eT = now + 700; p.ign = now + GOU.EAT_T * 1000; gouPop(p.x, p.y - 40, '😋 吞掉了！', '#ff922b', mine); px = p.x; py = p.y; }
-      else { p.hitT = 0.22; p.hp = Math.max(0, (p.hp != null ? p.hp : GOU.HP) - m.d); p.hpHold = now + 450; px = p.x; py = p.y; if (m.k === 'h') { p.pull = { by: m.by, t: 0 }; p.s = 1; const o = gouOf(m.by); p.ign = now + (o ? Math.hypot(o.x - p.x, o.y - p.y) / GOU.H_BACK : 0.3) * 1000 + 260; } else { gouPull(p, p.x + m.x, p.y + m.y, 0.12); p.ign = now + 260; } gouPop(p.x, p.y - 40, m.k === 'h' ? '🪝 勾到！-' + m.d : '-' + m.d, mine ? '#ffd43b' : '#fff', m.k === 'h' && mine); }
+      else { p.hitT = 0.22; p.hp = Math.max(0, (p.hp != null ? p.hp : GOU.HP) - m.d); p.hpHold = now + 450; if (m.z) { p.pk = p.pz != null && p.pk === 'h' ? 'h' : m.k; p.pz = m.z; p.pt = now + (m.k === 'h' ? 1900 : 1200); } px = p.x; py = p.y; if (m.k === 'h') { p.pull = { by: m.by, t: 0 }; p.s = 1; const o = gouOf(m.by); p.ign = now + (o ? Math.hypot(o.x - p.x, o.y - p.y) / GOU.H_BACK : 0.3) * 1000 + 260; } else { gouPull(p, p.x + m.x, p.y + m.y, 0.12); p.ign = now + 260; } gouPop(p.x, p.y - 40, m.k === 'h' ? '🪝 勾到！-' + m.d : '-' + m.d, mine ? '#ffd43b' : '#fff', m.k === 'h' && mine); }
     } }
     if (px != null && !mine && gouNear(px, py)) { gou.fx.push({ k: 'spark', x: px, y: py, big: hk || m.d > GOU.P_DMG ? 1 : 0, t: 0 }); } // 别人打别人：看得到才有火花
     if (px != null && !mine) gsn.play(hk ? 'catch' : m.d > GOU.P_DMG ? 'heavy' : 'hit', 0.45, px, py); // 声音照远近：远的小声，太远没有
@@ -18872,15 +18873,31 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouPickHero(k) { gouGear(k); gouReady(); } // 测试用：选样子 + 准备一次做完
   const gouNeed = G => G.ids.filter(id => !isBot(id) && isOn(id)); // 要按「准备」的人：在线的真人
   function gouGo(G) { save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick' || g.seed !== G.seed) return false; g.ph = 'play'; g.t0 = Date.now(); }); }
-  const gouMsg = (id, b, aim) => { const ha = aim && aim.k === 'h' ? aim.a : b.wind ? b.wind.a : null; return { t: 'gom', id, r: gou.round, x: Math.round(b.x), y: Math.round(b.y), f: +(+b.face || 0).toFixed(2), h: Math.round(b.hp), s: b.stun > 0 ? 1 : 0, i: b.inv > 0 ? 1 : 0, p: b.punch > 0 ? 1 : 0, ...(b.sh > 0 ? { sh: 1 } : {}), ...(b.spd > 0 ? { sp: 1 } : {}), ...(b.cl > 0 ? { c: 1 } : {}), ...(b.rev > 0 ? { v: 1 } : {}), ...(b.eat ? { e: b.eat.by } : {}), ...(b.ult ? { u: 1 } : {}), ...(ha != null ? { a: +ha.toFixed(2) } : {}) }; };
+  const gouMsg = (id, b, aim) => { const ha = aim && aim.k === 'h' ? aim.a : b.wind ? b.wind.a : null; return { t: 'gom', id, r: gou.round, x: Math.round(b.x), y: Math.round(b.y), f: +(+b.face || 0).toFixed(2), h: Math.round(b.hp), s: b.stun > 0 ? 1 : 0, i: b.inv > 0 ? 1 : 0, p: b.punch > 0 ? 1 : 0, ...(b.sh > 0 ? { sh: 1 } : {}), ...(b.spd > 0 ? { sp: 1 } : {}), ...(b.cl > 0 ? { c: 1 } : {}), ...(b.rev > 0 ? { v: 1 } : {}), ...(b.eat ? { e: b.eat.by } : {}), ...(b.ult ? { u: 1 } : {}), ...(ha != null ? { a: +ha.toFixed(2) } : {}), ...(b.oz ? { o: b.oz } : {}), ...(b.pull && b.pull.by ? { l: 1 } : {}) }; }; // o = 我最后收到的几下（gox 的 z）；l = 正在被拉
+  const GOU_T0 = performance.timeOrigin || Date.now() - performance.now();
+  function gouStamp(m, b, now) { // 几点送的（n）+ 现在走多快（w）：别的手机才知道这一条晚了多久、现在应该走到哪里
+    const s = (now - (b.vt || 0)) / 1000, vx = (b.x - b.vx0) / s, vy = (b.y - b.vy0) / s; b.vt = now; b.vx0 = b.x; b.vy0 = b.y; m.n = Math.round(GOU_T0 + now) % 1e8;
+    if (s < 0.25 && !b.pull && !b.eat && !(b.stun > 0) && vx * vx + vy * vy > 400 && vx * vx + vy * vy < 2.5e5) m.w = [Math.round(vx), Math.round(vy)]; return m;
+  }
+  function gouDirect(m) { // 有人直连不到：大家的讯息都要排队（6 个人 0.43 秒一条）。直连得到的人，位置照样马上给他，不用陪着等；同一条晚点再从服务器来，看 n 就丢掉
+    for (const id in p2p.conns) { const c = p2p.conns[id]; if (c && c.open && online.has(id)) { try { c.send({ f: me.id, q: ++netSeq, b: [m] }); } catch {} } }
+  }
   function gouSend(id, b, aim, now) { // 有变才一直送；完全没变：先多送几次（别的手机才算得出「停了」），之后一秒 4 次报平安
-    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
-    b.sb = now; bcast(m);
+    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
+    b.sb = now; bcast(m); if (!p2pAll()) gouDirect(m);
   }
   function gouNet(p, m) { // 别人的位置：记下「要去哪里」和速度，画的时候顺顺地追过去
     const now = performance.now(), dtn = Math.min(0.4, Math.max(0.02, (now - (p.nt || now - 60)) / 1000));
     if (p.tx != null && Math.hypot(m.x - p.tx, m.y - p.ty) < 400) { p.nvx = (m.x - p.tx) / dtn; p.nvy = (m.y - p.ty) / dtn; } else { p.nvx = p.nvy = 0; if (!p.pull) { p.x = m.x; p.y = m.y; } }
     p.tx = m.x; p.ty = m.y; p.nt = now;
+    if (m.n == null) { p.st = null; return; } // 旧版的人：没有写几点送的，照旧的算法
+    const lag = now - m.n; if (p.of == null || lag < p.of || lag - p.of > 800) p.of = lag; else p.of += Math.min(1, (lag - p.of) * 0.02); // 最快要多久才到：比这个慢的 = 路上卡住；差太多 = 换了一台手机在送（房主换人，电脑归别人管），重新算
+    if (p.ln != null) p.gp = (p.gp || 60) * 0.7 + clamp(m.n - p.ln, 30, 600) * 0.3; p.ln = m.n; p.st = m.n + p.of; p.nvx = m.w ? m.w[0] : 0; p.nvy = m.w ? m.w[1] : 0;
+  }
+  const GOU_EX = { A: 0.3, T: 0.25, M: 0.7, R1: 10, R2: 9, C: 240 }; // 猜他走到哪里：0.3 秒内照他的速度，再久慢慢收，最多 0.7 秒；R = 对准多快，C = 对准时一秒最多补几格（差很远才更快）
+  function gouHeld(p, m, now) { // 我这边已经先画了「被打中」：等他的手机说收到（o）才听他的位置和血，不然会弹回去、血跳回来
+    if (p.pz == null) return 0; if (now > p.pt || m.n == null) { p.pz = null; return 0; } if (!m.o || !m.o.includes(p.pz)) return p.pk === 'h' ? 2 : 1; if (p.pk === 'h' && m.l) return 2; // 2 = 位置和血都等；1 = 只等血
+    if (p.pk === 'h') { p.ign = 0; if (!m.s) p.pull = null; } p.pz = null; p.hpHold = 0; return 0; // 没有晕 = 他挡掉了：不要再画他被拉
   }
   function gouSmooth(dt, now) {
     for (const [id, p] of Object.entries(gou.pos)) {
@@ -18888,6 +18905,11 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       p.hitT = Math.max(0, (p.hitT || 0) - dt); p.punch = Math.max(0, (p.punch || 0) - dt);
       if (p.pull) { gouPullStep(p, dt); continue; }
       if (p.w || p.tx == null || now < (p.ign || 0)) continue;
+      if (p.st != null) { // 照他送的时间算「现在」走到哪里，再慢慢对准：一条来得晚、隔很久才来，人都不会停一下跳一下
+        if (p.pz != null && p.pk === 'h' && now < p.pt) continue;
+        const a = clamp((now - p.st) / 1000, 0, GOU_EX.M), q = a <= GOU_EX.A ? 1 : Math.exp((GOU_EX.A - a) / GOU_EX.T), e = a <= GOU_EX.A ? a : GOU_EX.A + GOU_EX.T * (1 - q), s = a < GOU_EX.M ? q * dt : 0, r = 1 - Math.exp(-dt * (p.gp > 120 ? GOU_EX.R2 : GOU_EX.R1));
+        p.x += p.nvx * s; p.y += p.nvy * s; const ex = p.tx + p.nvx * e - p.x, ey = p.ty + p.nvy * e - p.y, d = Math.sqrt(ex * ex + ey * ey), c = d * r > GOU_EX.C * dt && d < 260 ? GOU_EX.C * dt / d : r; p.x += ex * c; p.y += ey * c; gouCollide(p); continue;
+      }
       const age = Math.min(0.1, (now - p.nt) / 1000), gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k;
     }
   }
@@ -19569,13 +19591,13 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     onMsg(m) {
       if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
       if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 上一局迟到的位置，不要（不然倒数的时候，电脑会带着上一局的血站在旧的地方）
-      if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
+      if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
       if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
       if (m.t === 'gox') gouOnHit(m);
-      if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gou.fx.push({ k: 'spark', x: m.fx, y: m.fy, big: 1, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); if (m.by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, m.fx, m.fy); p.hpHold = 0; p.sh = 0; } else { gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); gsn.play('blink', 0.45, m.fx, m.fy); } p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.out = m.out ? 1 : 0; p.v = 1; }
+      if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gou.fx.push({ k: 'spark', x: m.fx, y: m.fy, big: 1, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); if (m.by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, m.fx, m.fy); p.hpHold = 0; p.sh = 0; } else { gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); gsn.play('blink', 0.45, m.fx, m.fy); } p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.pz = null; p.out = m.out ? 1 : 0; p.v = 1; }
       if (m.t === 'goi' && m.id !== me.id && !gou.bots[m.id]) { gou.taken[m.i] = 1; const p = gouOf(m.id), I = GOU_IT[m.ty]; if (p && I) { gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: I.c, t: 0 }); gouPop(p.x, p.y - 58, I.e, I.c); if (m.ty === 'shield') p.sh = GOU.SHIELD; } if (role === 'host') gouItemGone(m.i); }
-      if (m.t === 'goc' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id]; if (p) { p.pull = null; p.ign = 0; p.s = 0; p.e = null; p.eT = 0; p.cl = 1; p.c = 1; p.x = p.tx = m.x; p.y = p.ty = m.y; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#f783ac', t: 0 }); gouPop(p.x, p.y - 52, '✨ 净化', '#f783ac'); } }
+      if (m.t === 'goc' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id]; if (p) { p.pull = null; p.ign = 0; p.pz = null; p.s = 0; p.e = null; p.eT = 0; p.cl = 1; p.c = 1; p.x = p.tx = m.x; p.y = p.ty = m.y; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#f783ac', t: 0 }); gouPop(p.x, p.y - 52, '✨ 净化', '#f783ac'); } }
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', pick = g.ph === 'pick', W = k => (g.wins || {})[k] || 0;
@@ -31022,6 +31044,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
   // 每次上线：在 NEWS 最上面加一条 { v: '版本', d: '年-月-日', t: ['🎯 一句玩家看得懂的话', …] }，1 到 5 句，每句一个 emoji，讲「现在可以做什么 / 会看到什么」，不写技术字。
   // v 要跟 CHANGELOG.md 最上面的版本一样，不然 `py build.py` 会停下来。比 CHANGELOG 新的条目是先写好的草稿，玩家看不到。
   const NEWS = [
+    { v: '0.72.0', d: '2026-12-26', t: ['🪝 勾勾乐：网络慢的时候，别人走路不再停一下、跳一下', '🎯 勾勾乐：勾回来的人不会弹回去，血也不会跳回来'] },
     { v: '0.71.0', d: '2026-12-26', t: ['🤝 挑战按了「我同意」，会看到「加入了，等大家同意」', '▶️ 大家都同意了，开挑战的人在大厅就看到「按开始」', '🔎 挑战码写错了，会教你下一步怎样做'] },
     { v: '0.70.0', d: '2026-12-26', t: ['👤 可以用 Google 按一下就登入，不用记密码', '✉️ 以前用 email 登入的，照旧可以用'] },
     { v: '0.69.0', d: '2026-12-26', t: ['⚡ 网络慢的时候，一打开马上看到「打开中」，不会白白一片', '🚪 房间已经关了会直接带你去大厅，不会卡住', '⌨️ 登入写字的时候，按键不会被键盘盖住', '🎮 一个人进来也有东西玩：大厅有「先自己玩一局」'] },
@@ -31060,7 +31083,7 @@ button.tqc-sl:not(.full){border-style:dashed;border-color:var(--hair2)}button.tq
     { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
     { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
   ];
-  const APP_V = '0.71.0'; // build.py 换成 CHANGELOG.md 最上面的版本
+  const APP_V = '0.72.0'; // build.py 换成 CHANGELOG.md 最上面的版本
   const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
   const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0); // 这一版和以前的
   if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V); // 第一次来的人：没有「更新」可言，不弹
