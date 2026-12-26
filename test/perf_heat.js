@@ -21,7 +21,7 @@ const diff = (a, b, s, me) => { const o = {}, f = {}; for (const k in b) { const
 
 const INIT = () => {
   const C = (window.__h = { raf: 0, gl: 0, glx: 0, tri: 0, d2: 0, txt: 0, big: 0, wk: 0, net: 0, tm: 0, dc: 0, nodraw: 0 });
-  const r0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r0(t => { C.raf++; f(t); });
+  const r0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r0(t => { if (window.__half) return r0(u => { C.raf++; f(u); }); C.raf++; f(t); });
   const st = window.setTimeout.bind(window), si = window.setInterval.bind(window); window.setTimeout = (f, ms, ...a) => st(typeof f === 'function' ? () => { C.tm++; f(...a); } : f, ms); window.setInterval = (f, ms, ...a) => si(typeof f === 'function' ? () => { C.tm++; f(...a); } : f, ms);
   const ft = window.fetch.bind(window); window.fetch = (...a) => { C.net++; return ft(...a); }; if (window.RTCDataChannel) { const s = RTCDataChannel.prototype.send; RTCDataChannel.prototype.send = function (x) { C.dc++; return s.call(this, x); }; }
   if (window.AudioContext) { const f = AudioContext.prototype.createDynamicsCompressor; AudioContext.prototype.createDynamicsCompressor = function () { const n = f.call(this); window.__lim = n; window.__ac = this; return n; }; }
@@ -79,6 +79,8 @@ const play = async (w, r, S) => { // 勾勾乐和开麦：两台手机，量第�
     else if (s === 'prof') { const cd = await P.page.context().newCDPSession(P.page); await cd.send('Profiler.enable'); await cd.send('Profiler.setSamplingInterval', { interval: 250 }); await cd.send('Profiler.start'); await sleep(15000); const { profile: pf } = await cd.send('Profiler.stop'), N = new Map(pf.nodes.map(n => [n.id, n])), me0 = {}, up = {}, tot = {}; for (const n of pf.nodes) for (const c of n.children || []) up[c] = n.id; const nm = n => (n.callFrame.functionName || '(没名字)') + ':' + (n.callFrame.lineNumber + 1);
       pf.samples.forEach((id, i) => { const d = pf.timeDeltas[i] / 15000; me0[nm(N.get(id))] = (me0[nm(N.get(id))] || 0) + d; const seen = new Set(); for (let q = id; q; q = up[q]) { const k = nm(N.get(q)); if (!seen.has(k)) { seen.add(k); tot[k] = (tot[k] || 0) + d; } } });
       const top = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' | '); note('自己花 ms/s: ' + top(me0, 45)); note('连里面 ms/s: ' + top(tot, 60)); }
+    else if (s === 'half') { await X(P, () => { window.__half = 1; }); await sleep(1500); await one('勾勾乐在打(真的画)，一秒 30 格', w, r, P.page, me); await X(P, () => { window.__half = 0; }); }
+    else if (s === 'px') { note('画面倍数 ' + (await X(P, () => { const q = window.__party.x('gou').r3.renderer, a = q.getPixelRatio(); q.setPixelRatio(a * 0.75); return a + ' → ' + a * 0.75; }))); await sleep(1500); await one('勾勾乐在打(真的画)，3D 画面倍数 x0.75', w, r, P.page, me); }
     else if (/^mui/.test(s)) { await P.page.addStyleTag({ content: s === 'mui1' ? '.ib.mic .mic-lv::after{transition:none!important}' : '.ib.mic .mic-lv::after{transition:none!important}.mic-chip.talk{animation:none!important}' }); await sleep(1500); await one(s === 'mui1' ? '开麦讲话，音量条不滑' : '开麦讲话，音量条不滑 + 名字不闪', w, r, P.page, me); }
     else if (s === 'end') { await X(a, () => { clearInterval(window.__drv); window.__h.nodraw = 0; window.__party.save(st => { st.g.ph = 'over'; st.g.winT = 0; st.g.round = 5; }); }); await sleep(9000); await one('结束画面放着', w, r, P.page, me); } }
   return LB.done([]); };
