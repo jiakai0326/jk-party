@@ -119,8 +119,10 @@
   // ── 点一个朋友：他这 7 天的运动（放在 data.js 那张卡的下面）──
   function spWho(pid, p) { shPerson(pid); if (!$('#dpPc') || $('#dpPc').dataset.id !== pid) { shSheet(`<div class="sh-gd"><h3>${esc(p.name)}</h3><div id="dpPc" data-id="${esc(pid)}"></div></div>`, 'gd dp-pf'); spCard(pid); } }
   async function spCard(id) {
-    const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); if (!(await chSess())) return;
-    const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected || !r.data) return; const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
-    e.innerHTML = `<div class="gl-h2"><span>运动</span></div>${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
+    const a = $('#dpPc'); if (!CH_ON.sport || !chAvail() || !a) return; const e = document.createElement('div'); e.id = 'spPc'; e.className = 'sp-box'; a.after(e); const hd = '<div class="gl-h2"><span>运动</span></div>';
+    e.innerHTML = hd + '<p class="gl-mu cen sh-no" role="status">载入中…</p>'; const u = await chSess(); if (!e.isConnected) return; if (!u) return e.remove();
+    const r = await chApi('sp_who', { p_pid: id }); if (!e.isConnected) return; if (r.err && !r.auth) { e.innerHTML = `${hd}<p class="gl-mu cen sh-no">${r.net ? '网络不通，他的运动还没载到' : esc(r.err)}</p><button class="gl-btn soft ch-w" id="spRe">再试</button>`; chTap('spRe', () => { e.remove(); spCard(id); }); return; }
+    if (!r.data) return e.remove(); const L = r.data.logs, T = r.data.today, o = { n: 7, k: 'all', d: '' };
+    e.innerHTML = `${hd}${L.length ? `<section class="gl ch-card ch-cv"><div id="spWc">${spCurve(L, T, o)}</div></section><section class="gl ch-card">${spRows(L.slice(0, 5), T)}</section>` : '<p class="gl-mu cen sh-no">这 30 天没有运动记录</p>'}`;
     const b = e.querySelector('#spWc'); if (b) spCvTap(b, 7, T, d => { o.d = d; b.innerHTML = spCurve(L, T, o); });
   }
