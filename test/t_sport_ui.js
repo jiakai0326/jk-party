@@ -1,5 +1,6 @@
 // 🏃 运动记录的画面：375x667、横的、320 宽、白天、晚上；键盘出来「存」还看得到；字没有被剪、键够大。截图 shots/sp_01…12.png（名字全部是假的）
-const { boot, say, sleep, P, L } = require('./lib_sport');
+const { boot, say, sleep, P, L } = require('./lib_sport'), SCAN = /const SCAN = ([\s\S]*?\n\});?\n/.exec(require('fs').readFileSync(require('path').join(__dirname, 't_contrast.js'), 'utf8').replace(/\r\n/g, '\n'))[1]; // 字看不看得清楚：跟 t_contrast 同一个量法
+require('./lib_sport').scan = SCAN;
 (async () => {
   const H = await boot(), { open, add, cam } = H, KB = 260; // iPhone SE 的键盘大概 260 高（有数字键盘上面那一条）
   const N = await open('小新'); await N.rec('n@t.test'); await N.fit('new here'); say('new here: the big button is seen without scrolling', await N.see('#spGo')); await N.shot('01_new');
