@@ -1,0 +1,24 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small 73s lane 1 | exit 1; 7 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"] | will run it again alone
+    | FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]
+    | FAIL ③ 大厅 320x568:web：第一颗「进去」没有掉到导航后面 .sh-rm .gl-btn 352到396 画面 454 盖住 4/5
+    | FAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["盖住 Muhammad","叠 12 人在线×Muhammad"]
+    | FAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["盖住 你","盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","盖住 在房间","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]
+    | FAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-row .pill"]
+    | FAIL ⑬ 320 结果：拿回多少没有被人物盖住 数字到 210，人从 178
+    | FAILED 6
+RERUN t_ios:t_small alone (try 2 of 2) ...
+FAIL t_ios:t_small 31s lane 1 | exit 1; 7 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]
+    | FAIL ③ 大厅 320x568:web：第一颗「进去」没有掉到导航后面 .sh-rm .gl-btn 352到396 画面 454 盖住 4/5
+    | FAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["盖住 Muhammad","叠 12 人在线×Muhammad"]
+    | FAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["盖住 你","盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","盖住 在房间","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]
+    | FAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-shh .ib",".mic-row .pill"]
+    | FAIL ⑬ 320 结果：拿回多少没有被人物盖住 数字到 210，人从 178
+    | FAILED 6
+::error title=FAIL t_ios t_small (twice)::second try: exit 1; 7 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ③ 大厅 320x568:web：第一颗「进去」没有掉到导航后面 .sh-rm .gl-btn 352到396 画面 454 盖住 4/5%0AFAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["盖住 Muhammad","叠 12 人在线×Muhammad"]%0AFAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["盖住 你","盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","盖住 在房间","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-shh .ib",".mic-row .pill"]%0AFAIL ⑬ 320 结果：拿回多少没有被人物盖住 数字到 210，人从 178%0AFAILED 6%0Afirst try: exit 1; 7 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ③ 大厅 320x568:web：第一颗「进去」没有掉到导航后面 .sh-rm .gl-btn 352到396 画面 454 盖住 4/5%0AFAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["盖住 Muhammad","叠 12 人在线×Muhammad"]%0AFAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["盖住 你","盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","盖住 在房间","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]%0AFAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-row .pill"]%0AFAIL ⑬ 320 结果：拿回多少没有被人物盖住 数字到 210，人从 178%0AFAILED 6
+
+REAL FAILURE: t_ios:t_small [exit 1; 7 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["盖住 WWWWWWWW","盖住 Muhammad","盖住 小鱼Fish","叠 12 人在线×Muhammad","叠 WWWWWWWW×还有 5 人","叠 小鱼Fish×还有 5 人"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.7 min
+::error title=RED::FAIL t_ios:t_small 73s%0A1.7 min
+seconds: t_ios:t_small 73
