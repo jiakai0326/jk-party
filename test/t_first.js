@@ -3,14 +3,15 @@ const { boot, sleep, done, browser, raw, url, db } = require('./lib_live'), fs =
 (async () => {
   let bad = 0; const say = (n, ok, x) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n, ok ? '' : JSON.stringify(x)); };
   await boot({ lat: 5 }); const base = url(), pg = async (w = 375, h = 667) => raw(await (await browser()).newContext({ viewport: { width: w, height: h }, hasTouch: true })), txt = p => p.evaluate(() => document.body.innerText);
-  const mail = async (p, e) => { await p.waitForSelector('#auE'); await p.fill('#auE', e); await p.click('#auNx'); await p.waitForSelector('#auP'); if (!(await p.$('#auN'))) await p.click('#auR1'); }, login = async (p, e, n) => { await mail(p, e); await p.fill('#auN', n); await p.fill('#auP', 'test-pass-1'); await p.click('#auDo'); };
+  const em = async p => { await p.waitForSelector('#auE, #auEm'); if (await p.$('#auEm')) await p.click('#auEm'); await p.waitForSelector('#auE'); }; // Google 打开后，写 email 要先按一下
+  const mail = async (p, e) => { await em(p); await p.fill('#auE', e); await p.click('#auNx'); await p.waitForSelector('#auP'); if (!(await p.$('#auN'))) await p.click('#auR1'); }, login = async (p, e, n) => { await mail(p, e); await p.fill('#auN', n); await p.fill('#auP', 'test-pass-1'); await p.click('#auDo'); };
   const kb = (p, h) => p.evaluate(h => { Object.defineProperty(visualViewport, 'height', { value: h || innerHeight, configurable: true }); visualViewport.dispatchEvent(new Event('resize')); }, h); // iPhone 的键盘：页面不会缩，只有 visualViewport 变
   const box = (p, s) => p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; }, s);
 
   // 打开那几秒：程式还没下载完，也要看得到东西
   { const h = fs.readFileSync(process.env.HTML || path.join(__dirname, '..', 'party.html'), 'utf8'), i = h.indexOf('id="boot"'), j = h.indexOf('<script>// 牛冬菇'); say('页面最前面就有「打开中」', i > 0 && i < j, [i, j]); }
   // 键盘（直的，Safari 有上下两条，看得到的只有 553 高；键盘出来剩 290）
-  const a = await pg(375, 553); await a.goto(base); await a.waitForSelector('#auE'); await sleep(400); say('登入页出来，「打开中」就不见', !(await a.$('#boot')));
+  const a = await pg(375, 553); await a.goto(base); await em(a); await sleep(400); say('登入页出来，「打开中」就不见', !(await a.$('#boot')));
   const pic = () => a.evaluate(() => { const c = document.querySelector('.au-hero canvas'); return Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) < 0.03; });
   await a.focus('#auE'); await kb(a, 290); await sleep(500); let b = await box(a, '#auNx'); say('键盘开着：「下一步」没有被盖住', b.b <= 290, b); say('键盘开着：人物没有被压扁', (await a.evaluate(() => getComputedStyle(document.querySelector('.au-hero canvas')).display === 'none')) || (await pic()));
   await a.fill('#auE', 'a@test.local'); await a.click('#auNx'); await a.waitForSelector('#auP'); await a.evaluate(() => document.activeElement.blur()); await kb(a, 0); await sleep(600); say('键盘收起来：人物照样画好', await pic());
@@ -20,7 +21,7 @@ const { boot, sleep, done, browser, raw, url, db } = require('./lib_live'), fs =
   await a.waitForSelector('#dpTd [data-shg]', { timeout: 3000 }).catch(() => {}); b = await a.evaluate(() => { const e = document.querySelector('#dpTd'), g = [...e.querySelectorAll('[data-shg]')].map(x => x.dataset.shg), t = document.querySelector('#shTd'); return { g, solo: g.every(k => window.__party.GAMES[k].min <= 1), first: !!(e.compareDocumentPosition(t) & 4), t: e.innerText.slice(0, 40) }; }); say('没有人在、没玩过：大厅有 3 个自己可以玩的游戏', b.g.length === 3 && b.solo && b.first, b);
   if (b.g.length) { await a.click('#dpTd [data-shg]'); await sleep(300); say('按下去看得到「开房间玩」', !!(await a.$('#gdGo'))); await a.click('.sh-x'); }
   // 更新条：登入页不挡，进了大厅才出来
-  const n = await pg(); await n.goto(base); await n.waitForSelector('#auE'); const news = () => n.evaluate(() => { window.__party.x('newsRemote = "99.0.0"'); window.__party.x('newsBar()'); const e = document.querySelector('#newsBar'); return e.getClientRects().length > 0; }); say('登入页：没有「有新版」那条', !(await news())); await n.click('#auBk'); await sleep(300); say('大厅：有「有新版」那条', await news());
+  const n = await pg(); await n.goto(base); await em(n); const news = () => n.evaluate(() => { window.__party.x('newsRemote = "99.0.0"'); window.__party.x('newsBar()'); const e = document.querySelector('#newsBar'); return e.getClientRects().length > 0; }); say('登入页：没有「有新版」那条', !(await news())); await n.click('#auBk'); await sleep(300); say('大厅：有「有新版」那条', await news());
   // 横的
   const l = await pg(667, 331); await l.goto(base); await mail(l, 'l@test.local'); await sleep(300); b = await box(l, '#auDo'); say('横的：名字、密码、「开始玩」一个画面放得下', b.b <= 331, b); await l.focus('#auP'); await kb(l, 150); await sleep(400); b = await box(l, '.au-hero'); say('横的开键盘：左边的画面没有缩成一条', b.h >= 300, b);
   // 挑战链接：先按返回看看大厅，再登入，挑战还在
