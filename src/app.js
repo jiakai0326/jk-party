@@ -319,7 +319,7 @@
   }
 
   function subscribe() {
-    const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
+    let subN = 0; const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
@@ -342,7 +342,7 @@
       .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
-        if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
+        if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
@@ -401,7 +401,7 @@
   const p2pPeers = () => [...online].filter(id => id !== me.id);
   const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(id => p2p.conns[id] && p2p.conns[id].open); };
   function p2pWire(c, pid) {
-    c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); }); } catch { c._bad = Infinity; }
+    c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); else c._bk = 0; }); } catch { c._bad = Infinity; }
       const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
     c.on('data', d => netIn(d));
     const gone = () => { if (p2p.conns[pid] === c) { delete p2p.conns[pid]; if (S) render(); } };
@@ -420,11 +420,25 @@
       if (!p2pKept(pid)) cut(pid, c, o);
     }
   }
+  // 断网半分钟再回来：旧的线会一直停在 disconnected，手机不会说它死了，也不会自己好（2026-12-26 量过，一分钟后还是这样）→ 声音和游戏都一直经服务器。
+  // 只看「断了多久」就重打也不行：他只是切去别的 App，回来线会自己通。所以要先看到「他回来了」（他又回报、又更新名单，或我自己的房间线接回来），再等 4 秒，线还是断的才重打
+  const p2pDown = c => !!(c && c.peerConnection && c.peerConnection.iceConnectionState === 'disconnected');
+  function p2pBack(pid) { // 看到他回来了：断着的线记下时间。他还切在别的 App（au 2）不算，等他真的回来才开始数
+    const hid = (MV.pres[pid] || {}).au === 2; let n = 0;
+    for (const c of [p2p.conns[pid], mic.out[pid]]) if (hid) { if (c) c._bk = 0; } else if (p2pDown(c) && !c._bk) { c._bk = Date.now(); n = 1; }
+    if (n) setTimeout(p2pDial, 4100);
+  }
+  const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
+  // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。1.5 秒后还有人没有直连就换一条新的（要比 4 秒的重打早，不然刚打出去的会跟旧的那条一起丢掉），接好会自己重打（只换介绍人那条，通着的声音和资料线不受影响）
+  function p2pMine() {
+    p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
+    p2p.mineT = setTimeout(() => { if (p2p.peer !== peer || !peer || peer.destroyed || peer.disconnected || !p2p.ok) return; if (p2pPeers().some(id => { const c = p2p.conns[id]; return !(c && c.open) || p2pDown(c); })) try { peer.disconnect(); } catch {} }, 1500);
+  }
   function p2pDial() { // 两个人里 id 比较小的那个负责打过去
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     p2pSweep();
     for (const pid of p2pPeers()) {
-      const c = p2p.conns[pid]; if ((c && c.open) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
+      const c = p2p.conns[pid]; if ((c && c.open && !p2pDead(c)) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
       if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1;
       p2p.dial[pid] = Date.now();
       const old = p2p.pend[pid]; if (old && !old.open) { try { old.close(); } catch {} } // 上一条没接通：挂掉再打
@@ -442,7 +456,7 @@
     let re = 0, rn = 0, rt = 0; // rn = 跟 PeerJS 服务器断线后试了几次
     const mk = () => { try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
-      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零
+      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; for (const c of Object.values(mic.out)) if (!c.open) c._t = 0; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零，还没有人接的那几通马上重打（多半跟旧的那条线一起丢了）
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       // 断线：第一次马上接，之后隔 1、2、4…最多 15 秒。以前没有等：没网络时 WebSocket 一开就断，变成一秒重连几十上百次（手机烫）
@@ -455,7 +469,7 @@
     } catch {} };
     mk();
   }
-  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
+  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); p2pMine(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
