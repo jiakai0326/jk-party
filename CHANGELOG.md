@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.0 — 2026-12-26 14:28
+- 再修 7 个 bug，成绩画面和自己玩更省电
+- Previous README: `docs/archive/README_2026-12-26_1428.md`
+
 ## v0.77.0 — 2026-12-26 13:34
 - 修好 14 个 bug：断网不会全部人卡住，成绩和运动不会不见
 - Previous README: `docs/archive/README_2026-12-26_1334.md`
