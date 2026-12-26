@@ -115,7 +115,7 @@
   async function chSend(d) { // 回 { data } = 送到了；{ net } = 还在手机；{ err } = 不能算
     if (((chAu().user() || {}).id || '') !== d.u) return { net: 1, d }; // chU 是上次看的，换人登入时会慢一步：现在登入的不是做的那个人就不送，等他自己登入
     const r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
-    if (r.data) { chDraft.del(d.id); return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
+    if (r.data) { chDraft.del(d.id); chTd.at = 0; return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, d };
     if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } } // 服务器一时出错（真的 Supabase 会回有号码的错）：做了的不可以就这样丢，留着再送；一天半还是不行才放弃
     chDraft.del(d.id); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
   }
@@ -125,7 +125,7 @@
     if (say && T.length) fx.toast(T.join('。'), 6000); if (chDraft.mine().length) chLater(); else $$('.ch-pend').forEach(e => e.remove()); return out;
   }
   const chFlushSay = () => chFlush(1);
-  let chLt = 0; const chLater = () => { clearTimeout(chLt); chLt = setTimeout(() => { if (!chU || !chDraft.mine().length) return; document.hidden || $('.ch-full') ? chLater() : chFlushSay(); }, window.__chPoll ? 1500 : 15000); }; // 有网络就自己送，不用他记得回来按
+  let chLt = 0; const chLater = () => { clearTimeout(chLt); chLt = setTimeout(() => { if (!chU || !chDraft.mine().length) return; document.hidden || $('.ch-full') ? chLater() : chFlushSay().then(chTdTell); }, window.__chPoll ? 1500 : 15000); }; // 有网络就自己送，不用他记得回来按
   const chPend = () => { const L = chDraft.mine(); return L.length ? `<section class="gl ch-card ch-pend"><b>${L.map(d => esc(d.tx ? d.tx.trim() : chVu(d.k, d.v))).join('、')}还没送出去</b><p class="ch-mu">在这台手机里，没有不见。有网络会自动送。半夜 12 点前要送到才算今天${CH_ON.sport ? '的挑战' : ''}。</p><button class="gl-btn sm" id="chSend">现在送</button></section>` : ''; };
   const chPendBind = () => chTap('chSend', b => chBusy(b, async () => { const r = await chFlushSay(); if (r.net) fx.toast('还是没有网络，等一下再试'); else if (r.held) fx.toast('另一页还在做这一次，做完会自己送', 4000); }));
 
@@ -318,7 +318,7 @@
     chIn = 'page'; chShow(`${chTop('试一试')}<p class="ch-mu">不用登入，什么都不会存。</p><button class="gl ch-it" id="chT1"><span class="tx"><b>试俯卧撑</b><small>看镜头数得准不准</small></span><em>开始</em></button><button class="gl ch-it" id="chT3"><span class="tx"><b>试深蹲</b><small>看镜头数得准不准</small></span><em>开始</em></button><button class="gl ch-it" id="chT4"><span class="tx"><b>试平板撑</b><small>看镜头算秒准不准</small></span><em>开始</em></button><button class="gl ch-it" id="chT2"><span class="tx"><b>试跑步</b><small>看距离准不准</small></span><em>开始</em></button>`, 'try');
     const o = { base: 0, begin: async () => '', keep() {}, end: async (v, s, t) => fx.toast(v ? `试完了：${t}` : '试完了', 5000) }; chTap('chBk', chLeave); chTap('chT1', () => chCam({ ...o, k: 'push', goal: 20 })); chTap('chT3', () => chCam({ ...o, k: 'squat', goal: 20 })); chTap('chT4', () => chCam({ ...o, k: 'plank', goal: 60 })); chTap('chT2', () => chRun({ ...o, goal: 1000 }));
   }
-  { const kick = () => { if (!document.hidden && chU && chDraft.mine().length) chFlushSay(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); }
+  { const kick = async () => { if (document.hidden) return; if (chU && chDraft.mine().length) await chFlushSay(); chTdTell(); /* 放着很久才回来：大厅那一格重新问，不要还是昨天的 */ }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); }
 
   // ═══ 给外壳（HOME）用的 ═══
   //   CHAL.mount(el)  把挑战页放进 el（el 拿掉或藏起来就自己停；再进来再叫一次）。没开放 = 「快来了」
@@ -326,8 +326,9 @@
   //   CHAL.note()     大厅最上面那一句：null 或 { t, s }（我开的挑战大家都同意了，等我按开始）
   //   CHAL.on(cb)     上面的数字变了会叫 cb；回传「不要再叫」的函数
   //   CHAL.open(code) 直接看那一个挑战
-  const chTd = { v: store.get('pg.chToday', null), r: null, at: 0, tm: 0, cb: new Set() };
+  const chTd = { v: store.get('pg.chToday', null), r: null, L: null, Lu: '', at: 0, tm: 0, mt: 0, cb: new Set() }; // L = 上次问到的全部挑战，Lu = 是谁的
   function chTdSet(L) {
+    chTd.L = L; chTd.Lu = chU ? chU.id : ''; clearTimeout(chTd.mt); if (L.length) chTd.mt = setTimeout(() => { chTd.at = 0; chTdTell(); }, chMid() * 1000 + 1500); // 开着大厅过半夜：换成今天的
     const q = L.find(chReady), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
     clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater(); // 我开的还在等人：停在大厅时半分钟问一次，齐了就跳出来
     const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null, f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
@@ -336,7 +337,7 @@
   }
   const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chTdRdy = c => (chU ? { u: chU.id, c: c.code, t: chReadyT(c), s: chReadyS(c) } : null);
   const chTdLater = () => { clearTimeout(chTd.tm); chTd.tm = setTimeout(() => { chTdLater(); const e = $('#shCh'); if (e && !document.hidden && e.parentElement.getClientRects().length) chTdGet(); }, window.__chPoll || 30000); }; // 不在大厅就不问；没有要等的，chTdSet 会停掉
-  const chTdOne = c => { if (chReady(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } }; // 在那一个挑战里看到的：大厅也跟着换
+  const chTdOne = c => { if (!c.watch && chTd.L && chU && chTd.Lu === chU.id) { const at = chTd.at; chTdSet(chTd.L.some(x => x.code === c.code) ? chTd.L.map(x => (x.code === c.code ? c : x)) : [c, ...chTd.L]); chTd.at = at; return; } if (chReady(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } }; // 在那一个挑战里看到的：大厅也跟着换
   const chTdTell = () => chTd.cb.forEach(f => { try { f(); } catch (e) { console.warn('CHAL.on', e); } });
   async function chTdGet() { chTd.at = Date.now(); const had = chAu().user(); if (!(await chSess())) return chTdSet([]); if (!had && chTd.v) chTdTell(); /* 刚读完存着的登入：先拿上次的给大厅画 */ if (chDraft.mine().length) await chFlushSay(); /* 没进挑战页也要送 */ const r = await chApi('ch_list'); if (r.data) chTdSet(r.data.list || []); }
   const chDoor = () => { chShow(`${chTop('挑战', '', 1)}<section class="ch-hero"><div class="tp"><div class="l"><span>每天一点点</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">${CH_ON.sport ? '登入一次，就可以记运动，也看得到大家今天做了什么。' : '登入一次，就看得到大家的挑战。'}</p><button class="gl-btn ye ch-w" id="chIn">登入</button></section>`); chTap('chIn', () => chNeed(CH_ON.sport ? spMount : chList)); };
