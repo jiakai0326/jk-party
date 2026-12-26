@@ -59,7 +59,7 @@ const scroll = (c, list) => c.ev(async list => { const e = [...document.querySel
 
 const doNav = async (w, PF) => { const U = users(), G = X || 'hook';
   { const c = await page(); clock(c); await c.slow(CPU); await cold(c, w, '第一次开', PF, () => c.p.goto(url()), () => window.__party && !!document.querySelector('#auE, #auEm, #auGg')); await c.ctx.close(); }
-  const c = await page({ st: state(U[0]) }); clock(c); await c.slow(CPU); await cold(c, w, '登入了第一次', PF, () => c.p.goto(url()), () => window.__party && !!document.querySelector('[data-nav=me]') && document.querySelector('[data-nav=me]').getClientRects().length > 0); await sleep(4000);
+  if (X === 'login') return; const c = await page({ st: state(U[0]) }); clock(c); await c.slow(CPU); await cold(c, w, '登入了第一次', PF, () => c.p.goto(url()), () => window.__party && !!document.querySelector('[data-nav=me]') && document.querySelector('[data-nav=me]').getClientRects().length > 0); await sleep(4000);
   await cold(c, w, '第二次开', PF, () => c.p.reload(), () => window.__party && !!document.querySelector('[data-nav=me]') && document.querySelector('[data-nav=me]').getClientRects().length > 0); const act = mk(c, w, PF);
   await sleep(1500); for (const n of [1, 2]) for (const k of ['games', 'chal', 'me', 'hall']) await act('按' + { games: '游戏', chal: '挑战', me: '我', hall: '大厅' }[k] + n, () => nav(c, k), 1300);
   await act('滑大厅', () => scroll(c), 300); await nav(c, 'games'); await sleep(1000); await act('滑游戏清单', () => scroll(c), 300); await nav(c, 'hall'); await sleep(600);

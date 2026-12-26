@@ -87,9 +87,10 @@
   };
   const AU_CAST = [['🏄', 62, 70, 252, 'wave'], ['🐼', 330, 70, 252, 'wave'], ['😎', 118, 80, 280, 'cheer'], ['🐸', 272, 80, 280, 'wave'], ['🏀', 195, 98, 304, 'cheer']]; // 谁、x、多高、脚在哪（跟背景同一个 390×330）
   function auPaint(cv) { // 人物只画一次，不会一直动：登入画面不可以让手机发热
-    const at = au.seq, box = cv.parentElement, W = box.clientWidth, H = box.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); if (!W || !H) return;
+    const at = au.seq, tk = (cv.auTk = (cv.auTk || 0) + 1), box = cv.parentElement, W = box.clientWidth, H = box.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); if (!W || !H) return;
     cv.width = Math.round(W * d); cv.height = Math.round(H * d); const g = cv.getContext('2d'), k = Math.max(W / 390, H / 330), ox = (W - 390 * k) / 2, oy = H - 330 * k; let i = 0;
-    const go = () => { if (at !== au.seq || !cv.isConnected || i >= AU_CAST.length) return; const [w, x, h, y, an] = AU_CAST[i++]; try { g.setTransform(d, 0, 0, d, 0, 0); chx2(g, chxKey[w] ? w : '🦊', ox + x * k, oy + y * k, h * k, { anim: CHX_AN[an] ? an : 'wave', t: 0.55, view: 'front' }); } catch (e) { console.warn('auth cast', e); } setTimeout(go, 0); }; go();
+    // 人物叫 Worker 画（chx2Soon），照次序一个一个放：以前在主线画，旧手机一个要停 0.15 到 0.25 秒，五个一共快 1 秒，刚好是他在写 email 的时候。auTk：转手机会重画，旧的那次不可以再画上去
+    const go = () => { if (at !== au.seq || tk !== cv.auTk || !cv.isConnected || i >= AU_CAST.length) return; const [w, x, h, y, an] = AU_CAST[i++], a = [g, chxKey[w] ? w : '🦊', ox + x * k, oy + y * k, h * k, { anim: CHX_AN[an] ? an : 'wave', t: 0.55, view: 'front' }]; try { g.setTransform(d, 0, 0, d, 0, 0); if (!chx2Soon(...a, () => { if (at !== au.seq || tk !== cv.auTk || !cv.isConnected) return; g.setTransform(d, 0, 0, d, 0, 0); chx2(...a); go(); })) return; } catch (e) { console.warn('auth cast', e); } setTimeout(go, 0); }; go();
   }
   let auRz = 0; const auFit = () => { clearTimeout(auRz); auRz = setTimeout(() => { const c = ui.page === 'auth' && app.querySelector('.au-hero canvas'); if (c && (Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > 0.02)) auPaint(c); }, 180); }; window.addEventListener('resize', auFit); if (window.visualViewport) visualViewport.addEventListener('resize', auFit); // 转手机 / 键盘开了收了（iPhone 的键盘只有 visualViewport 会讲）：比例变了才重画
   // ── 手机的返回：登入每走一步，历史记录多一格（history.state.au = 第几步），按返回就回上一步，第一步才离开 ──

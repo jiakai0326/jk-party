@@ -64,7 +64,7 @@
   }
   function sfDraw(G, el) {
     const q = bgkFit(sf.canvas); if (!q) return; const [ctx, W, H, dpr] = q, now = performance.now(), dt = Math.min(0.05, (now - (sf.dAt || now)) / 1000); sf.dAt = now; sf.vis = sf.vis || {};
-    if (el < 0) { const k = Math.floor(now / 90) % 10, id = G.pair[k & 1]; if (id) bgkImg(chxImg(id, 96, ['ok', 'hurt', 'angry', 'scared', 'ko'][k >> 1])); } // 血条的头像：倒数的时候先画好
+    if (el < 0) { const k = Math.floor(now / 90) % 10, id = G.pair[k & 1]; if (id) bgkFaceIm(id, ['ok', 'hurt', 'angry', 'scared', 'ko'][k >> 1]); } // 血条的头像：倒数的时候先画好
     const s0 = Math.min(Math.max(W / SF.W, H / 1100), H / 620), bs = G.pair.map(id => sf.body[id]).filter(Boolean), over = sf.ended || G.ph === 'between' || G.ph === 'over';
     const s = s0;
     const mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
