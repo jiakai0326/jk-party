@@ -382,7 +382,7 @@
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
   function bcast(payload) {
-    if (!chan || !payload || (netSolo && (POS_T.has(payload.t) || payload.t === 'gom'))) return;
+    if (!chan || !payload || (netSolo && online.size === 1 && (POS_T.has(payload.t) || payload.t === 'gom'))) return;
     const k = payload.t && (POS_T.has(payload.t) || (payload.t === 'bm' && 'x' in payload)) ? payload.t + ':' + (payload.id || '') : null;
     const i = k ? outQ.findIndex(q => q.k === k) : -1;
     if (i >= 0) outQ[i].p = payload; else outQ.push({ k, p: payload });
