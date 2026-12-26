@@ -508,7 +508,7 @@
     if (!chan || document.hidden || !S || S.phase !== 'play') return; if (ckG !== S.gid) { ckG = S.gid; ckG0 = now; } const load = now - ckG0 < 3000; // 刚开局大家的手机在载地图，会卡一两秒
     for (const id of p2pPeers()) {
       const c = p2p.conns[id]; if (!c || !c.open || !c._pp) continue;
-      if (late || load || awHid[id] || (MV.pres[id] || {}).au === 2 || p2pDown(c)) { if (!late) c._sd = 0; c._pi = c._sq = 0; c._rx = now; on = 1; continue; }
+      if (late || load || awHid[id] || (MV.pres[id] || {}).au === 2 || p2pDown(c)) { if (!late) c._sd = c._rn = 0; c._pi = c._sq = 0; c._rx = now; if (tx || late) on = 1; continue; }
       if (c._sq || c._sd) { on = 1; if (now - c._pa > 700) p2pAsk(c); if (!c._sd && c._nn < 3 && now - c._nt > 1100) bad.push(id); } // 直连通了没有：一直问到有答。讲了没有人回（他刚好断网）：再讲两次
       else if (c._pi) { on = 1; if (now - c._pi > Math.max(P2P_W, (c._rt || 0) * 2 + 300)) { c._sq = now; c._nn = 0; bad.push(id); } }
       else if (tx || c._rn >= 5) { on = 1; if (now - c._rx > P2P_Q) p2pAsk(c); }
@@ -549,7 +549,7 @@
     if (!isO(pkt)) return;
     if (typeof pkt.f === 'string' && pkt.q) { const s = netSeen[pkt.f] || (netSeen[pkt.f] = []); if (s.includes(pkt.q)) return; s.push(pkt.q); if (s.length > 1500) s.splice(0, 500); } // 记久一点：断着的线自己接回来，会把十几秒前的再送一次
     if (srv && pkt.f !== me.id) for (const L of [pkt.z, pkt.y]) if (Array.isArray(L) && L.includes(me.id)) p2pTold(pkt.f, L === pkt.y);
-    if (Array.isArray(pkt.u)) { let t = 0; if (pkt.k === netKey()) for (const x of pkt.u) if (Array.isArray(x) && Array.isArray(x[1])) { t = Math.max(t, +x[0] || 0); netIn({ f: pkt.f, q: x[0], b: x[1] }); } if (t && typeof pkt.f === 'string') netTop[pkt.f] = t; return; }
+    if (Array.isArray(pkt.u)) { let t = 0; const same = pkt.k === netKey(); /* 换了一局、一回合：迟到的打中不要，位置照收 */ for (const x of pkt.u) if (Array.isArray(x) && Array.isArray(x[1]) && (same || x[1].every(m => isO(m) && posKey(m)))) { t = Math.max(t, +x[0] || 0); netIn({ f: pkt.f, q: x[0], b: x[1] }); } if (t && typeof pkt.f === 'string') netTop[pkt.f] = t; return; }
     if (Array.isArray(pkt.r)) { if (srv && pkt.f !== me.id) { p2p.hey[pkt.f] = Date.now(); p2pBack(pkt.f); } if (pkt.r.length && pkt.k === netKey()) for (const x of pkt.r) if (Array.isArray(x) && Array.isArray(x[1])) netIn({ f: pkt.f, q: x[0], b: x[1] }); return; }
     if (pkt.s) { if (pkt.s.c !== code) return; if (pkt.s.pv) { if (pkt.s.v === ver + 1) provShow(pkt.s.st); } else if (pkt.s.v > ver) applyState(pkt.s.st, pkt.s.v); return; } // 新状态：比等数据库通知快
     if (pkt.e) { fx.emoji(pkt.e.e, pname(pkt.e.id), pcolor(pkt.e.id)); return; }
