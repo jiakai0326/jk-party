@@ -2,6 +2,8 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 module.exports = function start({ lat = 0, html, live }) { // live：照上线的开关跑。平常的测试先关掉登入和挑战（登入的画面由 t_auth、t_try、t_on 测），不然每个测试都会先看到登入页
   const page = () => { const t = fs.readFileSync(html, 'utf8'); return live ? t : t.replace(/<script/, '<script>window.__authOn = window.__authOn || { on: false }; window.__chalOn = window.__chalOn || { chal: false };</script><script'); };
+  // 照真的 Supabase 免费版：送一条 = 1 + 每个收到的人 1，过去一分钟平均一秒超过 100 条 → 房间的线全部关掉，降下来才接得回来。平常不开（LIM.on）
+  const LIM = { on: 0, max: 100, b: [], kicks: [] }, full = topic => { const now = Date.now(), n = 1 + [...subs].filter(s => s.topic === topic).length - 1; LIM.b.push([now, n]); while (LIM.b.length && LIM.b[0][0] < now - 60000) LIM.b.shift(); const len = Math.min(60, Math.max(1, (now - LIM.on) / 1000)), avg = LIM.b.reduce((a, x) => a + x[1], 0) / len; LIM.avg = Math.round(avg); if (len < 10 || avg <= LIM.max) return false; LIM.b.pop(); if (now - (LIM.kicks[LIM.kicks.length - 1] || 0) > 2500) { LIM.kicks.push(now); for (const s of [...subs]) if (s.topic === topic) s.res.end(); } return true; };
   const db = { ndg_rooms: [], ndg_players: [], party_config: [], party_feedback: [], users: {} }, subs = new Set(), tracks = [], bcs = [];
   const chal = require('./fake_chal')(); // 🤝 挑战
   const pk = { ndg_rooms: ['code'], ndg_players: ['code', 'pid'], party_config: ['k'] };
@@ -37,8 +39,8 @@ module.exports = function start({ lat = 0, html, live }) { // live：照上线�
     if (u.pathname === '/rt') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); const s = { res, topic: u.searchParams.get('topic'), key: u.searchParams.get('key'), tracked: false, id: u.searchParams.get('id') }; subs.add(s); res.write('data: {"t":"ok"}\n\n'); if (s.topic.startsWith('online')) res.write('data: ' + JSON.stringify(presMsg(s.topic)) + '\n\n'); /* 真的 Supabase 一连上就给名单（还没写名字的人也看得到别人） */ req.on('close', () => { subs.delete(s); pres(s.topic); }); return; }
     let body = ''; req.on('data', d => (body += d)); req.on('end', () => {
       const b = body ? JSON.parse(body) : {}, json = o => setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); }, lat);
-      if (u.pathname === '/track') { const s = [...subs].find(x => x.id === b.id); if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
-      if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); if (b.event === 'call') bcs.push({ topic: b.topic, key: s && s.key, at: Date.now(), payload: b.payload }); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
+      if (u.pathname === '/track') { const s = [...subs].filter(x => x.id === b.id).pop(); /* 断网 30 秒后重连：旧的那条还没收掉，要登记在新的那条上，不然旧的一收，名单就永远没有他 */ if (s) { s.tracked = true; s.meta = b.meta || {}; tracks.push({ topic: s.topic, key: s.key, at: Date.now(), meta: s.meta }); pres(s.topic); } return json({}); }
+      if (u.pathname === '/bc') { const s = [...subs].find(x => x.id === b.id); if (LIM.on && full(b.topic)) return json({ error: { message: '429' } }); if (b.event === 'call') bcs.push({ topic: b.topic, key: s && s.key, at: Date.now(), payload: b.payload }); emit(b.topic, { t: 'bc', event: b.event, payload: b.payload }, s); return json({}); }
       if (u.pathname === '/auth' && !/chauth$/.test(b.k || '')) return json(au.auth(b.fn, b.a || {}, b.token, b.rt)); // AUTH 开着：一个登入，挑战也用它
       if (u.pathname === '/rpc' && /^(ch|sp)_/.test(b.fn) && /^au-/.test(b.token || '')) { // 共用名字表（docs/social_all.sql）
         const id = b.token.slice(3), D = chal.db; if (!au.users.some(x => x.id === id) || au.dead.has(id)) return json({ data: null, error: { message: '要先登入' } }); D.uniq = true; for (const x of au.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, p] of Object.entries(au.people)) { D.people.set(k, p.name); D.face.set(k, { ch: p.ch, cv: p.cv }); D.pid.set(k, p.pid); } for (const [k, q] of Object.entries(au.pids)) D.pids.set(k, q.uid);
@@ -60,6 +62,6 @@ module.exports = function start({ lat = 0, html, live }) { // live：照上线�
       json({ error: { message: 'bad' } });
     });
   });
-  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), db, chal, tracks, bcs, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
+  return new Promise(r => srv.listen(0, () => r({ port: srv.address().port, close: () => srv.close(), LIM, db, chal, tracks, bcs, subs, ghost: (topic, key, meta) => { const s = { res: { write() {}, end() {} }, topic, key, tracked: true, id: 'g' + Math.random(), meta }; subs.add(s); pres(topic); return () => { subs.delete(s); pres(topic); }; }, // ghost：一个假的人 / 坏资料 / 断线后还没消失的旧的自己
     drop: key => { for (const s of [...subs]) if (s.key === key) s.res.end(); } })));
 };
