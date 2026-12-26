@@ -20,7 +20,7 @@ const CASES = {
   impout: { game: 'imp', sig: 'ph,round', setup: st => { st.g.ph = 'eject'; st.g.eject = { skip: true }; st.g.ejAt = Date.now() + 3000; } },
 };
 (async () => {
-  await boot({ lat: 60 });
+  const srv = await boot({ lat: 60 });
   for (const [k, C] of Object.entries(CASES)) {
     if (only.length && !only.includes(k)) continue;
     const h = await client('Jia'), code = (await h.st()).code, g = await client('小红', { room: code }); await until(async () => (await h.st()).players.length === 2, 8000);
@@ -28,14 +28,14 @@ const CASES = {
     if (C.all) for (const c of all) await c.ev(C.all);
     await h.ev(([game, ids, f]) => window.__party.save(st => { st.players = st.players.filter(p => !p.bot); st.game = game; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[game].start(st, ids) || st.g; eval('(' + f + ')')(st); }), [C.game || k, ids, C.setup.toString()]);
     await sleep(k === 'hookdie' ? 6000 : 4000);
-    const who = C.guest ? g : h, watch = C.guest ? h : g; let block = true, hit = 0;
+    const who = C.guest ? g : h, real = () => srv.db.ndg_rooms.find(r => r.code === code).state; /* 看服务器那一份：手机自己会先画还没存到的 */ let block = true, hit = 0;
     for (const c of all) await c.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); }); // 假的数据库走 /db。大家同一个 Wi-Fi，断就一起断：只断房主的话，有些游戏别人会代交，看不出来
-    const sig = s => C.sig.split(',').map(f => s.g[f]).join('/') + (C.hit ? '/' + Object.keys(s.g.dead || {}).length : ''), s0 = sig(await watch.st());
+    const sig = s => C.sig.split(',').map(f => s.g[f]).join('/') + (C.hit ? '/' + Object.keys(s.g.dead || {}).length : ''), s0 = sig(real());
     if (C.hit) await who.ev(C.hit);
-    await until(async () => hit > 0, 15000); await sleep(9000); const mid = sig(await watch.st()); block = false;
+    await until(async () => hit > 0, 15000); await sleep(9000); const mid = sig(real()); block = false;
     say(k + ': setup, the save at the end really failed', hit > 0 && mid === s0, `${hit} blocked, ${s0} -> ${mid}`);
-    const ok = await until(async () => { const s = sig(await watch.st()); return s !== mid && s; }, 15000);
-    say(k + ': the network is back, the game goes on for everyone', !!ok, `${mid} -> ${ok || sig(await watch.st())}`);
+    const ok = await until(async () => { const s = sig(real()); return s !== mid && s; }, 15000); await sleep(1200); const see = []; for (const c of all) see.push(sig(await c.st()));
+    say(k + ': the network is back, the game goes on for everyone', !!ok && see.every(s => s !== mid), `${mid} -> ${ok || sig(real())}, phones ${see}`);
     for (const c of all) await c.page.context().close();
   }
   const errs = await done(); say('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
