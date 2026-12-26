@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4027419' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4028773' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3524,21 +3524,33 @@ outTimer = null; if (!chan || !outQ.length) { outQ = []; return; }
 const b = outQ.map(q => q.p); outQ = []; outAt = Date.now();
 netOut({ b });
 }
-const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, room: '', ok: false }, netSeen = Object.create(null);
+const p2p = { peer: null, conns: {}, dial: {}, pend: {}, tries: {}, inPend: {}, gone: {}, room: '', ok: false }, netSeen = Object.create(null);
 const p2pWait = n => Math.min(120000, 9000 * Math.pow(2, n || 0));
 let netSeq = Math.floor(Math.random() * 1e9);
 const p2pId = pid => 'jkp4-' + String(code).replace(/[^a-zA-Z0-9]/g, '') + '-' + [...String(pid)].map(c => (/[a-zA-Z0-9]/.test(c) ? c : 'x' + c.charCodeAt(0).toString(36))).join('');
 const p2pPeers = () => [...online].filter(id => id !== me.id);
 const p2pAll = () => { const hs = p2pPeers(); return hs.length > 0 && hs.every(id => p2p.conns[id] && p2p.conns[id].open); };
 function p2pWire(c, pid) {
-c.on('open', () => { const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
+c.on('open', () => { try { const pc = c.peerConnection; pc.addEventListener('iceconnectionstatechange', () => { if (!/^(connected|completed)$/.test(pc.iceConnectionState)) c._bad = Date.now(); }); } catch { c._bad = Infinity; }
+const old = p2p.conns[pid]; p2p.conns[pid] = c; p2p.tries[pid] = 0; if (p2p.pend[pid] === c) delete p2p.pend[pid]; if (p2p.inPend[pid] === c) delete p2p.inPend[pid]; if (old && old !== c) { try { old.close(); } catch {} } if (S) render(); });
 c.on('data', d => netIn(d));
 const gone = () => { if (p2p.conns[pid] === c) { delete p2p.conns[pid]; if (S) render(); } };
 c.on('close', gone); c.on('error', gone);
 }
+const p2pPg = Math.random().toString(36).slice(2, 10), p2pKept = pid => !!(p2p.gone[pid] && p2p.gone[pid].keep);
+function p2pSweep() {
+const cut = (pid, c, o) => { if (c && p2p.conns[pid] === c) { delete p2p.conns[pid]; try { c.close(); } catch {} } if (o && mic.out[pid] === o) { delete mic.out[pid]; delete mic.st[pid]; try { o.close(); } catch {} } };
+for (const pid of new Set([...Object.keys(p2p.conns), ...Object.keys(mic.out), ...Object.keys(p2p.gone)])) {
+const c = p2p.conns[pid], o = mic.out[pid], g = p2p.gone[pid], pg = (MV.pres[pid] || {}).pg;
+if (online.has(pid)) { if (c && pg) c._pg = pg; if (g) { delete p2p.gone[pid]; if (g.keep && pg !== g.pg) cut(pid, g.c, g.o); } continue; }
+const good = !!(c && c.open && c._pg && !(Date.now() - (c._bad || 0) < 40000) && (!o || mic.st[pid] === 'ok'));
+if (!g) p2p.gone[pid] = { at: Date.now(), c, o, pg: c && c._pg, keep: good }; else if (g.keep && (!good || Date.now() - g.at > 12000)) g.keep = false;
+if (!p2pKept(pid)) cut(pid, c, o);
+}
+}
 function p2pDial() {
 if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
-for (const pid of Object.keys(p2p.conns)) if (!online.has(pid)) { try { p2p.conns[pid].close(); } catch {} delete p2p.conns[pid]; }
+p2pSweep();
 for (const pid of p2pPeers()) {
 const c = p2p.conns[pid]; if ((c && c.open) || me.id > pid || Date.now() - (p2p.dial[pid] || 0) < p2pWait(p2p.tries[pid])) continue;
 if (p2p.dial[pid]) p2p.tries[pid] = (p2p.tries[pid] || 0) + 1;
@@ -3570,7 +3582,7 @@ if (e && e.type === 'unavailable-id' && p2p.peer === peer && re < 5) setTimeout(
 mk();
 }
 window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
-function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.room = ''; p2p.ok = false; }
+function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.room = ''; p2p.ok = false; }
 function netOut(body) {
 if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
 for (const id of hs) { const c = p2p.conns[id]; if (c && c.open) { try { c.send(pkt); } catch { miss = true; } } else miss = true; }
@@ -27746,7 +27758,7 @@ return f ? sdp.replace(f[0], line) : sdp.replace(m[0], m[0] + '\r\n' + line);
 }
 function micSync() {
 if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
-for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
+for (const pid of Object.keys(mic.out)) if (!online.has(pid) && !p2pKept(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
 const outs = Object.keys(mic.out);
 for (const pid of p2pPeers()) {
 const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
@@ -27982,7 +27994,7 @@ try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 
 }, true);
 ['touchend', 'click', 'keydown', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => micPlayAll(), true));
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#micChip')) micSheet(); });
-function micMeta0() { return { at: Date.now(), v: 2, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
+function micMeta0() { return { at: Date.now(), v: 2, pg: p2pPg, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
 const micMetaKey = m => m.mic + '|' + m.au + '|' + m.mu.join();
 function micAu() {
 if (document.hidden) return 2;
@@ -28003,7 +28015,7 @@ function micPres(ps) {
 const now = {};
 for (const k in ps || {}) {
 const a = ps[k], m = (Array.isArray(a) && a[a.length - 1]) || {};
-now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0 };
+now[k] = { mic: m.mic ? 1 : 0, au: m.au, mu: Array.isArray(m.mu) ? m.mu : [], v: +m.v || 0, pg: m.pg };
 if (!m.mic) delete MV.force[k];
 if (k !== me.id) { if (m.mic) micNotice(k); else if (m.v) delete MV.said[k]; }
 }
@@ -28034,7 +28046,7 @@ function micTick() {
 const now = Date.now(), hid = document.hidden; MV.n++; window.__micTicks = (window.__micTicks || 0) + 1;
 if (mic.on && MV.an) {
 const lv = micAnLevel(MV.an); if (!MV.seen0) micDeadCheck(); if (lv > 0.012) MV.talk[me.id] = now;
-const q = Math.round(Math.min(1, lv * 5) * 10) / 10;
+const r = Math.min(1, lv * 5), q = now - (MV.talk[me.id] || 0) >= 3000 ? 0 : MV.lvq && Math.abs(r - MV.lvq) < 0.08 ? MV.lvq : Math.max(0.1, Math.round(r * 10) / 10);
 if (q !== MV.lvq && !hid) { MV.lvq = q; const b = document.getElementById('micBtn'); if (b) b.style.setProperty('--lv', q); }
 }
 if (now - MV.lvAt >= 300) { MV.lvAt = now; for (const pid in mic.inc) if (micInLevel(pid) > 0.015) MV.talk[pid] = now; }
@@ -29389,6 +29401,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.81.0', d: '2026-12-26', t: ['🎤 网络抖一下，朋友的声音不会再断 3 秒多', '🔋 开着麦没人讲话时，画面少重画很多，省一点电'] },
 { v: '0.80.0', d: '2026-12-26', t: ['👋 刚开好挑战：「发 WhatsApp 叫朋友」放最上面，不用找', '⌨️ 改名字、横着登入：键盘出来，按钮不会再被挡住', '💰 谁给谁钱：名字整个看得到，不会切掉', '🏃 跑步写「不用 GPS，自己填」，横着看也不会挡字', '📱 横着的大厅，游戏名字看得完'] },
 { v: '0.79.0', d: '2026-12-26', t: ['🪝 勾勾乐有人网络停一两秒再回来：很快站回对的地方，不会明明走开了还被打中', '👀 刚重开网页，不会整局看不到某一个人'] },
 { v: '0.78.0', d: '2026-12-26', t: ['🌙 做运动刚好半夜断网：半夜后做的不会整份不见', '📱 跑步跑到一半点开朋友的链接，不会只算前半段', '📅 手机日期不准，自己填运动一样存得到', '👑 大厅只剩断线的人，新来的会自动当房主', '🔋 勾勾乐打完放着、自己跟电脑玩，更省电'] },
@@ -29436,7 +29449,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.80.0';
+const APP_V = '0.81.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);

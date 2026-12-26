@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.81.0 — 2026-12-26 17:52
+- 开麦：房间的线断一下，声音不再跟着断；杂音不再让画面一直重画
+- Previous README: `docs/archive/README_2026-12-26_1752.md`
+
 ## v0.80.0 — 2026-12-26 16:12
 - 新朋友走一遍：修好 10 处按不到、被挡住、被切掉的地方
 - Previous README: `docs/archive/README_2026-12-26_1612.md`
