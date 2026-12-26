@@ -12,7 +12,9 @@ let srv, port, peerJs, bin; const errs = (exports.errs = []), all = [];
 exports.root = file => { if (process.platform !== 'linux') { console.log('SKIP 只在 Linux（GitHub）跑'); console.log('ERRORS []'); process.exit(0); } if (process.getuid() === 0) return true;
   let out = ''; const k = spawn('sudo', ['-E', 'env', 'PATH=' + process.env.PATH, 'HOME=' + process.env.HOME, process.execPath, file, ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'inherit'] });
   k.stdout.on('data', d => { out += d; process.stdout.write(d); });
-  k.on('exit', c => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=MIC3 ' + process.argv.slice(2).join(' ') + '::' + out.replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} process.exit(c == null ? 1 : c); }); return false; };
+  const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=MIC3 ' + process.argv.slice(2).join(' ') + '::' + out.replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
+  const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('sudo pkill -f headless_shell; sudo pkill -f t_mic3.js'); process.exit(1); }, 520000);
+  k.on('exit', c => { clearTimeout(late); note(); process.exit(c == null ? 1 : c); }); return false; };
 
 function PROBE({ hz, list }) { // 每一页先跑：假的麦 + 量声音的耳朵
   window.__jkTest = 1; const H = (window.__h = { hz, on: true, log: [], amp: 0.12, noise: 0, taps: new Set(), sent: {}, sentB: 0, sentAt: {}, paints: 0, lvSets: 0 });

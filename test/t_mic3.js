@@ -1,7 +1,7 @@
 // 🎤 三到六个人一起开麦：开麦到每一个人真的听到要几秒、哪一对听不到、断网 / 锁屏 / 进出 / 换房主之后回来要几秒（2026-12-26）。量法看 lib_mic3.js 最上面。
 // 用法：node test/t_mic3.js <same|step|away|block|cpu|noise>。只在 GitHub 跑。
 const L = require('./lib_mic3'); if (!L.root(__filename)) return;
-const { sleep, until, room, micAll, pull, pairs, sum, span, end } = L, A = process.argv[2] || 'same', arg = process.argv.slice(3);
+const { sleep, until, room, micAll, pull, pairs, sum, span, end } = L, [A, ...arg] = (process.argv[2] || 'same').split(':');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; }, J = JSON.stringify, now = () => Date.now();
 const limit = (P, s) => P.every(x => x.s != null && x.s <= s), secs = L_ => L_.toFixed(1);
 const info = c => c.ev(() => { const x = window.__party.x, m = x('mic'), MV = x('MV'), I = window.__ids; const by = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [I[k] || k.slice(0, 4), v])); return { st: by(m.st), tries: by(m.tries), hr: by(Object.fromEntries(Object.entries(MV.hr).map(([k, v]) => [k, v.c]))), out: Object.keys(m.out).length, inc: Object.keys(m.inc).length, rel: !!x('MR.proc'), chip: (document.getElementById('micChip') || {}).textContent }; });
@@ -39,7 +39,7 @@ const T = {
     await go('一对直连不通', 4, i => { if (i === 1) X(1, '-d 10.77.0.12'); if (i === 2) X(2, '-d 10.77.0.11'); }); await go('一对直连不通', 6, i => { if (i === 1) X(1, '-d 10.77.0.12'); if (i === 2) X(2, '-d 10.77.0.11'); });
     for (const n of [3, 6]) await go('全部直连不通', n, i => X(i, '-p udp -d 10.77.0.0/24')); await go('PeerJS 也连不到', 6, () => {}, { noPeer: 1 }); },
   async cpu() { // 每台手机用多少 CPU、收发几包
-    for (const n of [2, 3, 4, 6]) { const cs = await room(n), row = async (nm, s = 10) => { await Promise.all(cs.map(c => c.ev(() => { window.__h.on = false; }))); const a = L.use(cs); await sleep(s * 1000); console.log(`cpu ${n} 人 ${nm}`, J(L.useDiff(a, L.use(cs)))); await Promise.all(cs.map(c => c.ev(() => { window.__h.on = true; }))); }; await sleep(25000);
+    for (const n of [2, 3, 4, 6]) { const cs = await room(n), row = async (nm, s = 10) => { await Promise.all(cs.map(c => c.ev(() => { window.__h.on = false; }))); const a = L.use(cs); await sleep(s * 1000); console.log(`cpu ${n} 人 ${nm}`, J(L.useDiff(a, L.use(cs)))); await Promise.all(cs.map(c => c.ev(() => { window.__h.on = true; }))); }; await sleep(15000);
       await row('没有人开麦'); await micAll(cs); await sleep(12000); const amp = async f => { for (const c of cs) await c.ev(a => window.__h.set(a, 0), f(c)); await sleep(2500); };
       await row('全部在讲'); await amp(c => c.i ? 0 : 0.12); await row('一个在讲'); await amp(() => 0); await row('开着，没人讲'); await dump(cs.slice(0, 1), '状态'); await end(cs); } },
   async noise() { // 有杂音没人讲话：音量条一秒改几次、画面重画几次
