@@ -23,7 +23,7 @@
 - 只给小屏的 css 都写在 `max-width:374px` 或 `(orientation:landscape) and (max-height:300px)` 里面，375 以上不会变。大厅的人在这里用 `--h:…!important` 盖掉 `shStage` 写在 style 的位置，改 `SH_AT` 要一起看。
 - 后面那排的人有 `.B`（`shStage` 加的）：小屏名字放头上，不会被前面的人盖住。
 - 横放（矮过 400）时汉堡、密码锁、调色、凑数、快递、跟着闪、手忙脚乱分左右两边（`extra3.css` 最后一段），键的高度是画面减 92px。上面或下面的条改高了，这个 92 要一起改，再跑 `t_ios:t_small:keys`。
-- **横放，刘海在左右（iPhone 47，灵动岛 59）**：字和按钮要退进去，底图和颜色照样铺到边。房间和换游戏用 `--nl` / `--nr`（`room.css` 横放那段）；铺满画面的游戏，上面那排在 `hud.css`，下面那排在 `app.css` / `extra3.css` 最后。**画在 canvas 上、靠边的字**要自己加 `nzAt(0)`（左）或减 `nzAt(1)`（右），直放和没有刘海都是 0。新的游戏加了靠边的字，跑 `t_ios:t_small:notch-games-390x844-1of6` 到 `6of6`（只看几个：最后写 `memory+cross`）。
+- **横放，刘海在左右（iPhone 47，灵动岛 59）**：字和按钮要退进去，底图和颜色照样铺到边。房间和换游戏用 `--nl` / `--nr`（`room.css` 横放那段）；铺满画面的游戏，上面那排在 `hud.css`，下面那排在 `app.css` / `extra3.css` 最后。**画在 canvas 上、靠边的字**要自己加 `nzAt(0)`（左）或减 `nzAt(1)`（右），直放和没有刘海都是 0。新的游戏加了靠边的字，跑 `t_ios:t_small:notch-games-390x844-1of8` 到 `8of8`（只看几个：最后写 `memory+cross`）。
 - `t_small.js` 其他的写法（`shell-375x667` 那种）只印 `LOOK` 和拍图，绿不等于没有问题，要自己看。
 
 ### 🔈 勾勾乐的声音 `src/hook_snd.js`（2026-12-25）
