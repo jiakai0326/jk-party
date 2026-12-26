@@ -682,7 +682,7 @@
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
     takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
-    requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && Date.now() - st.hostReq.at < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
+    requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
     answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
     async superHost() { // 超级密码：马上拿房主（密码只在 Supabase 里面对，网页里没有）
       if (!(await adminPw())) return;
@@ -706,9 +706,12 @@
 
   const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
   setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && (p.ch !== me.ch || (p.cw == null ? null : p.cw) !== me.cv)) lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
+  // 有人问了多久：r.at 是他手机的时间，别人的手机快一分钟就会以为早就过了（房主看不到，直接被换掉）。所以别人从自己看到的那一刻开始算；刚进房间就在的那个才看 r.at
+  let hrQ = { c: '', k: '', t: 0 };
+  function hrAge(r) { const k = r ? r.id + r.at : ''; if (hrQ.c !== code || hrQ.k !== k) hrQ = { c: code, k, t: r && (r.id === me.id || hrQ.c !== code) ? r.at : Date.now() }; return r ? Date.now() - hrQ.t : 0; }
   setInterval(() => { // 抢房主倒数
-    if (!S || !S.hostReq) return;
-    const r = S.hostReq, left = Math.max(0, Math.ceil((10000 - (Date.now() - r.at)) / 1000));
+    if (!S) return; const r = S.hostReq, age = hrAge(r); if (!r) return;
+    const left = Math.max(0, Math.ceil((10000 - age) / 1000));
     $$('.hrLeft').forEach(e => (e.textContent = left));
     if (r.id === me.id && Date.now() - r.at >= 10000) save(st => { const q = st.hostReq; if (!q || q.id !== me.id || Date.now() - q.at < 10000) return false; st.hostId = me.id; st.hostReq = null; });
     if (!S.players.some(p => p.id === r.id) && role === 'host') save(st => { st.hostReq = null; });
@@ -9013,8 +9016,8 @@
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   function hostReqHTML() { // 抢房主的提示
     const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
-    const r = S && S.hostReq; if (!r || Date.now() - r.at > 15000) return '';
-    const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - (Date.now() - r.at)) / 1000))}</b>`;
+    const r = S && S.hostReq, age = r ? hrAge(r) : 0; if (!r || age > 15000) return '';
+    const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - age) / 1000))}</b>`;
     if (role === 'host') return `<div class="hreq host"><div>👑 <b>${esc(pname(r.id))}</b> 想当房主</div><small>${left} 秒内不回就自动给他</small><div class="hrb"><button class="btn gold" id="hrYes">给他</button><button class="btn" id="hrNo">不给</button></div></div>`;
     if (r.id === me.id) return `<div class="hreq"><div>👑 等房主回答…</div><small>${left} 秒后没回就是你</small></div>`;
     return '';
