@@ -131,11 +131,33 @@
 
   // 记成绩（有户口才记；同一局只记一次）
   const recorded = new Set();
+  // 📮 成绩要送到为止：打完那一刻断网 / 锁屏 / 切去 WhatsApp，先记在手机（pg.outbox），有网再送。服务器按 key 只算一次，多送也没事（没有按 key 只算一次的不可以放进来）。
+  // 一条 = { k, fn, a, at, n }。最多 40 条、留 3 天、服务器连续不收 8 次就不要了。
+  const OBX = { busy: false, ok: {} };
+  const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && Date.now() - x.at < 2592e5) : []; };
+  const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
+  function boxSend(k, fn, a, done) { // done() = 服务器收到了
+    if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
+    OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0 }]); boxFlush();
+  }
+  async function boxFlush() {
+    if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
+    try {
+      for (let x; (x = boxGet().find(q => !bad.has(q.k))); ) {
+        const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break; // 没网：全部留着，等下一次
+        if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; } // 服务器一时出错：下一轮再试
+        boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
+      }
+    } catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
+  }
+  { const kick = () => { if (!document.hidden && boxGet().length) boxFlush(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); setInterval(kick, 15000); setTimeout(kick, 4000); }
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
+  const srSaw = { c: null, k: '' }; // 进房间时已经在那里的那一局：太久以前的不算。在我面前打完的一定算，不看手机时间（有人的手机时间快了二十分钟，成绩就一直不见）
   function statRec(V) {
-    dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
+    dpSee(V); const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
+    if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
+    boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
   }
   // 📊 每个人的数据表
   async function statsPage() {
