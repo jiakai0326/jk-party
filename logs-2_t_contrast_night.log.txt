@@ -1,0 +1,40 @@
+ok   自动 = 晚上 7 点到早上 7 点是晚上；选了白天 / 晚上就不看时间 
+ok   房间里：晚上 
+ok   房间  
+ok   菜单  
+ok   叫朋友  
+ok   杯赛  
+ok   超级管理  
+ok   打勾和打分  
+ok   换游戏  
+ok   设定 hook  
+ok   设定 ndg  
+ok   设定 kart  
+ok   设定 hide  
+ok   设定 pool8  
+ok   设定 wyr  
+ok   设定 avalon  
+ok   每个人的数据表  
+ok   排行榜和战绩  
+ok   麦克风  
+ok   小提示  
+ok   换角色  
+ok   更新卡  
+ok   大厅的东西不会盖住弹出来的卡 
+ok   更新全部  
+ok   有新版的横条  
+ok   页 hall  
+ok   页 games  
+ok   页 new  
+ok   页 chal  
+ok   页 me  
+ok   没有声音的卡  
+ok   朋友的链接  
+ok   「我」页按另一个，马上换 
+ok   按回来，三个键够大、亮的是选的那个 
+ok   关掉再开还记得，而且画面出来以前就换好 
+ok   挑战页  
+ok   登入页  
+31 个画面
+ALL OK
+ERRORS []

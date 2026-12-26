@@ -1,0 +1,66 @@
+ok   switch off: nothing about squat or plank on the page 
+ok   switch off: only push-ups and running 俯卧撑,跑步
+ok   switch off: not in the form either 
+ok   fits: form, switch off 
+ok   fits: form 320 wide, as it is today 
+ok   switch on too early: refused with words, still on the form 
+ok   the empty page names all four 
+ok   four kinds to choose 俯卧撑,深蹲,平板撑,跑步
+ok   fits: form 375x667 
+ok   all four seen without scrolling, 375x667 
+ok   fits: form 667x375 
+ok   all four in one row, 667x375 
+ok   fits: form 320 wide 
+ok   fits: form night 
+ok   squat: has its own amounts 
+ok   fits: agree 
+ok   squat terms are clear before joining 
+ok   today card says squats 
+ok   fits: squat today 
+ok   fits: squat how 
+ok   squat how: the button is seen without scrolling 
+ok   squat how-to: where the phone goes, how low 
+ok   squat: ready after standing still 
+ok   half squats: says "lower", counts 0 再低一点，大腿要平
+ok   squats are counted 
+ok   fits: squat camera 
+ok   fits: squat camera landscape 
+     toast: 今天做到了！
+ok   squats saved, today done 8
+ok   plank: has its own amounts 
+ok   fits: agree 
+ok   plank terms in minutes and seconds 
+ok   today card in seconds 
+ok   fits: plank today 
+ok   fits: plank today landscape 
+ok   fits: plank how 
+ok   plank how: the button is seen without scrolling 
+ok   plank how-to: where the phone goes, straight body 
+ok   plank: starts 
+ok   quiet while holding, a sound at 10 seconds [[8,0],[4,"30"]]
+ok   belly sags: says it stopped and why 停秒了：腰塌了，肚子收紧
+ok   fits: plank stopped 
+ok   no seconds while sagging 10秒 10秒
+ok   knee down: another reason 停秒了：膝盖离地，脚伸直
+ok   goes on when straight again 1分20秒
+ok   fits: plank camera 
+ok   fits: plank camera landscape 
+     toast: 今天做到了！
+ok   plank saved, today done 每天平板撑 1 分 20 秒
+1 分 23 秒
+/1 分 20 秒
+
+今天做到了 ✓
+
+再做一点
+ok   fits: plank done 
+ok   fits: friend sees it 
+ok   friend sees minutes and seconds 
+ok   fits: list 
+ok   lobby card data is fine {"title":"每天平板撑 1 分 20 秒","unit":"秒","done":83,"goal":80,"day":1,"days":7,"code":"YRM45QVV","s":"今天 1 分 23 秒/1 分 20 秒，第 
+ok   fits: try page 
+ok   fits: plank how landscape 
+ok   try page: plank works without login 
+ok   fits: squat how landscape 
+ERRORS []
+ALL OK

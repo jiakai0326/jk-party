@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:mid 8s lane 1 | exit 1 | will run it again alone
+    | CRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')
+    | at UtilityScript.<anonymous> (<anonymous>:1:47)
+    | at Object.ev (/home/runner/work/jk-party/jk-party/test/t_newbie.js:28:52)
+    | at c.look (/home/runner/work/jk-party/jk-party/test/t_newbie.js:29:188)
+    | at async /home/runner/work/jk-party/jk-party/test/t_newbie.js:57:382
+RERUN t_newbie:mid alone (try 2 of 2) ...
+FAIL t_newbie:mid 8s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | CRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')
+    | at UtilityScript.<anonymous> (<anonymous>:1:47)
+    | at Object.ev (/home/runner/work/jk-party/jk-party/test/t_newbie.js:28:52)
+    | at c.look (/home/runner/work/jk-party/jk-party/test/t_newbie.js:29:188)
+    | at async /home/runner/work/jk-party/jk-party/test/t_newbie.js:57:382
+::error title=FAIL t_newbie mid (twice)::second try: exit 1%0ACRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')%0Aat UtilityScript.<anonymous> (<anonymous>:1:47)%0Aat Object.ev (/home/runner/work/jk-party/jk-party/test/t_newbie.js:28:52)%0Aat c.look (/home/runner/work/jk-party/jk-party/test/t_newbie.js:29:188)%0Aat async /home/runner/work/jk-party/jk-party/test/t_newbie.js:57:382%0Afirst try: exit 1%0ACRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')%0Aat UtilityScript.<anonymous> (<anonymous>:1:47)%0Aat Object.ev (/home/runner/work/jk-party/jk-party/test/t_newbie.js:28:52)%0Aat c.look (/home/runner/work/jk-party/jk-party/test/t_newbie.js:29:188)%0Aat async /home/runner/work/jk-party/jk-party/test/t_newbie.js:57:382
+
+REAL FAILURE: t_newbie:mid [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.3 min
+::error title=RED::FAIL t_newbie:mid 8s%0A0.3 min
+seconds: t_newbie:mid 8

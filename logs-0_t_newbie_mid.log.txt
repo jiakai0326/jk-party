@@ -1,0 +1,12 @@
+ok   newbie_mid_01_half_375 
+ok   关掉再开：还记得朋友的房间 
+ok   newbie_mid_02_half_reopen_375 
+ok   重来一次照样进到那间房 
+INFO 按手机的返回以后在 about:blank 
+CRASH page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')
+    at eval (eval at evaluate (:377:30), <anonymous>:5:24)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/t_newbie.js:28:52)
+    at c.look (/home/runner/work/jk-party/jk-party/test/t_newbie.js:29:188)
+    at async /home/runner/work/jk-party/jk-party/test/t_newbie.js:57:382
