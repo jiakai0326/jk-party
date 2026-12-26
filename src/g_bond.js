@@ -37,7 +37,7 @@
 .bnd-hr{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;white-space:nowrap}
 .bnd-hr span{padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.4)}
 #bndMenuB{pointer-events:auto;border:0;width:34px;height:30px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:17px;font-weight:900;line-height:1}
-#bndBelly{position:absolute;z-index:3;left:8px;right:8px;top:var(--bndTop,74px);display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}
+#bndBelly{position:absolute;z-index:3;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:var(--bndTop,74px);display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}
 #bndBelly i{font-style:normal;font-size:11px;font-weight:800;color:#fff;padding:2px 8px;border-radius:99px;background:rgba(214,51,108,.85);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 #bndMsg{position:absolute;z-index:3;left:12%;right:12%;top:30%;text-align:center;color:#fff;font-weight:900;font-size:20px;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none}
 #bndMsg small{display:block;font-size:13px;margin-top:4px;opacity:.95}
@@ -56,7 +56,7 @@
 #bndEat.full{background:radial-gradient(circle at 40% 30%,#ffe08a,#f08c00 70%,#7a4100);box-shadow:0 0 0 3px #fff3b0,0 0 18px #ffd43b,inset 0 -6px 12px rgba(0,0,0,.35)}
 #bndShout{position:absolute;z-index:3;left:0;right:0;bottom:calc(108px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;max-width:150px;justify-content:flex-start;gap:5px;padding:0 0 0 calc(12px + env(safe-area-inset-left));pointer-events:none}
 #bndShout button{pointer-events:auto;border:0;border-radius:99px;padding:6px 9px;font:inherit;font-size:13px;font-weight:900;color:#3a2300;background:rgba(255,236,170,.92);box-shadow:0 2px 5px rgba(0,0,0,.4);touch-action:manipulation}
-#bndPop{position:absolute;z-index:5;right:8px;top:44px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(12,20,38,.94);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#bndPop{position:absolute;z-index:5;right:calc(8px + env(safe-area-inset-right));top:44px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(12,20,38,.94);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #bndPop button{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:900;font-size:14px;color:#fff;background:#33415c;text-align:left}
 #bndPop small{color:#cbd5e1;font-size:11px;max-width:190px;line-height:1.35}
 .bnd-card{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,86%);max-height:88%;overflow:auto;padding:16px 16px 14px;border-radius:20px;background:rgba(14,22,42,.95);color:#fff;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 2px rgba(255,224,138,.5)}

@@ -286,18 +286,18 @@
     const rk = G.ids.slice().sort((a, b) => bwWins(G, b) - bwWins(G, a) || bwTotal(G, b) - bwTotal(G, a)); let y = 10;
     for (const [n, id] of rk.entries()) {
       const me1 = id === me.id, s = bwShots(G, id), w = 150, pips = '●'.repeat(bwWins(G, id)) + '○'.repeat(Math.max(0, BW.WINS - bwWins(G, id)));
-      ctx.fillStyle = me1 ? 'rgba(246,195,68,.88)' : 'rgba(0,0,0,.45)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(8, y, w, 22, 11); else ctx.rect(8, y, w, 22); ctx.fill();
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(me1 ? '你' : pname(id).slice(0, 4), 16, y + 11);
-      ctx.font = '900 11px sans-serif'; ctx.fillStyle = me1 ? '#b3261e' : '#ffd84a'; ctx.fillText(pips, 62, y + 11);
-      ctx.textAlign = 'right'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(`${bwTotal(G, id)}`, 8 + w - 34, y + 11);
-      ctx.font = '700 10px sans-serif'; ctx.fillText(`${s.length}/${BW.N}`, 8 + w - 8, y + 11); y += 25; if (n >= 7) break;
+      ctx.fillStyle = me1 ? 'rgba(246,195,68,.88)' : 'rgba(0,0,0,.45)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(8 + nzAt(0), y, w, 22, 11); else ctx.rect(8 + nzAt(0), y, w, 22); ctx.fill();
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(me1 ? '你' : pname(id).slice(0, 4), 16 + nzAt(0), y + 11);
+      ctx.font = '900 11px sans-serif'; ctx.fillStyle = me1 ? '#b3261e' : '#ffd84a'; ctx.fillText(pips, 62 + nzAt(0), y + 11);
+      ctx.textAlign = 'right'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(`${bwTotal(G, id)}`, 8 + nzAt(0) + w - 34, y + 11);
+      ctx.font = '700 10px sans-serif'; ctx.fillText(`${s.length}/${BW.N}`, 8 + nzAt(0) + w - 8, y + 11); y += 25; if (n >= 7) break;
     }
     if (inG && G.ph === 'play') {
       // 右上：第几支、风、时间
-      T(`第 ${G.round} 局 · 🏹 ${Math.min(BW.N, bw.myN + (bw.fly ? 0 : 1))}/${BW.N}`, W - 10, 10, '900 17px sans-serif', '#fff', 'right');
-      T(`💨 ${wd === 0 ? '没风' : (wd > 0 ? '→ ' : '← ') + Math.abs(wd).toFixed(1)}`, W - 10, 34, '800 14px sans-serif', Math.abs(wd) > 1.6 ? '#ffd84a' : '#fff', 'right');
-      if (el >= 0) { const left = Math.max(0, Math.ceil(BW.LIMIT - el)); T(`⏱ ${left}s`, W - 10, 54, '700 13px sans-serif', left <= 10 ? '#ff7b6b' : '#fff', 'right'); }
-      if (G.round >= 3 && bw.myN < BW.N) T('🎯 靶会动！', W - 10, 72, '800 13px sans-serif', '#ffd84a', 'right');
+      T(`第 ${G.round} 局 · 🏹 ${Math.min(BW.N, bw.myN + (bw.fly ? 0 : 1))}/${BW.N}`, W - 10 - nzAt(1), 10, '900 17px sans-serif', '#fff', 'right');
+      T(`💨 ${wd === 0 ? '没风' : (wd > 0 ? '→ ' : '← ') + Math.abs(wd).toFixed(1)}`, W - 10 - nzAt(1), 34, '800 14px sans-serif', Math.abs(wd) > 1.6 ? '#ffd84a' : '#fff', 'right');
+      if (el >= 0) { const left = Math.max(0, Math.ceil(BW.LIMIT - el)); T(`⏱ ${left}s`, W - 10 - nzAt(1), 54, '700 13px sans-serif', left <= 10 ? '#ff7b6b' : '#fff', 'right'); }
+      if (G.round >= 3 && bw.myN < BW.N) T('🎯 靶会动！', W - 10 - nzAt(1), 72, '800 13px sans-serif', '#ffd84a', 'right');
       // 准星（拉越满越小、会晃）
       if (!bw.fly && bw.myN < BW.N && el >= 0) {
         const pw = bw.draw ? bwPower(bw.draw.pull) : 0, sw = bwSwayAt(now, pw), p = v.P(bw.aim.x + sw.x, bw.aim.y + sw.y, -BW.D), r = 26 - pw * 12, col = bw.draw ? (pw >= 1 ? '#ff4d4d' : '#ffd84a') : 'rgba(255,255,255,.9)';

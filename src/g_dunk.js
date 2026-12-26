@@ -327,15 +327,15 @@
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - 52, 8, 104, 42, 12); else ctx.rect(W / 2 - 52, 8, 104, 42); ctx.fill();
     ctx.font = '900 26px sans-serif'; ctx.fillStyle = left <= 10 && el >= 0 ? '#ff6b6b' : '#fff'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 30);
     if (inG) {
-      const m = dk.my; ctx.textAlign = 'right'; sh(1); ctx.font = '900 30px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText(m.pts, W - 14, 30);
-      ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`分 · 进 ${m.made}/${m.shots}`, W - 14, 56); ctx.fillText(`🔥扣 ${m.dunks} · 💥晃 ${m.breaks}`, W - 14, 72); if (m.streak >= 2) { ctx.fillStyle = '#ff922b'; ctx.font = '900 14px sans-serif'; ctx.fillText(`🔥 ×${m.streak}`, W - 14, 90); } sh(0);
+      const m = dk.my; ctx.textAlign = 'right'; sh(1); ctx.font = '900 30px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText(m.pts, W - 14 - nzAt(1), 30);
+      ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`分 · 进 ${m.made}/${m.shots}`, W - 14 - nzAt(1), 56); ctx.fillText(`🔥扣 ${m.dunks} · 💥晃 ${m.breaks}`, W - 14 - nzAt(1), 72); if (m.streak >= 2) { ctx.fillStyle = '#ff922b'; ctx.font = '900 14px sans-serif'; ctx.fillText(`🔥 ×${m.streak}`, W - 14 - nzAt(1), 90); } sh(0);
       // 这个回合的秒数（10 秒）+ 离框多远
       if (dk.pos.ph === 'live' && el >= 0 && el < DK.TIME) { const r = Math.max(0, 1 - (now - dk.pos.t0) / (DK.CLOCK * 1000)), bw = Math.min(200, W * 0.5); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - bw / 2, 56, bw, 6); ctx.fillStyle = r < 0.3 ? '#ff6b6b' : '#51cf66'; ctx.fillRect(W / 2 - bw / 2, 56, bw * r, 6);
         const dist = dkDist(), zone = dist < DK.DUNK ? '🔥 篮下！举手停一下 → 推 = 灌篮' : dist >= DK.THREE - 0.05 ? '🎯 三分线外' : ''; if (zone) { ctx.textAlign = 'center'; sh(1); ctx.font = '900 15px sans-serif'; ctx.fillStyle = dist < DK.DUNK ? '#ff922b' : '#ffe066'; ctx.fillText(zone, W / 2, 78); sh(0); } }
     }
     // 镜头小画面 + 骨架
     if (dk.video && dk.video.readyState >= 2 && dk.video.videoWidth) {
-      const vw = 100, vh = 75, vx = 10, vy = 10, v = dk.video;
+      const vw = 100, vh = 75, vx = 10 + nzAt(0), vy = 10, v = dk.video;
       ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
       const ph = dk.hand.ph, col = ph === 'push' || ph === 'follow' ? '#ff922b' : ph === 'set' ? '#4dabf7' : dk.hand.st === 'ok' ? '#2ecc71' : '#f6c344';
       ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
@@ -343,7 +343,7 @@
     }
     if (inG && G.ph === 'play' && el < DK.TIME) {
       const hs = { ok: '✋ 认到手', look: '✋ 手举到镜头前', load: '⏳ 载入认手…', cam: '📷 等镜头…', nocam: '📷 没有镜头', nohand: '📷 认不了手' }[dk.hand.st] || '', handOk = dk.hand.st === 'ok' || dk.hand.st === 'look';
-      if (hs && dk.video) { sh(1); ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(hs, 10, 98); sh(0); }
+      if (hs && dk.video) { sh(1); ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(hs, 10 + nzAt(0), 98); sh(0); }
       const recent = (t) => now - t < 350, ph = dk.hand.ph;
       const steps = handOk ? [['🏀 上下拍 = 运球', recent(dk.pl.dribT), '#2ecc71'], ['↔️ 快甩 = 胯下', recent(dk.pl.xoT), '#a78bfa'], ['✋停 → ⬆️推 = 投', ph === 'set' || ph === 'push' || ph === 'follow', '#ff922b']]
         : [['👆 点 = 运球', recent(dk.pl.dribT), '#2ecc71'], ['👈👉 滑 = 胯下', recent(dk.pl.xoT), '#a78bfa'], ['👆 往上滑 = 投', false, '#ff922b']];

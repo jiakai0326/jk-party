@@ -304,13 +304,13 @@
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - 52, 8, 104, 42, 12); else ctx.rect(W / 2 - 52, 8, 104, 42); ctx.fill();
     ctx.font = '900 26px sans-serif'; ctx.fillStyle = left <= 10 && el >= 0 ? '#ff6b6b' : '#fff'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 30);
     if (inG) {
-      const m = hp.my; ctx.textAlign = 'right'; ctx.font = '900 30px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 5; ctx.fillText(m.pts, W - 14, 30);
-      ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`分 · 进 ${m.made}/${m.shots}`, W - 14, 56); if (m.streak >= 2) { ctx.fillStyle = '#ff922b'; ctx.font = '900 14px sans-serif'; ctx.fillText(`🔥 ×${m.streak}`, W - 14, 74); } ctx.shadowBlur = 0;
+      const m = hp.my; ctx.textAlign = 'right'; ctx.font = '900 30px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 5; ctx.fillText(m.pts, W - 14 - nzAt(1), 30);
+      ctx.font = '800 12px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`分 · 进 ${m.made}/${m.shots}`, W - 14 - nzAt(1), 56); if (m.streak >= 2) { ctx.fillStyle = '#ff922b'; ctx.font = '900 14px sans-serif'; ctx.fillText(`🔥 ×${m.streak}`, W - 14 - nzAt(1), 74); } ctx.shadowBlur = 0;
     }
     if (el >= HP.MOVE_AT && el < HP.TIME && el < HP.MOVE_AT + 2.5) { ctx.textAlign = 'center'; ctx.font = '900 20px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.fillText('⚠️ 篮框开始动了！', W / 2, 70); }
     // 镜头小画面 + 认手
     if (hp.video && hp.video.readyState >= 2 && hp.video.videoWidth) {
-      const vw = 100, vh = 75, vx = 10, vy = 10, v = hp.video;
+      const vw = 100, vh = 75, vx = 10 + nzAt(0), vy = 10, v = hp.video;
       ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
       const ph = hp.hand.ph, col = ph === 'push' || ph === 'follow' ? '#ff922b' : ph === 'set' ? '#4dabf7' : hp.hand.st === 'ok' ? '#2ecc71' : '#f6c344';
       ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
@@ -322,7 +322,7 @@
     if (inG && G.ph === 'play' && el < HP.TIME) {
       const hs = { ok: '✋ 认到手', look: '✋ 手举到镜头前', load: '⏳ 载入认手…', cam: '📷 等镜头…', nocam: '📷 没有镜头', nohand: '📷 认不了手' }[hp.hand.st] || '', handOk = hp.hand.st === 'ok' || hp.hand.st === 'look';
       ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5; ctx.fillStyle = '#fff';
-      if (hs && hp.video) { ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillText(hs, 10, 98); }
+      if (hs && hp.video) { ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillText(hs, 10 + nzAt(0), 98); }
       ctx.shadowBlur = 0;
       if (handOk) { // 三步：举起来停一下 → 往上推 → 手腕压
         const ph = hp.hand.ph, cur = hp.hand.st !== 'ok' ? -1 : ph === 'set' ? 1 : ph === 'push' || ph === 'follow' ? 2 : 0, steps = ['✋ 举手停一下', '⬆️ 往上推', '👌 手腕往下压'], bw = Math.min(118, (W - 24) / 3 - 4);
