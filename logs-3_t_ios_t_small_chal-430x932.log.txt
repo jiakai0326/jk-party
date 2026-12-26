@@ -1,0 +1,71 @@
+env 244 剩 0
+ios: WebKit 27.2
+fine sp_empty web 
+fine sp_empty app 
+fine sp_empty land 
+LOOK sp_pick web covered 0/5 ch-ib「×」 368,768,44,44 by off | covered 0/5 BUTTON「俯卧撑」 18,820,125,77 by off | covered 0/5 BUTTON「深蹲」 152,820,125,77 by off | covered 0/5 BUTTON「平板撑」 287,820,125,77 by off | covered 0/5 BUTTON「跑步」 18,906,125,77 by off | covered 0/5 BUTTON「走路」 152,906,125,77 by off | covered 0/5 BUTTON「游泳」 287,906,125,77 by off | covered 0/5 BUTTON「骑脚车」 18,992,125,77 by off | covered 0/5 BUTTON「羽球 / 打球」 152,992,125,77 by off | covered 0/5 BUTTON「健身」 287,992,125,77 by off | covered 0/5 BUTTON「其他」 18,1078,394,77 by off | end BUTTON「其他」 18,1078,394,77 lim 740
+LOOK sp_pick app covered 0/5 ch-ib「×」 368,960,44,44 by off | covered 0/5 BUTTON「俯卧撑」 18,1012,125,77 by off | covered 0/5 BUTTON「深蹲」 152,1012,125,77 by off | covered 0/5 BUTTON「平板撑」 287,1012,125,77 by off | covered 0/5 BUTTON「跑步」 18,1098,125,77 by off | covered 0/5 BUTTON「走路」 152,1098,125,77 by off | covered 0/5 BUTTON「游泳」 287,1098,125,77 by off | covered 0/5 BUTTON「骑脚车」 18,1184,125,77 by off | covered 0/5 BUTTON「羽球 / 打球」 152,1184,125,77 by off | covered 0/5 BUTTON「健身」 287,1184,125,77 by off | covered 0/5 BUTTON「其他」 18,1270,394,77 by off | end BUTTON「其他」 18,1270,394,77 lim 898
+LOOK sp_pick land end BUTTON「游泳」 204,289,98,77 lim 359
+fine sp_swim web 
+fine sp_swim app 
+fine sp_swim land 
+fine sp_swim 键盘 web 
+fine sp_swim 键盘 land 
+fine sp_note 键盘 web 
+fine sp_note 键盘 land 
+fine sp_sure web 
+fine sp_sure app 
+LOOK sp_sure land end #spY「准的，存」 204,316,257,52 lim 359
+fine sp_many web 
+fine sp_many app 
+fine sp_many land 
+fine ch_empty web 
+fine ch_empty app 
+LOOK ch_empty land first #chNew2「开一个挑战」 181,331,658,52 by #chNew2「开一个挑战」
+LOOK ch_form web first #chMk「开好，叫朋友来」 18,934,394,52 off
+LOOK ch_form app first #chMk「开好，叫朋友来」 18,993,394,52 off
+LOOK ch_form land first #chMk「开好，叫朋友来」 165,804,690,52 off
+LOOK ch_own web first #chMk「开好，叫朋友来」 18,661,394,52 by SPAN「开房间」
+LOOK ch_own app first #chMk「开好，叫朋友来」 18,759,394,52 by I「＋」
+LOOK ch_own land first #chMk「开好，叫朋友来」 165,570,690,52 off
+fine ch_own 键盘 web 
+fine ch_own 键盘 land 
+LOOK ch_amount 键盘 web #chI_amount 看不到 515到567 剩 391 | #chI_amount 看不到 515到567 剩 391
+LOOK ch_amount 键盘 land #chI_amount 看不到 328到380 剩 160 | #chI_amount 看不到 328到380 剩 160
+fine ch_ready web 
+fine ch_ready app 
+fine ch_ready land 
+fine ch_terms web 
+fine ch_terms app 
+LOOK ch_terms land first #chYes「我同意，放 RM200」 202,556,528,52 off
+LOOK ch_day1 web cut SPAN「WWWWWWWWWWWW」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_day1 app cut SPAN「WWWWWWWWWWWW」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+fine ch_day1 land 
+fine ch_self web 
+fine ch_self app 
+fine ch_self land 
+fine ch_self 键盘 web 
+fine ch_self 键盘 land 
+fine ch_how web 
+fine ch_how app 
+fine ch_how land 
+fine ch_cam web 
+fine ch_cam app 
+fine ch_cam land 
+fine ch_runhow web 
+fine ch_runhow app 
+LOOK ch_runhow land overlap SPAN「跑去哪里不会存，也不会送」 × #chCgo「开始跑」
+fine ch_run web 
+fine ch_run app 
+LOOK ch_run land notch ch-gps「GPS 好」 820,16,96,36
+LOOK ch_mid web cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_mid app cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+fine ch_mid land 
+fine ch_hall web 
+LOOK ch_hall land end gl「和朋友一起做挑战点进去看」 523,288,346,76 lim 359
+LOOK ch_end web first gl-btn「发结果到 WhatsAp」 16,2985,398,52 off | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_end app first gl-btn「发结果到 WhatsAp」 16,3044,398,52 off | cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」 | cut SPAN「MMMMMMMMMMMM」
+LOOK ch_end land first gl-btn「发结果到 WhatsAp」 202,2745,528,52 off | cut SPAN「WWWWWWWWWWWW」
+用了 89 秒
+ok   没有程式错误 
+ALL OK

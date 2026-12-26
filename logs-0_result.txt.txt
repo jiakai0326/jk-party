@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:keys 93s lane 1 | exit 1; 3 FAIL line(s): FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"] | will run it again alone
+    | FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]
+    | FAIL 横放 crew 320x568:land：每颗键按得到 ["按 83到112"]
+    | FAILED 2
+RERUN t_ios:t_small:keys alone (try 2 of 2) ...
+FAIL t_ios:t_small:keys 55s lane 1 | exit 1; 3 FAIL line(s): FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]
+    | FAIL 横放 crew 320x568:land：每颗键按得到 ["按 164到193"]
+    | FAILED 2
+::error title=FAIL t_ios t_small keys (twice)::second try: exit 1; 3 FAIL line(s): FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]%0AFAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]%0AFAIL 横放 crew 320x568:land：每颗键按得到 ["按 164到193"]%0AFAILED 2%0Afirst try: exit 1; 3 FAIL line(s): FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]%0AFAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]%0AFAIL 横放 crew 320x568:land：每颗键按得到 ["按 83到112"]%0AFAILED 2
+
+REAL FAILURE: t_ios:t_small:keys [exit 1; 3 FAIL line(s): FAIL 横放 mix 390x844:land：每颗键按得到 ["调好了！ 231到287"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.5 min
+::error title=RED::FAIL t_ios:t_small:keys 93s%0A2.5 min
+seconds: t_ios:t_small:keys 93
