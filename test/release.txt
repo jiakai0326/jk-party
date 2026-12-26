@@ -165,3 +165,6 @@ t_tap:hold 75
 # 同一页玩很多局：计时器、监听、3D 画面、声音引擎没有越叠越多（长的自己跑：t_long:play:3d:40、t_long:stay、t_long:hall）
 t_long:play:quick 150
 t_long:turn 80
+# 320 的手机（工具条、键盘、横放）：按得到、没有叠；横放时几个游戏的键不会扁掉（只在 WebKit 跑；每个大小量一次用 t_ios:t_small:shell-320x568 这种）
+t_ios:t_small 100
+t_ios:t_small:keys 110
