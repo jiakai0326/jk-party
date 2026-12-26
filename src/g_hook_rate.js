@@ -1,27 +1,36 @@
   // ───────── 📊 勾勾乐：每个人的数据 + 评分（g_hook.js 只在几个地方叫这里） ─────────
   // 怎样数：钩子射出（gof）、打中（gox）、勾到道具（goi）、净化（goc）本来就会送给每个人，所以每支手机都自己数一份，不多送任何消息。
   // 本来就要存的时候（有人倒下 / 一局完 / 整场完）顺便把数字放进 g.rs，谁数得多用谁的 → 房主换人、有人重开网页都接得下去。
-  // g.rs[id] = [数了几件事, 出钩, 勾中, 被勾, 最远, 最长连中, 现在连中, 有没有一钩还没结果, 挡掉 / 解掉]
+  // g.rs[id] = [数了几件事, 出钩, 勾中, 被勾, 最远, 最长连中, 现在连中, 有没有一钩还没结果, 挡掉 / 解掉, 他自己最后一件事是几点（讯息的 z）]
+  // 讯息多带三样（旧版没有也可以一起玩）：z = 几点做的，存好的那份已经有这件事就不再数一次（状态常常比讯息先到）；f = 出手的人看到勾了多远，大家记一样；g = 断线的时候打的，不算
   // g.rd = { dn: 被打倒几次, aw: 掉线几局, dr / ar: 上次记在第几局, dw: 单挑赛淘汰轮赢几次, ds: 记到第几轮 }
   const gouRc = { seed: null, by: {}, v: 0 };
-  function gouRr(id) { // 现在这场、这个人的那一份（多数一件事）
+  function gouRr(id, z) { // 现在这场、这个人的那一份（多数一件事）。z = 这件事是几点；已经算过 = 没有
     const g = gouG(); if (!g || g.ph !== 'play' || !g.ids.includes(id)) return null;
     if (gouRc.seed !== g.seed) { gouRc.seed = g.seed; gouRc.by = {}; }
     let a = gouRc.by[id]; const b = g.rs && g.rs[id]; if (!a || (b && b[0] > a[0])) a = gouRc.by[id] = b ? b.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (Number.isFinite(z)) { if (a[9] && id !== me.id && !isBot(id) && (a[9] - z + 1e8) % 1e8 < 5e7) return null; a[9] = z; } // 电脑的不看：换了房主 = 换了一个时钟
     a[0]++; gouRc.v++; return a;
   }
+  const gouRz = () => (gouZ = Math.max(gouZ + 1, Math.round(GOU_T0 + performance.now())) % 1e8);
+  // 断线的时候，画面上的人是停在那里的影子，一勾一定中。3.5 秒没听到他（电脑 = 没听到房主）→ 那一下不算；全部人都没声音 = 是我断线，出钩也不算
+  const gouRateOff = id => gouGone(isBot(id) && !gou.bots[id] ? S.hostId : id) >= GOU.ASK;
+  const gouRateCut = g => { let n = 0; for (const id of g.ids) if (id !== me.id && !isBot(id) && gouIn(g, id)) { if (!gouRateOff(id)) return false; n++; } return n > 0; };
   function gouRateMsg(m, own) { // own = 自己手机（或房主的电脑）送出去的；不是 own = 收到的
-    if (!own && (m.id === me.id || (gou && gou.bots[m.id]))) return; let a;
-    if (m.t === 'gof') { if ((a = gouRr(m.id))) { if (a[7]) a[6] = 0; a[1]++; a[7] = 1; } } // 上一钩没结果 = 没中，连中断掉
-    else if (m.t === 'goi') { if (GOU_IT[m.ty] && GOU_IT[m.ty].hook && (a = gouRr(m.id))) { if (a[7]) a[1]--; a[7] = 0; } } // 这一钩是去勾道具：不算没中
+    if (!own && (m.id === me.id || (gou && gou.bots[m.id]))) return; let a; const g = gouG();
+    if (own && (m.t === 'gof' || m.t === 'goi')) { m.z = gouRz(); if (m.t === 'gof' && g && gouRateCut(g)) m.g = 1; }
+    if (m.t === 'gof') { if ((a = gouRr(m.id, m.z))) { if (a[7]) a[6] = 0; a[7] = 0; if (!m.g) { a[1]++; a[7] = 1; } } } // 上一钩没结果 = 没中，连中断掉
+    else if (m.t === 'goi') { if (GOU_IT[m.ty] && GOU_IT[m.ty].hook && (a = gouRr(m.id, m.z))) { if (a[7]) a[1]--; a[7] = 0; } } // 这一钩是去勾道具：不算没中
     else if (m.t === 'goc' && !own) gouRateFree(gou && gou.pos[m.id], m.id);
   }
   function gouRateFree(b, id) { if (b && (b.stun > 0 || b.pull || b.eat || b.s || b.e)) { const a = gouRr(id); if (a) a[8]++; } } // ✨ 被勾 / 被吞的时候解掉
+  const gouRateFar = (m, t) => Math.round(Math.hypot(t.x - m.x, t.y - m.y) + (m.k === 'h' ? GOU.R * 2 + 10 : 0)); // 送来的点 = 出手的人面前一步
   function gouRateHit(m) { // 打中的那一下（还没扣血之前叫）；👊 不算
     if (m.k !== 'h' && m.k !== 'u') return; const t = gouOf(m.to); if (!t || ((m.to === me.id || gou.bots[m.to]) && (gouSafe(t) || t.hp <= 0))) return;
-    const a = gouRr(m.by); if (a) a[7] = 0;
+    if (m.f == null && (m.by === me.id || gou.bots[m.by])) { m.f = gouRateFar(m, t); if (m.to !== me.id && !gou.bots[m.to] && gouRateOff(m.to)) m.g = 1; } // 我（或我的电脑）打的：一起送出去，大家照这个记
+    const a = gouRr(m.by, m.z); if (!a) return; if (m.g) { if (a[7]) a[1]--; a[7] = 0; return; } a[7] = 0;
     if (t.sh > 0 || t.cl > 0) { const c = gouRr(m.to); if (c) c[8]++; return; } // 护盾 / 净化挡掉：不算勾中，连中也不断
-    if (a) { a[2]++; a[6]++; a[5] = Math.max(a[5], a[6]); a[4] = Math.max(a[4], Math.min(GOU.H_RANGE + GOU.R, Math.round(Math.hypot(t.x - m.x, t.y - m.y) + (m.k === 'h' ? GOU.R * 2 + 10 : 0)))); } // 送来的点 = 出手的人面前一步
+    a[2]++; a[6]++; a[5] = Math.max(a[5], a[6]); a[4] = Math.max(a[4], Math.min(GOU.H_RANGE + GOU.R, Number.isFinite(m.f) ? m.f : gouRateFar(m, t))); // 没有 f = 旧版的人
     const c = gouRr(m.to); if (c) c[3]++;
   }
   function gouRatePut(g) { // 在 gouRoundEnd / gouOver 里面、改 g 之前叫（可以重复叫）
