@@ -433,12 +433,12 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouNet(p, m) { // 别人的位置：记下「要去哪里」和速度，画的时候顺顺地追过去
     const now = performance.now(), dtn = Math.min(0.4, Math.max(0.02, (now - (p.nt || now - 60)) / 1000));
     if (p.tx != null && Math.hypot(m.x - p.tx, m.y - p.ty) < 400) { p.nvx = (m.x - p.tx) / dtn; p.nvy = (m.y - p.ty) / dtn; } else { p.nvx = p.nvy = 0; if (!p.pull) { p.x = m.x; p.y = m.y; } }
-    if (now - p.nt > 300 + (p.gp || 60) * 1.3) { p.cu = now + 600; if (now - p.nt > 2500) p.of = null; } /* 他的网络停过、现在回来了：0.6 秒内可以快快追上（GOU_EX.H）；停很久 = 可能换了手机在送，时间重新算 */ p.tx = m.x; p.ty = m.y; p.nt = now;
+    p.tx = m.x; p.ty = m.y; p.nt = now;
     if (m.n == null) { p.st = null; return; } // 旧版的人：没有写几点送的，照旧的算法
-    const lag = now - m.n; if (p.of == null || lag < p.of || (lag - p.of > 800 && (!(now < p.cu) || m.n < p.ln))) p.of = lag; else p.of += Math.min(1, (lag - p.of) * 0.02); // 最快要多久才到：比这个慢的 = 路上卡住；差太多 = 换了一台手机在送（房主换人，电脑归别人管），重新算；刚停完一起到的那几条本来就很旧，不算
+    const lag = now - m.n; if (p.of == null || lag < p.of || lag - p.of > 800) p.of = lag; else p.of += Math.min(1, (lag - p.of) * 0.02); // 最快要多久才到：比这个慢的 = 路上卡住；差太多 = 换了一台手机在送（房主换人，电脑归别人管），重新算
     if (p.ln != null) p.gp = (p.gp || 60) * 0.7 + clamp(m.n - p.ln, 30, 600) * 0.3; p.ln = m.n; p.st = m.n + p.of; p.nvx = m.w ? m.w[0] : 0; p.nvy = m.w ? m.w[1] : 0;
   }
-  const GOU_EX = { A: 0.3, T: 0.25, M: 0.7, R1: 10, R2: 9, C: 240, H: 1500 }; // 猜他走到哪里：0.3 秒内照他的速度，再久慢慢收，最多 0.7 秒；R = 对准多快，C = 对准时一秒最多补几格（差很远才更快）；H = 他的网络停完刚回来那 0.6 秒，一秒最多补几格（跟钩子拉人一样快，看得到他跑过去，不是瞬移）
+  const GOU_EX = { A: 0.3, T: 0.25, M: 0.7, R1: 10, R2: 9, C: 240 }; // 猜他走到哪里：0.3 秒内照他的速度，再久慢慢收，最多 0.7 秒；R = 对准多快，C = 对准时一秒最多补几格（差很远才更快）
   function gouHeld(p, m, now) { // 我这边已经先画了「被打中」：等他的手机说收到（o）才听他的位置和血，不然会弹回去、血跳回来
     if (p.pz == null) return 0; if (now > p.pt || m.n == null) { p.pz = null; return 0; } if (!m.o || !m.o.includes(p.pz)) return p.pk === 'h' ? 2 : 1; if (p.pk === 'h' && m.l) return 2; // 2 = 位置和血都等；1 = 只等血
     if (p.pk === 'h') { p.ign = 0; if (!m.s) p.pull = null; } p.pz = null; p.hpHold = 0; return 0; // 没有晕 = 他挡掉了：不要再画他被拉
@@ -452,9 +452,9 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (p.st != null) { // 照他送的时间算「现在」走到哪里，再慢慢对准：一条来得晚、隔很久才来，人都不会停一下跳一下
         if (p.pz != null && p.pk === 'h' && now < p.pt) continue;
         const a = clamp((now - p.st) / 1000, 0, GOU_EX.M), q = a <= GOU_EX.A ? 1 : Math.exp((GOU_EX.A - a) / GOU_EX.T), e = a <= GOU_EX.A ? a : GOU_EX.A + GOU_EX.T * (1 - q), s = a < GOU_EX.M ? q * dt : 0, r = 1 - Math.exp(-dt * (p.gp > 120 ? GOU_EX.R2 : GOU_EX.R1));
-        p.x += p.nvx * s; p.y += p.nvy * s; const ex = p.tx + p.nvx * e - p.x, ey = p.ty + p.nvy * e - p.y, d = Math.sqrt(ex * ex + ey * ey), mx = now < p.cu ? GOU_EX.H : d < 260 ? GOU_EX.C : 1e9, c = d * r > mx * dt ? mx * dt / d : r; p.x += ex * c; p.y += ey * c; gouCollide(p); continue;
+        p.x += p.nvx * s; p.y += p.nvy * s; const ex = p.tx + p.nvx * e - p.x, ey = p.ty + p.nvy * e - p.y, d = Math.sqrt(ex * ex + ey * ey), c = d * r > GOU_EX.C * dt && d < 260 ? GOU_EX.C * dt / d : r; p.x += ex * c; p.y += ey * c; gouCollide(p); continue;
       }
-      const age = p.nt ? Math.min(0.1, (now - p.nt) / 1000) : 0, gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k; // 没有 nt = 还没收过他的位置，先收到闪现 / 被吞（刚重开网页）
+      const age = Math.min(0.1, (now - p.nt) / 1000), gx = p.tx + (p.nvx || 0) * age, gy = p.ty + (p.nvy || 0) * age, k = Math.min(1, dt * 20); p.x += (gx - p.x) * k; p.y += (gy - p.y) * k;
     }
   }
   function gouKoMine() { gou.stop = GOU.STOP_H; gou.shk = Math.max(gou.shk, 0.3); gouBuzz([40, 30, 80]); } // 我把人打倒：停一格、晃一下、震一下（只有我的手机）
