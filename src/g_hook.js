@@ -696,7 +696,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const X = x => W / 2 + (x - gou.cam.x) * sc + shx, Y = y => H / 2 + (y - gou.cam.y) * sc + shy, P = (x, y, h) => { const a = X(x), b = Y(y), u = (h || 0) * sc * 0.5; return rot ? { x: W / 2 - (b - H / 2), y: H / 2 + (a - W / 2) - u, z: 0 } : { x: a, y: b - u, z: 0 }; };
     const upr = (x, y, f) => { if (!rot) return f(); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.translate(-x, -y); f(); ctx.restore(); }; // 竖屏整张地图转 90 度画，人和道具转回正的
     ctx.fillStyle = '#0d1b14'; ctx.fillRect(0, 0, W, H);
-    if (G.ph === 'pick') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0a0f18'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const lx = gouLand(W, H) ? W * 0.25 : W / 2, ly = gouLand(W, H) ? H * 0.78 : H * 0.46, ph = Math.min(H * 0.34, 230); gou.t2 = (gou.t2 || 0) + dt; chx2(ctx, me.id, lx, ly, ph, { wk: 1, anim: 'aim', t: gou.t2, yaw: 0.5, ring: '#ffd43b', team: G.team ? G.team[me.id] : null }); ctx.font = `${Math.round(ph * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_HERO[gouHero(G, me.id)].e, lx + ph * 0.42, ly - ph * 0.5); return { P, ku: sc }; }
+    if (G.ph === 'pick') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0a0f18'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); const lx = gouLand(W, H) ? W * 0.25 : W / 2, ly = gouLand(W, H) ? H * 0.78 : H * 0.46, ph = Math.min(H * 0.34, 230); gou.t2 = (gou.t2 || 0) + dt; chx2(ctx, me.id, lx, ly, ph, { wk: 2, anim: 'aim', t: gou.t2, yaw: 0.5, ring: '#ffd43b', team: G.team ? G.team[me.id] : null }); ctx.font = `${Math.round(ph * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(GOU_HERO[gouHero(G, me.id)].e, lx + ph * 0.42, ly - ph * 0.5); return { P, ku: sc }; }
     ctx.save(); if (rot) { ctx.translate(W / 2, H / 2); ctx.rotate(-rot); ctx.translate(-W / 2, -H / 2); }
     if (GM.my) gouMy2(ctx, X, Y, sc, 0); else {
     const th = GM.th; ctx.fillStyle = th.s[0]; ctx.fillRect(X(0), Y(0), GOU.W * sc, GOU.H * sc);
@@ -943,7 +943,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, my, floor, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
     // 下面这些不急着现在要：一次做一件，中间让画面先走，按开始才不会停很久。道具排在最后一击前面：那一步会把场景里藏着的全部先编好，第一次出道具才不会卡一下
-    const todo = [...gouGearPic(), ...Object.keys(GOU_IT).map(ty => () => { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); }), gouKoPre], r3 = gou.r3;
+    const todo = [...gouGearPic(), ...GOU_HK.map(k => () => gouGearGeo(k)), () => { if (!r3.hk.length) r3.hk.push(gou3HookObj()); }, ...Object.keys(GOU_IT).map(ty => () => { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); }), gouKoPre], r3 = gou.r3;
     const go = () => { if (!gou || gou.r3 !== r3) return; const f = todo.shift(); if (!f) return; try { f(); } catch (e) { console.error('gou3Init', e); } setTimeout(go, 40); }; setTimeout(go, 40);
   }
   // ── 四套钩子装备：身体是玩家自己的人物，选的是「背什么、甩什么」。单位：1 = 人物身高，钩子朝 +z ──
