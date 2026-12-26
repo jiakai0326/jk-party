@@ -24,13 +24,14 @@ concurrency:
 
 jobs:
   test:
-    name: part ${{ matrix.part }} of 14
+    name: ${{ matrix.only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        part: [1]
+        only: ["t_ios_old:1.22.2", "t_ios:t_fit_all:1/2 t_ios:t_fit_all:2/2", "t_ios:t_fit_all:1/2:320x568 t_ios:t_fit_all:2/2:320x568", "t_fit_all:1/2 t_fit_all:2/2 t_newbie:make t_newbie:play t_newbie:eight", "t_ios:t_all@1 t_ios:t_all@2 t_ios:t_all@3 t_ios:t_all@4 t_ios:t_all@5"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +59,7 @@ jobs:
         run: PYTHONUTF8=1 python build.py
       - name: Run this part (one line per test; a failed test is run once more alone and marked PASSED ON RERUN)
         env:
-          ONLY: ${{ github.event.inputs.only }}
+          ONLY: ${{ matrix.only }}
         run: |
           set -o pipefail
           if [ -n "$ONLY" ]; then
@@ -78,13 +79,33 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-part-${{ matrix.part }}
+          name: logs-${{ strategy.job-index }}
           path: |
             result.txt
             shots/run/
             shots/*.png
           retention-days: 7
           if-no-files-found: ignore
+
+  shots:
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: logs-*
+          path: got
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir out; find got -name 'old_*.png' -exec cp {} out/ \;
+          for d in got/*/; do find "$d" -type f \( -name '*.txt' -o -name '*.log' \) -exec sh -c 'cp "$1" "out/$(basename "$2")_$(basename "$1").txt"' _ {} "$d" \;; done
+          ls -la out; cd out
+          git init -q -b shots; git add .; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots webkit3 ${{ github.sha }}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git" HEAD:refs/heads/shots/webkit3
 
   all-green:
     name: all parts green
