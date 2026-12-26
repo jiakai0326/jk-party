@@ -172,6 +172,12 @@ t_long:turn 80
 # 320 的手机（工具条、键盘、横放）：按得到、没有叠；横放时几个游戏的键不会扁掉（只在 WebKit 跑；每个大小量一次用 t_ios:t_small:shell-320x568 这种）
 t_ios:t_small 100
 t_ios:t_small:keys 110
+# 横放、左右有刘海（47 和 59）：字和按钮不可以在刘海里（canvas 上的字也查）
+t_ios:t_small:notch-shell 60
+t_ios:t_small:notch-chal 90
+t_ios:t_small:notch-room 85
+t_ios:t_small:notch-games-390x844-1of2 300
+t_ios:t_small:notch-games-390x844-2of2 300
 # 挑战、运动、大厅的数字，跟另外算的一份对（纯 node，25 组人）
 t_days 90
 t_chal_next 45
