@@ -15,6 +15,8 @@ const CASES = {
   boat: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
   tilt: { sig: 'ph', setup: st => { st.g.tl = 9; st.g.lives = 99; } },
   imp: { sig: 'ph', setup: st => { st.g.ph = 'meet'; st.g.meet = { by: st.g.ids[0], body: null, at: Date.now(), end: Date.now() + 8000 }; st.g.votes = {}; } },
+  charades: { sig: 'ph', setup: st => { st.g.ph = 'go'; st.g.word = '猫'; st.g.end = Date.now() + 8000; } },
+  chairs: { sig: 'ph,round', setup: st => { st.g.ph = 'grab'; st.g.seats = [st.g.alive[0]]; st.g.at = Date.now() + 2000; } },
   impout: { game: 'imp', sig: 'ph,round', setup: st => { st.g.ph = 'eject'; st.g.eject = { skip: true }; st.g.ejAt = Date.now() + 3000; } },
 };
 (async () => {
