@@ -153,6 +153,7 @@ body.glass .sh-bd .st-row{grid-template-columns:28px 1fr 38px 38px 46px 42px;min
 body.glass .sh-bd .st-head{min-height:32px;font-size:13px;color:var(--g-mu)}
 body.glass .sh-bd .st-row>b{color:var(--g-pr)}body.glass .sh-bd .st-g{font-size:14px}body.glass .sh-bd .st-best{color:var(--g-ok);font-size:14px}
 body.glass .sh-bd .line{min-height:46px;font-size:16px;border-color:var(--g-ln)}body.glass .sh-bd .line b{color:var(--g-pr)}
+body.glass .sh-bd .line>span{min-width:0;overflow-wrap:anywhere}body.glass .sh-bd .line>b{flex:none}
 body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystats span{font-size:13px}
 
 /* 横着拿、电脑：大厅左边广场、右边名单；导航在左边 / 下面 */
