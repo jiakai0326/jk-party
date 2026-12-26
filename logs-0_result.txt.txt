@@ -1,0 +1,19 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small 59s lane 1 | exit 1; 5 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"] | will run it again alone
+    | FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-shh .ib",".mic-row .pill"]
+    | FAILED 4
+RERUN t_ios:t_small alone (try 2 of 2) ...
+FAIL t_ios:t_small 30s lane 1 | exit 1; 4 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]
+    | FAILED 3
+::error title=FAIL t_ios t_small (twice)::second try: exit 1; 4 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAILED 3%0Afirst try: exit 1; 5 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:app：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ② 大厅 320x568:land：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]%0AFAIL ⑪ 开麦单：✕ 和「听着」手指按的范围有 40 [".mic-shh .ib",".mic-row .pill"]%0AFAILED 4
+
+REAL FAILURE: t_ios:t_small [exit 1; 4 FAIL line(s): FAIL ② 大厅 320x568:web：名字、讲什么、标题没有叠也没有被盖住 ["叠 玩勾勾乐×在运动","叠 在运动×在房间"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.5 min
+::error title=RED::FAIL t_ios:t_small 59s%0A1.5 min
+seconds: t_ios:t_small 59

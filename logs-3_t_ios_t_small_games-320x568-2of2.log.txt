@@ -1,0 +1,123 @@
+env 243 剩 0
+ios: WebKit 27.2
+LOOK banluck web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK banluck land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK swing web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK swing land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snake web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snake land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spy web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK spy land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tug web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tug land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | end #tgFlag「🚩」 257,228,55,62 lim 250
+LOOK bomb web out av「🤖」 335,154,58,58 | out SMALL「WWWWWWWWWWWW」 293,216,142,17 | out av「🤖」 335,267,58,58 | out bm-b「💣」 361,284,50,55 | out SMALL「小鱼Fish」 340,329,47,17 | small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK bomb land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK flap web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK flap land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK crew web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 26x40 nohold「⬆」 | small 26x40 nohold「➡」 | small 26x40 nohold「⬇」 | small 26x40 nohold「⬅」 | small 74x24 cw-btn「按」
+LOOK crew land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 33x40 nohold「⬆」 | small 33x40 nohold「➡」 | small 33x40 nohold「⬇」 | small 33x40 nohold「⬅」 | small 38x44 nohold「1」 | small 38x44 nohold「2」 | small 38x44 nohold「3」
+LOOK blind web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK blind land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK count web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK count land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK big2 web out B「2」 331,346,7,12 | out I「♠」 331,336,6,10 | small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 1/5 b2c「4♥4♥♥♥♥♥」 14,275,62,87 by pc「5♠5♠♠♠♠♠♠」 | covered 1/5 b2c「5♠5♠♠♠♠♠♠」 36,275,62,87 by pc「6♦6♦♦♦♦♦♦♦」
+LOOK big2 land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 1/5 b2c「4♥4♥♥♥♥♥」 121,73,62,87 by pc「5♠5♠♠♠♠♠♠」 | covered 1/5 b2c「5♠5♠♠♠♠♠♠」 143,73,62,87 by pc「6♦6♦♦♦♦♦♦♦」 | covered 1/5 b2c「6♦6♦♦♦♦♦♦♦」 165,73,62,87 by pc「6♣6♣♣♣♣♣♣♣」 | covered 1/5 b2c「6♣6♣♣♣♣♣♣♣」 187,73,62,87 by pc「8♦8♦♦♦♦♦♦♦♦♦」 | covered 1/5 b2c「8♦8♦♦♦♦♦♦♦♦♦」 209,73,62,87 by pc「10♠10♠♠♠♠♠♠♠」
+LOOK cham web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cham land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK just web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK just land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK whoami web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 52x34 #wEnd「结束这局」
+LOOK whoami land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 52x34 #wEnd「结束这局」
+LOOK likely web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK likely land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tod web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 39x34 #tdEnd「回大厅」
+LOOK tod land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 39x34 #tdEnd「回大厅」
+LOOK quiz web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 104x34 #qzShow「不等了，公布答案」
+LOOK quiz land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 104x34 #qzShow「不等了，公布答案」
+LOOK gartic web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK gartic land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hoo web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hoo land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 hoos「🐟鱼」 74,94,135,101 by startbar「🎲 摇骰子开」 | covered 4/5 hoos「🦐虾」 217,94,135,101 by startbar「🎲 摇骰子开」 | covered 4/5 hoos「🦀蟹」 359,94,135,101 by startbar「🎲 摇骰子开」 | covered 4/5 hoos「🐓鸡」 74,149,135,101 by #hooRoll「🎲 摇骰子开」 | covered 4/5 hoos「🎃葫芦」 217,149,135,101 by #hooRoll「🎲 摇骰子开」 | covered 4/5 hoos「🦌鹿」 359,149,135,101 by #hooRoll「🎲 摇骰子开」
+LOOK maid web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK maid land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK c4 web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 35x35 c4c「」
+LOOK c4 land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK numbomb web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 33x39 nbn「40」 | small 33x39 nbn「41」 | small 33x39 nbn「42」 | small 33x39 nbn「43」 | small 33x39 nbn「44」 | small 33x39 nbn「45」 | small 33x39 nbn「46」 | small 33x39 nbn「47」
+LOOK numbomb land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 52x39 nbn「40」 | small 52x39 nbn「41」 | small 52x39 nbn「42」 | small 52x39 nbn「43」 | small 52x39 nbn「44」 | small 52x39 nbn「45」 | small 52x39 nbn「46」 | small 52x39 nbn「47」
+LOOK cross web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK cross land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sumo web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sumo land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mole web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK mole land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK brawl web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK brawl land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK street web out B「WWWWWWWWWWWW」 -1,165,199,18 | out B「小鱼Fish」 286,122,35,39 | small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | end SPAN「⚡ POWER」 14,453,71,21 lim 454
+LOOK street land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | end SPAN「⚡ POWER」 78,389,71,21 lim 250
+LOOK stack web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK stack land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tiles web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tiles land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK miner web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK miner land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sprint web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sprint land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boss web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK boss land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK archery web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK archery land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chairs web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK chairs land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK split web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK split land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wheel web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK wheel land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK ladder web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK ladder land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK truth2 web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK truth2 land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK guessnum web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK guessnum land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK defuse web small 68x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 57x31 pill「✂️ 剪」
+LOOK defuse land small 94x30 #menuBtn「房间ARSZ」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 57x31 pill「✂️ 剪」
+LOOK pair web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK pair land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 173x30 pr-c「🍉等搭档…」 | covered 4/5 pr-c「🍉等搭档…」 16,107,173,30 by SPAN「🧊」 | small 173x30 pr-c「🔑等搭档…」 | covered 4/5 pr-c「🔑等搭档…」 197,107,173,30 by SPAN「🐢」 | small 173x30 pr-c「🍩等搭档…」 | covered 4/5 pr-c「🍩等搭档…」 379,107,173,30 by SPAN「🧲」 | small 173x30 pr-c「🧊等搭档…」
+LOOK taxi web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK taxi land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tilt web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK tilt land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sum web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sum land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK lock web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x2 nohold「1」 | small 94x2 nohold「2」 | small 94x2 nohold「3」 | small 94x2 nohold「4」 | small 94x2 nohold「5」 | small 94x2 nohold「6」
+LOOK lock land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sort web out av「🤖」 276,199,46,46 | out SMALL「阿花 收 🌙」 276,251,46,31 | small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK sort land out av「🤖」 553,45,46,46 | out SMALL「阿花 收 🌙」 553,97,46,31 | small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK simon web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK simon land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK keepup web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK keepup land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snakec web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snakec land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rope web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK rope land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK pong web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #pqCam「📷 关镜头」
+LOOK pong land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #pqCam「📷 关镜头」
+LOOK bow web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #bwCam「📷 关镜头」
+LOOK bow land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 94x36 #bwCam「📷 关镜头」
+LOOK dunk web out EM「WWWWWWWWWWWW」 301,415,64,15 | out B「0」 372,413,24,20 | out I「4」 420,416,8,13 | out EM「阿花」 452,414,26,18 | out B「0」 485,413,24,20 | out I「5」 533,416,8,13 | out EM「Muhammad Ali」 564,415,64,15 | out B「0」 635,413,24,20
+LOOK dunk land out EM「Muhammad Ali」 564,211,64,15 | out B「0」 635,209,24,20 | out I「6」 683,212,8,13 | out EM「小鱼Fish」 715,210,56,18 | out B「0」 778,209,24,20 | small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」
+LOOK escape web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK escape land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 BUTTON「」 29,112,165,66 by #ezMsg「符号要照顺序按。顺序的规」 | covered 4/5 BUTTON「」 202,112,165,66 by #ezMsg「符号要照顺序按。顺序的规」 | covered 4/5 BUTTON「」 374,112,165,66 by #ezMsg「符号要照顺序按。顺序的规」
+LOOK zap web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 115x30 #zpTap「👆 点画面开枪：关」 | covered 0/5 #zpTap「👆 点画面开枪：关」 13,391,115,30 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpRl「🔄换弹」 137,361,60,60 by zp-err「📷 镜头被拒绝了这个游」 | covered 0/5 #zpFire「◉开枪」 209,331,96,96 by zp-err「📷 镜头被拒绝了这个游」
+LOOK zap land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 115x30 #zpTap「👆 点画面开枪：关」 | covered 0/5 #zpTap「👆 点画面开枪：关」 13,187,115,30 by #zpCamRetry「🔄 再试一次」 | covered 0/5 #zpRl「🔄换弹」 405,163,54,54 by #zpCamRetry「🔄 再试一次」 | covered 0/5 #zpFire「◉开枪」 469,139,84,84 by #zpCamRetry「🔄 再试一次」
+LOOK snooker web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK snooker land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 56x36 #tqSpin「塞」 | small 50x36 #tqZoom「🔍」 | small 50x36 #tqQuit「认输」
+LOOK kart web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 36x36 #katSet「⚙️」
+LOOK kart land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | small 32x32 #katSet「⚙️」
+LOOK horde web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK horde land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hide web small 68x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK hide land small 94x30 #menuBtn「房间ARSZ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」 | covered 4/5 #hidJump「⬆️跳」 410,110,58,58 by #hidMain「🪄变成水果箱」
+用了 209 秒
+ok   没有程式错误 
+ALL OK
