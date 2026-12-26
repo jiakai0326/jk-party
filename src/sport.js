@@ -77,7 +77,7 @@
     S.b.querySelectorAll('[data-spk]').forEach(b => (b.onclick = () => { sfx.tap(); S.off(); const k = b.dataset.spk; SPR.K[k].cam ? spHow(k) : spForm(k); }));
   }
   function spHow(k) {
-    const K = SPR.K[k], S = spSheet(`${spHd(K.n)}<div class="sp-sc sp-how">${spIco(k)}</div><div class="sp-ft"><button class="gl-btn ye ch-w" id="spCam">${K.cam === 'gps' ? '用 GPS 量' : k === 'plank' ? '用镜头算秒' : '用镜头数'}</button><button class="gl-btn soft ch-w" id="spSelf">没有 camera，自己填</button></div>`);
+    const K = SPR.K[k], S = spSheet(`${spHd(K.n)}<div class="sp-sc sp-how">${spIco(k)}</div><div class="sp-ft"><button class="gl-btn ye ch-w" id="spCam">${K.cam === 'gps' ? '用 GPS 量' : k === 'plank' ? '用镜头算秒' : '用镜头数'}</button><button class="gl-btn soft ch-w" id="spSelf">${K.cam === 'gps' ? '不用 GPS' : '没有 camera'}，自己填</button></div>`);
     S.q('#spCam').onclick = () => { sfx.tap(); S.off(); spWork(k); }; S.q('#spSelf').onclick = () => { sfx.tap(); S.off(); spForm(k); };
   }
   const spSaid = (d, x) => fx.toast(`存好了：${spWhat(d)}${d.chs && d.chs.length ? '，也算进挑战了' : ''}${x || ''}`, 4000);
@@ -88,7 +88,7 @@
   function spForm(k, c, draw) {
     const K = SPR.K[k], id = chId(), I = (i, t, x = '') => `<div><label for="spI_${i}">${t}</label><input id="spI_${i}" ${x || 'inputmode="decimal"'} autocomplete="off"></div>`, two = (...a) => `<div class="ch-two">${a.join('')}</div>`; let ago = 0, more = 0;
     const F = K.u === 'rep' ? two(I('v', '几下', 'inputmode="numeric"'), I('m', '几分钟（可以不写）')) : K.u === 'sec' ? two(I('m', '几分', 'inputmode="numeric"'), I('s', '几秒', 'inputmode="numeric"')) : K.u === 'm' ? two(I('v', '几公里'), I('m', '几分钟')) + (K.need ? '' : '<p class="ch-mu">写一个就可以。</p>') : (k === 'other' ? I('n', '什么运动', `maxlength="${SPR.NAME}" placeholder="跳绳、瑜伽…"`) : '') + I('m', '几分钟');
-    const S = spSheet(`${spHd(K.n, K.cam ? '没有 camera，自己填' : '自己填')}<div class="sp-sc" id="spF">${F}${c ? '' : '<label>哪一天</label><div id="spDs"></div>'}${I('t', '一句话（可以不写）', `maxlength="${SPR.NOTE}"`)}</div><div class="sp-ft" id="spFt"><p class="ch-err" id="spE" role="alert"></p><button class="gl-btn ye ch-w" id="spOk">存</button></div>
+    const S = spSheet(`${spHd(K.n, K.cam && K.cam !== 'gps' ? '没有 camera，自己填' : '自己填')}<div class="sp-sc" id="spF">${F}${c ? '' : '<label>哪一天</label><div id="spDs"></div>'}${I('t', '一句话（可以不写）', `maxlength="${SPR.NOTE}"`)}</div><div class="sp-ft" id="spFt"><p class="ch-err" id="spE" role="alert"></p><button class="gl-btn ye ch-w" id="spOk">存</button></div>
       <div class="sp-cf" id="spC" hidden><p class="ch-mu" id="spW"></p><p class="sp-yg">请确保你填的是准的，不然 YANG</p><button class="gl-btn ye ch-w" id="spY">准的，存</button><button class="gl-btn soft ch-w" id="spN">回去改</button></div>`), q = S.q;
     S.b.addEventListener('input', () => { S.b.dirty = 1; q('#spE').textContent = ''; }); // 写了字以后，按到旁边不会整个不见
     const days = () => { const e = q('#spDs'); if (!e) return; const bt = (n, t) => `<button data-spa="${n}" aria-pressed="${ago === n}" class="${ago === n ? 'on' : ''}">${t}</button>`, sh = n => { const d = chToday(-n); return `${+d.slice(5, 7)}/${+d.slice(8)}`; };
