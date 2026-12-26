@@ -1,6 +1,6 @@
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path');
 let browser, srv, base; const errs = [];
-exports.sleep = ms => new Promise(r => setTimeout(r, ms));
+exports.srv = () => srv; exports.sleep = ms => new Promise(r => setTimeout(r, ms));
 exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: process.env.HTML || path.join(__dirname, '..', 'party.html'), live: o.live }); base = 'http://localhost:' + srv.port + '/'; browser = await chromium.launch({ args: o.args || (process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : []) }); return srv; }; // GPU=1：用真的显卡画（几个测试一起跑时，CPU 画图会互相抢到没得跑） // o.args：例如假镜头 / 假麦克风
 exports.client = async (name, o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1, permissions: o.perm || [] }), page = await ctx.newPage();

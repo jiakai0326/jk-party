@@ -166,7 +166,7 @@
   }
 
   function adminHTML() { // ⚙️ 超级管理：收起游戏 + 看 feedback
-    const fb = admin.fb, open = (fb || []).filter(f => !f.done), done = (fb || []).filter(f => f.done);
+    const fb = admin.fb && admin.fb.filter(f => f.game !== '🎤 麦'), open = (fb || []).filter(f => !f.done), done = (fb || []).filter(f => f.done);
     const row = f => `<div class="fbrow ${f.done ? 'done' : ''}"><div><b>${esc(f.name || '无名')}</b>${f.game ? ` <i>${esc(f.game)}</i>` : ''}<small>${new Date(f.at).toLocaleString('zh', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><p>${esc(f.msg)}</p></div><button class="pill" data-fbd="${f.id}" data-v="${f.done ? 0 : 1}">${f.done ? '还没好' : '改好了'}</button></div>`;
     return `<div class="sheetbg" id="adBg"><div class="sheet mn" id="adBox">
       <div class="sh-h"><div><b>超级管理</b><small>只有你看到</small></div><button class="ib" id="adX" aria-label="关掉">×</button></div>
