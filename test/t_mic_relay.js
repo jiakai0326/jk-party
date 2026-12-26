@@ -1,6 +1,6 @@
 // 🎤 直连不上（2026-12-22 他截图「0/1 人接通 · ⚡没有」）：声音改走服务器，听的人不用按就听到。
 // 这里不开 PeerJS（等于直连全部连不上），A 开麦 → B 收到服务器送来的声音、自己播放；A 的报告说「经服务器」，不跳出错误卡；A 关麦 → 不再送。
-const { boot, client, sleep, done, db } = require('./lib');
+const lib = require('./lib'), { boot, client, sleep, done } = lib, db = () => lib.srv().db;
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const toast = c => c.ev(() => (document.querySelector('.toast.on') || {}).textContent || '');
 const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
