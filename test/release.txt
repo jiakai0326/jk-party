@@ -71,6 +71,7 @@ t_lock:host 50
 t_away 120
 t_net 100
 t_lobby 80
+t_safe 60
 t_pool 120
 t_poolcup 120
 t_chain 90
