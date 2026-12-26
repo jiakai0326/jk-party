@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.85.0 — 2026-12-26 22:25
+- 旧 iPhone（iOS 16.4 以前）打得开
+- Previous README: `docs/archive/README_2026-12-26_2225.md`
+
 ## v0.84.0 — 2026-12-26 21:01
 - 手指按不到的牌和按钮、断网回来换回直连、躲猫猫转横直不再多占显卡
 - Previous README: `docs/archive/README_2026-12-26_2101.md`

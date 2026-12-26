@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4038473' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4039631' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -2692,6 +2692,13 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 .cl-li button{flex:none;min-width:92px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--g-pr);color:var(--g-on);font:700 15px/1 var(--fb)}.cl-li button:disabled{background:var(--g-ln);color:var(--g-mu)}
 #ov .hint.cl-tip{margin-top:10px}
 
+@supports not (color:color-mix(in srgb,red,red)){
+#ov .sheet,body.glass .sheet{background:var(--g-solid)}#ov :is(.gs-go,.rdy-go){background:linear-gradient(transparent,var(--g-solid) 20px)}
+.rm>.rm-go{background:linear-gradient(transparent,var(--bg) 26%)}.rm-pk .gbar{background:var(--g-sky1)}.rm-art,.sh-cov{background:var(--gc)}
+#ov .rdy-t{background:var(--g-solid);box-shadow:inset 0 0 0 1px var(--tc)}body:not(.glass) .gou-card{background:var(--hc)}
+.sfc{background:#1b1b24}.cw-col button{background:#142045;border-color:var(--c)}.df-big{background:var(--c)}.chx-gr button{background:var(--b)}
+}
+
 .dp-sum{display:flex;align-items:center;gap:18px;padding:14px 18px;margin-top:12px}.dp-sum.wait{height:128px;opacity:.5}
 .dp-ring{position:relative;flex:none;width:100px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dp-ring svg{position:absolute;inset:0;width:100%;height:100%}.dp-ring circle{fill:none;stroke:var(--g-ln);stroke-width:11}.dp-ring .v{stroke:var(--g-pr);stroke-linecap:round}
@@ -3185,6 +3192,7 @@ window.supabase = { createClient() { return { from, rpc, channel, removeChannel(
 })();
 (() => {
 const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
+{ const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; }
 const MAX = 12, VER = 4;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = $('#app');
@@ -29457,6 +29465,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.85.0', d: '2026-12-26', t: ['旧一点的 iPhone（iOS 15 到 16.3）以前会一直停在「打开中」，现在打得开', '旧 iPhone 上房间菜单和「开始」那一条不再透明'] },
 { v: '0.84.0', d: '2026-12-26', t: ['UNO、锄大地的牌和拆弹剪线，手指按得到了', '按「准备好」「直接开始」时，刚好别人也按，不会白按', '断网半分钟或从 Wi-Fi 换去流量，回来后声音和游戏动作会自己接好'] },
 { v: '0.83.0', d: '2026-12-26', t: ['👆 大厅和运动：手指按下去那一刻，按钮不会突然被换掉', '↩️ 登入到一半按返回：回上一步，不会整个离开', '📶 登入时没有网：马上告诉你，连上再按就可以', '🏃 看朋友的运动：等的时候写载入中，断网可以再试', '✨ 别的手机改过名字，大厅不会再闪一下'] },
 { v: '0.82.0', d: '2026-12-26', t: ['🎤 开麦有问题，手机会自己记下来（没有名字），不用截图'] },
@@ -29508,7 +29517,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.84.0';
+const APP_V = '0.85.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -30867,7 +30876,7 @@ const ids = V.players.map(p => p.id), sc = ids.map(id => [id, m.score[id] || 0])
 const lead = sc.filter(x => x[1] === top && top > 0);
 return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
 }
-const howHTML = how => { const s = String(how || '').split(/(?<=[。！？])\s*/).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
+const howHTML = how => { const s = (String(how || '').match(/[^。！？]*[。！？]?/g) || []).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
 const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id);
 const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
 function hostReqHTML() {
