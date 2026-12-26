@@ -429,10 +429,10 @@
     if (n) setTimeout(p2pDial, 4100);
   }
   const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
-  // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。4 秒后还有人没有直连就换一条新的，接好会自己全部重打（只换介绍人那条，通着的声音和资料线不受影响）
+  // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。1.5 秒后还有人没有直连就换一条新的（要比 4 秒的重打早，不然刚打出去的会跟旧的那条一起丢掉），接好会自己重打（只换介绍人那条，通着的声音和资料线不受影响）
   function p2pMine() {
     p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
-    p2p.mineT = setTimeout(() => { if (p2p.peer !== peer || !peer || peer.destroyed || peer.disconnected || !p2p.ok) return; if (p2pPeers().some(id => { const c = p2p.conns[id]; return !(c && c.open) || p2pDown(c); })) try { peer.disconnect(); } catch {} }, 4050);
+    p2p.mineT = setTimeout(() => { if (p2p.peer !== peer || !peer || peer.destroyed || peer.disconnected || !p2p.ok) return; if (p2pPeers().some(id => { const c = p2p.conns[id]; return !(c && c.open) || p2pDown(c); })) try { peer.disconnect(); } catch {} }, 1500);
   }
   function p2pDial() { // 两个人里 id 比较小的那个负责打过去
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
@@ -456,7 +456,7 @@
     let re = 0, rn = 0, rt = 0; // rn = 跟 PeerJS 服务器断线后试了几次
     const mk = () => { try {
       const peer = (p2p.peer = new Peer(p2pId(me.id), { debug: 0 }));
-      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零
+      peer.on('open', () => { if (p2p.peer !== peer) return; p2p.ok = true; p2p.err = ''; if (rn) { p2p.tries = {}; p2p.dial = {}; mic.tries = {}; for (const c of Object.values(mic.out)) if (!c.open) c._t = 0; } rn = 0; p2pDial(); }); // 接回来：之前断网时加长的等待全部归零，还没有人接的那几通马上重打（多半跟旧的那条线一起丢了）
       peer.on('connection', c => { const pid = c.metadata && c.metadata.pid; if (!pid) return; const old = p2p.inPend[pid]; if (old && old !== c && !old.open) { try { old.close(); } catch {} } p2p.inPend[pid] = c; p2pWire(c, pid); });
       peer.on('call', c => micOnCall(c)); // 🎤 有人开麦
       // 断线：第一次马上接，之后隔 1、2、4…最多 15 秒。以前没有等：没网络时 WebSocket 一开就断，变成一秒重连几十上百次（手机烫）
