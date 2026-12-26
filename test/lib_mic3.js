@@ -13,7 +13,7 @@ exports.root = file => { if (process.platform !== 'linux') { console.log('SKIP �
   let out = ''; const k = spawn('sudo', ['-E', 'env', 'PATH=' + process.env.PATH, 'HOME=' + process.env.HOME, process.execPath, file, ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'inherit'] });
   k.stdout.on('data', d => { out += d; process.stdout.write(d); });
   const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=MIC3 ' + process.argv.slice(2).join(' ') + '::' + out.replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
-  const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('sudo pkill -f headless_shell; sudo pkill -f t_mic3.js'); process.exit(1); }, 520000);
+  const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('for i in 0 1 2 3 4 5; do sudo ip netns pids p$i | xargs -r sudo kill -9; done; sudo pkill -f t_mic3.js'); process.exit(1); }, 520000);
   k.on('exit', c => { clearTimeout(late); note(); process.exit(c == null ? 1 : c); }); return false; };
 
 function PROBE({ hz }) { if (!navigator.mediaDevices) return; // 每一页先跑：假的麦 + 量声音的耳朵
@@ -106,4 +106,4 @@ exports.useDiff = (a, b) => { const s = (b.at - a.at) / 1000, avg = f => b.o.red
 exports.srvRate = async (cs, t0, t1) => { const S = {}; for (const c of cs) { const m = await c.ev(() => window.__h.sentAt); for (const k in m) if (k * 1000 >= t0 - 1000 && k * 1000 < t1) S[k] = (S[k] || 0) + m[k] * cs.length; } const v = Object.values(S); const by = {}; for (const c of cs) { const m = await c.ev(() => window.__h.sent); for (const k in m) by[k] = (by[k] || 0) + m[k]; } return { by, peak: Math.max(0, ...v), avg: Math.round(v.reduce((a, b) => a + b, 0) / Math.max(1, (t1 - t0) / 1000)) }; };
 exports.end = async cs => { for (const c of cs) { await c.close(); quiet(`ip netns del p${c.i}; ip link del v${c.i}`); net(c.i); } };
 exports.srv = () => srv;
-exports.quit = async () => { for (const c of all) await c.close(); srv.close(); };
+exports.quit = async () => { for (const c of all) await c.close(); srv.close(); for (const i of HZ.keys()) quiet(`ip netns del p${i}; ip link del v${i}`); quiet('ip link del br3'); }; // 收干净：同一台机器后面还有别的测试

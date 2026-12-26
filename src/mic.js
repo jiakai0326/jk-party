@@ -146,7 +146,7 @@
   }
   function micSync() { // 开着麦：打给还没打到的人；走了的人挂掉
     if (!mic.on || !mic.stream || MV.rev || !p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
-    for (const pid of Object.keys(mic.out)) if (!online.has(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
+    for (const pid of Object.keys(mic.out)) if (p2pLeft(pid)) { try { mic.out[pid].close(); } catch {} delete mic.out[pid]; delete mic.st[pid]; }
     const outs = Object.keys(mic.out);
     for (const pid of p2pPeers()) {
       const c = mic.out[pid], dc = !!(p2p.conns[pid] && p2p.conns[pid].open);
