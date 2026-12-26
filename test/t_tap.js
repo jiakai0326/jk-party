@@ -1,4 +1,4 @@
-// 👆 房间里和游戏里：手指按着的那一下，刚好别人动作、画面重画，放手有没有反应。node test/t_tap.js [room|game|swap][:old][:游戏+游戏]
+// 👆 房间里和游戏里：手指按着的那一下，刚好别人动作、画面重画，放手有没有反应。node test/t_tap.js [room|game|swap|slide|hold][:old][:游戏+游戏]
 // old = 拿 index.html（线上那一版）量，只印数字。名字全部是假的
 const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'room').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), KS = (ARG.slice(1).find(x => x !== 'old') || '').split('+').filter(Boolean);
 if (OLD) process.env.HTML = path.join(__dirname, '..', 'index.html');
@@ -51,6 +51,20 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
       for (const c of all) for (let i = 0; i < 6; i++) { // 每次重找：按了画面会换
         const s = await c.ev(i => { const L = [...document.querySelectorAll('#app .nohold')].filter(e => e.onclick && !e.onpointerdown && !e.disabled && e.getClientRects().length); document.querySelectorAll('[data-zz]').forEach(e => e.removeAttribute('data-zz')); const e = L[(i * 3) % Math.max(1, L.length)]; if (!e) return ''; e.setAttribute('data-zz', 1); return e.outerHTML.slice(0, 70); }, i); if (!s) break; const r = await press(c, '[data-zz]', async () => {}, '手指', 90); if (!r) continue; n++; if (r.did) d++; else no.push(s); }
       if (n) { put(`INFO ${k}：手指点「按一下」的按钮，有反应 ${d}/${n}`); say(`${k} · 手指点得到`, n > 0 && d === n, no.slice(0, 2)); } else put(`INFO ${k}：现在没有这种按钮`); await H.ev(() => window.__party.lobby.toLobby()); await sleep(450); }
+    await fin();
+  }
+
+  if (WHAT === 'slide') { // 飞船危机的拉杆：拉到一半，别人做对了一个指令，画面更新，放手有没有算
+    const R = { 手指: [0, 0], 滑鼠: [0, 0] }; for (const c of all) c.id = await c.p('me.id');
+    for (let i = 0; i < 24 && R.手指[1] + R.滑鼠[1] < 16; i++) { const how = i % 2 ? '滑鼠' : '手指';
+      await H.p("window.__party.lobby.pickGame('crew')"); await sleep(250); await H.p('window.__party.lobby.start()'); await sleep(2700);
+      for (const c of all) { const q = await c.ev(() => { const e = document.querySelector('#app [data-cws]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { cid: e.dataset.cws, x: r.x, y: r.y + r.height / 2, w: r.width }; }); if (!q) continue;
+        const o = await H.ev(([id, cid]) => { const g = window.__party.state().g, L = Object.values(g.ord).filter(o => o && o.cid !== cid && g.ctl[o.cid].own !== id)[0]; return L ? { cid: L.cid, val: L.val, own: g.ctl[L.cid].own } : null; }, [c.id, q.cid]), him = o && all.find(x => x.id === o.own); if (!him) continue;
+        const at = k => [q.x + 12 + (q.w - 24) * k, q.y], T = (type, p) => c.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), mv = p => (how === '手指' ? T('touchMove', p) : c.page.mouse.move(...p));
+        if (how === '手指') await T('touchStart', at(0)); else { await c.page.mouse.move(...at(0)); await c.page.mouse.down(); } await mv(at(.2)); await sleep(60); await lim(him.p(`cwAct('${o.cid}', ${o.val})`), 800); await sleep(160); for (const k of [.4, .6, .75]) { await mv(at(k)); await sleep(50); } if (how === '手指') await T('touchEnd'); else await c.page.mouse.up(); await sleep(700);
+        R[how][1]++; if ((await H.st()).g.vals[q.cid] === 3) R[how][0]++; }
+      await H.p('window.__party.lobby.toLobby()'); await sleep(450); }
+    for (const how in R) { put(`INFO 拉杆拉到一半别人做对了（${how}）：放手有算 ${R[how][0]}/${R[how][1]}`); say(`拉杆（${how}）每次都算`, R[how][1] > 1 && R[how][0] === R[how][1], R[how]); }
     await fin();
   }
 

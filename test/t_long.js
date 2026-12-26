@@ -1,4 +1,4 @@
-// 🌙 玩一整晚会不会越来越卡：同一页连续玩很多局，量有没有东西一直往上。node test/t_long.js [play|away|hall][:3d|mix][:old][:局数]
+// 🌙 玩一整晚会不会越来越卡：同一页连续玩很多局，量有没有东西一直往上。node test/t_long.js [play|away|stay|hall][:3d|mix|quick][:old][:局数]
 // play = 房间 → 游戏 → 成绩 → 再来一局 → 换游戏 → 回大厅再开房间；away = 切出去再回来 10 次、转横直 10 次；hall = 大厅放着 10 分钟（时钟调快）
 // old = 拿 index.html 量，只印数字。名字全部是假的
 const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'play').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), D3 = !ARG.includes('mix'), NUM = +ARG.find(x => /^\d+$/.test(x)) || 0;
@@ -46,7 +46,7 @@ async function hallPage() { // 两个登入了的朋友都在大厅；量第一�
   const fin = async () => { put('BAD ' + bad); put('ERRORS ' + JSON.stringify(endHall ? await endHall() : await done([H]))); note(); process.exit(0); };
 
   if (WHAT === 'play') {
-    const G = D3 ? ['hook', 'kart', 'hide', 'rush', 'hao'] : ['tug', 'shoot', 'quiz', 'snake', 'crew', 'snipe', 'draw', 'blast', 'bomb', 'horde'], N = NUM || (D3 ? 25 : 30), every = 5, GF = {}, ends = [];
+    const QK = ARG.includes('quick'), G = QK ? ['hook', 'tug', 'quiz', 'shoot', 'snake'] : D3 ? ['hook', 'kart', 'hide', 'rush', 'hao'] : ['tug', 'shoot', 'quiz', 'snake', 'crew', 'snipe', 'draw', 'blast', 'bomb', 'horde'], N = NUM || (QK ? 10 : D3 ? 25 : 30), every = 5, GF = {}, ends = [];
     A = await client('阿一', { room: (await H.st()).code, init: "window.__wkQ='low'" }); await sleep(800); await H.click('#bot', 300);
     // 先热身一次（每个游戏第一次会载入自己的东西，不算漏）
     const play = async (k, i) => {
@@ -59,7 +59,7 @@ async function hallPage() { // 两个登入了的朋友都在大厅；量第一�
     };
     for (const k of G) await play(k, -1); await sleep(1500); const zero = await meas(); row('热身后', zero);
     for (let i = 0; i < N; i++) { if (Date.now() - T0 > 470000) { put('时间到，只玩了 ' + i + ' 局'); break; } await play(G[i % G.length], i);
-      if (i % every === every - 1) { if (i % 10 === 9) { // 回首页再开一间
+      if (i % every === every - 1) { if (QK || i % 10 === 9) { // 回首页再开一间
           await H.p('window.__party.lobby.exit()'); await sleep(700); await H.p('void createRoom()'); await (await H.page.waitForSelector('.lobby', { timeout: 9000 })).dispose(); /* 不放掉的话，测试自己会一直抓着旧的画面 */ await sleep(300); const c = (await H.st()).code; await A.ev(c => window.__party.x('joinRoom')(c), c); await sleep(900); await H.click('#bot', 300); }
         await sleep(1200); row('第 ' + (i + 1) + ' 局后', await meas()); } }
     const last = R[R.length - 1]; put('多了什么：' + JSON.stringify(diff(zero, last))); put('不在画面上可是还活着的：' + last.detR); put('有成绩卡：' + ends.length + ' 次 ' + [...new Set(ends)].join(' '));
@@ -83,9 +83,9 @@ async function hallPage() { // 两个登入了的朋友都在大厅；量第一�
   }
   if (WHAT === 'stay') { // 同一局放着打：显卡里的贴图、几何有没有一直往上（人物远近那几级会慢慢补齐，补齐就要停）
     await H.click('#bot', 300); await H.click('#bot', 300); const Q = ['hook', 'kart', 'hide', 'rush'].filter(k => ARG.length < 2 || !ARG.some(x => ['hook', 'kart', 'hide', 'rush'].includes(x)) || ARG.includes(k));
-    for (const k of Q) { await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(4000); const L = [];
-      for (let i = 0; i <= 8; i++) { await H.cdp.send('HeapProfiler.collectGarbage'); const m = await met(); L.push({ s: 4 + i * 12, heap: +(m.JSHeapUsedSize / 1048576).toFixed(1), nodes: m.Nodes, ...(await H.ev(() => { const g = window.__L.gl.map(w => w.deref()).filter(g => g && !g.isContextLost()), S = window.__party.state(), f = window.__L.F.splice(0).sort((a, b) => a - b); return { ...(g[0] || {}).__n, f50: Math.round(f[f.length >> 1] || 0), ph: S.g && S.g.ph, r: S.g && S.g.round }; })) }); if (i < 8) { for (let j = 0; j < 4; j++) { await H.page.setViewportSize(i >= 4 && j % 2 ? { width: 760, height: 390 } : { width: 390, height: 760 }); await sleep(3000); } } }
-      put(k + '（头 5 次没转，后面一直转横直）\n   ' + L.map(x => JSON.stringify(x)).join('\n   ')); await H.page.setViewportSize({ width: 390, height: 760 }); await H.ev(() => window.__party.lobby.toLobby()); await sleep(900); }
+    for (const k of Q) { await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(4000); const L = [], n = NUM || 8; let tx0 = null; const txs = async () => { const o = await H.cdp.send('Runtime.evaluate', { expression: 'THREE.Texture.prototype', objectGroup: 'q' }), q = await H.cdp.send('Runtime.queryObjects', { prototypeObjectId: o.result.objectId, objectGroup: 'q' }), v = (await H.cdp.send('Runtime.callFunctionOn', { objectId: q.objects.objectId, functionDeclaration: 'function () { const r = {}; for (const t of this) { const m = t.image || {}, k = (t.isDataTexture ? "Data" : t.isCanvasTexture ? "Canvas" : "Tex") + (m.width || 0) + "x" + (m.height || 0); r[k] = (r[k] || 0) + 1; } return r; }', returnByValue: true })).result.value; await H.cdp.send('Runtime.releaseObjectGroup', { objectGroup: 'q' }); return v; };
+      for (let i = 0; i <= n; i++) { await H.cdp.send('HeapProfiler.collectGarbage'); const m = await met(); L.push({ s: 4 + i * 12, heap: +(m.JSHeapUsedSize / 1048576).toFixed(1), nodes: m.Nodes, ...(await H.ev(() => { const g = window.__L.gl.map(w => w.deref()).filter(g => g && !g.isContextLost()), S = window.__party.state(), f = window.__L.F.splice(0).sort((a, b) => a - b); return { ...(g[0] || {}).__n, f50: Math.round(f[f.length >> 1] || 0), ph: S.g && S.g.ph, r: S.g && S.g.round }; })) }); if (i === 1) tx0 = await txs(); if (i < n) { for (let j = 0; j < 4; j++) { await H.page.setViewportSize(i >= n / 2 && j % 2 ? { width: 760, height: 390 } : { width: 390, height: 760 }); await sleep(3000); } } }
+      put(k + '（头一半没转，后面一直转横直）\n   ' + L.map(x => JSON.stringify(x)).join('\n   ')); put('   贴图 开始 ' + JSON.stringify(tx0) + '\n   贴图 最后 ' + JSON.stringify(await txs())); await H.page.setViewportSize({ width: 390, height: 760 }); await H.ev(() => window.__party.lobby.toLobby()); await sleep(900); }
     await fin();
   }
   if (WHAT === 'hall') { // 首页放着：登入、挑战、谁在线全部照上线的开关开着；真的时间，不调快（调快连动画也快，重画次数会假）

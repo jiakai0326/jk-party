@@ -9077,11 +9077,12 @@
   // 👆 房间和游戏里：手指按着一个按钮，刚好别人动作，整块重画会把那一格换掉 = 白按（准备单、投票、选答案）。
   // 同一题 / 同一段、那个按钮还在 → 等放开、按到了才画（shCalm，最多 1.5 秒）。换题、换人出牌、开始、结束 → 照旧马上画，不会把这一下算去下一题。
   let rmEl = null, rmElK = '', rmF = 0;
-  const rmKeyOf = () => (S ? JSON.stringify([code, S.phase, S.game, S.gid, S.hostId, S.rdy && S.rdy.at, S.phase === 'play' ? Object.values(S.g || {}).filter(v => v === null || typeof v !== 'object') : 0]) : '');
-  function rmPress(e) { // 只管「按一下」的按钮（onclick）；摇杆、按着不放的那些不等
-    let t = e.target; while (t && t !== document && !t.onclick) t = t.parentElement;
-    if (!t || t === document || /^(CANVAS|INPUT|TEXTAREA)$/.test(t.tagName) || t.classList.contains('sheetbg') || !(app.contains(t) || ov.contains(t))) return false;
-    rmEl = t; rmElK = rmKeyOf(); return true;
+  const rmSl = e => e.tagName === 'INPUT' && e.type === 'range' && !!e.onchange; // 拉的那种（飞船的拉杆）：拉到一半换掉 = 白拉。拉到第几格跟现在是第几个指令没有关系，所以只看还是不是同一关
+  const rmKeyOf = e => { const g = S && S.phase === 'play' && S.g; return S ? JSON.stringify([code, S.phase, S.game, S.gid, S.hostId, S.rdy && S.rdy.at, g ? (rmSl(e) ? [g.ph, g.stage, g.round] : Object.values(g).filter(v => v === null || typeof v !== 'object')) : 0]) : ''; };
+  function rmPress(e) { // 只管「按一下」的按钮（onclick）和拉杆；摇杆、按着不放的那些不等
+    let t = e.target; if (!rmSl(t)) while (t && t !== document && !t.onclick) t = t.parentElement;
+    if (!t || t === document || (/^(CANVAS|INPUT|TEXTAREA)$/.test(t.tagName) && !rmSl(t)) || t.classList.contains('sheetbg') || !(app.contains(t) || ov.contains(t))) return false;
+    rmEl = t; rmElK = rmKeyOf(t); return true;
   }
   const rmStill = h => { const e = rmEl, D = x => Object.keys(x.dataset); return [...htmlT(h).querySelectorAll(e.tagName)].some(x => x.id === e.id && !x.disabled === !e.disabled && (x.id || D(x).length ? D(x).every(k => x.dataset[k] === e.dataset[k]) : x.className === e.className && x.textContent === e.textContent)); };
   function render(force) {
@@ -9131,7 +9132,7 @@
     if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
     const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
-    if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf() && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小
+    if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小
       rmF = force === true || rmF === true ? true : rmF === 0 ? force || 'any' : rmF === force ? force : 'any';
       const c = code; return shCalm('rm', () => { const f = rmF; rmF = 0; if (S && code === c) render(f === 'any' ? undefined : f); });
     }
@@ -9224,8 +9225,8 @@
   document.addEventListener('contextmenu', e => { if (!typing(e)) e.preventDefault(); });
   document.addEventListener('selectstart', e => { if (!typing(e)) e.preventDefault(); });
   // 按一下才算的按钮（只有 onclick）不可以挡：挡了 touchstart，手机就不会给 click，用手指按永远没反应（UNO 的牌、锄大地的牌、拆弹的剪线）。电脑的滑鼠没有这件事，所以以前看不出来
-  const tapOnly = e => { let t = e.target; while (t && t !== document && !t.onclick && !t.onpointerdown) t = t.parentElement; return !!t && t !== document && t.tagName !== 'CANVAS' && !!t.onclick && !t.onpointerdown; };
-  document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.nohold,canvas') && e.cancelable && !tapOnly(e)) e.preventDefault(); }, { passive: false });
+  const tapOnly = (e, n) => { let t = e.target; while (t !== n && !t.onclick && !t.onpointerdown) t = t.parentElement; return n.tagName !== 'CANVAS' && !!t.onclick && !t.onpointerdown; };
+  document.addEventListener('touchstart', e => { const n = e.target.closest && e.target.closest('.nohold,canvas'); if (n && e.cancelable && !tapOnly(e, n)) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });

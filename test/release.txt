@@ -154,3 +154,9 @@ t_flow:net 15
 t_flow:back 40
 t_flow:who 110
 t_flow:fade 75
+# 房间和游戏里：手指按着时别人动作、手指点得到每一颗按钮（2026-12-26）
+t_tap:room 90
+t_tap:swap 50
+t_tap:hold 75
+# 同一页玩很多局：计时器、监听、3D 画面、声音引擎没有越叠越多（长的自己跑：t_long:play:3d:40、t_long:stay、t_long:hall）
+t_long:play:quick 150
