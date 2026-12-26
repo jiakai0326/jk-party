@@ -88,8 +88,8 @@
   const pchar = id => { const p = P().find(x => x.id === id); return p ? (p.ch ? (chxKey[p.ch] ? chxKey[p.ch].k : chxOf(id).k) : p.bot ? '🤖' : '') : ''; };
   const avatar = (id, cls = '', inner) => { const ch = inner == null ? pchar(id) : ''; return `<span class="av ${cls} ${ch ? 'chr ' + chxCls(id) : ''} ${isOn(id) ? '' : 'off'}" data-mv="${esc(id)}" style="--c:${pcolor(id)}">${inner != null ? inner : ch || esc(pname(id).slice(0, 1))}</span>`; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  // 横放时左边、右边的刘海占几像素（没有 = 0）：铺满画面的 canvas 上，靠边的字要自己退进去。nzAt(0) 左、nzAt(1) 右；每秒最多量一次
-  let nzT = 0, nzV = [0, 0]; const nzAt = i => { if (innerWidth <= innerHeight) return 0; const n = Date.now(); if (Math.abs(n - nzT) > 1000) { nzT = n; const c = getComputedStyle(document.documentElement); nzV = ['--zl', '--zr'].map(k => parseFloat(c.getPropertyValue(k)) || 0); } return nzV[i]; };
+  // 横放时左边、右边的刘海占几像素（没有 = 0）：铺满画面的 canvas 上，靠边的字要自己退进去。nzAt(0) 左、nzAt(1) 右；每 0.3 秒最多量一次
+  let nzT = 0, nzV = [0, 0]; const nzAt = i => { if (innerWidth <= innerHeight) return 0; const n = Date.now(); if (Math.abs(n - nzT) > 300) { nzT = n; const c = getComputedStyle(document.documentElement); nzV = ['--zl', '--zr'].map(k => parseFloat(c.getPropertyValue(k)) || 0); } return nzV[i]; };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
   // 分队：开始前的准备画面每人可以选红 / 蓝（st.pickTeam[id] = 0 红 | 1 蓝，st.pickAt 记什么时候选）。没选的补进人少的那队，两队人数差不超过 1（红队可以多 1 个）；还是不平均就搬最后选的人。
   // 回传 [红, 蓝, 红, 蓝…]，各游戏照旧用 index % 2 分队（0 = 红）。没人选：真人先排、再电脑，一样一红一蓝轮流。
