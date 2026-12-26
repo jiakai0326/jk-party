@@ -296,10 +296,11 @@
       pv = v; ps = s; pt = performance.now(); put();
     };
     o.end = async () => {
-      free(); if (off && pv > off && late === 1) fx.toast('网络不通，半夜后做的没有存到', 6000); else if (cut) fx.toast(`半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}`, 7000);
+      free(); const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
       if (on && !pv) fx.toast('还没有数到，所以没有存', 3500);
-      if (!chDraft.mine().length) return;
+      if (!chDraft.mine().length) { if (nt) fx.toast('网络不通，' + nt, 7000); return; }
       const b = Math.max(0, o.base), r = await chFlush(); if (r.data && c.free) c.free(r.data); else if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (b < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) { fx.toast('网络不通。先放在手机，有网络会自动送', 4500); draw(c); } else if (r.err) { sfx.err(); fx.toast(r.err, 4500); }
+      if (nt && (r.data || r.net)) fx.toast(r.net ? `网络不通。前面的先放在手机，有网络会自动送。${nt}` : nt, 7000); // 放最后：提示一次只有一句，先讲会被「存好了」盖掉
     };
     o.k = c.kind; ui = (CH_K[c.kind].cam ? chCam : chRun)(o); if (c.free && $('.ch-full')) $('.ch-full').classList.add('sp-free'); // 随时记的没有目标：不画那一条
   }
