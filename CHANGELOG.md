@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.80.0 — 2026-12-26 16:12
+- 新朋友走一遍：修好 10 处按不到、被挡住、被切掉的地方
+- Previous README: `docs/archive/README_2026-12-26_1612.md`
+
 ## v0.79.0 — 2026-12-26 15:23
 - 勾勾乐：有人网络停一下再回来，很快就站回对的地方
 - Previous README: `docs/archive/README_2026-12-26_1523.md`
