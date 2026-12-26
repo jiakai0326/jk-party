@@ -91,6 +91,7 @@ app=squeeze(app,'app'); early=squeeze(early,'early')
 assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式
 out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
+assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(len(out)))
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit
 _d=[v for v in _nv if _k(v)>_k(VERSION)]
 print('news: v%s ok'%VERSION + (('，草稿（玩家还看不到）：'+', '.join(_d)) if _d else ''))

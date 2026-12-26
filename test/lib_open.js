@@ -24,5 +24,5 @@ module.exports = async (o = {}) => {
 // 页面里自己记：什么时候看到登入页、大厅，什么时候整个 app 到了（毫秒，从按链接开始算）
 module.exports.clock = () => {
   const T = window.__T = {}, vis = s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, mark = (k, f) => { if (!T[k] && f()) { T[k] = -1; requestAnimationFrame(() => setTimeout(() => (T[k] = Math.round(performance.now())), 0)); } };
-  const id = setInterval(() => { mark('see', () => vis('#auE')); mark('two', () => vis('#auP')); mark('hall', () => vis('[data-nav=me]')); if (!T.app && window.__party) T.app = Math.round(performance.now()); }, 25);
+  const id = setInterval(() => { mark('see', () => vis('#auE') || vis('#auGg')); mark('mail', () => vis('#auE')); mark('two', () => vis('#auP')); mark('hall', () => vis('[data-nav=me]')); if (!T.app && window.__party) T.app = Math.round(performance.now()); }, 25);
 };
