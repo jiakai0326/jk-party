@@ -129,3 +129,4 @@ t_aubug_full 70
 t_aubug_two 40
 t_aubugb_who 25
 t_aubugb_room:hall 75
+t_aubugb_room:kick 20

@@ -286,10 +286,11 @@
     if (!S || !code || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || !(code === HALL ? hallFull() : seatN(S, rows) >= MAX)) { noSeat = 0; return; }
     if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(c === HALL ? '大厅满了（最多 ' + MAX + ' 人）。等一下再进，或者自己开一间' : ROOM_FULL); }
   }, 2000);
+  let rowN = 0, rowMin = 0; // 第几次问名单。请人出去以后，之前问的那几次才回来 = 旧的，不可以用（会把他加回来）
   async function loadRows() {
-    const c = code;
+    const c = code, n = ++rowN;
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
-    if (data && c === code) rows = netClean(data);
+    if (data && c === code && n > rowMin) { rowMin = n; rows = netClean(data); }
   }
   // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
   let seenAt = 0, goneAt = 0;
@@ -616,7 +617,7 @@
     },
     async kick(id) {
       if (id === S.hostId) return;
-      if (!isBot(id)) await sb.from('ndg_players').delete().eq('code', code).eq('pid', id);
+      if (!isBot(id)) { const c = code; await sb.from('ndg_players').delete().eq('code', c).eq('pid', id); if (code !== c) return; rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
