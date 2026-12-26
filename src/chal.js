@@ -121,7 +121,7 @@
   }
   async function chFlush(say) { // 全部送。回最后那一份的结果；有一份送不出去就回 net
     if ($('.ch-full')) return {}; let out = {}; const T = [], hd = await chHeld(); // 正在做的那一份不要送
-    for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data) T.push(`帮你存好刚才的 ${n}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net) break; }
+    for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data) T.push(`帮你存好刚才的 ${n}${d.add && CH_K[d.k] && d.add.p_day < chToday() ? '，只进记录，不算进挑战' : ''}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net) break; }
     if (say && T.length) fx.toast(T.join('。'), 6000); if (chDraft.mine().length) chLater(); else $$('.ch-pend').forEach(e => e.remove()); return out;
   }
   const chFlushSay = () => chFlush(1);
