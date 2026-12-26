@@ -45,6 +45,16 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(shActT); shActT = 0; } else if (shAlive()) shAct(); });
   window.addEventListener('resize', () => { if (!shAlive()) return; clearTimeout(shFigs.t); shFigs.t = setTimeout(() => { if (!shAlive()) return; shFigs.forEach((f, k) => { if (f.cv && f.cv.isConnected) shFig(k, f.cv, f.who, f.me); }); }, 200); });
 
+  // ── 👆 手指按着的时候不换列表 ──
+  // 列表自己会更新（谁在线、朋友的运动、挑战）。手指刚按下去、还没放开，那一格被换成新的，iPhone 就当作没按到。所以按着的时候先记住，放开、按到了才换。
+  // shCalm(哪一块, 怎样换)：没按着 = 马上换；按着 = 同一块只留最后一次。开始滑、放开、按着超过 1.5 秒都会换，不会一直不更新
+  const shLate = new Map(); let shHeld = false, shHeldT = 0;
+  const shLateGo = () => { shHeld = false; clearTimeout(shHeldT); const L = [...shLate.values()]; shLate.clear(); for (const f of L) try { f(); } catch (e) { console.error(e); } };
+  function shCalm(k, f) { if (shHeld) return void shLate.set(k, f); shLate.delete(k); f(); }
+  { const on = (t, f) => window.addEventListener(t, f, { capture: true, passive: true }), wait = ms => { clearTimeout(shHeldT); shHeldT = setTimeout(shLateGo, ms); };
+    on('pointerdown', () => { if (code) return; shHeld = true; wait(1500); }); on('pointercancel', shLateGo);
+    on('pointerup', () => { if (shHeld) wait(350); }); on('click', () => { if (!shHeld && !shLate.size) return; shHeld = false; wait(0); }); } // 放开以后 click 才来：按钮自己做完事，再换列表
+
   // ── 小零件 ──
   const shWho = u => chxVar(u.ch || u.id, u.cv), shAv = (u, c = '') => `<span class="cxi sh-av ${c} ${chxCls(shWho(u))}"></span>`, shMe = () => ({ id: me.id, name: me.name, ch: me.ch, cv: me.cv });
   const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
@@ -206,6 +216,11 @@
     shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell(); // olSync：online.js「回到首页」，会清掉上次讲的
   }
   const shLn = () => { const e = $('#chLn'), d = e && chxOf(me.ch); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; // 人物的名字和一句介绍
+  function shFace(same) { // 别的手机改过名字 / 人物（auth.js 的 auFresh）：只换那几个字和人物。以前整页重画，大厅会再淡入一次，像闪一下
+    if (!same) return shellDraw(); shCalm('face', () => {
+      if (!shAlive()) return; const c = $('#chBig canvas'), n = $('.sh-name.who2') || $('.sh[data-t="link"] #chBig b'); if (c) shFig('me', c, chxVar(me.ch, me.cv), 1); if (n) n.textContent = me.name; shLn(); $$('.ch-me').forEach(e => chFig(e));
+    });
+  }
   const shPick = () => { sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => shAlive(), ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); shLn(); const c = $('#chBig canvas'); if (c) shFig('me', c, chxVar(k, v), 1); shGet(() => olSync(1)); AUTH.face(); } }); };
   function shBindRooms() { $$('[data-room]').forEach(b => (b.onclick = () => { sfx.tap(); shNeed(() => joinRoom(b.dataset.room)); })); const h = $('#hall'); if (h) h.onclick = () => { sfx.unlock(); shNeed(() => joinRoom(HALL)); }; const a = $('#shAllR'); if (a) a.onclick = () => { shMore = !shMore; $('#shRooms').innerHTML = shRoomsH(shRooms(shPeople())); shBindRooms(); }; }
   function shBindGames(box) { box.querySelectorAll('[data-shg]').forEach(b => (b.onclick = () => { sfx.tap(); shGame(b.dataset.shg); })); box.querySelectorAll('[data-shc]').forEach(b => (b.onclick = () => { sfx.tap(); shCat = b.dataset.shc; shQ = ''; const f = $('#shFind'); if (f) f.value = ''; shPaintGames(); if (!b.closest('#shTabs')) window.scrollTo(0, 0); })); }
@@ -239,6 +254,8 @@
   }
   // 有人来 / 走 / 换地方：只换大厅有变的地方（最快半秒一次）
   let shUpT = 0;
-  function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }, 500); }
-  function shTdUp() { if (!shAlive() || shT !== 'hall') return; for (const [e, h] of [[$('#shTd'), shToday()], [$('#shCh'), shChNote()]]) { if (!e || (e._h == null ? e.innerHTML : e._h) === h) continue; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } } // 今天的挑战变了：只换那一格
+  function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; shCalm('up', shUpGo); }, 500); }
+  function shUpGo() { if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }
+  const shTdUp = () => shCalm('td', shTdGo);
+  function shTdGo() { if (!shAlive() || shT !== 'hall') return; for (const [e, h] of [[$('#shTd'), shToday()], [$('#shCh'), shChNote()]]) { if (!e || (e._h == null ? e.innerHTML : e._h) === h) continue; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } } // 今天的挑战变了：只换那一格
   setTimeout(() => { try { shOnl().on(shUp); } catch {} try { const C = shChal(); if (C && C.on) C.on(shTdUp); } catch {} }, 0);
