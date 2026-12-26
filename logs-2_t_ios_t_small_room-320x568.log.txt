@@ -1,0 +1,45 @@
+env 239 剩 0
+ios: WebKit 27.2
+LOOK room1 web cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by B「牛冬菇」
+LOOK room1 app cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by SMALL「房间 MQZR」
+LOOK room1 land first #start「开始」 16,230,235,56 off | cut SPAN「骰子定底注，四关比输赢」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,251,142 by B「牛冬菇」
+LOOK guest web cut B「Alexandria陈小」 | out EM「你」 324,295,12,14 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by B「牛冬菇」
+LOOK guest land first #rmRdy「准备好了」 16,230,235,56 off | cut SPAN「骰子定底注，四关比输赢」 | cut B「Alexandria陈小」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,251,142 by B「牛冬菇」
+LOOK room6 web cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by B「牛冬菇」
+LOOK room6 app cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by SMALL「房间 MQZR」
+LOOK room6 land first #start「开始」 16,230,235,56 off | cut SPAN「骰子定底注，四关比输赢」 | cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「小鱼Fish」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,251,142 by B「牛冬菇」
+LOOK room12 web cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by B「牛冬菇」
+LOOK room12 app cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by SMALL「房间 MQZR」
+LOOK room12 land first #start「开始」 16,230,235,56 off | cut SPAN「骰子定底注，四关比输赢」 | cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,251,142 by B「牛冬菇」
+LOOK guest12 web cut B「Alexandria陈小」 | cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 3/5 #rmCov「换游戏」 0,0,320,186 by B「牛冬菇」
+LOOK guest12 land first #rmRdy「准备好了」 16,230,235,56 off | cut SPAN「骰子定底注，四关比输赢」 | cut B「Alexandria陈小」 | cut B「WWWWWWWWWWWW」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | cut SMALL「第三关凑十，谁有「帮我自」 | covered 4/5 #rmCov「换游戏」 0,0,251,142 by B「牛冬菇」
+fine invite2 web 
+fine invite2 app 
+fine invite2 land 
+LOOK pick web cut SMALL「现在：牛冬菇」 | cut B「Swing 荡秋千」
+LOOK pick app cut SMALL「现在：牛冬菇」 | cut B「Swing 荡秋千」
+LOOK pick land cut B「Swing 荡秋千」
+fine set_hook web 
+fine set_hook app 
+fine set_hook land 
+fine set_hide web 
+fine set_hide app 
+fine set_hide land 
+fine set_kart web 
+fine set_kart app 
+fine set_kart land 
+fine set_ndg web 
+fine set_ndg app 
+fine set_ndg land 
+fine menu web 
+fine menu app 
+fine menu land 
+mic undefinedfalse
+LOOK mic web cut av「🦊」 | cut B「WWWWWWWWWWWW」 | cut av「🤖」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK mic app cut av「🦊」 | cut B「WWWWWWWWWWWW」 | cut av「🤖」 | cut B「Muhammad Ali」 | cut B「最后一个很长的名字啊啊」 | cut B「MMMMMMMMMMMM」 | cut B「龘龘龘龘龘龘龘龘龘龘龘龘」 | cut B「Christopher1」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK mic land cut av「🦊」 | cut av「🤖」 | small 36x36 ib「✕」 | small 69x31 pill「🔊 听着」
+LOOK 没有准备单 tug play
+LOOK 没有准备单 hook play
+用了 69 秒
+ok   没有程式错误 
+ALL OK

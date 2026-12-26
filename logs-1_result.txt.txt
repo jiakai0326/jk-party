@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:chal-320x568 86s lane 1 | exit 1 | will run it again alone
+    | CRASH Error: sp_add 一天俯卧撑超过 1500 下，不像真的。看一下有没有写错
+    | at /home/runner/work/jk-party/jk-party/test/t_small.js:72:93
+    | at Array.forEach (<anonymous>)
+    | at Object.chal (/home/runner/work/jk-party/jk-party/test/t_small.js:72:40)
+    | at async /home/runner/work/jk-party/jk-party/test/t_small.js:89:3
+RERUN t_ios:t_small:chal-320x568 alone (try 2 of 2) ...
+FAIL t_ios:t_small:chal-320x568 57s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | CRASH Error: sp_add 一天俯卧撑超过 1500 下，不像真的。看一下有没有写错
+    | at /home/runner/work/jk-party/jk-party/test/t_small.js:72:93
+    | at Array.forEach (<anonymous>)
+    | at Object.chal (/home/runner/work/jk-party/jk-party/test/t_small.js:72:40)
+    | at async /home/runner/work/jk-party/jk-party/test/t_small.js:89:3
+::error title=FAIL t_ios t_small chal-320x568 (twice)::second try: exit 1%0ACRASH Error: sp_add 一天俯卧撑超过 1500 下，不像真的。看一下有没有写错%0Aat /home/runner/work/jk-party/jk-party/test/t_small.js:72:93%0Aat Array.forEach (<anonymous>)%0Aat Object.chal (/home/runner/work/jk-party/jk-party/test/t_small.js:72:40)%0Aat async /home/runner/work/jk-party/jk-party/test/t_small.js:89:3%0Afirst try: exit 1%0ACRASH Error: sp_add 一天俯卧撑超过 1500 下，不像真的。看一下有没有写错%0Aat /home/runner/work/jk-party/jk-party/test/t_small.js:72:93%0Aat Array.forEach (<anonymous>)%0Aat Object.chal (/home/runner/work/jk-party/jk-party/test/t_small.js:72:40)%0Aat async /home/runner/work/jk-party/jk-party/test/t_small.js:89:3
+
+REAL FAILURE: t_ios:t_small:chal-320x568 [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.4 min
+::error title=RED::FAIL t_ios:t_small:chal-320x568 86s%0A2.4 min
+seconds: t_ios:t_small:chal-320x568 86

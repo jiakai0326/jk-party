@@ -1,0 +1,58 @@
+env 239 剩 0
+ios: WebKit 27.2
+fine login web 
+fine login app 
+fine login land 
+fine mail web 
+fine mail app 
+fine mail land 
+fine mail 键盘 web 
+LOOK mail 键盘 land #auNx 看不到 107到159 剩 143
+fine newacc web 
+fine newacc app 
+fine newacc land 
+LOOK newacc_pw 键盘 web #auDo 看不到 333到385 剩 354
+LOOK newacc_pw 键盘 land #auP 看不到 167到217 剩 143 | #auDo 看不到 225到277 剩 143
+LOOK newacc_name 键盘 web #auDo 看不到 333到385 剩 354
+LOOK newacc_name 键盘 land #auN 看不到 109到159 剩 143 | #auDo 看不到 225到277 剩 143
+fine alone web 
+fine alone app 
+LOOK alone land end gl「和朋友一起做挑战点进去看」 479,248,314,76 lim 319
+LOOK busy web covered 4/5 sh-p「阿花」 270,99,84,115 by sh-p「在房间WWWWWWWWW」 | covered 4/5 sh-p「在运动Muhammad 」 36,90,84,124 by bub「在房间」 | small 85x36 #shMore「还有 5 人」
+LOOK busy app covered 4/5 sh-p「阿花」 270,138,84,115 by sh-p「在房间WWWWWWWWW」 | covered 4/5 sh-p「在运动Muhammad 」 36,129,84,124 by bub「在房间」 | small 85x36 #shMore「还有 5 人」
+LOOK busy land covered 4/5 sh-p「玩勾勾乐一二三四五六七八」 205,161,84,135 by #chBig「你」 | covered 4/5 sh-p「在房间WWWWWWWWW」 309,161,84,135 by #chBig「你」 | covered 3/5 sh-p「阿花」 355,107,84,115 by sh-p「小鱼Fish」 | covered 2/5 sh-p「在运动Muhammad 」 159,98,84,124 by sh-p「在房间Bob」 | small 85x36 #shMore「还有 5 人」 | end gl「和朋友一起做挑战点进去看」 479,248,314,76 lim 319
+fine all web 
+fine all app 
+fine all land 
+LOOK person web cut H3「一二三四五六七八九十甲乙」
+LOOK person app cut H3「一二三四五六七八九十甲乙」
+fine person land 
+fine invite web 
+fine invite app 
+fine invite land 
+fine games web 
+fine games app 
+LOOK games land end gl-btn「看全部 119 个游戏」 153,272,626,52 lim 319
+fine new web 
+fine new app 
+LOOK new land end sh-gc「🎱8 球1–8 人」 153,200,118,124 lim 319
+LOOK me web cut gl-h1「WWWWWWWWWWWW」
+LOOK me app cut gl-h1「WWWWWWWWWWWW」
+LOOK me land cut gl-h1「WWWWWWWWWWWW」 | end sh-tiny「仅供娱乐，请理性游戏」 479,306,314,18 lim 319
+fine rename web 
+fine rename app 
+fine rename land 
+fine rename 键盘 web 
+LOOK rename 键盘 land #rnOk 看不到 150到202 剩 143
+LOOK code 键盘 web #code 看不到 337到389 剩 354 | #join 看不到 337到389 剩 354
+LOOK code 键盘 land #code 看不到 288到340 剩 143 | #join 看不到 288到340 剩 143
+fine gameinfo web 
+fine gameinfo app 
+fine gameinfo land 
+LOOK board web out tab「🐍 贪吃蛇 最长」 337,98,140,44 | out tab「🐍 占地盘 最多」 483,98,140,44 | out tab「🔫 大乱斗 总击杀」 629,98,155,44 | out tab「🎪 小游戏 冠军」 790,98,140,44 | out tab「🧠 心有灵犀 最高」 936,98,155,44 | out tab「💪 拔河 胜场」 1097,98,124,44 | out tab「🕵️ 谁是卧底 胜场」 1227,98,155,44 | out tab「🛡️ 阿瓦隆 胜场」 1389,98,140,44 | out tab「🍄 牛冬菇 总赢」 1534,98,140,44 | out tab「🃏 Ban Luck 」 1680,98,170,44
+LOOK board app out tab「🪢 Swing 比快」 -1444,145,147,44 | out tab「🪢 Swing 撑最久」 -1291,145,162,44 | out tab「🐍 贪吃蛇 最长」 -1123,145,140,44 | out tab「🐍 占地盘 最多」 -977,145,140,44 | out tab「🔫 大乱斗 总击杀」 -831,145,155,44 | out tab「🎪 小游戏 冠军」 -670,145,140,44 | out tab「🧠 心有灵犀 最高」 -524,145,155,44 | out tab「💪 拔河 胜场」 -363,145,124,44 | out tab「🕵️ 谁是卧底 胜场」 -233,145,155,44 | out tab「🛡️ 阿瓦隆 胜场」 -71,145,140,44
+LOOK board land out tab「🪢 Swing 比快」 -1148,98,147,44 | out tab「🪢 Swing 撑最久」 -995,98,162,44 | out tab「🐍 贪吃蛇 最长」 -827,98,140,44 | out tab「🐍 占地盘 最多」 -681,98,140,44 | out tab「🔫 大乱斗 总击杀」 -535,98,155,44 | out tab「🎪 小游戏 冠军」 -374,98,140,44 | out tab「🧠 心有灵犀 最高」 -228,98,155,44 | out tab「💪 拔河 胜场」 -67,98,124,44 | notch tab「💪 拔河 胜场」 -67,98,124,44
+LOOK board2 web out tab「🐍 贪吃蛇 最长」 337,98,140,44 | out tab「🐍 占地盘 最多」 483,98,140,44 | out tab「🔫 大乱斗 总击杀」 629,98,155,44 | out tab「🎪 小游戏 冠军」 790,98,140,44 | out tab「🧠 心有灵犀 最高」 936,98,155,44 | out tab「💪 拔河 胜场」 1097,98,124,44 | out tab「🕵️ 谁是卧底 胜场」 1227,98,155,44 | out tab「🛡️ 阿瓦隆 胜场」 1389,98,140,44 | out tab「🍄 牛冬菇 总赢」 1534,98,140,44 | out tab「🃏 Ban Luck 」 1680,98,170,44
+用了 61 秒
+ok   没有程式错误 
+ALL OK
