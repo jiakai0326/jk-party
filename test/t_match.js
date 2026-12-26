@@ -1,0 +1,11 @@
+// 🏁 比分赛（一直玩同一个游戏，每局赢的人 +1）：几胜几负、平手、回大厅、再来一局。直接拿 src/app.js 里那几行来跑，不开浏览器
+// node test/t_match.js
+const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8').replace(/\r\n/g, '\n'); let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, typeof x === 'string' ? x : JSON.stringify(x)); };
+const fn = n => { const i = src.indexOf(`  function ${n}(`), j = src.indexOf('\n  }\n', i); if (i < 0 || j < 0) throw new Error('找不到 ' + n); return src.slice(i, j + 4); }, step = (src.match(/^ *const m = st\.match; if \(m && m\.game === st\.game\) \{ .*m\.round\+\+; \}$/m) || [])[0]; if (!step) throw new Error('找不到开局那行');
+const { matchWin, matchBar, begin } = new Function(`const isBot = id => id.startsWith('bot'), esc = String, pname = x => x;\n${fn('matchWin')}\n${fn('matchBar')}\nfunction begin(st) { st.gid++; ${step} }\nreturn { matchWin, matchBar, begin };`)();
+const mk = n => ({ game: 'hook', gid: 0, players: ['a', 'b', 'c'].map(id => ({ id })), match: { game: 'hook', n, round: 0, score: {}, done: false } }), bar = st => matchBar(st).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), win = (st, ...w) => { begin(st); matchWin(st, w); matchWin(st, w); /* 同一局送两次 */ };
+let s = mk(3); win(s, 'a'); say('第一局 a 赢', /第 1\/3 局/.test(bar(s)) && s.match.score.a === 1 && !s.match.done, bar(s)); win(s, 'b'); win(s, 'a'); say('打满 3 局：2 比 1，a 赢了比分赛', s.match.done && s.match.score.a === 2 && s.match.score.b === 1 && /a 赢了比分赛/.test(bar(s)), bar(s)); win(s, 'b'); say('再来一局：从头算', !s.match.done && s.match.round === 1 && s.match.score.b === 1 && !s.match.score.a, bar(s));
+s = mk(3); win(s, 'a', 'b'); say('组队：整队一起 +1', s.match.score.a === 1 && s.match.score.b === 1 && !s.match.score.c, bar(s));
+s = mk(3); win(s, 'a'); win(s, 'b'); begin(s); /* 第三局平手：没有人 +1 */ say('最后一局平手：还没有结果', !s.match.done && /第 3\/3 局/.test(bar(s)), bar(s)); begin(s); say('再打一局：写加赛，不会写「第 4/3 局」', !/4\/3/.test(bar(s)) && /加赛/.test(bar(s)), bar(s)); matchWin(s, ['b']); say('加赛有人赢就完了', s.match.done && /b 赢了比分赛/.test(bar(s)), bar(s));
+s = mk(99); for (let i = 0; i < 120; i++) win(s, 'a'); say('一直玩：不会写加赛', !/加赛/.test(bar(s)) || s.match.done, bar(s));
+console.log('BAD', bad, 'ERRORS []'); process.exit(bad ? 1 : 0);

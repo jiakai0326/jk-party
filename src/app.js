@@ -9041,7 +9041,7 @@
     const m = V.match; if (!m || m.game !== V.game) return '';
     const ids = V.players.map(p => p.id), sc = ids.map(id => [id, m.score[id] || 0]).sort((a, b) => b[1] - a[1]), top = sc[0] && sc[0][1];
     const lead = sc.filter(x => x[1] === top && top > 0);
-    return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
+    return `<div class="mbar ${m.done ? 'done' : ''}"><b>${m.done ? `🏆 ${lead.map(x => esc(pname(x[0]))).join('、')} 赢了比分赛！` : m.n && m.n < 99 && m.round > m.n ? '🏁 比分赛 加赛' : `🏁 比分赛 第 ${Math.max(1, m.round)}${m.n && m.n < 99 ? '/' + m.n : ''} 局`}</b>${sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, 8).map(([id, v]) => `<span class="${v === top && top ? 'lead' : ''} ${(m.last || []).includes(id) && !m.done ? 'new' : ''}">${esc(pname(id))} <i>${v}</i></span>`).join('')}</div>`;
   }
 
   // 规则一句一行（照句号切；太短的规则就不切）
