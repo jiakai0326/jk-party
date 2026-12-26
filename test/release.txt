@@ -132,3 +132,4 @@ t_aubugb_room:hall 75
 t_aubugb_room:kick 20
 t_aubugb_room:clock 45
 t_aubugb_room:cup 40
+t_aubugb_gps 80
