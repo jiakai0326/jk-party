@@ -204,3 +204,4 @@ t_rt 5
 # 慢手机、断一下、休息完再做，数得准不准（纯 node）；eye = 认人工具自己停了要重开（浏览器）
 t_chal_slow 5
 t_chal_eye 40
+t_chal_day 5
