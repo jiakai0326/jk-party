@@ -274,6 +274,9 @@
   }
 
   // 开始做 → 镜头 / 跑步画面 → 存
+  // 半夜前最后一下：服务器用「它收到开始的时间 + 做了几秒」算哪一天。手机的钟慢一秒，或者秒数往上取，就会过了 12 点，整份变成今天的，昨天当作没做（会输钱）。
+  // 所以离半夜不到 1 分钟的，少报几秒，让它一定落在手机写的那一天；最少要报 chMinS，不然服务器会说太快（跟 ch_save、sp_save 的上限一样）
+  const CH_MID = 60, chMid = () => (864e5 - (Date.now() + 288e5) % 864e5) / 1000, chMinS = (k, v) => (k === 'run' ? Math.ceil(v / 6.5) : k === 'plank' ? v - 2 : Math.ceil(v / 2));
   let chWk = 0;
   async function chWork(c, draw) {
     if (chWk || $('.ch-full')) return; chWk = 1; try { await chWork1(c, draw); } finally { chWk = 0; } // 连按两下不会开两个镜头
@@ -281,11 +284,11 @@
   async function chWork1(c, draw) {
     if ((await chFlushSay()).net) { fx.toast('网络不通，刚才那次还没送出去。等一下再开始'); return; }
     if (c.today !== chToday() && !c.free) { const g = await chApi('ch_get', { p_code: c.code }); if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } } // 画面放着过了半夜：先换成今天的
-    let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, ui = null, free = chHold(id); // off / s0 = 今天这一份从第几下、第几秒开始算
+    let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, mid = 99, ui = null, free = chHold(id); // off / s0 = 今天这一份从第几下、第几秒开始算
     const o = { goal: c.target, base: c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0 }, first = () => c.free ? chApi('sp_begin', { p_id: id, p_kind: c.kind }) : chApi('ch_begin', { p_code: c.code, p_id: id });
     // 半夜那一下没有网络：服务器从连得到那一刻才开始算时间，前面做的比它看到的时间多，全部送会说「太快了 / 秒数不对」整份不收。所以最多送它会收的（跟 ch_save、sp_save 的上限一样）
     const most = s => (c.kind === 'run' ? Math.floor(s * 6.5) : c.kind === 'plank' ? Math.floor(s) + 1 : Math.floor(s) * 2);
-    const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s, u: chU.id, ...(c.free ? { sp: 1 } : {}) }); };
+    const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s: mid < CH_MID ? Math.min(s, Math.max(1, chMinS(c.kind, v), Math.floor(s - CH_MID + mid))) : s, u: chU.id, ...(c.free ? { sp: 1 } : {}) }); };
     const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); if (r.net) return; } }; // 半夜前那一份：有网络就马上送，不要等做完（服务器只等 10 分钟）
     const next = async s => { // 过了半夜：后面的另外开一份算今天。没网络就下一下再试
       wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 4); late = 0; put(); return void old(); } /* 服务器从收到那一刻才开始算时间：半夜前后休息、锁屏、网络慢的那几秒不可以算进来，不然它会说「时间不对」，后面全部不见 */ if (r.net || r.srv || r.auth) { late = 1; return; }
@@ -294,7 +297,7 @@
     o.begin = async () => { const e = (await first()).err || ''; if (!e) on = 1; return e; };
     o.keep = (v, s) => { // 每一下都先放手机
       if (chToday() !== day) { day = chToday(); off = pv; o.base = -off; free(); id = chId(); free = chHold(id); old(); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
-      pv = v; ps = s; pt = performance.now(); put();
+      pv = v; ps = s; pt = performance.now(); mid = chMid(); put();
     };
     o.end = async () => {
       free(); const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
