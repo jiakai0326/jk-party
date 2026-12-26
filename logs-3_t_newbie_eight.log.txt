@@ -1,0 +1,18 @@
+FAIL newbie_eight_01_day1_375 cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_02_day1_667 
+FAIL newbie_eight_03_mid_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_04_mid_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_05_mid_hall_390 dim h1.gl-h1 <  1.8 「只有你在线」 | dim #shInv < shTop 2.2 「叫朋友来」 | dim b < chBig 2.0 「你」 | dim span < gl-h2 2.0 「正在开的房间」 | dim #hall < gl 1.6 「进去」 | dim #host < sh-two 2.2 「开自己的房间」 | dim #shCode < sh-two 2.2 「输入房间码」 | dim b < gl 2.2 「每天 100 下俯卧撑」 | dim span < gl 1.8 「今天 0/100 下，第 7」 | dim b <  2.2 「一二三四五六七八九十甲乙」 | dim small <  1.8 「做完今天的挑战」
+ok   newbie_eight_06_mid_rec_390 
+FAIL newbie_eight_07_mid_list_390 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_08_watch_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_09_last_375 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_10_counting_375 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_11_end_375 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+FAIL newbie_eight_12_end_390 cut SPAN「Alexandria陈小」 | cut SPAN「WWWWWWWWWWWW」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_13_end_667 
+FAIL newbie_eight_14_end_night_375 cut SPAN「Alexandria陈小」 | cut SPAN「一二三四五六七八九十甲乙」 | cut SPAN「Muhammad Ali」 | cut SPAN「最后一个很长的名字啊啊」
+ok   newbie_eight_15_ready8_375 
+ok   newbie_eight_16_ninth_375 
+ok   没有程式错误 
+FAILED 11
