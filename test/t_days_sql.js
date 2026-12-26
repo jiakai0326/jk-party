@@ -10,5 +10,13 @@ if (!process.env.PGLITE) { console.log('SKIP：没有给 PGLITE'); process.exit(
   await be.pg.exec(sql); const b = await list(); say('草稿：还没结束的在，还是最多 20 个', b.length === 20 && b.includes(old), b.length); await be.pg.exec(sql); say('跑两次也一样', (await list()).join() === b.join());
   await be.pg.exec(undo); say('undo：回到现在的样子', (await list()).join() === a.join());
   const g = (await be.pg.query("select has_function_privilege('anon', 'public.ch_list()', 'execute') a, has_function_privilege('authenticated', 'public.ch_list()', 'execute') b")).rows[0]; say('没登入的人还是不能叫', g.a === false && g.b === true, g);
+  // 排行榜、个人数据：6 个人玩 30 天，有送两次的。服务器、手机自己加的、画面用的，跟另外算的一份对
+  const r = L.rng(77), O = {}, Q = [0, 1, 2, 3, 4, 5].map(i => 'stat000' + i), P = L.phone(be, { uid: U[0], name: '人甲', pid: Q[0] }); let same = 0, num = 0; P.app.stat.v().who = Q[0]; P.app.stat.v().at = 1;
+  for (let d = 0; d < 30; d++) { L.clock.t = L.at(L.add('2027-01-01', d) + 'T21:00:00'); for (let g = 0; g < 6; g++) { const game = r() < 0.5 ? 'uno' : 'hook', key = `ROOM:${d}:${g}`, who = Q.filter(() => r() < 0.7); for (const [i, p] of who.entries()) { const rank = r() < 0.1 ? 0 : i + 1, o = (O[p] = O[p] || {}), x = (o[game] = o[game] || [0, 0, 0, 0]); x[0]++; if (rank === 1) x[1]++; if (rank && rank < 4) { x[2]++; x[3] += [0, 3, 2, 1][rank]; }
+    for (let k = r() < 0.2 ? 2 : 1; k > 0; k--) { await be.pg.query('select public.party_stat_add($1, $2, $3, $4, $5)', [p, '名' + p, game, rank, key + ':' + p]); if (p === Q[0]) P.app.stat.mine(key, game, rank); } } }
+    const board = (await be.pg.query('select * from public.party_stat_board(null)')).rows.filter(x => O[x.pid]), want = Object.entries(O).flatMap(([p, o]) => Object.entries(o).map(([g, x]) => [p, g, ...x].join())).sort().join('|'), got = board.map(x => [x.pid, x.game, x.plays, x.wins, x.top3, x.pts].join()).sort().join('|'), mine = P.app.stat.v().rows.map(x => [x[0], x[2], x[3], x[4], x[5], x[6]].join()).sort().join('|');
+    const V = P.app.stat.v(), keep = V.rows; V.rows = board.map(P.app.stat.row); const sum = p => Object.values(O[p]).reduce((a, x) => a.map((y, j) => y + x[j]), [0, 0, 0, 0]), ls = P.app.stat.list(); const ok = ls.every(p => { const s = sum(p.id); return p.plays === s[0] && p.wins === s[1] && p.pts === s[3]; }) && ls.every((p, i) => !i || ls[i - 1].pts >= p.pts) && ls.length === Object.keys(O).length; V.rows = keep;
+    num++; if (got === want && ok && mine === want.split('|').filter(x => x.startsWith(Q[0] + ',')).join('|')) same++; }
+  say('排行榜 30 天：服务器、手机自己加的、画面排的，跟另外算的一样', same === num, `${same}/${num}`);
   console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message.slice(0, 600)); process.exit(1); });

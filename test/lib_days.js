@@ -26,7 +26,7 @@ exports.phone = (be, o) => {
     chCam = chRun = o => { P.cam = o; return { finish: () => { P.done = 1; } }; }; chU = user();
     const see = () => box.innerHTML; const X = {
       list: async () => { chIn = 'box'; chBox = box; await chList(); return see(); }, detail: async (c, d) => { chIn = 'box'; chBox = box; await chDetail(c, d); return see(); }, rec: async () => { chIn = 'box'; chBox = box; await spHome(); return see(); },
-      hall: () => CHAL.today(), on: f => CHAL.on(f), flush: () => chFlushSay(), draft: () => chDraft.all(), curve: (L, T, o) => spCurve(L, T, o), who: async p => (await chApi('sp_who', { p_pid: p })), chal: n => dpChal(n), life: async () => { await dpLoad(0); return dpLifeH(); }, dayPals: () => dpToday(), today: n => chToday(n), api: chApi, chAmt, form: () => { chForm(); }, SPR, CHS, sp,
+      hall: () => CHAL.today(), on: f => CHAL.on(f), flush: () => chFlushSay(), draft: () => chDraft.all(), curve: (L, T, o) => spCurve(L, T, o), who: async p => (await chApi('sp_who', { p_pid: p })), chal: n => dpChal(n), life: async () => { await dpLoad(0); return dpLifeH(); }, dayPals: () => dpToday(), stat: { mine: dpMine, list: dpList, row: dpRow, v: dpV }, today: n => chToday(n), api: chApi, chAmt, form: () => { chForm(); }, SPR, CHS, sp,
       // 自己填：照 sport.js 的 spForm 按「准的，存」那一段（先放手机才送）
       fill: async (k, v, s, ago = 0, c) => { const id = chId(), d = { id, sp: 1, k, v: v || s, s: s || 1, u: chU.id, tx: 'x ', add: { p_id: id, p_kind: k, p_value: v, p_secs: s, p_day: chToday(-ago), p_note: null, p_name: k === 'other' ? '跳绳' : null, p_priv: !!(c && c.vis === 'in') } }; chDraft.set(d); return { ...(await chSend(d)), id }; },
       // 开镜头：真的 chWork1。step(o) = 每一下怎样来
