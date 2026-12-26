@@ -70,6 +70,7 @@ t_lock:turn 80
 t_lock:host 50
 t_away 120
 t_net 100
+t_solo 30
 t_lobby 80
 t_safe 60
 t_pool 120
@@ -134,5 +135,10 @@ t_aubugb_room:clock 45
 t_aubugb_room:cup 40
 t_aubugb_gps 80
 t_aubugb_five:mix 95
+# 第三轮：运动半夜断网、第二页、日期差一天；大厅只剩旧名字（2026-12-26）
+t_aubugc_sport:plank+zero 60
+t_aubugc_sport:net 45
+t_aubugc_sport:tabs+day 50
+t_aubugc_room 150
 # 人物小图叫 Worker 画（2026-12-26）
 t_chx_wk 10

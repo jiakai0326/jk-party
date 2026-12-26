@@ -339,7 +339,7 @@
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); awPres(ps); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (netMsg) { netMsg = ''; render(); } refresh(); }
@@ -378,11 +378,11 @@
   // 免费服务器整个项目一秒最多 100 条（每个收到的人都算一条），超过就会被踢 → 断线、大家看到不一样。
   // 所以：每个人的消息先排队，按人数决定多久打包成「一条」发出去；位置这类只留最新那个。
   const NET_BUDGET = 70, POS_T = new Set(['hm', 'pp', 'pb', 'ps', 'fm', 'fc', 'su','ss', 'km', 'kball', 'fi', 'fs', 'fp', 'ip', 'sl', 'sfm', 'az', 'tx', 'bp', 'tb', 'ti']);
-  let outQ = [], outAt = 0, outTimer = null;
+  let outQ = [], outAt = 0, outTimer = null, netSolo = false; // netSolo = 名单说房间里真的只有这一页（自己跟电脑玩）：位置没有人收，就不送（以前一秒 17 包，手机的网络一直醒着）。别的讯息照送；有人进来，下一条位置马上就有
   function netPeers() { return Math.max(1, online.size || (S ? S.players.filter(p => !p.bot).length : 1)); }
   function netGap() { if (p2pAll()) return 33; const n = netPeers(); return n <= 1 ? 60 : Math.max(50, Math.ceil(1000 * n * (n - 1) / NET_BUDGET)); }
   function bcast(payload) {
-    if (!chan || !payload) return;
+    if (!chan || !payload || (netSolo && online.size === 1 && (POS_T.has(payload.t) || payload.t === 'gom'))) return;
     const k = payload.t && (POS_T.has(payload.t) || (payload.t === 'bm' && 'x' in payload)) ? payload.t + ':' + (payload.id || '') : null;
     const i = k ? outQ.findIndex(q => q.k === k) : -1;
     if (i >= 0) outQ[i].p = payload; else outQ.push({ k, p: payload });
@@ -468,7 +468,7 @@
     if (chan) { try { sb.removeChannel(chan); } catch {} }
     chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer = null; outQ = []; p2pStop();
     clearTimeout(provT); provT = null; Sreal = null;
-    code = null; S = null; V = null; rows = []; online = new Set(); role = null; ui = {};
+    code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
     if (!keepLast) store.del('pg.lastRoom');
     if (typeof stopAllGames === 'function') stopAllGames();
   }
@@ -680,7 +680,9 @@
       home();
     },
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
-    takeover() { save(st => { st.hostId = me.id; st.hostReq = null; }); },
+    takeover() { save(st => { // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
+      if (!st.players.some(p => p.id === me.id)) { if (st.players.length >= MAX) { const i = st.players.findIndex(p => !isOn(p.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(p.id))); if (i < 0) return false; st.players.splice(i, 1); } st.players.push({ id: me.id, name: me.name, chips: st.startChips, ch: me.ch }); }
+      st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
     requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
     answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
@@ -729,7 +731,7 @@
     // 房主不在 15 秒：在线的人里面 id 最小的那个自动当房主
     if (role === 'guest' && !online.has(S.hostId)) {
       if (!hostGoneSince) hostGoneSince = Date.now();
-      const first = [...online].filter(id => S.players.some(p => p.id === id)).sort()[0];
+      const on = [...online].sort(), first = on.find(id => S.players.some(p => p.id === id)) || on.find(id => rows.some(r => r.pid === id)); // 名单上的人全部断线了：换刚进来、还没有人帮他加进名单的人，不然没有房主就永远加不进
       if (Date.now() - hostGoneSince > 10000 && first === me.id) lobby.takeover();
     }
     // 房主：大厅里离线超过 1 分钟的人请出去（不然名单一直变长）
@@ -6342,7 +6344,7 @@
     render(V) {
       const g = V.g, A = this.acts, cur = g.ids[g.turn], myT = g.ph === 'play' && cur === V.you && g.open.length < 2, K = `mem:${g.t0}:${g.open.join(',')}:${Object.keys(g.got).length}:${g.ph}`;
       const body = `<div class="spy-t">${g.ph === 'over' ? '🏁 结束' : myT ? '轮到你：翻两张' : `${esc(pname(cur))} 在翻`}</div><div class="memb" style="--c:${g.cards.length > 16 ? 5 : 4}">${g.cards.map((c, i) => `<button class="memc ${c ? 'up' : ''} ${g.got[i] != null ? 'got' : ''} ${myT && !c ? 'can' : ''}" data-i="${i}">${c || ''}</button>`).join('')}</div><div class="klist">${g.ids.slice().sort((a, b) => (g.score[b] || 0) - (g.score[a] || 0)).map(id => `<div class="erow ${id === cur ? 'me' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${g.score[id] || 0} 对</b></div>`).join('')}</div>`;
-      return { html: `<div class="spy">${body}</div><div class="startbar"><div>${g.ph === 'over' ? kt.endBar('mm') : '<div class="wait">记住位置！</div>'}</div></div>`, bind() { if (myT) $$('.memc.can').forEach(el => (el.onclick = () => { sfx.flip(); A.flip(+el.dataset.i); })); kt.bindEnd('mm'); if (role === 'host' && g.ph === 'play') { if (g.open.length === 2) { clearTimeout(ui.memT); ui.memT = setTimeout(() => save(st => { const G = st.g; if (G.open.length !== 2) return false; G.open = []; G.turn = (G.turn + 1) % G.ids.length; }), 1300); } else if (isBot(cur)) { clearTimeout(ui.memT); ui.memT = setTimeout(() => save(st => { const G = st.g; if (G.ph !== 'play' || G.ids[G.turn] !== cur || G.open.length >= 2) return false; const left = G.cards.map((_, i) => i).filter(i => G.got[i] == null && !G.open.includes(i)); let pick = null; if (G.open.length === 1) { const c = G.cards[G.open[0]]; pick = left.find(i => G.seen[i] && G.cards[i] === c && Math.random() < 0.7); } memFlip(st, pick != null ? pick : kt.pick(left)); }), 800); } } kt.fxOnce(K, () => { if (g.ph === 'over') { sfx.big(); fx.confetti(); } else if (g.open.length === 0 && Object.keys(g.got).length) sfx.win(); }); } };
+      return { html: `<div class="spy">${body}</div><div class="startbar"><div>${g.ph === 'over' ? kt.endBar('mm') : '<div class="wait">记住位置！</div>'}</div></div>`, bind() { if (myT) $$('.memc.can').forEach(el => (el.onclick = () => { sfx.flip(); A.flip(+el.dataset.i); })); kt.bindEnd('mm'); if (role === 'host' && g.ph === 'play') { if (g.open.length === 2) { clearTimeout(ui.memT); ui.memT = setTimeout(() => save(st => { const G = st.g; if (st.game !== 'memory' || !G || G.t0 !== g.t0 || !G.open || G.open.length !== 2) return false; G.open = []; G.turn = (G.turn + 1) % G.ids.length; }), 1300); } else if (isBot(cur)) { clearTimeout(ui.memT); ui.memT = setTimeout(() => save(st => { const G = st.g; if (st.game !== 'memory' || !G || G.t0 !== g.t0 || G.ph !== 'play' || G.ids[G.turn] !== cur || G.open.length >= 2) return false; const left = G.cards.map((_, i) => i).filter(i => G.got[i] == null && !G.open.includes(i)); let pick = null; if (G.open.length === 1) { const c = G.cards[G.open[0]]; pick = left.find(i => G.seen[i] && G.cards[i] === c && Math.random() < 0.7); } memFlip(st, pick != null ? pick : kt.pick(left)); }), 800); } } kt.fxOnce(K, () => { if (g.ph === 'over') { sfx.big(); fx.confetti(); } else if (g.open.length === 0 && Object.keys(g.got).length) sfx.win(); }); } };
     },
   };
   function memFlip(st, i) { const g = st.g; g.open.push(i); g.seen[i] = 1; if (g.open.length === 2) { const [a, b] = g.open; if (g.cards[a] === g.cards[b]) { const who = g.ids[g.turn]; g.got[a] = g.got[b] = who; g.score[who] = (g.score[who] || 0) + 1; g.open = []; if (Object.keys(g.got).length >= g.cards.length) { g.ph = 'over'; const rk = g.ids.slice().sort((x, y) => (g.score[y] || 0) - (g.score[x] || 0)); award(st, rk); } } } }
@@ -8995,7 +8997,7 @@
   const cupRank = V => { const c = V.cup; return V.players.map(p => [p.id, c.score[p.id] || 0]).sort((a, b) => b[1] - a[1]); };
   function cupBar(V, inGame) { // 对决模式：上面一条总分；一场打完弹出名次；全部打完出冠军
     const c = V.cup; if (!c) return ''; const isHost = role === 'host', n = c.games.length, sc = cupRank(V), top = sc[0] ? sc[0][1] : 0;
-    const row = (lim, big) => sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, lim).map(([id, v], i) => `<div class="cup-r ${i === 0 && v ? 'lead' : ''}"><i>${v && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</i>${avatar(id, big ? '' : 'sm')}<span>${esc(pname(id))}</span>${c.last && c.last[id] ? `<em>+${c.last[id]}</em>` : ''}<b>${v}</b></div>`).join('');
+    const row = (lim, big) => sc.filter(x => x[1] > 0 || !isBot(x[0])).slice(0, lim).map(([id, v], i) => `<div class="cup-r ${i === 0 && v ? 'lead' : ''}"><i>${(k => (v && k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1))(sc.findIndex(x => x[1] === v))}</i>${avatar(id, big ? '' : 'sm')}<span>${esc(pname(id))}</span>${c.last && c.last[id] ? `<em>+${c.last[id]}</em>` : ''}<b>${v}</b></div>`).join('');
     if (c.done) { const champs = sc.filter(x => x[1] === top && top > 0).map(x => esc(pname(x[0]))).join('、'); return `<div class="sheetbg still" id="cupBg"><div class="sheet still cup-sheet"><div class="cup-h"><span>🏆</span><b>${champs || '没有人'} 是今晚最厉害的！</b><small>${n} 场对决打完了</small></div><div class="cup-list">${row(12, true)}</div>${isHost ? `<div class="row2"><button class="btn gold big" id="cupAgain">再来一轮</button><button class="btn big" id="cupClose">关掉</button></div>` : '<p class="hint center">等房主</p>'}</div></div>`; }
     if (inGame && c.fin) { const G2 = GAMES[c.games[c.i + 1]]; return `<div class="sheetbg still cup-over"><div class="sheet still cup-sheet"><div class="cup-h"><b>第 ${c.i + 1}/${n} 场打完</b><small>${GAMES[V.game].icon} ${GAMES[V.game].name}</small></div><div class="cup-list">${row(8, true)}</div>${isHost ? `<button class="btn gold big" id="cupNext">${c.i + 1 >= n ? '看谁是冠军 🏆' : `下一场 ▶${G2 ? '　' + G2.icon + ' ' + G2.name : ''}`}</button>` : `<p class="hint center">等房主按下一场</p>`}</div></div>`; }
     if (inGame) return `<div class="cup-chip">🏆 对决 ${c.i + 1}/${n}${sc[0] && top ? `　领先：${esc(pname(sc[0][0]))} ${top}` : ''}</div>`;

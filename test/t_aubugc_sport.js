@@ -1,0 +1,38 @@
+// 🏃 运动：半夜那一下没有网络（平板撑、跑步）、同一个浏览器开了第二页、手机的日期差一天、0 下就按存
+// 只跑一段：node test/t_aubugc_sport.js plank（或 net、tabs、day、zero）
+const { boot, say, sleep } = require('./lib_sport'), pose = require('./chal_pose'), ONLY = (process.argv[2] || 'plank+net+tabs+day+zero').split('+');
+const GEO = () => { let ok = null, y = 0; const g = { watchPosition(f) { ok = f; return 1; }, clearWatch() { ok = null; } }; Object.defineProperty(navigator, 'geolocation', { configurable: true, get: () => g });
+  window.__run = (v, s) => { for (let i = 0; i < s; i++) { y += v; window.__skew += 1000; window.__day = (window.__day || 0) + 1000; window.__tt = (window.__tt || 0) + 1000; if (ok) ok({ coords: { latitude: 3.15 + y / 111195, longitude: 101.7, accuracy: 6 }, timestamp: window.__tt }); } }; };
+(async () => {
+  const H = await boot({ now: '2026-12-20T10:00:00+08:00', more: true }), { open, db, ck } = H; { let l = Date.now(); setInterval(() => { const n = Date.now(); ck.t += n - l; l = n; }, 40).unref(); } // 假服务器的钟也自己走
+  const logs = c => [...db.logs.values()].filter(l => l.uid === c.uid && l.day != null).sort((a, b) => a.day - b.day || a.at - b.at), sum = l => l.reduce((s, x) => s + x.v, 0), net = (c, on) => c.ev(on => { window.__chNet = on ? '' : 'down'; if (on) window.dispatchEvent(new Event('online')); }, on);
+  const run = (c, v, s) => { ck.t += s * 1000; return c.ev(([v, s]) => window.__run(v, s), [v, s]); }, slow = async (c, n) => { for (let i = 0; i < n; i++) { await run(c, 2.6, 4); await sleep(120); } };
+  const to = async (c, iso) => { const t = Date.parse(iso), d = await c.ev(() => Date.now()); ck.t += t - ck.fix - ck.t; await c.ev(d => { window.__day = (window.__day || 0) + d; }, t - d); };
+  const goRun = async c => { await c.ev(GEO); await c.click('#spGo'); await c.click('[data-spk=run]'); await c.click('#spCam', 500); await c.wait('#chCgo'); await c.click('#chCgo', 500); await c.wait('.ch-km'); };
+  const stop = async c => { const b = await c.page.locator('#chEnd').boundingBox(); await c.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await c.page.mouse.down(); await sleep(1150); await c.page.mouse.up(); await sleep(900); }, brief = l => l.map(x => [x.day, x.v, x.s]);
+  if (ONLY.includes('plank')) { // 真的时间走 40 秒：半夜前 8 秒，断网 12 秒，有网再 14 秒
+    const A = await open('阿一'); await A.rec('a@t.test'); await A.ev(`{ const plank = ${pose.plank.toString()}, lm = ${pose.lm.toString()}; window.__chPose = () => { const W = innerWidth > innerHeight ? 288 : 216, H = W === 288 ? 216 : 288; return { ps: [lm(plank({}), { W, H, scale: W === 288 ? 0.36 : 0.2, floor: 0.62 })], w: W, h: H }; }; }`);
+    await to(A, '2026-12-20T23:59:46+08:00'); await A.click('#spGo'); await A.click('[data-spk=plank]'); await A.click('#spCam', 500); await A.click('#chCgo', 500); await sleep(8500); await net(A, 0); await sleep(17500); await net(A, 1); await sleep(14000); const n = await A.ev(() => document.querySelector('.ch-cnt').textContent); await A.click('#chEnd', 1500); const l = logs(A), w = await A.toast();
+    say('plank over midnight, no network for the first seconds: both days are saved', l.length === 2 && l[1].v >= 10, [n, brief(l), w]); say('and it says part of it could not be counted', /半夜后没有网络/.test(w), w);
+  }
+  if (ONLY.includes('net')) {
+    { const B = await open('阿二'); await B.rec('b@t.test'); await to(B, '2026-12-22T23:55:00+08:00'); await goRun(B); await run(B, 2.6, 270); await sleep(300); await net(B, 0); await slow(B, 15); await run(B, 2.6, 270); await sleep(300); await net(B, 1); await slow(B, 5); await sleep(600); await run(B, 2.6, 60); await sleep(300); await stop(B); const l = logs(B), w = await B.toast();
+      say('run: no network from midnight to 00:05, stopped a minute later: the new day is saved', l.length === 2 && l[1].v > 250, [brief(l), w]); say('and it says how far was counted', /今天只存到/.test(w), w); }
+    { const C = await open('阿三'); await C.rec('c@t.test'); await to(C, '2026-12-24T23:55:00+08:00'); await goRun(C); await run(C, 2.6, 270); await sleep(300); await net(C, 0); await slow(C, 15); await run(C, 2.6, 180); await sleep(300); await net(C, 1); await slow(C, 5); await sleep(600); await run(C, 2.6, 900); await sleep(300); await stop(C); const l = logs(C);
+      say('network back at 00:03, stopped at 00:19: the part before midnight still counts for yesterday', l.length === 2 && l[0].v > 650, [brief(l), await C.toast()]); say('nothing counted twice', sum(l) < 4000, brief(l)); }
+    { const D = await open('阿四'); await D.rec('d@t.test'); await to(D, '2026-12-26T23:55:00+08:00'); await goRun(D); await run(D, 2.6, 270); await sleep(300); await net(D, 0); await slow(D, 15); await run(D, 2.6, 120); await sleep(300); await stop(D); const w = await D.toast(); say('no network until the end: it says the part after midnight is not saved', /半夜后做的没有存到/.test(w), w); await net(D, 1); await sleep(2500); say('the part before midnight is sent when the network is back', logs(D).length === 1, brief(logs(D))); }
+  }
+  if (ONLY.includes('tabs')) { // 跑到一半，按了朋友发的链接 = 同一个浏览器多一页
+    const E = await open('阿五'); await E.rec('e@t.test'); await to(E, '2026-12-28T10:00:00+08:00'); await goRun(E); await run(E, 2.6, 200); await sleep(400);
+    const F = await open('阿五', { ctx: E.page.context() }); await sleep(1500); if (await F.has('[data-nav=chal]')) await F.click('[data-nav=chal]', 900); await F.ev(() => window.dispatchEvent(new Event('online'))); await sleep(2500); say('second page open: the run on the first page is not sent yet', logs(E).length === 0, brief(logs(E)));
+    await run(E, 2.6, 300); await sleep(300); await stop(E); await sleep(900); const l = logs(E); say('all of the run is saved, not only the part before the second page', l.length === 1 && l[0].v > 1200, [brief(l), await E.toast()]);
+    await goRun(E); await run(E, 2.6, 200); await sleep(400); await E.page.close(); await sleep(400); await F.ev(() => window.dispatchEvent(new Event('online'))); await sleep(2500); say('first page closed in the middle: the other page sends it', logs(E).length === 2, brief(logs(E)));
+  }
+  if (ONLY.includes('day')) for (const [nm, d] of [['a day ahead', 1], ['a day behind', -1]]) {
+    const G = await open('日' + (d > 0 ? '快' : '慢'), {}), P = await open('朋' + (d > 0 ? '快' : '慢')); await P.rec(`p${d}@t.test`); ck.t += Date.parse('2026-12-29T11:00:00+08:00') - ck.fix - ck.t; await G.rec(`g${d}@t.test`); const c = H.chal(G.uid, P.uid, 'push', 30); await G.ev(d => { const t = Date.now(); window.__day = (window.__day || 0) + (Date.parse('2026-12-29T11:00:00+08:00') - t) + d * 864e5; }, d); await sleep(1800); // 等它再问一次服务器
+    await G.form('push', { v: 35, m: 3 }); const w = await G.toast(), l = logs(G), day = new Date(ck.fix + ck.t + 288e5).toISOString().slice(0, 10), iso = x => (typeof x === 'number' ? new Date(x * 864e5).toISOString().slice(0, 10) : x), in1 = [...db.proofs.values()].filter(p => p.ch.code === c && p.uid === G.uid && p.day != null).reduce((s, p) => s + p.value, 0);
+    say(`phone date ${nm}: "today" is saved on the real today`, l.length === 1 && iso(l[0].day) === day, [l.map(x => iso(x.day)), day, w, (await G.txt()).slice(-160)]); say(`phone date ${nm}: counted in today's challenge`, in1 === 35, in1);
+  }
+  if (ONLY.includes('zero')) { const Z = await open('阿零'); await Z.rec('z@t.test'); await Z.click('#spGo'); await Z.click('[data-spk=push]'); await Z.click('#spCam', 500); await Z.click('#chCgo', 900); await Z.click('#chEnd', 500); say('0 push-ups, "done, save": says nothing was saved', /没有存/.test(await Z.toast()) && !logs(Z).length, await Z.toast()); }
+  await H.done();
+})().catch(e => { console.error('CRASH', (e.stack || e.message).slice(0, 900)); process.exit(1); });
