@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-games-390x844-1of6-old 153s lane 1 | exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922 | will run it again alone
+    | FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922
+    | FAILED 1
+RERUN t_ios:t_small:notch-games-390x844-1of6-old alone (try 2 of 2) ...
+FAIL t_ios:t_small:notch-games-390x844-1of6-old 107s lane 1 | exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922
+    | FAILED 1
+::error title=FAIL t_ios t_small notch-games-390x844-1of6-old (twice)::second try: exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922%0AFAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922%0AFAILED 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922%0AFAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922%0AFAILED 1
+
+REAL FAILURE: t_ios:t_small:notch-games-390x844-1of6-old [exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.3 min
+::error title=RED::FAIL t_ios:t_small:notch-games-390x844-1of6-old 153s%0A4.3 min
+seconds: t_ios:t_small:notch-games-390x844-1of6-old 153

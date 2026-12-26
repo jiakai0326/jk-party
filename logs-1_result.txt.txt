@@ -1,0 +1,22 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-room 91s lane 1 | exit 1; 6 FAIL line(s): FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右 | will run it again alone
+    | FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 guest 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 room6 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 room12 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 guest12 844x340 #emoBtn「😀」 755到799 右
+    | FAILED 5
+RERUN t_ios:t_small:notch-room alone (try 2 of 2) ...
+FAIL t_ios:t_small:notch-room 52s lane 1 | exit 1; 6 FAIL line(s): FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 guest 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 room6 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 room12 844x340 #emoBtn「😀」 755到799 右
+    | FAIL 刘海 guest12 844x340 #emoBtn「😀」 755到799 右
+    | FAILED 5
+::error title=FAIL t_ios t_small notch-room (twice)::second try: exit 1; 6 FAIL line(s): FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 guest 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room6 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room12 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 guest12 844x340 #emoBtn「😀」 755到799 右%0AFAILED 5%0Afirst try: exit 1; 6 FAIL line(s): FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 guest 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room6 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 room12 844x340 #emoBtn「😀」 755到799 右%0AFAIL 刘海 guest12 844x340 #emoBtn「😀」 755到799 右%0AFAILED 5
+
+REAL FAILURE: t_ios:t_small:notch-room [exit 1; 6 FAIL line(s): FAIL 刘海 room1 844x340 #emoBtn「😀」 755到799 右]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.4 min
+::error title=RED::FAIL t_ios:t_small:notch-room 91s%0A2.4 min
+seconds: t_ios:t_small:notch-room 91

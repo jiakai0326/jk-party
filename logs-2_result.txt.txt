@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-games-390x844-1of2 349s lane 1 | exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875 | will run it again alone
+    | FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875
+    | FAILED 1
+RERUN t_ios:t_small:notch-games-390x844-1of2 alone (try 2 of 2) ...
+PASSED ON RERUN t_ios:t_small:notch-games-390x844-1of2 311s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875 [1/1, 11.0 min]
+::warning title=PASSED ON RERUN t_ios t_small notch-games-390x844-1of2::first try failed: exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875%0AFAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875%0AFAILED 1
+
+PASSED ON RERUN (1): t_ios:t_small:notch-games-390x844-1of2 [first: exit 1; 2 FAIL line(s): FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 57到111 | 画的「🔪 0  💀 0」 57到136 | 画的「1. Alexand」 749到875 | 画的「2. 一二三四五六七」 701到875 | 画的「3. WWWWWWW」 687到875]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 11.0 min
+::notice title=GREEN::PASSED ON RERUN t_ios:t_small:notch-games-390x844-1of2 311s%0A11.0 min
+seconds: t_ios:t_small:notch-games-390x844-1of2 349

@@ -1,0 +1,45 @@
+env 280 剩 0
+ios: WebKit 27.2
+ok   刘海 g_ndg 844x340 
+ok   刘海 g_ndg 932x380 
+ok   刘海 g_mind 844x340 
+ok   刘海 g_mind 932x380 
+ok   刘海 g_draw 844x340 
+ok   刘海 g_draw 932x380 
+ok   刘海 g_same 844x340 
+ok   刘海 g_same 932x380 
+ok   刘海 g_imp 844x340 
+ok   刘海 g_imp 932x380 
+ok   刘海 g_wyr 844x340 
+ok   刘海 g_wyr 932x380 
+ok   刘海 g_wolf 844x340 
+ok   刘海 g_wolf 932x380 
+ok   刘海 g_memory 844x340 
+ok   刘海 g_memory 932x380 
+ok   刘海 g_tetris 844x340 
+ok   刘海 g_tetris 932x380 
+ok   刘海 g_fruit 844x340 
+ok   刘海 g_fruit 932x380 
+ok   刘海 g_eye 844x340 
+ok   刘海 g_eye 932x380 
+ok   刘海 g_balloon 844x340 
+ok   刘海 g_balloon 932x380 
+ok   刘海 g_uno 844x340 
+ok   刘海 g_uno 932x380 
+ok   刘海 g_kill 844x340 
+ok   刘海 g_kill 932x380 
+ok   刘海 g_boat 844x340 
+ok   刘海 g_boat 932x380 
+ok   刘海 g_diff 844x340 
+ok   刘海 g_diff 932x380 
+ok   刘海 g_herd 844x340 
+ok   刘海 g_herd 932x380 
+ok   刘海 g_hao 844x340 
+FAIL 刘海 g_hao 932x380 画的「⏱ 2:59」 10到64 | 画的「🔪 0  💀 0」 10到89 | 画的「1. Alexand」 796到922 | 画的「2. 一二三四五六七」 748到922 | 画的「3. WWWWWWW」 734到922
+ok   刘海 g_snipe 844x340 
+ok   刘海 g_snipe 932x380 
+ok   刘海 g_rush 844x340 
+ok   刘海 g_rush 932x380 
+用了 115 秒
+ok   没有程式错误 
+FAILED 1
