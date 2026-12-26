@@ -157,7 +157,7 @@
 .mic-rn{flex:1;min-width:0;display:flex;flex-direction:column}.mic-rn b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}.mic-rn small{opacity:.7;font-size:12px}
 .mic-row input[type=range]{flex:0 1 96px;min-width:60px}
 .mic-row .pill{flex:none}
-.mic-shh .ib,.mic-row .pill{position:relative}.mic-shh .ib::after,.mic-row .pill::after{content:"";position:absolute;inset:-5px -3px} /* 看起来一样大，手指按的范围大一点 */
+.mic-shh .ib,.mic-row .pill{position:relative}.mic-shh .ib::after,.mic-row .pill::after{content:"";position:absolute;inset:-7px -4px} /* 看起来一样大，手指按的范围大一点 */
 @media (prefers-reduced-motion:reduce){.mic-chip.talk{animation:none}}
 
 /* ═══ 🧍 人物：主页的小人、选人画面（src/chx.js）═══ */
