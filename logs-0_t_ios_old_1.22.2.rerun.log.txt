@@ -1,0 +1,16 @@
+mcr.microsoft.com/playwright:v1.22.2-focal
+npm notice 
+npm notice New major version of npm available! 8.5.5 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+Safari 的引擎 15.4
+ok   app 开得了 
+ok   开得了房间 
+FAIL 「开始」那一条有底色 没有底色 .rm>.rm-go
+FAIL 菜单有底色 没有底色 #ov .sheet
+FAIL 规则和设置有底色 没有底色 #ov .sheet
+FAIL 换游戏最上面那条有底色 没有底色 .rm-pk .gbar
+FAIL 119 个游戏都开得了，没有错误 11 个：avalon lobby  ; fart play ctx.roundRect is not a function. (In 'ctx.roundRect(W / 2 - 160, ty0 - 16, 320, tips.length * 22 + 12, 12)', 'ctx.roundRect' is undefined) ; wolf lobby  ; brawl play x.roundRect is not a function. (In 'x.roundRect(-0.66, -0.36, 1.32, 0.9, 0.3)', 'x.roundRect' is undefined) ; bball play x.roundRect is not a function. (In 'x.roundRect(0.13, -0.18, 0.2, 0.1, 0.02)', 'x.roundRect' is undefined) / x.roundRect is not a function. (In 'x.roundRect(-0.66, -0.36, 1.32, 0.9, 0.3)', 'x.roundRect' is undefined) ; sprint play x.roundRect is not a function. (In 'x.roundRect(-0.66, -0.36, 1.32, 0.9, 0.3)', 'x.roundRect' is undefined) ; redlight play x.roundRect is not a function. (In 'x.roundRect(-0.66, -0.36, 1.32, 0.9, 0.3)', 'x.roundRect' is undefined) ; hook play TypeError: x.roundRect is not a function. (In 'x.roundRect(20, 9, 24, 27, 6)', 'x.roundRect' is undefined) ; kar
+BAD 5
+ERRORS []

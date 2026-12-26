@@ -1,0 +1,44 @@
+run_all: 5 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_all@1 88s lane 1 | BAD ["avalon:lobby:164"] | will run it again alone
+    | ios: WebKit 27.2
+    | games 24
+    | BAD ["avalon:lobby:164"]
+    | ERRORS []
+RERUN t_ios:t_all@1 alone (try 2 of 2) ...
+FAIL t_ios:t_all@1 55s lane 1 | BAD ["avalon:lobby:164"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | ios: WebKit 27.2
+    | games 24
+    | BAD ["avalon:lobby:164"]
+    | ERRORS []
+::error title=FAIL t_ios t_all@1 (twice)::second try: BAD ["avalon:lobby:164"]%0Aios: WebKit 27.2%0Agames 24%0ABAD ["avalon:lobby:164"]%0AERRORS []%0Afirst try: BAD ["avalon:lobby:164"]%0Aios: WebKit 27.2%0Agames 24%0ABAD ["avalon:lobby:164"]%0AERRORS []
+failed once t_ios:t_all@2 54s lane 1 | BAD ["wolf:lobby:155"] | will run it again alone
+    | ios: WebKit 27.2
+    | games 24
+    | BAD ["wolf:lobby:155"]
+    | ERRORS []
+RERUN t_ios:t_all@2 alone (try 2 of 2) ...
+FAIL t_ios:t_all@2 54s lane 1 | BAD ["wolf:lobby:155"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | ios: WebKit 27.2
+    | games 24
+    | BAD ["wolf:lobby:155"]
+    | ERRORS []
+::error title=FAIL t_ios t_all@2 (twice)::second try: BAD ["wolf:lobby:155"]%0Aios: WebKit 27.2%0Agames 24%0ABAD ["wolf:lobby:155"]%0AERRORS []%0Afirst try: BAD ["wolf:lobby:155"]%0Aios: WebKit 27.2%0Agames 24%0ABAD ["wolf:lobby:155"]%0AERRORS []
+PASS t_ios:t_all@3 56s lane 1 [3/5, 5.1 min]
+PASS t_ios:t_all@4 55s lane 1 [4/5, 6.0 min]
+failed once t_ios:t_all@5 60s lane 1 | BAD ["movers:lobby:215","hide:lobby:210"] | will run it again alone
+    | slow back movers 2070
+    | slow back hide 2009
+    | BAD ["movers:lobby:215","hide:lobby:210"]
+    | ERRORS []
+RERUN t_ios:t_all@5 alone (try 2 of 2) ...
+FAIL t_ios:t_all@5 58s lane 1 | BAD ["hide:lobby:210"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | games 23
+    | slow back hide 1672
+    | BAD ["hide:lobby:210"]
+    | ERRORS []
+::error title=FAIL t_ios t_all@5 (twice)::second try: BAD ["hide:lobby:210"]%0Agames 23%0Aslow back hide 1672%0ABAD ["hide:lobby:210"]%0AERRORS []%0Afirst try: BAD ["movers:lobby:215","hide:lobby:210"]%0Aslow back movers 2070%0Aslow back hide 2009%0ABAD ["movers:lobby:215","hide:lobby:210"]%0AERRORS []
+
+REAL FAILURE: t_ios:t_all@1 [BAD ["avalon:lobby:164"]] ; t_ios:t_all@2 [BAD ["wolf:lobby:155"]] ; t_ios:t_all@5 [BAD ["hide:lobby:210"]]
+RESULT RED: 2 passed first time, 0 passed on rerun, 3 failed, 0 not run, 8.0 min
+::error title=RED::FAIL t_ios:t_all@1 88s | FAIL t_ios:t_all@2 54s | PASS t_ios:t_all@3 56s | PASS t_ios:t_all@4 55s | FAIL t_ios:t_all@5 60s%0A8.0 min
+seconds: t_ios:t_all@1 88, t_ios:t_all@2 54, t_ios:t_all@3 56, t_ios:t_all@4 55, t_ios:t_all@5 60

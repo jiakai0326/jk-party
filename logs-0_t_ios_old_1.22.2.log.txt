@@ -1,0 +1,12 @@
+mcr.microsoft.com/playwright:v1.22.2-focal
+npm notice 
+npm notice New major version of npm available! 8.5.5 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+Safari 的引擎 15.4
+ok   app 开得了 
+FAIL crash page.goto: Navigation failed because page crashed!
+=========================== logs ===========================
+navigating to "http://localhost:42395/", waiting until "load"
+============================================================

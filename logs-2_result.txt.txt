@@ -1,0 +1,8 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+run_all: lane 1 ended with code 1
+failed once t_ios:t_fit_all:1/2:320x568 0s lane 1 | exit 1 | will run it again alone
+
+NOT RUN (2): t_ios:t_fit_all:1/2:320x568 t_ios:t_fit_all:2/2:320x568
+RESULT RED: 0 passed first time, 0 passed on rerun, 0 failed, 2 not run, 0.0 min
+::error title=RED::NOT RUN t_ios:t_fit_all:1/2:320x568 0s | NOT RUN t_ios:t_fit_all:2/2:320x568%0A0.0 min
+seconds: t_ios:t_fit_all:1/2:320x568 0

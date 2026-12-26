@@ -1,0 +1,17 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios_old:1.22.2 32s lane 1 | exit 1; 1 FAIL line(s): FAIL crash page.goto: Navigation failed because page crashed! | will run it again alone
+    | FAIL crash page.goto: Navigation failed because page crashed!
+RERUN t_ios_old:1.22.2 alone (try 2 of 2) ...
+FAIL t_ios_old:1.22.2 273s lane 1 | 5 FAIL line(s): FAIL 「开始」那一条有底色 没有底色 .rm>.rm-go; BAD 5 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 「开始」那一条有底色 没有底色 .rm>.rm-go
+    | FAIL 菜单有底色 没有底色 #ov .sheet
+    | FAIL 规则和设置有底色 没有底色 #ov .sheet
+    | FAIL 换游戏最上面那条有底色 没有底色 .rm-pk .gbar
+    | FAIL 119 个游戏都开得了，没有错误 11 个：avalon lobby  ; fart play ctx.roundRect is not a function. (In 'ctx.roundRect(W / 2 - 160, ty0 - 16, 320, tips.length * 22 + 12, 12)', 'ctx.roundRect' is undefined) ; wolf lobby  ; brawl play x.roundRect is not a function. (In 'x.rou
+    | BAD 5
+::error title=FAIL t_ios_old 1.22.2 (twice)::second try: 5 FAIL line(s): FAIL 「开始」那一条有底色 没有底色 .rm>.rm-go; BAD 5%0AFAIL 「开始」那一条有底色 没有底色 .rm>.rm-go%0AFAIL 菜单有底色 没有底色 #ov .sheet%0AFAIL 规则和设置有底色 没有底色 #ov .sheet%0AFAIL 换游戏最上面那条有底色 没有底色 .rm-pk .gbar%0AFAIL 119 个游戏都开得了，没有错误 11 个：avalon lobby  ; fart play ctx.roundRect is not a function. (In 'ctx.roundRect(W / 2 - 160, ty0 - 16, 320, tips.length * 22 + 12, 12)', 'ctx.roundRect' is undefined) ; wolf lobby  ; brawl play x.roundRect is not a function. (In 'x.rou%0ABAD 5%0Afirst try: exit 1; 1 FAIL line(s): FAIL crash page.goto: Navigation failed because page crashed!%0AFAIL crash page.goto: Navigation failed because page crashed!
+
+REAL FAILURE: t_ios_old:1.22.2 [5 FAIL line(s): FAIL 「开始」那一条有底色 没有底色 .rm>.rm-go; BAD 5]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 5.1 min
+::error title=RED::FAIL t_ios_old:1.22.2 32s%0A5.1 min
+seconds: t_ios_old:1.22.2 32
