@@ -1,4 +1,4 @@
-// 👆 房间里和游戏里：手指按着的那一下，刚好别人动作、画面重画，放手有没有反应。node test/t_tap.js [room|game|swap|slide|hold][:old][:游戏+游戏]
+// 👆 房间里和游戏里：手指按着的那一下，刚好别人动作、画面重画，放手有没有反应。node test/t_tap.js [room|game|swap|slide|hold|mic][:old][:游戏+游戏]（slide 后面的数字 = 量几次+放慢几倍）
 // old = 拿 index.html（线上那一版）量，只印数字。名字全部是假的
 const path = require('path'), fs = require('fs'), ARG = (process.argv[2] || 'room').split(':'), WHAT = ARG[0], OLD = ARG.includes('old'), KS = (ARG.slice(1).find(x => x !== 'old') || '').split('+').filter(Boolean);
 if (OLD) process.env.HTML = path.join(__dirname, '..', 'index.html');
@@ -7,8 +7,8 @@ const T0 = Date.now(); let bad = 0; const out = [], put = s => { out.push(s); co
 const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=TAP ' + process.argv.slice(2).join(' ') + '::' + out.join('\n').replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
 const lim = (p, ms) => Promise.race([p, sleep(ms)]);
 (async () => {
-  await boot({ lat: 5 });
-  const H = await client('房主'), code = (await H.st()).code, A = await client('阿一', { room: code }), B = await client('阿二', { room: code }); await sleep(900); const all = [H, A, B];
+  const MIC = WHAT === 'mic', po = MIC ? { perm: ['microphone'] } : {}; await boot({ lat: 5, ...(MIC ? { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } : {}) });
+  const H = await client('房主', po), code = (await H.st()).code, A = await client('阿一', { ...po, room: code }), B = await client('阿二', { ...po, room: code }); await sleep(900); const all = [H, A, B];
   for (const c of all) {
     c.cdp = await c.page.context().newCDPSession(c.page); c.p = s => c.ev(s => window.__party.x(s), s);
     await c.ev(() => { window.__c = []; const f = e => { let t = e.target; while (t && t !== document && !t.onclick) t = t.parentElement; if (t && t !== document && t.onclick) window.__c.push(t.id || JSON.stringify(t.dataset)); }; addEventListener('click', f, true); });
@@ -45,6 +45,26 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
     await fin();
   }
 
+  if (MIC) { // 开麦单（谁开着麦）：阿一按着里面的东西，阿二刚好开 / 关麦，单要重画。房主一直开着麦
+    const N = 6, tog = c => c.ev(() => document.getElementById('micBtn').click()), T = (type, p) => A.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), wait = async (f, ms = 3000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(25); } return false; };
+    const hid = await H.p('me.id'), bid = await B.p('me.id'), bOn = () => A.p(`!!(MV.pres['${bid}'] || {}).mic`), chg = [0, 0], flip = async () => { await A.p('(window.__h0 = micSheetHTML(), 1)'); await tog(B); chg[1]++; if (await wait(() => A.p('window.__h0 !== micSheetHTML()'), 800)) chg[0]++; }, open = async () => { await A.p('(MV.sheet || micSheet(), 1)'); await sleep(120); }, fresh = () => A.p('!MV.sheet || (MV.shH === micSheetHTML() ? 1 : 0)');
+    await A.page.touchscreen.tap(8, 740); await tog(H); await wait(() => A.p(`!!(MV.pres['${hid}'] || {}).mic`)); await sleep(1500); await open();
+    await A.ev(() => { window.__sw = 0; new MutationObserver(() => window.__sw++).observe(document.getElementById('micShBox'), { childList: true }); }); await sleep(6000); put(`INFO 房主一直开着麦、一直有声，单重画 ${await A.ev(() => window.__sw)} 次（6 秒）`);
+    const vol = id => A.p(`JSON.stringify(MV.vol['${id}'] || {})`).then(JSON.parse), run = async (t, sel, before, ok) => { for (const how of ['手指', '滑鼠']) { let n = 0, kept = 0, did = 0, late = 0; const eg = []; for (let i = 0; i < N; i++) { await open(); await A.p('MV.sheet.contains(document.activeElement) && document.activeElement.blur()'); await sleep(350); const b = await before(), r = await press(A, sel, flip, how, 260); if (!r) { put('   没有找到 ' + sel); continue; } n++; if (r.kept) kept++; const o = await wait(() => ok(b), 900); if (o) did++; else eg.push([i, await A.p(`JSON.stringify(MV.vol)`)]); if (await wait(fresh, 700)) late++; await sleep(400); }
+      put(`INFO ${t}（${how}）：放手时那一格还在 ${kept}/${n}，有反应 ${did}/${n}，之后单是新的 ${late}/${n}`); say(`${t}（${how}）每次都按得到`, n === N && kept === n && did === n && late === n, [kept, did, late, n, eg.slice(0, 2)]); } };
+    await run('开麦单 · 静音房主', `[data-mm="${hid}"]`, async () => [(await vol(hid)).m || 0, (await vol(bid)).m || 0], async b => ((await vol(hid)).m || 0) !== b[0] && ((await vol(bid)).m || 0) === b[1]);
+    await run('开麦单 · 换路线', '#micSh [data-mf]', () => A.p(`MV.force['${hid}'] || 0`), async b => (await A.p(`MV.force['${hid}'] || 0`)) !== b);
+    await run('开麦单 · 关掉', '#micSh [data-mx]', async () => 0, async () => !(await A.p('!!MV.sheet')));
+    if ((await vol(hid)).m) { await open(); await A.p(`(MV.vol['${hid}'].m = 0, micVolSet('${hid}'), 1)`); }
+    for (const how of ['手指', '滑鼠']) for (const slow of [0, 1]) { let n = 0, kept = 0, did = 0, late = 0; const eg = []; for (let i = 0; i < 4; i++) { // 拉音量：拉到一半别人开关麦；slow = 慢慢拉，拉超过 1.5 秒
+      await open(); await A.p('MV.sheet.contains(document.activeElement) && document.activeElement.blur()'); await sleep(350); const to = i % 2 ? 0.3 : 0.8, q = await A.ev(id => { const e = window.__e = document.querySelector(`[data-mvv="${id}"]`); if (!e) return null; const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return h === e ? { x: r.x, y: r.y + r.height / 2, w: r.width } : null; }, hid); if (!q) { put('   没有音量条'); continue; } n++;
+      const at = k => [q.x + 8 + (q.w - 16) * k, q.y], mv = k => how === '手指' ? T('touchMove', at(k)) : A.page.mouse.move(...at(k)); if (how === '手指') await T('touchStart', at(.5)); else { await A.page.mouse.move(...at(.5)); await A.page.mouse.down(); } await mv(.55); await sleep(50); await flip(); for (const k of [.6, .5, .4, .6]) { await mv(k); await sleep(slow ? 450 : 40); } await mv(to); await sleep(60); const k = await A.ev(() => window.__e.isConnected); if (how === '手指') await T('touchEnd'); else await A.page.mouse.up(); await sleep(300); const v = (await vol(hid)).v; if (k) kept++; if (Math.abs(v - to) < 0.08) did++; else eg.push([to, v]); if (await wait(fresh, 1600)) late++; await sleep(300); }
+      const t = `开麦单 · ${slow ? '慢慢' : ''}拉音量`; put(`INFO ${t}（${how}）：放手时那一条还在 ${kept}/${n}，音量对 ${did}/${n}，之后单是新的 ${late}/${n}`); say(`${t}（${how}）每次都算`, n === 4 && did === n && late === n, [kept, did, late, n, eg]); }
+    put(`INFO 阿二开关麦 ${chg[1]} 次，单的内容真的要变 ${chg[0]} 次`); say('按着的时候单的内容真的有变', chg[0] > chg[1] * 0.9, chg);
+    await open(); for (let i = 0; i < 3; i++) await flip(); say('没有按着：单照样马上换', await wait(fresh, 400)); await A.p('micSheetX()');
+    await fin();
+  }
+
   if (WHAT === 'hold') { // 用手指真的点一下：每一颗「按一下」的按钮都要有 click（以前写了 nohold 的在手机上按了没反应）
     const keys = KS.length ? KS : 'uno big2 draw defuse code escape ndg liar quiz rps'.split(' ');
     for (const k of keys) { await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(2600); let n = 0, d = 0; const no = [];
@@ -55,16 +75,18 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
   }
 
   if (WHAT === 'slide') { // 飞船危机的拉杆：拉到一半，别人做对了一个指令，画面更新，放手有没有算
-    const R = { 手指: [0, 0], 滑鼠: [0, 0] }; for (const c of all) c.id = await c.p('me.id');
-    for (let i = 0; i < 24 && R.手指[1] + R.滑鼠[1] < 16; i++) { const how = i % 2 ? '滑鼠' : '手指';
+    const R = { 手指: [0, 0], 滑鼠: [0, 0] }, MAX = +KS[0] || 16, SLOW = +KS[1] || 0, move = []; for (const c of all) { c.id = await c.p('me.id'); if (SLOW) await c.cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOW });
+      await c.ev(() => { window.__sl = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'input', 'change']) addEventListener(k, e => { const t = e.target, r = t.getBoundingClientRect ? t.getBoundingClientRect() : {}; window.__sl.push([Date.now(), k, (t.dataset && t.dataset.cws) || t.className || t.tagName, t.value, Math.round(r.y)]); }, { capture: true, passive: true }); }); }
+    for (let i = 0; i < MAX * 1.5 && R.手指[1] + R.滑鼠[1] < MAX && Date.now() - T0 < 470000; i++) { const how = i % 2 ? '滑鼠' : '手指';
       await H.p("window.__party.lobby.pickGame('crew')"); await sleep(200); await H.p("window.__party.lobby.opt('crew', 'mode', 'free')"); /* 第 1 关没有拉杆，自由模式才有 */ await sleep(250); await H.p('window.__party.lobby.start()'); await sleep(2700);
       for (const c of all) { const q = await c.ev(() => { const e = document.querySelector('#app [data-cws]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { cid: e.dataset.cws, x: r.x, y: r.y + r.height / 2, w: r.width }; }); if (!q) continue;
         const o = await H.ev(([id, cid]) => { const g = window.__party.state().g, L = Object.values(g.ord).filter(o => o && o.cid !== cid && g.ctl[o.cid].own !== id)[0]; return L ? { cid: L.cid, val: L.val, own: g.ctl[L.cid].own } : null; }, [c.id, q.cid]), him = o && all.find(x => x.id === o.own); if (!him) continue;
         const at = k => [q.x + 12 + (q.w - 24) * k, q.y], T = (type, p) => c.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] }), mv = p => (how === '手指' ? T('touchMove', p) : c.page.mouse.move(...p));
-        const g0 = (await H.st()).g, t0 = Date.now(); if (how === '手指') await T('touchStart', at(0)); else { await c.page.mouse.move(...at(0)); await c.page.mouse.down(); } await mv(at(.2)); await sleep(60); await lim(him.p(`cwAct('${o.cid}', ${o.val})`), 800); await sleep(160); for (const k of [.4, .6, .75]) { await mv(at(k)); await sleep(50); } if (how === '手指') await T('touchEnd'); else await c.page.mouse.up(); const ms = Date.now() - t0; await sleep(700); const g1 = (await H.st()).g;
+        const g0 = (await H.st()).g, t0 = Date.now(); await c.ev(() => { window.__sl.length = 0; }); const y0 = await c.ev(id => { const r = document.querySelector(`[data-cws="${id}"]`).getBoundingClientRect(); return r.y + r.height / 2; }, q.cid); if (Math.abs(y0 - q.y) > 2) move.push(Math.round(y0 - q.y)); if (how === '手指') await T('touchStart', at(0)); else { await c.page.mouse.move(...at(0)); await c.page.mouse.down(); } await mv(at(.2)); await sleep(60); await lim(him.p(`cwAct('${o.cid}', ${o.val})`), 800); await sleep(160); for (const k of [.4, .6, .75]) { await mv(at(k)); await sleep(50); } if (how === '手指') await T('touchEnd'); else await c.page.mouse.up(); const ms = Date.now() - t0; await sleep(700); const g1 = (await H.st()).g;
         if (ms > 1400 || g1.ph !== 'run' || g1.t0 !== g0.t0) { put(`INFO 不算这次（${how}）：按了 ${ms} 毫秒，${g1.ph}`); continue; } // 按着超过 1.5 秒本来就会更新；这局刚好输了也不算
-        R[how][1]++; if (g1.vals[q.cid] === 3) R[how][0]++; else put(`INFO 没算（${how}）：按了 ${ms} 毫秒，值 ${g1.vals[q.cid]}，命 ${g0.lives} → ${g1.lives}`); }
+        R[how][1]++; if (g1.vals[q.cid] === 3) R[how][0]++; else put(`INFO 没算（${how}）：按了 ${ms} 毫秒，值 ${g0.vals[q.cid]} → ${g1.vals[q.cid]}，命 ${g0.lives} → ${g1.lives}，量的时候 y=${Math.round(q.y)}，按下去前 y=${Math.round(y0)}，手机上：${(await c.ev(() => window.__sl)).map(e => (e[0] - t0) + ' ' + e.slice(1).join(' ')).join(' | ')}，还没回 ${await c.p('cw.pend.length')}，我这边 ${await c.p(`cw.my['${q.cid}']`)}`); }
       await H.p('window.__party.lobby.toLobby()'); await sleep(450); }
+    put(`INFO 量好位置到按下去之间，拉杆自己移动了 ${move.length} 次：${move.join(' ')}`);
     for (const how in R) { put(`INFO 拉杆拉到一半别人做对了（${how}）：放手有算 ${R[how][0]}/${R[how][1]}`); say(`拉杆（${how}）每次都算`, R[how][1] > 1 && R[how][0] === R[how][1], R[how]); }
     await fin();
   }
