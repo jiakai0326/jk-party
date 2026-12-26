@@ -171,7 +171,7 @@
     GAMES[key] = { ...meta, tags: ['合作', '派对', '动作'], min: 2, max: 12, chips: false, full: true, fresh: 3,
       settings(V) { return `<p class="hint">${meta.tip || ''}${(V.best || {})[key] ? ` 最远过了第 ${V.best[key]} 关。` : ''}</p>`; },
       start(st, ids) { return coNew(ids, setup); }, acts: coActs(setup), stop() { if (co && co.gk === key) coStop(); }, view(st) { return st.g; },
-      onMsg(m) { if (co && co.gk === key) o.msg(m); },
+      onMsg(m) { if (co && co.gk === key) { if (role !== 'host') co.h = null; o.msg(m); } }, // 我不是房主：旧的那份丢掉，下次接手就从 co.rx（大家看到的）接下去
       render(V) {
         const g = V.g, K = `${key}:${V.gid}`; coInit(key, V, o.ms || 50, g2 => { if (g2.ph === 'run' && g2.tl) coShowTime(coTimeLeft(g2)); o.tick(g2); }, o.frame ? g2 => o.frame(g2) : null);
         let body, bar;
@@ -210,7 +210,7 @@
   // ───────── 🐑 赶羊：每个人是一只狗，一起把羊赶进羊圈 ─────────
   n4Def('herd', { icon: '🐑', name: '赶羊', sub: '每个人是一只狗，一起把羊赶进圈', how: '大家看同一片草地。手指按着画面，你的狗就跟着手指跑。羊看到狗会跑开，所以要几只狗一起包抄，把羊全部赶进上面的羊圈。时间内全部赶进去就过关。一个人乱冲，羊就会散开！越后面羊越多、跑越快。', color: '#5aa84a', tip: '羊圈的门在下面那一边。', over: '⏰ 羊还没赶完', fail: '分工：有人守左边，有人守右边，慢慢推上去' }, {
     setup(g) { g.tl = 60; g.key = 'herd'; g.n = Math.min(16, 4 + g.stage * 2); },
-    init: g => ({ s: Array.from({ length: g.n }, (_, i) => ({ x: 50 + (i * 71) % 260, y: 250 + (i * 43) % 180, vx: 0, vy: 0, in: 0 })), d: Object.fromEntries(g.ids.map((id, i) => [id, { x: 60 + (i * 80) % 240, y: 440 }])) }),
+    init: g => ({ s: Array.from({ length: g.n }, (_, i) => { const r = co.rx && co.rx.s, k = i * 3; return r && r.length > k + 2 ? { x: r[k], y: r[k + 1], vx: 0, vy: 0, in: r[k + 2] ? 1 + (i * 29) % 99 : 0 } : { x: 50 + (i * 71) % 260, y: 250 + (i * 43) % 180, vx: 0, vy: 0, in: 0 }; }), d: Object.fromEntries(g.ids.map((id, i) => [id, { x: 60 + (i * 80) % 240, y: 440 }])) }),
     tick(g) { const now = performance.now(); if (co.my && now - (co.sentD || 0) > 110 && role !== 'host') { co.sentD = now; bcast({ t: 'hd', id: me.id, x: Math.round(co.my.x), y: Math.round(co.my.y) }); }
       if (role !== 'host') return; const h = n4Host(g, () => this.init(g)); if (co.my) h.d[me.id] = { ...co.my }; g.humans.forEach((id, i) => { if (coGone(g, id)) delete h.d[id]; else if (!h.d[id]) h.d[id] = { x: 60 + (i * 80) % 240, y: 440 }; }); /* 不在的人的狗先收起来（站着不动会挡住羊） */ if (!h.run) return; const sp = 62 + g.stage * 9;
       for (const [id, d] of Object.entries(h.d)) if (isBot(id)) { const t = h.s.filter(s => !s.in).sort((a, b) => b.y - a.y)[0]; if (t) { const gx = t.x + (t.x - 180) * 0.25, gy = t.y + 46; d.x += clamp(gx - d.x, -1, 1) * 90 * h.dt; d.y += clamp(gy - d.y, -1, 1) * 90 * h.dt; } }
@@ -241,7 +241,7 @@
     setup(g) { g.key = 'snakec'; g.need = 4 + g.stage * 2; g.tl = 0; const hs = coAct(g); g.dirs = czDeal(hs, shuffle(hs.length === 2 ? ['u', 'l'] : ['u', 'd', 'l', 'r']), 0); if (hs.length === 2) { const [a, b] = hs; const ud = g.dirs[a].includes('u') ? a : b, lr = ud === a ? b : a; g.dirs[ud] = ['u', 'd']; g.dirs[lr] = ['l', 'r']; } if (hs.length === 1) g.dirs[hs[0]] = ['u', 'd', 'l', 'r']; g.got = 0; },
     fresh: () => ({ body: [[5, 9], [5, 10], [5, 11]], dir: 'u', nd: 'u', acc: 0 }),
     apple(h) { for (let i = 0; i < 200; i++) { const a = [Math.floor(Math.random() * SK_W), Math.floor(Math.random() * SK_H)]; if (!h.body.some(b => b[0] === a[0] && b[1] === a[1])) return a; } return [0, 0]; },
-    tick(g) { if (role !== 'host') return; const h = n4Host(g, () => { const f = this.fresh(); return { ...f, ap: this.apple(f), got: 0, wait: 0 }; }); if (!h.run) return; if (h.wait > 0) { h.wait -= h.dt; return; }
+    tick(g) { if (role !== 'host') return; const h = n4Host(g, () => { const f = this.fresh(), r = co.rx; if (r) { f.body = Array.from({ length: r.b.length / 2 }, (_, i) => [r.b[i * 2], r.b[i * 2 + 1]]); f.dir = f.nd = r.d; } return { ...f, ap: r ? r.a : this.apple(f), got: r ? r.n : 0, wait: r ? 1.2 : 0 }; }); if (!h.run) return; if (h.wait > 0) { h.wait -= h.dt; return; }
       h.acc += h.dt; const step = Math.max(0.2, 0.46 - g.stage * 0.035); let moved = false;
       while (h.acc >= step) { h.acc -= step; moved = true; h.dir = h.nd; const D = SK_D[h.dir], nx = h.body[0][0] + D[0], ny = h.body[0][1] + D[1];
         if (nx < 0 || ny < 0 || nx >= SK_W || ny >= SK_H || h.body.slice(0, -1).some(b => b[0] === nx && b[1] === ny)) { Object.assign(h, this.fresh()); h.wait = 1.2; n4Hurt('snakec'); break; }
@@ -266,7 +266,7 @@
       if (g.zone[me.id] != null) { co.v = co.v == null ? 50 : co.v; const dt = Math.min(0.1, (now - (co.lt || now)) / 1000); co.lt = now; if (run) { co.dr = (co.dr || 0) + (Math.random() - 0.5) * 60 * dt; co.dr = clamp(co.dr, -9 - g.stage * 2, 9 + g.stage * 2); co.v = clamp(co.v + co.dr * dt, 0, 100); if (co.v <= 0 || co.v >= 100) co.dr *= -0.5; }
         const lo = g.zone[me.id], ok = co.v >= lo && co.v <= lo + g.w ? 1 : 0; co.okMe = ok; const el = $('#rkV'); if (el) el.textContent = Math.round(co.v); const nd = $('#rkN'); if (nd) nd.style.top = (100 - co.v) + '%';
         if (now - (co.sentR || 0) > 350) { co.sentR = now; if (role === 'host') { if (co.h) co.h.ok[me.id] = { ok, at: now }; } else bcast({ t: 'rk', id: me.id, ok }); } }
-      if (role === 'host') { const h = n4Host(g, () => ({ alt: 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = coAct(g), oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); /* 不在的人不算（不然火箭永远不飞，还一直扣命） */ const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
+      if (role === 'host') { const h = n4Host(g, () => ({ alt: co.rx ? co.rx.a : 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = coAct(g), oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); /* 不在的人不算（不然火箭永远不飞，还一直扣命） */ const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
           for (const id of hs) { if (oks.includes(id) || awGone(id) > 0) h.bad[id] = 0; else { h.bad[id] = (h.bad[id] || 0) + h.dt; if (h.bad[id] > 4) { h.bad[id] = 0; n4Hurt('rocket'); } } }
           h.zt += h.dt; if (h.zt > Math.max(7, 13 - g.stage)) { h.zt = 0; save(st => { const q = st.g; if (q.ph !== 'run') return false; this.zones(q); }); }
           if (h.alt >= 100 && !h.fin) { h.fin = true; n4End('rocket', true); } }
@@ -286,7 +286,7 @@
     perAt: (g, k) => (g.stage >= 3 ? g.per * (0.8 + ((Math.sin(k * 12.9898 + g.seed) * 43758.5453) % 1 + 1) % 1 * 0.5) : g.per),
     phase(g) { const now = performance.now(); if (role === 'host') { const h = co.h; if (!h) return null; return { k: h.k, f: h.f }; } const rx = co.rx; if (!rx) return null; let k = rx.k, f = rx.f + (now - rx.at) / 1000 / this.perAt(g, rx.k); while (f >= 1) { f -= 1; k++; } return { k, f }; },
     tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
-      if (role === 'host') { const h = n4Host(g, () => ({ k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; bcast({ t: 'rp', k: h.k, f: +h.f.toFixed(3) }); } }
+      if (role === 'host') { const h = n4Host(g, () => (co.rx ? { k: co.rx.k, f: co.rx.f } : { k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; bcast({ t: 'rp', k: h.k, f: +h.f.toFixed(3) }); } }
       const ph = this.phase(g); if (!ph || !run || !g.ids.includes(me.id)) return; const air = co.jt && now - co.jt < 520; if (now - (co.rt || now) > 700) co.lk = null; co.rt = now; // 绳子到脚下 = f 过 0.5。手机刚睡醒：中间甩过的不算他绊到
       if (co.lk == null) { co.lk = ph.k; co.lf = ph.f; } if ((ph.k === co.lk && co.lf < 0.5 && ph.f >= 0.5) || (ph.k > co.lk && co.lf < 0.5)) { if (!air && !(co.safe > now)) { co.safe = now + 1500; co.trip = now; sfx.err(); fx.vib([80, 40, 80]); if (role === 'host') n4Hurt('rope'); else bcast({ t: 'rm', id: me.id }); } else if (air) sfx.ok(); }
       co.lk = ph.k; co.lf = ph.f; },

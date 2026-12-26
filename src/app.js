@@ -3493,7 +3493,7 @@
     const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
     if (g.ph !== 'run') return;
     const run = el >= 0 && el < g.dur;
-    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = (tg.bot[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
+    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
     const { pos, t } = tgPos(g, tg.n);
     tg.show += (pos - tg.show) * 0.25;
     const flag = document.querySelector('#tgFlag'); if (flag) flag.style.left = 50 + tg.show * 44 + '%';
@@ -6804,7 +6804,7 @@
     }
     if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
     // 房主：电脑球
-    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
+    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
   function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
@@ -8590,7 +8590,7 @@
     const K = gk + ':' + V.gid; if (co && co.key === K) return co;
     coStop(); co = { key: K, gk, at: {} }; moBind();
     const mine = co;
-    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { try { tick(s); } catch (e) { console.error(e); } } }, ms);
+    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { const k = s.stage + ':' + s.try; if (mine.sk !== k) { if (mine.sk) mine.rx = null; mine.sk = k; } /* co.rx 一定是这一关的（接手当房主会从它接下去） */ try { tick(s); } catch (e) { console.error(e); } } }, ms);
     if (frame) { const loop = () => { if (co !== mine) return; mine.raf = requestAnimationFrame(loop); const s = coS(gk); if (s) { try { frame(s); } catch (e) { console.error(e); } } }; loop(); }
     return co;
   }
@@ -8808,7 +8808,7 @@
   const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); }; // 我看得到哪几种障碍
   function txHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
-    if (!co.t || co.t.key !== key) co.t = { key, d: -1.5, lane: 1, last: now, sent: 0, chk: 0, rows: txRows(g.seed, g.stage) };
+    if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; } // co.rx = 半路接手当房主：从大家看到的地方接下去，不是从头开
     const t = co.t, dt = Math.min(0.2, (now - t.last) / 1000); t.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     t.d += txV(g.stage) * dt;
@@ -8851,7 +8851,7 @@
     acts: coActs(txSetupFn),
     stop() { if (co && co.gk === 'taxi') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
+    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.t = null, co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
     render(V) {
       const g = V.g, K = `taxi:${V.gid}`, isD = g.driver === V.you, see = txSee(g, V.you); coInit('taxi', V, 50, txTick, txFrame);
       let body, bar;
@@ -8884,7 +8884,7 @@
   }
   function boHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
-    if (!co.b || co.b.key !== key) co.b = { key, x: 0, d: 0, v: 0, u: 0, inv: 0, L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
+    if (!co.b || co.b.key !== key) co.b = { key, x: (co.rx || {}).x || 0, d: (co.rx || {}).d || 0, v: 0, u: 0, inv: 0, /* co.rx = 半路接手当房主：从大家看到的地方接下去 */ L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
     const b = co.b, dt = Math.min(0.2, (now - b.last) / 1000); b.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     const cnt = s => Math.max(1, Object.values(g.side).filter(v => v === s || v === 'B').length);
@@ -8939,7 +8939,7 @@
     acts: coActs(boSetupFn),
     stop() { if (co && co.gk === 'boat') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
+    onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.b = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
     render(V) {
       const g = V.g, K = `boat:${V.gid}`, isL = g.look === V.you, side = g.side[V.you]; coInit('boat', V, 50, boTick, boFrame);
       let body, bar;
@@ -8977,7 +8977,7 @@
   function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
   function tiHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
-    if (!co.q || co.q.key !== key) { const s = tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: 0 }; }
+    if (!co.q || co.q.key !== key) { const s = co.rx || tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: s.k ? 1.1 : 0 }; } // co.rx = 半路接手当房主：球从大家看到的地方接下去
     const q = co.q, dt = Math.min(0.05, (now - q.last) / 1000); q.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     if (co.myV) q.in[me.id] = { ...co.myV, at: now };
@@ -9035,7 +9035,7 @@
     acts: coActs(tiSetupFn),
     stop() { if (co && co.gk === 'tilt') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
+    onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.q = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
     render(V) {
       const g = V.g, K = `tilt:${V.gid}`, a = g.axis[V.you]; coInit('tilt', V, 33, tiTick, tiFrame);
       let body, bar;
