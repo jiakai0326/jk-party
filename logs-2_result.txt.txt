@@ -1,0 +1,19 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_fit_all:3of4:TURN 205s lane 1 | BAD ["avalon:lobby"] | will run it again alone
+    | LOOK burger 横 房主 很小 button.nohold「🍍黄梨」 264x13 | 很小 button.nohold「🥑牛油果」 264x13 | 很小 button.nohold「🧀芝士」 264x13
+    | LOOK burger 横 朋友 很小 button.nohold「🐟鱼排」 264x13 | 很小 button.nohold「🍅番茄」 264x13 | 很小 button.nohold「🌶️辣椒」 264x13
+    | BAD ["avalon:lobby"]
+    | ERRORS []
+RERUN t_ios:t_fit_all:3of4:TURN alone (try 2 of 2) ...
+FAIL t_ios:t_fit_all:3of4:TURN 171s lane 1 | BAD ["avalon:lobby"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | LOOK burger 横 房主 很小 button.nohold「🧀芝士」 264x13 | 很小 button.nohold「🥩牛肉」 264x13 | 很小 button.nohold「🧅洋葱」 264x13
+    | LOOK burger 横 朋友 很小 button.nohold「🥬生菜」 264x13 | 很小 button.nohold「🥒黄瓜」 264x13 | 很小 button.nohold「🍗鸡排」 264x13
+    | BAD ["avalon:lobby"]
+    | ERRORS []
+::error title=FAIL t_ios t_fit_all 3of4 TURN (twice)::second try: BAD ["avalon:lobby"]%0ALOOK burger 横 房主 很小 button.nohold「🧀芝士」 264x13 | 很小 button.nohold「🥩牛肉」 264x13 | 很小 button.nohold「🧅洋葱」 264x13%0ALOOK burger 横 朋友 很小 button.nohold「🥬生菜」 264x13 | 很小 button.nohold「🥒黄瓜」 264x13 | 很小 button.nohold「🍗鸡排」 264x13%0ABAD ["avalon:lobby"]%0AERRORS []%0Afirst try: BAD ["avalon:lobby"]%0ALOOK burger 横 房主 很小 button.nohold「🍍黄梨」 264x13 | 很小 button.nohold「🥑牛油果」 264x13 | 很小 button.nohold「🧀芝士」 264x13%0ALOOK burger 横 朋友 很小 button.nohold「🐟鱼排」 264x13 | 很小 button.nohold「🍅番茄」 264x13 | 很小 button.nohold「🌶️辣椒」 264x13%0ABAD ["avalon:lobby"]%0AERRORS []
+PASS t_ios:t_fit_all:4of4:TURN 164s lane 1 [2/2, 9.0 min]
+
+REAL FAILURE: t_ios:t_fit_all:3of4:TURN [BAD ["avalon:lobby"]]
+RESULT RED: 1 passed first time, 0 passed on rerun, 1 failed, 0 not run, 9.0 min
+::error title=RED::FAIL t_ios:t_fit_all:3of4:TURN 205s | PASS t_ios:t_fit_all:4of4:TURN 164s%0A9.0 min
+seconds: t_ios:t_fit_all:3of4:TURN 205, t_ios:t_fit_all:4of4:TURN 164

@@ -1,0 +1,9 @@
+INFO {"md":true,"gum":true,"rtc":true,"as":false,"ac":true,"backdrop":true,"touch":true,"mm":true,"gl2":true}
+ok   房间：按开麦有反应 
+INFO 房间 几局，每局赢的人 +1 关 3 局 5 局 10 局 一直玩 每个人开局几个筹码 50 100 200 500 1000 开始 还在等 小明，也可以先开始 🎤 开不了麦 🎤 找不到麦克风 截图这张发给 Claude。（Requested device not found） PC · Chrome · 麦克风权限 denied · 直连 PeerJS 载入失败 · ⚡没有 · 1 人在线 知道了
+ok   房间 朋友：按开麦有反应 
+INFO 房间 朋友 底注 丢骰子 第三关凑十，谁有「帮我自动排」按钮 没有人 比分 单局 看规则 准备好了 等房主 Jia Kai 开始。先按准备好，就不用大家等 我想当房主 🎤 开不了麦 🎤 找不到麦克风 截图这张发给 Claude。（Requested device not found） PC · Chrome · 麦克风权限 denied · 直连 PeerJS 载入失败 · ⚡没有 · 1 人在线 知道了
+INFO 游戏  😀 ☰ 第 1/10 题 ⏱ 12 「Nasi Lemak」的 lemak 是什么意思？ A辣 B甜 C油腻 / 椰浆浓郁 D香 0/2 答了 快答！ 🎤 开不了麦 🎤 找不到麦克风 截图这张发给 Claude。（Requested device not found） PC · Chrome · 麦克风权限 denied · 直连 PeerJS 载入失败 · ⚡没有 · 1 人在线 知道了
+ok   游戏还在 
+BAD 0
+ERRORS []

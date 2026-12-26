@@ -1,0 +1,18 @@
+ios: WebKit 27.2
+games 29 375x667
+LOOK cham 横 房主 被盖住 button.cg.「A3Grab」 上面是 #cBegin「大家看好了，开始」 | 被盖住 button.cg.「B3德士」 上面是 #cBegin「大家看好了，开始」 | 被盖住 button.cg.「C3货车」 上面是 #cBegin「大家看好了，开始」 | 被盖住 button.cg.「D3直升机」 上面是 #cBegin「大家看好了，开始」
+LOOK cham 横 朋友 被盖住 button.cg.「A3Grab」 上面是 div.wait「看你的身份，等房主开」 | 被盖住 button.cg.「B3德士」 上面是 div.wait「看你的身份，等房主开」 | 被盖住 button.cg.「C3货车」 上面是 div.wait「看你的身份，等房主开」 | 被盖住 button.cg.「D3直升机」 上面是 div.wait「看你的身份，等房主开」
+LOOK whoami 房主 很小 i.vt.can2「算他对」 42x16
+LOOK whoami 横 房主 很小 i.vt.can2「算他对」 42x16
+LOOK whoami 回来 房主 很小 i.vt.can2「算他对」 42x16
+LOOK numbomb 朋友 被盖住 button.nbn「81」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「82」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「83」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「84」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「85」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「86」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「87」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「88」 上面是 div.wait「不要踩到炸弹」
+LOOK numbomb 横 朋友 被盖住 button.nbn「25」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「26」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「27」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「28」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「29」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「30」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「31」 上面是 div.startbar「不要踩到炸弹」 | 被盖住 button.nbn「32」 上面是 div.startbar「不要踩到炸弹」
+LOOK numbomb 回来 朋友 被盖住 button.nbn「81」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「82」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「83」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「84」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「85」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「86」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「87」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「88」 上面是 div.wait「不要踩到炸弹」
+LOOK escape 房主 被盖住 #ezGo「开锁」 上面是 #ezHint「提示 −45 秒 ·」
+LOOK escape 朋友 被盖住 #ezGo「开锁」 上面是 #ezHint「提示 −45 秒 ·」
+LOOK escape 横 房主 被盖住 button.nohold「▼」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.nohold「▼」 上面是 #ezRe「重新发线索」
+LOOK escape 横 朋友 被盖住 button.nohold「▼」 上面是 #ezHint「提示 −45 秒 ·」
+LOOK escape 回来 房主 被盖住 #ezGo「开锁」 上面是 #ezHint「提示 −45 秒 ·」
+LOOK escape 回来 朋友 被盖住 #ezGo「开锁」 上面是 #ezHint「提示 −45 秒 ·」
+BAD []
+ERRORS []

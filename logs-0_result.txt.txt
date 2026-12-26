@@ -1,0 +1,24 @@
+run_all: 4 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_ios:t_ios_mic 48s lane 1 [1/4, 0.8 min]
+PASS t_ios_mic 11s lane 1 [2/4, 1.0 min]
+failed once t_ios_old:1.22.2 300s lane 1 | 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 47 个：avalon lobby  ; swing lobby  ; shoot lobby  ; snake lobby  ; spy lobby  ; liar lobby  ; crew lobby  ; blast lobby; BAD 1 | will run it again alone
+    | FAIL 119 个游戏都开得了，没有错误 47 个：avalon lobby  ; swing lobby  ; shoot lobby  ; snake lobby  ; spy lobby  ; liar lobby  ; crew lobby  ; blast lobby  ; count lobby  ; just lobby  ; insider lobby  ; whoami lobby  ; spyf lobby  ; likely lobby  ; wyr lobby  ; tod lobby  
+    | BAD 1
+RERUN t_ios_old:1.22.2 alone (try 2 of 2) ...
+FAIL t_ios_old:1.22.2 289s lane 1 | 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 7 个：avalon lobby  ; swing lobby  ; same lobby  ; imp lobby  ; wolf lobby  ; brawl play undefined is not an object (eva; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 119 个游戏都开得了，没有错误 7 个：avalon lobby  ; swing lobby  ; same lobby  ; imp lobby  ; wolf lobby  ; brawl play undefined is not an object (evaluating 'G.lives[me.id]') ; cam play undefined is not an object (evaluating 'G.kills[me.id]')
+    | BAD 1
+::error title=FAIL t_ios_old 1.22.2 (twice)::second try: 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 7 个：avalon lobby  ; swing lobby  ; same lobby  ; imp lobby  ; wolf lobby  ; brawl play undefined is not an object (eva; BAD 1%0AFAIL 119 个游戏都开得了，没有错误 7 个：avalon lobby  ; swing lobby  ; same lobby  ; imp lobby  ; wolf lobby  ; brawl play undefined is not an object (evaluating 'G.lives[me.id]') ; cam play undefined is not an object (evaluating 'G.kills[me.id]')%0ABAD 1%0Afirst try: 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 47 个：avalon lobby  ; swing lobby  ; shoot lobby  ; snake lobby  ; spy lobby  ; liar lobby  ; crew lobby  ; blast lobby; BAD 1%0AFAIL 119 个游戏都开得了，没有错误 47 个：avalon lobby  ; swing lobby  ; shoot lobby  ; snake lobby  ; spy lobby  ; liar lobby  ; crew lobby  ; blast lobby  ; count lobby  ; just lobby  ; insider lobby  ; whoami lobby  ; spyf lobby  ; likely lobby  ; wyr lobby  ; tod lobby  %0ABAD 1
+failed once t_ios_old:1.27.1 317s lane 1 | 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 2 个：swing lobby  ; wolf lobby; BAD 1 | will run it again alone
+    | FAIL 119 个游戏都开得了，没有错误 2 个：swing lobby  ; wolf lobby
+    | BAD 1
+RERUN t_ios_old:1.27.1 alone (try 2 of 2) ...
+FAIL t_ios_old:1.27.1 294s lane 1 | 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills[me.id]')
+    | BAD 1
+::error title=FAIL t_ios_old 1.27.1 (twice)::second try: 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills; BAD 1%0AFAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills[me.id]')%0ABAD 1%0Afirst try: 1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 2 个：swing lobby  ; wolf lobby; BAD 1%0AFAIL 119 个游戏都开得了，没有错误 2 个：swing lobby  ; wolf lobby%0ABAD 1
+
+REAL FAILURE: t_ios_old:1.22.2 [1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 7 个：avalon lobby  ; swing lobby  ; same lobby  ; imp lobby  ; wolf lobby  ; brawl play undefined is not an object (eva; BAD 1] ; t_ios_old:1.27.1 [1 FAIL line(s): FAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills; BAD 1]
+RESULT RED: 2 passed first time, 0 passed on rerun, 2 failed, 0 not run, 21.0 min
+::error title=RED::PASS t_ios:t_ios_mic 48s | PASS t_ios_mic 11s | FAIL t_ios_old:1.22.2 300s | FAIL t_ios_old:1.27.1 317s%0A21.0 min
+seconds: t_ios:t_ios_mic 48, t_ios_mic 11, t_ios_old:1.22.2 300, t_ios_old:1.27.1 317

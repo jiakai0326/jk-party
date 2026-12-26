@@ -1,0 +1,10 @@
+ios: WebKit 27.2
+games 59 320x568
+LOOK whoami 房主 很小 i.vt.can2「算他对」 42x16
+LOOK numbomb 朋友 被盖住 button.nbn「65」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「66」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「67」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「68」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「69」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「70」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「71」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「72」 上面是 div.wait「不要踩到炸弹」
+LOOK escape 房主 被盖住 button.ez-sw.「A关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「B关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「C关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「D关」 上面是 #ezRe「重新发线索」 | 被盖住 button.ez-sw.「E关」 上面是 #ezRe「重新发线索」
+LOOK escape 朋友 被盖住 button.ez-sw.「A关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「B关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「C关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「D关」 上面是 #ezHint「提示 −45 秒 ·」 | 被盖住 button.ez-sw.「E关」 上面是 #ezHint「提示 −45 秒 ·」
+LOOK zap 房主 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+BAD []
+ERRORS []

@@ -1,0 +1,32 @@
+ok   newbie_play_01_today_375 
+ok   「开镜头做」不用滑就看到 
+ok   「没有 camera，自己填」不用滑就看到 
+ok   newbie_play_02_today_667 
+ok   横的：「开镜头做」不用滑就看到 
+ok   newbie_play_03_cam_how_375 
+ok   镜头说明：开始那颗看得到 
+ok   newbie_play_04_cam_how_667 
+ok   横的镜头说明：开始那颗看得到 
+ok   newbie_play_05_cam_375 
+ok   newbie_play_06_cam_667 
+ok   newbie_play_07_self_375 
+ok   newbie_play_08_self_kb_375 
+ok   键盘开着看得到「存」 
+ok   newbie_play_09_self_sure_375 
+ok   newbie_play_10_done_375 
+FAIL newbie_play_11_cam_denied_375 dim #chCe < ch-how 2.4 「镜头被拒绝了。去网址旁边的设」
+ok   newbie_play_12_run_today_375 
+ok   newbie_play_13_run_how_375 
+ok   跑步说明：「开始跑」看得到 
+ok   newbie_play_14_run_how_667 
+FAIL newbie_play_15_run_denied_375 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+FAIL newbie_play_16_run_denied_667 dim div.ch-msg < ch-full 2.4 「位置被拒绝了。去手机设定 →」
+ok   横的跑步：停的那颗看得到 
+ok   newbie_play_17_run_375 
+ok   newbie_play_18_run_390 
+FAIL newbie_play_19_run_667 dim div.ch-msg < ch-full 2.4 「这台手机会自己锁屏：每半分钟」
+ok   newbie_play_20_plank_today_375 
+ok   newbie_play_21_hall_today_375 
+ok   newbie_play_22_list_375 
+ok   没有程式错误 
+FAILED 4

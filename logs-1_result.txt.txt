@@ -1,0 +1,18 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_fit_all:1of4:TURN 157s lane 1 | exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh | will run it again alone
+    | FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+RERUN t_ios:t_fit_all:1of4:TURN alone (try 2 of 2) ...
+FAIL t_ios:t_fit_all:1of4:TURN 10s lane 1 | exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+::error title=FAIL t_ios t_fit_all 1of4 TURN (twice)::second try: exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0AFAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0Afirst try: exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0AFAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+failed once t_ios:t_fit_all:2of4:TURN 10s lane 1 | exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh | will run it again alone
+    | FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+RERUN t_ios:t_fit_all:2of4:TURN alone (try 2 of 2) ...
+FAIL t_ios:t_fit_all:2of4:TURN 10s lane 1 | exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+::error title=FAIL t_ios t_fit_all 2of4 TURN (twice)::second try: exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0AFAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0Afirst try: exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh%0AFAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+
+REAL FAILURE: t_ios:t_fit_all:1of4:TURN [exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh] ; t_ios:t_fit_all:2of4:TURN [exit 1; 1 FAIL line(s): FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh]
+RESULT RED: 0 passed first time, 0 passed on rerun, 2 failed, 0 not run, 3.1 min
+::error title=RED::FAIL t_ios:t_fit_all:1of4:TURN 157s | FAIL t_ios:t_fit_all:2of4:TURN 10s%0A3.1 min
+seconds: t_ios:t_fit_all:1of4:TURN 157, t_ios:t_fit_all:2of4:TURN 10

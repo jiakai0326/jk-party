@@ -1,0 +1,8 @@
+ios: 装 WebKit 第 1 次没成功
+ios: 装 WebKit 第 2 次没成功
+ios: 装 WebKit 第 3 次没成功
+FAIL crash browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/webkit-2405/pw_run.sh
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║      

@@ -1,0 +1,16 @@
+mcr.microsoft.com/playwright:v1.27.1-focal
+npm notice 
+npm notice New major version of npm available! 8.15.0 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+Safari 的引擎 16.0
+ok   app 开得了 
+ok   开得了房间 
+ok   「开始」那一条有底色 
+ok   菜单有底色 
+ok   规则和设置有底色 
+ok   换游戏最上面那条有底色 
+FAIL 119 个游戏都开得了，没有错误 5 个：avalon lobby  ; swing lobby  ; wolf lobby  ; hoo lobby  ; cam play undefined is not an object (evaluating 'G.kills[me.id]')
+BAD 1
+ERRORS []

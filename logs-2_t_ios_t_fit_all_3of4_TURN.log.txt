@@ -1,0 +1,17 @@
+ios: WebKit 27.2
+games 30 375x667
+LOOK avalon 房主 被盖住 button.on「派西维尔」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.on「莫甘娜」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.「莫德雷德」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.「奥伯伦」 上面是 p.「还差 1 个人。叫朋」
+LOOK avalon 朋友 被盖住 #sbInfo「几个人5–10 人加」 上面是 #rmRdy「准备好了」
+LOOK avalon 回来 房主 被盖住 button.on「派西维尔」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.on「莫甘娜」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.「莫德雷德」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.「奥伯伦」 上面是 p.「还差 1 个人。叫朋」
+LOOK avalon 回来 朋友 被盖住 #sbInfo「几个人5–10 人加」 上面是 #rmRdy「准备好了」
+LOOK code 横 房主 被盖住 button.cd-c.nohold「岛」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「海盗」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「婚礼」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「枕头」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「电梯」 上面是 div.lr-step「−2+」 | 被盖住 button.cd-c.nohold「夜市」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「钢琴」 上面是 #cdW「线索（一个词）」 | 被盖住 button.cd-c.nohold「相机」 上面是 #cdW「线索（一个词）」
+LOOK wyr 横 房主 被盖住 #wySkip「⏭ 换一题」 上面是 div.wait「选好会自动揭晓」
+LOOK slap 横 朋友 被盖住 #slapGo「✋ 拍！」 上面是 div.wait「房主的手机在翻牌」
+LOOK memory 横 房主 被盖住 button.memc.「」 上面是 div.startbar「记住位置！」
+LOOK memory 横 朋友 被盖住 button.memc.「」 上面是 div.startbar「记住位置！」
+LOOK kill 横 房主 被盖住 button.nohold「1」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「2」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「3」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「⌫」 上面是 div.startbar「👀 按住偷看」 | 被盖住 button.nohold「0」 上面是 div.startbar「👀 按住偷看」
+LOOK kill 横 朋友 被盖住 button.nohold「1」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「2」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「3」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「⌫」 上面是 div.startbar「👀 按住偷看」 | 被盖住 button.nohold「0」 上面是 div.startbar「👀 按住偷看」
+LOOK burger 横 房主 很小 button.nohold「🍍黄梨」 264x13 | 很小 button.nohold「🥑牛油果」 264x13 | 很小 button.nohold「🧀芝士」 264x13
+LOOK burger 横 朋友 很小 button.nohold「🐟鱼排」 264x13 | 很小 button.nohold「🍅番茄」 264x13 | 很小 button.nohold「🌶️辣椒」 264x13
+BAD ["avalon:lobby"]
+ERRORS []

@@ -1,0 +1,11 @@
+games 59 320x568
+LOOK whoami 房主 很小 i.vt.can2「算他对」 42x16
+LOOK numbomb 朋友 被盖住 button.nbn「65」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「66」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「67」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「68」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「69」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「70」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「71」 上面是 div.wait「不要踩到炸弹」 | 被盖住 button.nbn「72」 上面是 div.wait「不要踩到炸弹」
+LOOK cross 房主 被盖住 button.crc.「A4」 上面是 div.startbar「一个词，不能讲坐标」 | 被盖住 button.crc.「B4」 上面是 div.startbar「一个词，不能讲坐标」 | 被盖住 button.crc.「C4」 上面是 div.startbar「一个词，不能讲坐标」 | 被盖住 button.crc.「D4」 上面是 div.startbar「一个词，不能讲坐标」
+LOOK street 朋友 被盖住 button.sfc.「街头派速度 ●●●力」 上面是 div.wait「两个人选好就开打」 | 被盖住 button.sfc.「拖鞋派速度 ●●●力」 上面是 div.wait「两个人选好就开打」
+LOOK chairs 房主 整页太宽 387 div.ch-ring.spin「🐼🦊🤖🤖🪑」
+LOOK chairs 朋友 整页太宽 384 div.ch-ring.spin「🐼🦊🤖🤖🪑」
+LOOK zap 房主 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 找不到镜头这台」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 找不到镜头这台」
+LOOK zap 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 找不到镜头这台」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 找不到镜头这台」
+BAD []
+ERRORS []

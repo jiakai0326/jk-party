@@ -1,0 +1,27 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_fit_all:1of2:320x568 200s lane 1 | BAD ["avalon:lobby","wolf:lobby","movers:lobby"] | will run it again alone
+    | LOOK kill 朋友 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」
+    | LOOK movers 朋友 被盖住 #invite「＋叫朋友」 上面是 div.rm-go「准备好了 等房主 J」
+    | BAD ["avalon:lobby","wolf:lobby","movers:lobby"]
+    | ERRORS []
+RERUN t_ios:t_fit_all:1of2:320x568 alone (try 2 of 2) ...
+FAIL t_ios:t_fit_all:1of2:320x568 160s lane 1 | BAD ["avalon:lobby","wolf:lobby"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | LOOK kill 房主 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」
+    | LOOK kill 朋友 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」
+    | BAD ["avalon:lobby","wolf:lobby"]
+    | ERRORS []
+::error title=FAIL t_ios t_fit_all 1of2 320x568 (twice)::second try: BAD ["avalon:lobby","wolf:lobby"]%0ALOOK kill 房主 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」%0ALOOK kill 朋友 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」%0ABAD ["avalon:lobby","wolf:lobby"]%0AERRORS []%0Afirst try: BAD ["avalon:lobby","wolf:lobby","movers:lobby"]%0ALOOK kill 朋友 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」%0ALOOK movers 朋友 被盖住 #invite「＋叫朋友」 上面是 div.rm-go「准备好了 等房主 J」%0ABAD ["avalon:lobby","wolf:lobby","movers:lobby"]%0AERRORS []
+failed once t_ios:t_fit_all:2of2:320x568 158s lane 1 | BAD ["hide:lobby"] | will run it again alone
+    | LOOK zap 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+    | LOOK hide 朋友 被盖住 #invite「＋叫朋友」 上面是 div.rm-go「准备好了 等房主 J」
+    | BAD ["hide:lobby"]
+    | ERRORS []
+RERUN t_ios:t_fit_all:2of2:320x568 alone (try 2 of 2) ...
+PASSED ON RERUN t_ios:t_fit_all:2of2:320x568 159s lane 1 | first try failed: BAD ["hide:lobby"] [2/2, 11.3 min]
+::warning title=PASSED ON RERUN t_ios t_fit_all 2of2 320x568::first try failed: BAD ["hide:lobby"]%0ALOOK zap 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」%0ALOOK hide 朋友 被盖住 #invite「＋叫朋友」 上面是 div.rm-go「准备好了 等房主 J」%0ABAD ["hide:lobby"]%0AERRORS []
+
+PASSED ON RERUN (1): t_ios:t_fit_all:2of2:320x568 [first: BAD ["hide:lobby"]]
+REAL FAILURE: t_ios:t_fit_all:1of2:320x568 [BAD ["avalon:lobby","wolf:lobby"]]
+RESULT RED: 0 passed first time, 1 passed on rerun, 1 failed, 0 not run, 11.3 min
+::error title=RED::FAIL t_ios:t_fit_all:1of2:320x568 200s | PASSED ON RERUN t_ios:t_fit_all:2of2:320x568 159s%0A11.3 min
+seconds: t_ios:t_fit_all:1of2:320x568 200, t_ios:t_fit_all:2of2:320x568 158

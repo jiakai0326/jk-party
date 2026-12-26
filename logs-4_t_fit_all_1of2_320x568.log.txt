@@ -1,0 +1,13 @@
+games 60 320x568
+LOOK ndg 房主 很小 #ndgRules「📜 规则」 59x23
+LOOK ndg 朋友 很小 #ndgRules「📜 规则」 59x23
+LOOK avalon 房主 被盖住 #sbInfo「几个人5–10 人加」 上面是 p.「还差 1 个人。叫朋」 | 被盖住 button.on「关」 上面是 #start「开始」 | 被盖住 button.「3 局」 上面是 #start「开始」 | 被盖住 button.「5 局」 上面是 #start「开始」 | 被盖住 button.「10 局」 上面是 #start「开始」 | 被盖住 button.「一直玩」 上面是 div.rm-go「开始 还差 1 个人」
+LOOK avalon 朋友 被盖住 #sbInfo「几个人5–10 人加」 上面是 #lReq「我想当房主」
+LOOK wolf 房主 被盖住 #sbInfo「类型心机几个人5–1」 上面是 p.「还差 1 个人。叫朋」
+LOOK wolf 朋友 被盖住 #sbInfo「类型心机几个人5–1」 上面是 #lReq「我想当房主」
+LOOK gomoku 房主 很小 button.gcell.「」 21x21
+LOOK gomoku 朋友 很小 button.gcell.「」 21x21
+LOOK kill 房主 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」
+LOOK kill 朋友 被盖住 button.nohold「4」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「5」 上面是 #kkEye「👀 按住偷看」 | 被盖住 button.nohold「6」 上面是 #kkEye「👀 按住偷看」
+BAD ["avalon:lobby","wolf:lobby"]
+ERRORS []
