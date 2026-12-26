@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.86.0 — 2026-12-26 22:33
+- 开麦单按着不会白按、断网回来早一点接回直连
+- Previous README: `docs/archive/README_2026-12-26_2233.md`
+
 ## v0.85.0 — 2026-12-26 22:25
 - 旧 iPhone（iOS 16.4 以前）打得开
 - Previous README: `docs/archive/README_2026-12-26_2225.md`
