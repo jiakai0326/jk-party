@@ -248,7 +248,10 @@
     if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
     if (data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
-    if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
+    if (!known && c !== HALL && data.state.players.length >= MAX) { // 名单满了：里面有些人可能早就按「离开」走了，看报名那一张才算
+      const { data: rw, stop: s3 } = await netTry(() => sb.from('ndg_players').select('pid,name').eq('code', c), '进入房间 ' + c, my); if (s3) return;
+      if (!rw || seatN(data.state, rw) >= MAX) return home(ROOM_FULL);
+    }
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
     if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
     code = c;
@@ -261,6 +264,13 @@
     if (role === 'host') syncPlayers();
   }
 
+  const ROOM_FULL = '房间满了（最多 ' + MAX + ' 人）', seatIn = (st, rw, p) => isBot(p.id) || p.id === st.hostId || rw.some(x => x.pid === p.id); // 真的还占着位的人：电脑、房主、报名还在的（按离开的人没有报名了）
+  const seatN = (st, rw) => st.players.filter(p => seatIn(st, rw, p)).length;
+  let noSeat = 0; // 两个人同一秒抢最后一个位：没抢到的那个要讲清楚，不可以留在里面看得到、玩不到
+  setInterval(async () => {
+    if (!S || !code || code === HALL || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || seatN(S, rows) < MAX) { noSeat = 0; return; }
+    if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(ROOM_FULL); }
+  }, 2000);
   async function loadRows() {
     const c = code;
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
@@ -518,7 +528,8 @@
       for (const r of rows) {
         const p = st.players.find(x => x.id === r.pid);
         if (p) { if (p.name !== r.name) { p.name = r.name; ch = true; } }
-        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
+        else { if (st.players.length >= MAX) { const i = st.players.findIndex(q => !seatIn(st, rows, q) && !isOn(q.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(q.id))); if (i >= 0) st.players.splice(i, 1); } // 满了：让早就走掉的人把位子让出来
+          if (st.players.length >= MAX) continue; st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
       }
       return ch;
     });
