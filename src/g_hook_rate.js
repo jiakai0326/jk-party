@@ -86,10 +86,11 @@
     all.forEach(b => (b.onclick = () => { sfx.tap(); const k = g.seed + ':' + b.dataset.gr; gouRo = gouRo === k ? null : k; show(); if (gouRo) b.nextElementSibling.scrollIntoView({ block: 'nearest' }); }));
   }
   // 自己的手机记自己这一场，一场一次（服务器也按 key 只算一次）。等 2 秒：要是「整场完」没存成功、被别人的盖掉，就不记
+  let gouRl = null; // 最后看到的那份成绩：2 秒内按了「再来一局」，记这份（第一眼那份可能是还没存成功的）
   function gouRateSave(V) {
-    const g0 = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
+    const g0 = gouRl = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
     setTimeout(() => {
-      const now = gouG(), g = now && now.seed === seed ? now : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
+      const now = gouG(), g = now && now.seed === seed ? now : gouRl.seed === seed ? gouRl : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
       const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
       try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
     }, 2000);

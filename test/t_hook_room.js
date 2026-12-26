@@ -1,7 +1,7 @@
 // 📊 勾勾乐：整场打完，数据、评分、比分对不对。不开浏览器：2 到 8 部手机在 Node 跑真的程式（hook_room.js）
 // node test/t_hook_room.js [几场，不写 = 12]。拿旧版来量：GOU_SRC=旧的 g_hook.js GOU_RATE=旧的 g_hook_rate.js node test/t_hook_room.js
 // 「真的」由 hook_room.js 另外数（出手的人送了几下、被勾的人的手机收了几下）；局数、打倒、倒下、评分在这里用最简单的写法再算一次
-const { room, rng } = require('./hook_room.js'), N = +process.argv[2] || 12, only = process.argv[3]; let bad = 0; const I = n => ['pa', 'pb', 'pc', 'pd', 'pe', 'pf', 'pg', 'ph'].slice(0, n), pick = (R, a) => a[Math.floor(R() * a.length)];
+const { room, rng, clone } = require('./hook_room.js'), N = +process.argv[2] || 12, only = process.argv[3]; let bad = 0; const I = n => ['pa', 'pb', 'pc', 'pd', 'pe', 'pf', 'pg', 'ph'].slice(0, n), pick = (R, a) => a[Math.floor(R() * a.length)];
 const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, typeof x === 'string' ? x : JSON.stringify(x)); };
 const FFA = { mode: 'ffa', pure: true }, TEAM = { mode: 'team', pure: true }, DUEL = { mode: 'duel' };
 const CASE = { // cut = 有断线：断线后 3.5 秒内那一两勾分不出来，容许差一点
@@ -33,4 +33,10 @@ for (const [nm, mk] of Object.entries(CASE)) { if (only && !nm.includes(only)) c
   say(`${nm}：比分、打倒、倒下、名次、评分跟另外算的一样`, !jd && !sc, { 比分: jd, 评分: sc }); say(`${nm}：在场的人每人刚好送一次，送的就是成绩卡那个；电脑和走掉的没有`, !rec, { 不对: rec }); if (why.length) console.log('     ' + why.slice(0, 4).join('\n     '));
 }
 function o0(cnt, d1, n) { return !cnt && d1 <= n * 0.5; } // 有断线：平均两个人不到一勾
+if (!only || only === '再来一局') { // 打完 0.2 到 3 秒就再开一场：旧的数字不可以带过去，第一场的记录不可以不见、不可以记错那份
+  let n = 0; const why = [], M = Math.max(40, N * 3); for (let s = 1; s <= M; s++) { const R = rng(s * 3 + 1), ids = I(2 + s % 2), r = room({ ids, opt: [FFA, TEAM, DUEL][s % 3], lat: s % 5 ? 70 : 300, seed: s * 41, slow: s % 4 ? [] : [['pa', 'pb']] }), g = () => r.db.st.g, to = f => { for (let i = 0; i < 200000 && !f(); i++) r.step(); }, wait = ms => { const t = r.T() + ms; to(() => r.T() >= t); };
+    to(() => g().ph === 'over'); wait(200 + R() * 2800); const one = clone(g()); r.tr.by = {}; r.tr.z = {}; const h = r.ph[r.db.st.hostId], G = h.x('GAMES').hook; h.env.save(st => { st.gid++; st.g = G.start(st, ids.slice()); }); to(() => r.db.st.gid === 2 && g().ph === 'over'); wait(5000); const two = g(), t = r.truth(z => z.r !== 'block');
+    for (const [k, q] of [['第一场', one], ['第二场', two]]) { const st = h.x('gouStat')(q); for (const id of ids) { n++; const L = [...r.recs].filter(([x]) => x.includes(':' + q.seed + ':') && x.endsWith(':' + id)); if (L.length !== 1 || L[0][1].p_score !== st.by[id].score) why.push([s, k, id, '送了', L.length, L[0] && L[0][1].p_score, '成绩卡', st.by[id].score].join(' ')); if (q === two) for (const f of ['shot', 'hit']) if (Math.abs(st.by[id][f] - t[id][f]) > 1) why.push([s, k, id, f, st.by[id][f], '真的', t[id][f]].join(' ')); } }
+    if (one.seed === two.seed || Object.values(two.wins).reduce((a, b) => a + b, 0) > two.round || new Set(Object.values(r.ph).map(c => JSON.stringify(c.stat()))).size > 1) why.push(s + ' 比分带过去 / 不一样'); }
+  say(`再来一局：${M} 次，两场各记各的，数字没有带过去`, !why.length, { 人次: n, 不对: why.slice(0, 4) }); }
 console.log('BAD', bad, 'ERRORS []'); process.exit(bad ? 1 : 0);
