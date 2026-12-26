@@ -1,0 +1,44 @@
+INFO 登入着打开 cpu 1 lat 2：画了 1 次，淡入 1 次；329 main new | 332 op 0 | 424 start shin MAIN. | 425 op 0.3 | 442 op 0.4 | 457 op 0.5 | 475 op 0.6 | 490 op 0.7 | 507 op 0.8 | 540 op 0.9 | 557 op 1
+ok   登入着打开（cpu 1x 2 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 1 lat 2：画了 2 次，淡入 2 次；263 main new | 267 op 0 | 332 start shin MAIN. | 332 op 0.3 | 348 op 0.4 | 366 op 0.5 | 381 op 0.6 | 398 op 0.7 | 415 op 0.8 | 448 op 0.9 | 464 op 1 | 1769 main new | 1769 op 0 | 1798 start shin MAIN. | 1798 op 0.1 | 1814 op 0.3 | 1831 op 0.4 | 1848 op 0.5 | 1864 op 0.6 | 1881 op 0.7 | 1898 op 0.8 | 1931 op 0.9 | 1948 op 1
+old-no 别的手机改过名字（cpu 1x 2 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 1 lat 2：画了 1 次，淡入 1 次；1036 main new | 1036 op 0 | 1082 start shin MAIN. | 1082 op 0.1 | 1096 op 0.3 | 1115 op 0.4 | 1129 op 0.5 | 1146 op 0.6 | 1162 op 0.7 | 1179 op 0.8 | 1212 op 0.9 | 1229 op 1
+ok   第一次登入好（cpu 1x 2 ms）：大厅只淡入一次 
+INFO 登入着打开 cpu 1 lat 2：画了 1 次，淡入 1 次；278 main new | 282 op 0 | 324 start shin MAIN. | 324 op 0.1 | 334 op 0.3 | 348 op 0.4 | 364 op 0.5 | 383 op 0.6 | 398 op 0.7 | 414 op 0.8 | 447 op 0.9 | 464 op 1
+ok   登入着打开（cpu 1x 2 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 1 lat 2：画了 2 次，淡入 2 次；263 main new | 267 op 0 | 324 start shin MAIN. | 324 op 0.3 | 340 op 0.4 | 359 op 0.5 | 373 op 0.6 | 390 op 0.7 | 406 op 0.8 | 439 op 0.9 | 456 op 1 | 1774 main new | 1774 op 0 | 1806 start shin MAIN. | 1806 op 0.1 | 1823 op 0.3 | 1839 op 0.4 | 1856 op 0.5 | 1873 op 0.6 | 1889 op 0.7 | 1906 op 0.8 | 1939 op 0.9 | 1956 op 1
+old-no 别的手机改过名字（cpu 1x 2 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 1 lat 2：画了 1 次，淡入 1 次；1027 main new | 1027 op 0 | 1057 start shin MAIN. | 1057 op 0.1 | 1067 op 0.3 | 1082 op 0.4 | 1099 op 0.5 | 1115 op 0.6 | 1131 op 0.7 | 1148 op 0.8 | 1182 op 0.9 | 1198 op 1
+ok   第一次登入好（cpu 1x 2 ms）：大厅只淡入一次 
+INFO 登入着打开 cpu 4 lat 300：画了 1 次，淡入 1 次；1043 main new | 1057 op 0 | 1177 start shin MAIN. | 1177 op 0.3 | 1188 op 0.4 | 1191 op 0.5 | 1200 op 0.6 | 1217 op 0.7 | 1233 op 0.8 | 1266 op 0.9 | 1284 op 1
+ok   登入着打开（cpu 4x 300 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 4 lat 300：画了 2 次，淡入 2 次；1109 main new | 1124 op 0 | 1259 start shin MAIN. | 1260 op 0.3 | 1271 op 0.4 | 1276 op 0.5 | 1287 op 0.6 | 1303 op 0.7 | 1321 op 0.8 | 1356 op 0.9 | 1372 op 1 | 2894 main new | 2899 op 0 | 2936 start shin MAIN. | 2937 op 0.1 | 2954 op 0.3 | 2970 op 0.4 | 2987 op 0.5 | 3003 op 0.6 | 3020 op 0.7 | 3037 op 0.8 | 3070 op 0.9 | 3086 op 1
+old-no 别的手机改过名字（cpu 4x 300 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 4 lat 300：画了 1 次，淡入 1 次；3404 main new | 3404 op 0 | 3453 start shin MAIN. | 3454 op 0.3 | 3459 op 0.4 | 3472 op 0.5 | 3493 op 0.6 | 3507 op 0.7 | 3524 op 0.8 | 3556 op 0.9 | 3573 op 1
+ok   第一次登入好（cpu 4x 300 ms）：大厅只淡入一次 
+INFO 登入着打开 cpu 4 lat 300：画了 1 次，淡入 1 次；1018 main new | 1032 op 0 | 1151 start shin MAIN. | 1151 op 0.3 | 1160 op 0.4 | 1167 op 0.5 | 1183 op 0.6 | 1203 op 0.7 | 1218 op 0.8 | 1250 op 0.9 | 1268 op 1
+ok   登入着打开（cpu 4x 300 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 4 lat 300：画了 2 次，淡入 2 次；1043 main new | 1058 op 0 | 1180 start shin MAIN. | 1180 op 0.3 | 1192 op 0.4 | 1193 op 0.5 | 1205 op 0.6 | 1222 op 0.7 | 1243 op 0.8 | 1272 op 0.9 | 1288 op 1 | 2835 main new | 2835 op 0 | 2871 start shin MAIN. | 2871 op 0.1 | 2888 op 0.3 | 2904 op 0.4 | 2921 op 0.5 | 2938 op 0.6 | 2954 op 0.7 | 2971 op 0.8 | 3004 op 0.9 | 3021 op 1
+old-no 别的手机改过名字（cpu 4x 300 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 4 lat 300：画了 1 次，淡入 1 次；3459 main new | 3460 op 0 | 3505 start shin MAIN. | 3505 op 0.1 | 3509 op 0.3 | 3525 op 0.4 | 3542 op 0.5 | 3559 op 0.6 | 3580 op 0.7 | 3592 op 0.8 | 3627 op 0.9 | 3643 op 1
+ok   第一次登入好（cpu 4x 300 ms）：大厅只淡入一次 
+INFO 登入着打开 cpu 6 lat 800：画了 1 次，淡入 1 次；1550 main new | 1573 op 0 | 1753 start shin MAIN. | 1753 op 0.4 | 1760 op 0.5 | 1767 op 0.6 | 1776 op 0.7 | 1794 op 0.8 | 1824 op 0.9 | 1842 op 1
+ok   登入着打开（cpu 6x 800 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 6 lat 800：画了 2 次，淡入 2 次；1593 main new | 1616 op 0 | 1797 start shin MAIN. | 1798 op 0.4 | 1815 op 0.6 | 1820 op 0.7 | 1831 op 0.8 | 1860 op 0.9 | 1883 op 1 | 3868 main new | 3877 op 0 | 3912 start shin MAIN. | 3912 op 0.1 | 3927 op 0.3 | 3943 op 0.4 | 3960 op 0.5 | 3977 op 0.6 | 3993 op 0.7 | 4009 op 0.8 | 4042 op 0.9 | 4060 op 1
+old-no 别的手机改过名字（cpu 6x 800 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 6 lat 800：画了 1 次，淡入 1 次；6027 main new | 6027 op 0 | 6094 start shin MAIN. | 6095 op 0.3 | 6102 op 0.4 | 6111 op 0.5 | 6123 op 0.6 | 6133 op 0.7 | 6151 op 0.8 | 6187 op 0.9 | 6201 op 1
+ok   第一次登入好（cpu 6x 800 ms）：大厅只淡入一次 
+INFO 登入着打开 cpu 6 lat 800：画了 1 次，淡入 1 次；1552 main new | 1575 op 0 | 1751 start shin MAIN. | 1753 op 0.4 | 1771 op 0.6 | 1774 op 0.7 | 1790 op 0.8 | 1819 op 0.9 | 1837 op 1
+ok   登入着打开（cpu 6x 800 ms）：大厅只淡入一次 
+INFO 改过名字 cpu 6 lat 800：画了 2 次，淡入 2 次；1553 main new | 1577 op 0 | 1756 start shin MAIN. | 1756 op 0.5 | 1774 op 0.6 | 1779 op 0.7 | 1788 op 0.8 | 1818 op 0.9 | 1832 op 1 | 3840 main new | 3840 op 0 | 3915 start shin MAIN. | 3916 op 0.3 | 3932 op 0.4 | 3948 op 0.5 | 3964 op 0.6 | 3981 op 0.7 | 3999 op 0.8 | 4031 op 0.9 | 4048 op 1
+old-no 别的手机改过名字（cpu 6x 800 ms）：大厅只淡入一次 
+ok   名字还是有换成新的 
+INFO 第一次登入 cpu 6 lat 800：画了 1 次，淡入 1 次；6038 main new | 6038 op 0 | 6102 start shin MAIN. | 6103 op 0.3 | 6111 op 0.4 | 6119 op 0.5 | 6133 op 0.6 | 6149 op 0.7 | 6180 op 0.8 | 6199 op 0.9 | 6217 op 1
+ok   第一次登入好（cpu 6x 800 ms）：大厅只淡入一次 
+ok   没有报错 
+ALL OK

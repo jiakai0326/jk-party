@@ -1,0 +1,9 @@
+INFO 密码页一直按返回：out
+old-no 密码 → email → 第一步 → 才离开 out
+old-no 回到 email：写好的还在 out
+old-no 挑战链接：一步一步，网址的码还在 ["out","about:blank"]
+ok   Google 回来：网址干净 
+INFO Google 回来写名字时按返回：out
+old-no Google 写名字按返回：回第一步 out
+ok   没有报错 
+ALL OK
