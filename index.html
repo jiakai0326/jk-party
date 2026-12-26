@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4053630' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4054949' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3376,12 +3376,15 @@ boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[
 } catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
 }
 { const kick = () => { if (!document.hidden && boxGet().length) boxFlush(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); setInterval(kick, 15000); setTimeout(kick, 4000); }
-const srSaw = { c: null, k: '' };
+const srSaw = { c: null, k: [] }, rKey = r => r.gid + ':' + r.t;
 function statRec(V) {
-dpSee(V); const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
-if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
-const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
+dpSee(V); if (busy || Sreal) return;
+const L = V.res ? [V.res, ...(V.res.old || [])] : []; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = L.map(rKey); }
+if (sb) for (const r of L) {
+if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue;
+const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
+boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
+}
 }
 async function statsPage() {
 if (ui.sgame === '@hook') return gouRatePage();
@@ -3736,7 +3739,7 @@ if (fresh.data) { S = stOK(fresh.data.state) ? netClean(fresh.data.state) : prev
 }
 fx.toast('太多人同时按，再按一次');
 return false;
-} finally { busy = false; }
+} finally { busy = false; try { if (S && code) statRec(S); } catch (e) { console.error(e); } }
 }
 async function saveSure(mutate, keep) {
 const c = code, gid = S && S.gid;
@@ -3789,17 +3792,18 @@ st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.
 }
 c.done = true; c.fin = false; st.phase = 'lobby'; st.g = {}; return true;
 }
-function award(st, ids) {
-matchWin(st, ids.slice(0, 1)); cupWin(st, ids);
+function award(st, all) {
+matchWin(st, all.slice(0, 1)); cupWin(st, all);
 st.night = st.night || {};
-ids = ids.filter(id => !isBot(id));
+const ids = all.filter(id => !isBot(id));
 ids.slice(0, 3).forEach((id, i) => { st.night[id] = (st.night[id] || 0) + 3 - i; });
-if (ids[0]) { st.wins = st.wins || {}; st.wins[ids[0]] = (st.wins[ids[0]] || 0) + 1; }
+if (ids[0] && ids[0] === all[0]) { st.wins = st.wins || {}; st.wins[ids[0]] = (st.wins[ids[0]] || 0) + 1; }
 st.last = { game: st.game, top: ids.slice(0, 3) };
-stampRes(st, Object.fromEntries(ids.map((id, i) => [id, i + 1])));
+stampRes(st, Object.fromEntries(ids.map(id => [id, all.indexOf(id) + 1])));
 }
-function stampRes(st, rank) { const ids = ((st.g && st.g.ids) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank }; }
-const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
+const resWho = (k, g) => (k === 'gomoku' || k === 'c4' ? g.p : k === 'street' ? g.pair : k === 'avalon' ? g.order : k === 'uno' || k === 'big2' ? g.seats : g.ids);
+function stampRes(st, rank) { const ids = ((st.g && resWho(st.game, st.g)) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); const { old = [], ...was } = st.res || {}; st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank, old: (was.gid && (was.gid !== st.gid || Date.now() - was.t > 3000) ? [was, ...old] : old).slice(0, 3) }; }
+const awardTeam = (st, ids, pts = 2) => { if (!(pts > 0)) return stampRes(st, {}); matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 const lobby = {
 chips(v) {
 const n = clamp(Math.round(+v) || 100, 1, 100000);
@@ -3857,8 +3861,11 @@ toLobby() {
 save(st => {
 const G = GAMES[st.game];
 if (G && G.chips && st.g && st.g.chips0) {
-const d = st.players.filter(p => st.g.chips0[p.id] != null).map(p => [p.id, p.chips - st.g.chips0[p.id]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-if (d.length) award(st, d.map(x => x[0]));
+const g = st.g, all = st.players.filter(p => g.chips0[p.id] != null).map(p => [p.id, p.chips - g.chips0[p.id]]), d = all.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), r = st.res, had = r && r.gid === st.gid && r.game === st.game;
+if (!had && all.some(x => x[1])) {
+g.ids = all.filter(x => x[1] || [...(g.ids || []), ...(g.inRound || []), g.banker].includes(x[0])).map(x => x[0]);
+if (d.length) award(st, d.map(x => x[0])); else stampRes(st, {});
+}
 }
 st.phase = 'lobby'; st.g = {};
 });
@@ -5474,7 +5481,7 @@ const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: 
 saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
 gg.results = out; gg.ph = 'done';
-if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); } else award(st, shRank(gg)); }
+if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); else stampRes(st, {}); } else award(st, shRank(gg)); }
 });
 }
 shDraw(G2, now, left);
@@ -5771,8 +5778,8 @@ saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
 gg.results = out; gg.ph = 'done';
 if (gg.ids.length > 1) {
-if (gg.teams && gg.mode === 'land') { const al = gg.ids.filter(id => out[id].t >= 1e9), tv = al.length ? snVal(gg, al[0]) : 0; gg.score = [out[gg.ids[0]].v, out[gg.ids[1]].v]; gg.winT = al.length && al.every(id => snVal(gg, id) === tv) ? tv : 0; if (gg.winT) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === gg.winT)); }
-else if (gg.teams) { const a = out[gg.ids[0]].v, b = out[gg.ids[1]].v; gg.score = [a, b]; if (a !== b) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === (a > b ? 1 : 2))); }
+if (gg.teams && gg.mode === 'land') { const al = gg.ids.filter(id => out[id].t >= 1e9), tv = al.length ? snVal(gg, al[0]) : 0; gg.score = [out[gg.ids[0]].v, out[gg.ids[1]].v]; gg.winT = al.length && al.every(id => snVal(gg, id) === tv) ? tv : 0; if (gg.winT) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === gg.winT)); else stampRes(st, {}); }
+else if (gg.teams) { const a = out[gg.ids[0]].v, b = out[gg.ids[1]].v; gg.score = [a, b]; if (a !== b) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === (a > b ? 1 : 2))); else stampRes(st, {}); }
 else award(st, snRank(gg));
 }
 });
@@ -6463,7 +6470,7 @@ const over = Math.abs(pos) >= 1 || el >= g.dur;
 if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
 tg.ended = true;
 const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
-saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
+saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); else stampRes(st, {}); });
 }
 }
 GAMES.tug = {
@@ -7361,7 +7368,7 @@ if (!bl.endAt) { bl.endAt = now; return; }
 if (now - bl.endAt < 1300) return;
 bl.ended = true;
 const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0 }]));
-saveSure(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); } else award(st, rk); } });
+saveSure(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); else stampRes(st, {}); } else award(st, rk); } });
 }
 function blDraw(g, now, tg) {
 const c = bl.canvas, ctx = c.getContext('2d'), Wc = c.clientWidth, Hc = c.clientHeight; if (!Wc || !Hc) return;
@@ -7454,7 +7461,7 @@ function bdNextTurn(st) {
 const g = st.g;
 g.turnN[g.cur] = (g.turnN[g.cur] || 0) + 1;
 g.cur = (g.cur + 1) % g.teams.length; if (g.cur === 0) g.round += 1;
-if (g.round > g.rounds) { g.ph = 'over'; const best = Math.max(...g.score); const win = g.score.map((s, i) => (s === best ? i : -1)).filter(i => i >= 0); if (g.teams.length > 1 && win.length === 1) awardTeam(st, g.teams[win[0]]); else if (g.teams.length === 1 && g.score[0] >= 8) awardTeam(st, g.teams[0], 2); return; }
+if (g.round > g.rounds) { g.ph = 'over'; const best = Math.max(...g.score); const win = g.score.map((s, i) => (s === best ? i : -1)).filter(i => i >= 0); if (g.teams.length > 1 && win.length === 1) awardTeam(st, g.teams[win[0]]); else if (g.teams.length === 1 && g.score[0] >= 8) awardTeam(st, g.teams[0], 2); else stampRes(st, {}); return; }
 g.ph = 'ready'; g.word = null; g.got = []; g.skip = 0; g.at = Date.now();
 }
 let bd = null;
@@ -8725,7 +8732,7 @@ view(st, pid) { const g = st.g, over = g.ph === 'over'; return { ...g, w: over |
 acts: {
 go() { save(st => { const g = st.g; if (g.ph !== 'look') return false; g.ph = 'ask'; g.end = Date.now() + g.mins * 60000; }); },
 got(by) { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.by = by; g.ph = 'vote'; g.votes = {}; }); },
-fail() { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.ph = 'over'; g.res = 'fail'; }); },
+fail() { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.ph = 'over'; g.res = 'fail'; stampRes(st, {}); }); },
 vote(t) { save(st => { const g = st.g; if (g.ph !== 'vote' || t === me.id || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; if (g.ids.every(id => g.votes[id])) insTally(st); }); },
 force() { save(st => { if (st.g.ph !== 'vote' || !Object.keys(st.g.votes).length) return false; insTally(st); }); },
 },
@@ -8787,7 +8794,7 @@ bind() { kt.bindInp('wGuess', A.guess); on('wEnd', A.end); kt.bindEnd('w'); $$('
 };
 },
 };
-function whoEnd(st) { const g = st.g; g.ph = 'over'; const rk = g.ids.filter(id => g.got[id]).sort((a, b) => g.got[a] - g.got[b]); if (rk.length) award(st, rk); }
+function whoEnd(st) { const g = st.g; g.ph = 'over'; const rk = g.ids.filter(id => g.got[id]).sort((a, b) => g.got[a] - g.got[b]); if (rk.length) award(st, rk); else stampRes(st, {}); }
 const SPYF = [['医院', '医生,护士,病人,访客,清洁工,药剂师'], ['飞机', '机长,空姐,乘客,小孩,保安,厨师'], ['学校', '老师,学生,校长,保安,食堂阿姨,家长'], ['夜市', '小贩,顾客,保安,网红,小偷,情侣'], ['婚宴', '新娘,新郎,司仪,伴娘,亲戚,侍应'], ['电影院', '观众,售票员,情侣,清洁工,小孩,保安'], ['健身房', '教练,会员,前台,大只佬,新手,清洁工'], ['银行', '经理,柜员,保安,顾客,抢劫犯,清洁工'], ['海边', '救生员,游客,小贩,渔夫,小孩,冲浪的'], ['警察局', '警察,犯人,律师,报案的人,队长,记者'], ['KTV', '麦霸,服务生,醉鬼,生日的人,收银员,害羞的人'], ['巴刹', '鱼贩,菜贩,阿姨,猪肉佬,小孩,收钱的'], ['公司年会', '老板,HR,新人,司仪,得奖的,喝醉的'], ['理发店', '理发师,顾客,学徒,老板,等的人,洗头的'], ['机场', '海关,旅客,机师,行李员,保安,接机的'], ['游轮', '船长,厨师,游客,歌手,服务生,赌客'], ['动物园', '饲养员,游客,小孩,兽医,卖票的,猴子'], ['太空站', '宇航员,科学家,工程师,外星人,指挥官,医生'], ['餐厅厨房', '主厨,洗碗工,服务生,老板,送货员,试菜的'], ['火车', '司机,检票员,乘客,小贩,睡觉的,学生'], ['寺庙', '和尚,香客,游客,算命的,卖香的,小孩'], ['马拉松', '跑手,裁判,观众,医护,赞助商,摄影师'], ['购物中心', '保安,导购,顾客,停车的,小孩,清洁工'], ['游乐园', '工作人员,游客,小丑,小孩,情侣,卖气球的']].map(([n, r]) => ({ n, r: r.split(',') }));
 GAMES.spyf = {
 icon: '📍', name: '间谍在哪里', sub: '大家在同一个地方，间谍不知道是哪里', how: '大家拿到同一个地点和自己的身份，只有间谍不知道在哪里。轮流互相问问题（面对面讲），回答要证明你知道地点，又不能讲太明显。觉得谁是间谍就投票；间谍觉得知道地点了可以直接猜，猜中就赢。', tags: ['心机', '猜词', '派对'], color: '#2c3e50', min: 3, max: 12, chips: false, fresh: true,
@@ -9211,7 +9218,7 @@ const body = `${duoHead(V, g, ['⚫', '⚪'])}<div class="gob" style="--n:${GO_N
 return { html: `<div class="spy">${body}</div><div class="startbar"><div>${duoBar(V, g, 'go')}</div></div>`, bind() { if (myT) $$('.gcell.can').forEach(el => (el.onclick = () => { sfx.chip(); A.put(+el.dataset.i); })); kt.bindEnd('go'); if (role === 'host' && g.ph === 'play' && isBot(g.p[g.turn])) { clearTimeout(ui.goT); ui.goT = setTimeout(() => save(st => { const G = st.g; if (G.ph !== 'play' || !isBot(G.p[G.turn])) return false; goPut(st, goBot(G.b, G.turn)); }), 600); } kt.fxOnce(K + g.ph, () => { if (g.ph === 'over') g.win === V.you ? (sfx.big(), fx.confetti()) : sfx.lose(); }); } };
 },
 };
-function goPut(st, i) { const g = st.g; g.b[i] = g.turn; g.last = i; if (goLine(g.b, i, g.turn)) { g.ph = 'over'; g.win = g.p[g.turn]; award(st, [g.win]); return; } if (!g.b.includes(-1)) { g.ph = 'over'; return; } g.turn = 1 - g.turn; }
+function goPut(st, i) { const g = st.g; g.b[i] = g.turn; g.last = i; if (goLine(g.b, i, g.turn)) { g.ph = 'over'; g.win = g.p[g.turn]; award(st, [g.win]); return; } if (!g.b.includes(-1)) { g.ph = 'over'; stampRes(st, {}); return; } g.turn = 1 - g.turn; }
 const C4W = 7, C4H = 6;
 function c4Drop(b, c) { for (let r = C4H - 1; r >= 0; r--) if (b[r * C4W + c] === -1) return r * C4W + c; return -1; }
 function c4Win(b, i, w) { const x = i % C4W, y = (i / C4W) | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { let n = 1; for (const s of [1, -1]) { let k = 1; while (true) { const xx = x + dx * k * s, yy = y + dy * k * s; if (xx < 0 || yy < 0 || xx >= C4W || yy >= C4H || b[yy * C4W + xx] !== w) break; n++; k++; } } if (n >= 4) return true; } return false; }
@@ -9227,7 +9234,7 @@ const body = `${duoHead(V, g, ['🔴', '🟡'])}<div class="c4b">${g.b.map((v, i
 return { html: `<div class="spy">${body}</div><div class="startbar"><div>${duoBar(V, g, 'c4')}</div></div>`, bind() { if (myT) $$('.c4c').forEach(el => (el.onclick = () => { sfx.chip(); A.drop(+el.dataset.c); })); kt.bindEnd('c4'); if (role === 'host' && g.ph === 'play' && isBot(g.p[g.turn])) { clearTimeout(ui.c4T); ui.c4T = setTimeout(() => save(st => { const G = st.g; if (G.ph !== 'play' || !isBot(G.p[G.turn])) return false; c4Put(st, c4Drop(G.b, c4Bot(G.b, G.turn))); }), 700); } kt.fxOnce(K, () => { if (g.ph === 'over') g.win === V.you ? (sfx.big(), fx.confetti()) : sfx.lose(); else if (g.last != null) sfx.card(); }); } };
 },
 };
-function c4Put(st, i) { const g = st.g; g.b[i] = g.turn; g.last = i; if (c4Win(g.b, i, g.turn)) { g.ph = 'over'; g.win = g.p[g.turn]; award(st, [g.win]); return; } if (!g.b.includes(-1)) { g.ph = 'over'; return; } g.turn = 1 - g.turn; }
+function c4Put(st, i) { const g = st.g; g.b[i] = g.turn; g.last = i; if (c4Win(g.b, i, g.turn)) { g.ph = 'over'; g.win = g.p[g.turn]; award(st, [g.win]); return; } if (!g.b.includes(-1)) { g.ph = 'over'; stampRes(st, {}); return; } g.turn = 1 - g.turn; }
 const MEM_E = ['🐶', '🐱', '🐼', '🦊', '🐸', '🐵', '🐷', '🦁', '🐙', '🦄', '🍉', '🍕', '🍔', '🌶️', '🚗', '⚽', '🎸', '🍩'];
 GAMES.memory = {
 icon: '🃏', name: '翻牌记忆', sub: '翻两张一样就拿走，记性好的赢', how: '牌全部盖着。轮流翻两张：一样就拿走，还可以再翻；不一样就盖回去换下一个人。大家都看得到翻了什么，记住位置！拿最多对的赢。', tags: ['派对'], color: '#a29bfe', min: 1, max: 8, chips: false, fresh: true,
@@ -9255,7 +9262,7 @@ body += `<div class="klist">${g.hist.slice().reverse().map(h => `<div class="ero
 return { html: `<div class="spy">${body}</div><div class="startbar"><div>${g.ph === 'over' ? kt.endBar('nb') : '<div class="wait">不要踩到炸弹</div>'}</div></div>`, bind() { if (myT) $$('.nbn').forEach(el => (el.onclick = () => { sfx.tap(); A.guess(+el.dataset.n); })); kt.bindEnd('nb'); if (role === 'host' && g.ph === 'play' && isBot(cur)) { clearTimeout(ui.nbT); ui.nbT = setTimeout(() => save(st => { const G = st.g; if (G.ph !== 'play' || G.ids[G.turn] !== cur) return false; nbGuess(st, G.lo + Math.floor(Math.random() * (G.hi - G.lo + 1))); }), 900); } kt.fxOnce(K, () => { if (g.ph === 'over') { sfx.boom(); fx.shake('.spy'); fx.vib([200, 80, 300]); } else if (g.hist.length) { sfx.tick(); } }); } };
 },
 };
-function nbGuess(st, n) { const g = st.g; n = clamp(n, g.lo, g.hi); g.hist.push({ id: g.ids[g.turn], n }); if (n === g.bomb) { g.ph = 'over'; g.boom = g.ids[g.turn]; award(st, g.ids.filter(id => id !== g.boom)); return; } if (n < g.bomb) g.lo = n + 1; else g.hi = n - 1; if (g.lo === g.hi) { g.turn = (g.turn + 1) % g.ids.length; g.ph = 'over'; g.boom = g.ids[g.turn]; g.hist.push({ id: g.boom, n: g.bomb }); return; } g.turn = (g.turn + 1) % g.ids.length; }
+function nbGuess(st, n) { const g = st.g; n = clamp(n, g.lo, g.hi); g.hist.push({ id: g.ids[g.turn], n }); if (n === g.bomb) { g.ph = 'over'; g.boom = g.ids[g.turn]; award(st, g.ids.filter(id => id !== g.boom)); return; } if (n < g.bomb) g.lo = n + 1; else g.hi = n - 1; if (g.lo === g.hi) { g.turn = (g.turn + 1) % g.ids.length; g.ph = 'over'; g.boom = g.ids[g.turn]; g.hist.push({ id: g.boom, n: g.bomb }); award(st, g.ids.filter(id => id !== g.boom)); return; } g.turn = (g.turn + 1) % g.ids.length; }
 const RPS_E = { r: '✊', p: '✋', s: '✌️' }, RPS_B = { r: 's', p: 'r', s: 'p' };
 GAMES.rps = {
 icon: '✊', name: '剪刀石头布大赛', sub: '全部人一起出，赢越多人分越高', how: '每轮全部人一起出拳。你赢几个人就拿几分，输的不扣分。7 轮之后看谁最会猜人心。', tags: ['派对', '运气'], color: '#fd79a8', min: 2, max: 12, chips: false, fresh: true,
@@ -9778,7 +9785,7 @@ save(st => { const g = st.g; if (g.ph !== 'play') return false; g.score[team] +=
 setTimeout(() => { if (kb) { kbReset(S.g, 1 - team); kb.scored = 0; } }, 1300);
 }
 function kbScoredFx(team, pts, by, dunk) { kb.fx.push({ t: 0, txt: `${dunk ? '🔥 扣篮！' : pts === 3 ? '🎯 三分！' : '🏀 进了！'} +${pts}`, c: team ? '#4dabf7' : '#ff6b6b' }); sfx.big(); if (by === me.id) { fx.confetti(); fx.vib([60, 40, 60]); } }
-function kbEnd(st) { const g = st.g; g.ph = 'over'; g.win = g.score[0] === g.score[1] ? -1 : g.score[0] > g.score[1] ? 0 : 1; if (g.win >= 0) awardTeam(st, g.win ? g.blue : g.red); }
+function kbEnd(st) { const g = st.g; g.ph = 'over'; g.win = g.score[0] === g.score[1] ? -1 : g.score[0] > g.score[1] ? 0 : 1; if (g.win >= 0) awardTeam(st, g.win ? g.blue : g.red); else stampRes(st, {}); }
 function kbBall(G, dt) {
 const b = kb.ball; b.lock = Math.max(0, (b.lock || 0) - dt);
 if (b.h) { const p = kbP(b.h); if (p) { b.x = p.x + (p.face || 1) * 22; b.y = p.y - 50 + Math.abs(Math.sin(performance.now() / 160)) * (p.air ? 0 : 28); } return; }
@@ -18163,7 +18170,7 @@ const byKo = a => a.slice().sort((x, y) => FF(x) - FF(y) || W(gouKey(g, y)) - W(
 if (g.team) {
 const side = [0, 1].map(t => g.ids.filter(id => g.team[id] === t)), w0 = W('0'), w1 = W('1'), wt = w0 !== w1 ? (w0 > w1 ? 0 : 1) : -1;
 g.winT = wt; g.rank = wt < 0 ? byKo(g.ids) : [...byKo(side[wt]), ...byKo(side[1 - wt])]; g.win = wt < 0 ? null : g.rank[0];
-if (wt >= 0) awardTeam(st, side[wt]);
+if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {});
 return;
 }
 const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; award(st, rk);
@@ -20214,7 +20221,7 @@ const srt = a => a.slice().sort((x, y) => W(zjKey(g, y)) - W(zjKey(g, x)) || (g.
 if (g.team) {
 const side = [0, 1].map(t => g.ids.filter(id => g.team[id] === t)), w0 = W('0'), w1 = W('1'), wt = w0 !== w1 ? (w0 > w1 ? 0 : 1) : -1;
 g.winT = wt; g.rank = wt < 0 ? srt(g.ids) : [...srt(side[wt]), ...srt(side[1 - wt])]; g.win = wt < 0 ? null : g.rank[0];
-if (wt >= 0) awardTeam(st, side[wt]); return;
+if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {}); return;
 }
 const rk = srt(g.ids); g.rank = rk; g.win = rk[0] || null; award(st, rk);
 }
@@ -28668,7 +28675,7 @@ if (g.ph === 'guess' && off(gu)) { g.guess = null; g.ok = null; justScore(g); re
 return false;
 },
 insider(st, off) {
-const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; return; }
+const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; stampRes(st, {}); return; }
 if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
 if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
 },
@@ -29518,6 +29525,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.91.0', d: '2026-12-27', t: ['个人数据：同一局不会算两次，旁边看的人不会被记输', '阿瓦隆、Ban Luck、牛冬菇输的人也会记一局，赢率更准', '平手也算玩了一局，电脑赢了不会写成你第一'] },
 { v: '0.90.0', d: '2026-12-27', t: ['手机横着：返回、×、分数和时间不会再被刘海盖住', '手机横着看游戏说明，两颗按钮放同一排，不挡规则'] },
 { v: '0.89.0', d: '2026-12-27', t: ['勾勾乐：有人断线停住时打到他，不算勾中，评分更公平', '勾勾乐：打完马上按「再来一局」，不会记错上一场的分', '比分赛打平再打，会写「加赛」'] },
 { v: '0.88.0', d: '2026-12-26', t: ['横着玩：密码锁、汉堡、调色、凑数、快递、跟着闪、手忙脚乱的按钮按得到了', '小手机：大厅「进去」不会被底部挡住，名字不会叠，跑步「跑完」按得到'] },
@@ -29575,7 +29583,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.90.0';
+const APP_V = '0.91.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);

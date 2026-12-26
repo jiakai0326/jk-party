@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.91.0 — 2026-12-27 01:32
+- 谁赢谁输记得更准：同一局不会算两次，输的人也有记
+- Previous README: `docs/archive/README_2026-12-27_0132.md`
+
 ## v0.90.0 — 2026-12-27 01:03
 - 横着玩不被刘海盖住
 - Previous README: `docs/archive/README_2026-12-27_0103.md`
