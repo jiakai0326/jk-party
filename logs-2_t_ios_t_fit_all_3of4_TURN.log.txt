@@ -1,0 +1,6 @@
+ios: WebKit 27.2
+games 30 375x667
+LOOK burger 横 房主 很小 button.nohold「🍅番茄」 264x13 | 很小 button.nohold「🍍黄梨」 264x13 | 很小 button.nohold「🍳煎蛋」 264x13
+LOOK burger 横 朋友 很小 button.nohold「🥩牛肉」 264x13 | 很小 button.nohold「🐟鱼排」 264x13 | 很小 button.nohold「🥑牛油果」 264x13
+BAD []
+ERRORS []

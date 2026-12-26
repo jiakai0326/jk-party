@@ -1,0 +1,32 @@
+run_all: 6 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:320x568-t_newbie:fix 54s lane 1 | exit 1; 3 FAIL line(s): FAIL ⑦ 没有叠在一起（375） 1 | will run it again alone
+    | FAIL ⑦ 没有叠在一起（375） 1
+    | FAIL ⑦ 没有叠在一起（390） 1
+    | FAILED 2
+RERUN t_ios:320x568-t_newbie:fix alone (try 2 of 2) ...
+FAIL t_ios:320x568-t_newbie:fix 25s lane 1 | exit 1; 3 FAIL line(s): FAIL ⑦ 没有叠在一起（375） 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL ⑦ 没有叠在一起（375） 1
+    | FAIL ⑦ 没有叠在一起（390） 1
+    | FAILED 2
+::error title=FAIL t_ios 320x568-t_newbie fix (twice)::second try: exit 1; 3 FAIL line(s): FAIL ⑦ 没有叠在一起（375） 1%0AFAIL ⑦ 没有叠在一起（375） 1%0AFAIL ⑦ 没有叠在一起（390） 1%0AFAILED 2%0Afirst try: exit 1; 3 FAIL line(s): FAIL ⑦ 没有叠在一起（375） 1%0AFAIL ⑦ 没有叠在一起（375） 1%0AFAIL ⑦ 没有叠在一起（390） 1%0AFAILED 2
+failed once t_ios:320x568-t_shell 67s lane 1 | exit 1; 4 FAIL line(s): FAIL hall button is on the first screen; BAD 4 | will run it again alone
+    | FAIL hall button is on the first screen
+    | FAIL landscape hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友
+    | FAIL desktop hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友
+    | BAD 4
+RERUN t_ios:320x568-t_shell alone (try 2 of 2) ...
+FAIL t_ios:320x568-t_shell 66s lane 1 | exit 1; 4 FAIL line(s): FAIL hall button is on the first screen; BAD 4 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL hall button is on the first screen
+    | FAIL landscape hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友
+    | FAIL desktop hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友
+    | BAD 4
+::error title=FAIL t_ios 320x568-t_shell (twice)::second try: exit 1; 4 FAIL line(s): FAIL hall button is on the first screen; BAD 4%0AFAIL hall button is on the first screen%0AFAIL landscape hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友%0AFAIL desktop hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友%0ABAD 4%0Afirst try: exit 1; 4 FAIL line(s): FAIL hall button is on the first screen; BAD 4%0AFAIL hall button is on the first screen%0AFAIL landscape hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友%0AFAIL desktop hall overlap 21 人在线 × 在运动 | overlap 你 × 还有 14 人 | overlap Wai Hao × 一个名字很长很长的朋友%0ABAD 4
+PASS t_ios:t_contrast:night 36s lane 1 [3/6, 4.1 min]
+PASS t_ios:t_lobby 13s lane 1 [4/6, 4.3 min]
+PASS t_ios:t_long:turn 76s lane 1 [5/6, 5.6 min]
+PASS t_ios:t_ready 32s lane 1 [6/6, 6.1 min]
+
+REAL FAILURE: t_ios:320x568-t_newbie:fix [exit 1; 3 FAIL line(s): FAIL ⑦ 没有叠在一起（375） 1] ; t_ios:320x568-t_shell [exit 1; 4 FAIL line(s): FAIL hall button is on the first screen; BAD 4]
+RESULT RED: 4 passed first time, 0 passed on rerun, 2 failed, 0 not run, 6.1 min
+::error title=RED::FAIL t_ios:320x568-t_newbie:fix 54s | FAIL t_ios:320x568-t_shell 67s | PASS t_ios:t_contrast:night 36s | PASS t_ios:t_lobby 13s | PASS t_ios:t_long:turn 76s | PASS t_ios:t_ready 32s%0A6.1 min
+seconds: t_ios:320x568-t_newbie:fix 54, t_ios:320x568-t_shell 67, t_ios:t_contrast:night 36, t_ios:t_lobby 13, t_ios:t_long:turn 76, t_ios:t_ready 32

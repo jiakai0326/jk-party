@@ -1,0 +1,9 @@
+ios: WebKit 27.2
+team picker shown true true
+my team highlighted true
+auto start true picked blue together true b red true c filled red true
+balanced 2v2 true first pickers kept red (b, c) true
+cancel ready true
+menu opens true no slide replay on update false closes in one tap true game not rebuilt true
+solo starts right away true
+ERRORS []

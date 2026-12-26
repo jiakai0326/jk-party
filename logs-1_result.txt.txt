@@ -1,0 +1,7 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_ios:t_fit_all:1of4:TURN 216s lane 1 [1/2, 3.6 min]
+PASS t_ios:t_fit_all:2of4:TURN 186s lane 1 [2/2, 6.7 min]
+
+RESULT GREEN: 2 passed first time, 0 passed on rerun, 0 failed, 0 not run, 6.7 min
+::notice title=GREEN::PASS t_ios:t_fit_all:1of4:TURN 216s | PASS t_ios:t_fit_all:2of4:TURN 186s%0A6.7 min
+seconds: t_ios:t_fit_all:1of4:TURN 216, t_ios:t_fit_all:2of4:TURN 186

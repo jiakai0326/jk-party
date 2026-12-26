@@ -1,0 +1,12 @@
+ios: WebKit 27.2
+games 30 375x667
+LOOK banluck 横 房主 被盖住 div.seat.st「🤖电脑 2100 」 上面是 div.pc.back「」
+LOOK lock 横 朋友 很小 button.nohold「1」 174x19 | 很小 button.nohold「2」 174x19 | 很小 button.nohold「3」 174x19 | 很小 button.nohold「4」 174x19 | 很小 button.nohold「5」 174x19 | 很小 button.nohold「6」 174x19 | 很小 button.nohold「7」 174x19 | 很小 button.nohold「8」 174x19
+LOOK zap 房主 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 横 房主 被盖住 #zpReg「📸 登记我的衣服」 上面是 p.「这个游戏要用镜头。点」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 横 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 p.「这个游戏要用镜头。点」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 回来 房主 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+LOOK zap 回来 朋友 被盖住 #zpReg「📸 登记我的衣服」 上面是 div.zp-err「📷 镜头被拒绝了这」 | 被盖住 #zpFlip「🔁 换镜头（叫朋友」 上面是 div.zp-err「📷 镜头被拒绝了这」
+BAD []
+ERRORS []

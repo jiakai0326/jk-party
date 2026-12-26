@@ -1,0 +1,10 @@
+admin by acct true other false
+super host true
+concurrent saves 3 1 1 1 same on all true
+ready sheet on guests true true not started yet true
+still waiting for one true
+all ready -> auto start true rdy cleared true
+wyr queued true cur unchanged true
+wyr next is mine {"a":"吃榴莲","b":"吃臭豆腐","by":"u-shuaideman"} 2
+tap -> other phone sees it (ms, server latency 60 each way): 168,168,163,108,161,164,166,131
+ERRORS []

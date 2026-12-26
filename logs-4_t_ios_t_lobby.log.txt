@@ -1,0 +1,16 @@
+ios: WebKit 27.2
+ok   one player joins: under 60 new elements, all tiles stay {"add":0,"all":777,"tiles":true}
+ok   nothing scrolled 500,120 > 500,120
+ok   the new player is on the screen 
+ok   room page: one more player, under 60 new elements {"add":4,"all":60,"tiles":true}
+ok   a tap that was under way still counts lock lock
+ok   selected tile is right on every phone 
+ok   one leaves: tiles stay, his face is gone {"add":0,"all":777,"tiles":true}
+ok   host: patched lobby equals a full redraw 
+ok   guest: patched lobby equals a full redraw 
+ok   category stays after an update 
+ok   invite opens 
+ok   menu opens 
+ok   back from a game: lobby is complete 
+ALL OK
+ERRORS []

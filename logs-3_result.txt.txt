@@ -1,0 +1,14 @@
+run_all: 9 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_shell 63s lane 1 [1/9, 1.1 min]
+PASS t_hook_ui 42s lane 1 [2/9, 1.7 min]
+PASS t_newbie:fix 18s lane 1 [3/9, 2.1 min]
+PASS t_room_ui 32s lane 1 [4/9, 2.6 min]
+PASS t_open:slow 65s lane 1 [5/9, 3.7 min]
+PASS t_contrast 32s lane 1 [6/9, 4.2 min]
+PASS t_contrast:night 32s lane 1 [7/9, 4.7 min]
+PASS t_smoke 8s lane 1 [8/9, 4.9 min]
+PASS t_reg 21s lane 1 [9/9, 5.2 min]
+
+RESULT GREEN: 9 passed first time, 0 passed on rerun, 0 failed, 0 not run, 5.2 min
+::notice title=GREEN::PASS t_shell 63s | PASS t_hook_ui 42s | PASS t_newbie:fix 18s | PASS t_room_ui 32s | PASS t_open:slow 65s | PASS t_contrast 32s | PASS t_contrast:night 32s | PASS t_smoke 8s | PASS t_reg 21s%0A5.2 min
+seconds: t_shell 63, t_hook_ui 42, t_newbie:fix 18, t_room_ui 32, t_open:slow 65, t_contrast 32, t_contrast:night 32, t_smoke 8, t_reg 21
