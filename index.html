@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4061445' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4067148' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -95,19 +95,30 @@ if (first) try { sb.from('party_feedback').insert({ msg: `${where}：${String((e
 }
 const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null, how: '', open: false, typo: '', chal: '' };
 const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
+const auBox = { m: new Map(), getItem(k) { if (auBox.m.has(k)) return auBox.m.get(k); try { return localStorage.getItem(k); } catch { return null; } }, setItem(k, v) { try { localStorage.setItem(k, v); auBox.m.delete(k); } catch { auBox.m.set(k, v); } }, removeItem(k) { auBox.m.delete(k); try { localStorage.removeItem(k); } catch {} } };
+async function auFetch(u, o) {
+const s = String(u), r = await fetch(u, o), st = r.status;
+if (r.ok && /\/auth\/v1\/(token|signup|verify)\b/.test(s)) { const d = await r.json(); if (d) delete d.expires_at; return new Response(JSON.stringify(d), { status: st, headers: { 'content-type': 'application/json' } }); }
+if (!r.ok && /grant_type=refresh_token/.test(s) && !([400, 401, 403, 422].includes(st) && /json/.test(r.headers.get('content-type') || ''))) return new Response('{}', { status: 503 });
+if (st === 401 && /\/rest\/v1\//.test(s) && /jwt expired/i.test(await r.clone().text())) {
+au.rf = au.rf || au.cl.auth.refreshSession().finally(() => (au.rf = null)); const n = await au.rf.catch(() => null), k = n && n.data && n.data.session;
+if (k) { const h = new Headers(o.headers); h.set('Authorization', 'Bearer ' + k.access_token); return fetch(u, { ...o, headers: h }); }
+}
+return r;
+}
 function auClient() {
 if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
-au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K } });
+au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K, storage: auBox }, global: { fetch: auFetch } });
 au.cl.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') au.rec = true; if (ev === 'SIGNED_OUT') setTimeout(auGone, 0); });
 return au.cl;
 }
-const auKept = () => { try { return !!localStorage.getItem(NS + AU_K); } catch { return false; } };
+const auKept = () => !!auBox.getItem(NS + AU_K);
 const AU_SLOW = { slow: 1 }, AU_T = () => window.__auT || 6000;
 async function auSess(tell) { try { const r = await auRace(auClient().auth.getSession(), AU_T()); if (r && r.error && r.error.message === 'timeout') return tell ? AU_SLOW : null; return (r && r.data && r.data.session) || null; } catch { return null; } }
 function auGone() {
 if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (ui.page === 'auth') return; const sh = shAlive(); if (sh) { home(); fx.toast('登入过期了，再登入一次'); }
 }
-function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; }
+function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; au.in = false; }
 function auApply(id, email, p) {
 const o = p.old && p.old.token && String(p.old.id) === p.pid ? p.old : null;
 store.set('pg.me', { id, email, name: p.name, pid: p.pid, ch: p.ch || '', cv: p.cv, old: o ? 1 : 0 });
@@ -116,7 +127,9 @@ acct = o; if (o) { store.set('pg.acct', o); store.del('pg.acct0'); } else store.
 auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
 store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
 }
-function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; return true; }
+function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; au.in = true; return true; }
+let auSwT = 0; function auSame() { clearTimeout(auSwT); if (!auOn() || !au.in) return; const u = auUser(); if (u && u.pid === me.id) return; if (code || $('.ch-full')) return void (auSwT = setTimeout(auSame, 4000)); au.in = false; location.reload(); }
+window.addEventListener('storage', e => { if (e.key === NS + 'pg.me' || e.key === null) auSame(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) auSame(); });
 const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
 async function auApi(fn, a) {
 const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
@@ -264,7 +277,7 @@ auTap('auNo', b => auBusy(b, async () => { const at = au.seq, r = crypto.getRand
 const auHide = e => e.replace(/^(.{1,2})[^@]*/, '$1•••');
 function auOtherP(s, old) {
 auShow(`<h1 class="gl-h1">这个 email 是新的</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>这台手机上次用 <b>${esc(auHide(old))}</b> 登入，以前的成绩在那边。</p>${auBtn('auOldE', '用回上次那个')}<button type="button" class="gl-btn soft au-w au-gap" id="auNewE">开一个新的</button>`, { small: 1 });
-auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; try { localStorage.removeItem(NS + AU_K); } catch {} au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
+auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; auBox.removeItem(NS + AU_K); au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
 auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s); }));
 }
 async function auFinish(s) {
@@ -304,12 +317,15 @@ if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: 
 if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); }
 const f = cd && !location.search && chAvail() ? () => chOpen(cd) : au.next || (() => home()); au.next = null; au.inv = ''; f();
 }
+function auClean() {
+if (!/[?&#]error(_code|_description)?=/.test(location.search + auHash())) return; const s = new URLSearchParams(location.search); for (const k of ['error', 'error_code', 'error_description', 'sb']) s.delete(k); const t = s.toString(); history.replaceState(null, '', location.pathname + (t ? '?' + t : ''));
+}
 function auBoot(go) {
-if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; if (had && auMe().email) store.set('pg.auLast', auMe().email);
-if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); }
+if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; const hs = auHash(), bk = auBack() || /[?&]error(_code|_description)?=/.test(location.search); auClean(); if (had && auMe().email) store.set('pg.auLast', auMe().email);
+if (!bk) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); }
 if (/[?&]chal=/.test(location.search)) return go();
 if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(au.back && was.g ? 'Google 还没登入好，再按一次，或者用 email' : ''); }
-const q = new URLSearchParams(auHash().slice(1)); au.back = true;
+const q = new URLSearchParams(hs.slice(1)); au.back = true;
 au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
 auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
 if (s === AU_SLOW) { if (had) { au.next = null; ui.page = null; return go(); } return auSlow(run); }
@@ -336,8 +352,13 @@ hasOld() { const u = auUser(); return !!(u && u.old); },
 linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a && (!a.by || a.by === s.user.id) ? a.name : '', back); }); },
 face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); },
 async logout() {
-const c = auClient(); auClear(); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
-try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
+const c = auClient(), left = () => { const u = auUser(); return u ? chDraft.all().filter(d => d.u === u.id) : []; };
+if (left().length) {
+if (au.lo) return false; au.lo = 1; fx.toast('先把刚才的运动送出去…'); try { await auRace(chSess().then(() => chFlush()), 5000); } finally { au.lo = 0; }
+const n = left().length; if (n && !confirm(`还有 ${n} 次运动没送出去（网络不通）。\n登出的话先留在这台手机，要在这台手机再登入你的户口才会送，挑战过了半夜 12 点就不算那天。\n还是要登出？`)) return false;
+}
+auClear(); me.ch = CHARS.filter(x => x !== me.ch)[Math.floor(Math.random() * (CHARS.length - 1))] || me.ch; me.cv = null; store.set('pg.ch', me.ch); store.set('pg.cv', null); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) auBox.removeItem(NS + AU_K);
 },
 };
 function auPaint() {}
@@ -29581,6 +29602,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.94.0', d: '2026-12-27', t: ['登入更稳：服务器忙一下、手机时间不准，不会再被登出', '按 Google 又取消，换 email 登入，照样去到朋友的房间或挑战', '登出前会先把没送出的运动送出去；朋友借手机开户口，不会拿到你的人物', '发起人取消挑战，会马上讲'] },
 { v: '0.93.0', d: '2026-12-27', t: ['两台手机之间的线断了：别人停住的时间从约 7 秒变成约 2 秒', '断网时破的最高纪录，有网会自己补上'] },
 { v: '0.92.0', d: '2026-12-27', t: ['换网络或断线几秒：打中、抢到、谁倒下不会不见，会自己接回来', '街头格斗：不会因为上一回合的讯息晚到，下一回合打不到人'] },
 { v: '0.91.0', d: '2026-12-27', t: ['个人数据：同一局不会算两次，旁边看的人不会被记输', '阿瓦隆、Ban Luck、牛冬菇输的人也会记一局，赢率更准', '平手也算玩了一局，电脑赢了不会写成你第一'] },
@@ -29641,7 +29663,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.93.0';
+const APP_V = '0.94.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -29868,19 +29890,30 @@ if (first) try { sb.from('party_feedback').insert({ msg: `${where}：${String((e
 }
 const au = { cl: null, seq: 0, next: null, go: null, inv: '', email: '', reg: !store.get('pg.auSeen', false), rec: false, name: '', p: null, how: '', open: false, typo: '', chal: '' };
 const auHash = () => String(location.hash || ''), auBack = () => /[#&](access_token|error|error_code|error_description)=/.test(auHash());
+const auBox = { m: new Map(), getItem(k) { if (auBox.m.has(k)) return auBox.m.get(k); try { return localStorage.getItem(k); } catch { return null; } }, setItem(k, v) { try { localStorage.setItem(k, v); auBox.m.delete(k); } catch { auBox.m.set(k, v); } }, removeItem(k) { auBox.m.delete(k); try { localStorage.removeItem(k); } catch {} } };
+async function auFetch(u, o) {
+const s = String(u), r = await fetch(u, o), st = r.status;
+if (r.ok && /\/auth\/v1\/(token|signup|verify)\b/.test(s)) { const d = await r.json(); if (d) delete d.expires_at; return new Response(JSON.stringify(d), { status: st, headers: { 'content-type': 'application/json' } }); }
+if (!r.ok && /grant_type=refresh_token/.test(s) && !([400, 401, 403, 422].includes(st) && /json/.test(r.headers.get('content-type') || ''))) return new Response('{}', { status: 503 });
+if (st === 401 && /\/rest\/v1\//.test(s) && /jwt expired/i.test(await r.clone().text())) {
+au.rf = au.rf || au.cl.auth.refreshSession().finally(() => (au.rf = null)); const n = await au.rf.catch(() => null), k = n && n.data && n.data.session;
+if (k) { const h = new Headers(o.headers); h.set('Authorization', 'Bearer ' + k.access_token); return fetch(u, { ...o, headers: h }); }
+}
+return r;
+}
 function auClient() {
 if (au.cl) return au.cl; au.rec = /[#&]type=recovery/.test(auHash()) && /access_token=/.test(auHash());
-au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K } });
+au.cl = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: NS + AU_K, storage: auBox }, global: { fetch: auFetch } });
 au.cl.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') au.rec = true; if (ev === 'SIGNED_OUT') setTimeout(auGone, 0); });
 return au.cl;
 }
-const auKept = () => { try { return !!localStorage.getItem(NS + AU_K); } catch { return false; } };
+const auKept = () => !!auBox.getItem(NS + AU_K);
 const AU_SLOW = { slow: 1 }, AU_T = () => window.__auT || 6000;
 async function auSess(tell) { try { const r = await auRace(auClient().auth.getSession(), AU_T()); if (r && r.error && r.error.message === 'timeout') return tell ? AU_SLOW : null; return (r && r.data && r.data.session) || null; } catch { return null; } }
 function auGone() {
 if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (ui.page === 'auth') return; const sh = shAlive(); if (sh) { home(); fx.toast('登入过期了，再登入一次'); }
 }
-function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; }
+function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; au.in = false; }
 function auApply(id, email, p) {
 const o = p.old && p.old.token && String(p.old.id) === p.pid ? p.old : null;
 store.set('pg.me', { id, email, name: p.name, pid: p.pid, ch: p.ch || '', cv: p.cv, old: o ? 1 : 0 });
@@ -29889,7 +29922,9 @@ acct = o; if (o) { store.set('pg.acct', o); store.del('pg.acct0'); } else store.
 auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
 store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
 }
-function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; return true; }
+function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; au.in = true; return true; }
+let auSwT = 0; function auSame() { clearTimeout(auSwT); if (!auOn() || !au.in) return; const u = auUser(); if (u && u.pid === me.id) return; if (code || $('.ch-full')) return void (auSwT = setTimeout(auSame, 4000)); au.in = false; location.reload(); }
+window.addEventListener('storage', e => { if (e.key === NS + 'pg.me' || e.key === null) auSame(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) auSame(); });
 const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
 async function auApi(fn, a) {
 const { data, error } = await auRace(auClient().rpc(fn, a || {}), 9000); if (!error) return { data }; const m = String(error.message || '');
@@ -30037,7 +30072,7 @@ auTap('auNo', b => auBusy(b, async () => { const at = au.seq, r = crypto.getRand
 const auHide = e => e.replace(/^(.{1,2})[^@]*/, '$1•••');
 function auOtherP(s, old) {
 auShow(`<h1 class="gl-h1">这个 email 是新的</h1><p class="au-p"><b>${esc(s.user.email || '')}</b><br>这台手机上次用 <b>${esc(auHide(old))}</b> 登入，以前的成绩在那边。</p>${auBtn('auOldE', '用回上次那个')}<button type="button" class="gl-btn soft au-w au-gap" id="auNewE">开一个新的</button>`, { small: 1 });
-auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; try { localStorage.removeItem(NS + AU_K); } catch {} au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
+auTap('auOldE', b => auBusy(b, async () => { const at = au.seq; try { await auRace(auClient().auth.signOut({ scope: 'local' }), 4000); } catch {} if (at !== au.seq) return; auBox.removeItem(NS + AU_K); au.email = old; au.how = ''; au.reg = false; au.open = !/@gmail\.com$/.test(old) || !AUTH_ON.google; auPage(`上次是 ${auHide(old)}，选那一个`); }));
 auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s); }));
 }
 async function auFinish(s) {
@@ -30077,12 +30112,15 @@ if (fresh && g.mk) { au.next = null; au.back = false; return createRoom({ game: 
 if (fresh && /^\?[\w=&-]{1,80}$/.test(g.q || '') && !location.search) { history.replaceState(null, '', location.pathname + g.q); if (!auRoom()) return location.reload(); }
 const f = cd && !location.search && chAvail() ? () => chOpen(cd) : au.next || (() => home()); au.next = null; au.inv = ''; f();
 }
+function auClean() {
+if (!/[?&#]error(_code|_description)?=/.test(location.search + auHash())) return; const s = new URLSearchParams(location.search); for (const k of ['error', 'error_code', 'error_description', 'sb']) s.delete(k); const t = s.toString(); history.replaceState(null, '', location.pathname + (t ? '?' + t : ''));
+}
 function auBoot(go) {
-if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; if (had && auMe().email) store.set('pg.auLast', auMe().email);
-if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); }
+if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; const hs = auHash(), bk = auBack() || /[?&]error(_code|_description)?=/.test(location.search); auClean(); if (had && auMe().email) store.set('pg.auLast', auMe().email);
+if (!bk) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); }
 if (/[?&]chal=/.test(location.search)) return go();
 if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(au.back && was.g ? 'Google 还没登入好，再按一次，或者用 email' : ''); }
-const q = new URLSearchParams(auHash().slice(1)); au.back = true;
+const q = new URLSearchParams(hs.slice(1)); au.back = true;
 au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
 auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
 if (s === AU_SLOW) { if (had) { au.next = null; ui.page = null; return go(); } return auSlow(run); }
@@ -30109,8 +30147,13 @@ hasOld() { const u = auUser(); return !!(u && u.old); },
 linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a && (!a.by || a.by === s.user.id) ? a.name : '', back); }); },
 face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); },
 async logout() {
-const c = auClient(); auClear(); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
-try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
+const c = auClient(), left = () => { const u = auUser(); return u ? chDraft.all().filter(d => d.u === u.id) : []; };
+if (left().length) {
+if (au.lo) return false; au.lo = 1; fx.toast('先把刚才的运动送出去…'); try { await auRace(chSess().then(() => chFlush()), 5000); } finally { au.lo = 0; }
+const n = left().length; if (n && !confirm(`还有 ${n} 次运动没送出去（网络不通）。\n登出的话先留在这台手机，要在这台手机再登入你的户口才会送，挑战过了半夜 12 点就不算那天。\n还是要登出？`)) return false;
+}
+auClear(); me.ch = CHARS.filter(x => x !== me.ch)[Math.floor(Math.random() * (CHARS.length - 1))] || me.ch; me.cv = null; store.set('pg.ch', me.ch); store.set('pg.cv', null); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) auBox.removeItem(NS + AU_K);
 },
 };
 const CHS = (() => {
@@ -30479,7 +30522,8 @@ if (say && T.length) fx.toast(T.join('。'), 6000); if (chDraft.mine().length) c
 }
 const chFlushSay = () => chFlush(1);
 let chLt = 0; const chLater = () => { clearTimeout(chLt); chLt = setTimeout(() => { if (!chU || !chDraft.mine().length) return; document.hidden || $('.ch-full') ? chLater() : chFlushSay().then(chTdTell); }, window.__chPoll ? 1500 : 15000); };
-const chPend = () => { const L = chDraft.mine(); return L.length ? `<section class="gl ch-card ch-pend"><b>${L.map(d => esc(d.tx ? d.tx.trim() : chVu(d.k, d.v))).join('、')}还没送出去</b><p class="ch-mu">在这台手机里，没有不见。有网络会自动送。半夜 12 点前要送到才算今天${CH_ON.sport ? '的挑战' : ''}。</p><button class="gl-btn sm" id="chSend">现在送</button></section>` : ''; };
+const chKeepT = () => (store.m.has('pg.chDraft') ? '手机满了，存不进去。先不要关掉这一页，有网络会自动送' : '先放在手机，有网络会自动送');
+const chPend = () => { const L = chDraft.mine(); return L.length ? `<section class="gl ch-card ch-pend"><b>${L.map(d => esc(d.tx ? d.tx.trim() : chVu(d.k, d.v))).join('、')}还没送出去</b><p class="ch-mu">${store.m.has('pg.chDraft') ? '手机满了，存不进去。先不要关掉这一页，有网络会自动送' : '在这台手机里，没有不见。有网络会自动送'}。半夜 12 点前要送到才算今天${CH_ON.sport ? '的挑战' : ''}。</p><button class="gl-btn sm" id="chSend">现在送</button></section>` : ''; };
 const chPendBind = () => chTap('chSend', b => chBusy(b, async () => { const r = await chFlushSay(); if (r.net) fx.toast('还是没有网络，等一下再试'); else if (r.held) fx.toast('另一页还在做这一次，做完会自己送', 4000); }));
 const chNum = (a, b) => `<div class="n ${/[分秒]/.test(a + b) ? 'tm' : (a + b).length > 9 ? 'xs' : (a + b).length > 6 ? 's' : ''}"><b id="chV">${a}</b><small>/${b}</small></div>`;
 function chHero(c) {
@@ -30529,7 +30573,7 @@ const put = c => { D.list = D.list.map(x => (x.code === c.code ? c : x)); draw(1
 const bind = h => {
 chPendBind(); chTap('chBk', chLeave); chTap('chNew', () => chForm()); chTap('chNew2', () => chForm()); $$('.ch [data-chc]').forEach(b => (b.onclick = () => { sfx.tap(); chDetail(b.dataset.chc); }));
 if (h) { chCvBind(h); chTap('chDoit', () => chWork(h, put)); chTap('chOther', () => chClaim(h, put)); chTap('chSelf', () => spForm(h.kind, h, put)); }
-chTap('chMe', () => { const off = chRename('', chList, '<button class="ch-link" id="chLo">登出</button>'); $('#chLo').onclick = async () => { off(); await chAu().logout(); chU = null; chTdSet([]); chIn === 'box' ? CHAL.mount(chBox) : chLeave(); }; });
+chTap('chMe', () => { const off = chRename('', chList, '<button class="ch-link" id="chLo">登出</button>'); $('#chLo').onclick = async () => { off(); if ((await chAu().logout()) === false) return; chU = null; chTdSet([]); chIn === 'box' ? CHAL.mount(chBox) : chLeave(); }; });
 };
 draw();
 }
@@ -30567,7 +30611,7 @@ chWait(); at = chSeq; await chFlushSay(); let r = await chApi('ch_get', { p_code
 if (r.auth) return chNeed(() => chDetail(cd), cd); if (r.err) return chBad(r, () => chDetail(cd), cd); data = r.data;
 }
 const draw = c => { shown = JSON.stringify(c); const ph = chPhase(c), rd = chReady(c), first = !at || !$('.ch-body') || ph !== was || top || (rd && rdy === false); if (rd && rdy === false) sfx.ok(); was = ph; rdy = rd; top = 0; chTdOne(c); at = chShow(`${chTop(c.watch ? `${esc(c.people[c.owner].name)} 的挑战` : ph === 'end' ? '结果' : ph === 'open' ? '看条件' : ph === 'soon' ? '快开始了' : '今天')}<div class="ch-body">${c.watch ? chWatchHTML(c, ph) : ph === 'open' ? chOpenHTML(c, late || chLate()) : ph === 'end' ? chEndHTML(c) : chLiveHTML(c, ph)}</div>`, c.code, !first); bind(c); again(); };
-const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (!chSee() || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) shCalm('ch', () => { if (my === chSeq) $('.ch-full') ? again() : draw(r.data); }); else again(); }, window.__chPoll || 8000); };
+const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (!chSee() || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) shCalm('ch', () => { if (my === chSeq) $('.ch-full') ? again() : draw(r.data); }); else if (r.err && !r.net && !r.srv && !r.auth) chBad(r, () => chDetail(cd), cd); else again(); }, window.__chPoll || 8000); };
 const act = (fn, a) => async b => chBusy(b, async () => { const r = await chApi(fn, a); if (r.err) { fx.toast(r.err); sfx.err(); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } return null; } sfx.ok(); if (r.data && r.data.people) draw(r.data); return r.data; });
 const bind = c => {
 chPendBind(); chTap('chBk', chList); chCvBind(c); chTap('chLike', () => chForm(null, c));
@@ -30643,8 +30687,8 @@ o.end = async () => {
 free(); const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
 if (on && !pv) fx.toast('还没有数到，所以没有存', 3500);
 if (!chDraft.mine().length) { if (nt) fx.toast('网络不通，' + nt, 7000); return; }
-const b = Math.max(0, o.base), r = await chFlush(); if (r.data && c.free) c.free(r.data); else if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (b < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) { fx.toast('网络不通。先放在手机，有网络会自动送', 4500); draw(c); } else if (r.err) { sfx.err(); fx.toast(r.err, 4500); }
-if (nt && (r.data || r.net)) fx.toast(r.net ? `网络不通。前面的先放在手机，有网络会自动送。${nt}` : nt, 7000);
+const b = Math.max(0, o.base), r = await chFlush(); if (r.data && c.free) c.free(r.data); else if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (b < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) { fx.toast('网络不通。' + chKeepT(), 4500); draw(c); } else if (r.err) { sfx.err(); fx.toast(r.err, 4500); }
+if (nt && (r.data || r.net)) fx.toast(r.net ? `网络不通。前面的${chKeepT()}。${nt}` : nt, 7000);
 };
 o.k = c.kind; ui = (CH_K[c.kind].cam ? chCam : chRun)(o); if (c.free && $('.ch-full')) $('.ch-full').classList.add('sp-free');
 }
@@ -30917,7 +30961,7 @@ q('#spN').onclick = () => { sfx.tap(); turn(false); };
 q('#spY').onclick = e => chBusy(e.currentTarget, async () => {
 const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') } };
 chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
-if (r.net) { fx.toast('网络不通。先放在手机，有网络会自动送', 4500); chLater(); return void (c ? draw(c) : spHome()); }
+if (r.net) { fx.toast('网络不通。' + chKeepT(), 4500); chLater(); return void (c ? draw(c) : spHome()); }
 sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
 const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data; spSaid(r.data, r.data.chs.includes(c.code) ? '' : '。没有算进这个挑战'); sp.D = null; if (z) { if (was < c.target && chNow(z) >= c.target) { fx.confetti(60); sfx.big(); } draw(z); }
 });

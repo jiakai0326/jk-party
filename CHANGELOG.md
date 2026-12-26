@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.94.0 — 2026-12-27 05:30
+- 登入更稳：服务器忙、手机时间不准都不会被登出
+- Previous README: `docs/archive/README_2026-12-27_0530.md`
+
 ## v0.93.0 — 2026-12-27 04:35
 - 断线时画面停顿变短，最高纪录会补送
 - Previous README: `docs/archive/README_2026-12-27_0435.md`
