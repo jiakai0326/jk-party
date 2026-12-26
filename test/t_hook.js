@@ -169,6 +169,8 @@ const PART = process.argv[2] || '', on = p => !PART || PART.split(',').includes(
   for (let k = 1; k <= 3; k++) {
     await until(() => X(h, () => window.__party.x('gouLive')()), 8000, 100); await until(() => X(a, () => window.__party.x('gouLive')()), 8000, 100);
     await place(h, 300, 200); await place(a, 360, 200); await X(a, () => { window.__party.x('gou').me.hp = 10; }); await sleep(600);
+    // place() 是瞬间搬人，真的玩没有这种跳（闪现会另外讲一声）。房主那边会照每秒 240 格慢慢追：访客这局刚好出生在 (700,140) 时要追 345 格，0.6 秒追不完，那一拳就打空。先等房主真的看到他在旁边才出拳
+    const near = await until(async () => { const p = await seen(h, ia); return p && Math.hypot(p.x - 360, p.y - 200) < 12; }, 4000, 50); if (!near) console.log(`FAIL round ${k}: host never saw the guest arrive`, JSON.stringify(await seen(h, ia)));
     await X(h, () => { window.__party.x('gou').me.pcd = 0; window.__party.x('gou').hitQ = 1; });
     st = await until(async () => { const v = await h.st(); return (v.g.round > k || v.g.ph === 'over') && v; }, 4000, 100);
     if (k < 3) {
