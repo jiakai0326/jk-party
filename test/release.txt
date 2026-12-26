@@ -161,3 +161,4 @@ t_tap:slide 60
 t_tap:hold 75
 # 同一页玩很多局：计时器、监听、3D 画面、声音引擎没有越叠越多（长的自己跑：t_long:play:3d:40、t_long:stay、t_long:hall）
 t_long:play:quick 150
+t_long:turn 80

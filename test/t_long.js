@@ -88,11 +88,12 @@ async function hallPage() { // 两个登入了的朋友都在大厅；量第一�
       put(k + '（头一半没转，后面一直转横直）\n   ' + L.map(x => JSON.stringify(x)).join('\n   ')); put('   贴图 开始 ' + JSON.stringify(tx0) + '\n   贴图 最后 ' + JSON.stringify(await txs())); await H.page.setViewportSize({ width: 390, height: 760 }); await H.ev(() => window.__party.lobby.toLobby()); await sleep(900); }
     await fin();
   }
-  if (WHAT === 'orph') { // 转横直多出来的那几个缓冲：多大、谁叫的
-    await H.click('#bot', 300); await H.click('#bot', 300); await H.ev(() => window.__party.lobby.pickGame('hide')); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(60000);
+  if (WHAT === 'turn') { // 躲猫猫一直转横直：同样大的大块留在显卡里几份（换 setIndex 没先还掉就会一直多）
+    await H.click('#bot', 300); await H.click('#bot', 300); await H.ev(() => window.__party.lobby.pickGame('hide')); await sleep(250); await H.ev(() => window.__party.lobby.start()); await sleep(12000);
     await H.ev(() => { const g = window.__L.gl.map(w => w.deref()).filter(g => g && !g.isContextLost())[0], O = (window.__O = { live: new Map(), n: 0 }), P = g.constructor.prototype; let cur = null; for (const k of ['createBuffer', 'deleteBuffer', 'bufferData', 'bindBuffer']) { const f = P[k]; P[k] = function (...a) { const r = f.apply(this, a); if (this !== g) return r; if (k === 'createBuffer') O.live.set(r, { n: O.n++, st: new Error().stack.split('\n').slice(3, 14).map(s => s.trim().split(' ')[1]).join('<'), sz: 0 }); if (k === 'deleteBuffer') O.live.delete(a[0]); if (k === 'bindBuffer') cur = a[1]; if (k === 'bufferData' && O.live.has(cur)) O.live.get(cur).sz = typeof a[1] === 'number' ? a[1] : a[1].byteLength; return r; }; } });
-    const dump = async how => { const q = await H.ev(() => { const O = window.__O, r = {}; for (const v of O.live.values()) { const k = v.sz + 'B ' + v.st; r[k] = (r[k] || 0) + 1; } return { made: O.n, live: O.live.size, r: Object.entries(r).sort((a, b) => b[1] - a[1]).slice(0, 12) }; }); put('ORPH ' + how + ' 做过 ' + q.made + ' 还在 ' + q.live + ' ' + JSON.stringify(q.r)); };
-    for (const how of ['放着', '转', '放着', '转']) { for (let i = 0; i < 12; i++) { if (how === '转') await H.page.setViewportSize(i % 2 ? { width: 390, height: 760 } : { width: 760, height: 390 }); await sleep(2500); } await dump(how); }
+    const dump = async how => { const q = await H.ev(() => { const O = window.__O, r = {}; for (const v of O.live.values()) { const k = v.sz + 'B ' + v.st; r[k] = (r[k] || 0) + 1; } return { made: O.n, live: O.live.size, r: Object.entries(r).sort((a, b) => b[1] - a[1]).slice(0, 12) }; }); put('TURN ' + how + ' 做过 ' + q.made + ' 还在 ' + q.live + ' ' + JSON.stringify(q.r.slice(0, 5))); };
+    for (const how of ['放着', '转']) { for (let i = 0; i < 12; i++) { if (how === '转') await H.page.setViewportSize(i % 2 ? { width: 390, height: 760 } : { width: 760, height: 390 }); await sleep(2500); } await dump(how); }
+    const big = await H.ev(() => { const r = {}; for (const v of window.__O.live.values()) if (v.sz > 40000 && /setup/.test(v.st.slice(0, 40))) r[v.sz] = (r[v.sz] || 0) + 1; return r; }); put('INFO 转了 12 次，大块的三角形表还在显卡里几份 ' + JSON.stringify(big)); say('转横直不会一直多占显卡', Object.values(big).every(n => n < 3), big);
     await fin();
   }
   if (WHAT === 'geo') { // 躲猫猫转横直会不会多几何：先放着 40 秒，再转 40 秒，各多了哪几个、挂在谁下面

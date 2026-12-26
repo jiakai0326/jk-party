@@ -804,7 +804,7 @@
   function hidFarSet(f, hv) {
     const n = f.n, ix = f.ix, P = f.g.attributes.position, out = [], A = new Float32Array(ix.length / 3); f.hv = hv; f.k = -1; f.at = [0]; for (let i = 0; i < A.length; i++) { let x = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(ix[i * 3 + k]); z += P.getZ(ix[i * 3 + k]); } A[i] = Math.atan2(x, z); }
     for (let s = 0; s < n; s++) { const c = s / n * 6.283185; for (let i = 0; i < A.length; i++) { let d = Math.abs(A[i] - c); if (d > Math.PI) d = 6.283185 - d; if (d < hv + Math.PI / n) out.push(ix[i * 3], ix[i * 3 + 1], ix[i * 3 + 2]); } f.at.push(out.length); }
-    f.g.setIndex(out);
+    f.g.dispose(); f.g.setIndex(out); // 先还掉再换：只换 setIndex 的话，旧的那份会一直留在显卡里（转一次横直多 0.4 MB，整晚都不还）
   }
   // 平的格子（地上、地板）：顶点颜色跟旁边连成一条直线的那几排拿掉，画出来一样。P = 格子的起点，nx nz = 几排，zi = 1：z 在里面那一圈
   function hidThin(g, b0, nx, nz, zi, tol, out) {
