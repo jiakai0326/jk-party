@@ -11,10 +11,11 @@ const path = require('path');
   // 按了之后：重新载入，变离线模式；之后整个页面完全不准上网
   // 页面本身、字体、脚本可以（真手机上由 sw.js 存起来）；房间 / 数据库 / realtime / 直连一个都不准
   const net = []; await h.page.route('**/*', r => { const q = r.request(), t = q.resourceType(); if (['document', 'script', 'stylesheet', 'font', 'image'].includes(t)) return r.continue(); net.push(t + ' ' + q.url()); return r.abort(); });
-  await h.click('#offOn', 1500);
+  const until = async (f, ms) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(100); } return v; };
+  await h.click('#offOn', 0); await until(() => h.ev(() => window.__jkOff === 'flag' && !!document.querySelector('#offGo')), 20000); await sleep(400); // 按了会重新载入整页：等它真的开好（以前固定等 1.5 秒，电脑忙就红）
   say('offline mode on', await h.ev(() => window.__jkOff) === 'flag');
   say('offline home', await h.has('#offGo') && !(await h.has('#hall')));
-  await h.click('#offGo', 1500);
+  await h.click('#offGo', 0); await until(() => h.ev(() => !!(window.__party.state() || {}).code), 10000); await sleep(1200);
   const st = await h.st();
   say('offline room code starts with OF', /^OF[A-Z]{2}$/.test(st.code), st.code);
   say('two computer players added', st.players.filter(p => p.bot).length === 2, st.players.map(p => p.name).join(','));
@@ -28,7 +29,7 @@ const path = require('path');
     await h.ev(k => window.__party.lobby.pickGame(k), k); await sleep(150);
     await h.ev(() => window.__party.lobby.start()); await sleep(1300);
     const s = await h.st(); if (s.phase === 'lobby' || s.game !== k) bad.push(k + ':nostart');
-    await h.ev(() => window.__party.lobby.toLobby()); await sleep(350);
+    await h.ev(() => window.__party.lobby.toLobby()); await until(async () => (await h.st()).phase === 'lobby', 6000); await sleep(300); // 跟 t_all 一样：最多等 6 秒
     if ((await h.st()).phase !== 'lobby') bad.push(k + ':noback');
   }
   say('every offline game starts', bad.length === 0, JSON.stringify(bad));

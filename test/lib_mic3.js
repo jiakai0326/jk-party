@@ -59,10 +59,10 @@ function net(i) { const p = 'p' + i; quiet(`ip netns del ${p}; ip link del v${i}
     $N iptables -N CUT; $N iptables -A OUTPUT -j CUT; $N iptables -A OUTPUT -p udp ! -d 10.77.0.0/24 ! --dport 53 -j DROP
     $N tc qdisc add dev e0 root netem delay 20ms 5ms
     printf '#!/bin/bash\\nexec ip netns exec ${p} ${bin} "$@"\\n' > /tmp/m3_${p}; chmod +x /tmp/m3_${p}`); }
-const FWD = p => `const net=require('net'),S=new Set();net.createServer(c=>{const u=net.connect(${p},'10.77.0.1');for(const s of [c,u]){S.add(s);s.setNoDelay(true);s.on('error',()=>{});s.on('close',()=>{S.delete(s);c.destroy();u.destroy()})}c.pipe(u);u.pipe(c)}).listen(${p},'127.0.0.1');process.on('SIGUSR2',()=>S.forEach(s=>s.destroy()))`;
+const FWD = p => `const net=require('net'),S=new Set();net.createServer(c=>{const u=net.connect(${p},'10.77.0.1');for(const s of [c,u]){S.add(s);s.setNoDelay(true);s.on('error',()=>{});s.on('close',()=>{S.delete(s);c.destroy();u.destroy()})}c.pipe(u);u.pipe(c)}).listen(${p},'127.0.0.1',()=>console.log('up'));process.on('SIGUSR2',()=>S.forEach(s=>s.destroy()))`;
 exports.phone = async (i, room, o = {}) => {
   const { chromium } = require('playwright');
-  const fwd = spawn('ip', ['netns', 'exec', 'p' + i, process.execPath, '-e', FWD(port)], { stdio: 'ignore' });
+  const fwd = spawn('ip', ['netns', 'exec', 'p' + i, process.execPath, '-e', FWD(port)], { stdio: ['ignore', 'pipe', 'ignore'] }), up = new Promise((ok, no) => { fwd.stdout.once('data', ok); fwd.once('exit', c => no(new Error('转接没开起来 ' + c))); }); up.catch(() => {}); // 转接开好了才可以开网页：以前没等，浏览器快一点就 ERR_CONNECTION_REFUSED（2026-12-27）
   const b = await chromium.launch({ executablePath: '/tmp/m3_p' + i, args: ['--autoplay-policy=document-user-activation-required', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1 }), page = await ctx.newPage(), base = `http://localhost:${port}/`, name = NM[i];
   const nope = r => r.abort(); await page.route('**/unpkg.com/**', r => { const u = r.request().url(); return u.includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : u.includes('peerjs') && !o.noPeer ? r.fulfill({ body: peerJs, contentType: 'text/javascript' }) : r.abort(); });
@@ -77,7 +77,7 @@ exports.phone = async (i, room, o = {}) => {
   c.link = up => sh(`ip link set v${i} ${up ? 'up' : 'down'}`) + (up ? quiet(`ip netns exec p${i} ip route add default via 10.77.0.1`) : ''); c.kick = () => { fwd.kill('SIGUSR2'); quiet(`pkill -USR2 -P ${fwd.pid}`); }; // kick：旧的连线全部断掉，让它重新连（真的 Supabase 靠心跳自己会断）
   c.noDirect = j => c.N(`iptables -A OUTPUT -d 10.77.0.${10 + j} -j DROP`); c.noUdp = () => c.N('iptables -A OUTPUT -p udp -d 10.77.0.0/24 -j DROP');
   c.close = async () => { try { await b.close(); } catch {} fwd.kill(); quiet(`pkill -P ${fwd.pid}`); };
-  await c.enter(room); all.push(c); return c;
+  await up; await c.enter(room); all.push(c); return c;
 };
 exports.know = async cs => { const ids = Object.fromEntries(cs.map(c => [c.id, c.hz])); for (const c of cs) await c.ev(ids => { window.__ids = ids; }, ids); };
 exports.reset = () => { for (const i of HZ.keys()) quiet(`ip netns exec p${i} iptables -F CUT; ip netns exec p${i} iptables -F INPUT`); };

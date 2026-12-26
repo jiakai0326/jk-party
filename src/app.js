@@ -23,10 +23,10 @@
 
   // 房间的线断了，隔多久再接（线和频道各有一个钟，都用这个）。原本 1、2、5、10 秒：频道第一次看的时候线还没开好，要 3 秒才回到房间；网络晚一点点才好，要 8 秒。
   // 线还没通 = 头 4 秒看密一点（0.4 秒），之后 1 秒一次（线本来就一直是 1 秒拨一次；频道那个只是看一眼，不用网络）。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间。第一次（n = 1）= 线好好的，只有服务器把房间关掉：1 秒就接，跟原本一样
-  let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
+  let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; }; const RT_BEAT = 10000; // 线「假活着」（没报错可是收不到）只有心跳看得出来：没有回应，下一次心跳就重开。默认 30 秒一次 = 30 到 60 秒才知道，10 秒一次 = 10 到 20 秒
   // supabase-js 2.49.4 的错：正在加入房间、还没有回，线又断了，旧的计时器留着，之后怎样加入都当作没有回，这台手机一直收不到服务器的讯息，要重开网页才好。线一断就把它清掉
   const rtFix = c => { const j = c && c.joinPush; if (j && j.timeoutTimer) { clearTimeout(j.timeoutTimer); j.timeoutTimer = undefined; } };
-  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT, heartbeatIntervalMs: RT_BEAT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
   const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
@@ -3493,7 +3493,7 @@
     const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
     if (g.ph !== 'run') return;
     const run = el >= 0 && el < g.dur;
-    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = (tg.bot[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
+    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
     const { pos, t } = tgPos(g, tg.n);
     tg.show += (pos - tg.show) * 0.25;
     const flag = document.querySelector('#tgFlag'); if (flag) flag.style.left = 50 + tg.show * 44 + '%';
@@ -3933,6 +3933,8 @@
           if (step(fl.me, true)) { sfx.die(); fx.shake('#flcv'); fx.vib(120); bcast({ t: 'fd', id: me.id, x: Math.round(x) }); }
           else if (now - fl.sent > 900) { fl.sent = now; bcast({ t: 'fp', id: me.id, y: Math.round(fl.me.y), vy: Math.round(fl.me.vy) }); }
         }
+        if (role === 'host') for (const id of G.ids) if (isBot(id) && !fl.bots[id] && fl.dead[id] == null) { const p = fl.pipes[Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1)]; fl.bots[id] = { y: p.c, vy: 0, alive: true, x: 0, off: 0, bad: 0, seen: -1, skill: 0.045 }; } // 刚接手当房主：还没撞的电脑换我来飞（从下一个洞口中间接下去）
+        if (role !== 'host') for (const id in fl.bots) delete fl.bots[id];
         for (const [id, b] of Object.entries(fl.bots)) { // 电脑：低过洞口中间就飞一下，偶尔会失误
           if (!b.alive) continue; b.id = id;
           const i = Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1), p = fl.pipes[i];
@@ -4417,7 +4419,12 @@
     if (d === -2 || d === -1) { const o = [0, 1, 2, 3].filter(k => safeStep(blNext(e.c, k))); d = o.length && Math.random() < 0.5 ? o[Math.floor(Math.random() * o.length)] : -1; }
     e.want = d;
   }
+  function blRole() { // 换房主：电脑交给新房主来算（从大家看到的那一格接下去）；我不再是房主就改成听别人的
+    const h = role === 'host', from = h ? bl.rem : bl.bots, to = h ? bl.bots : bl.rem;
+    for (const [id, e] of Object.entries(from)) if (isBot(id)) { delete from[id]; to[id] = { ...e, pc: e.c, dir: -1, want: -1, at: performance.now() }; }
+  }
   function blStep(G, tg) {
+    blRole();
     if (bl.me) blMove(bl.me);
     for (const b of Object.values(bl.bots)) { if (b.alive) blBot(G, b, tg); blMove(b); }
     for (const r of Object.values(bl.rem)) { r.pc = r.c; if (r.alive && r.dir >= 0 && blFree(blNext(r.c, r.dir)) && performance.now() - r.at < 1500) r.c = blNext(r.c, r.dir); }
@@ -6797,7 +6804,7 @@
     }
     if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
     // 房主：电脑球
-    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
+    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
   function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
@@ -6918,6 +6925,7 @@
     // 子弹
     for (const b of br.bul) { b.x += b.vx * dt; b.t += dt; if (b.by === me.id || (role === 'host' && br.bots[b.by])) for (const id of G.ids) { if (id === b.by || !(G.lives[id] > 0)) continue; const t = id === me.id ? m : br.bots[id] || br.pos[id]; if (t && Math.abs(t.x - b.x) < 20 && b.y > t.y - BR.PH && b.y < t.y) { b.t = 9; const att = br.bots[b.by] || m; if (br.bots[b.by]) { if (id === me.id) brKnock(m, Math.sign(b.vx), 6, 200); else if (br.bots[id]) brKnock(br.bots[id], Math.sign(b.vx), 6, 200); else bcast({ t: 'bh', to: id, f: Math.sign(b.vx), d: 6, k: 200, by: b.by }); } else brHitSend(id, Math.sign(b.vx), 6, 200); sfx.hit(); break; } } }
     br.bul = br.bul.filter(b => b.t < 1.4);
+    if (role === 'host') for (const id of G.ids) if (isBot(id) && !br.bots[id]) { const p = br.pos[id] || brSpawn(0); br.bots[id] = { ...brSpawn(0), x: p.x, y: p.y, face: p.face || 1, dmg: p.dmg || 0, gun: p.g || 0, think: 0, tgt: null }; } // 刚接手当房主：电脑换我来算（从大家看到的位置接下去）
     if (role === 'host' && run) brBots(G, dt, now, el);
     brDraw(G, el);
   }
@@ -8582,7 +8590,10 @@
     const K = gk + ':' + V.gid; if (co && co.key === K) return co;
     coStop(); co = { key: K, gk, at: {} }; moBind();
     const mine = co;
-    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { try { tick(s); } catch (e) { console.error(e); } } }, ms);
+    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { const k = s.stage + ':' + s.try; const sk = [code, K, k].join('|');
+      if (mine.sk !== k) { mine.rx = null; mine.sk = k; const o = role === 'host' && store.get('pg.coRx', null); if (o && o.k === sk && Math.abs(Date.now() - o.t) < 60000) mine.rx = { ...o.rx, at: performance.now() }; } /* co.rx 一定是这一关的（接手当房主会从它接下去）。房主重开网页：从自己手机记着的那一份接下去 */
+      if (role === 'host' && mine.rx && Date.now() - (mine.sv || 0) > 1000) { mine.sv = Date.now(); store.set('pg.coRx', { k: sk, t: mine.sv, rx: mine.rx }); }
+      try { tick(s); } catch (e) { console.error(e); } } }, ms);
     if (frame) { const loop = () => { if (co !== mine) return; mine.raf = requestAnimationFrame(loop); const s = coS(gk); if (s) { try { frame(s); } catch (e) { console.error(e); } } }; loop(); }
     return co;
   }
@@ -8800,7 +8811,7 @@
   const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); }; // 我看得到哪几种障碍
   function txHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
-    if (!co.t || co.t.key !== key) co.t = { key, d: -1.5, lane: 1, last: now, sent: 0, chk: 0, rows: txRows(g.seed, g.stage) };
+    if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; } // co.rx = 半路接手当房主：从大家看到的地方接下去，不是从头开
     const t = co.t, dt = Math.min(0.2, (now - t.last) / 1000); t.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     t.d += txV(g.stage) * dt;
@@ -8843,7 +8854,7 @@
     acts: coActs(txSetupFn),
     stop() { if (co && co.gk === 'taxi') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
+    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.t = null, co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
     render(V) {
       const g = V.g, K = `taxi:${V.gid}`, isD = g.driver === V.you, see = txSee(g, V.you); coInit('taxi', V, 50, txTick, txFrame);
       let body, bar;
@@ -8876,7 +8887,7 @@
   }
   function boHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
-    if (!co.b || co.b.key !== key) co.b = { key, x: 0, d: 0, v: 0, u: 0, inv: 0, L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
+    if (!co.b || co.b.key !== key) co.b = { key, x: (co.rx || {}).x || 0, d: (co.rx || {}).d || 0, v: 0, u: 0, inv: 0, /* co.rx = 半路接手当房主：从大家看到的地方接下去 */ L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
     const b = co.b, dt = Math.min(0.2, (now - b.last) / 1000); b.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     const cnt = s => Math.max(1, Object.values(g.side).filter(v => v === s || v === 'B').length);
@@ -8931,7 +8942,7 @@
     acts: coActs(boSetupFn),
     stop() { if (co && co.gk === 'boat') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
+    onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.b = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
     render(V) {
       const g = V.g, K = `boat:${V.gid}`, isL = g.look === V.you, side = g.side[V.you]; coInit('boat', V, 50, boTick, boFrame);
       let body, bar;
@@ -8969,7 +8980,7 @@
   function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
   function tiHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
-    if (!co.q || co.q.key !== key) { const s = tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: 0 }; }
+    if (!co.q || co.q.key !== key) { const s = co.rx || tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: s.k ? 1.1 : 0 }; } // co.rx = 半路接手当房主：球从大家看到的地方接下去
     const q = co.q, dt = Math.min(0.05, (now - q.last) / 1000); q.last = now;
     if (g.ph !== 'run' || Date.now() < g.st0) return;
     if (co.myV) q.in[me.id] = { ...co.myV, at: now };
@@ -9027,7 +9038,7 @@
     acts: coActs(tiSetupFn),
     stop() { if (co && co.gk === 'tilt') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
+    onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.q = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
     render(V) {
       const g = V.g, K = `tilt:${V.gid}`, a = g.axis[V.you]; coInit('tilt', V, 33, tiTick, tiFrame);
       let body, bar;

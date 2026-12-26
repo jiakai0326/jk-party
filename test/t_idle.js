@@ -29,6 +29,7 @@ async function pool(kind) {
     await X(c, () => { window.__tqFast = false; window.__tqAuto = false; const t = window.__party.x('tq'); if (t) { t.fast = false; t.auto = false; } });
     st = await c.st(); if (st.phase !== 'play' || st.g.ph !== 'play') { if (++games > 4) break; await X(c, () => window.__party.lobby.toLobby()); await sleep(600); await startGame(c, kind, { lv: 0 }); continue; } // 自动打的手气好，一直没停在要的画面就打完了：再开一场
     ok = !!(await until(calm, 2500, 60));
+    if (!ok) { await until(() => X(c, () => { const P = window.__party, g = P.state().g; return !g || g.ph !== 'play' || P.x('tqMine')(); }), 15000, 60); ok = !!(await until(calm, 2500, 60)); } // 现在是电脑在打（它慢慢打）：等它打完轮到我。以前 2.5 秒就不等了，又自动帮我打下去，常常整场打完都没停在要的画面
   }
   say(kind + ': reached "my turn, balls at rest, nothing pulsing"', ok, JSON.stringify({ n: st.g && st.g.n, ph: st.g && st.g.ph }));
   if (!ok) return;
