@@ -1,0 +1,41 @@
+ok   朋友今天: who did the challenge, who played; not me, nobody from other days 
+ok   the bar of the challenge card stays thin 
+ok   fits: hall 375 
+ok   我: 63 局 31 赢 49% 
+ok   我: best and most played 
+ok   我: hook rating and place 
+ok   我: challenge streak = 4 days up to yesterday 
+ok   nothing that needs the new tables 
+ok   排行 is there 
+ok   fits: me 375 
+ok   six page changes: still one read of each board 
+ok   open again: no new read, numbers right away 
+ok   friend card, offline 
+ok   fits: friend card 375 
+ok   card: button on screen 
+ok   tap a game: can open a room with it 
+ok   tap the rating: rating page 
+ok   tap the challenge: challenge page 
+ok   own game counted once, without a read 
+ok   after 5 minutes: 我 reads again, hall does not 
+ok   a name with < > is only text 
+ok   fits: me landscape 
+ok   fits: friend card landscape 
+ok   fits: hall landscape 
+ok   new person: what to play next, no zeros 
+ok     most played by friends first 
+ok   fits: new person 375 
+ok   friend card, online 
+ok   fits: online card 
+ok   online card: both buttons on screen at 375x667 
+ok   server broken: says so, no made-up card 
+ok     does not keep asking 
+ok     friend card says it too 
+ok     back by itself 
+ok   switch on: 7 days, compared, streak, mates 
+ok   fits: me with the switch on 
+ok     together with this friend 
+ok     one line per game: which, place, seconds, people 
+ok     one pp_life for several pages 
+ERRORS []
+ALL OK

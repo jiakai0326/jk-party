@@ -1,0 +1,73 @@
+ok   switch off: old home page, no login client, need() goes straight on 
+ok   not logged in: opens on the login page by itself 
+ok   back from it: the lobby is there, no name box, no login page 
+ok   ... he sees who is online, nobody sees him 
+ok   my page: one login row, no old name / password boxes 
+ok   wants a room: login page first 
+ok   no Google button, no forgot password while not set up 
+ok   fits the phone, buttons big enough 
+ok   joinRoom / createRoom cannot go around it 
+ok   back button: the lobby again 
+ok   bad email is told 
+ok   name is filled in already 
+ok   step 2 fits 
+ok   short password is told 
+ok   first login: into the hall 
+ok   same id as before, so old results stay 
+ok   login on the opening page: the lobby, logged in, not in a room 
+ok   opened again: straight in, no login page 
+ok   login server unreachable: still logged in 
+ok   ... and still after the quiet check 
+ok   slow network, logged in: straight into the hall 
+ok   ... still logged in after the quiet check, key kept 
+ok   slow network, half-way login: retry page instead of waiting 30 s 
+ok   ... page fits 
+ok   ... retry while still slow: comes back to the retry page 
+ok   ... the stored login is not thrown away 
+ok   ... "lobby first" goes to the lobby 
+ok   ... network back: normal login page 
+ok   email already used: switched to log in and told 
+ok   wrong password is told 
+ok   second phone: same id, same name 
+ok   board: both phones added up, one line 
+ok   nothing was moved: old rows are still there 
+ok   save(): new name everywhere 
+ok   taken name: asks for another 
+ok   then in 
+ok   html in a name stays text 
+ok   friend link: login page by itself, no name box 
+ok   friend link: the page says which room 
+ok   friend link: right into that room 
+ok   old account: wrong old password is refused 
+ok   old account linked: its id and key are back 
+ok   someone else cannot take the same old account 
+ok   skip: plays with his own id 
+ok   logout: login page, nothing kept 
+ok   ... also after reload 
+ok   login cancelled by the server while playing: stays, still the same player 
+ok   ... then has to log in 
+ok   Google button: right provider and way back 
+ok   back from Google: name filled in, address clean 
+ok   ... the plain client did not take the login from the link (stays anon), the login client did 
+ok   ... and into the room from the link 
+ok   Google cancelled: told, can try again 
+ok   ... trying again still goes to the same room 
+ok   open a game → Google → back: that room is open 
+ok   forgot password: code asked for 
+ok   from the mail: asks for a new password first 
+ok   new password works, and he lands in the hall he had asked for before 
+ok   login from my page comes back to my page 
+ok   rename: taken name is told 
+ok   rename: saved in the account 
+ok   new character goes to the account 
+ok   link old results from my page 
+ok   challenge: one login, back on the challenge page 
+ok   the name in the challenge is the account name 
+ok   lobby box changes by itself when the challenge starts 
+ok   ... and still opens the challenge page 
+ok   challenge link: asks to log in 
+ok   ... then that challenge 
+ok   320 wide: nothing cut off 
+ok   sideways: nothing cut off, people not stretched 
+ok   no page errors 
+ALL OK
