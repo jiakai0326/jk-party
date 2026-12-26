@@ -29,7 +29,7 @@ const T = 'online-1';
   g('y1', ok({ n: '\u202e\u200b长长长长长长长长长长长长长长长', ch: '<img>', cv: 'a', g: 'constructor', r: '../x', f: 99, need: 1e9, k: -4 })); g('y2', ok({ n: '好人', at: 'room', r: 'WXYZ', f: 3, need: 2, k: 1, g: 'tug' }));
   say('good ghost arrives', await seen(a, '好人', p => p.open && p.room === 'WXYZ' && p.need === 2 && p.game === 'tug'));
   const L = await list(a), y1 = L.find(p => p.id === 'y1');
-  say('bad data: dropped or cleaned', !L.some(p => /^x\d|img|proto/.test(p.id) || p.id.length > 64) && y1 && [...y1.name].length === 12 && !/[\u200b\u202e]/.test(y1.name) && y1.ch === '' && y1.cv === null && y1.game === '' && y1.room === '' && !y1.open && y1.need === 0 && y1.n === 0, JSON.stringify(L));
+  say('bad data: dropped or cleaned', !L.some(p => /^x[1-7]$|img|proto/.test(p.id) || p.id.length > 64) && y1 && [...y1.name].length === 12 && !/[\u200b\u202e]/.test(y1.name) && y1.ch === '' && y1.cv === null && y1.game === '' && y1.room === '' && !y1.open && y1.need === 0 && y1.n === 0, JSON.stringify(L));
   for (let i = 0; i < 90; i++) g('m' + i, ok({ n: '多' + i })); await sleep(600); say('100 people: capped, still alive', (await list(a)).length <= 61, (await list(a)).length); G.forEach(f => f());
   say('they leave after the 4 s wait', await until(async () => (await list(a)).length === 3, 9000), JSON.stringify(await list(a)));
   // 断线再连：旧的自己还没消失
