@@ -271,12 +271,15 @@
   }
 
   // ── 每次打开 app（MAIN 叫）。go = 原本要做的事 ──
+  function auClean() { // 取消 Google / 登入失败回来：错误写在网址的 ? 和 # 两边。要在登入工具开之前拿掉：留着的话每次重开它都当成登入失败，把人登出；而且 ? 不是空的，就不会带他去原本的房间 / 挑战
+    if (!/[?&#]error(_code|_description)?=/.test(location.search + auHash())) return; const s = new URLSearchParams(location.search); for (const k of ['error', 'error_code', 'error_description', 'sb']) s.delete(k); const t = s.toString(); history.replaceState(null, '', location.pathname + (t ? '?' + t : ''));
+  }
   function auBoot(go) {
-    if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; if (had && auMe().email) store.set('pg.auLast', auMe().email); // back：去了 Google / 信箱、页重开过，要接着做原本的事
-    if (!auBack()) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
+    if (!auOn()) return go(); const had = auWear(), was = store.get('pg.auGo', null); au.back = !!was && Date.now() - was.at < 18e5; const hs = auHash(), bk = auBack() || /[?&]error(_code|_description)?=/.test(location.search); auClean(); if (had && auMe().email) store.set('pg.auLast', auMe().email); // back：去了 Google / 信箱、页重开过，要接着做原本的事
+    if (!bk) { if (had) { auClient(); setTimeout(auFresh, 1500); return go(); } // 登入着：马上进去，后面慢慢对资料
       if (/[?&]chal=/.test(location.search)) return go(); // 挑战的链接：chal.js 自己会叫登入，还会写是谁叫你的
       if (auGuest()) return go(); const r = auRoom(); au.next = () => { if (r) joinRoom(r); else go(); }; au.go = r ? { room: r } : null; return auAsk(au.back && was.g ? 'Google 还没登入好，再按一次，或者用 email' : ''); } // 没登入：一打开就叫你登入，不用自己去「我」那边找（Jia Kai 2026-12-25）。按返回可以先看大厅，下次打开再叫
-    const q = new URLSearchParams(auHash().slice(1)); au.back = true; // 从 Google / 信里的链接回来
+    const q = new URLSearchParams(hs.slice(1)); au.back = true; // 从 Google / 信里的链接回来
     au.next = () => { const r = auRoom(); if (r) joinRoom(r); else go(); }; auClient(); const run = () => { auWait('登入中'); const at = au.seq;
     auSess(1).then(s => { if (at !== au.seq) return; if (/^#.*(error|access_token)/.test(auHash())) history.replaceState(null, '', location.pathname + location.search);
       if (s === AU_SLOW) { if (had) { au.next = null; ui.page = null; return go(); } return auSlow(run); } // 太慢：登入着的先进大厅；还没登入的给他重试
