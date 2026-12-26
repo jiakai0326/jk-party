@@ -281,9 +281,10 @@
   const ROOM_FULL = '房间满了（最多 ' + MAX + ' 人）', seatIn = (st, rw, p) => isBot(p.id) || p.id === st.hostId || rw.some(x => x.pid === p.id); // 真的还占着位的人：电脑、房主、报名还在的（按离开的人没有报名了）
   const seatN = (st, rw) => st.players.filter(p => seatIn(st, rw, p)).length;
   let noSeat = 0; // 两个人同一秒抢最后一个位：没抢到的那个要讲清楚，不可以留在里面看得到、玩不到
+  const hallFull = () => online.has(S.hostId) && S.players.filter(p => isOn(p.id)).length >= MAX; // 大厅：断线的人一分钟会被收走、位子会空出来，所以只算真的在的；房主不在就不可以赶人，不然没有人进得来
   setInterval(async () => {
-    if (!S || !code || code === HALL || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || seatN(S, rows) < MAX) { noSeat = 0; return; }
-    if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(ROOM_FULL); }
+    if (!S || !code || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || !(code === HALL ? hallFull() : seatN(S, rows) >= MAX)) { noSeat = 0; return; }
+    if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(c === HALL ? '大厅满了（最多 ' + MAX + ' 人）。等一下再进，或者自己开一间' : ROOM_FULL); }
   }, 2000);
   async function loadRows() {
     const c = code;
