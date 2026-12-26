@@ -3,7 +3,7 @@ const { boot, say, sleep } = require('./lib_sport'), YG = '请确保你填的是
 (async () => {
   const H = await boot(), { open, db, ck } = H;
   // ① 开关关着
-  const Z = await open('路人', { on: { chal: true } }); say('switch off: the tab is still called 挑战', (await Z.ev(() => document.querySelector('[data-nav=chal]').textContent.trim())) === '挑战'); await Z.click('[data-nav=chal]', 500); await Z.join('z@t.test'); await Z.wait('#chNew');
+  const Z = await open('路人', { on: { chal: true, more: false, sport: false } }); say('switch off: the tab is still called 挑战', (await Z.ev(() => document.querySelector('[data-nav=chal]').textContent.trim())) === '挑战'); await Z.click('[data-nav=chal]', 500); await Z.join('z@t.test'); await Z.wait('#chNew');
   say('switch off: straight to the challenges, nothing about records', (await Z.ev(() => document.querySelector('.ch-top h1').textContent)) === '挑战' && !/记录|记运动|自己填/.test(await Z.txt()) && !(await Z.has('[data-sps]'))); await Z.page.close();
   // 开关先开了、SQL 忘了跑：讲得清楚，挑战那边照样能用
   db.sport = false; const Y = await open('太早'); await Y.click('[data-nav=chal]', 500); await Y.join('y@t.test'); say('SQL not run yet: says so, no broken page', await Y.until(/服务器出错/)); await Y.click('[data-sps=ch]', 500); say('and the challenge side still works', await Y.has('#chNew')); await Y.page.close(); db.sport = true;
