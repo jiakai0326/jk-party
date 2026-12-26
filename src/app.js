@@ -23,10 +23,10 @@
 
   // 房间的线断了，隔多久再接（线和频道各有一个钟，都用这个）。原本 1、2、5、10 秒：频道第一次看的时候线还没开好，要 3 秒才回到房间；网络晚一点点才好，要 8 秒。
   // 线还没通 = 头 4 秒看密一点（0.4 秒），之后 1 秒一次（线本来就一直是 1 秒拨一次；频道那个只是看一眼，不用网络）。线通了 = 这一次就会加入，后面要等 11 秒（加入最多等 10 秒）：太快再加入一次，supabase-js 会把自己当成重复的，整个退出房间。第一次（n = 1）= 线好好的，只有服务器把房间关掉：1 秒就接，跟原本一样
-  let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
+  let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; }; const RT_BEAT = 10000; // 线「假活着」（没报错可是收不到）只有心跳看得出来：没有回应，下一次心跳就重开。默认 30 秒一次 = 30 到 60 秒才知道，10 秒一次 = 10 到 20 秒
   // supabase-js 2.49.4 的错：正在加入房间、还没有回，线又断了，旧的计时器留着，之后怎样加入都当作没有回，这台手机一直收不到服务器的讯息，要重开网页才好。线一断就把它清掉
   const rtFix = c => { const j = c && c.joinPush; if (j && j.timeoutTimer) { clearTimeout(j.timeoutTimer); j.timeoutTimer = undefined; } };
-  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT, heartbeatIntervalMs: RT_BEAT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) /* 这个 client 永远是没登入的身份。不关 detectSessionInUrl：从 Google / 信里的链接回来那次它会先吃掉网址里的登入（auth-js 2.69.1 默认 true，还会清掉 # 后面）*/ : null;
   // ✈️ 离线模式（src/offline.js 决定）：服务器在这台手机里，只能一台手机对电脑玩
   const OFF = window.__jkOff || '';
   const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
