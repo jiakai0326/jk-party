@@ -1,0 +1,19 @@
+FAIL ① 手机横着，登入页的返回按得到 
+FAIL ② 改名字：键盘开着看得到「存」，按得到 #rnOk
+FAIL ③ 开好挑战：375x667「发 WhatsApp 叫朋友」不用滑就看到 .ch-wa
+FAIL ③「复制链接」也是 #chShare
+FAIL ③ 390x844 也是 .ch-wa
+ok   ③ 只有一颗，没有重复 
+FAIL ④ 跑步的条件没有叫人用 camera 
+FAIL ④ 跑步那天的按钮也没有 没有 camera，自己填
+FAIL ⑤ 横着跑步：红字没有被「跑完」盖住 
+FAIL ⑥ 挑战里 12 个字的名字和「你」整个看得到 ["一二三四五六七八九十甲乙你","最后一个很长的名字啊啊","WWWWWWWWWWWW"]
+FAIL ⑦ 谁给谁：名字没有被切（375） ["Muhammad Ali","Alexandria陈小","最后一个很长的名字啊啊","你","WWWWWWWWWWWW","小鱼Fish","最后一个很长的名字啊啊","Bob","最后一个很长的名字啊啊","小鱼Fish"]
+ok   ⑦ 没有叠在一起（375） 
+FAIL ⑦ 谁给谁：名字没有被切（390） ["Muhammad Ali","Alexandria陈小","最后一个很长的名字啊啊","你","WWWWWWWWWWWW","小鱼Fish","最后一个很长的名字啊啊","Bob","最后一个很长的名字啊啊","小鱼Fish"]
+ok   ⑦ 没有叠在一起（390） 
+FAIL ⑧ 大厅的房间：长名字没有跑到「进去」下面（375） ["WWWWWWWWWWWW 开的，在玩了"]
+FAIL ⑧ 大厅的房间：长名字没有跑到「进去」下面（667） ["WWWWWWWWWWWW 开的，在玩了"]
+FAIL ⑨ 横着的大厅：游戏名字整个看得到 ["漂移小车","躲猫猫"]
+ok   没有程式错误 
+FAILED 14
