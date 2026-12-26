@@ -79,7 +79,7 @@
     if (OFF) return []; const L = shGet(() => shOnl().list(), []), by = new Map(); for (const u of L) if (u && u.id && u.id !== me.id && !by.has(u.id)) by.set(u.id, u);
     shOrder = shOrder.filter(i => by.has(i)); for (const i of by.keys()) if (!shOrder.includes(i)) shOrder.push(i); return shOrder.map(i => by.get(i));
   }
-  const shDo = u => (u.at === 'game' ? '玩' + ((GAMES[u.game] || {}).name || '游戏') : u.at === 'chal' ? '在做挑战' : u.at === 'room' || u.room ? '在房间' : '');
+  const shDo = u => (u.at === 'game' ? '玩' + ((GAMES[u.game] || {}).name || '游戏') : u.at === 'chal' ? (CH_ON.sport ? '在运动' : '在做挑战') : u.at === 'room' || u.room ? '在房间' : '');
   // 站的位置：[左右 %, 离广场底几像素, 身高]。人少站中间，人多两边错开；最多 6 个人 + 我，其他缩成「还有 N 人」
   const SH_AT = { a: [7.5, 66, 82], b: [20, 136, 74], c: [34, 62, 84], d: [66, 62, 84], e: [80, 136, 74], f: [92.5, 66, 82], c1: [30, 66, 94], d1: [70, 66, 94] }, SH_SET = ['', 'd1', 'c1 d1', 'c d e', 'c d e b', 'c d e b f', 'c d e b f a'];
   function shRooms(L) { // 开着的房间：只从真的在线的人算出来
@@ -128,7 +128,7 @@
   }
   function shPerson(id) { // 点一个人：在线的（大厅、名单）或不在线的（排行、朋友今天）。成绩那一块在 data.js
     const on = shPeople().find(x => String(x.id) === id), q = on ? null : dpList().find(p => p.id === id), u = on || (q && { id, name: q.name }); if (!u) return;
-    const can = !!u.room, g = GAMES[u.game], who = on || dpFaceU(id, u.name), d = !on ? `现在不在线${dpAgo(q.last) ? `，${dpAgo(q.last)}玩过` : ''}` : u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? '在做挑战' : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
+    const can = !!u.room, g = GAMES[u.game], who = on || dpFaceU(id, u.name), d = !on ? `现在不在线${dpAgo(q.last) ? `，${dpAgo(q.last)}玩过` : ''}` : u.at === 'game' ? `在玩${g ? g.name : '游戏'}` : u.at === 'chal' ? (CH_ON.sport ? '在运动' : '在做挑战') : can ? '在房间等人' : u.at === 'room' ? '在私人房间' : '在大厅';
     shSheet(`<div class="sh-gd"><div class="dp-hd">${who ? '<canvas id="shPcv"></canvas>' : shLet(u.name)}<div><h3>${esc(u.name || '朋友')}</h3><p class="gl-mu">${d}</p></div></div><div id="dpPc" data-id="${esc(id)}"></div></div><div class="sh-ft">${!on ? '<button class="gl-btn" id="pcInv">发链接叫他来</button>' : `<div class="sh-two"><button class="gl-btn" id="pcCall" ${u.nc ? 'disabled' : ''}>${u.nc ? '他不要被叫' : '叫他来'}</button><button class="gl-btn soft" id="${can ? 'pcGo"' : 'pcNo" disabled'}>进他的房间</button></div><p class="gl-mu cen" id="pcNote">${u.nc ? '他关了「可以被叫」，把房间的链接发给他就可以' : `${!can && (u.at === 'room' || u.at === 'game') ? '他在私人房间，要房间码才进得去。' : ''}${code && code !== HALL ? '' : '会先开一个房间。'}他的 app 要开着才收得到，没开着就发链接给他`}</p>`}</div>`, 'gd dp-pf');
     if (who) try { shPaint({ cv: $('#shPcv'), who: shWho(who) }, 'wave', 0.3); } catch {}
     dpCard(id); const iv = $('#pcInv'); if (iv) return void (iv.onclick = () => { sfx.tap(); shInvite(); });
@@ -202,7 +202,7 @@
   function shellDraw() {
     const room = OFF ? '' : (new URLSearchParams(location.search).get('room') || '').toUpperCase(), nav = (k, t) => `<button data-nav="${k}" class="${shT === k ? 'on' : ''}" ${shT === k ? 'aria-current="page"' : ''}>${shSvg(k)}<span>${t}</span></button>`;
     shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
-    app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', '挑战')}${nav('me', '我')}</nav>`}</div>`;
+    app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', CH_ON.sport ? '运动' : '挑战')}${nav('me', '我')}</nav>`}</div>`;
     shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell(); // olSync：online.js「回到首页」，会清掉上次讲的
   }
   const shLn = () => { const e = $('#chLn'), d = e && chxOf(me.ch); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; // 人物的名字和一句介绍

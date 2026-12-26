@@ -71,6 +71,7 @@ t_lock:host 50
 t_away 120
 t_net 100
 t_lobby 80
+t_safe 60
 t_pool 120
 t_poolcup 120
 t_chain 90
@@ -81,6 +82,10 @@ t_mic_raw 80
 t_auth 120
 t_shell 120
 t_chal_ui 120
+t_sport 60
+t_sport_ui 60
+t_sport_race 15
+t_sport_sql 10
 t_online 90
 t_online_real 90 opt
 t_ui_keys 60 opt

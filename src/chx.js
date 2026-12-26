@@ -1211,18 +1211,20 @@
   // ═══ chx 只在页面 ═══ （上面到这里为止的程式，Worker 也会用到；下面只有页面用）
   // ───────── 在旁边慢慢做（Web Worker）─────────
   // 画小图、省三角形都很花时间。放到另一条线去做，游戏那一条就不会停一下。Worker 的程式 = 这一页里 chx.js 自己的文字（不用多载一份）。开不了 Worker 的手机：回到原来的线，一格做一点点
-  let chxWk = null, chxWkBad = 0, chxWkN = 0, chxWkT = 0; const chxWkQ = new Map();
+  let chxWk = null, chxWkBad = 0, chxWkN = 0, chxWkT = 0, chxWkSee = 0, chxWkDog = 0; const chxWkQ = new Map();
   const chxWkIn = `;self.onmessage = e => { const m = e.data; let r = null, t = []; try { const z = chxWkRun(m); if (z.then) { z.then(q => self.postMessage([m.i, q[0]]), () => self.postMessage([m.i, null])); return; } [r, t] = z; if (m.k === 'mesh') for (const k in chxDat) if (chxDat[k] === r) delete chxDat[k]; } catch (x) { r = null; t = []; } self.postMessage([m.i, r], t); };`;
   const chxWkGet = () => {
     if (chxWk || chxWkBad) return chxWk; try {
       if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' || !OffscreenCanvas.prototype.transferToImageBitmap || window.__chxNoWorker) throw 0;
       let s = '', a = -1; const m0 = '// ═══ chx' + '.js', m1 = '// ═══ chx 只在' + '页面 ═══'; for (const x of document.scripts) if ((a = x.textContent.indexOf(m0)) >= 0) { s = x.textContent; break; } const b = s.indexOf(m1); if (a < 0 || b < a) throw 0;
       const u = URL.createObjectURL(new Blob(['const window = self, document = { createElement: () => new OffscreenCanvas(1, 1), scripts: [] };\n' + s.slice(a, b) + chxWkIn], { type: 'text/javascript' })), w = new Worker(u); setTimeout(() => URL.revokeObjectURL(u), 9000);
-      w.onmessage = e => { const f = chxWkQ.get(e.data[0]); chxWkQ.delete(e.data[0]); if (f) f(e.data[1]); }; w.onerror = e => { e.preventDefault && e.preventDefault(); chxWkBad = 1; chxWk = null; try { w.terminate(); } catch (x) { /* 已经停了 */ } const q = [...chxWkQ.values()]; chxWkQ.clear(); q.forEach(f => f(undefined)); };
+      w.onmessage = e => { chxWkSee++; const f = chxWkQ.get(e.data[0]); chxWkQ.delete(e.data[0]); if (f) f(e.data[1]); }; w.onerror = e => { e.preventDefault && e.preventDefault(); chxWkBad = 1; chxWk = null; try { w.terminate(); } catch (x) { /* 已经停了 */ } const q = [...chxWkQ.values()]; chxWkQ.clear(); q.forEach(f => f(undefined)); };
       chxWk = w;
     } catch (x) { chxWkBad = 1; } return chxWk;
   };
-  const chxWkAsk = (m, f) => { const w = chxWkGet(); if (!w) return false; m.i = ++chxWkN; chxWkQ.set(m.i, f); w.postMessage(m); clearTimeout(chxWkT); chxWkT = setTimeout(chxWkEnd, 45000); return true; }, chxWkEnd = () => { if (chxWkQ.size) { chxWkT = setTimeout(chxWkEnd, 20000); return; } if (chxWk) { chxWk.terminate(); chxWk = null; } }; // 45 秒没事做就关掉，还记忆体
+  // 手机有时不出声就把 Worker 杀掉（没有 onerror）：画面开着、连续 10 秒一个回话都没有 = 当它死了，等着的全部改成当场画，不然人物会一直空白
+  const chxWkWatch = () => { if (chxWkDog) return; let n = 0, s = chxWkSee; const t = () => { chxWkDog = 0; if (!chxWk || !chxWkQ.size) return; if (chxWkSee !== s || document.hidden) { s = chxWkSee; n = 0; } else if (++n >= 5) { chxWk.onerror({}); return; } chxWkDog = setTimeout(t, 2000); }; chxWkDog = setTimeout(t, 2000); };
+  const chxWkAsk = (m, f) => { const w = chxWkGet(); if (!w) return false; m.i = ++chxWkN; chxWkQ.set(m.i, f); w.postMessage(m); chxWkWatch(); clearTimeout(chxWkT); chxWkT = setTimeout(chxWkEnd, 45000); return true; }, chxWkEnd = () => { if (chxWkQ.size) { chxWkT = setTimeout(chxWkEnd, 20000); return; } if (chxWk) { chxWk.terminate(); chxWk = null; } }; // 45 秒没事做就关掉，还记忆体
   // 模型先在旁边做好。大厅里看得到的人会自动做；游戏也可以自己叫 chxPrep([id...])
   const chxPrepped = {};
   function chxPrep(whos, team, lv) { if (!chxWkGet()) return false; for (const w of [].concat(whos)) { const d = w && w.id ? w : chxOf(w); if (chxKey[d.id] !== (d.base || d)) return false; for (const l of lv || [1, 2, 3, 0]) for (const s of team ? [0, 1] : [0]) { const k = d.id + 'm' + l + (s ? 's' : ''); if (chxDat[k] || chxPrepped[k]) continue; chxPrepped[k] = 1; chxWkAsk({ k: 'mesh', d: d.id, l, s }, M => { delete chxPrepped[k]; if (!chxDat[k]) { if (M) chxDat[k] = M; else chxJob(() => { if (chxDat[k]) return false; s ? chxScarfM(d, l) : chxMesh(d, l, 0); }); } }); } } return true; }

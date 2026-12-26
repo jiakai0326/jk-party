@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.75.0 — 2026-12-26 12:00
+- 随时记运动：不用参加挑战，没有 camera 也可以自己填
+- Previous README: `docs/archive/README_2026-12-26_1200.md`
+
+## v0.74.0 — 2026-12-26 11:51
+- 更安全：坏掉的房间资料不会弄坏大家的画面
+- Previous README: `docs/archive/README_2026-12-26_1151.md`
+
 ## v0.73.0 — 2026-12-26 10:49
 - 第一次打开快很多：不到一秒就看到登入页
 - Previous README: `docs/archive/README_2026-12-26_1049.md`
