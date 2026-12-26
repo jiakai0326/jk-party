@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.69.0 — 2026-12-26 09:09
+- 第一次来的朋友更顺：打开马上有画面，登入不会卡住
+- Previous README: `docs/archive/README_2026-12-26_0909.md`
+
+## v0.68.0 — 2026-12-25 19:16
+- 每个人有自己的数据页，大厅看到朋友今天做了什么
+- Previous README: `docs/archive/README_2026-12-25_1916.md`
+
 ## v0.67.0 — 2026-12-25 18:42
 - 超级管理：游戏打勾和打 0 到 10 分；登入页更顺
 - Previous README: `docs/archive/README_2026-12-25_1842.md`
