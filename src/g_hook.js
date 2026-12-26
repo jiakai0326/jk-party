@@ -465,7 +465,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     gsn.stop(b.sv); if (id === me.id) { gsn.play('dead'); gouBuzz(300); gou.aim = null; gou.shk = 0.4; } else if (by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, ox, oy);
     b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
     gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1, ...(by ? { by } : null) });
-    save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
+    saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
   }
   function gouFinal(g, v, by, h, x, y, kp) { // 这一下决定了整场 → 记下来，大家的手机都演「最后一击」（g_hook_ko.js）。只是演，不影响谁赢
     if (g.ph !== 'over') return; const good = id => id && id !== v && (g.team ? g.winT >= 0 && g.team[id] === g.winT : g.win === id); let k = good(by) ? by : null, hk = k ? h : false;
@@ -615,7 +615,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
           gou.egT -= dt; if (gou.egT <= 0) { gou.egT = GOU.EG_EVERY; gouSpawnItem(G, 1); }
         }
       }
-      if (el >= GOU.R_TIME && gou.ended !== G.round) { gou.ended = G.round; const hp = {}; G.ids.forEach(id => { const p = gouOf(id); if (p) hp[id] = p.hp; }); const rd = G.round; save(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; gouRoundEnd(st, 1, hp); }); }
+      if (el >= GOU.R_TIME && gou.ended !== G.round) { gou.ended = G.round; const hp = {}; G.ids.forEach(id => { const p = gouOf(id); if (p) hp[id] = p.hp; }); const rd = G.round; saveSure(st => { if (!st.g || st.g.ph !== 'play' || st.g.round !== rd) return false; gouRoundEnd(st, 1, hp); }); }
     }
     gouDraw(G, el, dt);
     if (now - gou.hud > 60) { gou.hud = now; gsn.tick(G, el); const hw = gou.hw || (gou.hw = {}), set = (sel, v) => { const e = $(sel), k = v.toFixed(3), o = hw[sel]; if (e && (!o || o.e !== e || o.k !== k)) { hw[sel] = { e, k }; e.style.setProperty('--cd', k); } }; // 有变才写，不然每次都要重排按钮

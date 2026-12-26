@@ -2295,7 +2295,7 @@
         if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
-          save(st => {
+          saveSure(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); } else award(st, shRank(gg)); }
@@ -2608,7 +2608,7 @@
           sn.ended = true;
           const tot = N * N, pct = snPct(G2);
           const out = Object.fromEntries(G2.ids.map(id => [id, G2.mode === 'land' ? { v: pct(id), k: sn.kills[id] || 0, t: sn.out[id] == null ? 1e9 : Math.round(sn.out[id]) } : { v: Math.max(sn.best[id] || 0, (sn.mine[id] || {}).best || 0), k: sn.kills[id] || 0 }]));
-          save(st => {
+          saveSure(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) {
@@ -3330,7 +3330,7 @@
     if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
       tg.ended = true;
       const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
-      save(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
+      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
     }
   }
   GAMES.tug = {
@@ -3634,7 +3634,7 @@
     set('#dgPpl', g.ids.filter(id => id !== dr).map(id => `<span class="${g.got[id] ? 'ok' : ''}">${avatar(id, 'sm')}<i>${g.got[id] ? '✓' : ''}</i></span>`).join(''), true);
     set('#dgFeed', dg.feed.slice(-5).map(f => `<p class="${f.cls}">${esc(f.tx)}</p>`).join(''), true);
     const box = $('#dgBox'); if (box) box.classList.toggle('got', !!g.got[me.id]);
-    if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) save(st => dgEnd(st));
+    if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) { const n = g.rno; saveSure(st => (st.g.rno !== n ? false : dgEnd(st))); }
     if (role === 'host') { // 电脑有时会猜到
       if (!dg.bot) dg.bot = Object.fromEntries(g.ids.filter(isBot).map(id => [id, Math.random() < 0.7 ? 14 + Math.random() * 45 : 1e9]));
       for (const [id, t] of Object.entries(dg.bot)) if (el > t && !g.got[id]) { dg.bot[id] = 1e9; save(st => dgGot(st, id)); }
@@ -5485,8 +5485,8 @@
     }
     // 房主：电脑
     if (role === 'host' && play) imBots(G, dt, now);
-    if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) save(st => { if (st.g.ph !== 'meet') return false; imTally(st); });
-    if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) save(st => { const g = st.g; if (g.ph !== 'eject') return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
+    if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) saveSure(st => { if (st.g.ph !== 'meet' || st.g.meet.at !== G.meet.at) return false; imTally(st); });
+    if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) saveSure(st => { const g = st.g; if (g.ph !== 'eject' || g.ejAt !== G.ejAt) return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
     // 按钮状态
     if (inG && play) imButtons(G, alive, isImp, now);
     imDraw(G, alive, ghost, isImp, now);
@@ -7515,7 +7515,7 @@
     ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now()); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
-  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); f(); };
+  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
   const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 
   // ───────── 🎈 吹气球 ─────────
@@ -8630,7 +8630,7 @@
       const r = t.chk++, k = t.rows[r][t.lane];
       if (k >= 0) save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
     }
-    if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
+    if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
     if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane }); co.rx = { d: t.d, l: t.lane, at: now }; }
   }
   function txTick(g) { if (role === 'host') txHostTick(g); }
@@ -8713,8 +8713,8 @@
     b.d += b.v * dt; b.x += b.u * dt; b.inv = Math.max(0, b.inv - dt);
     if (Math.abs(b.x) > 0.9) { b.x = clamp(b.x, -0.9, 0.9); b.u = 0; b.v *= Math.exp(-2.5 * dt); }
     if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
-    if (b.d >= g.len && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coClear(st, q, 'boat'); }); }
-    else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); }); }
+    if (b.d >= g.len && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coClear(st, q, 'boat'); }); }
+    else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
     if (now - b.sent > 200) { b.sent = now; const p = { t: 'bp', d: +b.d.toFixed(2), x: +b.x.toFixed(3), v: +b.v.toFixed(2), u: +b.u.toFixed(2), i: b.inv > 0 ? 1 : 0 }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function boStroke(s) { // 我划了一下
@@ -8806,9 +8806,9 @@
       const y2 = q.y + q.vy * dt; if (wall(q.x, y2)) q.vy *= -0.35; else q.y = y2;
       const cx = Math.floor(q.x), cy = Math.floor(q.y), c = m[cy][cx], dc = Math.hypot(q.x - cx - 0.5, q.y - cy - 0.5);
       if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; save(st => { const s = st.g; if (s.ph !== 'run') return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
-      else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coClear(st, s, 'tilt'); }); }
+      else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coClear(st, s, 'tilt'); }); }
     }
-    if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coOver(st, s, 'time'); }); }
+    if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
     if (now - q.sent > 110) { q.sent = now; const p = { t: 'tb', x: +q.x.toFixed(3), y: +q.y.toFixed(3), vx: +q.vx.toFixed(2), vy: +q.vy.toFixed(2), k: q.dead > 0 ? 1 : 0, ax: +ax.toFixed(2), ay: +ay.toFixed(2) }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function tiTick(g) {
