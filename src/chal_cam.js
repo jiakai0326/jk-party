@@ -21,7 +21,7 @@
   };
   function chCam(o) { // o: k 哪一种（push / squat / plank）、goal 今天要几下、base 已经几下、begin() 回错误字、keep(几下, 几秒)、end(几下, 几秒, 字)
     const root = document.createElement('div'); root.className = 'ch-full'; document.body.appendChild(root);
-    const Q = s => root.querySelector(s), K = o.k || 'push', PL = K === 'plank', P = CHC[K](), HW = CH_HOWS[K], TP = { ...CH_TIP, ...CH_TIPS[K] }; let vid = null, stream = null, face = 'user', alive = true, raf = 0, vis = null, busy = false, t0 = 0, lastS = 0, tip = '', tipT = 0, wake = null, gc = null, ms = 0, ended = false, seenT = 0, vT = -1, vAt = 0, opening = false, secN = 0, wasSt = '';
+    const Q = s => root.querySelector(s), K = o.k || 'push', PL = K === 'plank', P = CHC[K](), HW = CH_HOWS[K], TP = { ...CH_TIP, ...CH_TIPS[K] }; let vid = null, stream = null, face = 'user', alive = true, raf = 0, vis = null, busy = false, t0 = 0, lastS = 0, tip = '', tipT = 0, wake = null, gc = null, ms = 0, ended = false, seenT = 0, vT = -1, vAt = 0, opening = false, secN = 0, wasSt = '', nul = 0, eyeN = 0;
     const camOff = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (vid) vid.srcObject = null; };
     const back = async () => { if (document.hidden || !alive || !vid || opening || !root.classList.contains('ch-cam')) return; vAt = performance.now(); P.lose(); const t = stream && stream.getVideoTracks()[0]; if (!t || t.readyState === 'ended') { if (!(await open(face)) || !alive) return; vid.srcObject = stream; } vid.play().catch(() => {}); }; // 切去别的 app / 锁屏回来：iPhone 会停掉镜头或把画面定住。再播一次，断了就重开
     document.addEventListener('visibilitychange', back);
@@ -49,15 +49,18 @@
         <div class="ch-bt"><div class="ln"><span>今天</span><b id="chTot"></b></div><div class="ch-bar"><i></i></div><button class="gl-btn ye ch-w" id="chEnd">做完，存起来</button><p class="pv">影片不会离开手机，也不会录</p></div>`;
       vid = Q('video'); vid.srcObject = stream; vid.play().catch(() => {}); wake = chWake(); num(); say('load');
       Q('#chX').onclick = Q('#chEnd').onclick = finish; Q('#chFl').onclick = async () => { sfx.tap(); P.lose(); if (await open(face === 'user' ? 'environment' : 'user')) { vid.srcObject = stream; vid.play().catch(() => {}); root.classList.toggle('front', face === 'user'); } };
-      if (window.__chPose) vis = { detect: null }; else zpLoadVis().then(v => { vis = v; }, () => { if (alive) { say('认人工具载不到，看一下网络再开一次', 1e9); sfx.err(); } });
+      if (window.__chPose) vis = { detect: null }; else eye();
       loop();
     }
+    const eye = () => zpLoadVis().then(v => { vis = v; }, () => { if (alive) { say('认人工具载不到，看一下网络再开一次', 1e9); sfx.err(); } });
+    // 认人工具自己停了（手机记忆体不够、切出去太久）：连三次没有回答就重新载，已经数的不动。重载两次还是不行就讲出来，不可以一直写「可以了」却不数
+    const dead = () => { if (++nul < 3 || !alive) return; nul = 0; P.lose(); zpVisDrop(vis); vis = null; tipT = 0; Q('.ch-cnt').classList.add('idle'); if (++eyeN > 2) { say('认人工具停了，先存起来再开一次', 1e9); sfx.err(); } else eye(); };
     function grab() { if (!vid || vid.readyState < 2 || !vid.videoWidth) return null; const s = Math.min(1, 288 / Math.max(vid.videoWidth, vid.videoHeight)), w = Math.max(8, Math.round(vid.videoWidth * s)), h = Math.max(8, Math.round(vid.videoHeight * s)); gc = gc || document.createElement('canvas'); if (gc.width !== w || gc.height !== h) { gc.width = w; gc.height = h; } const x = gc.getContext('2d', { willReadFrequently: true }); try { x.drawImage(vid, 0, 0, w, h); return x.getImageData(0, 0, w, h); } catch { return null; } }
     function loop() {
       if (!alive) return; raf = requestAnimationFrame(loop); if (!vis) { tip = ''; say('load'); return; } if (busy || document.hidden) return; const now = performance.now(); if (now - seenT < P.wait) return; // 不用每一格都认，手机才不会热
       if (window.__chPose) { const f = window.__chPose(performance.now()); seenT = now; if (f) step(f.ps, f.w, f.h); return; } // 测试：直接给姿势点
       const ct = vid.currentTime, tk = stream && stream.getVideoTracks()[0], gone = !tk || tk.readyState === 'ended'; if (gone || ct === vT) { if (now - vAt > 3000 && !opening) { vAt = now + 3000; say('cam', 2500); P.lose(); if (gone || !tk.muted) redo(); } return; } vT = ct; vAt = now; // 画面没有换就不用再认；三秒都没换 = 来电 / 别的 app 把镜头拿走了，自己重开
-      const im = grab(); if (!im) return; seenT = now; busy = true; const a = performance.now(); vis.detect(im).then(ps => { busy = false; ms = ms * 0.9 + (performance.now() - a) * 0.1; if (alive && ps) step(ps, im.width, im.height); }, () => { busy = false; });
+      const im = grab(); if (!im) return; seenT = now; busy = true; const a = performance.now(); vis.detect(im).then(ps => { busy = false; ms = ms * 0.9 + (performance.now() - a) * 0.1; if (!alive) return; if (ps) { nul = 0; step(ps, im.width, im.height); } else dead(); }, () => { busy = false; dead(); });
     }
     const redo = async () => { if (await open(face) && alive) { vid.srcObject = stream; vid.play().catch(() => {}); } };
     function step(ps, w, h) {
