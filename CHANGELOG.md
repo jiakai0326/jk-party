@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.82.0 — 2026-12-26 18:12
+- 开麦：手机自己记一行，几个人经服务器、听不到多久，没有名字
+- Previous README: `docs/archive/README_2026-12-26_1812.md`
+
 ## v0.81.0 — 2026-12-26 17:52
 - 开麦：房间的线断一下，声音不再跟着断；杂音不再让画面一直重画
 - Previous README: `docs/archive/README_2026-12-26_1752.md`
