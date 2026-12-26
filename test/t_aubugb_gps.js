@@ -1,0 +1,29 @@
+// 🏃 运动页用 GPS 跑步，从头到存好（假的 GPS）：没讯号、突然跳很远、切走再回来、一开始就按停、位置不给用、断网、跑到一半关掉、跨半夜。同时参加两个跑步挑战 / 没有参加
+const { boot, say, sleep } = require('./lib_sport');
+const GEO = () => { let ok = null, no = null, y = 0; const g = { watchPosition(f, e) { ok = f; no = e; return 1; }, clearWatch() { ok = no = null; window.__clr = (window.__clr || 0) + 1; } }; Object.defineProperty(navigator, 'geolocation', { configurable: true, get: () => g });
+  const tick = () => { window.__skew += 1000; window.__day = (window.__day || 0) + 1000; };
+  window.__run = (v, s, o = {}) => { for (let i = 0; i < s; i++) { y += v; tick(); if (ok && !o.dark) ok({ coords: { latitude: 3.15 + (y + (o.jump && i === (s >> 1) ? o.jump : 0)) / 111195, longitude: 101.7, accuracy: o.acc || 6 }, timestamp: (window.__tt = (window.__tt || 0) + 1000) }); else window.__tt = (window.__tt || 0) + 1000; } };
+  window.__deny = () => no && no({ code: 1 }); window.__hide = h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }; };
+(async () => {
+  const H = await boot({ now: '2026-12-20T18:00:00+08:00' }), { open, db, ck } = H, A = await open('阿一'), B = await open('阿二'); await A.rec('a@t.test'); await B.rec('b@t.test');
+  const run = (c, v, s, o) => { ck.t += s * 1000; return c.ev(([v, s, o]) => window.__run(v, s, o), [v, s, o || {}]); }, km = c => c.ev(() => +document.querySelector('.ch-km').textContent), logs = c => [...db.logs.values()].filter(l => l.uid === c.uid && l.day != null);
+  const go = async c => { await c.ev(GEO); await c.click('#spGo'); await c.click('[data-spk=run]'); await c.click('#spCam', 500); await c.wait('#chCgo'); await c.click('#chCgo', 500); await c.wait('.ch-km'); }, stop = async c => { const b = await c.page.locator('#chEnd').boundingBox(); await c.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await c.page.mouse.down(); await sleep(1150); await c.page.mouse.up(); await sleep(900); };
+  // 两个人都没有参加挑战
+  await go(A); say('starts: no goal shown', !(await A.has('.ch-bar')) && !(await A.has('#chTot'))); await run(A, 2.6, 300); const k1 = await km(A); say('300 s of running: about 0.78 km', Math.abs(k1 - 0.78) < 0.03, k1);
+  await run(A, 2.6, 60, { dark: 1 }); await run(A, 2.6, 300); const k2 = await km(A); say('60 s without signal: that part is not counted, the rest is', Math.abs(k2 - 1.55) < 0.05, k2); say('and it says so', /GPS 断了一下/.test(await A.txt()));
+  await run(A, 2.6, 100, { jump: 500 }); const k3 = await km(A); say('one point jumps 500 m: not counted', Math.abs(k3 - k2 - 0.26) < 0.03, [k2, k3]);
+  await A.ev(() => window.__hide(true)); await run(A, 2.6, 120, { dark: 1 }); await A.ev(() => window.__hide(false)); await run(A, 2.6, 100); const k4 = await km(A); say('switched away for 2 minutes: not counted, says so', Math.abs(k4 - k3 - 0.25) < 0.04 && /离开画面/.test(await A.txt()), [k3, k4]);
+  await A.page.mouse.click(180, 600); await sleep(300); say('a short touch does not stop it', await A.has('.ch-km')); await stop(A); const L = logs(A); say('held to stop: saved once, by GPS, same distance', L.length === 1 && L[0].k === 'run' && L[0].src !== 'self' && Math.abs(L[0].v / 1000 - k4) < 0.011, L); say('on the record page', await A.until(/跑步 2\.\d+ 公里/), (await A.txt()).slice(0, 300)); say('GPS is switched off', (await A.ev(() => window.__clr)) === 1 && !(await A.has('.ch-full')));
+  { const v = L[0].v; await run(A, 5, 30); say('nothing more is added after stopping', logs(A)[0].v === v); }
+  // 马上停、不给位置
+  await go(A); await stop(A); say('stopped before moving: nothing saved, back on the page', logs(A).length === 1 && (await A.has('#spGo')) && !(await A.has('.ch-full'))); await go(A); await A.ev(() => window.__deny()); say('location refused: says where to turn it on', await A.until(/位置被拒绝了/)); await stop(A); await A.click('#spGo'); await A.click('[data-spk=run]'); say('and there is still "by hand"', await A.has('#spSelf')); await A.click('.sp-x');
+  // 两个跑步挑战一起
+  const c1 = H.chal(A.uid, B.uid, 'run', 1000), c2 = H.chal(A.uid, B.uid, 'run', 2000), tot = c => [...db.proofs.values()].filter(p => p.ch.code === c && p.uid === A.uid && p.day != null).reduce((s, p) => s + p.value, 0);
+  await go(A); await run(A, 2.6, 200); await A.ev(() => { window.__chNet = 'down'; }); await run(A, 2.6, 200); await stop(A); say('no network at the end: kept on the phone and says so', (await A.has('.ch-pend')) && logs(A).length === 1); await A.ev(() => { window.__chNet = ''; window.dispatchEvent(new Event('online')); }); await sleep(2500); const v2 = (logs(A)[1] || {}).v; say('network back: sent once, in both running challenges', logs(A).length === 2 && v2 > 950 && v2 < 1100 && tot(c1) === v2 && tot(c2) === v2, [v2, tot(c1), tot(c2)]);
+  // 跑到一半 app 被关掉
+  await go(B); await run(B, 2.6, 200); await B.page.reload(); await sleep(1500); if (await B.has('[data-nav=chal]')) await B.click('[data-nav=chal]', 900); await sleep(1500); const lb = logs(B); say('app closed in the middle: what was run is not lost', lb.length === 1 && lb[0].v > 450, lb);
+  // 跨半夜
+  { const C = await open('阿三'); await C.rec('c@t.test'); const to = Date.parse('2026-12-20T23:55:00+08:00') - ck.fix - ck.t; ck.t += to; await C.ev(d => { window.__day = (window.__day || 0) + d; }, to); await go(C); await run(C, 2.6, 270); await sleep(300); await run(C, 2.6, 60); await sleep(900); await run(C, 2.6, 240); await sleep(300); await stop(C); await sleep(600); const l = logs(C).sort((a, b) => (a.d || a.day) < (b.d || b.day) ? -1 : 1);
+    say('past midnight: two records, one for each day, nothing counted twice', l.length === 2 && l.reduce((s, x) => s + x.v, 0) > 1350 && l.reduce((s, x) => s + x.v, 0) < 1530, l); }
+  await H.done();
+})().catch(e => { console.error('CRASH', (e.stack || e.message).slice(0, 900)); process.exit(1); });
