@@ -1,0 +1,123 @@
+env 244 剩 0
+ios: WebKit 27.2
+ok   刘海 g_banluck 844x340 
+ok   刘海 g_banluck 932x380 
+FAIL 刘海 g_swing 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_swing 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_snake 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_snake 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+ok   刘海 g_spy 844x340 
+ok   刘海 g_spy 932x380 
+ok   刘海 g_tug 844x340 
+ok   刘海 g_tug 932x380 
+ok   刘海 g_bomb 844x340 
+ok   刘海 g_bomb 932x380 
+FAIL 刘海 g_flap 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_flap 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+ok   刘海 g_crew 844x340 
+ok   刘海 g_crew 932x380 
+ok   刘海 g_blind 844x340 
+ok   刘海 g_blind 932x380 
+ok   刘海 g_count 844x340 
+ok   刘海 g_count 932x380 
+ok   刘海 g_big2 844x340 
+ok   刘海 g_big2 932x380 
+ok   刘海 g_cham 844x340 
+ok   刘海 g_cham 932x380 
+ok   刘海 g_just 844x340 
+ok   刘海 g_just 932x380 
+ok   刘海 g_whoami 844x340 
+ok   刘海 g_whoami 932x380 
+ok   刘海 g_likely 844x340 
+ok   刘海 g_likely 932x380 
+FAIL 刘海 g_tod 844x340 #tdEnd「回大厅」 16到55 左
+FAIL 刘海 g_tod 932x380 #tdEnd「回大厅」 16到55 左
+ok   刘海 g_quiz 844x340 
+ok   刘海 g_quiz 932x380 
+ok   刘海 g_gartic 844x340 
+ok   刘海 g_gartic 932x380 
+ok   刘海 g_hoo 844x340 
+ok   刘海 g_hoo 932x380 
+ok   刘海 g_maid 844x340 
+ok   刘海 g_maid 932x380 
+ok   刘海 g_c4 844x340 
+ok   刘海 g_c4 932x380 
+ok   刘海 g_numbomb 844x340 
+ok   刘海 g_numbomb 932x380 
+ok   刘海 g_cross 844x340 
+ok   刘海 g_cross 932x380 
+FAIL 刘海 g_sumo 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_sumo 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+ok   刘海 g_mole 844x340 
+ok   刘海 g_mole 932x380 
+FAIL 刘海 g_brawl 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右 | #brL「◀」 16到100 左 | #brH「👊打」 744到828 右
+FAIL 刘海 g_brawl 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #brL「◀」 16到100 左 | #brH「👊打」 832到916 右
+ok   刘海 g_street 844x340 
+ok   刘海 g_street 932x380 
+FAIL 刘海 g_stack 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_stack 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_tiles 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_tiles 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_miner 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_miner 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_sprint 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_sprint 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_boss 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_boss 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_archery 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_archery 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+ok   刘海 g_chairs 844x340 
+ok   刘海 g_chairs 932x380 
+ok   刘海 g_split 844x340 
+ok   刘海 g_split 932x380 
+ok   刘海 g_wheel 844x340 
+ok   刘海 g_wheel 932x380 
+ok   刘海 g_ladder 844x340 
+ok   刘海 g_ladder 932x380 
+ok   刘海 g_truth2 844x340 
+ok   刘海 g_truth2 932x380 
+ok   刘海 g_guessnum 844x340 
+ok   刘海 g_guessnum 932x380 
+ok   刘海 g_defuse 844x340 
+ok   刘海 g_defuse 932x380 
+ok   刘海 g_pair 844x340 
+ok   刘海 g_pair 932x380 
+ok   刘海 g_taxi 844x340 
+ok   刘海 g_taxi 932x380 
+ok   刘海 g_tilt 844x340 
+ok   刘海 g_tilt 932x380 
+ok   刘海 g_sum 844x340 
+ok   刘海 g_sum 932x380 
+ok   刘海 g_lock 844x340 
+ok   刘海 g_lock 932x380 
+ok   刘海 g_sort 844x340 
+ok   刘海 g_sort 932x380 
+ok   刘海 g_simon 844x340 
+ok   刘海 g_simon 932x380 
+ok   刘海 g_keepup 844x340 
+ok   刘海 g_keepup 932x380 
+ok   刘海 g_snakec 844x340 
+ok   刘海 g_snakec 932x380 
+ok   刘海 g_rope 844x340 
+ok   刘海 g_rope 932x380 
+FAIL 刘海 g_pong 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右 | #pqCam「📷 关镜头」 736到830 右 | SPAN「🔴 你们 0 : 」 14到77 左
+FAIL 刘海 g_pong 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #pqCam「📷 关镜头」 824到918 右 | SPAN「🔴 你们 0 : 」 14到77 左
+FAIL 刘海 g_bow 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右 | #bwCam「📷 关镜头」 736到830 右 | SPAN「第 1 局 · 三局」 14到141 左
+FAIL 刘海 g_bow 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #bwCam「📷 关镜头」 824到918 右 | SPAN「第 1 局 · 三局」 14到141 左
+FAIL 刘海 g_dunk 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右 | #dkCam「📷 关」 774到834 右 | I「1」 19到27 左 | hp-chip「1🐸你0」 31到47 左
+FAIL 刘海 g_dunk 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #dkCam「📷 关」 862到922 右 | I「1」 19到27 左 | hp-chip「1🐸你0」 31到47 左 | EM「你」 51到64 左
+ok   刘海 g_escape 844x340 
+ok   刘海 g_escape 932x380 
+FAIL 刘海 g_zap 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_zap 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_snooker 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_snooker 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_kart 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_kart 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_horde 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_horde 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+FAIL 刘海 g_hide 844x340 #menuBtn「房间ADQR」 8到106 左 | #menuBtn2「☰」 800到836 右
+FAIL 刘海 g_hide 932x380 #menuBtn「房间ADQR」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+用了 318 秒
+ok   没有程式错误 
+FAILED 40

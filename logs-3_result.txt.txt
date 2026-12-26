@@ -1,0 +1,38 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-games-390x844-1of2 342s lane 1 | exit 1; 45 FAIL line(s): FAIL 刘海 g_shoot 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右 | will run it again alone
+    | FAIL 刘海 g_shoot 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_shoot 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_blast 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_blast 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_fart 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_fart 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_tetris 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_tetris 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_slope 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_slope 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_bball 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 744到828 右
+    | FAIL 刘海 g_bball 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 832到916 右
+    | FAIL 刘海 g_fruit 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_fruit 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+RERUN t_ios:t_small:notch-games-390x844-1of2 alone (try 2 of 2) ...
+FAIL t_ios:t_small:notch-games-390x844-1of2 311s lane 1 | exit 1; 45 FAIL line(s): FAIL 刘海 g_shoot 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 刘海 g_shoot 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_shoot 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_blast 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_blast 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_fart 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_fart 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_tetris 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_tetris 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_slope 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_slope 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAIL 刘海 g_bball 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 744到828 右
+    | FAIL 刘海 g_bball 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 832到916 右
+    | FAIL 刘海 g_fruit 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_fruit 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+::error title=FAIL t_ios t_small notch-games-390x844-1of2 (twice)::second try: exit 1; 45 FAIL line(s): FAIL 刘海 g_shoot 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_shoot 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_shoot 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_blast 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_blast 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_fart 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_fart 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_tetris 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_tetris 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_slope 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_slope 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_bball 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 744到828 右%0AFAIL 刘海 g_bball 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 832到916 右%0AFAIL 刘海 g_fruit 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_fruit 932x380 #menuBtn「房间HGUJ」 8到100 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0Afirst try: exit 1; 45 FAIL line(s): FAIL 刘海 g_shoot 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_shoot 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_shoot 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_blast 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_blast 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_fart 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_fart 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_tetris 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_tetris 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_slope 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_slope 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAIL 刘海 g_bball 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 744到828 右%0AFAIL 刘海 g_bball 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右 | #kbL「◀」 16到100 左 | #kbAct「✋抢球」 832到916 右%0AFAIL 刘海 g_fruit 844x340 #menuBtn「房间VNXN」 8到106 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_fruit 932x380 #menuBtn「房间VNXN」 8到106 左 | #emoBtn「😀」 846到882 右 | #menuBtn2「☰」 888到924 右
+
+REAL FAILURE: t_ios:t_small:notch-games-390x844-1of2 [exit 1; 45 FAIL line(s): FAIL 刘海 g_shoot 844x340 #menuBtn「房间HGUJ」 8到100 左 | #menuBtn2「☰」 800到836 右]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 10.9 min
+::error title=RED::FAIL t_ios:t_small:notch-games-390x844-1of2 342s%0A10.9 min
+seconds: t_ios:t_small:notch-games-390x844-1of2 342

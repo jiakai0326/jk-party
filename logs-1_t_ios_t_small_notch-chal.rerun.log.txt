@@ -1,0 +1,43 @@
+env 244 剩 0
+ios: WebKit 27.2
+ok   刘海 sp_empty 844x340 
+ok   刘海 sp_empty 932x380 
+ok   刘海 sp_pick 844x340 
+ok   刘海 sp_pick 932x380 
+ok   刘海 sp_swim 844x340 
+ok   刘海 sp_swim 932x380 
+ok   刘海 sp_sure 844x340 
+ok   刘海 sp_sure 932x380 
+ok   刘海 sp_many 844x340 
+ok   刘海 sp_many 932x380 
+ok   刘海 ch_empty 844x340 
+ok   刘海 ch_empty 932x380 
+ok   刘海 ch_form 844x340 
+ok   刘海 ch_form 932x380 
+ok   刘海 ch_own 844x340 
+ok   刘海 ch_own 932x380 
+ok   刘海 ch_ready 844x340 
+ok   刘海 ch_ready 932x380 
+ok   刘海 ch_terms 844x340 
+ok   刘海 ch_terms 932x380 
+ok   刘海 ch_day1 844x340 
+ok   刘海 ch_day1 932x380 
+ok   刘海 ch_self 844x340 
+ok   刘海 ch_self 932x380 
+ok   刘海 ch_how 844x340 
+ok   刘海 ch_how 932x380 
+ok   刘海 ch_cam 844x340 
+ok   刘海 ch_cam 932x380 
+ok   刘海 ch_runhow 844x340 
+ok   刘海 ch_runhow 932x380 
+FAIL 刘海 ch_run 844x340 ch-gps「GPS 好」 763到814 右
+FAIL 刘海 ch_run 932x380 ch-gps「GPS 好」 851到902 右
+ok   刘海 ch_mid 844x340 
+ok   刘海 ch_mid 932x380 
+ok   刘海 ch_hall 844x340 
+ok   刘海 ch_hall 932x380 
+ok   刘海 ch_end 844x340 
+ok   刘海 ch_end 932x380 
+用了 64 秒
+ok   没有程式错误 
+FAILED 2

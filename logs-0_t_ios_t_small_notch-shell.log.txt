@@ -1,0 +1,35 @@
+env 244 剩 0
+ios: WebKit 27.2
+ok   刘海 login 844x340 
+ok   刘海 login 932x380 
+ok   刘海 mail 844x340 
+ok   刘海 mail 932x380 
+ok   刘海 newacc 844x340 
+ok   刘海 newacc 932x380 
+ok   刘海 alone 844x340 
+ok   刘海 alone 932x380 
+ok   刘海 busy 844x340 
+ok   刘海 busy 932x380 
+ok   刘海 all 844x340 
+ok   刘海 all 932x380 
+ok   刘海 person 844x340 
+ok   刘海 person 932x380 
+ok   刘海 invite 844x340 
+ok   刘海 invite 932x380 
+ok   刘海 games 844x340 
+ok   刘海 games 932x380 
+ok   刘海 new 844x340 
+ok   刘海 new 932x380 
+ok   刘海 me 844x340 
+ok   刘海 me 932x380 
+ok   刘海 rename 844x340 
+ok   刘海 rename 932x380 
+ok   刘海 gameinfo 844x340 
+ok   刘海 gameinfo 932x380 
+ok   刘海 board 844x340 
+ok   刘海 board 932x380 
+ok   刘海 board2 844x340 
+ok   刘海 board2 932x380 
+用了 56 秒
+ok   没有程式错误 
+ALL OK
