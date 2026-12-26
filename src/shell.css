@@ -42,7 +42,7 @@ body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-
 .gl-nav .add{color:var(--g-ink)}.gl-nav .add.on{color:var(--g-pr)}
 .gl-nav .add i{position:absolute;top:-12px;width:54px;height:48px;border-radius:18px;font:700 28px/46px var(--fb);font-style:normal;text-align:center;color:var(--g-on);background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);box-shadow:inset 0 1px 0 var(--g-edge),0 8px 18px var(--g-sh)}
 .gl-nav button:active{opacity:.7}
-html.kb .gl-nav{display:none}
+html.kb .gl-nav{display:none}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb .sh-sheet{max-height:100%;margin-bottom:0} /* 键盘出来：单缩到看得到的高度，「存」才不会在键盘后面 */
 
 /* 大厅的广场 */
 .sh-hero{position:relative;height:clamp(324px,43svh,364px);overflow:hidden}
@@ -73,7 +73,7 @@ html.kb .gl-nav{display:none}
 #shMore::after{content:"";position:absolute;inset:-6px}
 
 .sh-rm{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:10px}
-.sh-rm .tx{flex:1;min-width:0}.sh-rm .tx b{display:block;font:800 17px/1.3 var(--fb)}.sh-rm .tx>span{display:block;font-size:14px;line-height:1.35;color:var(--g-mu)}
+.sh-rm .tx{flex:1;min-width:0}.sh-rm .tx b{display:block;font:800 17px/1.3 var(--fb)}.sh-rm .tx>span{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.35;color:var(--g-mu)}
 .sh-rm .avs{display:flex;margin-top:6px;padding-left:2px}.sh-rm .avs>*{margin-right:-5px!important}.avs em{width:30px;height:30px;border-radius:50%;border:2px dashed var(--sh-off)}
 .sh-cov{position:relative;flex:none;display:block;overflow:hidden;width:74px;height:74px;border-radius:16px;background:radial-gradient(90% 80% at 24% 12%,rgba(255,255,255,.55),transparent 60%),radial-gradient(120% 90% at 100% 100%,color-mix(in srgb,var(--gc),#0a1022 46%),transparent 70%),color-mix(in srgb,var(--gc),#fff 12%)}
 .sh-cov i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-style:normal;filter:drop-shadow(0 4px 6px rgba(10,16,34,.3))}
@@ -172,7 +172,7 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
   .sh{background:linear-gradient(var(--g-sky2),var(--sh-mint) 60%,var(--sh-low))}
   .sh-sc{-webkit-mask:none;mask:none;border-radius:0}.sh-hero{background:linear-gradient(var(--g-sky1),var(--g-sky2) 70%)}
   .sh-stage{bottom:8px}.sh-hero{border-radius:0 0 24px 24px}.sh-top{left:16px;right:12px;top:10px}
-  .sh-gg{grid-template-columns:repeat(4,1fr)}.sh-gc.w{grid-column:span 2;grid-row:span 2;height:auto}.sh-g3{grid-template-columns:repeat(5,1fr)}.sh-body.sh-pg{max-width:none}
+  .sh-gg{grid-template-columns:repeat(4,1fr)}.sh-gc.w{grid-column:span 2;grid-row:span 2;height:auto}.sh[data-t=hall] .sh-gg,.sh[data-t=me] .sh-gg{grid-template-columns:1fr 1fr}.sh[data-t=hall] .sh-gc.w,.sh[data-t=me] .sh-gc.w{grid-column:1/-1;grid-row:auto;height:150px}.sh-g3{grid-template-columns:repeat(5,1fr)}.sh-body.sh-pg{max-width:none}
   .sh-inv{margin-top:0}.sh-inv .gl{padding:12px 16px 6px}.sh-inv .cd{font-size:32px}
   .sh-sheet{max-height:96svh;border-radius:24px;margin-bottom:2svh}.gd>.sh-cov{height:96px}.gd>.sh-cov i{font-size:56px}.sh-pc canvas{width:130px;height:122px}
 }
