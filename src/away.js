@@ -57,7 +57,7 @@
       return false;
     },
     insider(st, off) {
-      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; return; }
+      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; stampRes(st, {}); return; }
       if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
       if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
     },

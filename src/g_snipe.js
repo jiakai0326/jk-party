@@ -582,7 +582,7 @@
     if (g.team) {
       const side = [0, 1].map(t => g.ids.filter(id => g.team[id] === t)), w0 = W('0'), w1 = W('1'), wt = w0 !== w1 ? (w0 > w1 ? 0 : 1) : -1;
       g.winT = wt; g.rank = wt < 0 ? srt(g.ids) : [...srt(side[wt]), ...srt(side[1 - wt])]; g.win = wt < 0 ? null : g.rank[0];
-      if (wt >= 0) awardTeam(st, side[wt]); return;
+      if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {}); return;
     }
     const rk = srt(g.ids); g.rank = rk; g.win = rk[0] || null; award(st, rk); // 最后站着的（赢最多局的）排第一
   }
