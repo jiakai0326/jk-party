@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.90.0 — 2026-12-27 01:03
+- 横着玩不被刘海盖住
+- Previous README: `docs/archive/README_2026-12-27_0103.md`
+
 ## v0.89.0 — 2026-12-27 00:53
 - 勾勾乐评分更准：断线打影子不算，每台手机记的一样
 - Previous README: `docs/archive/README_2026-12-27_0053.md`
