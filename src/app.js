@@ -277,13 +277,17 @@
     if (data && c === code) rows = data;
   }
   // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
-  let seenAt = 0;
+  let seenAt = 0, goneAt = 0;
   const rowGone = () => rows.length > 0 && !rows.some(r => r.pid === me.id);
   async function checkRow() {
-    if (!rowGone()) { seenAt = Date.now(); return true; } // 名单上有我才算「看到过」，两次检查同时跑也不会误会
+    if (!rowGone()) { seenAt = Date.now(); goneAt = 0; return true; } // 名单上有我才算「看到过」，两次检查同时跑也不会误会
     // 房主自己，或者在大厅锁屏太久被自动收走的人：补报名就好，不用赶回首页
     if (role === 'host' || (code === HALL && Date.now() - seenAt > 45000 && !(S && S.out || []).includes(me.id))) { await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); return true; }
-    store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
+    if (!(S && S.out || []).includes(me.id)) { // 房主请人会记在 S.out。没有记 = 是我自己另一台手机按了离开：等 4 秒再看一次（请人是先拿掉名单、再写 out），还是没有就补报名，留在房间
+      const now = Date.now(); if (!goneAt || now - goneAt > 20000) { goneAt = now; setTimeout(refresh, 4200); }
+      if (now - goneAt > 4000) { goneAt = 0; await sb.from('ndg_players').upsert({ code, pid: me.id, name: me.name }); } return true;
+    }
+    goneAt = 0; store.del('pg.lastRoom'); home('房主把你请出房间了'); return false;
   }
   async function refresh() {
     if (!code) return;
