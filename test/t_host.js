@@ -10,15 +10,15 @@ const real = p => { p.w.URL = { createObjectURL: () => 'blob:x', revokeObjectURL
 const G = {
   brawl: { t: 'bm', bot: 1, n: 1 }, blast: { t: 'bM', n: 1 }, flap: { t: 'fb', n: 3, pre: 7000 },
   tug: { t: 'tg', n: 2, set: 'g.dur = 60', v: (m, st) => Math.min(...st.g.ids.filter(i => i.startsWith('bot')).map(i => m.n[i] ?? 1e9)) },
-  slope: { t: 'sl', bot: 1, n: 1, v: m => m.z },
-  taxi: { t: 'tx', n: 1, v: m => m.d }, boat: { t: 'bp', n: 2, v: m => m.d, pre: 14000 },
+  slope: { t: 'sl', bot: 1, n: 1, v: m => m.z, pre: 7000 },
+  taxi: { t: 'tx', n: 1, v: m => m.d, set: 'g.lives = 99' }, boat: { t: 'bp', n: 2, v: m => m.d, pre: 14000, set: 'g.lives = 99' },
   tilt: { t: 'tb', n: 1, v: m => m.x + m.y, push: "co.pad = { x: 0.35, y: 0.35 }", pre: 5200 },
   snakec: { t: 'ns', n: 1, v: m => m.n, put: "co.h && (co.h.got = 3)", pre: 5000 },
   rocket: { t: 'rh', n: 1, v: m => m.a, put: "co.h && co.h.alt < 40 && (co.h.alt = 40)", pre: 5000 },
   rope: { t: 'rp', n: 1, v: m => m.k + m.f }, herd: { t: 'hs', n: 2, v: m => m.s.filter((x, i) => i % 3 === 2 && x).length, put: "co.h && co.h.s.slice(0, 3).forEach(s => { s.in = s.in || 5; s.x = 180; s.y = 48; })", pre: 6000 },
 };
 (async () => {
-  for (const [g, c] of Object.entries(G)) { if (only.length && !only.includes(g)) continue;
+  for (const [g, c] of Object.entries(G)) { if (only.length && !only.includes(g)) continue; for (let go = 1; go <= 8; go++) {
     const k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h, a] = L, log = [];
     W.onSrv = (id, m) => { for (const e of (m.payload || {}).b || []) if (e && e.t === c.t && (!c.bot || String(e.id).startsWith('bot')) && (c.t !== 'tg' || Object.keys(e.n).some(i => i.startsWith('bot')))) log.push([W.now, id, e]); };
     for (let i = 0; i < c.n; i++) { h.lobby.bot(); await W.run(300); }
@@ -26,14 +26,14 @@ const G = {
     if (c.set) await h.save(st => { new Function('g', c.set)(st.g); });
     if (c.push) for (const p of L) p.x(c.push);
     if (c.put) { await W.run(3500); h.x(c.put); }
-    await W.run(c.pre || 9000); const st = W.db(), last = log.filter(e => e[1] === 'pa').pop(), at = W.now;
+    await W.run(c.pre || 9000); const st = W.db(), last = log.filter(e => e[1] === 'pa').pop(), at = W.now; if (go < 8 && (!last || at - last[0] > 1000)) continue; // 房主还没走，电脑就已经输了 / 这一关已经完了：没有东西可以接，再开一局
     h.dead = 1; for (const x of [...W.chans]) if (x.p === h) W.chans.delete(x); for (const x of W.chans) for (const y of x.hs) if (y.type === 'presence') y.cb(); // 整支手机不见了
     const took = await W.until(() => W.db().hostId !== 'pa', 20000), t1 = W.now; await W.run(3000); const nw = log.filter(e => e[1] === W.db().hostId && e[0] >= at);
     say(`${g}: somebody else is host within 15 s`, took && t1 - at < 15000, ((t1 - at) / 1000).toFixed(1) + ' s');
     say(`${g}: the new host runs it (${c.t})`, !!last && nw.length >= (c.v ? 1 : 5), `old ${log.filter(e => e[1] === 'pa').length}, new ${nw.length}`);
     if (c.v) { const x = last ? c.v(last[2], st) : NaN, y = nw[0] ? c.v(nw[0][2], st) : NaN; say(`${g}: goes on from where everybody was, not from the start`, x > 0 && y >= x - 1, `${(+x).toFixed(2)} -> ${(+y).toFixed(2)}`); }
-    say(`${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
-  }
+    say(`${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## ')); break;
+  } }
   if (!only.length || only.includes('back')) for (const g of ['brawl', 'blast', 'taxi', 'rope']) { // 房主断网 30 秒，有人接手了他才回来：只可以有一个房主，不可以把旧的盖上去
     const c = G[g], k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h, a, b] = L, log = []; W.onSrv = (id, m) => { for (const e of (m.payload || {}).b || []) if (e && e.t === c.t && (!c.bot || String(e.id).startsWith('bot'))) log.push([W.now, id, e]); };
     for (let i = 0; i < c.n; i++) { h.lobby.bot(); await W.run(300); }
@@ -41,6 +41,11 @@ const G = {
     say(`back ${g}: one host only, and the old one listens`, mid !== 'pa' && W.db().hostId === mid && L.every(p => p.st().hostId === mid) && h.x('role') === 'guest', L.map(p => p.x('role')).join(' '));
     say(`back ${g}: the old host does not send his old copy any more, the room does not go back`, !log.some(e => e[1] === 'pa' && e[0] > t1) && W.rooms[W.code].ver >= ver && L.every(p => p.st().g.seed === W.db().g.seed), `old host sent ${log.filter(e => e[1] === 'pa' && e[0] > t0 + 30000).length}`);
     say(`back ${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
+  }
+  if (!only.length || only.includes('reload')) for (const g of ['taxi', 'boat', 'rope', 'rocket']) { // 房主自己重开网页，几秒就回来（没有换人）：他从自己手机记着的地方接下去
+    const c = G[g], k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h] = L, log = []; W.onSrv = (id, m) => { for (const e of (m.payload || {}).b || []) if (e && e.t === c.t && id === 'pa') log.push(e); };
+    h.lobby.bot(); await W.run(300); await h.save(st => { st.game = g; }); await W.run(300); h.lobby.start(); if (c.put) { await W.run(4500); h.x(c.put); } await W.run(c.pre || 9000); const x = c.v(log[log.length - 1]), n = log.length; const p = await W.phone('pa', k); real(p); p.x('joinRoom')(W.code); await W.run(4000); const y = log[n] ? c.v(log[n]) : NaN;
+    say(`reload ${g}: the host reloads the page, the team goes on from (nearly) the same place`, W.db().hostId === 'pa' && x > 0 && y >= x - 3, `${(+x).toFixed(2)} -> ${(+y).toFixed(2)}`); say(`reload ${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
   }
   if (!only.length || only.includes('two')) for (const gap of [0, 20, 90]) { // 两个人差不多同时变房主：只有一个存得进去，另一个听他的
     const k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h, a, b] = L; await h.save(st => { st.game = 'taxi'; }); h.lobby.start(); await W.run(5000); h.dead = 1; for (const x of [...W.chans]) if (x.p === h) W.chans.delete(x);

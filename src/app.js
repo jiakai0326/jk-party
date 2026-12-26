@@ -8590,7 +8590,10 @@
     const K = gk + ':' + V.gid; if (co && co.key === K) return co;
     coStop(); co = { key: K, gk, at: {} }; moBind();
     const mine = co;
-    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { const k = s.stage + ':' + s.try; if (mine.sk !== k) { if (mine.sk) mine.rx = null; mine.sk = k; } /* co.rx 一定是这一关的（接手当房主会从它接下去） */ try { tick(s); } catch (e) { console.error(e); } } }, ms);
+    co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { const k = s.stage + ':' + s.try; const sk = [code, K, k].join('|');
+      if (mine.sk !== k) { mine.rx = null; mine.sk = k; const o = role === 'host' && store.get('pg.coRx', null); if (o && o.k === sk && Math.abs(Date.now() - o.t) < 60000) mine.rx = { ...o.rx, at: performance.now() }; } /* co.rx 一定是这一关的（接手当房主会从它接下去）。房主重开网页：从自己手机记着的那一份接下去 */
+      if (role === 'host' && mine.rx && Date.now() - (mine.sv || 0) > 1000) { mine.sv = Date.now(); store.set('pg.coRx', { k: sk, t: mine.sv, rx: mine.rx }); }
+      try { tick(s); } catch (e) { console.error(e); } } }, ms);
     if (frame) { const loop = () => { if (co !== mine) return; mine.raf = requestAnimationFrame(loop); const s = coS(gk); if (s) { try { frame(s); } catch (e) { console.error(e); } } }; loop(); }
     return co;
   }
