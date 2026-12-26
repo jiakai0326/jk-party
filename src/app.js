@@ -149,19 +149,23 @@
   // 记成绩（有户口才记；同一局只记一次）
   const recorded = new Set();
   // 📮 成绩要送到为止：打完那一刻断网 / 锁屏 / 切去 WhatsApp，先记在手机（pg.outbox），有网再送。服务器按 key 只算一次，多送也没事（没有按 key 只算一次的不可以放进来）。
-  // 一条 = { k, fn, a, at, n }。最多 40 条、留 3 天、服务器连续不收 8 次就不要了。换了人登入：前一个人的先放着，不用别人的登入去送。
+  // 旧户口的最高纪录（jk_record）也放这里：多记一个 u = 哪个户口的，钥匙（p_token）不存，送的那一刻才拿现在登入的；户口不是 u 就先放着，不会送到别人名下。
+  // 一条 = { k, fn, a, at, n, u }。最多 80 条（一局可能两三条）、留 3 天、服务器连续不收 8 次就不要了。换了人登入：前一个人的先放着，不用别人的登入去送。
   const OBX = { busy: false, ok: {} };
   const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && x.a && Date.now() - x.at < 2592e5) : []; };
-  const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
-  function boxSend(k, fn, a, done) { // done() = 服务器收到了
+  const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-80)); else store.del('pg.outbox'); };
+  const boxMine = q => (q.fn === 'jk_record' ? !!(acct && acct.token && q.u === acct.id) : q.a.p_pid === me.id);
+  function boxSend(k, fn, a, done, u) { // done() = 服务器收到了
     if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
-    OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0 }]); boxFlush();
+    OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0, ...(u ? { u } : null) }]); boxFlush();
   }
   async function boxFlush() {
     if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
     try {
-      for (let x; (x = boxGet().find(q => !bad.has(q.k) && q.a.p_pid === me.id)); ) {
-        const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break; // 没网：全部留着，等下一次
+      for (let x; (x = boxGet().find(q => !bad.has(q.k) && boxMine(q))); ) {
+        const tk = x.u && acct.token, { error } = await netRace(sb.rpc(x.fn, x.u ? { p_token: tk, ...x.a } : x.a));
+        if (x.u && error && /重新登入/.test(error.message)) { bad.add(x.k); if (acct && acct.token === tk) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); } continue; } // 钥匙过期：不重送。这一条留着（最多 3 天），同一个户口再登入才送
+        if (netErr(error)) break; // 没网：全部留着，等下一次
         if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; } // 服务器一时出错：下一轮再试
         boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
       }
@@ -207,10 +211,7 @@
   }
   function record(game, kind, value, extra, key) {
     if (!acct || recorded.has(key) || value == null || isNaN(value)) return;
-    recorded.add(key);
-    sb.rpc('jk_record', { p_token: acct.token, p_game: game, p_kind: kind, p_value: value, p_extra: extra || {}, p_key: key }).then(({ error }) => {
-      if (error && /重新登入/.test(error.message)) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); }
-    });
+    recorded.add(key); boxSend(acct.id + '|' + key, 'jk_record', { p_game: game, p_kind: kind, p_value: value, p_extra: extra || {}, p_key: key }, () => {}, acct.id);
   }
 
   // ───────── 服务器 ─────────
