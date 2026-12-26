@@ -55,7 +55,7 @@
   function auGone() {
     if (auKept() || !auMe()) return; if (code) { store.del('pg.me'); store.del('pg.acct'); /* me.id 先不动：换了这局就认不出他 */ fx.toast('登入过期了，这局玩完再登入一次'); return; } auClear(); if (ui.page === 'auth') return; const sh = shAlive(); if (sh) { home(); fx.toast('登入过期了，再登入一次'); }
   }
-  function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; }
+  function auClear() { store.del('pg.me'); store.del('pg.acct'); acct = null; admin.ok = false; admin.byAcct = false; me.id = store.get('pg.pid') || me.id; au.in = false; }
   function auApply(id, email, p) { // p = 服务器的 pp_view
     const o = p.old && p.old.token && String(p.old.id) === p.pid ? p.old : null;
     store.set('pg.me', { id, email, name: p.name, pid: p.pid, ch: p.ch || '', cv: p.cv, old: o ? 1 : 0 });
@@ -64,7 +64,10 @@
     auWear(); if (p.ch && chxKey[p.ch]) { me.ch = p.ch; me.cv = p.cv == null ? null : p.cv; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); }
     store.set('pg.name', me.name); store.set('pg.auSeen', true); store.set('pg.auLast', email); if (acct) adminAuto();
   }
-  function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; return true; }
+  function auWear() { const u = auUser(); if (!u) return false; me.id = u.pid; me.name = u.name; au.in = true; return true; }
+  // 同一台手机开了两页（点朋友的链接就会多一页），另一页登出或换了人：这一页还拿着上一个人的号码，之后玩的会记错人。重开一次就跟着换。在房间里、开着镜头做运动就先不打断，做完才换
+  let auSwT = 0; function auSame() { clearTimeout(auSwT); if (!auOn() || !au.in) return; const u = auUser(); if (u && u.pid === me.id) return; if (code || $('.ch-full')) return void (auSwT = setTimeout(auSame, 4000)); au.in = false; location.reload(); }
+  window.addEventListener('storage', e => { if (e.key === NS + 'pg.me' || e.key === null) auSame(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) auSame(); });
 
   const auRace = (p, ms = 15000) => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), ms)))]).finally(() => clearTimeout(t)); };
   async function auApi(fn, a) { // 回 { data } 或 { err: 看得懂的一句, net }
@@ -306,8 +309,13 @@
     hasOld() { const u = auUser(); return !!(u && u.old); },
     linkOld() { const u = auUser(); if (!u) return; au.next = null; auSess().then(s => { if (!s) return fx.toast('网络不通，等一下再试'); const back = () => { au.seq++; ui.page = null; home(); }, a = store.get('pg.acct0', null); auOldP(s, null, a && (!a.by || a.by === s.user.id) ? a.name : '', back); }); },
     face() { const u = auMe(); if (!auUser() || (u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; clearTimeout(au.ft); au.ft = setTimeout(() => AUTH.save({ ch: me.ch, cv: me.cv }), 800); }, // 换了人物：存去账号，别的手机也跟着。没存到就算了，下次再换再存
-    async logout() { // 画面马上回登入页；没网络也要登得出
-      const c = auClient(); auClear(); admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} /* 超级密码也不留给下一个用这台手机的人 */ try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
-      try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) try { localStorage.removeItem(NS + AU_K); } catch {}
+    async logout() { // 画面马上回登入页；没网络也要登得出。回 false = 他选了先不登出
+      const c = auClient(), left = () => { const u = auUser(); return u ? chDraft.all().filter(d => d.u === u.id) : []; };
+      if (left().length) { // 还有做了没送出去的运动：先送。送不到就讲清楚，不然他在别的手机登入会以为不见了
+        if (au.lo) return false; au.lo = 1; fx.toast('先把刚才的运动送出去…'); try { await auRace(chSess().then(() => chFlush()), 5000); } finally { au.lo = 0; }
+        const n = left().length; if (n && !confirm(`还有 ${n} 次运动没送出去（网络不通）。\n登出的话先留在这台手机，要在这台手机再登入你的户口才会送，挑战过了半夜 12 点就不算那天。\n还是要登出？`)) return false;
+      }
+      auClear(); me.ch = CHARS.filter(x => x !== me.ch)[Math.floor(Math.random() * (CHARS.length - 1))] || me.ch; me.cv = null; store.set('pg.ch', me.ch); store.set('pg.cv', null); /* 人物是账号的：不要留给下一个用这台手机开新户口的人。自己再登入会拿回来 */ admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} /* 超级密码也不留给下一个用这台手机的人 */ try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
+      try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) auBox.removeItem(NS + AU_K);
     },
   };
