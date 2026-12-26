@@ -30,7 +30,7 @@
       if (mine) lk3Ring(ctx, cx, y, hh * 0.3, '#ffd84a');
       let an = 'run', t = T + i * 0.13, mood;
       if (fin) { an = 'cheer'; } else if (mine) { if (o.st === 'trip') { an = 'hit'; t = o.k; } else if (o.st === 'caught') { an = 'ko'; t = o.k; mood = 'scared'; } else if (o.st === 'idle') an = 'idle'; else if (o.v > 7) an = 'sprint'; } else if (o.stop || m <= 0) an = 'idle';
-      chx2(ctx, b.id, cx, y, hh, { view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine, fit: 1, nb: 1 });
+      chx2(ctx, b.id, cx, y, hh, { wk: 2, view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine, fit: 1, nb: 1 });
       if (fin) azE(ctx, '🏁', cx + hh * 0.3, y - hh * 0.9, 16, 0, false);
       if (mine) lk3Me(ctx, cx, y - hh - 3, now);
       azT(ctx, pname(b.id).slice(0, 3), cx, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#ffe08a' : '#fff'); });
@@ -39,7 +39,7 @@
   function lk3Giant(ctx, st, now) {
     const red = st === 'red', warn = st === 'warn', sx = warn ? Math.cos(now / 60) : 1;
     if (warn) { const o = bgkLayer('lk3g' + (sx < 0), 80, 80, 2, g => chx2(g, 'lk3-giant', 40, 74, 60, { view: sx < 0 ? 'front' : 'back', anim: 'idle', mood: 'ok', t: 0.5 })), w = 80 * Math.max(0.05, Math.abs(sx)); ctx.drawImage(o.c, 62 - w / 2, 25, w, 80); } // 转身那一下：搬同一张图压扁
-    else chx2(ctx, 'lk3-giant', 62, 99, 60, { view: red ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000, fit: 1, nb: 1 });
+    else chx2(ctx, 'lk3-giant', 62, 99, 60, { wk: 2, view: red ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000, fit: 1, nb: 1 });
     if (red) azE(ctx, '❗', 92, 46 + Math.sin(now / 70) * 2, 20, 0, false);
   }
 

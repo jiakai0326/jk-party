@@ -21,9 +21,13 @@
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f || o.c, Math.round(x * dpr), Math.round(y * dpr)); ctx.restore();
   }
   // 倒数的时候先把人的动作画好，开打才不会卡：px = 真的画面像素高，jobs = [chx2 的 o…]（会重复的动作给 all: 1，全部格都画）。同一个人物只画一次
+  // 有 Worker：叫它画，一次两张（留位给游戏现在就要的那张），几批轮流。以前都在主线画，旧手机倒数和刚开打那几秒有八成时间在画人，按什么都慢
+  const bgkWq = []; let bgkWb = 0, bgkWt = 0;
+  const bgkWgo = () => { bgkWt = 0; const t0 = performance.now(); while (bgkWq.length && bgkWb < 2 && performance.now() - t0 < 8) { const q = bgkWq.shift(), a = q.shift(); if (q.length) bgkWq.push(q); if (!chx2Soon(...a, () => { bgkWb--; chx2(...a); if (!bgkWt) bgkWgo(); })) bgkWb++; } chxBud = 7; if (bgkWq.length && bgkWb < 2) bgkWt = setTimeout(bgkWgo, 12); };
   function bgkWarm(ids, px, jobs) {
     const seen = {}, q = [], x = bgkCv(2, 2).getContext('2d'); for (const id of ids) { const k = chxOf(id).id; if (seen[k]) continue; seen[k] = 1; for (const o of jobs) { const A = CHX_AN[o.anim]; if (!A) continue; const n = Math.max(6, Math.min(12, Math.round(A.d * 14))); if (!o.all) q.push([id, o]); else for (let i = 0; i < n; i++) q.push([id, { ...o, t: (i + 0.5) * A.d / n }]); } }
-    const go = () => { const t0 = performance.now(); while (q.length && performance.now() - t0 < 8) { const [id, o] = q.shift(); chxBudT = performance.now(); chxBud = 99; chx2(x, id, -999, 0, px, { ...o, shadow: false }); } chxBud = 7; if (q.length) setTimeout(go, 12); }; if (q.length) setTimeout(go, 0);
+    if (!q.length) return; if (chxWkGet()) { bgkWq.push(q.map(([id, o]) => [x, id, -999, 0, px, { ...o, shadow: false }])); if (!bgkWt) bgkWt = setTimeout(bgkWgo, 0); return; }
+    const go = () => { const t0 = performance.now(); while (q.length && performance.now() - t0 < 8) { const [id, o] = q.shift(); chxBudT = performance.now(); chxBud = 99; chx2(x, id, -999, 0, px, { ...o, shadow: false }); } chxBud = 7; if (q.length) setTimeout(go, 12); }; setTimeout(go, 0); // 开不了 Worker 的手机：在主线一格做一点
   }
   const bgkK = (k, dpr) => Math.max(0.5, Math.ceil(k * dpr * 5) / 5); // 每单位几像素，取整一点免得一直重画
   function bgkFit(cv, mx = 2) { // 画布对好大小，回传 [ctx, W, H, dpr]；看不到就 null。mx = 最多几倍清楚（整个画面都在动的游戏用小一点，手机省力）
@@ -129,10 +133,11 @@
   const bgkRays = (x, W, H, a, b, c, t, n = 26) => { x.save(); x.fillStyle = c; const R = Math.hypot(W, H); for (let i = 0; i < n; i++) { const g = i * BGK_TAU / n + ((i * 37) % 11) * 0.02, r0 = Math.min(W, H) * (0.42 + ((i * 53 + Math.floor(t * 14) * 29) % 17) / 90), w = 0.018 + (i % 3) * 0.01; x.beginPath(); x.moveTo(a + Math.cos(g) * r0, b + Math.sin(g) * r0); x.lineTo(a + Math.cos(g - w) * R, b + Math.sin(g - w) * R); x.lineTo(a + Math.cos(g + w) * R, b + Math.sin(g + w) * R); x.fill(); } x.restore(); };
   // ── 只有头的人物（圆圆的角色用：绑在一起、飞的、滚的）：同一个人物的模型，只留头、耳朵、帽子 ──
   // x, y = 下巴的位置；H = 下巴到头顶（像素，帽子耳朵另外算）；o：{mood, dir, rot, sx, sy, yaw, el, alpha}
-  const bgkHdD = {};
-  const bgkHdDef = d => { if (bgkHdD[d.vk]) return bgkHdD[d.vk]; const e = Object.create(d); e.id = d.id + '_hd'; e.vk = d.vk + '_hd'; for (const lod of [-1, 0, 1]) { if (chxDat[e.id + lod]) continue; const D = chxData(d, lod), I = [], on = v => { const b = D.J[v * 4]; return b === 2 || b === 18 || b === 19; }; for (let i = 0; i < D.I.length; i += 3) if (on(D.I[i]) && on(D.I[i + 1]) && on(D.I[i + 2])) I.push(D.I[i], D.I[i + 1], D.I[i + 2]); const Q = { ...D, I: Uint32Array.from(I), face: null, CL: null }; delete Q.face; delete Q.CL; delete Q.CLv; chxDat[e.id + lod] = Q; } return (bgkHdD[d.vk] = e); };
+  const chxHdAsk = {}; // 1 = 正在叫 Worker 画，2 = Worker 画不到，当场画
   function bgkHead(ctx, who, x, y, H, o = {}) {
-    if (!(H > 1)) return; const d = bgkHdDef(chxOf(who)), m = ctx.getTransform(), k = Math.min(3, Math.max(0.5, Math.hypot(m.a, m.b))), mood = o.mood || 'ok', S = o.hq /* 很大的脸：照真的像素画，不会糊 */ ? [220, 320, 440, 640].find(v => v >= H * k * 2) || 860 : [48, 72, 104, 150, 220, 320].find(v => v >= H * k * 1.6) || 440, yq = Math.round((o.yaw == null ? 0.62 : o.yaw) / (Math.PI / 12)), el = o.el == null ? 0.08 : o.el, bl = o.blink && !o.mood ? 2 : 0, K = 'hd' + d.vk + S + yq + ':' + el;
-    const s = chxSprite(K + mood + bl, K, () => { let q = null; const r = chxDraw(d, { lod: S >= 150 ? 0 : 1, yaw: yq * Math.PI / 12, el, anim: 'idle', k: 0, t: 0, mood, bl, S, box: (D, V) => { let a = 9, b = -9, c = 9, e = -9; for (const i of D.I) { a = Math.min(a, V[i * 3]); b = Math.max(b, V[i * 3]); c = Math.min(c, V[i * 3 + 1]); e = Math.max(e, V[i * 3 + 1]); } q = [a, b, c, e]; return [a - 0.03, b + 0.03, c - 0.03, e + 0.03]; } }); const cx = chxOf(who).s.head.c[0] || 0; r.y0 = -q[2] * S; r.H = (1 - q[2]) * S; r.cx = cx; return r; }), z = H / s.H;
+    if (!(H > 1)) return; const d0 = chxOf(who), m = ctx.getTransform(), k = Math.min(3, Math.max(0.5, Math.hypot(m.a, m.b))), mood = o.mood || 'ok', S = o.hq /* 很大的脸：照真的像素画，不会糊 */ ? [220, 320, 440, 640].find(v => v >= H * k * 2) || 860 : [48, 72, 104, 150, 220, 320].find(v => v >= H * k * 1.6) || 440, yq = Math.round((o.yaw == null ? 0.62 : o.yaw) / (Math.PI / 12)), el = o.el == null ? 0.08 : o.el, bl = o.blink && !o.mood ? 2 : 0, K = 'hd' + d0.vk + '_hd' + S + yq + ':' + el, key = K + mood + bl, q = { S, yaw: yq * Math.PI / 12, el, mood, bl };
+    // o.wk：没画过的叫 Worker 画，画好之前这一格先不画（bgkMiss 会加，外面存图的就先不存）
+    if (o.wk && chxHdAsk[key] !== 2 && !chxSpr.has(key)) { if (chxHdAsk[key] || (chxKey[d0.vk] === d0 && chxWkAsk({ k: 'head', d: d0.vk, o: q }, r => { chxHdAsk[key] = r ? 0 : 2; if (r) chxSprPut(key, r); }))) { chxHdAsk[key] = 1; bgkMiss.n++; return; } }
+    const s = chxSprite(key, K, () => chxHead(d0, q)), z = H / s.H;
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y); if (o.rot) { ctx.translate(0, -H / 2); ctx.rotate(o.rot); ctx.translate(0, H / 2); } ctx.scale((o.dir === -1 ? -1 : 1) * (o.sx || 1), o.sy || 1); ctx.drawImage(s.c, -s.x * z, (-s.y - s.y0) * z, s.c.width * z, s.c.height * z); ctx.restore();
   }
