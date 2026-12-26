@@ -319,7 +319,7 @@
   }
 
   function subscribe() {
-    const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
+    let subN = 0; const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
@@ -342,7 +342,7 @@
       .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
-        if (status === 'SUBSCRIBED') { chan.track(awMeta()); p2pPeers().forEach(p2pBack); if (netMsg) { netMsg = ''; render(); } refresh(); }
+        if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { p2p.drop = (p2p.drop || 0) + 1; netMsg = '网络不稳，重连中…'; render(); }
       });
     poll = setInterval(() => { refresh(); p2pDial(); }, 4000);
@@ -429,6 +429,11 @@
     if (n) setTimeout(p2pDial, 4100);
   }
   const p2pDead = c => !!(c && c._bk && Date.now() - c._bk > 4000 && p2pDown(c));
+  // 我自己回来了（房间线接回来、网络回来）：换了网络地址的话，跟 PeerJS 的那条线会死掉可是不会讲，打出去、打进来都没有人收到。4 秒后还有人没有直连就换一条新的，接好会自己全部重打（只换介绍人那条，通着的声音和资料线不受影响）
+  function p2pMine() {
+    p2pPeers().forEach(p2pBack); clearTimeout(p2p.mineT); const peer = p2p.peer;
+    p2p.mineT = setTimeout(() => { if (p2p.peer !== peer || !peer || peer.destroyed || peer.disconnected || !p2p.ok) return; if (p2pPeers().some(id => { const c = p2p.conns[id]; return !(c && c.open) || p2pDown(c); })) try { peer.disconnect(); } catch {} }, 4050);
+  }
   function p2pDial() { // 两个人里 id 比较小的那个负责打过去
     if (!p2p.ok || !p2p.peer || p2p.peer.destroyed || !code) return;
     p2pSweep();
@@ -464,7 +469,7 @@
     } catch {} };
     mk();
   }
-  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
+  window.addEventListener('online', () => { if (p2p.redo) p2p.redo(); p2pMine(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && p2p.redo) p2p.redo(); });
   function p2pStop() { try { micReset(); } catch {} try { p2p.peer && p2p.peer.destroy(); } catch {} p2p.peer = null; p2p.conns = {}; p2p.dial = {}; p2p.pend = {}; p2p.tries = {}; p2p.inPend = {}; p2p.gone = {}; p2p.room = ''; p2p.ok = false; }
   function netOut(body) { // 直连到的人走直连；有人直连不到才再走服务器（收到两次的会被丢掉）
     if (!chan) return; const pkt = { f: me.id, q: ++netSeq, ...body }, hs = p2pPeers(); let miss = !hs.length;
