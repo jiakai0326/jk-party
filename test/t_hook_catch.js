@@ -26,6 +26,9 @@ for (const [nm, hop, hole, lim] of [['没有换', 0, 0, 20], ['慢 3 秒', -3000
     while (m.t() < 7000 + hole) { if (m.t() > 3000 + hole * 0.9) on = 1; if (m.t() > tn) { tn = m.t() + 700 + R() * 900; dir = Math.atan2(550 - b.me.y, 700 - b.me.x) + (R() - 0.5) * 2.4; } b.g.joy = { x: Math.cos(dir), y: Math.sin(dir) }; m.net.step(); tr.push([b.me.x, b.me.y]); const o = tr[Math.max(0, tr.length - 4)]; if (m.t() > 3040 + hole && Math.hypot(a.sees.x - o[0], a.sees.y - o[1]) > 46) W += F; } }
   say(`换一台手机送位置，时钟${nm}：对得回来`, W / N <= lim, '错 ' + Math.round(W / N) + ' 毫秒');
 }
+for (const [nm, net] of [['平常', NET.平常], ['服务器', NET.服务器]]) for (const [who, D] of [['pb', 1120], ['pa', 1120], ['pb', 540], ['pb', 20000]]) { // 网络慢 / 手机在载地图，晚一点才看到这一局开始：以前整局的时间都慢这么多（自己还在倒数，别人已经可以打）
+  const m = match({ ...net, late: { [who]: D }, seed: 5 }), el = c => c.x('gouEl(gouG())'); let was = -1e9, back = 0; for (let t = 0; t < 2000; t += F) { m.net.step(); const e = el(m.a); if (e < was) back = 1; was = e; } const d = Math.abs(el(m.a) - el(m.b)); say(`${nm}网络，${who === 'pa' ? '我' : '他'}晚 ${D} 毫秒才看到开局：2 秒内两台的时间差不到 0.5 秒，时间不会倒退`, d < 0.5 && !back, '差 ' + d.toFixed(2) + ' 秒');
+}
 { // 刚重开网页，第一个收到的是闪现 / 被吞，不是位置：人不可以不见（位置变成 NaN，那一局都看不到他）
   const m = match({ lat: 60 }), { a, b } = m; b.me.sent = 1e12; for (let k = 0; k < 10; k++) m.net.step(); b.x('gouBlink')(b.me, 'pb', 0); for (let k = 0; k < 10; k++) m.net.step(); b.me.sent = 0; for (let k = 0; k < 60; k++) m.net.step();
   say('先收到闪现才收到位置：看得到他，站在对的地方', Math.hypot(a.sees.x - b.me.x, a.sees.y - b.me.y) < 5, a.sees.x + ',' + a.sees.y + ' 真的 ' + Math.round(b.me.x) + ',' + Math.round(b.me.y));
