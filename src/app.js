@@ -621,7 +621,7 @@
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
-    cupNext() { save(st => { const c = st.cup; if (!c || c.done) return false; c.i += 1; return cupBegin(st); }); },
+    cupNext() { const i = S && S.cup ? S.cup.i : -1; save(st => { const c = st.cup; if (!c || c.done || c.i !== i /* 连按两下：第二下不算，不然会跳过一场 */) return false; c.i += 1; return cupBegin(st); }); },
     cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
     match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
     pickGame(g) { if (S.game !== g) save(st => { st.game = g; st.rdy = null; }); },
