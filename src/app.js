@@ -635,7 +635,7 @@
   const resWho = (k, g) => (k === 'gomoku' || k === 'c4' ? g.p : k === 'street' ? g.pair : k === 'avalon' ? g.order : k === 'uno' || k === 'big2' ? g.seats : g.ids); // 真的有下场的人：旁边看的、排队等的不算；这几个游戏的名单不叫 ids
   function stampRes(st, rank) { const ids = ((st.g && resWho(st.game, st.g)) || Object.keys(rank)).filter(id => !isBot(id)); Object.keys(rank).forEach(id => { if (!isBot(id) && !ids.includes(id)) ids.push(id); }); st.res = { game: st.game, gid: st.gid || 0, t: Date.now(), ids, rank }; }
 
-  const awardTeam = (st, ids, pts = 2) => { matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
+  const awardTeam = (st, ids, pts = 2) => { if (!(pts > 0)) return stampRes(st, {}); /* 合作拿 0 分 = 有玩，不是大家赢 */ matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 
   // ───────── 大厅操作（房主） ─────────
   const lobby = {
