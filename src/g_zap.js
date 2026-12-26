@@ -446,7 +446,7 @@
       if (zp.rel && now >= zp.rel) { zp.rel = 0; zp.ammo = ZP.MAG; }
       if (zp.dead && !zp.out && zp.respawnAt && now >= zp.respawnAt) zpRespawn();
       // 时间到（房主判）
-      if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => save(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else save(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
+      if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
       if (G.mode === 'solo' && el >= E.dur && !zp.soloSent) zpSoloSave();
       // 准星：低频认人（一秒 3 次），准星下面有人就变红 / 黄，认得出是谁就写名字
       if (!zp.dead && el > -1 && !document.hidden && (zp.vis || zp.fake) && now - zp.liveT > ZP.LIVE_MS && !zp.liveBusy && !(zp.vis && zp.vis.busy)) { zp.liveT = now; zpLive(G); }
