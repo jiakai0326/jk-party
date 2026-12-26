@@ -3,7 +3,7 @@ const { boot, open, sleep, done } = require('./lib_auth');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, ok ? '' : typeof x === 'string' ? x : JSON.stringify(x)); if (!ok) bad++; };
 const until = async (f, ms = 8000) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { try { v = await f(); } catch { v = 0; } if (v) return v; await sleep(120); } return v; };
 const txt = (c, s) => c.page.evaluate(s => (document.querySelector(s) || {}).textContent || '', s), has = (c, s) => c.page.evaluate(s => !!document.querySelector(s), s), isIn = c => until(() => c.x("code === 'HALL'")), err = (c, re) => until(async () => re.test(await txt(c, '#auErr')));
-const ON = { on: true, must: true }; // must：一定要登入才进得了房间。上线的是 must: false（可以先直接玩），由 t_guest.js 测
+const ON = { on: true, must: true, google: false, mail: false }; // must：一定要登入才进得了房间。上线的是 must: false（可以先直接玩），由 t_guest.js 测
 const EN = '#auE, #auEm'; // 开了 Google：email 收着（#auEm），按了才有 #auE
 const ask = async c => { await c.page.waitForSelector(EN + ', #hall, #join'); if (!c.lob && !/(room|chal)=/.test(c.page.url()) && await has(c, EN)) await lob(c); if (!(await has(c, EN))) { await c.page.click(await has(c, '#hall') ? '#hall' : '#join'); await c.page.waitForSelector(EN); } }; // 在大厅的话，按进房间会叫登入
 const lob = async c => { c.lob = 1; await c.page.waitForSelector(EN + ', #hall'); if (await has(c, EN)) await c.page.click('#auBk'); await c.page.waitForSelector('#hall'); }; // 没登入：一打开就是登入页（2026-12-25），按返回先看大厅
