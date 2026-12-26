@@ -681,13 +681,18 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const cv = gou.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gou.rot = gouRot(W, H);
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr) || !gou.sa) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gou.sa = gouSA(); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let P, ku;
-    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou3Off(); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
-    if (gou.r3) { const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
+    if (gou.r3 && el > 1 && gouTooSlow(gou.r3, gou.raw)) gou2Go(G, W, H, dpr); // 画质和 30 格由 wkAuto 一个地方管（g_cam.js 接上的），这里只管真的太卡（< 18 帧，先给 wkAuto 8 秒自己降）换 2D：不延迟比好看重要
+    if (gou.r3 && (!gou.r3.wait || G.ph === 'play')) { gou.r3.wait = 0; const r = gou3Draw(G, dt); ctx.clearRect(0, 0, W, H); if (!r) return; P = r.P; ku = r.ku; }
     else { const r = gou2Draw(ctx, G, dt, W, H); P = r.P; ku = r.ku; }
     gou.pxu = ku; // 一格地图 = 几个像素（滑屏幕用）
     gou.P = P; // 测试拿来量两种拿法看到的范围
     if (G.ph === 'pick') return;
     gouOverlay(ctx, G, el, dt, W, H, P, ku);
+  }
+  function gou2Go(G, W, H, dpr) { // 要换 2D 了：先叫 Worker 把每个人画好一张，再换，换的那一下才不会停
+    const r3 = gou.r3; if (r3.off) return; if (chxWkBad) return gou3Off(); r3.off = 1; let left = 1, end = 0; const c = chxCv(2), g = c.getContext('2d'), h = GOU.R * Math.sqrt(W * H / GOU_VIEW) * 3.3; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const go = () => { if (end) return; end = 1; if (!gou || gou.r3 !== r3) return; const q = gouG(); if (gou.kof || !q || q.ph !== 'play') { r3.off = 0; return; } gou3Off(); }, one = () => { if (!--left) go(); }; setTimeout(go, 1200);
+    for (const id of G.ids) { const p = gouOf(id); left++; if (chx2Soon(g, id, -999, 0, h, { anim: 'idle', t: 0, yaw: Math.PI / 2 - ((p && +p.face) || 0) + gou.rot, shadow: false, team: G.team ? G.team[id] : null, even: true }, one)) left--; } one();
   }
   function gou2Draw(ctx, G, dt, W, H) { // 2D（3D 还没载好 / 载不到 / 太卡）
     const R = GOU.R, m = gou.me, iAmIn = gouIn(G, me.id) && !m.out;
@@ -942,8 +947,11 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     renderer.domElement.className = 'gou3d';
     gou.r3 = { renderer, scene, cam, grad, pl: {}, hk: [], it: {}, aims: [], q: skSoft() ? 2 : 0, my, floor, bushes, culls, myAim: mkStrip(0xffd43b), mkStrip, W: 0, H: 0, T, glowTex };
     const cv = $('#gouCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
+    const r3 = gou.r3; r3.wait = 1;
     // 下面这些不急着现在要：一次做一件，中间让画面先走，按开始才不会停很久。道具排在最后一击前面：那一步会把场景里藏着的全部先编好，第一次出道具才不会卡一下
-    const todo = [...gouGearPic(), ...GOU_HK.map(k => () => gouGearGeo(k)), () => { if (!r3.hk.length) r3.hk.push(gou3HookObj()); }, ...Object.keys(GOU_IT).map(ty => () => { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); }), gouKoPre], r3 = gou.r3;
+    // 前面几件（自己的人、地板、材质）做好之前先继续画 2D（r3.wait），第一格 3D 才不会全部挤在一起；已经开打就不等
+    const mk = id => () => { const q = gouG(); if (!q || !q.ids.includes(id) || r3.pl[id]) return; const o = (r3.pl[id] = gou3Hero(id, gouHero(q, id), q.team ? q.team[id] : null)); gou3Show(o, false); }, G0 = gouG();
+    const todo = [mk(me.id), () => renderer.initTexture(tex), () => renderer.compile(scene, cam), () => {}, () => { r3.wait = 0; const o = r3.pl[me.id], q = gouG(); if (o && q && q.ph === 'pick') o.c.set('cheer', { once: true, then: 'aim' }); }, ...gouGearPic(), ...GOU_HK.map(k => () => gouGearGeo(k)), ...(G0 ? G0.ids : []).map(mk), () => { if (!r3.hk.length) r3.hk.push(gou3HookObj()); }, ...Object.keys(GOU_IT).map(ty => () => { gou3ItemGet(ty); renderer.initTexture(gou.r3.itTex[ty]); }), gouKoPre];
     const go = () => { if (!gou || gou.r3 !== r3) return; const f = todo.shift(); if (!f) return; try { f(); } catch (e) { console.error('gou3Init', e); } setTimeout(go, 40); }; setTimeout(go, 40);
   }
   // ── 四套钩子装备：身体是玩家自己的人物，选的是「背什么、甩什么」。单位：1 = 人物身高，钩子朝 +z ──

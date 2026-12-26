@@ -1228,7 +1228,8 @@
   function chxPrep(whos, team, lv) { if (!chxWkGet()) return false; for (const w of [].concat(whos)) { const d = w && w.id ? w : chxOf(w); if (chxKey[d.id] !== (d.base || d)) return false; for (const l of lv || [1, 2, 3, 0]) for (const s of team ? [0, 1] : [0]) { const k = d.id + 'm' + l + (s ? 's' : ''); if (chxDat[k] || chxPrepped[k]) continue; chxPrepped[k] = 1; chxWkAsk({ k: 'mesh', d: d.id, l, s }, M => { delete chxPrepped[k]; if (!chxDat[k]) { if (M) chxDat[k] = M; else chxJob(() => { if (chxDat[k]) return false; s ? chxScarfM(d, l) : chxMesh(d, l, 0); }); } }); } } return true; }
 
   // 小图叫 Worker 画：同一张只叫一次，画好放进 chxSpr 再叫 ok()。回传 false = 这台没有 Worker
-  const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r && !chxSpr.has(key)) chxSprPut(key, r); for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
+  const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r) { if (!chxSpr.has(key)) chxSprPut(key, r); chxLastW[chxWho(d, o)] = r; } for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
+  const chxLastW = {}, chxWho = (d, o) => d.vk + o.S + (o.team || '') + o.el + o.even; // 这个人最近一张（不管转去哪边）：wk 用，转身那一下也不用当场画
   let chxNeed = null, chxBg = null, chxBg2 = 0; // chxNeed：chx2Soon 问「这一张有没有」；chxBg：chx2 的 o.wk，换动作时叫 Worker 画，画好之前先用上一张（一张都没有就当场画；wk: 2 = 先空着）
   const chxSprPut = (key, s) => { chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } };
   const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0, chxBudOn = 0;
@@ -1236,7 +1237,7 @@
   const chxBudTick = () => { chxBudT = performance.now(); chxBud = 7; if (chxBudOn > 1) { chxBudOn = 1; requestAnimationFrame(chxBudTick); } else chxBudOn = 0; };
   const chxSprite = (key, last, make) => { // 有就拿；没有就画，一格最多花 7 毫秒，画不完先用上一张
     let s = chxSpr.get(key); const now = performance.now(); if (now - chxBudT > 250) { chxBudT = now; chxBud = 7; } if (!chxBudOn) requestAnimationFrame(chxBudTick); chxBudOn = 2;
-    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } if (chxBg2 && !chxLast[last] && chxAskPic(key, chxBg, make(1))) return null; const old = chxLast[last]; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
+    if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } const old = chxLast[last] || (chxBg && chxLastW[chxWho(chxBg, make(1))]); if (chxBg2 && !old && chxAskPic(key, chxBg, make(1))) return null; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); if (chxBg) chxLastW[chxWho(chxBg, make(1))] = s; chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
     chxLast[last] = s; return s;
   };
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
