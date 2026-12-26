@@ -519,13 +519,16 @@
       const t = e.target; if (t === bg || t.closest('[data-mx]')) return micSheetX(); if (t.closest('[data-mf]')) return micFix();
       const m = t.closest('[data-mm]'); if (m) { const id = m.dataset.mm, p = MV.vol[id] || (MV.vol[id] = {}); p.m = p.m ? 0 : 1; micVolSet(id); }
     });
+    bg.addEventListener('pointerdown', e => { MV.pull = e.target.type === 'range' ? 1 : 0; });
     bg.addEventListener('input', e => { const t = e.target, id = t.dataset && t.dataset.mvv; if (id) { (MV.vol[id] || (MV.vol[id] = {})).v = +t.value / 100; micVolSet(id, 1); } });
     micSheetDraw();
   }
-  function micSheetDraw() {
+  for (const k of ['pointerup', 'pointercancel']) window.addEventListener(k, () => { MV.pull = 0; }, { capture: true, passive: true });
+  function micSheetDraw() { if (MV.sheet) shCalm('mic', micSheetGo); } // 手指按着里面的按钮、别人刚好开关麦：等放开、按到了才换（shell.js）
+  function micSheetGo() {
     if (!MV.sheet) return;
     const h = micSheetHTML(); if (h === MV.shH) return;
-    const ae = document.activeElement; if (ae && ae.type === 'range' && MV.sheet.contains(ae) && MV.shH) return; // 正在拉音量：先不要重画
+    if (MV.pull && MV.shH) return; // 手指 / 滑鼠正拉着音量：先不要重画，放开再画（以前看「选着哪一格」：手指拉不会选着，拉到一半就断；滑鼠拉完一直选着，单就不再更新）
     MV.shH = h; MV.sheet.firstChild.innerHTML = h; micPaint();
   }
   function micSheetHTML() {

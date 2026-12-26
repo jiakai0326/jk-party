@@ -9094,6 +9094,7 @@
   const rmSl = e => e.tagName === 'INPUT' && e.type === 'range' && !!e.onchange; // 拉的那种（飞船的拉杆）：拉到一半换掉 = 白拉。拉到第几格跟现在是第几个指令没有关系，所以只看还是不是同一关
   const rmKeyOf = e => { const g = S && S.phase === 'play' && S.g; return S ? JSON.stringify([code, S.phase, S.game, S.gid, S.hostId, S.rdy && S.rdy.at, g ? (rmSl(e) ? [g.ph, g.stage, g.round] : Object.values(g).filter(v => v === null || typeof v !== 'object')) : 0]) : ''; };
   function rmPress(e) { // 只管「按一下」的按钮（onclick）和拉杆；摇杆、按着不放的那些不等
+    if (MV.sheet && MV.sheet.contains(e.target)) { rmEl = null; return e.target !== MV.sheet; } // 开麦单不在 app / ov 里面：按着就等，换的是它自己（mic.js 的 micSheetDraw），房间照画
     let t = e.target; if (!rmSl(t)) while (t && t !== document && !t.onclick) t = t.parentElement;
     if (!t || t === document || (/^(CANVAS|INPUT|TEXTAREA)$/.test(t.tagName) && !rmSl(t)) || t.classList.contains('sheetbg') || !(app.contains(t) || ov.contains(t))) return false;
     rmEl = t; rmElK = rmKeyOf(t); return true;
