@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.73.0 — 2026-12-26 10:49
+- 第一次打开快很多：不到一秒就看到登入页
+- Previous README: `docs/archive/README_2026-12-26_1049.md`
+
 ## v0.72.0 — 2026-12-26 10:25
 - 勾勾乐：网络慢的时候别人走路不再一顿一顿，勾到的人不会弹回去
 - Previous README: `docs/archive/README_2026-12-26_1025.md`
