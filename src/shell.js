@@ -111,11 +111,12 @@
       <div class="sh-stage" id="shStage"><button class="sh-spot l" data-inv aria-label="叫朋友来"><u>＋</u></button><button class="sh-spot r" data-inv aria-label="叫朋友来"><u>＋</u></button><button class="sh-p meP" id="chBig" aria-label="换人物"><canvas></canvas><b>你</b></button></div></section>
       <div class="sh-body">${shErrH()}${OFF ? `${nmBox}<div class="gl sh-off"><b>${OFF === 'flag' ? '离线模式' : '现在没有网络'}</b><p class="gl-mu">一台手机对电脑玩，不用上网。成绩只记在这台手机。</p><button class="gl-btn" id="offGo">开始玩</button>${last && last.startsWith('OF') ? '<button class="gl-btn soft" id="resume">回到刚才的离线房间</button>' : ''}<button class="sh-lk" id="offOff">有网了？回到联机</button></div>`
       : `${nmBox}${last && last !== HALL && !String(last).startsWith('OF') ? `<button class="gl sh-row1" id="resume"><span>回到刚才的房间 <b>${esc(last)}</b></span>${shSvg('go')}</button>` : ''}
-        <div id="shRooms">${shRoomsH(R)}</div>
+        <div id="shCh" style="display:contents">${shChNote()}</div><div id="shRooms">${shRoomsH(R)}</div>
         <div class="sh-two"><button class="gl-btn soft" id="host">开自己的房间</button><button class="gl-btn soft" id="shCode">输入房间码</button></div>
         ${shH('今天的挑战')}<div id="shTd" style="display:contents">${shToday()}</div><div id="dpTd" style="display:contents"></div>`}</div>`;
   }
   function shRoomsH(R) { const all = R.some(r => r.code === HALL) ? R : [...R, { code: HALL, us: [], n: 0 }], cut = shMore ? all : all.slice(0, 3); if (!cut.some(r => r.code === HALL)) cut[2] = all.find(r => r.code === HALL); return shH('正在开的房间', all.length > 3 ? `<button id="shAllR">${shMore ? '收起来' : `全部 ${all.length} 间`}</button>` : '') + cut.map(shRoomCard).join(''); }
+  const shChNote = () => { const C = shChal(), n = C && C.note ? shGet(() => C.note(), null) : null; return n ? `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${esc(n.t)}</b><span>${esc(n.s)}</span></span></button>` : ''; }; // 我开的挑战大家都同意了：放在房间上面
   function shToday() {
     const C = shChal(), d = C && C.today ? shGet(() => C.today(), null) : null; // CHAL.today()：字串 = 直接放；{t 标题, s 一句, p 0..1}
     if (typeof d === 'string' && d) return `<button class="gl sh-ch" data-go="chal">${d}</button>`;
@@ -236,5 +237,5 @@
   // 有人来 / 走 / 换地方：只换大厅有变的地方（最快半秒一次）
   let shUpT = 0;
   function shUp() { if (shUpT) return; shUpT = setTimeout(() => { shUpT = 0; if (!shAlive() || shT !== 'hall' || !$('#shStage') || !$('#shRooms')) return; const L = shPeople(), t = shHallTop(L), h = shRoomsH(shRooms(L)), a = $('#shTop'), b = $('#shRooms'); shStage(L); if (a._h !== t) { a.innerHTML = a._h = t; $('#shInv').onclick = shInvite; } if (b._h !== h) { b.innerHTML = b._h = h; shBindRooms(); } }, 500); }
-  function shTdUp() { const e = $('#shTd'); if (!e || !shAlive() || shT !== 'hall') return; const h = shToday(); if (e._h === h) return; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } // 今天的挑战变了：只换那一格
+  function shTdUp() { if (!shAlive() || shT !== 'hall') return; for (const [e, h] of [[$('#shTd'), shToday()], [$('#shCh'), shChNote()]]) { if (!e || (e._h == null ? e.innerHTML : e._h) === h) continue; e.innerHTML = e._h = h; const b = e.querySelector('[data-go]'); if (b) b.onclick = () => { sfx.tap(); shGo(b.dataset.go); }; } } // 今天的挑战变了：只换那一格
   setTimeout(() => { try { shOnl().on(shUp); } catch {} try { const C = shChal(); if (C && C.on) C.on(shTdUp); } catch {} }, 0);
