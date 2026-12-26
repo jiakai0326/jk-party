@@ -44,6 +44,8 @@
   const chStreak = (c, p) => { const t = Math.min(c.day, c.days); let n = 0; for (let d = (p.vals[t - 1] || 0) >= c.target ? t : t - 1; d >= 1 && p.vals[d - 1] >= c.target; d--) n++; return n; };
   const chPhase = c => (c.state === 'open' ? 'open' : c.day < 1 ? 'soon' : c.day <= c.days ? 'live' : 'end');
   const chNow = c => (chPhase(c) === 'live' && c.me >= 0 ? c.people[c.me].vals[c.day - 1] || 0 : 0), chDone = c => c.people.filter(p => chPhase(c) === 'live' && p.vals[c.day - 1] >= c.target).length;
+  const chReady = c => !c.watch && c.state === 'open' && c.me === c.owner && c.people.length > 1 && c.people.every(p => p.ok); // 我开的、大家都同意了：就等我按开始
+  const chReadyT = c => (c.start < c.today || (c.start === c.today && chLate()) ? '大家都同意了，先改开始日期' : '大家都同意了，按开始'), chReadyS = c => `${chGoal(c)}，${c.people.length - 1} 个朋友在等你`;
   const chUrl = code => location.origin + location.pathname + '?chal=' + code;
 
   // ── 换画面 ──
@@ -66,7 +68,11 @@
   async function chBusy(b, f) { if (!b || b.disabled) return; b.disabled = true; b.classList.add('dis'); try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.classList.remove('dis'); } } }
   const chLeave = () => { if (chIn === 'box') return CHAL.mount(chBox); clearTimeout(chTm); chSeq++; ui.page = null; history.replaceState(null, '', location.pathname); home(); };
   const chEmp = (t, s, btn = '') => `<section class="gl ch-emp"><b>${t}</b>${s ? `<p>${s}</p>` : ''}</section>${btn}`;
-  const chBad = (r, retry, q) => { chShow(`${chTop('挑战', '', !q)}${chEmp(esc(r.err), '')}<button class="gl-btn ch-w" id="chRe">${r.net ? '再试' : '看我的挑战'}</button>`, r.net && q ? q : 'me'); chTap('chBk', chLeave); chTap('chRe', () => (r.net ? retry() : chList())); };
+  const chBad = (r, retry, q) => { // q = 从链接来的：码不对要讲下一步
+    const nx = !q || r.net ? '' : /开始了/.test(r.err) ? '开始了就不能再加人。叫朋友下次早一点发给你，或者自己开一个。' : /你不能加入/.test(r.err) ? '开的人把你请出去了，问一下他，或者自己开一个。' : /找不到/.test(r.err) ? '链接可能少了几个字，或者朋友取消了。跟朋友再拿一次链接，或者自己开一个。' : '';
+    chShow(`${chTop('挑战', '', !q)}${chEmp(esc(r.err), nx)}${nx ? '<button class="gl-btn ye ch-w" id="chNew3">自己开一个</button>' : ''}<button class="gl-btn ${nx ? 'soft ' : ''}ch-w" id="chRe">${r.net ? '再试' : '看我的挑战'}</button>`, r.net && q ? q : 'me');
+    chTap('chBk', chLeave); chTap('chRe', () => (r.net ? retry() : chU ? chList() : chNeed(chList))); chTap('chNew3', () => (chU ? chForm() : chNeed(() => chForm())));
+  };
 
   // 首页那张卡（外壳还没好的时候用）
   const chCard = () => (chAvail() ? `<button class="gl ch-go" id="chGo"><span><b>朋友挑战</b><small>每天${chNames('、')}。没做的，分给有做的</small></span><i>›</i></button>` : '');
@@ -79,6 +85,7 @@
   }
   async function chOpen(q) {
     chIn = 'page'; const cd = /^[A-Z2-9]{8}$/i.test(q) ? q.toUpperCase() : ''; chWait('', !cd); const at = chSeq; await chSess(); if (at !== chSeq) return;
+    if (!cd && q !== 'me') return chBad({ err: '找不到这个挑战' }, null, q); // 码少了字：先讲，不用先登入
     const next = () => (cd ? chDetail(cd) : chList()); chU ? next() : chNeed(next, cd);
   }
   async function chNeedName() { // 第一次进挑战：名字还没存（AUTH 有名字就用它的）
@@ -121,7 +128,7 @@
     const ph = chPhase(c), K = CH_K[c.kind], v = chNow(c), ok = ph === 'live' && v >= c.target, my = c.people[c.me], agr = c.people.filter(p => p.ok).length;
     const [n, p, btn] = ph === 'live' ? [chNum(chAmt(c.kind, v), chAmt(c.kind, c.target)), ok ? '今天做到了 ✓' : `今天还差 ${chLeft(c, v)}`, `<button class="gl-btn ${ok ? 'soft' : 'ye'} ch-w" id="chDoit">${ok ? (c.kind === 'run' ? '再跑一点' : '再做一点') : v && c.kind === 'run' ? '继续跑' : K.go}</button>`]
       : ph === 'soon' ? [`<div class="n s"><b>还有 ${1 - c.day} 天</b></div>`, `${chDate(c.start)} 开始，条件锁好了`, '']
-      : [chNum(agr, c.people.length), my.ok ? (agr === c.people.length ? '大家都同意了' : '个人同意了') : '等你看条件', `<button class="gl-btn ye ch-w" data-chc="${c.code}">${my.ok ? '去看看' : '看条件'}</button>`];
+      : [chNum(agr, c.people.length), my.ok ? (chReady(c) ? chReadyT(c) : agr === c.people.length ? '大家都同意了' : '个人同意了') : '等你看条件', `<button class="gl-btn ye ch-w" data-chc="${c.code}">${chReady(c) ? '去开始' : my.ok ? '去看看' : '看条件'}</button>`];
     return `<section class="ch-hero ${ok ? 'ok' : ''}"><div class="tp"><div class="l"><span>${chGoal(c)}</span>${n}<p>${p}</p></div><canvas class="ch-me" data-an="${ok ? 'cheer' : 'wave'}"></canvas></div>${btn}${ph === 'live' && c.kind === 'run' ? '<button class="ch-link on" id="chOther">用别的 app 跑了？</button>' : ''}</section>`;
   }
   const chDots = (c, p) => `<div class="ch-dots ${c.days > 10 ? 'many' : ''}">${p.vals.map((v, i) => `<i class="${v >= c.target ? 'y' : i < c.over ? 'n' : ''} ${i + 1 === c.day ? 't' : ''}">${v >= c.target ? '✓' : i < c.over ? '✕' : ''}</i>`).join('')}</div>`;
@@ -151,9 +158,9 @@
   }
   function chDraw(D) {
     let at, shown = ''; const draw = keep => {
-      shown = JSON.stringify(D); const L = D.list, h = chPickHero(L), live = h && chPhase(h) === 'live', rest = L.filter(c => c !== h), on = rest.filter(c => chPhase(c) !== 'end'), old = rest.filter(c => chPhase(c) === 'end'); chTdSet(L);
+      shown = JSON.stringify(D); const L = D.list, h = chPickHero(L), live = h && chPhase(h) === 'live', rd = L.filter(c => c !== h && chReady(c)), rest = L.filter(c => c !== h && !rd.includes(c)), on = rest.filter(c => chPhase(c) !== 'end'), old = rest.filter(c => chPhase(c) === 'end'); chTdSet(L);
       const own = chAu() === CHA ? `<button class="ch-link" id="chMe">${esc(chNm)}，改名字或登出</button>` : '';
-      at = chShow(`${chTop('挑战', '<button class="gl-btn sm soft" id="chNew">开一个挑战</button>', 1)}${chPend()}
+      at = chShow(`${chTop('挑战', '<button class="gl-btn sm soft" id="chNew">开一个挑战</button>', 1)}${rd.map(c => `<section class="gl ch-card ch-note" role="status"><h2>${chReadyT(c)}</h2><p class="ch-mu">${chReadyS(c)}</p><button class="gl-btn ye ch-w" data-chc="${c.code}">去开始</button></section>`).join('')}${chPend()}
         ${h ? chHero(h) : `<section class="ch-hero"><div class="tp"><div class="l"><span>${L.length ? '现在没有挑战' : '第一个挑战'}</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">每人放一点钱，每天做到就拿回。没做的那天，分给有做的人。</p><button class="gl-btn ye ch-w" id="chNew2">开一个挑战</button></section>${L.length ? '' : `<section class="gl ch-card ch-steps"><div class="ch-hd"><h2>怎么玩</h2></div><ul class="ch-rules"><li><i>1</i><span>选 <b>${chNames('</b>、<b>')}</b>，定每天做多少、几天</span></li><li><i>2</i><span>把链接发给朋友，大家同意了才开始</span></li><li><i>3</i><span>每天用手机数。这里看得到<b>谁做了、谁还没做</b></span></li></ul></section>`}`}
         ${live ? `${chCurve(h)}<section class="gl ch-card"><div class="ch-hd"><h2>今天 ${chDone(h)}/${h.people.length} 个人做到</h2><small>第 ${h.day}/${h.days} 天</small></div>${chWhos(h)}${chRows(h)}<button class="ch-more" data-chc="${h.code}">看每一天</button></section>` : ''}
         ${on.length ? `<div class="gl-h2">${h ? '我的其他挑战' : '我的挑战'}</div>${on.map(chItem).join('')}` : ''}
@@ -201,18 +208,18 @@
 
   // ── 一个挑战 ──
   async function chDetail(cd, data) {
-    let at, shown = '', was = '', late = false;
+    let at, shown = '', was = '', late = false, rdy = null, top = 0; // top = 1：跳回最上面（那一句在最上面）
     if (!data) {
       chWait(); at = chSeq; await chFlushSay(); let r = await chApi('ch_get', { p_code: cd }); if (r.err === '先写你的名字' && (await chNeedName())) r = await chApi('ch_get', { p_code: cd }); if (at !== chSeq) return;
       if (r.auth) return chNeed(() => chDetail(cd), cd); if (r.err) return chBad(r, () => chDetail(cd), cd); data = r.data;
     }
-    const draw = c => { shown = JSON.stringify(c); const ph = chPhase(c), first = !at || !$('.ch-body') || ph !== was; was = ph; at = chShow(`${chTop(c.watch ? `${esc(c.people[c.owner].name)} 的挑战` : ph === 'end' ? '结果' : ph === 'open' ? '看条件' : ph === 'soon' ? '快开始了' : '今天')}<div class="ch-body">${c.watch ? chWatchHTML(c, ph) : ph === 'open' ? chOpenHTML(c, late || chLate()) : ph === 'end' ? chEndHTML(c) : chLiveHTML(c, ph)}</div>`, c.code, !first); bind(c); again(); };
+    const draw = c => { shown = JSON.stringify(c); const ph = chPhase(c), rd = chReady(c), first = !at || !$('.ch-body') || ph !== was || top || (rd && rdy === false); if (rd && rdy === false) sfx.ok(); was = ph; rdy = rd; top = 0; chTdOne(c); at = chShow(`${chTop(c.watch ? `${esc(c.people[c.owner].name)} 的挑战` : ph === 'end' ? '结果' : ph === 'open' ? '看条件' : ph === 'soon' ? '快开始了' : '今天')}<div class="ch-body">${c.watch ? chWatchHTML(c, ph) : ph === 'open' ? chOpenHTML(c, late || chLate()) : ph === 'end' ? chEndHTML(c) : chLiveHTML(c, ph)}</div>`, c.code, !first); bind(c); again(); };
     const again = () => { clearTimeout(chTm); const my = at; chTm = setTimeout(async () => { if (my !== chSeq || !$('.ch-body')) return; if (!chSee() || $('.ch-full')) return again(); const r = await chApi('ch_get', { p_code: cd }); if (my !== chSeq) return; if ($('.ch-full')) return again(); if (r.data && JSON.stringify(r.data) !== shown) draw(r.data); else again(); }, window.__chPoll || 8000); };
     const act = (fn, a) => async b => chBusy(b, async () => { const r = await chApi(fn, a); if (r.err) { fx.toast(r.err); sfx.err(); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } return null; } sfx.ok(); if (r.data && r.data.people) draw(r.data); return r.data; });
     const bind = c => {
       chPendBind(); chTap('chBk', chList); chCvBind(c); chTap('chLike', () => chForm(null, c));
       chTap('chShare', () => { const l = chUrl(c.code), ok = () => fx.toast('链接复制了，发给朋友'); if (navigator.clipboard) navigator.clipboard.writeText(l).then(ok, () => fx.toast(l)); else fx.toast(l); });
-      const yes = b => chBusy(b, async () => { const r = await chApi('ch_join', { p_code: c.code, p_v: c.v, p_amount: c.amount }); if (r.data) { sfx.ok(); draw(r.data); return; } sfx.err(); if (/先改名字/.test(r.err)) { chRename('这里已经有人叫这个名字，换一个，朋友才分得出。', () => { const e = $('#chYes'); if (e) yes(e); }); return; } fx.toast(r.err); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } }); chTap('chYes', yes);
+      const yes = b => chBusy(b, async () => { const r = await chApi('ch_join', { p_code: c.code, p_v: c.v, p_amount: c.amount }); if (r.data) { sfx.ok(); top = 1; draw(r.data); return; } sfx.err(); if (/先改名字/.test(r.err)) { chRename('这里已经有人叫这个名字，换一个，朋友才分得出。', () => { const e = $('#chYes'); if (e) yes(e); }); return; } fx.toast(r.err); if (/改了|已经/.test(r.err)) { const g = await chApi('ch_get', { p_code: cd }); if (g.data) draw(g.data); } }); chTap('chYes', yes);
       chTap('chStart', b => chBusy(b, async () => { const r = await chApi('ch_start', { p_code: c.code }); if (r.data) { sfx.ok(); draw(r.data); return; } sfx.err(); fx.toast(r.err); if (/明天开始/.test(r.err)) { late = true; draw(c); } }));
       chTap('chTmr', act('ch_edit', { p_code: c.code, p_kind: c.kind, p_target: c.target, p_days: c.days, p_start: chToday(1), p_amount: c.amount, p_vis: c.vis })); chTap('chEdit', () => chForm(c));
       chTap('chOut', async b => { if (confirm('不参加了？')) { await chBusy(b, () => chApi('ch_out', { p_code: c.code })); chList(); } }); chTap('chVoid', async b => { if (confirm('取消这个挑战？')) { const r = await chBusy(b, () => chApi('ch_cancel', { p_code: c.code })); if (r && r.err) fx.toast(r.err); else chList(); } });
@@ -226,11 +233,14 @@
   const chWaBtn = (t, s) => `<a class="gl-btn ch-w ch-wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${s}</a>`;
   function chOpenHTML(c, lt) { // 等大家同意。lt = 今天太晚，不能今天开始
     const own = c.me === c.owner, my = c.people[c.me], mine = !!(my && my.ok), wait = c.people.filter(p => !p.ok), late = c.start < c.today, eve = lt && c.start === c.today, wa = `一起挑战：${chGoal(c)}，${c.days} 天，每人 ${CHS.rm(c.amount)}。没做的那天分给有做的人。现在不用付钱，做完朋友自己结。点进来看条件：${chUrl(c.code)}`;
+    const all = chReady(c), by = esc(c.people[c.owner].name), names = wait.map(p => esc(p.name)).join('、');
+    const go = !own ? '' : eve || (late && all) ? `<button class="gl-btn ye ch-w" id="chTmr">改成明天开始</button><p class="ch-mu c">${late ? '开始日期过了。' : '晚上 6 点后不能今天开始，不然有人来不及做。'}改了大家要再同意。</p>` : `<button class="gl-btn ye ch-w" id="chStart" ${c.people.length < 2 || wait.length || late ? 'disabled' : ''}>开始挑战</button><p class="ch-mu c">${late ? '开始日期过了，先改条件里的日期。' : c.people.length < 2 ? '最少要 2 个人才能开始。' : wait.length ? `等 ${names} 同意。` : '大家都同意了。开始后条件不能再改。'}</p>`;
+    const note = all ? `<section class="gl ch-card ch-note" role="status"><h2>${chReadyT(c)}</h2>${go}</section>` : mine && !own ? `<section class="gl ch-card ch-note" role="status"><h2>${wait.length ? '加入了，等大家同意' : '加入了，大家都同意了'}</h2><p class="ch-mu">${late ? `开始日期过了，叫 ${by} 改日期。` : wait.length ? `还没同意：${names}` : `等 ${by} 按开始。`}</p></section>` : ''; // 下一步是什么，放最上面
     const two = '<div class="ch-two"><button class="gl-btn soft" id="chEdit">改条件</button><button class="gl-btn soft" id="chVoid">取消挑战</button></div>', out = '<button class="ch-link" id="chOut">不参加了</button>';
-    return `<section class="gl ch-card ch-deal"><h2>${chGoal(c)}</h2><p class="ch-mu">${esc(c.people[c.owner].name)} 开的挑战</p>${chTri([['做几天', c.days + ' 天'], ['开始', chDate(c.start)], ['每人放', CHS.rm(c.amount), 'pr']])}${chRules(c)}</section>
+    return `${note}<section class="gl ch-card ch-deal"><h2>${chGoal(c)}</h2><p class="ch-mu">${by} 开的挑战</p>${chTri([['做几天', c.days + ' 天'], ['开始', chDate(c.start)], ['每人放', CHS.rm(c.amount), 'pr']])}${chRules(c)}</section>
       ${mine ? '' : `<button class="gl-btn ye ch-w" id="chYes">我同意，放 ${CHS.rm(c.amount)}</button><p class="ch-mu c">现在不用付钱。${my ? '条件改过了，要再同意一次。' : '开始后不能改，也不能退出。'}</p>${my ? out : ''}`}
       <section class="gl ch-card"><div class="ch-hd"><h2>谁参加</h2><small>${c.people.length} 个人</small></div>${c.people.map((p, i) => `<div class="ch-p">${chAv(c, i)}<span class="nm"><b>${esc(p.name)}${i === c.me ? '<em>你</em>' : ''}</b><small class="${p.ok ? 'ch-ok' : ''}">${p.ok ? '同意了 ✓' : '还没同意'}</small></span>${own && i !== c.me ? `<button class="ch-ib" data-chx="${p.seat}" aria-label="请出去">×</button>` : ''}</div>`).join('')}</section>
-      ${own ? eve ? `<button class="gl-btn ye ch-w" id="chTmr">改成明天开始</button><p class="ch-mu c">晚上 6 点后不能今天开始，不然有人来不及做。改了大家要再同意。</p>` : `<button class="gl-btn ye ch-w" id="chStart" ${c.people.length < 2 || wait.length || late ? 'disabled' : ''}>开始挑战</button><p class="ch-mu c">${late ? '开始日期过了，先改条件里的日期。' : c.people.length < 2 ? '最少要 2 个人才能开始。' : wait.length ? `等 ${wait.map(p => esc(p.name)).join('、')} 同意。` : '大家都同意了。开始后条件不能再改。'}</p>` : mine ? `<p class="ch-mu c">${late ? `开始日期过了，叫 ${esc(c.people[c.owner].name)} 改日期。` : `等 ${esc(c.people[c.owner].name)} 按开始。`}</p>` : ''}
+      ${all ? '' : go}
       ${mine ? `${chWaBtn(wa, '发 WhatsApp 叫朋友')}<button class="gl-btn soft ch-w" id="chShare">复制链接</button>` : ''}${own ? two : mine ? out : ''}${chCash()}`;
   }
   const chClaims = c => { const L = c.claims.filter(q => q.open); return L.length ? `<section class="gl ch-card"><div class="ch-hd"><h2>用别的 app 跑的</h2><small>要朋友确认</small></div>${L.map(q => `<div class="ch-p">${chAv(c, q.who)}<span class="nm"><b>${chKm(q.value)} 公里，${chMin(q.secs)}</b><small>${esc(c.people[q.who].name)}，第 ${q.d} 天${q.note ? '，' + esc(q.note) : ''}</small></span>${q.who === c.me ? '<span class="rt ch-wt">等朋友确认</span>' : `<button class="gl-btn sm" data-chf="${q.id}">确认</button>`}</div>`).join('')}<p class="ch-mu">先看过对方的截图，再按确认。算在送出的那一天。隔天半夜 12 点前要确认。</p></section>` : ''; };
@@ -295,14 +305,20 @@
   // ═══ 给外壳（HOME）用的 ═══
   //   CHAL.mount(el)  把挑战页放进 el（el 拿掉或藏起来就自己停；再进来再叫一次）。没开放 = 「快来了」
   //   CHAL.today()    大厅那一格：null 或 { title, unit, done, goal, day, days, code, s 一句话, p 0..1, ppl: [{ name, ch, cv, done, st 连续几天, me }] }，done / goal 是今天的数（俯卧撑、深蹲 = 几下，平板撑 = 秒，跑步 = 公里）
+  //   CHAL.note()     大厅最上面那一句：null 或 { t, s }（我开的挑战大家都同意了，等我按开始）
   //   CHAL.on(cb)     上面的数字变了会叫 cb；回传「不要再叫」的函数
   //   CHAL.open(code) 直接看那一个挑战
-  const chTd = { v: store.get('pg.chToday', null), at: 0, cb: new Set() };
+  const chTd = { v: store.get('pg.chToday', null), r: null, at: 0, tm: 0, cb: new Set() };
   function chTdSet(L) {
+    const q = L.find(chReady), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
+    clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater(); // 我开的还在等人：停在大厅时半分钟问一次，齐了就跳出来
     const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null, f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
     const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${c.kind === 'plank' ? `${chSec(chNow(c))}/${chSec(c.target)}` : `${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}`}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), st: chStreak(c, p), me: i === c.me })) } } : null;
-    if (JSON.stringify(n) === JSON.stringify(chTd.v)) return; chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
+    if (JSON.stringify(n) === JSON.stringify(chTd.v)) return void (ch && chTdTell()); chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
   }
+  const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chTdRdy = c => (chU ? { u: chU.id, c: c.code, t: chReadyT(c), s: chReadyS(c) } : null);
+  const chTdLater = () => { clearTimeout(chTd.tm); chTd.tm = setTimeout(() => { chTdLater(); const e = $('#shCh'); if (e && !document.hidden && e.parentElement.getClientRects().length) chTdGet(); }, window.__chPoll || 30000); }; // 不在大厅就不问；没有要等的，chTdSet 会停掉
+  const chTdOne = c => { if (chReady(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } }; // 在那一个挑战里看到的：大厅也跟着换
   const chTdTell = () => chTd.cb.forEach(f => { try { f(); } catch (e) { console.warn('CHAL.on', e); } });
   async function chTdGet() { chTd.at = Date.now(); const had = chAu().user(); if (!(await chSess())) return chTdSet([]); if (!had && chTd.v) chTdTell(); /* 刚读完存着的登入：先拿上次的给大厅画 */ if (chDraft.mine().length) await chFlushSay(); /* 没进挑战页也要送 */ const r = await chApi('ch_list'); if (r.data) chTdSet(r.data.list || []); }
   const chDoor = () => { chShow(`${chTop('挑战', '', 1)}<section class="ch-hero"><div class="tp"><div class="l"><span>每天一点点</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">登入一次，就看得到大家的挑战。</p><button class="gl-btn ye ch-w" id="chIn">登入</button></section>`); chTap('chIn', () => chNeed(chList)); };
@@ -311,6 +327,7 @@
   const CHAL = {
     async mount(el) { chIn = 'box'; chBox = el; if (!chAvail()) return void chSoon(); chWait('', 1); const at = chSeq; await chSess(); if (at !== chSeq) return; chU ? chList() : chDoor(); },
     today() { if (!chAvail()) return null; if (Date.now() - chTd.at > 6e4 && !document.hidden) chTdGet(); const v = chTd.v, u = chAu().user(); return v && v.on === chToday() && u && u.id === v.u ? v.x : null; }, // 换了人 / 登出了就不拿旧的
+    note() { const r = chTd.r, u = chAu().user(); return r && u && u.id === r.u && chAvail() ? r : null; },
     get live() { return !!chAvail(); }, // 开放了没有：没开放时外壳写「快来了」
     on(cb) { chTd.cb.add(cb); return () => chTd.cb.delete(cb); },
     open: code => chOpen(code),
