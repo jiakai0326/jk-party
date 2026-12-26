@@ -13,7 +13,7 @@ exports.root = file => { if (process.platform !== 'linux') { console.log('SKIP �
   let out = ''; const k = spawn('sudo', ['-E', 'env', 'PATH=' + process.env.PATH, 'HOME=' + process.env.HOME, process.execPath, file, ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'inherit'] });
   k.stdout.on('data', d => { out += d; process.stdout.write(d); });
   const note = () => { if (process.env.GITHUB_ACTIONS) try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=MIC3 ' + process.argv.slice(2).join(' ') + '::' + out.replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 60000) + '\n'); } catch {} };
-  const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('for i in 0 1 2 3 4 5; do sudo ip netns pids p$i | xargs -r sudo kill -9; done; sudo pkill -f t_mic3.js'); process.exit(1); }, 520000);
+  const late = setTimeout(() => { out += '\nFAIL 超过 520 秒，停掉\n'; console.log('FAIL 超过 520 秒'); note(); quiet('for i in 0 1 2 3 4 5; do sudo ip netns pids p$i | xargs -r sudo kill -9; done; sudo pkill -f ' + path.basename(file)); process.exit(1); }, 520000);
   k.on('exit', c => { clearTimeout(late); note(); process.exit(c == null ? 1 : c); }); return false; };
 
 function PROBE({ hz }) { if (!navigator.mediaDevices) return; // 每一页先跑：假的麦 + 量声音的耳朵
@@ -27,6 +27,8 @@ function PROBE({ hz }) { if (!navigator.mediaDevices) return; // 每一页先跑
     const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * 1.732; const n = c.createBufferSource(), ng = c.createGain(); n.buffer = b; n.loop = true; ng.gain.value = H.noise; n.connect(ng); ng.connect(d); n.start();
     o.start(); am.start(); vb.start(); H.set = (a, z, w) => { clearInterval(H.nz); if (w) H.nz = setInterval(() => { ng.gain.value = z * Math.exp((Math.random() - 0.5) * 2 * w); }, 120); /* w：杂音忽大忽小 */ H.amp = a; H.noise = z || 0; g.gain.value = a; ag.gain.value = a * 0.4; ng.gain.value = z || 0; }; return d.stream; };
   const fe = window.fetch; window.fetch = function (u, o) { if (u === '/bc' && o && o.body) { let e = '?'; try { e = JSON.parse(o.body).event; } catch {} H.sent[e] = (H.sent[e] || 0) + 1; H.sentB += o.body.length; const s = Math.floor(Date.now() / 1000); H.sentAt[s] = (H.sentAt[s] || 0) + 1; } return fe.apply(this, arguments); };
+  // 数开了几条线、几条还没关（手机会不会烫看这个）
+  { const R = window.RTCPeerConnection; H.pcs = new Set(); H.made = []; window.RTCPeerConnection = class extends R { constructor(...a) { super(...a); H.pcs.add(this); H.made.push(Date.now()); } }; H.openPc = () => { for (const p of H.pcs) if (p.signalingState === 'closed') H.pcs.delete(p); return H.pcs.size; }; }
   const sp = CSSStyleDeclaration.prototype.setProperty; CSSStyleDeclaration.prototype.setProperty = function (k, v) { if (k === '--lv' && this.getPropertyValue('--lv') !== String(v)) H.lvSets++; return sp.apply(this, arguments); };
   // 耳朵
   const F = new Float32Array(2048), has = (an, f) => { const bw = an.context.sampleRate / an.fftSize, k = Math.round(f / bw), at = i => F[i] === -Infinity ? -200 : F[i]; let p = -200; for (let i = k - 2; i <= k + 2; i++) p = Math.max(p, at(i)); const nb = []; for (let i = 8; i <= 14; i++) nb.push(at(k - i), at(k + i)); nb.sort((a, b) => a - b); return p > -62 && p - nb[7] > 14; };
