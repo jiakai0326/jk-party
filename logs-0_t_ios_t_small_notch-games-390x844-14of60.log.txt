@@ -1,0 +1,15 @@
+env 280 剩 0
+ios: WebKit 27.2
+ok   刘海 g_flap 844x340 
+ok   刘海 g_flap 932x380 
+ok   刘海 g_表情 844x340 
+ok   刘海 g_表情 932x380 
+ok   刘海 成绩单 390x844:land 照旧的抓得到 
+ok   刘海 成绩单 390x844:land 
+ok   刘海 成绩单 430x932:land 照旧的抓得到 
+ok   刘海 成绩单 430x932:land 
+ok   刘海 g_ladder 844x340 
+ok   刘海 g_ladder 932x380 
+用了 28 秒
+ok   没有程式错误 
+ALL OK
