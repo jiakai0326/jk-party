@@ -39,4 +39,4 @@ const CASES = {
     for (const c of all) await c.page.context().close();
   }
   const errs = await done(); say('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.log('FAIL crashed', String(e).slice(0, 200)); process.exit(1); });

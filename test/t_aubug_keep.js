@@ -34,4 +34,4 @@ const over = (h, ids, dt = 0) => h.ev(([ids, dt]) => window.__party.save(st => {
     say('the phone refuses to store: what was saved is still there until the page closes', r[0] === 5 && r[1] === 'gone', JSON.stringify(r)); await h.page.context().close();
   }
   const errs = await done(); say('no page errors', !errs.length, errs.slice(0, 5).join(' | ')); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.log('FAIL crashed', String(e).slice(0, 200)); process.exit(1); });
