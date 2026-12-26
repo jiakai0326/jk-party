@@ -82,7 +82,7 @@
     setTimeout(() => {
       const now = gouG(), g = now && now.seed === seed ? now : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
       const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
-      try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
+      try { sb.rpc('party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }).then(dpHookOld, () => {}); } catch {}
     }, 2000);
   }
 

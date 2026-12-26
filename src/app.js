@@ -7,10 +7,9 @@
   const ov = document.createElement('div'); ov.id = 'ov'; document.body.appendChild(ov); // 弹出来的那几张放这里，不跟游戏画面一起重画
   const NS = (() => { try { const a = (new URLSearchParams(location.search).get('as') || '').replace(/\W/g, ''); return a ? a + ':' : ''; } catch { return ''; } })(); // ?as=xx：同一个浏览器开第二个身份（测试用）
   const store = {
-    m: new Map(), // 手机不给存（空间满了、浏览器关掉储存）：先放在这里，关网页之前都还在。不然做完的挑战没送出去就没有了，也没有讲
-    get(k, d) { try { const v = store.m.has(k) ? store.m.get(k) : localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(NS + k, s); store.m.delete(k); } catch { store.m.set(k, s); } },
-    del(k) { store.m.delete(k); try { localStorage.removeItem(NS + k); } catch {} },
+    get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
   const uid = () => Math.random().toString(36).slice(2, 10);
   const CHARS = ['🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐷', '🐙', '🦄', '🐲', '👻', '🤖', '👽', '🐔', '🐧', '🦈', '🐶', '🐱', '🐰', '🐨', '🦖', '🐝', '🥷', '🧙', '🤠', '🧛', '🦸', '🧟', '🎅', '👸']; // 新来的人随机抽一个（都认得，会变成留下来的人物）。人物名单在 chx.js 的 CHX，加减主角不用改这里
@@ -132,33 +131,11 @@
 
   // 记成绩（有户口才记；同一局只记一次）
   const recorded = new Set();
-  // 📮 成绩要送到为止：打完那一刻断网 / 锁屏 / 切去 WhatsApp，先记在手机（pg.outbox），有网再送。服务器按 key 只算一次，多送也没事（没有按 key 只算一次的不可以放进来）。
-  // 一条 = { k, fn, a, at, n }。最多 40 条、留 3 天、服务器连续不收 8 次就不要了。
-  const OBX = { busy: false, ok: {} };
-  const boxGet = () => { const l = store.get('pg.outbox', []); return Array.isArray(l) ? l.filter(x => x && x.k && x.fn && Date.now() - x.at < 2592e5) : []; };
-  const boxSet = l => { if (l.length) store.set('pg.outbox', l.slice(-40)); else store.del('pg.outbox'); };
-  function boxSend(k, fn, a, done) { // done() = 服务器收到了
-    if (OFF) { Promise.resolve(sb.rpc(fn, a)).then(({ error }) => { if (!error) done(); }, () => {}); return; }
-    OBX.ok[k] = done; boxSet([...boxGet().filter(x => x.k !== k), { k, fn, a, at: Date.now(), n: 0 }]); boxFlush();
-  }
-  async function boxFlush() {
-    if (OBX.busy || OFF || !sb) return; OBX.busy = true; const bad = new Set();
-    try {
-      for (let x; (x = boxGet().find(q => !bad.has(q.k))); ) {
-        const { error } = await netRace(sb.rpc(x.fn, x.a)); if (netErr(error)) break; // 没网：全部留着，等下一次
-        if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; } // 服务器一时出错：下一轮再试
-        boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
-      }
-    } catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
-  }
-  { const kick = () => { if (!document.hidden && boxGet().length) boxFlush(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); setInterval(kick, 15000); setTimeout(kick, 4000); }
   // 每个人的数据表：不用登录（手机自己的玩家 id；有登录就是账号 id）。一局结束，自己的手机记自己的名次；服务器按 key 只算一次
-  const srSaw = { c: null, k: '' }; // 进房间时已经在那里的那一局：太久以前的不算。在我面前打完的一定算，不看手机时间（有人的手机时间快了二十分钟，成绩就一直不见）
   function statRec(V) {
-    dpSee(V); const r = V.res, rk = r ? r.gid + ':' + r.t : ''; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = rk; }
-    if (!sb || !r || !r.ids || !r.ids.includes(me.id) || (srSaw.k === rk && Date.now() - r.t > 10 * 60 * 1000)) return;
+    dpSee(V); const r = V.res; if (!sb || !r || !r.ids || !r.ids.includes(me.id) || Date.now() - r.t > 10 * 60 * 1000) return;
     const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) return; recorded.add(k);
-    boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay(V);
+    sb.rpc('party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }).then(({ error }) => { if (!error) dpMine(k, r.game, r.rank[me.id] || 0); }, () => {}); dpPlay(V);
   }
   // 📊 每个人的数据表
   async function statsPage() {
@@ -248,10 +225,7 @@
     if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
     if (data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
-    if (!known && c !== HALL && data.state.players.length >= MAX) { // 名单满了：里面有些人可能早就按「离开」走了，看报名那一张才算
-      const { data: rw, stop: s3 } = await netTry(() => sb.from('ndg_players').select('pid,name').eq('code', c), '进入房间 ' + c, my); if (s3) return;
-      if (!rw || seatN(data.state, rw) >= MAX) return home(ROOM_FULL);
-    }
+    if (!known && c !== HALL && data.state.players.length >= MAX) return home('房间满了（最多 ' + MAX + ' 人）');
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
     if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
     code = c;
@@ -264,13 +238,6 @@
     if (role === 'host') syncPlayers();
   }
 
-  const ROOM_FULL = '房间满了（最多 ' + MAX + ' 人）', seatIn = (st, rw, p) => isBot(p.id) || p.id === st.hostId || rw.some(x => x.pid === p.id); // 真的还占着位的人：电脑、房主、报名还在的（按离开的人没有报名了）
-  const seatN = (st, rw) => st.players.filter(p => seatIn(st, rw, p)).length;
-  let noSeat = 0; // 两个人同一秒抢最后一个位：没抢到的那个要讲清楚，不可以留在里面看得到、玩不到
-  setInterval(async () => {
-    if (!S || !code || code === HALL || role === 'host' || S.players.some(p => p.id === me.id) || !rows.some(x => x.pid === me.id) || seatN(S, rows) < MAX) { noSeat = 0; return; }
-    if (++noSeat < 4) return; noSeat = 0; const c = code; await netRace(sb.from('ndg_players').delete().eq('code', c).eq('pid', me.id)); if (code === c) { store.del('pg.lastRoom'); home(ROOM_FULL); }
-  }, 2000);
   async function loadRows() {
     const c = code;
     const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
@@ -528,8 +495,7 @@
       for (const r of rows) {
         const p = st.players.find(x => x.id === r.pid);
         if (p) { if (p.name !== r.name) { p.name = r.name; ch = true; } }
-        else { if (st.players.length >= MAX) { const i = st.players.findIndex(q => !seatIn(st, rows, q) && !isOn(q.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(q.id))); if (i >= 0) st.players.splice(i, 1); } // 满了：让早就走掉的人把位子让出来
-          if (st.players.length >= MAX) continue; st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
+        else if (st.players.length < MAX) { st.players.push({ id: r.pid, name: r.name, chips: st.startChips }); if (st.out) st.out = st.out.filter(x => x !== r.pid); ch = true; }
       }
       return ch;
     });
@@ -2329,7 +2295,7 @@
         if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
-          saveSure(st => {
+          save(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); } else award(st, shRank(gg)); }
@@ -2642,7 +2608,7 @@
           sn.ended = true;
           const tot = N * N, pct = snPct(G2);
           const out = Object.fromEntries(G2.ids.map(id => [id, G2.mode === 'land' ? { v: pct(id), k: sn.kills[id] || 0, t: sn.out[id] == null ? 1e9 : Math.round(sn.out[id]) } : { v: Math.max(sn.best[id] || 0, (sn.mine[id] || {}).best || 0), k: sn.kills[id] || 0 }]));
-          saveSure(st => {
+          save(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) {
@@ -3364,7 +3330,7 @@
     if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
       tg.ended = true;
       const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
-      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
+      save(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); });
     }
   }
   GAMES.tug = {
@@ -3668,7 +3634,7 @@
     set('#dgPpl', g.ids.filter(id => id !== dr).map(id => `<span class="${g.got[id] ? 'ok' : ''}">${avatar(id, 'sm')}<i>${g.got[id] ? '✓' : ''}</i></span>`).join(''), true);
     set('#dgFeed', dg.feed.slice(-5).map(f => `<p class="${f.cls}">${esc(f.tx)}</p>`).join(''), true);
     const box = $('#dgBox'); if (box) box.classList.toggle('got', !!g.got[me.id]);
-    if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) { const n = g.rno; saveSure(st => (st.g.rno !== n ? false : dgEnd(st))); }
+    if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) save(st => dgEnd(st));
     if (role === 'host') { // 电脑有时会猜到
       if (!dg.bot) dg.bot = Object.fromEntries(g.ids.filter(isBot).map(id => [id, Math.random() < 0.7 ? 14 + Math.random() * 45 : 1e9]));
       for (const [id, t] of Object.entries(dg.bot)) if (el > t && !g.got[id]) { dg.bot[id] = 1e9; save(st => dgGot(st, id)); }
@@ -5519,8 +5485,8 @@
     }
     // 房主：电脑
     if (role === 'host' && play) imBots(G, dt, now);
-    if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) saveSure(st => { if (st.g.ph !== 'meet' || st.g.meet.at !== G.meet.at) return false; imTally(st); });
-    if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) saveSure(st => { const g = st.g; if (g.ph !== 'eject' || g.ejAt !== G.ejAt) return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
+    if (role === 'host' && G.ph === 'meet' && G.meet && Date.now() > G.meet.end && fx.once('imend:' + G.meet.at)) save(st => { if (st.g.ph !== 'meet') return false; imTally(st); });
+    if (role === 'host' && G.ph === 'eject' && Date.now() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) save(st => { const g = st.g; if (g.ph !== 'eject') return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
     // 按钮状态
     if (inG && play) imButtons(G, alive, isImp, now);
     imDraw(G, alive, ghost, isImp, now);
@@ -7549,7 +7515,7 @@
     ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now()); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
-  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
+  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); f(); };
   const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 
   // ───────── 🎈 吹气球 ─────────
@@ -8664,7 +8630,7 @@
       const r = t.chk++, k = t.rows[r][t.lane];
       if (k >= 0) save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
     }
-    if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
+    if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
     if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane }); co.rx = { d: t.d, l: t.lane, at: now }; }
   }
   function txTick(g) { if (role === 'host') txHostTick(g); }
@@ -8747,8 +8713,8 @@
     b.d += b.v * dt; b.x += b.u * dt; b.inv = Math.max(0, b.inv - dt);
     if (Math.abs(b.x) > 0.9) { b.x = clamp(b.x, -0.9, 0.9); b.u = 0; b.v *= Math.exp(-2.5 * dt); }
     if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
-    if (b.d >= g.len && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coClear(st, q, 'boat'); }); }
-    else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
+    if (b.d >= g.len && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coClear(st, q, 'boat'); }); }
+    else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); }); }
     if (now - b.sent > 200) { b.sent = now; const p = { t: 'bp', d: +b.d.toFixed(2), x: +b.x.toFixed(3), v: +b.v.toFixed(2), u: +b.u.toFixed(2), i: b.inv > 0 ? 1 : 0 }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function boStroke(s) { // 我划了一下
@@ -8840,9 +8806,9 @@
       const y2 = q.y + q.vy * dt; if (wall(q.x, y2)) q.vy *= -0.35; else q.y = y2;
       const cx = Math.floor(q.x), cy = Math.floor(q.y), c = m[cy][cx], dc = Math.hypot(q.x - cx - 0.5, q.y - cy - 0.5);
       if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; save(st => { const s = st.g; if (s.ph !== 'run') return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
-      else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coClear(st, s, 'tilt'); }); }
+      else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coClear(st, s, 'tilt'); }); }
     }
-    if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
+    if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; save(st => { const s = st.g; if (s.ph !== 'run') return false; coOver(st, s, 'time'); }); }
     if (now - q.sent > 110) { q.sent = now; const p = { t: 'tb', x: +q.x.toFixed(3), y: +q.y.toFixed(3), vx: +q.vx.toFixed(2), vy: +q.vy.toFixed(2), k: q.dead > 0 ? 1 : 0, ax: +ax.toFixed(2), ay: +ay.toFixed(2) }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function tiTick(g) {
