@@ -26,7 +26,7 @@ exports.world = async (o = {}) => {
     if (w.old) return [401, { code: 'PGRST301', message: 'JWT expired', details: null, hint: null }];
     if (/^party_/.test(fn)) { if (fn === 'party_stat_add' && !W.keys.has(b.p_key)) W.keys.set(b.p_key, { ...b, by: row.u }); return [200, fn === 'party_stat_add' ? null : []]; }
     if (w.anon) return [401, { code: '42501', message: 'permission denied for function ' + fn, details: null, hint: null }]; // 这些函数只开给登入着的人
-    const D = C.db; C.clock.fix = now(); if (/^pp_/.test(fn) && !/^pp_(life|play_add)$/.test(fn)) { const r = A.rpc(fn, b, 'au-' + w.u); return r.error ? [400, { code: 'P0001', ...r.error }] : [200, r.data]; } if (/^pp_/.test(fn)) return [200, null];
+    const D = C.db; C.clock.fix = now(); if (/^pp_/.test(fn) && !/^pp_(life|play_add)$/.test(fn)) { const r = A.rpc(fn, b, 'au-' + w.u); return r.error ? [400, { code: 'P0001', ...r.error }] : [200, r.data]; } if (/^pp_/.test(fn)) return [200, fn === 'pp_life' && W.life ? W.life(w.u) : null]; // W.life = (谁) => 他的「这 7 天」
     for (const x of A.users) if (!D.users.some(y => y.id === x.id)) D.users.push({ id: x.id, email: 'au ' + x.email }); for (const [k, v] of Object.entries(A.people)) { D.people.set(k, v.name); D.face.set(k, { ch: v.ch, cv: v.cv }); D.pid.set(k, v.pid); } for (const [k, v] of Object.entries(A.pids)) D.pids.set(k, v.uid);
     const r = C.rpc(fn, b, 'ch-' + w.u); return r.error ? [400, { code: 'P0001', ...r.error }] : [200, r.data]; };
   // 收到了才算；W.lose(网址) = 服务器做了，回条不见
