@@ -207,3 +207,6 @@ t_rt 5
 t_chal_slow 5
 t_chal_eye 40
 t_chal_day 5
+# 挑战整条路（纯 node）：打数字、开着过半夜、退出、登入过期、手机放歪、分钱、最后一天半夜前后；race = 几个人同一秒按（真的 Postgres，只在 GitHub）
+t_chal_road 10
+t_chal_race 40
