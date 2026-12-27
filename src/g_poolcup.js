@@ -68,6 +68,8 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
     return { cup: 1, kind: key, ids, nm: (nm => Object.fromEntries(ids.map(id => [id, nm[st.players.findIndex(p => p.id === id)] || '?'])))(nmUniq(st.players)), seed: Math.floor(Math.random() * 1e9), T, tb: {}, ph: 'draw', q: 0,
       o: { lv: pick(o.lv, [0, 1, 2], 1), guide: pick(o.guide, [0, 1, 2], 2), timer: pick(o.ctm, [20, 30, 45], 30), call: sn ? 0 : +o.call ? 1 : 0, reds: pick(o.cred, [6, 10, 15], 6), lim: pick(o.lim, [0, 6, 10], 10) } };
   }
+  // 这一局打了多久（毫秒）：从自己手机看到开局那一刻算。g.t0 是开桌那台的时间，每台手机差几十秒，「剩几分」就不一样，换人管的时候会提早结束。中途才进来的才看 g.t0
+  const tqcEl0 = new Map(), tqcEl = g => { let t = tqcEl0.get(g.seed); if (t == null) { const n = Date.now(); if (tqcEl0.size > 60) tqcEl0.clear(); t = g.n ? Math.min(n, g.t0) : n; tqcEl0.set(g.seed, t); } return Date.now() - t; };
   function tqcTb(C, m) { // 开一局新的：第一局随机开球，之后轮流
     const k = m.fr[0] + m.fr[1], prev = C.tb[m.id], first = k && prev && prev.o1 != null ? 1 - prev.o1 : null, g = tqNewGame(C.kind, [[m.p[0]], [m.p[1]]], { ...C.o }, Math.random, first); g.o1 = g.turn; g.t0 = Date.now(); return g;
   }
@@ -108,7 +110,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
     const C = tqcG(), X = tqc; if (!C || !X || C.seed !== X.seed) return; const now = performance.now(), T = C.T;
     if (C.ph === 'draw') tqcDrawTick(C, now);
     for (const m of T.ms) { // 每一桌：几时轮到这一杆
-      const g = C.tb[m.id]; if (!g || m.ph !== 'play') continue; const k = g.seed + ':' + g.n, r = X.rt[m.id];
+      const g = C.tb[m.id]; if (!g || m.ph !== 'play') continue; tqcEl(g); const k = g.seed + ':' + g.n, r = X.rt[m.id];
       if (!r || r.k !== k) X.rt[m.id] = { k, at: now, go: now + (X.fast || window.__tqFast ? 0 : (r && g.shot && g.shot.n === g.n - 1 ? g.shot.ms : 0) + 250), bot: null, asked: 0 };
     }
     for (const id of T.seats) tqcGone(id, now); // 谁几时开始不在：一直记着，不用等轮到他
@@ -139,7 +141,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
       }
       if (X.skip[mid] && tqcBots(m)) { tqcSkipRun(C, m, g); if (X.busy) return; continue; }
       if (now < r.go) continue;
-      const lead = O.lim && m.st !== 'f' && Date.now() - g.t0 > O.lim * 60000 ? tqcLead(g) : -1; // 时间到：现在领先的人赢；一样多就打到有人领先
+      const lead = O.lim && m.st !== 'f' && tqcEl(g) > O.lim * 60000 ? tqcLead(g) : -1; // 时间到：现在领先的人赢；一样多就打到有人领先
       if (lead >= 0) return tqcAct(st => { const G = same(st); if (!G || G.ph !== 'play') return false; G.ph = 'over'; G.win = lead; G.n++; G.shot = null; G.fl = ''; G.msg = `时间到！@${lead} 领先，赢了`; tqcOver(st, mid); });
       const id = tqShooter(g), bb = tqcBots(m);
       if (isBot(id)) {
@@ -205,7 +207,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
     $$('.tqc-live [data-tqcs2]').forEach(e => { const [mid, i] = e.dataset.tqcs2.split(':'), m = trnM(T, mid); tqcSet(e, String(tqcScore(C, m, +i))); });
     $$('.tqc-live [data-tqct]').forEach(e => { const g = C.tb[e.dataset.tqct]; if (g) tqcSet(e, g.ph === 'play' ? `轮到 ${esc(tqcName(tqShooter(g)))}` : '这一局打完了'); });
     const cd = $('#tqcCd'); if (cd) { const mid = cd.dataset.m, at = X.rdy[mid], s = at ? Math.max(0, Math.ceil((tqcT('GAP') - (now - at)) / 1000)) : -1; tqcSet(cd, s < 0 ? '' : s ? `${s} 秒后开始` : '马上开始…'); }
-    const clk = $('#tqcClk'); { const g = C.tb[X.view], m = trnM(T, X.view); if (clk) { let h = ''; if (g && m && m.ph === 'play' && g.ph === 'play' && C.o.lim && m.st !== 'f') { const s = Math.max(0, Math.round(C.o.lim * 60 - (Date.now() - g.t0) / 1000)); h = s ? `剩 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '时间到'; } else if (m && trnBo(T, m) > 1) h = `第 ${m.fr[0] + m.fr[1] + (g && g.ph === 'over' ? 0 : 1)} 局 · ${m.fr[0]} : ${m.fr[1]}`; tqcSet(clk, h); } }
+    const clk = $('#tqcClk'); { const g = C.tb[X.view], m = trnM(T, X.view); if (clk) { let h = ''; if (g && m && m.ph === 'play' && g.ph === 'play' && C.o.lim && m.st !== 'f') { const s = Math.max(0, Math.round(C.o.lim * 60 - tqcEl(g) / 1000)); h = s ? `剩 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '时间到'; } else if (m && trnBo(T, m) > 1) h = `第 ${m.fr[0] + m.fr[1] + (g && g.ph === 'over' ? 0 : 1)} 局 · ${m.fr[0]} : ${m.fr[1]}`; tqcSet(clk, h); } }
     const off = $('#tqcOff'); { const m = trnM(T, X.view); let h = ''; for (const x of live) for (const id of x.p) { const t = tqcGone(id, now); if (x === m && t > 1200 && t < 1e8) h = `📵 ${esc(tqcName(id))} 断线了，再等 ${Math.max(0, Math.ceil((tqcT('AWAY') - t) / 1000))} 秒`; } if (off) { tqcSet(off, h); off.classList.toggle('on', !!h); } }
     // 「你下一场」：正在看别桌的时候提醒；轮到我出杆 → 带我回去
     const mm = tqcMy(C); if (mm) { const g = C.tb[mm.id], k = g.seed + ':' + g.n; if (g.ph === 'play' && tqShooter(g) === me.id && X.turn !== k) { X.turn = k; if (X.tab !== 'table' || X.view !== mm.id) { fx.toast('🎱 轮到你了'); sfx.ok(); fx.vib(40); tqcGo('table', mm.id); } } }
