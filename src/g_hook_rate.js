@@ -91,9 +91,17 @@
     const g0 = gouRl = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
     setTimeout(() => {
       const now = gouG(), g = now && now.seed === seed ? now : gouRl.seed === seed ? gouRl : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
-      const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
-      try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
+      const a = gouRatePack(g)[me.id]; if (a) gouRateSend(k, a);
     }, 2000);
+  }
+  // 整场完的时候锁着屏 / 没网，回来已经在打下一场：看不到成绩卡，以前那一场就没有评分（数据表有，评分没有）。所以每个人那一份跟着 st.res 走（前面三场也在），回来自己补（statRec 叫这里）
+  const GOU_RK = ['shot', 'hit', 'rate', 'ko', 'hooked', 'down', 'far', 'streak', 'save', 'won', 'rounds', 'win', 'mvp'];
+  function gouRatePack(g) { // id → [分, 照 GOU_RK 的次序]：写成一排数字，房间状态才不会变重
+    const q = gouStat(g), o = {}; for (const id of g.ids) { const x = q.by[id]; if (isBot(id) || !x) continue; const n = { ...x, rounds: g.round || 1, win: (g.team ? g.winT >= 0 && g.team[id] === g.winT : g.win === id) ? 1 : 0, mvp: q.mvp === id ? 1 : 0 }; o[id] = [x.score, ...GOU_RK.map(f => n[f])]; } return o;
+  }
+  const gouRateSend = (k, a) => { try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: a[0], p_d: Object.fromEntries(GOU_RK.map((f, i) => [f, a[i + 1]])), p_key: k }, dpHookOld); } catch {} };
+  function gouRateLate(V, r) { // r = st.res 或前面那几场的一份
+    const a = r.hk && r.hk.by[me.id], s = a && r.hk.s, k = `${V.code}:hook:${s}:${me.id}`; if (!a || !sb || OFF || recorded.has(k) || (V.phase === 'play' && V.g && V.g.seed === s)) return; recorded.add(k); gouRateSend(k, a); // 成绩卡还在 = gouRateSave 会记
   }
 
   // ── 数据表里的「勾勾乐评分」──

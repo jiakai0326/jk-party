@@ -41,7 +41,7 @@ const T = {
     for (const n of [3, 6]) await go('全部直连不通', n, i => X(i, '-p udp -d 10.77.0.0/24')); await go('PeerJS 也连不到', 6, () => {}, { noPeer: 1 }); },
   async blip() { // 房间的线（Supabase）自己断一下又接回来，网络没有事、直连没有事：直连的声音不可以跟着断
     const cs = await room(4); if (!cs.fast) { console.log('SKIP 连不到 PeerJS，没有直连'); return end(cs); } await micAll(cs); await sleep(14000);
-    for (const [nm, who] of [['一个人', [cs[1]]], ['全部人', cs]]) { await sleep(6000); await pull(cs); const t0 = now(); for (const c of who) L.srv().drop(c.id); await sleep(9000); await pull(cs); const S = span(cs, t0, now()); say(`${nm}的房间线断一下（约 3 秒接回来），直连是好的：声音没有断`, S.worst < 1.5, J(S)); }
+    for (const [nm, who] of [['一个人', [cs[1]]], ['全部人', cs]]) { let S; for (let go = 0; go < 3; go++) { await sleep(6000); await pull(cs); const t0 = now(); for (const c of who) L.srv().drop(c.id); await sleep(9000); const took = now() - t0; await pull(cs); S = span(cs, t0, now()); if (took < 14000) break; console.log(`     等 9 秒却过了 ${(took / 1000).toFixed(0)} 秒：测试机整台停住，再量一次`); } say(`${nm}的房间线断一下（约 3 秒接回来），直连是好的：声音没有断`, S.worst < 1.5, J(S)); }
     // 真的走掉的人：线要收掉，不可以一直留着（会烫）
     await cs[3].page.goto('about:blank'); const rest = cs.slice(0, 3), left = await until(async () => (await Promise.all(rest.map(c => c.ev(() => { const x = window.__party.x, m = x('mic'); return Object.keys(m.out).length + Object.keys(m.inc).length + Object.keys(x('p2p').conns).length; })))).every(n => n === 6), 25000, 500); say('走掉的人：25 秒内每一条线都收掉', left); if (!left) await dump(rest, '状态'); await end(cs); },
   async limit() { // 真的 Supabase 免费版会踢人：一分钟平均一秒超过 100 条。直连不通的人越多、讲话的人越多，越容易到
