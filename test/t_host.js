@@ -44,7 +44,7 @@ const G = {
   }
   if (!only.length || only.includes('reload')) for (const g of ['taxi', 'boat', 'rope', 'rocket']) { // 房主自己重开网页，几秒就回来（没有换人）：他从自己手机记着的地方接下去
     const c = G[g], k = src ? { src } : {}, W = world({ prov: 1, lat: 40 }), L = await W.room(['pa', 'pb', 'pc'], { pa: k, pb: k, pc: k }); L.forEach(real); const [h] = L, log = []; W.onSrv = (id, m) => { for (const e of (m.payload || {}).b || []) if (e && e.t === c.t && id === 'pa') log.push(e); };
-    h.lobby.bot(); await W.run(300); await h.save(st => { st.game = g; }); await W.run(300); h.lobby.start(); if (c.set) { await W.run(300); await h.save(st => { new Function('g', c.set)(st.g); }); } if (c.put) { await W.run(4500); h.x(c.put); } await W.run(c.pre || 9000); const x = c.v(log[log.length - 1]), n = log.length; const p = await W.phone('pa', k); real(p); p.x('joinRoom')(W.code); await W.run(4000); const y = log[n] ? c.v(log[n]) : NaN;
+    h.lobby.bot(); await W.run(300); await h.save(st => { st.game = g; }); await W.run(300); h.lobby.start(); if (c.set) { await W.run(800); await h.save(st => { new Function('g', c.set)(st.g); }); } /* 跟上面一样给够命，不然重开之前车就撞完了，没有东西可以接 */ if (c.put) { await W.run(4500); h.x(c.put); } await W.run(c.pre || 9000); const x = c.v(log[log.length - 1]), n = log.length; const p = await W.phone('pa', k); real(p); p.x('joinRoom')(W.code); await W.run(4000); const y = log[n] ? c.v(log[n]) : NaN;
     say(`reload ${g}: the host reloads the page, the team goes on from (nearly) the same place`, W.db().hostId === 'pa' && x > 0 && y >= x - 3, `${(+x).toFixed(2)} -> ${(+y).toFixed(2)}`); say(`reload ${g}: no errors`, !W.err.length, W.err.slice(0, 2).join(' ## '));
   }
   if (!only.length || only.includes('two')) for (const gap of [0, 20, 90]) { // 两个人差不多同时变房主：只有一个存得进去，另一个听他的
