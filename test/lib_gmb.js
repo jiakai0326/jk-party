@@ -22,7 +22,8 @@ const ev = (e, x = {}) => ({ target: e, currentTarget: e, pointerId: 1, button: 
 const name = e => (e.id ? '#' + e.id : '.' + e.className.split(' ')[0]) + (e.dataset && Object.keys(e.dataset).length ? JSON.stringify(e.dataset) : '');
 const WORDS = ['苹果', '海边', '老虎', '飞机', '咖啡', '山', '红色', '医生', '椅子', '雨伞', '学校', '月亮'];
 function press(p, e) { if (e.onpointerdown) { e.onpointerdown(ev(e)); if (e.onpointerup) p.w.setTimeout(() => e.isConnected && e.onpointerup && e.onpointerup(ev(e)), 60); if (e.onclick) e.onclick(ev(e)); } else e.onclick(ev(e)); return name(e); }
-function mash(p, no) { // 有得打字就打字，不然随便按一个
+function mash(p, no) { // 有得打字就打字，不然随便按一个（只按游戏里的：有的游戏按「结束」就回大厅，大厅的「请出去」「离开」不是这里要查的）
+  if (!p.st() || p.st().phase !== 'play') return '';
   for (const e of live(p)) if ((e.tag === 'input' || e.tag === 'textarea') && !e.value) { e.value = e.type === 'number' || /num|gnIn/i.test(e.id) ? String(1 + Math.floor(rnd() * 99)) : pick(WORDS) + Math.floor(rnd() * 90); if (e.oninput) e.oninput(ev(e)); }
   const k = keys(p, no); return k.length ? press(p, pick(k)) : '';
 }

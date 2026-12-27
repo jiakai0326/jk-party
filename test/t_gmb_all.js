@@ -7,12 +7,13 @@ const T = require('./lib_gmb'); let bad = 0; const no = (k, x) => { console.log(
 const ALL = 'draw spy imp wolf avalon whoami liar bomb quiz uno big2 gomoku count crew defuse blind insider spyf cham gartic charades emoji code wave same mind just quip fib likely wyr tod truth2 dixit cross numbomb guessnum rps c4 memory ladder maid slap ndg banluck hoo wheel angpao split seven burger chain pair lock diff sort mine simon memo seq sum mix kill eye tiles stack fruit catch mole miner tetris drum archery snake'.split(' ');
 const a = process.argv.slice(2), part = /^(\d)of(\d)$/.exec(a[0] || ''), list = part ? ALL.filter((k, i) => i % +part[2] === +part[1] - 1) : a.length ? a : ALL;
 const errs = W => [...new Set(W.err)].filter(x => !/children is not iterable|reading 'classList'/.test(x)); // 这两个是小画面自己没有的东西，不是游戏的错
+const why = (W, L) => { const a = W.db(); return L.filter(p => JSON.stringify(p.st()) !== JSON.stringify(a)).slice(0, 3).map(p => { const y = p.st() || {}, f = (u, v, t) => Object.keys({ ...u, ...v }).filter(q => JSON.stringify(u[q]) !== JSON.stringify(v[q])).map(q => t + q + ' ' + String(JSON.stringify(u[q])).slice(0, 60) + ' / ' + String(JSON.stringify(v[q])).slice(0, 60)); return p.id + ' ' + [...f({ ...a, g: 0 }, { ...y, g: 0 }, ''), ...f(a.g || {}, y.g || {}, 'g.')].join('，'); }).join('；'); };
 async function one(k) {
   T.seed(11); let [W, ...L] = await T.room(1); const G = L[0].x('GAMES')[k], cnt = [...new Set([G.min, G.min % 2 ? G.min + 2 : G.min + 1, G.max])].filter(n => n <= G.max);
   if (G.min > 1) { const H = L[0]; await H.save(st => { st.game = k; }); await W.run(400); H.lobby.start(); await W.run(1500); if (W.db().phase === 'play' && !W.db().players.some(p => p.bot)) no(k, `最少 ${G.min} 人，1 个人也开了`); }
   for (const n of cnt) { // 开得起来、乱按 12 秒
     [W, ...L] = await T.room(n); if (!(await T.begin(W, L, k))) { no(k, `${n} 个人开不起来`); continue; } await W.run(400); if (L.some(p => !p.x('V') || p.x('V').broken || T.see(p).length < 8)) no(k, `${n} 个人：有手机的画面是空的`);
-    for (let i = 0; i < 24; i++) { for (const p of L) T.mash(p); await W.run(500); } await W.until(() => T.same(W, L), 20000); await W.run(1500); await W.until(() => T.same(W, L), 5000); if (!T.same(W, L)) no(k, `${n} 个人：每台不一样`); if (errs(W).length) no(k, `${n} 个人：出错 ${errs(W)[0].slice(0, 160)}`);
+    for (let i = 0; i < 24; i++) { for (const p of L) T.mash(p); await W.run(500); } await W.until(() => T.same(W, L), 90000); await W.run(1500); await W.until(() => T.same(W, L), 30000); /* 12 个人每人连按 24 下，还没存完的会排队（真的只按一下：12 个人同一秒投票，4 秒存完）；这里看的是最后有没有一样 */ if (!T.same(W, L)) no(k, `${n} 个人：每台不一样　${why(W, L)}`); if (errs(W).length) no(k, `${n} 个人：出错 ${errs(W)[0].slice(0, 160)}`);
     if (L.some(p => p.x('V').broken)) no(k, `${n} 个人：画面坏了`);
   }
   // 连打 5 场，中间换去别的
