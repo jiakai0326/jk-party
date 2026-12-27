@@ -142,7 +142,9 @@ t_aubugc_sport:net 45
 t_aubugc_sport:tabs+day 50
 t_aubugc_room 150
 # 人物小图叫 Worker 画（2026-12-26）
-t_chx_wk 10
+t_chx_wk 16
+t_mozzie:draw 12
+t_mozzie:stand 10
 t_hook_catch 20
 # 当第一次用的朋友走一遍：横着登入的返回、键盘盖住「存」、开好挑战看得到「叫朋友」、名字没有被切（2026-12-26）
 t_newbie 25
@@ -201,3 +203,7 @@ t_link 15
 t_link_net:nat:3 120
 t_link_net:wall:3 120
 t_rt 5
+# 慢手机、断一下、休息完再做，数得准不准（纯 node）；eye = 认人工具自己停了要重开（浏览器）
+t_chal_slow 5
+t_chal_eye 40
+t_chal_day 5

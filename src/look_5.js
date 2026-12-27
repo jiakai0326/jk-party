@@ -18,9 +18,9 @@
   // 记每个人上一格在哪里，看他有没有在走（远端的人只有位置）
   function lk5Moving(key, x) { const m = lk5Moving.m || (lk5Moving.m = {}), o = m[key] || (m[key] = { x, mv: 0 }); if (Math.abs(x - o.x) > 0.6) o.mv = 6; else if (o.mv > 0) o.mv--; o.x = x; return o.mv > 0; }
   // 天台大乱斗的人：自己选的人物，走 / 跳 / 打 / 被打各有动作
-  function lk5BrMan(ctx, id, p, x, y, s, punching) { const f = p.face || 1, t = performance.now() / 1000, hit = p.hitT > 0, mv = lk5Moving('br' + id, p.x), an = hit ? 'hit' : punching ? 'punch' : p.air || p.a ? (p.vy > 60 ? 'fall' : 'jump') : mv ? 'run' : 'idle', A = CHX_AN[an];
+  function lk5BrMan(ctx, id, p, x, y, s, punching, wk) { /* wk 2 = 倒数，人还没画好先空着；1 = 开打了，一定要看得到人 */ const f = p.face || 1, t = performance.now() / 1000, hit = p.hitT > 0, mv = lk5Moving('br' + id, p.x), an = hit ? 'hit' : punching ? 'punch' : p.air || p.a ? (p.vy > 60 ? 'fall' : 'jump') : mv ? 'run' : 'idle', A = CHX_AN[an];
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 17 * s, 4.5 * s, 0, 0, 7); ctx.fill();
-    chx2(ctx, id, x, y, 84 * s, { anim: an, t: A && !A.loop ? A.d * (an === 'punch' ? 0.55 : 0.4) : t, dir: f, shadow: false, mood: hit ? 'hurt' : punching ? 'angry' : undefined, nb: 1, alpha: ctx.globalAlpha, ring: pcolor(id) });
+    chx2(ctx, id, x, y, 84 * s, { wk, anim: an, t: A && !A.loop ? A.d * (an === 'punch' ? 0.55 : 0.4) : t, dir: f, shadow: false, mood: hit ? 'hurt' : punching ? 'angry' : undefined, nb: 1, alpha: ctx.globalAlpha, ring: pcolor(id) });
     if (punching) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x + f * 30 * s, y - 42 * s, 20 * s, f > 0 ? -0.9 : Math.PI - 0.9, f > 0 ? 0.9 : Math.PI + 0.9); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + f * 48 * s, y - 40 * s, 6 * s, 0, 7); ctx.fill(); }
     if (hit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * s; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; ctx.moveTo(x + Math.cos(a) * 24 * s, y - 42 * s + Math.sin(a) * 24 * s); ctx.lineTo(x + Math.cos(a) * 36 * s, y - 42 * s + Math.sin(a) * 36 * s); } ctx.stroke(); }
   }
@@ -40,7 +40,7 @@
   }); c.q = W && c.width / ww; return c; }
   // 篮球传奇的人：自己选的角色 + 队伍颜色
   function lk5KbMan(ctx, id, p, x, y, s, team, hasBall, charging) { const t = performance.now() / 1000, mv = Math.abs(p.vx || 0) > 40 || lk5Moving('kb' + id, p.x), an = p.air ? (p.vy > 80 ? 'fall' : 'jump') : charging ? 'throw' : mv ? 'run' : 'idle', A = CHX_AN[an];
-    chx2(ctx, id, x, y, 124 * s, { anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, nb: 1, fit: 1 }); }
+    chx2(ctx, id, x, y, 124 * s, { wk: 2, anim: an, t: A && !A.loop ? A.d * 0.35 : t, dir: p.face || 1, shadow: false, team, nb: 1, fit: 1 }); }
   // 大乱斗：倒数的时候先画好每个人的动作（镜头远近几种大小），打起来才不会一顿一顿
   function lk5BrWarm(br, ids, h) { if (br.lk5w) return; br.lk5w = 1; const J = [['run'], ['idle'], ['fall'], ['jump'], ['punch', 'angry', 0.55], ['hit', 'hurt']].map(([a, mood, q]) => { const A = CHX_AN[a]; return A && { anim: a, mood, nb: 1, all: A.loop ? 1 : 0, t: A.loop ? 0 : A.d * (q || 0.4) }; }).filter(Boolean); for (const k of [1, 0.7, 0.5]) bgkWarm(ids, h * k, J); }
   // 「进了！」这种字：画一次存在 e.pic，之后 1:1 贴（每格重画字很吃力）
@@ -64,4 +64,4 @@
   function lk5Gold(ctx, x, y, r, t) { ctx.fillStyle = '#b7791f'; ctx.beginPath(); ctx.arc(x, y + r * 0.08, r, 0, 7); ctx.fill(); ctx.fillStyle = '#f2c230'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.6, y - r * 0.75); ctx.lineTo(x + r * 0.15, y - r); ctx.lineTo(x + r * 0.85, y - r * 0.5); ctx.lineTo(x + r, y + r * 0.2); ctx.lineTo(x + r * 0.4, y + r * 0.85); ctx.lineTo(x - r * 0.55, y + r * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.moveTo(x - r * 0.55, y - r * 0.6); ctx.lineTo(x + r * 0.1, y - r * 0.8); ctx.lineTo(x - r * 0.1, y - r * 0.2); ctx.lineTo(x - r * 0.65, y - r * 0.05); ctx.closePath(); ctx.fill(); const k = (t * 1.3 + x * 0.013) % 2; if (k < 0.3) { const q = r * 0.5 * Math.sin(k / 0.3 * Math.PI); ctx.fillStyle = '#fff'; ctx.fillRect(x + r * 0.35 - q, y - r * 0.45 - 1, q * 2, 2); ctx.fillRect(x + r * 0.35 - 1, y - r * 0.45 - q, 2, q * 2); } }
   // 钩爪（向量画的，跟着绳子的角度）
   function lk5Claw(ctx, x, y, ang, shut) { ctx.save(); ctx.translate(x, y); ctx.rotate(-ang); ctx.fillStyle = '#868e96'; ctx.fillRect(-5, -3, 10, 8); ctx.strokeStyle = '#ced4da'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; const o = shut ? 5 : 11; ctx.beginPath(); ctx.moveTo(-4, 4); ctx.quadraticCurveTo(-o - 5, 10, -o + 3, 20); ctx.moveTo(4, 4); ctx.quadraticCurveTo(o + 5, 10, o - 3, 20); ctx.moveTo(0, 5); ctx.lineTo(0, 15); ctx.stroke(); ctx.restore(); }
-  function lk5Miner(ctx, s, t) { chx2(ctx, me.id, 180, 101, 50, { anim: s.st === 'back' ? 'pull' : s.st === 'out' ? 'throw' : 'idle', t: s.st === 'out' ? CHX_AN.throw.d * 0.7 : t, view: 'front', shadow: false, mood: s.got ? 'happy' : undefined, fit: 1 }); }
+  function lk5Miner(ctx, s, t) { chx2(ctx, me.id, 180, 101, 50, { wk: 2, anim: s.st === 'back' ? 'pull' : s.st === 'out' ? 'throw' : 'idle', t: s.st === 'out' ? CHX_AN.throw.d * 0.7 : t, view: 'front', shadow: false, mood: s.got ? 'happy' : undefined, fit: 1 }); }

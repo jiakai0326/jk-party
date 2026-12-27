@@ -57,7 +57,7 @@
         } catch (err) { postMessage({ fail: String((err && err.message) || err) }); }
         return;
       }
-      let ps = [];
+      let ps = null; // 出错回 null，不是「没有人」
       try { const t = Math.max(lastT + 1, Math.round(m.t)); lastT = t; const r = pl.detectForVideo(m.img, t); ps = ((r && r.landmarks) || []).map(L => L.map(p => [p.x, p.y, p.visibility == null ? 1 : p.visibility])); } catch (_) {}
       postMessage({ id: m.id, ps });
     };
@@ -67,15 +67,16 @@
     if (!zpVisP) { zpVi.st = 'load'; zpVi.p = 0; zpVi.err = ''; zpVisP = zpVisWorker().catch(() => zpVisMain()).then(v => { zpVi.st = 'ok'; return v; }, e => { zpVi.st = 'fail'; zpVi.err = String((e && e.message) || e); zpVisP = null; throw e; }); }
     return zpVisP;
   }
+  const zpVisDrop = v => { zpVisP = null; try { v && v.off && v.off(); } catch {} }; // 认人工具自己停了（一直没有回答）：丢掉，下一次 zpLoadVis 重新载
   function zpVisWorker() {
     return new Promise((ok, no) => {
       if (typeof Worker === 'undefined' || window.__noVisionWorker) return no(new Error('no worker'));
       let w; try { w = new Worker(URL.createObjectURL(new Blob(['(' + ZP_WK.toString() + ')()'], { type: 'text/javascript' }))); } catch (e) { return no(e); }
-      const vs = { mode: 'worker', n: 0, wait: {}, busy: 0,
+      const vs = { mode: 'worker', n: 0, wait: {}, busy: 0, off() { w.terminate(); },
         detect(img) { return new Promise(res => { const id = ++vs.n; vs.wait[id] = res; vs.busy++; const cp = new ImageData(new Uint8ClampedArray(img.data), img.width, img.height); try { w.postMessage({ id, img: cp, t: performance.now() }, [cp.data.buffer]); } catch { delete vs.wait[id]; vs.busy--; res(null); return; } setTimeout(() => { if (vs.wait[id]) { delete vs.wait[id]; vs.busy--; res(null); } }, 2500); }); } };
-      const to = setTimeout(() => { try { w.terminate(); } catch {} no(new Error('timeout')); }, 60000);
+      let to = 0; const arm = () => { clearTimeout(to); to = setTimeout(() => { try { w.terminate(); } catch {} no(new Error('timeout')); }, 60000); }; arm(); // 60 秒完全没有动静才放弃；网络慢但还在下载就继续等
       w.onmessage = e => { const m = e.data;
-        if (m.prog) { zpVi.p = m.prog === 'model' ? Math.round(m.p * 100) : m.prog === 'init' ? 100 : 0; zpVi.ph = m.prog; }
+        if (m.prog) { arm(); zpVi.p = m.prog === 'model' ? Math.round(m.p * 100) : m.prog === 'init' ? 100 : 0; zpVi.ph = m.prog; }
         else if (m.ready) { clearTimeout(to); ok(vs); }
         else if (m.fail) { clearTimeout(to); try { w.terminate(); } catch {} no(new Error(m.fail)); }
         else if (vs.wait[m.id]) { const r = vs.wait[m.id]; delete vs.wait[m.id]; vs.busy--; r(m.ps); } };
@@ -86,7 +87,7 @@
   async function zpVisMain() { // 退路：主线程（会卡一点）
     const mod = await import(ZP_VB + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(ZP_VB + '/wasm');
     const pl = await mod.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: ZP_MODEL, delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 4 });
-    let lastT = 0; return { mode: 'main', busy: 0, detect(img) { try { const t = Math.max(lastT + 1, Math.round(performance.now())); lastT = t; const r = pl.detectForVideo(img, t); return Promise.resolve(((r && r.landmarks) || []).map(L => L.map(p => [p.x, p.y, p.visibility == null ? 1 : p.visibility]))); } catch { return Promise.resolve([]); } } };
+    let lastT = 0; return { mode: 'main', busy: 0, detect(img) { try { const t = Math.max(lastT + 1, Math.round(performance.now())); lastT = t; const r = pl.detectForVideo(img, t); return Promise.resolve(((r && r.landmarks) || []).map(L => L.map(p => [p.x, p.y, p.visibility == null ? 1 : p.visibility]))); } catch { return Promise.resolve(null); } } };
   }
   // 姿势点 → 人：头（圆）、身体（肩到大腿的框 + 看得到膝盖就加腿）、胸口（取颜色的地方）。都用画面像素
   function zpPersons(ps, W, H) {

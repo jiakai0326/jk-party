@@ -222,16 +222,22 @@
 
   // ── 画一个人（头 + 身体 + 脸上的东西）──
   const mzDk = new Map();
-  function mzMan(x, p, body, mood, o) { const h = p.H / 0.44; if (body) { x.save(); x.beginPath(); x.rect(-p.H, -p.H * 0.1, p.H * 2, p.H * (body === 2 ? 0.75 : 1.35)); x.clip(); chx2(x, p.id, 0, h * 0.56, h, { anim: 'idle', t: 0, yaw: 0, shadow: false }); x.restore(); } bgkHead(x, p.id, 0, 0, p.H, { yaw: 0, mood, ...o }); }
+  // 头和身体都叫 Worker 画，主线不停。都还没好：先放他的头像照（大厅看到的那张），头像也没有就画一颗他颜色的头。画好了才换成真的；之后换表情、换大小先用上一张
+  function mzHead(x, id, H, o) { return bgkHead(x, id, 0, 0, H, { yaw: 0, wk: 2, ...o }); }
+  function mzReady(x, id, H, hq) { const k = chxOf(id).vk, R = mz.rd || (mz.rd = {}); if (R[k] === 2) return true; const h = H / 0.44; x.save(); x.beginPath(); x.rect(0, 0, 0, 0); x.clip(); if (!R[k] && bgkHead(x, id, 0, 0, H, { yaw: 0, wk: 2, hq }) !== false) R[k] = 1; if (R[k] && chx2(x, id, 0, h * 0.56, h, MZ_BD) !== false) R[k] = 2; x.restore(); if (R[k] !== 2) bgkMiss.n++; return R[k] === 2; }
+  const MZ_BD = { anim: 'idle', t: 0, yaw: 0, shadow: false, wk: 2, hold: 1 };
+  function mzBody(x, id, H) { const h = H / 0.44; if (!chx2(x, id, 0, h * 0.56, h, MZ_BD)) bgkMiss.n++; }
+  function mzStand(x, id, H) { const im = bgkFaceIm(id, 'ok'), c = chxOf(id).c[0]; if (im) return x.drawImage(im, -H * 0.93, -H * 1.41, H * 1.86, H * 1.86); bgkE(x, c, 0, -H * 0.46, H * 0.46, H * 0.46, BGK_INK, 3); for (const d of [-0.17, 0.17]) bgkE(x, BGK_INK, d * H, -H * 0.42, H * 0.05, H * 0.07); }
+  function mzMan(x, p, body, mood, o) { if (!mzReady(x, p.id, p.H)) return mzStand(x, p.id, p.H); if (body) { x.save(); x.beginPath(); x.rect(-p.H, -p.H * 0.1, p.H * 2, p.H * (body === 2 ? 0.75 : 1.35)); x.clip(); mzBody(x, p.id, p.H); x.restore(); } mzHead(x, p.id, p.H, { mood, ...o }); }
   function mzPerson(x, g, p, now, dpr, o) {
     const f = mzFa(p.id), t = now / 1000, mine = o.mine, i = p.i || 0, H = p.H, b = o.bug, sh = now - f.sh < 320 ? Math.sin(now * 0.055) * (1 - (now - f.sh) / 320) : 0, sk = (now - f.sl) / 300, z = MZ.Z[f.z], side = z.x || (f.z % 2 ? 0.2 : -0.2);
     const kick = sk < 1.6 ? Math.exp(-3.2 * sk) * Math.cos(sk * 7) : 0, rot = sh * 0.16 - Math.sign(side) * kick * 0.26 * (sk > 0.25 ? 1 : 0) + Math.sin(t * 1.1 + i * 2) * 0.025, bob = Math.sin(t * 2.1 + i * 1.7) * H * 0.012, sq = sk > 0.2 && sk < 1 ? Math.sin((sk - 0.2) * 3.9) * 0.09 : 0;
     let mood = now < f.mu ? f.mood : o.mood || 'ok'; if (now >= f.mu && b) mood = 'scared'; const mir = o.mir ? -1 : 1, blink = (t + i * 1.31) % 4.1 < 0.13;
     x.save(); x.translate(p.x + sh * H * 0.09, p.y + bob); if (o.dark) {
-      const key = chxOf(p.id).vk + Math.round(H * dpr); let c = mzDk.get(key); if (!c) { if (mzDk.size > 16) mzDk.clear(); c = bgkCv(H * 2.6 * dpr, H * 2.9 * dpr); const q = c.getContext('2d'); q.scale(dpr, dpr); q.translate(H * 1.3, H * 1.6); mzMan(q, p, 1, 'ok', {}); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(20,16,58,.93)'; q.fillRect(-H * 2, -H * 2, H * 4, H * 4); mzDk.set(key, c); if (now - mz.t0k < 900) mzDk.delete(key); }
+      const key = chxOf(p.id).vk + Math.round(H * dpr); let c = mzDk.get(key); if (!c) { if (mzDk.size > 16) mzDk.clear(); c = bgkCv(H * 2.6 * dpr, H * 2.9 * dpr); const q = c.getContext('2d'); q.scale(dpr, dpr); q.translate(H * 1.3, H * 1.6); const n0 = bgkMiss.n; mzMan(q, p, 1, 'ok', {}); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(20,16,58,.93)'; q.fillRect(-H * 2, -H * 2, H * 4, H * 4); mzDk.set(key, c); if (now - mz.t0k < 900 || bgkMiss.n !== n0) mzDk.delete(key); }
       x.drawImage(c, -H * 1.3, -H * 1.6, H * 2.6, H * 2.9); if (!blink) for (const d of [-0.2, 0.2]) { bgkE(x, '#fff', d * H, -H * 0.42, H * 0.075, H * 0.09); bgkE(x, BGK_INK, d * H + Math.sin(t) * H * 0.02, -H * 0.41, H * 0.034, H * 0.045); } x.restore(); return; }
-    x.scale(mir, 1); if (!o.nobody) { const h = H / 0.44; x.save(); x.beginPath(); x.rect(-H * 1.2, -H * 0.12, H * 2.4, o.cut || H * 1.4); x.clip(); chx2(x, p.id, 0, h * 0.56, h, { anim: 'idle', t: 0, yaw: 0, shadow: false }); x.restore(); }
-    x.rotate(rot * mir); bgkHead(x, p.id, 0, 0, H, { yaw: 0, mood: mood === 'ok' ? undefined : mood, blink, sx: 1 + sq, sy: 1 - sq, hq: mine });
+    x.scale(mir, 1); const rdy = mzReady(x, p.id, H, mine); if (rdy && !o.nobody) { x.save(); x.beginPath(); x.rect(-H * 1.2, -H * 0.12, H * 2.4, o.cut || H * 1.4); x.clip(); mzBody(x, p.id, H); x.restore(); }
+    x.rotate(rot * mir); if (!rdy) mzStand(x, p.id, H); else mzHead(x, p.id, H, { mood: mood === 'ok' ? undefined : mood, blink, sx: 1 + sq, sy: 1 - sq, hq: mine });
     (g.mk[p.id] || []).forEach((m, j) => mzMark(x, MZ.Z[m[0]].x * H, -MZ.Z[m[0]].y * H, H, m[1], j + 1)); f.red = f.red.filter(r => now - r.at < 2600); for (const r of f.red) mzPrint(x, MZ.Z[r.z].x * H, -MZ.Z[r.z].y * H, H * 0.24, Math.min(0.75, (2600 - (now - r.at)) / 1200), MZ.Z[r.z].x > 0 ? -1 : 1);
     if (b && !mine) { // 别人脸上的虫：只有这里才画得到
       const a = mzT(g, b), zi = mzZone(b, a), Z = MZ.Z[zi], hx = b.h ? a - b.f - b.h : -1, k = clamp(a / b.f, 0, 1), e = 1 - Math.pow(1 - k, 2), sd = b.n % 2 ? 1 : -1; let bx = Z.x * H, by = -Z.y * H, fly = k < 1;
@@ -257,7 +263,7 @@
     const hot = M.dirty || M.parts.length || wait > -500 || Object.keys(g.bugs || {}).length || Object.values(M.fa).some(f => now - f.sl < 700 || now - f.sh < 400);
     if (g.ph === 'over' ? age > 3400 && !M.dirty : !hot && now - (M.at || 0) < 48) return; if (now - (M.at || 0) < 14) return; M.at = now; M.dirty = 0;
     const F = bgkFit(M.cv, 2); if (!F) return; const [x, W, H, dpr] = F; if (!M.L || M.L.W !== W || M.L.H !== H || M.L.mode !== mode) { M.L = mzLayout(g, W, H, mode); M.L.p.forEach((p, i) => (p.i = i + 1)); } const L = M.L; M.n = (M.n || 0) + 1;
-    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; if (g.ph === 'over') return mzPhoto(x, g, L, now, age, dpr);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; const miss = bgkMiss.n; if (g.ph === 'over') { mzPhoto(x, g, L, now, age, dpr); if (bgkMiss.n !== miss) M.dirty = 1; /* 还有人没画好：3.4 秒后也要再画 */ return; }
     const sk = g.stage, t = now / 1000, mir = g.stage === 4, bg = bgkLayer(`mz${sk}|${W}x${H}`, W, H, dpr, (q, w, h) => mzScene(q, w, h, sk, L.fl), 1); bgkBlit(x, bg, 0, 0, 1, dpr);
     for (let i = 0; i < 7; i++) { const a = W * (0.08 + ((i * 41) % 84) / 100) + Math.sin(t * 0.7 + i * 2) * 16, b = L.fl * (0.45 + ((i * 29) % 40) / 100) + Math.cos(t * 0.9 + i) * 9, k = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.9); if (k > 0.15) { bgkGlow(x, a, b, 11, '#d8ff7a', k * 0.8); bgkE(x, `rgba(240,255,170,${k})`, a, b, 1.7); } } // 萤火虫
     const pr = M.pred || {}, bugs = g.ph === 'run' ? g.bugs : {}; 
@@ -279,16 +285,16 @@
     }
     mzParts(x, now);
     if (g.ph === 'clear') { const k = Math.min(1, age / 260); x.fillStyle = `rgba(14,8,44,${0.45 * k})`; x.fillRect(0, 0, W, H); bgkRays(x, W, H, W / 2, H * 0.4, 'rgba(255,224,130,.16)', t); bgkBig(x, '撑过去了！', W / 2, H * 0.4, Math.min(58, W * 0.14) * (0.6 + 0.4 * k)); bgkTx(x, `${MZ.ST[g.stage].tm} ✓`, W / 2, H * 0.4 + 52, 20, '#fff'); }
-    else if (wait > -300) { mzIntro(x, g, L, now, wait); if (L.me && wait > 300) mzWarm(L.me.H, dpr); }
+    else if (wait > -300) { mzIntro(x, g, L, now, wait); if (L.me && wait > 300 && bgkMiss.n === miss) mzWarm(L.me.H, dpr); /* 大家都画好了才做自己的其他表情 */ }
   }
   const MZ_MOOD = [undefined, 0, 'scared', 'angry', 'happy', 'hurt', 'ko'];
   function mzWarm(H, dpr) { // 看说明的时候，先把自己大脸的每个表情画好（一格一个）：打下去才不会卡
-    const k = me.ch + '|' + me.cv + '|' + Math.round(H * dpr); if (mz.wk !== k) { mz.wk = k; mz.wi = 0; } if (mz.wi >= MZ_MOOD.length) return; const c = mz.wc || (mz.wc = document.createElement('canvas')), q = c.getContext('2d'), m = MZ_MOOD[mz.wi++]; c.width = c.height = 2; q.setTransform(dpr, 0, 0, dpr, 0, 0); bgkHead(q, me.id, -9999, 0, H, { yaw: 0, mood: m || undefined, blink: m === 0, hq: 1 });
+    const k = me.ch + '|' + me.cv + '|' + Math.round(H * dpr); if (mz.wk !== k) { mz.wk = k; mz.wi = 0; } if (mz.wi >= MZ_MOOD.length) return; const c = mz.wc || (mz.wc = document.createElement('canvas')), q = c.getContext('2d'), m = MZ_MOOD[mz.wi++]; c.width = c.height = 2; q.setTransform(dpr, 0, 0, dpr, 0, 0); bgkHead(q, me.id, -9999, 0, H, { yaw: 0, wk: 1, mood: m || undefined, blink: m === 0, hq: 1 });
   }
   function mzIntro(x, g, L, now, wait) { // 每关开头：几点、新来了什么、怎样办
     const { W, H } = L, s = MZ.ST[g.stage], t = now / 1000, al = clamp((wait + 300) / 300, 0, 1), w = Math.min(W - 28, 400), h = 262, free = L.land && L.pan ? L.pan.x : W, a = free / 2, b = clamp(H * 0.44, h / 2 + 8, Math.max(h / 2 + 8, H - h / 2 - 8)), sc = Math.min(1, (H - 16) / h, (free - 16) / w); x.save(); x.globalAlpha = al; x.fillStyle = 'rgba(12,8,40,.6)'; x.fillRect(0, 0, W, H); x.translate(a, b); x.scale(sc, sc); bgkB(x, '#2a1b3d', -w / 2 + 3, -h / 2 + 7, w, h, 26); bgkB(x, bgkG(x, 0, -h / 2, 0, h / 2, 0, '#4b3a8c', 1, '#2f2463'), -w / 2, -h / 2, w, h, 26, BGK_INK, 4); bgkB(x, null, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 21, 'rgba(255,224,130,.55)', 2);
     bgkTx(x, `第 ${g.stage} / 5 关 · ${s.tm}`, 0, -h / 2 + 28, 16, '#ffe27a'); const y = -h / 2 + 90; bgkGlow(x, 0, y, 74, '#ffd98a', 0.5);
-    if (s.new === 'm') mzMos(x, 6, y, 44, t, 0.25 + 0.25 * Math.sin(t * 2), 0); else if (s.new === 'b') mzBee(x, 0, y, 44, t, 1); else if (s.new === 'f') mzFlies(x, 0, y, 42, t); else if (s.new === 'x') { bgkE(x, '#ffc93c', 0, y, 40, 47, BGK_INK, 4); bgkE(x, '#bfe3f4', 0, y, 31, 38, BGK_INK, 3); bgkHead(x, me.id, 0, y + 26, 40, { yaw: 0, dir: -1, mood: 'wow' }); } else { bgkE(x, '#ffb347', 0, y - 26, 9, 16 + Math.sin(t * 11) * 2, BGK_INK, 3); bgkE(x, '#fff3b0', 0, y - 22, 4, 8); bgkB(x, '#fff1d6', -13, y - 8, 26, 46, 5, BGK_INK, 3.5); bgkE(x, '#c98a4b', 0, y + 40, 32, 8, BGK_INK, 3); }
+    if (s.new === 'm') mzMos(x, 6, y, 44, t, 0.25 + 0.25 * Math.sin(t * 2), 0); else if (s.new === 'b') mzBee(x, 0, y, 44, t, 1); else if (s.new === 'f') mzFlies(x, 0, y, 42, t); else if (s.new === 'x') { bgkE(x, '#ffc93c', 0, y, 40, 47, BGK_INK, 4); bgkE(x, '#bfe3f4', 0, y, 31, 38, BGK_INK, 3); bgkHead(x, me.id, 0, y + 26, 40, { yaw: 0, dir: -1, wk: 2, mood: 'wow' }); } else { bgkE(x, '#ffb347', 0, y - 26, 9, 16 + Math.sin(t * 11) * 2, BGK_INK, 3); bgkE(x, '#fff3b0', 0, y - 22, 4, 8); bgkB(x, '#fff1d6', -13, y - 8, 26, 46, 5, BGK_INK, 3.5); bgkE(x, '#c98a4b', 0, y + 40, 32, 8, BGK_INK, 3); }
     bgkBig(x, s.h + '！', 0, 26, 32); const ls = g.stage === 1 ? ['自己的手机看不到，', '朋友看到会喊 → 打自己脸上那里'] : [s.s]; ls.forEach((l, i) => { let z = 17; x.font = `800 ${z}px sans-serif`; const m = x.measureText(l).width; if (m > w - 34) z *= (w - 34) / m; bgkTx(x, l, 0, 62 + i * 24, z, '#fff', { lw: 3 }); }); bgkTx(x, g.stage === 1 ? mzTeach : `被咬 ${g.L} 次就输`, 0, h / 2 - 20, 12.5, '#c9bff5', { s: 0 }); const c = Math.ceil(wait / 1000); if (c > 0 && c <= 3) { bgkE(x, '#ff6b5a', w / 2 - 14, -h / 2 + 14, 21, 21, BGK_INK, 3.5); bgkTx(x, String(c), w / 2 - 14, -h / 2 + 15, 22, '#fff'); if (fx.once(`${mz.key}:cd${g.stage}:${g.try}:${c}`)) sfx.tick(); } x.restore();
   }
   function mzPhoto(x, g, L, now, age, dpr) { // 打完：全部人（带着满脸的包）拍一张合照

@@ -5,7 +5,7 @@
   const lk2St = () => { const k = az ? az.key : ''; if (lk2S.key !== k) { lk2S.key = k; lk2S.sc = az ? az.s.score : 0; lk2S.bt = 0; lk2S.cuts = []; lk2S.bomb = 0; lk2S.air = 0; lk2S.dead = 0; } return lk2S; };
   // 玩家的头：第一次画好存起来，之后只是搬图。r = 看起来的半径
   function lk2Head(ctx, id, x, y, r, mood = 'ok', rot = 0) {
-    const im = bgkImg(chxImg(id, 96, mood)), d = chxOf(id);
+    let im = bgkFaceIm(id, mood); const d = chxOf(id); if (!im && mood !== 'ok' && (im = bgkFaceIm(id))) mood = 'ok'; // 这个表情还没画好：先用平常的脸
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
     if (im) { const o = bgkLayer('lk2h' + (d.vk || d.id) + id + mood, 48, 48, 3, q => bgkFace(q, id, 24, 24, 21, mood)), k = r / 23; ctx.drawImage(o.c, -24 * k, -24 * k, 48 * k, 48 * k); }
     else bgkE(ctx, pcolor(id), 0, 0, r - 1, r - 1, BGK_INK, 2);

@@ -25,12 +25,12 @@
   function lk3Track(ctx, env, myM, o) {
     const B = env.board, n = B.length, lw = Math.min(70, 336 / n), x0 = 180 - (lw * n) / 2, now = env.now, T = now / 1000, hh = clamp(lw * 1.05, 34, 62), mi = B.findIndex(b => b.id === me.id);
     lk2Blit(ctx, bgkLayer('lk3tr' + n + (o.red ? 'r' : 's') + (o.stop ? 1 : '') + '|' + mi, 360, 560, 2, g => { lk3TrackBg(g, n, lw, x0, o.red); if (mi >= 0) { g.fillStyle = 'rgba(255,224,138,.26)'; g.fillRect(x0 + mi * lw, 100, lw, 388); } if (o.stop) { g.fillStyle = 'rgba(210,30,30,.24)'; g.fillRect(0, 0, 360, 560); g.fillStyle = 'rgba(255,70,50,.13)'; g.beginPath(); g.moveTo(56, 52); g.lineTo(0, 500); g.lineTo(360, 500); g.fill(); } }, 1)); // 一格对一格搬
-    if (lk3W !== env.g.seed) { lk3W = env.g.seed; const v = { view: 'back', nb: 1, all: 1 }; bgkWarm(env.g.ids, hh * ctx.getTransform().a, [{ anim: 'run', ...v }, { anim: 'idle', ...v }, { anim: 'cheer', view: 'front', nb: 1, all: 1 }, ...(o.red ? [] : [{ anim: 'sprint', ...v }])]); const Z = ctx.getTransform().a; if (o.red) { bgkWarm([me.id], hh * Z, [{ anim: 'ko', mood: 'scared', ...v }]); bgkWarm(['lk3-giant'], 60 * Z, [{ anim: 'idle', view: 'back', nb: 1, all: 1 }, { anim: 'point', view: 'front', mood: 'angry', all: 1 }]); } else bgkWarm([me.id], hh * Z, [{ anim: 'hit', ...v }]); } // 倒数的时候先画好人，跑起来不卡
+    if (lk3W !== env.g.seed) { lk3W = env.g.seed; const v = { view: 'back', nb: 1, all: 1 }; bgkWarm(env.g.ids, hh * ctx.getTransform().a, [{ anim: 'run', ...v }, { anim: 'idle', ...v }, { anim: 'cheer', view: 'front', nb: 1, all: 1 }, ...(o.red ? [] : [{ anim: 'sprint', ...v }])]); const Z = ctx.getTransform().a; if (o.red) { bgkWarm([me.id], hh * Z, [{ anim: 'ko', mood: 'scared', ...v }]); bgkWarm(['lk3-giant'], 120, ['front', 'back'].map(view => ({ view, anim: 'idle', mood: 'ok', t: 0.5 }))); /* 转身那两张（lk3Giant 的 warn） */ bgkWarm(['lk3-giant'], 60 * Z, [{ anim: 'idle', view: 'back', nb: 1, all: 1 }, { anim: 'point', view: 'front', mood: 'angry', all: 1 }]); } else bgkWarm([me.id], hh * Z, [{ anim: 'hit', ...v }]); } // 倒数的时候先画好人，跑起来不卡
     B.forEach((b, i) => { const x = x0 + i * lw, cx = x + lw / 2, mine = b.id === me.id, m = clamp(mine ? myM : b.sc >= 1000 ? 100 : b.p || 0, 0, 100), fin = m >= 100, y = 470 - m * 3.5 + hh * 0.42;
       if (mine) lk3Ring(ctx, cx, y, hh * 0.3, '#ffd84a');
       let an = 'run', t = T + i * 0.13, mood;
       if (fin) { an = 'cheer'; } else if (mine) { if (o.st === 'trip') { an = 'hit'; t = o.k; } else if (o.st === 'caught') { an = 'ko'; t = o.k; mood = 'scared'; } else if (o.st === 'idle') an = 'idle'; else if (o.v > 7) an = 'sprint'; } else if (o.stop || m <= 0) an = 'idle';
-      chx2(ctx, b.id, cx, y, hh, { view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine, fit: 1, nb: 1 });
+      chx2(ctx, b.id, cx, y, hh, { wk: 2, view: fin ? 'front' : 'back', anim: an, t, mood, shadow: !mine, fit: 1, nb: 1 });
       if (fin) azE(ctx, '🏁', cx + hh * 0.3, y - hh * 0.9, 16, 0, false);
       if (mine) lk3Me(ctx, cx, y - hh - 3, now);
       azT(ctx, pname(b.id).slice(0, 3), cx, 500, `${mine ? 800 : 600} 10px sans-serif`, mine ? '#ffe08a' : '#fff'); });
@@ -39,7 +39,7 @@
   function lk3Giant(ctx, st, now) {
     const red = st === 'red', warn = st === 'warn', sx = warn ? Math.cos(now / 60) : 1;
     if (warn) { const o = bgkLayer('lk3g' + (sx < 0), 80, 80, 2, g => chx2(g, 'lk3-giant', 40, 74, 60, { view: sx < 0 ? 'front' : 'back', anim: 'idle', mood: 'ok', t: 0.5 })), w = 80 * Math.max(0.05, Math.abs(sx)); ctx.drawImage(o.c, 62 - w / 2, 25, w, 80); } // 转身那一下：搬同一张图压扁
-    else chx2(ctx, 'lk3-giant', 62, 99, 60, { view: red ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000, fit: 1, nb: 1 });
+    else chx2(ctx, 'lk3-giant', 62, 99, 60, { wk: 2, view: red ? 'front' : 'back', anim: red ? 'point' : 'idle', mood: red ? 'angry' : 'ok', t: now / 1000, fit: 1, nb: 1 });
     if (red) azE(ctx, '❗', 92, 46 + Math.sin(now / 70) * 2, 20, 0, false);
   }
 

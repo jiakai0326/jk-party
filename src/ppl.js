@@ -65,7 +65,7 @@
   }
   // 只有头（跟 bgkHead 一样的参数）：照现在的大小存一张，没有歪、没有压扁就一格对一格搬
   function pplHead(ctx, id, x, y, H, o = {}) {
-    const m = ctx.getTransform(), z = Math.hypot(m.a, m.b), S = pplQ(H * z), d = chxOf(id), dir = o.dir === -1 ? -1 : 1, c = pplGet('hd' + d.vk + (o.mood || 'ok') + dir + (o.yaw == null ? '' : o.yaw) + '|' + S.toFixed(1), 1, S * 0.95, S * 1.7, S * 0.95, S * 0.35, g => bgkHead(g, id, 0, 0, S, { mood: o.mood, yaw: o.yaw, dir }));
+    const m = ctx.getTransform(), z = Math.hypot(m.a, m.b), S = pplQ(H * z), d = chxOf(id), dir = o.dir === -1 ? -1 : 1, c = pplGet('hd' + d.vk + (o.mood || 'ok') + dir + (o.yaw == null ? '' : o.yaw) + '|' + S.toFixed(1), 1, S * 0.95, S * 1.7, S * 0.95, S * 0.35, g => bgkHead(g, id, 0, 0, S, { wk: 1, mood: o.mood, yaw: o.yaw, dir }));
     const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f, rot = (o.rot || 0) + (m.b ? Math.atan2(m.b, m.a) : 0), sx = o.sx || 1, sy = o.sy || 1;
     if (Math.abs(rot) < 0.03 && Math.abs(sx - 1) < 0.03 && Math.abs(sy - 1) < 0.03) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.c, Math.round(X) - c.x, Math.round(Y) - c.y); }
     else { const a = Math.cos(rot), q = Math.sin(rot), u = S / 2, a0 = m.a / z, q0 = m.b / z; ctx.setTransform(a * sx, q * sx, -q * sy, a * sy, X + q0 * u, Y - a0 * u); ctx.drawImage(c.c, -c.x, u - c.y); }
