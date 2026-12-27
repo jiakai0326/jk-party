@@ -587,9 +587,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouFrame() {
     const G = gouG(); if (!G || !gou) return; if (gou.mk3) gou3Step();
     const now = performance.now(), raw = (now - gou.last) / 1000, dt = Math.min(0.05, raw); gou.last = now; gou.raw = raw; // 慢手机（< 20 帧）才会变慢动作
-    if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
+    if (G.ph === 'pick') { if (gou.pl === 2) { gou.rb = 0; gouNoCk(G.round || 1); } gou.pl = 1; /* 「开打」没存成功退回准备画面：等一下真的开了再从头倒数 */ gouPickTick(G, now); gouDraw(G, -9, dt); return; }
     if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { if (!gouUndo(G)) gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; /* 刚睡醒才看到换局：时间要问人 */ } if (gou.fresh && G.ph === 'play') gouAsk(G, now); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
-    if (gou.rb && !busy) { const o = gou.rb; gou.rb = 0; if (now - o > 1000 && G.ph === 'play' && G.ids.some(id => id !== me.id && !isBot(id))) { gouNoCk(gou.round); gouNewRound(G); } } // 我存「这局完了」存了很久才到（没网）：别人现在才看到新的一局，我也从头倒数，不然会把大家的 3 2 1 拉掉
+    if (gou.pl === 1) { gou.pl = 2; if (busy) gou.rb = now; }
+    if (gou.rb && !busy) { const o = gou.rb, L = G.ids.filter(id => id !== me.id && !isBot(id)); gou.rb = 0; if (now - o > 1000 && G.ph === 'play' && L.length) { gouNoCk(gou.round); if (!L.some(id => (gouOf(id) || {}).nt)) gouNewRound(G); } } // 我存「开打」「这局完了」存了很久才到（没网、撞在一起）：别人现在才看到新的一局，我也从头倒数，不然会把大家的 3 2 1 拉掉
     gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
     if (G.ph === 'play') { if (gou.koD) gouKoStart(G); if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
     if (gou.stop > 0) { // 打中那一下停 0.06–0.09 秒：只停自己这支手机的画面。自己的位置照送；房主的电脑人照动（跟我对打的那只除外），别人那边才不会跟着顿
