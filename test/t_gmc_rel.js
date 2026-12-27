@@ -40,5 +40,20 @@ const T = { tug: 4500, blast: 5000, flap: 3700, slope: 3700 };
     const k0 = q.x('mvr.lvKey'); await q.save(st => { st.g.rn = (st.g.rn || 0) + 1; }); await run(W, 1500); const r = q.x(f); say(nm + ' 按「这关重来」：真的从头来', q.x('mvr.lvKey') !== k0 && r[0] === 0 && r[1] < 5, r + '');
     const q2 = await back(W, h.id); await run(W, 500); say(nm + ' 重来以后马上重开：没有上一次的东西', q2.x(f)[0] === 0 && q2.x(f)[1] < 8, q2.x(f) + '');
   } catch (e) { say('搬家 跑得完', false, e.stack.split('\n').slice(0, 3).join(' | ')); }
+  // 别的「只有手机里才有」的东西：重开网页要接着。set：弄成打到一半；f：读一个数字表；ok(前, 后)
+  const near = (a, b, d) => Math.abs(a - b) <= d, REL = {
+    fart: { t: 9000, set: "ft.rings[0].y = -900; ft.rings[0].x = ft.c.cx(-900); ft.rings[0].lives = 2; ft.gone.add('s1')", f: "[Math.round(ft.rings[0].y), ft.rings[0].lives, ft.gone.has('s1') ? 1 : 0, Math.round(fx.t(`fart:${S.gid}:${S.g.seed}`) / 1000)]", ok: (a, b) => b[0] < -500 && b[1] <= 2 && b[2] === 1 && near(a[3], b[3], 4) },
+    horde: { t: 9000, set: 'hrdStatOf("pa").k = 30; hrdStatOf("pa").d = 900; hrdStatOf("pc").k = 12; hrd.up.dmg = 1.5625; hrd.up.pierce = 1; hrd.mx.pc = 140; hrd.hp.pc = 135; hrd.gates[0] = 40', f: '[hrdStatOf("pa").k, hrdStatOf("pc").k, hrd.up.dmg, hrd.up.pierce, hrd.mx.pc, Math.round(hrd.gates[0])]', ok: (a, b) => b[0] >= 30 && b[1] >= 12 && b[2] === 1.5625 && b[3] === 1 && b[4] === 140 && b[5] <= 60 },
+    snipe: { t: 9000, o: { kind: 'ffa' }, set: 'zj.hp.pb = 45; zj.hp.pc = 30; zj.ar.pc = 20; zj.taken[0] = zj.htaken[0] = 1', f: '[zj.hp.pb, zj.hp.pc, zj.ar.pc, zj.taken[0] ? 1 : 0]', ok: (a, b) => b[0] <= 45 && b[1] <= 30 && b[2] <= 20 && b[3] === 1 },
+    tetris: { t: 6000, set: 'for (let i = 150; i < 199; i++) tt.b[i] = 7; tt.lines = 9; tt.garb = 2', f: '[tt.b.filter(v => v >= 0).length, tt.lines, tt.garb, Math.round(fx.t("tt:" + S.g.seed) / 1000)]', ok: (a, b) => b[0] >= 49 && b[1] === 9 && b[2] === 2 && near(a[3], b[3], 4) },
+    mole: { t: 9000, set: 'moApply(0, "pa"); moApply(1, "pb"); mo.score.pa = 12; mo.score.pb = 7', f: '[mo.score.pa || 0, mo.score.pb || 0, mo.got[0] === true ? 1 : 0, Math.round(fx.t("mo:" + S.g.seed) / 1000)]', ok: (a, b) => b[0] >= 12 && b[1] >= 7 && b[2] === 1 && near(a[3], b[3], 4) },
+  };
+  for (const g in REL) for (const who of ['房主', '客人']) { if (only.length && !only.includes(g)) continue; const M = REL[g]; try {
+    const [W, ...L] = await room(3, { seed: 5 }); if (!await begin(W, L, g, M.o || {})) throw new Error('开不起来'); await run(W, M.t); const h = host(L), p = who === '房主' ? h : L.find(x => x !== h); for (const x of L) x.x(M.set + '; 0'); await run(W, 1500); const a = p.x(M.f), q = await back(W, p.id); await run(W, 700); const b = q.x(M.f); say(`${g} ${who}重开网页：接着`, M.ok(a, b), a + ' → ' + b);
+    if (who === '房主') { await run(W, 2500); const o = L.find(x => x !== h), c = o.x(M.f); if (g !== 'horde' && g !== 'tetris') say(`${g} 房主重开以后，别人的也没有变`, M.ok(a, c), a + ' → ' + c); }
+    say(`${g} ${who} 没有出错`, !W.err.length, W.err.slice(0, 2).join(' | ').slice(0, 300));
+    await begin(W, Object.values(W.ph), g, M.o || {}); await run(W, 1200); const r = await back(W, p.id); await run(W, 500); say(`${g} ${who}再来一局马上重开：是新的`, !M.ok(a, r.x(M.f)), r.x(M.f) + '');
+  } catch (e) { say(g + ' 跑得完', false, e.stack.split('\n').slice(0, 3).join(' | ')); } }
+  if (!only.length || only.includes('horde')) { const [W, ...L] = await room(3, { seed: 5 }); await begin(W, L, 'horde', {}); await run(W, 9000); const h = host(L); h.x('hrdStatOf("pa").k = 30; hrdStatOf("pc").k = 12; 0'); await run(W, 5000); h.gone = 1; W.cut(h.id, 9e8); await until(W, () => host(L), 40000); await run(W, 1500); const n = host(L), v = n && n.x('[hrdStatOf("pa").k, hrdStatOf("pc").k]'); say('horde 房主走了：新房主接手，之前打倒几只还在', !!v && v[0] >= 30 && v[1] >= 12, v + ''); }
   console.log(bad ? `\n❌ ${bad} 个不对` : '\n✅ 全部对'); process.exit(bad ? 1 : 0);
 })();

@@ -5269,6 +5269,7 @@
     const c = ftCourse(ftKey(g), g.hell), canvas = document.createElement('canvas');
     ft = { key, c, canvas, rings: g.rings.map((r, k) => ftNewRing(k, g.rings.length, g.mode !== 'vs', g.hell)), gone: new Set(), inp: {}, my: { off: 0, f: false, gas: 1, dir: 0, tw: 0 }, sent: 0, sentK: '', snap: 0, done: {}, ended: false, puffs: [], pops: [], c0: 9, last: performance.now(), hitAt: 0, botGas: {}, botOff: {} };
     g.rings.forEach(r => r.ids.forEach(id => (ft.inp[id] = { off: 0, f: false, tw: 0 })));
+    const old = role === 'host' && rel.get('fart:' + key); if (old) { old.r.forEach((r, k) => ft.rings[k] && Object.assign(ft.rings[k], r, { cor: null })); old.g.forEach(id => ft.gone.add(id)); ft.done = old.d; } // 房主重开网页：漂到哪里、几条命、星星接着
     const kmap = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 };
     ft.kd = e => { if (e.key in kmap) { ft.my.dir = kmap[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowUp') { ft.my.hold = true; e.preventDefault(); } };
     ft.ku = e => { if (e.key in kmap && ft.my.dir === kmap[e.key]) ft.my.dir = 0; if (e.key === ' ' || e.key === 'ArrowUp') ft.my.hold = false; };
@@ -5301,7 +5302,7 @@
   function ftFrame() {
     const G = S && S.phase === 'play' && S.game === 'fart' && S.g; if (!G || !ft) return;
     const now = performance.now(), dt = Math.min(0.05, (now - ft.last) / 1000); ft.last = now;
-    const K = `fart:${S.gid}:${G.seed}`, el = fx.t(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
+    const K = `fart:${S.gid}:${G.seed}`, el = fx.tk(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
     const cc = Math.ceil(-el); if (cc !== ft.c0 && cc >= 0 && cc <= 3) { ft.c0 = cc; if (cc > 0) sfx.tick(); else sfx.go(); }
     const mk = ftRingOf(G, me.id), my = ft.my;
     // 我自己：移动位置、放屁、屁气
@@ -5344,6 +5345,7 @@
     });
     // 房主：广播泳圈 + 电脑的位置；看谁到终点
     if (role === 'host' && G.ph === 'run') {
+      if (run && !ft.ended) rel.put('fart:' + ft.key, () => ({ r: ft.rings, g: [...ft.gone], d: ft.done }));
       if (now - ft.snap > 100) { ft.snap = now; bcast({ t: 'fs', e: Math.round(el * 1000), r: ft.rings.map(r => [r.x, r.y, r.vx, r.vy, r.th, r.om, r.dead, r.inv, r.lives, r.cp, r.buff, r.out ? 1 : 0].map(v => Math.round(v * 100) / 100)), g: [...ft.gone], b: Object.fromEntries(G.rings.flatMap(r => r.ids).filter(isBot).map(id => [id, [Math.round(ft.inp[id].off * 100) / 100, ft.inp[id].f ? 1 : 0]])) }); }
       if (run) G.rings.forEach((r, k) => { if (!ft.done[k] && ft.rings[k].y < -ft.c.L) { ft.done[k] = Math.round(el * 10) / 10; sfx.big(); } });
       const timeUp = G.mode === 'star' && el >= FT_STAR_T, all = G.rings.every((r, k) => ft.done[k] || ft.rings[k].out), first = G.mode === 'vs' && G.rings.some((r, k) => ft.done[k]);
@@ -6754,7 +6756,7 @@
     const g = V.g, key = V.gid + ':' + g.seed; if (tt && tt.key === key) return tt; ttStop();
     tt = { key, canvas: document.createElement('canvas'), b: Array(200).fill(-1), bag: [], cur: null, x: 3, y: 0, rot: 0, fall: 0, lines: 0, sent: 0, garb: 0, dead: false, last: performance.now(), opp: {}, bsent: 0, lock: 0 };
     tt.kd = e => { const m = { ArrowLeft: () => ttMove(-1), ArrowRight: () => ttMove(1), ArrowUp: () => ttRot(), ArrowDown: () => ttDrop(false), ' ': () => ttDrop(true) }[e.key]; if (m && !tt.dead) { m(); e.preventDefault(); } };
-    window.addEventListener('keydown', tt.kd); ttNext();
+    window.addEventListener('keydown', tt.kd); const old = rel.get('tetris:' + key); if (old) Object.assign(tt, old); else ttNext(); if ((g.dead || {})[me.id]) tt.dead = true; // 重开网页：叠到哪里、几行接着；出局了还是出局
     const loop = () => { if (!tt || tt.key !== key) return; ttFrame(); tt.raf = requestAnimationFrame(loop); }; tt.raf = requestAnimationFrame(loop);
     return tt;
   }
@@ -6776,7 +6778,7 @@
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
-    const el = fx.t('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id);
+    const el = fx.tk('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id); if (inG && el >= 0 && G.ph === 'play') rel.put('tetris:' + tt.key, () => { const { b, bag, cur, x, y, rot, lines, sent, garb, dead } = tt; return { b, bag, cur, x, y, rot, lines, sent, garb, dead }; });
     if (inG && el >= 0 && !tt.dead && G.ph === 'play') { const spd = Math.max(0.12, 0.8 - el / 150 - tt.lines * 0.01); tt.fall += dt; if (tt.soft) tt.fall += dt * 8; if (tt.fall > spd) { tt.fall = 0; ttDrop(false); } if (now - tt.bsent > 500) { tt.bsent = now; const h = []; for (let c = 0; c < 10; c++) { let r = 0; while (r < 20 && tt.b[r * 10 + c] < 0) r++; h.push(20 - r); } bcast({ t: 'tb', id: me.id, h, l: tt.lines }); } }
     ttDraw(G, el);
   }
@@ -6832,7 +6834,7 @@
     onMsg(m) { if (!mo) return; if (m.t === 'mh' && role === 'host') moClaim(m.m, m.id); if (m.t === 'mw') moApply(m.m, m.by); },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), key = V.gid + ':' + g.seed;
-      if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false }; mo.iv = setInterval(() => moTick(), 50); }
+      if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false, ...rel.get('mole:' + key) }; /* 重开网页：分数、打过哪几只接着 */ mo.iv = setInterval(() => moTick(), 50); }
       if (g.ph === 'over') { const rk = g.rank || []; return { html: `<div class="spy"><div class="spy-t big">🐹 打地鼠王</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${(g.score || {})[id] || 0} 分</b></div>`).join('')}</div></div><div class="startbar"><div>${kt.endBar('mo')}</div></div>`, bind() { kt.bindEnd('mo'); if (fx.once('modone:' + g.seed)) rk[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose(); } }; }
       return {
         html: `<div class="spy"><div class="spy-t">⏱ <span id="moT">45</span>　我 <b id="moMe">0</b> 分</div><div class="moleb">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-h="${i}"><span class="mol"></span></button>`).join('')}</div><div class="klist" id="moSc"></div></div>`,
@@ -6842,7 +6844,7 @@
   };
   function moTick() {
     const G = S && S.phase === 'play' && S.game === 'mole' && S.g; if (!G || !mo) return;
-    const el = fx.t('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el));
+    const el = fx.tk('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el)); if (G.ph === 'play') rel.put('mole:' + mo.key, () => ({ got: Object.fromEntries(Object.entries(mo.got).filter(e => e[1] === true)), applied: mo.applied || {}, score: mo.score }));
     const tEl = $('#moT'); if (tEl) tEl.textContent = el < 0 ? `${Math.ceil(-el)}…` : left;
     $$('.hole').forEach(b => { const h = +b.dataset.h, m = mo.list.find(x => x.h === h && el >= x.t && el < x.t + x.d && mo.got[x.i] !== true && typeof mo.got[x.i] !== 'string'); const sp = b.querySelector('.mol'); if (m) { b.dataset.m = m.i; b.className = 'hole up ' + m.k; sp.textContent = m.k === 'bomb' ? '💣' : m.k === 'gold' ? '🌟' : '🐹'; } else { b.dataset.m = ''; if (!b.classList.contains('hit') || Math.random() < 0.2) b.className = 'hole'; sp.textContent = ''; } });
     const me2 = $('#moMe'); if (me2) me2.textContent = mo.score[me.id] || 0;
