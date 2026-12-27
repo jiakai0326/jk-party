@@ -374,11 +374,11 @@
   function hidNet(b, x, y, z, a, p, f) { // 网络来的位置：从现在滑过去，滑到就停死（收到一样的不重来 → 不会抖）
     const now = performance.now(), gap = now - b.seen; b.seen = now; if (p !== b.p) { const o = b.p; b.p = p; if (hid.live) hidPoof(b, o, p); } b.fl = f;
     if (b.tx === x && b.ty === y && b.tz === z && b.ta === a) return; const far = b.tx == null || Math.hypot(x - b.x, z - b.z) > 7;
-    Object.assign(b, { fx: far ? x : b.x, fy: far ? y : b.y, fz: far ? z : b.z, fa: far ? a : b.a, tx: x, ty: y, tz: z, ta: a, t0: now, dur: far ? 1 : clamp(gap < 1600 ? gap * 1.08 : 160, 70, 1500) }); b.nsp = far ? 0 : Math.hypot(x - b.fx, z - b.fz) / b.dur * 1000;
+    Object.assign(b, { fx: far ? x : b.x, fy: far ? y : b.y, z0: far ? z : b.z /* 不可以叫 fz：那是「多久没出声」 */, fa: far ? a : b.a, tx: x, ty: y, tz: z, ta: a, t0: now, dur: far ? 1 : clamp(gap < 1600 ? gap * 1.08 : 160, 70, 1500) }); b.nsp = far ? 0 : Math.hypot(x - b.fx, z - b.z0) / b.dur * 1000;
   }
   function hidGlide(b, now, dt) {
     if (b.tx == null) return; const k = clamp((now - b.t0) / b.dur, 0, 1); if (k >= 1) { b.x = b.tx; b.y = b.ty; b.z = b.tz; b.a = b.ta; b.mv = 0; b.air = 0; if (b.fl & 2 && now - b.t0 < b.dur + 400) b.mv = b.nsp; return; }
-    b.x = b.fx + (b.tx - b.fx) * k; b.y = b.fy + (b.ty - b.fy) * k; b.z = b.fz + (b.tz - b.fz) * k; b.a = b.fa + hidWrap(b.ta - b.fa) * k; b.mv = b.nsp; b.air = b.fl & 1; b.walk += b.mv * dt;
+    b.x = b.fx + (b.tx - b.fx) * k; b.y = b.fy + (b.ty - b.fy) * k; b.z = b.z0 + (b.tz - b.z0) * k; b.a = b.fa + hidWrap(b.ta - b.fa) * k; b.mv = b.nsp; b.air = b.fl & 1; b.walk += b.mv * dt;
   }
 
   // ───── 瞄准（对着哪个东西）、变、戳、出声、分身、听 ─────
