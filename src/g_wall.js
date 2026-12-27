@@ -3,7 +3,7 @@
   // 房间里只存：第几回合 tn、aim / fire、几点开始、开枪后才写的最后位置 lk 和结果 res。阶段由时间自己算（wlPh），所以重开网页、慢网络都接得上。
   // 讯息（都会一直重送，掉了没关系）：'wlp' 躲的人在哪（熄灯后带 d，对面的手机不收） · 'wll' 锁住的位置（给房主） · 'wla' 准星和已经锁的落点（队友看得到） · 'wlm' 出局的人放的记号
   // 中不中只有一份算法（wlJudge，墙上的平面坐标，每个角色一样大），房主算一次写进房间。
-  const WL = { I: 2, I1: 3.4, RUN: 5, GAP: 1, FLY: 0.42, SHOW: 2.4, H: 3.3, BR: 0.07, SP: [2.8, 2, 1.2, 2.2], LIM: [0.42, 0.44, 0.8, 0.32], CAP: 9 };
+  const WL = { I: 2, I1: 3.4, RUN: 5, DK: 4.4, DKT: 3.8, GAP: 1, FLY: 0.42, SHOW: 2.4, H: 3.3, BR: 0.07, SP: [2.8, 2, 1.2, 2.2], LIM: [0.42, 0.44, 0.8, 0.32], CAP: 9 };
   const WL_POSE = [['站', '🧍'], ['蹲', '🧎'], ['趴', '🛌'], ['侧身', '🚶']];
   // 每种姿势的形状（米，人在 0；趴着头朝 f 那边）：e = 椭圆 [中心 x, y, 半宽, 半高]，b = 方块 [x0, x1, y0, y1]。跟画面上的人一样，面积和高低配好，四种一样难打（test/t_wall.js 会算）
   const WL_SH = [
@@ -28,7 +28,7 @@
   const wlR2 = v => Math.round(v * 100) / 100, wlGet = () => (S && S.phase === 'play' && S.game === 'wall' && S.g) || null;
   const wlHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const wlHwOf = (mode, n) => (mode === 'team' ? [2, 2.2, 2.4, 2.8, 3.1][Math.min(4, n)] : mode === 'ffa' ? [2, 2.2, 2.4, 2.6, 2.8, 3][Math.min(5, n)] : 2); // 半面墙多宽：躲的人越多越宽
-  const wlDark = G => (G.mode === 'team' ? 3.8 : 4.4), wlIntro = G => (G.tn === 1 || G.nm ? WL.I1 : WL.I);
+  const wlDark = G => (G.mode === 'team' ? WL.DKT : WL.DK), wlIntro = G => (G.tn === 1 || G.nm ? WL.I1 : WL.I);
   function wlPh(G, now) { // 现在是什么阶段
     if (G.st === 'fire') { const t = (now - G.fat) / 1000, n = G.res.length, end = 0.5 + n * WL.GAP; return { p: t < end ? 'fire' : 'show', t, end, l: 0, n: 1 }; }
     const e = Math.max(0, (now - G.at) / 1000), I = wlIntro(G), D = wlDark(G);
@@ -273,6 +273,8 @@
     CHX_AN.wlcr = { d: 2.4, loop: 1, m: 'scared', f(p, k, t, d) { CHX_AN.sit.f(p, k, t, d); p.Ly = p.Ry = -0.3; p.Lx = p.Rx = 0.3; p.Lz = p.Rz = 0.5; p.sq = 0.8 + Math.sin(k * chxTau) * 0.008; } };
     CHX_AN.wlcw = { d: 0.5, loop: 1, cyc: 0.5, m: 'scared', f(p, k, t, d) { CHX_AN.walk.f(p, k, t, d); p.hy -= 0.13; p.ca = 0.3; p.na = -0.2; p.sq = 0.8; } };
     CHX_AN.wlpr = { d: 2.6, loop: 1, m: 'scared', f(p, k, t, d) { CHX_AN.crawl.f(p, 0.03 * Math.sin(k * chxTau), t, d); } };
+    CHX_AN.wlam = { d: 2.6, loop: 1, m: 'focus', f(p, k, t, d) { CHX_AN.aim.f(p, k, t, d); const b = Math.sin(k * chxTau) * 0.012; p.Rx = 0.62; p.Ry = 0.12 + b; p.Rz = 0.6; p.Re = 0.2; p.Lx = 0.12; p.Ly = -0.42; p.Lz = 0.2; p.Le = 0.3; p.Ll = 0; } }; // 一只手伸到旁边拿枪：从背后看得到
+    CHX_AN.wlst = { d: 0.3, m: 'focus', f(p, k, t, d) { CHX_AN.wlam.f(p, 0, t, d); const r = chxKf(k, [0, 0, 0.16, 1, 0.5, -0.12, 1, 0]); p.Ry += r * 0.3; p.Rz -= r * 0.2; p.ca -= r * 0.2; p.na -= r * 0.12; p.hz = -r * 0.03; p.sq = 1 - r * 0.04; } };
     CHX_AN.wlsd = { d: 2.2, loop: 1, m: 'scared', f(p, k, t, d) { CHX_AN.idle.f(p, k, t, d); const b = Math.sin(k * chxTau) * 0.02; p.Ly = p.Ry = 0.86 + b; p.Lx = p.Rx = 0.06; p.Lz = p.Rz = 0.04; p.Fw = p.Gw = 0; p.Fx = p.Gx = 0; p.na = -0.06; } };
   }
   const wlAn = (p, mv) => [mv ? 'run' : 'idle', mv ? 'wlcw' : 'wlcr', mv ? 'crawl' : 'wlpr', 'wlsd'][p];
@@ -305,8 +307,8 @@
     const P = [], N = [], C = [], c = new T.Color(); for (const [w, h, d, x, y, z, k] of [[0.1, 0.15, 0.42, 0, 0.05, 0.16, 0xff8a3c], [0.07, 0.08, 0.34, 0, 0.09, 0.5, 0x3f4a78], [0.12, 0.12, 0.08, 0, 0.09, 0.7, 0xffd45a], [0.07, 0.17, 0.09, 0, -0.07, 0.03, 0x3f4a78], [0.05, 0.07, 0.16, 0, 0.17, 0.16, 0x6fe0ff]]) { const g = new T.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y, z); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(k); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); g.dispose(); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g;
   }
-  function wl3Man(r, G, id) { const T = THREE, a = chx3(id, { h: 1.5, even: true, ring: false, team: G.team ? G.team[id] : null }), g = new T.Group(), gun = new T.Mesh(r.gun, wkMat(0xffffff, { vertexColors: true })); gun.visible = false; a.hr.add(gun); g.add(a.g); g.visible = false; r.scene.add(g); return (r.ch[id] = { a, g, gun, sx: 1, sy: 1, ry: 0, an: '' }); }
-  function wl3Shot(by) { const r = wal.r3, c = r.ch[by]; if (!c || !c.gun.visible) return; c.gun.getWorldPosition(r.v); r.fx.spark(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 7, c: 0xffe27a, s: 0.5 }); r.fx.smoke(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 3, s: 0.25, c: 0xfff0d8 }); c.a.set('shoot', { once: 1, then: 'aim', t: 0 }); }
+  function wl3Man(r, G, id) { const T = THREE, a = chx3(id, { h: 1.5, even: true, ring: false, team: G.team ? G.team[id] : null }), g = new T.Group(), gun = new T.Mesh(r.gun, wkMat(0xffffff, { vertexColors: true })); gun.visible = false; gun.scale.setScalar(1.5); a.hr.add(gun); g.add(a.g); g.visible = false; r.scene.add(g); return (r.ch[id] = { a, g, gun, sx: 1, sy: 1, ry: 0, an: '' }); }
+  function wl3Shot(by) { const r = wal.r3, c = r.ch[by]; if (!c || !c.gun.visible) return; c.gun.getWorldPosition(r.v); r.fx.spark(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 7, c: 0xffe27a, s: 0.5 }); r.fx.smoke(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 3, s: 0.25, c: 0xfff0d8 }); c.a.set('wlst', { once: 1, then: 'wlam', t: 0 }); }
   function wl3Hit(G, h) { const r = wal.r3, z = wlView(G, me.id) === 'b' ? -0.25 : 0.25; r.fx.hit(h.x, h.y, z, { c: h.hit ? 0xff5a6a : 0xffd84a }); r.fx.smoke(h.x, h.y, z, { n: 7, s: 0.42, c: 0xf0dcc4 }); r.fx.spark(h.x, h.y, z, { n: h.hit ? 16 : 8, c: h.hit ? 0xff8a9a : 0xffc27a }); }
   const wlGap = G => Math.min(1.5, (G.hw + 0.3) * 2 / 2.03 / G.shoot.length), WL_Z = 6.6; // 射的人站在镜头前面，低一点，不可以挡住墙
   function wl3Draw(G, P, q, dt, raw, over) {
@@ -326,7 +328,7 @@
           let ry = pose === 2 || pose === 3 || (o.mv && pose !== 2) ? o.f * Math.PI / 2 : q.back ? 0.25 * o.f : 0; if (an === 'cheer' || down) ry = q.back ? Math.PI : 0; let d = ry - c.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); c.ry += d * e; c.g.position.set(o.x, 0, q.back && id === me.id ? -0.56 : -0.26 - (G.hide.indexOf(id) % 3) * 0.1); /* 我站在最靠近镜头的地方，不会被队友挡住 */ c.g.scale.set(c.sx, c.sy, pose === 3 ? 0.8 : 1); c.a.g.rotation.y = c.ry; c.a.g.position.set(0, 0, 0); c.gun.visible = false;
         }
       } else if (si >= 0 && !q.back) { // 射的人：背对镜头，站在沙包后面
-        vis = true; const n = G.shoot.length, a = id === me.id ? w.aim : w.aims[id], x = (si - (n - 1) / 2) * wlGap(G); if (c.an !== 'aim') { c.an = 'aim'; c.a.set('aim'); } const ax = a && (id === me.id || wlMate(G, me.id) || G.st === 'fire') ? a.x : 0; c.sx = c.sy = 1; c.g.scale.set(0.92, 0.92, 0.92); c.g.position.set(x, 0, WL_Z); c.ry = Math.atan2(ax - x, -WL_Z) - 0.62; /* 转一点：手和枪在旁边看得到 */ c.a.g.rotation.y = c.ry; c.gun.visible = true;
+        vis = true; const n = G.shoot.length, a = id === me.id ? w.aim : w.aims[id], x = (si - (n - 1) / 2) * wlGap(G); if (c.an !== 'aim') { c.an = 'aim'; c.a.set('wlam'); } const ax = a && (id === me.id || wlMate(G, me.id) || G.st === 'fire') ? a.x : 0; c.sx = c.sy = 1; c.g.scale.set(0.92, 0.92, 0.92); c.g.position.set(x, 0, WL_Z); c.ry = Math.atan2(ax - x, -WL_Z) - 0.12; c.a.g.rotation.y = c.ry; c.gun.visible = true;
       }
       c.g.visible = vis; if (vis) c.a.tick(sd); if (vis && c.gun.visible) { const a = id === me.id ? w.aim : w.aims[id]; r.v.set(a ? a.x : 0, a ? a.y : 0.9, 0); c.gun.lookAt(r.v); }
     }
@@ -403,12 +405,12 @@
 .wl-ctl.s{flex-direction:column;align-items:center;gap:8px}.wl-am{display:flex;gap:6px}.wl-am i{width:9px;height:20px;border-radius:5px 5px 2px 2px;background:rgba(20,16,56,.65);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}.wl-am i.on{background:linear-gradient(180deg,#ffe9a0,#e89a34);box-shadow:none}
 .wl-fire{width:min(74%,280px);height:74px;border-radius:24px;border:1.5px solid rgba(255,236,190,.75);background:linear-gradient(180deg,#ff9a5c,#e2473c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(120,20,40,.45)}.wl-fire span{display:block;font:900 25px/1.1 var(--fd);color:#fff}.wl-fire small{font:700 12px/1.2 var(--fd);color:#ffe9d8}.wl-fire.off{filter:saturate(.35) brightness(.8)}.wl-fire:active:not(.off){transform:scale(.96)}
 .wl-hint{margin:0;padding:9px 14px;border-radius:14px;background:rgba(18,29,65,.7);color:var(--ink);font:700 14px var(--fd)}
-@media (orientation:landscape) and (max-height:560px){.wl-sc{left:26%;right:26%;top:4px}.wl-tm{top:52px;left:34%;right:34%}.wl-say{top:60px}.wl-say b{font-size:23px}.wl-ctl{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:10px}.wl-ctl.h{display:grid;grid-template-columns:repeat(2,66px)}.wl-b{height:66px;width:66px;border-radius:16px}.wl-i{transform:scale(.78);transform-origin:50% 100%}.wl-fire{width:120px;height:92px}}`; const e = document.createElement('style'); e.textContent = css; document.head.appendChild(e); }
+@media (orientation:landscape) and (max-height:560px){.wl-sc{left:26%;right:26%;top:4px}.wl-tm{top:52px;left:34%;right:34%}.wl-say{top:60px}.wl-say b{font-size:23px}.wl-ctl{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:10px}.wl-ctl.h{display:grid;grid-template-columns:repeat(2,66px)}.wl-b{height:66px;width:66px;border-radius:16px}.wl-i{flex:none;height:56px;margin:-14px 0 -3px;transform:scale(.68);transform-origin:50% 100%}.wl-fire{width:120px;height:92px}}`; const e = document.createElement('style'); e.textContent = css; document.head.appendChild(e); }
   // ── 登记 ──
   const wlModeOf = (st, n) => { const m = gopt(st, 'wall').mode; return m === 'duel' || m === 'team' || m === 'ffa' ? m : n <= 2 ? 'duel' : n % 2 ? 'ffa' : n >= 4 ? 'team' : 'ffa'; };
   const wlKoNeed = n => (n > 4 ? 1 : 2); // 单挑赛一场短一点，其他人不用等太久
   GAMES.wall = {
-    icon: '🧱', name: '墙后有人', sub: '从洞里看他往哪走，熄灯后猜中他在哪', tags: ['动作', '对战'], color: '#c9583f', min: 1, max: 8, chips: false, full: true, fresh: 3,
+    icon: '🧱', name: '墙后有人', sub: '从洞里偷看，熄灯后猜他在哪', tags: ['动作', '对战'], color: '#c9583f', min: 1, max: 8, chips: false, full: true, fresh: 3,
     how: `<p>一边躲在墙后，一边开枪猜，<b>然后换边</b>。</p>
 <p><b>① 跑：</b>躲的人在墙后左右跑。对面只能从墙上的<b>小洞</b>看到有人闪过去。</p>
 <p><b>② 熄灯：</b>什么都看不到了。躲的人选最后的位置和姿势，射的人拖准星、按<b>开枪</b>。</p>
