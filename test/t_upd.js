@@ -34,7 +34,7 @@ for (const who of ['a', 'bc', 'b', 'ac']) test('night', `一整晚，旧版的�
   say('对决：打完三场，分数三台一样', W.db().cup && W.db().cup.score.pb === 15 && same(L), W.db().cup); await a.save(st => { st.cup = null; st.phase = 'lobby'; st.g = {}; }); await W.run(1000);
   await a.save(st => { st.game = 'sumo'; }); a.lobby.match(3); await W.run(800); for (let i = 0; i < 2; i++) { a.lobby.start(); await W.run(1500); await end(a, ['pb', 'pc', 'pa']); if (i < 1) { a.lobby.toLobby(); await W.run(1200); } } say('比分赛：两场都算', W.db().match && W.db().match.score.pb === 2 && same(L), W.db().match); a.lobby.toLobby(); await W.run(1500);
   const n = {}; W.calls.forEach(x => { n[x.p_pid] = (n[x.p_pid] || 0) + 1; }); say('八局：每个人的数据都是八局，没有算两次', W.keys.size === 24 && ['pa', 'pb', 'pc'].every(i => W.of(i).plays === 8), [W.keys.size, n]); say('同名没有改到房间', W.db().players.map(p => p.name).join() === '阿明,阿明,小美', W.db().players.map(p => p.name)); let sv = 0; W.onSave = () => sv++; await W.run(30000); say('放着不会一直存', sv <= 1, sv);
-  a.dead = 1; for (const x of [...W.chans]) if (x.p === a) W.chans.delete(x); await W.run(60000); say('房主不见：另外两台只有一个房主', W.db().hostId !== 'pa' && hostOf([b, c]).length === 1 && same([b, c]), [W.db().hostId, b.x('role'), c.x('role')]); say('没有报错', !W.err.length, W.err.slice(0, 3));
+  a.dead = 1; for (const x of [...W.chans]) if (x.p === a) W.chans.delete(x); for (const x of W.chans) for (const y of x.hs) if (y.type === "presence") y.cb(); await W.run(60000); say('房主不见：另外两台只有一个房主', W.db().hostId !== 'pa' && hostOf([b, c]).length === 1 && same([b, c]), [W.db().hostId, b.x('role'), c.x('role')]); say('没有报错', !W.err.length, W.err.slice(0, 3));
 });
 
 for (const who of ['a', 'bc']) test('hook', `勾勾乐，旧版的是 ${who}`, async () => {
