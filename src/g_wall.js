@@ -201,7 +201,7 @@
     wlEvents(G, P, back, over); w.slow = Math.max(0, w.slow - dt); w.shake = Math.max(0, w.shake - dt * 2.4); const lamp = over || w.xrt > t || (P.p !== 'dark' && P.p !== 'lock' && P.p !== 'fire') ? 1 : 0; w.lamp += (lamp - w.lamp) * Math.min(1, dt * (lamp ? 7 : 12)); w.zoom += ((P.p === 'fire' ? 1 : 0) - w.zoom) * Math.min(1, dt * 3.5);
     const xr = !back && (P.p === 'show' || (over && G.lk) || w.xrt > t) ? 1 : 0; w.xr += (xr - w.xr) * Math.min(1, dt * 7);
     const el = w.canvas, W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const q = (w.win = wlWin(G, W, H, back)); gfxMkGo(w); wlPaint(G);
-    if (w.r3) wl3Draw(G, P, q, dt, raw, over); if (!w.r3 || gfxWait(w.r3)) wl2Draw(G, P, q, over); else if (w.c2) { w.c2 = 0; el.getContext('2d').clearRect(0, 0, el.width, el.height); }
+    if (w.r3) wl3Draw(G, P, q, dt, raw, over); if (!w.r3 || w.r3.wm || gfxWait(w.r3)) wl2Draw(G, P, q, over); else if (w.c2) { w.c2 = 0; el.getContext('2d').clearRect(0, 0, el.width, el.height); }
     wlHud(G, P, q, back, over, t);
   }
   function wlEvents(G, P, back, over) { // 每个阶段开始时的字和声音；开枪时一枪一枪
@@ -298,7 +298,7 @@
     w.fz = w.fz || {}; wal.pk = ''; for (const sf of ['f', 'b']) { const b = wlBaseCv(G, sf === 'b'); yield; if (!w.fz[sf]) { const c = (w.fz[sf] = document.createElement('canvas')); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); } r.tx[sf] = wl3Tx(w.fz[sf]); r.m[sf].map = r.tx[sf]; yield; }
     if (!w.gl) wlGlow(G, wlVis(G)); r.tx.g = wl3Tx(w.gl); r.m.g = keep(new T.MeshBasicMaterial({ map: r.tx.g, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); r.g = new T.Mesh(r.geo, r.m.g); r.g.position.set(0, WL.H / 2, 0.07); r.g.renderOrder = 6; sc.add(r.g); yield;
     r.fx = wkFx(sc, { max: 220 }); yield; const bg = keep(new T.BoxGeometry(0.09, 0.09, 1)); bg.translate(0, 0, -0.5); r.bul = new T.Mesh(bg, keep(new T.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); r.bul.visible = false; r.bul.renderOrder = 8; r.bul.frustumCulled = false; r.head = new T.Mesh(keep(new T.SphereGeometry(0.11, 10, 8)), keep(new T.MeshBasicMaterial({ color: 0xfff6d8, fog: false }))); r.head.visible = false; r.head.renderOrder = 8; sc.add(r.bul, r.head); yield;
-    r.gun = keep(wlGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
+    r.gun = keep(wlGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.wm = []; sc.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) { r.wm.push(o); o.layers.mask = 0; } }); r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
     if (wal !== w) return; w.r3 = r; w.pk = ''; const cv = $('#wlCv'); if (cv) cv.insertBefore(rd.domElement, cv.firstChild);
   }
   const wl3Tx = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
@@ -307,7 +307,7 @@
     const P = [], N = [], C = [], c = new T.Color(); for (const [w, h, d, x, y, z, k] of [[0.1, 0.15, 0.42, 0, 0.05, 0.16, 0xffa64d], [0.07, 0.08, 0.34, 0, 0.09, 0.5, 0x3f4a78], [0.12, 0.12, 0.08, 0, 0.09, 0.7, 0xffd45a], [0.07, 0.17, 0.09, 0, -0.07, 0.03, 0x3f4a78], [0.05, 0.07, 0.16, 0, 0.17, 0.16, 0x6fe0ff]]) { const g = new T.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y, z); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(k); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); g.dispose(); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g;
   }
-  function wl3Man(r, G, id) { const T = THREE, a = chx3(id, { h: 1.5, even: true, ring: false, team: G.team ? G.team[id] : null }), g = new T.Group(), gun = new T.Mesh(r.gun, wkMat(0xffffff, { vertexColors: true })); gun.visible = false; gun.scale.setScalar(1.5); a.hr.add(gun); g.add(a.g); g.visible = false; r.scene.add(g); const wm = []; g.traverse(o => { if (o.isMesh) { wm.push(o); o.layers.mask = 0; } }); return (r.ch[id] = { wm, a, g, gun, sx: 1, sy: 1, ry: 0, an: '' }); }
+  function wl3Man(r, G, id) { const T = THREE, a = chx3(id, { h: 1.5, even: true, ring: false, team: G.team ? G.team[id] : null }), g = new T.Group(), gun = new T.Mesh(r.gun, wkMat(0xffffff, { vertexColors: true })); gun.visible = false; gun.scale.setScalar(1.5); a.hr.add(gun); g.add(a.g); g.visible = false; r.scene.add(g); return (r.ch[id] = { a, g, gun, sx: 1, sy: 1, ry: 0, an: '' }); }
   function wl3Shot(by) { const r = wal.r3, c = r.ch[by]; if (!c || !c.gun.visible) return; c.gun.getWorldPosition(r.v); r.fx.spark(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 7, c: 0xffe27a, s: 0.5 }); r.fx.smoke(r.v.x, r.v.y + 0.1, r.v.z - 0.6, { n: 3, s: 0.25, c: 0xfff0d8 }); c.a.set('wlst', { once: 1, then: 'wlam', t: 0 }); }
   function wl3Hit(G, h) { const r = wal.r3, z = wlView(G, me.id) === 'b' ? -0.25 : 0.25; r.fx.hit(h.x, h.y, z, { c: h.hit ? 0xff5a6a : 0xffd84a }); r.fx.smoke(h.x, h.y, z, { n: 7, s: 0.42, c: 0xf0dcc4 }); r.fx.spark(h.x, h.y, z, { n: h.hit ? 16 : 8, c: h.hit ? 0xff8a9a : 0xffc27a }); }
   const wlGap = G => Math.min(1.5, (G.hw + 0.3) * 2 / 2.03 / G.shoot.length), WL_Z = 6.6; // 射的人站在镜头前面，低一点，不可以挡住墙
@@ -318,7 +318,9 @@
     const to = q.back ? 1 : 0; if (w.turn == null) w.turn = to; w.turn += clamp(to - w.turn, -dt * 1.15, dt * 1.15); const u = w.turn * w.turn * (3 - 2 * w.turn), A = u * Math.PI, D = 13, cy = 3.6, sk = w.shake * w.shake * 5, ox = Math.sin(t * 0.071) * sk, oy = Math.cos(t * 0.093) * sk, k = 1 / D; r.cam.position.set(Math.sin(A) * D, cy, Math.cos(A) * D); r.cam.rotation.set(0, A, 0); r.cam.updateMatrixWorld();
     const cx = q.cx + ox, yb = q.yb + oy; r.cam.projectionMatrix.makePerspective(-cx / q.m * k, (q.W - cx) / q.m * k, (yb / q.m - cy) * k, ((yb - q.H) / q.m - cy) * k, 1, 260); r.cam.projectionMatrixInverse.copy(r.cam.projectionMatrix).invert();
     const L = w.lamp, mid = u > 0.02 && u < 0.98; r.m.room.color.setRGB(0.02 + L * 0.98, 0.015 + L * 0.985, 0.04 + L * 0.96); r.m.shade.opacity = q.back || w.xr > 0.05 ? 0 : 1 - L; r.shade.visible = r.m.shade.opacity > 0.01; r.m.g.opacity = L * (1 - w.xr * 0.8); const fl = 0.62 + L * 0.38; r.m.f.color.setRGB(fl, fl * 0.97, fl * 1.03); r.m.b.color.setRGB(0.72 + L * 0.28, 0.72 + L * 0.28, 0.86 + L * 0.14); r.m.f.opacity = 1 - w.xr * 0.86; r.g.visible = r.f.visible = u < 0.5; r.b.visible = !r.f.visible;
-    const show = P.p === 'show' || over, dark = P.p === 'dark' || P.p === 'lock'; let warm = r.renderer.jkWait ? 0 : 4;
+    const show = P.p === 'show' || over, dark = P.p === 'dark' || P.p === 'lock';
+    if (r.wm && !r.renderer.jkWait) { // 第一次画：一格只多送几块上显卡（一次全部送，会停住一下）。还没送完先藏着，看平面的画面
+      for (let i = 0; i < 4 && r.wm.length; i++) r.wm.pop().layers.mask = 1; if (!r.wm.length) r.wm = null; el.style.visibility = r.wm ? 'hidden' : ''; }
     for (const id of G.ids) {
       const c = r.ch[id] || wl3Man(r, G, id), h = G.hide.includes(id), si = G.shoot.indexOf(id); let vis = false;
       if (h) {
@@ -330,8 +332,7 @@
       } else if (si >= 0 && !q.back) { // 射的人：背对镜头，站在沙包后面
         vis = true; const n = G.shoot.length, a = id === me.id ? w.aim : w.aims[id], x = (si - (n - 1) / 2) * wlGap(G); if (c.an !== 'aim') { c.an = 'aim'; c.a.set('wlam'); } const ax = a && (id === me.id || wlMate(G, me.id) || G.st === 'fire') ? a.x : 0; c.sx = c.sy = 1; c.g.scale.set(0.92, 0.92, 0.92); c.g.position.set(x, 0, WL_Z); c.ry = Math.atan2(ax - x, -WL_Z) - 0.3; c.a.g.rotation.y = c.ry; c.gun.visible = true;
       }
-      if (c.wm) { // 第一次送上显卡：一格只送几块（一次全部送会停住一下），这时候缩到看不见，放在墙后面的正中间
-        while (c.wm.length && warm > 0) { c.wm.pop().layers.mask = 1; warm--; } if (!c.wm.length) c.wm = c.wm0 ? null : ((c.wm0 = 1), c.wm); vis = true; c.g.position.set(0, 0.02, -0.3); c.g.scale.setScalar(0.001); }
+      if (r.wm) vis = true;
       c.g.visible = vis; if (vis && c.an) c.a.tick(sd); if (vis && c.gun.visible) { const a = id === me.id ? w.aim : w.aims[id]; r.v.set(a ? a.x : 0, a ? a.y : 0.9, 0); c.gun.lookAt(r.v); }
     }
     // 子弹：慢慢飞过去；从后面看是穿过墙飞出来
