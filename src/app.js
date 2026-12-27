@@ -701,7 +701,7 @@
   function cupBegin(st) { // 开这一场（人数不够的游戏就跳过）
     const c = st.cup; if (!c) return false;
     for (; c.i < c.games.length; c.i++) {
-      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isOn).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
+      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isNear /* 跟 start 一样：按下一场的那一秒刚好闪断的人，照样有得玩 */).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
       st.game = c.games[c.i]; st.phase = 'play'; st.gid = (st.gid || 0) + 1; c.fin = false; c.last = null; st.match = null;
       st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.g = G2.start(st, ids); return true;
     }
@@ -747,7 +747,7 @@
       if (!isBot(id)) { const c = code, bad = await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，还没请 ' + pname(id) + ' 出去，再按一次'); /* 名单没拿掉就只改房间：四秒后他又被加回来 */ rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
-    cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
+    cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isNear).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
     cupNext() { const i = S && S.cup ? S.cup.i : -1; save(st => { const c = st.cup; if (!c || c.done || c.i !== i /* 连按两下：第二下不算，不然会跳过一场 */) return false; c.i += 1; return cupBegin(st); }); },
     cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
     match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },

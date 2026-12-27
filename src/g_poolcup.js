@@ -14,7 +14,7 @@
   const tqcName = id => { const p = P().find(x => x.id === id); if (p) return p.name; const g = tqGame(); return (g && g.nm && g.nm[id]) || '?'; }; // 走掉的人不在名单里了：用开打时记下的名字
   const tqcHum = id => !!id && !isBot(id);
   const tqcBoss = () => { if (!S) return ''; if (S.hostId === me.id || online.has(S.hostId)) return S.hostId; const p = S.players.find(x => tqcHum(x.id) && !x.bot && isOn(x.id)); return p ? p.id : ''; };
-  const tqcIn = (st, o) => { const on = st.players.map(p => p.id).filter(isOn), hum = on.filter(tqcHum); return (+o.fill ? [...hum, ...on.filter(isBot).slice(0, Math.max(0, +o.fill - hum.length))] : [...hum, ...on.filter(isBot)]).slice(0, 8); }; // 谁参加：真人先，房间里原本的电脑只拿来补到选的人数（选「不补」= 房间里的电脑都算）
+  const tqcIn = (st, o) => { const on = st.players.map(p => p.id).filter(isNear /* 按开始的那一秒刚好闪断的人也算：不然整场杯赛都没有他，位子给了电脑 */), hum = on.filter(tqcHum); return (+o.fill ? [...hum, ...on.filter(isBot).slice(0, Math.max(0, +o.fill - hum.length))] : [...hum, ...on.filter(isBot)]).slice(0, 8); }; // 谁参加：真人先，房间里原本的电脑只拿来补到选的人数（选「不补」= 房间里的电脑都算）
   const tqcCount = (st, o) => clamp(Math.max(tqcIn(st, o).length, +o.fill || 0), 3, 8);
   const tqcFmt = (o, n) => (o.fmt === 'group' || o.fmt === 'ko' ? o.fmt : n <= 4 ? 'ko' : 'group');
   const tqcFmtName = (n, f) => (n <= 4 ? (f === 'group' ? '小联赛 + 决赛' : '四强 + 决赛') : f === 'group' ? '小组赛 + 四强' : '直接淘汰');
