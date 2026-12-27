@@ -1,5 +1,5 @@
 // 🆕 上线新版的那一刻：同一间房有人还是旧版、有人已经是新版。几部手机跑整份真的 app，真的按按钮（纯 node，不开浏览器）
-// node test/t_upd.js [哪一段：night hook up keep news，空的 = 全部][:旧版是哪一个 commit，没写 = 线上那版 origin/main]
+// node test/t_upd.js [哪一段：night hook up keep news day，空的 = 全部][:旧版是哪一个 commit，没写 = 线上那版 origin/main]
 // 旧版不放进 repo：从 git 拿，没有就去 GitHub 拿那一个 commit（GitHub 上的测试机只有最新一个 commit）。拿不到 = 讲一声、只跑不用旧版的那段。UPD_OLD=文件夹 可以直接给
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), R = path.join(__dirname, '..'), H = require('./lib_hookroad'), { ui, hook, see, has, tap, hide } = require('./lib_roomui'), { world } = require('./lib_room');
 const [only, ref] = ((process.argv[2] || '') + ':').split(':'); let bad = 0, V = ''; const errs = [], T = [], J = JSON.stringify, test = (k, n, f) => T.push([k, n, f]), cnt = (l, s) => l.filter(x => x.includes(s)).length;
@@ -71,6 +71,12 @@ test('news', '一直在玩的人，几时知道有新版', async () => {
 });
 test('news', '按更新', async () => { const st = { html: '99.0.0' }, W = world({}), a = await phone(W, 'pa', { name: '阿明', ...NV('99.0.0', st) }); a.x('createRoom')(); await W.until(() => a.st()); await W.run(1500); await a.x('newsCheck')(true); await W.run(1500); const b = a.root.kids.find(k => k.id === 'newsBar'); say('那一条有出来', b && !b.hidden && b.textContent.includes('99.0.0')); say('没有按就不会自己重开', !st.went); b.onclick({}); await W.run(3000); say('带着房间码，回同一间', /[?&]room=/.test(st.went || '') && st.went.includes(a.x('code')), st.went); });
 
+for (const [n, src] of [OLD ? ['旧版', 1] : ['新版', 0]]) test('day', `手机放了一天才打开（${n}）`, async () => {
+  const st = {}, W = world({}), a = await phone(W, 'pa', { name: '阿明' }), b = await phone(W, 'pb', { name: '小美', src: src ? OLD : undefined, ...NV('99.0.0', st) }), L = [a, b]; a.x('createRoom')(); await W.until(() => a.st()); await W.run(1500); W.code = a.x('code'); b.x('joinRoom')(W.code); await W.run(4000);
+  hide(b, true); W.cut('pb', 864e5); W.sleep('pb', 864e5); a.lobby.pickGame('sumo'); await W.run(1000); a.lobby.bot(); await W.run(1000); a.lobby.start(); await W.run(1500); await a.save(s => { a.x('award')(s, ['pa', 'pb']); }); await W.run(1500); a.lobby.toLobby(); await W.run(864e5); hide(b, false); await W.run(30000);
+  say('醒来跟得上、没有白掉', b.st() && same(L) && see(b).length > 30, L.map(p => p.x('ver'))); say('只有一个房主', hostOf(L).length === 1, L.map(p => p.x('role'))); say('马上知道有新版，没有自己重开', see(b).includes('有新版') && !st.went, st); say('没有报错', !REAL(W).length, REAL(W).slice(0, 3));
+});
+
 (async () => { if (!OLD) console.log('拿不到旧版（没有网，或 git 里没有）：只跑不用旧版的那段'); else console.log('旧版：' + OLD + '  v' + (/v: '([\d.]+)'/.exec(fs.readFileSync(path.join(OLD, 'news.js'), 'utf8')) || [])[1]);
-  for (const [k, n, f] of T) { if (only && only !== 'all' && !k.startsWith(only) && !n.includes(only)) continue; if (!OLD && k !== 'news') continue; console.log('── ' + n); V = ''; try { await f(); } catch (e) { say(n + ' 跑不完', false, e.stack.slice(0, 500)); } }
+  for (const [k, n, f] of T) { if (only && only !== 'all' && !k.startsWith(only) && !n.includes(only)) continue; if (!OLD && k !== 'news' && k !== 'day') continue; console.log('── ' + n); V = ''; try { await f(); } catch (e) { say(n + ' 跑不完', false, e.stack.slice(0, 500)); } }
   const E = errs.filter(e => !/chxImC/.test(e)); if (E.length) say('没有报错', false, E.slice(0, 5)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })();

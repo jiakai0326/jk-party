@@ -3,7 +3,7 @@
 ## OPEN
 
 ### 🆕 上线新版的那一刻（2026-12-27，agent/audit-login）
-- 测试 `node test/t_upd.js [night|hook|up|keep|news][:旧版的 commit]`（纯 node，约 3 分钟）。旧版从 git 拿（没写 = origin/main，就是线上那版），不放进 repo；GitHub 的测试机没有历史，会自己去拿那一个 commit，拿不到就讲一声、只跑 news。也可以 `UPD_OLD=src 文件夹`。
+- 测试 `node test/t_upd.js [night|hook|up|keep|news|day][:旧版的 commit]`（纯 node，约 3 分钟）。旧版从 git 拿（没写 = origin/main，就是线上那版），不放进 repo；GitHub 的测试机没有历史，会自己去拿那一个 commit，拿不到就讲一声、只跑 news 和 day。也可以 `UPD_OLD=src 文件夹`。
 - `t_upd_sweep:<commit>:<哪几台 a / bc>:<哪份测试>`：拿整份房间测试，几台换成旧版。旧版自己已经修好的 bug 会红，要跟「全部旧版」（abcd）比，不放进 release.txt。
 - 加新栏位进房间：旧版会照样留着、可是不懂。不可以靠「每一台都会写」。旧版存在手机的格式（`pg.outbox`、`pg.chDraft`、`gouKeep`）新版要读得到，反过来也要，因为 GitHub Pages 会缓存 10 分钟，更新完可能又拿到旧的。
 - 问有没有新版：`newsCheck` 10 分钟最多一次，游戏中不问。10 分钟的闹钟响在玩的时候就跳过，所以 `render()` 也会叫它（回到房间就问）。永远不自己重开，要人按。
