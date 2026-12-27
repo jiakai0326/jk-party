@@ -320,7 +320,7 @@
     const L = w.lamp, mid = u > 0.02 && u < 0.98; r.m.room.color.setRGB(0.02 + L * 0.98, 0.015 + L * 0.985, 0.04 + L * 0.96); r.m.shade.opacity = q.back || w.xr > 0.05 ? 0 : 1 - L; r.shade.visible = r.m.shade.opacity > 0.01; r.m.g.opacity = L * (1 - w.xr * 0.8); const fl = 0.62 + L * 0.38; r.m.f.color.setRGB(fl, fl * 0.97, fl * 1.03); r.m.b.color.setRGB(0.72 + L * 0.28, 0.72 + L * 0.28, 0.86 + L * 0.14); r.m.f.opacity = 1 - w.xr * 0.86; r.g.visible = r.f.visible = u < 0.5; r.b.visible = !r.f.visible;
     const show = P.p === 'show' || over, dark = P.p === 'dark' || P.p === 'lock';
     if (r.wm && !r.renderer.jkWait) { // 第一次画：一格只多送几块上显卡（一次全部送，会停住一下）。还没送完先藏着，看平面的画面
-      for (let i = 0; i < 4 && r.wm.length; i++) r.wm.pop().layers.mask = 1; if (!r.wm.length) r.wm = null; el.style.visibility = r.wm ? 'hidden' : ''; }
+      for (let i = 0; i < 4 && r.wm.length; i++) r.wm.pop().layers.mask = 1; if (!r.wm.length) r.wm = null; el.style.visibility = r.wm ? 'hidden' : ''; r.renderer.setScissorTest(!!r.wm); if (r.wm) r.renderer.setScissor(0, 0, 4, 4); /* 藏着的时候只画一个小角，不要白白画整张 */ }
     for (const id of G.ids) {
       const c = r.ch[id] || wl3Man(r, G, id), h = G.hide.includes(id), si = G.shoot.indexOf(id); let vis = false;
       if (h) {
