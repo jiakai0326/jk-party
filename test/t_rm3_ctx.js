@@ -1,7 +1,7 @@
 // 🧹 3D 游戏玩到一半换房间：上一间的 WebGL 画面要还给手机，第二间照样开得到 3D（2026-12-27）。要浏览器，只在 GitHub 跑
-// node test/t_rm3_ctx.js a（躲猫猫、勾勾乐、赛车、狙击、搬家）/ b（其他）/ 不写 = 全部
+// node test/t_rm3_ctx.js a（躲猫猫、勾勾乐、赛车、狙击、搬家）/ b（其他；绑在一起是 2D 的，不在这里）/ 不写 = 全部
 const { boot, client, sleep, done } = require('./lib');
-const G = { hide: 'hid', hook: 'gou', kart: 'kat', snipe: 'zj', movers: 'mvr', bond: 'bnd', horde: 'hrd', rush: 'ob', cam: 'cm', hao: 'hm', bow: 'bw' };
+const G = { hide: 'hid', hook: 'gou', kart: 'kat', snipe: 'zj', movers: 'mvr', horde: 'hrd', rush: 'ob', cam: 'cm', hao: 'hm', bow: 'bw' };
 const part = process.argv[2], ks = Object.keys(G).filter((k, i) => !part || (part === 'a') === (i < 5)); let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 (async () => {
   await boot({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
