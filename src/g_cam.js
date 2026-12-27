@@ -286,7 +286,9 @@
   // 第一次画 3D 以前是同一格里编全部材质、送全部贴图、再画，旧手机一按开始就停 0.2 到 0.4 秒。游戏做好场景后叫 renderer.jkSoft()：render() 先一格做一小步，
   // 这时 gfxWait(r3) 是真的，游戏照旧画 2D（跟 3D 还没载好时一样），全部编好才换成 3D。
   // 3D 场景也是一格做十几毫秒（h.mk3 = 做场景的 generator，h.mkR = 它的 renderer）：做好才有 h.r3，做的时候游戏照旧画 2D。画之前叫 gfxMkGo(h)，离开叫 gfxMkOff(h)
-  function gfxMkGo(h) { if (!h.mk3) return; try { if (wkSlice(h.mk3)) h.mk3 = h.mkR = null; } catch (e) { console.error(e); gfxMkOff(h); h.no3d = 1; } }
+  // 一格做多久：平常 12 毫秒；很慢的手机（一格本来就要 100 毫秒）跟着多做一点，最多 40，不然 3D 要很久才出来
+  const gfxMs = o => { const n = performance.now(), d = n - (o.jkAt || n); o.jkAt = n; return Math.min(40, Math.max(12, d * 0.4)); };
+  function gfxMkGo(h) { if (!h.mk3) return; try { if (wkSlice(h.mk3, gfxMs(h))) h.mk3 = h.mkR = null; } catch (e) { console.error(e); gfxMkOff(h); h.no3d = 1; } }
   function gfxMkOff(h) { if (!h.mk3) return; h.mk3 = null; if (h.mkR && !h.r3) try { h.mkR.dispose(); } catch {} h.mkR = null; }
   function gfxWait(r3) { return !!(r3 && r3.renderer && r3.renderer.jkWait); }
   function* gfxUpG(r, sc, ca) {
@@ -314,7 +316,7 @@
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
         let up = null; this.jkWait = 0; this.jkSoft = () => { me.jkWait = 1; me.domElement.style.visibility = 'hidden'; return me; }; const upEnd = () => { up = null; if (me.jkWait) { me.jkWait = 0; me.domElement.style.visibility = ''; } };
         const upGo = (sc, ca) => { // 做一小步；true = 还没好，这一格先不画 3D
-          try { if (!up) up = gfxUpG(me, sc, ca); const t = performance.now(); for (;;) { const q = up.next(); if (q.done) break; if (q.value || performance.now() - t > 12) return true; } } catch (e) { console.warn('gfxUp', e); } upEnd(); return true; // 编完的那一格也先不画，下一格才画第一张
+          try { if (!up) up = gfxUpG(me, sc, ca); const ms = gfxMs(me), t = performance.now(); for (;;) { const q = up.next(); if (q.done) break; if (q.value || performance.now() - t > ms) return true; } } catch (e) { console.warn('gfxUp', e); } upEnd(); return true; // 编完的那一格也先不画，下一格才画第一张
         };
         this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (me.jkWait && upGo(sc, ca)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };

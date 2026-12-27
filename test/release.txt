@@ -256,3 +256,5 @@ t_gmc_end:c 140
 t_gmc_end:d 130
 t_gmc_end:e 160
 t_gmc_end:f 180
+# 镜头小画面、3D 第一次画、街景变高不停一下（2026-12-27）
+t_smooth3 40

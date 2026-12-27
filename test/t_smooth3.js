@@ -22,7 +22,7 @@ const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tic
   for (const g of ['kart', 'hao', 'horde', 'snipe', 'bow', 'rush', 'cam']) {
     const c = await client('Jia', { init: INIT }); await c.ev(g => window.__party.lobby.pickGame(g), g); await sleep(300); await c.ev(() => window.__party.lobby.start()); let r;
     for (let i = 0; i < 60; i++) { r = await c.ev(() => { const L = window.__party.x('GFX').rs, k = L[L.length - 1], q = window.__q.link, m = {}; q.forEach(f => m[f] = (m[f] || 0) + 1); return { rs: L.length, tri: k ? k.info.render.triangles : 0, wait: k ? k.jkWait : 1, pro: k && k.info.programs ? k.info.programs.length : 0, links: q.length, frames: Object.keys(m).length, most: Math.max(0, ...Object.values(m)) }; }); if (r.tri > 100 && !r.wait) break; await sleep(200); }
-    console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2 && r.most <= 4, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
+    console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2 && r.most < r.links, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
   }
   { // 街头打架：画布变高，街景一格画一点，画好之前放大旧的；画好的跟一次画完的一样
     const c = await client('Jia', { init: INIT }); await sleep(500); await c.click('#bot', 300); await c.click('#bot', 300); await c.ev(() => window.__party.lobby.pickGame('street')); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900);
