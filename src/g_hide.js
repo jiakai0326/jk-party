@@ -591,10 +591,10 @@
     h.hud = 0; void first; void old;
   }
   function hidRound(G) { // 新的一局：搭地图、每个人回出生点
-    const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0; h.M = hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], gone: {}, wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
+    const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0, nx = h.nx, pre = !!(nx && nx.g && h.r3 && nx.rn === G.rn && nx.M.kind === kind && nx.M.seed === ms); if (!pre) hidNxOff(h); h.M = pre ? nx.M : hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], gone: {}, wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
     let si = 0, hi = 0; const sp = shuffleSeed(h.M.spH, ms); G.ids.forEach(id => { const sk = (G.sk[G.rn] || []).includes(id), n = sk ? si++ : hi++, a = n * 2.1, p = sk ? [h.M.spS.x + Math.cos(a) * (si > 1 ? 0.9 : 0), h.M.spS.z + Math.sin(a) * (si > 1 ? 0.7 : 0)] : [sp[n % sp.length][0] + (n >= sp.length ? 0.6 : 0), sp[n % sp.length][1]]; const b = (h.b[id] = hidBody(id, p[0], p[1])); hidPush(b, null); { const c = hidCell(h.M, b.x, b.z), i = c % h.M.nav.nx, cx = h.M.x0 + (i + 0.5) * HID.CELL, cz = h.M.z0 + ((c - i) / h.M.nav.nx + 0.5) * HID.CELL; if (c >= 0 && Math.hypot(cx - b.x, cz - b.z) > 0.5) { b.x = cx; b.z = cz; } } /* 出生点刚好被家具围住：站去最近走得出去的地方 */ hidPut(b); b.a = 0; });
     if ((h.inG || role === 'host') && !hidLocal(G) && G.ph !== 'rev') try { const q = JSON.parse(sessionStorage.getItem('hidMe') || 'null'), b = h.b[me.id]; if (q && q.k === h.key + G.rn && Date.now() - q.at < 60000) { if (b && q.b) { [b.x, b.y, b.z, b.a, b.p] = q.b; if (!h.M.props[b.p] || hidIsSeek(G, me.id)) b.p = -1; /* 刚被抓就重开：已经是抓的人，不可以还是衣柜 */ b.trcd = q.c || 0; b.pp = b.p; } if (role === 'host' && q.pk === h.pk) { h.pt[q.pk] = q.t || 0; h.sc = q.sc || {}; h.hurt = q.hu || {}; h.dec = (q.dc || []).filter(d => h.M.props[d.p]); } if (role === 'host') for (const w of q.bs || []) { const o = h.b[w[0]]; if (!o) continue; [o.x, o.y, o.z, o.a, o.p] = w.slice(1); if (!h.M.props[o.p] || hidIsSeek(G, w[0])) o.p = -1; o.pp = o.p; } } } catch {} // 玩到一半重新整理：站回原来的地方、还是那个东西
-    h.me = h.b[me.id] || hidBody(me.id, h.M.spS.x, h.M.spS.z); h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.pit = hidPit(h.M); h.live = 1; if (h.r3) hid3Map();
+    h.me = h.b[me.id] || hidBody(me.id, h.M.spS.x, h.M.spS.z); h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.pit = hidPit(h.M); h.live = 1; if (h.r3) { if (pre) hidNxGo(h); else hid3Map(); }
   }
   const shuffleSeed = (a, s) => { const r = rng32(s ^ 77); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 
@@ -719,7 +719,18 @@
     const q = h.mk3; let d = 0; h.r3 = q.r; try { if (q.M !== h.M) { hidBackOn(); hid3Drop(); q.M = h.M; q.g = hid3MapG(); } d = wkSlice(q.g); } catch (e) { console.error(e); hidBackOn(); hid3Quit(h); h.mk3 = null; h.no3d = 1; return; }
     if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#hidCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
   }
-  function hid3Quit(h) { hid3Drop(); try { h.r3.renderer.dispose(); h.r3.renderer.forceContextLoss(); h.r3.renderer.domElement.remove(); } catch {} h.r3 = null; }
+  // ── 换局不停一下：成绩卡盖着的那几秒一秒只画 20 格，空着的格子拿来先做下一局的场景（同一张 3D 画布、另一个场景），换过去只是换掉 h.r3。来不及做完就把剩下的当场做完 ──
+  function hidNxIn(h, f) { // 做的时候 hid.M、hid.r3 先借给新的，做完还回去
+    const q = h.nx, M = h.M, r = h.r3, u = wkUGet(); h.M = q.M; h.r3 = q.r; if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); h.M = M; h.r3 = r; }
+  }
+  function hidNxStep() {
+    const h = hid, G = hidG(); if (!G || !h.r3 || h.mk3 || G.ph !== 'rev' || h.pk !== G.rn + G.ph || h.t < hidRpLen() + 0.35 || !(G.rn + 1 < G.n)) return; const rn = G.rn + 1, r = h.r3, q = h.nx;
+    if (!q || q.rn !== rn) { hidNxOff(h); h.nx = { rn, M: hidMap(G.maps[rn], (G.seed + rn * 7919) >>> 0), g: null, u: null, done: false, r: { renderer: r.renderer, cam: r.cam, W: r.W, Hh: r.Hh, v: r.v, m: r.m, o: r.o, foam: r.foam, sky: r.sky, pl: {} } }; return; }
+    if (q.done || q.bad) return; try { hidNxIn(h, q => { if (!q.g) q.g = hid3MapG(); q.done = wkSlice(q.g); }); } catch (e) { console.error(e); hidNxOff(h); h.nx = { rn, bad: 1 }; }
+  }
+  function hidNxGo(h) { const q = h.nx, o = h.r3; h.nx = null; hid3Drop(); q.r.W = o.W; q.r.Hh = o.Hh; h.r3 = q.r; wkUPut(q.u); if (!q.done) wkRun(q.g); }
+  function hidNxOff(h) { const q = h.nx; if (!q) return; if (q.r && q.g) { hidBackOn(); hidNxIn(h, hid3Drop); } h.nx = null; }
+  function hid3Quit(h) { hidNxOff(h); hid3Drop(); try { h.r3.renderer.dispose(); h.r3.renderer.forceContextLoss(); h.r3.renderer.domElement.remove(); } catch {} h.r3 = null; }
   function hid3Drop() { // 拆掉旧的场景
     const r = hid.r3; if (!r || !r.scene) return; for (const id in r.pl) { try { r.pl[id].b && r.pl[id].b.geometry.dispose(); r.pl[id].o.dispose(); } catch {} } r.pl = {}; for (const id in r.gh || {}) hidGhostClear(r.gh[id]); r.gh = {}; if (r.set) hidGeoOff(r.set); for (const G of r.own || []) G.dispose(); for (const g of r.cg || []) g.dispose(); r.own = []; r.cg = []; r.un = []; r.far = null; try { r.fx && r.fx.dispose(); r.world && r.world.dispose(); } catch {}
     r.scene = r.world = r.fx = r.set = null; r.ch = {}; r.raw = {};
@@ -994,7 +1005,7 @@
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
     h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
     window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc); // 有的手机锁屏时 performance.now 也停：自己记几点
-    const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
+    const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { if (cov > 20) hidNxStep(); hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
     if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
   }
   const HID_MAPS = { mix: '轮流换', house: '🏠 家里', market: '🏮 夜市', klcc: '🏙️ 吉隆坡 KLCC' }, HID_MK = ['house', 'market', 'klcc'];
