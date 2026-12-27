@@ -2484,11 +2484,11 @@
     if (sh && sh.key === key) return sh;
     shStop();
     const canvas = document.createElement('canvas');
-    sh = { key, canvas, raf: 0, map: SH.map(g.seed, g.ids.length), local: fx.cd('shoot:' + key, 3600), mine: {}, others: {}, bullets: [], kills: {}, deaths: {}, feed: [], sent: 0, outShots: [], stickL: null, stickR: null, keys: {}, mouse: null, ended: false, cdn: 4, sparks: [] };
+    sh = { key, canvas, raf: 0, map: SH.map(g.seed, g.ids.length), local: fx.cd('shoot:' + key, 3600), mine: {}, others: {}, bullets: [], kills: {}, deaths: {}, feed: [], sent: 0, outShots: [], stickL: null, stickR: null, keys: {}, mouse: null, ended: false, cdn: 4, sparks: [], tl: {}, tlAt: 0 };
     g.ids.forEach(id => { sh.kills[id] = 0; sh.deaths[id] = 0; });
     const mineIds = [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])].filter(id => g.ids.includes(id));
     mineIds.forEach(id => { const s = sh.map.spawns[(g.ids.indexOf(id) * 5 + 1) % sh.map.spawns.length]; sh.mine[id] = { id, ang: 0, cd: 0, bot: isBot(id), x: s[0], y: s[1], hp: 100, alive: true, respawn: 0, inv: 0 }; });
-    const old = rel.get('shoot:' + key); if (old) { Object.assign(sh.kills, old.k); Object.assign(sh.deaths, old.d); for (const id in old.m) if (sh.mine[id]) { const [x, y, hp] = old.m[id]; Object.assign(sh.mine[id], { x, y, hp, alive: hp > 0, respawn: hp > 0 ? 0 : 2 }); } } // 重开网页：几杀几死、血、位置接着
+    const old = rel.get('shoot:' + key); if (old) { shTally(old.l || {}); for (const id in old.m) if (sh.mine[id]) { const [x, y, hp] = old.m[id]; Object.assign(sh.mine[id], { x, y, hp, alive: hp > 0, respawn: hp > 0 ? 0 : 2 }); } } // 重开网页：几杀几死、血、位置接着
     const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r.width]; };
     canvas.addEventListener('pointerdown', e => {
       e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -2519,7 +2519,7 @@
       try {
         const left = sh.local + G2.dur * 1000 - now, c = Math.ceil((sh.local - now) / 1000);
         if (c !== sh.cdn && c >= 0 && c <= 3) { sh.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
-        if (now >= sh.local && left > 0 && G2.ph === 'run') { shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); }
+        if (now >= sh.local && left > 0 && G2.ph === 'run') { shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); if (now - sh.tlAt > 2500) { sh.tlAt = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; if (Object.keys(l).length) bcast({ t: 'skt', l }); } /* 断网漏掉的击倒：每 2.5 秒讲一次总数 */ }
         if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
@@ -2545,10 +2545,11 @@
     sh.outShots.push([b.id, Math.round(x), Math.round(y), +a.toFixed(2), performance.now()]);
     if (b.id === me.id) sfx.shoot();
   }
-  const shKeep = () => ({ k: sh.kills, d: sh.deaths, m: Object.fromEntries(Object.values(sh.mine).map(b => [b.id, [Math.round(b.x), Math.round(b.y), b.alive ? b.hp : 0]])) });
-  function shDie(victim, killer) {
-    sh.deaths[victim] = (sh.deaths[victim] || 0) + 1;
-    if (killer && killer !== victim) sh.kills[killer] = (sh.kills[killer] || 0) + 1;
+  const shKeep = () => ({ l: sh.tl, m: Object.fromEntries(Object.values(sh.mine).map(b => [b.id, [Math.round(b.x), Math.round(b.y), b.alive ? b.hp : 0]])) });
+  // 谁被谁打倒几次（sh.tl[倒下的人][打的人]）：倒下的人的手机说了算，讯息带的是「总共几次」，漏了几条，下一条就补齐，也不会算两次
+  function shTally(l) { for (const v in l) { const a = sh.tl[v] = sh.tl[v] || {}; for (const k in l[v]) a[k] = Math.max(a[k] || 0, l[v][k]); } const K = {}, D = {}; for (const v in sh.tl) for (const k in sh.tl[v]) { const n = sh.tl[v][k]; D[v] = (D[v] || 0) + n; if (k !== v) K[k] = (K[k] || 0) + n; } Object.assign(sh.kills, K); Object.assign(sh.deaths, D); }
+  function shDie(victim, killer, n) {
+    const k0 = killer || victim; shTally({ [victim]: { [k0]: n || ((sh.tl[victim] || {})[k0] || 0) + 1 } });
     sh.feed.unshift({ k: killer, v: victim, at: performance.now() }); sh.feed = sh.feed.slice(0, 4);
     if (killer === me.id) { sfx.ok(); fx.big('+1 杀'); fx.vib(30); }
     if (victim === me.id) { sfx.die(); fx.shake('.cv'); fx.flash(); }
@@ -2589,7 +2590,7 @@
         if (Math.hypot(bl.x - b.x, bl.y - b.y) < SH.R + 4) {
           bl.life = 0; b.hp -= SH.DMG; sh.sparks.push({ x: bl.x, y: bl.y, t: 0.2 });
           if (b.id === me.id) { sfx.hit(); fx.vib(20); }
-          if (b.hp <= 0) { b.alive = false; b.respawn = 2; shDie(b.id, bl.o); bcast({ t: 'kill', k: bl.o, v: b.id }); }
+          if (b.hp <= 0) { b.alive = false; b.respawn = 2; shDie(b.id, bl.o); bcast({ t: 'kill', k: bl.o, v: b.id, n: sh.tl[b.id][bl.o] }); }
           break;
         }
       }
@@ -2700,7 +2701,7 @@
         for (const [id, x, y, a, hp, al] of m.b) { if (sh.mine[id]) continue; const o = sh.others[id]; sh.others[id] = { x, y, a, hp, al, px: o ? o.px + (o.x - o.px) * Math.min(1, (now - o.at) / (sh.iv || 120)) : x, py: o ? o.py + (o.y - o.py) * Math.min(1, (now - o.at) / (sh.iv || 120)) : y, at: now }; }
         for (const [id, x, y, a, age] of m.s || []) { if (sh.mine[id]) continue; const t = Math.min(0.3, age / 1000), vx = Math.cos(a) * SH.BSPEED, vy = Math.sin(a) * SH.BSPEED; sh.bullets.push({ x: x + vx * t, y: y + vy * t, vx, vy, o: id, life: SH.LIFE - t }); }
       }
-      if (m.t === 'kill') shDie(m.v, m.k);
+      if (m.t === 'kill') shDie(m.v, m.k, m.n); if (m.t === 'skt') shTally(m.l);
     },
     render(V) {
       const g = V.g, res = g.results || {}, rank = shRank(g), done = g.ph === 'done';

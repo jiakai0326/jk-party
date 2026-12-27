@@ -25,4 +25,7 @@ test('bond', async () => {
 for (const g of ['pool8', 'snooker']) test(g, async () => { const [W, L] = await go(g, 2); await run(W, 3000); const id = L[0].x('tqShooter(S.g)'), p = L.find(q => q.id === id), n0 = G(W).n; W.cut(id, 7000); await run(W, 100);
   const shot = p.x("(() => { const c = tqCue(); return tqFire({ cx: c[0], cy: c[1], dx: 1, dy: 0, v: tq.T.vmax * 0.5, a: 0, b: 0, call: 0 }, me.id); })()"); say(g + ': 打得出去', !!shot); let gone = 0; for (let i = 0; i < 60; i++) { await run(W, 200); if (p.x('tqMine()')) gone = 1; }
   say(g + ': 出杆那一刻断网 7 秒，回来那一杆还算，不用重打', !gone && G(W).n === n0 + 1, `第 ${n0} 杆 → 第 ${G(W).n} 杆`); say(g + ': 两台的球一样', same(all(L, q => [q.n, q.b]))); });
+test('shoot', async () => { const [W, L] = await go('shoot', 3); await run(W, 5500); const h = host(L), v = L.find(p => p !== h), k = L.find(p => p !== h && p !== v); W.cut(h.id, 6000); await run(W, 1500);
+  v.x(`(() => { const b = sh.mine[me.id]; b.alive = true; b.hp = 1; b.inv = 0; sh.bullets.push({ x: b.x, y: b.y, vx: 0, vy: 0, o: '${k.id}', life: 1 }); })()`); await run(W, 800); say('shoot: 真的被打倒了', v.x('sh.deaths[me.id]') === 1); await run(W, 9000);
+  const a = L.map(p => p.x('JSON.stringify([sh.kills, sh.deaths])')); say('shoot: 房主断网 6 秒里的击倒，回来补得到，每台的杀和死一样', same(a), a.join(' / ')); });
 (async () => { for (const [n, f] of T) { if (only.length && !only.includes(n)) continue; try { await f(); } catch (e) { say(n + ': 跑得完', false, e.stack.split('\n').slice(0, 3).join(' | ')); } } console.log(bad ? `\n❌ ${bad} 个不对` : '\n✅ 全部对'); process.exit(bad ? 1 : 0); })();
