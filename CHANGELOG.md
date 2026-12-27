@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.105.0 — 2026-12-27 19:25
+- 躲猫猫换局、搬家换关不再停一下；手势投篮、恐龙快跑、天台大乱斗更顺
+- Previous README: `docs/archive/README_2026-12-27_1925.md`
+
 ## v0.104.0 — 2026-12-27 18:50
 - 重开网页接着玩多七个游戏；手机时间突然跳，大家倒数不再跟着跳
 - Previous README: `docs/archive/README_2026-12-27_1850.md`

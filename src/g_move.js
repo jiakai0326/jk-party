@@ -400,8 +400,11 @@
   function mvrMutNext(st, skip) { // 下一关（skip = 跳过）
     const g = st.g; g.res = g.res || []; if (skip) g.res[g.lv] = { t: 0, ld: 0, tot: 0, br: 0, s: [0, 0, 0], skip: 1 }; g.vote = {}; g.rn = 0;
     if (g.lv >= MVR_LV.length - 1) { g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)), sm = g.res.reduce((a, r) => a + mvrStars(r), 0); if (sm > 0 && hum.length) awardTeam(st, hum, sm >= 15 ? 3 : 2); return; }
-    g.lv++; g.ph = 'play'; const hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
-    while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); g.ids = ids.length ? ids : g.ids; g.n = g.ids.length; // 中途进来的人：下一关加入（电脑让位）；走掉的人拿掉
+    g.lv++; g.ph = 'play'; g.ids = mvrNextIds(st); g.n = g.ids.length; // 中途进来的人：下一关加入（电脑让位）；走掉的人拿掉
+  }
+  function mvrNextIds(st) { // 下一关谁玩（先做下一关的场景也要知道有几个人）
+    const g = st.g, hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
+    while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); return ids.length ? ids : g.ids;
   }
   function mvrMutAgain(st) { const g = st.g; g.vote = {}; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
   function mvrVote(kind) { // 投票：这关重来 / 跳过（房主按了马上算；其他人过半才算）
@@ -569,12 +572,12 @@
 
   // ───── 起关 / 每一格 ─────
   function mvrLevel(G) { // 换关 / 重来：全部东西放回原位
-    const h = mvr, L = mvrBuild(G.lv, G.n || G.ids.length); Object.assign(h, { lvKey: mvrKey(G), G, L, t: -MVR.INTRO, acc: 0, p: {}, cl: {}, it: [], stat: {}, fx: [], say: {}, msg: null, mv: { s: 0, tm: 0, p: 0, ov: 0, w: 0 }, ci: -1, gi: -1, ct: { m: 0, j: -1, tm: 0 }, nz: 0, wn: 0, w0: 0, pen: 0, br: 0, dn: 0, sent: 0, fz: 0, bx: 0, bz: 0, rb: null, ac: [], shake: 0, th: null, errs: [], nav: null, full: 0, ckN: -1, popT: -9, jam: 0, jamT: -99, snT: 0, meT: 0, fsT: 0, endT: 0, in: { x: 0, z: 0 }, chg: null, lvN: (h.lvN || 0) + 1, slow3: 0 });
+    const h = mvr, N = G.n || G.ids.length, nx = h.nx, pre = !!(nx && nx.g && h.r3 && nx.lv === G.lv && nx.n === N), same = !!(h.r3 && h.r3.L && h.r3.L.lv === G.lv && h.r3.n === N); if (!pre) mvrNxOff(h); const L = pre ? nx.L : mvrBuild(G.lv, N); Object.assign(h, { lvKey: mvrKey(G), G, L, t: -MVR.INTRO, acc: 0, p: {}, cl: {}, it: [], stat: {}, fx: [], say: {}, msg: null, mv: { s: 0, tm: 0, p: 0, ov: 0, w: 0 }, ci: -1, gi: -1, ct: { m: 0, j: -1, tm: 0 }, nz: 0, wn: 0, w0: 0, pen: 0, br: 0, dn: 0, sent: 0, fz: 0, bx: 0, bz: 0, rb: null, ac: [], shake: 0, th: null, errs: [], nav: null, full: 0, ckN: -1, popT: -9, jam: 0, jamT: -99, snT: 0, meT: 0, fsT: 0, endT: 0, in: { x: 0, z: 0 }, chg: null, lvN: (h.lvN || 0) + 1, slow3: 0 });
     L.sp[2] = mvrFloor(h, L.sp[0], L.sp[1]); h.mv.p = 0;
     L.items.forEach((o, i) => { h.it.push({ k: o.k, x: o.x, z: o.z, y: mvrFloor(h, o.x, o.z), a: o.a, st: 0, vx: 0, vz: 0, vy: 0, w: 0, by: [], ox: 0, oz: 0, oy: 0, oa: 0, dm: 0, d0: 0, s0: 0, ch: -9, ft: 0 }); if (o.k === 'cat') h.ci = i; if (o.k === 'gramps') h.gi = i; });
     if (h.ci >= 0) { h.ct.j = h.it.findIndex(o => o.k === 'sofa'); const c = h.it[h.ci], o = h.it[h.ct.j]; c.x = o.x; c.z = o.z; c.y = o.y + 0.45; }
     G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 6 ? 0.95 : G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
-    h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) mvr3Level();
+    h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) { if (pre) mvrNxGo(h); else if (same) mvr3Again(h); else mvr3Level(); }
   }
   // 东西和时间只有房主手机有：每秒记一次，房主重开网页从这里接（不记的话全部搬回屋里、时间从头来）。手上抓着的放下来
   const mvrKeep = () => { const h = mvr; return { t: mvr2(h.t), pen: h.pen, br: h.br, nz: Math.round(h.nz), wn: h.wn, mv: h.mv, ct: h.ct, st: h.stat, me: [mvr2(h.me.x), mvr2(h.me.z), mvr2(h.me.y)], it: h.it.map((o, i) => mvrItPack(h, i)) }; };
@@ -588,7 +591,7 @@
     for (const it of h.it) { if (!on) { if (it.ld) { it.x = it.lx; it.z = it.lz; it.y = it.ly; it.a = it.la; it.ld = 0; } continue; } if (!e || !(it.st === 3 || it.by.length) || it.st > 3) continue; it.ld = 1; it.lx = it.x; it.lz = it.z; it.ly = it.y; it.la = it.a; it.x += (it.vx || 0) * e; it.z += (it.vz || 0) * e; if (it.st === 3) it.y += (it.vy || 0) * e; else if (MVR_K[it.k].big) it.a += (it.w || 0) * e; }
   }
   function mvrFrame() {
-    const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h);
+    const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h); else if (G.ph === 'clear') mvrNxStep(h, G);
     if (G.ph === 'play') {
       if (role === 'host' || h.auto) { if (!h.nav) { mvrNav(h); for (const o of h.it) if (MVR_K[o.k].big) mvrPlan(h, o.k); } mvrPlanRun(h, 6000); }
       mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); } if (role === 'host' && !h.sent) rel.put('movers:' + h.lvKey, mvrKeep);
@@ -829,7 +832,23 @@
     if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#mvrCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
   }
   function mvr3Clear(r) { for (const id in r.ch) r.ch[id].dispose(); r.ch = {}; (r.free || []).forEach(f => { try { f(); } catch {} }); r.free = []; if (r.W) r.W.dispose(); r.W = null; if (r.G) r.scene.remove(r.G); r.G = null; if (r.fx) r.fx.clear(); }
-  function mvr3Free() { const h = mvr, r = h && h.r3; if (!r) return; h.r3 = null; try { mvr3Clear(r); if (r.fx) r.fx.dispose(); if (r.renderer.domElement.parentNode) r.renderer.domElement.remove(); r.renderer.dispose(); r.renderer.forceContextLoss && r.renderer.forceContextLoss(); } catch {} }
+  // ── 换关不停一下：「搬完了」那张卡还开着的时候，隔一格做一点下一关的场景（同一张 3D 画布、另一个场景），按下一关只是换掉 h.r3。按得很快就把剩下的当场做完 ──
+  function mvrNxIn(h, f) { // 做的时候 h.L、h.it、h.r3… 先借给新的，做完还回去
+    const q = h.nx, o = { L: h.L, it: h.it, gi: h.gi, cam: h.cam, r3: h.r3 }, u = wkUGet(); Object.assign(h, { L: q.L, it: q.it, gi: q.gi, r3: q.r }); if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); Object.assign(h, o); }
+  }
+  function mvrNxStep(h, G) {
+    const lv = G.lv + 1, r = h.r3; if (!r || h.endT < 0.6 || lv >= MVR_LV.length || (h.nxF = !h.nxF)) return; const n = mvrNextIds(S).length, q = h.nx;
+    if (!q || q.lv !== lv || q.n !== n) { mvrNxOff(h); const L = mvrBuild(lv, n), it = L.items.map(o => ({ k: o.k })); h.nx = { lv, n, L, it, gi: it.map(o => o.k).lastIndexOf('gramps'), g: null, u: null, done: false, r: { renderer: r.renderer, scene: new THREE.Scene(), cam: r.cam, ch: {}, w: r.w, h: r.h } }; return; }
+    if (q.done || q.bad) return; try { mvrNxIn(h, q => { if (!q.g) q.g = mvr3AllG(q.r); q.done = wkSlice(q.g, 8); }); } catch (e) { console.warn('mvr3d', e); mvrNxOff(h); h.nx = { lv, n, bad: 1 }; }
+  }
+  function mvr3End(r) { mvr3Clear(r); if (r.fx) r.fx.dispose(); r.fx = null; }
+  function mvrNxGo(h) { const q = h.nx, o = h.r3; h.nx = null; mvr3End(o); q.r.w = o.w; q.r.h = o.h; h.r3 = q.r; wkUPut(q.u); if (!q.done) wkRun(q.g); }
+  function mvrNxOff(h) { const q = h.nx; if (!q) return; h.nx = null; if (q.r) mvr3End(q.r); }
+  function mvr3Again(h) { // 同一关再搬一次：房子、地、树都一样，不用重做。只把摔坏的胶布拿掉、合成一份的拆掉、人放开手（位置每一格都照 h.it、h.p 放）
+    const r = h.r3; for (const b of r.bt || []) if (b.s) { r.G.remove(b.s); b.s.dispose(); b.s = null; } r.bt = null; r.btF = 0; r.fx.clear(); r.dv = 0;
+    for (const g of r.it) { if (g.dm) { g.remove(g.children[g.children.length - 1]); g.children[0].rotation.z = 0; g.dm = 0; } g.bq = undefined; g.bs = undefined; } if (r.dr) for (const q of r.dr) q.scale.y = 1; for (const id in r.ch) { const c = r.ch[id]; c.up = 0; c.ya = null; c.was = false; c.dst = c.tt = 0; c.fz = false; }
+  }
+  function mvr3Free() { const h = mvr, r = h && h.r3; if (!r) return; mvrNxOff(h); h.r3 = null; try { mvr3Clear(r); if (r.fx) r.fx.dispose(); if (r.renderer.domElement.parentNode) r.renderer.domElement.remove(); r.renderer.dispose(); r.renderer.forceContextLoss && r.renderer.forceContextLoss(); } catch {} }
   function mvr3Man(r, id) { const o = (r.ch[id] = chx3(id, { h: 1.5, fwd: 'x', ring: pcolor(id) })); r.G.add(o.g); return o; }
   function mvr3Level() { wkRun(mvr3LevelG()); } // 换关：整个场景重新拼，一次做完
   function* mvr3LevelG() {
@@ -846,7 +865,7 @@
       r.lamp = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), wkMat(0x7bd08a)); r.lamp.position.set(w / 2 - 0.12, 1.12, -d / 2 + 0.25); r.lf.add(r.lamp); r.free.push(() => r.lamp.geometry.dispose()); r.lampM = [wkMat(0x7bd08a), wkMat(0xff5a4a)];
       const dn = reg('mvr_ldoor', [w, 1.1, 0.1], b => { for (let i = 0; i < 9; i++) b.box(w / 9 - 0.04, 1.05, 0.09, i % 2 ? 0xffc94d : 0x5a4f8f, { x: -w / 2 + (i + 0.5) * w / 9, y: 0.02, b: 0.02, ol: 0.6 }); }); r.dr = ['up', 'dn'].map(k => { const q = add(dn, { halo: false }); q.position.set(cx2, k === 'up' ? m.Y : 0, k === 'up' ? m.z0 : m.z1); return q; }); } else r.lf = r.dr = null;
     if (L.rain) { const N = 420, g = new T.BufferGeometry(), a = new Float32Array(N * 6); r.rnS = Array.from({ length: N }, () => [Math.random() * 26 - 13, Math.random(), Math.random() * 26 - 13, 0.8 + Math.random() * 0.5]); g.setAttribute('position', new T.BufferAttribute(a, 3)); const m = new T.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.6 }); r.rn = new T.LineSegments(g, m); r.rn.frustumCulled = false; G.add(r.rn); r.free.push(() => { g.dispose(); m.dispose(); }); } else r.rn = null;
-    for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
+    for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
   }
   // 人在哪里画：抬大东西的人跟着东西的修正一起移，手才不会离开
   function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; const A = MVR_AT; A.x = p.x + (b ? it.ox : 0); A.z = p.z + (b ? it.oz : 0); A.y = p.y; A.a = p.a; return A; }

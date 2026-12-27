@@ -122,7 +122,7 @@
     if (s.y > 0) L.air = 1; else if (L.air) { L.air = 0; if (!s.dead) azBurst(70, 420, '#f0d9a8', 5, 70); }
     if (s.dead && !L.dead) L.dead = now;
     const k = clamp(1 - s.y / 150, 0.35, 1); ctx.fillStyle = 'rgba(60,30,10,.28)'; ctx.beginPath(); ctx.ellipse(70, 422, 15 * k, 4 * k, 0, 0, 7); ctx.fill();
-    chx2(ctx, me.id, 70, 421 - s.y, 48, { anim: s.dead ? 'ko' : s.y > 0 ? 'jump' : 'run', t: s.dead ? (now - L.dead) / 1000 : s.y > 0 ? 0.24 : s.leg * 0.055, view: 'side', shadow: false });
+    chx2(ctx, me.id, 70, 421 - s.y, 48, { anim: s.dead ? 'ko' : s.y > 0 ? 'jump' : 'run', t: s.dead ? (now - L.dead) / 1000 : s.y > 0 ? 0.24 : s.leg * 0.055, view: 'side', shadow: false, wk: 1 });
     if (s.dead && now - L.dead < 420) bgkHit(ctx, 84, 398 - s.y, 30, (now - L.dead) / 420, '#ffd43b');
   }
 

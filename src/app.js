@@ -371,7 +371,7 @@
   const fast = { peer: null, conn: null, key: '' };
   function loadPeer() {
     if (window.Peer) return Promise.resolve(true);
-    return new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+    return new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(true); s.onerror = () => { s.remove(); res(false); }; /* 拿不到就拿掉，不然没网时每试一次就多一个 */ document.head.appendChild(s); });
   }
   async function fastStart(asScreen, onMsg) {
     const key = code + (asScreen ? ':scr' : ':pad');

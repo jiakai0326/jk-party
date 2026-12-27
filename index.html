@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4110772' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4116627' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3583,7 +3583,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 const fast = { peer: null, conn: null, key: '' };
 function loadPeer() {
 if (window.Peer) return Promise.resolve(true);
-return new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+return new Promise(res => { const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => res(true); s.onerror = () => { s.remove(); res(false); }; document.head.appendChild(s); });
 }
 async function fastStart(asScreen, onMsg) {
 const key = code + (asScreen ? ':scr' : ':pad');
@@ -12933,15 +12933,16 @@ const chxWkWatch = () => { if (chxWkDog) return; let n = 0, s = chxWkSee; const 
 const chxWkAsk = (m, f) => { const w = chxWkGet(); if (!w) return false; m.i = ++chxWkN; chxWkQ.set(m.i, f); if (m.k === 'mesh' && chxWkMs.size > 1) chxWkMq.push(m); else { if (m.k === 'mesh') chxWkMs.add(m.i); w.postMessage(m); } chxWkWatch(); clearTimeout(chxWkT); chxWkT = setTimeout(chxWkEnd, 45000); return true; }, chxWkEnd = () => { if (chxWkQ.size) { chxWkT = setTimeout(chxWkEnd, 20000); return; } if (chxWk) { chxWk.terminate(); chxWk = null; } };
 const chxPrepped = {};
 function chxPrep(whos, team, lv) { if (!chxWkGet()) return false; for (const w of [].concat(whos)) { const d = w && w.id ? w : chxOf(w); if (chxKey[d.id] !== (d.base || d)) return false; for (const l of lv || [1, 2, 3, 0]) for (const s of team ? [0, 1] : [0]) { const k = d.id + 'm' + l + (s ? 's' : ''); if (chxDat[k] || chxPrepped[k]) continue; chxPrepped[k] = 1; chxWkAsk({ k: 'mesh', d: d.id, l, s }, M => { delete chxPrepped[k]; if (!chxDat[k]) { if (M) chxDat[k] = M; else chxJob(() => { if (chxDat[k]) return false; s ? chxScarfM(d, l) : chxMesh(d, l, 0); }); } }); } } return true; }
-const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r) { if (!chxSpr.has(key)) chxSprPut(key, r); chxLastW[chxWho(d, o)] = r; } for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
+const chxAsks = new Map(), chxAskPic = (key, d, o, ok) => { const q = chxAsks.get(key); if (q) { if (ok) q.push(ok); return true; } const L = ok ? [ok] : []; if (chxKey[d.vk] !== d || !chxWkAsk({ k: 'pic', d: d.vk, o }, r => { chxAsks.delete(key); if (r) { if (!chxSpr.has(key)) chxSprPut(key, r); chxLastW[chxWho(d, o)] = r; r.S = o.S; chxLastA[chxWhoA(d, o)] = r; } for (const f of L) f(); })) return false; chxAsks.set(key, L); return true; };
 const chxLastW = {}, chxWho = (d, o) => d.vk + o.S + (o.team || '') + o.el + o.even;
+const chxLastA = {}, chxWhoA = (d, o) => d.vk + (o.team || '') + o.el + o.even;
 let chxNeed = null, chxBg = null, chxBg2 = 0;
 const chxSprPut = (key, s) => { chxSpr.set(key, s); chxSprPx += s.c.width * s.c.height; for (const [k, v] of chxSpr) { if (chxSprPx < 12e6) break; chxSprPx -= v.c.width * v.c.height; chxSpr.delete(k); } };
 const chxSpr = new Map(), chxLast = {}; let chxSprPx = 0, chxBudT = 0, chxBud = 0, chxBudOn = 0;
 const chxBudTick = () => { chxBudT = performance.now(); chxBud = 7; if (chxBudOn > 1) { chxBudOn = 1; requestAnimationFrame(chxBudTick); } else chxBudOn = 0; };
 const chxSprite = (key, last, make) => {
 let s = chxSpr.get(key); const now = performance.now(); if (now - chxBudT > 250) { chxBudT = now; chxBud = 7; } if (!chxBudOn) requestAnimationFrame(chxBudTick); chxBudOn = 2;
-if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } const old = chxLast[last] || (chxBg && chxLastW[chxWho(chxBg, make(1))]); if (chxBg2 && !old && chxAskPic(key, chxBg, make(1))) return null; if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); if (chxBg) chxLastW[chxWho(chxBg, make(1))] = s; chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
+if (s) { chxSpr.delete(key); chxSpr.set(key, s); } else { if (chxNeed) { chxNeed.key = key; chxNeed.o = make(1); return null; } const old = chxLast[last] || (chxBg && chxLastW[chxWho(chxBg, make(1))]); if (chxBg2 && !old && chxAskPic(key, chxBg, make(1))) return null; if (chxBg && !old) { const any = chxLastA[chxWhoA(chxBg, make(1))]; if (any && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))) return any; if (chxBud <= 0 && chxAskPic(key, chxBg, make(1))) return null; } if (old && (chxBud <= 0 || (chxBg && (chxAsks.has(key) || (chxAsks.size < 3 ? chxAskPic(key, chxBg, make(1)) : !chxWkBad))))) return old; s = make(); if (chxBg) { const o = make(1); chxLastW[chxWho(chxBg, o)] = s; s.S = o.S; chxLastA[chxWhoA(chxBg, o)] = s; } chxSprPut(key, s); const dt = performance.now() - now; chxBud -= dt; }
 chxLast[last] = s; return s;
 };
 let chxTrim = null; const chxHold = {};
@@ -12950,7 +12951,7 @@ if (!(h > 1)) return; const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle
 const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
 const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
 const mood = o.mood || A.m || 'ok', bl = o.nb ? 0 : A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
-const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; chxBg2 = o.wk === 2; const s0 = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }); let s = s0, q = h / S; chxBg = null; chxBg2 = 0; if (o.hold && !chxNeed) { const hk = (d.vk || d.id) + an + yaw + el, L = chxHold[hk]; if (s) chxHold[hk] = [s, S]; else if (L) { s = L[0]; q = h / L[1]; } } if (!s) { if (chxNeed) chxNeed.d = d; return false; }
+const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; chxBg2 = o.wk === 2; const s0 = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }); let s = s0, q = h / ((s0 && s0.S) || S); chxBg = null; chxBg2 = 0; if (o.hold && !chxNeed) { const hk = (d.vk || d.id) + an + yaw + el, L = chxHold[hk]; if (s) chxHold[hk] = [s, s.S || S]; else if (L) { s = L[0]; q = h / L[1]; } } if (!s) { if (chxNeed) chxNeed.d = d; return false; }
 ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
 if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
 const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
@@ -12964,7 +12965,7 @@ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(tm.e + (x - (fli
 if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore(); return !!s0;
 }
 function chx2Soon(g, who, x, y, h, o, ok) { const n = (chxNeed = {}); try { chx2(g, who, x, y, h, o); } finally { chxNeed = null; } if (!n.o) return true; if (chxAskPic(n.key, n.d, n.o, ok)) return false; chxBudT = performance.now(); chxBud = 99; chx2(g, who, x, y, h, o); return true; }
-function chx2Warm(whos, h, anims, o = {}) { const c = chxCv(2), g = c.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1), jobs = []; for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)); for (let i = 0; i <= n - (A.loop ? 1 : 0); i++) jobs.push([w, a, (i + 0.01) * A.d / n]); } g.setTransform(dpr, 0, 0, dpr, 0, 0); return new Promise(ok => { const go = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 10) { const [w, a, t] = jobs.shift(); chxBudT = performance.now(); chxBud = 99; chx2(g, w, -999, 0, h, { ...o, anim: a, t }); } jobs.length ? setTimeout(go, 12) : ok(); }; go(); }); }
+function chx2Warm(whos, h, anims, o = {}) { const c = chxCv(2), g = c.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1), jobs = []; for (const w of [].concat(whos)) for (const a of anims) { const A = CHX_AN[a]; if (!A) continue; const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)); for (let i = 0; i <= n - (A.loop ? 1 : 0); i++) jobs.push([w, a, (i + 0.01) * A.d / n]); } g.setTransform(dpr, 0, 0, dpr, 0, 0); return new Promise(ok => { let left = jobs.length + 1; const one = () => { if (!--left) ok(); }, go = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 10) { const [w, a, t] = jobs.shift(); if (chx2Soon(g, w, -999, 0, h, { ...o, anim: a, t }, one)) one(); } jobs.length ? setTimeout(go, 12) : one(); }; go(); }); }
 const chxSolid2 = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + [1, 2, 3].map(i => c[i] + c[i]).join('') : '#ff4d4d');
 const chxIm = {};
 const chxImK = (who, d, px, mood) => {
@@ -13312,6 +13313,7 @@ return { nv, p, n, s, c, l, u, i: I };
 function wkLitV(li, x, y, z, a, b, c, k, out, o) { let R = 0, G = 0, B = 0; for (let j = 0; j < li.length; j++) { const q = li[j], dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue; const d = Math.sqrt(d2) || 0.01, nl = (dx * a + dy * b + dz * c) / d, w = nl * 0.75 + 0.25; if (w <= 0) continue; const f = 1 - d / q.r, g = f * f * w * q.p * k / 255; R += q.c[0] * g; G += q.c[1] * g; B += q.c[2] * g; } if (R + G + B > 0.004) { out[o] = Math.min(255, 127.5 * Math.sqrt(R)); out[o + 1] = Math.min(255, 127.5 * Math.sqrt(G)); out[o + 2] = Math.min(255, 127.5 * Math.sqrt(B)); } }
 function wkRun(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
 function wkSlice(g, ms = 12) { const t = performance.now(); for (;;) { const r = g.next(); if (r.done) return true; if (r.value || performance.now() - t > ms) return false; } }
+const WK_UK = ['uGlow', 'uRim', 'uSunD', 'uSunC', 'uHa', 'uHb'], wkUGet = () => { wkI(); return WK_UK.map(k => { const v = WKX.u[k].value; return v.clone ? v.clone() : v; }); }, wkUPut = L => WK_UK.forEach((k, i) => { const u = WKX.u[k]; if (u.value.copy) u.value.copy(L[i]); else u.value = L[i]; });
 function* wkGpuG(rd, scene, cam, ground) {
 const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
 yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield 1;
@@ -15224,7 +15226,7 @@ if (env.t <= 0 && L.warm !== az.key) { L.warm = az.key; const q = ctx.getTransfo
 if (s.y > 0) L.air = 1; else if (L.air) { L.air = 0; if (!s.dead) azBurst(70, 420, '#f0d9a8', 5, 70); }
 if (s.dead && !L.dead) L.dead = now;
 const k = clamp(1 - s.y / 150, 0.35, 1); ctx.fillStyle = 'rgba(60,30,10,.28)'; ctx.beginPath(); ctx.ellipse(70, 422, 15 * k, 4 * k, 0, 0, 7); ctx.fill();
-chx2(ctx, me.id, 70, 421 - s.y, 48, { anim: s.dead ? 'ko' : s.y > 0 ? 'jump' : 'run', t: s.dead ? (now - L.dead) / 1000 : s.y > 0 ? 0.24 : s.leg * 0.055, view: 'side', shadow: false });
+chx2(ctx, me.id, 70, 421 - s.y, 48, { anim: s.dead ? 'ko' : s.y > 0 ? 'jump' : 'run', t: s.dead ? (now - L.dead) / 1000 : s.y > 0 ? 0.24 : s.leg * 0.055, view: 'side', shadow: false, wk: 1 });
 if (s.dead && now - L.dead < 420) bgkHit(ctx, 84, 398 - s.y, 30, (now - L.dead) / 420, '#ffd43b');
 }
 function lk2FlapBg(ctx, W, Hc, gy) {
@@ -17151,7 +17153,7 @@ for (let i = 0; i < 4 * 240 && !res; i++) { const h = hpPhys(b, hx, 1 / 240); if
 return { res: res || 'out', rim: b.rim, board: b.board, ep: b.ep, eaw: b.eaw };
 }
 function hpStop() {
-if (!hp) return; cancelAnimationFrame(hp.raf);
+if (!hp) return; cancelAnimationFrame(hp.raf); hpBackOff();
 window.removeEventListener('keydown', hp.kd);
 if (hp.stream) hp.stream.getTracks().forEach(t => t.stop());
 hp = null;
@@ -17287,28 +17289,35 @@ const ux = -Rz * fy, uy = Rz * fx_ - Rx * fz, uz = Rx * fy;
 const F = Math.min(H * 1.45, W * HP.FK), cy = H * HP.CY;
 return (x, y, z) => { const dx = x - c.x, dy = y - c.y, dz = z - c.z, zc = dx * fx_ + dy * fy + dz * fz, xc = dx * Rx + dz * Rz, yc = dx * ux + dy * uy + dz * uz, k = F / Math.max(0.2, zc); return { x: W / 2 + xc * k, y: cy - yc * k, k, zc }; };
 }
-function hpDraw(G, el, hx) {
-const cv = hp.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-const P = hpCam(W, H), now = performance.now();
-const wall = P(0, 0, -6.2), horizon = wall.y;
-let gr = ctx.createLinearGradient(0, 0, 0, horizon); gr.addColorStop(0, '#120c24'); gr.addColorStop(1, '#2b1d4a'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, horizon + 1);
-const cheer = hp.net && now - hp.net < 1200 ? 4 : 0.6;
-for (let row = 0; row < 6; row++) { const z = -7.6 + row * 0.25, y = 5.2 - row * 0.62, a = P(-9, y - 0.3, z), b = P(9, y - 0.3, z); ctx.fillStyle = row % 2 ? '#1d1535' : '#221a3d'; ctx.fillRect(0, a.y, W, Math.max(2, P(0, y - 0.92, z).y - a.y));
-for (let i = 0; i < 34; i++) { const p = P(-6.6 + i * 0.4 + (row % 2) * 0.2, y, z); if (p.x < -10 || p.x > W + 10) continue; const hue = (i * 53 + row * 31) % 360, j = Math.sin(now / 160 + i * 1.7 + row) * cheer;
-ctx.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; ctx.beginPath(); ctx.ellipse(p.x, p.y + 0.2 * p.k + j, 0.15 * p.k, 0.12 * p.k, 0, Math.PI, 0); ctx.fill();
-ctx.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; ctx.beginPath(); ctx.arc(p.x, p.y + j, 0.075 * p.k, 0, 7); ctx.fill(); } }
-const l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2); gr = ctx.createLinearGradient(0, l0.y, 0, l1.y); gr.addColorStop(0, '#ff6b00'); gr.addColorStop(1, '#c2255c'); ctx.fillStyle = gr; ctx.fillRect(0, l0.y, W, l1.y - l0.y);
-ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `900 ${Math.round((l1.y - l0.y) * 0.62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const off = (now / 30) % 220;
-for (let x = -off; x < W + 220; x += 220) ctx.fillText('JK PARTY 🏀', x, (l0.y + l1.y) / 2);
+function hpBack(W, H, dpr, P) {
+const k = W + 'x' + H + '@' + dpr, w = Math.round(W * dpr); if (hp.bk && hp.bk.k === k) return hp.bk; hpBackOff();
+const horizon = P(0, 0, -6.2).y, l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2), oy = Math.floor(l0.y * dpr) - 1, mk = (h, y) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = Math.max(1, Math.ceil(h)); g.setTransform(dpr, 0, 0, dpr, 0, -y); return [c, g]; }, hh = (horizon + 1) * dpr;
+let [a, ctx] = mk(hh, 0), gr = ctx.createLinearGradient(0, 0, 0, horizon); gr.addColorStop(0, '#120c24'); gr.addColorStop(1, '#2b1d4a'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, horizon + 1); const men = [], [m, cx] = mk(hh, 0);
+for (let row = 0; row < 6; row++) { const z = -7.6 + row * 0.25, y = 5.2 - row * 0.62, q = P(-9, y - 0.3, z); ctx.fillStyle = row % 2 ? '#1d1535' : '#221a3d'; ctx.fillRect(0, q.y, W, Math.max(2, P(0, y - 0.92, z).y - q.y));
+for (let i = 0; i < 34; i++) { const p = P(-6.6 + i * 0.4 + (row % 2) * 0.2, y, z); if (p.x < -10 || p.x > W + 10) continue; const hue = (i * 53 + row * 31) % 360;
+cx.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; cx.beginPath(); cx.ellipse(p.x, p.y + 0.2 * p.k, 0.15 * p.k, 0.12 * p.k, 0, Math.PI, 0); cx.fill();
+cx.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; cx.beginPath(); cx.arc(p.x, p.y, 0.075 * p.k, 0, 7); cx.fill();
+const x0 = Math.max(0, Math.floor((p.x - 0.15 * p.k) * dpr) - 1), y0 = Math.max(0, Math.floor((p.y - 0.075 * p.k) * dpr) - 1), x1 = Math.min(w, Math.ceil((p.x + 0.15 * p.k) * dpr) + 1), y1 = Math.min(m.height, Math.ceil((p.y + 0.2 * p.k) * dpr) + 1); if (x1 > x0 && y1 > y0) men.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, f: i * 1.7 + row }); } }
+let b; [b, ctx] = mk(H * dpr - oy, oy); gr = ctx.createLinearGradient(0, l0.y, 0, l1.y); gr.addColorStop(0, '#ff6b00'); gr.addColorStop(1, '#c2255c'); ctx.fillStyle = gr; ctx.fillRect(0, l0.y, W, l1.y - l0.y);
 ctx.fillStyle = '#140f24'; ctx.fillRect(0, l1.y, W, horizon - l1.y + 1);
 gr = ctx.createLinearGradient(0, horizon, 0, H); gr.addColorStop(0, '#8a5a2b'); gr.addColorStop(1, '#d39a5b'); ctx.fillStyle = gr; ctx.fillRect(0, horizon, W, H - horizon);
-ctx.strokeStyle = 'rgba(90,50,20,.35)'; ctx.lineWidth = 1; for (let x = -6; x <= 6; x += 0.5) { const a = P(x, 0, -6.2), b = P(x, 0, 2.4); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+ctx.strokeStyle = 'rgba(90,50,20,.35)'; ctx.lineWidth = 1; for (let x = -6; x <= 6; x += 0.5) { const p = P(x, 0, -6.2), q = P(x, 0, 2.4); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
 const line = pts => { ctx.beginPath(); pts.forEach(([x, z], i) => { const p = P(x, 0.001, z); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); };
 const base = HP.BZ - 1.2, ft = HP.SZ + 0.35; ctx.fillStyle = 'rgba(200,40,40,.28)'; ctx.beginPath(); [[-1.8, base], [1.8, base], [1.8, ft], [-1.8, ft]].forEach(([x, z], i) => { const p = P(x, 0, z); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.fill();
 ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; line([[-6, base], [6, base]]); line([[-1.8, base], [-1.8, ft], [1.8, ft], [1.8, base]]);
 const arc = []; for (let i = 0; i <= 24; i++) { const t = Math.PI * i / 24; arc.push([Math.cos(t) * 1.8, ft + Math.sin(t) * 1.8]); } line(arc);
 const arc3 = []; for (let i = 0; i <= 40; i++) { const t = Math.PI * i / 40; arc3.push([Math.cos(t) * 6.0, HP.HZ + Math.sin(t) * 6.0]); } line(arc3);
+return (hp.bk = { k, a, m, b, y: oy, men });
+}
+const hpBackOff = () => { const o = hp && hp.bk; if (o) { for (const c of [o.a, o.m, o.b]) c.width = c.height = 0; hp.bk = null; } };
+function hpDraw(G, el, hx) {
+const cv = hp.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const P = hpCam(W, H), now = performance.now();
+const B = hpBack(W, H, dpr, P), cheer = hp.net && now - hp.net < 1200 ? 4 : 0.6;
+ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(B.a, 0, 0); for (const q of B.men) ctx.drawImage(B.m, q.x, q.y, q.w, q.h, q.x, q.y + Math.sin(now / 160 + q.f) * cheer * dpr, q.w, q.h); ctx.drawImage(B.b, 0, B.y); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `900 ${Math.round((l1.y - l0.y) * 0.62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const off = (now / 30) % 220;
+for (let x = -off; x < W + 220; x += 220) ctx.fillText('JK PARTY 🏀', x, (l0.y + l1.y) / 2);
 const items = [];
 items.push({ z: HP.BZ - 0.01, f: () => hpBoard(ctx, P, hx) });
 const rimPts = []; for (let i = 0; i <= 36; i++) { const t = 2 * Math.PI * i / 36; rimPts.push({ x: hx + Math.cos(t) * HP.RR, z: HP.HZ + Math.sin(t) * HP.RR, t }); }
@@ -26237,8 +26246,11 @@ const mvrStars = r => (r && r.s ? r.s.reduce((a, b) => a + b, 0) : 0);
 function mvrMutNext(st, skip) {
 const g = st.g; g.res = g.res || []; if (skip) g.res[g.lv] = { t: 0, ld: 0, tot: 0, br: 0, s: [0, 0, 0], skip: 1 }; g.vote = {}; g.rn = 0;
 if (g.lv >= MVR_LV.length - 1) { g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)), sm = g.res.reduce((a, r) => a + mvrStars(r), 0); if (sm > 0 && hum.length) awardTeam(st, hum, sm >= 15 ? 3 : 2); return; }
-g.lv++; g.ph = 'play'; const hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
-while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); g.ids = ids.length ? ids : g.ids; g.n = g.ids.length;
+g.lv++; g.ph = 'play'; g.ids = mvrNextIds(st); g.n = g.ids.length;
+}
+function mvrNextIds(st) {
+const g = st.g, hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
+while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); return ids.length ? ids : g.ids;
 }
 function mvrMutAgain(st) { const g = st.g; g.vote = {}; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
 function mvrVote(kind) {
@@ -26397,12 +26409,12 @@ else if (s === MVR.SAY[3]) for (const o of mates) { mvrBr(h.p[o]).no[i] = h.t + 
 else if (s === MVR.SAY[4]) { const p = h.p[id]; let t = i >= 0 && MVR_K[h.it[i].k].big ? i : -1, bd = 9; if (t < 0) h.it.forEach((o, j) => { if (!MVR_K[o.k].big || o.st > 2 || o.by.length >= MVR_K[o.k].need) return; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; t = j; } }); const f = bots.filter(o => { const c = h.cl[o].i, q = h.it[c]; return c < 0 || !MVR_K[q.k].big || (c !== t && q.by.length === 1); }).sort((a, c) => Math.hypot(h.p[a].x - p.x, h.p[a].z - p.z) - Math.hypot(h.p[c].x - p.x, h.p[c].z - p.z))[0]; if (f && t >= 0) { if (h.cl[f].i >= 0) mvrLetGo(h, f); const b = mvrBr(h.p[f]); b.i = t; b.t0 = h.t; b.th = 3; b.h = mvrFreeEnd(h, h.it[t], t, h.p[f]); mvrSay(f, '来了！', 1); } }
 }
 function mvrLevel(G) {
-const h = mvr, L = mvrBuild(G.lv, G.n || G.ids.length); Object.assign(h, { lvKey: mvrKey(G), G, L, t: -MVR.INTRO, acc: 0, p: {}, cl: {}, it: [], stat: {}, fx: [], say: {}, msg: null, mv: { s: 0, tm: 0, p: 0, ov: 0, w: 0 }, ci: -1, gi: -1, ct: { m: 0, j: -1, tm: 0 }, nz: 0, wn: 0, w0: 0, pen: 0, br: 0, dn: 0, sent: 0, fz: 0, bx: 0, bz: 0, rb: null, ac: [], shake: 0, th: null, errs: [], nav: null, full: 0, ckN: -1, popT: -9, jam: 0, jamT: -99, snT: 0, meT: 0, fsT: 0, endT: 0, in: { x: 0, z: 0 }, chg: null, lvN: (h.lvN || 0) + 1, slow3: 0 });
+const h = mvr, N = G.n || G.ids.length, nx = h.nx, pre = !!(nx && nx.g && h.r3 && nx.lv === G.lv && nx.n === N), same = !!(h.r3 && h.r3.L && h.r3.L.lv === G.lv && h.r3.n === N); if (!pre) mvrNxOff(h); const L = pre ? nx.L : mvrBuild(G.lv, N); Object.assign(h, { lvKey: mvrKey(G), G, L, t: -MVR.INTRO, acc: 0, p: {}, cl: {}, it: [], stat: {}, fx: [], say: {}, msg: null, mv: { s: 0, tm: 0, p: 0, ov: 0, w: 0 }, ci: -1, gi: -1, ct: { m: 0, j: -1, tm: 0 }, nz: 0, wn: 0, w0: 0, pen: 0, br: 0, dn: 0, sent: 0, fz: 0, bx: 0, bz: 0, rb: null, ac: [], shake: 0, th: null, errs: [], nav: null, full: 0, ckN: -1, popT: -9, jam: 0, jamT: -99, snT: 0, meT: 0, fsT: 0, endT: 0, in: { x: 0, z: 0 }, chg: null, lvN: (h.lvN || 0) + 1, slow3: 0 });
 L.sp[2] = mvrFloor(h, L.sp[0], L.sp[1]); h.mv.p = 0;
 L.items.forEach((o, i) => { h.it.push({ k: o.k, x: o.x, z: o.z, y: mvrFloor(h, o.x, o.z), a: o.a, st: 0, vx: 0, vz: 0, vy: 0, w: 0, by: [], ox: 0, oz: 0, oy: 0, oa: 0, dm: 0, d0: 0, s0: 0, ch: -9, ft: 0 }); if (o.k === 'cat') h.ci = i; if (o.k === 'gramps') h.gi = i; });
 if (h.ci >= 0) { h.ct.j = h.it.findIndex(o => o.k === 'sofa'); const c = h.it[h.ci], o = h.it[h.ct.j]; c.x = o.x; c.z = o.z; c.y = o.y + 0.45; }
 G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 6 ? 0.95 : G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
-h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) mvr3Level();
+h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) { if (pre) mvrNxGo(h); else if (same) mvr3Again(h); else mvr3Level(); }
 }
 const mvrKeep = () => { const h = mvr; return { t: mvr2(h.t), pen: h.pen, br: h.br, nz: Math.round(h.nz), wn: h.wn, mv: h.mv, ct: h.ct, st: h.stat, me: [mvr2(h.me.x), mvr2(h.me.z), mvr2(h.me.y)], it: h.it.map((o, i) => mvrItPack(h, i)) }; };
 function mvrBack(h, o) {
@@ -26415,7 +26427,7 @@ for (const id of h.G.ids) { const p = h.p[id]; if (!p) continue; if (!on) { if (
 for (const it of h.it) { if (!on) { if (it.ld) { it.x = it.lx; it.z = it.lz; it.y = it.ly; it.a = it.la; it.ld = 0; } continue; } if (!e || !(it.st === 3 || it.by.length) || it.st > 3) continue; it.ld = 1; it.lx = it.x; it.lz = it.z; it.ly = it.y; it.la = it.a; it.x += (it.vx || 0) * e; it.z += (it.vz || 0) * e; if (it.st === 3) it.y += (it.vy || 0) * e; else if (MVR_K[it.k].big) it.a += (it.w || 0) * e; }
 }
 function mvrFrame() {
-const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h);
+const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h); else if (G.ph === 'clear') mvrNxStep(h, G);
 if (G.ph === 'play') {
 if (role === 'host' || h.auto) { if (!h.nav) { mvrNav(h); for (const o of h.it) if (MVR_K[o.k].big) mvrPlan(h, o.k); } mvrPlanRun(h, 6000); }
 mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); } if (role === 'host' && !h.sent) rel.put('movers:' + h.lvKey, mvrKeep);
@@ -26644,7 +26656,22 @@ const q = h.mk3; let d = 0; h.r3 = q.r; try { if (q.n !== h.lvN) { q.n = h.lvN; 
 if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#mvrCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
 }
 function mvr3Clear(r) { for (const id in r.ch) r.ch[id].dispose(); r.ch = {}; (r.free || []).forEach(f => { try { f(); } catch {} }); r.free = []; if (r.W) r.W.dispose(); r.W = null; if (r.G) r.scene.remove(r.G); r.G = null; if (r.fx) r.fx.clear(); }
-function mvr3Free() { const h = mvr, r = h && h.r3; if (!r) return; h.r3 = null; try { mvr3Clear(r); if (r.fx) r.fx.dispose(); if (r.renderer.domElement.parentNode) r.renderer.domElement.remove(); r.renderer.dispose(); r.renderer.forceContextLoss && r.renderer.forceContextLoss(); } catch {} }
+function mvrNxIn(h, f) {
+const q = h.nx, o = { L: h.L, it: h.it, gi: h.gi, cam: h.cam, r3: h.r3 }, u = wkUGet(); Object.assign(h, { L: q.L, it: q.it, gi: q.gi, r3: q.r }); if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); Object.assign(h, o); }
+}
+function mvrNxStep(h, G) {
+const lv = G.lv + 1, r = h.r3; if (!r || h.endT < 0.6 || lv >= MVR_LV.length || (h.nxF = !h.nxF)) return; const n = mvrNextIds(S).length, q = h.nx;
+if (!q || q.lv !== lv || q.n !== n) { mvrNxOff(h); const L = mvrBuild(lv, n), it = L.items.map(o => ({ k: o.k })); h.nx = { lv, n, L, it, gi: it.map(o => o.k).lastIndexOf('gramps'), g: null, u: null, done: false, r: { renderer: r.renderer, scene: new THREE.Scene(), cam: r.cam, ch: {}, w: r.w, h: r.h } }; return; }
+if (q.done || q.bad) return; try { mvrNxIn(h, q => { if (!q.g) q.g = mvr3AllG(q.r); q.done = wkSlice(q.g, 8); }); } catch (e) { console.warn('mvr3d', e); mvrNxOff(h); h.nx = { lv, n, bad: 1 }; }
+}
+function mvr3End(r) { mvr3Clear(r); if (r.fx) r.fx.dispose(); r.fx = null; }
+function mvrNxGo(h) { const q = h.nx, o = h.r3; h.nx = null; mvr3End(o); q.r.w = o.w; q.r.h = o.h; h.r3 = q.r; wkUPut(q.u); if (!q.done) wkRun(q.g); }
+function mvrNxOff(h) { const q = h.nx; if (!q) return; h.nx = null; if (q.r) mvr3End(q.r); }
+function mvr3Again(h) {
+const r = h.r3; for (const b of r.bt || []) if (b.s) { r.G.remove(b.s); b.s.dispose(); b.s = null; } r.bt = null; r.btF = 0; r.fx.clear(); r.dv = 0;
+for (const g of r.it) { if (g.dm) { g.remove(g.children[g.children.length - 1]); g.children[0].rotation.z = 0; g.dm = 0; } g.bq = undefined; g.bs = undefined; } if (r.dr) for (const q of r.dr) q.scale.y = 1; for (const id in r.ch) { const c = r.ch[id]; c.up = 0; c.ya = null; c.was = false; c.dst = c.tt = 0; c.fz = false; }
+}
+function mvr3Free() { const h = mvr, r = h && h.r3; if (!r) return; mvrNxOff(h); h.r3 = null; try { mvr3Clear(r); if (r.fx) r.fx.dispose(); if (r.renderer.domElement.parentNode) r.renderer.domElement.remove(); r.renderer.dispose(); r.renderer.forceContextLoss && r.renderer.forceContextLoss(); } catch {} }
 function mvr3Man(r, id) { const o = (r.ch[id] = chx3(id, { h: 1.5, fwd: 'x', ring: pcolor(id) })); r.G.add(o.g); return o; }
 function mvr3Level() { wkRun(mvr3LevelG()); }
 function* mvr3LevelG() {
@@ -26661,7 +26688,7 @@ r.lf = add(reg('mvr_lift', [w, 1.1, d], b => { b.box(w - 0.1, 0.1, d - 0.1, 0x7d
 r.lamp = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), wkMat(0x7bd08a)); r.lamp.position.set(w / 2 - 0.12, 1.12, -d / 2 + 0.25); r.lf.add(r.lamp); r.free.push(() => r.lamp.geometry.dispose()); r.lampM = [wkMat(0x7bd08a), wkMat(0xff5a4a)];
 const dn = reg('mvr_ldoor', [w, 1.1, 0.1], b => { for (let i = 0; i < 9; i++) b.box(w / 9 - 0.04, 1.05, 0.09, i % 2 ? 0xffc94d : 0x5a4f8f, { x: -w / 2 + (i + 0.5) * w / 9, y: 0.02, b: 0.02, ol: 0.6 }); }); r.dr = ['up', 'dn'].map(k => { const q = add(dn, { halo: false }); q.position.set(cx2, k === 'up' ? m.Y : 0, k === 'up' ? m.z0 : m.z1); return q; }); } else r.lf = r.dr = null;
 if (L.rain) { const N = 420, g = new T.BufferGeometry(), a = new Float32Array(N * 6); r.rnS = Array.from({ length: N }, () => [Math.random() * 26 - 13, Math.random(), Math.random() * 26 - 13, 0.8 + Math.random() * 0.5]); g.setAttribute('position', new T.BufferAttribute(a, 3)); const m = new T.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.6 }); r.rn = new T.LineSegments(g, m); r.rn.frustumCulled = false; G.add(r.rn); r.free.push(() => { g.dispose(); m.dispose(); }); } else r.rn = null;
-for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
+for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
 }
 function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; const A = MVR_AT; A.x = p.x + (b ? it.ox : 0); A.z = p.z + (b ? it.oz : 0); A.y = p.y; A.a = p.a; return A; }
 function mvrAct(h, G, id, p, c, dt) {
@@ -27250,10 +27277,10 @@ if (G.ph === 'rev') { h.rp = null; h.msgs = []; h.feed = []; h.says = {}; h.md =
 h.hud = 0; void first; void old;
 }
 function hidRound(G) {
-const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0; h.M = hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], gone: {}, wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
+const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0, nx = h.nx, pre = !!(nx && nx.g && h.r3 && nx.rn === G.rn && nx.M.kind === kind && nx.M.seed === ms); if (!pre) hidNxOff(h); h.M = pre ? nx.M : hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], gone: {}, wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
 let si = 0, hi = 0; const sp = shuffleSeed(h.M.spH, ms); G.ids.forEach(id => { const sk = (G.sk[G.rn] || []).includes(id), n = sk ? si++ : hi++, a = n * 2.1, p = sk ? [h.M.spS.x + Math.cos(a) * (si > 1 ? 0.9 : 0), h.M.spS.z + Math.sin(a) * (si > 1 ? 0.7 : 0)] : [sp[n % sp.length][0] + (n >= sp.length ? 0.6 : 0), sp[n % sp.length][1]]; const b = (h.b[id] = hidBody(id, p[0], p[1])); hidPush(b, null); { const c = hidCell(h.M, b.x, b.z), i = c % h.M.nav.nx, cx = h.M.x0 + (i + 0.5) * HID.CELL, cz = h.M.z0 + ((c - i) / h.M.nav.nx + 0.5) * HID.CELL; if (c >= 0 && Math.hypot(cx - b.x, cz - b.z) > 0.5) { b.x = cx; b.z = cz; } } hidPut(b); b.a = 0; });
 if ((h.inG || role === 'host') && !hidLocal(G) && G.ph !== 'rev') try { const q = JSON.parse(sessionStorage.getItem('hidMe') || 'null'), b = h.b[me.id]; if (q && q.k === h.key + G.rn && Date.now() - q.at < 60000) { if (b && q.b) { [b.x, b.y, b.z, b.a, b.p] = q.b; if (!h.M.props[b.p] || hidIsSeek(G, me.id)) b.p = -1; b.trcd = q.c || 0; b.pp = b.p; } if (role === 'host' && q.pk === h.pk) { h.pt[q.pk] = q.t || 0; h.sc = q.sc || {}; h.hurt = q.hu || {}; h.dec = (q.dc || []).filter(d => h.M.props[d.p]); } if (role === 'host') for (const w of q.bs || []) { const o = h.b[w[0]]; if (!o) continue; [o.x, o.y, o.z, o.a, o.p] = w.slice(1); if (!h.M.props[o.p] || hidIsSeek(G, w[0])) o.p = -1; o.pp = o.p; } } } catch {}
-h.me = h.b[me.id] || hidBody(me.id, h.M.spS.x, h.M.spS.z); h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.pit = hidPit(h.M); h.live = 1; if (h.r3) hid3Map();
+h.me = h.b[me.id] || hidBody(me.id, h.M.spS.x, h.M.spS.z); h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.pit = hidPit(h.M); h.live = 1; if (h.r3) { if (pre) hidNxGo(h); else hid3Map(); }
 }
 const shuffleSeed = (a, s) => { const r = rng32(s ^ 77); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 function hidSnd(k, x, z) {
@@ -27368,7 +27395,17 @@ function hid3Step(h) {
 const q = h.mk3; let d = 0; h.r3 = q.r; try { if (q.M !== h.M) { hidBackOn(); hid3Drop(); q.M = h.M; q.g = hid3MapG(); } d = wkSlice(q.g); } catch (e) { console.error(e); hidBackOn(); hid3Quit(h); h.mk3 = null; h.no3d = 1; return; }
 if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#hidCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
 }
-function hid3Quit(h) { hid3Drop(); try { h.r3.renderer.dispose(); h.r3.renderer.forceContextLoss(); h.r3.renderer.domElement.remove(); } catch {} h.r3 = null; }
+function hidNxIn(h, f) {
+const q = h.nx, M = h.M, r = h.r3, u = wkUGet(); h.M = q.M; h.r3 = q.r; if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); h.M = M; h.r3 = r; }
+}
+function hidNxStep() {
+const h = hid, G = hidG(); if (!G || !h.r3 || h.mk3 || G.ph !== 'rev' || h.pk !== G.rn + G.ph || h.t < hidRpLen() + 0.35 || !(G.rn + 1 < G.n)) return; const rn = G.rn + 1, r = h.r3, q = h.nx; h.nxAt = performance.now();
+if (!q || q.rn !== rn) { hidNxOff(h); h.nx = { rn, M: hidMap(G.maps[rn], (G.seed + rn * 7919) >>> 0), g: null, u: null, done: false, r: { renderer: r.renderer, cam: r.cam, W: r.W, Hh: r.Hh, v: r.v, m: r.m, o: r.o, foam: r.foam, sky: r.sky, pl: {} } }; return; }
+if (q.done || q.bad) return; try { hidNxIn(h, q => { if (!q.g) q.g = hid3MapG(); q.done = wkSlice(q.g); }); } catch (e) { console.error(e); hidNxOff(h); h.nx = { rn, bad: 1 }; }
+}
+function hidNxGo(h) { const q = h.nx, o = h.r3; h.nx = null; hid3Drop(); q.r.W = o.W; q.r.Hh = o.Hh; h.r3 = q.r; wkUPut(q.u); if (!q.done) wkRun(q.g); }
+function hidNxOff(h) { const q = h.nx; if (!q) return; if (q.r && q.g) { hidBackOn(); hidNxIn(h, hid3Drop); } h.nx = null; }
+function hid3Quit(h) { hidNxOff(h); hid3Drop(); try { h.r3.renderer.dispose(); h.r3.renderer.forceContextLoss(); h.r3.renderer.domElement.remove(); } catch {} h.r3 = null; }
 function hid3Drop() {
 const r = hid.r3; if (!r || !r.scene) return; for (const id in r.pl) { try { r.pl[id].b && r.pl[id].b.geometry.dispose(); r.pl[id].o.dispose(); } catch {} } r.pl = {}; for (const id in r.gh || {}) hidGhostClear(r.gh[id]); r.gh = {}; if (r.set) hidGeoOff(r.set); for (const G of r.own || []) G.dispose(); for (const g of r.cg || []) g.dispose(); r.own = []; r.cg = []; r.un = []; r.far = null; try { r.fx && r.fx.dispose(); r.world && r.world.dispose(); } catch {}
 r.scene = r.world = r.fx = r.set = null; r.ch = {}; r.raw = {};
@@ -27625,7 +27662,7 @@ h.canvas.className = 'hid2d'; const MV = { w: 1, a: 1, s: 1, d: 1, r: 1 };
 h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
 h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
 window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc);
-const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
+const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { if (cov > 20) hidNxStep(); hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; if (cov > 20 && n - (hid.nxAt || 0) > 45) hidNxStep(); try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
 if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
 }
 const HID_MAPS = { mix: '轮流换', house: '🏠 家里', market: '🏮 夜市', klcc: '🏙️ 吉隆坡 KLCC' }, HID_MK = ['house', 'market', 'klcc'];
@@ -29836,6 +29873,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.105.0', d: '2026-12-27', t: ['躲猫猫换下一局：慢手机以前会停一秒多，现在几乎不停', '搬家总动员换关和再搬一次：不会停一下了', '手势投篮：画面更顺，手机比较轻松', '小恐龙快跑：开始更快，跑的时候不会突然停', '天台大乱斗：打的时候换动作不会卡一下'] },
 { v: '0.104.0', d: '2026-12-27', t: ['玩到一半有人的手机时间自己调，大家的倒数不会再少几十秒', '搬家总动员：房主重开网页，搬上车的和时间会接着，不用从头搬', '贪吃蛇、方块大战、打地鼠：重开网页，分数和时间接着', '屁屁泳圈、尸潮守夜、孤岛狙击：重开网页，血、位置、升级接着', '真人枪战练枪：最后一刻断网，分数会补回来'] },
 { v: '0.103.0', d: '2026-12-27', t: ['🔄 玩到一半重开网页：很多游戏会接着玩，血、分数、位置都还在', '📶 关键那一刻断网：进的球、过的关、扣的命会补回来', '⏱️ 手机时间不准也没关系：倒数每个人都一样，按钮按得动', '🎨 你画我猜：断网和重开网页之后，画会补回来，每个人看到一样', '🙋 轮到的人走了：最多等 25 秒就继续，不会全部人卡住'] },
 { v: '0.102.0', d: '2026-12-27', t: ['躲猫猫：房主锁屏几秒，大家的时间不会往回跳，躲的人那几秒的分也会补', '躲猫猫：断线时被抓，回来会讲「被抓到了」；刚被抓就重开网页不会还是衣柜；分身断过线也看得到', '先跟电脑玩、朋友后来才到，坐不下会先请电脑让位，朋友不会变成旁边看', '按「有新版」会先在后台下载好才换，人留在房间；没下载到会讲一声', '一局接一局玩的人，也会早一点看到有新版'] },
@@ -29907,7 +29945,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.104.0';
+const APP_V = '0.105.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);

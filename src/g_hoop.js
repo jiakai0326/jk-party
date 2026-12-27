@@ -49,7 +49,7 @@
   }
   // ── 物理完 ──
   function hpStop() {
-    if (!hp) return; cancelAnimationFrame(hp.raf);
+    if (!hp) return; cancelAnimationFrame(hp.raf); hpBackOff();
     window.removeEventListener('keydown', hp.kd);
     if (hp.stream) hp.stream.getTracks().forEach(t => t.stop());
     hp = null;
@@ -193,30 +193,38 @@
     const F = Math.min(H * 1.45, W * HP.FK), cy = H * HP.CY;
     return (x, y, z) => { const dx = x - c.x, dy = y - c.y, dz = z - c.z, zc = dx * fx_ + dy * fy + dz * fz, xc = dx * Rx + dz * Rz, yc = dx * ux + dy * uy + dz * uz, k = F / Math.max(0.2, zc); return { x: W / 2 + xc * k, y: cy - yc * k, k, zc }; };
   }
-  function hpDraw(G, el, hx) {
-    const cv = hp.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const P = hpCam(W, H), now = performance.now();
-    // 墙 + 观众
-    const wall = P(0, 0, -6.2), horizon = wall.y;
-    let gr = ctx.createLinearGradient(0, 0, 0, horizon); gr.addColorStop(0, '#120c24'); gr.addColorStop(1, '#2b1d4a'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, horizon + 1);
-    const cheer = hp.net && now - hp.net < 1200 ? 4 : 0.6; // 进球观众跳
-    for (let row = 0; row < 6; row++) { const z = -7.6 + row * 0.25, y = 5.2 - row * 0.62, a = P(-9, y - 0.3, z), b = P(9, y - 0.3, z); ctx.fillStyle = row % 2 ? '#1d1535' : '#221a3d'; ctx.fillRect(0, a.y, W, Math.max(2, P(0, y - 0.92, z).y - a.y));
-      for (let i = 0; i < 34; i++) { const p = P(-6.6 + i * 0.4 + (row % 2) * 0.2, y, z); if (p.x < -10 || p.x > W + 10) continue; const hue = (i * 53 + row * 31) % 360, j = Math.sin(now / 160 + i * 1.7 + row) * cheer;
-        ctx.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; ctx.beginPath(); ctx.ellipse(p.x, p.y + 0.2 * p.k + j, 0.15 * p.k, 0.12 * p.k, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; ctx.beginPath(); ctx.arc(p.x, p.y + j, 0.075 * p.k, 0, 7); ctx.fill(); } }
-    const l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2); gr = ctx.createLinearGradient(0, l0.y, 0, l1.y); gr.addColorStop(0, '#ff6b00'); gr.addColorStop(1, '#c2255c'); ctx.fillStyle = gr; ctx.fillRect(0, l0.y, W, l1.y - l0.y); // LED 广告牌
-    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `900 ${Math.round((l1.y - l0.y) * 0.62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const off = (now / 30) % 220;
-    for (let x = -off; x < W + 220; x += 220) ctx.fillText('JK PARTY 🏀', x, (l0.y + l1.y) / 2);
+  // 不会动的（墙、看台、广告牌、地板、线）和 204 个观众画一次存起来：以前每一格重画几百个圆，慢的手机一格要二十几毫秒。观众一个一个从图里搬，照样各跳各的
+  function hpBack(W, H, dpr, P) {
+    const k = W + 'x' + H + '@' + dpr, w = Math.round(W * dpr); if (hp.bk && hp.bk.k === k) return hp.bk; hpBackOff();
+    const horizon = P(0, 0, -6.2).y, l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2), oy = Math.floor(l0.y * dpr) - 1, mk = (h, y) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = Math.max(1, Math.ceil(h)); g.setTransform(dpr, 0, 0, dpr, 0, -y); return [c, g]; }, hh = (horizon + 1) * dpr;
+    let [a, ctx] = mk(hh, 0), gr = ctx.createLinearGradient(0, 0, 0, horizon); gr.addColorStop(0, '#120c24'); gr.addColorStop(1, '#2b1d4a'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, horizon + 1); const men = [], [m, cx] = mk(hh, 0);
+    for (let row = 0; row < 6; row++) { const z = -7.6 + row * 0.25, y = 5.2 - row * 0.62, q = P(-9, y - 0.3, z); ctx.fillStyle = row % 2 ? '#1d1535' : '#221a3d'; ctx.fillRect(0, q.y, W, Math.max(2, P(0, y - 0.92, z).y - q.y));
+      for (let i = 0; i < 34; i++) { const p = P(-6.6 + i * 0.4 + (row % 2) * 0.2, y, z); if (p.x < -10 || p.x > W + 10) continue; const hue = (i * 53 + row * 31) % 360;
+        cx.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; cx.beginPath(); cx.ellipse(p.x, p.y + 0.2 * p.k, 0.15 * p.k, 0.12 * p.k, 0, Math.PI, 0); cx.fill();
+        cx.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; cx.beginPath(); cx.arc(p.x, p.y, 0.075 * p.k, 0, 7); cx.fill();
+        const x0 = Math.max(0, Math.floor((p.x - 0.15 * p.k) * dpr) - 1), y0 = Math.max(0, Math.floor((p.y - 0.075 * p.k) * dpr) - 1), x1 = Math.min(w, Math.ceil((p.x + 0.15 * p.k) * dpr) + 1), y1 = Math.min(m.height, Math.ceil((p.y + 0.2 * p.k) * dpr) + 1); if (x1 > x0 && y1 > y0) men.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, f: i * 1.7 + row }); } }
+    let b; [b, ctx] = mk(H * dpr - oy, oy); gr = ctx.createLinearGradient(0, l0.y, 0, l1.y); gr.addColorStop(0, '#ff6b00'); gr.addColorStop(1, '#c2255c'); ctx.fillStyle = gr; ctx.fillRect(0, l0.y, W, l1.y - l0.y); // LED 广告牌
     ctx.fillStyle = '#140f24'; ctx.fillRect(0, l1.y, W, horizon - l1.y + 1);
     // 地板（木头）+ 线
     gr = ctx.createLinearGradient(0, horizon, 0, H); gr.addColorStop(0, '#8a5a2b'); gr.addColorStop(1, '#d39a5b'); ctx.fillStyle = gr; ctx.fillRect(0, horizon, W, H - horizon);
-    ctx.strokeStyle = 'rgba(90,50,20,.35)'; ctx.lineWidth = 1; for (let x = -6; x <= 6; x += 0.5) { const a = P(x, 0, -6.2), b = P(x, 0, 2.4); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(90,50,20,.35)'; ctx.lineWidth = 1; for (let x = -6; x <= 6; x += 0.5) { const p = P(x, 0, -6.2), q = P(x, 0, 2.4); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
     const line = pts => { ctx.beginPath(); pts.forEach(([x, z], i) => { const p = P(x, 0.001, z); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); };
     const base = HP.BZ - 1.2, ft = HP.SZ + 0.35; ctx.fillStyle = 'rgba(200,40,40,.28)'; ctx.beginPath(); [[-1.8, base], [1.8, base], [1.8, ft], [-1.8, ft]].forEach(([x, z], i) => { const p = P(x, 0, z); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; line([[-6, base], [6, base]]); line([[-1.8, base], [-1.8, ft], [1.8, ft], [1.8, base]]);
     const arc = []; for (let i = 0; i <= 24; i++) { const t = Math.PI * i / 24; arc.push([Math.cos(t) * 1.8, ft + Math.sin(t) * 1.8]); } line(arc);
     const arc3 = []; for (let i = 0; i <= 40; i++) { const t = Math.PI * i / 40; arc3.push([Math.cos(t) * 6.0, HP.HZ + Math.sin(t) * 6.0]); } line(arc3);
+    return (hp.bk = { k, a, m, b, y: oy, men });
+  }
+  const hpBackOff = () => { const o = hp && hp.bk; if (o) { for (const c of [o.a, o.m, o.b]) c.width = c.height = 0; hp.bk = null; } };
+  function hpDraw(G, el, hx) {
+    const cv = hp.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = hpCam(W, H), now = performance.now();
+    // 墙 + 观众
+    const B = hpBack(W, H, dpr, P), cheer = hp.net && now - hp.net < 1200 ? 4 : 0.6; // 进球观众跳
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(B.a, 0, 0); for (const q of B.men) ctx.drawImage(B.m, q.x, q.y, q.w, q.h, q.x, q.y + Math.sin(now / 160 + q.f) * cheer * dpr, q.w, q.h); ctx.drawImage(B.b, 0, B.y); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const l0 = P(0, 1.25, -6.2), l1 = P(0, 0.75, -6.2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `900 ${Math.round((l1.y - l0.y) * 0.62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const off = (now / 30) % 220; // LED 广告牌的字
+    for (let x = -off; x < W + 220; x += 220) ctx.fillText('JK PARTY 🏀', x, (l0.y + l1.y) / 2);
     // 要排前后的东西：篮板、框后半、网、球、框前半
     const items = [];
     items.push({ z: HP.BZ - 0.01, f: () => hpBoard(ctx, P, hx) });
