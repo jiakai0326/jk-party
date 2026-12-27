@@ -374,11 +374,11 @@
   function hidNet(b, x, y, z, a, p, f) { // 网络来的位置：从现在滑过去，滑到就停死（收到一样的不重来 → 不会抖）
     const now = performance.now(), gap = now - b.seen; b.seen = now; if (p !== b.p) { const o = b.p; b.p = p; if (hid.live) hidPoof(b, o, p); } b.fl = f;
     if (b.tx === x && b.ty === y && b.tz === z && b.ta === a) return; const far = b.tx == null || Math.hypot(x - b.x, z - b.z) > 7;
-    Object.assign(b, { fx: far ? x : b.x, fy: far ? y : b.y, fz: far ? z : b.z, fa: far ? a : b.a, tx: x, ty: y, tz: z, ta: a, t0: now, dur: far ? 1 : clamp(gap < 1600 ? gap * 1.08 : 160, 70, 1500) }); b.nsp = far ? 0 : Math.hypot(x - b.fx, z - b.fz) / b.dur * 1000;
+    Object.assign(b, { fx: far ? x : b.x, fy: far ? y : b.y, z0: far ? z : b.z /* 不可以叫 fz：那是「多久没出声」 */, fa: far ? a : b.a, tx: x, ty: y, tz: z, ta: a, t0: now, dur: far ? 1 : clamp(gap < 1600 ? gap * 1.08 : 160, 70, 1500) }); b.nsp = far ? 0 : Math.hypot(x - b.fx, z - b.z0) / b.dur * 1000;
   }
   function hidGlide(b, now, dt) {
     if (b.tx == null) return; const k = clamp((now - b.t0) / b.dur, 0, 1); if (k >= 1) { b.x = b.tx; b.y = b.ty; b.z = b.tz; b.a = b.ta; b.mv = 0; b.air = 0; if (b.fl & 2 && now - b.t0 < b.dur + 400) b.mv = b.nsp; return; }
-    b.x = b.fx + (b.tx - b.fx) * k; b.y = b.fy + (b.ty - b.fy) * k; b.z = b.fz + (b.tz - b.fz) * k; b.a = b.fa + hidWrap(b.ta - b.fa) * k; b.mv = b.nsp; b.air = b.fl & 1; b.walk += b.mv * dt;
+    b.x = b.fx + (b.tx - b.fx) * k; b.y = b.fy + (b.ty - b.fy) * k; b.z = b.z0 + (b.tz - b.z0) * k; b.a = b.fa + hidWrap(b.ta - b.fa) * k; b.mv = b.nsp; b.air = b.fl & 1; b.walk += b.mv * dt;
   }
 
   // ───── 瞄准（对着哪个东西）、变、戳、出声、分身、听 ─────
@@ -407,7 +407,7 @@
   function hidOnPoke(G, m) { // 每部手机都看得到：谁戳了什么
     const h = hid, b = h.b[m.by]; m.ok = 0; if (!b) return; if (m.by !== me.id) { b.act = 'poke'; b.actT = 0.32; }
     if (m.i != null) { const p = h.M.props[m.i]; if (!p) return; h.wob[m.i] = 0.0001; hidFx('no', p.x, p.y + hidSize(p.k)[1] * 0.7, p.z); hidSnd('knock', p.x, p.z); if (m.by === me.id) { hidMsg(HID_WR[h.pn % HID_WR.length].replace('#', HID_P[p.k].n), 'bad'); fx.vib(30); } else if (isBot(m.by) && Math.random() < 0.5) hidSay(m.by, pickOne(['咦，是真的', '看错了…', '哎呀'])); }
-    else if (m.d) { const i = h.dec.findIndex(d => d.k === m.d); if (i >= 0) { const d = h.dec[i]; h.dec.splice(i, 1); hidFx('confetti', d.x, d.y + 0.6, d.z); hidSnd('boing', d.x, d.z); if (m.by === me.id) { hidMsg('假的！中计了', 'bad'); fx.vib([40, 40, 90]); } if (d.id === me.id) hidMsg(`😂 ${hidName(m.by)} 戳到你的分身`, 'ok'); } }
+    else if (m.d) { const i = h.dec.findIndex(d => d.k === m.d); if (i >= 0) { const d = h.dec[i]; h.dec.splice(i, 1); h.gone[m.d] = h.t; m.ok = 1; hidFx('confetti', d.x, d.y + 0.6, d.z); hidSnd('boing', d.x, d.z); if (m.by === me.id) { hidMsg('假的！中计了', 'bad'); fx.vib([40, 40, 90]); } if (d.id === me.id) hidMsg(`😂 ${hidName(m.by)} 戳到你的分身`, 'ok'); } }
     else if (m.id) { const v = h.b[m.id]; if (v && !(h.inv[m.id] > h.t)) { h.inv[m.id] = h.t + HID.INV; hidFx('hit', v.x, v.y + 0.5, v.z); hidSnd('hit', v.x, v.z); v.sq = 1; v.act = 'hurt'; v.actT = 0.4; if (hidOwn(m.id)) { v.flee = HID.FLEE_T; v.fz = 0; if (v.ai) v.ai.hit = 1; } if (m.id === me.id) { fx.vib([60, 30, 60]); h.shake = 0.35; } if (m.by === me.id) { fx.vib(60); h.shake = 0.2; } m.ok = 1; } }
     if (role === 'host') hidHostPoke(G, m);
   }
@@ -425,9 +425,13 @@
     if (role === 'host') { hidStat(m.id).tn++; const q = hidNearSeek(G, { x: m.x, z: m.z })[0]; if (!m.f) { const n = hidTauntPts(q); hidPts(m.id, n); hidStat(m.id).tp += n; if (q < (hidStat(m.id).tc || 99)) hidStat(m.id).tc = +q.toFixed(1); if (q < 3.5) hidMark(G, 'taunt', m.id, hidNearSeek(G, b)[1], 40 - q * 6); } for (const id of hidSeekers(G)) { const s = h.b[id]; if (s && s.ai) { const e = hidDist(s, m); if (e < 26) s.ai.ear = { x: m.x, z: m.z, d: e, t: h.t }; } } }
   }
   function hidTrick(G, b) { // 分身：原地留一个假的，自己变回人冒烟跑
-    const h = hid; if (b.trcd > 0 || b.stun > 0 || hidIsSeek(G, b.id) || G.ph !== 'seek') return false; b.trcd = HID.TRICK_CD; const m = { t: 'hidd', id: b.id, p: b.p, x: +b.x.toFixed(2), y: +b.y.toFixed(3), z: +b.z.toFixed(2), a: +b.a.toFixed(3), k: b.id.slice(-4) + ':' + (h.dn = (h.dn || 0) + 1) }; b.p = -1; b.dash = HID.DASH_T; b.flee = 0; b.fz = 0; hidOnTrick(G, m); hidNow(m); return true;
+    const h = hid; if (b.trcd > 0 || b.stun > 0 || hidIsSeek(G, b.id) || G.ph !== 'seek') return false; b.trcd = HID.TRICK_CD; const m = { t: 'hidd', id: b.id, p: b.p, x: +b.x.toFixed(2), y: +b.y.toFixed(3), z: +b.z.toFixed(2), a: +b.a.toFixed(3), k: b.id.slice(-4) + ':' + Math.random().toString(36).slice(2, 7) /* 不用 1、2、3：重开网页会从头数，两个分身撞名字 */ }; b.p = -1; b.dash = HID.DASH_T; b.flee = 0; b.fz = 0; hidOnTrick(G, m); hidNow(m); return true;
   }
-  function hidOnTrick(G, m) { const h = hid, b = h.b[m.id]; if (m.p >= 0 && h.M.props[m.p]) { h.dec.push({ k: m.k, id: m.id, p: m.p, x: m.x, y: m.y, z: m.z, a: m.a }); if (h.dec.length > 14) h.dec.shift(); } h.inv[m.id] = h.t + 1; hidFx('smoke', m.x, m.y + 0.4, m.z); hidSnd('poof', m.x, m.z); if (b && b.id !== me.id) b.p = -1; if (m.id === me.id) hidMsg('💨 留下分身，快跑去变别的！', 'ok'); if (role === 'host') { hidStat(m.id).tr++; const [d, s] = hidNearSeek(G, m); if (d < 5) hidMark(G, 'trick', m.id, s, 62 - d * 4); } }
+  function hidOnTrick(G, m) { const h = hid, b = h.b[m.id]; if (m.re && (h.gone[m.k] != null || h.dec.some(d => d.k === m.k))) return; if (m.p >= 0 && h.M.props[m.p]) { h.dec.push({ k: m.k, id: m.id, p: m.p, x: m.x, y: m.y, z: m.z, a: m.a, at: h.t }); if (m.re) return; /* 补送的：只补东西，不再冒烟 */ if (h.dec.length > 14) h.dec.shift(); } h.inv[m.id] = h.t + 1; hidFx('smoke', m.x, m.y + 0.4, m.z); hidSnd('poof', m.x, m.z); if (b && b.id !== me.id) b.p = -1; if (m.id === me.id) hidMsg('💨 留下分身，快跑去变别的！', 'ok'); if (role === 'host') { hidStat(m.id).tr++; const [d, s] = hidNearSeek(G, m); if (d < 5) hidMark(G, 'trick', m.id, s, 62 - d * 4); } }
+  function hidDecSync(G, L) { // 房主每两秒报一次场上有哪些分身：断过网、重开过网页的手机照这个补（刚丢的、刚戳破的 3 秒内不动，消息可能还在路上）
+    const h = hid, K = {}; for (const r of L) { if (!Array.isArray(r) || !h.M.props[r[2]]) continue; K[r[0]] = 1; if (!(h.t - h.gone[r[0]] < 3) && !h.dec.some(d => d.k === r[0])) h.dec.push({ k: r[0], id: r[1], p: r[2], x: +r[3] || 0, y: +r[4] || 0, z: +r[5] || 0, a: +r[6] || 0, at: h.t }); }
+    h.dec = h.dec.filter(d => { if (K[d.k] || Math.abs(h.t - d.at) < 3) return true; if (d.id !== me.id || d.re) return false; d.re = 1; d.at = h.t; hidNow({ t: 'hidd', re: 1, id: d.id, p: d.p, x: d.x, y: d.y, z: d.z, a: d.a, k: d.k }); return true; }); // 我丢的、房主没收到：再送一次
+  }
   function hidScan(G, b) { // 听一听：附近躲的人，在地上出一个大概的圈（不会刚刚好在中间）
     const h = hid; if (b.scd > 0 || b.stun > 0 || G.ph !== 'seek') return false; b.scd = HID.SCAN_CD; const L = hidHiders(G).map(id => h.b[id]).filter(o => o && hidDist(o, b) < HID.SCAN_R).sort((p, q) => hidDist(p, b) - hidDist(q, b)).slice(0, 3), z = L.map(o => { const a = Math.random() * 6.28, r = Math.random() * HID.SCAN_Z * 0.8; return [+(o.x + Math.cos(a) * r).toFixed(1), +(o.z + Math.sin(a) * r).toFixed(1)]; }), m = { t: 'hidc', by: b.id, x: +b.x.toFixed(1), z: +b.z.toFixed(1), q: z }; hidOnScan(G, m); hidNow(m); return true;
   }
@@ -442,7 +446,7 @@
   const hidPts = (id, n) => { hid.sc[id] = (hid.sc[id] || 0) + n; };
   function hidMark(G, k, id, by, w) { const h = hid; if (by && (!h.best || w > h.best.w)) h.best = { k, id, by, t: +h.t.toFixed(1), w }; } // 精彩时刻：留最好的那个
   function hidHostPoke(G, m) {
-    const h = hid; if (G.ph !== 'seek') return; const s = hidStat(m.by); if (m.i != null) { s.wr++; return; } if (m.d) { const own = G.ids.find(id => m.d.startsWith(id.slice(-4) + ':')); if (own) { hidPts(own, HID.FOOL); hidStat(own).fool = (hidStat(own).fool || 0) + 1; hidMark(G, 'fool', own, m.by, 75); } return; }
+    const h = hid; if (G.ph !== 'seek') return; const s = hidStat(m.by); if (m.i != null) { s.wr++; return; } if (m.d) { const own = m.ok /* 分身真的还在才算：两个人同一秒戳同一个，只算一次 */ && G.ids.find(id => m.d.startsWith(id.slice(-4) + ':')); if (own) { hidPts(own, HID.FOOL); hidStat(own).fool = (hidStat(own).fool || 0) + 1; hidMark(G, 'fool', own, m.by, 75); } return; }
     if (!m.id || !m.ok || hidIsSeek(G, m.id) || !hidIsSeek(G, m.by)) return; const v = h.b[m.id], a = h.b[m.by]; if (!v || !a || hidDist(v, a) > 7) return;
     const hp = hidHpOf(m.id, v) - 1; h.hurt[m.id] = (h.hurt[m.id] || 0) + 1; hidPts(m.by, HID.POKED); const r = { t: 'hidh', id: m.id, by: m.by, hp, h: h.hurt[m.id], q: +h.t.toFixed(1) }; if (hp <= 0) { hidPts(m.by, HID.CATCH); s.ct++; const st = hidStat(m.id); st.sv = h.t; if (v.p >= 0) st.k = h.M.props[v.p].k; hidMark(G, 'got', m.id, m.by, 20 + st.near * 1.2); } else { hidStat(m.id).hits++; hidMark(G, 'flee', m.id, m.by, 50 + h.hurt[m.id] * 6); }
     hidOnHit(G, r); hidNow(r);
@@ -451,7 +455,7 @@
   function hidOnHit(G, m) { // 房主说：戳到了 / 抓到了
     const h = hid, v = h.b[m.id]; h.hurt[m.id] = m.h; if (!v) return; if (m.hp > 0) { if (m.id === me.id) hidMsg(`😱 被戳到了！剩 ${m.hp} 滴血，快跑！`, 'bad'); else if (m.by === me.id) hidMsg(`👉 戳到 ${hidName(m.id)} 了！追上去再戳`, 'ok'); return; }
     if (h.got[m.id]) return; h.got[m.id] = 1; const nm = HID_P[(hidPropOf(v) || {}).k]; if (hidOwn(m.id)) { v.p = -1; v.flee = v.dash = 0; v.stun = 1.8; v.fing = HID.FING; v.scd = 8; v.ai = null; v.sent = 0; } else v.p = -1; v.act = 'got'; v.actT = 1.6; hidFx('caught', v.x, v.y + 0.7, v.z); hidSnd('got', v.x, v.z);
-    const left = hidHiders(G).length; hidFeed(`👉 <b>${esc(hidName(m.by))}</b> 抓到 <b>${esc(hidName(m.id))}</b>${nm ? `（${nm.n}）` : ''}`); if (m.id === me.id) { h.big = { h: '被抓到了！', s: '现在你也是抓的人，去把他们全部找出来', t: h.t, bad: 1 }; fx.vib([90, 40, 160]); sfx.die(); } else if (m.by === me.id) { h.big = { h: `抓到${hidName(m.id)}！`, s: left ? `还剩 ${left} 个` : '全部抓到了！', t: h.t }; sfx.win(); fx.vib(90); }
+    const left = hidHiders(G).length; hidFeed(`👉 ${m.by ? `<b>${esc(hidName(m.by))}</b> 抓到 ` : '抓到 '}<b>${esc(hidName(m.id))}</b>${nm ? `（${nm.n}）` : ''}`); if (m.id === me.id) { h.big = { h: '被抓到了！', s: '现在你也是抓的人，去把他们全部找出来', t: h.t, bad: 1 }; fx.vib([90, 40, 160]); sfx.die(); } else if (m.by === me.id) { h.big = { h: `抓到${hidName(m.id)}！`, s: left ? `还剩 ${left} 个` : '全部抓到了！', t: h.t }; sfx.win(); fx.vib(90); }
   }
   function hidAdv(p) { const h = hid; h.adv = 1e15; Promise.resolve(p).catch(() => false).then(ok => { if (hid === h && !ok) { h.adv = 0; h.advAt = performance.now() + 1500; } }); }
   function hidHost(G, dt) {
@@ -463,7 +467,7 @@
       if ((h.t >= G.T || !L.length) && go) hidAdv(hidRoundEnd(G, L));
     } else if (G.ph === 'rev' && h.t >= HID.REV && go) hidAdv(hidNext());
     if (!hidLocal(G)) {
-      if (now - h.snap > HID.SNAP) { h.snap = now; bcast({ t: 'hids', rn: G.rn, ph: G.ph, e: +h.t.toFixed(2), v: G.ids.map(id => [h.hurt[id] || 0, Math.round(h.sc[id] || 0), h.got[id] ? 1 : 0]) }); }
+      if (now - h.snap > HID.SNAP) { h.snap = now; const m = { t: 'hids', rn: G.rn, ph: G.ph, e: +h.t.toFixed(2), v: G.ids.map(id => [h.hurt[id] || 0, Math.round(h.sc[id] || 0), h.got[id] ? 1 : 0]) }; if (G.ph === 'seek' && (h.sn = (h.sn || 0) + 1) % 5 < 2) m.d = h.dec.map(d => [d.k, d.id, d.p, d.x, d.y, d.z, d.a]); bcast(m); }
       if (now - h.bsent > 100) { const L = []; G.ids.forEach((id, i) => { if (id !== me.id && hidOwn(id)) L.push([i, ...hidArr(h.b[id])]); }); const q = L.join('|'); if (L.length && (q !== h.bsk || now - h.bsent > 1500)) { h.bsent = now; h.bsk = q; bcast({ t: 'hidb', id: 'b', rn: G.rn, b: L }); } } // 全部电脑一起送（排队只留最新，不能只送动了的）
     }
   }
@@ -549,6 +553,9 @@
     const seek = hidIsSeek(G, me.id), y = h.yaw, p = h.pit, dir = [h.cam[0], h.cam[1], h.cam[2], Math.sin(y) * Math.cos(p - 0.12), -Math.sin(p - 0.12), Math.cos(y) * Math.cos(p - 0.12)]; if (now - (h.tgAt || 0) < 48 && b.p === h.tgP) return; h.tgAt = now; h.tgP = b.p; h.tg = G.ph === 'rev' || (seek && G.ph === 'hide') || b.stun > 0 ? null : hidLookAt(b, seek ? HID.POKE : HID.COPY, !seek, dir);
   }
   const hidThink = (G, b, dt) => { if (!b.ai) b.ai = {}; try { return hidIsSeek(G, b.id) ? hidBotSeek(G, b, dt) : hidBotHide(G, b, dt); } catch (e) { b.ai = {}; if (!hid.aerr) { hid.aerr = 1; console.error(e); } return { x: 0, z: 0, jump: 0, rot: 0 }; } }; // 一个电脑想错了只重想，不能让整场停住
+  function hidKeep(G, now, q) { // 每 0.9 秒记在自己手机：重新整理接得上。房主连时间、分数一起记（旁边看的人当房主也要，不然一重开时间就从头来）
+    const h = hid, H = role === 'host'; if (now - (h.kept || 0) < 900) return; h.kept = now; try { sessionStorage.setItem('hidMe', JSON.stringify({ k: h.key + G.rn, at: Date.now(), b: q && q.slice(0, 5), c: Math.round(h.me.trcd), pk: h.pk, t: +h.t.toFixed(1), sc: H ? h.sc : null, hu: H ? h.hurt : null, dc: H ? h.dec : null, bs: H ? G.ids.filter(i => i !== me.id && h.b[i]).map(i => [i, ...hidArr(h.b[i]).slice(0, 5)]) : null })); } catch {}
+  }
   function hidStep(G, dt, now) {
     const h = hid; h.t += dt; h.dt = dt; if (G.ph === 'over') return;
     for (const id of G.ids) {
@@ -556,16 +563,20 @@
         if (G.ph === 'seek' && !hidIsSeek(G, id)) { b.fz += dt; if (b.fz > (hidLeft(G) < HID.RUSH ? 9 : HID.FORCE) && !h.noForce) hidTaunt(G, b, 1); } }
       else { b.actT = Math.max(0, b.actT - dt); if (!b.actT) b.act = ''; b.sq = Math.max(0, b.sq - dt * 4); hidGlide(b, now, dt); }
     }
-    if (h.inG && !hidLocal(G)) { const b = h.me, q = hidArr(b), s = q.join(); if ((s !== b.sk && now - b.sent > HID.SEND) || now - b.sent > 1500) { b.sk = s; b.sent = now; bcast({ t: 'hidm', id: me.id, rn: G.rn, b: q }); if (now - (h.kept || 0) > 900) { h.kept = now; try { sessionStorage.setItem('hidMe', JSON.stringify({ k: h.key + G.rn, at: Date.now(), b: q.slice(0, 5), c: Math.round(b.trcd), pk: h.pk, t: +h.t.toFixed(1), sc: role === 'host' ? h.sc : null, hu: role === 'host' ? h.hurt : null, bs: role === 'host' ? G.ids.filter(i => i !== me.id && h.b[i]).map(i => [i, ...hidArr(h.b[i]).slice(0, 5)]) : null })); } catch {} } } } // 站着不动：1.5 秒才报一次平安（数字一样，别人那边不会动）
+    if (h.inG && !hidLocal(G)) { const b = h.me, q = hidArr(b), s = q.join(); if ((s !== b.sk && now - b.sent > HID.SEND) || now - b.sent > 1500) { b.sk = s; b.sent = now; bcast({ t: 'hidm', id: me.id, rn: G.rn, b: q }); hidKeep(G, now, q); } } else if (role === 'host' && !hidLocal(G)) hidKeep(G, now, null); // 站着不动：1.5 秒才报一次平安（数字一样，别人那边不会动）
     if (role === 'host') hidHost(G, dt); else if (h.off) { const k = clamp(h.off, -dt, dt * 2); h.t += k; h.off -= k; if (Math.abs(h.off) < 0.02) h.off = 0; }
     if (G.ph === 'seek' && h.t - h.rt >= 0.1) { h.rt = h.t; const f = { t: h.t, b: {}, d: h.dec.length ? h.dec.map(d => ({ ...d })) : null }; for (const id of G.ids) { const b = h.b[id]; if (b) f.b[id] = [b.x, b.y, b.z, b.a, b.p, b.mv, b.act]; } h.rec.push(f); }
     for (const i in h.wob) if ((h.wob[i] += dt) > 0.6) { delete h.wob[i]; h.wobEnd.push(+i); }
     h.shake = Math.max(0, h.shake - dt);
   }
+  function hidMiss(G, s) { // 房主锁屏 / 切出去几秒：别人的时间一直在走，回来就补上那几秒和躲的人的分（以前大家的时间会往回跳）。一个人玩照旧：锁屏就是暂停
+    const h = hid; if (role !== 'host' || hidLocal(G) || G.ph === 'over') return; const n = G.ph === 'seek' ? clamp(G.T - h.t, 0, s) : 0; h.t += s;
+    if (n) for (const id of hidHiders(G)) { const b = h.b[id]; if (b) { hidPts(id, hidRate(b) * n); hidStat(id).sv = Math.min(G.T, h.t); } }
+  }
   function hidFrame() {
-    const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now;
-    if (h.pk !== G.rn + G.ph) hidEnter(G); if (h.mk3) hid3Step(h);
-    if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) hidStep(hidG(), dt / n, now); }
+    const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), gap = Math.max(now - h.last, h.hidAt ? Date.now() - h.hidAt : 0) / 1000, raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now; h.hidAt = 0;
+    if (h.pk !== G.rn + G.ph) hidEnter(G); else if (gap > 1.5) hidMiss(G, gap - dt); if (h.mk3) hid3Step(h);
+    if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n && hidG() && h.pk === hidG().rn + hidG().ph; i++) hidStep(hidG(), dt / n, now); } // 换阶段的那一格：剩下的几步不跑，等 hidEnter 归零（以前慢的手机会把躲的 20 秒也算成分）
     if (hid !== h || !hidG() || h.noDraw) return; hidDraw(hidG(), dt, raw); if (now - h.hud > 90) { h.hud = now; hidHud(hidG()); }
   }
   function hidCover() { // 两格至少隔几毫秒：平常 10（120Hz 的手机隔一格画，不会白白发烫）、成绩卡盖着 50、总成绩盖满画面 = 画两格就停（-1）
@@ -580,9 +591,9 @@
     h.hud = 0; void first; void old;
   }
   function hidRound(G) { // 新的一局：搭地图、每个人回出生点
-    const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0; h.M = hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
+    const h = hid, kind = G.maps[G.rn], ms = (G.seed + G.rn * 7919) >>> 0; h.M = hidMap(kind, ms); Object.assign(h, { b: {}, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], gone: {}, wob: {}, wobEnd: [], best: null, rec: [], rt: -1, says: {}, msgs: [], feed: [], live: 0, mapN: h.mapN + 1, pn: 0 }); for (const id in G.got || {}) h.got[id] = 1;
     let si = 0, hi = 0; const sp = shuffleSeed(h.M.spH, ms); G.ids.forEach(id => { const sk = (G.sk[G.rn] || []).includes(id), n = sk ? si++ : hi++, a = n * 2.1, p = sk ? [h.M.spS.x + Math.cos(a) * (si > 1 ? 0.9 : 0), h.M.spS.z + Math.sin(a) * (si > 1 ? 0.7 : 0)] : [sp[n % sp.length][0] + (n >= sp.length ? 0.6 : 0), sp[n % sp.length][1]]; const b = (h.b[id] = hidBody(id, p[0], p[1])); hidPush(b, null); { const c = hidCell(h.M, b.x, b.z), i = c % h.M.nav.nx, cx = h.M.x0 + (i + 0.5) * HID.CELL, cz = h.M.z0 + ((c - i) / h.M.nav.nx + 0.5) * HID.CELL; if (c >= 0 && Math.hypot(cx - b.x, cz - b.z) > 0.5) { b.x = cx; b.z = cz; } } /* 出生点刚好被家具围住：站去最近走得出去的地方 */ hidPut(b); b.a = 0; });
-    if (h.inG && !hidLocal(G) && G.ph !== 'rev') try { const q = JSON.parse(sessionStorage.getItem('hidMe') || 'null'), b = h.b[me.id]; if (q && q.k === h.key + G.rn && Date.now() - q.at < 60000) { [b.x, b.y, b.z, b.a, b.p] = q.b; if (!h.M.props[b.p]) b.p = -1; b.trcd = q.c || 0; b.pp = b.p; if (role === 'host' && q.pk === h.pk) { h.pt[q.pk] = q.t || 0; h.sc = q.sc || {}; h.hurt = q.hu || {}; } if (role === 'host') for (const w of q.bs || []) { const o = h.b[w[0]]; if (!o) continue; [o.x, o.y, o.z, o.a, o.p] = w.slice(1); if (!h.M.props[o.p] || hidIsSeek(G, w[0])) o.p = -1; o.pp = o.p; } } } catch {} // 玩到一半重新整理：站回原来的地方、还是那个东西
+    if ((h.inG || role === 'host') && !hidLocal(G) && G.ph !== 'rev') try { const q = JSON.parse(sessionStorage.getItem('hidMe') || 'null'), b = h.b[me.id]; if (q && q.k === h.key + G.rn && Date.now() - q.at < 60000) { if (b && q.b) { [b.x, b.y, b.z, b.a, b.p] = q.b; if (!h.M.props[b.p] || hidIsSeek(G, me.id)) b.p = -1; /* 刚被抓就重开：已经是抓的人，不可以还是衣柜 */ b.trcd = q.c || 0; b.pp = b.p; } if (role === 'host' && q.pk === h.pk) { h.pt[q.pk] = q.t || 0; h.sc = q.sc || {}; h.hurt = q.hu || {}; h.dec = (q.dc || []).filter(d => h.M.props[d.p]); } if (role === 'host') for (const w of q.bs || []) { const o = h.b[w[0]]; if (!o) continue; [o.x, o.y, o.z, o.a, o.p] = w.slice(1); if (!h.M.props[o.p] || hidIsSeek(G, w[0])) o.p = -1; o.pp = o.p; } } } catch {} // 玩到一半重新整理：站回原来的地方、还是那个东西
     h.me = h.b[me.id] || hidBody(me.id, h.M.spS.x, h.M.spS.z); h.yaw = Math.atan2(-h.me.x, -h.me.z) || 0; h.pit = hidPit(h.M); h.live = 1; if (h.r3) hid3Map();
   }
   const shuffleSeed = (a, s) => { const r = rng32(s ^ 77); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
@@ -623,7 +634,7 @@
     const set = (q, f) => { const e = $(q); if (e) f(e); }, txt = (q, s) => set(q, e => { if (e.textContent !== s) e.textContent = s; }), htm = (q, s) => set(q, e => { if (e._h !== s) { e._h = s; e.innerHTML = s; } }), cls = (e, c, v) => { if (e.classList.contains(c) !== !!v) e.classList.toggle(c, !!v); };
     cls(cv, 'nopad', !play); cls(cv, 'blind', blind && !over); cls(cv, 'rev', rev); cls(cv, 'seek', seek); cls(cv, 'dis', dis);
     const tl = hideP ? HID.HIDE - h.t : G.ph === 'seek' ? G.T - h.t : 0, left = hidHiders(G).length;
-    txt('#hidTime', rev ? '🎬' : `${Math.floor(Math.max(0, Math.ceil(tl)) / 60)}:${String(Math.max(0, Math.ceil(tl)) % 60).padStart(2, '0')}`); txt('#hidSub', hideP ? (seek ? '他们在躲' : '快躲好') : rev ? '时间到' : `还有 ${left} 个没找到`); set('#hidMid', e => cls(e, 'hot', G.ph === 'seek' && tl < HID.RUSH)); txt('#hidRn', `第 ${G.rn + 1} / ${G.n} 局`);
+    txt('#hidTime', rev ? '🎬' : `${Math.floor(Math.max(0, Math.ceil(tl)) / 60)}:${String(Math.max(0, Math.ceil(tl)) % 60).padStart(2, '0')}`); txt('#hidSub', hideP ? (seek ? '他们在躲' : '快躲好') : rev ? ((G.live || []).length ? '时间到' : '全部抓到了') : `还有 ${left} 个没找到`); set('#hidMid', e => cls(e, 'hot', G.ph === 'seek' && tl < HID.RUSH)); txt('#hidRn', `第 ${G.rn + 1} / ${G.n} 局`);
     if (h.inG) {
       const P = hidPropOf(b), z = P ? HID_P[P.k].z : 0, hp = P ? hidHpOf(me.id, b) : 1, mx = P ? HID.HP[z] : 1; txt('#hidRole', seek ? '🔎 你在抓' : P ? `${HID_P[P.k].n}` : '🙈 你在躲');
       htm('#hidBar', seek ? Array.from({ length: HID.FING }, (_, i) => `<i class="f ${i < b.fing ? 'on' : ''}"></i>`).join('') + '<em>手指</em>' : Array.from({ length: mx }, (_, i) => `<i class="h ${i < hp ? 'on' : ''}"></i>`).join('') + `<em>${P ? HID_SZ[z] + ' · 每秒 ' + HID.RATE[z] + ' 分' : '还没变'}</em>`);
@@ -971,7 +982,7 @@
 `; document.head.appendChild(s); })();
 
   // ───── 开始 / 结束 / 登记 ─────
-  function hidStop() { const h = hid; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); if (h.mk3) { h.r3 = h.mk3.r; h.mk3 = null; hidBackOn(); } if (h.r3) hid3Quit(h); hid = null; }
+  function hidStop() { const h = hid; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); document.removeEventListener('visibilitychange', h.vc); if (h.mk3) { h.r3 = h.mk3.r; h.mk3 = null; hidBackOn(); } if (h.r3) hid3Quit(h); hid = null; }
   function hidMain() { const G = hidG(), h = hid; if (!G || !h || !h.inG || G.ph === 'rev' || G.ph === 'over') return; const b = h.me; if (hidIsSeek(G, me.id)) { if (G.ph === 'seek') hidPoke(G, b, h.tg); } else if (b.p < 0) hidSwap(); else if (G.ph === 'hide') hidMsg('等他们睁眼才可以出声拿分', ''); else if (b.tcd <= 0) hidTaunt(G, b, 0); }
   function hidSwap() { const G = hidG(), h = hid; if (!h.tg || h.tg.i < 0) { hidMsg('走近一点，对着想变的东西', ''); return; } if (hidCopy(G, h.me, h.tg.i)) { const K = HID_P[h.M.props[h.tg.i].k]; hidMsg(`✨ 变成${K.n}！${['小：1 滴血，分比较少', '中：2 滴血', '大：3 滴血，分最多'][K.z]}`, 'ok'); fx.vib(30); h.tg = null; } }
   const hidS1 = () => { const G = hidG(), h = hid; if (!G || !h || !h.inG) return; if (hidIsSeek(G, me.id)) hidScan(G, h.me); else if (h.me.p >= 0) hidSwap(); };
@@ -982,7 +993,7 @@
     h.canvas.className = 'hid2d'; const MV = { w: 1, a: 1, s: 1, d: 1, r: 1 };
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
     h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
-    window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu);
+    window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc); // 有的手机锁屏时 performance.now 也停：自己记几点
     const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
     if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
   }
@@ -1005,7 +1016,7 @@
       const h = hid, G = hidG(); if (!h || !G || !h.M || G.ph === 'over') return; const host = role === 'host';
       if (m.t === 'hidm') { if (m.rn !== G.rn || h.rn !== G.rn || m.id === me.id || !G.ids.includes(m.id) || !Array.isArray(m.b)) return; const b = h.b[m.id]; if (b) { const P = h.M.props[m.b[4]]; hidNet(b, +m.b[0] || 0, +m.b[1] || 0, +m.b[2] || 0, +m.b[3] || 0, P && !hidIsSeek(G, m.id) ? m.b[4] : -1, m.b[5] | 0); } }
       else if (m.t === 'hidb') { if (host || m.rn !== G.rn || h.rn !== G.rn) return; for (const r of m.b || []) { const id = G.ids[r[0]], b = h.b[id]; if (!b || id === me.id) continue; hidNet(b, r[1], r[2], r[3], r[4], h.M.props[r[5]] && !hidIsSeek(G, id) ? r[5] : -1, r[6] | 0); } }
-      else if (m.t === 'hids') { if (host || m.rn !== G.rn || m.ph !== G.ph || h.pk !== G.rn + G.ph) return; h.snapAt = performance.now(); const d = m.e - h.t; if (Math.abs(d) > 2.5) { h.t = m.e; h.off = 0; } else h.off = Math.abs(d) > 0.12 ? d : 0; (m.v || []).forEach((v, i) => { const id = G.ids[i]; h.hurt[id] = v[0]; h.sc[id] = v[1]; if (v[2] && G.ph === 'seek' && !h.got[id]) { h.got[id] = 1; const b = h.b[id]; if (b) b.p = -1; } }); }
+      else if (m.t === 'hids') { if (host || m.rn !== G.rn || m.ph !== G.ph || h.pk !== G.rn + G.ph) return; h.snapAt = performance.now(); const d = m.e - h.t; if (Math.abs(d) > 2.5) { h.t = m.e; h.off = 0; } else h.off = Math.abs(d) > 0.12 ? d : 0; (m.v || []).forEach((v, i) => { const id = G.ids[i]; h.hurt[id] = v[0]; h.sc[id] = v[1]; if (v[2] && G.ph === 'seek' && !h.got[id]) hidOnHit(G, { id, by: ((G.got || {})[id] || {}).by || '', hp: 0, h: v[0] }); }); if (G.ph === 'seek' && Array.isArray(m.d)) hidDecSync(G, m.d); } // 断网时漏掉「抓到了」：在这里补，自己被抓一样要讲
       else if (m.t === 'hidp') { if (m.by !== me.id && h.b[m.by] && G.ph === 'seek') hidOnPoke(G, m); }
       else if (m.t === 'hidh') { if (!host && h.b[m.id]) hidOnHit(G, m); }
       else if (m.t === 'hidt') { if (m.id !== me.id && G.ph === 'seek') hidOnTaunt(G, m); }
