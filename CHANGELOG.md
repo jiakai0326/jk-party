@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.110.0 — 2026-12-28 01:00
+- 新游戏「墙后有人」：从洞里偷看，熄灯后猜他躲在哪
+- Previous README: `docs/archive/README_2026-12-28_0100.md`
+
 ## v0.109.0 — 2026-12-28 00:03
 - 手机时间不准也记得到运动；半夜前后做的不会不见；换人登入马上看到自己的挑战
 - Previous README: `docs/archive/README_2026-12-28_0003.md`
