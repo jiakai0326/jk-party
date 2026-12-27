@@ -165,7 +165,7 @@
     if (r.auth) return chNeed(chList); if (r.data && !r.data.name) { if (await chNeedName()) r = await chApi('ch_list'); if (at !== chSeq) return; }
     if (r.err) return chBad(r, chList);
     const pub = await chApi('ch_public'); if (at !== chSeq) return; chNm = r.data.name || '';
-    if (chNm && ((r.data.ch || null) !== (me.ch || null) || (r.data.cv ?? null) !== (Number.isInteger(me.cv) ? me.cv : null))) chApi('ch_name', chNmArg(chNm)); // 换了人物：朋友那边也换
+    if (chNm && ((r.data.ch || null) !== (me.ch || null) || (r.data.cv ?? null) !== (Number.isInteger(me.cv) ? me.cv : null))) { if (chAu() === CHA || !r.data.ch || AUTH.facing()) chApi('ch_name', chNmArg(chNm)); else AUTH.fresh(); } // 换了人物：朋友那边也换。不是在这支手机换的 = 别的手机换了，跟着换，不可以把旧的写回去
     chDraw({ list: r.data.list || [], pub: pub.data || [] });
   }
   function chDraw(D) {

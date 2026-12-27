@@ -63,8 +63,8 @@ const press = async (c, q, ms = 60) => { const [x, y] = await center(c, q); awai
   await s.page.click('#mvrAgain'); say('play again works', !!(await until(async () => { const q = await G(s); return q && q.ph === 'play'; }, 5000))); await X(s, () => window.__party.lobby.toLobby()); await sleep(400); say('leaving frees the 3D', await X(s, () => !window.__party.x('mvr'))); await s.page.close();
 
   // ── 3 部手机，隔着延迟 ──
-  const p1 = await client('房主'), code = (await p1.st()).code, p2 = await client('小美', { room: code }), p3 = await client('阿强', { room: code }), P = [p1, p2, p3]; await until(async () => (await p1.st()).players.length === 3, 6000);
-  g = await start(p1, 1, 1); for (const c of [p2, p3]) await until(() => G(c), 9000); const g2 = await G(p2); say('3 phones: 3 people, no computers', g.n === 3 && g2 && g2.n === 3 && g.local === false); for (const c of P) await go(c);
+  const p1 = await client('房主'), code = (await p1.st()).code, p2 = await client('小美', { room: code }), p3 = await client('阿强', { room: code }), P = [p1, p2, p3]; await until(async () => (await p1.st()).players.length === 3, 6000); for (const c of P) await X(c, () => { window.__wkQ = 'low'; }); // 跟 t_hide 一样固定低画质：GitHub 没有显卡，玩十几秒就自动降画质、全部材质重编一次（停 2 到 5 秒），刚好撞到下面抬沙发
+  g = await start(p1, 1, 1); for (const c of [p2, p3]) await until(() => G(c), 9000); const g2 = await G(p2); say('3 phones: 3 people, no computers', g.n === 3 && g2 && g2.n === 3 && g.local === false); for (const c of P) await go(c); for (const c of P) await until(async () => { const q = await G(c); return q && (q.r3 || q.no3d); }, 25000); // 3D 是一格做一点的：三台都换好 3D 才开始量
   await X(p1, () => { window.__party.x('mvr').L.tl = 9999; });
   // 房主和 p2 各抓一头，一起往下走 → 三部手机看到同一个地方
   const put = (c, hd) => X(c, hd => { const P = window.__party, h = P.x('mvr'), o = h.it.find(o => o.k === 'sofa'), q = P.x('mvrSpot')(o, hd); h.me.x = q.x; h.me.z = q.z; h.me.vx = h.me.vz = 0; }, hd); await put(p1, 0); await put(p2, 1); await sleep(900); await p1.page.keyboard.press(' '); await p2.page.keyboard.press(' ');

@@ -7,19 +7,21 @@
   const dpHas = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(GAMES, k), dpLife = () => DP_ON.life && !!AUTH.user();
   // v = { at 几时读的, hat 评分几时读的, who 谁读的, rows: [[pid, 名字, 游戏, 局, 赢, 前三, 分, 上次]], hook: [[pid, 场, 评分, 最高]], mine 旧户口的纪录, life, keys 已经加过的局 }
   function dpV() { if (!dp.v) { const v = store.get('pg.dp', null); dp.v = v && Array.isArray(v.rows) && Array.isArray(v.hook) ? v : { at: 0, hat: 0, who: '', rows: [], hook: [], mine: null, life: null, keys: [] }; } return dp.v; }
+  const dpLf = () => { const v = dpV(); return dpLife() && v.who === me.id ? v.life : null; }; // 「这 7 天、跟谁玩、今天赢过」是一个人自己的：换了人登入、新的还没载到，不可以拿上一个人的来写
   const dpKeep = () => store.set('pg.dp', dp.v), dpNew = (at, ttl) => at > 0 && at <= Date.now() && Date.now() - at < ttl;
   const dpRow = r => [String(r.pid), String(r.name || ''), String(r.game), +r.plays || 0, +r.wins || 0, +r.top3 || 0, +r.pts || 0, r.last_at || ''];
   function dpLoad(ttl) { // 不够新才问；同时叫几次只问一次；问不到就用旧的，一分钟后才再试
     const v = dpV(), own = v.who === me.id, t = Date.now(), a = t - dp.bad > DP_BAD && (!own || !dpNew(v.at, ttl)), b = t - dp.badH > DP_BAD && (!own || !dpNew(v.hat, ttl)); if (dp.p) return dp.p; if (OFF || !sb || !(a || b)) return Promise.resolve(v);
     const who = me.id, ask = (on, q) => (on ? Promise.resolve().then(q).catch(() => null) : null), ok = r => r && !r.error;
     dp.p = Promise.all([ask(a, () => sb.rpc('party_stat_board', { p_game: null })), ask(b, () => sb.rpc('party_match_board', { p_game: 'hook' })), ask(a && acct, () => sb.rpc('jk_mine', { p_token: acct.token })), ask(a && dpLife(), () => auClient().rpc('pp_life'))]).then(([s, h, m, l]) => {
-      dp.p = null; if (who !== me.id) return dpV(); if (!own) { v.mine = v.life = null; v.at = v.hat = 0; } v.who = who;
+      dp.p = null; if (who !== me.id) return AUTH.on && !AUTH.user() ? dpV() : dpLoad(ttl); /* 路上换了人登入：替现在这个人再问 */ if (!own) { v.mine = v.life = null; v.at = v.hat = 0; } v.who = who;
       if (a) { if (ok(s) && Array.isArray(s.data)) { v.rows = s.data.map(dpRow); v.at = Date.now(); } else dp.bad = Date.now(); if (ok(m)) v.mine = m.data || null; if (ok(l)) v.life = l.data || null; }
       if (b) { if (ok(h) && Array.isArray(h.data)) { v.hook = h.data.map(r => [String(r.pid), +r.n || 0, +r.rating || 0, +r.best || 0]); v.hat = Date.now(); } else dp.badH = Date.now(); }
       dpKeep(); return v;
     });
     return dp.p;
   }
+  const dpRows = L => { const v = dpV(); if (v.who !== me.id || !Array.isArray(L)) return; v.rows = L.map(dpRow); v.at = Date.now(); dp.bad = 0; dpKeep(); }; // 「朋友排行」全部那页刚读到的：「我」页也用这一份，两页的数字才会一样
   function dpMine(k, game, rank) { // 自己刚玩完、服务器收到了：手机这一份也加上去（重开网页会再送一次，服务器不重复算，这里也不可以）
     const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12);
     let r = v.rows.find(x => x[0] === me.id && x[2] === game); if (!r) v.rows.push((r = [me.id, me.name || '', game, 0, 0, 0, 0, ''])); r[3]++; if (rank === 1) r[4]++; if (rank >= 1 && rank <= 3) { r[5]++; r[6] += 4 - rank; } r[7] = new Date().toISOString(); dpKeep();
@@ -43,13 +45,13 @@
     const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(dpOk).map(p => p.name) : []); // 做完挑战的人只写一行
     for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); if (!did.has(p.name)) out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
     out.sort((a, b) => (a.t < b.t ? 1 : -1)); const done = c ? chTd.v.x.ppl.filter(p => !p.me && dpOk(p)).map(p => ({ id: byN.get(p.name) || '', name: p.name, u: p, s: '做完今天的挑战' })) : [];
-    if (dpLife() && Array.isArray((dpV().life || {}).today)) for (const w of dpV().life.today) { const o = out.find(x => x.id === w.pid); if (o && dpHas(w.game)) o.s = '赢了' + GAMES[w.game].name; } // 开了才有：今天赢过的
+    const lf = dpLf(); if (lf && Array.isArray(lf.today)) for (const w of lf.today) { const o = out.find(x => x.id === w.pid); if (o && dpHas(w.game)) o.s = '赢了' + GAMES[w.game].name; } // 开了才有：今天赢过的
     return { n: seen.size, L: [...done.slice(0, 2), ...out].slice(0, 3) };
   }
 
   // ── 画（全部是不会动的 HTML / SVG）──
   const dpN = v => (v > 9999 ? (v / 1e4).toFixed(1) + '万' : String(v)), dpPct = r => Math.round((100 * r.wins) / r.plays);
-  function dpFaceU(id, name) { const o = shPeople().find(u => u.id === id); if (o) return o; const L = dpV().life || {}, f = [...(L.mates || []), ...(L.today || [])].find(x => x.pid === id && x.ch) || (dpChal() && chTd.v.x.ppl.find(p => p.name === name && p.ch)); return f ? { id, ch: f.ch, cv: f.cv } : null; } // 知道他的人物才画，不知道就写第一个字
+  function dpFaceU(id, name) { const o = shPeople().find(u => u.id === id); if (o) return o; const L = dpLf() || {}, f = [...(L.mates || []), ...(L.today || [])].find(x => x.pid === id && x.ch) || (dpChal() && chTd.v.x.ppl.find(p => p.name === name && p.ch)); return f ? { id, ch: f.ch, cv: f.cv } : null; } // 知道他的人物才画，不知道就写第一个字
   const dpFace = (id, name) => { const u = id === me.id ? shMe() : dpFaceU(id, name); return u ? shAv(u) : shLet(name); };
   function dpSum(p, rank) { // 大结论：赢几成 + 几局
     const c = 2 * Math.PI * 42, q = p.wins / p.plays, few = p.plays < 5;
@@ -71,7 +73,7 @@
     const L = g.slice(0, 4), top = L[0] && L[0].plays; if (L.length < 2) return ''; return `${shH('常玩的游戏', '<small><i class="dp-key"></i>赢的</small>')}<div class="gl dp-bars">${L.map(r => `<button data-shg="${r.k}"><span><b>${GAMES[r.k].name}</b><em>${r.plays} 局，赢 ${r.wins}</em></span><i style="width:${Math.max(6, (100 * r.plays) / top).toFixed(1)}%">${r.wins ? `<u style="width:${((100 * r.wins) / r.plays).toFixed(1)}%"></u>` : ''}</i></button>`).join('')}</div>`;
   }
   function dpLifeH() { // 这 7 天、连续几天有来、最常跟谁玩（DP_ON.life 开了才有）
-    const l = dpLife() && dpV().life; if (!l || !Array.isArray(l.days)) return ''; const by = Object.fromEntries(l.days.map(d => [d.d, +d.n || 0])), D = Array.from({ length: 14 }, (_, i) => by[chToday(i - 13)] || 0), was = D.slice(0, 7).reduce((a, b) => a + b, 0), W = D.slice(7), now = W.reduce((a, b) => a + b, 0), top = Math.max(1, ...W), M = (l.mates || []).slice(0, 3); if (!now && !was) return '';
+    const l = dpLf(); if (!l || !Array.isArray(l.days)) return ''; const by = Object.fromEntries(l.days.map(d => [d.d, +d.n || 0])), D = Array.from({ length: 14 }, (_, i) => by[chToday(i - 13)] || 0), was = D.slice(0, 7).reduce((a, b) => a + b, 0), W = D.slice(7), now = W.reduce((a, b) => a + b, 0), top = Math.max(1, ...W), M = (l.mates || []).slice(0, 3); if (!now && !was) return '';
     const wd = i => '日一二三四五六'[new Date(chToday(i - 6) + 'T00:00:00Z').getUTCDay()];
     return `<div class="gl dp-wk"><div class="hd"><b>这 7 天 ${now} 局</b><span>${was ? (now === was ? '跟前 7 天一样' : `比前 7 天${now > was ? '多' : '少'} ${Math.abs(now - was)} 局`) : ''}</span></div><div class="bs">${W.map((n, i) => `<div class="${i === 6 ? 't' : ''}"><em>${n || ''}</em><i style="height:${n ? Math.max(6, Math.round((56 * n) / top)) : 2}px"></i><small>${i === 6 ? '今天' : wd(i)}</small></div>`).join('')}</div>${l.streak > 1 ? `<p>连续 <b>${l.streak} 天</b>有来</p>` : ''}</div>
       ${M.length ? `${shH('最常一起玩')}<div class="gl sh-rks">${M.map(q => `<button class="sh-rk" data-pu="${esc(q.pid)}">${dpFace(q.pid, q.name)}<b>${esc(q.name)}</b><strong>${+q.n || 0} 局</strong></button>`).join('')}</div>` : ''}`;
@@ -96,7 +98,7 @@
   function dpMe() { shGet(() => CHAL.today(), null); dpMeUp(); dpLoad(DP_ME).then(dpMeUp); }
 
   // 个人卡：点大厅的人、排行榜的人、朋友今天的人
-  const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLife() && dpV().life, m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
+  const dpCardH = id => { const L = dpList(), p = L.find(q => q.id === id), l = dpLf(), m = l && (l.mates || []).find(q => q.pid === id); return p ? `${dpSum(p, L.length)}${m && m.n ? `<p class="dp-tog">你们一起玩过 <b>${+m.n} 局</b></p>` : ''}${dpTiles(p)}${dpTwo(id, p.name)}` : dpTwo(id, (shPeople().find(u => u.id === id) || {}).name) + (dpV().at ? '<p class="gl-mu cen sh-no">还没有成绩，叫他一起玩一局</p>' : dp.bad ? '<p class="gl-mu cen sh-no">成绩暂时载不到，等一下再看</p>' : ''); };
   function dpCard(id) { const up = () => { const e = $('#dpPc'); if (!e || e.dataset.id !== id) return; const h = dpCardH(id); if (e._h !== h) { e.innerHTML = e._h = h; shBindGames(e); } }; up(); dpLoad(DP_ME).then(() => shCalm('dpCard', up)); spCard(id); }
 
   // 大厅：朋友今天

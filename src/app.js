@@ -138,21 +138,23 @@
   const pgKey = () => (S ? (S.phase === 'play' ? S.gid || 0 : 'l') + ':' + (S.rdy ? S.rdy.at : '') : '');
   const pgIn = k => { ui.page = k; ui.pgK = pgKey(); };
   const pgCall = () => !!S && /^(board|stats)$/.test(ui.page) && (S.phase === 'play' || !!S.rdy) && ui.pgK !== pgKey();
-  const pgWait = (t, s) => { app.innerHTML = `<div class="top"><button class="ib" id="bk">←</button><b class="ttl">${t}</b><span></span></div><div class="center"><div class="spin"></div><p>${s}</p></div>`; $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); }; };
+  // 排行榜 / 数据表共用的外框：载入中也有返回；等太久、没网要讲（不可以写「还没有人上榜」）；等的时候走开了，回来的那一份不要画
+  let bdSeq = 0; const bdShow = (ttl, body) => { app.innerHTML = `<div class="top"><button class="ib" id="bk">←</button><b class="ttl">${ttl}</b><span></span></div>${body}`; $('#bk').onclick = () => { bdSeq++; ui.page = null; code ? render(true) : home(); }; };
+  async function bdAsk(page, ttl, wait, again, qs) { // 回答案；null = 走开了，或已经画了「载不到」
+    const at = ++bdSeq; bdShow(ttl, `<div class="center"><div class="spin"></div><p>${wait}</p></div>`); const r = await Promise.all(qs.map(q => netRace(q))); if (at !== bdSeq || ui.page !== page) return null; const e = r[0].error; if (!e) return r;
+    bdShow(ttl, `<section class="panel"><p class="err">${netErr(e) ? '网络不通，还没载到。' : '暂时载不到，等一下再看。之前的成绩都还在。'}</p><button class="btn" id="bdRe">再试</button></section>`); $('#bdRe').onclick = () => { sfx.tap(); again(); }; return null;
+  }
   async function boardPage() {
-    pgIn('board'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
-    pgWait('各个游戏的最高纪录', '载入排行榜…');
-    const [b, m] = await Promise.all([netRace(sb.rpc('jk_board')), acct ? netRace(sb.rpc('jk_mine', { p_token: acct.token })) : Promise.resolve({ data: null })]); if (ui !== u0 || ui.page !== 'board') return; // 等的时候已经走开，或者大家开始玩了
+    pgIn('board'); uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = ''; const ttl = '各个游戏的最高纪录';
+    const got = await bdAsk('board', ttl, '载入排行榜…', boardPage, [sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : { data: null }]); if (!got) return; const [b, m] = got;
     const B = b.data || {}, M = m.data;
     const tab = ui.btab || BOARD[0][0];
     const cur = BOARD.find(x => x[0] === tab) || BOARD[0];
     const list = B[cur[0]] || [];
-    app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">各个游戏的最高纪录</b><span></span></div>
-      ${M ? `<section class="panel"><div class="lbl">我的战绩</div><div class="mystats">${BOARD.map(([k, t, f]) => (M[k] != null ? `<div><span>${t}</span><b>${f({ v: M[k] })}</b></div>` : '')).join('') || '<p class="hint">还没有记录，去玩一局</p>'}</div></section>` : `<p class="hint center">登入之后，这里会有你自己的战绩</p>`}
+    bdShow(ttl, `
+      ${M ? `<section class="panel"><div class="lbl">我的战绩</div><div class="mystats">${BOARD.map(([k, t, f]) => (M[k] != null ? `<div><span>${t}</span><b>${f({ v: M[k] })}</b></div>` : '')).join('') || '<p class="hint">还没有记录，去玩一局</p>'}</div></section>` : acct ? '' : `<p class="hint center">${AUTH.user() ? '这里是旧户口（以前用名字和密码登入）的纪录。你以前有的话，去「我」按「接旧成绩」' : '登入之后，这里会有你自己的战绩'}</p>`}
       <div class="tabs">${BOARD.map(([k, t]) => `<button class="tab ${k === cur[0] ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
-      <section class="panel">${list.length ? list.map((r, i) => `<div class="line ${acct && r.name === acct.name ? 'meRow' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.name)}</span><b>${cur[2](r)}</b></div>`).join('') : '<p class="hint">还没有人上榜，第一个就是你</p>'}</section>`;
-    $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
+      <section class="panel">${list.length ? list.map((r, i) => `<div class="line ${acct && r.name === acct.name ? 'meRow' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.name)}</span><b>${cur[2](r)}</b></div>`).join('') : `<p class="hint">还没有人上榜${acct ? '，第一个就是你' : ''}</p>`}</section>`);
     $$('[data-tab]').forEach(el => (el.onclick = () => { ui.btab = el.dataset.tab; boardPage(); }));
   }
 
@@ -196,10 +198,9 @@
   // 📊 每个人的数据表
   async function statsPage() {
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
-    pgIn('stats'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
-    pgWait('朋友排行', '载入数据表…');
-    const { data, error } = await netRace(sb.rpc('party_stat_board', { p_game: null })); if (ui !== u0 || ui.page !== 'stats') return;
-    const rows = data || [], P = {};
+    pgIn('stats'); uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    const got = await bdAsk('stats', '朋友排行', '载入数据表…', statsPage, [sb.rpc('party_stat_board', { p_game: null })]); if (!got) return;
+    const rows = got[0].data || [], P = {}; dpRows(rows);
     rows.forEach(r => { const p = P[r.pid] || (P[r.pid] = { pid: r.pid, name: r.name, g: [], at: '' }); p.g.push(r); if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
     const gf = ui.sgame || '', sum = (g, k) => g.reduce((t, r) => t + r[k], 0);
     const list = Object.values(P).map(p => { const g = gf ? p.g.filter(r => r.game === gf) : p.g; return { ...p, plays: sum(g, 'plays'), wins: sum(g, 'wins'), top3: sum(g, 'top3'), pts: sum(g, 'pts') }; }).filter(p => p.plays > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.plays - a.plays);
@@ -207,16 +208,14 @@
     const games = Object.keys(played).filter(k => GAMES[k]).sort((a, b) => played[b] - played[a]);
     const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%'), gn = k => (GAMES[k] ? GAMES[k].icon + ' ' + GAMES[k].name : esc(k));
     const best = p => { const g = dpBest(p.g); return g ? `最强：${gn(g.game)}（${pct(g.wins, g.plays)} 拿第一）` : ''; };
-    app.innerHTML = `
-      <div class="top"><button class="ib" id="bk">←</button><b class="ttl">朋友排行</b><span></span></div>
+    bdShow('朋友排行', `
       <p class="hint st-intro">每玩完一局自动记。点一个人，看他每个游戏。</p>
       <div class="tabs st-games"><button class="tab ${gf ? '' : 'on'}" data-sg="">全部游戏</button><button class="tab" data-sg="@hook">🪝 勾勾乐评分</button>${games.map(k => `<button class="tab ${k === gf ? 'on' : ''}" data-sg="${k}">${gn(k)}</button>`).join('')}</div>
-      ${error ? '<section class="panel"><p class="err">数据表还没开好，等一下再看。</p></section>' : !list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
+      ${!list.length ? '<section class="panel"><p class="hint">还没有记录，玩完一局就会出现。</p></section>' : `<section class="panel st-list">
         <div class="st-row st-head"><span></span><span>名字</span><span>玩</span><span>赢</span><span>赢的%</span><span>分</span></div>
         ${list.map((p, i) => `<details class="st-p ${p.pid === me.id ? 'me' : ''}"><summary class="st-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="nm">${esc(p.name || '没写名字')}${p.pid === me.id ? ' <em>你</em>' : ''}</span><span>${p.plays}</span><span>${p.wins}</span><span>${pct(p.wins, p.plays)}</span><b>${p.pts}</b></summary>
           <div class="st-more">${best(p) ? `<p class="st-best">${best(p)}</p>` : ''}${p.g.slice().sort((a, b) => b.plays - a.plays).map(r => `<div class="st-g"><span>${gn(r.game)}</span><small>${r.plays} 局 · 🥇${r.wins} · 前三 ${r.top3}</small><b>${pct(r.wins, r.plays)}</b></div>`).join('')}</div></details>`).join('')}
-      </section>`}`;
-    $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); };
+      </section>`}`);
     $$('[data-sg]').forEach(el => (el.onclick = () => { ui.sgame = el.dataset.sg; statsPage(); }));
   }
   function record(game, kind, value, extra, key) {
