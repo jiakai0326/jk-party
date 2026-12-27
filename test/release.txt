@@ -143,6 +143,7 @@ t_aubugc_sport:tabs+day 50
 t_aubugc_room 150
 # 人物小图叫 Worker 画（2026-12-26）
 t_chx_wk 16
+t_step3d 40
 t_mozzie:draw 12
 t_mozzie:stand 10
 t_hook_catch 20
