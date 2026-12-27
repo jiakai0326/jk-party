@@ -270,7 +270,7 @@
       return joinRoom(HALL, my);
     }
     const lk = auRoom() === c, was = lk || store.get('pg.lastRoom', null) === c, gone = () => { store.del('pg.lastRoom'); if (lk) history.replaceState(null, '', location.pathname); }; // 从链接来、房间没有了：拿掉网址的房间码，不然一直停在「朋友叫你进房间」
-    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
+    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '。可能已经关了，房间码对吗？'); }
     if (isO(data.state) && data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     if (!stOK(data.state)) { gone(); return home('这个房间坏了，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
@@ -322,7 +322,7 @@
     const c = code, v0 = ver;
     const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
     if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
-    if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
+    if (!data) return roomEnd('房间已经关了');
     if (!busy && (data.ver > ver || (data.ver !== ver && ver === v0))) applyState(data.state, data.ver); // 问的时候别人刚好存了新的、已经先到：这份是旧的，不要（以前会盖回去，画面退回上一步，最久四秒）
     await loadRows();
     if (code !== c) return;
@@ -330,6 +330,7 @@
     if (role === 'host') syncPlayers(); else render();
   }
 
+  const roomEnd = t => { store.del('pg.lastRoom'); history.replaceState(null, '', location.pathname); home(t); }; // 房间没有了：网址的房间码也拿掉，不然首页写「房主关了房间」，下面又叫他进同一间
   function subscribe() {
     let subN = 0; const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
@@ -339,7 +340,7 @@
         if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'ndg_rooms' }, p => {
-        if (p.old && p.old.code === code) { store.del('pg.lastRoom'); home('房主关了房间'); }
+        if (p.old && p.old.code === code) roomEnd('房主关了房间');
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ndg_players', filter: 'code=eq.' + code }, async () => {
         await loadRows();
