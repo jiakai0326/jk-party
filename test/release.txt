@@ -261,3 +261,7 @@ t_ngt_room 10
 t_ngt_rel 10
 t_ngt_next 5
 t_ngt_night 65
+# 换房间：上一间没存完的事不会存到新的房间、房主不见的钟、排行和比分赛不会带过去、动作和 3D 游戏玩到一半换（2026-12-27，前三个纯 node）
+t_rm3_room 1
+t_rm3_move:a 61
+t_rm3_move:b 175
