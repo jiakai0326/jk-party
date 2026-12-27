@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4122741' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4123642' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3570,7 +3570,7 @@ if (role === 'host') syncPlayers(); else render();
 .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
 .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload))
 .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload))
-.on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
+.on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); if (S && online.has(S.hostId)) hostGoneSince = 0; netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
 .subscribe(status => {
 if (!here()) return;
 if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
@@ -4050,7 +4050,7 @@ return Date.now() - hostGoneSince > 30000;
 setInterval(() => { if (S && role === 'guest' && !online.has(S.hostId)) render(); }, 10000);
 const offSince = {};
 setInterval(() => {
-if (!S || code !== HALL) return;
+if (!S || code !== HALL) return; if (online.has(S.hostId)) hostGoneSince = 0;
 if (role === 'guest' && !online.has(S.hostId)) {
 if (!hostGoneSince) hostGoneSince = Date.now();
 const on = [...online].sort(), first = on.find(id => S.players.some(p => p.id === id)) || on.find(id => rows.some(r => r.pid === id));
@@ -4321,7 +4321,9 @@ if (o[v] != null) r = Math.min(o[v], n); else { r = performance.now() - atJoin <
 if (atMap.size > 300) atMap.clear(); atMap.set(v, r); return r;
 };
 document.addEventListener('visibilitychange', () => { ckJump(); if (!document.hidden) atJoin = performance.now(); });
-const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
+const rel = { at: -1e9, c: null,
+put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; if (rel.c !== code) { rel.c = code; const o = store.get('pg.rel', null); if (o && o.c && o.c !== code) store.set('pg.relO', [...(store.get('pg.relO', null) || []).filter(x => x.c !== o.c && x.c !== code), o].slice(-2)); } store.set('pg.rel', { c: code, k, d: f() }); },
+get(k) { const ok = o => o && o.k === k && (!o.c || o.c === code) && o.d, o = store.get('pg.rel', null); if (ok(o)) return o.d; const p = (store.get('pg.relO', null) || []).find(ok); return p ? p.d : null; } };
 const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
 const RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
 const PIPS = {
@@ -6549,7 +6551,7 @@ next() { save(st => { const g = st.g; if (g.ph !== 'score') return false; if (g.
 render(V) {
 const g = V.g, A = this.acts, isHost = role === 'host', type = g.seq[g.idx], M = MINI[type], inGame = g.ids.includes(V.you);
 const key = `${V.gid}:${g.idx}`;
-if (mgLive.key !== key) mgLive = { key, n: {} };
+if (mgLive.key !== key || mgLive.c !== V.code) mgLive = { key, c: V.code, n: {} };
 const head = `<div class="mini-h"><b>${M.icon} ${M.name}</b><span>第 ${g.idx + 1} / ${g.seq.length} 个</span></div>`;
 let main, bar;
 if (g.ph === 'play') {
@@ -8714,7 +8716,7 @@ const v = G.ids.find(o => o !== id && imAlive(G, o) && !G.imp.includes(o) && Mat
 if (v) { const wit = G.ids.filter(o => o !== id && o !== v && imAlive(G, o) && Math.hypot((o === me.id ? im.me : im.pos[o] || {}).x - p.x, (o === me.id ? im.me : im.pos[o] || {}).y - p.y) < IM.VIS).length; if (!wit) { b.killAt = now + IM.CD * 1000; const vp = v === me.id ? im.me : im.pos[v]; save(st => { const g = st.g; if (g.ph !== 'play' || !imAlive(g, v)) return false; g.dead[v] = { x: Math.round(vp.x), y: Math.round(vp.y) }; imCheck(st); }); } }
 }
 if (!b.killAt) b.killAt = now + IM.CD * 1000;
-if (!imp && alive) { const body = Object.keys(G.dead).find(o => !G.dead[o].gone && Math.hypot(G.dead[o].x - p.x, G.dead[o].y - p.y) < IM.REPORT); if (body && !b.saw) { b.saw = body; setTimeout(() => save(st => imMeet(st, id, body)), 900 + Math.random() * 900); } }
+if (!imp && alive) { const body = Object.keys(G.dead).find(o => !G.dead[o].gone && Math.hypot(G.dead[o].x - p.x, G.dead[o].y - p.y) < IM.REPORT); if (body && !b.saw) { b.saw = body; setTimeout(() => save(st => (st.game === 'imp' && st.g.seed === G.seed ? imMeet(st, id, body) : false)), 900 + Math.random() * 900); } }
 }
 if (now - im.snap > 120) { im.snap = now; const bp = {}; G.ids.filter(isBot).forEach(id => { const p = im.pos[id]; if (p) bp[id] = [Math.round(p.x), Math.round(p.y)]; }); if (Object.keys(bp).length) bcast({ t: 'ib', b: bp }); }
 }
@@ -9146,7 +9148,7 @@ body = `<div class="spy-t">第 ${g.round + 1}/${g.total} 题　${sh ? '' : '⏱ 
           ${sh ? `<div class="klist">${kt.scoreRows(V, g.score)}</div>` : `<p class="hint center">${Object.keys(g.ans).length}/${g.ids.length} 答了</p>`}`;
 bar = sh ? kt.hostBtn('qzNext', g.round + 1 >= g.total ? '看总分' : '下一题') : role === 'host' ? '<button class="link" id="qzShow">不等了，公布答案</button>' : '<div class="wait">快答！</div>';
 }
-return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG && !my) $$('.qo').forEach(el => (el.onclick = () => { sfx.tap(); fx.vib(20); A.ans(+el.dataset.qo); })); on('qzShow', A.show); on('qzNext', A.next); kt.bindEnd('qz'); if (g.ph === 'ask' && role === 'host') { const k2 = 'qzto:' + g.t0 + ':' + g.round; clearTimeout(ui.qzT); ui.qzT = setTimeout(() => { if (S && S.g && S.g.ph === 'ask' && S.g.round === g.round && fx.once(k2)) A.show(); }, Math.max(0, g.at + 15500 - rNow())); } kt.fxOnce(K, () => { if (g.ph === 'ask') sfx.tick(); if (g.ph === 'show') (my && my.i === g.ok ? (sfx.win(), fx.vib(50)) : sfx.lose()); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
+return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG && !my) $$('.qo').forEach(el => (el.onclick = () => { sfx.tap(); fx.vib(20); A.ans(+el.dataset.qo); })); on('qzShow', A.show); on('qzNext', A.next); kt.bindEnd('qz'); if (g.ph === 'ask' && role === 'host') { const k2 = 'qzto:' + g.t0 + ':' + g.round; clearTimeout(ui.qzT); ui.qzT = setTimeout(() => { if (S && S.game === 'quiz' && S.g && S.g.t0 === g.t0 && S.g.ph === 'ask' && S.g.round === g.round && fx.once(k2)) A.show(); }, Math.max(0, g.at + 15500 - rNow())); } kt.fxOnce(K, () => { if (g.ph === 'ask') sfx.tick(); if (g.ph === 'show') (my && my.i === g.ok ? (sfx.win(), fx.vib(50)) : sfx.lose()); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
 },
 };
 function quizQ(qi) { const Q = QB[qi], opts = shuffle([Q.a, ...Q.o]); return { qi, opts, ok: opts.indexOf(Q.a), at: rNow() }; }
@@ -9283,7 +9285,7 @@ function wwCheck(st) { const g = st.g, live = g.ids.filter(id => g.alive[id]), w
 function wwBotTurn(g) {
 const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
 setTimeout(() => save(st => {
-const G = st.g; if (st.game !== 'wolf' || !G.alive) return false; const live = G.ids.filter(id => G.alive[id]);
+const G = st.g; if (st.game !== 'wolf' || !G.alive || G.t0 !== g.t0) return false; const live = G.ids.filter(id => G.alive[id]);
 if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
 if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
 if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
@@ -29047,7 +29049,7 @@ show(`<section class="panel st-list"><div class="st-row gr-pr st-head"><span>#</
 }
 `; document.head.appendChild(s); })();
 const AWAY_S = 15, HOST_S = 12;
-const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '';
+const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '', awC = null;
 const awIds = g => (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || [];
 const awHid = {};
 function awMeta() { const m = micMeta(); return document.hidden ? { ...m, hid: 1 } : m; }
@@ -29242,6 +29244,7 @@ if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) retur
 }
 function awTick() {
 const now = Date.now(); if (!S || !code || OFF) { awNote(''); return; }
+if (awC !== code) { awC = code; awBack = 0; for (const k in awSeen) delete awSeen[k]; }
 if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; }
 for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
 for (const p of S.players) if (!isBot(p.id) && (awLive(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
@@ -29943,7 +29946,7 @@ ids = [...new Set(ids)].filter(id => names.has(id)).slice(0, 3); if (!ids.length
 const foot = [...e.children].filter(x => x.matches('.btn,.wait')); if (foot.length && !gr) { const f = document.createElement('div'); f.className = 'he-foot'; foot[0].before(f); f.append(...foot); }
 const sp = [...e.children].find(x => x.style.flex && !x.children.length && !x.textContent), end = e.querySelector('.gr-foot'), pv = end && end.previousElementSibling;
 const free = sp ? sp.offsetHeight : pv ? end.offsetTop - pv.offsetTop - pv.offsetHeight - 8 : 0; if (gr && free < 104) return;
-const pod = document.createElement('div'), K = V.gid + ':' + ids.join(), ph = Math.max(112, Math.min(230, free - 16)); pod.className = 'he-pod' + (tie || lost ? ' lost' : '') + (hudEndK === K ? ' still' : ''); hudEndK = K; pod.style.setProperty('--ph', ph + 'px');
+const pod = document.createElement('div'), K = V.code + ':' + V.gid + ':' + ids.join(), ph = Math.max(112, Math.min(230, free - 16)); pod.className = 'he-pod' + (tie || lost ? ' lost' : '') + (hudEndK === K ? ' still' : ''); hudEndK = K; pod.style.setProperty('--ph', ph + 'px');
 const flat = side || tie || lost, seat = ids.length === 1 ? [0] : ids.length === 2 ? [0, 1] : [1, 0, 2];
 pod.innerHTML = seat.map(i => `<div class="he-p ${i === 0 || flat ? 'w' : ''}"><canvas></canvas><i>${flat ? '' : ['🥇', '🥈', '🥉'][i] + ' '}${esc(pname(ids[i]))}</i></div>`).join('');
 const h = e.querySelector('.sub,.hint') || e.querySelector('h3'); h ? h.after(pod) : e.prepend(pod); e.classList.add('he');
@@ -29953,6 +29956,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.108.0', d: '2026-12-27', t: ['抢答知识王：玩到一半回大厅换游戏，新的游戏不会突然自己公布答案', '去别间房玩一局再回来：方块大战、贪吃蛇、打地鼠、拔河、搬家总动员会接着玩', '刚进新房间，房主网络闪一下，不会马上换房主', '公开大厅：房主短短断网，不会太早换人', '换房间后，同样的人同样名次，领奖台一样会跳出来'] },
 { v: '0.107.0', d: '2026-12-27', t: ['孤岛狙击、漂移小车、尸潮守夜、躲猫猫、头顶号码：开始那一下停得比较短', '街球单挑、手势投篮、手势射箭：右上角的镜头小画面轻很多', '街头格斗：打起来画面变高的时候，不会停一下', '网络慢时马上换房间：上一间的动作不会改到新房间', '刚进新房间，不会突然跳出「我来当房主」'] },
 { v: '0.106.0', d: '2026-12-27', t: ['换一间房再玩：抢凳子、你比我猜、Emoji 猜词、吹气球、拍七不会停在那里不动', 'Ban Luck、牛冬菇：换房间后，新的牌不会一发下来就翻开', '手挥大乒乓：房主重开网页，打了几下会接着算', '方块大战：马上再来一局，方块不会自己一直往旁边跑'] },
 { v: '0.105.0', d: '2026-12-27', t: ['躲猫猫换下一局：慢手机以前会停一秒多，现在几乎不停', '搬家总动员换关和再搬一次：不会停一下了', '手势投篮：画面更顺，手机比较轻松', '小恐龙快跑：开始更快，跑的时候不会突然停', '天台大乱斗：打的时候换动作不会卡一下'] },
@@ -30027,7 +30031,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.107.0';
+const APP_V = '0.108.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
