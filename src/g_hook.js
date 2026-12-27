@@ -501,7 +501,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {}); // 平手：有玩，没有人赢
       return;
     }
-    const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; award(st, rk);
+    const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; if (g.win || !g.duel) award(st, rk); else stampRes(st, {}); // 决赛两个人一起掉线：成绩卡写平手，分数也不可以算有人赢
   }
   // ── 掉线 = 弃权 ──
   const gouGone = id => ((gou && gou.q) || {})[id] || 0; // 多久没听到他（秒，用自己画面的时间加：自己锁屏那段不算）
