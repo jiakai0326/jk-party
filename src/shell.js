@@ -215,6 +215,7 @@
     app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', CH_ON.sport ? '运动' : '挑战')}${nav('me', '我')}</nav>`}</div>`;
     shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell(); // olSync：online.js「回到首页」，会清掉上次讲的
   }
+  { const f = () => { if (!document.hidden && AUTH.facing()) AUTH.faceNow(); }; window.addEventListener('online', f); document.addEventListener('visibilitychange', f); } // 换了人物还没存到账号：有网就补
   const shLn = () => { const e = $('#chLn'), d = e && chxOf(me.ch); if (e) e.innerHTML = `<b>${d.n}</b>${d.tag}`; }; // 人物的名字和一句介绍
   function shFace(same) { // 别的手机改过名字 / 人物（auth.js 的 auFresh）：只换那几个字和人物。以前整页重画，大厅会再淡入一次，像闪一下
     if (!same) return shellDraw(); shCalm('face', () => {

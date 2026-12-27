@@ -49,6 +49,7 @@ async function face() { // 人物：没网时换、两支手机
   a.cut = true; set(a, Y); await W.run(3000); W.skip(6e4); a.cut = false; const a2 = await W.phone('a'); await W.run(4000); say('没网时换了人物，关掉再开：还是他换的那个', a2.x('me').ch === Y, [a2.x('me').ch, X, Y]); say('  有网以后账号也换了', P().ch === Y, P().ch);
   set(a2, Z); W.skip(200); const a3 = await W.phone('a'); await W.run(4000); say('换了马上关掉 app：还是他换的那个', a3.x('me').ch === Z && P().ch === Z, [a3.x('me').ch, P().ch]);
   a3.cut = true; set(a3, X); await W.run(3000); a3.cut = false; a3.fire('online'); await W.run(3000); say('没网时换的，网络一回来就存', P().ch === X, P().ch);
+  W.slow = u => (/pp_save/.test(u) ? 2500 : 0); set(a3, Z); await W.run(1200); set(a3, Y); await W.run(9000); W.slow = null; say('网络慢，连换两个：最后那个才算', a3.x('me').ch === Y && P().ch === Y, [a3.x('me').ch, P().ch, Y]); set(a3, X); await W.run(2500);
   // 第二支手机一直开着，不知道第一支换了
   const b = await W.phone('b'); await W.signIn(b, 'an@test.local'); await W.run(3000); say('第二支手机：同一个人物', b.x('me').ch === X, b.x('me').ch); set(a3, Y); await W.run(2500); say('第一支换了', P().ch === Y && b.x('me').ch === X);
   b.x('chIn = "box"; chBox = document.createElement("div")'.split(';')[0]); const box = { innerHTML: '', isConnected: true, dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} }, querySelector: () => null, querySelectorAll: () => [], getClientRects: () => [1], addEventListener() {}, appendChild() {} }; b.x('(e => { chBox = e; })')(box); await W.wait(b.x('chList')()); await W.run(3000);
