@@ -179,7 +179,7 @@
         if (x.u && error && /重新登入/.test(error.message)) { bad.add(x.k); if (acct && acct.token === tk) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); } continue; } // 钥匙过期：不重送。这一条留着（最多 3 天），同一个户口再登入才送
         if (netErr(error)) break; // 没网：全部留着，等下一次
         if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; } // 服务器一时出错：下一轮再试
-        boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
+        boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f(x.at);
       }
     } catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
   }
@@ -192,7 +192,7 @@
     if (sb) for (const r of L) { // old = 前面几局：锁屏、断网时别人又打完一局，回来还补得到自己那局
       if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue; gouRateLate(V, r);
       const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
-      boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
+      boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, at => dpMine(k, r.game, r.rank[me.id] || 0, at)); dpPlay({ code: V.code, res: r });
     }
   }
   // 📊 每个人的数据表

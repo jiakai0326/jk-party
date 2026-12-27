@@ -274,3 +274,6 @@ t_smooth3 40
 t_left_rel 8
 t_left_misc 7
 t_left_two:quick 60
+# 五个朋友真的过一个星期：每天按真的按钮，每台手机的数字跟另外算的一样；还有找到的几件固定下来（2026-12-27，纯 node）
+t_week_one 10
+t_week 110
