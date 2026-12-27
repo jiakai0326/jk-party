@@ -761,7 +761,10 @@
     },
     rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
     rdyCancel() { save(st => { st.rdy = null; }); },
-    pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
+    async pickTeam(t) { // pickAt = 第几个选的（不用手机的时间：每台差几十秒，会搬错人）
+      const ok = await save(st => { if (st.phase !== 'lobby') return false; const at = st.pickAt || {}; st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...at, [me.id]: Math.max(0, ...Object.values(at).map(Number).filter(Number.isFinite)) + 1 }; });
+      if (!ok && S && S.phase === 'play') fx.toast('已经开始了，这局来不及换队'); // 同一秒房主按了开始
+    },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
     optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
