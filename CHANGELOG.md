@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.101.0 — 2026-12-27 13:57
+- 勾勾乐整条路 8 个问题、比赛和分队 14 个问题修好
+- Previous README: `docs/archive/README_2026-12-27_1357.md`
+
 ## v0.100.0 — 2026-12-27 11:59
 - 登入后的社交页 8 个问题修好；躲猫猫、搬家总动员、勾勾乐按开始停得比较短
 - Previous README: `docs/archive/README_2026-12-27_1159.md`
