@@ -134,10 +134,15 @@
     ['spy', '🕵️ 谁是卧底 胜场', r => r.v + ' 胜'], ['avalon', '🛡️ 阿瓦隆 胜场', r => r.v + ' 胜'],
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
+  // 在房间里打开的整页（排行、数据表）：pgK 记打开时是第几局。大家按开始、或者下一局开了，就带他回去（render 里），不然大家一直等他，他不知道
+  const pgKey = () => (S ? (S.phase === 'play' ? S.gid || 0 : 'l') + ':' + (S.rdy ? S.rdy.at : '') : '');
+  const pgIn = k => { ui.page = k; ui.pgK = pgKey(); };
+  const pgCall = () => !!S && /^(board|stats)$/.test(ui.page) && (S.phase === 'play' || !!S.rdy) && ui.pgK !== pgKey();
+  const pgWait = (t, s) => { app.innerHTML = `<div class="top"><button class="ib" id="bk">←</button><b class="ttl">${t}</b><span></span></div><div class="center"><div class="spin"></div><p>${s}</p></div>`; $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); }; };
   async function boardPage() {
-    ui.page = 'board'; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
-    app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
-    const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
+    pgIn('board'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
+    pgWait('各个游戏的最高纪录', '载入排行榜…');
+    const [b, m] = await Promise.all([netRace(sb.rpc('jk_board')), acct ? netRace(sb.rpc('jk_mine', { p_token: acct.token })) : Promise.resolve({ data: null })]); if (ui !== u0 || ui.page !== 'board') return; // 等的时候已经走开，或者大家开始玩了
     const B = b.data || {}, M = m.data;
     const tab = ui.btab || BOARD[0][0];
     const cur = BOARD.find(x => x[0] === tab) || BOARD[0];
@@ -191,9 +196,9 @@
   // 📊 每个人的数据表
   async function statsPage() {
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
-    ui.page = 'stats'; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
-    app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
-    const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
+    pgIn('stats'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    pgWait('朋友排行', '载入数据表…');
+    const { data, error } = await netRace(sb.rpc('party_stat_board', { p_game: null })); if (ui !== u0 || ui.page !== 'stats') return;
     const rows = data || [], P = {};
     rows.forEach(r => { const p = P[r.pid] || (P[r.pid] = { pid: r.pid, name: r.name, g: [], at: '' }); p.g.push(r); if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
     const gf = ui.sgame || '', sum = (g, k) => g.reduce((t, r) => t + r[k], 0);
@@ -9217,6 +9222,7 @@
   const rmStill = h => { const e = rmEl, D = x => Object.keys(x.dataset); return [...htmlT(h).querySelectorAll(e.tagName)].some(x => x.id === e.id && !x.disabled === !e.disabled && (x.id || D(x).length ? D(x).every(k => x.dataset[k] === e.dataset[k]) : x.className === e.className && x.textContent === e.textContent)); };
   function render(force) {
     if (S) olSync(); // 🟢 谁在线：换房间 / 开始 / 结束都会到这里（online.js）
+    if (pgCall()) { ui.page = null; invalidate(); fx.toast(S.phase === 'play' ? '开始玩了' : '房主要开始了，按准备好'); }
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
