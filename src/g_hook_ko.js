@@ -155,8 +155,10 @@
     F.rock.visible = d > 0; if (F.rock.visible) { for (let i = 0; i < 14; i++) { const r = F.rd[i], A = i / 14 * 6.283 + r[2], T1 = 0.35 + r[0] * 0.45, e = Math.min(d, T1), h = pw * 4 * (0.35 + r[0] * 0.75) * (e / T1) * (1 - e / T1); q.position.set(Math.cos(A) * U * (0.4 + (0.7 + r[1]) * e / T1), U * h + 5, Math.sin(A) * U * (0.4 + (0.7 + r[1]) * e / T1)); q.rotation.set(e * 9 * r[1], e * 7, r[3] * 6); q.scale.setScalar(U * (0.045 + r[3] * 0.06)); q.updateMatrix(); F.rock.setMatrixAt(i, q.matrix); } F.rock.instanceMatrix.needsUpdate = true; }
   }
   // ── 开始 / 每格 / 结束 ──
+  const gouKoV = g => (g && g.ph === 'over' ? (g.fk ? g.fk.v : '-') : ''); // 倒下的是谁；'' = 还没完
   function gouKoStart(g) { // 看到整场结束的那一刻（画面重画 / 每格都会叫，只会开始一次）
-    if (!gou || gou.kof || gou.koD || !g || g.ph !== 'over') return gou && gou.kof; gou.koD = 1; const fk = g.fk; if (!fk || !gou.saw || document.hidden) return null; // 中途才进来 / 重新整理的人直接看成绩
+    if (gou && gou.koD && g && gou.koV !== gouKoV(g)) { gouKoEnd(); gou.koD = 0; gou.endT = 0; } // 两个人同时把对方打倒：先看到的那份没存成功，真的是另外一个人倒下（或整场还没完）。以前照演错的那个，演完成绩卡写的是别人赢
+    if (!gou || gou.kof || gou.koD || !g || g.ph !== 'over') return gou && gou.kof; gou.koD = 1; gou.koV = gouKoV(g); const fk = g.fk; if (!fk || !gou.saw || document.hidden) return null; // 中途才进来 / 重新整理的人直接看成绩
     gou.stop = 0; gou.aim = null; gou.kof = { t0: performance.now(), t: 0, w: 0, hk: !!fk.h, fk, sp: fk.h ? gouKoSpot(fk) : gouKoSpotP(fk), snd: 0, S: null, D: 0, HT: GKO.HT, LT: GKO.LT, END: GKO.END };
     if (!fk.h) { const o = gou.kof, d = Math.hypot(fk.x - fk.kx, fk.y - fk.ky) / GOU_CH; o.D = d > 2.2 ? clamp((d - 0.6) / 9, 0.18, 0.5) : 0; o.HT = GKP.HT + o.D; o.LT = GKP.LT + o.D; o.END = GKP.END + o.D; } // D = 离很远（不是他打的最后一下）：先冲过来
     if (!CHX_AN.gkoK) { CHX_AN.gkoK = { d: 99, m: 'angry', f: p => gouKoPose(p, 'k') }; CHX_AN.gkoV = { d: 99, m: 'hurt', f: p => gouKoPose(p, 'v') }; } return gou.kof;

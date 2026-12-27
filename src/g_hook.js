@@ -591,7 +591,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { if (!gouUndo(G)) gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; /* 刚睡醒才看到换局：时间要问人 */ } if (gou.fresh && G.ph === 'play') gouAsk(G, now); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
     if (gou.rb && !busy) { const o = gou.rb; gou.rb = 0; if (now - o > 1000 && G.ph === 'play' && G.ids.some(id => id !== me.id && !isBot(id))) { gouNoCk(gou.round); gouNewRound(G); } } // 我存「这局完了」存了很久才到（没网）：别人现在才看到新的一局，我也从头倒数，不然会把大家的 3 2 1 拉掉
     gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
-    if (G.ph === 'play') { if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
+    if (G.ph === 'play') { if (gou.koD) gouKoStart(G); if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
     if (gou.stop > 0) { // 打中那一下停 0.06–0.09 秒：只停自己这支手机的画面。自己的位置照送；房主的电脑人照动（跟我对打的那只除外），别人那边才不会跟着顿
       gou.stop -= dt; const el0 = gouEl(G), m0 = gou.me;
       if (G.ph === 'play' && el0 >= 0 && el0 < GOU.R_TIME) { if (gouIn(G, me.id) && !m0.out && !m0.w && now - (m0.sent || 0) > GOU.SEND) gouSend(me.id, m0, gou.aim, now); if (role === 'host') gouBots(G, dt, now, gou.stopB); }
