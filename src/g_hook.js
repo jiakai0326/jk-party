@@ -219,7 +219,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const p = gouOf(id); if (!p) return false; const bi = gouBush(p.x, p.y); if (bi < 0 || p.rev > 0 || p.v) return true;
     const v = gouOf(viewer); return !!v && !v.out && (gouBush(v.x, v.y) === bi || Math.hypot(v.x - p.x, v.y - p.y) < GOU.SEE);
   }
-  function gouStop() { if (!gou) return; cancelAnimationFrame(gou.raf); window.removeEventListener('keydown', gou.kd); window.removeEventListener('keyup', gou.ku); window.removeEventListener('pointermove', gou.pm); window.removeEventListener('pointerup', gou.pu); window.removeEventListener('pointercancel', gou.pu); window.removeEventListener('pagehide', gouKeep); gou3Drop(); gou = null; }
+  function gouStop() { if (!gou) return; cancelAnimationFrame(gou.raf); window.removeEventListener('keydown', gou.kd); window.removeEventListener('keyup', gou.ku); window.removeEventListener('pointermove', gou.pm); window.removeEventListener('pointerup', gou.pu); window.removeEventListener('pointercancel', gou.pu); window.removeEventListener('pagehide', gouKeep); if (gou.mk3) gou.mk3.renderer.dispose(); gou3Drop(); gou = null; }
   function gouBench(g, id) { // 不在场上的人：站在场边（上面那条墙外面）看
     if (!g.duel || gouIn(g, id)) return null; const o = g.ids.filter(k => !gouIn(g, k)), i = o.indexOf(id); if (GM.gap) { const c = Math.max(1, Math.floor(GM.gap * 2 / 78) + 1), r = (i / c) | 0, n = Math.min(c, o.length - r * c); return [GOU.W / 2 + (i % c - (n - 1) / 2) * 78, -58 - r * 74]; } /* 地图写了 gap（上面中间空地的一半宽，例如 🇲🇾 两边是店屋）：站不下就往后多排几排 */ return [GOU.W / 2 + (i - (o.length - 1) / 2) * 84, -58];
   }
@@ -579,7 +579,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if ((all && now - gou.allAt > 500) || el >= gouPT(G)) { gou.pickSent = now; gouGo(G); }
   }
   function gouFrame() {
-    const G = gouG(); if (!G || !gou) return;
+    const G = gouG(); if (!G || !gou) return; if (gou.mk3) gou3Step();
     const now = performance.now(), raw = (now - gou.last) / 1000, dt = Math.min(0.05, raw); gou.last = now; gou.raw = raw; // 慢手机（< 20 帧）才会变慢动作
     if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
     if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; /* 刚睡醒才看到换局：时间要问人 */ } if (gou.fresh && G.ph === 'play') gouAsk(G, now); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
@@ -894,9 +894,14 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
   }
   function gou3Init() { // 起 3D 场地：地板、石头矮墙 + 火把、场外树林、会挡人的大石头、草丛
-    if (!gou || gou.r3 || gou.no3d || !window.THREE) return;
-    const T = THREE; let renderer;
-    try { renderer = new T.WebGLRenderer({ antialias: skAA(), powerPreference: 'high-performance' }); } catch { gou.no3d = 1; return; }
+    if (!gou || gou.r3 || gou.mk3 || gou.no3d || !window.THREE) return; let renderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: skAA(), powerPreference: 'high-performance' }); } catch { gou.no3d = 1; return; } gou.mk3 = { renderer, g: gou3InitG(renderer) }; // 还没做好：gou.r3 是空的，先看 2D
+  }
+  function gou3Step() { // 每一格做十几毫秒，做好才有 gou.r3（以前一次做完，慢的手机停一下）。跟着游戏的画格走，离开就停
+    const q = gou.mk3, t = performance.now(); let d = 0; try { do d = q.g.next().done; while (!d && performance.now() - t < 12); } catch (e) { console.error('gou3Init', e); gou.mk3 = null; gou.r3 = null; gou.no3d = 1; q.renderer.dispose(); return; } if (d) gou.mk3 = null;
+  }
+  function* gou3InitG(renderer) {
+    const T = THREE;
     renderer.setPixelRatio(gouPR(0));
     const scene = new T.Scene(), sky = 0x14202e; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 1500, 3400);
     const cam = new T.PerspectiveCamera(50, 1, 10, 7000);
@@ -905,10 +910,10 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     const grad = new T.DataTexture(new Uint8Array([70, 150, 255]), 3, 1, T.RedFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true; // 卡通三层光
     const W = GOU.W, H = GOU.H, L = c => new T.MeshLambertMaterial({ color: c });
     const outside = new T.Mesh(new T.PlaneGeometry(W + 3000, H + 3000), L(GM.th.out)); outside.rotation.x = -Math.PI / 2; outside.position.set(W / 2, -3, H / 2); outside.material.depthWrite = false; outside.renderOrder = -1; scene.add(outside); // 先画、不写深度：两层地只差 3，竖屏停住不动时外面这层会抢到草地前面（一条条横纹 / 整块变深色）
-    const tex = new T.CanvasTexture(gouFloorCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    yield; const tex = new T.CanvasTexture(gouFloorCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
     const floor = new T.Mesh(new T.PlaneGeometry(W, H), GM.my ? myFlat(tex) : new T.MeshLambertMaterial({ map: tex })); if (GM.my) { floor.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); outside.visible = false; } floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
-    const my = GM.my ? gouMy3(scene) : null, RK = my ? [] : GM.rocks, BU = my ? [] : GM.bush; // 🇲🇾 自己有一整套布景：下面的墙、火把、树、石头、草丛都不做
-    // 石头矮墙 + 柱子 + 四个角的火把
+    yield; const my = GM.my ? yield* gouMy3(scene) : null, RK = my ? [] : GM.rocks, BU = my ? [] : GM.bush; // 🇲🇾 自己有一整套布景：下面的墙、火把、树、石头、草丛都不做
+    yield; // 石头矮墙 + 柱子 + 四个角的火把
     const stone = new T.MeshLambertMaterial({ color: 0x8e8a80 }), cap = L(0xb3ada0), wallH = 30, th = 26;
     const at = (x, y, z) => { const o = new T.Object3D(); o.position.set(x, y, z); return o; }, stat = (L, mat) => { if (!L.length) return; const m = new T.Mesh(gouMerge(L), mat); scene.add(m); L.forEach(q => q[0].dispose()); }, wl = [], box = (w, h, d, x, y, z) => wl.push([new T.BoxGeometry(w, h, d), at(x, y, z)]);
     box(W + th * 2, wallH, th, W / 2, wallH / 2, -th / 2); box(W + th * 2, wallH, th, W / 2, wallH / 2, H + th / 2); box(th, wallH, H, -th / 2, wallH / 2, H / 2); box(th, wallH, H, W + th / 2, wallH / 2, H / 2); stat(my ? [] : wl, stone);
@@ -918,13 +923,13 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     for (let z = 275; z < H && !my; z += 275) { pillar(-th / 2, z); pillar(W + th / 2, z); }
     const inst = (geo, mat, list, f) => { const im = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach((q, i) => { f(o, q); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.visible = list.length > 0; scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
     inst(new T.BoxGeometry(44, 64, 44), stone, pls, (o, [x, z]) => o.position.set(x, 32, z)); inst(new T.BoxGeometry(52, 8, 52), cap, pls, (o, [x, z]) => o.position.set(x, 68, z));
-    // 场外的树
+    yield; // 场外的树
     const trunk = L(0x6b4a2b), leafA = new T.MeshToonMaterial({ color: 0x2f8f46, gradientMap: grad }), leafB = new T.MeshToonMaterial({ color: 0x3fae55, gradientMap: grad });
     const coneA = new T.ConeGeometry(48, 90, 8, 1, true), coneB = new T.ConeGeometry(36, 70, 8, 1, true), trunkG = new T.CylinderGeometry(8, 11, 50, 6, 1, true); // 底面从上面看不到，不做
     let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const trees = []; for (let i = my ? 70 : 0; i < 70; i++) { let x, z; do { x = -700 + rnd() * (W + 1400); z = -600 + rnd() * (H + 1200); } while (x > -110 && x < W + 110 && z > -110 && z < H + 110); trees.push([x, z, 0.8 + rnd() * 0.7]); }
     const treeI = [[trunkG, trunk, 25], [coneA, leafA, 85], [coneB, leafB, 135]].map(([geo, mat, y]) => inst(geo, mat, trees, (o, [x, z, k]) => { o.position.set(x, y * k, z); o.scale.setScalar(k); })); treeI.forEach(q => { q.frustumCulled = false; }); // 看不看得到由 gou3Cull 自己算；three.js 只记第一格的范围，不关掉会整片树一起不见
-    // 大石头：有棱有角 + 顶上一点青苔；大颗的长出发光水晶
+    yield; // 大石头：有棱有角 + 顶上一点青苔；大颗的长出发光水晶
     const moss = new T.MeshToonMaterial({ color: 0x5b9e45, gradientMap: grad }), crystal = new T.MeshToonMaterial({ color: 0x7ee8fa, emissive: 0x1d6f84, gradientMap: grad }), rockM = new T.MeshToonMaterial({ color: GM.th.rock, gradientMap: grad });
     const rk = [], ms = [], cy = [];
     for (const [rx, ry, rr] of RK) {
@@ -936,14 +941,14 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       if (rr > 60) for (let i = 0; i < 5; i++) { const a = i * 1.3, c = at(rx + Math.cos(a) * 14, rr * 1.1 + 10, ry + Math.sin(a) * 14); c.rotation.set(Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4); cy.push([new T.ConeGeometry(7, 34 + i * 6, 5), c]); }
     }
     stat(rk, rockM); stat(ms, moss); stat(cy, crystal);
-    // 草丛：一团一团的叶子；自己躲进去那团会变透明
+    yield; // 草丛：一团一团的叶子；自己躲进去那团会变透明
     const bushG = new T.IcosahedronGeometry(1, 1), BC = [0x37a048, 0x2f8f3f], bM = new T.MeshToonMaterial({ gradientMap: grad }), bF = new T.MeshToonMaterial({ gradientMap: grad, transparent: true, opacity: 0.4, depthWrite: false }), bN = BU.length * 7, bm = [];
     BU.forEach(([bx, by, br], i) => { for (let k = 0; k < 7; k++) { const a = k * 0.9 + i, d = k ? br * 0.5 : 0, r0 = br * (k ? 0.5 : 0.62), m = at(bx + Math.cos(a) * d, r0 * 0.55, by + Math.sin(a) * d); m.scale.set(r0, r0 * 0.75, r0); m.updateMatrix(); bm.push(m.matrix); } });
     const bAll = new T.InstancedMesh(bushG, bM, Math.max(1, bN)), bOne = new T.InstancedMesh(bushG, bF, 7); bAll.count = bN; bm.forEach((m, k) => { bAll.setMatrixAt(k, m); bAll.setColorAt(k, new T.Color(BC[((k / 7) | 0) % 2])); }); bOne.visible = false; bAll.visible = bN > 0; bAll.frustumCulled = bOne.frustumCulled = false; scene.add(bAll); scene.add(bOne);
     const bushes = my ? my.bushes : { hid: -1, show(v, mb) { bAll.userData.on = v; bOne.visible = v && mb >= 0; if (mb === this.hid) return; this.hid = mb; if (mb >= 0) { for (let k = 0; k < 7; k++) bOne.setMatrixAt(k, bm[mb * 7 + k]); bOne.instanceMatrix.needsUpdate = true; bF.color.set(BC[mb % 2]); } } }; // 自己躲的那团变透明，其他的一次画完
     const culls = my ? [] : [gou3CullOf(treeI, 1, trees.map(([x, z, k]) => [x, 85 * k, z, 100 * k])), gou3CullOf([bAll], 7, GM.bush.map(([x, z, q]) => [x, q * 0.35, z, q * 1.15]))]; // 看不到的树和草丛不画
     scene.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false; }); // 到这里为止的都不会动：不用每格重算位置
-    // 瞄准线（自己的黄色 / 闪现蓝色 + 别人的淡色）
+    yield; // 瞄准线（自己的黄色 / 闪现蓝色 + 别人的淡色）
     const dash = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 40); return c; })();
     const stripGeo = new T.PlaneGeometry(14, 1); stripGeo.rotateX(-Math.PI / 2); stripGeo.translate(0, 0, 0.5);
     const mkStrip = col => { const t = new T.CanvasTexture(dash); t.wrapT = T.RepeatWrapping; t.repeat.set(1, GOU.H_RANGE / 36); const mm = new T.Mesh(stripGeo, new T.MeshBasicMaterial({ color: col, map: t, transparent: true, opacity: 0.9, depthWrite: false })); mm.scale.z = GOU.H_RANGE; mm.visible = false; mm.renderOrder = 2; scene.add(mm); return mm; };
