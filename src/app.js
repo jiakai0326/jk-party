@@ -84,7 +84,7 @@
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
   const pcolor = id => COLORS[pidx(id) % COLORS.length];
   const isBot = id => (id || '').startsWith('bot');
-  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000); // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
+  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000 && rows.some(r => r.pid === id)); /* 自己按离开的人没有报名那一行：不用等他 */ // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
   const HALL = 'HALL'; // 大家默认都进这个大厅
   // 房间自己出的题目（房主在大厅打字加的）
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
@@ -134,10 +134,15 @@
     ['spy', '🕵️ 谁是卧底 胜场', r => r.v + ' 胜'], ['avalon', '🛡️ 阿瓦隆 胜场', r => r.v + ' 胜'],
     ['ndg', '🍄 牛冬菇 总赢', r => sign(+r.v)], ['banluck', '🃏 Ban Luck 总赢', r => sign(+r.v)],
   ];
+  // 在房间里打开的整页（排行、数据表）：pgK 记打开时是第几局。大家按开始、或者下一局开了，就带他回去（render 里），不然大家一直等他，他不知道
+  const pgKey = () => (S ? (S.phase === 'play' ? S.gid || 0 : 'l') + ':' + (S.rdy ? S.rdy.at : '') : '');
+  const pgIn = k => { ui.page = k; ui.pgK = pgKey(); };
+  const pgCall = () => !!S && /^(board|stats)$/.test(ui.page) && (S.phase === 'play' || !!S.rdy) && ui.pgK !== pgKey();
+  const pgWait = (t, s) => { app.innerHTML = `<div class="top"><button class="ib" id="bk">←</button><b class="ttl">${t}</b><span></span></div><div class="center"><div class="spin"></div><p>${s}</p></div>`; $('#bk').onclick = () => { ui.page = null; code ? render(true) : home(); }; };
   async function boardPage() {
-    ui.page = 'board'; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
-    app.innerHTML = `<div class="center"><div class="spin"></div><p>载入排行榜…</p></div>`;
-    const [b, m] = await Promise.all([sb.rpc('jk_board'), acct ? sb.rpc('jk_mine', { p_token: acct.token }) : Promise.resolve({ data: null })]);
+    pgIn('board'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; window.scrollTo(0, 0); invalidate(); ov.innerHTML = '';
+    pgWait('各个游戏的最高纪录', '载入排行榜…');
+    const [b, m] = await Promise.all([netRace(sb.rpc('jk_board')), acct ? netRace(sb.rpc('jk_mine', { p_token: acct.token })) : Promise.resolve({ data: null })]); if (ui !== u0 || ui.page !== 'board') return; // 等的时候已经走开，或者大家开始玩了
     const B = b.data || {}, M = m.data;
     const tab = ui.btab || BOARD[0][0];
     const cur = BOARD.find(x => x[0] === tab) || BOARD[0];
@@ -191,9 +196,9 @@
   // 📊 每个人的数据表
   async function statsPage() {
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
-    ui.page = 'stats'; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
-    app.innerHTML = `<div class="center"><div class="spin"></div><p>载入数据表…</p></div>`;
-    const { data, error } = await sb.rpc('party_stat_board', { p_game: null });
+    pgIn('stats'); const u0 = ui; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    pgWait('朋友排行', '载入数据表…');
+    const { data, error } = await netRace(sb.rpc('party_stat_board', { p_game: null })); if (ui !== u0 || ui.page !== 'stats') return;
     const rows = data || [], P = {};
     rows.forEach(r => { const p = P[r.pid] || (P[r.pid] = { pid: r.pid, name: r.name, g: [], at: '' }); p.g.push(r); if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
     const gf = ui.sgame || '', sum = (g, k) => g.reduce((t, r) => t + r[k], 0);
@@ -242,7 +247,7 @@
   }
   async function createRoom(o = {}) { // o：{game 先选好的游戏, pub 大厅看得到、可以直接进（ONLINE 看 st.pub）, then 进去之后做什么}
     if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => createRoom(o), { mk: { game: o.game || '', pub: o.pub } })) return; // 👤 要先登入（auth.js；开关没开 = 不挡）
-    const my = ++joinN; loading('正在开房间…');
+    if (code) goOut(''); const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
       const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.pub ? { pub: 1 } : {}) };
@@ -260,7 +265,7 @@
 
   async function joinRoom(c, keep) {
     if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => joinRoom(c), { room: c })) return;
-    const my = keep || ++joinN; loading('进入房间 ' + c + '…');
+    if (code) goOut(c); offS.delete(c); const my = keep || ++joinN; loading('进入房间 ' + c + '…');
     const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
     if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
     if (c === HALL && (!data || !stOK(data.state) || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
@@ -270,7 +275,7 @@
       return joinRoom(HALL, my);
     }
     const lk = auRoom() === c, was = lk || store.get('pg.lastRoom', null) === c, gone = () => { store.del('pg.lastRoom'); if (lk) history.replaceState(null, '', location.pathname); }; // 从链接来、房间没有了：拿掉网址的房间码，不然一直停在「朋友叫你进房间」
-    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '，房间码对吗？'); }
+    if (!data) { gone(); return home(was ? '这个房间已经关了。叫朋友再发一个，或者自己开一间' : '找不到房间 ' + c + '。可能已经关了，房间码对吗？'); }
     if (isO(data.state) && data.state.v !== VER) { gone(); return home('这个房间是旧版开的，请开一个新房间'); }
     if (!stOK(data.state)) { gone(); return home('这个房间坏了，请开一个新房间'); }
     const known = data.state.players.some(p => p.id === me.id);
@@ -301,7 +306,7 @@
   let rowN = 0, rowMin = 0; // 第几次问名单。请人出去以后，之前问的那几次才回来 = 旧的，不可以用（会把他加回来）
   async function loadRows() {
     const c = code, n = ++rowN;
-    const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
+    const { data } = await netRace(sb.from('ndg_players').select('pid,name').eq('code', c)); /* 没有回音：6 秒就算了，不然进房间时一直停在这里，线都没连 */
     if (data && c === code && n > rowMin) { rowMin = n; rows = netClean(data); }
   }
   // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
@@ -319,27 +324,28 @@
   }
   async function refresh() {
     if (!code) return;
-    const c = code;
+    const c = code, v0 = ver;
     const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
     if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
-    if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
-    if (data.ver !== ver && !busy) applyState(data.state, data.ver);
+    if (!data) return roomEnd('房间已经关了');
+    if (!busy && (data.ver > ver || (data.ver !== ver && ver === v0))) applyState(data.state, data.ver); // 问的时候别人刚好存了新的、已经先到：这份是旧的，不要（以前会盖回去，画面退回上一步，最久四秒）
     await loadRows();
     if (code !== c) return;
     if (!(await checkRow()) || code !== c) return;
     if (role === 'host') syncPlayers(); else render();
   }
 
+  const roomEnd = t => { store.del('pg.lastRoom'); history.replaceState(null, '', location.pathname); home(t); }; // 房间没有了：网址的房间码也拿掉，不然首页写「房主关了房间」，下面又叫他进同一间
   function subscribe() {
     let subN = 0; const c0 = code, here = () => code === c0; // 已经离开这间房：晚到的消息不可以再画（以前会把首页盖成一直转圈）
     chan = sb.channel('room-' + code, { config: { presence: { key: me.id }, broadcast: { self: false } } });
     { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
-        if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
+        if (here() && p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'ndg_rooms' }, p => {
-        if (p.old && p.old.code === code) { store.del('pg.lastRoom'); home('房主关了房间'); }
+        if (here() && p.old && p.old.code === code) roomEnd('房主关了房间');
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ndg_players', filter: 'code=eq.' + code }, async () => {
         await loadRows();
@@ -715,6 +721,13 @@
 
   const awardTeam = (st, ids, pts = 2) => { if (!(pts > 0)) return stampRes(st, {}); /* 合作拿 0 分 = 有玩，不是大家赢 */ matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 
+  // 删名单 / 删房间：网络抖一下就再送，回「有没有问题」
+  async function netDel(make) { let r; for (const w of [0, 500, 1500]) { if (w) await new Promise(z => setTimeout(z, w)); r = await netRace(make()); if (!netErr(r.error)) break; } return r.error; }
+  // 我走了：报名那一行慢慢拿掉（没网就等一下再送），画面不用等。不拿掉的话，大家一直看到他「不在线」、还占一个位
+  const offS = new Set();
+  async function rowOff(c) { const id = me.id; offS.add(c); for (const w of [0, 3000, 8000, 20000, 60000]) { if (w) await new Promise(z => setTimeout(z, w)); if (!offS.has(c)) return; /* 又进来了 */ if (!(await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)))) break; } offS.delete(c); }
+  function goOut(to) { const c = code, stay = role === 'host' && c !== HALL; leaveRoom(); if (c !== to && !stay) rowOff(c); } // 从这间直接去另一间：先好好离开，不然两间都有他（线也开着两条）。房主走开，房间照旧留着
+
   // ───────── 大厅操作（房主） ─────────
   const lobby = {
     chips(v) {
@@ -730,7 +743,7 @@
     },
     async kick(id) {
       if (id === S.hostId) return;
-      if (!isBot(id)) { const c = code; await sb.from('ndg_players').delete().eq('code', c).eq('pid', id); if (code !== c) return; rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
+      if (!isBot(id)) { const c = code, bad = await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，还没请 ' + pname(id) + ' 出去，再按一次'); /* 名单没拿掉就只改房间：四秒后他又被加回来 */ rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
@@ -749,7 +762,7 @@
     rdyCancel() { save(st => { st.rdy = null; }); },
     pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
-    optToggle(game, k, id) { save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (m[id]) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
+    optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
       const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
       const g = keys[Math.floor(Math.random() * keys.length)];
@@ -758,8 +771,9 @@
     start() {
       const G = GAMES[S.game];
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
-      save(st => {
-        const G2 = GAMES[st.game];
+      const g0 = S.gid || 0;
+      return save(st => {
+        const G2 = GAMES[st.game]; if ((st.gid || 0) !== g0) return false; // 连按两下、自动开始和「直接开始」撞在一起：只开一局
         const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
@@ -790,17 +804,16 @@
     async close() {
       if (!confirm('关掉这个房间？大家会被请出去。')) return;
       const c = code;
-      await sb.from('ndg_players').delete().eq('code', c);
-      await sb.from('ndg_rooms').delete().eq('code', c);
-      history.replaceState(null, '', location.pathname);
+      for (const t of ['ndg_players', 'ndg_rooms']) { const bad = await netDel(() => sb.from(t).delete().eq('code', c)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，房间还没关掉，再按一次'); }
+      store.del('pg.lastRoom'); history.replaceState(null, '', location.pathname);
       home();
     },
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
-    takeover() { save(st => { // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
+    takeover() { const h0 = S && S.hostId; save(st => { if (st.hostId !== h0) return false; /* 两个人同一秒按：先到的那个当，后面的不可以抢走 */ // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
       if (!st.players.some(p => p.id === me.id)) { if (st.players.length >= MAX) { const i = st.players.findIndex(p => !isOn(p.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(p.id))); if (i < 0) return false; st.players.splice(i, 1); } st.players.push({ id: me.id, name: me.name, chips: st.startChips, ch: me.ch }); }
       st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
-    requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
+    async requestHost() { let who = ''; const ok = await save(st => { who = ''; if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) { who = st.hostReq.id; return false; } st.hostReq = { id: me.id, at: Date.now() }; }); if (ok) fx.toast('已经问房主了，10 秒没回就是你当房主'); else if (who) fx.toast(pname(who) + ' 已经在问房主了，等一下再按'); },
     answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
     async superHost() { // 超级密码：马上拿房主（密码只在 Supabase 里面对，网页里没有）
       if (!(await adminPw())) return;
@@ -814,18 +827,23 @@
       const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
       if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
     },
-    giveHost(id) { save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; }); fx.toast(pname(id) + ' 现在是房主'); },
+    async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
-      if (code) await sb.from('ndg_players').delete().eq('code', code).eq('pid', me.id);
+      if (code) rowOff(code); // 不等服务器：网络慢的时候以前按了没反应
       leaveRoom(false); history.replaceState(null, '', location.pathname); home();
     },
-    exit() { leaveRoom(false); history.replaceState(null, '', location.pathname); home(); }, // 房主先走开，房间还在
+    exit() { leaveRoom(true); /* 记住这间：首页才有「回到刚才的房间」，不然没有房间码就回不去 */ history.replaceState(null, '', location.pathname); home(); }, // 房主先走开，房间还在
   };
 
   const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
-  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && (p.ch !== me.ch || (p.cw == null ? null : p.cw) !== me.cv)) lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
+  let chOk = ''; // 房间里已经写好的「我的角色」。写好了又变 = 我另一台手机换的，跟着它；不可以再写回去，不然两台一直抢，每秒存一次，大家看到他一直换人
+  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (!p) return; const w = p.cw == null ? null : p.cw, k = [code, me.id, me.ch, me.cv].join('|'); if (p.ch === me.ch && w === me.cv) { chOk = k; return; }
+    if (chOk === k && chxKey[p.ch]) { me.ch = p.ch; me.cv = w; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); render(); } else lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
   // 有人问了多久：r.at 是他手机的时间，别人的手机快一分钟就会以为早就过了（房主看不到，直接被换掉）。所以别人从自己看到的那一刻开始算；刚进房间就在的那个才看 r.at
   let hrQ = { c: '', k: '', t: 0 };
+  // 房主说不给：n.at 是房主手机的时间，两台手机的时间差几秒就看不到「不给」，等的那张卡自己不见、一句话都没有。一样从自己看到的那一刻开始算
+  let hnQ = { c: '', k: '', t: 0 };
+  function hnAge(n) { const k = n ? n.id + n.at : ''; if (hnQ.c !== code || hnQ.k !== k) hnQ = { c: code, k, t: n && hnQ.c !== code ? n.at : Date.now() }; return n ? Math.abs(Date.now() - hnQ.t) : 0; }
   function hrAge(r) { const k = r ? r.id + r.at : ''; if (hrQ.c !== code || hrQ.k !== k) hrQ = { c: code, k, t: r && (r.id === me.id || hrQ.c !== code) ? r.at : Date.now() }; return r ? Date.now() - hrQ.t : 0; }
   setInterval(() => { // 抢房主倒数
     if (!S) return; const r = S.hostReq, age = hrAge(r); if (!r) return;
@@ -9145,8 +9163,9 @@
   const howHTML = how => { const s = (String(how || '').match(/[^。！？]*[。！？]?/g) || []).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
+  const rdyLess = V => Math.max(0, GAMES[V.game].min - V.players.filter(p => isOn(p.id)).length); // 还差几个在线的人
   function hostReqHTML() { // 抢房主的提示
-    const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
+    const n = S && S.hostNo, no = hnAge(n); if (n && n.id === me.id && no < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq, age = r ? hrAge(r) : 0; if (!r || age > 15000) return '';
     const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - age) / 1000))}</b>`;
     if (role === 'host') return `<div class="hreq host"><div>👑 <b>${esc(pname(r.id))}</b> 想当房主</div><small>${left} 秒内不回就自动给他</small><div class="hrb"><button class="btn gold" id="hrYes">给他</button><button class="btn" id="hrNo">不给</button></div></div>`;
@@ -9203,6 +9222,7 @@
   const rmStill = h => { const e = rmEl, D = x => Object.keys(x.dataset); return [...htmlT(h).querySelectorAll(e.tagName)].some(x => x.id === e.id && !x.disabled === !e.disabled && (x.id || D(x).length ? D(x).every(k => x.dataset[k] === e.dataset[k]) : x.className === e.className && x.textContent === e.textContent)); };
   function render(force) {
     if (S) olSync(); // 🟢 谁在线：换房间 / 开始 / 结束都会到这里（online.js）
+    if (pgCall()) { ui.page = null; invalidate(); fx.toast(S.phase === 'play' ? '开始玩了' : '房主要开始了，按准备好'); }
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
@@ -9245,7 +9265,8 @@
     const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
     try { statRec(V); } catch (e) { console.error(e); }
-    if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
+    if (!inGame && V.rdy && isHost && rdyAll(V) && !rdyLess(V) && rdyFired !== V.rdy.at) { // 全部人准备好：房主自动开始。人不够就等人回来；没存到（断网、刚好有人走）两秒后再来，不可以停在「马上开始」
+      const at = (rdyFired = V.rdy.at), still = () => S && S.rdy && S.rdy.at === at && S.phase === 'lobby'; setTimeout(async () => { if (still() && !(await lobby.start())) setTimeout(() => { if (still()) { rdyFired = 0; render(); } }, 2000); }, 450); }
     const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
     if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小

@@ -98,7 +98,7 @@
 
   // ── 数据表里的「勾勾乐评分」──
   async function gouRatePage() {
-    ui.page = 'stats'; app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
+    pgIn('stats'); app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     const back = () => { ui.page = null; code ? render(true) : home(); };
     const show = body => { app.innerHTML = `
       <div class="top"><button class="ib" id="bk">←</button><b class="ttl">📊 每个人的数据表</b><span></span></div>
