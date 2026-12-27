@@ -399,10 +399,10 @@
     const G = zpG(); if (!G) return; zp.dead = true; zp.rel = 0; zpSnd('die'); fx.vib(400);
     const elim = !!G.elim, mid = me.id, seed = G.seed, myS = { sh: zp.sh, hi: zp.hi, hs: zp.hs };
     zp.deadBy = by; zp.deadHs = hs; zp.respawnAt = elim ? 0 : performance.now() + ZP.RESPAWN * 1000; if (elim) zp.out = true;
-    save(st => {
+    saveOne(st => {
       const g = st.g; if (!g || g.seed !== seed || g.ph !== 'play') return false;
       g.kills = { ...(g.kills || {}), [by]: ((g.kills || {})[by] || 0) + 1 }; g.deaths = { ...(g.deaths || {}), [mid]: ((g.deaths || {})[mid] || 0) + 1 };
-      g.dead = { ...(g.dead || {}), [mid]: elim ? -1 : Date.now() + ZP.RESPAWN * 1000 }; if (elim) { g.outN = (g.outN || 0) + 1; g.out = { ...(g.out || {}), [mid]: g.outN }; }
+      if (elim || (zp && zp.seed === seed && zp.dead)) g.dead = { ...(g.dead || {}), [mid]: elim ? -1 : Date.now() + ZP.RESPAWN * 1000 }; /* 断网太久才补存到：人已经复活了，只记这一杀 */ if (elim) { g.outN = (g.outN || 0) + 1; g.out = { ...(g.out || {}), [mid]: g.outN }; }
       g.st = { ...(g.st || {}), [mid]: myS }; g.fk = (g.fk || 0) + 1; g.feed = [...(g.feed || []).slice(-4), { k: g.fk, by, to: mid, hs: hs ? 1 : 0 }];
       zpCheckEnd(st, by);
     });
@@ -410,7 +410,7 @@
   function zpRespawn() {
     const G = zpG(); if (!zp || !G) return; zp.dead = false; zp.hp = ZP.HP; zp.ammo = ZP.MAG; zp.rel = 0; zp.safe = performance.now() + ZP.SAFE * 1000; sfx.ok();
     bcast({ t: 'zpp', id: me.id, h: zp.hp }); const mid = me.id, seed = G.seed;
-    save(st => { const g = st.g; if (!g || g.seed !== seed || !(g.dead || {})[mid]) return false; const d = { ...g.dead }; delete d[mid]; g.dead = d; });
+    saveSure(st => { const g = st.g; if (!g || g.seed !== seed || !(g.dead || {})[mid] || !zp || zp.dead) return false; const d = { ...g.dead }; delete d[mid]; g.dead = d; });
   }
   // ── 结束 ──
   function zpCheckEnd(st, by) {
@@ -436,18 +436,21 @@
       if (w >= 0) awardTeam(st, g.ids.filter(id => g.team[id] === w)); else awardTeam(st, g.ids.slice(), 1);
     } else award(st, g.rank);
   }
+  const zpTimeUp = G => saveSure(st => { if (!st.g || st.g.seed !== G.seed || st.g.ph !== 'play') return false; zpFinish(st); });
   // ── 每一格 ──
   function zpFrame() {
     if (!zp) return; const G = zpG(); if (!G) return;
     const now = performance.now(), inG = zpIn(G), r = zp.root;
+    if (G.ph === 'play' && !zp.goAt) { zp.goAt = fx.cd('zap:' + G.seed, ZP.CD3 * 1000); zp.c3Last = 0; }
+    if (G.ph === 'play' && !inG && role === 'host' && zpEl() >= zpEnd(G).dur && !zp.endSent) { zp.endSent = 1; zpTimeUp(G); } // 旁边看的人当了房主也要会结束
     if (G.ph === 'play' && inG) {
-      if (!zp.goAt) { zp.goAt = now + ZP.CD3 * 1000; zp.c3Last = 0; }
+      rel.put('zap:' + zp.key, () => ({ hp: zp.hp, sh: zp.sh, hi: zp.hi, hs: zp.hs, score: zp.score }));
       const el = zpEl(), E = zpEnd(G);
       r.classList.toggle('c3', el < 0); if (el < 0) { const n = Math.ceil(-el); if (n !== zp.c3Last) { zp.c3Last = n; const c = zpQ('.zp-c3'); if (c) c.textContent = n; sfx.tick(); } } else if (zp.c3Last) { zp.c3Last = 0; zpMsg('开打！', '#ffd43b', 900); sfx.go(); }
       if (zp.rel && now >= zp.rel) { zp.rel = 0; zp.ammo = ZP.MAG; }
       if (zp.dead && !zp.out && zp.respawnAt && now >= zp.respawnAt) zpRespawn();
       // 时间到（房主判）
-      if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
+      if ((role === 'host' || el >= E.dur + 8) && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => zpTimeUp(G), 1500); } else zpTimeUp(G); }
       if (G.mode === 'solo' && el >= E.dur && !zp.soloSent) zpSoloSave();
       // 准星：低频认人（一秒 3 次），准星下面有人就变红 / 黄，认得出是谁就写名字
       if (!zp.dead && el > -1 && !document.hidden && (zp.vis || zp.fake) && now - zp.liveT > ZP.LIVE_MS && !zp.liveBusy && !(zp.vis && zp.vis.busy)) { zp.liveT = now; zpLive(G); }
@@ -515,6 +518,7 @@
       hp: ZP.HP, ammo: ZP.MAG, rel: 0, cd: 0, dead: false, out: false, respawnAt: 0, safe: 0, sh: 0, hi: 0, hs: 0, score: 0, streak: 0, shotN: 0,
       seen: {}, lastFrom: {}, hpOf: {}, stats: {}, goAt: 0, liveT: 0, liveBusy: 0, aim: null, aimNm: '', tapAny: store.get('pg.zpTap', false) === true };
     const st0 = g.ph === 'play' && (g.dead || {})[me.id]; if (st0) { zp.dead = true; if (st0 === -1) zp.out = true; else zp.respawnAt = performance.now() + Math.max(0, st0 - Date.now()); }
+    if (g.ph === 'play' && !zp.dead) Object.assign(zp, rel.get('zap:' + key)); // 重开网页：血和命中接着
     const fire = root.querySelector('#zpFire'); fire.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zpFire(); };
     root.querySelector('#zpRl').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zpReload(); };
     root.querySelector('#zpTap').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zp.tapAny = !zp.tapAny; store.set('pg.zpTap', zp.tapAny); sfx.tap(); };

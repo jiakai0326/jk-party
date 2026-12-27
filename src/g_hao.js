@@ -8,7 +8,7 @@
   const HM = { PHOTO: 6000, PHOTOS: 3, HALF: 900, BODY: 20, SPD: 230, EYE: 64, CD: 3000, RESP: 3000, READ: 640, SEE: 900, SMOKE: 7000, SMOKE_R: 120, BLOCK_H: 75, ITEMS: 6, ITEM_EVERY: 6000, PICK_R: 48, ZOOM_T: 25000, MASK_T: 10000, SHOE_T: 10000 };
   const HM_IT = { zoom: { e: '🔭', n: '望远镜', d: '25 秒，按 🔭 偷看远处' }, smoke: { e: '💨', n: '烟雾弹', d: '多一颗，按 💨 丢' }, film: { e: '📷', n: '胶卷', d: '多 2 张照片' }, mask: { e: '🎭', n: '面具', d: '10 秒内别人看不到你的号码' }, shoe: { e: '👟', n: '跑鞋', d: '10 秒跑快一点' } };
   const HM_ITW = ['zoom', 'zoom', 'smoke', 'film', 'mask', 'shoe']; // 望远镜出现多一点
-  const hmMasked = (G, id) => ((G.mask || {})[id] || 0) > Date.now();
+  const hmMasked = (G, id) => myAt((G.mask || {})[id] || 0, HM.MASK_T) > Date.now();
   function hmItemSpot(map, rnd) { // 道具放在空地（不在墙里、离墙远一点）
     const gap = (w, x, y) => Math.hypot(Math.max(0, Math.abs(x - w.x) - w.hw), Math.max(0, Math.abs(y - w.y) - w.hh));
     for (let i = 0; i < 80; i++) { const x = (rnd() * 2 - 1) * (HM.HALF - 90), y = (rnd() * 2 - 1) * (HM.HALF - 90); if (map.walls.every(w => gap(w, x, y) > 45)) return { x: Math.round(x), y: Math.round(y) }; }
@@ -89,7 +89,7 @@
   function hmFrame() {
     const G = S && S.phase === 'play' && S.game === 'hao' && S.g; if (!G || !hm) return;
     const now = performance.now(), dt = Math.min(0.05, (now - hm.last) / 1000); hm.last = now;
-    const el = fx.t('hao:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play';
+    const el = fx.tk('hao:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play';
     for (const id of G.ids) { // 复活了：跳到复活点
       const L = (G.life || {})[id] || 0; if (hm.life[id] === L) continue; hm.life[id] = L;
       if (id === me.id || (role === 'host' && isBot(id))) { hmSpawn(G, id); if (id === me.id) { hm.smokeLeft = 1; hm.photoLeft = HM.PHOTOS; hm.typed = ''; hm.cd = 0; hm.zoomTo = 0; hm.shoeTo = 0; hm.zoom = false; render(true); } else delete hm.bots[id]; }
@@ -120,10 +120,10 @@
     if (run && (G.items || []).length < HM.ITEMS && now - (hm.itemT || 0) > HM.ITEM_EVERY) { hm.itemT = now; save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.items = g.items || []; if (g.items.length >= HM.ITEMS) return false; hmNewItem(g, hm.map, Math.random); }); }
     if (run) for (const id of G.ids) if (isBot(id) && hmAlive(G, id) && hm.pos[id]) { const q = hm.pos[id]; for (const it of G.items || []) if (Math.hypot(it.x - q.x, it.y - q.y) < HM.PICK_R && !(now - (hm.asked[it.i] || -1e9) < 1500)) { hm.asked[it.i] = now; hmPick(id, it.i); } }
     for (const id of Object.keys(G.dead || {})) { // 死了 3 秒就复活
-      if (Date.now() - G.dead[id] < HM.RESP || hm.resp[id]) continue; hm.resp[id] = 1; setTimeout(() => { if (hm) delete hm.resp[id]; }, 1500);
-      save(st => { const g = st.g; if (!g || g.seed !== G.seed || !g.dead || !g.dead[id] || Date.now() - g.dead[id] < HM.RESP - 50) return false; delete g.dead[id]; g.life = g.life || {}; g.life[id] = (g.life[id] || 0) + 1; });
+      if (Date.now() - myAt(G.dead[id]) < HM.RESP || hm.resp[id]) continue; hm.resp[id] = 1; setTimeout(() => { if (hm) delete hm.resp[id]; }, 1500);
+      save(st => { const g = st.g; if (!g || g.seed !== G.seed || !g.dead || !g.dead[id] || Date.now() - myAt(g.dead[id]) < HM.RESP - 50) return false; delete g.dead[id]; g.life = g.life || {}; g.life[id] = (g.life[id] || 0) + 1; });
     }
-    if (run && el > G.dur && !hm.ending) { hm.ending = 1; save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.why = 'time'; g.rank = hmRank(g); award(st, g.rank); }); }
+    if (run && el > G.dur && !hm.ending) { hm.ending = 1; saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.why = 'time'; g.rank = hmRank(g); award(st, g.rank); }); }
   }
   function hmBots(G, dt, now) { // 电脑：到处走、走向别人；看到正面的号码过 2.6–6 秒才按，两成会按错
     for (const id of G.ids) {
@@ -184,7 +184,7 @@
   }
   function hmFire(n) {
     const G = S && S.g; if (!hm || !G || S.game !== 'hao' || G.ph !== 'play' || !hmAlive(G, me.id)) return;
-    if (fx.t('hao:' + G.seed) / 1000 - 3.2 < 0) return;
+    if (fx.tk('hao:' + G.seed) / 1000 - 3.2 < 0) return;
     const now = Date.now(); if (now < hm.cd) { fx.toast('⏳ 等一下才可以再按'); return; }
     const t = G.ids.find(id => id !== me.id && hmAlive(G, id) && G.num[id] === n);
     if (!t) { hm.cd = now + HM.CD; hm.flash = { at: performance.now(), ok: 0 }; sfx.err(); fx.vib(80); fx.toast(`❌ 没有人是 ${n}（等 3 秒）`); return; }
@@ -229,7 +229,7 @@
     const left = Math.max(0, Math.ceil(G.dur - Math.max(0, el)));
     ctx.textAlign = 'left'; ctx.font = '800 15px sans-serif'; ctx.fillText(`⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 10 + nzAt(0), 10);
     if (inG) ctx.fillText(`🔪 ${G.kills[me.id] || 0}  💀 ${G.deaths[me.id] || 0}`, 10 + nzAt(0), 30);
-    if (alive) { const fx1 = [], sec = t => Math.ceil(t / 1000); if (hm.zoomTo > now) fx1.push('🔭' + sec(hm.zoomTo - now)); if (hmMasked(G, me.id)) fx1.push('🎭' + sec(G.mask[me.id] - Date.now())); if (hm.shoeTo > now) fx1.push('👟' + sec(hm.shoeTo - now)); if (fx1.length) { ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(fx1.join('  '), 10 + nzAt(0), 50); ctx.fillStyle = '#fff'; } }
+    if (alive) { const fx1 = [], sec = t => Math.ceil(t / 1000); if (hm.zoomTo > now) fx1.push('🔭' + sec(hm.zoomTo - now)); if (hmMasked(G, me.id)) fx1.push('🎭' + sec(myAt(G.mask[me.id], HM.MASK_T) - Date.now())); if (hm.shoeTo > now) fx1.push('👟' + sec(hm.shoeTo - now)); if (fx1.length) { ctx.font = '800 14px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.fillText(fx1.join('  '), 10 + nzAt(0), 50); ctx.fillStyle = '#fff'; } }
     if (hm.got && now - hm.got.at < 900) { const k = (now - hm.got.at) / 900; ctx.save(); ctx.globalAlpha = 1 - k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(60 + 50 * k)}px sans-serif`; ctx.fillText(hm.got.e, W / 2, H / 2 - 40 - 60 * k); ctx.restore(); }
     ctx.textAlign = 'right'; ctx.font = '700 12px sans-serif';
     hmRank(G).slice(0, 3).forEach((id, i) => { ctx.fillStyle = id === me.id ? '#f6c344' : '#fff'; ctx.fillText(`${i + 1}. ${pname(id)} ${G.kills[id] || 0}`, W - 10 - nzAt(1), 10 + i * 16); });

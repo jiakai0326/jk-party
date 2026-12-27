@@ -238,7 +238,7 @@
     const h = hrd, n = hrdEff(G); h.queue = hrdWaveList(G, w, n); [h.pkN, h.pgN] = hrdPulse(G, w, n); h.spI = clamp(5.5 + 0.4 * w, 5, 8); h.spT = 0; h.pk = 0; h.pg = 0; h.pgs = [0]; h.wt = 0; h.crT = 9; h.frozen = 0;
     h.hk = 1 + (w - 1) * (G.n <= 5 ? 0.22 : 0.13); const o = shuffle([0, 1, 2, 3]).slice(0, w === 1 ? 2 : w === 2 ? 3 : 4); h.wg = [...o, o[0], o[0]]; // 这一波走哪几个门（第一个是主力）
     h.left = h.queue.length; hrdPhase('fight', w);
-    if (w > 1) hrdSave(st => { if (!st.g || st.game !== 'horde' || st.g.ph !== 'play' || st.g.seed !== G.seed) return false; st.g.wave = w; });
+    if (w > 1) hrdSave(st => { if (!st.g || st.game !== 'horde' || st.g.ph !== 'play' || st.g.seed !== G.seed || st.g.wave >= w) return false; st.g.wave = w; }, 1);
   }
   function hrdShopGo(G) { // 一波打完：大家站起来、补一点血、门补 40%，10 秒选升级
     const h = hrd; h.pt = HRD.SHOP; h.picked = {}; h.slam = null; h.grab = {}; h.crates = [];

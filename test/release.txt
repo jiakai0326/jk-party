@@ -234,3 +234,14 @@ t_gmb_away 25
 t_gmb_race 10
 t_gmb_secret 40
 t_gmb_draw 15
+# 动作游戏全部扫一遍：关键那一刻断网、重开网页、时钟差 40 秒、乱按到完（2026-12-27，纯 node）
+t_gma_net 30
+t_gma_reload 30
+t_gma_clock 25
+t_gma_all:again 65
+t_gma_all:out1 70
+t_gma_all:out2 70
+t_gma_all:out3 70
+t_gma_all:many1 90
+t_gma_all:many2 90
+t_gma_all:many3 90

@@ -181,8 +181,9 @@
           bind() { coBindEnd(key, g, K); if (fx.once(K + ':new:' + g.stage + ':' + g.try)) { co.rx = null; co.h = null; o.reset && o.reset(); } if (g.ev && fx.once(K + ':ev:' + g.stage + ':' + g.try + ':' + g.ev.n)) { sfx.err(); fx.shake(); fx.flash(); fx.vib([60, 40, 60]); } o.bind && o.bind(V, g, V.you); } };
       } };
   }
-  const n4Hurt = (key, why) => save(st => { const q = st.g; if (q.ph !== 'run') return false; q.ev = { n: (q.ev ? q.ev.n : 0) + 1, why }; coHurt(st, q, null); });
-  const n4End = (key, win) => save(st => { const q = st.g; if (q.ph !== 'run') return false; if (win) coClear(st, q, key); else coOver(st, q, 'time'); });
+  const n4Key = () => (S && S.g ? S.g.stage + ':' + S.g.try : ''); // 补存的时候已经是下一关了就不算
+  const n4Hurt = (key, why, k = n4Key()) => saveOne(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== k) return false; q.ev = { n: (q.ev ? q.ev.n : 0) + 1, why }; coHurt(st, q, null); });
+  const n4End = (key, win, k = n4Key()) => saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== k) return false; if (win) coClear(st, q, key); else coOver(st, q, 'time'); });
   const n4Host = (g, init) => { const key = g.stage + ':' + g.try, now = performance.now(); if (!co.h || co.h.key !== key) co.h = { key, last: now, sent: 0, ...init() }; const h = co.h, dt = Math.min(0.1, (now - h.last) / 1000); h.last = now; h.now = now; h.dt = dt; h.run = g.ph === 'run' && rNow() >= g.st0; if (h.run && g.tl && rNow() - g.st0 > g.tl * 1000 && !h.fin) { h.fin = true; n4End(g.key, !!g.surv); } return h; };
 
   // ───────── 🎈 托气球：只有自己颜色的气球才拍得到 ─────────

@@ -71,7 +71,7 @@
     if (m.streak >= 3) { pts++; txt += ` 🔥${m.streak} 连进`; }
     m.pts += pts; dkPop(`${txt} +${pts}`, c, big); dk.net = performance.now();
     if (!G) return; const seed = G.seed, mine = { pts: m.pts, made: m.made, dunks: m.dunks, breaks: m.breaks };
-    save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; const id = me.id; if ((g.pts[id] || 0) >= mine.pts) return false; g.pts[id] = mine.pts; g.made[id] = mine.made; g.dunks[id] = mine.dunks; g.breaks[id] = mine.breaks; });
+    saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; const id = me.id; if ((g.pts[id] || 0) >= mine.pts) return false; g.pts[id] = mine.pts; g.made[id] = mine.made; g.dunks[id] = mine.dunks; g.breaks[id] = mine.breaks; });
   }
   function dkEndPos(now, txt, c) { if (txt) dkPop(txt, c || '#ced4da'); dk.pos.ph = 'done'; dk.pos.next = now + DK.RESET; }
   function dkMiss(now, txt) { dk.my.streak = 0; dkEndPos(now, txt); }
