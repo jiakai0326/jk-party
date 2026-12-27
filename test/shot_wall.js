@@ -4,7 +4,7 @@ const { boot, client, sleep, done } = require('./lib'); const M = process.argv[2
 (async () => {
   await boot({ lat: 5 }); const c = await client('阿明', { init: () => { window.__wlKeep3d = 1; window.__wkQ = 'high'; } }); await c.page.setViewportSize({ width: 375, height: 760 }); const x = (f, a) => c.ev(f, a);
   await x(M => { window.__party.save(st => { st.game = 'wall'; st.opts = { ...(st.opts || {}), wall: { mode: M, need: 3 } }; }); }, M); await sleep(500); for (let i = 0; i < { duel: 1, team: 5, ffa: 5 }[M]; i++) await x(() => window.__party.x('lobby').bot()).then(() => sleep(250));
-  const T0 = Date.now(); await x(() => window.__party.lobby.start()); let on = 0; for (let i = 0; i < 200 && !on; i++) { on = await x(() => { const w = window.__party.x('wal'); return !!(w && w.r3 && !w.r3.renderer.jkWait && !w.r3.wm); }); await sleep(200); } console.log('3D on', on, Date.now() - T0, 'ms');
+  const T0 = Date.now(); await x(() => window.__party.lobby.start()); let on = 0; for (let i = 0; i < 200 && !on; i++) { on = await x(() => { const w = window.__party.x('wal'); return !!(w && w.r3 && !w.r3.renderer.jkWait); }); await sleep(200); } console.log('3D on', on, Date.now() - T0, 'ms');
   await x(() => { const P = window.__party; P.x('clearInterval(ptT.wall)'); });
   // side：me 躲还是射；ph：几秒（从这一回合开始算）；fire：结果
   const at = async (name, o) => { await x(async o => { const P = window.__party, X = P.x, mode = X('S').g.mode; await P.save(st => { const g = st.g, meI = window.__party.me.id; g.ph = 'play'; g.rank = []; if (o.tn) g.tn = o.tn; g.hl = o.hl || {}; g.half = 0; g.a = 0;

@@ -68,7 +68,7 @@
     G.sn = {}; const add = (id, n) => { if (n > 0) { G.shoot.push(id); G.sn[id] = n; } }; G.shoot = [];
     if (G.mode === 'duel') { const h = G.pr[(G.tn + G.a) % 2]; G.hide = [h]; add(wlOther(G, h), 3); G.w = (G.tn + G.a) % 2; }
     else if (G.mode === 'ffa') { const s = G.ids[(G.tn - 1 + G.a) % G.ids.length]; G.hide = G.ids.filter(id => id !== s); add(s, 3); G.w = 0; }
-    else { const t = (G.half + G.a + G.rd) % 2; G.hide = wlSide(G, t).filter(id => G.hp[id] > 0); wlSide(G, 1 - t).forEach(id => add(id, G.hp0[id] > 0 ? 1 : 0)); G.w = t; } // 一人一枪（人少的那队心比较多、枪比较少，这样刚好公平，test 会算）。被打倒的人也有最后一枪，先躲后躲才公平
+    else { const t = (G.half + G.a + G.rd) % 2; G.hide = wlSide(G, t).filter(id => G.hp[id] > 0); const few = !G.pn && wlSide(G, t).length > wlSide(G, 1 - t).length * 2 ? 1 : 0; /* 1 打 3：每一局第一次多一枪 */ wlSide(G, 1 - t).forEach(id => add(id, G.hp0[id] > 0 ? 1 + few : 0)); G.w = t; } // 一人一枪（人少的那队心比较多、枪比较少，这样刚好公平，test 会算）。被打倒的人也有最后一枪，先躲后躲才公平
     G.hl[G.w] = (G.hl[G.w] || []).slice(-WL.CAP - 3); G.st = 'aim'; G.at = now + 250; G.fat = 0; G.lk = null; G.res = null; G.g0 = null;
   }
   function wlRound(G) { G.rd++; G.half = 0; G.pn = 0; G.hl = {}; G.hp = { ...G.hpm }; G.hp0 = { ...G.hpm }; }
@@ -201,7 +201,7 @@
     wlEvents(G, P, back, over); w.slow = Math.max(0, w.slow - dt); w.shake = Math.max(0, w.shake - dt * 2.4); const lamp = over || w.xrt > t || (P.p !== 'dark' && P.p !== 'lock' && P.p !== 'fire') ? 1 : 0; w.lamp += (lamp - w.lamp) * Math.min(1, dt * (lamp ? 7 : 12)); w.zoom += ((P.p === 'fire' ? 1 : 0) - w.zoom) * Math.min(1, dt * 3.5);
     const xr = !back && (P.p === 'show' || (over && G.lk) || w.xrt > t) ? 1 : 0; w.xr += (xr - w.xr) * Math.min(1, dt * 7);
     const el = w.canvas, W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const q = (w.win = wlWin(G, W, H, back)); gfxMkGo(w); wlPaint(G);
-    if (w.r3) wl3Draw(G, P, q, dt, raw, over); if (!w.r3 || w.r3.wm || gfxWait(w.r3)) wl2Draw(G, P, q, over); else if (w.c2) { w.c2 = 0; el.getContext('2d').clearRect(0, 0, el.width, el.height); }
+    if (w.r3) wl3Draw(G, P, q, dt, raw, over); if (!w.r3 || gfxWait(w.r3)) wl2Draw(G, P, q, over); else if (w.c2) { w.c2 = 0; el.getContext('2d').clearRect(0, 0, el.width, el.height); }
     wlHud(G, P, q, back, over, t);
   }
   function wlEvents(G, P, back, over) { // 每个阶段开始时的字和声音；开枪时一枪一枪
@@ -298,7 +298,7 @@
     w.fz = w.fz || {}; wal.pk = ''; for (const sf of ['f', 'b']) { const b = wlBaseCv(G, sf === 'b'); yield; if (!w.fz[sf]) { const c = (w.fz[sf] = document.createElement('canvas')); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); } r.tx[sf] = wl3Tx(w.fz[sf]); r.m[sf].map = r.tx[sf]; yield; }
     if (!w.gl) wlGlow(G, wlVis(G)); r.tx.g = wl3Tx(w.gl); r.m.g = keep(new T.MeshBasicMaterial({ map: r.tx.g, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); r.g = new T.Mesh(r.geo, r.m.g); r.g.position.set(0, WL.H / 2, 0.07); r.g.renderOrder = 6; sc.add(r.g); yield;
     r.fx = wkFx(sc, { max: 220 }); yield; const bg = keep(new T.BoxGeometry(0.09, 0.09, 1)); bg.translate(0, 0, -0.5); r.bul = new T.Mesh(bg, keep(new T.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); r.bul.visible = false; r.bul.renderOrder = 8; r.bul.frustumCulled = false; r.head = new T.Mesh(keep(new T.SphereGeometry(0.11, 10, 8)), keep(new T.MeshBasicMaterial({ color: 0xfff6d8, fog: false }))); r.head.visible = false; r.head.renderOrder = 8; sc.add(r.bul, r.head); yield;
-    r.gun = keep(wlGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.wm = []; sc.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) { r.wm.push(o); o.layers.mask = 0; } }); r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
+    r.gun = keep(wlGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
     if (wal !== w) return; w.r3 = r; w.pk = ''; const cv = $('#wlCv'); if (cv) cv.insertBefore(rd.domElement, cv.firstChild);
   }
   const wl3Tx = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
@@ -319,8 +319,6 @@
     const cx = q.cx + ox, yb = q.yb + oy; r.cam.projectionMatrix.makePerspective(-cx / q.m * k, (q.W - cx) / q.m * k, (yb / q.m - cy) * k, ((yb - q.H) / q.m - cy) * k, 1, 260); r.cam.projectionMatrixInverse.copy(r.cam.projectionMatrix).invert();
     const L = w.lamp, mid = u > 0.02 && u < 0.98; r.m.room.color.setRGB(0.02 + L * 0.98, 0.015 + L * 0.985, 0.04 + L * 0.96); r.m.shade.opacity = q.back || w.xr > 0.05 ? 0 : 1 - L; r.shade.visible = r.m.shade.opacity > 0.01; r.m.g.opacity = L * (1 - w.xr * 0.8); const fl = 0.62 + L * 0.38; r.m.f.color.setRGB(fl, fl * 0.97, fl * 1.03); r.m.b.color.setRGB(0.72 + L * 0.28, 0.72 + L * 0.28, 0.86 + L * 0.14); r.m.f.opacity = 1 - w.xr * 0.86; r.g.visible = r.f.visible = u < 0.5; r.b.visible = !r.f.visible;
     const show = P.p === 'show' || over, dark = P.p === 'dark' || P.p === 'lock';
-    if (r.wm && !r.renderer.jkWait) { // 第一次画：一格只多送几块上显卡（一次全部送，会停住一下）。还没送完先藏着，看平面的画面
-      for (let i = 0; i < 4 && r.wm.length; i++) r.wm.pop().layers.mask = 1; if (!r.wm.length) r.wm = null; el.style.visibility = r.wm ? 'hidden' : ''; r.renderer.setScissorTest(!!r.wm); if (r.wm) r.renderer.setScissor(0, 0, 4, 4); /* 藏着的时候只画一个小角，不要白白画整张 */ }
     for (const id of G.ids) {
       const c = r.ch[id] || wl3Man(r, G, id), h = G.hide.includes(id), si = G.shoot.indexOf(id); let vis = false;
       if (h) {
@@ -332,7 +330,6 @@
       } else if (si >= 0 && !q.back) { // 射的人：背对镜头，站在沙包后面
         vis = true; const n = G.shoot.length, a = id === me.id ? w.aim : w.aims[id], x = (si - (n - 1) / 2) * wlGap(G); if (c.an !== 'aim') { c.an = 'aim'; c.a.set('wlam'); } const ax = a && (id === me.id || wlMate(G, me.id) || G.st === 'fire') ? a.x : 0; c.sx = c.sy = 1; c.g.scale.set(0.92, 0.92, 0.92); c.g.position.set(x, 0, WL_Z); c.ry = Math.atan2(ax - x, -WL_Z) - 0.3; c.a.g.rotation.y = c.ry; c.gun.visible = true;
       }
-      if (r.wm) vis = true;
       c.g.visible = vis; if (vis && c.an) c.a.tick(sd); if (vis && c.gun.visible) { const a = id === me.id ? w.aim : w.aims[id]; r.v.set(a ? a.x : 0, a ? a.y : 0.9, 0); c.gun.lookAt(r.v); }
     }
     // 子弹：慢慢飞过去；从后面看是穿过墙飞出来
