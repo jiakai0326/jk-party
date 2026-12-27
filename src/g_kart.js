@@ -608,7 +608,7 @@
     if (kat.r3 && el > 1 && dt > 0) { kat.ema = kat.ema * 0.97 + dt * 0.03; if (kat.ema > KAT.SLOW) kat3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     const foc = kat.me || katOf(kat.rk[0]) || { x: kat.T.px[0], z: kat.T.pz[0], va: 0, h: 0, y: 0, v: 0, bo: 0 };
     if (kat.camH == null) kat.camH = foc.va; kat.camH += katAd(foc.va, kat.camH) * Math.min(1, dt * (foc.dr ? 3.2 : 5.5));
-    let P; if (kat.r3) { P = kat3Draw(G, el, dt, W, H, foc); ctx.clearRect(0, 0, W, H); } else P = kat2Draw(ctx, G, el, W, H, foc);
+    let P; if (kat.r3) { P = kat3Draw(G, el, dt, W, H, foc); if (gfxWait(kat.r3)) P = kat2Draw(ctx, G, el, W, H, foc); else ctx.clearRect(0, 0, W, H); } else P = kat2Draw(ctx, G, el, W, H, foc);
     if (P) katOverlay(ctx, G, P, W, H, foc, el); if (P && kat.r3 && kat.r3.my) katMyPop(ctx, P, W, H);
   }
   function katOverlay(ctx, G, P, W, H, foc, el) { // 别人的名字、冲刺的速度线
@@ -764,7 +764,7 @@
     const emo = e => kat3Tex(64, 64, (x, w) => { x.font = '50px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, w / 2, w / 2 + 4); });
     const snailT = emo('🐌'), snail = new T3.Sprite(new T3.SpriteMaterial({ map: snailT, transparent: true, depthWrite: false })); snail.scale.set(2, 2, 1); snail.visible = false; scene.add(snail);
     const soapG = kat3Merge([[new T3.BoxGeometry(1.5, 0.5, 1.0), '#ff9ec7', [0, 0.3, 0]], [new T3.SphereGeometry(0.35, 7, 6), '#ffffff', [0.3, 0.75, 0.1]], [new T3.SphereGeometry(0.24, 7, 6), '#e8f7ff', [-0.35, 0.7, -0.15]]]);
-    renderer.domElement.className = 'kat3d';
+    renderer.jkSoft().domElement.className = 'kat3d';
     kat.r3 = { renderer, scene, cam, my: my3, cars: {}, boxes, movs, puffs, rings, snail, snailT, soapG, soaps: {}, chev, emo, LV, v: new T3.Vector3(), pi: 0, pt: 0, W: 0, H: 0, fov: 70 };
     const cv = $('#katCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }

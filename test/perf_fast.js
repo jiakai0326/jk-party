@@ -18,7 +18,7 @@ const [WHAT, CP, WH, RN, X0 = ''] = (process.argv[2] || 'nav').split('_'), NDR =
 const NC = 1900 /* GitHub 一张纸条最多 4096 个字节 */, out = [], note = s => { out.push(s); console.log(s); }, ghNote = () => { if (process.env.GITHUB_ACTIONS) for (let i = 0, t = out.join('\n'); i < 14 && t; i++) { try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=FAST ' + (process.argv[2] || '') + ' ' + i + '::' + t.slice(0, NC).replace(/%/g, '%25').replace(/\r?\n/g, '%0A') + '\n'); } catch {} t = t.slice(NC); } };
 let B, srv, errs = [];
 const INIT = () => {
-  window.__jkTest = 1; const C = window.__c = { lt: [], on: 0, src: {}, live: new Map(), ac: [], ms: [], raf: 0, fr: [], ls: [0, 0, 0, 0] }, hit = k => { if (C.on) C.src[k] = (C.src[k] || 0) + 1; };
+  window.__jkTest = 1; window.__jkFast = 1; const C = window.__c = { lt: [], on: 0, src: {}, live: new Map(), ac: [], ms: [], raf: 0, fr: [], ls: [0, 0, 0, 0] }, hit = k => { if (C.on) C.src[k] = (C.src[k] || 0) + 1; };
   const who = () => { const m = (new Error().stack || '').split('\n').slice(3, 6).map(l => (l.match(/at (?:async )?([\w.$<>]+)? ?\(?.*?:(\d+):\d+\)?$/) || []).slice(1, 3).filter(Boolean).join(':')).filter(Boolean); return m.slice(0, 3).join('<') || '?'; };
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) C.lt.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true }); } catch {}
   const ra = requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { if (C.on) hit('raf ' + who()); return ra(t => { C.raf++; const a = performance.now(); f(t); const d = performance.now() - a; if (C.ft === t) C.fr[C.fr.length - 1] += d; else { C.ft = t; C.fr.push(d); } }); };

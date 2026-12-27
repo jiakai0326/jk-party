@@ -163,7 +163,7 @@
     if (G.ids.includes(me.id) && !(bw.draw && bw.draw.src === 'touch') && (bw.draw || (G.ph === 'play' && bw.myN < BW.N && el <= BW.LIMIT))) bwDetect(now); // 用得到才认手（最吃电）：我射完了、看成绩、用手指拉的时候不认
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
-    if (bw.r3) bw3Draw(G, el, now); else bw2Draw(G, el, now);
+    if (bw.r3) bw3Draw(G, el, now); if (!bw.r3 || gfxWait(bw.r3)) bw2Draw(G, el, now);
   }
   function bwHost(G, el, now) {
     if (G.ph === 'round') { // 局间：5.5 秒后自动进下一局
@@ -227,7 +227,7 @@
     const pole = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.2, 8), new T.MeshLambertMaterial({ color: 0xeeeeee })); pole.position.set(-2.1, 1.6, -BW.D * 0.6); scene.add(pole);
     const flagG = new T.Group(); flagG.position.set(-2.1, 3.0, -BW.D * 0.6); scene.add(flagG);
     const flag = new T.Mesh(new T.PlaneGeometry(0.9, 0.42), new T.MeshLambertMaterial({ color: 0xff5e57, side: T.DoubleSide })); flag.position.x = 0.45; flagG.add(flag);
-    renderer.domElement.className = 'bw3d';
+    renderer.jkSoft().domElement.className = 'bw3d';
     bw.r3 = { renderer, scene, cam, tgt, flagG, flag, arrows: [], flyA: null, W: 0, H: 0, n: 0 };
     const cv = $('#bwcv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }

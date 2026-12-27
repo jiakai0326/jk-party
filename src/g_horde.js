@@ -631,7 +631,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (h.r3 && h.ph === 'fight' && raw > 0) { h.ema = (h.ema || 0.016) * 0.97 + raw * 0.03; if (h.ema > HRD.SLOW) hrd3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     const sh = h.shake * 0.5, sx = (Math.random() - 0.5) * sh, sz = (Math.random() - 0.5) * sh, cx = (h.inG ? h.me.x : 0) + sx, cz = (h.inG ? h.me.z : 0) + sz; let P;
-    if (h.r3) { P = hrd3Draw(G, dt, cx, cz); ctx.clearRect(0, 0, W, H); if (!P) return; } else P = hrd2Draw(ctx, G, W, H, cx, cz);
+    if (h.r3) { P = hrd3Draw(G, dt, cx, cz); if (gfxWait(h.r3)) P = hrd2Draw(ctx, G, W, H, cx, cz); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = hrd2Draw(ctx, G, W, H, cx, cz);
     hrdOverlay(ctx, G, P, W, H);
   }
   function hrdOverlay(ctx, G, P, W, H) {
@@ -740,7 +740,7 @@
     const slam2 = new T.Mesh(new T.RingGeometry(0.94, 1, 48), new T.MeshBasicMaterial({ color: 0xff5b5b, transparent: true, opacity: 0.9, depthWrite: false, fog: false, side: T.DoubleSide })); slam2.rotation.x = -Math.PI / 2; slam2.position.y = 0.07; slam2.visible = false; scene.add(slam2);
     const nades = Array.from({ length: 4 }, () => { const mm = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), L(0x2b2f2b)); mm.visible = false; scene.add(mm); return mm; });
     const crates = Array.from({ length: 3 }, () => { const grp = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(0.9, 0.7, 0.9), L(0x9a7748)), beam = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 16, 10, 1, true), new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.16, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); bx.position.y = 0.35; beam.position.y = 8; grp.add(bx); grp.add(beam); grp.visible = false; scene.add(grp); return grp; });
-    renderer.domElement.className = 'hrd3d';
+    renderer.jkSoft().domElement.className = 'hrd3d';
     h.r3 = { renderer, scene, cam, fire, flame, gates, em, eyes, trm, pm, booms, slam, slam2, nades, crates, pl: {}, tu: [], W: 0, Hh: 0, T, obj, col: new T.Color(), white: new T.Color(1, 1, 1), tcol: HRD_T.map(t => new T.Color(t.c)), ecol: HRD_T.map(t => new T.Color(t.ec)), v: new T.Vector3(), pc: {} };
     const cv = $('#hrdCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }

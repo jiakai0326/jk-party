@@ -794,7 +794,7 @@
     const cv = zj.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (zj.r3 && el > 1 && dt > 0) { zj.ema = (zj.ema || 0.016) * 0.97 + Math.min(0.2, zj.rdt || dt) * 0.03; /* 用真的帧时间（夹过 0.05 的永远到不了 0.055） */ if (zj.ema > ZJ.SLOW) zj3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
-    let P; if (zj.r3) { P = zj3Draw(G, el, dt); ctx.clearRect(0, 0, W, H); if (!P) return; } else P = zj2Draw(ctx, G, el, dt, W, H);
+    let P; if (zj.r3) { P = zj3Draw(G, el, dt); if (gfxWait(zj.r3)) P = zj2Draw(ctx, G, el, dt, W, H); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = zj2Draw(ctx, G, el, dt, W, H);
     zjOverlay(ctx, G, P, dt, W, H);
   }
   function zjOverlay(ctx, G, P, dt, W, H) { // 名字（看得到的人才有）、伤害数字
@@ -907,7 +907,7 @@
     const smk = Array.from({ length: 40 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: smTex, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 烟雾
     const ndM = { frag: L(0x3f5a2a), smoke: L(0x9aa0a4) }, ndG = new T.SphereGeometry(0.09, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
     const bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffa040, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
-    renderer.domElement.className = 'sn3d';
+    renderer.jkSoft().domElement.className = 'sn3d';
     zj.r3 = { renderer, scene, cam, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
     const cv = $('#zjCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }

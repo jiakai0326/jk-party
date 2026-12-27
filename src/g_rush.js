@@ -412,7 +412,7 @@
     const cv = ob.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (ob.r3 && t > 1 && dt > 0) { ob.ema = (ob.ema || 0.016) * 0.97 + dt * 0.03; if (ob.ema > OB.SLOW) ob3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
-    let P; if (ob.r3) { P = ob3Draw(G, t, dt, over); ctx.clearRect(0, 0, W, H); if (!P) return; } else P = ob2Draw(ctx, G, t, W, H, over);
+    let P; if (ob.r3) { P = ob3Draw(G, t, dt, over); if (gfxWait(ob.r3)) P = ob2Draw(ctx, G, t, W, H, over); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = ob2Draw(ctx, G, t, W, H, over);
     const ids = over ? (G.rank || []).slice(0, 3) : G.alive; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
     ids.forEach((id, i) => { const b = over ? ob.bots[id] : obOf(id); if (!b || b.out || b.hide || b.fall > 0) return; const p = P(b.x, b.y + 1.45, b.z); if (p.z > 1 || p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) return;
       const mine = id === me.id, tm = !over && G.team && G.team[id] != null ? OB_TC[G.team[id]] : null, txt = (over ? ['🥇 ', '🥈 ', '🥉 '][i] : mine ? '▼ ' : '') + obName(id);
@@ -452,7 +452,7 @@
   function ob3Init() {
     if (!ob || ob.r3 || ob.no3d || !window.THREE) return; const T = THREE; let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { ob.no3d = 1; return; }
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); renderer.domElement.className = 'ob3d';
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); renderer.jkSoft().domElement.className = 'ob3d';
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, 0.1, 400), LM = c => new T.MeshLambertMaterial({ color: c });
     scene.add(new T.HemisphereLight(0xffffff, 0xd8c4a0, 2.1)); const sun = new T.DirectionalLight(0xfff1d6, 1.5); sun.position.set(-30, 60, 40); scene.add(sun);
     const geo = { box: new T.BoxGeometry(1, 1, 1), body: new T.CylinderGeometry(0.29, 0.43, 0.72, 14), cap: new T.CylinderGeometry(0.31, 0.3, 0.11, 14), ball: new T.SphereGeometry(1, 16, 12), sh: new T.CircleGeometry(0.46, 14), cyl: new T.CylinderGeometry(1, 1, 1, 14), cone: new T.ConeGeometry(1, 1, 8), disc: new T.CylinderGeometry(1, 0.94, 0.6, 44) };
