@@ -587,7 +587,7 @@
     clearTimeout(provT); provT = null; Sreal = null;
     code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
     if (!keepLast) store.del('pg.lastRoom');
-    if (typeof stopAllGames === 'function') stopAllGames();
+    if (typeof stopAllGames === 'function') stopAllGames(); peekReset(''); // 翻开过的牌也忘掉：下一间房的局号又从 1 开始，会当成同一副牌，一发下来就是翻开的
   }
 
   // ⏱ 房间的钟：每部手机的时间可能差几十秒（自己调过、没有自动对时）。写进房间状态的时间（g.at、g.end、g.st0…）和拿来比的「现在」一律用 rNow()，不可以用 Date.now()。
@@ -6818,7 +6818,7 @@
         html: `<div class="cv" id="ttcv">${end}</div>${inG && !done ? `<div class="ttpad"><button data-tt="l">◀</button><button data-tt="r">▶</button><button data-tt="rot">⟳</button><button data-tt="soft">▼</button><button data-tt="hard" class="hd">⤓</button></div>` : ''}`,
         bind() {
           const s = ttSetup(V), cv = $('#ttcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); on('ttAgain', lobby.start); on('ttLobby', lobby.toLobby);
-          $$('[data-tt]').forEach(b => { const k = b.dataset.tt; let rep = null; const act = () => { if (s.dead || fx.t('tt:' + g.seed) < 3200) return; if (k === 'l') ttMove(-1); if (k === 'r') ttMove(1); if (k === 'rot') ttRot(); if (k === 'hard') ttDrop(true); }; b.onpointerdown = e => { e.preventDefault(); if (k === 'soft') { s.soft = true; return; } act(); if (k === 'l' || k === 'r') rep = setTimeout(function r() { act(); rep = setTimeout(r, 60); }, 220); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { clearTimeout(rep); if (k === 'soft') s.soft = false; }; });
+          $$('[data-tt]').forEach(b => { const k = b.dataset.tt; let rep = null; const act = () => { if (tt !== s || s.dead || fx.t('tt:' + g.seed) < 3200) return; if (k === 'l') ttMove(-1); if (k === 'r') ttMove(1); if (k === 'rot') ttRot(); if (k === 'hard') ttDrop(true); }; b.onpointerdown = e => { e.preventDefault(); if (k === 'soft') { s.soft = true; return; } act(); clearTimeout(rep); if (k === 'l' || k === 'r') rep = setTimeout(function r() { if (tt !== s || !b.isConnected) return; /* 按着的时候打完了：按钮不见了，不会有「放开」，下一局方块会自己一直跑 */ act(); rep = setTimeout(r, 60); }, 220); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { clearTimeout(rep); if (k === 'soft') s.soft = false; }; });
           if (done && fx.once('ttdone:' + g.seed)) g.rank[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose();
         },
       };
@@ -7822,7 +7822,7 @@
     ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, rNow()); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
-  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
+  const ptOnce = (k0, f) => { const k = code + '|' + ptGid + '|' + k0; /* 每间房的局号都从 1 开始：要带房间码，不然换了房间会当成做过了 */ if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
   const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 
   // ───────── 🎈 吹气球 ─────────
@@ -7879,7 +7879,7 @@
     view(st) { return st.g; },
     acts: { grab() { save(st => chSeat(st, me.id)); } },
     render(V) {
-      const g = V.g, A = this.acts, K = `ch:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
+      const g = V.g, A = this.acts, K = `ch:${code}:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
       hostLoop('chairs', (s, now) => {
         if (s.ph === 'music') { const k = K + ':' + s.round; chLocal.stop[k] = chLocal.stop[k] || s.at + 3000 + Math.random() * 4500; if (now >= chLocal.stop[k]) ptOnce(k + ':g', () => save(st => { const q = st.g; if (q.ph !== 'music') return false; q.ph = 'grab'; q.seats = []; q.at = rNow(); })); }
         if (s.ph === 'grab') { s.alive.filter(id => isBot(id) && !s.seats.includes(id)).forEach((id, i) => { if (now - s.at > 420 + ((id.charCodeAt(4) * 37 + s.round * 91) % 700)) ptOnce(`${K}:${s.round}:${id}`, () => save(st => chSeat(st, id))); });

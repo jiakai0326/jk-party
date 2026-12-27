@@ -256,3 +256,8 @@ t_gmc_end:c 140
 t_gmc_end:d 130
 t_gmc_end:e 160
 t_gmc_end:f 180
+# 一整晚连着玩十个游戏、换房间再玩、马上再来一局、乒乓投篮蛇抢凳子重开网页（2026-12-27，纯 node）
+t_ngt_room 10
+t_ngt_rel 10
+t_ngt_next 5
+t_ngt_night 65
