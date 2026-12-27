@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4123642' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4124564' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3405,7 +3405,7 @@ const tk = x.u && acct.token, { error } = await netRace(sb.rpc(x.fn, x.u ? { p_t
 if (x.u && error && /重新登入/.test(error.message)) { bad.add(x.k); if (acct && acct.token === tk) { acct = null; store.del('pg.acct'); fx.toast('登入过期了，回首页重新登入才会记成绩'); } continue; }
 if (netErr(error)) break;
 if (error && x.n < 7) { bad.add(x.k); boxSet(boxGet().map(q => (q.k === x.k ? { ...q, n: q.n + 1 } : q))); continue; }
-boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f();
+boxSet(boxGet().filter(q => q.k !== x.k)); const f = OBX.ok[x.k]; delete OBX.ok[x.k]; if (f && !error) f(x.at);
 }
 } catch (e) { console.warn('outbox', e); } finally { OBX.busy = false; }
 }
@@ -3417,7 +3417,7 @@ const L = V.res ? [V.res, ...(V.res.old || [])] : []; if (srSaw.c !== V.code) { 
 if (sb) for (const r of L) {
 if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue; gouRateLate(V, r);
 const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
-boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
+boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, at => dpMine(k, r.game, r.rank[me.id] || 0, at)); dpPlay({ code: V.code, res: r });
 }
 }
 async function statsPage() {
@@ -29758,8 +29758,8 @@ dpKeep(); return v;
 return dp.p;
 }
 const dpRows = L => { const v = dpV(); if (v.who !== me.id || !Array.isArray(L)) return; v.rows = L.map(dpRow); v.at = Date.now(); dp.bad = 0; dpKeep(); };
-function dpMine(k, game, rank) {
-const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12);
+function dpMine(k, game, rank, at) {
+const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12); if (at < v.at) { v.at = 1; return dpKeep(); }
 let r = v.rows.find(x => x[0] === me.id && x[2] === game); if (!r) v.rows.push((r = [me.id, me.name || '', game, 0, 0, 0, 0, ''])); r[3]++; if (rank === 1) r[4]++; if (rank >= 1 && rank <= 3) { r[5]++; r[6] += 4 - rank; } r[7] = new Date().toISOString(); dpKeep();
 }
 const dpHookOld = () => { const v = dpV(); v.hat = 0; };
@@ -29956,6 +29956,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.109.0', d: '2026-12-28', t: ['手机时间快了几分钟：自己填的运动照样存得到，不会不见', '过了半夜马上按完成：半夜后做的会送出去；没网络会告诉你', '同一台手机换人登入：大厅马上看到自己的挑战，不会空白一分钟', '手机日期不对或网络断一下：大厅的今天的挑战会自己更新', '网络不好重送成绩：「我」那里不会多算一局'] },
 { v: '0.108.0', d: '2026-12-27', t: ['抢答知识王：玩到一半回大厅换游戏，新的游戏不会突然自己公布答案', '去别间房玩一局再回来：方块大战、贪吃蛇、打地鼠、拔河、搬家总动员会接着玩', '刚进新房间，房主网络闪一下，不会马上换房主', '公开大厅：房主短短断网，不会太早换人', '换房间后，同样的人同样名次，领奖台一样会跳出来'] },
 { v: '0.107.0', d: '2026-12-27', t: ['孤岛狙击、漂移小车、尸潮守夜、躲猫猫、头顶号码：开始那一下停得比较短', '街球单挑、手势投篮、手势射箭：右上角的镜头小画面轻很多', '街头格斗：打起来画面变高的时候，不会停一下', '网络慢时马上换房间：上一间的动作不会改到新房间', '刚进新房间，不会突然跳出「我来当房主」'] },
 { v: '0.106.0', d: '2026-12-27', t: ['换一间房再玩：抢凳子、你比我猜、Emoji 猜词、吹气球、拍七不会停在那里不动', 'Ban Luck、牛冬菇：换房间后，新的牌不会一发下来就翻开', '手挥大乒乓：房主重开网页，打了几下会接着算', '方块大战：马上再来一局，方块不会自己一直往旁边跑'] },
@@ -30031,7 +30032,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.108.0';
+const APP_V = '0.109.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -30815,7 +30816,7 @@ const chAu = () => (typeof AUTH !== 'undefined' && AUTH.on ? AUTH : CHA), chC = 
 async function chSess() { const a = chAu(); try { if (a.ready) await a.ready(); chU = a.user(); } catch { chU = null; } return chU; }
 const chNeed = (next, inv) => { const box = chIn === 'box'; chAu().need(async () => { await chSess(); if (box && !(chBox && chBox.isConnected)) { ui.page = null; shT = 'chal'; return home(); } next(); }, { inv }); };
 async function chApi(fn, a) {
-const t0 = Date.now(), { data, error } = await netRace(chC().rpc(fn, a || {})); if (!error) { if (data && Math.abs(Date.now() - t0) < 6e4) chClk(data.today); return { data }; }
+const id = () => (chAu().user() || {}).id, my = id(), t0 = Date.now(), { data, error } = await netRace(chC().rpc(fn, a || {})); if (my && id() && id() !== my && /^(ch_list|ch_get|ch_public|sp_home|sp_who)$/.test(fn)) return new Promise(() => {}); if (!error) { if (data && Math.abs(Date.now() - t0) < 6e4) chClk(data.today || (data.list && data.list[0] && data.list[0].today)); return { data }; }
 const m = String(error.message || ''); if (/要先登入|jwt|not authenticated/i.test(m)) { await chSess(); if (!chU) return { err: '要先登入', auth: 1 }; }
 if (/[一-龥]/.test(m)) return { err: m.replace(/^.*?:\s*(?=[一-龥])/, '') };
 return netErr(error) ? { err: '网络不通，等一下再试', net: 1 } : { err: '服务器出错，等一下再试', srv: 1 };
@@ -30894,7 +30895,8 @@ const chMy = new Set(), chHold = id => { if (!navigator.locks) return () => {}; 
 const chHeld = async () => { try { return new Set((await navigator.locks.query()).held.map(l => l.name).filter(n => n.startsWith('pg.ch:')).map(n => n.slice(6)).filter(i => !chMy.has(i))); } catch { return new Set(); } };
 async function chSend(d) {
 if (((chAu().user() || {}).id || '') !== d.u) return { net: 1, auth: 1, d };
-const r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
+let r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
+for (let i = 0, a = d.add; a && i < 3 && /还没到那一天/.test(r.err || ''); i++) r = await chApi('sp_add', (a = { ...a, p_day: chDay(Date.parse(a.p_day) - 864e5) }));
 if (r.data) { chDraft.del(d.id); chTd.at = 0; return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, auth: r.auth, d };
 if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } }
 chDraft.del(d.id); return { err: r.err, d };
@@ -31062,13 +31064,13 @@ if (chWk || $('.ch-full')) return; chWk = 1; try { await chWork1(c, draw); } fin
 async function chWork1(c, draw) {
 const w = await chFlushSay(); if (w.net) { fx.toast(w.auth ? chNetT(w) : '网络不通，刚才那次还没送出去。等一下再开始'); return; }
 if (c.today !== chToday() && !c.free) { const g = await chApi('ch_get', { p_code: c.code }); if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } }
-let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, mid = 99, ui = null, free = chHold(id);
+let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, fin = 0, mid = 99, ui = null, free = chHold(id);
 const o = { goal: c.target, base: c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0 }, first = () => c.free ? chApi('sp_begin', { p_id: id, p_kind: c.kind }) : chApi('ch_begin', { p_code: c.code, p_id: id });
 const most = s => (c.kind === 'run' ? Math.floor(s * 6.5) : c.kind === 'plank' ? Math.floor(s) + 1 : Math.floor(s) * 2);
 const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s: mid < CH_MID ? Math.min(s, Math.max(1, chMinS(c.kind, v), Math.floor(s - CH_MID + mid))) : s, u: chU.id, ...(c.free ? { sp: 1 } : {}) }); };
 const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); if (r.net) return; } };
 const next = async s => {
-wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 4); late = 0; put(); return void old(); } if (r.net || r.srv || r.auth) { late = 1; return; }
+wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 4); late = 0; put(); return void (fin ? chFlushSay().then(chTdTell) : old()); } if (r.net || r.srv || r.auth) { late = 1; if (fin) fx.toast('网络不通，半夜后做的没有存到', 7000); return; }
 late = 2; if (ui) ui.finish(); fx.toast(`昨天的存好了。半夜后的没有算：${r.err}`, 6000);
 };
 o.begin = async () => { const e = (await first()).err || ''; if (!e) on = 1; return e; };
@@ -31077,7 +31079,7 @@ if (chToday() !== day) { day = chToday(); off = pv; o.base = -off; free(); id = 
 pv = v; ps = s; pt = performance.now(); mid = chMid(); put();
 };
 o.end = async () => {
-free(); const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
+free(); fin = 1; const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
 if (on && !pv) fx.toast('还没有数到，所以没有存', 3500);
 if (!chDraft.mine().length) { if (nt) fx.toast('网络不通，' + nt, 7000); return; }
 const b = Math.max(0, o.base), r = await chFlush(); if (r.data && c.free) c.free(r.data); else if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (b < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) { fx.toast(chNetT(r), 4500); draw(c); } else if (r.err) { sfx.err(); fx.toast(r.err, 4500); }
@@ -31096,26 +31098,26 @@ chIn = 'page'; chShow(`${chTop('试一试')}<p class="ch-mu">不用登入，什�
 const o = { base: 0, begin: async () => '', keep() {}, end: async (v, s, t) => fx.toast(v ? `试完了：${t}` : '试完了', 5000) }; chTap('chBk', chLeave); chTap('chT1', () => chCam({ ...o, k: 'push', goal: 20 })); chTap('chT3', () => chCam({ ...o, k: 'squat', goal: 20 })); chTap('chT4', () => chCam({ ...o, k: 'plank', goal: 60 })); chTap('chT2', () => chRun({ ...o, goal: 1000 }));
 }
 { const kick = async () => { if (document.hidden) return; if (chU && chDraft.mine().length) await chFlushSay(); chTdTell(); }; window.addEventListener('online', kick); document.addEventListener('visibilitychange', kick); }
-const chTd = { v: store.get('pg.chToday', null), r: null, L: null, Lu: '', at: 0, tm: 0, mt: 0, cb: new Set() };
+const chTd = { v: store.get('pg.chToday', null), r: null, L: null, Lu: '', w: '', o: 0, at: 0, tm: 0, mt: 0, cb: new Set() };
 function chTdSet(L) {
-chTd.L = L; chTd.Lu = chU ? chU.id : ''; clearTimeout(chTd.mt); if (L.length) chTd.mt = setTimeout(() => { chTd.at = 0; chTdTell(); }, chMid() * 1000 + 1500);
+chTd.L = L; chTd.w = chTd.Lu = chU ? chU.id : ''; clearTimeout(chTd.mt); if (L.length) chTd.mt = setTimeout(() => { chTd.at = 0; chTdTell(); }, chMid() * 1000 + 1500);
 const q = L.find(chReady), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
 clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater();
 const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null, f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
 const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${c.kind === 'plank' ? `${chSec(chNow(c))}/${chSec(c.target)}` : `${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}`}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), ok: p.vals[c.day - 1] >= c.target, st: chStreak(c, p), me: i === c.me })) } } : null;
-if (JSON.stringify(n) === JSON.stringify(chTd.v)) return void (ch && chTdTell()); chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
+const of = chTd.o !== chOff; chTd.o = chOff; if (JSON.stringify(n) === JSON.stringify(chTd.v)) return void ((ch || of) && chTdTell()); chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
 }
 const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chTdRdy = c => (chU ? { u: chU.id, c: c.code, t: chReadyT(c), s: chReadyS(c) } : null);
 const chTdLater = () => { clearTimeout(chTd.tm); chTd.tm = setTimeout(() => { chTdLater(); const e = $('#shCh'); if (e && !document.hidden && e.parentElement.getClientRects().length) chTdGet(); }, window.__chPoll || 30000); };
 const chTdOne = c => { if (!c.watch && chTd.L && chU && chTd.Lu === chU.id) { const at = chTd.at; chTdSet(chTd.L.some(x => x.code === c.code) ? chTd.L.map(x => (x.code === c.code ? c : x)) : [c, ...chTd.L]); chTd.at = at; return; } if (chReady(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } };
 const chTdTell = () => chTd.cb.forEach(f => { try { f(); } catch (e) { console.warn('CHAL.on', e); } });
-async function chTdGet() { chTd.at = Date.now(); const had = chAu().user(); if (!(await chSess())) return chTdSet([]); if (!had && chTd.v) chTdTell(); if (chDraft.mine().length) await chFlushSay(); const r = await chApi('ch_list'); if (r.data) chTdSet(r.data.list || []); }
+async function chTdGet() { chTd.at = Date.now(); const had = chAu().user(); chTd.w = had ? had.id : ''; if (!(await chSess())) return chTdSet([]); chTd.w = chU.id; if (!had && chTd.v) chTdTell(); if (chDraft.mine().length) await chFlushSay(); const r = await chApi('ch_list'); if (r.data) chTdSet(r.data.list || []); else if (!r.auth) chTdLater(); }
 const chDoor = () => { chShow(`${chTop('挑战', '', 1)}<section class="ch-hero"><div class="tp"><div class="l"><span>每天一点点</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">${CH_ON.sport ? '登入一次，就可以记运动，也看得到大家今天做了什么。' : '登入一次，就看得到大家的挑战。'}</p><button class="gl-btn ye ch-w" id="chIn">登入</button></section>`); chTap('chIn', () => chNeed(CH_ON.sport ? spMount : chList)); };
 const chSoon = () => chShow(`${chTop('挑战', '', 1)}<section class="ch-hero"><div class="tp"><div class="l"><span>跟朋友一起做</span><div class="n s"><b>快来了</b></div></div><canvas class="ch-me" data-an="cheer"></canvas></div><p class="ch-sl">我们还在试，好了这里就会打开。</p></section>
     <section class="gl ch-card"><ol class="ch-step"><li><b>说好每天做多少</b><span>${chNames('、')}，几天，每人放多少</span></li><li><b>手机帮你数</b><span>俯卧撑用镜头，跑步用 GPS。影片不会离开手机</span></li><li><b>没做的，分给有做的</b><span>钱不经过 app，这里只算数，朋友自己结</span></li></ol></section>`);
 const CHAL = {
 async mount(el) { chIn = 'box'; chBox = el; if (!chAvail()) return void chSoon(); chWait('', 1); const at = chSeq; await chSess(); if (at !== chSeq) return; chU ? (CH_ON.sport ? spMount() : chList()) : chDoor(); },
-today() { if (!chAvail()) return null; if (Date.now() - chTd.at > 6e4 && !document.hidden) chTdGet(); const v = chTd.v, u = chAu().user(); return v && v.on === chToday() && u && u.id === v.u ? v.x : null; },
+today() { if (!chAvail()) return null; const u = chAu().user(); if ((Math.abs(Date.now() - chTd.at) > 6e4 || chTd.w !== (u ? u.id : '')) && !document.hidden) chTdGet(); const v = chTd.v; return v && v.on === chToday() && u && u.id === v.u ? v.x : null; },
 note() { const r = chTd.r, u = chAu().user(); return r && u && u.id === r.u && chAvail() ? r : null; },
 get live() { return !!chAvail(); },
 on(cb) { chTd.cb.add(cb); return () => chTd.cb.delete(cb); },
