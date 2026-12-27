@@ -466,7 +466,7 @@
     if (hit && G.mode !== 'solo') { const col = hit.p.col || (img && zpSample(img, hit.p.chest)), m = col && zpMatch(G, col, me.id); if (m && m.id) nm = (m.mate || !zpFoe(G, me.id, m.id) ? '🤝 ' : '🎯 ') + pname(m.id); }
     zp.aim = hit ? hit.part : null; zp.aimNm = nm;
   }
-  function zpSoloSave() { if (!zp || zp.soloSent) return; zp.soloSent = 1; const G = zpG(); if (!G) return; const mid = me.id, sc = { sc: zp.score, sh: zp.sh, hi: zp.hi, hs: zp.hs }; save(st => { const g = st.g; if (!g || g.seed !== G.seed) return false; g.ps = { ...(g.ps || {}), [mid]: sc }; }); }
+  function zpSoloSave() { if (!zp || zp.soloSent) return; zp.soloSent = 1; const G = zpG(); if (!G) return; const mid = me.id, sc = { sc: zp.score, sh: zp.sh, hi: zp.hi, hs: zp.hs }; saveSure(st => { const g = st.g; if (!g || g.seed !== G.seed) return false; g.ps = { ...(g.ps || {}), [mid]: sc }; if (g.ph === 'over') g.rank = zpRank(g); }); } // 时间到那一刻没网、锁屏：晚一点才送到也要算，名次重排
   function zpHud(G, el, E, now) {
     const hc = zp.hc || (zp.hc = {}), set = (s, v, prop = 'textContent') => { if (hc[s] === v) return; const e = zpQ(s); if (e) { e[prop] = v; hc[s] = v; } };
     const solo = G.mode === 'solo', r = zp.root;
@@ -576,7 +576,7 @@
         html: `<div class="cv" id="zpCv">${over}</div>`,
         bind() {
           on('zpAgain', lobby.start); on('zpLobby', lobby.toLobby);
-          if (g.ph === 'over') { if (zp) { zpCamOff(); zpWake(false); } if (fx.once('zpDone:' + g.seed)) { const won = solo ? g.rank[0] === V.you : g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.rank[0] === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); } return; }
+          if (g.ph === 'over') { if (zp && solo && inG && zp.seed === g.seed) zpSoloSave(); if (zp) { zpCamOff(); zpWake(false); } if (fx.once('zpDone:' + g.seed)) { const won = solo ? g.rank[0] === V.you : g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.rank[0] === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); } return; }
           if (!inG) return;
           const s = zpSetup(V), cv = $('#zpCv'); if (cv && s.root.parentNode !== cv) cv.insertBefore(s.root, cv.firstChild);
           s.root.classList.toggle('reg', g.ph === 'reg'); s.root.classList.toggle('play', g.ph === 'play');
