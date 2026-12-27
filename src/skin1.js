@@ -63,6 +63,7 @@
     return { anim: 'block', t: now / 1000 };
   }
   // 街景（天空、店屋、灯笼合成一张不透明的）。打完按键列不见、画布变高，要照新的大小重画：一格画一点，画好之前先放大旧的那张来用（两张画的是同一块地方）
+  let sfB = null, sfBj = null; // 上一张街景、正在画的那张
   function* sfBgG(key, wx0, wy0, wW, wH, s, dpr) {
     const c = bgkCv(wW * s * dpr, wH * s * dpr), x = c.getContext('2d', { alpha: false }); x.scale(s * dpr, s * dpr); x.lineJoin = x.lineCap = 'round';
       x.translate(-wx0, -wy0); const fk = Math.max((SFB.G - 60 - wy0) / 700, wW * 1.02 / 1100), fw = 1100 * fk; x.fillStyle = '#4a3a6e'; x.fillRect(wx0, wy0, wW, wH); x.save(); x.translate(wx0 + (wW - fw) / 2, SFB.G - 60 - 700 * fk); x.scale(fk, fk); sfFarArt(x, 1100, 700); x.restore(); yield;
@@ -79,9 +80,9 @@
     // 背景
     // 天空、店屋、灯笼合成一张不透明的（没有一层一层叠），每一格只搬一次
     const c0 = Math.min(half, 500), c1 = Math.max(SF.W - half, 500), wx0 = c0 - half, wW = c1 - c0 + 2 * half, wy0 = SF.FLOOR - H * 0.8 / s, wH = H / s, key = 'sfAll' + W + 'x' + H, wr = [wx0, wy0, wW, wH].map(v => Math.round(v)).join(); let all = bgkMem.get(key);
-    if (all) bgkLayer(key); else { const o = sf.bg; if (!sf.bgG || sf.bgG.key !== key) sf.bgG = { key, g: sfBgG(key, wx0, wy0, wW, wH, s, dpr) }; if (o && o.wr === wr && o.o.c.width > 1) { let r = null; const t0 = performance.now(); do r = sf.bgG.g.next(); while (!r.done && performance.now() - t0 < 6); all = r.done ? r.value : null; } else all = wkRun(sf.bgG.g); if (all) sf.bgG = null; }
-    if (all) sf.bg = { wr, o: all };
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (all) ctx.drawImage(all.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - all.c.width, 0), 0); else { const w = Math.ceil(wW * s * dpr); ctx.drawImage(sf.bg.o.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - w, 0), 0, w, sf.canvas.height); } ctx.restore();
+    if (all) bgkLayer(key); else { const o = sfB; if (!sfBj || sfBj.key !== key) sfBj = { key, g: sfBgG(key, wx0, wy0, wW, wH, s, dpr) }; if (o && o.wr === wr && o.o.c.width > 1) { let r = null; const t0 = performance.now(); do r = sfBj.g.next(); while (!r.done && performance.now() - t0 < 6); all = r.done ? r.value : null; } else all = wkRun(sfBj.g); if (all) sfBj = null; }
+    if (all) sfB = { wr, o: all };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (all) ctx.drawImage(all.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - all.c.width, 0), 0); else { const w = Math.ceil(wW * s * dpr); ctx.drawImage(sfB.o.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - w, 0), 0, w, sf.canvas.height); } ctx.restore();
     ctx.save(); ctx.translate(X(0), Y(0)); ctx.scale(s, s);
     for (let i = 0; i < 5; i++) { const k = (now / 2600 + i / 5) % 1; bgkE(ctx, `rgba(255,240,225,${0.2 * (1 - k)})`, 152 + Math.sin(k * 6 + i) * 9, 384 - k * 120, 6 + k * 17); } // 茶室的热气
     ctx.restore();

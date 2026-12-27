@@ -1,6 +1,7 @@
 // 少卡一点（2026-12-27）：1) 灌篮 / 投篮 / 射箭的镜头小画面：镜头有新的一张才画影片，画出来跟直接画一样
 // 2) 3D 游戏第一次画：材质分几格编，编好一定会画出来（不会一直停在天空的颜色）
 const { boot, client, sleep, done } = require('./lib');
+const say = console.log; console.log = (...a) => say(...(a.includes(false) ? ['FAIL'] : []), ...a); // 有一个 false 就算红
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tick = () => { window.__q.f++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   const d = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (s, ...a) { if (s instanceof HTMLVideoElement) window.__q.vid++; return d.call(this, s, ...a); };
@@ -26,10 +27,10 @@ const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tic
   { // 街头打架：画布变高，街景一格画一点，画好之前放大旧的；画好的跟一次画完的一样
     const c = await client('Jia', { init: INIT }); await sleep(500); await c.click('#bot', 300); await c.click('#bot', 300); await c.ev(() => window.__party.lobby.pickGame('street')); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900);
     await c.ev(() => window.__party.save(st => { const q = st.g, b = q.ids.filter(i => i !== window.__party.me.id); q.pair = [b[0], b[1]]; q.queue = [window.__party.me.id, b[0], b[1]]; })); await sleep(300); await c.click('#sfGo', 300).catch(() => 0);
-    for (let i = 0; i < 60 && !(await c.ev(() => !!(window.__party.sf() && window.__party.sf().bg))); i++) await sleep(200);
-    await c.page.setViewportSize({ width: 390, height: 780 }); await sleep(900); await c.ev(() => { window.__s = { n: 0, dark: 0 }; const f = () => { const s = window.__party.sf(); if (s && s.bgG) { window.__s.n++; const p = s.canvas.getContext('2d').getImageData(s.canvas.width >> 1, s.canvas.height >> 1, 1, 1).data; if (p[0] + p[1] + p[2] < 30) window.__s.dark++; } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    for (let i = 0; i < 60 && !(await c.ev(() => !!(window.__party.sf() && window.__party.x('sfB')))); i++) await sleep(200);
+    await c.page.setViewportSize({ width: 390, height: 780 }); await sleep(900); await c.ev(() => { window.__s = { n: 0, dark: 0 }; const f = () => { const s = window.__party.sf(); if (s && window.__party.x('sfBj')) { window.__s.n++; const p = s.canvas.getContext('2d').getImageData(s.canvas.width >> 1, s.canvas.height >> 1, 1, 1).data; if (p[0] + p[1] + p[2] < 30) window.__s.dark++; } requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await c.page.setViewportSize({ width: 390, height: 844 }); await sleep(2500);
-    const r = await c.ev(async () => { const s = window.__party.sf(), g = k => { const q = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; return q; }, A = s.bg.o.c, a = g(A), M = window.__party.x('bgkMem'), wait = !s.bgG; for (const k of [...M.keys()]) if (/^sfAll/.test(k)) M.delete(k); s.bg = null; for (let i = 0; i < 60 && !s.bg; i++) await new Promise(q => requestAnimationFrame(q)); const B = s.bg.o.c, b = g(B); let d = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) d++; return { ...window.__s, done: wait, size: [A.width, A.height, B.width, B.height], d }; });
+    const r = await c.ev(async () => { const s = window.__party.sf(), g = k => { const q = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; return q; }, X = window.__party.x, A = X('sfB').o.c, a = g(A), M = window.__party.x('bgkMem'), wait = !X('sfBj'); for (const k of [...M.keys()]) if (/^sfAll/.test(k)) M.delete(k); X('sfB = null'); for (let i = 0; i < 60 && !X('sfB'); i++) await new Promise(q => requestAnimationFrame(q)); const B = X('sfB').o.c, b = g(B); let d = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) d++; return { ...window.__s, done: wait, size: [A.width, A.height, B.width, B.height], d }; });
     console.log('street', 'background made over several frames', r.n >= 1 && r.done && !r.dark, 'same picture as drawn at once', r.d === 0 && r.size[1] === r.size[3], JSON.stringify(r)); await c.shot('sm3_street'); await c.page.close();
   }
   console.log('ERRORS', JSON.stringify(await done([])));
