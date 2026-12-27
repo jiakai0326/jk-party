@@ -1,0 +1,40 @@
+ok   all 30 old emoji resolve 
+ok   ids and emoji resolve 
+ok   odd keys never null 
+ok   main characters: five, never for strangers or random picks jiakai,waihao,jenson,xuanfeng,junshi
+ok   name, job, line 12 characters
+ok   20 bots, none is a main character 
+ok   bots differ from humans and each other ["cat","tiger","fox","can"]
+ok   same pick on both phones [[["4it0qexi","cat",false],["z6hbp5h0","tiger",false],["bot23p8dx79","fox",true],["botj894gric","can",true]],[["4it0qexi","cat",false],["z6hbp5h0","tiger",false],["bot23p8dx79","fox",true],["botj894gric","can",true]]]
+ok   all contract anims exist 
+ok   no NaN in any pose 
+ok   loops close 
+ok   mesh has no NaN 
+ok   triangle budget jiakai0 4366, jiakai1 1584, waihao0 4785, waihao1 1557, jenson0 4891, jenson1 1630, xuanfeng0 4828, xuanfeng1 1684, junshi0 4518, junshi1 1412, fox0 3724, fox1 1204, panda0 3422, panda1 1078, frog0 3663, frog1 1143, tiger0 3484, tiger1 1358, can0 3324, can1 1002, bunny0 4124, bunny1 1138, cat0 4087, cat1 1381
+ok   sizes differ, even:true makes them equal (2D) {"g0":196,"g1":213,"p0":188,"p1":172}
+ok   portraits and 2D work without three 
+ok   2D draws in every view, feet on the ground 
+ok   a slow frame draws at most 7 new poses, later frames finish the rest {"slow":1,"all":14}
+ok   three loaded 
+ok   3D: no NaN bones in any anim 
+ok   dispose frees everything [{"geometries":0,"textures":0},{"geometries":0,"textures":0},0,2]
+ok   draw calls 12 chars: lod0 24 calls 17248 tris 45.7ms, lod1 24 calls 17248 tris 45.5ms (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)), tick 0.02ms
+ok   fwd: faces the way you ask 
+ok   even:true makes 3D heights equal []
+ok   head anchor sits near the top 1.03
+ok   room: everyone is a drawn body, no emoji, mic ring still works {"n":4,"img":true,"mv":true,"txt":true}
+ok   avatars are portraits, round, still draggable 4 on screen, avatar() 1.3us each
+ok   picker upright: all 12 and the button on screen {"n":12,"all":true,"ok":true,"hit":true,"stage":429,"over":false,"act":"花姐"}
+ok   picker sideways: all 12 and the button on screen {"n":12,"all":true,"ok":true,"hit":true,"stage":390,"over":false,"act":"花姐"}
+ok   picker on a small phone (360x640) {"n":12,"all":true,"ok":true,"hit":true,"stage":332,"over":false,"act":"花姐"}
+ok   swipe changes character 花姐 -> Jia Kai 77 ms
+ok   only looking does not change it 
+ok   confirm: the other phone sees it, picker closed cat -> jiakai
+ok   picker leaves nothing behind cache 0
+ok   close keeps the old pick 
+ok   picker still there 
+ok   home shows a drawn character 0.23
+ok   no internet: picker works in 2D, old emoji 🐶 kept {"three":false,"two":true,"ink":0.24860560401797516,"nm":"阿狐"}
+ok   no internet: choice saved 
+BAD 0
+ERRORS []
