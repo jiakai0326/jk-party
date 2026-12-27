@@ -29,6 +29,7 @@ function mkClient(net, id) {
     bcast: m => { if (c.off) return; const k = env.POS_T.has(m.t) ? m.t + ':' + (m.id || '') : null, i = k ? c.out.findIndex(q => q.k === k) : -1; if (i >= 0) c.out[i].p = m; else c.out.push({ k, p: m }); },
     save: fn => { if (c.off) return Promise.resolve(false); const next = clone(env.S); if (fn(next) === false) return Promise.resolve(false); env.S = next; env.role = next.hostId === id ? 'host' : 'guest'; net.saves++;
       net.at(net.lat, () => { const t2 = clone(net.truth); if (fn(t2) === false) return; net.truth = t2; net.push(); }); return Promise.resolve(true); },
+    saveSure: (fn, keep) => { if (!c.off) return env.save(fn); net.at(1000, () => { if (env.S && env.S.phase === 'play' && (!keep || keep())) env.saveSure(fn, keep); }); return Promise.resolve(false); }, saveOne: (fn, keep) => env.saveSure(fn, keep), // 断网：每秒再存（跟 app.js 一样）
   };
   c.flush = () => { if (!c.out.length) return; const b = c.out.map(q => clone(q.p)); c.out = []; c.outAt = net.now; net.sent += net.clients.length - 1;
     for (const o of net.clients) if (o !== c && !o.off) net.at(net.lat + Math.random() * net.jit, () => { if (o.off) return; const G = o.env.S && o.env.S.phase === 'play' && o.env.GAMES.bond; if (G) for (const m of b) G.onMsg(m); }); };
