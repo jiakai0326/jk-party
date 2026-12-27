@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.97.0 — 2026-12-27 09:17
+- 上线：旧手机按开始不会停很久，数俯卧撑少漏很多（v0.97.0）
+- Previous README: `docs/archive/README_2026-12-27_0917.md`
+
 ## v0.96.0 — 2026-12-27 07:24
 - 上线：房主走掉游戏接得下去，断线更快发现（v0.96.0）
 - Previous README: `docs/archive/README_2026-12-27_0724.md`
