@@ -445,7 +445,7 @@ ${real === 'duel' && V.players.length > 2 ? `<p class="hint">单挑赛一场先�
     },
     view: st => st.g, stop: wlStop, onMsg: wlMsg,
     render(V) {
-      const g = V.g, done = g.ph === 'over', T = ['🔴 红队', '🔵 蓝队'], w = id => (id === V.you ? '你' : esc(pname(id))), md = ['🥇', '🥈', '🥉'];
+      const g = V.g, done = g.ph === 'over', T = ['🔴 红队', '🔵 蓝队'], w = id => esc(pname(id)) + (id === V.you ? '（你）' : ''), md = ['🥇', '🥈', '🥉'];
       const head = !done ? '' : g.mode === 'team' ? `${T[g.winT]} 赢了` : `${esc(pname(g.win))} 赢了`, acc = id => { const n = g.ns[id] || 0; return n ? `${Math.round((g.ko[id] || 0) / n * 100)}% 打中` : ''; };
       const val = id => (g.mode === 'duel' && !g.T ? `${g.sc[id]} 分` : g.mode === 'ffa' ? `${g.sc[id]} 分` : g.T ? '' : `打中 ${g.ko[id] || 0}`), sub = g.mode === 'team' ? `🔴 ${g.rw[0]} : ${g.rw[1]} 🔵` : g.T ? `单挑赛 · ${g.ids.length} 个人` : g.mode === 'ffa' ? `大混战 · 每人当 ${g.laps} 次枪手` : `1 对 1 · 先到 ${g.need} 分`;
       const end = done ? `<div class="endcard"><h3>🧱 ${head}</h3><p class="sub">${sub}</p>${g.rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.mode === 'team' ? (g.team[id] ? '🔵' : '🔴') : md[i] || i + 1}</span>${avatar(id, 'sm')}<span>${w(id)}</span><b>${val(id)} <small>${acc(id)}</small></b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="wlAgain">再来一局</button><button class="btn" id="wlLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
