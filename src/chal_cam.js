@@ -1,7 +1,7 @@
   // ═══ 🤝 挑战：手机镜头数俯卧撑、深蹲，算平板撑（画面）═══ 怎样算一下在 chal_count.js。认姿势的模型跟「真人枪战」共用（g_zap.js 的 zpLoadVis）。
   // 画面只在手机里认，不上传、不录影；只存几下、几点、多久。
   const chWake = () => { let w = null, on = true; const go = async () => { try { if (on && !w && navigator.wakeLock && !document.hidden) { const x = await navigator.wakeLock.request('screen'); if (!on) { x.release(); return; } w = x; x.addEventListener('release', () => { w = null; }); } } catch {} }; const vc = () => { if (!document.hidden) go(); }; document.addEventListener('visibilitychange', vc); go(); return { ok: () => !!w, off() { on = false; document.removeEventListener('visibilitychange', vc); try { w && w.release(); } catch {} w = null; } }; }; // 屏幕不要自己暗
-  const CH_TIP = { load: '载入认人工具…', none: '看不到你，退后一点', far: '离太远，靠近一点', cam: '镜头停了，正在重开…', arm: '看不清楚你的手', body: '脚也要在画面里', flat: '身体放平，做俯卧撑的姿势', side: '手机放旁边，从侧面拍', line: '身体要直，屁股不要翘', hand: '手撑在肩膀下面', hold: '手伸直，停一下', go: '可以了，开始！', low: '再低一点', lock: '手要伸直', dark: '太暗看不清楚，开灯或靠近一点', slow: '手机认得有点慢，做慢一点' };
+  const CH_TIP = { load: '载入认人工具…', none: '看不到你，退后一点', far: '离太远，靠近一点', cam: '镜头停了，正在重开…', arm: '看不清楚你的手', body: '脚也要在画面里', flat: '身体放平，做俯卧撑的姿势', turn: '手机歪了，把它转正', side: '手机放旁边，从侧面拍', line: '身体要直，屁股不要翘', hand: '手撑在肩膀下面', hold: '手伸直，停一下', go: '可以了，开始！', low: '再低一点', lock: '手要伸直', dark: '太暗看不清楚，开灯或靠近一点', slow: '手机认得有点慢，做慢一点' };
   const CH_TIPS = { // 每种运动自己的话（没写的用上面的）
     squat: { arm: '看不清楚你', body: '从头到脚都要在画面里', stand: '站直，停一下', low: '再低一点，大腿要平', lock: '要站直才算一下' },
     plank: { arm: '看不清楚你的手肘', body: '脚也要在画面里', flat: '身体放平，做平板撑的姿势', hold: '好，不要动', go: '很好，撑住！', low: '手肘撑起来，身体离地', knee: '膝盖离地，脚伸直', sag: '腰塌了，肚子收紧', high: '屁股太高，放低一点' },
