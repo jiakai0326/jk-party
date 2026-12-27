@@ -89,7 +89,7 @@
   function hmFrame() {
     const G = S && S.phase === 'play' && S.game === 'hao' && S.g; if (!G || !hm) return;
     const now = performance.now(), dt = Math.min(0.05, (now - hm.last) / 1000); hm.last = now;
-    const el = fx.t('hao:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play';
+    const el = fx.tk('hao:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play';
     for (const id of G.ids) { // 复活了：跳到复活点
       const L = (G.life || {})[id] || 0; if (hm.life[id] === L) continue; hm.life[id] = L;
       if (id === me.id || (role === 'host' && isBot(id))) { hmSpawn(G, id); if (id === me.id) { hm.smokeLeft = 1; hm.photoLeft = HM.PHOTOS; hm.typed = ''; hm.cd = 0; hm.zoomTo = 0; hm.shoeTo = 0; hm.zoom = false; render(true); } else delete hm.bots[id]; }
@@ -184,7 +184,7 @@
   }
   function hmFire(n) {
     const G = S && S.g; if (!hm || !G || S.game !== 'hao' || G.ph !== 'play' || !hmAlive(G, me.id)) return;
-    if (fx.t('hao:' + G.seed) / 1000 - 3.2 < 0) return;
+    if (fx.tk('hao:' + G.seed) / 1000 - 3.2 < 0) return;
     const now = Date.now(); if (now < hm.cd) { fx.toast('⏳ 等一下才可以再按'); return; }
     const t = G.ids.find(id => id !== me.id && hmAlive(G, id) && G.num[id] === n);
     if (!t) { hm.cd = now + HM.CD; hm.flash = { at: performance.now(), ok: 0 }; sfx.err(); fx.vib(80); fx.toast(`❌ 没有人是 ${n}（等 3 秒）`); return; }

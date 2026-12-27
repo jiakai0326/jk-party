@@ -1153,8 +1153,12 @@
       const d = document.createElement('div'); d.className = 'bigword ' + cls; d.textContent = text; layer.appendChild(d);
       d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1500, fill: 'both' }).onfinish = () => d.remove();
     };
-    return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, del: key => seen.delete(key), reset: () => seen.clear() };
+    const cd = (key, ms) => performance.now() + ms - tk(key); // 倒数 ms 之后开打的那一刻；重开网页也一样
+    return { t, tk, cd, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, del: key => seen.delete(key), reset: () => seen.clear() };
   })();
+
+  // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。只记最后一局，同一局才拿得到；一秒最多写一次
+  const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
 
   const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
   const RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
@@ -2128,10 +2132,10 @@
     swStop();
     const canvas = document.createElement('canvas');
     const pts = SW.course(g.seed, g.type), screen = g.mode === 'screen';
-    sw = { key, canvas, raf: 0, pts, bodies: {}, inputs: {}, ghosts: {}, trail: {}, lastSend: 0, force: false, reported: false, local: performance.now() + 3600, wall: -900, watch: null, cdn: 4, stat: {}, lastQ: {}, fz: 0, ssAt: 0, stars: Array.from({ length: 60 }, () => [Math.random(), Math.random() * 0.6, Math.random()]) };
+    sw = { key, canvas, raf: 0, pts, bodies: {}, inputs: {}, ghosts: {}, trail: {}, lastSend: 0, force: false, reported: false, local: fx.cd('swing:' + key, 3600), wall: -900, watch: null, cdn: 4, stat: {}, lastQ: {}, fz: 0, ssAt: 0, stars: Array.from({ length: 60 }, () => [Math.random(), Math.random() * 0.6, Math.random()]) };
     const sim = screen ? (role === 'host' ? g.ids : []) : g.ids.includes(me.id) ? [me.id] : [];
-    sim.forEach(id => (sw.bodies[id] = SW.newBody(pts)));
-    if (!screen) g.ids.forEach(id => { if (id !== me.id) sw.ghosts[id] = { b: SW.newBody(pts), h: 0, ox: 0, oy: 0, at: 0 }; });
+    const old = rel.get('swing:' + key) || {}; sim.forEach(id => (sw.bodies[id] = Object.assign(SW.newBody(pts), old[id]))); // 重开网页：荡到哪里接着荡
+    if (!screen) g.ids.forEach(id => { if (id !== me.id) sw.ghosts[id] = { b: SW.newBody(pts), h: 0, ox: 0, oy: 0, at: performance.now() }; });
     sw.kd = e => { if (e.code === 'Space') { e.preventDefault(); swHold(true); } };
     sw.ku = e => { if (e.code === 'Space') swHold(false); };
     window.addEventListener('keydown', sw.kd); window.addEventListener('keyup', sw.ku);
@@ -2204,13 +2208,14 @@
       sw.ssAt = now;
       bcast({ t: 'ss', s: Object.fromEntries(Object.entries(sw.bodies).map(([id, b]) => [id, [Math.round(b.best / 10), (b.out ? 1 : 0) | (b.fin ? 2 : 0) | (b.dead > 0 ? 4 : 0)]])) });
     }
+    rel.put('swing:' + sw.key, () => sw.bodies);
     // 交成绩
     const done = b => b.out || b.fin || b.t > (type === 'race' ? 150 : 400);
     const mine = Object.entries(sw.bodies);
     if (!sw.reported && mine.length && mine.every(([, b]) => done(b))) {
       sw.reported = true;
       const out = Object.fromEntries(mine.map(([id, b]) => [id, { t: Math.round(b.t * 100) / 100, dist: Math.round(b.best), fin: !!b.fin, out: !!b.out, won: !!b.won, why: b.why || '' }]));
-      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.results = { ...(gg.results || {}), ...out }; if (gg.ids.every(id => gg.results[id])) swFinish(st); });
+      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.results = { ...out, ...(gg.results || {}) }; if (gg.ids.every(id => gg.results[id])) swFinish(st); });
     }
     // 房主：有人断线没交成绩，帮他补上，不要卡住大家
     if (role === 'host' && g.mode === 'phone' && now - sw.fz > 1000) {
@@ -2466,10 +2471,11 @@
     if (sh && sh.key === key) return sh;
     shStop();
     const canvas = document.createElement('canvas');
-    sh = { key, canvas, raf: 0, map: SH.map(g.seed, g.ids.length), local: performance.now() + 3600, mine: {}, others: {}, bullets: [], kills: {}, deaths: {}, feed: [], sent: 0, outShots: [], stickL: null, stickR: null, keys: {}, mouse: null, ended: false, cdn: 4, sparks: [] };
+    sh = { key, canvas, raf: 0, map: SH.map(g.seed, g.ids.length), local: fx.cd('shoot:' + key, 3600), mine: {}, others: {}, bullets: [], kills: {}, deaths: {}, feed: [], sent: 0, outShots: [], stickL: null, stickR: null, keys: {}, mouse: null, ended: false, cdn: 4, sparks: [] };
     g.ids.forEach(id => { sh.kills[id] = 0; sh.deaths[id] = 0; });
     const mineIds = [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])].filter(id => g.ids.includes(id));
     mineIds.forEach(id => { const s = sh.map.spawns[(g.ids.indexOf(id) * 5 + 1) % sh.map.spawns.length]; sh.mine[id] = { id, ang: 0, cd: 0, bot: isBot(id), x: s[0], y: s[1], hp: 100, alive: true, respawn: 0, inv: 0 }; });
+    const old = rel.get('shoot:' + key); if (old) { Object.assign(sh.kills, old.k); Object.assign(sh.deaths, old.d); for (const id in old.m) if (sh.mine[id]) { const [x, y, hp] = old.m[id]; Object.assign(sh.mine[id], { x, y, hp, alive: hp > 0, respawn: hp > 0 ? 0 : 2 }); } } // 重开网页：几杀几死、血、位置接着
     const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r.width]; };
     canvas.addEventListener('pointerdown', e => {
       e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -2500,7 +2506,7 @@
       try {
         const left = sh.local + G2.dur * 1000 - now, c = Math.ceil((sh.local - now) / 1000);
         if (c !== sh.cdn && c >= 0 && c <= 3) { sh.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
-        if (now >= sh.local && left > 0 && G2.ph === 'run') shTick(G2, dt, now);
+        if (now >= sh.local && left > 0 && G2.ph === 'run') { shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); }
         if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
@@ -2526,6 +2532,7 @@
     sh.outShots.push([b.id, Math.round(x), Math.round(y), +a.toFixed(2), performance.now()]);
     if (b.id === me.id) sfx.shoot();
   }
+  const shKeep = () => ({ k: sh.kills, d: sh.deaths, m: Object.fromEntries(Object.values(sh.mine).map(b => [b.id, [Math.round(b.x), Math.round(b.y), b.alive ? b.hp : 0]])) });
   function shDie(victim, killer) {
     sh.deaths[victim] = (sh.deaths[victim] || 0) + 1;
     if (killer && killer !== victim) sh.kills[killer] = (sh.kills[killer] || 0) + 1;
@@ -3535,6 +3542,7 @@
       const out = {}; for (const id of [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])]) if ((tg.n[id] || 0) !== (tg.last[id] || 0)) out[id] = tg.last[id] = tg.n[id] || 0;
       if (Object.keys(out).length) { tg.sent = now; bcast({ t: 'tg', n: out }); }
     }
+    if (run) rel.put('tug:' + tg.key, () => tg.n);
     const over = Math.abs(pos) >= 1 || el >= g.dur;
     if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
       tg.ended = true;
@@ -3567,7 +3575,7 @@
           <div class="bar">${inGame && !done ? `<button class="tapbtn nohold ${my ? 'blue' : 'red'}" id="tgTap">拉！<small>你点了 <i id="tgMe">0</i> 下</small></button>` : done ? '' : `<div class="wait">这局你在旁边看</div>`}</div>`,
         bind() {
           const key = V.gid + ':' + g.seed;
-          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: performance.now() + 3600, n: {}, last: {}, bot: {}, sent: 0, show: 0, c: 9, ended: false }; tg.iv = setInterval(tgTick, 50); }
+          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: fx.cd('tug:' + key, 3600), n: rel.get('tug:' + key) || {}, last: {}, bot: {}, sent: 0, show: 0, c: 9, ended: false }; tg.iv = setInterval(tgTick, 50); }
           const b = $('#tgTap');
           if (b) b.onpointerdown = e => { e.preventDefault(); const el = (performance.now() - tg.local) / 1000; if (el < 0 || el > g.dur || S.g.ph !== 'run') return; tg.n[me.id] = (tg.n[me.id] || 0) + 1; sfx.tap(); b.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 80 }); };
           on('tgAgain', lobby.start); on('tgLobby', lobby.toLobby);
@@ -3945,8 +3953,14 @@
     if (fl && fl.key === key) return fl;
     flStop();
     const canvas = document.createElement('canvas');
-    fl = { key, canvas, local: performance.now() + 3600, pipes: FL.pipes(g.seed), me: g.ids.includes(me.id) ? { y: 300, vy: 0, alive: true, x: 0 } : null, rem: {}, bots: {}, dead: {}, sent: 0, botSent: 0, ended: false, c: 9, last: performance.now(), stars: Array.from({ length: 40 }, () => [Math.random(), Math.random() * 0.7, Math.random()]) };
-    if (role === 'host') g.ids.filter(isBot).forEach((id, i) => (fl.bots[id] = { y: 300 + (i % 5) * 14 - 28, vy: 0, alive: true, x: 0, off: (Math.random() - 0.5) * 26, bad: 0, seen: -1, skill: 0.02 + Math.random() * 0.05 }));
+    fl = { key, canvas, local: fx.cd('flap:' + key, 3600), pipes: FL.pipes(g.seed), me: g.ids.includes(me.id) ? { y: 300, vy: 0, alive: true, x: 0 } : null, rem: {}, bots: {}, dead: {}, sent: 0, botSent: 0, ended: false, c: 9, last: performance.now(), stars: Array.from({ length: 40 }, () => [Math.random(), Math.random() * 0.7, Math.random()]) };
+    const el0 = (performance.now() - fl.local) / 1000, old = rel.get('flap:' + key); // 重开网页：谁撞了、飞多远都还在；自己还没撞就从洞口中间接着飞，先给 1.5 秒
+    if (el0 > 0) {
+      const x0 = FL.x(el0), p = fl.pipes[Math.max(0, Math.floor((x0 - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1)]; if (old) fl.dead = old;
+      if (fl.me && fl.dead[me.id] != null) { fl.me.alive = false; fl.me.x = fl.dead[me.id]; bcast({ t: 'fd', id: me.id, x: fl.me.x }); } else if (fl.me && p) { fl.me.y = p.c; fl.safe = performance.now() + 1500; }
+      for (const id of g.ids) if (id !== me.id && fl.dead[id] == null) fl.rem[id] = { y: p ? p.c : 300, vy: 0, at: performance.now(), lx: x0 };
+    }
+    if (role === 'host' && el0 <= 0) g.ids.filter(isBot).forEach((id, i) => (fl.bots[id] = { y: 300 + (i % 5) * 14 - 28, vy: 0, alive: true, x: 0, off: (Math.random() - 0.5) * 26, bad: 0, seen: -1, skill: 0.02 + Math.random() * 0.05 }));
     canvas.onpointerdown = e => { e.preventDefault(); flFlap(); };
     fl.kd = e => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); flFlap(); } }; window.addEventListener('keydown', fl.kd);
     const loop = () => {
@@ -3958,9 +3972,10 @@
       if (now >= fl.local && G.ph === 'run') {
         const step = (b, mine) => {
           b.vy += FL.G * dt; b.y += b.vy * dt; if (b.y < FL.R) { b.y = FL.R; b.vy = 0; }
-          if (FL.hit(fl.pipes, x, b.y)) { b.alive = false; b.x = x; fl.dead[mine ? me.id : b.id] = x; return true; }
+          if (FL.hit(fl.pipes, x, b.y)) { b.alive = false; b.x = x; fl.dead[mine ? me.id : b.id] = x; rel.put('flap:' + key, () => fl.dead, 1); return true; }
         };
-        if (fl.me && fl.me.alive && !fl.me.go && t < 1.3) { /* 开始 1.3 秒内还没点：先浮着，不会一开始就掉下去 */ }
+        rel.put('flap:' + key, () => fl.dead);
+        if (fl.me && fl.me.alive && !fl.me.go && (t < 1.3 || now < fl.safe)) { /* 开始 1.3 秒内还没点：先浮着，不会一开始就掉下去 */ }
         else if (fl.me && fl.me.alive) {
           if (step(fl.me, true)) { sfx.die(); fx.shake('#flcv'); fx.vib(120); bcast({ t: 'fd', id: me.id, x: Math.round(x) }); }
           else if (now - fl.sent > 900) { fl.sent = now; bcast({ t: 'fp', id: me.id, y: Math.round(fl.me.y), vy: Math.round(fl.me.vy) }); }
@@ -4037,7 +4052,7 @@
       if (!fl) return; const now = performance.now(), x = FL.x(Math.max(0, (now - fl.local) / 1000));
       if (m.t === 'fp' && m.id !== me.id) fl.rem[m.id] = { y: m.y, vy: m.vy, at: now, lx: x };
       if (m.t === 'fb' && role !== 'host') for (const [id, y, vy] of m.b) fl.rem[id] = { y, vy, at: now, lx: x };
-      if (m.t === 'fd' && m.id !== me.id && !(role === 'host' && fl.bots[m.id])) { if (fl.dead[m.id] == null) { fl.dead[m.id] = m.x; sfx.pop(); } }
+      if (m.t === 'fd' && m.id !== me.id && !(role === 'host' && fl.bots[m.id])) { if (fl.dead[m.id] == null) { fl.dead[m.id] = m.x; rel.put('flap:' + fl.key, () => fl.dead, 1); sfx.pop(); } }
     },
     render(V) {
       const g = V.g, done = g.ph === 'done', res = g.results || {}, rank = flRank(g);
@@ -4365,9 +4380,10 @@
       else if (!safe.has(i) && a < 0.7) { grid[i] = 2; if (b < 0.17) pwAt[i] = 'b'; else if (b < 0.36) pwAt[i] = 'r'; }
     }
     const ent = (id, i) => ({ id, c: sp[i % sp.length], pc: sp[i % sp.length], dir: -1, want: -1, alive: true, nb: 1, r: 2 });
-    bl = { key, W, H, grid, pwAt, pw: new Map(), bombs: new Map(), fires: [], seq: 0, canvas: document.createElement('canvas'), local: performance.now() + 3600, acc: 0, last: performance.now(), ring: 0,
+    bl = { key, W, H, grid, pwAt, pw: new Map(), bombs: new Map(), fires: [], seq: 0, canvas: document.createElement('canvas'), local: fx.cd('blast:' + key, 3600), acc: 0, last: performance.now(), ring: 0,
       me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, told: [], sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
     g.ids.forEach((id, i) => { if (id === me.id) return; if (role === 'host' && isBot(id)) bl.bots[id] = ent(id, i); else bl.rem[id] = { ...ent(id, i), at: performance.now() }; });
+    blBack(rel.get('blast:' + key));
     const kmap = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
     bl.kd = e => { if (e.key in kmap) { e.preventDefault(); bl.keys[e.key] = 1; if (bl.me) bl.me.want = kmap[e.key]; } if (e.key === ' ') { e.preventDefault(); blDrop(bl.me); } };
     bl.ku = e => { if (e.key in kmap) { delete bl.keys[e.key]; if (bl.me && bl.me.want === kmap[e.key]) bl.me.want = -1; } };
@@ -4386,6 +4402,14 @@
     };
     bl.raf = requestAnimationFrame(loop);
     return bl;
+  }
+  // 重开网页：箱子、炸弹、道具、谁死了、自己（和房主的电脑）在哪一格都接着，不会死了又活
+  const blKeep = () => { const e = x => [x.c, x.nb, x.r, x.alive ? 1 : 0]; return { g: [...bl.grid].join(''), w: [...bl.pw], b: [...bl.bombs.values()], d: bl.dead, k: bl.kills, e: Object.fromEntries([bl.me, ...Object.values(bl.bots), ...Object.values(bl.rem)].filter(Boolean).map(x => [x.id, e(x)])) }; };
+  function blBack(o) {
+    if (!o || !o.g || o.g.length !== bl.grid.length) return;
+    for (let i = 0; i < o.g.length; i++) { bl.grid[i] = +o.g[i]; if (bl.grid[i] !== 2) delete bl.pwAt[i]; }
+    bl.pw = new Map(o.w); bl.bombs = new Map(o.b.map(b => [b.id, b])); bl.dead = o.d; bl.kills = o.k; bl.seq = Math.floor(performance.now()) % 1e6 + 1000;
+    for (const [id, [c, nb, r, al]] of Object.entries(o.e)) { const x = bl.me && id === me.id ? bl.me : bl.bots[id] || bl.rem[id]; if (x) { Object.assign(x, { c, pc: c, nb, r, alive: !!al }); if (!al && bl.dead[id] && x !== bl.rem[id]) bl.told.push({ m: { t: 'bd', id, by: bl.dead[id].by, at: bl.dead[id].t }, n: 0, at: performance.now() }); } }
   }
   const BL_RESEND = [1000, 2000, 4000, 8000];
   // 活了多久：有收到「他死了」就用那个时间；一直没消息的人（关屏幕 / 断线 / 那条消息不见了）算到最后一次有消息为止，不可以算「没死」
@@ -4420,6 +4444,7 @@
     if (!e.alive) return; e.alive = false; bl.dead[e.id] = { t: Math.round(tg), by };
     if (by && by !== e.id) bl.kills[by] = (bl.kills[by] || 0) + 1;
     const m = { t: 'bd', id: e.id, by, at: Math.round(tg) }; bcast(m); bl.told.push({ m, n: 0, at: performance.now() }); // 这一条不见了，别人会以为他还活着（结果会写「没死」）→ blFrame 会再补发
+    rel.put('blast:' + bl.key, blKeep, 1);
     if (e === bl.me) { sfx.die(); fx.shake('#blcv'); fx.vib(200); fx.flash(); }
   }
   function blMove(e) { // 走一格：想走的方向走得通就走，走不通就停
@@ -4476,6 +4501,7 @@
       const f = bl.fires.find(f => f.cells.includes(e.c)); if (f) blKill(G, e, f.own, tg);
     }
     for (const d of bl.told) if (now - d.at > BL_RESEND[Math.min(d.n, BL_RESEND.length - 1)]) { d.at = now; d.n++; bcast(d.m); } // 「谁死了」补发：1、2、4 秒后，之后每 8 秒一次（一条很小，收过的人不会算第二次）
+    rel.put('blast:' + bl.key, blKeep);
     if (role !== 'host' || bl.ended) return;
     const alive = G.ids.filter(id => !bl.dead[id] && (id === me.id || bl.bots[id] || (bl.rem[id] && now - bl.rem[id].at < 6000)));
     const done = G.ids.length > 1 ? (G.teams ? new Set(alive.map(id => blTeam(G, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -6610,6 +6636,7 @@
     const canvas = document.createElement('canvas');
     su = { key, canvas, cars: {}, inp: {}, my: { x: 0, y: 0, dash: 0 }, sent: 0, sentK: '', snap: 0, last: performance.now(), out: [], ended: false, dcd: 0, keys: {} };
     g.ids.forEach((id, i) => { const a = (i / g.ids.length) * Math.PI * 2; su.cars[id] = { x: Math.cos(a) * 200, y: Math.sin(a) * 200, vx: 0, vy: 0, tx: Math.cos(a) * 200, ty: Math.sin(a) * 200, out: false }; su.inp[id] = { x: 0, y: 0 }; });
+    const old = rel.get('sumo:' + key); if (old) { su.out = old.o; for (const id in old.c) if (su.cars[id]) { const [x, y, o] = old.c[id]; Object.assign(su.cars[id], { x, y, tx: x, ty: y, out: !!o }); } } // 重开网页：掉下去的不会回来
     const km = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
     su.kd = e => { if (km[e.key]) { su.keys[e.key] = km[e.key]; e.preventDefault(); } if (e.key === ' ') su.my.dash = 1; };
     su.ku = e => { delete su.keys[e.key]; };
@@ -6620,22 +6647,24 @@
   function suFrame() {
     const G = S && S.phase === 'play' && S.game === 'sumo' && S.g; if (!G || !su) return;
     const now = performance.now(), dt = Math.min(0.05, (now - su.last) / 1000); su.last = now;
-    const el = fx.t('sumo:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', Rr = Math.max(SU.R1, SU.R0 - Math.max(0, el - 8) * SU.SHRINK / 10);
+    const el = fx.tk('sumo:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', Rr = Math.max(SU.R1, SU.R0 - Math.max(0, el - 8) * SU.SHRINK / 10);
     // 我的输入
     if (G.ids.includes(me.id)) { let dx = 0, dy = 0; Object.values(su.keys).forEach(v => { dx += v[0]; dy += v[1]; }); if (su.my.joy) { dx = su.my.joy.x; dy = su.my.joy.y; } su.my.x = dx; su.my.y = dy; su.dcd = Math.max(0, su.dcd - dt);
       const dash = su.my.dash && !su.dcd ? 1 : 0; if (su.my.dash) { su.my.dash = 0; if (dash) { su.dcd = SU.DCD; sfx.whoosh(); fx.vib(30); } }
       const k = `${Math.round(dx * 10)}:${Math.round(dy * 10)}`; if (k !== su.sentK || dash || now - su.sent > 600) { su.sentK = k; su.sent = now; if (role === 'host') Object.assign(su.inp[me.id], { x: dx, y: dy, d: dash || su.inp[me.id].d }); else bcast({ t: 'su', id: me.id, x: Math.round(dx * 100) / 100, y: Math.round(dy * 100) / 100, d: dash }); } }
     if (role === 'host' && run) suSim(G, dt, Rr, el);
+    if (run) rel.put('sumo:' + su.key, suKeep);
     // 别人：往房主的位置慢慢靠
     if (role !== 'host') for (const c of Object.values(su.cars)) { const a = Math.min(1, dt * 12); c.x += (c.tx - c.x) * a; c.y += (c.ty - c.y) * a; }
     suDraw(G, el, Rr);
   }
+  const suKeep = () => ({ o: su.out, c: Object.fromEntries(Object.entries(su.cars).map(([id, c]) => [id, [Math.round(c.x), Math.round(c.y), c.out ? 1 : 0]])) });
   function suSim(G, dt, Rr, el) {
     const ids = G.ids.filter(id => !su.cars[id].out);
     ids.filter(isBot).forEach(id => { const c = su.cars[id], tgt = ids.filter(o => o !== id).map(o => su.cars[o]).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; let dx = -c.x, dy = -c.y; if (tgt) { dx = tgt.x - c.x + (-c.x) * 0.4; dy = tgt.y - c.y + (-c.y) * 0.4; } if (Math.hypot(c.x, c.y) > Rr * 0.75) { dx = -c.x; dy = -c.y; } const l = Math.hypot(dx, dy) || 1; su.inp[id] = { x: dx / l, y: dy / l, d: tgt && Math.hypot(tgt.x - c.x, tgt.y - c.y) < 90 && Math.random() < 0.03 ? 1 : 0 }; });
     for (const id of ids) { const c = su.cars[id], p = su.inp[id] || {}; const l = Math.hypot(p.x || 0, p.y || 0), ux = l > 1 ? p.x / l : p.x || 0, uy = l > 1 ? p.y / l : p.y || 0; c.vx += ux * SU.ACC * dt; c.vy += uy * SU.ACC * dt; if (p.d) { const dl = Math.hypot(ux, uy) || 1; c.vx += (ux / dl) * SU.DASH; c.vy += (uy / dl) * SU.DASH; p.d = 0; } c.vx -= c.vx * SU.DRAG * dt; c.vy -= c.vy * SU.DRAG * dt; c.x += c.vx * dt; c.y += c.vy * dt; }
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = su.cars[ids[i]], b = su.cars[ids[j]], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = SU.CAR * 2; if (d < m && d > 0) { const nx = dx / d, ny = dy / d, ov = (m - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov; const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { const imp = -1.5 * rv; a.vx -= imp * nx * 0.5 * 1.3; a.vy -= imp * ny * 0.5 * 1.3; b.vx += imp * nx * 0.5 * 1.3; b.vy += imp * ny * 0.5 * 1.3; if (-rv > 150) bcast({ t: 'sb' }), sfx.hit(); } } }
-    for (const id of ids) { const c = su.cars[id]; if (Math.hypot(c.x, c.y) > Rr + SU.CAR * 0.4) { c.out = true; su.out.push(id); bcast({ t: 'so', id }); sfx.boom(); } }
+    for (const id of ids) { const c = su.cars[id]; if (Math.hypot(c.x, c.y) > Rr + SU.CAR * 0.4) { c.out = true; su.out.push(id); rel.put('sumo:' + su.key, suKeep, 1); bcast({ t: 'so', id }); sfx.boom(); } }
     if (performance.now() - su.snap > 66) { su.snap = performance.now(); bcast({ t: 'ss', c: Object.fromEntries(G.ids.map(id => { const c = su.cars[id]; return [id, [Math.round(c.x), Math.round(c.y), c.out ? 1 : 0]]; })) }); }
     const alive = G.ids.filter(id => !su.cars[id].out);
     if (!su.ended && (alive.length <= 1 && G.ids.length > 1 || alive.length === 0)) { su.ended = true; const rank = [...alive, ...su.out.slice().reverse()]; setTimeout(() => saveSure(st => { const g = st.g; if (g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.rank = rank; award(st, rank); }), 1200); }
@@ -6657,7 +6686,7 @@
     icon: '🚗', name: '碰碰车相扑', sub: '把别人撞下台，最后一台赢', how: '每人一台碰碰车在冰台上。摇杆开车，按「冲」可以冲一下撞人。台会越来越小，掉下去就出局，最后留在台上的赢。', tags: ['动作', '派对'], color: '#0097e6', min: 1, max: 12, chips: false, full: true, fresh: true,
     start(st, ids) { ids = ids.slice(); let k = 0; while (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); ids.push(id); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); } return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', t0: Date.now() }; },
     view: st => st.g, stop: suStop,
-    onMsg(m) { if (!su) return; if (m.t === 'su' && role === 'host' && su.inp[m.id]) Object.assign(su.inp[m.id], { x: m.x, y: m.y, d: m.d || su.inp[m.id].d }); if (m.t === 'ss' && role !== 'host') for (const [id, [x, y, o]] of Object.entries(m.c)) { const c = su.cars[id]; if (!c) continue; c.tx = x; c.ty = y; if (o && !c.out) { c.out = true; } } if (m.t === 'so') { sfx.boom(); if (m.id === me.id) { fx.vib(300); fx.toast('你掉下去了！'); } } if (m.t === 'sb') sfx.hit(); },
+    onMsg(m) { if (!su) return; if (m.t === 'su' && role === 'host' && su.inp[m.id]) Object.assign(su.inp[m.id], { x: m.x, y: m.y, d: m.d || su.inp[m.id].d }); if (m.t === 'ss' && role !== 'host') for (const [id, [x, y, o]] of Object.entries(m.c)) { const c = su.cars[id]; if (!c) continue; c.tx = x; c.ty = y; if (o && !c.out) { c.out = true; su.out.push(id); } /* 等下换我当房主也要排得出名次 */ } if (m.t === 'so') { sfx.boom(); if (m.id === me.id) { fx.vib(300); fx.toast('你掉下去了！'); } } if (m.t === 'sb') sfx.hit(); },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over';
       const end = done ? `<div class="endcard"><h3>🏆 ${esc(pname(g.rank[0]))} 赢了</h3>${g.rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="suAgain">再来一局</button><button class="btn" id="suLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
@@ -6808,6 +6837,7 @@
     const g = V.g, key = V.gid + ':' + g.seed; if (sl && sl.key === key) return sl; slStop();
     sl = { key, canvas: document.createElement('canvas'), rows: new Map(), me: { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, fall: 0, roll: 0 }, dir: 0, others: {}, bots: {}, last: performance.now(), sent: 0, saved: false };
     g.ids.filter(isBot).forEach(id => (sl.bots[id] = { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, skill: 0.6 + Math.random() * 0.35 }));
+    const old = rel.get('slope:' + key), mr = (g.res || {})[me.id]; if (old) Object.assign(sl.me, old, { hold: performance.now() + 1200 }); if (mr != null) Object.assign(sl.me, { z: mr, dead: sl.me.dead || 'hole' }); else if (sl.me.dead && g.ids.includes(me.id)) setTimeout(() => sl && sl.key === key && slSave(g, Math.floor(sl.me.z)), 50); // 重开网页：从那里接着滚（先停 1.2 秒），掉下去的不会又活
     sl.kd = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 1; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 1; };
     sl.ku = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 0; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 0; };
     window.addEventListener('keydown', sl.kd); window.addEventListener('keyup', sl.ku);
@@ -6827,11 +6857,12 @@
   function slFrame() {
     const G = S && S.phase === 'play' && S.game === 'slope' && S.g; if (!G || !sl) return;
     const now = performance.now(), dt = Math.min(0.04, (now - sl.last) / 1000); sl.last = now;
-    const el = fx.t('slope:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id), m = sl.me;
-    if (inG && el >= 0 && !m.dead) {
+    const el = fx.tk('slope:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id), m = sl.me;
+    if (inG && el >= 0 && !m.dead && !(now < m.hold)) {
       const steer = (sl.kr || sl.dir > 0 ? 1 : 0) - (sl.kl || sl.dir < 0 ? 1 : 0);
       const hit = slStep(G.seed, m, steer, dt); m.roll += m.v * dt;
       if (hit) { m.dead = hit; m.fall = 0; sfx[hit === 'block' ? 'boom' : 'die'](); fx.vib(hit === 'block' ? [120, 40, 200] : 300); if (hit === 'block') fx.shake('#slcv'); slSave(G, Math.floor(m.z)); }
+      rel.put('slope:' + sl.key, () => ({ z: m.z, x: m.x, v: m.v, dead: m.dead }), hit);
       if (now - sl.sent > 150) { sl.sent = now; bcast({ t: 'sl', id: me.id, z: Math.round(m.z * 10) / 10, x: Math.round(m.x * 100) / 100, d: m.dead ? 1 : 0 }); }
     }
     if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
@@ -6912,6 +6943,7 @@
     const g = V.g, key = V.gid + ':' + g.seed; if (br && br.key === key) return br; brStop();
     br = { key, canvas: document.createElement('canvas'), me: brSpawn(g.ids.indexOf(me.id)), pos: {}, bots: {}, bul: [], crates: {}, keys: {}, last: performance.now(), sent: 0, hitBy: null, fx: [], nextCrate: 9 };
     g.ids.forEach((id, i) => { br.pos[id] = brSpawn(i); if (isBot(id)) br.bots[id] = { ...brSpawn(i), think: 0, tgt: null }; });
+    const old = rel.get('brawl:' + key); if (old) for (const id in old) { const p = id === me.id ? br.me : br.bots[id]; if (p) [p.x, p.y, p.dmg] = old[id]; } // 重开网页：受伤 % 和位置接着，不会满血
     br.kd = e => { br.keys[e.key] = 1; if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { br.jumpQ = 1; e.preventDefault(); } if (e.key === 'j' || e.key === 'f') br.hitQ = 1; };
     br.ku = e => { delete br.keys[e.key]; };
     window.addEventListener('keydown', br.kd); window.addEventListener('keyup', br.ku);
@@ -6942,9 +6974,10 @@
   function brFrame() {
     const G = S && S.phase === 'play' && S.game === 'brawl' && S.g; if (!G || !br) return;
     const now = performance.now(), dt = Math.min(0.033, (now - br.last) / 1000); br.last = now;
-    if (br.stop > 0) { br.stop -= dt; brDraw(G, fx.t('brawl:' + G.seed) / 1000 - 3.2); return; } // 打中的一瞬间停一下，才有「打到」的感觉
+    if (br.stop > 0) { br.stop -= dt; brDraw(G, fx.tk('brawl:' + G.seed) / 1000 - 3.2); return; } // 打中的一瞬间停一下，才有「打到」的感觉
     brSmooth(dt); br.shk = Math.max(0, (br.shk || 0) - dt);
-    const el = fx.t('brawl:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id), alive = inG && G.lives[me.id] > 0, m = br.me, run = el >= 0 && G.ph === 'play';
+    const el = fx.tk('brawl:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id), alive = inG && G.lives[me.id] > 0, m = br.me, run = el >= 0 && G.ph === 'play';
+    if (run) rel.put('brawl:' + br.key, () => Object.fromEntries([[me.id, br.me], ...Object.entries(br.bots)].map(([id, p]) => [id, [Math.round(p.x), Math.round(p.y), Math.round(p.dmg)]])));
     if (alive && run) {
       const kd = br.keys, dir = (kd.ArrowRight || kd.d || br.dir > 0 ? 1 : 0) - (kd.ArrowLeft || kd.a || br.dir < 0 ? 1 : 0);
       brPhys(m, dir, br.jumpQ, dt); if (br.jumpQ) sfx.tap(); br.jumpQ = 0;
@@ -7125,7 +7158,7 @@
   function kbFrame() {
     const G = S && S.phase === 'play' && S.game === 'bball' && S.g; if (!G || !kb) return;
     const now = performance.now(), dt = Math.min(0.033, (now - kb.last) / 1000); kb.last = now; kb.cd = Math.max(0, kb.cd - dt);
-    const el = fx.t('kb:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', inG = G.ids.includes(me.id);
+    const el = fx.tk('kb:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', inG = G.ids.includes(me.id);
     if (inG && run && kb.me) { const k = kb.keys, dir = (k.ArrowRight || k.d || kb.dir > 0 ? 1 : 0) - (k.ArrowLeft || k.a || kb.dir < 0 ? 1 : 0); kbPhys(kb.me, kb.charge != null && !kb.me.air ? dir * 0.3 : dir, kb.jumpQ, dt); kb.jumpQ = 0; if (now - kb.sent > 50) { kb.sent = now; bcast({ t: 'km', id: me.id, x: Math.round(kb.me.x), y: Math.round(kb.me.y), f: kb.me.face, a: kb.me.air }); } }
     if (role === 'host' && run) { kbBots(G, dt); kbBall(G, dt); if (now - kb.snap > 50) { kb.snap = now; const b = kb.ball; bcast({ t: 'kball', h: b.h, x: Math.round(b.x), y: Math.round(b.y) }); }
       if (el > KB.TIME && !kb.timeUp) { kb.timeUp = 1; saveSure(st => { if (st.g.ph !== 'play') return false; kbEnd(st); }); } }
@@ -7214,6 +7247,7 @@
     const g = V.g, key = V.gid + ':' + g.seed; if (sf && sf.key === key) return sf; sfStop();
     sf = { key, round: g.round, canvas: document.createElement('canvas'), body: {}, last: performance.now(), sent: 0, prj: [], fx: [], ended: false, bot: {} };
     g.pair.forEach((id, i) => (sf.body[id] = sfBody(i, g.ch[id] || 0)));
+    const old = rel.get('street:' + key + ':' + g.round); if (old) for (const id in old) if (sf.body[id]) { const [c, hp, mt] = old[id]; Object.assign(sf.body[id], { c, x: sgX(c), hp, mt }); } // 重开网页：血和能量接着
     const km = { a: 'l', arrowleft: 'l', d: 'r', arrowright: 'r', w: 'u', arrowup: 'u', s: 'd', arrowdown: 'd', ' ': 'p', e: 'p', enter: 'p' };
     sf.kd = e => { const k = km[e.key.toLowerCase()]; if (!k || e.repeat) return; e.preventDefault(); sfIn(k); };
     window.addEventListener('keydown', sf.kd);
@@ -7268,15 +7302,16 @@
   function sfFrame() {
     const G = S && S.phase === 'play' && S.game === 'street' && S.g; if (!G || !sf) return;
     const now = performance.now(), dt = Math.min(0.033, (now - sf.last) / 1000); sf.last = now;
-    if (sf.stop > 0) { sf.stop -= dt; sfDraw(G, fx.t('sf:' + G.seed + ':' + G.round) / 1000 - 2.4); return; }
+    if (sf.stop > 0) { sf.stop -= dt; sfDraw(G, fx.tk('sf:' + G.seed + ':' + G.round) / 1000 - 2.4); return; }
     if (G.round !== sf.round) { sf.round = G.round; G.pair.forEach((id, i) => (sf.body[id] = sfBody(i, G.ch[id] || 0))); sf.ended = false; sf.prj = []; sf.bot = {}; }
-    const el = fx.t('sf:' + G.seed + ':' + G.round) / 1000 - 2.4, fight = el >= 0 && G.ph === 'fight' && !sf.ended, mine = G.pair.includes(me.id) ? me.id : null;
+    const el = fx.tk('sf:' + G.seed + ':' + G.round) / 1000 - 2.4, fight = el >= 0 && G.ph === 'fight' && !sf.ended, mine = G.pair.includes(me.id) ? me.id : null;
     if (mine) { const b = sf.body[mine]; if (fight && sf.q) sfAct(b, sf.q, G, mine); sf.q = null; sfTick(b, dt, G, mine); if (now - sf.sent > 40) { sf.sent = now; bcast({ t: 'sfm', id: mine, c: b.c, lv: b.lv, f: b.face, s: b.st, hp: b.hp, m: b.mt }); } }
     if (role === 'host') for (const id of G.pair) if (isBot(id)) { const b = sf.body[id]; if (fight) sfBot(b, G, id, dt); sfTick(b, dt, G, id); if (!b.sent || now - b.sent > 50) { b.sent = now; bcast({ t: 'sfm', id, c: b.c, lv: b.lv, f: b.face, s: b.st, hp: b.hp, m: b.mt }); } }
     for (const id of G.pair) { if (id === mine || (isBot(id) && role === 'host')) continue; const b = sf.body[id]; if (b) sfTick(b, dt, G, id); }
     for (const p of sf.prj) { p.x += p.vx * dt; p.t += dt; } sf.prj = sf.prj.filter(p => p.t < 1.4);
     if (role === 'host' && G.ph === 'fight' && el > SF.TIME && !sf.ended) { sf.ended = true; const [a, b2] = G.pair, w = (sf.body[a].hp >= sf.body[b2].hp) ? a : b2, rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); }
     if (role === 'host' && G.ph === 'between' && Date.now() - G.next > 2600 && fx.once('sfnext:' + G.seed + ':' + G.round)) saveSure(st => { const g = st.g; if (g.ph !== 'between' || g.round !== G.round) return false; g.round += 1; g.ph = 'fight'; });
+    if (fight) rel.put('street:' + sf.key + ':' + G.round, () => Object.fromEntries(G.pair.map(id => [id, [sf.body[id].c, sf.body[id].hp, sf.body[id].mt]])));
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
   }
@@ -7354,8 +7389,10 @@
     if (az && az.key === K) return az;
     azStop();
     const canvas = document.createElement('canvas'), VW = spec.vw || 360, VH = spec.vh || 560;
-    az = { key: K, gk: key, canvas, raf: 0, local: performance.now() + 3400, oth: {}, fin: {}, sent: 0, ended: false, cdn: 4, parts: [], pops: [], shake: 0, VW, VH, mine: g.ids.includes(me.id), inp: { x: VW / 2, y: VH / 2, down: false, taps: [], path: [], keys: {}, kp: [], rel: false } };
+    const old = rel.get('az:' + K), keep = old && (old.over || spec.keep) ? old : null; // 重开网页：交过成绩的不可以再玩一次；spec.keep 的游戏接着玩
+    az = { key: K, gk: key, canvas, raf: 0, local: keep || spec.keep ? fx.cd('az:' + K, 3400) : performance.now() + 3400, oth: {}, fin: {}, sent: 0, ended: false, cdn: 4, parts: [], pops: [], shake: 0, VW, VH, mine: g.ids.includes(me.id), inp: { x: VW / 2, y: VH / 2, down: false, taps: [], path: [], keys: {}, kp: [], rel: false } };
     az.s = Object.assign({ score: 0, dead: false, done: false, over: false }, spec.init({ rnd: rng32(g.seed), g, o: g.o || {}, VW, VH, n: g.ids.length }) || {});
+    if (keep) Object.assign(az.s, spec.keep ? keep : { score: keep.score, over: true, dead: keep.dead, done: keep.done });
     const I = az.inp, toV = e => { const r = canvas.getBoundingClientRect(), sc = Math.min(r.width / VW, r.height / VH); return [(e.clientX - r.left - (r.width - VW * sc) / 2) / sc, (e.clientY - r.top - (r.height - VH * sc) / 2) / sc]; };
     canvas.addEventListener('pointerdown', e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = toV(e); I.x = x; I.y = y; I.down = true; I.pid = e.pointerId; I.taps.push({ x, y }); I.path = [[x, y]]; });
     canvas.addEventListener('pointermove', e => { if (I.down && e.pointerId !== I.pid) return; const [x, y] = toV(e); I.x = x; I.y = y; if (I.down) I.path.push([x, y]); });
@@ -7375,6 +7412,7 @@
         if (running && az.mine && !s.over) {
           spec.tick(s, dt, I, t);
           if (s.dead || s.done || (spec.dur && t >= spec.dur) || t >= (spec.cap || 120)) { s.over = true; if (s.dead) { sfx.die(); azShake(12); fx.vib([120, 60, 120]); } else sfx.win(); }
+          if (spec.keep || s.over) rel.put('az:' + K, () => (spec.keep ? s : { score: s.score, over: s.over, dead: s.dead, done: s.done }), s.over); // 函数存不进去，会自己略过
         }
         I.taps = []; I.kp = []; I.rel = false; if (I.path.length > 1) I.path = I.path.slice(-1); if (!I.down) I.path = [];
         if (running && az.mine && now - az.sent > 450) { az.sent = now; bcast({ t: 'az', id: me.id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }); if (s.over) bcast({ t: 'azf', id: me.id, sc: s.score }); }
@@ -7536,6 +7574,7 @@
 
   // ───────── 🦖 小恐龙快跑 ─────────
   azDef('dino', {
+    keep: 1,
     bg: 1,
     icon: '🦖', name: '小恐龙快跑', sub: '点一下跳，可以二段跳', how: '恐龙自己跑，点一下跳过仙人掌 🌵，在空中可以再跳一次。飞鸟 🦅 飞得低就跳过去，飞得高就不要跳。撞到就结束，越跑越快，看谁跑最远。', tags: ['动作', '小游戏', '对战'], color: '#6aa84f', cap: 90, botRate: 9, unit: ' 米',
     tip: ['点一下 = 跳，空中再点 = 二段跳', '🌵 跳过去，高的 🦅 不要跳'], fmt: v => v + ' 米',
@@ -7604,6 +7643,7 @@
 
   // ───────── 🏃 百米冲刺 ─────────
   azDef('sprint', {
+    keep: 1,
     bg: 1,
     icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，看谁最快', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['左、右、左、右 轮流按', '同一边连按会绊倒'],
@@ -7628,6 +7668,7 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
+    keep: 1,
     bg: 1,
     icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑；她一回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米'],
@@ -7652,6 +7693,7 @@
 
   // ───────── 👹 一起打大魔王（合作）─────────
   azDef('boss', {
+    keep: 1,
     icon: '👹', name: '一起打大魔王', sub: '全队合作，60 秒内打死它', how: '大魔王会在三条路之间走来走去。点它所在的那条路，你就跳过去打它。地上出现红色警告就快走开，不然被砸到扣一颗心；心没了要躺 3 秒。全队的伤害加起来，60 秒内把血打完就赢。', tags: ['合作', '动作', '小游戏'], color: '#8e44ad', dur: 60, coop: true, botRate: 1.5,
     goal: g => g.ids.reduce((a, id) => a + (isBot(id) ? 45 : 120), 0),
     tip: ['点大魔王那条路 = 跳过去打它', '地上变红就快走开！全队一起打'],

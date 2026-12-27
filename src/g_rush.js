@@ -79,7 +79,7 @@
   // ── 小工具 ──
   const obG = () => S && S.phase === 'play' && S.game === 'rush' && S.g;
   const obKey = G => 'ob:' + G.seed + ':' + G.round;
-  const obEl = G => fx.t(obKey(G)) / 1000 - (G.round > 1 ? OB.CDN : OB.CD1) + (ob && ob.round === G.round ? (ob.off || 0) + (ob.tOff || 0) : 0); // 这一关开始了几秒（倒数时是负的）；off = 跟房主对的钟，tOff = 测试快转
+  const obEl = G => fx.tk(obKey(G)) / 1000 - (G.round > 1 ? OB.CDN : OB.CD1) + (ob && ob.round === G.round ? (ob.off || 0) + (ob.tOff || 0) : 0); // 这一关开始了几秒（倒数时是负的）；off = 跟房主对的钟，tOff = 测试快转
   const obLocal = G => { G = G || obG(); return !!G && role === 'host' && G.ids.includes(me.id) && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
   function obSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
     if (!obLocal()) return saveSure(fn, () => role === 'host'); // 谁过关 / 谁掉了：断网要再试，不然这关会卡住
@@ -367,7 +367,7 @@
           if (el > (L.race ? OB.RACE_T : L.ball ? OB.BALL_T : OB.SURV_T)) { ob.force = 1; if (L.ball && ob.bw == null) ob.bw = ob.ball.z < 0 ? 0 : 1; }
           obFlush(G);
         }
-        if (!obLocal(G) && now - ob.kt > 1000) { ob.kt = now; bcast({ t: 'obk', r: G.round, e: Math.round(fx.t(obKey(G))) }); }
+        if (!obLocal(G) && now - ob.kt > 1000) { ob.kt = now; bcast({ t: 'obk', r: G.round, e: Math.round(fx.tk(obKey(G))) }); }
       }
       while (ob.seenQ < G.q.length) { const id = G.q[ob.seenQ++]; obFeed(`✅ ${esc(obName(id))} 过关`, id === me.id); if (id !== me.id) sfx.chip(); }
       while (ob.seenX < G.x.length) { const id = G.x[ob.seenX++]; obFeed(`💀 ${esc(obName(id))} 掉了`, id === me.id); }
@@ -583,7 +583,7 @@
     onMsg(m) {
       if (!ob) return; const G = obG(); if (!G || G.ph !== 'play') return;
       if (m.t === 'obm' && m.id !== me.id && m.r === G.round && ob.round === G.round) { const p = ob.pos[m.id]; if (p) obNet(p, m); }
-      if (m.t === 'obk' && role !== 'host' && m.r === G.round && ob.round === G.round) { const d = (m.e - fx.t(obKey(G))) / 1000; ob.off = ob.offN ? Math.max(ob.off, d) : d; ob.offN++; } // 跟房主对钟：取最大的差（= 路上最快的那一次）
+      if (m.t === 'obk' && role !== 'host' && m.r === G.round && ob.round === G.round) { const d = (m.e - fx.tk(obKey(G))) / 1000; ob.off = ob.offN ? Math.max(ob.off, d) : d; ob.offN++; } // 跟房主对钟：取最大的差（= 路上最快的那一次）
       if ((m.t === 'obf' || m.t === 'obx') && role === 'host' && m.r === G.round && G.alive.includes(m.id) && ob.round === G.round) { const k = m.t === 'obf' ? 'q' : 'x'; if (!ob.pend[k].includes(m.id) && !G.q.includes(m.id) && !G.x.includes(m.id)) ob.pend[k].push(m.id); }
       if (m.t === 'obs' && role !== 'host' && ob.ball && m.r === G.round) { const B = ob.ball; B.tx = m.x; B.tz = m.z; B.vx = m.vx; B.vz = m.vz; B.nt = performance.now(); }
     },

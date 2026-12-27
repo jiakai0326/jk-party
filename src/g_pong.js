@@ -195,7 +195,7 @@ self.onmessage = async e => {
   function pqFrame() {
     const G = S && S.phase === 'play' && S.game === 'pong' && S.g; if (!G || !pq) return;
     const now = performance.now(), dt = Math.min(0.05, (now - pq.last) / 1000); pq.last = now;
-    const el = fx.t('pong:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', mine = G.ids.includes(me.id), s = pq.shot;
+    const el = fx.tk('pong:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', mine = G.ids.includes(me.id), s = pq.shot;
     if (mine) {
       pqDetect(now); if (pq.arm && now - pq.arm.t0 > PQ.ARM + 60) pqArmFire(now); // 手不见了也要把上膛的那一下打出去
       const L = pqLane(G, me.id), flip = L.t === 1; let x = pq.px[me.id];
