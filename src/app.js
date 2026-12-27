@@ -306,7 +306,7 @@
   let rowN = 0, rowMin = 0; // 第几次问名单。请人出去以后，之前问的那几次才回来 = 旧的，不可以用（会把他加回来）
   async function loadRows() {
     const c = code, n = ++rowN;
-    const { data } = await sb.from('ndg_players').select('pid,name').eq('code', c);
+    const { data } = await netRace(sb.from('ndg_players').select('pid,name').eq('code', c)); /* 没有回音：6 秒就算了，不然进房间时一直停在这里，线都没连 */
     if (data && c === code && n > rowMin) { rowMin = n; rows = netClean(data); }
   }
   // 名单上没有我了 = 房主把我请出去（房间还在、别人还在）。以前会留在画面里当「幽灵」：看得到大家、麦也还通，可是玩不到
@@ -342,10 +342,10 @@
     { const tr = chan.track.bind(chan); chan.track = m => tr(document.hidden ? { ...m, hid: 1 } : m); } // 画面关着的时候，不管谁更新在线资料（麦克风也会更新），都带着「画面关了」
     chan
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ndg_rooms', filter: 'code=eq.' + code }, p => {
-        if (p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
+        if (here() && p.new && p.new.ver > ver) applyState(p.new.state, p.new.ver);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'ndg_rooms' }, p => {
-        if (p.old && p.old.code === code) roomEnd('房主关了房间');
+        if (here() && p.old && p.old.code === code) roomEnd('房主关了房间');
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ndg_players', filter: 'code=eq.' + code }, async () => {
         await loadRows();
