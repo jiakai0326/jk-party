@@ -827,7 +827,7 @@
       const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
       if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
     },
-    async giveHost(id) { if (!isNear(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
+    async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
       if (code) rowOff(code); // 不等服务器：网络慢的时候以前按了没反应
       leaveRoom(false); history.replaceState(null, '', location.pathname); home();
