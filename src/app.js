@@ -585,7 +585,7 @@
     if (chan) { try { sb.removeChannel(chan); } catch {} }
     chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer = null; outQ = []; p2pStop();
     clearTimeout(provT); provT = null; Sreal = null;
-    code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
+    code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {}; hostGoneSince = 0; // 上一间的房主不见多久，不可以算到新的房间
     if (!keepLast) store.del('pg.lastRoom');
     if (typeof stopAllGames === 'function') stopAllGames(); peekReset(''); // 翻开过的牌也忘掉：下一间房的局号又从 1 开始，会当成同一副牌，一发下来就是翻开的
   }
@@ -631,8 +631,8 @@
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
-    const nf = netFail; while (busy) { await new Promise(r => setTimeout(r, 40)); }
-    if (!S || !code || nf !== netFail) return false; // 断网时，排在后面的（多半是计时器）不要一个一个再等四秒
+    const nf = netFail, c0 = code; while (busy) { await new Promise(r => setTimeout(r, 40)); }
+    if (!S || code !== c0 || nf !== netFail) return false; // 等的时候换了房间：这一下是上一间的，不可以改到新的房间。断网时，排在后面的（多半是计时器）不要一个一个再等四秒
     busy = true; provDrop();
     try {
       for (let tries = 0; tries < 12; tries++) {

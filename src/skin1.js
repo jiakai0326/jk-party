@@ -10,35 +10,35 @@
     bgkCity(x, w, h, h * 0.16, h * 0.4, '#a05a9c', '#ffd98a', 11, { w: 74 }); x.fillStyle = bgkG(x, 0, h * 0.6, 0, h, 0, 'rgba(255,170,130,0)', 1, 'rgba(255,190,140,.55)'); x.fillRect(0, h * 0.6, w, h * 0.4);
     bgkCity(x, w, h, h * 0.08, h * 0.25, '#6e4490', '#ffcf7a', 23, { w: 92 });
   }
-  function sfStreetArt(x) {
+  function* sfStreetArt(x) {
     x.translate(-SFB.X, -SFB.Y); const G = SFB.G, L = SFB.X, R = SFB.X + SFB.W, r = rng32(77);
-    // 店屋
+    yield; // 店屋
     const kopi = (q, a, b, w) => { bgkB(q, '#8a4a32', a + 34, b - 46, w - 68, 46, 3, BGK_INK, 3); for (let i = 0; i < 6; i++) bgkL(q, '#6b3626', 2, a + 44 + i * (w - 88) / 5, b - 42, a + 44 + i * (w - 88) / 5, b - 4); bgkB(q, '#f3e3c2', a + 28, b - 54, w - 56, 10, 3, BGK_INK, 3); for (const [i, c] of [[0.24, '#f6f0e4'], [0.36, '#3aa58c'], [0.5, '#f6f0e4'], [0.64, '#e2574c']]) { bgkB(q, c, a + w * i, b - 70, 13, 16, 3, BGK_INK, 2.4); bgkE(q, '#5a2f22', a + w * i + 6.5, b - 69, 4.5, 2); } };
     const barber = (q, a, b, w) => { const cx = a + w - 40; bgkB(q, '#ffffff', cx, b - 116, 14, 62, 6, BGK_INK, 3); q.save(); q.beginPath(); q.rect(cx + 1, b - 112, 12, 54); q.clip(); for (let i = 0; i < 9; i++) bgkL(q, i % 2 ? '#e2574c' : '#3f7fd6', 5, cx - 4, b - 112 + i * 9, cx + 20, b - 122 + i * 9); q.restore(); bgkB(q, '#5a7fb8', a + 44, b - 62, 46, 40, 5, BGK_INK, 3); bgkB(q, '#5a7fb8', a + 40, b - 30, 54, 14, 5, BGK_INK, 3); bgkB(q, '#c9d2e2', a + 62, b - 16, 9, 16, 1, BGK_INK, 2.4); };
     const cloth = (q, a, b, w, gh) => { ['#e2574c', '#f2b642', '#3aa58c', '#8a5bd0', '#ff8fb0', '#3f7fd6'].forEach((c, i) => { const px = a + 30 + i * (w - 60) / 6; bgkB(q, c, px, b - gh * 0.72, (w - 60) / 6 - 5, gh * 0.62, 2, BGK_INK, 2.4); for (let k = 0; k < 4; k++) bgkE(q, bgkLt(c, 0.5), px + 9, b - gh * 0.62 + k * 17, 3); }); };
     [[-270, 290, 520, { c: '#3fa79a', sh: '#e8b04a', sign: '布庄 KAIN', sc: '#7a3f9c', front: cloth }], [18, 272, 470, { c: '#f2c36b', sh: '#2f8f7a', sign: '老街茶室 KOPITIAM', sc: '#2b7a5f', front: kopi }], [288, 244, 548, { c: '#e88a8a', sh: '#4a6fb8', sign: '理发 GUNTING', sc: '#2f5fa8', front: barber }], [530, 268, 486, { c: '#8fb6e6', sh: '#c8553f', sign: '跌打 · 凉茶', sc: '#b8322b' }], [796, 240, 540, { c: '#f0a273', sh: '#5b4a9c', sign: '杂货 RUNCIT', sc: '#a8452f' }], [1034, 260, 480, { c: '#b9d68a', sh: '#a8483f', sign: '唱片 KEDAI LAGU', sc: '#33476f' }]].forEach(([a, w, h, o], i) => bgkShop(x, a, G, w, h, { lit: 1, seed: 40 + i * 13, ...o }));
-    // 电线（会摇的灯笼每一格画，这里只有线）
+    yield; // 电线（会摇的灯笼每一格画，这里只有线）
     bgkWire(x, L, -60, 560, -110, 46); bgkWire(x, 520, -90, R, -40, 52);
-    // 骑楼地 + 路沿
+    yield; // 骑楼地 + 路沿
     x.fillStyle = bgkG(x, 0, G, 0, 505, 0, '#8d6a8e', 1, '#c08a86'); x.fillRect(L, G, SFB.W, 50); for (let a = L; a < R; a += 34) { bgkL(x, 'rgba(60,35,90,.35)', 2, a, G + 2, a - 16, 498); bgkP(x, (Math.round((a - L) / 34) % 2) ? 'rgba(255,214,150,.2)' : 'rgba(90,60,130,.18)', null, 0, q => { q.moveTo(a, G + 2); q.lineTo(a + 34, G + 2); q.lineTo(a + 18, 498); q.lineTo(a - 16, 498); }); } bgkL(x, 'rgba(60,35,90,.35)', 2, L, 474, R, 474);
     x.fillStyle = 'rgba(42,27,61,.35)'; x.fillRect(L, G, SFB.W, 9);
     bgkB(x, '#d9b3a0', L - 5, 496, SFB.W + 10, 9, 0); for (let a = L, i = 0; a < R; a += 62, i++) bgkB(x, i % 2 ? '#f0e4e0' : '#4a3a62', a, 504, 62, 13, 0); bgkL(x, BGK_INK, 3.5, L, 496, R, 496); bgkL(x, BGK_INK, 3.5, L, 518, R, 518);
-    // 路：湿湿的，照出店的灯
+    yield; // 路：湿湿的，照出店的灯
     x.fillStyle = bgkG(x, 0, 518, 0, 960, 0, '#6b557f', 0.25, '#57467a', 1, '#33285c'); x.fillRect(L, 519, SFB.W, 500);
     for (let i = 0; i < 420; i++) { const a = L + r() * SFB.W, b = 524 + r() * 400, s = 1 + r() * 2.6; x.fillStyle = r() > 0.5 ? 'rgba(255,220,190,.10)' : 'rgba(30,18,60,.20)'; x.beginPath(); x.ellipse(a, b, s * 2.2, s, 0, 0, 7); x.fill(); }
     for (const [a, c] of [[-120, '#ffb0d0'], [150, '#ffd27a'], [410, '#ffb27a'], [660, '#ffd27a'], [910, '#ffc27a'], [1160, '#a8f0d0']]) { x.save(); x.translate(a, 640); x.scale(1, 1.5); bgkGlow(x, 0, 0, 100, c, 0.32); x.restore(); for (let k = 0; k < 6; k++) { x.fillStyle = bgkA(c, 0.13); x.beginPath(); x.ellipse(a + (r() - 0.5) * 90, 600 + k * 24, 34 + r() * 34, 3, 0, 0, 7); x.fill(); } }
-    // 打架的场：地上画的格子
+    yield; // 打架的场：地上画的格子
     bgkB(x, 'rgba(255,206,120,.12)', 46, 536, 908, 54, 8); for (let c = 0; c < SG.N; c++) { const a = sgX(c); bgkP(x, c % 2 ? 'rgba(255,236,200,.16)' : 'rgba(255,170,110,.18)', 'rgba(255,240,214,.62)', 3, q => { q.moveTo(a - 43, 542); q.lineTo(a + 43, 542); q.lineTo(a + 47, 582); q.lineTo(a - 47, 582); q.closePath(); }); }
     for (const [a, d] of [[62, 1], [938, -1]]) { const z = a - d * 34; bgkB(x, '#ff7a3c', z - 13, 540, 26, 9, 3, BGK_INK, 3); bgkP(x, '#ff7a3c', BGK_INK, 3, q => { q.moveTo(z - 9, 541); q.lineTo(z - 3, 500); q.lineTo(z + 3, 500); q.lineTo(z + 9, 541); q.closePath(); }); bgkB(x, '#ffffff', z - 6, 516, 12, 8, 0); }
     for (let a = L + 10; a < R; a += 150) bgkB(x, 'rgba(255,214,110,.75)', a, 668, 78, 9, 3);
     bgkE(x, '#4a3b6b', 690, 720, 46, 17, BGK_INK, 3.5); for (let i = -2; i < 3; i++) bgkL(x, '#7a679c', 3.5, 690 + i * 15, 709 + Math.abs(i) * 2, 690 + i * 15, 731 - Math.abs(i) * 2);
-    // 骑楼下的东西：摩托、桌椅、花盆、箱子、猫
+    yield; // 骑楼下的东西：摩托、桌椅、花盆、箱子、猫
     const moto = (a, b, c) => { for (const d of [-34, 36]) { bgkE(x, '#33285c', a + d, b - 15, 16, 16, BGK_INK, 4); bgkE(x, '#cfc6e2', a + d, b - 15, 7, 7, BGK_INK, 2); } bgkP(x, c, BGK_INK, 3.5, q => { q.moveTo(a - 46, b - 32); q.quadraticCurveTo(a - 20, b - 54, a + 2, b - 34); q.lineTo(a + 16, b - 24); q.lineTo(a + 30, b - 58); q.lineTo(a + 42, b - 56); q.quadraticCurveTo(a + 50, b - 30, a + 36, b - 28); q.quadraticCurveTo(a + 20, b - 6, a - 12, b - 12); q.quadraticCurveTo(a - 40, b - 14, a - 46, b - 32); }); bgkB(x, '#33285c', a - 38, b - 54, 42, 10, 5, BGK_INK, 3); bgkL(x, BGK_INK, 4.5, a + 32, b - 56, a + 24, b - 70); bgkE(x, '#fff0b8', a + 44, b - 48, 6, 6, BGK_INK, 2.4); }; moto(330, 494, '#3aa58c'); moto(1096, 496, '#e2574c');
     const tb = (a, b) => { bgkL(x, BGK_INK, 6, a - 20, b, a + 16, b - 34); bgkL(x, BGK_INK, 6, a + 20, b, a - 16, b - 34); bgkE(x, '#f4ecdf', a, b - 37, 40, 9, BGK_INK, 3.5); bgkB(x, '#e2574c', a - 16, b - 52, 9, 14, 2, BGK_INK, 2); bgkB(x, '#ffffff', a + 4, b - 48, 14, 10, 3, BGK_INK, 2); }; bgkStool(x, 78, 492, 34, '#e2574c'); tb(128, 494); bgkStool(x, 180, 494, 34, '#3f7fd6'); bgkStool(x, 214, 490, 32, '#e2574c');
     for (const [a, c] of [[572, '#c9673f'], [606, '#3f7fd6'], [838, '#c9673f']]) { bgkP(x, c, BGK_INK, 3, q => { q.moveTo(a - 16, 466); q.lineTo(a + 16, 466); q.lineTo(a + 11, 494); q.lineTo(a - 11, 494); q.closePath(); }); bgkBush(x, a, 468, 17, a === 606 ? '#5fc27a' : '#3f9e5a', 2.6); }
     bgkCrate(x, 952, 494, 40); bgkCrate(x, 990, 494, 34, '#b8763f'); bgkCrate(x, 968, 455, 32, '#d99a55'); for (const [a, b, c] of [[958, 420, '#ff8a3c'], [970, 418, '#ff8a3c'], [978, 421, '#ffb03c']]) bgkE(x, c, a, b, 6.5, 6.5, BGK_INK, 2.2);
     bgkCat(x, 706, 492, 23, '#f0a04b'); bgkLamp(x, 262, 500, 236, 1); bgkLamp(x, 776, 500, 236, -1);
-    // 整个近景压一点点紫，人才会跳出来（天空那边留透明）
+    yield; // 整个近景压一点点紫，人才会跳出来（天空那边留透明）
     x.globalCompositeOperation = 'source-atop'; x.fillStyle = bgkG(x, 0, -100, 0, 500, 0, 'rgba(70,40,130,.26)', 0.7, 'rgba(70,35,110,.08)', 1, 'rgba(70,35,110,0)'); x.fillRect(L, SFB.Y, SFB.W, 1210); x.globalCompositeOperation = 'source-over';
   }
   // 大招丢出去的东西
@@ -62,6 +62,15 @@
     if (Math.abs(b.x - sgX(b.c)) > 9) return { anim: 'run', t: now / 1000 };
     return { anim: 'block', t: now / 1000 };
   }
+  // 街景（天空、店屋、灯笼合成一张不透明的）。打完按键列不见、画布变高，要照新的大小重画：一格画一点，画好之前先放大旧的那张来用（两张画的是同一块地方）
+  let sfB = null, sfBj = null; // 上一张街景、正在画的那张
+  function* sfBgG(key, wx0, wy0, wW, wH, s, dpr) {
+    const c = bgkCv(wW * s * dpr, wH * s * dpr), x = c.getContext('2d', { alpha: false }); x.scale(s * dpr, s * dpr); x.lineJoin = x.lineCap = 'round';
+      x.translate(-wx0, -wy0); const fk = Math.max((SFB.G - 60 - wy0) / 700, wW * 1.02 / 1100), fw = 1100 * fk; x.fillStyle = '#4a3a6e'; x.fillRect(wx0, wy0, wW, wH); x.save(); x.translate(wx0 + (wW - fw) / 2, SFB.G - 60 - 700 * fk); x.scale(fk, fk); sfFarArt(x, 1100, 700); x.restore(); yield;
+      const near = bgkCv(SFB.W * s * dpr, SFB.H * s * dpr), y = near.getContext('2d'); y.scale(s * dpr, s * dpr); y.lineJoin = y.lineCap = 'round'; yield* sfStreetArt(y); yield; x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); for (const e of [SFB.X, SFB.X + SFB.W]) if (e === SFB.X ? wx0 < e : wx0 + wW > e) { x.save(); x.translate(e * 2, 0); x.scale(-1, 1); x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); x.restore(); } /* 很宽的手机：两边用翻过来的补满 */ near.width = near.height = 1; x.lineJoin = x.lineCap = 'round';
+      for (const [x0, y0, x1, y1, sag, n] of [[SFB.X, -60, 560, -110, 46, 6], [520, -90, SFB.X + SFB.W, -40, 52, 5]]) for (let i = 0; i < n; i++) { const p = bgkOnWire(x0, y0, x1, y1, sag, (i + 0.6) / n); x.save(); x.translate(p[0], p[1]); x.rotate(Math.sin(i * 1.3 + x0) * 0.1); bgkLant(x, 0, 34, 19, i % 2 ? '#ff5a4a' : '#ff9a3c'); x.restore(); } x.fillStyle = bgkG(x, 0, wy0, 0, wy0 + 96 / s, 0, 'rgba(32,18,58,.72)', 1, 'rgba(32,18,58,0)'); x.fillRect(wx0, wy0, wW, 96 / s); 
+    return bgkPut(key, c, wW, wH, 1);
+  }
   function sfDraw(G, el) {
     const q = bgkFit(sf.canvas); if (!q) return; const [ctx, W, H, dpr] = q, now = performance.now(), dt = Math.min(0.05, (now - (sf.dAt || now)) / 1000); sf.dAt = now; sf.vis = sf.vis || {};
     if (el < 0) { const k = Math.floor(now / 90) % 10, id = G.pair[k & 1]; if (id) bgkFaceIm(id, ['ok', 'hurt', 'angry', 'scared', 'ko'][k >> 1]); } // 血条的头像：倒数的时候先画好
@@ -70,11 +79,10 @@
     const mid = bs.length ? bs.reduce((a, b) => a + b.x, 0) / bs.length : 500, half = W / s / 2, camX = clamp(mid, Math.min(half, 500), Math.max(SF.W - half, 500)); sf.camX = sf.camX == null ? camX : sf.camX + (camX - sf.camX) * 0.1; const X = x => W / 2 + (x - sf.camX) * s, Y = y => H * 0.8 - (SF.FLOOR - y) * s;
     // 背景
     // 天空、店屋、灯笼合成一张不透明的（没有一层一层叠），每一格只搬一次
-    const c0 = Math.min(half, 500), c1 = Math.max(SF.W - half, 500), wx0 = c0 - half, wW = c1 - c0 + 2 * half, wy0 = SF.FLOOR - H * 0.8 / s, wH = H / s, all = bgkLayer('sfAll' + W + 'x' + H, wW, wH, s * dpr, x => {
-      x.translate(-wx0, -wy0); const fk = Math.max((SFB.G - 60 - wy0) / 700, wW * 1.02 / 1100), fw = 1100 * fk; x.fillStyle = '#4a3a6e'; x.fillRect(wx0, wy0, wW, wH); x.save(); x.translate(wx0 + (wW - fw) / 2, SFB.G - 60 - 700 * fk); x.scale(fk, fk); sfFarArt(x, 1100, 700); x.restore();
-      const near = bgkCv(SFB.W * s * dpr, SFB.H * s * dpr), y = near.getContext('2d'); y.scale(s * dpr, s * dpr); y.lineJoin = y.lineCap = 'round'; sfStreetArt(y, SFB.W, SFB.H); x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); for (const e of [SFB.X, SFB.X + SFB.W]) if (e === SFB.X ? wx0 < e : wx0 + wW > e) { x.save(); x.translate(e * 2, 0); x.scale(-1, 1); x.drawImage(near, SFB.X, SFB.Y, SFB.W, SFB.H); x.restore(); } /* 很宽的手机：两边用翻过来的补满 */ near.width = near.height = 1; x.lineJoin = x.lineCap = 'round';
-      for (const [x0, y0, x1, y1, sag, n] of [[SFB.X, -60, 560, -110, 46, 6], [520, -90, SFB.X + SFB.W, -40, 52, 5]]) for (let i = 0; i < n; i++) { const p = bgkOnWire(x0, y0, x1, y1, sag, (i + 0.6) / n); x.save(); x.translate(p[0], p[1]); x.rotate(Math.sin(i * 1.3 + x0) * 0.1); bgkLant(x, 0, 34, 19, i % 2 ? '#ff5a4a' : '#ff9a3c'); x.restore(); } x.fillStyle = bgkG(x, 0, wy0, 0, wy0 + 96 / s, 0, 'rgba(32,18,58,.72)', 1, 'rgba(32,18,58,0)'); x.fillRect(wx0, wy0, wW, 96 / s); }, 1); // 上面压暗也画进去
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(all.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - all.c.width, 0), 0); ctx.restore();
+    const c0 = Math.min(half, 500), c1 = Math.max(SF.W - half, 500), wx0 = c0 - half, wW = c1 - c0 + 2 * half, wy0 = SF.FLOOR - H * 0.8 / s, wH = H / s, key = 'sfAll' + W + 'x' + H, wr = [wx0, wy0, wW, wH].map(v => Math.round(v)).join(); let all = bgkMem.get(key);
+    if (all) bgkLayer(key); else { const o = sfB; if (!sfBj || sfBj.key !== key) sfBj = { key, g: sfBgG(key, wx0, wy0, wW, wH, s, dpr) }; if (o && o.wr === wr && o.o.c.width > 1) { let r = null; const t0 = performance.now(); do r = sfBj.g.next(); while (!r.done && performance.now() - t0 < 6); all = r.done ? r.value : null; } else all = wkRun(sfBj.g); if (all) sfBj = null; }
+    if (all) sfB = { wr, o: all };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (all) ctx.drawImage(all.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - all.c.width, 0), 0); else { const w = Math.ceil(wW * s * dpr); ctx.drawImage(sfB.o.c, clamp(Math.round(X(wx0) * dpr), sf.canvas.width - w, 0), 0, w, sf.canvas.height); } ctx.restore();
     ctx.save(); ctx.translate(X(0), Y(0)); ctx.scale(s, s);
     for (let i = 0; i < 5; i++) { const k = (now / 2600 + i / 5) % 1; bgkE(ctx, `rgba(255,240,225,${0.2 * (1 - k)})`, 152 + Math.sin(k * 6 + i) * 9, 384 - k * 120, 6 + k * 17); } // 茶室的热气
     ctx.restore();
