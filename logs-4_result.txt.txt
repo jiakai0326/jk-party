@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_wall3 175s lane 1 | exit 1; 2 FAIL line(s): FAIL hold right = goes right on the screen, let go = stops -81 | will run it again alone
+    | FAIL hold right = goes right on the screen, let go = stops -81
+    | FAIL 1
+RERUN t_wall3 alone (try 2 of 2) ...
+FAIL t_wall3 175s lane 1 | exit 1; 2 FAIL line(s): FAIL hold right = goes right on the screen, let go = stops -81 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL hold right = goes right on the screen, let go = stops -81
+    | FAIL 1
+::error title=FAIL t_wall3 (twice)::second try: exit 1; 2 FAIL line(s): FAIL hold right = goes right on the screen, let go = stops -81%0AFAIL hold right = goes right on the screen, let go = stops -81%0AFAIL 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL hold right = goes right on the screen, let go = stops -81%0AFAIL hold right = goes right on the screen, let go = stops -81%0AFAIL 1
+
+REAL FAILURE: t_wall3 [exit 1; 2 FAIL line(s): FAIL hold right = goes right on the screen, let go = stops -81]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 5.8 min
+::error title=RED::FAIL t_wall3 175s%0A5.8 min
+seconds: t_wall3 175
