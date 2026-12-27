@@ -801,7 +801,7 @@
       if (!st.players.some(p => p.id === me.id)) { if (st.players.length >= MAX) { const i = st.players.findIndex(p => !isOn(p.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(p.id))); if (i < 0) return false; st.players.splice(i, 1); } st.players.push({ id: me.id, name: me.name, chips: st.startChips, ch: me.ch }); }
       st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
-    requestHost() { save(st => { if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) return false; st.hostReq = { id: me.id, at: Date.now() }; }); fx.toast('已经问房主了，10 秒没回就是你当房主'); },
+    async requestHost() { let who = ''; const ok = await save(st => { who = ''; if (st.hostId === me.id) return false; if (st.hostReq && st.hostReq.id !== me.id && hrAge(st.hostReq) < 12000) { who = st.hostReq.id; return false; } st.hostReq = { id: me.id, at: Date.now() }; }); if (ok) fx.toast('已经问房主了，10 秒没回就是你当房主'); else if (who) fx.toast(pname(who) + ' 已经在问房主了，等一下再按'); },
     answerHost(yes) { save(st => { const r = st.hostReq; if (!r || st.hostId !== me.id) return false; st.hostReq = null; if (yes && st.players.some(p => p.id === r.id)) st.hostId = r.id; else st.hostNo = { id: r.id, at: Date.now() }; }); },
     async superHost() { // 超级密码：马上拿房主（密码只在 Supabase 里面对，网页里没有）
       if (!(await adminPw())) return;
@@ -815,7 +815,7 @@
       const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
       if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
     },
-    giveHost(id) { save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; }); fx.toast(pname(id) + ' 现在是房主'); },
+    async giveHost(id) { if (!isNear(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
       if (code) await sb.from('ndg_players').delete().eq('code', code).eq('pid', me.id);
       leaveRoom(false); history.replaceState(null, '', location.pathname); home();
@@ -829,6 +829,9 @@
     if (chOk === k && chxKey[p.ch]) { me.ch = p.ch; me.cv = w; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); render(); } else lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
   // 有人问了多久：r.at 是他手机的时间，别人的手机快一分钟就会以为早就过了（房主看不到，直接被换掉）。所以别人从自己看到的那一刻开始算；刚进房间就在的那个才看 r.at
   let hrQ = { c: '', k: '', t: 0 };
+  // 房主说不给：n.at 是房主手机的时间，两台手机的时间差几秒就看不到「不给」，等的那张卡自己不见、一句话都没有。一样从自己看到的那一刻开始算
+  let hnQ = { c: '', k: '', t: 0 };
+  function hnAge(n) { const k = n ? n.id + n.at : ''; if (hnQ.c !== code || hnQ.k !== k) hnQ = { c: code, k, t: n && hnQ.c !== code ? n.at : Date.now() }; return n ? Math.abs(Date.now() - hnQ.t) : 0; }
   function hrAge(r) { const k = r ? r.id + r.at : ''; if (hrQ.c !== code || hrQ.k !== k) hrQ = { c: code, k, t: r && (r.id === me.id || hrQ.c !== code) ? r.at : Date.now() }; return r ? Date.now() - hrQ.t : 0; }
   setInterval(() => { // 抢房主倒数
     if (!S) return; const r = S.hostReq, age = hrAge(r); if (!r) return;
@@ -9150,7 +9153,7 @@
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
   const rdyLess = V => Math.max(0, GAMES[V.game].min - V.players.filter(p => isOn(p.id)).length); // 还差几个在线的人
   function hostReqHTML() { // 抢房主的提示
-    const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
+    const n = S && S.hostNo, no = hnAge(n); if (n && n.id === me.id && no < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq, age = r ? hrAge(r) : 0; if (!r || age > 15000) return '';
     const left = `<b class="hrLeft">${Math.max(0, Math.ceil((10000 - age) / 1000))}</b>`;
     if (role === 'host') return `<div class="hreq host"><div>👑 <b>${esc(pname(r.id))}</b> 想当房主</div><small>${left} 秒内不回就自动给他</small><div class="hrb"><button class="btn gold" id="hrYes">给他</button><button class="btn" id="hrNo">不给</button></div></div>`;
