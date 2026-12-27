@@ -196,7 +196,7 @@
     if (ui.sgame === '@hook') return gouRatePage(); // 🪝 勾勾乐评分（g_hook_rate.js）
     ui.page = 'stats'; uiGlass(true); app.className = 'sh-bd'; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
     const got = await bdAsk('stats', '朋友排行', '载入数据表…', statsPage, [sb.rpc('party_stat_board', { p_game: null })]); if (!got) return;
-    const rows = got[0].data || [], P = {}; dpRows(rows);
+    const rows = got[0].data || [], P = {}; setTimeout(dpRows, 200, rows); /* 先画，等一下才存 */
     rows.forEach(r => { const p = P[r.pid] || (P[r.pid] = { pid: r.pid, name: r.name, g: [], at: '' }); p.g.push(r); if ((r.last_at || '') >= p.at) { p.at = r.last_at || ''; p.name = r.name || p.name; } });
     const gf = ui.sgame || '', sum = (g, k) => g.reduce((t, r) => t + r[k], 0);
     const list = Object.values(P).map(p => { const g = gf ? p.g.filter(r => r.game === gf) : p.g; return { ...p, plays: sum(g, 'plays'), wins: sum(g, 'wins'), top3: sum(g, 'top3'), pts: sum(g, 'pts') }; }).filter(p => p.plays > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.plays - a.plays);
