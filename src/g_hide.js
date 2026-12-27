@@ -634,7 +634,7 @@
     const set = (q, f) => { const e = $(q); if (e) f(e); }, txt = (q, s) => set(q, e => { if (e.textContent !== s) e.textContent = s; }), htm = (q, s) => set(q, e => { if (e._h !== s) { e._h = s; e.innerHTML = s; } }), cls = (e, c, v) => { if (e.classList.contains(c) !== !!v) e.classList.toggle(c, !!v); };
     cls(cv, 'nopad', !play); cls(cv, 'blind', blind && !over); cls(cv, 'rev', rev); cls(cv, 'seek', seek); cls(cv, 'dis', dis);
     const tl = hideP ? HID.HIDE - h.t : G.ph === 'seek' ? G.T - h.t : 0, left = hidHiders(G).length;
-    txt('#hidTime', rev ? '🎬' : `${Math.floor(Math.max(0, Math.ceil(tl)) / 60)}:${String(Math.max(0, Math.ceil(tl)) % 60).padStart(2, '0')}`); txt('#hidSub', hideP ? (seek ? '他们在躲' : '快躲好') : rev ? '时间到' : `还有 ${left} 个没找到`); set('#hidMid', e => cls(e, 'hot', G.ph === 'seek' && tl < HID.RUSH)); txt('#hidRn', `第 ${G.rn + 1} / ${G.n} 局`);
+    txt('#hidTime', rev ? '🎬' : `${Math.floor(Math.max(0, Math.ceil(tl)) / 60)}:${String(Math.max(0, Math.ceil(tl)) % 60).padStart(2, '0')}`); txt('#hidSub', hideP ? (seek ? '他们在躲' : '快躲好') : rev ? ((G.live || []).length ? '时间到' : '全部抓到了') : `还有 ${left} 个没找到`); set('#hidMid', e => cls(e, 'hot', G.ph === 'seek' && tl < HID.RUSH)); txt('#hidRn', `第 ${G.rn + 1} / ${G.n} 局`);
     if (h.inG) {
       const P = hidPropOf(b), z = P ? HID_P[P.k].z : 0, hp = P ? hidHpOf(me.id, b) : 1, mx = P ? HID.HP[z] : 1; txt('#hidRole', seek ? '🔎 你在抓' : P ? `${HID_P[P.k].n}` : '🙈 你在躲');
       htm('#hidBar', seek ? Array.from({ length: HID.FING }, (_, i) => `<i class="f ${i < b.fing ? 'on' : ''}"></i>`).join('') + '<em>手指</em>' : Array.from({ length: mx }, (_, i) => `<i class="h ${i < hp ? 'on' : ''}"></i>`).join('') + `<em>${P ? HID_SZ[z] + ' · 每秒 ' + HID.RATE[z] + ' 分' : '还没变'}</em>`);
