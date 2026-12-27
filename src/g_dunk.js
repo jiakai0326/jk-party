@@ -258,6 +258,12 @@
     if (o.name) { const t = P(o.x, o.y + 2.1, o.z); ctx.font = `800 ${Math.max(10, Math.min(15, 0.16 * t.k))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(o.name, t.x, t.y); ctx.fillStyle = o.nameC || '#fff'; ctx.fillText(o.name, t.x, t.y); }
     if (o.stars) { const t = P(o.x + o.fdir * 1.2, 0.5, o.z); ctx.font = `${Math.max(12, 0.3 * t.k)}px sans-serif`; ctx.textAlign = 'center'; for (let i = 0; i < 3; i++) { const a = now / 250 + i * 2.1; ctx.fillText(['💫', '⭐', '💫'][i], t.x + Math.cos(a) * 0.35 * t.k, t.y - 0.25 * t.k + Math.sin(a) * 0.12 * t.k); } }
   }
+  // 276 个观众先画好一张（一人一格），每一格照位置大小搬过去：以前每一格重画五百多个圆，慢的手机一格要二十几毫秒。镜头拉近拉远差太多才重画
+  function dkMen(R) {
+    R = Math.max(8, R); const w = Math.ceil(0.34 * R) + 4, h = Math.ceil(0.3 * R) + 4, y = 0.08 * R + 2, c = (dk.men && dk.men.c) || document.createElement('canvas'), g = c.getContext('2d'); c.width = w * 46; c.height = h * 6;
+    for (let row = 0; row < 6; row++) for (let i = 0; i < 46; i++) { const hue = (i * 53 + row * 31) % 360, x = (i + 0.5) * w, b = row * h + y; g.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; g.beginPath(); g.ellipse(x, b + 0.22 * R, 0.17 * R, 0.13 * R, 0, Math.PI, 0); g.fill(); g.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; g.beginPath(); g.arc(x, b, 0.08 * R, 0, 7); g.fill(); }
+    return (dk.men = { c, R, w, h, y });
+  }
   function dkDraw(G, el) {
     const cv = dk.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -271,8 +277,7 @@
     const wall = P(0, 0, -3.2), horizon = Math.max(0, Math.min(H, wall.y));
     let gr = ctx.createLinearGradient(0, 0, 0, horizon); gr.addColorStop(0, '#0f0b1f'); gr.addColorStop(1, '#2b1d4a'); ctx.fillStyle = gr; ctx.fillRect(-20, -20, W + 40, horizon + 21);
     const cheer = dk.net && now - dk.net < 1400 ? 5 : 0.6;
-    for (let row = 0; row < 6; row++) { const z = -4.4 + row * 0.22, y = 5.6 - row * 0.66; for (let i = 0; i < 46; i++) { const q = P(-11 + i * 0.48 + (row % 2) * 0.24, y, z); if (q.x < -12 || q.x > W + 12 || q.zc < 0.5) continue; const hue = (i * 53 + row * 31) % 360, j = Math.sin(now / 150 + i * 1.7 + row) * cheer;
-      ctx.fillStyle = `hsl(${hue},35%,${24 + ((i + row) % 3) * 5}%)`; ctx.beginPath(); ctx.ellipse(q.x, q.y + 0.22 * q.k + j, 0.17 * q.k, 0.13 * q.k, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = `hsl(${(hue + 20) % 360},25%,${45 + (i % 3) * 6}%)`; ctx.beginPath(); ctx.arc(q.x, q.y + j, 0.08 * q.k, 0, 7); ctx.fill(); } }
+    let M = dk.men; for (let row = 0; row < 6; row++) { const z = -4.4 + row * 0.22, y = 5.6 - row * 0.66; for (let i = 0; i < 46; i++) { const q = P(-11 + i * 0.48 + (row % 2) * 0.24, y, z); if (q.x < -12 || q.x > W + 12 || q.zc < 0.5) continue; const m = M && M.R > q.k * dpr * 0.8 && M.R < q.k * dpr * 2.5 ? M : (M = dkMen(q.k * dpr * 1.25)), s = q.k / m.R; ctx.drawImage(m.c, i * m.w, row * m.h, m.w, m.h, q.x - m.w / 2 * s, q.y + Math.sin(now / 150 + i * 1.7 + row) * cheer - m.y * s, m.w * s, m.h * s); } }
     const l0 = P(0, 1.2, -3.2), l1 = P(0, 0.7, -3.2); gr = ctx.createLinearGradient(0, l0.y, 0, l1.y); gr.addColorStop(0, '#ff6b00'); gr.addColorStop(1, '#c2255c'); ctx.fillStyle = gr; ctx.fillRect(-20, l0.y, W + 40, l1.y - l0.y);
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `900 ${Math.max(8, Math.round((l1.y - l0.y) * 0.62))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const off = (now / 25) % 240; for (let x = -off; x < W + 240; x += 240) ctx.fillText('STREET ⛹️ JK', x, (l0.y + l1.y) / 2);
     ctx.fillStyle = '#140f24'; ctx.fillRect(-20, l1.y, W + 40, horizon - l1.y + 1);
