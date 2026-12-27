@@ -8,7 +8,7 @@ const LOG = [], SUM = []; const log = s => { LOG.push(s); console.log(s); };
   for (let n = 0; n < 3; n++) {
     const p1 = await client('房主' + n), code = (await p1.st()).code, p2 = await client('小美' + n, { room: code }), p3 = await client('阿强' + n, { room: code }), P = [p1, p2, p3];
     await until(async () => (await p1.st()).players.length === 3, 9000);
-    for (const c of P) await X(c, () => { window.__fr = []; let l = performance.now(); const f = () => { const t = performance.now(); window.__fr.push([Math.round(t), Math.round(t - l)]); if (window.__fr.length > 4000) window.__fr.shift(); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    for (const c of P) await X(c, () => { window.__fr = []; window.__lt = []; window.__r3 = 0; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push([e.startTime, e.duration]))).observe({ entryTypes: ['longtask'] }); } catch {} let l = performance.now(); const f = () => { const t = performance.now(), h = window.__party.x('mvr'), i = h && h.r3 && h.r3.renderer.info; if (i && !window.__r3) window.__r3 = t; window.__fr.push([Math.round(t), Math.round(t - l), i ? i.programs.length : -1, i ? i.memory.textures : 0, i ? i.memory.geometries : 0, h && h.mk3 ? 1 : 0]); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await X(p1, () => window.__party.lobby.pickGame('movers')); await sleep(250); await X(p1, () => window.__party.save(st => { st.opts = st.opts || {}; st.opts.movers = { lv: 1, fill: 1 }; })); await sleep(250); await X(p1, () => window.__party.lobby.start());
     const T0 = Date.now(), tick = c => X(c, () => { const h = window.__party.x('mvr'); return h ? h.t : -1; });
     for (const c of P) await until(async () => (await tick(c)) > 0, 25000);
@@ -22,6 +22,7 @@ const LOG = [], SUM = []; const log = s => { LOG.push(s); console.log(s); };
     log(ok ? `RESULT run ${n} agree after ${ok}ms` : `RESULT run ${n} NEVER in ${Date.now() - t1}ms`);
     await sleep(6000); const F = await Promise.all(P.map(c => X(c, () => { const n = performance.now(), f = window.__fr.filter(q => q[0] > n - 5000).map(q => q[1]).sort((a, b) => a - b); return `${(f.length / 5).toFixed(1)}/s mid${f[f.length >> 1]}`; })));
     const last = await Promise.all(P.map(st)); SUM.push(`run${n} ${ok ? 'agree ' + ok : 'NEVER'} later ${F.join(' | ')} by ${last.map(v => v.by).join('')} sn ${last.map(v => v.snAge).join(',')}`);
+    const big = await Promise.all(P.map(c => X(c, () => { const r = window.__r3; return window.__fr.filter(q => q[1] > 900 && q[0] > r - 1500).slice(0, 7).map(q => { const s = q[0] - q[1], js = Math.round(window.__lt.filter(e => e[0] + e[1] > s && e[0] < q[0]).reduce((a, e) => a + Math.min(q[0], e[0] + e[1]) - Math.max(s, e[0]), 0)); return `${((q[0] - r) / 1000).toFixed(1)}s:${q[1]}(js${js})p${q[2]}t${q[3]}g${q[4]}`; }).join(' '); }))); big.forEach((v, i) => SUM.push(`run${n} P${i + 1} long: ${v}`));
     for (const c of P) await c.page.close();
   }
   await done(); for (const s of SUM) console.log('FAIL ' + s); process.exit(1);
