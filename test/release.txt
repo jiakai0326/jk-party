@@ -265,3 +265,5 @@ t_ngt_night 65
 t_rm3_room 1
 t_rm3_move:a 61
 t_rm3_move:b 175
+t_rm3_ctx:a 90
+t_rm3_ctx:b 90
