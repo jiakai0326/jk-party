@@ -15,7 +15,7 @@
     { e: [0, 1.44, 0.34, 0.39], b: [[-0.22, 0.22, 0.4, 1.12], [-0.1, 0.12, 0, 0.42], [-0.52, 0.52, 0.88, 1.06]] },
     { e: [0, 1.31, 0.35, 0.37], b: [[-0.24, 0.24, 0, 1.08]], r: 0.5, o: 0.32 },
   ];
-  const WL_PW = [0.13, 0.15, 0.2, 0.24, 0.12, 0.16], WL_YW = [[0.3, 0.27], [0.85, 0.36], [1.3, 0.22], [1.75, 0.15]]; // 电脑选姿势、瞄多高的比例
+  const WL_PW = [0.13, 0.15, 0.2, 0.24, 0.12, 0.16], WL_YW = [[0.25, 0.42], [0.6, 0.25], [1.1, 0.18], [1.8, 0.15]]; // 电脑选姿势、瞄多高的比例
   const WL_KIND = [['油桶', 0.88, 0.6], ['木箱', 0.66, 0.72], ['大罐头', 1.08, 0.66]]; // 名字、多高、多宽
   function wlPart(p, f, x, y) { // [离头多远, 离身体多远]（米），0 = 打在上面
     const s = WL_SH[p] || WL_SH[0], e = s.e; if (f < 0) x = -x; if (s.r) { x += s.o; const c = Math.cos(s.r), n = Math.sin(s.r); [x, y] = [x * c - y * n, x * n + y * c]; }
@@ -81,7 +81,7 @@
     else { const t = (G.half + G.a + G.rd) % 2; G.hide = wlLive2(G, wlSd(G, t)); G.shoot = wlSd(G, 1 - t).filter(id => G.hp0[id] > 0); G.w = t; } // 这一轮开始时还活着的都有一枪：先被打死的那边也有最后一枪，先手后手才公平
     G.sn = {}; G.shoot.forEach(id => (G.sn[id] = 1)); G.hl[G.w] = (G.hl[G.w] || []).slice(-WL.CAP - 3); G.st = 'aim'; G.at = now + 250; G.fat = 0; G.lk = null; G.res = null; G.hp1 = null;
   }
-  function wlRound(G) { G.rd++; G.half = 0; G.pn = 0; G.hl = {}; G.sd = 0; G.hp = { ...G.hpm }; G.hp0 = { ...G.hpm }; G.fi = -1; }
+  function wlRound(G) { G.rd++; G.half = 0; G.pn = 0; G.hl = {}; G.sd = 0; G.cut = 0; G.hp = { ...G.hpm }; G.hp0 = { ...G.hpm }; G.fi = -1; }
   function wlCommit(G, lk, aims, now) { // 大家都开枪了：算中不中，写进房间
     if (G.ph !== 'play' || G.st !== 'aim') return false; const L = {}, shots = [], hp = {}, ok = p => [0, 1, 2, 3, 4, 5].includes(p);
     for (const id of G.hide) { const q = lk[id] || [0, 0, 1], p = ok(q[3]) ? q[3] : ok(q[1]) ? q[1] : 0, j = [1, 2, 3].includes(q[4]) ? q[4] : 0, l = G.hw - WL.LIM[p], x = j ? wlProps(G)[j - 1][0] : clamp(+q[0] || 0, -l, l); L[id] = [wlR2(x), WL_OLD[p], q[2] < 0 ? -1 : 1, p, j]; hp[id] = G.hp[id]; }
@@ -98,13 +98,14 @@
     G.win = G.rank[0]; award(st, G.rank);
   }
   const wlOne = G => { const all = wlSd(G, 0).concat(wlSd(G, 1)); all.forEach(id => (G.hp[id] = 1)); G.hp0 = { ...G.hp }; G.sd = 1; }; // 加赛：每人只有一颗心
+  const wlCut = (G, L) => { const m = Math.min(...L.map(id => G.hp[id])) - 1; if (m > 0) { L.forEach(id => (G.hp[id] -= m)); G.cut = G.tn + 1; } }; // 打了很久还没分胜负：大家一起少一样多的心，领先的还是领先
   function wlNext(st, now) { // 打完这一回合：下一回合、下一局、或结束
     const G = st.g; if (G.ph !== 'play' || G.st !== 'fire') return false; const go = () => { G.tn++; wlTurn(G, now); return true; };
-    if (G.mode === 'ffa') { const L = wlLive2(G, G.ids); if (L.length > 1 && G.tn < 70) return go(); wlOver(st, G, now); return true; }
+    if (G.mode === 'ffa') { const L = wlLive2(G, G.ids); if (G.tn === 15 && L.length > 1) wlCut(G, L); if (L.length > 1 && G.tn < 30) return go(); wlOver(st, G, now); return true; }
     if (!G.half) { G.half = 1; return go(); } // 两边都躲过一次才看有没有人倒
     const a = wlSum(G, wlSd(G, 0)), b = wlSum(G, wlSd(G, 1)); G.half = 0; G.pn++; let w = a && b ? -1 : a ? 0 : b ? 1 : -1;
-    if (w < 0 && G.pn >= 22) w = a !== b ? (a > b ? 0 : 1) : wlAvg(G, wlSd(G, 0)[0]) <= wlAvg(G, wlSd(G, 1)[0]) ? 0 : 1; // 打太久：心多的赢，一样多就看平均射得多近
-    if (w < 0) { if (!a && !b) wlOne(G); else if (G.pn === 14 && !G.sd) wlOne(G); else G.hp0 = { ...G.hp }; return go(); }
+    if (w < 0 && G.pn >= 13) w = a !== b ? (a > b ? 0 : 1) : wlAvg(G, wlSd(G, 0)[0]) <= wlAvg(G, wlSd(G, 1)[0]) ? 0 : 1; // 打太久：心多的赢，一样多就看平均射得多近
+    if (w < 0) { if (!a && !b) wlOne(G); else { if (G.pn === 7) wlCut(G, wlLive2(G, wlSd(G, 0).concat(wlSd(G, 1)))); G.hp0 = { ...G.hp }; } return go(); }
     G.rw[w]++; G.lw = w; if (G.T) return wlKoNext(st, G, w, now); if (G.rw[w] >= G.need) { G.winT = w; wlOver(st, G, now); return true; } wlRound(G); G.nm = 1; return go();
   }
   // ── 🏆 单挑赛（1 对 1 选了、又超过两个人）：抽签淘汰，其他人看 ──
@@ -150,7 +151,7 @@
   function wlNear(G) { const m = wal.me; let b = 0, bd = 0.8; wlProps(G).forEach((o, i) => { const d = Math.abs(o[0] - m.x); if (d < bd && (m.d0 == null || Math.abs(o[0] - m.d0) <= wlGo(G) + 0.05)) { bd = d; b = i + 1; } }); return b; } // 旁边有没有东西可以跳上去
   function wlJump() { const G = wlGet(); if (!wal || !G || G.st !== 'aim' || !G.hide.includes(me.id) || wlPh(G, rNow()).p !== 'fog') return; const m = wal.me, n = m.j ? 0 : wlNear(G); if (!m.j && !n) return; m.j = n; if (n) { m.tx = m.x = wlProps(G)[n - 1][0]; } sfx.whoosh(); fx.vib && fx.vib(12); wal.hudK = ''; }
   function wlFire() { // 按开枪：打准星现在的地方。只有「瞄」的时候有这个按钮
-    const G = wlGet(); if (!wal || !G || G.st !== 'aim' || !G.shoot.includes(me.id) || wal.aim.d || wlPh(G, rNow()).p !== 'aim') return; wal.aim.d = 1; sfx.flip(); fx.vib && fx.vib(20); wal.sent = 0; wal.hudK = ''; if (G.shoot.length > 1) wlSay('锁好了', '等队友', 'shoot');
+    const G = wlGet(); if (!wal || !G || G.st !== 'aim' || !G.shoot.includes(me.id) || wal.aim.d || wlPh(G, rNow()).p !== 'aim') return; wal.aim.d = 1; sfx.flip(); fx.vib && fx.vib(20); wal.sent = 0; wal.hudK = '';
   }
   function wlSay(a, b, c) { const e = $('#wlSay'); if (!e) return; e.className = 'wl-say ' + (c || ''); e.innerHTML = `<b>${a}</b>${b ? `<small>${b}</small>` : ''}`; void e.offsetWidth; e.classList.add('on'); }
   const wlQ = m => ([0, 1, 2, 3, 4, 5].includes(m.q) ? m.q : m.p); // 旧版手机只有 p
@@ -207,7 +208,7 @@
     const k = Math.min(1, dt * (G.st === 'fire' ? 4.5 : 5.5)); if (w.ct !== G.tn + (back ? 'b' : 'f') && P.p === 'in') { w.ct = G.tn + (back ? 'b' : 'f'); } c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.z += (z - c.z) * k;
   }
   function wlWin(G, W, H, back) { // 墙在画面的哪里：一米几像素、墙的中间和墙脚在画面哪里（镜头正对着墙，所以是直线换算）
-    const land = W > H * 1.15, c = wal.cam, m = land ? Math.min((H - 8) / 5.1, W / (G.hw * 2 + 2.4)) : Math.min(W / (G.hw * 2 + 0.7), H * 0.5 / WL.H), z = land ? 1 + (c.z - 1) * 0.3 : c.z, M = m * z, ay = land ? H * 0.5 : Math.max(H * (back ? 0.4 : 0.42), 118 + (WL.H + 0.35 - c.y) * M), lim = Math.max(0, G.hw + 0.4 - W / 2 / M), x = clamp(c.x, -lim, lim); return { W, H, m: M, back, land, cx: W / 2 - (back ? -1 : 1) * x * M, yb: ay + c.y * M, x };
+    const land = W > H * 1.15, c = wal.cam, m = land ? Math.min((H - 8) / 5.1, W / (G.hw * 2 + 2.4)) : Math.min(W / (G.hw * 2 + 0.7), H * 0.5 / WL.H), z = land ? 1 + (c.z - 1) * 0.3 : c.z, M = m * z, ay = land ? H * 0.5 : Math.max(H * (back ? 0.49 : 0.5 - Math.min(0.08, (c.z - 1) * 0.12)), 118 + (WL.H + 0.35 - c.y) * M), lim = Math.max(0, G.hw + 0.4 - W / 2 / M), x = clamp(c.x, -lim, lim); return { W, H, m: M, back, land, cx: W / 2 - (back ? -1 : 1) * x * M, yb: ay + c.y * M, x };
   }
   const wlSx = (q, x) => q.cx + (q.back ? -x : x) * q.m, wlSy = (q, y) => q.yb - y * q.m;
   function wlFrame() {
@@ -224,7 +225,7 @@
   function wlEvents(G, P, back, over) { // 每个阶段开始时的字和声音；开枪时一枪一枪
     const w = wal, once = (k, f) => { if (w.ev[k]) return; w.ev[k] = 1; f(); }, hid = G.hide.includes(me.id), sh = G.shoot.includes(me.id), late = P.p === 'show' && P.t > P.end + 0.6;
     if (over) { w.fe = (G.res || []).length; for (const r of G.res || []) if (r.hit) w.fall[r.hit] = 1; return; }
-    if (P.p === 'in') once('in', () => { sfx.whoosh(); const last = G.shoot.length && G.shoot.every(id => !(G.hp[id] > 0)); if (G.sd && !G.half && !w.sdS) { w.sdS = 1; wlSay('加赛！', '每人只有一颗心', 'win'); return; }
+    if (P.p === 'in') once('in', () => { sfx.whoosh(); const last = G.shoot.length && G.shoot.every(id => !(G.hp[id] > 0)); if (G.sd && !G.half && !w.sdS) { w.sdS = 1; wlSay('加赛！', '每人只有一颗心', 'win'); return; } if (G.cut === G.tn) { wlSay('快点分胜负！', '大家的心都变少了', 'win'); return; }
       if (hid) wlSay('轮到你躲', last ? '他只剩最后一枪' : '等一下往左或者往右跑', 'hide'); else if (sh) wlSay(last ? '最后一枪！' : '轮到你射', last ? '打倒他才有加赛' : '先看他往哪边跑', 'shoot'); else if (G.mode === 'team') wlSay(back ? '你们队躲' : '你们队射', back ? '帮忙看着' : '你出局了，等一下可以放记号', back ? 'hide' : 'shoot'); else wlSay(`${wlN(G.shoot[0])} 射`, G.hide.length === 1 ? `${wlN(G.hide[0])} 躲` : '看他猜不猜得到'); });
     if (P.p === 'see') once('see', () => sfx.go()); if (P.p === 'fog') once('fog', () => sfx.whoosh());
     if (P.p === 'cnt') { const n = Math.ceil(P.l); if (n > 0 && n <= 3) once('c' + n, () => { sfx.tick(); fx.vib && fx.vib(10); }); } if (P.p === 'aim') { once('aim', () => { sfx.go(); if (sh) fx.vib && fx.vib(24); }); const n = Math.ceil(P.l); if (n <= 3 && n > 0 && sh && !w.aim.d) once('a' + n, () => sfx.tick()); }
@@ -289,7 +290,7 @@
     }
     for (const sf of ['f', 'b']) if (w.pd[sf] < n) { L.slice(w.pd[sf], n).forEach(q => put(sf, q, 0.13)); w.pd[sf] = n; if (sf === 'f') wlGlow(G, n); }
   }
-  function wlGlow(G, n) { // 灯光从洞里漏出来（另外一张小图，熄灯就淡掉）
+  function wlGlow(G, n) { // 灯光从洞里漏出来（另外一张小图，起雾就淡掉）
     const w = wal, S = 48, c = w.gl || (w.gl = document.createElement('canvas')); c.width = Math.round(G.hw * 2 * S); c.height = Math.round(WL.H * S); const x = c.getContext('2d'); x.globalCompositeOperation = 'lighter';
     { const X = G.hw * S, w = WL.SL * S, g = x.createLinearGradient(X - w * 3, 0, X + w * 3, 0); g.addColorStop(0, 'rgba(255,140,60,0)'); g.addColorStop(0.31, 'rgba(255,170,80,.34)'); g.addColorStop(0.36, 'rgba(255,180,90,.03)'); g.addColorStop(0.64, 'rgba(255,180,90,.03)'); g.addColorStop(0.69, 'rgba(255,170,80,.34)'); g.addColorStop(1, 'rgba(255,140,60,0)'); x.fillStyle = g; x.fillRect(X - w * 3, (WL.H - WL.SLH) * S, w * 6, WL.SLH * S); }
     [...wlBase(G), ...(G.hl[G.w] || []).slice(Math.max(0, n - WL.CAP), n)].forEach(q => { const X = (G.hw + q[0]) * S, Y = (WL.H - q[1]) * S, r = (q[2] || 0.13) * S * 3.4, g = x.createRadialGradient(X, Y, r * 0.2, X, Y, r); g.addColorStop(0, 'rgba(255,190,96,0)'); g.addColorStop(0.1, 'rgba(255,180,90,.05)'); g.addColorStop(0.17, 'rgba(255,176,86,.42)'); g.addColorStop(0.45, 'rgba(255,140,60,.13)'); g.addColorStop(1, 'rgba(255,110,40,0)'); x.fillStyle = g; x.fillRect(X - r, Y - r, r * 2, r * 2); }); if (w.r3) w.r3.tx.g.needsUpdate = true;
@@ -407,7 +408,7 @@
     const w = wal, hid = G.hide.includes(me.id), sh = G.shoot.includes(me.id), a = w.aim, act = !over && G.st === 'aim', gh = act && !back && wlGhost(G, me.id), aiming = act && (P.p === 'aim' || P.p === 'lock'), aimOn = aiming && sh, show = P.p === 'show' && !over, mates = aiming && !back && (sh || gh || G.mode === 'ffa' || G.mode === 'duel') ? G.shoot.filter(id => id !== me.id && w.aims[id]) : [], nr = hid && act && P.p === 'fog' ? (w.me.j ? 2 : wlNear(G) ? 1 : 0) : 0;
     const K = [G.tn, P.p, w.fe, a.d, over ? 1 : 0, mates.map(id => id + w.aims[id].d).join(), Object.keys(w.marks).length, nr].join('|');
     if (w.hudK !== K || !$('#wlXs') || !$('#wlXs').firstChild) {
-      w.hudK = K; const S = $('#wlSc'); if (S) S.innerHTML = wlScore(G); const it = [], tp = $('#wlTp'), tx = over ? '' : wlTip(G, P, back, hid, sh, gh); if (tp) { tp.className = 'wl-tp ' + (tx ? 'on ' : '') + (hid ? 'hide' : 'shoot'); if (tx) tp.textContent = tx; }
+      w.hudK = K; const S = $('#wlSc'); if (S) S.innerHTML = wlScore(G); const it = [], tp = $('#wlTp'), tx = over ? '' : wlTip(G, P, back, hid, sh, gh); if (tp) { tp.className = 'wl-tp ' + (tx ? 'on ' : '') + (hid ? 'hide' : 'shoot'); if (tx) { tp.textContent = tx; const e = $('#wlSay'); if (e) e.classList.remove('on'); } }
       if (hid && act && P.p === 'fog') it.push({ k: 'zn' }); if (hid && act) it.push({ k: 'me', id: me.id }); if (show) G.hide.forEach((id, i) => (G.hide.length < 4 || id === me.id || w.fall[id]) && it.push({ k: 'nm', id, up: G.hide.length > 2 ? (i % 3) * 0.24 : 0 }));
       if (aimOn) it.push(a.d ? { k: 'sh' } : { k: 'ch' }); mates.forEach(id => it.push({ k: w.aims[id].d ? 'ms' : 'mc', id })); if (act && !back) Object.values(w.marks).forEach(m => it.push({ k: 'mk', id: m.id, x: m.x, y: m.y }));
       if (G.st === 'fire' && !show && !over) G.res.forEach((r, i) => { if (i >= w.fe) it.push({ k: 'tg', x: r.x, y: r.y, i }); }); if (G.st === 'fire' && !over) G.res.slice(0, w.fe).forEach(r => r.hit && it.push({ k: 'ls', x: r.x, y: r.y + 0.25, hd: r.hd }));
@@ -420,7 +421,7 @@
     if (hid && w.pz !== w.me.p) { w.pz = w.me.p; document.querySelectorAll('#wlCtl .wl-b').forEach((b, i) => b.classList.toggle('on', i === w.me.p)); }
     const bg = over ? '' : P.p === 'cnt' && P.l > 0 ? String(Math.ceil(P.l)) : P.p === 'aim' && P.n - P.l < 0.7 && sh ? '开枪' : ''; if (w.bg !== bg) { w.bg = bg; const B = $('#wlBig'); if (B) B.innerHTML = bg ? `<b class="${bg.length > 1 ? 'go' : ''}">${bg}</b>` : ''; }
     const H = [1.8, 1.24, 0.92, 2.32, 1.98, 1.72];
-    (w.it || []).forEach((o, i) => { const e = w.el[i]; if (!e) return; let X, Y; if (o.k === 'zn') { const d = w.me.d0 == null ? w.me.x : w.me.d0, g = wlGo(G) + 0.25, l = Math.max(-G.hw, d - g), h = Math.min(G.hw, d + g), W0 = Math.round((h - l) * q.m); X = (l + h) / 2; Y = 0; if (o.w !== W0) { o.w = W0; e.style.width = W0 + 'px'; e.style.marginLeft = -W0 / 2 + 'px'; } } else if (o.k === 'ch' || o.k === 'sh') { X = a.x; Y = a.y; } else if (o.k === 'mc' || o.k === 'ms') { const m = w.aims[o.id]; if (!m) return; o.x = o.x == null ? m.x : o.x + (m.x - o.x) * 0.3; o.y = o.y == null ? m.y : o.y + (m.y - o.y) * 0.3; X = o.x; Y = o.y; } else if (o.k === 'me' || o.k === 'nm') { const p = wlPos(G, o.id, P); if (!p) return; const dn = w.fall[o.id] && !(wlHp(G, o.id) > 0); X = p.x; Y = dn ? 0.9 : (o.k === 'nm' && !w.fall[o.id] ? 1.95 : H[p.p]) + wlEl(G, p.j); Y += o.up || 0; } else { X = o.x; Y = o.y; } let s = ''; if (o.k === 'tg') { const n = clamp((P.t - wlT0(o.i)) / wlFly(G.res.length), 0, 1); s = ` scale(${(2.6 - n * 1.7).toFixed(2)})`; e.style.opacity = P.t < wlT0(o.i) ? 0.35 : (0.4 + n * 0.6).toFixed(2); } e.style.transform = `translate(${wlSx(q, X).toFixed(1)}px,${wlSy(q, Y).toFixed(1)}px)${s}`; });
+    (w.it || []).forEach((o, i) => { const e = w.el[i]; if (!e) return; let X, Y; if (o.k === 'zn') { const d = w.me.d0 == null ? w.me.x : w.me.d0, g = wlGo(G) + 0.25, l = Math.max(-G.hw, d - g), h = Math.min(G.hw, d + g), W0 = Math.round((h - l) * q.m); X = (l + h) / 2; Y = 0; if (o.w !== W0) { o.w = W0; e.style.width = W0 + 'px'; e.style.marginLeft = -W0 / 2 + 'px'; } } else if (o.k === 'ch' || o.k === 'sh') { X = a.x; Y = a.y; } else if (o.k === 'mc' || o.k === 'ms') { const m = w.aims[o.id]; if (!m) return; o.x = o.x == null ? m.x : o.x + (m.x - o.x) * 0.3; o.y = o.y == null ? m.y : o.y + (m.y - o.y) * 0.3; X = o.x; Y = o.y; } else if (o.k === 'me' || o.k === 'nm') { const p = wlPos(G, o.id, P); if (!p) return; const dn = w.fall[o.id] && !(wlHp(G, o.id) > 0); X = p.x; Y = dn ? 1.32 : (o.k === 'nm' ? (w.fall[o.id] ? H[p.p] + 0.22 : 1.95) : H[p.p]) + wlEl(G, p.j); Y += o.up || 0; } else { X = o.x; Y = o.y; } let s = ''; if (o.k === 'tg') { const n = clamp((P.t - wlT0(o.i)) / wlFly(G.res.length), 0, 1); s = ` scale(${(2.6 - n * 1.7).toFixed(2)})`; e.style.opacity = P.t < wlT0(o.i) ? 0.35 : (0.4 + n * 0.6).toFixed(2); } e.style.transform = `translate(${wlSx(q, X).toFixed(1)}px,${wlSy(q, Y).toFixed(1)}px)${s}`; });
     if (!w.tb || !w.tb.isConnected) w.tb = document.querySelector('#wlTm i'); if (w.tb && t - (w.tt || 0) > 60) { w.tt = t; const on = !over && (P.p === 'see' || P.p === 'fog' || (P.p === 'aim' && !(sh && a.d))); w.tb.parentNode.style.opacity = on ? 1 : 0; w.tb.style.transform = `scaleX(${on ? (P.l / P.n).toFixed(3) : 0})`; }
   }
   function wlBind(s) { // 手指：躲 = 按住箭头（在画面上滑也可以）；射 = 在画面上随便拖，准星跟着动，手指不会挡住；点一下 = 准星直接过去。出局 = 点墙放记号
@@ -435,9 +436,9 @@
 #wlCv{background:#1b1440}.wl-pad,.wl-xs,.wl-hud{position:absolute;inset:0}.wl-pad{z-index:3;touch-action:none}.wl-xs{z-index:4;pointer-events:none;overflow:hidden}.wl-hud{z-index:5;pointer-events:none;font-variant-numeric:tabular-nums}
 .wl-fog{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .55s,visibility 0s .55s;background:linear-gradient(180deg,rgba(178,186,222,.8),rgba(226,230,246,.93) 34%,rgba(214,219,240,.93) 66%,rgba(160,166,206,.8))}.fg .wl-fog{opacity:1;visibility:visible;transition:opacity .45s}.wl-fog i{position:absolute;left:-560px;right:0;top:0;bottom:0;background:var(--wlfog) 0 0/560px 100%;animation:wlFog 17s linear infinite paused}.wl-fog i:last-child{left:0;right:-560px;opacity:.8;animation:wlFog2 11s linear infinite paused}.fg .wl-fog i{animation-play-state:running;will-change:transform}@keyframes wlFog{to{transform:translateX(560px)}}@keyframes wlFog2{to{transform:translateX(-560px)}}
 .wl-sc{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
-.wl-p{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:18px;background:rgba(18,29,65,.62);border:1px solid var(--hair2);color:var(--ink)}.wl-p:last-child{flex-direction:row-reverse;padding:5px 6px 5px 10px;text-align:right}.wl-p>div:last-child{flex:1;min-width:0}.wl-p div>span{display:block;font:800 13px/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wl-p u,.wl-t u,.wl-f u{text-decoration:none;white-space:nowrap;display:block;font-weight:800;color:#fff}.wl-p u{font-size:15px;line-height:18px;letter-spacing:1px}.wl-hud u i{font-style:normal}.wl-hud u .e{filter:grayscale(1) brightness(.45);opacity:.75}.wl-hud .out{opacity:.4;filter:grayscale(1)}.wl-p.s{border-color:rgba(255,138,92,.85)}.wl-p.h{border-color:rgba(111,224,255,.7)}
+.wl-p{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:18px;background:rgba(18,29,65,.62);border:1px solid var(--hair2);color:var(--ink)}.wl-p:last-child{flex-direction:row-reverse;padding:5px 6px 5px 10px;text-align:right}.wl-p>div:last-child{flex:1;min-width:0}.wl-p div>span{display:block;font:800 13px/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wl-p u,.wl-t u,.wl-f u{text-decoration:none;white-space:nowrap;display:block;font-weight:800;color:#fff}.wl-p u{font-size:15px;line-height:18px;letter-spacing:1px}.wl-hud u i{font-style:normal}.wl-hud u .e{filter:grayscale(1) brightness(.8);opacity:.6}.wl-hud .out{opacity:.4;filter:grayscale(1)}.wl-p.s{border-color:rgba(255,138,92,.85)}.wl-p.h{border-color:rgba(111,224,255,.7)}
 .wl-n{flex:none;text-align:center;color:#fff;text-shadow:0 2px 8px rgba(10,6,40,.7)}.wl-n b{display:block;font:900 27px/1 var(--fd);color:var(--gold2)}.wl-n b i{font-style:normal;opacity:.55;margin:0 5px}.wl-n .vs{font-size:19px;opacity:.9}.wl-n small{display:block;font:700 11px/1.3 var(--fd);opacity:.9;white-space:nowrap}
-.wl-t{flex:1;min-width:0;display:flex;gap:3px;padding:4px;border-radius:15px;background:rgba(18,29,65,.62);border:1.5px solid rgba(255,107,107,.8)}.wl-t.t1{border-color:rgba(91,141,255,.9);justify-content:flex-end}.wl-t>div{display:flex;flex-direction:column;align-items:center;min-width:0}.wl-t u,.wl-f u{font-size:10px;line-height:13px}.wl-t .av{transform:scale(.84);margin:-2px}
+.wl-t{flex:1;min-width:0;display:flex;gap:3px;padding:4px;border-radius:15px;background:rgba(18,29,65,.62);border:1.5px solid rgba(255,107,107,.8)}.wl-t.t1{border-color:rgba(91,141,255,.9);justify-content:flex-end}.wl-t>div{display:flex;flex-direction:column;align-items:center;min-width:0}.wl-t u,.wl-f u{font-size:12px;line-height:15px}
 .wl-f{display:flex;gap:4px;padding:5px 7px;border-radius:16px;background:rgba(18,29,65,.62);border:1px solid var(--hair2);max-width:100%}.wl-f>div{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:2px 1px}.wl-f>div.s{background:rgba(255,138,92,.32)}.wl-f>div.me b{color:var(--gold2)}.wl-f b{font:900 14px/1.1 var(--fd);color:#fff}.wl-f em{position:absolute;right:-3px;top:-4px;font-size:12px;font-style:normal}
 .wl-tm{position:absolute;left:18%;right:18%;top:72px;height:7px;border-radius:5px;background:rgba(10,8,40,.55);overflow:hidden;transition:opacity .2s;opacity:0}.wl-tm i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffd45a,#ff8a5c);transform-origin:0 50%;transform:scaleX(0)}
 .wl-tp{position:absolute;left:50%;top:86px;transform:translate(-50%,-6px);opacity:0;max-width:calc(100% - 28px);padding:8px 16px;border-radius:999px;background:rgba(18,20,62,.78);border:1px solid var(--hair2);color:#fff;font:800 16px/1.25 var(--fd);white-space:nowrap;transition:opacity .18s,transform .18s;box-shadow:0 6px 18px rgba(10,6,40,.35)}.wl-tp.on{opacity:1;transform:translate(-50%,0)}.wl-tp.hide{border-color:rgba(111,224,255,.75)}.wl-tp.shoot{border-color:rgba(255,160,100,.8)}
