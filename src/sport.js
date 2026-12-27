@@ -96,7 +96,7 @@
       e.querySelectorAll('[data-spa]').forEach(b => (b.onclick = () => { sfx.tap(); S.b.dirty = 1; const v = b.dataset.spa; if (v === 'x') { more = 1; ago = Math.max(3, ago); } else { ago = +v; more = ago > 2 ? 1 : 0; } q('#spE').textContent = ''; days(); })); }; days();
     const num = (i, int) => { const e = q('#spI_' + i); return e ? chRead(e.value, int) : null; }, err = t => { q('#spE').textContent = t; sfx.err(); };
     const read = () => { // 回 { e 哪里不对 } 或一笔
-      const a = num('v', K.u === 'rep'), m = num('m'), s = num('s'); if ([a, m, s].some(x => Number.isNaN(x))) return { e: K.u === 'rep' && Number.isNaN(a) ? '几下只写整数' : '只写数字' }; const n = k === 'other' ? q('#spI_n').value.trim() : null; if (k === 'other' && !n) return { e: '写什么运动' };
+      const a = num('v', K.u === 'rep'), m = num('m'), s = num('s'); if ([a, m, s].some(x => Number.isNaN(x))) return { e: Number.isNaN(a) && num('v') >= 0 ? '几下只写整数' : '只写数字' }; const n = k === 'other' ? q('#spI_n').value.trim() : null; if (k === 'other' && !n) return { e: '写什么运动' };
       const r = { k, n, d: chToday(-ago), t: q('#spI_t').value.trim() || null, v: K.u === 'sec' ? (m == null && s == null ? null : Math.round((m || 0) * 60 + (s || 0))) : K.u && a != null ? Math.round(K.u === 'm' ? a * 1000 : a) : null, s: K.u === 'sec' ? null : m == null ? null : Math.round(m * 60) }; if (K.u === 'sec') r.s = r.v;
       const L = ((sp.u === (chU || {}).id && sp.D && sp.D.logs) || []).filter(x => x.d === r.d), sum = (f, g) => L.filter(g).reduce((x, y) => x + (y[f] || 0), 0);
       return { ...r, e: L.filter(x => !x.old).length >= SPR.MAX ? `一天最多记 ${SPR.MAX} 笔` : SPR.check(k, r.v, r.s, sum('v', x => x.k === k), sum('s', () => true)) };
