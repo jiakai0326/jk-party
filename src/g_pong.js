@@ -212,7 +212,7 @@ self.onmessage = async e => {
   function pqNewShot(G, by, x0, x1, p, now) {
     const tm = G.team[by]; p = +p.toFixed(2); const T = pqT(p, pq.rally), A = pqA(p);
     pq.rally++; pq.serveAt = 0;
-    const s = { k: (pq.sk = (pq.sk || 0) + 1), by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p, r: pq.rally, t0: now };
+    const s = { k: (pq.sk = Math.max((pq.sk || 0) + 1, Math.floor(rNow() / 100))) /* 球的号码照房间的时间：房主重开、换房主都不会用回旧的 */, by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p, r: pq.rally, t0: now };
     pqSetShot(s, now); pqShotFx(s, now); pqSendShot(now);
     return s;
   }
@@ -226,13 +226,14 @@ self.onmessage = async e => {
     const L = pqLane(G, to); pq.rally = 0;
     pqNewShot(G, by, pqLane(G, by).cx, L.lo + (L.hi - L.lo) * (0.3 + Math.random() * 0.4), 0.12, now);
   }
+  const pqHits = (G, id) => Math.max(pq.hits[id] || 0, (G.hits || {})[id] || 0); // 打了几下：房主重开、刚接手的手机自己没有记，从房间里那份接下去
   function pqTrySwing(G, m, now) { // 房主判一下挥拍：是这一球、是他的球、时机在窗口里 → 回球
     const s = pq.shot; if (!s || m.k !== s.k || m.id !== s.to || pq.lock[m.id] === s.k) return false;
     const u = +m.u; if (!(u >= PQ.U0)) return false;
     if (u < PQ.UE) { pq.lock[m.id] = s.k; return false; } // 挥太早：这一球没救了
     if (u > PQ.UL) { pq.late[m.id] = s.k; return false; }
     const d = Math.max(-1, Math.min(1, +m.d || 0)), p = Math.max(0, Math.min(1, +m.p || 0));
-    pq.hits[m.id] = (pq.hits[m.id] || 0) + 1;
+    pq.hits[m.id] = pqHits(G, m.id) + 1;
     pqNewShot(G, m.id, s.x1, pqAim(d), p, now);
     return true;
   }
@@ -243,7 +244,7 @@ self.onmessage = async e => {
     else if (pqU(s, now) > PQ.UL + PQ.GRACE / s.T) { // 漏球：接球那队输这一分
       const lost = 1 - s.tm, who = s.to, why = pq.lock[who] === s.k ? 'early' : pq.late[who] === s.k ? 'late' : 'none';
       pq.shot = null; pq.serveAt = now + 1700; pqSendShot(now);
-      const seed = G.seed, hits = { ...pq.hits };
+      const seed = G.seed, hits = Object.fromEntries(G.ids.map(id => [id, pqHits(G, id)]).filter(x => x[1]));
       saveOne(st => {
         const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false;
         const win = 1 - lost; g.score[win]++; g.k = (g.k || 0) + 1; g.pt = { k: g.k, team: win, who, why }; g.serve = lost; g.hits = hits;
