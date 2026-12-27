@@ -1,0 +1,22 @@
+started true players 2 no bot true hand nohand
+dribble moves forward until the defender stands in the way true 7.40 → 5.95 defender in front true
+blocked by defender true true still live true
+crossover breaks ankles true true true true
+reached the rim true 1.61
+dunk after ankle break true true true true true pts 4
+score synced to host true true true
+host scoreboard shows it true
+new possession true
+three pointer goes in true true true true pts 7
+too strong misses true true | 😩 没进 · 太大力
+shot clock turnover true true
+stuck log live:0.00:0.90 live:0.25:0.90 live:0.50:0.90 live:0.75:0.90 live:1.02:0.90 live:1.27:0.90 live:1.52:0.90 live:1.77:0.90 live:2.02:0.90 live:2.27:0.90 live:2.52:0.90 done:2.62:0.90 done:2.62:0.90 done:2.62:0.90
+stuck too long gets stolen true done
+hand up-down dribbles forward true moved 2.48 no accidental shot true
+hand quick swipe = crossover, breaks ankles true hand right → player goes right true 2.88
+hand set → push shoots true r 1.00 a 0.0 idle…,set…,push…,follow…
+tap dribbles true swipe side = crossover true swipe up shoots true
+game over with ranking true rank true winner has most true pts 3 7 endcard true
+back to lobby true camera stopped true
+solo has bot true players 2 bot scored true over true rank 2
+ERRORS []
