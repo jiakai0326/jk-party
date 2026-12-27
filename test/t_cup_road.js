@@ -21,6 +21,10 @@ test('转盘：抽的时候走开', async () => {
   a.x('ui').gs = c.x('ui').gs = null; a.x('ui').pkOn = c.x('ui').pkOn = true; a.x('render')(true); c.x('render')(true); await W.run(300); a.save(st => { st.pick = { game: st.game, n: st.pick.n + 1 }; }); await W.run(6000); say('刚好抽到现在这个：一样转给大家看', a.x('ui').gs === W.db().game && c.x('ui').gs === W.db().game, [a.x('ui').gs, c.x('ui').gs, W.db().game]);
   a.x('ui').gs = null; a.x('ui').pkOn = true; a.x('render')(true); a.lobby.spin(); await W.run(700); a.lobby.start(); await W.run(1000); say('转到一半开始了：马上去玩', W.db().phase === 'play' && !has(a, '#allTiles') && !has(c, '#allTiles'), [W.db().phase, flat(c).slice(0, 80)]); await W.run(5000); say('玩到一半不会跳出游戏的卡', !a.x('ui').gs, a.x('ui').gs);
 });
+test('转盘：没网', async () => {
+  const [W, a] = await room(2), e0 = errs.length; for (const k of [1, 2]) { if (k === 2) { a.lobby.spin(); await W.run(6000); } const g = W.db().game; a.x('ui').gs = null; a.said.length = 0; a.cut = 1; a.lobby.spin(); await W.run(12000); a.cut = 0; await W.run(6000);
+    say(`第 ${k} 次：讲一声，回到原本的游戏，不会自己再转`, cnt(a.said, '没送到') === 1 && a.st().game === g && !a.x('ui').gs && errs.length === e0, [a.said, a.st().game, g, a.x('ui').gs, errs.slice(e0, e0 + 1)]); }
+});
 test('转盘：离线', async () => {
   const W = world({}), a = hook(await W.phone('pa', (k => ({ ...k, w(b, p) { k.w(b, p); b.__jkOff = '1'; } }))(ui({ name: '阿一' })))); a.x('openRoom')('ladder'); await W.run(4000); const miss = [];
   for (let i = 0; i < 12; i++) { a.lobby.spin(); await W.run(5000); if (!a.x('offOK')(a.st().game)) miss.push(a.st().game); } say('只抽到离线玩得到的', a.st().players.length === 3 && !miss.length, miss);

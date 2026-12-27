@@ -9247,7 +9247,7 @@
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;
-      if (ui.pickN == null) ui.pickN = pn; else if (pn !== ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; }
+      if (ui.pickN == null) ui.pickN = pn; else if (pn > ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; } else if (pn < ui.pickN) { ui.pickN = pn; ui.gs = null; } // 变少 = 没网退回去了（或换了房间）：不要再转，那张没选到的卡收起来
     } else {
       try {
         if (V.broken) throw new Error('broken');
