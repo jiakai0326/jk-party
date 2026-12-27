@@ -569,7 +569,7 @@
   function hidFrame() {
     const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), gap = Math.max(now - h.last, h.hidAt ? Date.now() - h.hidAt : 0) / 1000, raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now; h.hidAt = 0;
     if (h.pk !== G.rn + G.ph) hidEnter(G); else if (gap > 1.5) hidMiss(G, gap - dt); if (h.mk3) hid3Step(h);
-    if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) hidStep(hidG(), dt / n, now); }
+    if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n && hidG() && h.pk === hidG().rn + hidG().ph; i++) hidStep(hidG(), dt / n, now); } // 换阶段的那一格：剩下的几步不跑，等 hidEnter 归零（以前慢的手机会把躲的 20 秒也算成分）
     if (hid !== h || !hidG() || h.noDraw) return; hidDraw(hidG(), dt, raw); if (now - h.hud > 90) { h.hud = now; hidHud(hidG()); }
   }
   function hidCover() { // 两格至少隔几毫秒：平常 10（120Hz 的手机隔一格画，不会白白发烫）、成绩卡盖着 50、总成绩盖满画面 = 画两格就停（-1）
