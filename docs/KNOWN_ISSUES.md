@@ -2,6 +2,23 @@
 
 ## OPEN
 
+### 🆕 上线新版的那一刻（2026-12-27，agent/audit-login）
+- **按「有新版」**（`newsGo`）：人先留在房间，后台下载整页、看里面的 `APP_V = 'x.y.z'` 真的比较新才换。没下载到就讲一声；读不到版本号、或按了三次都不行，照旧直接重开。**Do not:** 不要拿掉这条后路，也不要改 `APP_V = '…'` 的写法（build.py 有写死），不然大家会锁在旧版。
+- 测试 `node test/t_upd.js [night|hook|up|keep|news|day][:旧版的 commit]`（纯 node，约 3 分钟）。旧版从 git 拿（没写 = origin/main，就是线上那版），不放进 repo；GitHub 的测试机没有历史，会自己去拿那一个 commit，拿不到就讲一声、只跑 news 和 day。也可以 `UPD_OLD=src 文件夹`。
+- `t_upd_sweep:<commit>:<哪几台 a / bc>:<哪份测试>`：拿整份房间测试，几台换成旧版。旧版自己已经修好的 bug 会红，要跟「全部旧版」（abcd）比，不放进 release.txt。
+- 加新栏位进房间：旧版会照样留着、可是不懂。不可以靠「每一台都会写」。旧版存在手机的格式（`pg.outbox`、`pg.chDraft`、`gouKeep`）新版要读得到，反过来也要，因为 GitHub Pages 会缓存 10 分钟，更新完可能又拿到旧的。
+- 问有没有新版：`newsCheck` 10 分钟最多一次，游戏中不问。10 分钟的闹钟响在玩的时候就跳过，所以 `render()` 也会叫它（回到房间就问）。永远不自己重开，要人按。
+
+### 🪑 躲猫猫整条路（2026-12-27，agent/audit-hideroad）
+- 测试 `t_hdr_road`（纯 node，几部手机真的按、真的玩，约 100 秒）。工具 `test/lib_hdr.js`：`room / begin / skip / calm / auto / lock / at / prop / pokeAt / press / card`，只有画图和声音换成空的。
+- **房主的时间就是大家的时间**：房主锁屏几秒，回来要补上那几秒和躲的人的分（`hidMiss`），不然大家的钟往回跳。一个人玩不补，锁屏就是暂停。有的手机锁屏时 `performance.now` 也停，所以 `h.hidAt` 用 `Date.now` 自己记。
+- **一格会拆成几步跑**（`hidFrame`）：换阶段发生在第一步，剩下的步不可以再跑，要等 `hidEnter` 归零。
+- **「抓到了」只送一次**：漏掉的人从 `hids`（报时）的第三个数字知道，要走 `hidOnHit`，不可以只改 `h.got`，不然没有字。
+- **分身清单** 跟着 `hids` 的 `d` 走，五次带两次（排队只留最新那份，只带一次会刚好被盖掉）。刚丢、刚戳破的 3 秒内不动（`d.at`、`h.gone`）。分身的名字是随机的，不要改回 1、2、3。
+- 身体的 `fz` 是「多久没出声」。滑动的起点叫 `z0`，不要再叫 `fz`。
+- `hidMe`（自己手机记的）当房主就要记，旁边看的房主也要（`hidKeep`）。拿回来的时候要先看自己是不是已经变成抓的人。
+- 谁上场用 `seatIds(st, max)`（app.js），坐不下先请电脑让位。以前跟电脑玩过的电脑会留在房间，这个照旧。
+
 ### 🪝 勾勾乐整条路（2026-12-27，agent/audit-hookroad）
 - 测试 `t_hook_road`（纯 node，几部手机真的按、真的打）。工具 `test/lib_hookroad.js`：`room / begin / fight / brain / lock / wake / card`，只有画图换成空的。`W.sleep(id, ms)` = 锁屏，程式停住，讯息醒来才一起收到。
 - **换局会退回去**：「这局完了」是先画、再存。没网或撞在一起就退回上一局，等一下又来一次。所以 `gouNewRound` 留着上一局的人（`gou.was`），`gouUndo` 用回那一份。换局时会清掉的新东西，如果退回来还要用，记得放进 `gou.was.o`。

@@ -698,10 +698,13 @@
     c.fin = true; c.last = {};
     ids.forEach((id, i) => { const p = team ? 3 : CUP_PTS[i] || 1; c.last[id] = p; c.score[id] = (c.score[id] || 0) + p; });
   }
+  function seatIds(st, max) { // 这一局谁上场：在线的人照坐位排。坐不下先请电脑让位（先跟电脑玩、朋友后来才到，朋友不会变成旁边看）
+    const L = st.players.map(p => p.id).filter(isNear); for (let i = L.length - 1; i >= 0 && L.length > max; i--) if (isBot(L[i])) L.splice(i, 1); return L.slice(0, max);
+  }
   function cupBegin(st) { // 开这一场（人数不够的游戏就跳过）
     const c = st.cup; if (!c) return false;
     for (; c.i < c.games.length; c.i++) {
-      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isNear /* 跟 start 一样：按下一场的那一秒刚好闪断的人，照样有得玩 */).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
+      const G2 = GAMES[c.games[c.i]], ids = seatIds(st, G2 ? G2.max : 0) /* 跟 start 一样：按下一场的那一秒刚好闪断的人，照样有得玩 */; if (!G2 || ids.length < G2.min) continue;
       st.game = c.games[c.i]; st.phase = 'play'; st.gid = (st.gid || 0) + 1; c.fin = false; c.last = null; st.match = null;
       st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.g = G2.start(st, ids); return true;
     }
@@ -779,7 +782,7 @@
       const g0 = S.gid || 0;
       return save(st => {
         const G2 = GAMES[st.game]; if ((st.gid || 0) !== g0) return false; // 连按两下、自动开始和「直接开始」撞在一起：只开一局
-        const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
+        const ids = seatIds(st, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
         st.recent = [st.game, ...(st.recent || []).filter(k => k !== st.game)].slice(0, 8); st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1;
@@ -9232,7 +9235,7 @@
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
-    newsBar(); // 「有新版」那条：游戏中收起来
+    newsBar(); newsCheck(); // 「有新版」那条：游戏中收起来。一回到房间也看要不要问（10 分钟最多一次）：10 分钟的闹钟响在玩的时候就不问，一局接一局的人一个多小时都不知道有新版
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
