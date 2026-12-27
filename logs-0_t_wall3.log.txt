@@ -1,0 +1,21 @@
+ok   3D is ready on both phones 
+START [{"most":938,"long":2,"all":3171},{"most":1551,"long":2,"all":3374}]
+LONGEST draw8:323 draw3:70 draw4:48 mk1:47 mk2:36 of 123
+LONGEST draw7:645 draw2:47 mk1:43 mk6:29 draw3:29 of 123
+STEPS [{"n":122,"most":323},{"n":120,"most":645}]
+FAIL the start is cut into small steps, none is long [323,645]
+ok   turn 1 is played {"tn":1,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[0,1],"holes":{"1":[[-1.2,1.5],[1.33,0.75]]},"fall":1}
+ok   swipe right = goes right on the screen -70 -> -105
+ok   pose button works 
+ok   the one behind the wall is there in the light and gone in the dark 
+ok   3 shots locked 
+ok   aimed at him = he is hit once, falls down [0,1]
+ok   the miss and the hit each made a hole, the third shot is not needed {"1":[[-1.2,1.5],[1.33,0.75]]}
+ok   turn 2: other side, nobody hit, 3 more holes {"tn":2,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[0,0,0],"holes":{"0":[[-1.2,1.5],[-1.2,2.2],[-0.72,2.4]],"1":[[-1.2,1.5],[1.33,0.75]]},"fall":0}
+FRAME {"mid":0.8,"p90":2.2,"calls":28,"tri":21226}
+ok   one frame costs little of the main thread (mid) {"mid":0.8,"p90":2.2,"calls":28,"tri":21226}
+ok   the end card is on both phones 
+ok   again: a new game starts 
+ok   back in the lobby: everything is put away 
+ok   no errors []
+FAIL 1

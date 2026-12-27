@@ -1,0 +1,18 @@
+ok   [ndg] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🍄 牛冬菇\n100\n📱↔\n🎤\n😀\n☰\n📜 规则\n第 1 局　摇骰子定底注\n+\n底注\n5\n🤖\n电脑 "}
+ok   [ndg] back in the room, not on the choose page 
+ok   [snipe] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🎯 孤岛狙击\n📱↔\n🎤\n😀\n☰\n❤️\n100\n🛡️\n0\n6人还在\n⚙️\n🧎\n蹲\n🔄\n换弹\n🔥\n"}
+ok   [snipe] back in the room, not on the choose page 
+ok   [bow] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🏹 手势射箭\n📱↔\n🎤\n😀\n☰\n第 1 局 · 三局两胜\n📷 关镜头"}
+ok   [bow] back in the room, not on the choose page 
+ok   [shoot] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🔫 大乱斗\n📱↔\n🎤\n😀\n☰"}
+ok   [shoot] back in the room, not on the choose page 
+ok   [sumo] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🚗 碰碰车相扑\n📱↔\n🎤\n😀\n☰\n摇杆开车\n💨\n冲！"}
+ok   [sumo] back in the room, not on the choose page 
+ok   [tetris] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🧱 方块大战\n📱↔\n🎤\n😀\n☰\n◀\n▶\n⟳\n▼\n⤓"}
+ok   [tetris] back in the room, not on the choose page 
+ok   [pong] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🏓 手挥大乒乓\n📱↔\n🎤\n😀\n☰\n🔵 你们 0 : 0 对手\n📷 关镜头"}
+ok   [pong] back in the room, not on the choose page 
+ok   [mozzie] started, menu button there, a redraw keeps what I picked {"ph":"play","menu":true,"same":true,"keep":true,"txt":"REVQ\n🦟 脸上有蚊子\n📱↔\n🎤\n😀\n☰\n晚上 9 点\n0 / 12\n摇！\n狂按\n📱 打开\n摇一摇"}
+ok   [mozzie] back in the room, not on the choose page 
+ALL OK
+ERRORS []
