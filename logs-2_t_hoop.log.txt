@@ -1,0 +1,17 @@
+started true players 2 no bot true hand status nohand
+physics {"perfect":"in","okSoft":"in","okHard":"in","right15":"out","left15":"out","weak":"out","strong":"out","handOk":"in"} ok true
+good shot goes in true {"pts":3,"made":1,"shots":1,"streak":1,"best":1} ✨ 空心！+3
+score synced to host true host sees 3
+host scoreboard shows it true
+bad shots miss true reasons true true true | 💨 没进 · 偏右 | 💨 没进 · 太小力 | 💨 没进 · 太大力
+set → push shoots (no flick) true r 1.00 a 0.0 flick false goes in true phases idle…,set…,push…,follow… | ✨ 空心！+3
+set → push → flick shoots with flick true r 1.00 a 0.0 flick true goes in true true
+push to the side misses true r 1.00 a 35.5 flick false 💨 没进 · 偏右（投完手腕往下压会更准）
+moving without a set point does not shoot true hand lost does not shoot true idle,idle,idle,idle,idle,idle,idle,idle,
+swipe up shoots true
+tap does not shoot true
+streak counts true {"pts":9,"made":3,"shots":7,"streak":2,"best":2}
+game over with ranking true rank true winner has most true pts 6 9 endcard true night pts {"wzvq1ks7":3,"m5rc2ou5":2}
+back to lobby true camera stopped true
+solo has bot true players 2 bot scored true over true rank 2
+ERRORS []
