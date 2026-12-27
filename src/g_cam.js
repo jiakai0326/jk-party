@@ -283,6 +283,17 @@
   // three 的 renderer.dispose() 不会把 WebGL 画面还给手机；共用的人物 / 地图材质又一直记得旧的 renderer，浏览器也收不走：每玩一个 3D 游戏就多占一份。
   // 所以在这里（所有 3D 游戏都从 cmLoad3 进来）一次改好：dispose() = 原本的 + 共用的东西忘掉这个 renderer + 真的放掉画面。只做一次，游戏自己不用管。
   // 注意：放掉以后那个 canvas 不能再用，要新的 renderer 就用新的 canvas。
+  // 第一次画 3D 以前是同一格里编全部材质、送全部贴图、再画，旧手机一按开始就停 0.2 到 0.4 秒。现在分成一小步一小步做（还没做完的那几格先只画天空的颜色），做完才画第一张。只有第一次。
+  // 自己给 canvas 的（人物转转看那种，画好才换掉图）照旧马上画。wkGpuG 做过的（r.jkUp = 1）不用再做。
+  function* gfxUpG(r, sc, ca) {
+    const seen = new Set(), L = [], tx = new Set(); sc.traverse(o => { const g = o.geometry; for (const m of [].concat(o.material || [])) { if (!m || !m.isMaterial) continue; const c = g && g.attributes && g.attributes.color, k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.isSkinnedMesh ? 's' : '') + (c ? c.itemSize : ''); if (seen.has(k)) continue; seen.add(k); L.push(o); if (m.map && m.map.isTexture && m.map.image && m.map.version > 0) tx.add(m.map); } });
+    for (const o of L) { r.compile({ traverseVisible() {}, traverse: f => f(o) }, ca, sc); yield; }
+    for (const t of tx) { r.initTexture(t); yield; }
+    yield* gfxProgG(r);
+  }
+  function* gfxProgG(r) { // 材质编好了才去问它的参数：太早问，手机会停下来等显卡编完。最多等 0.6 秒
+    const t0 = performance.now(), P = () => r.info.programs || []; yield 1; while (performance.now() - t0 < 600 && P().some(p => p.isReady && !p.isReady())) yield 1; for (const p of P().slice()) { p.getUniforms(); p.getAttributes(); yield; }
+  }
   function cm3Free() {
     const T = window.THREE; if (!T || T.jkFree) return !!T; T.jkFree = 1; const R0 = T.WebGLRenderer, E = T.EventDispatcher.prototype, add = E.addEventListener; let cur = null; gfxRaf();
     if (window.WeakRef) E.addEventListener = function (t, f) { // 哪个 renderer 在画的时候，谁挂了 dispose 监听：记下来，离开时拆掉
@@ -296,9 +307,14 @@
         const draw = this.render, fit = () => { const v = Math.min(want, gov, 2); if (v !== pr) { pr = v; spr.call(me, v); } }; // 游戏要的、降温给的、最高 2：取最小
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
+        let up = o && o.canvas ? null : 0, upT = 0, upS = null; const upEnd = () => { up = null; upS = null; clearTimeout(upT); };
+        const upGo = (sc, ca) => { // true = 这一格还在准备，先不画
+          if (me.jkUp) { upEnd(); return false; } try { if (!up) up = gfxUpG(me, sc, ca); const t = performance.now(); for (;;) { const q = up.next(); if (q.done) { upEnd(); return false; } if (q.value || performance.now() - t > 14) break; } } catch (e) { console.warn('gfxUp', e); upEnd(); return false; }
+          if (!upS) { upS = new T.Scene(); if (sc.background && sc.background.isColor) upS.background = sc.background; } draw.call(me, upS, ca); clearTimeout(upT); upT = setTimeout(() => { if (up && !off) { upEnd(); me.render(sc, ca); } }, 400); return true; // 游戏只画一次就不画了的：自己补上
+        };
+        this.render = function (sc, ca) { if (!me.getRenderTarget()) { if (gfxHide(me)) return; if (up !== null && upGo(sc, ca)) return; if (!COV.k) gfxTick(me); } return draw.call(me, sc, ca); };
         this.forceContextLoss = () => { if (lost) return; lost = 1; lose.call(this); };
-        this.dispose = () => { if (off) return; off = 1; const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
+        this.dispose = () => { if (off) return; off = 1; upEnd(); const i = GFX.rs.indexOf(me); if (i >= 0) GFX.rs.splice(i, 1); if (!GFX.rs.length && typeof wkHalf !== 'undefined') wkHalf = 0; drop.call(this); for (const [w, f] of L) { const q = w.deref(); if (q) q.removeEventListener('dispose', f); } L.length = 0; this.forceContextLoss(); };
         GFX.rs.push(this);
       }
     };

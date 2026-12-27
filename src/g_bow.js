@@ -321,7 +321,7 @@
       // 镜头小画面（左下）+ 认手状态
       if (bw.video && bw.video.readyState >= 2 && bw.video.videoWidth) {
         const vw = 84, vh = 63, vx = 8, vy = H - vh - 92;
-        ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(bw.video, 0, 0, vw, vh); ctx.restore();
+        vidPip(ctx, bw.video, vx, vy, vw, vh);
         ctx.strokeStyle = bw.hand.st === 'ok' ? (bw.hand.pinch ? '#ff4d4d' : '#2ecc71') : '#f6c344'; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
         if (bw.hand.st === 'ok' && bw.hand.x != null) { ctx.fillStyle = bw.hand.pinch ? '#ff4d4d' : '#2ecc71'; ctx.beginPath(); ctx.arc(vx + bw.hand.x * vw, vy + bw.hand.y * vh, 5, 0, 7); ctx.fill(); }
       }

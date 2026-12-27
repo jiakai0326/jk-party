@@ -288,6 +288,14 @@
     }
     ctx.restore();
   }
+  // 镜头小画面（左右反过来）：手机镜头一秒最多给 30 张，游戏一秒画 60 次，以前每次都把影片重新画一遍，灌篮一格里最花时间的就是这个。现在镜头真的有新的一张才画去小图，其他时候贴小图。
+  function vidPip(ctx, v, x, y, w, h) {
+    const z = ctx.getTransform().a || 1, W = Math.max(1, Math.round(w * z)), H = Math.max(1, Math.round(h * z)), now = performance.now(); let p = v.jkPip;
+    if (!p) { p = v.jkPip = { c: document.createElement('canvas'), n: 1, t: 0, r: 0 }; if (v.requestVideoFrameCallback) { const f = () => { p.n = 1; p.r = performance.now(); if (v.srcObject && v.srcObject.active) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); } }
+    if (p.c.width !== W || p.c.height !== H) { p.c.width = W; p.c.height = H; p.n = 1; }
+    if (p.n || (now - p.r > 250 && now - p.t >= 33)) { p.n = 0; p.t = now; const g = p.c.getContext('2d'); g.setTransform(-1, 0, 0, 1, W, 0); g.drawImage(v, 0, 0, W, H); } // 浏览器不会讲有没有新一张的：一秒最多画 30 次
+    ctx.drawImage(p.c, x, y, w, h);
+  }
   function hpBoard(ctx, P, hx) {
     const q = (x, y) => P(hx + x, y, HP.BZ), poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach(([x, y], i) => { const p = q(x, y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
     const pole = P(hx, 0, HP.BZ - 1.1), top = P(hx, HP.BY0 + 0.2, HP.BZ - 1.1), arm = P(hx, HP.BY0 + 0.3, HP.BZ);
@@ -319,7 +327,7 @@
     // 镜头小画面 + 认手
     if (hp.video && hp.video.readyState >= 2 && hp.video.videoWidth) {
       const vw = 100, vh = 75, vx = 10 + nzAt(0), vy = 10, v = hp.video;
-      ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
+      vidPip(ctx, v, vx, vy, vw, vh);
       const ph = hp.hand.ph, col = ph === 'push' || ph === 'follow' ? '#ff922b' : ph === 'set' ? '#4dabf7' : hp.hand.st === 'ok' ? '#2ecc71' : '#f6c344';
       ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
       const L = hp.hand.lm; if (hp.hand.st === 'ok' && L) { // 整只手的骨架
