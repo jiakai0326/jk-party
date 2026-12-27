@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4068848' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4071244' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3269,9 +3269,9 @@ if (!me.ch || typeof me.ch !== 'string') { me.ch = CHARS[Math.floor(Math.random(
 store.set('pg.pid', me.id);
 let acct = store.get('pg.acct', null);
 if (acct) { me.id = acct.id; me.name = acct.name; }
-let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; };
+let rtOff = 0; const RT_WAIT = n => { if (sb && sb.realtime && sb.realtime.isConnected()) { rtOff = 0; return n > 1 ? 11000 : 1000; } rtOff = rtOff || Date.now(); return Date.now() - rtOff < 4000 ? 400 : 1000; }; const RT_BEAT = 10000;
 const rtFix = c => { const j = c && c.joinPush; if (j && j.timeoutTimer) { clearTimeout(j.timeoutTimer); j.timeoutTimer = undefined; } };
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { realtime: { reconnectAfterMs: RT_WAIT, heartbeatIntervalMs: RT_BEAT }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
 const OFF = window.__jkOff || '';
 const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : localStorage.removeItem('pg.offline'); } catch {} location.href = location.pathname; };
 const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap'];
@@ -6538,7 +6538,7 @@ if (c !== tg.c && c >= 0 && c <= 3) { tg.c = c; if (c > 0) sfx.tick(); else sfx.
 const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
 if (g.ph !== 'run') return;
 const run = el >= 0 && el < g.dur;
-if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = (tg.bot[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
+if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
 const { pos, t } = tgPos(g, tg.n);
 tg.show += (pos - tg.show) * 0.25;
 const flag = document.querySelector('#tgFlag'); if (flag) flag.style.left = 50 + tg.show * 44 + '%';
@@ -6958,6 +6958,8 @@ else if (fl.me && fl.me.alive) {
 if (step(fl.me, true)) { sfx.die(); fx.shake('#flcv'); fx.vib(120); bcast({ t: 'fd', id: me.id, x: Math.round(x) }); }
 else if (now - fl.sent > 900) { fl.sent = now; bcast({ t: 'fp', id: me.id, y: Math.round(fl.me.y), vy: Math.round(fl.me.vy) }); }
 }
+if (role === 'host') for (const id of G.ids) if (isBot(id) && !fl.bots[id] && fl.dead[id] == null) { const p = fl.pipes[Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1)]; fl.bots[id] = { y: p.c, vy: 0, alive: true, x: 0, off: 0, bad: 0, seen: -1, skill: 0.045 }; }
+if (role !== 'host') for (const id in fl.bots) delete fl.bots[id];
 for (const [id, b] of Object.entries(fl.bots)) {
 if (!b.alive) continue; b.id = id;
 const i = Math.max(0, Math.floor((x - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1), p = fl.pipes[i];
@@ -7422,7 +7424,12 @@ if (d < 0) d = blPath(e.c, c => near(c) || foes.some(o => o.c === c), safeStep, 
 if (d === -2 || d === -1) { const o = [0, 1, 2, 3].filter(k => safeStep(blNext(e.c, k))); d = o.length && Math.random() < 0.5 ? o[Math.floor(Math.random() * o.length)] : -1; }
 e.want = d;
 }
+function blRole() {
+const h = role === 'host', from = h ? bl.rem : bl.bots, to = h ? bl.bots : bl.rem;
+for (const [id, e] of Object.entries(from)) if (isBot(id)) { delete from[id]; to[id] = { ...e, pc: e.c, dir: -1, want: -1, at: performance.now() }; }
+}
 function blStep(G, tg) {
+blRole();
 if (bl.me) blMove(bl.me);
 for (const b of Object.values(bl.bots)) { if (b.alive) blBot(G, b, tg); blMove(b); }
 for (const r of Object.values(bl.rem)) { r.pc = r.c; if (r.alive && r.dir >= 0 && blFree(blNext(r.c, r.dir)) && performance.now() - r.at < 1500) r.c = blNext(r.c, r.dir); }
@@ -9636,7 +9643,7 @@ if (hit) { m.dead = hit; m.fall = 0; sfx[hit === 'block' ? 'boom' : 'die'](); fx
 if (now - sl.sent > 150) { sl.sent = now; bcast({ t: 'sl', id: me.id, z: Math.round(m.z * 10) / 10, x: Math.round(m.x * 100) / 100, d: m.dead ? 1 : 0 }); }
 }
 if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
-if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
+if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
 slDraw(G, el);
 }
 function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
@@ -9745,6 +9752,7 @@ if (now - br.sent > 40) { br.sent = now; bcast({ t: 'bm', id: me.id, x: Math.rou
 }
 for (const b of br.bul) { b.x += b.vx * dt; b.t += dt; if (b.by === me.id || (role === 'host' && br.bots[b.by])) for (const id of G.ids) { if (id === b.by || !(G.lives[id] > 0)) continue; const t = id === me.id ? m : br.bots[id] || br.pos[id]; if (t && Math.abs(t.x - b.x) < 20 && b.y > t.y - BR.PH && b.y < t.y) { b.t = 9; const att = br.bots[b.by] || m; if (br.bots[b.by]) { if (id === me.id) brKnock(m, Math.sign(b.vx), 6, 200); else if (br.bots[id]) brKnock(br.bots[id], Math.sign(b.vx), 6, 200); else bcast({ t: 'bh', to: id, f: Math.sign(b.vx), d: 6, k: 200, by: b.by }); } else brHitSend(id, Math.sign(b.vx), 6, 200); sfx.hit(); break; } } }
 br.bul = br.bul.filter(b => b.t < 1.4);
+if (role === 'host') for (const id of G.ids) if (isBot(id) && !br.bots[id]) { const p = br.pos[id] || brSpawn(0); br.bots[id] = { ...brSpawn(0), x: p.x, y: p.y, face: p.face || 1, dmg: p.dmg || 0, gun: p.g || 0, think: 0, tgt: null }; }
 if (role === 'host' && run) brBots(G, dt, now, el);
 brDraw(G, el);
 }
@@ -11290,7 +11298,10 @@ function coInit(gk, V, ms, tick, frame) {
 const K = gk + ':' + V.gid; if (co && co.key === K) return co;
 coStop(); co = { key: K, gk, at: {} }; moBind();
 const mine = co;
-co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { try { tick(s); } catch (e) { console.error(e); } } }, ms);
+co.iv = setInterval(() => { const s = coS(gk); if (s && co === mine) { const k = s.stage + ':' + s.try; const sk = [code, K, k].join('|');
+if (mine.sk !== k) { mine.rx = null; mine.sk = k; const o = role === 'host' && store.get('pg.coRx', null); if (o && o.k === sk && Math.abs(Date.now() - o.t) < 60000) mine.rx = { ...o.rx, at: performance.now() }; }
+if (role === 'host' && mine.rx && Date.now() - (mine.sv || 0) > 1000) { mine.sv = Date.now(); store.set('pg.coRx', { k: sk, t: mine.sv, rx: mine.rx }); }
+try { tick(s); } catch (e) { console.error(e); } } }, ms);
 if (frame) { const loop = () => { if (co !== mine) return; mine.raf = requestAnimationFrame(loop); const s = coS(gk); if (s) { try { frame(s); } catch (e) { console.error(e); } } }; loop(); }
 return co;
 }
@@ -11499,7 +11510,7 @@ g.navs = hs.filter(id => id !== g.driver); g.hit = null; g.st0 = Date.now() + 30
 const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); };
 function txHostTick(g) {
 const now = performance.now(), key = g.stage + ':' + g.try;
-if (!co.t || co.t.key !== key) co.t = { key, d: -1.5, lane: 1, last: now, sent: 0, chk: 0, rows: txRows(g.seed, g.stage) };
+if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; }
 const t = co.t, dt = Math.min(0.2, (now - t.last) / 1000); t.last = now;
 if (g.ph !== 'run' || Date.now() < g.st0) return;
 t.d += txV(g.stage) * dt;
@@ -11542,7 +11553,7 @@ start(st, ids) { const rot = Math.floor(Math.random() * 12); return coNew(ids, g
 acts: coActs(txSetupFn),
 stop() { if (co && co.gk === 'taxi') coStop(); },
 view(st) { return st.g; },
-onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
+onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.t = null, co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
 render(V) {
 const g = V.g, K = `taxi:${V.gid}`, isD = g.driver === V.you, see = txSee(g, V.you); coInit('taxi', V, 50, txTick, txFrame);
 let body, bar;
@@ -11573,7 +11584,7 @@ if (!rowers.length) g.side[g.look] = 'B'; else if (rowers.length === 1) g.side[r
 }
 function boHostTick(g) {
 const now = performance.now(), key = g.stage + ':' + g.try;
-if (!co.b || co.b.key !== key) co.b = { key, x: 0, d: 0, v: 0, u: 0, inv: 0, L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
+if (!co.b || co.b.key !== key) co.b = { key, x: (co.rx || {}).x || 0, d: (co.rx || {}).d || 0, v: 0, u: 0, inv: 0, L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
 const b = co.b, dt = Math.min(0.2, (now - b.last) / 1000); b.last = now;
 if (g.ph !== 'run' || Date.now() < g.st0) return;
 const cnt = s => Math.max(1, Object.values(g.side).filter(v => v === s || v === 'B').length);
@@ -11628,7 +11639,7 @@ start(st, ids) { const rot = Math.floor(Math.random() * 12); return coNew(ids, g
 acts: coActs(boSetupFn),
 stop() { if (co && co.gk === 'boat') coStop(); },
 view(st) { return st.g; },
-onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
+onMsg(m) { if (m.t === 'bp' && role !== 'host' && co && co.gk === 'boat') co.b = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'bo' && role === 'host' && co && co.b) { co.b.L += clamp(m.l | 0, 0, 4); co.b.R += clamp(m.r | 0, 0, 4); } },
 render(V) {
 const g = V.g, K = `boat:${V.gid}`, isL = g.look === V.you, side = g.side[V.you]; coInit('boat', V, 50, boTick, boFrame);
 let body, bar;
@@ -11664,7 +11675,7 @@ const tiFind = (m, ch) => { for (let y = 0; y < TI_H; y++) { const x = m[y].inde
 function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
 function tiHostTick(g) {
 const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
-if (!co.q || co.q.key !== key) { const s = tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: 0 }; }
+if (!co.q || co.q.key !== key) { const s = co.rx || tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: s.k ? 1.1 : 0 }; }
 const q = co.q, dt = Math.min(0.05, (now - q.last) / 1000); q.last = now;
 if (g.ph !== 'run' || Date.now() < g.st0) return;
 if (co.myV) q.in[me.id] = { ...co.myV, at: now };
@@ -11722,7 +11733,7 @@ start(st, ids) { return coNew(ids, tiSetupFn); },
 acts: coActs(tiSetupFn),
 stop() { if (co && co.gk === 'tilt') coStop(); },
 view(st) { return st.g; },
-onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
+onMsg(m) { if (m.t === 'tb' && role !== 'host' && co && co.gk === 'tilt') co.q = null, co.rx = { ...m, at: performance.now() }; if (m.t === 'ti' && role === 'host' && co && co.q) co.q.in[m.id] = { x: clamp(+m.x || 0, -1, 1), y: clamp(+m.y || 0, -1, 1), at: performance.now() }; },
 render(V) {
 const g = V.g, K = `tilt:${V.gid}`, a = g.axis[V.you]; coInit('tilt', V, 33, tiTick, tiFrame);
 let body, bar;
@@ -15310,7 +15321,7 @@ const setup = g => { g.st0 = Date.now() + 3000; g.ev = null; o.setup(g); };
 GAMES[key] = { ...meta, tags: ['合作', '派对', '动作'], min: 2, max: 12, chips: false, full: true, fresh: 3,
 settings(V) { return `<p class="hint">${meta.tip || ''}${(V.best || {})[key] ? ` 最远过了第 ${V.best[key]} 关。` : ''}</p>`; },
 start(st, ids) { return coNew(ids, setup); }, acts: coActs(setup), stop() { if (co && co.gk === key) coStop(); }, view(st) { return st.g; },
-onMsg(m) { if (co && co.gk === key) o.msg(m); },
+onMsg(m) { if (co && co.gk === key) { if (role !== 'host') co.h = null; o.msg(m); } },
 render(V) {
 const g = V.g, K = `${key}:${V.gid}`; coInit(key, V, o.ms || 50, g2 => { if (g2.ph === 'run' && g2.tl) coShowTime(coTimeLeft(g2)); o.tick(g2); }, o.frame ? g2 => o.frame(g2) : null);
 let body, bar;
@@ -15345,7 +15356,7 @@ bind(V, g) { const c = $('#n4Cv'); if (c) c.onpointerdown = e => { e.preventDefa
 });
 n4Def('herd', { icon: '🐑', name: '赶羊', sub: '每个人是一只狗，一起把羊赶进圈', how: '大家看同一片草地。手指按着画面，你的狗就跟着手指跑。羊看到狗会跑开，所以要几只狗一起包抄，把羊全部赶进上面的羊圈。时间内全部赶进去就过关。一个人乱冲，羊就会散开！越后面羊越多、跑越快。', color: '#5aa84a', tip: '羊圈的门在下面那一边。', over: '⏰ 羊还没赶完', fail: '分工：有人守左边，有人守右边，慢慢推上去' }, {
 setup(g) { g.tl = 60; g.key = 'herd'; g.n = Math.min(16, 4 + g.stage * 2); },
-init: g => ({ s: Array.from({ length: g.n }, (_, i) => ({ x: 50 + (i * 71) % 260, y: 250 + (i * 43) % 180, vx: 0, vy: 0, in: 0 })), d: Object.fromEntries(g.ids.map((id, i) => [id, { x: 60 + (i * 80) % 240, y: 440 }])) }),
+init: g => ({ s: Array.from({ length: g.n }, (_, i) => { const r = co.rx && co.rx.s, k = i * 3; return r && r.length > k + 2 ? { x: r[k], y: r[k + 1], vx: 0, vy: 0, in: r[k + 2] ? 1 + (i * 29) % 99 : 0 } : { x: 50 + (i * 71) % 260, y: 250 + (i * 43) % 180, vx: 0, vy: 0, in: 0 }; }), d: Object.fromEntries(g.ids.map((id, i) => [id, { x: 60 + (i * 80) % 240, y: 440 }])) }),
 tick(g) { const now = performance.now(); if (co.my && now - (co.sentD || 0) > 110 && role !== 'host') { co.sentD = now; bcast({ t: 'hd', id: me.id, x: Math.round(co.my.x), y: Math.round(co.my.y) }); }
 if (role !== 'host') return; const h = n4Host(g, () => this.init(g)); if (co.my) h.d[me.id] = { ...co.my }; g.humans.forEach((id, i) => { if (coGone(g, id)) delete h.d[id]; else if (!h.d[id]) h.d[id] = { x: 60 + (i * 80) % 240, y: 440 }; }); if (!h.run) return; const sp = 62 + g.stage * 9;
 for (const [id, d] of Object.entries(h.d)) if (isBot(id)) { const t = h.s.filter(s => !s.in).sort((a, b) => b.y - a.y)[0]; if (t) { const gx = t.x + (t.x - 180) * 0.25, gy = t.y + 46; d.x += clamp(gx - d.x, -1, 1) * 90 * h.dt; d.y += clamp(gy - d.y, -1, 1) * 90 * h.dt; } }
@@ -15374,7 +15385,7 @@ n4Def('snakec', { icon: '🐍', name: '一人一个方向', sub: '一条蛇，�
 setup(g) { g.key = 'snakec'; g.need = 4 + g.stage * 2; g.tl = 0; const hs = coAct(g); g.dirs = czDeal(hs, shuffle(hs.length === 2 ? ['u', 'l'] : ['u', 'd', 'l', 'r']), 0); if (hs.length === 2) { const [a, b] = hs; const ud = g.dirs[a].includes('u') ? a : b, lr = ud === a ? b : a; g.dirs[ud] = ['u', 'd']; g.dirs[lr] = ['l', 'r']; } if (hs.length === 1) g.dirs[hs[0]] = ['u', 'd', 'l', 'r']; g.got = 0; },
 fresh: () => ({ body: [[5, 9], [5, 10], [5, 11]], dir: 'u', nd: 'u', acc: 0 }),
 apple(h) { for (let i = 0; i < 200; i++) { const a = [Math.floor(Math.random() * SK_W), Math.floor(Math.random() * SK_H)]; if (!h.body.some(b => b[0] === a[0] && b[1] === a[1])) return a; } return [0, 0]; },
-tick(g) { if (role !== 'host') return; const h = n4Host(g, () => { const f = this.fresh(); return { ...f, ap: this.apple(f), got: 0, wait: 0 }; }); if (!h.run) return; if (h.wait > 0) { h.wait -= h.dt; return; }
+tick(g) { if (role !== 'host') return; const h = n4Host(g, () => { const f = this.fresh(), r = co.rx; if (r) { f.body = Array.from({ length: r.b.length / 2 }, (_, i) => [r.b[i * 2], r.b[i * 2 + 1]]); f.dir = f.nd = r.d; } return { ...f, ap: r ? r.a : this.apple(f), got: r ? r.n : 0, wait: r ? 1.2 : 0 }; }); if (!h.run) return; if (h.wait > 0) { h.wait -= h.dt; return; }
 h.acc += h.dt; const step = Math.max(0.2, 0.46 - g.stage * 0.035); let moved = false;
 while (h.acc >= step) { h.acc -= step; moved = true; h.dir = h.nd; const D = SK_D[h.dir], nx = h.body[0][0] + D[0], ny = h.body[0][1] + D[1];
 if (nx < 0 || ny < 0 || nx >= SK_W || ny >= SK_H || h.body.slice(0, -1).some(b => b[0] === nx && b[1] === ny)) { Object.assign(h, this.fresh()); h.wait = 1.2; n4Hurt('snakec'); break; }
@@ -15397,7 +15408,7 @@ tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g
 if (g.zone[me.id] != null) { co.v = co.v == null ? 50 : co.v; const dt = Math.min(0.1, (now - (co.lt || now)) / 1000); co.lt = now; if (run) { co.dr = (co.dr || 0) + (Math.random() - 0.5) * 60 * dt; co.dr = clamp(co.dr, -9 - g.stage * 2, 9 + g.stage * 2); co.v = clamp(co.v + co.dr * dt, 0, 100); if (co.v <= 0 || co.v >= 100) co.dr *= -0.5; }
 const lo = g.zone[me.id], ok = co.v >= lo && co.v <= lo + g.w ? 1 : 0; co.okMe = ok; const el = $('#rkV'); if (el) el.textContent = Math.round(co.v); const nd = $('#rkN'); if (nd) nd.style.top = (100 - co.v) + '%';
 if (now - (co.sentR || 0) > 350) { co.sentR = now; if (role === 'host') { if (co.h) co.h.ok[me.id] = { ok, at: now }; } else bcast({ t: 'rk', id: me.id, ok }); } }
-if (role === 'host') { const h = n4Host(g, () => ({ alt: 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = coAct(g), oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
+if (role === 'host') { const h = n4Host(g, () => ({ alt: co.rx ? co.rx.a : 0, ok: {}, bad: {}, zt: 0 })); if (h.run) { const hs = coAct(g), oks = hs.filter(id => { const o = h.ok[id]; return o && o.ok && h.now - o.at < 1500; }); const frac = oks.length / hs.length; h.alt += h.dt * (frac === 1 ? 2.6 : frac >= 0.5 ? 0.5 : 0);
 for (const id of hs) { if (oks.includes(id) || awGone(id) > 0) h.bad[id] = 0; else { h.bad[id] = (h.bad[id] || 0) + h.dt; if (h.bad[id] > 4) { h.bad[id] = 0; n4Hurt('rocket'); } } }
 h.zt += h.dt; if (h.zt > Math.max(7, 13 - g.stage)) { h.zt = 0; save(st => { const q = st.g; if (q.ph !== 'run') return false; this.zones(q); }); }
 if (h.alt >= 100 && !h.fin) { h.fin = true; n4End('rocket', true); } }
@@ -15415,7 +15426,7 @@ setup(g) { g.key = 'rope'; g.tl = 0; g.L = g.lives = Math.min(6, 2 + g.humans.le
 perAt: (g, k) => (g.stage >= 3 ? g.per * (0.8 + ((Math.sin(k * 12.9898 + g.seed) * 43758.5453) % 1 + 1) % 1 * 0.5) : g.per),
 phase(g) { const now = performance.now(); if (role === 'host') { const h = co.h; if (!h) return null; return { k: h.k, f: h.f }; } const rx = co.rx; if (!rx) return null; let k = rx.k, f = rx.f + (now - rx.at) / 1000 / this.perAt(g, rx.k); while (f >= 1) { f -= 1; k++; } return { k, f }; },
 tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
-if (role === 'host') { const h = n4Host(g, () => ({ k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; bcast({ t: 'rp', k: h.k, f: +h.f.toFixed(3) }); } }
+if (role === 'host') { const h = n4Host(g, () => (co.rx ? { k: co.rx.k, f: co.rx.f } : { k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; const p = { t: 'rp', k: h.k, f: +h.f.toFixed(3) }; bcast(p); co.rx = { ...p, at: h.now }; } }
 const ph = this.phase(g); if (!ph || !run || !g.ids.includes(me.id)) return; const air = co.jt && now - co.jt < 520; if (now - (co.rt || now) > 700) co.lk = null; co.rt = now;
 if (co.lk == null) { co.lk = ph.k; co.lf = ph.f; } if ((ph.k === co.lk && co.lf < 0.5 && ph.f >= 0.5) || (ph.k > co.lk && co.lf < 0.5)) { if (!air && !(co.safe > now)) { co.safe = now + 1500; co.trip = now; sfx.err(); fx.vib([80, 40, 80]); if (role === 'host') n4Hurt('rope'); else bcast({ t: 'rm', id: me.id }); } else if (air) sfx.ok(); }
 co.lk = ph.k; co.lf = ph.f; },
@@ -26149,7 +26160,7 @@ if (!H.n) P.done = 1; if (pops <= 0) return; }
 }
 function mvrPose(h, it, steps) {
 const n = h.nav, NA = MVR.NA; let P = mvrPlan(h, it.k); if (!P.done) return null; const pick = (P, R = 2, D = 2) => { const q0 = mvrCell(n, it.x, it.z), i0 = q0 % n.nx, j0 = (q0 / n.nx) | 0, a0 = ((Math.round(it.a / (Math.PI / NA)) % NA) + NA) % NA; let b = -1, bs = 1e9; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const x = i0 + i, z = j0 + j; if (x < 0 || z < 0 || x >= n.nx || z >= n.nz) continue; for (let d = -D; d <= D; d++) { const s = (z * n.nx + x) * NA + ((a0 + d + NA) % NA); if (P.F[s] > 1e8) continue; const c = (i * i + j * j) * 1.2 + d * d * 1.5 + (b < 0 ? 0 : 0); if (c < bs) { bs = c; b = s; } } } return b; };
-let s = pick(P); if (s < 0) { P = mvrPlan(h, it.k, 0.015); if (!P.done) return null; s = pick(P); if (s < 0) s = pick(P, 5, NA >> 1); if (s < 0) return null; }
+let s = pick(P); if (s < 0) { P = mvrPlan(h, it.k, 0.015); if (!P.done) return null; s = pick(P); if (s < 0) s = pick(P, 5, NA >> 1); if (s < 0) s = pick(P, 14, NA >> 1); if (s < 0) return null; }
 const d0 = P.F[s]; for (let t = 0; t < steps; t++) { const q = (s / NA) | 0, a = s % NA, i = q % n.nx, j = (q / n.nx) | 0; let b = s, bf = P.F[s]; for (const da of [1, NA - 1]) { const k = q * NA + (a + da) % NA; if (P.F[k] < bf) { bf = P.F[k]; b = k; } } for (const [dx, dz] of MVR_N8) { const x1 = i + dx, z1 = j + dz; if (x1 < 0 || z1 < 0 || x1 >= n.nx || z1 >= n.nz) continue; const k = (z1 * n.nx + x1) * NA + a; if (P.F[k] < bf) { bf = P.F[k]; b = k; } } if (b === s) break; s = b; }
 const q = (s / NA) | 0, T = h.L.truck, x = n.x0 + (q % n.nx + 0.5) * n.C, z = n.z0 + (((q / n.nx) | 0) + 0.5) * n.C; return P.F[s] < 0.5 ? { x: T.in[0], z: T.in[1], a: it.a + mvrHalf((s % NA) * Math.PI / NA - it.a), d: d0 } : { x, z, a: it.a + mvrHalf((s % NA) * Math.PI / NA - it.a), d: d0 };
 }
@@ -29610,6 +29621,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.96.0', d: '2026-12-27', t: ['房主关 app 或没网，换人以后游戏从原地接下去：盲人司机、龙舟、一起滚球、赶羊、火箭升空、跳大绳、拔河不会从头开', '房主走掉以后，天台大乱斗、炸翻天、飞飞鸟的电脑不会站着不动', '合作游戏的房主重开网页，一分钟内回来，从刚才的地方继续', '搬家总动员：沙发被甩到角落，电脑会自己抬出来，不会搬不完', '没有报错但是收不到东西的断线，13 到 20 秒就会自己接回来，以前要 33 到 62 秒'] },
 { v: '0.95.0', d: '2026-12-27', t: ['Wi-Fi 换流量：别人停住的时间从约 5 秒变成 2 到 3 秒，断线后一定接得回来', '勾勾乐：每台手机的倒数和时间一样，不会有人慢一秒', '搬家总动员：有人在楼上等，电脑队友会上去帮忙抬'] },
 { v: '0.94.0', d: '2026-12-27', t: ['登入更稳：服务器忙一下、手机时间不准，不会再被登出', '按 Google 又取消，换 email 登入，照样去到朋友的房间或挑战', '登出前会先把没送出的运动送出去；朋友借手机开户口，不会拿到你的人物', '发起人取消挑战，会马上讲'] },
 { v: '0.93.0', d: '2026-12-27', t: ['两台手机之间的线断了：别人停住的时间从约 7 秒变成约 2 秒', '断网时破的最高纪录，有网会自己补上'] },
@@ -29672,7 +29684,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.95.0';
+const APP_V = '0.96.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
