@@ -12,7 +12,7 @@
     const foot = [...e.children].filter(x => x.matches('.btn,.wait')); if (foot.length && !gr) { const f = document.createElement('div'); f.className = 'he-foot'; foot[0].before(f); f.append(...foot); }
     const sp = [...e.children].find(x => x.style.flex && !x.children.length && !x.textContent), end = e.querySelector('.gr-foot'), pv = end && end.previousElementSibling;
     const free = sp ? sp.offsetHeight : pv ? end.offsetTop - pv.offsetTop - pv.offsetHeight - 8 : 0; if (gr && free < 104) return;
-    const pod = document.createElement('div'), K = V.gid + ':' + ids.join(), ph = Math.max(112, Math.min(230, free - 16)); pod.className = 'he-pod' + (tie || lost ? ' lost' : '') + (hudEndK === K ? ' still' : ''); hudEndK = K; pod.style.setProperty('--ph', ph + 'px');
+    const pod = document.createElement('div'), K = V.code + ':' + V.gid + ':' + ids.join(), ph = Math.max(112, Math.min(230, free - 16)); pod.className = 'he-pod' + (tie || lost ? ' lost' : '') + (hudEndK === K ? ' still' : ''); hudEndK = K; pod.style.setProperty('--ph', ph + 'px');
     const flat = side || tie || lost, seat = ids.length === 1 ? [0] : ids.length === 2 ? [0, 1] : [1, 0, 2];
     pod.innerHTML = seat.map(i => `<div class="he-p ${i === 0 || flat ? 'w' : ''}"><canvas></canvas><i>${flat ? '' : ['🥇', '🥈', '🥉'][i] + ' '}${esc(pname(ids[i]))}</i></div>`).join('');
     const h = e.querySelector('.sub,.hint') || e.querySelector('h3'); h ? h.after(pod) : e.prepend(pod); e.classList.add('he');
