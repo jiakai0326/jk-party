@@ -56,7 +56,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
     const st0 = S, key = st0.game, o = gopt(st0, key), n = tqcCount(st0, o), seat = tqcSeatMap(st0, n), host = role === 'host', who = Object.keys(seat).find(id => seat[id] === i), mv = host && tqcSel ? tqcSel : '';
     if (who && !mv) { if (who === me.id) { sfx.tap(); return save(st => { const s = { ...(st.tqSeat || {}) }; delete s[me.id]; st.tqSeat = s; }); } if (host) { tqcSel = who; sfx.tap(); return render(true); } fx.toast('这个位置有人了'); sfx.err(); return; }
     const id = mv || me.id; if (mv && who === mv) { tqcSel = ''; return render(true); }
-    tqcSel = ''; sfx.ok(); save(st => { const s = tqcSeatMap(st, n), h = Object.keys(s).find(x => s[x] === i), from = s[id]; if (h && h !== id) { if (role !== 'host') return false; if (from != null) s[h] = from; else delete s[h]; } s[id] = i; st.tqSeat = s; });
+    tqcSel = ''; sfx.ok(); let full = 0; save(st => { full = 0; if (st.phase !== 'lobby') return false; const s = tqcSeatMap(st, n), h = Object.keys(s).find(x => s[x] === i), from = s[id]; if (h && h !== id) { if (role !== 'host') { full = 1; return false; } if (from != null) s[h] = from; else delete s[h]; } s[id] = i; st.tqSeat = s; }).then(ok => { if (!ok && S && (full || S.phase === 'play')) { sfx.err(); fx.toast(full ? '慢了一点，这个位置有人了' : '已经开始了，来不及换位置'); } }); // 同一秒两个人抢、或刚好开始：讲一声
   }
 
   // ── 开始：补电脑、抽签 ──
