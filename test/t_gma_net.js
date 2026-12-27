@@ -22,4 +22,7 @@ test('bond', async () => {
   [W, L] = await go('bond', 2); h = host(L); await run(W, 6000); const lv = G(W).lv || 0; W.cut(h.id, 9000);
   h.x("(() => { const E = bnd.L.exit; S.g.ids.forEach(id => { const o = bnd.b[id]; bnd.root[id] = id; o.dead = 0; o.x = E.x + E.w / 2; o.y = E.y; o.vx = o.vy = 0; o.g = true; }); bndHost(S.g); })()");
   say('bond: 大家都进门了', !!h.x('bnd.clearSent')); await run(W, 13000); say('bond: 过关那一刻房主断网 9 秒，回来还是过关', G(W).ph === 'clear' || (G(W).lv || 0) > lv, 'ph ' + G(W).ph); });
+for (const g of ['pool8', 'snooker']) test(g, async () => { const [W, L] = await go(g, 2); await run(W, 3000); const id = L[0].x('tqShooter(S.g)'), p = L.find(q => q.id === id), n0 = G(W).n; W.cut(id, 7000); await run(W, 100);
+  const shot = p.x("(() => { const c = tqCue(); return tqFire({ cx: c[0], cy: c[1], dx: 1, dy: 0, v: tq.T.vmax * 0.5, a: 0, b: 0, call: 0 }, me.id); })()"); say(g + ': 打得出去', !!shot); let gone = 0; for (let i = 0; i < 60; i++) { await run(W, 200); if (p.x('tqMine()')) gone = 1; }
+  say(g + ': 出杆那一刻断网 7 秒，回来那一杆还算，不用重打', !gone && G(W).n === n0 + 1, `第 ${n0} 杆 → 第 ${G(W).n} 杆`); say(g + ': 两台的球一样', same(all(L, q => [q.n, q.b]))); });
 (async () => { for (const [n, f] of T) { if (only.length && !only.includes(n)) continue; try { await f(); } catch (e) { say(n + ': 跑得完', false, e.stack.split('\n').slice(0, 3).join(' | ')); } } console.log(bad ? `\n❌ ${bad} 个不对` : '\n✅ 全部对'); process.exit(bad ? 1 : 0); })();
