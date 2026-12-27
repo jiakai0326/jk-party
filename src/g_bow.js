@@ -137,7 +137,7 @@
   }
   function bwSay(t, c, big) { if (bw) bw.msg = { t, c: c || '#fff', big: !!big, at: performance.now() }; }
   function bwRecord(id, pts, seed, rd) {
-    return save(st => {
+    return saveOne(st => {
       const g = st.g; if (st.game !== 'bow' || !g || g.seed !== seed || g.ph !== 'play' || g.round !== rd) return false;
       const a = (g.sc[id] = g.sc[id] || []); if (a.length >= BW.N) return false; a.push(pts);
     });

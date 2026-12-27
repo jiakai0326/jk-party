@@ -2210,7 +2210,7 @@
     if (!sw.reported && mine.length && mine.every(([, b]) => done(b))) {
       sw.reported = true;
       const out = Object.fromEntries(mine.map(([id, b]) => [id, { t: Math.round(b.t * 100) / 100, dist: Math.round(b.best), fin: !!b.fin, out: !!b.out, won: !!b.won, why: b.why || '' }]));
-      save(st => { const gg = st.g; if (gg.seed !== g.seed) return false; gg.results = { ...(gg.results || {}), ...out }; if (gg.ids.every(id => gg.results[id])) swFinish(st); });
+      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.results = { ...(gg.results || {}), ...out }; if (gg.ids.every(id => gg.results[id])) swFinish(st); });
     }
     // 房主：有人断线没交成绩，帮他补上，不要卡住大家
     if (role === 'host' && g.mode === 'phone' && now - sw.fz > 1000) {
@@ -3383,7 +3383,7 @@
     mg.ph = 'done'; mg.val = val; sfx.ok(); mgPaint();
     const key = mg.key;
     const bots = role === 'host' && mg.bot ? { ...mg.bot } : {};
-    save(st => { const g = st.g; if (st.game !== 'mini' || g.ph !== 'play' || `${st.gid}:${g.idx}` !== key || g.res[me.id] != null) return false; g.res[me.id] = val; for (const [id, v] of Object.entries(bots)) if (g.res[id] == null && g.ids.includes(id)) g.res[id] = v; miniScore(st); });
+    saveSure(st => { const g = st.g; if (st.game !== 'mini' || g.ph !== 'play' || `${st.gid}:${g.idx}` !== key || g.res[me.id] != null) return false; g.res[me.id] = val; for (const [id, v] of Object.entries(bots)) if (g.res[id] == null && g.ids.includes(id)) g.res[id] = v; miniScore(st); });
   }
   function mgTick() {
     if (!mg) return;

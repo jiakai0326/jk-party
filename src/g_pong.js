@@ -244,7 +244,7 @@ self.onmessage = async e => {
       const lost = 1 - s.tm, who = s.to, why = pq.lock[who] === s.k ? 'early' : pq.late[who] === s.k ? 'late' : 'none';
       pq.shot = null; pq.serveAt = now + 1700; pqSendShot(now);
       const seed = G.seed, hits = { ...pq.hits };
-      save(st => {
+      saveOne(st => {
         const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false;
         const win = 1 - lost; g.score[win]++; g.k = (g.k || 0) + 1; g.pt = { k: g.k, team: win, who, why }; g.serve = lost; g.hits = hits;
         if (g.score[win] >= PQ.WIN) { g.ph = 'over'; g.win = win; g.rank = [...pqTeamIds(g, win), ...pqTeamIds(g, lost)]; award(st, g.rank); }

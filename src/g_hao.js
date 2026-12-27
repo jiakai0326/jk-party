@@ -123,7 +123,7 @@
       if (Date.now() - G.dead[id] < HM.RESP || hm.resp[id]) continue; hm.resp[id] = 1; setTimeout(() => { if (hm) delete hm.resp[id]; }, 1500);
       save(st => { const g = st.g; if (!g || g.seed !== G.seed || !g.dead || !g.dead[id] || Date.now() - g.dead[id] < HM.RESP - 50) return false; delete g.dead[id]; g.life = g.life || {}; g.life[id] = (g.life[id] || 0) + 1; });
     }
-    if (run && el > G.dur && !hm.ending) { hm.ending = 1; save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.why = 'time'; g.rank = hmRank(g); award(st, g.rank); }); }
+    if (run && el > G.dur && !hm.ending) { hm.ending = 1; saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.ph = 'over'; g.why = 'time'; g.rank = hmRank(g); award(st, g.rank); }); }
   }
   function hmBots(G, dt, now) { // 电脑：到处走、走向别人；看到正面的号码过 2.6–6 秒才按，两成会按错
     for (const id of G.ids) {

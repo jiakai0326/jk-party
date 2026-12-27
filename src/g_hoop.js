@@ -83,7 +83,7 @@
       hp.pops.push({ txt, c: m.streak >= 3 ? '#ff922b' : swish ? '#ffe066' : '#fff', at: performance.now(), big: 1 });
       swish || m.streak >= 3 ? sfx.big() : sfx.win(); fx.vib(40); if (m.streak >= 3 && m.streak % 3 === 0 || (swish && m.streak >= 2)) fx.confetti(40);
       const seed = G.seed, mine = { pts: m.pts, made: m.made, best: m.best };
-      save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; const id = me.id; if ((g.pts[id] || 0) >= mine.pts) return false; g.pts[id] = mine.pts; g.made[id] = mine.made; g.best[id] = Math.max(g.best[id] || 0, mine.best); });
+      saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; const id = me.id; if ((g.pts[id] || 0) >= mine.pts) return false; g.pts[id] = mine.pts; g.made[id] = mine.made; g.best[id] = Math.max(g.best[id] || 0, mine.best); });
     } else {
       m.streak = 0;
       const side = Math.abs(b.eaw) > 1.4 ? (b.eaw > 0 ? '偏右' : '偏左') : '', pw = b.ep > 0.02 ? '太大力' : b.ep < -0.02 ? '太小力' : '';
