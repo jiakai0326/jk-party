@@ -2,7 +2,7 @@
 const { boot, client, sleep, done } = require('./lib');
 const X = (c, f, a) => c.ev(f, a);
 const until = async (f, ms = 3000, step = 60) => { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await f(); if (v) return v; await sleep(step); } return v; };
-const LOG = []; const log = s => { LOG.push(s); console.log(s); };
+const LOG = [], SUM = []; const log = s => { LOG.push(s); console.log(s); };
 (async () => {
   await boot({ lat: 40 });
   for (let n = 0; n < 3; n++) {
@@ -20,7 +20,9 @@ const LOG = []; const log = s => { LOG.push(s); console.log(s); };
     const t1 = Date.now(); let ok = 0;
     for (let k = 0; k < 40; k++) { const a = Date.now(), s = await Promise.all(P.map(st)); log(`  +${Date.now() - t1}ms (asked ${Date.now() - a}ms) ` + s.map(v => `[by${v.by} r3${+v.r3} mk${+v.mk} sn${v.snAge} sofa${v.age} t${v.t} f${v.fps3} w${v.worst3} idle${v.idle}]`).join(' ')); if (s.every(v => v.by === 2)) { ok = Date.now() - t1; break; } await sleep(600); }
     log(ok ? `RESULT run ${n} agree after ${ok}ms` : `RESULT run ${n} NEVER in ${Date.now() - t1}ms`);
+    await sleep(6000); const F = await Promise.all(P.map(c => X(c, () => { const n = performance.now(), f = window.__fr.filter(q => q[0] > n - 5000).map(q => q[1]).sort((a, b) => a - b); return `${(f.length / 5).toFixed(1)}/s mid${f[f.length >> 1]}`; })));
+    const last = await Promise.all(P.map(st)); SUM.push(`run${n} ${ok ? 'agree ' + ok : 'NEVER'} later ${F.join(' | ')} by ${last.map(v => v.by).join('')} sn ${last.map(v => v.snAge).join(',')}`);
     for (const c of P) await c.page.close();
   }
-  await done(); console.log('FAIL ' + LOG.join(' ;; ')); process.exit(1);
+  await done(); for (const s of SUM) console.log('FAIL ' + s); process.exit(1);
 })().catch(e => { console.log('ERR', e.message); process.exit(1); });
