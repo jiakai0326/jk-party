@@ -356,7 +356,7 @@
       .on('broadcast', { event: 'e' }, ({ payload }) => { if (payload) fx.emoji(payload.e, pname(payload.id), pcolor(payload.id)); })
       .on('broadcast', { event: 'h' }, ({ payload }) => micHearIn(payload)) // 🎤 对方手机回报：真的听到没有
       .on('broadcast', { event: 'v' }, ({ payload }) => micRelayIn(payload)) // 🎤 直连不上的声音
-      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
+      .on('presence', { event: 'sync' }, () => { if (!here()) return; const ps = chan.presenceState(); online = new Set(Object.keys(ps)); if (S && online.has(S.hostId)) hostGoneSince = 0; netSolo = online.size === 1 && (ps[me.id] || []).length === 1; awPres(ps); micPres(ps); p2pDial(); render(); })
       .subscribe(status => {
         if (!here()) return;
         if (status === 'SUBSCRIBED') { chan.track(awMeta()); if (subN++) p2pMine(); if (netMsg) { netMsg = ''; render(); } refresh(); }
@@ -894,7 +894,7 @@
   setInterval(() => { if (S && role === 'guest' && !online.has(S.hostId)) render(); }, 10000);
   const offSince = {};
   setInterval(() => {
-    if (!S || code !== HALL) return;
+    if (!S || code !== HALL) return; if (online.has(S.hostId)) hostGoneSince = 0; // 他回来了：下次不见从头算（玩的时候没有人叫 hostGone()，以前一直是第一次闪断的时间，第二次一闪就换人）
     // 房主不在 15 秒：在线的人里面 id 最小的那个自动当房主
     if (role === 'guest' && !online.has(S.hostId)) {
       if (!hostGoneSince) hostGoneSince = Date.now();
@@ -3521,7 +3521,7 @@
     render(V) {
       const g = V.g, A = this.acts, isHost = role === 'host', type = g.seq[g.idx], M = MINI[type], inGame = g.ids.includes(V.you);
       const key = `${V.gid}:${g.idx}`;
-      if (mgLive.key !== key) mgLive = { key, n: {} };
+      if (mgLive.key !== key || mgLive.c !== V.code) mgLive = { key, c: V.code, n: {} }; // 每间房的局号都从 1 开始
       const head = `<div class="mini-h"><b>${M.icon} ${M.name}</b><span>第 ${g.idx + 1} / ${g.seq.length} 个</span></div>`;
       let main, bar;
       if (g.ph === 'play') {
@@ -5817,7 +5817,7 @@
       }
       if (!b.killAt) b.killAt = now + IM.CD * 1000;
       // 电脑船员：看到尸体会报警
-      if (!imp && alive) { const body = Object.keys(G.dead).find(o => !G.dead[o].gone && Math.hypot(G.dead[o].x - p.x, G.dead[o].y - p.y) < IM.REPORT); if (body && !b.saw) { b.saw = body; setTimeout(() => save(st => imMeet(st, id, body)), 900 + Math.random() * 900); } }
+      if (!imp && alive) { const body = Object.keys(G.dead).find(o => !G.dead[o].gone && Math.hypot(G.dead[o].x - p.x, G.dead[o].y - p.y) < IM.REPORT); if (body && !b.saw) { b.saw = body; setTimeout(() => save(st => (st.game === 'imp' && st.g.seed === G.seed ? imMeet(st, id, body) : false)), 900 + Math.random() * 900); } }
     }
     if (now - im.snap > 120) { im.snap = now; const bp = {}; G.ids.filter(isBot).forEach(id => { const p = im.pos[id]; if (p) bp[id] = [Math.round(p.x), Math.round(p.y)]; }); if (Object.keys(bp).length) bcast({ t: 'ib', b: bp }); }
   }
@@ -6284,7 +6284,7 @@
           ${sh ? `<div class="klist">${kt.scoreRows(V, g.score)}</div>` : `<p class="hint center">${Object.keys(g.ans).length}/${g.ids.length} 答了</p>`}`;
         bar = sh ? kt.hostBtn('qzNext', g.round + 1 >= g.total ? '看总分' : '下一题') : role === 'host' ? '<button class="link" id="qzShow">不等了，公布答案</button>' : '<div class="wait">快答！</div>';
       }
-      return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG && !my) $$('.qo').forEach(el => (el.onclick = () => { sfx.tap(); fx.vib(20); A.ans(+el.dataset.qo); })); on('qzShow', A.show); on('qzNext', A.next); kt.bindEnd('qz'); if (g.ph === 'ask' && role === 'host') { const k2 = 'qzto:' + g.t0 + ':' + g.round; clearTimeout(ui.qzT); ui.qzT = setTimeout(() => { if (S && S.g && S.g.ph === 'ask' && S.g.round === g.round && fx.once(k2)) A.show(); }, Math.max(0, g.at + 15500 - rNow())); } kt.fxOnce(K, () => { if (g.ph === 'ask') sfx.tick(); if (g.ph === 'show') (my && my.i === g.ok ? (sfx.win(), fx.vib(50)) : sfx.lose()); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
+      return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG && !my) $$('.qo').forEach(el => (el.onclick = () => { sfx.tap(); fx.vib(20); A.ans(+el.dataset.qo); })); on('qzShow', A.show); on('qzNext', A.next); kt.bindEnd('qz'); if (g.ph === 'ask' && role === 'host') { const k2 = 'qzto:' + g.t0 + ':' + g.round; clearTimeout(ui.qzT); ui.qzT = setTimeout(() => { if (S && S.game === 'quiz' && S.g && S.g.t0 === g.t0 && S.g.ph === 'ask' && S.g.round === g.round && fx.once(k2)) A.show(); /* 一定是同一局：回大厅换了别的游戏、换了房间，这一下还会响 */ }, Math.max(0, g.at + 15500 - rNow())); } kt.fxOnce(K, () => { if (g.ph === 'ask') sfx.tick(); if (g.ph === 'show') (my && my.i === g.ok ? (sfx.win(), fx.vib(50)) : sfx.lose()); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
     },
   };
   function quizQ(qi) { const Q = QB[qi], opts = shuffle([Q.a, ...Q.o]); return { qi, opts, ok: opts.indexOf(Q.a), at: rNow() }; }
@@ -6427,7 +6427,7 @@
   function wwBotTurn(g) { // 电脑的夜晚动作（房主算）
     const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
     setTimeout(() => save(st => {
-      const G = st.g; if (st.game !== 'wolf' || !G.alive) return false; const live = G.ids.filter(id => G.alive[id]);
+      const G = st.g; if (st.game !== 'wolf' || !G.alive || G.t0 !== g.t0) return false; const live = G.ids.filter(id => G.alive[id]);
       if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
       if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
       if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
