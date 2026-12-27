@@ -264,8 +264,10 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   // 关掉网页那一刻自己记一份（gouKeep）；再问在场的人（'goq' → 'gor'），血用少的那个，重开不会补血
   function gouSnap(G) { const b = {}; for (const id of G.ids) { const p = gouOf(id); if (p && !p.out && gouIn(G, id)) b[id] = [Math.round(p.x), Math.round(p.y), Math.round(p.hp != null ? p.hp : GOU.HP)]; } return { s: G.seed, r: G.round || 1, el: +gouEl(G).toFixed(2), b }; }
   const GOU_KEEP = ['pcd', 'fcd', 'hcd', 'ccd', 'clk', 'ult', 'sh', 'shT', 'spd'];
-  function gouKeep() { const G = gouG(); if (!gou || !G || G.ph !== 'play' || gou.round !== (G.round || 1) || (gou.fresh && !gou.fresh.loc)) return; const m = {}; for (const k of GOU_KEEP) if (gou.me[k]) m[k] = +(+gou.me[k]).toFixed(2); store.set('pg.gouBk', { ...gouSnap(G), id: me.id, at: Date.now(), m }); }
-  function gouBackMine(G) { const o = store.get('pg.gouBk'); if (!o || o.id !== me.id || o.s !== G.seed || o.r !== (G.round || 1) || !(Date.now() >= o.at)) return; gouBack(G, o, o.el + (Date.now() - o.at) / 1000); Object.assign(gou.me, o.m); gou.fresh.loc = 1; }
+  function gouKeep() { const G = gouG();
+    { const w = gou && G && busy && gou.was, b = w && w.o.me.out ? w.o.me : gou && gou.me, rd = b && b === gou.me ? gou.round : w && w.round; if (b && b.out && b.lastDie && G && G.ph !== 'pick') return store.set('pg.gouBk', { s: G.seed, r: rd, id: me.id, at: Date.now(), dd: [b.lastBy || null, b.lastK || null] }); } // 刚倒下、还没存到就重开网页：回来还是倒下，不可以满血复活
+ if (!gou || !G || G.ph !== 'play' || gou.round !== (G.round || 1) || (gou.fresh && !gou.fresh.loc)) return; const m = {}; for (const k of GOU_KEEP) if (gou.me[k]) m[k] = +(+gou.me[k]).toFixed(2); store.set('pg.gouBk', { ...gouSnap(G), id: me.id, at: Date.now(), m }); }
+  function gouBackMine(G) { const o = store.get('pg.gouBk'); if (!o || o.id !== me.id || o.s !== G.seed || o.r !== (G.round || 1) || !(Date.now() >= o.at)) return; if (o.dd) { if (gouIn(G, me.id)) { gou.me.hp = 0; gou.me.inv = 0; [gou.me.lastBy, gou.me.lastK] = o.dd; } return; } gouBack(G, o, o.el + (Date.now() - o.at) / 1000); Object.assign(gou.me, o.m); gou.fresh.loc = 1; }
   function gouBack(G, o, el) {
     gouAdj = { s: 0, r: 0, v: 0 }; gouAdj = { s: G.seed, r: G.round || 1, v: el - gouEl(G) }; const loc = gou.fresh && gou.fresh.loc;
     for (const id in o.b) { const p = gouOf(id), q = o.b[id]; if (!p || p.out || !gouIn(G, id)) continue; const mine = id === me.id || !!gou.bots[id]; if (el > 0) { p.w = null; p.inv = 0; } if (!mine) { if (p.nt) continue; } /* 已经听到他本人的位置：不用猜 */ else if (loc) { p.hp = Math.min(p.hp, q[2]); continue; } if (p.w) continue; /* 还在走出来 */ p.x = q[0]; p.y = q[1]; p.hp = q[2]; if (id === me.id) gou.cam = null; }
@@ -471,7 +473,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     gou.fx.push({ k: 'ko', x: ox, y: oy, t: 0 }); gouPop(ox, oy - 50, '💥 KO', '#ff6b6b', 1);
     gou.fx.push({ k: 'spark', x: ox, y: oy, big: 1, t: 0 });
     gsn.stop(b.sv); if (id === me.id) { gsn.play('dead'); gouBuzz(300); gou.aim = null; gou.shk = 0.4; } else if (by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, ox, oy);
-    b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
+    b.out = b.lastDie = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
     gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1, ...(by ? { by } : null) });
     saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
   }

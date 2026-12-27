@@ -11,6 +11,10 @@ test('倒下那一刻断网', async () => {
     while (W.now - t0 < ms + 7000) { await W.run(50); if (W.db().g.round === 1) { if (b.gou().round === 1 && !b.gou().me.out && W.now - t0 > 200) up++; if (a.gou().round === 1 && a.gou().me.hp > 40) full++; } else if ((r2 = r2 || W.now) && W.now - r2 > 300 /* 存好的回条要一点时间才到 */) [a, b].forEach((p, i) => { if (p.gou().round === 2 && cd[i] == null && !seen[i]) { seen[i] = 1; cd[i] = p.el(); } }); if (W.db().g.round > 2) back = 1; }
     say(t + '倒下的人不会又站起来', !up, up + ' 格'); say(t + '打赢的人血不会自己补满', !full, full + ' 格'); say(t + '下一局大家都看到 3 2 1', cd.every(v => v != null && v < -2.5), cd); say(t + '最后时间一样', Math.abs(a.el() - b.el()) < 0.3 && W.db().g.round === 2 && !back, [a.el(), b.el(), W.db().g.round]); errs.push(...W.err); }
 });
+test('刚倒下还没存到就重开网页', async () => {
+  for (const n of [2, 3]) { const [W, ...L] = await room(n, { db: 900 }), b = L[1]; await go(W, L); die(b, 'pa'); await W.run(200); b.x('gouKeep')(); W.db(); const ok0 = !(W.db().g.dead || {}).pb && W.db().g.round === 1, q = await H.phone(W, 'pb', { name: '阿二' }); q.x('joinRoom')(W.code); await W.run(9000); const g = W.db().g;
+    say(n + ' 个人：重开的那一刻真的还没存到', ok0); say(n + ' 个人：回来还是倒下，打倒算一次', (n === 2 ? g.round === 2 && g.wins.pa === 1 : g.round === 1 && g.dead.pb === 1) && g.ko.pa === 1, [g.round, g.wins, g.dead, g.ko, q.gou().me.hp]); errs.push(...W.err); }
+});
 test('按准备、开打的时候', async () => {
   const clk = async (W, L, t) => { await W.until(() => W.db().g.ph === 'play', 20000); await W.run(400); const E = L.map(p => p.el()); say(t + '大家都有 3 2 1', Math.max(...E) < -2.5, E); say(t + '时间一样', Math.max(...E) - Math.min(...E) < 0.3, E); errs.push(...W.err); };
   for (const prov of [0, 1]) { const [W, a, b, c] = await room(3, { prov }); await begin(W, [a, b, c], {}, false); [b, c].forEach(p => tap(p, '#gouGo')); await W.run(1500); W.cut('pa', 3000); await W.run(30); a.x('gouGo')(a.st().g); await clk(W, [a, b, c], `房主按「不等了」刚好断网${prov ? '（先看到）' : ''}：`); }

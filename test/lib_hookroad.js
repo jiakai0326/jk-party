@@ -13,7 +13,7 @@ async function room(n, o = {}) {
   for (const p of L.slice(1)) { p.x('joinRoom')(W.code); await W.run(500); } await W.run(6000); if (L.some(p => !p.st() || p.st().players.length !== n)) throw new Error('人没有到齐'); return [W, ...L];
 }
 async function begin(W, L, opt = {}, ready = true) { // 选勾勾乐、按开始、大家按准备
-  await L[0].save(st => { st.game = 'hook'; st.rdy = null; st.opts.hook = { mode: 'ffa', map: 'plaza', pure: true, fill: false, ...opt }; }); await W.run(500); L[0].lobby.start(); if (!(await W.until(() => L.every(p => p.st().phase === 'play' && p.gou()), 8000))) throw new Error('没有开始'); await W.run(300);
+  await L[0].save(st => { st.game = 'hook'; st.rdy = null; st.opts.hook = { mode: 'ffa', map: 'plaza', pure: true, fill: false, ...opt }; }); await W.run(500); L[0].lobby.start(); if (!(await W.until(() => L.every(p => p.st().phase === 'play' && p.gou()), 8000))) throw new Error('没有开始'); await W.run(1200);
   if (ready) { for (const p of L) if (has(p, '#gouGo')) tap(p, '#gouGo'); if (!(await W.until(() => W.db().g.ph === 'play', 9000))) throw new Error('准备好了没有开打'); }
 }
 const fight = (W, L) => W.until(() => L.every(p => p.dead || p.el() > 0.2), 12000);
