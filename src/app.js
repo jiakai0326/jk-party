@@ -3639,7 +3639,7 @@
       bid(n, f) { save(st => lrBid(st, me.id, n, f)); },
       open() { save(st => lrOpen(st, me.id)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; lrRoll(st, g.res.loser); }); },
-      skip() { save(st => { const g = st.g; if (g.ph !== 'bid') return false; return lrBot(st, g.ids[g.turn]); }); },
+      skip() { const w = S.g.ids[S.g.turn]; /* 按的时候轮到谁：他刚好自己叫了，就不可以帮下一个人叫 */ save(st => { const g = st.g; if (g.ph !== 'bid' || g.ids[g.turn] !== w) return false; return lrBot(st, w); }); },
     },
     render(V) {
       const g = V.g, A = this.acts, isHost = role === 'host', n = g.ids.length, K = `liar:${V.gid}:${g.round}`;
@@ -4118,7 +4118,7 @@
       clue(w, n) { save(st => cdClue(st, me.id, w, n)); },
       guess(i) { save(st => cdGuess(st, me.id, i)); },
       pass() { save(st => { const g = st.g; if (g.ph !== 'guess' || g.team[me.id] !== g.turn || me.id === g.cap[g.turn]) return false; cdPass(st); }); },
-      skip() { save(st => { const g = st.g; if (g.ph === 'over') return false; cdPass(st); }); },
+      skip() { const t = S.g.turn, h = S.g.ph; /* 他们刚好自己停了 / 给了线索，就不可以再跳一次 */ save(st => { const g = st.g; if (g.ph === 'over' || g.turn !== t || g.ph !== h) return false; cdPass(st); }); },
     },
     render(V) {
       const g = V.g, A = this.acts, isHost = role === 'host', my = g.team[V.you], inGame = my != null, amCap = g.cap.includes(V.you), over = g.ph === 'over';
@@ -5021,7 +5021,7 @@
       play(ids) { save(st => b2Play(st, me.id, ids)); },
       pass() { save(st => b2Pass(st, me.id)); },
       again() { save(st => { if (st.g.ph !== 'end') return false; b2Deal(st); }); },
-      skip() { save(st => { const g = st.g; if (g.ph !== 'play') return false; return b2Bot(st, g.seats[g.turn]); }); },
+      skip() { const w = S.g.seats[S.g.turn]; /* 按的时候轮到谁：他刚好自己出了，就不可以帮下一个人出 */ save(st => { const g = st.g; if (g.ph !== 'play' || g.seats[g.turn] !== w) return false; return b2Bot(st, w); }); },
     },
     render(V) {
       const g = V.g, A = this.acts, isHost = role === 'host', K = `big2:${V.gid}:${g.round}`, mi = g.seats.indexOf(V.you), inGame = mi >= 0;
@@ -6265,7 +6265,7 @@
     view(st, pid) { const g = st.g; if (g.ph !== 'play') return g; const i = g.ids.indexOf(pid), ci = i < 0 ? -1 : (i - g.step + g.n * 10) % g.n; return { ...g, chains: null, prev: ci >= 0 && g.step ? g.chains[ci][g.step - 1] : null, ci }; },
     acts: {
       sub(v) { save(st => { const g = st.g; if (g.ph !== 'play') return false; const i = g.ids.indexOf(me.id); if (i < 0 || g.sub[me.id]) return false; const ci = (i - g.step + g.n * 10) % g.n; g.chains[ci][g.step] = { by: me.id, v }; g.sub[me.id] = 1; if (g.ids.every(id => g.sub[id])) garNext(g); }); },
-      force() { save(st => { const g = st.g; if (g.ph !== 'play') return false; g.ids.forEach((id, i) => { const ci = (i - g.step + g.n * 10) % g.n; if (!g.chains[ci][g.step]) g.chains[ci][g.step] = { by: id, v: g.step % 2 ? '' : '（没写）' }; }); garNext(g); }); },
+      force() { const s = S.g.step; /* 最后一个人刚好交了：不可以连下一步也跳掉 */ save(st => { const g = st.g; if (g.ph !== 'play' || g.step !== s) return false; g.ids.forEach((id, i) => { const ci = (i - g.step + g.n * 10) % g.n; if (!g.chains[ci][g.step]) g.chains[ci][g.step] = { by: id, v: g.step % 2 ? '' : '（没写）' }; }); garNext(g); }); },
       showNext() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.show + 1 >= g.n) g.ph = 'over'; else g.show += 1; }); },
     },
     render(V) {
