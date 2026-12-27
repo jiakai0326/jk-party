@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.102.0 — 2026-12-27 14:31
+- 躲猫猫整条路 10 个问题修好；更新先下载好才换
+- Previous README: `docs/archive/README_2026-12-27_1431.md`
+
 ## v0.101.0 — 2026-12-27 13:57
 - 勾勾乐整条路 8 个问题、比赛和分队 14 个问题修好
 - Previous README: `docs/archive/README_2026-12-27_1357.md`
