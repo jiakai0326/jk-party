@@ -3818,14 +3818,14 @@
   function dgFeed(tx, cls = '') { if (!dg) return; dg.feed.push({ tx, cls }); if (dg.feed.length > 30) dg.feed.shift(); dg.feedV++; }
   function dgSetup(V) {
     const g = V.g, key = V.gid + ':' + g.rno;
-    if (dg && dg.game === V.gid) { if (dg.key !== key) { dg.key = key; dg.strokes = []; dg.sentTo = 0; dg.seen = {}; dg.local = 0; dg.bot = null; dg.asked = false; dgRedraw(); dgFeed('—— 第 ' + g.rno + ' 轮 ——', 'sys'); } return dg; }
+    if (dg && dg.game === V.gid) { if (dg.key !== key) { dg.key = key; dg.strokes = []; dg.sentTo = 0; dg.seen = {}; dg.local = 0; dg.bot = null; dg.ask = 0; dg.full = false; dg.pre = false; dgRedraw(); dgFeed('—— 第 ' + g.rno + ' 轮 ——', 'sys'); } return dg; }
     dgStop();
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 600; canvas.className = 'dg-cv';
-    dg = { game: V.gid, key, canvas, ctx: canvas.getContext('2d'), strokes: [], cur: null, sentTo: 0, col: 0, w: 5, feed: [], feedV: 0, seen: {}, local: 0, bot: null, asked: false, last: {} };
+    dg = { game: V.gid, key, canvas, ctx: canvas.getContext('2d'), strokes: [], cur: null, sentTo: 0, col: 0, w: 5, feed: [], feedV: 0, seen: {}, local: 0, bot: null, ask: 0, askAt: 0, full: false, pre: false, last: {} };
     dgRedraw();
     const pos = e => { const r = canvas.getBoundingClientRect(); return [Math.round(clamp(((e.clientX - r.left) / r.width) * 600, 0, 600)), Math.round(clamp(((e.clientY - r.top) / r.height) * 600, 0, 600))]; };
     const mine = () => S && S.phase === 'play' && S.game === 'draw' && S.g.ph === 'draw' && dgDrawer(S.g) === me.id;
-    canvas.onpointerdown = e => { if (!mine()) return; e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = pos(e); dg.cur = { c: dg.col, w: dg.col === 6 ? 28 : dg.w, p: [x, y] }; dg.strokes.push(dg.cur); dg.sentTo = 0; dg.curNew = true; dgSeg(dg.cur, 0); };
+    canvas.onpointerdown = e => { if (!mine()) return; e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = pos(e); if (!dg.full && !dg.pre) { dg.full = true; bcast({ t: 'dc' }); } /* 重开网页，旧的画还没拿回来就画了：大家一起从空的开始 */ dg.cur = { c: dg.col, w: dg.col === 6 ? 28 : dg.w, p: [x, y] }; dg.strokes.push(dg.cur); dg.sentTo = 0; dg.curNew = true; dgSeg(dg.cur, 0); };
     canvas.onpointermove = e => { if (!dg.cur || !mine()) return; e.preventDefault(); const [x, y] = pos(e), p = dg.cur.p, n = p.length; if (Math.abs(x - p[n - 2]) + Math.abs(y - p[n - 1]) < 3) return; p.push(x, y); dgSeg(dg.cur, n); };
     canvas.onpointerup = canvas.onpointercancel = () => { if (dg.cur) { dgSend(); dg.cur = null; } };
     dg.iv = setInterval(dgTick, 120);
@@ -3833,15 +3833,23 @@
   }
   function dgSend() { // 把这一笔还没传的点传出去
     const s = dg.cur; if (!s || (s.p.length <= dg.sentTo && !dg.curNew)) return;
-    bcast({ t: 'ds', i: dg.strokes.length - 1, c: s.c, w: s.w, n: dg.curNew ? 1 : 0, p: s.p.slice(dg.sentTo) }); dg.sentTo = s.p.length; dg.curNew = false;
+    dg.full = true; bcast({ t: 'ds', i: dg.strokes.length - 1, c: s.c, w: s.w, n: dg.curNew ? 1 : 0, p: s.p.slice(dg.sentTo) }); dg.sentTo = s.p.length; dg.curNew = false;
+  }
+  // 画只走广播，断网和重开网页会漏：开头没看到「选词」的（重开 / 中途进来）就去问一份；画的人每 4 秒讲一次「我有几笔」，跟我的不一样也去问。画的人自己重开，就问其他人拿回来
+  const dgN = () => [dg.strokes.length, dg.strokes.length ? (dg.strokes[dg.strokes.length - 1] || { p: [] }).p.length : 0], dgAll = () => bcast({ t: 'da', k: dg.key, s: dg.strokes.map(s => (s ? [s.c, s.w, s.p] : [0, 5, []])) });
+  function dgAsk(now) { if (now - dg.askAt < 1500) return; dg.askAt = now; dg.ask++; bcast({ t: 'dq', k: dg.key, d: dgDrawer(S.g) === me.id ? 1 : 0 }); }
+  function dgSync(now, amDr) {
+    if (!dg.full) { if (dg.pre || dg.ask >= 4) dg.full = true; else dgAsk(now); return; }
+    if (amDr && !dg.cur && now - (dg.beat || 0) > 4000) { dg.beat = now; const [n, m] = dgN(); bcast({ t: 'dh', k: dg.key, n, m }); }
   }
   function dgTick() {
     const g = S && S.phase === 'play' && S.game === 'draw' && S.g; if (!dg || !g) return;
     const now = performance.now(), dr = dgDrawer(g), amDr = dr === me.id, set = (sel, v, html) => { const e = $(sel); if (e && dg.last[sel] !== v) { dg.last[sel] = v; if (html) e.innerHTML = v; else e.textContent = v; } };
     if (amDr && dg.cur) dgSend();
-    if (g.ph === 'pick') { if (!dg.pickAt || dg.pickK !== dg.key) { dg.pickK = dg.key; dg.pickAt = now; } if (amDr && now - dg.pickAt > ((($('#dgOwn') || {}).value || '').trim() ? 45000 : 20000)) { dg.pickAt = now + 1e9; save(st => { const gg = st.g; if (gg.ph !== 'pick' || dgDrawer(gg) !== me.id) return false; gg.word = gg.opts[0]; gg.used.push(gg.word); gg.ph = 'draw'; }); } return; }
+    if (g.ph === 'pick') { dg.pre = true; if (!dg.pickAt || dg.pickK !== dg.key) { dg.pickK = dg.key; dg.pickAt = now; } if (amDr && now - dg.pickAt > ((($('#dgOwn') || {}).value || '').trim() ? 45000 : 20000)) { dg.pickAt += 3000; /* 刚好断网送不出去：3 秒后再试 */ save(st => { const gg = st.g; if (gg.ph !== 'pick' || dgDrawer(gg) !== me.id) return false; gg.word = gg.opts[0]; gg.used.push(gg.word); gg.ph = 'draw'; gg.at = rNow(); }); } return; }
     if (g.ph !== 'draw') return;
-    if (!dg.local) { dg.local = now; if (!amDr && !dg.asked) { dg.asked = true; bcast({ t: 'dq' }); } }
+    if (!dg.local) dg.local = dg.pre || !g.at ? now : now - clamp(rNow() - g.at, 0, g.dur * 1000); // 重开网页的：时间接着算，不是重新 70 秒
+    dgSync(now, amDr);
     const el = (now - dg.local) / 1000, left = Math.max(0, g.dur - el);
     set('#dgT', String(Math.ceil(left)));
     if (!amDr) { const w = g.word || '', show = [el > g.dur * 0.45, el > g.dur * 0.72 && w.length > 2]; set('#dgW', [...w].map((ch, i) => ((i === 0 && show[0]) || (i === w.length - 1 && show[1]) ? ch : '＿')).join(' ') + `（${w.length} 个字）`); }
@@ -3868,8 +3876,10 @@
       if (m.t === 'du') { dg.strokes.pop(); dgRedraw(); }
       if (m.t === 'dc') { dg.strokes = []; dgRedraw(); }
       if (m.t === 'dg') { dgFeed(`${pname(m.id)}：${String(m.tx).slice(0, 14)}`); }
-      if (m.t === 'dq' && S && S.g.ph === 'draw' && dgDrawer(S.g) === me.id && dg.strokes.length) bcast({ t: 'da', k: dg.key, s: dg.strokes.map(s => [s.c, s.w, s.p]) });
-      if (m.t === 'da' && m.k === dg.key && S && dgDrawer(S.g) !== me.id) { dg.strokes = m.s.map(([c, w, p]) => ({ c, w, p })); dgRedraw(); }
+      const amDr = S && S.g && dgDrawer(S.g) === me.id, on = S && S.g && S.g.ph === 'draw';
+      if (m.t === 'dq' && on && (!m.k || m.k === dg.key) && (m.d ? !amDr && dg.strokes.length && S.g.ids.find(id => id !== dgDrawer(S.g) && !isBot(id) && online.has(id)) === me.id : amDr && dg.full && (m.k || dg.strokes.length))) dgAll();
+      if (m.t === 'dh' && on && m.k === dg.key && !amDr) { const [n, l] = dgN(); if (n !== m.n || l !== m.m) dgAsk(performance.now()); }
+      if (m.t === 'da' && on && m.k === dg.key && (!amDr || (!dg.full && !dg.strokes.length))) { dg.strokes = m.s.map(([c, w, p]) => ({ c, w, p })); dg.full = true; dgRedraw(); }
     },
     acts: {
       pick(w, own) { w = String(w || '').trim().slice(0, 10); if (!w) return; save(st => { const g = st.g; if (g.ph !== 'pick' || dgDrawer(g) !== me.id || (!g.opts.includes(w) && !own)) return false; g.word = w; g.used.push(w); g.ph = 'draw'; g.at = rNow(); }); },
