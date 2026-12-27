@@ -193,27 +193,35 @@
   const chRules = c => { const s = CHS.share(c.amount, c.days, c.days); return `<ul class="ch-rules"><li><i>✅</i><span>每天做到，那天的 <b>${CHS.rm(s)}</b> 是你的</span></li><li><i>❌</i><span>没做到，那天的 ${CHS.rm(s)} <b>分给有做到的人</b></span></li><li><i>🤷</i><span>那天没有人做到，大家都拿回</span></li><li><i>${CH_K[c.kind].cam ? '📷' : '📍'}</i><span>${c.kind === 'plank' ? '手机镜头帮你算秒，身体直才算，几次加起来也可以' : CH_K[c.kind].cam ? '手机镜头帮你数，几次加起来也可以' : CH_ON.sport ? '手机 GPS 帮你量' : 'GPS 量；用别的 app 跑，要朋友确认'}</span></li>${CH_ON.sport ? `<li><i>✍️</i><span>${CH_K[c.kind].cam ? '没有 camera 可以自己填' : '不用 GPS 也可以自己填'}，马上算。参加的人看得到哪天是自己填的</span></li>` : ''}<li><i>🌙</i><span>马来西亚时间半夜 12 点前要做完</span></li><li><i>${c.vis === 'all' ? '👀' : '🔒'}</i><span>${c.vis === 'all' ? '<b>大家看得到</b>你们的进度和曲线，看不到镜头画面和多少钱' : '<b>只有参加的人</b>看得到'}</span></li><li><i>🙏</i><span>${c.kind === 'plank' ? '秒数是手机算的' : CH_K[c.kind].cam ? '次数是手机数的' : '公里是手机量的'}，跟信得过的朋友玩</span></li></ul>`; };
   const chLate = () => new Date(Date.now() + 8 * 36e5).getUTCHours() >= 18; // 晚上 6 点后不能今天开始（跟服务器一样）
   function chForm(c, like) { // c = 改这个的条件；like = 照别人的开一个
-    const lt = chLate(), min = chToday(lt ? 1 : 0), o = c || like;
+    let day = chToday(), lt = chLate(), min = chToday(lt ? 1 : 0), rel = !c; const o = c || like; // rel = 日期是按「今天 / 明天」来的（过了半夜要跟着变）
     const F = { kind: 'push', target: 100, days: 7, start: chToday(1), amount: 1000, vis: 'all' }, own = {}; if (o) Object.assign(F, { kind: o.kind, target: o.target, days: o.days }); if (c) Object.assign(F, { start: c.start < min ? min : c.start, amount: c.amount, vis: c.vis });
     const kinds = chKinds(); if (!kinds.includes(F.kind)) kinds.push(F.kind); /* 照别人的开 */ const D = [7, 14, 30], A = [500, 1000, 2000, 5000];
     const seg = (k, L, f) => `<div class="ch-seg">${L.map(v => `<button data-ch="${k}:${v}" class="${!own[k] && F[k] === v ? 'on' : ''}">${f(v)}</button>`).join('')}<button data-cho="${k}" class="${own[k] || !L.includes(F[k]) ? 'on' : ''}">自己定</button></div>${own[k] || !L.includes(F[k]) ? `<div class="ch-num"><input id="chI_${k}" type="text" inputmode="${k === 'target' && F.kind === 'run' ? 'decimal' : 'numeric'}" value="${k === 'amount' ? F[k] / 100 : k === 'target' && F.kind === 'run' ? F[k] / 1000 : F[k]}"><span>${k === 'amount' ? 'RM' : k === 'days' ? '天' : CH_K[F.kind].u}</span></div>` : ''}`;
     const sum = () => `每人 <b>${CHS.rm(F.amount)}</b>，做 ${F.days} 天。少做一天，少拿回 <b>${CHS.rm(CHS.share(F.amount, F.days, F.days))}</b>。`;
+    const stB = () => `${[[chToday(), '今天'], [chToday(1), '明天']].slice(lt ? 1 : 0).map(([v, t]) => `<button data-ch="start:${v}" class="${!own.start && F.start === v ? 'on' : ''}">${t}</button>`).join('')}<button data-cho="start" class="${own.start || F.start > chToday(1) ? 'on' : ''}">选日期</button>`;
+    const roll = () => { // 这一页开着过了半夜 / 晚上 6 点：今天、明天换成新的。只换那一排，正在打的字不动。回：选的那天还可以用吗
+      const d = chToday(), l = chLate(), w = F.start; if (d === day && l === lt) return true; if (d !== day && rel && !own.start) F.start = chToday(w === day ? 0 : 1); day = d; lt = l; min = chToday(lt ? 1 : 0); const ok = !w || F.start >= min; if (!ok) F.start = min;
+      const i = $('#chI_start'), e = $('#chSt'); if (i) { i.min = min; i.max = chToday(60); if (F.start !== w) i.value = F.start; } if (e) { e.innerHTML = stB(); tap(s => e.querySelectorAll(s)); } return ok;
+    };
+    const tap = all => {
+      all('[data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); const [k, v] = b.dataset.ch.split(':'); own[k] = 0; if (k === 'start') rel = true; F[k] = /^(kind|start|vis)$/.test(k) ? v : +v; if (k === 'kind') { F.target = CH_K[v].D; own.target = 0; } draw(1); }));
+      all('[data-cho]').forEach(b => (b.onclick = () => { sfx.tap(); own[b.dataset.cho] = 1; draw(1); const i = $('#chI_' + b.dataset.cho); if (i) { i.focus(); if (i.select) i.select(); } }));
+    };
     const draw = keep => {
-      chShow(`${chTop(c ? '改条件' : '开一个挑战')}
+      roll(); const at = chShow(`${chTop(c ? '改条件' : '开一个挑战')}
         <section class="gl ch-card"><label>做什么</label><div class="ch-kind n${kinds.length}">${kinds.map(k => `<button data-ch="kind:${k}" class="${F.kind === k ? 'on' : ''}" aria-pressed="${F.kind === k}">${chIco(k)}<b>${CH_K[k].n}</b><small>${CH_K[k].how}</small></button>`).join('')}</div>
           <label>每天多少${F.kind === 'plank' ? '' : `（${CH_K[F.kind].u}）`}</label>${seg('target', CH_K[F.kind].T, v => chAmt(F.kind, v))}
           <label>几天</label>${seg('days', D, v => v)}
-          <label>哪一天开始</label><div class="ch-seg">${[[chToday(), '今天'], [chToday(1), '明天']].slice(lt ? 1 : 0).map(([v, t]) => `<button data-ch="start:${v}" class="${!own.start && F.start === v ? 'on' : ''}">${t}</button>`).join('')}<button data-cho="start" class="${own.start || F.start > chToday(1) ? 'on' : ''}">选日期</button></div>${own.start || F.start > chToday(1) ? `<input id="chI_start" type="date" min="${min}" max="${chToday(60)}" value="${F.start}" style="margin-top:8px">` : ''}
+          <label>哪一天开始</label><div class="ch-seg" id="chSt">${stB()}</div>${own.start || F.start > chToday(1) ? `<input id="chI_start" type="date" min="${min}" max="${chToday(60)}" value="${F.start}" style="margin-top:8px">` : ''}
           <label>每人放多少（RM）</label>${seg('amount', A, v => v / 100)}
           <label>谁看得到</label><div class="ch-seg">${Object.entries(CH_VIS).map(([k, t]) => `<button data-ch="vis:${k}" class="${F.vis === k ? 'on' : ''}">${t}</button>`).join('')}</div><p class="ch-mu">${F.vis === 'all' ? '朋友看得到进度和曲线，看不到镜头画面和多少钱。' : '别人看不到这个挑战。'}</p>
         </section>
         <p class="ch-sum" id="chSum">${sum()}</p>
         <p class="ch-err" id="chErr"></p><button class="gl-btn ye ch-w" id="chMk">${c ? '改好，叫大家再同意' : '开好，叫朋友来'}</button>${chCash()}`, undefined, keep);
       chTap('chBk', () => (c ? chDetail(c.code) : chList()));
-      $$('[data-ch]').forEach(b => (b.onclick = () => { sfx.tap(); const [k, v] = b.dataset.ch.split(':'); own[k] = 0; F[k] = /^(kind|start|vis)$/.test(k) ? v : +v; if (k === 'kind') { F.target = CH_K[v].D; own.target = 0; } draw(1); }));
-      $$('[data-cho]').forEach(b => (b.onclick = () => { sfx.tap(); own[b.dataset.cho] = 1; draw(1); const i = $('#chI_' + b.dataset.cho); if (i) { i.focus(); if (i.select) i.select(); } }));
+      tap($$); const again = () => { clearTimeout(chTm); chTm = setTimeout(() => { if (at !== chSeq || !$('#chMk')) return; roll(); again(); }, 20000); }; again();
       ['target', 'days', 'amount', 'start'].forEach(k => { const i = $('#chI_' + k); if (i) i.oninput = () => { if (k === 'start') { F.start = i.value; return; } const v = chRead(i.value, k === 'days' || (k === 'target' && F.kind !== 'run')); F[k] = !(v > 0) ? 0 : k === 'amount' ? Math.round(v * 100) : k === 'target' && F.kind === 'run' ? Math.round(v * 100) * 10 : Math.round(v); if (F.days > 0 && F.amount > 0) $('#chSum').innerHTML = sum(); }; });
-      chTap('chMk', b => chBusy(b, async () => { chErr(''); const a = { p_kind: F.kind, p_target: F.target, p_days: F.days, p_start: F.start || null, p_amount: F.amount, p_vis: F.vis }, r = await chApi(c ? 'ch_edit' : 'ch_create', c ? { p_code: c.code, ...a } : a); if (r.err) return chErr(r.err); sfx.ok(); chDetail(r.data.code, r.data); }));
+      chTap('chMk', b => chBusy(b, async () => { chErr(''); if (!roll()) return chErr(`开始日期换成 ${chDate(F.start)}，没问题就再按一次`); const a = { p_kind: F.kind, p_target: F.target, p_days: F.days, p_start: F.start || null, p_amount: F.amount, p_vis: F.vis }, r = await chApi(c ? 'ch_edit' : 'ch_create', c ? { p_code: c.code, ...a } : a); if (r.err) return chErr(r.err); sfx.ok(); chDetail(r.data.code, r.data); }));
     }; draw();
   }
 
