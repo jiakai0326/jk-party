@@ -2805,7 +2805,7 @@
     if (sn && sn.key === key) return sn;
     snStop();
     const canvas = document.createElement('canvas'), N = g.N;
-    sn = { key, canvas, raf: 0, N, local: performance.now() + 3600, acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
+    sn = { key, canvas, raf: 0, N, local: fx.cd('snake:' + key, 3600), acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
     g.ids.forEach(id => { sn.best[id] = 0; sn.kills[id] = 0; });
     if (g.mode === 'grow') for (let i = 0; i < g.food; i++) snPlaceFood(g, i, 0);
     if (g.mode === 'land') { // 石头障碍：同一个种子，大家的地图一样；出生点附近不放
@@ -2816,6 +2816,8 @@
     const mineIds = [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])].filter(id => g.ids.includes(id));
     mineIds.forEach(id => { sn.mine[id] = { id, cells: [], dir: 1, q: [], alive: false, respawn: 0, inv: 0, grow: 0, best: 0, bot: isBot(id), first: true }; });
     g.ids.forEach(id => { if (!sn.mine[id]) sn.rem[id] = { cells: [], dir: 1, alive: false, at: 0 }; });
+    const old = rel.get('snake:' + key); // 重开网页：地图上的墙、几节、几杀、谁出局了接着；出局的不会又活
+    if (old) { SN.unrle(old.o, sn.own); Object.assign(sn, { best: old.b, kills: old.k, out: old.u }); for (const id in old.m) if (sn.mine[id]) { Object.assign(sn.mine[id], old.m[id], { q: [], bot: isBot(id) }); if (sn.mine[id].alive) sn.mine[id].inv = 12; } old.f.forEach((k, i) => k && sn.foods[i] && snPlaceFood(g, i, k)); }
     // 滑动转弯
     let o = null;
     const turn = d => { const s = sn && sn.mine[me.id]; if (!s) return; const last = s.q.length ? s.q[s.q.length - 1] : s.dir; if (d === last || (d + 2) % 4 === last) return; if (s.q.length < 2) s.q.push(d); };
@@ -2843,6 +2845,7 @@
         if (now >= sn.local && left > 0 && G2.ph === 'run' && !sn.forceEnd) {
           sn.acc += dt;
           while (sn.acc >= SN.TICK) { sn.acc -= SN.TICK; snTick(G2, now); }
+          rel.put('snake:' + key, () => ({ o: SN.rle(sn.own), b: sn.best, k: sn.kills, u: sn.out, f: sn.foods.map(f => f.k), m: sn.mine }));
           snNet(G2, now);
         }
         // 占格子：5 秒没有人占到新格子（地图满了 / 大家都被围住）就提早结束
