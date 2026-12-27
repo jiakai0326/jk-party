@@ -823,7 +823,9 @@
   };
 
   const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
-  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (p && (p.ch !== me.ch || (p.cw == null ? null : p.cw) !== me.cv)) lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
+  let chOk = ''; // 房间里已经写好的「我的角色」。写好了又变 = 我另一台手机换的，跟着它；不可以再写回去，不然两台一直抢，每秒存一次，大家看到他一直换人
+  setInterval(() => { if (!S || busy || !me.ch) return; const p = S.players.find(x => x.id === me.id); if (!p) return; const w = p.cw == null ? null : p.cw, k = [code, me.id, me.ch, me.cv].join('|'); if (p.ch === me.ch && w === me.cv) { chOk = k; return; }
+    if (chOk === k && chxKey[p.ch]) { me.ch = p.ch; me.cv = w; store.set('pg.ch', me.ch); store.set('pg.cv', me.cv); render(); } else lobby.setChar(me.ch); }, 2500); // 我的角色还没写进房间就补上
   // 有人问了多久：r.at 是他手机的时间，别人的手机快一分钟就会以为早就过了（房主看不到，直接被换掉）。所以别人从自己看到的那一刻开始算；刚进房间就在的那个才看 r.at
   let hrQ = { c: '', k: '', t: 0 };
   function hrAge(r) { const k = r ? r.id + r.at : ''; if (hrQ.c !== code || hrQ.k !== k) hrQ = { c: code, k, t: r && (r.id === me.id || hrQ.c !== code) ? r.at : Date.now() }; return r ? Date.now() - hrQ.t : 0; }
