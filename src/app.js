@@ -242,7 +242,7 @@
   }
   async function createRoom(o = {}) { // o：{game 先选好的游戏, pub 大厅看得到、可以直接进（ONLINE 看 st.pub）, then 进去之后做什么}
     if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => createRoom(o), { mk: { game: o.game || '', pub: o.pub } })) return; // 👤 要先登入（auth.js；开关没开 = 不挡）
-    const my = ++joinN; loading('正在开房间…');
+    if (code) goOut(''); const my = ++joinN; loading('正在开房间…');
     for (let i = 0; i < 6; i++) {
       const c = OFF ? 'OF' + newCode().slice(2) : newCode();
       const st = { v: VER, code: c, hostId: me.id, startChips: 100, players: [{ id: me.id, name: me.name, chips: 100, ch: me.ch }], game: o.game || 'ndg', phase: 'lobby', g: {}, gid: 0, opts: {}, pick: null, night: {}, last: null, ...(o.pub ? { pub: 1 } : {}) };
@@ -260,7 +260,7 @@
 
   async function joinRoom(c, keep) {
     if (!sb) return home('联机工具载入失败'); if (AUTH.gate(() => joinRoom(c), { room: c })) return;
-    const my = keep || ++joinN; loading('进入房间 ' + c + '…');
+    if (code) goOut(c); offS.delete(c); const my = keep || ++joinN; loading('进入房间 ' + c + '…');
     const { data, error, stop } = await netTry(() => sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle(), '进入房间 ' + c, my); if (stop) return;
     if (error) return home(netErr(error) ? NET_SORRY : '进不了房间：' + error.message);
     if (c === HALL && (!data || !stOK(data.state) || data.state.v !== VER)) { // 大厅不在 / 是旧版：重新开一个（谁先到谁当房主）
@@ -715,6 +715,13 @@
 
   const awardTeam = (st, ids, pts = 2) => { if (!(pts > 0)) return stampRes(st, {}); /* 合作拿 0 分 = 有玩，不是大家赢 */ matchWin(st, ids); cupWin(st, ids, true); st.night = st.night || {}; ids.forEach(id => { if (!isBot(id)) st.night[id] = (st.night[id] || 0) + pts; }); st.last = { game: st.game, top: ids.slice(0, 3) }; stampRes(st, Object.fromEntries(ids.map(id => [id, 1]))); };
 
+  // 删名单 / 删房间：网络抖一下就再送，回「有没有问题」
+  async function netDel(make) { let r; for (const w of [0, 500, 1500]) { if (w) await new Promise(z => setTimeout(z, w)); r = await netRace(make()); if (!netErr(r.error)) break; } return r.error; }
+  // 我走了：报名那一行慢慢拿掉（没网就等一下再送），画面不用等。不拿掉的话，大家一直看到他「不在线」、还占一个位
+  const offS = new Set();
+  async function rowOff(c) { const id = me.id; offS.add(c); for (const w of [0, 3000, 8000, 20000, 60000]) { if (w) await new Promise(z => setTimeout(z, w)); if (!offS.has(c)) return; /* 又进来了 */ if (!(await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)))) break; } offS.delete(c); }
+  function goOut(to) { const c = code, stay = role === 'host' && c !== HALL; leaveRoom(); if (c !== to && !stay) rowOff(c); } // 从这间直接去另一间：先好好离开，不然两间都有他（线也开着两条）。房主走开，房间照旧留着
+
   // ───────── 大厅操作（房主） ─────────
   const lobby = {
     chips(v) {
@@ -730,7 +737,7 @@
     },
     async kick(id) {
       if (id === S.hostId) return;
-      if (!isBot(id)) { const c = code; await sb.from('ndg_players').delete().eq('code', c).eq('pid', id); if (code !== c) return; rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
+      if (!isBot(id)) { const c = code, bad = await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，还没请 ' + pname(id) + ' 出去，再按一次'); /* 名单没拿掉就只改房间：四秒后他又被加回来 */ rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
     cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
@@ -791,9 +798,8 @@
     async close() {
       if (!confirm('关掉这个房间？大家会被请出去。')) return;
       const c = code;
-      await sb.from('ndg_players').delete().eq('code', c);
-      await sb.from('ndg_rooms').delete().eq('code', c);
-      history.replaceState(null, '', location.pathname);
+      for (const t of ['ndg_players', 'ndg_rooms']) { const bad = await netDel(() => sb.from(t).delete().eq('code', c)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，房间还没关掉，再按一次'); }
+      store.del('pg.lastRoom'); history.replaceState(null, '', location.pathname);
       home();
     },
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
@@ -817,10 +823,10 @@
     },
     async giveHost(id) { if (!isNear(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
-      if (code) await sb.from('ndg_players').delete().eq('code', code).eq('pid', me.id);
+      if (code) rowOff(code); // 不等服务器：网络慢的时候以前按了没反应
       leaveRoom(false); history.replaceState(null, '', location.pathname); home();
     },
-    exit() { leaveRoom(false); history.replaceState(null, '', location.pathname); home(); }, // 房主先走开，房间还在
+    exit() { leaveRoom(true); /* 记住这间：首页才有「回到刚才的房间」，不然没有房间码就回不去 */ history.replaceState(null, '', location.pathname); home(); }, // 房主先走开，房间还在
   };
 
   const isSpidey = () => S && ['spiderman', 'shuaideman'].includes(((S.players.find(p => p.id === me.id) || {}).name || '').trim().toLowerCase());
