@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_wall3 91s lane 1 | exit 1; 2 FAIL line(s): FAIL the start is cut into small steps, none is long [75,2621] | will run it again alone
+    | FAIL the start is cut into small steps, none is long [75,2621]
+    | FAIL 1
+RERUN t_wall3 alone (try 2 of 2) ...
+FAIL t_wall3 90s lane 1 | exit 1; 2 FAIL line(s): FAIL the start is cut into small steps, none is long [78,2278] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL the start is cut into small steps, none is long [78,2278]
+    | FAIL 1
+::error title=FAIL t_wall3 (twice)::second try: exit 1; 2 FAIL line(s): FAIL the start is cut into small steps, none is long [78,2278]%0AFAIL the start is cut into small steps, none is long [78,2278]%0AFAIL 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL the start is cut into small steps, none is long [75,2621]%0AFAIL the start is cut into small steps, none is long [75,2621]%0AFAIL 1
+
+REAL FAILURE: t_wall3 [exit 1; 2 FAIL line(s): FAIL the start is cut into small steps, none is long [78,2278]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.0 min
+::error title=RED::FAIL t_wall3 91s%0A3.0 min
+seconds: t_wall3 91
