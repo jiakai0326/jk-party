@@ -250,7 +250,7 @@ t_gmc_clock 60
 t_gmc_rel 130
 t_gmc_end:a 150
 t_gmc_end:b 120
-t_gmc_end:c 100
+t_gmc_end:c 140
 t_gmc_end:d 130
 t_gmc_end:e 160
 t_gmc_end:f 180
