@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4089505' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4093814' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3415,7 +3415,7 @@ function statRec(V) {
 dpSee(V); if (busy || Sreal) return;
 const L = V.res ? [V.res, ...(V.res.old || [])] : []; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = L.map(rKey); }
 if (sb) for (const r of L) {
-if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue;
+if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue; gouRateLate(V, r);
 const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
 boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
 }
@@ -3853,8 +3853,9 @@ if (st.players.length >= MAX) continue; st.players.push({ id: r.pid, name: r.nam
 return ch;
 });
 }
+const nmUniq = L => { const all = new Set(L.map(p => p.name)), saw = new Set(); return L.map(p => { let n = p.name; if (saw.has(n)) { const b = isBot(p.id) ? '电脑' : n; let k = isBot(p.id) ? 1 : 2; while (all.has(b + ' ' + k)) k++; n = b + ' ' + k; all.add(n); } saw.add(n); return n; }); };
 function viewFor(pid) {
-const players = S.players.map(p => ({ ...p, online: isOn(p.id) }));
+const nm = nmUniq(S.players), players = S.players.map((p, i) => ({ ...p, name: nm[i], online: isOn(p.id) }));
 const base = { ...S, players, you: pid };
 if (S.phase === 'play' && GAMES[S.game]) { try { base.g = GAMES[S.game].view(S, pid); } catch (e) { console.error(e); base.broken = true; } }
 return base;
@@ -3874,7 +3875,7 @@ ids.forEach((id, i) => { const p = team ? 3 : CUP_PTS[i] || 1; c.last[id] = p; c
 function cupBegin(st) {
 const c = st.cup; if (!c) return false;
 for (; c.i < c.games.length; c.i++) {
-const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isOn).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
+const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isNear ).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
 st.game = c.games[c.i]; st.phase = 'play'; st.gid = (st.gid || 0) + 1; c.fin = false; c.last = null; st.match = null;
 st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.g = G2.start(st, ids); return true;
 }
@@ -3904,7 +3905,7 @@ save(st => { st.startChips = n; st.players.forEach(p => (p.chips = n)); });
 bot() {
 save(st => {
 if (st.players.length >= MAX) return false;
-const n = st.players.filter(p => p.bot).length + 1;
+let n = 1; while (st.players.some(p => p.name === '电脑 ' + n)) n++;
 st.players.push({ id: 'bot' + uid(), name: '电脑 ' + n, chips: st.startChips, bot: true });
 });
 },
@@ -3913,7 +3914,7 @@ if (id === S.hostId) return;
 if (!isBot(id)) { const c = code, bad = await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，还没请 ' + pname(id) + ' 出去，再按一次'); rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
 save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); });
 },
-cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
+cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isNear).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
 cupNext() { const i = S && S.cup ? S.cup.i : -1; save(st => { const c = st.cup; if (!c || c.done || c.i !== i ) return false; c.i += 1; return cupBegin(st); }); },
 cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
 match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
@@ -3927,11 +3928,15 @@ save(st => { if (st.phase !== 'lobby') return false; st.rdy = { at: Date.now(), 
 },
 rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
 rdyCancel() { save(st => { st.rdy = null; }); },
-pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
+async pickTeam(t) {
+const ok = await save(st => { if (st.phase !== 'lobby') return false; const at = st.pickAt || {}; st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...at, [me.id]: Math.max(0, ...Object.values(at).map(Number).filter(Number.isFinite)) + 1 }; });
+if (!ok && S && S.phase === 'play') fx.toast('已经开始了，这局来不及换队');
+},
 opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
 optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
 spin() {
-const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
+const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max && (!OFF || offOK(k)));
+if (!keys.length) { sfx.err(); return fx.toast(`现在 ${on2} 个人，精选里没有游戏可以抽，自己选一个`); }
 const g = keys[Math.floor(Math.random() * keys.length)];
 save(st => { st.game = g; st.pick = { game: g, n: (st.pick ? st.pick.n : 0) + 1 }; });
 },
@@ -4284,7 +4289,7 @@ const big = (text, cls = '') => {
 const d = document.createElement('div'); d.className = 'bigword ' + cls; d.textContent = text; layer.appendChild(d);
 d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1500, fill: 'both' }).onfinish = () => d.remove();
 };
-return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
+return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, del: key => seen.delete(key), reset: () => seen.clear() };
 })();
 const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
 const RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
@@ -18072,7 +18077,10 @@ const loop = () => { if (!gou || gou.key !== key) return; const n = performance.
 cmLoad3().then(ok => { if (gou && gou.key === key) { if (ok) gou3Init(); else gou.no3d = 1; } });
 return gou;
 }
+const gouNoCk = r => { fx.del('gouq:' + gou.seed + ':' + r); if (gouAdj.s === gou.seed && gouAdj.r === r) gouAdj = { s: 0, r: 0, v: 0 }; };
+function gouUndo(G) { const w = gou.was; if (!w || w.round !== (G.round || 1) || w.pk !== gouPk(G)) return false; gouNoCk(gou.round); gouAdj = w.adj; Object.assign(gou, w.o); gou.round = w.round; gou.pk = w.pk; gou.was = null; gou.rb = 0; gou.hooks = []; gou.aim = null; gou.hst = null; return true; }
 function gouNewRound(g) {
+if (gou.round && gou.round !== (g.round || 1)) { gou.was = { round: gou.round, pk: gou.pk, adj: gouAdj, o: { me: gou.me, pos: { ...gou.pos }, bots: { ...gou.bots }, bench: gou.bench, taken: gou.taken, itT: gou.itT, egT: gou.egT, ended: gou.ended } }; gou.rb = busy ? performance.now() : 0; }
 gou.round = g.round || 1; gou.pk = gouPk(g); gou.hooks = []; gou.taken = {}; gou.aim = null; gou.hitQ = gou.flashQ = 0; gou.ended = 0; gou.itT = GOU.IT_FIRST; gou.egT = GOU.EG_FIRST; gou.stop = 0; gou.sn = null; gsn.pre();
 const i0 = Math.max(0, g.ids.indexOf(me.id)), was = {}; if (g.duel && gou.round > 1) g.ids.forEach(id => { const p = gouOf(id), b = p && !p.out ? null : gou.bench && gou.bench[id]; if (p) was[id] = b ? [b.x, b.y] : [p.x, p.y]; }); gou.me = gouBody(gouSpawnOf(g, me.id, i0));
 g.ids.forEach((id, i) => {
@@ -18085,8 +18093,10 @@ if (g.duel) { gou.bench = {}; g.ids.forEach(id => { const b = gouOf(id); if (!b)
 }
 function gouSnap(G) { const b = {}; for (const id of G.ids) { const p = gouOf(id); if (p && !p.out && gouIn(G, id)) b[id] = [Math.round(p.x), Math.round(p.y), Math.round(p.hp != null ? p.hp : GOU.HP)]; } return { s: G.seed, r: G.round || 1, el: +gouEl(G).toFixed(2), b }; }
 const GOU_KEEP = ['pcd', 'fcd', 'hcd', 'ccd', 'clk', 'ult', 'sh', 'shT', 'spd'];
-function gouKeep() { const G = gouG(); if (!gou || !G || G.ph !== 'play' || gou.round !== (G.round || 1) || (gou.fresh && !gou.fresh.loc)) return; const m = {}; for (const k of GOU_KEEP) if (gou.me[k]) m[k] = +(+gou.me[k]).toFixed(2); store.set('pg.gouBk', { ...gouSnap(G), id: me.id, at: Date.now(), m }); }
-function gouBackMine(G) { const o = store.get('pg.gouBk'); if (!o || o.id !== me.id || o.s !== G.seed || o.r !== (G.round || 1) || !(Date.now() >= o.at)) return; gouBack(G, o, o.el + (Date.now() - o.at) / 1000); Object.assign(gou.me, o.m); gou.fresh.loc = 1; }
+function gouKeep() { const G = gouG();
+{ const w = gou && G && busy && gou.was, b = w && w.o.me.out ? w.o.me : gou && gou.me, rd = b && b === gou.me ? gou.round : w && w.round; if (b && b.out && b.lastDie && G && G.ph !== 'pick') return store.set('pg.gouBk', { s: G.seed, r: rd, id: me.id, at: Date.now(), dd: [b.lastBy || null, b.lastK || null] }); }
+if (!gou || !G || G.ph !== 'play' || gou.round !== (G.round || 1) || (gou.fresh && !gou.fresh.loc)) return; const m = {}; for (const k of GOU_KEEP) if (gou.me[k]) m[k] = +(+gou.me[k]).toFixed(2); store.set('pg.gouBk', { ...gouSnap(G), id: me.id, at: Date.now(), m }); }
+function gouBackMine(G) { const o = store.get('pg.gouBk'); if (!o || o.id !== me.id || o.s !== G.seed || o.r !== (G.round || 1) || !(Date.now() >= o.at)) return; if (o.dd) { if (gouIn(G, me.id)) { gou.me.hp = 0; gou.me.inv = 0; [gou.me.lastBy, gou.me.lastK] = o.dd; } return; } gouBack(G, o, o.el + (Date.now() - o.at) / 1000); Object.assign(gou.me, o.m); gou.fresh.loc = 1; }
 function gouBack(G, o, el) {
 gouAdj = { s: 0, r: 0, v: 0 }; gouAdj = { s: G.seed, r: G.round || 1, v: el - gouEl(G) }; const loc = gou.fresh && gou.fresh.loc;
 for (const id in o.b) { const p = gouOf(id), q = o.b[id]; if (!p || p.out || !gouIn(G, id)) continue; const mine = id === me.id || !!gou.bots[id]; if (el > 0) { p.w = null; p.inv = 0; } if (!mine) { if (p.nt) continue; } else if (loc) { p.hp = Math.min(p.hp, q[2]); continue; } if (p.w) continue; p.x = q[0]; p.y = q[1]; p.hp = q[2]; if (id === me.id) gou.cam = null; }
@@ -18250,7 +18260,7 @@ for (const id in p2p.conns) { const c = p2p.conns[id]; if (c && c.open && online
 }
 function gouClock(k) { const G = gouG(); if (!G || G.ph !== 'play' || gou.fresh || gou.round !== (G.round || 1) || !(k < GOU.R_TIME)) return; const r = G.round || 1, d = k - gouEl(G); if (d > 0.25) gouAdj = { s: G.seed, r, v: (gouAdj.s === G.seed && gouAdj.r === r ? gouAdj.v : 0) + d }; }
 function gouSend(id, b, aim, now) {
-b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
+b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && !busy && !Sreal && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
 b.sb = now; bcast(m); if (!p2pAll()) gouDirect(m);
 }
 function gouNet(p, m) {
@@ -18286,7 +18296,7 @@ const by = b.lastBy, ox = b.x, oy = b.y, rd = G.round, hk = b.lastK === 'h', kp 
 gou.fx.push({ k: 'ko', x: ox, y: oy, t: 0 }); gouPop(ox, oy - 50, '💥 KO', '#ff6b6b', 1);
 gou.fx.push({ k: 'spark', x: ox, y: oy, big: 1, t: 0 });
 gsn.stop(b.sv); if (id === me.id) { gsn.play('dead'); gouBuzz(300); gou.aim = null; gou.shk = 0.4; } else if (by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, ox, oy);
-b.out = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
+b.out = b.lastDie = 1; b.hp = 0; b.pull = null; b.eat = null; b.wind = null;
 gouNow({ t: 'gob', id, x: Math.round(ox), y: Math.round(oy), fx: Math.round(ox), fy: Math.round(oy), ko: 1, out: 1, ...(by ? { by } : null) });
 saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.round !== rd || !gouIn(g, id)) return false; g.dead = { ...(g.dead || {}), [id]: 1 }; if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1; gouRoundEnd(st); gouFinal(g, id, by, hk, ox, oy, kp); });
 }
@@ -18306,7 +18316,8 @@ g.wins = g.wins || {}; if (wk != null) g.wins[wk] = (g.wins[wk] || 0) + 1; g.rw 
 if ((wk != null && g.wins[wk] >= gouWinN(g)) || g.round >= (g.duel ? 14 : 9)) return gouOver(st);
 g.round++; g.dead = {}; g.items = []; g.stR = 0; if (g.duel) g.ids.forEach(id => { if (!g.pairs[0].includes(id)) g.dead[id] = 1; });
 }
-function gouOver(st) {
+function gouOver(st) { gouEnd(st); const g = st.g; if (st.res) st.res.hk = { s: g.seed, by: gouRatePack(g) }; }
+function gouEnd(st) {
 const g = st.g; gouRatePut(g); g.ph = 'over'; const W = k => (g.wins || {})[k] || 0, FF = id => (g.duel && (g.ff || {})[id] ? 1 : 0);
 const byKo = a => a.slice().sort((x, y) => FF(x) - FF(y) || W(gouKey(g, y)) - W(gouKey(g, x)) || (g.ko[y] || 0) - (g.ko[x] || 0));
 if (g.team) {
@@ -18315,7 +18326,7 @@ g.winT = wt; g.rank = wt < 0 ? byKo(g.ids) : [...byKo(side[wt]), ...byKo(side[1 
 if (wt >= 0) awardTeam(st, side[wt]); else stampRes(st, {});
 return;
 }
-const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; award(st, rk);
+const rk = g.duel ? [...byKo(g.pairs[0]), ...(g.lost || []).slice().reverse()] : byKo(g.ids); g.rank = rk; g.win = g.duel && g.pairs[0].every(FF) ? null : rk[0] || null; if (g.win || !g.duel) award(st, rk); else stampRes(st, {});
 }
 const gouGone = id => ((gou && gou.q) || {})[id] || 0;
 function gouForfeit(st, ids) {
@@ -18400,10 +18411,12 @@ if ((all && now - gou.allAt > 500) || el >= gouPT(G)) { gou.pickSent = now; gouG
 function gouFrame() {
 const G = gouG(); if (!G || !gou) return; if (gou.mk3) gou3Step();
 const now = performance.now(), raw = (now - gou.last) / 1000, dt = Math.min(0.05, raw); gou.last = now; gou.raw = raw;
-if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
-if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; } if (gou.fresh && G.ph === 'play') gouAsk(G, now);
+if (G.ph === 'pick') { if (gou.pl === 2) { gou.rb = 0; gouNoCk(G.round || 1); } gou.pl = 1; gouPickTick(G, now); gouDraw(G, -9, dt); return; }
+if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { if (!gouUndo(G)) gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; } if (gou.fresh && G.ph === 'play') gouAsk(G, now);
+if (gou.pl === 1) { gou.pl = 2; if (busy) gou.rb = now; }
+if (gou.rb && !busy) { const o = gou.rb, L = G.ids.filter(id => id !== me.id && !isBot(id)); gou.rb = 0; if (now - o > 1000 && G.ph === 'play' && L.length) { gouNoCk(gou.round); if (!L.some(id => (gouOf(id) || {}).nt)) gouNewRound(G); } }
 gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
-if (G.ph === 'play') { if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
+if (G.ph === 'play') { if (gou.koD) gouKoStart(G); if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
 if (gou.stop > 0) {
 gou.stop -= dt; const el0 = gouEl(G), m0 = gou.me;
 if (G.ph === 'play' && el0 >= 0 && el0 < GOU.R_TIME) { if (gouIn(G, me.id) && !m0.out && !m0.w && now - (m0.sent || 0) > GOU.SEND) gouSend(me.id, m0, gou.aim, now); if (role === 'host') gouBots(G, dt, now, gou.stopB); }
@@ -18936,7 +18949,7 @@ defaults: { mode: 'ffa', map: 'rand', pure: false, fill: false }, teamOn: st => 
 settings(V) { const o = gopt(V, 'hook'), tm = o.mode === 'team', du = o.mode === 'duel', fi = o.fill === true, mp = o.map || 'rand', pu = o.pure === true || o.pure === 'true', mode = `<label>玩法</label><div class="seg"><button class="${!tm && !du ? 'on' : ''}" data-opt="hook:mode:ffa">👤 大乱斗</button><button class="${tm ? 'on' : ''}" data-opt="hook:mode:team">👥 红蓝组队</button><button class="${du ? 'on' : ''}" data-opt="hook:mode:duel">⚔️ 单挑赛</button></div>`; if (du) return mode + `<p class="hint">一个大场地用墙隔开，每一格一对一同时打，看得到隔壁。打完墙沉下去，赢的人走出来，最后两个在中间打决赛：满血、三战两胜。没有道具、没有障碍。对手随机抽，选钩子的时候房主可以换。</p><label>场地的样子</label><div class="seg"><button class="${mp === 'rand' ? 'on' : ''}" data-opt="hook:map:rand">🎲 随机</button>${GOU_MK.map(k => `<button class="${mp === k ? 'on' : ''}" data-opt="hook:map:${k}">${GOU_MAPS[k].e} ${GOU_MAPS[k].n}</button>`).join('')}</div><label>人数不够</label><div class="seg"><button class="${!fi ? 'on' : ''}" data-opt="hook:fill:false">⏳ 有人轮空</button><button class="${fi ? 'on' : ''}" data-opt="hook:fill:true">🤖 电脑补满</button></div>`; return `${mode}${tm ? '<p class="hint">按「开始」后在准备画面点红队 / 蓝队选自己那边；人不够或两边不一样多，电脑会补到一样多（至少 2 打 2）。同队打不到、勾不到。</p>' : ''}<label>打法</label><div class="seg"><button class="${!pu ? 'on' : ''}" data-opt="hook:pure:false">🎁 道具 + 地图</button><button class="${pu ? 'on' : ''}" data-opt="hook:pure:true">⚔️ 纯对决</button></div>${pu ? '<p class="hint">平地、没有石头 / 草丛、没有任何道具，只靠走位、钩子、闪现、打。五局三胜照旧。</p>' : `<label>地图</label><div class="seg"><button class="${mp === 'rand' ? 'on' : ''}" data-opt="hook:map:rand">🎲 随机</button>${GOU_MK.map(k => `<button class="${mp === k ? 'on' : ''}" data-opt="hook:map:${k}">${GOU_MAPS[k].e} ${GOU_MAPS[k].n}</button>`).join('')}</div>`}`; },
 start(st, ids) {
 ids = ids.slice(); const o = gopt(st, 'hook'); let k = 0;
-const bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); st.players.push({ id, name: '电脑 ' + ++k, chips: st.startChips || 100, bot: true }); return id; };
+const bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (st.players.some(p => p.name === '电脑 ' + k)); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; };
 let team = null;
 if (o.mode === 'team') {
 let sides = null;
@@ -18957,7 +18970,7 @@ onMsg(m) {
 if (!gou) return; gouRateMsg(m); const now = performance.now(); if (m.t === 'gom' && gou.q && gou.q[m.id]) gou.q[m.id] = 0;
 if (m.t === 'gom' && m.r && m.r !== gou.round) return;
 if (m.t === 'gom' && m.k != null && m.id !== me.id) gouClock(m.k);
-if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
+if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; if (m.h > 0) p.out = 0; if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
 if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
 if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
 if (m.t === 'gox') gouOnHit(m);
@@ -19137,8 +19150,10 @@ b.visible = kb > 0.01; b.position.set(S.k.x * U, (S.k.y + 0.3) * U, 0.09 * U); b
 F.dust.visible = d > 0 && d < 1.1; if (F.dust.visible) { F.rd.forEach((r, i) => { const A = i / 18 * 6.283 + r[0] * 0.3, k = 1 - Math.pow(1 - clamp(d / (0.7 + r[1] * 0.4), 0, 1), 2.4), R = U * (0.35 + (1.1 + r[2] * 0.9) * k * pw), z = pw * U * (0.05 + 0.13 * r[3]) * Math.sin(Math.PI * Math.min(1, 0.18 + k * 0.82)); q.position.set(Math.cos(A) * R, U * 0.05 + U * 0.3 * k * r[3], Math.sin(A) * R); q.rotation.set(r[0] * 6, r[1] * 6 + d, 0); q.scale.setScalar(Math.max(0.01, z)); q.updateMatrix(); F.dust.setMatrixAt(i, q.matrix); }); F.dust.instanceMatrix.needsUpdate = true; }
 F.rock.visible = d > 0; if (F.rock.visible) { for (let i = 0; i < 14; i++) { const r = F.rd[i], A = i / 14 * 6.283 + r[2], T1 = 0.35 + r[0] * 0.45, e = Math.min(d, T1), h = pw * 4 * (0.35 + r[0] * 0.75) * (e / T1) * (1 - e / T1); q.position.set(Math.cos(A) * U * (0.4 + (0.7 + r[1]) * e / T1), U * h + 5, Math.sin(A) * U * (0.4 + (0.7 + r[1]) * e / T1)); q.rotation.set(e * 9 * r[1], e * 7, r[3] * 6); q.scale.setScalar(U * (0.045 + r[3] * 0.06)); q.updateMatrix(); F.rock.setMatrixAt(i, q.matrix); } F.rock.instanceMatrix.needsUpdate = true; }
 }
+const gouKoV = g => (g && g.ph === 'over' ? (g.fk ? g.fk.v : '-') : '');
 function gouKoStart(g) {
-if (!gou || gou.kof || gou.koD || !g || g.ph !== 'over') return gou && gou.kof; gou.koD = 1; const fk = g.fk; if (!fk || !gou.saw || document.hidden) return null;
+if (gou && gou.koD && g && gou.koV !== gouKoV(g)) { gouKoEnd(); gou.koD = 0; gou.endT = 0; }
+if (!gou || gou.kof || gou.koD || !g || g.ph !== 'over') return gou && gou.kof; gou.koD = 1; gou.koV = gouKoV(g); const fk = g.fk; if (!fk || !gou.saw || document.hidden) return null;
 gou.stop = 0; gou.aim = null; gou.kof = { t0: performance.now(), t: 0, w: 0, hk: !!fk.h, fk, sp: fk.h ? gouKoSpot(fk) : gouKoSpotP(fk), snd: 0, S: null, D: 0, HT: GKO.HT, LT: GKO.LT, END: GKO.END };
 if (!fk.h) { const o = gou.kof, d = Math.hypot(fk.x - fk.kx, fk.y - fk.ky) / GOU_CH; o.D = d > 2.2 ? clamp((d - 0.6) / 9, 0.18, 0.5) : 0; o.HT = GKP.HT + o.D; o.LT = GKP.LT + o.D; o.END = GKP.END + o.D; }
 if (!CHX_AN.gkoK) { CHX_AN.gkoK = { d: 99, m: 'angry', f: p => gouKoPose(p, 'k') }; CHX_AN.gkoV = { d: 99, m: 'hurt', f: p => gouKoPose(p, 'v') }; } return gou.kof;
@@ -21495,7 +21510,7 @@ const tqcView = () => (tqc && tqc.view) || '';
 const tqcName = id => { const p = P().find(x => x.id === id); if (p) return p.name; const g = tqGame(); return (g && g.nm && g.nm[id]) || '?'; };
 const tqcHum = id => !!id && !isBot(id);
 const tqcBoss = () => { if (!S) return ''; if (S.hostId === me.id || online.has(S.hostId)) return S.hostId; const p = S.players.find(x => tqcHum(x.id) && !x.bot && isOn(x.id)); return p ? p.id : ''; };
-const tqcIn = (st, o) => { const on = st.players.map(p => p.id).filter(isOn), hum = on.filter(tqcHum); return (+o.fill ? [...hum, ...on.filter(isBot).slice(0, Math.max(0, +o.fill - hum.length))] : [...hum, ...on.filter(isBot)]).slice(0, 8); };
+const tqcIn = (st, o) => { const on = st.players.map(p => p.id).filter(isNear ), hum = on.filter(tqcHum); return (+o.fill ? [...hum, ...on.filter(isBot).slice(0, Math.max(0, +o.fill - hum.length))] : [...hum, ...on.filter(isBot)]).slice(0, 8); };
 const tqcCount = (st, o) => clamp(Math.max(tqcIn(st, o).length, +o.fill || 0), 3, 8);
 const tqcFmt = (o, n) => (o.fmt === 'group' || o.fmt === 'ko' ? o.fmt : n <= 4 ? 'ko' : 'group');
 const tqcFmtName = (n, f) => (n <= 4 ? (f === 'group' ? '小联赛 + 决赛' : '四强 + 决赛') : f === 'group' ? '小组赛 + 四强' : '直接淘汰');
@@ -21532,16 +21547,17 @@ function tqcSit(i) {
 const st0 = S, key = st0.game, o = gopt(st0, key), n = tqcCount(st0, o), seat = tqcSeatMap(st0, n), host = role === 'host', who = Object.keys(seat).find(id => seat[id] === i), mv = host && tqcSel ? tqcSel : '';
 if (who && !mv) { if (who === me.id) { sfx.tap(); return save(st => { const s = { ...(st.tqSeat || {}) }; delete s[me.id]; st.tqSeat = s; }); } if (host) { tqcSel = who; sfx.tap(); return render(true); } fx.toast('这个位置有人了'); sfx.err(); return; }
 const id = mv || me.id; if (mv && who === mv) { tqcSel = ''; return render(true); }
-tqcSel = ''; sfx.ok(); save(st => { const s = tqcSeatMap(st, n), h = Object.keys(s).find(x => s[x] === i), from = s[id]; if (h && h !== id) { if (role !== 'host') return false; if (from != null) s[h] = from; else delete s[h]; } s[id] = i; st.tqSeat = s; });
+tqcSel = ''; sfx.ok(); let full = 0; save(st => { full = 0; if (st.phase !== 'lobby') return false; const s = tqcSeatMap(st, n), h = Object.keys(s).find(x => s[x] === i), from = s[id]; if (h && h !== id) { if (role !== 'host') { full = 1; return false; } if (from != null) s[h] = from; else delete s[h]; } s[id] = i; st.tqSeat = s; }).then(ok => { if (!ok && S && (full || S.phase === 'play')) { sfx.err(); fx.toast(full ? '慢了一点，这个位置有人了' : '已经开始了，来不及换位置'); } });
 }
 function tqcNew(st, ids, key, o) {
 const sn = key === 'snooker', n = tqcCount(st, o), used = new Set(st.players.map(p => p.name)); ids = tqcIn(st, o);
 let k = 1; while (ids.length < n) { while (used.has('电脑 ' + k)) k++; used.add('电脑 ' + k); const id = 'bot' + Math.random().toString(36).slice(2, 9); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); ids.push(id); }
 const pick = (v, list, d) => (list.includes(+v) ? +v : d), seats = o.pair === 'self' ? tqcSeatMap(st, n) : null; st.tqSeat = null;
 const T = trnNew(ids, { fmt: tqcFmt(o, n), seats, bo: [pick(o.bo, [1, 3], 1), pick(o.fin, [1, 3, 5], 3)], wo: sn ? [30, 0] : [7, 0] }, Math.random);
-return { cup: 1, kind: key, ids, nm: Object.fromEntries(ids.map(id => [id, (st.players.find(p => p.id === id) || {}).name || '?'])), seed: Math.floor(Math.random() * 1e9), T, tb: {}, ph: 'draw', q: 0,
+return { cup: 1, kind: key, ids, nm: (nm => Object.fromEntries(ids.map(id => [id, nm[st.players.findIndex(p => p.id === id)] || '?'])))(nmUniq(st.players)), seed: Math.floor(Math.random() * 1e9), T, tb: {}, ph: 'draw', q: 0,
 o: { lv: pick(o.lv, [0, 1, 2], 1), guide: pick(o.guide, [0, 1, 2], 2), timer: pick(o.ctm, [20, 30, 45], 30), call: sn ? 0 : +o.call ? 1 : 0, reds: pick(o.cred, [6, 10, 15], 6), lim: pick(o.lim, [0, 6, 10], 10) } };
 }
+const tqcEl0 = new Map(), tqcEl = g => { let t = tqcEl0.get(g.seed); if (t == null) { const n = Date.now(); if (tqcEl0.size > 60) tqcEl0.clear(); t = g.n ? Math.min(n, g.t0) : n; tqcEl0.set(g.seed, t); } return Date.now() - t; };
 function tqcTb(C, m) {
 const k = m.fr[0] + m.fr[1], prev = C.tb[m.id], first = k && prev && prev.o1 != null ? 1 - prev.o1 : null, g = tqNewGame(C.kind, [[m.p[0]], [m.p[1]]], { ...C.o }, Math.random, first); g.o1 = g.turn; g.t0 = Date.now(); return g;
 }
@@ -21579,7 +21595,7 @@ function tqcTick() {
 const C = tqcG(), X = tqc; if (!C || !X || C.seed !== X.seed) return; const now = performance.now(), T = C.T;
 if (C.ph === 'draw') tqcDrawTick(C, now);
 for (const m of T.ms) {
-const g = C.tb[m.id]; if (!g || m.ph !== 'play') continue; const k = g.seed + ':' + g.n, r = X.rt[m.id];
+const g = C.tb[m.id]; if (!g || m.ph !== 'play') continue; tqcEl(g); const k = g.seed + ':' + g.n, r = X.rt[m.id];
 if (!r || r.k !== k) X.rt[m.id] = { k, at: now, go: now + (X.fast || window.__tqFast ? 0 : (r && g.shot && g.shot.n === g.n - 1 ? g.shot.ms : 0) + 250), bot: null, asked: 0 };
 }
 for (const id of T.seats) tqcGone(id, now);
@@ -21607,7 +21623,7 @@ if (now - r.go < (X.skip[mid] ? 0 : tqcT('FRAME'))) continue; const ng = tqcTb(C
 }
 if (X.skip[mid] && tqcBots(m)) { tqcSkipRun(C, m, g); if (X.busy) return; continue; }
 if (now < r.go) continue;
-const lead = O.lim && m.st !== 'f' && Date.now() - g.t0 > O.lim * 60000 ? tqcLead(g) : -1;
+const lead = O.lim && m.st !== 'f' && tqcEl(g) > O.lim * 60000 ? tqcLead(g) : -1;
 if (lead >= 0) return tqcAct(st => { const G = same(st); if (!G || G.ph !== 'play') return false; G.ph = 'over'; G.win = lead; G.n++; G.shot = null; G.fl = ''; G.msg = `时间到！@${lead} 领先，赢了`; tqcOver(st, mid); });
 const id = tqShooter(g), bb = tqcBots(m);
 if (isBot(id)) {
@@ -21668,7 +21684,7 @@ $$('#tqcStrip [data-tqcs]').forEach(e => { const m = trnM(T, e.dataset.tqcs), g 
 $$('.tqc-live [data-tqcs2]').forEach(e => { const [mid, i] = e.dataset.tqcs2.split(':'), m = trnM(T, mid); tqcSet(e, String(tqcScore(C, m, +i))); });
 $$('.tqc-live [data-tqct]').forEach(e => { const g = C.tb[e.dataset.tqct]; if (g) tqcSet(e, g.ph === 'play' ? `轮到 ${esc(tqcName(tqShooter(g)))}` : '这一局打完了'); });
 const cd = $('#tqcCd'); if (cd) { const mid = cd.dataset.m, at = X.rdy[mid], s = at ? Math.max(0, Math.ceil((tqcT('GAP') - (now - at)) / 1000)) : -1; tqcSet(cd, s < 0 ? '' : s ? `${s} 秒后开始` : '马上开始…'); }
-const clk = $('#tqcClk'); { const g = C.tb[X.view], m = trnM(T, X.view); if (clk) { let h = ''; if (g && m && m.ph === 'play' && g.ph === 'play' && C.o.lim && m.st !== 'f') { const s = Math.max(0, Math.round(C.o.lim * 60 - (Date.now() - g.t0) / 1000)); h = s ? `剩 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '时间到'; } else if (m && trnBo(T, m) > 1) h = `第 ${m.fr[0] + m.fr[1] + (g && g.ph === 'over' ? 0 : 1)} 局 · ${m.fr[0]} : ${m.fr[1]}`; tqcSet(clk, h); } }
+const clk = $('#tqcClk'); { const g = C.tb[X.view], m = trnM(T, X.view); if (clk) { let h = ''; if (g && m && m.ph === 'play' && g.ph === 'play' && C.o.lim && m.st !== 'f') { const s = Math.max(0, Math.round(C.o.lim * 60 - tqcEl(g) / 1000)); h = s ? `剩 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '时间到'; } else if (m && trnBo(T, m) > 1) h = `第 ${m.fr[0] + m.fr[1] + (g && g.ph === 'over' ? 0 : 1)} 局 · ${m.fr[0]} : ${m.fr[1]}`; tqcSet(clk, h); } }
 const off = $('#tqcOff'); { const m = trnM(T, X.view); let h = ''; for (const x of live) for (const id of x.p) { const t = tqcGone(id, now); if (x === m && t > 1200 && t < 1e8) h = `📵 ${esc(tqcName(id))} 断线了，再等 ${Math.max(0, Math.ceil((tqcT('AWAY') - t) / 1000))} 秒`; } if (off) { tqcSet(off, h); off.classList.toggle('on', !!h); } }
 const mm = tqcMy(C); if (mm) { const g = C.tb[mm.id], k = g.seed + ':' + g.n; if (g.ph === 'play' && tqShooter(g) === me.id && X.turn !== k) { X.turn = k; if (X.tab !== 'table' || X.view !== mm.id) { fx.toast('🎱 轮到你了'); sfx.ok(); fx.vib(40); tqcGo('table', mm.id); } } }
 const vs = $('#tqcVs'); if (vs) { const g = C.tb[X.view], m = trnM(T, X.view); if (g && m && g.n === 0 && g.ph === 'play' && X.vs !== g.seed) { X.vs = g.seed; vs.innerHTML = `<small>${trnName(T, m)}${trnBo(T, m) > 1 ? ` · 第 ${m.fr[0] + m.fr[1] + 1} 局` : ''}</small><div>${[0, 1].map(i => `<span>${avatar(m.p[i], 'lg')}<b>${esc(tqcName(m.p[i]))}</b></span>`).join('<i>VS</i>')}</div>`; vs.classList.remove('go'); void vs.offsetWidth; vs.classList.add('go'); if (m.p.includes(me.id)) sfx.go(); } }
@@ -28734,9 +28750,16 @@ function gouRateSave(V) {
 const g0 = gouRl = V.g, seed = g0.seed, room = V.code, k = `${room}:hook:${seed}:${me.id}`; if (!sb || OFF || !g0.ids.includes(me.id) || recorded.has(k)) return; recorded.add(k);
 setTimeout(() => {
 const now = gouG(), g = now && now.seed === seed ? now : gouRl.seed === seed ? gouRl : g0; if (g.ph !== 'over') { recorded.delete(k); return; }
-const q = gouStat(g), x = q.by[me.id]; if (!x) return; const { score, grade, ...n } = x, win = g.team ? g.winT >= 0 && g.team[me.id] === g.winT : g.win === me.id;
-try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: score, p_d: { ...n, rounds: g.round || 1, win: win ? 1 : 0, mvp: q.mvp === me.id ? 1 : 0 }, p_key: k }, dpHookOld); } catch {}
+const a = gouRatePack(g)[me.id]; if (a) gouRateSend(k, a);
 }, 2000);
+}
+const GOU_RK = ['shot', 'hit', 'rate', 'ko', 'hooked', 'down', 'far', 'streak', 'save', 'won', 'rounds', 'win', 'mvp'];
+function gouRatePack(g) {
+const q = gouStat(g), o = {}; for (const id of g.ids) { const x = q.by[id]; if (isBot(id) || !x) continue; const n = { ...x, rounds: g.round || 1, win: (g.team ? g.winT >= 0 && g.team[id] === g.winT : g.win === id) ? 1 : 0, mvp: q.mvp === id ? 1 : 0 }; o[id] = [x.score, ...GOU_RK.map(f => n[f])]; } return o;
+}
+const gouRateSend = (k, a) => { try { boxSend(k, 'party_match_add', { p_pid: me.id, p_name: me.name || '', p_game: 'hook', p_score: a[0], p_d: Object.fromEntries(GOU_RK.map((f, i) => [f, a[i + 1]])), p_key: k }, dpHookOld); } catch {} };
+function gouRateLate(V, r) {
+const a = r.hk && r.hk.by[me.id], s = a && r.hk.s, k = `${V.code}:hook:${s}:${me.id}`; if (!a || !sb || OFF || recorded.has(k) || (V.phase === 'play' && V.g && V.g.seed === s)) return; recorded.add(k); gouRateSend(k, a);
 }
 async function gouRatePage() {
 pgIn('stats'); app.className = ''; invalidate(); ov.innerHTML = ''; window.scrollTo(0, 0);
@@ -29699,6 +29722,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.101.0', d: '2026-12-27', t: ['勾勾乐：倒下的人不会在别人手机上又站起来；刚倒下就重开网页也不会满血复活', '勾勾乐：断网、很多人同时按准备，都看得到 3 2 1；打完时锁屏，回来评分会自己补', '同名的两个人分得出了：第二个会显示「阿明 2」', '转盘转到一半离开或开始了不会卡住；换队、抢位置慢了一步会讲「来不及」', '按「下一场」或开杯赛那一秒刚好断线的人照样有得玩；台球杯「剩几分钟」每台一样'] },
 { v: '0.100.0', d: '2026-12-27', t: ['躲猫猫、搬家总动员：旧手机按开始和再来一局，停顿少了约六成；勾勾乐第一次开始也快一点', '排行没有网会讲，可以按再试，不会写「还没有人上榜」', '在看排行时朋友叫你，按「进去」会马上进房间', '换人物没有网也不会不见，有网会自己存；换账号不会看到上一个人的成绩', '几百笔运动记录打开和换曲线，不会停一下'] },
 { v: '0.99.0', d: '2026-12-27', t: ['有人掉线时，准备单会写还差几个人，他回来就自己开始，不会一直停在「马上开始」', '网络慢连按两下「开始」或「再来一局」，只会开一局', '在房间里看排行的人，大家开始了会带他回去', '房主回首页，会有「回到刚才的房间」', '请人出去、关房间、换房主没有成功，会讲出来'] },
 { v: '0.98.0', d: '2026-12-27', t: ['挑战按「不参加了」没有成功，会马上讲，不会以为退了其实还在里面', '你正在看条件，发起人改了钱或次数，会跳出来叫你看清楚再同意', '登入过期，会讲要重新登入，不再说网络不通；做的还在手机', '开挑战那页开着过半夜，「今天」「明天」会自己换新；自己填 1,000 就是 1000', '做俯卧撑时手机放歪，会写「手机歪了，把它转正」'] },
@@ -29766,7 +29790,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.100.0';
+const APP_V = '0.101.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -31192,14 +31216,15 @@ if ((ui.cat || DEF_CAT()) !== '⭐ 精选' || ui.q || !ui.pkOn) { ui.cat = '⭐ 
 const tiles = $$('#allTiles .gt:not(.hide)');
 const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
 if (end < 0) return;
-spinning = true;
+spinning = true; const c0 = code, gone = () => !S || code !== c0, off = () => gone() || S.phase !== 'lobby';
 const N = 16, L = keys.length, at = j => (((end - N + j) % L) + L) % L;
 let j = 0;
 const step = () => {
+if (off()) { spinning = false; if (!gone()) { ui.pkOn = false; render(true); } return; }
 tiles.forEach(c => c.classList.remove('pk'));
 const t = tiles[at(j)]; t.classList.add('pk'); sfx.tick();
 if (j === 0 && t.scrollIntoView) tiles[end].scrollIntoView({ block: 'center', behavior: 'smooth' });
-if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.pkOn = false; ui.gs = target; render(true); }, 600); return; }
+if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { if (gone()) return; ui.pkOn = false; if (!off()) ui.gs = target; render(true); }, 600); return; }
 j++;
 setTimeout(step, 60 + j * 10);
 };
@@ -31252,7 +31277,7 @@ for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.ga
 let body = '', bind = null, full = false, spinTo = null;
 if (!inGame) {
 const pn = V.pick ? V.pick.n : 0;
-if (ui.pickN == null) ui.pickN = pn; else if (pn !== ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; }
+if (ui.pickN == null) ui.pickN = pn; else if (pn > ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; } else if (pn < ui.pickN) { ui.pickN = pn; ui.gs = null; }
 } else {
 try {
 if (V.broken) throw new Error('broken');
@@ -31276,7 +31301,7 @@ if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
 try { statRec(V); } catch (e) { console.error(e); }
 if (!inGame && V.rdy && isHost && rdyAll(V) && !rdyLess(V) && rdyFired !== V.rdy.at) {
 const at = (rdyFired = V.rdy.at), still = () => S && S.rdy && S.rdy.at === at && S.phase === 'lobby'; setTimeout(async () => { if (still() && !(await lobby.start())) setTimeout(() => { if (still()) { rdyFired = 0; render(); } }, 2000); }, 450); }
-const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
+const doMain = force === 'ov' && !spinTo ? false : !!force || !!spinTo || html !== lastHTML, doOv = !!force || sheets !== lastOv;
 if (!doMain && !doOv) return;
 if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) {
 rmF = force === true || rmF === true ? true : rmF === 0 ? force || 'any' : rmF === force ? force : 'any';
