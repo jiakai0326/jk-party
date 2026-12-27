@@ -1,0 +1,10 @@
+3D on true 2249 ms
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'renderer')
+    at eval (eval at evaluate (:377:30), <anonymous>:2:444)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at x (/home/runner/work/jk-party/jk-party/test/shot_wall.js:5:138)
+    at /home/runner/work/jk-party/jk-party/test/shot_wall.js:21:21 {
+  log: []
+}
