@@ -468,7 +468,7 @@
   }
 
   // ── 开一局 / 收掉 ──
-  function katStop() { if (!kat) return; kat3Drop(); katTiltOff(); cancelAnimationFrame(kat.raf); window.removeEventListener('keydown', kat.kd); window.removeEventListener('keyup', kat.ku); window.removeEventListener('pointerup', kat.pu); window.removeEventListener('pointercancel', kat.pu); if (kat.r3) { try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} } kat = null; }
+  function katStop() { if (!kat) return; gfxMkOff(kat); katTiltOff(); cancelAnimationFrame(kat.raf); window.removeEventListener('keydown', kat.kd); window.removeEventListener('keyup', kat.ku); window.removeEventListener('pointerup', kat.pu); window.removeEventListener('pointercancel', kat.pu); if (kat.r3) { try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} } kat = null; }
   function katSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (kat && kat.key === key) return kat; katStop();
     const T = katTrack(g.trk || 0);
@@ -608,7 +608,7 @@
     if (kat.r3 && el > 1 && dt > 0) { kat.ema = kat.ema * 0.97 + dt * 0.03; if (kat.ema > KAT.SLOW) kat3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     const foc = kat.me || katOf(kat.rk[0]) || { x: kat.T.px[0], z: kat.T.pz[0], va: 0, h: 0, y: 0, v: 0, bo: 0 };
     if (kat.camH == null) kat.camH = foc.va; kat.camH += katAd(foc.va, kat.camH) * Math.min(1, dt * (foc.dr ? 3.2 : 5.5));
-    if (kat.mk3) kat3Step(); let P; if (kat.r3) { P = kat3Draw(G, el, dt, W, H, foc); if (gfxWait(kat.r3)) P = kat2Draw(ctx, G, el, W, H, foc); else ctx.clearRect(0, 0, W, H); } else P = kat2Draw(ctx, G, el, W, H, foc);
+    gfxMkGo(kat); let P; if (kat.r3) { P = kat3Draw(G, el, dt, W, H, foc); if (gfxWait(kat.r3)) P = kat2Draw(ctx, G, el, W, H, foc); else ctx.clearRect(0, 0, W, H); } else P = kat2Draw(ctx, G, el, W, H, foc);
     if (P) katOverlay(ctx, G, P, W, H, foc, el); if (P && kat.r3 && kat.r3.my) katMyPop(ctx, P, W, H);
   }
   function katOverlay(ctx, G, P, W, H, foc, el) { // 别人的名字、冲刺的速度线
@@ -681,8 +681,6 @@
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(nor, 3)); g.setAttribute('uv', new T3.BufferAttribute(uv, 2)); g.setIndex(idx); return g;
   }
   function kat3Init() { if (kat && !kat.r3 && !kat.mk3 && !kat.no3d && window.THREE) kat.mk3 = kat3InitG(); } // 场景一格做十几毫秒，做好才有 kat.r3；做的时候照旧画 2D
-  function kat3Step() { const k = kat; try { if (wkSlice(k.mk3)) k.mk3 = null; } catch (e) { console.error(e); kat3Drop(); k.no3d = 1; } }
-  function kat3Drop() { if (!kat || !kat.mk3) return; kat.mk3 = null; if (kat.mkR && !kat.r3) try { kat.mkR.dispose(); } catch {} kat.mkR = null; } // 做到一半就离开：放掉画布
   function* kat3InitG() {
     const T3 = THREE, T = kat.T, th = KAT_TH[T.th]; let renderer;
     try { renderer = new T3.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { kat.no3d = 1; return; } kat.mkR = renderer; yield;

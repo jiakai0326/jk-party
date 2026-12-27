@@ -386,7 +386,7 @@
   document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return; const b = t.closest('[data-zjtp]'); if (b) { zjSetSave({ tp: b.dataset.zjtp === '1' }); document.querySelectorAll('[data-zjtp]').forEach(x => x.classList.toggle('on', x.dataset.zjtp === (zjSet.tp ? '1' : '0'))); sfx.tap(); return; }
     if (t.id === 'zjPreGyro') { if (!t.checked) { zjSetSave({ gyro: false }); return; } zjGyroAsk().then(ok => { if (ok) zjSetSave({ gyro: true }); else { t.checked = false; zjSetSave({ gyro: false }); } }); } });
   const ZJ_HOW = '<ul class="howl"><li>🏝️ 吃鸡：大家掉在同一个岛上，人手一把狙；圈一直缩，雾里扣血，最后站着的赢</li><li>⚔️ 对狙：两边对打，五局三胜；可以 1 打 2</li><li>左边摇杆走，右边拖着瞄；🔭 开镜、🔥 开枪，爆头一枪倒</li><li>⤴️ 跳：翻过矮墙、跳上石头；房子可以进去，外面有楼梯上屋顶</li><li>地上捡 🩹 补血、🛡️ 护甲、🔭 高倍镜、💣 手雷、💨 烟雾弹（烟挡住视线）</li><li>组队：没血先倒地 🆘，20 秒内队友按住「救」4 秒就起来；全队倒地就输</li><li>看人：发亮的面罩是脸、背包在后面；有人开镜瞄你会提醒 👁️</li></ul>';
-  function zjStop() { if (!zj) return; zjGyroOff(); cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
+  function zjStop() { if (!zj) return; gfxMkOff(zj); zjGyroOff(); cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
   function zjSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (zj && zj.key === key) return zj; zjStop();
     zj = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: null, pos: {}, bots: {}, hp: {}, ar: {}, dead: {}, taken: {}, htaken: {}, items: [], tr: [], fx: [], feed: [], keys: {}, joy: null, nades: [], smokes: [], boom: [], kn: {}, knR: {}, bled: {}, nk: 'frag', last: performance.now(), sent: 0, hud: 0, zt: 0, ht: 0, ended: 0, tOff: 0, botsOff: 0, cam: null, map: null, mk: '', bh: {}, msgH: null };
@@ -794,7 +794,7 @@
     const cv = zj.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (zj.r3 && el > 1 && dt > 0) { zj.ema = (zj.ema || 0.016) * 0.97 + Math.min(0.2, zj.rdt || dt) * 0.03; /* 用真的帧时间（夹过 0.05 的永远到不了 0.055） */ if (zj.ema > ZJ.SLOW) zj3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
-    let P; if (zj.r3) { P = zj3Draw(G, el, dt); if (gfxWait(zj.r3)) P = zj2Draw(ctx, G, el, dt, W, H); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = zj2Draw(ctx, G, el, dt, W, H);
+    gfxMkGo(zj); let P; if (zj.r3) { P = zj3Draw(G, el, dt); if (gfxWait(zj.r3)) P = zj2Draw(ctx, G, el, dt, W, H); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = zj2Draw(ctx, G, el, dt, W, H);
     zjOverlay(ctx, G, P, dt, W, H);
   }
   function zjOverlay(ctx, G, P, dt, W, H) { // 名字（看得到的人才有）、伤害数字
@@ -865,48 +865,48 @@
     return c;
   }
   function zj3Off() { if (!zj || !zj.r3) return; try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} zj.r3 = null; zj.no3d = 1; zj.cam = null; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
-  function zj3Init() { // 起 3D：海、岛、石头、矮墙、小房子、树、高草、圈、手上的枪
-    if (!zj || zj.r3 || zj.no3d || !window.THREE) return;
+  function zj3Init() { if (zj && !zj.r3 && !zj.mk3 && !zj.no3d && window.THREE) zj.mk3 = zj3InitG(); } // 一格做一点（gfxMkGo）
+  function* zj3InitG() { // 起 3D：海、岛、石头、矮墙、小房子、树、高草、圈、手上的枪
     const T = THREE, M = zj.map; let renderer;
-    try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { zj.no3d = 1; return; }
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    const scene = new T.Scene(), sky = 0x1b2a33; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 80, 340);
-    const cam = new T.PerspectiveCamera(60, 1, 0.05, 900); cam.rotation.order = 'YXZ'; scene.add(cam);
-    scene.add(new T.HemisphereLight(0xd6e4ff, 0x3a3226, 0.95)); const sun = new T.DirectionalLight(0xffdcae, 1.15); sun.position.set(-60, 70, 40); scene.add(sun);
-    const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
-    const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
-    const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x123843)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
-    const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
-    const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0x8c7b57)); rim.position.y = -0.5; scene.add(rim);
-    let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
-    inst(new T.ConeGeometry(1, 1, 6), L(0x25363c), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 1, z); o.scale.set(w, h, w); });
-    inst(new T.DodecahedronGeometry(1, 0), L(0x7b7e7f), M.rocks, (o, r) => { o.position.set(r.x, r.r * 0.45, r.z); o.rotation.set(r.a, r.a * 2, 0); o.scale.set(r.r, r.r * 0.9, r.r); });
-    const bxF = (o, q) => { o.position.set(q.x, (q.y0 + q.h) / 2, q.z); o.scale.set(q.w, q.h - q.y0, q.d); }, K = k => M.box.filter(o => o.k === k), B1 = new T.BoxGeometry(1, 1, 1);
-    inst(B1, L(0xa49d8f), K('w'), bxF); inst(B1, L(0x8a7d6b), K('hw'), bxF); inst(B1, L(0x4d443a), K('rf'), bxF); inst(B1, L(0x9d9486), K('st'), bxF); // 矮墙、房子的墙、屋顶、楼梯
-    inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x5a4330), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.22, t.z); o.scale.set(1, t.h * 0.44, 1); });
-    inst(new T.ConeGeometry(1.7, 1, 7), L(0x2d4a32), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.62, t.z); o.scale.set(1, t.h * 0.8, 1); });
-    const blades = []; for (const g of M.grass) { const n = Math.round(g.r * g.r * 1.4); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * g.r; blades.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, 0.8 + rnd() * 0.5, rnd() * 6]); } }
-    inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x6e8a3e), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
-    const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
-    const nr = new T.Mesh(new T.RingGeometry(0.99, 1, 96), new T.MeshBasicMaterial({ color: 0xf6e2a8, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, fog: false })); nr.rotation.x = -Math.PI / 2; nr.position.y = 0.06; scene.add(nr);
+    try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { zj.no3d = 1; return; } zj.mkR = renderer;
+    yield; renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    yield; const scene = new T.Scene(), sky = 0x1b2a33; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 80, 340);
+    yield; const cam = new T.PerspectiveCamera(60, 1, 0.05, 900); cam.rotation.order = 'YXZ'; scene.add(cam);
+    yield; scene.add(new T.HemisphereLight(0xd6e4ff, 0x3a3226, 0.95)); const sun = new T.DirectionalLight(0xffdcae, 1.15); sun.position.set(-60, 70, 40); scene.add(sun);
+    yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
+    yield; const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
+    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x123843)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
+    yield; const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    yield; const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
+    yield; const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0x8c7b57)); rim.position.y = -0.5; scene.add(rim);
+    yield; let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    yield; const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
+    yield; inst(new T.ConeGeometry(1, 1, 6), L(0x25363c), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 1, z); o.scale.set(w, h, w); });
+    yield; inst(new T.DodecahedronGeometry(1, 0), L(0x7b7e7f), M.rocks, (o, r) => { o.position.set(r.x, r.r * 0.45, r.z); o.rotation.set(r.a, r.a * 2, 0); o.scale.set(r.r, r.r * 0.9, r.r); });
+    yield; const bxF = (o, q) => { o.position.set(q.x, (q.y0 + q.h) / 2, q.z); o.scale.set(q.w, q.h - q.y0, q.d); }, K = k => M.box.filter(o => o.k === k), B1 = new T.BoxGeometry(1, 1, 1);
+    yield; inst(B1, L(0xa49d8f), K('w'), bxF); inst(B1, L(0x8a7d6b), K('hw'), bxF); inst(B1, L(0x4d443a), K('rf'), bxF); inst(B1, L(0x9d9486), K('st'), bxF); // 矮墙、房子的墙、屋顶、楼梯
+    yield; inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x5a4330), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.22, t.z); o.scale.set(1, t.h * 0.44, 1); });
+    yield; inst(new T.ConeGeometry(1.7, 1, 7), L(0x2d4a32), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.62, t.z); o.scale.set(1, t.h * 0.8, 1); });
+    yield; const blades = []; for (const g of M.grass) { const n = Math.round(g.r * g.r * 1.4); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * g.r; blades.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, 0.8 + rnd() * 0.5, rnd() * 6]); } }
+    yield; inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x6e8a3e), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
+    yield; const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
+    yield; const nr = new T.Mesh(new T.RingGeometry(0.99, 1, 96), new T.MeshBasicMaterial({ color: 0xf6e2a8, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, fog: false })); nr.rotation.x = -Math.PI / 2; nr.position.y = 0.06; scene.add(nr);
     // 手上的枪（第一人称）
-    const gun = new T.Group(), dark = L(0x22201d), wood = L(0x6b4a2e), metal = L(0x3a3c3e);
-    const add = (geo, mat, x, y, z, rx) => { const mm = new T.Mesh(geo, mat); mm.position.set(x, y, z); if (rx) mm.rotation.x = rx; gun.add(mm); return mm; };
-    add(new T.BoxGeometry(0.07, 0.1, 0.5), wood, 0, -0.02, 0.05); add(new T.BoxGeometry(0.06, 0.07, 0.3), dark, 0, 0.02, -0.3);
-    add(new T.CylinderGeometry(0.014, 0.016, 0.75, 8), metal, 0, 0.03, -0.78, Math.PI / 2); add(new T.CylinderGeometry(0.03, 0.03, 0.26, 10), dark, 0, 0.095, -0.28, Math.PI / 2);
-    add(new T.BoxGeometry(0.012, 0.04, 0.05), metal, 0.045, 0.04, -0.14);
-    gun.position.set(0.17, -0.17, -0.42); gun.scale.setScalar(0.8); cam.add(gun);
-    const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-    const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); flash.scale.set(0.35, 0.35, 1); flash.position.set(0, 0.03, -1.2); flash.visible = false; gun.add(flash);
-    const trGeo = new T.CylinderGeometry(0.018, 0.018, 1, 4); trGeo.translate(0, 0.5, 0);
-    const trs = Array.from({ length: 12 }, () => { const mm = new T.Mesh(trGeo, new T.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, fog: false })); mm.visible = false; scene.add(mm); return mm; });
-    const puffs = Array.from({ length: 12 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: 0xffe0b0 })); sp.visible = false; scene.add(sp); return sp; });
-    const smTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(214,214,206,1)'); g.addColorStop(0.6, 'rgba(190,190,182,.85)'); g.addColorStop(1, 'rgba(170,170,165,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-    const smk = Array.from({ length: 40 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: smTex, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 烟雾
-    const ndM = { frag: L(0x3f5a2a), smoke: L(0x9aa0a4) }, ndG = new T.SphereGeometry(0.09, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
-    const bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffa040, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
+    yield; const gun = new T.Group(), dark = L(0x22201d), wood = L(0x6b4a2e), metal = L(0x3a3c3e);
+    yield; const add = (geo, mat, x, y, z, rx) => { const mm = new T.Mesh(geo, mat); mm.position.set(x, y, z); if (rx) mm.rotation.x = rx; gun.add(mm); return mm; };
+    yield; add(new T.BoxGeometry(0.07, 0.1, 0.5), wood, 0, -0.02, 0.05); add(new T.BoxGeometry(0.06, 0.07, 0.3), dark, 0, 0.02, -0.3);
+    yield; add(new T.CylinderGeometry(0.014, 0.016, 0.75, 8), metal, 0, 0.03, -0.78, Math.PI / 2); add(new T.CylinderGeometry(0.03, 0.03, 0.26, 10), dark, 0, 0.095, -0.28, Math.PI / 2);
+    yield; add(new T.BoxGeometry(0.012, 0.04, 0.05), metal, 0.045, 0.04, -0.14);
+    yield; gun.position.set(0.17, -0.17, -0.42); gun.scale.setScalar(0.8); cam.add(gun);
+    yield; const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    yield; const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); flash.scale.set(0.35, 0.35, 1); flash.position.set(0, 0.03, -1.2); flash.visible = false; gun.add(flash);
+    yield; const trGeo = new T.CylinderGeometry(0.018, 0.018, 1, 4); trGeo.translate(0, 0.5, 0);
+    yield; const trs = Array.from({ length: 12 }, () => { const mm = new T.Mesh(trGeo, new T.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, fog: false })); mm.visible = false; scene.add(mm); return mm; });
+    yield; const puffs = Array.from({ length: 12 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: 0xffe0b0 })); sp.visible = false; scene.add(sp); return sp; });
+    yield; const smTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(214,214,206,1)'); g.addColorStop(0.6, 'rgba(190,190,182,.85)'); g.addColorStop(1, 'rgba(170,170,165,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    yield; const smk = Array.from({ length: 40 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: smTex, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 烟雾
+    yield; const ndM = { frag: L(0x3f5a2a), smoke: L(0x9aa0a4) }, ndG = new T.SphereGeometry(0.09, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
+    yield; const bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffa040, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
     renderer.jkSoft().domElement.className = 'sn3d';
     zj.r3 = { renderer, scene, cam, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
     const cv = $('#zjCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);

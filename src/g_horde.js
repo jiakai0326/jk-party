@@ -631,7 +631,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (h.r3 && h.ph === 'fight' && raw > 0) { h.ema = (h.ema || 0.016) * 0.97 + raw * 0.03; if (h.ema > HRD.SLOW) hrd3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     const sh = h.shake * 0.5, sx = (Math.random() - 0.5) * sh, sz = (Math.random() - 0.5) * sh, cx = (h.inG ? h.me.x : 0) + sx, cz = (h.inG ? h.me.z : 0) + sz; let P;
-    if (h.r3) { P = hrd3Draw(G, dt, cx, cz); if (gfxWait(h.r3)) P = hrd2Draw(ctx, G, W, H, cx, cz); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = hrd2Draw(ctx, G, W, H, cx, cz);
+    gfxMkGo(h); if (h.r3) { P = hrd3Draw(G, dt, cx, cz); if (gfxWait(h.r3)) P = hrd2Draw(ctx, G, W, H, cx, cz); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = hrd2Draw(ctx, G, W, H, cx, cz);
     hrdOverlay(ctx, G, P, W, H);
   }
   function hrdOverlay(ctx, G, P, W, H) {
@@ -700,46 +700,47 @@
   }
   // ── 3D ──
   function hrd3Off() { const h = hrd; if (!h || !h.r3) return; try { h.r3.renderer.dispose(); h.r3.renderer.domElement.remove(); } catch {} h.r3 = null; h.no3d = 1; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
-  function hrd3Init() { // 起 3D：夜晚的营地、篱笆、4 个门的路障、营火、树；怪 / 弹道 / 碎片都是 InstancedMesh
-    const h = hrd; if (!h || h.r3 || h.no3d || !window.THREE) return;
+  function hrd3Init() { if (hrd && !hrd.r3 && !hrd.mk3 && !hrd.no3d && window.THREE) hrd.mk3 = hrd3InitG(); } // 一格做一点（gfxMkGo）
+  function* hrd3InitG() { // 起 3D：夜晚的营地、篱笆、4 个门的路障、营火、树；怪 / 弹道 / 碎片都是 InstancedMesh
+    const h = hrd;
     const T = THREE, H = HRD.H; let renderer;
-    try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { h.no3d = 1; return; }
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    const scene = new T.Scene(), sky = 0x0a0f16; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 30, 66);
-    const cam = new T.PerspectiveCamera(60, 1, 0.5, 140);
-    scene.add(new T.HemisphereLight(0x9db0e6, 0x2a2018, 1.0)); const moon = new T.DirectionalLight(0xa9c0ff, 0.8); moon.position.set(-20, 40, 14); scene.add(moon);
-    const fire = new T.PointLight(0xff9a3c, 160, 36, 2); fire.position.set(0, 2.6, 0); scene.add(fire);
-    const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
-    const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); im.frustumCulled = false; scene.add(im); return im; };
-    const dyn = (geo, mat, n) => { const im = new T.InstancedMesh(geo, mat, n); im.count = 0; im.frustumCulled = false; im.cap = n; scene.add(im); return im; }; // 每格都在变的：自己设 count
-    const ground = new T.Mesh(new T.PlaneGeometry(180, 180), L(0x1b2a22)); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-    const fc = document.createElement('canvas'); fc.width = fc.height = 256; { const x = fc.getContext('2d'); x.fillStyle = '#6a5843'; x.fillRect(0, 0, 256, 256); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 1400; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(40,30,20,.25)' : 'rgba(220,200,160,.12)'; x.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 5, 1 + rnd() * 3); } const g = x.createRadialGradient(128, 128, 10, 128, 128, 120); g.addColorStop(0, 'rgba(255,170,80,.35)'); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
-    const ftex = new T.CanvasTexture(fc); ftex.colorSpace = T.SRGBColorSpace;
-    const floor = new T.Mesh(new T.PlaneGeometry(2 * H + 0.6, 2 * H + 0.6), new T.MeshLambertMaterial({ map: ftex })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; scene.add(floor);
-    const segs = [], posts = []; // 篱笆：每边两段（中间留门）
-    HRD_GD.forEach(g => [-1, 1].forEach(sg => { const len = H - HRD.GW / 2, mid = sg * (HRD.GW / 2 + len / 2), tx = -g[1], tz = g[0]; segs.push({ x: g[0] * H + tx * mid, z: g[1] * H + tz * mid, hz: g[0] === 0, len }); for (let k = 0; k <= 4; k++) { const t = sg * (HRD.GW / 2 + len * k / 4); posts.push([g[0] * H + tx * t, g[1] * H + tz * t]); } }));
-    inst(new T.BoxGeometry(1, 1, 1), L(0x7a5f3e), segs.flatMap(s => [[s, 0.45], [s, 0.95]]), (o, [s, y]) => { o.position.set(s.x, y, s.z); o.scale.set(s.hz ? s.len : 0.14, 0.16, s.hz ? 0.14 : s.len); });
-    inst(new T.CylinderGeometry(0.13, 0.16, 1.35, 6), L(0x5e4830), posts, (o, [x, z]) => o.position.set(x, 0.67, z));
-    const gates = HRD_GD.map(g => { const grp = new T.Group(), pl = []; for (let k = 0; k < 4; k++) { const mm = new T.Mesh(new T.BoxGeometry(HRD.GW + 0.2, 0.3, 0.16), new T.MeshLambertMaterial({ color: k % 2 ? 0x9a7748 : 0xb08a55 })); mm.position.set(0, 0.28 + k * 0.36, k % 2 ? 0.12 : -0.12); mm.rotation.z = (k % 2 ? 1 : -1) * 0.06; grp.add(mm); pl.push(mm); } grp.position.set(g[0] * H, 0, g[1] * H); grp.rotation.y = g[0] !== 0 ? Math.PI / 2 : 0; scene.add(grp); grp.pl = pl; return grp; });
-    for (let k = 0; k < 3; k++) { const lg = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 1.5, 6), L(0x4a3320)); lg.rotation.set(Math.PI / 2, 0, k * 2.09); lg.rotation.order = 'ZXY'; lg.position.y = 0.16; scene.add(lg); }
-    const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,245,210,1)'); g.addColorStop(0.4, 'rgba(255,190,90,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-    const spr = (col, add) => new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: col == null ? 0xffffff : col, blending: add === false ? T.NormalBlending : T.AdditiveBlending, fog: false }));
-    const flame = spr(); flame.position.set(0, 1.0, 0); scene.add(flame);
-    let s = 31; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, trees = [];
-    for (let i = 0; i < 400 && trees.length < 46; i++) { const a = rnd() * 6.283, d = 16.5 + rnd() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d; if ((Math.abs(x) < 5 && Math.abs(z) > H) || (Math.abs(z) < 5 && Math.abs(x) > H) || (Math.abs(x) < H + 2.5 && Math.abs(z) < H + 2.5)) continue; trees.push([x, z, 3.5 + rnd() * 3]); }
-    inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x3a2c20), trees, (o, [x, z, hh]) => { o.position.set(x, hh * 0.2, z); o.scale.set(1, hh * 0.4, 1); });
-    inst(new T.ConeGeometry(1.6, 1, 7), L(0x1f3a2a), trees, (o, [x, z, hh]) => { o.position.set(x, hh * 0.62, z); o.scale.set(1, hh * 0.85, 1); });
-    const geos = [new T.CapsuleGeometry(0.42, 0.45, 3, 8), new T.ConeGeometry(0.42, 1.1, 6), new T.DodecahedronGeometry(0.95, 0), new T.CapsuleGeometry(0.4, 1.1, 3, 8), new T.SphereGeometry(0.5, 8, 6), new T.IcosahedronGeometry(1.7, 0)], caps = [48, 34, 14, 12, 22, 3];
-    const em = geos.map((g, k) => dyn(g, new T.MeshLambertMaterial({ color: 0xffffff, emissive: k === 4 ? 0x552200 : 0x0e0e0e }), caps[k]));
-    const eyes = dyn(new T.SphereGeometry(0.1, 6, 4), new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), 280);
-    const trGeo = new T.BoxGeometry(1, 0.07, 0.07); trGeo.translate(0.5, 0, 0);
-    const trm = dyn(trGeo, new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, fog: false }), 48);
-    const pm = dyn(new T.BoxGeometry(0.17, 0.17, 0.17), new T.MeshBasicMaterial({ color: 0xffffff }), 150);
-    const booms = Array.from({ length: 6 }, () => { const sp = spr(); sp.visible = false; scene.add(sp); return sp; });
-    const slam = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.3, depthWrite: false, fog: false })); slam.rotation.x = -Math.PI / 2; slam.position.y = 0.06; slam.visible = false; scene.add(slam);
-    const slam2 = new T.Mesh(new T.RingGeometry(0.94, 1, 48), new T.MeshBasicMaterial({ color: 0xff5b5b, transparent: true, opacity: 0.9, depthWrite: false, fog: false, side: T.DoubleSide })); slam2.rotation.x = -Math.PI / 2; slam2.position.y = 0.07; slam2.visible = false; scene.add(slam2);
-    const nades = Array.from({ length: 4 }, () => { const mm = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), L(0x2b2f2b)); mm.visible = false; scene.add(mm); return mm; });
-    const crates = Array.from({ length: 3 }, () => { const grp = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(0.9, 0.7, 0.9), L(0x9a7748)), beam = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 16, 10, 1, true), new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.16, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); bx.position.y = 0.35; beam.position.y = 8; grp.add(bx); grp.add(beam); grp.visible = false; scene.add(grp); return grp; });
+    try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { h.no3d = 1; return; } h.mkR = renderer;
+    yield; renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    yield; const scene = new T.Scene(), sky = 0x0a0f16; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 30, 66);
+    yield; const cam = new T.PerspectiveCamera(60, 1, 0.5, 140);
+    yield; scene.add(new T.HemisphereLight(0x9db0e6, 0x2a2018, 1.0)); const moon = new T.DirectionalLight(0xa9c0ff, 0.8); moon.position.set(-20, 40, 14); scene.add(moon);
+    yield; const fire = new T.PointLight(0xff9a3c, 160, 36, 2); fire.position.set(0, 2.6, 0); scene.add(fire);
+    yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
+    yield; const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); im.frustumCulled = false; scene.add(im); return im; };
+    yield; const dyn = (geo, mat, n) => { const im = new T.InstancedMesh(geo, mat, n); im.count = 0; im.frustumCulled = false; im.cap = n; scene.add(im); return im; }; // 每格都在变的：自己设 count
+    yield; const ground = new T.Mesh(new T.PlaneGeometry(180, 180), L(0x1b2a22)); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    yield; const fc = document.createElement('canvas'); fc.width = fc.height = 256; { const x = fc.getContext('2d'); x.fillStyle = '#6a5843'; x.fillRect(0, 0, 256, 256); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 1400; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(40,30,20,.25)' : 'rgba(220,200,160,.12)'; x.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 5, 1 + rnd() * 3); } const g = x.createRadialGradient(128, 128, 10, 128, 128, 120); g.addColorStop(0, 'rgba(255,170,80,.35)'); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+    yield; const ftex = new T.CanvasTexture(fc); ftex.colorSpace = T.SRGBColorSpace;
+    yield; const floor = new T.Mesh(new T.PlaneGeometry(2 * H + 0.6, 2 * H + 0.6), new T.MeshLambertMaterial({ map: ftex })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; scene.add(floor);
+    yield; const segs = [], posts = []; // 篱笆：每边两段（中间留门）
+    yield; HRD_GD.forEach(g => [-1, 1].forEach(sg => { const len = H - HRD.GW / 2, mid = sg * (HRD.GW / 2 + len / 2), tx = -g[1], tz = g[0]; segs.push({ x: g[0] * H + tx * mid, z: g[1] * H + tz * mid, hz: g[0] === 0, len }); for (let k = 0; k <= 4; k++) { const t = sg * (HRD.GW / 2 + len * k / 4); posts.push([g[0] * H + tx * t, g[1] * H + tz * t]); } }));
+    yield; inst(new T.BoxGeometry(1, 1, 1), L(0x7a5f3e), segs.flatMap(s => [[s, 0.45], [s, 0.95]]), (o, [s, y]) => { o.position.set(s.x, y, s.z); o.scale.set(s.hz ? s.len : 0.14, 0.16, s.hz ? 0.14 : s.len); });
+    yield; inst(new T.CylinderGeometry(0.13, 0.16, 1.35, 6), L(0x5e4830), posts, (o, [x, z]) => o.position.set(x, 0.67, z));
+    yield; const gates = HRD_GD.map(g => { const grp = new T.Group(), pl = []; for (let k = 0; k < 4; k++) { const mm = new T.Mesh(new T.BoxGeometry(HRD.GW + 0.2, 0.3, 0.16), new T.MeshLambertMaterial({ color: k % 2 ? 0x9a7748 : 0xb08a55 })); mm.position.set(0, 0.28 + k * 0.36, k % 2 ? 0.12 : -0.12); mm.rotation.z = (k % 2 ? 1 : -1) * 0.06; grp.add(mm); pl.push(mm); } grp.position.set(g[0] * H, 0, g[1] * H); grp.rotation.y = g[0] !== 0 ? Math.PI / 2 : 0; scene.add(grp); grp.pl = pl; return grp; });
+    yield; for (let k = 0; k < 3; k++) { const lg = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 1.5, 6), L(0x4a3320)); lg.rotation.set(Math.PI / 2, 0, k * 2.09); lg.rotation.order = 'ZXY'; lg.position.y = 0.16; scene.add(lg); }
+    yield; const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,245,210,1)'); g.addColorStop(0.4, 'rgba(255,190,90,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    yield; const spr = (col, add) => new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: col == null ? 0xffffff : col, blending: add === false ? T.NormalBlending : T.AdditiveBlending, fog: false }));
+    yield; const flame = spr(); flame.position.set(0, 1.0, 0); scene.add(flame);
+    yield; let s = 31; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, trees = [];
+    yield; for (let i = 0; i < 400 && trees.length < 46; i++) { const a = rnd() * 6.283, d = 16.5 + rnd() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d; if ((Math.abs(x) < 5 && Math.abs(z) > H) || (Math.abs(z) < 5 && Math.abs(x) > H) || (Math.abs(x) < H + 2.5 && Math.abs(z) < H + 2.5)) continue; trees.push([x, z, 3.5 + rnd() * 3]); }
+    yield; inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x3a2c20), trees, (o, [x, z, hh]) => { o.position.set(x, hh * 0.2, z); o.scale.set(1, hh * 0.4, 1); });
+    yield; inst(new T.ConeGeometry(1.6, 1, 7), L(0x1f3a2a), trees, (o, [x, z, hh]) => { o.position.set(x, hh * 0.62, z); o.scale.set(1, hh * 0.85, 1); });
+    yield; const geos = [new T.CapsuleGeometry(0.42, 0.45, 3, 8), new T.ConeGeometry(0.42, 1.1, 6), new T.DodecahedronGeometry(0.95, 0), new T.CapsuleGeometry(0.4, 1.1, 3, 8), new T.SphereGeometry(0.5, 8, 6), new T.IcosahedronGeometry(1.7, 0)], caps = [48, 34, 14, 12, 22, 3];
+    yield; const em = geos.map((g, k) => dyn(g, new T.MeshLambertMaterial({ color: 0xffffff, emissive: k === 4 ? 0x552200 : 0x0e0e0e }), caps[k]));
+    yield; const eyes = dyn(new T.SphereGeometry(0.1, 6, 4), new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), 280);
+    yield; const trGeo = new T.BoxGeometry(1, 0.07, 0.07); trGeo.translate(0.5, 0, 0);
+    yield; const trm = dyn(trGeo, new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, fog: false }), 48);
+    yield; const pm = dyn(new T.BoxGeometry(0.17, 0.17, 0.17), new T.MeshBasicMaterial({ color: 0xffffff }), 150);
+    yield; const booms = Array.from({ length: 6 }, () => { const sp = spr(); sp.visible = false; scene.add(sp); return sp; });
+    yield; const slam = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.3, depthWrite: false, fog: false })); slam.rotation.x = -Math.PI / 2; slam.position.y = 0.06; slam.visible = false; scene.add(slam);
+    yield; const slam2 = new T.Mesh(new T.RingGeometry(0.94, 1, 48), new T.MeshBasicMaterial({ color: 0xff5b5b, transparent: true, opacity: 0.9, depthWrite: false, fog: false, side: T.DoubleSide })); slam2.rotation.x = -Math.PI / 2; slam2.position.y = 0.07; slam2.visible = false; scene.add(slam2);
+    yield; const nades = Array.from({ length: 4 }, () => { const mm = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), L(0x2b2f2b)); mm.visible = false; scene.add(mm); return mm; });
+    yield; const crates = Array.from({ length: 3 }, () => { const grp = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(0.9, 0.7, 0.9), L(0x9a7748)), beam = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 16, 10, 1, true), new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.16, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); bx.position.y = 0.35; beam.position.y = 8; grp.add(bx); grp.add(beam); grp.visible = false; scene.add(grp); return grp; });
     renderer.jkSoft().domElement.className = 'hrd3d';
     h.r3 = { renderer, scene, cam, fire, flame, gates, em, eyes, trm, pm, booms, slam, slam2, nades, crates, pl: {}, tu: [], W: 0, Hh: 0, T, obj, col: new T.Color(), white: new T.Color(1, 1, 1), tcol: HRD_T.map(t => new T.Color(t.c)), ecol: HRD_T.map(t => new T.Color(t.ec)), v: new T.Vector3(), pc: {} };
     const cv = $('#hrdCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
@@ -792,7 +793,7 @@
     r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
-  function hrdStop() { const h = hrd; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); if (h.r3) { try { h.r3.renderer.dispose(); h.r3.renderer.domElement.remove(); } catch {} } hrd = null; }
+  function hrdStop() { const h = hrd; if (!h) return; gfxMkOff(h); cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); if (h.r3) { try { h.r3.renderer.dispose(); h.r3.renderer.domElement.remove(); } catch {} } hrd = null; }
   function hrdSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (hrd && hrd.key === key) return hrd; hrdStop();
     const h = hrd = { key, canvas: document.createElement('canvas'), me: null, pos: {}, bots: {}, en: new Map(), hp: {}, mx: {}, down: {}, rev: {}, grab: {}, gates: [HRD.GATE, HRD.GATE, HRD.GATE, HRD.GATE], gfl: [0, 0, 0, 0], crates: [], tur: [], stat: {}, ph: 'pre', pt: HRD.PRE, wave: Math.max(0, (g.wave || 1) - 1), left: 0, slam: null,

@@ -285,6 +285,9 @@
   // 注意：放掉以后那个 canvas 不能再用，要新的 renderer 就用新的 canvas。
   // 第一次画 3D 以前是同一格里编全部材质、送全部贴图、再画，旧手机一按开始就停 0.2 到 0.4 秒。游戏做好场景后叫 renderer.jkSoft()：render() 先一格做一小步，
   // 这时 gfxWait(r3) 是真的，游戏照旧画 2D（跟 3D 还没载好时一样），全部编好才换成 3D。
+  // 3D 场景也是一格做十几毫秒（h.mk3 = 做场景的 generator，h.mkR = 它的 renderer）：做好才有 h.r3，做的时候游戏照旧画 2D。画之前叫 gfxMkGo(h)，离开叫 gfxMkOff(h)
+  function gfxMkGo(h) { if (!h.mk3) return; try { if (wkSlice(h.mk3)) h.mk3 = h.mkR = null; } catch (e) { console.error(e); gfxMkOff(h); h.no3d = 1; } }
+  function gfxMkOff(h) { if (!h.mk3) return; h.mk3 = null; if (h.mkR && !h.r3) try { h.mkR.dispose(); } catch {} h.mkR = null; }
   function gfxWait(r3) { return !!(r3 && r3.renderer && r3.renderer.jkWait); }
   function* gfxUpG(r, sc, ca) {
     const seen = new Set(), L = [], tx = new Set(); sc.traverse(o => { const g = o.geometry; for (const m of [].concat(o.material || [])) { if (!m || !m.isMaterial) continue; const c = g && g.attributes && g.attributes.color, k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.isSkinnedMesh ? 's' : '') + (c ? c.itemSize : ''); if (seen.has(k)) continue; seen.add(k); L.push(o); if (m.map && m.map.isTexture && m.map.image && m.map.version > 0) tx.add(m.map); } });
