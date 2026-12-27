@@ -436,18 +436,21 @@
       if (w >= 0) awardTeam(st, g.ids.filter(id => g.team[id] === w)); else awardTeam(st, g.ids.slice(), 1);
     } else award(st, g.rank);
   }
+  const zpTimeUp = G => saveSure(st => { if (!st.g || st.g.seed !== G.seed || st.g.ph !== 'play') return false; zpFinish(st); });
   // ── 每一格 ──
   function zpFrame() {
     if (!zp) return; const G = zpG(); if (!G) return;
     const now = performance.now(), inG = zpIn(G), r = zp.root;
+    if (G.ph === 'play' && !zp.goAt) { zp.goAt = fx.cd('zap:' + G.seed, ZP.CD3 * 1000); zp.c3Last = 0; }
+    if (G.ph === 'play' && !inG && role === 'host' && zpEl() >= zpEnd(G).dur && !zp.endSent) { zp.endSent = 1; zpTimeUp(G); } // 旁边看的人当了房主也要会结束
     if (G.ph === 'play' && inG) {
-      if (!zp.goAt) { zp.goAt = now + ZP.CD3 * 1000; zp.c3Last = 0; }
+      rel.put('zap:' + zp.key, () => ({ hp: zp.hp, sh: zp.sh, hi: zp.hi, hs: zp.hs, score: zp.score }));
       const el = zpEl(), E = zpEnd(G);
       r.classList.toggle('c3', el < 0); if (el < 0) { const n = Math.ceil(-el); if (n !== zp.c3Last) { zp.c3Last = n; const c = zpQ('.zp-c3'); if (c) c.textContent = n; sfx.tick(); } } else if (zp.c3Last) { zp.c3Last = 0; zpMsg('开打！', '#ffd43b', 900); sfx.go(); }
       if (zp.rel && now >= zp.rel) { zp.rel = 0; zp.ammo = ZP.MAG; }
       if (zp.dead && !zp.out && zp.respawnAt && now >= zp.respawnAt) zpRespawn();
       // 时间到（房主判）
-      if (role === 'host' && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }), 1500); } else saveSure(st => { if (!st.g || st.g.seed !== G.seed) return false; zpFinish(st); }); }
+      if ((role === 'host' || el >= E.dur + 8) && el >= E.dur && !zp.endSent) { zp.endSent = 1; if (G.mode === 'solo') { zpSoloSave(); setTimeout(() => zpTimeUp(G), 1500); } else zpTimeUp(G); }
       if (G.mode === 'solo' && el >= E.dur && !zp.soloSent) zpSoloSave();
       // 准星：低频认人（一秒 3 次），准星下面有人就变红 / 黄，认得出是谁就写名字
       if (!zp.dead && el > -1 && !document.hidden && (zp.vis || zp.fake) && now - zp.liveT > ZP.LIVE_MS && !zp.liveBusy && !(zp.vis && zp.vis.busy)) { zp.liveT = now; zpLive(G); }
@@ -515,6 +518,7 @@
       hp: ZP.HP, ammo: ZP.MAG, rel: 0, cd: 0, dead: false, out: false, respawnAt: 0, safe: 0, sh: 0, hi: 0, hs: 0, score: 0, streak: 0, shotN: 0,
       seen: {}, lastFrom: {}, hpOf: {}, stats: {}, goAt: 0, liveT: 0, liveBusy: 0, aim: null, aimNm: '', tapAny: store.get('pg.zpTap', false) === true };
     const st0 = g.ph === 'play' && (g.dead || {})[me.id]; if (st0) { zp.dead = true; if (st0 === -1) zp.out = true; else zp.respawnAt = performance.now() + Math.max(0, st0 - Date.now()); }
+    if (g.ph === 'play' && !zp.dead) Object.assign(zp, rel.get('zap:' + key)); // 重开网页：血和命中接着
     const fire = root.querySelector('#zpFire'); fire.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zpFire(); };
     root.querySelector('#zpRl').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zpReload(); };
     root.querySelector('#zpTap').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); zp.tapAny = !zp.tapAny; store.set('pg.zpTap', zp.tapAny); sfx.tap(); };
