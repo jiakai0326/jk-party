@@ -1,0 +1,24 @@
+ok   3D is ready on both phones 
+START [{"most":1926,"long":9,"all":5795},{"most":1212,"long":9,"all":5484}]
+LONGEST draw7:561:新程式1图11形31pr1.0影 draw2:107:新程式15图1形0pr1.0影 mk1:91 mk107:77 draw3:43:新程式0图5形0pr1.0影 of 121
+LONGEST draw4:129:新程式0图2形0pr1.0影 draw2:119:新程式15图1形0pr1.0影 draw7:105:新程式1图9形30pr1.0影 mk1:58 mk107:50 of 126
+STEPS [{"n":110,"most":91},{"n":110,"most":58}]
+ok   the start is cut into small steps, none is long [91,58]
+FAIL turn 1 is played null
+FAIL turn 2: other side, a miss null
+FAIL turn 3: he stands on a thing on one leg, head = down null
+ok   two shots on this side = two holes {"0":[[0,1.1]],"1":[[0,1.1],[0,1.1]]}
+FRAME {"mid":0.9,"p90":3.3,"calls":26,"tri":22637}
+ok   one frame costs little of the main thread (mid) {"mid":0.9,"p90":3.3,"calls":26,"tri":22637}
+FAIL turn 4: the one who is down still had his last shot, then it is over null
+FAIL the end card is on both phones 
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#wlAgain')
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at Object.click (/home/runner/work/jk-party/jk-party/test/lib.js:20:268)
+    at /home/runner/work/jk-party/jk-party/test/t_wall3.js:34:11 {
+  log: [ "  - waiting for locator('#wlAgain')" ],
+  name: 'TimeoutError'
+}

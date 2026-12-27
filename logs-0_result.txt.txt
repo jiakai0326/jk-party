@@ -1,0 +1,24 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_wall3 293s lane 1 | exit 1; 6 FAIL line(s): FAIL turn 1 is played null | will run it again alone
+    | FAIL turn 1 is played null
+    | FAIL turn 2: other side, a miss null
+    | FAIL turn 3: he stands on a thing on one leg, head = down null
+    | FAIL turn 4: the one who is down still had his last shot, then it is over null
+    | FAIL the end card is on both phones
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_wall3 alone (try 2 of 2) ...
+FAIL t_wall3 292s lane 1 | exit 1; 6 FAIL line(s): FAIL turn 1 is played null | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL turn 1 is played null
+    | FAIL turn 2: other side, a miss null
+    | FAIL turn 3: he stands on a thing on one leg, head = down null
+    | FAIL turn 4: the one who is down still had his last shot, then it is over null
+    | FAIL the end card is on both phones
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+::error title=FAIL t_wall3 (twice)::second try: exit 1; 6 FAIL line(s): FAIL turn 1 is played null%0AFAIL turn 1 is played null%0AFAIL turn 2: other side, a miss null%0AFAIL turn 3: he stands on a thing on one leg, head = down null%0AFAIL turn 4: the one who is down still had his last shot, then it is over null%0AFAIL the end card is on both phones%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'%0Afirst try: exit 1; 6 FAIL line(s): FAIL turn 1 is played null%0AFAIL turn 1 is played null%0AFAIL turn 2: other side, a miss null%0AFAIL turn 3: he stands on a thing on one leg, head = down null%0AFAIL turn 4: the one who is down still had his last shot, then it is over null%0AFAIL the end card is on both phones%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_wall3 [exit 1; 6 FAIL line(s): FAIL turn 1 is played null]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 9.8 min
+::error title=RED::FAIL t_wall3 293s%0A9.8 min
+seconds: t_wall3 293
