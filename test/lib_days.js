@@ -1,23 +1,24 @@
 // 📅 很多天、很多人的模拟（t_days.js、t_days_sql.js 共用）。纯 node，不开浏览器：
 //   phone()  一台手机 = 真的 src/chal*.js、sport*.js、data.js 跑在 vm 里（画面只留 innerHTML 的字），自己的时钟、自己的网络、自己的储存
 //   oracle   另外算一份「应该是多少」，不用 app 的任何一行
-const fs = require('fs'), vm = require('vm'), path = require('path'), R = f => fs.readFileSync(path.join(process.env.SRC || path.join(__dirname, '../src'), f), 'utf8');
+const { Box } = require('./lib_chdom'), fs = require('fs'), vm = require('vm'), path = require('path'), R = f => fs.readFileSync(path.join(process.env.SRC || path.join(__dirname, '../src'), f), 'utf8');
 const FILES = ['data.js', 'chal_split.js', 'chal_login.js', 'chal_curve.js', 'chal.js', 'sport_rule.js', 'sport.js'];
 const iso = ms => new Date(ms + 288e5).toISOString().slice(0, 10); // 马来西亚的哪一天
 exports.iso = iso; exports.at = s => Date.parse(s + '+08:00');
 exports.rng = s => () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+// o.dom = true：按钮、打字框真的按得到（lib_chdom.js）
 // be = { now(), rpc(uid, fn, args) → { data, error } }；o = { uid, name, pid, skew 手机快几毫秒, store 同一台手机重开 }
 exports.phone = (be, o) => {
-  const P = { net: true, skew: o.skew || 0, say: [], ask: [], uid: o.uid, store: o.store || new Map(), perf: 0, hidden: false, timers: [], ev: {}, lose: 0 };
+  const P = { net: true, skew: o.skew || 0, say: [], ask: [], uid: o.uid, store: o.store || new Map(), perf: 0, hidden: false, timers: [], ev: {}, lose: 0, dom: !!o.dom };
   const now = () => be.now() + P.skew; class D extends Date { constructor(...a) { a.length ? super(...a) : super(now()); } static now() { return now(); } }
   const rpc = async (fn, a) => { if (!P.net) return { data: null, error: { message: 'Failed to fetch' } }; const r = await be.rpc(P.uid, fn, a || {}); if (P.lose) { P.lose--; return { data: null, error: { message: 'Failed to fetch' } }; } return JSON.parse(JSON.stringify(r)); }; // lose = 服务器收到了，回来的路上断掉
-  const el = () => { const e = { innerHTML: '', isConnected: true, scrollTop: 0, dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} }, parentElement: null, getClientRects: () => [1], scrollHeight: 0, clientHeight: 0, remove() { e.isConnected = false; }, appendChild() {}, addEventListener() {} }; return e; };
-  const box = el(), td = el(), body = el(), doc = { get hidden() { return P.hidden; }, addEventListener: (n, f) => (P.ev[n] = P.ev[n] || []).push(f), createElement: el, body, documentElement: body, scrollingElement: body };
+  const el = () => { if (o.dom) return new Box(); const e = { innerHTML: '', isConnected: true, scrollTop: 0, dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} }, parentElement: null, getClientRects: () => [1], scrollHeight: 0, clientHeight: 0, remove() { e.isConnected = false; }, appendChild() {}, addEventListener() {} }; return e; };
+  const box = el(), td = el(), body = el(), doc = { get hidden() { return P.hidden; }, addEventListener: (n, f) => (P.ev[n] = P.ev[n] || []).push(f), createElement: el, body, documentElement: body, scrollingElement: body }; Object.assign(P, { box, body });
   const G = { Date: D, Math, JSON, Promise, Map, Set, Array, Object, String, Number, RegExp, Error, isFinite, isNaN, parseFloat, parseInt, console, URLSearchParams, encodeURIComponent, crypto: { randomUUID: () => be.id() }, performance: { now: () => be.now() + P.perf }, navigator: {}, location: { search: '', origin: 'https://x.test', pathname: '/' }, history: { replaceState() {} }, document: doc, confirm: t => (P.ask.push(t), true), prompt: () => o.name, getComputedStyle: () => ({ overflowY: 'visible' }),
     setTimeout: (f, ms) => { P.timers.push({ f, ms, at: be.now() + (ms || 0) }); return P.timers.length; }, clearTimeout: i => { if (P.timers[i - 1]) P.timers[i - 1].f = null; }, setInterval: () => 0, clearInterval() {}, addEventListener: (n, f) => (P.ev[n] = P.ev[n] || []).push(f) };
   G.window = G; G.__jkTest = 1; G.__chalOn = { chal: true, more: true, sport: true }; G.$X = { P, box, td, rpc, me: { id: o.pid || 'pid', name: o.name, ch: '', cv: 0 }, user: () => (P.uid ? { id: P.uid, name: o.name } : null) };
   const src = `(() => { const { P, box, rpc, me, user } = $X, OFF = '', sb = { rpc }, ui = {}, code = '', app = box, ov = box, acct = null, SB_URL = '', SB_KEY = '', NS = '';
-    const $ = s => (s === '#shTd' ? $X.td : s === '.ch' || s === '.ch-body' || s === '#spGo' ? (box.innerHTML ? box : null) : null), $$ = () => [], esc = s => String(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const $ = s => (s === '#shTd' ? $X.td : s === '.ch' || (!P.dom && (s === '.ch-body' || s === '#spGo')) ? (box.innerHTML ? box : null) : P.dom ? box.querySelector(s) || document.body.querySelector(s) : null), $$ = s => (P.dom ? [...box.querySelectorAll(s), ...document.body.querySelectorAll(s)] : []), esc = s => String(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const store = { m: new Map(), get: (k, d) => (P.store.has(k) ? JSON.parse(P.store.get(k)) : d), set: (k, v) => P.store.set(k, JSON.stringify(v)), del: k => P.store.delete(k) };
     const no = () => {}, sfx = new Proxy({}, { get: () => no }), fx = { toast: t => P.say.push(t), confetti: no, vib: no }, AUTH = { on: true, user, ready: async () => {}, client: () => sb, need: no, logout: no }, auClient = () => sb;
     const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || '')), netRace = p => Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } }));

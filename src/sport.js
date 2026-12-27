@@ -94,9 +94,9 @@
     const days = () => { const e = q('#spDs'); if (!e) return; const bt = (n, t) => `<button data-spa="${n}" aria-pressed="${ago === n}" class="${ago === n ? 'on' : ''}">${t}</button>`, sh = n => { const d = chToday(-n); return `${+d.slice(5, 7)}/${+d.slice(8)}`; };
       e.innerHTML = `<div class="ch-seg">${bt(0, '今天')}${bt(1, '昨天')}${bt(2, '前天')}<button data-spa="x" class="${more ? 'on' : ''}">更早</button></div>${more ? `<div class="ch-seg sp-er">${[3, 4, 5, 6, 7].map(n => bt(n, sh(n))).join('')}</div>` : ''}${ago && K.cam ? '<p class="ch-mu">补记的只进记录，不算进挑战。</p>' : ''}`;
       e.querySelectorAll('[data-spa]').forEach(b => (b.onclick = () => { sfx.tap(); S.b.dirty = 1; const v = b.dataset.spa; if (v === 'x') { more = 1; ago = Math.max(3, ago); } else { ago = +v; more = ago > 2 ? 1 : 0; } q('#spE').textContent = ''; days(); })); }; days();
-    const num = i => { const e = q('#spI_' + i), s = e ? e.value.trim().replace(',', '.') : ''; return s === '' ? null : /^\d+(\.\d+)?$/.test(s) ? +s : NaN; }, err = t => { q('#spE').textContent = t; sfx.err(); };
+    const num = (i, int) => { const e = q('#spI_' + i); return e ? chRead(e.value, int) : null; }, err = t => { q('#spE').textContent = t; sfx.err(); };
     const read = () => { // 回 { e 哪里不对 } 或一笔
-      const a = num('v'), m = num('m'), s = num('s'); if ([a, m, s].some(x => Number.isNaN(x))) return { e: '只写数字' }; const n = k === 'other' ? q('#spI_n').value.trim() : null; if (k === 'other' && !n) return { e: '写什么运动' };
+      const a = num('v', K.u === 'rep'), m = num('m'), s = num('s'); if ([a, m, s].some(x => Number.isNaN(x))) return { e: Number.isNaN(a) && num('v') >= 0 ? '几下只写整数' : '只写数字' }; const n = k === 'other' ? q('#spI_n').value.trim() : null; if (k === 'other' && !n) return { e: '写什么运动' };
       const r = { k, n, d: chToday(-ago), t: q('#spI_t').value.trim() || null, v: K.u === 'sec' ? (m == null && s == null ? null : Math.round((m || 0) * 60 + (s || 0))) : K.u && a != null ? Math.round(K.u === 'm' ? a * 1000 : a) : null, s: K.u === 'sec' ? null : m == null ? null : Math.round(m * 60) }; if (K.u === 'sec') r.s = r.v;
       const L = ((sp.u === (chU || {}).id && sp.D && sp.D.logs) || []).filter(x => x.d === r.d), sum = (f, g) => L.filter(g).reduce((x, y) => x + (y[f] || 0), 0);
       return { ...r, e: L.filter(x => !x.old).length >= SPR.MAX ? `一天最多记 ${SPR.MAX} 笔` : SPR.check(k, r.v, r.s, sum('v', x => x.k === k), sum('s', () => true)) };
@@ -107,7 +107,7 @@
     q('#spY').onclick = e => chBusy(e.currentTarget, async () => { // 先放手机才送：关掉 app、断网都不会不见
       const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') } };
       chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
-      if (r.net) { fx.toast('网络不通。' + chKeepT(), 4500); chLater(); return void (c ? draw(c) : spHome()); }
+      if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (c ? draw(c) : spHome()); }
       sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
       const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data; spSaid(r.data, r.data.chs.includes(c.code) ? '' : '。没有算进这个挑战'); sp.D = null; if (z) { if (was < c.target && chNow(z) >= c.target) { fx.confetti(60); sfx.big(); } draw(z); }
     });

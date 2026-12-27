@@ -7,6 +7,13 @@
     const ang = (a, b, c) => { const x = Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x); let d = Math.abs(x) * 180 / Math.PI; return d > 180 ? 360 - d : d; };
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const flat = (a, b) => { const d = Math.abs(Math.atan2(b.y - a.y, b.x - a.x)) * 180 / Math.PI; return Math.min(d, 180 - d); }; // 跟地面差几度
+    // 手机横着放、画面没有跟着转：做俯卧撑的人在画面里变成直的。跟站着的人分得开：手撑着的那一点在脚的正上方（地面变成一条直线），肩膀往另一边斜。站着的人手往前伸，手会比脚前面很多。
+    // 只换提示的字（turn），不碰怎样数
+    const tilt = (ps, W, H) => (ps || []).some(L => {
+      if (!L || L.length < 29) return false; const P = i => ({ x: L[i][0] * W, y: L[i][1] * H, v: L[i][2] == null ? 1 : L[i][2] }), s = P(11).v + P(23).v >= P(12).v + P(24).v ? 0 : 1, [sh, el, wr, hip, , an] = [11, 13, 15, 23, 25, 27].map(i => P(i + s)); if (Math.min(sh.v, el.v, hip.v, an.v) < 0.5) return false;
+      const up = wr.v >= 0.4 && Math.abs(wr.x - sh.x) > Math.abs(el.x - sh.x) ? wr : el, out = up.x - sh.x, lean = an.x - sh.x, long = dist(sh, an); // out = 手撑出去多远；lean = 脚在肩膀的哪一边
+      return flat(sh, an) > 50 && ang(sh, hip, an) > 150 && Math.abs(out) > long * 0.12 && lean * out > 0 && Math.abs(lean) > long * 0.1 && Math.abs(up.x - an.x) < long * 0.14;
+    }), TILT_N = 8; // 连续约四格才讲；做到最低的那几格看不出来，慢慢退，字才不会跳来跳去
     // 一个人 → 量出来的东西；看不清楚回 { why }
     function measure(L, W, H, side) {
       if (!L || L.length < 29) return { why: 'none' };
@@ -22,16 +29,16 @@
       return { e: ang(sh, el, wr), ht, arm, wr: { x: wr.x, y: wr.y }, side: b.s, size: long, at: { x: hip.x, y: hip.y }, span: dist(wr, far) };
     }
     function push() {
-      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null, rel0 = null, wl = null, spE = 0, jit = 0, dn = 0, gap = 0, armS = 0, mem = null, off = 0, way = 0;
+      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null, rel0 = null, wl = null, spE = 0, jit = 0, dn = 0, gap = 0, armS = 0, mem = null, off = 0, way = 0, tl = 0;
       const lose = () => { if (st !== 'find') mem = { top, side, x: wr0.x, y: wr0.y, t: last }; st = 'find'; okT = 0; wr0 = null; e = null; dip = 180; opened = 0; };
       const pick = (ps, W, H) => { let b = null, bs = -1, why = 'none'; for (const L of ps || []) { const m = measure(L, W, H, side); if (m.why) { if (why === 'none') why = m.why; continue; } const s = m.size - (pos ? dist(m.at, pos) * 2 : 0); if (!b || s > bs) { b = m; bs = s; } } return b || { why }; };
       return {
-        get n() { return n; }, get st() { return st; }, get hint() { return hint; }, get deg() { return e; }, get jit() { return jit; }, get depth() { return top ? Math.max(0, Math.min(1, (1 - ht / top) / 0.5)) : 0; },
+        get n() { return n; }, get st() { return st; }, get hint() { return tl >= TILT_N && st === 'find' ? 'turn' : hint; }, get deg() { return e; }, get jit() { return jit; }, get depth() { return top ? Math.max(0, Math.min(1, (1 - ht / top) / 0.5)) : 0; },
         // 隔多久认一次就够（毫秒）：手机才不会热。还在找姿势最慢；做得快才认得密
         get wait() { return st === 'find' ? (mem && jit < PU.CALM && last - mem.t < 15000 ? 75 : 120) : gap >= 1200 ? 75 : 45; }, // 刚断掉的 15 秒看密一点，才接得上
         lose,
         feed(ps, W, H, t) { // ps = 画面里的每个人；回 '' | 'ready' | 'rep' | 'half' | 'lock'
-          const dt = t - last; if (dt > PU.GAP_MS) lose(); last = t;
+          const dt = t - last; if (dt > PU.GAP_MS) lose(); last = t; tl = st === 'find' && tilt(ps, W, H) ? Math.min(20, tl + 2) : Math.max(0, tl - 1);
           const m = pick(ps, W, H);
           if (m.why) { if (!badT) badT = t; if (t - badT > PU.LOSE_MS || (st === 'find' && t - badT >= PU.FIND_MS)) { lose(); spE = 0; hint = m.why; } return ''; } // spE：休息时手脚的距离不一样，回来要重新量，不然会当成「太暗」。灯暗时认人会一格有一格没有：还在找姿势时，漏一两格不要从头算「停一下」
           badT = 0; if (side !== m.side) { side = m.side; e = null; spE = 0; }
@@ -128,16 +135,16 @@
       if (long < m.arm * 2.6) return { why: 'side' }; return m;
     }
     function plank() {
-      let st = 'find', ms = 0, last = 0, okT = 0, badT = 0, good = 0, hint = 'none', side = null, pos = null, size = 0, v = null, vT = 0, jit = 0, lg = 0;
+      let st = 'find', ms = 0, last = 0, okT = 0, badT = 0, good = 0, hint = 'none', side = null, pos = null, size = 0, v = null, vT = 0, jit = 0, lg = 0, tl = 0;
       const lose = () => { if (st === 'hold') st = 'off'; okT = 0; good = 0; v = null; pos = null; jit = 0; lg = 0; };
       const pick = (ps, W, H) => { let b = null, bs = -1e9, why = 'none'; for (const L of ps || []) { const m = board(L, W, H, side); if (m.why) { if (why === 'none') why = m.why; continue; } const d = pos ? dist(m.at, pos) : 0; if (pos && st === 'hold' && (d > size * 0.35 || m.long < size * 0.6 || m.long > size * 1.5)) continue; const s = (m.lie ? 1e4 : 0) + m.long - d * 2; if (s > bs) { b = m; bs = s; } } return b || { why }; };
       const bad = (m, k) => (m.ht < PK.SUP * k || m.sx > 0.4 ? 'low' : m.kd > PK.KNEE / k ? 'knee' : m.fl > PK.FLAT ? 'flat' : m.hd < -PK.SAG / k ? 'sag' : m.hd > PK.HIGH / k ? 'high' : '');
       return {
-        get n() { return Math.floor(ms / 1000 + 1e-6); }, get ms() { return ms; }, get st() { return st; }, get hint() { return hint; }, get jit() { return jit; }, get v() { return v; },
+        get n() { return Math.floor(ms / 1000 + 1e-6); }, get ms() { return ms; }, get st() { return st; }, get hint() { return tl >= TILT_N && st !== 'hold' ? 'turn' : hint; }, get jit() { return jit; }, get v() { return v; },
         get wait() { return st === 'hold' ? 200 : 140; }, // 不用数上下，一秒看五次就够：比俯卧撑省电
         lose,
         feed(ps, W, H, t) { // 回 '' | 'ready' | 'sec' | 'stop'
-          const dt = t - last; last = t; if (dt > 1500) { const was = st === 'hold'; lose(); hint = 'none'; if (was) return 'stop'; }
+          const dt = t - last; last = t; tl = st !== 'hold' && tilt(ps, W, H) ? Math.min(20, tl + 2) : Math.max(0, tl - 1); if (dt > 1500) { const was = st === 'hold'; lose(); hint = 'none'; if (was) return 'stop'; }
           const m = pick(ps, W, H); let why = m.why || '';
           if (!why) {
             if (side !== m.side) { side = m.side; v = null; lg = 0; } const k = v ? 1 - Math.exp(-Math.max(1, dt) / PK.SMOOTH) : 1; v = v || { ...m }; for (const q of ['hd', 'kd', 'ht', 'fl', 'sx']) v[q] += (m[q] - v[q]) * k;
