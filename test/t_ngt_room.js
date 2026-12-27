@@ -14,5 +14,9 @@ const move = async (W, L) => { for (const p of L) { p.lobby.exit(); await run(W,
     say(`${g}：第二间房的第 ${out[1][1]} 局，时间到了照样往下走`, out[0][1] === out[1][1] && out[1][0] >= Math.max(2, out[0][0] * 0.5) && (out[0][2] !== '打完' || out[1][2] === '打完') && same(W, L), `第一间换了 ${out[0][0]} 次（${out[0][2]}），第二间 ${out[1][0]} 次（${out[1][2]}）`);
     if (errs(W).length) say(g + ' 没有错误', false, errs(W).slice(0, 2).join(' || '));
   } catch (e) { say(g, false, e.stack.split('\n').slice(0, 3).join(' | ')); } }
+  for (const g of ['banluck']) { if (only.length && !only.includes(g)) continue; try { // 牌局：第一间翻开过的牌，第二间不可以一发下来就是翻开的
+    const [W, L] = await room(3, { seed: 3 }); if (!await start(W, L, g)) throw new Error('开不了'); await run(W, 1500); for (const p of L) p.x("for (const c of S.g.hands[me.id] || []) peeked[c.id] = true; const pre = S.g.hands[me.id][0].id.replace(/[SHDCJ]\\d+$/, ''); for (const s of 'SHDC') for (let r = 1; r < 14; r++) peeked[pre + s + r] = true; 0"); await run(W, 1500);
+    await move(W, L); if (!await start(W, L, g)) throw new Error('第二间开不了'); await run(W, 1200); const o = L.map(p => p.x('(S.g.hands[me.id] || []).filter(c => peeked[c.id]).length')); say(g + '：第二间房发的牌还没有翻开', o.every(x => !x), '已经翻开 ' + o);
+  } catch (e) { say(g, false, e.stack.split('\n').slice(0, 3).join(' | ')); } }
   console.log(bad ? `=== ${bad} 个没过` : '=== ALL OK'); process.exit(bad ? 1 : 0);
 })();

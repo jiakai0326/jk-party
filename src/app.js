@@ -587,7 +587,7 @@
     clearTimeout(provT); provT = null; Sreal = null;
     code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
     if (!keepLast) store.del('pg.lastRoom');
-    if (typeof stopAllGames === 'function') stopAllGames();
+    if (typeof stopAllGames === 'function') stopAllGames(); peekReset(''); // 翻开过的牌也忘掉：下一间房的局号又从 1 开始，会当成同一副牌，一发下来就是翻开的
   }
 
   // ⏱ 房间的钟：每部手机的时间可能差几十秒（自己调过、没有自动对时）。写进房间状态的时间（g.at、g.end、g.st0…）和拿来比的「现在」一律用 rNow()，不可以用 Date.now()。

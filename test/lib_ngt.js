@@ -6,7 +6,7 @@ const errs = W => [...new Set(W.err)].filter(x => !SKIP.test(x));
 let sd = 1; const rnd = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; }, pick = a => a[Math.floor(rnd() * a.length)], shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 async function phone(W, id, k = {}) { // 多记一样：还开着的 setInterval 是谁开的
   const p = await A.phone(W, id, { name: NAME['abcdefghijklmnop'.indexOf(id[1])], ...k, w(b, q) { const si = b.setInterval, ci = b.clearInterval; q.iv = new Map(); b.setInterval = (f, ms) => { const n = si(f, ms); q.iv.set(n, (new Error().stack.split('\n')[2] || '').replace(/.*<anonymous>:(\d+).*/, '$1') + ' ' + String(f).replace(/\s+/g, ' ').slice(0, 70)); return n; }; b.clearInterval = n => { q.iv.delete(n); ci(n); }; b.confirm = () => true; if (k.w) k.w(b, q); } });
-  return p;
+  p.x('fx.confetti = () => {}, 0'); /* 彩带：小画面没有「动画放完」，会越积越多、越跑越慢（真的手机会自己拿掉） */ return p;
 }
 async function room(n, o = {}) {
   sd = (o.seed || 1) * 7919 + 13; A.seed(o.seed || 1); B.seed(o.seed || 1); const W = world({ prov: 0, ...o }), L = []; W.nights = [];
@@ -18,7 +18,7 @@ const inR = (W, p) => !p.dead && !p.gone && !p.cut && !(p.frz > W.now) && p.x('c
 const same = (W, L) => { const a = JSON.stringify(W.db()); return here(W, L).every(p => JSON.stringify(p.st()) === a); };
 // 开始：房主选游戏、按「开始」，别人按「准备好了」。真的按钮；回 [开了没, 等了几毫秒]
 async function start(W, L, g, opt) {
-  const h = host(W, L); if (!h) return false; const id0 = W.db().gid; if (h.st().phase !== 'lobby') { h.lobby.toLobby(); await until(W, () => W.db().phase === 'lobby', 5000); await run(W, 400); }
+  const h = host(W, L); if (!h) return false; L.forEach(p => { if (p.cv) p.cv.length = 0; }); /* 上一个游戏的画布已经不在画面上，手不会再按到 */ const id0 = W.db().gid; if (h.st().phase !== 'lobby') { h.lobby.toLobby(); await until(W, () => W.db().phase === 'lobby', 5000); await run(W, 400); }
   h.lobby.pickGame(g); await run(W, 300); if (opt) for (const k in opt) { h.lobby.opt(g, k, opt[k]); await run(W, 200); } await until(W, () => W.db().game === g, 4000);
   h.x('ui.gs = null; render(true)'); if (!has(h, '#start')) { h.x(`ui.gs = '${g}'; render(true)`); } tap(h, has(h, '#start') ? '#start' : '[data-start]'); await run(W, 400);
   await until(W, () => { if (W.db().phase === 'play' && W.db().gid > id0) return true; for (const p of here(W, L)) if (has(p, '#rdyOk') && !((p.st().rdy || {}).ok || {})[p.id]) tap(p, '#rdyOk'); return false; }, 12000);
