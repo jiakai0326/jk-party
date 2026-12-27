@@ -253,7 +253,7 @@
   }
   const wlVis = G => { const L = G.hl[G.w] || []; return G.st === 'fire' ? Math.max(0, L.length - G.res.length + (wal.fe || 0)) : L.length; }; // 现在看得到几个子弹洞（还没飞到的先不画）
   function wlPaint(G) { // 换回合：两面各重画一次（分两格）；开枪：只多挖一个洞
-    const w = wal, S = wlS(G), k = G.seed + ':' + G.tn, L = G.hl[G.w] || [], n = wlVis(G), sd = q => wlHash(q[0] + ',' + q[1]);
+    const w = wal, S = wlS(G), k = G.seed + ':' + G.tn + ':' + G.w + ':' + G.rd, L = G.hl[G.w] || [], n = wlVis(G), sd = q => wlHash(q[0] + ',' + q[1]);
     if (w.pk !== k) { w.pk = k; w.pq = ['f', 'b']; if (wlView(G, me.id) === 'b') w.pq.reverse(); w.fz = w.fz || {}; w.pn = 0; }
     const put = (sf, q, r) => { const x = w.fz[sf].getContext('2d'); wlPunch(x, S, (sf === 'b' ? G.hw - q[0] : G.hw + q[0]) * S, (WL.H - q[1]) * S, r * S, sd(q), sf === 'b'); if (w.r3) w.r3.tx[sf].needsUpdate = true; };
     if (w.pq.length) {
@@ -325,7 +325,7 @@
         const o = wlPos(G, id, P); if (o) { // 熄灯后，从前面看的手机一律不画躲的人
           vis = q.back && !mid ? true : show ? true : G.st === 'fire' ? !!w.fall[id] : !dark && L > 0.25; const down = w.fall[id] && !(G.mode === 'team' && G.hp[id] > 0), an = down ? 'ko' : w.fall[id] && t - (w.fa[id] || 0) < 450 ? 'hit' : show && !w.fall[id] ? 'cheer' : wlAn(o.p, o.mv), pose = down || an === 'cheer' ? 0 : o.p;
           if (c.an !== an) { c.an = an; const fly = down && !w.fa[id]; c.a.set(an, down ? (fly ? { t: 9 } : { t: 0 }) : undefined); } const S = WL_SC[pose], e = Math.min(1, dt * 14); c.sx += (S[0] - c.sx) * e; c.sy += (S[1] - c.sy) * e;
-          let ry = pose === 2 || pose === 3 || (o.mv && pose !== 2) ? o.f * Math.PI / 2 : q.back ? 0.25 * o.f : 0; if (an === 'cheer' || down) ry = q.back ? Math.PI : 0; let d = ry - c.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); c.ry += d * e; c.g.position.set(o.x, 0, q.back && id === me.id ? -0.56 : -0.26 - (G.hide.indexOf(id) % 3) * 0.1); /* 我站在最靠近镜头的地方，不会被队友挡住 */ c.g.scale.set(c.sx, c.sy, pose === 3 ? 0.8 : 1); c.a.g.rotation.y = c.ry; c.a.g.position.set(0, 0, 0); c.gun.visible = false;
+          let ry = pose === 2 || pose === 3 || (o.mv && pose !== 2) ? o.f * Math.PI / 2 : q.back ? 0.25 * o.f : 0; if (an === 'cheer' || down) ry = q.back ? Math.PI : 0; let d = ry - c.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); c.ry += d * e; c.g.position.set(o.x, 0, q.back && id === me.id ? -0.56 : -0.3 - (G.hide.indexOf(id) % 3) * 0.1); /* 我站在最靠近镜头的地方，不会被队友挡住 */ c.g.scale.set(c.sx, c.sy, q.back ? (pose === 3 ? 0.8 : 1) : 0.32 + w.xr * 0.5); /* 从前面看：人压扁一点，头和手才不会穿出墙；墙变透明才变回来 */ c.a.g.rotation.y = c.ry; c.a.g.position.set(0, 0, 0); c.gun.visible = false;
         }
       } else if (si >= 0 && !q.back) { // 射的人：背对镜头，站在沙包后面
         vis = true; const n = G.shoot.length, a = id === me.id ? w.aim : w.aims[id], x = (si - (n - 1) / 2) * wlGap(G); if (c.an !== 'aim') { c.an = 'aim'; c.a.set('wlam'); } const ax = a && (id === me.id || wlMate(G, me.id) || G.st === 'fire') ? a.x : 0; c.sx = c.sy = 1; c.g.scale.set(0.92, 0.92, 0.92); c.g.position.set(x, 0, WL_Z); c.ry = Math.atan2(ax - x, -WL_Z) - 0.3; c.a.g.rotation.y = c.ry; c.gun.visible = true;
@@ -362,7 +362,7 @@
     const aimOn = act && sh && P.p !== 'in', show = P.p === 'show' && !over, mates = act && !back && (sh || mark) ? G.shoot.filter(id => id !== me.id && w.aims[id]) : [], K = [G.tn, P.p, w.fe, a.n.length, over ? 1 : 0, mates.map(id => id + w.aims[id].n.length).join(), Object.keys(w.marks).length].join('|');
     if (w.hudK !== K || !$('#wlXs') || !$('#wlXs').firstChild) {
       w.hudK = K; const S = $('#wlSc'); if (S) S.innerHTML = wlScore(G, P); const it = [];
-      if (hid && act && P.p === 'dark') it.push({ k: 'zn' }); if (hid && act && G.hide.length > 1) it.push({ k: 'me', id: me.id }); if (show) G.hide.forEach((id, i) => it.push({ k: 'nm', id, up: G.hide.length > 2 ? (i % 3) * 0.24 : 0 }));
+      if (hid && act && P.p === 'dark') it.push({ k: 'zn' }); if (hid && act && G.hide.length > 1) it.push({ k: 'me', id: me.id }); if (show) G.hide.forEach((id, i) => (G.hide.length < 4 || id === me.id || wal.fall[id]) && it.push({ k: 'nm', id, up: G.hide.length > 2 ? (i % 3) * 0.24 : 0 }));
       if (aimOn) { a.n.forEach((s, i) => it.push({ k: 'sh', x: s[0], y: s[1], i: i + 1 })); if (a.n.length < n) it.push({ k: 'ch' }); }
       mates.forEach(id => { const m = w.aims[id]; m.n.forEach(s => it.push({ k: 'ms', id, x: s[0], y: s[1] })); if (!m.d) it.push({ k: 'mc', id }); }); if (act && !back && G.mode === 'team') Object.values(w.marks).forEach(m => it.push({ k: 'mk', id: m.id, x: m.x, y: m.y }));
       if (G.st === 'fire' && !show && !over && !back) G.res.forEach((r, i) => { if (i >= w.fe) it.push({ k: 'tg', x: r.x, y: r.y }); });
