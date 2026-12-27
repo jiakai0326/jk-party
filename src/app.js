@@ -763,7 +763,8 @@
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
     optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
-      const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
+      const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max && (!OFF || offOK(k))); // 离线：只抽跟电脑玩得到的
+      if (!keys.length) { sfx.err(); return fx.toast(`现在 ${on2} 个人，精选里没有游戏可以抽，自己选一个`); }
       const g = keys[Math.floor(Math.random() * keys.length)];
       save(st => { st.game = g; st.pick = { game: g, n: (st.pick ? st.pick.n : 0) + 1 }; });
     },
@@ -9176,14 +9177,15 @@
     const tiles = $$('#allTiles .gt:not(.hide)');
     const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
     if (end < 0) return;
-    spinning = true;
+    spinning = true; const c0 = code, gone = () => !S || code !== c0, off = () => gone() || S.phase !== 'lobby'; // 转到一半离开房间：不可以再画房间（首页会变成「载入中…」）；转到一半开始了：马上停，去玩
     const N = 16, L = keys.length, at = j => (((end - N + j) % L) + L) % L; // 只转 16 格，最后停在选中的那个
     let j = 0;
     const step = () => {
+      if (off()) { spinning = false; if (!gone()) { ui.pkOn = false; render(true); } return; }
       tiles.forEach(c => c.classList.remove('pk'));
       const t = tiles[at(j)]; t.classList.add('pk'); sfx.tick();
       if (j === 0 && t.scrollIntoView) tiles[end].scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.pkOn = false; ui.gs = target; render(true); }, 600); return; }
+      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { if (gone()) return; ui.pkOn = false; if (!off()) ui.gs = target; render(true); }, 600); return; }
       j++;
       setTimeout(step, 60 + j * 10);
     };
@@ -9266,7 +9268,7 @@
     try { statRec(V); } catch (e) { console.error(e); }
     if (!inGame && V.rdy && isHost && rdyAll(V) && !rdyLess(V) && rdyFired !== V.rdy.at) { // 全部人准备好：房主自动开始。人不够就等人回来；没存到（断网、刚好有人走）两秒后再来，不可以停在「马上开始」
       const at = (rdyFired = V.rdy.at), still = () => S && S.rdy && S.rdy.at === at && S.phase === 'lobby'; setTimeout(async () => { if (still() && !(await lobby.start())) setTimeout(() => { if (still()) { rdyFired = 0; render(); } }, 2000); }, 450); }
-    const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
+    const doMain = force === 'ov' && !spinTo ? false : !!force || !!spinTo /* 刚好抽到现在这个游戏：画面没变也要转给大家看，不然像按了没反应 */ || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
     if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小
       rmF = force === true || rmF === true ? true : rmF === 0 ? force || 'any' : rmF === force ? force : 'any';
