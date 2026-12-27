@@ -8849,7 +8849,7 @@
     t.d += txV(g.stage) * dt;
     while (t.chk < g.len && t.d >= t.chk) { // 车开到这一排了
       const r = t.chk++, k = t.rows[r][t.lane];
-      if (k >= 0) save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
+      if (k >= 0) saveOne(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
     }
     if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
     if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane }); co.rx = { d: t.d, l: t.lane, at: now }; }
@@ -8933,7 +8933,7 @@
     if (g.stage >= 3) b.u += Math.sin(b.d / 13 + g.seed) * 0.16 * dt * Math.min(2, g.stage - 2); // 水流
     b.d += b.v * dt; b.x += b.u * dt; b.inv = Math.max(0, b.inv - dt);
     if (Math.abs(b.x) > 0.9) { b.x = clamp(b.x, -0.9, 0.9); b.u = 0; b.v *= Math.exp(-2.5 * dt); }
-    if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; save(st => { const q = st.g; if (q.ph !== 'run') return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
+    if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; saveOne(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
     if (b.d >= g.len && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coClear(st, q, 'boat'); }); }
     else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
     if (now - b.sent > 200) { b.sent = now; const p = { t: 'bp', d: +b.d.toFixed(2), x: +b.x.toFixed(3), v: +b.v.toFixed(2), u: +b.u.toFixed(2), i: b.inv > 0 ? 1 : 0 }; bcast(p); co.rx = { ...p, at: now }; }
@@ -9026,7 +9026,7 @@
       const x2 = q.x + q.vx * dt; if (wall(x2, q.y)) q.vx *= -0.35; else q.x = x2;
       const y2 = q.y + q.vy * dt; if (wall(q.x, y2)) q.vy *= -0.35; else q.y = y2;
       const cx = Math.floor(q.x), cy = Math.floor(q.y), c = m[cy][cx], dc = Math.hypot(q.x - cx - 0.5, q.y - cy - 0.5);
-      if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; save(st => { const s = st.g; if (s.ph !== 'run') return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
+      if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; saveOne(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
       else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coClear(st, s, 'tilt'); }); }
     }
     if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
