@@ -1947,6 +1947,7 @@
       again() { lobby.start(); },
     },
     render(V) {
+      if (fx.once('av:i:' + V.gid)) { ui.showRole = false; ui.team = []; } // 新的一局：身份卡先盖着；上一局选到一半的队员不可以带过来
       const g = V.g, A = this.acts, n = g.order.length;
       const sizes = AV.TEAM[n];
       const L = g.order[g.leader];
