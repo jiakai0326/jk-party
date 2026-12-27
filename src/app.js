@@ -84,7 +84,7 @@
   const pidx = id => Math.max(0, P().findIndex(p => p.id === id));
   const pcolor = id => COLORS[pidx(id) % COLORS.length];
   const isBot = id => (id || '').startsWith('bot');
-  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000); // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
+  const isNear = id => isOn(id) || (awOn[id] && Date.now() - awOn[id] < 8000 && rows.some(r => r.pid === id)); /* 自己按离开的人没有报名那一行：不用等他 */ // 刚刚才闪断的人还算在：不要按开始的那一秒刚好断一下就没得玩
   const HALL = 'HALL'; // 大家默认都进这个大厅
   // 房间自己出的题目（房主在大厅打字加的）
   const myWords = st => { const t = String(((st.opts || {}).custom || {}).words || ''); return [...new Set(t.split(/[,，、。;；\n]/.test(t) ? /[,，、。;；\n]+/ : /\s+/).map(w => w.trim().slice(0, 10)).filter(Boolean))]; };
@@ -758,8 +758,9 @@
     start() {
       const G = GAMES[S.game];
       if (S.players.filter(p => isOn(p.id)).length < G.min) return fx.toast(G.name + ' 至少要 ' + G.min + ' 个在线的人');
-      save(st => {
-        const G2 = GAMES[st.game];
+      const g0 = S.gid || 0;
+      return save(st => {
+        const G2 = GAMES[st.game]; if ((st.gid || 0) !== g0) return false; // 连按两下、自动开始和「直接开始」撞在一起：只开一局
         const ids = st.players.map(p => p.id).filter(isNear).slice(0, G2.max); // 不在线的人不发牌
         if (ids.length < G2.min) return false;
         st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.rdy = null;
@@ -9147,6 +9148,7 @@
   const howHTML = how => { const s = (String(how || '').match(/[^。！？]*[。！？]?/g) || []).map(x => x.trim()).filter(Boolean); return s.length < 3 || /<\w/.test(how) ? `<p>${how}</p>` : `<ul class="howl">${s.map(x => `<li>${x.replace(/。$/, '')}</li>`).join('')}</ul>`; };
   const rdyNeed = V => V.players.filter(p => !isBot(p.id) && isNear(p.id)).map(p => p.id); // 要按「准备好」的人：在线的真人
   const rdyAll = V => rdyNeed(V).every(id => (V.rdy.ok || {})[id]);
+  const rdyLess = V => Math.max(0, GAMES[V.game].min - V.players.filter(p => isOn(p.id)).length); // 还差几个在线的人
   function hostReqHTML() { // 抢房主的提示
     const n = S && S.hostNo; if (n && n.id === me.id && Date.now() - n.at < 8000 && fx.once('hn' + n.at)) { fx.toast('房主说不给 😅'); sfx.err(); }
     const r = S && S.hostReq, age = r ? hrAge(r) : 0; if (!r || age > 15000) return '';
@@ -9247,7 +9249,8 @@
     const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
     if (inGame && G.record) { try { G.record(V); } catch (e) { console.error(e); } }
     try { statRec(V); } catch (e) { console.error(e); }
-    if (!inGame && V.rdy && isHost && rdyAll(V) && rdyFired !== V.rdy.at) { const at = (rdyFired = V.rdy.at); setTimeout(() => { if (S && S.rdy && S.rdy.at === at && S.phase === 'lobby') lobby.start(); }, 450); } // 全部人准备好：房主自动开始
+    if (!inGame && V.rdy && isHost && rdyAll(V) && !rdyLess(V) && rdyFired !== V.rdy.at) { // 全部人准备好：房主自动开始。人不够就等人回来；没存到（断网、刚好有人走）两秒后再来，不可以停在「马上开始」
+      const at = (rdyFired = V.rdy.at), still = () => S && S.rdy && S.rdy.at === at && S.phase === 'lobby'; setTimeout(async () => { if (still() && !(await lobby.start())) setTimeout(() => { if (still()) { rdyFired = 0; render(); } }, 2000); }, 450); }
     const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
     if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小

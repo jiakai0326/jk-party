@@ -137,7 +137,7 @@
       <div class="rdy-how"><b>怎么玩</b>${howHTML(G.how)}</div>
       <div class="rdy-lbl">谁准备好了</div>
       <div class="rdy-list">${need.map(id => `<div class="rdy-p ${ok[id] ? 'ok' : ''}"><span class="rm-ch ${rmPose(id, ok[id] ? 'cheer' : 'idle')}"></span><b class="nm">${esc(pname(id))}</b><em>${ok[id] ? '准备好了' : '在看规则'}</em></div>`).join('')}</div>
-      <div class="rdy-go">${mine ? `<p class="rdy-wait">你准备好了${left.length ? `，还在等 ${rmNames(left)}` : '，马上开始'}</p>` : '<button class="gl-btn" id="rdyOk">我看懂了，准备好</button>'}${isHost ? '<div class="rdy-host"><button class="gl-btn soft" id="rdyX">取消</button><button class="gl-btn soft" id="rdyGo">不等了，直接开始</button></div>' : ''}</div>
+      <div class="rdy-go">${mine ? `<p class="rdy-wait">你准备好了${left.length ? `，还在等 ${rmNames(left)}` : rdyLess(V) ? `。有人不在了，还差 ${rdyLess(V)} 个人` : '，马上开始'}</p>` : '<button class="gl-btn" id="rdyOk">我看懂了，准备好</button>'}${isHost ? '<div class="rdy-host"><button class="gl-btn soft" id="rdyX">取消</button><button class="gl-btn soft" id="rdyGo">不等了，直接开始</button></div>' : ''}</div>
     </div></div>`;
   }
 
