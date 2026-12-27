@@ -206,6 +206,7 @@
     if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
     for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
     for (const p of S.players) if (!isBot(p.id) && (awLive(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    if (S.phase === 'play') for (const id of awIds(S.g)) if (!isBot(id) && !awSeen[id]) awSeen[id] = now; // 这局里已经不在名单上的人（被请出去、走掉了）：我重开过网页就没见过他，也要开始算，不然全部人一直等他
     const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
     // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
     if (hg > 2 && !document.hidden && online.has(me.id)) {
