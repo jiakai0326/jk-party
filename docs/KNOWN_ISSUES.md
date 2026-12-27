@@ -2,6 +2,16 @@
 
 ## OPEN
 
+### 🪑 躲猫猫整条路（2026-12-27，agent/audit-hideroad）
+- 测试 `t_hdr_road`（纯 node，几部手机真的按、真的玩，约 70 秒）。工具 `test/lib_hdr.js`：`room / begin / skip / calm / auto / lock / at / prop / pokeAt / press / card`，只有画图和声音换成空的。
+- **房主的时间就是大家的时间**：房主锁屏几秒，回来要补上那几秒和躲的人的分（`hidMiss`），不然大家的钟往回跳。一个人玩不补，锁屏就是暂停。有的手机锁屏时 `performance.now` 也停，所以 `h.hidAt` 用 `Date.now` 自己记。
+- **一格会拆成几步跑**（`hidFrame`）：换阶段发生在第一步，剩下的步不可以再跑，要等 `hidEnter` 归零。
+- **「抓到了」只送一次**：漏掉的人从 `hids`（报时）的第三个数字知道，要走 `hidOnHit`，不可以只改 `h.got`，不然没有字。
+- **分身清单** 跟着 `hids` 的 `d` 走，五次带两次（排队只留最新那份，只带一次会刚好被盖掉）。刚丢、刚戳破的 3 秒内不动（`d.at`、`h.gone`）。分身的名字是随机的，不要改回 1、2、3。
+- 身体的 `fz` 是「多久没出声」。滑动的起点叫 `z0`，不要再叫 `fz`。
+- `hidMe`（自己手机记的）当房主就要记，旁边看的房主也要（`hidKeep`）。拿回来的时候要先看自己是不是已经变成抓的人。
+- 谁上场用 `seatIds(st, max)`（app.js），坐不下先请电脑让位。以前跟电脑玩过的电脑会留在房间，这个照旧。
+
 ### 🪝 勾勾乐整条路（2026-12-27，agent/audit-hookroad）
 - 测试 `t_hook_road`（纯 node，几部手机真的按、真的打）。工具 `test/lib_hookroad.js`：`room / begin / fight / brain / lock / wake / card`，只有画图换成空的。`W.sleep(id, ms)` = 锁屏，程式停住，讯息醒来才一起收到。
 - **换局会退回去**：「这局完了」是先画、再存。没网或撞在一起就退回上一局，等一下又来一次。所以 `gouNewRound` 留着上一局的人（`gou.was`），`gouUndo` 用回那一份。换局时会清掉的新东西，如果退回来还要用，记得放进 `gou.was.o`。
