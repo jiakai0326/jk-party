@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4106124' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4110772' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3779,14 +3779,18 @@ if (!keepLast) store.del('pg.lastRoom');
 if (typeof stopAllGames === 'function') stopAllGames();
 }
 let ckOff = 0, ckHas = 0, ckLow = 0, ckLast = 0, ckRoom = null;
-const rNow = () => Date.now() + ckOff;
+const rNow = () => (ckJump(), Date.now() + ckOff);
+let ckD = Date.now() - performance.now(), ckHid = false, ckAsk = null;
+function ckMove(k) { ckOff -= k; if (ckHas) store.set('pg.clk', { c: code, o: ckOff }); for (const [v, r] of atMap) atMap.set(v, r + k); for (const n of ['pg.at', 'pg.tk']) { const o = store.get(n, null); if (o) store.set(n, Object.fromEntries(Object.entries(o).map(([v, r]) => [v, r + k]))); } }
+function ckJump() { const d = Date.now() - performance.now(), k = d - ckD, hid = ckHid; ckHid = !!document.hidden; if (Math.abs(k) < 1500) return; ckD = d; if (k > 0 && hid) ckAsk = { t: performance.now(), m: -Infinity }; else ckMove(k); }
 function ckIn() { if (ckRoom === code) return; const o = store.get('pg.clk', null); ckRoom = code; ckLast = ckLow = 0; ckHas = o && o.c === code && isFinite(o.o) ? 1 : 0; ckOff = ckHas ? +o.o : 0; }
 function ckSee(st, live) {
-ckIn(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+ckIn(); ckJump(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+if (ckAsk && live) { ckAsk.m = Math.max(ckAsk.m, d); if (performance.now() - ckAsk.t > 2500) { const m = ckAsk.m; ckAsk = null; if (ckOff - m > 1500) return ckMove(ckOff - m); } }
 if (ckHas) ckOff = Math.max(ckOff, d); else if (live) { ckOff = ckLow ? Math.max(ckOff, d) : d; ckHas = 1; } else if (d > ckOff) { ckOff = d; ckLow = 1; } else return;
 if (ckHas && (ckOff !== was || !was)) store.set('pg.clk', { c: code, o: ckOff });
 }
-function ckPut(st) { ckIn(); if (ckHas || !st.clk || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } }
+function ckPut(st) { ckIn(); ckJump(); if (ckAsk && st.clk) return; if (ckHas || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } }
 let Sreal = null, provT = null;
 function provDrop() { clearTimeout(provT); provT = null; if (Sreal) { S = Sreal; Sreal = null; return true; } return false; }
 function provShow(st) { if (busy || !S || !stOK(st)) return; ckSee(st, 1); if (!Sreal) Sreal = S; S = netClean(st); clearTimeout(provT); provT = setTimeout(() => { if (provDrop()) render(); }, 1500); netDraw(); }
@@ -4311,12 +4315,12 @@ return { t, tk, cd, once, el, fly, pop, banner, confetti, emoji, toast, flash, s
 })();
 const atMap = new Map(); let atJoin = -1e9;
 const myAt = (v, lead = 0) => {
-if (!v) return v; let r = atMap.get(v); if (r != null) return r;
+if (!v) return v; ckJump(); let r = atMap.get(v); if (r != null) return r;
 const o = store.get('pg.at', {}) || {}, n = Date.now() + lead;
 if (o[v] != null) r = Math.min(o[v], n); else { r = performance.now() - atJoin < 4000 ? Math.min(v, n) : Math.abs(n - v) < 2500 ? v : n; if (r !== v) store.set('pg.at', Object.fromEntries([...Object.entries(o).slice(-7), [v, r]])); }
 if (atMap.size > 300) atMap.clear(); atMap.set(v, r); return r;
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) atJoin = performance.now(); });
+document.addEventListener('visibilitychange', () => { ckJump(); if (!document.hidden) atJoin = performance.now(); });
 const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
 const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
 const RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
@@ -5857,7 +5861,7 @@ const g = V.g, key = V.gid + ':' + g.seed;
 if (sn && sn.key === key) return sn;
 snStop();
 const canvas = document.createElement('canvas'), N = g.N;
-sn = { key, canvas, raf: 0, N, local: performance.now() + 3600, acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
+sn = { key, canvas, raf: 0, N, local: fx.cd('snake:' + key, 3600), acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
 g.ids.forEach(id => { sn.best[id] = 0; sn.kills[id] = 0; });
 if (g.mode === 'grow') for (let i = 0; i < g.food; i++) snPlaceFood(g, i, 0);
 if (g.mode === 'land') {
@@ -5868,6 +5872,8 @@ for (let k = 0; k < Math.round(N * N / 70); k++) { const x = Math.floor(r() * N)
 const mineIds = [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])].filter(id => g.ids.includes(id));
 mineIds.forEach(id => { sn.mine[id] = { id, cells: [], dir: 1, q: [], alive: false, respawn: 0, inv: 0, grow: 0, best: 0, bot: isBot(id), first: true }; });
 g.ids.forEach(id => { if (!sn.mine[id]) sn.rem[id] = { cells: [], dir: 1, alive: false, at: 0 }; });
+const old = rel.get('snake:' + key);
+if (old) { SN.unrle(old.o, sn.own); Object.assign(sn, { best: old.b, kills: old.k, out: old.u }); for (const id in old.m) if (sn.mine[id]) { Object.assign(sn.mine[id], old.m[id], { q: [], bot: isBot(id) }); if (sn.mine[id].alive) sn.mine[id].inv = 12; } old.f.forEach((k, i) => k && sn.foods[i] && snPlaceFood(g, i, k)); }
 let o = null;
 const turn = d => { const s = sn && sn.mine[me.id]; if (!s) return; const last = s.q.length ? s.q[s.q.length - 1] : s.dir; if (d === last || (d + 2) % 4 === last) return; if (s.q.length < 2) s.q.push(d); };
 canvas.addEventListener('pointerdown', e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} o = [e.clientX, e.clientY]; });
@@ -5894,6 +5900,7 @@ if (c !== sn.cdn && c >= 0 && c <= 3) { sn.cdn = c; if (c > 0) sfx.tick(); else 
 if (now >= sn.local && left > 0 && G2.ph === 'run' && !sn.forceEnd) {
 sn.acc += dt;
 while (sn.acc >= SN.TICK) { sn.acc -= SN.TICK; snTick(G2, now); }
+rel.put('snake:' + key, () => ({ o: SN.rle(sn.own), b: sn.best, k: sn.kills, u: sn.out, f: sn.foods.map(f => f.k), m: sn.mine }));
 snNet(G2, now);
 }
 if (G2.mode === 'land' && role === 'host' && G2.ph === 'run' && now >= sn.local + 1500) {
@@ -8210,6 +8217,7 @@ ftStop();
 const c = ftCourse(ftKey(g), g.hell), canvas = document.createElement('canvas');
 ft = { key, c, canvas, rings: g.rings.map((r, k) => ftNewRing(k, g.rings.length, g.mode !== 'vs', g.hell)), gone: new Set(), inp: {}, my: { off: 0, f: false, gas: 1, dir: 0, tw: 0 }, sent: 0, sentK: '', snap: 0, done: {}, ended: false, puffs: [], pops: [], c0: 9, last: performance.now(), hitAt: 0, botGas: {}, botOff: {} };
 g.rings.forEach(r => r.ids.forEach(id => (ft.inp[id] = { off: 0, f: false, tw: 0 })));
+const old = role === 'host' && rel.get('fart:' + key); if (old) { old.r.forEach((r, k) => ft.rings[k] && Object.assign(ft.rings[k], r, { cor: null })); old.g.forEach(id => ft.gone.add(id)); ft.done = old.d; }
 const kmap = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 };
 ft.kd = e => { if (e.key in kmap) { ft.my.dir = kmap[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowUp') { ft.my.hold = true; e.preventDefault(); } };
 ft.ku = e => { if (e.key in kmap && ft.my.dir === kmap[e.key]) ft.my.dir = 0; if (e.key === ' ' || e.key === 'ArrowUp') ft.my.hold = false; };
@@ -8242,7 +8250,7 @@ ft.botGas[id] = clamp(gas + (p.f ? (ring.buff > 0 ? 0 : -FT.GD) : FT.GR) * dt, 0
 function ftFrame() {
 const G = S && S.phase === 'play' && S.game === 'fart' && S.g; if (!G || !ft) return;
 const now = performance.now(), dt = Math.min(0.05, (now - ft.last) / 1000); ft.last = now;
-const K = `fart:${S.gid}:${G.seed}`, el = fx.t(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
+const K = `fart:${S.gid}:${G.seed}`, el = fx.tk(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
 const cc = Math.ceil(-el); if (cc !== ft.c0 && cc >= 0 && cc <= 3) { ft.c0 = cc; if (cc > 0) sfx.tick(); else sfx.go(); }
 const mk = ftRingOf(G, me.id), my = ft.my;
 if (mk >= 0) {
@@ -8279,6 +8287,7 @@ if (r.inv > 0) return;
 const ev = { t: 'fd', k, why: hz.why, key: hz.key, l: G.mode !== 'vs' ? r.lives - 1 : 0 }; bcast(ev); ftEvt(ev);
 });
 if (role === 'host' && G.ph === 'run') {
+if (run && !ft.ended) rel.put('fart:' + ft.key, () => ({ r: ft.rings, g: [...ft.gone], d: ft.done }));
 if (now - ft.snap > 100) { ft.snap = now; bcast({ t: 'fs', e: Math.round(el * 1000), r: ft.rings.map(r => [r.x, r.y, r.vx, r.vy, r.th, r.om, r.dead, r.inv, r.lives, r.cp, r.buff, r.out ? 1 : 0].map(v => Math.round(v * 100) / 100)), g: [...ft.gone], b: Object.fromEntries(G.rings.flatMap(r => r.ids).filter(isBot).map(id => [id, [Math.round(ft.inp[id].off * 100) / 100, ft.inp[id].f ? 1 : 0]])) }); }
 if (run) G.rings.forEach((r, k) => { if (!ft.done[k] && ft.rings[k].y < -ft.c.L) { ft.done[k] = Math.round(el * 10) / 10; sfx.big(); } });
 const timeUp = G.mode === 'star' && el >= FT_STAR_T, all = G.rings.every((r, k) => ft.done[k] || ft.rings[k].out), first = G.mode === 'vs' && G.rings.some((r, k) => ft.done[k]);
@@ -9582,7 +9591,7 @@ function ttSetup(V) {
 const g = V.g, key = V.gid + ':' + g.seed; if (tt && tt.key === key) return tt; ttStop();
 tt = { key, canvas: document.createElement('canvas'), b: Array(200).fill(-1), bag: [], cur: null, x: 3, y: 0, rot: 0, fall: 0, lines: 0, sent: 0, garb: 0, dead: false, last: performance.now(), opp: {}, bsent: 0, lock: 0 };
 tt.kd = e => { const m = { ArrowLeft: () => ttMove(-1), ArrowRight: () => ttMove(1), ArrowUp: () => ttRot(), ArrowDown: () => ttDrop(false), ' ': () => ttDrop(true) }[e.key]; if (m && !tt.dead) { m(); e.preventDefault(); } };
-window.addEventListener('keydown', tt.kd); ttNext();
+window.addEventListener('keydown', tt.kd); const old = rel.get('tetris:' + key); if (old) Object.assign(tt, old); else ttNext(); if ((g.dead || {})[me.id]) tt.dead = true;
 const loop = () => { if (!tt || tt.key !== key) return; ttFrame(); tt.raf = requestAnimationFrame(loop); }; tt.raf = requestAnimationFrame(loop);
 return tt;
 }
@@ -9604,7 +9613,7 @@ function ttOut(st, id, lines) { const g = st.g; if (g.ph !== 'play') return fals
 function ttFrame() {
 const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
 const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
-const el = fx.t('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id);
+const el = fx.tk('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id); if (inG && el >= 0 && G.ph === 'play') rel.put('tetris:' + tt.key, () => { const { b, bag, cur, x, y, rot, lines, sent, garb, dead } = tt; return { b, bag, cur, x, y, rot, lines, sent, garb, dead }; });
 if (inG && el >= 0 && !tt.dead && G.ph === 'play') { const spd = Math.max(0.12, 0.8 - el / 150 - tt.lines * 0.01); tt.fall += dt; if (tt.soft) tt.fall += dt * 8; if (tt.fall > spd) { tt.fall = 0; ttDrop(false); } if (now - tt.bsent > 500) { tt.bsent = now; const h = []; for (let c = 0; c < 10; c++) { let r = 0; while (r < 20 && tt.b[r * 10 + c] < 0) r++; h.push(20 - r); } bcast({ t: 'tb', id: me.id, h, l: tt.lines }); } }
 ttDraw(G, el);
 }
@@ -9654,7 +9663,7 @@ stop() { if (mo) { clearInterval(mo.iv); mo = null; } },
 onMsg(m) { if (!mo) return; if (m.t === 'mh' && role === 'host') moClaim(m.m, m.id); if (m.t === 'mw') moApply(m.m, m.by); },
 render(V) {
 const g = V.g, inG = g.ids.includes(V.you), key = V.gid + ':' + g.seed;
-if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false }; mo.iv = setInterval(() => moTick(), 50); }
+if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false, ...rel.get('mole:' + key) }; mo.iv = setInterval(() => moTick(), 50); }
 if (g.ph === 'over') { const rk = g.rank || []; return { html: `<div class="spy"><div class="spy-t big">🐹 打地鼠王</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${(g.score || {})[id] || 0} 分</b></div>`).join('')}</div></div><div class="startbar"><div>${kt.endBar('mo')}</div></div>`, bind() { kt.bindEnd('mo'); if (fx.once('modone:' + g.seed)) rk[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose(); } }; }
 return {
 html: `<div class="spy"><div class="spy-t">⏱ <span id="moT">45</span>　我 <b id="moMe">0</b> 分</div><div class="moleb">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-h="${i}"><span class="mol"></span></button>`).join('')}</div><div class="klist" id="moSc"></div></div>`,
@@ -9664,7 +9673,7 @@ bind() { $$('.hole').forEach(b => (b.onpointerdown = e => { e.preventDefault(); 
 };
 function moTick() {
 const G = S && S.phase === 'play' && S.game === 'mole' && S.g; if (!G || !mo) return;
-const el = fx.t('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el));
+const el = fx.tk('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el)); if (G.ph === 'play') rel.put('mole:' + mo.key, () => ({ got: Object.fromEntries(Object.entries(mo.got).filter(e => e[1] === true)), applied: mo.applied || {}, score: mo.score }));
 const tEl = $('#moT'); if (tEl) tEl.textContent = el < 0 ? `${Math.ceil(-el)}…` : left;
 $$('.hole').forEach(b => { const h = +b.dataset.h, m = mo.list.find(x => x.h === h && el >= x.t && el < x.t + x.d && mo.got[x.i] !== true && typeof mo.got[x.i] !== 'string'); const sp = b.querySelector('.mol'); if (m) { b.dataset.m = m.i; b.className = 'hole up ' + m.k; sp.textContent = m.k === 'bomb' ? '💣' : m.k === 'gold' ? '🌟' : '🐹'; } else { b.dataset.m = ''; if (!b.classList.contains('hit') || Math.random() < 0.2) b.className = 'hole'; sp.textContent = ''; } });
 const me2 = $('#moMe'); if (me2) me2.textContent = mo.score[me.id] || 0;
@@ -20305,6 +20314,7 @@ zj.hp[id] = ZJ.HP; zj.ar[id] = 0; if (id === me.id) return;
 if (isBot(id) && role === 'host') zj.bots[id] = zjBotNew(zjBody(sp[id]));
 else zj.pos[id] = { ...zjBody(sp[id]), tx: null };
 });
+const o = rel.get('snipe:' + zj.key + ':' + G.round); if (o) { const { me: q, ...r } = o; Object.assign(zj, r, { htaken: { ...r.taken } }); Object.assign(zj.me, q); }
 const f = $('#zjFeed'); if (f) f.innerHTML = '';
 }
 function zjLive() { const G = zjG(); if (!G || !zj || G.ph !== 'play' || zj.round !== G.round || !zjAlive(G, me.id)) return false; const el = zjEl(G); return el >= 0 && el < ZJ.R_TIME; }
@@ -20560,6 +20570,7 @@ function zjFrame() {
 const G = zjG(); if (!G || !zj) return;
 const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; zj.rdt = rdt;
 if (G.ph === 'play' && zj.round !== G.round) zjNewRound(G);
+if (G.ph === 'play') rel.put('snipe:' + zj.key + ':' + G.round, () => { const { x, z, y, yaw, inv, sc, mag } = zj.me; return { hp: zj.hp, ar: zj.ar, taken: zj.taken, me: { x, z, y, yaw, inv, sc, mag } }; });
 for (const id of Object.keys(G.dead || {})) if (!zj.dead[id]) { zj.dead[id] = 1; zj.hp[id] = 0; }
 if (zj.hs !== role) { zj.hs = role; zjHostSwap(G); }
 const el = zjEl(G), run = G.ph === 'play' && el >= 0 && el < ZJ.R_TIME, m = zj.me, alive = zjAlive(G, me.id);
@@ -21380,7 +21391,7 @@ const hit = r && zpHitTest(r.pers, r.W / 2, r.H / 2); let nm = '';
 if (hit && G.mode !== 'solo') { const col = hit.p.col || (img && zpSample(img, hit.p.chest)), m = col && zpMatch(G, col, me.id); if (m && m.id) nm = (m.mate || !zpFoe(G, me.id, m.id) ? '🤝 ' : '🎯 ') + pname(m.id); }
 zp.aim = hit ? hit.part : null; zp.aimNm = nm;
 }
-function zpSoloSave() { if (!zp || zp.soloSent) return; zp.soloSent = 1; const G = zpG(); if (!G) return; const mid = me.id, sc = { sc: zp.score, sh: zp.sh, hi: zp.hi, hs: zp.hs }; save(st => { const g = st.g; if (!g || g.seed !== G.seed) return false; g.ps = { ...(g.ps || {}), [mid]: sc }; }); }
+function zpSoloSave() { if (!zp || zp.soloSent) return; zp.soloSent = 1; const G = zpG(); if (!G) return; const mid = me.id, sc = { sc: zp.score, sh: zp.sh, hi: zp.hi, hs: zp.hs }; saveSure(st => { const g = st.g; if (!g || g.seed !== G.seed) return false; g.ps = { ...(g.ps || {}), [mid]: sc }; if (g.ph === 'over') g.rank = zpRank(g); }); }
 function zpHud(G, el, E, now) {
 const hc = zp.hc || (zp.hc = {}), set = (s, v, prop = 'textContent') => { if (hc[s] === v) return; const e = zpQ(s); if (e) { e[prop] = v; hc[s] = v; } };
 const solo = G.mode === 'solo', r = zp.root;
@@ -21483,7 +21494,7 @@ return {
 html: `<div class="cv" id="zpCv">${over}</div>`,
 bind() {
 on('zpAgain', lobby.start); on('zpLobby', lobby.toLobby);
-if (g.ph === 'over') { if (zp) { zpCamOff(); zpWake(false); } if (fx.once('zpDone:' + g.seed)) { const won = solo ? g.rank[0] === V.you : g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.rank[0] === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); } return; }
+if (g.ph === 'over') { if (zp && solo && inG && zp.seed === g.seed) zpSoloSave(); if (zp) { zpCamOff(); zpWake(false); } if (fx.once('zpDone:' + g.seed)) { const won = solo ? g.rank[0] === V.you : g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.rank[0] === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); } return; }
 if (!inG) return;
 const s = zpSetup(V), cv = $('#zpCv'); if (cv && s.root.parentNode !== cv) cv.insertBefore(s.root, cv.firstChild);
 s.root.classList.toggle('reg', g.ph === 'reg'); s.root.classList.toggle('play', g.ph === 'play');
@@ -25410,6 +25421,7 @@ const m = { t: 'hrs', w: h.wave, ph: HRD_PH.indexOf(h.ph), pt: r(Math.max(0, h.p
 p: G.ids.map(id => [Math.ceil(h.hp[id]), h.mx[id], h.down[id] ? 1 : 0, Math.round((h.rev[id] || 0) * 100), h.grab[id] || 0]), g: h.gates.map(v => Math.ceil(v)),
 c: h.crates.flatMap(c => [c.id, HRD_CK.indexOf(c.ty), r(c.x), r(c.z)]), u: h.tur.flatMap(t => [r(t.x), r(t.z)]),
 b: Object.entries(h.bots).map(([id, b]) => [G.ids.indexOf(id), r(b.x), r(b.z), Math.round(b.a * 100), b.f ? 1 : 0, b.act ? 1 : 0]) };
+if (performance.now() - (h.stT || 0) > 2000) { h.stT = performance.now(); m.s = G.ids.map(id => { const s = hrdStatOf(id); return [s.k, Math.round(s.d), s.r, Math.round(s.g), s.dn]; }); }
 if (h.slam) m.sl = [r(h.slam.x), r(h.slam.z), r(h.slam.r), Math.round(h.slam.p * 100)];
 return m;
 }
@@ -25485,6 +25497,7 @@ const id = G.ids[i]; if (!id) return; const was = h.hp[id];
 if (id === me.id && r[0] < was && !r[2]) hrdOuch(was - r[0] > 4 ? 1 : 0.3);
 h.hp[id] = r[0]; h.mx[id] = r[1]; if (r[2]) h.down[id] = 1; else delete h.down[id]; h.rev[id] = r[3] / 100; if (r[4]) h.grab[id] = r[4]; else delete h.grab[id];
 });
+(m.s || []).forEach((s, i) => { if (G.ids[i]) h.stat[G.ids[i]] = { k: s[0], d: s[1], r: s[2], g: s[3], dn: s[4] }; });
 (m.g || []).forEach((v, i) => { if (v < h.gates[i]) h.gfl[i] = 0.15; h.gates[i] = v; });
 const C = m.c || []; h.crates = []; for (let i = 0; i < C.length; i += 4) h.crates.push({ id: C[i], ty: HRD_CK[C[i + 1]], x: C[i + 2] / 10, z: C[i + 3] / 10 });
 const U = m.u || []; if (U.length / 2 !== h.tur.length) { h.tur = []; for (let i = 0; i < U.length; i += 2) h.tur.push({ x: U[i] / 10, z: U[i + 1] / 10, ft: 0, a: 0 }); }
@@ -25568,6 +25581,7 @@ const h = hrd;
 if (role === 'host' && !h.queue) hrdHostInit(G, true);
 else if (role !== 'host' && h.queue) hrdHostOff();
 if (h.inG) hrdMe(G, dt, now);
+if (h.ph !== 'end') rel.put('horde:' + h.key, () => ({ my: { up: h.up, ammo: h.ammo, amax: h.amax, nade: h.nade, stat: h.stat }, h: { hp: h.hp, mx: h.mx, down: h.down, gates: h.gates, tur: h.tur }, bu: Object.fromEntries(Object.entries(h.bots).map(([id, b]) => [id, b.up])) }));
 if (role === 'host') hrdHost(G, dt, now);
 else { if (h.ph === 'pre' || h.ph === 'shop') h.pt = Math.max(0, h.pt - dt); for (const e of h.en.values()) { hrdGlide(e, dt, now); e.fl = Math.max(0, e.fl - dt); } }
 for (const [id, p] of Object.entries(h.pos)) {
@@ -25793,6 +25807,7 @@ h.canvas.className = 'hrd2d'; let bo = 0;
 g.ids.forEach((id, i) => { const a = i / g.ids.length * 6.283 + 0.5, x = Math.cos(a) * 4, z = Math.sin(a) * 4; h.hp[id] = h.mx[id] = HRD.HP; hrdStatOf(id);
 if (id === me.id) h.me = hrdBody(x, z); else if (isBot(id) && role === 'host') h.bots[id] = { ...hrdBody(x, z), up: { rate: 1, dmg: 1, pierce: 0, multi: 0 }, th: Math.random() * 0.4, goal: null, bo: bo++, nt: 10 + Math.random() * 10 }; else h.pos[id] = { ...hrdBody(x, z), tx: null }; });
 if (!h.me) h.me = hrdBody(0, 3);
+const old = rel.get('horde:' + key); if (old) { Object.assign(h, old.my); if (role === 'host') { Object.assign(h, old.h); for (const id in h.bots) if (old.bu[id]) h.bots[id].up = old.bu[id]; } }
 if (role === 'host') hrdHostInit(g, false);
 const MOVE = { w: 1, a: 1, s: 1, d: 1 };
 h.kd = e => { const k = (e.key || '').toLowerCase(); if (MOVE[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); hrdThrow(); } if (k === 'shift') hrdDash(); if (k === 'e') { if (!hrdStruggle()) h.hold = 1; } };
@@ -26387,7 +26402,12 @@ L.sp[2] = mvrFloor(h, L.sp[0], L.sp[1]); h.mv.p = 0;
 L.items.forEach((o, i) => { h.it.push({ k: o.k, x: o.x, z: o.z, y: mvrFloor(h, o.x, o.z), a: o.a, st: 0, vx: 0, vz: 0, vy: 0, w: 0, by: [], ox: 0, oz: 0, oy: 0, oa: 0, dm: 0, d0: 0, s0: 0, ch: -9, ft: 0 }); if (o.k === 'cat') h.ci = i; if (o.k === 'gramps') h.gi = i; });
 if (h.ci >= 0) { h.ct.j = h.it.findIndex(o => o.k === 'sofa'); const c = h.it[h.ci], o = h.it[h.ct.j]; c.x = o.x; c.z = o.z; c.y = o.y + 0.45; }
 G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 6 ? 0.95 : G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
-h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (h.r3) mvr3Level();
+h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) mvr3Level();
+}
+const mvrKeep = () => { const h = mvr; return { t: mvr2(h.t), pen: h.pen, br: h.br, nz: Math.round(h.nz), wn: h.wn, mv: h.mv, ct: h.ct, st: h.stat, me: [mvr2(h.me.x), mvr2(h.me.z), mvr2(h.me.y)], it: h.it.map((o, i) => mvrItPack(h, i)) }; };
+function mvrBack(h, o) {
+if (!o || !o.it || o.it.length !== h.it.length) return; Object.assign(h, { t: o.t, pen: o.pen, br: o.br, nz: o.nz, wn: o.wn, w0: o.wn }); Object.assign(h.mv, o.mv); Object.assign(h.ct, o.ct); Object.assign(h.stat, o.st); if (h.inG) [h.me.x, h.me.z, h.me.y] = o.me;
+o.it.forEach((a, i) => { const it = h.it[i], s = a[1]; Object.assign(it, { x: a[2], z: a[3], y: a[4], a: a[5], dm: a[10], d0: a[10], mvd: a[11] & 2 ? 1 : 0, ch: h.t }); if (s === 4) { it.st = it.s0 = 4; it.sl = a[12]; mvrSlot(h, it); } else if (s === 5) { it.st = 5; it.wt = 1.6; } else if (s) { it.st = 3; it.tv = 0; } });
 }
 function mvrLead(h, on) {
 const e = on && h.G.ph === 'play' ? h.acc : 0;
@@ -26398,7 +26418,7 @@ function mvrFrame() {
 const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h);
 if (G.ph === 'play') {
 if (role === 'host' || h.auto) { if (!h.nav) { mvrNav(h); for (const o of h.it) if (MVR_K[o.k].big) mvrPlan(h, o.k); } mvrPlanRun(h, 6000); }
-mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); }
+mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); } if (role === 'host' && !h.sent) rel.put('movers:' + h.lvKey, mvrKeep);
 if (h.t < 0 && h.t > -3) { const n = Math.ceil(-h.t); if (fx.once('mvrc:' + h.key + h.lvKey + ':' + n)) sfx.tick(); } else if (h.t >= 0 && fx.once('mvrgo:' + h.key + h.lvKey)) sfx.go();
 if (!h.local) { const gap = netGap(); if (h.inG && now - h.meT >= Math.max(MVR.SEND, gap * 0.9)) { h.meT = now; mvrSendMe(); } if (role === 'host' && now - h.snT >= Math.max(MVR.SNAP, gap * 0.9)) { h.snT = now; const f = now - h.fsT > 1300; if (f) h.fsT = now; mvrSnap(G, f); } }
 } else { h.endT += raw; for (const id of G.ids) { const p = h.p[id]; if (p) { p.ux = p.uz = p.vx = p.vz = 0; p.mv = 0; p.tx = null; } } if (role === 'host' && G.ph === 'clear' && h.endT > MVR.NEXT / 1000 && G.ids.some(id => id !== me.id && !isBot(id))) { h.endT = -99; mvrNext(); } }
@@ -29125,7 +29145,7 @@ if (role !== 'host' || busy || now < awHold) return;
 const off = id => awGone(id) >= lim; if (!l.some(x => x[1] >= lim) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g)) && !(AWAY_DUE_CO[S.game] && AWAY_DUE_CO[S.game](g))) return;
 const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
 }
-let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);
+let awHold = 0; setInterval(() => { try { ckJump(); awTick(); } catch (e) { console.error(e); } }, 1000);
 const lk1C = new Map(); let lk1Z = 0;
 const lk1Drop = () => { for (const c of lk1C.values()) c.width = c.height = 1; lk1C.clear(); };
 let lk1M = null, lk1E = 0, lk1F = 0;
@@ -29816,6 +29836,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.104.0', d: '2026-12-27', t: ['玩到一半有人的手机时间自己调，大家的倒数不会再少几十秒', '搬家总动员：房主重开网页，搬上车的和时间会接着，不用从头搬', '贪吃蛇、方块大战、打地鼠：重开网页，分数和时间接着', '屁屁泳圈、尸潮守夜、孤岛狙击：重开网页，血、位置、升级接着', '真人枪战练枪：最后一刻断网，分数会补回来'] },
 { v: '0.103.0', d: '2026-12-27', t: ['🔄 玩到一半重开网页：很多游戏会接着玩，血、分数、位置都还在', '📶 关键那一刻断网：进的球、过的关、扣的命会补回来', '⏱️ 手机时间不准也没关系：倒数每个人都一样，按钮按得动', '🎨 你画我猜：断网和重开网页之后，画会补回来，每个人看到一样', '🙋 轮到的人走了：最多等 25 秒就继续，不会全部人卡住'] },
 { v: '0.102.0', d: '2026-12-27', t: ['躲猫猫：房主锁屏几秒，大家的时间不会往回跳，躲的人那几秒的分也会补', '躲猫猫：断线时被抓，回来会讲「被抓到了」；刚被抓就重开网页不会还是衣柜；分身断过线也看得到', '先跟电脑玩、朋友后来才到，坐不下会先请电脑让位，朋友不会变成旁边看', '按「有新版」会先在后台下载好才换，人留在房间；没下载到会讲一声', '一局接一局玩的人，也会早一点看到有新版'] },
 { v: '0.101.0', d: '2026-12-27', t: ['勾勾乐：倒下的人不会在别人手机上又站起来；刚倒下就重开网页也不会满血复活', '勾勾乐：断网、很多人同时按准备，都看得到 3 2 1；打完时锁屏，回来评分会自己补', '同名的两个人分得出了：第二个会显示「阿明 2」', '转盘转到一半离开或开始了不会卡住；换队、抢位置慢了一步会讲「来不及」', '按「下一场」或开杯赛那一秒刚好断线的人照样有得玩；台球杯「剩几分钟」每台一样'] },
@@ -29886,7 +29907,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.103.0';
+const APP_V = '0.104.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);

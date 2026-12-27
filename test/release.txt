@@ -247,3 +247,12 @@ t_gma_all:out3 70
 t_gma_all:many1 90
 t_gma_all:many2 90
 t_gma_all:many3 90
+# 手机自动对时、重开网页接着玩、最后一刻断网 / 锁屏 / 关掉 / 走掉（2026-12-27，纯 node）
+t_gmc_clock 60
+t_gmc_rel 130
+t_gmc_end:a 150
+t_gmc_end:b 120
+t_gmc_end:c 140
+t_gmc_end:d 130
+t_gmc_end:e 160
+t_gmc_end:f 180

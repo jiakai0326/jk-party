@@ -401,6 +401,7 @@
       p: G.ids.map(id => [Math.ceil(h.hp[id]), h.mx[id], h.down[id] ? 1 : 0, Math.round((h.rev[id] || 0) * 100), h.grab[id] || 0]), g: h.gates.map(v => Math.ceil(v)),
       c: h.crates.flatMap(c => [c.id, HRD_CK.indexOf(c.ty), r(c.x), r(c.z)]), u: h.tur.flatMap(t => [r(t.x), r(t.z)]),
       b: Object.entries(h.bots).map(([id, b]) => [G.ids.indexOf(id), r(b.x), r(b.z), Math.round(b.a * 100), b.f ? 1 : 0, b.act ? 1 : 0]) };
+    if (performance.now() - (h.stT || 0) > 2000) { h.stT = performance.now(); m.s = G.ids.map(id => { const s = hrdStatOf(id); return [s.k, Math.round(s.d), s.r, Math.round(s.g), s.dn]; }); } // 打倒几只：两秒给大家一次，房主走了新房主才接得到
     if (h.slam) m.sl = [r(h.slam.x), r(h.slam.z), r(h.slam.r), Math.round(h.slam.p * 100)];
     return m;
   }
@@ -477,6 +478,7 @@
       if (id === me.id && r[0] < was && !r[2]) hrdOuch(was - r[0] > 4 ? 1 : 0.3);
       h.hp[id] = r[0]; h.mx[id] = r[1]; if (r[2]) h.down[id] = 1; else delete h.down[id]; h.rev[id] = r[3] / 100; if (r[4]) h.grab[id] = r[4]; else delete h.grab[id];
     });
+    (m.s || []).forEach((s, i) => { if (G.ids[i]) h.stat[G.ids[i]] = { k: s[0], d: s[1], r: s[2], g: s[3], dn: s[4] }; });
     (m.g || []).forEach((v, i) => { if (v < h.gates[i]) h.gfl[i] = 0.15; h.gates[i] = v; });
     const C = m.c || []; h.crates = []; for (let i = 0; i < C.length; i += 4) h.crates.push({ id: C[i], ty: HRD_CK[C[i + 1]], x: C[i + 2] / 10, z: C[i + 3] / 10 });
     const U = m.u || []; if (U.length / 2 !== h.tur.length) { h.tur = []; for (let i = 0; i < U.length; i += 2) h.tur.push({ x: U[i] / 10, z: U[i + 1] / 10, ft: 0, a: 0 }); }
@@ -563,6 +565,7 @@
     if (role === 'host' && !h.queue) hrdHostInit(G, true); // 半路变成房主
     else if (role !== 'host' && h.queue) hrdHostOff();
     if (h.inG) hrdMe(G, dt, now);
+    if (h.ph !== 'end') rel.put('horde:' + h.key, () => ({ my: { up: h.up, ammo: h.ammo, amax: h.amax, nade: h.nade, stat: h.stat }, h: { hp: h.hp, mx: h.mx, down: h.down, gates: h.gates, tur: h.tur }, bu: Object.fromEntries(Object.entries(h.bots).map(([id, b]) => [id, b.up])) }));
     if (role === 'host') hrdHost(G, dt, now);
     else { if (h.ph === 'pre' || h.ph === 'shop') h.pt = Math.max(0, h.pt - dt); for (const e of h.en.values()) { hrdGlide(e, dt, now); e.fl = Math.max(0, e.fl - dt); } }
     for (const [id, p] of Object.entries(h.pos)) { // 别人：顺顺地追 + 假的弹道（只是画）
@@ -798,6 +801,7 @@
     g.ids.forEach((id, i) => { const a = i / g.ids.length * 6.283 + 0.5, x = Math.cos(a) * 4, z = Math.sin(a) * 4; h.hp[id] = h.mx[id] = HRD.HP; hrdStatOf(id);
       if (id === me.id) h.me = hrdBody(x, z); else if (isBot(id) && role === 'host') h.bots[id] = { ...hrdBody(x, z), up: { rate: 1, dmg: 1, pierce: 0, multi: 0 }, th: Math.random() * 0.4, goal: null, bo: bo++, nt: 10 + Math.random() * 10 }; else h.pos[id] = { ...hrdBody(x, z), tx: null }; });
     if (!h.me) h.me = hrdBody(0, 3);
+    const old = rel.get('horde:' + key); if (old) { Object.assign(h, old.my); if (role === 'host') { Object.assign(h, old.h); for (const id in h.bots) if (old.bu[id]) h.bots[id].up = old.bu[id]; } } // 重开网页：升级过的、打倒几只、血、门接着（这一波重来）
     if (role === 'host') hrdHostInit(g, false);
     const MOVE = { w: 1, a: 1, s: 1, d: 1 };
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (MOVE[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); hrdThrow(); } if (k === 'shift') hrdDash(); if (k === 'e') { if (!hrdStruggle()) h.hold = 1; } };

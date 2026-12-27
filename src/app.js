@@ -593,14 +593,20 @@
   // ⏱ 房间的钟：每部手机的时间可能差几十秒（自己调过、没有自动对时）。写进房间状态的时间（g.at、g.end、g.st0…）和拿来比的「现在」一律用 rNow()，不可以用 Date.now()。
   // 每次存房间都带一个 clk（那一刻房间几点）。别人收到就知道自己差多少：路上一定会慢一点，所以取最大的那次 = 最准。旧版手机不会更新 clk，同一个 clk 只看一次。
   let ckOff = 0, ckHas = 0, ckLow = 0, ckLast = 0, ckRoom = null;
-  const rNow = () => Date.now() + ckOff;
+  const rNow = () => (ckJump(), Date.now() + ckOff);
+  // 玩到一半手机自动对时，Date 会突然跳几十秒（performance 不会跳）：跳多少就补回多少，房间几点不变。以前往前跳的人一存，全部人的倒数都少 40 秒。
+  // 锁屏回来多出来的时间，分不出是睡掉的还是跳的（iPhone 锁屏时 performance 会停）：先不动，等别人送来的时间再对（ckAsk），对好之前不写 clk 给别人。
+  let ckD = Date.now() - performance.now(), ckHid = false, ckAsk = null;
+  function ckMove(k) { ckOff -= k; if (ckHas) store.set('pg.clk', { c: code, o: ckOff }); for (const [v, r] of atMap) atMap.set(v, r + k); for (const n of ['pg.at', 'pg.tk']) { const o = store.get(n, null); if (o) store.set(n, Object.fromEntries(Object.entries(o).map(([v, r]) => [v, r + k]))); } }
+  function ckJump() { const d = Date.now() - performance.now(), k = d - ckD, hid = ckHid; ckHid = !!document.hidden; if (Math.abs(k) < 1500) return; ckD = d; if (k > 0 && hid) ckAsk = { t: performance.now(), m: -Infinity }; else ckMove(k); }
   function ckIn() { if (ckRoom === code) return; const o = store.get('pg.clk', null); ckRoom = code; ckLast = ckLow = 0; ckHas = o && o.c === code && isFinite(o.o) ? 1 : 0; ckOff = ckHas ? +o.o : 0; } // 重开网页：接着用自己记着的
   function ckSee(st, live) { // live = 别人刚刚才送来的；从数据库读的可能是很久以前存的，只能当「至少差这么多」
-    ckIn(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+    ckIn(); ckJump(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+    if (ckAsk && live) { ckAsk.m = Math.max(ckAsk.m, d); if (performance.now() - ckAsk.t > 2500) { const m = ckAsk.m; ckAsk = null; if (ckOff - m > 1500) return ckMove(ckOff - m); } } // 刚醒来头两秒收到的是睡着时积下来的，不可以当真
     if (ckHas) ckOff = Math.max(ckOff, d); else if (live) { ckOff = ckLow ? Math.max(ckOff, d) : d; ckHas = 1; } else if (d > ckOff) { ckOff = d; ckLow = 1; } else return;
     if (ckHas && (ckOff !== was || !was)) store.set('pg.clk', { c: code, o: ckOff });
   }
-  function ckPut(st) { ckIn(); if (ckHas || !st.clk || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } } // 还不知道房间几点的人不可以乱写
+  function ckPut(st) { ckIn(); ckJump(); if (ckAsk && st.clk) return; if (ckHas || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } } // 还不知道房间几点的人不可以乱写。没有钟也只有房主可以开：房主是旧版时没有钟，时间快的客人先存一次，大家会跟着他快 40 秒
 
   // 「先给你看」：房主一改就直接传给大家先画出来，不用等数据库（那一下要 0.2 秒）。真的存进去之后会再对一次；1.5 秒没对上就退回去。
   let Sreal = null, provT = null;
@@ -1174,12 +1180,12 @@
   // myAt(v, lead) = 换成这台手机的时间：第一次看到它就当作「现在 + lead」（lead = 写的时候说好多久以后）。差不到 2.5 秒就照原本的；刚进房 / 重开网页看到的是旧的，只防太未来
   const atMap = new Map(); let atJoin = -1e9;
   const myAt = (v, lead = 0) => {
-    if (!v) return v; let r = atMap.get(v); if (r != null) return r;
+    if (!v) return v; ckJump(); let r = atMap.get(v); if (r != null) return r;
     const o = store.get('pg.at', {}) || {}, n = Date.now() + lead;
     if (o[v] != null) r = Math.min(o[v], n); else { r = performance.now() - atJoin < 4000 ? Math.min(v, n) : Math.abs(n - v) < 2500 ? v : n; if (r !== v) store.set('pg.at', Object.fromEntries([...Object.entries(o).slice(-7), [v, r]])); }
     if (atMap.size > 300) atMap.clear(); atMap.set(v, r); return r;
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
+  document.addEventListener('visibilitychange', () => { ckJump(); if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
 
   // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。只记最后一局，同一局才拿得到；一秒最多写一次
   const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
@@ -2799,7 +2805,7 @@
     if (sn && sn.key === key) return sn;
     snStop();
     const canvas = document.createElement('canvas'), N = g.N;
-    sn = { key, canvas, raf: 0, N, local: performance.now() + 3600, acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
+    sn = { key, canvas, raf: 0, N, local: fx.cd('snake:' + key, 3600), acc: 0, tick: 0, mine: {}, rem: {}, own: new Uint8Array(N * N), foods: [], foodAt: new Map(), drops: new Map(), best: {}, kills: {}, eat: [], eatD: [], out: {}, claim: {}, lastClaim: performance.now() + 3600, forceEnd: false, lastSend: 0, dirty: false, mapAt: 0, recent: [], cdn: 4, cam: null, ended: false, mini: document.createElement('canvas'), miniAt: 0, feed: [] };
     g.ids.forEach(id => { sn.best[id] = 0; sn.kills[id] = 0; });
     if (g.mode === 'grow') for (let i = 0; i < g.food; i++) snPlaceFood(g, i, 0);
     if (g.mode === 'land') { // 石头障碍：同一个种子，大家的地图一样；出生点附近不放
@@ -2810,6 +2816,8 @@
     const mineIds = [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])].filter(id => g.ids.includes(id));
     mineIds.forEach(id => { sn.mine[id] = { id, cells: [], dir: 1, q: [], alive: false, respawn: 0, inv: 0, grow: 0, best: 0, bot: isBot(id), first: true }; });
     g.ids.forEach(id => { if (!sn.mine[id]) sn.rem[id] = { cells: [], dir: 1, alive: false, at: 0 }; });
+    const old = rel.get('snake:' + key); // 重开网页：地图上的墙、几节、几杀、谁出局了接着；出局的不会又活
+    if (old) { SN.unrle(old.o, sn.own); Object.assign(sn, { best: old.b, kills: old.k, out: old.u }); for (const id in old.m) if (sn.mine[id]) { Object.assign(sn.mine[id], old.m[id], { q: [], bot: isBot(id) }); if (sn.mine[id].alive) sn.mine[id].inv = 12; } old.f.forEach((k, i) => k && sn.foods[i] && snPlaceFood(g, i, k)); }
     // 滑动转弯
     let o = null;
     const turn = d => { const s = sn && sn.mine[me.id]; if (!s) return; const last = s.q.length ? s.q[s.q.length - 1] : s.dir; if (d === last || (d + 2) % 4 === last) return; if (s.q.length < 2) s.q.push(d); };
@@ -2837,6 +2845,7 @@
         if (now >= sn.local && left > 0 && G2.ph === 'run' && !sn.forceEnd) {
           sn.acc += dt;
           while (sn.acc >= SN.TICK) { sn.acc -= SN.TICK; snTick(G2, now); }
+          rel.put('snake:' + key, () => ({ o: SN.rle(sn.own), b: sn.best, k: sn.kills, u: sn.out, f: sn.foods.map(f => f.k), m: sn.mine }));
           snNet(G2, now);
         }
         // 占格子：5 秒没有人占到新格子（地图满了 / 大家都被围住）就提早结束
@@ -5263,6 +5272,7 @@
     const c = ftCourse(ftKey(g), g.hell), canvas = document.createElement('canvas');
     ft = { key, c, canvas, rings: g.rings.map((r, k) => ftNewRing(k, g.rings.length, g.mode !== 'vs', g.hell)), gone: new Set(), inp: {}, my: { off: 0, f: false, gas: 1, dir: 0, tw: 0 }, sent: 0, sentK: '', snap: 0, done: {}, ended: false, puffs: [], pops: [], c0: 9, last: performance.now(), hitAt: 0, botGas: {}, botOff: {} };
     g.rings.forEach(r => r.ids.forEach(id => (ft.inp[id] = { off: 0, f: false, tw: 0 })));
+    const old = role === 'host' && rel.get('fart:' + key); if (old) { old.r.forEach((r, k) => ft.rings[k] && Object.assign(ft.rings[k], r, { cor: null })); old.g.forEach(id => ft.gone.add(id)); ft.done = old.d; } // 房主重开网页：漂到哪里、几条命、星星接着
     const kmap = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 };
     ft.kd = e => { if (e.key in kmap) { ft.my.dir = kmap[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowUp') { ft.my.hold = true; e.preventDefault(); } };
     ft.ku = e => { if (e.key in kmap && ft.my.dir === kmap[e.key]) ft.my.dir = 0; if (e.key === ' ' || e.key === 'ArrowUp') ft.my.hold = false; };
@@ -5295,7 +5305,7 @@
   function ftFrame() {
     const G = S && S.phase === 'play' && S.game === 'fart' && S.g; if (!G || !ft) return;
     const now = performance.now(), dt = Math.min(0.05, (now - ft.last) / 1000); ft.last = now;
-    const K = `fart:${S.gid}:${G.seed}`, el = fx.t(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
+    const K = `fart:${S.gid}:${G.seed}`, el = fx.tk(K) / 1000 - 3.2, run = el >= 0 && G.ph === 'run';
     const cc = Math.ceil(-el); if (cc !== ft.c0 && cc >= 0 && cc <= 3) { ft.c0 = cc; if (cc > 0) sfx.tick(); else sfx.go(); }
     const mk = ftRingOf(G, me.id), my = ft.my;
     // 我自己：移动位置、放屁、屁气
@@ -5338,6 +5348,7 @@
     });
     // 房主：广播泳圈 + 电脑的位置；看谁到终点
     if (role === 'host' && G.ph === 'run') {
+      if (run && !ft.ended) rel.put('fart:' + ft.key, () => ({ r: ft.rings, g: [...ft.gone], d: ft.done }));
       if (now - ft.snap > 100) { ft.snap = now; bcast({ t: 'fs', e: Math.round(el * 1000), r: ft.rings.map(r => [r.x, r.y, r.vx, r.vy, r.th, r.om, r.dead, r.inv, r.lives, r.cp, r.buff, r.out ? 1 : 0].map(v => Math.round(v * 100) / 100)), g: [...ft.gone], b: Object.fromEntries(G.rings.flatMap(r => r.ids).filter(isBot).map(id => [id, [Math.round(ft.inp[id].off * 100) / 100, ft.inp[id].f ? 1 : 0]])) }); }
       if (run) G.rings.forEach((r, k) => { if (!ft.done[k] && ft.rings[k].y < -ft.c.L) { ft.done[k] = Math.round(el * 10) / 10; sfx.big(); } });
       const timeUp = G.mode === 'star' && el >= FT_STAR_T, all = G.rings.every((r, k) => ft.done[k] || ft.rings[k].out), first = G.mode === 'vs' && G.rings.some((r, k) => ft.done[k]);
@@ -6748,7 +6759,7 @@
     const g = V.g, key = V.gid + ':' + g.seed; if (tt && tt.key === key) return tt; ttStop();
     tt = { key, canvas: document.createElement('canvas'), b: Array(200).fill(-1), bag: [], cur: null, x: 3, y: 0, rot: 0, fall: 0, lines: 0, sent: 0, garb: 0, dead: false, last: performance.now(), opp: {}, bsent: 0, lock: 0 };
     tt.kd = e => { const m = { ArrowLeft: () => ttMove(-1), ArrowRight: () => ttMove(1), ArrowUp: () => ttRot(), ArrowDown: () => ttDrop(false), ' ': () => ttDrop(true) }[e.key]; if (m && !tt.dead) { m(); e.preventDefault(); } };
-    window.addEventListener('keydown', tt.kd); ttNext();
+    window.addEventListener('keydown', tt.kd); const old = rel.get('tetris:' + key); if (old) Object.assign(tt, old); else ttNext(); if ((g.dead || {})[me.id]) tt.dead = true; // 重开网页：叠到哪里、几行接着；出局了还是出局
     const loop = () => { if (!tt || tt.key !== key) return; ttFrame(); tt.raf = requestAnimationFrame(loop); }; tt.raf = requestAnimationFrame(loop);
     return tt;
   }
@@ -6770,7 +6781,7 @@
   function ttFrame() {
     const G = S && S.phase === 'play' && S.game === 'tetris' && S.g; if (!G || !tt) return;
     const now = performance.now(), dt = Math.min(0.05, (now - tt.last) / 1000); tt.last = now;
-    const el = fx.t('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id);
+    const el = fx.tk('tt:' + G.seed) / 1000 - 3.2, inG = G.ids.includes(me.id); if (inG && el >= 0 && G.ph === 'play') rel.put('tetris:' + tt.key, () => { const { b, bag, cur, x, y, rot, lines, sent, garb, dead } = tt; return { b, bag, cur, x, y, rot, lines, sent, garb, dead }; });
     if (inG && el >= 0 && !tt.dead && G.ph === 'play') { const spd = Math.max(0.12, 0.8 - el / 150 - tt.lines * 0.01); tt.fall += dt; if (tt.soft) tt.fall += dt * 8; if (tt.fall > spd) { tt.fall = 0; ttDrop(false); } if (now - tt.bsent > 500) { tt.bsent = now; const h = []; for (let c = 0; c < 10; c++) { let r = 0; while (r < 20 && tt.b[r * 10 + c] < 0) r++; h.push(20 - r); } bcast({ t: 'tb', id: me.id, h, l: tt.lines }); } }
     ttDraw(G, el);
   }
@@ -6826,7 +6837,7 @@
     onMsg(m) { if (!mo) return; if (m.t === 'mh' && role === 'host') moClaim(m.m, m.id); if (m.t === 'mw') moApply(m.m, m.by); },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), key = V.gid + ':' + g.seed;
-      if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false }; mo.iv = setInterval(() => moTick(), 50); }
+      if (!mo || mo.key !== key) { if (mo) clearInterval(mo.iv); mo = { key, list: moleList(g.seed), got: {}, score: {}, ended: false, ...rel.get('mole:' + key) }; /* 重开网页：分数、打过哪几只接着 */ mo.iv = setInterval(() => moTick(), 50); }
       if (g.ph === 'over') { const rk = g.rank || []; return { html: `<div class="spy"><div class="spy-t big">🐹 打地鼠王</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${(g.score || {})[id] || 0} 分</b></div>`).join('')}</div></div><div class="startbar"><div>${kt.endBar('mo')}</div></div>`, bind() { kt.bindEnd('mo'); if (fx.once('modone:' + g.seed)) rk[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose(); } }; }
       return {
         html: `<div class="spy"><div class="spy-t">⏱ <span id="moT">45</span>　我 <b id="moMe">0</b> 分</div><div class="moleb">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-h="${i}"><span class="mol"></span></button>`).join('')}</div><div class="klist" id="moSc"></div></div>`,
@@ -6836,7 +6847,7 @@
   };
   function moTick() {
     const G = S && S.phase === 'play' && S.game === 'mole' && S.g; if (!G || !mo) return;
-    const el = fx.t('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el));
+    const el = fx.tk('mo:' + G.seed) / 1000 - 3, left = Math.max(0, Math.ceil(45 - el)); if (G.ph === 'play') rel.put('mole:' + mo.key, () => ({ got: Object.fromEntries(Object.entries(mo.got).filter(e => e[1] === true)), applied: mo.applied || {}, score: mo.score }));
     const tEl = $('#moT'); if (tEl) tEl.textContent = el < 0 ? `${Math.ceil(-el)}…` : left;
     $$('.hole').forEach(b => { const h = +b.dataset.h, m = mo.list.find(x => x.h === h && el >= x.t && el < x.t + x.d && mo.got[x.i] !== true && typeof mo.got[x.i] !== 'string'); const sp = b.querySelector('.mol'); if (m) { b.dataset.m = m.i; b.className = 'hole up ' + m.k; sp.textContent = m.k === 'bomb' ? '💣' : m.k === 'gold' ? '🌟' : '🐹'; } else { b.dataset.m = ''; if (!b.classList.contains('hit') || Math.random() < 0.2) b.className = 'hole'; sp.textContent = ''; } });
     const me2 = $('#moMe'); if (me2) me2.textContent = mo.score[me.id] || 0;

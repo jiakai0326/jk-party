@@ -225,4 +225,4 @@
     const off = id => awGone(id) >= lim; if (!l.some(x => x[1] >= lim) && !(AWAY_DUE[S.game] && AWAY_DUE[S.game](g)) && !(AWAY_DUE_CO[S.game] && AWAY_DUE_CO[S.game](g))) return;
     const k = S.game, gid = S.gid; awHold = now + 1500; save(st => (st.phase === 'play' && st.game === k && st.gid === gid ? f(st, off) : false)).then(ok => { if (!ok) awHold = Date.now() + 2500; }).catch(e => { console.error(e); awHold = Date.now() + 8000; });
   }
-  let awHold = 0; setInterval(() => { try { awTick(); } catch (e) { console.error(e); } }, 1000);
+  let awHold = 0; setInterval(() => { try { ckJump(); awTick(); } catch (e) { console.error(e); } }, 1000);
