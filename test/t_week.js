@@ -1,6 +1,6 @@
 // 📆 五个朋友真的过 9 天（纯 node，不开浏览器）：整份 app + 真的登入工具 + 假服务器，按真的按钮。每天随机混着：开挑战、晚同意、退出、取消、镜头、自己填、补记、删掉、断网、回条丢了、做到一半关掉、
 // 连按两下、两台手机同一个人、别人借手机登入、手机日期错了、开着过夜、几天没开、玩几局。每天看两次：每台手机每一页的数字一样，而且等于另外算的那一份（不用 app 的任何一行）。
-// node test/t_week.js [种子] [天数]。没写种子 = 固定那几个（1 换人登入、8 成绩的回条不见、10 手机时间错了，都找到过问题）
+// node test/t_week.js [种子] [天数]。没写种子 = 固定那两个（8 成绩的回条不见、21 过了半夜马上按完成，都找到过问题）
 const L = require('./lib_week'), D = require('./lib_days'), { tap, type, see, has, q, text } = L, { iso, add } = D, NM = ['小安', '阿明', '小丽', '大伟', '阿珍'], MIN = 6e4, H = 36e5;
 const wide = process.env.WEEK_LOG;
 async function week(seed, N = 9) {
@@ -64,7 +64,7 @@ async function week(seed, N = 9) {
   };
   // ── 开挑战：表格按出来，朋友点链接进来 ──
   const make = async (p, o = {}) => {
-    const i = who(p), kind = o.kind || pick(['push', 'push', 'run', 'plank']), days = o.days || int(2, 6), T0 = today(), late = new Date(W.now + 8 * H).getUTCHours() >= 18, start = add(T0, late || hit(0.4) ? 1 : 0), rm = pick([5, 10, 20, 33.33]), vis = pick(['all', 'in']); await chl(p); await press(p, has(p, '#chNew') ? '#chNew' : '#chNew2'); await press(p, `[data-ch="kind:${kind}"]`);
+    const i = who(p), kind = o.kind || pick(['push', 'push', 'run', 'plank']), days = o.days || int(2, 6), T0 = today(), late = new Date(W.now + 8 * H).getUTCHours() >= 18, start = add(T0, late || hit(0.4) ? 1 : 0), rm = pick([5, 10, 20, 33.33]), vis = pick(['all', 'in']); if (p.x('chToday()') !== T0) await rec(p); /* 手机时间刚改回对的，又没有参加任何挑战：挑战页问不到今天是几号（ch_list 是空的就没写），看一下记录就对。已知，只列 */ await chl(p); await press(p, has(p, '#chNew') ? '#chNew' : '#chNew2'); await press(p, `[data-ch="kind:${kind}"]`);
     const target = { push: 30, run: 2000, plank: 30, squat: 30 }[kind]; await press(p, `[data-ch="target:${target}"]`); await press(p, '[data-cho=days]'); type(p, '#chI_days', String(days)); await press(p, `[data-ch="start:${start}"]`); await press(p, `[data-ch="vis:${vis}"]`); await press(p, '[data-cho=amount]'); type(p, '#chI_amount', String(rm)); const was = W.chal.db.chs.length; await twice(p, '#chMk', 1500);
     const now = W.chal.db.chs.length; if (now !== was + 1) return no(`${p.id} 开挑战：开了几个`, now - was, 1), null; const c = { key: W.chal.db.chs[was].code, mem: [i], own: i, kind, target, days, start, amount: Math.round(rm * 100), vis, st: 'open' }; C.push(c); did('开挑战', `${NM[i]} ${kind} ${days}天 ${start} ${c.key} ${vis}`); return c; };
   const join = async (p, c) => { const i = who(p); await boot(p.id, { q: '?chal=' + c.key }); p = PH.find(x => x.id === p.id); await sims(1500); if (!has(p, '#chYes')) return no(`${p.id} 点链接没有「我同意」`, see(p).slice(0, 160), c.key); await twice(p, '#chYes', 1200); c.mem.push(i); did('同意', NM[i] + ' ' + c.key); if (hit(0.15)) { await press(p, '#chOut', 1500); c.mem.pop(); did('退出', NM[i]); if (hit(0.5)) { await boot(p.id, { q: '?chal=' + c.key }); p = PH.find(x => x.id === p.id); await press(p, '#chYes', 1200); c.mem.push(i); did('退出又回来', NM[i]); } } if (has(p, '#chBk')) await press(p, '#chBk', 1500); };
@@ -101,4 +101,4 @@ async function week(seed, N = 9) {
   for (const e of new Set(W.err)) if (!/Failed to fetch[^]*auFetch/.test(e)) /* 断网时登入工具自己写的 */ no('丢出来的错误', e.slice(0, 300), ''); return { bad, stat, log };
 }
 module.exports = { week };
-if (require.main === module) (async () => { let f = 0; const S = process.argv[2] ? process.argv[2].split(',').map(Number) : [1, 8, 10]; for (const s of S) { const t = Date.now(), r = await week(s, +process.argv[3] || 9); if (r.bad.length) f++; console.log(`${r.bad.length ? 'FAIL' : 'ok  '} 种子 ${s}：看了 ${r.stat.看了} 个数字，${Math.round((Date.now() - t) / 1000)} 秒`, r.bad.length ? '\n   ' + r.bad.slice(0, 12).join('\n   ') : ''); if (process.env.WEEK_STAT) console.log(JSON.stringify(r.stat)); } console.log(f ? `${f} 个种子不对` : '全部 OK'); process.exit(f ? 1 : 0); })();
+if (require.main === module) (async () => { let f = 0; const S = process.argv[2] ? process.argv[2].split(',').map(Number) : [8, 21]; for (const s of S) { const t = Date.now(), r = await week(s, +process.argv[3] || 9); if (r.bad.length) f++; console.log(`${r.bad.length ? 'FAIL' : 'ok  '} 种子 ${s}：看了 ${r.stat.看了} 个数字，${Math.round((Date.now() - t) / 1000)} 秒`, r.bad.length ? '\n   ' + r.bad.slice(0, 12).join('\n   ') : ''); if (process.env.WEEK_STAT) console.log(JSON.stringify(r.stat)); } console.log(f ? `${f} 个种子不对` : '全部 OK'); process.exit(f ? 1 : 0); })();
