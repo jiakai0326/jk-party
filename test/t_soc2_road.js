@@ -1,5 +1,5 @@
 // 👥 登入以后的社交页整条路：换人登入会不会混到、排行载不到有没有讲、人物在两支手机、记录页开着过半夜。纯 node，不开浏览器。
-// node test/t_soc2_road.js [mix|board|face|day]。登入那几段要登入工具（lib_acct.js）
+// node test/t_soc2_road.js [mix|board|call|face|day]。登入那几段要登入工具（lib_acct.js）
 const { world } = require('./lib_acct'), only = process.argv[2] || '', run = n => !only || only === n; let bad = 0; const say = (n, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + n, ok ? '' : typeof x === 'string' ? x.slice(0, 400) : JSON.stringify(x)); };
 const text = h => String(h || '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), J = JSON.stringify;
 const row = (pid, name, game, plays, wins, pts, at) => ({ pid, name, game, plays, wins, top3: wins, pts, last_at: new Date(at).toISOString() });
@@ -34,6 +34,14 @@ async function board() { // 排行、最高纪录：没网 / 服务器慢 / 等�
   rows = [row(id, '小安', 'hook', 4, 2, 9, W.now)]; a.x('dpV()').at = 0; await W.wait(a.x('dpLoad')(1)); say('「我」页 4 局', /4 局/.test(text(a.x('dpMeH')()[0]))); rows = [row(id, '小安', 'hook', 9, 5, 21, W.now)]; await go('statsPage'); say('朋友排行：9 局', / 9 /.test(see()), see()); await W.wait(a.x('dpLoad')(3e5)); say('回「我」页：跟排行一样是 9 局', /9 局/.test(text(a.x('dpMeH')()[0])), text(a.x('dpMeH')()[0])); errs(W);
 }
 
+async function call() { // 在看排行榜的时候，朋友叫他来玩：按「进去」要真的看到房间
+  const W = await world(), h = await W.phone('h'), a = await W.phone('a'); await W.signUp(h, 'chen@test.local', '小陈'); await W.signUp(a, 'an@test.local', '小安'); W.rpc = fn => (/board/.test(fn) ? { data: fn === 'jk_board' ? {} : [], error: null } : null);
+  await W.wait(h.x('createRoom')({})); await W.run(1500); const room = h.x('code'); say('小陈开了房间', /^[A-Z]{4}$/.test(room || ''), room);
+  for (const f of ['boardPage', 'statsPage']) { a.x(`void ${f}()`); await W.run(1500); const btn = {}, el = { isConnected: true, style: {}, setAttribute() {}, remove() {}, querySelector: s => (btn[s] = btn[s] || {}) }; a.x('cl').el = el; a.x('cl').cur = { id: 'x', name: '小陈', room, game: '', t: W.now }; a.x('clDraw')('card'); btn['#clGo'].onclick(); await W.run(4000);
+    say(`在看${f === 'boardPage' ? '最高纪录' : '朋友排行'}时按「进去」：进了房间，画面也是房间（不是还停在排行榜）`, a.x('code') === room && !a.x('ui').page, [a.x('code'), a.x('ui').page]); a.x('leaveRoom')(); }
+  errs(W);
+}
+
 async function face() { // 人物：没网时换、两支手机
   const W = await world(), CK = ['🐼', '🐸'], C = W.chal, r0 = C.rpc; C.rpc = (fn, a, t) => { const r = r0(fn, a, t), p = W.au.people[t.slice(3)]; if (fn === 'ch_name' && !r.error && p && a.p_ch) { p.ch = a.p_ch; p.cv = a.p_cv == null ? null : a.p_cv; } return r; }; // 真的数据库：挑战和账号是同一张表（social_all.sql 的 ch_name）
   const a = await W.phone('a'), u = await W.signUp(a, 'an@test.local', '小安'), P = () => W.au.people[u.id], set = (p, c) => p.x('lobby').setChar(c, null), ks = Object.keys(a.x('chxKey')).filter(k => k !== a.x('me').ch), [X, Y, Z] = ks; void CK;
@@ -55,4 +63,4 @@ async function day() { // 自己填一笔，开着过半夜：按过的那一天
     await tap(p, '#spOk'); if (q(p, '#spC').hidden) { say(`按了${n}，过半夜才存`, false, text(q(p, '#spE').innerHTML || q(p, '#spE').textContent)); continue; } await tap(p, '#spY'); const D = (await be.rpc(U[0], 'sp_home', {})).data, d = D.logs[0] && D.logs[0].d; say(`按了${n}，过半夜才存${wake ? '' : '（没有醒来过）'}：记在 ${want}`, d === want, d); }
 }
 
-(async () => { for (const [n, f] of [['mix', mix], ['board', board], ['face', face], ['day', day]]) if (run(n)) { console.log('== ' + n); await f(); } console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })().catch(e => { console.error('FAIL t_soc2_road', String(e.stack || e).slice(0, 900)); process.exit(1); });
+(async () => { for (const [n, f] of [['mix', mix], ['board', board], ['call', call], ['face', face], ['day', day]]) if (run(n)) { console.log('== ' + n); await f(); } console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })().catch(e => { console.error('FAIL t_soc2_road', String(e.stack || e).slice(0, 900)); process.exit(1); });

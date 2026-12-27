@@ -135,7 +135,7 @@
     if (mode === 'strip') { e.innerHTML = `<p>${clText(c)}<small>玩完这局再问你</small></p>`; cl.tm = setTimeout(() => { if (cl.mode === 'strip' && cl.el) { cl.el.remove(); cl.mode = 'wait'; } }, CLC.STRIP); return; } // 在玩：只有上面一条，按不到、不挡画面
     e.innerHTML = `<p>${clText(c)}</p><div><button id="clNo" type="button">等下</button><button id="clGo" type="button">进去</button></div>`;
     e.querySelector('#clNo').onclick = () => { try { sfx.tap(); } catch {} clHide(1); };
-    e.querySelector('#clGo').onclick = () => { const r = c.room; try { sfx.tap(); } catch {} clHide(1); if (r === code) return; if (S) leaveRoom(); try { ov.innerHTML = ''; } catch {} joinRoom(r); };
+    e.querySelector('#clGo').onclick = () => { const r = c.room; try { sfx.tap(); } catch {} clHide(1); if (r === code) return; if (S) leaveRoom(); else if (ui.page) { chSeq++; ui.page = null; } /* 在看排行榜 / 挑战页：先收掉，不然房间进了，画面还停在那一页 */ try { ov.innerHTML = ''; } catch {} joinRoom(r); };
     cl.tm = setTimeout(() => clHide(1), CLC.SHOW);
   }
   // 房间里「叫朋友来」那张：在线、还不在这间房的人，一人一个按钮
