@@ -400,8 +400,11 @@
   function mvrMutNext(st, skip) { // 下一关（skip = 跳过）
     const g = st.g; g.res = g.res || []; if (skip) g.res[g.lv] = { t: 0, ld: 0, tot: 0, br: 0, s: [0, 0, 0], skip: 1 }; g.vote = {}; g.rn = 0;
     if (g.lv >= MVR_LV.length - 1) { g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)), sm = g.res.reduce((a, r) => a + mvrStars(r), 0); if (sm > 0 && hum.length) awardTeam(st, hum, sm >= 15 ? 3 : 2); return; }
-    g.lv++; g.ph = 'play'; const hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
-    while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); g.ids = ids.length ? ids : g.ids; g.n = g.ids.length; // 中途进来的人：下一关加入（电脑让位）；走掉的人拿掉
+    g.lv++; g.ph = 'play'; g.ids = mvrNextIds(st); g.n = g.ids.length; // 中途进来的人：下一关加入（电脑让位）；走掉的人拿掉
+  }
+  function mvrNextIds(st) { // 下一关谁玩（先做下一关的场景也要知道有几个人）
+    const g = st.g, hum = st.players.filter(p => !p.bot && !isBot(p.id) && isOn(p.id)).map(p => p.id).slice(0, 8), keep = g.ids.filter(id => !isBot(id) && hum.includes(id)), late = hum.filter(id => !keep.includes(id)), bots = g.ids.filter(isBot), ids = keep.concat(late);
+    while (bots.length && ids.length < Math.max(g.fill || 0, ids.length ? 0 : 1)) ids.push(bots.shift()); return ids.length ? ids : g.ids;
   }
   function mvrMutAgain(st) { const g = st.g; g.vote = {}; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
   function mvrVote(kind) { // 投票：这关重来 / 跳过（房主按了马上算；其他人过半才算）
@@ -828,7 +831,7 @@
     const q = h.nx, o = { L: h.L, it: h.it, gi: h.gi, cam: h.cam, r3: h.r3 }, u = wkUGet(); Object.assign(h, { L: q.L, it: q.it, gi: q.gi, r3: q.r }); if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); Object.assign(h, o); }
   }
   function mvrNxStep(h, G) {
-    const lv = G.lv + 1, r = h.r3; if (!r || h.endT < 0.6 || lv >= MVR_LV.length || (h.nxF = !h.nxF)) return; const n = G.n || G.ids.length, q = h.nx;
+    const lv = G.lv + 1, r = h.r3; if (!r || h.endT < 0.6 || lv >= MVR_LV.length || (h.nxF = !h.nxF)) return; const n = mvrNextIds(S).length, q = h.nx;
     if (!q || q.lv !== lv || q.n !== n) { mvrNxOff(h); const L = mvrBuild(lv, n), it = L.items.map(o => ({ k: o.k })); h.nx = { lv, n, L, it, gi: it.map(o => o.k).lastIndexOf('gramps'), g: null, u: null, done: false, r: { renderer: r.renderer, scene: new THREE.Scene(), cam: r.cam, ch: {}, w: r.w, h: r.h } }; return; }
     if (q.done || q.bad) return; try { mvrNxIn(h, q => { if (!q.g) q.g = mvr3AllG(q.r); q.done = wkSlice(q.g, 8); }); } catch (e) { console.warn('mvr3d', e); mvrNxOff(h); h.nx = { lv, n, bad: 1 }; }
   }
