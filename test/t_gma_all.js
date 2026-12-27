@@ -8,7 +8,8 @@
 const A = require('./lib_act'), { room, begin, run, until, play, over, card, back, lock, host } = A, [, MODE, PART] = /^([a-z]+)(\d?)$/.exec(process.argv[2] || 'again'), only = (process.argv[3] || '').split(',').filter(Boolean); let bad = 0;
 const G1 = 'blast brawl bball mozzie taxi boat rope tug sprint redlight tilt herd rocket snakec flap swing sumo slope dino keepup boss shoot chairs fart pong hoop'.split(' '), MAX = { brawl: 8, bball: 6, mozzie: 8, pong: 8 };
 const say = (t, ok, x) => { if (!ok) bad++; console.log((ok ? 'OK  ' : 'FAIL') + ' ' + t + (x == null ? '' : '  · ' + x)); }, norm = c => c.replace(/（你.*?）/g, '').replace(/\s+/g, '');
-const done = W => over(W.db()) || W.db().g.ph === 'clear', calm = L => L.forEach(p => { p.auto = 0; });
+const done = W => { const g = W.db().g; return over(W.db()) || g.ph === 'clear' || g.try > 0 || g.stage > 1; } /* 合作：乱按的人马上按了「再试」或下一关，也算玩完一次 */
+const calm = L => L.forEach(p => { p.auto = 0; });
 async function check(name, W, L, cap = 200000) { // 会完、每台一样、每人最多记一次、没有错误
   const e = await until(W, () => done(W), cap); calm(L); await run(W, 14000); /* 断网 8 秒的人回来还要几秒才接得上 */ const LL = L.filter(p => !p.dead && !p.gone), st = W.db(), C = LL.map(card).map(norm), ph = LL.map(p => p.st().g.ph + (p.st().g.stage || '')), n = {}; W.calls.forEach(c => { const k = c.p_pid + '|' + c.p_key; n[k] = (n[k] || 0) + 1; });
   const why = [!e && '没完 ' + st.g.ph, new Set(C).size > 1 && '结果卡不一样 ' + C.join(' / ').slice(0, 200), new Set(ph).size > 1 && '画面不一样 ' + ph, W.keys.size > LL.length + 1 && '记太多次', W.err.length && W.err[0].slice(0, 200)].filter(Boolean); say(name, !why.length, why.join(' | ') || null); }
