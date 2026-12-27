@@ -3,7 +3,7 @@
 const { boot, say, sleep } = require('./lib_sport');
 (async () => {
   const T = await boot({ more: true }), { db } = T, A = await T.open('小安'); await A.rec('an@test.local'); const B = await T.open('小白'); await B.rec('bai@test.local');
-  for (let d = 0; d < 30; d++) for (let i = 0; i < 5; i++) T.add(A.uid, ['push', 'squat', 'swim'][i % 3], i % 3 === 2 ? 1000 : 10 + i, 300, d); // 150 笔
+  for (let d = 0; d < 30; d++) for (let i = 0; i < 5; i++) T.add(A.uid, ['push', 'squat', 'swim'][i % 3], i % 3 === 2 ? 100 : 10 + i, 300, d); // 150 笔
   const n = () => A.ev(() => document.querySelectorAll('#spRw .sp-r').length), days = () => A.ev(() => [...document.querySelectorAll('#spRw .sp-d')].map(e => e.textContent)), all = async w => { for (let i = 0; i < 40 && (await n()) < w; i++) await sleep(100); return n(); };
   await A.click('[data-nav=me]'); await A.click('[data-nav=chal]', 1200); say('先看到 6 笔，写着看全部 150 笔', (await n()) === 6 && /看全部 150 笔/.test(await A.txt()), await n());
   await A.click('#spAll', 100); say('按了：150 笔都在，没有多', (await all(150)) === 150 && (await sleep(400), await n()) === 150, await n()); say('　按钮不见了', !(await A.has('#spAll'))); { const D = await days(); say('　每一天的标题只有一个，30 天', D.length === 30 && new Set(D).size === 30, D.length); } await A.fit('150 笔');
