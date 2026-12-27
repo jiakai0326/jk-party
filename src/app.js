@@ -593,14 +593,20 @@
   // ⏱ 房间的钟：每部手机的时间可能差几十秒（自己调过、没有自动对时）。写进房间状态的时间（g.at、g.end、g.st0…）和拿来比的「现在」一律用 rNow()，不可以用 Date.now()。
   // 每次存房间都带一个 clk（那一刻房间几点）。别人收到就知道自己差多少：路上一定会慢一点，所以取最大的那次 = 最准。旧版手机不会更新 clk，同一个 clk 只看一次。
   let ckOff = 0, ckHas = 0, ckLow = 0, ckLast = 0, ckRoom = null;
-  const rNow = () => Date.now() + ckOff;
+  const rNow = () => (ckJump(), Date.now() + ckOff);
+  // 玩到一半手机自动对时，Date 会突然跳几十秒（performance 不会跳）：跳多少就补回多少，房间几点不变。以前往前跳的人一存，全部人的倒数都少 40 秒。
+  // 锁屏回来多出来的时间，分不出是睡掉的还是跳的（iPhone 锁屏时 performance 会停）：先不动，等别人送来的时间再对（ckAsk），对好之前不写 clk 给别人。
+  let ckD = Date.now() - performance.now(), ckHid = false, ckAsk = null;
+  function ckMove(k) { ckOff -= k; if (ckHas) store.set('pg.clk', { c: code, o: ckOff }); for (const [v, r] of atMap) atMap.set(v, r + k); for (const n of ['pg.at', 'pg.tk']) { const o = store.get(n, null); if (o) store.set(n, Object.fromEntries(Object.entries(o).map(([v, r]) => [v, r + k]))); } }
+  function ckJump() { const d = Date.now() - performance.now(), k = d - ckD, hid = ckHid; ckHid = !!document.hidden; if (Math.abs(k) < 1500) return; ckD = d; if (k > 0 && hid) ckAsk = { t: performance.now(), m: -Infinity }; else ckMove(k); }
   function ckIn() { if (ckRoom === code) return; const o = store.get('pg.clk', null); ckRoom = code; ckLast = ckLow = 0; ckHas = o && o.c === code && isFinite(o.o) ? 1 : 0; ckOff = ckHas ? +o.o : 0; } // 重开网页：接着用自己记着的
   function ckSee(st, live) { // live = 别人刚刚才送来的；从数据库读的可能是很久以前存的，只能当「至少差这么多」
-    ckIn(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+    ckIn(); ckJump(); const c = st && st.clk; if (!(c > 0) || c === ckLast) return; ckLast = c; const d = Math.round(c - Date.now()), was = ckOff;
+    if (ckAsk && live) { ckAsk.m = Math.max(ckAsk.m, d); if (performance.now() - ckAsk.t > 2500) { const m = ckAsk.m; ckAsk = null; if (ckOff - m > 1500) return ckMove(ckOff - m); } } // 刚醒来头两秒收到的是睡着时积下来的，不可以当真
     if (ckHas) ckOff = Math.max(ckOff, d); else if (live) { ckOff = ckLow ? Math.max(ckOff, d) : d; ckHas = 1; } else if (d > ckOff) { ckOff = d; ckLow = 1; } else return;
     if (ckHas && (ckOff !== was || !was)) store.set('pg.clk', { c: code, o: ckOff });
   }
-  function ckPut(st) { ckIn(); if (ckHas || !st.clk || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } } // 还不知道房间几点的人不可以乱写
+  function ckPut(st) { ckIn(); ckJump(); if (ckAsk && st.clk) return; if (ckHas || st.hostId === me.id) { if (!ckHas) { ckHas = 1; store.set('pg.clk', { c: code, o: ckOff }); } st.clk = rNow(); } } // 还不知道房间几点的人不可以乱写。没有钟也只有房主可以开：房主是旧版时没有钟，时间快的客人先存一次，大家会跟着他快 40 秒
 
   // 「先给你看」：房主一改就直接传给大家先画出来，不用等数据库（那一下要 0.2 秒）。真的存进去之后会再对一次；1.5 秒没对上就退回去。
   let Sreal = null, provT = null;
@@ -1174,12 +1180,12 @@
   // myAt(v, lead) = 换成这台手机的时间：第一次看到它就当作「现在 + lead」（lead = 写的时候说好多久以后）。差不到 2.5 秒就照原本的；刚进房 / 重开网页看到的是旧的，只防太未来
   const atMap = new Map(); let atJoin = -1e9;
   const myAt = (v, lead = 0) => {
-    if (!v) return v; let r = atMap.get(v); if (r != null) return r;
+    if (!v) return v; ckJump(); let r = atMap.get(v); if (r != null) return r;
     const o = store.get('pg.at', {}) || {}, n = Date.now() + lead;
     if (o[v] != null) r = Math.min(o[v], n); else { r = performance.now() - atJoin < 4000 ? Math.min(v, n) : Math.abs(n - v) < 2500 ? v : n; if (r !== v) store.set('pg.at', Object.fromEntries([...Object.entries(o).slice(-7), [v, r]])); }
     if (atMap.size > 300) atMap.clear(); atMap.set(v, r); return r;
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
+  document.addEventListener('visibilitychange', () => { ckJump(); if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
 
   // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。只记最后一局，同一局才拿得到；一秒最多写一次
   const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
