@@ -451,7 +451,7 @@
   function hidOnHit(G, m) { // 房主说：戳到了 / 抓到了
     const h = hid, v = h.b[m.id]; h.hurt[m.id] = m.h; if (!v) return; if (m.hp > 0) { if (m.id === me.id) hidMsg(`😱 被戳到了！剩 ${m.hp} 滴血，快跑！`, 'bad'); else if (m.by === me.id) hidMsg(`👉 戳到 ${hidName(m.id)} 了！追上去再戳`, 'ok'); return; }
     if (h.got[m.id]) return; h.got[m.id] = 1; const nm = HID_P[(hidPropOf(v) || {}).k]; if (hidOwn(m.id)) { v.p = -1; v.flee = v.dash = 0; v.stun = 1.8; v.fing = HID.FING; v.scd = 8; v.ai = null; v.sent = 0; } else v.p = -1; v.act = 'got'; v.actT = 1.6; hidFx('caught', v.x, v.y + 0.7, v.z); hidSnd('got', v.x, v.z);
-    const left = hidHiders(G).length; hidFeed(`👉 <b>${esc(hidName(m.by))}</b> 抓到 <b>${esc(hidName(m.id))}</b>${nm ? `（${nm.n}）` : ''}`); if (m.id === me.id) { h.big = { h: '被抓到了！', s: '现在你也是抓的人，去把他们全部找出来', t: h.t, bad: 1 }; fx.vib([90, 40, 160]); sfx.die(); } else if (m.by === me.id) { h.big = { h: `抓到${hidName(m.id)}！`, s: left ? `还剩 ${left} 个` : '全部抓到了！', t: h.t }; sfx.win(); fx.vib(90); }
+    const left = hidHiders(G).length; hidFeed(`👉 ${m.by ? `<b>${esc(hidName(m.by))}</b> 抓到 ` : '抓到 '}<b>${esc(hidName(m.id))}</b>${nm ? `（${nm.n}）` : ''}`); if (m.id === me.id) { h.big = { h: '被抓到了！', s: '现在你也是抓的人，去把他们全部找出来', t: h.t, bad: 1 }; fx.vib([90, 40, 160]); sfx.die(); } else if (m.by === me.id) { h.big = { h: `抓到${hidName(m.id)}！`, s: left ? `还剩 ${left} 个` : '全部抓到了！', t: h.t }; sfx.win(); fx.vib(90); }
   }
   function hidAdv(p) { const h = hid; h.adv = 1e15; Promise.resolve(p).catch(() => false).then(ok => { if (hid === h && !ok) { h.adv = 0; h.advAt = performance.now() + 1500; } }); }
   function hidHost(G, dt) {
@@ -1009,7 +1009,7 @@
       const h = hid, G = hidG(); if (!h || !G || !h.M || G.ph === 'over') return; const host = role === 'host';
       if (m.t === 'hidm') { if (m.rn !== G.rn || h.rn !== G.rn || m.id === me.id || !G.ids.includes(m.id) || !Array.isArray(m.b)) return; const b = h.b[m.id]; if (b) { const P = h.M.props[m.b[4]]; hidNet(b, +m.b[0] || 0, +m.b[1] || 0, +m.b[2] || 0, +m.b[3] || 0, P && !hidIsSeek(G, m.id) ? m.b[4] : -1, m.b[5] | 0); } }
       else if (m.t === 'hidb') { if (host || m.rn !== G.rn || h.rn !== G.rn) return; for (const r of m.b || []) { const id = G.ids[r[0]], b = h.b[id]; if (!b || id === me.id) continue; hidNet(b, r[1], r[2], r[3], r[4], h.M.props[r[5]] && !hidIsSeek(G, id) ? r[5] : -1, r[6] | 0); } }
-      else if (m.t === 'hids') { if (host || m.rn !== G.rn || m.ph !== G.ph || h.pk !== G.rn + G.ph) return; h.snapAt = performance.now(); const d = m.e - h.t; if (Math.abs(d) > 2.5) { h.t = m.e; h.off = 0; } else h.off = Math.abs(d) > 0.12 ? d : 0; (m.v || []).forEach((v, i) => { const id = G.ids[i]; h.hurt[id] = v[0]; h.sc[id] = v[1]; if (v[2] && G.ph === 'seek' && !h.got[id]) { h.got[id] = 1; const b = h.b[id]; if (b) b.p = -1; } }); }
+      else if (m.t === 'hids') { if (host || m.rn !== G.rn || m.ph !== G.ph || h.pk !== G.rn + G.ph) return; h.snapAt = performance.now(); const d = m.e - h.t; if (Math.abs(d) > 2.5) { h.t = m.e; h.off = 0; } else h.off = Math.abs(d) > 0.12 ? d : 0; (m.v || []).forEach((v, i) => { const id = G.ids[i]; h.hurt[id] = v[0]; h.sc[id] = v[1]; if (v[2] && G.ph === 'seek' && !h.got[id]) hidOnHit(G, { id, by: ((G.got || {})[id] || {}).by || '', hp: 0, h: v[0] }); }); } // 断网时漏掉「抓到了」：在这里补，自己被抓一样要讲
       else if (m.t === 'hidp') { if (m.by !== me.id && h.b[m.by] && G.ph === 'seek') hidOnPoke(G, m); }
       else if (m.t === 'hidh') { if (!host && h.b[m.id]) hidOnHit(G, m); }
       else if (m.t === 'hidt') { if (m.id !== me.id && G.ph === 'seek') hidOnTaunt(G, m); }
