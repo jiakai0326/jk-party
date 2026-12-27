@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.111.0 — 2026-12-28 02:42
+- 「墙后有人」重做：一人一枪轮流、起雾才躲、三颗心、爆头直接倒
+- Previous README: `docs/archive/README_2026-12-28_0242.md`
+
 ## v0.110.0 — 2026-12-28 01:00
 - 新游戏「墙后有人」：从洞里偷看，熄灯后猜他躲在哪
 - Previous README: `docs/archive/README_2026-12-28_0100.md`
