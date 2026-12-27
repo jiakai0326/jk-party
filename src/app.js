@@ -9232,7 +9232,7 @@
     if (ui.page) return; // 在看排行榜 / 数据表：房间画面先不画，不然会盖掉
     if ((document.querySelector('.sq.peeling') || spinning || aeBusy()) && !force) { pendingRender = true; return; }
     pendingRender = false;
-    newsBar(); // 「有新版」那条：游戏中收起来
+    newsBar(); newsCheck(); // 「有新版」那条：游戏中收起来。一回到房间也看要不要问（10 分钟最多一次）：10 分钟的闹钟响在玩的时候就不问，一局接一局的人一个多小时都不知道有新版
     if (S) V = viewFor(me.id);
     if (!V) {
       app.className = ''; invalidate(); ov.innerHTML = '';
