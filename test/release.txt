@@ -265,7 +265,12 @@ t_ngt_night 65
 t_rm3_room 1
 t_rm3_move:a 61
 t_rm3_move:b 175
+t_rm3_move:c 105
 t_rm3_ctx:a 61
 t_rm3_ctx:b 35
 # 镜头小画面、3D 第一次画、街景变高不停一下（2026-12-27）
 t_smooth3 40
+# 换房间再玩：重开网页接得回第一间、上一局的计时器不会动到新一局、要合作 / 镜头 / 轮流的第二间打到完（2026-12-27，纯 node）
+t_left_rel 8
+t_left_misc 7
+t_left_two:quick 60
