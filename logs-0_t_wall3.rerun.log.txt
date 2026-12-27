@@ -1,0 +1,6 @@
+ok   3D is ready on both phones 
+START [{"most":1286,"long":1,"all":2910},{"most":1666,"long":3,"all":3115}]
+FAIL the start never stands still for a second [{"most":1286,"long":1,"all":2910},{"most":1666,"long":3,"all":3115}]
+FAIL ERR TypeError: Cannot read properties of null (reading 'map')
+    at turn (/home/runner/work/jk-party/jk-party/test/t_wall3.js:23:98)
+    at async /home/runner/work/jk-party/jk-party/test/t_wall3.js:25:14
