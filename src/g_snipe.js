@@ -419,6 +419,7 @@
       if (isBot(id) && role === 'host') zj.bots[id] = zjBotNew(zjBody(sp[id]));
       else zj.pos[id] = { ...zjBody(sp[id]), tx: null };
     });
+    const o = rel.get('snipe:' + zj.key + ':' + G.round); if (o) { const { me: q, ...r } = o; Object.assign(zj, r, { htaken: { ...r.taken } }); Object.assign(zj.me, q); } // 重开网页：血、甲、捡走的、站哪里接着
     const f = $('#zjFeed'); if (f) f.innerHTML = '';
   }
   function zjLive() { const G = zjG(); if (!G || !zj || G.ph !== 'play' || zj.round !== G.round || !zjAlive(G, me.id)) return false; const el = zjEl(G); return el >= 0 && el < ZJ.R_TIME; }
@@ -679,6 +680,7 @@
     const G = zjG(); if (!G || !zj) return;
     const now = performance.now(), rdt = Math.min(0.5, (now - zj.last) / 1000), dt = Math.min(0.05, rdt); zj.last = now; zj.rdt = rdt; // rdt：真的过了多久（圈扣血、倒地倒数照真时间算，手机卡也一样）
     if (G.ph === 'play' && zj.round !== G.round) zjNewRound(G); // 新的一局
+    if (G.ph === 'play') rel.put('snipe:' + zj.key + ':' + G.round, () => { const { x, z, y, yaw, inv, sc, mag } = zj.me; return { hp: zj.hp, ar: zj.ar, taken: zj.taken, me: { x, z, y, yaw, inv, sc, mag } }; });
     for (const id of Object.keys(G.dead || {})) if (!zj.dead[id]) { zj.dead[id] = 1; zj.hp[id] = 0; }
     if (zj.hs !== role) { zj.hs = role; zjHostSwap(G); }
     const el = zjEl(G), run = G.ph === 'play' && el >= 0 && el < ZJ.R_TIME, m = zj.me, alive = zjAlive(G, me.id);

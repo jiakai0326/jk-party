@@ -19,7 +19,7 @@ const wake = W => { for (const w of W.wake || []) if (W.now >= w[0] && !w[2]) { 
 const run = async (W, ms) => { const e = W.now + ms; while (W.now < e) { await W.run(Math.min(100, e - W.now)); wake(W); } };
 const until = async (W, f, ms = 60000) => { const e = W.now + ms; while (W.now < e) { if (f()) return true; await run(W, 200); } return !!f(); };
 async function room(n, o = {}) {
-  seed(o.seed || 1); const W = world({ prov: 0, ...o }), L = []; for (let i = 0; i < n; i++) L.push(await phone(W, ID(i), { name: NAME[i], skew: (o.skew || [])[i], src: o.src }));
+  seed(o.seed || 1); const W = world({ prov: 0, ...o }), L = []; for (let i = 0; i < n; i++) L.push(await phone(W, ID(i), { name: NAME[i], skew: (o.skew || [])[i], src: Array.isArray(o.src) ? o.src[i] : o.src }));
   L[0].x('createRoom')(); if (!(await W.until(() => L[0].st()))) throw new Error('开不到房'); await W.run(1000); W.code = L[0].x('code'); for (const p of L.slice(1)) { p.x('joinRoom')(W.code); await W.run(300); }
   if (!(await W.until(() => L.every(p => p.st() && p.st().players.length === n), 15000))) throw new Error('人没有到齐'); await W.run(800); return [W, ...L];
 }

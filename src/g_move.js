@@ -574,7 +574,13 @@
     L.items.forEach((o, i) => { h.it.push({ k: o.k, x: o.x, z: o.z, y: mvrFloor(h, o.x, o.z), a: o.a, st: 0, vx: 0, vz: 0, vy: 0, w: 0, by: [], ox: 0, oz: 0, oy: 0, oa: 0, dm: 0, d0: 0, s0: 0, ch: -9, ft: 0 }); if (o.k === 'cat') h.ci = i; if (o.k === 'gramps') h.gi = i; });
     if (h.ci >= 0) { h.ct.j = h.it.findIndex(o => o.k === 'sofa'); const c = h.it[h.ci], o = h.it[h.ct.j]; c.x = o.x; c.z = o.z; c.y = o.y + 0.45; }
     G.ids.forEach((id, i) => { const a = i / G.ids.length * Math.PI * 2, r = G.ids.length > 6 ? 0.95 : G.ids.length > 1 ? 0.75 : 0, p = (h.p[id] = mvrBody(id, L.sp[0] + Math.cos(a) * r, L.sp[1] + Math.sin(a) * r)); p.y = mvrFloor(h, p.x, p.z); h.cl[id] = { q: 0, i: -1, h: 0 }; mvrStat(h, id); });
-    h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (h.r3) mvr3Level();
+    h.inG = G.ids.includes(me.id); h.me = h.p[me.id] || mvrBody(me.id, L.sp[0], L.sp[1]); h.cam = null; if (role === 'host') mvrBack(h, rel.get('movers:' + h.lvKey)); if (h.r3) mvr3Level();
+  }
+  // 东西和时间只有房主手机有：每秒记一次，房主重开网页从这里接（不记的话全部搬回屋里、时间从头来）。手上抓着的放下来
+  const mvrKeep = () => { const h = mvr; return { t: mvr2(h.t), pen: h.pen, br: h.br, nz: Math.round(h.nz), wn: h.wn, mv: h.mv, ct: h.ct, st: h.stat, me: [mvr2(h.me.x), mvr2(h.me.z), mvr2(h.me.y)], it: h.it.map((o, i) => mvrItPack(h, i)) }; };
+  function mvrBack(h, o) {
+    if (!o || !o.it || o.it.length !== h.it.length) return; Object.assign(h, { t: o.t, pen: o.pen, br: o.br, nz: o.nz, wn: o.wn, w0: o.wn }); Object.assign(h.mv, o.mv); Object.assign(h.ct, o.ct); Object.assign(h.stat, o.st); if (h.inG) [h.me.x, h.me.z, h.me.y] = o.me;
+    o.it.forEach((a, i) => { const it = h.it[i], s = a[1]; Object.assign(it, { x: a[2], z: a[3], y: a[4], a: a[5], dm: a[10], d0: a[10], mvd: a[11] & 2 ? 1 : 0, ch: h.t }); if (s === 4) { it.st = it.s0 = 4; it.sl = a[12]; mvrSlot(h, it); } else if (s === 5) { it.st = 5; it.wt = 1.6; } else if (s) { it.st = 3; it.tv = 0; } });
   }
   function mvrLead(h, on) { // 算是一秒 60 步，画面不一定刚好对上（120Hz、偶尔慢一点）：画的时候先往前走还没算的那一点点，画完放回去，走路才不会一顿一顿
     const e = on && h.G.ph === 'play' ? h.acc : 0;
@@ -585,7 +591,7 @@
     const G = mvrG(), h = mvr; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.25, (now - h.last) / 1000); h.last = now; h.local = mvrLocal(G); if (h.lvKey !== mvrKey(G)) mvrLevel(G); h.G = G; if (h.mk3) mvr3Step(h);
     if (G.ph === 'play') {
       if (role === 'host' || h.auto) { if (!h.nav) { mvrNav(h); for (const o of h.it) if (MVR_K[o.k].big) mvrPlan(h, o.k); } mvrPlanRun(h, 6000); }
-      mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); }
+      mvrInput(h); h.acc = Math.min(h.acc + raw * (h.speed || 1), 0.12 * (h.speed || 1)); while (h.acc >= 1 / 60 && mvr === h) { h.acc -= 1 / 60; mvrStep(G, 1 / 60); } if (role === 'host' && !h.sent) rel.put('movers:' + h.lvKey, mvrKeep);
       if (h.t < 0 && h.t > -3) { const n = Math.ceil(-h.t); if (fx.once('mvrc:' + h.key + h.lvKey + ':' + n)) sfx.tick(); } else if (h.t >= 0 && fx.once('mvrgo:' + h.key + h.lvKey)) sfx.go();
       if (!h.local) { const gap = netGap(); if (h.inG && now - h.meT >= Math.max(MVR.SEND, gap * 0.9)) { h.meT = now; mvrSendMe(); } if (role === 'host' && now - h.snT >= Math.max(MVR.SNAP, gap * 0.9)) { h.snT = now; const f = now - h.fsT > 1300; if (f) h.fsT = now; mvrSnap(G, f); } }
     } else { h.endT += raw; for (const id of G.ids) { const p = h.p[id]; if (p) { p.ux = p.uz = p.vx = p.vz = 0; p.mv = 0; p.tx = null; } } if (role === 'host' && G.ph === 'clear' && h.endT > MVR.NEXT / 1000 && G.ids.some(id => id !== me.id && !isBot(id))) { h.endT = -99; mvrNext(); } }
