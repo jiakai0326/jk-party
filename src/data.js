@@ -22,8 +22,8 @@
     return dp.p;
   }
   const dpRows = L => { const v = dpV(); if (v.who !== me.id || !Array.isArray(L)) return; v.rows = L.map(dpRow); v.at = Date.now(); dp.bad = 0; dpKeep(); }; // 「朋友排行」全部那页刚读到的：「我」页也用这一份，两页的数字才会一样
-  function dpMine(k, game, rank) { // 自己刚玩完、服务器收到了：手机这一份也加上去（重开网页会再送一次，服务器不重复算，这里也不可以）
-    const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12);
+  function dpMine(k, game, rank, at) { // 自己刚玩完、服务器收到了：手机这一份也加上去（重开网页会再送一次，服务器不重复算，这里也不可以）
+    const v = dpV(); if (v.who !== me.id || !v.at || v.keys.includes(k)) return; v.keys = [...v.keys, k].slice(-12); if (at < v.at) { v.at = 1; return dpKeep(); } /* 第一次送的回条不见、重送才成功，中间又读过排行：那份可能已经算了这一局。不自己加，下次打开重读 */
     let r = v.rows.find(x => x[0] === me.id && x[2] === game); if (!r) v.rows.push((r = [me.id, me.name || '', game, 0, 0, 0, 0, ''])); r[3]++; if (rank === 1) r[4]++; if (rank >= 1 && rank <= 3) { r[5]++; r[6] += 4 - rank; } r[7] = new Date().toISOString(); dpKeep();
   }
   const dpHookOld = () => { const v = dpV(); v.hat = 0; }; // 自己刚打完一场勾勾乐：下次打开才重读评分
