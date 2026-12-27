@@ -3,7 +3,7 @@
     // ── 💪 俯卧撑 ──
     // 收姿势点（MediaPipe 33 点，[x, y, 看得清楚吗]，0–1），一格一格喂。只有「手伸直 → 弯下去 → 再伸直」整个做完才 +1。
     // 要同时：身体大概是平的、整个人在画面里（从旁边拍）、手撑在肩膀下面、手没有移动。所以站着挥手、躺着挥手都不会算。
-    const PU = { FLAT: 35, HIPF: 42, LINE: 128, UP: 152, DOWN: 108, DOWN2: 135, DROP: 0.3, DROP2: 0.45, MOVE: 0.4, ARM_MS: 500, REP_MS: 500, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, JUMP: 0.65, LAG: 12, DARK: 0.085, TINY: 18 };
+    const PU = { FLAT: 35, HIPF: 42, LINE: 128, UP: 152, DOWN: 108, DOWN2: 135, DROP: 0.3, DROP2: 0.45, MOVE: 0.4, ARM_MS: 500, BACK_MS: 80, CALM: 0.055, REP_MS: 500, LOSE_MS: 900, GAP_MS: 1500, FIND_MS: 350, JUMP: 0.65, LAG: 12, DARK: 0.085, TINY: 18 };
     const ang = (a, b, c) => { const x = Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x); let d = Math.abs(x) * 180 / Math.PI; return d > 180 ? 360 - d : d; };
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const flat = (a, b) => { const d = Math.abs(Math.atan2(b.y - a.y, b.x - a.x)) * 180 / Math.PI; return Math.min(d, 180 - d); }; // 跟地面差几度
@@ -22,25 +22,27 @@
       return { e: ang(sh, el, wr), ht, arm, wr: { x: wr.x, y: wr.y }, side: b.s, size: long, at: { x: hip.x, y: hip.y }, span: dist(wr, far) };
     }
     function push() {
-      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null, rel0 = null, wl = null, spE = 0, jit = 0, dn = 0, gap = 0, armS = 0;
-      const lose = () => { st = 'find'; okT = 0; wr0 = null; e = null; dip = 180; opened = 0; };
+      let st = 'find', n = 0, last = 0, okT = 0, badT = 0, top = 0, wr0 = null, arm = 0, dip = 180, repT = -1e9, e = null, ht = 0, side = null, hint = 'none', opened = 0, pos = null, rel0 = null, wl = null, spE = 0, jit = 0, dn = 0, gap = 0, armS = 0, mem = null, off = 0, way = 0;
+      const lose = () => { if (st !== 'find') mem = { top, side, x: wr0.x, y: wr0.y, t: last }; st = 'find'; okT = 0; wr0 = null; e = null; dip = 180; opened = 0; };
       const pick = (ps, W, H) => { let b = null, bs = -1, why = 'none'; for (const L of ps || []) { const m = measure(L, W, H, side); if (m.why) { if (why === 'none') why = m.why; continue; } const s = m.size - (pos ? dist(m.at, pos) * 2 : 0); if (!b || s > bs) { b = m; bs = s; } } return b || { why }; };
       return {
         get n() { return n; }, get st() { return st; }, get hint() { return hint; }, get deg() { return e; }, get jit() { return jit; }, get depth() { return top ? Math.max(0, Math.min(1, (1 - ht / top) / 0.5)) : 0; },
         // 隔多久认一次就够（毫秒）：手机才不会热。还在找姿势最慢；做得快才认得密
-        get wait() { return st === 'find' ? 120 : gap >= 1200 ? 75 : 45; },
+        get wait() { return st === 'find' ? (mem && jit < PU.CALM && last - mem.t < 15000 ? 75 : 120) : gap >= 1200 ? 75 : 45; }, // 刚断掉的 15 秒看密一点，才接得上
         lose,
         feed(ps, W, H, t) { // ps = 画面里的每个人；回 '' | 'ready' | 'rep' | 'half' | 'lock'
-          const dt = t - last; last = t; if (dt > PU.GAP_MS) lose();
+          const dt = t - last; if (dt > PU.GAP_MS) lose(); last = t;
           const m = pick(ps, W, H);
-          if (m.why) { if (!badT) badT = t; if (t - badT > PU.LOSE_MS || (st === 'find' && t - badT >= PU.FIND_MS)) { lose(); hint = m.why; } return ''; } // 灯暗时认人会一格有一格没有：还在找姿势时，漏一两格不要从头算「停一下」
+          if (m.why) { if (!badT) badT = t; if (t - badT > PU.LOSE_MS || (st === 'find' && t - badT >= PU.FIND_MS)) { lose(); spE = 0; hint = m.why; } return ''; } // spE：休息时手脚的距离不一样，回来要重新量，不然会当成「太暗」。灯暗时认人会一格有一格没有：还在找姿势时，漏一两格不要从头算「停一下」
           badT = 0; if (side !== m.side) { side = m.side; e = null; spE = 0; }
           // 手和脚都在地上，中间的距离不应该变。它一直跳 = 点认得很乱（灯太暗 / 太远）：这时候角度也是乱的，会乱加，所以不数，叫他开灯
-          if (!spE) spE = m.span; else { jit += (Math.min(0.5, Math.abs(m.span - spE) / m.arm) - jit) * 0.12; spE += (m.span - spE) * 0.25; }
-          if (jit > PU.DARK) { if (st !== 'find') lose(); okT = 0; hint = 'dark'; return ''; } pos = m.at; const k = e == null ? 1 : 1 - Math.exp(-Math.max(1, dt) / 60); e = e == null ? m.e : e + (m.e - e) * k; ht = k === 1 ? m.ht : ht + (m.ht - ht) * k; arm = Math.max(arm * 0.995, m.arm);
+          if (!spE) spE = m.span; else { way += (Math.max(-0.5, Math.min(0.5, (m.span - spE) / m.arm)) - way) * 0.12; jit += (Math.min(0.5, Math.abs(m.span - spE) / m.arm) - jit) * 0.12; spE += (m.span - spE) * 0.25; }
+          if (jit > PU.DARK) { // 往同一个方向变 = 换了姿势（跪着休息、趴下），不是太暗：从新的姿势重新量。来回跳才是太暗，这时连刚才那个人也不记，要重新停一下
+            const move = Math.abs(way) >= jit * 0.7; if (st !== 'find') { lose(); if (!move && m.arm > arm * 0.7) mem = null; } okT = 0; if (move) { spE = m.span; way = 0; jit = PU.CALM * 0.8; hint = 'hold'; } else hint = 'dark'; return ''; } pos = m.at; const k = e == null ? 1 : 1 - Math.exp(-Math.max(1, dt) / 60); e = e == null ? m.e : e + (m.e - e) * k; ht = k === 1 ? m.ht : ht + (m.ht - ht) * k; arm = Math.max(arm * 0.995, m.arm);
           if (st === 'find') {
             armS = armS ? armS + (m.arm - armS) * 0.2 : m.arm; if (armS < PU.TINY + (hint === 'far' ? 0.7 : 0)) { okT = 0; hint = 'far'; return ''; } // 人太小：点只差一两格就乱数 / 漏数，叫他靠近
-            if (e >= PU.UP && ht >= arm * 0.7) { if (!okT) okT = t; if (t - okT >= PU.ARM_MS) { st = 'up'; top = ht; wr0 = { x: m.wr.x, y: m.wr.y }; wl = m.wr; rel0 = { x: m.wr.x - m.at.x, y: m.wr.y - m.at.y }; hint = 'go'; dip = 180; return 'ready'; } } else okT = 0;
+            const same = mem && jit < PU.CALM && t - mem.t < 15000 && mem.side === m.side && Math.abs(ht - mem.top) < mem.top * 0.12 && dist(m.wr, mem) < arm * PU.MOVE; // 刚才那个人（被挡住、点乱掉、休息一下）手撑回原地：不用再停半秒，不然一路做下去整组都没有数
+            if (e >= PU.UP && ht >= arm * 0.7) { off = 0; if (!okT) okT = t; if (t - okT >= (same ? PU.BACK_MS : PU.ARM_MS)) { st = 'up'; top = same ? Math.max(ht, mem.top * 0.95) : ht; wr0 = { x: m.wr.x, y: m.wr.y }; wl = m.wr; rel0 = { x: m.wr.x - m.at.x, y: m.wr.y - m.at.y }; hint = 'go'; dip = 180; return 'ready'; } } else if (++off > 1 || jit >= PU.CALM) okT = 0; // 点抖一格不要从头算（CALM：点很乱时不给，不然暗的地方半下会多算）
             hint = 'hold'; return '';
           }
           // 手移动了 = 不是同一个姿势。手机晃 / 被碰到时整个画面一起动：手跟屁股的相对位置没变就不算移动，记的位置跟着走。一格跳很远 = 换了人 / 手机倒了
@@ -115,7 +117,7 @@
 
     // ── 🧱 平板撑 ──
     // 从旁边拍。身体（肩、屁股、脚）一条直线、膝盖离地、手肘或手撑着，才走秒；看不到的时间不算。手肘撑、手掌撑都可以。
-    const PK = { FLAT: 36, SAG: 0.075, HIGH: 0.11, KNEE: 0.055, SUP: 0.13, ARM_MS: 500, FIND_MS: 350, BAD_MS: 350, LOSE_MS: 900, GAP_MS: 700, SMOOTH: 160, DARK: 0.05, TINY: 50 };
+    const PK = { FLAT: 36, SAG: 0.075, HIGH: 0.11, KNEE: 0.055, SUP: 0.13, ARM_MS: 500, FIND_MS: 350, BAD_MS: 350, LOSE_MS: 900, GAP_MS: 700, SLOW_MS: 1400, SMOOTH: 160, DARK: 0.05, TINY: 50 };
     function board(L, W, H, side) {
       if (!L || L.length < 29) return { why: 'none' };
       const P = i => ({ x: L[i][0] * W, y: L[i][1] * H, v: L[i][2] == null ? 1 : L[i][2] }), one = s => { const a = [11, 13, 15, 23, 25, 27].map(i => P(i + s)); return { a, v: Math.min(a[0].v, a[3].v), s }; };
@@ -144,7 +146,7 @@
           }
           if (st === 'hold') {
             if (why) { if (!badT) badT = t; if (t - badT >= (m.why ? PK.LOSE_MS : PK.BAD_MS)) { lose(); okT = 0; badT = 0; hint = why; return 'stop'; } return ''; } // 不直的那一刻起就不加，等一下下才说停（点抖一格不要吵）
-            badT = 0; const a = Math.floor(ms / 1000 + 1e-6); if (good && t - good <= PK.GAP_MS) ms += t - good; good = t; hint = 'go'; return Math.floor(ms / 1000 + 1e-6) > a ? 'sec' : '';
+            badT = 0; const a = Math.floor(ms / 1000 + 1e-6); if (good && t - good <= (good === t - dt ? PK.SLOW_MS : PK.GAP_MS)) ms += t - good; good = t; hint = 'go'; /* SLOW_MS：认一次就要半秒多的手机，上一张和这一张都好、中间没有漏看，也要算 */ return Math.floor(ms / 1000 + 1e-6) > a ? 'sec' : '';
           }
           if (why) { if (!badT) badT = t; okT = 0; if (!m.why || t - badT >= PK.FIND_MS || hint === 'none') hint = why; if (m.why && t - badT > PK.LOSE_MS) { v = null; pos = null; hint = why; } return ''; }
           badT = 0; if (!okT) okT = t; hint = 'hold'; if (t - okT < PK.ARM_MS) return '';

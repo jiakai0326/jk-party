@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.96.0 — 2026-12-27 07:24
+- 上线：房主走掉游戏接得下去，断线更快发现（v0.96.0）
+- Previous README: `docs/archive/README_2026-12-27_0724.md`
+
 ## v0.95.0 — 2026-12-27 05:41
 - 换网络停得更短，勾勾乐大家的时间一样
 - Previous README: `docs/archive/README_2026-12-27_0541.md`
