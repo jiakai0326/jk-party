@@ -724,7 +724,7 @@
     const q = h.nx, M = h.M, r = h.r3, u = wkUGet(); h.M = q.M; h.r3 = q.r; if (q.u) wkUPut(q.u); try { return f(q); } finally { q.u = wkUGet(); wkUPut(u); h.M = M; h.r3 = r; }
   }
   function hidNxStep() {
-    const h = hid, G = hidG(); if (!G || !h.r3 || h.mk3 || G.ph !== 'rev' || h.pk !== G.rn + G.ph || h.t < hidRpLen() + 0.35 || !(G.rn + 1 < G.n)) return; const rn = G.rn + 1, r = h.r3, q = h.nx;
+    const h = hid, G = hidG(); if (!G || !h.r3 || h.mk3 || G.ph !== 'rev' || h.pk !== G.rn + G.ph || h.t < hidRpLen() + 0.35 || !(G.rn + 1 < G.n)) return; const rn = G.rn + 1, r = h.r3, q = h.nx; h.nxAt = performance.now();
     if (!q || q.rn !== rn) { hidNxOff(h); h.nx = { rn, M: hidMap(G.maps[rn], (G.seed + rn * 7919) >>> 0), g: null, u: null, done: false, r: { renderer: r.renderer, cam: r.cam, W: r.W, Hh: r.Hh, v: r.v, m: r.m, o: r.o, foam: r.foam, sky: r.sky, pl: {} } }; return; }
     if (q.done || q.bad) return; try { hidNxIn(h, q => { if (!q.g) q.g = hid3MapG(); q.done = wkSlice(q.g); }); } catch (e) { console.error(e); hidNxOff(h); h.nx = { rn, bad: 1 }; }
   }
@@ -1005,7 +1005,7 @@
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
     h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
     window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc); // 有的手机锁屏时 performance.now 也停：自己记几点
-    const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { if (cov > 20) hidNxStep(); hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
+    const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { if (cov > 20) hidNxStep(); hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; if (cov > 20 && n - (hid.nxAt || 0) > 45) hidNxStep(); /* 画一格就超过 50 毫秒的手机没有空格子：画之前做一点 */ try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
     if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
   }
   const HID_MAPS = { mix: '轮流换', house: '🏠 家里', market: '🏮 夜市', klcc: '🏙️ 吉隆坡 KLCC' }, HID_MK = ['house', 'market', 'klcc'];
