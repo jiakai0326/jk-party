@@ -1,0 +1,18 @@
+ok   3D is ready on both phones 
+START [{"most":856,"long":1,"all":2123},{"most":133,"long":2,"all":3074}]
+ok   the start never stands still for a second [{"most":856,"long":1,"all":2123},{"most":133,"long":2,"all":3074}]
+ok   turn 1 is played {"tn":1,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[1],"holes":{"0":[[1.33,0.75]]},"fall":1}
+ok   swipe right = goes right on the screen -70 -> -105
+ok   pose button works 
+ok   the one behind the wall is there in the light and gone in the dark 
+ok   3 shots locked 
+ok   aimed at him = he is hit once, falls down [1]
+FAIL the misses made holes {"0":[[1.33,0.75]]}
+FAIL turn 2: other side, nobody hit, 3 more holes {"tn":2,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[0,0,0],"holes":{"0":[[1.33,0.75]],"1":[[-1.2,1.5],[-1.2,2.2],[-0.72,2.4]]},"fall":0}
+FRAME {"mid":1.2,"p90":3.8,"calls":24,"tri":19738}
+ok   one frame costs little of the main thread (mid) {"mid":1.2,"p90":3.8,"calls":24,"tri":19738}
+ok   the end card is on both phones 
+ok   again: a new game starts 
+ok   back in the lobby: everything is put away 
+ok   no errors []
+FAIL 2

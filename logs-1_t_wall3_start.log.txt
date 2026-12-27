@@ -1,0 +1,9 @@
+ok   3D is ready on both phones 
+START hook {"most":286,"long":2,"frames":149}
+START hide {"most":1572,"long":13,"frames":54}
+START snipe {"most":164,"long":0,"frames":144}
+STEPS draw4:47
+START wall {"most":707,"long":15,"frames":35}
+STEPS draw2:26 draw6:56
+START wall {"most":677,"long":20,"frames":43}
+ERRORS []
