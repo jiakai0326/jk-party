@@ -1,0 +1,13 @@
+ok   online home shows offline button 
+ok   offline mode on 
+ok   offline home 
+ok   offline room code starts with OF OFVY
+ok   two computer players added Jia Kai,电脑 1,电脑 2
+ok   no invite button 
+ok   lobby only shows offline games 60
+ok   every offline game starts []
+ok   offline stats recorded [{"pid":"39lea2s7","game":"tug","name":"Jia Kai","plays":1,"wins":1,"top3":1,"pts":3,"last_at":"2026-12-27T16:08:06.203Z"}]
+ok   reload keeps offline room 
+ok   no network used 
+ok   back online 
+ERRORS []
