@@ -77,6 +77,7 @@
   }
   function mzStop() { if (co && co.gk === 'mozzie') coStop(); if (mz) { mz.cv.width = mz.cv.height = 1; mz.cv.remove(); mz = null; } }
   const mzFa = id => mz.fa[id] || (mz.fa[id] = { sl: -9e9, z: 0, sh: -9e9, mood: null, mu: 0, red: [] });
+  const mzNow = g => Date.now() + g.st0 - myAt(g.st0, g.in); // 虫的时间都是房主写的：换了房主，新房主的时钟差多少就补多少，虫不会一下子全部过期或永远不走
   const mzWait = g => Math.min(g.st0 - Date.now(), g.in - fx.t(`${mz.key}:${g.stage}:${g.try}:in`)); // 开场说明还有几毫秒（手机的时钟不准也不会一直等）
   const mzT = (g, b) => fx.t(`${mz.key}:${g.stage}:${g.try}:b${b.n}:${b.m}`); // 我这部手机看到它多久了
 
@@ -121,7 +122,7 @@
 
   // ── 小时钟：房主判、大家送摇的次数、补送 ──
   function mzTick(g) {
-    if (!mz) return; const now = Date.now(), pn = performance.now(); mzHud(g);
+    if (!mz) return; const now = mzNow(g), pn = performance.now(); mzHud(g);
     for (const id in mz.fa) { const f = mz.fa[id]; if (f.shc && pn - (f.shAt || 0) > 260) { f.shAt = pn; const b = g.bugs && g.bugs[id]; if (b && f.shb === b.n) mzSend({ id, z: -1, c: Math.min(6, f.shc), n: b.n, m: b.m }); else bcast({ t: 'mzh', by: me.id, id, z: -1, c: 0, n: 0, m: 0 }); f.shc = 0; } }
     mz.pend = mz.pend.filter(p => { const b = g.ph === 'run' && g.bugs[p.o.id]; if (!b || b.n !== p.o.n || b.m !== p.o.m) return false; if (pn - p.at > 900) { p.at = pn; if (++p.k > 3) { delete mz.pred[b.n + ':' + b.m]; return false; } mzSend({ ...p.o, re: 1 }); } return true; }); // 那一下没送到：再送
     if (g.ph === 'run' && mzWait(g) <= 0) { const b = g.bugs[me.id]; if (b && !(mz.pred || {})[b.n + ':' + b.m] && mzT(g, b) > 350 && pn - (mz.bz || 0) > 1050) { mz.bz = pn; mzBuzz(0.09, 0.6); } mzHelp(g); }
@@ -132,7 +133,7 @@
     if (!due) due = Object.entries(t.bugs).some(([id, b]) => now - b.t >= b.f + b.d + (b.k === 'b' ? 0 : MZ.GRACE) || (!isBot(id) && coGone(t, id))) || t.got >= t.need;
     if (!due) { const on = Object.keys(t.bugs).length; due = on < Math.min(t.c, mzFaces(t).length) && t.got + on < t.need && now >= (t.sp || 0); }
     if (mz.hits.length > 40) mz.hits.splice(0, 20);
-    if (due) { const s = g.stage, tr = g.try, hits = mz.hits.splice(0); save(st => { const q = st.g; if (st.game !== 'mozzie' || q.ph !== 'run' || q.stage !== s || q.try !== tr) return false; return mzStep(st, q, hits, Date.now()) ? undefined : false; }).then(ok => { if (ok === false && mz && hits.length) hits.filter(h => h.n && !h.tr).forEach(h => mz.hits.push({ ...h, tr: 1 })); }); }
+    if (due) { const s = g.stage, tr = g.try, hits = mz.hits.splice(0); save(st => { const q = st.g; if (st.game !== 'mozzie' || q.ph !== 'run' || q.stage !== s || q.try !== tr) return false; return mzStep(st, q, hits, mzNow(q)) ? undefined : false; }).then(ok => { if (ok === false && mz && hits.length) hits.filter(h => h.n && !h.tr).forEach(h => mz.hits.push({ ...h, tr: 1 })); }); }
   }
   function mzHelp(g) { // 没有别的真人看得到我：电脑 / 阿婆喊
     const b = g.bugs[me.id]; if (!b || coAct(g).some(id => id !== me.id && mzSees(g, id, me.id))) { mz.say = null; return; }

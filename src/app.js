@@ -284,7 +284,7 @@
     }
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
     if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
-    code = c;
+    code = c; atJoin = performance.now();
     store.set('pg.lastRoom', c);
     history.replaceState(null, '', location.pathname + '?room=' + c);
     netMsg = '';
@@ -598,6 +598,7 @@
   function applyState(st, v) {
     if (!stOK(st)) return;
     clearTimeout(provT); provT = null; Sreal = null;
+    if (S && S.phase !== 'play') atJoin = -1e9; // 在大厅就进来了：接下来开始的都是亲眼看到的
     const was = role; S = netClean(st); ver = v;
     role = S.hostId === me.id ? 'host' : 'guest';
     if (was && was !== role) invalidate(); // 换了房主：整个重画一次，新房主的手机才会接手计时、帮电脑出手
@@ -1156,6 +1157,18 @@
     const cd = (key, ms) => performance.now() + ms - tk(key); // 倒数 ms 之后开打的那一刻；重开网页也一样
     return { t, tk, cd, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, del: key => seen.delete(key), reset: () => seen.clear() };
   })();
+
+  // 房间里的时间（几时开始、几时轮到）是别人的手机写的，手机的时钟可以差几十秒，直接跟自己的 Date.now() 比会锁住按钮或马上时间到。
+  // myAt(v, lead) = 换成这台手机的时间：第一次看到它就当作「现在 + lead」（lead = 写的时候说好多久以后）。差不到 2.5 秒就照原本的；刚进房 / 重开网页看到的是旧的，只防太未来
+  const atMap = new Map(); let atJoin = -1e9;
+  const myAt = (v, lead = 0) => {
+    if (!v) return v; let r = atMap.get(v); if (r != null) return r;
+    const o = store.get('pg.at', {}) || {}, n = Date.now() + lead;
+    if (o[v] != null) r = Math.min(o[v], n); else { r = performance.now() - atJoin < 4000 ? Math.min(v, n) : Math.abs(n - v) < 2500 ? v : n; if (r !== v) store.set('pg.at', Object.fromEntries([...Object.entries(o).slice(-7), [v, r]])); }
+    if (atMap.size > 300) atMap.clear(); atMap.set(v, r); return r;
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
+  const coT0 = g => myAt(g.st0, g.ld || 1500); // 合作游戏这一关几时开始（这台手机的时间）
 
   // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。只记最后一局，同一局才拿得到；一秒最多写一次
   const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
@@ -7310,7 +7323,7 @@
     for (const id of G.pair) { if (id === mine || (isBot(id) && role === 'host')) continue; const b = sf.body[id]; if (b) sfTick(b, dt, G, id); }
     for (const p of sf.prj) { p.x += p.vx * dt; p.t += dt; } sf.prj = sf.prj.filter(p => p.t < 1.4);
     if (role === 'host' && G.ph === 'fight' && el > SF.TIME && !sf.ended) { sf.ended = true; const [a, b2] = G.pair, w = (sf.body[a].hp >= sf.body[b2].hp) ? a : b2, rd = G.round; saveSure(st => sfRoundEnd(st, w, rd)); }
-    if (role === 'host' && G.ph === 'between' && Date.now() - G.next > 2600 && fx.once('sfnext:' + G.seed + ':' + G.round)) saveSure(st => { const g = st.g; if (g.ph !== 'between' || g.round !== G.round) return false; g.round += 1; g.ph = 'fight'; });
+    if (role === 'host' && G.ph === 'between' && Date.now() - myAt(G.next) > 2600 && fx.once('sfnext:' + G.seed + ':' + G.round)) saveSure(st => { const g = st.g; if (g.ph !== 'between' || g.round !== G.round) return false; g.round += 1; g.ph = 'fight'; });
     if (fight) rel.put('street:' + sf.key + ':' + G.round, () => Object.fromEntries(G.pair.map(id => [id, [sf.body[id].c, sf.body[id].hp, sf.body[id].mt]])));
     const pb = $('#sfPw'); if (pb && mine) { const full = sf.body[mine].mt >= 100; pb.classList.toggle('ready', full); pb.style.setProperty('--p', (sf.body[mine].mt / 100).toFixed(2)); }
     sfDraw(G, el);
@@ -7772,7 +7785,7 @@
   const ptT = {}, ptDone = new Set();
   function hostLoop(game, fn, ms = 250) {
     if (ptT[game]) return;
-    ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now()); } catch (e) { console.error(e); } } }, ms);
+    ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, Date.now() + (s.at ? s.at - myAt(s.at) : 0)); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
   const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
@@ -7840,7 +7853,7 @@
         if (s.ph === 'out' && now - s.at > 2600) ptOnce(`${K}:${s.round}:nx`, () => save(st => { const q = st.g; if (q.ph !== 'out') return false; q.alive = q.alive.filter(x => !q.losers.includes(x)); q.out.push(...q.losers);
           if (q.alive.length <= 1) { q.ph = 'over'; award(st, [...q.alive, ...q.out.slice().reverse()]); return; } q.round++; q.ph = 'music'; q.seats = []; q.at = Date.now(); }));
       });
-      const nCh = Math.max(1, g.alive.length - 1), locked = g.ph === 'grab' && chLocal.early === g.round && Date.now() - g.at < 1200;
+      const nCh = Math.max(1, g.alive.length - 1), locked = g.ph === 'grab' && chLocal.early === K + ':' + g.round && Date.now() - myAt(g.at) < 1200;
       let body, bar;
       if (g.ph === 'over') { const rk = [...g.alive, ...g.out.slice().reverse()]; body = `<div class="spy-t big">🏆 ${esc(pname(rk[0]))} 抢到最后一张！</div><div class="klist">${rk.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}</div>`; bar = kt.endBar('ch'); }
       else {
@@ -7853,8 +7866,8 @@
       }
       return { html: `<div class="spy chairs">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
         kt.bindEnd('ch');
-        const b = $('#chGo'); if (b) b.onpointerdown = e => { e.preventDefault(); const s = S.g; if (s.ph === 'music') { chLocal.early = s.round; sfx.err(); fx.toast('抢跑！音乐停了要罚等'); fx.vib(60); return; } if (chLocal.early === s.round && Date.now() - s.at < 1200) return; sfx.tap(); fx.vib(30); A.grab(); };
-        if (locked) setTimeout(() => render(true), 1250 - (Date.now() - g.at));
+        const b = $('#chGo'); if (b) b.onpointerdown = e => { e.preventDefault(); const s = S.g; if (s.ph === 'music') { chLocal.early = K + ':' + s.round; sfx.err(); fx.toast('抢跑！音乐停了要罚等'); fx.vib(60); return; } if (chLocal.early === K + ':' + s.round && Date.now() - myAt(s.at) < 1200) return; sfx.tap(); fx.vib(30); A.grab(); };
+        if (locked) setTimeout(() => render(true), 1250 - (Date.now() - myAt(g.at)));
         if (g.ph === 'grab' && fx.once(K + ':g:' + g.round)) { sfx.go(); fx.flash('rgba(255,80,60,.35)'); fx.vib(80); }
         if (g.ph === 'out' && fx.once(K + ':o:' + g.round)) { if (g.losers.includes(V.you)) { sfx.lose(); fx.shake(); } else sfx.ok(); }
         if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
@@ -8672,7 +8685,7 @@
     return co;
   }
   const coHead = (g, mid) => `<div class="cw-h"><span class="lives">${'❤️'.repeat(Math.max(0, g.lives))}${'🖤'.repeat(Math.max(0, g.L - g.lives))}</span><b>第 ${g.stage} 关${mid ? `　<i id="coMid">${mid}</i>` : ''}</b><span id="coTime" class="cw-time"></span></div>`;
-  const coTimeLeft = g => Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (Date.now() - g.st0) / 1000)));
+  const coTimeLeft = g => Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (Date.now() - coT0(g)) / 1000)));
   function coShowTime(l) { const t = $('#coTime'); if (t) { t.textContent = `⏱ ${l}s`; t.classList.toggle('hot', l <= 10); } }
   const coBoard = g => { const errs = Object.entries(g.err || {}).sort((a, b) => b[1] - a[1]), oks = Object.entries(g.okBy || {}).sort((a, b) => b[1] - a[1]); return oks.length || errs.length ? `<div class="cw-board"><div><small>✅ 帮最多</small>${oks.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>-</span>'}</div><div><small>🙈 出错最多</small>${errs.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>没有人 👍</span>'}</div></div>` : ''; };
   function coEnd(V, g, key, t) { // 过关 / 失败的画面
@@ -8880,14 +8893,14 @@
   }
   function txSetup(g) {
     const hs = coAct(g); g.driver = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = txLen(g.stage);
-    g.navs = hs.filter(id => id !== g.driver); g.hit = null; g.st0 = Date.now() + 3000;
+    g.navs = hs.filter(id => id !== g.driver); g.hit = null; g.st0 = Date.now() + (g.ld = 3000);
   }
   const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); }; // 我看得到哪几种障碍
   function txHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
     if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; } // co.rx = 半路接手当房主：从大家看到的地方接下去，不是从头开
     const t = co.t, dt = Math.min(0.2, (now - t.last) / 1000); t.last = now;
-    if (g.ph !== 'run' || Date.now() < g.st0) return;
+    if (g.ph !== 'run' || Date.now() < coT0(g)) return;
     t.d += txV(g.stage) * dt;
     while (t.chk < g.len && t.d >= t.chk) { // 车开到这一排了
       const r = t.chk++, k = t.rows[r][t.lane];
@@ -8900,7 +8913,7 @@
   function txLane(l) { l = clamp(l, 0, 2); co.myLane = l; if (role === 'host') { if (co.t) co.t.lane = l; } else bcast({ t: 'txl', l }); }
   function txFrame(g) {
     const x = coCanvas('txCv', 360, 440); if (!x) return;
-    const rx = co.rx || { d: -1.5, l: 1, at: performance.now() }, run = g.ph === 'run' && Date.now() >= g.st0;
+    const rx = co.rx || { d: -1.5, l: 1, at: performance.now() }, run = g.ph === 'run' && Date.now() >= coT0(g);
     const d = role === 'host' && co.t ? co.t.d : rx.d + (run ? txV(g.stage) * Math.min(0.6, (performance.now() - rx.at) / 1000) : 0);
     const isD = g.driver === me.id, lane = isD && co.myLane != null ? co.myLane : role === 'host' && co.t ? co.t.lane : rx.l, see = txSee(g, me.id);
     if (!co.rows || co.rowsK !== g.seed) { co.rows = txRows(g.seed, g.stage); co.rowsK = g.seed; }
@@ -8917,7 +8930,7 @@
     const hitAge = g.hit ? fx.t(co.key + ':h:' + g.stage + ':' + g.try + ':' + g.hit.n) : 9999;
     x.save(); x.translate(co.cx, carY); if (hitAge < 500) x.rotate(Math.sin(hitAge / 30) * 0.3); coEmo(x, '🚕', 0, 0, 54); x.restore();
     if (hitAge < 700 && g.hit) { coEmo(x, '💥', co.cx, carY - 30, 50); }
-    if (Date.now() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 170, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - Date.now()) / 1000))), 180, 215); }
+    if (Date.now() < coT0(g) && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 170, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((coT0(g) - Date.now()) / 1000))), 180, 215); }
     const mid = $('#coMid'); if (mid) mid.textContent = `${clamp(Math.round(d / g.len * 100), 0, 100)}%`;
   }
   const txSetupFn = g => txSetup(g);
@@ -8955,7 +8968,7 @@
   const BO_T = 70, boLen = s => 80 + s * 20;
   function boRocks(seed, stage) { const rnd = rng32(seed), len = boLen(stage), gap = Math.max(5.5, 10.5 - stage), out = []; for (let d = 14; d < len - 6; d += gap * (0.8 + rnd() * 0.5)) { out.push({ d, x: [-0.62, 0, 0.62][Math.floor(rnd() * 3)] + (rnd() - 0.5) * 0.2, r: 0.26 }); if (stage >= 3 && rnd() < 0.3) out.push({ d: d + 0.5, x: (rnd() - 0.5) * 1.6, r: 0.2 }); } return out; }
   function boSetup(g) {
-    const hs = coAct(g); g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + 3000; g.hit = null;
+    const hs = coAct(g); g.look = hs[(g.stage - 1 + (g.rot || 0)) % hs.length]; g.seed = Math.floor(Math.random() * 1e9); g.len = boLen(g.stage); g.tl = BO_T; g.st0 = Date.now() + (g.ld = 3000); g.hit = null;
     const rowers = g.ids.filter(id => id !== g.look && !coGone(g, id)); g.side = {};
     if (!rowers.length) g.side[g.look] = 'B'; else if (rowers.length === 1) g.side[rowers[0]] = 'B'; else shuffle(rowers).forEach((id, i) => (g.side[id] = i % 2 ? 'R' : 'L'));
   }
@@ -8963,7 +8976,7 @@
     const now = performance.now(), key = g.stage + ':' + g.try;
     if (!co.b || co.b.key !== key) co.b = { key, x: (co.rx || {}).x || 0, d: (co.rx || {}).d || 0, v: 0, u: 0, inv: 0, /* co.rx = 半路接手当房主：从大家看到的地方接下去 */ L: 0, R: 0, last: now, sent: 0, rocks: boRocks(g.seed, g.stage), botAt: 0 };
     const b = co.b, dt = Math.min(0.2, (now - b.last) / 1000); b.last = now;
-    if (g.ph !== 'run' || Date.now() < g.st0) return;
+    if (g.ph !== 'run' || Date.now() < coT0(g)) return;
     const cnt = s => Math.max(1, Object.values(g.side).filter(v => v === s || v === 'B').length);
     if (now - b.botAt > 380) { // 电脑：往安全的方向划
       b.botAt = now; const nx = b.rocks.find(r => r.d > b.d - 0.5 && r.d < b.d + 12 && Math.abs(r.x - b.x) < r.r + 0.34), tgt = nx ? (nx.x > 0.2 ? nx.x - 0.62 : nx.x < -0.2 ? nx.x + 0.62 : b.x >= nx.x ? 0.62 : -0.62) : clamp(b.x, -0.55, 0.55);
@@ -8977,11 +8990,11 @@
     if (Math.abs(b.x) > 0.9) { b.x = clamp(b.x, -0.9, 0.9); b.u = 0; b.v *= Math.exp(-2.5 * dt); }
     if (b.inv <= 0) for (const r of b.rocks) if (Math.abs(r.d - b.d) < 0.9 && Math.abs(r.x - b.x) < r.r + 0.13) { b.inv = 1.6; b.v = 0; b.u = b.x < r.x ? -0.9 : 0.9; saveOne(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1 }; coHurt(st, q, null); }); break; }
     if (b.d >= g.len && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coClear(st, q, 'boat'); }); }
-    else if (Date.now() - g.st0 > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
+    else if (Date.now() - coT0(g) > g.tl * 1000 && !b.fin) { b.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; coOver(st, q, 'time'); }); }
     if (now - b.sent > 200) { b.sent = now; const p = { t: 'bp', d: +b.d.toFixed(2), x: +b.x.toFixed(3), v: +b.v.toFixed(2), u: +b.u.toFixed(2), i: b.inv > 0 ? 1 : 0 }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function boStroke(s) { // 我划了一下
-    const g = coS('boat'); if (!co || !g || g.ph !== 'run' || Date.now() < g.st0) return;
+    const g = coS('boat'); if (!co || !g || g.ph !== 'run' || Date.now() < coT0(g)) return;
     co.pend = co.pend || { L: 0, R: 0 }; if (co.pend[s] < 4) co.pend[s]++; co.n = (co.n || 0) + 1; co.lastS = performance.now(); co.lastSide = s; sfx.tap();
     const p = $(s === 'R' ? '#boR' : '#boL') || $('#boL'); if (p) p.animate([{ transform: 'scale(.94) rotate(' + (s === 'R' ? 8 : -8) + 'deg)' }, { transform: 'none' }], { duration: 160 });
   }
@@ -8996,7 +9009,7 @@
   }
   function boFrame(g) {
     const x = coCanvas('boCv', 360, 400); if (!x) return;
-    const rx = co.rx || { d: 0, x: 0, v: 0, u: 0, at: performance.now(), i: 0 }, run = g.ph === 'run' && Date.now() >= g.st0, age = run ? Math.min(0.5, (performance.now() - rx.at) / 1000) : 0;
+    const rx = co.rx || { d: 0, x: 0, v: 0, u: 0, at: performance.now(), i: 0 }, run = g.ph === 'run' && Date.now() >= coT0(g), age = run ? Math.min(0.5, (performance.now() - rx.at) / 1000) : 0;
     const d = rx.d + rx.v * age, bx = clamp(rx.x + rx.u * age, -0.9, 0.9), U = 26, boatY = 330, yOf = dd => boatY - (dd - d) * U, xOf = xx => 180 + xx * 150;
     if (!co.rocks || co.rocksK !== g.seed) { co.rocks = boRocks(g.seed, g.stage); co.rocksK = g.seed; }
     x.fillStyle = '#3f7d3a'; x.fillRect(0, 0, 360, 400); x.fillStyle = '#2f86c9'; x.fillRect(18, 0, 324, 400);
@@ -9005,7 +9018,7 @@
     for (const r of co.rocks) { const y = yOf(r.d); if (y > -30 && y < 430) coEmo(x, '🪨', xOf(r.x), y, r.r * 150 * 1.9); }
     x.save(); x.translate(xOf(bx), boatY); x.rotate(clamp(rx.u * 0.5, -0.5, 0.5)); if (rx.i && Math.floor(performance.now() / 120) % 2) x.globalAlpha = 0.4;
     x.fillStyle = '#c0392b'; x.beginPath(); x.ellipse(0, 0, 17, 46, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#f2c14e'; x.beginPath(); x.ellipse(0, 0, 9, 36, 0, 0, Math.PI * 2); x.fill(); coEmo(x, '🐲', 0, -44, 26); x.restore();
-    if (Date.now() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, 150, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - Date.now()) / 1000))), 180, 195); }
+    if (Date.now() < coT0(g) && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, 150, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((coT0(g) - Date.now()) / 1000))), 180, 195); }
     const mid = $('#coMid'); if (mid) mid.textContent = `${clamp(Math.round(d / g.len * 100), 0, 100)}%`;
   }
   const boSetupFn = g => boSetup(g);
@@ -9051,12 +9064,12 @@
   ];
   const TI_W = 9, TI_H = 11, TI_R = 0.3, tiMap = s => TI_MAPS[(s - 1) % TI_MAPS.length], tiT = s => Math.max(35, 75 - Math.floor((s - 1) / TI_MAPS.length) * 15);
   const tiFind = (m, ch) => { for (let y = 0; y < TI_H; y++) { const x = m[y].indexOf(ch); if (x >= 0) return { x: x + 0.5, y: y + 0.5 }; } return { x: 0.5, y: 0.5 }; };
-  function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + 3000; g.fall = null; }
+  function tiSetup(g) { g.axis = {}; const hs = shuffle(coAct(g)); if (hs.length === 1) g.axis[hs[0]] = 'xy'; else hs.forEach((id, i) => (g.axis[id] = i % 2 ? 'y' : 'x')); g.tl = tiT(g.stage); g.st0 = Date.now() + (g.ld = 3000); g.fall = null; }
   function tiHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try, m = tiMap(g.stage);
     if (!co.q || co.q.key !== key) { const s = co.rx || tiFind(m, 'S'); co.q = { key, x: s.x, y: s.y, vx: 0, vy: 0, last: now, sent: 0, in: {}, dead: s.k ? 1.1 : 0 }; } // co.rx = 半路接手当房主：球从大家看到的地方接下去
     const q = co.q, dt = Math.min(0.05, (now - q.last) / 1000); q.last = now;
-    if (g.ph !== 'run' || Date.now() < g.st0) return;
+    if (g.ph !== 'run' || Date.now() < coT0(g)) return;
     if (co.myV) q.in[me.id] = { ...co.myV, at: now };
     let ax = 0, ay = 0, nx = 0, ny = 0;
     for (const [id, a] of Object.entries(g.axis)) { const i = q.in[id]; const v = i && now - i.at < 1500 ? i : { x: 0, y: 0 }; if (a !== 'y') { ax += v.x; nx++; } if (a !== 'x') { ay += v.y; ny++; } }
@@ -9071,7 +9084,7 @@
       if (c === 'o' && dc < 0.36) { q.dead = 1.1; q.vx = q.vy = 0; q.x = cx + 0.5; q.y = cy + 0.5; saveOne(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; s.fall = { n: (s.fall ? s.fall.n : 0) + 1 }; coHurt(st, s, null); }); }
       else if (c === 'G' && dc < 0.4 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coClear(st, s, 'tilt'); }); }
     }
-    if (Date.now() - g.st0 > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
+    if (Date.now() - coT0(g) > g.tl * 1000 && !q.fin) { q.fin = true; saveSure(st => { const s = st.g; if (s.ph !== 'run' || s.stage + ':' + s.try !== key) return false; coOver(st, s, 'time'); }); }
     if (now - q.sent > 110) { q.sent = now; const p = { t: 'tb', x: +q.x.toFixed(3), y: +q.y.toFixed(3), vx: +q.vx.toFixed(2), vy: +q.vy.toFixed(2), k: q.dead > 0 ? 1 : 0, ax: +ax.toFixed(2), ay: +ay.toFixed(2) }; bcast(p); co.rx = { ...p, at: now }; }
   }
   function tiTick(g) {
@@ -9102,7 +9115,7 @@
     x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.arc(bx + 3, by + 4, rr, 0, 7); x.fill();
     const gr = x.createRadialGradient(bx - 4, by - 5, 2, bx, by, rr); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#c9d2dc'); x.fillStyle = gr; x.beginPath(); x.arc(bx, by, rr, 0, 7); x.fill();
     if (Math.abs(rx.ax) + Math.abs(rx.ay) > 0.1 && !rx.k) { x.strokeStyle = '#d2443a'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + rx.ax * 34, by + rx.ay * 34); x.stroke(); }
-    if (Date.now() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, 170, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - Date.now()) / 1000))), 180, 215); }
+    if (Date.now() < coT0(g) && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, 170, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((coT0(g) - Date.now()) / 1000))), 180, 215); }
   }
   const tiSetupFn = g => tiSetup(g);
   GAMES.tilt = {
