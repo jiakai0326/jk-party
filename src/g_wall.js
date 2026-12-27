@@ -189,7 +189,7 @@
     if (dir) m.tx = m.x - dir * 0.6; m.tx = clamp(m.tx, -l, l); /* 从墙后面看，画面的右边 = 墙的 -x：滑右就真的往右 */ const d = m.tx - m.x, v = WL.SP[m.p] * dt; if (Math.abs(d) < 0.015) return; m.f = d > 0 ? 1 : -1; m.x += Math.abs(d) <= v ? d : v * m.f; m.mv = Math.abs(d) > 0.04 ? 1 : 0;
   }
   function wlWin(G, W, H, back) { // 墙在画面的哪里：一米几像素、左上角是墙的哪里（镜头正对着墙，所以是直线换算）
-    const land = W > H * 1.15, m = land ? Math.min((H - 8) / 4.7, W / (G.hw * 2 + 3)) : Math.min(W / (G.hw * 2 + 0.75), H * 0.47 / WL.H), yb = land ? H * 0.82 : Math.max(WL.H * m + 104, H * 0.585), z = 1 + wal.zoom * 0.1, M = m * z; // zoom：开枪时推近一点
+    const land = W > H * 1.15, m = land ? Math.min((H - 8) / 4.7, W / (G.hw * 2 + 3)) : Math.min(W / (G.hw * 2 + 0.75), H * 0.47 / WL.H), yb = land ? H * 0.82 : Math.max(WL.H * m + 104, H * (0.585 + 0.075 * (wal.turn == null ? (back ? 1 : 0) : wal.turn))), z = 1 + wal.zoom * 0.1, M = m * z; // zoom：开枪时推近一点
     const fx0 = W / 2 + (back ? -1 : 1) * wal.zx * m, fy = yb - wal.zy * m; return { W, H, m: M, back, land, cx: fx0 + (W / 2 - fx0) * z, yb: fy + (yb - fy) * z };
   }
   const wlSx = (q, x) => q.cx + (q.back ? -x : x) * q.m, wlSy = (q, y) => q.yb - y * q.m;
@@ -265,7 +265,7 @@
   }
   function wlGlow(G, n) { // 灯光从洞里漏出来（另外一张小图，熄灯就淡掉）
     const w = wal, S = 48, c = w.gl || (w.gl = document.createElement('canvas')); c.width = Math.round(G.hw * 2 * S); c.height = Math.round(WL.H * S); const x = c.getContext('2d'); x.globalCompositeOperation = 'lighter';
-    [...wlBase(G), ...(G.hl[G.w] || []).slice(Math.max(0, n - WL.CAP), n)].forEach(q => { const X = (G.hw + q[0]) * S, Y = (WL.H - q[1]) * S, r = (q[2] || 0.13) * S * 3.4, g = x.createRadialGradient(X, Y, r * 0.2, X, Y, r); g.addColorStop(0, 'rgba(255,190,96,.85)'); g.addColorStop(0.4, 'rgba(255,140,60,.3)'); g.addColorStop(1, 'rgba(255,110,40,0)'); x.fillStyle = g; x.fillRect(X - r, Y - r, r * 2, r * 2); }); if (w.r3) w.r3.tx.g.needsUpdate = true;
+    [...wlBase(G), ...(G.hl[G.w] || []).slice(Math.max(0, n - WL.CAP), n)].forEach(q => { const X = (G.hw + q[0]) * S, Y = (WL.H - q[1]) * S, r = (q[2] || 0.13) * S * 3.4, g = x.createRadialGradient(X, Y, r * 0.2, X, Y, r); g.addColorStop(0, 'rgba(255,190,96,0)'); g.addColorStop(0.1, 'rgba(255,180,90,.05)'); g.addColorStop(0.17, 'rgba(255,176,86,.42)'); g.addColorStop(0.45, 'rgba(255,140,60,.13)'); g.addColorStop(1, 'rgba(255,110,40,0)'); x.fillStyle = g; x.fillRect(X - r, Y - r, r * 2, r * 2); }); if (w.r3) w.r3.tx.g.needsUpdate = true;
   }
   // ── 姿势（跟 WL_SH 一样大；每个角色都一样高）──
   const WL_SC = [[1, 1], [1, 1], [1, 0.82], [0.68, 1.3]];
@@ -289,19 +289,19 @@
     box(wd, 0.2, 0.36, 0xf3e2c0, 0, WL.H + 0.1, 0); box(wd + 0.1, 0.1, 0.5, 0xc9583f, 0, WL.H + 0.25, 0); yield;
     const bulb = new T.InstancedMesh(keep(new T.SphereGeometry(0.055, 8, 6)), keep(new T.MeshBasicMaterial({ color: 0xffe2a0 })), Math.round(wd / 0.42)), o4 = new T.Matrix4(); for (let i = 0; i < bulb.count; i++) bulb.setMatrixAt(i, o4.makeTranslation(-hw + (i + 0.5) * wd / bulb.count, WL.H - 0.07 - Math.sin((i % 5) / 4 * Math.PI) * 0.07, 0.24)); bulb.frustumCulled = false; sc.add(bulb); yield;
     // 墙后的房间：暖色的墙纸，灯一熄就全黑
-    const rc = document.createElement('canvas'); rc.width = rc.height = 256; { const x = rc.getContext('2d'), g = x.createRadialGradient(128, 90, 10, 128, 128, 190); g.addColorStop(0, '#fff2c4'); g.addColorStop(0.5, '#ffcf78'); g.addColorStop(1, '#e58a3c'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); x.fillStyle = 'rgba(190,90,40,.14)'; for (let i = 0; i < 16; i += 2) x.fillRect(i * 16, 0, 16, 256); }
+    const rc = document.createElement('canvas'); rc.width = rc.height = 256; { const x = rc.getContext('2d'), g = x.createRadialGradient(128, 90, 10, 128, 128, 190); g.addColorStop(0, '#ffdf96'); g.addColorStop(0.55, '#ffb95e'); g.addColorStop(1, '#d9752f'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); x.fillStyle = 'rgba(190,90,40,.14)'; for (let i = 0; i < 16; i += 2) x.fillRect(i * 16, 0, 16, 256); }
     const rt = keep(new T.CanvasTexture(rc)); rt.colorSpace = T.SRGBColorSpace; r.m.room = keep(new T.MeshBasicMaterial({ map: rt, fog: false })); r.room = new T.Mesh(keep(new T.PlaneGeometry(wd + 1.6, WL.H + 0.4)), r.m.room); r.room.position.set(0, WL.H / 2, -1.5); sc.add(r.room); yield;
     r.m.shade = keep(new T.MeshBasicMaterial({ color: 0x05040c, transparent: true, opacity: 0, fog: false, depthWrite: false })); r.shade = new T.Mesh(keep(new T.PlaneGeometry(wd, WL.H)), r.m.shade); r.shade.position.set(0, WL.H / 2, -0.09); r.shade.renderOrder = 3; sc.add(r.shade); // 熄灯：洞后面盖一层黑
     r.geo = keep(new T.PlaneGeometry(wd, WL.H)); for (const sf of ['f', 'b']) { r.m[sf] = keep(new T.MeshBasicMaterial({ transparent: true, alphaTest: 0.02, fog: false })); const m = new T.Mesh(r.geo, r.m[sf]); m.position.set(0, WL.H / 2, sf === 'f' ? 0.05 : -0.05); if (sf === 'b') m.rotation.y = Math.PI; m.renderOrder = 5; sc.add(m); r[sf] = m; } yield;
     w.fz = w.fz || {}; wal.pk = ''; for (const sf of ['f', 'b']) { const b = wlBaseCv(G, sf === 'b'); yield; if (!w.fz[sf]) { const c = (w.fz[sf] = document.createElement('canvas')); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); } r.tx[sf] = wl3Tx(w.fz[sf]); r.m[sf].map = r.tx[sf]; yield; }
     if (!w.gl) wlGlow(G, wlVis(G)); r.tx.g = wl3Tx(w.gl); r.m.g = keep(new T.MeshBasicMaterial({ map: r.tx.g, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); r.g = new T.Mesh(r.geo, r.m.g); r.g.position.set(0, WL.H / 2, 0.07); r.g.renderOrder = 6; sc.add(r.g); yield;
     r.fx = wkFx(sc, { max: 220 }); yield; const bg = keep(new T.BoxGeometry(0.09, 0.09, 1)); bg.translate(0, 0, -0.5); r.bul = new T.Mesh(bg, keep(new T.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); r.bul.visible = false; r.bul.renderOrder = 8; r.bul.frustumCulled = false; r.head = new T.Mesh(keep(new T.SphereGeometry(0.11, 10, 8)), keep(new T.MeshBasicMaterial({ color: 0xfff6d8, fog: false }))); r.head.visible = false; r.head.renderOrder = 8; sc.add(r.bul, r.head); yield;
-    r.gun = keep(wkGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
+    r.gun = keep(wlGun(T)); for (const id of G.ids) { wl3Man(r, G, id); yield; } r.v = new T.Vector3(); rd.jkSoft().domElement.className = 'wl3d';
     if (wal !== w) return; w.r3 = r; w.pk = ''; const cv = $('#wlCv'); if (cv) cv.insertBefore(rd.domElement, cv.firstChild);
   }
   const wl3Tx = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
   function wl3Tex(sf) { const r = wal.r3; r.tx[sf].dispose(); r.tx[sf] = wl3Tx(wal.fz[sf]); r.m[sf].map = r.tx[sf]; }
-  function wkGun(T) { // 玩具枪：几个方块合成一个
+  function wlGun(T) { // 玩具枪：几个方块合成一个
     const P = [], N = [], C = [], c = new T.Color(); for (const [w, h, d, x, y, z, k] of [[0.1, 0.15, 0.42, 0, 0.05, 0.16, 0xff8a3c], [0.07, 0.08, 0.34, 0, 0.09, 0.5, 0x3f4a78], [0.12, 0.12, 0.08, 0, 0.09, 0.7, 0xffd45a], [0.07, 0.17, 0.09, 0, -0.07, 0.03, 0x3f4a78], [0.05, 0.07, 0.16, 0, 0.17, 0.16, 0x6fe0ff]]) { const g = new T.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y, z); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(k); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); g.dispose(); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g;
   }
@@ -310,11 +310,11 @@
   function wl3Hit(G, h) { const r = wal.r3, z = wlView(G, me.id) === 'b' ? -0.25 : 0.25; r.fx.hit(h.x, h.y, z, { c: h.hit ? 0xff5a6a : 0xffd84a }); r.fx.smoke(h.x, h.y, z, { n: 7, s: 0.42, c: 0xf0dcc4 }); r.fx.spark(h.x, h.y, z, { n: h.hit ? 16 : 8, c: h.hit ? 0xff8a9a : 0xffc27a }); }
   function wl3Draw(G, P, q, dt, raw, over) {
     const w = wal, r = w.r3, T = r.T, el = r.renderer.domElement, t = performance.now(), sd = dt * (w.slow > 0 ? 0.35 : 1); if (r.W0 !== q.W || r.H0 !== q.H) { r.W0 = q.W; r.H0 = q.H; r.renderer.setSize(q.W, q.H, false); }
-    if (wkAuto(r.W, r.renderer, raw) === '2d') { fx.toast && fx.toast('手机有点慢，换成平面画面'); wlOff3(); w.no3d = 1; return; }
+    if (wkAuto(r.W, r.renderer, raw) === '2d' && !window.__wlKeep3d) { fx.toast && fx.toast('手机有点慢，换成平面画面'); wlOff3(); w.no3d = 1; return; }
     // 镜头：换边时绕过墙
     const to = q.back ? 1 : 0; if (w.turn == null) w.turn = to; w.turn += clamp(to - w.turn, -dt * 1.15, dt * 1.15); const u = w.turn * w.turn * (3 - 2 * w.turn), A = u * Math.PI, D = 13, cy = 3.6, sk = w.shake * w.shake * 5, ox = Math.sin(t * 0.071) * sk, oy = Math.cos(t * 0.093) * sk, k = 1 / D; r.cam.position.set(Math.sin(A) * D, cy, Math.cos(A) * D); r.cam.rotation.set(0, A, 0); r.cam.updateMatrixWorld();
     const cx = q.cx + ox, yb = q.yb + oy; r.cam.projectionMatrix.makePerspective(-cx / q.m * k, (q.W - cx) / q.m * k, (yb / q.m - cy) * k, ((yb - q.H) / q.m - cy) * k, 1, 260); r.cam.projectionMatrixInverse.copy(r.cam.projectionMatrix).invert();
-    const L = w.lamp, mid = u > 0.02 && u < 0.98; r.m.room.color.setRGB(0.02 + L * 0.98, 0.015 + L * 0.985, 0.04 + L * 0.96); r.m.shade.opacity = q.back || w.xr > 0.05 ? 0 : 1 - L; r.shade.visible = r.m.shade.opacity > 0.01; r.m.g.opacity = L * (1 - w.xr * 0.8); const fl = 0.62 + L * 0.38; r.m.f.color.setRGB(fl, fl * 0.97, fl * 1.03); r.m.b.color.setRGB(0.72 + L * 0.28, 0.72 + L * 0.28, 0.86 + L * 0.14); r.m.f.opacity = 1 - w.xr * 0.74; r.g.visible = u < 0.5;
+    const L = w.lamp, mid = u > 0.02 && u < 0.98; r.m.room.color.setRGB(0.02 + L * 0.98, 0.015 + L * 0.985, 0.04 + L * 0.96); r.m.shade.opacity = q.back || w.xr > 0.05 ? 0 : 1 - L; r.shade.visible = r.m.shade.opacity > 0.01; r.m.g.opacity = L * (1 - w.xr * 0.8); const fl = 0.62 + L * 0.38; r.m.f.color.setRGB(fl, fl * 0.97, fl * 1.03); r.m.b.color.setRGB(0.72 + L * 0.28, 0.72 + L * 0.28, 0.86 + L * 0.14); r.m.f.opacity = 1 - w.xr * 0.74; r.g.visible = r.f.visible = u < 0.5; r.b.visible = !r.f.visible;
     const show = P.p === 'show' || over, dark = P.p === 'dark' || P.p === 'lock';
     for (const id of G.ids) {
       const c = r.ch[id] || wl3Man(r, G, id), h = G.hide.includes(id), si = G.shoot.indexOf(id); let vis = false;
@@ -370,7 +370,7 @@
       const V = $('#wlCv'); if (V) { V.classList.toggle('dark', act && (P.p === 'dark' || P.p === 'lock')); V.classList.toggle('bk', back); }
     }
     if (hid && w.pz !== w.me.p) { w.pz = w.me.p; document.querySelectorAll('#wlCtl .wl-b').forEach((b, i) => b.classList.toggle('on', i === w.me.p)); }
-    (w.it || []).forEach((o, i) => { const e = w.el[i]; if (!e) return; let X, Y; if (o.k === 'ch') { X = a.x; Y = a.y; } else if (o.k === 'mc') { const m = w.aims[o.id]; if (!m) return; o.x = o.x == null ? m.x : o.x + (m.x - o.x) * 0.3; o.y = o.y == null ? m.y : o.y + (m.y - o.y) * 0.3; X = o.x; Y = o.y; } else if (o.k === 'me' || o.k === 'nm') { const p = wlPos(G, o.id, P); if (!p) return; X = p.x; Y = w.fall[o.id] ? 0.75 : [1.62, 1.12, 0.66, 2.05][o.k === 'nm' ? 0 : p.p]; } else { X = o.x; Y = o.y; } e.style.transform = `translate(${wlSx(q, X).toFixed(1)}px,${wlSy(q, Y).toFixed(1)}px)`; });
+    (w.it || []).forEach((o, i) => { const e = w.el[i]; if (!e) return; let X, Y; if (o.k === 'ch') { X = a.x; Y = a.y; } else if (o.k === 'mc') { const m = w.aims[o.id]; if (!m) return; o.x = o.x == null ? m.x : o.x + (m.x - o.x) * 0.3; o.y = o.y == null ? m.y : o.y + (m.y - o.y) * 0.3; X = o.x; Y = o.y; } else if (o.k === 'me' || o.k === 'nm') { const p = wlPos(G, o.id, P); if (!p) return; X = p.x; Y = w.fall[o.id] ? 1.2 : [1.62, 1.12, 0.66, 2.05][o.k === 'nm' ? 0 : p.p]; } else { X = o.x; Y = o.y; } e.style.transform = `translate(${wlSx(q, X).toFixed(1)}px,${wlSy(q, Y).toFixed(1)}px)`; });
     if (!w.tb || !w.tb.isConnected) w.tb = document.querySelector('#wlTm i'); if (w.tb && t - (w.tt || 0) > 60) { w.tt = t; const on = !over && (P.p === 'run' || P.p === 'dark'); w.tb.parentNode.style.opacity = on ? 1 : 0; w.tb.style.transform = `scaleX(${on ? (P.l / P.n).toFixed(3) : 0})`; }
   }
   function wlBind(s) { // 手指：躲 = 滑动走路；射 = 拖准星（准星在手指上面一点）；出局 = 点墙放记号
