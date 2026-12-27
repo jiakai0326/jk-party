@@ -7071,7 +7071,7 @@
   function kbReset(g, team) { const b = kb.ball, ids = g.ids.filter(id => kbTeam(g, id) === team); b.h = kt.pick(ids); b.shot = null; b.vx = b.vy = 0; b.lock = 0.6; }
   const kbP = id => (id === me.id && kb.me ? kb.me : kb.bots[id] || kb.pos[id]);
   const kbPower = t0 => { const t = ((performance.now() - t0) / 900) % 2; return t > 1 ? 2 - t : t; }; // 0→1→0 来回
-  function kbRelease() { if (kb.charge == null) return; const p = kbPower(kb.charge); kb.charge = null; const G = S.g, m = kb.me; if (!m || kb.ball.h !== me.id) return; const msg = { t: 'kt', id: me.id, x: Math.round(m.x), y: Math.round(m.y), p: Math.round(p * 100) / 100, air: m.air }; if (role === 'host') kbShoot(G, msg); else bcast(msg); sfx.whoosh(); }
+  function kbRelease() { if (!kb || kb.charge == null) return; const p = kbPower(kb.charge); kb.charge = null; const G = S.g, m = kb.me; if (!m || kb.ball.h !== me.id) return; const msg = { t: 'kt', id: me.id, x: Math.round(m.x), y: Math.round(m.y), p: Math.round(p * 100) / 100, air: m.air }; if (role === 'host') kbShoot(G, msg); else bcast(msg); sfx.whoosh(); }
   function kbAct() { // 「投/抢」按钮：有球 = 开始蓄力；没球 = 抢
     if (!kb.me) return; if (kb.ball.h === me.id) { kb.charge = performance.now(); return; }
     if (kb.cd > 0) return; kb.cd = 0.6; const msg = { t: 'kp', id: me.id, x: kb.me.x, y: kb.me.y }; if (role === 'host') kbSteal(S.g, msg); else bcast(msg); sfx.tap();
@@ -7090,7 +7090,7 @@
   function kbSteal(G, m) { const b = kb.ball; if (!b.h || kbTeam(G, b.h) === kbTeam(G, m.id) || b.lock > 0) return; const h = kbP(b.h); if (!h || Math.abs(h.x - m.x) > 70 || Math.abs(h.y - m.y) > 80) return; if (Math.random() < 0.38) { b.h = m.id; b.lock = 0.8; bcast({ t: 'kst', id: m.id }); sfx.ok(); } }
   function kbScore(G, team, pts, by, dunk) {
     kb.scored = 1; bcast({ t: 'ksc', team, pts, by, dunk: dunk ? 1 : 0 }); kbScoredFx(team, pts, by, dunk);
-    save(st => { const g = st.g; if (g.ph !== 'play') return false; g.score[team] += pts; g.pts = { ...(g.pts || {}), [by]: ((g.pts || {})[by] || 0) + pts }; if (g.score[team] >= KB.WIN) kbEnd(st); });
+    saveOne(st => { const g = st.g; if (g.ph !== 'play') return false; g.score[team] += pts; g.pts = { ...(g.pts || {}), [by]: ((g.pts || {})[by] || 0) + pts }; if (g.score[team] >= KB.WIN) kbEnd(st); });
     setTimeout(() => { if (kb) { kbReset(S.g, 1 - team); kb.scored = 0; } }, 1300);
   }
   function kbScoredFx(team, pts, by, dunk) { kb.fx.push({ t: 0, txt: `${dunk ? '🔥 扣篮！' : pts === 3 ? '🎯 三分！' : '🏀 进了！'} +${pts}`, c: team ? '#4dabf7' : '#ff6b6b' }); sfx.big(); if (by === me.id) { fx.confetti(); fx.vib([60, 40, 60]); } }
@@ -7128,7 +7128,7 @@
     const el = fx.t('kb:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', inG = G.ids.includes(me.id);
     if (inG && run && kb.me) { const k = kb.keys, dir = (k.ArrowRight || k.d || kb.dir > 0 ? 1 : 0) - (k.ArrowLeft || k.a || kb.dir < 0 ? 1 : 0); kbPhys(kb.me, kb.charge != null && !kb.me.air ? dir * 0.3 : dir, kb.jumpQ, dt); kb.jumpQ = 0; if (now - kb.sent > 50) { kb.sent = now; bcast({ t: 'km', id: me.id, x: Math.round(kb.me.x), y: Math.round(kb.me.y), f: kb.me.face, a: kb.me.air }); } }
     if (role === 'host' && run) { kbBots(G, dt); kbBall(G, dt); if (now - kb.snap > 50) { kb.snap = now; const b = kb.ball; bcast({ t: 'kball', h: b.h, x: Math.round(b.x), y: Math.round(b.y) }); }
-      if (el > KB.TIME && !kb.timeUp) { kb.timeUp = 1; save(st => { if (st.g.ph !== 'play') return false; kbEnd(st); }); } }
+      if (el > KB.TIME && !kb.timeUp) { kb.timeUp = 1; saveSure(st => { if (st.g.ph !== 'play') return false; kbEnd(st); }); } }
     if (role !== 'host' && kb.ball.h && kbP(kb.ball.h)) { const p = kbP(kb.ball.h); kb.ball.dx = p.x + (p.face || 1) * 22; kb.ball.dy = p.y - 50; }
     const pb = $('#kbPow'); if (pb) { const p = kb.charge != null ? kbPower(kb.charge) : 0; pb.style.setProperty('--p', p.toFixed(2)); pb.classList.toggle('show', kb.charge != null); }
     const ab = $('#kbAct'); if (ab) { const has = kb.ball.h === me.id, t = has ? '投' : '抢'; if (ab.dataset.t !== t) { ab.dataset.t = t; ab.querySelector('small').textContent = has ? '按住投篮' : '抢球'; ab.querySelector('span').textContent = has ? '🏀' : '✋'; } }
