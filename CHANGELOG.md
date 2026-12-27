@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.103.0 — 2026-12-27 16:52
+- 其他游戏全部扫一遍，断网、重开网页、手机时间不准、轮到的人走了都不会卡
+- Previous README: `docs/archive/README_2026-12-27_1652.md`
+
 ## v0.102.0 — 2026-12-27 14:31
 - 躲猫猫整条路 10 个问题修好；更新先下载好才换
 - Previous README: `docs/archive/README_2026-12-27_1431.md`
