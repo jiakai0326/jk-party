@@ -4659,7 +4659,7 @@
         bind() {
           on('bdAgain', lobby.start); on('bdLobby', lobby.toLobby); on('bdGo', () => { sfx.go(); A.go(); }); on('bdNext', A.next);
           on('bdOk', () => { sfx.ok(); fx.vib(30); A.ok(); }); on('bdSkip', () => { sfx.tap(); A.skip(); });
-          on('bdForce', () => confirm('跳过这一队？') && save(st => { if (st.g.ph === 'over') return false; bdNextTurn(st); }));
+          on('bdForce', () => confirm('跳过这一队？') && save(st => { if (st.g.ph !== 'ready' || st.g.cur !== g.cur || st.g.round !== g.round) return false; /* 哑巴刚好按了开始：不跳 */ bdNextTurn(st); }));
           if (g.ph === 'run' && g.got.length && fx.once(K + ':g:' + g.got.length)) { const l = g.got[g.got.length - 1]; if (l.ok) { sfx.ok(); if (myRole) fx.confetti(14); } else sfx.err(); }
           if (g.ph === 'done' && fx.once(K + ':done')) sfx.boom();
           if (g.ph === 'over' && fx.once(K + ':over')) { sfx.big(); fx.confetti(); }
