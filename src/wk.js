@@ -285,6 +285,8 @@
   // 名字后面有 G 的（wkSetG、wkGroundG、wkMapG）= 一样的事分成一小步一小步做（yield），wkSlice 一格做十几毫秒；没有 G 的一次做完，结果一模一样
   function wkRun(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
   function wkSlice(g, ms = 12) { const t = performance.now(); for (;;) { const r = g.next(); if (r.done) return true; if (r.value || performance.now() - t > ms) return false; } } // yield 1 = 这一格到这里为止
+  // 旧的还在画的时候，先在旁边做下一张（躲猫猫换局、搬家换关）：太阳和天空的颜色全部场景共用一份，做完一步就记住新的、还回旧的，看得到的那张才不会变色
+  const WK_UK = ['uGlow', 'uRim', 'uSunD', 'uSunC', 'uHa', 'uHb'], wkUGet = () => { wkI(); return WK_UK.map(k => { const v = WKX.u[k].value; return v.clone ? v.clone() : v; }); }, wkUPut = L => WK_UK.forEach((k, i) => { const u = WKX.u[k]; if (u.value.copy) u.value.copy(L[i]); else u.value = L[i]; });
   // 场景做好、还没画之前：贴图一张一格送上显卡、材质先编好，再空两格给显卡做，第一格才不会全部挤在一起
   function* wkGpuG(rd, scene, cam, ground) {
     const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
