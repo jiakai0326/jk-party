@@ -1247,13 +1247,13 @@
     chxLast[last] = s; return s;
   };
   // x,y = 脚底；h = 身高（像素）；t = 秒；view 'side'|'front'|'back'|'top'；yaw = 自己转（弧度，0 = 脸向画面下 / 看你，π/2 = 向右）
-  let chxTrim = null;
+  let chxTrim = null; const chxHold = {};
   function chx2(ctx, who, x, y, h, o = {}) {
     if (!(h > 1)) return; const d = chxOf(who), an = CHX_AN[o.anim] ? o.anim : 'idle', A = CHX_AN[an], t = o.t || 0, view = o.view || 'side', dpr = Math.min(3, Math.max(0.5, Math.hypot(ctx.getTransform().a, ctx.getTransform().b))), H = h * dpr, S = [28, 40, 56, 80, 112, 160, 220, 320].find(v => v >= H * 0.92) || 440;
     const n = A.loop ? Math.max(6, Math.min(12, Math.round(A.d * (A.d > 2 ? 4 : 14)))) : Math.max(4, Math.round(A.d * 16)), k = A.loop ? ((t / A.d) % 1 + 1) % 1 : Math.max(0, Math.min(1, t / A.d)), fr = A.loop ? Math.floor(k * n) % n : Math.round(k * n), dir = o.dir === -1 ? -1 : 1;
     const yq = o.yaw == null ? null : ((Math.round(o.yaw / (Math.PI / 6)) % 12) + 12) % 12, flip = yq != null ? yq > 6 : dir < 0, yaw = yq != null ? (flip ? 12 - yq : yq) * Math.PI / 6 : view === 'front' ? 0.25 : view === 'back' ? Math.PI - 0.3 : view === 'top' ? 0.6 : 1.0, el = view === 'top' ? 0.85 : 0.1;
     const mood = o.mood || A.m || 'ok', bl = o.nb ? 0 : A.shut && !o.mood ? 2 : an === 'idle' && !['happy', 'hurt', 'ko'].includes(mood) && (t + chxHash(d.id + (typeof who === 'string' ? who : '')) % 40 / 10) % 3.8 < 0.13 ? 2 : 0, tc = o.team == null ? null : chxSolid2(CHX_TEAM[o.team] || o.team), aim = o.aim ? Math.round(o.aim * 4) / 4 : 0, ev = o.even ? 1 : 0, K = (d.vk || d.id) + S + (tc || '') + yaw.toFixed(2) + el + (ev ? 'e' : ''), lod = S >= 100 ? (S > 300 ? -1 : 0) : 1;
-    const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; chxBg2 = o.wk === 2; const s = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }), q = h / S; chxBg = null; chxBg2 = 0; if (!s) { if (chxNeed) chxNeed.d = d; return; }
+    const tm = o.fit && !o.rot && ctx.getTransform(); chxBg = o.wk ? d : null; chxBg2 = o.wk === 2; const s0 = chxSprite(K + an + fr + mood + bl + aim, K, ask => { const O = { lod, yaw, el, anim: an, k: A.loop ? fr / n : fr / n, t: 0, mood, bl, S, team: tc, aim, even: ev }; return ask ? O : chxDraw(d, O); }); let s = s0, q = h / S; chxBg = null; chxBg2 = 0; if (o.hold && !chxNeed) { /* 换大小（拍照）的时候：新的没画好，先用别的大小那张 */ const hk = (d.vk || d.id) + an + yaw + el, L = chxHold[hk]; if (s) chxHold[hk] = [s, S]; else if (L) { s = L[0]; q = h / L[1]; } } if (!s) { if (chxNeed) chxNeed.d = d; return false; }
     ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.translate(x, y);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(28,18,56,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.24, h * (view === 'top' ? 0.17 : 0.06), 0, 0, chxTau); ctx.fill(); }
     const rc = o.ring || tc; if (rc) { ctx.strokeStyle = rc; ctx.lineWidth = Math.max(1.5, h * 0.035); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * (view === 'top' ? 0.2 : 0.075), 0, 0, chxTau); ctx.stroke(); }
@@ -1264,7 +1264,7 @@
         f = F[fk] = document.createElement('canvas'); f.width = x1 - x0 + 1; f.height = y1 - y0 + 1; f.ox = x0; f.oy = y0; f.getContext('2d').drawImage(u, x0, y0, f.width, f.height, 0, 0, f.width, f.height); }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(tm.e + (x - (flip ? s.c.width - s.x : s.x) * q) * tm.a) + f.ox, Math.round(tm.f + (y - s.y * q) * tm.d) + f.oy); ctx.restore(); return;
     }
-    if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore();
+    if (flip) ctx.scale(-1, 1); if (o.rot) { ctx.translate(0, -h * 0.45); ctx.rotate(o.rot); ctx.translate(0, h * 0.45); } ctx.drawImage(s.c, -s.x * q, -s.y * q, s.c.width * q, s.c.height * q); ctx.restore(); return !!s0;
   }
   // 跟 chx2 一样，可是没画过的叫 Worker 画，不会停一下。回传 true = 现在就画好了；false = 还没，画好会叫 ok()，那时再叫一次 chx2 就有
   function chx2Soon(g, who, x, y, h, o, ok) { const n = (chxNeed = {}); try { chx2(g, who, x, y, h, o); } finally { chxNeed = null; } if (!n.o) return true; if (chxAskPic(n.key, n.d, n.o, ok)) return false; chxBudT = performance.now(); chxBud = 99; chx2(g, who, x, y, h, o); return true; }
