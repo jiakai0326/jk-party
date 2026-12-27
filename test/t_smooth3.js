@@ -18,9 +18,9 @@ const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tic
       B.save(); B.translate(110, 10); B.scale(-1, 1); B.drawImage(vd, 0, 0, 100, 75); B.restore(); const a = A.getImageData(0, 0, 240, 180).data, b = B.getImageData(0, 0, 240, 180).data; let s = 0, n = 0, lit = 0; for (let i = 0; i < a.length; i++) { const e = Math.abs(a[i] - b[i]); s += e; if (e > 8) n++; if (b[i] > 60) lit++; } return { avg: s / a.length, n, lit }; }, v);
     console.log(g, 'small picture same as before', df.lit > 20000 && df.avg < 0.6 && df.n < 400, JSON.stringify(df)); await c.page.close();
   }
-  for (const g of ['kart', 'hao', 'horde', 'snipe']) {
+  for (const g of ['kart', 'hao', 'horde', 'snipe', 'bow', 'rush', 'cam']) {
     const c = await client('Jia', { init: INIT }); await c.ev(g => window.__party.lobby.pickGame(g), g); await sleep(300); await c.ev(() => window.__party.lobby.start()); let r;
-    for (let i = 0; i < 60; i++) { r = await c.ev(() => { const L = window.__party.x('GFX').rs, k = L[L.length - 1], q = window.__q.link, m = {}; q.forEach(f => m[f] = (m[f] || 0) + 1); return { rs: L.length, tri: k ? k.info.render.triangles : 0, pro: k && k.info.programs ? k.info.programs.length : 0, links: q.length, frames: Object.keys(m).length, most: Math.max(0, ...Object.values(m)) }; }); if (r.tri > 100) break; await sleep(200); }
+    for (let i = 0; i < 60; i++) { r = await c.ev(() => { const L = window.__party.x('GFX').rs, k = L[L.length - 1], q = window.__q.link, m = {}; q.forEach(f => m[f] = (m[f] || 0) + 1); return { rs: L.length, tri: k ? k.info.render.triangles : 0, wait: k ? k.jkWait : 1, pro: k && k.info.programs ? k.info.programs.length : 0, links: q.length, frames: Object.keys(m).length, most: Math.max(0, ...Object.values(m)) }; }); if (r.tri > 100 && !r.wait) break; await sleep(200); }
     console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
   }
   console.log('ERRORS', JSON.stringify(await done([])));
