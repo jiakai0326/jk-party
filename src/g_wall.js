@@ -406,6 +406,7 @@
 @media (orientation:landscape) and (max-height:560px){.wl-sc{left:26%;right:26%;top:4px}.wl-tm{top:52px;left:34%;right:34%}.wl-say{top:60px}.wl-say b{font-size:23px}.wl-ctl{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:10px}.wl-ctl.h{display:grid;grid-template-columns:repeat(2,66px)}.wl-b{height:66px;width:66px;border-radius:16px}.wl-i{transform:scale(.78);transform-origin:50% 100%}.wl-fire{width:120px;height:92px}}`; const e = document.createElement('style'); e.textContent = css; document.head.appendChild(e); }
   // ── 登记 ──
   const wlModeOf = (st, n) => { const m = gopt(st, 'wall').mode; return m === 'duel' || m === 'team' || m === 'ffa' ? m : n <= 2 ? 'duel' : n % 2 ? 'ffa' : n >= 4 ? 'team' : 'ffa'; };
+  const wlKoNeed = n => (n > 4 ? 1 : 2); // 单挑赛一场短一点，其他人不用等太久
   GAMES.wall = {
     icon: '🧱', name: '墙后有人', sub: '从洞里看他往哪走，熄灯后猜中他在哪', tags: ['动作', '对战'], color: '#c9583f', min: 1, max: 8, chips: false, full: true, fresh: 3,
     how: `<p>一边躲在墙后，一边开枪猜，<b>然后换边</b>。</p>
@@ -423,7 +424,7 @@
       const o = gopt(V, 'wall'), b = (k, v, t, on) => `<button class="${on ? 'on' : ''}" data-opt="wall:${k}:${v}">${t}</button>`, m = o.mode || 'auto', real = wlModeOf(V, V.players.length);
       const tip = { duel: '一人躲一人射，然后换。超过两个人 = 单挑赛（淘汰）。', team: '整队躲同一面墙，被打中就少一颗心，全队出局就输这一局。', ffa: '3 个人以上。轮流当枪手，其他全部躲。' }[real];
       return `<label>模式</label><div class="seg">${b('mode', 'auto', '自动', m === 'auto')}${b('mode', 'duel', '1 对 1', m === 'duel')}${b('mode', 'team', '红蓝队', m === 'team')}${b('mode', 'ffa', '大混战', m === 'ffa')}</div><p class="hint">${m === 'auto' ? '照人数自己选：现在是' + { duel: ' 1 对 1', team: '红蓝队', ffa: '大混战' }[real] + '。' : ''}${tip}</p>
-${real === 'duel' ? `<label>先拿几分</label><div class="seg">${[3, 5, 7].map(n => b('need', n, n + ' 分', +o.need === n)).join('')}</div>` : ''}${real === 'team' ? `<label>几局</label><div class="seg">${b('best', 1, '一局定胜负', +o.best === 1)}${b('best', 2, '三局两胜', +o.best !== 1)}</div><label>人数不一样</label><div class="seg">${b('dbal', 'on', '电脑补人', o.dbal !== 'off')}${b('dbal', 'off', '人少的多一颗心', o.dbal === 'off')}</div>` : ''}${real === 'ffa' ? `<label>每人当几次枪手</label><div class="seg">${[[0, '自动'], [1, '1 次'], [2, '2 次'], [3, '3 次']].map(([n, t]) => b('laps', n, t, (+o.laps || 0) === n)).join('')}</div>` : ''}`;
+${real === 'duel' && V.players.length > 2 ? `<p class="hint">单挑赛一场先到 ${wlKoNeed(V.players.length)} 分，大家不用等太久。</p>` : real === 'duel' ? `<label>先拿几分</label><div class="seg">${[3, 5, 7].map(n => b('need', n, n + ' 分', +o.need === n)).join('')}</div>` : ''}${real === 'team' ? `<label>几局</label><div class="seg">${b('best', 1, '一局定胜负', +o.best === 1)}${b('best', 2, '三局两胜', +o.best !== 1)}</div><label>人数不一样</label><div class="seg">${b('dbal', 'on', '电脑补人', o.dbal !== 'off')}${b('dbal', 'off', '人少的多一颗心', o.dbal === 'off')}</div>` : ''}${real === 'ffa' ? `<label>每人当几次枪手</label><div class="seg">${[[0, '自动'], [1, '1 次'], [2, '2 次'], [3, '3 次']].map(([n, t]) => b('laps', n, t, (+o.laps || 0) === n)).join('')}</div>` : ''}`;
     },
     start(st, ids) {
       ids = ids.slice(0, 8); const o = gopt(st, 'wall'); let mode = wlModeOf(st, ids.length), k = 0; const used = new Set(st.players.map(p => p.name)), bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); used.add('电脑 ' + k); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; };
@@ -436,7 +437,7 @@ ${real === 'duel' ? `<label>先拿几分</label><div class="seg">${[3, 5, 7].map
         G.ids = [...T[0], ...T[1]]; G.team = {}; T.forEach((t, i) => t.forEach(id => (G.team[id] = i))); G.rw = [0, 0]; G.need = +o.best === 1 ? 1 : 2; G.half = 0; G.pn = 0; G.lw = null; const N = Math.max(T[0].length, T[1].length); G.hpm = {}; T.forEach(t => t.forEach((id, i) => (G.hpm[id] = Math.floor(N / t.length) + (i < N % t.length ? 1 : 0)))); G.hp = { ...G.hpm }; G.hp0 = { ...G.hpm }; // 人少的那队多几颗心：两队加起来一样多
       }
       const n = mode === 'team' ? Math.max(...[0, 1].map(t => G.ids.filter(id => G.team[id] === t).length)) : mode === 'ffa' ? G.ids.length - 1 : 1; G.hw = wlHwOf(mode, n); G.ids.forEach(id => (G.sc[id] = 0));
-      if (mode === 'duel' && ids.length > 2) { G.T = trnNew(ids, { fmt: 'ko', bo: [1, 1], wo: [G.need, 0] }); G.tn = 0; G.rd = 0; st.g = G; wlKoGo(st, G, now); } else wlTurn(G, now);
+      if (mode === 'duel' && ids.length > 2) { G.need = wlKoNeed(ids.length); G.T = trnNew(ids, { fmt: 'ko', bo: [1, 1], wo: [G.need, 0] }); G.tn = 0; G.rd = 0; st.g = G; wlKoGo(st, G, now); } else wlTurn(G, now);
       G.at = now + 600; return G;
     },
     view: st => st.g, stop: wlStop, onMsg: wlMsg,
