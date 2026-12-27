@@ -10,16 +10,18 @@ async function phone(W, id, k = {}) { // 多记一样：还开着的 setInterval
 }
 async function room(n, o = {}) {
   sd = (o.seed || 1) * 7919 + 13; A.seed(o.seed || 1); B.seed(o.seed || 1); const W = world({ prov: 0, ...o }), L = []; W.nights = [];
-  let was = null; W.onSave = x => { const s = x.state; if (was && was.code === s.code) { const d = {}; for (const id of new Set([...Object.keys(was.night || {}), ...Object.keys(s.night || {})])) { const v = ((s.night || {})[id] || 0) - ((was.night || {})[id] || 0); if (v) d[id] = v; } if (Object.keys(d).length) W.nights.push({ code: s.code, gid: s.gid, game: s.game, d, res: s.res && s.res.gid === s.gid ? s.res.rank : null }); } was = s; };
+  const last = {}; W.onSave = x => { const s = x.state, was = last[s.code]; if (was) { const d = {}; for (const id of new Set([...Object.keys(was.night || {}), ...Object.keys(s.night || {})])) { const v = ((s.night || {})[id] || 0) - ((was.night || {})[id] || 0); if (v) d[id] = v; } if (Object.keys(d).length) W.nights.push({ code: s.code, gid: s.gid, game: s.game, d, res: s.res && s.res.gid === s.gid ? s.res.rank : null }); } last[s.code] = s; };
   for (let i = 0; i < n; i++) L.push(await phone(W, ID(i), { name: (o.names || NAME)[i], skew: (o.skew || [])[i] })); L[0].x('createRoom')(); await W.until(() => L[0].st()); await run(W, 1000); W.code = L[0].x('code'); for (const p of L.slice(1)) { p.x('joinRoom')(W.code); await run(W, 300); }
   if (!(await until(W, () => L.every(p => p.st() && p.st().players.length === n), 15000))) throw new Error('人没有到齐'); await run(W, 800); return [W, L];
 }
+const noCv = p => { if (p.cv) { p.cv.forEach(c => (c.gone = 1)); p.cv.length = 0; } }; // 画布拿掉了，手按不到
 const inR = (W, p) => !p.dead && !p.gone && !p.cut && !(p.frz > W.now) && p.x('code') === W.code && !!p.st(), here = (W, L) => L.filter(p => inR(W, p)), host = (W, L) => here(W, L).find(p => p.x('role') === 'host');
 const same = (W, L) => { const a = JSON.stringify(W.db()); return here(W, L).every(p => JSON.stringify(p.st()) === a); };
 // 开始：房主选游戏、按「开始」，别人按「准备好了」。真的按钮；回 [开了没, 等了几毫秒]
-async function start(W, L, g, opt) {
-  const h = host(W, L); if (!h) return false; L.forEach(p => { if (p.cv) p.cv.length = 0; }); /* 上一个游戏的画布已经不在画面上，手不会再按到 */ const id0 = W.db().gid; if (h.st().phase !== 'lobby') { h.lobby.toLobby(); await until(W, () => W.db().phase === 'lobby', 5000); await run(W, 400); }
+async function start(W, L, g, opt, again) {
+  const h = host(W, L); if (!h) return false; L.forEach(noCv); /* 上一个游戏的画布已经不在画面上，手不会再按到 */ const id0 = W.db().gid; if (h.st().phase !== 'lobby') { h.lobby.toLobby(); await until(W, () => W.db().phase === 'lobby', 5000); await run(W, 400); }
   h.lobby.pickGame(g); await run(W, 300); if (opt) for (const k in opt) { h.lobby.opt(g, k, opt[k]); await run(W, 200); } await until(W, () => W.db().game === g, 4000);
+  if (h.x('role') !== 'host' && !again) return start(W, L, g, opt, 1); // 原本的房主回来了，回大厅 3 秒后自动还给他：换他按
   h.x('ui.gs = null; render(true)'); if (!has(h, '#start')) { h.x(`ui.gs = '${g}'; render(true)`); } tap(h, has(h, '#start') ? '#start' : '[data-start]'); await run(W, 400);
   await until(W, () => { if (W.db().phase === 'play' && W.db().gid > id0) return true; for (const p of here(W, L)) if (has(p, '#rdyOk') && !((p.st().rdy || {}).ok || {})[p.id]) tap(p, '#rdyOk'); return false; }, 12000);
   if (!(W.db().phase === 'play' && W.db().gid > id0) && has(h, '#rdyGo')) { tap(h, '#rdyGo'); await until(W, () => W.db().phase === 'play', 5000); }
@@ -29,4 +31,4 @@ async function start(W, L, g, opt) {
 const hands = (W, p, act) => { p.auto = 0; if (act) play(W, p); else { p.auto = 600; const me = p, go = () => { if (!me.auto || me.act) return; try { if (!me.hid && me.st() && me.st().phase === 'play' && !over(me.st())) B.mash(me); } catch (x) { W.err.push(me.id + ' 乱按: ' + x.stack.split('\n').slice(0, 3).join(' | ')); } me.w.setTimeout(go, 400 + rnd() * 700); }; p.w.setTimeout(go, 300); } }, calm = L => L.forEach(p => { p.auto = 0; });
 // 一台手机现在看到的是哪里：大厅 / 哪个游戏 / 首页
 const at = p => { const h = p.app.innerHTML; return !p.st() ? '首页' : /rm-page/.test(h) ? '大厅' : /class="(stage|page)"/.test(h) ? '游戏 ' + ((/class="ttl">([^<]*)/.exec(h) || [])[1] || '') : '？' + see(p).slice(0, 40); };
-module.exports = { ...A, B, phone, room, errs, rnd, pick, shuf, inR, here, host, same, start, hands, calm, at };
+module.exports = { ...A, B, phone, room, errs, rnd, pick, shuf, inR, here, host, same, start, hands, calm, at, noCv };
