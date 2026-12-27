@@ -12,7 +12,7 @@ let SRC = null; const OLD = {};
 function world(o = {}) {
   SRC = SRC || code(); const W = { now: o.now || Date.parse('2026-12-26T21:00:00+08:00'), q: [], n: 0, rooms: {}, rows: [], keys: new Map(), chans: new Set(), ph: {}, err: [], calls: [] }, lat = o.lat ?? 40;
   const at = (ms, f, p) => { const e = { t: W.now + Math.max(0, ms || 0), n: W.n++, f, p }; W.q.push(e); return e; }, tick = () => new Promise(r => setImmediate(r));
-  W.run = async ms => { const end = W.now + ms; for (;;) { await tick(); let b = null; for (const e of W.q) if (e.t <= end && (!b || e.t < b.t || (e.t === b.t && e.n < b.n))) b = e; if (!b) break; W.q.splice(W.q.indexOf(b), 1); W.now = Math.max(W.now, b.t); if (b.p && b.p.dead) continue; try { b.f(); } catch (x) { W.err.push((b.p ? b.p.id + ': ' : '') + x.stack.split('\n').slice(0, 3).join(' | ')); } } W.now = end; };
+  W.run = async ms => { const end = W.now + ms; for (;;) { await tick(); let b = null; for (const e of W.q) if (e.t <= end && (!b || e.t < b.t || (e.t === b.t && e.n < b.n))) b = e; if (!b) break; W.q.splice(W.q.indexOf(b), 1); W.now = Math.max(W.now, b.t); if (b.p && b.p.dead) continue; if (b.p && b.p.frz > W.now) { b.t = b.p.frz; W.q.push(b); continue; } /* 锁屏：什么都不跑，醒来一起补（W.sleep） */ try { b.f(); } catch (x) { W.err.push((b.p ? b.p.id + ': ' : '') + x.stack.split('\n').slice(0, 3).join(' | ')); } } W.now = end; };
   W.until = async (f, ms = 30000) => { const e = W.now + ms; while (W.now < e) { if (f()) return true; await W.run(50); } return !!f(); };
   W.wait = (p, ms = 120000) => { let d = 0, v; Promise.resolve(p).then(r => { d = 1; v = r; }, e => { d = 1; W.err.push(String(e && e.stack)); }); return W.until(() => d, ms).then(() => v); };
   const down = p => p.dead || p.cut; // 断网：送不出去也收不到
@@ -58,6 +58,7 @@ function world(o = {}) {
   W.room = async (ids, k = {}) => { const L = []; for (const id of ids) L.push(await W.phone(id, k[id] || {})); L[0].x('createRoom')(); if (!(await W.until(() => L[0].st()))) throw new Error('开不到房 ' + W.err.join('\n')); await W.run(800); const c = L[0].x('code'); for (const p of L.slice(1)) { p.x('joinRoom')(c); await W.until(() => p.st() && p.st().players.some(q => q.id === p.id), 8000); } await W.run(1500); W.code = c; return L; };
   W.reload = async id => { const p = await W.phone(id); p.x('joinRoom')(W.code); await W.run(2500); return p; };
   W.cut = async (id, ms) => { const p = W.ph[id]; p.cut = 1; at(8000, () => { if (p.cut) { p.cutOff = 1; pres('room-' + W.code); } }); at(ms, () => { p.cut = 0; p.cutOff = 0; pres('room-' + W.code); }); }; // 断网：8 秒后名单上才看到他不见
+  W.sleep = (id, ms) => { W.ph[id].frz = W.now + ms; }; // 锁屏 ms 毫秒：程式整个停住，讯息醒来才一起收到（线没有断）
   W.db = () => W.rooms[W.code].state; return W;
 }
 module.exports = { world, clone, any };

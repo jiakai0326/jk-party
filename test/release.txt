@@ -193,6 +193,7 @@ t_days 90
 t_chal_next 45
 # 勾勾乐整场打完：数据、评分、比分跟另外算的一样，每台手机一样（纯 node，每种网络 12 场）；比分赛的比分条
 t_hook_room 60
+t_hook_road 90
 t_match 5
 # 谁赢谁输、今晚排行、个人数据、对决模式：几部手机跑整份 app（纯 node）
 t_win 30
