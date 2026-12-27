@@ -6951,7 +6951,7 @@
       if (br.hitQ && !m.pcd) { m.pcd = BR.PCD; m.punch = 0.16; br.hitQ = 0; if (m.gun > 0) { m.gun--; const b = { x: m.x + m.face * 20, y: m.y - 32, vx: m.face * 1300, by: me.id, t: 0 }; br.bul.push(b); bcast({ t: 'bb', x: Math.round(b.x), y: Math.round(b.y), vx: b.vx, by: me.id }); sfx.shoot(); } else { const hits = brAttack(m, G, false, me.id); hits.forEach(id => { brHitSend(id, m.face, 9, 240); const t = br.pos[id]; if (t && !br.bots[id]) { t.hitT = 0.18; if (t.tx != null) { t.x += m.face * 26; t.y -= 10; } } }); if (hits.length) { sfx.hit(); fx.vib(40); br.stop = 0.07; br.shk = 0.2; br.fx.push({ x: m.x + m.face * 46, y: m.y - 36, t: 0, big: 1 }); } else sfx.whoosh(); } bcast({ t: 'bp', id: me.id }); } br.hitQ = 0;
       // 捡箱子
       for (const [cid, c] of Object.entries(br.crates)) if (!c.taken && Math.abs(c.x - m.x) < 34 && Math.abs(c.y - m.y) < 50) { c.taken = 1; if (role === 'host') brPick(cid, me.id); else bcast({ t: 'bk', c: cid, by: me.id }); }
-      if (brOut(m)) { sfx.die(); fx.vib(300); const by = m.lastBy; Object.assign(m, brSpawn(Math.floor(Math.random() * 6)), { x: 800, y: -100 }); save(st => { const g = st.g; if (g.ph !== 'play' || !(g.lives[me.id] > 0)) return false; g.lives[me.id]--; if (by && by !== me.id) g.ko[by] = (g.ko[by] || 0) + 1; brEnd(st); }); }
+      if (brOut(m)) { sfx.die(); fx.vib(300); const by = m.lastBy; Object.assign(m, brSpawn(Math.floor(Math.random() * 6)), { x: 800, y: -100 }); saveOne(st => { const g = st.g; if (g.ph !== 'play' || !(g.lives[me.id] > 0)) return false; g.lives[me.id]--; if (by && by !== me.id) g.ko[by] = (g.ko[by] || 0) + 1; brEnd(st); }); }
       if (now - br.sent > 40) { br.sent = now; bcast({ t: 'bm', id: me.id, x: Math.round(m.x), y: Math.round(m.y), f: m.face, d: Math.round(m.dmg), p: m.punch > 0 ? 1 : 0, a: m.air, g: m.gun, i: m.inv > 0 ? 1 : 0 }); }
     }
     // 子弹
@@ -6974,7 +6974,7 @@
       if (b.x < 120) dir = 1; if (b.x > BR.W - 120) dir = -1;
       if (b.air && b.vy > 300 && b.jumps < 2 && b.y > 600) jump = 1;
       brPhys(b, dir, jump, dt);
-      if (brOut(b)) { const by = b.lastBy; Object.assign(b, brSpawn(3), { x: 800, y: -100 }); save(st => { const g = st.g; if (g.ph !== 'play' || !(g.lives[id] > 0)) return false; g.lives[id]--; if (by) g.ko[by] = (g.ko[by] || 0) + 1; brEnd(st); }); }
+      if (brOut(b)) { const by = b.lastBy; Object.assign(b, brSpawn(3), { x: 800, y: -100 }); saveOne(st => { const g = st.g; if (g.ph !== 'play' || !(g.lives[id] > 0)) return false; g.lives[id]--; if (by) g.ko[by] = (g.ko[by] || 0) + 1; brEnd(st); }); }
       br.pos[id] = b;
       if (!b.sent || now - b.sent > 50) { b.sent = now; bcast({ t: 'bm', id, x: Math.round(b.x), y: Math.round(b.y), f: b.face, d: Math.round(b.dmg), p: b.punch > 0 ? 1 : 0, a: b.air, g: b.gun, i: b.inv > 0 ? 1 : 0 }); }
     }
