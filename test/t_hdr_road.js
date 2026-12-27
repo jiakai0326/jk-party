@@ -47,4 +47,14 @@ const press2 = (p, s) => H.tap(p, s);
 test('一个人玩到一半，朋友进来', async () => {
   const [W, a] = await room(1); await begin(W, [a], { fill: 4 }); calm([a]); await skip(W, a, '1seek', 200000); calm([a]); await run(W, 3000); const sc = J(a.st().g.sc), t0 = a.h().t, b = await back(W, 'pb', '阿二'); say('不会从头来，分数还在', a.h().pk === '1seek' && a.h().t > t0 && J(a.st().g.sc) === sc && W.db().g.rn === 1, [a.h().pk, a.h().t]); say('朋友看到的一样', b.h().pk === '1seek' && near(times([a, b]), 0.4) && !b.h().inG, times([a, b])); errs.push(...W.err);
 });
+test('再来一局、换地图、换游戏再回来', async () => {
+  const [W, a, b] = await room(2, { skew: [0, 45000] }), L = [a, b], q = []; await begin(W, L, { fill: 4 });
+  for (let m = 0; m < 4; m++) {
+    if (m === 1) { H.tap(a, '#hidAgain'); await run(W, 2500); } if (m === 2) { a.lobby.toLobby(); await run(W, 1500); say('回大厅：两台都收干净', !a.h() && !b.h()); await begin(W, L, { fill: 4, map: 'klcc' }); }
+    if (m === 3) { a.lobby.toLobby(); await run(W, 1000); await a.save(st => { st.game = 'hook'; }); a.lobby.start(); await run(W, 4000); say('换去勾勾乐：躲猫猫停了', W.db().game === 'hook' && W.db().phase === 'play' && !a.h() && !b.h()); a.lobby.toLobby(); await run(W, 1500); await begin(W, L, { fill: 4 }); }
+    auto(L); const n0 = W.calls.length; await skip(W, a, 'over', 400000); await run(W, 5000); const g = W.db().g; q.push([W.q.length, J(W.db()).length]);
+    say(`第 ${m + 1} 场：战绩每人只记一次，名次一样`, W.calls.length === n0 + 2 && W.calls.slice(n0).every(c => c.p_game === 'hide' && c.p_rank === g.rank.indexOf(c.p_pid) + 1), W.calls.slice(n0).map(c => [c.p_pid, c.p_game, c.p_rank])); say(`第 ${m + 1} 场：两台看到的地图、总分一样`, a.h().M.kind === b.h().M.kind && J(a.st().g.sc) === J(b.st().g.sc) && g.ids.every(id => card(a).includes(g.sc[id] + ' 分') && card(b).includes(g.sc[id] + ' 分')), [card(a), card(b)]);
+  }
+  say('打多几场，计时器和房间资料没有越来越多', q[3][0] <= q[0][0] + 6 && q[3][1] <= q[0][1] + 900, q); errs.push(...W.err);
+});
 (async () => { process.on('unhandledRejection', e => errs.push(String(e && e.stack).slice(0, 300))); for (const [n, f] of T) if (n.includes(only)) { console.log('── ' + n); try { await f(); } catch (e) { say(n + ' 跑不完', false, e.stack.slice(0, 400)); } } const E = errs.filter(e => !/chxImC/.test(e)); /* 小画面没有真的画布，人物头像画不出来：不是这里要看的 */ if (E.length) say('没有报错', false, E.slice(0, 5)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })();

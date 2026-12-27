@@ -3,7 +3,7 @@
 ## OPEN
 
 ### 🪑 躲猫猫整条路（2026-12-27，agent/audit-hideroad）
-- 测试 `t_hdr_road`（纯 node，几部手机真的按、真的玩，约 70 秒）。工具 `test/lib_hdr.js`：`room / begin / skip / calm / auto / lock / at / prop / pokeAt / press / card`，只有画图和声音换成空的。
+- 测试 `t_hdr_road`（纯 node，几部手机真的按、真的玩，约 100 秒）。工具 `test/lib_hdr.js`：`room / begin / skip / calm / auto / lock / at / prop / pokeAt / press / card`，只有画图和声音换成空的。
 - **房主的时间就是大家的时间**：房主锁屏几秒，回来要补上那几秒和躲的人的分（`hidMiss`），不然大家的钟往回跳。一个人玩不补，锁屏就是暂停。有的手机锁屏时 `performance.now` 也停，所以 `h.hidAt` 用 `Date.now` 自己记。
 - **一格会拆成几步跑**（`hidFrame`）：换阶段发生在第一步，剩下的步不可以再跑，要等 `hidEnter` 归零。
 - **「抓到了」只送一次**：漏掉的人从 `hids`（报时）的第三个数字知道，要走 `hidOnHit`，不可以只改 `h.got`，不然没有字。
