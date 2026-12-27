@@ -729,7 +729,10 @@
 - 勾勾乐、躲猫猫、搬家的场景以前一次做完（电脑慢 4 倍停 0.3 到 1.2 秒）。现在一格做十几毫秒：`gou3Step`、`hid3Step`、`mvr3Step` 跟着游戏的画格走，没有自己的闹钟，所以离开就停。**还没做好时放在 `h.mk3`，`h.r3` 是空的，画面先看 2D**；做好才放 `h.r3`、插 3D 画布。
 - 名字后面有 G 的（`wkMapG`、`wkSetG`、`wkGroundG`、`hid3MapG`、`mvr3LevelG`、`gou3InitG`）是分步版，要在里面加东西就照样加 `yield`；没有 G 的（`wkMap`、`wkSet`、`hid3Map`、`mvr3Level`）一次做完，结果一样。**Do not** 在改了全部人共用的东西（`MY_RC`、`hidNoBack`）还没还回去的中间 `yield` 给别的游戏用；半路离开要还（`hidBackOn`）。
 - `yield 1` = 这一格到这里为止。`wkGpuG` 在第一格 3D 之前先送贴图、编材质，再空两格。
-- 换局、换关（`hid3Map`、`mvr3Level`）还是一次做完：中间换回 2D 会闪。
+- 换局、换关（2026-12-27 起）：结果画面开着的时候先在旁边做下一张（`h.nx`：同一张 3D 画布、另一个场景），换过去只是换掉 `h.r3`。躲猫猫 `hidNxStep` / `hidNxGo`，搬家 `mvrNxStep` / `mvrNxGo`。来不及做完就把剩下的当场做完；人数或地图对不上就丢掉，照旧一次做完（`hid3Map`、`mvr3Level`）。
+- **太阳、天空、边光的颜色全部场景共用一份（`WKX.u`）**，`wkWorld` 一开始就会改。旁边做另一个场景时每一步都要 `wkUGet` 记住、`wkUPut` 还回去，不然看得到的那张会变色。**Do not** 跳过 `hidNxIn` / `mvrNxIn` 直接叫 `hid3MapG`、`mvr3LevelG`。
+- 搬家同一关「再搬一次」不重做房子（`mvr3Again`）：以后在 `mvr3Draw` 里往场景加新东西（像摔坏的胶布），这里也要拿掉。
+- 结果画面那几秒，记忆体里会同时有两张图。测试 `t_next3d`。
 - 2D 的人还没画好（Worker 正在画）时先画他颜色的圆点。
 - `B.free`（躲猫猫摆东西）先跳过离得远的，**地图要一模一样**，不然每支手机的地图会不同：改它要拿新旧两版比几百个种子。
 - 量：`perf_fast:again_4_ab_4_<hook|hookmy|hide|movers>`，后面加 `-nd` = 显卡那边不画，只看主线自己算的（GitHub 没有显卡，不加的话大半是软体画图，不像手机）。
