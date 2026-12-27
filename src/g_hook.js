@@ -244,7 +244,12 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     cmLoad3().then(ok => { if (gou && gou.key === key) { if (ok) gou3Init(); else gou.no3d = 1; } }); // 3D 慢慢载，载好之前先画 2D
     return gou;
   }
+  // 「这局完了」还没存好就先给大家看（save 先画、pv），没存到会退回上一局。以前退回去也当成新的一局：大家补满血、站回出生点，倒下的人又站起来。
+  // 所以换局的时候留着上一局的人，退回去就用回那一份；新的那局等真的来了才从头倒数
+  const gouNoCk = r => { fx.del('gouq:' + gou.seed + ':' + r); if (gouAdj.s === gou.seed && gouAdj.r === r) gouAdj = { s: 0, r: 0, v: 0 }; };
+  function gouUndo(G) { const w = gou.was; if (!w || w.round !== (G.round || 1) || w.pk !== gouPk(G)) return false; gouNoCk(gou.round); gouAdj = w.adj; Object.assign(gou, w.o); gou.round = w.round; gou.pk = w.pk; gou.was = null; gou.rb = 0; gou.hooks = []; gou.aim = null; gou.hst = null; return true; }
   function gouNewRound(g) { // 每局开始：大家回出生点、满血、技能好、钩子 / 道具清掉
+    if (gou.round && gou.round !== (g.round || 1)) { gou.was = { round: gou.round, pk: gou.pk, adj: gouAdj, o: { me: gou.me, pos: { ...gou.pos }, bots: { ...gou.bots }, bench: gou.bench, taken: gou.taken, itT: gou.itT, egT: gou.egT, ended: gou.ended } }; gou.rb = busy ? performance.now() : 0; }
     gou.round = g.round || 1; gou.pk = gouPk(g); gou.hooks = []; gou.taken = {}; gou.aim = null; gou.hitQ = gou.flashQ = 0; gou.ended = 0; gou.itT = GOU.IT_FIRST; gou.egT = GOU.EG_FIRST; gou.stop = 0; gou.sn = null; gsn.pre();
     const i0 = Math.max(0, g.ids.indexOf(me.id)), was = {}; if (g.duel && gou.round > 1) g.ids.forEach(id => { const p = gouOf(id), b = p && !p.out ? null : gou.bench && gou.bench[id]; if (p) was[id] = b ? [b.x, b.y] : [p.x, p.y]; }); gou.me = gouBody(gouSpawnOf(g, me.id, i0));
     g.ids.forEach((id, i) => {
@@ -430,7 +435,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   // 所以位置多带一个 k = 我这台几秒了。没有人会早过真的开始，所以跟最快的那台：差 0.25 秒以上就往前补，永远不往后退。正在问人的（fresh）还不准，不送也不收。旧版没有 k，照旧
   function gouClock(k) { const G = gouG(); if (!G || G.ph !== 'play' || gou.fresh || gou.round !== (G.round || 1) || !(k < GOU.R_TIME)) return; const r = G.round || 1, d = k - gouEl(G); if (d > 0.25) gouAdj = { s: G.seed, r, v: (gouAdj.s === G.seed && gouAdj.r === r ? gouAdj.v : 0) + d }; }
   function gouSend(id, b, aim, now) { // 有变才一直送；完全没变：先多送几次（别的手机才算得出「停了」），之后一秒 4 次报平安
-    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
+    b.sent = now; const m = gouMsg(id, b, aim), k = JSON.stringify(m), g = netGap(); gouStamp(m, b, now); { const G = gouG(); if (G && G.ph === 'play' && !gou.fresh && !busy && !Sreal && gou.round === (G.round || 1)) m.k = +gouEl(G).toFixed(2); } if (k !== b.sk) { b.sk = k; b.sc = now; } else if (now - b.sc > Math.max(200, g * 2.5) && now - b.sb < Math.max(250, g)) return;
     b.sb = now; bcast(m); if (!p2pAll()) gouDirect(m);
   }
   function gouNet(p, m) { // 别人的位置：记下「要去哪里」和速度，画的时候顺顺地追过去
@@ -582,7 +587,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     const G = gouG(); if (!G || !gou) return; if (gou.mk3) gou3Step();
     const now = performance.now(), raw = (now - gou.last) / 1000, dt = Math.min(0.05, raw); gou.last = now; gou.raw = raw; // 慢手机（< 20 帧）才会变慢动作
     if (G.ph === 'pick') { gouPickTick(G, now); gouDraw(G, -9, dt); return; }
-    if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; /* 刚睡醒才看到换局：时间要问人 */ } if (gou.fresh && G.ph === 'play') gouAsk(G, now); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
+    if (G.ph === 'play' && (gou.round !== G.round || (G.duel && gou.pk !== gouPk(G)))) { if (!gouUndo(G)) gouNewRound(G); if (raw > 1) gou.fresh = { n: 0, at: 0, loc: 0 }; /* 刚睡醒才看到换局：时间要问人 */ } if (gou.fresh && G.ph === 'play') gouAsk(G, now); // 新的一局（单挑赛：选英雄时房主换过对手，开打要照新的格子站）
+    if (gou.rb && !busy) { const o = gou.rb; gou.rb = 0; if (now - o > 1000 && G.ph === 'play' && G.ids.some(id => id !== me.id && !isBot(id))) { gouNoCk(gou.round); gouNewRound(G); } } // 我存「这局完了」存了很久才到（没网）：别人现在才看到新的一局，我也从头倒数，不然会把大家的 3 2 1 拉掉
     gouRole(G); if (G.ph === 'play') gouAway(G, gouEl(G), dt);
     if (G.ph === 'play') { if (!gou.saw) { gou.saw = 1; const n = store.get('pg.gouSwN') || 0; if (n < 2 && !store.get('pg.gouSwD')) { gou.swH = 1; store.set('pg.gouSwN', n + 1); } } } else if (G.ph === 'over' && gouKoFrame(G, now, dt)) return;
     if (gou.stop > 0) { // 打中那一下停 0.06–0.09 秒：只停自己这支手机的画面。自己的位置照送；房主的电脑人照动（跟我对打的那只除外），别人那边才不会跟着顿

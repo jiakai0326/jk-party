@@ -1138,7 +1138,7 @@
       const d = document.createElement('div'); d.className = 'bigword ' + cls; d.textContent = text; layer.appendChild(d);
       d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 }], { duration: 1500, fill: 'both' }).onfinish = () => d.remove();
     };
-    return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, reset: () => seen.clear() };
+    return { t, tk, once, el, fly, pop, banner, confetti, emoji, toast, flash, shake, deal, vib, big, del: key => seen.delete(key), reset: () => seen.clear() };
   })();
 
   const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
