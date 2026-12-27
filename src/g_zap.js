@@ -399,10 +399,10 @@
     const G = zpG(); if (!G) return; zp.dead = true; zp.rel = 0; zpSnd('die'); fx.vib(400);
     const elim = !!G.elim, mid = me.id, seed = G.seed, myS = { sh: zp.sh, hi: zp.hi, hs: zp.hs };
     zp.deadBy = by; zp.deadHs = hs; zp.respawnAt = elim ? 0 : performance.now() + ZP.RESPAWN * 1000; if (elim) zp.out = true;
-    save(st => {
+    saveOne(st => {
       const g = st.g; if (!g || g.seed !== seed || g.ph !== 'play') return false;
       g.kills = { ...(g.kills || {}), [by]: ((g.kills || {})[by] || 0) + 1 }; g.deaths = { ...(g.deaths || {}), [mid]: ((g.deaths || {})[mid] || 0) + 1 };
-      g.dead = { ...(g.dead || {}), [mid]: elim ? -1 : Date.now() + ZP.RESPAWN * 1000 }; if (elim) { g.outN = (g.outN || 0) + 1; g.out = { ...(g.out || {}), [mid]: g.outN }; }
+      if (elim || (zp && zp.seed === seed && zp.dead)) g.dead = { ...(g.dead || {}), [mid]: elim ? -1 : Date.now() + ZP.RESPAWN * 1000 }; /* 断网太久才补存到：人已经复活了，只记这一杀 */ if (elim) { g.outN = (g.outN || 0) + 1; g.out = { ...(g.out || {}), [mid]: g.outN }; }
       g.st = { ...(g.st || {}), [mid]: myS }; g.fk = (g.fk || 0) + 1; g.feed = [...(g.feed || []).slice(-4), { k: g.fk, by, to: mid, hs: hs ? 1 : 0 }];
       zpCheckEnd(st, by);
     });
@@ -410,7 +410,7 @@
   function zpRespawn() {
     const G = zpG(); if (!zp || !G) return; zp.dead = false; zp.hp = ZP.HP; zp.ammo = ZP.MAG; zp.rel = 0; zp.safe = performance.now() + ZP.SAFE * 1000; sfx.ok();
     bcast({ t: 'zpp', id: me.id, h: zp.hp }); const mid = me.id, seed = G.seed;
-    save(st => { const g = st.g; if (!g || g.seed !== seed || !(g.dead || {})[mid]) return false; const d = { ...g.dead }; delete d[mid]; g.dead = d; });
+    saveSure(st => { const g = st.g; if (!g || g.seed !== seed || !(g.dead || {})[mid] || !zp || zp.dead) return false; const d = { ...g.dead }; delete d[mid]; g.dead = d; });
   }
   // ── 结束 ──
   function zpCheckEnd(st, by) {
