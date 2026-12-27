@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4116627' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4117075' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -3776,7 +3776,7 @@ chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer 
 clearTimeout(provT); provT = null; Sreal = null;
 code = null; S = null; V = null; rows = []; online = new Set(); netSolo = false; role = null; ui = {};
 if (!keepLast) store.del('pg.lastRoom');
-if (typeof stopAllGames === 'function') stopAllGames();
+if (typeof stopAllGames === 'function') stopAllGames(); peekReset('');
 }
 let ckOff = 0, ckHas = 0, ckLow = 0, ckLast = 0, ckRoom = null;
 const rNow = () => (ckJump(), Date.now() + ckOff);
@@ -9647,7 +9647,7 @@ return {
 html: `<div class="cv" id="ttcv">${end}</div>${inG && !done ? `<div class="ttpad"><button data-tt="l">◀</button><button data-tt="r">▶</button><button data-tt="rot">⟳</button><button data-tt="soft">▼</button><button data-tt="hard" class="hd">⤓</button></div>` : ''}`,
 bind() {
 const s = ttSetup(V), cv = $('#ttcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); on('ttAgain', lobby.start); on('ttLobby', lobby.toLobby);
-$$('[data-tt]').forEach(b => { const k = b.dataset.tt; let rep = null; const act = () => { if (s.dead || fx.t('tt:' + g.seed) < 3200) return; if (k === 'l') ttMove(-1); if (k === 'r') ttMove(1); if (k === 'rot') ttRot(); if (k === 'hard') ttDrop(true); }; b.onpointerdown = e => { e.preventDefault(); if (k === 'soft') { s.soft = true; return; } act(); if (k === 'l' || k === 'r') rep = setTimeout(function r() { act(); rep = setTimeout(r, 60); }, 220); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { clearTimeout(rep); if (k === 'soft') s.soft = false; }; });
+$$('[data-tt]').forEach(b => { const k = b.dataset.tt; let rep = null; const act = () => { if (tt !== s || s.dead || fx.t('tt:' + g.seed) < 3200) return; if (k === 'l') ttMove(-1); if (k === 'r') ttMove(1); if (k === 'rot') ttRot(); if (k === 'hard') ttDrop(true); }; b.onpointerdown = e => { e.preventDefault(); if (k === 'soft') { s.soft = true; return; } act(); clearTimeout(rep); if (k === 'l' || k === 'r') rep = setTimeout(function r() { if (tt !== s || !b.isConnected) return; act(); rep = setTimeout(r, 60); }, 220); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { clearTimeout(rep); if (k === 'soft') s.soft = false; }; });
 if (done && fx.once('ttdone:' + g.seed)) g.rank[0] === V.you ? (sfx.big(), fx.confetti()) : sfx.lose();
 },
 };
@@ -10562,7 +10562,7 @@ if (ptT[game]) return;
 ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, rNow()); } catch (e) { console.error(e); } } }, ms);
 }
 let ptGid = 0;
-const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); };
+const ptOnce = (k0, f) => { const k = code + '|' + ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); };
 const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 const blPop = () => 6 + Math.floor(Math.random() * 18);
 function blPump(st, id, n) {
@@ -10615,7 +10615,7 @@ start(st, ids) { return { ids, alive: ids.slice(), seats: [], ph: 'music', round
 view(st) { return st.g; },
 acts: { grab() { save(st => chSeat(st, me.id)); } },
 render(V) {
-const g = V.g, A = this.acts, K = `ch:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
+const g = V.g, A = this.acts, K = `ch:${code}:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
 hostLoop('chairs', (s, now) => {
 if (s.ph === 'music') { const k = K + ':' + s.round; chLocal.stop[k] = chLocal.stop[k] || s.at + 3000 + Math.random() * 4500; if (now >= chLocal.stop[k]) ptOnce(k + ':g', () => save(st => { const q = st.g; if (q.ph !== 'music') return false; q.ph = 'grab'; q.seats = []; q.at = rNow(); })); }
 if (s.ph === 'grab') { s.alive.filter(id => isBot(id) && !s.seats.includes(id)).forEach((id, i) => { if (now - s.at > 420 + ((id.charCodeAt(4) * 37 + s.round * 91) % 700)) ptOnce(`${K}:${s.round}:${id}`, () => save(st => chSeat(st, id))); });
@@ -16177,7 +16177,7 @@ pqDraw(G, el, now);
 function pqNewShot(G, by, x0, x1, p, now) {
 const tm = G.team[by]; p = +p.toFixed(2); const T = pqT(p, pq.rally), A = pqA(p);
 pq.rally++; pq.serveAt = 0;
-const s = { k: (pq.sk = (pq.sk || 0) + 1), by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p, r: pq.rally, t0: now };
+const s = { k: (pq.sk = Math.max((pq.sk || 0) + 1, Math.floor(rNow() / 100))) , by, tm, to: pqLaneOf(G, 1 - tm, x1), x0: Math.round(x0), y0: pqHY(tm), x1: Math.round(x1), y1: pqHY(1 - tm), T, A, p, r: pq.rally, t0: now };
 pqSetShot(s, now); pqShotFx(s, now); pqSendShot(now);
 return s;
 }
@@ -16191,13 +16191,14 @@ const t = G.serve || 0, mates = pqTeamIds(G, t), by = mates[(G.k || 0) % mates.l
 const L = pqLane(G, to); pq.rally = 0;
 pqNewShot(G, by, pqLane(G, by).cx, L.lo + (L.hi - L.lo) * (0.3 + Math.random() * 0.4), 0.12, now);
 }
+const pqHits = (G, id) => Math.max(pq.hits[id] || 0, (G.hits || {})[id] || 0);
 function pqTrySwing(G, m, now) {
 const s = pq.shot; if (!s || m.k !== s.k || m.id !== s.to || pq.lock[m.id] === s.k) return false;
 const u = +m.u; if (!(u >= PQ.U0)) return false;
 if (u < PQ.UE) { pq.lock[m.id] = s.k; return false; }
 if (u > PQ.UL) { pq.late[m.id] = s.k; return false; }
 const d = Math.max(-1, Math.min(1, +m.d || 0)), p = Math.max(0, Math.min(1, +m.p || 0));
-pq.hits[m.id] = (pq.hits[m.id] || 0) + 1;
+pq.hits[m.id] = pqHits(G, m.id) + 1;
 pqNewShot(G, m.id, s.x1, pqAim(d), p, now);
 return true;
 }
@@ -16208,7 +16209,7 @@ if (!s) { if (!pq.serveAt) pq.serveAt = now + 900; if (now >= pq.serveAt) pqServ
 else if (pqU(s, now) > PQ.UL + PQ.GRACE / s.T) {
 const lost = 1 - s.tm, who = s.to, why = pq.lock[who] === s.k ? 'early' : pq.late[who] === s.k ? 'late' : 'none';
 pq.shot = null; pq.serveAt = now + 1700; pqSendShot(now);
-const seed = G.seed, hits = { ...pq.hits };
+const seed = G.seed, hits = Object.fromEntries(G.ids.map(id => [id, pqHits(G, id)]).filter(x => x[1]));
 saveOne(st => {
 const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false;
 const win = 1 - lost; g.score[win]++; g.k = (g.k || 0) + 1; g.pt = { k: g.k, team: win, who, why }; g.serve = lost; g.hits = hits;
@@ -29873,6 +29874,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.106.0', d: '2026-12-27', t: ['换一间房再玩：抢凳子、你比我猜、Emoji 猜词、吹气球、拍七不会停在那里不动', 'Ban Luck、牛冬菇：换房间后，新的牌不会一发下来就翻开', '手挥大乒乓：房主重开网页，打了几下会接着算', '方块大战：马上再来一局，方块不会自己一直往旁边跑'] },
 { v: '0.105.0', d: '2026-12-27', t: ['躲猫猫换下一局：慢手机以前会停一秒多，现在几乎不停', '搬家总动员换关和再搬一次：不会停一下了', '手势投篮：画面更顺，手机比较轻松', '小恐龙快跑：开始更快，跑的时候不会突然停', '天台大乱斗：打的时候换动作不会卡一下'] },
 { v: '0.104.0', d: '2026-12-27', t: ['玩到一半有人的手机时间自己调，大家的倒数不会再少几十秒', '搬家总动员：房主重开网页，搬上车的和时间会接着，不用从头搬', '贪吃蛇、方块大战、打地鼠：重开网页，分数和时间接着', '屁屁泳圈、尸潮守夜、孤岛狙击：重开网页，血、位置、升级接着', '真人枪战练枪：最后一刻断网，分数会补回来'] },
 { v: '0.103.0', d: '2026-12-27', t: ['🔄 玩到一半重开网页：很多游戏会接着玩，血、分数、位置都还在', '📶 关键那一刻断网：进的球、过的关、扣的命会补回来', '⏱️ 手机时间不准也没关系：倒数每个人都一样，按钮按得动', '🎨 你画我猜：断网和重开网页之后，画会补回来，每个人看到一样', '🙋 轮到的人走了：最多等 25 秒就继续，不会全部人卡住'] },
@@ -29945,7 +29947,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.105.0';
+const APP_V = '0.106.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
