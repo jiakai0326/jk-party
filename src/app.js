@@ -674,8 +674,10 @@
     });
   }
 
+  // 同名的人：第二个显示「阿明 2」，不然对阵表、选队、排行看不出是谁。只改画面，不写回房间（旧版手机会一直改回来），战绩照用他自己的名字
+  const nmUniq = L => { const all = new Set(L.map(p => p.name)), saw = new Set(); return L.map(p => { let n = p.name; if (saw.has(n)) { const b = isBot(p.id) ? '电脑' : n; let k = isBot(p.id) ? 1 : 2; while (all.has(b + ' ' + k)) k++; n = b + ' ' + k; all.add(n); } saw.add(n); return n; }); };
   function viewFor(pid) {
-    const players = S.players.map(p => ({ ...p, online: isOn(p.id) }));
+    const nm = nmUniq(S.players), players = S.players.map((p, i) => ({ ...p, name: nm[i], online: isOn(p.id) }));
     const base = { ...S, players, you: pid };
     if (S.phase === 'play' && GAMES[S.game]) { try { base.g = GAMES[S.game].view(S, pid); } catch (e) { console.error(e); base.broken = true; } }
     return base;
@@ -699,7 +701,7 @@
   function cupBegin(st) { // 开这一场（人数不够的游戏就跳过）
     const c = st.cup; if (!c) return false;
     for (; c.i < c.games.length; c.i++) {
-      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isOn).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
+      const G2 = GAMES[c.games[c.i]], ids = st.players.map(p => p.id).filter(isNear /* 跟 start 一样：按下一场的那一秒刚好闪断的人，照样有得玩 */).slice(0, G2 ? G2.max : 0); if (!G2 || ids.length < G2.min) continue;
       st.game = c.games[c.i]; st.phase = 'play'; st.gid = (st.gid || 0) + 1; c.fin = false; c.last = null; st.match = null;
       st.plays = st.plays || {}; st.plays[st.game] = (st.plays[st.game] || 0) + 1; st.g = G2.start(st, ids); return true;
     }
@@ -736,7 +738,7 @@
     bot() {
       save(st => {
         if (st.players.length >= MAX) return false;
-        const n = st.players.filter(p => p.bot).length + 1;
+        let n = 1; while (st.players.some(p => p.name === '电脑 ' + n)) n++; // 请走电脑 1 再加：不可以有两个电脑 2
         st.players.push({ id: 'bot' + uid(), name: '电脑 ' + n, chips: st.startChips, bot: true });
       });
     },
@@ -745,7 +747,7 @@
       if (!isBot(id)) { const c = code, bad = await netDel(() => sb.from('ndg_players').delete().eq('code', c).eq('pid', id)); if (code !== c) return; if (bad) return fx.toast('📶 网络不好，还没请 ' + pname(id) + ' 出去，再按一次'); /* 名单没拿掉就只改房间：四秒后他又被加回来 */ rowMin = rowN; rows = rows.filter(r => r.pid !== id); }
       save(st => { st.players = st.players.filter(p => p.id !== id); if (!isBot(id)) st.out = [...(st.out || []).filter(x => x !== id), id].slice(-30); }); // out = 房主请出去的人：他锁着屏的话，醒来看这个就知道不是被大厅自动收走的
     },
-    cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isOn).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
+    cupStart(n) { save(st => { if (st.phase !== 'lobby') return false; const on = st.players.map(p => p.id).filter(isNear).length, ok = shuffle(CUP_POOL.filter(k => GAMES[k] && !admin.hidden.includes(k) && on >= GAMES[k].min)); if (ok.length < 2) return false; st.cup = { games: ok.slice(0, Math.min(+n || 5, ok.length)), i: 0, score: {}, done: false, fin: false, n0: Date.now() }; return cupBegin(st); }); },
     cupNext() { const i = S && S.cup ? S.cup.i : -1; save(st => { const c = st.cup; if (!c || c.done || c.i !== i /* 连按两下：第二下不算，不然会跳过一场 */) return false; c.i += 1; return cupBegin(st); }); },
     cupEnd() { save(st => { if (!st.cup) return false; st.cup = null; if (st.phase === 'play') { st.phase = 'lobby'; st.g = {}; } }); },
     match(n) { save(st => { st.match = n ? { game: st.game, n: +n, round: 0, score: {}, done: false } : null; }); },
@@ -759,11 +761,15 @@
     },
     rdyOk() { save(st => { if (!st.rdy) return false; st.rdy.ok = { ...(st.rdy.ok || {}), [me.id]: 1 }; }); },
     rdyCancel() { save(st => { st.rdy = null; }); },
-    pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
+    async pickTeam(t) { // pickAt = 第几个选的（不用手机的时间：每台差几十秒，会搬错人）
+      const ok = await save(st => { if (st.phase !== 'lobby') return false; const at = st.pickAt || {}; st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...at, [me.id]: Math.max(0, ...Object.values(at).map(Number).filter(Number.isFinite)) + 1 }; });
+      if (!ok && S && S.phase === 'play') fx.toast('已经开始了，这局来不及换队'); // 同一秒房主按了开始
+    },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
     optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
-      const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
+      const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max && (!OFF || offOK(k))); // 离线：只抽跟电脑玩得到的
+      if (!keys.length) { sfx.err(); return fx.toast(`现在 ${on2} 个人，精选里没有游戏可以抽，自己选一个`); }
       const g = keys[Math.floor(Math.random() * keys.length)];
       save(st => { st.game = g; st.pick = { game: g, n: (st.pick ? st.pick.n : 0) + 1 }; });
     },
@@ -9176,14 +9182,15 @@
     const tiles = $$('#allTiles .gt:not(.hide)');
     const keys = tiles.map(c => c.dataset.game), end = keys.indexOf(target);
     if (end < 0) return;
-    spinning = true;
+    spinning = true; const c0 = code, gone = () => !S || code !== c0, off = () => gone() || S.phase !== 'lobby'; // 转到一半离开房间：不可以再画房间（首页会变成「载入中…」）；转到一半开始了：马上停，去玩
     const N = 16, L = keys.length, at = j => (((end - N + j) % L) + L) % L; // 只转 16 格，最后停在选中的那个
     let j = 0;
     const step = () => {
+      if (off()) { spinning = false; if (!gone()) { ui.pkOn = false; render(true); } return; }
       tiles.forEach(c => c.classList.remove('pk'));
       const t = tiles[at(j)]; t.classList.add('pk'); sfx.tick();
       if (j === 0 && t.scrollIntoView) tiles[end].scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { ui.pkOn = false; ui.gs = target; render(true); }, 600); return; }
+      if (j >= N) { sfx.win(); spinning = false; setTimeout(() => { if (gone()) return; ui.pkOn = false; if (!off()) ui.gs = target; render(true); }, 600); return; }
       j++;
       setTimeout(step, 60 + j * 10);
     };
@@ -9240,7 +9247,7 @@
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;
-      if (ui.pickN == null) ui.pickN = pn; else if (pn !== ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; }
+      if (ui.pickN == null) ui.pickN = pn; else if (pn > ui.pickN) { ui.pickN = pn; spinTo = V.pick.game; } else if (pn < ui.pickN) { ui.pickN = pn; ui.gs = null; } // 变少 = 没网退回去了（或换了房间）：不要再转，那张没选到的卡收起来
     } else {
       try {
         if (V.broken) throw new Error('broken');
@@ -9266,7 +9273,7 @@
     try { statRec(V); } catch (e) { console.error(e); }
     if (!inGame && V.rdy && isHost && rdyAll(V) && !rdyLess(V) && rdyFired !== V.rdy.at) { // 全部人准备好：房主自动开始。人不够就等人回来；没存到（断网、刚好有人走）两秒后再来，不可以停在「马上开始」
       const at = (rdyFired = V.rdy.at), still = () => S && S.rdy && S.rdy.at === at && S.phase === 'lobby'; setTimeout(async () => { if (still() && !(await lobby.start())) setTimeout(() => { if (still()) { rdyFired = 0; render(); } }, 2000); }, 450); }
-    const doMain = force === 'ov' && !spinTo ? false : !!force || html !== lastHTML, doOv = !!force || sheets !== lastOv;
+    const doMain = force === 'ov' && !spinTo ? false : !!force || !!spinTo /* 刚好抽到现在这个游戏：画面没变也要转给大家看，不然像按了没反应 */ || html !== lastHTML, doOv = !!force || sheets !== lastOv;
     if (!doMain && !doOv) return;
     if (shHeld && rmEl && rmEl.isConnected && !spinTo && rmElK === rmKeyOf(rmEl) && (app.contains(rmEl) ? doMain && rmStill(html) : ov.contains(rmEl) && doOv && rmStill(sheets))) { // 记着要画什么：true 最大，'ov' 最小
       rmF = force === true || rmF === true ? true : rmF === 0 ? force || 'any' : rmF === force ? force : 'any';
