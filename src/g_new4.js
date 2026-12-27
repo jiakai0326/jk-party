@@ -5,8 +5,8 @@
   const czBad = (st, g, id, text) => { g.last = { k: (g.last ? g.last.k : 0) + 1, ok: false, t: text || '', by: id }; coHurt(st, g, id); };
   const czSay = (g, text) => { g.last = { k: (g.last ? g.last.k : 0) + 1, ok: true, t: text, soft: 1 }; };
   function czTap(key, id, x) { // 裁判
-    const g = coS(key), spec = CZ[key]; if (!co || !g || g.ph !== 'run' || Date.now() < g.st0) return;
-    co.tapAt = co.tapAt || {}; const now = Date.now(); if (now - (co.tapAt[id + x] || 0) < 350) return; co.tapAt[id + x] = now;
+    const g = coS(key), spec = CZ[key]; if (!co || !g || g.ph !== 'run' || rNow() < g.st0) return;
+    co.tapAt = co.tapAt || {}; const now = rNow(); if (now - (co.tapAt[id + x] || 0) < 350) return; co.tapAt[id + x] = now;
     const stage = g.stage, tr = g.try;
     save(st => { const q = st.g; if (q.ph !== 'run' || q.stage !== stage || q.try !== tr) return false; if (spec.tap(st, q, id, x) === false) return false; if (q.ph === 'run' && q.got >= q.need) coClear(st, q, key); });
   }
@@ -14,12 +14,12 @@
   function czTick(key, g) {
     if (g.ph !== 'run') return; coShowTime(coTimeLeft(g)); const spec = CZ[key];
     if (spec.local) spec.local(g);
-    if (role !== 'host' || Date.now() < g.st0) return;
-    if (Date.now() - g.st0 > g.tl * 1000) { ptGid = S.gid; ptOnce(`cz:${key}:to:${g.stage}:${g.try}`, () => save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); })); return; }
-    if (spec.bot) { const a = spec.bot(g); if (a) { const k = 'b' + JSON.stringify(a) + ':' + (g.last ? g.last.k : 0) + ':' + g.got; co.at[k] = co.at[k] || Date.now() + 900 + Math.random() * 900; if (Date.now() > co.at[k]) { delete co.at[k]; czTap(key, a[0], a[1]); } } }
+    if (role !== 'host' || rNow() < g.st0) return;
+    if (rNow() - g.st0 > g.tl * 1000) { ptGid = S.gid; ptOnce(`cz:${key}:to:${g.stage}:${g.try}`, () => save(st => { const q = st.g; if (q.ph !== 'run') return false; coOver(st, q, 'time'); })); return; }
+    if (spec.bot) { const a = spec.bot(g); if (a) { const k = 'b' + JSON.stringify(a) + ':' + (g.last ? g.last.k : 0) + ':' + g.got; co.at[k] = co.at[k] || rNow() + 900 + Math.random() * 900; if (rNow() > co.at[k]) { delete co.at[k]; czTap(key, a[0], a[1]); } } }
   }
   function czDef(key, meta, spec) {
-    CZ[key] = spec; const setup = g => { g.got = 0; g.last = null; g.st0 = Date.now() + 1200; spec.setup(g); };
+    CZ[key] = spec; const setup = g => { g.got = 0; g.last = null; g.st0 = rNow() + 1200; spec.setup(g); };
     GAMES[key] = {
       ...meta, tags: ['合作', '派对'], min: 2, max: 12, chips: false, full: true, fresh: 3,
       settings(V) { return `<p class="hint">${meta.tip || ''}${(V.best || {})[key] ? ` 最远过了第 ${V.best[key]} 关。` : ''}</p>`; },
@@ -30,14 +30,14 @@
         let body, bar;
         if (g.ph !== 'run') ({ body, bar } = coEnd(V, g, key, { next: spec.next ? spec.next(g.stage + 1, g) : '下一关更难', over: meta.over || '💔 命用完了', tip: meta.fail || '' }));
         else {
-          const L = g.last, msg = L && L.t ? `<div class="cw-last ${L.soft ? '' : L.ok ? 'ok' : 'no'}">${L.t}</div>` : `<div class="cw-last">${Date.now() < g.st0 ? '准备…' : spec.say ? spec.say(g, V.you) : '开始！'}</div>`;
+          const L = g.last, msg = L && L.t ? `<div class="cw-last ${L.soft ? '' : L.ok ? 'ok' : 'no'}">${L.t}</div>` : `<div class="cw-last">${rNow() < g.st0 ? '准备…' : spec.say ? spec.say(g, V.you) : '开始！'}</div>`;
           body = msg + spec.body(V, g, V.you, K); bar = `<div class="wait">${spec.hint ? spec.hint(g, V.you) : ''}</div>`;
         }
         return {
           html: `<div class="smain crew co cz-${key}">${coHead(g, spec.mid ? spec.mid(g) : `${g.got}/${g.need}`)}${body}</div><div class="bar">${bar}</div>`,
           bind() {
             coBindEnd(key, g, K);
-            $$('[data-cz]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); if (g.ph !== 'run' || Date.now() < g.st0 || b.disabled) return; if (spec.pre && spec.pre(g, V.you, b.dataset.cz) === false) return; b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 130 }); czSend(key, b.dataset.cz); }));
+            $$('[data-cz]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); if (g.ph !== 'run' || rNow() < g.st0 || b.disabled) return; if (spec.pre && spec.pre(g, V.you, b.dataset.cz) === false) return; b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 130 }); czSend(key, b.dataset.cz); }));
             const L = g.last; if (L && fx.once(K + ':l:' + g.stage + ':' + g.try + ':' + L.k)) { if (L.soft) sfx.pop(); else if (L.ok) sfx.ok(); else { sfx.err(); fx.flash(); fx.shake(); if (L.by === V.you) fx.vib([60, 40, 60]); } }
             czTick(key, g);
           },
@@ -154,20 +154,20 @@
 
   // ───────── 🧠 你看我按：你看到的格子，只能叫别人按 ─────────
   czDef('memo', { icon: '🧠', name: '你看我按', sub: '你看到的格子自己不能按，要叫别人按', how: '开始的 4 秒，每个人会看到几格亮起来（每个人看到的不一样），然后全部盖掉。规则是：你看到的格子，你自己不能按，一定要讲给别人按：「第二排第四个！」按到不是亮过的格子，全队扣一条命。全部找出来就过关。越后面要记的越多。', color: '#5b6ee1', tip: '格子是 5×5，先看 4 秒。', fail: '先记好「第几排第几个」再讲' }, {
-    setup(g) { const K = Math.min(12, 3 + g.stage * 2), cells = shuffle(Array.from({ length: 25 }, (_, i) => i)).slice(0, K); g.cell = cells; const hs = coAct(g); g.seer = cells.map((_, i) => hs[i % hs.length]); g.open = []; g.bad = []; g.need = K; g.tl = 50; g.st0 = Date.now() + 5200; },
+    setup(g) { const K = Math.min(12, 3 + g.stage * 2), cells = shuffle(Array.from({ length: 25 }, (_, i) => i)).slice(0, K); g.cell = cells; const hs = coAct(g); g.seer = cells.map((_, i) => hs[i % hs.length]); g.open = []; g.bad = []; g.need = K; g.tl = 50; g.st0 = rNow() + 5200; },
     tap(st, g, id, x) { x = +x; if (g.open.includes(x) || g.bad.includes(x)) return false; const i = g.cell.indexOf(x); if (i < 0) { g.bad.push(x); czBad(st, g, id, `✗ ${esc(pname(id))} 按错格　-❤️`); return; } if (g.seer[i] === id && coAct(g).length > 1) return false; g.open.push(x); czOk(g, id, `✓ ${esc(pname(id))} 按对了`); },
     pre(g, you, x) { const i = g.cell.indexOf(+x); if (i >= 0 && g.seer[i] === you && coAct(g).length > 1) { fx.toast('这格是你看到的，要叫别人按'); sfx.err(); return false; } },
-    local(g) { const sh = Date.now() < g.st0 - 1000; if (sh !== co.mmS) { co.mmS = sh; render(); } },
+    local(g) { const sh = rNow() < g.st0 - 1000; if (sh !== co.mmS) { co.mmS = sh; render(); } },
     say: () => '记住你看到的！', hint: () => '你看到的格子自己不能按，讲给别人按', next: s => `下一关：要记 ${Math.min(12, 3 + s * 2)} 格`,
-    body(V, g, you) { const show = Date.now() < g.st0 - 1000;
+    body(V, g, you) { const show = rNow() < g.st0 - 1000;
       return `<div class="df-grid mn mm" style="--n:5">${Array.from({ length: 25 }, (_, i) => { const k = g.cell.indexOf(i), op = g.open.includes(i), bad = g.bad.includes(i), mine = k >= 0 && g.seer[k] === you; return `<button class="nohold ${op ? 'ok' : bad ? 'bad' : show && mine ? 'lit' : ''}" data-cz="${i}" ${op || bad || show ? 'disabled' : ''}>${op ? '✓' : bad ? '✗' : show && mine ? '★' : ''}</button>`; }).join('')}</div>${show ? '<p class="hint center">★ 是你看到的。记住，等下叫别人按</p>' : ''}`; },
   });
 
   // ═════ 下面 5 个是「一起动」的：房主算，大家看同一个画面 ═════
-  const n4Count = (x, g, w, h) => { if (Date.now() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, h / 2 - 45, w, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - Date.now()) / 1000))), w / 2, h / 2); } };
+  const n4Count = (x, g, w, h) => { if (rNow() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, h / 2 - 45, w, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - rNow()) / 1000))), w / 2, h / 2); } };
   const n4Pt = (e, id, w, h) => { const c = $('#' + id); if (!c) return null; const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * w, y: (e.clientY - r.top) / r.height * h }; };
   function n4Def(key, meta, o) {
-    const setup = g => { g.st0 = Date.now() + 3000; g.ev = null; o.setup(g); };
+    const setup = g => { g.st0 = rNow() + 3000; g.ev = null; o.setup(g); };
     GAMES[key] = { ...meta, tags: ['合作', '派对', '动作'], min: 2, max: 12, chips: false, full: true, fresh: 3,
       settings(V) { return `<p class="hint">${meta.tip || ''}${(V.best || {})[key] ? ` 最远过了第 ${V.best[key]} 关。` : ''}</p>`; },
       start(st, ids) { return coNew(ids, setup); }, acts: coActs(setup), stop() { if (co && co.gk === key) coStop(); }, view(st) { return st.g; },
@@ -183,7 +183,7 @@
   }
   const n4Hurt = (key, why) => save(st => { const q = st.g; if (q.ph !== 'run') return false; q.ev = { n: (q.ev ? q.ev.n : 0) + 1, why }; coHurt(st, q, null); });
   const n4End = (key, win) => save(st => { const q = st.g; if (q.ph !== 'run') return false; if (win) coClear(st, q, key); else coOver(st, q, 'time'); });
-  const n4Host = (g, init) => { const key = g.stage + ':' + g.try, now = performance.now(); if (!co.h || co.h.key !== key) co.h = { key, last: now, sent: 0, ...init() }; const h = co.h, dt = Math.min(0.1, (now - h.last) / 1000); h.last = now; h.now = now; h.dt = dt; h.run = g.ph === 'run' && Date.now() >= g.st0; if (h.run && g.tl && Date.now() - g.st0 > g.tl * 1000 && !h.fin) { h.fin = true; n4End(g.key, !!g.surv); } return h; };
+  const n4Host = (g, init) => { const key = g.stage + ':' + g.try, now = performance.now(); if (!co.h || co.h.key !== key) co.h = { key, last: now, sent: 0, ...init() }; const h = co.h, dt = Math.min(0.1, (now - h.last) / 1000); h.last = now; h.now = now; h.dt = dt; h.run = g.ph === 'run' && rNow() >= g.st0; if (h.run && g.tl && rNow() - g.st0 > g.tl * 1000 && !h.fin) { h.fin = true; n4End(g.key, !!g.surv); } return h; };
 
   // ───────── 🎈 托气球：只有自己颜色的气球才拍得到 ─────────
   n4Def('keepup', { icon: '🎈', name: '托气球', sub: '气球不能掉地上，只能拍自己颜色的', how: '大家看同一个画面，气球一直往下掉。点一下气球就会把它拍上去，但是你只拍得动自己颜色的气球（气球上有你的角色）。别人的快掉了，要喊他！气球碰到地上扣一条命（3 条），撑到时间结束就过关。越后面气球越多、掉越快，还有风。', color: '#e0568f', tip: '点气球旁边一点也算。', over: '🎈 气球掉光了', fail: '看到别人的气球快掉，马上喊名字' }, {
@@ -197,7 +197,7 @@
     hit(g, id, x, y) { const h = co.h; if (!h || !h.run) return; let best = -1, bd = 70; h.b.forEach((b, i) => { if (g.own[i] !== id) return; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { const b = h.b[best]; b.vy = -165; b.vx = clamp((b.x - x) * 2.2, -70, 70) + (Math.random() - 0.5) * 30; h.sent = 0; } },
     msg(m) { const g = coS('keepup'); if (!g) return; if (m.t === 'ku' && role !== 'host') co.rx = { ...m, at: performance.now() }; if (m.t === 'kh' && role === 'host') this.hit(g, m.id, m.x, m.y); },
     frame(g) { const x = coCanvas('n4Cv', 360, 480); if (!x) return; x.fillStyle = '#1c2a4a'; x.fillRect(0, 0, 360, 480); x.fillStyle = '#7a2a2a'; x.fillRect(0, 462, 360, 18); x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.fillText('碰到这里就破', 180, 474);
-      const rx = co.rx, run = g.ph === 'run' && Date.now() >= g.st0; if (rx) { const age = run ? Math.min(0.25, (performance.now() - rx.at) / 1000) : 0; co.sm = co.sm || []; for (let i = 0; i < g.n; i++) { const tx = rx.b[i * 4] + rx.b[i * 4 + 2] * age, ty = rx.b[i * 4 + 1] + rx.b[i * 4 + 3] * age, s = co.sm[i] || (co.sm[i] = { x: tx, y: ty }); if (Math.abs(ty - s.y) > 150) { s.x = tx; s.y = ty; } s.x += (tx - s.x) * 0.45; s.y += (ty - s.y) * 0.45; const o = g.own[i], mine = o === me.id, low = s.y > 340;
+      const rx = co.rx, run = g.ph === 'run' && rNow() >= g.st0; if (rx) { const age = run ? Math.min(0.25, (performance.now() - rx.at) / 1000) : 0; co.sm = co.sm || []; for (let i = 0; i < g.n; i++) { const tx = rx.b[i * 4] + rx.b[i * 4 + 2] * age, ty = rx.b[i * 4 + 1] + rx.b[i * 4 + 3] * age, s = co.sm[i] || (co.sm[i] = { x: tx, y: ty }); if (Math.abs(ty - s.y) > 150) { s.x = tx; s.y = ty; } s.x += (tx - s.x) * 0.45; s.y += (ty - s.y) * 0.45; const o = g.own[i], mine = o === me.id, low = s.y > 340;
         x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 1; x.beginPath(); x.moveTo(s.x, s.y + 26); x.lineTo(s.x + 3, s.y + 52); x.stroke();
         x.globalAlpha = mine ? 1 : 0.82; x.fillStyle = pcolor(o); x.beginPath(); x.ellipse(s.x, s.y, 25, 29, 0, 0, 7); x.fill(); x.globalAlpha = 1; if (mine) { x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); } if (low && Math.floor(performance.now() / 160) % 2) { x.strokeStyle = '#ff4040'; x.lineWidth = 4; x.beginPath(); x.ellipse(s.x, s.y, 31, 35, 0, 0, 7); x.stroke(); }
         coEmo(x, pchar(o) || pname(o).slice(0, 1), s.x, s.y + 1, 24); x.fillStyle = '#000'; } }
@@ -262,7 +262,7 @@
   n4Def('rocket', { icon: '🚀', name: '火箭升空', sub: '你的安全范围，写在别人的手机上', how: '每个人有一个压力表，数字会自己乱飘，用 ▲ ▼ 把它调回来。问题是：你要保持在多少到多少，只有另一个人的手机上有写！所以要一直问：「我的要多少？」「你的 40 到 60！」全部人都在安全范围里，火箭才会往上飞。有人跑出范围超过 4 秒，扣一条命。范围每几秒会换。飞到 100% 就过关。', color: '#5b6ee1', tip: '一个人玩的话，范围会直接给你看。', over: '💥 火箭爆了', fail: '每次范围换了，马上互相报一次' }, {
     setup(g) { g.key = 'rocket'; g.tl = 80; g.w = Math.max(12, 26 - g.stage * 3); g.zn = 0; this.zones(g); rkTell(g); },
     zones(g) { g.zone = {}; g.humans.forEach(id => (g.zone[id] = 8 + Math.floor(Math.random() * (84 - g.w)))); g.zn++; },
-    tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
+    tick(g) { const now = performance.now(), run = g.ph === 'run' && rNow() >= g.st0;
       if (g.zone[me.id] != null) { co.v = co.v == null ? 50 : co.v; const dt = Math.min(0.1, (now - (co.lt || now)) / 1000); co.lt = now; if (run) { co.dr = (co.dr || 0) + (Math.random() - 0.5) * 60 * dt; co.dr = clamp(co.dr, -9 - g.stage * 2, 9 + g.stage * 2); co.v = clamp(co.v + co.dr * dt, 0, 100); if (co.v <= 0 || co.v >= 100) co.dr *= -0.5; }
         const lo = g.zone[me.id], ok = co.v >= lo && co.v <= lo + g.w ? 1 : 0; co.okMe = ok; const el = $('#rkV'); if (el) el.textContent = Math.round(co.v); const nd = $('#rkN'); if (nd) nd.style.top = (100 - co.v) + '%';
         if (now - (co.sentR || 0) > 350) { co.sentR = now; if (role === 'host') { if (co.h) co.h.ok[me.id] = { ok, at: now }; } else bcast({ t: 'rk', id: me.id, ok }); } }
@@ -285,7 +285,7 @@
     setup(g) { g.key = 'rope'; g.tl = 0; g.L = g.lives = Math.min(6, 2 + g.humans.length); g.need = 8 + g.stage * 4; g.per = Math.max(0.85, 1.6 - g.stage * 0.12); g.seed = Math.floor(Math.random() * 1e9); },
     perAt: (g, k) => (g.stage >= 3 ? g.per * (0.8 + ((Math.sin(k * 12.9898 + g.seed) * 43758.5453) % 1 + 1) % 1 * 0.5) : g.per),
     phase(g) { const now = performance.now(); if (role === 'host') { const h = co.h; if (!h) return null; return { k: h.k, f: h.f }; } const rx = co.rx; if (!rx) return null; let k = rx.k, f = rx.f + (now - rx.at) / 1000 / this.perAt(g, rx.k); while (f >= 1) { f -= 1; k++; } return { k, f }; },
-    tick(g) { const now = performance.now(), run = g.ph === 'run' && Date.now() >= g.st0;
+    tick(g) { const now = performance.now(), run = g.ph === 'run' && rNow() >= g.st0;
       if (role === 'host') { const h = n4Host(g, () => (co.rx ? { k: co.rx.k, f: co.rx.f } : { k: 0, f: 0.56 })); if (h.run && !h.fin) { h.f += h.dt / this.perAt(g, h.k); if (h.f >= 1) { h.f -= 1; h.k++; if (h.k > g.need) { h.fin = true; n4End('rope', true); } } } if (h.now - h.sent > 300) { h.sent = h.now; const p = { t: 'rp', k: h.k, f: +h.f.toFixed(3) }; bcast(p); co.rx = { ...p, at: h.now }; } }
       const ph = this.phase(g); if (!ph || !run || !g.ids.includes(me.id)) return; const air = co.jt && now - co.jt < 520; if (now - (co.rt || now) > 700) co.lk = null; co.rt = now; // 绳子到脚下 = f 过 0.5。手机刚睡醒：中间甩过的不算他绊到
       if (co.lk == null) { co.lk = ph.k; co.lf = ph.f; } if ((ph.k === co.lk && co.lf < 0.5 && ph.f >= 0.5) || (ph.k > co.lk && co.lf < 0.5)) { if (!air && !(co.safe > now)) { co.safe = now + 1500; co.trip = now; sfx.err(); fx.vib([80, 40, 80]); if (role === 'host') n4Hurt('rope'); else bcast({ t: 'rm', id: me.id }); } else if (air) sfx.ok(); }
