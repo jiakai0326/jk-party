@@ -267,3 +267,5 @@ t_rm3_move:a 61
 t_rm3_move:b 175
 t_rm3_ctx:a 61
 t_rm3_ctx:b 35
+# 镜头小画面、3D 第一次画、街景变高不停一下（2026-12-27）
+t_smooth3 40

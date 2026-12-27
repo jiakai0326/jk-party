@@ -336,7 +336,7 @@
     // 镜头小画面 + 骨架
     if (dk.video && dk.video.readyState >= 2 && dk.video.videoWidth) {
       const vw = 100, vh = 75, vx = 10 + nzAt(0), vy = 10, v = dk.video;
-      ctx.save(); ctx.translate(vx + vw, vy); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, vw, vh); ctx.restore();
+      vidPip(ctx, v, vx, vy, vw, vh);
       const ph = dk.hand.ph, col = ph === 'push' || ph === 'follow' ? '#ff922b' : ph === 'set' ? '#4dabf7' : dk.hand.st === 'ok' ? '#2ecc71' : '#f6c344';
       ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
       const L = dk.hand.lm; if (dk.hand.st === 'ok' && L) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); for (const [i, j] of HP_CONN) { ctx.moveTo(vx + L[i].x * vw, vy + L[i].y * vh); ctx.lineTo(vx + L[j].x * vw, vy + L[j].y * vh); } ctx.stroke(); ctx.lineCap = 'butt'; }

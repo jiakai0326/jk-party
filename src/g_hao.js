@@ -287,7 +287,7 @@
     }
     const trunk = L(0x7a5230), leaf = L(0x3e8e41);
     for (const t of hm.map.trees) { const a = new T.Mesh(new T.CylinderGeometry(7, 10, 110, 8), trunk); a.position.set(t.x, 55, t.y); scene.add(a); const b = new T.Mesh(new T.SphereGeometry(50, 12, 9), leaf); b.position.set(t.x, 135, t.y); scene.add(b); }
-    renderer.domElement.className = 'cm3d';
+    renderer.jkSoft().domElement.className = 'cm3d';
     hm.r3 = { renderer, scene, cam, pl: {}, sm: [], W: 0, H: 0, fov: 68, T };
     const cv = $('#hmcv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
