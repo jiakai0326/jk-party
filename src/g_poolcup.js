@@ -65,7 +65,7 @@ ${sn ? `<label>红球几颗</label>${seg('cred', +o.cred, [[6, '6 颗（快）']
     let k = 1; while (ids.length < n) { while (used.has('电脑 ' + k)) k++; used.add('电脑 ' + k); const id = 'bot' + Math.random().toString(36).slice(2, 9); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); ids.push(id); }
     const pick = (v, list, d) => (list.includes(+v) ? +v : d), seats = o.pair === 'self' ? tqcSeatMap(st, n) : null; st.tqSeat = null;
     const T = trnNew(ids, { fmt: tqcFmt(o, n), seats, bo: [pick(o.bo, [1, 3], 1), pick(o.fin, [1, 3, 5], 3)], wo: sn ? [30, 0] : [7, 0] }, Math.random);
-    return { cup: 1, kind: key, ids, nm: Object.fromEntries(ids.map(id => [id, (st.players.find(p => p.id === id) || {}).name || '?'])), seed: Math.floor(Math.random() * 1e9), T, tb: {}, ph: 'draw', q: 0,
+    return { cup: 1, kind: key, ids, nm: (nm => Object.fromEntries(ids.map(id => [id, nm[st.players.findIndex(p => p.id === id)] || '?'])))(nmUniq(st.players)), seed: Math.floor(Math.random() * 1e9), T, tb: {}, ph: 'draw', q: 0,
       o: { lv: pick(o.lv, [0, 1, 2], 1), guide: pick(o.guide, [0, 1, 2], 2), timer: pick(o.ctm, [20, 30, 45], 30), call: sn ? 0 : +o.call ? 1 : 0, reds: pick(o.cred, [6, 10, 15], 6), lim: pick(o.lim, [0, 6, 10], 10) } };
   }
   function tqcTb(C, m) { // 开一局新的：第一局随机开球，之后轮流

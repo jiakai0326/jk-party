@@ -674,8 +674,10 @@
     });
   }
 
+  // 同名的人：第二个显示「阿明 2」，不然对阵表、选队、排行看不出是谁。只改画面，不写回房间（旧版手机会一直改回来），战绩照用他自己的名字
+  const nmUniq = L => { const all = new Set(L.map(p => p.name)), saw = new Set(); return L.map(p => { let n = p.name; if (saw.has(n)) { const b = isBot(p.id) ? '电脑' : n; let k = isBot(p.id) ? 1 : 2; while (all.has(b + ' ' + k)) k++; n = b + ' ' + k; all.add(n); } saw.add(n); return n; }); };
   function viewFor(pid) {
-    const players = S.players.map(p => ({ ...p, online: isOn(p.id) }));
+    const nm = nmUniq(S.players), players = S.players.map((p, i) => ({ ...p, name: nm[i], online: isOn(p.id) }));
     const base = { ...S, players, you: pid };
     if (S.phase === 'play' && GAMES[S.game]) { try { base.g = GAMES[S.game].view(S, pid); } catch (e) { console.error(e); base.broken = true; } }
     return base;
@@ -736,7 +738,7 @@
     bot() {
       save(st => {
         if (st.players.length >= MAX) return false;
-        const n = st.players.filter(p => p.bot).length + 1;
+        let n = 1; while (st.players.some(p => p.name === '电脑 ' + n)) n++; // 请走电脑 1 再加：不可以有两个电脑 2
         st.players.push({ id: 'bot' + uid(), name: '电脑 ' + n, chips: st.startChips, bot: true });
       });
     },
