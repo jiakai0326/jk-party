@@ -7822,7 +7822,7 @@
     ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, rNow()); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
-  const ptOnce = (k0, f) => { const k = ptGid + '|' + k0; if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
+  const ptOnce = (k0, f) => { const k = code + '|' + ptGid + '|' + k0; /* 每间房的局号都从 1 开始：要带房间码，不然换了房间会当成做过了 */ if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
   const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 
   // ───────── 🎈 吹气球 ─────────
@@ -7879,7 +7879,7 @@
     view(st) { return st.g; },
     acts: { grab() { save(st => chSeat(st, me.id)); } },
     render(V) {
-      const g = V.g, A = this.acts, K = `ch:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
+      const g = V.g, A = this.acts, K = `ch:${code}:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
       hostLoop('chairs', (s, now) => {
         if (s.ph === 'music') { const k = K + ':' + s.round; chLocal.stop[k] = chLocal.stop[k] || s.at + 3000 + Math.random() * 4500; if (now >= chLocal.stop[k]) ptOnce(k + ':g', () => save(st => { const q = st.g; if (q.ph !== 'music') return false; q.ph = 'grab'; q.seats = []; q.at = rNow(); })); }
         if (s.ph === 'grab') { s.alive.filter(id => isBot(id) && !s.seats.includes(id)).forEach((id, i) => { if (now - s.at > 420 + ((id.charCodeAt(4) * 37 + s.round * 91) % 700)) ptOnce(`${K}:${s.round}:${id}`, () => save(st => chSeat(st, id))); });
