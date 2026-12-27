@@ -25,7 +25,7 @@
   // 大厅看不看得到这个房间（st.pub，ONLINE 也看这个）：房主才能改；朋友大厅和离线房间没有这个
   lobby.setPub = on => (role === 'host' && code !== 'HALL' && !OFF ? save(st => { if (!!st.pub === !!on) return false; st.pub = on ? 1 : 0; }) : Promise.resolve(false));
   function pubHTML(id) { if (!S || code === 'HALL' || OFF) return ''; const on = !!S.pub, isHost = role === 'host'; return `<button class="mn-r tg ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" ${isHost ? '' : 'disabled'}><i>🌏</i><span><b>大厅看得到这个房间</b><small>${on ? '开着，别人可以自己进来' : '关着，有房间码才能进来'}${isHost ? '' : '。只有房主能改'}</small></span></button>`; }
-  lobby.preRdy = () => save(st => { if (st.phase !== 'lobby') return false; const k = rmPK(st), p = {}; for (const [id, v] of Object.entries(st.pre || {})) if (v === k) p[id] = v; if (p[me.id]) delete p[me.id]; else p[me.id] = k; st.pre = p; });
+  lobby.preRdy = () => { const no = !!S && rmPre(S, me.id); /* 照按的时候看到的：网络慢连按两下，第二下不可以变成取消 */ return save(st => { if (st.phase !== 'lobby') return false; const k = rmPK(st), p = {}; for (const [id, v] of Object.entries(st.pre || {})) if (v === k) p[id] = v; if (no) delete p[me.id]; else p[me.id] = k; st.pre = p; }); };
 
   // ── 每个游戏的设定：把「标题 + 一排按钮」拆开，重要的（地图、玩法、局数）放前面 ──
   const rmKind = l => (/地图|场地|赛道|球场/.test(l) ? 0 : /玩法|模式|怎么打|怎样分|怎么玩/.test(l) && !/比分/.test(l) ? 1 : /局|回合|几题|几轮|几圈|多久|分钟|几个|几关|第几/.test(l) && !/比分|筹码/.test(l) ? 2 : 3), RM_NAME = ['地图', '玩法', ''];

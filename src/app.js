@@ -749,7 +749,7 @@
     rdyCancel() { save(st => { st.rdy = null; }); },
     pickTeam(t) { save(st => { st.pickTeam = { ...(st.pickTeam || {}), [me.id]: t }; st.pickAt = { ...(st.pickAt || {}), [me.id]: Date.now() }; }); },
     opt(game, k, v) { save(st => { st.opts[game] = { ...(st.opts[game] || {}), [k]: v }; }); },
-    optToggle(game, k, id) { save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (m[id]) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
+    optToggle(game, k, id) { const no = !!((S.opts[game] || {})[k] || {})[id]; save(st => { const o = { ...(st.opts[game] || {}) }, m = { ...(o[k] || {}) }; if (no) delete m[id]; else m[id] = true; o[k] = m; st.opts[game] = o; }); },
     spin() {
       const on2 = S.players.filter(p => isOn(p.id)).length, keys = featList().filter(k => on2 >= GAMES[k].min && on2 <= GAMES[k].max);
       const g = keys[Math.floor(Math.random() * keys.length)];
@@ -797,7 +797,7 @@
       home();
     },
     setChar(ch, cv) { if (!chxKey[ch] && ch !== me.ch) return; const by = cv !== undefined; if (by || ch !== me.ch) me.cv = by ? cv : null; me.ch = ch; store.set('pg.ch', ch); store.set('pg.cv', me.cv); AUTH.face(); if (S) save(st => { const p = st.players.find(x => x.id === me.id), w = me.cv == null ? undefined : me.cv; if (!p || (p.ch === ch && p.cw === w && (w == null || !by))) return false; if (p.ch !== ch || w != null) delete p.sk; p.ch = ch; p.cw = w; }); }, // cv = 自己选的颜色；没给 = 照旧
-    takeover() { save(st => { // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
+    takeover() { const h0 = S && S.hostId; save(st => { if (st.hostId !== h0) return false; /* 两个人同一秒按：先到的那个当，后面的不可以抢走 */ // 名单上还没有我（旧的人全部断线、没有房主帮我加）：先坐下来再当房主。满了就让一个断线的人让位，正在玩那一局的不动
       if (!st.players.some(p => p.id === me.id)) { if (st.players.length >= MAX) { const i = st.players.findIndex(p => !isOn(p.id) && !(st.phase === 'play' && ((st.g || {}).ids || []).includes(p.id))); if (i < 0) return false; st.players.splice(i, 1); } st.players.push({ id: me.id, name: me.name, chips: st.startChips, ch: me.ch }); }
       st.hostId = me.id; st.hostReq = null; }); },
     // 抢房主：房主 10 秒没回就给你
