@@ -1,8 +1,8 @@
 // 🆕 上线新版的那一刻：同一间房有人还是旧版、有人已经是新版。几部手机跑整份真的 app，真的按按钮（纯 node，不开浏览器）
-// node test/t_upd.js [哪一段：night hook up keep news，空的 = 全部] [旧版是哪一个 commit，空的 = 线上那版 origin/main]
+// node test/t_upd.js [哪一段：night hook up keep news，空的 = 全部][:旧版是哪一个 commit，没写 = 线上那版 origin/main]
 // 旧版不放进 repo：从 git 拿，没有就去 GitHub 拿那一个 commit（GitHub 上的测试机只有最新一个 commit）。拿不到 = 讲一声、只跑不用旧版的那段。UPD_OLD=文件夹 可以直接给
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), R = path.join(__dirname, '..'), H = require('./lib_hookroad'), { ui, hook, see, has, tap, hide } = require('./lib_roomui'), { world } = require('./lib_room');
-const only = process.argv[2] || '', ref = process.argv[3] || ''; let bad = 0, V = ''; const errs = [], T = [], J = JSON.stringify, test = (k, n, f) => T.push([k, n, f]), cnt = (l, s) => l.filter(x => x.includes(s)).length;
+const [only, ref] = ((process.argv[2] || '') + ':').split(':'); let bad = 0, V = ''; const errs = [], T = [], J = JSON.stringify, test = (k, n, f) => T.push([k, n, f]), cnt = (l, s) => l.filter(x => x.includes(s)).length;
 const say = (t, ok, x) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + V + t + (ok || x === undefined ? '' : '  → ' + (typeof x === 'string' ? x : J(x)))); };
 process.on('unhandledRejection', e => errs.push(String(e && e.stack).slice(0, 300)));
 function oldSrc() {
