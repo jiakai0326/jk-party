@@ -190,7 +190,7 @@
     dpSee(V); if (busy || Sreal) return; // 还没真的存到的那一份不算：撞了会重做（时间不一样就算两次），断网会退回去。存好以后 save() 会再叫一次
     const L = V.res ? [V.res, ...(V.res.old || [])] : []; if (srSaw.c !== V.code) { srSaw.c = V.code; srSaw.k = L.map(rKey); }
     if (sb) for (const r of L) { // old = 前面几局：锁屏、断网时别人又打完一局，回来还补得到自己那局
-      if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue;
+      if (!r.ids || !r.ids.includes(me.id) || (srSaw.k.includes(rKey(r)) && Date.now() - r.t > 10 * 60 * 1000)) continue; gouRateLate(V, r);
       const k = `${V.code}:${r.gid}:${r.t}:${me.id}`; if (recorded.has(k)) continue; recorded.add(k);
       boxSend(k, 'party_stat_add', { p_pid: me.id, p_name: me.name || '', p_game: r.game, p_rank: r.rank[me.id] || 0, p_key: k }, () => dpMine(k, r.game, r.rank[me.id] || 0)); dpPlay({ code: V.code, res: r });
     }

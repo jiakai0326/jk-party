@@ -491,7 +491,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     if ((wk != null && g.wins[wk] >= gouWinN(g)) || g.round >= (g.duel ? 14 : 9)) return gouOver(st);
     g.round++; g.dead = {}; g.items = []; g.stR = 0; if (g.duel) g.ids.forEach(id => { if (!g.pairs[0].includes(id)) g.dead[id] = 1; });
   }
-  function gouOver(st) {
+  function gouOver(st) { gouEnd(st); const g = st.g; if (st.res) st.res.hk = { s: g.seed, by: gouRatePack(g) }; } // hk = 每个人的评分，给看不到成绩卡的人补（gouRateLate）
+  function gouEnd(st) {
     const g = st.g; gouRatePut(g); g.ph = 'over'; const W = k => (g.wins || {})[k] || 0, FF = id => (g.duel && (g.ff || {})[id] ? 1 : 0); // 单挑赛决赛弃权的排后面
     const byKo = a => a.slice().sort((x, y) => FF(x) - FF(y) || W(gouKey(g, y)) - W(gouKey(g, x)) || (g.ko[y] || 0) - (g.ko[x] || 0));
     if (g.team) {
