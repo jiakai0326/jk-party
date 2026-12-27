@@ -1187,8 +1187,11 @@
   };
   document.addEventListener('visibilitychange', () => { ckJump(); if (!document.hidden) atJoin = performance.now(); }); // 刚打开屏幕：看到的多半是旧的，照原本的算
 
-  // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。只记最后一局，同一局才拿得到；一秒最多写一次
-  const rel = { at: -1e9, put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; store.set('pg.rel', { k, d: f() }); }, get(k) { const o = store.get('pg.rel', null); return o && o.k === k && o.d ? o.d : null; } };
+  // 玩到一半重开网页：自己的分数、死活、位置放在手机里，回来接着玩。一间房只记最后一局，同一局才拿得到；一秒最多写一次
+  // 去别间玩一局再回来也要接得上：换了房间先把上一间那份搬去旁边（pg.relO，最多两间），平常每秒只写这一间的
+  const rel = { at: -1e9, c: null,
+    put(k, f, now) { const n = performance.now(); if (!now && n - rel.at < 1000 && n >= rel.at) return; rel.at = n; if (rel.c !== code) { rel.c = code; const o = store.get('pg.rel', null); if (o && o.c && o.c !== code) store.set('pg.relO', [...(store.get('pg.relO', null) || []).filter(x => x.c !== o.c && x.c !== code), o].slice(-2)); } store.set('pg.rel', { c: code, k, d: f() }); },
+    get(k) { const ok = o => o && o.k === k && (!o.c || o.c === code) && o.d, o = store.get('pg.rel', null); if (ok(o)) return o.d; const p = (store.get('pg.relO', null) || []).find(ok); return p ? p.d : null; } };
 
   const SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
   const RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r));
