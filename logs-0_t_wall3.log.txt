@@ -1,0 +1,21 @@
+ok   3D is ready on both phones 
+START [{"most":980,"long":2,"all":3198},{"most":1645,"long":3,"all":3368}]
+LONGEST draw7:297:新程式1图11形31pr1.0影 draw2:62:新程式9图1形0pr1.0影 draw5:55:新程式0图0形0pr1.0影 mk1:49 draw3:40:新程式0图2形0pr1.0影 of 123
+LONGEST draw6:712:新程式1图9形29pr1.0影 mk108:48 draw2:44:新程式13图1形0pr1.0影 mk1:43 mk4:35 of 122
+STEPS [{"n":111,"most":49},{"n":111,"most":48}]
+ok   the start is cut into small steps, none is long [49,48]
+ok   turn 1 is played {"tn":1,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[0,1],"holes":{"1":[[-1.2,1.5],[1.33,0.75]]},"fall":1}
+ok   swipe right = goes right on the screen -70 -> -105
+ok   pose button works 
+ok   the one behind the wall is there in the light and gone in the dark 
+ok   3 shots locked 
+ok   aimed at him = he is hit once, falls down [0,1]
+ok   the miss and the hit each made a hole, the third shot is not needed {"1":[[-1.2,1.5],[1.33,0.75]]}
+ok   turn 2: other side, nobody hit, 3 more holes {"tn":2,"dir":true,"moved":-105,"to":-70,"pose":true,"seen":true,"gone":true,"locked":3,"res":[0,0,0],"holes":{"0":[[-1.2,1.5],[-1.2,2.2],[-0.72,2.4]],"1":[[-1.2,1.5],[1.33,0.75]]},"fall":0}
+FRAME {"mid":0.9,"p90":2.8,"calls":28,"tri":21067}
+ok   one frame costs little of the main thread (mid) {"mid":0.9,"p90":2.8,"calls":28,"tri":21067}
+ok   the end card is on both phones 
+ok   again: a new game starts 
+ok   back in the lobby: everything is put away 
+ok   no errors []
+ALL OK
