@@ -319,11 +319,11 @@
   }
   async function refresh() {
     if (!code) return;
-    const c = code;
+    const c = code, v0 = ver;
     const { data, error } = await sb.from('ndg_rooms').select('state,ver').eq('code', c).maybeSingle();
     if (code !== c || error) return; // 没网 / 服务器一下子没回：不是房间关了，留在房间里等下一次（以前断网几秒、刚解锁手机就被踢回首页）
     if (!data) { store.del('pg.lastRoom'); return home('房间已经关了'); }
-    if (data.ver !== ver && !busy) applyState(data.state, data.ver);
+    if (!busy && (data.ver > ver || (data.ver !== ver && ver === v0))) applyState(data.state, data.ver); // 问的时候别人刚好存了新的、已经先到：这份是旧的，不要（以前会盖回去，画面退回上一步，最久四秒）
     await loadRows();
     if (code !== c) return;
     if (!(await checkRow()) || code !== c) return;
