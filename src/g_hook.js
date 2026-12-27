@@ -898,7 +898,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
     try { renderer = new THREE.WebGLRenderer({ antialias: skAA(), powerPreference: 'high-performance' }); } catch { gou.no3d = 1; return; } gou.mk3 = { renderer, g: gou3InitG(renderer) }; // 还没做好：gou.r3 是空的，先看 2D
   }
   function gou3Step() { // 每一格做十几毫秒，做好才有 gou.r3（以前一次做完，慢的手机停一下）。跟着游戏的画格走，离开就停
-    const q = gou.mk3, t = performance.now(); let d = 0; try { do d = q.g.next().done; while (!d && performance.now() - t < 12); } catch (e) { console.error('gou3Init', e); gou.mk3 = null; gou.r3 = null; gou.no3d = 1; q.renderer.dispose(); return; } if (d) gou.mk3 = null;
+    const q = gou.mk3; let d = 0; try { d = wkSlice(q.g); } catch (e) { console.error('gou3Init', e); gou.mk3 = null; gou.r3 = null; gou.no3d = 1; q.renderer.dispose(); return; } if (d) gou.mk3 = null;
   }
   function* gou3InitG(renderer) {
     const T = THREE;

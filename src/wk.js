@@ -282,8 +282,14 @@
   function wkLitV(li, x, y, z, a, b, c, k, out, o) { let R = 0, G = 0, B = 0; for (let j = 0; j < li.length; j++) { const q = li[j], dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue; const d = Math.sqrt(d2) || 0.01, nl = (dx * a + dy * b + dz * c) / d, w = nl * 0.75 + 0.25; if (w <= 0) continue; const f = 1 - d / q.r, g = f * f * w * q.p * k / 255; R += q.c[0] * g; G += q.c[1] * g; B += q.c[2] * g; } if (R + G + B > 0.004) { out[o] = Math.min(255, 127.5 * Math.sqrt(R)); out[o + 1] = Math.min(255, 127.5 * Math.sqrt(G)); out[o + 2] = Math.min(255, 127.5 * Math.sqrt(B)); } }
   // 一堆不会动的道具合成一组（地图用这个）。items: [[名字, x, z, ry, {y, s, seed, color...}], ...]
   // 按 chunk 米切块，每块三种精细度；.lod(cam, 画质) 决定这一刻画哪一种
-  // 名字后面有 G 的（wkSetG、wkGroundG、wkMapG）= 一样的事分成一小步一小步做（yield），wkStep 会一格做几毫秒；没有 G 的一次做完，结果一模一样
+  // 名字后面有 G 的（wkSetG、wkGroundG、wkMapG）= 一样的事分成一小步一小步做（yield），wkSlice 一格做十几毫秒；没有 G 的一次做完，结果一模一样
   function wkRun(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  function wkSlice(g, ms = 12) { const t = performance.now(); for (;;) { const r = g.next(); if (r.done) return true; if (r.value || performance.now() - t > ms) return false; } } // yield 1 = 这一格到这里为止
+  // 场景做好、还没画之前：贴图一张一格送上显卡、材质先编好，再空两格给显卡做，第一格才不会全部挤在一起
+  function* wkGpuG(rd, scene, cam, ground) {
+    const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
+    yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield 1;
+  }
   function wkSet(items, o) { return wkRun(wkSetG(items, o)); }
   function* wkSetG(items, o = {}) {
     wkI(); const T = THREE, ch = o.chunk == null ? 7 : o.chunk, bins = {}, lights = [], halos = [], G = new T.Group(), e = new T.Euler(), qn = new T.Quaternion(), v = new T.Vector3(), lods = o.lods || [0, 1, 2], lazy = o.lazy && lods.length > 1 ? 1 : 0, lamp = o.lamps == null ? 1 : o.lamps;
