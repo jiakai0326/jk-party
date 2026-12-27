@@ -407,8 +407,7 @@
     if (f.post) f.post(c, mood);
     if (mood === 'scared' || mood === 'hurt') { c.fillStyle = '#8fd8ff'; c.strokeStyle = ink; c.lineWidth = 0.025; const X = f.ex + f.ew * 2.1, Y = f.ey - f.eh * 0.9; c.beginPath(); c.moveTo(X, Y - 0.12); c.quadraticCurveTo(X + 0.1, Y + 0.05, X, Y + 0.07); c.quadraticCurveTo(X - 0.1, Y + 0.05, X, Y - 0.12); c.fill(); c.stroke(); } // 冷汗
   }
-  let chxRd = 0; // 1 = 这张画好要马上读回来：叫浏览器放在记忆体里画。放在显卡里画再读回来，要停下来等显卡做完全部排队的东西
-  const chxCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; if (chxRd) c.getContext('2d', { willReadFrequently: true }); return c; }, chxRdPx = f => { chxRd = 1; let c; try { c = f(); } finally { chxRd = 0; } return { w: c.width, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data }; };
+  const chxCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
   const chxFaceCv = (d, mood, bl, lk, S) => { const c = chxCv(S), x = c.getContext('2d'); x.scale(S / 2, S / 2); x.translate(1, 1); chxFace(x, d, mood, bl, lk); return c; };
   // 头和身体的花纹：四格（头前、头后、身前、身后），每格 2.4 × 2.4 单位
   function chxSkin(d, S) {
@@ -1154,11 +1153,11 @@
   // ───────── 2D：同一个模型在 CPU 上画成小图，存起来重复用 ─────────
   let chxZ = null, chxCol = null, chxPix = {};
   const CHX_LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }), CHX_SRG = new Uint8ClampedArray(4097).map((_, i) => { const c = i / 4096; return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055); });
-  const chxPx = (k, f) => chxPix[k] || (chxPix[k] = chxRdPx(f));
+  const chxPx = (k, f) => { if (!chxPix[k]) { const c = f(); chxPix[k] = { w: c.width, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data }; } return chxPix[k]; };
   // 换了颜色的顶点和花纹（同一条公式）；记着最近用过的 8 份就好
   const chxVc = new Map(), chxVcGet = (k, f) => { let r = chxVc.get(k); if (r) chxVc.delete(k); else r = f(); chxVc.set(k, r); if (chxVc.size > 8) chxVc.delete(chxVc.keys().next().value); return r; };
   const chxCLv = (d, D) => { const m = D.CLv || (D.CLv = {}); if (m[d.vn]) return m[d.vn]; const s = D.CL, r = new Float32Array(s.length), q = {}; for (let i = 0; i < s.length; i += 3) { const k = s[i] + '|' + s[i + 1] + '|' + s[i + 2], c = q[k] || (q[k] = chxRe(d.vp, [s[i], s[i + 1], s[i + 2]])); r[i] = c[0]; r[i + 1] = c[1]; r[i + 2] = c[2]; } return (m[d.vn] = r); };
-  const chxPxV = (d, S) => { const k = (S > 512 ? 'h' : ''); return d.vn ? chxVcGet(d.vk + k, () => chxRdPx(() => chxSkin(d, S))) : chxPx('s' + d.id + k, () => chxSkin(d, S)); };
+  const chxPxV = (d, S) => { const k = (S > 512 ? 'h' : ''); return d.vn ? chxVcGet(d.vk + k, () => { const c = chxSkin(d, S); return { w: c.width, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data }; }) : chxPx('s' + d.id + k, () => chxSkin(d, S)); };
   // o：{lod, yaw 转身, el 从上面看多少（弧度）, anim, k 0..1, t, mood, bl, lk, S 身高几像素, team 颜色, box 只画哪一块}。回传 {c 画布, x, y 脚底在画布哪里}
   function chxDraw(d, o) {
     const D = chxData(d, o.lod), SS = o.S < 50 ? 3 : 2, U = o.S * SS, top = chxTop(d), A = CHX_AN[o.anim] || CHX_AN.idle, p = chxP0(d); A.f(p, o.k, o.t || 0, d, 0); if (d.pose) d.pose(p, o.anim, o.k, o.t || 0);

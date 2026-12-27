@@ -5,7 +5,7 @@ const say = console.log; console.log = (...a) => say(...(a.includes(false) ? ['F
 const FAKE = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tick = () => { window.__q.f++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   const d = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (s, ...a) { if (s instanceof HTMLVideoElement) window.__q.vid++; return d.call(this, s, ...a); };
-  const l = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (p) { window.__q.link.push(window.__q.f); return l.call(this, p); }; };
+  const l = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (p) { window.__q.link.push(window.__q.f); const t = performance.now(); while (performance.now() - t < 6); return l.call(this, p); }; /* 假装编一种材质要 6 毫秒（GitHub 的电脑太快，不这样一格就编完，看不出有没有分开） */ };
 (async () => {
   await boot({ lat: 5, args: FAKE });
   for (const [g, v] of [['dunk', 'dk'], ['hoop', 'hp'], ['bow', 'bw']]) {
@@ -22,7 +22,7 @@ const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tic
   for (const g of ['kart', 'hao', 'horde', 'snipe', 'bow', 'rush', 'cam']) {
     const c = await client('Jia', { init: INIT }); await c.ev(g => window.__party.lobby.pickGame(g), g); await sleep(300); await c.ev(() => window.__party.lobby.start()); let r;
     for (let i = 0; i < 60; i++) { r = await c.ev(() => { const L = window.__party.x('GFX').rs, k = L[L.length - 1], q = window.__q.link, m = {}; q.forEach(f => m[f] = (m[f] || 0) + 1); return { rs: L.length, tri: k ? k.info.render.triangles : 0, wait: k ? k.jkWait : 1, pro: k && k.info.programs ? k.info.programs.length : 0, links: q.length, frames: Object.keys(m).length, most: Math.max(0, ...Object.values(m)) }; }); if (r.tri > 100 && !r.wait) break; await sleep(200); }
-    console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
+    console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2 && r.most <= 4, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
   }
   { // 街头打架：画布变高，街景一格画一点，画好之前放大旧的；画好的跟一次画完的一样
     const c = await client('Jia', { init: INIT }); await sleep(500); await c.click('#bot', 300); await c.click('#bot', 300); await c.ev(() => window.__party.lobby.pickGame('street')); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900);
