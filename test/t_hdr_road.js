@@ -20,7 +20,7 @@ test('被抓那一刻断网', async () => {
 });
 test('刚被抓就重开网页', async () => {
   const [W, a, b, c] = await go(3, {}, SK), i = prop(b, 'wardrobe'); at(b, 'pb', 0, 0, i); at(c, 'pc', 1.2, 0); await run(W, 2500); a.h().hurt.pb = 2; await run(W, 500); W.sleep('pb', 60000); await run(W, 60); pokeAt(c, 'pb'); await W.until(() => (W.db().g.got || {}).pb, 3000); const q = await back(W, 'pb', '阿二');
-  say('回来是抓的人，不是还当衣柜', q.x('hidIsSeek')(q.G(), 'pb') && q.h().me.p < 0, [q.h().got, q.h().me.p]); const x0 = q.h().me.x, z0 = q.h().me.z; q.h().joy = { x: 0, y: -1 }; await run(W, 1500); say('走得动', Math.hypot(q.h().me.x - x0, q.h().me.z - z0) > 0.5, [x0, q.h().me.x]); errs.push(...W.err);
+  say('回来是抓的人，不是还当衣柜', q.x('hidIsSeek')(q.G(), 'pb') && q.h().me.p < 0, [q.h().got, q.h().me.p]); const x0 = q.h().me.x, z0 = q.h().me.z; let far = 0; for (const j of [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }]) /* 前面刚好有东西挡着就换一边 */ { q.h().joy = j; await run(W, 1000); far = Math.max(far, Math.hypot(q.h().me.x - x0, q.h().me.z - z0)); } say('走得动', far > 0.5, [x0, z0, far, q.h().me.stun]); errs.push(...W.err);
 });
 test('分身', async () => {
   const pokeDec = p => { const h = p.h(), k = h.dec[0]; Object.assign(h.me, { pcd: 0, stun: 0, fing: 3 }); return p.x('hidPoke')(p.G(), h.me, { i: k.p, dk: k.k, c: p.x('hidPropCol')(h.M.props[k.p].k, k.x, k.y, k.z, k.a) }); }, decs = L => L.map(p => p.h().dec.length);
