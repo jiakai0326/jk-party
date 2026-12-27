@@ -11,7 +11,10 @@
   function bgkLayer(key, w, h, k, draw, op) { // op = 1：整张不透明（搬起来快很多）
     // 回传 {c 画布, w, h}；太多就丢掉最久没用的
     let o = bgkMem.get(key); if (o) { if (o.at !== key) { bgkMem.delete(key); bgkMem.set(key, o); } return o; }
-    const c = bgkCv(w * k, h * k), x = c.getContext('2d', { alpha: !op }); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); o = { c, w, h, op }; bgkMem.set(key, o); bgkPx += c.width * c.height;
+    const c = bgkCv(w * k, h * k), x = c.getContext('2d', { alpha: !op }); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); return bgkPut(key, c, w, h, op);
+  }
+  function bgkPut(key, c, w, h, op) { // 画好的收起来；太多就丢掉最久没用的
+    const o = { c, w, h, op }; bgkMem.set(key, o); bgkPx += c.width * c.height;
     for (const [q, v] of bgkMem) { if (bgkPx < 22e6 || q === key) break; bgkPx -= v.c.width * v.c.height; if (v.fit) { bgkPx -= v.fit.width * v.fit.height; v.fit.width = v.fit.height = 1; v.fit = null; } v.c.width = v.c.height = 1; bgkMem.delete(q); }
     return o;
   }

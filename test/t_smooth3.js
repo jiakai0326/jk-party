@@ -23,5 +23,14 @@ const INIT = () => { window.__q = { f: 0, vid: 0, link: [], draw: 0 }; const tic
     for (let i = 0; i < 60; i++) { r = await c.ev(() => { const L = window.__party.x('GFX').rs, k = L[L.length - 1], q = window.__q.link, m = {}; q.forEach(f => m[f] = (m[f] || 0) + 1); return { rs: L.length, tri: k ? k.info.render.triangles : 0, wait: k ? k.jkWait : 1, pro: k && k.info.programs ? k.info.programs.length : 0, links: q.length, frames: Object.keys(m).length, most: Math.max(0, ...Object.values(m)) }; }); if (r.tri > 100 && !r.wait) break; await sleep(200); }
     console.log(g, '3D shows up', r.tri > 100 && r.pro > 1, 'programs made over several frames', r.frames >= 2, JSON.stringify(r)); await sleep(600); await c.shot('sm3_' + g); await c.page.close();
   }
+  { // 街头打架：画布变高，街景一格画一点，画好之前放大旧的；画好的跟一次画完的一样
+    const c = await client('Jia', { init: INIT }); await sleep(500); await c.click('#bot', 300); await c.click('#bot', 300); await c.ev(() => window.__party.lobby.pickGame('street')); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900);
+    await c.ev(() => window.__party.save(st => { const q = st.g, b = q.ids.filter(i => i !== window.__party.me.id); q.pair = [b[0], b[1]]; q.queue = [window.__party.me.id, b[0], b[1]]; })); await sleep(300); await c.click('#sfGo', 300).catch(() => 0);
+    for (let i = 0; i < 60 && !(await c.ev(() => !!(window.__party.sf() && window.__party.sf().bg))); i++) await sleep(200);
+    await c.page.setViewportSize({ width: 390, height: 780 }); await sleep(900); await c.ev(() => { window.__s = { n: 0, dark: 0 }; const f = () => { const s = window.__party.sf(); if (s && s.bgG) { window.__s.n++; const p = s.canvas.getContext('2d').getImageData(s.canvas.width >> 1, s.canvas.height >> 1, 1, 1).data; if (p[0] + p[1] + p[2] < 30) window.__s.dark++; } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await c.page.setViewportSize({ width: 390, height: 844 }); await sleep(2500);
+    const r = await c.ev(async () => { const s = window.__party.sf(), g = k => { const q = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; return q; }, A = s.bg.o.c, a = g(A), M = window.__party.x('bgkMem'), wait = !s.bgG; for (const k of [...M.keys()]) if (/^sfAll/.test(k)) M.delete(k); s.bg = null; for (let i = 0; i < 60 && !s.bg; i++) await new Promise(q => requestAnimationFrame(q)); const B = s.bg.o.c, b = g(B); let d = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) d++; return { ...window.__s, done: wait, size: [A.width, A.height, B.width, B.height], d }; });
+    console.log('street', 'background made over several frames', r.n >= 1 && r.done && !r.dark, 'same picture as drawn at once', r.d === 0 && r.size[1] === r.size[3], JSON.stringify(r)); await c.shot('sm3_street'); await c.page.close();
+  }
   console.log('ERRORS', JSON.stringify(await done([])));
 })().catch(e => { console.error('ERR', e); process.exit(1); });
