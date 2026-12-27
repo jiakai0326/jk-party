@@ -650,11 +650,17 @@
   async function saveSure(mutate, keep) {
     const c = code, gid = S && S.gid;
     for (;;) {
-      let no = false; const ok = await save(st => { const r = mutate(st); no = r === false; return r; });
+      let no = false; const ok = await save(st => { const r = st.gid !== gid ? false : mutate(st); no = r === false; return r; });
       if (ok || no) return ok;
       await new Promise(r => setTimeout(r, 1000));
       if (code !== c || !S || S.gid !== gid || S.phase !== 'play' || (keep && !keep())) return false;
     }
+  }
+
+  // 同样一定要存进去，但是「加一分、扣一条命」这种做两次就错的：每一次带一个号码，已经算过的不会再算
+  function saveOne(mutate, keep) {
+    const k = Math.random().toString(36).slice(2, 8);
+    return saveSure(st => { const g = st.g; if (!g || (g.sk || []).includes(k) || mutate(st) === false) return false; g.sk = [...(g.sk || []).slice(-9), k]; }, keep);
   }
 
   // 报名的人还没进 players 的，房主帮他们加进去
@@ -6833,7 +6839,7 @@
     if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
-  function slSave(G, dist, id) { id = id || me.id; save(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
+  function slSave(G, dist, id) { id = id || me.id; saveSure(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
   function slOut(st, id, dist) { const g = st.g; if (g.ph !== 'play' || (g.res || {})[id] != null) return false; g.res = { ...(g.res || {}), [id]: dist }; if (g.ids.every(x => g.res[x] != null)) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => g.res[b] - g.res[a]); award(st, rk); st.slopeBest = Math.max(st.slopeBest || 0, g.res[rk[0]]); g.best = st.slopeBest; } }
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
