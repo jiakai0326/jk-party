@@ -407,7 +407,7 @@
   function hidOnPoke(G, m) { // 每部手机都看得到：谁戳了什么
     const h = hid, b = h.b[m.by]; m.ok = 0; if (!b) return; if (m.by !== me.id) { b.act = 'poke'; b.actT = 0.32; }
     if (m.i != null) { const p = h.M.props[m.i]; if (!p) return; h.wob[m.i] = 0.0001; hidFx('no', p.x, p.y + hidSize(p.k)[1] * 0.7, p.z); hidSnd('knock', p.x, p.z); if (m.by === me.id) { hidMsg(HID_WR[h.pn % HID_WR.length].replace('#', HID_P[p.k].n), 'bad'); fx.vib(30); } else if (isBot(m.by) && Math.random() < 0.5) hidSay(m.by, pickOne(['咦，是真的', '看错了…', '哎呀'])); }
-    else if (m.d) { const i = h.dec.findIndex(d => d.k === m.d); if (i >= 0) { const d = h.dec[i]; h.dec.splice(i, 1); hidFx('confetti', d.x, d.y + 0.6, d.z); hidSnd('boing', d.x, d.z); if (m.by === me.id) { hidMsg('假的！中计了', 'bad'); fx.vib([40, 40, 90]); } if (d.id === me.id) hidMsg(`😂 ${hidName(m.by)} 戳到你的分身`, 'ok'); } }
+    else if (m.d) { const i = h.dec.findIndex(d => d.k === m.d); if (i >= 0) { const d = h.dec[i]; h.dec.splice(i, 1); m.ok = 1; hidFx('confetti', d.x, d.y + 0.6, d.z); hidSnd('boing', d.x, d.z); if (m.by === me.id) { hidMsg('假的！中计了', 'bad'); fx.vib([40, 40, 90]); } if (d.id === me.id) hidMsg(`😂 ${hidName(m.by)} 戳到你的分身`, 'ok'); } }
     else if (m.id) { const v = h.b[m.id]; if (v && !(h.inv[m.id] > h.t)) { h.inv[m.id] = h.t + HID.INV; hidFx('hit', v.x, v.y + 0.5, v.z); hidSnd('hit', v.x, v.z); v.sq = 1; v.act = 'hurt'; v.actT = 0.4; if (hidOwn(m.id)) { v.flee = HID.FLEE_T; v.fz = 0; if (v.ai) v.ai.hit = 1; } if (m.id === me.id) { fx.vib([60, 30, 60]); h.shake = 0.35; } if (m.by === me.id) { fx.vib(60); h.shake = 0.2; } m.ok = 1; } }
     if (role === 'host') hidHostPoke(G, m);
   }
@@ -442,7 +442,7 @@
   const hidPts = (id, n) => { hid.sc[id] = (hid.sc[id] || 0) + n; };
   function hidMark(G, k, id, by, w) { const h = hid; if (by && (!h.best || w > h.best.w)) h.best = { k, id, by, t: +h.t.toFixed(1), w }; } // 精彩时刻：留最好的那个
   function hidHostPoke(G, m) {
-    const h = hid; if (G.ph !== 'seek') return; const s = hidStat(m.by); if (m.i != null) { s.wr++; return; } if (m.d) { const own = G.ids.find(id => m.d.startsWith(id.slice(-4) + ':')); if (own) { hidPts(own, HID.FOOL); hidStat(own).fool = (hidStat(own).fool || 0) + 1; hidMark(G, 'fool', own, m.by, 75); } return; }
+    const h = hid; if (G.ph !== 'seek') return; const s = hidStat(m.by); if (m.i != null) { s.wr++; return; } if (m.d) { const own = m.ok /* 分身真的还在才算：两个人同一秒戳同一个，只算一次 */ && G.ids.find(id => m.d.startsWith(id.slice(-4) + ':')); if (own) { hidPts(own, HID.FOOL); hidStat(own).fool = (hidStat(own).fool || 0) + 1; hidMark(G, 'fool', own, m.by, 75); } return; }
     if (!m.id || !m.ok || hidIsSeek(G, m.id) || !hidIsSeek(G, m.by)) return; const v = h.b[m.id], a = h.b[m.by]; if (!v || !a || hidDist(v, a) > 7) return;
     const hp = hidHpOf(m.id, v) - 1; h.hurt[m.id] = (h.hurt[m.id] || 0) + 1; hidPts(m.by, HID.POKED); const r = { t: 'hidh', id: m.id, by: m.by, hp, h: h.hurt[m.id], q: +h.t.toFixed(1) }; if (hp <= 0) { hidPts(m.by, HID.CATCH); s.ct++; const st = hidStat(m.id); st.sv = h.t; if (v.p >= 0) st.k = h.M.props[v.p].k; hidMark(G, 'got', m.id, m.by, 20 + st.near * 1.2); } else { hidStat(m.id).hits++; hidMark(G, 'flee', m.id, m.by, 50 + h.hurt[m.id] * 6); }
     hidOnHit(G, r); hidNow(r);
