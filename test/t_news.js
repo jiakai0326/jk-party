@@ -70,7 +70,10 @@ const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : '
   await a.ev(() => window.__party.lobby.toLobby()); await sleep(600);
   say('bar back in the lobby', await vis(a, '#newsBar'));
   await sleep(600); say('never reloads by itself', navs === 0 && (await a.room()) === code, navs);
-  await a.page.click('#newsBar'); await a.page.waitForSelector('.lobby'); await sleep(600);
+  await a.page.click('#newsBar'); await sleep(2500); say('site still gives the old page: stays in the room, bar still there', navs === 0 && (await a.room()) === code && (await vis(a, '#newsBar')) && (await a.ev(() => document.querySelector('#newsBar').textContent)).includes('点一下更新'), navs);
+  let got = 0; await a.page.route(u => u.searchParams.get('v') === '99.0.0', async r => { if (r.request().isNavigationRequest()) return r.continue(); got++; const x = await r.fetch(); await sleep(700); await r.fulfill({ response: x, body: (await x.text()).replace(/APP_V = '[\d.]+'/, "APP_V = '99.0.0'") }); });
+  await a.page.click('#newsBar'); await sleep(250); say('while it downloads: still in the room', navs === 0 && (await a.ev(() => document.querySelector('#newsBar').textContent)).includes('下载新版中'));
+  for (let i = 0; i < 100 && !navs; i++) await sleep(100); await a.page.waitForSelector('.lobby'); await sleep(600); say('downloaded once, then it changes', got === 1, got);
   say('tap reloads and keeps the room', navs >= 1 && (await a.room()) === code && !(await a.has('#newsLay')), code + ' → ' + (await a.room()));
 
   // 4. 旧朋友隔了几版才回来：在首页弹一次，最多 3 版，可以看全部；点一下关掉就照旧进大厅

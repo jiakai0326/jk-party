@@ -110,7 +110,7 @@
   }
 
   // ── 有新版：开着不关的人会一直是旧版。回到前面时、最多 10 分钟一次，悄悄问一个很小的 version.json；只在首页 / 大厅问，游戏中不问也不显示，永远不自己重载 ──
-  let newsRemote = null, newsAt = Date.now(), newsBusy = false, newsBarEl = null;
+  let newsRemote = null, newsAt = Date.now(), newsBusy = false, newsBarEl = null, newsUp = 0, newsGet = 0, newsNo = 0;
   const newsIdle = () => !S || S.phase !== 'play';
   async function newsCheck(force) {
     if (OFF || newsBusy || document.hidden || !newsIdle() || navigator.onLine === false || !/^https?:$/.test(location.protocol)) return;
@@ -127,14 +127,20 @@
     if (!show) { if (newsBarEl && !newsBarEl.hidden) newsBarEl.hidden = true; return; }
     if (!newsBarEl) {
       newsBarEl = document.createElement('button'); newsBarEl.id = 'newsBar';
-      newsBarEl.onclick = () => { // 留在同一个房间：带着房间码重新载入
-        const p = new URLSearchParams(location.search); if (code) p.set('room', code); p.set('v', newsRemote);
-        location.replace(location.pathname + '?' + p.toString());
-      };
+      newsBarEl.onclick = newsGo;
       document.body.insertBefore(newsBarEl, document.body.firstChild);
     }
-    newsBarEl.textContent = '🆕 有新版 v' + newsRemote + '，点一下更新';
-    if (newsBarEl.hidden) newsBarEl.hidden = false;
+    const s = newsGet ? '⏬ 下载新版中，好了会自己换' : '🆕 有新版 v' + newsRemote + '，点一下更新'; if (newsBarEl.textContent !== s) newsBarEl.textContent = s;
+    if (newsBarEl.hidden || !newsUp) { newsBarEl.hidden = false; newsUp = Date.now(); }
+  }
+  // 按了更新：人先留在房间里（线、开麦都还在），后台把新的整页下载好才换，换的时候浏览器直接拿刚存好的那份。以前马上重开：没网就掉出房间，网慢就看着「打开中」，还可能拿到旧的那份、白开一次
+  async function newsGo() {
+    if (newsGet || Date.now() - newsUp < 600) return; // 刚冒出来把整页往下推：手指本来要按菜单的，不算
+    const p = new URLSearchParams(location.search); if (code) p.set('room', code); p.set('v', newsRemote); const at = (newsGet = Date.now()), c = code; newsBar();
+    let v = ''; try { v = await Promise.race([fetch(location.pathname + '?' + p.toString(), { cache: 'reload' }).then(async r => (r.ok ? (/APP_V = '(\d+\.\d+\.\d+)'/.exec(await r.text()) || ['', '0'])[1] : '')), new Promise(z => setTimeout(z, 12e4, ''))]); } catch {}
+    if (newsGet !== at) return; newsGet = 0; if (!newsIdle() || code !== c) return newsBar(); // 下载的时候开始玩了、换了房间：不打断，回来再按（那时很快）
+    if ((v && (v === '0' || newsCmp(v, APP_V) > 0)) || ++newsNo >= 3) return location.replace(location.pathname + '?' + p.toString());
+    newsBar(); fx.toast('📶 新版还没下载到，等一下再按'); // 后路：读不到版本号、或按了三次都不行，照旧直接重开，不可以把人锁在旧版。讲这句 = 没网（sw.js 会给存着的旧那份），或 GitHub 那边还在给旧的
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) newsCheck(); });
   setInterval(newsCheck, 605000);
