@@ -108,7 +108,7 @@
     const note = t => `<section class="panel"><p class="hint gr-note">${t}</p></section>`;
     if (OFF) return show(note('离线的时候不记评分，有网再来看。'));
     show('<div class="center"><div class="spin"></div><p>载入评分…</p></div>'); const at = app.firstElementChild;
-    let r = null; try { r = await sb.rpc('party_match_board', { p_game: 'hook' }); } catch {} if (app.firstElementChild !== at) return; // 等的时候已经走开
+    let r = null; try { r = await netRace(sb.rpc('party_match_board', { p_game: 'hook' })); } catch {} if (app.firstElementChild !== at) return; // 等的时候已经走开
     if (!r || r.error || !Array.isArray(r.data)) return show(note('评分现在拿不到，等一下再来看。之前打的都还在。'));
     // 打满 3 场才有名次，不然一场高分就排第一
     const need = p => Math.max(0, 3 - (+p.n || 0)), A = r.data.map(p => ({ ...p, d: p.d || {} })), L = [...A.filter(p => !need(p)), ...A.filter(need)]; if (!L.length) return show(note('还没有人有评分，去打一场勾勾乐，第一个就是你。'));
