@@ -223,3 +223,25 @@ t_cup_road 170
 t_upd 210
 # 躲猫猫整条路（纯 node，几部手机真的玩）：房主锁屏、断网时被抓、重开网页、分身、旁边看的房主、电脑让位
 t_hdr_road 130
+# 回合制、猜词、小合作游戏（纯 node，几部手机真的按按钮）：全部游戏同一张清单、手机时间不一样、人走了、同一秒按、秘密、你画我猜的画
+t_gmb_all:1of5 300
+t_gmb_all:2of5 300
+t_gmb_all:3of5 300
+t_gmb_all:4of5 300
+t_gmb_all:5of5 300
+t_gmb_clk 25
+t_gmb_away 25
+t_gmb_race 10
+t_gmb_secret 40
+t_gmb_draw 15
+# 动作游戏全部扫一遍：关键那一刻断网、重开网页、时钟差 40 秒、乱按到完（2026-12-27，纯 node）
+t_gma_net 30
+t_gma_reload 30
+t_gma_clock 25
+t_gma_all:again 65
+t_gma_all:out1 70
+t_gma_all:out2 70
+t_gma_all:out3 70
+t_gma_all:many1 90
+t_gma_all:many2 90
+t_gma_all:many3 90

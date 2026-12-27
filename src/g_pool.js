@@ -501,6 +501,7 @@
   const tqCopy = lay => lay.map(p => (p ? [p[0], p[1]] : 0));
   // 新的状态来了：是下一杆 → 用我这里上一杆停的位置重播；不是（刚进来 / 漏了几杆 / 超时）→ 直接摆好
   function tqSync(g) {
+    if (tq.pend > g.n) tq.mineN = tq.pend; // 断网时先退回去了、还在补存：画面留在这一杆，不要跳回上一杆
     if (tq.mineN >= 0) { // 我自己出的杆：已经在播了，等它存进去
       if (g.n < tq.mineN) return;
       if (g.n === tq.mineN) { tq.n = g.n; tq.mineN = -1; if (tq.sim) tq.sim.to = g.b; else { tq.lay = tqCopy(g.b); tqShow(g, true); } return; }
@@ -552,9 +553,9 @@
     const g = tqG(); if (!tq || !g || g.ph !== 'play' || tq.sim || tq.mineN >= 0 || g.n !== tq.n) return false;
     const T = tq.T, n0 = g.n, seed = g.seed, mid = tqMid(); sh.by = by;
     const r = tqPlay(T, g, sh); if (r.res.bad) { fx.toast('这一杆算不出来，再打一次'); return false; }
-    tq.lay = tqCopy(g.b); tq.mineN = r.g.n; tqReplay(r.g.shot, r.g.b);
-    tqSave(st => { const G = tqOf(st, mid); if (!G || st.phase !== 'play' || G.seed !== seed || G.n !== n0 || G.ph !== 'play') return false; tqPut(st, mid, JSON.parse(JSON.stringify(r.g))); if (r.g.ph === 'over') tqDone(st, mid); })
-      .then(ok => { if (!ok && tq && tq.seed === seed) { tq.sim = null; tq.mineN = -1; tq.n = -1; render(true); } });
+    tq.lay = tqCopy(g.b); tq.mineN = tq.pend = r.g.n; tqReplay(r.g.shot, r.g.b);
+    /* 断网时出的杆：每秒再存，存到为止（房主已经帮他打了就算了），不会退回去叫他重打 */ (tqLocal() ? tqSave : saveSure)(st => { const G = tqOf(st, mid); if (!G || st.phase !== 'play' || G.seed !== seed || G.n !== n0 || G.ph !== 'play') return false; tqPut(st, mid, JSON.parse(JSON.stringify(r.g))); if (r.g.ph === 'over') tqDone(st, mid); })
+      .then(ok => { if (tq && tq.seed === seed) tq.pend = 0; if (!ok && tq && tq.seed === seed) { tq.sim = null; tq.mineN = -1; tq.n = -1; render(true); } });
     return true;
   }
   function tqShoot() { // 我放开力度条

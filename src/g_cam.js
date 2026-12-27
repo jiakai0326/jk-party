@@ -86,7 +86,7 @@
   function cmFrame() {
     const G = S && S.phase === 'play' && S.game === 'cam' && S.g; if (!G || !cm) return;
     const now = performance.now(), dt = Math.min(0.05, (now - cm.last) / 1000); cm.last = now;
-    const el = fx.t('cam:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', R = cmZone(Math.max(0, el));
+    const el = fx.tk('cam:' + G.seed) / 1000 - 3.2, run = el >= 0 && G.ph === 'play', R = cmZone(Math.max(0, el));
     const p = cm.pos[me.id];
     if (cmAlive(G, me.id) && p) {
       let dx = 0, dy = 0; Object.values(cm.keys).forEach(v => { dx += v[0]; dy += v[1]; }); if (cm.my.joy) { dx = cm.my.joy.x; dy = cm.my.joy.y; }
@@ -130,7 +130,7 @@
   function camEnd(st) { const g = st.g, alive = g.ids.filter(id => !g.dead[id]); if (alive.length <= 1) { g.ph = 'over'; g.rank = [...alive, ...g.ids.filter(id => g.dead[id]).sort((x, y) => g.dead[y] - g.dead[x])]; award(st, g.rank); } }
   function cmFire(n) {
     const G = S && S.g; if (!cm || !G || S.game !== 'cam' || G.ph !== 'play' || !cmAlive(G, me.id)) return;
-    if (fx.t('cam:' + G.seed) / 1000 - 3.2 < 0) return;
+    if (fx.tk('cam:' + G.seed) / 1000 - 3.2 < 0) return;
     const now = Date.now(); if (now < cm.cd) { fx.toast('⏳ 等一下才可以再按'); return; }
     const t = G.ids.find(id => id !== me.id && cmAlive(G, id) && G.num[id] === n && cmSee(me.id, id) === 2);
     if (!t) { cm.cd = now + CM.CD; sfx.err(); fx.vib(80); fx.toast(`❌ 你旁边没有 ${n} 号（等 2.5 秒）`); return; }

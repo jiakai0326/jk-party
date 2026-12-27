@@ -57,13 +57,13 @@
       return false;
     },
     insider(st, off) {
-      const g = st.g; if (g.ph === 'ask' && Date.now() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; stampRes(st, {}); return; }
+      const g = st.g; if (g.ph === 'ask' && rNow() > g.end + 2500) { g.ph = 'over'; g.res = 'fail'; stampRes(st, {}); return; }
       if ((g.ph === 'ask' || g.ph === 'look') && off(g.master)) { const x = awHere(g.ids, off).find(id => id !== g.ins); if (!x) return false; g.master = x; return; }
       if (g.ph === 'vote' && awVotes(g, g.ids, off)) { insTally(st); return; } return false;
     },
     spyf(st, off) { const g = st.g; if (g.ph === 'vote' && awVotes(g, g.ids, off)) { spyfTally(st); return; } if (g.ph === 'guess' && off(g.spy)) { spyfEnd(st, 'crew'); return; } return false; },
     wave(st, off) {
-      const g = st.g; if (g.ph === 'clue') { const j = awNext(g.humans, g.humans.indexOf(g.giver), off); if (!off(g.giver) || j < 0) return false; g.giver = g.humans[j]; g.at = Date.now(); return; }
+      const g = st.g; if (g.ph === 'clue') { const j = awNext(g.humans, g.humans.indexOf(g.giver), off); if (!off(g.giver) || j < 0) return false; g.giver = g.humans[j]; g.at = rNow(); return; }
       if (g.ph !== 'guess') return false; const w = g.ids.filter(id => id !== g.giver && !isBot(id)), h = awHere(w, off); if (h.length === w.length || !h.length || !h.every(id => g.lock[id])) return false; return wvReveal(st);
     },
     banluck(st, off) {
@@ -87,7 +87,7 @@
     },
     blind(st, off) { const g = st.g; if (g.ph !== 'ready') return false; const r = bdRoles(g, g.cur); if (!off(Object.keys(r).find(id => r[id] === 'm')) || !awHere(g.ids, off).length) return false; bdNextTurn(st); },
     defuse(st, off) {
-      const g = st.g; if (g.ph !== 'run') return false; if (Date.now() - g.st0 > g.tl * 1000 + 2500) { g.ph = 'boom'; g.boom = 't'; return; } // 换了房主：旧的计时没人管了
+      const g = st.g; if (g.ph !== 'run') return false; if (rNow() - g.st0 > g.tl * 1000 + 2500) { g.ph = 'boom'; g.boom = 't'; return; } // 换了房主：旧的计时没人管了
       const h = awHere(g.ids, off); if (h.length < 2 || h.length === g.ids.length) return false;
       if (off(g.def)) { const all = g.ids; g.ids = h; dfLevel(g); g.ids = all; all.forEach(id => { if (!h.includes(id)) g.man[id] = []; }); return; }
       const l = g.ids.filter(id => off(id) && (g.man[id] || []).length), to = h.filter(id => id !== g.def); if (!l.length) return false; l.forEach(id => { g.man[id].forEach((m, i) => { const x = g.man[to[i % to.length]]; if (!x.includes(m)) x.push(m); }); g.man[id] = []; }); // 说明书给还在的人看
@@ -136,7 +136,7 @@
     big2(st, off) { const g = st.g; return g.ph === 'play' && off(g.seats[g.turn]) ? b2Bot(st, g.seats[g.turn]) : false; },
     code(st, off) { // 队长不在：队里还有两个人在就换队长，不然跳过这回合；猜的人全部不在也跳过
       const g = st.g, t = g.turn, c = g.cap[t], m = g.ids.filter(id => g.team[id] === t && id !== c), h = m.filter(id => !off(id));
-      if (g.ph === 'clue' && off(c)) { const n = h.length > 1 && h.find(id => !isBot(id)); if (n) { g.cap[t] = n; g.at = Date.now(); } else cdPass(st); return; }
+      if (g.ph === 'clue' && off(c)) { const n = h.length > 1 && h.find(id => !isBot(id)); if (n) { g.cap[t] = n; g.at = rNow(); } else cdPass(st); return; }
       if (g.ph === 'guess' && m.length && !h.length) { cdPass(st); return; }
       return false;
     },
@@ -149,8 +149,8 @@
     tod(st, off) { const g = st.g; if (g.ph !== 'choose' || !off(g.who)) return false; const l = g.ids.filter(id => !off(id)); if (!l.length) return false; g.who = kt.pick(l); g.cnt[g.who] = (g.cnt[g.who] || 0) + 1; }, // 转到不在的人：换一个在的
     count(st, off) { const g = st.g, l = awHere(g.ids, off); if (g.ph !== 'play' || l.length !== 1 || g.last !== l[0]) return false; g.last = null; }, // 只剩一个人：让他可以连续数
     imp(st, off) { // 船员不在：他的任务每 10 秒帮他做一个（不然任务永远做不完，船员赢不了）
-      const g = st.g, un = id => g.tasks[id].find(t => !(g.done[id] || {})[t]), id = g.ph === 'play' && Date.now() - (g.awT || 0) > 10000 && g.ids.find(x => off(x) && !g.imp.includes(x) && un(x) != null); if (!id) return false;
-      g.awT = Date.now(); g.done[id] = { ...(g.done[id] || {}), [un(id)]: 1 }; imCheck(st);
+      const g = st.g, un = id => g.tasks[id].find(t => !(g.done[id] || {})[t]), id = g.ph === 'play' && rNow() - (g.awT || 0) > 10000 && g.ids.find(x => off(x) && !g.imp.includes(x) && un(x) != null); if (!id) return false;
+      g.awT = rNow(); g.done[id] = { ...(g.done[id] || {}), [un(id)]: 1 }; imCheck(st);
     },
     whoami(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.got[id])) return false; whoEnd(st); }, // 在的人都猜到了就结束
     escape(st, off) { // 操作的人 / 有线索的人不在：线索重新发给在的人（跟按「线索重新发」一样）
@@ -192,12 +192,12 @@
     sort: awCo(null), // 他收什么直接写在他的按钮上
     memo: awCo((st, g, gone, here, was) => { // 只有他看过的格子没有人知道：还在看就换人看，已经盖掉就直接打开
       const l = g.cell.map((c, i) => i).filter(i => gone(g.seer[i]) && !g.open.includes(g.cell[i])); if (!l.length) return;
-      if (Date.now() < g.st0 - 2500) { l.forEach((i, k) => (g.seer[i] = here[k % here.length])); return; }
+      if (rNow() < g.st0 - 2500) { l.forEach((i, k) => (g.seer[i] = here[k % here.length])); return; }
       czSay(g, `📡 ${esc(pname(g.seer[l[0]]))} 断线了，他看到的 ${l.length} 格直接打开`); l.forEach(i => { g.open.push(g.cell[i]); g.got++; }); if (g.got >= g.need) coClear(st, g, 'memo'); }),
     diff: awCo(null), herd: awCo(null), // 找不同：只剩一个人就快点提示；赶羊：他的狗收起来
   });
   for (const k in AWAY_FAST) AWAY_DUE_CO[k] = awCoDue;
-  const AWAY_DUE = { insider: g => g.ph === 'ask' && Date.now() > g.end + 2500, defuse: g => g.ph === 'run' && Date.now() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
+  const AWAY_DUE = { insider: g => g.ph === 'ask' && rNow() > g.end + 2500, defuse: g => g.ph === 'run' && rNow() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
   function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
     if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
   }
@@ -206,6 +206,7 @@
     if (now - awAt > 4000 || !online.has(me.id)) for (const k in awSeen) awSeen[k] = now; awAt = now; if (!online.has(me.id)) { awNote(''); return; } // 我自己刚睡醒：或我自己没连上：别人的时间重新算，不可以一醒来就说大家都不见了
     for (const p of S.players) if (online.has(p.id)) awOn[p.id] = now;
     for (const p of S.players) if (!isBot(p.id) && (awLive(p.id) || !awSeen[p.id])) awSeen[p.id] = now;
+    if (S.phase === 'play') for (const id of awIds(S.g)) if (!isBot(id) && !awSeen[id]) awSeen[id] = now; // 这局里已经不在名单上的人（被请出去、走掉了）：我重开过网页就没见过他，也要开始算，不然全部人一直等他
     const play = S.phase === 'play', hg = role === 'guest' && S.players.some(p => p.id === S.hostId) ? awGone(S.hostId) : 0;
     // 房主不见了：排第一个在线的人接手（他也没反应，6 秒后轮到下一个）。公开大厅自己有一套（10 秒）
     if (hg > 2 && !document.hidden && online.has(me.id)) {

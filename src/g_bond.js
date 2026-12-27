@@ -123,8 +123,8 @@
   const bndG = () => S && S.phase === 'play' && S.game === 'bond' && S.g;
   const bndKey = g => g.seed + ':' + g.lv + ':' + (g.rn || 0);
   const bndLocal = G => { G = G || bndG(); return !!G && role === 'host' && G.ids.every(id => id === me.id || isBot(id)) && S.players.every(p => p.id === me.id || p.bot || isBot(p.id)); }; // 房间里只有我 + 电脑：不用网络
-  function bndSave(fn) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
-    if (!bndLocal()) return save(fn);
+  function bndSave(fn, sure) { // 一个人玩：直接改自己手机的状态（不碰服务器）；有别人：照常 save
+    if (!bndLocal()) return sure ? sure(fn, () => role === 'host') : save(fn);
     const next = JSON.parse(JSON.stringify(S)); if (fn(next) === false) return Promise.resolve(false);
     S = next; render(); return Promise.resolve(true);
   }
@@ -297,7 +297,7 @@
       if (e.k === 'on') { if ((g.on || {})[e.ch]) return false; g.on = g.on || {}; g.on[e.ch] = 1; }
       else if (e.k === 'key') { if (g.key) return false; g.key = e.id; }
       else if (e.k === 'fall') { g.falls = g.falls || {}; g.falls[e.id] = (g.falls[e.id] || 0) + 1; g.lf = (g.lf || 0) + 1; if (bump) g.rs = (g.rs || 0) + 1; }
-      else return false; });
+      else return false; }, saveOne);
   }
 
   // ───── 网络：送自己算的身体、收别人的 ─────
@@ -478,17 +478,17 @@
       const hum = g.ids.filter(id => !isBot(id) && isOn(id)), yes = hum.filter(id => v[id]).length;
       if (role === 'host' || yes > hum.length / 2) { if (kind === 'skip') bndMutNext(st, true); else bndMutRestart(st); } });
   }
-  function bndNextLv() { const lk = bnd.lvKey; bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || g.ph !== 'clear') return false; bndMutNext(st, false); }); }
+  function bndNextLv() { const lk = bnd.lvKey; bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || g.ph !== 'clear') return false; bndMutNext(st, false); }, saveSure); }
   function bndHost(G) {
     const lk = bnd.lvKey;
     for (const id of G.ids) { const o = bnd.b[id]; if (!o) continue; const was = bnd.prevIn[id] || null; if (o.in && o.in !== was) { bnd.stat.eat[id] = (bnd.stat.eat[id] || 0) + 1; bnd.stat.ate[o.in] = (bnd.stat.ate[o.in] || 0) + 1; } bnd.prevIn[id] = o.in; } // 谁被吞了几次
     if (G.ph === 'clear') { if (fx.t('bndc:' + lk) > (bnd.speed > 1 ? 250 : 5000) && fx.once('bndn:' + lk)) bndNextLv(); return; }
     if (G.ph !== 'play') return;
-    if (bnd.done > (G.cp || 0) && bnd.cpSent < bnd.done) { const cp = (bnd.cpSent = bnd.done); bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || (g.cp || 0) >= cp) return false; g.cp = cp; }); } // 全部人过了一个机关：存档
+    if (bnd.done > (G.cp || 0) && bnd.cpSent < bnd.done) { const cp = (bnd.cpSent = bnd.done); bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || (g.cp || 0) >= cp) return false; g.cp = cp; }, saveSure); } // 全部人过了一个机关：存档
     if (!bnd.clearSent && G.ids.every(id => bndInExit(G, id) && bnd.b[bnd.root[id]].g)) {
       bnd.clearSent = 1; const t = +bnd.t.toFixed(1), stat = bnd.stat; bnd.stat = { eat: {}, ate: {} };
       bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || g.ph !== 'play') return false; g.res = g.res || []; g.res[g.lv] = { t, s: bndStars(g, g.lv, t), f: g.lf || 0 }; g.ph = 'clear';
-        g.eat = g.eat || {}; g.ate = g.ate || {}; for (const id in stat.eat) g.eat[id] = (g.eat[id] || 0) + stat.eat[id]; for (const id in stat.ate) g.ate[id] = (g.ate[id] || 0) + stat.ate[id]; });
+        g.eat = g.eat || {}; g.ate = g.ate || {}; for (const id in stat.eat) g.eat[id] = (g.eat[id] || 0) + stat.eat[id]; for (const id in stat.ate) g.ate[id] = (g.ate[id] || 0) + stat.ate[id]; }, saveSure);
     }
   }
 

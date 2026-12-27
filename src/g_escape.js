@@ -262,13 +262,14 @@
   }
 
   // ───────── 改状态 ─────────
+  const ezNow = g => Date.now() + g.rt0 - myAt(g.rt0); // 这一间的时间是开门那台手机写的：换成它的时钟来比，时钟差几十秒的手机开门不会多扣或多送时间
   const ezS = () => (S && S.phase === 'play' && S.game === 'escape' && S.g && S.g.types ? S.g : null);
   const ezBump = (g, ok, t, by) => { g.last = { k: (g.last ? g.last.k : 0) + 1, ok, t, by: by || null, at: Date.now() }; }; // ok：0 错、1 对、2 讲一声
   function ezAct(fn) { const g = ezS(); if (!g || g.ph !== 'run') return; const ri = g.ri; save(st => { const q = st.g; if (!q || !q.types || q.ph !== 'run' || q.ri !== ri) return false; return fn(st, q); }); }
   function ezWrong(g, by, t) { g.end -= EZ.WRONG * 1000; g.wrong++; g.rw++; ezBump(g, 0, t, by); }
-  const ezLog = (g, x) => g.log.push({ t: g.r.t, sec: Math.max(0, Math.round((Date.now() - g.rt0) / 1000)), w: g.rw, h: g.rh, x: x ? 1 : 0 });
+  const ezLog = (g, x) => g.log.push({ t: g.r.t, sec: Math.max(0, Math.round((ezNow(g) - g.rt0) / 1000)), w: g.rw, h: g.rh, x: x ? 1 : 0 });
   function ezSolved(st, g, by) {
-    ezLog(g); g.left = Math.max(0, g.end - Date.now()); ezBump(g, 1, '门开了', by);
+    ezLog(g); g.left = Math.max(0, g.end - ezNow(g)); ezBump(g, 1, '门开了', by);
     if (g.ri >= EZ.ROOMS - 1) { g.ph = 'win'; awardTeam(st, g.ids); st.best = st.best || {}; st.best.escape = Math.max(st.best.escape || 0, Math.round(g.left / 1000)); } // 赢：全队拿分，记剩下几秒
     else { g.ph = 'door'; g.doorAt = Date.now(); } // 开门的几秒不算时间
   }
@@ -311,17 +312,17 @@
   function ezTick() {
     const g = ezS(); if (!g || !ez) return;
     ezPaint(g);
-    const now = Date.now(), boss = role === 'host' || !online.has(S.hostId); // 房主不在：别人晚 5 秒接手
+    const now = ezNow(g), boss = role === 'host' || !online.has(S.hostId); // 房主不在：别人晚 5 秒接手
     if (g.ph === 'run') {
-      if (now >= g.end + (role === 'host' ? 0 : 5000) && boss) ezOnce('to', () => save(st => { const q = st.g; if (!q || !q.types || q.ph !== 'run' || Date.now() < q.end) return false; ezLog(q, 1); q.ph = 'lose'; q.left = 0; stampRes(st, Object.fromEntries(q.ids.map(id => [id, 0]))); }));
-      else if (g.r.t === 'sync') { ezHoldSend(g); if (role === 'host') ezSyncJudge(g, now); }
-      if (ez.arm && now - ez.arm >= 3000) { ez.arm = 0; render(); }
-    } else if (g.ph === 'door' && boss && now - g.doorAt >= EZ.DOOR + (role === 'host' ? 0 : 5000)) {
+      if (now >= g.end + (role === 'host' ? 0 : 5000) && boss) ezOnce('to', () => save(st => { const q = st.g; if (!q || !q.types || q.ph !== 'run' || ezNow(q) < q.end) return false; ezLog(q, 1); q.ph = 'lose'; q.left = 0; stampRes(st, Object.fromEntries(q.ids.map(id => [id, 0]))); }));
+      else if (g.r.t === 'sync') { ezHoldSend(g); if (role === 'host') ezSyncJudge(g, Date.now()); }
+      if (ez.arm && Date.now() - ez.arm >= 3000) { ez.arm = 0; render(); }
+    } else if (g.ph === 'door' && boss && Date.now() - myAt(g.doorAt) >= EZ.DOOR + (role === 'host' ? 0 : 5000)) {
       const ri = g.ri; ezOnce('nx' + ri, () => save(st => { const q = st.g; if (!q || !q.types || q.ph !== 'door' || q.ri !== ri) return false; q.ri++; ezRoom(st, q); q.ph = 'run'; q.end = Date.now() + q.left; }));
     }
   }
   function ezPaint(g) { // 会一直变的东西直接改画面，不整页重画
-    const now = Date.now(), t = $('#ezT');
+    const now = ezNow(g), t = $('#ezT');
     if (t) { const ms = g.ph === 'run' ? g.end - now : g.ph === 'lose' ? 0 : g.left || 0; t.textContent = ezClock(ms); t.classList.toggle('hot', g.ph === 'run' && ms < 60000); }
     const L = g.last, m = $('#ezMsg'), T = g.r ? EZ_T[g.r.t] : null;
     if (L) {
