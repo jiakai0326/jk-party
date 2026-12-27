@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.99.0 — 2026-12-27 11:29
+- 房间整条路走一遍，18 个会卡住或讲错的地方修好
+- Previous README: `docs/archive/README_2026-12-27_1129.md`
+
 ## v0.98.0 — 2026-12-27 10:06
 - 挑战整条路查过一遍，8 个问题修好（v0.98.0）
 - Previous README: `docs/archive/README_2026-12-27_1006.md`
