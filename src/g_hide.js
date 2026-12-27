@@ -562,9 +562,13 @@
     for (const i in h.wob) if ((h.wob[i] += dt) > 0.6) { delete h.wob[i]; h.wobEnd.push(+i); }
     h.shake = Math.max(0, h.shake - dt);
   }
+  function hidMiss(G, s) { // 房主锁屏 / 切出去几秒：别人的时间一直在走，回来就补上那几秒和躲的人的分（以前大家的时间会往回跳）。一个人玩照旧：锁屏就是暂停
+    const h = hid; if (role !== 'host' || hidLocal(G) || G.ph === 'over') return; const n = G.ph === 'seek' ? clamp(G.T - h.t, 0, s) : 0; h.t += s;
+    if (n) for (const id of hidHiders(G)) { const b = h.b[id]; if (b) { hidPts(id, hidRate(b) * n); hidStat(id).sv = Math.min(G.T, h.t); } }
+  }
   function hidFrame() {
-    const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now;
-    if (h.pk !== G.rn + G.ph) hidEnter(G); if (h.mk3) hid3Step(h);
+    const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), gap = Math.max(now - h.last, h.hidAt ? Date.now() - h.hidAt : 0) / 1000, raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now; h.hidAt = 0;
+    if (h.pk !== G.rn + G.ph) hidEnter(G); else if (gap > 1.5) hidMiss(G, gap - dt); if (h.mk3) hid3Step(h);
     if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) hidStep(hidG(), dt / n, now); }
     if (hid !== h || !hidG() || h.noDraw) return; hidDraw(hidG(), dt, raw); if (now - h.hud > 90) { h.hud = now; hidHud(hidG()); }
   }
@@ -971,7 +975,7 @@
 `; document.head.appendChild(s); })();
 
   // ───── 开始 / 结束 / 登记 ─────
-  function hidStop() { const h = hid; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); if (h.mk3) { h.r3 = h.mk3.r; h.mk3 = null; hidBackOn(); } if (h.r3) hid3Quit(h); hid = null; }
+  function hidStop() { const h = hid; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); document.removeEventListener('visibilitychange', h.vc); if (h.mk3) { h.r3 = h.mk3.r; h.mk3 = null; hidBackOn(); } if (h.r3) hid3Quit(h); hid = null; }
   function hidMain() { const G = hidG(), h = hid; if (!G || !h || !h.inG || G.ph === 'rev' || G.ph === 'over') return; const b = h.me; if (hidIsSeek(G, me.id)) { if (G.ph === 'seek') hidPoke(G, b, h.tg); } else if (b.p < 0) hidSwap(); else if (G.ph === 'hide') hidMsg('等他们睁眼才可以出声拿分', ''); else if (b.tcd <= 0) hidTaunt(G, b, 0); }
   function hidSwap() { const G = hidG(), h = hid; if (!h.tg || h.tg.i < 0) { hidMsg('走近一点，对着想变的东西', ''); return; } if (hidCopy(G, h.me, h.tg.i)) { const K = HID_P[h.M.props[h.tg.i].k]; hidMsg(`✨ 变成${K.n}！${['小：1 滴血，分比较少', '中：2 滴血', '大：3 滴血，分最多'][K.z]}`, 'ok'); fx.vib(30); h.tg = null; } }
   const hidS1 = () => { const G = hidG(), h = hid; if (!G || !h || !h.inG) return; if (hidIsSeek(G, me.id)) hidScan(G, h.me); else if (h.me.p >= 0) hidSwap(); };
@@ -982,7 +986,7 @@
     h.canvas.className = 'hid2d'; const MV = { w: 1, a: 1, s: 1, d: 1, r: 1 };
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
     h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
-    window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu);
+    window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc); // 有的手机锁屏时 performance.now 也停：自己记几点
     const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
     if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
   }
