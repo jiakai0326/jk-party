@@ -220,5 +220,5 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   await s.shot('ae_offline');
 
   const errs = await done([h, s, b, n]);
-  console.log('FAILS', fails); console.log('ERRORS', JSON.stringify(errs));
+  console.log('ERRORS', JSON.stringify(errs)); if (errs.length) fails++; console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();
