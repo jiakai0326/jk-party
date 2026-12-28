@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_wall3 180s lane 1 | exit 1; 2 FAIL line(s): FAIL at 3 2 1 the hider has the two arrows and all six poses, no jump | will run it again alone
+    | FAIL at 3 2 1 the hider has the two arrows and all six poses, no jump
+    | FAIL 1
+RERUN t_wall3 alone (try 2 of 2) ...
+PASSED ON RERUN t_wall3 180s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL at 3 2 1 the hider has the two arrows and all six poses, no jump [1/1, 6.0 min]
+::warning title=PASSED ON RERUN t_wall3::first try failed: exit 1; 2 FAIL line(s): FAIL at 3 2 1 the hider has the two arrows and all six poses, no jump%0AFAIL at 3 2 1 the hider has the two arrows and all six poses, no jump%0AFAIL 1
+
+PASSED ON RERUN (1): t_wall3 [first: exit 1; 2 FAIL line(s): FAIL at 3 2 1 the hider has the two arrows and all six poses, no jump]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 6.0 min
+::notice title=GREEN::PASSED ON RERUN t_wall3 180s%0A6.0 min
+seconds: t_wall3 180
