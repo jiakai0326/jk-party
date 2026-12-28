@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.115.0 · **In effect:** 2026-12-28 18:20 → now
-**Previous:** v0.114.0 (2026-12-28 14:19 → 2026-12-28 18:20) — docs/archive/README_2026-12-28_1820.md
+**Version:** v0.116.0 · **In effect:** 2026-12-29 02:13 → now
+**Previous:** v0.115.0 (2026-12-28 18:20 → 2026-12-29 02:13) — docs/archive/README_2026-12-29_0213.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，119 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
@@ -119,6 +119,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
+- 2026-12-29 v0.116.0：新游戏 破烂航空：一个人开飞机，其他人在机舱救火、关门、抓假队友。真手机还没试。
 - 2026-12-28 v0.115.0：新游戏 抢皇冠：走一步或放一道墙，先踩到中间的皇冠赢。真手机还没试。
 - 2026-12-28 v0.114.0：写 feedback 的彩蛋：怪怪的内容要先打 yang 才送得出去。真手机还没试。
 - 2026-12-28 v0.113.0：墙后有人：洞后面看得到人、姿势哪里都能换、雾更快而且随机。真手机还没试。

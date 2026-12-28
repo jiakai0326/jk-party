@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.116.0 — 2026-12-29 02:13
+- 新游戏 破烂航空：一个人开飞机，其他人在机舱救火、关门、抓假队友
+- Previous README: `docs/archive/README_2026-12-29_0213.md`
+
 ## v0.115.0 — 2026-12-28 18:20
 - 新游戏 抢皇冠：走一步或放一道墙，先踩到中间的皇冠赢
 - Previous README: `docs/archive/README_2026-12-28_1820.md`
