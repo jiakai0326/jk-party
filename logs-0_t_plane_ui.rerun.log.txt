@@ -1,0 +1,50 @@
+ok   选货、抢机长，两台都看到 
+ok   3D 准备好 
+ok   两个人按好了就起飞 
+ok   票最多的货上飞机、小美是机长 ["hen","crab"]
+ok   键盘会走 
+FAIL 站在门边：按钮写「按住关门」 
+ok   按住：门关好，另一台也关了 
+ok   拿到灭火器 
+ok   按住：火灭了 
+ok   按 Q 放下 
+ok   机长往右推：飞机往右、机身斜，房主也看到 {"x":19.6,"y":0,"r":0.403,"p":0}
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#plnSay [data-plnsay="1"]')
+    - locator resolved to <button data-plnsay="1">🔧 引擎</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    29 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:20:525 {
+  log: [
+    `  - waiting for locator('#plnSay [data-plnsay="1"]')`,
+    '    - locator resolved to <button data-plnsay="1">🔧 引擎</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    29 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}

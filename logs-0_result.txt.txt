@@ -1,0 +1,17 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui 117s lane 1 | exit 1; 3 FAIL line(s): FAIL 站在门边：按钮写「按住关门」 | will run it again alone
+    | FAIL 站在门边：按钮写「按住关门」
+    | FAIL 按住：门关好，另一台也关了
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_plane_ui alone (try 2 of 2) ...
+FAIL t_plane_ui 111s lane 1 | exit 1; 2 FAIL line(s): FAIL 站在门边：按钮写「按住关门」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 站在门边：按钮写「按住关门」
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+::error title=FAIL t_plane_ui (twice)::second try: exit 1; 2 FAIL line(s): FAIL 站在门边：按钮写「按住关门」%0AFAIL 站在门边：按钮写「按住关门」%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'%0Afirst try: exit 1; 3 FAIL line(s): FAIL 站在门边：按钮写「按住关门」%0AFAIL 站在门边：按钮写「按住关门」%0AFAIL 按住：门关好，另一台也关了%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_plane_ui [exit 1; 2 FAIL line(s): FAIL 站在门边：按钮写「按住关门」]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.8 min
+::error title=RED::FAIL t_plane_ui 117s%0A3.8 min
+seconds: t_plane_ui 117
