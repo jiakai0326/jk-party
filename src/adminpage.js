@@ -105,6 +105,5 @@
       asFlush(); // 上次没存完就关掉的：接着存
     }, 0); } });
   }
-  if (!OFF && !S) { const r = store.get('pg.aeCfg', null); if (Array.isArray(r) && !admin.order) aeCfgIn(r); } // 一打开就用上次的排版，网络回来再换新的（不会先看到默认的顺序再跳）
   document.addEventListener('visibilitychange', () => { if (document.hidden && asT) asFlush(); }); // 切去别的 app：不等半秒，马上存
   window.addEventListener('online', () => { if (Object.keys(asBad).length) asAgain(); });

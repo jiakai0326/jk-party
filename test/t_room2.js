@@ -78,4 +78,8 @@ test('刚按了东西就离开', async () => { // 自己刚存的那份，晚一
 test('进房间时名单没有回音', async () => {
   const W = world({}), a = await phone(W, 'pa', { name: '阿一' }); await W.run(500); W.late = (p, q) => (q.op === 'select' && q.table === 'ndg_players' ? 60000 : 0); a.x('createRoom')(); await W.run(9000); say('照样连得到房间的线', [...W.chans].some(c => c.p === a && c.name.startsWith('room-')), [...W.chans].map(c => c.name));
 });
+test('手机里存着上次的排版：打开 app', async () => { // 2026-12-28 做到一半时太早读，整个 app 开不了；GitHub 先抓到，没有上线
+  const W = world({}), a = await phone(W, 'pa', { name: '阿一' }); await W.run(500); a.ls.set('pg.aeCfg', JSON.stringify([{ k: 'featured', v: { list: ['crew', 'hook'], order: ['crew', 'hook', 'kart'], hero: 'hook', score: { hook: 9 } } }, { k: 'hidden', v: { list: ['uno'] } }]));
+  const c = await phone(W, 'pa', { store: a.ls }); say('开得到，第一眼就是上次的排版', c.x('shKeys()[0]') === 'hook' && !c.x('shKeys()').includes('uno') && c.x('admin.order.length') === 3); a.ls.set('pg.aeCfg', '[{"k":"featured","v":{"order":5,"hero":{},"list":"x"}},null]'); const d = await phone(W, 'pa', { store: a.ls }); say('存坏了也开得到', d.x('shKeys().length') > 50);
+});
 (async () => { for (const [n, f] of T) if (n.includes(only)) { console.log('── ' + n); try { await f(); } catch (e) { say(n + ' 跑不完', false, e.stack.slice(0, 400)); } } if (errs.length) say('没有报错', false, errs.slice(0, 5)); console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })();
