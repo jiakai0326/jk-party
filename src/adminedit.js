@@ -45,7 +45,7 @@
   // 全部游戏现在的顺序
   function aeOrder() {
     const all = Object.keys(GAMES);
-    if (admin.order) { const ks = new Set(admin.order), nw = all.filter(k => !ks.has(k)); return [...nw.filter(k => GAMES[k].fresh === 3).sort((a, b) => (GAMES[b].born || '').localeCompare(GAMES[a].born || '')), ...admin.order.filter(aeHas), ...nw.filter(k => GAMES[k].fresh !== 3)]; }
+    if (admin.order) { const ks = new Set(admin.order), nw = all.filter(k => !ks.has(k)); return [...nw.filter(k => GAMES[k].fresh === 3).reverse() /* 同一天上线的：后加的在前面 */.sort((a, b) => (GAMES[b].born || '').localeCompare(GAMES[a].born || '')), ...admin.order.filter(aeHas), ...nw.filter(k => GAMES[k].fresh !== 3)]; }
     const f = featList(true); return [...f, ...all.filter(k => !f.includes(k))];
   }
   // 有存过顺序时的精选（app.js 的 featList 会转来这里）
