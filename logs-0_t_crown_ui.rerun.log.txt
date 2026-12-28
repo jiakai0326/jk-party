@@ -1,0 +1,23 @@
+ok   每个人都看到自己在下面 
+ok   点亮的格子一点就走，两台一样 
+ok   换人 
+ok   不是我的时候按不到 
+ok   按「放墙」：出现一道墙和三颗按钮 
+ok   手指拖多远，墙就走多远 [{"x":4,"y":1,"v":false,"c":31.101694915254235},{"x":6,"y":3,"v":false}]
+ok   转 
+ok   放下：两台都有这道墙，少一道 
+ok   碰到别的墙：放不下去，有讲为什么 
+ok   ✕ 不放：回到走路 
+ok   只剩我挡得住：有写 
+ok   别人看到他的任务 
+ok   踩到皇冠就赢 
+ok   结果有写谁没有挡 
+ok   四颗棋 375×667：没有挡到棋盘 {"cell":31,"top":false,"tip":false,"btn":false,"in":true,"over":false}
+ok   320×568：放得下 {"cell":26,"top":false,"tip":false,"btn":false,"in":true,"over":false}
+FAIL 667×375：放得下 {"cell":26,"top":true,"tip":true,"btn":true,"in":true,"over":false}
+FAIL 844×390：放得下 {"cell":29,"top":true,"tip":true,"btn":true,"in":true,"over":false}
+ok   390×844：放得下 {"cell":32,"top":false,"tip":false,"btn":false,"in":true,"over":false}
+ok   没有东西在动：一秒最多画 18 次 15.5
+ok   回大厅：收干净 
+ok   没有错误 []
+FAIL 2
