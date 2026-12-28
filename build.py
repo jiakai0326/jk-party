@@ -27,6 +27,7 @@ extra+='\n'+open('src/data.js',encoding='utf8').read()  # 📈 大家的数据�
 extra+='\n'+open('src/adminpage.js',encoding='utf8').read()  # ✅ 超级管理：打勾和打分
 extra+='\n'+open('src/hud.js',encoding='utf8').read()  # 🏆 结算画面的领奖台
 extra+='\n'+open('src/news.js',encoding='utf8').read()  # 🆕 更新了什么 + 有新版的提示
+extra+='\n'+open('src/fb.js',encoding='utf8').read(); css+=open('src/fb.css',encoding='utf8').read()  # 🐑 写 feedback：怪怪的要先「阳」
 extra+='\n'+open('src/online.js',encoding='utf8').read()  # 🟢 谁在线
 extra+='\n'+open('src/auth.js',encoding='utf8').read()  # 👤 登入
 css+=open('src/news.css',encoding='utf8').read()

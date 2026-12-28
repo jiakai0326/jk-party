@@ -855,10 +855,11 @@
     async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
     setGameState(k) { return aeCycle(k); }, // 普通 → ⭐ 精选 → 🙈 收起 → 普通（存法在 adminedit.js，顺序和大卡不会被盖掉）
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
-    async feedback() {
-      const g = S && GAMES[S.game], msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`) || '').trim(); if (!msg) return;
+    async feedback(was = '') {
+      const g = S && GAMES[S.game]; let msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`, was) || '').trim(); if (!msg) return;
+      let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(msg); if (!r) return; yang = true; msg = '【阳过】' + msg; } // 🐑 fb.js
       const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
-      if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
+      if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast(yang ? '收到了，你阳过的哦 🐑' : '收到了，谢谢 🙏');
     },
     async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
