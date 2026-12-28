@@ -1,0 +1,10 @@
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-nav=me]')
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at Object.click (/home/runner/work/jk-party/jk-party/test/lib.js:20:268)
+    at async /home/runner/work/jk-party/jk-party/test/t_yang_ui.js:6:3 {
+  log: [ "  - waiting for locator('[data-nav=me]')" ],
+  name: 'TimeoutError'
+}

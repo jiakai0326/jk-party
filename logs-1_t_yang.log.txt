@@ -1,0 +1,6 @@
+ok    套话的全部认得 []
+ok    正常的 feedback 一个都不拦 []
+ok    阳、羊、yang、我阳 都算 
+ok    别的不算 
+ok    很长的字也很快 1 ms
+ALL OK
