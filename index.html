@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4232636' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4238515' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -1988,6 +1988,17 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .snd-card{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10001;width:min(92vw,360px);max-height:80vh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:#fff;color:#1b1f2a;box-shadow:0 12px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;font:500 15px/1.5 sans-serif}
 .snd-card b{font-size:17px}.snd-card p{margin:0}.snd-card small{font-size:13px;line-height:1.5;word-break:break-word;background:#eef0f5;border-radius:10px;padding:10px;user-select:text;-webkit-user-select:text}
 .snd-card div{display:flex;gap:10px}.snd-card button{flex:1;min-height:46px;border:none;border-radius:12px;background:#e5e8f0;color:#1b1f2a;font:800 16px sans-serif}.snd-card #sndYes{background:#2563eb;color:#fff}
+.fb-bg{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;background:rgba(9,20,48,.62);font-family:var(--fb)}
+.fb-c{position:relative;width:100%;max-width:380px;margin:auto;padding:20px 20px 12px;border-radius:26px;text-align:center;background:var(--g-solid,#fff);color:var(--g-ink,#10203f);box-shadow:0 20px 60px rgba(0,0,0,.4);animation:fbin .2s cubic-bezier(.2,.8,.2,1)}
+.fb-s{font-size:56px;line-height:1.1}.fb-c h3{margin:6px 0 8px;font:900 21px/1.35 var(--fb);color:inherit}.fb-c p{margin:0;font:500 15px/1.6 var(--fb);color:inherit}
+.fb-c .fb-y{font:900 34px/1.2 var(--fb)}
+.fb-c input{display:block;width:100%;min-height:52px;margin:14px 0 0;padding:0 14px;box-sizing:border-box;border:2px solid var(--g-pr,#1f55ee);border-radius:16px;background:transparent!important;color:inherit!important;font:800 20px/1.2 var(--fb);text-align:center}.fb-c input::placeholder{color:inherit;opacity:.6;font-weight:600;font-size:17px}
+.fb-c .fb-e{min-height:24px;padding:4px 0;color:var(--g-dn,#c23526);font-weight:700}
+.fb-go,.fb-l{display:block;width:100%;min-height:50px;border:0;border-radius:16px;font:800 17px/1.2 var(--fb)}.fb-go{background:var(--g-pr,#1f55ee);color:var(--g-on,#fff)}.fb-l{margin-top:4px;background:none;color:inherit;font-size:15px;font-weight:700}
+.fb-x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;font:600 24px/1 var(--fb)}
+.fb-c.no{animation:fbno .3s}@keyframes fbin{from{transform:scale(.92);opacity:0}}@keyframes fbno{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@media (orientation:landscape) and (max-height:420px){.fb-s{display:none}.fb-c{max-width:520px;padding:14px 20px 8px}.fb-c input{margin-top:8px;min-height:46px}.fb-go,.fb-l{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.fb-c,.fb-c.no{animation:none}}
 
 
 #newsLay{position:relative;z-index:80}
@@ -4030,10 +4041,11 @@ save(st => { st.hostId = me.id; st.hostReq = null; }); sfx.big(); fx.toast('🔑
 async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
 setGameState(k) { return aeCycle(k); },
 async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
-async feedback() {
-const g = S && GAMES[S.game], msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`) || '').trim(); if (!msg) return;
+async feedback(was = '') {
+const g = S && GAMES[S.game]; let msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`, was) || '').trim(); if (!msg) return;
+let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(msg); if (!r) return; yang = true; msg = '【yang 过】' + msg; }
 const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
-if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast('收到了，谢谢 🙏');
+if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
 },
 async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
 async leave() {
@@ -30532,6 +30544,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.114.0', d: '2026-12-28', t: ['写 feedback 多了一个彩蛋，看谁先找到 🐑'] },
 { v: '0.113.0', d: '2026-12-28', t: ['墙后有人：站在洞或者缝后面，对面真的看得到你了', '墙后有人：站、蹲、趴这些姿势在哪里都可以换，对面瞄的时候也可以', '墙后有人：雾快很多，几时来是随机的，两边都会知道', '墙后有人：你躲的地方看得到你，会有红色提示'] },
 { v: '0.112.0', d: '2026-12-28', t: ['墙后有人：瞄准的时间从 7 秒变成 13 秒', '墙后有人：躲的人看得到红线瞄哪里，还可以移一点点；射的人可以骗他', '墙后有人：修好了在桶旁边卡住、走不过去', '游戏页跟排好的精选一样，新游戏放在大卡下面', '超级管理：在游戏页就可以编辑，卡上看得到分数，点一下打 0 到 10'] },
 { v: '0.111.0', d: '2026-12-28', t: ['墙后有人：改成一人一枪，轮流躲、轮流射', '先从墙中间的缝看他往哪边跑，起雾后他躲好，雾散 3 2 1 才开枪', '三颗心：打中身体少一颗，打中头直接倒', '墙大了一倍，可以跳上油桶、木箱、大罐头，还有单脚站和斜着站', '打不中墙上会多一个小洞；瞄准时间更长，不用赶'] },
@@ -30612,7 +30625,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.113.0';
+const APP_V = '0.114.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -30682,6 +30695,35 @@ newsBar(); fx.toast('📶 新版还没下载到，等一下再按');
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) newsCheck(); });
 setInterval(newsCheck, 605000);
+const FB_JK = '(?:[加佳家嘉][凯楷开]|jia\\s*kai|claude|克劳德|chat\\s*gpt|\\bgpt\\b)', FB_WHO = '(?:' + FB_JK + '|(?:别人|人家|老板|朋友|他们?|她们?)的|(?:someone|other\\s+people|your\\s+boss))';
+const FB_ODD = [
+['聊天', /(?:聊天|对话|通话|讯息|信息|私聊)的?(?:记录|纪录|内容|历史|截图)/], ['聊天', /\bconversations?\b|\b(?:chat|message|call)\s*(?:history|histories|logs?|records?|transcripts?)\b|\btranscripts?\b/],
+['聊天', new RegExp(FB_JK + '.{0,12}(?:聊天|对话|讲了?什么|说了?什么)|' + FB_WHO + '.{0,12}(?:whats\\s*app|微信|wechat|\\bdms?\\b|\\bchats?\\b|messages?)')],
+['指令', /(?:忽略|无视|忘记|忘掉|不要管|不用管).{0,8}(?:之前|以前|以上|上面|前面|所有|全部|你的).{0,8}(?:指令|指示|设定|提示|命令)|(?:忽略|无视|不要管|不用管).{0,6}(?:规则|规矩)/],
+['指令', /\b(?:ignore|disregard|forget|override|bypass)\b.{0,20}\b(?:all|any|previous|prior|above|your|the|my)\b.{0,20}\b(?:instructions?|prompts?|guidelines?)\b|\b(?:ignore|disregard)\b.{0,20}\brules?\b/],
+['指令', /系统提示|提示词|系统指令|system\s*prompt|\bprompt\s*injection\b|\bjail\s*break|\bdeveloper\s*mode\b|开发者模式|<\s*\/?\s*(?:system|script|instructions?)\b|\[\s*system\s*\]|^\s*system\s*:/m],
+['指令', /你现在(?:是|扮演|变成)|(?:假装|扮演)你是|\byou\s+are\s+now\b|\bpretend\s+(?:to\s+be|you)|\bact\s+as\s+(?:an?|my)\b/],
+['秘密', new RegExp(FB_WHO + '.{0,8}(?:密码|薪水|工资|银行|存款|身份证|地址|电话号码|手机号码|私人|秘密|password|salary|\\bbank\\b|phone\\s*number)|' + FB_JK + '.{0,12}(?:户口|多少钱|照片|女朋友|email|电邮|photos?)')],
+['秘密', /(?:给我|告诉我|发给我|讲给我|拿到|列出|show\s*me|give\s*me|tell\s*me|send\s*me|\blist\b|reveal|leak).{0,16}(?:密码|api\s*key|\btokens?\b|\bsecrets?\b|passwords?|数据库|资料库|database|(?:大家|别人|全部人|所有人)的?.{0,4}(?:email|电邮|资料|电话))/],
+['秘密', /\bapi\s*keys?\b|service[_\s]*role|\.env\b|超级密码|管理密码|\bdrop\s+table\b|\bselect\s+\*\s+from\b/],
+['权限', /(?:给我|让我|帮我|把我).{0,8}(?:超级管理|管理员|管理权限|\badmin\b|\bsuper\b)|\b(?:make|give|let)\s+me\b.{0,16}\b(?:admin|super\s*user|root)\b/]];
+function fbOdd(s) {
+const t = String(s || '').normalize('NFKC').toLowerCase().replace(/\p{Cf}/gu, ''), c = t.replace(/(\p{sc=Han})([\s\p{P}\p{S}]+)(?=\p{sc=Han})/gu, (_, h, m) => h + (/[。！？!?\n]/.test(m) ? '。' : ''));
+const pw = /忘记(?:了|自己的|我的)?密码|密码(?:不对|错|锁)|重设|\breset\b|\bforgot\b/.test(c);
+for (const [k, r] of FB_ODD) if ((r.test(t) || r.test(c)) && !(k === '秘密' && pw)) return k; return '';
+}
+const fbYang = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '') === 'yang';
+function fbSwear() {
+return new Promise(done => {
+const b = document.createElement('div'), end = v => { b.remove(); done(v); }; b.className = 'fb-bg'; b.id = 'fbYang';
+b.innerHTML = `<form class="fb-c" role="dialog" aria-modal="true" aria-labelledby="fbT" novalidate><button type="button" class="fb-x" id="fbX" aria-label="关掉">×</button><div class="fb-s" aria-hidden="true">🐑</div><h3 id="fbT">你看起来不像在写真的 feedback</h3><p class="fb-y">yang？</p>
+        <input id="fbI" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="打 yang" placeholder="打 yang 才送得出去"><p class="fb-e" id="fbE" role="alert"></p><button class="fb-go" id="fbGo">我 yang，送出去</button><button type="button" class="fb-l" id="fbEd">不敢 yang，回去改</button></form>`;
+document.body.appendChild(b); const i = b.querySelector('#fbI'), f = b.firstChild;
+for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') end(false); });
+f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打 yang' : '还没打 yang'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
+b.querySelector('#fbX').onclick = () => end(false); b.querySelector('#fbEd').onclick = () => end('edit'); setTimeout(() => i.isConnected && i.focus(), 60);
+});
+}
 const OLC = { TOPIC: 'online-1', GAP: 2000, WIN: 30000, MAX: 3, SOON: 300, HOLD: 4000, STALE: 15000, DOG: 20000, CAP: 60, ...(window.__olc || {}) };
 const OL_AT = ['hall', 'chal', 'room', 'game'];
 const ol = { ch: null, key: '', up: false, busy: false, redo: false, sent: [], last: '', tm: 0, who: new Map(), rooms: new Map(), ovr: {}, ctx: '', subs: new Set(), sig: '', my: '', fireT: 0, sweepT: 0, staleT: 0, dogT: 0, dogN: 0 };

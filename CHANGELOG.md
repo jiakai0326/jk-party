@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.114.0 — 2026-12-28 14:19
+- 写 feedback 的彩蛋：怪怪的内容要先打 yang 才送得出去
+- Previous README: `docs/archive/README_2026-12-28_1419.md`
+
 ## v0.113.0 — 2026-12-28 12:36
 - 墙后有人：洞后面看得到人、姿势哪里都能换、雾更快而且随机
 - Previous README: `docs/archive/README_2026-12-28_1236.md`
