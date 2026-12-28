@@ -1,0 +1,6 @@
+FAIL page.evaluate: TypeError: R.properties.has is not a function
+    at eval (eval at evaluate (:377:30), <anonymous>:2:485)
+    at async <anonymous>:388:23
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_dbgtex.js:3:164)
+    at /home/runner/work/jk-party/jk-party/test/t_dbgtex.js:8:21
