@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.115.0 — 2026-12-28 18:20
+- 新游戏 抢皇冠：走一步或放一道墙，先踩到中间的皇冠赢
+- Previous README: `docs/archive/README_2026-12-28_1820.md`
+
 ## v0.114.0 — 2026-12-28 14:19
 - 写 feedback 的彩蛋：怪怪的内容要先打 yang 才送得出去
 - Previous README: `docs/archive/README_2026-12-28_1419.md`
