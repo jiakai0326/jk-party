@@ -1,0 +1,8 @@
+ok   mix klcc 平常 {"t0":21,"t1":5,"L":[]}
+ok   house house 平常 {"t0":27,"t1":10,"L":[]}
+ok   market market 平常 {"t0":26,"t1":5,"L":[]}
+ok   klcc klcc 平常 {"t0":21,"t1":5,"L":[]}
+ok   mix market 做到一半 {"t0":26,"t1":5,"L":[]}
+ok   house house 做到一半 {"t0":30,"t1":11,"L":[]}
+ok   market market 做到一半 {"t0":24,"t1":5,"L":[]}
+ok   klcc klcc 做到一半 {"t0":25,"t1":5,"L":[]}
