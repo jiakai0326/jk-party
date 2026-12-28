@@ -158,7 +158,7 @@
   function aeAct() { // 下面那条：没选 = 怎么用；点了一个游戏 = 它可以做什么
     const k = ui.aeK && aeHas(ui.aeK) && !asCur(ui.aeK).h ? ui.aeK : null;
     const dn = '<button class="btn gold aedone2" id="aeDone2">完成</button>'; // 横屏：上面那条会滑走，完成放在下面
-    if (!k) return `<div class="startbar sb2 aeact"><p>按住拖 = 换位置　✕ = 移除　☆ = 放进精选<br>点一下游戏 = 打 0 到 10 分，或者设成最上面的大卡 👑</p>${dn}</div>`;
+    if (!k) return `<div class="startbar sb2 aeact"><p>按住拖 = 换位置　✕ = 移除　☆ = 放进精选<br>点一下游戏 = 打 0 到 10 分，或设成大卡 👑</p>${dn}</div>`;
     const g = GAMES[k], hero = !!HERO[k], ft = aeFS.has(k), sc = asCur(k).s;
     return `<div class="startbar sb2 aeact" style="--gc:${g.color}"><div class="aeh"><span class="ti">${g.icon}</span><b>${g.name}</b><button class="ib" id="aeSelX" aria-label="不选了">×</button></div><div class="aesr" role="group" aria-label="打分">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-aen="${n}" class="${sc === n ? 'on' : n ? '' : 'z'}">${n}</button>`).join('')}<button data-aen="" class="no">不打</button></div>${asBad[k] ? '<p class="aebd">这个分数没有存到，检查网络，再按一次</p>' : ''}<div class="aebs"><button data-aeh="${k}">${hero ? '👑 不当大卡' : '👑 当大卡'}</button>${hero ? '' : `<button data-aes="${k}">${ft ? '⭐ 拿出精选' : '☆ 放进精选'}</button>`}<button class="danger" data-aex="${k}">✕ 移除</button></div>${dn}</div>`;
   }
@@ -306,6 +306,6 @@
 .startbar.aeact .aebs .danger{color:#ff9a8f}
 @media (orientation:landscape) and (max-height:500px){.startbar.sb2.aeact{flex-direction:row;justify-content:center;padding-top:18px}.startbar.aeact .aeh{width:auto;flex:1 1 0}.startbar.aeact .aebs{width:auto;flex:2 1 0}.lobby.aeon{padding-bottom:90px}
 .lobby.aeon .gbar{position:static}.startbar.aeact .aedone2{display:block;padding:11px 22px;min-width:0;font:800 15px var(--fd);letter-spacing:.06em}}
-@media (orientation:landscape) and (max-height:500px){.aesr{grid-template-columns:repeat(12,1fr);max-width:none;flex:3 1 0;gap:4px}.startbar.aeact .aesr button{min-height:42px;font-size:16px}.startbar.aeact .aesr .no{font-size:12px}.startbar.sb2.aeact{flex-wrap:wrap}}
+@media (orientation:landscape) and (max-height:500px){.startbar.aeact .aesr{grid-template-columns:repeat(12,1fr);max-width:none;flex:1 0 100%;order:5;gap:6px}.startbar.aeact .aesr button{min-height:42px;font-size:17px}.startbar.aeact .aebd{order:6}.startbar.aeact .aesr .no{font-size:12px}.startbar.sb2.aeact{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.lobby.aeon .gt{animation:none}}
 `; document.head.appendChild(st); }

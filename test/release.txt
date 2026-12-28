@@ -40,6 +40,7 @@ t_open:cut 30
 t_open:off 15
 t_admin 60
 t_games 60
+t_adminedit 100
 t_hook_ko:789 59
 t_hook_rate:page 52
 t_reg 50
