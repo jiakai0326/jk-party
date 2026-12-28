@@ -38,7 +38,7 @@ const people = n => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: NM
   // 放着不动：10 秒画几次
   await sleep(500); const a = await h.ev(() => window.__party.x('shPaints')); await sleep(10000); const b = (await h.ev(() => window.__party.x('shPaints'))) - a; say('idle hall: at most 4 small draws a second', b <= 40, b + ' draws in 10 s');
   await h.click('[data-nav=games]', 600); const g0 = await h.ev(() => window.__party.x('shPaints')); await sleep(5000); say('games page: no drawing', (await h.ev(() => window.__party.x('shPaints'))) === g0);
-  say('大家爱玩: his favourites first', (await h.ev(() => [...document.querySelectorAll('#shGrid [data-shg]')].slice(0, 6).map(e => e.dataset.shg).join())) === 'hook,kart,hide,street,snipe,pool8');
+  say('精选: the same games and the same order as in the room', await h.ev(() => { const a = [...document.querySelectorAll('#shGrid [data-shg]')].map(e => e.dataset.shg); return a.length > 10 && a.join() === window.__party.x('featList')().join(); }));
   await h.click('[data-nav=hall]', 400); say('hall scrolls until the last box is clear of the nav', await h.ev(() => { window.scrollTo(0, 1e6); const b = [...document.querySelectorAll('.sh-body > *')].pop().getBoundingClientRect(), n = document.querySelector('.gl-nav .add i').getBoundingClientRect(); return b.bottom <= n.top; })); await sleep(300); await shot('hall_bottom'); await h.click('[data-nav=games]', 300);
   // 游戏：分类、搜索、说明
   await h.click('#shTabs [data-shc="合作"]', 300); say('category', (await h.ev(() => document.querySelectorAll('#shGrid .sh-gc').length)) > 5); await h.click('#shFindB', 200); await p.fill('#shFind', '勾勾乐'); await sleep(350); say('search', (await h.ev(() => document.querySelector('#shGrid [data-shg]').dataset.shg)) === 'hook');

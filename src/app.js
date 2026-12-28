@@ -9218,10 +9218,12 @@
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
   // 默认的精选（超级管理可以改）
+  const gmNew = k => !!(GAMES[k] && GAMES[k].born && Date.now() - Date.parse(GAMES[k].born) < 14 * 864e5); // 新游戏：写 born: '2026-12-28'（上线那天），两个星期里有「新」，还没排过位置的会在最上面
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest || OFF ? '全部' : '⭐ 精选'); // 离线：游戏不多，直接看全部 // 自动测试的时候直接看全部
   const HERO = { escape: '旗舰 · 烧脑合作' }; // 大厅里占一整行的大卡（排在精选最前面）
   const featList = raw => { if (admin.order) return aeFeat(raw); const base = (admin.feat || FEAT_DEFAULT).filter(k => !HERO[k]), nw = Object.keys(GAMES).filter(k => GAMES[k].fresh === 3 && !base.includes(k) && !HERO[k]); return [...Object.keys(HERO), ...base.slice(0, 1), ...nw, ...base.slice(1)].filter(k => GAMES[k] && (raw || !admin.hidden.includes(k))); }; // 这一版新加的游戏先放在精选前面
+  if (!OFF && !S) { const r = store.get('pg.aeCfg', null); if (Array.isArray(r) && !admin.order) try { aeCfgIn(r); } catch (e) { console.warn('aeCfg', e); } } // 一打开就用上次的排版，网络回来再换新的（不会先看到默认的顺序再跳）。要放在 HERO 后面
   const TAG_MORE = { 对战: 'hao pong cam shoot snake brawl hook street bball sumo tetris slope swing flap tug kill gomoku c4 rps slap big2', 小游戏: 'hoop dunk mini mole flap slope tetris rps numbomb memory slap', 博弈: 'liar ndg banluck hoo numbomb kill wolf avalon' };
   const gtags = k => [...GAMES[k].tags, ...Object.keys(TAG_MORE).filter(t => TAG_MORE[t].split(' ').includes(k))];
   const gameShown = (k, cat, V) => (cat === '全部' ? true : cat === '⭐ 精选' ? false : cat === '🕘 最近' ? (V.recent || []).includes(k) : gtags(k).includes(cat));

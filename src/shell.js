@@ -60,9 +60,9 @@
   const shLet = n => `<span class="sh-av let">${esc([...String(n || '友')][0] || '友')}</span>`;
   const shPpl = g => (g.min === g.max ? `${g.min} 人` : `${g.min}–${g.max} 人`);
   const shCov = (k, big) => { const g = GAMES[k], c = shCovr(), u = c && c.url ? shGet(() => c.url(k), '') : ''; return `<span class="sh-cov${big ? ' big' : ''}" style="--gc:${g ? g.color : 'var(--g-pr)'}"><i>${g ? g.icon : '🏠'}</i>${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`; };
-  const SH_TOP = ['hook', 'kart', 'hide', 'street', 'snipe', 'pool8'], shFeat = () => [...new Set([...SH_TOP, ...featList()])]; // 大家爱玩：Jia Kai 最爱的固定在最前面，后面才是精选名单
-  const shKeys = () => { const f = shFeat(), at = k => { const i = f.indexOf(k); return i < 0 ? 999 : i; }; return Object.keys(GAMES).filter(k => !admin.hidden.includes(k) && (!OFF || offOK(k))).sort((a, b) => at(a) - at(b)); };
-  const shCard = (k, w) => { const g = GAMES[k]; return `<button class="sh-gc${w ? ' w' : ''}" data-shg="${k}">${shCov(k, w)}<span class="tx"><b>${g.name}</b><small>${shPpl(g)}</small></span></button>`; };
+  const shFeat = () => featList(); // 精选：跟房间里「换游戏」同一份、同一个顺序（Jia Kai 在编辑里排的），最上面是大卡
+  const shKeys = () => { const f = shFeat(), at = k => { const i = f.indexOf(k); return i < 0 ? 999 : i; }; return aeSort(Object.keys(GAMES).filter(k => !(aeOn() ? asCur(k).h : admin.hidden.includes(k)) && (!OFF || offOK(k))).sort((a, b) => at(a) - at(b))); };
+  const shCard = (k, w, e) => { const g = GAMES[k]; return `<button class="sh-gc${w ? ' w wide' : ''}" data-shg="${k}"${e ? ` data-game="${k}"` : ''}>${shCov(k, w)}${gmNew(k) ? '<u class="dp-tag nw">新</u>' : ''}${e ? aeBadge(k) : ''}<span class="tx"><b>${g.name}</b><small>${shPpl(g)}</small></span></button>`; };
   const shH = (t, r = '') => `<div class="gl-h2"><span>${t}</span>${r}</div>`;
   function shSheet(html, cls = '') { ov.innerHTML = `<div class="sh-bg"><div class="sh-sheet ${cls}" role="dialog" aria-modal="true"><button class="sh-x" data-x aria-label="关掉">×</button>${html}</div></div>`; ov.firstChild.onclick = e => { if (e.target === ov.firstChild || e.target.closest('[data-x]')) shShut(); }; }
   const shShut = () => { ov.innerHTML = ''; };
@@ -158,16 +158,15 @@
   async function shLinkWho(room) { if (!sb || OFF) return; try { const { data } = await sb.from('ndg_rooms').select('state').eq('code', room).maybeSingle(), e = $('#invWho'), s = data && data.state; if (!e || !s || !s.players) return; const h = s.players.find(p => p.id === s.hostId), n = s.players.filter(p => !p.bot).length, g = GAMES[s.game]; e.textContent = `${h && h.id !== me.id ? h.name + ' 开的，' : ''}${n} 个人${g ? '，' + (s.phase === 'play' ? '在玩' : '选了') + g.name : ''}`; } catch {} }
 
   // ── 游戏 ──
-  const SH_CATS = ['大家爱玩', '对战', '合作', '动作', '派对', '猜词', '牌局', '心机', '小游戏', '全部'];
+  const SH_CATS = ['精选', '对战', '合作', '动作', '派对', '猜词', '牌局', '心机', '小游戏', '全部'];
   function shGrid() {
     const all = shKeys(), q = shQ.trim().toLowerCase(), cat = shCat || SH_CATS[0];
     if (q) { const num = /^\d+$/.test(q) ? +q : null, L = all.filter(k => { const g = GAMES[k]; return num != null ? num >= g.min && num <= g.max : q.split(/\s+/).every(w => (g.name + ' ' + g.sub + ' ' + g.how + ' ' + gtags(k).join(' ') + ' ' + k).toLowerCase().includes(w)); }); return L.length ? `<div class="sh-gg">${L.map(k => shCard(k)).join('')}</div>` : '<p class="gl sh-none">找不到，换个字试试</p>'; }
-    if (cat !== SH_CATS[0]) { const L = cat === '全部' ? all : all.filter(k => gtags(k).includes(cat)); return L.length ? `<div class="sh-gg">${L.map((k, i) => shCard(k, !i && L.length > 2 && cat !== '全部')).join('')}</div>` : '<p class="gl sh-none">这里还没有游戏</p>'; }
-    const f = shFeat().filter(k => all.includes(k)), top = (f.length ? f : all).slice(0, 11), nw = all.filter(k => GAMES[k].fresh === 3 && !top.includes(k)).slice(0, 4);
-    return `<div class="sh-gg">${top.map((k, i) => shCard(k, !i)).join('')}</div>${nw.length ? shH('新的') + `<div class="sh-gg">${nw.map(k => shCard(k)).join('')}</div>` : ''}<button class="gl-btn soft sh-wide" data-shc="全部">看全部 ${all.length} 个游戏</button>`;
+    const f = shFeat(), L = cat === '全部' ? all : cat === SH_CATS[0] ? all.filter(k => f.includes(k)) : all.filter(k => gtags(k).includes(cat)); // 顺序跟房间里一样：大卡、还没排过的新游戏、然后照排好的
+    return aeTop() + (L.length ? `<div class="sh-gg" id="allTiles">${L.map(k => shCard(k, !!HERO[k], 1)).join('')}</div>` : '<p class="gl sh-none">这里还没有游戏</p>') + (cat === SH_CATS[0] && !aeOn() ? `<button class="gl-btn soft sh-wide" data-shc="全部">看全部 ${all.length} 个游戏</button>` : '') + aeTray() + (aeOn() ? aeAct() : '');
   }
   const shChips = () => SH_CATS.map(c => `<button data-shc="${c}" class="${(shCat || SH_CATS[0]) === c && !shQ ? 'on' : ''}">${c}</button>`).join('');
-  const shGames = () => `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">游戏</h1><button class="sh-ci" id="shFindB" aria-label="找游戏">${shSvg('find')}</button></header>${shErrH()}<input id="shFind" class="sh-in" type="search" placeholder="找游戏：名字、玩法、几个人" autocomplete="off" value="${esc(shQ)}" ${shFind || shQ ? '' : 'hidden'}><div class="sh-tabs" id="shTabs">${shChips()}</div><div id="shGrid">${shGrid()}</div></div>`;
+  const shGames = () => `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">游戏</h1><span class="sh-pb"><span id="shAe"></span><button class="sh-ci" id="shFindB" aria-label="找游戏">${shSvg('find')}</button></span></header>${shErrH()}<input id="shFind" class="sh-in" type="search" placeholder="找游戏：名字、玩法、几个人" autocomplete="off" value="${esc(shQ)}" ${shFind || shQ ? '' : 'hidden'}><div class="sh-tabs" id="shTabs">${shChips()}</div><div id="shGrid">${shGrid()}</div></div>`;
   function shGame(k) { // 一个游戏：说明 + 开房间玩 / 离线玩
     const g = GAMES[k]; if (!g) return;
     shSheet(`${shCov(k, 1)}<div class="sh-gd"><h3>${g.name}</h3><p class="gl-mu">${g.sub}</p><div class="sh-tg"><span>${shPpl(g)}</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}</div><div class="gs-how">${howHTML(g.how)}</div></div><div class="sh-ft"><button class="gl-btn" id="gdGo">${OFF ? '开始玩' : '开房间玩'}</button>${!OFF && offOK(k) ? '<button class="gl-btn soft" id="gdOff">离线跟电脑玩</button>' : ''}</div>`, 'gd');
@@ -211,7 +210,7 @@
   function shGo(t) { shErr = ''; shT = t; shellDraw(); window.scrollTo(0, 0); }
   function shellDraw() {
     const room = OFF ? '' : (new URLSearchParams(location.search).get('room') || '').toUpperCase(), nav = (k, t) => `<button data-nav="${k}" class="${shT === k ? 'on' : ''}" ${shT === k ? 'aria-current="page"' : ''}>${shSvg(k)}<span>${t}</span></button>`;
-    shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
+    if (ui.ae && (shT !== 'games' || room)) ui.ae = false; shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
     app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', CH_ON.sport ? '运动' : '挑战')}${nav('me', '我')}</nav>`}</div>`;
     shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell(); // olSync：online.js「回到首页」，会清掉上次讲的
   }
@@ -225,7 +224,8 @@
   const shPick = () => { sfx.tap(); chxPick({ cur: chxVar(me.ch, me.cv), cw: me.cv, alive: () => shAlive(), ok: (k, v) => { me.ch = k; me.cv = v; store.set('pg.ch', k); store.set('pg.cv', v); shLn(); const c = $('#chBig canvas'); if (c) shFig('me', c, chxVar(k, v), 1); shGet(() => olSync(1)); AUTH.face(); } }); };
   function shBindRooms() { $$('[data-room]').forEach(b => (b.onclick = () => { sfx.tap(); shNeed(() => joinRoom(b.dataset.room)); })); const h = $('#hall'); if (h) h.onclick = () => { sfx.unlock(); shNeed(() => joinRoom(HALL)); }; const a = $('#shAllR'); if (a) a.onclick = () => { shMore = !shMore; $('#shRooms').innerHTML = shRoomsH(shRooms(shPeople())); shBindRooms(); }; }
   function shBindGames(box) { box.querySelectorAll('[data-shg]').forEach(b => (b.onclick = () => { sfx.tap(); shGame(b.dataset.shg); })); box.querySelectorAll('[data-shc]').forEach(b => (b.onclick = () => { sfx.tap(); shCat = b.dataset.shc; shQ = ''; const f = $('#shFind'); if (f) f.value = ''; shPaintGames(); if (!b.closest('#shTabs')) window.scrollTo(0, 0); })); }
-  function shPaintGames() { const t = $('#shTabs'), g = $('#shGrid'); if (!t || !g) return; const x = t.scrollLeft; t.innerHTML = shChips(); t.scrollLeft = x; const o = t.querySelector('.on'); if (o) { const l = o.offsetLeft - 16; if (l < t.scrollLeft || l + o.offsetWidth > t.scrollLeft + t.clientWidth - 30) t.scrollLeft = l - 30; } g.innerHTML = shGrid(); shBindGames(t); shBindGames(g); }
+  function shPaintGames() { const t = $('#shTabs'), g = $('#shGrid'); if (!t || !g) return; const x = t.scrollLeft; t.innerHTML = shChips(); t.scrollLeft = x; const o = t.querySelector('.on'); if (o) { const l = o.offsetLeft - 16; if (l < t.scrollLeft || l + o.offsetWidth > t.scrollLeft + t.clientWidth - 30) t.scrollLeft = l - 30; } g.innerHTML = shGrid(); shBindGames(t); shBindGames(g); shAeUp(); }
+  function shAeUp() { const e = $('#shAe'); if (!e) return; e.innerHTML = aeCan() && !aeOn() ? '<button class="sh-ed" id="aeEdit">编辑</button>' : ''; const i = $('#shFind'); if (i && aeOn()) { i.value = ''; i.hidden = true; } aeBind(); } // 超级管理才有「编辑」
   function shBind(room) {
     const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = e => { sfx.unlock(); fn(e); }; }, last = store.get('pg.lastRoom', null);
     $$('[data-nav]').forEach(b => (b.onclick = () => { sfx.tap(); shGo(b.dataset.nav); })); $$('[data-go]').forEach(b => (b.onclick = () => { sfx.tap(); shGo(b.dataset.go); })); $$('[data-inv]').forEach(b => (b.onclick = () => { sfx.tap(); shInvite(); }));
@@ -236,7 +236,7 @@
     on('resume', () => shNeed(() => joinRoom(last)));
     if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); dpHall(); }
     if (room) shLinkWho(room);
-    if (shT === 'games' || shT === 'new') shBindGames(app);
+    if (shT === 'games' || shT === 'new') shBindGames(app); if (shT === 'games') shAeUp();
     on('shFindB', () => { const f = $('#shFind'); shFind = f.hidden; f.hidden = !shFind; if (shFind) f.focus(); else if (shQ) { shQ = f.value = ''; shPaintGames(); } }); { const f = $('#shFind'); let t = 0; if (f) f.oninput = () => { clearTimeout(t); t = setTimeout(() => { shQ = f.value; shPaintGames(); }, 120); }; }
     on('shPub', () => { store.set('pg.roomOpen', !shOpenOK()); $('#shPub').setAttribute('aria-checked', !shOpenOK()); sfx.tap(); });
     { const b = $('#chalBox'), s = $('#soonCv'); if (b) { try { shChal().mount(b); } catch (e) { console.error(e); b.innerHTML = '<p class="err">挑战载不到，等一下再试。</p>'; } } if (s) shFig('soon', s, chxVar(me.ch, me.cv), 1); }

@@ -32,10 +32,10 @@
         ok = await aeCommit(p, true);
       }
     } catch (e) { console.warn('asFlush', e); }
-    asBusy = false; let more = false;
+    asBusy = false; let more = false; const hidd = ks.some(k => 'h' in E[k]);
     for (const k of ks) { if (asEd[k] !== E[k]) { more = true; continue; } if (ok) { delete asEd[k]; delete asBad[k]; } else asBad[k] = 1; } // 存的时候又改了的：留着下一次存
     if (!more) more = Object.keys(asEd).some(k => !asBad[k]);
-    asKeep(); ks.forEach(asPaint); asHead(); if (!ok) sfx.err();
+    asKeep(); ks.forEach(k => asPaint(k)); asHead(); if (aeOn()) { if (hidd && !aeBusy()) aeDraw(); else ks.forEach(aeScored); if (!ok) fx.toast('没有存到，检查网络再试'); } if (!ok) sfx.err();
     if (more && !asT) { asT0 = Date.now(); asT = setTimeout(asFlush, 300); }
   }
   const asAgain = () => { asBad = {}; asFlush(); asAll(); };
@@ -100,7 +100,7 @@
   { // 密码对了 / 登出了：入口马上跟着变（admin.ok 在 app.js、auth.js、shell.js 几个地方改，看着它就不用每个地方加一行）
     let v = admin.ok;
     Object.defineProperty(admin, 'ok', { get: () => v, set(x) { const c = v !== x; v = x; if (c) setTimeout(() => {
-      asMe(); if (!v) { if (asPg) asShut(); return; }
+      asMe(); if (!S) aeDraw(); if (!v) { if (asPg) asShut(); return; }
       try { const o = store.get('pg.asEd', null); if (o && o.ed && Date.now() - o.at < 864e5) for (const k of Object.keys(o.ed)) { const e = o.ed[k], q = {}; if (!aeHas(k) || asEd[k] || !e) continue; if (typeof e.h === 'boolean') q.h = e.h; if ('s' in e && (e.s === null || asN(e.s) != null)) q.s = e.s; if (Object.keys(q).length) asEd[k] = q; } } catch {}
       asFlush(); // 上次没存完就关掉的：接着存
     }, 0); } });

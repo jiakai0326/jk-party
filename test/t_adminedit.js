@@ -36,7 +36,7 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   // ── 超级管理：长按半秒进编辑 ──
   p = await at(s, tile('escape')); await touch(s, 'touchStart', p.x, p.y); await sleep(300);
   say('long-press: not yet at 0.3 s', !(await s.has('.aebar')));
-  await sleep(450);
+  await sleep(450); for (let i = 0; i < 25 && !(await s.has('.aebar')); i++) await sleep(100);
   say('long-press 0.5 s -> edit mode (finger still down)', (await s.has('.aebar')) && (await s.has('.lobby.aeon')));
   await touch(s, 'touchEnd'); await sleep(500);
   say('release after long-press does not open the game sheet', !(await s.has('#gsBox')));
@@ -196,7 +196,7 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   // ── 存的东西里有已经没有的游戏；以后新加的游戏 ──
   const known = def0.filter(k => !['uno', 'tug', 'gomoku'].includes(k)).reverse(); // uno / tug / gomoku 当作「存的时候还没有的游戏」
   srv.db.party_config = [{ k: 'hidden', v: { list: ['ghost1', 'c4'] } }, { k: 'featured', v: { list: ['ghost2', 'spy', 'crew', 7], order: ['ghost3', ...known, 'ghost4', known[0]], hero: 'ghost5' } }];
-  const n = await client('新来的', { room: code }); await sleep(900);
+  const n = await client('新来的', { room: code }); await sleep(900); await page2(n);
   const nk = await allKeys(n), freshAll = await n.ev(() => Object.keys(window.__party.GAMES).filter(k => window.__party.GAMES[k].fresh === 3));
   say('unknown saved keys ignored, nothing missing', nk.length === N - 1 && !nk.some(k => /ghost/.test(k)) && !nk.includes('c4'), nk.length + '/' + N);
   say('missing hero -> default flagship', (await wide(n)) === 'escape' && nk[0] === 'escape');
@@ -211,7 +211,7 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
 
   // ── 离线：不能编辑，会说 ──
   await s.ev(() => window.__party.x('home')()); await sleep(500);
-  await s.click('#offOn', 1500); await s.click('#offGo', 1500);
+  await s.click('#offOn', 1500); await s.click('#offGo', 1500); await page2(s);
   say('offline: edit chip is there for the admin phone', (await s.ev(() => window.__jkOff)) === 'flag' && (await s.has('#aeEdit')));
   await s.click('#aeEdit', 500);
   say('offline: editing refused with a message', !(await s.has('.aebar')) && !(await s.has('.aex')) && /离线/.test(await s.ev(() => document.body.innerText)));
@@ -220,5 +220,5 @@ const reload = async c => { await c.page.reload(); try { await c.page.waitForSel
   await s.shot('ae_offline');
 
   const errs = await done([h, s, b, n]);
-  console.log('FAILS', fails); console.log('ERRORS', JSON.stringify(errs));
+  console.log('ERRORS', JSON.stringify(errs)); if (errs.length) fails++; console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

@@ -90,8 +90,8 @@ body.glass .mbar{background:var(--g-soft);border-color:var(--g-edge)}body.glass 
 .rm-pk .gt.pk{transform:scale(1.05);box-shadow:0 0 0 4px var(--g-ye),0 10px 26px var(--g-sh)}
 .rm-pk .seeall{width:100%;margin-top:16px}
 .lobby.rm-pk.aeon .gt{content-visibility:visible}.lobby.rm-pk.aeon .gt.aek{box-shadow:0 0 0 3px var(--g-hi),0 0 0 6px var(--g-ye)}
-.rm-pk .aebar .btn{min-height:44px}.rm-pk .aetray{border-color:var(--g-ln);background:var(--g-soft)}.rm-pk .aetl button{border:0;background:var(--g-soft);min-height:44px}.rm-pk .aetray .btn{color:var(--g-ink)}
-.rm-pk .startbar.sb2.aeact{background:linear-gradient(transparent,var(--bg) 24px)}.rm-pk .startbar.aeact p,.rm-pk .startbar.aeact .aebs button{background:var(--g-solid);border-color:var(--g-ln);color:var(--g-ink)}.rm-pk .startbar.aeact .aebs .danger{color:var(--g-dn)}
+.rm-pk .aebar .btn{min-height:44px}.lobby.rm-pk.aeon .gt .gt-t{padding-right:60px}.rm-pk .aetray{border-color:var(--g-ln);background:var(--g-soft)}.rm-pk .aetl button{border:0;background:var(--g-soft);min-height:44px}.rm-pk .aetray .btn{color:var(--g-ink)}
+.rm-pk .startbar.sb2.aeact{background:linear-gradient(transparent,var(--bg) 24px)}.rm-pk .startbar.aeact p,.rm-pk .startbar.aeact .aebs button{background:var(--g-solid);border-color:var(--g-ln);color:var(--g-ink)}.rm-pk .startbar.aeact .aebs .danger,.rm-pk .startbar.aeact .aesr .z,.rm-pk .startbar.aeact .aebd{color:var(--g-dn)}.rm-pk .startbar.aeact .aesr button{background:var(--g-solid);border-color:var(--g-ln);color:var(--g-ink)}.rm-pk .startbar.aeact .aesr .on{background:var(--g-pr);color:var(--g-on);border-color:transparent}.rm-pk .startbar.aeact .aeh{color:var(--g-ink)}
 
 /* 从下面滑上来的单子（共用） */
 body.glass .sheetbg{background:rgba(15,28,54,.42)}

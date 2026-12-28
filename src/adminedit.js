@@ -5,11 +5,16 @@
   //   featured 里还有 score: { 游戏: 0 到 10 } = Jia Kai 打的分（adminpage.js），写精选的时候一定要带着
   //   featured = { list: [精选，照顺序], order: [全部游戏的顺序], hero: '大卡的游戏' | '' = 不要大卡 }   ← order / hero 是这次加的，没有就是照默认
   // 以后新加的游戏不在 order 里：这一版新的（fresh 3）排最前面、自动进精选；其它排最后。order 里已经没有的游戏直接跳过。
+  // 2026-12-28：外面的「游戏」那页（shell.js）也用同一套：一样的顺序、一样可以编辑，编辑的时候每张卡看得到分数、可以直接打 0 到 10。
+  // ui.ae：1 = 在房间里编辑，2 = 在外面的游戏页编辑（换了地方就自己停）
   // 前缀：函数 / 变量 ae…，画面 .ae… / #ae…
   let aeP = null, aeNoClick = 0, aeTouchAt = 0, aeRaf = 0, aeSig = '', aeJobs = 0, aeDirty = {}, aeQ = Promise.resolve(), aeCfgSeen = 0, aeChecked = 0, aeTl = 0, aeHero0 = null, aeFS = new Set(), aeWas = 0;
   try { aeWas = store.get('pg.aeAdm', 0) ? 1 : 0; } catch {}
   const aeCan = () => !!(sb && admin.ok && !OFF); // 离线不能改（改了也存不到大家那里）
-  const aeOn = () => !!(ui.ae && aeCan() && S && S.phase !== 'play');
+  const aeAt = () => (S ? (S.phase !== 'play' ? 1 : 0) : shT === 'games' && shAlive() ? 2 : 0); // 现在的画面可不可以编辑
+  const aeOn = () => !!(ui.ae && aeCan() && ui.ae === aeAt());
+  const aeDraw = () => { if (S) render(true); else if (aeAt() === 2) shPaintGames(); };
+  const aeHid = () => Object.keys(GAMES).filter(k => asCur(k).h); // 收起来的（刚打 0 分、还没存完的也算）
   const aeBusy = () => !!(aeP && aeP.drag); // 正在拖：画面先不要重画
   const aeVib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
   const aeSigNow = () => JSON.stringify([admin.hidden, admin.feat, admin.order || null, admin.hero == null ? null : admin.hero]);
@@ -35,12 +40,12 @@
     }
     aeHeroFix(); asAll(); asHead();
     const sig = aeSigNow();
-    if (sig !== aeSig) { aeSig = sig; if (S && S.phase !== 'play') render(); } // 别人改了排版：大厅马上跟着变
+    if (sig !== aeSig) { aeSig = sig; if (S && S.phase !== 'play') render(); else if (!S) aeDraw(); } // 别人改了排版：大厅马上跟着变
   }
   // 全部游戏现在的顺序
   function aeOrder() {
     const all = Object.keys(GAMES);
-    if (admin.order) { const ks = new Set(admin.order), nw = all.filter(k => !ks.has(k)); return [...nw.filter(k => GAMES[k].fresh === 3), ...admin.order.filter(aeHas), ...nw.filter(k => GAMES[k].fresh !== 3)]; }
+    if (admin.order) { const ks = new Set(admin.order), nw = all.filter(k => !ks.has(k)); return [...nw.filter(k => GAMES[k].fresh === 3).sort((a, b) => (GAMES[b].born || '').localeCompare(GAMES[a].born || '')), ...admin.order.filter(aeHas), ...nw.filter(k => GAMES[k].fresh !== 3)]; }
     const f = featList(true); return [...f, ...all.filter(k => !f.includes(k))];
   }
   // 有存过顺序时的精选（app.js 的 featList 会转来这里）
@@ -56,7 +61,7 @@
     const pos = {}; aeOrder().forEach((k, i) => (pos[k] = i));
     return keys.sort((x, y) => (HERO[x] ? -1 : pos[x]) - (HERO[y] ? -1 : pos[y]));
   }
-  const aeDom = () => $$('#allTiles .gt').map(t => t.dataset.game);
+  const aeDom = () => $$('#allTiles [data-game]').map(t => t.dataset.game);
   function aeMerge(dom, old) { // 画面上的顺序 + 画面上没有的（收起来的…）放回原本前面那个的后面
     const out = dom.slice(), has = new Set(dom);
     old.forEach((k, i) => { if (has.has(k)) return; let j = i - 1; while (j >= 0 && !has.has(old[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(old[j]) + 1, 0, k); has.add(k); });
@@ -73,7 +78,7 @@
     if ('hidden' in p) { admin.hidden = p.hidden; aeDirty.h = aeTl = 1; }
     for (const k of ['feat', 'order', 'hero']) if (k in p) { admin[k] = p[k]; aeDirty.f = aeTl = 1; }
     if ('score' in p) { admin.score = p.score; aeDirty.f = 1; } // 分数别人看不到：不用叫房间里的人重读
-    aeHeroFix(); aeSig = aeSigNow(); if (!quiet) render(true);
+    aeHeroFix(); aeSig = aeSigNow(); if (!quiet) aeDraw();
     aeJobs++;
     return (aeQ = aeQ.then(async () => {
       const d = aeDirty; aeDirty = {}; let ok = true;
@@ -97,18 +102,18 @@
 
   function aeEnter() {
     if (OFF) { fx.toast('✈️ 离线模式不能编辑排版，上网后再改'); return false; }
-    if (!aeCan() || !S || S.phase === 'play') return false;
+    if (!aeCan() || !aeAt()) return false;
     const f = document.activeElement; if (f && f.blur && f.id === 'gSearch') f.blur();
-    ui.ae = true; ui.aeK = null; ui.q = ''; ui.gs = null; ui.admin = false; aeVib(18); sfx.tap(); render(true); return true;
+    ui.ae = aeAt(); ui.aeK = null; ui.q = ''; ui.gs = null; ui.admin = false; if (ui.ae === 2) { shQ = ''; shFind = false; } aeVib(18); sfx.tap(); aeDraw(); return true;
   }
-  function aeExit() { aeUp(true); ui.ae = false; ui.aeK = null; sfx.ok(); render(true); }
+  function aeExit() { aeUp(true); ui.ae = false; ui.aeK = null; sfx.ok(); aeDraw(); }
   function aeHide(k) {
     if (!aeHas(k) || admin.hidden.includes(k)) return;
     if (ui.aeK === k) ui.aeK = null; sfx.tap();
     aeCommit({ hidden: [...admin.hidden, k] });
     if (S && S.game === k) fx.toast('这个现在选着：换别的游戏后，大家就看不到它了');
   }
-  function aeBack(k) { sfx.ok(); aeCommit({ hidden: admin.hidden.filter(x => x !== k) }); }
+  function aeBack(k) { if (asCur(k).s === 0) { asTick(k); aeDraw(); return; } /* 0 分的放回来 = 变回没打分 */ sfx.ok(); aeCommit({ hidden: admin.hidden.filter(x => x !== k) }); }
   function aeStar(k) {
     if (!aeHas(k)) return;
     if (HERO[k]) { fx.toast('👑 大卡一定在精选里'); return; }
@@ -134,27 +139,33 @@
 
   // ── 画面 ──
   function aeChip() { return !aeOn() && (aeCan() || (OFF && aeWas)) ? '<button class="cat aecat" id="aeEdit">✏️ 编辑</button>' : ''; }
-  function aeTop() { return aeOn() ? '<div class="aebar"><span><b>✏️ 编辑排版</b><small>改了，大家的大厅都会跟着变</small></span><button class="btn gold" id="aeDone">完成</button></div>' : ''; }
+  function aeTop() { return aeOn() ? '<div class="aebar"><span><b>✏️ 编辑排版</b><small>改了，大家看到的也会跟着变</small></span><button class="btn gold" id="aeDone">完成</button></div>' : ''; }
   function aeBadge(k) {
     if (!aeOn()) return '';
-    return `<i class="aex" data-aex="${k}" aria-label="移除">✕</i>${HERO[k] ? '<i class="aes on">👑</i>' : `<i class="aes ${aeFS.has(k) ? 'on' : ''}" data-aes="${k}" aria-label="精选">${aeFS.has(k) ? '⭐' : '☆'}</i>`}`;
+    return `<i class="aex" data-aex="${k}" aria-label="移除">✕</i>${HERO[k] ? '<i class="aes on">👑</i>' : `<i class="aes ${aeFS.has(k) ? 'on' : ''}" data-aes="${k}" aria-label="精选">${aeFS.has(k) ? '⭐' : '☆'}</i>`}${aeSc(k)}`;
   }
+  const aeSc = k => { const s = asCur(k).s; return `<i class="aen ${s == null ? '' : s >= 7 ? 'hi' : 'on'} ${asBad[k] ? 'bad' : ''}">${s == null ? '打分' : s}</i>`; }; // 卡上的分数（只有编辑的时候看得到）
+  function aeScored(k) { // 打了分 / 存好了：只换那张卡和下面那条，图不会闪
+    const t = aeTile(k), n = t && t.querySelector('.aen'); if (n) n.outerHTML = aeSc(k); aeActUp();
+  }
+  function aeActUp() { const a = $('.aeact'); if (a) { a.outerHTML = aeAct(); aeActBind(); } }
+  function aeScoreTap(k, n) { asScore(k, n); if (n === 0) { ui.aeK = null; fx.toast('0 分 = 收起来了，在最下面可以放回来'); aeDraw(); } else aeScored(k); }
   function aeTray() {
     if (!aeOn()) return '';
-    const hid = admin.hidden.filter(aeHas);
+    const hid = aeHid();
     return `<div class="aetray"><div class="lbl">🗑 已移除的游戏${hid.length ? `（${hid.length} 个）` : ''}</div>${hid.length ? `<p class="hint">点一下就放回来。</p><div class="aetl">${hid.map(k => `<button data-aeback="${k}"><span>${GAMES[k].icon}</span>${GAMES[k].name}<i>＋</i></button>`).join('')}</div>` : '<p class="hint">没有。按游戏角落的 ✕，它就会收来这里，大家都看不到。</p>'}<button class="btn ghost" id="aeReset">↺ 恢复默认排版</button></div>`;
   }
   function aeAct() { // 下面那条：没选 = 怎么用；点了一个游戏 = 它可以做什么
-    const k = ui.aeK && aeHas(ui.aeK) && !admin.hidden.includes(ui.aeK) ? ui.aeK : null;
+    const k = ui.aeK && aeHas(ui.aeK) && !asCur(ui.aeK).h ? ui.aeK : null;
     const dn = '<button class="btn gold aedone2" id="aeDone2">完成</button>'; // 横屏：上面那条会滑走，完成放在下面
-    if (!k) return `<div class="startbar sb2 aeact"><p>按住拖 = 换位置　✕ = 移除　☆ = 放进精选<br>点一下游戏 = 设成最上面的大卡 👑</p>${dn}</div>`;
-    const g = GAMES[k], hero = !!HERO[k], ft = aeFS.has(k);
-    return `<div class="startbar sb2 aeact" style="--gc:${g.color}"><div class="aeh"><span class="ti">${g.icon}</span><b>${g.name}</b><button class="ib" id="aeSelX" aria-label="不选了">×</button></div><div class="aebs"><button data-aeh="${k}">${hero ? '👑 不当大卡' : '👑 当大卡'}</button>${hero ? '' : `<button data-aes="${k}">${ft ? '⭐ 拿出精选' : '☆ 放进精选'}</button>`}<button class="danger" data-aex="${k}">✕ 移除</button></div>${dn}</div>`;
+    if (!k) return `<div class="startbar sb2 aeact"><p>按住拖 = 换位置　✕ = 移除　☆ = 放进精选<br>点一下游戏 = 打 0 到 10 分，或设成大卡 👑</p>${dn}</div>`;
+    const g = GAMES[k], hero = !!HERO[k], ft = aeFS.has(k), sc = asCur(k).s;
+    return `<div class="startbar sb2 aeact" style="--gc:${g.color}"><div class="aeh"><span class="ti">${g.icon}</span><b>${g.name}</b><button class="ib" id="aeSelX" aria-label="不选了">×</button></div><div class="aesr" role="group" aria-label="打分">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-aen="${n}" class="${sc === n ? 'on' : n ? '' : 'z'}">${n}</button>`).join('')}<button data-aen="" class="no">不打</button></div>${asBad[k] ? '<p class="aebd">这个分数没有存到，检查网络，再按一次</p>' : ''}<div class="aebs"><button data-aeh="${k}">${hero ? '👑 不当大卡' : '👑 当大卡'}</button>${hero ? '' : `<button data-aes="${k}">${ft ? '⭐ 拿出精选' : '☆ 放进精选'}</button>`}<button class="danger" data-aex="${k}">✕ 移除</button></div>${dn}</div>`;
   }
   function aeAdBtn() { return aeCan() && S && S.phase !== 'play' ? '<button class="btn ghost" id="aeFromAd">✏️ 像 iPhone 那样编辑大厅排版</button>' : ''; }
 
   // ── 长按 / 拖 ──
-  const aeTile = k => $$('#allTiles .gt').find(t => t.dataset.game === k);
+  const aeTile = k => $$('#allTiles [data-game]').find(t => t.dataset.game === k);
   function aeDown(k, x, y, touch) {
     aeUp(true);
     aeP = { k, x0: x, y0: y, x, y, touch, drag: false, moved: false };
@@ -179,7 +190,7 @@
     const p = aeP; if (!p || !p.drag) return;
     const el = p.el, box = el.parentNode; if (!el.isConnected || !box) { aeUp(true); return; }
     const br = box.getBoundingClientRect(), cx = p.x - p.ox + p.w / 2, cy = p.y - p.oy + p.h / 2;
-    const tiles = $$('#allTiles .gt:not(.hide):not(.wide)');
+    const tiles = $$('#allTiles [data-game]:not(.hide):not(.wide)');
     const hit = tiles.find(t => { if (t === el) return false; const q = aeBox(t, box, br); return cx > q.l && cx < q.l + q.w && cy > q.t && cy < q.t + q.h; });
     if (hit) { // 拖到别的格子上：插进去，其它的滑过去让位
       const was = new Map(tiles.map(t => [t, aeBox(t, box, br)]));
@@ -194,7 +205,7 @@
     const p = aeP; if (!p || !p.drag) return;
     if (Date.now() - p.at > 20000) { aeUp(true); return; } // 20 秒完全没动：当作手已经放开了（放手那一下万一没收到，大厅不会一直停着不更新）
     // 上边 = 贴着顶的那条（搜索 / 分类）下面，下边 = 最下面那条上面。要往那个方向拖过才滑（拿起来的地方刚好在边上不算）
-    const gb = $('.gbar'), tp = $('.top'), bar = $('.aeact'), gr = gb && gb.getBoundingClientRect(), gs = gb && getComputedStyle(gb), t0 = tp ? Math.max(0, tp.getBoundingClientRect().bottom) : 48;
+    const gb = $('.gbar') || $('.sh .aebar'), tp = $('.top'), bar = $('.aeact'), gr = gb && gb.getBoundingClientRect(), gs = gb && getComputedStyle(gb), t0 = tp ? Math.max(0, tp.getBoundingClientRect().bottom) : 48;
     const a = gr && gs.position === 'sticky' ? Math.max(t0, Math.min(gr.bottom, (parseFloat(gs.top) || 48) + gr.height)) : t0, b = bar ? bar.getBoundingClientRect().top + 10 : innerHeight, z = Math.min(44, (b - a) * 0.2);
     let v = 0;
     if (p.y < a + z && p.y < p.gy - 8) v = -Math.min(18, 2 + (a + z - p.y) / 3); else if (p.y > b - z && p.y > p.gy + 8) v = Math.min(18, 2 + (p.y - (b - z)) / 3);
@@ -216,7 +227,7 @@
     const dom = aeDom();
     if (!cancel && el.isConnected && p.moved && dom.join() !== p.d0) { const order = aeMerge(dom, p.o0); sfx.ok(); aeCommit({ order, feat: aeList(order, new Set(featList(true))) }); return; }
     if (!cancel && !p.moved && !p.entered) ui.aeK = p.k; // 按住没拖 = 点一下
-    render(true);
+    aeDraw();
   }
   function aeTS(e) { if (e.touches.length !== 1) { aeUp(true); return; } aeTouchAt = Date.now(); if (e.target.closest('.aex,.aes')) return; const t = e.touches[0]; aeDown(e.currentTarget.dataset.game, t.clientX, t.clientY, true); aeP.tid = t.identifier; }
   function aeTM(e) { const p = aeP; if (!p || !p.touch) return; const t = [...e.touches].find(q => q.identifier === p.tid); if (t) aeMove(t.clientX, t.clientY, e); }
@@ -231,18 +242,22 @@
   function aeBind() {
     if (admin.ok && !OFF && !aeWas) { aeWas = 1; store.set('pg.aeAdm', 1); }
     if (ui.ae && !aeCan()) { ui.ae = false; ui.aeK = null; }
-    const lob = $('.lobby'), on2 = aeOn(); if (lob) lob.classList.toggle('aeon', on2);
+    const lob = $('.lobby') || $('.sh'), on2 = aeOn(); if (lob) lob.classList.toggle('aeon', on2);
     on('aeEdit', () => aeEnter()); on('aeDone', aeExit); on('aeDone2', aeExit); on('aeReset', aeReset); on('aeFromAd', () => { if (aeEnter()) { const b = $('.gbar'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); } });
     if (!(aeCan() || (OFF && aeWas))) return;
-    const tiles = $$('#allTiles .gt');
+    const tiles = $$('#allTiles [data-game]');
     tiles.forEach(t => { if (t.aeB) return; t.aeB = 1; t.addEventListener('touchstart', aeTS, { passive: true }); t.addEventListener('touchmove', aeTM, { passive: false }); t.addEventListener('touchend', aeTE); t.addEventListener('touchcancel', aeTE); t.addEventListener('mousedown', aeMD); });
     if (!on2) return;
-    tiles.forEach(t => { t.classList.toggle('aek', t.dataset.game === ui.aeK); t.onclick = () => { ui.aeK = ui.aeK === t.dataset.game ? null : t.dataset.game; sfx.tap(); render(true); }; });
+    tiles.forEach(t => { t.classList.toggle('aek', t.dataset.game === ui.aeK); t.onclick = () => { ui.aeK = ui.aeK === t.dataset.game ? null : t.dataset.game; sfx.tap(); tiles.forEach(q => q.classList.toggle('aek', q.dataset.game === ui.aeK)); aeActUp(); }; });
+    $$('[data-aeback]').forEach(b => (b.onclick = () => aeBack(b.dataset.aeback)));
+    aeActBind();
+  }
+  function aeActBind() { // 卡上的 ✕ ☆ 和下面那条
     $$('[data-aex]').forEach(b => (b.onclick = e => { e.stopPropagation(); aeHide(b.dataset.aex); }));
     $$('[data-aes]').forEach(b => (b.onclick = e => { e.stopPropagation(); aeStar(b.dataset.aes); }));
     $$('[data-aeh]').forEach(b => (b.onclick = () => aeHero(b.dataset.aeh)));
-    $$('[data-aeback]').forEach(b => (b.onclick = () => aeBack(b.dataset.aeback)));
-    on('aeSelX', () => { ui.aeK = null; render(true); });
+    $$('[data-aen]').forEach(b => (b.onclick = () => aeScoreTap(ui.aeK, b.dataset.aen === '' ? null : +b.dataset.aen)));
+    on('aeDone2', aeExit); on('aeSelX', () => { ui.aeK = null; $$('#allTiles .aek').forEach(q => q.classList.remove('aek')); aeActUp(); });
   }
 
   { const st = document.createElement('style'); st.textContent = `
@@ -252,7 +267,7 @@
 .aebar span{display:flex;flex-direction:column;min-width:0}.aebar b{font:800 16px var(--fd);color:var(--gold2)}.aebar small{font-size:11.5px;color:var(--mute)}
 .aebar .btn{width:auto;flex:none;margin:0;padding:9px 24px;font:800 15px var(--fd)}
 .lobby.aeon .gsearch,.lobby.aeon .seeall{display:none}
-.lobby.aeon{padding-bottom:120px}
+.lobby.aeon{padding-bottom:250px}
 @keyframes aejig{0%,100%{rotate:-1.4deg}50%{rotate:1.6deg}}
 @keyframes aejigw{0%,100%{rotate:-.3deg}50%{rotate:.35deg}}
 .lobby.aeon .gt{animation:aejig .3s ease-in-out infinite;opacity:1;overflow:visible}
@@ -270,6 +285,12 @@
 .aex::before,.aes::before{content:'';position:absolute}
 .aex::before{inset:-7px -12px -12px -3px}.aes::before{inset:-7px -3px -12px -12px}
 .gt.wide .aex{left:-4px}.gt.wide .aes{right:-4px}
+.aen{position:absolute;right:8px;bottom:8px;z-index:2;min-width:38px;height:34px;padding:0 9px;box-sizing:border-box;border-radius:12px;background:rgba(12,18,38,.78);color:#fff;font:700 13px/34px var(--fb);font-style:normal;text-align:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.aen.on,.aen.hi{font-size:20px;font-weight:900}.aen.hi{background:#ffd34d;color:#2a1c00;box-shadow:none}.aen.bad{box-shadow:0 0 0 2.5px #ff5a4a}
+.aesr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:528px}
+.startbar.aeact .aesr button{min-height:44px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#211b16;color:var(--ink);font:800 18px/1 var(--fb)}
+.startbar.aeact .aesr .z{color:#ff9a8f}.startbar.aeact .aesr .no{font:700 14px/1 var(--fb);color:var(--mute)}.startbar.aeact .aesr .on{background:var(--goldbg);color:#1a1408;border-color:transparent}
+.startbar.aeact .aebd{color:#ff9a8f}
 .aetray{margin-top:24px;padding:14px;border:1px dashed rgba(255,255,255,.22);border-radius:16px}
 .aetray .lbl{margin:0}.aetray .hint{margin-top:4px}
 .aetl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -285,5 +306,6 @@
 .startbar.aeact .aebs .danger{color:#ff9a8f}
 @media (orientation:landscape) and (max-height:500px){.startbar.sb2.aeact{flex-direction:row;justify-content:center;padding-top:18px}.startbar.aeact .aeh{width:auto;flex:1 1 0}.startbar.aeact .aebs{width:auto;flex:2 1 0}.lobby.aeon{padding-bottom:90px}
 .lobby.aeon .gbar{position:static}.startbar.aeact .aedone2{display:block;padding:11px 22px;min-width:0;font:800 15px var(--fd);letter-spacing:.06em}}
+@media (orientation:landscape) and (max-height:500px){.startbar.aeact .aesr{grid-template-columns:repeat(12,1fr);max-width:none;flex:1 0 100%;order:5;gap:6px}.startbar.aeact .aesr button{min-height:42px;font-size:17px}.startbar.aeact .aebd{order:6}.startbar.aeact .aesr .no{font-size:12px}.startbar.sb2.aeact{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.lobby.aeon .gt{animation:none}}
 `; document.head.appendChild(st); }

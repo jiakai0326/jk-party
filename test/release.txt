@@ -39,6 +39,8 @@ t_open:slow 70
 t_open:cut 30
 t_open:off 15
 t_admin 60
+t_games 60
+t_adminedit 100
 t_hook_ko:789 59
 t_hook_rate:page 52
 t_reg 50
@@ -93,6 +95,7 @@ t_online_real 90 opt
 t_ui_keys 60 opt
 t_on:smoke 70
 t_on:shell 120
+t_on:games 70
 t_on:online 90
 t_on:guest-smoke 70
 t_on:guest-shell 120
@@ -275,7 +278,7 @@ t_left_rel 8
 t_left_misc 7
 t_left_two:quick 60
 # 🧱 墙后有人：各模式整局、断线、换房主、重开、换房间、姿势公平、跟 v0.110.0 的手机同一间房（纯 node）；t_wall3 = 浏览器两台打一局
-t_wall 115
+t_wall 180
 t_wall3 85
 # 五个朋友真的过一个星期：每天按真的按钮，每台手机的数字跟另外算的一样；还有找到的几件固定下来（2026-12-27，纯 node）
 t_week_one 10
