@@ -9218,6 +9218,7 @@
   const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡', '😭', '🧧', '🫵'];
   const CATS = ['⭐ 精选', '合作', '🕘 最近', '全部', '对战', '小游戏', '派对', '牌局', '猜词', '心机', '博弈', '动作', '运气'];
   // 默认的精选（超级管理可以改）
+  const gmNew = k => !!(GAMES[k] && GAMES[k].born && Date.now() - Date.parse(GAMES[k].born) < 14 * 864e5); // 新游戏：写 born: '2026-12-28'（上线那天），两个星期里有「新」，还没排过位置的会在最上面
   const FEAT_DEFAULT = ['crew', 'pair', 'burger', 'taxi', 'boat', 'tilt', 'defuse', 'chain', 'kill', 'fart', 'spy', 'draw', 'redlight', 'boss', 'balloon', 'chairs', 'wyr', 'wolf', 'imp', 'street', 'swing', 'sprint', 'ndg'];
   const DEF_CAT = () => (window.__jkTest || OFF ? '全部' : '⭐ 精选'); // 离线：游戏不多，直接看全部 // 自动测试的时候直接看全部
   const HERO = { escape: '旗舰 · 烧脑合作' }; // 大厅里占一整行的大卡（排在精选最前面）

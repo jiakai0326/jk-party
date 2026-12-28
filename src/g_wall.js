@@ -499,7 +499,7 @@
     const s = Math.min(a, b), l = Math.max(a, b), n = l >= 2 * s ? 1 : 2, t = a === b ? n * s : Math.round(n * l * l / s * (l >= 3 * s ? 0.7 : 0.92)), S = Array.from({ length: s }, (_, i) => Math.floor(t / s) + (i < t % s ? 1 : 0)), L = Array(l).fill(n); return a <= b ? [S, L] : [L, S];
   }
   GAMES.wall = {
-    icon: '🧱', name: '墙后有人', sub: '看他往哪边跑，雾散了猜一枪', tags: ['动作', '对战'], color: '#c9583f', min: 1, max: 8, chips: false, full: true, fresh: 3,
+    icon: '🧱', name: '墙后有人', sub: '看他往哪边跑，雾散了猜一枪', tags: ['动作', '对战'], color: '#c9583f', min: 1, max: 8, chips: false, full: true, fresh: 3, born: '2026-12-28',
     how: `<p>一个人躲在墙后，一个人在外面射，<b>一人一枪，然后换边</b>。</p>
 <p><b>① 看：</b>墙中间有一条缝。你看得到他，也看得到他往左还是往右跑。</p>
 <p><b>② 雾：</b>射的人眼前起雾，什么都看不到。躲的人继续走、选姿势，也可以跳上油桶、木箱、大罐头。</p>
