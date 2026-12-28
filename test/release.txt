@@ -286,3 +286,6 @@ t_week 110
 # 写 feedback 的彩蛋：怪怪的要先「阳」（2026-12-28）
 t_yang 2
 t_yang_ui 25
+# 👑 抢皇冠：规则、公平度、几部手机打完、共用棋子、断线、重开（纯 node）；t_crown_ui = 浏览器两台真的点格子、拖墙
+t_crown 60
+t_crown_ui 30
