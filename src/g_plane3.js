@@ -79,7 +79,7 @@
   const PLN_PROP = { ext: ['pln_ext', 1], bag: ['suitcase', 0.95], ball: ['pln_ball', 1], hen: ['chicken', 1.05], crab: ['crab', 1.7] };
   function pln3Cargo(h, r) { // 机舱里会动的东西、乘客、货物
     for (const f of r.cf || []) try { f(); } catch {} r.cf = []; const w = h.w, cg = h.G.cg || [], put = (n, o) => { const p = wkProp(n, o || {}); r.P.add(p); r.cf.push(() => { r.P.remove(p); p.dispose(); }); return p; }; r.it = w.it.map((o, i) => put(PLN_PROP[o.k][0], { seed: 1 + i % 3, s: PLN_PROP[o.k][1] })); { const p = put(cg.includes('boom') ? 'pln_rockets' : 'pln_crates'); p.position.set(2.12, 0, 8.2); }
-    const used = new Set(h.G.ids.map(id => chxOf(id).id)), L = CHX.map(c => c.id).filter(id => !used.has(id)); if (L.length < 4) L.push(...CHX.map(c => c.id)); r.pa = w.pa.map((o, i) => { const c = chx3(chxVar(L[(i + h.G.seed) % L.length], 1 + (i + Math.floor(i / L.length)) % 3), { h: 1.3, fwd: 'x', ring: false, lod: 1 }); r.P.add(c.g); r.cf.push(() => { r.P.remove(c.g); c.dispose(); }); c.set('sit'); return c; });
+    const hp = new Set(h.G.ids.map(id => chxOf(id).id)), L = [...CHX_BOT.filter(c => !hp.has(c.id)), ...CHX_BOT.filter(c => hp.has(c.id))]; /* 乘客：只用「大家」（主角是真人朋友，坐在那里会认错），先用没有人选的 */ r.pa = w.pa.map((o, i) => { const c = chx3(chxVar(L[i % L.length].id, 1 + (h.G.seed + i + Math.floor(i / L.length)) % 3), { h: 1.3, fwd: 'x', ring: false, lod: 1 }); r.P.add(c.g); r.cf.push(() => { r.P.remove(c.g); c.dispose(); }); c.set('sit'); return c; });
   }
   function pln3Man(r, k, id, ht, ring) { const o = (r.ch[k] = chx3(id, { h: ht, fwd: 'x', ring })); r.P.add(o.g); return o; }
 
