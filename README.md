@@ -72,6 +72,7 @@ node test/t_hoop.js              # 投篮
 node test/t_dunk.js              # 街球单挑
 node test/t_ready.js             # 开始前准备、选队、菜单不重画
 node test/t_stats.js             # 每个人的数据表
+node test/t_games.js             # 🎮 外面的「游戏」页：跟房间里排的一样、新游戏在上面、超级管理在这里编辑和打 0 到 10 分
 node test/t_adminedit.js         # ✏️ 超级管理编辑排版：长按 / 按钮进编辑、✕ 移除、托盘放回、鼠标和手指拖、自动滑、☆、👑、恢复默认、别人马上看到、不是超级管理写不进、存的东西有旧 / 新游戏、横屏、离线
 node test/t_offline.js           # ✈️ 离线模式（全程不准上网，50 个游戏都开一次）
 node test/t_mic_auto.js          # 🎤 拿不到麦会自己再试、断了自己接回来

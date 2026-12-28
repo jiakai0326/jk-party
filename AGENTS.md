@@ -19,6 +19,7 @@
 - 测试用 `test/srv.js` 的假 Supabase，不连真的数据库。
 - 不改 `docs/archive/**`。
 - 加新依赖前先问。
+- 加新游戏：`GAMES.xxx` 一定写 `fresh: 3` 和 `born: '上线那天'`。两个星期里卡上有「新」，还没排过位置的自动排在大卡下面（他 2026-12-28 说「最新出的你就要放上面」）。
 - 新游戏：不要太难、不要卡牌类；要喊来喊去的合作通关、摇手机那种。
 - 新想法不开第二份清单：照 JK 的 project-backlog skill 加进 Shuaideman Mastermind 页面（section「派对游戏」）。
 
