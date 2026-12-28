@@ -3,7 +3,8 @@
 const cp = require('child_process'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 const a = process.argv[2] || 't_smoke', m = /^(?:(\d+x\d+)-)?(tap-)?([^@:]+)(?:@(\d+)|:(.*))?$/.exec(a), env = { ...process.env }; delete env.JK_BROKER; if (m[1]) env.IOS_VP = m[1]; if (m[2]) env.IOS_TAP = '1'; if (m[4]) env.KEYPART = m[4] + '/5';
 const t0 = Date.now(), had = fs.existsSync(require('playwright').webkit.executablePath()); // 装 WebKit 要多久也印出来：卡住的时候才知道是装的慢还是测的慢
-if (!fs.existsSync(require('playwright').webkit.executablePath())) for (let i = 0; i < 3; i++) { const r = cp.spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'ignore', timeout: 150000, killSignal: 'SIGKILL' }); if (r.status === 0) break; console.log('ios: 装 WebKit 第 ' + (i + 1) + ' 次没成功'); cp.spawnSync('bash', ['-c', 'sudo pkill -9 apt-get; sudo dpkg --configure -a; rm -rf ~/.cache/ms-playwright/webkit-* ~/.cache/ms-playwright/__dirlock'], { stdio: 'ignore', timeout: 60000 }); }
-console.log(had ? 'ios: WebKit 本来就有' : 'ios: 装 WebKit 用了 ' + Math.round((Date.now() - t0) / 1000) + ' 秒');
+const MK = path.join(require('os').tmpdir(), 'jk_webkit_ok'); // 这台机器装过系统零件才有。同一个分支第二次跑会从缓存拿到 WebKit，但系统零件没有，一开就倒（2026-12-29）
+if (!had || !fs.existsSync(MK)) for (let i = 0; i < 3; i++) { const r = cp.spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'ignore', timeout: 150000, killSignal: 'SIGKILL' }); if (r.status === 0) { fs.writeFileSync(MK, '1'); break; } console.log('ios: 装 WebKit 第 ' + (i + 1) + ' 次没成功'); cp.spawnSync('bash', ['-c', 'sudo pkill -9 apt-get; sudo dpkg --configure -a; rm -rf ~/.cache/ms-playwright/webkit-* ~/.cache/ms-playwright/__dirlock'], { stdio: 'ignore', timeout: 60000 }); }
+console.log(had && Date.now() - t0 < 1500 ? 'ios: WebKit 本来就有' : 'ios: 装 WebKit 用了 ' + Math.round((Date.now() - t0) / 1000) + ' 秒');
 const r = cp.spawnSync(process.execPath, ['-r', path.join(__dirname, 'ios.js'), path.join(__dirname, m[3] + '.js'), ...(m[5] != null ? [m[5]] : [])], { cwd: ROOT, env, stdio: 'inherit' });
 process.exit(r.status == null ? 1 : r.status);
