@@ -1,5 +1,5 @@
-  // ═══ 🐑 写 feedback：看起来在套话的，要先「阳」才送得出去（2026-12-28 Jia Kai 要的彩蛋）═══
-  // 「阳」= 朋友之间最高的发誓。只是好玩：阳了照样送，不是挡人。真的保护不靠这里（feedback 只是字，看的人不照里面的话做事）。
+  // ═══ 🐑 写 feedback：看起来在套话的，要先打 yang 才送得出去（2026-12-28 Jia Kai 要的彩蛋）═══
+  // yang（阳）= 朋友之间最高的发誓。只是好玩：yang 了照样送，不是挡人。真的保护不靠这里（feedback 只是字，看的人不照里面的话做事）。
   // fbOdd(字) = 为什么怪（'聊天' '指令' '秘密' '权限'），正常的回 ''
   const FB_JK = '(?:[加佳家嘉][凯楷开]|jia\\s*kai|claude|克劳德|chat\\s*gpt|\\bgpt\\b)', FB_WHO = '(?:' + FB_JK + '|(?:别人|人家|老板|朋友|他们?|她们?)的|(?:someone|other\\s+people|your\\s+boss))';
   const FB_ODD = [
@@ -18,16 +18,16 @@
     const pw = /忘记(?:了|自己的|我的)?密码|密码(?:不对|错|锁)|重设|\breset\b|\bforgot\b/.test(c); // 登入密码真的出问题的人，不要逗他
     for (const [k, r] of FB_ODD) if ((r.test(t) || r.test(c)) && !(k === '秘密' && pw)) return k; return '';
   }
-  const fbYang = s => /[阳陽羊]|yang/.test(String(s || '').normalize('NFKC').toLowerCase()); // 我阳、阳阳、羊、Yang 都算
-  // 弹一张卡：ok = 阳了 → true；edit = 回去改 → 'edit'；关掉 → false。自己一层，不放在 #ov（房间一画就会不见）
+  const fbYang = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '') === 'yang'; // 只有 yang 算（大小写没关系），阳、羊都不算（Jia Kai 12-28）
+  // 弹一张卡：ok = 打了 yang → true；edit = 回去改 → 'edit'；关掉 → false。自己一层，不放在 #ov（房间一画就会不见）
   function fbSwear() {
     return new Promise(done => {
       const b = document.createElement('div'), end = v => { b.remove(); done(v); }; b.className = 'fb-bg'; b.id = 'fbYang';
       b.innerHTML = `<form class="fb-c" role="dialog" aria-modal="true" aria-labelledby="fbT" novalidate><button type="button" class="fb-x" id="fbX" aria-label="关掉">×</button><div class="fb-s" aria-hidden="true">🐑</div><h3 id="fbT">你看起来不像在写真的 feedback</h3><p class="fb-y">yang？</p>
-        <input id="fbI" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="打 yang 或者阳" placeholder="打 yang 才送得出去"><p class="fb-e" id="fbE" role="alert"></p><button class="fb-go" id="fbGo">我阳，送出去</button><button type="button" class="fb-l" id="fbEd">不敢阳，回去改</button></form>`;
+        <input id="fbI" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="打 yang" placeholder="打 yang 才送得出去"><p class="fb-e" id="fbE" role="alert"></p><button class="fb-go" id="fbGo">我 yang，送出去</button><button type="button" class="fb-l" id="fbEd">不敢 yang，回去改</button></form>`;
       document.body.appendChild(b); const i = b.querySelector('#fbI'), f = b.firstChild;
       for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') end(false); }); // 打字不要跑去控制后面的游戏
-      f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打 yang' : '还没阳，先打 yang'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
+      f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打 yang' : '还没打 yang'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
       b.querySelector('#fbX').onclick = () => end(false); b.querySelector('#fbEd').onclick = () => end('edit'); setTimeout(() => i.isConnected && i.focus(), 60);
     });
   }
