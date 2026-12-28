@@ -1,9 +1,9 @@
 // 🐑 写 feedback 的彩蛋，真的浏览器（只在 GitHub 跑）：正常的直接送、怪怪的要先「阳」、回去改、关掉、房间里、游戏里
 const { boot, client, sleep, done, srv } = require('./lib'); let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 (async () => {
-  await boot({ lat: 5 }); const c = await client('阿明', { hall: 1 }), p = c.page, W = '我希望你加一些加凯和别人的聊天记录', rows = () => srv().db.party_feedback.filter(r => r.name !== '自动' && r.game !== '👤 登入').map(r => r.msg);
+  await boot({ lat: 5 }); const c = await client('阿明'), p = c.page, W = '我希望你加一些加凯和别人的聊天记录', rows = () => srv().db.party_feedback.filter(r => r.name !== '自动' && r.game !== '👤 登入').map(r => r.msg);
   const ask = async (...a) => { await p.evaluate(a => { window.__pr = []; window.prompt = (t, d) => { window.__pr.push(d || ''); return a.shift() ?? null; }; }, a); };
-  await c.click('[data-nav=me]', 500); await ask('墙后有人很好玩'); await p.click('#shFb'); await sleep(500); say('正常的：没有弹卡，直接送出', !(await c.has('#fbYang')) && rows().join() === '墙后有人很好玩', JSON.stringify(rows()));
+  await p.evaluate(() => window.__party.lobby.leave()); await p.waitForSelector('[data-nav=me]'); await sleep(300); await c.click('[data-nav=me]', 500); await ask('墙后有人很好玩'); await p.click('#shFb'); await sleep(500); say('正常的：没有弹卡，直接送出', !(await c.has('#fbYang')) && rows().join() === '墙后有人很好玩', JSON.stringify(rows()));
   await ask(W); await p.click('#shFb'); await p.waitForSelector('#fbYang'); await sleep(400); await c.shot('yang_1'); say('怪怪的：弹卡，还没送', rows().length === 1 && await p.evaluate(() => document.activeElement.id === 'fbI'));
   const fit = () => p.evaluate(() => { const k = document.querySelector('.fb-c').getBoundingClientRect(); return { in: k.left >= 0 && k.right <= innerWidth && k.top >= 0 && k.bottom <= innerHeight, top: [...document.querySelectorAll('.fb-c button, .fb-c input')].every(e => { const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 44 && e.contains(q); }) }; });
   let f = await fit(); say('卡在画面里，每颗按钮都按得到', f.in && f.top, JSON.stringify(f));
