@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_games 24s lane 1 | exit 1; 2 FAIL line(s): FAIL 下面的按钮够大、没有出界 × | will run it again alone
+    | FAIL 下面的按钮够大、没有出界 ×
+    | FAIL 1
+RERUN t_games alone (try 2 of 2) ...
+FAIL t_games 24s lane 1 | exit 1; 2 FAIL line(s): FAIL 下面的按钮够大、没有出界 × | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 下面的按钮够大、没有出界 ×
+    | FAIL 1
+::error title=FAIL t_games (twice)::second try: exit 1; 2 FAIL line(s): FAIL 下面的按钮够大、没有出界 ×%0AFAIL 下面的按钮够大、没有出界 ×%0AFAIL 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL 下面的按钮够大、没有出界 ×%0AFAIL 下面的按钮够大、没有出界 ×%0AFAIL 1
+
+REAL FAILURE: t_games [exit 1; 2 FAIL line(s): FAIL 下面的按钮够大、没有出界 ×]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.8 min
+::error title=RED::FAIL t_games 24s%0A0.8 min
+seconds: t_games 24

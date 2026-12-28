@@ -1,0 +1,88 @@
+ok   edit button: admin only 
+ok   no edit controls before edit mode 
+ok   default layout: flagship first escape,crew,seq,sum
+ok   non-admin long-press: no edit mode 
+ok   non-admin tap still opens the game sheet 
+ok   long-press: not yet at 0.3 s 
+FAIL long-press 0.5 s -> edit mode (finger still down) 
+ok   release after long-press does not open the game sheet 
+ok   tiles jiggle + have ✕ and ☆ 
+ok   edit mode: search hidden, start bar replaced by help 
+ok   others see nothing of edit mode 
+ok   完成 exits 
+ok   swipe on a tile scrolls, does not enter edit mode scrollY 165
+ok   button -> edit mode 
+ok   tray empty at first 
+ok   ✕ hides the game for the admin 
+ok   saved in party_config.hidden {"list":["wyr"]}
+ok   other phones in the room: gone without reloading 
+ok   gone for a second client after refresh 
+ok   hiding the selected game keeps it playable ndg
+ok   tray: tap puts it back (admin + others) 
+ok   back in its old place 
+ok   hidden list empty again 
+ok   dragging: tile lifted, others already moved (live reflow) 
+ok   mouse drag: tile moved to the new place sort -> 2
+ok   drag does not select / open anything 
+ok   order saved in party_config.featured.order escape,crew,sort,seq,sum
+ok   another phone sees the new order without reloading 
+ok   touch hold picks the tile up 
+ok   touch drag: tile moved sum -> 6
+ok   page did not scroll while dragging 
+ok   quick swipe in edit mode scrolls, order unchanged 
+ok   auto-scroll near the bottom edge scrollY 783
+ok   dropped further down after auto-scroll seq -> 15
+ok   order persists after reload (admin) 
+ok   order persists after reload (other) 
+ok   long-press then drag in one go lock -> 1
+ok   wyr starts in 精选, uno does not 
+ok   ☆ toggle: wyr out, uno in (other phone) 
+ok   精选 tab on the other phone shows it 
+ok   star badge shows the state 
+ok   a "new" game can be taken out of 精选 seq
+ok   tap a tile in edit mode: action bar, no game sheet 
+ok   flagship changed to spy (admin + others), first tile 
+ok   old flagship is a normal tile, still in 精选 
+ok   hero saved 
+ok   no flagship at all 
+ok   no flagship after reload 
+ok   flagship = burger 
+ok   landscape: 完成 + action buttons on screen, not covered 
+ok   landscape: room left to see tiles (top strip scrolls away) 318px
+ok   landscape: drag works keepup -> 9
+ok   landscape: 完成 at the bottom exits 
+ok   old admin list still works and keeps order + hero 
+ok   non-admin forcing ui.ae: still no edit UI 
+ok   forged writes refused, nothing changed false,false,false
+ok   forger gets the real layout back 
+ok   reset: flagship + default order back escape,crew,seq,sum
+ok   reset: saved order / hero cleared, 精选 default 
+ok   reset keeps removed games removed 
+ok   other phone back to default too 
+ok   after edit: tile tap opens the game sheet 
+ok   search still works 
+ok   categories still work 
+FAIL unknown saved keys ignored, nothing missing 0/120
+FAIL missing hero -> default flagship 
+FAIL games not in the saved order appear at the end 
+FAIL saved order respected 
+ok   精选 = saved list only (known keys) escape,spy,crew
+FAIL a game added later shows up by itself new at -1, old at -1/0
+ok   a brand-new game is in 精选 automatically 
+FAIL offline: edit chip is there for the admin phone 
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#aeEdit')
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at Object.click (/home/runner/work/jk-party/jk-party/test/lib.js:20:268)
+    at /home/runner/work/jk-party/jk-party/test/t_adminedit.js:216:11 {
+  log: [ "  - waiting for locator('#aeEdit')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

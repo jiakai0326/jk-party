@@ -1,0 +1,26 @@
+ok   3D is ready on both phones 
+START [{"most":814,"long":1,"all":2059},{"most":259,"long":1,"all":2789}]
+LONGEST draw8:297:新程式1图11形31pr1.0影 draw2:51:新程式8图1形0pr1.0影 draw4:35:新程式0图1形0pr1.0影 draw3:34:新程式0图6形0pr1.0影 draw5:22:新程式0图0形0pr1.0影 of 120
+LONGEST draw7:753:新程式1图9形30pr1.0影 draw2:56:新程式11图1形0pr1.0影 mk0:48 mk105:46 draw3:31:新程式0图7形0pr1.0影 of 118
+STEPS [{"n":108,"most":20},{"n":108,"most":48}]
+ok   the start is cut into small steps, none is long [20,48]
+ok   turn 1 is played {"n":1,"right":119,"stops":true,"seen":true,"noBtn":true,"fog":{"op":1,"man":false},"pose":0,"big":true,"noBtn2":true,"hStop":true,"man":false,"drag":true,"where":[-1.9241249999999992,0,0],"line":true,"aim":[-1.9241249999923045,0.5000001341184658],"near":1.3411846599844427e-7,"ms":910,"res":{"by":"5icdykve","x":-1.92,"y":0.5,"hit":"o9nvur13","hd":0,"l":2,"d":0},"hp":[3,2],"hid":"o9nvur13"}
+ok   hold right = goes right on the screen, let go = stops 119
+ok   the shooter sees him first, then only fog 
+ok   no fire button before 3 2 1 is over, big numbers 
+ok   at 3 2 1 the hider only has the two arrows 
+ok   while they aim, the hider sees the line of the gun on the wall true
+ok   before the shot he is not on the other phone 
+ok   drag moves the cross, tap puts it there [-1.9241249999923045,0.5000001341184658]
+ok   body = one heart {"by":"5icdykve","x":-1.92,"y":0.5,"hit":"o9nvur13","hd":0,"l":2,"d":0}
+ok   turn 2: other side, a miss {"n":2,"fog":{"op":1,"man":false},"pose":2,"big":true,"noBtn2":true,"hStop":true,"man":false,"drag":true,"where":[0,2,0],"line":true,"aim":[3.1999999186189503,2.5999999225283914],"near":1.1235980346506665e-7,"ms":617,"res":{"by":"o9nvur13","x":3.2,"y":2.6,"hit":null,"hd":0,"l":0,"d":3.02},"hp":[3,2],"hid":"5icdykve"}
+ok   turn 3: he stands on a thing on one leg, head = down {"n":3,"fog":{"op":1,"man":false},"up":2,"pose":4,"big":true,"noBtn2":true,"hStop":true,"man":false,"drag":true,"where":[1,4,0.88],"line":true,"aim":[1.0000118330618413,2.3199998248751963],"near":0.000011834357660479963,"ms":794,"res":{"by":"5icdykve","x":1,"y":2.32,"hit":"o9nvur13","hd":1,"l":0,"d":0},"hp":[3,0],"hid":"o9nvur13"}
+ok   two shots on this side = two holes {"0":[[3.2,2.6]],"1":[[-1.92,0.5],[1,2.32]]}
+FRAME {"mid":1.1,"p90":3.9,"calls":26,"tri":22638}
+ok   one frame costs little of the main thread (mid) {"mid":1.1,"p90":3.9,"calls":26,"tri":22638}
+ok   turn 4: the one who is down still had his last shot, then it is over {"n":4,"fog":{"op":1,"man":false},"pose":1,"big":true,"noBtn2":true,"hStop":true,"man":false,"drag":true,"where":[0,1,0],"line":true,"aim":[3.199999918618845,2.5999999225286845],"near":1.1235967760586365e-7,"ms":668,"res":{"by":"o9nvur13","x":3.2,"y":2.6,"hit":null,"hd":0,"l":0,"d":2.99},"hp":[3,0],"hid":"5icdykve"}
+ok   the end card is on both phones 
+ok   again: a new game starts 
+ok   back in the lobby: everything is put away 
+ok   no errors []
+ALL OK

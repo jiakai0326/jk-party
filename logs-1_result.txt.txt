@@ -1,0 +1,26 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_adminedit 99s lane 1 | exit 1; 7 FAIL line(s): FAIL long-press 0.5 s -> edit mode (finger still down) | will run it again alone
+    | FAIL long-press 0.5 s -> edit mode (finger still down)
+    | FAIL unknown saved keys ignored, nothing missing 0/120
+    | FAIL missing hero -> default flagship
+    | FAIL games not in the saved order appear at the end
+    | FAIL saved order respected
+    | FAIL a game added later shows up by itself new at -1, old at -1/0
+    | FAIL offline: edit chip is there for the admin phone
+    | name: 'TimeoutError'
+RERUN t_adminedit alone (try 2 of 2) ...
+FAIL t_adminedit 99s lane 1 | exit 1; 7 FAIL line(s): FAIL long-press 0.5 s -> edit mode (finger still down) | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL long-press 0.5 s -> edit mode (finger still down)
+    | FAIL unknown saved keys ignored, nothing missing 0/120
+    | FAIL missing hero -> default flagship
+    | FAIL games not in the saved order appear at the end
+    | FAIL saved order respected
+    | FAIL a game added later shows up by itself new at -1, old at -1/0
+    | FAIL offline: edit chip is there for the admin phone
+    | name: 'TimeoutError'
+::error title=FAIL t_adminedit (twice)::second try: exit 1; 7 FAIL line(s): FAIL long-press 0.5 s -> edit mode (finger still down)%0AFAIL long-press 0.5 s -> edit mode (finger still down)%0AFAIL unknown saved keys ignored, nothing missing 0/120%0AFAIL missing hero -> default flagship%0AFAIL games not in the saved order appear at the end%0AFAIL saved order respected%0AFAIL a game added later shows up by itself new at -1, old at -1/0%0AFAIL offline: edit chip is there for the admin phone%0Aname: 'TimeoutError'%0Afirst try: exit 1; 7 FAIL line(s): FAIL long-press 0.5 s -> edit mode (finger still down)%0AFAIL long-press 0.5 s -> edit mode (finger still down)%0AFAIL unknown saved keys ignored, nothing missing 0/120%0AFAIL missing hero -> default flagship%0AFAIL games not in the saved order appear at the end%0AFAIL saved order respected%0AFAIL a game added later shows up by itself new at -1, old at -1/0%0AFAIL offline: edit chip is there for the admin phone%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_adminedit [exit 1; 7 FAIL line(s): FAIL long-press 0.5 s -> edit mode (finger still down)]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.3 min
+::error title=RED::FAIL t_adminedit 99s%0A3.3 min
+seconds: t_adminedit 99
