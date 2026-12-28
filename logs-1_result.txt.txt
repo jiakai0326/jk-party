@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_adminedit 74s lane 1 | 1 FAIL line(s): FAILS 0 | will run it again alone
+    | FAILS 0
+RERUN t_adminedit alone (try 2 of 2) ...
+FAIL t_adminedit 73s lane 1 | 1 FAIL line(s): FAILS 0 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAILS 0
+::error title=FAIL t_adminedit (twice)::second try: 1 FAIL line(s): FAILS 0%0AFAILS 0%0Afirst try: 1 FAIL line(s): FAILS 0%0AFAILS 0
+
+REAL FAILURE: t_adminedit [1 FAIL line(s): FAILS 0]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.5 min
+::error title=RED::FAIL t_adminedit 74s%0A2.5 min
+seconds: t_adminedit 74
