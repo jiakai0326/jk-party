@@ -23,11 +23,11 @@
   function fbSwear() {
     return new Promise(done => {
       const b = document.createElement('div'), end = v => { b.remove(); done(v); }; b.className = 'fb-bg'; b.id = 'fbYang';
-      b.innerHTML = `<form class="fb-c" role="dialog" aria-modal="true" aria-labelledby="fbT" novalidate><button type="button" class="fb-x" id="fbX" aria-label="关掉">×</button><div class="fb-s" aria-hidden="true">🐑</div><h3 id="fbT">你看起来不像在写真的 feedback</h3><p>要送的话，先「阳」。<br>阳 = 我们最高殿堂的发誓：你阳这是真的 feedback。</p>
-        <input id="fbI" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="打一个阳字" placeholder="在这里打：阳"><p class="fb-e" id="fbE" role="alert"></p><button class="fb-go" id="fbGo">我阳，送出去</button><button type="button" class="fb-l" id="fbEd">不敢阳，回去改</button></form>`;
+      b.innerHTML = `<form class="fb-c" role="dialog" aria-modal="true" aria-labelledby="fbT" novalidate><button type="button" class="fb-x" id="fbX" aria-label="关掉">×</button><div class="fb-s" aria-hidden="true">🐑</div><h3 id="fbT">你看起来不像在写真的 feedback</h3><p class="fb-y">yang？</p>
+        <input id="fbI" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="打 yang 或者阳" placeholder="打 yang 才送得出去"><p class="fb-e" id="fbE" role="alert"></p><button class="fb-go" id="fbGo">我阳，送出去</button><button type="button" class="fb-l" id="fbEd">不敢阳，回去改</button></form>`;
       document.body.appendChild(b); const i = b.querySelector('#fbI'), f = b.firstChild;
       for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') end(false); }); // 打字不要跑去控制后面的游戏
-      f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打「阳」' : '还没阳，先打一个「阳」'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
+      f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打 yang' : '还没阳，先打 yang'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
       b.querySelector('#fbX').onclick = () => end(false); b.querySelector('#fbEd').onclick = () => end('edit'); setTimeout(() => i.isConnected && i.focus(), 60);
     });
   }
