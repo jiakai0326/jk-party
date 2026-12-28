@@ -289,3 +289,7 @@ t_yang_ui 25
 # 👑 抢皇冠：规则、公平度、几部手机打完、共用棋子、断线、重开（纯 node）；t_crown_ui = 浏览器两台真的点格子、拖墙
 t_crown 60
 t_crown_ui 30
+
+# ✈️ 破烂航空：t_plane = 规则、几部手机打完、断线、换房主、重开、难度（纯 node）；t_plane_ui = 浏览器两台真的按
+t_plane 120
+t_plane_ui 200
