@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.125.0 — 2026-12-30 01:29
+- 手忙脚乱、勾勾乐、心有灵犀、谁是卧底、阿瓦隆 大更新
+- Previous README: `docs/archive/README_2026-12-30_0129.md`
+
 ## v0.124.0 — 2026-12-30 00:11
 - 街头格斗整个重做、密室逃脱变 3D、碰碰车改轻
 - Previous README: `docs/archive/README_2026-12-30_0011.md`
