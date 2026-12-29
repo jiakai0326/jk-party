@@ -1,0 +1,6 @@
+PASS 3D 出得来 
+3D 好的时候 el = 2.476
+PASS 打得完 {"z41mvre4":2}
+draws [58,127908,"high"]
+PASS 没有报错 []
+ALL OK
