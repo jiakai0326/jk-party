@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.119.0 — 2026-12-29 18:28
+- 滚球冲冲冲：每一段路都走得过去
+- Previous README: `docs/archive/README_2026-12-29_1828.md`
+
 ## v0.118.0 — 2026-12-29 13:21
 - yang 彩蛋认得更细：两个名字、别人的名字、把 chat 做成游戏都会跳
 - Previous README: `docs/archive/README_2026-12-29_1321.md`
