@@ -43,6 +43,20 @@ T[5] = async () => {
   { const [W, a, b, c] = await room(3, { seed: 4, src }), L = [a, b, c], g = () => W.db().g; await kinds(W, L, ['floor', 'climb', 'spin']); await begin(W, L, 'rush'); await until(W, () => a.x('!!ob && obEl(S.g) > 2'), 30000); b.x('Object.assign(ob.me, { x: 60, z: 60, y: -3 }), 0'); await until(W, () => g().x.includes('pb') || g().round > 1, 9000); if (g().round > 1) return ok(false, '太快过关'); const q = await A.back(W, 'pb', { src }); await until(W, () => q.x('!!ob'), 5000); await run(W, 1000); ok(g().round > 1 || !!q.x('ob.me.out'), '掉下去的人重开：还是掉了，不会又站在场上'); clean(W); }
 };
 
+// 6. 关掉分页、从 WhatsApp 的链接再开（sessionStorage 是空的）：小车接着跑、躲猫猫的房主时间不从头来；一条蛇的房主重开，吃到的苹果还在
+T[6] = async () => {
+  const again = (W, id) => { (W.ss[id] || new Map()).clear(); return A.back(W, id, { src }); };
+  { const [W, a, b, c] = await room(3, { seed: 3, src }), L = [a, b, c]; if (!await begin(W, L, 'kart')) return ok(false, '小车开得起来'); await run(W, 14000); const put = (p, n) => p.x(`(() => { const T = kat.T, m = kat.me; m.tot = ${n}; m.pr = m.i = ${n} % T.N; m.lapN = Math.floor(${n} / T.N); return 0; })()`); put(b, 150); await run(W, 1500); const t0 = b.x('kat.me.tot'), q = await again(W, 'pb'); await until(W, () => q.x('!!(kat && kat.me)'), 6000); await run(W, 500); ok(t0 > 60 && q.x('kat.me.tot') > t0 - 25, `小车：跑到 ${Math.round(t0)} 再开还在 ${Math.round(q.x('kat.me.tot'))}`); clean(W); }
+  { const [W, a, b, c] = await room(3, { seed: 3, src }), L = [a, b, c]; if (!await begin(W, L, 'hide')) return ok(false, '躲猫猫开得起来'); await until(W, () => a.x('!!hid && S.g.ph === "seek" && hid.t > 12'), 90000); const t0 = a.x('hid.t'), q = await again(W, 'pa'); await until(W, () => q.x('!!hid && hid.live'), 6000); await run(W, 1500); ok(q.x('hid.t') > t0 - 3 || q.st().g.ph !== 'seek', `躲猫猫：房主再开，时间 ${Math.round(t0)} → ${Math.round(q.x('hid.t'))} 秒`); clean(W); }
+  { const [W, a, b, c] = await room(3, { seed: 3, src }), L = [a, b, c]; if (!await begin(W, L, 'snakec')) return ok(false, '一条蛇开得起来'); await until(W, () => a.x('!!(co.h && co.h.run)'), 15000); a.x('co.h.got = 3, co.h.wait = 9, 0'); await run(W, 1500); const q = await again(W, 'pa'); await until(W, () => q.x('!!(co && co.h)'), 6000); await run(W, 500); ok(q.x('co.h.got') >= 3, `一条蛇：房主重开，苹果 3 → ${q.x('co.h.got')} 个`); clean(W); }
+};
+
+// 7. 有人锁屏放口袋（线还连着）：别人都打完了就结算，不可以等到时间到（射箭要多等一分钟）；只是看一下讯息几秒就回来的照样等他
+T[7] = async () => {
+  const tap = p => p.w.setInterval(() => { try { if (!p.hid && p.x('!!az && !az.s.over && performance.now() > az.local')) p.x('az.inp.taps.push({ x: 1, y: 1 })'); } catch {} }, 700);
+  for (const [ms, long] of [[90000, 1], [9000, 0]]) { const [W, a, b, c] = await room(3, { seed: 5, src }), L = [a, b, c]; if (!await begin(W, L, 'archery')) return ok(false, '射箭开得起来'); L.forEach(tap); await run(W, 7000); const t0 = W.now; A.lock(W, c, ms); await until(W, () => W.db().g.ph === 'done', 100000); const s = Math.round((W.now - t0) / 1000); if (long) ok(s < 32, `锁屏的人不等：${s} 秒就结算`); else ok(c.x('az && az.s.n') >= 8, `锁屏 9 秒回来：射完 8 支才结算（${s} 秒，射了 ${c.x('az && az.s.n')} 支）`); await run(W, 95000 - (W.now - t0)); const js = JSON.stringify(W.db()); ok(L.every(p => JSON.stringify(p.st()) === js) && W.stats().every(x => x.plays === 1), '大家看到同一个结果，每人记一次'); clean(W); }
+};
+
 // ── 每个游戏都走一次 ──（镜头大逃杀乱按打不完，用游戏自己看得到谁的那支函数帮大家按号码；密室逃脱有自己的测试）
 const ALL = (process.env.H5K || 'bow,tug,flap,archery,snakec,wall,hide,street,sumo,kart,rush,snipe,hao,cam').split(','), OPT = {}, SLOW = new Set(['hide', 'wall', 'snipe']), SD = +(process.env.H5S || 1), LAT = +(process.env.H5LAT || 0) || undefined, fin = g => /^(over|done|end|win|lose)$/.test(g.ph || g.phase || '');
 const CAM = 'if (cm) { const t = S.g.ids.find(i => i !== me.id && cmAlive(S.g, i) && cmSee(me.id, i) === 2); if (t && Math.random() < 0.3) cmFire(S.g.num[t]); }', step = (k, L) => { if (k === 'cam') L.forEach(p => { try { if (!p.hid && p.st() && p.st().phase === 'play') p.x(CAM); } catch {} }); }, sig = g => JSON.stringify({ ...g, at: 0 });

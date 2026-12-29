@@ -5820,7 +5820,7 @@
   function azHost(G, spec, t) { // 房主：大家都交成绩了（或者时间到了）就结算
     const hs = G.ids.filter(id => !isBot(id)), s = az.s, lim = spec.dur || spec.cap || 120;
     if (az.mine && s.over) az.fin[me.id] = s.score;
-    const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id));
+    const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id) && !(awGone(id) >= AWAY_S)); // 锁屏放口袋的人线还连着：不等他（以前全部人等到时间到）
     if (!((got.length && !waiting.length) || t > lim + 5)) return;
     az.ended = true;
     const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; }); const pp = spec.pp && Object.fromEntries(G.ids.map(id => [id, isBot(id) ? azBot(spec, G, id, 1e9).p : id === me.id && az.mine ? spec.pub(s) : (az.oth[id] || {}).p || 0])); // 结尾那句话要用的（存进房间，重开网页也一样）
