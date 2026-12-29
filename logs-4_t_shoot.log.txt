@@ -1,0 +1,47 @@
+ok   horde: setup, computer players move {"botq0":[7.100369754422303,-1.600369751496617],"botq1":[3.494883202757034,0.930905392645692]}
+ok   horde: someone else becomes host 
+ok   horde: new host, computer players still move 2 moved
+ok   horde: old host is back, sees the computer players where the others see them 0.1 2.3 0.1 0 0.1 0.5
+ok   snipe: setup, computer players move {"botq0":[-47.34628954319001,40.43256120870002],"botq1":[64.46575752280582,-44.2829696875682],"botusphg0m":[52.00215417799964,15.609305798282955]}
+ok   snipe: someone else becomes host 
+ok   snipe: new host, computer players still move 3 moved
+ok   snipe: old host is back, sees the computer players where the others see them 0 1.3 1.4 0 1.5 1.5 0 1.2 0
+ok   rush: setup, computer players move {"botq0":[1.9491964405741322,-10.009737217156616],"botq4":[-0.6497599552040647,-8.563067783684831],"botq3":[-2.665139156072406,-10.494055421317402],"botq2":[2.883633284951801,-12.146015814813824],"botq1":[0.18390211266872086,-8.609677933335638]}
+ok   rush: someone else becomes host 
+ok   rush: new host, computer players still move 5 moved
+ok   rush: old host is back, sees the computer players where the others see them 2.1 2 0 1.7 2.2 2.2 2.1 2.1 0.5 2.1 1.7 1.3 1.8 1.7 1.8
+ok   hoop: computer score never goes down when the host changes before 4, lowest after 6, last 17
+ok   dunk: computer score never goes down when the host changes before 4, lowest after 7, last 10
+ok   horde: setup, the saves at the end really failed 9 blocked
+ok   horde: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+ok   snipe: setup, the saves at the end really failed 11 blocked
+ok   snipe: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> play/2/0
+ok   hoop: setup, the saves at the end really failed 9 blocked
+ok   hoop: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+ok   dunk: setup, the saves at the end really failed 9 blocked
+ok   dunk: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+ok   bow: setup, the saves at the end really failed 7 blocked
+ok   bow: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> round/1/1
+ok   street: setup, the game is on 
+ok   street: setup, the saves at the end really failed 1 blocked
+ok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1
+ok   blast: setup, the game is on 
+ok   blast: setup, the saves at the end really failed 11 blocked
+ok   blast: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+ok   mole: setup, the game is on 
+ok   mole: setup, the saves at the end really failed 6 blocked
+ok   mole: the save failed at the end, network is back: the round still ends play/0 -> play/0 -> over/0
+ok   sumo: setup, the game is on 
+ok   sumo: setup, the saves at the end really failed 11 blocked
+ok   sumo: the save failed at the end, network is back: the round still ends play/0 -> play/0 -> over/0
+ok   flap: setup, the game is on 
+ok   flap: setup, the saves at the end really failed 10 blocked
+ok   flap: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+ok   fart: setup, the game is on 
+ok   fart: setup, the saves at the end really failed 11 blocked
+ok   fart: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+ok   fruit: setup, the game is on 
+ok   fruit: setup, the saves at the end really failed 11 blocked
+ok   fruit: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+
+lane: TIMEOUT after 540 s, killed

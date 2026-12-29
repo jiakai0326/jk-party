@@ -1,0 +1,46 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_shoot 540s lane 1 | timeout 540 s | will run it again alone
+    | ok   horde: setup, the saves at the end really failed 9 blocked
+    | ok   horde: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   snipe: setup, the saves at the end really failed 11 blocked
+    | ok   snipe: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> play/2/0
+    | ok   hoop: setup, the saves at the end really failed 9 blocked
+    | ok   hoop: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   dunk: setup, the saves at the end really failed 9 blocked
+    | ok   dunk: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   bow: setup, the saves at the end really failed 7 blocked
+    | ok   bow: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> round/1/1
+    | ok   street: setup, the saves at the end really failed 1 blocked
+    | ok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1
+    | ok   blast: setup, the saves at the end really failed 11 blocked
+    | ok   blast: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+    | ok   fruit: setup, the game is on
+    | ok   fruit: setup, the saves at the end really failed 11 blocked
+    | ok   fruit: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+    | lane: TIMEOUT after 540 s, killed
+RERUN t_shoot alone (try 2 of 2) ...
+FAIL t_shoot 540s lane 1 | timeout 540 s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | ok   horde: setup, the saves at the end really failed 9 blocked
+    | ok   horde: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   snipe: setup, the saves at the end really failed 11 blocked
+    | ok   snipe: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> play/2/0
+    | ok   hoop: setup, the saves at the end really failed 9 blocked
+    | ok   hoop: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   dunk: setup, the saves at the end really failed 9 blocked
+    | ok   dunk: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0
+    | ok   bow: setup, the saves at the end really failed 7 blocked
+    | ok   bow: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> round/1/1
+    | ok   street: setup, the saves at the end really failed 1 blocked
+    | ok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1
+    | ok   blast: setup, the saves at the end really failed 11 blocked
+    | ok   blast: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+    | ok   fruit: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0
+    | ok   hoop: page reloaded mid-round, same clock as the others 5.9 s vs 6.1 s
+    | ok   hoop: and the next points are added to the old ones 10 -> 12
+    | lane: TIMEOUT after 540 s, killed
+::error title=FAIL t_shoot (twice)::second try: timeout 540 s%0Aok   horde: setup, the saves at the end really failed 9 blocked%0Aok   horde: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   snipe: setup, the saves at the end really failed 11 blocked%0Aok   snipe: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> play/2/0%0Aok   hoop: setup, the saves at the end really failed 9 blocked%0Aok   hoop: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   dunk: setup, the saves at the end really failed 9 blocked%0Aok   dunk: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   bow: setup, the saves at the end really failed 7 blocked%0Aok   bow: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> round/1/1%0Aok   street: setup, the saves at the end really failed 1 blocked%0Aok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1%0Aok   blast: setup, the saves at the end really failed 11 blocked%0Aok   blast: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0%0Aok   fruit: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0%0Aok   hoop: page reloaded mid-round, same clock as the others 5.9 s vs 6.1 s%0Aok   hoop: and the next points are added to the old ones 10 -> 12%0Alane: TIMEOUT after 540 s, killed%0Afirst try: timeout 540 s%0Aok   horde: setup, the saves at the end really failed 9 blocked%0Aok   horde: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   snipe: setup, the saves at the end really failed 11 blocked%0Aok   snipe: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> play/2/0%0Aok   hoop: setup, the saves at the end really failed 9 blocked%0Aok   hoop: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   dunk: setup, the saves at the end really failed 9 blocked%0Aok   dunk: the save failed at the end, network is back: the round still ends play/0/0 -> play/0/0 -> over/0/0%0Aok   bow: setup, the saves at the end really failed 7 blocked%0Aok   bow: the save failed at the end, network is back: the round still ends play/1/0 -> play/1/0 -> round/1/1%0Aok   street: setup, the saves at the end really failed 1 blocked%0Aok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1%0Aok   blast: setup, the saves at the end really failed 11 blocked%0Aok   blast: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0%0Aok   fruit: setup, the game is on%0Aok   fruit: setup, the saves at the end really failed 11 blocked%0Aok   fruit: the save failed at the end, network is back: the round still ends run/0 -> run/0 -> done/0%0Alane: TIMEOUT after 540 s, killed
+
+REAL FAILURE: t_shoot [timeout 540 s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_shoot 540s%0A18.0 min
+seconds: t_shoot 540
