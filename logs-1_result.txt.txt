@@ -1,0 +1,22 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:e 222s lane 1 | exit 1; 6 FAIL line(s): FAIL 按住：门开了 | will run it again alone
+    | FAIL 按住：门开了
+    | FAIL 走出去：站在机翼上
+    | FAIL 按住：机翼补好
+    | FAIL 对准了会打中 [-13,[6,6]]
+    | FAIL 打下来
+    | FAIL 5
+RERUN t_plane_ui:e alone (try 2 of 2) ...
+FAIL t_plane_ui:e 216s lane 1 | exit 1; 6 FAIL line(s): FAIL 按住：门开了 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 按住：门开了
+    | FAIL 走出去：站在机翼上
+    | FAIL 按住：机翼补好
+    | FAIL 装土豆
+    | FAIL 打下来
+    | FAIL 5
+::error title=FAIL t_plane_ui e (twice)::second try: exit 1; 6 FAIL line(s): FAIL 按住：门开了%0AFAIL 按住：门开了%0AFAIL 走出去：站在机翼上%0AFAIL 按住：机翼补好%0AFAIL 装土豆%0AFAIL 打下来%0AFAIL 5%0Afirst try: exit 1; 6 FAIL line(s): FAIL 按住：门开了%0AFAIL 按住：门开了%0AFAIL 走出去：站在机翼上%0AFAIL 按住：机翼补好%0AFAIL 对准了会打中 [-13,[6,6]]%0AFAIL 打下来%0AFAIL 5
+
+REAL FAILURE: t_plane_ui:e [exit 1; 6 FAIL line(s): FAIL 按住：门开了]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 7.3 min
+::error title=RED::FAIL t_plane_ui:e 222s%0A7.3 min
+seconds: t_plane_ui:e 222

@@ -1,0 +1,15 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:d 540s lane 1 | timeout 540 s; 2 FAIL line(s): FAIL 转阀门：动手修好、加钱 | will run it again alone
+    | FAIL 转阀门：动手修好、加钱
+    | FAIL 对频率：动手修好、加钱
+    | lane: TIMEOUT after 540 s, killed
+RERUN t_plane_ui:d alone (try 2 of 2) ...
+FAIL t_plane_ui:d 540s lane 1 | timeout 540 s; 1 FAIL line(s): FAIL 对频率：动手修好、加钱 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 对频率：动手修好、加钱
+    | lane: TIMEOUT after 540 s, killed
+::error title=FAIL t_plane_ui d (twice)::second try: timeout 540 s; 1 FAIL line(s): FAIL 对频率：动手修好、加钱%0AFAIL 对频率：动手修好、加钱%0Alane: TIMEOUT after 540 s, killed%0Afirst try: timeout 540 s; 2 FAIL line(s): FAIL 转阀门：动手修好、加钱%0AFAIL 转阀门：动手修好、加钱%0AFAIL 对频率：动手修好、加钱%0Alane: TIMEOUT after 540 s, killed
+
+REAL FAILURE: t_plane_ui:d [timeout 540 s; 1 FAIL line(s): FAIL 对频率：动手修好、加钱]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_plane_ui:d 540s%0A18.0 min
+seconds: t_plane_ui:d 540
