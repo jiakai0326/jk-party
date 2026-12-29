@@ -1,0 +1,13 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_street 33s lane 1 | 2 FAIL line(s): FAIL one long swipe = one move "udrr"; BAD 2 | will run it again alone
+    | FAIL one long swipe = one move "udrr"
+    | FAIL double tap = super "udrrh60p"
+    | BAD 2
+RERUN t_street alone (try 2 of 2) ...
+PASSED ON RERUN t_street 32s lane 1 | first try failed: 2 FAIL line(s): FAIL one long swipe = one move "udrr"; BAD 2 [1/1, 1.1 min]
+::warning title=PASSED ON RERUN t_street::first try failed: 2 FAIL line(s): FAIL one long swipe = one move "udrr"; BAD 2%0AFAIL one long swipe = one move "udrr"%0AFAIL double tap = super "udrrh60p"%0ABAD 2
+
+PASSED ON RERUN (1): t_street [first: 2 FAIL line(s): FAIL one long swipe = one move "udrr"; BAD 2]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 1.1 min
+::notice title=GREEN::PASSED ON RERUN t_street 32s%0A1.1 min
+seconds: t_street 33

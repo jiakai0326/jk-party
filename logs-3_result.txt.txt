@@ -1,0 +1,13 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_shoot:fin-street 24s lane 1 | exit 1; 1 FAIL line(s): FAIL street: setup, the saves at the end really failed 0 blocked; BAD 1 | will run it again alone
+    | FAIL street: setup, the saves at the end really failed 0 blocked
+    | ok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1
+    | BAD 1
+RERUN t_shoot:fin-street alone (try 2 of 2) ...
+PASSED ON RERUN t_shoot:fin-street 25s lane 1 | first try failed: exit 1; 1 FAIL line(s): FAIL street: setup, the saves at the end really failed 0 blocked; BAD 1 [1/1, 0.8 min]
+::warning title=PASSED ON RERUN t_shoot fin-street::first try failed: exit 1; 1 FAIL line(s): FAIL street: setup, the saves at the end really failed 0 blocked; BAD 1%0AFAIL street: setup, the saves at the end really failed 0 blocked%0Aok   street: the save failed at the end, network is back: the round still ends fight/1 -> fight/1 -> between/1%0ABAD 1
+
+PASSED ON RERUN (1): t_shoot:fin-street [first: exit 1; 1 FAIL line(s): FAIL street: setup, the saves at the end really failed 0 blocked; BAD 1]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 0.8 min
+::notice title=GREEN::PASSED ON RERUN t_shoot:fin-street 25s%0A0.8 min
+seconds: t_shoot:fin-street 24
