@@ -1,0 +1,10 @@
+ok   开始 
+FRAME race cd 直 n=233 avg=0.409ms max=9.2
+FRAME race cd 横 n=227 avg=0.459ms max=18.3
+FRAME race play 直 n=309 avg=0.445ms max=3.4
+FRAME race play 横 n=309 avg=0.334ms max=1.4
+FRAME race play2 直 n=339 avg=0.353ms max=1.8
+FRAME race play2 横 n=339 avg=0.279ms max=0.7
+ok   结束 
+ok   没有报错 []
+ALL OK
