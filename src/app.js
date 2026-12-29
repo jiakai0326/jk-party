@@ -855,11 +855,11 @@
     async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
     setGameState(k) { return aeCycle(k); }, // 普通 → ⭐ 精选 → 🙈 收起 → 普通（存法在 adminedit.js，顺序和大卡不会被盖掉）
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
-    async feedback(was = '') {
-      const g = S && GAMES[S.game]; let msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`, was) || '').trim(); if (!msg) return;
-      let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(msg); if (!r) return; yang = true; msg = '【yang 过】' + msg; } // 🐑 fb.js
-      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
-      if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
+    async feedback(was = '') { // 💬 打字那张 + 自动带在哪里（fb.js）
+      const g = S && GAMES[S.game], r0 = await fbSheet(was); if (!r0) return; let [msg, wh] = r0; const raw = msg;
+      let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(raw); if (!r) { fbWas = raw; return; } yang = true; msg = '【yang 过】' + msg; } // 🐑 fb.js
+      let error; try { ({ error } = await sb.from('party_feedback').insert({ msg: (msg.slice(0, 600) + '\n' + wh).slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) })); } catch (e) { error = e; }
+      if (error) { fbWas = raw; fx.toast('没送出去，字还在，再按一次 💬'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
     },
     async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
@@ -6865,7 +6865,35 @@
   // 球一直往前滚，越来越快。左右闪开红色方块、不要掉进洞或掉出跑道。大家同一条跑道，看谁滚最远。
   // 跑道用房间的种子算，大家一样；每个人自己算自己的球，0.15 秒广播一次位置（可以看到别人的影子球）。
   const SL = { LANES: 5, HALF: 2.5, V0: 9, VMAX: 30, ACC: 0.32, STEER: 9, VIEW: 70, CAMH: 1.9 };
-  function slRow(seed, z) { // 第 z 行：哪些格子有地板、哪里有方块、整行往左右偏多少
+  // 跑道（第二版）：先定一条一定走得过去的主路（两格宽），再在旁边放洞和方块。
+  // 主路换边的时候，留「看到 0.25 秒 + 横移要的时间」再乘余裕（slack，越远越少，最少还有 1.35 倍）的空地。改数字后跑 node test/t_slope_path.js，死路要 0 条。
+  const slOff = (seed, z) => (Math.sin(z * 0.021 + (seed % 7)) * 2.2 + Math.sin(z * 0.0071 + (seed % 3)) * 3 - Math.sin(seed % 7) * 2.2 - Math.sin(seed % 3) * 3) * Math.min(1, z / 150); // 整行往左右偏多少；起点在正中间
+  const slV = z => Math.min(SL.VMAX, Math.sqrt(SL.V0 * SL.V0 + 2 * SL.ACC * (z + (z * z) / 1800))); // 滚到 z 米时多快
+  const slTr = new Map(); // 种子 → 已经铺好的跑道（一段一段往前铺，大家铺出来一样）
+  function slRow2(seed, z) {
+    let t = slTr.get(seed); if (!t) { if (slTr.size > 3) slTr.clear(); slTr.set(seed, (t = { r: rng32(seed * 13 + 5), rows: [], c: 1, nar: 0 })); }
+    while (t.rows.length <= z + 1) slSeg(seed, t);
+    return t.rows[Math.max(0, z)];
+  }
+  function slSeg(seed, t) { // 铺一段：换边的空地 → 关口（只开主路那两格）→ 一小段直路
+    const r = t.r, z0 = t.rows.length, d = Math.min(1, z0 / 1400), v = slV(z0), all = SL.LANES;
+    const add = (lo, hi, kind) => { // lo～hi 这几格一定空；kind：'gate' 旁边全是洞、'wall' 旁边全是方块、其他 = 旁边随便放
+      const z = t.rows.length, tiles = [], blocks = []; let nb = r() < 0.07 + d * 0.16 ? (d > 0.4 && r() < d * 0.5 ? 2 : 1) : 0; const at = Math.floor(r() * all);
+      for (let l = 0; l < all; l++) { const x = r(), safe = l >= lo && l <= hi; tiles.push(safe || !(kind === 'gate' || (t.nar > 0 && (l === 0 || l === all - 1)) || (kind !== 'wall' && z > 34 && x < 0.014 + d * 0.076))); }
+      for (let i = 0; i < all; i++) { const l = (at + i) % all; if (l >= lo && l <= hi || !tiles[l]) continue; if (kind === 'wall') blocks.push(l); else if (kind !== 'gate' && nb > 0 && z > 20) { blocks.push(l); nb--; } }
+      t.rows.push({ off: slOff(seed, z), tiles, blocks, c: lo });
+    };
+    if (!z0) { for (let i = 0; i < 16; i++) add(0, all - 1); return; }
+    let nar = Math.max(0, t.nar - 1); if (!nar && z0 > 120 && r() < 0.12 + d * 0.16) nar = 2 + Math.floor(r() * 3); // 窄路：左右各少一格，连几段
+    const lo = nar ? 1 : 0, hi = nar ? all - 3 : all - 2, opts = []; for (let c = lo; c <= hi; c++) { const k = Math.abs(c - t.c); for (let i = 0; i < (k === 0 ? 1 : k === 1 ? 4 : k === 2 ? 3 : 1); i++) opts.push(c); }
+    const c = opts[Math.floor(r() * opts.length)], k = Math.abs(c - t.c), slack = 2.3 - d * 0.95;
+    const free = Math.max(4, Math.ceil(v * (0.25 + (k + 0.6) / SL.STEER) * slack));
+    for (let i = 0; i < free; i++) add(Math.min(t.c, c), Math.max(t.c, c) + 1);
+    t.nar = nar; t.c = c; const x = r();
+    if (z0 > 45 && x < 0.42 + d * 0.23) for (let i = 0, n = 2 + Math.floor(r() * (1 + d * 3)); i < n; i++) add(c, c + 1, 'gate'); else if (z0 > 60 && x < 0.72 + d * 0.15) add(c, c + 1, 'wall');
+    for (let i = 0, n = Math.round(v * (0.45 - d * 0.3)); i < n; i++) add(c, c + 1);
+  }
+  function slRow(seed, z) { // 旧的跑道（第 z 行：哪些格子有地板、哪里有方块、整行往左右偏多少）：前后两行没有连起来，有时没有路。只留给旧版手机开的那一局（g.tv 没有写），大家才同一条
     const r = rng32(seed * 7 + z * 131 + 17), d = Math.min(1, z / 1400);
     const off = (Math.sin(z * 0.021 + (seed % 7)) * 2.2 + Math.sin(z * 0.0071 + (seed % 3)) * 3 - Math.sin(seed % 7) * 2.2 - Math.sin(seed % 3) * 3) * Math.min(1, z / 150); // 起点在正中间
     const narrow = z > 120 && Math.sin(z * 0.013 + seed % 11) > 0.6 - d * 0.5 ? 1 : 0;
@@ -6882,12 +6910,13 @@
     if (!tiles.some((t, l) => t && !blocks.includes(l))) blocks.length = 0;
     return { off, tiles, blocks };
   }
+  const slBot = (row, x) => { const a = row.off - SL.HALF + row.c + 0.45, b = a + 1.1; return x < a ? a : x > b ? b : x; }; // 电脑想去的地方：主路里面最近的位置
   let sl = null;
   function slStop() { if (sl) { cancelAnimationFrame(sl.raf); window.removeEventListener('keydown', sl.kd); window.removeEventListener('keyup', sl.ku); sl = null; } }
   function slSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (sl && sl.key === key) return sl; slStop();
-    sl = { key, canvas: document.createElement('canvas'), rows: new Map(), me: { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, fall: 0, roll: 0 }, dir: 0, others: {}, bots: {}, last: performance.now(), sent: 0, saved: false };
-    g.ids.filter(isBot).forEach(id => (sl.bots[id] = { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, skill: 0.6 + Math.random() * 0.35 }));
+    sl = { key, canvas: document.createElement('canvas'), rows: new Map(), v2: g.tv === 2, me: { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, fall: 0, roll: 0 }, dir: 0, others: {}, bots: {}, last: performance.now(), sent: 0, saved: false };
+    g.ids.filter(isBot).forEach(id => (sl.bots[id] = { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, skill: (g.tv === 2 ? 0.5 : 0.6) + Math.random() * 0.35 }));
     const old = rel.get('slope:' + key), mr = (g.res || {})[me.id]; if (old) Object.assign(sl.me, old, { hold: performance.now() + 1200 }); if (mr != null) Object.assign(sl.me, { z: mr, dead: sl.me.dead || 'hole' }); else if (sl.me.dead && g.ids.includes(me.id)) setTimeout(() => sl && sl.key === key && slSave(g, Math.floor(sl.me.z)), 50); // 重开网页：从那里接着滚（先停 1.2 秒），掉下去的不会又活
     sl.kd = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 1; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 1; };
     sl.ku = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 0; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 0; };
@@ -6895,14 +6924,18 @@
     const loop = () => { if (!sl || sl.key !== key) return; slFrame(); sl.raf = requestAnimationFrame(loop); }; sl.raf = requestAnimationFrame(loop);
     return sl;
   }
-  const slR = (seed, z) => { let r = sl.rows.get(z); if (!r) { r = slRow(seed, z); sl.rows.set(z, r); if (sl.rows.size > 400) sl.rows.delete(sl.rows.keys().next().value); } return r; };
-  function slStep(seed, b, steer, dt) { // 一颗球走一步，回传 'hole' | 'block' | null
+  const slR = (seed, z) => { if (sl.v2) return slRow2(seed, z); let r = sl.rows.get(z); if (!r) { r = slRow(seed, z); sl.rows.set(z, r); if (sl.rows.size > 400) sl.rows.delete(sl.rows.keys().next().value); } return r; };
+  function slStep(seed, b, steer, dt) { // 一颗球走一步，回传 'hole' | 'block' | null。切成小步：手机一秒 30 张也不会一步跨过洞
+    for (let n = Math.max(1, Math.ceil(dt / 0.0125)), h = dt / n; n > 0; n--) { const hit = slStep1(seed, b, steer, h); if (hit) return hit; }
+    return null;
+  }
+  function slStep1(seed, b, steer, dt) {
     b.v = Math.min(SL.VMAX, b.v + SL.ACC * dt * (1 + b.z / 900)); b.z += b.v * dt;
-    const zi = Math.floor(b.z), row = slR(seed, zi), lx = b.x - row.off;
     b.vx += (steer * SL.STEER - b.vx) * Math.min(1, dt * 10); b.x += b.vx * dt;
-    const lane = Math.floor(lx + SL.HALF);
-    if (lane < 0 || lane >= SL.LANES || !row.tiles[lane]) return 'hole';
-    if (row.blocks.includes(lane) && b.z - zi > 0.2 && b.z - zi < 0.9) return 'block';
+    const zi = Math.floor(b.z), f = b.z - zi, row = slR(seed, zi), nx = slR(seed, zi + 1), lx = b.x - row.off - (nx.off - row.off) * f + SL.HALF; // 跟画出来的斜边一样
+    const on = (r, x) => { const l = Math.floor(x); return l >= 0 && l < SL.LANES && r.tiles[l]; }, E = 0.16; // 球只擦到边不算掉：左右前后都宽一点
+    if (!on(row, lx - E) && !on(row, lx + E) && !(f < E && zi > 0 && on(slR(seed, zi - 1), lx)) && !(f > 1 - E && on(nx, lx))) return 'hole';
+    const u = lx - Math.floor(lx); if (row.blocks.includes(Math.floor(lx)) && u > 0.06 && u < 0.94 && f > 0.22 && f < 0.88) return 'block';
     return null;
   }
   function slFrame() {
@@ -6918,7 +6951,7 @@
     }
     if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
     // 房主：电脑球
-    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
+    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = sl.v2 ? slBot(row, b.x) : best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
   function slSave(G, dist, id) { id = id || me.id; saveSure(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
@@ -6962,7 +6995,7 @@
   }
   GAMES.slope = {
     icon: '🟢', name: '滚球冲冲冲', sub: '球越滚越快，闪开障碍，看谁最远', how: '大家同一条跑道。球会一直往前滚，越来越快。按住左边或右边闪开红色方块，不要掉进洞、不要滚出跑道。你看得到别人的影子球。最后看谁滚最远。（横过来玩更爽）', tags: ['动作'], color: '#19d36b', min: 1, max: 12, chips: false, full: true, fresh: true,
-    start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e6), ph: 'play', res: {}, t0: Date.now(), best: st.slopeBest || 0 }; },
+    start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e6), tv: 2, ph: 'play', res: {}, t0: Date.now(), best: st.slopeBest || 0 }; },
     view: st => st.g, stop: slStop,
     onMsg(m) { if (sl && m.t === 'sl' && m.id !== me.id) sl.others[m.id] = { z: m.z, x: m.x, d: !!m.d }; },
     render(V) {
@@ -9344,7 +9377,7 @@
       on('back', () => home());
       return;
     }
-    const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
+    const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play'; fbSeen(V, inGame);
     uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
@@ -9368,7 +9401,7 @@
     const top = `<div class="top">
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
-        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
+        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button>${inGame && !OFF ? '<button class="ib fbk" id="fbBtn" aria-label="写 feedback">💬</button>' : ''}<button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
     const html = inGame ? `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}` : `<div class="page rm-page">${lobbyHTML(V, `${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${matchBar(V)}${cupBar(V, false)}`)}</div>${hostReqHTML()}`; // 房间的上面那排在 room.js 的封面上
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
@@ -9413,7 +9446,7 @@
     const menu = v => { ui.menu = v; render('ov'); };
     on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
     on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
-    on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
+    on('fbBtn', () => lobby.feedback()); on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
     on('micBtn', micToggle); micPaint(); // 🎤 的样子不写在 HTML 里：别人开关麦不用重画整个游戏
     on('rotBtn', async () => { // 横屏：全屏 + 锁横向（Android 可以；iPhone 不给锁，就提示自己转）
       try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.121.0 — 2026-12-29 18:51
+- 破烂航空：大家喊来喊去
+- Previous README: `docs/archive/README_2026-12-29_1851.md`
+
+## v0.120.0 — 2026-12-29 18:33
+- 写 feedback：一按 💬 就写，自动带上在哪里
+- Previous README: `docs/archive/README_2026-12-29_1833.md`
+
+## v0.119.0 — 2026-12-29 18:28
+- 滚球冲冲冲：每一段路都走得过去
+- Previous README: `docs/archive/README_2026-12-29_1828.md`
+
 ## v0.118.0 — 2026-12-29 13:21
 - yang 彩蛋认得更细：两个名字、别人的名字、把 chat 做成游戏都会跳
 - Previous README: `docs/archive/README_2026-12-29_1321.md`

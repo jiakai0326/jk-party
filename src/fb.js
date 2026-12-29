@@ -42,3 +42,25 @@
       b.querySelector('#fbX').onclick = () => end(false); b.querySelector('#fbEd').onclick = () => end('edit'); setTimeout(() => i.isConnected && i.focus(), 60);
     });
   }
+
+  // ═══ 💬 一按就写：游戏上面那颗 💬。送出去的时候自动带上「在哪里、刚才发生什么」（2026-12-29 他说：你可以找到 log 懂我在那里）═══
+  // 只记画面上跳出来的字、换了什么游戏、哪里出错；不记打的字、麦、名字以外的人
+  const fbL = []; let fbK = '', fbWas = '';
+  function fbLog(t) { t = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (!t || (fbL.length && fbL[fbL.length - 1][1] === t)) return; fbL.push([Date.now(), t]); if (fbL.length > 30) fbL.shift(); }
+  function fbSeen(V, inGame) { const g = GAMES[V.game], k = inGame ? V.gid + ':' + ((V.g || {}).ph || '') + ((V.g || {}).round || '') : 'lobby'; if (k === fbK) return; fbK = k; fbLog(inGame ? `进 ${g ? g.name : V.game} ${(V.g || {}).ph || ''}` : '在房间'); }
+  { const t0 = fx.toast; fx.toast = (m, ms) => { fbLog(m); return t0(m, ms); }; addEventListener('error', e => fbLog('出错 ' + (e.message || ''))); addEventListener('unhandledrejection', e => fbLog('出错 ' + ((e.reason && (e.reason.message || e.reason.code)) || ''))); }
+  function fbWhere(fps) { // 一段字：哪个游戏、第几关、多少秒、几个人、什么手机、刚才 8 件事
+    const g = S && GAMES[S.game], L = []; if (S) { const on = S.phase === 'play', G = on && S.g; L.push(`${g ? g.name : ''}${on ? '（玩着）' : '（房间里）'}`); let x = ''; try { x = G && g.fb ? g.fb(G) : ''; } catch {} if (!x && G) x = Object.keys(G).filter(k => ['number', 'string', 'boolean'].includes(typeof G[k]) && String(G[k]).length < 10 && !/seed|at$|key/i.test(k)).slice(0, 9).map(k => k + '=' + G[k]).join(' '); if (x) L.push(x); const b = S.players.filter(p => p.bot || isBot(p.id)).length; L.push(`${S.players.length} 人${b ? `（${b} 电脑）` : ''}${role === 'host' ? ' 房主' : ''}`); } else L.push('首页');
+    const u = navigator.userAgent, d = /iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : '电脑'; L.push(`${d} ${innerWidth}x${innerHeight}${fps ? ' ' + fps + 'fps' : ''} v${APP_V}`); const now = Date.now(); let o = '〔在哪里〕' + L.join(' · '), q = fbL.filter(e => now - e[0] < 240000).slice(-8).reverse().map(e => `${Math.round((now - e[0]) / 1000)}秒前 ${e[1]}`); while (q.length && (o + q.join(' / ')).length > 380) q.pop(); return o.slice(0, 380) + (q.length ? '〔刚才〕' + q.join(' / ') : '');
+  }
+  const FB_Q = ['卡住了', '看不懂', '太难', '太容易', '不好玩', '很好玩', '没声音', '想加东西'];
+  function fbSheet(was) { // 打字的那张：回传写了什么，关掉 = ''
+    return new Promise(done => {
+      if ($('#fbSh')) return done(''); const b = document.createElement('div'), pick = new Set(); let n = 0, t0 = performance.now(), live = 1; const tick = () => { n++; if (live) requestAnimationFrame(tick); }; requestAnimationFrame(tick); const fps = () => { const s = (performance.now() - t0) / 1000; return s > 0.4 ? Math.round(n / s) : 0; }, end = v => { live = 0; b.remove(); done(v); };
+      b.className = 'fb-bg'; b.id = 'fbSh'; b.innerHTML = `<form class="fb-c fb-w" role="dialog" aria-modal="true" aria-labelledby="fwT" novalidate><button type="button" class="fb-x" id="fwX" aria-label="关掉">×</button><h3 id="fwT">讲一句就好</h3><div class="fb-q">${FB_Q.map(q => `<button type="button" data-fq="${q}">${q}</button>`).join('')}</div><textarea id="fwI" maxlength="600" rows="3" aria-label="写 feedback" placeholder="哪里怪、想加什么。可以按键盘的麦克风用讲的"></textarea><p class="fb-h" id="fwH"></p><button class="fb-go" id="fwGo">送出去</button></form>`;
+      document.body.appendChild(b); const i = b.querySelector('#fwI'), f = b.firstChild; i.value = was || fbWas; const w = fbWhere(0).split('〔刚才〕')[0].slice(5).split(' · '); b.querySelector('#fwH').textContent = '会一起送：' + w.slice(0, -1).join(' · ') + '，和刚才发生的事';
+      for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') { fbWas = i.value; end(''); } });
+      b.querySelectorAll('[data-fq]').forEach(q => (q.onclick = () => { const v = q.dataset.fq; pick.has(v) ? pick.delete(v) : pick.add(v); q.classList.toggle('on', pick.has(v)); })); b.querySelector('#fwX').onclick = () => { fbWas = i.value; end(''); };
+      f.onsubmit = e => { e.preventDefault(); const t = i.value.trim(), m = [[...pick].join('、'), t].filter(Boolean).join('：'); if (!m) { f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); return; } fbWas = ''; end([m, fbWhere(fps())]); }; if (!('ontouchstart' in window) || was) setTimeout(() => i.isConnected && i.focus(), 60);
+    });
+  }

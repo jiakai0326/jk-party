@@ -300,3 +300,6 @@ t_plane_ui:b 110
 t_plane_ui:c 110
 t_plane_ui:d 110
 t_plane_ui:e 110
+t_plane_ui:f 110
+t_slope_path 90
+t_slope_shot 45
