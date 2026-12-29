@@ -3484,6 +3484,15 @@
       if (k !== bl.sentK || now - bl.sent > 800) { bl.sentK = k; bl.sent = now; bcast({ t: 'bm', id: m.id, c: m.c, d: m.dir }); } }
     if (role === 'host') { const out = []; for (const b of Object.values(bl.bots)) { const k = b.dir + ':' + (b.c !== b.pc); if (b.alive && (k !== bl.botK[b.id] || now - bl.botSent > 800)) { bl.botK[b.id] = k; out.push([b.id, b.c, b.dir]); } } if (out.length) { bl.botSent = now; bcast({ t: 'bM', b: out }); } }
   }
+  // 房主每 3 秒对一次地图：中途进来看的人、断网 / 锁屏几秒漏了炸弹的人，才不会看到已经炸掉的箱子。箱子只会少不会多，所以谁那边炸掉了就算炸掉；时间只往前追（少了的那台是停住过、或者晚进来）
+  const blBits = () => { let s = ''; for (let i = 0; i < bl.grid.length; i++) s += bl.grid[i] === 2 ? 1 : 0; return s; };
+  function blAhead(T) { const now = performance.now(), d = T - (now - bl.local); if (!(d > 1500 && d < 3e5)) return; bl.local -= d; for (const b of bl.bombs.values()) b.at += d; for (const f of bl.fires) f.until += d; }
+  function blMapGot(m) {
+    const h = role === 'host', w = new Map(m.w || []); if (typeof m.x !== 'string' || m.x.length !== bl.grid.length) return; blAhead(+m.T || 0);
+    const miss = []; for (let i = 0; i < m.x.length; i++) { if (m.x[i] === '1') { if (bl.grid[i] === 0) miss.push(i); continue; } if (bl.grid[i] === 2) { bl.grid[i] = 0; delete bl.pwAt[i]; if (w.has(i)) bl.pw.set(i, w.get(i)); } else if (!h && bl.pw.has(i) && !w.has(i)) bl.pw.delete(i); }
+    if (h) return; for (const [id, t, by] of m.d || []) GAMES.blast.onMsg({ t: 'bd', id, by, at: t });
+    const old = miss.filter(i => (bl.miss || []).includes(i)); bl.miss = miss; if (bl.me && (old.length || performance.now() - bl.local - m.T > 1500)) bcast({ t: 'bG', q: 1, T: Math.round(performance.now() - bl.local), x: blBits(), w: [...bl.pw] }); // 两次都少 = 房主自己漏了：告诉他
+  }
   function blFrame(G, tg, now) {
     for (const b of [...bl.bombs.values()]) if (tg >= b.at && bl.bombs.has(b.id)) blExplode(b, tg);
     bl.fires = bl.fires.filter(f => f.until > tg);
@@ -3496,6 +3505,7 @@
     }
     for (const d of bl.told) if (now - d.at > BL_RESEND[Math.min(d.n, BL_RESEND.length - 1)]) { d.at = now; d.n++; bcast(d.m); } // 「谁死了」补发：1、2、4 秒后，之后每 8 秒一次（一条很小，收过的人不会算第二次）
     rel.put('blast:' + bl.key, blKeep);
+    if (role === 'host' && !bl.ended && now - (bl.mapAt || 0) > 3000) { bl.mapAt = now; bcast({ t: 'bG', T: Math.round(tg), x: blBits(), w: [...bl.pw], d: Object.entries(bl.dead).map(([id, d]) => [id, d.t, d.by]) }); }
     if (role !== 'host' || bl.ended) return;
     const alive = G.ids.filter(id => !bl.dead[id] && (id === me.id || bl.bots[id] || (bl.rem[id] && now - bl.rem[id].at < 6000)));
     const done = G.ids.length > 1 ? (G.teams ? new Set(alive.map(id => blTeam(G, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -3516,6 +3526,7 @@
     onMsg(m) {
       if (!bl) return; const now = performance.now(), tg = now - bl.local;
       const upd = (id, c, d) => { const r = bl.rem[id]; if (!r || !r.alive) return; if (r.c !== c) { const adj = Math.abs((r.c % bl.W) - (c % bl.W)) + Math.abs(((r.c / bl.W) | 0) - ((c / bl.W) | 0)) === 1; r.pc = adj ? r.c : c; r.c = c; } r.dir = d; r.at = now; };
+      if (m.t === 'bG' && !m.q === (role !== 'host')) blMapGot(m);
       if (m.t === 'bm' && m.id !== me.id) upd(m.id, m.c, m.d);
       if (m.t === 'bM' && role !== 'host') for (const [id, c, d] of m.b) upd(id, c, d);
       if (m.t === 'bb' && !bl.bombs.has(m.n) && m.own !== me.id && !bl.bots[m.own]) bl.bombs.set(m.n, { id: m.n, c: m.c, own: m.own, r: m.r, at: Math.max(m.e, tg + 250), ...(m.g ? { g: 1 } : {}) });

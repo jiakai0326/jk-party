@@ -18,4 +18,19 @@ T[2] = async () => {
   ok(!skip, `同时按 ${tries} 次下一局：没有一次跳过一局（跳了 ${skip} 次）`); clean(W);
 };
 
+// 3. 炸翻天：中途进来看的人、断网几秒的人，箱子要跟大家一样（以前他的手机上箱子还在，看到别人穿过箱子，自己被看不见的箱子挡住）
+T[3] = async () => {
+  const [W, a, b, c] = await room(3, { seed: 9, src }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'blast')) return ok(false, '炸翻天开得起来');
+  await run(W, 5000); const box = p => p.x('[...bl.grid].join("")'), dif = (p, q) => { const x = box(p), y = box(q); let n = 0; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) n++; return n; }, imm = p => p.x('if (bl && bl.me) bl.me.inv = 1; 0');
+  const hit = async n => { for (let i = 0; i < n; i++) { const cells = a.x('[...bl.grid].map((v, i) => v === 2 ? i : -1).filter(i => i >= 0)'); if (!cells.length) return; const at = Math.round(a.x('performance.now() - bl.local')) + 2200, m = { t: 'bb', n: a.id + ':x' + W.now, c: cells[Math.floor(i * 7.7) % cells.length], own: a.id, r: 2, e: at }; for (const p of [a, b, c]) if (!p.cut) p.x(`bl.bombs.set(${JSON.stringify(m.n)}, { id: ${JSON.stringify(m.n)}, c: ${m.c}, own: ${JSON.stringify(m.own)}, r: 2, at: ${at} })`); await run(W, 400); } };
+  for (const p of [a, b, c]) p.x('blKill = () => {}'); W.cut(b.id, 7000); b.cut = 1; await hit(12); await run(W, 9000); ok(g().ph === 'run', '还在玩'); ok(!dif(a, b), `断网 7 秒回来：箱子跟房主一样（差 ${dif(a, b)} 格）`);
+  const d = await A.phone(W, 'pd', { name: '阿观', src }); d.x('joinRoom')(W.code); await until(W, () => d.x('!!bl'), 8000); await run(W, 7000); ok(!dif(a, d), `中途进来看的人：箱子跟房主一样（差 ${dif(a, d)} 格）`); clean(W);
+};
+
+// 4. 8 球：轮到的人切去看讯息（画面关了，线还连着）→ 跟断线一样，电脑帮他打，不可以一直等
+T[4] = async () => {
+  const [W, a, b] = await room(2, { seed: 12, src }), g = () => W.db().g; if (!await begin(W, [a, b], 'pool8')) return ok(false, '8 球开得起来'); await run(W, 3000);
+  const who = () => a.x('tqShooter(tqG())'); if (who() !== b.id) { await a.save(st => { st.g.turn = 1 - st.g.turn; }); await run(W, 1500); } ok(who() === b.id, '轮到小美'); const n = g().n; A.lock(W, b, 120000); await run(W, 32000); ok(g().n > n, `她画面关了半分钟：有人帮她打（第 ${n} 杆 → 第 ${g().n} 杆）`); clean(W);
+};
+
 (async () => { for (const k in T) if (!only.length || only.includes(k)) try { await T[k](); } catch (e) { ok(false, `第 ${k} 条跑不完 ` + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(bad ? `❌ ${bad} 个不对` : '✅ 全部对'); process.exit(bad ? 1 : 0); })();
