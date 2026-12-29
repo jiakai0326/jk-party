@@ -1,0 +1,12 @@
+ok   开始 
+FRAME swing cd 直 n=232 avg=0.585ms max=19.8
+FRAME swing cd 横 n=224 avg=0.791ms max=47.1
+FRAME swing play 直 n=312 avg=0.669ms max=5.4
+FRAME swing play 横 n=312 avg=0.753ms max=4.2
+FRAME swing play2 直 n=341 avg=0.708ms max=6.9
+FRAME swing play2 横 n=342 avg=0.729ms max=7.1
+ok   出局的人喊加油，在看的那个人头上有泡泡（两台手机都看得到） 
+ok   真的有荡出去（100 米以上） 729
+ok   结束 
+ok   没有报错 []
+ALL OK

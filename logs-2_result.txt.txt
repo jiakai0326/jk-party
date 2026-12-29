@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_six2perf:sprint 17s lane 1 | exit 1; ERRORS NEW [; BAD  | will run it again alone
+    | 'Jia: TypeError: fx.vib is not a function\n' +
+    | '    at UtilityScript.<anonymous> (<anonymous>:1:47)'
+    | ]
+    | 
+    | BAD
+RERUN t_six2perf:sprint alone (try 2 of 2) ...
+FAIL t_six2perf:sprint 17s lane 1 | exit 1; ERRORS NEW [; BAD  | failed twice (alone too): REAL FAILURE, going on with the rest
+    | 'Jia: TypeError: fx.vib is not a function\n' +
+    | '    at UtilityScript.<anonymous> (<anonymous>:1:47)'
+    | ]
+    | 
+    | BAD
+::error title=FAIL t_six2perf sprint (twice)::second try: exit 1; ERRORS NEW [; BAD %0A'Jia: TypeError: fx.vib is not a function\n' +%0A'    at UtilityScript.<anonymous> (<anonymous>:1:47)'%0A]%0A%0ABAD%0Afirst try: exit 1; ERRORS NEW [; BAD %0A'Jia: TypeError: fx.vib is not a function\n' +%0A'    at UtilityScript.<anonymous> (<anonymous>:1:47)'%0A]%0A%0ABAD
+
+REAL FAILURE: t_six2perf:sprint [exit 1; ERRORS NEW [; BAD ]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.6 min
+::error title=RED::FAIL t_six2perf:sprint 17s%0A0.6 min
+seconds: t_six2perf:sprint 17

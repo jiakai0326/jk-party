@@ -1,0 +1,23 @@
+  两边是不是新旧两版？ true/true
+sprint    mid80 0.758 -> 1.270 (68%) | 每秒 60 格要画多久 45 -> 76ms | med 0.70 -> 1.20 (71%) | p25 0.70 -> 1.20 (71%) | avg 0.83 -> 1.30 | p95 1.1 -> 1.7 | 换页后头两格不算 avg 0.81 -> 1.25 p95 1.1 -> 1.5 | drawn 600 -> 600 of 600 | hands off 60 -> 60 of 60 | play:run,play:run
+  ERRORS NEW [
+  'Jia: TypeError: fx.vib is not a function\n' +
+    '    at lk8Sprint (http://localhost:41929/:31794:571)\n' +
+    '    at Object.side (http://localhost:41929/:9666:24)\n' +
+    '    at azDraw (http://localhost:41929/:9472:88)\n' +
+    '    at loop (http://localhost:41929/:9441:1)\n' +
+    '    at go (http://localhost:41929/:15019:100)\n' +
+    '    at <anonymous>:8:203',
+  'Jia: TypeError: fx.vib is not a function\n' +
+    '    at lk8Sprint (http://localhost:41929/:31794:571)\n' +
+    '    at Object.side (http://localhost:41929/:9666:24)\n' +
+    '    at azDraw (http://localhost:41929/:9472:88)\n' +
+    '    at loop (http://localhost:41929/:9441:1)\n' +
+    '    at go (http://localhost:41929/:15019:100)\n' +
+    '    at window.__step (<anonymous>:7:181)\n' +
+    '    at eval (eval at evaluate (:377:30), <anonymous>:1:14)\n' +
+    '    at UtilityScript.evaluate (<anonymous>:379:16)\n' +
+    '    at UtilityScript.<anonymous> (<anonymous>:1:47)'
+]
+ 
+BAD
