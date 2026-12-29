@@ -106,7 +106,7 @@
   function dpSolo() { // 新来的人、朋友今天也没有人玩：大厅不要空空的，给他几个自己一个人就能玩的
     if (OFF || !dpNew(dpV().at, 864e5) || dpV().who !== me.id || dpList().some(p => p.id === me.id)) return ''; const L = shFeat().filter(k => GAMES[k].min <= 1 && shKeys().includes(k)).slice(0, 3); return L.length ? `${shH('先自己玩一局', '<small>不用等朋友</small>')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div>` : '';
   }
-  function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
+  function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'), top = !!h && !td && !shGet(() => CHAL.today() || CHAL.next(), null); if (c && !!e._top !== top) { top ? c.previousElementSibling.before(e) : c.after(e); e._top = top; } /* 没有挑战才放在「今天的挑战」上面；有份的，今天做了没比较重要，不可以被推到下面 */ if ((e._h || '') === h) return; e.innerHTML = e._h = h; dpBind(e); }
   function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
   setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && shAlive()) shT === 'hall' ? dpHall() : shT === 'me' && dpMe(); }); // 放着很久才回来：太旧就重新问（没过几分钟的不会问）
