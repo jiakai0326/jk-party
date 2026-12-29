@@ -7274,70 +7274,30 @@
   const txSee = (g, pid) => { const i = g.navs.indexOf(pid), n = g.navs.length; return !n ? (pid === g.driver ? [0, 1, 2] : []) : i < 0 ? [] : [0, 1, 2].filter(k => k % n === i % 3 || (n > 3 && k === i % 3)); }; // 我看得到哪几种障碍
   function txHostTick(g) {
     const now = performance.now(), key = g.stage + ':' + g.try;
-    if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; } // co.rx = 半路接手当房主：从大家看到的地方接下去，不是从头开
+    if (!co.t || co.t.key !== key) { const o = co.rx, d = o ? o.d : -1.5; co.t = { key, d, w: o && o.w != null ? o.w : f4TxW(g, d), hn: 0, hk: {}, lane: o ? o.l : 1, last: now, sent: 0, chk: Math.max(0, Math.floor(d) + 1), rows: txRows(g.seed, g.stage) }; } // co.rx = 半路接手当房主：从大家看到的地方接下去，不是从头开
     const t = co.t, dt = Math.min(0.2, (now - t.last) / 1000); t.last = now;
     if (g.ph !== 'run' || rNow() < g.st0) return;
-    t.d += txV(g.stage) * dt;
+    t.d += txV(g.stage) * dt; f4TxTick(g, t, key);
     while (t.chk < g.len && t.d >= t.chk) { // 车开到这一排了
-      const r = t.chk++, k = t.rows[r][t.lane];
+      const r = t.chk++, k = t.rows[r][t.lane]; if (k < 0) f4TxRow(g, t, r, key);
       if (k >= 0) saveOne(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.hit = { n: (q.hit ? q.hit.n : 0) + 1, r, k }; coHurt(st, q, q.driver); });
     }
     if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
-    if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane }); co.rx = { d: t.d, l: t.lane, at: now }; }
+    if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane, w: t.w, h: t.hn }); co.rx = { d: t.d, l: t.lane, w: t.w, h: t.hn, at: now }; }
   }
-  function txTick(g) { if (role === 'host') txHostTick(g); }
+  function txTick(g) { if (role === 'host') txHostTick(g); f4TxUi(g); }
   function txLane(l) { l = clamp(l, 0, 2); co.myLane = l; if (role === 'host') { if (co.t) co.t.lane = l; } else bcast({ t: 'txl', l }); }
-  function txFrame(g) {
-    const x = coCanvas('txCv', 360, 440); if (!x) return;
-    const rx = co.rx || { d: -1.5, l: 1, at: performance.now() }, run = g.ph === 'run' && rNow() >= g.st0;
-    const d = role === 'host' && co.t ? co.t.d : rx.d + (run ? txV(g.stage) * Math.min(0.6, (performance.now() - rx.at) / 1000) : 0);
-    const isD = g.driver === me.id, lane = isD && co.myLane != null ? co.myLane : role === 'host' && co.t ? co.t.lane : rx.l, see = txSee(g, me.id);
-    if (!co.rows || co.rowsK !== g.seed) { co.rows = txRows(g.seed, g.stage); co.rowsK = g.seed; }
-    const RH = 70, carY = 372, LW = 100, X0 = 30, yOf = r => carY - (r - d) * RH;
-    x.fillStyle = isD && g.navs.length ? '#0d0d12' : '#2b2f36'; x.fillRect(0, 0, 360, 440);
-    x.fillStyle = isD && g.navs.length ? '#15151c' : '#3a3f48'; x.fillRect(X0, 0, 300, 440);
-    x.strokeStyle = isD && g.navs.length ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.55)'; x.lineWidth = 4; x.setLineDash([26, 26]); x.lineDashOffset = -((d * RH) % 52);
-    for (const lx of [X0 + LW, X0 + 2 * LW]) { x.beginPath(); x.moveTo(lx, 0); x.lineTo(lx, 440); x.stroke(); }
-    x.setLineDash([]); x.fillStyle = '#f2c14e'; x.fillRect(X0 - 5, 0, 5, 440); x.fillRect(X0 + 300, 0, 5, 440);
-    const fy = yOf(g.len); if (fy > -30 && fy < 470) { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#fff' : '#111'; x.fillRect(X0 + i * 25, fy - 10, 25, 10); x.fillStyle = i % 2 ? '#111' : '#fff'; x.fillRect(X0 + i * 25, fy, 25, 10); } }
-    if (!(isD && g.navs.length)) for (let r = Math.max(0, Math.floor(d) - 1); r < Math.min(g.len, d + 7); r++) { const row = co.rows[r]; for (let l = 0; l < 3; l++) if (row[l] >= 0 && see.includes(row[l]) && r >= (co.t ? 0 : 0)) { const y = yOf(r); if (y < carY + 30) coEmo(x, TX_KIND[row[l]][0], X0 + l * LW + 50, y, 46); } }
-    else { x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 17px sans-serif'; x.textAlign = 'center'; x.fillText('你看不到路 🙈', 180, 120); x.font = '14px sans-serif'; x.fillStyle = 'rgba(255,255,255,.5)'; x.fillText('听他们喊：左！右！', 180, 148); }
-    const cx = X0 + lane * LW + 50; co.cx = co.cx == null ? cx : co.cx + (cx - co.cx) * 0.35;
-    const hitAge = g.hit ? fx.t(co.key + ':h:' + g.stage + ':' + g.try + ':' + g.hit.n) : 9999;
-    x.save(); x.translate(co.cx, carY); if (hitAge < 500) x.rotate(Math.sin(hitAge / 30) * 0.3); coEmo(x, '🚕', 0, 0, 54); x.restore();
-    if (hitAge < 700 && g.hit) { coEmo(x, '💥', co.cx, carY - 30, 50); }
-    if (rNow() < g.st0 && g.ph === 'run') { x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 170, 360, 90); x.fillStyle = '#fff'; x.font = '900 46px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.max(1, Math.ceil((g.st0 - rNow()) / 1000))), 180, 215); }
-    const mid = $('#coMid'); if (mid) mid.textContent = `${clamp(Math.round(d / g.len * 100), 0, 100)}%`;
-  }
+  const txFrame = g => f4TxDraw(g);
   const txSetupFn = g => txSetup(g);
   GAMES.taxi = {
-    icon: '🚕', name: '盲人司机', sub: '司机看不到路，大家喊左喊右', how: '每一关轮一个人当司机。司机的画面一片黑，看不到路上的东西，只能按左、右换线。其他人看得到障碍，但每个人只看到其中几种（你看到坑，他看到牛…），所以每个人都要喊！撞到一次扣一条命（3 条），开到终点就过关。越后面车越快、障碍越多。只有 2 个人的话，另一个人看到全部。', tags: ['合作', '派对', '动作'], color: '#e0b21f', min: 2, max: 12, chips: false, full: true, fresh: 2,
+    icon: '🚕', name: '盲人司机', sub: '司机看不到路，大家喊左喊右、按喇叭赶牛', how: '每一关轮一个人当司机。司机的画面一片黑，看不到路上的东西，只能按左、右换线。其他人看得到障碍，但每个人只看到其中几种（你看到坑，他看到牛…），所以每个人都要喊！撞到一次扣一条命（3 条），开到终点就过关。牛群挡住整条路的时候，坐车的人一起狂按喇叭，牛才走开。路边招手的客人开过去就上车，每 3 个加一条命。第 3 关开始有一段方向盘会装反，喊左会去右！越后面车越快、障碍越多。只有 2 个人的话，另一个人看到全部。', tags: ['合作', '派对', '动作'], color: '#e0b21f', min: 2, max: 12, chips: false, full: true, fresh: 2,
     settings(V) { return `<p class="hint">司机每关换人。坐车的人记得：你看得到的，别人可能看不到。${(V.best || {}).taxi ? `最远过了第 ${V.best.taxi} 关。` : ''}</p>`; },
     start(st, ids) { const rot = Math.floor(Math.random() * 12); return coNew(ids, g => { if (g.rot == null) g.rot = rot; txSetup(g); }); },
     acts: coActs(txSetupFn),
     stop() { if (co && co.gk === 'taxi') coStop(); },
     view(st) { return st.g; },
-    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.t = null, co.rx = { d: m.d, l: m.l, at: performance.now() }; if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
-    render(V) {
-      const g = V.g, K = `taxi:${V.gid}`, isD = g.driver === V.you, see = txSee(g, V.you); coInit('taxi', V, 50, txTick, txFrame);
-      let body, bar;
-      if (g.ph !== 'run') ({ body, bar } = coEnd(V, g, 'taxi', { next: `下一关换人开车，车更快、路上东西更多`, over: '💥 车撞烂了', tip: '坐车的人：早一点喊，讲清楚「左、中、右」哪条线' }));
-      else {
-        body = `<div class="tx-who">${avatar(g.driver, 'sm')} <b>${esc(pname(g.driver))}</b> 开车${isD ? '（就是你！）' : ''}</div><canvas id="txCv" class="co-cv"></canvas>`;
-        bar = isD ? `<div class="tx-btns"><button class="btn big nohold" id="txL">◀ 左</button><button class="btn big nohold" id="txR">右 ▶</button></div>` : `<div class="wait">${see.length ? `你看得到：${see.map(k => TX_KIND[k][0] + TX_KIND[k][1]).join('、')}${g.navs.length > 1 ? '（别的东西别人才看得到）' : ''}。喊给司机听！` : '这局你在旁边看'}</div>`;
-      }
-      return {
-        html: `<div class="smain crew co">${coHead(g, '0%')}${body}</div><div class="bar">${bar}</div>`,
-        bind() {
-          coBindEnd('taxi', g, K);
-          const cur = () => (co.myLane != null ? co.myLane : co.t ? co.t.lane : co.rx ? co.rx.l : 1);
-          const mv = dl => e => { e.preventDefault(); if (g.ph !== 'run') return; txLane(cur() + dl); sfx.tap(); fx.vib(12); };
-          const l = $('#txL'), r = $('#txR'); if (l) l.onpointerdown = mv(-1); if (r) r.onpointerdown = mv(1);
-          if (fx.once(K + ':new:' + g.stage + ':' + g.try)) { co.myLane = null; co.cx = null; co.rx = null; }
-          if (g.hit && fx.once(K + ':hs:' + g.stage + ':' + g.try + ':' + g.hit.n)) { sfx.boom(); fx.shake(); fx.flash(); fx.vib([80, 40, 80]); }
-        },
-      };
-    },
+    onMsg(m) { if (m.t === 'tx' && role !== 'host' && co && co.gk === 'taxi') co.t = null, co.rx = { d: m.d, l: m.l, w: m.w, h: m.h, at: performance.now() }; f4TxMsg(m); if (m.t === 'txl' && role === 'host' && co && co.t) co.t.lane = clamp(m.l | 0, 0, 2); },
+    render(V, A) { return f4Taxi(V, A); },
   };
 
   // ───────── 🚣 龙舟：只有一个人看得到石头，其他人摇手机划船 ─────────
