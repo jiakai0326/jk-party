@@ -80,7 +80,7 @@ T[8] = async () => {
     for (let r = 0; r < 2; r++) {
       if (!await begin(W, live(), k, OPT[k])) { note.push('开不起来'); break; } if (r && !(g().ids || []).includes('pk')) note.push('下一局没有他'); live().forEach(p => A.play(W, p)); const t0 = W.now; let did = 0, last = '', t = W.now;
       for (;;) {
-        if (!did && W.now - t0 > 6000) { did = 1; if (!r) { const h = W.db().hostId, o = L.find(p => p.id !== h); W.cut(h, 9e8); W.cut(o.id, 9e8); const d = await A.phone(W, 'pk', { name: '阿观', src }); d.x('joinRoom')(W.code); L.push(d); A.play(W, d); } else live().slice(0, -1).forEach(p => W.cut(p.id, 9e8)); }
+        if (!did && W.now - t0 > (k === 'flap' ? 1500 : 6000)) { did = 1; if (!r) { const h = W.db().hostId, o = L.find(p => p.id !== h); W.cut(h, 9e8); W.cut(o.id, 9e8); const d = await A.phone(W, 'pk', { name: '阿观', src }); d.x('joinRoom')(W.code); L.push(d); A.play(W, d); } else live().slice(0, -1).forEach(p => W.cut(p.id, 9e8)); }
         step(k, live()); await run(W, 500); const S = W.db(); if (S.phase !== 'play') { note.push('自己结束了'); break; } if (fin(S.g)) break; const j = sig(g()); if (j !== last) { last = j; t = W.now; } if (W.now - t > 260000 || W.now - t0 > 900000) { note.push(`第 ${r + 1} 局卡在 ${g().ph}`); break; }
       }
       tm.push(Math.round((W.now - t0) / 1000)); live().forEach(A.idle); await run(W, 24000); const js = JSON.stringify(W.db()); if (live().some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); const h = live().find(p => p.x('role') === 'host'); if (!h) { note.push('没有房主'); break; } h.x('lobby.toLobby')(); await run(W, 6000);
