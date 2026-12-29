@@ -27,14 +27,16 @@ const id = c => c.ev(() => window.__party.me.id);
   if (want('crew')) {
     console.log('── crew ──');
     // 房主的指令：机关在小明手机上（40 秒）。小明自己的指令 9 秒。小红没有指令（免得测试里超时）
-    await go('crew', `const pick = (own) => { const cid = g.panel[own][0], c = g.ctl[cid], cur = g.vals[cid]; return { cid, val: ['btn','hold','tap3'].includes(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? 2 : 1 }; };
+    await go('crew', `const pick = (own) => { const cid = g.panel[own].find(c => g.ctl[c].type !== 'duo'), c = g.ctl[cid], cur = g.vals[cid]; return { cid, val: ['btn','hold','tap3','pull','stir'].includes(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? 2 : 1 }; };
       const x = pick(A), y = pick(B); g.seq = 50; g.ord = { [H]: { n: 49, cid: x.cid, val: x.val, tx: 'x', dur: 40 }, [A]: { n: 50, cid: y.cid, val: y.val, tx: 'y', dur: 12 } };`);
     await ready('crew'); await leave(); const t0 = Date.now();
     say('crew: host notices he is gone (about 6 s)', await offA(), ((Date.now() - t0) / 1000).toFixed(1) + ' s');
     say('crew: his own instruction is taken away (nobody can read it out)', await G(h, '!g.ord[A]'));
-    const sc = await until(() => G(h, 'g.score >= 1'), 8000);
-    say('crew: the control on his phone is pressed for him, team scores, no life lost', !!sc && (await G(h, 'g.lives')) === 5, JSON.stringify(await G(h, '({ score: g.score, lives: g.lives, last: g.last })')));
-    await back(); say('crew: he comes back and gets an instruction again', (await onA()) && !!(await until(() => G(h, '!!g.ord[A]'), 5000)));
+    const mv = await G(h, '({ own: g.ctl[g.ord[H].cid].own, val: g.ord[H].val, cid: g.ord[H].cid, left: g.panel[A].length })'), nw = mv.own === H ? h : b;
+    say('crew: his controls moved to people who are here, and they are on that phone', mv.own !== A && !mv.left && !!(await until(() => nw.has(`[data-cwc="${mv.cid}"]`), 5000)), JSON.stringify(mv));
+    await nw.ev(([c, v]) => window.__party.x('cwAct')(c, v), [mv.cid, mv.val]); const sc = await until(() => G(h, 'g.score >= 1'), 8000);
+    say('crew: the moved control is pressed there, team scores, no life lost', !!sc && (await G(h, 'g.lives')) === 5, JSON.stringify(await G(h, '({ score: g.score, lives: g.lives, last: g.last })')));
+    await back(); say('crew: he comes back, gets his controls and an instruction again', (await onA()) && !!(await until(() => G(h, '!!g.ord[A] && g.panel[A].length === 4 && !Object.values(g.ctl).some(c => c.h)'), 5000)), JSON.stringify(await G(h, 'g.panel')));
   }
   if (want('chain')) {
     console.log('── chain ──');

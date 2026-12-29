@@ -200,6 +200,9 @@ t_chal_next 45
 # 勾勾乐整场打完：数据、评分、比分跟另外算的一样，每台手机一样（纯 node，每种网络 12 场）；比分赛的比分条
 t_hook_room 85
 t_hook_road 23
+
+t_hook_road 95
+t_hook_bot 60
 t_match 5
 # 谁赢谁输、今晚排行、个人数据、对决模式：几部手机跑整份 app（纯 node）
 t_win 30
@@ -237,6 +240,7 @@ t_gmb_all:3of5 23
 t_gmb_all:4of5 300
 t_gmb_all:5of5 30
 t_gmb_clk 25
+t_crew_rule 60
 t_gmb_away 25
 t_gmb_race 10
 t_gmb_secret 4
@@ -313,8 +317,16 @@ t_bump:dash,host,lock,ghost,reload 3
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+t_crew_shot 70
 
 # 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
 t_street_sim 5
 t_street_net 15
 t_street 120
+
+# 🤫 心有灵犀、谁是卧底、阿瓦隆：揭晓一步一步来，没翻开之前什么都看不出（纯 node）；t_talk_shot = 拍图
+t_talk 20
+t_talk_shot:mind 60
+t_talk_shot:spy 60
+t_talk_shot:avalon 90
+t_talk_shot:many 90
