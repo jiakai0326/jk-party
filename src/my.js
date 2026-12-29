@@ -652,7 +652,7 @@
     else if (now - M.catL > 5000 && Math.hypot(foc.x - M.cp[0], foc.z - M.cp[1]) < 17) { M.catT = M.catL = now; katMySay(M, '喵！', M.cp[0], 3.4, M.cp[1]); if (foc === me_) sfx.pop(); }
     // 🤢 撞到榴莲：附近的人捂鼻子
     for (const id of G.ids) { const c = katOf(id); if (!c) continue; const s = c.sp > 0; if (s && !M.sp[id]) for (const m of T.mov) { const [x, z] = katMovAt(T, m, el); if (Math.hypot(c.x - x, c.z - z) < 7) { M.stT = now + 2000; M.sx = c.x; M.sz = c.z; katMySay(M, '🤢 好臭！', c.x, 4, c.z, 1700); break; } } M.sp[id] = s; }
-    if (M.stT) { const on = now < M.stT; for (const id of G.ids) { const c = katOf(id), q = r3.cars[id]; if (!c || !q) continue; if (on && !M.heads[id] && Math.hypot(c.x - M.sx, c.z - M.sz) < 18) { M.heads[id] = q.head.material.map; q.head.material.map = M.stink || (M.stink = r3.emo('🤢')); } else if (!on && M.heads[id]) { q.head.material.map = M.heads[id]; M.heads[id] = 0; } } if (!on) M.stT = 0; }
+    if (M.stT) { const on = now < M.stT; for (const id of G.ids) { const c = katOf(id), q = r3.cars[id]; if (!c || !q) continue; if (on && !M.heads[id] && Math.hypot(c.x - M.sx, c.z - M.sz) < 18) { M.heads[id] = 1; c.stk = M.stT; } else if (!on && M.heads[id]) M.heads[id] = 0; } if (!on) M.stT = 0; }
     // 📸 电子眼：喷着火经过就拍一张
     if (me_ && !me_.fin && G.ph === 'play') { const d = katWrap(me_.pr - M.P.camI, T.N); if (d >= 0 && d < 5 && me_.cut < 0 && M.camLap !== me_.lapN) { M.camLap = me_.lapN; if (me_.v > KAT.V * 1.04) { M.camN++; M.flash = now; katMySay(M, M.camN > 1 ? `📸 又超速！saman RM${M.camN * 150}` : '📸 超速！saman RM150', 0, 0, null, 1900); sfx.tick(); } } }
     // 🌧️ 一场下一次雨：收衫、撑伞

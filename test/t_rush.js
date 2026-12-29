@@ -48,9 +48,10 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   say('solo: round 1 of 3, 6 go through', g.round === 1 && g.kind === 'spin' && g.need === 6 && g.alive.length === 8, JSON.stringify([g.round, g.kind, g.need]));
   say('solo: plays without network (local mode)', await X(s, () => window.__party.x('obLocal')()));
   say('pad + HUD there', (await s.has('#obJoy')) && (await s.has('#obJump')) && (await s.has('#obDive')) && (await s.has('#obInfo')) && (await s.has('#obMid')) && (await s.has('#obMsg')));
-  await until(() => X(s, () => !!window.__party.x('ob').r3), 6000, 100);
-  say('3D on', await X(s, () => !!window.__party.x('ob').r3), await s.has('#obCv canvas.ob3d'));
   say('countdown card shows the round and the rule', /转转棒/.test(await X(s, () => document.querySelector('#obMsg').textContent)) && /前 6 名/.test(await X(s, () => document.querySelector('#obMsg').textContent)), await X(s, () => document.querySelector('#obMsg').textContent));
+  const t3 = Date.now();
+  await until(() => X(s, () => !!window.__party.x('ob').r3), 6000, 100);
+  say('3D on', await X(s, () => !!window.__party.x('ob').r3), [await s.has('#obCv canvas.ob3d'), Date.now() - t3 + ' ms', await X(s, () => +window.__party.x('obEl')(window.__party.state().g).toFixed(1))]);
   await s.shot('rush_count');
   let L = await hudHit(s); say('countdown: nothing covers the HUD', L.bad.length === 0 && /Msg/.test(L.boxes), JSON.stringify(L));
   await still(s); await live(s, 1);
@@ -241,7 +242,9 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   await still(h); for (const c of [h, b]) await live(c, 1);
   await toFin(b); await sleep(150); await ptr(b, '#obJoy', 'pointerdown', 0.5, 0.5); await ptr(b, '#obJoy', 'pointermove', 0.5, 0.1);
   g = await until(async () => { const g = await G(h); return g.q.includes(bid) && g; }, 6000, 60);
-  say('guest crosses the line → host records it', !!g && g.q[0] === bid && /1 \/ 6/.test(await X(h, () => document.querySelector('#obMid').textContent)));
+  say('guest crosses the line → host records it', !!g && g.q[0] === bid, JSON.stringify([g && g.q, (await G(h)).q, bid, await X(b, () => { const m = window.__party.x('ob').me; return m && { z: +m.z.toFixed(1), y: +m.y.toFixed(1), fin: m.fin, gnd: m.gnd }; })]));
+  const mid = () => X(h, () => document.querySelector('#obMid').textContent), t6 = Date.now(), sixth = await until(async () => /1 \/ 6/.test(await mid()), 2000, 40); /* 上面那格每 0.1 秒才更新一次 */
+  say('host HUD shows 1 / 6 soon after', !!sixth, [await mid(), Date.now() - t6 + ' ms']);
   await X(h, () => window.__party.lobby.toLobby()); await sleep(500);
   say('lobby again on both', (await h.st()).phase === 'lobby' && (await b.st()).phase === 'lobby' && await X(b, () => window.__party.x('ob') === null));
   await h.page.close(); await b.page.close();
