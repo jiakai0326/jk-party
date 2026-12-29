@@ -249,7 +249,7 @@
   function sfAway(st, off) { const g = st.g; if (g.v !== 2) return false; if (g.ph === 'pick') { const l = g.pair.filter(id => off(id) && !g.picked[id]); if (!l.length) return false; for (const id of l) g.picked[id] = 1; if (g.pair.every(id => g.picked[id])) g.ph = 'fight'; return; } if (g.ph !== 'fight' && g.ph !== 'between') return false; const l = g.pair.filter(id => !isBot(id) && off(id) && !(g.auto || {})[id]); if (!l.length) return false; g.auto = { ...(g.auto || {}) }; for (const id of l) g.auto[id] = 1; }
 
   function sfFrame() {
-    const G = sfGet(), w = sf; if (!G || !w || G.v !== 2) return; const now = performance.now(), raw = (now - w.last) / 1000, dt = Math.min(0.05, raw); w.last = now; if (!w.canvas.isConnected || G.ph === 'pick') return;
+    const G = sfGet(), w = sf; if (!G || !w || G.v !== 2) return; w.fr = (w.fr || 0) + 1; const now = performance.now(), raw = (now - w.last) / 1000, dt = Math.min(0.05, raw); w.last = now; if (!w.canvas.isConnected || G.ph === 'pick') return;
     if (w.round !== G.round || !w.L) sfRound(G); const L = w.L, N = L.N; if (G.ph !== 'fight' && !w.end) { w.end = now; if (N.s.ov >= 0 || w.hold) L.own = [true, true]; w.hold = 0; } sfOwnUp(G);
     let n = 0; if (w.pz) L.acc = 0; /* 测试拍照：停在这一格 */ else if (w.hold) { if (now > w.hold) { w.hold = 0; if (w.old) w.old = null; } else sfAsk(); }
     else if (G.ph === 'fight' || N.s.ov >= 0) { const slow = w.koT && now - w.koT < 850 ? 0.3 : 1; n = L.tick(now, raw * 1000 * slow); if (n > 0 && G.ph === 'fight') sfBots(G); }
@@ -479,10 +479,10 @@
   }
   function sfBind(w) { // 手指：滑一点点就出招，不用等放手；同一根手指可以一直滑
     const pad = $('#sfPad'); if (!pad) return; const F = w.fg || (w.fg = {}); w.tap = w.tap || -1e9;
-    pad.onpointerdown = e => { e.preventDefault(); const now = performance.now(); F[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: e.timeStamp, t: now, d: '', n: 0 }; const G = sfGet(), i = G ? G.pair.indexOf(me.id) : -1; if (i >= 0 && w.L && w.L.N.s.p[i].st === 'stun') { F[e.pointerId].n = 1; sfIn('m'); } };
+    pad.onpointerdown = e => { e.preventDefault(); const now = performance.now(); F[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, lt: e.timeStamp, fr: w.fr || 0, t: now, d: '', n: 0 }; const G = sfGet(), i = G ? G.pair.indexOf(me.id) : -1; if (i >= 0 && w.L && w.L.N.s.p[i].st === 'stun') { F[e.pointerId].n = 1; sfIn('m'); } };
   }
   function sfSwipe(f, x, y, now) { // 一直往同一边滑 = 一下；停一下再滑、换方向 = 新的一下
-    if (Math.abs(x - f.lx) + Math.abs(y - f.ly) > 3) { if (now - f.lt > 110) { f.d = ''; f.x = f.lx; f.y = f.ly; } f.lx = x; f.ly = y; f.lt = now; }
+    if (Math.abs(x - f.lx) + Math.abs(y - f.ly) > 3) { const fr = (sf && sf.fr) || 0; if (now - f.lt > 110 && fr - f.fr > 3) { f.d = ''; f.x = f.lx; f.y = f.ly; } f.lx = x; f.ly = y; f.lt = now; f.fr = fr; } // 要真的停住（画面有照样画了几格）才算停；手机卡一下不算，不然滑一次会变两招
     if ((f.d === 'u' && y < f.y) || (f.d === 'd' && y > f.y) || (f.d === 'l' && x < f.x) || (f.d === 'r' && x > f.x)) { f.x = x; f.y = y; } // 从最远的那一点开始算，回头马上就有反应
     const dx = x - f.x, dy = y - f.y, ax = Math.abs(dx), ay = Math.abs(dy); if (Math.max(ax, ay) < 20) return; const d = ax > ay * 1.15 ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'; f.x = x; f.y = y; if (d === f.d) return; f.d = d; f.n++; sfIn(d);
   }
