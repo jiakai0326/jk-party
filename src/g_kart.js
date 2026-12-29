@@ -10,8 +10,8 @@
   // 画面：three.js（cmLoad3()）；载不到 / 太卡（< 18 帧）→ 2D 俯视，照样能玩。
   // 前缀：JS / DOM id / 讯息 = kat，CSS = .kat-（kt 已经被别的游戏用了）。
   const KAT = { V: 27, ACC: 0.9, HW: 7, M: 4, TURN: 1.55, GRIP: 7, DGRIP: 3.4, SGRIP: 1.1, ROUGH: 0.55, PADT: 1.1, PADK: 1.38, CHILI: 1.7, CHILIK: 1.5, D1: 0.55, D2: 1.3, DB1: 0.7, DB2: 1.25,
-    SPIN: 1.1, SAFE: 1.3, SNAIL: 3.5, SNAILK: 0.6, SHIELD: 9, HORN_R: 13, SOAP_T: 30, BOX_T: 2.5, CD: 4, SEND: 80, BSEND: 130, END_AFTER: 30, MAXT: 300, G: 22, JUMP: 9.2, CR: 1.2, SLOW: 0.055, HFOV: 54, CATCH: 0.06 };
-  const KAT_IT = { chili: { e: '🌶️', n: '辣椒' }, shield: { e: '🫧', n: '泡泡盾' }, soap: { e: '🧼', n: '肥皂' }, snail: { e: '🐌', n: '蜗牛' }, horn: { e: '📢', n: '大喇叭' } }, KAT_IK = Object.keys(KAT_IT);
+    SPIN: 1.1, SAFE: 1.3, SNAIL: 3.5, SNAILK: 0.6, SHIELD: 9, HORN_R: 13, SOAP_T: 30, BOX_T: 2.5, CD: 4, SEND: 80, BSEND: 130, END_AFTER: 30, MAXT: 300, G: 22, JUMP: 9.2, CR: 1.2, ROCKT: 3, ROCKK: 1.55, DRAFT: 0.8, SLOW: 0.055, HFOV: 54, CATCH: 0.06 };
+  const KAT_IT = { chili: { e: '🌶️', n: '辣椒' }, shield: { e: '🫧', n: '泡泡盾' }, soap: { e: '🧼', n: '肥皂' }, snail: { e: '🐌', n: '蜗牛' }, horn: { e: '📢', n: '大喇叭' }, rocket: { e: '🚀', n: '火箭' } }, KAT_IK = Object.keys(KAT_IT);
   const KAT_TC = ['#e5484d', '#4c7dff'], KAT_TN = ['🔴 红队', '🔵 蓝队'];
   const KAT_TH = {
     bay: { sky: 0x8fd3f0, fog: [150, 520], ground: '#dcc88f', sh: '#cdb87c', road: '#5d6068', line: '#f4f1e8', curb: ['#e5484d', '#f4f1e8'], wall: ['#f2efe6', '#2f9bd1'], dirt: '#b99a5b', river: '#3aa7d8', pud: '#58b9e6', hemi: [0xffffff, 0xcab98a, 1.05], sun: [0xfff1d0, 1.1], mov: '🦀', movN: '螃蟹' },
@@ -61,6 +61,13 @@
 .kat-lap{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:5px 12px 6px;text-align:center;white-space:nowrap;line-height:1.15}
 .kat-lap b{display:block;font:900 16px var(--fd);color:var(--gold2)}
 .kat-lap span{font-size:12px;color:var(--ink)}
+.kat-pos{align-items:center}
+.kat-pos img{width:38px;height:38px;margin:-2px 0 -4px -6px;display:none}
+.kat-pos img[src]{display:block}
+.kat-pos img.bump{animation:katPop .3s ease-out}
+.kat-lap.last{border-color:#ff8a4a;box-shadow:0 0 0 3px rgba(255,120,60,.25),0 6px 18px rgba(0,0,0,.35)}
+.erow .fun{display:block;font-size:11.5px;line-height:1.35;font-weight:600;color:#ffe08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:372px){.kat-pos img{display:none!important}}
 #katCv canvas.kat-map{position:absolute;inset:auto;left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;width:92px;height:92px;border-radius:14px;border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.4);background:rgba(18,29,65,.6)}
 .kat-set{position:absolute;pointer-events:auto;right:calc(8px + env(safe-area-inset-right));top:108px;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair2);background:rgba(18,29,65,.66);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .kat-feed{position:absolute;left:calc(8px + env(safe-area-inset-left));top:66px;width:210px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -143,6 +150,9 @@
 }
 `; document.head.appendChild(s); })();
 
+  // 🏷️ 结束时每个人一个好笑的称号（漂移小车、布丁大闯关、孤岛狙击共用）：L = [[分数(id), 至少几分, 文字(id, 分数)]…]，排前面的先挑人；一个称号只给一个人，全部人都有
+  function rcFun(ids, L, rest) { const out = {}; for (const [f, min, t] of L) { const q = ids.filter(id => !out[id]).map(id => [id, +f(id) || 0]).filter(x => x[1] >= min).sort((a, b) => b[1] - a[1])[0]; if (q) out[q[0]] = t(q[0], q[1]); } ids.forEach((id, i) => { if (!out[id]) out[id] = rest(id, i); }); return out; }
+  const rcFunH = (g, id) => (g.fun && typeof g.fun[id] === 'string' ? `<small class="fun">${esc(g.fun[id])}</small>` : '');
   // ── 小工具 ──
   const katG = () => S && S.phase === 'play' && S.game === 'kart' && S.g;
   const katEl = G => fx.t('katq:' + G.seed) / 1000 - KAT.CD + (kat ? kat.tOff || 0 : 0); // 这台手机第一次看到这一局 = 开始倒数（tOff：测试用，快转）
@@ -159,6 +169,8 @@
   const katOf = id => (!kat ? null : id === me.id && kat.me ? kat.me : kat.bots[id] || kat.pos[id] || null);
   const katFoe = (G, a, b) => a !== b && !(G.team && G.team[a] != null && G.team[a] === G.team[b]);
   const katName = id => (id === me.id ? '你' : pname(id));
+  const katNm = id => { const n = katName(id); return esc(n.length > 7 ? n.slice(0, 6) + '…' : n); };
+  const katSay = (h, ms, lv) => { const now = performance.now(), n = kat.note; if (n && n.t > now && (n.lv || 0) > (lv || 0)) return; kat.note = { h, t: now + (ms || 1400), lv: lv || 0 }; }; // 画面中间那一句（lv 大的先）
   const katTime = ms => { ms = Math.max(0, Math.round(ms)); const m = Math.floor(ms / 60000), s = (ms % 60000) / 1000; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
   const katNum = (v, d) => +(+v).toFixed(d);
   const katVfov = (W, H) => clamp(2 * Math.atan(Math.tan(KAT.HFOV * Math.PI / 360) / (W / H)) * 180 / Math.PI, 52, 86);
@@ -207,7 +219,7 @@
   function katGrid(T, k) { const row = Math.floor(k / 2), i = (((T.N - 4 - row * 3) % T.N) + T.N) % T.N, lat = k % 2 ? 2.7 : -2.7; return { i, lat, x: T.px[i] + T.nx[i] * lat, z: T.pz[i] + T.nz[i] * lat, h: Math.atan2(T.tx[i], T.tz[i]), tot: -(4 + row * 3) }; }
   function katCar(id, T, k) {
     const g = katGrid(T, k);
-    return { id, x: g.x, z: g.z, h: g.h, va: g.h, v: 0, y: 0, vy: 0, st: 0, dr: 0, dd: 0, dc: 0, bo: 0, bk: 1, sp: 0, inv: 0, sn: 0, sh: 0, sl: 0, it: null, itR: 0, i: g.i, pr: g.i, lat: g.lat, tot: g.tot, cut: -1, cj: 0, sur: 0, ww: 0, fin: 0, k: 1, bump: 0, slot: k, spA: 0, stuck: 0, lapN: 0 };
+    return { id, x: g.x, z: g.z, h: g.h, va: g.h, v: 0, y: 0, vy: 0, st: 0, dr: 0, dd: 0, dc: 0, bo: 0, bk: 1, sp: 0, inv: 0, sn: 0, sh: 0, sl: 0, it: null, itR: 0, i: g.i, pr: g.i, lat: g.lat, tot: g.tot, cut: -1, cj: 0, sur: 0, ww: 0, fin: 0, k: 1, bump: 0, rt: 0, cb: 0, dw: 0, slot: k, spA: 0, stuck: 0, lapN: 0 };
   }
   function katPut(c, i, lat, v) { // 把车摆到赛道第 i 个点（离中线 lat 米）、车头朝前；跑了多远跟着算
     const T = kat.T; i = ((Math.round(i) % T.N) + T.N) % T.N; lat = lat || 0;
@@ -244,7 +256,7 @@
   }
   function katStep(c, inp, dt, el, mine) { // 一台车走一格（自己的车 / 房主手机上的电脑车 用同一套）
     const T = kat.T;
-    for (const k of ['bo', 'sp', 'inv', 'sn', 'sh', 'sl', 'bump']) c[k] = Math.max(0, c[k] - dt);
+    for (const k of ['bo', 'sp', 'inv', 'sn', 'sh', 'sl', 'bump', 'rt']) c[k] = Math.max(0, c[k] - dt);
     const s = c.sp > 0 ? 0 : clamp(inp.s, -1, 1), air = c.y > 0.01; c.st += (s - c.st) * Math.min(1, dt * 10);
     let top = KAT.V * (c.k || 1) * (c.sn > 0 ? KAT.SNAILK : 1);
     if (c.bo > 0) top *= c.bk; else if (c.sur && !air) top *= KAT.ROUGH;
@@ -252,7 +264,7 @@
     // 甩尾：按住 + 有在转弯 → 车屁股甩出去、转得更急；放手 → 喷火
     if (inp.d && !c.dr && !air && c.sp <= 0 && c.v > KAT.V * 0.45 && Math.abs(c.st) > 0.25) { c.dr = 1; c.dd = Math.sign(c.st); c.dc = 0; }
     if (c.dr) {
-      if (!inp.d || c.sp > 0 || c.v < KAT.V * 0.3) { if (c.sp <= 0 && c.dc >= KAT.D1) { const big = c.dc >= KAT.D2; katBoost(c, big ? KAT.DB2 : KAT.DB1, big ? 1.42 : 1.3); if (mine) kat.note = { h: big ? '🔥 大喷！' : '💨 喷！', t: performance.now() + 700 }; } c.dr = 0; c.dc = 0; }
+      if (!inp.d || c.sp > 0 || c.v < KAT.V * 0.3) { if (c.sp <= 0 && c.dc >= KAT.D1) { const big = c.dc >= KAT.D2; c.cb = big ? (c.cb || 0) + 1 : 0; katBoost(c, big ? KAT.DB2 + Math.min(3, c.cb - 1) * 0.12 : KAT.DB1, big ? 1.42 : 1.3); if (mine) { katSay(big ? (c.cb > 1 ? `🔥 大喷 ×${c.cb}！` : '🔥 大喷！') : '💨 喷！', 700); if (c.cb > 2) sfx.big(); } } c.dr = 0; c.dc = 0; }
       else { const was = c.dc; c.dc += dt * (c.st * c.dd > 0.15 ? 1 : 0.4); if (mine && ((was < KAT.D1 && c.dc >= KAT.D1) || (was < KAT.D2 && c.dc >= KAT.D2))) { sfx.chip(); fx.vib(12); } }
     }
     const vk = Math.min(1, c.v / 9);
@@ -269,7 +281,7 @@
     if (c.sp > 0) c.spA += dt * 13; else c.spA = 0;
     if (!c.fin) katTouch(c, el, mine);
     const lapN = Math.floor(c.tot / T.N);
-    if (lapN > c.lapN && !c.fin && !kat.over) { c.lapN = lapN; if (lapN >= kat.laps) { c.fin = Math.max(1, Math.round(el * 1000)); c.it = null; c.itR = 0; c.sh = 0; c.sn = 0; if (mine) katMyFinish(c); } else if (mine && lapN > 0) { kat.note = { h: lapN === kat.laps - 1 ? '🔥 最后一圈！' : `第 ${lapN + 1} 圈`, t: performance.now() + 1500 }; sfx.ok(); } }
+    if (lapN > c.lapN && !c.fin && !kat.over) { c.lapN = lapN; if (lapN >= kat.laps) { c.fin = Math.max(1, Math.round(el * 1000)); c.it = null; c.itR = 0; c.sh = 0; c.sn = 0; if (mine) katMyFinish(c); } else if (mine && lapN > 0) { katSay(lapN === kat.laps - 1 ? '🔥 最后一圈！' : `第 ${lapN + 1} 圈`, 1500, 3); lapN === kat.laps - 1 ? sfx.big() : sfx.ok(); } }
     if (c.v < 3.5 && el > 1.5 && c.sp <= 0) c.stuck += dt; else c.stuck = 0;
   }
   function katTouch(c, el, mine) { // 这台车碰到什么（加速带、跳台、水坑、会动的障碍、礼物盒、肥皂）——每台手机只判自己管的车
@@ -284,14 +296,16 @@
     }
     if (low) {
       for (const p of T.pud) if (Math.hypot(c.x - p.x, c.z - p.z) < p.r + 0.4) { if (mine && c.sl <= 0) sfx.tap(); c.sl = 0.55; if (T.th === 'lava') c.v *= 0.985; }
-      for (const m of T.mov) { const [mx, mz] = katMovAt(T, m, el); if (Math.hypot(c.x - mx, c.z - mz) < m.r + KAT.CR) katHit(c, 'mov'); }
+      for (const m of T.mov) { const [mx, mz] = katMovAt(T, m, el); if (!katScared(m, el) && Math.hypot(c.x - mx, c.z - mz) < m.r + KAT.CR) katHit(c, 'mov'); }
       if (!c.it && c.itR <= 0) T.boxes.forEach((b, bi) => { if ((kat.boxT[bi] || 0) <= now && !c.it && c.itR <= 0 && Math.hypot(c.x - b.x, c.z - b.z) < 2.1) { kat.boxT[bi] = now + KAT.BOX_T * 1000; c.itR = 0.9; katSend({ t: 'katb', i: bi }); if (mine) sfx.dice(); } });
       for (const s of kat.soaps) if (!s.dead && (s.by !== c.id || s.t > 1.2) && Math.hypot(c.x - s.x, c.z - s.z) < 1.7 && c.inv <= 0) { const G = katG(); if (G && s.by !== c.id && !katFoe(G, s.by, c.id)) continue; s.dead = 1; katHit(c, 'soap', s.by, s.n); }
     }
   }
+  const katScared = (m, el) => { const t = el - ((kat && kat.scare && kat.scare[kat.T.mov.indexOf(m)]) || -99); return t >= 0 && t < 3.2 ? t : 0; }; // 🥚 对着螃蟹 / 滚石按大喇叭：吓到飞起来，3 秒后才掉回来
   function katRoll(c) { // 抽道具：越后面越容易拿辣椒 / 蜗牛，前面多半是肥皂 / 泡泡盾
     const n = kat.rk.length, rk = Math.max(0, kat.rk.indexOf(c.id)), f = n > 1 ? rk / (n - 1) : 0.5;
-    const w = { chili: 10 + 40 * f, shield: 30 - 18 * f, soap: 34 - 28 * f, horn: 14, snail: rk === 0 ? 0 : 6 + 26 * f };
+    const ld = katOf(kat.rk[0]), gap = ld ? ld.tot - c.tot : 0, w = { chili: 10 + 40 * f, shield: 30 - 18 * f, soap: 34 - 28 * f, horn: 14, snail: rk === 0 ? 0 : 6 + 26 * f, rocket: f > 0.5 && gap > 9 ? (isBot(c.id) ? 10 : 34) * f + Math.min(20, gap * 0.3) : 0 }; // 🚀 火箭：落后很多才抽得到
+   
     if (kat.force) return kat.force;
     let r = Math.random() * KAT_IK.reduce((a, k) => a + w[k], 0); for (const k of KAT_IK) { r -= w[k]; if (r <= 0) return k; } return 'chili';
   }
@@ -299,16 +313,36 @@
   function katHit(c, k, by, n) { // 被打中（只有负责这台车的手机会叫）：有泡泡盾就挡掉；不然打转 / 被蜗牛黏住
     if (c.fin || c.inv > 0) return false; const mine = c === kat.me;
     if (c.sh > 0) { c.sh = 0; c.inv = 0.6; katEv({ t: 'kath', id: c.id, k: 'blk', n }); if (mine) { sfx.pop(); fx.vib(15); } return false; }
-    if (k === 'snail') { c.sn = KAT.SNAIL; c.inv = 0.3; } else { c.sp = KAT.SPIN; c.inv = KAT.SPIN + KAT.SAFE; c.dr = 0; c.dc = 0; c.bo = 0; }
+    if (k === 'snail') { c.sn = KAT.SNAIL; c.inv = 0.3; } else { c.sp = KAT.SPIN; c.inv = KAT.SPIN + KAT.SAFE; c.dr = 0; c.dc = 0; c.bo = 0; c.cb = 0; }
     katEv({ t: 'kath', id: c.id, k, by, n });
     if (mine) { k === 'snail' ? sfx.fart(0.7) : sfx.die(); fx.vib(k === 'snail' ? 40 : 120); kat.shake = 0.45; kat.hurt = k === 'snail' ? 0 : 0.35; }
     return true;
   }
-  function katEv(m) { katFeed(m); katNow(m); }
+  function katEv(m) { katFeed(m); katSaw(m); katNow(m); }
+  const katS = id => kat.st[id] || (kat.st[id] = { hit: 0, by: 0, mov: 0, own: 0, dr: 0, lead: 0, low: 0, blk: 0 });
+  function katSaw(m) { // 每台手机都记：谁整了谁几次（结束的称号用）+ 有人整我 = 我的仇人
+    const s = katS(m.id), n = performance.now(); if (m.k === 'blk') { s.blk++; return; } if (m.k === 'mov') s.mov++; else if (m.by === m.id) s.own++; else { s.hit++; if (m.by) katS(m.by).by++; }
+    const c = kat.md; c[m.id] = ['ko', n + 1300]; if (m.k === 'snail') c[m.id] = ['angry', n + KAT.SNAIL * 1000]; if (!m.by || m.by === m.id) return; c[m.by] = ['smug', n + 1800];
+    const e = m.k === 'rocket' ? '🚀' : (KAT_IT[m.k] || {}).e || '';
+    if (m.id === me.id) { kat.foe = m.by; katSay(`😡 ${katNm(m.by)} ${e} 整你！追上去报仇`, 2000, 2); }
+    else if (m.by === me.id) { const back = kat.foe === m.id; if (back) kat.foe = null; katSay(back ? `😎 报仇成功！${katNm(m.id)} 中招` : `😈 整到 ${katNm(m.id)} 了！`, 1600, 2); if (back) sfx.big(); }
+  }
+  function katPass(a, b) { // 名次变了：超车的得意、被超的生气；跟我有关、跟真人有关的才喊出来
+    const n = performance.now(), i0 = a.indexOf(me.id), i1 = b.indexOf(me.id);
+    for (const id of b) { const x = a.indexOf(id), y = b.indexOf(id); if (x < 0 || x === y) continue; const q = kat.md[id]; if (!q || q[1] < n) kat.md[id] = [y < x ? 'smug' : 'angry', n + 1400]; }
+    if (i0 < 0 || i0 === i1 || !kat.me || kat.me.fin || n - (kat.passT || 0) < 1800) return;
+    if (i1 < i0) { const beat = b.slice(i1 + 1).filter(id => a.indexOf(id) < i0), foe = beat.includes(kat.foe), hum = beat.find(id => !isBot(id)); if (!beat.length) return; kat.passT = n; if (foe) kat.foe = null; katSay(foe ? '😎 报仇成功！超过去了' : i1 === 0 ? '👑 你第一名了！' : hum ? `👋 超过 ${katNm(hum)} 了！` : `⬆️ 第 ${i1 + 1} 名`, foe || i1 === 0 || hum ? 1500 : 800, foe || i1 === 0 || hum ? 1 : 0); if (foe || i1 === 0) sfx.ok(); }
+    else { const hum = b.slice(0, i1).find(id => !isBot(id) && a.indexOf(id) > i0); if (hum) { kat.passT = n; katSay(`😱 ${katNm(hum)} 超过你了！`, 1500, 1); fx.vib(25); } }
+  }
+  function katDraft(c, dt) { // 🌬️ 借风：紧紧跟在别人后面一下子，就会被吸过去冲一下（真人才有）
+    let on = 0; if (c.dw < 0) { c.dw = Math.min(0, c.dw + dt); return; }
+    if (c.v > 15 && c.bo <= 0 && c.sp <= 0 && c.sn <= 0 && !c.dr && c.y < 0.1) for (const id of kat.rk) { const o = id !== c.id && katOf(id); if (!o || !(o.v > 12)) continue; const dx = o.x - c.x, dz = o.z - c.z, s = Math.sin(c.h), q = Math.cos(c.h), f = dx * s + dz * q; if (f > 2.6 && f < 14 && Math.abs(dx * q - dz * s) < 1.9) { on = 1; break; } }
+    c.dw = on ? c.dw + dt : Math.max(0, c.dw - dt * 2); if (c.dw >= KAT.DRAFT) { c.dw = -1.6; katBoost(c, 0.9, 1.3); katSay('🌬️ 借到风，冲！', 800); }
+  }
   function katFeed(m) { // 左上角的小消息：只放跟真人有关的
     if (!kat || (isBot(m.id) && (!m.by || isBot(m.by)))) return;
     const a = `<b>${esc(katName(m.id))}</b>`, b = m.by ? `<b>${esc(katName(m.by))}</b>` : '', T = KAT_TH[kat.T.th];
-    const h = m.k === 'blk' ? `🫧 ${a} 挡住了` : m.k === 'soap' ? `🧼 ${a} 踩到${m.by === m.id ? '自己的' : m.by ? ' ' + b + ' 的' : ''}肥皂` : m.k === 'snail' ? `🐌 ${b} 黏住 ${a}` : m.k === 'horn' ? `📢 ${b} 震到 ${a}` : m.k === 'mov' ? `${T.mov} ${a} 撞到${T.movN}` : '';
+    const h = m.k === 'blk' ? `🫧 ${a} 挡住了` : m.k === 'soap' ? `🧼 ${a} 踩到${m.by === m.id ? '自己的' : m.by ? ' ' + b + ' 的' : ''}肥皂` : m.k === 'snail' ? `🐌 ${b} 黏住 ${a}` : m.k === 'horn' ? `📢 ${b} 震到 ${a}` : m.k === 'mov' ? `${T.mov} ${a} 撞到${T.movN}` : m.k === 'rocket' ? `🚀 ${b} 撞飞 ${a}` : '';
     if (!h) return; kat.feed.push({ h, t: performance.now(), me: m.id === me.id || m.by === me.id }); if (kat.feed.length > 3) kat.feed.shift(); kat.feedDirty = 1;
   }
   function katUse(c) { // 用道具
@@ -319,15 +353,16 @@
     else if (k === 'soap') { m.n = c.id.slice(-5) + '.' + ++kat.sn; m.x = katNum(c.x - Math.sin(c.h) * 3.4, 1); m.z = katNum(c.z - Math.cos(c.h) * 3.4, 1); }
     else if (k === 'snail') { m.to = kat.rk.find(id => id !== c.id && katFoe(G, c.id, id) && !(katOf(id) || {}).fin) || null; if (!m.to) { c.it = k; if (mine) fx.toast('前面没有对手可以黏'); return false; } }
     else if (k === 'horn') { m.x = katNum(c.x, 1); m.z = katNum(c.z, 1); }
+    else if (k === 'rocket') { c.rt = KAT.ROCKT; c.inv = KAT.ROCKT + 0.8; c.sn = 0; c.dr = 0; c.dc = 0; c.bo = 0; katBoost(c, KAT.ROCKT, KAT.ROCKK); if (mine) { sfx.boom(); katSay('🚀 抓稳！自动驾驶', 1500, 2); } }
     if (mine) { k === 'shield' ? sfx.pop() : k === 'soap' ? sfx.card() : k === 'horn' ? sfx.boom() : sfx.go(); fx.vib(20); }
     katApply(m); katNow(m); return true;
   }
   function katApply(m) { // 有人用了道具（自己用的、电脑用的、别人送来的）：这台手机管的车有没有中
     const G = katG(); if (!G || !kat) return;
     if (m.k === 'soap') { kat.soaps.push({ n: m.n, by: m.id, x: m.x, z: m.z, t: 0 }); if (kat.soaps.length > 16) kat.soaps.shift(); }
-    if (m.k === 'horn') { kat.rings.push({ x: m.x, z: m.z, t: 0 }); if (m.id !== me.id && kat.me && Math.hypot(kat.me.x - m.x, kat.me.z - m.z) < 60) sfx.boom(); for (const c of katMine()) if (c.id !== m.id && katFoe(G, m.id, c.id) && c.y < 1.5 && Math.hypot(c.x - m.x, c.z - m.z) < KAT.HORN_R) katHit(c, 'horn', m.id); }
+    if (m.k === 'horn') { const el = katEl(G); kat.rings.push({ x: m.x, z: m.z, t: 0 }); kat.T.mov.forEach((q, i) => { const [x, z] = katMovAt(kat.T, q, el); if (Math.hypot(x - m.x, z - m.z) < KAT.HORN_R + 5 && !katScared(q, el)) { kat.scare[i] = el; if (!isBot(m.id)) { const t = KAT_TH[kat.T.th]; kat.feed.push({ h: `${t.mov} ${t.movN}被 <b>${esc(katName(m.id))}</b> 吓飞了！`, t: performance.now(), me: m.id === me.id }); if (kat.feed.length > 3) kat.feed.shift(); kat.feedDirty = 1; } } }); if (m.id !== me.id && kat.me && Math.hypot(kat.me.x - m.x, kat.me.z - m.z) < 60) sfx.boom(); for (const c of katMine()) if (c.id !== m.id && katFoe(G, m.id, c.id) && c.y < 1.5 && Math.hypot(c.x - m.x, c.z - m.z) < KAT.HORN_R) katHit(c, 'horn', m.id); }
     if (m.k === 'snail') { kat.fly.push({ a: m.id, b: m.to, t: 0 }); const c = katMine().find(q => q.id === m.to); if (c) katHit(c, 'snail', m.id); }
-    const u = katOf(m.id); if (u && u !== kat.me && !kat.bots[m.id]) { if (m.k === 'shield') u.sh = 1; u.it = null; } // 别人的车：马上看到效果（下一包位置会再对一次）
+    const u = katOf(m.id); if (u && u !== kat.me && !kat.bots[m.id]) { if (m.k === 'shield') u.sh = 1; if (m.k === 'rocket') u.rt = u.bo = 1; u.it = null; } // 别人的车：马上看到效果（下一包位置会再对一次）
   }
   function katMyFinish(c) {
     const ms = c.fin, G = katG(); sfx.win(); fx.vib(60); kat.in.l = kat.in.r = kat.in.d = 0;
@@ -371,7 +406,7 @@
     if (b.it === 'horn') use = b.itH > 6 || others().some(o => Math.hypot(o.x - b.x, o.z - b.z) < KAT.HORN_R * 0.75);
     else if (b.it === 'soap') use = b.itH > 5 || others().some(o => { const d = b.tot - o.tot; return d > 1 && d < 8; });
     else if (b.it === 'chili') { const i2 = (b.i + 12) % T.N; use = b.itH > 4 || Math.abs(katAd(Math.atan2(T.tx[i2], T.tz[i2]), Math.atan2(T.tx[b.i], T.tz[b.i]))) < 0.25; }
-    else if (b.it === 'shield') use = true;
+    else if (b.it === 'shield' || b.it === 'rocket') use = true;
     if (use && !kat.botsHold) { katUse(b); b.itW = null; }
   }
   function katBotsEnsure(G) { // 电脑车归房主管；换房主了就接过来 / 交出去
@@ -392,21 +427,21 @@
   function katCollide() { // 车撞车：只推这台手机管的车
     const all = Object.values(kat.pos).concat(Object.values(kat.bots), kat.me ? [kat.me] : []), R2 = KAT.CR * 2;
     for (const a of katMine()) for (const b of all) {
-      if (a === b || a.y > 0.8 || (b.y || 0) > 0.8) continue; const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d >= R2 || d < 1e-3) continue;
+      if (a === b || a.y > 0.8 || (b.y || 0) > 0.8) continue; const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d >= R2 || d < 1e-3) continue; if (b.rt > 0 && !(a.rt > 0) && a.inv <= 0 && !a.fin && katFoe(katG(), a.id, b.id)) katHit(a, 'rocket', b.id);
       const k = (R2 - d) * 0.5 / d; a.x += dx * k; a.z += dz * k;
       const ahead = dx * Math.sin(a.va) + dz * Math.cos(a.va); if (ahead < 0) a.v *= 0.985; // 我在后面顶到人：稍微慢一点
       if (a === kat.me && a.bump <= 0) { a.bump = 0.35; sfx.tap(); fx.vib(10); }
     }
   }
   // ── 网络：位置 ──
-  const katFl = c => (c.dr ? 1 : 0) | (c.bo > 0 ? 2 : 0) | (c.sp > 0 ? 4 : 0) | (c.sh > 0 ? 8 : 0) | (c.sn > 0 ? 16 : 0) | (c.fin ? 32 : 0) | (c.sl > 0 ? 64 : 0);
+  const katFl = c => (c.dr ? 1 : 0) | (c.bo > 0 ? 2 : 0) | (c.sp > 0 ? 4 : 0) | (c.sh > 0 ? 8 : 0) | (c.sn > 0 ? 16 : 0) | (c.fin ? 32 : 0) | (c.sl > 0 ? 64 : 0) | (c.rt > 0 ? 128 : 0);
   const katMsg = c => ({ t: 'katm', id: c.id, x: katNum(c.x, 2), z: katNum(c.z, 2), h: katNum(c.h, 3), a: katNum(c.va, 3), v: katNum(c.v, 1), y: katNum(c.y, 1), s: katNum(c.st, 1), p: katNum(c.tot, 2), f: katFl(c), d: c.dr ? c.dd : 0, g: kat.seed, e: katNum(katEl({ seed: kat.seed }), 1), n: c.fin || 0 });
   function katNet(m) { // 别人的车：记下在哪、往哪、多快；画的时候照速度往前推
     const G = katG(), now = performance.now(); let p = kat.pos[m.id];
     if (G && m.g === G.seed && m.e - katEl(G) > 6) kat.tOff += m.e - katEl(G); // 半路进来 / 手机睡着过：比赛的时间跟大家一样（慢几秒开始的不动）
     if (!p) p = kat.pos[m.id] = { id: m.id, x: m.x, z: m.z, h: m.h, va: m.a, v: m.v, y: 0, st: 0, tot: m.p, slot: G ? Math.max(0, G.ids.indexOf(m.id)) : 0, tx: null, spA: 0 };
     if (p.tx == null || Math.hypot(m.x - p.x, m.z - p.z) > 30) { p.x = m.x; p.z = m.z; p.h = m.h; }
-    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? m.n || p.fin || 1e12 : 0, sl: m.f & 64 ? 1 : 0 });
+    Object.assign(p, { tx: m.x, tz: m.z, th: m.h, va: m.a, v: m.v, ty: m.y || 0, st: m.s || 0, nt: now, tp: m.p, dr: m.f & 1, dd: m.d || 0, bo: m.f & 2 ? 1 : 0, sp: m.f & 4 ? 1 : 0, sh: m.f & 8 ? 1 : 0, sn: m.f & 16 ? 1 : 0, fin: m.f & 32 ? m.n || p.fin || 1e12 : 0, sl: m.f & 64 ? 1 : 0, rt: m.f & 128 ? 1 : 0 });
   }
   function katSmooth(dt, now) {
     for (const p of Object.values(kat.pos)) {
@@ -461,18 +496,19 @@
   function katKeep(G, now, el) {
     if (now - (kat.kept || 0) < 1000 || G.ph !== 'play' || !kat.me || katLocal(G)) return; kat.kept = now;
     const c = o => { const q = { ...o }; delete q.seen; delete q.sent; return q; }, b = {}; if (role === 'host') for (const id in kat.bots) b[id] = c(kat.bots[id]);
-    try { sessionStorage.setItem('katMe', JSON.stringify({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b })); } catch {}
+    try { sessionStorage.setItem('katMe', JSON.stringify({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b, st: kat.st })); } catch {}
   }
   function katBack(g) {
-    try { const q = JSON.parse(sessionStorage.getItem('katMe') || 'null'); if (!q || q.k !== kat.key || !kat.me || g.ph !== 'play') return; kat.old = q; Object.assign(kat.me, q.me, { v: Math.min(7, q.me.v) }); const e = q.e + Math.max(0, Date.now() - q.at) / 1000; if (e > katEl(g)) kat.tOff += e - katEl(g); } catch {}
+    try { const q = JSON.parse(sessionStorage.getItem('katMe') || 'null'); if (!q || q.k !== kat.key || !kat.me || g.ph !== 'play') return; kat.old = q; if (q.st) kat.st = q.st; kat.gone = 1; Object.assign(kat.me, q.me, { v: Math.min(7, q.me.v) }); const e = q.e + Math.max(0, Date.now() - q.at) / 1000; if (e > katEl(g)) kat.tOff += e - katEl(g); } catch {}
   }
 
   // ── 开一局 / 收掉 ──
-  function katStop() { if (!kat) return; gfxMkOff(kat); katTiltOff(); cancelAnimationFrame(kat.raf); window.removeEventListener('keydown', kat.kd); window.removeEventListener('keyup', kat.ku); window.removeEventListener('pointerup', kat.pu); window.removeEventListener('pointercancel', kat.pu); if (kat.r3) { try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} } kat = null; }
+  function katStop() { if (!kat) return; gfxMkOff(kat); katTiltOff(); cancelAnimationFrame(kat.raf); katPeopleOff(); window.removeEventListener('keydown', kat.kd); window.removeEventListener('keyup', kat.ku); window.removeEventListener('pointerup', kat.pu); window.removeEventListener('pointercancel', kat.pu); if (kat.r3) { try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} } kat = null; }
+  function katPeopleOff() { const C = kat && ((kat.r3 && kat.r3.cars) || kat.mkC); if (C) for (const id in C) { const a = C[id].a; if (a) a.dispose(); } if (kat) kat.mkC = null; }
   function katSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (kat && kat.key === key) return kat; katStop();
     const T = katTrack(g.trk || 0);
-    kat = { key, seed: g.seed, T, laps: g.laps || 3, canvas: document.createElement('canvas'), me: null, bots: {}, pos: {}, soaps: [], rings: [], fly: [], puffs: [], boxT: [], feed: [], rk: g.ids.slice(), sn: 0, in: { l: 0, r: 0, d: 0, wh: 0, keys: {} }, last: performance.now(), sent: 0, hud: 0, rkT: 0, hostT: 0, tOff: 0, camH: null, tilt0: 0, tiltA: 0, shake: 0, hurt: 0, note: null, ema: 0.016 };
+    kat = { key, seed: g.seed, T, laps: g.laps || 3, canvas: document.createElement('canvas'), me: null, bots: {}, pos: {}, soaps: [], rings: [], fly: [], puffs: [], boxT: [], feed: [], st: {}, md: {}, hd: {}, scare: {}, foe: null, rk: g.ids.slice(), sn: 0, in: { l: 0, r: 0, d: 0, wh: 0, keys: {} }, last: performance.now(), sent: 0, hud: 0, rkT: 0, hostT: 0, tOff: 0, camH: null, tilt0: 0, tiltA: 0, shake: 0, hurt: 0, note: null, ema: 0.016 };
     kat.canvas.className = 'kat2d';
     const k = g.ids.indexOf(me.id); if (k >= 0) { kat.me = katCar(me.id, T, k); katBack(g); if ((g.fin || {})[me.id]) kat.me.fin = g.fin[me.id]; }
     katBotsEnsure(g);
@@ -502,6 +538,16 @@
     const g = st.g, fin = g.fin || {};
     const rank = g.ids.slice().sort((a, b) => (fin[a] && fin[b] ? fin[a] - fin[b] : fin[a] ? -1 : fin[b] ? 1 : (prog[b] || 0) - (prog[a] || 0)));
     g.rank = rank; g.pct = {}; rank.forEach(id => { if (!fin[id]) g.pct[id] = clamp(Math.round((prog[id] || 0) / full * 100), 0, 99); }); g.ph = 'over';
+    if (kat) { const S = id => katS(id), at = id => rank.indexOf(id), mv = KAT_TH[kat.T.th].movN; g.fun = rcFun(rank, [
+      [id => (S(id).low >= 4 && at(id) <= 1 ? S(id).low - at(id) : 0), 3, (id, v) => `🚀 逆袭王：从第 ${S(id).low} 追到第 ${at(id) + 1}`],
+      [id => S(id).hit, 3, (id, v) => `🤕 全场沙包：被整 ${v} 次`],
+      [id => S(id).by, 2, (id, v) => `😈 最坏心：整到人 ${v} 次`],
+      [id => (at(id) > 0 ? S(id).lead : 0), 12, (id, v) => `😭 带头跑了 ${Math.round(v)} 秒，还是没赢`],
+      [id => S(id).own, 1, () => '🧼 踩到自己丢的肥皂'],
+      [id => S(id).mov, 2, (id, v) => `💥 跟${mv}有仇：撞了 ${v} 次`],
+      [id => S(id).dr, 8, (id, v) => `🌀 甩尾王：甩了 ${Math.round(v)} 秒`],
+      [id => S(id).blk, 1, () => '🫧 泡泡盾救了一命'],
+    ], (id, i) => (i === 0 ? '👑 一路稳稳开到底' : i === rank.length - 1 ? (fin[id] ? '🐢 最后一名请喝水' : '🐢 还在路上看风景') : ['🙂 安全驾驶，零投诉', '😎 开得很帅，就是不够快', '🎧 听着歌慢慢开', '🍿 边开边看别人撞'][(g.seed + i) % 4])); }
     if (g.team) { // 组队：照名次拿分（第一名 = 人数那么多分），加起来多的那队赢；一样多就看谁有第一名
       const tp = [0, 0]; rank.forEach((id, i) => { tp[g.team[id]] += rank.length - i; }); g.tp = tp; g.winT = tp[0] > tp[1] ? 0 : tp[1] > tp[0] ? 1 : g.team[rank[0]];
       awardTeam(st, rank.filter(id => g.team[id] === g.winT));
@@ -515,6 +561,9 @@
     const el = katEl(G), run = G.ph === 'play' && el >= 0, me_ = kat.me;
     if (G.ph === 'play' && el < 0) { const n = Math.ceil(-el); if (n <= 3 && fx.once('katc:' + G.seed + ':' + n)) sfx.tick(); }
     if (run && fx.once('katgo:' + G.seed)) sfx.go();
+    if (me_ && !run && G.ph === 'play') { const d = kat.in.d || kat.in.keys[' '] || kat.in.keys.shift; if (!d) kat.dp = null; else if (kat.dp == null) kat.dp = el; }
+    if (run && !kat.gone) { kat.gone = 1; if (me_ && el < 1 && kat.dp != null) { if (kat.dp > -1.25) { me_.v = 12; katBoost(me_, 1.2, 1.45); katSay('🚀 完美起步！', 1100, 2); sfx.big(); } else katSay('💨 按太早了，没喷到', 1100, 2); } if (role === 'host' && el < 1) for (const b of Object.values(kat.bots)) if (b.pro && Math.random() < 0.4) { b.v = 8; katBoost(b, 0.8, 1.35); } }
+    if (run && G.ph === 'play') { for (const id of G.ids) { const c = katOf(id); if (c && c.dr) katS(id).dr += dt; } if (el > 6) { const c = katOf(kat.rk[0]); if (c && !c.fin) katS(c.id).lead += dt; } }
     katBotsEnsure(G); kat.over = G.ph === 'over'; katKeep(G, now, el);
     if (me_ && (G.fin || {})[me.id] && !me_.fin) me_.fin = G.fin[me.id];
     if (me_ && me_.fin && G.ph === 'play' && !(G.fin || {})[me.id] && now - (kat.finAt || 0) > 3000 && navigator.onLine !== false) katFinSave(G, me_.fin);
@@ -525,7 +574,8 @@
         const auto = me_.fin || G.ph === 'over'; me_.k = auto ? 0.8 : 1 + KAT.CATCH * (n > 1 ? Math.max(0, kat.rk.indexOf(me.id)) / (n - 1) : 0); // 越后面车越快一点点（大家挤在一起才好玩）
         if (!auto && me_.ww > 3) { katReset(me_); me_.h = me_.va = Math.atan2(kat.T.tx[me_.i], kat.T.tz[me_.i]); fx.toast('帮你转回来了'); }
         if (!auto && me_.stuck > 2.5) katReset(me_);
-        katStep(me_, auto || kat.autoMe ? katAuto(me_, dt, el) : katInput(), dt, el, true); // autoMe：测试用，让电脑帮我开
+        if (!auto) katDraft(me_, dt);
+        katStep(me_, auto || kat.autoMe || me_.rt > 0 ? katAuto(me_, dt, el) : katInput(), dt, el, true); // autoMe：测试用，让电脑帮我开
       }
       if (role === 'host') {
         const hum = G.ids.filter(id => !isBot(id)).map(id => katOf(id)).filter(c => c && !c.fin), lead = hum.length ? Math.max(...hum.map(c => c.tot)) : null;
@@ -547,7 +597,8 @@
     kat.soaps = kat.soaps.filter(s => !s.dead && s.t < KAT.SOAP_T);
     for (const r of kat.rings) r.t += dt; kat.rings = kat.rings.filter(r => r.t < 0.6);
     for (const f of kat.fly) f.t += dt; kat.fly = kat.fly.filter(f => f.t < 0.7);
-    if (now - kat.rkT > 200) { kat.rkT = now; kat.rk = G.ph === 'over' && G.rank ? G.rank.slice() : katRank(G); }
+    if (now - kat.rkT > 200) { kat.rkT = now; const r0 = kat.rk; kat.rk = G.ph === 'over' && G.rank ? G.rank.slice() : katRank(G); if (run && G.ph === 'play' && el > 5) { katPass(r0, kat.rk); kat.rk.forEach((id, i) => { const s = katS(id); if (el > 12 && i + 1 > s.low) s.low = i + 1; });
+      const a = katOf(kat.rk[0]), b = katOf(kat.rk[1]), full = kat.laps * kat.T.N; if (a && b && !kat.duel && !a.fin && full - a.tot < 22 && a.tot - b.tot < 5) { kat.duel = 1; katSay(me_ && (a === me_ || b === me_) ? '🔥 就差一点点，冲啊！' : `🔥 ${katNm(a.id)} 和 ${katNm(b.id)} 抢第一！`, 1800, 3); sfx.drum(); } } }
     katDraw(G, el, dt);
     if (now - kat.hud > 80) { kat.hud = now; katHud(G, el); }
   }
@@ -556,7 +607,7 @@
     const q = id => document.getElementById(id), cv = q('katCv'); if (!cv) return; const m = kat.me, now = performance.now(), n = G.ids.length, T = kat.T;
     const focus = m || katOf(kat.rk[0]), rk = focus ? Math.max(0, kat.rk.indexOf(focus.id)) + 1 : 1;
     const set = (id, v) => { const e = q(id); if (e && e.textContent !== v) e.textContent = v; };
-    set('katPosN', String(rk)); set('katPosT', '/' + n + ' 名');
+    set('katPosN', String(rk)); set('katPosT', '/' + n + ' 名'); { const im = q('katFace'), u = focus && katHead(focus, now); if (im && u && im.src !== u.src) { im.src = u.src; im.classList.remove('bump'); void im.offsetWidth; im.classList.add('bump'); } const lp = q('katLap'); if (lp) lp.classList.toggle('last', !!focus && Math.floor(focus.tot / T.N) === kat.laps - 1 && G.ph === 'play'); }
     const lap = focus ? clamp(Math.floor(focus.tot / T.N) + 1, 1, kat.laps) : 1; set('katLapN', `第 ${lap}/${kat.laps} 圈`);
     set('katTime', m && m.fin ? katTime(m.fin) : katTime(Math.max(0, el) * 1000).slice(0, -1));
     cv.classList.toggle('fin', !m || !!m.fin || G.ph === 'over'); cv.classList.toggle('hurt', kat.hurt > 0); cv.classList.toggle('slug', !!m && m.sn > 0 && !m.fin); cv.classList.toggle('tilt', !!katSet.tilt); cv.classList.toggle('flat', !kat.r3);
@@ -566,7 +617,7 @@
     const mg = q('katMsg');
     if (mg) {
       let h = '', sm = 0;
-      if (G.ph === 'play' && el < 0) h = `<h4>${Math.ceil(-el) > 3 ? '🏁' : Math.ceil(-el)}</h4><p>${T.e} ${T.n} · ${kat.laps} 圈 · 车自己会加油，你只管转弯</p><p class="m">转弯：${katCtlName()} · 右上角 ⚙️ 可以换</p>`;
+      if (G.ph === 'play' && el < 0) h = `<h4>${Math.ceil(-el) > 3 ? '🏁' : Math.ceil(-el)}</h4><p>${T.e} ${T.n} · ${kat.laps} 圈 · 车自己会加油，你只管转弯</p><p>数到 <b>1</b> 才按住 💨 = 🚀 起步喷火</p><p class="m">转弯：${katCtlName()} · 右上角 ⚙️ 可以换</p>`;
       else if (G.ph === 'play' && el < 0.9) { h = '<h5>冲！</h5>'; sm = 1; }
       else if (G.ph === 'play' && m && m.fin) { const pl = Object.entries({ ...(G.fin || {}), [me.id]: m.fin }).sort((a, b) => a[1] - b[1]).findIndex(x => x[0] === me.id) + 1; h = `<h5>🏁 第 ${pl} 名</h5><p>${katTime(m.fin)}</p><p class="m">等其他人跑完…</p>`; }
       else if (kat.note && kat.note.t > now) { h = `<h5>${kat.note.h}</h5>`; sm = 1; }
@@ -602,6 +653,7 @@
     if (kat.me) dot(kat.me, 3.8, G.team ? KAT_TC[G.team[me.id]] : '#ffe08a', 1);
   }
   // ── 画面 ──
+  const katHop = t => Math.max(0, 15 * Math.sin(Math.PI * t / 3.2)); // 被吓飞的高度
   function katDraw(G, el, dt) {
     const cv = kat.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -611,14 +663,16 @@
     gfxMkGo(kat); let P; if (kat.r3) { P = kat3Draw(G, el, dt, W, H, foc); if (gfxWait(kat.r3)) P = kat2Draw(ctx, G, el, W, H, foc); else ctx.clearRect(0, 0, W, H); } else P = kat2Draw(ctx, G, el, W, H, foc);
     if (P) katOverlay(ctx, G, P, W, H, foc, el); if (P && kat.r3 && kat.r3.my) katMyPop(ctx, P, W, H);
   }
+  const katMood = (c, now) => { const q = kat.md[c.id], rk = kat.rk.indexOf(c.id), n = kat.rk.length; return c.fin ? (rk < 3 ? 'happy' : 'ko') : c.sp > 0 ? 'ko' : c.sn > 0 ? 'angry' : c.rt > 0 ? 'wow' : q && q[1] > now ? q[0] : c.bo > 0 || c.y > 0.5 ? 'happy' : c.sh > 0 ? 'smug' : rk === 0 ? 'happy' : rk === n - 1 && n > 2 ? 'scared' : 'focus'; };
+  function katHead(c, now) { const m = katMood(c, now), k = c.id + m, H = kat.hd; if (!H[k]) { H[k] = new Image(); chxImgSoon(c.id, 64, m, u => { if (H[k]) H[k].src = u; }); } const im = H[k].complete && H[k].naturalWidth ? H[k] : H[c.id] || null; if (im) H[c.id] = im; return im; } // 头像照心情换；新的没画好先用旧的
   function katOverlay(ctx, G, P, W, H, foc, el) { // 别人的名字、冲刺的速度线
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const id of G.ids) {
       const c = katOf(id); if (!c || c === foc) continue; const p = P(c.x, (c.y || 0) + 2.5, c.z); if (!p || p.z > 1 || p.z < -1 || p.x < -40 || p.x > W + 40) continue; const d = Math.hypot(c.x - foc.x, c.z - foc.z); if (d > 70) continue;
-      const nm = pname(id), rk = kat.rk.indexOf(id) + 1, t = (rk ? rk + ' ' : '') + (nm.length > 6 ? nm.slice(0, 6) + '…' : nm); ctx.font = '700 11px sans-serif'; const w = ctx.measureText(t).width + 12;
-      ctx.globalAlpha = d > 45 ? 0.5 : 0.9; ctx.fillStyle = 'rgba(11,9,8,.62)'; katRR(ctx, p.x - w / 2, p.y - 9, w, 17, 8); ctx.fill(); ctx.fillStyle = G.team ? KAT_TC[G.team[id]] : pcolor(id); ctx.fillRect(p.x - w / 2 + 3, p.y - 5, 3, 9); ctx.fillStyle = '#f3ece0'; ctx.fillText(t, p.x + 2, p.y); ctx.globalAlpha = 1;
+      const nm = pname(id), rk = kat.rk.indexOf(id) + 1, t = (rk ? rk + ' ' : '') + (nm.length > 6 ? nm.slice(0, 6) + '…' : nm); ctx.font = '700 11px sans-serif'; const w = ctx.measureText(t).width + 12, hd = d < 48 && katHead(c, performance.now()), bad = kat.foe === id;
+      ctx.globalAlpha = d > 45 ? 0.5 : 0.9; ctx.fillStyle = 'rgba(11,9,8,.62)'; katRR(ctx, p.x - w / 2, p.y - 9, w, 17, 8); ctx.fill(); ctx.fillStyle = G.team ? KAT_TC[G.team[id]] : pcolor(id); ctx.fillRect(p.x - w / 2 + 3, p.y - 5, 3, 9); ctx.fillStyle = '#f3ece0'; ctx.fillText(t, p.x + 2, p.y); if (hd) { const z = clamp(40 - d * 0.45, 20, 34); ctx.drawImage(hd, p.x - z / 2, p.y - 9 - z, z, z); } if (bad) { ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 2; katRR(ctx, p.x - w / 2, p.y - 9, w, 17, 8); ctx.stroke(); ctx.font = '700 11px sans-serif'; ctx.fillStyle = '#ff8a7a'; ctx.fillText('仇人', p.x, p.y + 15); } ctx.globalAlpha = 1;
     }
-    if (foc.bo > 0 && kat.r3) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; const cx = W / 2, cy = H * 0.45, R = Math.hypot(W, H) / 2; for (let k = 0; k < 14; k++) { const a = ((k * 2.399 + Math.floor(performance.now() / 50) * 1.7) % 6.283), r0 = R * (0.55 + ((k * 37) % 10) / 40), r1 = r0 + R * 0.22; ctx.globalAlpha = 0.25 + (k % 3) * 0.15; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke(); } ctx.globalAlpha = 1; }
+    const wind = foc.dw > 0.15 ? foc.dw / KAT.DRAFT : 0; if ((foc.bo > 0 || wind) && kat.r3) { ctx.strokeStyle = wind ? 'rgba(170,235,255,.8)' : foc.cb > 2 ? 'rgba(255,150,220,.7)' : 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; const cx = W / 2, cy = H * 0.45, R = Math.hypot(W, H) / 2; for (let k = 0; k < 14; k++) { const a = ((k * 2.399 + Math.floor(performance.now() / 50) * 1.7) % 6.283), r0 = R * (0.55 + ((k * 37) % 10) / 40), r1 = r0 + R * 0.22; ctx.globalAlpha = (0.25 + (k % 3) * 0.15) * (wind || 1); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke(); } ctx.globalAlpha = 1; }
   }
   // 2D 俯视（3D 载不到 / 手机太卡 / 3D 还没载好）：车头永远朝上
   function kat2Draw(ctx, G, el, W, H, foc) {
@@ -644,7 +698,7 @@
     const em = (e, x, y, z, px) => { const p = P(x, y, z); if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) return; ctx.font = px + 'px sans-serif'; ctx.fillText(e, p.x, p.y); };
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const now = performance.now();
     T.boxes.forEach((b, i) => { if ((kat.boxT[i] || 0) <= now) em('🎁', b.x, 0, b.z, S2 * 2.4); });
-    for (const m of T.mov) { const [mx, mz] = katMovAt(T, m, el); em(th.mov, mx, 0, mz, S2 * 3); }
+    for (const m of T.mov) { const [mx, mz] = katMovAt(T, m, el), t = katScared(m, el); em(th.mov, mx, t ? katHop(t) : 0, mz, S2 * 3); }
     for (const s of kat.soaps) em('🧼', s.x, 0, s.z, S2 * 2);
     for (const f of kat.fly) { const a = katOf(f.a), b = katOf(f.b); if (a && b) { const k = f.t / 0.7; em('🐌', a.x + (b.x - a.x) * k, 3, a.z + (b.z - a.z) * k, S2 * 2.4); } }
     const cars = G.ids.map(id => katOf(id)).filter(Boolean).sort((a, b) => (a === foc) - (b === foc));
@@ -656,14 +710,14 @@
       ctx.fillStyle = G.team ? KAT_TC[G.team[c.id]] : pcolor(c.id); katRR(ctx, -w / 2, -l / 2, w, l, w * 0.3); ctx.fill(); if (c === kat.me) { ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-w * 0.32, -l * 0.44, w * 0.64, l * 0.14);
       ctx.restore();
-      ctx.font = Math.round(S2 * 2.3) + 'px sans-serif'; ctx.fillText(c.sn > 0 ? '🐌' : pchar(c.id) || '🙂', p.x, p.y);
+      { const hd = katHead(c, now), z = S2 * 3; if (hd) ctx.drawImage(hd, p.x - z / 2, p.y - z * 0.62, z, z); else { ctx.font = Math.round(S2 * 2.3) + 'px sans-serif'; ctx.fillText(pchar(c.id) || '🙂', p.x, p.y); } if (c.sn > 0) { ctx.font = Math.round(S2 * 1.7) + 'px sans-serif'; ctx.fillText('🐌', p.x + z * 0.35, p.y - z * 0.4); } }
       if (c.sh > 0) { ctx.strokeStyle = 'rgba(160,230,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, l * 0.62, 0, 7); ctx.stroke(); }
       if (c.dr) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p.x - Math.sin(ang) * l * 0.6, p.y + Math.cos(ang) * l * 0.6, S2 * 0.8, 0, 7); ctx.fill(); }
     }
     return P;
   }
   // ── 3D ──
-  function kat3Off() { if (!kat || !kat.r3) return; try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} kat.r3 = null; kat.no3d = 1; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
+  function kat3Off() { if (!kat || !kat.r3) return; try { kat.r3.renderer.dispose(); kat.r3.renderer.domElement.remove(); } catch {} katPeopleOff(); kat.r3 = null; kat.no3d = 1; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
   function kat3Tex(w, h, f, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.anisotropy = 4; return t; }
   function kat3Merge(parts) { // 几个小零件拼成一个（一台车 / 一棵树只画一次，手机比较顺）。parts = [geometry, 颜色, [x,y,z], [rx,ry,rz], [sx,sy,sz]]
     const T3 = THREE, o = new T3.Object3D(); let n = 0;
@@ -765,48 +819,57 @@
     const snailT = emo('🐌'), snail = new T3.Sprite(new T3.SpriteMaterial({ map: snailT, transparent: true, depthWrite: false })); snail.scale.set(2, 2, 1); snail.visible = false; scene.add(snail);
     const soapG = kat3Merge([[new T3.BoxGeometry(1.5, 0.5, 1.0), '#ff9ec7', [0, 0.3, 0]], [new T3.SphereGeometry(0.35, 7, 6), '#ffffff', [0.3, 0.75, 0.1]], [new T3.SphereGeometry(0.24, 7, 6), '#e8f7ff', [-0.35, 0.7, -0.15]]]);
     renderer.jkSoft().domElement.className = 'kat3d';
-    kat.r3 = { renderer, scene, cam, my: my3, cars: {}, boxes, movs, puffs, rings, snail, snailT, soapG, soaps: {}, chev, emo, LV, v: new T3.Vector3(), pi: 0, pt: 0, W: 0, H: 0, fov: 70 };
+    const R3 = { renderer, scene, cam, my: my3, cars: {}, boxes, movs, puffs, rings, snail, snailT, soapG, soaps: {}, chev, emo, LV, v: new T3.Vector3(), pi: 0, pt: 0, W: 0, H: 0, fov: 70 };
+    kat.mkC = R3.cars; const G0 = katG(); for (const id of G0 ? G0.ids : []) { yield; const c = katOf(id); if (c) kat3Car(id, c, R3); } // 一格做一台车，开始那一下不会停
+    kat.r3 = R3;
     const cv = $('#katCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
-  function kat3Car(id, c) { // 原创的小车：三种车身轮流用，车手 = 玩家的头像
-    const T3 = THREE, r3 = kat.r3, G = katG(), col = G && G.team ? KAT_TC[G.team[id]] : pcolor(id), dark = '#1b1917', kind = (c.slot || 0) % 3, B = (w, h, d) => new T3.BoxGeometry(w, h, d);
-    const wheel = (x, z, r) => [new T3.CylinderGeometry(r, r, 0.42, 10), dark, [x, r, z], [0, 0, Math.PI / 2]], hub = (x, z, r) => [new T3.CylinderGeometry(r * 0.45, r * 0.45, 0.46, 8), '#d9b46a', [x, r, z], [0, 0, Math.PI / 2]];
+  function kat3Car(id, c, R3) { // 原创的小车：三种车身轮流用，车手 = 玩家自己选的人物（一个人只画一次）
+    const T3 = THREE, r3 = R3 || kat.r3, G = katG(), col = G && G.team ? KAT_TC[G.team[id]] : pcolor(id), dark = '#1b1917', kind = (c.slot || 0) % 3, B = (w, h, d) => new T3.BoxGeometry(w, h, d);
+    const wheel = (x, z, r) => [new T3.CylinderGeometry(r, r, 0.42, 10), dark, [x, r, z], [0, 0, Math.PI / 2]], hub = (x, z, r) => [new T3.CylinderGeometry(r * 0.45, r * 0.45, 0.46, 5), '#d9b46a', [x, r, z], [0, 0, Math.PI / 2]];
     const parts = [wheel(-0.95, 0.95, 0.44), wheel(0.95, 0.95, 0.44), wheel(-0.98, -0.95, 0.5), wheel(0.98, -0.95, 0.5), hub(-1.0, 0.95, 0.44), hub(1.0, 0.95, 0.44), hub(-1.03, -0.95, 0.5), hub(1.03, -0.95, 0.5)];
     if (kind === 0) parts.push([B(1.5, 0.42, 2.7), col, [0, 0.62, 0]], [B(1.05, 0.3, 0.8), col, [0, 0.6, 1.6]], [B(0.9, 0.55, 0.22), dark, [0, 1.05, -0.75]], [B(1.9, 0.1, 0.5), '#f4f1e8', [0, 1.3, -1.35]], [B(0.1, 0.5, 0.1), dark, [-0.6, 1.05, -1.35]], [B(0.1, 0.5, 0.1), dark, [0.6, 1.05, -1.35]], [B(1.2, 0.08, 0.5), '#f4f1e8', [0, 0.85, 0.9]]);
     else if (kind === 1) parts.push([new T3.SphereGeometry(1, 12, 9), col, [0, 0.72, 0], null, [0.95, 0.5, 1.55]], [new T3.SphereGeometry(0.5, 10, 8), '#f4f1e8', [0, 0.78, 1.25], null, [1, 0.5, 0.8]], [B(0.9, 0.5, 0.22), dark, [0, 1.1, -0.8]], [new T3.ConeGeometry(0.3, 0.9, 6), '#f4f1e8', [0, 1.05, -1.55], [-1.2, 0, 0]]);
     else parts.push([B(1.6, 0.5, 2.9), col, [0, 0.68, 0]], [B(1.6, 0.6, 0.9), col, [0, 1.2, -1.0]], [B(1.3, 0.34, 0.5), '#f4f1e8', [0, 1.0, 1.25]], [B(0.9, 0.5, 0.2), dark, [0, 1.15, -0.45]], [B(1.75, 0.12, 0.3), dark, [0, 0.5, 1.55]]);
     const g = new T3.Group(), body = new T3.Mesh(kat3Merge(parts), r3.LV()); g.add(body);
-    const ch = pchar(id) || (isBot(id) ? '🤖' : '🙂'), head = new T3.Sprite(new T3.SpriteMaterial({ map: r3.emo(ch), transparent: true, depthWrite: false })); head.scale.set(1.35, 1.35, 1); head.position.set(0, 1.62, -0.15); g.add(head);
+    const a = chx3(id, { h: 2.25, even: true, ring: false, shadow: false, outline: false, lod: 1 }); a.g.position.set(0, 0.42, -0.2); a.set('drive'); g.add(a.g);
     const flame = new T3.Mesh(new T3.ConeGeometry(0.3, 1.5, 8), new T3.MeshBasicMaterial({ color: 0xffb02e, transparent: true, opacity: 0.9, depthWrite: false })); flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.62, -2.15); flame.visible = false; g.add(flame);
     const shield = new T3.Mesh(new T3.SphereGeometry(2.1, 14, 10), new T3.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.28, depthWrite: false })); shield.position.y = 0.9; shield.visible = false; g.add(shield);
     const sh = new T3.Mesh(new T3.CircleGeometry(1.5, 14), new T3.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; r3.scene.add(sh);
-    g.rotation.order = 'YXZ'; r3.scene.add(g); return (r3.cars[id] = { g, body, head, flame, shield, sh });
+    g.rotation.order = 'YXZ'; r3.scene.add(g); return (r3.cars[id] = { g, body, a, flame, shield, sh });
+  }
+  function kat3Who(m, c, dt, now) { // 车上的人：转弯跟着歪、飞起来和冲线举手、被整就晕、脸照心情换
+    const a = m.a, up = c.fin || c.y > 0.9 || c.rt > 0, an = c.fin && kat.rk.indexOf(c.id) > 2 ? 'cry' : up ? 'cheer' : 'drive', md = katMood(c, now); if (m.an !== an) { m.an = an; a.set(an); } if (m.md !== md) { m.md = md; a.face(md); }
+    a.steer(clamp((c.st || 0) + (c.dr ? (c.dd || 0) * 0.5 : 0), -1, 1)); const t = c.sp > 0 ? now / 60 : 0, bo = c.bo > 0 ? -0.16 : c.sn > 0 ? 0.22 : 0; m.tb = (m.tb || 0) + (bo - (m.tb || 0)) * Math.min(1, dt * 9); a.g.rotation.set(m.tb, 0, t ? Math.sin(t) * 0.3 : 0); a.g.position.y = 0.42 + (t ? Math.abs(Math.sin(t * 0.7)) * 0.35 : 0); a.tick(dt);
   }
   function kat3Draw(G, el, dt, W, H, foc) {
     const r3 = kat.r3, T = kat.T, cam = r3.cam, now = performance.now(), land = katLand(W, H);
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); cam.aspect = W / H; }
     const fov = katVfov(W, H) + (foc.bo > 0 ? 7 : 0); r3.fov += (fov - r3.fov) * Math.min(1, dt * 5); cam.fov = r3.fov; cam.updateProjectionMatrix();
     const fxx = Math.sin(kat.camH), fz = Math.cos(kat.camH), back = land ? 7.6 : 8.6, up = land ? 3.4 : 4.4, sk = kat.shake > 0 ? kat.shake * 0.5 : 0;
-    cam.position.set(foc.x - fxx * back + (Math.random() - 0.5) * sk, up + (foc.y || 0) * 0.55 + (Math.random() - 0.5) * sk, foc.z - fz * back);
-    cam.lookAt(foc.x + fxx * (land ? 6 : 9), (land ? 1.3 : 0.4) + (foc.y || 0) * 0.5, foc.z + fz * (land ? 6 : 9));
+    const fin = !!(foc.fin && foc === kat.me); kat.oc = clamp((kat.oc || 0) + (fin ? dt * 0.8 : -dt * 3), 0, 1); const oc = kat.oc * kat.oc * (3 - 2 * kat.oc), oa = kat.camH + oc * (Math.PI - 0.55), bk = back + (6.4 - back) * oc, ah = (land ? 6 : 9) * (1 - oc); // 跑完了：镜头转到前面，看自己欢呼
+    const fm = r3.cars[foc.id], side = (fm ? fm.lean || 0 : 0) * 2.2 * (1 - oc); // 甩尾：镜头往旁边滑一点，看得到车身
+    cam.position.set(foc.x - Math.sin(oa) * bk + fz * side + (Math.random() - 0.5) * sk, up + (2.7 - up) * oc + (foc.y || 0) * 0.55 + (Math.random() - 0.5) * sk, foc.z - Math.cos(oa) * bk - fxx * side);
+    cam.lookAt(foc.x + fxx * ah, (land ? 1.3 : 0.4) * (1 - oc) + 1.5 * oc + (foc.y || 0) * 0.5, foc.z + fz * ah);
     const live = new Set();
     for (const id of G.ids) {
       const c = katOf(id); if (!c) continue; live.add(id); const m = r3.cars[id] || kat3Car(id, c), g = m.g;
       g.position.set(c.x, (c.y || 0) + 0.1, c.z); const slip = c.dr ? (c.dd || 0) * -0.42 : 0; m.lean = (m.lean || 0) + (slip - (m.lean || 0)) * Math.min(1, dt * 8);
       g.rotation.y = c.h + m.lean + (c.spA || 0); g.rotation.z = (c.st || 0) * 0.07 + m.lean * 0.12; g.rotation.x = c.y > 0.05 ? -0.12 : 0;
       g.visible = c === foc || Math.hypot(c.x - cam.position.x, c.z - cam.position.z) > 3.2; // 贴在镜头上的车先不画（不然整个画面被挡住）
-      m.body.visible = !(c.inv > 0 && c.sp <= 0 && Math.floor(now / 90) % 2); // 刚被打完：闪一闪，暂时不会再中
-      m.flame.visible = c.bo > 0; if (m.flame.visible) { const k = 0.8 + Math.random() * 0.5; m.flame.scale.set(k, k * (c.bk > 1.4 ? 1.5 : 1), k); }
+      m.body.visible = !(c.inv > 0 && c.sp <= 0 && !(c.rt > 0) && Math.floor(now / 90) % 2); // 刚被打完：闪一闪，暂时不会再中
+      m.flame.visible = c.bo > 0; if (m.flame.visible) { const k = 0.8 + Math.random() * 0.5; m.flame.scale.set(c.rt > 0 ? k * 2 : k, k * (c.rt > 0 ? 2.6 : c.bk > 1.4 ? 1.5 : 1), c.rt > 0 ? k * 2 : k); m.flame.material.color.setHex(c.cb > 2 ? 0xff5ad0 : c.rt > 0 ? 0xff6a2a : 0xffb02e); }
+      if (g.visible) kat3Who(m, c, dt, now);
       m.shield.visible = c.sh > 0; if (m.shield.visible) m.shield.material.opacity = c.sh < 2 && c === kat.me ? 0.12 + 0.2 * (Math.floor(now / 150) % 2) : 0.28;
       m.sh.position.set(c.x, 0.17, c.z); m.sh.scale.setScalar(1 / (1 + (c.y || 0) * 0.3));
       if ((c.dr || c.bo > 0 || c.sur) && c.y < 0.1 && c.v > 6 && now - (m.pf || 0) > 70) { m.pf = now; kat.puffs.push({ x: c.x - Math.sin(c.h) * 1.5 + (Math.random() - 0.5), z: c.z - Math.cos(c.h) * 1.5 + (Math.random() - 0.5), t: 0, k: c.bo > 0 ? 1 : c.dr ? (c.dc >= KAT.D2 ? 3 : c.dc >= KAT.D1 ? 2 : 0) : 4 }); if (kat.puffs.length > 14) kat.puffs.shift(); }
     }
-    for (const id of Object.keys(r3.cars)) if (!live.has(id)) { r3.scene.remove(r3.cars[id].g); r3.scene.remove(r3.cars[id].sh); delete r3.cars[id]; }
+    for (const id of Object.keys(r3.cars)) if (!live.has(id)) { r3.cars[id].a.dispose(); r3.scene.remove(r3.cars[id].g); r3.scene.remove(r3.cars[id].sh); delete r3.cars[id]; }
     for (const p of kat.puffs) p.t += dt; kat.puffs = kat.puffs.filter(p => p.t < 0.6);
     const PC = [0xffffff, 0xffb02e, 0xffc24a, 0xff5aa8, KAT_TH[T.th].dirt];
     r3.puffs.forEach((sp, i) => { const p = kat.puffs[i]; sp.visible = !!p; if (!p) return; sp.position.set(p.x, 0.5 + p.t * 1.5, p.z); const k = 1 + p.t * 4; sp.scale.set(k, k, 1); sp.material.opacity = 0.7 * (1 - p.t / 0.6); sp.material.color.set(PC[p.k]); });
     r3.boxes.forEach((o, i) => { o.visible = (kat.boxT[i] || 0) <= now; o.rotation.y = now / 600 + i; o.position.y = 1.3 + Math.sin(now / 350 + i) * 0.15; });
-    r3.movs.forEach((o, i) => { const m = T.mov[i], [mx, mz, lat] = katMovAt(T, m, el); o.position.set(mx, T.th === 'bay' ? 0.1 + Math.abs(Math.sin(el * 9 + i)) * 0.12 : T.th === 'night' ? 1.15 : T.th === 'kl' ? 0.1 : 1.4, mz); if (T.th === 'kl') o.rotation.z = Math.sin(el * 11 + i) * 0.03; else if (T.th !== 'bay') o.rotation.z = -lat / 1.1; });
+    r3.movs.forEach((o, i) => { const m = T.mov[i], [mx, mz, lat] = katMovAt(T, m, el); o.position.set(mx, T.th === 'bay' ? 0.1 + Math.abs(Math.sin(el * 9 + i)) * 0.12 : T.th === 'night' ? 1.15 : T.th === 'kl' ? 0.1 : 1.4, mz); if (T.th === 'kl') o.rotation.z = Math.sin(el * 11 + i) * 0.03; else if (T.th !== 'bay') o.rotation.z = -lat / 1.1; const t = katScared(m, el); if (t) { o.position.y += katHop(t); o.rotation.x = t * 9; } else o.rotation.x = 0; });
     r3.chev.offset.y = -((now / 400) % 1);
     r3.rings.forEach((o, i) => { const r = kat.rings[i]; o.visible = !!r; if (!r) return; const k = KAT.HORN_R * r.t / 0.6; o.position.set(r.x, 0.4, r.z); o.scale.set(k, k, 1); o.material.opacity = 1 - r.t / 0.6; });
     const seen = new Set(); for (const s of kat.soaps) { seen.add(s.n); let o = r3.soaps[s.n]; if (!o) { o = r3.soaps[s.n] = new THREE.Mesh(r3.soapG, r3.LV()); o.position.set(s.x, 0, s.z); o.rotation.y = s.x; r3.scene.add(o); } }
@@ -821,7 +884,7 @@
 
   GAMES.kart = {
     icon: '🏎️', name: '漂移小车', sub: '3D 赛车：甩尾喷火、捡道具整人，3 圈定胜负', tags: ['动作', '对战'], color: '#c9562f', min: 1, max: 8, chips: false, full: true, fresh: 3,
-    how: '大家一起跑 3 圈，先到终点的赢。车自己会加油，你只管转弯：按 ◀ ▶（⚙️ 可以换成拖方向盘，或开「🌀 倾斜手机转弯」）。转弯时按住 💨 甩尾，按越久喷越大，放手就喷火加速。撞到 🎁 礼物盒拿道具，按 🎁 用：🌶️ 辣椒冲一下、🫧 泡泡盾挡一次、🧼 肥皂丢在后面、🐌 蜗牛黏住最前面的对手、📢 大喇叭震旁边的人。越后面越容易拿到好道具，落后也追得回来。踩橙色加速带会冲，跳台会飞；小心会动的障碍和水坑。每条赛道有一条近路，自己找。一个人也能玩（跟电脑比），不用网络。',
+    how: '大家一起跑 3 圈，先到终点的赢。车自己会加油，你只管转弯：按 ◀ ▶（⚙️ 可以换成拖方向盘，或开「🌀 倾斜手机转弯」）。转弯时按住 💨 甩尾，按越久喷越大，放手就喷火加速。撞到 🎁 礼物盒拿道具，按 🎁 用：🌶️ 辣椒冲一下、🫧 泡泡盾挡一次、🧼 肥皂丢在后面、🐌 蜗牛黏住最前面的对手、📢 大喇叭震旁边的人。落后很多会抽到 🚀 火箭：自动驾驶冲三秒，撞到谁谁飞。紧跟在别人后面会 🌬️ 借到风。倒数到 1 才按住 💨 = 起步喷火。踩橙色加速带会冲，跳台会飞；小心会动的障碍和水坑。每条赛道有一条近路，自己找。一个人也能玩（跟电脑比），不用网络。',
     defaults: { trk: 'rand', laps: 3, fill: 6, lv: 'mid', mode: 'ffa' }, teamOn: st => gopt(st, 'kart').mode === 'team',
     rdyExtra: katRdyHTML,
     settings(V) {
@@ -847,17 +910,18 @@
       if (!kat) return; const G = katG(); if (!G) return;
       if (m.t === 'katm' && m.id !== me.id && !kat.bots[m.id]) katNet(m);
       if (m.t === 'katu' && m.id !== me.id && !kat.bots[m.id]) katApply(m);
-      if (m.t === 'kath' && m.id !== me.id && !kat.bots[m.id]) { katFeed(m); if (m.n) { const s = kat.soaps.find(q => q.n === m.n); if (s) s.dead = 1; } const c = kat.pos[m.id]; if (c) { if (m.k === 'blk') c.sh = 0; else if (m.k === 'snail') c.sn = 1; else c.sp = 1; } }
+      if (m.t === 'kath' && m.id !== me.id && !kat.bots[m.id]) { katFeed(m); katSaw(m); if (m.n) { const s = kat.soaps.find(q => q.n === m.n); if (s) s.dead = 1; } const c = kat.pos[m.id]; if (c) { if (m.k === 'blk') c.sh = 0; else if (m.k === 'snail') c.sn = 1; else c.sp = 1; } }
       if (m.t === 'katb') kat.boxT[m.i] = performance.now() + KAT.BOX_T * 1000;
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', T = KAT_TR[g.trk] || KAT_TR[0];
       const tm = id => (g.team && g.team[id] != null ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${KAT_TC[g.team[id]]};margin-right:4px"></i>` : '');
       const head = g.team ? (g.winT >= 0 ? `${KAT_TN[g.winT]} 赢了` : '平手') : g.rank && g.rank[0] ? (g.rank[0] === V.you ? '你拿到第一名！' : esc(pname(g.rank[0])) + ' 第一名') : '跑完了';
-      const end = done ? `<div class="endcard"><h3>🏁 ${head}</h3><p class="sub">${T.e} ${T.n} · ${g.laps} 圈${g.team && g.tp ? ` · 🔴 ${g.tp[0]} 分 : ${g.tp[1]} 分 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}</span><b>${(g.fin || {})[id] ? katTime(g.fin[id]) : `<small>没跑完 · ${(g.pct || {})[id] || 0}%</small>`}</b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="katAgain">再来一局</button><button class="btn" id="katLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const f0 = (g.fin || {})[(g.rank || [])[0]], f1 = (g.fin || {})[(g.rank || [])[1]], near = f0 && f1 && f1 - f0 < 600 ? `📸 只差 ${((f1 - f0) / 1000).toFixed(2)} 秒！ · ` : '';
+      const end = done ? `<div class="endcard"><h3>🏁 ${head}</h3><p class="sub">${near}${T.e} ${T.n} · ${g.laps} 圈${g.team && g.tp ? ` · 🔴 ${g.tp[0]} 分 : ${g.tp[1]} 分 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}${rcFunH(g, id)}</span><b>${(g.fin || {})[id] ? katTime(g.fin[id]) : `<small>没跑完 · ${(g.pct || {})[id] || 0}%</small>`}</b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="katAgain">再来一局</button><button class="btn" id="katLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
       const steer = katSet.ctl === 'wheel' ? '<div class="kat-wheel" id="katWheel"><b id="katKnob">🎡</b></div>' : '<button class="kat-b st" id="katL"><span>◀</span></button><button class="kat-b st" id="katR"><span>▶</span></button>';
       const pad = inG && !done ? `<div class="kat-pad" id="katPad"><div class="kat-steer" id="katSteer">${steer}<button class="kat-ctr" id="katCtr">🎯 回正</button></div><div class="kat-acts"><button class="kat-b it" id="katItem"><span id="katItemE">🎁</span><small id="katItemT">道具</small></button><button class="kat-b dr" id="katDrift"><span>💨</span><small>按住甩尾</small></button></div></div>` : '';
-      const hud = `<div class="kat-hud"><div class="kat-pos kat-bx" id="katPos"><b id="katPosN">1</b><small id="katPosT">/${g.ids.length} 名</small></div><div class="kat-lap kat-bx" id="katLap"><b id="katLapN">第 1/${g.laps} 圈</b><span id="katTime">0:00.0</span></div><canvas class="kat-map" id="katMap"></canvas><div class="kat-feed" id="katFeed"></div><div class="kat-warn" id="katWarn"></div><div class="kat-msg" id="katMsg"></div>${inG && !done ? '<button class="kat-set" id="katSet" aria-label="设定">⚙️</button>' : ''}</div>`;
+      const hud = `<div class="kat-hud"><div class="kat-pos kat-bx" id="katPos"><img id="katFace" alt=""><b id="katPosN">1</b><small id="katPosT">/${g.ids.length} 名</small></div><div class="kat-lap kat-bx" id="katLap"><b id="katLapN">第 1/${g.laps} 圈</b><span id="katTime">0:00.0</span></div><canvas class="kat-map" id="katMap"></canvas><div class="kat-feed" id="katFeed"></div><div class="kat-warn" id="katWarn"></div><div class="kat-msg" id="katMsg"></div>${inG && !done ? '<button class="kat-set" id="katSet" aria-label="设定">⚙️</button>' : ''}</div>`;
       const sheet = inG && !done ? `<div class="kat-sheet" id="katSheet"><div class="kat-sh"><h5>⚙️ 设定</h5><p>只存在这台手机，下次打开还在。</p>
 <div class="kat-row"><span><b>转弯</b><small>车自己会加油，你只管转弯</small></span><div class="kat-two"><button data-katctl="btn">◀ ▶ 按钮</button><button data-katctl="wheel">🎡 拖方向盘</button></div></div>
 <label class="kat-row"><span><b>🌀 倾斜手机转弯</b><small>把手机当方向盘左右歪；按钮照样可以用。回正：现在拿的角度 = 直走</small><i class="kat-ty" id="katTyMsg"></i></span><input type="checkbox" class="kat-sw" id="katOptTilt"></label>
