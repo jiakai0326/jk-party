@@ -294,3 +294,4 @@ t_crown_ui 30
 t_plane 120
 t_plane_ui:a 110
 t_plane_ui:b 110
+t_plane_ui:c 110
