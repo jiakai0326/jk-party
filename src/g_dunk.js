@@ -150,15 +150,15 @@
     const now = performance.now(), dt = Math.min(0.05, (now - dk.last) / 1000); dk.last = now;
     const el = dkEl(G), inG = G.ids.includes(me.id), run = el >= 0 && el < DK.TIME && G.ph === 'play';
     if (inG && G.ph === 'play') { dkDetect(now); const Hd = dk.hand; if (Hd.ph === 'follow' && Hd.fol && now - Hd.fol.t > DK.FOLLOW) dkHandFire(now, 0); }
-    if (inG && run) dkSim(now, dt);
+    const fly = dk.pos.ph === 'shot' || dk.pos.ph === 'dunk', buzz = G.ph === 'play' && el >= DK.TIME && el < DK.TIME + 1.9 && fly; if (inG && (run || buzz)) dkSim(now, dt); // 时间到的时候球还在天上：让它飞完（压哨）
     if (inG && run && !dk.lastS && el > DK.TIME - DK.LAST) { dk.lastS = 1; dkPop(`🔥 最后 ${DK.LAST} 秒，全部双倍！`, '#ff922b', 1); sfx.go(); fx.vib([60, 40, 60]); }
     if (run && dk.stream && !dk.hand.seen && el > 12 && dk.taps > 4) { dk.camOn = false; dkCamOff(); render(true); } // 一直用手指玩：镜头关掉，手机不会热
-    if (inG && G.ph === 'play' && el >= DK.TIME && !dk.sent && dk.pos.ph !== 'shot' && dk.pos.ph !== 'dunk') { dk.sent = 1; const m = dk.my, seed = G.seed, q = [m.shots, m.made, m.dunks, m.breaks, m.lost, m.best]; if (m.shots || m.breaks || m.lost) saveSure(st => { const g = st.g; if (!g || g.seed !== seed || !g.pts) return false; (g.st = g.st || {})[me.id] = q; }); }
+    if (inG && G.ph === 'play' && el >= DK.TIME && !dk.sent && !buzz) { dk.sent = 1; const m = dk.my, seed = G.seed, q = [m.shots, m.made, m.dunks, m.breaks, m.lost, m.best]; if (m.shots || m.breaks || m.lost) saveSure(st => { const g = st.g; if (!g || g.seed !== seed || !g.pts) return false; (g.st = g.st || {})[me.id] = q; }); }
     dk.shake = Math.max(0, dk.shake - dt * 1.6); dk.rimBend = Math.max(0, dk.rimBend - dt * 2.2);
     if (run && el > DK.TIME - 10) { const s = Math.ceil(DK.TIME - el); if (s !== dk.tickS) { dk.tickS = s; sfx.tick(); } }
     if (role === 'host' && G.ph === 'play') {
       if (run) for (const id of G.ids) if (isBot(id)) dkBot(G, id, now);
-      if (el > DK.TIME + 2 && !dk.ended) {
+      if (el > DK.TIME + 2.7 && !dk.ended) {
         dk.ended = 1; const seed = G.seed;
         saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => ((g.pts[b] || 0) - (g.pts[a] || 0)) || ((g.made[b] || 0) - (g.made[a] || 0))); award(st, g.rank.filter(id => (g.pts[id] || 0) > 0)); }, () => role === 'host').then(() => { if (dk && dk.seed === seed) dk.ended = 0; }); // 中间换过房主又换回来：还可以再结束一次
       }
