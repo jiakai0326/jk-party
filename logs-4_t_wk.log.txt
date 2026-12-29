@@ -1,0 +1,18 @@
+ok   three loaded 
+ok   all named props exist (203 props) 
+ok   no NaN, no empty model, no bad index   
+ok   declared size = real geometry (3 cm) 
+ok   far models are not heavier 
+ok   no prop over 9000 triangles (houses 12500) 
+ok   same seed, same prop 
+ok   unknown prop name throws 
+ok   a turned prop has its shadow right under it 2.98,-2,102,0
+ok   scenery ring: outside the map, same seed same ring {"kampung":"39,true,true","market":"0,true,true","sunset":"38,true,true","forest":"89,true,true","camp":"60,true,true","candy":"40,true,true","neon":"30,true,true","village":"67,true,true","snow":"64,true,true","desert":"29,true,true","house":"115,true,true"}
+ok   wkMapA (sliced loading) gives a full map 30489
+ok   every theme draws at three quality levels {"kampung":["29/57k","29/53k","15/17k"],"market":["17/29k","15/25k","9/15k"],"sunset":["31/53k","29/46k","16/16k"],"forest":["33/105k","33/104k","17/23k"],"camp":["30/68k","29/63k","16/19k"],"candy":["25/71k","23/67k","11/19k"],"neon":["32/73k","30/62k","15/29k"],"village":["33/91k","33/88k","18/25k"],"snow":["26/66k","26/66k","12/20k"],"desert":["24/44k","24/40k","11/15k"],"house":["31/111k","30/107k","17/47k"],"night":["17/29k","15/25k","9/15k"],"indoor":["31/111k","30/107k","17/47k"],"day":["33/91k","33/88k","18/25k"],"没有的主题":["29/57k","29/53k","15/17k"]}
+ok   same seed, same map; other seed, other map 
+ok   dispose leaves nothing behind 1,1,7,7
+ok   wkScatter looks exactly like wkProp {"crate":90,"teddy":98,"lampfloor":92,"fishbowl":93,"trashcan":97,"plant":80}
+ok   slow phone steps down to 2D medium>low>2d
+ok   no page errors 
+ALL OK

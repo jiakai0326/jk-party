@@ -1,0 +1,11 @@
+      escape.sym 56745/54 56745/54 56689/53 56645/52
+FAIL escape.sym 低画质：三角形 56745（最多 45000） 
+ok   escape.sym 低画质：一张画 54 次（最多 80） 
+      escape.code 32473/56 32471/55 32471/55 32471/55
+ok   escape.code 低画质：三角形 32473（最多 45000） 
+ok   escape.code 低画质：一张画 56 次（最多 80） 
+      escape.wire 18783/74 18781/73 18735/71 18499/70
+ok   escape.wire 低画质：三角形 18783（最多 45000） 
+ok   escape.wire 低画质：一张画 74 次（最多 80） 
+ok   没有错误 
+BAD 1

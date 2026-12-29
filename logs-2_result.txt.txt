@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_weight:plane,sumo 64s lane 1 | exit 1; 1 FAIL line(s): FAIL plane 换去中画质：三角形 80136（最多 80000）; BAD 1 | will run it again alone
+    | FAIL plane 换去中画质：三角形 80136（最多 80000）
+    | BAD 1
+RERUN t_weight:plane,sumo alone (try 2 of 2) ...
+FAIL t_weight:plane,sumo 60s lane 1 | exit 1; 1 FAIL line(s): FAIL sumo 低画质：三角形 41272（最多 40000）; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL sumo 低画质：三角形 41272（最多 40000）
+    | BAD 1
+::error title=FAIL t_weight plane sumo (twice)::second try: exit 1; 1 FAIL line(s): FAIL sumo 低画质：三角形 41272（最多 40000）; BAD 1%0AFAIL sumo 低画质：三角形 41272（最多 40000）%0ABAD 1%0Afirst try: exit 1; 1 FAIL line(s): FAIL plane 换去中画质：三角形 80136（最多 80000）; BAD 1%0AFAIL plane 换去中画质：三角形 80136（最多 80000）%0ABAD 1
+
+REAL FAILURE: t_weight:plane,sumo [exit 1; 1 FAIL line(s): FAIL sumo 低画质：三角形 41272（最多 40000）; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.1 min
+::error title=RED::FAIL t_weight:plane,sumo 64s%0A2.1 min
+seconds: t_weight:plane,sumo 64

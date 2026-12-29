@@ -1,0 +1,15 @@
+W plane high tri 242154 max 242154 draw 118 (main 151531/86) js 4591.2 fps 1.1 lights 2/1 shadow true true pr 1 390x718 geo 83 tex 41 ph fly | all pick:115276/84 pick:114488/88 fly:242154/118 fly:96948/38 fly:98506/41 fly:87970/40 fly:89746/44 fly:90818/46
+P   plane high wk Buffer 19438 =19438/1
+P   plane high wkol Buffer 19438 =19438/1
+P   plane high wk Buffer 5186 =5186/1
+P   plane high wkol Buffer 5186 =5186/1
+P   plane high wk Buffer 4618 =4618/1
+P   plane high wkol Buffer 4618 =4618/1
+P   plane high wk Buffer 2720 =2720/1
+P   plane high wkol Buffer 2720 =2720/1
+P   plane high wk Buffer 678 =2712/4
+P   plane high wkol Buffer 678 =2712/4
+P   plane high wk Buffer 666 =2664/4
+P   plane high wkol Buffer 666 =2664/4
+P   plane high I4 wk Buffer 450 =1800/1
+P   plane high wk Buffer 792 =1584/2
