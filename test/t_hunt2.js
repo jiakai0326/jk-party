@@ -33,4 +33,13 @@ T[4] = async () => {
   const who = () => a.x('tqShooter(tqG())'); if (who() !== b.id) { await a.save(st => { st.g.turn = 1 - st.g.turn; }); await run(W, 1500); } ok(who() === b.id, '轮到小美'); const n = g().n; A.lock(W, b, 120000); await run(W, 32000); ok(g().n > n, `她画面关了半分钟：有人帮她打（第 ${n} 杆 → 第 ${g().n} 杆）`); clean(W);
 };
 
+// 5. 连玩 3 局：按键的 listener、计时器回大厅就要清干净，每局每个人只记一次成绩、只有一个赢家
+T[5] = async () => {
+  for (const [k, o] of [['blast', {}], ['sprint', {}], ['swing', { type: 'survive', rounds: 1 }], ['brawl', {}], ['shoot', { dur: 60 }], ['snake', { dur: 90 }]]) {
+    const [W, ...L] = await room(3, { seed: 21, src }), cnt = p => W.q.filter(e => e.p === p).length, key = p => Object.values(p.keys).reduce((x, s) => x + s.size, 0); await run(W, 5000); const n0 = Math.max(...L.map(cnt)); let end = 0;
+    for (let r = 0; r < 3; r++) { if (!await begin(W, L, k, o)) break; L.forEach(p => A.play(W, p)); if (await until(W, () => over(W.db()), 400000)) end++; L.forEach(A.idle); await run(W, 4000); A.host(L).x('lobby.toLobby')(); await run(W, 9000); }
+    const st = W.stats().filter(x => x.game === k); ok(end === 3 && L.every(p => !key(p) && cnt(p) <= n0 + 3), `${k} 连玩 3 局都会完，没有剩下的计时器`); ok(st.length === 3 && st.every(x => x.plays === 3) && st.reduce((x, y) => x + y.wins, 0) === 3, `${k} 每局每人记一次成绩 ${st.map(x => x.plays + '/' + x.wins).join(' ')}`); if (W.err.length) clean(W);
+  }
+};
+
 (async () => { for (const k in T) if (!only.length || only.includes(k)) try { await T[k](); } catch (e) { ok(false, `第 ${k} 条跑不完 ` + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(bad ? `❌ ${bad} 个不对` : '✅ 全部对'); process.exit(bad ? 1 : 0); })();
