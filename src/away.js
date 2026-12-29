@@ -128,7 +128,7 @@
     },
     guessnum(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ans[id] != null)) return false; gnShow(g); },
     mini(st, off) { const g = st.g; return g.ph === 'play' && awDone(g.ids, off, id => g.res[id] != null) ? miniScore(st, true) : false; },
-    spy(st, off) { const g = st.g; return g.ph === 'vote' && awDone(g.ids.filter(id => g.alive[id]), off, id => g.votes[id]) ? spyTally(st) : false; },
+    spy(st, off) { const g = st.g; if (g.ph === 'talk') { const L = tkSpk(g), i = g.sp || 0; if (!L[i] || !off(L[i])) return false; tkSpkGo(g, i + 1); return; } /* 轮到的人不在：跳过他 */ return g.ph === 'vote' && awDone(g.ids.filter(id => g.alive[id]), off, id => g.votes[id]) ? spyTally(st) : false; },
     ndg(st, off) { // 不在的人：帮他开牌 / 帮他出拳
       const g = st.g, r = g.rps; if (g.phase === 'rps' && r) { const id = [r.a, r.b].find(x => off(x) && r.p[x] == null); return id ? ndgRps(st, id, Math.floor(Math.random() * 3)) : false; }
       if (g.phase !== 'deal') return false; const l = g.inRound.filter(id => off(id) && !(g.open || {})[id]); if (!l.length) return false; for (const id of l) if (g.phase === 'deal') ndgOpen(st, id);
@@ -170,7 +170,7 @@
   }
   const awCoDue = g => (g.ph === 'run' || g.ph === 'clear') && !!g.off && Object.keys(g.off).some(id => awGone(id) <= 2);
   Object.assign(AWAY, {
-    crew: awCo((st, g, gone, here, was) => { for (const id of g.humans) { if (gone(id)) delete g.ord[id]; else if (!g.ord[id]) cwOrder(g, id); } }), // 不在的人不发指令（没人念 = 白白超时扣命）；他的机关房主帮按
+    crew: awCo((st, g, gone, here, was) => cwAway(g, gone, here, was)), // 他的机关分给在的人，回来就还他（g_crew.js）
     chain: awCo((st, g, gone, here, was) => { // 他的符号、按钮、线索分给在的人；回来的人这一关先帮忙讲，下一关再拿
       let k = 0; for (const id of g.ids) { if (!gone(id) || was(id)) continue;
         g.own.forEach((o, i) => { if (o === id) { const to = here[k++ % here.length]; g.own[i] = to; if (!g.keys[to].includes(g.code[i])) g.keys[to].push(g.code[i]); } });

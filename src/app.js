@@ -1875,7 +1875,6 @@
     },
   };
 
-  function seatXY(i, n) { const a = Math.PI * (1.1 - (n === 1 ? 0.6 : (i / (n - 1)) * 1.2)); return [50 + 44 * Math.cos(a), 47 - 44 * Math.sin(a)]; }
   // ═════════ Avalon 阿瓦隆 ═════════
   // g: { order, roles, leader, quest, results[], team[], votes{}, rejects, qcards{}, ph, hist[], winner, why, shot }
   function avNextLeader(g) { g.leader = (g.leader + 1) % g.order.length; g.team = []; g.votes = {}; g.qcards = {}; g.ph = 'team'; }
@@ -1901,7 +1900,7 @@
       if (g.ph === 'vote' && g.order.every(id => g.votes[id] != null)) {
         const yes = g.order.filter(id => g.votes[id]).length;
         const ok = yes * 2 > n;
-        g.hist.push({ quest: g.quest, leader: g.order[g.leader], team: g.team.slice(), votes: { ...g.votes }, ok });
+        g.hist.push({ quest: g.quest, leader: g.order[g.leader], team: g.team.slice(), votes: { ...g.votes }, ok }); tkAdd(g, { k: 'vote', h: g.hist.length - 1, rj: g.rejects }, TK_AV.vote(n).end); // 揭晓排队（g_talk.js）
         if (ok) { g.rejects = 0; g.qcards = {}; g.ph = 'quest'; }
         else {
           g.rejects += 1;
@@ -1914,7 +1913,7 @@
         const fails = g.team.filter(id => g.qcards[id] === false).length;
         const ok = fails < AV.failsNeeded(n, g.quest);
         g.results.push({ ok, fails });
-        const h = g.hist[g.hist.length - 1]; if (h) h.fails = fails;
+        const h = g.hist[g.hist.length - 1]; if (h) { h.fails = fails; tkAdd(g, { k: 'quest', h: g.hist.length - 1, rj: 0 }, TK_AV.quest(g.team.length).end); }
         const good = g.results.filter(r => r.ok).length, bad = g.results.length - good;
         if (bad >= 3) { g.ph = 'over'; g.winner = 'evil'; g.why = '三个任务失败'; return; }
         if (good >= 3) { g.ph = 'assassin'; continue; }
@@ -1925,14 +1924,14 @@
     }
   }
   function avShoot(g, target) {
-    g.shot = target;
+    g.shot = target; tkAdd(g, { k: 'shot' }, TK_AV.shot().end);
     g.ph = 'over';
     if (g.roles[target] === 'merlin') { g.winner = 'evil'; g.why = '刺客杀中梅林'; }
     else { g.winner = 'good'; g.why = '三个任务成功，刺客没杀中梅林'; }
   }
   function avAward(st) { const g = st.g; if (g.ph !== 'over' || g.awarded) return; g.awarded = true; awardTeam(st, g.order.filter(id => AV.ROLE[g.roles[id]].good === (g.winner === 'good'))); }
   GAMES.avalon = {
-    icon: '🛡️', name: '阿瓦隆', sub: '好人找坏人，坏人搞破坏', how: '队长选人出任务，大家投票。坏人偷偷让任务失败。最后刺客可以杀梅林翻盘。', tags: ['派对'], color: '#3f6fd1', min: 5, max: 10, chips: false,
+    icon: '🛡️', name: '阿瓦隆', sub: '好人找坏人，坏人搞破坏', how: '队长选人出任务，大家投票。坏人偷偷让任务失败。最后刺客可以杀梅林翻盘。', tags: ['派对'], color: '#3f6fd1', min: 5, max: 10, chips: false, full: true,
     defaults: { percival: true, morgana: true, mordred: false, oberon: false },
     settings(V) { const o = gopt(V, 'avalon'); return `<label>加哪些角色（梅林和刺客一定有）</label><div class="seg">${[['percival', '派西维尔'], ['morgana', '莫甘娜'], ['mordred', '莫德雷德'], ['oberon', '奥伯伦']].map(([k, n]) => `<button class="${o[k] ? 'on' : ''}" data-opt="avalon:${k}:${!o[k]}">${n}</button>`).join('')}</div>`; },
     start(st, ids) {
@@ -1942,7 +1941,7 @@
     },
     record(V) { const g = V.g; if (g.ph === 'over' && g.myRole) record('avalon', (AV.ROLE[g.myRole].good ? 'good' : 'evil') === g.winner ? 'win' : 'lose', 1, { role: g.myRole }, `av:${V.code}:${g.game}`); },
     view(st, pid) {
-      const g = st.g;
+      const g = tkAvNow(st.g, rNow()); if (g.ph === 'rv') return { ...g, roles: {}, know: [], qdone: [] }; // 翻票、翻任务、刺杀：照时间一步一步给（g_talk.js）
       const over = g.ph === 'over';
       const roles = over ? g.roles : { [pid]: g.roles[pid] };
       const votesDone = g.ph !== 'vote';
@@ -1978,76 +1977,8 @@
       shoot(id) { save(st => { const g = st.g; if (g.ph !== 'assassin' || g.roles[me.id] !== 'assassin') return false; avShoot(g, id); avAward(st); }); },
       again() { lobby.start(); },
     },
-    render(V) {
-      if (fx.once('av:i:' + V.gid)) { ui.showRole = false; ui.team = []; } // 新的一局：身份卡先盖着；上一局选到一半的队员不可以带过来
-      const g = V.g, A = this.acts, n = g.order.length;
-      const sizes = AV.TEAM[n];
-      const L = g.order[g.leader];
-      const myRole = g.myRole, R = myRole && AV.ROLE[myRole];
-      const knowMap = ui.showRole ? Object.fromEntries((g.know || []).map(k => [k.pid, k.as])) : {};
-      const others = g.order.filter(id => id !== V.you);
-      const picking = g.ph === 'team' && L === V.you;
-      const team = picking ? ui.team || [] : g.team;
-      const shooting = g.ph === 'assassin' && myRole === 'assassin';
-      const lastVote = g.hist.length ? g.hist[g.hist.length - 1] : null;
-      const showVotes = lastVote && (g.ph === 'team' || g.ph === 'quest') ? lastVote.votes : null;
-      const seat = (id, x, y) => {
-        const p = V.players.find(q => q.id === id) || { name: '?' };
-        const roleTag = g.ph === 'over' ? `<div class="tagR ${AV.ROLE[g.roles[id]].good ? '' : 'evil'}">${AV.ROLE[g.roles[id]].name}</div>` : knowMap[id] ? `<div class="tagR ${knowMap[id].includes('坏') ? 'evil' : ''}">${knowMap[id]}</div>` : '';
-        const voted = g.ph === 'vote' && g.votes[id] != null ? '<div class="tagR">已投</div>' : '';
-        const vshow = showVotes ? `<div class="tagR ${showVotes[id] ? 'yes' : 'no'}">${showVotes[id] ? '同意' : '反对'}</div>` : '';
-        const qd = g.ph === 'quest' && g.team.includes(id) ? `<div class="tagR">${g.qdone.includes(id) ? '已出任务' : '任务中…'}</div>` : '';
-        const canTap = (picking || (shooting && id !== V.you));
-        return `<div class="seat2 ${canTap ? 'pick' : ''} ${team.includes(id) ? 'onteam' : ''} ${g.shot === id ? 'shot' : ''}" data-av="${esc(id)}" style="left:${x}%;top:${y}%">
-          ${avatar(id, '', id === L ? '👑' : null)}
-          <div class="nm">${esc(p.name)}${id === V.you ? '（你）' : ''}</div>
-          ${team.includes(id) ? '<div class="tagR team">⚔ 出任务</div>' : ''}${roleTag}${voted}${vshow}${qd}
-        </div>`;
-      };
-      const seats = others.map((id, i) => { const [x, y] = seatXY(i, others.length); return seat(id, x, y); }).join('');
-      const track = sizes.map((s, i) => {
-        const r = g.results[i];
-        const two = AV.failsNeeded(n, i) === 2;
-        return `<div class="qc ${r ? (r.ok ? 'ok' : 'bad') : i === g.quest && g.ph !== 'over' ? 'cur' : ''}"><b>${r ? (r.ok ? '✓' : '✗') : s}</b>${two ? '<i>要 2 失败</i>' : ''}${r && r.fails ? `<i>${r.fails} 失败</i>` : ''}</div>`;
-      }).join('');
-      const center = `<div class="center2">
-        <div class="st">${g.ph === 'over' ? (g.winner === 'good' ? '🛡️ 好人赢了' : '🗡️ 坏人赢了') : `第 ${g.quest + 1} 个任务 · 要 ${sizes[g.quest]} 人`}</div>
-        <div class="track">${track}</div>
-        <div class="rej">否决 ${'●'.repeat(g.rejects)}${'○'.repeat(5 - g.rejects)}</div>
-        <div class="st">队长 👑 ${esc(pname(L))}</div></div>`;
-      // 我的身份卡：按着才看得到
-      const roleCard = myRole ? `<div class="rolecard ${ui.showRole ? 'show' : ''} ${R.good ? 'good' : 'evil'}" id="roleCard">
-          ${ui.showRole ? `<b>${R.name}</b><span>${R.good ? '好人阵营' : '坏人阵营'}</span><p>${R.tip}</p>${g.know.length ? `<div class="kn">${g.know.map(k => `${esc(pname(k.pid))}：${k.as}`).join('<br>')}</div>` : ''}` : `<b>身份卡</b><span>按一下看，再按一下盖起来</span>`}
-        </div>` : `<p class="hint center">你这局在旁边看</p>`;
-      let act = '';
-      if (g.ph === 'roles') act = role === 'host' ? `<p class="hint center">大家先偷偷看自己的身份</p><button class="btn gold big" id="begin">大家看好了 · 开始</button>` : `<p class="wait">偷偷看你的身份，等房主开始</p>`;
-      else if (g.ph === 'team') act = picking ? `<p class="hint center">你是队长：点上面的人选 ${sizes[g.quest]} 个出任务（可以选自己）</p>
-          <div class="row2"><button class="btn ${team.includes(V.you) ? 'gold' : ''}" id="pickMe">${team.includes(V.you) ? '✓ 我也去' : '我也去'}</button><button class="btn gold big ${team.length === sizes[g.quest] ? '' : 'dis'}" id="propose">提议这队（${team.length}/${sizes[g.quest]}）</button></div>`
-        : `<p class="wait">等队长 ${esc(pname(L))} 选人…</p>`;
-      else if (g.ph === 'vote') act = g.order.includes(V.you) ? (g.votes[V.you] != null ? `<p class="wait">你投了，等其他人（${Object.keys(g.votes).length}/${n}）</p>` : `<p class="hint center">同意这队去做任务吗？</p><div class="row2"><button class="btn gold big" id="yes">同意</button><button class="btn big" id="no">反对</button></div>`) : '';
-      else if (g.ph === 'quest') act = g.team.includes(V.you) ? (g.qdone.includes(V.you) ? `<p class="wait">交了，等其他队员</p>` : `<p class="hint center">偷偷选：</p><div class="row2"><button class="btn gold big" id="qok">任务成功</button>${R && !R.good ? `<button class="btn big evilbtn" id="qfail">任务失败</button>` : ''}</div>`) : `<p class="wait">等出任务的人…</p>`;
-      else if (g.ph === 'assassin') act = shooting ? `<p class="hint center">好人赢了三个任务。你是刺客：点上面你觉得是梅林的人</p>` : `<p class="wait">好人赢了三个任务！等刺客找梅林…</p>`;
-      else if (g.ph === 'over') act = `<p class="hint center">${esc(g.why)}${g.shot ? ` · 刺客杀了 ${esc(pname(g.shot))}（${AV.ROLE[g.roles[g.shot]].name}）` : ''}</p>${role === 'host' ? `<button class="btn gold big" id="again">再来一局（重新发身份）</button>` : ''}`;
-      const hist = g.hist.length ? `<section class="panel"><button class="link" id="hist">${ui.hist ? '收起' : '看'}投票记录（${g.hist.length}）</button>${ui.hist ? g.hist.slice().reverse().map(h => `<div class="line col"><span>任务 ${h.quest + 1} · 队长 ${esc(pname(h.leader))} · ${h.ok ? '通过' : '否决'}${h.fails != null ? ` · ${h.fails} 个失败` : ''}</span><small>队：${h.team.map(pname).map(esc).join('、')}<br>同意：${Object.keys(h.votes).filter(k => h.votes[k]).map(pname).map(esc).join('、') || '—'}</small></div>`).join('') : ''}</section>` : '';
-      const html = `<div class="tablewrap"><div class="felt">${center}</div>${seats}</div>
-        <section class="myseat">${roleCard}</section>
-        <section class="actions">${act}</section>${hist}`;
-      return {
-        html, bind() {
-          on('roleCard', () => { ui.showRole = !ui.showRole; render(); });
-          on('begin', A.begin); on('propose', () => (ui.team || []).length === sizes[g.quest] && A.propose());
-          on('pickMe', () => A.toggle(V.you));
-          on('yes', () => A.vote(true)); on('no', () => A.vote(false));
-          on('qok', () => A.quest(true)); on('qfail', () => A.quest(false));
-          on('again', A.again); on('hist', () => { ui.hist = !ui.hist; render(); });
-          $$('[data-av]').forEach(el => (el.onclick = () => {
-            const id = el.dataset.av;
-            if (picking) A.toggle(id);
-            else if (shooting && confirm('确定刺杀 ' + pname(id) + '？')) A.shoot(id);
-          }));
-        },
-      };
-    },
+    stop() { tkStop('avalon'); },
+    render(V) { return tkAv(V, this.acts); }, // 画面在 g_talk.js
   };
 
   // ═════════ Swing 荡秋千 ═════════
@@ -3206,7 +3137,7 @@
     const g = st.g; if (!g.vote || g.stars <= 0) return false;
     g.stars -= 1; g.thrown = [];
     for (const id of g.ids) if (g.hands[id].length) g.thrown.push({ id, n: g.hands[id].shift() });
-    g.vote = null; g.starN = (g.starN || 0) + 1; g.at = rNow();
+    g.vote = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
     mindCheck(st);
   }
   const mindVoters = g => g.ids.filter(id => !isBot(id) && g.hands[id].length);
@@ -3226,7 +3157,7 @@
       st.g = g; mindDeal(g); return g;
     },
     view(st, pid) { const g = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
-    stop() { clearInterval(mindT); mindT = 0; },
+    stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
     record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you)) record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
       play() { save(st => mindPlay(st, me.id)); },
@@ -3235,62 +3166,23 @@
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       nope() { save(st => { const g = st.g; if (!g.vote) return false; g.vote = null; }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, mine = Array.isArray(g.hands[V.you]) ? g.hands[V.you] : [], inGame = g.ids.includes(V.you);
-      const top = g.pile.length ? g.pile[g.pile.length - 1] : null, K = `mind:${V.gid}:${g.level}`;
-      const others = g.ids.filter(id => id !== V.you);
-      const cnt = id => (Array.isArray(g.hands[id]) ? g.hands[id].length : g.hands[id]);
-      const mates = others.map(id => `<div class="mate ${cnt(id) ? '' : 'empty'}">${avatar(id)}<span>${esc(pname(id))}</span><div class="mcards">${g.ph === 'over' && Array.isArray(g.hands[id]) ? g.hands[id].map(n => `<i class="nc sm">${n}</i>`).join('') : '<i class="nb"></i>'.repeat(cnt(id)) || '<em>出完了</em>'}</div></div>`).join('');
-      const bad = g.bad && !g.bad.old ? `<div class="badbox" style="--eo:-${Math.round(fx.t(K + ':bad:' + g.bad.k))}ms"><b>${esc(pname(g.bad.by))} 出了 ${g.bad.n}，太早了！</b><span>${g.bad.low.map(l => `${esc(pname(l.id))} 还有 ${l.n}`).join('，')}。扣一条命。</span></div>` : '';
-      let mid;
-      if (g.ph === 'over') mid = `<div class="mind-over"><h3>${g.win ? '🎉 全部过关！' : '💔 命用完了'}</h3><p>你们一起过了 ${g.reached} 关${g.win ? '，太有默契了' : `（一共 ${g.maxLevel} 关）`}</p>${g.reached > (g.best0 || 0) ? '<p class="rec">🏆 打破房间纪录！</p>' : g.best0 ? `<p class="hint">房间纪录：第 ${g.best0} 关</p>` : ''}</div>`;
-      else if (g.ph === 'lvl') mid = `<div class="mind-over"><h3>第 ${g.level} 关 过了！</h3><p>${g.bonus || ''}下一关每人 ${g.level + 1} 张牌</p></div>`;
-      else mid = `<div class="pile">${top ? `<div class="nc big" style="--eo:-${Math.round(fx.t(K + ':p:' + g.pile.length))}ms">${top.n}</div><span>${esc(pname(top.by))} 出的</span>` : `<div class="nc big ghost">${g.down ? '100' : '0'}</div><span>还没有人出牌。${g.down ? '最大' : '最小'}的人先出</span>`}
-          <div class="hist">${g.pile.slice(-7, -1).map(p => `<i class="nc sm">${p.n}</i>`).join('')}</div></div>`;
-      let bar;
-      if (g.ph === 'play') {
-        bar = inGame ? (mine.length ? `<button class="btn gold big" id="mPlay">出 ${mine[0]}</button>` : `<div class="wait">你的牌出完了，看队友的</div>`) : `<div class="wait">这局你在旁边看</div>`;
-        if (g.vote && inGame && mine.length && !g.vote.ok[V.you]) bar = `<div class="row2"><button class="btn gold big" id="mAgree">⭐ 同意丢</button><button class="btn big" id="mNope">不要</button></div>`;
-        else if (g.vote && g.vote.ok[V.you]) bar += `<button class="link" id="mNope">取消飞镖</button>`;
-        else if (inGame && mine.length && g.stars > 0) bar += `<button class="link" id="mStar">⭐ 卡住了？提议用飞镖（剩 ${g.stars} 支）</button>`;
-      }
-      else if (g.ph === 'lvl') bar = `<button class="btn gold big" id="mNext">下一关</button>`;
-      else bar = role === 'host' ? `<div class="row2"><button class="btn gold big" id="mAgain">再来一次</button><button class="btn big" id="mdLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      const html = `<div class="smain mind">
-          <div class="mind-h"><b>第 ${g.level} 关</b><span>共 ${g.maxLevel} 关</span><span class="lives">${'❤️'.repeat(Math.max(0, g.lives))}${'🖤'.repeat(Math.max(0, clamp(g.ids.length, 2, 5) - g.lives))}</span>${g.useStars ? `<span class="stars">${'⭐'.repeat(g.stars || 0) || '<i>没有飞镖</i>'}</span>` : ''}</div>
-          ${g.down ? '<div class="mind-mode">倒过来模式：从大到小出！</div>' : ''}
-          <div class="mates">${mates}</div>
-          <div class="mind-mid">${mid}${bad}${g.thrown && g.ph === 'play' && !g.pile.slice(-1).some(p => p.at > 0) ? `<div class="thrown" style="--eo:-${Math.round(fx.t(K + ':st:' + g.starN))}ms"><b>⭐ 飞镖！大家丢出：</b>${g.thrown.map(t => `<span>${esc(pname(t.id))} <i class="nc sm">${t.n}</i></span>`).join('')}</div>` : ''}
-            ${g.vote ? `<div class="votebox"><b>⭐ ${esc(pname(g.vote.by))} 想用飞镖</b><span>全部人同意 → 每个人丢掉${g.down ? '最大' : '最小'}的一张（大家看得到）</span><em>${mindVoters(g).map(id => (g.vote.ok[id] ? '✓' : '…') + esc(pname(id))).join('　')}</em></div>` : ''}</div>
-          <div class="mind-rule">不准讲话，不准打暗号。觉得轮到自己${g.down ? '最大' : '最小'}就出。</div>
-          <div class="myn">${mine.map((n, i) => `<button class="nc ${i === 0 && g.ph === 'play' ? 'next' : ''}" ${i === 0 ? 'id="mCard"' : ''}>${n}</button>`).join('')}</div>
-        </div><div class="bar">${bar}</div>`;
-      return {
-        html, bind() {
-          const play = () => { sfx.card(); A.play(); };
-          on('mPlay', play); on('mCard', () => g.ph === 'play' && play()); on('mNext', A.next); on('mStar', () => { sfx.pop(); A.star(); }); on('mAgree', () => { sfx.ok(); A.agree(); }); on('mNope', A.nope); on('mAgain', lobby.start); on('mdLobby', lobby.toLobby);
-          if (g.pile.length && fx.once(K + ':ps:' + g.pile.length) && top.by !== V.you) sfx.card();
-          if (g.vote && fx.once(K + ':v:' + g.vote.by + (g.starN || 0))) { sfx.drum(); fx.vib(40); }
-          if (g.starN && fx.once(K + ':star:' + g.starN)) { sfx.whoosh(); fx.flash('rgba(246,226,168,.35)'); }
-          if (g.bad && !g.bad.old && fx.once(K + ':bs:' + g.bad.k)) { sfx.err(); fx.shake(); fx.flash(); }
-          if (g.ph === 'lvl' && fx.once(K + ':lvl')) sfx.win();
-          if (g.ph === 'over' && fx.once(K + ':over')) { if (g.win) { sfx.big(); fx.confetti(); } else sfx.lose(); }
-          // 电脑队友：数字越小出得越快（房主的手机帮它们出）
-          if (role === 'host' && !mindT) mindT = setInterval(() => {
-            const s = S && S.phase === 'play' && S.game === 'mind' && S.g; if (!s || s.ph !== 'play') return;
-            if (s.vote) return;
-            const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
-            let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-            if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) save(st => mindPlay(st, best));
-          }, 500);
-        },
-      };
+    render(V) { // 画面在 g_talk.js
+      const r = tkMind(V, this.acts); return { html: r.html, bind() { r.bind();
+        // 电脑队友：数字越小出得越快（房主的手机帮它们出）
+        if (role === 'host' && !mindT) mindT = setInterval(() => {
+          const s = S && S.phase === 'play' && S.game === 'mind' && S.g; if (!s || s.ph !== 'play') return;
+          if (s.vote) return;
+          const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
+          let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
+          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) save(st => mindPlay(st, best));
+        }, 500);
+      } };
     },
   };
 
   // ═════════ 谁是卧底 ═════════
   // 大部分人拿到同一个词（平民），卧底拿到很像的另一个词。轮流形容，然后投票抓卧底。
-  const SPY_WORDS = [['椰浆饭', '鸡饭'], ['肉骨茶', '药材鸡汤'], ['拉茶', '奶茶'], ['榴莲', '菠萝蜜'], ['Grab', 'Foodpanda'], ['TNG', 'GrabPay'], ['云顶', '金马仑'], ['槟城', '马六甲'], ['炒粿条', '福建面'], ['沙爹', '烧烤'], ['咖喱面', '叻沙'], ['Milo', '阿华田'], ['亚航', '马航'], ['双子塔', 'KL Tower'], ['农历新年', '中秋节'], ['红包', '礼物'], ['麻将', '扑克牌'], ['羽球', '乒乓'], ['Shopee', 'Lazada'], ['抖音', '小红书'], ['WhatsApp', '微信'], ['Netflix', 'YouTube'], ['苹果手机', '三星手机'], ['老板', '经理'], ['男朋友', '老公'], ['女朋友', '老婆'], ['牙医', '医生'], ['警察', '保安'], ['厕所', '冲凉房'], ['冷气', '风扇'], ['摩托', '脚车'], ['巴士', 'LRT'], ['戏院', 'KTV'], ['火锅', '烧烤'], ['寿司', '饭团'], ['珍珠奶茶', '咖啡'], ['披萨', '汉堡'], ['薯条', '薯片'], ['西瓜', '哈密瓜'], ['蚊子', '苍蝇'], ['猫', '老虎'], ['结婚', '订婚'], ['加班', '开会'], ['发薪日', '花红'], ['健身房', '瑜伽课'], ['刷牙', '洗脸'], ['眼镜', '隐形眼镜'], ['雨伞', '雨衣'], ['Mamak', 'Kopitiam'], ['夜市', '巴刹'], ['游泳', '潜水'], ['钢琴', '吉他'], ['牙刷', '梳子'], ['枕头', '抱枕'], ['拖鞋', '人字拖'], ['泡面', '米粉'], ['生日', '周年纪念'], ['驾照', '护照'], ['银行', 'ATM'], ['充电宝', '充电器']];
+  const SPY_WORDS = []; // 题库在 g_talk.js
   const spyRole = r => ({ c: '平民', s: '卧底', b: '白板' }[r]);
   function spyCheck(st) { // 卧底全部出局 → 平民赢；卧底人数 ≥ 平民 → 卧底赢
     const g = st.g, live = g.ids.filter(id => g.alive[id]);
@@ -3304,13 +3196,13 @@
     const g = st.g, cnt = {};
     Object.values(g.votes).forEach(t => (cnt[t] = (cnt[t] || 0) + 1));
     const max = Math.max(...Object.values(cnt)), top = Object.keys(cnt).filter(k => cnt[k] === max);
-    g.tally = cnt;
-    if (top.length > 1) { g.lastOut = { tie: top }; g.ph = 'out'; return; }
-    g.alive[top[0]] = false; g.lastOut = { id: top[0], role: g.roles[top[0]] };
+    g.tally = cnt; const live = g.ids.filter(id => g.alive[id]);
+    if (top.length > 1) { g.lastOut = { tie: top }; g.ph = 'out'; tkSpyRv(g, live); return; }
+    g.alive[top[0]] = false; g.lastOut = { id: top[0], role: g.roles[top[0]] }; tkSpyRv(g, live);
     if (!spyCheck(st)) g.ph = 'out';
   }
   GAMES.spy = {
-    icon: '🕵️', name: '谁是卧底', sub: '形容你的词，抓出卧底', how: '每个人拿一个词，卧底的词不一样。轮流用一句话形容，不能直接讲出来。然后投票。', tags: ['派对'], color: '#d98a2b', min: 3, max: 12, chips: false,
+    icon: '🕵️', name: '谁是卧底', sub: '形容你的词，抓出卧底', how: '每个人拿一个词，卧底的词不一样。轮流用一句话形容，不能直接讲出来。然后投票。', tags: ['派对'], color: '#d98a2b', min: 3, max: 12, chips: false, full: true,
     defaults: { blank: false },
     settings(V) { const o = gopt(V, 'spy'); return `<label>加一个白板（没有词，要装懂）</label><div class="seg"><button class="${!o.blank ? 'on' : ''}" data-opt="spy:blank:false">不要</button><button class="${o.blank ? 'on' : ''}" data-opt="spy:blank:true">要（6 人以上）</button></div>`; },
     start(st, ids) {
@@ -3318,62 +3210,23 @@
       const pair = SPY_WORDS[kt.fresh(st, 'spy', SPY_WORDS.length)[0]], flip = Math.random() < 0.5;
       const nSpy = n <= 5 ? 1 : n <= 8 ? 2 : 3, order = shuffle(ids), roles = {};
       order.forEach((id, i) => (roles[id] = i < nSpy ? 's' : o.blank && n >= 6 && i === nSpy ? 'b' : 'c'));
-      return { ids, words: flip ? [pair[1], pair[0]] : pair, roles, alive: Object.fromEntries(ids.map(id => [id, true])), round: 1, order: shuffle(ids), ph: 'word', votes: {}, lastOut: null, t0: rNow(), nSpy };
+      const seq = shuffle(ids); return { ids, words: flip ? [pair[1], pair[0]] : pair, roles, alive: Object.fromEntries(ids.map(id => [id, true])), round: 1, order: seq, wall: seq.slice(), ph: 'word', votes: {}, lastOut: null, t0: rNow(), nSpy };
     },
     view(st, pid) {
-      const g = st.g, over = g.ph === 'over';
-      const r = g.roles[pid];
-      return { ...g, roles: over ? g.roles : {}, words: over ? g.words : null, myWord: r === 'c' ? g.words[0] : r === 's' ? g.words[1] : r === 'b' ? '' : null, myRole: over ? r : r === 'b' ? 'b' : null, votes: g.ph === 'vote' ? Object.fromEntries(Object.keys(g.votes).map(k => [k, k === pid ? g.votes[k] : 'x'])) : g.votes };
+      const W = st.g.words, r = st.g.roles[pid], g = tkSpyNow(st.g, rNow()), over = g.ph === 'over'; // 开票的时候：结果照时间一步一步给（g_talk.js）
+      return { ...g, roles: over ? g.roles : {}, words: over ? g.words : null, myWord: r === 'c' ? W[0] : r === 's' ? W[1] : r === 'b' ? '' : null, myRole: over ? r : r === 'b' ? 'b' : null, votes: g.ph === 'vote' ? Object.fromEntries(Object.keys(g.votes).map(k => [k, k === pid ? g.votes[k] : 'x'])) : g.votes };
     },
     record(V) { const g = V.g; if (g.ph === 'over' && g.roles[V.you]) record('spy', (g.roles[V.you] === 'c') === (g.winner === 'c') ? 'win' : 'lose', 1, { role: g.roles[V.you] }, `spy:${V.code}:${g.t0}`); },
     acts: {
-      begin() { save(st => { if (st.g.ph !== 'word') return false; st.g.ph = 'talk'; }); },
+      begin() { save(st => { if (st.g.ph !== 'word') return false; st.g.ph = 'talk'; tkSpkGo(st.g, 0); }); },
+      said(who) { save(st => { const g = st.g, i = g.sp || 0; if (g.ph !== 'talk' || !who || tkSpk(g)[i] !== who || (who !== me.id && role !== 'host')) return false; tkSpkGo(g, i + 1); }); }, // 讲完了，换下一个
       toVote() { save(st => { const g = st.g; if (g.ph !== 'talk') return false; g.ph = 'vote'; g.votes = {}; const live = g.ids.filter(id => g.alive[id]); live.forEach(id => { if (isBot(id)) { const o = live.filter(x => x !== id); g.votes[id] = o[Math.floor(Math.random() * o.length)]; } }); if (live.every(id => g.votes[id])) spyTally(st); }); },
       vote(t) { save(st => { const g = st.g; if (g.ph !== 'vote' || !g.alive[me.id] || !g.alive[t] || t === me.id) return false; g.votes[me.id] = t; if (g.ids.filter(id => g.alive[id]).every(id => g.votes[id])) spyTally(st); }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'vote' || !Object.keys(g.votes).length) return false; spyTally(st); }); },
-      next() { save(st => { const g = st.g; if (g.ph !== 'out') return false; g.round += 1; g.ph = 'talk'; g.votes = {}; const live = g.order.filter(id => g.alive[id]); g.order = [...live.slice(1), live[0], ...g.order.filter(id => !g.alive[id])]; }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'out') return false; g.round += 1; g.ph = 'talk'; g.votes = {}; const live = g.order.filter(id => g.alive[id]); g.order = [...live.slice(1), live[0], ...g.order.filter(id => !g.alive[id])]; tkSpkGo(g, 0); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', inGame = g.ids.includes(V.you), alive = inGame && g.alive[V.you];
-      const live = g.ids.filter(id => g.alive[id]), K = `spy:${V.gid}:${g.round}:${g.ph}`;
-      if (fx.once('spy:init:' + V.gid)) ui.showWord = false;
-      const card = inGame ? `<div class="rolecard ${ui.showWord ? 'show good' : ''}" id="wordCard">${ui.showWord ? (g.myWord ? `<span>你的词</span><b>${esc(g.myWord)}</b><p>你不知道自己是平民还是卧底。听别人怎么形容。</p>` : `<span>你是白板</span><b>没有词</b><p>听别人讲什么，装成你也知道。</p>`) : `<b>你的词</b><span>按一下看，再按一下盖起来。不要给别人看到</span>`}</div>` : `<p class="hint center">这局你在旁边看</p>`;
-      const grid = (pick, tag) => `<div class="pgrid">${g.order.map(id => `<button class="pcell ${g.alive[id] || g.ph === 'over' ? '' : 'dead'} ${pick && pick(id) ? 'can' : ''} ${g.votes[V.you] === id ? 'chosen' : ''}" data-v="${esc(id)}">${avatar(id, 'lg')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</button>`).join('')}</div>`;
-      let body = '', bar = '';
-      if (g.ph === 'word') {
-        body = `<div class="spy-t">偷偷看你的词</div>${card}<p class="hint center">${g.ids.length} 个人里有 ${g.nSpy} 个卧底。</p>`;
-        bar = isHost ? `<button class="btn gold big" id="sBegin">大家看好了，开始</button>` : `<div class="wait">看好你的词，等房主开始</div>`;
-      } else if (g.ph === 'talk') {
-        body = `<div class="spy-t">第 ${g.round} 轮：照顺序，每人用一句话形容</div><p class="hint center">不能直接讲出那个词，也不能讲别人讲过的。</p>
-          <div class="order">${g.order.filter(id => g.alive[id]).map((id, i) => `<div class="oline">${i + 1}${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}</div>${card}`;
-        bar = isHost ? `<button class="btn gold big" id="sVote">都讲完了，投票</button>` : `<div class="wait">讲完之后，房主会开始投票</div>`;
-      } else if (g.ph === 'vote') {
-        const done = live.filter(id => g.votes[id]).length;
-        body = `<div class="spy-t">谁是卧底？点一个人投他</div>${grid(id => alive && g.alive[id] && id !== V.you, id => (g.votes[id] ? '<i class="vt">投了</i>' : ''))}<p class="hint center">${done} / ${live.length} 人投了${alive ? '' : '。你已经出局，不能投'}</p>`;
-        bar = alive && !g.votes[V.you] ? `<div class="wait">点上面的人投票</div>` : `<div class="wait">等其他人投票</div>`;
-        if (isHost && done > 0) bar += `<button class="link" id="sForce">不等了，直接算票</button>`;
-      } else if (g.ph === 'out') {
-        const o = g.lastOut;
-        body = `<div class="spy-t">${o.tie ? '平票，没有人出局' : `${esc(pname(o.id))} 出局了`}</div>
-          ${o.tie ? `<p class="hint center">${o.tie.map(pname).map(esc).join('、')} 同票。再讲一轮。</p>` : `<div class="outbox ${o.role === 'c' ? 'good' : 'evil'}">${avatar(o.id, 'lg')}<b>他是${spyRole(o.role)}</b><span>${o.role === 'c' ? '抓错人了，卧底还在' : '抓到一个！还有卧底'}</span></div>`}
-          ${grid(null, id => (g.tally && g.tally[id] ? `<i class="vt">${g.tally[id]} 票</i>` : ''))}`;
-        bar = isHost ? `<button class="btn gold big" id="sNext">下一轮</button>` : `<div class="wait">等房主开下一轮</div>`;
-      } else {
-        const won = inGame && (g.roles[V.you] === 'c') === (g.winner === 'c');
-        body = `<div class="spy-t big">${g.winner === 'c' ? '🎉 平民赢了' : '🕵️ 卧底赢了'}</div><p class="hint center">平民的词：<b>${esc(g.words[0])}</b>　卧底的词：<b>${esc(g.words[1])}</b></p>
-          ${grid(null, id => `<i class="vt ${g.roles[id] === 'c' ? '' : 'evil'}">${spyRole(g.roles[id])}</i>`)}${inGame ? `<p class="hint center">${won ? '你赢了' : '你输了'}</p>` : ''}`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="sAgain">再来一局</button><button class="btn big" id="sLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      }
-      return {
-        html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`,
-        bind() {
-          on('wordCard', () => { ui.showWord = !ui.showWord; sfx.flip(); render(); });
-          on('sBegin', A.begin); on('sVote', A.toVote); on('sForce', A.force); on('sNext', A.next); on('sAgain', lobby.start); on('sLobby', lobby.toLobby);
-          if (g.ph === 'vote' && alive) $$('.pcell.can').forEach(el => (el.onclick = () => { sfx.tap(); A.vote(el.dataset.v); }));
-          if (fx.once(K)) { if (g.ph === 'out') (g.lastOut.tie ? sfx.err() : g.lastOut.role === 'c' ? sfx.lose() : sfx.win()); if (g.ph === 'vote') sfx.drum(); if (g.ph === 'over') { const won = inGame && (g.roles[V.you] === 'c') === (g.winner === 'c'); if (won) { sfx.big(); fx.confetti(); } else sfx.lose(); } }
-        },
-      };
-    },
+    stop() { tkStop('spy'); },
+    render(V) { return tkSpy(V, this.acts); }, // 画面在 g_talk.js
   };
 
   // ═════════ 派对小游戏（5 个小比赛连着玩）═════════
@@ -4212,199 +4065,8 @@
     },
   };
 
-  // ═════════ 手忙脚乱（全部人合作）═════════
-  // 每个人手机上有几个机关，还会收到一个指令（例如「咖喱锅 调到 3」）。但那个机关多半在别人的手机上，所以要大声喊。
-  // 做对 +1；超时或乱按（没人要的）= 全队扣一条命。通关模式：每关有时间限制，要在时间内做够数量，越后面机关越多、越难念、越快。
-  // 房主的手机当裁判：谁按了什么用广播告诉房主，房主对答案、发新指令。
-  const CW_NAMES = ['拉茶机', '咖喱锅', 'Roti 铁板', '冰块桶', 'Milo 恐龙', '椰浆饭锅', '沙爹炭火', '煎蛋锅', '榴莲刀', '吊扇', '收银机', '蚊香', '冷气', '大喇叭', '电视球赛', '辣椒酱', '炒粿条锅', '肉骨茶煲', '叉烧炉', '豆浆机', '洗碗槽', '抽油烟机', '霓虹招牌', '外卖铃', '收音机', '鱼缸', '炸鸡油锅', '蒸笼', '咖啡乌', '奶茶摇摇杯', '糖浆', '煤气桶', 'WiFi', '打包机', '筷子桶', '小费箱', '招财猫', '灭蚊灯', '卡拉 OK', '刨冰机', '烧水壶', '烤面包机', '门铃', '捕鼠器', '发电机', '老板的茶', '椰子机', '榨蔗机'];
-  // 难念的名字（第 3 关开始混进来）
-  const CW_HARD = ['四十四只石狮子', '黑化肥发灰', '红鲤鱼绿鲤鱼', '吃葡萄不吐皮', '粉红凤凰飞', '牛郎恋刘娘', '螺丝刀扭螺丝', '炸酱面拌面酱', '八百标兵奔北坡', '司机四十四', '灰飞机飞灰', '六十六头牛', '石室诗士', '扁担宽板凳长', '九十九只酒', '刘奶奶买榴莲', '十四是十四', '蓝教练女教练', '鹅过河河渡鹅', '喇嘛和哑巴', '炖冻豆腐', '施氏食狮', '老六捞牛油', '飞鸟飞鸟非飞鸟'];
-  const CW_DIR = ['上', '右', '下', '左'], CW_DIRI = ['⬆', '➡', '⬇', '⬅'], CW_COL = ['红', '黄', '蓝', '绿'], CW_COLC = ['#e5483b', '#f2c230', '#2f7fe0', '#3cb562'];
-  const CW_TYPES1 = ['btn', 'sw', 'dial', 'dir'], CW_TYPES2 = ['color', 'slide'], CW_TYPES3 = ['hold', 'tap3'];
-  const CW_LIVES = 5, CW_STAGE_T = 60;
-  const cwText = (c, v) => ({
-    btn: `${['拍一下', '按', '敲一下'][c.k % 3]}【${c.name}】`, sw: `${v ? '打开' : '关掉'}【${c.name}】`, dial: `【${c.name}】调到 ${v}`, slide: `把【${c.name}】拉到 ${v}`,
-    dir: `把【${c.name}】转到「${CW_DIR[v]}」`, color: `把【${c.name}】换成${CW_COL[v]}色`, hold: `按住【${c.name}】不要放`, tap3: `连按【${c.name}】三下`,
-  }[c.type]);
-  const cwOnce = t => t === 'btn' || t === 'hold' || t === 'tap3'; // 按了就算，没有「状态」
-  function cwOrder(g, id) { // 给一个人发新指令：随便挑一个机关，要它变成跟现在不一样的样子
-    const busy = new Set(Object.values(g.ord).map(o => o && o.cid)), all = Object.keys(g.ctl).filter(c => !busy.has(c));
-    const other = all.filter(c => g.ctl[c].own !== id), pool = other.length && Math.random() < 0.85 ? other : all; // 多半是别人手机上的机关
-    const cid = pool[Math.floor(Math.random() * pool.length)], c = g.ctl[cid]; if (!c) return;
-    const cur = g.vals[cid], pickNot = n => shuffle([...Array(n).keys()].filter(v => v !== cur))[0];
-    const val = cwOnce(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? shuffle([1, 2, 3].filter(v => v !== cur))[0] : c.type === 'slide' ? pickNot(5) : pickNot(4);
-    g.seq = (g.seq || 0) + 1;
-    const dur = g.mode === 'stage' ? Math.max(4.5, 12 - (g.stage - 1) * 1.1 - g.lvl * 0.3) : Math.max(5, 13 - g.lvl * 1.1);
-    g.ord[id] = { n: g.seq, cid, val, tx: cwText(c, val), dur };
-  }
-  const cwPer = g => (g.mode === 'stage' ? Math.min(8, 3 + g.stage) : 4);
-  const cwNeed = s => 8 + s * 2;
-  function cwSetup(g) { // 发机关：通关模式越后面每人越多机关、越多种、越难念
-    const s = g.mode === 'stage' ? g.stage : 2, per = cwPer(g);
-    const types = [...CW_TYPES1, ...(s >= 2 ? CW_TYPES2 : []), ...(s >= 3 || g.mode !== 'stage' ? CW_TYPES3 : [])];
-    const hard = g.mode === 'stage' && s >= 3, names = shuffle(hard ? [...CW_NAMES, ...CW_HARD, ...CW_HARD] : CW_NAMES), ctl = {}, panel = {}, vals = {}; let k = 0;
-    g.ids.forEach(id => {
-      panel[id] = []; const ts = shuffle(types.slice());
-      for (let j = 0; j < per; j++) { const cid = 'c' + k, type = ts[j % ts.length]; ctl[cid] = { own: id, name: names[k % names.length], type, k }; vals[cid] = type === 'dial' ? 1 : 0; panel[id].push(cid); k++; }
-      panel[id] = shuffle(panel[id]);
-    });
-    Object.assign(g, { ctl, panel, vals, ord: {}, got: 0, lvl: 0, need: g.mode === 'stage' ? cwNeed(g.stage) : 0, st0: rNow() + 1500, tl: g.mode === 'stage' ? CW_STAGE_T : 0 });
-    g.humans.forEach(id => { if (!coGone(g, id)) cwOrder(g, id); });
-  }
-  let cw = null;
-  function cwStop() { if (cw) { clearInterval(cw.iv); clearTimeout(cw.holdT); cw = null; } }
-  function cwAct(cid, val) { // 我按了我的机关
-    if (!cw) return; if (!cwOnce(S.g.ctl[cid].type)) cw.my[cid] = val; sfx.tap(); fx.vib(15);
-    if (role === 'host') { cwHost(cid, val, me.id); return; }
-    const m = { t: 'cw', c: cid, v: val, by: me.id, n: ++cw.an }; bcast(m);
-    if (S.g.ak) cw.pend.push({ m, at: performance.now(), k: 0 }); // 房主是新版（会回「收到」）才补发
-  }
-  const cwWait = () => Math.max(900, netGap() * 2.2 + 400); // 一来一回最久要多久（人多的时候消息是排队打包发的）
-  function cwResend(now) { // 没收到「收到」：再发，最多 2 次
-    for (const p of cw.pend) if (now - p.at > cwWait()) { p.at = now; p.k++; p.m.r = p.k; bcast(p.m); }
-    cw.pend = cw.pend.filter(p => p.k < 2 || now - p.at < cwWait());
-  }
-  function cwLoseLife(st, g) { g.lives -= 1; if (g.lives <= 0) cwOver(st, g, 'life'); }
-  function cwOver(st, g, why) {
-    g.ph = 'over'; g.why = why; g.ord = {};
-    st.crewBest = Math.max(st.crewBest || 0, g.mode === 'stage' ? g.stage - 1 : 0);
-    if (g.ids.length > 1 && (g.mode === 'stage' ? g.stage > 1 : g.score >= 8)) awardTeam(st, g.ids, g.mode === 'stage' ? Math.min(3, g.stage - 1) : g.score >= 30 ? 3 : g.score >= 16 ? 2 : 1);
-  }
-  function cwHost(cid, val, by, late) { // 裁判：有人按了机关（late = 这一条是补发的）
-    const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s || s.ph !== 'run' || !s.ctl[cid]) return;
-    if (!cwOnce(s.ctl[cid].type)) cw.vals[cid] = val;
-    const hit = Object.entries(s.ord).filter(([, o]) => o && o.cid === cid && o.val === val && !cw.doneN.has(o.n));
-    if (!hit.length) { // 乱按：没有人要这个 → 全队扣一条命，记在犯错榜（同一个人 1.2 秒内只扣一次，免得手滑连按）
-      if (isBot(by) || coGone(s, by)) return;
-      if (late) { save(st => { if (st.g.ph !== 'run') return false; Object.assign(st.g.vals, cw.vals); }); return; } // 补发的到的时候指令已经换了：不是他乱按，不扣命
-      const now = rNow(); if (now - (cw.errAt[by] || 0) < 1200) { save(st => { Object.assign(st.g.vals, cw.vals); }); return; }
-      cw.errAt[by] = now;
-      save(st => { const g = st.g; if (g.ph !== 'run') return false; Object.assign(g.vals, cw.vals); g.err = g.err || {}; g.err[by] = (g.err[by] || 0) + 1; g.oops = { by, tx: cwText(g.ctl[cid], val), n: (g.oops ? g.oops.n : 0) + 1 }; cwLoseLife(st, g); });
-      return;
-    }
-    hit.forEach(([, o]) => cw.doneN.add(o.n));
-    save(st => {
-      const g = st.g; if (g.ph !== 'run') return false; let ok = false;
-      Object.assign(g.vals, cw.vals);
-      for (const [id, o] of hit) if (g.ord[id] && g.ord[id].n === o.n) { ok = true; g.score += 1; g.got = (g.got || 0) + 1; g.okBy = g.okBy || {}; if (!isBot(by)) g.okBy[by] = (g.okBy[by] || 0) + 1; g.last = { tx: o.tx, by, for: id, ok: true, n: o.n }; if (g.got % Math.max(4, g.humans.length * 2) === 0) g.lvl += 1; cwOrder(g, id); }
-      if (ok && g.mode === 'stage' && g.got >= g.need) { g.ph = 'clear'; g.ord = {}; g.left = Math.max(0, Math.round(g.tl - (rNow() - g.st0) / 1000)); st.crewBest = Math.max(st.crewBest || 0, g.stage); if (g.ids.length > 1) awardTeam(st, g.ids, 1); }
-      return ok ? undefined : false;
-    });
-  }
-  function cwTick() {
-    const s = S && S.phase === 'play' && S.game === 'crew' && S.g; if (!cw || !s) return;
-    const now = performance.now(), o = s.ord[me.id];
-    if (cw.pend.length) { if (s.ph === 'run') cwResend(now); else cw.pend = []; }
-    if (o && s.ph === 'run') { // 我的指令的倒数条
-      if (cw.ordN !== o.n) { cw.ordN = o.n; cw.ordAt = now; }
-      const left = clamp(1 - (now - cw.ordAt) / (o.dur * 1000), 0, 1), bar = $('#cwBar');
-      if (bar) { bar.style.transform = `scaleX(${left})`; bar.classList.toggle('hot', left < 0.3); }
-      if (left < 0.3 && now - (cw.beep || 0) > 450) { cw.beep = now; sfx.tick(); }
-    }
-    if (s.ph === 'run' && s.mode === 'stage') { const t = $('#cwTime'); if (t) { const l = Math.min(s.tl, Math.max(0, Math.ceil(s.tl - (rNow() - s.st0) / 1000))); t.textContent = `⏱ ${l}s`; t.classList.toggle('hot', l <= 10); } }
-    if (s.ph === 'run') { // 提示 / 闪 / 乱按的字：时间到了要重画
-      const sig = (o && now - cw.ordAt > o.dur * 750 ? 'h' + o.n : '') + Object.values(s.ord).filter(x => x && s.ctl[x.cid] && s.ctl[x.cid].own === me.id && fx.t(cw.key + ':o:' + x.n) / 1000 > x.dur * 0.8).map(x => x.n).join(',') + (s.oops && fx.t(cw.key + ':x:' + s.oops.n) < 2500 ? 'x' + s.oops.n : '');
-      if (sig !== cw.sig) { cw.sig = sig; render(); }
-    }
-    if (role !== 'host' || s.ph !== 'run') return;
-    if (s.mode === 'stage' && rNow() - s.st0 > s.tl * 1000 && !cw.timeUp) { cw.timeUp = s.stage; save(st => { const g = st.g; if (g.ph !== 'run' || g.stage !== s.stage) return false; cwOver(st, g, 'time'); }); return; }
-    for (const id of s.humans) { // 裁判：计时；超时扣命。电脑的机关由房主帮忙按
-      const od = s.ord[id]; if (!od) continue;
-      if (!cw.seen[id] || cw.seen[id].n !== od.n) cw.seen[id] = { n: od.n, at: now, bot: 1800 + Math.random() * 2600 };
-      const el = now - cw.seen[id].at, c = s.ctl[od.cid];
-      if (c && (isBot(c.own) || coGone(s, c.own)) && el > cw.seen[id].bot && !cw.doneN.has(od.n)) { cwHost(od.cid, od.val, c.own); continue; } // 机关在电脑 / 不在的人那边：房主帮按
-      if (el > od.dur * 1000 + 400 && !cw.doneN.has(od.n)) {
-        cw.doneN.add(od.n);
-        save(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; Object.assign(g.vals, cw.vals); g.last = { tx: od.tx, for: id, ok: false, n: od.n }; cwLoseLife(st, g); if (g.ph === 'run') cwOrder(g, id); });
-      }
-    }
-  }
-  GAMES.crew = {
-    icon: '🍳', name: '手忙脚乱', sub: '全部人合作，互相喊指令', how: '每个人有几个机关（按钮、开关、旋钮、方向、颜色、拉杆、按住、连按），还会收到一个指令。但要按的机关多半在别人手机上，所以要大声喊！做对 +1；超时或乱按（没人要的）全队扣一条命。快没时间才会提示机关在谁那边。通关模式：每关 60 秒内要做够数量，第 1 关每人 4 个机关、做 10 个，越后面机关越多（最多 8 个）、越多种、名字越难念、越快。最后看谁帮最多、谁乱按最多。', tags: ['合作', '派对'], color: '#e07a2b', min: 2, max: 12, chips: false, full: true,
-    defaults: { mode: 'stage' },
-    settings(V) { const o = gopt(V, 'crew'), stg = o.mode === 'stage'; return `<label>玩法</label><div class="seg"><button class="${stg ? 'on' : ''}" data-opt="crew:mode:stage">🏁 通关模式</button><button class="${!stg ? 'on' : ''}" data-opt="crew:mode:free">♾️ 一直玩到命没了</button></div><p class="hint">${stg ? `每关 ${CW_STAGE_T} 秒内要做够数量（第 1 关：每人 4 个机关，做 10 个）。越后面机关越多、越多种、名字越难念（第 3 关开始有绕口令）。${V.crewBest ? `最远过到第 ${V.crewBest} 关。` : ''}` : '一直玩，看全队撑到几分。'}乱按和超时都扣命（${CW_LIVES} 条）。</p>`; },
-    start(st, ids) {
-      const stage = gopt(st, 'crew').mode !== 'free';
-      const g = { ids, humans: ids.filter(id => !isBot(id)), ord: {}, lives: CW_LIVES, score: 0, lvl: 0, seq: 0, ph: 'run', last: null, err: {}, okBy: {}, got: 0, mode: stage ? 'stage' : 'free', stage: 1, t0: rNow(), ak: 1 };
-      cwSetup(g); return g;
-    },
-    acts: { nextStage() { save(st => { const g = st.g; if (g.ph !== 'clear') return false; g.stage += 1; cwSetup(g); g.ph = 'run'; g.lives = CW_LIVES; g.last = null; g.oops = null; }); } },
-    stop: cwStop,
-    view(st) { return st.g; },
-    onMsg(m) {
-      if (!cw) return;
-      if (m.t === 'cwk' && m.by === me.id) cw.pend = cw.pend.filter(p => p.m.n !== m.n); // 房主收到了
-      if (m.t !== 'cw' || role !== 'host') return;
-      if (m.n != null) { const k = m.by + ':' + m.n, dup = cw.got.has(k); cw.got.add(k); bcast({ t: 'cwk', by: m.by, n: m.n }); if (dup) return; } // 同一次按只算一次；每次都回「收到」
-      cwHost(m.c, m.v, m.by, m.r > 0);
-    },
-    render(V) {
-      const g = V.g, isHost = role === 'host', inGame = g.ids.includes(V.you), o = g.ord[V.you], over = g.ph === 'over', K = `crew:${V.gid}`;
-      if (!cw || cw.key !== K) { cwStop(); cw = { key: K, my: {}, vals: {}, doneN: new Set(), seen: {}, ordN: 0, ordAt: 0, errAt: {}, taps: {}, an: Math.floor(Math.random() * 1e6) * 1000, pend: [], got: new Set() }; cw.iv = setInterval(cwTick, 60); }
-      const val = cid => (cw.my[cid] != null ? cw.my[cid] : g.vals[cid]);
-      const ctlHTML = cid => {
-        const c = g.ctl[cid], v = val(cid);
-        const w = c.type === 'btn' ? `<button class="cw-btn nohold" data-cw="${cid}" data-v="1">按</button>`
-          : c.type === 'sw' ? `<button class="cw-sw nohold ${v ? 'on' : ''}" data-cw="${cid}" data-v="${v ? 0 : 1}"><i></i><span>${v ? '开着' : '关着'}</span></button>`
-          : c.type === 'dial' ? `<div class="cw-dial">${[1, 2, 3].map(n => `<button class="nohold ${v === n ? 'on' : ''}" data-cw="${cid}" data-v="${n}">${n}</button>`).join('')}</div>`
-          : c.type === 'dir' ? `<div class="cw-dir">${[0, 1, 2, 3].map(n => `<button class="nohold d${n} ${v === n ? 'on' : ''}" data-cw="${cid}" data-v="${n}">${CW_DIRI[n]}</button>`).join('')}</div>`
-          : c.type === 'color' ? `<div class="cw-col">${[0, 1, 2, 3].map(n => `<button class="nohold ${v === n ? 'on' : ''}" style="--c:${CW_COLC[n]}" data-cw="${cid}" data-v="${n}">${CW_COL[n]}</button>`).join('')}</div>`
-          : c.type === 'slide' ? `<div class="cw-sl"><input type="range" min="0" max="4" step="1" value="${v}" data-cws="${cid}" aria-label="${esc(c.name)}"><span>${[0, 1, 2, 3, 4].map(n => `<i class="${v === n ? 'on' : ''}">${n}</i>`).join('')}</span></div>`
-          : c.type === 'hold' ? `<button class="cw-hold nohold" data-cwh="${cid}"><i></i><span>按住</span></button>`
-          : `<button class="cw-btn t3 nohold" data-cwt="${cid}">连按<small>${'●'.repeat((cw.taps[cid] && performance.now() - cw.taps[cid].at < 1200) ? cw.taps[cid].n : 0).padEnd(3, '○')}</small></button>`;
-        return `<div class="cw-c ${c.type} ${glow.has(cid) ? 'glow' : ''}"><b>${esc(c.name)}</b>${w}</div>`;
-      };
-      const L = g.last, lastHTML = L ? `<div class="cw-last ${L.ok ? 'ok' : 'no'}" style="--eo:-${Math.round(fx.t(K + ':l:' + L.n))}ms">${L.ok ? `✓ ${esc(pname(L.by))} 做了：${esc(L.tx)}` : `✗ 超时 -❤️：${esc(L.tx)}`}</div>` : '<div class="cw-last">开始！看到指令就大声喊出来</div>';
-      const timeLeft = g.mode === 'stage' && g.ph === 'run' ? Math.min(g.tl, Math.max(0, Math.ceil(g.tl - (rNow() - g.st0) / 1000))) : 0;
-      const head = `<div class="cw-h"><span class="lives">${'❤️'.repeat(Math.max(0, g.lives))}${'🖤'.repeat(Math.max(0, CW_LIVES - g.lives))}</span><b>${g.mode === 'stage' ? `第 ${g.stage} 关　${g.got || 0}/${g.need}` : g.score + ' 分'}</b>${g.mode === 'stage' && g.ph === 'run' ? `<span id="cwTime" class="cw-time">⏱ ${timeLeft}s</span>` : `<span>速度 ${g.lvl + 1}</span>`}</div>`;
-      const errs = Object.entries(g.err || {}).sort((a, b) => b[1] - a[1]), oks = Object.entries(g.okBy || {}).sort((a, b) => b[1] - a[1]);
-      const board = `<div class="cw-board"><div><small>✅ 帮最多</small>${oks.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>-</span>'}</div><div><small>🙈 乱按最多</small>${errs.slice(0, 3).map(([id, n]) => `<span>${esc(pname(id))} <b>${n}</b></span>`).join('') || '<span>没有人 👍</span>'}</div></div>`;
-      const OO = g.oops, oopsHTML = OO && fx.t(K + ':x:' + OO.n) < 2500 ? `<div class="cw-last no">🙈 ${esc(pname(OO.by))} 乱按：${esc(OO.tx)}　-❤️</div>` : '';
-      // 提示：快没时间（剩 1/4）才告诉我机关在谁那边；更晚的时候，那个机关在主人手机上会闪
-      const hintOwner = o && g.ctl[o.cid] ? g.ctl[o.cid].own : null, myAge = o ? fx.t(K + ':o:' + o.n) / 1000 : 0;
-      const hintHTML = o && hintOwner && myAge > o.dur * 0.75 ? `<div class="cw-hint">💡 快没时间！在 ${hintOwner === V.you ? '<b>你自己</b>' : `<b>${esc(pname(hintOwner))}</b>`} 的手机上</div>` : '';
-      const glow = new Set(Object.values(g.ord).filter(x => x && g.ctl[x.cid] && g.ctl[x.cid].own === V.you && fx.t(K + ':o:' + x.n) / 1000 > x.dur * 0.8).map(x => x.cid));
-      const per = inGame && g.panel[V.you] ? g.panel[V.you].length : 4;
-      let body, bar;
-      if (g.ph === 'clear') {
-        const nx = { ...g, stage: g.stage + 1 };
-        body = `<div class="mind-over"><h3>🎉 第 ${g.stage} 关过了！</h3><p>还剩 ${g.left || 0} 秒。下一关：每人 ${cwPer(nx)} 个机关，${CW_STAGE_T} 秒内要做 ${cwNeed(g.stage + 1)} 个${g.stage + 1 === 2 ? '，多了颜色和拉杆' : g.stage + 1 === 3 ? '，多了按住和连按，名字开始变绕口令 😵' : '，更快'}</p>${board}</div>`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="cwNext">下一关 ▶</button><button class="btn big" id="cwLobby">回大厅</button></div>` : `<div class="wait">等房主开下一关</div>`;
-      } else if (over) {
-        body = `<div class="mind-over"><h3>${g.why === 'time' ? '⏰ 时间到！' : '💥 厨房炸了'}</h3><p>${g.mode === 'stage' ? `你们过到第 <b>${g.stage - 1}</b> 关（第 ${g.stage} 关做了 ${g.got || 0}/${g.need}）` : `你们一起撑到 <b>${g.score}</b> 分（速度 ${g.lvl + 1}）`}</p><p class="hint">${g.mode === 'stage' ? (V.crewBest ? `最远纪录：第 ${V.crewBest} 关` : '') : g.score >= 30 ? '神级默契！' : g.score >= 16 ? '很可以了，再来挑战 30 分' : '喊大声一点，再来'}</p>${board}</div>`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="cwAgain">再来一次</button><button class="btn big" id="cwLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      } else {
-        body = `${inGame && o ? `<div class="cw-ord" style="--eo:-${Math.round(fx.t(K + ':o:' + o.n))}ms"><small>你的指令（喊出来！）</small><b>${esc(o.tx)}</b><div class="cw-bar"><i id="cwBar"></i></div></div>` : `<div class="cw-ord"><small>${inGame ? '' : '这局你在旁边看'}</small></div>`}
-          ${hintHTML}${oopsHTML || lastHTML}<div class="cw-panel n${per}">${inGame ? g.panel[V.you].map(ctlHTML).join('') : ''}</div>`;
-        bar = `<div class="wait">听到别人喊就帮他按。乱按会扣命 🙈</div>`;
-      }
-      return {
-        html: `<div class="smain crew">${head}${body}</div><div class="bar">${bar}</div>`,
-        bind() {
-          on('cwAgain', lobby.start); on('cwLobby', lobby.toLobby); on('cwNext', GAMES.crew.acts.nextStage);
-          const run = () => S.g && S.g.ph === 'run';
-          $$('[data-cw]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); if (!run()) return; const cid = b.dataset.cw, v = +b.dataset.v; cwAct(cid, v); if (g.ctl[cid].type === 'btn') b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 140 }); else render(); }));
-          $$('[data-cws]').forEach(r => { r.oninput = () => { const sp = r.nextElementSibling; if (sp) [...sp.children].forEach((x, i) => x.classList.toggle('on', i === +r.value)); }; r.onchange = () => { if (run()) cwAct(r.dataset.cws, +r.value); r.blur(); render(); }; });
-          $$('[data-cwh]').forEach(b => { // 按住 1.5 秒才算
-            const up = () => { clearTimeout(cw.holdT); b.classList.remove('holding'); };
-            b.onpointerdown = e => { e.preventDefault(); if (!run()) return; try { b.setPointerCapture(e.pointerId); } catch {} b.classList.add('holding'); sfx.tap(); clearTimeout(cw.holdT); cw.holdT = setTimeout(() => { b.classList.remove('holding'); cwAct(b.dataset.cwh, 1); fx.vib(40); }, 1500); };
-            b.onpointerup = b.onpointercancel = b.onlostpointercapture = up;
-          });
-          $$('[data-cwt]').forEach(b => (b.onpointerdown = e => { // 1.2 秒内连按三下才算
-            e.preventDefault(); if (!run()) return; const cid = b.dataset.cwt, now = performance.now(), t = cw.taps[cid] && now - cw.taps[cid].at < 1200 ? cw.taps[cid] : { n: 0 };
-            t.n += 1; t.at = now; cw.taps[cid] = t; sfx.tap(); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 120 });
-            if (t.n >= 3) { cw.taps[cid] = null; cwAct(cid, 1); } render(); }));
-          if (L && fx.once(K + ':ls:' + L.n)) { if (L.ok) { sfx.ok(); if (L.for === V.you) fx.vib(30); } else { sfx.err(); fx.shake(); fx.flash(); } }
-          if (o && fx.once(K + ':os:' + o.n)) sfx.pop();
-          if (OO && fx.once(K + ':xs:' + OO.n)) { sfx.err(); fx.flash(); if (OO.by === V.you) fx.vib([60, 40, 60]); }
-          if (g.ph === 'clear' && fx.once(K + ':clr:' + g.stage)) { sfx.big(); fx.confetti(); }
-          if (over && fx.once(K + ':over')) { sfx.boom(); setTimeout(() => (g.mode === 'stage' ? g.stage > 2 : g.score >= 16) ? (sfx.big(), fx.confetti()) : sfx.lose(), 700); }
-          for (const cid of Object.keys(cw.my)) if (g.vals[cid] === cw.my[cid]) delete cw.my[cid]; // 房间已经记下来了
-          cwTick();
-        },
-      };
-    },
-  };
+  // ═════════ 手忙脚乱（全部人合作）═════════ 规则和画面在 src/g_crew.js（这里只占位子，游戏的顺序才不会变）
+  GAMES.crew = { icon: '🍳', name: '手忙脚乱', sub: '全部人合作，互相喊指令', how: '', tags: ['合作', '派对'], color: '#e07a2b', min: 2, max: 12, chips: false, full: true, defaults: { mode: 'stage' } };
 
   // ═════════ 炸翻天（放炸弹，可以分队）═════════
   // 格子地图。左手方向键走路，右手放炸弹。炸弹 2 秒后十字爆开，炸掉箱子、炸死人（自己也会）。箱子里有道具。
@@ -8164,11 +7826,6 @@
     ['衣服配件', 'T恤,裤子,裙子,帽子,眼镜,手表,项链,戒指,皮带,袜子,鞋子,外套,围巾,手套,包包,耳环'],
     ['交通工具', '车,摩托,巴士,火车,LRT,飞机,船,脚车,Grab,德士,货车,直升机,滑板车,电动车,渡轮,缆车'],
   ].map(([t, w]) => ({ t, w: w.split(',') })));
-  SPY_WORDS.push(['海南鸡饭', '烧腊饭'], ['炒粿条', '炒米粉'], ['咖椰吐司', '花生吐司'], ['Shopee', 'Lazada'], ['麦当劳', 'KFC'], ['星巴克', 'Zus Coffee'], ['WhatsApp', 'Telegram'], ['Instagram', 'TikTok'], ['猫', '狗'], ['老虎', '狮子'],
-    ['医生', '护士'], ['老师', '补习老师'], ['羽毛球', '网球'], ['篮球', '排球'], ['游泳', '潜水'], ['婚礼', '订婚'], ['生日', '周年纪念'], ['飞机', '直升机'], ['LRT', 'MRT'], ['火锅', 'steamboat 自助'],
-    ['冰淇淋', '雪糕棒'], ['蛋糕', '面包'], ['巧克力', '糖果'], ['咖啡', '茶'], ['啤酒', '红酒'], ['眼镜', '太阳眼镜'], ['手表', '手环'], ['雨伞', '雨衣'], ['枕头', '抱枕'], ['电影院', 'KTV'],
-    ['海边', '游泳池'], ['云顶', '福隆港'], ['兰卡威', '刁曼岛'], ['新山', '新加坡'], ['日本', '韩国'], ['泰国', '越南'], ['哆啦A梦', '蜡笔小新'], ['蜘蛛侠', '蝙蝠侠'], ['周杰伦', '林俊杰'], ['iPhone', 'Samsung'],
-    ['牙刷', '牙线'], ['洗发水', '沐浴露'], ['蟑螂', '蚂蚁'], ['蚊子', '苍蝇'], ['榴莲', '猫山王'], ['菠萝', '凤梨酥'], ['烧鸡翼', '炸鸡'], ['沙爹', '烤肉'], ['Roti Canai', 'Thosai'], ['肉干', '肉松']);
   WV_PAIRS.push(['无聊', '好玩'], ['难', '容易'], ['危险', '安全'], ['老土', '潮'], ['普通', '奇怪'], ['臭', '香'], ['软', '硬'], ['轻', '重'], ['旧', '新'], ['短', '长'],
     ['累', '有精神'], ['伤心', '开心'], ['不重要', '很重要'], ['不浪漫', '很浪漫'], ['可怕', '可爱'], ['低调', '高调'], ['不辣', '很辣'], ['小孩玩的', '大人玩的'], ['一次就够', '天天都要'], ['讨厌', '最爱'],
     ['马来西亚味', '外国味'], ['懒', '勤劳'], ['乱', '整齐'], ['冷门', '大家都知道'], ['不值得', '超值得'], ['坏人', '好人'], ['简单', '复杂'], ['省钱', '烧钱'], ['土', '高级'], ['正常', '疯狂']);

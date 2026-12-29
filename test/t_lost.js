@@ -73,7 +73,7 @@ const tap = c => c.ev(() => { if (window.__tapped) return; window.__tapped = 1; 
     const r = await room(); await go(r, 'crew', { mode: 'free' });
     await all(r, c => c.ev(() => !!window.__party.x('cw')), 8000);
     // 摆一个指令：房主要的机关在小明手机上（40 秒才超时）
-    const order = () => r.h.ev(A => window.__party.save(st => { const g = st.g, cid = g.panel[A].find(c => !Object.values(g.ord).some(o => o && o.cid === c)) || g.panel[A][0], c = g.ctl[cid], cur = g.vals[cid]; const val = ['btn', 'hold', 'tap3'].includes(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? (cur === 2 ? 3 : 2) : cur === 1 ? 2 : 1; g.seq += 1; g.ord = { [st.hostId]: { n: g.seq, cid, val, tx: 'x', dur: 40 } }; }).then(() => { const g = window.__party.state().g, o = g.ord[window.__party.me.id]; return { cid: o.cid, val: o.val, n: o.n }; }), r.A);
+    const order = () => r.h.ev(A => window.__party.save(st => { const g = st.g, cid = g.panel[A].find(c => g.ctl[c].type !== 'duo' && !Object.values(g.ord).some(o => o && o.cid === c)) || g.panel[A].find(c => g.ctl[c].type !== 'duo'), c = g.ctl[cid], cur = g.vals[cid]; const val = ['btn', 'hold', 'tap3', 'pull', 'stir'].includes(c.type) ? 1 : c.type === 'sw' ? (cur ? 0 : 1) : c.type === 'dial' ? (cur === 2 ? 3 : 2) : cur === 1 ? 2 : 1; g.seq += 1; g.ord = { [st.hostId]: { n: g.seq, cid, val, tx: 'x', dur: 40 } }; }).then(() => { const g = window.__party.state().g, o = g.ord[window.__party.me.id]; return { cid: o.cid, val: o.val, n: o.n }; }), r.A);
     const hs = async () => { const s = await r.h.st(); return { score: s.g.score, lives: s.g.lives, err: Object.keys(s.g.err || {}).length, ph: s.g.ph }; };
     let o = await order(); await until(async () => { const s = await r.a.st(); return s.g.ord[r.H] && s.g.ord[r.H].n === o.n; }, 4000);
     await r.a.ev(() => { let n = 0; window.__drop = m => m.t === 'cw' && n++ < 1; });
@@ -91,7 +91,7 @@ const tap = c => c.ev(() => { if (window.__tapped) return; window.__tapped = 1; 
     say('crew: guest stops repeating after the reply arrives', (await r.a.ev(() => window.__party.x('cw').pend.length)) === 0);
     // 补发的到得太晚（指令已经换了）：不扣命；真的乱按：照旧扣
     await r.h.ev(() => { window.__drop = null; }); o = await order();
-    const other = await r.h.ev(([A, cid]) => { const g = window.__party.state().g, c = g.panel[A].find(c => c !== cid && ['btn', 'hold', 'tap3'].includes(g.ctl[c].type)) || g.panel[A].find(c => c !== cid); return c; }, [r.A, o.cid]);
+    const other = await r.h.ev(([A, cid]) => { const g = window.__party.state().g, c = g.panel[A].find(c => c !== cid && ['btn', 'hold', 'tap3', 'pull', 'stir'].includes(g.ctl[c].type)) || g.panel[A].find(c => c !== cid && g.ctl[c].type !== 'duo'); return c; }, [r.A, o.cid]);
     await r.a.ev(([A, c]) => window.__party.x('bcast')({ t: 'cw', c, v: 1, by: A, n: 424242, r: 1 }), [r.A, other]); await sleep(1200); s = await hs();
     say('crew: a late repeat that nobody wants costs nothing', s.lives === 5 && s.err === 0, JSON.stringify(s));
     await r.a.ev(([A, c]) => window.__party.x('bcast')({ t: 'cw', c, v: 1, by: A, n: 424243 }), [r.A, other]); await sleep(1200); s = await hs();
