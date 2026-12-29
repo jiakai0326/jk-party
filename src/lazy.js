@@ -2,7 +2,7 @@
 // 💤 用到才读：手机每次打开都要把整份程式读一遍（4.9 MB，旧手机停差不多一秒），可是大厅只用到一小部分。
 // 做法：游戏文件最外面那层的大 function，身体搬去 parts（放在同一个 html 里，type="text/plain"，浏览器不读），原本的位置留一个小空壳：
 //   function hidDraw(){lzO[7]||Lz(7);return hidDraw.apply(this,arguments)}
-// const f = (…) => {…} 也一样（变成 let）。写在东西里面的（GAMES.hide = { draw() {…} }）：draw(){return(lzT[12]||Lz(7,12)).apply(this,arguments)}，真的那个放 lzT[12]。
+// const f = (…) => {…} 也一样（变成 function f）。写在东西里面的（GAMES.hide = { draw() {…} }）：draw(){return(lzT[12]||Lz(7,12)).apply(this,arguments)}，真的那个放 lzT[12]。
 // 第一次有人叫它，Lz(7) 当场把第 7 包读起来（同步，声音解锁那种「手指按下去那一刻」不会断），空壳换成真的。没有另外下载，离线一样能玩。
 // ⚠️ 搬走的 function 是 'use strict' 跑的（不这样，里面每个外面的名字都要慢慢找，GitHub 和电脑上量过慢 25 倍）。所以下面先查：没有 const / let 就直接写的名字 = build 停
 // 标记：build.py 在每个文件前面放 '@lz 名字'; 这一行（单独 '@lz'; = 后面的不搬）。这里会拿掉。
@@ -46,11 +46,11 @@ const code = n => n.type === 'ArrowFunctionExpression' ? src.slice(n.start, n.en
 const cut = marks.map(n => [n.start, n.end, '']), all = [...cand].map(([nm, c]) => ({ nm, ...c })).concat(inner.filter(x => !drop.has(x))).sort((a, b) => a.n.start - b.n.start); let tn = 0;
 for (const c of all) {
   const i = pack(c.g), n = c.n;
-  if (!c.p) { put(i, c.nm + '=' + code(n) + ';'); cut.push([n.start, n.end, c.v ? `function(){lzO[${i}]||Lz(${i});return ${c.nm}.apply(this,arguments)}` : `function ${c.nm}(){lzO[${i}]||Lz(${i});return ${c.nm}.apply(this,arguments)}`]); if (c.v) c.v.lz = 1; continue; }
+  if (!c.p) { put(i, c.nm + '=' + code(n) + ';'); cut.push([c.v ? c.v.start : n.start, n.end, `function ${c.nm}(){lzO[${i}]||Lz(${i});return ${c.nm}.apply(this,arguments)}`]); if (c.v) c.v.lz = 1; continue; }
   put(i, `lzT[${tn}]=${code(n)};`); cut.push([c.p.start, c.p.end, `${c.p.computed ? '[' : ''}${src.slice(c.p.key.start, c.p.key.end)}${c.p.computed ? ']' : ''}:function(){return(lzT[${tn}]||Lz(${i},${tn})).apply(this,arguments)}`]); tn++;
 }
-// const a = 1, f = () => {…}, b = 2 → const a = 1; let f = 空壳; const b = 2（f 等一下要换，不可以是 const）
-for (const n of decl) { let was = n.kind; n.declarations.forEach((d, i) => { const k = d.lz ? 'let' : n.kind; if (!i) { if (k !== n.kind) cut.push([n.start, d.start, k + ' ']); } else if (k !== was) cut.push([n.declarations[i - 1].end, d.start, ';' + k + ' ']); was = k; }); }
+// const a = 1, f = () => {…}, b = 2 → const a = 1;function f(){空壳}const b = 2（要写成 function：有些包在开机中间就会读，那时 let 还没轮到，会报错）
+for (const n of decl) { const D = n.declarations, z = n.end - (src[n.end - 1] === ';' ? 1 : 0); D.forEach((d, i) => { const p = D[i - 1], a = p ? p.end : n.start, sep = !p ? '' : p.lz ? '' : ';'; if (d.lz) cut.push([a, d.start, sep]); else if (!p || p.lz) { if (p) cut.push([a, d.start, n.kind + ' ']); } }); if (D[D.length - 1].lz && z < n.end) cut.push([z, n.end, '']); }
 // 4. 拼回去
 let main = '', at = 0; cut.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 for (const [a, b, s] of cut) { if (a < at) die('切到重叠了 ' + src.slice(a, a + 80)); main += src.slice(at, a) + s; at = b; } main += src.slice(at);
