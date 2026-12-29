@@ -1,0 +1,44 @@
+ok  躲猫猫：3D 开了（先量平常离开剩多少）market
+ok  躲猫猫：3D 开了（先量平常离开剩多少）klcc
+ok  躲猫猫：3D 开了（先量平常离开剩多少）house
+ok  躲猫猫：3D 开了
+ok  躲猫猫：做下一张的时候，现在这张的光没有变
+ok  躲猫猫：成绩卡还开着就做好了
+ok  躲猫猫：换去 klcc，用的是先做好的，旧的拆掉了 {"used":true,"oldGone":true,"u":true,"kind":"klcc","pl":6,"cmp":{"a":122,"b":122,"diff":0,"d":[]},"cv":1,"nx":null,"nd":0}
+ok  躲猫猫：先做的跟当场做的一模一样 {"a":122,"b":122,"diff":0,"d":[]}
+ok  躲猫猫：做下一张的时候，现在这张的光没有变
+ok  躲猫猫：成绩卡还开着就做好了
+ok  躲猫猫：换去 house，用的是先做好的，旧的拆掉了 {"used":true,"oldGone":true,"u":true,"kind":"house","pl":6,"cmp":{"a":324,"b":324,"diff":0,"d":[]},"cv":1,"nx":null,"nd":0}
+ok  躲猫猫：先做的跟当场做的一模一样 {"a":324,"b":324,"diff":0,"d":[]}
+ok  躲猫猫：3D 开了（第二次）
+ok  躲猫猫：做到一半就换，剩下的当场做完 {"was":false,"used":true,"set":true,"fx":true,"nbk":0,"ph":"hide"}
+ok  躲猫猫：做到一半离开，没有比平常多留东西 {"base":{"kd":["klcc","house","market"],"tex":11,"geo":3},"lv":{"off":true,"nx":null,"nbk":0,"tex":11,"geo":3}}
+ok  搬家：3D 开了（先量平常离开剩多少）
+ok  搬家：3D 开了
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 2 关，用的是先做好的，旧的拆掉了 {"lg":[[1,0,3,"play",[1,3,true,true,false],false,2]],"used":true,"og":true,"u":true,"lv":1,"ch":6,"n":15,"it":15,"cmp":{"a":123,"b":123,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":123,"b":123,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 3 关，用的是先做好的，旧的拆掉了 {"lg":[[2,0,3,"play",[2,3,true,true,false],false,3]],"used":true,"og":true,"u":true,"lv":2,"ch":3,"n":14,"it":14,"cmp":{"a":97,"b":97,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":97,"b":97,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 4 关，用的是先做好的，旧的拆掉了 {"lg":[[3,0,3,"play",[3,3,true,true,false],false,4]],"used":true,"og":true,"u":true,"lv":3,"ch":3,"n":15,"it":15,"cmp":{"a":107,"b":107,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":107,"b":107,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 5 关，用的是先做好的，旧的拆掉了 {"lg":[[4,0,3,"play",[4,3,true,true,false],false,5]],"used":true,"og":true,"u":true,"lv":4,"ch":3,"n":15,"it":15,"cmp":{"a":102,"b":102,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":102,"b":102,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 6 关，用的是先做好的，旧的拆掉了 {"lg":[[5,0,3,"play",[5,3,true,true,false],false,6]],"used":true,"og":true,"u":true,"lv":5,"ch":3,"n":14,"it":14,"cmp":{"a":96,"b":96,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":96,"b":96,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 7 关，用的是先做好的，旧的拆掉了 {"lg":[[6,0,3,"play",[6,3,true,true,false],false,7]],"used":true,"og":true,"u":true,"lv":6,"ch":3,"n":16,"it":16,"cmp":{"a":102,"b":102,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":102,"b":102,"diff":0,"d":[]}
+ok  搬家：做下一关的时候，现在这关的光没有变
+ok  搬家：去第 8 关，用的是先做好的，旧的拆掉了 {"lg":[[7,0,3,"play",[7,3,true,true,false],false,8]],"used":true,"og":true,"u":true,"lv":7,"ch":3,"n":14,"it":14,"cmp":{"a":103,"b":103,"diff":0,"d":[]},"cv":1}
+ok  搬家：先做的跟当场做的一模一样 {"a":103,"b":103,"diff":0,"d":[]}
+ok  搬家：3D 开了（第二次）
+ok  搬家：再搬一次，房子没有重做，摔坏的变回好的 {"same":true,"broke":2,"now":1,"dm":0,"rz":0,"nx":false,"bt":null,"ph":"play","bt2":2,"cmp":{"a":121,"b":121,"diff":0,"d":[]}}
+ok  搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":0,"d":[]}
+ok  搬家：做到一半离开，没有比平常多留东西 {"base2":{"off":true,"nx":null,"nbk":0,"tex":4,"geo":1},"lv2":{"off":true,"nx":null,"nbk":0,"tex":5,"geo":1}}
+ok  没有报错 []
+BAD 0 ERRORS []
