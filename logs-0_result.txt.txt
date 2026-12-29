@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_race:rush,snipe 275s lane 1 | exit 1; 4 FAIL line(s): FAIL rush 程式自己花的毫秒（不真的画） 线上 0.817/0.986 这版 2.764/1.39 +130%; BAD 4 | will run it again alone
+    | FAIL rush 程式自己花的毫秒（不真的画） 线上 0.817/0.986 这版 2.764/1.39 +130%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 15.5/14.8 这版 20.6/19.5 +32%
+    | FAIL snipe 程式自己花的毫秒（不真的画） 线上 2.468/3.254 这版 6.464/24.423 +440%
+    | FAIL snipe 整格毫秒（软件画图，不限速） 线上 31.2/31 这版 40.1/34.4 +20%
+    | BAD 4
+RERUN perf_race:rush,snipe alone (try 2 of 2) ...
+FAIL perf_race:rush,snipe 275s lane 1 | exit 1; 4 FAIL line(s): FAIL rush 程式自己花的毫秒（不真的画） 线上 0.674/0.944 这版 1.984/2.621 +185%; BAD 4 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL rush 程式自己花的毫秒（不真的画） 线上 0.674/0.944 这版 1.984/2.621 +185%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 13.4/14.6 这版 18.9/22.1 +46%
+    | FAIL snipe 程式自己花的毫秒（不真的画） 线上 3.046/2.488 这版 7.197/8.953 +192%
+    | FAIL snipe 整格毫秒（软件画图，不限速） 线上 31.5/30.8 这版 39.1/39.3 +26%
+    | BAD 4
+::error title=FAIL perf_race rush snipe (twice)::second try: exit 1; 4 FAIL line(s): FAIL rush 程式自己花的毫秒（不真的画） 线上 0.674/0.944 这版 1.984/2.621 +185%25; BAD 4%0AFAIL rush 程式自己花的毫秒（不真的画） 线上 0.674/0.944 这版 1.984/2.621 +185%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 13.4/14.6 这版 18.9/22.1 +46%25%0AFAIL snipe 程式自己花的毫秒（不真的画） 线上 3.046/2.488 这版 7.197/8.953 +192%25%0AFAIL snipe 整格毫秒（软件画图，不限速） 线上 31.5/30.8 这版 39.1/39.3 +26%25%0ABAD 4%0Afirst try: exit 1; 4 FAIL line(s): FAIL rush 程式自己花的毫秒（不真的画） 线上 0.817/0.986 这版 2.764/1.39 +130%25; BAD 4%0AFAIL rush 程式自己花的毫秒（不真的画） 线上 0.817/0.986 这版 2.764/1.39 +130%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 15.5/14.8 这版 20.6/19.5 +32%25%0AFAIL snipe 程式自己花的毫秒（不真的画） 线上 2.468/3.254 这版 6.464/24.423 +440%25%0AFAIL snipe 整格毫秒（软件画图，不限速） 线上 31.2/31 这版 40.1/34.4 +20%25%0ABAD 4
+
+REAL FAILURE: perf_race:rush,snipe [exit 1; 4 FAIL line(s): FAIL rush 程式自己花的毫秒（不真的画） 线上 0.674/0.944 这版 1.984/2.621 +185%; BAD 4]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 9.2 min
+::error title=RED::FAIL perf_race:rush,snipe 275s%0A9.2 min
+seconds: perf_race:rush,snipe 275
