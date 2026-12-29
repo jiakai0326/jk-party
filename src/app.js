@@ -3411,7 +3411,7 @@
   let tg = null;
   function tgStop() { if (tg) { clearInterval(tg.iv); cancelAnimationFrame(tg.raf); tg = null; } }
   const tgTeam = (g, id) => g.ids.indexOf(id) % 2;
-  const TG_WIN = 20; // 平均每人领先 20 下就赢
+  const TG_WIN = 30; // 平均每人领先 30 下就赢（以前 20：一起喊算两下以后太快分胜负，打不到最后 5 秒）
   // 大家一起喊「一、二、拉！」的两段，和最后 5 秒：每点一下算 2 下（两队一样），后面才追得回来
   const TG_GO = [[7, 9.5], [14, 16.5]], tgX2 = (el, dur) => el >= 0 && el < dur && (el >= dur - 5 || TG_GO.some(w => el >= w[0] && el < w[1]));
   const TG_END = 2.6; // 打完先看输的那队跌进烂泥，几秒后才出成绩（一直在点的手指也不会误按「再来一局」）
@@ -3484,7 +3484,7 @@
         ${list.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${id === mvp ? '⭐' : tgTeam(g, id) ? '🔵' : '🔴'}</span><span class="av sm ${pchar(id) ? 'chr ' + chxCls(id) : ''}" data-w="${id}" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="tgAgain">再来一局（重新分队）</button><button class="btn" id="tgLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
-        html: `<div class="cv tgcv" id="tgcv"><div class="tg-hud"><div class="tg-r">${sd(0, '红队')}<div class="tg-t">剩 <b id="tgT">${g.dur}.0</b> 秒</div>${sd(1, '蓝队')}</div><div class="tg-bar"><i id="tgBar"></i></div><div class="tg-msg" id="tgMsg"></div></div><div class="tug-cd" id="tgCd"></div>${end}</div>
+        html: `<div class="cv tgcv" id="tgcv"><div class="tg-hud"${done ? ' hidden' : ''}><div class="tg-r">${sd(0, '红队')}<div class="tg-t">剩 <b id="tgT">${g.dur}.0</b> 秒</div>${sd(1, '蓝队')}</div><div class="tg-bar"><i id="tgBar"></i></div><div class="tg-msg" id="tgMsg"></div></div><div class="tug-cd" id="tgCd"></div>${end}</div>
           <div class="bar tg-pad">${inGame && !done ? `<button class="tapbtn nohold ${my ? 'blue' : 'red'}" id="tgTap">拉！<small>你拉了 <i id="tgMe">0</i> 下 · 点画面哪里都行</small></button>` : done ? '' : `<div class="wait">这局你在旁边看</div>`}</div>`,
         bind() {
           const key = V.gid + ':' + g.seed;

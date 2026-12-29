@@ -1,5 +1,6 @@
 /* 💪 拔河（2026-12-30）：画面是 canvas，上面的比分条是 HTML */
 .tg-hud{position:absolute;left:0;right:0;top:0;z-index:3;padding:8px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.tg-hud[hidden]{display:none}
 .tg-r{display:flex;align-items:stretch;gap:8px}
 .tg-s{flex:1;min-width:0;border-radius:14px;padding:5px 10px;color:#fff;background:linear-gradient(180deg,#ff7a6a,#c8322b);border:2px solid #2a1b3d;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 .tg-s.blue{background:linear-gradient(180deg,#5cc3f5,#2476b8);text-align:right}
