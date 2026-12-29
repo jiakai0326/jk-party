@@ -3,7 +3,7 @@
 //  · bcast：照 app.js 的做法排队（位置只留最新），每 gap 毫秒打包送一次，再晚 lat 毫秒到；netFlush = 马上送
 //  · save：自己先改（跟 app.js 一样），lat 毫秒后「服务器」照最新状态再做一次，再晚 lat 毫秒大家收到
 const fs = require('fs'), path = require('path');
-const code = ['g_plane.js', 'g_plane2.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const code = ['g_plane.js', 'g_plane2.js', 'g_plane4.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.stringify(o));
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
@@ -45,7 +45,7 @@ function mkClient(net, id) {
 // 开一趟：humans 个真人（各一部手机）+ bots 个电脑；opt = { lv, T, cg, nofk, pl, auto }；全部自动玩
 function start(o = {}) {
   const net = mkNet(o), hum = Array.from({ length: o.humans || 1 }, (_, i) => 'p' + (i + 1));
-  const st = { code: 'TEST', hostId: hum[0], phase: 'play', game: 'plane', gid: 1, players: hum.map(id => ({ id, name: id })), opts: { plane: { lv: o.lv || 'mid', len: o.len || 'm', fill: 1, fk: o.nofk ? 0 : 1, air: o.air ? 1 : 0 } } };
+  const st = { code: 'TEST', hostId: hum[0], phase: 'play', game: 'plane', gid: 1, players: hum.map(id => ({ id, name: id })), opts: { plane: { lv: o.lv || 'mid', len: o.len || 'm', fill: 1, fk: o.nofk ? 0 : 1, air: o.air ? 1 : 0, dm: o.dm ? 1 : 0, jb: o.jb ? 1 : 0 } } };
   for (let i = 0; i < (o.bots || 0); i++) st.players.push({ id: 'bot' + (i + 1), name: '电脑 ' + (i + 1), bot: true });
   const cs = hum.map(id => mkClient(net, id)); net.setOnline(); cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.plane.start(st, st.players.map(p => p.id)); if (o.seed) st.g.seed = o.seed; cs[0].x('plnGoFly')(st.g); if (o.cg) st.g.cg = o.cg; if (o.pl) st.g.pl = o.pl; net.truth = st;
   for (const c of cs) { c.env.S = clone(st); c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); if (o.auto !== false) c.h().auto = 1; }
