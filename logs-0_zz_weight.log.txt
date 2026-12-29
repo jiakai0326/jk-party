@@ -1,0 +1,18 @@
+WEIGHT sumo 6.5s {"fps":3,"calls":56,"tris":129953,"px":"390x718"} q=low el=6.1
+WEIGHT sumo 14s {"fps":8.7,"calls":68,"tris":119483,"px":"390x718"} q=low el=13.5
+WEIGHT sumo 24s {"fps":0,"calls":0,"tris":0,"px":"292x538"} 
+WEIGHT kart 6.5s {"fps":26.3,"calls":20,"tris":5319,"px":"390x718"} 
+WEIGHT kart 14s {"fps":29.6,"calls":10,"tris":3666,"px":"390x718"} 
+WEIGHT kart 24s {"fps":30.3,"calls":15,"tris":5479,"px":"390x718"} 
+WEIGHT shoot 6.5s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT shoot 14s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT shoot 24s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT snipe 6.5s {"fps":37.6,"calls":27,"tris":9143,"px":"390x718"} 
+WEIGHT snipe 14s {"fps":36.7,"calls":40,"tris":9808,"px":"390x718"} 
+WEIGHT snipe 24s {"fps":36.7,"calls":52,"tris":10474,"px":"390x718"} 
+WEIGHT hoop 6.5s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT hoop 14s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT hoop 24s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT sumo 6.5s {"fps":7,"calls":79,"tris":126881,"px":"390x718"} q=low el=16.9
+WEIGHT sumo 14s {"fps":8.3,"calls":73,"tris":122137,"px":"292x538"} q=low el=24.9
+WEIGHT sumo 24s {"fps":0,"calls":0,"tris":0,"px":"292x538"} 
