@@ -1,0 +1,11 @@
+ok   开始 
+FRAME race cd 直 n=233 avg=0.547ms max=10.1
+FRAME race cd 横 n=224 avg=0.680ms max=22.8
+FRAME race play 直 n=309 avg=0.635ms max=7.7
+FRAME race play 横 n=310 avg=0.655ms max=7.3
+FRAME race play2 直 n=340 avg=0.561ms max=3.8
+FRAME race play2 横 n=339 avg=0.551ms max=4.5
+ok   真的有荡出去（100 米以上） 425
+ok   结束 
+ok   没有报错 []
+ALL OK

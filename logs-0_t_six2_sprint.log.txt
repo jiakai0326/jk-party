@@ -1,0 +1,12 @@
+ok   开始 
+FRAME sprint cd 直 n=199 avg=1.321ms max=42.2
+FRAME sprint cd 横 n=187 avg=1.904ms max=146.3
+FRAME sprint run 直 n=179 avg=1.059ms max=21.2
+FRAME sprint run 横 n=178 avg=1.024ms max=9.7
+FRAME sprint run2 直 n=309 avg=0.775ms max=3.8
+FRAME sprint run2 横 n=309 avg=0.792ms max=4.2
+FRAME sprint wait 直 n=404 avg=0.682ms max=5.9
+FRAME sprint wait 横 n=404 avg=0.734ms max=2.7
+ok   结束 
+ok   没有报错 []
+ALL OK
