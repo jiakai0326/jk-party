@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.132.0 — 2026-12-30 05:49
+- 8 个 5 分游戏大更新：眼力王、你画我猜、大话骰、想一样、同频、杀人游戏、黄金矿工、一二三木头人
+- Previous README: `docs/archive/README_2026-12-30_0549.md`
+
 ## v0.131.0 — 2026-12-30 05:15
 - 修 4 个会卡住或对不上的地方：Ban Luck、炸翻天、8 球、斯诺克
 - Previous README: `docs/archive/README_2026-12-30_0515.md`
