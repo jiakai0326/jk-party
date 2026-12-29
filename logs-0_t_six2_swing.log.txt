@@ -1,0 +1,10 @@
+ok   开始 
+FRAME swing cd 直 n=231 avg=0.557ms max=14.7
+FRAME swing cd 横 n=223 avg=0.622ms max=19.3
+FRAME swing play 直 n=309 avg=0.518ms max=4.8
+FRAME swing play 横 n=309 avg=0.638ms max=6.4
+FRAME swing play2 直 n=225 avg=0.531ms max=12.3
+FRAME swing play2 横 n=224 avg=0.651ms max=15.6
+ok   结束 
+ok   没有报错 []
+ALL OK
