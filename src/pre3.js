@@ -19,6 +19,6 @@
   function pre3Off() { if (!pre3S) return; pre3Stop(); wkAtP = null; }
   function pre3Step(s) {
     s.t = 0; if (s !== pre3S) return; if (document.hidden || lzQ.length || lzWt) { s.t = setTimeout(pre3Step, 1000, s); return; }
-    if (!s.ok) { cmLoad3().then(k => { if (s !== pre3S || !k) return; s.ok = 1; if (PRE3[s.g]) s.t = setTimeout(pre3Step, 300, s); }); return; }
+    if (!s.ok) { cmLoad3().then(k => { if (s !== pre3S || !k) return; s.ok = 1; if (s.g === 'hook') chxPrep(me.id, 0, [0]); /* 勾勾乐自己那个用最细的模型 */ if (PRE3[s.g]) s.t = setTimeout(pre3Step, 300, s); }); return; }
     if (!s.it) s.it = wkPreG(); if (!wkSlice(s.it, 4)) s.t = setTimeout(pre3Step, 60, s);
   }
