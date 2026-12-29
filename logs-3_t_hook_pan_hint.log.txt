@@ -1,0 +1,16 @@
+ok   5 match 1: hint shown 
+ok   5 hint 375x667 on screen, not on a button {"n":"swipe","x":108.5,"y":384,"w":158,"h":30}
+ok   5 hint 390x844 on screen, not on a button {"n":"swipe","x":116,"y":561,"w":158,"h":30}
+ok   5 hint 740x360 on screen, not on a button {"n":"swipe","x":263,"y":279,"w":158,"h":30}
+ok   5 hint 320x568 on screen, not on a button {"n":"swipe","x":81,"y":285,"w":158,"h":30}
+ok   5 hint 667x331 on screen, not on a button {"n":"swipe","x":226.5,"y":250,"w":158,"h":30}
+ok   5 match 2: hint shown 
+ok   5 third match: no hint any more 
+ok   5 hint gone after the first swipe 
+ok   5 arrow to me 375x667 {"out":true,"b":{"n":"meArrow","x":157.50000000000009,"y":116,"w":60,"h":60},"ok":true,"hit":false}
+ok   5 arrow gone when back 375x667 
+ok   5 arrow to me 390x844 {"out":true,"b":{"n":"meArrow","x":165.00000000000009,"y":116,"w":60,"h":60},"ok":true,"hit":false}
+ok   5 arrow gone when back 390x844 
+ok   5 arrow to me 740x360 {"out":true,"b":{"n":"meArrow","x":2,"y":96,"w":60,"h":60},"ok":true,"hit":false}
+ok   5 arrow gone when back 740x360 
+BAD 0 ERRORS []
