@@ -1,0 +1,5 @@
+FRAME tug wait n=235 avg=0.413ms max=18.7
+FRAME tug play n=199 avg=0.525ms max=3.7
+ok   结束 
+ok   没有报错 []
+ALL OK

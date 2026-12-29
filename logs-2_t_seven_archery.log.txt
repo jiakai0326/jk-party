@@ -1,0 +1,5 @@
+FRAME archery aim n=265 avg=0.308ms max=18.6
+FRAME archery shoot n=326 avg=0.366ms max=5.8
+ok   结束 
+ok   没有报错 []
+ALL OK
