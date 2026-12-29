@@ -1,0 +1,2 @@
+// ⚖️ 勾勾乐新旧比快慢（GitHub 上跑）：新 = party.html，旧 = index.html（线上那版）。node test/t_hook_ab.js [land] [duel]。不放进 release.txt
+const path = require('path'), R = path.join(__dirname, '..'), a = process.argv.slice(2); Object.assign(process.env, { NEW: path.join(R, 'party.html'), OLD: path.join(R, 'index.html') }); if (a.includes('duel')) Object.assign(process.env, { MODE: 'duel', MAP: 'my' }); process.argv = [process.argv[0], process.argv[1], 'x', a.includes('land') ? 'land' : '']; require('./perf_ab.js');
