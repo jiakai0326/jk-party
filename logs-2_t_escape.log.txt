@@ -1,0 +1,75 @@
+ok   generator code: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 6–6
+ok   generator sym: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 5–7
+ok   generator maze: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 6–6
+ok   generator wire: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 6–7
+ok   generator cipher: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 6–8
+ok   generator sync: 100 puzzles, exactly one solution each  bad 0, same-seed-same-puzzle 100/100, cards 3–6
+ok   3 players start
+ok   every player holds clues, all different  [[0,4],[3,1],[2,5]]
+ok   together the clues cover the room  6/6 cards
+ok   each phone shows only its own cards  2/2/2
+ok   nobody can solve the code alone  solutions per hand 168/60/4000
+ok   top bar: floor, room x/5, countdown
+ok   no horizontal scroll at 390px
+ok   buttons at least 44px
+ok   wrong answer costs 20 seconds  end moved 20000ms
+ok   wrong answer is announced on other phones
+ok   hint asks to confirm first
+ok   hint costs 45 seconds  end moved 45000ms
+ok   hint shows on every phone
+ok   max 2 hints per room
+ok   code solved -> door opens
+ok   room 1 opens after the door
+ok   clock paused while the door opens  left 486s
+ok   sym: only the operator has the panel
+ok   sym: wrong symbol costs time and resets
+ok   sym solved
+ok   room 2 opens after the door
+ok   maze: walker sees the whole grid and the pad without scrolling
+ok   maze: walker has the pad and no traps on screen
+ok   maze: each map shows only part of the traps  5+8 of 13
+ok   maze: stepping on a trap costs time, back to start, trap revealed
+ok   maze solved  path 9 cells
+ok   room 3 opens after the door
+ok   wire: everyone has switches, cards are split
+ok   wire: wrong commit costs time
+ok   wire: switches are shared
+ok   wire solved
+ok   room 4 opens after the door
+ok   cipher: message, key table and rule are split
+ok   escaped all 5 rooms -> win  time left 418s
+ok   awardTeam: night points for all three  {"2wiibcpw":2,"6y4oiu4q":2,"nsiwvvl6":2}
+ok   time left recorded
+ok   end screen: stats + host buttons
+ok   play again starts a new run
+ok   sync: your instruction is on someone else's phone
+ok   sync: holding the wrong button costs time
+ok   sync: lamps show on other phones
+ok   sync solved by holding together  steps 02 > 2 > 1 > 02
+ok   room 1 opens after the door
+ok   before: 阿强 holds clues
+ok   offline holder is flagged
+ok   late joiner sees the current room
+ok   re-deal: clues go to the players who are online  [2,2,2]
+ok   re-deal: warning gone, new player has cards
+ok   reconnect shows the same room and clues
+ok   countdown turns red in the last minute
+ok   timeout -> lose
+ok   lose: shows how far they got, no points
+ok   back to lobby
+ok   solo start works (hard, 15 min)
+ok   solo sees all clues
+ok   solo sync: clues and hold buttons fit on one screen
+ok   solo: sync solved with several fingers  6 steps
+ok   room 1 opens after the door
+ok   solo maze: map and pad fit on one screen
+ok   solo maze: map and pad on one phone
+ok   solo maze solved
+ok   room 2 opens after the door
+ok   solo code: every clue card is on screen  6 cards
+ok   room 3 opens after the door
+ok   room 4 opens after the door
+ok   solo wins the hard run
+ok   no console errors
+PASS 密室逃脱（平面版 + 规则）
+ERRORS []
