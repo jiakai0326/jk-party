@@ -297,8 +297,8 @@
     if (land) { x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 0.06; x.beginPath(); for (let i = 1; i < N; i++) { x.moveTo(i, 0); x.lineTo(i, N); x.moveTo(0, i); x.lineTo(N, i); } x.stroke(); x.lineCap = 'butt'; for (const [w, c, d] of [[0.62, BGK_INK, []], [0.36, T.w, [1.1, 0.8]]]) { x.setLineDash(d); x.strokeStyle = c; x.lineWidth = w; x.strokeRect(-0.35, -0.35, N + 0.7, N + 0.7); } x.setLineDash([]); return; } // 边边是可以穿过去的门：虚线
     for (let i = 0; i < N * N / 16; i++) { const u = 1 + r() * (N - 2), v = 1 + r() * (N - 2), z = r();
       if (T === SNT[0]) { if (z < 0.3) { for (let k = 0; k < 5; k++) bgkE(x, ['#ffffff', '#ffd1e6', '#fff3b0'][i % 3], u + Math.cos(k * 1.26) * 0.17, v + Math.sin(k * 1.26) * 0.17, 0.11); bgkE(x, '#ffc23c', u, v, 0.1); } else for (let k = -1; k < 2; k++) bgkL(x, '#6cb052', 0.1, u + k * 0.18, v, u + k * 0.32, v - 0.4 + Math.abs(k) * 0.12); }
-      else if (T === SNT[1]) { if (z < 0.12) snStar(x, u, v, 0.42, '#ffb09a'); else if (z < 0.3) { bgkE(x, '#ffd6dd', u, v, 0.26, 0.22, bgkA(BGK_INK, 0.3), 0.06); bgkL(x, bgkA(BGK_INK, 0.2), 0.05, u, v + 0.15, u, v - 0.17); } else bgkE(x, bgkA('#c9a55f', 0.45), u, v, 0.07); }
-      else if (T === SNT[2]) { if (z < 0.12) bgkGlow(x, u, v, 1.4, '#b9b4ff', 0.3); bgkE(x, bgkA('#ffffff', 0.25 + z * 0.5), u, v, 0.04 + z * 0.06); if (z > 0.93) snStar(x, u, v, 0.3, '#ffe9a0'); }
+      else if (T === SNT[1]) { if (z < 0.1) bgkP(x, 'rgba(214,150,96,.38)', null, 0, q => bgkStarP(q, u, v, 0.46, 0.24, 5, z * 40)); else if (z < 0.24) { for (let k = 0; k < 3; k++) bgkL(x, 'rgba(190,146,74,.3)', 0.1, u, v + k * 0.34, u + 0.9 + z * 3, v + k * 0.34 - 0.08); } else bgkE(x, bgkA('#c9a55f', 0.45), u, v, 0.07); }
+      else if (T === SNT[2]) { if (z < 0.12) bgkGlow(x, u, v, 1.4, '#b9b4ff', 0.3); bgkE(x, bgkA('#ffffff', 0.25 + z * 0.5), u, v, 0.04 + z * 0.06); if (z > 0.93) bgkP(x, 'rgba(255,233,160,.4)', null, 0, q => bgkStarP(q, u, v, 0.26, 0.1, 4)); }
       else { const a = z * 6.3; bgkL(x, bgkA(['#ff8fb0', '#7fd8e8', '#ffd043', '#b38bff'][i % 4], 0.7), 0.13, u, v, u + Math.cos(a) * 0.3, v + Math.sin(a) * 0.3); } }
     const bar = (a, b, w, h) => { bgkB(x, T.w, a, b, w, h, 0.34, BGK_INK, 0.14); x.save(); x.beginPath(); x.roundRect(a + 0.07, b + 0.07, w - 0.14, h - 0.14, 0.3); x.clip(); const L = Math.max(w, h); for (let i = 0; i < L; i += 1.6) { x.fillStyle = 'rgba(255,255,255,.34)'; if (w > h) x.fillRect(a + i, b, 0.8, h); else x.fillRect(a, b + i, w, 0.8); } x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(a, b, w, w > h ? 0.18 : h); x.restore(); }; bar(-0.9, -0.9, N + 1.8, 0.9); bar(-0.9, N, N + 1.8, 0.9); bar(-0.9, -0.3, 0.9, N + 0.6); bar(N, -0.3, 0.9, N + 0.6);
   }
@@ -342,7 +342,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); for (const f of sn.fx) if (f.k === 'num' && f.t < f.d) shTxt(ctx, f.t0, (f.x + 0.5) * cs + ox / dpr, (f.y + 0.5) * cs + oy / dpr - 20 * f.t, f.r, f.c); sn.fx = sn.fx.filter(f => f.t < f.d);
     snHud(ctx, g, now, left, W, H, cs, ox / dpr, oy / dpr, all, meS, T, land, whole, n0, n1, started, best);
   }
-  const SNY = [2.5, Math.PI / 2, 0, -Math.PI / 2]; // 头朝上、右、下、左
+  const SNY = [0.42, 0.95, 0, -0.95]; // 头朝上、右、下、左：都看得到脸，才认得出是谁（往哪里走看身体就知道）
   function snSnake(ctx, g, s, now, t, dt, hd, tl, land, best, cs, seen) {
     const col = snCol(g, s.id), mine = s.id === me.id, L = s.cells.length, hx = hd[0] + 0.5, hy = hd[1] + 0.5, fl = s.fl || 0, al = (s.inv > 0 && Math.floor(now / 100) % 2) || fl & 4 ? 0.5 : 1; let vis = seen(hd[0], hd[1]);
     if (!land) {
@@ -357,7 +357,7 @@
     if (!vis) return; const d = s.q && s.q.length ? s.q[0] : s.dir || 0, hh = land ? 2.3 : 2.1, eat = now - (s.cbAt || 0) < 350; ctx.globalAlpha = al;
     if (fl & 2) { ctx.strokeStyle = 'rgba(94,200,242,.7)'; ctx.lineWidth = 0.12; ctx.beginPath(); ctx.arc(hx, hy, 2.9 - (t * 3 % 1) * 2, 0, 7); ctx.stroke(); }
     ctx.fillStyle = col; ctx.strokeStyle = mine ? '#ffffff' : BGK_INK; ctx.lineWidth = 0.16; ctx.beginPath(); ctx.arc(hx, hy, 0.62, 0, 7); ctx.fill(); ctx.stroke(); pplHead(ctx, s.id, hx, hy + hh * 0.42, hh, { mood: s.hold ? 'scared' : eat && !s.rem ? 'happy' : 'ok', yaw: SNY[d] }); ctx.globalAlpha = 1;
-    pplTag(ctx, mine ? '你' : pname(s.id).slice(0, 5), hx, hy - hh * 0.5 - 11 / cs, 11.5 / cs, col, mine); if (s.id === best) pplBake(ctx, 'sncrown', hx, hy - hh * 0.5 - 26 / cs, 1, 0.9, 1, 0.7, x => { x.scale(0.07, 0.07); bgkP(x, '#ffd043', BGK_INK, 2.6, p => { p.moveTo(-11, 7); p.lineTo(-13, -6); p.lineTo(-5, 0); p.lineTo(0, -10); p.lineTo(5, 0); p.lineTo(13, -6); p.lineTo(11, 7); p.closePath(); }); });
+    pplTag(ctx, mine ? '你' : pname(s.id).slice(0, 5), hx, hy - hh * 0.55 - 15 / cs, 11.5 / cs, col, mine); if (s.id === best) pplBake(ctx, 'sncrown', hx, hy - hh * 0.55 - 30 / cs, 1, 0.9, 1, 0.7, x => { x.scale(0.07, 0.07); bgkP(x, '#ffd043', BGK_INK, 2.6, p => { p.moveTo(-11, 7); p.lineTo(-13, -6); p.lineTo(-5, 0); p.lineTo(0, -10); p.lineTo(5, 0); p.lineTo(13, -6); p.lineTo(11, 7); p.closePath(); }); });
   }
   function snMini(g, land, all) { // 小地图（0.4 秒画一次）
     const N = sn.N, m = sn.mini, k = 2; m.width = m.height = N * k; const x = m.getContext('2d'); x.fillStyle = 'rgba(13,23,56,.72)'; x.fillRect(0, 0, N * k, N * k);
