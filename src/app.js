@@ -3695,67 +3695,29 @@
     g.clue = null; g.guess = {}; g.lock = {}; g.ph = 'clue'; g.at = rNow();
   }
   function wvReveal(st) {
-    const g = st.g; if (g.ph !== 'guess') return false;
+    const g = st.g; if (g.ph !== 'guess') return false; g.ids.forEach(id => { if (isBot(id) && id !== g.giver && g.guess[id] == null) g.guess[id] = clamp(Math.round((g.target ?? 50) + (Math.random() - 0.5) * 50), 0, 100); }); // 电脑到这里才猜
     const gs = g.ids.filter(id => id !== g.giver && g.guess[id] != null);
     const avg = gs.length ? Math.round(gs.reduce((s, id) => s + g.guess[id], 0) / gs.length) : 50;
     g.avg = avg; g.gain = wvPts(Math.abs(avg - g.target)); g.score += g.gain; g.best = {};
     for (const id of gs) g.best[id] = Math.abs(g.guess[id] - g.target);
-    g.ph = 'show'; g.at = rNow();
+    g.ph = 'show'; g.at = rNow(); f2WvEnd(g); // 揭晓慢慢来（g_five2.js 的 f2WvNow）
   }
   GAMES.wave = {
     icon: '📡', name: '同频', sub: '一个出线索，全队猜刻度', how: '出题人看得到目标在刻度的哪里（例如 冷 ←→ 热 的 73），打一个线索。其他人拖滑杆猜位置，大家平均越接近目标，全队分越多。轮流出题。', tags: ['合作', '派对'], color: '#7a4fd6', min: 2, max: 12, chips: false, full: true,
     defaults: { n: 8 },
     settings(V) { const o = gopt(V, 'wave'); return `<label>几轮</label><div class="seg">${[6, 8, 12].map(d => `<button class="${o.n === d ? 'on' : ''}" data-opt="wave:n:${d}">${d} 轮</button>`).join('')}</div>`; },
     start(st, ids) { const hs = shuffle(ids.filter(id => !isBot(id))); st.g = { ids, humans: hs.length ? hs : ids, n: gopt(st, 'wave').n || 8, ri: 0, order: kt.fresh(st, 'wave', WV_PAIRS.length, Math.min(WV_PAIRS.length, 20)), score: 0, t0: rNow() }; wvRound(st); return st.g; },
-    view(st, pid) { const g = st.g; return g.ph === 'show' || g.ph === 'over' || pid === g.giver ? g : { ...g, target: null }; },
+    view: (st, pid) => f2WvNow(st.g, pid, rNow()),
+    onMsg: m => f2Msg(m),
+    stop: () => tkStop('wave'),
     acts: {
-      clue(t) { t = String(t || '').trim().slice(0, 16); if (!t) return; save(st => { const g = st.g; if (g.ph !== 'clue' || g.giver !== me.id) return false; g.clue = t; g.ph = 'guess'; g.at = rNow(); }); },
-      lock(v) { save(st => { const g = st.g; if (g.ph !== 'guess' || me.id === g.giver) return false; g.guess[me.id] = clamp(Math.round(v), 0, 100); g.lock[me.id] = 1; const need = g.ids.filter(id => id !== g.giver && !isBot(id)); g.ids.filter(isBot).forEach(id => { if (g.guess[id] == null) g.guess[id] = clamp(Math.round((g.target ?? 50) + (Math.random() - 0.5) * 50), 0, 100); }); if (need.every(id => g.lock[id])) wvReveal(st); }); },
+      clue(t) { t = String(t || '').trim().slice(0, 16); if (!t) return; save(st => { const g = st.g; if (g.ph !== 'clue' || g.giver !== me.id) return false; g.clue = t; g.ph = 'guess'; g.at = rNow(); if (g.ids.every(id => id === g.giver || isBot(id))) wvReveal(st); }); }, // 只有电脑在猜：马上开
+      swap() { save(f2WvSwap); },
+      lock(v) { save(st => { const g = st.g; if (g.ph !== 'guess' || me.id === g.giver) return false; g.guess[me.id] = clamp(Math.round(v), 0, 100); g.lock[me.id] = 1; const need = g.ids.filter(id => id !== g.giver && !isBot(id)); if (need.every(id => g.lock[id])) wvReveal(st); }); },
       reveal() { save(st => wvReveal(st)); },
-      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.ri >= g.n) { g.ph = 'over'; st.waveBest = Math.max(st.waveBest || 0, g.score); if (g.ids.length > 1 && g.score >= g.n * 2) awardTeam(st, g.ids, g.score >= g.n * 3 ? 3 : 1); } else wvRound(st); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show' || rNow() - g.at < F2_HIT) return false; if (g.ri >= g.n) { g.ph = 'over'; st.waveBest = Math.max(st.waveBest || 0, g.score); if (g.ids.length > 1 && g.score >= g.n * 2) awardTeam(st, g.ids, g.score >= g.n * 3 ? 3 : 1); } else wvRound(st); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', K = `wave:${V.gid}:${g.ri}`, amG = g.giver === V.you, inGame = g.ids.includes(V.you);
-      if (ui.wvK !== K) { ui.wvK = K; ui.wv = 50; }
-      const mark = (v, cls, lab) => `<i class="wv-m ${cls}" style="left:${v}%"><em>${lab || ''}</em></i>`;
-      const others = g.ids.filter(id => id !== g.giver);
-      let scale = `<div class="wv-scale"><span>${esc(g.pair[0])}</span><div class="wv-track" id="wvTrack">`;
-      if (g.target != null && (amG || g.ph === 'show')) scale += `<i class="wv-zone" style="left:${g.target}%"></i>${mark(g.target, 'tgt', '🎯')}`;
-      if (g.ph === 'show') { scale += others.filter(id => g.guess[id] != null).map(id => mark(g.guess[id], 'g', esc(pname(id).slice(0, 2)))).join('') + mark(g.avg, 'avg', '平均'); }
-      else if (!amG && g.ph === 'guess' && inGame) scale += mark(ui.wv, 'me', '你');
-      scale += `</div><span>${esc(g.pair[1])}</span></div>`;
-      let body, bar;
-      const head = `<div class="mind-h"><b>第 ${Math.min(g.ri, g.n)} / ${g.n} 轮</b><span>全队 ${g.score} 分</span><span>出题：${esc(pname(g.giver))}</span></div>`;
-      if (g.ph === 'over') {
-        body = `<div class="mind-over"><h3>📡 全队 ${g.score} 分</h3><p>满分 ${g.n * 4}。${g.score >= g.n * 3 ? '你们根本同一个脑！' : g.score >= g.n * 2 ? '很有默契' : '再多玩几次就同频了'}</p>${V.waveBest ? `<p class="hint">房间纪录：${V.waveBest} 分</p>` : ''}</div>`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="wvAgain">再来一局</button><button class="btn big" id="wvLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      } else if (g.ph === 'clue') {
-        body = `${scale}<div class="wv-msg">${amG ? `目标在 <b>${g.target}</b>（🎯）。打一个线索，让大家猜到这个位置。<br><small>例如 冷 ←→ 热 的 80，可以打「火锅」</small>` : `${esc(pname(g.giver))} 在想线索…`}</div>`;
-        bar = amG ? `<div class="dg-in"><input id="wvIn" maxlength="16" placeholder="你的线索" autocomplete="off" enterkeyhint="send"><button class="btn gold" id="wvGo">出题</button></div>` : `<div class="wait">等出题人</div>`;
-      } else if (g.ph === 'guess') {
-        const locked = g.lock[V.you], waitN = others.filter(id => !isBot(id) && !g.lock[id]).length;
-        body = `<div class="wv-clue"><small>${esc(pname(g.giver))} 的线索</small><b>${esc(g.clue)}</b></div>${scale}<div class="wv-msg">${amG ? '看大家猜，不可以提示！' : locked ? `你猜 ${g.guess[V.you]}，等其他人（还有 ${waitN} 个）` : '拖滑杆到你觉得的位置，按确定'}</div>
-          <div class="wv-ppl">${others.map(id => `<span class="${g.lock[id] || isBot(id) ? 'ok' : ''}">${avatar(id, 'sm')}</span>`).join('')}</div>`;
-        bar = !amG && inGame && !locked ? `<input type="range" min="0" max="100" value="${ui.wv}" id="wvR" class="wv-range"><button class="btn gold big" id="wvLock">确定：${ui.wv}</button>` : `<div class="wait">等大家猜</div>${isHost ? '<button class="link" id="wvShow">不等了，开答案</button>' : ''}`;
-      } else {
-        const close = others.filter(id => g.best[id] != null).sort((a, b) => g.best[a] - g.best[b])[0];
-        body = `<div class="wv-clue"><small>线索</small><b>${esc(g.clue)}</b></div>${scale}<div class="wv-res"><b>+${g.gain}</b><span>目标 ${g.target}，大家平均 ${g.avg}（差 ${Math.abs(g.avg - g.target)}）</span>${close ? `<em>最准：${esc(pname(close))}（差 ${g.best[close]}）</em>` : ''}</div>`;
-        bar = isHost || amG ? `<button class="btn gold big" id="wvNext">${g.ri >= g.n ? '看总分' : '下一轮'}</button>` : `<div class="wait">等下一轮</div>`;
-      }
-      return {
-        html: `<div class="smain mind wave">${head}${body}</div><div class="bar">${bar}</div>`,
-        bind() {
-          on('wvAgain', lobby.start); on('wvLobby', lobby.toLobby); on('wvShow', A.reveal); on('wvNext', A.next);
-          const go = () => { const v = (($('#wvIn') || {}).value || '').trim(); if (!v) return fx.toast('先打线索'); sfx.ok(); A.clue(v); };
-          on('wvGo', go); const i = $('#wvIn'); if (i) i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
-          const r = $('#wvR'); if (r) r.oninput = () => { ui.wv = +r.value; const m = $('.wv-m.me'); if (m) m.style.left = ui.wv + '%'; const b = $('#wvLock'); if (b) b.textContent = '确定：' + ui.wv; };
-          on('wvLock', () => { sfx.ok(); A.lock(ui.wv); });
-          if (g.ph === 'show' && fx.once(K + ':s')) { sfx.flip(); setTimeout(() => { if (g.gain >= 3) { sfx.big(); fx.confetti(); } else if (g.gain) sfx.win(); else sfx.lose(); }, 400); }
-          if (g.ph === 'over' && fx.once(K + ':o')) sfx.big();
-          if (g.ph === 'guess' && fx.once(K + ':g')) sfx.pop();
-        },
-      };
-    },
+    render(V) { return f2Wave(V, this.acts); }, // 画面在 g_five2.js
   };
 
   // ═════════ 大老二（4 个人）═════════
@@ -5922,7 +5884,7 @@
   function azStop() { if (az) { cancelAnimationFrame(az.raf); window.removeEventListener('keydown', az.kd); window.removeEventListener('keyup', az.ku); az = null; } }
   const azSkill = (g, id) => 0.45 + rng32(g.seed + g.ids.indexOf(id) * 7919 + 13)() * 0.5;
   function azBot(spec, g, id, t) {
-    const k = azSkill(g, id), lim = spec.dur || spec.cap || 90, dieAt = spec.dur ? 1e9 : Math.min(lim, 10 + k * 45), tt = Math.max(0, Math.min(t, dieAt, lim));
+    const k = azSkill(g, id), lim = spec.dur || spec.cap || 90, dieAt = spec.dur || spec.live ? 1e9 : Math.min(lim, 10 + k * 45), tt = Math.max(0, Math.min(t, dieAt, lim));
     const r = spec.bot ? spec.bot(k, tt, g) : { sc: Math.floor(k * (spec.botRate || 1) * tt) };
     return { sc: r.sc, p: r.p || 0, d: r.done || t >= dieAt ? 1 : 0 };
   }
@@ -5965,7 +5927,7 @@
           spec.tick(s, dt, I, t);
           if (s.dead || s.done || (spec.dur && t >= spec.dur) || t >= (spec.cap || 120)) { s.over = true; if (s.dead) { sfx.die(); azShake(12); fx.vib([120, 60, 120]); } else sfx.win(); }
           if (spec.keep || s.over) rel.put('az:' + K, () => (spec.keep ? s : { score: s.score, over: s.over, dead: s.dead, done: s.done }), s.over); // 函数存不进去，会自己略过
-        }
+        } else if (running && spec.idle) spec.idle(s, I); // 打完了等别人、在旁边看的人
         I.taps = []; I.kp = []; I.rel = false; if (I.path.length > 1) I.path = I.path.slice(-1); if (!I.down) I.path = [];
         if (running && az.mine && now - az.sent > 450) { az.sent = now; bcast({ t: 'az', id: me.id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }); if (s.over) bcast({ t: 'azf', id: me.id, sc: s.score }); }
         if (role === 'host' && running && !az.ended) azHost(G, spec, t);
@@ -5981,10 +5943,10 @@
     const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id));
     if (!((got.length && !waiting.length) || t > lim + 5)) return;
     az.ended = true;
-    const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; });
+    const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; }); const pp = spec.pp && Object.fromEntries(G.ids.map(id => [id, isBot(id) ? azBot(spec, G, id, 1e9).p : id === me.id && az.mine ? spec.pub(s) : (az.oth[id] || {}).p || 0])); // 结尾那句话要用的（存进房间，重开网页也一样）
     setTimeout(() => saveSure(st => {
       const gg = st.g; if (!gg || gg.seed !== G.seed || gg.ph !== 'run') return false;
-      gg.res = res; gg.ph = 'done';
+      gg.res = res; gg.ph = 'done'; if (spec.pp) gg.pp = pp;
       if (spec.coop) { gg.tot = Object.values(res).reduce((a, b) => a + b, 0); gg.goal = azGoal(spec, gg); gg.win = gg.tot >= gg.goal; if (gg.win && gg.ids.length > 1) awardTeam(st, gg.ids, 2); }
       else if (gg.ids.length > 1) award(st, azRank(gg));
     }), 1000);
@@ -6012,7 +5974,7 @@
     if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
     else if (ids.length > 1 && !spec.noBoard) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
     if (t < 0) { if (spec.side) azRR(ctx, 46, 122, VW - 92, 264, 24, 'rgba(42,27,61,.84)', '#ffe066', 3); else { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); } azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
-    else if (s.over && G.ph === 'run' && spec.noBoard) { if (ids.length > 1) lk7Pill(ctx, '等其他人…', VW / 2, 88, 13); }
+    else if (s.over && G.ph === 'run' && spec.noBoard) { if (ids.length > 1) lk7Pill(ctx, '等其他人…', VW / 2, spec.wy || 88, 13); }
     else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px sans-serif', '#ffe08a'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
     ctx.restore();
   }
@@ -6023,7 +5985,7 @@
       start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'run', res: {}, o: spec.defaults ? gopt(st, key) : {}, n: ids.length }; },
       view(st) { return st.g; },
       stop() { if (az && az.gk === key) azStop(); },
-      onMsg(m) { if (!az || az.gk !== key) return; if (m.t === 'az' && m.id !== me.id) az.oth[m.id] = m; if (m.t === 'azf' && role === 'host' && az.fin[m.id] == null) az.fin[m.id] = m.sc; if (spec.msg) spec.msg(m); },
+      onMsg(m) { if (!az || az.gk !== key) return; if (m.t === 'az' && m.id !== me.id) az.oth[m.id] = m; if (m.t === 'azf' && role === 'host' && az.fin[m.id] == null) az.fin[m.id] = m.sc; if (spec.msg) spec.msg(m); if (spec.onMsg) spec.onMsg(m); },
       render(V) {
         const g = V.g, done = g.ph === 'done', rank = azRank(g), fmt = spec.fmt || (v => v + (spec.unit || ' 分'));
         const end = done ? `<div class="endcard"><h3>${spec.coop ? (g.win ? '🎉 全队过关！' : '😵 差一点点') : `${spec.icon} ${spec.name}`}</h3><div class="sub">${spec.coop ? `全队 ${fmt(g.tot)} / 目标 ${fmt(g.goal)}` : spec.endSub || '分数最高的人赢'}</div>
@@ -6146,24 +6108,11 @@
   });
 
   // ───────── ⛏️ 黄金矿工 ─────────
-  azDef('miner', {
-    bg: 1,
-    icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。抓到的东西越重拉越慢：大金块 5 分、小金块 2 分、钻石 💎 8 分（很轻）、石头 🪨 1 分（很重，浪费时间）、礼物 🎁 随机。45 秒看谁抓最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.85,
-    tip: ['钩子指着金子的时候点一下', '💎 最值钱，🪨 浪费时间'],
-    init: ({ rnd }) => { const s = { rnd, ang: 0, at: 0, len: 40, st: 'swing', got: null, items: [] }; s.fill = () => { for (let i = 0; i < 9; i++) { const r = rnd(), k = r < 0.3 ? ['🟡', 5, 22, 0.35] : r < 0.6 ? ['🟡', 2, 13, 0.75] : r < 0.75 ? ['💎', 8, 13, 1.1] : r < 0.93 ? ['🪨', 1, 20, 0.28] : ['🎁', 0, 15, 0.8]; s.items.push({ e: k[0], v: k[1], r: k[2], sp: k[3], x: 30 + rnd() * 300, y: 200 + rnd() * 320 }); } }; s.fill(); return s; },
-    tick(s, dt, I, t) {
-      const ox = 180, oy = 96;
-      if (s.st === 'swing') { s.at += dt; s.ang = Math.sin(s.at * 1.9) * 1.2; if (I.taps.length || I.kp.includes(' ')) { s.st = 'out'; sfx.whoosh(); } }
-      else if (s.st === 'out') { s.len += 520 * dt; const hx = ox + Math.sin(s.ang) * s.len, hy = oy + Math.cos(s.ang) * s.len; const it = s.items.find(i => Math.hypot(i.x - hx, i.y - hy) < i.r + 8); if (it) { s.got = it; s.st = 'back'; sfx.hit(); fx.vib(20); } else if (hx < 0 || hx > 360 || hy > 560) s.st = 'back'; }
-      else { s.len -= 520 * (s.got ? s.got.sp : 1.6) * dt; if (s.got) { s.got.x = ox + Math.sin(s.ang) * (s.len + s.got.r); s.got.y = oy + Math.cos(s.ang) * (s.len + s.got.r); }
-        if (s.len <= 40) { s.len = 40; s.st = 'swing'; if (s.got) { const v = s.got.v || 1 + Math.floor(s.rnd() * 10); s.score += v; azPop(180, 70, '+' + v, v >= 5 ? '#ffd84a' : '#fff', v >= 5); azBurst(180, 96, '#ffd84a', v * 2); v >= 5 ? sfx.ok() : sfx.pop(); s.items = s.items.filter(i => i !== s.got); s.got = null; if (s.items.filter(i => i.e !== '🪨').length < 3) s.fill(); } } }
-    },
-    draw(ctx, s, env) {
-      lk5Blit(ctx, lk5Mine(), 0, 0, 360, 560); // 矿洞（画一次存成图）
-      for (const i of s.items) { if (i.e === '🟡') lk5Gold(ctx, i.x, i.y, i.r, env.t); else azE(ctx, i.e, i.x, i.y, i.r * 2.2); }
-      const hx = 180 + Math.sin(s.ang) * s.len, hy = 96 + Math.cos(s.ang) * s.len; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(180, 96); ctx.lineTo(hx, hy); ctx.stroke();
-      lk5Claw(ctx, hx, hy, s.ang, !!s.got); lk5Miner(ctx, s, env.t);
-    },
+  azDef('miner', { // 怎样玩、怎样画在 g_five2.js
+    bg: 1, keep: 1, noBoard: 1, noScore: 1, wy: 150, pp: 1,
+    icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。越重拉越慢：大金块 5 分、小金块 2 分、钻石 8 分、石头 1 分、会跑的地鼠 10 分、礼物 🎁 随机（可能会整到第一名）。拉到石头太重，再点一下用炸药 🧨 炸掉（有两根）。最后 10 秒全部双倍，45 秒看谁最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.95,
+    tip: ['钩子指着金子的时候点一下', '拉到石头，再点一下就炸掉 🧨', '🎁 可能会整到第一名'],
+    init: o => f2MnInit(o), tick: (s, dt, I, t) => f2MnTick(s, dt, I, t), draw: (ctx, s, env) => f2MnDraw(ctx, s, env), pub: s => f2MnPub(s), say: (g, id, i) => f2MnSay(g, id, i), onMsg: m => f2MnMsg(m),
   });
 
   // ═════════ 更多小游戏（用 g_akit.js 的引擎）═════════
@@ -6215,27 +6164,12 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
-    keep: 1,
-    bg: 1,
-    icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑；她一回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
-    tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米'],
-    bot: (k, t) => { const v = 2.2 + k * 2.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
-    pub: s => Math.round(s.m),
+    keep: 1, bg: 1, noBoard: 1, noScore: 1, live: 1, wy: -90, pp: 1, // 怎样玩、怎样画在 g_five2.js
+    icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑，有时候会假装回头吓你；她真的回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。到终点的人可以点还在跑的朋友，丢他番茄 🍅。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
+    tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米', '她会假装回头，不要被骗'],
+    bot: (k, t, g) => f2RlBot(k, t, g), pub: s => f2RlPub(s), say: (g, id, i) => f2RlSay(g, id, i), onMsg: m => f2RlMsg(m), idle: (s, I) => f2RlIdle(s, I),
     init: ({ g }) => ({ sch: rlSched(g.seed), m: 0, frz: 0, st: 'green', k: 0, caught: 0 }),
-    tick(s, dt, I, t) {
-      const [st, k] = rlState(s.sch, t); if (st !== s.st) { if (st === 'red') sfx.err(); if (st === 'green') sfx.go(); } s.st = st; s.k = k;
-      s.frz = Math.max(0, s.frz - dt); const run = (I.down || I.keys[' ']) && !s.frz; s.run = run;
-      if (run) { s.m += 9.5 * dt; if (st === 'red' && k > 0.16) { s.m = Math.max(0, s.m - 25); s.frz = 1.1; s.caught++; azShake(14); azPop(180, 280, '被抓到！-25 米', '#ff6b5a', 1); sfx.boom(); fx.vib([150, 60, 150]); } }
-      if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
-    },
-    draw(ctx, s, env) {
-      const red = s.st === 'red', warn = s.st === 'warn';
-      lk3Track(ctx, env, s.m, { red: 1, stop: red, st: s.frz ? 'caught' : s.run ? 'run' : 'idle', k: 1.1 - s.frz, v: 0 }); lk3Giant(ctx, s.st, env.now);
-      const chant = '一二三木头人', nC = red || warn ? chant.length : Math.floor(s.k * chant.length);
-      azT(ctx, red ? '不要动！' : chant.slice(0, nC) + (warn ? '！' : '…'), 110, 62, `900 ${red ? 26 : 20}px sans-serif`, red ? '#ff8a7a' : '#fff', 'left');
-      ctx.beginPath(); ctx.arc(22, 62, 10, 0, 7); ctx.fillStyle = red ? '#ff4a3a' : warn ? '#ffc53a' : '#4ade80'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-      azRR(ctx, 60, 512, 240, 44, 14, s.run ? '#ffe08a' : 'rgba(0,0,0,.4)'); azT(ctx, s.frz ? '😱 被抓到了…' : '按住这里跑', 180, 534, '900 17px sans-serif', s.run ? '#2a1a08' : '#ddd', 'center', null);
-    },
+    tick: (s, dt, I, t) => f2RlTick(s, dt, I, t), draw: (ctx, s, env) => f2RlDraw(ctx, s, env),
   });
 
   // ───────── 👹 一起打大魔王（合作）─────────
@@ -6872,18 +6806,18 @@
   // 记住别人的号码，打出来按开枪就打死他。打错会卡 3 秒；开枪会让你的号码露 2 秒给大家看。活到最后的人赢。
   let kk = null;
   const KK_HIDE = 9;
-  function kkStop() { if (kk) { clearInterval(kk.iv); clearInterval(kk.bot); kk = null; } }
+  function kkStop() { if (kk) { clearInterval(kk.iv); clearInterval(kk.bot); clearInterval(kk.pt); kk = null; } }
   function kkSetPeek(on) {
     if (!kk || kk.me === on) return; kk.me = on; kk.myLast = rNow(); kk.peek[me.id] = on ? rNow() : 0;
-    bcast({ t: 'kp', id: me.id, p: on ? 1 : 0 }); if (on) sfx.tap(); render();
+    bcast({ t: 'kp', id: me.id, p: on ? 1 : 0 }); if (on) sfx.tap(); f2KlPaint();
   }
   const kkPeeking = id => !!(kk && kk.peek[id] && rNow() - kk.peek[id] < 2600);
   function kkShoot(st, by, n) { // 房间里算：打中谁
     const g = st.g; if (g.ph !== 'run' || !g.alive[by] || (g.lock[by] || 0) > rNow()) return false;
     const tgt = Object.keys(g.num).find(id => g.num[id] === n && g.alive[id] && id !== by);
-    g.sn = (g.sn || 0) + 1; g.exp[by] = rNow() + 2000;
-    if (tgt) { g.alive[tgt] = false; g.kills[by] = (g.kills[by] || 0) + 1; g.shot = { by, n, hit: tgt, k: g.sn }; g.order.push(tgt); }
-    else { g.lock[by] = rNow() + 3000; g.shot = { by, n, hit: null, k: g.sn }; g.miss[by] = (g.miss[by] || 0) + 1; }
+    const now = rNow(); g.sn = (g.sn || 0) + 1; g.exp[by] = now + 2000;
+    if (tgt) { g.alive[tgt] = false; g.kills[by] = (g.kills[by] || 0) + 1; g.shot = { by, n, hit: tgt, k: g.sn, at: now }; g.order.push(tgt); (g.by = g.by || {})[tgt] = by; (g.dt = g.dt || {})[tgt] = now; g.feed = [...(g.feed || []), { by, to: tgt, at: now }]; }
+    else { g.lock[by] = rNow() + 3000; g.shot = { by, n, hit: null, k: g.sn, at: now }; g.miss[by] = (g.miss[by] || 0) + 1; }
     const live = g.ids.filter(id => g.alive[id]);
     if (live.length <= 1) { g.ph = 'over'; g.win = live[0] || by; award(st, [g.win, ...g.order.slice().reverse()]); }
   }
@@ -6898,7 +6832,7 @@
     }
     for (const id of s.ids.filter(x => isBot(x) && s.alive[x])) {
       const b = (kk.bm[id] = kk.bm[id] || { seen: {}, next: now + 1500 + Math.random() * 3000 });
-      if (now > b.next) { const on = !kkPeeking(id) && Math.random() < 0.6; kk.peek[id] = on ? now : 0; bcast({ t: 'kp', id, p: on ? 1 : 0 }); b.next = now + (on ? 1500 + Math.random() * 2000 : 2000 + Math.random() * 3500); render(); }
+      if (now > b.next) { const on = !kkPeeking(id) && Math.random() < 0.6; kk.peek[id] = on ? now : 0; bcast({ t: 'kp', id, p: on ? 1 : 0 }); b.next = now + (on ? 1500 + Math.random() * 2000 : 2000 + Math.random() * 3500); f2KlPaint(); }
       for (const o of s.ids) if (o !== id && s.alive[o] && ((kkPeeking(id) && kkPeeking(o)) || (s.exp[o] || 0) > now)) b.seen[o] = b.seen[o] || now;
       const ready = Object.entries(b.seen).find(([o, t]) => s.alive[o] && now - t > 1500 + Math.random() * 2000);
       if (ready && (s.lock[id] || 0) < now && Math.random() < 0.15) {
@@ -6909,7 +6843,7 @@
     }
   }
   GAMES.kill = {
-    icon: '🔢', name: '杀人游戏', sub: '头上有号码，被看到就会被打死', how: '每个人头上有一个号码。按住「👀 偷看」才看得到别人的号码——但你偷看的时候，你的号码也露出来给同时在偷看的人看！记住别人的号码，用键盘打出来按 🔫 开枪就打死他。打错卡 3 秒；开枪会让你的号码露 2 秒给全部人看；躲太久（9 秒没偷看）号码也会自己露出来。要防守（不给人看）、要偷看、要快打号码。活到最后的人赢。', tags: ['动作', '派对', '心机'], color: '#c0392b', min: 2, max: 12, chips: false, fresh: true,
+    icon: '🔢', name: '杀人游戏', sub: '头上有号码，被看到就会被打死', how: '每个人头上有一个号码。按住「👀 偷看」才看得到别人的号码——但你偷看的时候，你的号码也露出来给同时在偷看的人看！记住别人的号码，用键盘打出来按 🔫 开枪就打死他。打错卡 3 秒；开枪会让你的号码露 2 秒给全部人看；躲太久（9 秒没偷看）号码也会自己掉出来。死了会变成鬼 👻，点一个活人可以吓他，他的号码会掉出来。活到最后的人赢。', tags: ['动作', '派对', '心机'], color: '#c0392b', min: 2, max: 12, chips: false, full: true, fresh: true,
     defaults: { dig: 3 },
     settings(V) { const o = gopt(V, 'kill'); return `<label>号码几位</label><div class="seg">${[[2, '2 位（简单）'], [3, '3 位'], [4, '4 位（难）']].map(([d, t]) => `<button class="${(+o.dig || 3) === d ? 'on' : ''}" data-opt="kill:dig:${d}">${t}</button>`).join('')}</div><p class="hint">偷看 = 你看得到别人，别人也看得到你。开枪会暴露自己 2 秒。打错卡 3 秒。</p>`; },
     start(st, ids) {
@@ -6918,50 +6852,19 @@
       return { ids, num, dig, alive: Object.fromEntries(ids.map(id => [id, true])), lock: {}, exp: {}, kills: {}, miss: {}, order: [], ph: 'run', t0: rNow() };
     },
     view(st) { return st.g; },
-    stop: kkStop,
-    onMsg(m) { if (m.t === 'kp' && kk && m.id !== me.id) { kk.peek[m.id] = m.p ? rNow() : 0; render(); } },
+    stop() { kkStop(); tkStop('kill'); },
+    onMsg(m) { if (m.t === 'kp' && kk && m.id !== me.id) { kk.peek[m.id] = m.p ? rNow() : 0; f2KlPaint(); } else f2Msg(m); },
     acts: { shoot(n) { save(st => kkShoot(st, me.id, n)); } },
     render(V) {
-      const g = V.g, K = `kill:${V.gid}`, inG = g.ids.includes(V.you), amAlive = inG && g.alive[V.you], now = rNow();
+      const g = V.g, K = `kill:${V.gid}`, amAlive = g.ids.includes(V.you) && g.alive[V.you] && g.ph === 'run';
       if (!kk || kk.key !== K) {
         kkStop(); kk = { key: K, peek: {}, me: false, typed: '', bm: {}, last: {}, myLast: rNow() };
-        kk.iv = setInterval(() => { if (!kk) return; if (kk.me) bcast({ t: 'kp', id: me.id, p: 1 }), (kk.peek[me.id] = rNow()); render(); }, 1000); // 偷看中：每秒告诉大家一次；也让过期的画面更新
+        kk.iv = setInterval(() => { if (!kk) return; if (kk.me) bcast({ t: 'kp', id: me.id, p: 1 }), (kk.peek[me.id] = rNow()); }, 1000); // 偷看中：每秒告诉大家一次
+        kk.pt = setInterval(f2KlPaint, 150); // 过期的（露出来、卡住、倒数）自己更新
         kk.bot = setInterval(kkBots, 250);
       }
       if (!amAlive && kk.me) { kk.me = false; kk.peek[me.id] = 0; }
-      const meSee = amAlive && kk.me, over = g.ph === 'over';
-      const cell = id => {
-        const dead = !g.alive[id], mine = id === V.you, exposed = (g.exp[id] || 0) > now, shown = over || dead || mine || exposed || (meSee && kkPeeking(id));
-        const peek = kkPeeking(id) && !dead;
-        return `<div class="kk-p ${dead ? 'dead' : ''} ${mine ? 'me' : ''} ${peek ? 'peek' : ''} ${exposed && !dead ? 'exp' : ''}">${avatar(id, 'sm')}<b>${esc(pname(id))}${mine ? '（你）' : ''}</b><span class="kk-n">${dead ? `💀 ${g.num[id]}` : shown ? g.num[id] : '🛡️ ' + '•'.repeat(g.dig)}</span><small>${dead ? '死了' : peek ? '👀 在偷看' : exposed ? '🔫 刚开枪' : '躲着'}${g.kills[id] ? `　🔪×${g.kills[id]}` : ''}</small></div>`;
-      };
-      const L = g.shot, shotHTML = L && now - (kk['st' + L.k] || (kk['st' + L.k] = now)) < 3500 ? `<div class="kk-shot ${L.hit ? 'hit' : 'miss'}">${L.hit ? `💥 ${esc(pname(L.by))} 打死了 ${esc(pname(L.hit))}（${L.n}）` : `💨 ${esc(pname(L.by))} 打 ${L.n}，没有这个号码！卡 3 秒`}</div>` : '';
-      const lockLeft = Math.max(0, (g.lock[V.you] || 0) - now);
-      let body, bar;
-      if (over) {
-        body = `<div class="spy-t big">${g.win === V.you ? '🏆 你活到最后！' : `🏆 ${esc(pname(g.win))} 活到最后`}</div><div class="kk-grid">${g.ids.map(cell).join('')}</div>
-          <div class="klist">${g.ids.slice().sort((a, b) => (g.kills[b] || 0) - (g.kills[a] || 0)).map(id => `<div class="erow"><span>${esc(pname(id))}</span><b>🔪 ${g.kills[id] || 0}　❌ ${g.miss[id] || 0}</b></div>`).join('')}</div>`;
-        bar = kt.endBar('kk');
-      } else {
-        const pad = amAlive ? `<div class="kk-type ${lockLeft ? 'lock' : ''}">${lockLeft ? `⛔ 打错了，${Math.ceil(lockLeft / 1000)} 秒后才能再开枪` : (kk.typed || '').padEnd(g.dig, '_').split('').join(' ')}</div>
-          <div class="kk-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="nohold" data-kd="${n}">${n}</button>`).join('')}<button class="nohold" data-kd="x">⌫</button><button class="nohold" data-kd="0">0</button><button class="nohold kk-fire" data-kd="f" ${kk.typed.length === g.dig && !lockLeft ? '' : 'disabled'}>🔫</button></div>` : `<p class="hint center">${inG ? '💀 你死了，在旁边看' : '这局你在旁边看'}</p>`;
-        body = `${amAlive ? `<div class="kk-me ${kk.me ? 'open' : ''}"><small>你的号码</small><b>${g.num[V.you]}</b><span>${kk.me ? '👀 你在偷看 —— 偷看的人也看得到你！' : (g.exp[V.you] || 0) > now ? '⚠️ 你的号码露出来了！' : (() => { const left = Math.ceil(KK_HIDE - (now - Math.max(kk.myLast, g.t0 + 3000)) / 1000); return left <= 4 && left > 0 ? `⏳ 躲太久了，${left} 秒后号码会露出来` : '🛡️ 躲着，没人看得到你'; })()}</span></div>` : ''}${shotHTML}<div class="kk-grid">${g.ids.filter(id => id !== V.you).map(cell).join('')}</div>${pad}`;
-        bar = amAlive ? `<button class="btn big kk-eye nohold ${kk.me ? 'on' : ''}" id="kkEye">${kk.me ? '👀 偷看中（放开就躲）' : '👀 按住偷看'}</button>` : '<div class="wait">等这局结束</div>';
-      }
-      return {
-        html: `<div class="spy kill">${body}</div><div class="startbar"><div>${bar}</div></div>`,
-        bind() {
-          kt.bindEnd('kk');
-          const eye = $('#kkEye'); if (eye) { eye.onpointerdown = e => { e.preventDefault(); try { eye.setPointerCapture(e.pointerId); } catch {} kkSetPeek(true); }; eye.onpointerup = eye.onpointercancel = eye.onlostpointercapture = () => kkSetPeek(false); }
-          $$('[data-kd]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); const d = b.dataset.kd;
-            if (d === 'x') kk.typed = kk.typed.slice(0, -1);
-            else if (d === 'f') { if (kk.typed.length === g.dig && (S.g.lock[me.id] || 0) < rNow()) { sfx.shoot(); fx.vib(40); GAMES.kill.acts.shoot(kk.typed); kk.typed = ''; } }
-            else if (kk.typed.length < g.dig) { kk.typed += d; sfx.tap(); }
-            render(); }));
-          if (L && fx.once(K + ':s:' + L.k)) { if (L.hit === V.you) { sfx.boom(); fx.flash('rgba(255,40,40,.6)'); fx.shake(); fx.vib([200, 80, 200]); } else if (L.hit) sfx.hit(); else if (L.by === V.you) { sfx.err(); fx.vib([60, 40, 60]); } }
-          if (over && fx.once(K + ':over')) { if (g.win === V.you) { sfx.big(); fx.confetti(); } else sfx.lose(); }
-        },
-      };
+      return f2Kill(V, this.acts); // 画面在 g_five2.js
     },
   };
 

@@ -366,6 +366,15 @@ t_five1_shot:draw 60
 t_five1_shot:liar 60
 t_five1_shot:same 60
 t_five1_shot:many 120
+
+
+# 📡🔢⛏️🚦 同频、杀人游戏、黄金矿工、木头人：揭晓前看不出目标、鬼吓人、整人、炸药、假回头、番茄、重开网页接着玩（纯 node）；t_five2_shot = 拍图
+t_five2 20
+t_five2_shot:wave 60
+t_five2_shot:kill 60
+t_five2_shot:miner 90
+t_five2_shot:redlight 90
+t_five2_shot:many 160
 t_hunt1 90
 
 
