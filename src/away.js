@@ -128,7 +128,7 @@
     },
     guessnum(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ans[id] != null)) return false; gnShow(g); },
     mini(st, off) { const g = st.g; return g.ph === 'play' && awDone(g.ids, off, id => g.res[id] != null) ? miniScore(st, true) : false; },
-    spy(st, off) { const g = st.g; return g.ph === 'vote' && awDone(g.ids.filter(id => g.alive[id]), off, id => g.votes[id]) ? spyTally(st) : false; },
+    spy(st, off) { const g = st.g; if (g.ph === 'talk') { const L = tkSpk(g), i = g.sp || 0; if (!L[i] || !off(L[i])) return false; tkSpkGo(g, i + 1); return; } /* 轮到的人不在：跳过他 */ return g.ph === 'vote' && awDone(g.ids.filter(id => g.alive[id]), off, id => g.votes[id]) ? spyTally(st) : false; },
     ndg(st, off) { // 不在的人：帮他开牌 / 帮他出拳
       const g = st.g, r = g.rps; if (g.phase === 'rps' && r) { const id = [r.a, r.b].find(x => off(x) && r.p[x] == null); return id ? ndgRps(st, id, Math.floor(Math.random() * 3)) : false; }
       if (g.phase !== 'deal') return false; const l = g.inRound.filter(id => off(id) && !(g.open || {})[id]); if (!l.length) return false; for (const id of l) if (g.phase === 'deal') ndgOpen(st, id);

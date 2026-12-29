@@ -1,0 +1,118 @@
+/* ═══ talk.css · 心有灵犀、谁是卧底、阿瓦隆（画面在 g_talk.js）。全部用 tk- 开头 ═══ */
+.tk{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;color:#f3f4ff}
+.tk h2,.tk h3,.tk h4,.tk p{margin:0}
+.tk-sc{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.tk .tk-bar{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1b2656,#111a40);box-shadow:0 -1px 0 rgba(255,255,255,.14),0 -10px 24px rgba(3,6,24,.35);position:relative;z-index:20;max-height:62%;overflow-y:auto;overscroll-behavior:contain}
+.tk-bar .btn{margin-top:0}.tk-bar .link{align-self:center;min-height:34px;padding:4px 12px}.tk-bar .row2{margin:0}.tk-bar .wait{margin:0;padding:8px 0;text-align:center}
+.tk-say{text-align:center;font-size:15px;line-height:1.45;color:#dfe5ff;text-wrap:balance}.tk-say b{color:#fff}.tk-say .y{color:#ffd75e}
+.tk-man{display:block;width:100%;pointer-events:none}
+.tk-nm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:700;line-height:18px;padding:0 7px;border-radius:9px;background:rgba(6,9,30,.72);color:#fff;box-shadow:inset 0 -2px 0 var(--c,#fff)}
+.tk-nm.me{background:#fff;color:#141b3e}
+.tk-stamp{display:inline-block;text-decoration:none;font:900 30px var(--fd);letter-spacing:.08em;padding:4px 16px;border:4px solid currentColor;border-radius:10px;background:rgba(8,10,28,.86);transform:rotate(-7deg);animation:tkstamp .38s cubic-bezier(.2,1.5,.5,1) both;animation-delay:var(--eo,0ms);white-space:nowrap}
+.tk-stamp.good{color:#7cc4ff}.tk-stamp.evil{color:#ff6d5f}
+@keyframes tkstamp{0%{opacity:0;transform:rotate(-7deg) scale(2.6)}55%{opacity:1;transform:rotate(-7deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@keyframes tkpop{0%{opacity:0;transform:translateY(14px) scale(.8)}60%{opacity:1;transform:translateY(-3px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes tkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tk .rolecard{padding:12px 14px;border-radius:14px;min-height:58px}.tk .rolecard b{font-size:19px;color:#ffe08a}.tk .rolecard.xl{padding:24px 14px}.tk .rolecard.xl b{font-size:26px}
+.tk .rolecard span{color:#d3dcff;font-size:13px}.tk .rolecard.show.good{background:linear-gradient(160deg,#1d5288,#123058)}.tk .rolecard.show.evil{background:linear-gradient(160deg,#7c2020,#3d0f12)}
+.tk .rolecard.show b{font-size:26px}.tk .rolecard p{margin-top:4px;color:#f3f4ff}
+
+/* ── 🧠 心有灵犀：晚上的占卜桌 ── */
+.tk-mind .tk-sc{padding:4px 12px 0;background:radial-gradient(90% 46% at 50% 66%,#6b46c9 0,#3c2787 44%,transparent 100%),linear-gradient(180deg,#17113f,#24175c 55%,#150e38)}
+.tk-mind.last1 .tk-sc{background:radial-gradient(90% 46% at 50% 66%,#b0365f 0,#5c1d55 46%,transparent 100%),linear-gradient(180deg,#1f0f38,#3b1449 55%,#1c0b2c)}
+.tk-mind .mind-h span{color:#cfc6ff}.tk-mind .mind-h b{color:#ffe08a}.tk-mind .mind-h .dn{color:#241803;background:#ffc94d;font-weight:800;border-radius:8px;padding:2px 7px}
+.tk-hush{position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 60% at 50% 60%,transparent 40%,rgba(6,3,24,.72) 100%);animation:tkhush 14s linear both;animation-delay:var(--eo,0ms)}
+@keyframes tkhush{0%,25%{opacity:0}100%{opacity:1}}
+.tk-men{display:flex;flex-wrap:wrap;justify-content:center;flex:none;position:relative;z-index:2;--h:118px}
+.tk-men.r2{--h:84px}.tk-men.r3{--h:66px}
+.tk-p{width:calc(100%/var(--per));max-width:112px;display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 2px}
+.tk-p .tk-man{height:var(--h)}.tk-p .tk-nm{margin-top:-6px}.s-play .tk-p.done{opacity:.72}.tk-p.hit .tk-man{animation:tkbob .5s ease-out;animation-delay:var(--eo,0ms)}
+.s-lvl .tk-men,.s-over .tk-men{order:2;--h:150px;--per:var(--pf)!important;padding-bottom:10px}.s-lvl .tk-men.r3,.s-over .tk-men.r3{--h:96px}.s-lvl .tk-p,.s-over .tk-p{max-width:140px}.s-lvl .tk-pool,.s-over .tk-pool{min-height:150px}
+.tk-hd{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;min-height:18px;padding-top:3px;max-width:100%}.tk-hd em{font-style:normal;font-size:11px;color:#cfc6ff}.tk-hd .nb{width:10px;height:14px}
+.tk-pool{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:3}
+.tk-pile{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:0}.tk-pile>span{font-size:13px;color:#ddd5ff}
+.tk-pile .nc.big{width:104px;height:138px;font-size:56px;box-shadow:0 5px 0 #b9ad98,0 0 0 4px var(--c,#fff),0 14px 34px rgba(8,2,40,.6);animation-name:tkslam;animation-duration:.34s}
+.tk-pile .nc.big.ghost{animation:none;box-shadow:none;opacity:.3}
+@keyframes tkslam{0%{opacity:0;transform:translateY(-70px) rotate(-14deg) scale(1.5)}70%{opacity:1;transform:translateY(4px) rotate(2deg) scale(.96)}100%{opacity:1;transform:none}}
+.tk-pool.sq{justify-content:flex-start;padding-top:6px}.sq .tk-pile .hist,.sq .tk-pile>span{display:none}.sq .tk-pile .nc.big{width:78px;height:100px;font-size:42px}
+.tk-pile .nc.sm{box-shadow:0 2px 0 var(--c,#b9ad98)}
+.tk-pile.bad .nc.big{background:#ffd9d2;color:#a51d12;box-shadow:0 5px 0 #b3483c,0 0 0 4px #ff5a47,0 14px 34px rgba(60,0,10,.7)}
+.tk-pile.near .nc.big{box-shadow:0 5px 0 #b9ad98,0 0 0 4px #ffe08a,0 0 44px rgba(255,224,138,.8)}
+.tk-near{position:absolute;top:4px;font:900 24px var(--fd);color:#201400;background:linear-gradient(180deg,#ffe99c,#ffc83a);border-radius:12px;padding:5px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tkpop .4s both;animation-delay:var(--eo,0ms)}
+.tk-bad{position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;text-align:center;border-radius:16px;background:linear-gradient(170deg,#a5251c,#651210);box-shadow:0 12px 34px rgba(20,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);animation:tkpop .4s both;animation-delay:var(--eo,0ms);z-index:4}
+.tk-bad b{font:900 26px var(--fd);color:#fff}.tk-bad span{font-size:14px;color:#ffe0da}.tk-bad u{text-decoration:none;font-weight:800;font-size:14px;color:#fff}
+.tk-bad div,.tk-star div{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center}.tk-bad em,.tk-star em{display:flex;align-items:center;gap:4px;font-style:normal;animation:tkpop .35s both;animation-delay:calc(var(--eo,0ms) + 260ms + var(--i)*110ms)}
+.tk-star{position:absolute;left:0;right:0;bottom:6px;padding:12px;border-radius:16px;text-align:center;background:linear-gradient(170deg,#6a4b0d,#3a2708);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,170,.5);animation:tkpop .4s both;animation-delay:var(--eo,0ms);z-index:4}.tk-star b{display:block;margin-bottom:8px;color:#ffe08a;font-size:16px}
+.tk-mind .votebox{position:absolute;left:0;right:0;bottom:6px;background:#3a2c74;border-color:#ffd75e;z-index:5}
+.tk-end{text-align:center;animation:tkpop .45s both;animation-delay:var(--eo,0ms)}.tk-end h3{font:900 34px var(--fd);color:#ffe08a}.tk-end.lose h3{color:#ff9d90}.tk-end p{margin-top:8px;font-size:16px}.tk-end p b{color:#ffe08a;font-size:20px}.tk-end .s{font-size:14px;color:#d5ccff}.tk-end .rec{color:#ffe08a;font-weight:800}
+.tk-nl{position:relative;height:30px;margin:4px 6px 0}
+.tk-nl::before{content:'';position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
+.tk-nl .f{position:absolute;left:0;top:7px;height:6px;border-radius:3px;background:linear-gradient(90deg,#7d5cf0,#d08bff)}
+.tk-nl .d{position:absolute;top:5px;width:3px;height:10px;margin-left:-1px;border-radius:2px;background:var(--c,#fff)}
+.tk-nl .m{position:absolute;top:2px;width:12px;height:16px;margin-left:-6px;border-radius:3px;background:#fbf6ea;box-shadow:0 1px 4px rgba(0,0,0,.6)}.tk-nl .m.n{background:#ffc928;box-shadow:0 0 0 2px #fff3c4,0 0 10px #ffc928}
+.tk-nl u{position:absolute;bottom:-3px;text-decoration:none;font-size:11px;color:#b9c4f2}.tk-nl u:first-of-type{left:0}.tk-nl u:last-of-type{right:0}
+.tk-bar .myn{padding:8px 0 2px;min-height:0}.tk-bar .myn.many .nc{width:42px;height:56px;font-size:18px}
+
+/* ── 🕵️ 谁是卧底：警察局认人墙 ── */
+.tk-spy .tk-sc{background:linear-gradient(180deg,#2c3550,#3f4a6b 62%,#262d45)}
+.tk-spy.k2 .tk-sc,.tk-spy.p-vote .tk-sc{background:linear-gradient(180deg,#331c33,#5a2d45 62%,#291626)}
+.tk-t{text-align:center;padding:10px 14px 6px;flex:none;min-height:66px}.tk-t h2{font:900 25px var(--fd);color:#fff}.tk-t p{font-size:13px;color:#d3dbf5;margin-top:3px}.tk-t.good h2{color:#8fd0ff}.tk-t.evil h2{color:#ff9486}
+.tk-spy.mine .tk-t h2{color:#ffd75e;animation:tkbob .9s ease-in-out infinite}
+.tk-wall{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(calc(var(--cols)*2),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,230px));align-content:center;gap:8px;padding:6px 10px 10px}
+.tk-su.pcell{grid-column-end:span 2;position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px 4px 7px;font:inherit;color:#fff;border:0;border-radius:12px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.13) 0 1px,transparent 1px 22px),linear-gradient(180deg,#c9d2e6,#8b97b8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 4px 10px rgba(5,8,24,.35);transition:transform .15s}
+.tk-su .tk-man{flex:1 1 0;height:0;min-height:0}
+.tk-su .no{position:absolute;left:5px;top:5px;min-width:22px;height:22px;line-height:22px;border-radius:6px;background:#141b36;color:#fff;font:800 13px/22px var(--fb);text-align:center;z-index:2}
+.tk-su.now{box-shadow:0 0 0 3px #ffd75e,0 0 26px rgba(255,215,94,.75);background:repeating-linear-gradient(180deg,rgba(160,110,0,.18) 0 1px,transparent 1px 22px),linear-gradient(180deg,#fff3c9,#e2b957)}
+.tk-su.said{filter:brightness(.82)}.tk-su.dead{opacity:.5;filter:grayscale(1)}.tk-su.dim{filter:brightness(.55)}
+.tk-su.can{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 5px 0 #171d3a}.tk-su.can:active{transform:translateY(3px)}
+.tk-su.chosen{box-shadow:0 0 0 4px #ff5a47,0 0 22px rgba(255,90,71,.7)}
+.tk-su.hit{z-index:3;transform:scale(1.07);box-shadow:0 0 0 4px #ff5a47,0 14px 40px rgba(0,0,0,.6)}
+.tk-su.good{background:linear-gradient(180deg,#a6d2f5,#4d86bd)}.tk-su.evil{background:linear-gradient(180deg,#f5a79c,#b03a30)}
+.tk-su .vt{position:absolute;right:5px;top:5px;font-size:12px;line-height:20px;padding:0 7px;background:#0f3b25;z-index:2}.tk-su .vt.evil{background:#5a1414}.tk-su .vt.off{background:#2a2a35;border-color:#8a8a99;color:#eee}
+.tk-vs{position:absolute;left:4px;right:4px;bottom:30px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;z-index:3}.tk-vs .av{width:24px;height:24px}.tk-vs .nw{animation:tkpop .3s both;animation-delay:var(--eo,0ms)}.tk-vs.pk{flex-wrap:nowrap;gap:0}.tk-vs.pk>*+*{margin-left:-11px}.tk-vs.pk b{margin-left:-6px;z-index:1}.tk-vs b{min-width:24px;height:24px;border-radius:12px;background:#ff5a47;color:#fff;font:900 15px/24px var(--fb);text-align:center;padding:0 5px}
+.tk-su .tk-stamp{position:absolute;left:50%;top:34%;margin-left:-58px;width:116px;padding:4px 0;text-align:center;font-size:28px;z-index:5}
+.tk-ws{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 12px 6px}.tk-ws div{flex:1;max-width:190px;text-align:center;border-radius:12px;padding:7px 6px;animation:tkpop .4s both;animation-delay:var(--eo,0ms)}.tk-ws .good{background:#235b94}.tk-ws .evil{background:#9a2f27;animation-delay:calc(var(--eo,0ms) + 250ms)}.tk-ws span{display:block;font-size:12px;color:#e8efff}.tk-ws b{font:900 21px var(--fd)}.tk-ws i{font:900 18px var(--fd);color:#ffd75e}
+
+/* ── 🛡️ 阿瓦隆：城堡里的圆桌 ── */
+.tk-av .tk-sc{background:radial-gradient(60% 40% at 50% 0,rgba(255,176,84,.3),transparent 70%),linear-gradient(180deg,#151a3c,#232a5c 50%,#12162f)}
+.tk-av.p-assassin .tk-sc,.tk-av.rv-shot .tk-sc,.tk-av.evil .tk-sc{background:radial-gradient(70% 60% at 50% 45%,rgba(214,40,40,.42),transparent 75%),linear-gradient(180deg,#1f0a18,#3b0f1e 55%,#14060e)}
+.tk-av.good .tk-sc{background:radial-gradient(70% 60% at 50% 45%,rgba(255,214,110,.36),transparent 75%),linear-gradient(180deg,#17265c,#2a479c 55%,#131d45)}
+.tk-tbl{position:absolute;left:13%;right:13%;top:18%;bottom:12%;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#8d5b30,#643b1c 62%,#472810);box-shadow:0 0 0 7px #321a0a,0 0 0 9px #c08a48,0 18px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.45)}
+.tk-ct{position:absolute;left:50%;top:52%;width:226px;transform:translate(-50%,-50%);text-align:center;z-index:4;pointer-events:none}.tk-ct p{font-size:14px;color:#fff}.tk-ct p b{color:#ffd75e}.tk-ct .fin{display:inline-block;margin-top:2px;color:#ffb14d!important;font-size:16px}.tk-ct h3{font:900 30px var(--fd)}.tk-ct h3.good{color:#ffe08a}.tk-ct h3.evil{color:#ff8d80}.tk-ct .track{justify-content:center;margin:8px 0 18px}
+.tk-ct .qc i{font-size:10px;bottom:-15px}.tk-ct .rej{font-size:12px;margin:0}.tk-ct .rej.hot{color:#ff9d90;font-weight:800}
+.tk-st.seat2{width:80px;margin-top:0}.few .tk-st.seat2{width:96px}.few .tk-st .tk-man{height:104px}.tk-st .tk-man{height:78px}.tk-st .tk-nm{margin-top:-5px;font-size:11px;padding:0 5px}
+.tk-st .tagR{font-size:11px;margin-top:2px}.tk-st .tagR.gd{border-color:#5fa8e8;color:#bfe1ff}
+.tk-st .crn{position:absolute;top:-6px;font-style:normal;font-size:20px;z-index:2;animation:tkbob 1.4s ease-in-out infinite}.tk-st .swd{position:absolute;right:4px;top:10px;font-style:normal;font-size:16px;z-index:2}
+.tk-st.onteam .tk-nm{background:#1e7a48;color:#fff}.tk-st.pick .tk-man{border-radius:16px;box-shadow:inset 0 0 0 2px rgba(255,215,94,.75)}.tk-st.pick.onteam .tk-man{background:rgba(80,220,130,.3);box-shadow:inset 0 0 0 3px #6fe39b}
+.tk-st.shot.m1,.tk-st.shot.m2{transform:translate(-50%,-50%) scale(1.3);z-index:31!important}.tk-st.shot .tk-man{border-radius:16px;box-shadow:inset 0 0 0 3px #ff4b3c;background:rgba(255,60,45,.25)}
+.tk-vc{position:absolute;top:48px;left:50%;margin-left:-17px;width:34px;height:22px;border-radius:5px;font:800 11px/22px var(--fb);text-align:center;font-style:normal;z-index:3;background:repeating-linear-gradient(45deg,#4467c4,#4467c4 4px,#2b478f 4px,#2b478f 8px);box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.5)}
+.tk-vc.y{background:#1f9d58;color:#fff}.tk-vc.n{background:#cf3a2e;color:#fff}.tk-vc.big{width:46px;height:30px;margin-left:-23px;font:900 15px/30px var(--fb)}
+.few .tk-vc{top:66px}
+.tk-ov{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:234px;min-height:170px;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:14px 8px;border-radius:22px;background:#0b0f2c;box-shadow:0 0 0 2px rgba(255,215,94,.5),0 20px 50px rgba(0,0,0,.6)}
+.rv-quest .tk-ov{width:max-content;min-width:234px;max-width:94%;padding:14px 16px;min-height:230px}.tk-ov h4{font:900 21px var(--fd);color:#ffe08a}.tk-ov p{font-size:14px;color:#dfe5ff}
+.tk-cnt{display:flex;align-items:center;gap:12px}.tk-cnt b{font:900 44px var(--fd);min-width:44px}.tk-cnt .y{color:#6fe39b}.tk-cnt .n{color:#ff8073}.tk-cnt span{font-size:12px;color:#c4cdf0}
+.tk-qs{display:flex;gap:7px;justify-content:center}.tk-q{width:58px;height:84px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#4467c4,#4467c4 6px,#2b478f 6px,#2b478f 12px);box-shadow:inset 0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.5)}
+.tk-q.nx{animation:tkbob .7s ease-in-out infinite}.tk-q.ok,.tk-q.no{animation:tkflip .36s ease-out both;animation-delay:var(--eo,0ms)}.tk-q.ok{background:#2374c4}.tk-q.no{background:#c22d22}.tk-q b{font:900 32px/36px var(--fb)}.tk-q span{font-size:13px;font-weight:700}
+@keyframes tkflip{0%{transform:scaleX(0) scale(1.15)}60%{transform:scaleX(1.12) scale(1.12)}100%{transform:none}}
+.tk-kn{display:block;width:120px;height:16px;background:linear-gradient(90deg,#5c3516 0 26%,#d9b46a 26% 31%,#e8eef8 31%,#aebbd0);clip-path:polygon(0 25%,26% 25%,26% 0,31% 0,31% 20%,88% 20%,100% 50%,88% 80%,31% 80%,31% 100%,26% 100%,26% 75%,0 75%);animation:tkknife 2s ease-in both;animation-delay:var(--eo,0ms)}
+@keyframes tkknife{0%{transform:translateX(-60px) rotate(-30deg);opacity:0}15%{opacity:1}70%{transform:translateX(-20px) rotate(8deg)}100%{transform:translateX(70px) rotate(0)}}
+.rv-shot .tk-ov{top:50%;min-height:120px;background:#2a070d;box-shadow:0 0 0 2px #ff6d5f,0 20px 50px rgba(0,0,0,.7)}
+.tk .btn.tk-qb{background:linear-gradient(180deg,#43599f,#2a3b78);color:#fff}
+.tk-hist{position:absolute;inset:8px;z-index:40;overflow-y:auto;border-radius:16px;padding:12px;background:#141c44;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.tk-hist>div{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}.tk-hist b{font-size:14px}.tk-hist small{display:block;font-size:13px;color:#ccd5f7;line-height:1.5}.tk-hist .y{color:#7ee2a6}.tk-hist .n{color:#ff9d90}
+
+/* 横着拿：左边是场景，右边是「现在要做什么」 */
+@media (orientation:landscape) and (max-height:560px){
+#app.full:has(.stage>.tk){max-width:none}
+.tk{flex-direction:row}
+.tk .tk-sc{padding-left:max(12px,env(safe-area-inset-left))}
+.tk .tk-bar{width:36%;min-width:250px;max-width:340px;max-height:none;justify-content:center;padding:8px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 14px;box-shadow:-1px 0 0 rgba(255,255,255,.14);justify-content:safe center}
+.tk-men{--h:74px}.tk-men.r2{--h:46px}.tk-men.r3{--h:46px}.s-lvl .tk-men,.s-over .tk-men{--h:112px;--pf:6!important;padding-bottom:4px}.s-lvl .tk-men.r2,.s-over .tk-men.r2{--h:74px}.s-lvl .tk-men.r3,.s-over .tk-men.r3{--h:66px}.s-lvl .tk-p,.s-over .tk-p{max-width:92px}.s-lvl .tk-pool,.s-over .tk-pool{min-height:100px}
+.tk-mind .mind-h{height:28px}.tk-pile{gap:4px}.tk-pile .nc.big{width:70px;height:88px;font-size:38px}
+.sq .tk-pile .nc.big{width:56px;height:68px;font-size:30px}.tk-end h3{font-size:26px}.tk-bad{padding:8px;gap:4px}.tk-bad b{font-size:20px}
+.tk-bar .myn .nc{width:42px;height:54px;font-size:18px}
+.tk-t{min-height:0;padding:5px 12px 2px}.tk-t h2{font-size:20px}.tk-t p{font-size:12px;margin-top:0}.tk-ws b{font-size:16px}.tk-ws div{padding:3px 6px}
+.tk-wall{gap:6px;padding:4px 8px 6px;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}.tk-su .tk-stamp{top:20%;font-size:24px}
+.tk-tbl{left:16%;right:16%}.tk-st .tk-man{height:56px}.few .tk-st.seat2{width:84px}.few .tk-st .tk-man{height:68px}.tk-vc{top:32px}.few .tk-vc{top:40px}.tk-ct .track{margin:5px 0 16px}.tk-ct h3{font-size:22px}
+.tk-ov{min-height:120px;gap:7px;padding:10px 8px}.rv-quest .tk-ov{min-height:190px}
+.tk .rolecard.xl{padding:16px 12px}
+}
