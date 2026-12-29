@@ -1,0 +1,5 @@
+ok   sumo: setup, the game is on 
+ok   sumo: setup, the saves at the end really failed 4 blocked
+ok   sumo: the save failed at the end, network is back: the round still ends play/1 -> play/1 -> play/2
+ERRORS []
+ALL OK
