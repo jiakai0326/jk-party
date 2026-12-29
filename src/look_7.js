@@ -4,6 +4,9 @@
   const lk7Skip = (k, now, ms = 12) => { if (now - (lk7F[k] || 0) < ms) return true; lk7F[k] = now; return false; };
   // 大字：同一句、同一个大小只画一次
   const lk7Big = (ctx, t, x, y, size, c = '#ffe066') => { const w = size * (0.62 + [...t].reduce((s, q) => s + (q.charCodeAt(0) > 255 ? 1.05 : 0.62), 0)) / 2; pplBake(ctx, 'l7b' + t + size + c, x, y, w, size * 0.8, w, size * 0.8, g => bgkBig(g, t, 0, 0, size, c)); };
+  const lk7Nm = (id, n) => pname(id).replace(/\s+/g, '').slice(0, n);
+  // 有白边黑框的字（手势射箭右上角、提示）：同一句只画一次
+  const lk7Txt = (ctx, t, x, y, font, c, al, bl) => { const size = +/(\d+)px/.exec(font)[1], w = size * (1 + [...t].reduce((s, q) => s + (q.charCodeAt(0) > 255 ? 1.1 : 0.66), 0)); pplBake(ctx, 'l7t' + t + font + c + al + bl, x, y, al === 'left' ? 4 : al === 'right' ? w : w / 2, size * 1.4 + 4, al === 'right' ? 4 : al === 'left' ? w : w / 2, size * 1.4 + 4, g => { g.font = font; g.textAlign = al; g.textBaseline = bl; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(t, 0, 0); g.fillStyle = c; g.fillText(t, 0, 0); }); };
   // 小牌子：半透明底 + 字（同一句只画一次）
   const lk7Pill = (ctx, t, x, y, size, c = '#fff', bg = 'rgba(42,27,61,.78)') => { const w = size * (1 + [...t].reduce((s, q) => s + (q.charCodeAt(0) > 255 ? 1.04 : 0.62), 0)) / 2; pplBake(ctx, 'l7p' + t + size + c + bg, x, y, w, size, w, size, g => { bgkB(g, bg, -w + 1, -size * 0.8, w * 2 - 2, size * 1.6, size * 0.8); g.font = `800 ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, 0, size * 0.06); }); };
   const lk7Arrow = (g, L, c = '#ff5a4a') => { bgkL(g, BGK_INK, 5, -L, 0, 0, 0); bgkL(g, '#c98a4b', 2.6, -L, 0, 0, 0); bgkP(g, '#e8eef4', BGK_INK, 1.4, q => { q.moveTo(7, 0); q.lineTo(-3, -4); q.lineTo(-3, 4); q.closePath(); }); for (const d of [-1, 1]) bgkP(g, c, BGK_INK, 1.4, q => { q.moveTo(-L + 11, 0); q.lineTo(-L + 6, d * 6); q.lineTo(-L - 5, d * 6); q.lineTo(-L, 0); q.closePath(); }); }; // 箭尖在 (0,0)，朝右
@@ -42,7 +45,7 @@
     let roped = 0; for (const q of at) { if (!roped && q.y > gy) { roped = 1; rope(); } const mine = q.id === me.id; if (o.run && q.p.rate > 1.2) bgkPuff(ctx, q.x - q.sd * h * 0.12, q.y, h * 0.11, (T * 2.1 + q.i * 0.3) % 1, '#e6d3a8', q.sd > 0 ? -1 : 1);
       pplDraw(ctx, q.id, q.x, q.y, h, { anim: q.a, t: q.t, dir: q.k ? -1 : 1, mood: q.m, rot: q.rot, ring: mine && fin == null ? '#ffe066' : undefined }); } if (!roped) rope();
     for (const q of at) { const mine = q.id === me.id, k = q.p.wet ? (now - q.p.wet) / 700 : 9; if (k < 1) { bgkPuff(ctx, q.x, gy, h * 0.34, k, '#7a4c2a'); bgkPuff(ctx, q.x, gy - 4, h * 0.22, Math.min(1, k * 1.3), '#a8744a'); } if (q.p.wet && k > 0.3) bgkStars(ctx, q.x, q.y - h * 0.8, h * 0.2, T + q.i, 2);
-      if (fin == null && (mine || sp >= 38 || q.id === top[q.k])) { const ty = q.y - h * 1.02 - (sp < 38 && !mine ? 16 : 0) - (q.i % 2 && sp < 60 ? 13 : 0); pplTag(ctx, mine ? '你' : pname(q.id).slice(0, 4), clamp(q.x, 32, W - 32), ty, 11, TEAMCOL[q.k], mine); if (o.run && q.n > 4 && q.id === top[q.k]) azE(ctx, '🔥', q.x, ty - 15 + Math.sin(T * 6) * 1.5, 15); } }
+      if (fin == null && (mine || sp >= 38 || q.id === top[q.k])) { const ty = q.y - h * 1.02 - (sp < 38 && !mine ? 16 : 0) - (q.i % 2 && sp < 60 ? 13 : 0); pplTag(ctx, mine ? '你' : lk7Nm(q.id, 4), clamp(q.x, 32, W - 32), ty, 11, TEAMCOL[q.k], mine); if (o.run && q.n > 4 && q.id === top[q.k]) lk2E(ctx, '🔥', q.x, ty - 15 + Math.sin(T * 6) * 1.5, 15); } }
     if (fin != null && fin > 0.5 && loser >= 0) lk7Duck(ctx, px, gy - h * 0.95 + Math.sin(T * 4) * 2, 11, loser ? -1 : 1);
     if (fin != null && fin > 0.35) lk7Big(ctx, loser < 0 ? '绳子断了！' : (o.win ? '蓝队' : '红队') + '赢了！', W / 2, Math.max(land ? 40 : 70, gy - h * 1.9), land ? 40 : 46, loser < 0 ? '#ffe066' : o.win ? '#7fd6ff' : '#ff9a8a');
   }
@@ -66,38 +69,43 @@
   function lk7ArchPals(ctx, s, env, list, xs, y, h) {
     const T = env.now / 1000, best = Math.max(1, ...env.board.map(b => b.sc)); s.see = s.see || {};
     list.forEach((b, i) => { const q = s.see[b.id] || (s.see[b.id] = { sc: b.sc, at: -1e9, d: 0 }); if (b.sc !== q.sc) { q.d = b.sc - q.sc; q.sc = b.sc; q.at = env.now; } const x = xs[i], k = (env.now - q.at) / 1000, good = k < 1.3 && q.d >= 9;
-      pplDraw(ctx, b.id, x, y, h, { anim: good ? 'cheer' : k < 0.9 ? 'wave' : 'idle', t: T + i * 0.4, view: 'front' }); pplTag(ctx, `${pname(b.id).slice(0, 3)} ${b.sc}`, x, y + 12, 10, pcolor(b.id));
-      if (b.sc >= best) azE(ctx, '👑', x, y - h - 5, 15); else if (b.d) azE(ctx, '✅', x + h * 0.3, y - h * 0.9, 11);
+      pplDraw(ctx, b.id, x, y, h, { anim: good ? 'cheer' : k < 0.9 ? 'wave' : 'idle', t: T + i * 0.4, view: 'front' }); pplTag(ctx, `${lk7Nm(b.id, 3)} ${b.sc}`, x, y + 12 + (list.length > 2 && h < 60 && i % 2 ? 15 : 0), 10, pcolor(b.id)); if (k < 1.4) s.busy = 1;
+      if (b.sc >= best) lk2E(ctx, '👑', x, y - h - 5, 15); else if (b.d) lk2E(ctx, '✅', x + h * 0.3, y - h * 0.9, 11);
       if (k < 1) { ctx.globalAlpha = Math.min(1, (1 - k) * 3); lk7Big(ctx, '+' + q.d, x, y - h - 14 - k * 16, q.d >= 9 ? 20 : 15, q.d >= 9 ? '#ffe066' : '#ffffff'); ctx.globalAlpha = 1; } });
   }
   const lk7Xs = (n, x0, x1) => Array.from({ length: n }, (_, i) => (n < 2 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1)));
   function lk7ArchSide(ctx, f, s, env) { // 整张画布的底 + （横的时候）两边的朋友
+    const { W, H, ox, oy, sc, dpr } = f, cx = ctx; let c = s.scn; if (!c) c = s.scn = document.createElement('canvas'); if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); s.scAt = 0; }
+    if (env.now - (s.scAt || 0) >= (s.busy ? 40 : 80)) { s.scAt = env.now; ctx = c.getContext('2d', { alpha: false }); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); lk7ArchScene(ctx, f, s, env); } cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(c, 0, 0); cx.restore();
+  }
+  function lk7ArchScene(ctx, f, s, env) {
     const { W, H, ox, oy, sc, dpr } = f; bgkBlit(ctx, bgkLayer('l7ar' + W + 'x' + H, W, H, dpr, x => lk7ArchBg(x, W, H, ox, oy, sc), 1), 0, 0, 1, dpr);
-    if (s.wide === undefined || s.wk !== W + 'x' + H) { s.wk = W + 'x' + H; s.wide = ox > 110; const hs = (s.wide ? Math.min(96, ox * 0.36) : 56 * sc) * dpr; pplWarm(env.board.filter(b => b.id !== me.id).map(b => b.id), hs, [{ anim: 'idle', view: 'front' }, { anim: 'cheer', view: 'front' }, { anim: 'wave', view: 'front' }]); pplWarm([me.id], 116 * sc * dpr, [{ anim: 'aim', view: 'back', one: 1 }, { anim: 'cheer', view: 'front' }]); }
-    if (!s.wide) return; const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc).slice(0, 6), h = Math.min(96, ox * 0.36), y = oy + 486 * sc, L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), a0 = Math.max(34, nzAt(0) + 30), a1 = Math.max(34, nzAt(1) + 30);
+    if (s.wide === undefined || s.wk !== W + 'x' + H) { s.wk = W + 'x' + H; s.wide = ox > 110; const hs = (s.wide ? Math.min(104 * sc, ox * 0.36) : 56 * sc) * dpr; pplWarm(env.board.filter(b => b.id !== me.id).map(b => b.id), hs, [{ anim: 'idle', view: 'front' }, { anim: 'cheer', view: 'front' }, { anim: 'wave', view: 'front' }]); pplWarm([me.id], 116 * sc * dpr, [{ anim: 'aim', view: 'back', one: 1 }, { anim: 'cheer', view: 'front' }]); }
+    const o = env.board.filter(b => b.id !== me.id).slice(0, 6); s.busy = 0;
+    if (!s.wide) { const L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), sp = n => (n > 2 ? 26 : 34); ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); lk7ArchPals(ctx, s, env, L, lk7Xs(L.length, L.length < 2 ? 70 : sp(L.length), L.length < 2 ? 70 : 112), 488, 56); lk7ArchPals(ctx, s, env, R, lk7Xs(R.length, R.length < 2 ? 290 : 248, R.length < 2 ? 290 : 360 - sp(R.length)), 488, 56); ctx.restore(); return; }
+    const h = Math.min(104 * sc, ox * 0.36), y = oy + 486 * sc, L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), a0 = Math.max(34, nzAt(0) + 30), a1 = Math.max(34, nzAt(1) + 30);
     lk7ArchPals(ctx, s, env, L, lk7Xs(L.length, a0 + (L.length < 3 ? ox * 0.12 : 0), ox - 26), y, h); lk7ArchPals(ctx, s, env, R, lk7Xs(R.length, W - ox + 26, W - a1 - (R.length < 3 ? ox * 0.12 : 0)), y, h);
   }
   function lk7Arch(ctx, s, env) {
     const T = env.now / 1000, tx = s.tx || 180, gold = s.n >= 7, wob = s.hitAt ? Math.max(0, 1 - (env.now - s.hitAt) / 260) : 0; lk7Target(ctx, tx, 230, wob ? Math.sin(env.now / 22) * 0.03 * wob : 0);
     const c = env.g.ids.includes(me.id) ? pcolor(me.id) : '#ff5a4a'; for (const p of s.shots) if (!p.off) lk7Stuck(ctx, tx + p.dx, 230 + p.dy, c, p.gold);
     if (s.bal) { const b = azArBal(s, env.t); lk7Balloon(ctx, b.x, b.y, 17); }
-    if (!s.wide) { const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc).slice(0, 6), L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), sp = n => (n > 2 ? 26 : 34); lk7ArchPals(ctx, s, env, L, lk7Xs(L.length, L.length < 2 ? 70 : sp(L.length), L.length < 2 ? 70 : 112), 488, 56); lk7ArchPals(ctx, s, env, R, lk7Xs(R.length, R.length < 2 ? 290 : 248, R.length < 2 ? 290 : 360 - sp(R.length)), 488, 56); }
     // 瞄准线：先上下一条，再左右一条
     if (s.ph !== 'fly' && !s.over && env.t > 0) { const ln = (a, b, d, e, on) => { bgkL(ctx, 'rgba(42,27,61,.45)', 5, a, b, d, e); bgkL(ctx, on ? '#fff' : '#ffe066', 2.4, a, b, d, e); }; ln(s.ax, 74, s.ax, 400, s.ph === 'x'); if (s.ph === 'y') { ln(8, s.ay, 352, s.ay, 1); bgkE(ctx, null, s.ax, s.ay, 12, 12, BGK_INK, 5); bgkE(ctx, null, s.ax, s.ay, 12, 12, '#ff4d4d', 2.6); } }
     // 我：背对着，拉弓；射中跳起来，脱靶低头
     if (env.g.ids.includes(me.id)) { const r = s.re && env.now - s.re.at < 900 ? s.re : null, x = 180 + (s.ph === 'fly' ? 0 : (s.ax - 180) * 0.05), y = 540, pull = s.ph === 'y' ? 1 : s.ph === 'fly' ? 0 : 0.45;
       pplDraw(ctx, me.id, x, y, 116, r ? { anim: r.p >= 9 ? 'cheer' : r.p ? 'idle' : 'cry', t: T, view: 'front', mood: r.p && r.p < 9 ? 'happy' : undefined } : { anim: 'aim', t: 0, view: 'back' });
-      if (!r) { const bx = x - 30, by = y - 78, an = Math.atan2(230 - by, tx - bx) + 1.5708, g = gold; lk7Bow(ctx, bx, by, an * 0.5, pull, g ? '#ffd43b' : '#c8743a', s.ph !== 'fly' ? (g ? '#ffd43b' : c) : null); } if (env.board.length > 1 && s.score > 0 && env.board.every(b => b.sc <= s.score)) azE(ctx, '👑', x, y - 128, 20); }
+      if (!r) { const bx = x - 30, by = y - 78, an = Math.atan2(230 - by, tx - bx) + 1.5708, g = gold; lk7Bow(ctx, bx, by, an * 0.5, pull, g ? '#ffd43b' : '#c8743a', s.ph !== 'fly' ? (g ? '#ffd43b' : c) : null); } if (env.board.length > 1 && s.score > 0 && env.board.every(b => b.sc <= s.score)) lk2E(ctx, '👑', x, y - 128, 20); }
     if (s.ph === 'fly') { const k = 1 - s.fly / 0.32, x = 160 + (s.ax - 160) * k, y = 440 + (s.ay - 440) * k - Math.sin(k * Math.PI) * 26, z = 1.5 - k * 0.8; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(s.ay - 440 - Math.cos(k * Math.PI) * 80, s.ax - 160)); ctx.scale(z, z); if (gold) bgkGlow(ctx, -10, 0, 34, '#ffd43b', 0.8); lk7Arrow(ctx, 40, gold ? '#ffd43b' : c); ctx.restore(); }
     // 字：还有几支、要几环才赢
     const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc)[0], gap = o ? o.sc - s.score : 0; if (s.over) { lk7Big(ctx, `射完了！${s.score} 分`, 180, 58, 26); return; } if (env.t <= 0) return;
-    lk7Pill(ctx, gold ? '✨ 最后一支 · 黄金箭 算两倍' : `第 ${s.n + 1} / 8 支${s.n >= 4 ? ' · 靶会动' : ''}`, 180, 62, 13, gold ? '#2a1b3d' : '#fff', gold ? '#ffe066' : 'rgba(42,27,61,.78)'); const nm = o && pname(o.id).slice(0, 4);
+    lk7Pill(ctx, gold ? '✨ 最后一支 · 黄金箭 算两倍' : `第 ${s.n + 1} / 8 支${s.n >= 4 ? ' · 靶会动' : ''}`, 180, 62, 13, gold ? '#2a1b3d' : '#fff', gold ? '#ffe066' : 'rgba(42,27,61,.78)'); const nm = o && lk7Nm(o.id, 4);
     if (s.bal) lk7Pill(ctx, '🎈 打爆气球 +12', 180, 88, 12, '#fff', '#e0417a'); else if (o && gold && gap >= 0) { const nd = Math.floor(gap / 2) + 1; lk7Pill(ctx, nd <= 10 ? `要 ${nd} 环以上才赢 ${nm}` : `${nm} 领先 ${gap} 分`, 180, 88, 12, '#fff', '#d8382f'); } else if (o && s.n) lk7Pill(ctx, gap > 0 ? `落后 ${nm} ${gap} 分` : gap < 0 ? `你领先 ${-gap} 分` : `跟 ${nm} 平手`, 180, 88, 12);
-    if (!s.n || s.ph === 'y' && s.n < 2) lk7Pill(ctx, s.ph === 'x' ? '👆 点一下：定左右' : '👆 再点一下：射！', 180, 418, 14);
+    if (!s.n || s.ph === 'y' && s.n < 2) lk7Pill(ctx, s.ph === 'x' ? '👆 点一下：定左右' : '👆 再点一下：射！', 180, 392, 14);
   }
 
   // ───────── 🐤 飞飞鸟：自己的人物背着小翅膀飞；朋友排在后面（同一条路，晚一点点到，不会叠成一团）─────────
-  const lk7Wing = (ctx, x, y, h, up, c) => pplBake(ctx, 'l7wg' + h + up + c, x, y, h * 0.62, h * 0.5, h * 0.2, h * 0.5, g => { const d = up ? -1 : 0.75; bgkP(g, '#ffffff', BGK_INK, Math.max(1.6, h * 0.04), q => { q.moveTo(0, h * 0.06); q.quadraticCurveTo(-h * 0.2, h * 0.4 * d, -h * 0.56, h * 0.42 * d); q.quadraticCurveTo(-h * 0.5, h * 0.26 * d, -h * 0.42, h * 0.2 * d); q.quadraticCurveTo(-h * 0.42, h * 0.1 * d, -h * 0.3, h * 0.06 * d); q.quadraticCurveTo(-h * 0.2, -h * 0.02 * d, 0, -h * 0.06); q.closePath(); }); bgkL(g, c, Math.max(1.4, h * 0.035), -h * 0.1, h * 0.12 * d, -h * 0.38, h * 0.32 * d); });
+  const lk7Wing = (ctx, x, y, h, up, c) => { const m = ctx.getTransform(), z = Math.hypot(m.a, m.b), o = pplGet('l7wg' + h.toFixed(1) + up + c, z, h * 0.62, h * 0.5, h * 0.2, h * 0.5, g => { const d = up ? -1 : 0.75; bgkP(g, '#ffffff', BGK_INK, Math.max(1.6, h * 0.04), q => { q.moveTo(0, h * 0.06); q.quadraticCurveTo(-h * 0.2, h * 0.4 * d, -h * 0.56, h * 0.42 * d); q.quadraticCurveTo(-h * 0.5, h * 0.26 * d, -h * 0.42, h * 0.2 * d); q.quadraticCurveTo(-h * 0.42, h * 0.1 * d, -h * 0.3, h * 0.06 * d); q.quadraticCurveTo(-h * 0.2, -h * 0.02 * d, 0, -h * 0.06); q.closePath(); }); bgkL(g, c, Math.max(1.4, h * 0.035), -h * 0.1, h * 0.12 * d, -h * 0.38, h * 0.32 * d); }); ctx.drawImage(o.c, x - o.x / z, y - o.y / z, o.c.width / z, o.c.height / z); };
   function lk7Flyer(ctx, id, x, y, h, vy, now, mine, ko) { // (x, y) = 会撞到的圈的正中间
     const c = pcolor(id), T = now / 1000, rot = ko == null ? clamp(vy / 1300, -0.28, 0.5) : ko, up = ko == null ? (vy < -60 ? (now / 70 | 0) % 2 : 1) : 1; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lk7Wing(ctx, -h * 0.12, -h * 0.02, h, up, c); ctx.restore();
     pplDraw(ctx, id, x, y + h * 0.47, h, { anim: ko != null ? 'hit' : vy < 40 ? 'jump' : 'fall', t: ko != null ? 0.1 : vy < 40 ? 0.12 : T, rot, shadow: false }); if (mine && ko == null) { const w = Math.sin(T * 7) * 1.5; pplBake(ctx, 'l7you', x, y - h * 0.62 + w, 13, 16, 13, 4, g => { bgkP(g, '#ffe066', BGK_INK, 1.8, q => { q.moveTo(-6, -4); q.lineTo(6, -4); q.lineTo(0, 3); q.closePath(); }); bgkB(g, '#ffe066', -11, -15, 22, 12, 5, BGK_INK, 1.8); g.fillStyle = '#ffe066'; g.fillRect(-4, -5, 8, 3); g.fillStyle = BGK_INK; g.font = '900 9px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('你', 0, -8.6); }); }
@@ -118,33 +126,38 @@
   }
   // 草堆上面最多站 7 个：分数高的先。回传每个人在世界里的 x（米），射到人要用
   const lk7BowIds = G => G.ids.filter(id => id !== me.id).slice(0, 7), lk7BowX = (n, i) => (n < 2 ? 0 : -1.32 + 2.64 * i / (n - 1));
-  function lk7BowPals(ctx, G, v, now) {
-    const ids = lk7BowIds(G), n = ids.length, T = now / 1000, k = v.f / BW.D, h = Math.min(0.86 * k, 96), see = bw.see || (bw.see = {}), top = Math.max(1, ...G.ids.map(id => bwTotal(G, id))), dpr = ctx.getTransform().a;
+  function lk7BowPals(cx, G, v, now) { // 朋友那一排存成一张图，一秒更新 12 次（有人在跳：25 次），每格只搬图
+    if (G.ids.length < 2) return; const k = v.f / BW.D, z = cx.getTransform().a, x0 = Math.max(0, Math.round(v.W / 2 - 1.75 * k)), y1 = Math.round(v.P(0, BW.BALE_H, -BW.D).y + 32), w = Math.round((v.W - x0 * 2) * z), hh = Math.round(y1 * z); if (w < 2 || hh < 2) return; const o = bw.pl || (bw.pl = { c: document.createElement('canvas'), at: 0, busy: 0 }); if (o.c.width !== w || o.c.height !== hh) { o.c.width = w; o.c.height = hh; o.at = 0; }
+    if (now - o.at >= (o.busy ? 40 : 80)) { o.at = now; const g = o.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, hh); g.setTransform(z, 0, 0, z, -x0 * z, 0); o.busy = lk7BowPals2(g, G, v, now); }
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(o.c, Math.round(x0 * z), 0); cx.restore();
+  }
+  function lk7BowPals2(ctx, G, v, now) { let busy = 0;
+    const ids = lk7BowIds(G), n = ids.length, T = now / 1000, k = v.f / BW.D, h = Math.min(0.86 * k, 96, v.P(0, BW.BALE_H, -BW.D).y - 20), see = bw.see || (bw.see = {}), top = Math.max(1, ...G.ids.map(id => bwTotal(G, id))), dpr = ctx.getTransform().a;
     if (bw.wm !== Math.round(h)) { bw.wm = Math.round(h); pplWarm(ids, h * dpr, [{ anim: 'idle', view: 'front' }, { anim: 'cheer', view: 'front' }, { anim: 'cry', view: 'front' }]); if (G.ids.includes(me.id)) pplWarm([me.id], 104 * dpr, [{ anim: 'aim', view: 'back', one: 1 }, { anim: 'cheer', view: 'front' }]); }
     ids.forEach((id, i) => {
       const s = bwShots(G, id), q = see[id] || (see[id] = { n: s.length, rd: G.round, at: -1e9, p: 0, hit: -1e9 }); if (q.rd !== G.round) { q.rd = G.round; q.n = 0; } if (s.length > q.n) { q.n = s.length; q.p = s[s.length - 1]; q.at = now; }
-      const p = v.P(lk7BowX(n, i), BW.BALE_H, -BW.D), t = (now - q.at) / 1000, ht = (now - q.hit) / 1000, hop = ht < 0.5 ? Math.sin(ht / 0.5 * Math.PI) * h * 0.4 : 0;
+      const p = v.P(lk7BowX(n, i), BW.BALE_H, -BW.D), t = (now - q.at) / 1000, ht = (now - q.hit) / 1000; if (t < 1.4 || ht < 1.6) busy = 1; const hop = ht < 0.5 ? Math.sin(ht / 0.5 * Math.PI) * h * 0.4 : 0;
       pplDraw(ctx, id, p.x, p.y - hop, h, { anim: ht < 1.6 ? 'cry' : t < 1.4 ? (q.p >= 7 ? 'cheer' : q.p ? 'idle' : 'cry') : 'idle', t: T + i * 0.37, view: 'front', mood: ht < 1.6 ? 'hurt' : undefined, even: true, rot: ht < 0.5 ? ht * 12.566 : 0 });
-      if (ht < 1.6) bgkStars(ctx, p.x, p.y - h * 1.02, h * 0.24, T, 3); else if (bwTotal(G, id) >= top) azE(ctx, '👑', p.x, p.y - h - 7, 15);
-      pplTag(ctx, pname(id).slice(0, n > 5 ? 2 : 3), p.x, p.y + 7, 10, pcolor(id)); if (t < 1.1) { ctx.globalAlpha = Math.min(1, (1.1 - t) * 3); lk7Big(ctx, q.p ? '+' + q.p : '✕', p.x, p.y - h - 16 - t * 14, q.p >= 8 ? 20 : 15, q.p >= 8 ? '#ffe066' : q.p ? '#ffffff' : '#ff9a8a'); ctx.globalAlpha = 1; }
-    });
+      if (ht < 1.6) bgkStars(ctx, p.x, p.y - h * 1.02, h * 0.24, T, 3); else if (bwTotal(G, id) >= top) lk2E(ctx, '👑', p.x, p.y - h - 7, 15);
+      pplTag(ctx, lk7Nm(id, 3), p.x, p.y + 7 + (i % 2 && 2.64 * k / Math.max(1, n - 1) < 50 ? 14 : 0), 10, pcolor(id)); if (t < 1.1) { ctx.globalAlpha = Math.min(1, (1.1 - t) * 3); lk7Big(ctx, q.p ? '+' + q.p : '✕', p.x, p.y - h - 16 - t * 14, q.p >= 8 ? 20 : 15, q.p >= 8 ? '#ffe066' : q.p ? '#ffffff' : '#ff9a8a'); ctx.globalAlpha = 1; }
+    }); return busy;
   }
   function lk7BowHitWho(G, x, y) { const ids = lk7BowIds(G), n = ids.length; if (y < BW.BALE_H + 0.05 || y > BW.BALE_H + 0.86) return null; const i = ids.findIndex((_, k) => Math.abs(x - lk7BowX(n, k)) < 0.17); return i < 0 ? null : ids[i]; } // 射高了，射到站着的人
   function lk7BowOuch(id, by) { // 彩蛋：射到朋友（0 分，朋友哇哇叫）
-    if (!bw) return; const q = bw.see && bw.see[id]; if (q) q.hit = performance.now(); sfx.pop(); if (id === me.id) { fx.toast(`🏹 ${pname(by).slice(0, 6)} 射到你了！哎哟`); fx.vib([40, 40, 40]); } else if (by !== me.id) fx.toast(`🏹 ${pname(by).slice(0, 6)} 射到 ${pname(id).slice(0, 6)} 了！`);
+    if (!bw) return; const q = bw.see && bw.see[id]; if (q) q.hit = performance.now(); sfx.pop(); if (id === me.id) { fx.toast(`🏹 ${lk7Nm(by, 6)} 射到你了！哎哟`); fx.vib([40, 40, 40]); } else if (by !== me.id) fx.toast(`🏹 ${lk7Nm(by, 6)} 射到 ${lk7Nm(id, 6)} 了！`);
   }
   function lk7BowMe(ctx, G, x, y, pull, now) { // 我自己：平常背对着拉弓，射完转过来
     const l = bw.mine[bw.mine.length - 1], r = l && !bw.fly && !bw.draw && now - l.at < 1100 ? l : null, h = 104; pplDraw(ctx, me.id, x, y, h, r ? { anim: r.pts >= 7 ? 'cheer' : r.pts ? 'idle' : 'cry', t: now / 1000, view: 'front', mood: r.pts && r.pts < 7 ? 'happy' : undefined, even: true } : { anim: 'aim', t: 0, view: 'back', even: true });
-    if (!r) lk7Bow(ctx, x - 26, y - 70, -0.12, pull, '#c8743a', bw.fly || bw.myN >= BW.N ? null : pcolor(me.id));
+    if (!r) { ctx.save(); ctx.translate(x - 24, y - 68); ctx.scale(0.78, 0.78); lk7Bow(ctx, 0, 0, -0.12, pull, '#c8743a', bw.fly || bw.myN >= BW.N ? null : pcolor(me.id)); ctx.restore(); }
   }
   // 分数板：有变才重画。最多 6 个人，自己一定在里面
   function lk7BowBoard(ctx, G, x, y) {
-    let rk = G.ids.slice().sort((a, b) => bwWins(G, b) - bwWins(G, a) || bwTotal(G, b) - bwTotal(G, a)); const all = rk, mx = bw.view.H < 420 ? 5 : 6; if (rk.length > mx) { rk = rk.slice(0, mx); if (G.ids.includes(me.id) && !rk.includes(me.id)) rk[mx - 1] = me.id; }
+    let rk = G.ids.slice().sort((a, b) => bwWins(G, b) - bwWins(G, a) || bwTotal(G, b) - bwTotal(G, a)); const all = rk, mx = bw.view.H < 420 ? 5 : 4; if (rk.length > mx) { rk = rk.slice(0, mx); if (G.ids.includes(me.id) && !rk.includes(me.id)) rk[mx - 1] = me.id; }
     const w = 152, rh = 27, key = 'l7bb' + rk.map(id => id + all.indexOf(id) + ':' + bwWins(G, id) + ':' + bwShots(G, id).join('.')).join('|');
     pplBake(ctx, key, x, y, 0, 0, w, rh * rk.length, g => rk.forEach((id, i) => { const mine = id === me.id, t = i * rh, s = bwShots(G, id), c = mine ? '#2a1b3d' : '#fff'; bgkB(g, mine ? '#ffe066' : 'rgba(42,27,61,.72)', 1, t + 1, w - 2, 24, 12, mine ? BGK_INK : null, 1.6); bgkFace(g, id, 14, t + 13, 10, 'ok');
-      g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '800 12px sans-serif'; g.fillStyle = c; g.fillText(mine ? '你' : pname(id).slice(0, 3), 28, t + 13.5); for (let k = 0; k < BW.WINS; k++) bgkE(g, k < bwWins(G, id) ? '#ff5a3c' : 'rgba(128,120,150,.45)', 74 + k * 11, t + 13, 4, 4, mine ? BGK_INK : '#fff', 1.2);
+      g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '800 12px sans-serif'; g.fillStyle = c; g.fillText(mine ? '你' : lk7Nm(id, 3), 28, t + 13.5); for (let k = 0; k < BW.WINS; k++) bgkE(g, k < bwWins(G, id) ? '#ff5a3c' : 'rgba(128,120,150,.45)', 74 + k * 11, t + 13, 4, 4, mine ? BGK_INK : '#fff', 1.2);
       for (let k = 0; k < BW.N; k++) bgkE(g, k >= s.length ? 'rgba(128,120,150,.45)' : s[k] >= 9 ? '#ffc21a' : s[k] >= 7 ? '#f0503f' : s[k] >= 5 ? '#3b9ae8' : s[k] ? '#33304a' : '#fff', 96 + k * 7, t + 13, 2.8, 2.8); g.textAlign = 'right'; g.font = '900 14px sans-serif'; g.fillStyle = c; g.fillText(String(bwTotal(G, id)), w - 8, t + 13.5); }));
   }
   function lk7BowNeed(G) { // 最后一支：要几环才赢这一局
-    if (G.ids.length < 2 || bw.fly || bw.myN !== BW.N - 1) return ''; const o = G.ids.filter(id => id !== me.id).sort((a, b) => bwTotal(G, b) - bwTotal(G, a))[0], gap = bwTotal(G, o) - bwTotal(G, me.id), nm = pname(o).slice(0, 4); return gap < 0 ? `最后一支！你领先 ${nm} ${-gap} 环` : gap + 1 <= 10 ? `最后一支！要 ${gap + 1} 环才赢 ${nm}` : `最后一支！${nm} 领先 ${gap} 环`;
+    if (G.ids.length < 2 || bw.fly || bw.myN !== BW.N - 1) return ''; const o = G.ids.filter(id => id !== me.id).sort((a, b) => bwTotal(G, b) - bwTotal(G, a))[0], gap = bwTotal(G, o) - bwTotal(G, me.id), nm = lk7Nm(o, 4); return gap < 0 ? `最后一支！你领先 ${nm} ${-gap} 环` : gap + 1 <= 10 ? `最后一支！要 ${gap + 1} 环才赢 ${nm}` : `最后一支！${nm} 领先 ${gap} 环`;
   }

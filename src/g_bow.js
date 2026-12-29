@@ -165,7 +165,7 @@
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
     // 省电：成绩卡盖住的时候一秒画两格；倒数、我射完在等别人，一秒 20 格就够
-    if (G.ph !== 'play') { if (bw.phk !== G.ph + G.round) { bw.phk = G.ph + G.round; bw.phAt = now; } if (now - bw.phAt > 700 && lk7Skip('bow', now, 500)) return; } else if ((el < 0 || bw.myN >= BW.N || !G.ids.includes(me.id)) && !bw.fly && lk7Skip('bow', now, 45)) return;
+    if (G.ph !== 'play') { if (bw.phk !== G.ph + G.round) { bw.phk = G.ph + G.round; bw.phAt = now; } if (now - bw.phAt > 700 && lk7Skip('bow', now, 500)) return; } else if (lk7Skip('bow60', now, 12)) return; else if ((el < 0 || bw.myN >= BW.N || !G.ids.includes(me.id)) && !bw.fly && lk7Skip('bow', now, 45)) return;
     if (bw.r3) bw3Draw(G, el, now); if (!bw.r3 || gfxWait(bw.r3)) bw2Draw(G, el, now);
   }
   function bwHost(G, el, now) {
@@ -284,7 +284,7 @@
   function bwHud(G, el, now, v, clear) {
     const c = bw.canvas, W = v.W, H = v.H, ctx = bwCtx(c, W, H); if (clear) ctx.clearRect(0, 0, W, H);
     const inG = G.ids.includes(me.id), i = Math.min(BW.N - 1, bw.fly ? bw.fly.i : bw.myN), wd = bw.wind[i] || 0;
-    const T = (t, x, y, font, col, al = 'left', bl = 'top') => { ctx.font = font; ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+    const T = (t, x, y, font, col, al = 'left', bl = 'top') => lk7Txt(ctx, String(t), x, y, font, col, al, bl), T0 = (t, x, y, font, col, al = 'left', bl = 'top') => { ctx.font = font; ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
     // 分数板（左上）：赢了几局（●）+ 这局的环数 + 射了几支
     lk7BowPals(ctx, G, v, now); lk7BowBoard(ctx, G, 8 + nzAt(0), 10);
     if (inG && G.ph === 'play') {
@@ -326,7 +326,7 @@
       ctx.stroke();
     }
     // 中了几环（大字，1.2 秒）
-    const m = bw.msg; if (m && now - m.at < 1300) { const q = (now - m.at) / 1300, s = m.big ? 1 + 0.4 * Math.max(0, 1 - q * 4) : 1; ctx.globalAlpha = Math.min(1, (1 - q) * 3); T(m.t, W > H * 1.3 ? W / 2 + v.f / BW.D * 1.7 + 70 : W / 2, (W > H * 1.3 ? H * 0.5 : H * 0.24) - q * 20, `900 ${Math.round((m.big ? 30 : 22) * s)}px sans-serif`, m.c, 'center', 'middle'); ctx.globalAlpha = 1; }
+    const m = bw.msg; if (m && now - m.at < 1300) { const q = (now - m.at) / 1300, s = m.big ? 1 + 0.4 * Math.max(0, 1 - q * 4) : 1; ctx.globalAlpha = Math.min(1, (1 - q) * 3); T0(m.t, W > H * 1.3 ? W / 2 + v.f / BW.D * 1.7 + 70 : W / 2, (W > H * 1.3 ? H * 0.5 : H / 2 + v.f / BW.D * 1.2) - q * 20, `900 ${Math.round((m.big ? 30 : 22) * s)}px sans-serif`, m.c, 'center', 'middle'); ctx.globalAlpha = 1; }
     if (G.ph === 'play' && el < 0) {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H / 2 - 110, W, 190);
       T(G.round === BW.ROUNDS ? `第 ${G.round} 局 · 决胜局` : `第 ${G.round} 局`, W / 2, H / 2 - 72, '900 28px sans-serif', '#fff', 'center', 'middle');

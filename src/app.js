@@ -3935,7 +3935,7 @@
         }
       }
       if (G.ph === 'run' && now >= fl.local) flNews(G, now, x);
-      if (G.ph !== 'done' || !lk7Skip('flap', now, 200)) flDraw(G, now, t, x); // 成绩出来后画面被盖住：一秒画几格就好
+      if (G.ph !== 'done' || !lk7Skip('flap', now, 200)) try { flDraw(G, now, t, x); } catch (e) { console.error(e); } // 画错一格也不可以让整局停下来。成绩出来后画面被盖住：一秒画几格就好
       fl.raf = requestAnimationFrame(loop);
     };
     fl.raf = requestAnimationFrame(loop);
@@ -3965,7 +3965,7 @@
     if (fl.me) { const m = fl.me; if (now < fl.local) m.y = 300 + Math.sin(now / 200) * 8;
       if (m.alive) { if (m.vy === FL.UP) fl.pf = { at: now, x, y: m.y }; if (fl.pf && now - fl.pf.at < 320) bgkPuff(ctx, X(fl.pf.x) - 8, Y(fl.pf.y + 20), 11 * sc, (now - fl.pf.at) / 320, '#ffffff'); lk7Flyer(ctx, me.id, bx, Y(m.y), h, m.vy, now, true); }
       else { const F = fl.fall[me.id] || (fl.fall[me.id] = { at: now, y: Math.min(m.y, FL.H - FL.R) }); flFall(ctx, me.id, X(m.x), Y, F, now, h, true); } }
-    for (const m of fl.tom) { const k = (now - m.at) / FL_TOML; if (k >= 1) continue; const fy = 0.17, px = m.x * W, py = m.y * Hc, r = Math.round(Math.min(58, Hc * 0.1)); if (k < fy) { const q = k / fy; azE(ctx, '🍅', px + (1 - q) * 60, py + (1 - q) * Hc * 0.5, 30 + 26 * (1 - q), q * 6); } else { if (!m.hit) { m.hit = 1; sfx.gLand(0.8); if (fl.me && fl.me.alive) { fx.vib(40); fl.news = { t: `🍅 ${pname(m.id).slice(0, 5)} 丢你！`, at: now }; } } ctx.globalAlpha = Math.min(0.88, (1 - k) * 2.2); lk7Splat(ctx, px, py + k * 14, r, m.k); ctx.globalAlpha = 1; } }
+    for (const m of fl.tom) { const k = (now - m.at) / FL_TOML; if (k >= 1) continue; const fy = 0.17, px = m.x * W, py = m.y * Hc, r = Math.round(Math.min(58, Hc * 0.1)); if (k < fy) { const q = k / fy; lk2E(ctx, '🍅', px + (1 - q) * 60, py + (1 - q) * Hc * 0.5, 44, q * 6); } else { if (!m.hit) { m.hit = 1; sfx.gLand(0.8); if (fl.me && fl.me.alive) { fx.vib(40); fl.news = { t: `🍅 ${pname(m.id).slice(0, 5)} 丢你！`, at: now }; } } ctx.globalAlpha = Math.min(0.88, (1 - k) * 2.2); lk7Splat(ctx, px, py + k * 14, r, m.k); ctx.globalAlpha = 1; } }
     // 字
     const mx = fl.me && !fl.me.alive ? fl.me.x : x, sco = FL.score(mx), dead = fl.me && !fl.me.alive; lk7Big(ctx, String(sco), W / 2, 34, 46, '#ffe066'); if (g.ids.length > 1) lk7FlapRow(ctx, g, W, 78);
     const nw = fl.news; if (nw && now - nw.at < 1700) { ctx.globalAlpha = Math.min(1, (1700 - now + nw.at) / 300); lk7Pill(ctx, nw.t, W / 2, 116, 14, nw.gold ? '#2a1b3d' : '#fff', nw.gold ? '#ffe066' : 'rgba(42,27,61,.82)'); ctx.globalAlpha = 1; }
@@ -7212,7 +7212,7 @@
     if (spec.dur) { const l = Math.max(0, Math.ceil(spec.dur - tt)); azT(ctx, `⏱ ${l}`, VW / 2, 22, '800 16px sans-serif', l <= 5 ? '#ff6b5a' : '#fff'); }
     if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
     else if (ids.length > 1 && !spec.noBoard) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
-    if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
+    if (t < 0) { if (spec.side) azRR(ctx, 46, 122, VW - 92, 264, 24, 'rgba(42,27,61,.84)', '#ffe066', 3); else { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); } azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
     else if (s.over && G.ph === 'run' && spec.noBoard) { if (ids.length > 1) lk7Pill(ctx, '等其他人…', VW / 2, 88, 13); }
     else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px sans-serif', '#ffe08a'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
     ctx.restore();
