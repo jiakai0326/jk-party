@@ -200,6 +200,7 @@
     const safe = d => { const x = W2(h[0] + SN.DX[d]), y = W2(h[1] + SN.DY[d]); if (x < 0 || y < 0 || x >= N || y >= N || (land && snWall(g, s.id, y * N + x))) return false; const o = snOccupied(g, x, y, s.id); return !o || !snFoe(g, s.id, o); };
     let opts = [s.dir, (s.dir + 1) % 4, (s.dir + 3) % 4].filter(safe); if (!opts.length) return;
     if (opts.length > 1 && Math.random() < 0.45 + sk * 0.45) { const max = land ? 30 + Math.round(sk * 80) : 45, rm = opts.map(d => snRoom(g, s, W2(h[0] + SN.DX[d]), W2(h[1] + SN.DY[d]), max)), top = Math.max(...rm); opts = opts.filter((d, i) => rm[i] >= top * 0.8); } // 走进去会被困住的不要
+    if (!land && opts.includes(s.dir) && Math.random() < 0.55 - sk * 0.5) return; // 有时候发呆，直直走
     let want = null;
     if (!land) {
       let bd = 6 + sk * 6, big = 0; const see = (f, w, b) => { const d = (Math.abs(f.x - h[0]) + Math.abs(f.y - h[1])) * w; if (d < bd && (f.x !== h[0] || f.y !== h[1])) { bd = d; want = f; big = b; } };

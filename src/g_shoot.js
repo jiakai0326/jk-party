@@ -154,7 +154,7 @@
   // ── 开枪、扣血 ──
   function shShots(id, x, y, a, w, age) { // 一枪 = 一颗或好几颗；散开的角度是固定的，每台手机一样
     const W = SHW[w] || SHW[0], n = W.n6 || 1, t = Math.min(0.3, age || 0);
-    for (let i = 0; i < n; i++) { const q = a + (n > 1 ? (i / (n - 1) - 0.5) * W.sp : 0), vx = Math.cos(q) * W.v, vy = Math.sin(q) * W.v; sh.bullets.push({ x: x + vx * t, y: y + vy * t, vx, vy, o: id, w, life: W.l - t }); }
+    for (let i = 0; i < n; i++) { const q = a + (n > 1 ? (i / (n - 1) - 0.5) * W.sp : 0), vx = Math.cos(q) * W.v, vy = Math.sin(q) * W.v; sh.bullets.push({ x, y, vx, vy, o: id, w, life: W.l, late: t }); } // late：路上花掉的时间，下一格补走；一小步一小步补，站很近的人不会被跳过去
     sh.hot[id] = performance.now();
   }
   function shFire(b) {
@@ -242,7 +242,7 @@
       else { if (n > 0.2) b.ang = Math.atan2(my, mx); if (K[' ']) { b.ang = shAim(b, b.ang); shFire(b); } }
     }
     for (const bl of sh.bullets) {
-      const st = Math.max(1, Math.ceil(Math.hypot(bl.vx, bl.vy) * dt / 17)), q = dt / st, W = SHW[bl.w || 0]; // 掉帧的时候分几小步走，不会穿过人
+      const D = dt + (bl.late || 0), st = Math.max(1, Math.ceil(Math.hypot(bl.vx, bl.vy) * D / 17)), q = D / st, W = SHW[bl.w || 0]; bl.late = 0; // 掉帧的时候分几小步走，不会穿过人
       for (let i = 0; i < st && bl.life > 0; i++) {
         bl.x += bl.vx * q; bl.y += bl.vy * q; bl.life -= q; let end = bl.life <= 0;
         if (SH.inWall(M.tall, bl.x, bl.y)) { end = true; if (!W.r) shFx('spark', bl.x, bl.y, 0.16, '#ffe2a0', 9); }
