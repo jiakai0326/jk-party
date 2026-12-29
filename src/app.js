@@ -5,7 +5,7 @@
   var lzO = [], lzT = [], lzLog = []; function lzE() { 'use strict'; return eval(arguments[0]); }
   function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e || !(e.nextElementSibling || lzIn())) { fx.toast('这个还在下载，等几秒再按'); throw Error('lz' + k + ' 还没下载好'); } const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
   // 在房间里选了游戏：先把它要的几包一包一包读好，按「开始」就不用等
-  var lzW = '', lzQ = [], lzWt = 0; const lzG = '@lzg'; function lzWarm(g) { if (g === lzW || !lzG[g]) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
+  var lzW = '', lzQ = [], lzWt = 0; const lzG = '@lzg'; function lzWarm(g) { if (g === lzW || !Array.isArray(lzG[g])) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
   // 游戏那几包放在 html 最后面：大厅先出来，它们还在后面下载。进房间之前要等全部到（joinRoom）。lzIn = 到齐了
   const lzIn = () => typeof lzG === 'string' || !!document.getElementById('lzEnd'), lzLen = () => { let n = 0; for (const e of document.querySelectorAll('script[id^=lz]')) for (const c of e.childNodes) n += c.length || 0; return n; };
   // 等到齐：回 0 = 好了，1 = 他按了别的，2 = 断了（15 秒没有再收到东西；浏览器自己说收完了可是没有结尾，3 秒）
