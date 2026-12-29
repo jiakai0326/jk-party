@@ -27,7 +27,7 @@
   // ───── 可以做什么 ─────
   const plaAt = (h, e, k) => h.a.g.findIndex((g, i) => h.aG[i].e === e && g.s === (k === 'scan' ? 2 : 4) && Math.abs(g.z - (k === 'scan' ? PLA.SCZ : PLA.DKZ)) < 0.35); // 站在这一台前面的乘客
   function plaAim(h, id) {
-    const a = h.a, p = h.p[id]; if (!p || p.st > 0) return null; const hd = a.hd[id], L = [], vw = p.fp && id === me.id, put = (k, i, x, z, r, pr, n) => { const d = plnD(p, x, z); if (d >= r) return; const q = vw ? Math.abs(plnAng(Math.atan2(z - p.z, x - p.x) - h.yaw)) : 0; if (q > 1.1 && d > 0.7) return; L.push({ k, i, x, z, hold: 0, n, s: d - pr + q * 1.6 }); };
+    const a = h.a, p = h.p[id]; if (!a || !p || p.st > 0) return null; /* 房主刚换人、重新开始那一下，机场还没搭好 */ const hd = a.hd[id], L = [], vw = p.fp && id === me.id, put = (k, i, x, z, r, pr, n) => { const d = plnD(p, x, z); if (d >= r) return; const q = vw ? Math.abs(plnAng(Math.atan2(z - p.z, x - p.x) - h.yaw)) : 0; if (q > 1.1 && d > 0.7) return; L.push({ k, i, x, z, hold: 0, n, s: d - pr + q * 1.6 }); };
     if (hd) put('put', 0, PLA.BELT.x, PLA.BELT.z - 0.4, 2, 5, '放上去'); else {
       a.g.forEach((g, i) => { if (g.s === 9) put('grab', i, g.x, g.z, 1.7, 6, '抓住'); else if (g.zz) put('wake', i, g.x, g.z, 1.9, 3, '叫醒'); }); a.b.forEach((b, i) => { if (b.s === 0) put('box', i, b.x, b.z, 1.45, 1, '搬'); });
       for (const e of plaLanes(h.G)) for (const k of ['scan', 'desk']) { const o = plaOp(e, k); if (plnD(p, o.x, o.z) < 1.3) { const i = plaAt(h, e, k), g = a.g[i]; L.push({ k, i, x: g ? g.x : e * PLA.LX, z: g ? g.z : o.z, hold: 0, n: k === 'scan' ? '安检' : '护照', s: 0.5 + plnD(p, o.x, o.z) * 0.1, e }); } }
@@ -35,8 +35,8 @@
     let b = null; for (const q of L) if (!b || q.s < b.s) b = q; return b;
   }
   const plaCd = h => { const n = h.near; return n && (n.k === 'scan' || n.k === 'desk') && n.i >= 0 ? n : null; }; // 手上有护照 / 行李要看
-  function plaPress(h, G) { const n = plaAim(h, me.id); h.near = n; const c = plaCd(h); if (c) { plaSay(h, 1); return; } if (!n || n.k === 'scan' || n.k === 'desk') { sfx.tap(); return; } h.hit = 0.28; sfx.tap(); fx.vib(15); plnSend1(n.k, n.i); }
-  function plaDrop(h) { const c = plaCd(h); if (c) plaSay(h, 0); else if (h.a.hd[me.id]) { sfx.tap(); plnSend1('drop', 0); } }
+  function plaPress(h, G) { if (!h.a) return; const n = plaAim(h, me.id); h.near = n; const c = plaCd(h); if (c) { plaSay(h, 1); return; } if (!n || n.k === 'scan' || n.k === 'desk') { sfx.tap(); return; } h.hit = 0.28; sfx.tap(); fx.vib(15); plnSend1(n.k, n.i); }
+  function plaDrop(h) { const c = plaCd(h); if (c) plaSay(h, 0); else if (h.a && h.a.hd[me.id]) { sfx.tap(); plnSend1('drop', 0); } }
   function plaSay(h, ok) { // 1 = 放他过 / 盖章，0 = 不行
     const c = plaCd(h), now = performance.now(); if (!c || (h.cdT || 0) > now) return; h.cdT = now + 520; h.cdOk = ok; h.hit = 0.3; fx.vib(ok ? 25 : [20, 30, 20]); if (c.k === 'desk') sfx.chip(); else sfx.tap(); plnSend1(c.k === 'scan' ? (ok ? 'ok' : 'no') : ok ? 'st' : 'rj', c.i);
   }
