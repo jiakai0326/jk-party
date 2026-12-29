@@ -1,0 +1,6 @@
+PASS 3D 出得来 
+3D 好的时候 el = 0.1252999999999953
+PASS 打得完 {"bot24wb7j4v":1,"siyflrzj":1,"botf389kpzy":1}
+draws [63,128325,"high"]
+PASS 没有报错 []
+ALL OK
