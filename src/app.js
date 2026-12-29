@@ -1414,6 +1414,7 @@
     ids.forEach(id => (g.roundDelta[id] = 0));
     g.stage = 0; g.phase = 'dice';
   }
+  const ndgAt = g => `${g.round}:${g.stage}:${g.phase}`; // 现在是第几局、第几关、哪一步
   function ndgSettle(st) {
     const g = st.g;
     const ps = g.inRound.map(id => ({ id, hand: g.hands[id], arr: g.stage >= 3 ? (g.arr || {})[id] : undefined }));
@@ -1477,10 +1478,11 @@
       return { ...rest, hands };
     },
     acts: {
-      roll() { save(st => { if (st.g.phase !== 'end') return false; ndgRoll(st, st.players.map(p => p.id).slice(0, 12)); }); },
+      roll() { save(st => { if (st.g.phase !== 'end') return false; const on = seatIds(st, 12); ndgRoll(st, on.length > 1 ? on : st.players.map(p => p.id).slice(0, 12)); }); }, // 跟开局一样：走掉的人不发牌、不会一直输筹码
       deal() {
+        const at = ndgAt(S.g); // 连按两下：第二下看到的还是上一关，不算（以前第四关会一次翻两张公牌）
         save(st => {
-          const g = st.g;
+          const g = st.g; if (ndgAt(g) !== at) return false;
           if (!(g.phase === 'dice' || g.phase === 'reveal' || g.phase === 'comm1')) return false;
           const draw = () => { let c = g.deck.shift(); while (c && c.j) { g.deck.push(c); c = g.deck.shift(); } return c; }; // 公牌 / 换牌不要鬼
           g.result = null;
@@ -1501,9 +1503,9 @@
           g.open = {}; g.arr = {}; g.at = rNow();
         });
       },
-      open(arr) { save(st => ndgOpen(st, me.id, arr)); },
+      open(arr) { const g0 = S.g; save(st => st.g.round === g0.round && st.g.stage === g0.stage && ndgOpen(st, me.id, arr)); },
       reveal() { save(st => { if (st.g.phase !== 'deal') return false; ndgSettle(st); }); },
-      rps(k) { save(st => ndgRps(st, me.id, k)); },
+      rps(k) { const n = (S.g.rps || {}).n, at = ndgAt(S.g); save(st => ndgAt(st.g) === at && st.g.rps.n === n && ndgRps(st, me.id, k)); }, // 平手以后要重新选
       rpsSkip() { save(st => { const r = st.g.rps; if (st.g.phase !== 'rps') return false; for (const id of [r.a, r.b]) if (r.p[id] == null) return ndgRps(st, id, Math.floor(Math.random() * 3)); }); },
     },
     onMsg(m) { if (m.t === 'nm' && m.id !== me.id) ndgPoke(m.id); },
@@ -1547,7 +1549,7 @@
       const dice = g.dice.map(d => `<div class="die d${d}">${'<i></i>'.repeat(d)}</div>`).join(g.dice.length === 2 ? '<span class="plus">+</span>' : '');
       const newComm = i => (g.phase === 'comm1' && i === 0) || (g.phase === 'deal' && g.stage === 4 && i === 1);
       const sw = g.stage === 4 && g.swapped ? Object.keys(g.swapped) : [];
-      const sitting = V.players.filter(p => !g.inRound.includes(p.id));
+      const sitting = V.players.filter(p => p.online && !g.inRound.includes(p.id));
       const center = `<div class="tc">
         <div class="tc-st">第 ${g.round} 局　${g.phase === 'dice' ? (g.dice.length ? '摇骰子定底注' : '房主定的底注') : STAGE_NAME[g.stage]}</div>
         <div class="tc-row">${g.dice.length ? `<div class="dice ${g.phase === 'dice' ? 'rolling' : ''}">${dice}</div>` : ''}<div class="ante ${g.phase === 'dice' ? 'pop' : ''}">底注<b>${g.ante}</b></div></div>
@@ -1871,7 +1873,7 @@
         });
         ui.team = [];
       },
-      vote(yes) { save(st => { const g = st.g; if (g.ph !== 'vote' || !g.order.includes(me.id)) return false; g.votes[me.id] = yes; avResolve(st); avAward(st); }); },
+      vote(yes) { const n = S.g.hist.length; save(st => { const g = st.g; if (g.ph !== 'vote' || g.hist.length !== n /* 排队的时候已经换了下一队：没看过的那一队不算 */ || !g.order.includes(me.id)) return false; g.votes[me.id] = yes; avResolve(st); avAward(st); }); },
       quest(ok) {
         save(st => {
           const g = st.g;
@@ -2398,9 +2400,9 @@
     g.hands = {}; g.ids.forEach(id => (g.hands[id] = nums.splice(0, g.level).sort((a, b) => (g.down ? b - a : a - b))));
     g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ph = 'play'; g.at = rNow();
   }
-  function mindPlay(st, pid) {
+  function mindPlay(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
-    if (g.ph !== 'play' || !h || !h.length) return false;
+    if (g.ph !== 'play' || !h || !h.length || h[0] !== c || g.level !== lv) return false;
     const n = h.shift();
     g.pile.push({ n, by: pid }); g.at = rNow();
     const low = [];
@@ -2451,7 +2453,7 @@
     stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
     record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you)) record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
-      play() { save(st => mindPlay(st, me.id)); },
+      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level; if (c) save(st => mindPlay(st, me.id, c, lv)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'lvl') return false; g.level += 1; mindDeal(g); }); },
       star() { save(st => { const g = st.g; if (g.ph !== 'play' || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
@@ -2465,7 +2467,7 @@
           if (s.vote) return;
           const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
           let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) save(st => mindPlay(st, best));
+          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level; save(st => mindPlay(st, best, c, lv)); }
         }, 500);
       } };
     },
@@ -4216,7 +4218,7 @@
         bind() {
           const s = ftSetup(V), cv = $('#ftcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
           on('ftAgain', lobby.start); on('ftLobby', lobby.toLobby);
-          on('ftNext', () => save(st => { st.opts.fart = { ...(st.opts.fart || {}), map: st.g.map + 1, mode: 'coop' }; }) && setTimeout(lobby.start, 400));
+          on('ftNext', async () => { const id = V.gid, same = () => S && S.gid === id && S.phase === 'play'; if (await save(st => { if (st.gid !== id) return false; st.opts.fart = { ...(st.opts.fart || {}), map: st.g.map + 1, mode: 'coop' }; }) && same()) lobby.start(); }); // 存到了才开；连按两下只开一局
           const hold = (el, down, up) => { if (!el) return; el.onpointerdown = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {} down(); el.classList.add('on'); }; el.onpointerup = el.onpointercancel = el.onlostpointercapture = () => { up(); el.classList.remove('on'); }; };
           hold($('#ftGo'), () => (s.my.hold = true), () => (s.my.hold = false));
           const joy = $('#ftJoy'); if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2); const d = Math.hypot(dx, dy), k = Math.min(1, 38 / (d || 1)), kn = $('#ftKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; if (d > 8) s.my.joy = Math.atan2(dy, dx); };
