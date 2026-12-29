@@ -93,3 +93,5 @@
 .smain.ndg~.bar{min-height:0;padding-top:3px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}.smain.ndg~.bar .btn{width:auto;padding:9px 26px;font-size:16px}.smain.ndg~.bar .wait{padding:2px 0}.smain.ndg~.bar .links{margin:0}
 .smain.ndg .payban,.ndg .rulesbtn{z-index:4}
 }
+.ndg.s4 .tg2.dim{display:none}.ndg .tbl>.back{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);z-index:5}
+@media (orientation:landscape) and (max-height:560px){body:has(.smain.ndg) .payban{left:30%;top:44%}}

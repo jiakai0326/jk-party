@@ -1,4 +1,4 @@
-// 🍄 牛冬菇（纯 node）：没翻开的牌不会送去别人手机、演出不改算分、每一关都走得完。node test/t_ndg2.js [哪一段]
+// 🍄 牛冬菇（纯 node）：别人的画面上只看得到牌背、演出不改算分、每一关都走得完。node test/t_ndg2.js [哪一段]
 const { room, begin, run, until, host } = require('./lib_act'); let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; }, only = process.argv[2], G = W => W.db().g;
 const OPEN = `(() => { const g = S.g; if (g.phase !== 'deal' || (g.open && g.open[me.id])) return 0; const h = g.hands[me.id]; h.forEach(c => (peeked[c.id] = 1)); if (g.stage === 3) { const b = NDG.evalOne(3, h, []); GAMES.ndg.acts.open(b.bottom && b.bottom.length ? b.bottom : h.slice(0, 3).map(c => c.id)); } else if (g.stage === 4) GAMES.ndg.acts.open(NDG.evalOne(4, h, g.community).used); else GAMES.ndg.acts.open(); return 1; })()`;
 const SHOWN = [0, 1, 3, 5, 5];

@@ -309,3 +309,6 @@ t_bump:dash,host,lock,ghost,reload 90
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+t_mini8 60
+t_fart2 60
+t_ndg2 40
