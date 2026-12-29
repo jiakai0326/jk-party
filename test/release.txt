@@ -303,3 +303,9 @@ t_plane_ui:e 110
 t_plane_ui:f 110
 t_slope_path 90
 t_slope_shot 45
+t_bump_rule 10
+t_bump:full 90
+t_bump:dash,host,lock,ghost,reload 90
+t_bump:solo,hostlock 60
+t_bump_shot 60
+t_bump_shot:12 40
