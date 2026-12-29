@@ -1,6 +1,6 @@
 // 🔎 15 个动作 / 对战游戏（射箭两个、拔河、笨鸟、一人一个方向、墙后有人、躲猫猫、街头格斗、相扑、小车、布丁、狙击、头顶号码、镜头）换个人来找毛病（纯 node，几部手机跑整份真的 app）。前面每一条都是先在旧的代码上红过才修，后面四条是每个游戏都走一次断线 / 锁屏 / 走人 / 连玩 3 局
-// node test/t_hunt5.js [1,2…]；旧的：WIN_SRC=旧的 src 文件夹 node test/t_hunt5.js；只看几个游戏：H5K=bow,tug node test/t_hunt5.js 11
-const A = require('./lib_act'), { room, begin, run, until } = A, only = (process.argv[2] || '').split(',').filter(Boolean), src = process.env.WIN_SRC;
+// node test/t_hunt5.js [a|b|c|d 或 1,2…]（a = 个别问题，b c d = 每个游戏都走一次）；旧的：WIN_SRC=旧的 src 文件夹 node test/t_hunt5.js；只看几个游戏：H5K=bow,tug node test/t_hunt5.js 11
+const A = require('./lib_act'), { room, begin, run, until } = A, SET = { a: '1,2,3,4,5,6,7,12,13', b: '8', c: '9', d: '10,11' }, only = (SET[process.argv[2]] || process.argv[2] || '').split(',').filter(Boolean), src = process.env.WIN_SRC;
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? '✅ ' : '❌ ') + t); }, T = {}, clean = W => ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
 
 // 1. 射箭：射了几支以后重开网页 → 接着射，不可以从第 1 支、0 分重来（大家还要多等他一整轮）
@@ -120,7 +120,7 @@ T[11] = async () => {
   for (const k of ALL) for (const how of SLOW.has(k) ? ['房主断'] : ['有人断', '房主断', '重开网页']) {
     const [W, ...L] = await room(4, { src, seed: 60 + SD, lat: LAT || 200 }), g = () => W.db().g, note = []; await run(W, 3000); if (!await begin(W, L, k, OPT[k])) { ok(false, k + ' 开不起来'); continue; } L.forEach(p => A.play(W, p)); const t0 = W.now, h = L.find(p => p.id === W.db().hostId), v = how === '房主断' ? h : L.find(p => p !== h);
     while (W.now - t0 < 900000 && !fin(g())) { if ((W.now - t0) % 500 < 20) step(k, L); await run(W, 20); } const sec = Math.round((W.now - t0) / 1000), saw = L.filter(p => fin((p.st() || {}).g || {})).length; // 房间里刚记下「打完」，还没传到每部手机
-    if (how === '重开网页') L[L.indexOf(v)] = await A.back(W, v.id, { src }); else W.cut(v.id, 9000); L.forEach(A.idle); await run(W, 45000); const js = JSON.stringify(W.db()), st = W.stats(), r = W.db().res, want = k === 'snakec' && g().ph !== 'win' ? null : 4; if (!fin(g())) note.push('没有打完'); if (saw === 4) note.push('太迟断'); if (L.some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); if (st.some(x => x.plays !== 1) || (want && r && r.gid === W.db().gid && st.length !== Object.keys(r.rank || r.ids || st).filter(i => /^p.$/.test(i)).length)) note.push('成绩 ' + st.map(x => x.pid + x.plays + '/' + x.wins).join(' ')); if (W.err.length) note.push(W.err[0]);
+    if (how === '重开网页') L[L.indexOf(v)] = await A.back(W, v.id, { src }); else W.cut(v.id, 9000); L.forEach(A.idle); await run(W, 45000); const js = JSON.stringify(W.db()), st = W.stats(), r = W.db().res, want = k === 'snakec' && g().ph !== 'win' ? null : 4; if (!fin(g())) note.push('没有打完'); if (saw === 4) note.push('太迟断'); if (L.some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); if (st.some(x => x.plays !== 1) || (want && r && r.gid === W.db().gid && st.length !== r.ids.length)) note.push('成绩 ' + st.map(x => x.pid + x.plays + '/' + x.wins).join(' ')); if (W.err.length) note.push(W.err[0]);
     ok(!note.length, `${k}：打完那一刻${how}（${sec} 秒，${saw} 部手机先看到，记了 ${st.length} 人）${note.join('、')}`);
   }
 };
