@@ -242,7 +242,9 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   await still(h); for (const c of [h, b]) await live(c, 1);
   await toFin(b); await sleep(150); await ptr(b, '#obJoy', 'pointerdown', 0.5, 0.5); await ptr(b, '#obJoy', 'pointermove', 0.5, 0.1);
   g = await until(async () => { const g = await G(h); return g.q.includes(bid) && g; }, 6000, 60);
-  say('guest crosses the line → host records it', !!g && g.q[0] === bid && /1 \/ 6/.test(await X(h, () => document.querySelector('#obMid').textContent)));
+  say('guest crosses the line → host records it', !!g && g.q[0] === bid, JSON.stringify([g && g.q, (await G(h)).q, bid, await X(b, () => { const m = window.__party.x('ob').me; return m && { z: +m.z.toFixed(1), y: +m.y.toFixed(1), fin: m.fin, gnd: m.gnd }; })]));
+  const mid = () => X(h, () => document.querySelector('#obMid').textContent), t6 = Date.now(), sixth = await until(async () => /1 \/ 6/.test(await mid()), 2000, 40); /* 上面那格每 0.1 秒才更新一次 */
+  say('host HUD shows 1 / 6 soon after', !!sixth, [await mid(), Date.now() - t6 + ' ms']);
   await X(h, () => window.__party.lobby.toLobby()); await sleep(500);
   say('lobby again on both', (await h.st()).phase === 'lobby' && (await b.st()).phase === 'lobby' && await X(b, () => window.__party.x('ob') === null));
   await h.page.close(); await b.page.close();
