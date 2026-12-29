@@ -6228,7 +6228,7 @@
 
   // ───────── ⛏️ 黄金矿工 ─────────
   azDef('miner', { // 怎样玩、怎样画在 g_five2.js
-    bg: 1, keep: 1, noBoard: 1, wy: 150, pp: 1,
+    bg: 1, keep: 1, noBoard: 1, noScore: 1, wy: 150, pp: 1,
     icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。越重拉越慢：大金块 5 分、小金块 2 分、钻石 8 分、石头 1 分、会跑的地鼠 10 分、礼物 🎁 随机（可能会整到第一名）。拉到石头太重，再点一下用炸药 🧨 炸掉（有两根）。最后 10 秒全部双倍，45 秒看谁最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.95,
     tip: ['钩子指着金子的时候点一下', '拉到石头，再点一下就炸掉 🧨', '🎁 可能会整到第一名'],
     init: o => f2MnInit(o), tick: (s, dt, I, t) => f2MnTick(s, dt, I, t), draw: (ctx, s, env) => f2MnDraw(ctx, s, env), pub: s => f2MnPub(s), say: (g, id, i) => f2MnSay(g, id, i), onMsg: m => f2MnMsg(m),
