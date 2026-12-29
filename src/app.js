@@ -6263,6 +6263,7 @@
         const s = az.s, t = (now - az.local) / 1000, c = Math.ceil(-t);
         if (c !== az.cdn && c >= 0 && c <= 3) { az.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
         const running = t >= 0 && G.ph === 'run';
+        if (t < 0 && spec.pre && az.mine && !s.over) spec.pre(s, I, t); // 倒数的时候也要看手指（抢跑）
         if (running && az.mine && !s.over) {
           spec.tick(s, dt, I, t);
           if (s.dead || s.done || (spec.dur && t >= spec.dur) || t >= (spec.cap || 120)) { s.over = true; if (s.dead) { sfx.die(); azShake(12); fx.vib([120, 60, 120]); } else sfx.win(); }
@@ -6329,7 +6330,7 @@
       render(V) {
         const g = V.g, done = g.ph === 'done', rank = azRank(g), fmt = spec.fmt || (v => v + (spec.unit || ' 分'));
         const end = done ? `<div class="endcard"><h3>${spec.coop ? (g.win ? '🎉 全队过关！' : '😵 差一点点') : `${spec.icon} ${spec.name}`}</h3><div class="sub">${spec.coop ? `全队 ${fmt(g.tot)} / 目标 ${fmt(g.goal)}` : spec.endSub || '分数最高的人赢'}</div>
-          ${rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${spec.coop ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${fmt(g.res[id] || 0)}</b></div>`).join('')}
+          ${rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${spec.coop ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}${spec.say ? `<small class="l8say">${esc(spec.say(g, id, i))}</small>` : ''}</span><b>${fmt(g.res[id] || 0)}</b></div>`).join('')}
           <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="azAgain">再来一局</button><button class="btn" id="azLobby">回大厅换游戏</button>` : '<div class="wait">等房主开下一局</div>'}</div>` : '';
         return {
           html: `<div class="cv" id="azcv">${end}</div>`,
@@ -6499,25 +6500,24 @@
 
   // ───────── 🏃 百米冲刺 ─────────
   azDef('sprint', {
-    keep: 1,
-    bg: 1,
-    icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，看谁最快', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
-    tip: ['左、右、左、右 轮流按', '同一边连按会绊倒'],
-    bot: (k, t) => { const v = 4.6 + k * 3.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: m }; },
-    pub: s => Math.round(s.m),
+    keep: 1, noBoard: 1, noScore: 1,
+    icon: '🏃', name: '百米冲刺', sub: '左右左右一直按，最后一名会被狗追', how: '左脚、右脚轮流按（屏幕左半边 / 右半边，电脑用 ← →），按越快跑越快。同一边连按两次会绊倒变慢。枪响前一秒按 = 抢跑，会摔一下；枪一响马上按 = 完美起跑。最后一名后面有狗追。先跑完 100 米的赢。', tags: ['动作', '小游戏', '对战'], color: '#e07a2b', cap: 30, fmt: azRaceFmt, endSub: '最快到终点的人赢',
+    tip: ['左、右、左、右 轮流按', '枪响才按！抢跑会摔', '最后一名会被狗追 🐕'],
+    bot: (k, t) => { const v = 4.6 + k * 3.6, m = Math.min(100, v * t); return m >= 100 ? { sc: 100000 - Math.round(100000 / v), p: 100, done: 1 } : { sc: Math.floor(m), p: Math.floor(m * 10) / 10 + (k < 0.65 && m > 30 + k * 40 ? 0.01 : 0) }; }, // 慢的电脑会绊一次
+    pub: s => (s.m >= 100 ? 100 : (Math.floor(Math.min(99.9, s.m) * 10) + ((s.tn || 0) % 10) / 10) / 10), // 米数；第二位小数 = 绊倒几次（朋友的手机才看得到你摔）
     init: () => ({ m: 0, v: 0, side: '', step: 0, trip: 0 }),
+    say: (g, id, i) => lk8SprintSay(g, id, i),
+    pre(s, I, t) { if (t > -0.9 && !s.early && (I.taps.length || I.kp.length)) { s.early = 1; sfx.err(); azPop(180, 420, '抢跑！', '#ff9a7a', 1); } },
     tick(s, dt, I, t) {
       const hits = I.taps.map(p => (p.x < 180 ? 'L' : 'R')); for (const k of I.kp) { if (k === 'arrowleft' || k === 'a') hits.push('L'); if (k === 'arrowright' || k === 'd') hits.push('R'); }
-      for (const h of hits) { if (h !== s.side) { s.v = Math.min(13, s.v + 1.45); s.step++; sfx.tap(); fx.vib(6); } else { s.v *= 0.55; s.trip = 0.4; sfx.err(); azPop(180, 300, '绊倒！换脚', '#ff9a7a'); } s.side = h; }
+      if (s.early === 1) { s.early = 2; s.lock = 0.55; s.trip = 0.4; s.tn = (s.tn || 0) + 1; azPop(180, 300, '抢跑，摔了！', '#ff9a7a', 1); azShake(8); fx.vib(80); }
+      if (s.lock > 0) { s.lock -= dt; hits.length = 0; }
+      for (const h of hits) { if (h !== s.side) { if (!s.step && !s.early && t < 0.28) { s.v += 2.2; azPop(180, 300, '⚡ 完美起跑！', '#ffe066', 1); sfx.ok(); } s.v = Math.min(13, s.v + 1.45); s.step++; s.run = (s.run || 0) + 1; if (s.run === 15 || s.run === 28 || s.run === 40) { azPop(180, 240, `连脚 ×${s.run} 🔥`, '#ffd84a', 1); sfx.pop(); } sfx.tap(); fx.vib(6); } else { s.v *= 0.55; s.trip = 0.4; s.run = 0; s.tn = (s.tn || 0) + 1; sfx.err(); azShake(5); azPop(180, 300, '绊倒！换脚', '#ff9a7a'); } s.side = h; s.hs = h; if (lk8R) lk8R.tapAt = performance.now(); }
       s.trip = Math.max(0, s.trip - dt); s.v *= 1 - Math.min(1, 1.5 * dt); s.m += s.v * dt;
-      if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 110, '#ffd84a', 30, 260); } else s.score = Math.floor(s.m);
+      if (s.m >= 100) { s.m = 100; s.done = true; s.score = 100000 - Math.round(t * 1000); azBurst(180, 230, '#ffd84a', 34, 280); sfx.big(); } else s.score = Math.floor(s.m);
     },
-    draw(ctx, s, env) {
-      lk3Track(ctx, env, s.m, { st: s.trip ? 'trip' : s.v > 0.6 ? 'run' : 'idle', k: 0.4 - s.trip, v: s.v });
-      const nx = s.side === 'L' ? 'R' : s.side === 'R' ? 'L' : '';
-      [['L', 90], ['R', 270]].forEach(([k, x]) => { azRR(ctx, x - 80, 512, 160, 44, 14, nx === k || !nx ? '#ffe08a' : 'rgba(0,0,0,.35)'); azT(ctx, k === 'L' ? '🦶 左' : '右 🦶', x, 534, '900 18px sans-serif', nx === k || !nx ? '#2a1a08' : '#aaa', 'center', null); });
-      azT(ctx, `${s.v.toFixed(1)} m/s`, 180, 84, '700 12px sans-serif', '#fff');
-    },
+    side(ctx, f, s, env) { lk8Sprint(ctx, f, s, env); }, // 画面在 look_8.js（盖满整张）
+    draw() {},
   });
 
   // ───────── 🚦 一二三木头人 ─────────
