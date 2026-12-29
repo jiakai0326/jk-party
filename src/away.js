@@ -75,7 +75,7 @@
     },
     mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）
       const g = st.g; if (g.ph !== 'play') return false; if (g.vote && awHere(mindVoters(g), off).every(id => g.vote.ok[id])) return mindStar(st);
-      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0]) : false;
+      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0], g.hands[all[0]][0], g.level) : false;
     },
     avalon(st, off) {
       const g = st.g, l = g.order.filter(off); if (!l.length) return false;
