@@ -359,6 +359,11 @@
 - 同步门的按住 / 放开走 `bcast`（`escH` / `escL`，加进了 `POS_T`），不存进房间状态。只用模拟的 pointer 事件测过，**真手机多人同时按住还没试**。
 - 电脑玩家不算；晚进来的人下一间才有线索，或房主按「重新发线索」。
 - class 名字都带 `ez` 前缀：`.tip` `.hint` `.tg` `.goal` `.st` `.tr` 这些短名字会撞到别的游戏的样式。
+- **3D（2026-12-29，src/g_escape3.js，前缀 `ez3`）**：规则、答案、线索、存档都还在 `g_escape.js`；3D 只读 `st.g`、按下去叫同一批 `ezSubmit` `ezPress` `ezMove` `ezFlip` `ezCommit` `ezHold`。`ez3Mode(g)` 决定这一格画什么：`on` 3D、`load` 黑幕、`0` 平面版。
+- 换回平面版的情况：载不到 three.js、开不到 WebGL、7 秒还没好（这一间用平面，下一间再试 3D）、画的时候出错、WebGL 断两次、最低画质还是很卡。平面版的界面要跟着规则一起改，不可以删。
+- 线索纸的材质一开始就要 `transparent: true`：three.js 会先画不透明的，不然压暗的那一层会盖在纸上面，字看不清楚。
+- 通风管天花板的东西放 `rm.top`，镜头高过 2.9 就藏起来（操作的人从上面看格子）。
+- 3D 测试开关：`__ezNo3d=1` 强制平面、`__ez3Wait` 等 3D 多久、`__ez3Q` 固定画质、`__ez3P` 画小一点、`__ez3Fz` 停在开门的某一秒；`ez3Hit('go')` 回传那个东西在画面哪里。t_escape 跑平面版，t_escape3 跑 3D。
 - 测试用：`__party.x('ezSol')()`、`ezGen(type, seed, hard, n)`、`ezBrute(puzzle)`、`ezForce = [...]` 固定房间顺序。
 
 ## ✈️ 离线模式（2026-12-16，v0.18.0）
