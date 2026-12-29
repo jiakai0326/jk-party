@@ -43,7 +43,7 @@
     },
     cham(st, off) {
       const g = st.g;
-      if (g.ph === 'clue') { const h = awHere(g.ids, off); if (h.length === g.ids.length || !h.length || !h.every(id => g.clues[id])) return false; g.ids.forEach(id => { if (!g.clues[id]) g.clues[id] = '（断线）'; }); g.ph = 'vote'; return; }
+      if (g.ph === 'clue') { const h = awHere(g.ids, off); if (h.length === g.ids.length || !h.length || !h.every(id => g.clues[id])) return false; g.ids.forEach(id => { if (!g.clues[id]) g.clues[id] = '（断线）'; }); g.ph = 'vote'; g.vat = rNow(); return; }
       if (g.ph === 'vote' && awVotes(g, g.ids, off)) { chamTally(st); return; }
       if (g.ph === 'guess' && off(g.cham)) { chamEnd(st, 't'); return; }
       return false;
