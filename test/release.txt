@@ -309,3 +309,8 @@ t_bump:dash,host,lock,ghost,reload 90
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+# 🤫 心有灵犀、谁是卧底、阿瓦隆：揭晓一步一步来，没翻开之前什么都看不出（纯 node）；t_talk_shot = 拍图
+t_talk 20
+t_talk_shot:mind 60
+t_talk_shot:spy 60
+t_talk_shot:avalon 90
