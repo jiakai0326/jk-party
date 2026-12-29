@@ -193,5 +193,5 @@ const fs = require('fs'), path = require('path');
 
   const errs = await done([...all, solo]);
   ok('no console errors', errs.length === 0);
-  console.log('FAILS', fails); console.log('ERRORS', JSON.stringify(errs).slice(0, 3000));
+  console.log(fails ? 'FAIL ' + fails : 'PASS 密室逃脱（平面版 + 规则）'); if (fails) process.exitCode = 1; console.log('ERRORS', JSON.stringify(errs).slice(0, 3000));
 })();

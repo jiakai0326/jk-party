@@ -4,21 +4,21 @@ const PART = process.argv[2] || 'abcd', { boot, client, sleep, done } = require(
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await f()) return true; } catch {} await sleep(80); } return false; };
 (async () => {
-  fs.mkdirSync(path.join(__dirname, '..', 'shots'), { recursive: true }); await boot({ lat: 30 }); const low = () => { window.__ez3Q = 'low'; window.__ez3Wait = 90000; }, hi = () => { window.__ez3Q = 'hi'; window.__ez3Wait = 120000; }, all = [];
+  fs.mkdirSync(path.join(__dirname, '..', 'shots'), { recursive: true }); await boot({ lat: 30 }); const low = () => { window.__ez3P = 0.4; window.__ez3Q = 'low'; window.__ez3Wait = 90000; }, hi = () => { window.__ez3Q = 'hi'; window.__ez3Wait = 120000; }, all = [];
   const cl = async (n, o) => { const c = await client(n, o); all.push(c); return c; }, X = (c, s) => c.ev(s => window.__party.x(s), s), G = async c => (await c.st()).g, sol = c => X(c, 'ezSol()'), idOf = c => c.ev(() => window.__party.me.id);
   const start = async (c, ts, mins = 10) => { await c.ev(([ts, m]) => { window.__ezT = ts; window.__party.x('ezForce = window.__ezT'); window.__party.save(st => { st.opts = { ...(st.opts || {}), escape: { mins: m, hard: false } }; }); window.__party.lobby.pickGame('escape'); }, [ts, mins]); await sleep(300); await c.ev(() => window.__party.lobby.start()); };
   const rdy = (c, ri = 0, ms = 90000) => until(() => X(c, `!!(ez3 && ez3.rdy && ez3.rm && ez3.rm.ri === ${ri} && !ez3.vOn && !ez3.bl && document.querySelector('.ez3-cv'))`), ms);
   const hit = async (c, k) => { let p = null; await until(async () => (p = await X(c, `ez3Hit(${JSON.stringify(k)})`)), 15000); return p; };
   const tap = async (c, k, w = 120) => { const p = await hit(c, k); if (!p) { say('找不到 ' + k, false); return; } await c.page.mouse.click(p[0], p[1]); await sleep(w); };
   const lock = async c => { if (await X(c, 'ez3.focus') !== 'lock') { await c.page.click('#ez3Lock'); await until(() => X(c, 'ez3.focus && !ez3.bl')); } };
-  const inView = (c, k) => X(c, `(() => { const p = ez3Hit(${JSON.stringify(k)}), f = ez3.fr; return !!p && p[0] > f.x && p[0] < f.x + f.w && p[1] > f.y - 4 && p[1] < f.y + f.h + 4; })()`);
+  const inView = (c, k) => X(c, `(() => { const p = ez3Hit(${JSON.stringify(k)}), f = ez3.fr, r = ez3.root.getBoundingClientRect(), x = p ? p[0] - r.left : -1, y = p ? p[1] - r.top : -1; return !!p && x > f.x && x < f.x + f.w && y > f.y - 4 && y < f.y + f.h + 4; })()`);
   const read = async c => { // 把自己的线索全部找出来：转过去 → 点纸 → 收好
     let n = 0; for (let k = 0; k < 24; k++) { const st = await X(c, `({ n: ez3.cl.length, got: ez3.cl.filter(q => q.got).length, nx: ez3.cl.findIndex(q => !q.got), rd: ez3.read })`); if (st.nx < 0) return n; if (st.rd != null) { await c.page.click('#ez3Keep'); n++; await sleep(200); continue; } await c.page.click('#ez3Find'); await sleep(300); await until(() => X(c, '!ez3.bl')); } return n; };
   const solve = async (c, C) => { // 用 3D 里的机关解开这一间
     const s = await sol(c), g = await G(c), who = s.op ? C.find(q => q.id === s.op) : c; await lock(who);
     if (s.t === 'code' || s.t === 'cipher') { for (let i = 0; i < s.sol.length; i++) { const v = s.sol[i]; for (let k = 0; k < (v <= 5 ? v : 10 - v); k++) await tap(who, (v <= 5 ? 'up' : 'dn') + i, 60); } say('转轮跟答案一样', (await X(who, 'ez.dial.join()')) === s.sol.join()); await tap(who, 'go', 300); }
-    else if (s.t === 'sym') for (const x of s.sol) await tap(who, 'gl' + x, 420);
-    else if (s.t === 'maze') for (let i = 1; i < s.sol.length; i++) { await tap(who, 'c' + s.sol[i], 200); await until(async () => (await G(who)).ph !== 'run' || (await G(who)).r.pos === s.sol[i], 4000); }
+    else if (s.t === 'sym') for (let i = 0; i < s.sol.length; i++) { await tap(who, 'gl' + s.sol[i], 200); await until(async () => { const q = (await who.st()).g; return q.ph !== 'run' || q.ri !== g.ri || q.r.prog === i + 1; }, 8000); }
+    else if (s.t === 'maze') for (let i = 1; i < s.sol.length; i++) { await tap(who, 'c' + s.sol[i], 200); await until(async () => (await G(who)).ph !== 'run' || (await G(who)).r.pos === s.sol[i], 8000); }
     else if (s.t === 'wire') { for (let i = 0; i < s.sol.length; i++) if (s.sol[i]) { await tap(who, 'sw' + i, 330); } await tap(who, 'main', 300); }
     return until(async () => (await G(c)).ph !== 'run' || (await G(c)).ri !== g.ri, 6000);
   };
@@ -29,11 +29,11 @@ const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
     const y0 = await X(a, 'ez3.yaw'); await a.page.mouse.move(120, 330); await a.page.mouse.down(); await a.page.mouse.move(260, 330, { steps: 6 }); await a.page.mouse.up(); const y1 = await X(a, 'ez3.yaw'); say('手指往右滑，画面看右边', y1 > y0 + 0.2, `${y0.toFixed(2)} → ${y1.toFixed(2)}`);
     await X(a, 'ez3Turn(ez3, 0)'); await sleep(200);
     // 点墙上的纸
-    const i0 = await X(a, `ez3.cl.findIndex((q, i) => { const s = Math.abs(q.at.x); return q.at.z < -2 && s < 2; })`); if (i0 >= 0) { await tap(a, 'clue' + i0, 700); say('点纸：飞到眼前', await X(a, 'ez3.read') === i0); await a.page.mouse.click(195, 300); await sleep(200); say('再点一下：收好', await X(a, `ez3.read == null && ez3.cl[${i0}].got`)); }
+    const i0 = 0; await X(a, 'ez3Turn(ez3, Math.atan2(ez3.cl[0].at.x, -ez3.cl[0].at.z))'); if (i0 >= 0) { await tap(a, 'clue' + i0, 700); say('点纸：飞到眼前', await X(a, 'ez3.read') === i0); await a.page.mouse.click(195, 300); await sleep(200); say('再点一下：收好', await X(a, `ez3.read == null && ez3.cl[${i0}].got`)); }
     await read(a); await read(b); say('线索全部找到', await X(a, 'ez3.cl.every(q => q.got)') && await X(b, 'ez3.cl.every(q => q.got)')); await lock(a); say('锁旁边看得到自己的线索', await a.ev(n => document.querySelectorAll('.ez3-tray .ez-card').length === n, (await G(a)).deal[a.id].length));
     // 答错、提示
     await lock(b); let g = await G(a), e0 = g.end; const s0 = await sol(a); if (s0.sol.every(v => v === 0)) await tap(b, 'up0'); await tap(b, 'go', 500); g = await G(a); say('开错：扣 20 秒', e0 - g.end === 20000 && g.wrong === 1); await X(b, 'ez.dial.fill(0)');
-    e0 = g.end; await b.page.click('#ezHint'); await sleep(200); say('提示要按两次', (await G(a)).rh === 0 && await b.has('#ezHint.arm')); await b.page.click('#ezHint'); await until(async () => (await G(a)).rh === 1); say('提示：扣 45 秒，两台都看到', e0 - (await G(a)).end === 45000 && await until(() => a.has('.ez3-tray .pubc')) && await until(() => b.has('.ez3-tray .pubc')));
+    e0 = g.end; await b.page.click('#ezHint'); await sleep(200); say('提示要按两次', (await G(a)).rh === 0 && await b.has('#ezHint.arm')); await b.page.click('#ezHint'); await until(async () => (await G(a)).rh === 1); { const e1 = (await G(a)).end, A = await until(() => a.has('.ez3-tray .pubc')), B = await until(() => b.has('.ez3-tray .pubc')); say('提示：扣 45 秒，两台都看到', e0 - e1 === 45000 && A && B, [e0 - e1, A, B, await X(a, '[ez3.focus, ez3.read, ezS().rh]'), await a.ev(() => document.querySelector('.ez3-ui').innerText.slice(0, 200))].join(' | ')); }
     for (let ri = 0; ri < 5; ri++) { // 一间一间
       if (ri) { say(`走进第 ${ri + 1} 间`, await rdy(a, ri, 40000) && await rdy(b, ri, 40000)); await read(a); await read(b); } const t = (await G(a)).r.t; if (t === 'sym' || t === 'maze') { const op = (await sol(a)).op, n = C.find(c => c.id !== op); say(t + '：不是操作的人按不到', await X(n, 'ez3.rm.tg.length') === 0); }
       const ok = await solve(ri % 2 ? b : a, C); g = await G(a); say(`第 ${ri + 1} 间 ${t} 用 3D 解开`, ok && g.log.length === ri + 1, `错 ${g.wrong}`); }
@@ -63,7 +63,7 @@ const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
       await X(a, 'ez3Read(ez3, 0)'); await sleep(2500); await a.shot(E + '_5'); await a.page.click('#ez3Keep'); await read(a); if (EZOP(t)) { await a.page.click('#ez3Lock'); await sleep(2500); await a.shot(E + '_6'); await want(a.id); } if (await X(a, 'ez3.focus')) await a.page.click('#ez3Back'); await lock(a); await sleep(1500); const n = await X(a, 'ez3.rm.tg.map(o => o.id)'); let v = []; for (const k of n) if (!(await inView(a, k))) v.push(k); say(t + ' 直的：机关全部看得到', !v.length, v.join()); await a.shot(E + '_7');
       await a.page.setViewportSize({ width: 844, height: 390 }); await sleep(2500); await a.shot(E + '_8'); await a.page.click('#ez3Back'); await sleep(2500); await a.shot(E + '_9'); await a.page.setViewportSize({ width: 390, height: 760 }); await sleep(800);
       if (t === ts[0]) { await a.ev(() => window.__party.save(st => { st.g.end = Date.now() + 40000; })); await sleep(3500); await a.shot(E + '_red'); }
-      await X(a, 'ezAct((st, q) => ezSolved(st, q, me.id))'); const op = async v => { await until(() => X(a, `!ez3 || ez3.vOn || ez3.rm.op > ${v}`), 20000); }; await op(1.45); await a.shot(E + '_open'); await op(2.2); await a.shot(E + '_walk'); await sleep(1500); await a.shot(E + '_story'); say(t + ' 之后走进下一间', await rdy(a, 1, 60000)); }
+      for (const [n, fz] of [['open', 1.25], ['walk', 2.3]]) { await a.ev(v => { window.__ez3Fz = v; }, fz); if (n === 'open') await X(a, 'ezAct((st, q) => ezSolved(st, q, me.id))'); await until(() => X(a, `ez3.rm.op >= ${fz} && !ez3.bl`), 20000); await sleep(700); await a.shot(E + '_' + n); } await a.ev(() => { window.__ez3Fz = 0; }); await until(() => X(a, 'ez3.vOn'), 10000); await sleep(900); await a.shot(E + '_story'); say(t + ' 之后走进下一间', await rdy(a, 1, 60000)); }
   }
   const errs = await done(all); say('没有报错', !errs.length, errs.slice(0, 5).join(' | ')); console.log(bad ? `FAIL ${bad}` : 'PASS 密室逃脱 3D ' + PART); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
