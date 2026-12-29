@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'5295666' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'5297450' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -5309,8 +5309,8 @@ if (g.ids.every(id => g.done[id])) g.ph = 'banker';
 },
 open(id) { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker) return false; blOpen(st, id, 1); if (g.ids.every(x => g.opened[x])) blDone(st); }); },
 openAll() { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker || !BL.canStand(g.hands[g.banker])) return false; g.ids.forEach(id => blOpen(st, id)); blDone(st); }); },
-next() { save(st => { if (st.g.ph !== 'done') return false; const ids = st.players.map(p => p.id).slice(0, 12); blNew(st, ids.includes(st.g.banker) && !isBot(st.g.banker) ? st.g.banker : st.hostId, ids); }); },
-becomeBanker() { save(st => { if (st.g.ph !== 'done') return false; blNew(st, me.id, st.players.map(p => p.id).slice(0, 12)); }); },
+next() { const r = S.g.round; save(st => { if (st.g.ph !== 'done' || st.g.round !== r) return false; const ids = st.players.map(p => p.id).slice(0, 12); blNew(st, ids.includes(st.g.banker) && !isBot(st.g.banker) ? st.g.banker : st.hostId, ids); }); },
+becomeBanker() { const r = S.g.round; save(st => { if (st.g.ph !== 'done' || st.g.round !== r) return false; blNew(st, me.id, st.players.map(p => p.id).slice(0, 12)); }); },
 forceNext() { save(st => { const g = st.g; if (g.ph !== 'players') return false; g.ids.forEach(id => (g.done[id] = true)); g.ph = 'banker'; }); },
 },
 render(V) { return s6Bl(V, this.acts); },
@@ -6939,6 +6939,14 @@ if (m && m.alive) { const k = m.dir + ':' + (m.c !== m.pc);
 if (k !== bl.sentK || now - bl.sent > 800) { bl.sentK = k; bl.sent = now; bcast({ t: 'bm', id: m.id, c: m.c, d: m.dir }); } }
 if (role === 'host') { const out = []; for (const b of Object.values(bl.bots)) { const k = b.dir + ':' + (b.c !== b.pc); if (b.alive && (k !== bl.botK[b.id] || now - bl.botSent > 800)) { bl.botK[b.id] = k; out.push([b.id, b.c, b.dir]); } } if (out.length) { bl.botSent = now; bcast({ t: 'bM', b: out }); } }
 }
+const blBits = () => { let s = ''; for (let i = 0; i < bl.grid.length; i++) s += bl.grid[i] === 2 ? 1 : 0; return s; };
+function blAhead(T) { const now = performance.now(), d = T - (now - bl.local); if (!(d > 1500 && d < 3e5)) return; bl.local -= d; for (const b of bl.bombs.values()) b.at += d; for (const f of bl.fires) f.until += d; }
+function blMapGot(m) {
+const h = role === 'host', w = new Map(m.w || []); if (typeof m.x !== 'string' || m.x.length !== bl.grid.length) return; blAhead(+m.T || 0);
+const miss = []; for (let i = 0; i < m.x.length; i++) { if (m.x[i] === '1') { if (bl.grid[i] === 0) miss.push(i); continue; } if (bl.grid[i] === 2) { bl.grid[i] = 0; delete bl.pwAt[i]; if (w.has(i)) bl.pw.set(i, w.get(i)); } else if (!h && bl.pw.has(i) && !w.has(i)) bl.pw.delete(i); }
+if (h) return; for (const [id, t, by] of m.d || []) GAMES.blast.onMsg({ t: 'bd', id, by, at: t });
+const old = miss.filter(i => (bl.miss || []).includes(i)); bl.miss = miss; if (bl.me && (old.length || performance.now() - bl.local - m.T > 1500)) bcast({ t: 'bG', q: 1, T: Math.round(performance.now() - bl.local), x: blBits(), w: [...bl.pw] });
+}
 function blFrame(G, tg, now) {
 for (const b of [...bl.bombs.values()]) if (tg >= b.at && bl.bombs.has(b.id)) blExplode(b, tg);
 bl.fires = bl.fires.filter(f => f.until > tg);
@@ -6951,6 +6959,7 @@ const f = bl.fires.find(f => f.cells.includes(e.c)); if (f) blKill(G, e, f.own, 
 }
 for (const d of bl.told) if (now - d.at > BL_RESEND[Math.min(d.n, BL_RESEND.length - 1)]) { d.at = now; d.n++; bcast(d.m); }
 rel.put('blast:' + bl.key, blKeep);
+if (role === 'host' && !bl.ended && now - (bl.mapAt || 0) > 3000) { bl.mapAt = now; bcast({ t: 'bG', T: Math.round(tg), x: blBits(), w: [...bl.pw], d: Object.entries(bl.dead).map(([id, d]) => [id, d.t, d.by]) }); }
 if (role !== 'host' || bl.ended) return;
 const alive = G.ids.filter(id => !bl.dead[id] && (id === me.id || bl.bots[id] || (bl.rem[id] && now - bl.rem[id].at < 6000)));
 const done = G.ids.length > 1 ? (G.teams ? new Set(alive.map(id => blTeam(G, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -6971,6 +6980,7 @@ stop: blStop,
 onMsg(m) {
 if (!bl) return; const now = performance.now(), tg = now - bl.local;
 const upd = (id, c, d) => { const r = bl.rem[id]; if (!r || !r.alive) return; if (r.c !== c) { const adj = Math.abs((r.c % bl.W) - (c % bl.W)) + Math.abs(((r.c / bl.W) | 0) - ((c / bl.W) | 0)) === 1; r.pc = adj ? r.c : c; r.c = c; } r.dir = d; r.at = now; };
+if (m.t === 'bG' && !m.q === (role !== 'host')) blMapGot(m);
 if (m.t === 'bm' && m.id !== me.id) upd(m.id, m.c, m.d);
 if (m.t === 'bM' && role !== 'host') for (const [id, c, d] of m.b) upd(id, c, d);
 if (m.t === 'bb' && !bl.bombs.has(m.n) && m.own !== me.id && !bl.bots[m.own]) bl.bombs.set(m.n, { id: m.n, c: m.c, own: m.own, r: m.r, at: Math.max(m.e, tg + 250), ...(m.g ? { g: 1 } : {}) });
@@ -22286,9 +22296,9 @@ tq.botT = setTimeout(() => { const G = tqG(); if (tq && G && G.seed === seed && 
 }
 function tqHost(now, g) {
 if (g.ph !== 'play' || tq.sim || tq.mineN >= 0 || !tq.shown || tq.shown.n !== g.n) return;
-const id = tqShooter(g), bot = isBot(id), away = !bot && id !== me.id && !isOn(id);
+const id = tqShooter(g), bot = isBot(id), away = !bot && id !== me.id && !awLive(id), wait = isOn(id) ? AWAY_S * 1000 : 6000;
 if (away) { if (!tq.offAt) tq.offAt = now; } else tq.offAt = 0;
-const cup = tqMid() != null, auto = !cup && role === 'host' && (bot || (away && now - tq.offAt > 6000)), mineAuto = tq.auto && id === me.id;
+const cup = tqMid() != null, auto = !cup && role === 'host' && (bot || (away && now - tq.offAt > wait)), mineAuto = tq.auto && id === me.id;
 if ((auto || mineAuto) && !tq.bot) {
 tq.bot = { n: g.n }; if (away && !tq.fast) fx.toast(pname(id) + ' 不在，电脑帮他打这一杆');
 tq.botT = setTimeout(() => { const G = tqG(); if (tq && G && G.n === g.n && G.seed === g.seed && !tq.sim) tqBotGo(G, id, bot ? G.o.lv : mineAuto ? 2 : 1); }, tq.fast ? 0 : 650 + Math.random() * 600);
@@ -33739,7 +33749,7 @@ show(`<section class="panel st-list"><div class="st-row gr-pr st-head"><span>#</
 `; document.head.appendChild(s); })();
 const AWAY_S = 15, HOST_S = 12;
 const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '', awC = null;
-const awIds = g => (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || [];
+const awIds = g => { const l = (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || []; return g && g.banker && !l.includes(g.banker) ? [...l, g.banker] : l; };
 const awHid = {};
 function awMeta() { const m = micMeta(); return document.hidden ? { ...m, hid: 1 } : m; }
 function awPres(ps) { for (const k in awHid) if (!ps[k] || !ps[k].some(x => x && x.hid)) delete awHid[k]; for (const k in ps) if (k !== me.id && ps[k].some(x => x && x.hid) && ps[k].every(x => !x || x.hid) && !awHid[k]) awHid[k] = Date.now(); }
@@ -34647,6 +34657,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.131.0', d: '2026-12-30', t: ['🃏 Ban Luck：庄家断线或锁屏，会自动帮他开牌，不会全桌一直等；两个人同时按「下一局」只会开一局', '🧨 炸翻天：断网几秒再回来，不会被已经炸掉的箱子挡住', '🎱 8 球、斯诺克：轮到的人切去看讯息超过 15 秒，电脑先帮他打一杆'] },
 { v: '0.130.0', d: '2026-12-30', t: ['🔐 登出：按了马上登出，关掉再打开不会又是上一个人；网络慢的时候换人登入也进得去', '💪 俯卧撑：做到一半切走、网络断了，回来会帮你补记后面的，少了几下也会讲清楚', '🪝 勾勾乐：同一个道具不会再被捡两次', '✈️ 破烂航空：拉绳子的人被货撞到，不会自己掉出门'] },
 { v: '0.129.0', d: '2026-12-30', t: ['🕶️ 红蓝密码：点词先「是…？」才翻开，两队的人物坐在上面；🃏 Ban Luck 庄家坐大位，一个一个翻，还可以一起喊', '🧨 炸翻天：死了变鬼，点地图放小炸弹拉人下来；中间有金箱子，拿到火力全开', '👑 抢皇冠：被挡会骂「喂！」，不轮到你也可以指给大家看、喊「挡他！」', '🏃 百米冲刺看得到每个朋友在跑，最后一名有狗追；🪢 荡秋千的火墙会追你，出局可以喊加油', '🎱 8 球、斯诺克：朋友站在桌边看，等的人有 4 个按钮可以起哄'] },
 { v: '0.128.0', d: '2026-12-30', t: ['✈️ 破烂航空、🚗 碰碰车、📦 搬家总动员：普通和慢的手机要画的东西少很多，画面差不多', '🔐 密室逃脱：六间房都变轻，标本室和保险库少一半左右', '🥊 街头格斗、🧱 墙后有人：地面画得比较省，样子一样'] },
@@ -34744,7 +34755,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.130.0';
+const APP_V = '0.131.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
