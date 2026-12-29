@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4534331' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4540278' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -1999,6 +1999,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .fb-c.no{animation:fbno .3s}@keyframes fbin{from{transform:scale(.92);opacity:0}}@keyframes fbno{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 @media (orientation:landscape) and (max-height:420px){.fb-s{display:none}.fb-c{max-width:520px;padding:14px 20px 8px}.fb-c input{margin-top:8px;min-height:46px}.fb-go,.fb-l{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.fb-c,.fb-c.no{animation:none}}
+.fb-w{max-width:420px;padding:18px 16px 14px;text-align:left}.fb-w h3{margin:2px 48px 12px 2px}.fb-q{display:flex;flex-wrap:wrap;gap:7px}.fb-q button{min-height:44px;padding:0 14px;border:2px solid transparent;border-radius:99px;background:var(--g-soft,#e9eefb);color:inherit;font:700 15px/1 var(--fb)}.fb-q .on{border-color:var(--g-pr,#1f55ee);background:var(--g-pr,#1f55ee);color:var(--g-on,#fff)}
+.fb-w textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 14px;border:2px solid var(--g-pr,#1f55ee);border-radius:16px;background:transparent!important;color:inherit!important;font:500 17px/1.5 var(--fb);resize:none}.fb-w textarea::placeholder{color:inherit;opacity:.62}.fb-w .fb-h{margin:8px 2px 12px;font-size:13px;line-height:1.5;opacity:.8}
+.fbrow p{white-space:pre-line}.fbrow p small{display:block;margin-top:5px;opacity:.72;font-size:12px;line-height:1.5}
+@media (max-width:359px){.top .fbk{display:none}}
+@media (orientation:landscape) and (max-height:420px){.fb-w{max-width:620px;padding:10px 14px}.fb-w h3{margin:0 48px 6px 2px;font-size:17px}.fb-w textarea{margin-top:7px;padding:7px 12px}.fb-w .fb-h{margin:4px 2px 7px}.fb-q button{min-height:40px;padding:0 11px;font-size:14px}}
 
 
 #newsLay{position:relative;z-index:80}
@@ -4042,10 +4047,10 @@ async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = 
 setGameState(k) { return aeCycle(k); },
 async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
 async feedback(was = '') {
-const g = S && GAMES[S.game]; let msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`, was) || '').trim(); if (!msg) return;
-let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(msg); if (!r) return; yang = true; msg = '【yang 过】' + msg; }
-const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
-if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
+const g = S && GAMES[S.game], r0 = await fbSheet(was); if (!r0) return; let [msg, wh] = r0; const raw = msg;
+let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(raw); if (!r) { fbWas = raw; return; } yang = true; msg = '【yang 过】' + msg; }
+let error; try { ({ error } = await sb.from('party_feedback').insert({ msg: (msg.slice(0, 600) + '\n' + wh).slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) })); } catch (e) { error = e; }
+if (error) { fbWas = raw; fx.toast('没送出去，字还在，再按一次 💬'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
 },
 async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
 async leave() {
@@ -29055,7 +29060,7 @@ function plnDrop() { const h = pln, G = plnG(); if (!h || !G || !h.inG) return; 
 function plnSend1(k, i) { const h = pln; h.q++; h.g1 = [h.q, k, i]; if (role === 'host') (h.a ? plaDo : plnDo)(h, me.id, h.q, k, i); plnNow(); }
 function plnShout(s) { const h = pln, G = plnG(); if (!h || !G || !h.inG || h.sayT > performance.now()) return; h.sayT = performance.now() + 700; plnSay(me.id, s); if (s === '救命！') (h.pry = h.pry || {})[me.id] = performance.now(); if (!h.local) bcast({ t: 'plq', id: me.id, lk: h.lvKey, s }); }
 function plnSay(id, s, ms) { const h = pln; h.say[id] = { s, until: performance.now() + (ms || 1900) }; }
-function plnMsg(t, ms, k) { const h = pln; if (h) h.msg = { h: t, until: performance.now() + (ms || 1900), k: k || '' }; }
+function plnMsg(t, ms, k) { const h = pln; if (h) h.msg = { h: t, until: performance.now() + (ms || 1900), k: k || '' }; if (h) fbLog(t); }
 function plnDo(h, id, q, k, i) {
 const w = h.w, p = h.p[id]; if (!p || q <= (w.q[id] || 0)) return; w.q[id] = q; if (k === 'dm') { pldDo(h, id, i); return; } if (k[0] === 'j') { pljDo(h, id, k, i); return; } if (k === 'gf' || k === 'ga' || k === 'gl') { plgDo(h, id, k, i); return; } if (k === 'egg') { pleGo(w, 'dance'); return; } if (k !== 'leave' && k !== 'drop' && (p.o > 0 || (w.tie && w.tie[0] === id))) return; const hd = w.hd[id], near = (x, z, r) => plnD(p, x, z) < r + 1;
 if (k === 'get') { const o = w.it[i]; if (!hd && o && o.st === 0 && w.pi !== id && near(o.x, o.z, 1.3)) { o.st = 1; o.by = id; o.y = 0; w.hd[id] = ['it', i]; } }
@@ -29283,6 +29288,7 @@ const PLN_IC = { fire: '🧯', stomp: '👟', door: '🚪', eng: '🔧', cage: '
 @media(max-width:340px){.pln-cg{padding:7px 8px}.pln-cg i{font-size:26px}#plnSay button{padding:0 6px;font-size:12px}}`; document.head.appendChild(s); })();
 const plnTop = (g, W) => { const st = (g.res && g.res.st) || {}, e = g.ids.map(id => [id, plnScore(st[id], W)]).sort((a, b) => b[1] - a[1])[0]; return e && e[1] > 0 ? e : null; };
 GAMES.plane = {
+fb: g => { const w = pln && pln.w; return `${g.tr ? `第 ${g.tr} 关` : '自己调'} ${{ pick: '选货', air: '机场', fly: '飞着', over: '结束' }[g.ph] || g.ph}${w && g.ph === 'fly' ? ` ${Math.round(w.t)}/${g.T || PLN_T.m} 秒 机身 ${Math.round(w.hp)}% ${w.pi === me.id ? '机长' : '机舱'} 火${w.f.length} 坏${(w.jb || []).length}${w.wg ? ' 机翼裂' : ''}${w.bg ? ' 强盗' : ''}` : ''}`; },
 icon: '✈️', name: '破烂航空', sub: '一个人开飞机，其他人互相指挥，救火、修机器、爬机翼', tags: ['合作', '动作'], color: '#3f86d6', min: 1, max: 8, chips: false, full: true, fresh: 3, born: '2026-12-29',
 how: '大家一队，从吉隆坡一站一站飞去纽约，每一关多一种新的麻烦。先在机场盖章、看行李、搬货，再起飞。一个人当机长：左右、上下飞，躲开乌云、鸟、热气球、山。其他人在机舱走来走去，滑屏幕可以看别处，按右边的大按钮做事。重点是要讲话：机器坏了，只有机长看得到哪里坏、怎样修，要念给会修的人听；客人要吃什么，也只有一个人看得到。起飞前有人念稿示范救生衣，大家跟着做。起飞和降落要有人坐机长右边，放轮子、调襟翼。半路机长会头晕，要换人开。机翼裂了：一个人开门爬出去补，一个人在门边拉住绳子。强盗飞机来了：机长左右甩，后面的人用土豆炮打，还要有人去拿土豆；打不赢就任务失败。小心长得一样的假队友，看准了按住「抓假的」。飞完看有几颗星，赚到的钱可以升级飞机。想自己调难度，设定那里选「自己调」。电脑键盘：WASD 走，左右键转头，按住空格做事，Q 放下，1–5 喊话。',
 defaults: { mode: 'tour', len: 'm', lv: 'mid', fill: 4, fk: 1, air: 1, dm: 1, jb: 1 },
@@ -31266,7 +31272,7 @@ return `<div class="sheetbg" id="menuBg"><div class="sheet mn" id="menuBox">
 }
 function adminHTML() {
 const fb = admin.fb && admin.fb.filter(f => f.game !== '🎤 麦'), open = (fb || []).filter(f => !f.done), done = (fb || []).filter(f => f.done);
-const row = f => `<div class="fbrow ${f.done ? 'done' : ''}"><div><b>${esc(f.name || '无名')}</b>${f.game ? ` <i>${esc(f.game)}</i>` : ''}<small>${new Date(f.at).toLocaleString('zh', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><p>${esc(f.msg)}</p></div><button class="pill" data-fbd="${f.id}" data-v="${f.done ? 0 : 1}">${f.done ? '还没好' : '改好了'}</button></div>`;
+const row = f => `<div class="fbrow ${f.done ? 'done' : ''}"><div><b>${esc(f.name || '无名')}</b>${f.game ? ` <i>${esc(f.game)}</i>` : ''}<small>${new Date(f.at).toLocaleString('zh', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small><p>${esc(f.msg).replace(/\n?(〔在哪里〕[^]*)$/, '<small>$1</small>')}</p></div><button class="pill" data-fbd="${f.id}" data-v="${f.done ? 0 : 1}">${f.done ? '还没好' : '改好了'}</button></div>`;
 return `<div class="sheetbg" id="adBg"><div class="sheet mn" id="adBox">
       <div class="sh-h"><div><b>超级管理</b><small>只有你看到</small></div><button class="ib" id="adX" aria-label="关掉">×</button></div>
       <section class="mn-g"><h3>大家的 feedback（${fb ? open.length + ' 条还没改' : '载入中…'}）</h3><div class="mn-c pad"><p class="hint">叫 Claude「看 feedback」，它会照着改。</p>
@@ -31741,6 +31747,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.120.0', d: '2026-12-29', t: ['玩的时候上面多了 💬，按一下就可以写 feedback', '会自动带上你在哪个游戏、第几关、刚才发生什么，不用解释'] },
 { v: '0.119.0', d: '2026-12-29', t: ['滚球冲冲冲：每一段路都一定走得过去，不会再有死路', '球只擦到洞边、方块边不算掉'] },
 { v: '0.118.0', d: '2026-12-29', t: ['写 feedback 的彩蛋变聪明了：想叫人去看别人的 chat 或电话，都要先 yang'] },
 { v: '0.117.0', d: '2026-12-29', t: ['破烂航空大改版：第一人称，在飞机里走来走去、滑屏幕看别处；先在机场盖章、看行李，再由一个人念稿示范救生衣', '机器坏了只有一个人看得到怎样修，要念给别人听；还有送餐、副机长、中途换人开', '机翼裂了要爬出去补，强盗飞机来了用土豆炮打，打输就任务失败', '一关一关飞：从吉隆坡飞去纽约，有真的地图、星星、升级，还有彩蛋', '修好：很多人同时一直按的时候，有些游戏会停在那一页不动'] },
@@ -31827,7 +31834,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.119.0';
+const APP_V = '0.120.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -31934,6 +31941,25 @@ document.body.appendChild(b); const i = b.querySelector('#fbI'), f = b.firstChil
 for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') end(false); });
 f.onsubmit = e => { e.preventDefault(); if (fbYang(i.value)) return end(true); b.querySelector('#fbE').textContent = i.value.trim() ? '这个不算，要打 yang' : '还没打 yang'; f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); };
 b.querySelector('#fbX').onclick = () => end(false); b.querySelector('#fbEd').onclick = () => end('edit'); setTimeout(() => i.isConnected && i.focus(), 60);
+});
+}
+const fbL = []; let fbK = '', fbWas = '';
+function fbLog(t) { t = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (!t || (fbL.length && fbL[fbL.length - 1][1] === t)) return; fbL.push([Date.now(), t]); if (fbL.length > 30) fbL.shift(); }
+function fbSeen(V, inGame) { const g = GAMES[V.game], k = inGame ? V.gid + ':' + ((V.g || {}).ph || '') + ((V.g || {}).round || '') : 'lobby'; if (k === fbK) return; fbK = k; fbLog(inGame ? `进 ${g ? g.name : V.game} ${(V.g || {}).ph || ''}` : '在房间'); }
+{ const t0 = fx.toast; fx.toast = (m, ms) => { fbLog(m); return t0(m, ms); }; addEventListener('error', e => fbLog('出错 ' + (e.message || ''))); addEventListener('unhandledrejection', e => fbLog('出错 ' + ((e.reason && (e.reason.message || e.reason.code)) || ''))); }
+function fbWhere(fps) {
+const g = S && GAMES[S.game], L = []; if (S) { const on = S.phase === 'play', G = on && S.g; L.push(`${g ? g.name : ''}${on ? '（玩着）' : '（房间里）'}`); let x = ''; try { x = G && g.fb ? g.fb(G) : ''; } catch {} if (!x && G) x = Object.keys(G).filter(k => ['number', 'string', 'boolean'].includes(typeof G[k]) && String(G[k]).length < 10 && !/seed|at$|key/i.test(k)).slice(0, 9).map(k => k + '=' + G[k]).join(' '); if (x) L.push(x); const b = S.players.filter(p => p.bot || isBot(p.id)).length; L.push(`${S.players.length} 人${b ? `（${b} 电脑）` : ''}${role === 'host' ? ' 房主' : ''}`); } else L.push('首页');
+const u = navigator.userAgent, d = /iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : '电脑'; L.push(`${d} ${innerWidth}x${innerHeight}${fps ? ' ' + fps + 'fps' : ''} v${APP_V}`); const now = Date.now(); let o = '〔在哪里〕' + L.join(' · '), q = fbL.filter(e => now - e[0] < 240000).slice(-8).reverse().map(e => `${Math.round((now - e[0]) / 1000)}秒前 ${e[1]}`); while (q.length && (o + q.join(' / ')).length > 380) q.pop(); return o.slice(0, 380) + (q.length ? '〔刚才〕' + q.join(' / ') : '');
+}
+const FB_Q = ['卡住了', '看不懂', '太难', '太容易', '不好玩', '很好玩', '没声音', '想加东西'];
+function fbSheet(was) {
+return new Promise(done => {
+if ($('#fbSh')) return done(''); const b = document.createElement('div'), pick = new Set(); let n = 0, t0 = performance.now(), live = 1; const tick = () => { n++; if (live) requestAnimationFrame(tick); }; requestAnimationFrame(tick); const fps = () => { const s = (performance.now() - t0) / 1000; return s > 0.4 ? Math.round(n / s) : 0; }, end = v => { live = 0; b.remove(); done(v); };
+b.className = 'fb-bg'; b.id = 'fbSh'; b.innerHTML = `<form class="fb-c fb-w" role="dialog" aria-modal="true" aria-labelledby="fwT" novalidate><button type="button" class="fb-x" id="fwX" aria-label="关掉">×</button><h3 id="fwT">讲一句就好</h3><div class="fb-q">${FB_Q.map(q => `<button type="button" data-fq="${q}">${q}</button>`).join('')}</div><textarea id="fwI" maxlength="600" rows="3" aria-label="写 feedback" placeholder="哪里怪、想加什么。可以按键盘的麦克风用讲的"></textarea><p class="fb-h" id="fwH"></p><button class="fb-go" id="fwGo">送出去</button></form>`;
+document.body.appendChild(b); const i = b.querySelector('#fwI'), f = b.firstChild; i.value = was || fbWas; const w = fbWhere(0).split('〔刚才〕')[0].slice(5).split(' · '); b.querySelector('#fwH').textContent = '会一起送：' + w.slice(0, -1).join(' · ') + '，和刚才发生的事';
+for (const k of ['keydown', 'keyup']) b.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape') { fbWas = i.value; end(''); } });
+b.querySelectorAll('[data-fq]').forEach(q => (q.onclick = () => { const v = q.dataset.fq; pick.has(v) ? pick.delete(v) : pick.add(v); q.classList.toggle('on', pick.has(v)); })); b.querySelector('#fwX').onclick = () => { fbWas = i.value; end(''); };
+f.onsubmit = e => { e.preventDefault(); const t = i.value.trim(), m = [[...pick].join('、'), t].filter(Boolean).join('：'); if (!m) { f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); i.focus(); return; } fbWas = ''; end([m, fbWhere(fps())]); }; if (!('ontouchstart' in window) || was) setTimeout(() => i.isConnected && i.focus(), 60);
 });
 }
 const OLC = { TOPIC: 'online-1', GAP: 2000, WIN: 30000, MAX: 3, SOON: 300, HOLD: 4000, STALE: 15000, DOG: 20000, CAP: 60, ...(window.__olc || {}) };
@@ -33354,7 +33380,7 @@ app.innerHTML = `<div class="center"><div class="spin"></div><p>${esc(netMsg || 
 on('back', () => home());
 return;
 }
-const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
+const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play'; fbSeen(V, inGame);
 uiGlass(!inGame); asWatch(inGame);
 if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
 for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
@@ -33377,7 +33403,7 @@ const watchBar = !watching ? '' : `<div class="note watch"><span>这局你在旁
 const top = `<div class="top">
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
-        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
+        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button>${inGame && !OFF ? '<button class="ib fbk" id="fbBtn" aria-label="写 feedback">💬</button>' : ''}<button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
 const html = inGame ? `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}` : `<div class="page rm-page">${lobbyHTML(V, `${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${matchBar(V)}${cupBar(V, false)}`)}</div>${hostReqHTML()}`;
 const sheets = `${!inGame ? rdyHTML(V) : ''}${!inGame && ui.gs ? gameSheetHTML(V) : ''}${!inGame && ui.cup && !V.cup ? cupSheetHTML(V) : ''}${!inGame && ui.iv ? inviteHTML(V) : ''}${ui.menu ? menuHTML(V, inGame, G) : ''}${ui.admin ? adminHTML() : ''}`;
@@ -33418,7 +33444,7 @@ $$('#ov .sheetbg').forEach(b => { const sh = b.querySelector('.sheet'); if (sh &
 const menu = v => { ui.menu = v; render('ov'); };
 on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
 on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
-on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
+on('fbBtn', () => lobby.feedback()); on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
 on('micBtn', micToggle); micPaint();
 on('rotBtn', async () => {
 try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }
