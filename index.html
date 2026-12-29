@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'5411866' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'5412343' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -6670,7 +6670,7 @@ if (m.t === 'da' && on && m.k === dg.key && (!amDr || (!dg.full && !dg.strokes.l
 acts: {
 pick(w, own) { w = String(w || '').trim().slice(0, 10); if (!w) return; save(st => { const g = st.g; if (g.ph !== 'pick' || dgDrawer(g) !== me.id || (!g.opts.includes(w) && !own)) return false; g.word = w; g.used.push(w); g.ph = 'draw'; g.at = rNow(); }); },
 got() { save(st => dgGot(st, me.id)); },
-next() { save(st => dgNext(st)); },
+next() { const { rno, ph } = S.g; save(st => (st.g.rno !== rno || st.g.ph !== ph ? false : dgNext(st))); },
 like(n) { save(st => { const g = st.g, x = (g.log || []).find(q => q.n === n); if (g.ph !== 'over' || !x || x.d === me.id || !g.ids.includes(me.id)) return false; g.lk = g.lk || {}; if (g.lk[me.id] === n) delete g.lk[me.id]; else g.lk[me.id] = n; }); },
 },
 render(V) { return f1Dg(V, this.acts); },
@@ -7201,7 +7201,7 @@ view: (st, pid) => f1SmNow(st.g, pid, rNow(), ui.f1Sk), onMsg: f1Msg,
 acts: {
 ans(a) { a = String(a || '').trim(); if (!a) return; const qi = S.g.qi; save(st => { const g = st.g; if (g.ph !== 'ask' || g.qi !== qi || !g.ids.includes(me.id)) return false; if (!g.q.who) a = a.slice(0, 12); else if (!g.ids.includes(a.slice(1))) return false; g.ans[me.id] = a; if (g.ids.filter(id => !isBot(id)).every(id => g.ans[id] != null)) smShow(st); }); },
 show() { save(st => smShow(st)); },
-merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || g.q.who || a === b) return false; g.merge[a] = b; smScore(st); }); },
+merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || g.q.who) return false; const top = k => { while (g.merge[k]) k = g.merge[k]; return k; }, x = top(a), y = top(b); if (x === y) return false; g.merge[x] = y; smScore(st); }); },
 next(q) { save(st => { const g = st.g; if (g.ph !== 'show') return false; smBank(st); if (g.qi >= g.n && !q) { g.ph = 'over'; if (g.ids.length > 1) award(st, g.ids.slice().sort((x, y) => (g.pts[y] || 0) - (g.pts[x] || 0))); } else smNew(st, q); }); },
 },
 render(V) { return f1Sm(V, this.acts); },
@@ -9535,7 +9535,7 @@ azT(ctx, pname(b.id).slice(0, 3), x + lw / 2, 500, `${mine ? 800 : 600} 10px san
 for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#111' : '#fff'; ctx.fillRect(x0 + (i * lw * n) / 12, 106, (lw * n) / 12 + 1, 8); }
 }
 azDef('eye', {
-bg: 1, noScore: true, noBoard: 1,
+keep: 1, bg: 1, noScore: true, noBoard: 1,
 icon: '👀', name: '眼力王', sub: '找出不一样的那一格，连中就糊别人一脸', how: '一堆格子里面有一格不一样：颜色、朋友的表情、或者字。找到就点它，越后面越难。点错会卡 0.6 秒。连中 4 个，你的脸会糊在大家的格子上（被糊的人拍两下赶走）。最后 10 秒两倍分。40 秒看谁分最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, unit: ' 分',
 tip: ['点不一样的那一格', '连中 4 个：把脸糊在大家屏幕上', '被糊了就拍他两下'], fmt: v => v + ' 分',
 bot: (k, t) => ({ sc: Math.floor(k * 0.75 * Math.min(t, 30)) + 2 * Math.floor(k * 0.75 * Math.max(0, t - 30)) }),
@@ -34280,7 +34280,7 @@ if (g.ph === 'clue' && off(c)) { const n = h.length > 1 && h.find(id => !isBot(i
 if (g.ph === 'guess' && m.length && !h.length) { cdPass(st); return; }
 return false;
 },
-draw(st, off) { const g = st.g; return g.ph === 'pick' && off(dgDrawer(g)) ? dgNext(st) : false; },
+draw(st, off) { const g = st.g; if (!off(dgDrawer(g))) return false; if (g.ph === 'draw') return dg && dg.game === st.gid && dg.full && !dg.strokes.some(Boolean) ? dgEnd(st) : false; return g.ph === 'pick' ? dgNext(st) : false; },
 charades(st, off) {
 const g = st.g; if (g.ph !== 'ready' || !off(g.ids[g.ti])) return false;
 if (g.ids.slice(g.ti + 1).some(id => !off(id))) { g.ids.push(g.ids.splice(g.ti, 1)[0]); return; }
@@ -35055,6 +35055,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.133.0', d: '2026-12-30', t: ['🤝 想一样：修好网络慢时合并答案，房主手机会整个卡死', '🎨 你画我猜：画的人断线、还没画，约 20 秒就换人，不用等到时间完；连按两下「下一个人画」不会再跳过一个人', '👀 眼力王：重开网页，分数和时间会接着算，不会变 0'] },
 { v: '0.132.0', d: '2026-12-30', t: ['👀 眼力王：找不一样的字和表情，连中 4 个把你的脸糊到别人画面上；🎨 你画我猜：猜错的答案会飞出来，最后有画展', '🎲 大话骰：一杯一杯掀，最后盖「吹牛！」；🤝 想一样：答案一个一个翻，多了「谁最会迟到」这种点人题', '📡 同频：大家站在刻度上，边猜边喊「往热一点！」；🔢 杀人游戏：被打死变鬼，可以吓活人让他露出来', '⛏️ 黄金矿工：有炸药、会跑的地鼠和内裤，礼物可能整到第一名', '🚦 一二三木头人：会假回头，先到的人可以丢番茄挡住别人'] },
 { v: '0.131.0', d: '2026-12-30', t: ['🃏 Ban Luck：庄家断线或锁屏，会自动帮他开牌，不会全桌一直等；两个人同时按「下一局」只会开一局', '🧨 炸翻天：断网几秒再回来，不会被已经炸掉的箱子挡住', '🎱 8 球、斯诺克：轮到的人切去看讯息超过 15 秒，电脑先帮他打一杆'] },
 { v: '0.130.0', d: '2026-12-30', t: ['🔐 登出：按了马上登出，关掉再打开不会又是上一个人；网络慢的时候换人登入也进得去', '💪 俯卧撑：做到一半切走、网络断了，回来会帮你补记后面的，少了几下也会讲清楚', '🪝 勾勾乐：同一个道具不会再被捡两次', '✈️ 破烂航空：拉绳子的人被货撞到，不会自己掉出门'] },
@@ -35154,7 +35155,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.132.0';
+const APP_V = '0.133.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
