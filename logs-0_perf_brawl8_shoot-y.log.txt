@@ -1,0 +1,4 @@
+OLD {"fillRect":60,"stroke":16.1,"strokeRect":21,"fill":22.6,"fillText":25.6,"top":""}
+OLD everything 0.94 | no big 0.95 | no small 0.95 | no path 0.09 | no all 0.08
+NEW {"img big":1,"img small":42.6,"stroke":8.7,"fill":2.3,"fillRect":3,"fillText":0,"strokeText":0,"px big":1120080,"px small":197598,"top":"i250x134:33500 i362x70:25340 i71x54:23004 i102x102:20808 i64x37:14208 i125x46:13608 i69x28:9660 i58x50:6863 i59x63:6474 i59x12:4248 i290x50:4108 i95x47:1786 i74x57:1617 i39x39:1344"}
+NEW everything 1.42 | no big 0.98 | no small 0.97 | no path 1.18 | no all 0.32

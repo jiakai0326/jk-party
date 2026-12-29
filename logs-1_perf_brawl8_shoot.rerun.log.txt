@@ -1,0 +1,8 @@
+run 1 js 0.2 -> 0.3 | js+paint 1.4 -> 1.8
+run 2 js 0.2 -> 0.4 | js+paint 1.4 -> 1.9
+run 3 js 0.1 -> 0.3 | js+paint 1.5 -> 1.8
+run 4 js 0.2 -> 0.3 | js+paint 1.5 -> 1.6
+run 5 js 0.2 -> 0.3 | js+paint 1.4 -> 1.6
+shoot tall OLD js med 0.20 p90 0.30 p99 0.50 | js+paint med 1.40 p90 1.80 p99 2.30
+shoot tall NEW js med 0.30 p90 0.60 p99 1.80 | js+paint med 1.70 p90 2.20 p99 3.30
+FAIL heavier 1.21x
