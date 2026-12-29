@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew 198s lane 1 | exit 1; 3 FAIL line(s): FAIL 刘海 g_crew 844x340 #menuBtn「房间NDFE」 8到103 左 | #menuBtn2「☰」 800到836 右 | will run it again alone
+    | FAIL 刘海 g_crew 844x340 #menuBtn「房间NDFE」 8到103 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_crew 932x380 #menuBtn「房间NDFE」 8到103 左 | #fbBtn「💬」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAILED 2
+RERUN t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew alone (try 2 of 2) ...
+FAIL t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew 24s lane 1 | exit 1; 3 FAIL line(s): FAIL 刘海 g_crew 844x340 #menuBtn「房间DPHF」 8到104 左 | #menuBtn2「☰」 800到836 右 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 刘海 g_crew 844x340 #menuBtn「房间DPHF」 8到104 左 | #menuBtn2「☰」 800到836 右
+    | FAIL 刘海 g_crew 932x380 #menuBtn「房间DPHF」 8到104 左 | #fbBtn「💬」 846到882 右 | #menuBtn2「☰」 888到924 右
+    | FAILED 2
+::error title=FAIL t_ios t_small notch-games-390x844-spy+mind+avalon+crew (twice)::second try: exit 1; 3 FAIL line(s): FAIL 刘海 g_crew 844x340 #menuBtn「房间DPHF」 8到104 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_crew 844x340 #menuBtn「房间DPHF」 8到104 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_crew 932x380 #menuBtn「房间DPHF」 8到104 左 | #fbBtn「💬」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAILED 2%0Afirst try: exit 1; 3 FAIL line(s): FAIL 刘海 g_crew 844x340 #menuBtn「房间NDFE」 8到103 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_crew 844x340 #menuBtn「房间NDFE」 8到103 左 | #menuBtn2「☰」 800到836 右%0AFAIL 刘海 g_crew 932x380 #menuBtn「房间NDFE」 8到103 左 | #fbBtn「💬」 846到882 右 | #menuBtn2「☰」 888到924 右%0AFAILED 2
+
+REAL FAILURE: t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew [exit 1; 3 FAIL line(s): FAIL 刘海 g_crew 844x340 #menuBtn「房间DPHF」 8到104 左 | #menuBtn2「☰」 800到836 右]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.7 min
+::error title=RED::FAIL t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew 198s%0A3.7 min
+seconds: t_ios:t_small:notch-games-390x844-spy+mind+avalon+crew 198
