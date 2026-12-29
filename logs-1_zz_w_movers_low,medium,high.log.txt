@@ -1,0 +1,45 @@
+W movers low tri 42063 max 42103 draw 38 (main 42063/38) js 1.9 fps 6.7 lights 2/0 shadow true true pr 1 390x718 geo 43 tex 38 ph play | all play:42011/32 play:42037/34 play:42063/38 play:42011/38
+P   movers low wkgr<wkground Buffer 6272 =6272/1
+P   movers low wk Buffer 5080 =5080/1
+P   movers low wk Buffer 3668 =3668/1
+P   movers low wk Buffer 2848 =2848/1
+P   movers low I121 wktuft Buffer 18 =2178/1
+P   movers low wk Buffer 1760 =1760/1
+P   movers low I83 wktuft Buffer 18 =1494/1
+P   movers low S  Buffer 1425 =1425/1
+P   movers low wkworld Buffer 1320 =1320/1
+P   movers low S  Buffer 1320 =1320/1
+P   movers low I73 wktuft Buffer 18 =1314/1
+P   movers low I72 wktuft Buffer 18 =1296/1
+P   movers low S  Buffer 1266 =1266/1
+P   movers low S  Buffer 1260 =1260/1
+W movers medium tri 81502 max 81524 draw 65 (main 62099/52) js 2.4 fps 4.4 lights 2/1 shadow true true pr 1 390x718 geo 57 tex 39 ph play | all play:71739/51 play:78500/58 play:81502/65 play:62149/50
+P   movers medium wkgr<wkground Buffer 6272 =6272/1
+P   movers medium wk Buffer 5080 =5080/1
+P   movers medium wk Buffer 2848 =2848/1
+P   movers medium wkol Buffer 2848 =2848/1
+P   movers medium wk Buffer 2342 =2342/1
+P   movers medium I121 wktuft Buffer 18 =2178/1
+P   movers medium wk Buffer 2142 =2142/1
+P   movers medium wkol Buffer 2142 =2142/1
+P   movers medium wk Buffer 1903 =1903/1
+P   movers medium wkol Buffer 1903 =1903/1
+P   movers medium wk Buffer 1760 =1760/1
+P   movers medium wkol Buffer 1760 =1760/1
+P   movers medium wk Buffer 1670 =1670/1
+P   movers medium wkol Buffer 1670 =1670/1
+W movers high tri 99789 max 99811 draw 73 (main 72981/53) js 3.3 fps 4.4 lights 2/1 shadow true true pr 1 390x718 geo 51 tex 39 ph play | all play:99733/62 play:99789/73 play:99749/73 play:99763/73
+P   movers high wk Buffer 8102 =8102/1
+P   movers high wkol Buffer 8102 =8102/1
+P   movers high wkgr<wkground Buffer 6272 =6272/1
+P   movers high wk Buffer 2848 =2848/1
+P   movers high wkol Buffer 2848 =2848/1
+P   movers high wk Buffer 2342 =2342/1
+P   movers high wkol Buffer 2342 =2342/1
+P   movers high I121 wktuft Buffer 18 =2178/1
+P   movers high wk Buffer 2142 =2142/1
+P   movers high wkol Buffer 2142 =2142/1
+P   movers high wk Buffer 2029 =2029/1
+P   movers high wkol Buffer 2029 =2029/1
+P   movers high wk Buffer 1903 =1903/1
+P   movers high wkol Buffer 1903 =1903/1

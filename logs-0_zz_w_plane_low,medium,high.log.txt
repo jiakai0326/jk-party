@@ -1,0 +1,45 @@
+W plane low tri 79600 max 94163 draw 38 (main 79600/38) js 3.5 fps 4.4 lights 2/0 shadow true true pr 1 390x718 geo 82 tex 53 ph fly | all pick:60930/52 pick:62196/56 pick:61436/54 fly:60930/52 fly:77085/27 fly:79600/38 fly:73340/38 fly:71833/39 fly:66862/40
+P   plane low wk Buffer 19438 =19438/1
+P   plane low I18 wk Buffer 840 =15120/1
+P   plane low S  Buffer 6688 =6688/1
+P   plane low wk Buffer 5186 =5186/1
+P   plane low wk Buffer 4618 =4618/1
+P   plane low wk Buffer 2720 =2720/1
+P   plane low S  Buffer 1320 =2640/2
+P   plane low S  Buffer 2241 =2241/1
+P   plane low S  Buffer 1952 =1952/1
+P   plane low S  Buffer 1926 =1926/1
+P   plane low I1 wk Buffer 1812 =1812/1
+P   plane low S  Buffer 904 =1808/2
+P   plane low S  Buffer 1425 =1425/1
+P   plane low wk Buffer 666 =1332/2
+W plane medium tri 152565 max 152569 draw 72 (main 117477/51) js 4.9 fps 4.4 lights 2/1 shadow true true pr 1 390x718 geo 85 tex 62 ph fly | all pick:130792/86 pick:100502/74 pick:99490/70 fly:127474/94 fly:115513/39 fly:149203/68 fly:144283/68 fly:152565/72 fly:111275/52
+P   plane medium wk Buffer 19438 =19438/1
+P   plane medium wkol Buffer 19438 =19438/1
+P   plane medium I18 wk Buffer 840 =15120/1
+P   plane medium S  Buffer 7616 =7616/1
+P   plane medium S  Buffer 7014 =7014/1
+P   plane medium wk Buffer 5186 =5186/1
+P   plane medium wkol Buffer 5186 =5186/1
+P   plane medium wk Buffer 4618 =4618/1
+P   plane medium wkol Buffer 4618 =4618/1
+P   plane medium I2 wk Buffer 1812 =3624/1
+P   plane medium I2 wkol Buffer 1812 =3624/1
+P   plane medium wk Buffer 660 =1980/3
+P   plane medium I1 wk Buffer 1600 =1600/1
+P   plane medium I1 wkol Buffer 1600 =1600/1
+W plane high tri 144762 max 182582 draw 110 (main 110072/90) js 2.6 fps 8.9 lights 2/1 shadow true true pr 1 390x718 geo 78 tex 41 ph fly | all pick:131170/88 pick:139698/94 pick:132690/92 fly:144762/110 fly:119098/42 fly:107970/40 fly:106742/44 fly:109158/47
+P   plane high wk Buffer 19438 =19438/1
+P   plane high wkol Buffer 19438 =19438/1
+P   plane high I18 wk Buffer 840 =15120/1
+P   plane high wk Buffer 4618 =4618/1
+P   plane high wkol Buffer 4618 =4618/1
+P   plane high wk Buffer 3504 =3504/1
+P   plane high wkol Buffer 3504 =3504/1
+P   plane high wk Buffer 2720 =2720/1
+P   plane high wkol Buffer 2720 =2720/1
+P   plane high wkworld Buffer 1320 =1320/1
+P   plane high wkworld Sphere 1216 =1216/1
+P   plane high wk Buffer 434 =868/2
+P   plane high wkol Buffer 434 =868/2
+P   plane high wk Buffer 380 =380/1
