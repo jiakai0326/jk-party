@@ -7,7 +7,7 @@
   // 在房间里选了游戏：先把它要的几包一包一包读好，按「开始」就不用等
   var lzW = '', lzQ = [], lzWt = 0; const lzG = '@lzg'; function lzWarm(g) { if (g === lzW || !lzG[g]) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
   // 游戏那几包放在 html 最后面：大厅先出来，它们还在后面下载。进房间之前要等全部到（joinRoom）。lzIn = 到齐了
-  const lzIn = () => !!document.getElementById('lzEnd'), lzLen = () => { let n = 0; for (const e of document.querySelectorAll('script[id^=lz]')) for (const c of e.childNodes) n += c.length || 0; return n; };
+  const lzIn = () => typeof lzG === 'string' || !!document.getElementById('lzEnd'), lzLen = () => { let n = 0; for (const e of document.querySelectorAll('script[id^=lz]')) for (const c of e.childNodes) n += c.length || 0; return n; };
   // 等到齐：回 0 = 好了，1 = 他按了别的，2 = 断了（15 秒没有再收到东西；浏览器自己说收完了可是没有结尾，3 秒）
   async function lzWait(gone) { let n = -1, at = Date.now(); while (!lzIn()) { if (gone()) return 1; const m = lzLen(), T = window.__elT || 15000; if (m !== n) { n = m; at = Date.now(); } if (Date.now() - at > (document.readyState === 'loading' ? T : Math.min(T, 3000))) return 2; loading(`还在下载游戏 ${Math.min(99, Math.round(m / (lzG.$n || 4e6) * 100))}%…`); await new Promise(z => setTimeout(z, 300)); } return gone() ? 1 : 0; }
   function lzStep() { lzWt = 0; if (lzQ.length && !lzIn()) { lzWt = setTimeout(lzStep, 1000); return; } const k = lzQ.shift(); if (k == null) return; Lz(k); if (lzQ.length) lzWt = setTimeout(lzStep, 200); }
