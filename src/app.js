@@ -1379,33 +1379,6 @@
     if (mine && mine.delta < 0) setTimeout(() => sfx.lose(), T0 + 500);
   }
 
-  // 结算动画（在桌子上）：第一名先收钱，输给他的人筹码全部飞过去；然后第二、第三；剩下的一起
-  function payFx(key, order, duels, you, done) {
-    if (!fx.once('pay:' + key)) return;
-    const sel = id => (id === you ? '#meAv' : `[data-seat="${id}"] .av`);
-    const unspot = () => $$('.spot').forEach(e => e.classList.remove('spot'));
-    const wins = order.map(id => ({ id, pays: duels.filter(d => d.win === id) })).filter(w => w.pays.length);
-    const steps = wins.slice(0, 3).map(w => [w]); if (wins.length > 3) steps.push(wins.slice(3));
-    const MED = ['🥇 第一名', '🥈 第二名', '🥉 第三名'];
-    let t = 1000; setTimeout(() => sfx.drum(), 560); setTimeout(() => sfx.drum(), 740);
-    steps.forEach((grp, si) => {
-      const solo = grp.length === 1;
-      setTimeout(() => {
-        unspot(); let nsnd = 0;
-        grp.forEach(w => {
-          const tot = w.pays.reduce((s, d) => s + d.amt, 0);
-          if (solo) { const el = $(w.id === you ? '.meh' : `[data-seat="${w.id}"]`); if (el) el.classList.add('spot'); }
-          w.pays.forEach(d => { fx.fly(sel(d.lose), sel(w.id), solo ? clamp(d.mult + 1, 2, 4) : 1, { gap: 55, dur: 540, snd: nsnd++ < 6 }); if (solo) fx.pop(sel(d.lose), '-' + d.amt, 'dn'); });
-          setTimeout(() => fx.pop(sel(w.id), '+' + tot, 'up big'), 560);
-          if (w.id === you) setTimeout(() => { if (si === 0) { sfx.big(); fx.confetti(); } else sfx.win(); fx.vib(40); }, 520);
-          if (solo) fx.banner(`<b>${MED[si]}</b><span>${esc(pname(w.id))}</span><i>${w.pays.length} 个人给他钱　+${tot}</i>`, si === 0 ? 1450 : 1100);
-        });
-        if (!solo) fx.banner(`<span>其他人互相结算</span>`, 900);
-      }, t);
-      t += si === 0 ? 1550 : solo ? 1180 : 950;
-    });
-    setTimeout(() => { unspot(); done(); }, t + 120);
-  }
 
   const NDG_RULES = `<div class="zoom" id="rulesX"><div class="rules" onclick="event.stopPropagation()"><h3>📜 牛冬菇规则</h3>
     <p><b>每一关</b>：每两个人互相比，赢的拿 底注 × 倍数。</p>
