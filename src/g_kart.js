@@ -852,7 +852,7 @@
     else if (kind === 1) parts.push([new T3.SphereGeometry(1, 12, 9), col, [0, 0.72, 0], null, [0.95, 0.5, 1.55]], [new T3.SphereGeometry(0.5, 10, 8), '#f4f1e8', [0, 0.78, 1.25], null, [1, 0.5, 0.8]], [B(0.9, 0.5, 0.22), dark, [0, 1.1, -0.8]], [new T3.ConeGeometry(0.3, 0.9, 6), '#f4f1e8', [0, 1.05, -1.55], [-1.2, 0, 0]]);
     else parts.push([B(1.6, 0.5, 2.9), col, [0, 0.68, 0]], [B(1.6, 0.6, 0.9), col, [0, 1.2, -1.0]], [B(1.3, 0.34, 0.5), '#f4f1e8', [0, 1.0, 1.25]], [B(0.9, 0.5, 0.2), dark, [0, 1.15, -0.45]], [B(1.75, 0.12, 0.3), dark, [0, 0.5, 1.55]]);
     const g = new T3.Group(), body = new T3.Mesh(kat3Merge(parts), r3.LV()); g.add(body);
-    const a = chx3(id, { h: 2.25, even: true, ring: false, shadow: false, outline: false, lod: 1 }); a.g.position.set(0, 0.42, -0.2); a.set('drive'); g.add(a.g);
+    const a = chx3(id, { h: 2.25, even: true, ring: false, shadow: false, outline: false, lod: 1, fast: true }); a.g.position.set(0, 0.42, -0.2); a.set('drive'); g.add(a.g);
     const flame = new T3.Mesh(new T3.ConeGeometry(0.3, 1.5, 8), new T3.MeshBasicMaterial({ color: 0xffb02e, transparent: true, opacity: 0.9, depthWrite: false })); flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.62, -2.15); flame.visible = false; g.add(flame);
     const shield = new T3.Mesh(new T3.SphereGeometry(2.1, 14, 10), new T3.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.28, depthWrite: false })); shield.position.y = 0.9; shield.visible = false; g.add(shield);
     const sh = new T3.Mesh(new T3.CircleGeometry(1.5, 14), new T3.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; r3.scene.add(sh);
@@ -860,7 +860,7 @@
   }
   function kat3Who(m, c, dt, now) { // 车上的人：转弯跟着歪、飞起来和冲线举手、被整就晕、脸照心情换
     const a = m.a, up = c.fin || c.y > 0.9 || c.rt > 0, an = c.fin && kat.rk.indexOf(c.id) > 2 ? 'cry' : up ? 'cheer' : 'drive', md = katMood(c, now); if (m.an !== an) { m.an = an; a.set(an); } if (m.md !== md) { m.md = md; a.face(md); }
-    a.steer(clamp((c.st || 0) + (c.dr ? (c.dd || 0) * 0.5 : 0), -1, 1)); const t = c.sp > 0 ? now / 60 : 0, bo = c.bo > 0 ? -0.16 : c.sn > 0 ? 0.22 : 0; m.tb = (m.tb || 0) + (bo - (m.tb || 0)) * Math.min(1, dt * 9); a.g.rotation.set(m.tb, 0, t ? Math.sin(t) * 0.3 : 0); a.g.position.y = 0.42 + (t ? Math.abs(Math.sin(t * 0.7)) * 0.35 : 0); rcSee(a, m.g, kat.r3.cam, c.x, 1, c.z); a.tick(dt);
+    a.steer(clamp((c.st || 0) + (c.dr ? (c.dd || 0) * 0.5 : 0), -1, 1)); const t = c.sp > 0 ? now / 60 : 0, bo = c.bo > 0 ? -0.16 : c.sn > 0 ? 0.22 : 0; m.tb = (m.tb || 0) + (bo - (m.tb || 0)) * Math.min(1, dt * 9); a.g.rotation.set(m.tb, 0, t ? Math.sin(t) * 0.3 : 0); a.g.position.y = 0.42 + (t ? Math.abs(Math.sin(t * 0.7)) * 0.35 : 0); rcSee(a, m.g, kat.r3.cam, c.x, 1, c.z); a.tick(dt, m.foc);
   }
   function kat3Draw(G, el, dt, W, H, foc) {
     const r3 = kat.r3, T = kat.T, cam = r3.cam, now = performance.now(), land = katLand(W, H);
@@ -879,7 +879,7 @@
       g.visible = c === foc || Math.hypot(c.x - cam.position.x, c.z - cam.position.z) > 3.2; // 贴在镜头上的车先不画（不然整个画面被挡住）
       m.body.visible = !(c.inv > 0 && c.sp <= 0 && !(c.rt > 0) && Math.floor(now / 90) % 2); // 刚被打完：闪一闪，暂时不会再中
       m.flame.visible = c.bo > 0; if (m.flame.visible) { const k = 0.8 + Math.random() * 0.5; m.flame.scale.set(c.rt > 0 ? k * 2 : k, k * (c.rt > 0 ? 2.6 : c.bk > 1.4 ? 1.5 : 1), c.rt > 0 ? k * 2 : k); m.flame.material.color.setHex(c.cb > 2 ? 0xff5ad0 : c.rt > 0 ? 0xff6a2a : 0xffb02e); }
-      if (g.visible) kat3Who(m, c, dt, now);
+      m.foc = c === foc; if (g.visible) kat3Who(m, c, dt, now);
       m.shield.visible = c.sh > 0; if (m.shield.visible) m.shield.material.opacity = c.sh < 2 && c === kat.me ? 0.12 + 0.2 * (Math.floor(now / 150) % 2) : 0.28;
       m.sh.position.set(c.x, 0.17, c.z); m.sh.scale.setScalar(1 / (1 + (c.y || 0) * 0.3));
       if ((c.dr || c.bo > 0 || c.sur) && c.y < 0.1 && c.v > 6 && now - (m.pf || 0) > 70) { m.pf = now; kat.puffs.push({ x: c.x - Math.sin(c.h) * 1.5 + (Math.random() - 0.5), z: c.z - Math.cos(c.h) * 1.5 + (Math.random() - 0.5), t: 0, k: c.bo > 0 ? 1 : c.dr ? (c.dc >= KAT.D2 ? 3 : c.dc >= KAT.D1 ? 2 : 0) : 4 }); if (kat.puffs.length > 14) kat.puffs.shift(); }

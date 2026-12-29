@@ -542,7 +542,7 @@
   }
   function obPerson(id, ch) { // 人物一关一关沿用；队伍 / 皇冠变了只换帽子
     const r3 = ob.r3, T = r3.T, w = r3.who[id] || (r3.who[id] = {}), key = ch.crown ? 'crown' : ch.tm != null ? OB_TC[ch.tm] : pcolor(id);
-    if (!w.a) { w.a = chx3(id, { h: OB.H, even: true, ring: false, shadow: false, outline: false, lod: 1 }); w.an = w.md = ''; }
+    if (!w.a) { w.a = chx3(id, { h: OB.H, even: true, ring: false, shadow: false, outline: false, lod: 1, fast: true }); w.an = w.md = ''; }
     if (w.key !== key) { w.key = key; const ge = obHatG(ch.crown ? 'crown' : 'pud', key); if (w.hat) { w.hat.geometry.dispose(); w.hat.geometry = ge; } else { w.hat = new T.Mesh(ge, r3.mat.vc); w.hat.position.y = -0.05; w.a.head.add(w.hat); } }
     ch.a = w.a; ch.w = w; w.a.g.position.set(0, -0.55, 0); w.a.g.rotation.set(0, 0, 0); ch.tg.add(w.a.g);
   }
@@ -631,7 +631,7 @@
       ch.tg.scale.set(k, sq, k); ch.tg.position.y = 0.55 * sq;
       if (b.st > 0) { ch.tg.rotation.set(b.roll, 0, Math.sin(b.roll * 0.7) * 0.5); ch.tg.position.y = 0.6; } else ch.tg.rotation.set(0, 0, 0);
       if (ch.a && dt) { const a = ch.a, w = ch.w, mv = b.walk - (ch.wk || 0) > dt * 0.25; ch.wk = b.walk; const an = obAnim(G, id, b, over, mv), md = obMood(G, id, b, t, over); if (w.an !== an) { w.an = an; a.set(an); } if (w.md !== md) { w.md = md; a.face(md); }
-        const hs = clamp(1 + (sq - 1) * 2.4 + (b.st > 0 ? Math.sin(t * 26) * 0.25 : mv ? Math.sin(b.walk * 26) * 0.07 : 0), 0.5, 1.8), hk = 1 / Math.sqrt(hs); w.hat.scale.set(hk, hs, hk); w.hat.rotation.z = Math.sin(t * 9 + ch.ph) * (mv ? 0.09 : 0.03); a.tick(dt); }
+        const hs = clamp(1 + (sq - 1) * 2.4 + (b.st > 0 ? Math.sin(t * 26) * 0.25 : mv ? Math.sin(b.walk * 26) * 0.07 : 0), 0.5, 1.8), hk = 1 / Math.sqrt(hs); w.hat.scale.set(hk, hs, hk); w.hat.rotation.z = Math.sin(t * 9 + ch.ph) * (mv ? 0.09 : 0.03); rcSee(a, ch.tg, cam, b.x, b.y + 0.6, b.z); a.tick(dt, b === ob.fb || over); }
       const gy = obGround(L, b.x, b.z, t, b.y + 0.5); if (gy > -90) { ch.sh.visible = true; ch.sh.position.set(b.x, gy + 0.05, b.z); const sc = clamp(1 - (b.y - gy) * 0.16, 0.45, 1) * ch.ss; ch.sh.scale.set(sc, sc, sc); } }
   }
   function obSim(kind, seed, n, secs, lv) { // 测试 / 调难度用：不画画面，让 n 个电脑跑一关，回传谁第几秒过关 / 掉下去

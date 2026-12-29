@@ -993,7 +993,7 @@
     return rcMerge(L);
   }
   function zj3Man(id) { // 一个人：大家自己的人物（一次画完、远的自己变简单）+ 玩具枪 + 脚下影子（组队 = 队伍颜色的圈）
-    const r3 = zj.r3, T = r3.T, g = new T.Group(), G = zjG(), tm = G && G.team && G.team[id] != null ? G.team[id] : null, a = chx3(id, { h: 1.84, even: true, ring: false, shadow: false, outline: false, lod: 1, team: tm });
+    const r3 = zj.r3, T = r3.T, g = new T.Group(), G = zjG(), tm = G && G.team && G.team[id] != null ? G.team[id] : null, a = chx3(id, { h: 1.84, even: true, ring: false, shadow: false, outline: false, lod: 1, fast: true, team: tm });
     a.g.rotation.y = Math.PI; g.add(a.g); const gun = new T.Mesh(r3.gunG, r3.vc); gun.rotation.y = Math.PI; gun.scale.setScalar(0.92); gun.position.set(0, 0.02, 0.02); a.hr.add(gun);
     const glint = new T.Sprite(new T.SpriteMaterial({ map: r3.glowTex, transparent: true, depthWrite: false, fog: false })); glint.position.set(0.16, 1.45, -0.62); glint.visible = false; g.add(glint); // 开镜的反光
     const ring = new T.Mesh(tm != null ? r3.rgG : r3.shG, tm != null ? new T.MeshBasicMaterial({ color: ZJ_TC[tm], transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }) : r3.shM); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
