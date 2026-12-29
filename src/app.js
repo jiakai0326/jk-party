@@ -2710,7 +2710,7 @@
             if (g.res[V.you] != null && (!mg || mg.key !== key)) { mgStop(); mg = { key, type, ph: 'done', val: g.res[V.you], d: {}, iv: 0 }; } // 重新整理页面：已经交过成绩
             else if (!mg || mg.key !== key) { mgStop(); mg = { key, type, ph: 'intro', at: performance.now() + (M.intro || 3200), val: null, d: {}, c: 9, bot: isHost ? Object.fromEntries(g.ids.filter(isBot).map(id => [id, M.bot()])) : null }; mg.iv = setInterval(mgTick, 40); }
             mgPaint();
-          } else { mgStop(); if (g.ph === 'play' && !mgLive.iv) { const k = key; mgLive.iv = setInterval(() => { if (mgLive.key !== k || !S || S.game !== 'mini' || S.g.ph !== 'play') { clearInterval(mgLive.iv); mgLive.iv = 0; } else mgRivals(); }, 300); } } // 在旁边看的人也看得到大家的进度
+          } else { mgStop(); if (g.ph === 'play' && !mgLive.iv) { const L = mgLive; L.iv = setInterval(() => { if (mgLive !== L || !S || S.game !== 'mini' || S.g.ph !== 'play') { clearInterval(L.iv); L.iv = 0; } else mgRivals(); }, 300); } } // 在旁边看的人也看得到大家的进度
           if (g.ph === 'score') { mgScoreFx(V, g, M); mgNext(g); }
           if (g.ph === 'over' && fx.once('mi:' + V.gid + ':o')) { if (miniRank(g)[0] === V.you && g.ids.length > 1) { sfx.big(); fx.confetti(); } else sfx.win(); }
         },
@@ -4255,6 +4255,7 @@
       if (k2 !== ft.sentK || now - ft.sent > (my.f ? 400 : 1500)) { ft.sentK = k2; ft.sent = now; bcast({ t: 'fi', id: me.id, o: Math.round(my.off * 100) / 100, f: my.f ? 1 : 0, w: Math.round(my.tw * 10) / 10 }); }
       const gb = $('#ftGas'); if (gb) gb.style.setProperty('--g', my.gas.toFixed(2));
     }
+    for (const id in ft.inp) { const p = ft.inp[id]; if (p.f && id !== me.id && !isBot(id) && now - (p.at || 0) > 1600) p.f = false; } // 按着的人每 0.4 秒会讲一次；1.6 秒没消息 = 断线或锁屏了，不可以一直放下去
     // 电脑（房主算）
     if (role === 'host' && run) G.rings.forEach((r, k) => r.ids.forEach((id, i) => { if (isBot(id) && !ft.done[k] && !ft.rings[k].dead && !ft.rings[k].out) { ftBot(G, k, id, i, el, dt); if (ft.inp[id].f && Math.random() < dt * 8) ftPuff(k, ftSeats(G, k)[i]); } }));
     // 物理：大家都算（房主的算数，别人的会被房主的位置慢慢拉回去）
@@ -4350,7 +4351,7 @@
       if (!ft) return;
       if (m.t === 'fd' && role !== 'host') ftEvt(m);
       if (m.t === 'fo' && m.id !== me.id) ftOops(m.id);
-      if (m.t === 'fi' && m.id !== me.id && ft.inp[m.id]) Object.assign(ft.inp[m.id], { off: m.o, f: !!m.f, tw: m.w || 0 });
+      if (m.t === 'fi' && m.id !== me.id && ft.inp[m.id]) Object.assign(ft.inp[m.id], { off: m.o, f: !!m.f, tw: m.w || 0, at: performance.now() });
       if (m.t === 'fs' && role !== 'host') {
         if (m.w) ft.kTo = m.w; ft.kOn = !!m.i; if (m.g) m.g.forEach(id => ft.gone.add(id));
         m.r.forEach((v, k) => { const r = ft.rings[k]; if (!r) return; const lag = 0.06;

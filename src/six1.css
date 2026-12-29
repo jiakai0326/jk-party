@@ -74,3 +74,4 @@ html.kb .s6-code .s6-ts,html.kb .s6-code .s6-h{display:none}
 .stage:has(>.s6-code)>.top .ttl{font-size:13.5px}
 
 @media (orientation:portrait){.stage:has(>.s6-bl)>.top .mych{display:none}}
+@media (orientation:landscape) and (max-height:365px){.s6-pl.m{--h:52px}.s6-pl.s{--h:46px}.s6-y button{min-height:34px}}

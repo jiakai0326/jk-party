@@ -354,3 +354,4 @@ t_six1_shot:blast 90
 t_six1_shot:banluck 60
 t_six1_shot:crown 60
 t_six1_shot:many 90
+t_hunt1 90
