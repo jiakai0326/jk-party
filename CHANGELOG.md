@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.129.0 — 2026-12-30 03:26
+- 8 个游戏大更新：红蓝密码、Ban Luck、炸翻天、抢皇冠、百米冲刺、荡秋千、8 球、斯诺克
+- Previous README: `docs/archive/README_2026-12-30_0326.md`
+
 ## v0.128.0 — 2026-12-30 02:58
 - 3D 游戏改轻：破烂航空、碰碰车、搬家总动员、密室逃脱、街头格斗、墙后有人
 - Previous README: `docs/archive/README_2026-12-30_0258.md`
