@@ -1,0 +1,4 @@
+OLD frames 1500 ms p10 0.60 p25 0.70 median 0.80 p90 2.60 p99 5.40 mean 1.20 | gl median 0.40 | draws 27.9 tris 7816
+OLD avg hooks 0.09 aims 0.00 men 4.59 items 0.00 fx 0.33
+NEW frames 1500 ms p10 0.50 p25 0.70 median 0.80 p90 2.10 p99 5.40 mean 1.16 | gl median 0.40 | draws 28.0 tris 7822
+NEW avg hooks 0.06 aims 0.28 men 4.60 items 0.00 fx 0.21
