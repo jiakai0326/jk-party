@@ -1,0 +1,11 @@
+ok   开始 
+FRAME swing cd 直 n=231 avg=0.608ms max=16.9
+FRAME swing cd 横 n=221 avg=0.750ms max=48.3
+FRAME swing play 直 n=309 avg=0.830ms max=8.6
+FRAME swing play 横 n=309 avg=0.700ms max=5.2
+FRAME swing play2 直 n=330 avg=0.782ms max=20.4
+FRAME swing play2 横 n=326 avg=0.643ms max=13.0
+ok   真的有荡出去（100 米以上） 262
+ok   结束 
+ok   没有报错 []
+ALL OK
