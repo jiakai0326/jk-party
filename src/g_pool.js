@@ -578,9 +578,9 @@
   }
   function tqHost(now, g) {
     if (g.ph !== 'play' || tq.sim || tq.mineN >= 0 || !tq.shown || tq.shown.n !== g.n) return;
-    const id = tqShooter(g), bot = isBot(id), away = !bot && id !== me.id && !isOn(id);
+    const id = tqShooter(g), bot = isBot(id), away = !bot && id !== me.id && !awLive(id), wait = isOn(id) ? AWAY_S * 1000 : 6000; /* 画面关了（切去看讯息）：线还连着，也算不在，等久一点才帮他打 */
     if (away) { if (!tq.offAt) tq.offAt = now; } else tq.offAt = 0;
-    const cup = tqMid() != null, auto = !cup && role === 'host' && (bot || (away && now - tq.offAt > 6000)), mineAuto = tq.auto && id === me.id;
+    const cup = tqMid() != null, auto = !cup && role === 'host' && (bot || (away && now - tq.offAt > wait)), mineAuto = tq.auto && id === me.id;
     if ((auto || mineAuto) && !tq.bot) {
       tq.bot = { n: g.n }; if (away && !tq.fast) fx.toast(pname(id) + ' 不在，电脑帮他打这一杆');
       tq.botT = setTimeout(() => { const G = tqG(); if (tq && G && G.n === g.n && G.seed === g.seed && !tq.sim) tqBotGo(G, id, bot ? G.o.lv : mineAuto ? 2 : 1); }, tq.fast ? 0 : 650 + Math.random() * 600);
