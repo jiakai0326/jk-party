@@ -6,6 +6,7 @@ const syn = () => { // 同一段算的东西：平常写在里面 / 严格 eval 
   const o = {}; for (const m of ['in', 'strict', 'sloppy', 'in', 'strict', 'sloppy']) { const h = mk(m); h(2e5); const t = performance.now(); h(8e6); (o[m] = o[m] || []).push(Math.round(performance.now() - t)); } return o;
 };
 (async () => {
+  if (process.env.CI) require('child_process').spawnSync('npx', ['playwright', 'install', '--with-deps', 'webkit'], { stdio: 'inherit' });
   const out = [];
   for (const [en, E] of [['webkit', webkit], ['chromium', chromium]]) {
     const b = await E.launch(); { const p = await b.newPage(); out.push(en + ' 空白页 ' + JSON.stringify(await p.evaluate(syn))); await p.close(); }
