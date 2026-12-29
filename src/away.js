@@ -4,7 +4,7 @@
   // 每个游戏一条：AWAY[game](st, off) 改 st.g，没事做就 return false。off(id) = 这个真人不见很久了。判定都用游戏自己原本的函数，不另外写一套规则。
   const AWAY_S = 15, HOST_S = 12;
   const awSeen = {}, awOn = {}; let awAt = 0, awBack = 0, awTxt = '', awC = null;
-  const awIds = g => (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || [];
+  const awIds = g => { const l = (g && (g.ids || g.seats || g.order || g.p || g.inRound)) || []; return g && g.banker && !l.includes(g.banker) ? [...l, g.banker] : l; }; // Ban Luck 的庄家不在 g.ids 里面：漏了他，他断线大家就一直等
   // 锁屏 / 切去别的 app：手机的线还连着（要等几十秒才真的断），所以以前大家一直等他。现在手机自己先讲一声「我的画面关了」（跟着在线名单走，hid），
   // 别人就从那一刻开始算他不在；只是看一下讯息几秒就回来的人，时间还没到，什么都不会发生，回来就从零再算。
   const awHid = {};
