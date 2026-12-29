@@ -3393,14 +3393,15 @@
       if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || (x % 2 === 0 && y % 2 === 0)) grid[i] = 1;
       else if (!safe.has(i) && a < 0.7) { grid[i] = 2; if (b < 0.17) pwAt[i] = 'b'; else if (b < 0.36) pwAt[i] = 'r'; }
     }
+    const gc = (H >> 1) * W + ((W >> 1) | 1); if (!safe.has(gc)) { grid[gc] = 2; pwAt[gc] = 'g'; } // 🥇 中间的金箱子：火力全开（不用骰子，大家的地图一样）
     const ent = (id, i) => ({ id, c: sp[i % sp.length], pc: sp[i % sp.length], dir: -1, want: -1, alive: true, nb: 1, r: 2 });
     bl = { key, W, H, grid, pwAt, pw: new Map(), bombs: new Map(), fires: [], seq: 0, canvas: document.createElement('canvas'), local: fx.cd('blast:' + key, 3600), acc: 0, last: performance.now(), ring: 0,
       me: g.ids.includes(me.id) ? ent(me.id, g.ids.indexOf(me.id)) : null, rem: {}, bots: {}, dead: {}, kills: {}, told: [], sent: 0, sentK: '', botSent: 0, botK: {}, ended: false, endAt: 0, c: 9, keys: {} };
     g.ids.forEach((id, i) => { if (id === me.id) return; if (role === 'host' && isBot(id)) bl.bots[id] = ent(id, i); else bl.rem[id] = { ...ent(id, i), at: performance.now() }; });
     blBack(rel.get('blast:' + key));
     const kmap = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
-    bl.kd = e => { if (e.key in kmap) { e.preventDefault(); bl.keys[e.key] = 1; if (bl.me) bl.me.want = kmap[e.key]; } if (e.key === ' ') { e.preventDefault(); blDrop(bl.me); } };
-    bl.ku = e => { if (e.key in kmap) { delete bl.keys[e.key]; if (bl.me && bl.me.want === kmap[e.key]) bl.me.want = -1; } };
+    bl.kd = e => { if (e.key in kmap) { e.preventDefault(); bl.keys[e.key] = 1; if (bl.me) bl.me.want = s6Dir(kmap[e.key]); } if (e.key === ' ') { e.preventDefault(); blDrop(bl.me); } };
+    bl.ku = e => { if (e.key in kmap) { delete bl.keys[e.key]; if (bl.me && bl.me.want === s6Dir(kmap[e.key])) bl.me.want = -1; } };
     window.addEventListener('keydown', bl.kd); window.addEventListener('keyup', bl.ku);
     const loop = () => {
       if (!bl || bl.key !== key) return;
@@ -3411,7 +3412,7 @@
         bl.acc += dt; while (bl.acc >= BX.STEP) { bl.acc -= BX.STEP; blStep(G, tg); }
         blFrame(G, tg, now);
       }
-      blDraw(G, now, tg);
+      s6Boom(G, now, tg); // 画面在 g_six1.js
       bl.raf = requestAnimationFrame(loop);
     };
     bl.raf = requestAnimationFrame(loop);
@@ -3465,7 +3466,7 @@
     e.pc = e.c; if (!e.alive) return;
     const d = e.want; e.dir = d;
     if (d >= 0 && blFree(blNext(e.c, d))) e.c = blNext(e.c, d);
-    const p = bl.pw.get(e.c); if (p) { bl.pw.delete(e.c); if (p === 'b') e.nb = Math.min(5, e.nb + 1); else e.r = Math.min(7, e.r + 1); bcast({ t: 'bp', c: e.c }); if (e === bl.me) { sfx.eat(); fx.vib(20); } }
+    const p = bl.pw.get(e.c); if (p) { bl.pw.delete(e.c); if (p === 'g') { e.nb = Math.max(4, e.nb); e.r = Math.max(5, e.r); s6Gold(e.id); } else if (p === 'b') e.nb = Math.min(5, e.nb + 1); else e.r = Math.min(7, e.r + 1); bcast({ t: 'bp', c: e.c, ...(p === 'g' ? { g: e.id } : {}) }); if (e === bl.me) { sfx.eat(); fx.vib(20); } }
   }
   function blDanger(extra) { const z = new Set(); const add = (c, r) => blRay(c, r, x => { z.add(x); return false; }); for (const b of bl.bombs.values()) add(b.c, b.r); for (const f of bl.fires) f.cells.forEach(x => z.add(x)); if (extra) add(extra.c, extra.r); return z; }
   function blPath(from, goal, pass, max = 60) { // 最近的目标：回第一步的方向（-1 = 没有路；-2 = 就在这里）
@@ -3523,49 +3524,11 @@
     if (!bl.endAt) { bl.endAt = now; return; }
     if (now - bl.endAt < 1300) return;
     bl.ended = true;
-    const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0 }]));
+    const res = Object.fromEntries(G.ids.map(id => [id, { t: blLived(id, now), k: bl.kills[id] || 0, by: bl.dead[id] ? bl.dead[id].by || 0 : -1 }]));
     saveSure(st => { const gg = st.g; if (st.game !== 'blast' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; const rk = blRank(gg); gg.winT = gg.teams && res[rk[0]].t === 999999 ? blTeam(gg, rk[0]) : -1; if (gg.ids.length > 1) { if (gg.teams) { if (gg.winT >= 0) awardTeam(st, gg.ids.filter(id => blTeam(gg, id) === gg.winT)); else stampRes(st, {}); } else award(st, rk); } });
   }
-  function blDraw(g, now, tg) {
-    const c = bl.canvas, ctx = c.getContext('2d'), Wc = c.clientWidth, Hc = c.clientHeight; if (!Wc || !Hc) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(Wc * dpr) || c.height !== Math.round(Hc * dpr)) { c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0b100e'; ctx.fillRect(0, 0, Wc, Hc);
-    const W = bl.W, H = bl.H, top = 26, cs = Math.floor(Math.min(Wc / W, (Hc - top) / H)), ox = Math.round((Wc - cs * W) / 2), oy = top + Math.round((Hc - top - cs * H) / 2);
-    const X = i => ox + (i % W) * cs, Y = i => oy + ((i / W) | 0) * cs;
-    for (let i = 0; i < W * H; i++) {
-      const x = X(i), y = Y(i), t = bl.grid[i], xx = i % W, yy = (i / W) | 0;
-      if (t === 1) { const lava = bl.ring && Math.min(xx, yy, W - 1 - xx, H - 1 - yy) <= bl.ring && Math.min(xx, yy, W - 1 - xx, H - 1 - yy) > 0; ctx.fillStyle = lava ? '#5a211c' : '#3d4750'; ctx.fillRect(x, y, cs, cs); ctx.fillStyle = lava ? '#8a3a2c' : '#566370'; ctx.fillRect(x + 1, y + 1, cs - 2, cs * 0.42); }
-      else { ctx.fillStyle = (xx + yy) % 2 ? '#1a2a22' : '#1e3027'; ctx.fillRect(x, y, cs, cs); if (t === 2) { ctx.fillStyle = '#a8743a'; ctx.fillRect(x + 1.5, y + 1.5, cs - 3, cs - 3); ctx.strokeStyle = '#6e4a22'; ctx.lineWidth = 2; ctx.strokeRect(x + 3.5, y + 3.5, cs - 7, cs - 7); ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + cs - 4, y + cs - 4); ctx.stroke(); } }
-    }
-    const warn = tg + 3000 > BX.SHRINK ? Math.floor((tg + 3000 - BX.SHRINK) / BX.RING) + 1 : 0; // 3 秒内要缩的那一圈闪红
-    if (warn > bl.ring && Math.floor(now / 250) % 2) { ctx.fillStyle = 'rgba(226,59,46,.28)'; for (let i = 0; i < W * H; i++) { const xx = i % W, yy = (i / W) | 0; if (bl.grid[i] !== 1 && Math.min(xx, yy, W - 1 - xx, H - 1 - yy) === warn) ctx.fillRect(X(i), Y(i), cs, cs); } }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(cs * 0.56)}px sans-serif`;
-    for (const [i, p] of bl.pw) { ctx.fillStyle = p === 'b' ? '#2b4f7a' : '#7a3a1c'; ctx.beginPath(); ctx.arc(X(i) + cs / 2, Y(i) + cs / 2, cs * 0.4, 0, 7); ctx.fill(); ctx.fillText(p === 'b' ? '💣' : '🔥', X(i) + cs / 2, Y(i) + cs / 2 + 1); }
-    for (const b of bl.bombs.values()) { const k = clamp(1 - (b.at - tg) / BX.FUSE, 0, 1), s = 0.3 + 0.07 * Math.sin(now / (130 - k * 80)); ctx.fillStyle = k > 0.75 ? '#b3261c' : '#111'; ctx.beginPath(); ctx.arc(X(b.c) + cs / 2, Y(b.c) + cs / 2 + 1, cs * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(X(b.c) + cs * 0.68, Y(b.c) + cs * 0.24, cs * 0.09, 0, 7); ctx.fill(); }
-    for (const f of bl.fires) { const a = clamp((f.until - tg) / BX.FIRE, 0, 1); for (const i of f.cells) { ctx.fillStyle = `rgba(255,${Math.round(120 + a * 110)},40,${0.35 + a * 0.6})`; ctx.fillRect(X(i) + 1, Y(i) + 1, cs - 2, cs - 2); ctx.fillStyle = `rgba(255,245,200,${a * 0.8})`; ctx.fillRect(X(i) + cs * 0.28, Y(i) + cs * 0.28, cs * 0.44, cs * 0.44); } }
-    const f = clamp(bl.acc / BX.STEP, 0, 1);
-    const man = (e, mine) => {
-      if (!e.alive) return;
-      const px = X(e.pc) + (X(e.c) - X(e.pc)) * f + cs / 2, py = Y(e.pc) + (Y(e.c) - Y(e.pc)) * f + cs / 2, r = cs * 0.38;
-      ctx.fillStyle = blCol(g, e.id); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
-      ctx.strokeStyle = mine ? '#ffe08a' : 'rgba(0,0,0,.55)'; ctx.lineWidth = mine ? 3 : 1.5; ctx.stroke();
-      ctx.fillStyle = '#10100c'; ctx.font = `800 ${Math.round(cs * 0.4)}px sans-serif`; ctx.fillText(pname(e.id).slice(0, 1), px, py + 1);
-      if (mine && tg < 4000) { ctx.fillStyle = '#ffe08a'; ctx.font = '800 12px sans-serif'; ctx.fillText('▼ 你', px, py - r - 9); }
-    };
-    for (const e of Object.values(bl.rem)) man(e, false);
-    for (const e of Object.values(bl.bots)) man(e, false);
-    if (bl.me) man(bl.me, true);
-    const aliveN = g.ids.filter(id => !bl.dead[id]).length, secs = Math.max(0, Math.floor(tg / 1000));
-    ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#fff';
-    ctx.fillText(`⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}　还剩 ${aliveN} 人${tg > BX.SHRINK - 8000 && tg < BX.SHRINK ? '　地图快缩了！' : bl.ring ? '　地图在缩！' : ''}`, 10 + nzAt(0), 6);
-    if (bl.me) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffe08a'; ctx.fillText(`💣×${bl.me.nb}　🔥×${bl.me.r}　${bl.kills[me.id] || 0} 杀`, Wc - 10 - nzAt(1), 6); }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
-    if (tg < 0) { const n = Math.max(1, Math.ceil(-tg / 1000)); ctx.font = '900 96px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.strokeText(n, Wc / 2, Hc * 0.42); ctx.fillText(n, Wc / 2, Hc * 0.42); ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); ctx.fillText('左手走路，右手放炸弹。炸箱子拿道具', Wc / 2, Hc * 0.42 + 70); }
-    else if (bl.me && !bl.me.alive && g.ph === 'run') { ctx.font = '800 22px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.strokeText('你被炸了，看他们打', Wc / 2, top + 30); ctx.fillText('你被炸了，看他们打', Wc / 2, top + 30); }
-  }
   GAMES.blast = {
-    icon: '🧨', name: '炸翻天', sub: '放炸弹炸箱子、炸对手', how: '左手方向键走路，右手放炸弹。炸弹 2 秒后十字爆开，自己也会被炸。炸箱子拿道具（多一颗 💣、火更长 🔥）。60 秒后地图开始缩小。活到最后的赢。', tags: ['动作', '合作'], color: '#c8452b', min: 1, max: 12, chips: false, full: true,
+    icon: '🧨', name: '炸翻天', sub: '放炸弹炸箱子、炸对手', how: '左手方向键走路，右手放炸弹。炸弹 2 秒后十字爆开，自己也会被炸。炸箱子拿道具（多一颗 💣、火更长 🔥）。60 秒后地图开始缩小。中间的金箱子 = 火力全开。被炸死变成鬼，点地图还可以放小鬼炸弹。活到最后的赢。', tags: ['动作', '合作'], color: '#c8452b', min: 1, max: 12, chips: false, full: true,
     defaults: { teams: false },
     settings(V) { const o = gopt(V, 'blast'); return `<label>怎样分</label><div class="seg"><button class="${!o.teams ? 'on' : ''}" data-opt="blast:teams:false">每个人自己打</button><button class="${o.teams ? 'on' : ''}" data-opt="blast:teams:true">红蓝两队</button></div>`; },
     start(st, ids) { const big = ids.length > 6; return { ids: teamOrder(st, ids), seed: Math.floor(Math.random() * 1e9), W: big ? 13 : 11, H: big ? 17 : 13, teams: !!gopt(st, 'blast').teams && ids.length > 1, ph: 'run', results: null }; },
@@ -3576,24 +3539,21 @@
       const upd = (id, c, d) => { const r = bl.rem[id]; if (!r || !r.alive) return; if (r.c !== c) { const adj = Math.abs((r.c % bl.W) - (c % bl.W)) + Math.abs(((r.c / bl.W) | 0) - ((c / bl.W) | 0)) === 1; r.pc = adj ? r.c : c; r.c = c; } r.dir = d; r.at = now; };
       if (m.t === 'bm' && m.id !== me.id) upd(m.id, m.c, m.d);
       if (m.t === 'bM' && role !== 'host') for (const [id, c, d] of m.b) upd(id, c, d);
-      if (m.t === 'bb' && !bl.bombs.has(m.n) && m.own !== me.id && !bl.bots[m.own]) bl.bombs.set(m.n, { id: m.n, c: m.c, own: m.own, r: m.r, at: Math.max(m.e, tg + 250) });
-      if (m.t === 'bp') bl.pw.delete(m.c);
-      if (m.t === 'bd' && m.id !== me.id && !bl.bots[m.id]) { if (!bl.dead[m.id]) { bl.dead[m.id] = { t: m.at, by: m.by }; if (m.by && m.by !== m.id) bl.kills[m.by] = (bl.kills[m.by] || 0) + 1; if (bl.rem[m.id]) bl.rem[m.id].alive = false; if (m.by === me.id) { sfx.hit(); fx.toast('你炸到 ' + pname(m.id) + ' 了！'); } } }
+      if (m.t === 'bb' && !bl.bombs.has(m.n) && m.own !== me.id && !bl.bots[m.own]) bl.bombs.set(m.n, { id: m.n, c: m.c, own: m.own, r: m.r, at: Math.max(m.e, tg + 250), ...(m.g ? { g: 1 } : {}) });
+      if (m.t === 'bp') { bl.pw.delete(m.c); if (m.g && s6In(m.g)) s6Gold(m.g); }
+      if (m.t === 'bd' && m.id !== me.id && !bl.bots[m.id]) { if (!bl.dead[m.id]) { bl.dead[m.id] = { t: m.at, by: m.by }; if (m.by && m.by !== m.id) bl.kills[m.by] = (bl.kills[m.by] || 0) + 1; if (bl.rem[m.id]) bl.rem[m.id].alive = false; if (m.by === me.id) { sfx.hit(); fx.vib(40); } } }
     },
     render(V) {
       const g = V.g, done = g.ph === 'done', res = g.results || {}, rank = blRank(g), inGame = g.ids.includes(V.you);
-      const title = !done ? '' : g.teams ? (g.winT < 0 ? '平手' : (g.winT ? '🔵 蓝队' : '🔴 红队') + '赢了') : `🏆 ${esc(pname(rank[0]))} 活到最后`;
-      const end = done ? `<div class="endcard"><h3>${title}</h3><div class="sub">活越久排越前</div>
-        ${rank.map((id, i) => { const r = res[id] || { t: 0, k: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${g.teams ? '' : ['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="av sm" data-w="${id}" style="--c:${blCol(g, id)}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${r.t >= 999999 ? '没死' : Math.round(r.t / 1000) + ' 秒'} <small>${r.k} 杀</small></b></div>`; }).join('')}
-        <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="blAgain">再来一局</button><button class="btn" id="blLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
+      const end = done ? s6BoomEnd(V, g, rank, res) : '';
       return {
         html: `<div class="cv" id="blcv">${end}</div>${inGame && !done ? `<div class="bl-pad"><div class="bl-dp nohold" id="blDp"><i class="u">▲</i><i class="r">▶</i><i class="d">▼</i><i class="l">◀</i></div><button class="bl-bomb nohold" id="blBomb">💣<small>放炸弹</small></button></div>` : ''}`,
         bind() {
-          const s = blSetup(V), cv = $('#blcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
+          const s = blSetup(V), cv = $('#blcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); s.canvas.onpointerdown = s6Ghost;
           on('blAgain', lobby.start); on('blLobby', lobby.toLobby);
           const dp = $('#blDp'), bb = $('#blBomb');
           if (dp) { // 手指在方向盘上滑到哪边就往哪边走，放手就停
-            const set = e => { const r = dp.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const d = Math.hypot(dx, dy) < 10 ? -1 : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0; if (s.me) s.me.want = d; dp.dataset.d = d; };
+            const set = e => { const r = dp.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const d = Math.hypot(dx, dy) < 10 ? -1 : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0; if (s.me) s.me.want = s6Dir(d); dp.dataset.d = d; };
             dp.onpointerdown = e => { e.preventDefault(); try { dp.setPointerCapture(e.pointerId); } catch {} set(e); };
             dp.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') set(e); };
             dp.onpointerup = dp.onpointercancel = () => { if (s.me) s.me.want = -1; dp.dataset.d = -1; };

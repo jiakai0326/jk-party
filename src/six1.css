@@ -68,3 +68,6 @@ html.kb .s6-code .s6-ts,html.kb .s6-code .s6-h{display:none}
 .s6-nt{position:absolute;left:62%;top:4px;transform:translateX(-50%);z-index:4;white-space:nowrap}.s6-pl{--h:76px;--q:31%}.s6-pl.l{--h:62px;--q:31%}.s6-pl.m{--h:50px;--q:23.5%}.s6-pl.s{--h:38px;--q:19%}.s6-pl.m .s6-cd,.s6-pl.s .s6-cd{min-height:0}.s6-y{grid-column:2}.s6-y button{min-height:36px}
 .s6-my .meh{flex-wrap:wrap;gap:2px 7px}.s6-my .meh .tip{flex-basis:100%}.s6-my .meh b{max-width:none}
 }
+/* ── 🧨 炸翻天 ── */
+.bl-pad{transition:opacity .3s}.bl-pad.dead{opacity:.25;pointer-events:none}.bl-pad.dead *{pointer-events:none!important}
+.s6-how{display:block;font-size:12px;font-weight:600;color:#ffc9a8;line-height:15px}.s6-how:empty{display:none}
