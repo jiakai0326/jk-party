@@ -152,6 +152,13 @@
 
   // 🏷️ 结束时每个人一个好笑的称号（漂移小车、布丁大闯关、孤岛狙击共用）：L = [[分数(id), 至少几分, 文字(id, 分数)]…]，排前面的先挑人；一个称号只给一个人，全部人都有
   function rcFun(ids, L, rest) { const out = {}; for (const [f, min, t] of L) { const q = ids.filter(id => !out[id]).map(id => [id, +f(id) || 0]).filter(x => x[1] >= min).sort((a, b) => b[1] - a[1])[0]; if (q) out[q[0]] = t(q[0], q[1]); } ids.forEach((id, i) => { if (!out[id]) out[id] = rest(id, i); }); return out; }
+  function rcMerge(L) { // [[几何, 颜色, x, y, z, sx, sy, sz, rx, ry, rz], …] → 一份几何（颜色写在顶点里），一次就画完。布丁帽、皇冠、枪用
+    const T = THREE, m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3(), P = [], N = [], C = [], I = [];
+    for (const [g, col, x, y, z, sx, sy, sz, rx, ry, rz] of L) { m.compose(new T.Vector3(x || 0, y || 0, z || 0), q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0)), new T.Vector3(sx || 1, sy || sx || 1, sz || sx || 1)); nm.getNormalMatrix(m); c.set(col); const p = g.attributes.position, n = g.attributes.normal, b = P.length / 3;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); }
+      if (g.index) for (let i = 0; i < g.index.count; i++) I.push(b + g.index.getX(i)); else for (let i = 0; i < p.count; i++) I.push(b + i); g.dispose(); }
+    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('color', new T.Float32BufferAttribute(C, 3)); o.setIndex(I); return o;
+  }
   const rcFunH = (g, id) => (g.fun && typeof g.fun[id] === 'string' ? `<small class="fun">${esc(g.fun[id])}</small>` : '');
   // ── 小工具 ──
   const katG = () => S && S.phase === 'play' && S.game === 'kart' && S.g;
@@ -668,7 +675,7 @@
   function katOverlay(ctx, G, P, W, H, foc, el) { // 别人的名字、冲刺的速度线
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const id of G.ids) {
-      const c = katOf(id); if (!c || c === foc) continue; const p = P(c.x, (c.y || 0) + 2.5, c.z); if (!p || p.z > 1 || p.z < -1 || p.x < -40 || p.x > W + 40) continue; const d = Math.hypot(c.x - foc.x, c.z - foc.z); if (d > 70) continue;
+      const c = katOf(id); if (!c || c === foc) continue; const p = P(c.x, (c.y || 0) + 2.5, c.z); if (!p || p.z > 1 || p.z < -1 || p.x < -40 || p.x > W + 40 || (kat.r3 && !gfxWait(kat.r3) && p.y > H * 0.62)) continue; const d = Math.hypot(c.x - foc.x, c.z - foc.z); if (d > 70) continue; /* 在我后面、贴着镜头没画出来的车：名字也不画 */
       const nm = pname(id), rk = kat.rk.indexOf(id) + 1, t = (rk ? rk + ' ' : '') + (nm.length > 6 ? nm.slice(0, 6) + '…' : nm); ctx.font = '700 11px sans-serif'; const w = ctx.measureText(t).width + 12, hd = d < 48 && katHead(c, performance.now()), bad = kat.foe === id;
       ctx.globalAlpha = d > 45 ? 0.5 : 0.9; ctx.fillStyle = 'rgba(11,9,8,.62)'; katRR(ctx, p.x - w / 2, p.y - 9, w, 17, 8); ctx.fill(); ctx.fillStyle = G.team ? KAT_TC[G.team[id]] : pcolor(id); ctx.fillRect(p.x - w / 2 + 3, p.y - 5, 3, 9); ctx.fillStyle = '#f3ece0'; ctx.fillText(t, p.x + 2, p.y); if (hd) { const z = clamp(40 - d * 0.45, 20, 34); ctx.drawImage(hd, p.x - z / 2, p.y - 9 - z, z, z); } if (bad) { ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 2; katRR(ctx, p.x - w / 2, p.y - 9, w, 17, 8); ctx.stroke(); ctx.font = '700 11px sans-serif'; ctx.fillStyle = '#ff8a7a'; ctx.fillText('仇人', p.x, p.y + 15); } ctx.globalAlpha = 1;
     }

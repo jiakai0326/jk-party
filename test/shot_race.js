@@ -17,5 +17,17 @@ const { boot, client, sleep, done } = require('./lib'), VAR = { kart: 'kat', rus
       await X(() => { const k = window.__party.x('kat'), m = k.me; m.tot = k.T.N * 3 - 6; m.lapN = 2; for (const b of Object.values(k.bots)) { b.tot = k.T.N * 2.5; b.lapN = 2; } }); await sleep(3500); await P('fin'); await until(() => window.__party.state().g.ph === 'over'); await sleep(1500); await P('end'); await X(() => window.__party.lobby.toLobby()); await sleep(600);
     }
   }
+  if (K === 'rush') {
+    const live = async s => { await X(s => { const o = window.__party.x('ob'), P = window.__party, e = P.x('obEl')(P.state().g); o.tOff += s - e; }, s); await sleep(700); }, near = (f) => X(f => { const P = window.__party, o = P.x('ob'), m = o.me; Object.values(o.bots).forEach((b, i) => { b.x = m.x + ((i % 4) - 1.5) * 1.7; b.z = m.z - 1.6 - Math.floor(i / 4) * 1.8; b.y = m.y + 0.1; b.st = b.dv = b.fall = 0; b.out = 0; }); if (f) o.botsOff = 1; }, f);
+    for (const [i, k] of ['spin', 'climb', 'floor', 'tilt', 'ball'].entries()) {
+      await X(k => { window.__obKinds = k === 'ball' ? ['ball', 'spin', 'floor'] : [k, 'floor', 'tilt']; const O = window.__party.x('OB'); O.SLOW = 9; O.CD1 = 14; O.RACE_T = O.SURV_T = O.BALL_T = 900; }, k);
+      await start({ fill: 8, lv: 'mid' }); await sleep(2500);
+      if (!i) { await X(() => { const o = window.__party.x('ob'); if (o.stp) return; o.jq = 1; }); await sleep(1500); await P('dance'); }
+      await live(1.5); if (k === 'spin' || k === 'climb') await sleep(1500); await near(0); await sleep(250); await P(k);
+      if (k === 'spin') { await near(1); await X(() => { const P = window.__party, o = P.x('ob'), g = P.state().g, m = o.me, B = Object.values(o.bots); const w = B[7 % B.length] || B[0]; Object.assign(B[0], { x: m.x, z: m.z - 1.2, st: 0 }); B[1].st = 9; B[2].dv = 9; B[3].fin = 1; P.x('OB').TF = 6000; P.x('obTom')({ t: 'obr', r: 1, by: w.id, to: P.me.id, x: m.x, y: m.y, z: m.z }); o.foe = B[0].id; P.x('obSay')('😡 电脑 1 撞飞你！报仇去', 9000, 9); }); await sleep(300); await P('fun'); await X(() => { window.__party.x('OB').TF = 1050; });
+        await X(() => window.__party.save(st => { const g = st.g; g.ph = 'over'; g.rank = g.ids.slice(); g.win = g.rank[0]; g.fun = window.__party.x('obFunL')(g, g.rank); })); await sleep(1300); await c.page.setViewportSize({ width: 390, height: 760 }); await c.shot('race_rush_03_pod_p_' + W); await sleep(2600); n = 4; await P('end'); }
+      await X(() => window.__party.lobby.toLobby()); await sleep(700);
+    }
+  }
   console.log('ERRORS', JSON.stringify(await done([c])));
 })().catch(e => { console.error('ERR', e); process.exit(1); });
