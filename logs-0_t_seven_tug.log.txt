@@ -1,0 +1,5 @@
+FRAME tug wait n=4 avg=0.000ms max=0.0
+FRAME tug play n=0 avg=0.000ms max=0.0
+ok   结束 
+ok   没有报错 []
+ALL OK

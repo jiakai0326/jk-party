@@ -1,0 +1,4 @@
+FRAME flap fly n=567 avg=0.428ms max=11.2
+ok   结束 
+ok   没有报错 []
+ALL OK
