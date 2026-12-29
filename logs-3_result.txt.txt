@@ -1,0 +1,19 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:d 328s lane 1 | exit 1; 4 FAIL line(s): FAIL 剪线：动手修好、加钱 | will run it again alone
+    | FAIL 剪线：动手修好、加钱
+    | FAIL 对频率：动手修好、加钱
+    | FAIL 打密码：动手修好、加钱
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_plane_ui:d alone (try 2 of 2) ...
+FAIL t_plane_ui:d 328s lane 1 | exit 1; 3 FAIL line(s): FAIL 剪线：动手修好、加钱 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 剪线：动手修好、加钱
+    | FAIL 转阀门：动手修好、加钱
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+::error title=FAIL t_plane_ui d (twice)::second try: exit 1; 3 FAIL line(s): FAIL 剪线：动手修好、加钱%0AFAIL 剪线：动手修好、加钱%0AFAIL 转阀门：动手修好、加钱%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'%0Afirst try: exit 1; 4 FAIL line(s): FAIL 剪线：动手修好、加钱%0AFAIL 剪线：动手修好、加钱%0AFAIL 对频率：动手修好、加钱%0AFAIL 打密码：动手修好、加钱%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_plane_ui:d [exit 1; 3 FAIL line(s): FAIL 剪线：动手修好、加钱]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 10.9 min
+::error title=RED::FAIL t_plane_ui:d 328s%0A10.9 min
+seconds: t_plane_ui:d 328

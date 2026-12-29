@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:a 54s lane 1 | exit 1; 1 FAIL line(s): FAIL ERR page.click: Timeout 30000ms exceeded. | will run it again alone
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_plane_ui:a alone (try 2 of 2) ...
+PASSED ON RERUN t_plane_ui:a 184s lane 1 | first try failed: exit 1; 1 FAIL line(s): FAIL ERR page.click: Timeout 30000ms exceeded. [1/1, 4.0 min]
+::warning title=PASSED ON RERUN t_plane_ui a::first try failed: exit 1; 1 FAIL line(s): FAIL ERR page.click: Timeout 30000ms exceeded.%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+PASSED ON RERUN (1): t_plane_ui:a [first: exit 1; 1 FAIL line(s): FAIL ERR page.click: Timeout 30000ms exceeded.]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 4.0 min
+::notice title=GREEN::PASSED ON RERUN t_plane_ui:a 184s%0A4.0 min
+seconds: t_plane_ui:a 54
