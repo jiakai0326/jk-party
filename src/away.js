@@ -19,6 +19,7 @@
   const awDone = (ids, off, has, min = 1) => { const h = ids.filter(id => !isBot(id)), a = h.filter(id => !off(id)); return a.length > 0 && a.length < h.length && a.every(has) && ids.filter(has).length >= min; }; // 在的人都交了（投了），只差不在的人 = 可以往下走，跟房主按「不等了」一样
   const AWAY_DUE_CO = {};
   const AWAY = {
+    street: sfAway, // g_street.js：没选派别帮他选；打到一半不见，电脑接手
     maid(st, off) { const g = st.g, c = g.ids[g.turn]; if (g.ph !== 'play' || !off(c)) return false; return maidDraw(st, c, Math.floor(Math.random() * g.hands[maidFrom(g)].length)); },
     gomoku(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; goPut(st, goBot(g.b, g.turn)); },
     c4(st, off) { const g = st.g; if (g.ph !== 'play' || !off(g.p[g.turn])) return false; c4Put(st, c4Drop(g.b, c4Bot(g.b, g.turn))); },
