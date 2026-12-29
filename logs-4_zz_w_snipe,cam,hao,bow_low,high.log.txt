@@ -1,0 +1,92 @@
+W snipe low tri 11207 max 11451 draw 65 (main 11207/65) js 1.9 fps 32.2 lights 2/0 shadow false true pr 1 390x718 geo 52 tex 8 ph play | all play:10781/55 play:11137/61 play:11207/65 play:10689/58 play:10675/51
+P   snipe low I473  Cone 9 =4257/1
+P   snipe low I28  Dodecahedron 36 =1008/1
+P   snipe low I84  Box 12 =1008/1
+P   snipe low  Capsule 208 =624/3
+P   snipe low I24  Cylinder 24 =576/1
+P   snipe low I42  Box 12 =504/1
+P   snipe low I24  Cone 21 =504/1
+P   snipe low  Sphere 140 =420/3
+P   snipe low  Sphere 110 =330/3
+P   snipe low I18  Box 12 =216/1
+P   snipe low  Cylinder 32 =192/6
+P   snipe low  Ring 192 =192/1
+P   snipe low  Cylinder 192 =192/1
+P   snipe low  Box 12 =180/15
+W snipe high tri 12120 max 12138 draw 80 (main 12120/80) js 1.4 fps 35.0 lights 2/0 shadow false true pr 1 390x718 geo 63 tex 8 ph play | all play:10714/53 play:11378/66 play:12052/80 play:12120/80 play:12040/78
+P   snipe high I466  Cone 9 =4194/1
+P   snipe high I28  Dodecahedron 36 =1008/1
+P   snipe high I84  Box 12 =1008/1
+P   snipe high  Capsule 208 =832/4
+P   snipe high I24  Cylinder 24 =576/1
+P   snipe high  Sphere 140 =560/4
+P   snipe high I42  Box 12 =504/1
+P   snipe high I24  Cone 21 =504/1
+P   snipe high  Sphere 110 =440/4
+P   snipe high  Cylinder 32 =288/9
+P   snipe high  Box 12 =276/23
+P   snipe high I18  Box 12 =216/1
+P   snipe high  Ring 192 =192/1
+P   snipe high  Cylinder 192 =192/1
+W cam low tri 6965 max 6965 draw 69 (main 6924/69) js 0.8 fps 49.4 lights 2/0 shadow false true pr 1 390x718 geo 75 tex 10 ph play | all play:1577/19 play:1577/19 play:1673/23 play:6965/69 over:6869/65
+P   cam low  Sphere 140 =5040/36
+P   cam low  Sphere 192 =1152/6
+P   cam low  Box 12 =180/15
+P   cam low  Cylinder 72 =144/2
+P   cam low  Cylinder 144 =144/1
+P   cam low  Circle 72 =72/1
+P   cam low  Circle 20 =40/2
+P   cam low  Buffer 2 =8/4
+W cam high tri 2597 max 2597 draw 25 (main 2556/25) js 0.6 fps 60.0 lights 2/0 shadow false true pr 1 390x508 geo 23 tex 2 ph play | all play:2597/25 play:2597/25 play:2597/25 play:2597/25 play:2597/25
+P   cam high  Sphere 140 =1680/12
+P   cam high  Sphere 192 =384/2
+P   cam high  Cylinder 144 =144/1
+P   cam high  Circle 72 =72/1
+P   cam high  Cylinder 72 =72/1
+P   cam high  Box 12 =36/3
+P   cam high  Circle 20 =20/1
+P   cam high  Buffer 2 =4/2
+W hao low tri 7170 max 7182 draw 127 (main 7058/127) js 1.4 fps 60.0 lights 3/0 shadow false true pr 1 390x508 geo 134 tex 9 ph play | all play:3916/73 play:5778/85 play:7170/127 play:5214/85 play:4242/78
+P   hao low  Sphere 468 =1404/3
+P   hao low  Sphere 192 =1152/6
+P   hao low  Sphere 270 =810/3
+P   hao low  Sphere 80 =480/6
+P   hao low  Box 12 =324/27
+P   hao low  Cylinder 96 =192/2
+P   hao low  Cylinder 32 =192/6
+P   hao low  Ring 48 =192/4
+P   hao low  Cylinder 56 =168/3
+P   hao low  Cylinder 48 =48/1
+P   hao low  Cone 12 =48/4
+P   hao low  Circle 16 =48/3
+P   hao low  Plane 2 =14/7
+P   hao low  Buffer 2 =8/4
+W hao high tri 5120 max 5120 draw 82 (main 5088/82) js 1.4 fps 60.0 lights 3/0 shadow false true pr 1 390x508 geo 137 tex 9 ph play | all play:3350/57 play:5022/113 play:4148/75 play:5120/82 play:4052/73
+P   hao high  Sphere 468 =1404/3
+P   hao high  Sphere 192 =1152/6
+P   hao high  Sphere 270 =810/3
+P   hao high  Sphere 80 =480/6
+P   hao high  Box 12 =336/28
+P   hao high  Cylinder 96 =192/2
+P   hao high  Cylinder 32 =192/6
+P   hao high  Cylinder 56 =168/3
+P   hao high  Cylinder 48 =48/1
+P   hao high  Cone 12 =48/4
+P   hao high  Ring 48 =48/1
+P   hao high  Circle 16 =48/3
+P   hao high  Plane 2 =14/7
+P   hao high  Buffer 2 =4/2
+W bow low tri 342 max 342 draw 12 (main 342/12) js 1.0 fps 33.3 lights 2/0 shadow false true pr 1 390x652 geo 10 tex 3 ph play | all play:342/12 play:342/12 play:342/12 play:342/12 play:342/12
+P   bow low  Cylinder 128 =128/1
+P   bow low  Cylinder 64 =128/2
+P   bow low  Cylinder 32 =32/1
+P   bow low  Cone 30 =30/1
+P   bow low  Box 12 =12/1
+P   bow low  Plane 2 =10/5
+W bow high tri 342 max 342 draw 12 (main 342/12) js 0.9 fps 33.9 lights 2/0 shadow false true pr 1 390x652 geo 10 tex 3 ph play | all play:342/12 play:342/12 play:342/12 play:342/12 play:342/12
+P   bow high  Cylinder 128 =128/1
+P   bow high  Cylinder 64 =128/2
+P   bow high  Cylinder 32 =32/1
+P   bow high  Cone 30 =30/1
+P   bow high  Box 12 =12/1
+P   bow high  Plane 2 =10/5
