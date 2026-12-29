@@ -1,0 +1,45 @@
+PARTS low 68160 info 66313 76 shadow true
+PARTS   low wk  BufferGeometry 1722x = 10332/6/6/1
+PARTS   low INST   SphereGeometry 18x = 8064/448/1/0
+PARTS   low INST   CapsuleGeometry 126x = 6678/53/1/0
+PARTS   low wkgr wkground BufferGeometry 6272x = 6272/1/1/0
+PARTS   low  wkworld BufferGeometry 5294x = 5294/1/1/0
+PARTS   low INST   SphereGeometry 80x = 4240/53/1/0
+PARTS   low INST   SphereGeometry 30x = 3420/114/2/0
+PARTS   low wk  BufferGeometry 2692x = 2692/1/1/0
+PARTS   low wk  BufferGeometry 248x = 2480/10/10/0
+PARTS   low INST   BufferGeometry 36x = 2160/60/5/0
+PARTS   low INST   SphereGeometry 40x = 2120/53/1/0
+PARTS   low wk  BufferGeometry 2086x = 2086/1/1/1
+PARTS   low wk  BufferGeometry 1002x = 2004/2/2/0
+PARTS   low  wkworld SphereGeometry 1216x = 1216/1/1/0
+PARTS medium 97474 info 89142 63 shadow true
+PARTS   medium INST   SphereGeometry 56x = 25088/448/1/0
+PARTS   medium wk  BufferGeometry 1722x = 10332/6/6/1
+PARTS   medium wkol  BufferGeometry 1722x = 10332/6/6/0
+PARTS   medium INST   CapsuleGeometry 126x = 6678/53/1/0
+PARTS   medium wkgr wkground BufferGeometry 6272x = 6272/1/1/0
+PARTS   medium  wkworld BufferGeometry 5294x = 5294/1/1/0
+PARTS   medium INST   SphereGeometry 80x = 4240/53/1/0
+PARTS   medium INST   SphereGeometry 30x = 3420/114/2/0
+PARTS   medium wk  BufferGeometry 2692x = 2692/1/1/0
+PARTS   medium wk  BufferGeometry 248x = 2480/10/10/0
+PARTS   medium INST   BufferGeometry 36x = 2160/60/5/0
+PARTS   medium INST   SphereGeometry 40x = 2120/53/1/0
+PARTS   medium wk  BufferGeometry 2086x = 2086/1/1/1
+PARTS   medium wkol  BufferGeometry 2086x = 2086/1/1/0
+PARTS high 99538 info 97691 81 shadow true
+PARTS   high INST   SphereGeometry 56x = 25088/448/1/0
+PARTS   high wk  BufferGeometry 1722x = 10332/6/6/1
+PARTS   high wkol  BufferGeometry 1722x = 10332/6/6/0
+PARTS   high INST   CapsuleGeometry 126x = 6678/53/1/0
+PARTS   high wkgr wkground BufferGeometry 6272x = 6272/1/1/0
+PARTS   high  wkworld BufferGeometry 5294x = 5294/1/1/0
+PARTS   high INST   SphereGeometry 80x = 4240/53/1/0
+PARTS   high INST   SphereGeometry 30x = 3420/114/2/0
+PARTS   high wk  BufferGeometry 2692x = 2692/1/1/0
+PARTS   high wk  BufferGeometry 248x = 2480/10/10/0
+PARTS   high INST   BufferGeometry 36x = 2160/60/5/0
+PARTS   high INST   SphereGeometry 40x = 2120/53/1/0
+PARTS   high wk  BufferGeometry 2086x = 2086/1/1/1
+PARTS   high wkol  BufferGeometry 2086x = 2086/1/1/0

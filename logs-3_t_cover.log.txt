@@ -1,0 +1,40 @@
+ok   [hao] menu over a running game: 3D nearly stops [{"d3":35.6,"d2":1.6},{"d3":7.6,"d2":1.6}]
+ok   [hao] menu closed: full speed again {"d3":50.5,"d2":1}
+ok   [hao] character picker over the game: the picker still moves {"d3":3.5,"d2":1.5}
+ok   [hao] result card covers the screen: at most 5 a second card true {"d3":1,"d2":1}
+ok   [hao] next game draws at once 63 ms
+ok   [kart] menu over a running game: 3D nearly stops [{"d3":25.6,"d2":25.6},{"d3":7.2,"d2":30}]
+ok   [kart] menu closed: full speed again {"d3":45,"d2":45}
+ok   [kart] result card covers the screen: at most 5 a second card true {"d3":1,"d2":4}
+ok   [kart] next game draws at once 75 ms
+ok   [hoop] menu over a running game: at most 32 a second [{"d3":0,"d2":10.8},{"d3":0,"d2":22}]
+ok   [hoop] menu closed: full speed again {"d3":0,"d2":60}
+ok   [hoop] result card covers the screen: at most 5 a second card true {"d3":0,"d2":4}
+ok   [hoop] next game draws at once 50 ms
+ok   [snipe] menu over a running game: 3D nearly stops [{"d3":26.8,"d2":26.8},{"d3":7.6,"d2":30}]
+ok   [snipe] menu closed: full speed again {"d3":32,"d2":32}
+ok   [snipe] result card covers the screen: at most 5 a second card true {"d3":0,"d2":4}
+ok   [snipe] next game draws at once 74 ms
+ok   [bow] menu over a running game: 3D nearly stops [{"d3":26.8,"d2":26.8},{"d3":7.6,"d2":30}]
+ok   [bow] menu closed: full speed again {"d3":27.5,"d2":27.5}
+ok   [bow] result card covers the screen: at most 5 a second card true {"d3":1,"d2":4}
+ok   [bow] next game draws at once 132 ms
+ok   [shoot] menu over a running game: at most 32 a second [{"d3":0,"d2":60},{"d3":0,"d2":30}]
+ok   [shoot] menu closed: full speed again {"d3":0,"d2":60}
+ok   [shoot] result card covers the screen: at most 5 a second card true {"d3":0,"d2":4}
+ok   [shoot] next game draws at once 36 ms
+ok   [sumo] menu over a running game: 3D nearly stops [{"d3":3.6,"d2":3.6},{"d3":2,"d2":2.4}]
+FAIL [sumo] menu closed: full speed again {"d3":2.1,"d2":2.1}
+ok   [sumo] result card covers the screen: at most 5 a second card true {"d3":1,"d2":4}
+ok   [sumo] next game draws at once 273 ms
+ok   [tetris] draws while playing {"d3":0,"d2":1.2}
+ok   [tetris] menu over a running game: at most 32 a second [{"d3":0,"d2":1.2},{"d3":0,"d2":1.6}]
+ok   [tetris] menu closed: full speed again {"d3":0,"d2":1.5}
+ok   [tetris] result card covers the screen: at most 5 a second card true {"d3":0,"d2":0}
+ok   [tetris] next game draws at once 2371 ms
+ok   [pong] menu over a running game: at most 32 a second [{"d3":0,"d2":46.4},{"d3":0,"d2":29.6}]
+ok   [pong] menu closed: full speed again {"d3":0,"d2":60}
+ok   [pong] result card covers the screen: at most 5 a second card true {"d3":0,"d2":4}
+ok   [pong] next game draws at once 56 ms
+BAD 1
+ERRORS []

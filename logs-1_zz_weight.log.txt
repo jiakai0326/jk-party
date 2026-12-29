@@ -1,0 +1,18 @@
+WEIGHT sumo 6.5s {"fps":3.6,"calls":63,"tris":79798,"px":"390x718"} q=low el=6.5
+WEIGHT sumo 14s {"fps":11.3,"calls":68,"tris":60058,"px":"390x718"} q=low el=13.9
+WEIGHT sumo 24s {"fps":0,"calls":0,"tris":0,"px":"292x538"} 
+WEIGHT kart 6.5s {"fps":24.3,"calls":35,"tris":7243,"px":"390x718"} 
+WEIGHT kart 14s {"fps":27,"calls":12,"tris":3317,"px":"390x718"} 
+WEIGHT kart 24s {"fps":30.7,"calls":17,"tris":5901,"px":"390x718"} 
+WEIGHT hide 6.5s {"fps":6.7,"calls":73,"tris":29612,"px":"390x718"} 
+WEIGHT hide 14s {"fps":8.7,"calls":70,"tris":28906,"px":"292x538"} 
+WEIGHT hide 24s {"fps":0,"calls":0,"tris":0,"px":"292x538"} 
+WEIGHT horde 6.5s {"fps":41.7,"calls":56,"tris":7571,"px":"390x718"} 
+WEIGHT horde 14s {"fps":47,"calls":57,"tris":7737,"px":"390x718"} 
+WEIGHT horde 24s {"fps":49,"calls":53,"tris":7643,"px":"390x718"} 
+WEIGHT street 6.5s {"fps":0,"calls":0,"tris":0,"px":"390x718"} 
+WEIGHT street 14s {"fps":7,"calls":46,"tris":32035,"px":"390x718"} 
+WEIGHT street 24s {"fps":4.7,"calls":46,"tris":31868,"px":"292x538"} 
+WEIGHT plane 6.5s {"fps":6.3,"calls":58,"tris":66164,"px":"390x718"} 
+WEIGHT plane 14s {"fps":6.7,"calls":56,"tris":69512,"px":"390x718"} 
+WEIGHT plane 24s {"fps":6.3,"calls":57,"tris":62690,"px":"390x718"} 
