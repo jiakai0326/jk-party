@@ -353,21 +353,22 @@
   // ═══ 给外壳（HOME）用的 ═══
   //   CHAL.mount(el)  把挑战页放进 el（el 拿掉或藏起来就自己停；再进来再叫一次）。没开放 = 「快来了」
   //   CHAL.today()    大厅那一格：null 或 { title, unit, done, goal, day, days, code, s 一句话, p 0..1, ppl: [{ name, ch, cv, done, st 连续几天, me }] }，done / goal 是今天的数（俯卧撑、深蹲 = 几下，平板撑 = 秒，跑步 = 公里）
-  //   CHAL.note()     大厅最上面那一句：null 或 { t, s }（我开的挑战大家都同意了，等我按开始）
+  //   CHAL.note()     大厅最上面那一句：null 或 { t, s }（我开的挑战大家都同意了，等我按开始；或者条件改了，等我再同意）
   //   CHAL.on(cb)     上面的数字变了会叫 cb；回传「不要再叫」的函数
   //   CHAL.open(code) 直接看那一个挑战
   const chTd = { v: store.get('pg.chToday', null), r: null, L: null, Lu: '', w: '', o: 0, at: 0, tm: 0, mt: 0, cb: new Set() }; // L = 上次问到的全部挑战，Lu = 是谁的，w = 上次是帮谁问的，o = 上次算出来手机差几天
   function chTdSet(L) {
     chTd.L = L; chTd.w = chTd.Lu = chU ? chU.id : ''; clearTimeout(chTd.mt); if (L.length) chTd.mt = setTimeout(() => { chTd.at = 0; chTdTell(); }, chMid() * 1000 + 1500); // 开着大厅过半夜：换成今天的
-    const q = L.find(chReady), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
-    const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null; clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater(); else if (c && c.people.some(p => p.vals[c.day - 1] < c.target)) chTdLater(6e4); // 停在大厅：我开的还在等人，半分钟问一次，齐了就跳出来；开始了、今天还有人没做到，一分钟问一次，看得到朋友刚刚做完。全部做到就不问
+    const q = L.find(chReady) || L.find(chAsk), r = q ? chTdRdy(q) : null, ch = JSON.stringify(r) !== JSON.stringify(chTd.r); chTd.r = r;
+    const h = chPickHero(L), c = h && chPhase(h) === 'live' ? h : null; clearTimeout(chTd.tm); if (!r && L.some(chWaitMe)) chTdLater(); else if (L.some(chWaitHim) || (c && c.people.some(p => p.vals[c.day - 1] < c.target))) chTdLater(6e4); // 我同意了、等别人按开始的也是：不然他按了，我停在大厅不知道，第一天就没做。 停在大厅：我开的还在等人，半分钟问一次，齐了就跳出来；开始了、今天还有人没做到，一分钟问一次，看得到朋友刚刚做完。全部做到就不问
     const f = v => (c.kind === 'run' ? Math.floor(v / 10) / 100 : v); chTd.at = Date.now();
     const n = c && chU ? { u: chU.id, on: c.today, x: { title: chGoal(c), unit: CH_K[c.kind].u, done: f(chNow(c)), goal: f(c.target), day: c.day, days: c.days, code: c.code, s: `今天 ${c.kind === 'plank' ? `${chSec(chNow(c))}/${chSec(c.target)}` : `${f(chNow(c))}/${f(c.target)} ${CH_K[c.kind].u}`}，第 ${c.day}/${c.days} 天`, p: Math.min(1, chNow(c) / c.target), ppl: c.people.map((p, i) => ({ name: p.name, ch: p.ch, cv: p.cv, done: f(p.vals[c.day - 1]), ok: p.vals[c.day - 1] >= c.target, st: chStreak(c, p), me: i === c.me })) } } : null;
     const of = chTd.o !== chOff; chTd.o = chOff; if (JSON.stringify(n) === JSON.stringify(chTd.v)) return void ((ch || of) && chTdTell()); /* 内容一样，可是手机的日期刚刚改对了：大厅那一格要重新画 */ chTd.v = n; n ? store.set('pg.chToday', n) : store.del('pg.chToday'); chTdTell();
   }
-  const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chTdRdy = c => (chU ? { u: chU.id, c: c.code, t: chReadyT(c), s: chReadyS(c) } : null);
+  const chWaitMe = c => !c.watch && c.state === 'open' && c.me === c.owner && !chReady(c), chWaitHim = c => !c.watch && c.state === 'open' && c.me !== c.owner && !!c.people[c.me] /* 只是点链接看条件的还没有份 */, chAsk = c => chWaitHim(c) && !c.people[c.me].ok, // chAsk：条件改了（例如晚上改成明天开始），等我再同意
+    chTdRdy = c => (chU ? { u: chU.id, c: c.code, ...(chAsk(c) ? { t: '条件改了，要你再同意', s: `${chGoal(c)}，你同意了才可以开始` } : { t: chReadyT(c), s: chReadyS(c) }) } : null);
   const chTdLater = ms => { clearTimeout(chTd.tm); chTd.tm = setTimeout(() => { chTdLater(ms); const e = $('#shCh'); if (e && !document.hidden && e.parentElement.getClientRects().length) chTdGet(); }, window.__chPoll || ms || 30000); }; // 不在大厅就不问；没有要等的，chTdSet 会停掉
-  const chTdOne = c => { if (!c.watch && chTd.L && chU && chTd.Lu === chU.id) { const at = chTd.at; chTdSet(chTd.L.some(x => x.code === c.code) ? chTd.L.map(x => (x.code === c.code ? c : x)) : [c, ...chTd.L]); chTd.at = at; return; } if (chReady(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } }; // 在那一个挑战里看到的：大厅也跟着换
+  const chTdOne = c => { if (!c.watch && chTd.L && chU && chTd.Lu === chU.id) { const at = chTd.at; chTdSet(chTd.L.some(x => x.code === c.code) ? chTd.L.map(x => (x.code === c.code ? c : x)) : [c, ...chTd.L]); chTd.at = at; return; } if (chReady(c) || chAsk(c)) { chTd.r = chTdRdy(c); clearTimeout(chTd.tm); } else { if (chTd.r && chTd.r.c === c.code) chTd.r = null; if (chWaitMe(c)) chTdLater(); } }; // 在那一个挑战里看到的：大厅也跟着换
   const chTdTell = () => chTd.cb.forEach(f => { try { f(); } catch (e) { console.warn('CHAL.on', e); } });
   async function chTdGet() { chTd.at = Date.now(); const had = chAu().user(); chTd.w = had ? had.id : ''; if (!(await chSess())) return chTdSet([]); chTd.w = chU.id; if (!had && chTd.v) chTdTell(); /* 刚读完存着的登入：先拿上次的给大厅画 */ if (chDraft.mine().length) await chFlushSay(); /* 没进挑战页也要送 */ const r = await chApi('ch_list'); if (r.data) chTdSet(r.data.list || []); else if (!r.auth) chTdLater(); /* 没问到：停在大厅时半分钟再问一次 */ }
   const chDoor = () => { chShow(`${chTop('挑战', '', 1)}<section class="ch-hero"><div class="tp"><div class="l"><span>每天一点点</span><div class="n s"><b>跟朋友<br>一起做</b></div></div><canvas class="ch-me" data-an="wave"></canvas></div><p class="ch-sl">${CH_ON.sport ? '登入一次，就可以记运动，也看得到大家今天做了什么。' : '登入一次，就看得到大家的挑战。'}</p><button class="gl-btn ye ch-w" id="chIn">登入</button></section>`); chTap('chIn', () => chNeed(CH_ON.sport ? spMount : chList)); };
