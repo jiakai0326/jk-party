@@ -3935,7 +3935,7 @@
         }
       }
       if (G.ph === 'run' && now >= fl.local) flNews(G, now, x);
-      if (G.ph !== 'done' || !lk7Skip('flap', now, 200)) try { flDraw(G, now, t, x); } catch (e) { console.error(e); } // 画错一格也不可以让整局停下来。成绩出来后画面被盖住：一秒画几格就好
+      if (!lk7Skip('flap', now, G.ph === 'done' ? 200 : 12)) try { flDraw(G, now, t, x); } catch (e) { console.error(e); } // 画错一格也不可以让整局停下来。成绩出来后画面被盖住：一秒画几格就好
       fl.raf = requestAnimationFrame(loop);
     };
     fl.raf = requestAnimationFrame(loop);
@@ -7200,7 +7200,7 @@
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
     const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
     if (spec.same) { const q = env.run && G.ph === 'run' && !az.parts.length && !az.pops.length && !az.shake && spec.same(s, env), k = q ? [c.width, c.height, q, Math.ceil(env.left), board.map(b => pname(b.id) + b.sc + b.d)].join() : ''; if (k && k === az.qk) return; az.qk = k; } // 跟上一格一模一样就不用重画（手机不发热）
-    if (spec.slow) { if ((t < 0 || s.over) && !az.parts.length && !az.pops.length && now - (az.slAt || 0) < 45) return; az.slAt = now; } // 倒数、等别人的时候：一秒画 20 格就够（手机不发热）
+    if (spec.slow) { if (now - (az.slAt || 0) < ((t < 0 || s.over) && !az.parts.length && !az.pops.length ? 45 : 12)) { az.slD = (az.slD || 0) + dt; return; } az.slAt = now; dt += az.slD || 0; az.slD = 0; } // 倒数、等别人的时候：一秒画 20 格就够（手机不发热）
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; if (spec.side) spec.side(ctx, { W: Wd, H: Hd, ox, oy, sc, dpr }, s, env); else if (spec.bg) { const bx = ox + Math.abs(sx), by = oy + Math.abs(sy); if (by > 0) { ctx.fillRect(0, 0, Wd, by + 1); ctx.fillRect(0, Hd - by - 1, Wd, by + 1); } if (bx > 0) { ctx.fillRect(0, 0, bx + 1, Hd); ctx.fillRect(Wd - bx - 1, 0, bx + 1, Hd); } } else ctx.fillRect(0, 0, Wd, Hd); // bg = 游戏自己会盖满整张：只涂旁边的黑边，不涂两次
     ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     spec.draw(ctx, s, env);

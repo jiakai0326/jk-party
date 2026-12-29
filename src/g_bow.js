@@ -246,7 +246,7 @@
   function bw3Draw(G, el, now) {
     const r3 = bw.r3, T = THREE, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const v = (bw.view = bwCamView(W, H));
-    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = v.fov; r3.cam.updateProjectionMatrix(); }
+    if (r3.W !== W || r3.H !== H) { r3.at = 0; r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = v.fov; r3.cam.updateProjectionMatrix(); }
     const ci = Math.min(BW.N - 1, bw.fly ? bw.fly.i : bw.myN);
     r3.tgt.position.x = bwTX(bw.round, now / 1000);
     const wd = bw.wind[ci] || 0; r3.flagG.rotation.y = (wd >= 0 ? 0 : Math.PI) + Math.sin(now / 180) * 0.25 * (0.3 + Math.abs(wd) / 2.4); r3.flag.scale.y = 0.4 + Math.min(1, Math.abs(wd) / 2.4) * 0.6;
@@ -262,7 +262,7 @@
       if (!r3.flyA) { r3.flyA = bw3Arrow(pcolor(me.id)); r3.flyA.scale.setScalar(1.5); r3.scene.add(r3.flyA); }
       r3.flyA.visible = p.z < -1.2; r3.flyA.position.set(p.x, p.y, p.z); r3.flyA.lookAt(p2.x, p2.y, p2.z);
     } else if (r3.flyA) r3.flyA.visible = false;
-    r3.renderer.render(r3.scene, r3.cam);
+    /* 没有箭在飞、靶不动：3D 里只有旗子在飘，一秒 30 格就够；准星在上面那张，照样每格画 */ if (bw.fly || r3.fl || bw.round >= 3 || gfxWait(r3) || now - (r3.at || 0) > 30) { r3.at = now; r3.fl = bw.fly ? 1 : 0; r3.renderer.render(r3.scene, r3.cam); }
     bwHud(G, el, now, v, true);
   }
   // ── 2D（没有 three.js / WebGL 的时候）──
