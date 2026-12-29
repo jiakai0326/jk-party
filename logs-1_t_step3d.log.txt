@@ -1,0 +1,17 @@
+ok  hook：做到一半时没有 3D 画布，先看 2D {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  hook：做到一半就离开，什么都没有留下 {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  hook：再开一次，3D 做得完、画布放进去了 {"r3":false,"cv":0,"still":true,"r3b":false,"n":1,"done":true,"in":true,"nbk":0,"meshes":20}
+ok  hook：回大厅没有 3D 画布
+ok  hide：做到一半时没有 3D 画布，先看 2D {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  hide：做到一半就离开，什么都没有留下 {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  hide：再开一次，3D 做得完、画布放进去了 {"r3":false,"cv":1,"still":true,"r3b":false,"n":28,"done":true,"in":true,"nbk":0,"meshes":361}
+ok  hide：做到一半换地图，照新的重来 {"r3":false,"cv":1,"still":true,"r3b":false,"n":15,"done":true,"in":true,"nbk":0,"meshes":150}
+ok  hide：3D 是新地图那张
+ok  hide：回大厅没有 3D 画布
+ok  movers：做到一半时没有 3D 画布，先看 2D {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  movers：做到一半就离开，什么都没有留下 {"r3":false,"cv":false,"still":true,"r3b":false,"v":true,"nbk":0,"raf":0,"late":false,"tex":0}
+ok  movers：再开一次，3D 做得完、画布放进去了 {"r3":false,"cv":0,"still":true,"r3b":false,"n":13,"done":true,"in":true,"nbk":0,"meshes":136}
+ok  movers：做到一半换地图，照新的重来 {"r3":false,"cv":0,"still":true,"r3b":false,"n":8,"done":true,"in":true,"nbk":0,"meshes":136}
+ok  movers：回大厅没有 3D 画布
+ok  没有报错 []
+BAD 0 ERRORS []
