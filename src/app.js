@@ -2814,9 +2814,10 @@
     const total = lrCount(g, g.bid.f), ok = total >= g.bid.n; // ok = 真的有那么多
     const loser = ok ? id : g.bid.by, winner = ok ? g.bid.by : id;
     const pl = st.players.find(p => p.id === loser), pw = st.players.find(p => p.id === winner);
+    g.c0 = Object.fromEntries(st.players.map(p => [p.id, p.chips])); g.lost0 = { ...g.lost }; // 掀杯子的时候先给大家看旧的
     if (pl && pw) { pl.chips -= g.bet; pw.chips += g.bet; }
     g.lost[loser] = (g.lost[loser] || 0) + 1;
-    g.res = { total, ok, loser, winner, by: id }; g.ph = 'show'; g.at = rNow();
+    g.res = { total, ok, loser, winner, by: id }; g.ph = 'show'; g.at = rNow(); f1LrRec(st);
   }
   // 电脑：照自己的骰子估全场有几个
   function lrBot(st, id) {
@@ -2839,64 +2840,14 @@
     settings(V) { const o = gopt(V, 'liar'); return `<label>输一次给多少筹码</label><div class="seg">${[5, 10, 20, 50].map(b => `<button class="${o.bet === b ? 'on' : ''}" data-opt="liar:bet:${b}">${b}</button>`).join('')}</div>`; },
     start(st, ids) { st.g = { ids, bet: gopt(st, 'liar').bet || 10, lost: {}, round: 0, t0: rNow() }; lrRoll(st, ids[Math.floor(Math.random() * ids.length)]); return st.g; },
     stop() { clearInterval(lrT); lrT = 0; },
-    view(st, pid) { const g = st.g; return g.ph === 'show' ? g : { ...g, dice: Object.fromEntries(g.ids.map(id => [id, id === pid ? g.dice[id] : null])) }; },
+    view: (st, pid) => f1LrNow(st.g, pid, rNow(), ui.f1Sk), onMsg: f1Msg, // 画面和一杯一杯掀在 g_five1.js
     acts: {
       bid(n, f) { save(st => lrBid(st, me.id, n, f)); },
       open() { save(st => lrOpen(st, me.id)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; lrRoll(st, g.res.loser); }); },
       skip() { const w = S.g.ids[S.g.turn]; /* 按的时候轮到谁：他刚好自己叫了，就不可以帮下一个人叫 */ save(st => { const g = st.g; if (g.ph !== 'bid' || g.ids[g.turn] !== w) return false; return lrBot(st, w); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', n = g.ids.length, K = `liar:${V.gid}:${g.round}`;
-      const cur = g.ids[g.turn], myTurn = g.ph === 'bid' && cur === V.you, inGame = g.ids.includes(V.you), show = g.ph === 'show', R = g.res;
-      if (ui.lrK !== K + ':' + (g.bid ? g.bid.n + '.' + g.bid.f : '0')) { // 上家叫了新的：我的选择跳到「刚好比他大一点」
-        ui.lrK = K + ':' + (g.bid ? g.bid.n + '.' + g.bid.f : '0');
-        ui.lrN = g.bid ? (g.bid.f < 6 ? g.bid.n : g.bid.n + 1) : Math.max(1, Math.round(n * 0.9)); ui.lrF = g.bid ? (g.bid.f < 6 ? g.bid.f + 1 : 2) : 2;
-      }
-      const maxN = n * 5; ui.lrN = clamp(ui.lrN, 1, maxN);
-      const okBid = lrHigher(g.bid, ui.lrN, ui.lrF);
-      const hit = (id, d) => show && (d === g.bid.f || (g.bid.f !== 1 && d === 1));
-      const seats = g.ids.map((id, i) => {
-        const ds = g.dice[id], st = show ? (id === R.loser ? 'lose' : id === R.winner ? 'win' : '') : id === cur ? 'turn' : '';
-        const last = g.hist.filter(h => h.by === id).pop();
-        return `<div class="lr-p ${st} ${id === V.you ? 'me' : ''}" data-lr="${esc(id)}" style="--i:${i}">
-          <span class="lr-av">${avatar(id, 'sm')}</span><div class="lr-n"><b>${esc(pname(id))}</b><small>${(V.players.find(p => p.id === id) || {}).chips ?? ''}${g.lost[id] ? ' · 输 ' + g.lost[id] + ' 次' : ''}</small></div>
-          <div class="lr-d">${show && ds ? ds.map(d => lrDie(d, hit(id, d) ? 'hit' : 'dim')).join('') : !show && last ? `<span class="lr-say ${g.bid && g.bid.by === id ? 'now' : ''}">${last.n} 个 ${lrDie(last.f)}</span>` : !show && id === cur ? '<span class="lr-think">在想…</span>' : ''}</div></div>`;
-      }).join('');
-      const mid = show
-        ? `<div class="lr-mid show" style="--eo:-${Math.round(fx.t(K + ':show'))}ms"><small>${esc(pname(R.by))} 喊开！${esc(pname(g.bid.by))} 叫的是 ${g.bid.n} 个 ${lrDie(g.bid.f)}</small><b class="${R.ok ? 'ok' : 'no'}">全场有 ${R.total} 个</b><span>${R.ok ? '真的有！' : '没有那么多！'}${esc(pname(R.loser))} 输 ${g.bet}，给 ${esc(pname(R.winner))}</span></div>`
-        : `<div class="lr-mid">${g.bid ? `<small>${esc(pname(g.bid.by))} 叫</small><b class="popin" style="--eo:-${Math.round(fx.t(ui.lrK))}ms">${g.bid.n} 个 ${lrDie(g.bid.f, 'lg')}</b>` : `<small>第 ${g.round} 局　全场 ${maxN} 粒骰子</small><b class="first">${esc(pname(cur))} 先叫</b>`}<span>1 点是百搭　输一次 ${g.bet}</span></div>`;
-      const mine = inGame && g.dice[V.you] ? `<div class="lr-mine ${g.ph === 'bid' ? 'rolling' : ''}" style="--el:-${Math.round(fx.t(K))}ms">${g.dice[V.you].map(d => lrDie(d, 'lg ' + (hit(V.you, d) ? 'hit' : ''))).join('')}</div>` : '';
-      let bar;
-      if (show) bar = isHost ? `<button class="btn gold big" id="lrNext">下一局（${esc(pname(R.loser))} 先叫）</button>` : `<div class="wait">等房主开下一局</div>`;
-      else if (myTurn) bar = `<div class="lr-pick">
-          <div class="lr-step"><button id="lrM" class="nohold">−</button><b>${ui.lrN}</b><button id="lrP" class="nohold">+</button><span>个</span></div>
-          <div class="lr-faces">${[2, 3, 4, 5, 6, 1].map(f => `<button class="${ui.lrF === f ? 'on' : ''}" data-lrf="${f}">${lrDie(f)}</button>`).join('')}</div>
-        </div><div class="row2"><button class="btn gold big" id="lrBid" ${okBid ? '' : 'disabled'}>${okBid ? `叫 ${ui.lrN} 个 ${ui.lrF} 点` : '要比上家大'}</button>${g.bid ? `<button class="btn big red" id="lrOpen">开！</button>` : ''}</div>`;
-      else bar = `<div class="wait">${inGame ? '' : '这局你在旁边看。'}等 ${esc(pname(cur))} 叫<small>${g.bid ? '轮到你时，可以叫更大，或者喊开' : ''}</small></div>${isHost && !isBot(cur) ? `<button class="link" id="lrSkip">他不动，帮他叫</button>` : ''}`;
-      return {
-        html: `<div class="smain liar"><div class="lr-list ${n > 8 ? 'tight' : ''}">${seats}</div>${mid}${mine}</div><div class="bar">${bar}</div>`,
-        bind() {
-          on('lrM', () => { ui.lrN = Math.max(1, ui.lrN - 1); sfx.tap(); render(); }); on('lrP', () => { ui.lrN = Math.min(maxN, ui.lrN + 1); sfx.tap(); render(); });
-          $$('[data-lrf]').forEach(b => (b.onclick = () => { ui.lrF = +b.dataset.lrf; sfx.tap(); render(); }));
-          on('lrBid', () => { if (okBid) { sfx.chip(); A.bid(ui.lrN, ui.lrF); } }); on('lrOpen', () => { sfx.boom(); A.open(); });
-          on('lrNext', A.next); on('lrSkip', A.skip);
-          const foc = $('.lr-p.lose') || $('.lr-p.turn'); if (foc && foc.scrollIntoView) foc.scrollIntoView({ block: 'nearest' });
-          if (g.ph === 'bid' && fx.once(K + ':roll')) sfx.dice();
-          if (g.ph === 'bid' && g.bid && fx.once(ui.lrK + ':s') && g.bid.by !== V.you) sfx.chip();
-          if (myTurn && fx.once(ui.lrK + ':me')) { fx.vib(60); sfx.tick(); }
-          if (show && fx.once(K + ':res')) {
-            sfx.drum(); fx.shake();
-            setTimeout(() => { fx.fly(`[data-lr="${R.loser}"] .lr-av`, `[data-lr="${R.winner}"] .lr-av`, 4, { gap: 70, dur: 600 }); fx.pop(`[data-lr="${R.loser}"] .lr-av`, '-' + g.bet, 'dn big'); setTimeout(() => fx.pop(`[data-lr="${R.winner}"] .lr-av`, '+' + g.bet, 'up big'), 600); if (R.winner === V.you) { sfx.win(); fx.confetti(40); } else if (R.loser === V.you) { sfx.lose(); fx.flash(); } }, 900);
-          }
-          // 电脑轮到就自己叫（房主的手机帮它们）
-          if (isHost && !lrT) lrT = setInterval(() => {
-            const s = S && S.phase === 'play' && S.game === 'liar' && S.g; if (!s || s.ph !== 'bid') return;
-            const id = s.ids[s.turn]; if (isBot(id) && rNow() - s.at > 1400 + (s.round * 7 + s.turn * 13) % 9 * 150) save(st => (st.g.ph === 'bid' && st.g.ids[st.g.turn] === id ? lrBot(st, id) : false));
-          }, 400);
-        },
-      };
-    },
+    render(V) { return f1Lr(V, this.acts); },
   };
 
   // ═════════ 炸弹传递 ═════════
@@ -3000,7 +2951,7 @@
     const g = st.g, mine = shuffle(myWords(st).filter(w => !g.used.includes(w))), pool = shuffle(DG_WORDS.filter(w => !g.used.includes(w)));
     g.rno = (g.rno || 0) + 1; g.ph = 'pick'; g.opts = [...mine.slice(0, 2), ...pool].slice(0, 3); g.word = null; g.got = {}; g.gain = {}; g.at = rNow();
   }
-  function dgEnd(st) { const g = st.g; if (g.ph !== 'draw') return false; g.ph = 'show'; g.at = rNow(); }
+  function dgEnd(st) { const g = st.g; if (g.ph !== 'draw') return false; g.ph = 'show'; g.at = rNow(); (g.log = g.log || []).push({ n: g.rno, d: dgDrawer(g), w: g.word, k: Object.keys(g.got).length }); }
   function dgGot(st, id) {
     const g = st.g, dr = dgDrawer(g);
     if (g.ph !== 'draw' || id === dr || g.got[id] || !g.ids.includes(id)) return false;
@@ -3060,7 +3011,7 @@
     set('#dgT', String(Math.ceil(left)));
     if (!amDr) { const w = g.word || '', show = [el > g.dur * 0.45, el > g.dur * 0.72 && w.length > 2]; set('#dgW', [...w].map((ch, i) => ((i === 0 && show[0]) || (i === w.length - 1 && show[1]) ? ch : '＿')).join(' ') + `（${w.length} 个字）`); }
     for (const id of g.ids) if (g.got[id] && !dg.seen[id]) { dg.seen[id] = 1; dgFeed(`✓ ${pname(id)} 猜到了！`, 'ok'); sfx.ok(); }
-    set('#dgPpl', g.ids.filter(id => id !== dr).map(id => `<span class="${g.got[id] ? 'ok' : ''}">${avatar(id, 'sm')}<i>${g.got[id] ? '✓' : ''}</i></span>`).join(''), true);
+    f1DgTick(g, dr, left);
     set('#dgFeed', dg.feed.slice(-5).map(f => `<p class="${f.cls}">${esc(f.tx)}</p>`).join(''), true);
     const box = $('#dgBox'); if (box) box.classList.toggle('got', !!g.got[me.id]);
     if (left <= 0 && (role === 'host' || amDr || el > g.dur + 6) && fx.once('dgend:' + dg.key)) { const n = g.rno; saveSure(st => (st.g.rno !== n ? false : dgEnd(st))); }
@@ -3075,13 +3026,13 @@
     settings(V) { const o = gopt(V, 'draw'); return `<label>每一轮画多久</label><div class="seg">${[45, 70, 100].map(d => `<button class="${o.dur === d ? 'on' : ''}" data-opt="draw:dur:${d}">${d} 秒</button>`).join('')}</div>${wordsBox(V)}`; },
     start(st, ids) { st.g = { ids, order: shuffle(ids.filter(id => !isBot(id))), di: 0, dur: gopt(st, 'draw').dur || 70, pts: {}, used: [], rno: 0, t0: rNow() }; dgRound(st); return st.g; },
     stop: dgStop,
-    view(st, pid) { const g = st.g, see = pid === dgDrawer(g) || g.ph === 'show' || g.ph === 'over'; return { ...g, word: see ? g.word : null, opts: pid === dgDrawer(g) ? g.opts : null }; },
+    view(st, pid) { const g = st.g, see = pid === dgDrawer(g) || g.ph === 'show' || g.ph === 'over'; return { ...g, used: null, word: see ? g.word : null, opts: pid === dgDrawer(g) ? g.opts : null }; },
     onMsg(m) {
-      if (!dg) return;
+      f1Msg(m); f1DgMsg(m); if (!dg) return;
       if (m.t === 'ds') { let s = dg.strokes[m.i]; if (!s || m.n) s = dg.strokes[m.i] = { c: m.c, w: m.w, p: [] }; const from = s.p.length; s.p.push(...m.p); dgSeg(s, from); }
       if (m.t === 'du') { dg.strokes.pop(); dgRedraw(); }
       if (m.t === 'dc') { dg.strokes = []; dgRedraw(); }
-      if (m.t === 'dg') { dgFeed(`${pname(m.id)}：${String(m.tx).slice(0, 14)}`); }
+      if (m.t === 'dg') { dgFeed(`${pname(m.id)}：${String(m.tx).slice(0, 14)}`); f1DgWrong(m.id, m.tx); }
       const amDr = S && S.g && dgDrawer(S.g) === me.id, on = S && S.g && S.g.ph === 'draw';
       if (m.t === 'dq' && on && (!m.k || m.k === dg.key) && (m.d ? !amDr && dg.strokes.length && S.g.ids.find(id => id !== dgDrawer(S.g) && !isBot(id) && online.has(id)) === me.id : amDr && dg.full && (m.k || dg.strokes.length))) dgAll();
       if (m.t === 'dh' && on && m.k === dg.key && !amDr) { const [n, l] = dgN(); if (n !== m.n || l !== m.m) dgAsk(performance.now()); }
@@ -3091,55 +3042,9 @@
       pick(w, own) { w = String(w || '').trim().slice(0, 10); if (!w) return; save(st => { const g = st.g; if (g.ph !== 'pick' || dgDrawer(g) !== me.id || (!g.opts.includes(w) && !own)) return false; g.word = w; g.used.push(w); g.ph = 'draw'; g.at = rNow(); }); },
       got() { save(st => dgGot(st, me.id)); },
       next() { save(st => dgNext(st)); },
+      like(n) { save(st => { const g = st.g, x = (g.log || []).find(q => q.n === n); if (g.ph !== 'over' || !x || x.d === me.id || !g.ids.includes(me.id)) return false; g.lk = g.lk || {}; if (g.lk[me.id] === n) delete g.lk[me.id]; else g.lk[me.id] = n; }); }, // 画展：点爱心
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', dr = dgDrawer(g), amDr = dr === V.you, inGame = g.ids.includes(V.you);
-      const head = `<div class="dg-h"><span class="dg-t" id="dgT">${g.ph === 'draw' ? g.dur : ''}</span><b id="dgW">${g.ph === 'pick' ? '选词中…' : amDr || g.ph === 'show' ? esc(g.word || '') : ''}</b><span class="dg-who">第 ${g.rno} / ${g.order.length} 轮　${esc(pname(dr))} 画</span></div>`;
-      let body, bar;
-      if (g.ph === 'over') {
-        const rank = dgRank(g);
-        body = `<div class="mini-list"><h3 class="podium">🏆 ${esc(pname(rank[0]))} 赢了</h3>${rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${g.pts[id] || 0} 分</b></div>`).join('')}</div>`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="dgAgain">再来一轮</button><button class="btn big" id="dgLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      } else if (g.ph === 'pick') {
-        body = amDr ? `<div class="dg-pick"><h3>你来画！选一个词</h3>${g.opts.map(w => `<button class="btn big" data-dgw="${esc(w)}">${esc(w)}</button>`).join('')}<div class="dg-own"><input id="dgOwn" maxlength="10" placeholder="或者自己出题…" autocomplete="off"><button class="btn" id="dgOwnGo">用这个</button></div><p class="hint center">20 秒没选就自动选第一个</p></div>` : `<div class="dg-pick"><div class="dg-big">🎨</div><h3>${esc(pname(dr))} 在选词</h3><p class="hint center">准备好，等一下抢着猜</p></div>`;
-        bar = `<div class="wait">${amDr ? '只可以画图，不可以写字' : '猜到越早，分越高'}</div>${isHost && !amDr ? `<button class="link" id="dgSkip">他不在，跳过他</button>` : ''}`;
-      } else {
-        const tools = amDr && g.ph === 'draw' ? `<div class="dg-tools">${DG_COL.map((c, i) => `<button class="dg-c nohold" data-dgc="${i}" style="--c:${c}">${i === 6 ? '擦' : ''}</button>`).join('')}<button class="dg-b nohold" id="dgW1">细</button><button class="dg-b nohold" id="dgW2">粗</button><button class="dg-b nohold" id="dgUndo">↩</button><button class="dg-b nohold" id="dgClr">清</button></div>` : '';
-        const res = g.ph === 'show' ? `<div class="dg-res">${g.ids.filter(id => g.gain[id]).sort((a, b) => g.gain[b] - g.gain[a]).map(id => `<span>${avatar(id, 'sm')}<i>+${g.gain[id]}</i></span>`).join('') || '<em>没有人猜到</em>'}</div>` : `<div class="dg-feed" id="dgFeed"></div><div class="dg-ppl" id="dgPpl"></div>`;
-        // 猜的人：打字的格子放在画的上面（键盘弹出来也看得到画）
-        const inp = g.ph === 'draw' && !amDr && inGame ? `<div class="dg-in" id="dgBox"><input id="dgIn" maxlength="12" placeholder="猜是什么…" autocomplete="off" enterkeyhint="send"><button class="btn gold" id="dgSend">猜</button><div class="dg-ok">✓ 你猜到了！等其他人</div></div>` : '';
-        body = `${inp}<div class="dg-board ${amDr && g.ph === 'draw' ? 'mine' : ''}" id="dgBoard"></div>${tools}${res}`;
-        if (g.ph === 'show') bar = isHost ? `<button class="btn gold big" id="dgNext">${g.di >= g.order.length - 1 ? '看总成绩' : '下一个人画'}</button>` : `<div class="wait">答案是「${esc(g.word || '')}」</div>`;
-        else bar = amDr ? `<div class="wait">你在画「${esc(g.word || '')}」<small>不可以写字、不可以讲出来</small></div>` : inGame ? `<div class="wait">越早猜到，分越高</div>` : `<div class="wait">这局你在旁边看</div>`;
-      }
-      return {
-        html: `<div class="smain draw">${g.ph === 'over' ? '' : head}${body}</div><div class="bar">${bar}</div>`,
-        bind() {
-          const d = dgSetup(V), bd = $('#dgBoard'); if (bd) bd.appendChild(d.canvas);
-          d.last = {};
-          on('dgOwnGo', () => { const v = ($('#dgOwn') || {}).value || ''; if (!v.trim()) return fx.toast('先打一个词'); sfx.ok(); A.pick(v, true); });
-          $$('[data-dgw]').forEach(b => (b.onclick = () => { sfx.ok(); A.pick(b.dataset.dgw); }));
-          const paint = () => $$('[data-dgc]').forEach(b => b.classList.toggle('on', +b.dataset.dgc === d.col)); paint();
-          $$('[data-dgc]').forEach(b => (b.onpointerdown = () => { d.col = +b.dataset.dgc; paint(); sfx.tap(); }));
-          const wsel = () => { const a = $('#dgW1'), b = $('#dgW2'); if (a) { a.classList.toggle('on', d.w === 5); b.classList.toggle('on', d.w === 12); } }; wsel();
-          on('dgW1', () => { d.w = 5; wsel(); }); on('dgW2', () => { d.w = 12; wsel(); });
-          on('dgUndo', () => { d.strokes.pop(); dgRedraw(); bcast({ t: 'du' }); }); on('dgClr', () => { d.strokes = []; dgRedraw(); bcast({ t: 'dc' }); });
-          const send = () => {
-            const inp = $('#dgIn'); if (!inp) return; const tx = dgNorm(inp.value); if (!tx) return; inp.value = '';
-            const w = dgNorm(S.g.word);
-            if (tx === w || (w.length > 1 && tx.includes(w))) { sfx.win(); fx.confetti(30); dgFeed('✓ 你猜对了！', 'ok'); d.seen[me.id] = 1; A.got(); inp.blur(); }
-            else { const near = [...tx].filter(ch => w.includes(ch)).length >= Math.max(1, Math.ceil(w.length / 2)); dgFeed(`你：${tx}${near ? '（很接近了！）' : ''}`, near ? 'near' : ''); bcast({ t: 'dg', id: me.id, tx }); sfx.tap(); }
-          };
-          on('dgSend', send); const inp = $('#dgIn'); if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
-          on('dgNext', A.next); on('dgSkip', () => confirm('跳过 ' + pname(dr) + '？') && A.next()); on('dgAgain', lobby.start); on('dgLobby', lobby.toLobby);
-          if (g.ph === 'draw' && fx.once('dg:' + d.key + ':go')) sfx.go();
-          if (g.ph === 'show' && fx.once('dg:' + d.key + ':show')) { sfx.flip(); if (g.gain[V.you]) sfx.win(); }
-          if (g.ph === 'over' && fx.once('dg:' + V.gid + ':over')) { if (dgRank(g)[0] === V.you && g.ids.length > 1) { sfx.big(); fx.confetti(); } else sfx.win(); }
-          if (isHost && g.ph === 'show' && fx.once('dg:' + d.key + ':auto')) setTimeout(() => { if (S && S.game === 'draw' && S.g.ph === 'show' && S.g.rno === g.rno) A.next(); }, 6000);
-          dgTick();
-        },
-      };
-    },
+    render(V) { return f1Dg(V, this.acts); }, // 画面在 g_five1.js
   };
 
   // ═════════ 飞飞鸟大乱斗 ═════════
@@ -3668,15 +3573,17 @@
   function smNew(st, q) {
     const g = st.g; g.qi += 1;
     if (q) g.q = { t: q, bot: [] };
+    else if ((g.q = f1SmQ(st, g))); // 每两题来一题「谁最…」
     else { const c = SM_Q[g.order[(g.qi - 1) % g.order.length]]; g.q = { t: c[0], bot: c[1].split(' ') }; }
     g.ans = {}; g.merge = {}; g.gain = null; g.ph = 'ask'; g.at = rNow();
   }
   function smShow(st) {
     const g = st.g; if (g.ph !== 'ask') return false;
     g.ids.filter(isBot).forEach(id => { if (g.ans[id] == null && g.q.bot.length) g.ans[id] = g.q.bot[Math.floor(Math.pow(Math.random(), 1.6) * g.q.bot.length)]; });
+    if (g.q.who) g.ids.filter(isBot).forEach(id => { g.ans[id] = '@' + g.ids[Math.floor(Math.random() * g.ids.length)]; });
     g.ph = 'show'; smScore(st); g.at = rNow();
   }
-  function smBank(st) { const g = st.g; for (const [id, p] of Object.entries(g.gain || {})) g.pts[id] = (g.pts[id] || 0) + p; }
+  function smBank(st) { const g = st.g; f1SmRec(g); for (const [id, p] of Object.entries(g.gain || {})) g.pts[id] = (g.pts[id] || 0) + p; }
   let smT = 0;
   GAMES.same = {
     icon: '🤝', name: '想一样', sub: '跟最多人答一样的赢', how: '大家看到同一个问题，各自偷偷打一个答案。跟你答一样的人越多，你拿越多分；没有人跟你一样就 0 分。考验你们有多懂对方。', tags: ['派对', '合作'], color: '#d9578a', min: 2, max: 12, chips: false, full: true,
@@ -3684,51 +3591,14 @@
     settings(V) { const o = gopt(V, 'same'); return `<label>几题</label><div class="seg">${[5, 8, 12].map(d => `<button class="${o.n === d ? 'on' : ''}" data-opt="same:n:${d}">${d} 题</button>`).join('')}</div><p class="hint">玩的时候房主也可以自己出题。</p>`; },
     start(st, ids) { st.g = { ids, n: gopt(st, 'same').n || 8, order: kt.fresh(st, 'same', SM_Q.length, Math.min(SM_Q.length, 20)), qi: 0, pts: {}, t0: rNow() }; smNew(st); return st.g; },
     stop() { clearInterval(smT); smT = 0; },
-    view(st, pid) { const g = st.g; return g.ph === 'ask' ? { ...g, ans: Object.fromEntries(Object.keys(g.ans).map(id => [id, id === pid ? g.ans[id] : '?'])) } : g; },
+    view: (st, pid) => f1SmNow(st.g, pid, rNow(), ui.f1Sk), onMsg: f1Msg, // 画面和一个一个翻在 g_five1.js
     acts: {
-      ans(a) { a = String(a || '').trim().slice(0, 12); if (!a) return; save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.ans[me.id] = a; if (g.ids.filter(id => !isBot(id)).every(id => g.ans[id] != null)) smShow(st); }); },
+      ans(a) { a = String(a || '').trim(); if (!a) return; const qi = S.g.qi; save(st => { const g = st.g; if (g.ph !== 'ask' || g.qi !== qi || !g.ids.includes(me.id)) return false; if (!g.q.who) a = a.slice(0, 12); else if (!g.ids.includes(a.slice(1))) return false; g.ans[me.id] = a; if (g.ids.filter(id => !isBot(id)).every(id => g.ans[id] != null)) smShow(st); }); },
       show() { save(st => smShow(st)); },
-      merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || a === b) return false; g.merge[a] = b; smScore(st); }); },
+      merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || g.q.who || a === b) return false; g.merge[a] = b; smScore(st); }); },
       next(q) { save(st => { const g = st.g; if (g.ph !== 'show') return false; smBank(st); if (g.qi >= g.n && !q) { g.ph = 'over'; if (g.ids.length > 1) award(st, g.ids.slice().sort((x, y) => (g.pts[y] || 0) - (g.pts[x] || 0))); } else smNew(st, q); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', K = `same:${V.gid}:${g.qi}`, inGame = g.ids.includes(V.you), mine = g.ans[V.you];
-      const tot = id => (g.pts[id] || 0) + (g.ph === 'show' && g.gain ? g.gain[id] || 0 : 0);
-      let body, bar;
-      if (g.ph === 'over') {
-        const r = g.ids.slice().sort((a, b) => (g.pts[b] || 0) - (g.pts[a] || 0));
-        body = `<div class="mini-list"><h3 class="podium">🤝 ${esc(pname(r[0]))} 最懂大家</h3>${r.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${g.pts[id] || 0} 分</b></div>`).join('')}</div>`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="smAgain">再来一局</button><button class="btn big" id="smLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      } else if (g.ph === 'ask') {
-        const done = g.ids.filter(id => g.ans[id] != null && !isBot(id)).length, hum = g.ids.filter(id => !isBot(id)).length;
-        body = `<div class="sm-q popin" style="--eo:-${Math.round(fx.t(K))}ms"><small>第 ${g.qi} / ${g.n} 题</small><b>${esc(g.q.t)}</b><span>想一想大家会答什么</span></div>
-          <div class="sm-ppl">${g.ids.map(id => `<span class="${g.ans[id] != null ? 'ok' : ''}">${avatar(id, 'sm')}<i>${g.ans[id] != null ? '✓' : '…'}</i></span>`).join('')}</div>
-          ${mine != null ? `<div class="sm-mine">你答了「${esc(mine)}」<small>等其他人（${done} / ${hum}）</small></div>` : ''}`;
-        bar = inGame && mine == null ? `<div class="dg-in"><input id="smIn" maxlength="12" placeholder="你的答案" autocomplete="off" enterkeyhint="send"><button class="btn gold" id="smGo">交</button></div>` : `<div class="wait">${inGame ? '等其他人' : '这局你在旁边看'}</div>${isHost ? '<button class="link" id="smShow">不等了，直接开答案</button>' : ''}`;
-      } else {
-        const gs = smGroups(g);
-        body = `<div class="sm-q"><small>第 ${g.qi} / ${g.n} 题</small><b>${esc(g.q.t)}</b></div>
-          <div class="sm-gs">${gs.map((grp, i) => `<button class="sm-g ${grp.ids.length > 1 ? 'hit' : ''} ${ui.smSel === grp.k ? 'sel' : ''} ${grp.ids.includes(V.you) ? 'mine' : ''}" data-smg="${esc(grp.k)}" style="--i:${i}"><b>${esc(grp.show)}</b><em>${grp.ids.length > 1 ? '+' + (grp.ids.length - 1) + ' 分' : '没人一样'}</em><span>${grp.ids.map(id => esc(pname(id))).join('、')}</span></button>`).join('')}</div>
-          ${isHost ? `<p class="hint center">${ui.smSel ? '再点另一个答案，把它们合成一样' : '意思一样的答案？点一个，再点另一个就合在一起'}</p>` : ''}
-          <div class="sm-tot">${g.ids.slice().sort((a, b) => tot(b) - tot(a)).map(id => `<span class="${id === V.you ? 'me' : ''}">${esc(pname(id))} <b>${tot(id)}</b></span>`).join('')}</div>`;
-        bar = isHost ? `<button class="btn gold big" id="smNext">${g.qi >= g.n ? '看总分' : '下一题'}</button><div class="dg-own"><input id="smOwn" maxlength="20" placeholder="或者自己出下一题…" autocomplete="off"><button class="btn" id="smOwnGo">出这题</button></div>` : `<div class="wait">等房主出下一题</div>`;
-      }
-      return {
-        html: `<div class="smain same">${body}</div><div class="bar">${bar}</div>`,
-        bind() {
-          on('smAgain', lobby.start); on('smLobby', lobby.toLobby); on('smShow', A.show);
-          const send = () => { const i = $('#smIn'); if (!i || !i.value.trim()) return; sfx.ok(); const v = i.value; i.blur(); A.ans(v); };
-          on('smGo', send); const i = $('#smIn'); if (i) i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
-          on('smNext', () => { ui.smSel = null; A.next(); });
-          on('smOwnGo', () => { const v = (($('#smOwn') || {}).value || '').trim(); if (!v) return fx.toast('先打题目'); ui.smSel = null; A.next(v); });
-          $$('[data-smg]').forEach(b => (b.onclick = () => { if (!isHost) return; const k = b.dataset.smg; if (!ui.smSel) ui.smSel = k; else if (ui.smSel === k) ui.smSel = null; else { const a = ui.smSel; ui.smSel = null; A.merge(a, k); } sfx.tap(); render(); }));
-          if (g.ph === 'ask' && fx.once(K + ':q')) sfx.pop();
-          if (g.ph === 'show' && fx.once(K + ':s')) { sfx.flip(); if ((g.gain || {})[V.you] > 0) setTimeout(() => { sfx.win(); fx.confetti(20); }, 400); }
-          if (g.ph === 'over' && fx.once(K + ':o')) { sfx.big(); fx.confetti(); }
-          if (isHost && !smT) smT = setInterval(() => { const s = S && S.phase === 'play' && S.game === 'same' && S.g; if (s && s.ph === 'ask' && s.ids.every(isBot)) save(st => smShow(st)); }, 1500);
-        },
-      };
-    },
+    render(V) { return f1Sm(V, this.acts); },
   };
 
   // ═════════ 一起数数（合作）═════════
@@ -6063,7 +5933,7 @@
     az = { key: K, gk: key, canvas, raf: 0, local: keep || spec.keep ? fx.cd('az:' + K, 3400) : performance.now() + 3400, oth: {}, fin: {}, sent: 0, ended: false, cdn: 4, parts: [], pops: [], shake: 0, VW, VH, mine: g.ids.includes(me.id), inp: { x: VW / 2, y: VH / 2, down: false, taps: [], path: [], keys: {}, kp: [], rel: false } };
     az.s = Object.assign({ score: 0, dead: false, done: false, over: false }, spec.init({ rnd: rng32(g.seed), g, o: g.o || {}, VW, VH, n: g.ids.length }) || {});
     if (keep) Object.assign(az.s, spec.keep ? keep : { score: keep.score, over: true, dead: keep.dead, done: keep.done });
-    const I = az.inp, toV = e => { const r = canvas.getBoundingClientRect(), sc = Math.min(r.width / VW, r.height / VH); return [(e.clientX - r.left - (r.width - VW * sc) / 2) / sc, (e.clientY - r.top - (r.height - VH * sc) / 2) / sc]; };
+    const I = az.inp, toV = e => { const r = canvas.getBoundingClientRect(), { VW, VH } = az || { VW: 360, VH: 560 }, sc = Math.min(r.width / VW, r.height / VH); return [(e.clientX - r.left - (r.width - VW * sc) / 2) / sc, (e.clientY - r.top - (r.height - VH * sc) / 2) / sc]; };
     canvas.addEventListener('pointerdown', e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = toV(e); I.x = x; I.y = y; I.down = true; I.pid = e.pointerId; I.taps.push({ x, y }); I.path = [[x, y]]; });
     canvas.addEventListener('pointermove', e => { if (I.down && e.pointerId !== I.pid) return; const [x, y] = toV(e); I.x = x; I.y = y; if (I.down) I.path.push([x, y]); });
     const up = e => { if (e.pointerId === I.pid) { I.down = false; I.rel = true; } };
@@ -6112,7 +5982,7 @@
     const c = az.canvas, ctx = c.getContext('2d'), Wd = c.clientWidth, Hd = c.clientHeight; if (!Wd || !Hd) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (c.width !== Math.round(Wd * dpr) || c.height !== Math.round(Hd * dpr)) { c.width = Math.round(Wd * dpr); c.height = Math.round(Hd * dpr); }
-    const { VW, VH, s } = az, sc = Math.min(Wd / VW, Hd / VH), ox = (Wd - VW * sc) / 2, oy = (Hd - VH * sc) / 2;
+    if (spec.fit) spec.fit(az, Wd, Hd); const { VW, VH, s } = az, sc = Math.min(Wd / VW, Hd / VH), ox = (Wd - VW * sc) / 2, oy = (Hd - VH * sc) / 2;
     az.shake = Math.max(0, az.shake - dt * 40); const sx = (Math.random() - 0.5) * az.shake, sy = (Math.random() - 0.5) * az.shake;
     const tt = Math.max(0, t), ids = G.ids, lim = spec.dur || spec.cap || 120;
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
@@ -6142,7 +6012,7 @@
       start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'run', res: {}, o: spec.defaults ? gopt(st, key) : {}, n: ids.length }; },
       view(st) { return st.g; },
       stop() { if (az && az.gk === key) azStop(); },
-      onMsg(m) { if (!az || az.gk !== key) return; if (m.t === 'az' && m.id !== me.id) az.oth[m.id] = m; if (m.t === 'azf' && role === 'host' && az.fin[m.id] == null) az.fin[m.id] = m.sc; },
+      onMsg(m) { if (!az || az.gk !== key) return; if (m.t === 'az' && m.id !== me.id) az.oth[m.id] = m; if (m.t === 'azf' && role === 'host' && az.fin[m.id] == null) az.fin[m.id] = m.sc; if (spec.msg) spec.msg(m); },
       render(V) {
         const g = V.g, done = g.ph === 'done', rank = azRank(g), fmt = spec.fmt || (v => v + (spec.unit || ' 分'));
         const end = done ? `<div class="endcard"><h3>${spec.coop ? (g.win ? '🎉 全队过关！' : '😵 差一点点') : `${spec.icon} ${spec.name}`}</h3><div class="sub">${spec.coop ? `全队 ${fmt(g.tot)} / 目标 ${fmt(g.goal)}` : spec.endSub || '分数最高的人赢'}</div>
@@ -6299,19 +6169,13 @@
   }
 
   // ───────── 👀 眼力王 ─────────
-  azDef('eye', {
-    bg: 1,
-    icon: '👀', name: '眼力王', sub: '找出颜色不一样的那一格', how: '一堆格子里面有一格颜色有一点点不一样，找到就点它。越后面格子越多、颜色越像。点错会卡 0.6 秒。40 秒看谁找到最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, botRate: 0.75, unit: ' 关',
-    tip: ['找出颜色不一样的那一格', '点错会卡一下'], fmt: v => v + ' 关',
-    init: ({ rnd }) => { const s = { rnd, frz: 0, born: 0 }; s.next = t => { const lv = s.score || 0, n = Math.min(7, 2 + Math.floor((lv + 1) / 2)); s.n = n; s.odd = Math.floor(rnd() * n * n); s.h = Math.floor(rnd() * 360); s.d = Math.max(4, 22 - lv * 1.2) * (rnd() < 0.5 ? 1 : -1); s.born = t; }; s.next(0); return s; },
-    tick(s, dt, I, t) {
-      s.frz = Math.max(0, s.frz - dt); if (s.frz) return;
-      for (const p of I.taps) { const cs = 320 / s.n, cx = Math.floor((p.x - 20) / cs), cy = Math.floor((p.y - 140) / cs); if (cx < 0 || cy < 0 || cx >= s.n || cy >= s.n) continue;
-        if (cy * s.n + cx === s.odd) { s.score++; azPop(p.x, p.y - 20, '✓', '#8dffb8', 1); azBurst(p.x, p.y, `hsl(${s.h},70%,60%)`, 12); sfx.ok(); s.next(t); }
-        else { s.frz = 0.6; azShake(8); sfx.err(); fx.vib(40); azPop(p.x, p.y - 20, '✗', '#ff6b5a', 1); } break; }
-    },
-    same: (s, env) => (s.lk1 && s.lk1.sc === s.score && !s.frz && env.t - s.born > 0.3 && !(env.now - s.lk1.at < 1100) ? s.born + '|' + s.score + '|' + s.odd : ''),
-    draw(ctx, s, env) { lk1Eye(ctx, s, env); },
+  azDef('eye', { // 规则和画面在 g_five1.js
+    bg: 1, noBoard: 1,
+    icon: '👀', name: '眼力王', sub: '找出不一样的那一格，连中就糊别人一脸', how: '一堆格子里面有一格不一样：颜色、朋友的表情、或者字。找到就点它，越后面越难。点错会卡 0.6 秒。连中 4 个，你的脸会糊在大家的格子上（被糊的人拍两下赶走）。最后 10 秒两倍分。40 秒看谁分最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, unit: ' 分',
+    tip: ['点不一样的那一格', '连中 4 个：把脸糊在大家屏幕上', '被糊了就拍他两下'], fmt: v => v + ' 分',
+    bot: (k, t) => ({ sc: Math.floor(k * 0.75 * Math.min(t, 30)) + 2 * Math.floor(k * 0.75 * Math.max(0, t - 30)) }),
+    fit: (z, w, h) => f1EyFit(z, w, h), msg: m => f1EyMsg(m), pub: s => f1EyPub(s), say: (g, id, i) => f1EySay(g, id, i),
+    init: ({ rnd, g }) => f1EyInit(rnd, g), tick: (s, dt, I, t) => f1EyTick(s, dt, I, t), same: (s, env) => f1EySame(s, env), draw: (ctx, s, env) => f1EyDraw(ctx, s, env),
   });
 
   // ───────── 🏃 百米冲刺 ─────────

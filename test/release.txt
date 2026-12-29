@@ -359,6 +359,13 @@ t_six1_shot:blast 90
 t_six1_shot:banluck 60
 t_six1_shot:crown 60
 t_six1_shot:many 90
+# 👀🎨🎲🤝 眼力王、你画我猜、大话骰、想一样：没掀开没翻开看不出、答案不漏、糊脸、两倍分、断线重开（纯 node）；t_five1_shot = 拍图
+t_five1 10
+t_five1_shot:eye 110
+t_five1_shot:draw 60
+t_five1_shot:liar 60
+t_five1_shot:same 60
+t_five1_shot:many 120
 t_hunt1 90
 
 
