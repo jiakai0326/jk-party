@@ -1,0 +1,1 @@
+const { spawnSync } = require('child_process'), path = require('path'); const r = spawnSync('node', [path.join(__dirname, 'perf_look.js'), process.argv[2] || 'miner'], { env: { ...process.env, OLD: path.join(__dirname, 'old_five.html'), NEW: path.join(__dirname, '..', 'party.html') }, encoding: 'utf8' }); console.log(r.stdout, r.stderr); process.exit(0);
