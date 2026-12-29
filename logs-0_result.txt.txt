@@ -1,0 +1,19 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_next3d 96s lane 1 | exit 1; BAD 搬家：先做的跟当场做的一模一样 {"a":103,"b":103,"diff":2,"d":["SkinnedMesh||13668|18348|1099149328|MeshToonMaterialffffff|0.00,0.00,0.0; BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1; BAD 2 | will run it again alone
+    | BAD 搬家：先做的跟当场做的一模一样 {"a":103,"b":103,"diff":2,"d":["SkinnedMesh||13668|18348|1099149328|MeshToonMaterialffffff|0.00,0.00,0.00 0/1","SkinnedMesh||4815|5316|-995657538|MeshToonMaterialffffff|0.00,0.00,0.00 1/0"]}
+    | BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1","Mesh|wkol|6120|8544|-406034684|ShaderMaterial|0.00,0.00,0.00 0/1","Mesh|wk|5256|4080|-1802502070|MeshBasicMaterialffffff|0.00,0.00,0.
+    | BAD 2 ERRORS []
+    | ok  搬家：做到一半离开，没有比平常多留东西 {"base2":{"off":true,"nx":null,"nbk":0,"tex":4,"geo":1},"lv2":{"off":true,"nx":null,"nbk":0,"tex":5,"geo":1}}
+    | ok  没有报错 []
+RERUN t_next3d alone (try 2 of 2) ...
+FAIL t_next3d 97s lane 1 | exit 1; BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1","Mesh|wkol|6120|8544|-406034684|ShaderMaterial|0.00,0.00,0.00 0/1","Mesh|wk|5256|4080|-1802502070|MeshBasicMaterialffffff|0.00,0.00,0.
+    | BAD 1 ERRORS []
+    | ok  搬家：做到一半离开，没有比平常多留东西 {"base2":{"off":true,"nx":null,"nbk":0,"tex":4,"geo":1},"lv2":{"off":true,"nx":null,"nbk":0,"tex":5,"geo":1}}
+    | ok  没有报错 []
+::error title=FAIL t_next3d (twice)::second try: exit 1; BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1; BAD 1%0ABAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1","Mesh|wkol|6120|8544|-406034684|ShaderMaterial|0.00,0.00,0.00 0/1","Mesh|wk|5256|4080|-1802502070|MeshBasicMaterialffffff|0.00,0.00,0.%0ABAD 1 ERRORS []%0Aok  搬家：做到一半离开，没有比平常多留东西 {"base2":{"off":true,"nx":null,"nbk":0,"tex":4,"geo":1},"lv2":{"off":true,"nx":null,"nbk":0,"tex":5,"geo":1}}%0Aok  没有报错 []%0Afirst try: exit 1; BAD 搬家：先做的跟当场做的一模一样 {"a":103,"b":103,"diff":2,"d":["SkinnedMesh||13668|18348|1099149328|MeshToonMaterialffffff|0.00,0.00,0.0; BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1; BAD 2%0ABAD 搬家：先做的跟当场做的一模一样 {"a":103,"b":103,"diff":2,"d":["SkinnedMesh||13668|18348|1099149328|MeshToonMaterialffffff|0.00,0.00,0.00 0/1","SkinnedMesh||4815|5316|-995657538|MeshToonMaterialffffff|0.00,0.00,0.00 1/0"]}%0ABAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1","Mesh|wkol|6120|8544|-406034684|ShaderMaterial|0.00,0.00,0.00 0/1","Mesh|wk|5256|4080|-1802502070|MeshBasicMaterialffffff|0.00,0.00,0.%0ABAD 2 ERRORS []%0Aok  搬家：做到一半离开，没有比平常多留东西 {"base2":{"off":true,"nx":null,"nbk":0,"tex":4,"geo":1},"lv2":{"off":true,"nx":null,"nbk":0,"tex":5,"geo":1}}%0Aok  没有报错 []
+
+REAL FAILURE: t_next3d [exit 1; BAD 搬家：再搬一次跟重新做的一模一样 {"a":121,"b":121,"diff":4,"d":["Mesh|wk|6120|8544|-406034684|MeshBasicMaterialffffff|0.00,0.00,0.00 0/1; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.2 min
+::error title=RED::FAIL t_next3d 96s%0A3.2 min
+seconds: t_next3d 96
