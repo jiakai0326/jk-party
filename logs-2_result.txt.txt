@@ -1,0 +1,16 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_race:kart.0,kart.4 270s lane 1 | exit 1; 1 FAIL line(s): FAIL kart.0 纯程式（毫秒） 线上 0.54/0.55 这版 0.72/0.73 +33%; BAD 1 | will run it again alone
+    | FAIL kart.0 纯程式（毫秒） 线上 0.54/0.55 这版 0.72/0.73 +33%
+    | BAD 1
+RERUN perf_race:kart.0,kart.4 alone (try 2 of 2) ...
+FAIL perf_race:kart.0,kart.4 271s lane 1 | exit 1; 2 FAIL line(s): FAIL kart.0 纯程式（毫秒） 线上 0.58/0.58 这版 0.77/0.77 +33%; BAD 2 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL kart.0 纯程式（毫秒） 线上 0.58/0.58 这版 0.77/0.77 +33%
+    | FAIL kart.4 纯程式（毫秒） 线上 0.65/0.61 这版 0.78/0.78 +24%
+    | BAD 2
+::error title=FAIL perf_race kart.0 kart.4 (twice)::second try: exit 1; 2 FAIL line(s): FAIL kart.0 纯程式（毫秒） 线上 0.58/0.58 这版 0.77/0.77 +33%25; BAD 2%0AFAIL kart.0 纯程式（毫秒） 线上 0.58/0.58 这版 0.77/0.77 +33%25%0AFAIL kart.4 纯程式（毫秒） 线上 0.65/0.61 这版 0.78/0.78 +24%25%0ABAD 2%0Afirst try: exit 1; 1 FAIL line(s): FAIL kart.0 纯程式（毫秒） 线上 0.54/0.55 这版 0.72/0.73 +33%25; BAD 1%0AFAIL kart.0 纯程式（毫秒） 线上 0.54/0.55 这版 0.72/0.73 +33%25%0ABAD 1
+PASS shot_race:kart 45s lane 1 [2/2, 9.8 min]
+
+REAL FAILURE: perf_race:kart.0,kart.4 [exit 1; 2 FAIL line(s): FAIL kart.0 纯程式（毫秒） 线上 0.58/0.58 这版 0.77/0.77 +33%; BAD 2]
+RESULT RED: 1 passed first time, 0 passed on rerun, 1 failed, 0 not run, 9.8 min
+::error title=RED::FAIL perf_race:kart.0,kart.4 270s | PASS shot_race:kart 45s%0A9.8 min
+seconds: perf_race:kart.0,kart.4 270, shot_race:kart 45

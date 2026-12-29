@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_race:rush.spin,rush.floor,rush.ball 399s lane 1 | exit 1; 3 FAIL line(s): FAIL rush.spin 纯程式（毫秒） 线上 1.07/0.89 这版 1.08/1.42 +28%; BAD 3 | will run it again alone
+    | FAIL rush.spin 纯程式（毫秒） 线上 1.07/0.89 这版 1.08/1.42 +28%
+    | FAIL rush.floor 纯程式（毫秒） 线上 0.62/0.61 这版 0.72/1.1 +48%
+    | FAIL rush.ball 纯程式（毫秒） 线上 0.59/0.65 这版 0.79/1.15 +56%
+    | BAD 3
+RERUN perf_race:rush.spin,rush.floor,rush.ball alone (try 2 of 2) ...
+FAIL perf_race:rush.spin,rush.floor,rush.ball 399s lane 1 | exit 1; 1 FAIL line(s): FAIL rush.spin 纯程式（毫秒） 线上 1.31/0.91 这版 1.51/1.14 +19%; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL rush.spin 纯程式（毫秒） 线上 1.31/0.91 这版 1.51/1.14 +19%
+    | BAD 1
+::error title=FAIL perf_race rush.spin rush.floor rush.ball (twice)::second try: exit 1; 1 FAIL line(s): FAIL rush.spin 纯程式（毫秒） 线上 1.31/0.91 这版 1.51/1.14 +19%25; BAD 1%0AFAIL rush.spin 纯程式（毫秒） 线上 1.31/0.91 这版 1.51/1.14 +19%25%0ABAD 1%0Afirst try: exit 1; 3 FAIL line(s): FAIL rush.spin 纯程式（毫秒） 线上 1.07/0.89 这版 1.08/1.42 +28%25; BAD 3%0AFAIL rush.spin 纯程式（毫秒） 线上 1.07/0.89 这版 1.08/1.42 +28%25%0AFAIL rush.floor 纯程式（毫秒） 线上 0.62/0.61 这版 0.72/1.1 +48%25%0AFAIL rush.ball 纯程式（毫秒） 线上 0.59/0.65 这版 0.79/1.15 +56%25%0ABAD 3
+
+REAL FAILURE: perf_race:rush.spin,rush.floor,rush.ball [exit 1; 1 FAIL line(s): FAIL rush.spin 纯程式（毫秒） 线上 1.31/0.91 这版 1.51/1.14 +19%; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 13.3 min
+::error title=RED::FAIL perf_race:rush.spin,rush.floor,rush.ball 399s%0A13.3 min
+seconds: perf_race:rush.spin,rush.floor,rush.ball 399

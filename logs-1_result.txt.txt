@@ -1,0 +1,7 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS perf_race:snipe,snipe.dead 271s lane 1 [1/2, 4.5 min]
+PASS shot_race:snipe 50s lane 1 [2/2, 5.4 min]
+
+RESULT GREEN: 2 passed first time, 0 passed on rerun, 0 failed, 0 not run, 5.4 min
+::notice title=GREEN::PASS perf_race:snipe,snipe.dead 271s | PASS shot_race:snipe 50s%0A5.4 min
+seconds: perf_race:snipe,snipe.dead 271, shot_race:snipe 50
