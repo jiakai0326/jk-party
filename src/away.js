@@ -70,7 +70,7 @@
     banluck(st, off) {
       const g = st.g;
       if (g.ph === 'players') { const l = g.ids.filter(id => off(id) && !g.done[id]); if (!l.length) return false; l.forEach(id => { while (!BL.canStand(g.hands[id]) && g.hands[id].length < 5) g.hands[id].push(g.deck.shift()); g.done[id] = true; }); if (g.ids.every(id => g.done[id])) g.ph = 'banker'; return; }
-      if (g.ph === 'banker' && off(g.banker)) { const h = g.hands[g.banker]; while (!BL.canStand(h) && h.length < 5) h.push(g.deck.shift()); g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; return; }
+      if (g.ph === 'banker' && off(g.banker)) { const h = g.hands[g.banker]; while (!BL.canStand(h) && h.length < 5) h.push(g.deck.shift()); g.ids.forEach(id => blOpen(st, id)); blDone(st); return; }
       return false;
     },
     mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）

@@ -32,7 +32,7 @@ const act = async (k, a, i) => { const { m, kb } = a;
   else if (TAP[k] && i % Math.max(1, Math.round(TAP[k] / 200)) === 0) await m.click(k === 'keepup' ? 60 + (i * 83) % 250 : 190, 330); };
 (async () => { const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * p)] || 0, N = +process.env.N || 60;
   for (const k of process.argv[2].split(',')) { let A = []; try { for (const w of ['OLD', 'NEW']) A.push({ w, ms: [], ...(await setup(process.env[w], k)) });
-    for (const a of A) await a.c.ev(() => window.__manual()); await A[0].sleep(60); for (const a of A) await a.c.ev(() => window.__step(40));
+    for (const a of A) await a.c.ev(() => window.__manual()); await A[0].sleep(60); for (const a of A) await a.c.ev(() => window.__step(40)); if (k === 'pool8' || k === 'snooker') for (const a of A) await a.c.ev(() => { const x = window.__party.x, t = x('tq'), c = t.lay[0]; x('tqFire')({ cx: c[0], cy: c[1], dx: Math.cos(0.01), dy: Math.sin(0.01), v: t.T.vmax * 0.9, a: 0, b: 0, call: -1 }, x('me').id); }); // 台球：两边开同一杆
     for (let i = 0; i < N; i++) for (const a of i % 2 ? A : A.slice().reverse()) { await act(k, a, i); a.ms.push(...await a.c.ev(() => window.__step(12))); }
     for (const a of A) if (process.env.SHOT) await a.c.page.screenshot({ path: `shots/pf_${k}_${a.w}.png`, timeout: 9000 }).catch(() => {});
     const ph = []; for (const a of A) { a.idle = (await a.c.ev(() => window.__step(60))).length; ph.push(await a.c.ev(() => { const s = window.__party.state(); return s.phase + ':' + ((s.g || {}).ph || ''); })); }
