@@ -22,4 +22,12 @@ T[2] = async () => {
   ok(!f(a, b.id) && !f(c, b.id), '他断线了：别人那边不再放屁'); ok(sec(a, b.id) - s0 < 0.1, `断线以后不再算他放屁（多了 ${(sec(a, b.id) - s0).toFixed(1)} 秒）`); ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
 };
 
+// 3. 派对小游戏：在旁边看的人锁屏一下，回来已经是下一个小比赛 → 别人的进度还要会动
+T[3] = async () => {
+  const [W, a, b] = await room(2, { seed: 8, src }); if (!await begin(W, [a, b], 'mini', { n: 7 })) return ok(false, '派对小游戏开得起来');
+  const c = await A.phone(W, 'pc', { name: '阿三', src }); c.x('joinRoom')(W.code); await until(W, () => c.st() && c.st().phase === 'play', 8000); await run(W, 1500);
+  ok(!W.db().g.ids.includes('pc') && c.x('!!mgLive.iv'), '第三个人在旁边看，进度会动'); const g = () => W.db().g; A.lock(W, c, 25000); [a, b].forEach(p => A.play(W, p)); await run(W, 25500);
+  let see = 0, dead = 0; for (let i = 0; i < 150 && g().ph !== 'over'; i++) { const i0 = g().idx, p0 = g().ph; await run(W, 700); const q = c.st().g; if (p0 === 'play' && q.ph === 'play' && q.idx === i0 && i0 > 0) c.x('!!mgLive.iv') ? see++ : dead++; } ok(see > 3 && !dead, `锁屏回来以后，后面几个小比赛的进度都会动（会动 ${see}、停了 ${dead}）`); ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
+};
+
 (async () => { for (const k in T) if (!only.length || only.includes(k)) try { await T[k](); } catch (e) { ok(false, `第 ${k} 条跑不完 ` + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(bad ? `❌ ${bad} 个不对` : '✅ 全部对'); process.exit(bad ? 1 : 0); })();

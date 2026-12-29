@@ -2794,7 +2794,7 @@
             if (g.res[V.you] != null && (!mg || mg.key !== key)) { mgStop(); mg = { key, type, ph: 'done', val: g.res[V.you], d: {}, iv: 0 }; } // 重新整理页面：已经交过成绩
             else if (!mg || mg.key !== key) { mgStop(); mg = { key, type, ph: 'intro', at: performance.now() + (M.intro || 3200), val: null, d: {}, c: 9, bot: isHost ? Object.fromEntries(g.ids.filter(isBot).map(id => [id, M.bot()])) : null }; mg.iv = setInterval(mgTick, 40); }
             mgPaint();
-          } else { mgStop(); if (g.ph === 'play' && !mgLive.iv) { const k = key; mgLive.iv = setInterval(() => { if (mgLive.key !== k || !S || S.game !== 'mini' || S.g.ph !== 'play') { clearInterval(mgLive.iv); mgLive.iv = 0; } else mgRivals(); }, 300); } } // 在旁边看的人也看得到大家的进度
+          } else { mgStop(); if (g.ph === 'play' && !mgLive.iv) { const L = mgLive; L.iv = setInterval(() => { if (mgLive !== L || !S || S.game !== 'mini' || S.g.ph !== 'play') { clearInterval(L.iv); L.iv = 0; } else mgRivals(); }, 300); } } // 在旁边看的人也看得到大家的进度
           if (g.ph === 'score') { mgScoreFx(V, g, M); mgNext(g); }
           if (g.ph === 'over' && fx.once('mi:' + V.gid + ':o')) { if (miniRank(g)[0] === V.you && g.ids.length > 1) { sfx.big(); fx.confetti(); } else sfx.win(); }
         },
