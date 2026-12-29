@@ -47,6 +47,13 @@
     au.cl.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') au.rec = true; if (ev === 'SIGNED_OUT') setTimeout(auGone, 0); }); // 里面不可以直接叫 supabase（会互相等）
     return au.cl;
   }
+  // 登出：手机里的钥匙马上拿掉，才慢慢告诉服务器。登入工具自己的 signOut 是服务器回了才拿掉：网络慢的时候，这几秒关掉 app，再打开又是上一个人；这几秒换人登入，新的登入会跟着被拿掉
+  async function auBye(c) {
+    let s = null; const K = NS + AU_K; try { s = JSON.parse(auBox.getItem(K)); } catch {} auBox.removeItem(K); const A = c.auth.admin; if (!s || !s.access_token || !A || !A.signOut) { try { if (!auKept()) await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} return; }
+    const at = s.user && s.user.last_sign_in_at;
+    try { let t = s.access_token; if (!(s.expires_at * 1000 > Date.now() + 1e4)) { const r = await auFetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) }); t = r.ok ? (await r.json()).access_token : ''; } if (t) await A.signOut(t, 'local'); } catch {}
+    if (!auMe()) try { const n = JSON.parse(auBox.getItem(K)); if (n && n.user && n.user.id === s.user.id && n.user.last_sign_in_at === at) auBox.removeItem(K); } catch {} // 刚好在换新钥匙：换好的那把又存回来了，也拿掉。重新登入的不动
+  }
   const auKept = () => !!auBox.getItem(NS + AU_K);
   // 网络很慢时 supabase 的 getSession 会自己等约 30 秒：最多等 AU_T。tell = 要知道是「太慢」(AU_SLOW) 还是「没有登入」(null)；不管哪个都不清掉存着的登入
   const AU_SLOW = { slow: 1 }, AU_T = () => window.__auT || 6000;
@@ -315,12 +322,12 @@
     face() { const u = auMe(); if (!auUser() || (!auFaceQ(u.id) && u.ch === me.ch && (u.cv ?? null) === (me.cv ?? null))) return; store.set('pg.faceQ', { id: u.id, ch: me.ch, cv: me.cv ?? null, at: Date.now() }); clearTimeout(au.ft); au.ft = setTimeout(auFaceGo, 800); }, // 换了人物：存去账号，别的手机也跟着。没存到：网络回来、回到 app、下次打开再存
     faceNow: auFaceGo, facing() { const u = auUser(); return !!(u && auFaceQ(u.id)); }, fresh: () => auFresh(),
     async logout() { // 画面马上回登入页；没网络也要登得出。回 false = 他选了先不登出
-      const c = auClient(), left = () => { const u = auUser(); return u ? chDraft.all().filter(d => d.u === u.id) : []; };
+      const c = auClient(); const left = () => { const u = auUser(); return u ? chDraft.all().filter(d => d.u === u.id) : []; };
       if (left().length) { // 还有做了没送出去的运动：先送。送不到就讲清楚，不然他在别的手机登入会以为不见了
         if (au.lo) return false; au.lo = 1; fx.toast('先把刚才的运动送出去…'); try { await auRace(chSess().then(() => chFlush()), 5000); } finally { au.lo = 0; }
         const n = left().length; if (n && !confirm(`还有 ${n} 次运动没送出去（网络不通）。\n登出的话先留在这台手机，要在这台手机再登入你的户口才会送，挑战过了半夜 12 点就不算那天。\n还是要登出？`)) return false;
       }
       auClear(); store.del('pg.faceQ'); me.ch = CHARS.filter(x => x !== me.ch)[Math.floor(Math.random() * (CHARS.length - 1))] || me.ch; me.cv = null; store.set('pg.ch', me.ch); store.set('pg.cv', null); /* 人物是账号的：不要留给下一个用这台手机开新户口的人。自己再登入会拿回来 */ admin.pw = ''; try { localStorage.removeItem('jkp_pw'); } catch {} /* 超级密码也不留给下一个用这台手机的人 */ try { sessionStorage.removeItem('pg.auGuest'); } catch {} store.del('pg.lastRoom'); store.del('pg.name'); me.name = ''; au.reg = au.open = false; store.del('pg.auOtp'); store.del('pg.auGo'); au.next = au.go = null; if (code) leaveRoom(); history.replaceState(null, '', location.pathname); auPage();
-      try { await auRace(c.auth.signOut({ scope: 'local' }), 4000); } catch {} if (!auMe()) auBox.removeItem(NS + AU_K);
+      await auBye(c);
     },
   };
