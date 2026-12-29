@@ -59,7 +59,7 @@ let main = '', at = 0; cut.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 for (const [a, b, s] of cut) { if (a < at) die('切到重叠了 ' + src.slice(a, a + 80)); main += src.slice(at, a) + s; at = b; } main += src.slice(at);
 // 选了哪个游戏要先读哪几包（自己那包 + 它直接用到的）：app.js 的 lzWarm 在房间里先慢慢读，按开始才不用等
 const at2 = new Map(all.filter(c => c.nm).map(c => [c.nm, id.get(c.g)])), need = g => [...new Set([id.get(g), ...(all.filter(c => c.g === g).map(c => src.slice(c.n.start, c.n.end)).join(' ').match(/[A-Za-z_$][\w$]*/g) || []).map(w => at2.get(w)).filter(x => x != null)])], lzg = {};
-for (const [k, g] of games) if (id.has(g)) lzg[k] = need(g); if (main.split("'@lzg'").length !== 2) die('找不到 @lzg'); main = main.replace("'@lzg'", () => JSON.stringify(lzg));
+for (const [k, g] of games) if (id.has(g)) lzg[k] = need(g); if (main.split("'@lzg'").length !== 2) die('找不到 @lzg'); main = main.replace("'@lzg'", () => JSON.stringify({ $n: parts.reduce((a, p) => a + p.s.join('\n').length, 0), ...lzg }));
 const out = parts.map(p => p.s.join('\n')); try { ac.parse(main, { ecmaVersion: 'latest' }); } catch (e) { die('main 读不起来 ' + e.message); }
 out.forEach((s, i) => { try { ac.parse('"use strict";' + s, { ecmaVersion: 'latest' }); } catch (e) { die('第 ' + i + ' 包读不起来（strict）' + e.message); } if (/<\/script|<!--/i.test(s)) die('第 ' + i + ' 包里有 </script 或 <!--'); });
 process.stdout.write(JSON.stringify({ main, parts: out, info: parts.map((p, i) => [i, [...id].filter(x => x[1] === i).map(x => x[0]).join('+'), p.s.length, p.len]), games: lzg }));

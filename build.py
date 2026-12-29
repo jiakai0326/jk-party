@@ -112,7 +112,7 @@ for _s in (app,early,*lz):  # iOS 16.4 以前的 Safari 看不懂 (?<=…) 和 (
 assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式
 out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('<!--LZ-->',''.join('<script type="text/plain" id="lz%d">%s</script>\n'%(i,x) for i,x in enumerate(lz)),1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
-assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(len(out)))
+assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(out.index('<script type="text/plain" id="lz')))  # 下载到大厅出来为止有多长（后面是游戏，大厅先出来）
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit
 _d=[v for v in _nv if _k(v)>_k(VERSION)]
 print('news: v%s ok'%VERSION + (('，草稿（玩家还看不到）：'+', '.join(_d)) if _d else ''))
