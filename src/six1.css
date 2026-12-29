@@ -70,7 +70,7 @@ html.kb .s6-code .s6-ts,html.kb .s6-code .s6-h{display:none}
 }
 /* ── 🧨 炸翻天 ── */
 .bl-pad{transition:opacity .3s}.bl-pad.dead{opacity:.25;pointer-events:none}.bl-pad.dead *{pointer-events:none!important}
-.s6-how{display:block;font-size:12px;font-weight:600;color:#ffc9a8;line-height:15px}.s6-how:empty{display:none}
+.erow .s6-how{display:block;margin:0;font-size:12px;font-weight:600;color:#ffc9a8;line-height:15px}.erow .s6-how:empty{display:none}
 .stage:has(>.s6-code)>.top .ttl{font-size:13.5px}
 
 @media (orientation:portrait){.stage:has(>.s6-bl)>.top .mych{display:none}}

@@ -157,7 +157,7 @@
   }
   function krSize(cv, W, H, G) {
     const s = kr, ls = W > H * 1.12; cv.classList.toggle('ls', (s.ls = ls)); s.W = W; s.H = H; const d = (s.d = Math.min(2, window.devicePixelRatio || 1)); s.canvas.width = Math.max(1, Math.round(W * d)); s.canvas.height = Math.max(1, Math.round(H * d));
-    const top = ls ? 17 : 112, bot = ls ? 3 : 104, S = Math.max(120, Math.min(ls ? W - 360 : W - 8, H - top - bot)); s.S = S; s.c = S / 11.8; s.x0 = (W - s.c * 11) / 2; s.y0 = top + (H - top - bot - S) * 0.4 + s.c * 0.4; krBase(G); s.dirty = 1;
+    const top = ls ? 21 : 112, bot = ls ? 3 : 104, S = Math.max(120, Math.min(ls ? W - 360 : W - 8, H - top - bot)); s.S = S; s.c = S / 11.8; s.x0 = (W - s.c * 11) / 2; s.y0 = top + (H - top - bot - S) * 0.4 + s.c * 0.4; krBase(G); s.dirty = 1;
   }
   const krRR = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   function krBase(G) { // 不会动的：花园、石头边、地砖。只在换大小的时候画一次
