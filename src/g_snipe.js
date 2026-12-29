@@ -945,7 +945,7 @@
     const T = THREE, M = zj.map; let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { zj.no3d = 1; return; } zj.mkR = renderer;
     yield; renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    yield; const scene = new T.Scene(); scene.background = new T.Color(0xe2f6ff); scene.add(rcSky('#3fa9ec', '#a6e0fb', '#e2f6ff', 0.55)); scene.fog = new T.Fog(0xcdeefb, 90, 400);
+    yield; const scene = new T.Scene(); scene.background = new T.Color(0xe2f6ff); const sky = rcSky('#3fa9ec', '#a6e0fb', '#e2f6ff', 0.55); scene.add(sky); scene.fog = new T.Fog(0xcdeefb, 90, 400);
     yield; const cam = new T.PerspectiveCamera(60, 1, 0.05, 900); cam.rotation.order = 'YXZ'; scene.add(cam);
     yield; scene.add(new T.HemisphereLight(0xffffff, 0xc9c08a, 1.05)); const sun = new T.DirectionalLight(0xfff0cc, 1.1); sun.position.set(-60, 70, 40); scene.add(sun);
     yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
@@ -984,7 +984,7 @@
     yield; const ndM = { frag: L(0xff5d4a), smoke: L(0xf4f6fa) }, ndG = new T.SphereGeometry(0.13, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
     yield; const bmT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (const [R, q, cc] of [[62, 40, '#ff7a2b'], [48, 30, '#ffc93d'], [32, 19, '#fffbe6']]) { x.fillStyle = cc; x.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, k = i % 2 ? q : R * (i % 4 ? 0.88 : 1); x.lineTo(64 + Math.cos(a) * k, 64 + Math.sin(a) * k); } x.closePath(); x.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })(), bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: bmT, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
     renderer.jkSoft().domElement.className = 'sn3d';
-    zj.r3 = { renderer, scene, cam, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, gunG, vc, duck, crate, chute, shG: new T.CircleGeometry(0.44, 14), rgG: new T.RingGeometry(0.42, 0.54, 20), shM: new T.MeshBasicMaterial({ color: 0x1c3a1a, transparent: true, opacity: 0.32, depthWrite: false }), pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
+    zj.r3 = { renderer, scene, cam, sky, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, gunG, vc, duck, crate, chute, shG: new T.CircleGeometry(0.44, 14), rgG: new T.RingGeometry(0.42, 0.54, 20), shM: new T.MeshBasicMaterial({ color: 0x1c3a1a, transparent: true, opacity: 0.32, depthWrite: false }), pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
     const cv = $('#zjCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
   function zjGunG(hand) { // 玩具狙击枪（枪口朝 -Z）；hand = 自己的颜色 → 第一人称连手一起
@@ -1058,7 +1058,7 @@
     for (const it of zj.items) { if (zj.taken[it.i] || it.at) continue; live.add(String(it.i)); let sp = r3.it[it.i]; if (!sp) sp = r3.it[it.i] = zj3Item(it.ty); sp.position.set(it.x, 0.7 + Math.sin(now / 300 + it.i) * 0.12, it.z); }
     for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k]); delete r3.it[k]; }
     for (const L of [r3.trs, r3.puffs, r3.nds, r3.smk, r3.bms]) for (const o of L) o.matrixAutoUpdate = o.visible; /* 没用到的子弹、烟雾不用算位置 */
-    r3.renderer.render(r3.scene, cam);
+    cam.updateMatrixWorld(); rcSkyAt(r3.sky, cam, (cam.position.y + 0.5) / 780); r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, zz) => { v.set(x, y, zz).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   GAMES.snipe = {

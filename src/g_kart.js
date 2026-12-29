@@ -157,8 +157,11 @@
     if (on !== (a.g.parent === par)) { if (on) par.add(a.g); else a.g.removeFromParent(); } return on;
   }
   function rcSky(top, mid, low, m) { // 渐层的天：最后才画，只画没被东西挡住的地方（背景图是整个画面先涂一层，再被盖掉）。颜色照抄 #rrggbb；m = 中间那个颜色的高度 0–1
-    const T = THREE, h = s => { const n = parseInt(s.slice(1), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }, o = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthWrite: false, uniforms: { a: { value: h(top) }, b: { value: h(mid) }, c: { value: h(low) }, m: { value: m } }, vertexShader: 'varying float y;void main(){y=position.y*.5+.5;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'uniform vec3 a,b,c;uniform float m;varying float y;void main(){gl_FragColor=vec4(y>m?mix(b,a,(y-m)/(1.-m)):mix(c,b,clamp(y/m*2.-1.,0.,1.)),1.);}' }));
+    const T = THREE, h = s => { const n = parseInt(s.slice(1), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }, o = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthWrite: false, uniforms: { a: { value: h(top) }, b: { value: h(mid) }, c: { value: h(low) }, m: { value: m }, k: { value: -1 } }, vertexShader: 'uniform float k;varying float y;void main(){float p=position.y>0.?1.:k;y=p*.5+.5;gl_Position=vec4(position.x,p,1.,1.);}', fragmentShader: 'uniform vec3 a,b,c;uniform float m;varying float y;void main(){gl_FragColor=vec4(y>m?mix(b,a,(y-m)/(1.-m)):mix(c,b,clamp(y/m*2.-1.,0.,1.)),1.);}' }));
     o.frustumCulled = false; o.matrixAutoUpdate = false; o.renderOrder = 9; return o;
+  }
+  function rcSkyAt(o, cam, dip) { // 天只涂海平线以上那一块（镜头往下看就整张不画）。dip = 海的边看起来比水平低多少（高度 / 距离）。镜头不可以歪
+    const e = cam.matrixWorld.elements, h = Math.hypot(e[8], e[10]) || 1e-6, f = h + dip * e[9], u = -(e[4] * e[8] + e[6] * e[10]) / h - dip * e[5], k = f > 0.02 ? u / f * cam.projectionMatrix.elements[5] - 0.04 : e[9] < 0 ? -1 : 2; o.visible = k < 1; o.material.uniforms.k.value = k < -1 ? -1 : k;
   }
   const rcTx = new Map(); function rcText(ctx, s, x, y, px, bold, fill, stroke) { // 有黑边的名字：第一次画成一张小图，之后每格只贴图（描边每格重画很花时间）。x = 中间，y = 字的底线
     const k = s + '|' + px + bold + fill; let o = rcTx.get(k);

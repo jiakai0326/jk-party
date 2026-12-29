@@ -532,9 +532,9 @@
     ob.dirty3 = 1;
   }
   function obHatG(kind, col) { // 头上那颗：布丁（自己的颜色 + 焦糖 + 樱桃）；赢的换皇冠；海上的大布丁也是它
-    const T = ob.r3.T, C = (a, b, h, n) => new T.CylinderGeometry(a, b, h, n || 12), c = new T.Color(col);
+    const T = ob.r3.T, C = (a, b, h, n, op) => new T.CylinderGeometry(a, b, h, n || 12, 1, !!op), c = new T.Color(col);
     if (kind === 'crown') { const L = [[C(0.26, 0.24, 0.15, 10), 0xf2c14e, 0, 0.07, 0]]; for (let i = 0; i < 5; i++) L.push([new T.ConeGeometry(0.075, 0.2, 5), i % 2 ? 0xffe08a : 0xf2c14e, Math.sin(i * 1.2566) * 0.2, 0.22, Math.cos(i * 1.2566) * 0.2]); L.push([new T.SphereGeometry(0.05, 6, 5), 0xe5484d, 0, 0.08, 0.25]); return rcMerge(L); }
-    return rcMerge([[C(0.2, 0.3, 0.25), c.clone().lerp(new T.Color(0xfff6d8), 0.12), 0, 0.125, 0], [C(0.215, 0.225, 0.07), c.clone().multiplyScalar(0.4), 0, 0.27, 0], [new T.SphereGeometry(0.062, 7, 5), 0xd8243c, 0, 0.35, 0]]);
+    return rcMerge([[C(0.2, 0.3, 0.25, 12, 1), c.clone().lerp(new T.Color(0xfff6d8), 0.12), 0, 0.125, 0], [C(0.215, 0.225, 0.07), c.clone().multiplyScalar(0.4), 0, 0.27, 0], [new T.SphereGeometry(0.062, 7, 5), 0xd8243c, 0, 0.35, 0]]);
   }
   function ob3Char(id, G, over, first) { // 一个人：先放好位置和影子，人物一格做一个（obPerson），开始那一下不会停
     const r3 = ob.r3, T = r3.T, g = new T.Group(), tg = new T.Group(), mine = id === me.id && !over; g.add(tg);
@@ -559,11 +559,11 @@
   function ob3Build(G) { // 每一关重新搭场景
     const r3 = ob.r3, T = r3.T, L = ob.L, over = G.ph === 'over'; if (r3.lv) { r3.scene.remove(r3.lv); r3.tmp.forEach(o => { try { o.dispose(); } catch {} }); }
     const lv = new T.Group(), keep = o => { r3.tmp.push(o); return o; }, mesh = (geo, m, x, y, z, sx, sy, sz, par) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); (par || lv).add(o); return o; };
-    r3.lv = lv; r3.tmp = []; r3.ch = {}; r3.scene.add(lv); ob.dirty3 = 0; { const top = new T.Color(L.sky), low = top.clone().lerp(new T.Color(over ? 0x5a3a7a : 0xfff1d0), 0.72), q = '#' + low.getHexString(), sk = rcSky('#' + top.clone().multiplyScalar(0.86).getHexString(), q, q, 0.5); keep(sk.geometry); keep(sk.material); lv.add(sk); r3.scene.background = low; r3.scene.fog = new T.Fog(low, 55, 190); }
+    r3.lv = lv; r3.tmp = []; r3.ch = {}; r3.scene.add(lv); ob.dirty3 = 0; { const top = new T.Color(L.sky), low = top.clone().lerp(new T.Color(over ? 0x5a3a7a : 0xfff1d0), 0.72), q = '#' + low.getHexString(), sk = rcSky('#' + top.clone().multiplyScalar(0.86).getHexString(), q, q, 0.5); keep(sk.geometry); keep(sk.material); lv.add(sk); r3.sky = sk; r3.scene.background = low; r3.scene.fog = new T.Fog(low, 55, 190); }
     const sea = new T.Mesh(keep(new T.PlaneGeometry(700, 700)), keep(new T.MeshBasicMaterial({ color: over ? 0x120e20 : 0xc9792e }))); sea.rotation.x = -Math.PI / 2; sea.position.y = OB.KILL - 3; sea.renderOrder = 2; lv.add(sea); /* 近的先画，海和天最后画：被挡住的不用涂 */
     { const n = 16, ge = keep(obHatG('pud', 0xffffff)), im = keep(new T.InstancedMesh(ge, r3.mat.sc, n)), R = obRng(L.seed + 5), len = L.race && L.fin != null ? -L.fin : 0, CL = [0xffd86b, 0xff9db0, 0x9be3a8, 0xb9a2ff, 0xffb26b, 0x8fd0ff]; // 焦糖海上的大布丁：一次画完
       { const N = ge.attributes.normal, K = ge.attributes.color; for (let i = 0; i < N.count; i++) { const k = 0.6 + 0.08 * N.getY(i) + 0.48 * Math.max(0, N.getX(i) * -0.384 + N.getY(i) * 0.768 + N.getZ(i) * 0.512); K.setXYZ(i, K.getX(i) * k, K.getY(i) * k, K.getZ(i) * k); } } /* 光先算好写进颜色：背景很大块，每个点都算光会发烫 */
-      for (let i = 0; i < n; i++) { const s = 26 + R() * 26, a = i / n * 6.283 + R() * 0.3, sd = i % 2 ? 1 : -1; if (len) r3.o.position.set(sd * (26 + R() * 30), OB.KILL - 3.5, 8 - i / n * (len + 50)); else r3.o.position.set(Math.cos(a) * (34 + R() * 26), OB.KILL - 3.5, Math.sin(a) * (34 + R() * 26)); R(); r3.o.rotation.set(0, 0, 0); r3.o.scale.set(s, s * (0.8 + R() * 0.5), s); r3.o.updateMatrix(); im.setMatrixAt(i, r3.o.matrix); im.setColorAt(i, r3.col.set(CL[i % CL.length])); } im.frustumCulled = false; im.renderOrder = 1; lv.add(im); }
+      for (let i = 0; i < n; i++) { const s = 26 + R() * 26, a = i / n * 6.283 + R() * 0.3, sd = i % 2 ? 1 : -1; if (len) r3.o.position.set(sd * (26 + R() * 30), OB.KILL - 3.5, 8 - i / n * (len + 50)); else r3.o.position.set(Math.cos(a) * (34 + R() * 26), OB.KILL - 3.5, Math.sin(a) * (34 + R() * 26)); R(); r3.o.rotation.set(0, 0, 0); r3.o.scale.set(s, s * (0.8 + R() * 0.5), s); r3.o.updateMatrix(); im.setMatrixAt(i, r3.o.matrix); im.setColorAt(i, r3.col.set(CL[i % CL.length])); } im.frustumCulled = false; im.renderOrder = 1; lv.add(im); r3.puds = { im, m: im.instanceMatrix.array.slice(), c: im.instanceColor.array.slice(), k: -1, n }; }
     r3.pm = L.plats.map(p => { const tx = keep(r3.chk.clone()); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(p.w / 2.2)), Math.max(1, Math.round(p.d / 2.2))); return mesh(r3.geo.box, keep(new T.MeshLambertMaterial({ color: OB_PC[p.c] || OB_PC[0], map: tx })), p.cx, p.cy - p.th / 2, p.cz, p.w, p.th, p.d); });
     r3.tiles = null; r3.disc = null; r3.bm = []; r3.hm = []; r3.ballM = null;
     if (L.tiles) { const Tl = L.tiles, im = new T.InstancedMesh(r3.geo.box, r3.mat.tile, Tl.list.length); r3.ts = []; Tl.list.forEach((q, k) => { r3.o.position.set(q.x, -0.25, q.z); r3.o.rotation.set(0, 0, 0); r3.o.scale.set(Tl.s - 0.14, 0.5, Tl.s - 0.14); r3.o.updateMatrix(); im.setMatrixAt(k, r3.o.matrix); im.setColorAt(k, r3.col.set((k + Math.floor(k / Tl.m) * (Tl.m % 2 ? 0 : 1)) % 2 ? 0xf3e3c0 : 0xe2c88e)); r3.ts[k] = 0; }); lv.add(im); r3.tiles = im; keep(im); }
@@ -581,7 +581,7 @@
   function ob3Draw(G, t, dt, over) {
     const r3 = ob.r3, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null;
     if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 80); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
-    ob3Pose(G, t, over, W, H, dt); const cam = r3.cam; r3.renderer.render(r3.scene, cam);
+    ob3Pose(G, t, over, W, H, dt); const cam = r3.cam; cam.updateMatrixWorld(); rcSkyAt(r3.sky, cam, (cam.position.y - OB.KILL + 3) / 330); obPuds(r3.puds, cam); r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   // ── 挡到镜头的东西变透明 / 收起来 ──
@@ -601,6 +601,11 @@
     for (let i = 0; i < 13; i++) { const u = i < 10 ? V.D * (0.02 + i * 0.093) : V.D - (0.35 + (i - 10) * 0.33); if (u < 0) continue; const sd = V.D - u, qx = Math.abs(V.cx + V.dx * u - cx) - w / 2, qy = Math.abs(V.cy + V.dy * u - cy) - h / 2, qz = Math.abs(V.cz + V.dz * u - cz) - d / 2;
       const dl = Math.hypot(qx > 0 ? qx : 0, qy > 0 ? qy : 0, qz > 0 ? qz : 0), a = (dl - (0.25 + 0.5 * sd / V.D)) / 0.35, b = 1 - (sd - 0.3) / 0.7, k = a > b ? a : b; if (k < op) op = k; }
     return op < 0 ? 0 : op;
+  }
+  function obPuds(q, cam) { // 海上的大布丁：看不到的不送去画（16 个里面多半在旁边和后面）
+    const e = cam.matrixWorld.elements, M = q.m, t = Math.tan(cam.fov * 0.00872665), ax = 1 / Math.hypot(1, t * cam.aspect), ay = 1 / Math.hypot(1, t); let k = 0;
+    for (let i = 0; i < q.n; i++) { const o = i * 16, r = M[o] * 0.42, dx = M[o + 12] - e[12], dy = M[o + 13] + M[o + 5] * 0.2 - e[13], dz = M[o + 14] - e[14], d = -(dx * e[8] + dy * e[9] + dz * e[10]), x = Math.abs(dx * e[0] + dy * e[1] + dz * e[2]), y = Math.abs(dx * e[4] + dy * e[5] + dz * e[6]); if (d > -r && (x - d * t * cam.aspect) * ax < r && (y - d * t) * ay < r) k |= 1 << i; }
+    if (k === q.k) return; q.k = k; const im = q.im, A = im.instanceMatrix.array, C = im.instanceColor.array; let n = 0; for (let i = 0; i < q.n; i++) if (k >> i & 1) { for (let j = 0; j < 16; j++) A[n * 16 + j] = M[i * 16 + j]; for (let j = 0; j < 3; j++) C[n * 3 + j] = q.c[i * 3 + j]; n++; } im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
   }
   const obOp = (mt, op) => { const tr = op < 0.995; mt.opacity = op; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; } }; // 换「透明 / 不透明」一定要 needsUpdate：不透明的着色器把 alpha 写死成 1，不重编的话 opacity 0.3 看起来还是实心
   const obFade = (grp, mats, op) => { if (grp) grp.visible = op > 0.03; for (const mt of mats) obOp(mt, op); };
