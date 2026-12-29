@@ -1,0 +1,15 @@
+name: release tests
+on:
+  push:
+    branches: ["ci/**"]
+permissions:
+  contents: read
+concurrency:
+  group: release-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    if: false
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
