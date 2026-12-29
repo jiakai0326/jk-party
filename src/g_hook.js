@@ -19,7 +19,7 @@
   //  · 'gof' 我射出钩子（起点 + 方向），别人照着画同一条钩子
   //  · 'gox' 打中：出手的人那边判定 → 被打的人自己扣血 / 被拉 / 晕 / 被吞 / 护盾或净化挡；其他人照着画
   //  · 'gob' 闪现 / 倒下：别人那边直接跳过去，不会滑过去
-  //  · 'goi' 我捡到道具：自己马上有效果；房主把它从地上拿掉（st.g.items），道具也是房主放的
+  //  · 'goi' 我捡到道具：自己马上有效果；房主把它从地上拿掉（st.g.items），道具也是房主放的。'gok' = 早就捡走了，房间资料里还在（房主没听到），再讲一次
   //  · 'goc' 我按了净化：别人那边马上停止拉我
   // 电脑由房主算；别人打中电脑也是送 'gox'，房主那边扣。画面：three.js（用镜头大逃杀的 cmLoad3()）画 3D，载不到 / 太卡就画 2D。
   const GOU = { W: 1400, H: 1100, R: 24, SPD: 270, AIM_SPD: 0.7, HP: 100, WIN: 3, R_TIME: 60, CD1: 3.2, CDN: 4.4, PICK_T: 45,
@@ -386,8 +386,13 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   // ── 道具：房主放、谁走过去谁捡（自己马上有效果）；边缘的要勾到才拿 ──
   function gouBuff(b, ty) { if (ty === 'heal') b.hp = Math.min(GOU.HP, b.hp + GOU.HEAL); else if (ty === 'shield') { b.sh = GOU.SHIELD; b.shT = GOU.SHIELD_T; } else if (ty === 'speed') b.spd = GOU.SPD_T; else if (ty === 'reset') { b.hcd = 0; b.pcd = 0; b.fcd = 0; } else if (ty === 'ult') b.ult = 1; else if (ty === 'cleanse') { b.clk = 1; b.ccd = 0; } }
   const gouItemGone = i => save(st => { const g = st.g; if (!g || st.game !== 'hook' || !g.items) return false; const n = g.items.length; g.items = g.items.filter(x => x.i !== i); if (g.items.length === n) return false; });
+  // 捡走了、房间资料里还在（房主那一下刚好断网，没听到或没存到）：房主自己再拿一次；不是房主就再跟大家讲一次，讲到它不见为止
+  function gouSweep(G, now) {
+    const L = G.items; if (!L || !L.length || now < (gou.swT || 0)) return;
+    for (const it of L) { const t = gou.taken[it.i]; if (!t || now - t < 1500) continue; gou.swT = now + 1500; if (role !== 'host') bcast({ t: 'gok', i: it.i, s: G.seed }); else if (!busy) { gouItemGone(it.i); return; } }
+  }
   function gouTake(b, id, it) {
-    gou.taken[it.i] = 1; gouBuff(b, it.ty); const I = GOU_IT[it.ty];
+    gou.taken[it.i] = performance.now(); gouBuff(b, it.ty); const I = GOU_IT[it.ty];
     gou.fx.push({ k: 'ring', x: it.x, y: it.y, c: I.c, t: 0 }); gouPop(b.x, b.y - 58, I.e + ' ' + I.n, I.c, id === me.id);
     if (id === me.id) { gsn.play('item'); gouBuzz(30); }
     gouNow({ t: 'goi', id, i: it.i, ty: it.ty });
@@ -650,7 +655,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
       } else { gou.aim = null; gou.hitQ = gou.flashQ = 0; m.wind = null; }
       if (now - (m.sent || 0) > GOU.SEND && !m.w && !(gou.fresh && !gou.fresh.loc && gou.fresh.n < 4)) gouSend(me.id, m, gou.aim, now); // 还没问到自己剩多少血：先不要跟别人说「我满血」
     }
-    gouHooks(G, dt);
+    gouHooks(G, dt); if (G.ph === 'play') gouSweep(G, now);
     if (role === 'host' && G.ph === 'play') {
       if (run) {
         gouBots(G, dt, now);
@@ -1212,7 +1217,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
       if (m.t === 'gox') gouOnHit(m);
       if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gou.fx.push({ k: 'spark', x: m.fx, y: m.fy, big: 1, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); gouFeed(m.by, m.id, m.k); if (m.by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, m.fx, m.fy); p.hpHold = 0; p.sh = 0; } else { gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); gsn.play('blink', 0.45, m.fx, m.fy); } p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.pz = null; p.out = m.out ? 1 : 0; p.v = 1; }
-      if (m.t === 'goi' && m.id !== me.id && !gou.bots[m.id]) { gou.taken[m.i] = 1; const p = gouOf(m.id), I = GOU_IT[m.ty]; if (p && I) { gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: I.c, t: 0 }); gouPop(p.x, p.y - 58, I.e, I.c); if (m.ty === 'shield') p.sh = GOU.SHIELD; } if (role === 'host') gouItemGone(m.i); }
+      if (m.t === 'gok' && m.s === gou.seed) gou.taken[m.i] = gou.taken[m.i] || now; if (m.t === 'goi' && m.id !== me.id && !gou.bots[m.id]) { gou.taken[m.i] = now; const p = gouOf(m.id), I = GOU_IT[m.ty]; if (p && I) { gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: I.c, t: 0 }); gouPop(p.x, p.y - 58, I.e, I.c); if (m.ty === 'shield') p.sh = GOU.SHIELD; } if (role === 'host') gouItemGone(m.i); }
       if (m.t === 'goc' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id]; if (p) { p.pull = null; p.ign = 0; p.pz = null; p.s = 0; p.e = null; p.eT = 0; p.cl = 1; p.c = 1; p.x = p.tx = m.x; p.y = p.ty = m.y; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#f783ac', t: 0 }); gouPop(p.x, p.y - 52, '✨ 净化', '#f783ac'); } }
     },
     render(V) {
