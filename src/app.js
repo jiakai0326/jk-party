@@ -1,5 +1,9 @@
 // JK 派对 v4：大厅 + 多个游戏（网络：Supabase。房间存在服务器，房主切去 WhatsApp 也不会掉）
 (() => {
+  // 💤 用到才读（src/lazy.js 在 build 时搬）：游戏的大 function 在 html 里 id 是 lz3 那种的一包里，第一次叫到才当场读那一包。没有搬（没有 node 的机器 build）时 Lz 不会有人叫
+  // lzE 一定要 'use strict'：不然搬走的程式找外面的名字慢 25 倍
+  var lzO = [], lzT = [], lzLog = []; function lzE() { 'use strict'; return eval(arguments[0]); }
+  function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e) throw Error('lz' + k); const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
   const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
   { const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; } // iOS 15 没有 roundRect，少了它很多游戏的画面会停
   const MAX = 12, VER = 4;
@@ -8095,7 +8099,10 @@
   let rsT = 0;
   window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S) { invalidate(); render(); } }, 180); });
 
-  window.__party = { x: n => eval(n), az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
+  // x() 会拿到、会换掉 function：先把提到的那几包读好，不然拿到的是空壳
+  const lzX = n => { for (const w of new Set(String(n).match(/[A-Za-z_$][\w$]*/g))) { let f = null; try { f = eval(w); } catch { continue; } const m = typeof f === 'function' && /^function ?[\w$]*\(\)\{lzO\[(\d+)\]\|\|Lz/.exec(Function.prototype.toString.call(f)); if (m) Lz(+m[1]); } };
+  const lzAll = () => { for (const e of [...document.querySelectorAll('script[id^=lz]')]) Lz(+e.id.slice(2)); };
+  window.__party = { x: n => { if (lzO) lzX(n); return eval(n); }, lz: { log: lzLog, all: lzAll, on: lzO },  az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 一打开就是大厅（看到谁在线）；重新整理的时候还在房间里（网址有房间码）就回到那个房间
   const lastR = store.get('pg.lastRoom', null);
