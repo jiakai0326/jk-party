@@ -1,0 +1,7 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_four1_shot:imp 49s lane 1 [1/2, 0.8 min]
+PASS t_four1_shot:wyr 25s lane 1 [2/2, 1.2 min]
+
+RESULT GREEN: 2 passed first time, 0 passed on rerun, 0 failed, 0 not run, 1.2 min
+::notice title=GREEN::PASS t_four1_shot:imp 49s | PASS t_four1_shot:wyr 25s%0A1.2 min
+seconds: t_four1_shot:imp 49, t_four1_shot:wyr 25

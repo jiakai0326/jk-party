@@ -1,0 +1,8 @@
+── taxi ──
+ok   taxi: host notices the driver is gone 
+ok   taxi: someone who is here drives now {"d":"H","navs":1}
+ok   taxi: the one navigator left sees every kind of obstacle 
+ok   taxi: he comes back as a navigator 
+ok   taxi: a navigator leaves → what he saw goes to the other navigator 
+ERRORS []
+ALL OK
