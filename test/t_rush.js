@@ -48,9 +48,10 @@ const sizes = async (c, name, want) => { for (const [w, h] of [[390, 760], [740,
   say('solo: round 1 of 3, 6 go through', g.round === 1 && g.kind === 'spin' && g.need === 6 && g.alive.length === 8, JSON.stringify([g.round, g.kind, g.need]));
   say('solo: plays without network (local mode)', await X(s, () => window.__party.x('obLocal')()));
   say('pad + HUD there', (await s.has('#obJoy')) && (await s.has('#obJump')) && (await s.has('#obDive')) && (await s.has('#obInfo')) && (await s.has('#obMid')) && (await s.has('#obMsg')));
-  await until(() => X(s, () => !!window.__party.x('ob').r3), 6000, 100);
-  say('3D on', await X(s, () => !!window.__party.x('ob').r3), await s.has('#obCv canvas.ob3d'));
   say('countdown card shows the round and the rule', /转转棒/.test(await X(s, () => document.querySelector('#obMsg').textContent)) && /前 6 名/.test(await X(s, () => document.querySelector('#obMsg').textContent)), await X(s, () => document.querySelector('#obMsg').textContent));
+  const t3 = Date.now();
+  await until(() => X(s, () => !!window.__party.x('ob').r3), 6000, 100);
+  say('3D on', await X(s, () => !!window.__party.x('ob').r3), [await s.has('#obCv canvas.ob3d'), Date.now() - t3 + ' ms', await X(s, () => +window.__party.x('obEl')(window.__party.state().g).toFixed(1))]);
   await s.shot('rush_count');
   let L = await hudHit(s); say('countdown: nothing covers the HUD', L.bad.length === 0 && /Msg/.test(L.boxes), JSON.stringify(L));
   await still(s); await live(s, 1);
