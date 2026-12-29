@@ -26,6 +26,10 @@
 /* 公布成绩 */
 .mrv,.mbd{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .mrv-w{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:mrvW .55s cubic-bezier(.2,1.5,.4,1) both;background:radial-gradient(ellipse 60% 46% at 50% 62%,rgba(255,214,90,.42),transparent)}
+
+.mrv-l,.mrv{position:relative}
+.mrv-q{position:absolute;left:0;right:0;top:16%;font-size:72px;line-height:1;text-align:center;animation:mrvQ .5s ease-in-out infinite alternate,mrvO .01s linear var(--d) both}.mrv-q small{display:block;font:900 18px var(--fd);color:var(--mute);margin-top:10px}
+@keyframes mrvQ{from{transform:scale(.92) rotate(-6deg)}to{transform:scale(1.08) rotate(6deg)}}@keyframes mrvO{from{visibility:visible}to{visibility:hidden}}
 .mrv-w canvas{flex:0 1 180px;min-height:0;aspect-ratio:1;max-width:100%}
 .mrv-w b{font:900 24px/1.2 var(--fd);color:var(--gold2)}.mrv-w small{font-size:14px;color:var(--ink);margin-bottom:6px}
 @keyframes mrvW{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
@@ -48,6 +52,9 @@
 .mbd-r u{text-decoration:none;font-size:11px;margin-left:5px}.mbd-r .up{color:#8dffb0}.mbd-r .dn{color:#ff9d90}
 .mnx{text-align:center;font-size:14px;color:var(--mute);padding-bottom:6px}.mnx b{color:var(--ink)}.mnx i{font-style:normal;margin-left:8px;color:var(--gold2);font-weight:800}
 @media (orientation:landscape) and (max-height:560px){
+.smain.mini,.smain.mini~.bar{width:100%;max-width:min(860px,100vw);margin-left:auto;margin-right:auto;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));box-sizing:border-box}
+.mrv-q{right:56%}
+.mg-shk{top:22%;justify-content:space-between}.mg-shk button{flex:0 0 27%;height:auto}
 .mini.mpl{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:30px minmax(0,1fr);gap:0 10px}
 .mini.mpl .mini-h{grid-column:1/3;height:30px}.mini.mpl .mg{grid-column:1;grid-row:2;min-height:0}
 .mini.mpl .rivals{grid-column:2;grid-row:2;align-content:center;overflow:hidden;padding:0}
@@ -59,3 +66,4 @@
 .mg.simon{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;justify-items:center}.simon .mg-t,.simon .smn-f{grid-column:1/3}.smn-s{font-size:26px;min-height:50px;min-width:180px}
 .mg.memory .keys{grid-template-columns:repeat(6,1fr);max-width:420px}.keys button{padding:8px 0}.mg-num{font-size:34px}
 }
+@media (orientation:landscape) and (max-height:560px){#app.full:has(.stage>.smain.mini){max-width:900px}}
