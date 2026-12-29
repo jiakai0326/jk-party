@@ -141,7 +141,7 @@
       if (g.ph === 'guess' && m.length && !h.length) { cdPass(st); return; }
       return false;
     },
-    draw(st, off) { const g = st.g; return g.ph === 'pick' && off(dgDrawer(g)) ? dgNext(st) : false; }, // 轮到他画，他不在：换下一个人画
+    draw(st, off) { const g = st.g; if (!off(dgDrawer(g))) return false; if (g.ph === 'draw') return dg && dg.game === st.gid && dg.full && !dg.strokes.some(Boolean) ? dgEnd(st) : false; return g.ph === 'pick' ? dgNext(st) : false; }, // 轮到他画，他不在：换下一个人画；选了词就不见、画还是空的：直接公布，不要对着白纸等
     charades(st, off) { // 轮到他上场，他不在：排到最后；后面没有人了就结算
       const g = st.g; if (g.ph !== 'ready' || !off(g.ids[g.ti])) return false;
       if (g.ids.slice(g.ti + 1).some(id => !off(id))) { g.ids.push(g.ids.splice(g.ti, 1)[0]); return; }
