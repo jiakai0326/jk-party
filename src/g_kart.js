@@ -152,6 +152,15 @@
 
   // 🏷️ 结束时每个人一个好笑的称号（漂移小车、布丁大闯关、孤岛狙击共用）：L = [[分数(id), 至少几分, 文字(id, 分数)]…]，排前面的先挑人；一个称号只给一个人，全部人都有
   function rcFun(ids, L, rest) { const out = {}; for (const [f, min, t] of L) { const q = ids.filter(id => !out[id]).map(id => [id, +f(id) || 0]).filter(x => x[1] >= min).sort((a, b) => b[1] - a[1])[0]; if (q) out[q[0]] = t(q[0], q[1]); } ids.forEach((id, i) => { if (!out[id]) out[id] = rest(id, i); }); return out; }
+  function rcSee(a, par, cam, x, y, z) { // 镜头看不到的人（在后面、旁边很远）：整个人先拿下来，骨头不用算；快看到才放回去。开头 40 格一直放着，让手机先准备好
+    a.rcN = (a.rcN || 0) + 1; const e = cam.matrixWorld.elements, dx = x - e[12], dy = y - e[13], dz = z - e[14], d = -(dx * e[8] + dy * e[9] + dz * e[10]), t = Math.tan(cam.fov * 0.00872665) * Math.hypot(1, cam.aspect) * 1.25, on = a.rcN < 40 || (d > -1.5 && Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - d * d)) < Math.max(0, d) * t + 2.5);
+    if (on !== (a.g.parent === par)) { if (on) par.add(a.g); else a.g.removeFromParent(); } return on;
+  }
+  const rcTx = new Map(); function rcText(ctx, s, x, y, px, bold, fill, stroke) { // 有黑边的名字：第一次画成一张小图，之后每格只贴图（描边每格重画很花时间）。x = 中间，y = 字的底线
+    const k = s + '|' + px + bold + fill; let o = rcTx.get(k);
+    if (!o) { if (rcTx.size > 90) rcTx.clear(); const c = document.createElement('canvas'), q = c.getContext('2d'), f = `${bold} ${px}px sans-serif`, d = Math.min(2, window.devicePixelRatio || 1); q.font = f; const w = Math.ceil(q.measureText(s).width) + 8, h = px + 10; c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); q.setTransform(d, 0, 0, d, 0, 0); q.font = f; q.textAlign = 'center'; q.textBaseline = 'alphabetic'; q.lineJoin = 'round'; q.lineWidth = 3; q.strokeStyle = stroke; q.strokeText(s, w / 2, px + 3); q.fillStyle = fill; q.fillText(s, w / 2, px + 3); rcTx.set(k, (o = { c, w, h, a: px + 3 })); }
+    ctx.drawImage(o.c, Math.round((x - o.w / 2) * 2) / 2, Math.round((y - o.a) * 2) / 2, o.w, o.h);
+  }
   function rcMerge(L) { // [[几何, 颜色, x, y, z, sx, sy, sz, rx, ry, rz], …] → 一份几何（颜色写在顶点里），一次就画完。布丁帽、皇冠、枪用
     const T = THREE, m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3(), P = [], N = [], C = [], I = [];
     for (const [g, col, x, y, z, sx, sy, sz, rx, ry, rz] of L) { m.compose(new T.Vector3(x || 0, y || 0, z || 0), q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0)), new T.Vector3(sx || 1, sy || sx || 1, sz || sx || 1)); nm.getNormalMatrix(m); c.set(col); const p = g.attributes.position, n = g.attributes.normal, b = P.length / 3;
@@ -633,7 +642,7 @@
     }
     kat.feed = kat.feed.filter(f => now - f.t < 3500 || ((kat.feedDirty = 1), false));
     const fd = q('katFeed'); if (fd && (kat.feedDirty || fd.childElementCount !== kat.feed.length)) { kat.feedDirty = 0; fd.innerHTML = kat.feed.map(f => `<div class="${f.me ? 'me' : ''}">${f.h}</div>`).join(''); }
-    katMini(G, el);
+    { const n = performance.now(); if (!(n - kat.mnT < 45)) { kat.mnT = n; katMini(G, el); } } /* 小地图一秒画 20 次就够 */
   }
   function katMapXY(T, w, h, pad) { const [x0, z0, x1, z1] = T.box, s = Math.min((w - pad * 2) / (x1 - x0), (h - pad * 2) / (z1 - z0)), ox = (w - (x1 - x0) * s) / 2 - x0 * s, oz = (h - (z1 - z0) * s) / 2 - z0 * s; return { s, f: (x, z) => [x * s + ox, z * s + oz] }; }
   function katMapDraw(ctx, T, w, h, full) { // 整条赛道的小图（小地图底图；full = 检查用的大图，连加速带 / 礼物盒 / 障碍都画）
@@ -847,7 +856,7 @@
   }
   function kat3Who(m, c, dt, now) { // 车上的人：转弯跟着歪、飞起来和冲线举手、被整就晕、脸照心情换
     const a = m.a, up = c.fin || c.y > 0.9 || c.rt > 0, an = c.fin && kat.rk.indexOf(c.id) > 2 ? 'cry' : up ? 'cheer' : 'drive', md = katMood(c, now); if (m.an !== an) { m.an = an; a.set(an); } if (m.md !== md) { m.md = md; a.face(md); }
-    a.steer(clamp((c.st || 0) + (c.dr ? (c.dd || 0) * 0.5 : 0), -1, 1)); const t = c.sp > 0 ? now / 60 : 0, bo = c.bo > 0 ? -0.16 : c.sn > 0 ? 0.22 : 0; m.tb = (m.tb || 0) + (bo - (m.tb || 0)) * Math.min(1, dt * 9); a.g.rotation.set(m.tb, 0, t ? Math.sin(t) * 0.3 : 0); a.g.position.y = 0.42 + (t ? Math.abs(Math.sin(t * 0.7)) * 0.35 : 0); a.tick(dt);
+    a.steer(clamp((c.st || 0) + (c.dr ? (c.dd || 0) * 0.5 : 0), -1, 1)); const t = c.sp > 0 ? now / 60 : 0, bo = c.bo > 0 ? -0.16 : c.sn > 0 ? 0.22 : 0; m.tb = (m.tb || 0) + (bo - (m.tb || 0)) * Math.min(1, dt * 9); a.g.rotation.set(m.tb, 0, t ? Math.sin(t) * 0.3 : 0); a.g.position.y = 0.42 + (t ? Math.abs(Math.sin(t * 0.7)) * 0.35 : 0); rcSee(a, m.g, kat.r3.cam, c.x, 1, c.z); a.tick(dt);
   }
   function kat3Draw(G, el, dt, W, H, foc) {
     const r3 = kat.r3, T = kat.T, cam = r3.cam, now = performance.now(), land = katLand(W, H);

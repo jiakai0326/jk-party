@@ -846,7 +846,7 @@
     else if (G.ph === 'play' && !inG) h = '<p class="m">你在旁边看</p>';
     const mo = !!h && !(dead && performance.now() - zj.dT > 3200); set('#zjMsg', e => { if (zj.msgH !== h) { zj.msgH = h; e.innerHTML = h; } e.classList.toggle('on', mo); }); // 倒下的字 3 秒后收起来，不要挡着看
     set('#zjSay', e => { const n = zj.note, on = !!n && n.t > performance.now() && !mo && G.ph === 'play'; if (on && e._h !== n.h + n.t) { e._h = n.h + n.t; e.innerHTML = n.h; e.classList.remove('on'); void e.offsetWidth; } e.classList.toggle('on', on); });
-    zjMini(G, el, z);
+    { const n = performance.now(); if (!(n - zj.mnT < 45)) { zj.mnT = n; zjMini(G, el, z); } } /* 小地图一秒画 20 次就够 */
   }
   function zjMini(G, el, z) { // 小地图：岛、圈、下一圈、自己、队友、刚开枪的人（红点）
     const c = $('#zjMap'); if (!c) return; const W = c.clientWidth || 84, dpr = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(W * dpr)) { c.width = c.height = Math.round(W * dpr); }
@@ -874,8 +874,8 @@
       if (id === me.id || !zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue; const ally = !zjFoe(G, me.id, id), d = Math.hypot(p.x - m.x, p.z - m.z);
       if (!ally && (!myAlive ? d > 90 && id !== zj.sp : (d > (m.scoped ? 160 : 55) || !zjSeen(G, me.id, id)))) continue;
       const q = P(p.x, (p.y || 0) + (p.kn ? 0.8 : p.c ? 1.35 : 1.9) + 0.3, p.z); if (q.z > 1 || q.z < -1 || q.x < -40 || q.x > W + 40) continue;
-      ctx.font = '700 11px sans-serif'; const s = (zj.bossW === id ? '👑' : zj.foe === id ? '😡' : '') + pname(id).slice(0, 6), hp = Math.max(0, zj.hp[id] != null ? zj.hp[id] : ZJ.HP);
-      ctx.strokeText(s, q.x, q.y - 5); ctx.fillStyle = ally ? (ZJ_TC[G.team[id]] || '#9cc0ff') : '#ffd9d2'; ctx.fillText(s, q.x, q.y - 5);
+      const s = (zj.bossW === id ? '👑' : zj.foe === id ? '😡' : '') + pname(id).slice(0, 6), hp = Math.max(0, zj.hp[id] != null ? zj.hp[id] : ZJ.HP);
+      rcText(ctx, s, q.x, q.y - 7, 11, 700, ally ? (ZJ_TC[G.team[id]] || '#9cc0ff') : '#ffd9d2', 'rgba(0,0,0,.75)');
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(q.x - 17, q.y - 3, 34, 4); ctx.fillStyle = ally ? '#7ec8ff' : hp > 45 ? '#8fe3a8' : '#ff7b6b'; ctx.fillRect(q.x - 17, q.y - 3, 34 * hp / ZJ.HP, 4);
     }
     ctx.textBaseline = 'middle'; const nw = performance.now();
@@ -950,15 +950,15 @@
     yield; scene.add(new T.HemisphereLight(0xffffff, 0xc9c08a, 1.05)); const sun = new T.DirectionalLight(0xfff0cc, 1.1); sun.position.set(-60, 70, 40); scene.add(sun);
     yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
     yield; const tint = new T.Color(), inst = (geo, mat, list, f, cl) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); if (cl) im.setColorAt(i, tint.set(cl[i % cl.length])); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
-    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x34b0d0)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
+    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.MeshBasicMaterial({ color: 0x2b93ae })); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
     yield; const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
     yield; const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
     yield; const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0xe8cf92)); rim.position.y = -0.5; scene.add(rim);
     yield; let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     yield; const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
-    yield; inst(new T.SphereGeometry(1, 10, 5, 0, 6.2832, 0, 1.5708), L(0xffffff), hills, (o, [x, z, w, h]) => { o.position.set(x, -1, z); o.scale.set(w, h * 0.8, w); }, [0x8fd3a0, 0x7cc4a8, 0xa8dc92]);
+    yield; inst(new T.SphereGeometry(1, 10, 5, 0, 6.2832, 0, 1.5708), new T.MeshBasicMaterial({ color: 0xc4c8d8 }), hills, (o, [x, z, w, h]) => { o.position.set(x, -1, z); o.scale.set(w, h * 0.8, w); }, [0x8fd3a0, 0x7cc4a8, 0xa8dc92]);
     yield; const cl = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * 0.4, d = 210 + rnd() * 90, y = 62 + rnd() * 34, k = 9 + rnd() * 7; for (const [u, v, q] of [[0, 0, 1], [1.1, -0.25, 0.72], [-1.1, -0.2, 0.66]]) cl.push([Math.cos(a) * d - Math.sin(a) * u * k, y + v * k, Math.sin(a) * d + Math.cos(a) * u * k, k * q]); }
-    yield; inst(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 }), cl, (o, [x, y, z, k]) => { o.position.set(x, y, z); o.scale.set(k * 1.25, k * 0.62, k * 1.25); }); // 云
+    yield; inst(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), cl, (o, [x, y, z, k]) => { o.position.set(x, y, z); o.scale.set(k * 1.25, k * 0.62, k * 1.25); }); // 云
     yield; inst(new T.DodecahedronGeometry(1, 0), L(0xffffff), M.rocks, (o, r) => { o.position.set(r.x, r.r * 0.45, r.z); o.rotation.set(r.a, r.a * 2, 0); o.scale.set(r.r, r.r * 0.9, r.r); }, [0xb9bdc9, 0xc9c3b8, 0xa9b4c4]);
     yield; const bxF = (o, q) => { o.position.set(q.x, (q.y0 + q.h) / 2, q.z); o.scale.set(q.w, q.h - q.y0, q.d); }, K = k => M.box.filter(o => o.k === k), B1 = new T.BoxGeometry(1, 1, 1);
     yield; inst(B1, L(0xffffff), K('w'), bxF, [0xf2d9a8, 0xf5e6c8, 0xe9c79a]); inst(B1, L(0xfff0d6), K('hw'), bxF); inst(B1, L(0xffffff), K('rf'), bxF, [0xff7b6b, 0x5db4ff, 0xffc85a, 0x79cf8a, 0xb79bff]); inst(B1, L(0xdcae78), K('st'), bxF); // 矮墙、房子的墙、屋顶、楼梯
@@ -1035,7 +1035,7 @@
       o.g.visible = !hide; seen.add(id); if (hide) continue;
       const yw = mine ? m.yaw : p.yaw || 0, pt = clamp(mine ? m.pitch : p.pitch || 0, -1, 1), y0 = p.y || 0; if (mine || o.yw == null) o.yw = yw; else { const q = yw - o.yw; o.yw += Math.atan2(Math.sin(q), Math.cos(q)) * Math.min(1, dt * 16); } if (dead && o.yd == null) o.yd = o.yw; if (!dead) o.yd = null;
       const an = zjAnim(G, id, p, dead, el), md = zjMood(G, id, p, dead, el); o.pt = pt; o.g.position.set(p.x, y0, p.z); o.g.rotation.y = dead ? o.yd : o.yw; if ((p.rev || 0) > o.rv + 0.5 && an === 'aim') { o.a.set('shoot', { once: true, then: 'aim' }); o.an = 'aim'; } else if (o.an !== an) { o.an = an; o.a.set(an, an === 'ko' || an === 'hit' ? { once: true } : undefined); } o.rv = p.rev || 0; if (o.md !== md) { o.md = md; o.a.face(md); }
-      o.a.aim(dead || p.kn ? 0 : pt); o.a.tick(dt); o.gun.visible = !dead && !p.kn && el >= 0; const cr = p.c && !dead && !p.kn ? 0.68 : 1; o.sc = (o.sc || 1) + (cr - (o.sc || 1)) * Math.min(1, dt * 14); o.a.g.scale.set(2 - o.sc > 1.12 ? 1.12 : 2 - o.sc, o.sc, 1);
+      o.a.aim(dead || p.kn ? 0 : pt); if (!mine) rcSee(o.a, o.g, cam, p.x, y0 + 1, p.z); o.a.tick(dt); o.gun.visible = !dead && !p.kn && el >= 0; const cr = p.c && !dead && !p.kn ? 0.68 : 1; o.sc = (o.sc || 1) + (cr - (o.sc || 1)) * Math.min(1, dt * 14); o.a.g.scale.set(2 - o.sc > 1.12 ? 1.12 : 2 - o.sc, o.sc, 1);
       o.glint.visible = !mine && foe && !!p.scoped && !dead; if (o.glint.visible) { const k = 0.6 + 0.35 * Math.sin(now / 90); o.glint.scale.set(k, k, 1); o.glint.position.y = p.c ? 0.98 : 1.45; }
       o.ring.visible = !dead; o.ring.position.y = 0.05 + (y0 > 0.05 ? zjGnd(p.x, p.z, y0) - y0 : 0); if (o.tm != null) o.ring.material.opacity = p.kn ? 0.5 + 0.4 * Math.sin(now / 160) : 0.85;
     }
@@ -1057,6 +1057,7 @@
     { const it = zj.items.find(q => q.at), on = !!it && !zj.taken[it.i] && el >= it.at; r3.crate.visible = on; if (on) { const y = Math.max(0, (it.at + ZJ.DROPF - el) * 6); r3.crate.position.set(it.x, y, it.z); r3.crate.rotation.set(y ? Math.sin(now / 500) * 0.12 : 0, now / (y ? 1600 : 1e9), 0); r3.chute.visible = y > 0; } }
     for (const it of zj.items) { if (zj.taken[it.i] || it.at) continue; live.add(String(it.i)); let sp = r3.it[it.i]; if (!sp) sp = r3.it[it.i] = zj3Item(it.ty); sp.position.set(it.x, 0.7 + Math.sin(now / 300 + it.i) * 0.12, it.z); }
     for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k]); delete r3.it[k]; }
+    for (const L of [r3.trs, r3.puffs, r3.nds, r3.smk, r3.bms]) for (const o of L) o.matrixAutoUpdate = o.visible; /* 没用到的子弹、烟雾不用算位置 */
     r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, zz) => { v.set(x, y, zz).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
