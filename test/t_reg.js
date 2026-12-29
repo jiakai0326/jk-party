@@ -14,7 +14,7 @@ const answer = (cl, text) => { cl.page.removeAllListeners('dialog'); cl.page.on(
   console.log('ready sheet on guests', await h.has('#rdyOk'), await b.has('#rdyOk'), 'not started yet', (await b.st()).phase === 'lobby');
   await h.click('#rdyOk', 500); console.log('still waiting for one', (await b.st()).phase === 'lobby'); await b.click('#rdyOk', 1600); console.log('all ready -> auto start', (await b.st()).phase === 'play', 'rdy cleared', !(await b.st()).rdy);
   answer(s, '吃榴莲 / 吃臭豆腐'); await s.click('#wyMine', 1200); let g = (await b.st()).g; console.log('wyr queued', !!g.nq, 'cur unchanged', g.cq == null);
-  for (const c of [h, s, b]) await c.ev(() => window.__party.GAMES.wyr.acts.vote('a')); await sleep(900); await s.click('#wyNext', 1200); g = (await b.st()).g; console.log('wyr next is mine', JSON.stringify(g.cq), g.round);
+  for (const c of [h, s, b]) await c.ev(() => window.__party.GAMES.wyr.acts.vote('a')); for (let i = 0; i < 24 && !(await s.has('#wyNext')); i++) await sleep(500); /* 大家要先一个一个走过去（约 5 秒） */ await s.click('#wyNext', 1200); g = (await b.st()).g; console.log('wyr next is mine', JSON.stringify(g.cq), g.round);
   await s.ev(() => window.__party.lobby.toLobby()); await sleep(800);
   // 手忙脚乱：延迟 —— 客人按下去到自己画面变，要多久
   await s.click('[data-game=burger]', 500); await s.click('#start', 600); await s.click('#rdyGo', 3000); g = (await s.st()).g;

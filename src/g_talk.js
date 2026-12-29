@@ -44,7 +44,7 @@
   function tkDraw() {
     const r = Math.min(2, window.devicePixelRatio || 1); $$('.tk-man').forEach(c => { if (!c.getContext) return; const w = c.clientWidth, h = c.clientHeight, W = Math.round(w * r), H = Math.round(h * r), id = c.dataset.tkm, an = c.dataset.an; if (!W || !H) return;
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); let s = 0; for (let i = 0; i < id.length; i++) s = (s * 31 + id.charCodeAt(i)) % 97;
-      const one = CHX_AN[an] && !CHX_AN[an].loop; chx2(g, id, w / 2, h * 0.93, Math.min(h * 0.72, w * 1.05), { anim: an, t: fx.t(`tkm:${id}:${an}:${c.dataset.k}`) / 1000 + (one ? 0 : s / 20), view: 'front', mood: c.dataset.md || undefined, wk: 2 }); });
+      const one = CHX_AN[an] && !CHX_AN[an].loop; chx2(g, id, w / 2, h * 0.93, Math.min(h * 0.72, w * 1.05), { anim: an, t: fx.t(`tkm:${id}:${an}:${c.dataset.k}`) / 1000 + (one ? 0 : s / 20), view: 'front', mood: c.dataset.md || undefined, wk: 2, hold: 1 }); }); /* hold：换大小、新的还没画好，先用旧的那张，人不会闪一下不见 */
   }
   function tkLive(k, secs) { // 开始画人；secs = 打完了，再动几秒就停，手机可以休息
     tkOn = k; try { tkDraw(); } catch (e) { console.warn('tk', e); } clearInterval(tkPT); let n = 0; tkPT = setInterval(() => { if (document.hidden) return; if (!$('.tk-man') || (secs && ++n > secs * 6)) { clearInterval(tkPT); tkPT = 0; return; } try { tkDraw(); } catch (e) { console.warn('tk', e); } }, 165);
