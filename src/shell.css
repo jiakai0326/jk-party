@@ -228,5 +228,5 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
 #ov .sheet,body.glass .sheet{background:var(--g-solid)}#ov :is(.gs-go,.rdy-go){background:linear-gradient(transparent,var(--g-solid) 20px)}
 .rm>.rm-go{background:linear-gradient(transparent,var(--bg) 26%)}.rm-pk .gbar{background:var(--g-sky1)}.rm-art,.sh-cov{background:var(--gc)}
 #ov .rdy-t{background:var(--g-solid);box-shadow:inset 0 0 0 1px var(--tc)}body:not(.glass) .gou-card{background:var(--hc)}
-.sfc{background:#1b1b24}.cw-col button{background:#142045;border-color:var(--c)}.df-big{background:var(--c)}.chx-gr button{background:var(--b)}
+.cw-col button{background:#142045;border-color:var(--c)}.df-big{background:var(--c)}.chx-gr button{background:var(--b)}
 }

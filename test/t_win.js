@@ -48,7 +48,7 @@ test('大老二：回大厅不可以多算一局', async () => {
 });
 test('旁边看的人不算玩了一局', async () => {
   const W = world(), [a] = await W.room(['pa', 'pb', 'pc', 'pd']);
-  for (const [k, who, fin] of [['gomoku', g => g.p, (st, x) => { const g = st.g; for (let i = 0; i < 4; i++) g.b[i] = 0; g.turn = 0; x('goPut')(st, 4); }], ['c4', g => g.p, (st, x) => { const g = st.g; [35, 36, 37].forEach(i => { g.b[i] = 0; }); g.turn = 0; x('c4Put')(st, 38); }], ['street', g => g.pair, (st, x) => { const g = st.g; g.ph = 'fight'; g.round = 2; g.wins = { [g.pair[0]]: 1 }; x('sfRoundEnd')(st, g.pair[0], 2); }]]) {
+  for (const [k, who, fin] of [['gomoku', g => g.p, (st, x) => { const g = st.g; for (let i = 0; i < 4; i++) g.b[i] = 0; g.turn = 0; x('goPut')(st, 4); }], ['c4', g => g.p, (st, x) => { const g = st.g; [35, 36, 37].forEach(i => { g.b[i] = 0; }); g.turn = 0; x('c4Put')(st, 38); }], ['street', g => g.pair, (st, x) => { const g = st.g; g.ph = 'fight'; g.round = 3; g.wins = { [g.pair[0]]: 2 }; x('sfRoundEnd')(st, g.pair[0], 3); }]]) {
     await go(W, a, k); const w = who(W.db().g); await a.save(st => fin(st, a.x)); await W.run(1500); const P = ['pa', 'pb', 'pc', 'pd'].filter(i => W.of(i, k).plays); say(`${k}：只有下场的两个人有 1 局`, eq(srt(P), srt(w)) && W.of(w[0], k).wins === 1 && W.of(w[1], k).wins === 0, { w, P });
   } nErr.push(...W.err);
 });

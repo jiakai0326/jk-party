@@ -116,7 +116,7 @@ const lim = (p, ms) => Promise.race([p, sleep(ms)]);
 
   if (WHAT === 'game') { // 每个「按一下」的游戏：我按着的时候，别人也按了他自己的
     const CK = 'escape quiz wyr spy liar code blind same wave big2 fart cham imp just insider whoami spyf likely tod quip fib gartic hoo maid gomoku c4 memory numbomb rps cross dixit split seven wheel uno ladder charades truth2 emoji guessnum kill defuse burger bomb draw count mind ndg banluck avalon wolf'.split(' '), keys = KS.length ? KS : CK, T = [];
-    const pickable = () => { const no = /Again|Lobby|rotBtn|menuBtn|micBtn|emoBtn|wEnd|wTake|micChip/; return [...document.querySelectorAll('#app [id], #app [data-nothing], #app button, #app *')].filter((e, i, a) => a.indexOf(e) === i && e.onclick && !e.disabled && !no.test(e.id) && !e.closest('.top') && e.getClientRects().length); };
+    const pickable = () => { const no = /Again|Lobby|rotBtn|menuBtn|micBtn|emoBtn|fbBtn|wEnd|wTake|micChip/; return [...document.querySelectorAll('#app [id], #app [data-nothing], #app button, #app *')].filter((e, i, a) => a.indexOf(e) === i && e.onclick && !e.disabled && !no.test(e.id) && !e.closest('.top') && e.getClientRects().length); };
     for (const k of keys) { if (Date.now() - T0 > 460000) { put('时间到，没量 ' + keys.slice(keys.indexOf(k)).join(' ')); break; }
       const row = { k, n: 0, kept: 0, did: 0, chg: 0 }; await H.ev(k => window.__party.lobby.pickGame(k), k); await sleep(200); await H.ev(() => window.__party.lobby.start()); await sleep(1100);
       for (let i = 0; i < 5; i++) { for (const [me, him] of [[A, B], [B, H], [H, A]]) {

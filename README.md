@@ -1,7 +1,7 @@
 # JK Party · 联机派对游戏
 
-**Version:** v0.123.0 · **In effect:** 2026-12-29 19:32 → now
-**Previous:** v0.122.0 (2026-12-29 19:14 → 2026-12-29 19:32) — docs/archive/README_2026-12-29_1932.md
+**Version:** v0.124.0 · **In effect:** 2026-12-30 00:11 → now
+**Previous:** v0.123.0 (2026-12-29 19:32 → 2026-12-30 00:11) — docs/archive/README_2026-12-30_0011.md
 
 ## What this is
 Jia Kai 跟朋友玩的手机联机派对游戏，119 个小游戏，一个网页（2026-12-15 18:35 上线：🔢 头顶号码、🏓 真乒乓、🏀 手势投篮、🏹 手势射箭）。线上：https://jiakai0326.github.io/jk-party/ 。
@@ -89,7 +89,9 @@ node test/t_snipe.js             # 🎯 孤岛狙击（3D / 2D、竖横屏、电
 node test/t_horde.js             # 🧟 尸潮守夜（一个人不上网、摇杆 / 自动开枪 / 自己瞄 / 手雷 / 翻滚、救人、修门、抓手、补给箱、升级、夜王、赢 / 输、3 个真人同步、竖横屏、3D → 2D、离线）
 node test/t_movers.js            # 🛋️ 搬家总动员（先跑 t_movers_sim.js：8 关 × 1/2/4/6/8 人都搬得完、延迟 200 / 350 毫秒、房主走了、中途进来；再开浏览器：按钮、竖横屏、3 部手机一起抬、离线。加 quick 只跑浏览器）
 node test/t_rush.js              # 🍮 布丁大闯关（一个人不上网、摇杆 / 跳 / 扑、5 种关、淘汰 / 旁观 / 皇冠、3 个真人同步、掉线、竖横屏、3D → 2D、离线；镜头沿着每一关走一遍，场景不可以挡住主角——走法在 test/rush_cam.js）
-node test/t_escape.js            # 密室逃脱（6 种谜题、输赢、单人、重新发线索）
+node test/t_escape.js            # 密室逃脱平面版 + 规则（6 种谜题、输赢、单人、重新发线索）
+node test/t_escape_sol.js [种子数] # 🔐 每一间一定解得完：很多题暴力检查只有一个解 + 几台手机照答案玩完（纯 node）
+node test/t_escape3.js [a|b|c|d] # 🔐 密室逃脱 3D：a 两个人玩完 5 间、b 重新整理 / 换房主 / 坏掉换平面 / 横屏、c d 六间拍图
 node test/t_bow.js               # 射箭
 node test/t_hook_ko.js [1-9]     # 🎬 勾勾乐最后一击：只有决定整场那一下才播、大家一起播、跳过、掉线、重开、2D
 node test/t_hook_rate.js [calc|live|card|page]  # 📊 勾勾乐评分：公式、几支手机数到一样、成绩卡、评分页
@@ -119,6 +121,7 @@ node test/t_mic.js               # 开麦：用真的 PeerJS（要上网），A 
 不用 env。页面里的 Supabase URL 和 publishable key 是公开的（编码后写在 `src/app.js` 开头）。数据库改动在 Supabase dashboard 的 SQL editor 做，没有 MCP。
 
 ## Current state
+- 2026-12-30 v0.124.0：街头格斗整个重做、密室逃脱变 3D、碰碰车改轻。真手机还没试。
 - 2026-12-29 v0.123.0：碰碰车相扑：整个重做成 3D 游乐场。真手机还没试。
 - 2026-12-29 v0.122.0：躲猫猫：好找、好按、有声音。真手机还没试。
 - 2026-12-29 v0.121.0：破烂航空：大家喊来喊去。真手机还没试。
