@@ -1,0 +1,35 @@
+ok   a_s1 阿明：每个机关按得到 
+ok   a_s1_land 阿明：每个机关按得到 
+ok   a_s1_small 阿明：每个机关按得到 
+ok   c_s3 阿明：每个机关按得到 
+FAIL c_s3_land 阿明：每个机关按得到 ["太小 cw-c t-dir ⬆ 22×44","太小 cw-c t-dir ➡ 22×44","太小 cw-c t-dir ⬇ 22×44","太小 cw-c t-dir ⬅ 22×44"]
+ok   c_s3_small 阿明：每个机关按得到 
+ok   c_s6 阿明：每个机关按得到 
+ok   c_s6 小美：每个机关按得到 
+FAIL c_s6_land 阿明：每个机关按得到 ["太小 cw-c t-color 红 21×44","太小 cw-c t-color 黄 21×44","太小 cw-c t-color 蓝 21×44","太小 cw-c t-color 绿 21×44"]
+FAIL c_s6_land 小美：每个机关按得到 ["切到 cw-c t-knob 高 144，里面到 129"]
+ok   c_s6_small 阿明：每个机关按得到 
+FAIL c_s6_small 小美：每个机关按得到 ["切到 cw-c t-knob 高 101，里面到 121"]
+FAIL c_n8 阿明：每个机关按得到 ["太小 cw-c t-slide  151×31","切到 cw-c t-knob lent 高 102，里面到 108"]
+FAIL c_n8_land 阿明：每个机关按得到 ["太小 cw-c t-color 红 14×44","太小 cw-c t-color 黄 14×44","太小 cw-c t-color 蓝 14×44","太小 cw-c t-color 绿 14×44","太小 cw-c t-dial 1 21×48","太小 cw-c t-dial 2 21×48","太小 cw-c t-dial 3 21×48","切到 cw-c t-sw 高 145，里面到 109","切到 cw-c t-knob lent 高 145，里面到 130"]
+FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  151×31","盖住 cw-c t-knob lent  ← bar","切到 cw-c t-slide 高 75，里面到 84","切到 cw-c t-tap3 高 75，里面到 86","切到 cw-c t-pull 高 75，里面到 78","切到 cw-c t-btn lent 高 75，里面到 86","切到 cw-c t-knob lent 高 75，里面到 108"]
+ok   e_gas 阿明：每个机关按得到 
+ok   e_gas 小美：每个机关按得到 
+ok   e_gas_land 阿明：每个机关按得到 
+ok   e_gas_land 小美：每个机关按得到 
+ok   e_gas_small 阿明：每个机关按得到 
+ok   e_gas_small 小美：每个机关按得到 
+ok   e_fuse 阿明：每个机关按得到 
+ok   e_fuse 小美：每个机关按得到 
+ok   e_fuse_land 阿明：每个机关按得到 
+ok   e_fuse_land 小美：每个机关按得到 
+ok   e_fuse_small 阿明：每个机关按得到 
+ok   e_fuse_small 小美：每个机关按得到 
+ok   e_ball 阿明：每个机关按得到 
+ok   e_ball 小美：每个机关按得到 
+ok   e_ball_land 阿明：每个机关按得到 
+ok   e_ball_land 小美：每个机关按得到 
+ok   e_ball_small 阿明：每个机关按得到 
+ok   e_ball_small 小美：每个机关按得到 
+ok   没有程式错误 
+FAILED 7
