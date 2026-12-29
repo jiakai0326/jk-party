@@ -7,7 +7,8 @@
   function chx2Q(x, who, px, py, h, o, as) {
     if (!as && !chxWkBad) { if (chx2(x, who, px, py, h, { ...o, wk: 2 }) !== false) return; } else {
       const n = (chxNeed = {}); try { chx2(x, who, px, py, h, o); } finally { chxNeed = null; } if (!n.o) return; if (preOld(n.key, o.anim)) { chx2(x, who, px, py, h, o); return; }
-      if (performance.now() - preAt > 30) { chx2(x, who, px, py, h, o); preAt = performance.now(); return; } if (as && !chxWkBad && chx2(x, who, px, py, h, { ...o, anim: as, wk: 2 }) !== false) return;
+      if (performance.now() - preAt > 30) { if (chxDat[n.d.id + n.o.lod]) { chx2(x, who, px, py, h, o); preAt = performance.now(); return; } chxData(n.d, n.o.lod); preAt = performance.now(); /* 先做身体，下一次才画 */ }
+      if (as && !chxWkBad && chx2(x, who, px, py, h, { ...o, anim: as, wk: 2 }) !== false) return;
     }
     preDot(x, px, py, h, o.ring || pcolor(who));
   }

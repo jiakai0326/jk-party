@@ -41,6 +41,7 @@ t_open:off 15
 t_open1 25
 t_open1:net 30
 t_open1:btn 60
+t_pre3 60
 t_admin 60
 t_games 24
 t_adminedit 100
