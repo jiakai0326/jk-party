@@ -58,6 +58,17 @@ T[6] = async () => {
   { const [W, a, b, c] = await go(6), g = () => W.db().g; A.lock(W, b, 18000); await run(W, 20500); if (g().ph !== 'run') return ok(false, '还在打'); const al = b.x('sn.mine[me.id].alive'); await run(W, 1000); ok(!al || a.x('sn.out.pb') == null, '锁屏 18 秒回来：还活着就照样算活着'); if (al) { die(c); await run(W, 200); die(a); await until(W, () => g().ph === 'done', 90000); ok(a.x('snRank(S.g)')[0] === 'pb', '他真的活到最后就是第一'); } clean(W); }
 };
 
+// 7. 打完的那一刻刚好有人断线 / 房主断线 / 有人重开网页：大家看到同一个结果，成绩每人记一次，不会漏、不会记两次
+T[7] = async () => {
+  for (const k of ['shoot', 'snake', 'mini', 'spy', 'avalon']) for (const how of ['有人断', '房主断', '重开网页']) {
+    const n = k === 'avalon' ? 5 : 4, act = ACT.includes(k);
+    let q = 55 * SD; const R = () => (q = (q * 16807) % 2147483647) / 2147483647, [W, ...L] = await room(n, { src, seed: 60 + SD, lat: LAT || 200 }), g = () => W.db().g, note = []; await run(W, 3000); if (!await begin(W, L, k, OPT[k])) { ok(false, k + ' 开不起来'); continue; } if (act) L.forEach(p => A.play(W, p)); const t0 = W.now, h = L.find(p => p.id === W.db().hostId), v = how === '房主断' ? h : L.find(p => p !== h);
+    while (W.now - t0 < 900000 && !fin(g())) { if (!act && (W.now - t0) % 500 < 20) for (const p of L) hand(k, p, R); await run(W, 20); } const sec = Math.round((W.now - t0) / 1000), saw = L.filter(p => fin((p.st() || {}).g || {})).length; // 房间里刚记下「打完」，还没传到每部手机
+    if (how === '重开网页') L[L.indexOf(v)] = await A.back(W, v.id, { src }); else W.cut(v.id, 9000); L.forEach(A.idle); await run(W, 45000); const js = JSON.stringify(W.db()), st = W.stats(); if (!fin(g())) note.push('没有打完'); if (saw === n) note.push('太迟断'); if (L.some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); if (st.length !== n || st.some(x => x.plays !== 1)) note.push('成绩 ' + st.map(x => x.plays + '/' + x.wins).join(' ')); if (W.err.length) note.push(W.err[0]);
+    ok(!note.length, `${k}：打完那一刻${how}（${sec} 秒，${saw} 部手机先看到）${note.join('、')}`);
+  }
+};
+
 // 8. 每个游戏：玩到一半房主和另一个人走掉、有人中途进来看 → 剩下的人玩得完；下一局他有份；再走到只剩一个人也玩得完；一局只记一次
 const ACT = ['crew', 'fart', 'mini', 'shoot', 'snake'], ALL = ['mind', 'spy', 'ndg', 'avalon', ...ACT], OPT = { crew: { mode: 'free' }, fart: { mode: 'coop', map: 0 }, shoot: { dur: 60 }, snake: { dur: 60 }, mini: { n: 5 }, ndg: { ante: 2 } }, NO = /ftSk$|smOwn|wEnd|wTake|takeover|ndgRules|^(ftNext|cwNext|cwRetry|showHide)$/, who = g => g.ids || g.order || g.inRound || [], fin = g => /^(over|done|end)$/.test(g.ph || g.phase), NP = k => (k === 'avalon' ? 7 : 4);
 const NDG = `(() => { const g = S && S.g; if (!g || !g.inRound) return; if (role === 'host' && g.phase === 'rps' && rNow() - g.at > 9000) { GAMES.ndg.acts.rpsSkip(); return; } if (role === 'host' && /^(dice|reveal|comm1)$/.test(g.phase)) { GAMES.ndg.acts.deal(); return; } if (g.phase !== 'deal' || (g.open && g.open[me.id]) || !g.inRound.includes(me.id)) return; const h = g.hands[me.id]; if (g.stage === 3) { const b = NDG.evalOne(3, h, []); GAMES.ndg.acts.open(b.bottom && b.bottom.length ? b.bottom : h.slice(0, 3).map(c => c.id)); } else if (g.stage === 4) GAMES.ndg.acts.open(NDG.evalOne(4, h, g.community).used); else GAMES.ndg.acts.open(); })()`;
