@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_race:kart,rush,snipe 418s lane 1 | exit 1; 2 FAIL line(s): FAIL rush JS 毫秒 线上 12.266/13.583 这版 26.229/24.941 +98%; BAD 2 | will run it again alone
+    | FAIL rush JS 毫秒 线上 12.266/13.583 这版 26.229/24.941 +98%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 12.9/14.3 这版 27.6/26 +97%
+    | BAD 2
+RERUN perf_race:kart,rush,snipe alone (try 2 of 2) ...
+FAIL perf_race:kart,rush,snipe 432s lane 1 | exit 1; 2 FAIL line(s): FAIL rush JS 毫秒 线上 13.446/13.535 这版 25.984/24.806 +88%; BAD 2 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL rush JS 毫秒 线上 13.446/13.535 这版 25.984/24.806 +88%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 14.3/14.2 这版 27.3/25.9 +87%
+    | BAD 2
+::error title=FAIL perf_race kart rush snipe (twice)::second try: exit 1; 2 FAIL line(s): FAIL rush JS 毫秒 线上 13.446/13.535 这版 25.984/24.806 +88%25; BAD 2%0AFAIL rush JS 毫秒 线上 13.446/13.535 这版 25.984/24.806 +88%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 14.3/14.2 这版 27.3/25.9 +87%25%0ABAD 2%0Afirst try: exit 1; 2 FAIL line(s): FAIL rush JS 毫秒 线上 12.266/13.583 这版 26.229/24.941 +98%25; BAD 2%0AFAIL rush JS 毫秒 线上 12.266/13.583 这版 26.229/24.941 +98%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 12.9/14.3 这版 27.6/26 +97%25%0ABAD 2
+
+REAL FAILURE: perf_race:kart,rush,snipe [exit 1; 2 FAIL line(s): FAIL rush JS 毫秒 线上 13.446/13.535 这版 25.984/24.806 +88%; BAD 2]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 14.2 min
+::error title=RED::FAIL perf_race:kart,rush,snipe 418s%0A14.2 min
+seconds: perf_race:kart,rush,snipe 418
