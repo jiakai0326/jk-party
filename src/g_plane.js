@@ -71,7 +71,7 @@
 
   // ───── 起停 ─────
   function plnLevel(G) { // 新的一趟
-    const h = pln, lk = plnKey(G); h.lvKey = lk; h.G = G; h.sky = plnSky(G.seed, G.T || PLN_T.m, (PLN_LV[G.lv] || PLN_LV.mid).h); h.w = plnWorld(G); h.p = {}; h.br = {}; h.say = {}; h.fx = []; h.msg = null; h.endT = 0; h.sent = 0; h.q = 0; h.hbl = []; h.u = null; h.dw = null; h.shake = 0; h.cam = null; h.inG = G.ids.includes(me.id); h.my = []; h.jSeen = 0; h.cdH = 0; h.yaw = -Math.PI / 2; h.pit = -0.06; h.a = null; h.hit = 0;
+    const h = pln, lk = plnKey(G); h.lvKey = lk; h.G = G; h.sky = plnSky(G.seed, G.T || PLN_T.m, (PLN_LV[G.lv] || PLN_LV.mid).h); h.w = plnWorld(G); h.p = {}; h.br = {}; h.say = {}; h.fx = []; h.msg = null; h.endT = 0; h.sent = 0; h.q = 0; h.hbl = []; h.u = null; h.dw = null; h.shake = 0; h.cam = null; h.inG = G.ids.includes(me.id); h.my = []; h.jSeen = 0; h.cdH = 0; h.yaw = -Math.PI / 2; h.pit = -0.16; h.a = null; h.hit = 0;
     G.ids.forEach((id, i) => { const p = (h.p[id] = { id, x: (i % 2 ? 1 : -1) * 0.5, z: -0.9 + Math.floor(i / 2) * 1.1, y: 0, vy: 0, a: 0, vx: 0, vz: 0, mv: 0, st: 0, o: 0, ux: 0, uz: 0, u: null, seen: performance.now(), q: 0 }); if (id === G.pl) { p.x = PLN.PS.x; p.z = PLN.PS.z; p.a = Math.PI; } });
     h.me = h.p[me.id] || { x: 0, z: 1, y: 0, a: 0, vx: 0, vz: 0, st: 0, o: 0, mv: 0 }; h.F = { x: 0, y: 0, vx: 0, vy: 0, r: 0, p: 0 }; const o = G.ph === 'fly' && rel.get('plane:' + lk); if (o && o.w && o.w.pa) { if (o.w.t > h.w.t) h.w = o.w; if (h.inG) { h.me.x = o.me[0]; h.me.z = o.me[1]; } if (h.w.pi === me.id) Object.assign(h.F, h.w.P); } h.dw = plnShot(h.w); if (G.ph === 'air') plaLevel(h, G);
     if (pln.r3 && typeof pln3Level === 'function') pln3Level();
