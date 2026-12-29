@@ -2182,7 +2182,7 @@
     const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const land = W > H * 1.2 && g.mode === 'phone', scale = H / (land ? 610 : 820), tt = (now - sw.local) / 1000, started = tt >= 0, type = g.type, res = g.results || {};
+    const land = W > H * 1.2 && g.mode === 'phone', scale = H / (land ? 680 : 820), tt = (now - sw.local) / 1000, started = tt >= 0, type = g.type, res = g.results || {};
     const list = [];
     for (const [id, b] of Object.entries(sw.bodies)) list.push({ id, x: b.x, y: b.y, a: b.a, out: b.out, fin: b.fin, dead: b.dead > 0, vx: b.vx, vy: b.vy, inv: b.inv > 0, hold: !!sw.inputs[id], mine: id === me.id });
     for (const [id, gh] of Object.entries(sw.ghosts)) { const b = gh.b; list.push({ id, x: b.x + gh.ox, y: b.y + gh.oy, a: b.a, out: b.out, fin: b.fin, dead: b.dead > 0, vx: b.vx, vy: b.vy, hold: !!gh.h, ghost: true }); }
@@ -2226,7 +2226,7 @@
     if (type === 'survive' && started) {
       lk8SwWall(ctx, sw.wall, camX, T, live.some(p => p.x - sw.wall < 300));
     }
-    lk8SwPeople(ctx, list, g, now, camX, VW, land ? 72 : 64);
+    lk8SwPeople(ctx, list, g, now, camX, VW, land ? 78 : 66);
     ctx.restore();
     // 上面：进度条 + 我的数字
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 15px sans-serif';
