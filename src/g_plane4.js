@@ -119,7 +119,7 @@
 
   // ───── 👨‍✈️ 换机长：飞到一半机长头晕，要另一个人来开 ─────
   function plsHost(h, G, dt, up) {
-    const w = h.w, T = G.T || PLN_T.m; if (G.nj || !up || (G.ev && !G.ev.sw)) return; if (!w.sw) { if (w.sn == null) w.sn = T * (0.46 + Math.random() * 0.1); if (w.wg || w.bg || w.t < w.sn || w.t > T - 30 || w.sd >= (T > 200 ? 2 : 1) || !w.pi) return; const hu = G.ids.filter(id => id !== w.pi && !isBot(id) && isOn(id)), C = hu.length ? hu : G.ids.filter(id => id !== w.pi); w.sd = (w.sd || 0) + 1; if (!C.length) return; w.sw = { f: w.pi, to: C[Math.floor(Math.random() * C.length)], t: 0 }; return; }
+    const w = h.w, T = G.T || PLN_T.m; if (G.nj || !up || (G.ev && !G.ev.sw)) return; if (!w.sw) { if (w.sn == null) w.sn = T * (0.46 + Math.random() * 0.1); if (w.wg || w.bg || plgSoon(w) || w.t < w.sn || w.t > T - 30 || w.sd >= (T > 200 ? 2 : 1) || !w.pi) return; const hu = G.ids.filter(id => id !== w.pi && !isBot(id) && isOn(id)), C = hu.length ? hu : G.ids.filter(id => id !== w.pi); w.sd = (w.sd || 0) + 1; if (!C.length) return; w.sw = { f: w.pi, to: C[Math.floor(Math.random() * C.length)], t: 0 }; return; }
     const s = w.sw; s.t += dt; if (w.pi === s.to) { w.sw = null; w.m += 60; w.sk = (w.sk || 0) + 1; w.sn = w.t + T * 0.3; return; } if (!G.ids.includes(s.to) || (!isBot(s.to) && !isOn(s.to)) || s.t > 40) { w.sw = null; w.sn = w.t + 40; return; }
     const p = h.p[s.to]; if (w.pi && w.pi !== s.to && plnAuto(h, w.pi) && w.pi !== me.id && p && plnD(p, -0.2, -7.4) < 1.4) plnUnseat(h); if (s.t > 14 && w.pi === s.f) { s.j = (s.j || 0) + dt; if (s.j > 5) { s.j = 0; plnJolt(h, 0.8); w.hp -= 3; } }
   }

@@ -114,13 +114,13 @@
   }
   function plnDrop() { const h = pln, G = plnG(); if (!h || !G || !h.inG) return; if (G.ph === 'air') { plaDrop(h, G); return; } if (G.ph !== 'fly') return; if (h.w.pi === me.id) { plnSend1('leave', 0); return; } if (h.w.hd[me.id]) { sfx.tap(); plnSend1('drop', 0); } }
   function plnSend1(k, i) { const h = pln; h.q++; h.g1 = [h.q, k, i]; if (role === 'host') (h.a ? plaDo : plnDo)(h, me.id, h.q, k, i); plnNow(); }
-  function plnShout(s) { const h = pln, G = plnG(); if (!h || !G || !h.inG || h.sayT > performance.now()) return; h.sayT = performance.now() + 700; plnSay(me.id, s); if (!h.local) bcast({ t: 'plq', id: me.id, lk: h.lvKey, s }); }
+  function plnShout(s) { const h = pln, G = plnG(); if (!h || !G || !h.inG || h.sayT > performance.now()) return; h.sayT = performance.now() + 700; plnSay(me.id, s); if (s === '救命！') (h.pry = h.pry || {})[me.id] = performance.now(); if (!h.local) bcast({ t: 'plq', id: me.id, lk: h.lvKey, s }); }
   function plnSay(id, s, ms) { const h = pln; h.say[id] = { s, until: performance.now() + (ms || 1900) }; }
   function plnMsg(t, ms, k) { const h = pln; if (h) h.msg = { h: t, until: performance.now() + (ms || 1900), k: k || '' }; }
 
   // ───── 房主：做一个动作 ─────
   function plnDo(h, id, q, k, i) { // 拿、放、坐下、开飞机：一次的
-    const w = h.w, p = h.p[id]; if (!p || q <= (w.q[id] || 0)) return; w.q[id] = q; if (k === 'dm') { pldDo(h, id, i); return; } if (k[0] === 'j') { pljDo(h, id, k, i); return; } if (k === 'gf' || k === 'ga' || k === 'gl') { plgDo(h, id, k, i); return; } if (k === 'egg') { if (!w.eg) { w.eg = [1, 'dance']; w.m += 88; } return; } if (k !== 'leave' && k !== 'drop' && (p.o > 0 || (w.tie && w.tie[0] === id))) return; const hd = w.hd[id], near = (x, z, r) => plnD(p, x, z) < r + 1;
+    const w = h.w, p = h.p[id]; if (!p || q <= (w.q[id] || 0)) return; w.q[id] = q; if (k === 'dm') { pldDo(h, id, i); return; } if (k[0] === 'j') { pljDo(h, id, k, i); return; } if (k === 'gf' || k === 'ga' || k === 'gl') { plgDo(h, id, k, i); return; } if (k === 'egg') { pleGo(w, 'dance'); return; } if (k !== 'leave' && k !== 'drop' && (p.o > 0 || (w.tie && w.tie[0] === id))) return; const hd = w.hd[id], near = (x, z, r) => plnD(p, x, z) < r + 1;
     if (k === 'get') { const o = w.it[i]; if (!hd && o && o.st === 0 && w.pi !== id && near(o.x, o.z, 1.3)) { o.st = 1; o.by = id; o.y = 0; w.hd[id] = ['it', i]; } }
     else if (k === 'lift') { const o = w.pa[i]; if (!hd && o && o.st === 1 && w.pi !== id && near(o.x, o.z, 1.2)) { o.st = 2; o.by = id; w.hd[id] = ['pa', i]; } }
     else if (k === 'cage') { const o = hd && hd[0] === 'it' && w.it[hd[1]]; if (o && plnLive(o.k) && near(PLN.CAGE.x, PLN.CAGE.z, 1.75)) { o.st = 2; o.by = ''; o.x = PLN.CAGE.x + (Math.random() - 0.5) * 0.7; o.z = PLN.CAGE.z + (Math.random() - 0.5) * 0.6; o.y = 0; delete w.hd[id]; plnStat(w, id, 'an'); } }
@@ -150,7 +150,7 @@
   const plnOpen = w => w.f.length + w.e[0][0] + w.e[1][0] + w.d[0][0] * 1.5 + w.d[1][0] * 1.5 + (w.pa.filter(o => o.st === 1 || (o.st === 0 && o.rs > 0)).length + w.pd.length * 0.5 + w.it.filter(o => plnLive(o.k) && o.st === 0).length) * 0.4;
 
   function plnHost(h, G, dt) { // 房主：世界走一步
-    const w = h.w, T = G.T || PLN_T.m, K = plnK(G), n = G.ids.length, t = w.t, up = t > 0 && t < T + PLN.LAND - 6; if (w.dn) return; if (w.dm) { pldHost(h, G, dt); return; } pljHost(h, G, dt, up); plsHost(h, G, dt, up); const hp0 = w.hp; plwHost(h, G, dt, up); plgHost(h, G, dt, up);
+    const w = h.w, T = G.T || PLN_T.m, K = plnK(G), n = G.ids.length, t = w.t, up = t > 0 && t < T + PLN.LAND - 6; if (w.dn) return; if (w.dm) { pldHost(h, G, dt); return; } pljHost(h, G, dt, up); plsHost(h, G, dt, up); const hp0 = w.hp; plwHost(h, G, dt, up); plgHost(h, G, dt, up); if (up) pleHost(h, G);
     // 机长不见了（掉线、关掉）：座位空出来
     if (w.pi && (!h.p[w.pi] || !G.ids.includes(w.pi))) w.pi = ''; w.nob = w.pi ? 0 : (w.nob || 0) + dt;
     const F = w.P; if (!w.pi || plnMine(h, w.pi)) plnFly(h, G, dt, w.pi ? (w.pi === me.id && !h.auto ? 1 : 2) : 0); // 没有人开 = 自己乱飞
@@ -384,7 +384,7 @@
       const pg = plrPg(), tr = o.mode !== 'free' ? clamp(pg.at, 1, pg.mx) : 0; return plrSet({ tr, u: pg.u, pg: { mx: pg.mx, s: pg.s, $: pg.$ }, ids, seed: Math.floor(Math.random() * 1e9), lv: PLN_LV[o.lv] ? o.lv : 'mid', T: PLN_T[o.len] || PLN_T.m, nofk: +o.fk === 0 ? 1 : 0, na: +o.air === 0 ? 1 : 0, nj: +o.jb === 0 ? 1 : 0, dm: +o.dm === 0 ? 0 : 1, ph: 'pick', at: rNow() + PLN.PICK + (tr ? 18000 : 0), vote: {}, cap: [], rdy: {}, rn: 0 });
     },
     view: st => st.g, stop: plnStop,
-    onMsg(m) { const h = pln, G = plnG(); if (!h || !G || !m) return; if (h.lvKey !== plnKey(G)) return; if (m.t === 'plm') plnOnMe(G, m); else if (m.t === 'pla') { if (G.ph === 'air' && m.id === S.hostId) plaOnSnap(G, m); } else if (m.t === 'pls') { if (G.ph === 'fly' && m.id === S.hostId) plnOnSnap(G, m); } else if (m.t === 'plq') { if (m.id !== me.id && m.lk === h.lvKey) { const s = String(m.s || ''); if (PLN.SAY.includes(s)) { plnSay(m.id, s); sfx.tap(); } } } },
+    onMsg(m) { const h = pln, G = plnG(); if (!h || !G || !m) return; if (h.lvKey !== plnKey(G)) return; if (m.t === 'plm') plnOnMe(G, m); else if (m.t === 'pla') { if (G.ph === 'air' && m.id === S.hostId) plaOnSnap(G, m); } else if (m.t === 'pls') { if (G.ph === 'fly' && m.id === S.hostId) plnOnSnap(G, m); } else if (m.t === 'plq') { if (m.id !== me.id && m.lk === h.lvKey) { const s = String(m.s || ''); if (PLN.SAY.includes(s)) { plnSay(m.id, s); sfx.tap(); if (s === '救命！') (h.pry = h.pry || {})[m.id] = performance.now(); } } } },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), host = role === 'host'; let card = ''; if (g.ph === 'pick') hostLoop('plane', (s, now) => { if (s.ph !== 'pick') return; const hu = s.ids.filter(id => !isBot(id) && isOn(id)), all = hu.length > 0 && hu.every(id => (s.rdy || {})[id]); if (now >= s.at || all) ptOnce('plnfly', () => plnSave(st => { if (!st.g || st.g.ph !== 'pick') return false; plnGoFly(st.g); })); }, 250);
       if (g.ph === 'pick') { const c = {}, my = (g.vote || {})[V.you] || [], cap = g.cap || [], rd = !!(g.rdy || {})[V.you]; for (const id in g.vote || {}) for (const k of g.vote[id]) c[k] = (c[k] || 0) + 1; const hu = g.ids.filter(id => !isBot(id)), ok = hu.filter(id => (g.rdy || {})[id]).length;
