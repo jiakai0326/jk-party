@@ -301,7 +301,7 @@
   }
   function shGround(x, M) { // 整张地图（连外面一圈）
     const T = SHT[M.th], G = SHD.MG, r = rng32(M.W + M.th * 31 + M.spawns[0][0]); x.fillStyle = T.o; x.fillRect(0, 0, M.W + G * 2, M.H + G * 2); x.translate(G, G);
-    for (let k = 0; k < 90; k++) { const s = k % 4, p = s < 2 ? r() * (M.W + 160) - 80 : s === 2 ? -30 - r() * 70 : M.W + 30 + r() * 70, q = s === 0 ? -40 - r() * 60 : s === 1 ? M.H + 30 + r() * 70 : r() * M.H, z = 15 + r() * 15; bgkE(x, 'rgba(40,24,70,.2)', p + 4, q + 6, z, z * 0.8); bgkE(x, M.th === 1 ? '#6a59a3' : bgkDk(T.o, 0.12 + r() * 0.12), p, q, z, z * 0.92, BGK_INK, 2.4); bgkE(x, bgkA('#ffffff', 0.18), p - z * 0.3, q - z * 0.35, z * 0.4); }
+    for (let k = 0; k < 90; k++) { const s = k % 4, p0 = s < 2 ? r() * (M.W + 160) - 80 : s === 2 ? -30 - r() * 70 : M.W + 30 + r() * 70, q0 = s === 0 ? -40 - r() * 60 : s === 1 ? M.H + 30 + r() * 70 : r() * M.H, z = 15 + r() * 15, p = clamp(p0, z + 4 - G, M.W + G - z - 6), q = clamp(q0, z + 4 - G, M.H + G - z - 8); /* 整个留在图里面，不会被切平 */ bgkE(x, 'rgba(40,24,70,.2)', p + 4, q + 6, z, z * 0.8); bgkE(x, M.th === 1 ? '#6a59a3' : bgkDk(T.o, 0.12 + r() * 0.12), p, q, z, z * 0.92, BGK_INK, 2.4); bgkE(x, bgkA('#ffffff', 0.18), p - z * 0.3, q - z * 0.35, z * 0.4); }
     x.fillStyle = T.g; x.fillRect(0, 0, M.W, M.H);
     if (M.th === 1) { x.strokeStyle = bgkA('#2a1b3d', 0.13); x.lineWidth = 2.5; x.beginPath(); for (let q = 0, j = 0; q <= M.H; q += 40, j++) { x.moveTo(0, q); x.lineTo(M.W, q); for (let p = j % 2 ? 40 : 0; p < M.W; p += 80) { x.moveTo(p, q); x.lineTo(p, q + 40); } } x.stroke(); }
     else for (let q = 0, j = 0; q < M.H; q += 65, j++) for (let p = 0, i = 0; p < M.W; p += 65, i++) if ((i + j) % 2) { x.fillStyle = bgkA(T.g2, 0.75); x.fillRect(p, q, 65, 65); }

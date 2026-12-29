@@ -309,3 +309,5 @@ t_bump:dash,host,lock,ghost,reload 90
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+# 🔫🐍 大乱斗、贪吃蛇：武器、道具、油桶、特别豆子、加速、彩蛋，几部手机一样、断线、重开、换房主（纯 node）
+t_brawl8 40
