@@ -127,7 +127,7 @@
   const f2Pt = p => { const c = az.canvas, w = c.clientWidth, h = c.clientHeight, s = azSpec(), a = Math.min(w / (s.vw || 360), h / (s.vh || 560)), b = Math.min(w / az.VW, h / az.VH); return [(p.x * a + (w - (s.vw || 360) * a) / 2 - (w - az.VW * b) / 2) / b, (p.y * a + (h - (s.vh || 560) * a) / 2 - (h - az.VH * b) / 2) / b]; }, azSpec = () => GAMES[az.gk].spec; // 手指的位置：引擎用开始时的大小算，这里换成现在的
   const f2E = (ctx, e, x, y, z) => pplBake(ctx, 'f2e' + e + z, x, y, z * 0.75, z * 0.75, z * 0.75, z * 0.75, g => azE(g, e, 0, 0, z)); // 表情符号画一次存起来
   const f2Bg = (ctx, k, W, H, f) => { const z = ctx.getTransform().a; lk2Blit(ctx, bgkLayer(`f2${k}|${W}x${H}|${z.toFixed(3)}`, W, H, z, f, 1)); };
-  const f2P = id => (id === me.id && az && az.mine ? azSpec().pub(az.s) : az && az.oth[id] && az.oth[id].p) || 0;
+  const f2P = (g, id) => (g.pp || {})[id] || 0; // 房主结算的时候记下来的
 
   // ═════════ ⛏️ 黄金矿工 ═════════
   // 东西的位置存 u、v（0–1），不管直的横的都摆得满，转手机也不会不见。k：G 大金 g 小金 d 钻石 r 石头 b 礼物 m 地鼠 p 内裤
@@ -192,7 +192,7 @@
     if (az.mine && !s.over) { lk7Pill(ctx, '🧨×' + s.tnt, 34, 56, 13); if (hv && s.tnt > 0 && s.st === 'back') lk7Pill(ctx, '太重了！点一下炸掉 🧨', ox, 146, 14, '#2a1605', '#ffd23c'); }
     if (s.msg && t - s.mt < 2.4) lk7Pill(ctx, s.msg, ox, H - 28, 15, '#fff', s.msg[0] === '😈' ? 'rgba(190,30,40,.92)' : 'rgba(42,27,61,.88)'); else if (gold && !s.over) lk7Pill(ctx, '🌟 双倍时间', ox, H - 28, 15, '#2a1605', '#ffd23c');
   }
-  function f2MnSay(g, id, i) { const p = f2P(id), rk = Math.floor(p / 100), pr = Math.floor(p / 10) % 10, un = p % 10; return isBot(id) ? (i ? '电脑也想发财' : '输给电脑了，笑死') : rk >= 4 ? `石头收藏家，抓了 ${rk} 块` : pr >= 2 ? `今天整了人 ${pr} 次` : un ? '捡到不知道谁的内裤' : !i ? '全村最有钱' : i === g.ids.length - 1 && g.ids.length > 2 ? '是来晒太阳的' : pr ? '送礼物送得很有心机' : '脚踏实地的矿工'; }
+  function f2MnSay(g, id, i) { const p = f2P(g, id), rk = Math.floor(p / 100), pr = Math.floor(p / 10) % 10, un = p % 10; return isBot(id) ? (i ? '电脑也想发财' : '输给电脑了，笑死') : rk >= 4 ? `石头收藏家，抓了 ${rk} 块` : pr >= 2 ? `今天整了人 ${pr} 次` : un ? '捡到不知道谁的内裤' : !i ? '全村最有钱' : i === g.ids.length - 1 && g.ids.length > 2 ? '是来晒太阳的' : pr ? '送礼物送得很有心机' : '脚踏实地的矿工'; }
   const f2MnPub = s => Math.min(99, s.rk) * 100 + Math.min(9, s.pr) * 10 + Math.min(9, s.un);
 
   // ═════════ 🚦 一二三木头人 ═════════
@@ -250,4 +250,4 @@
     if (az.mine && env.run) azT(ctx, `${Math.floor(s.m)} 米`, 12, 26, '900 22px sans-serif', '#ffe08a', 'left'); const by = H - (q.L ? 24 : 40);
     if (f2R.msg && now - f2R.mt < 1900) lk7Pill(ctx, f2R.msg, hx, q.L ? 76 : 70, 15, '#fff', 'rgba(150,20,40,.92)'); if (env.t > 0 && env.g.ph === 'run') lk7Pill(ctx, !env.run || !az.mine ? '🍅 点还在跑的朋友，丢番茄！' : s.frz ? '😱 被抓到了…' : s.run ? '跑！！！' : red ? '忍住，不要按' : '按住就跑', hx, by, 17, s.run ? '#2a1605' : '#fff', s.run ? '#ffd23c' : 'rgba(42,27,61,.82)');
   }
-  function f2RlSay(g, id, i) { const c = f2RlC(f2P(id)), fin = (g.res[id] || 0) >= 1000; return !fin ? '还在路上想人生' : c >= 3 ? `被抓 ${c} 次，脚停不下来` : !i && !c ? '稳得像一根木头' : !i ? `被抓 ${c} 次还是第一，服了` : !c ? '一次都没被抓，就是慢' : `被抓了 ${c} 次`; }
+  function f2RlSay(g, id, i) { const c = f2RlC(f2P(g, id)), fin = (g.res[id] || 0) >= 1000; return !fin ? '还在路上想人生' : c >= 3 ? `被抓 ${c} 次，脚停不下来` : !i && !c ? '稳得像一根木头' : !i ? `被抓 ${c} 次还是第一，服了` : !c ? '一次都没被抓，就是慢' : `被抓了 ${c} 次`; }

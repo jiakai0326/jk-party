@@ -6062,10 +6062,10 @@
     const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id));
     if (!((got.length && !waiting.length) || t > lim + 5)) return;
     az.ended = true;
-    const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; });
+    const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; }); const pp = spec.pp && Object.fromEntries(G.ids.map(id => [id, isBot(id) ? azBot(spec, G, id, 1e9).p : id === me.id && az.mine ? spec.pub(s) : (az.oth[id] || {}).p || 0])); // 结尾那句话要用的（存进房间，重开网页也一样）
     setTimeout(() => saveSure(st => {
       const gg = st.g; if (!gg || gg.seed !== G.seed || gg.ph !== 'run') return false;
-      gg.res = res; gg.ph = 'done';
+      gg.res = res; gg.ph = 'done'; if (spec.pp) gg.pp = pp;
       if (spec.coop) { gg.tot = Object.values(res).reduce((a, b) => a + b, 0); gg.goal = azGoal(spec, gg); gg.win = gg.tot >= gg.goal; if (gg.win && gg.ids.length > 1) awardTeam(st, gg.ids, 2); }
       else if (gg.ids.length > 1) award(st, azRank(gg));
     }), 1000);
@@ -6228,7 +6228,7 @@
 
   // ───────── ⛏️ 黄金矿工 ─────────
   azDef('miner', { // 怎样玩、怎样画在 g_five2.js
-    bg: 1, keep: 1, noBoard: 1, wy: 150,
+    bg: 1, keep: 1, noBoard: 1, wy: 150, pp: 1,
     icon: '⛏️', name: '黄金矿工', sub: '看准角度放钩子，抓金子', how: '钩子会左右摆，看准了点一下放下去。越重拉越慢：大金块 5 分、小金块 2 分、钻石 8 分、石头 1 分、会跑的地鼠 10 分、礼物 🎁 随机（可能会整到第一名）。拉到石头太重，再点一下用炸药 🧨 炸掉（有两根）。最后 10 秒全部双倍，45 秒看谁最多。', tags: ['小游戏', '对战', '运气'], color: '#c9972e', dur: 45, botRate: 0.95,
     tip: ['钩子指着金子的时候点一下', '拉到石头，再点一下就炸掉 🧨', '🎁 可能会整到第一名'],
     init: o => f2MnInit(o), tick: (s, dt, I, t) => f2MnTick(s, dt, I, t), draw: (ctx, s, env) => f2MnDraw(ctx, s, env), pub: s => f2MnPub(s), say: (g, id, i) => f2MnSay(g, id, i), onMsg: m => f2MnMsg(m),
@@ -6289,7 +6289,7 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
-    keep: 1, bg: 1, noBoard: 1, noScore: 1, live: 1, wy: 112, // 怎样玩、怎样画在 g_five2.js
+    keep: 1, bg: 1, noBoard: 1, noScore: 1, live: 1, wy: 112, pp: 1, // 怎样玩、怎样画在 g_five2.js
     icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑，有时候会假装回头吓你；她真的回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。到终点的人可以点还在跑的朋友，丢他番茄 🍅。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米', '她会假装回头，不要被骗'],
     bot: (k, t, g) => f2RlBot(k, t, g), pub: s => f2RlPub(s), say: (g, id, i) => f2RlSay(g, id, i), onMsg: m => f2RlMsg(m), idle: (s, I) => f2RlIdle(s, I),
