@@ -578,7 +578,7 @@
   }
   function ob3Draw(G, t, dt, over) {
     const r3 = ob.r3, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null;
-    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 88); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
+    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 80); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
     ob3Pose(G, t, over, W, H, dt); const cam = r3.cam; r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
@@ -606,7 +606,7 @@
     const r3 = ob.r3; if (ob.dirty3) ob3Build(G);
     const L = ob.L, c = ob.cam || { x: 0, y: 0, z: 0 }, cam = r3.cam;
     if (over) { const a = t * 0.45; cam.position.set(c.x + Math.sin(a) * 6.5, c.y + 2.8, c.z + Math.cos(a) * 6.5); cam.lookAt(c.x, c.y + 0.9, c.z); }
-    else { const k = W < H ? 1.12 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); if (ob.shk > 0 && dt) { const s = ob.shk * ob.shk * 0.3; cam.position.x += Math.sin(t * 61) * s; cam.position.y += Math.sin(t * 73) * s; } }
+    else { const k = W < H ? 1.02 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); if (ob.shk > 0 && dt) { const s = ob.shk * ob.shk * 0.3; cam.position.x += Math.sin(t * 61) * s; cam.position.y += Math.sin(t * 73) * s; } }
     L.plats.forEach((p, i) => { if (p.mv) r3.pm[i].position.set(p.cx, p.cy - p.th / 2, p.cz); });
     if (r3.tiles) { const Tl = L.tiles, im = r3.tiles, o = r3.o; let ch = 0; for (let k = 0; k < Tl.list.length; k++) { const left = Tl.drop[k] - t, st = left <= -1.3 ? 3 : left <= 0 ? 2 : left < OB.WARN ? 1 : 0; if (st === r3.ts[k] && (st === 0 || st === 3)) continue; r3.ts[k] = st; ch = 1; const q = Tl.list[k], sz = st === 3 ? 0.0001 : Tl.s - 0.14;
       o.position.set(q.x, (st === 2 ? -left * left * 14 : st === 1 ? Math.sin(t * 40 + k) * 0.05 : 0) - 0.25, q.z); o.rotation.set(0, 0, st === 2 ? left * 0.8 : 0); o.scale.set(sz, 0.5, sz); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
@@ -674,7 +674,7 @@
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over';
       const row = (id, i) => { const o = (g.out || {})[id]; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}${rcFunH(g, id)}</span><b>${i === 0 ? '👑 布丁王' : o ? `<small>第 ${o.r} 关淘汰</small>` : ''}</b></div>`; };
-      const end = done ? `<div class="endcard ob-end" id="obEnd"><h3>👑 ${esc(obName(g.win))} 是布丁王</h3><p class="sub">${g.ids.length} 颗布丁 · ${(g.hist || []).map(h => OB_K[h.k].e + ' ' + OB_K[h.k].n).join(' → ')}</p>${(g.rank || []).map(row).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="obAgain">再来一局</button><button class="btn" id="obLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const end = done ? `<div class="endcard ob-end" id="obEnd"><h3>👑 ${esc(obName(g.win))} 是布丁王</h3><p class="sub">${[g.ids.length + ' 颗布丁', (g.hist || []).map(h => OB_K[h.k].e + ' ' + OB_K[h.k].n).join(' → ')].filter(Boolean).join(' · ')}</p>${(g.rank || []).map(row).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="obAgain">再来一局</button><button class="btn" id="obLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
       const pad = inG && !done && g.alive.includes(V.you) ? '<div class="ob-pad" id="obPad"><div class="ob-joy" id="obJoy"><b id="obKnob"></b></div><div class="ob-btns"><button class="ob-b di" id="obDive"><span>💨</span><small>扑</small></button><button class="ob-b ju" id="obJump"><span>⬆️</span><small>跳</small></button></div></div>' : '';
       const spec = !done ? `<div class="ob-spec" id="obSpec"><div class="ob-who" id="obWho"><button id="obPrev" aria-label="上一个">◀</button><span id="obWhoN">👀</span><small id="obWhoS"></small><button id="obNext" aria-label="下一个">▶</button></div><div class="ob-emo" id="obEmo">${OB_EMO.map(e => `<button data-obe="${e}">${e}</button>`).join('')}<button id="obTom" class="no" aria-label="丢番茄">🍅</button></div></div>` : '';
       const hud = '<div class="ob-hud"><div class="ob-chip ob-info" id="obInfo"></div><div class="ob-chip ob-mid" id="obMid"></div><div class="ob-feed" id="obFeed"></div><div class="ob-say" id="obSay"></div><div class="ob-msg" id="obMsg"></div></div>';

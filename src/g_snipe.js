@@ -92,7 +92,7 @@
 .sn-b.cr{right:106px;bottom:96px;width:56px;height:56px;font-size:21px}
 .sn-b.on{border-color:var(--gold2);background:radial-gradient(circle at 40% 30%,rgba(120,92,48,.9),rgba(31,48,95,.92))}
 .sn-b.sc.on{transform:scale(.95)}
-#zjCv .endcard .erow b small{color:var(--mute)}
+#zjCv .endcard .erow b{text-align:right}#zjCv .endcard .erow b small{color:var(--mute);display:block;margin:0}#zjCv .endcard .erow>span:nth-child(3){min-width:0;flex:1}
 .sn-set{position:absolute;pointer-events:auto;top:8px;right:calc(98px + env(safe-area-inset-right));width:36px;height:36px;border-radius:50%;border:1px solid var(--hair2);background:rgba(18,29,65,.66);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .sn-ctr{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--gold);background:rgba(18,29,65,.72);color:var(--gold2);font:800 12px inherit;white-space:nowrap;display:none;pointer-events:auto}
 #zjCv.gyro .sn-ctr{display:block}
@@ -124,6 +124,7 @@
 @keyframes zjSay{from{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.07)}to{transform:translateX(-50%)}}
 .sn-gh{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px;width:min(340px,92%)}
 .sn-gh.on{display:flex}
+@media (orientation:landscape){.sn-gh{flex-direction:row;width:min(600px,72%);bottom:calc(10px + env(safe-area-inset-bottom))}.sn-gh>b{flex:none;max-width:42%}.sn-gh>div{flex:1;width:auto}.sn-gh button{height:44px}}
 .sn-gh>b{max-width:100%;padding:4px 14px;border-radius:99px;background:rgba(18,29,65,.72);font:800 13px/1.4 inherit;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sn-gh>div{display:flex;gap:10px;width:100%;justify-content:center}
 .sn-gh button{flex:1;max-width:170px;height:50px;border-radius:16px;border:1.5px solid var(--hair2);background:rgba(18,29,65,.82);color:#fff;font:900 15px/1 var(--fd);touch-action:manipulation}
@@ -965,7 +966,7 @@
     yield; inst(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.66, t.z); o.scale.set(1.75, t.h * 0.34, 1.75); o.rotation.y = t.x; }, [0x5fbf5a, 0x7fd06a, 0x4fae62, 0xffa9c4]); // 圆圆的树
     yield; const blades = []; for (const g of M.grass) { const n = Math.round(g.r * g.r * 1.4); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * g.r; blades.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, 0.8 + rnd() * 0.5, rnd() * 6]); } }
     yield; inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x7fcf4c), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
-    yield; const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xa06bff, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
+    yield; const zwG = new T.CylinderGeometry(1, 1, 1, 96, 1, true); { const p = zwG.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) c[i * 4 + 3] = p.getY(i) > 0 ? 0 : 1; zwG.setAttribute('color', new T.BufferAttribute(c, 4)); } /* 雾墙往上慢慢变透明，天上不会有一条线 */ const zw = new T.Mesh(zwG, new T.MeshBasicMaterial({ color: 0xa06bff, vertexColors: true, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
     yield; const nr = new T.Mesh(new T.RingGeometry(0.99, 1, 96), new T.MeshBasicMaterial({ color: 0xf6e2a8, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, fog: false })); nr.rotation.x = -Math.PI / 2; nr.position.y = 0.06; scene.add(nr);
     // 手上的枪（第一人称）
     yield; const gun = new T.Group(), vc = new T.MeshLambertMaterial({ vertexColors: true }), HP = Math.PI / 2, sk = new T.Color(pcolor(me.id));
@@ -988,7 +989,7 @@
   }
   function zjGunG(hand) { // 玩具狙击枪（枪口朝 -Z）；hand = 自己的颜色 → 第一人称连手一起
     const T = THREE, H = Math.PI / 2, B = (w, h, d) => new T.BoxGeometry(w, h, d), C = (a, b, h, n) => new T.CylinderGeometry(a, b, h, n || 8), L = [[B(0.075, 0.11, 0.42), 0xff8f3a, 0, -0.02, 0.08], [B(0.08, 0.15, 0.08), 0xffc24d, 0, -0.03, 0.3], [B(0.07, 0.085, 0.34), 0x4a5a9a, 0, 0.015, -0.28], [B(0.05, 0.13, 0.06), 0x4a5a9a, 0, -0.11, -0.06, 1, 1, 1, 0.3], [C(0.02, 0.022, 0.72), 0x5d6db0, 0, 0.03, -0.78, 1, 1, 1, H], [C(0.036, 0.036, 0.09), 0xffd45a, 0, 0.03, -1.13, 1, 1, 1, H], [C(0.036, 0.036, 0.24), 0x2f3a6b, 0, 0.11, -0.26, 1, 1, 1, H], [C(0.048, 0.036, 0.06), 0x6fe0ff, 0, 0.11, -0.4, 1, 1, 1, H], [C(0.04, 0.04, 0.04), 0x6fe0ff, 0, 0.11, -0.13, 1, 1, 1, H], [B(0.016, 0.04, 0.05), 0xffd45a, 0.05, 0.04, -0.14]];
-    if (hand) L.push([new T.SphereGeometry(0.062, 8, 6), 0xffd2ae, -0.01, -0.055, -0.44], [C(0.055, 0.075, 0.34), hand, -0.13, -0.17, -0.32, 1, 1, 1, 0.95, 0, -0.75], [new T.SphereGeometry(0.06, 8, 6), 0xffd2ae, 0.015, -0.1, -0.02], [C(0.055, 0.08, 0.32), hand, 0.09, -0.2, 0.13, 1, 1, 1, -0.95, 0, 0.45]);
+    if (hand) L.push([new T.SphereGeometry(0.062, 8, 6), 0xffd2ae, -0.01, -0.055, -0.44], [C(0.05, 0.07, 0.42), hand, -0.06, -0.23, -0.33, 1, 1, 1, -0.6, 0, -0.25], [new T.SphereGeometry(0.06, 8, 6), 0xffd2ae, 0.015, -0.1, -0.02], [C(0.055, 0.08, 0.32), hand, 0.09, -0.2, 0.13, 1, 1, 1, -0.95, 0, 0.45]);
     return rcMerge(L);
   }
   function zj3Man(id) { // 一个人：大家自己的人物（一次画完、远的自己变简单）+ 玩具枪 + 脚下影子（组队 = 队伍颜色的圈）
@@ -1020,10 +1021,10 @@
       if (tp) { const f = zjDir(yw, pt), rt = [Math.cos(yw), 0, -Math.sin(yw)], e = [m.x, zjEye(m) + 0.25, m.z], so = zjRayCover(e, rt, 0.55) - 0.15, pv = [e[0] + rt[0] * Math.max(0, so), e[1], e[2] + rt[2] * Math.max(0, so)], bk = [-f[0], -f[1], -f[2]], dd = Math.max(0.3, Math.min(ZJ.TP_D, zjRayCover(pv, bk, ZJ.TP_D + 0.3) - 0.3)); cam.position.set(pv[0] + bk[0] * dd, pv[1] + bk[1] * dd, pv[2] + bk[2] * dd); zj.camP = [cam.position.x, cam.position.y, cam.position.z]; zj.camD = dd; } } // 第三人称：镜头在肩膀后面；屋里碰到墙就拉近
     else if (G.ph === 'play' && el >= 0 && zjSpec(G) && zjOf(zj.sp)) { // 倒下了：站在别人后面看
       const p = zjOf(zj.sp), s = zj.spc || (zj.spc = { x: p.x, y: p.y || 0, z: p.z, yw: p.yaw || 0 }), k = Math.min(1, dt * 7); s.x += (p.x - s.x) * Math.min(1, dt * 12); s.z += (p.z - s.z) * Math.min(1, dt * 12); s.y += ((p.y || 0) - s.y) * k; { const q = (p.yaw || 0) - s.yw; s.yw += Math.atan2(Math.sin(q), Math.cos(q)) * Math.min(1, dt * 4); }
-      const e = [s.x, s.y + 1.7, s.z], c = Math.cos(0.36), bk = [Math.sin(s.yw) * c, Math.sin(0.36), Math.cos(s.yw) * c], dd = Math.max(0.7, Math.min(4.8, zjRayCover(e, bk, 5.1) - 0.3)); cam.position.set(e[0] + bk[0] * dd, e[1] + bk[1] * dd, e[2] + bk[2] * dd); cam.lookAt(s.x - Math.sin(s.yw) * 4, s.y + 1.3, s.z - Math.cos(s.yw) * 4);
+      const e = [s.x, s.y + 1.7, s.z], c = Math.cos(0.36), bk = [Math.sin(s.yw) * c, Math.sin(0.36), Math.cos(s.yw) * c], dd = Math.max(0.7, Math.min(cam.aspect > 1 ? 5.6 : 4.8, zjRayCover(e, bk, 5.9) - 0.3)); cam.position.set(e[0] + bk[0] * dd, e[1] + bk[1] * dd, e[2] + bk[2] * dd); cam.lookAt(s.x - Math.sin(s.yw) * 4, s.y + (cam.aspect > 1 ? 0.1 : 1.3), s.z - Math.cos(s.yw) * 4);
     }
     else { const z = zjZoneAt(G, Math.max(0, el)), R = Math.max(18, z.r * 0.6), a = now / 9000; cam.position.set(z.x + Math.sin(a) * R, 34 + z.r * 0.25, z.z + Math.cos(a) * R); cam.lookAt(z.x, 0, z.z); } // 倒下了：在圈里的天上绕着看
-    r3.gun.visible = alive && !sc && !tp && !m.kn && G.ph === 'play'; r3.gun.position.z = -0.42 + m.kick * 0.09; r3.gun.position.y = -0.17 + (m.mv > 0.1 ? Math.abs(Math.sin(m.walk * 9)) * 0.014 : Math.sin(now / 700) * 0.003); r3.gun.position.x = 0.17 + (m.mv > 0.1 ? Math.sin(m.walk * 9) * 0.008 : 0); r3.gun.rotation.x = m.kick * 0.25 + (m.rl > 0 ? 0.5 : 0); r3.flash.visible = m.kick > 0.75;
+    r3.gun.visible = alive && !sc && !tp && !m.kn && G.ph === 'play'; r3.gun.position.z = -0.42 + m.kick * 0.09; r3.gun.position.y = -0.17 + (m.mv > 0.1 ? Math.abs(Math.sin(m.walk * 9)) * 0.014 : Math.sin(now / 700) * 0.003); r3.gun.scale.setScalar(cam.aspect < 1 ? 0.6 : 0.74); r3.gun.position.x = (cam.aspect < 1 ? 0.12 : 0.17) + (m.mv > 0.1 ? Math.sin(m.walk * 9) * 0.008 : 0); r3.gun.rotation.x = m.kick * 0.25 + (m.rl > 0 ? 0.5 : 0); r3.flash.visible = m.kick > 0.75;
     // 人
     const seen = new Set(); let mk = 0;
     const eyeM = [m.x, zjEye(m), m.z];
@@ -1040,7 +1041,7 @@
     }
     for (const [id, o] of Object.entries(r3.pl)) if (!seen.has(id)) o.g.visible = false;
     // 圈
-    const z = zjZoneAt(G, Math.max(0, el)); r3.zw.position.x = z.x; r3.zw.position.z = z.z; r3.zw.scale.set(Math.max(0.1, z.r), 60, Math.max(0.1, z.r)); r3.zw.material.opacity = 0.24 + 0.06 * Math.sin(now / 400);
+    const z = zjZoneAt(G, Math.max(0, el)); r3.zw.position.x = z.x; r3.zw.position.z = z.z; r3.zw.scale.set(Math.max(0.1, z.r), 60, Math.max(0.1, z.r)); r3.zw.material.opacity = 0.38 + 0.06 * Math.sin(now / 400);
     r3.nr.visible = !!z.next; if (z.next) { r3.nr.position.set(z.next.x, 0.06, z.next.z); r3.nr.scale.set(Math.max(0.2, z.next.r), Math.max(0.2, z.next.r), 1); }
     // 弹道 + 打到的地方冒一下
     r3.trs.forEach((mm, i) => { const t = zj.tr[i]; mm.visible = !!t; if (!t) return; let o = t.o; if (t.mine) { const v = r3.v.set(0.2, -0.17, -1.1); cam.localToWorld(v); o = [v.x, v.y, v.z]; t.o2 = t.o2 || o; o = t.o2; } else { const d = [t.e[0] - o[0], t.e[2] - o[2]], L = Math.hypot(d[0], d[1]) || 1; o = [o[0] + d[0] / L * 0.7, o[1] - 0.25, o[2] + d[1] / L * 0.7]; } const dx = t.e[0] - o[0], dy = t.e[1] - o[1], dz = t.e[2] - o[2], len = Math.max(0.01, Math.hypot(dx, dy, dz)); mm.position.set(o[0], o[1], o[2]); mm.scale.set(t.mine ? 1 : 1.4, len, t.mine ? 1 : 1.4); mm.quaternion.setFromUnitVectors(r3.up, r3.dv.set(dx / len, dy / len, dz / len)); mm.material.opacity = Math.max(0, 0.95 * (1 - t.t / 0.45)); });
