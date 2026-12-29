@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.131.0 — 2026-12-30 05:15
+- 修 4 个会卡住或对不上的地方：Ban Luck、炸翻天、8 球、斯诺克
+- Previous README: `docs/archive/README_2026-12-30_0515.md`
+
 ## v0.130.0 — 2026-12-30 03:53
 - 登出换人、挑战补记、勾勾乐道具、破烂航空绳子
 - Previous README: `docs/archive/README_2026-12-30_0353.md`
