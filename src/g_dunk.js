@@ -222,10 +222,11 @@
     save(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; g.pts[id] = v.pts; g.made[id] = v.made; });
   }
   // ── 画：人后面的第三人称镜头（自己做透视）──
+  const dkWide = (W, H) => W > H * 1.3, dkF = (W, H) => (dkWide(W, H) ? H * 1.8 : Math.min(H * 1.45, W * DK.FK)); // 横放：镜头低一点、近一点，人才不会太小
   function dkProj(c, tg, W, H) {
     let fx_ = tg.x - c.x, fy = tg.y - c.y, fz = tg.z - c.z; const fl = Math.hypot(fx_, fy, fz); fx_ /= fl; fy /= fl; fz /= fl;
     const rx = -fz, rz = fx_, rl = Math.hypot(rx, rz), Rx = rx / rl, Rz = rz / rl, ux = -Rz * fy, uy = Rz * fx_ - Rx * fz, uz = Rx * fy;
-    const F = Math.min(H * 1.45, W * DK.FK), cy = H * DK.CY;
+    const F = dkF(W, H), cy = H * DK.CY;
     return (x, y, z) => { const dx = x - c.x, dy = y - c.y, dz = z - c.z, zc = dx * fx_ + dy * fy + dz * fz, xc = dx * Rx + dz * Rz, yc = dx * ux + dy * uy + dz * uz, k = F / Math.max(0.2, zc); return { x: W / 2 + xc * k, y: cy - yc * k, k, zc }; };
   }
   function dkBallPos(now) { // 手上的球（世界座标）
@@ -236,11 +237,11 @@
     if (trk) { const amp = Math.max(0.04, Hd.dr.bot - Hd.dr.top), fr = clamp((Hd.y - Hd.dr.top) / amp, 0, 1); y = 1.0 - 0.86 * fr; }
     else if (now - p.dribT < 420) { const e = (now - p.dribT) / 420; y = 1.0 - 0.86 * Math.sin(Math.PI * e); }
     if (Hd.ph === 'set' || Hd.ph === 'push') y = 2.0;
-    return { x: p.x + 0.46 * side, y, z: p.z - 0.18 };
+    return { x: p.x + 0.44 * side, y, z: p.z - 0.18 };
   }
   // 人：自己选的那个人物（ppl.js 先画好，这里只是搬图）
   function dkPerson(ctx, P, o) { // o：id x y z view anim t mood dir rot ring h name nameC
-    const q = P(o.x, 0.001, o.z), k = q.k; if (q.zc < 0.6) return null; const h = (o.h || 1.95) * k, y = q.y - (o.y || 0) * k;
+    const q = P(o.x, 0.001, o.z), k = q.k; if (q.zc < 0.6) return null; const h = (o.h || 1.7) * k, y = q.y - (o.y || 0) * k;
     ctx.fillStyle = 'rgba(12,8,30,.32)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.42 * k, 0.12 * k, 0, 0, 7); ctx.fill();
     if (o.ring) { ctx.strokeStyle = o.ring; ctx.lineWidth = 0.05 * k; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.55 * k, 0.17 * k, 0, 0, 7); ctx.stroke(); }
     pplDraw(ctx, o.id, q.x, y, h, { anim: o.anim, t: o.t, view: o.view, dir: o.dir, mood: o.mood, rot: o.rot, shadow: false, step: o.step || 1.3 });
@@ -249,7 +250,7 @@
   function dkWarm(g) { const px = 220 * Math.min(2, window.devicePixelRatio || 1), oth = g.ids.filter(i => i !== me.id); if (typeof pplWarm !== 'function') return; if (g.ids.includes(me.id)) pplWarm([me.id], px, [{ anim: 'run', view: 'back' }, { anim: 'idle', view: 'back' }, { anim: 'jump', view: 'back' }]); pplWarm(oth.slice(0, 3), px * 0.8, [{ anim: 'walk', view: 'front' }, { anim: 'ko', view: 'front' }]); }
   // 场边的朋友：进球会跳、会喊
   function dkSay(id, txt) { if (!dk) return; dk.say[id] = { txt, at: performance.now() }; dk.hop[id] = performance.now(); }
-  const DK_Y = [['👏 好球！', 640, 880], ['😝 嘘～', 420, 200], ['🔨 打铁啦！', 200, 150]];
+  const DK_Y = [['👏 好球！', 640, 880], ['😝 嘘～', 420, 200], ['🔨 打铁！', 200, 150]];
   function dkYell(k) { const y = DK_Y[k]; if (!dk || !y || !f2Cd('dky', 700)) return; bcast({ t: 'dky', id: me.id, k }); dkPop(y[0], '#ffe066'); tkTone(y[1], 0.16, 0.14, { to: y[2], w: 'triangle' }); fx.vib(12); }
   const dkTgt = G => G.ids.filter(i => i !== me.id).sort((a, b) => ((G.pts[b] || 0) - (G.pts[a] || 0)) || (a < b ? -1 : 1))[0]; // 现在最高分的那个（不是自己）
   function dkGuard() { const G = dkG(); if (!G || !dk || G.ph !== 'play' || dkEl(G) >= DK.TIME) return; if (!dk.tok) { dkPop('先晃倒一个人，才可以去守别人', '#ced4da'); return; } const to = dkTgt(G); if (!to) return; dk.tok--; dkGdUi(); bcast({ t: 'dkg', id: me.id, to }); if (isBot(to) && dk.bots[to]) dk.bots[to].next += 4500; dkPop(`😈 你跑去守 ${dkNm(to)}`, '#ff8787'); dkSay(to, '不要来！'); tkTone(300, 0.2, 0.15, { to: 120, w: 'sawtooth' }); }
@@ -277,13 +278,13 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const now = performance.now(), p = dk.pl, d = dk.df, inG = G.ids.includes(me.id), ts = now / 1000; ctx.lineJoin = 'round';
     // 镜头跟着人（灌篮时拉近一点）
-    const dz = dk.pos.ph === 'dunk' ? 0.85 : 1, want = { cx: p.x * 0.8 + (d.off || 0) * 0.7, cy: 4 + p.y * 0.4, cz: p.z + 6.4 * dz, tx: p.x * 0.55, ty: 1.7 + p.y * 0.5, tz: p.z * 0.4 - 1.3 };
+    const LD = dkWide(W, H), dz = dk.pos.ph === 'dunk' ? 0.85 : 1, want = { cx: p.x * 0.8 + (d.off || 0) * 0.7, cy: (LD ? 2.7 : 4) + p.y * 0.4, cz: p.z + 6.4 * dz, tx: p.x * 0.55, ty: 1.7 + p.y * 0.5 + (LD ? (DK.Z0 - p.z) * 0.13 : 0), tz: p.z * 0.4 - 1.3 };
     const C = dk.cam || (dk.cam = { ...want }); for (const k in want) C[k] += (want[k] - C[k]) * 0.12;
     ctx.save(); if (dk.shake > 0) ctx.translate((Math.random() - 0.5) * 16 * dk.shake, (Math.random() - 0.5) * 12 * dk.shake);
     const P = dkProj({ x: C.cx, y: C.cy, z: C.cz }, { x: C.tx, y: C.ty, z: C.tz }, W, H);
     // 墙 + 观众
     const wall = P(0, 0, -3.2), horizon = Math.max(0, Math.min(H, wall.y));
-    const F = Math.min(H * 1.45, W * DK.FK), hw = Math.ceil(W / 2 / (F / 17) + 1.6), K = Math.min(130, Math.ceil(F / 13 * Math.min(1.5, dpr) / 5) * 5), id = `${hw}|${K}`;
+    const F = dkF(W, H), hw = Math.ceil(W / 2 / (F / 17) + 1.6), K = Math.min(130, Math.ceil(F / 13 * Math.min(1.5, dpr) / 5) * 5), id = `${hw}|${K}`;
     const wal = (o, z, y1, dy) => { const a = P(-o.w / 2, y1, z), b = P(o.w / 2, y1, z), c = P(-o.w / 2, y1 - o.h, z), w = o.c.width, h = o.c.height, m = ctx.getTransform(); ctx.transform((b.x - a.x) / w, (b.y - a.y) / w, (c.x - a.x) / h, (c.y - a.y) / h, a.x, a.y + dy); ctx.drawImage(o.c, 0, 0); ctx.setTransform(m); };
     ctx.fillStyle = '#150c3a'; ctx.fillRect(-20, -20, W + 40, horizon + 21); wal(bgkLayer('dksky' + id, hw * 2, 9.6, K, dkSky, 1), -3.6, 9.6, 0);
     const ch = dk.net && now - dk.net < 1600 ? 9 : 1.2, b0 = Math.abs(Math.sin(now / 170)) * ch, b1 = Math.abs(Math.sin(now / 170 + 1.4)) * ch; wal(bgkLayer('dkf0' + id, hw * 2, 1.9, K, dkFans(0)), -3.5, 3.1, -b0); wal(bgkLayer('dkf1' + id, hw * 2, 1.9, K, dkFans(1)), -3.35, 2.35, -b1);
@@ -313,8 +314,8 @@
     const D = dk.dunk, dunking = dk.pos.ph === 'dunk' && D;
     // 场边的朋友：站在底线后面，进球会跳、喊话有气泡；正在守你的那个不在场边
     const fr = G.ids.filter(i => i !== me.id && i !== d.who), hwz = Math.min(4.2, (W / 2) / (F / Math.max(4, C.cz + 1.9))), SL = [-0.52, 0.52, -0.84, 0.84]; fr.sort((a, b) => ((dk.say[b] || {}).at || 0) - ((dk.say[a] || {}).at || 0)); if (!dk.sl || dk.sl.some(i => !fr.includes(i)) || dk.sl.length < Math.min(4, fr.length)) dk.sl = [...(dk.sl || []).filter(i => fr.includes(i)), ...fr.filter(i => !(dk.sl || []).includes(i))].slice(0, 4); const nw = fr[0]; if (nw && dk.say[nw] && now - dk.say[nw].at < 200 && !dk.sl.includes(nw)) dk.sl[dk.sl.length - 1] = nw;
-    dk.sl.forEach((i, n) => { const hp = now - (dk.hop[i] || -1e9), jy = hp < 900 ? Math.abs(Math.sin(hp / 900 * Math.PI * 2)) * 0.45 : 0, sy = dk.say[i]; items.push({ z: -1.9 + n * 0.001, f: () => { const q = dkPerson(ctx, P, { id: i, x: C.cx * 0.35 + SL[n] * hwz, z: -1.9, y: jy, view: 'front', anim: hp < 1600 || (dk.net && now - dk.net < 1200) ? 'cheer' : 'idle', t: ts + n, name: dkNm(i), ts: 10, step: 1.5, h: 1.8 }); if (q && sy && now - sy.at < 1900) dkT(ctx, sy.txt, clamp(q.x, 46, W - 46), q.y - 0.55 * q.k - 6, 14, '#fff'); } }); });
-    const dj = d.jump && now - d.jump < 500, dl = d.fall > 0, sad = !dl && dk.pos.ph !== 'live' && dk.net && now - dk.net < 1500; items.push({ z: d.z, f: () => { const q = dkPerson(ctx, P, { id: d.who, x: d.x + (p.z > d.z ? (d.off || 0) * clamp((p.z - d.z) / 0.6, 0, 1) : 0) + (dl ? d.fdir * 0.35 * Math.min(1, (DK.FALL - d.fall) / 0.3) : 0), z: d.z, y: dj ? 0.55 * Math.sin(Math.PI * (now - d.jump) / 500) : 0, view: d.z < p.z ? 'front' : 'back', anim: dl ? 'ko' : dj ? 'jump' : sad ? 'cry' : dk.pos.ph === 'live' ? 'walk' : 'idle', t: dl ? DK.FALL - d.fall : dj ? (now - d.jump) / 1000 : ts, h: d.big ? 2.2 : 1.95, ring: d.big ? '#ff4d4d' : 0, name: (d.big ? '😈 ' : '') + dkNm(d.who) }); if (q && dl) for (let i = 0; i < 3; i++) { const a = now / 250 + i * 2.1; dkT(ctx, i % 2 ? '⭐' : '💫', q.x + Math.cos(a) * 0.45 * q.k, q.y + 1.05 * q.k + Math.sin(a) * 0.14 * q.k, 16, '#fff'); } } });
+    dk.sl.forEach((i, n) => { const hp = now - (dk.hop[i] || -1e9), jy = hp < 900 ? Math.abs(Math.sin(hp / 900 * Math.PI * 2)) * 0.45 : 0, sy = dk.say[i]; items.push({ z: -1.9 + n * 0.001, f: () => { const q = dkPerson(ctx, P, { id: i, x: C.cx * 0.35 + SL[n] * hwz, z: -1.9, y: jy, view: 'front', anim: hp < 1600 || (dk.net && now - dk.net < 1200) ? 'cheer' : 'idle', t: ts + n, name: dkNm(i), ts: 10, step: 1.5, h: 1.75 }); if (q && sy && now - sy.at < 1900) dkT(ctx, sy.txt, clamp(q.x, 46, W - 46), q.y - 0.55 * q.k - 6, 14, '#fff'); } }); });
+    const dj = d.jump && now - d.jump < 500, dl = d.fall > 0, sad = !dl && dk.pos.ph !== 'live' && dk.net && now - dk.net < 1500; items.push({ z: d.z, f: () => { const q = dkPerson(ctx, P, { id: d.who, x: d.x + (p.z > d.z ? (d.off || 0) * (LD ? 1.5 : 1) * (dl ? 0.4 : 1) * clamp((p.z - d.z) / 0.6, 0, 1) : 0) + (dl ? d.fdir * 0.35 * Math.min(1, (DK.FALL - d.fall) / 0.3) : 0), z: d.z, y: dj ? 0.55 * Math.sin(Math.PI * (now - d.jump) / 500) : 0, view: d.z < p.z ? 'front' : 'back', anim: dl ? 'ko' : dj ? 'jump' : sad ? 'cry' : dk.pos.ph === 'live' ? 'walk' : 'idle', t: dl ? DK.FALL - d.fall : dj ? (now - d.jump) / 1000 : ts, h: d.big ? 2.05 : 1.75, ring: d.big ? '#ff4d4d' : 0, name: (d.big ? '😈 ' : '') + dkNm(d.who) }); if (q && dl) for (let i = 0; i < 3; i++) { const a = now / 250 + i * 2.1; dkT(ctx, i % 2 ? '⭐' : '💫', q.x + Math.cos(a) * 0.45 * q.k, q.y + 1.05 * q.k + Math.sin(a) * 0.14 * q.k, 16, '#fff'); } } });
     if (inG) {
       const bp = dkBallPos(now), shooting = dk.pos.ph === 'shot' && dk.ball && dk.ball.t < 0.45, mv = dk.pos.ph === 'live' && (p.z > p.goal + 0.02 || Math.abs(p.tx - p.x) > 0.06), xo = now - p.xoT < 260, won = dk.net && now - dk.net < 1700 && !dunking, sa = shooting ? now - dk.shotT : 0;
       items.push({ z: p.z, f: () => dkPerson(ctx, P, { id: me.id, x: p.x, z: p.z, y: p.y + (shooting ? 0.4 * Math.sin(Math.PI * Math.min(1, sa / 450)) : 0), view: 'back', dir: p.hand, anim: dunking || shooting ? 'jump' : won ? 'cheer' : mv || xo ? 'run' : 'idle', t: dunking ? (now - D.t0) / 1000 : shooting ? sa / 1000 + 0.12 : ts, rot: xo ? p.xoDir * 0.28 * Math.sin(Math.PI * (now - p.xoT) / 260) : 0 }) });
@@ -324,7 +325,7 @@
       if (dk.pos.ph === 'shot' && dk.ball) { const b = dk.ball; if (b.after) ball = b.after; else { const e = Math.min(1, b.t / b.T); ball = { x: b.x0 + (b.x1 - b.x0) * e, z: b.z0 + (b.z1 - b.z0) * e, y: b.y0 + (DK.RY + 0.12 - b.y0) * e + b.h * 4 * e * (1 - e) }; } }
       if (dk.pos.ph === 'done' && dk.ball && dk.ball.after) ball = dk.ball.after;
       if (dunking) ball = D.ball || (now - D.t0 < 450 ? { x: p.x + 0.2 * p.hand, y: p.y + 2.1, z: p.z - 0.1 } : { x: 0, y: Math.max(0.12, DK.RY - (now - D.t0 - 450) / 1000 * 5), z: 0.02 });
-      if (ball) { const q = P(ball.x, 0.002, ball.z); items.push({ z: ball.z + 0.01, f: () => { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.13 * q.k, 0.05 * q.k, 0, 0, 7); ctx.fill(); const s = P(ball.x, ball.y, ball.z); hpBallDraw(ctx, s, (dk.ball && dk.ball.rot) || now / 200, 0.12); } }); }
+      if (ball) { const q = P(ball.x, 0.002, ball.z); items.push({ z: ball.z + (ball === bp ? 0.3 : 0.01), f: () => { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.13 * q.k, 0.05 * q.k, 0, 0, 7); ctx.fill(); const s = P(ball.x, ball.y, ball.z); hpBallDraw(ctx, s, (dk.ball && dk.ball.rot) || now / 200, 0.12); } }); }
     }
     items.sort((a, b) => a.z - b.z).forEach(i => i.f());
     ctx.restore();
@@ -341,13 +342,13 @@
   function dkHud(ctx, G, el, W, H) {
     const now = performance.now(), inG = G.ids.includes(me.id), left = Math.max(0, Math.ceil(DK.TIME - Math.max(0, el)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - 52, 8, 104, 42, 12); else ctx.rect(W / 2 - 52, 8, 104, 42); ctx.fill();
-    ctx.font = '900 26px sans-serif'; ctx.fillStyle = left <= 10 && el >= 0 ? '#ff6b6b' : '#fff'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 30);
+    const LD = dkWide(W, H), tx = LD ? W / 2 - 190 : W / 2; ctx.fillStyle = 'rgba(16,8,40,.7)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(tx - 52, 8, 104, 42, 12); else ctx.rect(tx - 52, 8, 104, 42); ctx.fill();
+    ctx.font = '900 26px sans-serif'; ctx.fillStyle = left <= 10 && el >= 0 ? '#ff6b6b' : '#fff'; ctx.fillText(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, tx, 30);
     if (inG) {
       const m = dk.my, rx = W - 14 - nzAt(1); dkT(ctx, m.pts, rx, 30, 32, '#ffd43b', -1); dkT(ctx, `进 ${m.made}/${m.shots}`, rx, 57, 12, '#fff', -1); dkT(ctx, `🔥${m.dunks} 💥${m.breaks}`, rx, 74, 12, '#fff', -1); if (m.streak >= 2) dkT(ctx, `🔥×${m.streak}`, rx, 94, 15, '#ff922b', -1);
       // 这个回合的秒数（10 秒）+ 离框多远
-      if (dk.pos.ph === 'live' && el >= 0 && el < DK.TIME) { const r = Math.max(0, 1 - (now - dk.pos.t0) / (DK.CLOCK * 1000)), bw = Math.min(200, W * 0.5); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - bw / 2, 56, bw, 6); ctx.fillStyle = r < 0.3 ? '#ff6b6b' : '#51cf66'; ctx.fillRect(W / 2 - bw / 2, 56, bw * r, 6);
-        const dist = dkDist(); if (dist >= DK.THREE - 0.05) dkT(ctx, '🎯 三分线外', W / 2, 78, 14, '#ffe066'); }
+      if (dk.pos.ph === 'live' && el >= 0 && el < DK.TIME) { const r = Math.max(0, 1 - (now - dk.pos.t0) / (DK.CLOCK * 1000)), bw = LD ? 104 : Math.min(200, W * 0.5); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(tx - bw / 2, 56, bw, 6); ctx.fillStyle = r < 0.3 ? '#ff6b6b' : '#51cf66'; ctx.fillRect(tx - bw / 2, 56, bw * r, 6);
+        const dist = dkDist(); if (dist >= DK.THREE - 0.05) dkT(ctx, '🎯 三分线外', tx, 78, 14, '#ffe066'); }
     }
     if (dk.gauge && now - dk.gauge.at < 1500 && now - dk.gauge.at > 250) { const q = dk.gauge, bw = 150, x = W / 2 - bw / 2, y = H * 0.27 + 74, v = clamp(q.e / 2.4, -1, 1); ctx.fillStyle = 'rgba(16,8,40,.75)'; ctx.fillRect(x - 3, y - 3, bw + 6, 16); ctx.fillStyle = '#e8590c'; ctx.fillRect(x, y, bw, 10); ctx.fillStyle = '#40c057'; ctx.fillRect(x + bw / 2 - bw / 4.8, y, bw / 2.4, 10); ctx.fillStyle = '#fff'; ctx.fillRect(x + bw / 2 + v * bw / 2 - 2, y - 5, 4, 20); dkT(ctx, '太小力', x + 22, y + 24, 11, '#fff'); dkT(ctx, '太大力', x + bw - 22, y + 24, 11, '#fff'); }
     // 镜头小画面 + 骨架
@@ -364,11 +365,11 @@
       const recent = (t) => now - t < 350, ph = dk.hand.ph;
       const steps = handOk ? [['🏀 上下拍 = 往前', recent(dk.pl.dribT), '#2ecc71'], ['↔️ 快甩 = 晃倒', recent(dk.pl.xoT), '#a78bfa'], ['✋停 → ⬆️推 = 投', ph === 'set' || ph === 'push' || ph === 'follow', '#ff922b']]
         : [['👆 点 = 往前', recent(dk.pl.dribT), '#2ecc71'], ['↔️ 滑 = 晃倒', recent(dk.pl.xoT), '#a78bfa'], ['⬆️ 往上滑 = 投', false, '#ff922b']];
-      const bw = Math.min(124, (W - 24) / 3 - 4); ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
-      steps.forEach(([t, on, c], i) => { const cx = W / 2 + (i - 1) * (bw + 6); ctx.fillStyle = on ? c : 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - bw / 2, H - 38, bw, 28, 14); else ctx.rect(cx - bw / 2, H - 38, bw, 28); ctx.fill(); ctx.fillStyle = on ? '#111' : '#fff'; ctx.fillText(t, cx, H - 24); });
+      const pill = dk.lv < (LD ? 1 : 4), bw = Math.min(124, (W - 24) / 3 - 4); ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
+      if (pill) steps.forEach(([t, on, c], i) => { const cx = W / 2 + (i - 1) * (bw + 6); ctx.fillStyle = on ? c : 'rgba(0,0,0,.55)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - bw / 2, H - 38, bw, 28, 14); else ctx.rect(cx - bw / 2, H - 38, bw, 28); ctx.fill(); ctx.fillStyle = on ? '#111' : '#fff'; ctx.fillText(t, cx, H - 24); });
       if (dk.pos.ph === 'live' && el >= 0) { // 现在要做什么：一句
-        const fr = dkFront(), dist = dkDist(), t = dist < DK.DUNK ? (handOk ? '🔥 停一下 → 往上推，灌篮！' : '🔥 往上滑，灌篮！') : fr ? (handOk ? '↔️ 手快快往旁边甩，晃倒他！' : '↔️ 往左或右滑，晃倒他！') : dk.pos.broke ? (handOk ? '💨 他倒了！拍球冲去篮下' : '💨 他倒了！一直点，冲去篮下') : handOk ? '🏀 手上下拍，往前走' : '👆 点画面，往前走'; dkT(ctx, t, W / 2, H - 58 + Math.sin(now / 160) * 2, 17, dist < DK.DUNK ? '#ffb066' : fr ? '#ffe066' : '#fff'); }
-      if (el > DK.TIME - DK.LAST) dkT(ctx, '🔥 双倍', W / 2 + 84, 30, 14, '#ff922b');
+        const fr = dkFront(), dist = dkDist(), t = dist < DK.DUNK ? (handOk ? '🔥 停一下 → 往上推，灌篮！' : '🔥 往上滑，灌篮！') : fr ? (handOk ? '↔️ 手快快往旁边甩，晃倒他！' : '↔️ 往左或右滑，晃倒他！') : dk.pos.broke ? (handOk ? '💨 他倒了！拍球冲去篮下' : '💨 他倒了！一直点，冲去篮下') : handOk ? '🏀 手上下拍，往前走' : '👆 点画面，往前走'; dkT(ctx, t, W / 2, H - (pill ? 58 : 26) + Math.sin(now / 160) * 2, 17, dist < DK.DUNK ? '#ffb066' : fr ? '#ffe066' : '#fff'); }
+      if (el > DK.TIME - DK.LAST) dkT(ctx, '🔥 双倍', tx + 84, 30, 14, '#ff922b');
     }
     dk.pops = dk.pops.filter(q => now - q.at < 1500);
     dk.pops.forEach((q, i) => { const t = (now - q.at) / 1500; ctx.globalAlpha = Math.min(1, 2.2 - t * 2.2); ctx.textAlign = 'center'; ctx.font = `900 ${q.big ? 32 : 17}px sans-serif`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const y = H * 0.27 + (q.big ? 0 : 36 + (i % 2) * 22) - t * 40, z = Math.min(q.big ? 32 : 17, (W - 24) / (q.txt.length * 0.95)), u = q.big ? 1 + 0.5 * Math.max(0, 1 - t * 9) : 1; if (u > 1) { ctx.save(); ctx.translate(W / 2, y); ctx.scale(u, u); ctx.font = `900 ${z}px sans-serif`; ctx.strokeText(q.txt, 0, 0); ctx.fillStyle = q.c; ctx.fillText(q.txt, 0, 0); ctx.restore(); } else dkT(ctx, q.txt, W / 2, y, Math.round(z), q.c); });
