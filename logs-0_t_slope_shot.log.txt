@@ -1,0 +1,4 @@
+PASS 新的跑道 
+PASS 照主路自动开 14 秒没有死 {"z":164,"dead":false}
+PASS 没有报错 []
+ALL OK
