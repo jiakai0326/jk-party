@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.130.0 — 2026-12-30 03:53
+- 登出换人、挑战补记、勾勾乐道具、破烂航空绳子
+- Previous README: `docs/archive/README_2026-12-30_0353.md`
+
 ## v0.129.0 — 2026-12-30 03:26
 - 8 个游戏大更新：红蓝密码、Ban Luck、炸翻天、抢皇冠、百米冲刺、荡秋千、8 球、斯诺克
 - Previous README: `docs/archive/README_2026-12-30_0326.md`
