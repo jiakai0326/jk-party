@@ -237,6 +237,7 @@ t_gmb_all:3of5 300
 t_gmb_all:4of5 300
 t_gmb_all:5of5 300
 t_gmb_clk 25
+t_crew_rule 60
 t_gmb_away 25
 t_gmb_race 10
 t_gmb_secret 40
@@ -309,3 +310,4 @@ t_bump:dash,host,lock,ghost,reload 90
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+t_crew_shot 70
