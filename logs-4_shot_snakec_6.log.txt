@@ -1,0 +1,2 @@
+stage 1: clear lives 2 {"hi8edbml":2,"e6byki81":4}
+ERRORS []
