@@ -13,4 +13,13 @@ T[1] = async () => {
   await until(W, () => over(W.db()), 240000); ok(over(W.db()), '没有人按，命扣完会结束'); ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
 };
 
+// 2. 屁屁泳圈：按着放屁的人断线了 → 他不可以一直放下去（圈一直被推去一边、结束还变成屁王）；没断的人按着，别人看到他一直在放
+T[2] = async () => {
+  const [W, a, b, c] = await room(3, { seed: 6, src }); if (!await begin(W, [a, b, c], 'fart', { mode: 'coop', map: 0 })) return ok(false, '屁屁泳圈开得起来');
+  await run(W, 4500); const f = (p, id) => p.x(`!!(ft && ft.inp[${JSON.stringify(id)}].f)`), sec = (p, id) => p.x(`((ft.st || {})[${JSON.stringify(id)}] || [0])[0]`);
+  A.key(b, ' '); await run(W, 700); ok(f(a, b.id) && f(c, b.id), '按着放屁：别人看得到'); await run(W, 700); ok(f(a, b.id) || b.x('ft.my.gas') < 0.05, '按久一点还是看得到');
+  A.key(b, ' ', 1); await run(W, 3000); A.key(b, ' '); await run(W, 500); ok(f(a, b.id), '再按一次也看得到'); W.cut(b.id, 9e8); await run(W, 2500); const s0 = sec(a, b.id); await run(W, 4000);
+  ok(!f(a, b.id) && !f(c, b.id), '他断线了：别人那边不再放屁'); ok(sec(a, b.id) - s0 < 0.1, `断线以后不再算他放屁（多了 ${(sec(a, b.id) - s0).toFixed(1)} 秒）`); ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
+};
+
 (async () => { for (const k in T) if (!only.length || only.includes(k)) try { await T[k](); } catch (e) { ok(false, `第 ${k} 条跑不完 ` + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(bad ? `❌ ${bad} 个不对` : '✅ 全部对'); process.exit(bad ? 1 : 0); })();
