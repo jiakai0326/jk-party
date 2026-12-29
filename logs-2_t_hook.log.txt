@@ -1,0 +1,61 @@
+hero pick first true | cards true | no pad yet true | map chosen by host = plaza true | map shown on pick screen true
+picked heroes → play true | heroes saved true
+fps host 48
+3D on true true true
+started true players true no bot true round 1, no wins yet true pad true | cleanse key hidden until you hook ✨ true
+walk: moves at once (no wait for network) true walked 166 | guest sees it true 467 466
+joystick drag down walks down the screen (map +x when portrait) true 153 joystick released true
+punch: guest hp 100 → 90 true 90 | host sees hp drop at once true | punch cooldown ~2.5s true | button shows seconds true 3
+punch again during cooldown does nothing true
+punch reaches the other phone (ms, server 40ms each way): 62,56,52,63 4 of at most 10 < 160 true
+blink hold: aiming blink true | spins true | not blinked yet true | release: jumped ~200 true 200 | cooldown 10s true 10.0 | guest sees the jump true 500
+blink again too soon does nothing true
+keyboard L: hold aims, release blinks true true 400 573
+hook hold: aiming true true | spins by itself true 4.20 rad / game second | no hook flying yet true
+drag sets direction true
+release: wind-up first (no hook at once) true | then the hook flies true 233 ms | aim cleared true cooldown true
+hooked guest: being pulled / stunned true | pulled next to me true 208 | stunned true | hook is the big damage: hp -35 true 55
+host sees guest pulled in true 208 stun flag true
+stunned cannot move or punch true true
+combo: punch a hooked (stunned) player = 24 true 31
+stun wears off, can walk again true
+button: hold spins true button lit true | release fires (after wind-up) true | cooldown shows on button true 0.938
+hook comes back true
+combo hook → blink back: hooker can blink while pulling true 300 | guest dragged to my new spot (much further) true 358 (no blink would stop near 558)
+item ❤️: guest picks it up hp 50 → 85 true 85 | gone from the ground true | host saw the pickup true
+item 👟: faster walking true 196 vs 135 in 0.5s | buff true
+item 🛡️: guest has shield true | host sees it true | hook blocked: not pulled, no damage true 470 100 | shield used up true
+item 🔄: cooldowns reset true
+edge 😋: walking over does nothing true
+edge 😋: hooking it takes it true | gone from the ground true | hook button glows true
+devour: guest swallowed true | hidden on host screen true | ult used up true
+devour: spat out after ~2.4s true | hp 100 → 52 (6 bites of 8) true 52 | host sees hp true | near the eater true 214
+edge ✨: hooking it gives the cleanse key true | button shows true
+cleanse: stun gone true | immune true | cooldown 20s true 20.0
+cleanse: guest hook blocked (no damage, not pulled) true 100 150 | immunity used up true
+cleanse again during cooldown does nothing true
+bush: enemy in bush hidden from far false | seen when close true | hidden again true | attacking reveals true | hides again after true | I can always see myself true
+round 1 → won by host: wins true | next round true | nobody dead true | guest back at full hp at a spawn true | guest sees the score true | countdown, cannot act yet true
+round 2 → won by host: wins true | next round true | nobody dead true | guest back at full hp at a spawn true | guest sees the score true | countdown, cannot act yet true
+best of 5: first to 3 wins true winner host true rank true | guest sees end card true | shows wins true | pad gone true
+solo: has a bot true | canyon map true
+bot moves true | 3D on true
+bot cannot see me in the bush from far true | sees me up close true
+hook the bot: pulled + stunned + hp 65 true 208 65
+bot fights back false 100
+portrait: buttons do not cover the HUD true [] hero,time,score,heads,swipe
+landscape play: detected true | smaller buttons true 84 | nothing covered true [] hero,time,score,heads,swipe
+landscape between rounds: score panel not covered true [] | 3-2-1 not covered true []
+back to portrait: big buttons again true | nothing covered true []
+same view 3D: drawn in 3D true | size portrait / landscape true 1.17 | same part of the map true 0.76 | people same size true 1.00 | keys follow the screen true [[true,true,true,true],[true,true,true,true]] | aim follows the finger true
+same view 2D: drawn in 2D true | size portrait / landscape true 0.92 | same part of the map true 0.73 | people same size true 1.09 | keys follow the screen true [[true,true,true,true],[true,true,true,true]] | aim follows the finger true
+pure duel setting: picked true | map choice hidden true
+landscape pick: cards on the right, hero visible on the left true 0.48 | cards fit true 62
+pure duel: flat map, no rocks / bushes true | pick screen says so true
+team: bots fill to 4 true | 2 vs 2 true | team badge on pick screen true
+landscape countdown (pure duel tips): nothing covered true []
+pure duel: no items ever spawn true
+team: punching a teammate does nothing true (teammate is a bot)
+team: hook fired true | hook goes through teammate true [100,470] | and hits the enemy behind true 65
+team: last team standing wins the round → 3 wins = team wins true | winners ranked first true | end card says team won true
+ERRORS []

@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_open1 21s lane 1 | exit 1; 1 FAIL line(s): FAIL 大厅没有读游戏 "27 aeSort" | will run it again alone
+    | FAIL 大厅没有读游戏 "27 aeSort"
+RERUN t_open1 alone (try 2 of 2) ...
+FAIL t_open1 21s lane 1 | exit 1; 1 FAIL line(s): FAIL 大厅没有读游戏 "27 aeSort" | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 大厅没有读游戏 "27 aeSort"
+::error title=FAIL t_open1 (twice)::second try: exit 1; 1 FAIL line(s): FAIL 大厅没有读游戏 "27 aeSort"%0AFAIL 大厅没有读游戏 "27 aeSort"%0Afirst try: exit 1; 1 FAIL line(s): FAIL 大厅没有读游戏 "27 aeSort"%0AFAIL 大厅没有读游戏 "27 aeSort"
+
+REAL FAILURE: t_open1 [exit 1; 1 FAIL line(s): FAIL 大厅没有读游戏 "27 aeSort"]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.7 min
+::error title=RED::FAIL t_open1 21s%0A0.7 min
+seconds: t_open1 21

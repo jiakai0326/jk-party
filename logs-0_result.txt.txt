@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_open:off 5s lane 1 | exit 1; ERRORS ["lz27 还没下载好","lz27 还没下载好"] | will run it again alone
+    | ok   登入关着：跟以前一样
+    | ok   从 Google / 信里回来：照旧
+    | ALL OK
+    | ERRORS ["lz27 还没下载好","lz27 还没下载好"]
+RERUN t_open:off alone (try 2 of 2) ...
+FAIL t_open:off 5s lane 1 | exit 1; ERRORS ["lz27 还没下载好","lz27 还没下载好"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | ok   登入关着：跟以前一样
+    | ok   从 Google / 信里回来：照旧
+    | ALL OK
+    | ERRORS ["lz27 还没下载好","lz27 还没下载好"]
+::error title=FAIL t_open off (twice)::second try: exit 1; ERRORS ["lz27 还没下载好","lz27 还没下载好"]%0Aok   登入关着：跟以前一样%0Aok   从 Google / 信里回来：照旧%0AALL OK%0AERRORS ["lz27 还没下载好","lz27 还没下载好"]%0Afirst try: exit 1; ERRORS ["lz27 还没下载好","lz27 还没下载好"]%0Aok   登入关着：跟以前一样%0Aok   从 Google / 信里回来：照旧%0AALL OK%0AERRORS ["lz27 还没下载好","lz27 还没下载好"]
+
+REAL FAILURE: t_open:off [exit 1; ERRORS ["lz27 还没下载好","lz27 还没下载好"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.2 min
+::error title=RED::FAIL t_open:off 5s%0A0.2 min
+seconds: t_open:off 5
