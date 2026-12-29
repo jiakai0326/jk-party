@@ -157,7 +157,7 @@
       return;
     }
     hit.forEach(([, o]) => cw.doneN.add(o.n)); const pt = Object.fromEntries(hit.map(([id]) => [id, cwPart(s, id)]));
-    save(st => { const g = st.g; if (g.ph !== 'run') return false; let ok = false; vals(g); for (const [id, o] of hit) if (g.ord[id] && g.ord[id].n === o.n) { ok = true; cwHitG(g, id, by, pt[id]); } if (ok) cwEnd(st, g); return ok ? undefined : false; });
+    saveSure(st => { const g = st.g; if (g.ph !== 'run') return false; let ok = false; vals(g); for (const [id, o] of hit) if (g.ord[id] && g.ord[id].n === o.n) { ok = true; cwHitG(g, id, by, pt[id]); } if (ok) cwEnd(st, g); return ok ? undefined : false; }, () => role === 'host'); /* 断网就再试：doneN 记了就不会再叫第二次，没存到的话这张单会永远卡着 */
   }
   function cwHold(cid, on) { if (role === 'host') cwHeld(cid, on); else bcast({ t: 'cwh', c: cid, o: on ? 1 : 0, by: me.id }); } // 两个人一起按的那种：按着的时候一直讲
   function cwHeld(cid, on) { if (cw) cw.hold[cid] = on ? performance.now() : 0; }
@@ -201,7 +201,7 @@
       if (!cw.seen[id] || cw.seen[id].n !== od.n) cw.seen[id] = { n: od.n, at: now, bot: 1800 + Math.random() * 2600 };
       const el = now - cw.seen[id].at, c = s.ctl[od.cid]; if (!c) continue; const auto = o => (isBot(o) || coGone(s, o)) && el > cw.seen[id].bot, held = x => auto(s.ctl[x].own) || now - (cw.hold[x] || -1e9) < 1000;
       if (c.type === 'duo' ? held(od.cid) && held(c.p) : auto(c.own)) { if (!cw.doneN.has(od.n)) cwHost(od.cid, od.val, c.own); continue; } // 机关在电脑 / 不在的人那边：房主帮按
-      if (el > od.dur * 1000 + 400 && !cw.doneN.has(od.n)) { cw.doneN.add(od.n); save(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; for (const x in cw.vals) if (x in g.vals) g.vals[x] = cw.vals[x]; cwMissG(g, id); cwEnd(st, g); }); }
+      if (el > od.dur * 1000 + 400 && !cw.doneN.has(od.n)) { cw.doneN.add(od.n); saveSure(st => { const g = st.g; if (g.ph !== 'run' || !g.ord[id] || g.ord[id].n !== od.n) return false; for (const x in cw.vals) if (x in g.vals) g.vals[x] = cw.vals[x]; cwMissG(g, id); cwEnd(st, g); }, () => role === 'host'); }
     }
   }
   function cwSecret(k) { if (role === 'host') cwSecIn(k, me.id); else bcast({ t: 'cwx', k, by: me.id }); } // 🤫 小彩蛋
