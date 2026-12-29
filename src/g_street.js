@@ -305,7 +305,7 @@
   }
   function sfCam(G, W, H, dt, now) { // 镜头：两个人都看得到，打到精彩的地方推近
     const w = sf, [a, b] = w.v, s = w.L.N.s, P = s.p, tp = i => (P[i].st === 'sup' && P[i].sf === 9 ? 0 : w.v[i].y + 1.9 * w.v[i].b), land = W > H, gf = land ? 0.8 : 0.7, dist = Math.abs(a.x - b.x), top = Math.max(tp(0), tp(1)), asp = W / H; w.zm += (1 - w.zm) * Math.min(1, dt * (w.koT ? 1.1 : 2.6)); w.shake = Math.max(0, w.shake - dt * 2.6);
-    const cine = s.fz > 0 && s.fw >= 0, wd = clamp(dist + 2.9, land ? 7.5 : 4.9, land ? 13 : 10.4); let Hm = Math.max(wd / asp, (top + (land ? 1.5 : 2.4)) / gf, land ? 5.4 : 7.4) / (cine ? 1.35 : w.zm), cx = (a.x + b.x) / 2; if (!cine) Hm = Math.max(Hm, (dist + 1.7) / asp); if (cine) cx = w.v[s.fw].x * 0.7 + cx * 0.3; else if (w.koT && s.ov >= 0) cx = cx * 0.7 + w.v[1 - s.ov].x * 0.3;
+    const cine = s.fz > 0 && s.fw >= 0, wd = clamp(dist + 2.9, land ? 7.5 : 4.9, land ? 13 : 10.4); let Hm = Math.max(wd / asp, (top + (land ? 1.5 : 2.4)) / gf, land ? 5.4 : 7.4) / (cine ? 1.35 : w.zm), cx = (a.x + b.x) / 2; if (!cine) Hm = Math.max(Hm, (dist + 2.8) / asp); if (cine) cx = w.v[s.fw].x * 0.7 + cx * 0.3; else if (w.koT && s.ov >= 0) cx = cx * 0.7 + w.v[1 - s.ov].x * 0.3;
     const hw = Hm * asp / 2, lim = Math.max(0, SF.X + 1.6 - hw); cx = clamp(cx, -lim, lim); const c = w.cam || (w.cam = { x: cx, h: Hm, g: gf }), e = 1 - Math.pow(0.0009, dt); c.x += (cx - c.x) * e; c.h += (Hm - c.h) * (Hm > c.h ? 1 - Math.pow(0.00002, dt) : 1 - Math.pow(0.06, dt)); c.g = gf;
     const k = w.shake * w.shake * 0.16, m = H / c.h, ox = Math.sin(now * 0.083) * k, oy = Math.cos(now * 0.107) * k, cy = (gf - 0.5) * c.h + oy, x0 = c.x + ox; return { W, H, m, cx: x0, cy, Hm: c.h, X: x => W / 2 + (x - x0) * m, Y: y => H / 2 - (y - cy) * m };
   }
