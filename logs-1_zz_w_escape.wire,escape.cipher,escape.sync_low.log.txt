@@ -1,0 +1,45 @@
+W escape.wire low tri 18541 max 18541 draw 70 (main 18518/70) js 0.7 fps 4.4 lights 5/0 shadow true false pr 1 390x718 geo 62 tex 35 ph run | all run:18541/70 run:18259/67 run:18259/67 run:18259/67
+P   escape.wire low ez3pl Buffer 7646 =7646/1
+P   escape.wire low ez3met Buffer 2176 =2176/1
+P   escape.wire low  Sphere 352 =2112/6
+P   escape.wire low ez3pnt Buffer 1412 =1412/1
+P   escape.wire low ez3glo Buffer 888 =888/1
+P   escape.wire low ez3met Buffer 768 =768/1
+P   escape.wire low ez3pl Buffer 148 =740/5
+P   escape.wire low ez3met Buffer 372 =372/1
+P   escape.wire low ez3pl Buffer 372 =372/1
+P   escape.wire low ez3br Buffer 68 =340/5
+P   escape.wire low ez3gls Buffer 252 =252/1
+P   escape.wire low ez3br Buffer 48 =240/5
+P   escape.wire low ez3pl Buffer 44 =220/5
+P   escape.wire low ez3pnt Buffer 88 =176/2
+W escape.cipher low tri 25229 max 25229 draw 58 (main 25206/58) js 0.7 fps 3.9 lights 5/0 shadow true false pr 1 390x718 geo 49 tex 21 ph run | all run:25229/58 run:25229/58 run:25229/58 run:25229/58
+P   escape.cipher low ez3pl Buffer 8420 =8420/1
+P   escape.cipher low ez3br Buffer 5472 =5472/1
+P   escape.cipher low ez3wd Buffer 3300 =3300/1
+P   escape.cipher low ez3pnt Buffer 1892 =1892/1
+P   escape.cipher low ez3pl Buffer 1320 =1320/1
+P   escape.cipher low ez3br Buffer 108 =864/8
+P   escape.cipher low ez3br Buffer 768 =768/1
+P   escape.cipher low ez3wd Buffer 616 =616/1
+P   escape.cipher low ez3glo Buffer 480 =480/1
+P   escape.cipher low ez3br Buffer 396 =396/1
+P   escape.cipher low  Buffer 80 =320/4
+P   escape.cipher low ez3br Buffer 236 =236/1
+P   escape.cipher low ez3gls Buffer 224 =224/1
+P   escape.cipher low ez3pnt Buffer 168 =168/1
+W escape.sync low tri 25526 max 25764 draw 41 (main 25503/41) js 0.5 fps 6.1 lights 5/0 shadow true false pr 1 390x718 geo 41 tex 24 ph run | all run:25526/41 run:25526/41 run:25526/41 run:25526/41
+P   escape.sync low ez3pnt Buffer 8420 =8420/1
+P   escape.sync low ez3pl Buffer 7308 =7308/1
+P   escape.sync low ez3met Buffer 5302 =5302/1
+P   escape.sync low ez3br Buffer 1440 =1440/1
+P   escape.sync low ez3pnt Buffer 304 =608/2
+P   escape.sync low ez3met Buffer 200 =600/3
+P   escape.sync low ez3met Buffer 284 =568/2
+P   escape.sync low ez3glo Buffer 514 =514/1
+P   escape.sync low ez3pl Buffer 115 =345/3
+P   escape.sync low ez3ao Buffer 138 =138/1
+P   escape.sync low ez3pnt Buffer 44 =88/2
+P   escape.sync low ez3pl Buffer 88 =88/1
+P   escape.sync low ez3glo Buffer 12 =24/2
+P   escape.sync low  Buffer 23 =23/1
