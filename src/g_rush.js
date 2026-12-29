@@ -468,7 +468,7 @@
     if (ob.r3 && t > 1 && dt > 0) { ob.ema = (ob.ema || 0.016) * 0.97 + dt * 0.03; if (ob.ema > OB.SLOW) ob3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     let P; if (ob.r3) { P = ob3Draw(G, t, dt, over); if (gfxWait(ob.r3)) P = ob2Draw(ctx, G, t, W, H, over); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = ob2Draw(ctx, G, t, W, H, over);
     const ids = over ? (G.rank || []).slice(0, 3) : G.alive; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    ids.forEach((id, i) => { const b = over ? ob.bots[id] : obOf(id); if (!b || b.out || b.hide || b.fall > 0) return; const p = P(b.x, b.y + 1.95, b.z); if (p.z > 1 || p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) return;
+    ids.forEach((id, i) => { const b = over ? ob.bots[id] : obOf(id); if (!b || b.out || b.hide || b.fall > 0 || (!over && Math.min(b.vy || 0, b.nvy || 0) < -9)) return; /* 掉到平台下面的：名字不留在平台上 */ const p = P(b.x, b.y + 1.95, b.z); if (p.z > 1 || p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) return;
       const mine = id === me.id, tm = !over && G.team && G.team[id] != null ? OB_TC[G.team[id]] : null, txt = (over ? ['🥇 ', '🥈 ', '🥉 '][i] : mine ? '▼ ' : '') + obName(id) + (id === ob.foe && !over ? ' 😡' : mine && ob.L.race && ob.plc && !over ? ' 第' + ob.plc : '');
       rcText(ctx, txt, p.x, p.y, mine || over ? 13 : 11, mine || over ? 800 : 700, tm || (id === ob.foe && !over ? '#ff9a8a' : mine ? '#ffe9a8' : '#fff'), 'rgba(0,0,0,.65)'); });
     obFxDraw(ctx, P, W, H);
