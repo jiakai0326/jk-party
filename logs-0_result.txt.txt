@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_crew_shot 55s lane 1 | exit 1; 2 FAIL line(s): FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"] | will run it again alone
+    | FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"]
+    | FAILED 1
+RERUN t_crew_shot alone (try 2 of 2) ...
+PASSED ON RERUN t_crew_shot 55s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"] [1/1, 1.8 min]
+::warning title=PASSED ON RERUN t_crew_shot::first try failed: exit 1; 2 FAIL line(s): FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"]%0AFAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"]%0AFAILED 1
+
+PASSED ON RERUN (1): t_crew_shot [first: exit 1; 2 FAIL line(s): FAIL c_n8_small 阿明：每个机关按得到 ["太小 cw-c t-slide  141×29"]]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 1.8 min
+::notice title=GREEN::PASSED ON RERUN t_crew_shot 55s%0A1.8 min
+seconds: t_crew_shot 55
