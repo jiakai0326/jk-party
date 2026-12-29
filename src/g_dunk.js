@@ -35,7 +35,7 @@
     dk.pos = { ph: 'live', t0: now, broke: 0, stuck: 0, hintT: 0 };
     dk.ball = null; dk.dunk = null;
   }
-  const dkNm = id => { const n = pname(id); return n.length > 6 ? n.slice(0, 6) : n; };
+  const dkNm = id => { const n = pname(id); return n.length > 8 ? n.slice(0, 8) : n; };
   function dkPop(txt, c, big) { dk.pops.push({ txt, c: c || '#fff', at: performance.now(), big: big ? 1 : 0 }); }
   const dkFront = () => { const p = dk.pl, d = dk.df; return d.fall <= 0 && d.z < p.z + 0.2 && Math.hypot(d.x - p.x, d.z - p.z) < DK.BREAK; };
   const dkContest = () => { const p = dk.pl, d = dk.df; return d.fall <= 0 && !(d.upT && performance.now() - d.upT < 2500) && d.z < p.z + 0.35 && Math.hypot(d.x - p.x, d.z - p.z) < (d.big ? 1.55 : 1.3); };
