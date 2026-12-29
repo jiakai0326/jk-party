@@ -3,14 +3,14 @@
 const { world } = require('./lib_room'), { ui, hook, see, has, tap, hide } = require('./lib_roomui'); const NAME = ['阿一', '阿二', '阿三', '阿四', '阿五', '阿六', '阿七', '阿八', '阿九', '阿十', '十一', '十二'], ID = i => 'p' + 'abcdefghijkl'[i];
 async function phone(W, id, k = {}) {
   const F = k.f || 50, SS = (W.ss = W.ss || {}), ss = SS[id] || (SS[id] = new Map());
-  const p = await W.phone(id, ui({ ...k, w(b, q) { b.requestAnimationFrame = f => b.setTimeout(() => (q.hid ? (q.raf = q.raf || []).push(f) : f(b.performance.now())), F); b.sessionStorage = { getItem: x => (ss.has(x) ? ss.get(x) : null), setItem: (x, v) => ss.set(x, String(v)), removeItem: x => ss.delete(x) }; b.__hidNo3d = 1; if (k.w) k.w(b, q); } })); hook(p);
-  p.x('for (const k in gsn) if (typeof gsn[k] === "function") gsn[k] = () => 0; chxDraw = () => {}; hudEnd = () => {}; 0'); p.x('hidDraw = () => {}, 0'); p.x('hidSnd = () => {}, 0'); p.h = () => p.x('hid'); p.G = () => p.x('hidG')(); p.see = () => see(p); return p;
+  const p = await W.phone(id, ui({ ...k, w(b, q) { b.requestAnimationFrame = f => b.setTimeout(() => (q.hid ? (q.raf = q.raf || []).push(f) : f(b.performance.now())), F); b.sessionStorage = { getItem: x => (ss.has(x) ? ss.get(x) : null), setItem: (x, v) => ss.set(x, String(v)), removeItem: x => ss.delete(x) }; b.__hidNo3d = 1; if (k.snd) b.AudioContext = k.snd(W, id); if (k.w) k.w(b, q); } })); hook(p);
+  p.x('for (const k in gsn) if (typeof gsn[k] === "function") gsn[k] = () => 0; chxDraw = () => {}; hudEnd = () => {}; 0'); p.x('hidDraw = () => {}, 0'); if (!k.snd) p.x('hidSnd = () => {}, 0'); p.h = () => p.x('hid'); p.G = () => p.x('hidG')(); p.see = () => see(p); return p;
 }
 const lock = (W, p, ms) => { hide(p, true); W.sleep(p.id, ms); (W.wake = W.wake || []).push([W.now + ms, p]); }; // 锁屏：先讲一声「画面关了」，再整个停住
 const wake = W => { for (const w of W.wake || []) if (W.now >= w[0] && !w[2]) { w[2] = 1; const p = W.ph[w[1].id]; if (p !== w[1]) continue; hide(p, false); const L = p.raf || []; p.raf = []; L.forEach(f => p.w.setTimeout(() => f(p.w.performance.now()), 5)); } };
 const run = async (W, ms) => { const e = W.now + ms; while (W.now < e) { await W.run(Math.min(100, e - W.now)); wake(W); } };
 async function room(n, o = {}) {
-  const W = world({ peer: 1, prov: 0, ...o }), L = []; for (let i = 0; i < n; i++) L.push(await phone(W, ID(i), { name: NAME[i], skew: (o.skew || [])[i], f: o.f })); L[0].x('createRoom')(); await W.until(() => L[0].st()); await W.run(1500); W.code = L[0].x('code');
+  const W = world({ peer: 1, prov: 0, ...o }), L = []; for (let i = 0; i < n; i++) L.push(await phone(W, ID(i), { name: NAME[i], skew: (o.skew || [])[i], f: o.f, snd: o.snd })); L[0].x('createRoom')(); await W.until(() => L[0].st()); await W.run(1500); W.code = L[0].x('code');
   for (const p of L.slice(1)) { p.x('joinRoom')(W.code); await W.run(400); } await W.run(5000); if (L.some(p => !p.st() || p.st().players.length !== n)) throw new Error('人没有到齐'); return [W, ...L];
 }
 async function begin(W, L, opt = {}, sk) { // 选躲猫猫、按开始。sk = [[第一局谁抓], …]
