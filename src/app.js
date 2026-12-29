@@ -4246,10 +4246,10 @@
     const g = st.g, cnt = {};
     Object.values(g.votes).forEach(t => (cnt[t] = (cnt[t] || 0) + 1));
     const max = Math.max(...Object.values(cnt)), top = Object.keys(cnt).filter(k => cnt[k] === max);
-    g.tally = cnt;
+    g.tally = cnt; g.s0 = { ...(g.score || {}) }; f4CmRv(g);
     if (top.length > 1 || top[0] !== g.cham) { g.accused = top.length > 1 ? null : top[0]; chamEnd(st, 'c'); return; } // 平票或抓错 → 变色龙赢
     g.accused = g.cham; g.ph = 'guess';
-    if (isBot(g.cham)) { g.guess = Math.floor(Math.random() * 16); chamEnd(st, g.guess === g.secret ? 'c' : 't'); }
+    if (isBot(g.cham)) { g.guess = Math.floor(Math.random() * 16); g.gAt = g.rv.at + f4CmT(g.rv.vs.length).end + 2400; chamEnd(st, g.guess === g.secret ? 'c' : 't'); }
   }
   function chamEnd(st, w) {
     const g = st.g; g.ph = 'over'; g.winner = w;
@@ -4259,70 +4259,23 @@
     if (g.ids.length > 1) awardTeam(st, team);
   }
   GAMES.cham = {
-    icon: '🦎', name: '变色龙', sub: '大家知道秘密词，只有变色龙不知道', how: '大家看到同一个主题的 16 个词，系统圈了一个秘密词，只有变色龙不知道是哪个。每人写一个跟秘密词有关的词：太明显会被变色龙猜到，太偏会被当成变色龙。然后投票。抓到变色龙的话，他还可以猜秘密词翻盘。', tags: ['派对', '猜词', '心机'], color: '#4caf6a', min: 3, max: 12, chips: false, fresh: true,
+    icon: '🦎', name: '变色龙', sub: '大家知道秘密词，只有变色龙不知道', how: '大家看到同一个主题的 16 个词，系统圈了一个秘密词，只有变色龙不知道是哪个。每人写一个跟秘密词有关的词：太明显会被变色龙猜到，太偏会被当成变色龙。然后投票：点一个人，大家都看得到你指谁，按「投给他」才算。抓到变色龙的话，他还可以猜秘密词翻盘，他手指停在哪一格大家都看得到。', tags: ['派对', '猜词', '心机'], color: '#4caf6a', min: 3, max: 12, chips: false, fresh: true, full: true,
     defaults: { mode: 'type' },
     settings(V) { const o = gopt(V, 'cham'); return `<label>怎么讲提示</label><div class="seg"><button class="${o.mode !== 'talk' ? 'on' : ''}" data-opt="cham:mode:type">📱 手机打字，一起翻开</button><button class="${o.mode === 'talk' ? 'on' : ''}" data-opt="cham:mode:talk">🗣️ 面对面轮流讲</button></div>`; },
     start(st, ids) {
       const ti = kt.fresh(st, 'cham', CHAM_TOPICS.length)[0], o = gopt(st, 'cham');
       return { ids, ti, secret: Math.floor(Math.random() * 16), cham: ids[Math.floor(Math.random() * ids.length)], order: shuffle(ids), ph: 'look', clues: {}, votes: {}, mode: o.mode === 'talk' ? 'talk' : 'type', t0: rNow(), score: (st.g && st.g.score && st.game === 'cham') ? st.g.score : {} };
     },
-    view(st, pid) {
-      const g = st.g, over = g.ph === 'over' || g.ph === 'guess', isC = g.cham === pid, allIn = g.ph !== 'clue';
-      return { ...g, secret: isC && !(g.ph === 'over') ? -1 : g.secret, cham: over ? g.cham : isC ? pid : null, clues: allIn ? g.clues : Object.fromEntries(Object.keys(g.clues).map(k => [k, k === pid ? g.clues[k] : '✓'])), votes: g.ph === 'vote' ? Object.fromEntries(Object.keys(g.votes).map(k => [k, k === pid ? g.votes[k] : 'x'])) : g.votes };
-    },
+    view: (st, pid) => f4CmNow(st.g, pid, rNow(), ui.f1Sk),
     acts: {
       begin() { save(st => { const g = st.g; if (g.ph !== 'look') return false; g.ph = g.mode === 'talk' ? 'talk' : 'clue'; g.ids.filter(isBot).forEach(id => (g.clues[id] = id === g.cham ? CHAM_BOT[Math.floor(Math.random() * CHAM_BOT.length)] : CHAM_BOT[Math.floor(Math.random() * CHAM_BOT.length)])); }); },
-      clue(w) { save(st => { const g = st.g; if (g.ph !== 'clue' || !g.ids.includes(me.id)) return false; g.clues[me.id] = w.slice(0, 16); if (g.ids.every(id => g.clues[id])) g.ph = 'vote'; }); },
-      toVote() { save(st => { const g = st.g; if (g.ph !== 'clue' && g.ph !== 'talk') return false; g.ph = 'vote'; }); },
+      clue(w) { save(st => { const g = st.g; if (g.ph !== 'clue' || !g.ids.includes(me.id)) return false; g.clues[me.id] = w.slice(0, 16); if (g.ids.every(id => g.clues[id])) { g.ph = 'vote'; g.vat = rNow(); } }); },
+      toVote() { save(st => { const g = st.g; if (g.ph !== 'clue' && g.ph !== 'talk') return false; if (g.ph === 'clue') g.vat = rNow(); g.ph = 'vote'; }); },
       vote(t) { save(st => { const g = st.g; if (g.ph !== 'vote' || !g.ids.includes(me.id) || t === me.id) return false; g.votes[me.id] = t; g.ids.filter(isBot).forEach(id => { if (!g.votes[id]) { const o = g.ids.filter(x => x !== id); g.votes[id] = o[Math.floor(Math.random() * o.length)]; } }); if (g.ids.every(id => g.votes[id])) chamTally(st); }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'vote' || !Object.keys(g.votes).length) return false; chamTally(st); }); },
-      guess(i) { save(st => { const g = st.g; if (g.ph !== 'guess' || g.cham !== me.id) return false; g.guess = i; chamEnd(st, i === g.secret ? 'c' : 't'); }); },
+      guess(i) { save(st => { const g = st.g; if (g.ph !== 'guess' || g.cham !== me.id) return false; g.guess = i; g.gAt = rNow(); chamEnd(st, i === g.secret ? 'c' : 't'); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', inGame = g.ids.includes(V.you), T = CHAM_TOPICS[g.ti], amC = g.cham === V.you;
-      const K = `cham:${V.gid}:${g.t0}:${g.ph}`;
-      if (fx.once('cham:init:' + g.t0)) { ui.chamShow = false; ui.chamClue = ''; }
-      const grid = (click) => `<div class="cham-grid">${T.w.map((w, i) => `<button class="cg ${g.secret === i && (!amC || g.ph === 'over') && (ui.chamShow || g.ph === 'over' || !inGame) ? 'sec' : ''} ${g.ph === 'over' && g.guess === i ? 'gs' : ''} ${click ? 'can' : ''}" data-cg="${i}"><i>${'ABCD'[i % 4]}${Math.floor(i / 4) + 1}</i>${esc(w)}</button>`).join('')}</div>`;
-      const card = inGame ? `<div class="rolecard ${ui.chamShow ? 'show ' + (amC ? 'evil' : 'good') : ''}" id="chamCard">${ui.chamShow ? (amC ? `<span>你是</span><b>🦎 变色龙</b><p>你不知道秘密词。听别人讲什么，装成你知道。</p>` : `<span>秘密词</span><b>${esc(T.w[g.secret])}</b><p>格子里亮起来的那个。不要讲太明显！</p>`) : `<b>看你的身份</b><span>按一下看，再按一下盖起来</span>`}</div>` : '';
-      const pcell = (id, tag, can) => `<button class="pcell ${can ? 'can' : ''} ${g.votes[V.you] === id ? 'chosen' : ''}" data-v="${esc(id)}">${avatar(id, 'lg')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag || ''}</button>`;
-      const clueOf = id => (g.clues[id] && g.clues[id] !== '✓' ? `<i class="vt clue">${esc(g.clues[id])}</i>` : '');
-      let body = `<div class="spy-t">主题：${esc(T.t)}</div>`, bar = '';
-      if (g.ph === 'look') {
-        body += `${card}${grid()}<p class="hint center">${g.ids.length} 个人里面有 1 只变色龙</p>`;
-        bar = isHost ? `<button class="btn gold big" id="cBegin">大家看好了，开始</button>` : `<div class="wait">看你的身份，等房主开始</div>`;
-      } else if (g.ph === 'clue') {
-        const mine = g.clues[V.you], done = g.ids.filter(id => g.clues[id]).length;
-        body += `${card}${grid()}${inGame ? (mine ? `<p class="hint center">你写了「<b>${esc(mine)}</b>」，等其他人（${done}/${g.ids.length}）</p>` : `<div class="cham-in"><input id="cClue" maxlength="16" placeholder="写一个跟秘密词有关的词" value="${esc(ui.chamClue || '')}" autocomplete="off"><button class="btn gold" id="cSend">交</button></div>`) : ''}
-          <div class="pgrid">${g.order.map(id => pcell(id, g.clues[id] ? '<i class="vt">写好了</i>' : '')).join('')}</div>`;
-        bar = isHost && done > 0 ? `<button class="link" id="cForce">不等了，直接投票</button>` : `<div class="wait">全部人写好就一起翻开</div>`;
-      } else if (g.ph === 'talk') {
-        body += `${card}${grid()}<div class="spy-t">照顺序，每人讲一个词</div><div class="order">${g.order.map((id, i) => `<div class="oline">${i + 1}${avatar(id, 'sm')}<span>${esc(pname(id))}</span></div>`).join('')}</div>`;
-        bar = isHost ? `<button class="btn gold big" id="cVote">讲完了，投票</button>` : `<div class="wait">讲完房主会开始投票</div>`;
-      } else if (g.ph === 'vote') {
-        const done = g.ids.filter(id => g.votes[id]).length;
-        body += `${grid()}<div class="spy-t">谁是变色龙？</div><div class="pgrid">${g.order.map(id => pcell(id, clueOf(id) + (g.votes[id] ? '<i class="vt">投了</i>' : ''), inGame && id !== V.you)).join('')}</div><p class="hint center">${done}/${g.ids.length} 人投了</p>`;
-        bar = isHost && done > 0 ? `<button class="link" id="cForce2">不等了，直接算票</button>` : `<div class="wait">点上面的人投票</div>`;
-      } else if (g.ph === 'guess') {
-        body += `<div class="outbox evil">${avatar(g.cham, 'lg')}<b>抓到了！${esc(pname(g.cham))} 是变色龙</b><span>${amC ? '最后机会：点你觉得是秘密词的格子' : '他还可以猜秘密词翻盘…'}</span></div>${amC ? grid(true) : grid()}`;
-        bar = `<div class="wait">${amC ? '猜中就是你赢' : '等变色龙猜'}</div>`;
-      } else {
-        const cw = g.winner === 'c', won = inGame && (amC === cw);
-        body += `<div class="spy-t big">${cw ? '🦎 变色龙赢了' : '🎉 大家赢了'}</div><p class="hint center">${g.accused === g.cham ? (g.guess === g.secret ? '被抓到，可是猜中了秘密词，翻盘！' : '被抓到，也猜错了秘密词') : g.accused ? `抓错人了，${esc(pname(g.accused))} 不是变色龙` : '平票，变色龙逃掉了'}　秘密词是「<b>${esc(T.w[g.secret])}</b>」</p>
-          ${grid()}<div class="pgrid">${g.order.map(id => pcell(id, clueOf(id) + (id === g.cham ? '<i class="vt evil">🦎</i>' : '') + (g.tally && g.tally[id] ? `<i class="vt">${g.tally[id]} 票</i>` : ''))).join('')}</div>${inGame ? `<p class="hint center">${won ? '你赢了' : '你输了'}</p>` : ''}`;
-        bar = isHost ? `<div class="row2"><button class="btn gold big" id="cAgain">再来一局</button><button class="btn big" id="cLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      }
-      return {
-        html: `<div class="spy cham">${body}</div><div class="startbar"><div>${bar}</div></div>`,
-        bind() {
-          on('chamCard', () => { ui.chamShow = !ui.chamShow; sfx.flip(); render(true); });
-          on('cBegin', A.begin); on('cVote', A.toVote); on('cForce', A.toVote); on('cForce2', A.force); on('cAgain', lobby.start); on('cLobby', lobby.toLobby);
-          const inp = $('#cClue'); if (inp) { inp.oninput = () => (ui.chamClue = inp.value); const send = () => { const v = inp.value.trim(); if (!v) return fx.toast('写一个词'); sfx.ok(); inp.blur(); A.clue(v); }; on('cSend', send); inp.onkeydown = e => { if (e.key === 'Enter') send(); }; }
-          if (g.ph === 'vote' && inGame) $$('.pcell.can').forEach(el => (el.onclick = () => { sfx.tap(); A.vote(el.dataset.v); }));
-          if (g.ph === 'guess' && amC) $$('.cg.can').forEach(el => (el.onclick = () => { sfx.tap(); A.guess(+el.dataset.cg); }));
-          if (fx.once(K)) { if (g.ph === 'vote') sfx.drum(); if (g.ph === 'guess') sfx.boom(); if (g.ph === 'over') { const won = inGame && (amC === (g.winner === 'c')); if (won) { sfx.big(); fx.confetti(); } else sfx.lose(); } }
-        },
-      };
-    },
+    render(V) { return f4Cham(V, this.acts); }, onMsg: f4Msg, stop: () => tkStop('cham'), // 画面、开票、猜词在 g_four1.js
   };
 
   // ═════════ 太空内鬼（Imposter）═════════
@@ -4812,11 +4765,11 @@
 
   // ═════════ 二选一 ═════════
   GAMES.wyr = {
-    icon: '⚖️', name: '二选一', sub: '你会选哪个？跟大部分人一样就拿分', how: '每题两个选择，大家偷偷选。揭晓之后，选了多数那边的人拿 1 分；如果你是唯一一个选另一边的，要解释为什么 😂 超级管理可以按「✍️ 这题我来出」自己出题。', tags: ['派对'], color: '#0984e3', min: 2, max: 12, chips: false, fresh: true,
+    icon: '⚖️', name: '二选一', sub: '你会选哪个？跟大部分人一样就拿分', how: '每题两个选择，大家偷偷选。揭晓的时候大家一个一个走过去站好，多数那边每人 1 分；只有你一个人站的话，要解释为什么 😂 之后可以拉票：有人被你讲服跳过来，本来站这边的人每人再加分（最多 2 分）。每三题有一题是点名题。 超级管理可以按「✍️ 这题我来出」自己出题。', tags: ['派对'], color: '#0984e3', min: 2, max: 12, chips: false, fresh: true, full: true,
     defaults: { n: 10 },
     settings(V) { const o = gopt(V, 'wyr'); return `<label>几题</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${(o.n || 10) === n ? 'on' : ''}" data-opt="wyr:n:${n}">${n} 题</button>`).join('')}</div><p class="hint">题目不会跟之前玩过的重复。超级管理玩的时候每一题都可以按「✍️ 这题我来出」换成自己的题。</p>`; },
-    start(st, ids) { const n = +gopt(st, 'wyr').n || 10, q = kt.fresh(st, 'wyr', WYR.length, n); return { ids, q, qi: q.shift(), round: 1, total: n, votes: {}, ph: 'ask', score: {}, t0: rNow() }; },
-    view(st, pid) { const g = st.g; return { ...g, votes: g.ph === 'ask' ? kt.hideVotes(g.votes, pid) : g.votes }; },
+    start(st, ids) { const n = +gopt(st, 'wyr').n || 10, q = kt.fresh(st, 'wyr', WYR.length, n); return { ids, q, qi: q.shift(), round: 1, total: n, votes: {}, ph: 'ask', score: {}, t0: rNow(), qa: rNow() }; },
+    view: (st, pid) => f4WyNow(st.g, pid, rNow(), ui.f1Sk),
     acts: {
       vote(t) { save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = Math.random() < 0.5 ? 'a' : 'b')); if (g.ids.every(id => g.votes[id])) wyrShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.votes).length) return false; wyrShow(st.g); }); },
@@ -4827,22 +4780,12 @@
         if (!a || !b) { fx.toast('要两个选择，中间放 /'); return; }
         save(st => { const g = st.g; if (g.ph === 'over') return false; g.nq = { a: a.slice(0, 60), b: b.slice(0, 60), by: me.id }; }); sfx.ok(); fx.toast('✍️ 收到，下一题就是你出的');
       },
-      skip() { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.cq = null; g.votes = {}; g.qi = kt.fresh(st, 'wyr', WYR.length)[0]; }); },
-      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; g.cq = null; if (g.nq) { g.cq = g.nq; g.nq = null; g.votes = {}; g.ph = 'ask'; g.round += 1; g.total = Math.max(g.total, g.round); return; } if (g.round >= g.total || !g.q.length) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } kvRound(st); }); },
+      skip() { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.cq = null; g.votes = {}; g.qi = kt.fresh(st, 'wyr', WYR.length)[0]; g.fq = null; g.qa = rNow(); }); },
+      next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; f4WySet(g); g.cq = null; if (g.nq) { g.cq = g.nq; g.nq = null; g.votes = {}; g.ph = 'ask'; g.round += 1; g.total = Math.max(g.total, g.round); f4WyNew(st); return; } if (g.round >= g.total || !g.q.length) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } kvRound(st); f4WyNew(st); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, inG = g.ids.includes(V.you), Q = g.cq ? [g.cq.a, g.cq.b] : WYR[g.qi], K = `wy:${g.t0}:${g.round}:${g.ph}`, my = g.votes[V.you];
-      let body = '', bar = '';
-      if (g.ph === 'ask' || g.ph === 'show') {
-        const sh = g.ph === 'show', ca = sh ? g.ids.filter(id => g.votes[id] === 'a') : [], cb = sh ? g.ids.filter(id => g.votes[id] === 'b') : [], tot = Math.max(1, ca.length + cb.length);
-        const opt = (k, txt, who) => `<button class="wyr ${k} ${my === k ? 'on' : ''} ${sh && g.maj && g.maj !== k ? 'lose' : ''}" data-w="${k}"><b>${esc(txt)}</b>${sh ? `<i style="--p:${who.length / tot}"></i><span>${Math.round((who.length / tot) * 100)}%　${who.map(id => avatar(id, 'xs')).join('')}</span>` : ''}</button>`;
-        body = `<div class="spy-t">第 ${g.round}/${g.total} 题：你会选…</div>${opt('a', Q[0], ca)}<div class="wyr-or">还是</div>${opt('b', Q[1], cb)}${sh ? (g.solo ? `<p class="hint center">😂 只有 <b>${esc(pname(g.solo))}</b> 选那边，请解释！</p>` : '') + (admin.ok ? `<div class="row center" style="justify-content:center"><button class="pill" id="wyMine">✍️ ${g.nq ? '改下一题' : '下一题我来出'}</button></div>` : '') : `<p class="hint center">${g.ids.filter(id => g.votes[id]).length}/${g.ids.length} 选了</p>${admin.ok || role === 'host' ? `<div class="row center" style="gap:8px;justify-content:center">${admin.ok ? `<button class="pill" id="wyMine">✍️ ${g.nq ? '改下一题' : '下一题我来出'}</button>` : ''}${role === 'host' ? '<button class="pill" id="wySkip">⏭ 换一题</button>' : ''}</div>` : ''}`}`;
-        bar = sh ? kt.hostBtn('wyNext', g.round >= g.total && !g.nq ? '看总分' : '下一题') : role === 'host' && Object.keys(g.votes).length ? '<button class="link" id="wyForce">不等了，揭晓</button>' : '<div class="wait">选好会自动揭晓</div>';
-      } else { body = `<div class="spy-t big">🏁 跟大家最合拍的人</div><div class="klist">${kt.scoreRows(V, g.score)}</div>`; bar = kt.endBar('wy'); }
-      return { html: `<div class="spy">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() { if (g.ph === 'ask' && inG) $$('.wyr').forEach(el => (el.onclick = () => { sfx.tap(); A.vote(el.dataset.w); })); on('wyForce', A.force); on('wyNext', A.next); on('wyMine', A.mine); on('wySkip', A.skip); kt.bindEnd('wy'); kt.fxOnce(K, () => { if (g.ph === 'show') sfx.drum(); if (g.ph === 'over') { sfx.big(); fx.confetti(); } }); } };
-    },
+    render(V) { return f4Wy(V, this.acts); }, onMsg: f1Msg, stop: () => tkStop('wyr'), // 画面、走过去、拉票在 g_four1.js
   };
-  function wyrShow(g) { const a = Object.values(g.votes).filter(v => v === 'a').length, b = Object.values(g.votes).filter(v => v === 'b').length; g.maj = a === b ? null : a > b ? 'a' : 'b'; g.ph = 'show'; Object.entries(g.votes).forEach(([id, v]) => (g.score[id] = (g.score[id] || 0) + (g.maj === null || v === g.maj ? 1 : 0))); const mn = a === 1 && b > 1 ? 'a' : b === 1 && a > 1 ? 'b' : null; g.solo = mn ? Object.keys(g.votes).find(id => g.votes[id] === mn) : null; }
+  function wyrShow(g) { g.s0 = { ...g.score }; const a = Object.values(g.votes).filter(v => v === 'a').length, b = Object.values(g.votes).filter(v => v === 'b').length; g.maj = a === b ? null : a > b ? 'a' : 'b'; g.ph = 'show'; Object.entries(g.votes).forEach(([id, v]) => (g.score[id] = (g.score[id] || 0) + (g.maj === null || v === g.maj ? 1 : 0))); const mn = a === 1 && b > 1 ? 'a' : b === 1 && a > 1 ? 'b' : null; g.solo = mn ? Object.keys(g.votes).find(id => g.votes[id] === mn) : null; f4WyRv(g); }
 
   // ═════════ 真心话大冒险 ═════════
   GAMES.tod = {
