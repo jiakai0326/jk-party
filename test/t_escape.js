@@ -1,5 +1,6 @@
 // 🔐 密室逃脱：出题器只有一个解、3 人开局发线索、答错 / 提示扣时间、6 种房间都解得开、赢 / 时间到、一个人、掉线重新发线索、中途进来
-const { boot, client, sleep, done } = require('./lib');
+// 这份跑平面版（载不到 3D 的手机看到的，也是规则和存档的检查）；3D 在 t_escape3.js
+const { boot, client: client0, sleep, done } = require('./lib'), client = (n, o = {}) => client0(n, { init: () => { window.__ezNo3d = 1; }, ...o });
 const fs = require('fs'), path = require('path');
 (async () => {
   fs.mkdirSync(path.join(__dirname, '..', 'shots'), { recursive: true });
@@ -192,5 +193,5 @@ const fs = require('fs'), path = require('path');
 
   const errs = await done([...all, solo]);
   ok('no console errors', errs.length === 0);
-  console.log('FAILS', fails); console.log('ERRORS', JSON.stringify(errs).slice(0, 3000));
+  console.log(fails ? 'FAIL ' + fails : 'PASS 密室逃脱（平面版 + 规则）'); if (fails) process.exitCode = 1; console.log('ERRORS', JSON.stringify(errs).slice(0, 3000));
 })();

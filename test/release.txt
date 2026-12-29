@@ -8,12 +8,12 @@ t_hook_my 110 pc
 t_ctx:a 80 pc
 t_ctx:b 62 pc
 t_gfx 61 pc
-t_movers:quick 150
+t_movers:quick 382
 t_mic_auto 120
-t_mic 120
+t_mic 39
 t_hook_duel 120
-t_hook_ko:456 110
-t_wk 110
+t_hook_ko:456 51
+t_wk 28
 t_hook_away:345 108
 t_hook_ui 105
 t_hook_away:12 100
@@ -21,29 +21,29 @@ t_offline 100
 t_hook:solo 99
 t_hook:duo 98
 t_hook_ko:123 94
-t_stats 89
+t_stats 19
 t_mic_hear 83
-t_hook:team 81
+t_hook:team 19
 t_drop 80
-t_hook_rate:card 79
-t_hook_rate:calc 74
+t_hook_rate:card 21
+t_hook_rate:calc 3
 t_hook_away:6 69
 t_movers_sim 75
 t_host 75
 t_hook_rate:live 68
-t_mic_relay 65
+t_mic_relay 32
 t_hall 61
-t_cast 60
+t_cast 27
 t_smoke 60
 t_open:slow 70
-t_open:cut 30
+t_open:cut 62
 t_open:off 15
 t_admin 60
-t_games 60
+t_games 24
 t_adminedit 100
 t_hook_ko:789 59
-t_hook_rate:page 52
-t_reg 50
+t_hook_rate:page 3
+t_reg 22
 t_ready 43
 t_chx 26
 t_hook_cast 18
@@ -61,29 +61,29 @@ t_hide:4 90 pc opt
 t_hide:5 90 opt
 t_news 60 opt
 t_idle:pool 100
-t_lost 120
+t_lost 40
 t_gone:crew 60
 t_gone:chain 60
-t_gone:pair 60
-t_gone:taxi 70
-t_gone:mine 50
+t_gone:pair 15
+t_gone:taxi 19
+t_gone:mine 11
 t_gone:rocket 70
-t_join 80
+t_join 19
 t_lock:turn 80
 t_lock:host 50
-t_away 120
-t_net 100
+t_away 217
+t_net 23
 t_solo 30
-t_lobby 80
-t_safe 60
+t_lobby 9
+t_safe 5
 t_pool 120
-t_poolcup 120
+t_poolcup 434
 t_chain 90
-t_new4 120
-t_cover 100
+t_new4 223
+t_cover 261
 t_mic_raw 80
 # 新大厅 + 登入 + 挑战（2026-12-25）。t_on = 登入和挑战两个开关都打开，再跑原本的测试
-t_auth 120
+t_auth 35
 t_shell 120
 t_chal_ui 120
 t_sport 60
@@ -97,11 +97,11 @@ t_on:smoke 70
 t_on:shell 120
 t_on:games 70
 t_on:online 90
-t_on:guest-smoke 70
-t_on:guest-shell 120
+t_on:guest-smoke 9
+t_on:guest-shell 63
 t_contrast 60
 t_try 45
-t_call 60
+t_call 22
 t_contrast:night 60
 t_hook_qa:full-team 130
 t_hook_qa:fit 60
@@ -109,14 +109,14 @@ t_hook_qa:back 31
 t_hook_qa:dead 40
 t_hook_qa:names 25
 t_shoot:end 130
-t_shoot:host 90
+t_shoot:host 217
 t_shoot:reload 90
-t_shoot:fin 100
+t_shoot:fin 197
 t_shootlay 90
 t_idle:tetris 40
 t_hide_qa 170
 t_hide_ui 120 opt
-t_kart_qa 170
+t_kart_qa 62
 t_data 75
 # 登入、数据隐私、挑战 QA、第一次来的朋友（2026-12-25）
 t_login 55
@@ -129,12 +129,12 @@ t_aubug_end:tug+draw+zap+taxi 130
 t_aubug_end:boat+tilt+imp 80
 t_aubug_end:impout+charades+chairs 80
 t_aubug_keep:net 60
-t_aubug_keep:clock 40
+t_aubug_keep:clock 8
 t_aubug_keep:store 15
 t_aubug_full 70
 t_aubug_two 40
 t_aubugb_who 25
-t_aubugb_room:hall 75
+t_aubugb_room:hall 25
 t_aubugb_room:kick 20
 t_aubugb_room:clock 45
 t_aubugb_room:cup 40
@@ -164,11 +164,11 @@ t_mic_back:cut30:2 110
 # 他回来重打的头一通不见了：4 秒后多打一次（修之前要 9 到 15 秒才再打，全部直连 13 到 20 秒）
 t_mic_back:lose1:2 110
 # 按下去那一刻列表换掉、慢网络看朋友的运动、没网登入、登入一半按手机的返回、大厅只淡入一次（2026-12-26）
-t_flow:tap 45
+t_flow:tap 86
 t_flow:net 15
 t_flow:back 40
 t_flow:who 110
-t_flow:fade 75
+t_flow:fade 116
 # 房间和游戏里：手指按着时别人动作、手指点得到每一颗按钮（2026-12-26）
 t_tap:room 90
 t_tap:swap 50
@@ -186,7 +186,7 @@ t_ios:t_small:keys 110
 t_ios:t_small:notch-shell 60
 t_ios:t_small:notch-chal 90
 t_ios:t_small:notch-room 85
-t_ios:t_small:notch-games-390x844-1of8 100
+t_ios:t_small:notch-games-390x844-1of8 142
 t_ios:t_small:notch-games-390x844-2of8 100
 t_ios:t_small:notch-games-390x844-3of8 100
 t_ios:t_small:notch-games-390x844-4of8 100
@@ -199,7 +199,7 @@ t_days 90
 t_chal_next 45
 # 勾勾乐整场打完：数据、评分、比分跟另外算的一样，每台手机一样（纯 node，每种网络 12 场）；比分赛的比分条
 t_hook_room 85
-t_hook_road 95
+t_hook_road 23
 t_match 5
 # 谁赢谁输、今晚排行、个人数据、对决模式：几部手机跑整份 app（纯 node）
 t_win 30
@@ -208,7 +208,7 @@ t_rec 5
 t_acct 10
 # 登入以后的社交页：换人登入不混、排行没网要讲、看排行时朋友叫他、人物在两支手机、记录页开着过半夜（纯 node）
 t_soc2_road 10
-t_soc2_ui 45
+t_soc2_ui 12
 # 直连死掉的那几秒，打中、抢到、谁倒下会不会不见；会不会算两次、多送、挤爆服务器（纯 node）；net = 真的 WebRTC（只在 GitHub）
 t_link 15
 t_link_net:nat:3 120
@@ -226,41 +226,41 @@ t_room2 150
 # 比赛和分队整条路（纯 node，几部手机真的按按钮）：转盘、同名、换队、对决、比分赛、台球杯；闪断、没网、手机时间不一样
 t_cup_road 170
 # 上线新版那一刻（纯 node）：同一间房有旧版有新版、玩到一半更新、没送出去的资料、多久知道有新版。旧版 = origin/main，拿不到就只跑 news 和 day
-t_upd 210
+t_upd 64
 # 躲猫猫整条路（纯 node，几部手机真的玩）：房主锁屏、断网时被抓、重开网页、分身、旁边看的房主、电脑让位
-t_hdr_road 130
+t_hdr_road 20
 t_hide_play 110
 # 回合制、猜词、小合作游戏（纯 node，几部手机真的按按钮）：全部游戏同一张清单、手机时间不一样、人走了、同一秒按、秘密、你画我猜的画
 t_gmb_all:1of5 300
 t_gmb_all:2of5 300
-t_gmb_all:3of5 300
+t_gmb_all:3of5 23
 t_gmb_all:4of5 300
-t_gmb_all:5of5 300
+t_gmb_all:5of5 30
 t_gmb_clk 25
 t_gmb_away 25
 t_gmb_race 10
-t_gmb_secret 40
+t_gmb_secret 4
 t_gmb_draw 15
 # 动作游戏全部扫一遍：关键那一刻断网、重开网页、时钟差 40 秒、乱按到完（2026-12-27，纯 node）
-t_crowd 15
+t_crowd 3
 t_gma_net 30
 t_gma_reload 30
 t_gma_clock 25
 t_gma_all:again 65
-t_gma_all:out1 70
+t_gma_all:out1 22
 t_gma_all:out2 70
 t_gma_all:out3 70
-t_gma_all:many1 90
+t_gma_all:many1 17
 t_gma_all:many2 90
 t_gma_all:many3 90
 # 手机自动对时、重开网页接着玩、最后一刻断网 / 锁屏 / 关掉 / 走掉（2026-12-27，纯 node）
 t_gmc_clock 60
-t_gmc_rel 130
+t_gmc_rel 17
 t_gmc_end:a 150
 t_gmc_end:b 120
-t_gmc_end:c 140
+t_gmc_end:c 24
 t_gmc_end:d 130
-t_gmc_end:e 160
+t_gmc_end:e 34
 t_gmc_end:f 180
 # 一整晚连着玩十个游戏、换房间再玩、马上再来一局、乒乓投篮蛇抢凳子重开网页（2026-12-27，纯 node）
 t_ngt_room 10
@@ -269,9 +269,13 @@ t_ngt_next 5
 t_ngt_night 65
 # 换房间：上一间没存完的事不会存到新的房间、房主不见的钟、排行和比分赛不会带过去、动作和 3D 游戏玩到一半换（2026-12-27，前三个纯 node）
 t_rm3_room 1
-t_rm3_move:a 61
-t_rm3_move:b 175
-t_rm3_move:c 105
+t_escape_sol:40 110
+t_escape 105
+t_escape3:a 180
+t_escape3:b 165
+t_rm3_move:a 22
+t_rm3_move:b 55
+t_rm3_move:c 36
 t_rm3_ctx:a 61
 t_rm3_ctx:b 35
 # 镜头小画面、3D 第一次画、街景变高不停一下（2026-12-27）
@@ -282,7 +286,7 @@ t_left_misc 7
 t_left_two:quick 60
 # 🧱 墙后有人：各模式整局、断线、换房主、重开、换房间、姿势公平、跟 v0.110.0 的手机同一间房（纯 node）；t_wall3 = 浏览器两台打一局
 t_wall 180
-t_wall3 85
+t_wall3 183
 # 五个朋友真的过一个星期：每天按真的按钮，每台手机的数字跟另外算的一样；还有找到的几件固定下来（2026-12-27，纯 node）
 t_week_one 10
 t_week 110
@@ -298,17 +302,25 @@ t_plane 120
 t_plane_ui:a 110
 t_plane_ui:b 110
 t_plane_ui:c 110
-t_plane_ui:d 110
-t_plane_ui:e 110
-t_plane_ui:f 110
+t_plane_ui:d 285
+t_plane_ui:e 153
+t_plane_ui:f 198
 t_slope_path 90
-t_slope_shot 45
+t_slope_shot 21
 t_bump_rule 10
 t_bump:full 90
-t_bump:dash,host,lock,ghost,reload 90
+t_bump:dash,host,lock,ghost,reload 3
 t_bump:solo,hostlock 60
 t_bump_shot 60
 t_bump_shot:12 40
+<<<<<<< HEAD
 t_mini8 60
 t_fart2 60
 t_ndg2 40
+=======
+
+# 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
+t_street_sim 5
+t_street_net 15
+t_street 120
+>>>>>>> origin/main

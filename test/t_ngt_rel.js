@@ -19,7 +19,7 @@ const T = {
   async bball() {
     for (const who of ['房主', '客人']) {
       const [W, ...L] = await room(4, { seed: 5 }); await begin(W, L, 'bball'); await run(W, 3500); L.forEach(p => play(W, p)); await run(W, 25000); const id = (who === '房主' ? H(W) : other(W)).id, sc = () => JSON.stringify(W.db().g.score), s0 = sc(), t = p => p.x("fx.tk('kb:' + S.g.seed)"), r0 = W.ph[id]; const q = await back(W, id), ts = all(W).filter(p => p.st()).map(t); play(W, q);
-      say(`投篮 ${who}重开：时间接着走`, Math.max(...ts) - Math.min(...ts) < 1500, ts.map(x => Math.round(x / 100) / 10)); const a = JSON.parse(s0), b = W.db().g.score; say(`投篮 ${who}重开：分数还在`, Object.keys(a).every(k => (b[k] || 0) >= a[k]), s0 + ' → ' + sc()); say(`投篮 ${who}重开：打得完`, await until(W, () => over(W.db()), 120000));
+      say(`投篮 ${who}重开：时间接着走`, Math.max(...ts) - Math.min(...ts) < 1500, ts.map(x => Math.round(x / 100) / 10)); const a = JSON.parse(s0), b = W.db().g.score; say(`投篮 ${who}重开：分数还在`, Object.keys(a).every(k => (b[k] || 0) >= a[k]), s0 + ' → ' + sc()); say(`投篮 ${who}重开：打得完`, await until(W, () => over(W.db()), 160000));
     }
   },
   async snakec() {

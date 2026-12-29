@@ -74,7 +74,7 @@ Object.assign(CASES, ASK);
     say('6 s after he is gone: still waiting for him, with a line that says so', (await stuck(r.h, keys[0], r)) && /小明.*断线/.test(await note(r.b)), await note(r.b)); await r.b.shot('away_note');
     for (const k of keys) {
       if (k !== keys[0]) await go(r, k); if (!(await stuck(r.h, k, r).catch(e => String(e)))) { say(k + ': setup really waits for him', false, JSON.stringify(await r.h.ev(() => { const g = window.__party.state().g; return { ph: g.ph, turn: g.turn }; }))); continue; }
-      const t = Date.now(); await until(async () => !(await stuck(r.h, k, r)), k === keys[0] ? 20000 : 9000); const ok = !(await stuck(r.h, k, r)); await sleep(150);
+      const t = Date.now(); await until(async () => !(await stuck(r.h, k, r)), k === keys[0] ? 20000 : 26000 /* 测试机用软件画 3D，第一次会卡超过 4 秒，断线的 15 秒会重新算；好了就马上往下，不会每次都等 */); const ok = !(await stuck(r.h, k, r)); await sleep(150);
       say(`${k}: the game goes on without him`, ok, ((Date.now() - t) / 1000).toFixed(1) + ' s ' + (await r.b.ev(() => window.__party.state().g.ph)));
     }
     for (const c of [r.h, r.b]) await c.page.context().close();

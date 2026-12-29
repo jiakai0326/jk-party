@@ -6,7 +6,7 @@ const KEYS = (process.env.KEYS || 'hao,kart,hoop,snipe,bow,shoot,sumo,tetris,pon
 (async () => {
   await boot({ lat: 10, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const a = await client('家凯', { perm: ['camera'] });
-  await a.ev(() => { // 一格里画了东西 = 1 格
+  await a.ev(() => { window.__wkQ = 'low'; /* 测试机没有显卡：直接用慢手机会降到的画质，量的是「有没有画、盖住有没有停」 */ // 一格里画了东西 = 1 格
     window.__f3 = 0; window.__f2 = 0; let s3 = 0, s2 = 0;
     const raf = window.requestAnimationFrame.bind(window), raf0 = raf, t2 = () => { if (s3) window.__f3++; if (s2) window.__f2++; s3 = s2 = 0; raf0(t2); };
     for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...q) { s3 = 1; window.__n3 = (window.__n3 || 0) + 1; return f.apply(this, q); }; }
