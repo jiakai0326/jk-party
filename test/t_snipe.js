@@ -135,6 +135,7 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   say('I am down: pad hidden, spectating', !(await X(s, () => !!document.querySelector('#zjPad') && getComputedStyle(document.querySelector('#zjPad')).display !== 'none')) && /你倒下了/.test(await X(s, () => document.querySelector('#zjMsg').textContent)));
   await s.shot('snipe_dead');
   const left2 = (await aliveIds(s)).filter(id => id !== bots[0]);
+  { const h = await X(s, () => { const P = window.__party, z = P.x('zj'), L = P.x('zjG')().hlp || [], r = [L, L.map(id => z.ar[id])]; z.ar = {}; return r; }); say('first down last round starts with armour', h[0].length >= 1 && h[0].includes(b1) && h[1].every(v => v > 0), JSON.stringify(h)); } /* 上一局先倒的有护甲：看过就拿掉，下面照两枪身体算 */
   await X(s, ([ids, k]) => { const P = window.__party, G = P.x('zjG')(); ids.forEach(id => P.x('zjDamage')(G, k, id, 0, 10) || P.x('zjDamage')(G, k, id, 0, 10)); }, [left2, bots[0]]); await sleep(600);
   st = await s.st(); say('round 2 won by the computer → 1 : 1, round 3', st.g.round === 3 && st.g.wins[bots[0]] === 1 && st.g.wins[sid] === 1, JSON.stringify(st.g.wins));
   await live(s); await calm(s);
