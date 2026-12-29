@@ -1687,15 +1687,18 @@
 
   // ═════════ Ban Luck（21 点）═════════
   // g: { round, banker, bet, ids(闲家), deck, hands, ph:'players'|'banker'|'done', done:{}, opened:{pid:{m,d,label}}, delta }
-  function blOpen(st, id) {
+  function blOpen(st, id, early) { // early = 庄家先点他开的（其他的等「全开」一个一个翻，见 g_six1.js 的 s6BlNow）
     const g = st.g;
     if (g.opened[id]) return;
     const pe = BL.evalHand(g.hands[id]), be = BL.evalHand(g.hands[g.banker]);
     const m = BL.versus(pe, be), d = m * g.bet;
-    g.opened[id] = { m, d, label: pe.label };
+    g.opened[id] = { m, d, label: pe.label, ...(early ? { f: 1 } : {}) };
     g.delta[id] += d; g.delta[g.banker] -= d;
     const p = st.players.find(x => x.id === id); if (p) p.chips += d;
     const b = st.players.find(x => x.id === g.banker); if (b) b.chips -= d;
+  }
+  function blDone(st) { // 这一手完了：记几时开牌、谁连赢几手
+    const g = st.g, run = g.run || {}; g.ph = 'done'; g.at = rNow(); g.run = Object.fromEntries([g.banker, ...g.ids].map(id => [id, g.delta[id] > 0 ? (run[id] || 0) + 1 : 0]));
   }
   function blNew(st, banker, ids) {
     const g = st.g;
@@ -1704,24 +1707,24 @@
     g.ids = ids.filter(id => id !== banker);
     g.bet = gopt(st, 'banluck').bet;
     g.deck = NDG.newDeck(ids.length > 7 ? 2 : 1, false);
-    g.hands = {}; g.done = {}; g.opened = {}; g.delta = {}; g.note = '';
+    g.hands = {}; g.done = {}; g.opened = {}; g.delta = {}; g.note = ''; g.at = 0; g.c0 = Object.fromEntries(st.players.map(p => [p.id, p.chips]));
     [...g.ids, banker].forEach(id => (g.hands[id] = g.deck.splice(0, 2)));
     g.ids.forEach(id => (g.delta[id] = 0)); g.delta[banker] = 0;
     const be = BL.evalHand(g.hands[banker]);
     if (BL.isSpecialDeal(be)) { // 庄家一来就 Ban Luck / Ban Ban：全部直接开
       g.note = '庄家 ' + be.label + '，全部直接开';
       g.ids.forEach(id => blOpen(st, id));
-      g.ph = 'done';
+      blDone(st);
       return;
     }
-    g.ids.forEach(id => { if (BL.isSpecialDeal(BL.evalHand(g.hands[id]))) { g.done[id] = true; blOpen(st, id); } });
+    g.ids.forEach(id => { if (BL.isSpecialDeal(BL.evalHand(g.hands[id]))) { g.done[id] = true; blOpen(st, id, 1); } });
     g.ids.forEach(id => { // 电脑：17 才停
       if (!isBot(id) || g.done[id]) return;
       while (g.hands[id].length < 5 && BL.total(g.hands[id]) < 17) g.hands[id].push(g.deck.shift());
       g.done[id] = true;
     });
     g.ph = g.ids.every(id => g.done[id]) ? 'banker' : 'players';
-    if (g.ids.every(id => g.opened[id])) g.ph = 'done';
+    if (g.ids.every(id => g.opened[id])) blDone(st);
   }
   GAMES.banluck = {
     icon: '🃏', name: 'Ban Luck', sub: '21 点，一个人当庄', how: '闲家要牌或停。庄家可以点人「开他」，够 16 可以全开。', tags: ['牌局'], color: '#2f8f5f', min: 2, max: 12, chips: true, full: true,
@@ -1729,12 +1732,9 @@
     start(st, ids) { st.g = { t0: rNow() }; blNew(st, st.hostId, ids); return st.g; },
     record(V) { const g = V.g; if (g.ph === 'done' && g.delta && g.delta[V.you] != null) record('banluck', V.you === g.banker ? 'banker' : 'player', g.delta[V.you], { bet: g.bet }, `bl:${V.code}:${g.t0}:${g.round}`); },
     settings(V) { const o = gopt(V, 'banluck'); return `<label>每注多少筹码</label><div class="seg">${[5, 10, 20, 50].map(n => `<button class="${o.bet === n ? 'on' : ''}" data-opt="banluck:bet:${n}">${n}</button>`).join('')}</div>`; },
-    view(st, pid) {
-      const g = st.g, hands = {}, all = g.ph === 'done';
-      for (const [id, h] of Object.entries(g.hands)) hands[id] = id === pid || all || g.opened[id] ? h : h.map(() => null);
-      const { deck, ...rest } = g;
-      return { ...rest, hands };
-    },
+    stop() { tkStop('banluck'); },
+    view: (st, pid) => s6BlNow(st.g, pid, rNow(), ui.blSk),
+    onMsg: m => s6Msg(m),
     acts: {
       hit() {
         save(st => {
@@ -1745,7 +1745,7 @@
           h.push(g.deck.shift());
           const t = BL.total(h);
           if (me.id === g.banker) {
-            if (t > 21 || h.length === 5) { g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; }
+            if (t > 21 || h.length === 5) { g.ids.forEach(id => blOpen(st, id)); blDone(st); }
           } else if (t >= 21 || h.length === 5) {
             g.done[me.id] = true;
             if (g.ids.every(id => g.done[id])) g.ph = 'banker';
@@ -1760,97 +1760,13 @@
           if (g.ids.every(id => g.done[id])) g.ph = 'banker';
         });
       },
-      open(id) { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker) return false; blOpen(st, id); if (g.ids.every(x => g.opened[x])) g.ph = 'done'; }); },
-      openAll() { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker || !BL.canStand(g.hands[g.banker])) return false; g.ids.forEach(id => blOpen(st, id)); g.ph = 'done'; }); },
+      open(id) { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker) return false; blOpen(st, id, 1); if (g.ids.every(x => g.opened[x])) blDone(st); }); },
+      openAll() { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker || !BL.canStand(g.hands[g.banker])) return false; g.ids.forEach(id => blOpen(st, id)); blDone(st); }); },
       next() { save(st => { if (st.g.ph !== 'done') return false; const ids = st.players.map(p => p.id).slice(0, 12); blNew(st, ids.includes(st.g.banker) && !isBot(st.g.banker) ? st.g.banker : st.hostId, ids); }); },
       becomeBanker() { save(st => { if (st.g.ph !== 'done') return false; blNew(st, me.id, st.players.map(p => p.id).slice(0, 12)); }); },
       forceNext() { save(st => { const g = st.g; if (g.ph !== 'players') return false; g.ids.forEach(id => (g.done[id] = true)); g.ph = 'banker'; }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host';
-      const K = `bl:${V.gid}:${g.round}`, pk = `${K}:${g.ph}`;
-      peekReset(K);
-      if (ui.pk !== pk) { ui.pk = pk; ui.hideShow = false; ui.zoom = null; }
-      const iBank = V.you === g.banker, inGame = iBank || g.ids.includes(V.you), all = g.ph === 'done';
-      const others = [g.banker, ...g.ids].filter(id => id !== V.you);
-      const mw = miniW(others.length);
-      const eo = (id, k) => Math.round(fx.t(`${K}:c:${id}:${k}`));
-      const seats = others.map((id, i) => {
-        const h = g.hands[id] || [], op = g.opened[id];
-        let tag = '';
-        if (op) tag = `<div class="tg2 popin" style="--eo:-${Math.round(fx.t(`${K}:op:${id}`))}ms">${esc(op.label)} <b class="${op.d > 0 ? 'up' : op.d < 0 ? 'dn' : ''}">${sign(op.d)}</b></div>`;
-        else if (id === g.banker) tag = all ? `<div class="tg2">${esc(BL.evalHand(h).label)}</div>` : '';
-        else if (g.ph === 'players') tag = `<div class="tg2 ${g.done[id] ? 'ok' : 'dim'}">${g.done[id] ? '够了' : '要牌中'}</div>`;
-        const canOpen = iBank && g.ph === 'banker' && id !== g.banker && !op;
-        return seatHTML(i, others.length, id, {
-          cls: canOpen ? 'pick' : '', av: id === g.banker ? 'banker' : '', badge: id === g.banker ? '<i class="crown">庄</i>' : '',
-          tag: tag + (canOpen ? '<div class="openme">开他</div>' : ''),
-          cards: h.map((c, k) => (k < 2 ? `<span class="mc dealt" style="--d:${120 + i * 60 + k * 70}ms">` : `<span class="mc dealt2" style="--eo:-${eo(id, k)}ms">`) + faceHTML(c, mw, 'sm') + '</span>').join(''),
-        });
-      }).join('');
-      const center = `<div class="tc">
-        <div class="tc-st">第 ${g.round} 局　${{ players: '闲家要牌', banker: '庄家回合', done: '这局完了' }[g.ph]}</div>
-        <div class="tc-row"><div class="ante">每注<b>${g.bet}</b></div></div>
-        <div class="tc-cards"><div class="deck" id="deck"></div></div>
-        ${g.note ? `<div class="tc-n gold">${esc(g.note)}</div>` : ''}
-      </div>`;
-      const myH = g.hands[V.you] || [], myE = myH.length ? BL.evalHand(myH) : null, myOp = g.opened[V.you];
-      const myDelta = myOp ? myOp.d : iBank && all ? g.delta[V.you] : null;
-      const meP = V.players.find(p => p.id === V.you) || { chips: 0 };
-      const seen = myH.length && myH.every(c => peeked[c.id] || all || myOp);
-      const mep = inGame ? `<div class="mep">
-          <div class="meh"><span id="meAv">${avatar(V.you, iBank ? 'banker' : '')}</span><b>${esc(pname(V.you))}${iBank ? '（庄）' : ''}</b><span class="ch">${meP.chips}</span>
-            ${seen ? `<span class="lab">${esc(myE.label)}</span>` : ''}${myDelta != null ? `<span class="mdl ${myDelta > 0 ? 'up' : myDelta < 0 ? 'dn' : ''}">${sign(myDelta)}</span>` : ''}
-            ${!seen ? `<span class="tip">慢慢眯，点两下直接翻</span>` : ''}</div>
-          <div class="hand">${handHTML(myH, { open: all || !!myOp, newFrom: 0, eo: i => (i < 2 ? fx.t(K) - i * 110 : fx.t(`${K}:c:${V.you}:${i}`)) })}</div>
-        </div>` : `<div class="mep"><p class="hint center">这局你在旁边看，下一局自动加入</p></div>`;
-      const can = BL.canStand(myH);
-      let bar = '';
-      if (inGame && !iBank && g.ph === 'players' && !g.done[V.you]) bar = `<div class="row2"><button class="btn gold big" id="hit">要牌</button><button class="btn big ${can ? '' : 'dis'}" id="stand">${can ? '够了' : '不够 16'}</button></div>`;
-      else if (iBank && g.ph === 'banker') bar = `<div class="row2"><button class="btn gold big" id="hit">要牌</button><button class="btn big ${can ? '' : 'dis'}" id="openAll">${can ? '全开' : '不够 16'}</button></div><div class="wait sm">点上面的人可以先开他</div>`;
-      else if (all) bar = `<div class="row2">${iBank || isHost ? `<button class="btn gold big" id="next">下一局</button>` : ''}<button class="btn big" id="becomeBanker">我来当庄</button></div>`;
-      else bar = `<div class="wait">${g.ph === 'players' ? '等其他人要牌' : '等庄家开牌'}</div>${isHost && g.ph === 'players' ? `<button class="link" id="forceNext">有人不动？直接到庄家回合</button>` : ''}`;
-      let sheet = '', rows = null;
-      if (all) {
-        rows = [g.banker, ...g.ids].map(id => {
-          const h = (g.hands[id] || []).filter(Boolean);
-          return { id, label: (id === g.banker ? '庄 ' : '') + (g.opened[id] ? g.opened[id].label : BL.evalHand(h).label), delta: g.delta[id], cards: cw => h.map(c => faceHTML(c, cw, 'sm')).join('') };
-        }).sort((a, b) => b.delta - a.delta);
-        if (!ui.hideShow) sheet = showdownHTML({ title: `第 ${g.round} 局 结算`, rows, you: V.you, pot: '每注 ' + g.bet });
-      }
-      let zoom = '';
-      if (ui.zoom && g.hands[ui.zoom] && g.hands[ui.zoom][0]) zoom = zoomHTML(ui.zoom, g.hands[ui.zoom], g.opened[ui.zoom] ? g.opened[ui.zoom].label : BL.evalHand(g.hands[ui.zoom]).label);
-      const html = `<div class="smain" style="--el:-${Math.round(fx.t(K))}ms">
-          <div class="tbl ${others.length >= 9 ? 'tight' : ''}"><div class="felt"></div>${center}${seats}${all && ui.hideShow ? `<button class="pill back" id="showHide">看结算</button>` : ''}</div>
-          ${mep}${sheet}
-        </div>
-        <div class="bar">${bar}</div>${zoom}`;
-      return {
-        html, bind() {
-          on('hit', () => { sfx.card(); A.hit(); }); on('stand', () => can && A.stand()); on('openAll', () => can && A.openAll());
-          on('next', A.next); on('becomeBanker', A.becomeBanker); on('forceNext', A.forceNext);
-          on('showHide', () => { ui.hideShow = !ui.hideShow; render(); });
-          $$('[data-seat]').forEach(el => (el.onclick = () => {
-            const id = el.dataset.seat;
-            if (iBank && g.ph === 'banker' && id !== g.banker && !g.opened[id]) return A.open(id);
-            if (g.hands[id] && g.hands[id][0]) { ui.zoom = id; render(); }
-          }));
-          on('zoomBg', () => { ui.zoom = null; render(); });
-          fx.deal('#deck');
-          if (fx.once(K + ':snd')) for (let i = 0; i < Math.min(8, others.length * 2 + 2); i++) sfx.card(0.1 + i * 0.07);
-          // 有人被开：筹码在庄家和他之间飞
-          Object.entries(g.opened).forEach(([id, op]) => {
-            if (!fx.once(`${K}:opfx:${id}`) || all) return;
-            const el = x => (x === V.you ? '#meAv' : `[data-seat="${x}"] .av`);
-            sfx.flip();
-            if (op.d > 0) fx.fly(el(g.banker), el(id), 5); else if (op.d < 0) fx.fly(el(id), el(g.banker), 5);
-            const mine = id === V.you ? op.d : iBank ? -op.d : 0;
-            if (mine > 0) setTimeout(() => sfx.win(), 450); else if (mine < 0) setTimeout(() => sfx.lose(), 450);
-          });
-          if (rows && !ui.hideShow) showdownFx(pk, rows, V.you);
-        },
-      };
-    },
+    render(V) { return s6Bl(V, this.acts); }, // 画面在 g_six1.js
   };
 
   // ═════════ Avalon 阿瓦隆 ═════════
