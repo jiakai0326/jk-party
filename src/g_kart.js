@@ -82,7 +82,7 @@
 .kat-msg h5{margin:0 0 4px;font:900 21px/1.2 var(--fd);color:var(--gold2)}
 .kat-msg p{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--ink);opacity:.92}
 .kat-msg p.m{color:var(--mute)}
-.kat-msg.sm{width:auto;padding:7px 16px;border-radius:99px}.kat-msg.sm h5{margin:0;font-size:17px;white-space:nowrap}
+.kat-msg.sm{width:auto;top:max(17%,138px);padding:7px 16px;border-radius:99px}.kat-msg.sm h5{margin:0;font-size:17px;white-space:nowrap}
 #katCv::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s}
 #katCv.hurt::after{opacity:1;transition:none;box-shadow:inset 0 0 100px 30px rgba(220,40,30,.55)}
 #katCv.slug::after{opacity:1;box-shadow:inset 0 0 90px 26px rgba(120,190,60,.5)}
@@ -137,7 +137,7 @@
 #katCv canvas.kat-map{width:78px;height:78px}
 .kat-set{top:8px;right:calc(94px + env(safe-area-inset-right));width:32px;height:32px;font-size:15px}
 .kat-feed{top:54px;width:190px;max-height:56px;overflow:hidden}
-.kat-msg{top:56px;padding:9px 12px}.kat-msg h4{font-size:36px}.kat-msg h5{font-size:17px}
+.kat-msg,.kat-msg.sm{top:64px}.kat-msg{padding:9px 12px}.kat-msg h4{font-size:36px}.kat-msg h5{font-size:17px}
 .kat-warn{top:auto;bottom:18px}
 .kat-pad{padding:0 calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 .kat-b.st{width:68px;height:68px;font-size:25px;border-radius:22px}.kat-wheel{width:156px;height:76px}
