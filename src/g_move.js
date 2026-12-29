@@ -826,7 +826,7 @@
       rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rd.domElement.className = 'mvr3d'; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 240); h.mk3 = { n: -1, g: null, r: { renderer: rd, scene, cam, ch: {} } }; chxPrep(h.G.ids, 0, [1]); /* 人的模型先请旁边的线做 */ // 还没做好：放在 h.mk3，h.r3 是空的，先看 2D
     } catch (e) { console.warn('mvr3d', e); h.no3d = 1; }
   }
-  function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
+  function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; yield* wkPreG(); wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
   function mvr3Step(h) { // 每一格做十几毫秒，做好才换成 3D（以前一次做完，慢的手机整个停一下）。跟着游戏的画格走，离开就停
     const q = h.mk3; let d = 0; h.r3 = q.r; try { if (q.n !== h.lvN) { q.n = h.lvN; q.g = mvr3AllG(q.r); } d = wkSlice(q.g); } catch (e) { console.warn('mvr3d', e); h.mk3 = null; mvr3Free(); h.no3d = 1; return; }
     if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#mvrCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
