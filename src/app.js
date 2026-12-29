@@ -3041,7 +3041,7 @@
     acts: {
       pick(w, own) { w = String(w || '').trim().slice(0, 10); if (!w) return; save(st => { const g = st.g; if (g.ph !== 'pick' || dgDrawer(g) !== me.id || (!g.opts.includes(w) && !own)) return false; g.word = w; g.used.push(w); g.ph = 'draw'; g.at = rNow(); }); },
       got() { save(st => dgGot(st, me.id)); },
-      next() { save(st => dgNext(st)); },
+      next() { const { rno, ph } = S.g; save(st => (st.g.rno !== rno || st.g.ph !== ph ? false : dgNext(st))); }, // 只算按的那一刻那一轮：连按两下、自动换人的时候刚好又按，以前会把下一个要画的人跳过去
       like(n) { save(st => { const g = st.g, x = (g.log || []).find(q => q.n === n); if (g.ph !== 'over' || !x || x.d === me.id || !g.ids.includes(me.id)) return false; g.lk = g.lk || {}; if (g.lk[me.id] === n) delete g.lk[me.id]; else g.lk[me.id] = n; }); }, // 画展：点爱心
     },
     render(V) { return f1Dg(V, this.acts); }, // 画面在 g_five1.js
@@ -3606,7 +3606,7 @@
     acts: {
       ans(a) { a = String(a || '').trim(); if (!a) return; const qi = S.g.qi; save(st => { const g = st.g; if (g.ph !== 'ask' || g.qi !== qi || !g.ids.includes(me.id)) return false; if (!g.q.who) a = a.slice(0, 12); else if (!g.ids.includes(a.slice(1))) return false; g.ans[me.id] = a; if (g.ids.filter(id => !isBot(id)).every(id => g.ans[id] != null)) smShow(st); }); },
       show() { save(st => smShow(st)); },
-      merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || g.q.who || a === b) return false; g.merge[a] = b; smScore(st); }); },
+      merge(a, b) { save(st => { const g = st.g; if (g.ph !== 'show' || g.q.who) return false; const top = k => { while (g.merge[k]) k = g.merge[k]; return k; }, x = top(a), y = top(b); if (x === y) return false; g.merge[x] = y; smScore(st); }); }, // 先找到最后合去哪一组：网络慢的时候 A→B、B→A 连着按，以前会绕圈，房主整个卡死
       next(q) { save(st => { const g = st.g; if (g.ph !== 'show') return false; smBank(st); if (g.qi >= g.n && !q) { g.ph = 'over'; if (g.ids.length > 1) award(st, g.ids.slice().sort((x, y) => (g.pts[y] || 0) - (g.pts[x] || 0))); } else smNew(st, q); }); },
     },
     render(V) { return f1Sm(V, this.acts); },
@@ -6103,7 +6103,7 @@
 
   // ───────── 👀 眼力王 ─────────
   azDef('eye', { // 规则和画面在 g_five1.js
-    bg: 1, noScore: true, noBoard: 1,
+    keep: 1, bg: 1, noScore: true, noBoard: 1,
     icon: '👀', name: '眼力王', sub: '找出不一样的那一格，连中就糊别人一脸', how: '一堆格子里面有一格不一样：颜色、朋友的表情、或者字。找到就点它，越后面越难。点错会卡 0.6 秒。连中 4 个，你的脸会糊在大家的格子上（被糊的人拍两下赶走）。最后 10 秒两倍分。40 秒看谁分最多。', tags: ['小游戏', '对战'], color: '#9b59b6', dur: 40, unit: ' 分',
     tip: ['点不一样的那一格', '连中 4 个：把脸糊在大家屏幕上', '被糊了就拍他两下'], fmt: v => v + ' 分',
     bot: (k, t) => ({ sc: Math.floor(k * 0.75 * Math.min(t, 30)) + 2 * Math.floor(k * 0.75 * Math.max(0, t - 30)) }),
