@@ -80,10 +80,19 @@
   }
 
   // ───────── 积木：把很多零件合成每种材质一个网格 ─────────
-  let ez3Box0 = null;
+  let ez3Box0 = null, ez3Box1 = null;
+  // 圆的东西切几刀：看真的有多大（半径 r 米），折角小于 1–2 毫米就看不出来。小灯、螺丝、旋钮以前跟大管子切一样多刀，一间房多了几万个三角形
+  const ez3Sg = (r, n, k) => Math.min(n, Math.max(4, Math.ceil(3.1416 / Math.acos(1 - Math.min(0.5, (r < 0.06 ? 0.002 : 0.0015) * (k === 'glo' ? 1.6 : 1) / Math.max(r, 0.001))))));
+  function ez3BoxLo() { // 小倒角的盒子：六面各四点，边和角直接连起来（44 个三角形，以前 108 个；光滑的边看起来一样）
+    const p = [], n = [], I = [], id = (a, c) => a * 8 + (c[0] > 0 ? 1 : 0) + (c[1] > 0 ? 2 : 0) + (c[2] > 0 ? 4 : 0), S = [-1, 1], tri = (a, b, c) => { const A = [a, b, c].map(i => p.slice(i * 3, i * 3 + 3).map((v, k) => v * 2 + n[i * 3 + k])), u = A[1].map((v, k) => v - A[0][k]), w = A[2].map((v, k) => v - A[0][k]), x = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], d = x.reduce((t, v, k) => t + v * (n[a * 3 + k] + n[b * 3 + k] + n[c * 3 + k]), 0); if (d > 0) I.push(a, b, c); else I.push(a, c, b); }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+    for (let a = 0; a < 3; a++) for (let j = 0; j < 8; j++) { const c = [j & 1 ? 1 : -1, j & 2 ? 1 : -1, j & 4 ? 1 : -1]; p.push(...c); n.push(a === 0 ? c[0] : 0, a === 1 ? c[1] : 0, a === 2 ? c[2] : 0); }
+    const C = (a, va, vb, vc) => { const c = [0, 0, 0]; c[a] = va; c[(a + 1) % 3] = vb; c[(a + 2) % 3] = vc; return c; }; for (let a = 0; a < 3; a++) for (const s of S) { quad(id(a, C(a, s, -1, -1)), id(a, C(a, s, 1, -1)), id(a, C(a, s, 1, 1)), id(a, C(a, s, -1, 1))); for (const t of S) { const b = (a + 1) % 3, x = C(a, s, t, -1), y = C(a, s, t, 1); quad(id(a, x), id(a, y), id(b, y), id(b, x)); } }
+    for (let j = 0; j < 8; j++) tri(j, 8 + j, 16 + j); return { p, n, i: I };
+  }
   const EZ3_UV = { con: 0.42, met: 0.8, pnt: 0.5, wd: 0.7, til: 0.5, dia: 0.9, br: 1 };
   function ez3B() {
     const T = THREE, L = {}, st = [new T.Matrix4()], q = new T.Object3D(), C = new T.Color(), R = rng32(99); let m = st[0], a11 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    const ks = o => { const e = m.elements; return Math.hypot(e[0], e[1], e[2]) * (o.s || 1); }; // 现在放大几倍
     const nmat = () => { const e = m.elements, s = Math.hypot(e[0], e[1], e[2]) || 1; a11 = [e[0] / s, e[1] / s, e[2] / s, e[4] / s, e[5] / s, e[6] / s, e[8] / s, e[9] / s, e[10] / s]; };
     const buf = k => L[k] || (L[k] = { p: [], n: [], u: [], c: [], i: [] }), mx = o => { q.position.set(o.x || 0, o.y || 0, o.z || 0); q.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); q.scale.setScalar(o.s || 1); q.updateMatrix(); return q.matrix; };
     const b = {
@@ -101,22 +110,23 @@
         for (const i of I) G.i.push(z + i); m = keep; nmat(); return b;
       },
       box(k, w, h, d, col, o = {}) { // 有倒角的盒子，中心在 (x, y, z)；o.b 倒角大小，0 = 直角
-        const r = Math.min(o.b == null ? (Math.min(w, h, d) < 0.028 ? 0 : 0.012) : o.b, w / 2, h / 2, d / 2), P = [], N = [], I = [], H = [w / 2, h / 2, d / 2]; if (o.g == null && k === 'wd') o = { ...o, g: h > w && h > d ? 1 : d > w ? 2 : 0 };
+        const r0 = Math.min(o.b == null ? (Math.min(w, h, d) < 0.028 ? 0 : 0.012) : o.b, w / 2, h / 2, d / 2), r = r0 < 0.0055 ? 0 : r0, P = [], N = [], I = [], H = [w / 2, h / 2, d / 2]; if (o.g == null && k === 'wd') o = { ...o, g: h > w && h > d ? 1 : d > w ? 2 : 0 };
         if (r <= 0) { for (let ax = 0; ax < 3; ax++) for (const s of [-1, 1]) { const u = (ax + 1) % 3, v = (ax + 2) % 3, z = P.length / 3; for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[ax] = s * H[ax]; p[u] = a * H[u]; p[v] = c * H[v]; n[ax] = s; P.push(...p); N.push(...n); } if (s > 0) I.push(z, z + 1, z + 2, z, z + 2, z + 3); else I.push(z, z + 2, z + 1, z, z + 3, z + 2); } return b.put(k, P, N, I, col, o); }
+        if (r < 0.02) { const Q = ez3Box1 || (ez3Box1 = ez3BoxLo()); for (let i = 0; i < Q.p.length; i++) P.push(Q.p[i] * (H[i % 3] - r) + Q.n[i] * r); return b.put(k, P, Q.n, Q.i, col, o); }
         if (!ez3Box0) { const g = new T.BoxGeometry(2, 2, 2, 3, 3, 3), n = g.attributes.normal.array; ez3Box0 = { p: Array.from(g.attributes.position.array, x => (Math.abs(x) > 0.9 ? Math.sign(x) * 2 : Math.sign(x))), n: Array.from(n), i: Array.from(g.index.array) }; }
         const Q = ez3Box0; for (let i = 0; i < Q.p.length; i += 3) { let nx = 0, ny = 0, nz = 0; const n = [0, 0, 0]; for (let a = 0; a < 3; a++) { const v = Q.p[i + a]; if (Q.n[i + a]) n[a] = Q.n[i + a]; else if (Math.abs(v) === 2) n[a] = Math.sign(v); } const l = Math.hypot(n[0], n[1], n[2]); nx = n[0] / l; ny = n[1] / l; nz = n[2] / l; N.push(nx, ny, nz); P.push(Math.sign(Q.p[i]) * (H[0] - r) + nx * r, Math.sign(Q.p[i + 1]) * (H[1] - r) + ny * r, Math.sign(Q.p[i + 2]) * (H[2] - r) + nz * r); }
         return b.put(k, P, N, Q.i, col, o);
       },
       lathe(k, pts, col, o = {}) { // pts [[半径, 高]…]，每一段自己的法线（硬边）；o.sm = 圆滑
-        const n = o.n || 24, P = [], N = [], I = [], sn = []; for (let i = 0; i + 1 < pts.length; i++) { const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dy) || 1; sn.push([dy / l, -dx / l]); }
-        for (let i = 0; i + 1 < pts.length; i++) { const z = P.length / 3, n0 = o.sm && i > 0 ? [sn[i][0] + sn[i - 1][0], sn[i][1] + sn[i - 1][1]] : sn[i], n1 = o.sm && i + 2 < pts.length ? [sn[i][0] + sn[i + 1][0], sn[i][1] + sn[i + 1][1]] : sn[i]; for (let j = 0; j <= n; j++) { const a = j / n * 6.28318, c = Math.cos(a), s = Math.sin(a); for (const [p, q2] of [[pts[i], n0], [pts[i + 1], n1]]) { const l = Math.hypot(q2[0], q2[1]) || 1; P.push(c * p[0], p[1], s * p[0]); N.push(c * q2[0] / l, q2[1] / l, s * q2[0] / l); } } for (let j = 0; j < n; j++) { const a = z + j * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+        const n = ez3Sg(Math.max(...pts.map(q => q[0])) * ks(o), o.n || 24, k), P = [], N = [], I = [], sn = []; for (let i = 0; i + 1 < pts.length; i++) { const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dy) || 1; sn.push([dy / l, -dx / l]); }
+        for (let i = 0; i + 1 < pts.length; i++) { const Z0 = pts[i][0] < 1e-6, Z1 = pts[i + 1][0] < 1e-6; if ((Z0 && Z1) || Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) < 1e-6) continue; const z = P.length / 3, n0 = o.sm && i > 0 ? [sn[i][0] + sn[i - 1][0], sn[i][1] + sn[i - 1][1]] : sn[i], n1 = o.sm && i + 2 < pts.length ? [sn[i][0] + sn[i + 1][0], sn[i][1] + sn[i + 1][1]] : sn[i]; for (let j = 0; j <= n; j++) { const a = j / n * 6.28318, c = Math.cos(a), s = Math.sin(a); for (const [p, q2] of [[pts[i], n0], [pts[i + 1], n1]]) { const l = Math.hypot(q2[0], q2[1]) || 1; P.push(c * p[0], p[1], s * p[0]); N.push(c * q2[0] / l, q2[1] / l, s * q2[0] / l); } } for (let j = 0; j < n; j++) { const a = z + j * 2; if (!Z0) I.push(a, a + 1, a + 2); if (!Z1) I.push(a + 1, a + 3, a + 2); } }
         return b.put(k, P, N, I, col, o);
       },
-      cyl(k, r0, r1, h, col, o = {}) { const e = Math.min(o.b == null ? 0.008 : o.b, r0 * 0.4 || 1, r1 * 0.4 || 1, h * 0.4), y = o.cy ? -h / 2 : 0; return b.lathe(k, [[0, y], [r0 - e, y], [r0, y + e], [r1, y + h - e], [r1 - e, y + h], [0, y + h]], col, o); }, // 立着的圆柱，底在 y（o.cy = 中心）；要躺着就给 rx / rz
+      cyl(k, r0, r1, h, col, o = {}) { const e = Math.min(o.b == null ? (Math.max(r0, r1) * ks(o) < 0.03 ? 0 : 0.008) : o.b, r0 * 0.4 || 1, r1 * 0.4 || 1, h * 0.4), y = o.cy ? -h / 2 : 0; return b.lathe(k, [[0, y], [r0 - e, y], [r0, y + e], [r1, y + h - e], [r1 - e, y + h], [0, y + h]], col, o); }, // 立着的圆柱，底在 y（o.cy = 中心）；要躺着就给 rx / rz
       geo(k, g, col, o = {}) { b.put(k, g.attributes.position.array, g.attributes.normal.array, g.index.array, col, o); return b; },
-      sph(k, r, col, o = {}) { return b.geo(k, new T.SphereGeometry(r, o.n || 14, o.m || 10), col, o); },
-      tor(k, r, t, col, o = {}) { return b.geo(k, new T.TorusGeometry(r, t, o.m || 8, o.n || 28, o.arc || 6.28318), col, o); },
-      tube(k, pts, r, col, o = {}) { return b.geo(k, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', o.te == null ? 0.2 : o.te), o.seg || pts.length * 6, r, o.n || 8, false), col, o); },
+      sph(k, r, col, o = {}) { const n = ez3Sg(r * ks(o), o.n || 14, k); return b.geo(k, new T.SphereGeometry(r, n, Math.min(o.m || 10, Math.max(4, Math.round(n * 0.7)))), col, o); },
+      tor(k, r, t, col, o = {}) { return b.geo(k, new T.TorusGeometry(r, t, ez3Sg(t * ks(o), o.m || 8, k), Math.min(o.n || 28, Math.max(6, Math.ceil(ez3Sg(r * ks(o), 99, k) * (o.arc || 6.28318) / 6.28318))), o.arc || 6.28318), col, o); },
+      tube(k, pts, r, col, o = {}) { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', o.te == null ? 0.2 : o.te), g = ks(o); return b.geo(k, new T.TubeGeometry(c, Math.min(o.seg || pts.length * 6, Math.max((pts.length - 1) * 3, Math.ceil(ez3Sg(c.getLength() * g / 2, 99, k) * 0.7))), r, ez3Sg(r * g, o.n || 8, k), false), col, o); },
       quad(k, w, h, col, o = {}) { const x = w / 2, y = h / 2; return b.put(k, [-x, -y, 0, x, -y, 0, x, y, 0, -x, y, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2, 0, 2, 3], col, o); },
       grad(A, B2, C2, D2) { return b.put('ao', [...A, ...B2, ...C2, ...D2], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], 0, { uv: [0.01, 0.1, 0.01, 0.9, 0.48, 0.9, 0.48, 0.1], flat: 1 }); }, // A、B 是暗的那条边
       blob(x, z, w, d, y = 0.006) { return b.put('ao', [x - w, y, z + d, x + w, y, z + d, x + w, y, z - d, x - w, y, z - d], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 1, 2, 0, 2, 3], 0, { uv: [0.51, 0, 0.99, 0, 0.99, 1, 0.51, 1], flat: 1 }); },
