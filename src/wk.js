@@ -160,7 +160,7 @@
       return B;
     };
     // 零件。位置 x,y,z = 底部中心（o.cy = 1 → 正中心），rx ry rz 转，s 等比，sx sy sz 压扁
-    B.box = (w, h, d, c, o = {}) => B.emit(wkRawBox(w, h, d, lod || o.ol === 0 || o.lo ? 0 : o.b == null ? Math.min(0.045, w * 0.24, h * 0.24, d * 0.24) : o.b, o.t == null ? 1 : o.t, o.tz == null ? (o.t == null ? 1 : o.t) : o.tz, lod >= 1), c, o);
+    B.box = (w, h, d, c, o = {}) => B.emit(wkRawBox(w, h, d, (lod && !(lod < 1 && o.b >= 0.08)) || o.ol === 0 || o.lo ? 0 : o.b == null ? Math.min(0.045, w * 0.24, h * 0.24, d * 0.24) : o.b, o.t == null ? 1 : o.t, o.tz == null ? (o.t == null ? 1 : o.t) : o.tz, lod >= 1), c, o);
     B.cyl = (rt, rb, h, c, o = {}) => B.emit(wkRawLathe(lod >= 1 ? [[rb, 0], [rt, h], [0, h]] : [[0, 0], [rb, 0], [rt, h], [0, h]], nn(o.n || 10, o.hr), lod ? 1e-4 : o.b == null ? Math.min(0.035, h * 0.2, Math.max(rt, rb) * 0.25) : o.b), c, o);
     const nn = (n, hr) => hr ? (lod > 1 ? Math.min(n, 9) : lod ? Math.min(n, 15) : n) : lod > 1 ? Math.min(n, 5) : lod ? Math.min(n, lod < 1 ? 9 : n > 9 ? 8 : 6) : n; // 圆切几刀
     B.lathe = (pts, c, o = {}) => B.emit(wkRawLathe(pts, nn(o.n || 12, o.hr), o.hard ? (lod ? 1e-4 : o.b || 0.02) : 0), c, o);
@@ -242,7 +242,7 @@
 
   // ── 合并 → BufferGeometry ──
   // 每个道具有三种精细度：0 近看，1 中间，2 远处（小零件不画、圆的少切几刀）。地图按距离换，三角形才不会爆。
-  // 还有 0.5：给「离眼睛很近、但手机慢」用。小零件和底面都留着，只是方块没有圆角、圆的少切几刀（大约省一半）
+  // 还有 0.5：给「离眼睛很近、但手机慢」用。小零件和底面都留着，只是方块没有圆角（圆角 8 公分以上的还在）、圆的少切几刀（大约省一半）
   function wkPack(L) { // 普通数组 → 紧凑的 typed array（每个顶点 32 字节）
     if (!L.i.length) return null; const nv = L.p.length / 3, i8 = (a, st) => { const o = new Int8Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < st; k++) o[i * 4 + k] = Math.max(-127, Math.min(127, Math.round(a[i * st + k] * 127))); return o; }, u8 = a => { const o = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.max(0, Math.min(255, Math.round(a[i]))); return o; }, u = new Uint16Array(nv * 2); for (let i = 0; i < u.length; i++) u[i] = Math.round(Math.max(0, Math.min(1, L.u[i])) * 65535);
     const p = new Float32Array(L.p); let r = 0; for (let i = 0; i < nv; i++) r = Math.max(r, Math.hypot(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); return { nv, p, n: i8(L.n, 3), s: i8(L.s, 4), c: u8(L.c), l: u8(L.l), u, i: new Uint32Array(L.i), r };
