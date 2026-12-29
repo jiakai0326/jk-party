@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_m8_shot:fart 99s lane 1 | exit 1; 1 FAIL line(s): FAIL 过关 | will run it again alone
+    | FAIL 过关
+RERUN t_m8_shot:fart alone (try 2 of 2) ...
+FAIL t_m8_shot:fart 98s lane 1 | exit 1; 1 FAIL line(s): FAIL 过关 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 过关
+::error title=FAIL t_m8_shot fart (twice)::second try: exit 1; 1 FAIL line(s): FAIL 过关%0AFAIL 过关%0Afirst try: exit 1; 1 FAIL line(s): FAIL 过关%0AFAIL 过关
+
+REAL FAILURE: t_m8_shot:fart [exit 1; 1 FAIL line(s): FAIL 过关]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.3 min
+::error title=RED::FAIL t_m8_shot:fart 99s%0A3.3 min
+seconds: t_m8_shot:fart 99
