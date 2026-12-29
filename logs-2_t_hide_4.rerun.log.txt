@@ -1,0 +1,20 @@
+ok   3 phones: starts 
+ok   4 players, network on 
+ok   same map on all phones 
+ok   hiders are a medium and a small prop 
+ok   disguise seen the same on every phone [[-2.4,0,3.63,-0.028,27],[-2.4,0,3.63,-0.028,27],[-2.4,0,3.63,-0.028,27]]
+FAIL no jitter at rest while updates keep coming {"n":1,"got":false}
+ok   host moves everyone to seek 
+ok   phase change survives 2 failed saves failed 2
+ok   clocks close together 2.3 1.2 1.2
+ok   after hopping away all phones agree again [[-2.01,0,3.04,-0.028,27],[-2.01,0,3.04,-0.028,27],[-2.01,0,3.04,-0.028,27]]
+ok   second poke = caught, on all phones [true,true,true]
+ok   medium prop: first poke only hurts, on all phones [[1,false],[1,false],[1,false]]
+ok   💨 copy shows on all phones 1,1,1
+ok   scores agree [[5,2,55,2],[5,2,55,2],[5,2,55,2]]
+ok   reload: same place, still the same prop [[-1.6151548298840508,3.0510585548833165,14],[-1.62,3.05,14]]
+ok   a phone that reloads comes back into the round 
+  still at 0seek t=84.4
+FAIL match ends the same for everybody []false
+ERRORS []
+FAILED 2

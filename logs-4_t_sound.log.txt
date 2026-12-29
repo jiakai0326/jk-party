@@ -1,0 +1,14 @@
+ok   a tap wakes it, a game sound really comes out 
+ok   healthy: tapping does not rebuild it 
+ok   after lock screen (says running, does not move): two taps bring sound back 
+ok   interrupted and cannot be woken: two taps bring sound back 
+ok   mic switched on / off: next tap renews it 
+ok   躲猫猫: its sounds come out without a tap at that moment 0.325
+ok   真人枪战: its sounds come out 0.734
+ok   a loud burst does not clip 
+ok   sound off stays silent 
+ok   menu has the fix button 
+ok   fix button: turns sound on and plays 0.475 new one made 2 ms after the finger
+ok   fix button says what happened 
+ALL OK
+ERRORS []
