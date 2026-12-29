@@ -1,0 +1,57 @@
+ok   6 s after he is gone: still waiting for him, with a line that says so 📡 小明 断线了，再等 9 秒
+ok   maid: the game goes on without him 9.4 s play
+ok   gomoku: the game goes on without him 2.0 s play
+ok   c4: the game goes on without him 2.0 s play
+ok   memory: the game goes on without him 2.0 s play
+ok   numbomb: the game goes on without him 2.0 s play
+ok   cross: the game goes on without him 2.0 s clue
+ok   dixit: the game goes on without him 1.8 s tell
+ok   wolf: the game goes on without him 2.0 s n_s
+ok   cham: the game goes on without him 2.0 s vote
+ok   just: the game goes on without him 2.0 s clue
+ok   insider: the game goes on without him 2.0 s over
+ok   spyf: the game goes on without him 2.0 s over
+ok   wave: the game goes on without him 2.0 s clue
+ok   banluck: the game goes on without him 1.8 s banker
+ok   mind: the game goes on without him 2.0 s play
+ok   avalon: the game goes on without him 2.0 s vote
+ok   blind: the game goes on without him 2.0 s ready
+ok   defuse: the game goes on without him 2.0 s run
+ok   tetris: the game goes on without him 2.0 s over
+ok   slope: the game goes on without him 2.0 s play
+ok   brawl: the game goes on without him 1.8 s over
+ok   cam: the game goes on without him 1.9 s play
+ok   6 s after he is gone: still waiting for him, with a line that says so 📡 小明 断线了，再等 9 秒
+ok   same: the game goes on without him 9.5 s show
+ok   likely: the game goes on without him 2.0 s show
+ok   wyr: the game goes on without him 2.0 s show
+ok   quip: the game goes on without him 2.0 s vote
+ok   quip2: the game goes on without him 2.0 s show
+ok   quiz: the game goes on without him 2.0 s show
+ok   fib: the game goes on without him 2.0 s pick
+ok   gartic: the game goes on without him 1.8 s play
+ok   rps: the game goes on without him 2.0 s show
+ok   split: the game goes on without him 2.0 s show
+ok   truth2: the game goes on without him 2.0 s vote
+ok   guessnum: the game goes on without him 2.0 s show
+ok   mini: the game goes on without him 2.0 s score
+ok   spy: the game goes on without him 2.0 s out
+ok   ndg: the game goes on without him 2.0 s undefined
+ok   liar: the game goes on without him 1.8 s bid
+ok   big2: the game goes on without him 2.0 s play
+ok   code: the game goes on without him 2.0 s clue
+ok   draw: the game goes on without him 2.0 s pick
+ok   charades: the game goes on without him 2.0 s ready
+ok   tod: the game goes on without him 2.0 s choose
+ok   count: the game goes on without him 2.0 s play
+ok   whoami: the game goes on without him 2.0 s over
+ok   escape: the game goes on without him 4.9 s run
+ok   imp: the game goes on without him 0.6 s play
+ok   away 7 s and back: nobody touched his turn, the line is gone 
+ok   and his wait starts from zero again 
+ok   away for long: one move is made for him 
+ok   back again: he plays his own turn 
+ok   host gone in a private room: a player takes over by himself 12.2 s
+ok   and the old host's turn is played for him 
+ALL OK
+ERRORS []
