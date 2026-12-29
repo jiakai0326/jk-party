@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_race:kart,rush,snipe 355s lane 1 | exit 1; 4 FAIL line(s): FAIL rush JS 毫秒 线上 12.051/11.392 这版 14.289/15.403 +27%; BAD 4 | will run it again alone
+    | FAIL rush JS 毫秒 线上 12.051/11.392 这版 14.289/15.403 +27%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 13.2/12 这版 15/16.2 +24%
+    | FAIL snipe JS 毫秒 线上 23.294/22.532 这版 28.271/31.75 +31%
+    | FAIL snipe 整格毫秒（软件画图，不限速） 线上 24.2/23.8 这版 30/33.4 +32%
+    | BAD 4
+RERUN perf_race:kart,rush,snipe alone (try 2 of 2) ...
+FAIL perf_race:kart,rush,snipe 355s lane 1 | exit 1; 4 FAIL line(s): FAIL rush JS 毫秒 线上 11.083/11.245 这版 15.318/14.755 +35%; BAD 4 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL rush JS 毫秒 线上 11.083/11.245 这版 15.318/14.755 +35%
+    | FAIL rush 整格毫秒（软件画图，不限速） 线上 11.7/11.9 这版 16.1/15.5 +34%
+    | FAIL snipe JS 毫秒 线上 23.069/23.796 这版 32.422/32.097 +38%
+    | FAIL snipe 整格毫秒（软件画图，不限速） 线上 24.1/25 这版 34.4/33.8 +39%
+    | BAD 4
+::error title=FAIL perf_race kart rush snipe (twice)::second try: exit 1; 4 FAIL line(s): FAIL rush JS 毫秒 线上 11.083/11.245 这版 15.318/14.755 +35%25; BAD 4%0AFAIL rush JS 毫秒 线上 11.083/11.245 这版 15.318/14.755 +35%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 11.7/11.9 这版 16.1/15.5 +34%25%0AFAIL snipe JS 毫秒 线上 23.069/23.796 这版 32.422/32.097 +38%25%0AFAIL snipe 整格毫秒（软件画图，不限速） 线上 24.1/25 这版 34.4/33.8 +39%25%0ABAD 4%0Afirst try: exit 1; 4 FAIL line(s): FAIL rush JS 毫秒 线上 12.051/11.392 这版 14.289/15.403 +27%25; BAD 4%0AFAIL rush JS 毫秒 线上 12.051/11.392 这版 14.289/15.403 +27%25%0AFAIL rush 整格毫秒（软件画图，不限速） 线上 13.2/12 这版 15/16.2 +24%25%0AFAIL snipe JS 毫秒 线上 23.294/22.532 这版 28.271/31.75 +31%25%0AFAIL snipe 整格毫秒（软件画图，不限速） 线上 24.2/23.8 这版 30/33.4 +32%25%0ABAD 4
+
+REAL FAILURE: perf_race:kart,rush,snipe [exit 1; 4 FAIL line(s): FAIL rush JS 毫秒 线上 11.083/11.245 这版 15.318/14.755 +35%; BAD 4]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 11.8 min
+::error title=RED::FAIL perf_race:kart,rush,snipe 355s%0A11.8 min
+seconds: perf_race:kart,rush,snipe 355
