@@ -333,7 +333,7 @@
     return true;
   }
   function cmLoad3() {
-    if (window.THREE) return Promise.resolve(cm3Free());
+    if (window.THREE) return new Promise(res => setTimeout(() => res(cm3Free()), 50)); // 已经载好也等一下才起 3D：按下去先看到画面
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
     return cm3Load;
   }
