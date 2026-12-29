@@ -1,0 +1,12 @@
+ok   开始 
+FRAME pool8 open 直 n=122 avg=0.509ms max=17.4
+FRAME pool8 open 横 n=114 avg=0.582ms max=21.4
+FRAME pool8 roll 直 n=158 avg=0.596ms max=4.3
+FRAME pool8 roll 横 n=158 avg=0.662ms max=6.2
+FRAME pool8 still 直 n=261 avg=0.567ms max=3.9
+FRAME pool8 still 横 n=261 avg=0.606ms max=12.2
+FRAME pool8 still3s 直 n=180 avg=0.071ms max=0.7
+FRAME pool8 still3s 横 n=181 avg=0.102ms max=2.3
+ok   结束 
+ok   没有报错 []
+ALL OK

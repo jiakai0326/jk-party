@@ -1,0 +1,12 @@
+ok   开始 
+FRAME snooker open 直 n=119 avg=0.287ms max=5.8
+FRAME snooker open 横 n=113 avg=0.426ms max=33.1
+FRAME snooker roll 直 n=158 avg=0.696ms max=18.8
+FRAME snooker roll 横 n=157 avg=0.467ms max=5.2
+FRAME snooker still 直 n=249 avg=0.536ms max=5.6
+FRAME snooker still 横 n=249 avg=0.437ms max=13.0
+FRAME snooker still3s 直 n=180 avg=0.131ms max=0.7
+FRAME snooker still3s 横 n=180 avg=0.127ms max=0.9
+ok   结束 
+ok   没有报错 []
+ALL OK
