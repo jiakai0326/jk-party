@@ -1762,8 +1762,8 @@
       },
       open(id) { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker) return false; blOpen(st, id, 1); if (g.ids.every(x => g.opened[x])) blDone(st); }); },
       openAll() { save(st => { const g = st.g; if (g.ph !== 'banker' || me.id !== g.banker || !BL.canStand(g.hands[g.banker])) return false; g.ids.forEach(id => blOpen(st, id)); blDone(st); }); },
-      next() { save(st => { if (st.g.ph !== 'done') return false; const ids = st.players.map(p => p.id).slice(0, 12); blNew(st, ids.includes(st.g.banker) && !isBot(st.g.banker) ? st.g.banker : st.hostId, ids); }); },
-      becomeBanker() { save(st => { if (st.g.ph !== 'done') return false; blNew(st, me.id, st.players.map(p => p.id).slice(0, 12)); }); },
+      next() { const r = S.g.round; save(st => { if (st.g.ph !== 'done' || st.g.round !== r) return false; /* 两个人同时按：只开一局 */ const ids = st.players.map(p => p.id).slice(0, 12); blNew(st, ids.includes(st.g.banker) && !isBot(st.g.banker) ? st.g.banker : st.hostId, ids); }); },
+      becomeBanker() { const r = S.g.round; save(st => { if (st.g.ph !== 'done' || st.g.round !== r) return false; blNew(st, me.id, st.players.map(p => p.id).slice(0, 12)); }); },
       forceNext() { save(st => { const g = st.g; if (g.ph !== 'players') return false; g.ids.forEach(id => (g.done[id] = true)); g.ph = 'banker'; }); },
     },
     render(V) { return s6Bl(V, this.acts); }, // 画面在 g_six1.js
