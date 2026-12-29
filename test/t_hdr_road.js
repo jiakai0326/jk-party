@@ -15,7 +15,7 @@ test('躲的 20 秒不算分', async () => {
   say('慢的手机当房主：开始抓的时候大家都是 0 分', worst < 2, worst); errs.push(...W.err);
 });
 test('被抓那一刻断网', async () => {
-  for (const [ms, o] of [[3000, { peer: 0 }], [11000, {}]]) { const [W, a, b, c] = await go(3, {}, SK, '0seek', o); at(b, 'pb', 0, 0, prop(b, 'stool')); at(c, 'pc', 0.8, 0); await run(W, 1500); W.cut('pb', ms); await run(W, 100); pokeAt(c, 'pb'); let told = 0; for (let i = 0; i < (ms + 6000) / 100; i++) { await run(W, 100); if (/被抓到了/.test(see(b))) told++; }
+  for (const [ms, o] of [[3000, { peer: 0 }], [11000, {}]]) { const [W, a, b, c] = await go(3, {}, SK, '0seek', o); at(b, 'pb', 0, 0, prop(b, 'stool')); at(c, 'pc', 0.8, 0); a.h().hurt.pb = 1; /* 戳两下才被抓：先算戳过一下 */ await run(W, 1500); W.cut('pb', ms); await run(W, 100); pokeAt(c, 'pb'); let told = 0; for (let i = 0; i < (ms + 6000) / 100; i++) { await run(W, 100); if (/被抓到了/.test(see(b))) told++; }
     say(`断 ${ms / 1000} 秒：回来真的变成抓的人`, !!b.h().got.pb && b.h().me.p < 0); say(`断 ${ms / 1000} 秒：有讲「被抓到了」`, told > 5, told); errs.push(...W.err); }
 });
 test('刚被抓就重开网页', async () => {

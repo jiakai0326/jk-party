@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.122.0 — 2026-12-29 19:14
+- 躲猫猫：好找、好按、有声音
+- Previous README: `docs/archive/README_2026-12-29_1914.md`
+
 ## v0.121.0 — 2026-12-29 18:51
 - 破烂航空：大家喊来喊去
 - Previous README: `docs/archive/README_2026-12-29_1851.md`
