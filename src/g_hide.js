@@ -484,7 +484,7 @@
   function hidNext() { const rn = hidG().rn; return hidSave(st => { const g = st.g; if (!g || st.game !== 'hide' || g.rn !== rn || g.ph !== 'rev') return false; g.got = {}; g.hl = null; if (rn + 1 < g.n) { g.rn = rn + 1; g.ph = 'hide'; g.facts = []; return; } g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => (g.sc[b] || 0) - (g.sc[a] || 0)); const kd = {}, who = {}; g.facts = shuffle(g.all || []).filter(f => !kd[f[1]] && (kd[f[1]] = 1)); g.facts.forEach(f => (who[f[2]] = 0)); { const L = g.facts, out = []; while (L.length && out.length < 5) { L.sort((a, b) => who[a[2]] - who[b[2]]); const f = L.shift(); who[f[2]]++; out.push(f); } g.facts = out; } award(st, g.rank); }); }
 
   // ───── 电脑 ─────
-  const HID_AI = [{ sus: 0, err: 0.5, w: 0.45, brave: 0.5, hot: 0.3 }, { sus: 0.003, err: 0.5, w: 0.5, brave: 0.75, hot: 0.7 }, { sus: 0.025, err: 0.3, w: 1.1, brave: 1, hot: 0.9 }];
+  const HID_AI = [{ sus: 0, err: 0.5, w: 0.45, brave: 0.5, hot: 0.3 }, { sus: 0.004, err: 0.4, w: 1.1, brave: 0.75, hot: 0.85 }, { sus: 0.025, err: 0.3, w: 1.1, brave: 1, hot: 0.9 }];
   function hidGo(b, x, z, near) { // 走去那里：回传要按的方向；到了回传 null
     const A = b.ai, M = hid.M; if (Math.hypot(x - b.x, z - b.z) < (near || 0.25)) { A.path = null; return null; }
     if (!A.path || Math.hypot(A.px - x, A.pz - z) > 0.5) { A.path = hidPath(M, b.x, b.z, x, z); A.px = x; A.pz = z; A.stk = 0; A.lx = b.x; A.lz = b.z; A.lt = hid.t; A.end = 0; }
