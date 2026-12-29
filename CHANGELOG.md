@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.121.0 — 2026-12-29 18:51
+- 破烂航空：大家喊来喊去
+- Previous README: `docs/archive/README_2026-12-29_1851.md`
+
 ## v0.120.0 — 2026-12-29 18:33
 - 写 feedback：一按 💬 就写，自动带上在哪里
 - Previous README: `docs/archive/README_2026-12-29_1833.md`
