@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.124.0 — 2026-12-30 00:11
+- 街头格斗整个重做、密室逃脱变 3D、碰碰车改轻
+- Previous README: `docs/archive/README_2026-12-30_0011.md`
+
 ## v0.123.0 — 2026-12-29 19:32
 - 碰碰车相扑：整个重做成 3D 游乐场
 - Previous README: `docs/archive/README_2026-12-29_1932.md`

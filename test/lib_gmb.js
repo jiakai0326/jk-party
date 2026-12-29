@@ -15,7 +15,7 @@ const host = L => L.find(p => !p.dead && p.x('role') === 'host') || L[0];
 async function begin(W, L, key, opt) { // 选游戏、按开始（不等大家按准备好）
   const h = host(L); await h.save(st => { st.game = key; st.phase = 'lobby'; st.rdy = null; st.g = {}; if (opt) st.opts[key] = { ...(st.opts[key] || {}), ...opt }; }); await W.run(500); h.lobby.start(); await W.until(() => W.db().phase === 'play' && W.db().game === key, 4000); return W.until(() => L.every(p => p.dead || p.cut || (p.st() && p.st().phase === 'play' && p.st().game === key)), 8000);
 }
-const OUT = /^(menuBtn|mic\w*|emoBtn|em|pgX|snd\w*|.*Lobby|.*Again|again|toLobby|lobbyBtn|exit|leave|back|bk|snd|help|how|full|rot|hrYes|hrNo)$|^menu/; // 不按：回大厅、再来一局、菜单
+const OUT = /^(menuBtn|mic\w*|emoBtn|fbBtn|em|pgX|snd\w*|.*Lobby|.*Again|again|toLobby|lobbyBtn|exit|leave|back|bk|snd|help|how|full|rot|hrYes|hrNo)$|^menu/; // 不按：回大厅、再来一局、菜单
 const live = p => [...p.app.memo.values(), ...p.root.kids.filter(k => k !== p.app && !k.hidden).flatMap(k => [...k.memo.values()])].filter(e => e.isConnected && !e.disabled);
 const keys = (p, no) => live(p).filter(e => (e.onclick || e.onpointerdown) && !OUT.test(e.id || '') && !(e.dataset && e.dataset.emo) && !(no && no.test(e.id || '')));
 const ev = (e, x = {}) => ({ target: e, currentTarget: e, pointerId: 1, button: 0, clientX: 50 + rnd() * 20, clientY: 20, preventDefault() {}, stopPropagation() {}, ...x });

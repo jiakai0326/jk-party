@@ -61,7 +61,7 @@ const moved = (a, b) => Object.keys(a).filter(i => b[i] && Math.hypot(a[i][0] - 
     let block = true, hit = 0; await r.h.page.route('**/db', q => { const d = q.request().postData() || ''; if (block && d.includes('"op":"update"') && d.includes('ndg_rooms')) { hit++; return q.abort(); } return q.continue(); });
     await r.h.ev(([k, o]) => { const x = window.__party.x, G = window.__party.state().g;
       if (k === 'street') x('SF').TIME = 1; if (k === 'blast') x('bl').dead[o] = { t: 5000 }; if (k === 'sumo') { x('su').cars[o].out = true; x('su').out.push(o); } if (k === 'fart') G.rings.forEach((_, i) => { x('ft').done[i] = 10; }); if (k === 'fruit') { x('az').s.over = true; x('az').fin[o] = 5; } }, [k, r.g[0].id]);
-    const sig = s => s.g.ph + '/' + (s.g.round || 0), s0 = sig(await r.g[0].st()); await sleep(14000); const mid = sig(await r.g[0].st()); block = false;
+    const sig = s => s.g.ph + '/' + (s.g.round || 0), s0 = sig(await r.g[0].st()); if (k === 'street') await until(async () => hit > 0, 70000); /* 两台一起算，测试机慢的话 1 秒的回合要等久一点 */ await sleep(k === 'street' ? 6000 : 14000); const mid = sig(await r.g[0].st()); block = false;
     say(k + ': setup, the saves at the end really failed', hit > 0, hit + ' blocked'); const ok = await until(async () => { const s = sig(await r.g[0].st()); return s !== mid && s; }, 20000);
     say(k + ': the save failed at the end, network is back: the round still ends', !!ok && mid === s0, `${s0} -> ${mid} -> ${ok || sig(await r.g[0].st())}`); await close(r);
   }

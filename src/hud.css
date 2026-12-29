@@ -92,12 +92,10 @@ body:not(.glass) .hrd-b{background:var(--h-btn);border-color:transparent;box-sha
 body:not(.glass) .hrd-b.on{background:linear-gradient(170deg,#8fabff,#3d6bf5 62%)}
 body:not(.glass) .hrd-card{background:linear-gradient(170deg,#2a4186,#182759 62%);border-color:transparent;box-shadow:var(--h-sh)}
 body:not(.glass) #bndMove{background:var(--h-box);border-color:rgba(214,226,255,.4)}
-body:not(.glass) :is(.sgk,.br-b,.ttpad button,.sl-b,.im-b){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),0 4px 10px rgba(4,10,30,.3)}
-body:not(.glass) :is(.sgk:not(.d),.br-b:not(.jump,.hit,.shoot,.sp),.ttpad button:not(.hd)){background:linear-gradient(170deg,#4a64ab,#24366f 62%)}
-body:not(.glass) :is(.sgk.d,.br-b.hit){background:linear-gradient(170deg,#ff6f91,#cf2350 62%)}
-body:not(.glass) .sgpw{border-color:#5b83ff;background:#101c48}
-body:not(.glass) .sgpw.ready{border-color:#ffe066}
-body:not(.glass) :is(.br-pad,.sgpad,.ttpad){background-color:transparent}
+body:not(.glass) :is(.br-b,.ttpad button,.sl-b,.im-b){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),0 4px 10px rgba(4,10,30,.3)}
+body:not(.glass) :is(.br-b:not(.jump,.hit,.shoot,.sp),.ttpad button:not(.hd)){background:linear-gradient(170deg,#4a64ab,#24366f 62%)}
+body:not(.glass) :is(.br-b.hit){background:linear-gradient(170deg,#ff6f91,#cf2350 62%)}
+body:not(.glass) :is(.br-pad,.ttpad){background-color:transparent}
 
 /* 勾勾乐：准备那一页 */
 body:not(.glass) .gou-pick{background:linear-gradient(180deg,rgba(12,21,54,0),rgba(12,21,54,.86) 20%,rgba(12,21,54,.96))}

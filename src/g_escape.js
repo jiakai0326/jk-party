@@ -1,5 +1,6 @@
   // ═════════ 🔐 密室逃脱：全队一起逃出 5 间上锁的房间 ═════════
   // 每一间的线索拆开分在每个人手机上（g.deal），没有人自己解得出来，要讲出来。
+  // 平常画 3D（g_escape3.js）；载不到 three.js 或手机画不动就画这里的平面版，两边用同一份状态、同一组动作。
   // 状态全在 st.g：types 这局 5 间是哪几种、ri 第几间、r 这一间的题（每种题都有出题器，保证只有一个解）、
   // deal 谁拿哪几张线索、op 谁操作、end 倒数到几点（答错 / 提示就把 end 往前扣）。
   // 房主的手机当时钟：时间到、开下一间、「同步门」判谁按住。按住的讯号不进状态，走 bcast（escH / escL）。
@@ -301,7 +302,7 @@
 
   // ───────── 时钟（每 0.2 秒）：倒数、房主判时间到 / 开下一间 / 同步门 ─────────
   const ezClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  function ezStop() { if (ez) { clearInterval(ez.iv); ez = null; } }
+  function ezStop() { if (ez) { clearInterval(ez.iv); clearTimeout(ez.endT); ez = null; } ez3Free(); }
   function ezInit(V) {
     const K = 'esc:' + V.code + ':' + V.gid, g = V.g;
     if (!ez || ez.key !== K) { ezStop(); ez = { key: K, hold: {}, hh: {}, once: {}, tapAt: {} }; ez.iv = setInterval(ezTick, 200); }
@@ -311,7 +312,7 @@
   function ezOnce(k, f) { const now = Date.now(); if (now - (ez.once[k] || 0) < 3000) return; ez.once[k] = now; f(); }
   function ezTick() {
     const g = ezS(); if (!g || !ez) return;
-    ezPaint(g);
+    ezPaint(g); ez3Sync(g);
     const now = ezNow(g), boss = role === 'host' || !online.has(S.hostId); // 房主不在：别人晚 5 秒接手
     if (g.ph === 'run') {
       if (now >= g.end + (role === 'host' ? 0 : 5000) && boss) ezOnce('to', () => save(st => { const q = st.g; if (!q || !q.types || q.ph !== 'run' || ezNow(q) < q.end) return false; ezLog(q, 1); q.ph = 'lose'; q.left = 0; stampRes(st, Object.fromEntries(q.ids.map(id => [id, 0]))); }));
@@ -617,5 +618,5 @@
     },
     view: st => st.g, stop: ezStop,
     onMsg(m) { if (!ez) return; if (m.t === 'escH' && role === 'host') ez.hh[m.id] = { h: Array.isArray(m.h) ? m.h.map(Number) : [], at: Date.now() }; else if (m.t === 'escL' && role !== 'host') ez.lamp = { m: m.m || [], p: +m.p || 0, at: Date.now() }; },
-    render(V) { const g = V.g; ezInit(V); return g.ph === 'win' || g.ph === 'lose' ? ezEndHTML(V) : g.ph === 'door' ? ezDoorHTML(V) : ezRunHTML(V); },
+    render(V) { const g = V.g; ezInit(V); const M = ez3Mode(g); if (M) return ez3HTML(V, M); return g.ph === 'win' || g.ph === 'lose' ? ezEndHTML(V) : g.ph === 'door' ? ezDoorHTML(V) : ezRunHTML(V); },
   };
