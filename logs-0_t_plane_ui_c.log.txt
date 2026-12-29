@@ -1,0 +1,20 @@
+ok   选好货 → 去机场 
+ok   一开始：面前有人，手上有护照 [0,"desk"]
+ok   盖章：他走去登机门，两台都看到 
+ok   另一个人在看行李 1
+ok   说危险：他走掉 
+ok   搬货 
+ok   放上输送带 
+ok   关门 → 起飞 {"on":[[0,40,""]],"bx":{"hen":0,"ball":0.5},"m":-40,"sx":{"3udfb9ll":{"st":1,"bx":1},"q12cr9zv":{"rj":1}}}
+FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object
+    at Object.assign (<anonymous>)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:277)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_plane_ui.js:5:230)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:56:44
+    at pic (/home/runner/work/jk-party/jk-party/test/t_plane_ui.js:54:118)
+    at async /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:56:3 {
+  log: []
+}

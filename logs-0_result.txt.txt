@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:c 113s lane 1 | exit 1; 1 FAIL line(s): FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object | will run it again alone
+    | FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object
+RERUN t_plane_ui:c alone (try 2 of 2) ...
+FAIL t_plane_ui:c 109s lane 1 | exit 1; 1 FAIL line(s): FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object
+::error title=FAIL t_plane_ui c (twice)::second try: exit 1; 1 FAIL line(s): FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object%0AFAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object%0Afirst try: exit 1; 1 FAIL line(s): FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object%0AFAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object
+
+REAL FAILURE: t_plane_ui:c [exit 1; 1 FAIL line(s): FAIL ERR page.evaluate: TypeError: Cannot convert undefined or null to object]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.7 min
+::error title=RED::FAIL t_plane_ui:c 113s%0A3.7 min
+seconds: t_plane_ui:c 113
