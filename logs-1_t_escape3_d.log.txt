@@ -1,0 +1,14 @@
+ok   maze 3D 做好 
+build {"calls":31,"tris":34952,"tex":21,"geo":29}
+ok   maze 直的：机关全部看得到 
+ok   maze 之后走进下一间 
+ok   wire 3D 做好 
+build {"calls":71,"tris":36431,"tex":35,"geo":67}
+ok   wire 直的：机关全部看得到 
+ok   wire 之后走进下一间 
+ok   sync 3D 做好 
+build {"calls":35,"tris":35603,"tex":23,"geo":36}
+ok   sync 直的：机关全部看得到 
+ok   sync 之后走进下一间 
+ok   没有报错 
+PASS 密室逃脱 3D d

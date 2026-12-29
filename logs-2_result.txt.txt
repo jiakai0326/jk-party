@@ -1,0 +1,34 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_escape3:a 540s lane 1 | timeout 540 s; 9 FAIL line(s): FAIL 点纸：飞到眼前 | will run it again alone
+    | FAIL 点纸：飞到眼前
+    | FAIL 再点一下：收好
+    | FAIL 提示：扣 45 秒，两台都看到
+    | FAIL 第 2 间 sym 用 3D 解开 错 1
+    | FAIL 走进第 3 间
+    | FAIL 第 3 间 sym 用 3D 解开 错 1
+    | FAIL 走进第 4 间
+    | FAIL 第 4 间 maze 用 3D 解开 错 1
+    | FAIL 走进第 5 间
+    | lane: TIMEOUT after 540 s, killed
+RERUN t_escape3:a alone (try 2 of 2) ...
+FAIL t_escape3:a 540s lane 1 | timeout 540 s; 13 FAIL line(s): FAIL 点纸：飞到眼前 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 点纸：飞到眼前
+    | FAIL 再点一下：收好
+    | FAIL 提示：扣 45 秒，两台都看到
+    | FAIL 第 2 间 sym 用 3D 解开 错 3
+    | FAIL 走进第 3 间
+    | FAIL 第 3 间 sym 用 3D 解开 错 3
+    | FAIL 走进第 4 间
+    | FAIL 第 4 间 sym 用 3D 解开 错 3
+    | FAIL 走进第 5 间
+    | FAIL 第 5 间 maze 用 3D 解开 错 3
+    | FAIL 赢了
+    | FAIL 门开了才出成绩
+    | FAIL 3D 收干净
+    | lane: TIMEOUT after 540 s, killed
+::error title=FAIL t_escape3 a (twice)::second try: timeout 540 s; 13 FAIL line(s): FAIL 点纸：飞到眼前%0AFAIL 点纸：飞到眼前%0AFAIL 再点一下：收好%0AFAIL 提示：扣 45 秒，两台都看到%0AFAIL 第 2 间 sym 用 3D 解开 错 3%0AFAIL 走进第 3 间%0AFAIL 第 3 间 sym 用 3D 解开 错 3%0AFAIL 走进第 4 间%0AFAIL 第 4 间 sym 用 3D 解开 错 3%0AFAIL 走进第 5 间%0AFAIL 第 5 间 maze 用 3D 解开 错 3%0AFAIL 赢了%0AFAIL 门开了才出成绩%0AFAIL 3D 收干净%0Alane: TIMEOUT after 540 s, killed%0Afirst try: timeout 540 s; 9 FAIL line(s): FAIL 点纸：飞到眼前%0AFAIL 点纸：飞到眼前%0AFAIL 再点一下：收好%0AFAIL 提示：扣 45 秒，两台都看到%0AFAIL 第 2 间 sym 用 3D 解开 错 1%0AFAIL 走进第 3 间%0AFAIL 第 3 间 sym 用 3D 解开 错 1%0AFAIL 走进第 4 间%0AFAIL 第 4 间 maze 用 3D 解开 错 1%0AFAIL 走进第 5 间%0Alane: TIMEOUT after 540 s, killed
+
+REAL FAILURE: t_escape3:a [timeout 540 s; 13 FAIL line(s): FAIL 点纸：飞到眼前]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_escape3:a 540s%0A18.0 min
+seconds: t_escape3:a 540

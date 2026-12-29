@@ -1,0 +1,14 @@
+ok   code 3D 做好 
+build {"calls":54,"tris":67056,"tex":25,"geo":47}
+ok   code 直的：机关全部看得到 
+ok   code 之后走进下一间 
+ok   cipher 3D 做好 
+build {"calls":57,"tris":107612,"tex":22,"geo":49}
+ok   cipher 直的：机关全部看得到 
+ok   cipher 之后走进下一间 
+ok   sym 3D 做好 
+build {"calls":52,"tris":110970,"tex":40,"geo":51}
+ok   sym 直的：机关全部看得到 
+ok   sym 之后走进下一间 
+ok   没有报错 
+PASS 密室逃脱 3D c
