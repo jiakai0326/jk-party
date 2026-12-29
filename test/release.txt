@@ -115,6 +115,7 @@ t_shoot:fin 100
 t_shootlay 90
 t_idle:tetris 40
 t_hide_qa 170
+t_hide_ui 120 opt
 t_kart_qa 170
 t_data 75
 # 登入、数据隐私、挑战 QA、第一次来的朋友（2026-12-25）
@@ -228,6 +229,7 @@ t_cup_road 170
 t_upd 210
 # 躲猫猫整条路（纯 node，几部手机真的玩）：房主锁屏、断网时被抓、重开网页、分身、旁边看的房主、电脑让位
 t_hdr_road 130
+t_hide_play 110
 # 回合制、猜词、小合作游戏（纯 node，几部手机真的按按钮）：全部游戏同一张清单、手机时间不一样、人走了、同一秒按、秘密、你画我猜的画
 t_gmb_all:1of5 300
 t_gmb_all:2of5 300
@@ -267,6 +269,10 @@ t_ngt_next 5
 t_ngt_night 65
 # 换房间：上一间没存完的事不会存到新的房间、房主不见的钟、排行和比分赛不会带过去、动作和 3D 游戏玩到一半换（2026-12-27，前三个纯 node）
 t_rm3_room 1
+t_escape_sol:40 110
+t_escape 105
+t_escape3:a 180
+t_escape3:b 165
 t_rm3_move:a 61
 t_rm3_move:b 175
 t_rm3_move:c 105
@@ -298,3 +304,6 @@ t_plane_ui:b 110
 t_plane_ui:c 110
 t_plane_ui:d 110
 t_plane_ui:e 110
+t_plane_ui:f 110
+t_slope_path 90
+t_slope_shot 45
