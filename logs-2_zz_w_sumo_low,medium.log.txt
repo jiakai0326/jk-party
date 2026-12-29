@@ -1,0 +1,30 @@
+W sumo low tri 44447 max 44557 draw 62 (main 44447/62) js 4.1 fps 7.8 lights 2/0 shadow true true pr 1 390x718 geo 66 tex 31 ph play | all play:44447/62 play:42753/77 play:43077/79 play:42179/74
+P   sumo low I448  Sphere 18 =8064/1
+P   sumo low wkworld Buffer 5294 =5294/1
+P   sumo low wk Buffer 832 =4992/6
+P   sumo low I53  Capsule 50 =2650/1
+P   sumo low I12  Buffer 36 =2160/5
+P   sumo low I70  Sphere 30 =2100/1
+P   sumo low I53  Sphere 36 =1908/1
+P   sumo low S  Buffer 1425 =1425/1
+P   sumo low I44  Sphere 30 =1320/1
+P   sumo low wk Buffer 1304 =1304/1
+P   sumo low wkworld Sphere 1216 =1216/1
+P   sumo low  Buffer 1152 =1152/1
+P   sumo low S  Buffer 1146 =1146/1
+P   sumo low wk Buffer 1002 =1002/1
+W sumo medium tri 50723 max 50807 draw 86 (main 50723/86) js 4.1 fps 8.3 lights 2/1 shadow true true pr 1 390x718 geo 91 tex 40 ph play | all play:46739/63 play:50723/86 play:49953/85 play:40910/55
+P   sumo medium I448  Sphere 18 =8064/1
+P   sumo medium wkworld Buffer 5294 =5294/1
+P   sumo medium wk Buffer 832 =4160/5
+P   sumo medium wkol Buffer 832 =4160/5
+P   sumo medium I53  Capsule 50 =2650/1
+P   sumo medium I12  Buffer 36 =2160/5
+P   sumo medium I70  Sphere 30 =2100/1
+P   sumo medium wk Buffer 1002 =2004/2
+P   sumo medium I53  Sphere 36 =1908/1
+P   sumo medium wk Buffer 184 =1840/10
+P   sumo medium wk Buffer 1736 =1736/1
+P   sumo medium I44  Sphere 30 =1320/1
+P   sumo medium wkworld Sphere 1216 =1216/1
+P   sumo medium  Buffer 1152 =1152/1

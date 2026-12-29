@@ -1,0 +1,30 @@
+W movers low tri 28896 max 28904 draw 35 (main 28896/35) js 1.8 fps 11.1 lights 2/0 shadow true true pr 1 390x718 geo 46 tex 39 ph play | all play:28874/32 play:28884/38 play:28896/35 play:28892/37
+P   movers low wk Buffer 3435 =3435/1
+P   movers low I121 wktuft Buffer 18 =2178/1
+P   movers low I83 wktuft Buffer 18 =1494/1
+P   movers low S  Buffer 1425 =1425/1
+P   movers low wkworld Buffer 1320 =1320/1
+P   movers low S  Buffer 1320 =1320/1
+P   movers low I73 wktuft Buffer 18 =1314/1
+P   movers low wk Buffer 1296 =1296/1
+P   movers low I72 wktuft Buffer 18 =1296/1
+P   movers low S  Buffer 1260 =1260/1
+P   movers low wk Buffer 1234 =1234/1
+P   movers low S  Buffer 1226 =1226/1
+P   movers low wkworld Sphere 1216 =1216/1
+P   movers low S  Buffer 1146 =1146/1
+W movers medium tri 61336 max 61988 draw 62 (main 46075/50) js 3.7 fps 6.7 lights 2/1 shadow true true pr 1 390x718 geo 62 tex 42 ph play | all play:52774/52 play:44075/52 play:44119/52 play:61336/62
+P   movers medium wk Buffer 3435 =3435/1
+P   movers medium wkol Buffer 3435 =3435/1
+P   movers medium I121 wktuft Buffer 18 =2178/1
+P   movers medium wk Buffer 2142 =2142/1
+P   movers medium wkol Buffer 2142 =2142/1
+P   movers medium wk Buffer 1903 =1903/1
+P   movers medium wkol Buffer 1903 =1903/1
+P   movers medium I83 wktuft Buffer 18 =1494/1
+P   movers medium S  Buffer 1425 =1425/1
+P   movers medium wkworld Buffer 1320 =1320/1
+P   movers medium S  Buffer 1320 =1320/1
+P   movers medium I73 wktuft Buffer 18 =1314/1
+P   movers medium wk Buffer 1296 =1296/1
+P   movers medium I72 wktuft Buffer 18 =1296/1

@@ -1,0 +1,45 @@
+W plane high tri 138940 max 176760 draw 116 (main 103850/94) js 5.5 fps 4.4 lights 2/1 shadow true true pr 1 390x718 geo 86 tex 41 ph fly | all pick:123136/84 pick:124116/88 pick:123136/86 fly:138940/116 fly:108852/42 fly:99284/42 fly:101706/48 fly:101526/48 fly:101248/47
+P   plane high wk Buffer 19438 =19438/1
+P   plane high wkol Buffer 19438 =19438/1
+P   plane high I18 wk Buffer 450 =8100/1
+P   plane high wk Buffer 4618 =4618/1
+P   plane high wkol Buffer 4618 =4618/1
+P   plane high wk Buffer 3504 =3504/1
+P   plane high wkol Buffer 3504 =3504/1
+P   plane high wk Buffer 2720 =2720/1
+P   plane high wkol Buffer 2720 =2720/1
+P   plane high wkworld Buffer 1320 =1320/1
+P   plane high wkworld Sphere 1216 =1216/1
+P   plane high wk Buffer 434 =868/2
+P   plane high wkol Buffer 434 =868/2
+P   plane high wk Buffer 380 =380/1
+W sumo high tri 96657 max 98701 draw 109 (main 78461/83) js 4.4 fps 6.1 lights 2/1 shadow true true pr 1 390x718 geo 94 tex 41 ph play | all play:95418/90 play:94941/102 play:96657/109 play:90599/107 play:92205/113
+P   sumo high I448  Sphere 35 =15680/1
+P   sumo high wk Buffer 1722 =8610/5
+P   sumo high wkol Buffer 1722 =8610/5
+P   sumo high I53  Capsule 126 =6678/1
+P   sumo high wkworld Buffer 5294 =5294/1
+P   sumo high I53  Sphere 80 =4240/1
+P   sumo high wk Buffer 2692 =2692/1
+P   sumo high wk Buffer 248 =2480/10
+P   sumo high I12  Buffer 36 =2160/5
+P   sumo high I53  Sphere 40 =2120/1
+P   sumo high I70  Sphere 30 =2100/1
+P   sumo high wk Buffer 1002 =2004/2
+P   sumo high I44  Sphere 30 =1320/1
+P   sumo high wk Buffer 1240 =1240/1
+W movers high tri 90233 max 90237 draw 67 (main 64569/47) js 2.8 fps 5.0 lights 2/1 shadow true true pr 1 390x718 geo 58 tex 40 ph play | all play:90205/62 play:90231/69 play:90219/75 play:90233/67
+P   movers high wk Buffer 4530 =4530/1
+P   movers high wkol Buffer 4530 =4530/1
+P   movers high wk Buffer 3422 =3422/1
+P   movers high wkol Buffer 3422 =3422/1
+P   movers high wk Buffer 2848 =2848/1
+P   movers high wkol Buffer 2848 =2848/1
+P   movers high wk Buffer 2342 =2342/1
+P   movers high wkol Buffer 2342 =2342/1
+P   movers high I121 wktuft Buffer 18 =2178/1
+P   movers high wk Buffer 2142 =2142/1
+P   movers high wkol Buffer 2142 =2142/1
+P   movers high wk Buffer 2029 =2029/1
+P   movers high wkol Buffer 2029 =2029/1
+P   movers high wk Buffer 1903 =1903/1
