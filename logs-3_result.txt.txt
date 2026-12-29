@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_win 3s lane 1 | exit 1; 3 FAIL line(s): FAIL 枪战组队：平手也有记; BAD 3 | will run it again alone
+    | FAIL 枪战组队：平手也有记
+    | FAIL 贪吃蛇抢地盘组队：平手也有记
+    | FAIL 贪吃蛇组队：平手也有记
+    | BAD 3 ERRORS []
+RERUN t_win alone (try 2 of 2) ...
+FAIL t_win 3s lane 1 | exit 1; 3 FAIL line(s): FAIL 枪战组队：平手也有记; BAD 3 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 枪战组队：平手也有记
+    | FAIL 贪吃蛇抢地盘组队：平手也有记
+    | FAIL 贪吃蛇组队：平手也有记
+    | BAD 3 ERRORS []
+::error title=FAIL t_win (twice)::second try: exit 1; 3 FAIL line(s): FAIL 枪战组队：平手也有记; BAD 3%0AFAIL 枪战组队：平手也有记%0AFAIL 贪吃蛇抢地盘组队：平手也有记%0AFAIL 贪吃蛇组队：平手也有记%0ABAD 3 ERRORS []%0Afirst try: exit 1; 3 FAIL line(s): FAIL 枪战组队：平手也有记; BAD 3%0AFAIL 枪战组队：平手也有记%0AFAIL 贪吃蛇抢地盘组队：平手也有记%0AFAIL 贪吃蛇组队：平手也有记%0ABAD 3 ERRORS []
+
+REAL FAILURE: t_win [exit 1; 3 FAIL line(s): FAIL 枪战组队：平手也有记; BAD 3]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.1 min
+::error title=RED::FAIL t_win 3s%0A0.1 min
+seconds: t_win 3
