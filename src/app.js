@@ -1334,8 +1334,8 @@
     if (n >= 5) return Math.floor(Math.min((maxH - 6) / 2 / 1.4, (vw - 56) / 3, 86));
     return Math.floor(Math.min(maxH / 1.4, (vw - 40 - (Math.max(n, 1) - 1) * 8) / Math.max(n, 2.4), 96));
   }
-  function handHTML(cards, { open, top, bottom, newFrom = 99, eo } = {}) {
-    const n = cards.length, W = handW(n);
+  function handHTML(cards, { open, top, bottom, newFrom = 99, eo, w } = {}) {
+    const n = cards.length, W = w || handW(n);
     const idx = Object.fromEntries(cards.map((c, i) => [c.id, i]));
     const one = c => { const i = idx[c.id]; const nw = i >= newFrom; return `<span class="hc ${nw ? (eo ? 'dealt2' : 'dealt') : ''}" style="--d:${nw ? (i - newFrom) * 110 : 0}ms${nw && eo ? ';--eo:' + -Math.round(eo(i)) + 'ms' : ''}">${squeezeHTML(c, W, open)}</span>`; };
     if (n >= 5) {
@@ -1521,6 +1521,7 @@
       rps(k) { save(st => ndgRps(st, me.id, k)); },
       rpsSkip() { save(st => { const r = st.g.rps; if (st.g.phase !== 'rps') return false; for (const id of [r.a, r.b]) if (r.p[id] == null) return ndgRps(st, id, Math.floor(Math.random() * 3)); }); },
     },
+    onMsg(m) { if (m.t === 'nm' && m.id !== me.id) ndgPoke(m.id); },
     onPeek() {
       if (!S || S.phase !== 'play' || S.game !== 'ndg') return;
       const g = S.g, h = g.hands[me.id] || [];
@@ -1565,7 +1566,7 @@
       const center = `<div class="tc">
         <div class="tc-st">第 ${g.round} 局　${g.phase === 'dice' ? (g.dice.length ? '摇骰子定底注' : '房主定的底注') : STAGE_NAME[g.stage]}</div>
         <div class="tc-row">${g.dice.length ? `<div class="dice ${g.phase === 'dice' ? 'rolling' : ''}">${dice}</div>` : ''}<div class="ante ${g.phase === 'dice' ? 'pop' : ''}">底注<b>${g.ante}</b></div></div>
-        <div class="tc-cards"><div class="deck" id="deck"></div>${g.community.map((c, i) => `<span class="cc ${newComm(i) ? 'flipin' : ''}">${faceHTML(c, 42, 'sm')}</span>`).join('')}</div>
+        <button class="ndg-mu" id="ndgMush" aria-label="蘑菇">🍄</button><div class="tc-cards"><div class="deck" id="deck"></div>${g.community.map((c, i) => `<span class="cc ${newComm(i) ? 'flipin' : ''}">${faceHTML(c, 42, 'sm')}</span>`).join('')}</div>
         ${sw.length && (g.phase === 'comm1' || g.phase === 'deal') ? `<div class="tc-n">鬼牌换新牌：${sw.map(id => esc(pname(id))).join('、')}</div>` : ''}
         ${sitting.length ? `<div class="tc-n">下一局加入：${sitting.map(p => esc(p.name)).join('、')}</div>` : ''}
       </div>`;
@@ -1578,7 +1579,7 @@
       let hand = '', arrEv = null, arrBest = null, tipTx = '', picking = false, pickEv = null, pickBest = null;
       if (arranging) {
         if (!ui.arr || ui.arr.length !== 5 || ui.arr.some(id => !myH.find(c => c.id === id))) ui.arr = [3, 4, 0, 1, 2].map(i => myH[i].id);
-        const by = Object.fromEntries(myH.map(c => [c.id, c])), W = handW(5);
+        const by = Object.fromEntries(myH.map(c => [c.id, c])), W = ndgW(5);
         arrEv = NDG.evalOne(3, myH, [], ui.arr.slice(2)); arrBest = NDG.evalOne(3, myH, []);
         const one = id => `<button class="hc arrc ${ui.sel === id ? 'sel' : ''}" data-arr="${esc(id)}">${faceHTML(by[id], W)}</button>`;
         hand = `<div class="hrow">${ui.arr.slice(0, 2).map(one).join('')}</div><div class="hrow arrb ${arrEv.cat ? 'ok' : ''}">${ui.arr.slice(2).map(one).join('')}</div>`;
@@ -1589,13 +1590,13 @@
         picking = true;
         const all7 = [...myH, ...g.community], ok = id => all7.some(c => c.id === id);
         ui.pick = (ui.pick || []).filter(ok);
-        const W = handW(5), one = c => `<button class="hc arrc ${ui.pick.includes(c.id) ? 'sel' : ''}" data-p4="${esc(c.id)}">${faceHTML(c, W)}</button>`;
+        const W = ndgW(5, true), one = c => `<button class="hc arrc ${ui.pick.includes(c.id) ? 'sel' : ''}" data-p4="${esc(c.id)}">${faceHTML(c, W)}</button>`;
         hand = `<div class="hrow p4c"><span>公牌</span>${g.community.map(one).join('')}</div><div class="hrow">${myH.slice(0, 2).map(one).join('')}</div><div class="hrow">${myH.slice(2).map(one).join('')}</div>`;
         pickEv = ui.pick.length === 5 ? NDG.evalOne(4, myH, g.community, ui.pick) : null; pickBest = NDG.evalOne(4, myH, g.community);
         tipTx = ui.pick.length === 5 ? `你挑的：${pickEv.label}` : `从 7 张里面挑 5 张（已经挑 ${ui.pick.length} 张）`;
       } else if (inMe && myH.length) {
         const lay = myOpen && layout(V.you, myH, myEv);
-        hand = lay ? handHTML(myH, { open: true, top: lay.top, bottom: lay.bottom }) : handHTML(myH, { open: myOpen, newFrom });
+        hand = lay ? handHTML(myH, { open: true, top: lay.top, bottom: lay.bottom, w: ndgW(myH.length) }) : handHTML(myH, { open: myOpen, newFrom, w: ndgW(myH.length) });
       }
       const meP = V.players.find(p => p.id === V.you) || { chips: 0 };
       const mep = inMe ? `<div class="mep">
@@ -1603,7 +1604,7 @@
             ${myEv && myOpen && myEv.label ? `<span class="lab">${esc(myEv.label)}</span>` : ''}${myD != null && showRes && !paying ? `<span class="mdl ${myD > 0 ? 'up' : myD < 0 ? 'dn' : ''}">${sign(myD)}</span>` : ''}
             ${picking ? `<span class="tip ${pickEv ? 'ok' : ''}">${esc(tipTx)}</span>` : arranging ? `<span class="tip ${arrEv.cat ? 'ok' : ''}">${esc(tipTx)}</span>` : !myOpen && myH.some(c => !peeked[c.id]) ? `<span class="tip">按住牌边慢慢拉开，点两下直接翻</span>` : ''}</div>
           ${g.stage === 4 && g.community.length && myH.length && !picking ? `<div class="mycomm"><span>公牌</span>${g.community.map(c => faceHTML(c, 46, 'sm')).join('')}<span>+ 你的 5 张，挑最好的 5 张比</span></div>` : ''}
-          <div class="hand">${hand || '<span class="hint">等发牌</span>'}</div>
+          ${showRes && R && !paying ? ndgMine(R, V.you) : ''}<div class="hand">${hand || '<span class="hint">等发牌</span>'}</div>
         </div>` : `<div class="mep"><p class="hint center">这局你在旁边看，下一局自动加入</p></div>`;
       // 下面的按钮
       let bar = '', act = null;
@@ -1654,8 +1655,9 @@
           + (isHost && !isBot(zid) && O.auto !== 'all' ? `<button class="pill ${ndgCanAuto(O, zid) ? 'on' : ''}" id="zAuto">${ndgCanAuto(O, zid) ? '✓ 他有「帮我自动排」按钮（点一下拿掉）' : '给他「帮我自动排」按钮'}</button>` : '');
         zoom = zoomHTML(zid, g.hands[zid], ev ? ev.label : '', extra);
       }
-      const html = `<div class="smain" style="--el:-${Math.round(fx.t(pk))}ms">
-          <div class="tbl ${others.length >= 7 ? 'tight' : ''} ${paying ? 'paying' : ''}"><div class="felt"></div><button class="pill rulesbtn" id="ndgRules">📜 规则</button>${center}${seats}${showRes && !paying && !sheet ? `<button class="pill back" id="showHide">${g.phase === 'end' ? '看结算' : '看这关谁赢谁输'}</button>` : ''}${rpsBox}</div>
+      const last = g.phase === 'deal' && inMe && waitOpen.length === 1 && waitOpen[0] === V.you && others.length > 0; // 只剩我没开
+      const html = `<div class="smain ndg s${g.stage}" style="--el:-${Math.round(fx.t(pk))}ms">
+          <div class="tbl ${others.length >= 7 ? 'tight' : ''} ${paying ? 'paying' : ''}"><div class="felt"></div>${last ? '<div class="ndg-last">全部人在等你！</div>' : ''}<button class="pill rulesbtn" id="ndgRules">📜 规则</button>${center}${seats}${showRes && !paying && !sheet ? `<button class="pill back" id="showHide">${g.phase === 'end' ? '看结算' : '看这关谁赢谁输'}</button>` : ''}${rpsBox}</div>
           ${mep}${sheet}
         </div>
         <div class="bar">${bar}</div>${zoom}${ui.ndgRules ? NDG_RULES : ''}`;
@@ -1675,6 +1677,7 @@
           on('forceOpen', () => confirm('还没开牌：' + waitOpen.map(pname).join('、') + '。直接开？') && A.reveal());
           on('showHide', () => { if (g.phase === 'end') ui.hideShow = !ui.hideShow; else ui.wantSheet = !ui.wantSheet; render(); });
           on('open4', () => { if (!ui.pick || ui.pick.length !== 5) return; sfx.card(); sfx.flip(0.06); fx.vib(30); A.open(ui.pick.slice()); });
+          on('ndgMush', () => ndgPoke()); if (last && fx.once(pk + ':last')) { sfx.drum(); fx.vib([40, 40, 40]); }
           on('ndgRules', () => { ui.ndgRules = true; render(); }); on('rulesX', () => { ui.ndgRules = false; render(); });
           $$('[data-ante]').forEach(b => (b.onclick = () => { sfx.tap(); save(st => { st.opts.ndg = { ...(st.opts.ndg || {}), ante: +b.dataset.ante }; if (st.g.phase === 'dice') { const k = +b.dataset.ante; if (k > 0) { st.g.dice = []; st.g.ante = k; } else { const r = NDG.rollAnte(); st.g.dice = r.dice; st.g.ante = r.ante; } } }); }));
           on('pickAuto', () => { ui.pick = pickBest.used.slice(); sfx.card(); render(); });
@@ -1691,10 +1694,11 @@
             if (g.phase === 'deal' && newFrom < 99) for (let i = 0; i < Math.min(7, g.inRound.length + 1); i++) sfx.card(0.1 + i * 0.08);
             if (g.phase === 'comm1' || (g.phase === 'deal' && g.stage === 4)) sfx.flip(0.15);
           }
-          others.forEach(id => { if (g.phase === 'deal' && opened[id] && fx.once(pk + ':os:' + id)) { sfx.card(); sfx.flip(0.08); } });
+          others.forEach(id => { if (g.phase === 'deal' && opened[id] && fx.once(pk + ':os:' + id)) { sfx.card(); sfx.flip(0.08); ndgShout(id, evOf(id), V.you); } });
+          if (g.phase === 'deal' && opened[V.you] && myEv && fx.once(pk + ':os:me')) ndgShout(V.you, myEv, V.you);
           // 牌都翻过了（例如第四关没有新牌）：等一下就自动亮牌
           if (g.phase === 'deal' && inMe && !opened[V.you] && allPeeked && g.stage < 3 && fx.once(pk + ':auto')) setTimeout(() => { if (ui.pk === pk) A.open(); }, g.stage === 4 ? 1300 : 300);
-          if (paying) payFx(pk, rows.slice().sort((a, b) => b.stage - a.stage).map(r => r.id), R.duels, V.you, () => { ui.paid = pk; const mine = rows.find(r => r.id === V.you); if (mine && mine.stage < 0) sfx.lose(); render(); });
+          if (paying) ndgPay(pk, rows.slice().sort((a, b) => b.stage - a.stage).map(r => r.id), R, V.you, () => { ui.paid = pk; const mine = rows.find(r => r.id === V.you); if (mine && mine.stage < 0) sfx.lose(); render(); });
           // 电脑一个一个开牌（房主的手机帮它们开）
           if (isHost && !ndgT) ndgT = setInterval(() => {
             const s = S && S.phase === 'play' && S.game === 'ndg' && S.g;
