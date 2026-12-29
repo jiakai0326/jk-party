@@ -175,6 +175,10 @@
       if (g.index) for (let i = 0; i < g.index.count; i++) I.push(b + g.index.getX(i)); else for (let i = 0; i < p.count; i++) I.push(b + i); g.dispose(); }
     const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); o.setAttribute('color', new T.Float32BufferAttribute(C, 3)); o.setIndex(I); return o;
   }
+  function rcIdx(g) { // 一样位置的点只留一个（平面上色、不用光的多面体用）：圆树 240 个点变 42 个，画出来一样
+    const p = g.attributes.position, M = new Map(), P = [], I = []; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1e4)).join(); let n = M.get(k); if (n == null) { M.set(k, (n = P.length / 3)); P.push(p.getX(i), p.getY(i), p.getZ(i)); } I.push(n); }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(P, 3)); o.setIndex(I); g.dispose(); return o;
+  }
   const rcFunH = (g, id) => (g.fun && typeof g.fun[id] === 'string' ? `<small class="fun">${esc(g.fun[id])}</small>` : '');
   // ── 小工具 ──
   const katG = () => S && S.phase === 'play' && S.game === 'kart' && S.g;
