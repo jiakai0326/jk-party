@@ -399,6 +399,7 @@ t_chal_part 15
 t_hunt2 90
 t_hunt3 150
 t_hunt4 200
+t_hunt5 600
 
 # ⚖️🦎🚕🚀 二选一、变色龙、盲人司机、太空内鬼：没揭晓看不出、拉票、指人、喇叭赶牛、破坏、断线重开（纯 node）；t_four1_shot = 拍图
 t_four1 20
