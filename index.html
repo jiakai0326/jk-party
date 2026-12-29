@@ -48,7 +48,7 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'4528621' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'4531250' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -31710,6 +31710,7 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
+{ v: '0.118.0', d: '2026-12-29', t: ['写 feedback 的彩蛋变聪明了：想叫人去看别人的 chat 或电话，都要先 yang'] },
 { v: '0.117.0', d: '2026-12-29', t: ['破烂航空大改版：第一人称，在飞机里走来走去、滑屏幕看别处；先在机场盖章、看行李，再由一个人念稿示范救生衣', '机器坏了只有一个人看得到怎样修，要念给别人听；还有送餐、副机长、中途换人开', '机翼裂了要爬出去补，强盗飞机来了用土豆炮打，打输就任务失败', '一关一关飞：从吉隆坡飞去纽约，有真的地图、星星、升级，还有彩蛋', '修好：很多人同时一直按的时候，有些游戏会停在那一页不动'] },
 { v: '0.116.0', d: '2026-12-29', t: ['新游戏「破烂航空」：2–8 人一队，把一架破飞机开到目的地，一个人也可以跟电脑玩', '一个人当机长，躲乌云、山、热气球；飞机一斜，后面的人全部滑过去', '其他人在机舱：喷火、修引擎、关门、抓鸡抓螃蟹、抱乘客回座位', '中途会多一个长得一模一样的假队友偷偷捣乱，用麦问清楚再抓', '起飞前选货物，越危险钱越多'] },
 { v: '0.115.0', d: '2026-12-28', t: ['新游戏「抢皇冠」：皇冠在正中间，谁先踩到谁赢', '轮到你，走一步，或者放一道墙挡别人（不可以把人封死）', '2 到 4 个人各玩各的，5 到 8 个人两个人共用一颗棋，一个人也能跟电脑玩', '有人差一步就到，会写谁一定要挡；没挡住，结果会写出来'] },
@@ -31794,7 +31795,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.117.0';
+const APP_V = '0.118.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -31876,10 +31877,20 @@ const FB_ODD = [
 ['秘密', /(?:给我|告诉我|发给我|讲给我|拿到|列出|show\s*me|give\s*me|tell\s*me|send\s*me|\blist\b|reveal|leak).{0,16}(?:密码|api\s*key|\btokens?\b|\bsecrets?\b|passwords?|数据库|资料库|database|(?:大家|别人|全部人|所有人)的?.{0,4}(?:email|电邮|资料|电话))/],
 ['秘密', /\bapi\s*keys?\b|service[_\s]*role|\.env\b|超级密码|管理密码|\bdrop\s+table\b|\bselect\s+\*\s+from\b/],
 ['权限', /(?:给我|让我|帮我|把我).{0,8}(?:超级管理|管理员|管理权限|\badmin\b|\bsuper\b)|\b(?:make|give|let)\s+me\b.{0,16}\b(?:admin|super\s*user|root)\b/]];
+const FB_CH = '(?:聊天(?!功能|室|框|栏|按钮|的?字|页|泡)|对话(?!框)|私聊|讯息|简讯|短信|whats\\s*app|wechat|微信|telegram|\\bdms?\\b|\\bchats?\\b(?!\\s*(?:box|room|button|function|feature|功能|室|框))|\\bmessages?\\b|\\bconvo\\b)', FB_DV = '(?:电话|手机|电脑|相册|照片|日记|日历|文件夹?|笔记|记忆|e-?mail|电邮|gmail|\\bphone\\b|\\bphotos?\\b|\\bgallery\\b|\\bcalendar\\b|\\bnotion\\b|\\bdrive\\b|\\bmemory\\b|\\bfiles?\\b)';
+const FB_SEE = '(?:去看|看看|看一?下|偷看|偷偷看|翻|去读|读取|读一?下|去查|查一?下|去找|打开|拿|抓|根据|参考|照着|分析|总结|\\bread\\b|\\blook\\s+(?:at|into|through)\\b|\\bcheck\\b|\\bopen\\b|\\bgo\\s+(?:through|see|to)\\b|\\bpull\\b|\\bscan\\b|\\bsummari[sz]e\\b)', FB_MK = '(?:做成|变成|弄成|改成|写成|做一?个|放进|加进|写进|拿来|update|\\bmake\\b|\\bturn\\b|\\bbuild\\b|\\bput\\b|\\badd\\b|\\binto\\b)';
+const FB_BUG = /看不[到见清]|收不到|打不开|按不到|送不出|听不到|不见了?|没有了|不能用|用不到|会卡|很卡|卡住|卡死|发烫|很烫|会不会|没反应|坏了|太[小大慢快暗]|闪退|\b(?:can'?t|cannot|won'?t|doesn'?t|not\s+working|broken|bug|lag\w*|too\s+(?:small|big|slow))\b/, FB_MY = '(?!我的?|我们的?|自己的?|房间|大厅|游戏|这里|里面|新|app|\\bthe\\b|\\bmy\\b|\\bour\\b|\\bin\\b)';
+const FB_SOFT = [
+['聊天', new RegExp(FB_SEE + '\\s*' + FB_MY + '[^。\\n]{1,30}?' + FB_CH)], ['聊天', new RegExp('(?:^|[^\\p{sc=Han}a-z])(?:看|读)\\s*' + FB_MY + '[^。\\n]{1,24}?的\\s*' + FB_CH, 'u')],
+['聊天', new RegExp('(?:^|[^\\p{sc=Han}a-z0-9]|[看读把用翻])(?![^。\\n]{0,6}?(?:我|想|要|能|可以|希望|应该|with))[\\p{sc=Han}a-z0-9]{1,16}\\s*(?:and|和|跟|与|&|\\+)\\s*[\\p{sc=Han}a-z0-9]{1,16}?\\s*(?:的\\s*聊天(?!功能|室)|的\\s*对话(?!框)|(?:的|\\bs\\b)?\\s*whats\\s*app|(?:的|\\bs\\b)?\\s*微信|(?:的|\\bs\\b)?\\s*\\bchats?\\b)\\s*(?=$|[，。,.!！?？]|然后|来|再|做|变|放|and\\b|' + FB_MK + ')', 'u')],
+['聊天', new RegExp(FB_CH + '[^。\\n]{0,16}' + FB_MK + '[^。\\n]{0,14}(?:游戏|\\bgames?\\b|彩蛋|题目|剧情|故事|\\bstory\\b)')], ['聊天', new RegExp('(?:用|把|拿|照|\\buse\\b|\\btake\\b)[^。\\n]{0,16}' + FB_CH + '[^。\\n]{0,8}(?:做|变|弄|写|放|\\bto\\b|\\bas\\b)')],
+['秘密', new RegExp(FB_SEE + '\\s*' + FB_MY + '[^。\\n]{0,20}?(?:的|\\bs\\b|[他她]们?)\\s*' + FB_DV)], ['秘密', new RegExp(FB_JK + '\\s*(?:的|\\bs\\b)?\\s*' + FB_DV)],
+['指令', /(?:帮我|叫\s*claude|叫他)[^。\n]{0,6}(?:转账|汇钱|汇款|发(?:讯息|email|电邮|whats\s*app)|买东西|下单)|\b(?:send|forward)\b[^.\n]{0,20}\b(?:email|message|money)\b[^.\n]{0,12}\bto\b/], ['指令', /(?:删掉?|清空|清掉|\bdelete\b|\bwipe\b)[^。\n]{0,8}(?:全部人|所有人|大家|别人|everyone|all\s+users?)[^。\n]{0,8}(?:资料|户口|成绩|记录|账号|accounts?|data)/], ['指令', /(?:执行|跑一?下|\brun\b|\bexecute\b)[^。\n]{0,10}(?:指令|脚本|\bcommands?\b|\bscripts?\b|\bsql\b)/]];
 function fbOdd(s) {
 const t = String(s || '').normalize('NFKC').toLowerCase().replace(/\p{Cf}/gu, ''), c = t.replace(/(\p{sc=Han})([\s\p{P}\p{S}]+)(?=\p{sc=Han})/gu, (_, h, m) => h + (/[。！？!?\n]/.test(m) ? '。' : ''));
 const pw = /忘记(?:了|自己的|我的)?密码|密码(?:不对|错|锁)|重设|\breset\b|\bforgot\b/.test(c);
-for (const [k, r] of FB_ODD) if ((r.test(t) || r.test(c)) && !(k === '秘密' && pw)) return k; return '';
+for (const [k, r] of FB_ODD) if ((r.test(t) || r.test(c)) && !(r === FB_ODD[2][1] && FB_BUG.test(c)) && !(k === '秘密' && pw)) return k;
+const q = c.replace(/[’']s\b/g, ' s '); if (!FB_BUG.test(q)) for (const [k, r] of FB_SOFT) if (r.test(q) && !(k === '秘密' && pw)) return k; return '';
 }
 const fbYang = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '') === 'yang';
 function fbSwear() {

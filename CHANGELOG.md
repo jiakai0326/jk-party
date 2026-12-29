@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.118.0 — 2026-12-29 13:21
+- yang 彩蛋认得更细：两个名字、别人的名字、把 chat 做成游戏都会跳
+- Previous README: `docs/archive/README_2026-12-29_1321.md`
+
 ## v0.117.0 — 2026-12-29 13:01
 - 破烂航空第二版：第一人称、机场、互相指挥修机器、爬机翼、打强盗、一关一关飞；太多人同时按不会再卡住
 - Previous README: `docs/archive/README_2026-12-29_1301.md`
