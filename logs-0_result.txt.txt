@@ -1,0 +1,4 @@
+run_all: 2 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once f 0s lane 1 | no such file test/f.js | will run it again alone
+RERUN f alone (try 2 of 2) ...
+FAIL f 0s lane 1 | no such file test/f.js | failed twice (alone too): REAL FAILURE, going on with the rest
