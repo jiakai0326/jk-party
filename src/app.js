@@ -6289,7 +6289,7 @@
   const rlSched = seed => { const r = rng32(seed + 99), a = []; let t = 0; while (t < 70) { const g = 1.4 + r() * 2.8, red = 1.4 + r() * 1.6; a.push([t, t + g, t + g + 0.38, t + g + 0.38 + red]); t += g + 0.38 + red; } return a; };
   const rlState = (sch, t) => { const c = sch.find(x => t < x[3]) || sch[sch.length - 1]; return t < c[1] ? ['green', (t - c[0]) / (c[1] - c[0])] : t < c[2] ? ['warn', 1] : ['red', t - c[2]]; };
   azDef('redlight', {
-    keep: 1, bg: 1, noBoard: 1, noScore: 1, live: 1, wy: 112, pp: 1, // 怎样玩、怎样画在 g_five2.js
+    keep: 1, bg: 1, noBoard: 1, noScore: 1, live: 1, wy: -90, pp: 1, // 怎样玩、怎样画在 g_five2.js
     icon: '🚦', name: '一二三木头人', sub: '按住就跑，她回头就不要动', how: '按住屏幕就往前跑，放开就停。她念「一二三木头人」的时候可以跑，有时候会假装回头吓你；她真的回头（变红）你还在动，就被抓到，退后 25 米。先到 100 米的赢。到终点的人可以点还在跑的朋友，丢他番茄 🍅。', tags: ['动作', '小游戏', '对战', '派对'], color: '#27ae60', cap: 60, fmt: azRaceFmt, endSub: '最快到终点的人赢',
     tip: ['按住 = 跑，放开 = 停', '她回头（变红）还在动 = 退后 25 米', '她会假装回头，不要被骗'],
     bot: (k, t, g) => f2RlBot(k, t, g), pub: s => f2RlPub(s), say: (g, id, i) => f2RlSay(g, id, i), onMsg: m => f2RlMsg(m), idle: (s, I) => f2RlIdle(s, I),
