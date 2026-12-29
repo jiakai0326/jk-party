@@ -291,8 +291,12 @@ t_left_two:quick 60
 # 🧱 墙后有人：各模式整局、断线、换房主、重开、换房间、姿势公平、跟 v0.110.0 的手机同一间房（纯 node）；t_wall3 = 浏览器两台打一局
 t_wall 180
 t_wall3 183
+# 🐍 一人一个方向：真按钮打三关、救人、按错、换手、刹车剪刀、断线停下来等（纯 node）
+t_snakec 90
 # 五个朋友真的过一个星期：每天按真的按钮，每台手机的数字跟另外算的一样；还有找到的几件固定下来（2026-12-27，纯 node）
 t_week_one 10
+t_clock 10
+t_clock_ui 120
 t_week 110
 # 写 feedback 的彩蛋：怪怪的要先「阳」（2026-12-28）
 t_yang 2
@@ -319,6 +323,10 @@ t_bump_shot 60
 t_bump_shot:12 40
 t_crew_shot 70
 
+t_mini8 60
+t_fart2 60
+t_ndg2 40
+
 # 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
 t_street_sim 5
 t_street_net 15
@@ -330,3 +338,11 @@ t_talk_shot:mind 60
 t_talk_shot:spy 60
 t_talk_shot:avalon 90
 t_talk_shot:many 90
+t_seven_rule 60
+t_seven:tug 90
+t_seven:flap 90
+t_seven:archery 90
+t_seven:bow 120
+
+# 🔫🐍 大乱斗、贪吃蛇：武器、道具、油桶、特别豆子、加速、彩蛋，几部手机一样、断线、重开、换房主（纯 node）
+t_brawl8 40

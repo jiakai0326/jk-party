@@ -1,0 +1,24 @@
+// 🔬 大乱斗、贪吃蛇的模拟（纯 node，不开浏览器）：电脑自己打，量「打得像不像人」。旧版来比：第二个参数 = 旧的 src 文件夹
+//   node test/brawl8_sim.js shoot [src]   node test/brawl8_sim.js snake [src]   node test/brawl8_sim.js map [src]
+const { room, begin, run } = require('./lib_act'), [what = 'shoot', src] = process.argv.slice(2);
+const bots = (st, n) => { st.players = st.players.filter(p => !p.bot); for (let i = 0; i < n; i++) st.players.push({ id: 'bot' + 'qwertyuiop'[i] + 'k' + i, name: '电脑' + i, chips: 100, bot: true }); };
+const go = async (g, nb, seed, opts, f) => { const [W, ...L] = await room(1, { seed, src }); await L[0].save(st => bots(st, nb)); if (f) L[0].w.requestAnimationFrame = L[0].w.requestAnimationFrame; if (!await begin(W, L, g, opts)) throw new Error('开不起来'); return [W, L[0]]; };
+(async () => {
+  if (what === 'map') { // 每张地图：全部出生点走不走得到彼此、有几个
+    const [W, p] = await go('shoot', 3, 1); const r = p.x(`(() => { let bad = 0, few = 0, N = 400, w = 0; for (let s = 1; s <= N; s++) for (const n of [2, 5, 8, 12]) { const M = SH.map(s * 7919, n), C = 20, X = Math.ceil(M.W / C), Y = Math.ceil(M.H / C), ok = (x, y) => !M.walls.some(w => x + 16 > w[0] && x - 16 < w[0] + w[2] && y + 16 > w[1] && y - 16 < w[1] + w[3]), g = new Uint8Array(X * Y);
+      for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) g[j * X + i] = ok(i * C + 10, j * C + 10) ? 1 : 0; const at = q => { let b = -1, d = 1e9; for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) if (g[j * X + i]) { const e = Math.hypot(i * C + 10 - q[0], j * C + 10 - q[1]); if (e < d) { d = e; b = j * X + i; } } return b; };
+      const a = at(M.spawns[0]), Q = [a], S = new Set(Q); while (Q.length) { const c = Q.pop(), x = c % X, y = (c / X) | 0; for (const [i, j] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = j * X + i; if (i >= 0 && j >= 0 && i < X && j < Y && g[k] && !S.has(k)) { S.add(k); Q.push(k); } } }
+      const far = M.spawns.filter(q => !S.has(at(q))).length; if (far) bad++; if (M.spawns.length < 12) few++; } return { maps: N * 4, someSpawnCutOff: bad, fewSpawns: few }; })()`); console.log(JSON.stringify(r)); process.exit(0); }
+  if (what === 'shoot') for (const nb of [3, 7]) {
+    const T = { shots: 0, wall: 0, stuck: 0, alive: 0, kills: 0, hits: 0, far: 0, hist: [] }, sec = 60; let n = 0;
+    for (const seed of [3, 4, 5, 6]) { const [W, p] = await go('shoot', nb, seed, { dur: 120 }); await run(W, 4500); p.x('sh.mine[me.id].x = -9e5, sh.mine[me.id].hp = 1e9, 0'); const pos = {}, t0 = W.now; let seen = new WeakSet();
+      while (W.now - t0 < sec * 1000) { await W.run(40); const s = p.x('sh'); if (!s) break; s.mine.pa.x = -9e5; for (const b of s.bullets) if (!seen.has(b)) { seen.add(b); if (b.o !== 'pa') { T.shots++; const c = s.map.walls.slice(4), t = Object.values(s.mine).filter(o => o.id !== b.o && o.id !== 'pa' && o.alive).sort((x, y) => Math.hypot(x.x - b.x, x.y - b.y) - Math.hypot(y.x - b.x, y.y - b.y))[0]; if (t) for (let k = 0; k <= 1; k += 0.05) if (c.some(w => { const x = b.x + (t.x - b.x) * k, y = b.y + (t.y - b.y) * k; return x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3]; })) { T.wall++; break; } } }
+        if ((n++ % 12) === 0) for (const b of Object.values(s.mine)) if (b.id !== 'pa') { if (b.alive) { T.alive++; const q = pos[b.id]; if (q && Math.hypot(q[0] - b.x, q[1] - b.y) < 12) T.stuck++; pos[b.id] = [b.x, b.y]; } else pos[b.id] = null; } }
+      const s = p.x('sh'); T.kills += Object.values(s.kills).reduce((a, b) => a + b, 0); T.hist.push(Object.values(s.kills).join('/')); if (W.err.length) console.log('ERR', W.err.slice(0, 3)); }
+    console.log(nb + ' 个电脑 · 每分钟打倒 ' + (T.kills / 4).toFixed(1) + ' · 每分钟开枪 ' + (T.shots / 4).toFixed(0) + ' · 隔着墙乱开 ' + (100 * T.wall / T.shots).toFixed(0) + '% · 站着不动 ' + (100 * T.stuck / T.alive).toFixed(0) + '% · ' + T.hist.join(' | ')); }
+  if (what === 'snake') for (const mode of ['grow', 'land']) {
+    let len = 0, kills = 0, die = 0, end = []; for (const seed of [3, 4, 5, 6]) { const [W, p] = await go('snake', 5, seed, { mode, dur: 90 }); await run(W, 3700); p.x('sn.mine[me.id].alive = false, sn.mine[me.id].cells = [], sn.mine[me.id].respawn = 1e9, 0'); const t0 = W.now; while (W.now - t0 < 85000 && !p.x('sn.forceEnd')) { await W.run(200); if (p.x('sn.mine[me.id].respawn') < 1e8) p.x('sn.mine[me.id].alive = false, sn.mine[me.id].cells = [], sn.mine[me.id].respawn = 1e9'); }
+      const s = p.x('sn'), B = Object.values(s.mine).filter(b => b.bot); len += B.reduce((a, b) => a + b.best, 0) / B.length; kills += Object.values(s.kills).reduce((a, b) => a + b, 0); die += B.reduce((a, b) => a + (b.dn || 0), 0) / B.length; end.push(Math.round((W.now - t0) / 1000)); if (W.err.length) console.log('ERR', W.err.slice(0, 3)); }
+    console.log(mode + ' · 平均最长 ' + (len / 4).toFixed(1) + ' · 每局撞死人 ' + (kills / 4).toFixed(1) + ' · 每只死 ' + (die / 4).toFixed(1) + ' 次 · 打了几秒 ' + end.join('/')); }
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
