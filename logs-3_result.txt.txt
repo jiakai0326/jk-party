@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_weight:hide,escape,kart,rush,horde 61s lane 1 | exit 1; 1 FAIL line(s): FAIL escape 低画质：三角形 56747（最多 45000）; BAD 1 | will run it again alone
+    | FAIL escape 低画质：三角形 56747（最多 45000）
+    | BAD 1
+RERUN t_weight:hide,escape,kart,rush,horde alone (try 2 of 2) ...
+PASSED ON RERUN t_weight:hide,escape,kart,rush,horde 59s lane 1 | first try failed: exit 1; 1 FAIL line(s): FAIL escape 低画质：三角形 56747（最多 45000）; BAD 1 [1/1, 2.0 min]
+::warning title=PASSED ON RERUN t_weight hide escape kart rush horde::first try failed: exit 1; 1 FAIL line(s): FAIL escape 低画质：三角形 56747（最多 45000）; BAD 1%0AFAIL escape 低画质：三角形 56747（最多 45000）%0ABAD 1
+
+PASSED ON RERUN (1): t_weight:hide,escape,kart,rush,horde [first: exit 1; 1 FAIL line(s): FAIL escape 低画质：三角形 56747（最多 45000）; BAD 1]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 2.0 min
+::notice title=GREEN::PASSED ON RERUN t_weight:hide,escape,kart,rush,horde 59s%0A2.0 min
+seconds: t_weight:hide,escape,kart,rush,horde 61

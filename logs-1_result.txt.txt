@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS zz_w:plane@low,medium 141s lane 1 [1/1, 2.3 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 2.4 min
+::notice title=GREEN::PASS zz_w:plane@low,medium 141s%0A2.4 min
+seconds: zz_w:plane@low,medium 141

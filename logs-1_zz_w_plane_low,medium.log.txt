@@ -1,0 +1,30 @@
+W plane low tri 58473 max 58867 draw 39 (main 58473/39) js 5.2 fps 3.9 lights 2/0 shadow true true pr 1 390x718 geo 86 tex 69 ph fly | all pick:35599/52 pick:36449/56 pick:35961/54 pick:35599/52 fly:38981/64 fly:51819/32 fly:51245/36 fly:54165/39 fly:58473/39 fly:51421/36
+P   plane low wk Buffer 11891 =11891/1
+P   plane low I18 wk Buffer 450 =8100/1
+P   plane low S  Buffer 7014 =7014/1
+P   plane low S  Buffer 5836 =5836/1
+P   plane low wk Buffer 2935 =2935/1
+P   plane low S  Buffer 1146 =2292/2
+P   plane low wkworld Buffer 1320 =1320/1
+P   plane low S  Buffer 1320 =1320/1
+P   plane low S  Buffer 1226 =1226/1
+P   plane low wkworld Sphere 1216 =1216/1
+P   plane low wk Buffer 1077 =1077/1
+P   plane low S  Buffer 904 =904/1
+P   plane low wk Buffer 434 =868/2
+P   plane low wk Buffer 380 =760/2
+W plane medium tri 84909 max 98937 draw 46 (main 70593/45) js 3.3 fps 5.0 lights 2/1 shadow true true pr 1 390x718 geo 82 tex 65 ph fly | all pick:59408/74 pick:60712/76 pick:58920/72 fly:60320/74 fly:72899/39 fly:84909/46 fly:70699/48 fly:71371/49 fly:65971/49
+P   plane medium wk Buffer 11891 =11891/1
+P   plane medium wkol Buffer 11891 =11891/1
+P   plane medium I18 wk Buffer 450 =8100/1
+P   plane medium S  Buffer 7014 =7014/1
+P   plane medium wk Buffer 2935 =2935/1
+P   plane medium wkol Buffer 2935 =2935/1
+P   plane medium S  Buffer 1146 =2292/2
+P   plane medium S  Buffer 2100 =2100/1
+P   plane medium S  Buffer 1952 =1952/1
+P   plane medium S  Buffer 1480 =1480/1
+P   plane medium S  Buffer 1425 =1425/1
+P   plane medium wk Buffer 1336 =1336/1
+P   plane medium wkol Buffer 1336 =1336/1
+P   plane medium wkworld Buffer 1320 =1320/1
