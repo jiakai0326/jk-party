@@ -116,7 +116,7 @@
   function plnSend1(k, i) { const h = pln; h.q++; h.g1 = [h.q, k, i]; if (role === 'host') (h.a ? plaDo : plnDo)(h, me.id, h.q, k, i); plnNow(); }
   function plnShout(s) { const h = pln, G = plnG(); if (!h || !G || !h.inG || h.sayT > performance.now()) return; h.sayT = performance.now() + 700; plnSay(me.id, s); if (s === '救命！') (h.pry = h.pry || {})[me.id] = performance.now(); if (!h.local) bcast({ t: 'plq', id: me.id, lk: h.lvKey, s }); }
   function plnSay(id, s, ms) { const h = pln; h.say[id] = { s, until: performance.now() + (ms || 1900) }; }
-  function plnMsg(t, ms, k) { const h = pln; if (h) h.msg = { h: t, until: performance.now() + (ms || 1900), k: k || '' }; }
+  function plnMsg(t, ms, k) { const h = pln; if (h) h.msg = { h: t, until: performance.now() + (ms || 1900), k: k || '' }; if (h) fbLog(t); }
 
   // ───── 房主：做一个动作 ─────
   function plnDo(h, id, q, k, i) { // 拿、放、坐下、开飞机：一次的
@@ -375,6 +375,7 @@
 
   const plnTop = (g, W) => { const st = (g.res && g.res.st) || {}, e = g.ids.map(id => [id, plnScore(st[id], W)]).sort((a, b) => b[1] - a[1])[0]; return e && e[1] > 0 ? e : null; };
   GAMES.plane = {
+    fb: g => { const w = pln && pln.w; return `${g.tr ? `第 ${g.tr} 关` : '自己调'} ${{ pick: '选货', air: '机场', fly: '飞着', over: '结束' }[g.ph] || g.ph}${w && g.ph === 'fly' ? ` ${Math.round(w.t)}/${g.T || PLN_T.m} 秒 机身 ${Math.round(w.hp)}% ${w.pi === me.id ? '机长' : '机舱'} 火${w.f.length} 坏${(w.jb || []).length}${w.wg ? ' 机翼裂' : ''}${w.bg ? ' 强盗' : ''}` : ''}`; },
     icon: '✈️', name: '破烂航空', sub: '一个人开飞机，其他人互相指挥，救火、修机器、爬机翼', tags: ['合作', '动作'], color: '#3f86d6', min: 1, max: 8, chips: false, full: true, fresh: 3, born: '2026-12-29',
     how: '大家一队，从吉隆坡一站一站飞去纽约，每一关多一种新的麻烦。先在机场盖章、看行李、搬货，再起飞。一个人当机长：左右、上下飞，躲开乌云、鸟、热气球、山。其他人在机舱走来走去，滑屏幕可以看别处，按右边的大按钮做事。重点是要讲话：机器坏了，只有机长看得到哪里坏、怎样修，要念给会修的人听；客人要吃什么，也只有一个人看得到。起飞前有人念稿示范救生衣，大家跟着做。起飞和降落要有人坐机长右边，放轮子、调襟翼。半路机长会头晕，要换人开。机翼裂了：一个人开门爬出去补，一个人在门边拉住绳子。强盗飞机来了：机长左右甩，后面的人用土豆炮打，还要有人去拿土豆；打不赢就任务失败。小心长得一样的假队友，看准了按住「抓假的」。飞完看有几颗星，赚到的钱可以升级飞机。想自己调难度，设定那里选「自己调」。电脑键盘：WASD 走，左右键转头，按住空格做事，Q 放下，1–5 喊话。',
     defaults: { mode: 'tour', len: 'm', lv: 'mid', fill: 4, fk: 1, air: 1, dm: 1, jb: 1 },

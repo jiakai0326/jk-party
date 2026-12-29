@@ -855,11 +855,11 @@
     async adminOpen() { if (!(await adminPw())) return; ui.menu = false; ui.admin = true; admin.fb = null; render('ov'); adminLoadFb(); },
     setGameState(k) { return aeCycle(k); }, // 普通 → ⭐ 精选 → 🙈 收起 → 普通（存法在 adminedit.js，顺序和大卡不会被盖掉）
     async fbDone(id, d) { await sb.rpc('party_feedback_done', { pw: admin.pw, fid: id, d }); adminLoadFb(); },
-    async feedback(was = '') {
-      const g = S && GAMES[S.game]; let msg = (prompt(`💬 写 feedback${g ? `（现在的游戏：${g.name}）` : ''}\n哪里不好玩、有 bug、想加什么都可以写`, was) || '').trim(); if (!msg) return;
-      let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(msg); if (!r) return; yang = true; msg = '【yang 过】' + msg; } // 🐑 fb.js
-      const { error } = await sb.from('party_feedback').insert({ msg: msg.slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) });
-      if (error) { fx.toast('没送出去，再试一次'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
+    async feedback(was = '') { // 💬 打字那张 + 自动带在哪里（fb.js）
+      const g = S && GAMES[S.game], r0 = await fbSheet(was); if (!r0) return; let [msg, wh] = r0; const raw = msg;
+      let yang = false; if (fbOdd(msg)) { const r = await fbSwear(); if (r === 'edit') return lobby.feedback(raw); if (!r) { fbWas = raw; return; } yang = true; msg = '【yang 过】' + msg; } // 🐑 fb.js
+      let error; try { ({ error } = await sb.from('party_feedback').insert({ msg: (msg.slice(0, 600) + '\n' + wh).slice(0, 1000), game: g ? g.name : '', name: ((code ? pname(me.id) : me.name) || '').slice(0, 60) })); } catch (e) { error = e; }
+      if (error) { fbWas = raw; fx.toast('没送出去，字还在，再按一次 💬'); return; } sfx.ok(); fx.toast(yang ? '收到了，你 yang 过的哦 🐑' : '收到了，谢谢 🙏');
     },
     async giveHost(id) { if (!isOn(id)) return fx.toast(pname(id) + ' 不在线，不能当房主'); if (await save(st => { if (st.hostId !== me.id || !st.players.some(p => p.id === id)) return false; st.hostId = id; })) fx.toast(pname(id) + ' 现在是房主'); },
     async leave() {
@@ -9344,7 +9344,7 @@
       on('back', () => home());
       return;
     }
-    const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play';
+    const isHost = role === 'host', G = GAMES[V.game] || GAMES.ndg, inGame = V.phase === 'play'; fbSeen(V, inGame);
     uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
@@ -9368,7 +9368,7 @@
     const top = `<div class="top">
         <button class="roomchip" id="menuBtn"><i>房间</i>${esc(V.code)}${p2pAll() ? '<em class="fastdot" title="手机直连，最快">⚡</em>' : ''}</button>
         <b class="ttl">${inGame ? G.icon + ' ' + G.name : '大厅'}</b>
-        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button><button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
+        <span class="tr">${inGame && G.chips && meP ? `<span class="mych"><i class="coin"></i>${meP.chips}</span>` : ''}${full ? `<button class="ib rot" id="rotBtn" aria-label="横屏">${document.fullscreenElement ? '⤢' : '📱↔'}</button>` : ''}<button class="mic-chip" id="micChip" hidden></button><button class="ib mic" id="micBtn" aria-label="开麦">🎤<i class="mic-lv"></i></button><button class="ib" id="emoBtn" aria-label="表情">😀</button>${inGame && !OFF ? '<button class="ib fbk" id="fbBtn" aria-label="写 feedback">💬</button>' : ''}<button class="ib" id="menuBtn2" aria-label="菜单">☰</button></span>
       </div>${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${watchBar}${matchBar(V)}${cupBar(V, inGame)}`;
     const html = inGame ? `<div class="${full ? 'stage' : 'page'}">${top}${body}</div>${hostReqHTML()}` : `<div class="page rm-page">${lobbyHTML(V, `${netMsg ? `<div class="note">${esc(netMsg)}</div>` : ''}${matchBar(V)}${cupBar(V, false)}`)}</div>${hostReqHTML()}`; // 房间的上面那排在 room.js 的封面上
     // 弹出来的那几张（准备、游戏说明、菜单、超级管理…）放在 #ov，跟游戏画面分开画：开关菜单不会把整个游戏重来；画面更新时同一张不会再滑上来（以前要点三下才关得掉）
@@ -9413,7 +9413,7 @@
     const menu = v => { ui.menu = v; render('ov'); };
     on('menuBtn', () => menu(true)); on('menuBtn2', () => menu(true)); on('menuX', () => menu(false));
     on('menuBg', e => { if (e.target.id === 'menuBg') menu(false); });
-    on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
+    on('fbBtn', () => lobby.feedback()); on('emoBtn', () => { ui.emo = !ui.emo; render(true); });
     on('micBtn', micToggle); micPaint(); // 🎤 的样子不写在 HTML 里：别人开关麦不用重画整个游戏
     on('rotBtn', async () => { // 横屏：全屏 + 锁横向（Android 可以；iPhone 不给锁，就提示自己转）
       try { if (document.fullscreenElement) { await document.exitFullscreen(); try { screen.orientation.unlock(); } catch {} render(true); return; } await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); await screen.orientation.lock('landscape'); render(true); }
