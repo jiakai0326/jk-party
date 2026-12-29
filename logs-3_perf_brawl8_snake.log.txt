@@ -1,0 +1,8 @@
+run 1 js 0.1 -> 0.2 | js+paint 1.6 -> 1.4
+run 2 js 0.1 -> 0.2 | js+paint 1.7 -> 1.7
+run 3 js 0.1 -> 0.2 | js+paint 1.6 -> 1.5
+run 4 js 0.1 -> 0.2 | js+paint 1.6 -> 1.4
+run 5 js 0.1 -> 0.2 | js+paint 1.6 -> 1.4
+snake tall OLD js med 0.10 p90 0.20 p99 0.40 | js+paint med 1.60 p90 1.90 p99 3.10
+snake tall NEW js med 0.20 p90 0.30 p99 0.60 | js+paint med 1.40 p90 1.90 p99 2.70
+ok   not heavier 0.87x
