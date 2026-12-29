@@ -368,3 +368,9 @@ t_race_sim 20
 t_six2:swing 50
 t_six2:sprint 45
 t_six2:pool8 110
+
+# 🔧 12-30 修的小毛病：勾勾乐捡走的道具不会留在地上（纯 node）
+t_fix30 40
+
+# 🌙 挑战做到一半切走、又没有网络：讲真的发生的事，做了的不会不见（纯 node）
+t_chal_part 15
