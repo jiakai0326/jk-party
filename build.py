@@ -13,7 +13,7 @@ app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encodin
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
 # 💤 用到才读（src/lazy.js）：LZ(文件) = 这个文件的大 function 搬去旁边那一包，第一次用到才读。新的 g_xxx.js 自动算；大厅会用到的文件写在 LZ_NO
 LZ_NO={'chx.js','mic.js','bgk.js','ppl.js','sk.js'}
-LZ_KEEP='azDef,coActs,czDef,gfxRaf'  # 大厅、开机就会用到的 function（逗号隔开），留在原位。t_open1 会讲是哪一个
+LZ_KEEP='azDef,coActs,czDef,gfxRaf,n4Def,aeCfgIn,ez3Free'  # 大厅、开机就会用到的 function（逗号隔开），留在原位。t_open1 会讲是哪一个
 LZ=lambda f,s: "\n'@lz%s';\n" % ('' if f in LZ_NO else ' '+f)+s+"\n'@lz';\n"
 extra='\n'.join(LZ(f,open('src/'+f,encoding='utf8').read()) for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin_bond.js','look_2.js','look_5.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_escape3.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','g_wall.js','g_street.js','g_crown.js','g_plane.js','g_plane2.js','g_plane4.js','g_plane5.js','g_plane6.js','g_plane3.js','g_bump.js','g_talk.js','g_crew.js','g_mini.js','g_fart2.js','g_ndg2.js','look_7.js','look_8.js','g_shoot.js','g_snake.js','g_six1.js','mic.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
@@ -106,7 +106,7 @@ if shutil.which('node'):
     _r=subprocess.run(['node','--no-warnings','--expose-internals','src/lazy.js',str(_lzn),LZ_KEEP],input=app.encode('utf8'),capture_output=True)
     if _r.returncode: sys.exit('build.py 停：搬「用到才读」的时候\n'+_r.stderr.decode('utf8','replace')[:1500])
     _z=json.loads(_r.stdout.decode('utf8')); print('💤 app %d → %d，搬走 %d 包 %d'%(len(app),len(_z['main']),len(_z['parts']),sum(map(len,_z['parts'])))); app=_z['main']; lz=_z['parts']
-    if '-v' in sys.argv: print('\n'.join(' '.join(map(str,x)) for x in _z['info']))
+    if '-v' in sys.argv: print('\n'.join(' '.join(map(str,x)) for x in _z['info'])); print(_z['games'])
 for _s in (app,early,*lz):  # iOS 16.4 以前的 Safari 看不懂 (?<=…) 和 (?<!…)：有一个，整份程式就不跑，app 开不了
     if '(?<=' in _s or '(?<!' in _s: sys.exit('build.py 停：程式里有 (?<= 或 (?<! ，旧 iPhone 会整个开不了，换个写法')
 assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式

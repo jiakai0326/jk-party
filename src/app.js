@@ -4,6 +4,9 @@
   // lzE 一定要 'use strict'：不然搬走的程式找外面的名字慢 25 倍
   var lzO = [], lzT = [], lzLog = []; function lzE() { 'use strict'; return eval(arguments[0]); }
   function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e) throw Error('lz' + k); const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
+  // 在房间里选了游戏：先把它要的几包一包一包读好，按「开始」就不用等
+  var lzW = '', lzQ = [], lzWt = 0; const lzG = '@lzg'; function lzWarm(g) { if (g === lzW || !lzG[g]) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
+  function lzStep() { lzWt = 0; const k = lzQ.shift(); if (k == null) return; Lz(k); if (lzQ.length) lzWt = setTimeout(lzStep, 200); }
   const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
   { const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; } // iOS 15 没有 roundRect，少了它很多游戏的画面会停
   const MAX = 12, VER = 4;
@@ -7969,6 +7972,7 @@
     uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
+    if (!inGame && V.code !== 'HALL') lzWarm(V.game);
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;

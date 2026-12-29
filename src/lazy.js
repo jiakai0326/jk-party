@@ -15,16 +15,19 @@ const kids = (n, f) => { for (const k in n) { const v = n[k]; if (k === 'type') 
 const walk = (n, f, p, k) => { f(n, p, k); kids(n, (x, kk) => walk(x, f, n, kk)); };
 const names = (p, s) => { if (!p) return; if (p.type === 'Identifier') s.add(p.name); else if (p.type === 'ObjectPattern') p.properties.forEach(q => names(q.value || q.argument, s)); else if (p.type === 'ArrayPattern') p.elements.forEach(q => names(q, s)); else if (p.type === 'AssignmentPattern') names(p.left, s); else if (p.type === 'RestElement') names(p.argument, s); };
 // 1. 哪些在哪一包
-const isF = n => n && /^(Arrow)?FunctionExpression$/.test(n.type), outer = new Set(), cand = new Map(), decl = [], inner = [], marks = []; let cur = '';
+const isF = n => n && /^(Arrow)?FunctionExpression$/.test(n.type), outer = new Set(), cand = new Map(), decl = [], games = [], inner = [], marks = []; let cur = '';
 // 写在东西里面、可是没有在别的 function 或 { } 里面的 function。马上就跑的（(() => {…})()、.map(x => …)）不算
-const find = (n, p, k) => { if (isF(n)) { if (n.end - n.start >= MIN && p.type === 'Property' && (p.kind === 'init') && k === 'value' && !n.id) inner.push({ n, p, g: cur }); return; } if (/^(Function|Class|Block|If|For|While|Try|Switch)/.test(n.type)) return; kids(n, (x, kk) => find(x, n, kk)); };
+const find = (n, p, k) => { if (isF(n)) { if (n.end - n.start >= MIN && p.type === 'Property' && p.kind === 'init' && k === 'value' && !n.id && !/^(stop|settings)$/.test(p.key.name)) inner.push({ n, p, g: cur }); return; } if (/^(Function|Class|Block|If|For|While|Try|Switch)/.test(n.type)) return; kids(n, (x, kk) => find(x, n, kk)); };
 for (const n of body) {
   if (n.type === 'ExpressionStatement' && n.expression.type === 'Literal' && /^@lz/.test(n.expression.value)) { cur = n.expression.value.slice(4); marks.push(n); continue; }
   if (n.type === 'VariableDeclaration') n.declarations.forEach(d => names(d.id, outer)); else if (n.id) outer.add(n.id.name);
-  if (!cur) continue; if (n.type === 'FunctionDeclaration') { if (n.end - n.start >= MIN && !KEEP.has(n.id.name)) cand.set(n.id.name, { n, g: cur }); continue; }
+  if (!cur) continue; const x = n.type === 'ExpressionStatement' && n.expression, gk = x && (x.type === 'AssignmentExpression' && x.left.type === 'MemberExpression' && x.left.object.name === 'GAMES' ? x.left.property.name : x.type === 'CallExpression' && /Def$/.test(x.callee.name) && x.arguments[0].type === 'Literal' && x.arguments[0].value); if (gk) games.push([gk, cur]);
+  if (n.type === 'FunctionDeclaration') { if (n.end - n.start >= MIN && !KEEP.has(n.id.name)) cand.set(n.id.name, { n, g: cur }); continue; }
   if (n.type === 'VariableDeclaration') { let on = 0; for (const d of n.declarations) if (isF(d.init)) { if (d.init.end - d.init.start >= MIN && d.id.type === 'Identifier' && !d.init.id && !KEEP.has(d.id.name)) { cand.set(d.id.name, { n: d.init, g: cur, v: d }); on = 1; } } else if (d.init) find(d.init, d, 'init'); if (on) decl.push(n); } else find(n, null, '');
 }
 if (marks.length !== +process.argv[2]) die('标记不在最外面那层：放了 ' + process.argv[2] + ' 个，看到 ' + marks.length);
+// 1b. 每次画房间都会叫全部游戏的 stop：叫到的 function 留在原位，不然一进大厅就全部读进来
+walk(top, (n, p) => { if (n.type !== 'Property' || n.key.name !== 'stop') return; if (n.value.type === 'Identifier') cand.delete(n.value.name); else if (isF(n.value)) walk(n.value, m => { if (m.type === 'CallExpression' && m.callee.type === 'Identifier') cand.delete(m.callee.name); }); });
 // 2. 换掉以后会不一样的，不搬：当成东西用的（foo.x）、比较的、加了又要拿掉的监听（拿掉时要同一个）、有人换掉它的、用 this / arguments 的
 walk(top, (n, p, k) => {
   if (n.type !== 'Identifier' || !cand.has(n.name) || (p.type === 'FunctionDeclaration' && k === 'id') || (p.type === 'VariableDeclarator' && k === 'id') || (p.type === 'CallExpression' && k === 'callee')) return;
@@ -54,6 +57,9 @@ for (const n of decl) { const D = n.declarations, z = n.end - (src[n.end - 1] ==
 // 4. 拼回去
 let main = '', at = 0; cut.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 for (const [a, b, s] of cut) { if (a < at) die('切到重叠了 ' + src.slice(a, a + 80)); main += src.slice(at, a) + s; at = b; } main += src.slice(at);
+// 选了哪个游戏要先读哪几包（自己那包 + 它直接用到的）：app.js 的 lzWarm 在房间里先慢慢读，按开始才不用等
+const at2 = new Map(all.filter(c => c.nm).map(c => [c.nm, id.get(c.g)])), need = g => [...new Set([id.get(g), ...(all.filter(c => c.g === g).map(c => src.slice(c.n.start, c.n.end)).join(' ').match(/[A-Za-z_$][\w$]*/g) || []).map(w => at2.get(w)).filter(x => x != null)])], lzg = {};
+for (const [k, g] of games) if (id.has(g)) lzg[k] = need(g); if (main.split("'@lzg'").length !== 2) die('找不到 @lzg'); main = main.replace("'@lzg'", () => JSON.stringify(lzg));
 const out = parts.map(p => p.s.join('\n')); try { ac.parse(main, { ecmaVersion: 'latest' }); } catch (e) { die('main 读不起来 ' + e.message); }
 out.forEach((s, i) => { try { ac.parse('"use strict";' + s, { ecmaVersion: 'latest' }); } catch (e) { die('第 ' + i + ' 包读不起来（strict）' + e.message); } if (/<\/script|<!--/i.test(s)) die('第 ' + i + ' 包里有 </script 或 <!--'); });
-process.stdout.write(JSON.stringify({ main, parts: out, info: parts.map((p, i) => [i, [...id].filter(x => x[1] === i).map(x => x[0]).join('+'), p.s.length, p.len]) }));
+process.stdout.write(JSON.stringify({ main, parts: out, info: parts.map((p, i) => [i, [...id].filter(x => x[1] === i).map(x => x[0]).join('+'), p.s.length, p.len]), games: lzg }));
