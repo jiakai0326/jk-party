@@ -945,14 +945,14 @@
     const T = THREE, M = zj.map; let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { zj.no3d = 1; return; } zj.mkR = renderer;
     yield; renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    yield; const scene = new T.Scene(), bg = document.createElement('canvas'); bg.width = 4; bg.height = 256; { const x = bg.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#3fa9ec'); q.addColorStop(0.45, '#a6e0fb'); q.addColorStop(0.62, '#e2f6ff'); x.fillStyle = q; x.fillRect(0, 0, 4, 256); } const sky = new T.CanvasTexture(bg); sky.colorSpace = T.SRGBColorSpace; scene.background = sky; scene.fog = new T.Fog(0xcdeefb, 90, 400);
+    yield; const scene = new T.Scene(); scene.background = new T.Color(0xe2f6ff); scene.add(rcSky('#3fa9ec', '#a6e0fb', '#e2f6ff', 0.55)); scene.fog = new T.Fog(0xcdeefb, 90, 400);
     yield; const cam = new T.PerspectiveCamera(60, 1, 0.05, 900); cam.rotation.order = 'YXZ'; scene.add(cam);
     yield; scene.add(new T.HemisphereLight(0xffffff, 0xc9c08a, 1.05)); const sun = new T.DirectionalLight(0xfff0cc, 1.1); sun.position.set(-60, 70, 40); scene.add(sun);
     yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
     yield; const tint = new T.Color(), inst = (geo, mat, list, f, cl) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); if (cl) im.setColorAt(i, tint.set(cl[i % cl.length])); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
-    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.MeshBasicMaterial({ color: 0x2b93ae })); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
+    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), new T.MeshBasicMaterial({ color: 0x2b93ae })); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; water.renderOrder = 8; scene.add(water);
     yield; const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    yield; const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
+    yield; const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; isl.renderOrder = 5; scene.add(isl); /* 近的先画，地、海、天最后画：被挡住的不用涂 */
     yield; const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0xe8cf92)); rim.position.y = -0.5; scene.add(rim);
     yield; let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     yield; const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
