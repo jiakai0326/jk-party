@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_talk_shot:avalon 37s lane 1 | exit 1 | will run it again alone
+    | name: 'TimeoutError'
+    | at /home/runner/work/jk-party/jk-party/test/t_talk_shot.js:16:51 {
+    | log: [ "  - waiting for locator('#roleCard')" ],
+    | }
+RERUN t_talk_shot:avalon alone (try 2 of 2) ...
+FAIL t_talk_shot:avalon 37s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | name: 'TimeoutError'
+    | at /home/runner/work/jk-party/jk-party/test/t_talk_shot.js:16:51 {
+    | log: [ "  - waiting for locator('#roleCard')" ],
+    | }
+::error title=FAIL t_talk_shot avalon (twice)::second try: exit 1%0Aname: 'TimeoutError'%0Aat /home/runner/work/jk-party/jk-party/test/t_talk_shot.js:16:51 {%0Alog: [ "  - waiting for locator('#roleCard')" ],%0A}%0Afirst try: exit 1%0Aname: 'TimeoutError'%0Aat /home/runner/work/jk-party/jk-party/test/t_talk_shot.js:16:51 {%0Alog: [ "  - waiting for locator('#roleCard')" ],%0A}
+
+REAL FAILURE: t_talk_shot:avalon [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL t_talk_shot:avalon 37s%0A1.2 min
+seconds: t_talk_shot:avalon 37
