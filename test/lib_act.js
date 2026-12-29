@@ -12,7 +12,7 @@ async function phone(W, id, k = {}) {
     const ce = b.document.createElement; b.document.createElement = t => { if (t !== 'canvas') return ce(t); const c = canvas(); q.cv.push(c); if (q.cv.length > 40) q.cv.shift(); return c; };
     const D = b.document, fix = e => { if (e && typeof e === 'object') for (const x of ['lastChild', 'parentElement', 'parentNode', 'lastElementChild', 'firstElementChild']) if (!e[x]) try { e[x] = any; } catch {} return e; }, qa = D.querySelectorAll, qs = D.querySelector, gi = D.getElementById; D.querySelectorAll = s => qa(s).map(fix); D.querySelector = s => fix(qs(s)); D.getElementById = i => fix(gi(i));
     if (k.w) k.w(b, q);
-  } })); hook(p); p.x('for (const k in gsn) if (typeof gsn[k] === "function") gsn[k] = () => 0; chxDraw = () => {}; chxImg = () => ""; chxImgSoon = () => {}; hudEnd = () => {}; 0'); p.see = () => see(p); if (k.play) play(W, p); return p;
+  } })); hook(p); p.x('for (const k in gsn) if (typeof gsn[k] === "function") gsn[k] = () => 0; chxDraw = () => ({ c: { width: 1, height: 1 }, x: 0, y: 0 }); chxImg = () => ""; chxImgSoon = () => {}; hudEnd = () => {}; 0'); p.see = () => see(p); if (k.play) play(W, p); return p;
 }
 const lock = (W, p, ms) => { hide(p, true); W.sleep(p.id, ms); (W.wake = W.wake || []).push([W.now + ms, p]); };
 const wake = W => { for (const w of W.wake || []) if (W.now >= w[0] && !w[2]) { w[2] = 1; const p = W.ph[w[1].id]; if (p !== w[1]) continue; hide(p, false); const L = p.raf || []; p.raf = []; L.forEach(f => p.w.setTimeout(() => f(p.w.performance.now()), 5)); } };
