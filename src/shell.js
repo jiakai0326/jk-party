@@ -134,6 +134,7 @@
     const C = shChal(), d = C && C.today ? shGet(() => C.today(), null) : null; // CHAL.today()：字串 = 直接放；{t 标题, s 一句, p 0..1}
     if (typeof d === 'string' && d) return `<button class="gl sh-ch" data-go="chal">${d}</button>`;
     if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
+    const n = C && C.next ? shGet(() => C.next(), null) : null; if (n) return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${esc(n.t)}</b><span>${esc(n.s)}</span></span></button>`;
     return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }
   function shPerson(id) { // 点一个人：在线的（大厅、名单）或不在线的（排行、朋友今天）。成绩那一块在 data.js
