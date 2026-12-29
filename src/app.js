@@ -3409,9 +3409,12 @@
   // ═════════ 拔河（红蓝两队）═════════
   // 全队一起狂点。每个人的手机数自己点了几下，每 0.3 秒告诉大家一次。
   let tg = null;
-  function tgStop() { if (tg) { clearInterval(tg.iv); tg = null; } }
+  function tgStop() { if (tg) { clearInterval(tg.iv); cancelAnimationFrame(tg.raf); tg = null; } }
   const tgTeam = (g, id) => g.ids.indexOf(id) % 2;
   const TG_WIN = 20; // 平均每人领先 20 下就赢
+  // 大家一起喊「一、二、拉！」的两段，和最后 5 秒：每点一下算 2 下（两队一样），后面才追得回来
+  const TG_GO = [[7, 9.5], [14, 16.5]], tgX2 = (el, dur) => el >= 0 && el < dur && (el >= dur - 5 || TG_GO.some(w => el >= w[0] && el < w[1]));
+  const TG_END = 2.6; // 打完先看输的那队跌进烂泥，几秒后才出成绩（一直在点的手指也不会误按「再来一局」）
   function tgPos(g, n) {
     const t = [0, 1].map(k => { const m = g.ids.filter(id => tgTeam(g, id) === k); return m.reduce((s, id) => s + (n[id] || 0), 0) / Math.max(1, m.length); });
     return { pos: clamp((t[1] - t[0]) / TG_WIN, -1, 1), t };
@@ -3424,12 +3427,10 @@
     const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
     if (g.ph !== 'run') return;
     const run = el >= 0 && el < g.dur;
-    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05; tg.n[id] = Math.floor(tg.bot[id]); }
+    if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05 * (tgX2(el, g.dur) ? 2 : 1); tg.n[id] = Math.floor(tg.bot[id]); }
     const { pos, t } = tgPos(g, tg.n);
-    tg.show += (pos - tg.show) * 0.25;
-    const flag = document.querySelector('#tgFlag'); if (flag) flag.style.left = 50 + tg.show * 44 + '%';
+    tg.pos = pos; tgHud(g, el, run, pos);
     set('tgA', Math.round(t[0] * 10) / 10); set('tgB', Math.round(t[1] * 10) / 10); set('tgT', Math.max(0, g.dur - Math.max(0, el)).toFixed(1)); set('tgMe', tg.n[me.id] || 0);
-    document.querySelectorAll('[data-tv]').forEach(e => { const v = String(tg.n[e.dataset.tv] || 0), i = e.lastChild; if (i.textContent !== v) { i.textContent = v; e.firstChild.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 160 }); } });
     if (run && now - tg.sent > 300) { // 只发有变的
       const out = {}; for (const id of [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])]) if ((tg.n[id] || 0) !== (tg.last[id] || 0)) out[id] = tg.last[id] = tg.n[id] || 0;
       if (Object.keys(out).length) { tg.sent = now; bcast({ t: 'tg', n: out }); }
@@ -3439,11 +3440,37 @@
     if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
       tg.ended = true;
       const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
-      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); else stampRes(st, {}); });
+      saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) { gg.win = w; gg.team = Object.fromEntries(gg.ids.map(id => [id, tgTeam(gg, id)])); } if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); else stampRes(st, {}); });
     }
   }
+  // 上面的比分条、喊话、逆转（只有字变了才写进画面）
+  function tgHud(g, el, run, pos) {
+    const q = i => document.querySelector(i), put = (e, k, v) => { if (e && e.dataset[k] !== String(v)) { e.dataset[k] = v; return true; } return false; };
+    const x2 = tgX2(el, g.dur), last = run && el >= g.dur - 5, soon = run && !x2 && [...TG_GO.map(w => w[0]), g.dur - 5].some(s => el >= s - 1.3 && el < s), side = pos < 0 ? '红队' : '蓝队', left = Math.max(1, Math.ceil((1 - Math.abs(pos)) * TG_WIN));
+    const bar = q('#tgBar'), w = Math.round((0.5 - pos / 2) * 100); if (put(bar, 'w', w)) bar.style.transform = `translateX(${w - 100}%)`;
+    const msg = !run ? '' : last ? '🔥 最后 5 秒！每下算 2 下' : x2 ? '📣 一、二、拉！每下算 2 下' : soon ? '准备…大家一起喊！' : Math.abs(pos) > 0.6 ? `😱 ${side}再 ${left} 下就赢！` : Math.abs(pos) < 0.04 ? '平手！谁先松手谁输' : `${side}领先 ${Math.abs(pos * TG_WIN).toFixed(1)} 下`;
+    const m = q('#tgMsg'); if (put(m, 'm', msg)) { m.textContent = msg; m.className = 'tg-msg' + (x2 ? ' hot' : soon ? ' soon' : ''); }
+    const b = q('#tgTap'); if (put(b, 'x', x2 ? 1 : 0)) b.classList.toggle('x2', x2);
+    if (!run) return; const k = last ? 'L' : x2 ? 'X' + (el > 12 ? 2 : 1) : '';
+    if (k && fx.once('tgx:' + tg.key + k)) { sfx.go(); fx.vib(40); fx.big(last ? '最后 5 秒！' : '拉！×2'); }
+    if (x2) { const n = Math.floor(el * (last ? 3 : 2)); if (n !== tg.dr) { tg.dr = n; sfx.drum(); } }
+    tg.low = [Math.max(tg.low ? tg.low[0] : 0, pos), Math.max(tg.low ? tg.low[1] : 0, -pos)]; // 每队最惨的时候输多少：输过三成再反超 = 逆转
+    for (const s of [0, 1]) if (tg.low[s] > 0.3 && (s ? pos : -pos) > 0.06) { tg.low[s] = 0; fx.big((s ? '蓝队' : '红队') + '逆转！'); sfx.big(); fx.vib([40, 40, 80]); }
+    if (Math.abs(pos) > 0.75 && fx.once('tgn:' + tg.key + (pos < 0 ? 0 : 1))) sfx.tick();
+  }
+  function tgFrame() { // 每格：绳子滑过去、画人。打完、成绩出来之后就不画了
+    if (!tg) return; tg.raf = requestAnimationFrame(tgFrame); const g = S && S.phase === 'play' && S.game === 'tug' && S.g, cv = tg.canvas; if (!g || !cv.isConnected) return;
+    const now = performance.now(), done = g.ph === 'done', fin = done ? fx.t('tgend:' + tg.key) / 1000 : null; if (done && fin > TG_END + 0.6) return;
+    const dt = Math.min(0.05, (now - (tg.fAt || now)) / 1000), to = done ? (g.winner < 0 ? 0 : g.winner ? 1.15 : -1.15) : tg.pos || 0; tg.fAt = now; tg.show += (to - tg.show) * Math.min(1, dt * 6);
+    const el = (now - tg.local) / 1000; lk7Tug(cv, { g, n: done ? g.taps || tg.n : tg.n, show: tg.show, run: !done && el >= 0, fin, win: g.winner }, now);
+  }
+  function tgHit() { // 我点一下（按钮或画面上哪里都行）
+    const g = S && S.game === 'tug' && S.g; if (!tg || !g || g.ph !== 'run' || !g.ids.includes(me.id)) return; const el = (performance.now() - tg.local) / 1000; if (el < 0 || el > g.dur) return;
+    const x2 = tgX2(el, g.dur); tg.n[me.id] = (tg.n[me.id] || 0) + (x2 ? 2 : 1); tg.raw = (tg.raw || 0) + 1; sfx.tap(); if (tg.raw === 120 && fx.once('tgsm:' + tg.key)) fx.toast('🔥 你的手指冒烟了！120 下');
+    const b = document.querySelector('#tgTap'); if (b) b.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 80 });
+  }
   GAMES.tug = {
-    icon: '💪', name: '拔河', sub: '红蓝两队，全队狂点', how: '分成红蓝两队，一起狂点屏幕。把旗子拉到自己那边就赢。', tags: ['合作', '派对'], color: '#e04a4a', min: 2, max: 12, chips: false, full: true,
+    icon: '💪', name: '拔河', sub: '红蓝两队，全队狂点', how: '分成红蓝两队，一起狂点屏幕，把对面拉进烂泥就赢。大家喊「一、二、拉！」的时候和最后 5 秒，每点一下算 2 下，落后也追得回来。', tags: ['合作', '派对'], color: '#e04a4a', min: 2, max: 12, chips: false, full: true,
     start(st, ids) { return { ids: teamOrder(st, ids), seed: Math.floor(Math.random() * 1e9), ph: 'run', dur: 25, winner: null, taps: null }; },
     view(st) { return st.g; },
     stop: tgStop,
@@ -3451,27 +3478,21 @@
     onMsg(m) { if (tg && m.t === 'tg') for (const [id, v] of Object.entries(m.n)) if (id !== me.id) tg.n[id] = Math.max(tg.n[id] || 0, v); },
     render(V) {
       const g = V.g, inGame = g.ids.includes(V.you), my = inGame ? tgTeam(g, V.you) : -1, done = g.ph === 'done';
-      const team = k => g.ids.filter(id => tgTeam(g, id) === k);
-      const tm = (k, name) => `<div class="tt ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你这队）' : ''}</b><div class="tavs">${team(k).map(id => `<span class="tav ${id === V.you ? 'me' : ''}" data-tv="${esc(id)}"><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[k]}">${esc(pname(id).slice(0, 1))}</span><small>${esc(pname(id).slice(0, 4))}</small><i>0</i></span>`).join('')}</div><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i> 下</em></div>`;
-      const taps = g.taps || {};
-      const end = done ? `<div class="endcard"><h3>${g.winner < 0 ? '平手' : (g.winner ? '🔵 蓝队' : '🔴 红队') + '赢了'}</h3><div class="sub">点最多的人是 MVP</div>
-        ${g.ids.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i === 0 ? '⭐' : i + 1}</span><span class="av sm" data-w="${id}" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
+      const taps = g.taps || {}, sd = (k, name) => `<div class="tg-s ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你）' : ''}</b><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i></em></div>`;
+      const list = done ? g.ids.slice().sort((a, b) => (tgTeam(g, b) === g.winner) - (tgTeam(g, a) === g.winner) || (taps[b] || 0) - (taps[a] || 0)) : [], by = list.slice().sort((a, b) => (taps[b] || 0) - (taps[a] || 0)), mvp = by[0], lazy = by[by.length - 1];
+      const end = done ? `<div class="endcard tg-end" style="animation-delay:${Math.max(0, TG_END * 1000 - Math.round(fx.t('tgend:' + V.gid + ':' + g.seed)))}ms"><h3>${g.winner < 0 ? '平手，绳子断了' : (g.winner ? '🔵 蓝队' : '🔴 红队') + '赢了'}</h3><div class="sub">⭐ 大力士 ${esc(pname(mvp))} ${taps[mvp] || 0} 下${by.length > 2 ? `　😴 ${esc(pname(lazy))} 只有 ${taps[lazy] || 0} 下` : ''}</div>
+        ${list.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${id === mvp ? '⭐' : tgTeam(g, id) ? '🔵' : '🔴'}</span><span class="av sm ${pchar(id) ? 'chr ' + chxCls(id) : ''}" data-w="${id}" style="--c:${TEAMCOL[tgTeam(g, id)]}">${esc(pname(id).slice(0, 1))}</span><span>${esc(pname(id))}</span><b>${taps[id] || 0} 下</b></div>`).join('')}
         <div style="flex:1"></div>${role === 'host' ? `<button class="btn gold big" id="tgAgain">再来一局（重新分队）</button><button class="btn" id="tgLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
       return {
-        html: `<div class="smain tug">
-            <div class="tug-h">剩 <b id="tgT">${g.dur}.0</b> 秒</div>
-            <div class="tug-teams">${tm(0, '红队')}${tm(1, '蓝队')}</div>
-            <div class="rope"><i class="goal l"></i><i class="goal r"></i><i class="rope-line"></i><i class="rope-mid"></i><span class="rope-flag" id="tgFlag">🚩</span></div>
-            <div class="tug-cd" id="tgCd"></div>${end}
-          </div>
-          <div class="bar">${inGame && !done ? `<button class="tapbtn nohold ${my ? 'blue' : 'red'}" id="tgTap">拉！<small>你点了 <i id="tgMe">0</i> 下</small></button>` : done ? '' : `<div class="wait">这局你在旁边看</div>`}</div>`,
+        html: `<div class="cv tgcv" id="tgcv"><div class="tg-hud"><div class="tg-r">${sd(0, '红队')}<div class="tg-t">剩 <b id="tgT">${g.dur}.0</b> 秒</div>${sd(1, '蓝队')}</div><div class="tg-bar"><i id="tgBar"></i></div><div class="tg-msg" id="tgMsg"></div></div><div class="tug-cd" id="tgCd"></div>${end}</div>
+          <div class="bar tg-pad">${inGame && !done ? `<button class="tapbtn nohold ${my ? 'blue' : 'red'}" id="tgTap">拉！<small>你拉了 <i id="tgMe">0</i> 下 · 点画面哪里都行</small></button>` : done ? '' : `<div class="wait">这局你在旁边看</div>`}</div>`,
         bind() {
           const key = V.gid + ':' + g.seed;
-          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: fx.cd('tug:' + key, 3600), n: rel.get('tug:' + key) || {}, last: {}, bot: {}, sent: 0, show: 0, c: 9, ended: false }; tg.iv = setInterval(tgTick, 50); }
-          const b = $('#tgTap');
-          if (b) b.onpointerdown = e => { e.preventDefault(); const el = (performance.now() - tg.local) / 1000; if (el < 0 || el > g.dur || S.g.ph !== 'run') return; tg.n[me.id] = (tg.n[me.id] || 0) + 1; sfx.tap(); b.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 80 }); };
+          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: fx.cd('tug:' + key, 3600), n: rel.get('tug:' + key) || {}, last: {}, bot: {}, sent: 0, show: 0, c: 9, ended: false, canvas: document.createElement('canvas') }; tg.iv = setInterval(tgTick, 50); tg.raf = requestAnimationFrame(tgFrame); }
+          const b = $('#tgTap'), cv = $('#tgcv'); if (cv) cv.insertBefore(tg.canvas, cv.firstChild); tg.canvas.onpointerdown = e => { e.preventDefault(); tgHit(); };
+          if (b) b.onpointerdown = e => { e.preventDefault(); tgHit(); };
           on('tgAgain', lobby.start); on('tgLobby', lobby.toLobby);
-          if (done && fx.once('tgdone:' + key)) { if (my === g.winner) { sfx.big(); fx.confetti(); } else sfx.lose(); }
+          if (done && fx.once('tgdone:' + key)) setTimeout(() => { if (my < 0 || my === g.winner) { sfx.big(); fx.confetti(); } else sfx.lose(); }, 650);
           tgTick();
         },
       };
