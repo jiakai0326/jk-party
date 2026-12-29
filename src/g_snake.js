@@ -330,8 +330,10 @@
     if (land) { if (!sn.wl || sn.wl.width !== N * q) { sn.wl = document.createElement('canvas'); sn.wl.width = sn.wl.height = N * q; sn.wx = sn.wl.getContext('2d'); sn.wx.setTransform(q, 0, 0, q, 0, 0); sn.sh = new Uint8Array(N * N); } for (let i = 0; i < N * N; i++) if (sn.own[i] !== sn.sh[i]) { sn.sh[i] = sn.own[i]; snCell(sn.wx, i, sn.own[i], g); } ctx.drawImage(sn.wl, ox, oy); }
     const x0 = -ox / q - 2, x1 = (cw - ox) / q + 1, y0 = -oy / q - 2, y1 = (ch - oy) / q + 2, seen = (x, y) => x > x0 && x < x1 && y > y0 && y < y1; ctx.setTransform(q, 0, 0, q, ox, oy); ctx.lineJoin = ctx.lineCap = 'round';
     if (!land) {
-      for (const d of sn.drops.values()) { if (!seen(d.x, d.y)) continue; const e = d.in ? clamp((now - d.in) / 300, 0, 1) : 1; if (e <= 0) continue; pplBake(ctx, 'snd' + d.c, d.x + 0.5, d.y + 0.5 - (1 - e) * 5, 0.5, 0.5, 0.5, 0.5, x => { x.scale(0.8, 0.8); snFoodPic(x, 0, d.c); }); }
-      for (let i = 0; i < sn.foods.length; i++) { const f = sn.foods[i]; if ((f.kd === 5 && !f.on) || !seen(f.x, f.y)) continue; const b = f.kd ? Math.sin(t * 4 + i) * 0.12 : 0, r = f.kd === 5 ? 1.7 : 0.8; if (f.kd === 5) bgkGlow(ctx, f.x + 0.5, f.y + 0.5, 3, '#ffd043', 0.5); pplBake(ctx, 'snf' + f.kd + (f.kd ? '' : i % 5), f.x + 0.5, f.y + 0.5 + b, r, r, r, r, x => snFoodPic(x, f.kd, SND.BC[i % 5])); }
+      const bf = {}, put = (k, r, x, y, f) => { const c = bf[k] || (bf[k] = pplGet(k, q, r, r, r, r, f)); ctx.drawImage(c.c, Math.round(q * x + ox) - c.x, Math.round(q * y + oy) - c.y); }; ctx.setTransform(1, 0, 0, 1, 0, 0); // 一种豆子一格只找一次图，一次搬完
+      for (const d of sn.drops.values()) { if (!seen(d.x, d.y)) continue; const e = d.in ? clamp((now - d.in) / 300, 0, 1) : 1; if (e <= 0) continue; put('snd' + d.c, 0.5, d.x + 0.5, d.y + 0.5 - (1 - e) * 5, x => { x.scale(0.8, 0.8); snFoodPic(x, 0, d.c); }); }
+      for (let i = 0; i < sn.foods.length; i++) { const f = sn.foods[i]; if ((f.kd === 5 && !f.on) || !seen(f.x, f.y)) continue; if (f.kd === 5) { ctx.setTransform(q, 0, 0, q, ox, oy); bgkGlow(ctx, f.x + 0.5, f.y + 0.5, 3, '#ffd043', 0.5); ctx.setTransform(1, 0, 0, 1, 0, 0); } put(f.kd ? 'snf' + f.kd : SNFK[i % 5], f.kd === 5 ? 1.7 : 0.8, f.x + 0.5, f.y + 0.5 + (f.kd ? Math.sin(t * 4 + i) * 0.12 : 0), x => snFoodPic(x, f.kd, SND.BC[i % 5])); }
+      ctx.setTransform(q, 0, 0, q, ox, oy);
     }
     let best = null; if (!land) { let v = 9; for (const id of g.ids) { const b = sn.mine[id] ? sn.mine[id].best : sn.best[id] || 0; if (b > v) { v = b; best = id; } } if (best !== sn.top) { if (best === me.id && sn.top && now - sn.topAt > 8000) { snSay('你现在最长！', '#a6f0c0', 1600); sfx.ok(); } sn.top = best; sn.topAt = now; } }
     const all = []; for (const s of Object.values(sn.mine)) if (s.alive) all.push(s); for (const id in sn.rem) { const r = sn.rem[id]; if (r.alive && r.cells.length) { r.id = id; all.push(r); } } all.sort((a, b) => (a.id === me.id ? 1 : 0) - (b.id === me.id ? 1 : 0));
@@ -342,6 +344,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); for (const f of sn.fx) if (f.k === 'num' && f.t < f.d) shTxt(ctx, f.t0, (f.x + 0.5) * cs + ox / dpr, (f.y + 0.5) * cs + oy / dpr - 20 * f.t, f.r, f.c); sn.fx = sn.fx.filter(f => f.t < f.d);
     snHud(ctx, g, now, left, W, H, cs, ox / dpr, oy / dpr, all, meS, T, land, whole, n0, n1, started, best);
   }
+  const SNFK = ['snf00', 'snf01', 'snf02', 'snf03', 'snf04'];
   const SNY = [0.42, 0.95, 0, -0.95]; // 头朝上、右、下、左：都看得到脸，才认得出是谁（往哪里走看身体就知道）
   function snSnake(ctx, g, s, now, t, dt, hd, tl, land, best, cs, seen) {
     const col = snCol(g, s.id), mine = s.id === me.id, L = s.cells.length, hx = hd[0] + 0.5, hy = hd[1] + 0.5, fl = s.fl || 0, al = (s.inv > 0 && Math.floor(now / 100) % 2) || fl & 4 ? 0.5 : 1; let vis = seen(hd[0], hd[1]);
@@ -351,7 +354,7 @@
         for (let i = 1; i < n - 1; i++) { const a = P[i - 1], b = P[i], d = P[i + 1], r = Math.min(0.5, Math.hypot(a[0] - b[0], a[1] - b[1]) * (i > 1 ? 0.5 : 1), Math.hypot(d[0] - b[0], d[1] - b[1]) * (i < n - 2 ? 0.5 : 1)); if (r < 0.05) ctx.lineTo(b[0], b[1]); else ctx.arcTo(b[0], b[1], d[0], d[1], r); } ctx.lineTo(P[n - 1][0], P[n - 1][1]);
         if (fl & 1) { ctx.strokeStyle = bgkA(fl & 16 ? '#ff8f3c' : '#ffffff', 0.45); ctx.lineWidth = w + 0.62 + Math.sin(t * 22) * 0.1; ctx.stroke(); } ctx.strokeStyle = mine ? '#ffffff' : BGK_INK; ctx.lineWidth = w + (mine ? 0.34 : 0.22); ctx.stroke(); if (mine) { ctx.strokeStyle = BGK_INK; ctx.lineWidth = w + 0.14; ctx.stroke(); }
         if (fl & 8) { for (let i = 0; i < 6; i++) { ctx.strokeStyle = ['#ff6b6b', '#ffb347', '#ffe066', '#7ddc7a', '#6fd3ff', '#c69cff'][i]; ctx.lineWidth = w; ctx.lineCap = 'butt'; ctx.setLineDash([0.72, 3.48]); ctx.lineDashOffset = -i * 0.7 + t * 5; ctx.stroke(); } ctx.setLineDash([]); ctx.lineCap = 'round'; }
-        else { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = w * 0.4; ctx.setLineDash([0.02, 0.98]); ctx.lineDashOffset = -0.8; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
+        else { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = w * 0.4; ctx.setLineDash([0.02, 1.98]); ctx.lineDashOffset = -1.2; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
         if (s.gu && s.gu.length) { ctx.fillStyle = col; for (let i = 0; i < s.gu.length; i++) { s.gu[i] += dt * 26; const c = s.cells[Math.floor(s.gu[i])]; if (c) { ctx.beginPath(); ctx.arc(c[0] + 0.5, c[1] + 0.5, w * 0.66, 0, 7); ctx.fill(); } } s.gu = s.gu.filter(v => v < L); } } // 吃下去的豆在身体里面滑过去
     }
     if (!vis) return; const d = s.q && s.q.length ? s.q[0] : s.dir || 0, hh = land ? 2.3 : 2.1, eat = now - (s.cbAt || 0) < 350; ctx.globalAlpha = al;
