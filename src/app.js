@@ -1549,7 +1549,7 @@
       const dice = g.dice.map(d => `<div class="die d${d}">${'<i></i>'.repeat(d)}</div>`).join(g.dice.length === 2 ? '<span class="plus">+</span>' : '');
       const newComm = i => (g.phase === 'comm1' && i === 0) || (g.phase === 'deal' && g.stage === 4 && i === 1);
       const sw = g.stage === 4 && g.swapped ? Object.keys(g.swapped) : [];
-      const sitting = V.players.filter(p => !g.inRound.includes(p.id));
+      const sitting = V.players.filter(p => p.online && !g.inRound.includes(p.id));
       const center = `<div class="tc">
         <div class="tc-st">第 ${g.round} 局　${g.phase === 'dice' ? (g.dice.length ? '摇骰子定底注' : '房主定的底注') : STAGE_NAME[g.stage]}</div>
         <div class="tc-row">${g.dice.length ? `<div class="dice ${g.phase === 'dice' ? 'rolling' : ''}">${dice}</div>` : ''}<div class="ante ${g.phase === 'dice' ? 'pop' : ''}">底注<b>${g.ante}</b></div></div>

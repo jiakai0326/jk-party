@@ -41,4 +41,70 @@ T[4] = async () => {
   }
 };
 
+// 5. 大乱斗：有人关掉网页走了，画面上他已经不见 → 子弹不可以被看不见的他挡住，电脑也不可以一直对着空气开枪
+const OPEN = d => `(() => { const M = sh.map; for (let k = 0; k < 4000; k++) { const x = 80 + (k * 137) % (M.W - 160 - ${d}), y = 80 + (k * 89) % (M.H - 160); if (!shBlocked(sh.solid, x, y, 30) && !shBlocked(sh.solid, x + ${d}, y, 30) && shClear(sh.solid, x, y, x + ${d}, y, 24)) return [x, y]; } return null; })()`;
+T[5] = async () => {
+  const [W, a, b, c] = await room(3, { seed: 3, src }); a.x('lobby.bot')(); await run(W, 1500); if (!await begin(W, [a, b, c], 'shoot', { dur: 120 })) return ok(false, '大乱斗开得起来'); const bot = W.db().g.ids.find(i => i.startsWith('bot')); await until(W, () => a.x('!!sh && performance.now() > sh.local + 500'), 9000);
+  const [x, y] = a.x(OPEN(260)), put = (p, q) => p.x(`Object.assign(sh.mine[me.id], { x: ${q}, y: ${y}, inv: 0, hp: 9999, sd: 0, cd: 0, w: 0, ang: 0, alive: true }), 0`), far = () => a.x(`Math.max(0, ...sh.bullets.filter(o => o.o === me.id).map(o => o.x))`);
+  const shoot = async () => { put(a, x); a.x(`sh.mine['${bot}'].x = -9e4, sh.bullets.length = 0, shFire(sh.mine[me.id]), 0`); let m = 0; for (let i = 0; i < 12; i++) { m = Math.max(m, far()); await run(W, 40); } return m - x; };
+  put(b, x + 120); await run(W, 600); const d0 = await shoot(); ok(d0 < 130, `他在的时候，子弹打到他就停（${Math.round(d0)}）`); W.cut(b.id, 9e8); await run(W, 24000); const d1 = await shoot(); ok(d1 > 180, `他走了 24 秒、画面上没有他：子弹穿得过去（${Math.round(d1)}）`);
+  W.cut(c.id, 9e8); a.x(`Object.assign(sh.mine['${bot}'], { x: ${x + 200}, y: ${y}, hp: 9999, alive: true, tgt: null }), 0`); put(a, x + 60); await run(W, 4000); ok(a.x(`sh.mine['${bot}'].tgt`) !== b.id, `电脑找还在的人打（现在盯着 ${a.x(`sh.mine['${bot}'].tgt`)}）`); clean(W);
+};
+
+// 6. 贪吃蛇（生存）：有人关掉网页走了 → 不可以因为他「没有死」就算他活到最后；只是锁屏一下、回来的人照样算活着
+T[6] = async () => {
+  const go = async seed => { const [W, ...L] = await room(3, { seed, src }); await begin(W, L, 'snake', { mode: 'land', dur: 120 }); await until(W, () => L[0].x('!!sn && performance.now() > sn.local + 300'), 9000); const iv = L.map(p => p.w.setInterval(() => { try { p.x('(() => { const s = sn && sn.mine[me.id]; if (s && s.alive) s.acc = -1e9; if (sn) sn.lastClaim = performance.now(); })()'); } catch {} }, 100)); return [W, ...L]; }, die = p => p.x('sn.mine[me.id].alive && snDie(S.g, sn.mine[me.id], null), 0');
+  { const [W, a, b, c] = await go(5), g = () => W.db().g; W.cut(b.id, 9e8); await run(W, 19000); if (g().ph === 'run') die(c); await run(W, 300); await run(W, 700); if (g().ph === 'run') die(a); await until(W, () => g().ph === 'done', 90000); const R = a.x('snRank(S.g)'); ok(R[0] !== b.id, `走掉的人不会拿第一（${R.join(' ')}）`); ok(!(W.db().res.rank || {})[b.id] || W.db().res.rank[b.id] > 1, '成绩也没有记他赢'); clean(W); }
+  { const [W, a, b, c] = await go(6), g = () => W.db().g; A.lock(W, b, 18000); await run(W, 20500); if (g().ph !== 'run') return ok(false, '还在打'); const al = b.x('sn.mine[me.id].alive'); await run(W, 1000); ok(!al || a.x('sn.out.pb') == null, '锁屏 18 秒回来：还活着就照样算活着'); if (al) { die(c); await run(W, 200); die(a); await until(W, () => g().ph === 'done', 90000); ok(a.x('snRank(S.g)')[0] === 'pb', '他真的活到最后就是第一'); } clean(W); }
+};
+
+// 8. 每个游戏：玩到一半房主和另一个人走掉、有人中途进来看 → 剩下的人玩得完；下一局他有份；再走到只剩一个人也玩得完；一局只记一次
+const ACT = ['crew', 'fart', 'mini', 'shoot', 'snake'], ALL = ['mind', 'spy', 'ndg', 'avalon', ...ACT], OPT = { crew: { mode: 'free' }, fart: { mode: 'coop', map: 0 }, shoot: { dur: 60 }, snake: { dur: 60 }, mini: { n: 5 }, ndg: { ante: 2 } }, NO = /ftSk$|smOwn|wEnd|wTake|takeover|ndgRules|^(ftNext|cwNext|cwRetry|showHide)$/, who = g => g.ids || g.order || g.inRound || [], fin = g => /^(over|done|end)$/.test(g.ph || g.phase), NP = k => (k === 'avalon' ? 7 : 4);
+const NDG = `(() => { const g = S && S.g; if (!g || !g.inRound) return; if (role === 'host' && g.phase === 'rps' && rNow() - g.at > 9000) { GAMES.ndg.acts.rpsSkip(); return; } if (role === 'host' && /^(dice|reveal|comm1)$/.test(g.phase)) { GAMES.ndg.acts.deal(); return; } if (g.phase !== 'deal' || (g.open && g.open[me.id]) || !g.inRound.includes(me.id)) return; const h = g.hands[me.id]; if (g.stage === 3) { const b = NDG.evalOne(3, h, []); GAMES.ndg.acts.open(b.bottom && b.bottom.length ? b.bottom : h.slice(0, 3).map(c => c.id)); } else if (g.stage === 4) GAMES.ndg.acts.open(NDG.evalOne(4, h, g.community).used); else GAMES.ndg.acts.open(); })()`;
+const AVA = `(() => { const g = S && S.g, A = GAMES.avalon.acts; if (!g || !g.order || !g.order.includes(me.id)) return; if (g.ph === 'roles' && role === 'host') A.begin(); if (g.ph === 'team' && g.order[g.leader] === me.id) { ui.team = AV.shuffle(g.order).slice(0, AV.TEAM[g.order.length][g.quest]); A.propose(); } if (g.ph === 'vote' && g.votes[me.id] == null) A.vote(Math.random() < 0.7); if (g.ph === 'quest' && g.team.includes(me.id) && g.qcards[me.id] == null) A.quest(Math.random() < 0.5); if (g.ph === 'assassin' && g.roles[me.id] === 'assassin') GAMES.avalon.acts.shoot(g.order.find(i => AV.ROLE[g.roles[i]].good)); })()`;
+const hand = (k, p, R) => { if (k === 'avalon') { if (R() < 0.3) p.x(AVA); return; } if (k === 'ndg') { if (R() < 0.4) p.x(NDG); } else if (R() < 0.45) T0.mash(p, NO); };
+const SD = +(process.env.H4S || 1), LAT = +(process.env.H4LAT || 0) || undefined; // 想多跑几种：H4S=2 H4LAT=400 node test/t_hunt4.js 8,9,10
+T[8] = async () => {
+  for (const k of ALL) {
+    let s = 7924 * SD; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, act = ACT.includes(k), [W, ...L] = await room(NP(k), { src, seed: SD, lat: LAT }), g = () => W.db().g, live = () => L.filter(p => !p.cut), note = [], tm = []; await run(W, 3000);
+    for (let r = 0; r < 2; r++) {
+      if (k === 'avalon' && r) break; // 剩下的人不够 5 个，开不了下一局
+      if (!await begin(W, live(), k, OPT[k])) { note.push('开不起来'); break; } if (r && !who(g()).includes('pk')) note.push('下一局没有他'); if (act && k !== 'crew') live().forEach(p => A.play(W, p)); const t0 = W.now; let did = 0, last = '', t = W.now;
+      for (;;) {
+        if (!did && W.now - t0 > (act ? 12000 : 5000)) { did = 1; if (!r) { const h = W.db().hostId, o = L.find(p => p.id !== h); W.cut(h, 9e8); W.cut(o.id, 9e8); const d = await A.phone(W, 'pk', { name: '阿观', src }); d.x('joinRoom')(W.code); L.push(d); } else live().slice(0, -1).forEach(p => W.cut(p.id, 9e8)); }
+        if (!act) for (const p of live()) hand(k, p, R);
+        await run(W, 500); const S = W.db(); if (S.phase !== 'play') { note.push('自己结束了'); break; } if (fin(S.g)) break; const j = JSON.stringify({ ...g(), at: 0 }); if (j !== last) { last = j; t = W.now; } if (W.now - t > 130000) { note.push(`第 ${r + 1} 局卡在 ${g().ph || g().phase}`); break; }
+      }
+      tm.push(Math.round((W.now - t0) / 1000)); if (act) live().forEach(A.idle); await run(W, 24000); const js = JSON.stringify(W.db()); if (live().some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); const h = live().find(p => p.x('role') === 'host'); if (!h) { note.push('没有房主'); break; } h.x('lobby.toLobby')(); await run(W, 6000);
+    }
+    if (W.stats().some(x => x.plays > 2)) note.push('成绩记多了'); if (W.err.length) note.push(W.err[0]); ok(!note.length, `${k}：有人走掉还是玩得完（${tm.join('、')} 秒）${note.join('、')}`);
+  }
+};
+
+// 9. 每个游戏连玩 3 局，中间有人断线、锁屏、重开：计时器和按键回大厅就清干净，每局每人只记一次
+T[9] = async () => {
+  for (const k of ALL) {
+    let s = 31 * SD; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, [W, ...L] = await room(k === 'avalon' ? 5 : 3, { seed: 20 + SD, src, lat: LAT }), cnt = p => W.q.filter(e => e.p === p).length, key = p => Object.values(p.keys).reduce((x, y) => x + y.size, 0), g = () => W.db().g; await run(W, 5000); const n0 = Math.max(...L.map(cnt)); let end = 0;
+    for (let r = 0; r < 3; r++) {
+      if (!await begin(W, L, k, OPT[k])) break; const t0 = W.now, act = ACT.includes(k); if (act) L.forEach(p => A.play(W, p)); W.cut(L[1].id, 6000); A.lock(W, L[2], 9000); await run(W, 12000); L[1] = await A.back(W, L[1].id, { src }); if (act) A.play(W, L[1]);
+      while (W.now - t0 < 600000 && !fin(g())) { if (!act) for (const p of L) hand(k, p, R); await run(W, 500); }
+      if (fin(g())) end++; L.forEach(A.idle); await run(W, 3000); A.host(L).x('lobby.toLobby')(); await run(W, 9000);
+    }
+    const n1 = Math.max(...L.map(cnt)), kn = Math.max(...L.map(key)), st = W.stats(); ok(end === 3 && n1 <= n0 + (LAT ? 5 : 2) && !kn && !W.err.length && st.every(x => x.plays <= 3), `${k}：连玩 ${end} 局，计时器 ${n0} → ${n1}，按键 ${kn}，成绩 ${st.map(x => x.plays + '/' + x.wins).join(' ')} ${W.err[0] || ''}`);
+  }
+};
+
+// 10. 房主锁屏 40 秒再回来、另一个人短短断线两次：打得完、大家的画面一样、只有一个房主、成绩不多记
+T[10] = async () => {
+  for (const k of ALL) {
+    let s = 77 * SD; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, act = ACT.includes(k) && k !== 'crew', [W, ...L] = await room(k === 'avalon' ? 6 : 4, { src, seed: 40 + SD, lat: LAT }), g = () => W.db().g, note = []; await run(W, 3000);
+    if (!await begin(W, L, k, OPT[k])) { ok(false, k + ' 开不起来'); continue; } if (act) L.forEach(p => A.play(W, p)); const t0 = W.now, h0 = L.find(p => p.id === W.db().hostId), o = L.find(p => p !== h0); let st = 0, last = '', t = W.now;
+    for (;;) {
+      const e = W.now - t0; if (!st && e > 4000) { st = 1; A.lock(W, h0, 40000); } if (st === 1 && e > 6000) { st = 2; W.cut(o.id, 5000); } if (st === 2 && e > 20000) { st = 3; W.cut(o.id, 8000); }
+      if (!act && k !== 'crew') for (const p of L) if (!p.hid) hand(k, p, R); await run(W, 500); if (W.db().phase !== 'play') { note.push('自己结束了'); break; } if (fin(g())) break; const j = JSON.stringify({ ...g(), at: 0 }); if (j !== last) { last = j; t = W.now; } if (W.now - t > 130000) { note.push('卡在 ' + (g().ph || g().phase)); break; }
+    }
+    const sec = Math.round((W.now - t0) / 1000); L.forEach(A.idle); await run(W, Math.max(0, 48000 - (W.now - t0)) + 26000); const js = JSON.stringify(W.db()); if (L.some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); const n = L.filter(p => p.x('role') === 'host').length; if (n !== 1) note.push(n + ' 个房主'); if (W.stats().some(x => x.plays > 1)) note.push('成绩记多了'); if (W.err.length) note.push(W.err[0]); ok(!note.length, `${k}：房主锁屏 40 秒、有人断两次（${sec} 秒）${note.join('、')}`);
+  }
+};
+
 (async () => { for (const n in T) if (only.length ? only.includes(n) : n !== '3x') { const t = Date.now(); console.log('— ' + n); try { await T[n](); } catch (e) { ok(false, n + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(`  ${((Date.now() - t) / 1000).toFixed(1)} 秒`); } console.log(bad ? `❌ ${bad} 个不对` : '全部过'); process.exit(bad ? 1 : 0); })();

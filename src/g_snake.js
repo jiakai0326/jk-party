@@ -72,6 +72,7 @@
           snNet(G2, now);
         }
         // 占格子：5 秒没有人占到新格子（地图满了 / 大家都被围住）就提早结束
+        if (G2.mode === 'land' && G2.ph === 'run' && now >= sn.local) for (const id in sn.rem) { const r = sn.rem[id]; if (isBot(id)) continue; r.ab = (r.ab || 0) + dt; if (role === 'host' && r.ab > AWAY_S && sn.out[id] == null) sn.out[id] = Math.max(0, r.at - sn.local); } // 只有自己的手机会讲「我撞到了」：走掉的人永远不会死，以前会算他活到最后。用画格加时间，房主自己锁屏回来不会以为全部人都走了
         if (G2.mode === 'land' && role === 'host' && G2.ph === 'run' && now >= sn.local + 1500) {
           const alive = G2.ids.filter(id => sn.out[id] == null);
           const over = G2.ids.length > 1 ? (G2.teams ? new Set(alive.map(id => snVal(G2, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
@@ -274,7 +275,7 @@
     if (m.t === 'sn') {
       for (const [id, c, dir, al, best, dn, by, fl] of m.s) { if (sn.mine[id] && sn.mine[id].bot && role !== 'host') { sn.rem[id] = { cells: [], dir, alive: false, at: 0, acc: 0, fl: 0, dn: sn.mine[id].dn || 0 }; delete sn.mine[id]; } const r = sn.rem[id]; if (!r) continue; const old = r.cells[0], was = r.cells;
         // 他死了几次（dn）：比我知道的多 = 「sd」那一条我没收到 → 现在补记（出局时间、谁撞的），只补一次
-        if (dn != null) { if (r.dn == null) { r.dn = dn; if (dn > 0 && !al && g.mode === 'land' && sn.out[id] == null) sn.out[id] = now - sn.local; } else if (dn > r.dn) { r.dn = dn; snDeath(id, by || null, was); } } r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; if ((fl & 8) && !(r.fl & 8)) snBow(id); r.fl = fl || 0; }
+        if (dn != null) { if (r.dn == null) { r.dn = dn; if (dn > 0 && !al && g.mode === 'land' && sn.out[id] == null) sn.out[id] = now - sn.local; } else if (dn > r.dn) { r.dn = dn; snDeath(id, by || null, was); } } r.ab = 0; if (al && g.mode === 'land' && dn === r.dn && sn.out[id] != null) delete sn.out[id]; /* 只是锁屏，回来了 */ r.cells = SN.dec(c); r.dir = dir; r.alive = !!al; r.at = now; r.ph = old && r.cells[0] && Math.abs(old[0] - r.cells[0][0]) + Math.abs(old[1] - r.cells[0][1]) <= 2 ? old : r.cells[0]; r.pt = r.cells[r.cells.length - 1]; sn.best[id] = best; if ((fl & 8) && !(r.fl & 8)) snBow(id); r.fl = fl || 0; }
       for (const [i, k] of m.e || []) { const f = sn.foods[i]; if (f && f.k === k) { const q = f.kd; snFx('pop', f.x, f.y, 0.28, q ? SNK[q].c : SND.BC[i % 5], q === 5 ? 2 : 0.7); if (q === 5) { const o = m.s.find(s => s[2] != null && Math.hypot(...(SN.dec(s[1])[0] || [99, 99]).map((v, j) => v - (j ? f.y : f.x))) < 5); if (o) snSay(pname(o[0]) + ' 吃到大金苹果！', '#ffd043'); } snPlaceFood(g, i, k + 1); } }
       for (const k of m.d || []) { sn.gone.set(k, now); sn.drops.delete(k); }
       for (const [x, y, p] of m.n || []) sn.drops.set(snK(x, y), { x, y, c: snCol(g, g.ids[p - 1]) });
