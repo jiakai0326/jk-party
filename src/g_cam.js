@@ -295,13 +295,7 @@
     const seen = new Set(), L = [], tx = new Set(); sc.traverse(o => { const g = o.geometry; for (const m of [].concat(o.material || [])) { if (!m || !m.isMaterial) continue; const c = g && g.attributes && g.attributes.color, k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.isSkinnedMesh ? 's' : '') + (c ? c.itemSize : ''); if (seen.has(k)) continue; seen.add(k); L.push(o); if (m.map && m.map.isTexture && m.map.image && m.map.version > 0) tx.add(m.map); } });
     for (const o of L) { r.compile({ traverseVisible() {}, traverse: f => f(o) }, ca, sc); yield; }
     for (const t of tx) { r.initTexture(t); yield; }
-    yield* gfxProgG(r); yield* gfxWarmG(r, sc, ca);
-  }
-  // 真的画第一格以前，先只画左下角一点，一次几个东西：显卡第一次遇到新材质、新形状要准备，全部挤在第一格手机就停 0.2 到 0.4 秒。每一步做完马上还原，看不到也不会留下什么
-  function* gfxWarmG(r, sc, ca) {
-    if (!r.jkDraw) return; const L = [], A = [], B = [], seen = new Set(), li = []; sc.traverseVisible(o => { if (o.isLight && o.shadow) li.push(o.shadow); if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || (o.isInstancedMesh && !o.count)) return; L.push(o); const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : ''); (seen.has(k) ? B : A).push(o); seen.add(k); });
-    const run = (q, sh) => { const sv = L.map(o => [o.layers.mask, o.frustumCulled]), sn = li.map(s => s.needsUpdate), M = r.shadowMap, a = M.autoUpdate, n = M.needsUpdate, on = new Set(q); L.forEach(o => { if (on.has(o)) o.frustumCulled = false; else o.layers.mask = 0; }); if (!sh) { M.autoUpdate = false; M.needsUpdate = false; } r.setScissor(0, 0, 1, 1); r.setScissorTest(true); try { r.jkDraw(sc, ca); } finally { r.setScissorTest(false); L.forEach((o, i) => { o.layers.mask = sv[i][0]; o.frustumCulled = sv[i][1]; }); li.forEach((s, i) => { s.needsUpdate = sn[i]; }); M.autoUpdate = a; M.needsUpdate = n; } };
-    for (let i = 0; i < A.length; i += 2) { run(A.slice(i, i + 2), 1); yield 1; } for (let i = 0; i < B.length; i += 12) { run(B.slice(i, i + 12), 0); yield; }
+    yield* gfxProgG(r);
   }
   function* gfxProgG(r) { // 材质编好了才去问它的参数：太早问，手机会停下来等显卡编完。最多等 0.6 秒
     const t0 = performance.now(), P = () => (r.info.programs || []).filter(p => !p.jkOk); while (performance.now() - t0 < 600 && P().some(p => p.isReady && !p.isReady())) yield 1; for (const p of P()) { p.jkOk = 1; p.getUniforms(); p.getAttributes(); yield; }
@@ -320,7 +314,7 @@
         this.setPixelRatio = v => { if (v > 0) { want = v; fit(); } };
         this.debug.checkShaderErrors = !!window.__jkTest && !window.__jkFast; // 问「材质有没有编错」会让手机停下来等显卡；只有测试才问
         this.jkT = 0; this.jkW = { noq: 1, q: '', quality(q) { this.q = q; return this; } }; this.jkP = { setPixelRatio: v => { gov = v; fit(); } };
-        this.jkDraw = (sc, ca) => draw.call(me, sc, ca); let up = null; this.jkWait = 0; this.jkSoft = () => { me.jkWait = 1; me.domElement.style.visibility = 'hidden'; return me; }; const upEnd = () => { up = null; if (me.jkWait) { me.jkWait = 0; me.domElement.style.visibility = ''; } };
+        let up = null; this.jkWait = 0; this.jkSoft = () => { me.jkWait = 1; me.domElement.style.visibility = 'hidden'; return me; }; const upEnd = () => { up = null; if (me.jkWait) { me.jkWait = 0; me.domElement.style.visibility = ''; } };
         const upGo = (sc, ca) => { // 做一小步；true = 还没好，这一格先不画 3D
           try { if (!up) up = gfxUpG(me, sc, ca); const ms = gfxMs(me), t = performance.now(); for (;;) { const q = up.next(); if (q.done) break; if (q.value || performance.now() - t > ms) return true; } } catch (e) { console.warn('gfxUp', e); } upEnd(); return true; // 编完的那一格也先不画，下一格才画第一张
         };
@@ -333,7 +327,7 @@
     return true;
   }
   function cmLoad3() {
-    if (window.THREE) return new Promise(res => setTimeout(() => res(cm3Free()), 50)); // 已经载好也等一下才起 3D：按下去先看到画面
+    if (window.THREE) return Promise.resolve(cm3Free());
     if (!cm3Load) cm3Load = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; sc.onload = () => res(cm3Free()); sc.onerror = () => { cm3Load = null; res(false); }; document.head.appendChild(sc); });
     return cm3Load;
   }

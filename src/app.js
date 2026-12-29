@@ -594,7 +594,6 @@
     if (chan) { try { chan.send({ type: 'broadcast', event: 'e', payload: { id: me.id, e } }); } catch {} }
   }
   function leaveRoom(keepLast) {
-    if (pre3S) pre3Off();
     if (chan) { try { sb.removeChannel(chan); } catch {} }
     chan = null; clearInterval(poll); poll = null; clearTimeout(outTimer); outTimer = null; outQ = []; p2pStop();
     clearTimeout(provT); provT = null; Sreal = null;
@@ -7581,7 +7580,7 @@
     uiGlass(!inGame); asWatch(inGame);
     if (inGame) { ui.gs = null; ui.iv = false; ui.pkOn = false; }
     for (const [k, g] of Object.entries(GAMES)) if (g.stop && !(inGame && k === V.game)) g.stop();
-    if (!inGame && V.code !== 'HALL') { lzWarm(V.game); pre3Go(V.game); } else if (inGame) pre3Stop();
+    if (!inGame && V.code !== 'HALL') lzWarm(V.game);
     let body = '', bind = null, full = false, spinTo = null;
     if (!inGame) {
       const pn = V.pick ? V.pick.n : 0;

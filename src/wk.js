@@ -302,7 +302,7 @@
   // 场景做好、还没画之前：贴图一张一格送上显卡、材质先编好，再空两格给显卡做，第一格才不会全部挤在一起
   function* wkGpuG(rd, scene, cam, ground) {
     const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
-    yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield* gfxProgG(rd); yield* gfxWarmG(rd, scene, cam); yield 1;
+    yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield* gfxProgG(rd); yield 1;
   }
   function wkSet(items, o) { return wkRun(wkSetG(items, o)); }
   function* wkSetG(items, o = {}) {
