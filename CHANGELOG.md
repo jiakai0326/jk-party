@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.123.0 — 2026-12-29 19:32
+- 碰碰车相扑：整个重做成 3D 游乐场
+- Previous README: `docs/archive/README_2026-12-29_1932.md`
+
 ## v0.122.0 — 2026-12-29 19:14
 - 躲猫猫：好找、好按、有声音
 - Previous README: `docs/archive/README_2026-12-29_1914.md`
