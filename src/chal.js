@@ -137,18 +137,20 @@
   // 正在做的那一份只有做的那一页可以送：同一个浏览器开了第二页（例如朋友发的链接），那一页不可以先送出去，不然服务器记了前半段，后面做的全部不算。页面关掉，锁自己会放开
   const chMy = new Set(), chHold = id => { if (!navigator.locks) return () => {}; let off; const p = new Promise(r => (off = r)); chMy.add(id); navigator.locks.request('pg.ch:' + id, () => p).catch(() => {}); return () => off(); }; // 放开要等一下才生效，所以 chMy 不拿掉
   const chHeld = async () => { try { return new Set((await navigator.locks.query()).held.map(l => l.name).filter(n => n.startsWith('pg.ch:')).map(n => n.slice(6)).filter(i => !chMy.has(i))); } catch { return new Set(); } };
+  // 服务器同一份只记第一次：上次其实送到了、只是回条不见，之后又加的那些它不会再算。所以送过一次、之后又变多的（d.sv = 第一次送的时候是多少），看它真的记了多少，回「少了多少」（0 = 全部都算）。看不出来就当全部都算
+  const chSv = {}, chLack = (d, q) => { const v = Math.round(d.v); if (d.sv == null || !(v > d.sv)) return 0; const me = q.people && q.people[q.me], n = d.sp ? v - q.v : d.b != null && me ? d.b + v - (me.vals[q.day - 1 - Math.round((Date.parse(q.today) - Date.parse(d.dy)) / 864e5)] || 0) : 0; return n > (d.k === 'run' ? 1 : 0) ? Math.min(v - d.sv, n) : 0; };
   async function chSend(d) { // 回 { data } = 送到了；{ net } = 还在手机；{ err } = 不能算
     if (((chAu().user() || {}).id || '') !== d.u) return { net: 1, auth: 1, d }; // chU 是上次看的，换人登入时会慢一步：现在登入的不是做的那个人就不送，等他自己登入
     if (d.add && d.raw && (await chSync())) { const { raw, ...x } = d; d = { ...x, add: { ...d.add, p_day: chDay(raw.t + chOff - raw.n * 864e5) } }; chDraft.set(d); } /* 填的时候还不知道手机的时间准不准：现在知道了，换成真的那一天 */
     let r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
     for (let i = 0, a = d.add; a && i < 3 && /还没到那一天/.test(r.err || ''); i++) r = await chApi('sp_add', (a = { ...a, p_day: chDay(Date.parse(a.p_day) - 864e5) })); // 手机的时间快了，把今天写成明天：真的是今天做的，往前一天再送，不可以丢掉
-    if (r.data) { chDraft.del(d.id); chTd.at = 0; return { data: r.data, d }; } if (r.net || r.auth) return { net: 1, auth: r.auth, d };
+    if (r.data) { chDraft.del(d.id); chTd.at = 0; return { data: r.data, d, lk: chLack(d, r.data) }; } if (r.net && chSv[d.id] == null) chSv[d.id] = Math.round(d.v); if (r.net || r.auth) return { net: 1, auth: r.auth, d };
     if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } } // 服务器一时出错（真的 Supabase 会回有号码的错）：做了的不可以就这样丢，留着再送；一天半还是不行才放弃
     chDraft.del(d.id); return { err: r.err, d }; // 服务器说不能算（例如隔天才送到）：丢掉，不要一直重送
   }
   async function chFlush(say) { // 全部送。回最后那一份的结果；有一份送不出去就回 net
     if ($('.ch-full')) return {}; let out = {}; const T = [], hd = await chHeld(); // 正在做的那一份不要送
-    for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data) T.push(`帮你存好刚才的 ${n}${d.add && CH_K[d.k] && d.add.p_day < chToday() ? '，只进记录，不算进挑战' : ''}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net) break; }
+    for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data && r.lk) T.push(`${r.lk < Math.round(d.v) ? `帮你存好刚才的 ${chVu(d.k, Math.round(d.v) - r.lk)}，` : ''}后面的 ${chVu(d.k, r.lk)}没有存到`); else if (r.data) T.push(`帮你存好刚才的 ${n}${d.add && CH_K[d.k] && d.add.p_day < chToday() ? '，只进记录，不算进挑战' : ''}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net) break; }
     if (say && T.length) fx.toast(T.join('。'), 6000); if (chDraft.mine().length) chLater(); else $$('.ch-pend').forEach(e => e.remove()); return out;
   }
   const chFlushSay = () => chFlush(1);
@@ -321,35 +323,35 @@
   async function chWork1(c, draw) {
     const w = await chFlushSay(); if (w.net) { fx.toast(w.auth ? chNetT(w) : '网络不通，刚才那次还没送出去。等一下再开始'); return; }
     if (c.today !== chToday() && !c.free) { const g = await chApi('ch_get', { p_code: c.code }); if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } } // 画面放着过了半夜：先换成今天的
-    let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, fin = 0, mid = 99, ui = null, free = chHold(id); // off / s0 = 今天这一份从第几下、第几秒开始算
+    let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, fin = 0, mid = 99, ui = null, aw = 0, tell = 0, tb = c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0, /* aw：现在这一份是切走才分开的，不是过半夜；tell：回来要讲一次没有网络；tb：这一份以前，今天已经有多少 */ free = chHold(id); // off / s0 = 今天这一份从第几下、第几秒开始算
     const o = { goal: c.target, base: c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0 }, first = () => c.free ? chApi('sp_begin', { p_id: id, p_kind: c.kind }) : chApi('ch_begin', { p_code: c.code, p_id: id });
     // 半夜那一下没有网络：服务器从连得到那一刻才开始算时间，前面做的比它看到的时间多，全部送会说「太快了 / 秒数不对」整份不收。所以最多送它会收的（跟 ch_save、sp_save 的上限一样）
     const most = s => (c.kind === 'run' ? Math.floor(s * 6.5) : c.kind === 'plank' ? Math.floor(s) + 1 : Math.floor(s) * 2);
-    const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s: mid < CH_MID ? Math.min(s, Math.max(1, chMinS(c.kind, v), Math.floor(s - CH_MID + mid))) : s, u: chU.id, ...(c.free ? { sp: 1 } : {}) }); };
-    const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); if (r.net) return; } }; // 半夜前那一份：有网络就马上送，不要等做完（服务器只等 10 分钟）
+    const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s: mid < CH_MID ? Math.min(s, Math.max(1, chMinS(c.kind, v), Math.floor(s - CH_MID + mid))) : s, u: chU.id, ...(c.free ? { sp: 1 } : { b: tb, dy: day }), ...(chSv[id] == null ? {} : { sv: chSv[id] }) }); };
+    const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); else if (r.lk) fx.toast(`半夜前的只存到 ${chVu(d.k, Math.round(d.v) - r.lk)}，后面的 ${chVu(d.k, r.lk)}没有存到`, 7000); if (r.net) return; } }; // 半夜前那一份：有网络就马上送，不要等做完（服务器只等 10 分钟）
     const next = async s => { // 过了半夜：后面的另外开一份算今天。没网络就下一下再试
-      wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 3); /* 3 不可以改大：服务器只让 5 秒，前后进位最多多报 1 秒，「开始」去的路上又会少算一点。以前是 4，休息到过半夜、网络慢一下、做完马上按完成，就整份不收 */ late = 0; put(); return void (fin ? chFlushSay().then(chTdTell) /* 已经按了完成：半夜后那几下没有人会再送，现在就送 */ : old()); } /* 服务器从收到那一刻才开始算时间：半夜前后休息、锁屏、网络慢的那几秒不可以算进来，不然它会说「时间不对」，后面全部不见 */ if (r.net || r.srv || r.auth) { late = 1; if (fin) fx.toast('网络不通，半夜后做的没有存到', 7000); /* 过了半夜马上按完成，这时才知道没网络：要讲 */ return; }
-      late = 2; if (ui) ui.finish(); fx.toast(`昨天的存好了。半夜后的没有算：${r.err}`, 6000);
+      wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 3); /* 3 不可以改大：服务器只让 5 秒，前后进位最多多报 1 秒，「开始」去的路上又会少算一点。以前是 4，休息到过半夜、网络慢一下、做完马上按完成，就整份不收 */ late = 0; put(); return void (fin ? chFlushSay().then(chTdTell) /* 已经按了完成：半夜后那几下没有人会再送，现在就送 */ : old()); } /* 服务器从收到那一刻才开始算时间：半夜前后休息、锁屏、网络慢的那几秒不可以算进来，不然它会说「时间不对」，后面全部不见 */ if (r.net || r.srv || r.auth) { late = 1; if (fin && !aw) fx.toast('网络不通，半夜后做的没有存到', 7000); /* 过了半夜马上按完成，这时才知道没网络：要讲 */ return; }
+      late = 2; if (ui) ui.finish(); fx.toast(`${aw ? '前面的存好了。后面做的' : '昨天的存好了。半夜后的'}没有算：${r.err}`, 6000);
     };
     // 晚上做到一半锁屏 / 切出去：可能过了半夜很久才回来，服务器只等 10 分钟，昨天做的就不算了（会输钱）。所以一离开就先把做到的送出去，回来后面的另外开一份。
     // 锁屏时回条常常收不到：不知道送到了没有，就先不分，回来再送一次同一份（服务器同一份只算一次），一定要知道送到了才开新的。
     let fly = null, dub = 0, got = null; const part = async () => {
-      if (!on || fin || wait || late || !(pv > off) || !(dub || chMid() < (c.free ? 3600 : 21600))) return; const d = chDraft.mine().find(x => x.id === id), was = id, v0 = d ? off + d.v : 0; if (!d) return;
+      if (!on || fin || wait || late || !(pv > off) || !(dub || chMid() < (c.free ? 3600 : 21600))) return; const d = chDraft.mine().find(x => x.id === id), was = id; if (!d) return;
       dub = 1; const r = await chSend({ ...d }); if (id !== was) return; /* 回来已经过了半夜，另外开了一份 */ if (!r.data) { if (r.err) dub = 0; put(); return; }
-      dub = 0; got = r.data; off = v0; late = 1; free(); id = chId(); free = chHold(id); await next(ps);
+      dub = 0; got = r.data; off += d.v - r.lk; /* 它没有算的，放进后面那一份 */ if (!c.free && got.today === day) tb = got.people[got.me].vals[got.day - 1] || 0; aw = 1; late = 1; free(); id = chId(); free = chHold(id); await next(ps); if (late === 1) tell = 1;
     }, away = () => { if (!fly && (document.hidden || dub)) fly = part().finally(() => (fly = null)); };
     o.begin = async () => { const e = (await first()).err || ''; if (!e) { on = 1; day = chToday(); /* 「开始」回来才知道真的几点 */ } return e; };
     o.keep = (v, s) => { // 每一下都先放手机
-      chJump(1); if (chToday() > day) { day = chToday(); off = pv; o.base = -off; free(); id = chId(); free = chHold(id); old(); fx.toast('过半夜了。前面的算昨天，现在重新算今天', 5000); next(ps); } else if (late === 1 && !wait) next(ps);
-      pv = v; ps = s; pt = performance.now(); mid = chMid(); put();
+      chJump(1); if (chToday() > day) { const no = aw && late === 1 ? pv - off : 0; day = chToday(); off = pv; aw = dub = tell = tb = 0; o.base = -off; free(); id = chId(); free = chHold(id); old(); fx.toast(no > 0 ? `过半夜了，现在重新算今天。没有网络时做的 ${chVu(c.kind, no)}没有存到` : '过半夜了。前面的算昨天，现在重新算今天', no > 0 ? 7000 : 5000); next(ps); } else if (late === 1 && !wait) next(ps);
+      pv = v; ps = s; pt = performance.now(); mid = chMid(); put(); if (dub) away(); /* 切走时送的那一份不知道到了没有：一有网络就问清楚，后面做的才会另外算 */ if (tell && !document.hidden) { tell = 0; if (late === 1) fx.toast('前面的存好了。现在没有网络，做的要等有网络才开始算', 6000); }
     };
     o.end = async () => {
-      document.removeEventListener('visibilitychange', away); if (fly) await fly; free(); fin = 1; const nt = off && pv > off && late === 1 ? '半夜后做的没有存到' : cut ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
+      document.removeEventListener('visibilitychange', away); if (fly) await fly; free(); fin = 1; const nt = off && pv > off && late === 1 ? (aw ? `切走以后做的 ${chVu(c.kind, pv - off)}没有存到，前面的存好了` : '半夜后做的没有存到') : cut && !aw ? `半夜后没有网络的那一段算不到，今天只存到 ${chVu(c.kind, Math.floor(cut))}` : cut ? `没有网络的那一段算不到，${c.free ? '后面' : '切走以后'}只存到 ${chVu(c.kind, Math.floor(cut))}` : '';
       if (on && !pv) fx.toast('还没有数到，所以没有存', 3500);
       if (got && !chDraft.mine().length && !nt) { sfx.ok(); if (c.free) c.free(got); else { fx.toast('存好了'); draw(got); } return; } /* 离开的时候已经全部送好了 */
-      if (!chDraft.mine().length) { if (nt) fx.toast('网络不通，' + nt, 7000); return; }
+      if (!chDraft.mine().length) { if (got && !c.free) draw(got); /* 前面那一份送到了：画面要看得到 */ if (nt) fx.toast('网络不通，' + nt, 7000); return; }
       const b = Math.max(0, o.base), r = await chFlush(); if (r.data && c.free) c.free(r.data); else if (r.data) { const q = r.data, w = q.people[q.me].vals[q.day - 1] || 0; if (b < c.target && w >= c.target) { fx.confetti(60); sfx.big(); fx.toast('今天做到了！'); } else { sfx.ok(); fx.toast('存好了'); } draw(q); } else if (r.net) { fx.toast(chNetT(r), 4500); draw(c); } else if (r.err) { sfx.err(); fx.toast(r.err, 4500); }
-      if (nt && (r.data || r.net)) fx.toast(r.auth ? `${chNetT(r)}。${nt}` : r.net ? `网络不通。前面的${chKeepT()}。${nt}` : nt, 7000); // 放最后：提示一次只有一句，先讲会被「存好了」盖掉
+      if (r.lk) fx.toast(`只存到 ${chVu(c.kind, Math.round(r.d.v) - r.lk)}，后面的 ${chVu(c.kind, r.lk)}没有存到`, 7000); else if (cut && aw && r.data && !c.free) fx.toast(`没有网络的那一段算不到，今天一共 ${chVu(c.kind, r.data.people[r.data.me].vals[r.data.day - 1] || 0)}`, 7000); else if (nt && (r.data || r.net)) fx.toast(r.auth ? `${chNetT(r)}。${nt}` : r.net ? `网络不通。前面的${chKeepT()}。${nt}` : nt, 7000); // 放最后：提示一次只有一句，先讲会被「存好了」盖掉
     };
     document.addEventListener('visibilitychange', away); o.k = c.kind; ui = (CH_K[c.kind].cam ? chCam : chRun)(o); if (c.free && $('.ch-full')) $('.ch-full').classList.add('sp-free'); // 随时记的没有目标：不画那一条
   }
