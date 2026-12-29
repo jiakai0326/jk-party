@@ -1088,10 +1088,14 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
   function gou3HeroOff(o) { o.c.dispose(); o.mats.forEach(m => m.dispose()); o.ring.material.dispose(); o.shield.material.dispose(); o.glow.material.dispose(); o.g.removeFromParent(); }
   function gou3Show(o, v) { o.g.visible = v; o.c.g.visible = v; }
   const GOU_ROPE = { yan: 0xff7a45, teng: 0xb9e07a, tie: 0x9fb0d8, yue: 0xcdb0ff };
+  function gouRopeGeo() { // 绳子 + 外面一圈黑边放在同一个形状里：一条钩子少画一次。黑边 = 粗一点、面翻过来（只看得到背面）
+    const T = THREE, a = new T.CylinderGeometry(3.2, 3.2, 1, 8), P = a.attributes.position, n = P.count, I = a.index.array, pos = new Float32Array(n * 6), col = new Float32Array(n * 6), ix = []; for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); pos.set([x, y, z], i * 3); pos.set([x * 1.55, y, z * 1.55], (n + i) * 3); col.set([1, 1, 1], i * 3); col.set([0.03, 0.015, 0.06], (n + i) * 3); }
+    for (let i = 0; i < I.length; i += 3) ix.push(I[i], I[i + 1], I[i + 2], n + I[i], n + I[i + 2], n + I[i + 1]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(ix); a.dispose(); return g;
+  }
   function gou3HookObj() { // 飞出去的钩子 + 绳子（长得跟出手的人手上那个一样）
     const T = THREE, r3 = gou.r3, head = new T.Group(), hs = {}; for (const k of GOU_HK) { const m = skMesh(gouGearGeo(k)[1], { mats: r3.hkM || (r3.hkM = skMats(1.3)), keep: 1 }).g; m.scale.setScalar(GOU_CH * 1.45); m.position.z = -12; m.visible = false; head.add(m); hs[k] = m; }
     const glow = new T.Sprite(new T.SpriteMaterial({ map: r3.glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffe08a })); glow.scale.set(60, 60, 1); head.add(glow);
-    const chain = new T.Mesh(new T.CylinderGeometry(3.2, 3.2, 1, 8), new T.MeshBasicMaterial({ color: 0xffffff })), edge = new T.Mesh(chain.geometry, new T.MeshBasicMaterial({ color: 0x2a1b3d, side: T.BackSide })); edge.scale.set(1.55, 1, 1.55); chain.add(edge);
+    const chain = new T.Mesh(r3.ropeG || (r3.ropeG = gouRopeGeo()), new T.MeshBasicMaterial({ color: 0xffffff, vertexColors: true }));
     r3.scene.add(head); r3.scene.add(chain); return { head, chain, glow, hs };
   }
   function gou3ItemGet(ty) { const P = gou.r3.itP || (gou.r3.itP = {}), l = P[ty] || (P[ty] = []); let o = l.find(o => !o.on); if (!o) l.push(o = gou3Item(ty)); return o; } // 用过的留着再用：不会每出一个就新做一个
