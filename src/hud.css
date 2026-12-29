@@ -138,6 +138,7 @@ body:not(.glass) .he-foot::before{content:"";position:absolute;z-index:-1;left:-
 @keyframes heHop{0%,100%{transform:none}14%{transform:scale(1.07,.9)}46%{transform:translateY(-15%) scale(.97,1.04)}82%{transform:scale(1.05,.93)}}
 @media (orientation:landscape) and (max-height:560px){
 .endcard.he:not(.gr-card){padding-left:calc(38% + env(safe-area-inset-left))}
+body:not(.glass) .endcard.he:not(.gr-card) .he-foot::before{display:none}
 .endcard.he:not(.gr-card)>.he-pod{position:absolute;left:calc(12px + env(safe-area-inset-left));top:12px;bottom:130px;height:auto;width:calc(38% - 28px);margin:0}
 .endcard.he:not(.gr-card)>.he-foot{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:calc(38% - 28px)}
 .gr-card>.he-pod{display:none}

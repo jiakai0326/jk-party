@@ -407,3 +407,8 @@ t_four1_shot:cham 80
 t_four1_shot:taxi 70
 t_four1_shot:imp 90
 t_four1_shot:many 90
+# ⛹️🐺 街球单挑、狼人杀：晚上看不出听不出谁是狼、天亮和开票时间到才讲、太久没动自己走、去守别人、压哨、称号（纯 node）；t_three1_shot = 拍图
+t_three1 15
+t_three1_shot:dunk 90
+t_three1_shot:wolf 90
+t_three1_shot:many 200
