@@ -1,0 +1,35 @@
+ok   a_s1 阿明：每个机关按得到 
+ok   a_s1_land 阿明：每个机关按得到 
+ok   a_s1_small 阿明：每个机关按得到 
+ok   c_s3 阿明：每个机关按得到 
+ok   c_s3_land 阿明：每个机关按得到 
+ok   c_s3_small 阿明：每个机关按得到 
+ok   c_s6 阿明：每个机关按得到 
+ok   c_s6 小美：每个机关按得到 
+ok   c_s6_land 阿明：每个机关按得到 
+ok   c_s6_land 小美：每个机关按得到 
+ok   c_s6_small 阿明：每个机关按得到 
+ok   c_s6_small 小美：每个机关按得到 
+ok   c_n8 阿明：每个机关按得到 
+ok   c_n8_land 阿明：每个机关按得到 
+ok   c_n8_small 阿明：每个机关按得到 
+ok   e_gas 阿明：每个机关按得到 
+ok   e_gas 小美：每个机关按得到 
+ok   e_gas_land 阿明：每个机关按得到 
+ok   e_gas_land 小美：每个机关按得到 
+ok   e_gas_small 阿明：每个机关按得到 
+ok   e_gas_small 小美：每个机关按得到 
+ok   e_fuse 阿明：每个机关按得到 
+ok   e_fuse 小美：每个机关按得到 
+ok   e_fuse_land 阿明：每个机关按得到 
+ok   e_fuse_land 小美：每个机关按得到 
+ok   e_fuse_small 阿明：每个机关按得到 
+ok   e_fuse_small 小美：每个机关按得到 
+ok   e_ball 阿明：每个机关按得到 
+ok   e_ball 小美：每个机关按得到 
+ok   e_ball_land 阿明：每个机关按得到 
+ok   e_ball_land 小美：每个机关按得到 
+ok   e_ball_small 阿明：每个机关按得到 
+ok   e_ball_small 小美：每个机关按得到 
+ok   没有程式错误 
+ALL OK
