@@ -8,7 +8,7 @@ const { boot, client, sleep, done } = require('./lib'), TAG = process.env.TAG ||
   for (const k of KEYS) { try {
     await h.page.setViewportSize(port); await h.ev(k => window.__party.lobby.pickGame(k), k); await sleep(400); await h.ev(() => window.__party.lobby.start()); await sleep(2500);
     if (k === 'hook') { await shot(k + '_pick'); await h.ev(() => window.__party.x('gouPickHero')('tie')); await a.ev(() => window.__party.x('gouPickHero')('tie')); await sleep(9000); }
-    if (k === 'street') { await shot(k + '_pick'); await h.ev(() => { const b = document.querySelector('#sfGo'); if (b) b.click(); }); await sleep(5500); }
+    if (k === 'street') { await shot(k + '_pick'); await h.ev(() => window.__party.save(st => { st.g.ph = 'fight'; })); await sleep(5500); }
     if (k === 'zap') { await shot(k + '_reg'); await h.ev(() => window.__party.save(st => { const g = st.g; g.ids.forEach((id, i) => { g.col[id] = [100, 100 + i * 40, 90]; g.hex[id] = ['#d33', '#36c'][i % 2]; }); g.ph = 'play'; g.go = Date.now(); })); await sleep(5000); }
     await sleep(k === 'snake' ? 3500 : 6500); await shot(k + '_play');
     if (process.env.MENU) { await h.ev(() => document.querySelector('#menuBtn2').click()); await sleep(500); await shot(k + '_menu'); await h.ev(() => document.querySelector('#menuX').click()); await sleep(200); }

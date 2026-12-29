@@ -89,7 +89,9 @@ node test/t_snipe.js             # 🎯 孤岛狙击（3D / 2D、竖横屏、电
 node test/t_horde.js             # 🧟 尸潮守夜（一个人不上网、摇杆 / 自动开枪 / 自己瞄 / 手雷 / 翻滚、救人、修门、抓手、补给箱、升级、夜王、赢 / 输、3 个真人同步、竖横屏、3D → 2D、离线）
 node test/t_movers.js            # 🛋️ 搬家总动员（先跑 t_movers_sim.js：8 关 × 1/2/4/6/8 人都搬得完、延迟 200 / 350 毫秒、房主走了、中途进来；再开浏览器：按钮、竖横屏、3 部手机一起抬、离线。加 quick 只跑浏览器）
 node test/t_rush.js              # 🍮 布丁大闯关（一个人不上网、摇杆 / 跳 / 扑、5 种关、淘汰 / 旁观 / 皇冠、3 个真人同步、掉线、竖横屏、3D → 2D、离线；镜头沿着每一关走一遍，场景不可以挡住主角——走法在 test/rush_cam.js）
-node test/t_escape.js            # 密室逃脱（6 种谜题、输赢、单人、重新发线索）
+node test/t_escape.js            # 密室逃脱平面版 + 规则（6 种谜题、输赢、单人、重新发线索）
+node test/t_escape_sol.js [种子数] # 🔐 每一间一定解得完：很多题暴力检查只有一个解 + 几台手机照答案玩完（纯 node）
+node test/t_escape3.js [a|b|c|d] # 🔐 密室逃脱 3D：a 两个人玩完 5 间、b 重新整理 / 换房主 / 坏掉换平面 / 横屏、c d 六间拍图
 node test/t_bow.js               # 射箭
 node test/t_hook_ko.js [1-9]     # 🎬 勾勾乐最后一击：只有决定整场那一下才播、大家一起播、跳过、掉线、重开、2D
 node test/t_hook_rate.js [calc|live|card|page]  # 📊 勾勾乐评分：公式、几支手机数到一样、成绩卡、评分页

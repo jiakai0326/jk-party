@@ -8,7 +8,7 @@ const [L, W, ...games] = process.argv.slice(2), N = +(process.env.R || 2), SECS 
 fs.mkdirSync(OUT, { recursive: true });
 const X = (p, f, a) => p.evaluate(f, a);
 const plans = {
-  street: { bots: 7, go: async (p, shot) => { await sleep(500); await X(p, () => { const P = window.__party, m = P.me.id; P.save(st => { const g = st.g; if (!g.pair.includes(m)) { g.pair[0] = m; g.ch[m] = 0; } }); }); await sleep(900); await shot('pick'); if (await p.$('.sfc')) await p.click('.sfc').catch(() => {}); await sleep(300); if (await p.$('#sfGo')) await p.click('#sfGo'); await sleep(4500); }, keys: ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft'] },
+  street: { bots: 7, go: async (p, shot) => { await sleep(500); await X(p, () => { const P = window.__party, m = P.me.id; P.save(st => { const g = st.g; if (!g.pair.includes(m)) { g.pair[0] = m; g.ch[m] = 0; } }); }); await sleep(900); await shot('pick'); if (await p.$('.sf-c')) await p.click('.sf-c').catch(() => {}); await sleep(300); await X(p, () => window.__party.save(st => { st.g.ph = 'fight'; })); await sleep(4500); }, keys: ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft'] },
   brawl: { bots: 7, go: async p => { await sleep(5500); }, keys: ['ArrowRight', 'w', 'j', 'ArrowLeft', 'j'] },
   sumo: { bots: 7, go: async p => { await sleep(3800); }, keys: ['ArrowUp', ' ', 'ArrowLeft', 'ArrowDown', 'ArrowRight'] },
   // SEED=8001 沙滩、8008 夜市后巷、8016 甘榜；两边同一张地图
