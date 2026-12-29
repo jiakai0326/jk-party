@@ -170,7 +170,7 @@
   }
   const awCoDue = g => (g.ph === 'run' || g.ph === 'clear') && !!g.off && Object.keys(g.off).some(id => awGone(id) <= 2);
   Object.assign(AWAY, {
-    crew: awCo((st, g, gone, here, was) => { for (const id of g.humans) { if (gone(id)) delete g.ord[id]; else if (!g.ord[id]) cwOrder(g, id); } }), // 不在的人不发指令（没人念 = 白白超时扣命）；他的机关房主帮按
+    crew: awCo((st, g, gone, here, was) => cwAway(g, gone, here, was)), // 他的机关分给在的人，回来就还他（g_crew.js）
     chain: awCo((st, g, gone, here, was) => { // 他的符号、按钮、线索分给在的人；回来的人这一关先帮忙讲，下一关再拿
       let k = 0; for (const id of g.ids) { if (!gone(id) || was(id)) continue;
         g.own.forEach((o, i) => { if (o === id) { const to = here[k++ % here.length]; g.own[i] = to; if (!g.keys[to].includes(g.code[i])) g.keys[to].push(g.code[i]); } });
