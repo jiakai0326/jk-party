@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ios:t_small:notch-games-390x844-liar 495s lane 1 | exit 1; 2 FAIL line(s): FAIL 时间到，没看 diff sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kar | will run it again alone
+    | FAIL 时间到，没看 diff sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rush horde movers hide mozzie wall street crown plane sumo
+    | FAILED 1
+RERUN t_ios:t_small:notch-games-390x844-liar alone (try 2 of 2) ...
+FAIL t_ios:t_small:notch-games-390x844-liar 473s lane 1 | exit 1; 2 FAIL line(s): FAIL 时间到，没看 sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rus | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 时间到，没看 sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rush horde movers hide mozzie wall street crown plane sumo
+    | FAILED 1
+::error title=FAIL t_ios t_small notch-games-390x844-liar (twice)::second try: exit 1; 2 FAIL line(s): FAIL 时间到，没看 sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rus%0AFAIL 时间到，没看 sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rush horde movers hide mozzie wall street crown plane sumo%0AFAILED 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL 时间到，没看 diff sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kar%0AFAIL 时间到，没看 diff sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rush horde movers hide mozzie wall street crown plane sumo%0AFAILED 1
+
+REAL FAILURE: t_ios:t_small:notch-games-390x844-liar [exit 1; 2 FAIL line(s): FAIL 时间到，没看 sort mine simon memo keepup herd snakec rocket rope cam pong hao bow hoop dunk hook escape snipe zap pool8 snooker bond kart rus]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 16.1 min
+::error title=RED::FAIL t_ios:t_small:notch-games-390x844-liar 495s%0A16.1 min
+seconds: t_ios:t_small:notch-games-390x844-liar 495
