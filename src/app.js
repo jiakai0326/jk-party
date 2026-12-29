@@ -3871,12 +3871,26 @@
     if (!fl || !fl.me || !fl.me.alive || performance.now() < fl.local) return;
     fl.me.vy = FL.UP; fl.me.go = true; sfx.tap(); bcast({ t: 'fp', id: me.id, y: Math.round(fl.me.y), vy: FL.UP }); fl.sent = performance.now();
   }
+  // 撞了的人不会闷：点画面丢番茄，糊在还在飞的人眼前一下（每人 3.5 秒一颗，同时最多 3 颗）
+  const FL_TOM = 3500, FL_TOML = 1500;
+  function flTomAdd(id, x, y) { const now = performance.now(); if (fl.tomAt[id] && now - fl.tomAt[id] < FL_TOM * 0.7) return false; fl.tomAt[id] = now; fl.tom.push({ id, x: clamp(+x || 0.6, 0.38, 0.92), y: clamp(+y || 0.5, 0.2, 0.8), at: now, k: 1 + Math.floor(Math.abs((+x || 0) * 97)) % 3, hit: 0 }); if (fl.tom.length > 3) fl.tom.shift(); return true; }
+  function flTom(e) {
+    const g = S && S.game === 'flap' && S.g, r = fl.canvas.getBoundingClientRect(); if (!g || g.ph !== 'run' || !r.width || !g.ids.some(id => id !== me.id && fl.dead[id] == null)) return;
+    const x = Math.round((e.clientX - r.left) / r.width * 100) / 100, y = Math.round((e.clientY - r.top) / r.height * 100) / 100; if (performance.now() - (fl.tomAt[me.id] || -1e9) < FL_TOM) return; if (flTomAdd(me.id, x, y)) { sfx.whoosh(); fx.vib(15); bcast({ t: 'ft', id: me.id, x, y }); }
+  }
+  // 谁撞了、剩几个、第几根：只在有变的那一格出字和声音
+  function flNews(G, now, x) {
+    const alive = G.ids.filter(id => fl.dead[id] == null && (id !== me.id || (fl.me && fl.me.alive)));
+    for (const id of G.ids) if (fl.dead[id] != null && !fl.seen[id]) { fl.seen[id] = 1; const n = FL.score(fl.dead[id]); if (id !== me.id) fl.news = { t: `💥 ${pname(id).slice(0, 5)} 撞在第 ${n + 1} 根`, at: now }; }
+    if (alive.length !== fl.left) { const was = fl.left; fl.left = alive.length; if (was > alive.length && G.ids.length > 2) { if (alive.length === 2) { fx.big('剩下 2 个！'); sfx.go(); } else if (alive.length === 1) { const w = alive[0]; fx.big(w === me.id ? '你赢了！飞多远？' : pname(w).slice(0, 5) + ' 赢了！'); if (w === me.id) { sfx.big(); fx.vib([40, 40, 80]); } } } }
+    const n = FL.score(x), k = Math.floor(n / 10); if (k > fl.gate) { fl.gate = k; if (alive.length) { fl.news = { t: `✨ 第 ${k * 10} 根金水管！`, at: now, gold: 1 }; if (fl.me && fl.me.alive) { sfx.ok(); fx.vib(30); } } }
+  }
   function flSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed;
     if (fl && fl.key === key) return fl;
     flStop();
     const canvas = document.createElement('canvas');
-    fl = { key, canvas, local: fx.cd('flap:' + key, 3600), pipes: FL.pipes(g.seed), me: g.ids.includes(me.id) ? { y: 300, vy: 0, alive: true, x: 0 } : null, rem: {}, bots: {}, dead: {}, sent: 0, botSent: 0, ended: false, c: 9, last: performance.now(), stars: Array.from({ length: 40 }, () => [Math.random(), Math.random() * 0.7, Math.random()]) };
+    fl = { key, canvas, local: fx.cd('flap:' + key, 3600), pipes: FL.pipes(g.seed), me: g.ids.includes(me.id) ? { y: 300, vy: 0, alive: true, x: 0 } : null, rem: {}, bots: {}, dead: {}, sent: 0, botSent: 0, ended: false, c: 9, last: performance.now(), hist: {}, fall: {}, tom: [], tomAt: {}, news: null, seen: {}, left: -1, gate: 0 };
     const el0 = (performance.now() - fl.local) / 1000, old = rel.get('flap:' + key); // 重开网页：谁撞了、飞多远都还在；自己还没撞就从洞口中间接着飞，先给 1.5 秒
     if (el0 > 0) {
       const x0 = FL.x(el0), p = fl.pipes[Math.max(0, Math.floor((x0 - FL.R - FL.FIRST - FL.PW) / FL.GAPX) + 1)]; if (old) fl.dead = old;
@@ -3884,7 +3898,7 @@
       for (const id of g.ids) if (id !== me.id && fl.dead[id] == null) fl.rem[id] = { y: p ? p.c : 300, vy: 0, at: performance.now(), lx: x0 };
     }
     if (role === 'host' && el0 <= 0) g.ids.filter(isBot).forEach((id, i) => (fl.bots[id] = { y: 300 + (i % 5) * 14 - 28, vy: 0, alive: true, x: 0, off: (Math.random() - 0.5) * 26, bad: 0, seen: -1, skill: 0.02 + Math.random() * 0.05 }));
-    canvas.onpointerdown = e => { e.preventDefault(); flFlap(); };
+    canvas.onpointerdown = e => { e.preventDefault(); fl && fl.me && !fl.me.alive ? flTom(e) : flFlap(); };
     fl.kd = e => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); flFlap(); } }; window.addEventListener('keydown', fl.kd);
     const loop = () => {
       if (!fl || fl.key !== key) return;
@@ -3920,54 +3934,49 @@
           setTimeout(() => saveSure(st => { const gg = st.g; if (st.game !== 'flap' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; if (gg.ids.length > 1) award(st, flRank(gg)); }), 1100);
         }
       }
-      flDraw(G, now, t, x);
+      if (G.ph === 'run' && now >= fl.local) flNews(G, now, x);
+      if (G.ph !== 'done' || !lk7Skip('flap', now, 200)) flDraw(G, now, t, x); // 成绩出来后画面被盖住：一秒画几格就好
       fl.raf = requestAnimationFrame(loop);
     };
     fl.raf = requestAnimationFrame(loop);
     return fl;
   }
   function flDraw(g, now, t, x) {
-    const c = fl.canvas, ctx = c.getContext('2d'), W = c.clientWidth, Hc = c.clientHeight; if (!W || !Hc) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(Hc * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(Hc * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sc = Hc / (FL.H + 40), bx = Math.min(W * 0.3, 150), X = wx => bx + (wx - x) * sc, Y = wy => wy * sc;
-    lk2FlapBg(ctx, W, Hc, Math.round(Y(FL.H))); // 背景、水管、鸟的样子在 look_2.js
-    const i0 = Math.max(0, Math.floor((x - bx / sc - FL.FIRST) / FL.GAPX) - 1);
-    for (let i = i0; i < i0 + 8; i++) { // 水管
-      const p = fl.pipes[i]; if (!p) break; const px = X(p.x), pw = FL.PW * sc; if (px > W + 10) break;
-      const top = Y(p.c - p.gap / 2), bot = Y(p.c + p.gap / 2);
-      lk2Pipe(ctx, px, pw, top, bot, Y(FL.H), sc);
-      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `700 ${Math.round(13 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(i + 1, px + pw / 2, bot + 34 * sc);
+    const c = fl.canvas, f = bgkFit(c); if (!f) return; const [ctx, W, Hc, dpr] = f, sc = Hc / (FL.H + 40), bx = Math.min(W * 0.36, 210), X = wx => bx + (wx - x) * sc, Y = wy => wy * sc, gy = Math.round(Y(FL.H)), h = Math.round(46 * sc);
+    if (fl.wm !== h) { fl.wm = h; pplWarm(g.ids, h * dpr, [{ anim: 'jump' }, { anim: 'fall' }, { anim: 'hit' }]); }
+    lk2FlapBg(ctx, W, Hc, gy); // 背景、水管的样子在 look_2.js，人在 look_7.js
+    const i0 = Math.max(0, Math.floor((x - bx / sc - FL.FIRST) / FL.GAPX) - 1), i1 = i0 + Math.ceil(W / sc / FL.GAPX) + 3;
+    for (let i = i0; i < i1; i++) { // 水管（每 10 根有一根金的）
+      const p = fl.pipes[i]; if (!p) break; const px = X(p.x), pw = FL.PW * sc; if (px > W + 10) break; if (px < -pw - 10) continue; const top = Y(p.c - p.gap / 2), bot = Y(p.c + p.gap / 2), gold = (i + 1) % 10 === 0;
+      lk2Pipe(ctx, px, pw, top, bot, gy, sc, gold); pplBake(ctx, 'l7fn' + (i + 1) + (gold ? 1 : 0), px + pw / 2, bot + 34 * sc, 20, 12, 20, 12, q => bgkTx(q, String(i + 1), 0, 0, 15, gold ? '#fff' : 'rgba(255,255,255,.9)', { s: gold ? '#8a5a10' : '#27805a', lw: 3 }));
     }
-    const bird = (id, wx, wy, vy, alive, mine) => {
-      const px = X(wx), py = Y(Math.min(wy, FL.H - FL.R)), r = FL.R * sc * (mine ? 1.15 : 1); if (px < -30 || px > W + 30) return;
-      ctx.save(); ctx.translate(px, py); ctx.globalAlpha = mine ? 1 : alive ? 0.62 : 0.3;
-      if (!mine && g.ids.length <= 6) { ctx.fillStyle = '#fff'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(pname(id).slice(0, 5), 0, -r - 4); }
-      ctx.rotate(alive ? clamp(vy / 700, -0.5, 1.1) : 1.5);
-      lk2Bird(ctx, id, r, alive, mine, now, fl.key);
-      ctx.restore();
-    };
-    let aliveN = 0;
-    for (const id of g.ids) {
-      if (id === me.id) continue;
-      const b = fl.bots[id], r = fl.rem[id], dx = fl.dead[id];
-      if (dx != null) { bird(id, dx, FL.H - FL.R, 0, false, false); continue; }
-      if (b) { aliveN++; bird(id, x, b.y, b.vy, true, false); }
-      else if (r) { const tau = (now - r.at) / 1000; aliveN++; bird(id, x, clamp(r.y + r.vy * tau + 0.5 * FL.G * tau * tau, FL.R, FL.H - FL.R), r.vy + FL.G * tau, true, false); }
-      else if (now < fl.local + 1500) { aliveN++; bird(id, x, 300, 0, true, false); }
-    }
-    if (fl.me) { if (fl.me.alive) aliveN++; bird(me.id, fl.me.alive ? x : fl.me.x, now < fl.local ? 300 + Math.sin(now / 200) * 8 : fl.me.y, fl.me.vy, fl.me.alive, true); if (now < fl.local) fl.me.y = 300 + Math.sin(now / 200) * 8; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
-    const myX = fl.me && !fl.me.alive ? fl.me.x : x, sco = FL.score(myX);
-    ctx.font = '900 46px sans-serif'; ctx.strokeText(sco, W / 2, 14); ctx.fillText(sco, W / 2, 14);
-    ctx.font = '600 13px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#cfe8d6'; ctx.fillText(`还在飞 ${aliveN} / ${g.ids.length}`, W - 12 - nzAt(1), 14);
-    ctx.textAlign = 'center';
-    if (now < fl.local) { ctx.font = '900 84px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.textBaseline = 'middle'; ctx.strokeText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.fillText(Math.max(1, Math.ceil((fl.local - now) / 1000)), W / 2, Hc * 0.4); ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 64); }
-    else if (fl.me && !fl.me.alive && g.ph === 'run') { ctx.font = '800 20px sans-serif'; ctx.fillStyle = '#ff9a7a'; ctx.textBaseline = 'middle'; ctx.strokeText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); ctx.fillText(`你撞了，过了 ${sco} 根。看他们飞`, W / 2, Hc * 0.24); }
+    lk7FlapFront(ctx, W, Hc, gy, Math.round(x * sc), sc, dpr);
+    // 别人：照他真的飞过的地方画，每个人晚一点点（同一条路，不会挡到自己）
+    const oth = g.ids.filter(id => id !== me.id), gap = Math.min(24, (bx - 26) / Math.max(1, oth.length)) / sc, go = now >= fl.local, tag = oth.length <= 5;
+    oth.forEach((id, i) => {
+      const b = fl.bots[id], r = fl.rem[id], dx = fl.dead[id], tau = r ? (now - r.at) / 1000 : 0, off = fl.me ? (i + 1) * gap : i * gap, H = fl.hist[id] || (fl.hist[id] = { a: new Float32Array(384), n: 0 });
+      let y = 300 + Math.sin(now / 200 + i) * 8, vy = 0; if (go && b) { y = b.y; vy = b.vy; } else if (go && r) { y = clamp(r.y + r.vy * tau + 0.5 * FL.G * tau * tau, FL.R, FL.H - FL.R); vy = r.vy + FL.G * tau; }
+      if (!go) return lk7Flyer(ctx, id, X(x - off), Y(y), h, Math.cos(now / 200 + i) * 40, now, false);
+      if (dx == null || x <= dx + 5) { const k = (H.n++ % 128) * 3; H.a[k] = x; H.a[k + 1] = y; H.a[k + 2] = vy; }
+      const at = x - off; let q = -1; for (let j = H.n - 1; j >= Math.max(0, H.n - 128); j--) { const k = (j % 128) * 3; if (H.a[k] <= at) { q = k; break; } q = k; } if (q < 0) return; const F = fl.fall[id];
+      if (dx != null && at >= dx) { if (!F) { fl.fall[id] = { at: now, y: H.a[q + 1] }; return; } flFall(ctx, id, X(dx), Y, F, now, h, false); return; }
+      const px = X(at), py = Y(H.a[q + 1]); ctx.globalAlpha = 0.9; lk7Flyer(ctx, id, px, py, h * 0.9, H.a[q + 2], now, false); ctx.globalAlpha = 1; if (tag) pplTag(ctx, pname(id).slice(0, 3), px, py - h * 0.62, 9, pcolor(id));
+    });
+    if (fl.me) { const m = fl.me; if (now < fl.local) m.y = 300 + Math.sin(now / 200) * 8;
+      if (m.alive) { if (m.vy === FL.UP) fl.pf = { at: now, x, y: m.y }; if (fl.pf && now - fl.pf.at < 320) bgkPuff(ctx, X(fl.pf.x) - 8, Y(fl.pf.y + 20), 11 * sc, (now - fl.pf.at) / 320, '#ffffff'); lk7Flyer(ctx, me.id, bx, Y(m.y), h, m.vy, now, true); }
+      else { const F = fl.fall[me.id] || (fl.fall[me.id] = { at: now, y: Math.min(m.y, FL.H - FL.R) }); flFall(ctx, me.id, X(m.x), Y, F, now, h, true); } }
+    for (const m of fl.tom) { const k = (now - m.at) / FL_TOML; if (k >= 1) continue; const fy = 0.17, px = m.x * W, py = m.y * Hc, r = Math.round(Math.min(58, Hc * 0.1)); if (k < fy) { const q = k / fy; azE(ctx, '🍅', px + (1 - q) * 60, py + (1 - q) * Hc * 0.5, 30 + 26 * (1 - q), q * 6); } else { if (!m.hit) { m.hit = 1; sfx.gLand(0.8); if (fl.me && fl.me.alive) { fx.vib(40); fl.news = { t: `🍅 ${pname(m.id).slice(0, 5)} 丢你！`, at: now }; } } ctx.globalAlpha = Math.min(0.88, (1 - k) * 2.2); lk7Splat(ctx, px, py + k * 14, r, m.k); ctx.globalAlpha = 1; } }
+    // 字
+    const mx = fl.me && !fl.me.alive ? fl.me.x : x, sco = FL.score(mx), dead = fl.me && !fl.me.alive; lk7Big(ctx, String(sco), W / 2, 34, 46, '#ffe066'); if (g.ids.length > 1) lk7FlapRow(ctx, g, W, 78);
+    const nw = fl.news; if (nw && now - nw.at < 1700) { ctx.globalAlpha = Math.min(1, (1700 - now + nw.at) / 300); lk7Pill(ctx, nw.t, W / 2, 116, 14, nw.gold ? '#2a1b3d' : '#fff', nw.gold ? '#ffe066' : 'rgba(42,27,61,.82)'); ctx.globalAlpha = 1; }
+    if (now < fl.local) { lk7Big(ctx, String(Math.max(1, Math.ceil((fl.local - now) / 1000))), W / 2, Hc * 0.4, 84); lk7Pill(ctx, '👆 点屏幕飞一下，穿过水管', W / 2, Hc * 0.4 + 70, 15); }
+    else if (dead && g.ph === 'run') { const cd = FL_TOM - (now - (fl.tomAt[me.id] || -1e9)), any = g.ids.some(id => id !== me.id && fl.dead[id] == null); lk7Pill(ctx, `你过了 ${sco} 根`, W / 2, gy - 62, 15, '#ffb39a'); if (any) lk7Pill(ctx, cd > 0 ? `🍅 再等 ${Math.ceil(cd / 1000)} 秒` : '🍅 点画面丢番茄，捣乱他们！', W / 2, gy - 32, 16, cd > 0 ? '#cfc6e6' : '#fff', cd > 0 ? 'rgba(42,27,61,.7)' : '#d8382f'); }
+  }
+  function flFall(ctx, id, px, Y, F, now, h, mine) { // 撞到：弹起来、转圈掉到地上，头上有星星
+    if (px < -40) return; const q = (now - F.at) / 1000, y = Math.min(FL.H - FL.R, F.y - 260 * q + 900 * q * q), low = y >= FL.H - FL.R - 1; lk7Flyer(ctx, id, px, Y(y), h * 0.9, 0, now, false, low ? 1.45 : q * 9); if (mine && q < 0.42) bgkHit(ctx, px, Y(F.y), h * 0.8, q / 0.42, '#ffd43b'); if (low) bgkStars(ctx, px, Y(y) - h * 0.5, h * 0.3, now / 1000, 3);
   }
   GAMES.flap = {
-    icon: '🐤', name: '飞飞鸟', sub: '点一下飞一下，看谁飞最远', how: '点屏幕飞一下，穿过水管。全部人同时飞同一条路，看得到别人的鸟。撞到就出局，飞最远的赢。', tags: ['动作'], color: '#e0a92b', min: 1, max: 12, chips: false, full: true,
+    icon: '🐤', name: '飞飞鸟', sub: '点一下飞一下，看谁飞最远', how: '点屏幕飞一下，穿过水管。全部人同时飞同一条路，看得到别人飞。撞到就出局，飞最远的赢。撞了也不会闷：点画面丢番茄，糊在还在飞的人眼前。', tags: ['动作'], color: '#e0a92b', min: 1, max: 12, chips: false, full: true,
     start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'run', results: null }; },
     view(st) { return st.g; },
     stop: flStop,
@@ -3975,6 +3984,7 @@
       if (!fl) return; const now = performance.now(), x = FL.x(Math.max(0, (now - fl.local) / 1000));
       if (m.t === 'fp' && m.id !== me.id) fl.rem[m.id] = { y: m.y, vy: m.vy, at: now, lx: x };
       if (m.t === 'fb' && role !== 'host') for (const [id, y, vy] of m.b) fl.rem[id] = { y, vy, at: now, lx: x };
+      if (m.t === 'ft' && m.id !== me.id && S && S.g && S.g.ids && S.g.ids.includes(m.id)) flTomAdd(m.id, m.x, m.y);
       if (m.t === 'fd' && m.id !== me.id && !(role === 'host' && fl.bots[m.id])) { if (fl.dead[m.id] == null) { fl.dead[m.id] = m.x; rel.put('flap:' + fl.key, () => fl.dead, 1); sfx.pop(); } }
     },
     render(V) {
