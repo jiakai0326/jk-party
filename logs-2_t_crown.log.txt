@@ -1,0 +1,57 @@
+ok   start: everybody is 5 steps away 
+ok   one step in four directions, not off the board 
+ok   a wall across: 2 cells blocked on both sides 
+ok   a wall upright: 2 cells blocked on both sides 
+ok   jump over a person; blocked behind = to the sides 
+ok   jump over a person onto the crown 
+ok   walls cannot lie on, cross or half cover another ,,,,,
+ok   walls in the next row are not "touching" 
+ok   nobody can be locked in 会把人封死
+ok   strange numbers are refused 
+ok   step on the crown = win {"game":"crown","gid":1,"t":1798290002050,"ids":["p0","p1"],"rank":{"p0":1,"p1":2},"old":[]}
+ok   after the end nothing moves 
+ok   cheating is refused 
+ok   no walls left: cannot place 
+ok   one job: he could block and did not 
+ok   … and it stays on the result 
+ok   one job: he did block 
+ok   no walls = nobody blames him 
+ok   too long: the closest wins 
+ok   groups: 2 to 4 alone, 5 to 8 share 
+ok   2 pawns: who starts does not decide 42 / 58 %
+ok   2 pawns: games end, not too long {"turns":26,"most":65,"cap":0,"walls":4.2,"job":"19%","med":25,"botMs":0.14,"botMax":4.7}
+ok   3 pawns: who starts does not decide 32 / 35 / 34 %
+ok   3 pawns: games end, not too long {"turns":33,"most":93,"cap":0,"walls":5.2,"job":"7%","med":32,"botMs":0.14,"botMax":1.7}
+ok   4 pawns: who starts does not decide 19 / 23 / 27 / 31 %
+ok   4 pawns: games end, not too long {"turns":33,"most":90,"cap":0,"walls":5.7,"job":"3%","med":32,"botMs":0.15,"botMax":1.7}
+ok   2 people play to the end, same on every phone {"k":10,"w":1,"sec":9}
+ok   2: everybody recorded once 
+ok   2: no errors 
+ok   3 people play to the end, same on every phone {"k":21,"w":8,"sec":22}
+ok   3: everybody recorded once 
+ok   3: no errors 
+ok   4 people play to the end, same on every phone {"k":22,"w":8,"sec":22}
+ok   4: everybody recorded once 
+ok   4: no errors 
+ok   5 people: everybody gets turns, team wins together {"pc":5,"pa":4,"pd":2,"pe":4,"pb":2}
+ok   5: no errors 
+ok   6 people: everybody gets turns, team wins together {"pe":3,"pd":2,"pc":2,"pa":2,"pb":2,"pf":2}
+ok   6: no errors 
+ok   8 people: everybody gets turns, team wins together {"pg":4,"pa":3,"pe":3,"pb":3,"pf":3,"pc":3,"ph":3,"pd":3}
+ok   8: no errors 
+ok   12 seconds: not taken away early 
+ok   time is up: walks one step for him 
+ok   nobody presses anything: the game still ends 
+ok   the host leaves: the others finish 
+ok   a guest leaves: the others finish 
+ok   page opened again: same board [71,60,61]
+ok   … and plays to the end 
+ok   net drops 6 s now and then: finishes, same everywhere 
+ok   walls: placed + left always adds up 18
+ok   alone: three computers join 
+ok   alone: plays to the end 
+ok   2 people + 2 computers 
+ok   first to 2 wins [2,0]
+ok   somebody else starts every round [[0],[1]]
+ok   no errors 
+ALL OK
