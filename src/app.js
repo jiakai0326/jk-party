@@ -4326,12 +4326,11 @@
     g.tally = cnt;
     if (!max || top.length > 1 || top[0] === 'skip') g.eject = { skip: true, tie: top.length > 1 };
     else { g.out[top[0]] = true; g.eject = { id: top[0], imp: g.imp.includes(top[0]) }; }
-    g.ph = 'eject'; g.ejAt = rNow();
-    imCheck(st);
+    f4ImRv(g); g.ph = 'eject'; g.ejAt = rNow(); /* 谁赢：丢完人才算（imFrame），不然看不到丢谁 */
   }
   function imMeet(st, by, body) {
     const g = st.g; if (g.ph !== 'play') return false;
-    g.ph = 'meet'; g.meet = { by, body: body || null, at: rNow(), end: rNow() + IM.MEET * 1000 }; g.votes = {};
+    g.ph = 'meet'; g.meet = { by, body: body || null, at: rNow(), end: rNow() + IM.MEET * 1000, rm: body && g.dead[body] ? f4ImRm(g.dead[body].x, g.dead[body].y) : null, say: f4ImSay(g) }; g.votes = {}; g.sab = null; g.sabR = rNow() + F4_SB;
     // 开会时尸体清掉
     Object.keys(g.dead).forEach(id => (g.dead[id].gone = true));
   }
@@ -4340,7 +4339,7 @@
     if (im && im.key === key) return im;
     imStop();
     const canvas = document.createElement('canvas'), i = g.ids.indexOf(me.id), sp = imSpawn(i, g.ids.length);
-    im = { key, canvas, pos: {}, me: { x: sp.x, y: sp.y, vx: 0, vy: 0, joy: null, kx: 0, ky: 0 }, round: g.round, last: performance.now(), sent: 0, task: null, prog: 0, killAt: performance.now() + 12000, bots: {}, botT: {}, snap: 0, flash: 0 };
+    im = { key, canvas, pos: {}, me: { x: sp.x, y: sp.y, vx: 0, vy: 0, joy: null, kx: 0, ky: 0 }, round: g.round, last: performance.now(), sent: 0, task: null, prog: 0, killAt: performance.now() + 12000, bots: {}, botT: {}, snap: 0, flash: 0, mg: null, fk: {}, seen: {} };
     g.ids.forEach((id, k) => (im.pos[id] = imSpawn(k, g.ids.length)));
     const km = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
     im.keys = {};
@@ -4361,25 +4360,24 @@
   function imFrame() {
     const G = S && S.phase === 'play' && S.game === 'imp' && S.g; if (!G || !im) return;
     const now = performance.now(), dt = Math.min(0.05, (now - im.last) / 1000); im.last = now;
-    if (G.round !== im.round) { im.round = G.round; G.ids.forEach((id, k) => { const s2 = imSpawn(k, G.ids.length); im.pos[id] = { ...s2 }; if (id === me.id) Object.assign(im.me, s2); }); im.killAt = now + IM.CD * 1000 * 0.6; im.task = null; im.bots = {}; }
+    if (G.round !== im.round) { im.round = G.round; G.ids.forEach((id, k) => { const s2 = imSpawn(k, G.ids.length); im.pos[id] = { ...s2 }; if (id === me.id) Object.assign(im.me, s2); }); im.killAt = now + IM.CD * 1000 * 0.6; im.bots = {}; im.seen = {}; im.sm = {}; f4MgShut(); }
     const inG = G.ids.includes(me.id), alive = inG && imAlive(G, me.id), ghost = inG && !alive, isImp = G.imp.includes(me.id), play = G.ph === 'play';
     // 自己走路
     if (inG && play) {
       let dx = 0, dy = 0; for (const k in im.keys) { const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k]; dx += v[0]; dy += v[1]; }
       if (im.me.joy) { dx = im.me.joy.x; dy = im.me.joy.y; }
-      if (im.task) { dx = dy = 0; }
+      f4MgTick(G, dt); if (im.mg) { dx = dy = 0; }
       if (dx || dy) { if (ghost) { im.me.x = clamp(im.me.x + dx * IM.SPD * 1.2 * dt, 40, IM.W - 40); im.me.y = clamp(im.me.y + dy * IM.SPD * 1.2 * dt, 40, IM.H - 40); } else imMove(im.me, dx, dy, dt); im.me.face = dx < 0 ? -1 : dx > 0 ? 1 : im.me.face; }
-      if (now - im.sent > 100) { im.sent = now; bcast({ t: 'ip', id: me.id, x: Math.round(im.me.x), y: Math.round(im.me.y), f: im.me.face || 1 }); }
-      // 做任务（按住）
-      if (im.task != null) { const t = IM_TASKS[im.task]; if (Math.hypot(t.x - im.me.x, t.y - im.me.y) > IM.USE + 10 || !im.holding) { im.task = null; im.prog = 0; } else { im.prog += dt / IM.TASK; if (im.prog >= 1) { const ti = im.task; im.task = null; im.prog = 0; sfx.ok(); fx.vib(40); save(st => { const g = st.g; if (g.ph !== 'play' || !g.tasks[me.id] || !g.tasks[me.id].includes(ti)) return false; g.done[me.id] = { ...(g.done[me.id] || {}), [ti]: 1 }; imCheck(st); }); } } }
+      if (now - im.sent > 100) { im.sent = now; bcast({ t: 'ip', id: me.id, x: Math.round(im.me.x), y: Math.round(im.me.y), f: im.me.face || 1, k: im.mg ? 1 : 0 }); }
     }
     // 房主：电脑
-    if (role === 'host' && play) imBots(G, dt, now);
+    if (role === 'host' && play) { imBots(G, dt, now); f4ImHost(G); }
     if (role === 'host' && G.ph === 'meet' && G.meet && rNow() > G.meet.end && fx.once('imend:' + G.meet.at)) saveSure(st => { if (st.g.ph !== 'meet' || st.g.meet.at !== G.meet.at) return false; imTally(st); });
-    if (role === 'host' && G.ph === 'eject' && rNow() - G.ejAt > 5000 && fx.once('imej:' + G.ejAt)) saveSure(st => { const g = st.g; if (g.ph !== 'eject' || g.ejAt !== G.ejAt) return false; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
+    if (role === 'host' && G.ph === 'eject' && rNow() - G.ejAt > f4ImT((G.rv || []).length, (G.eject || {}).skip).end && fx.once('imej:' + G.ejAt)) saveSure(st => { const g = st.g; if (g.ph !== 'eject' || g.ejAt !== G.ejAt) return false; if (imCheck(st)) return; g.sabR = rNow() + 15000; g.ph = 'play'; g.round += 1; g.votes = {}; g.meet = null; });
     // 按钮状态
     if (inG && play) imButtons(G, alive, isImp, now);
-    imDraw(G, alive, ghost, isImp, now);
+    if (inG && play) f4ImUi(G, alive, isImp);
+    f4ImDraw(G, alive, ghost, isImp, now);
   }
   function imButtons(G, alive, isImp, now) {
     const me2 = im.me, task = alive || !isImp ? (G.tasks[me.id] || []).find(ti => !(G.done[me.id] || {})[ti] && Math.hypot(IM_TASKS[ti].x - me2.x, IM_TASKS[ti].y - me2.y) < IM.USE) : undefined;
@@ -4387,17 +4385,17 @@
     const body = alive ? Object.keys(G.dead).find(id => !G.dead[id].gone && Math.hypot(G.dead[id].x - me2.x, G.dead[id].y - me2.y) < IM.REPORT) : null;
     const victim = alive && isImp ? imNear(G, me2.x, me2.y, id => id !== me.id && imAlive(G, id) && !G.imp.includes(id), IM.KILL) : null;
     const cd = Math.max(0, Math.ceil((im.killAt - now) / 1000));
-    im.can = { task: !isImp ? task : undefined, em, body, victim: cd ? null : victim };
+    const fix = G.sab ? F4_FX.findIndex((f, i) => f.k === G.sab.k && !G.sab.fix[i] && Math.hypot(f.x - me2.x, f.y - me2.y) < IM.USE) : -1;
+    im.can = { task: !isImp ? task : undefined, fake: isImp ? task : undefined, fx: fix < 0 ? null : fix, em, body, victim: cd ? null : victim };
     const set = (id, on, txt) => { const b = $(id); if (!b) return; b.classList.toggle('off', !on); if (txt != null && b.dataset.t !== txt) { b.dataset.t = txt; b.querySelector('small').textContent = txt; } };
-    set('#imUse', im.can.task != null || em || (isImp && task != null), im.can.task != null ? IM_TASKS[im.can.task].n : em ? '紧急按钮' : isImp && task != null ? '假装做任务' : '使用');
+    set('#imUse', fix >= 0 || im.can.task != null || em || (isImp && task != null), fix >= 0 ? '修' + F4_FX[fix].n : im.can.task != null ? IM_TASKS[im.can.task].n : em ? '紧急按钮' : isImp && task != null ? '假装做任务' : '使用');
     set('#imRep', !!body, '报警');
     set('#imKill', !!im.can.victim, cd ? `${cd} 秒` : '杀');
-    const pb = $('#imProg'); if (pb) pb.style.setProperty('--p', (im.task != null ? im.prog : 0).toFixed(2));
   }
   function imBots(G, dt, now) {
     for (const id of G.ids) {
       if (!isBot(id) || !imAlive(G, id) && G.imp.includes(id)) continue;
-      const p = im.pos[id] || (im.pos[id] = imSpawn(G.ids.indexOf(id), G.ids.length)), b = im.bots[id] || (im.bots[id] = { tgt: null, wait: 0, path: [] }), alive = imAlive(G, id), imp = G.imp.includes(id);
+      const p = im.pos[id] || (im.pos[id] = imSpawn(G.ids.indexOf(id), G.ids.length)), b = im.bots[id] || (im.bots[id] = { tgt: null, wait: 0, path: [] }), alive = imAlive(G, id), imp = G.imp.includes(id); f4ImBot(G, id, p, b, imp, alive, dt);
       if (b.wait > 0) { b.wait -= dt; if (b.wait <= 0 && b.doing != null) { const ti = b.doing; b.doing = null; save(st => { const g = st.g; if (g.ph !== 'play') return false; g.done[id] = { ...(g.done[id] || {}), [ti]: 1 }; imCheck(st); }); } continue; }
       if (!b.tgt) { // 选下一个地方
         if (!imp) { const left = (G.tasks[id] || []).filter(ti => !(G.done[id] || {})[ti]); if (left.length) { const ti = left[0]; b.tgt = { x: IM_TASKS[ti].x, y: IM_TASKS[ti].y, ti }; } else { const r = IM_ROOMS[Math.floor(Math.random() * IM_ROOMS.length)]; b.tgt = { x: r.x + r.w / 2, y: r.y + r.h / 2 }; } }
@@ -4406,18 +4404,18 @@
       }
       // 照路线走（先走去走廊中心再进房间）
       const wp = b.path[0] || b.tgt, dx = wp.x - p.x, dy = wp.y - p.y, d = Math.hypot(dx, dy);
-      if (d < 8) { if (b.path.length) b.path.shift(); else { if (b.tgt.ti != null) { b.wait = IM.TASK + Math.random(); b.doing = b.tgt.ti; } else b.wait = 1 + Math.random() * 2; b.tgt = null; } }
+      if (d < 8) { if (b.path.length) b.path.shift(); else { if (b.tgt.fx != null) { b.wait = 2.5; b.fx = b.tgt.fx; } else if (b.tgt.ti != null) { b.wait = IM.TASK + Math.random(); b.doing = b.tgt.ti; } else b.wait = 1 + Math.random() * 2; b.tgt = null; } }
       else if (alive || !imp) { const ox = p.x, oy = p.y; imMove(p, dx / d, dy / d, dt); if (Math.hypot(p.x - ox, p.y - oy) < 0.5) { p.x += dx / d * IM.SPD * dt; p.y += dy / d * IM.SPD * dt; } }
       // 电脑内鬼：旁边没人看的时候杀
       if (imp && alive && now > (b.killAt || 15000 + now * 0)) {
         const v = G.ids.find(o => o !== id && imAlive(G, o) && !G.imp.includes(o) && Math.hypot((o === me.id ? im.me : im.pos[o] || {}).x - p.x, (o === me.id ? im.me : im.pos[o] || {}).y - p.y) < IM.KILL);
-        if (v) { const wit = G.ids.filter(o => o !== id && o !== v && imAlive(G, o) && Math.hypot((o === me.id ? im.me : im.pos[o] || {}).x - p.x, (o === me.id ? im.me : im.pos[o] || {}).y - p.y) < IM.VIS).length; if (!wit) { b.killAt = now + IM.CD * 1000; const vp = v === me.id ? im.me : im.pos[v]; save(st => { const g = st.g; if (g.ph !== 'play' || !imAlive(g, v)) return false; g.dead[v] = { x: Math.round(vp.x), y: Math.round(vp.y) }; imCheck(st); }); } }
+        if (v) { const wit = G.ids.filter(o => o !== id && o !== v && imAlive(G, o) && Math.hypot((o === me.id ? im.me : im.pos[o] || {}).x - p.x, (o === me.id ? im.me : im.pos[o] || {}).y - p.y) < IM.VIS).length; if (!wit) { b.killAt = now + IM.CD * 1000; const vp = v === me.id ? im.me : im.pos[v]; save(st => { const g = st.g; if (g.ph !== 'play' || !imAlive(g, v)) return false; g.dead[v] = { x: Math.round(vp.x), y: Math.round(vp.y) }; f4ImKl(g, id); imCheck(st); }); } }
       }
       if (!b.killAt) b.killAt = now + IM.CD * 1000;
       // 电脑船员：看到尸体会报警
       if (!imp && alive) { const body = Object.keys(G.dead).find(o => !G.dead[o].gone && Math.hypot(G.dead[o].x - p.x, G.dead[o].y - p.y) < IM.REPORT); if (body && !b.saw) { b.saw = body; setTimeout(() => save(st => (st.game === 'imp' && st.g.seed === G.seed ? imMeet(st, id, body) : false)), 900 + Math.random() * 900); } }
     }
-    if (now - im.snap > 120) { im.snap = now; const bp = {}; G.ids.filter(isBot).forEach(id => { const p = im.pos[id]; if (p) bp[id] = [Math.round(p.x), Math.round(p.y)]; }); if (Object.keys(bp).length) bcast({ t: 'ib', b: bp }); }
+    if (now - im.snap > 120) { im.snap = now; const bp = {}; G.ids.filter(isBot).forEach(id => { const p = im.pos[id]; if (p) { p.k = (im.bots[id] || {}).doing != null || (im.bots[id] || {}).fx != null ? 1 : 0; bp[id] = [Math.round(p.x), Math.round(p.y), p.k]; } }); if (Object.keys(bp).length) bcast({ t: 'ib', b: bp }); }
   }
   function imPath(p, t) { // 简单路线：先去最近的走廊点，再去走廊中线，再进目标房间
     const hub = { x: 800, y: 500 }, nodes = [{ x: 485, y: 500 }, { x: 1115, y: 500 }, hub, { x: 800, y: 420 }, { x: 800, y: 790 }, { x: 485, y: 720 }, { x: 1115, y: 720 }];
@@ -4425,44 +4423,8 @@
     const a = near(p), b = near(t);
     return a === b ? [a] : [a, hub, b];
   }
-  function imDraw(G, alive, ghost, isImp, now) {
-    const cv = im.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const inG = G.ids.includes(me.id), m = inG ? im.me : { x: 800, y: 550 }, sc = inG ? Math.min(1.15, Math.max(0.7, W / 520)) : Math.min(W / IM.W, H / IM.H);
-    const X = x => W / 2 + (x - m.x) * sc, Y = y => H / 2 + (y - m.y) * sc;
-    ctx.fillStyle = '#0b0f1a'; ctx.fillRect(0, 0, W, H);
-    // 星星背景
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 60; i++) { const sx = ((i * 137.5 - m.x * 0.2) % W + W) % W, sy = ((i * 91.3 - m.y * 0.2) % H + H) % H; ctx.fillRect(sx, sy, 1.5, 1.5); }
-    // 地板
-    ctx.fillStyle = '#2b3240'; for (const [x, y, w, h] of IM_HALL) ctx.fillRect(X(x), Y(y), w * sc, h * sc);
-    for (const r of IM_ROOMS) { ctx.fillStyle = r.c; ctx.fillRect(X(r.x), Y(r.y), r.w * sc, r.h * sc); ctx.strokeStyle = '#8fa3c0'; ctx.lineWidth = 3; ctx.strokeRect(X(r.x), Y(r.y), r.w * sc, r.h * sc); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `800 ${Math.round(18 * sc)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.n, X(r.x + r.w / 2), Y(r.y + 26)); }
-    for (const [x, y, w, h] of IM_HALL) { ctx.fillStyle = '#2b3240'; ctx.fillRect(X(x) + 3, Y(y) + 3, w * sc - 6, h * sc - 6); }
-    // 紧急按钮
-    ctx.fillStyle = '#7a1f1f'; ctx.beginPath(); ctx.arc(X(IM_BTN.x), Y(IM_BTN.y), 30 * sc, 0, 7); ctx.fill(); ctx.fillStyle = '#ff4d4d'; ctx.beginPath(); ctx.arc(X(IM_BTN.x), Y(IM_BTN.y) - 3 * sc, 20 * sc, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(11 * sc)}px sans-serif`; ctx.fillText('紧急', X(IM_BTN.x), Y(IM_BTN.y) - 3 * sc);
-    // 任务点（只显示自己的）
-    const myT = G.tasks[me.id] || [], myD = G.done[me.id] || {};
-    IM_TASKS.forEach((t, i) => { const mine = myT.includes(i) && !myD[i]; ctx.fillStyle = mine ? '#ffd23c' : 'rgba(255,255,255,.12)'; ctx.fillRect(X(t.x) - 14 * sc, Y(t.y) - 14 * sc, 28 * sc, 28 * sc); if (mine && !isImp) { ctx.fillStyle = '#1a1a1a'; ctx.font = `900 ${Math.round(18 * sc)}px sans-serif`; ctx.fillText('!', X(t.x), Y(t.y) + 1); const bob = Math.sin(now / 250) * 4; ctx.fillStyle = '#ffd23c'; ctx.font = `700 ${Math.round(12 * sc)}px sans-serif`; ctx.fillText(t.n, X(t.x), Y(t.y) - 26 * sc + bob); } });
-    // 尸体
-    for (const id in G.dead) { const d = G.dead[id]; if (d.gone) continue; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.ellipse(X(d.x), Y(d.y) + 6 * sc, 20 * sc, 11 * sc, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(X(d.x) - 3 * sc, Y(d.y) - 12 * sc, 6 * sc, 14 * sc); ctx.font = `${Math.round(16 * sc)}px sans-serif`; ctx.fillText('🦴', X(d.x) + 14 * sc, Y(d.y) - 4 * sc); }
-    // 人
-    const drawP = (id, p, ghostly) => { const x = X(p.x), y = Y(p.y), r = IM.R * sc, f = p.f || p.face || 1;
-      ctx.globalAlpha = ghostly ? 0.45 : 1; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.2, 0, 0, 7); ctx.fill(); ctx.fillRect(x - f * r * 1.15, y - r * 0.4, r * 0.45 * f, r * 0.9);
-      ctx.fillStyle = '#bfe6ff'; ctx.beginPath(); ctx.ellipse(x + f * r * 0.35, y - r * 0.35, r * 0.6, r * 0.38, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
-      const nm = id === me.id ? '我' : pname(id).slice(0, 6); ctx.font = `700 ${Math.round(12 * sc)}px sans-serif`; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(nm, x, y - r * 1.3); ctx.fillStyle = isImp && G.imp.includes(id) ? '#ff6b6b' : '#fff'; ctx.fillText(nm, x, y - r * 1.3); ctx.textBaseline = 'middle'; ctx.globalAlpha = 1; };
-    for (const id of G.ids) { if (id === me.id) continue; const p = im.pos[id]; if (!p) continue; const dead = !imAlive(G, id); if (dead && !(ghost || !inG)) continue; if (G.out[id]) continue; drawP(id, p, dead); }
-    if (inG && !G.out[me.id]) drawP(me.id, im.me, ghost);
-    // 视野（活着的人只看得到身边）
-    if (inG && alive) { const vr = (isImp ? IM.IVIS : IM.VIS) * sc, gx = X(im.me.x), gy = Y(im.me.y); const gr = ctx.createRadialGradient(gx, gy, vr * 0.75, gx, gy, vr); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.93)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
-    // 上面：任务进度
-    const crew = G.ids.filter(id => !G.imp.includes(id)), tot = crew.reduce((a, id) => a + G.tasks[id].length, 0), dn = crew.reduce((a, id) => a + Object.keys(G.done[id] || {}).length, 0);
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10 + nzAt(0), 10, Math.min(220, W - 20), 22); ctx.fillStyle = '#4ad66d'; ctx.fillRect(12 + nzAt(0), 12, (Math.min(220, W - 20) - 4) * (tot ? dn / tot : 0), 18); ctx.fillStyle = '#fff'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`全部任务 ${dn}/${tot}`, 16 + nzAt(0), 21);
-    ctx.textAlign = 'right'; ctx.font = '800 13px sans-serif'; ctx.fillStyle = isImp ? '#ff6b6b' : ghost ? '#bbb' : '#7fd6ff'; ctx.fillText(isImp ? (alive ? '😈 你是内鬼' : '😈 内鬼（死了）') : ghost ? '👻 你死了，还可以做任务' : inG ? '🧑‍🚀 你是船员' : '👀 旁观', W - 10 - nzAt(1), 21); ctx.textAlign = 'center';
-    if (im.flash > 0) { im.flash -= 0.02; ctx.fillStyle = `rgba(200,0,0,${im.flash})`; ctx.fillRect(0, 0, W, H); }
-  }
   GAMES.imp = {
-    icon: '👽', name: '太空内鬼', sub: '做任务、抓内鬼，内鬼偷偷杀人', how: '大家在太空船上走来走去做任务（黄色 ! 的地方按住「使用」）。里面有内鬼会偷偷杀人。看到尸体按「报警」，或者去餐厅按紧急按钮开会，大家投票丢一个人出去。船员把任务做完、或者丢出全部内鬼就赢；内鬼杀到人数跟船员一样就赢。左边摇杆走路。', tags: ['动作', '心机', '派对'], color: '#c0392b', min: 3, max: 12, chips: false, full: true, fresh: true,
+    icon: '👽', name: '太空内鬼', sub: '做任务、抓内鬼，内鬼偷偷杀人', how: '大家在太空船上走来走去做任务（黄色 ! 的地方按「使用」，玩一个小游戏就做完）。里面有内鬼会偷偷杀人。看到尸体按「报警」，或者去餐厅按紧急按钮开会，大家投票丢一个人出去。船员把任务做完、或者丢出全部内鬼就赢；内鬼杀到人数跟船员一样就赢。内鬼还可以关灯、断氧气：大家要跑去修，氧气 45 秒没修好就输。开会的时候只有你自己看得到「你最后看到谁在哪里」。左边摇杆走路。', tags: ['动作', '心机', '派对'], color: '#c0392b', min: 3, max: 12, chips: false, full: true, fresh: true,
     defaults: { imps: 0 },
     settings(V) { const o = gopt(V, 'imp'); return `<label>内鬼几个</label><div class="seg"><button class="${!o.imps ? 'on' : ''}" data-opt="imp:imps:0">自动（7 人以上 2 个）</button><button class="${o.imps === 1 ? 'on' : ''}" data-opt="imp:imps:1">1 个</button><button class="${o.imps === 2 ? 'on' : ''}" data-opt="imp:imps:2">2 个</button><button class="${o.imps === 3 ? 'on' : ''}" data-opt="imp:imps:3">3 个</button></div><p class="hint">人不够 4 个电脑会补。每个船员 ${IM.N_TASK} 个任务；每人一次紧急按钮；内鬼杀人冷却 ${IM.CD} 秒。</p>`; },
     start(st, ids) {
@@ -4471,64 +4433,24 @@
       const tasks = {}; ids.forEach(id => (tasks[id] = imp.includes(id) ? shuffle([...IM_TASKS.keys()]).slice(0, 3) : shuffle([...IM_TASKS.keys()]).slice(0, IM.N_TASK)));
       return { ids, imp, nImp: imp.length, tasks, done: {}, dead: {}, out: {}, emUsed: {}, votes: {}, ph: 'reveal', round: 0, seed: Math.floor(Math.random() * 1e9), t0: rNow() };
     },
-    view(st, pid) {
-      const g = st.g, over = g.ph === 'over', mine = g.imp.includes(pid);
-      return { ...g, imp: over || mine ? g.imp : [], votes: g.ph === 'meet' ? Object.fromEntries(Object.keys(g.votes).map(k => [k, k === pid ? g.votes[k] : 'x'])) : g.votes };
-    },
+    view(st, pid) { return f4ImNow(st.g, pid, rNow(), ui.f1Sk); },
     stop: imStop,
     onMsg(m) {
-      if (!im) return;
-      if (m.t === 'ip' && m.id !== me.id) im.pos[m.id] = { x: m.x, y: m.y, f: m.f };
-      if (m.t === 'ib' && role !== 'host') for (const [id, [x, y]] of Object.entries(m.b)) im.pos[id] = { x, y, f: x < ((im.pos[id] || {}).x || x) ? -1 : 1 };
+      f4Msg(m); if (!im) return;
+      if (m.t === 'ip' && m.id !== me.id) im.pos[m.id] = { x: m.x, y: m.y, f: m.f, k: m.k };
+      if (m.t === 'ib' && role !== 'host') for (const [id, [x, y, k]] of Object.entries(m.b)) im.pos[id] = { x, y, k, f: x < ((im.pos[id] || {}).x || x) ? -1 : 1 };
     },
     acts: {
-      go() { save(st => { if (st.g.ph !== 'reveal') return false; st.g.ph = 'play'; st.g.round = 1; }); },
-      kill(v) { const p = v === me.id ? im.me : im.pos[v]; if (!p) return; im.killAt = performance.now() + IM.CD * 1000; Object.assign(im.me, { x: p.x, y: p.y }); sfx.boom(); fx.vib(120); save(st => { const g = st.g; if (g.ph !== 'play' || !g.imp.includes(me.id) || !imAlive(g, v) || g.imp.includes(v)) return false; g.dead[v] = { x: Math.round(p.x), y: Math.round(p.y) }; imCheck(st); }); },
+      go() { save(st => { if (st.g.ph !== 'reveal') return false; st.g.ph = 'play'; st.g.round = 1; st.g.sabR = rNow() + 15000; }); },
+      sab(k) { save(st => { const g = st.g; if (st.game !== 'imp' || !g.imp.includes(me.id) || !imAlive(g, me.id)) return false; return f4ImSb(g, k); }); },
+      say(r) { save(st => { const g = st.g; if (st.game !== 'imp' || g.ph !== 'meet' || !imAlive(g, me.id)) return false; g.meet.say = { ...(g.meet.say || {}), [me.id]: r }; }); },
+      kill(v) { const p = v === me.id ? im.me : im.pos[v]; if (!p) return; im.killAt = performance.now() + IM.CD * 1000; Object.assign(im.me, { x: p.x, y: p.y }); sfx.boom(); fx.vib(120); save(st => { const g = st.g; if (g.ph !== 'play' || !g.imp.includes(me.id) || !imAlive(g, v) || g.imp.includes(v)) return false; g.dead[v] = { x: Math.round(p.x), y: Math.round(p.y) }; f4ImKl(g, me.id); imCheck(st); }); },
       report(body) { save(st => imMeet(st, me.id, body)); },
       emergency() { save(st => { if ((st.g.emUsed || {})[me.id]) return false; st.g.emUsed = { ...(st.g.emUsed || {}), [me.id]: 1 }; return imMeet(st, me.id, null); }); },
       vote(t) { save(st => { const g = st.g; if (g.ph !== 'meet' || !imAlive(g, me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && imAlive(g, id) && !g.votes[id]).forEach(id => { const r = Math.random(), opts = g.ids.filter(o => o !== id && imAlive(g, o)); g.votes[id] = r < 0.55 ? 'skip' : g.meet.body && g.imp.includes(id) ? 'skip' : opts[Math.floor(Math.random() * opts.length)]; }); if (g.ids.filter(id => imAlive(g, id)).every(id => g.votes[id])) imTally(st); }); },
       endMeet() { save(st => { if (st.g.ph !== 'meet') return false; imTally(st); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', inG = g.ids.includes(V.you), isImp = g.imp.includes(V.you), alive = inG && imAlive(g, V.you);
-      const K = `imp:${V.gid}:${g.t0}:${g.ph}:${g.round}`;
-      let html = '';
-      if (g.ph === 'reveal') {
-        html = `<div class="spy"><div class="imrev ${isImp ? 'evil' : 'good'}">${inG ? (isImp ? `<b>😈 你是内鬼</b><p>偷偷杀人，不要被抓到。可以假装做任务。${g.imp.length > 1 ? `<br>你的同伴：${g.imp.filter(i => i !== V.you).map(i => esc(pname(i))).join('、')}` : ''}</p>` : `<b>🧑‍🚀 你是船员</b><p>去黄色 ! 的地方做任务。有 ${g.nImp} 个内鬼在船上，看到尸体就报警！</p>`) : '<b>👀 你在旁边看</b>'}</div></div><div class="startbar"><div>${isHost ? `<button class="btn gold big" id="imGo">大家看好了，出发</button>` : '<div class="wait">等房主出发</div>'}</div></div>`;
-      } else if (g.ph === 'play') {
-        html = `<div class="cv" id="imcv"></div>${inG ? `<div class="ft-pad im-pad"><div class="ft-joy" id="imJoy"><div class="ft-ring"></div><b id="imKnob"></b><small>摇杆走路</small></div><div class="im-btns"><button class="im-b off" id="imUse"><i id="imProg"></i>✋<small>使用</small></button><button class="im-b rep off" id="imRep">📢<small>报警</small></button>${isImp && alive ? `<button class="im-b kill off" id="imKill">🔪<small>杀</small></button>` : ''}</div></div>` : ''}`;
-      } else if (g.ph === 'meet') {
-        const live = g.ids.filter(id => imAlive(g, id)), done = live.filter(id => g.votes[id]).length, left = Math.max(0, Math.ceil((g.meet.end - rNow()) / 1000));
-        html = `<div class="spy"><div class="spy-t big">${g.meet.body ? `📢 ${esc(pname(g.meet.by))} 发现了 ${esc(pname(g.meet.body))} 的尸体！` : `🚨 ${esc(pname(g.meet.by))} 按了紧急按钮`}</div><p class="hint center">讨论一下，然后投票。<b class="hrLeft2" data-end="${g.meet.end}">${left}</b> 秒　${done}/${live.length} 人投了</p>
-          <div class="pgrid">${g.ids.filter(id => !g.out[id]).map(id => `<button class="pcell ${imAlive(g, id) ? '' : 'dead'} ${alive && imAlive(g, id) && id !== V.you ? 'can' : ''} ${g.votes[V.you] === id ? 'chosen' : ''}" data-v="${esc(id)}">${avatar(id, 'lg')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${imAlive(g, id) ? (g.votes[id] ? '<i class="vt">投了</i>' : '') : '<i class="vt evil">死了</i>'}${isImp && g.imp.includes(id) ? '<i class="vt evil">内鬼</i>' : ''}</button>`).join('')}</div>
-          ${alive ? `<button class="btn ${g.votes[V.you] === 'skip' ? 'gold' : ''}" id="imSkip" style="margin:10px auto;display:block">跳过，不丢人</button>` : '<p class="hint center">你死了，不能投票，也不要讲话哦 🤫</p>'}</div>
-          <div class="startbar"><div>${isHost ? `<button class="link" id="imEnd">不等了，直接算票</button>` : '<div class="wait">投票中…</div>'}</div></div>`;
-      } else if (g.ph === 'eject') {
-        const e = g.eject || {};
-        html = `<div class="spy imeject"><div class="ejspace">${e.skip ? `<b>${e.tie ? '平票' : '大家跳过'}，没有人被丢出去</b>` : `<div class="ejp">${avatar(e.id, 'lg')}</div><b>${esc(pname(e.id))} 被丢出太空船</b><span>${e.imp ? '😈 他是内鬼！' : '😇 他不是内鬼…'}</span>`}</div><div class="pgrid">${g.ids.filter(id => g.tally && g.tally[id]).map(id => `<div class="pcell">${avatar(id, 'lg')}<span>${esc(pname(id))}</span><i class="vt">${g.tally[id]} 票</i></div>`).join('')}${g.tally && g.tally.skip ? `<div class="pcell"><span class="av lg">⏭️</span><span>跳过</span><i class="vt">${g.tally.skip} 票</i></div>` : ''}</div></div>`;
-      } else {
-        const cw = g.winner === 'crew', won = inG && isImp !== cw;
-        html = `<div class="spy"><div class="spy-t big">${cw ? '🧑‍🚀 船员赢了' : '😈 内鬼赢了'}</div><p class="hint center">${esc(g.why || '')}</p><div class="pgrid">${g.ids.map(id => `<div class="pcell ${imAlive(g, id) ? '' : 'dead'}">${avatar(id, 'lg')}<span>${esc(pname(id))}</span><i class="vt ${g.imp.includes(id) ? 'evil' : ''}">${g.imp.includes(id) ? '内鬼' : '船员'}</i></div>`).join('')}</div>${inG ? `<p class="hint center">${won ? '你赢了' : '你输了'}</p>` : ''}</div>
-          <div class="startbar"><div>${isHost ? `<div class="row2"><button class="btn gold big" id="imAgain">再来一局</button><button class="btn big" id="imLobby">回大厅</button></div>` : '<div class="wait">等房主开下一局</div>'}</div></div>`;
-      }
-      return {
-        html,
-        bind() {
-          on('imGo', A.go); on('imAgain', lobby.start); on('imLobby', lobby.toLobby); on('imEnd', A.endMeet); on('imSkip', () => { sfx.tap(); A.vote('skip'); });
-          if (g.ph === 'meet' && alive) $$('.pcell.can').forEach(el => (el.onclick = () => { sfx.tap(); A.vote(el.dataset.v); }));
-          if (g.ph === 'meet') { const tick = () => { const el = $('.hrLeft2'); if (!el) return; el.textContent = Math.max(0, Math.ceil((+el.dataset.end - rNow()) / 1000)); setTimeout(tick, 500); }; tick(); }
-          if (g.ph === 'play' || g.ph === 'meet' || g.ph === 'eject') { const s = imSetup(V), cv = $('#imcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
-            const joy = $('#imJoy'); if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, 38 / (d || 1)), kn = $('#imKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.me.joy = d > 8 ? { x: (dx / Math.max(d, 38)), y: (dy / Math.max(d, 38)) } : null; };
-              joy.onpointerdown = e => { e.preventDefault(); try { joy.setPointerCapture(e.pointerId); } catch {} joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (joy.classList.contains('on')) mv(e); };
-              joy.onpointerup = joy.onpointercancel = joy.onlostpointercapture = () => { joy.classList.remove('on'); s.me.joy = null; const kn = $('#imKnob'); if (kn) kn.style.transform = ''; }; }
-            const use = $('#imUse'); if (use) { use.onpointerdown = e => { e.preventDefault(); const c = s.can || {}; if (c.task != null) { s.task = c.task; s.prog = 0; s.holding = true; sfx.tap(); } else if (c.em) { A.emergency(); } else fx.toast(isImp ? '内鬼不用真的做任务' : '走到黄色 ! 那边再按'); }; use.onpointerup = use.onpointercancel = use.onpointerleave = () => { s.holding = false; }; }
-            on('imRep', () => { const c = s.can || {}; if (c.body) { sfx.boom(); A.report(c.body); } });
-            on('imKill', () => { const c = s.can || {}; if (c.victim) A.kill(c.victim); }); }
-          if (fx.once(K)) { if (g.ph === 'meet') { sfx.drum(); fx.flash('rgba(255,60,60,.35)'); fx.vib([100, 50, 100]); } if (g.ph === 'eject') g.eject && !g.eject.skip ? sfx.whoosh() : sfx.err(); if (g.ph === 'over') { const won = inG && isImp !== (g.winner === 'crew'); if (won) { sfx.big(); fx.confetti(); } else sfx.lose(); } if (g.ph === 'play' && g.round > 1) sfx.go(); }
-          if (g.ph === 'play' && inG && g.dead[V.you] && fx.once('imdie:' + g.t0)) { sfx.die(); fx.vib(300); if (im) im.flash = 0.7; fx.toast('你被杀了！现在是鬼，还可以做任务'); }
-        },
-      };
-    },
+    render(V) { return f4Imp(V, this.acts); },
   };
 
   // ═════════ 小工具：投票 / 打字 / 结束按钮（给很多派对游戏共用）═════════
