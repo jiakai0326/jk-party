@@ -3,7 +3,7 @@
 //  · bcast：照 app.js 的做法排队（位置只留最新），每 gap 毫秒打包送一次，再晚 lat 毫秒到；netFlush = 马上送
 //  · save：自己先改（跟 app.js 一样），lat 毫秒后「服务器」照最新状态再做一次，再晚 lat 毫秒大家收到
 const fs = require('fs'), path = require('path');
-const code = ['g_plane.js', 'g_plane2.js', 'g_plane4.js', 'g_plane5.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const code = ['g_plane.js', 'g_plane2.js', 'g_plane4.js', 'g_plane5.js', 'g_plane6.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.stringify(o));
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
@@ -22,7 +22,7 @@ function mkClient(net, id) {
     fx: { t: k => { if (!seen.has(k)) { seen.set(k, net.now); return 0; } return net.now - seen.get(k); }, once: k => { if (seen.has(k)) return false; seen.set(k, net.now); return true; }, vib: noop, confetti: noop, toast: noop },
     document: { createElement: () => ({ style: {}, getContext: () => null }), head: { appendChild: noop }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null },
     innerWidth: 390, innerHeight: 760, window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
-    outTimer: null, netGap: () => net.gap, rel: (() => { const m = {}; return { put: (k, f) => (m[k] = f), get: k => m[k] && clone(m[k]()) }; })(), store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => Promise.resolve(false), $$: () => [], netFlush: () => c.flush(), render: noop, rng32: s => { let a = s >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, rNow: () => net.now, hostLoop: noop, ptOnce: (k, f) => f(), setTimeout: (f, ms) => net.at(ms, f), $: () => null, on: noop, lobby: {},
+    outTimer: null, netGap: () => net.gap, rel: (() => { const m = {}; return { put: (k, f) => (m[k] = f), get: k => m[k] && clone(m[k]()) }; })(), store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => Promise.resolve(false), $$: () => [], netFlush: () => c.flush(), render: noop, rng32: s => { let a = s >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, rNow: () => net.now, hostLoop: noop, ptOnce: (k, f) => f(), setTimeout: (f, ms) => net.at(ms, f), $: () => null, on: noop, lobby: {}, fbLog: noop,
     isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),

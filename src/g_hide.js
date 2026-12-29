@@ -2,15 +2,15 @@
   // 3D 第三人称。一边躲（变成旁边的任何东西，混在真的里面），一边抓（到处戳可疑的东西）。2–10 人，不够电脑补。
   //  · 一局 = 🙈 躲 20 秒（抓的人闭眼，镜头绕着地图看，记住东西的位置）→ 🔎 抓 120 秒 → 🎬 精彩回放 + 这局成绩，然后换人抓。打 3 局看总分。
   //  · 躲的人：🪄 变（看着谁就变成谁）、📢 出声（越靠近抓的人分越多；太久不出声会自己憋不住）、💨 分身（原地留一个假的，自己冒烟跑掉）、↻ 转方向。
-  //  · 东西大小：小 = 1 滴血、分少；中 = 2 滴；大 = 3 滴、分最多。戳到没死 → 冲刺几秒赶快跑。没血 = 被抓到，变成抓的人（没有人在旁边等）。
-  //  · 抓的人：👉 戳（戳错用掉一格手指，要等它长回来；戳到分身会被彩带炸晕）、📡 听一听（附近躲的人在地上出一个大概的圈）。最后 25 秒大家都憋不住。
+  //  · 变成什么都是戳两下才被抓（还没变 = 一下）；越大的东西每秒分越多。第一下 → 冲刺几秒赶快跑。被抓到 = 变成抓的人（没有人在旁边等）。
+  //  · 抓的人：👉 戳（戳错用掉一格手指，很快长回来；戳到分身会被彩带炸晕）、冷 / 热 / 很烫（离最近躲的人多远，分身也会让它变热）。最后 25 秒大家都憋不住。
+  //  · 2026-12-29 砍过规则：拿掉 📡 听一听、↻ 转、大中小不同的血；加冷热。第一次玩的人来抓，以前平均 60 到 80 秒才抓到第一个（test/hide_sim.js）。
   // 公平：躲的人变的东西跟真的东西是**同一个 InstancedMesh 里的一格**（同一份形状、材质、影子），所以画出来一模一样；站定以后位置只有一个数字、收到一样的就不动，不会抖。
   // 同步：每部手机算自己的身体（'hidm'，POS_T），房主多算电脑和掉线的人（'hidb'）。戳到 / 抓到 / 分数由房主算（'hidp' 请求 → 'hidh' 结果），每 0.4 秒一个快照（'hids'）。
   //  阶段（躲 / 抓 / 回放）、谁被抓、分数存 st.g。地图照 g.seed + 第几局算出来，不用传。只有自己 + 电脑时完全不上网（hidLocal）。
-  const HID = { HIDE: 20, REV: 11, R: 0.3, SPD: 4.5, SEEK: 4.7, HOP: 2.3, SLIDE: 0.8, FLEE: 5.6, FLEE_T: 3.4, JUMP: 7, G: 20, STEP: 0.3, COPY: 2.6, POKE: 2.1, POKE_CD: 0.55, FING: 3, FING_T: 6,
-    SCAN_CD: 24, SCAN_R: 12, SCAN_Z: 3.2, TRICK_CD: 40, DASH_T: 3, TAUNT_CD: 6, FORCE: 24, RUSH: 25, INV: 1.5, SEND: 80, SNAP: 400, CELL: 0.4,
-    RATE: [0.5, 0.8, 1.1], HP: [1, 2, 3], WIN: 30, CATCH: 35, POKED: 10, FOOL: 10 };
-  const HID_SZ = ['小', '中', '大'];
+  const HID = { HIDE: 20, REV: 11, R: 0.3, SPD: 4.5, SEEK: 4.7, HOP: 3, SLIDE: 0.8, FLEE: 5.6, FLEE_T: 2.6, JUMP: 7, G: 20, STEP: 0.3, COPY: 2.6, POKE: 2.2, POKE_CD: 0.5, FING: 5, FING_T: 2.6,
+    HEAT: [8.5, 4.2], TRICK_CD: 28, DASH_T: 3, TAUNT_CD: 6, FORCE: 24, RUSH: 25, INV: 1.5, SEND: 80, SNAP: 400, CELL: 0.4,
+    RATE: [0.5, 0.8, 1.1], HP: 2, WIN: 30, CATCH: 35, POKED: 10, FOOL: 10 };
   // 可以变的东西。n 名字、e 2D 用、z 大小（0 小 1 中 2 大）、w h d 尺寸（有 wk.js 就照它的）、v 有几种颜色、no = 不能变（太大）、soft = 走得过去
   const HID_P = {
     chair: { n: '椅子', e: '🪑', z: 1, w: 0.47, h: 0.95, d: 0.53, v: 3 }, stool: { n: '矮凳', e: '🟤', z: 0, w: 0.41, h: 0.48, d: 0.4, v: 3 }, armchair: { n: '单人沙发', e: '🛋️', z: 2, w: 0.93, h: 0.88, d: 0.99, v: 2 },
@@ -63,7 +63,7 @@
   // 角色：这一局一开始抓的人，或者已经被抓到的人
   const hidIsSeek = (G, id) => (G.sk[G.rn] || []).includes(id) || !!(G.got || {})[id] || !!(hid && hid.got[id]);
   const hidHiders = G => G.ids.filter(id => !hidIsSeek(G, id)), hidSeekers = G => G.ids.filter(id => hidIsSeek(G, id));
-  const hidHpOf = (id, b) => { const h = hid, hurt = h.hurt[id] || 0; return Math.max(1, (b && b.p >= 0 ? HID.HP[HID_P[h.M.props[b.p].k].z] : 1) - hurt); };
+  const hidHpOf = (id, b) => { const h = hid, hurt = h.hurt[id] || 0; return Math.max(1, (b && b.p >= 0 ? HID.HP : 1) - hurt); };
   const hidRate = b => (b.p >= 0 ? HID.RATE[HID_P[hid.M.props[b.p].k].z] : 0.25);
 
   // ───── 碰撞：全部是会转的长方块（x z 半宽 半深 角度 底 顶）+ 圆的人 ─────
@@ -332,7 +332,7 @@
   }
 
   // ───── 身体 ─────
-  const hidBody = (id, x, z) => ({ id, x, y: 0, z, a: 0, vx: 0, vz: 0, vy: 0, g: 1, p: -1, mv: 0, air: 0, walk: 0, dash: 0, flee: 0, stun: 0, slow: 0, sq: 0, lastA: 0, act: '', actT: 0, fing: HID.FING, ft: 0, pcd: 0, scd: 6, tcd: 0, trcd: 0, fz: 0, seen: performance.now(), sent: 0, sk: '', ai: null });
+  const hidBody = (id, x, z) => ({ id, x, y: 0, z, a: 0, vx: 0, vz: 0, vy: 0, g: 1, p: -1, mv: 0, air: 0, walk: 0, dash: 0, flee: 0, stun: 0, slow: 0, sq: 0, lastA: 0, act: '', actT: 0, fing: HID.FING, ft: 0, pcd: 0, tcd: 0, trcd: 0, fz: 0, seen: performance.now(), sent: 0, sk: '', ai: null });
   const hidPropOf = b => (b.p >= 0 ? hid.M.props[b.p] : null);
   const hidOwn = id => { const h = hid; if (id === me.id) return h.inG; if (role !== 'host') return false; if (isBot(id)) return true; const b = h.b[id]; return !online.has(id) && (!b || performance.now() - b.seen > 4000); }; // 我这部手机算的身体（房主多算电脑、掉线的人）
   function hidCirc(b) { // 用几个圆代表现在的身体（变成长的东西就排几个）
@@ -351,7 +351,7 @@
   }
   function hidFloor(b, dyn) { let y = 0; for (const [ox, oz, r] of hidCirc(b)) { const x = b.x + ox, z = b.z + oz, L = hidNear(hid.M, x, z, r, HID_NB), n = L.length, m = dyn ? dyn.length : 0; for (let i = 0; i < n + m; i++) { const c = i < n ? L[i] : dyn[i - n]; if (c.y1 <= b.y + HID.STEP && c.y1 > y && hidEdge(c, x, z) < r * 0.55) y = c.y1; } } return y; }
   function hidFits(b) { const L = hidNear(hid.M, b.x, b.z, 2).concat(hidDyn(b.id, 1)), T = hidTall(b); for (const [ox, oz, r] of hidCirc(b)) for (const c of L) if (b.y < c.y1 - HID.STEP && b.y + T > c.y0 + 0.02) { const o = hidOut(c, b.x + ox, b.z + oz, r); if (o && Math.hypot(o[0], o[1]) > 0.09) return false; } return true; }
-  const HID_CD = ['dash', 'flee', 'stun', 'slow', 'pcd', 'scd', 'tcd', 'trcd', 'actT'];
+  const HID_CD = ['dash', 'flee', 'stun', 'slow', 'pcd', 'tcd', 'trcd', 'actT'];
   function hidRoomy(b) { // 薄的东西（书架）塞在缝里，变回人放不下：站去最近走得出去的地方（同一间房）
     const M = hid.M; if (b.y > 0.3 || !hidNear(M, b.x, b.z, 0.5).some(c => { if (b.y >= c.y1 - HID.STEP || b.y + 1.6 <= c.y0 + 0.02) return false; const o = hidOut(c, b.x, b.z, HID.R); return o && Math.hypot(o[0], o[1]) > 0.09; })) return;
     const N = M.nav, C = HID.CELL, W = hidWallsBy(b.x, b.z, 1.8), ci = Math.floor((b.x - M.x0) / C), cj = Math.floor((b.z - M.z0) / C); let bd = 1.6, to = null;
@@ -364,10 +364,10 @@
     if (b.stun > 0 || G.ph === 'rev' || (seek && G.ph === 'hide')) mag = 0; if (b.slow > 0) sp *= 0.45; if (mag < 0.12) mag = 0;
     const k = mag ? sp * mag / Math.hypot(c.x, c.z) : 0, tx = k ? c.x * k : 0, tz = k ? c.z * k : 0, ac = Math.min(1, dt * (b.g ? 14 : 5)); b.vx += (tx - b.vx) * ac; b.vz += (tz - b.vz) * ac; if (!mag && Math.hypot(b.vx, b.vz) < 0.15) b.vx = b.vz = 0;
     if (c.rot && b.p >= 0 && !b.stun) b.a = hidWrap(b.a + c.rot * dt * 1.6);
-    if (c.jump && b.g && !b.stun && G.ph !== 'rev' && !(seek && G.ph === 'hide')) { b.vy = b.p >= 0 ? HID.JUMP * 0.88 : HID.JUMP; b.g = 0; b.sq = 1; }
+    if (c.jump && b.g && !b.stun && G.ph !== 'rev' && !(seek && G.ph === 'hide')) { b.vy = b.p >= 0 ? HID.JUMP * 0.88 : HID.JUMP; b.g = 0; b.sq = 1; if (b.id === me.id) hidSnd('jump'); }
     const fresh = b.p < 0 && b.pp >= 0, moving = b.vx || b.vz || !b.g || c.rot || b.p !== b.pp; b.pp = b.p; b.mv = Math.hypot(b.vx, b.vz); b.sq = Math.max(0, b.sq - dt * 4);
     if (moving) { const dyn = hidDyn(b.id); const x0 = b.x, z0 = b.z; b.x += b.vx * dt; b.z += b.vz * dt; b.bump = hidPush(b, dyn); if (b.bump) { const W = hidWallsBy(b.x, b.z, 0.8), t = W.length ? hidSeg(hid.M, x0, b.y + 0.5, z0, b.x, b.y + 0.5, b.z, 0, null, W) : 1; if (t > 0 && t < 1) { b.x = x0; b.z = z0; } } // 被别的东西挤：不可以挤过墙
-      if (fresh) hidRoomy(b);      const f = hidFloor(b, dyn); if (b.g) { if (f < b.y - 0.02) b.g = 0; else b.y = f; } if (!b.g) { b.vy -= HID.G * dt; b.y += b.vy * dt; if (b.vy <= 0 && b.y <= f) { if (b.vy < -4) b.sq = 1; b.y = f; b.vy = 0; b.g = 1; } } }
+      if (fresh) hidRoomy(b);      const f = hidFloor(b, dyn); if (b.g) { if (f < b.y - 0.02) b.g = 0; else b.y = f; } if (!b.g) { b.vy -= HID.G * dt; b.y += b.vy * dt; if (b.vy <= 0 && b.y <= f) { if (b.vy < -4) { b.sq = 1; if (b.id === me.id) hidSnd('land'); } b.y = f; b.vy = 0; b.g = 1; } } }
     if (b.p < 0 && b.mv > 0.4) { const w = Math.atan2(b.vx, b.vz); b.a = hidWrap(b.a + hidWrap(w - b.a) * Math.min(1, dt * 12)); } b.walk += b.mv * dt; b.air = b.g ? 0 : 1;
   }
   const hidPut = b => { b.x = +b.x.toFixed(2); b.y = +b.y.toFixed(3); b.z = +b.z.toFixed(2); b.a = +b.a.toFixed(3); }; // 停下来：位置定在传给别人的那个数字，两边一模一样
@@ -385,7 +385,7 @@
   const hidCenter = c => [c.x, (c.y0 + c.y1) / 2, c.z];
   function hidLookAt(b, reach, props, dir) { // 从身体伸手够得到、而且最靠近看的方向的东西。dir = [x,y,z, dx,dy,dz]（镜头）或没有（照面向）
     const h = hid, out = { s: 9 }, W = hidWallsBy(b.x, b.z, reach + 0.3), up = props ? 2.3 : 3.6; /* 戳：爬到墙头、摊子顶上的也够得到 */ const D = dir || [b.x, b.y + 1.2, b.z, Math.sin(b.a), -0.25, Math.cos(b.a)];
-    const cur = props && b.p >= 0 ? hidPropOf(b) : null, chk = (c, t) => { if (props) { const K = h.M.props[t.i]; if (!K || HID_P[K.k].no || (cur && cur.k === K.k && cur.v === K.v)) return; } if (Math.abs(c.x - b.x) > c.rr + reach || Math.abs(c.z - b.z) > c.rr + reach) return; const e = hidEdge(c, b.x, b.z); if (e > reach || c.y0 > b.y + up || c.y1 < b.y - 1) return; const p = hidCenter(c), v = [p[0] - D[0], p[1] - D[1], p[2] - D[2]], L = Math.hypot(...v) || 1, cos = (v[0] * D[3] + v[1] * D[4] + v[2] * D[5]) / L, ang = Math.acos(clamp(cos, -1, 1)); const s = Math.max(0, ang - Math.min(0.35, Math.min(c.rr, 0.7) / L * 0.7)) + e * 0.12 - (c.y0 > b.y + 2.3 ? 0.8 : 0); /* 那么高的地方没有真的东西：先算它，不会被下面的摊子抢走 */ if (ang > (!dir ? 1.4 : props ? 1.25 : 0.75) && e > 0.35) return; if (s < out.s && !hidWallOff(b, c, W)) Object.assign(out, t, { s, c }); };
+    const cur = props && b.p >= 0 ? hidPropOf(b) : null, chk = (c, t) => { if (props) { const K = h.M.props[t.i]; if (!K || HID_P[K.k].no || (cur && cur.k === K.k && cur.v === K.v)) return; } if (Math.abs(c.x - b.x) > c.rr + reach || Math.abs(c.z - b.z) > c.rr + reach) return; const e = hidEdge(c, b.x, b.z); if (e > reach || c.y0 > b.y + up || c.y1 < b.y - 1) return; const p = hidCenter(c), v = [p[0] - D[0], p[1] - D[1], p[2] - D[2]], L = Math.hypot(...v) || 1, cos = (v[0] * D[3] + v[1] * D[4] + v[2] * D[5]) / L, ang = Math.acos(clamp(cos, -1, 1)); let s = Math.max(0, ang - Math.min(0.35, Math.min(c.rr, 0.7) / L * 0.7)), near = 0; if (dir && b.p < 0 && e < reach) { /* 人面对着的也算：走到椅子前面，镜头还没转过来也对得到 */ const wx = c.x - b.x, wz = c.z - b.z, q = Math.abs(hidWrap(Math.atan2(wx, wz) - b.a)), f = Math.max(0, q - Math.atan2(Math.min(c.rr, 0.7), Math.hypot(wx, wz) + 0.01) * 0.8); if (f < 0.6) { near = 1; s = Math.min(s, f * 0.7 + 0.04); } } s += e * 0.2 - (c.y0 > b.y + 2.3 ? 0.8 : 0); /* 那么高的地方没有真的东西：先算它，不会被下面的摊子抢走 */ if (!near && ang > (!dir ? 1.4 : props ? 1.25 : 0.75) && e > 0.35) return; if (s < out.s && !hidWallOff(b, c, W)) Object.assign(out, t, { s, c }); };
     for (const c of hidNear(h.M, b.x, b.z, reach + 1.2)) if (c.i != null) chk(c, { i: c.i, id: null, dk: null });
     for (const p of h.M.softs || (h.M.softs = h.M.props.filter(p => HID_P[p.k].soft))) if (Math.abs(p.x - b.x) < reach + 1 && Math.abs(p.z - b.z) < reach + 1) chk(hidPropCol(p.k, p.x, p.y, p.z, p.a), { i: p.i, id: null, dk: null });
     for (const id in h.b) { const o = h.b[id]; if (o === b || (o.p < 0 && (props || hidIsSeek(hidG(), id)))) continue; const q = hidPropOf(o); chk(q ? hidPropCol(q.k, o.x, o.y, o.z, o.a) : hidCol(o.x, o.z, 0.6, 0.6, 0, o.y, o.y + 1.6), { i: o.p, id, dk: null }); }
@@ -399,13 +399,13 @@
   }
   function hidPoke(G, b, t) { // 抓的人戳一下
     const h = hid; if (b.pcd > 0 || b.stun > 0 || G.ph !== 'seek') return false; if (b.fing <= 0) { if (b.id === me.id) { hidMsg('手指累了，等一下', 'bad'); sfx.err(); b.pcd = 0.3; } return false; }
-    b.pcd = HID.POKE_CD; b.act = 'poke'; b.actT = 0.32; if (!t) { if (b.id === me.id) sfx.whoosh(); hidNow({ t: 'hidp', by: b.id }); return true; }
+    b.pcd = HID.POKE_CD; b.act = 'poke'; b.actT = 0.32; if (!t) { hidSnd('swing', b.x, b.z); hidNow({ t: 'hidp', by: b.id }); return true; }
     b.a = Math.atan2(t.c.x - b.x, t.c.z - b.z); const m = { t: 'hidp', by: b.id, n: ++h.pn }; if (t.dk) m.d = t.dk; else if (t.id) m.id = t.id; else m.i = t.i;
-    if (m.i != null || m.d) { b.fing--; b.slow = m.d ? 0 : 0.6; if (m.d) b.stun = 1.7; } else { b.fing = HID.FING; b.ft = 0; b.slow = 1.1; }
+    if (m.i != null || m.d) { b.fing--; b.slow = m.d ? 0 : 0.3; if (m.d) b.stun = 1.5; } else { b.fing = HID.FING; b.ft = 0; b.slow = 0.55; }
     hidOnPoke(G, m); hidNow(m); return true;
   }
   function hidOnPoke(G, m) { // 每部手机都看得到：谁戳了什么
-    const h = hid, b = h.b[m.by]; m.ok = 0; if (!b) return; if (m.by !== me.id) { b.act = 'poke'; b.actT = 0.32; }
+    const h = hid, b = h.b[m.by]; m.ok = 0; if (!b) return; if (m.by !== me.id) { b.act = 'poke'; b.actT = 0.32; } hidSnd('swing', b.x, b.z);
     if (m.i != null) { const p = h.M.props[m.i]; if (!p) return; h.wob[m.i] = 0.0001; hidFx('no', p.x, p.y + hidSize(p.k)[1] * 0.7, p.z); hidSnd('knock', p.x, p.z); if (m.by === me.id) { hidMsg(HID_WR[h.pn % HID_WR.length].replace('#', HID_P[p.k].n), 'bad'); fx.vib(30); } else if (isBot(m.by) && Math.random() < 0.5) hidSay(m.by, pickOne(['咦，是真的', '看错了…', '哎呀'])); }
     else if (m.d) { const i = h.dec.findIndex(d => d.k === m.d); if (i >= 0) { const d = h.dec[i]; h.dec.splice(i, 1); h.gone[m.d] = h.t; m.ok = 1; hidFx('confetti', d.x, d.y + 0.6, d.z); hidSnd('boing', d.x, d.z); if (m.by === me.id) { hidMsg('假的！中计了', 'bad'); fx.vib([40, 40, 90]); } if (d.id === me.id) hidMsg(`😂 ${hidName(m.by)} 戳到你的分身`, 'ok'); } }
     else if (m.id) { const v = h.b[m.id]; if (v && !(h.inv[m.id] > h.t)) { h.inv[m.id] = h.t + HID.INV; hidFx('hit', v.x, v.y + 0.5, v.z); hidSnd('hit', v.x, v.z); v.sq = 1; v.act = 'hurt'; v.actT = 0.4; if (hidOwn(m.id)) { v.flee = HID.FLEE_T; v.fz = 0; if (v.ai) v.ai.hit = 1; } if (m.id === me.id) { fx.vib([60, 30, 60]); h.shake = 0.35; } if (m.by === me.id) { fx.vib(60); h.shake = 0.2; } m.ok = 1; } }
@@ -432,12 +432,9 @@
     const h = hid, K = {}; for (const r of L) { if (!Array.isArray(r) || !h.M.props[r[2]]) continue; K[r[0]] = 1; if (!(h.t - h.gone[r[0]] < 3) && !h.dec.some(d => d.k === r[0])) h.dec.push({ k: r[0], id: r[1], p: r[2], x: +r[3] || 0, y: +r[4] || 0, z: +r[5] || 0, a: +r[6] || 0, at: h.t }); }
     h.dec = h.dec.filter(d => { if (K[d.k] || Math.abs(h.t - d.at) < 3) return true; if (d.id !== me.id || d.re) return false; d.re = 1; d.at = h.t; hidNow({ t: 'hidd', re: 1, id: d.id, p: d.p, x: d.x, y: d.y, z: d.z, a: d.a, k: d.k }); return true; }); // 我丢的、房主没收到：再送一次
   }
-  function hidScan(G, b) { // 听一听：附近躲的人，在地上出一个大概的圈（不会刚刚好在中间）
-    const h = hid; if (b.scd > 0 || b.stun > 0 || G.ph !== 'seek') return false; b.scd = HID.SCAN_CD; const L = hidHiders(G).map(id => h.b[id]).filter(o => o && hidDist(o, b) < HID.SCAN_R).sort((p, q) => hidDist(p, b) - hidDist(q, b)).slice(0, 3), z = L.map(o => { const a = Math.random() * 6.28, r = Math.random() * HID.SCAN_Z * 0.8; return [+(o.x + Math.cos(a) * r).toFixed(1), +(o.z + Math.sin(a) * r).toFixed(1)]; }), m = { t: 'hidc', by: b.id, x: +b.x.toFixed(1), z: +b.z.toFixed(1), q: z }; hidOnScan(G, m); hidNow(m); return true;
-  }
-  function hidOnScan(G, m) {
-    const h = hid, seek = hidIsSeek(G, me.id); h.ring = { x: m.x, z: m.z, t: h.t }; hidSnd('scan', m.x, m.z); if (seek) { h.zones = (m.q || []).map(q => ({ x: q[0], z: q[1], t: h.t })); hidMsg(m.q.length ? `📡 附近有 ${m.q.length} 个人在憋笑！看地上的圈` : '📡 这附近没有人，换个地方', m.q.length ? 'ok' : ''); } else if (h.inG && hidDist(h.me, m) < HID.SCAN_R) { hidMsg('📡 被听到了！他们知道你大概在哪里', 'bad'); fx.vib(40); }
-    if (role === 'host') for (const id of hidSeekers(G)) { const s = h.b[id]; if (s && s.ai && m.q.length) { const q = m.q.slice().sort((a, b) => Math.hypot(a[0] - s.x, a[1] - s.z) - Math.hypot(b[0] - s.x, b[1] - s.z))[id === m.by ? 0 : Math.min(1, m.q.length - 1)]; s.ai.ear = { x: q[0], z: q[1], d: 6, t: h.t, zn: 1 }; } }
+  function hidHeat(G) { // 抓的人：离最近的躲的人（或分身）多远 → 0 冷 1 热 2 很烫。边界留半米，不会一直跳
+    const h = hid, b = h.me; let d = 99; for (const id of hidHiders(G)) { const o = h.b[id]; if (o) d = Math.min(d, hidDist(o, b)); } for (const o of h.dec) d = Math.min(d, hidDist(o, b));
+    const H = h.heat || 0, E = HID.HEAT; return (h.heat = d < E[1] + (H > 1 ? 0.5 : 0) ? 2 : d < E[0] + (H > 0 ? 0.5 : 0) ? 1 : 0);
   }
 
   // ───── 房主：时间、戳到了谁、分数、精彩时刻 ─────
@@ -453,14 +450,15 @@
     if (hp <= 0) { const rn = G.rn, id = m.id; hidSave(st => { const g = st.g; if (!g || st.game !== 'hide' || g.rn !== rn || g.ph !== 'seek' || (g.got || {})[id]) return false; g.got = { ...(g.got || {}), [id]: { by: r.by, t: r.q } }; }); }
   }
   function hidOnHit(G, m) { // 房主说：戳到了 / 抓到了
-    const h = hid, v = h.b[m.id]; h.hurt[m.id] = m.h; if (!v) return; if (m.hp > 0) { if (m.id === me.id) hidMsg(`😱 被戳到了！剩 ${m.hp} 滴血，快跑！`, 'bad'); else if (m.by === me.id) hidMsg(`👉 戳到 ${hidName(m.id)} 了！追上去再戳`, 'ok'); return; }
-    if (h.got[m.id]) return; h.got[m.id] = 1; const nm = HID_P[(hidPropOf(v) || {}).k]; if (hidOwn(m.id)) { v.p = -1; v.flee = v.dash = 0; v.stun = 1.8; v.fing = HID.FING; v.scd = 8; v.ai = null; v.sent = 0; } else v.p = -1; v.act = 'got'; v.actT = 1.6; hidFx('caught', v.x, v.y + 0.7, v.z); hidSnd('got', v.x, v.z);
+    const h = hid, v = h.b[m.id]; h.hurt[m.id] = m.h; if (!v) return; if (m.hp > 0) { if (m.id === me.id) hidMsg('😱 被戳到了！再一下就被抓，快跑！', 'bad'); else if (m.by === me.id) hidMsg(`👉 戳到 ${hidName(m.id)} 了！追上去再戳一下`, 'ok'); return; }
+    if (h.got[m.id]) return; h.got[m.id] = 1; const nm = HID_P[(hidPropOf(v) || {}).k]; if (hidOwn(m.id)) { v.p = -1; v.flee = v.dash = 0; v.stun = 1.8; v.fing = HID.FING; v.ai = null; v.sent = 0; } else v.p = -1; v.act = 'got'; v.actT = 1.6; hidFx('caught', v.x, v.y + 0.7, v.z); hidSnd('got', v.x, v.z);
     const left = hidHiders(G).length; hidFeed(`👉 ${m.by ? `<b>${esc(hidName(m.by))}</b> 抓到 ` : '抓到 '}<b>${esc(hidName(m.id))}</b>${nm ? `（${nm.n}）` : ''}`); if (m.id === me.id) { h.big = { h: '被抓到了！', s: '现在你也是抓的人，去把他们全部找出来', t: h.t, bad: 1 }; fx.vib([90, 40, 160]); sfx.die(); } else if (m.by === me.id) { h.big = { h: `抓到${hidName(m.id)}！`, s: left ? `还剩 ${left} 个` : '全部抓到了！', t: h.t }; sfx.win(); fx.vib(90); }
   }
   function hidAdv(p) { const h = hid; h.adv = 1e15; Promise.resolve(p).catch(() => false).then(ok => { if (hid === h && !ok) { h.adv = 0; h.advAt = performance.now() + 1500; } }); }
   function hidHost(G, dt) {
     const h = hid, now = performance.now(); h.ht += dt;
     const go = now > (h.adv || 0) && now > (h.advAt || 0); // 换阶段只按一次；存不进去 1.5 秒后再试
+    if (G.ph === 'hide' && h.t > 9 && h.t < HID.HIDE - 3.2 && !h.botsOff) { h.rdy = hidHiders(G).every(id => h.b[id] && h.b[id].p >= 0 && h.b[id].mv < 0.1) ? (h.rdy || 0) + dt : 0; if (h.rdy > 2.5) { h.t = HID.HIDE - 3; h.rdy = 0; } } // 全部人都躲好、站着不动：直接数 3 2 1（别人的手机跟着报时跳）
     if (G.ph === 'hide' && h.t >= HID.HIDE && go) hidAdv(hidPhase('seek'));
     else if (G.ph === 'seek') {
       const L = hidHiders(G); while (h.ht >= 0.25) { h.ht -= 0.25; for (const id of L) { const b = h.b[id]; if (!b) continue; const s = hidStat(id); hidPts(id, hidRate(b) * 0.25); s.sv = h.t; if (b.p >= 0) s.k = h.M.props[b.p].k; for (const q of hidSeekers(G)) { const o = h.b[q]; if (!o) continue; const d = hidDist(o, b); if (d < 2.4 && b.p >= 0 && b.mv < 0.2) { s.near += 0.25; if (!s.in[q]) { s.in[q] = 1; s.pass++; } if (d < 1.5) hidMark(G, 'near', id, q, Math.min(58, 18 + s.near * 2.4)); } else if (d > 4) s.in[q] = 0; } } }
@@ -486,7 +484,7 @@
   function hidNext() { const rn = hidG().rn; return hidSave(st => { const g = st.g; if (!g || st.game !== 'hide' || g.rn !== rn || g.ph !== 'rev') return false; g.got = {}; g.hl = null; if (rn + 1 < g.n) { g.rn = rn + 1; g.ph = 'hide'; g.facts = []; return; } g.ph = 'over'; g.rank = g.ids.slice().sort((a, b) => (g.sc[b] || 0) - (g.sc[a] || 0)); const kd = {}, who = {}; g.facts = shuffle(g.all || []).filter(f => !kd[f[1]] && (kd[f[1]] = 1)); g.facts.forEach(f => (who[f[2]] = 0)); { const L = g.facts, out = []; while (L.length && out.length < 5) { L.sort((a, b) => who[a[2]] - who[b[2]]); const f = L.shift(); who[f[2]]++; out.push(f); } g.facts = out; } award(st, g.rank); }); }
 
   // ───── 电脑 ─────
-  const HID_AI = [{ sus: 0, err: 0.5, w: 0.45, brave: 0.5, scan: 20 }, { sus: 0.003, err: 0.5, w: 0.5, brave: 0.75, scan: 12 }, { sus: 0.025, err: 0.3, w: 1.1, brave: 1, scan: 4 }];
+  const HID_AI = [{ sus: 0, err: 0.5, w: 0.45, brave: 0.5, hot: 0.3 }, { sus: 0.004, err: 0.4, w: 1.1, brave: 0.75, hot: 0.85 }, { sus: 0.025, err: 0.3, w: 1.1, brave: 1, hot: 0.9 }];
   function hidGo(b, x, z, near) { // 走去那里：回传要按的方向；到了回传 null
     const A = b.ai, M = hid.M; if (Math.hypot(x - b.x, z - b.z) < (near || 0.25)) { A.path = null; return null; }
     if (!A.path || Math.hypot(A.px - x, A.pz - z) > 0.5) { A.path = hidPath(M, b.x, b.z, x, z); A.px = x; A.pz = z; A.stk = 0; A.lx = b.x; A.lz = b.z; A.lt = hid.t; A.end = 0; }
@@ -526,8 +524,8 @@
     if (A.lk <= 0) { // 看四周：会动的、出声的最可疑；站着不动的只有一点点怀疑
       A.lk = 0.25; for (const id of hidHiders(G)) { const o = h.b[id]; if (!o) continue; const d = hidDist(o, b); if (d > 9 || !hidLOS(b, o)) { A.sus[id] = Math.max(0, (A.sus[id] || 0) - 0.02); continue; } let q = 0; if (o.p < 0) q = 0.6; else if (o.mv > 1.2) q = (0.14 + 0.05 * D.w) * (1 - d / 12); else if (o.mv > 0.2) q = 0.07; if (o.act === 'taunt' && d < 6) q += 0.14; if (d < 3) q += D.sus * 0.25; A.sus[id] = Math.min(1.4, (A.sus[id] || 0) + q); if (A.sus[id] >= 1 && !A.tg) { A.tg = { id }; A.path = null; hidSay(b.id, pickOne(['在那里！', '你别跑！', '抓到你了！', '动了！']), 1); } }
     }
-    A.fk = (A.fk == null ? 3 + Math.random() * 4 : A.fk) - dt; if (b.scd <= 0 && !A.tg) { A.sc = (A.sc == null ? D.scan * (0.5 + Math.random()) : A.sc) - dt; if (A.sc <= 0) { A.sc = null; hidScan(G, b); } }
-    if (A.ear && !A.tg) { const e = A.ear, r = e.zn ? 1.2 : (1 + e.d * D.err) * Math.random(), a = Math.random() * 6.28; A.ear = null; if (e.d < 22) { A.goal = { x: e.x + Math.cos(a) * r, z: e.z + Math.sin(a) * r, chk: e.zn ? 2 : 1 }; A.path = null; if (Math.random() < 0.5) hidSay(b.id, pickOne(['我听到了！', '那边有声音…', '谁在叫？'])); } }
+    A.fk = (A.fk == null ? 3 + Math.random() * 4 : A.fk) - dt;
+    if (A.ear && !A.tg) { const e = A.ear, r = (1 + e.d * D.err) * Math.random(), a = Math.random() * 6.28; A.ear = null; if (e.d < 22) { A.goal = { x: e.x + Math.cos(a) * r, z: e.z + Math.sin(a) * r, chk: 1 }; A.path = null; if (Math.random() < 0.5) hidSay(b.id, pickOne(['我听到了！', '那边有声音…', '谁在叫？'])); } }
     if (!A.tg && A.fk <= 0) { A.fk = (8 + Math.random() * 8) / (0.6 + 0.4 * D.w); const L = h.M.props.filter(p => !HID_P[p.k].no && hidDist(p, b) < 3 && p.y < 1.4); if (L.length && b.fing > 1) { A.tg = { i: pickOne(L).i }; A.path = null; if (Math.random() < 0.5) hidSay(b.id, pickOne(['这个怪怪的…', '是你吧？', '咦…'])); } }
     if (A.tg) {
       const t = A.tg, o = t.id ? h.b[t.id] : h.M.props[t.i]; A.tt = (A.tt || 0) + dt; if (!o || A.tt > 9 || (t.id && hidIsSeek(G, t.id))) { A.tg = null; A.tt = 0; if (t.id) A.sus[t.id] = 0; return c; }
@@ -538,6 +536,7 @@
     }
     if (!A.goal) A.goal = { ...hidRoam(G, b), chk: Math.random() < 0.35 ? 1 : 0 };
     const g = hidGo(b, A.goal.x, A.goal.z, 0.6); if (g) { if (A.jump) { A.jump = 0; c.jump = 1; } const w = A.goal.chk > 1 ? 1 : 0.8; return Object.assign(c, { x: g.x * w, z: g.z * w }); }
+    if (!A.goal.hot) { A.goal.hot = 1; if (hidHiders(G).concat(h.dec).some(q => hidDist(q.k ? q : h.b[q], b) < HID.HEAT[1]) && Math.random() < D.hot) A.goal.chk = 2; } // 电脑也看得到「很烫」：会停下来多戳两下
     if (A.goal.chk > 0 && b.fing > 0) { // 到了可疑的地方：挑旁边的东西戳（真的假的都有机会，假的多一点点）
       const L = []; for (const p of h.M.props) if (!HID_P[p.k].no && hidDist(p, b) < 2.6 && p.y < 1.5) L.push([{ i: p.i }, 1]); for (const id of hidHiders(G)) { const o = h.b[id]; if (o && hidDist(o, b) < 2.8) L.push([{ id }, D.w]); } for (const d of h.dec) if (hidDist(d, b) < 2.6 && Math.random() < 0.3) { /* 分身：电脑不会特别去戳 */ }
       A.goal.chk--; if (L.length) { let r = Math.random() * L.reduce((n, q) => n + q[1], 0); for (const q of L) if ((r -= q[1]) <= 0) { A.tg = q[0]; break; } A.path = null; return c; }
@@ -548,7 +547,7 @@
   // ───── 每一格 ─────
   function hidMe(G, dt, now) {
     const h = hid, b = h.me, k = h.keys; let jx = (k.d ? 1 : 0) - (k.a ? 1 : 0), jy = (k.s ? 1 : 0) - (k.w ? 1 : 0); if (h.joy) { jx = h.joy.x; jy = h.joy.y; } const m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; }
-    const s = Math.sin(h.yaw), c = Math.cos(h.yaw), ctl = h.auto ? hidThink(G, b, dt) : { x: -s * jy - c * jx, z: -c * jy + s * jx, jump: h.jq, rot: (h.rot || 0) + (k.r ? 1 : 0) }; h.jq = 0; hidMove(G, b, ctl, dt);
+    const s = Math.sin(h.yaw), c = Math.cos(h.yaw), ctl = h.auto ? hidThink(G, b, dt) : { x: -s * jy - c * jx, z: -c * jy + s * jx, jump: h.jq, rot: k.r ? 1 : 0 }; h.jq = 0; hidMove(G, b, ctl, dt);
     if (!h.auto && m > 0.3 && b.p < 0 && now - h.lookAt > 1300) h.yaw = hidWrap(h.yaw - (jx / Math.max(1, m)) * dt * 0.95); // 走路时镜头慢慢转去走的方向（不用一直拖）
     const seek = hidIsSeek(G, me.id), y = h.yaw, p = h.pit, dir = [h.cam[0], h.cam[1], h.cam[2], Math.sin(y) * Math.cos(p - 0.12), -Math.sin(p - 0.12), Math.cos(y) * Math.cos(p - 0.12)]; if (now - (h.tgAt || 0) < 48 && b.p === h.tgP) return; h.tgAt = now; h.tgP = b.p; h.tg = G.ph === 'rev' || (seek && G.ph === 'hide') || b.stun > 0 ? null : hidLookAt(b, seek ? HID.POKE : HID.COPY, !seek, dir);
   }
@@ -562,6 +561,7 @@
       const b = h.b[id]; if (!b) continue; const own = hidOwn(id); if (own) { b.tx = null; if (id === me.id) hidMe(G, dt, now); else hidMove(G, b, h.botsOff ? { x: 0, z: 0 } : hidThink(G, b, dt), dt); if (!b.vx && !b.vz && b.g && !b.rest) { hidPut(b); b.rest = 1; } else if (b.vx || b.vz || !b.g) b.rest = 0;
         if (G.ph === 'seek' && !hidIsSeek(G, id)) { b.fz += dt; if (b.fz > (hidLeft(G) < HID.RUSH ? 9 : HID.FORCE) && !h.noForce) hidTaunt(G, b, 1); } }
       else { b.actT = Math.max(0, b.actT - dt); if (!b.actT) b.act = ''; b.sq = Math.max(0, b.sq - dt * 4); hidGlide(b, now, dt); }
+      if (G.ph !== 'rev' && b.mv > (b.p >= 0 ? 0.95 : 1.2) && !b.air) { const L = b.p >= 0 ? 0.92 : 1.5; if (b.stp == null) b.stp = b.walk - L; if (b.walk - b.stp >= L) { b.stp = b.walk; if (id === me.id) hidSnd(b.p >= 0 ? 'hop' : 'step', b.x, b.z, 0.45); else if (now - (h.stAt || 0) > 45) { h.stAt = now; hidSnd(b.p >= 0 ? 'hop' : 'step', b.x, b.z); } } } // 脚步：自己的小声，别人的听远近。变成东西慢慢推 = 没有声音
     }
     if (h.inG && !hidLocal(G)) { const b = h.me, q = hidArr(b), s = q.join(); if ((s !== b.sk && now - b.sent > HID.SEND) || now - b.sent > 1500) { b.sk = s; b.sent = now; bcast({ t: 'hidm', id: me.id, rn: G.rn, b: q }); hidKeep(G, now, q); } } else if (role === 'host' && !hidLocal(G)) hidKeep(G, now, null); // 站着不动：1.5 秒才报一次平安（数字一样，别人那边不会动）
     if (role === 'host') hidHost(G, dt); else if (h.off) { const k = clamp(h.off, -dt, dt * 2); h.t += k; h.off -= k; if (Math.abs(h.off) < 0.02) h.off = 0; }
@@ -583,10 +583,10 @@
     const h = hid, G = hidG(); if (!G || h.pk !== G.rn + G.ph) return 0; if (G.ph === 'over') return h.r3 && (h.ov = (h.ov || 0) + 1) > 3 ? -1 : 50; return G.ph === 'rev' && h.t > hidRpLen() ? 50 : 10;
   }
   function hidEnter(G) { // 换阶段 / 换局
-    const h = hid, first = h.pk == null, old = h.pk; const pt = h.pt || (h.pt = {}); if (old) pt[old] = h.t; h.pk = G.rn + G.ph; h.adv = 0; h.off = 0; h.t = 0; h.ht = 0; h.big = null; h.zones = []; h.heard = []; h.ring = null; h.tg = null;
+    const h = hid, first = h.pk == null, old = h.pk; const pt = h.pt || (h.pt = {}); if (old) pt[old] = h.t; h.pk = G.rn + G.ph; h.adv = 0; h.off = 0; h.t = 0; h.ht = 0; h.big = null; h.heard = []; h.tg = null;
     if (h.rn !== G.rn || !h.M) { h.rn = G.rn; hidRound(G); } if (pt[h.pk] != null) { h.t = pt[h.pk]; h.hud = 0; return; } /* 存不进去退回来 / 重新整理：时间接着走，不重来 */ const seek = hidIsSeek(G, me.id);
-    if (G.ph === 'hide') { h.big = h.inG ? { h: seek ? '🔎 这局你来抓' : '🙈 这局你要躲', s: seek ? '先闭眼。记住东西原本放在哪里！' : '走到东西旁边按 🪄 变成它，然后不要动', t: 0 } : null; sfx.go(); }
-    if (G.ph === 'seek') { for (const id of G.ids) { const b = h.b[id]; b.fz = 0; if (b.ai && !hidIsSeek(G, id) && b.p < 0) b.ai.spot = null; } h.rec = []; h.rt = -1; h.big = h.inG ? { h: seek ? '👀 开始抓！' : '🤫 他们来了', s: seek ? '对着可疑的东西按 👉 戳。戳错手指会痛' : '不要动。按 📢 出声拿分，越近越多', t: 0 } : null; sfx.big(); if (h.inG && seek) h.yaw = h.M.yaw0 || 0; if (h.inG && !seek && h.me.p < 0) hidMsg('快！走到东西旁边按 🪄 变', 'bad'); }
+    if (G.ph === 'hide') { h.big = h.inG ? { h: seek ? '🔎 这局你来抓' : '🙈 这局你要躲', s: seek ? '先闭眼。等下找出谁是假的家具' : '走到东西旁边，按 🪄 变成它，站着别动', t: 0 } : null; sfx.go(); }
+    if (G.ph === 'seek') { for (const id of G.ids) { const b = h.b[id]; b.fz = 0; if (b.ai && !hidIsSeek(G, id) && b.p < 0) b.ai.spot = null; } h.rec = []; h.rt = -1; h.big = h.inG ? { h: seek ? '👀 开始抓！' : '🤫 他们来了', s: seek ? '跟着冷热找，觉得哪个怪就按 👉 戳' : '别动。按 📢 出声拿分，他们越近分越多', t: 0 } : null; hidSnd('start'); if (h.inG && seek) h.yaw = h.M.yaw0 || 0; if (h.inG && !seek && h.me.p < 0) hidMsg('快！走到东西旁边按 🪄 变', 'bad'); }
     if (G.ph === 'rev') { h.rp = null; h.msgs = []; h.feed = []; h.says = {}; h.md = h.fd = 1; if (G.hl && h.rec.length) { const t0 = Math.max(h.rec[0].t, G.hl.t - 2.6), t1 = Math.min(h.rec[h.rec.length - 1].t, G.hl.t + 1.6); if (t1 - t0 > 1.2) h.rp = { t0, t1 }; } (G.live || []).includes(me.id) || (seek && !(G.live || []).length) ? sfx.big() : sfx.go(); if ((G.live || []).includes(me.id) && fx.once('hidlv' + h.key + G.rn)) fx.confetti(40); }
     h.hud = 0; void first; void old;
   }
@@ -598,12 +598,16 @@
   }
   const shuffleSeed = (a, s) => { const r = rng32(s ^ 77); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 
-  // ───── 声音：照位置决定左右和大小声（躲的人出声，抓的人听得出在哪一边）─────
-  function hidSnd(k, x, z) {
-    const h = hid; if (!h || h.mute || sfx.muted) return; const B0 = sfx.bus(); if (!B0) return; const o = { m: B0.out }, c = B0.c, b = h.me, dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), v = 1 / (1 + d / 6), t = c.currentTime, g = c.createGain(); g.gain.value = v;
+  // ───── 声音：照位置决定左右、远近、隔着墙闷闷的、在背后闷一点（躲的人出声、跑步、抓的人走近，都听得出在哪一边）─────
+  // 电话喇叭放不出 200Hz 以下：每一种都要有中音，不然等于没有（2026-12-29：以前的心跳只有 62Hz，躲着的那两分钟几乎整段没声音）
+  const HID_NEAR = { step: 9, hop: 10, swing: 12 }, HID_WALL = { knock: 1, hit: 1, got: 1, boing: 1, poof: 1 }, HID_LITE = { step: 1, hop: 1, warm: 1, hot: 1, swing: 1 }; // 多远以外不放 / 隔墙要闷 / 走后路（普通 <audio>）时不放，太密
+  function hidSnd(k, x, z, g0) { // x z 不写 = 就在自己身上（倒数、心跳）
+    const h = hid; if (!h || !h.me) return; const b = h.me; if (x == null) { x = b.x; z = b.z; } const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); if (d > (HID_NEAR[k] || 99) || (HID_LITE[k] && sfx.info().wav)) return;
+    h.ask = (h.ask || 0) + 1; const B0 = sfx.bus(); if (!B0) return; const o = { m: B0.out }, c = B0.c, t = c.currentTime, g = c.createGain(), ta = k.length === 2 && k[0] === 't'; g.gain.value = Math.max(ta ? 0.28 : 0, (k === 'step' || k === 'hop' ? 0.8 / (1 + Math.pow(d / 3.5, 2)) : 1 / (1 + Math.pow(d / 7, 1.4)))) * (g0 || 1) * (ta ? 1.5 : 1);
+    if (d > 0.6) { const back = dx * Math.sin(h.yaw) + dz * Math.cos(h.yaw) < -0.3 * d, wall = (ta || HID_WALL[k]) && h.M && hidSeg(h.M, b.x, b.y + 1.3, b.z, x, 0.6, z, 1.5) < 0.97; if (back || wall) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = wall ? 1100 : 2600; f.connect(o.m); o.m = f; } }
     if (c.createStereoPanner) { const p = c.createStereoPanner(), r = -dx * Math.cos(h.yaw) + dz * Math.sin(h.yaw); p.pan.value = d > 0.6 ? clamp(r / d, -1, 1) * 0.85 : 0; g.connect(p); p.connect(o.m); } else g.connect(o.m);
     const T = (f, to, at, len, vol, type, vib) => { const q = c.createOscillator(), a = c.createGain(); q.type = type || 'sine'; q.frequency.setValueAtTime(f, t + at); if (to) q.frequency.exponentialRampToValueAtTime(to, t + at + len); if (vib) { const l = c.createOscillator(), m = c.createGain(); l.frequency.value = vib; m.gain.value = f * 0.12; l.connect(m); m.connect(q.frequency); l.start(t + at); l.stop(t + at + len); } a.gain.setValueAtTime(0.0001, t + at); a.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); a.gain.setValueAtTime(vol, t + at + len * 0.55); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len); q.connect(a); a.connect(g); q.start(t + at); q.stop(t + at + len + 0.02); };
-    const N = (at, len, vol, f, to, type) => { const n = Math.floor(c.sampleRate * len), B = c.createBuffer(1, n, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < n; i++) D[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); s.buffer = B; l.type = type || 'bandpass'; l.frequency.setValueAtTime(f, t + at); if (to) l.frequency.exponentialRampToValueAtTime(to, t + at + len); a.gain.setValueAtTime(vol, t + at); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len); s.connect(l); l.connect(a); a.connect(g); s.start(t + at); };
+    const N = (at, len, vol, f, to, type) => { if (h.nbC !== c) { const n = c.sampleRate >> 1, B = c.createBuffer(1, n, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < n; i++) D[i] = Math.random() * 2 - 1; h.nbC = c; h.nb = B; } /* 沙沙声只做一次，大家共用（走路很密，不可以每一步做一份） */ const s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); s.buffer = h.nb; l.type = type || 'bandpass'; l.frequency.setValueAtTime(f, t + at); if (to) l.frequency.exponentialRampToValueAtTime(to, t + at + len); a.gain.setValueAtTime(vol, t + at); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len); s.connect(l); l.connect(a); a.connect(g); s.start(t + at, Math.random() * Math.max(0, 0.49 - len), len + 0.02); };
     if (k === 't0') { T(520, 980, 0, 0.22, 0.2, 'triangle', 7); T(980, 430, 0.2, 0.42, 0.22, 'triangle', 6); }
     else if (k === 't1') [820, 760, 860, 700, 640].forEach((f, i) => T(f, f * 1.18, i * 0.1, 0.08, 0.2, 'triangle'));
     else if (k === 't2') [0, 0.16, 0.32].forEach(a => { T(392, 370, a, 0.12, 0.14, 'square'); T(494, 466, a, 0.12, 0.08, 'square'); });
@@ -616,16 +620,36 @@
     else if (k === 'hit') { N(0, 0.09, 0.5, 900, 300); T(320, 90, 0, 0.14, 0.32, 'square'); }
     else if (k === 'got') { N(0, 0.12, 0.45, 700, 200); [784, 659, 523, 1047].forEach((f, i) => T(f, 0, 0.08 + i * 0.09, 0.12, 0.17, 'triangle')); }
     else if (k === 'poof') { N(0, 0.28, 0.42, 900, 260, 'lowpass'); T(300, 760, 0.02, 0.16, 0.14); }
-    else if (k === 'scan') { T(1480, 1440, 0, 0.5, 0.13); T(1480, 1440, 0.32, 0.5, 0.06); }
-    else if (k === 'beat') { T(62, 40, 0, 0.13, 0.5); T(56, 38, 0.17, 0.13, 0.36); }
-    else if (k === 'hop') { T(170, 110, 0, 0.05, 0.12); }
+    else if (k === 'beat') { T(165, 72, 0, 0.12, 0.42, 'triangle'); T(330, 150, 0, 0.07, 0.12, 'triangle'); T(140, 64, 0.17, 0.12, 0.3, 'triangle'); T(280, 130, 0.17, 0.06, 0.08, 'triangle'); }
+    else if (k === 'step') { const q = 0.9 + Math.random() * 0.25; N(0, 0.055, 0.34, 820 * q, 420); T(210 * q, 110, 0, 0.05, 0.13, 'triangle'); }
+    else if (k === 'hop') { T(330, 170, 0, 0.07, 0.26, 'triangle'); N(0, 0.035, 0.2, 1100); }
+    else if (k === 'jump') { T(300, 640, 0, 0.1, 0.12, 'triangle'); }
+    else if (k === 'land') { T(230, 100, 0, 0.08, 0.24, 'triangle'); N(0, 0.05, 0.22, 600); }
+    else if (k === 'swing') { N(0, 0.13, 0.3, 700, 2600); }
+    else if (k === 'aim') { T(1180, 0, 0, 0.04, 0.05, 'triangle'); }
+    else if (k === 'warm') { T(640, 0, 0, 0.04, 0.1, 'triangle'); }
+    else if (k === 'hot') { T(980, 0, 0, 0.035, 0.15, 'triangle'); T(1240, 0, 0.085, 0.035, 0.13, 'triangle'); }
+    else if (k === 'up') { T(700, 1450, 0, 0.17, 0.13, 'triangle'); }
+    else if (k === 'count') { T(720, 0, 0, 0.07, 0.17, 'triangle'); N(0, 0.02, 0.1, 2400); }
+    else if (k === 'last') { T(1080, 0, 0, 0.09, 0.2, 'triangle'); T(1620, 0, 0, 0.05, 0.06, 'triangle'); }
+    else if (k === 'start') { T(2300, 2480, 0, 0.13, 0.13, 'sine', 30); T(2300, 2560, 0.2, 0.42, 0.16, 'sine', 32); }
+    else if (k === 'alarm') [880, 660, 880, 660].forEach((f, i) => T(f, 0, i * 0.15, 0.12, 0.12, 'triangle'));
+    else if (k === 'turn0') { T(520, 1250, 0.03, 0.08, 0.16, 'triangle'); } // 变成小的：啵
+    else if (k === 'turn1') { T(300, 520, 0.03, 0.09, 0.18, 'triangle'); T(240, 160, 0.13, 0.07, 0.2, 'triangle'); }
+    else if (k === 'turn2') { T(240, 110, 0.05, 0.16, 0.34, 'triangle'); N(0.05, 0.07, 0.3, 480); } // 变成大的：咚
+  }
+
+  // 游戏一直想出声，可是手机的声音没有在走：自己记一行（走 snd.js 的 sndLog，没有名字）。三秒看一次，连着三次都没走才算；一场最多一行，放得出来就不记
+  function hidEar(now) {
+    const h = hid; if (h.earOff || now - (h.earAt || 0) < 3000) return; h.earAt = now; const a = sfx.info(), n = h.ask || 0, o = h.ear, u = navigator.userActivation; h.ask = 0; h.ear = a; if (a.muted || document.hidden || !n || !o || (u && !u.hasBeenActive)) { h.earN = 0; return; } // 自己关掉的、切出去的、还没碰过画面的：不算
+    const dead = a.wav ? a.wn > o.wn && a.wok === o.wok : a.st !== 'running' || (a.ct === o.ct && a.made === o.made); h.earN = dead ? (h.earN || 0) + 1 : 0; if (h.earN >= 3) { h.earOff = 1; sndLog(`躲猫猫放不出声音（${h.r3 ? '3D' : '2D'} · 三秒想放 ${n} 个）`); }
   }
 
   // ───── 提示 / 泡泡 / 小字 ─────
   const hidMsg = (t, c) => { const h = hid; h.msgs = h.msgs.filter(m => m.h !== t); h.msgs.unshift({ h: t, c: c || '', at: performance.now() }); h.msgs.length = Math.min(2, h.msgs.length); h.md = 1; };
   const hidFeed = t => { const h = hid; h.feed.unshift({ h: t, at: performance.now() }); h.feed.length = Math.min(3, h.feed.length); h.fd = 1; };
   const hidSay = (id, s, f) => { const h = hid, q = h.says[id]; if (!f && q && performance.now() < q.until) return; h.says[id] = { s, until: performance.now() + 1700 }; };
-  function hidPoof(b, from, to) { const h = hid; if (!h.live) return; b.sq = 1; hidFx(to >= 0 ? 'poof' : 'smoke', b.x, b.y + 0.4, b.z); hidSnd('poof', b.x, b.z); }
+  function hidPoof(b, from, to) { const h = hid; if (!h.live) return; b.sq = 1; hidFx(to >= 0 ? 'poof' : 'smoke', b.x, b.y + 0.4, b.z); hidSnd('poof', b.x, b.z); if (to >= 0) hidSnd('turn' + HID_P[h.M.props[to].k].z, b.x, b.z); }
   function hidFx(k, x, y, z) { const h = hid; if (!h || h.noDraw) return; h.pops.push({ k, x, y, z, t: 0 }); if (h.pops.length > 24) h.pops.shift(); if (h.r3) hid3Fx(k, x, y, z); }
 
   // ───── HUD（DOM，0.1 秒更新一次；按钮一直在，只换样子，不重画）─────
@@ -636,25 +660,28 @@
     const tl = hideP ? HID.HIDE - h.t : G.ph === 'seek' ? G.T - h.t : 0, left = hidHiders(G).length;
     txt('#hidTime', rev ? '🎬' : `${Math.floor(Math.max(0, Math.ceil(tl)) / 60)}:${String(Math.max(0, Math.ceil(tl)) % 60).padStart(2, '0')}`); txt('#hidSub', hideP ? (seek ? '他们在躲' : '快躲好') : rev ? ((G.live || []).length ? '时间到' : '全部抓到了') : `还有 ${left} 个没找到`); set('#hidMid', e => cls(e, 'hot', G.ph === 'seek' && tl < HID.RUSH)); txt('#hidRn', `第 ${G.rn + 1} / ${G.n} 局`);
     if (h.inG) {
-      const P = hidPropOf(b), z = P ? HID_P[P.k].z : 0, hp = P ? hidHpOf(me.id, b) : 1, mx = P ? HID.HP[z] : 1; txt('#hidRole', seek ? '🔎 你在抓' : P ? `${HID_P[P.k].n}` : '🙈 你在躲');
-      htm('#hidBar', seek ? Array.from({ length: HID.FING }, (_, i) => `<i class="f ${i < b.fing ? 'on' : ''}"></i>`).join('') + '<em>手指</em>' : Array.from({ length: mx }, (_, i) => `<i class="h ${i < hp ? 'on' : ''}"></i>`).join('') + `<em>${P ? HID_SZ[z] + ' · 每秒 ' + HID.RATE[z] + ' 分' : '还没变'}</em>`);
+      const P = hidPropOf(b), z = P ? HID_P[P.k].z : 0, hp = P ? hidHpOf(me.id, b) : 1, mx = P ? HID.HP : 1; txt('#hidRole', seek ? '🔎 你在抓' : P ? `${HID_P[P.k].n}` : '🙈 你在躲');
+      htm('#hidBar', seek ? Array.from({ length: HID.FING }, (_, i) => `<i class="f ${i < b.fing ? 'on' : ''}"></i>`).join('') + '<em>戳错少一格</em>' : Array.from({ length: mx }, (_, i) => `<i class="h ${i < hp ? 'on' : ''}"></i>`).join('') + `<em>${P ? '每秒 ' + HID.RATE[z] + ' 分' : '还没变'}</em>`);
       txt('#hidPts', `${Math.round((G.ph === 'seek' || rev ? h.sc[me.id] || 0 : 0) + (rev ? 0 : 0))}`); const t = h.tg, tn = t && t.i >= 0 ? HID_P[h.M.props[t.i].k].n : '';
       const btn = (q, ic, lb, cd, no, go) => set(q, e => { const s = `<span>${ic}</span><small>${lb}</small>`; if (e._h !== s) { e._h = s; e.innerHTML = s; } e.style.setProperty('--cd', clamp(cd, 0, 1).toFixed(3)); cls(e, 'no', no); cls(e, 'go', go); });
-      if (seek) { btn('#hidMain', '👉', b.fing ? '戳' : '手指累了', b.fing ? b.pcd / HID.POKE_CD : 1 - b.ft / HID.FING_T, !b.fing, !!t && b.fing > 0); btn('#hidS1', '📡', b.scd > 0 ? Math.ceil(b.scd) + 's' : '听一听', b.scd / HID.SCAN_CD, b.scd > 0, b.scd <= 0 && G.ph === 'seek'); }
+      let tip = '', tc = ''; if (seek) { btn('#hidMain', '👉', b.fing ? '戳' : '手指累了', b.fing ? b.pcd / HID.POKE_CD : 1 - b.ft / HID.FING_T, !b.fing, !!t && b.fing > 0);
+        const H = G.ph === 'seek' ? hidHeat(G) : 0; if (G.ph === 'seek') { if (H > (h.h0 || 0)) hidSnd('up', null, null, H > 1 ? 1 : 0.6); else if (H && now - (h.hb || 0) > (H > 1 ? 620 : 1500)) { h.hb = now; hidSnd(H > 1 ? 'hot' : 'warm'); } } h.h0 = H; cv.style.setProperty('--dg', H > 1 && b.stun <= 0 ? '0.6' : '0'); tip = G.ph !== 'seek' || b.stun > 0 ? '' : ['🧊 冷，这附近没有人', '🌤️ 热了，有人在附近', b.fing ? '🔥 很烫！就在你旁边' : '🔥 很烫！等手指长回来'][H]; tc = 'h' + H; }
       else {
         const F = hidLeft(G) < HID.RUSH ? 9 : HID.FORCE, fl = F - b.fz, pt = hidTauntPts(hidNearSeek(G, b)[0]);
-        if (dis) btn('#hidMain', '📢', hideP ? '等他们来' : b.tcd > 0 ? Math.ceil(b.tcd) + 's' : fl < 7 ? `憋不住 ${Math.ceil(fl)}` : `出声 +${pt}`, hideP ? 1 : b.tcd / HID.TAUNT_CD, hideP || b.tcd > 0, !hideP && b.tcd <= 0 && (fl < 7 || pt > 12)); else btn('#hidMain', '🪄', t ? '变成' + tn : '找东西', 0, !t, !!t);
-        btn('#hidS1', '🪄', t ? '换' + tn : '换一个', 0, !t, false); btn('#hidS2', '💨', b.trcd > 0 ? Math.ceil(b.trcd) + 's' : '分身', b.trcd / HID.TRICK_CD, b.trcd > 0 || hideP, b.trcd <= 0 && b.flee > 0);
-        const d = hidNearSeek(G, b)[0], dg = G.ph === 'seek' ? clamp((6 - d) / 4.5, 0, 1) : 0; cv.style.setProperty('--dg', dg.toFixed(2)); if (dg > 0.08 && now - (h.beat || 0) > 1050 - dg * 560) { h.beat = now; hidSnd('beat', b.x, b.z); }
-      } if (seek) cv.style.setProperty('--dg', '0');
+        if (dis) btn('#hidMain', '📢', hideP ? '等他们来' : b.tcd > 0 ? Math.ceil(b.tcd) + 's' : fl < 7 ? `憋不住 ${Math.ceil(fl)}` : `出声 +${pt}`, hideP ? 1 : b.tcd / HID.TAUNT_CD, hideP || b.tcd > 0, !hideP && b.tcd <= 0 && (fl < 7 || pt > 12)); else btn('#hidMain', '🪄', t ? '变成' + tn : '走近东西', 0, !t, !!t);
+        btn('#hidS1', '🪄', '换' + tn, 0, !t, false); cls(cv, 'sw', dis && !!t); if (!dis && t && !h.aim0) hidSnd('aim'); h.aim0 = !!t; tip = !dis ? (t ? `按 🪄 变成${tn}` : '走到椅子、箱子旁边') : hideP ? '躲好了，站着别动' : b.flee > 0 ? '快跑！躲去别的地方' : h.t < 9 ? '别动。按 📢 出声拿分' : ''; tc = !dis && t ? 'go' : '';
+        btn('#hidS2', '💨', b.trcd > 0 ? Math.ceil(b.trcd) + 's' : '分身', b.trcd / HID.TRICK_CD, b.trcd > 0 || hideP, b.trcd <= 0 && b.flee > 0);
+        const d = hidNearSeek(G, b)[0], dg = G.ph === 'seek' ? clamp((6 - d) / 4.5, 0, 1) : 0; cv.style.setProperty('--dg', dg.toFixed(2)); if (dg > 0.08 && now - (h.beat || 0) > 1050 - dg * 560) { h.beat = now; hidSnd('beat', null, null, 0.45 + dg * 0.55); }
+      }
+      if (!play) tip = ''; txt('#hidTip', tip); set('#hidTip', e => { const c = 'hid-tip' + (tip ? ' on ' : ' ') + tc; if (e.className !== c) e.className = c; });
     }
     htm('#hidWho', G.ids.map(id => { const s = hidIsSeek(G, id), g = h.got[id]; return `<span class="${s ? (g ? 'g' : 's') : 'h'}${id === me.id ? ' me' : ''}">${avatar(id, 'xs')}<i>${s ? (g ? '✕' : '🔎') : ''}</i></span>`; }).join(''));
     if (h.msgs.some(m => now - m.at > 2600)) { h.msgs = h.msgs.filter(m => now - m.at <= 2600); h.md = 1; } if (h.md) { h.md = 0; set('#hidMsg', e => (e.innerHTML = h.msgs.map(m => `<div class="${m.c}">${esc(m.h)}</div>`).join(''))); }
     if (h.feed.some(m => now - m.at > 5000)) { h.feed = h.feed.filter(m => now - m.at <= 5000); h.fd = 1; } if (h.fd) { h.fd = 0; set('#hidFeed', e => (e.innerHTML = h.feed.map(m => `<div>${m.h}</div>`).join(''))); }
     let big = ''; if (blind && !over) { const n = Math.ceil(tl); big = `<h4>${n}</h4><p>闭着眼睛数数…<br>记住东西的位置，等下找多出来的！</p>`; } else if (h.big && h.t - h.big.t < 2.6 && !rev) big = `<h5 class="${h.big.bad ? 'bad' : ''}">${esc(h.big.h)}</h5><p>${esc(h.big.s)}</p>`; else if (hideP && !seek && tl < 5.2 && h.inG) big = `<h4>${Math.max(1, Math.ceil(tl))}</h4><p>${b.p < 0 ? '还没变！快按 🪄' : '不要动了…'}</p>`; else if (!h.inG && !over) big = '<p>你在旁边看，下一次开始就有你</p>'; htm('#hidBig', big); set('#hidBig', e => cls(e, 'on', !!big));
-    if (G.ph === 'seek' && tl <= 5 && tl > 0 && fx.once('hidc' + h.key + G.rn + Math.ceil(tl))) sfx.tick(); if (G.ph === 'seek' && tl < HID.RUSH && tl > HID.RUSH - 1 && fx.once('hidr' + h.key + G.rn)) hidMsg('⏰ 最后 25 秒！躲的人快憋不住了', 'bad'); if (hideP && tl <= 3 && tl > 0 && fx.once('hidh' + h.key + G.rn + Math.ceil(tl))) sfx.tick();
+    if (G.ph === 'seek' && tl <= 10 && tl > 0 && fx.once('hidc' + h.key + G.rn + Math.ceil(tl))) hidSnd(tl <= 5 ? 'last' : 'count'); if (G.ph === 'seek' && tl < HID.RUSH && tl > HID.RUSH - 1 && fx.once('hidr' + h.key + G.rn)) { hidMsg('⏰ 最后 25 秒！躲的人快憋不住了', 'bad'); hidSnd('alarm'); } if (hideP && (tl <= 5 || blind) && tl > 0 && fx.once('hidh' + h.key + G.rn + Math.ceil(tl))) hidSnd(tl <= 3 ? 'last' : 'count', null, null, tl <= 5 ? 1 : 0.4);
     if (rev) { const rl = hidRpLen(), card = h.t > rl; htm('#hidCap', !card && G.hl ? `<b>🎬 精彩回放</b><span>${esc(hidHlText(G.hl))}</span>` : ''); htm('#hidCard', card ? hidCardHTML(G) : ''); set('#hidCard', e => cls(e, 'on', card)); } else { htm('#hidCap', ''); htm('#hidCard', ''); set('#hidCard', e => cls(e, 'on', false)); }
-    if (h.sk0 !== h.pk) h.sk0 = h.pk;
+    if (h.sk0 !== h.pk) h.sk0 = h.pk; if (!over) hidEar(now);
   }
   const hidRpLen = () => (hid.rp ? (hid.rp.t1 - hid.rp.t0) / 0.8 + 0.9 : 1.6);
   const hidHlText = q => { const a = hidName(q.id), b = q.by ? hidName(q.by) : ''; return { near: `${b}就站在${a}旁边，完全没发现`, flee: `${a}被${b}戳到，还是逃掉了`, trick: `${a}在${b}面前丢下分身跑掉`, fool: `${b}戳到${a}的假分身`, taunt: `${a}在${b}旁边出声，真大胆`, got: `${b}找到${a}的那一下` }[q.k] || ''; };
@@ -684,7 +711,6 @@
   function hidOverlay(ctx, G, pose, P, W, H) {
     const h = hid, now = performance.now(), seek = hidIsSeek(G, me.id), rev = G.ph === 'rev', blind = seek && G.ph === 'hide' && h.inG; let un = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const used = h.lbx || (h.lbx = []), top = 108, lab = (s, x, y, f, c, bg) => { const q = hidSpr(s, Math.round(f), c, bg); if (bg) x = clamp(x, q.w / 2 + 4, W - q.w / 2 - 4); if (y < top + q.h / 2 && y > -60) y = top + q.h / 2; /* 不盖到上面的头像 */ for (let i = 0; i < un; i += 4) if (Math.abs(used[i] - x) < (used[i + 2] + q.w) / 2 && Math.abs(used[i + 1] - y) < (used[i + 3] + q.h) / 2) return; /* 叠到的不写 */ used[un] = x; used[un + 1] = y; used[un + 2] = q.w; used[un + 3] = q.h * 0.8; un += 4; ctx.drawImage(q.cv, x - q.w / 2, y - q.h / 2, q.w, q.h); }, emo = (s, x, y, f) => { const q = hidSpr(s, 24, ''), k = f / 24; ctx.drawImage(q.cv, x - q.w * k / 2, y - q.h * k / 2, q.w * k, q.h * k); };
-    if (seek && G.ph === 'seek') for (const q of h.zones) { const a = h.t - q.t; if (a > 6) continue; const al = clamp(Math.min(a * 3, (6 - a) / 1.2), 0, 1); ctx.beginPath(); let ok = 1; for (let i = 0; i <= 28; i++) { const t = i / 28 * 6.283, p = P(q.x + Math.cos(t) * HID.SCAN_Z, 0.05, q.z + Math.sin(t) * HID.SCAN_Z); if (p.z > 1) { ok = 0; break; } i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } if (!ok) continue; ctx.fillStyle = `rgba(255,196,64,${0.2 * al})`; ctx.fill(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now / 40; ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,226,140,${0.9 * al})`; ctx.stroke(); ctx.setLineDash([]); }
     if (!blind) for (const id of G.ids) { // 名字：抓的人大家看得到；躲的人还没变之前只有躲的人看得到；变了 → 只有自己看得到一个小箭头
       const b = pose.b[id]; if (!b) continue; const sk = hidIsSeek(G, id), T = b.p >= 0 ? hidSize(h.M.props[b.p].k)[1] : 1.75, p = P(b.x, b.y + T + 0.22, b.z); if (p.z > 1) continue; const f = clamp(p.k || 13, 10, 15);
       if (rev) { if (pose.rp ? G.hl && (id === G.hl.id || id === G.hl.by) : (G.live || []).includes(id)) lab(hidName(id), p.x, p.y - 4, 13, '#fff', pose.rp && id === G.hl.id ? 'rgba(214,82,124,.92)' : 'rgba(30,24,48,.8)'); continue; }
@@ -692,7 +718,7 @@
       else if ((sk || (!seek && b.p < 0)) && !(h.big && h.t - h.big.t < 2.6)) lab(pname(id), p.x, p.y, f, sk ? '#ffd2c4' : '#d9f2ff');
       const s = h.says[id]; if (s && now < s.until && (sk || !seek || b.p < 0)) lab(s.s, p.x, p.y - 20, 12.5, '#2a1b3d', 'rgba(255,250,236,.95)');
     }
-    const bigOn = h.big && h.t - h.big.t < 2.6; /* 中间有大字时不写东西的名字，不然叠在一起 */ const t = h.tg; if (t && t.c && !rev && !blind) { const c = t.c, y = c.y1 + 0.16, p = P(c.x, y, c.z); if (p.z < 1) { const K = t.i >= 0 && h.M.props[t.i] ? HID_P[h.M.props[t.i].k] : null, bob = Math.sin(now / 160) * 3; if (seek) { ctx.save(); ctx.translate(p.x, p.y - 12 + bob); ctx.rotate(Math.PI / 2); emo('👉', 0, 0, 24); ctx.restore(); if (K && !bigOn) lab(K.n + '？', p.x, p.y - 36, 13, '#fff', 'rgba(30,24,48,.78)'); } else if (K) { emo('🪄', p.x, p.y - 10 + bob, 24); if (h.me.p < 0 && !bigOn) lab(`${K.n} · ${HID_SZ[K.z]} ${'❤️'.repeat(HID.HP[K.z])}`, p.x, p.y - 34, 13, '#fff', 'rgba(30,24,48,.78)'); } } }
+    const bigOn = h.big && h.t - h.big.t < 2.6; /* 中间有大字时不写东西的名字，不然叠在一起 */ const t = h.tg; if (t && t.c && !rev && !blind) { const c = t.c, y = c.y1 + 0.16, p = P(c.x, y, c.z); if (p.z < 1) { { let ok = 1; ctx.beginPath(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = u * (c.hw + 0.07), e = v * (c.hd + 0.07), q = P(c.x + a * c.c + e * c.s, Math.max(0, c.y0) + 0.03, c.z - a * c.s + e * c.c); if (q.z > 1) { ok = 0; break; } u === -1 && v === -1 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); } if (ok) { ctx.closePath(); ctx.lineWidth = 3; ctx.strokeStyle = seek ? '#ffb05a' : '#ffe38a'; ctx.stroke(); ctx.fillStyle = 'rgba(255,214,106,.16)'; ctx.fill(); } } /* 脚下画一个框：看得出现在对着哪一个 */ const K = t.i >= 0 && h.M.props[t.i] ? HID_P[h.M.props[t.i].k] : null, bob = Math.sin(now / 160) * 3; if (seek) { ctx.save(); ctx.translate(p.x, p.y - 12 + bob); ctx.rotate(Math.PI / 2); emo('👉', 0, 0, 24); ctx.restore(); if (K && !bigOn) lab(K.n + '？', p.x, p.y - 36, 13, '#fff', 'rgba(30,24,48,.78)'); } else if (K) { emo('🪄', p.x, p.y - 10 + bob, 24); if (h.me.p < 0 && !bigOn) lab(K.n + ['', '', ' · 分多'][K.z], p.x, p.y - 34, 13, '#fff', 'rgba(30,24,48,.78)'); } } }
     if (seek && G.ph === 'seek') for (const q of h.heard) { const a = h.t - q.t; if (a > 2.2) continue; const dx = q.x - h.me.x, dz = q.z - h.me.z, d = Math.hypot(dx, dz), an = Math.atan2(-dx * Math.cos(h.yaw) + dz * Math.sin(h.yaw), dx * Math.sin(h.yaw) + dz * Math.cos(h.yaw)), R = Math.min(W, H) * 0.34, cx = W / 2, cy = H * (H > W ? 0.46 : 0.5), al = clamp((2.2 - a) / 0.8, 0, 1), wd = d < 5 ? 0.42 : d < 11 ? 0.3 : 0.2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, cy, R + i * 9 + (a * 22) % 9, an - Math.PI / 2 - wd, an - Math.PI / 2 + wd); ctx.lineWidth = 5 - i; ctx.strokeStyle = `rgba(255,${d < 6 ? 120 : 214},${d < 6 ? 90 : 106},${al * (0.95 - i * 0.27)})`; ctx.stroke(); } ctx.globalAlpha = al; lab(d < 5 ? '📢 很近！' : d < 11 ? '📢 那边' : '📢 远远的', cx + Math.sin(an) * (R - 24), cy - Math.cos(an) * (R - 24), 13, '#fff', 'rgba(30,24,48,.75)'); ctx.globalAlpha = 1; }
     if (!h.r3 || h.pops.length) for (const q of h.pops) { if (h.r3 && q.k !== 'no' && q.k !== 'hit') continue; const p = P(q.x, q.y, q.z), k = q.t / 0.6; if (p.z > 1 || k >= 1) continue; ctx.globalAlpha = 1 - k; emo({ no: '❌', hit: '💥', poof: '✨', smoke: '💨', confetti: '🎉', caught: '💫' }[q.k] || '✨', p.x, p.y - 26 * k, 20 + 14 * k); ctx.globalAlpha = 1; }
   }
@@ -950,23 +976,23 @@
 .hid-hud{position:absolute;inset:0;z-index:4;pointer-events:none;font-variant-numeric:tabular-nums;color:#fff8ea}
 .hid-top{position:absolute;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px}
 .hid-me,.hid-mid,.hid-sc{background:rgba(36,24,58,.8);border-radius:14px;padding:6px 10px;line-height:1.15;box-shadow:0 3px 0 rgba(20,12,34,.55)}
-.hid-me{justify-self:start;min-width:88px}.hid-me b{font-size:13px;white-space:nowrap}
+.hid-me{justify-self:start;min-width:88px}.hid-me b{font-size:15px;white-space:nowrap}
 .hid-me>div{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:4px;max-width:112px}.hid-me em{flex-basis:100%;font-style:normal;font-size:10.5px;opacity:.82;white-space:nowrap}
 .hid-me i{width:15px;height:15px;opacity:.26}
 .hid-me i.on{opacity:1}
 .hid-me i.h{background:var(--sk);-webkit-mask:var(--ht) center/contain no-repeat;mask:var(--ht) center/contain no-repeat;--ht:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z'/%3E%3C/svg%3E")}
 .hid-me i.f{width:9px;height:17px;border-radius:5px 5px 3px 3px;background:var(--hd)}
-.hid-mid{text-align:center;min-width:92px}.hid-mid b{display:block;font:900 22px/1.05 var(--fd)}.hid-mid span{font-size:11px;white-space:nowrap}
+.hid-mid{text-align:center;min-width:92px}.hid-mid b{display:block;font:900 25px/1.05 var(--fd)}.hid-mid span{font-size:11px;white-space:nowrap}
 .hid-mid.hot{background:#b72f52;animation:hidHot .5s ease-in-out infinite alternate}
 .hid-sc{justify-self:end;text-align:right}.hid-sc b{font:900 20px/1 var(--fd);color:var(--hd);margin-right:3px}.hid-sc small{font-size:10.5px;opacity:.85}.hid-sc small:first-child{display:block;margin-bottom:2px;white-space:nowrap}
 .hid-who{position:absolute;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top));display:flex;justify-content:center;gap:4px}
 .hid-who span{position:relative;border-radius:50%;line-height:0;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.hid-who span.me{box-shadow:0 0 0 2px var(--hd)}.hid-who span.s,.hid-who span.g{opacity:.62}
 .hid-who i{position:absolute;right:-4px;bottom:-4px;font:800 10px/1 sans-serif;font-style:normal;text-shadow:0 1px 2px #000}
-.hid-msg{position:absolute;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%);width:min(330px,90%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.hid-msg{position:absolute;left:50%;top:calc(153px + env(safe-area-inset-top));transform:translateX(-50%);width:min(330px,90%);display:flex;flex-direction:column;align-items:center;gap:4px}
 .hid-msg div{max-width:100%;box-sizing:border-box;padding:6px 13px;border-radius:12px;background:rgba(36,24,58,.88);font-size:13px;line-height:1.35;font-weight:700;text-align:center;animation:hidIn .2s ease-out both}
 .hid-msg div.ok{background:#25734f}.hid-msg div.bad{background:#a92e4d}
-.hid-feed{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(190px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:11.5px}.hid-feed div{padding:3px 9px;border-radius:9px;background:rgba(36,24,58,.7);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hid-big{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);width:min(320px,82%);text-align:center;display:none;text-shadow:0 2px 0 #2a1b3d,0 0 14px rgba(42,27,61,.9)}.hid-big.on{display:block}
+.hid-feed{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(224px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:11.5px}.hid-feed div{padding:3px 9px;border-radius:9px;background:rgba(36,24,58,.7);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hid-big{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:min(320px,82%);text-align:center;display:none;text-shadow:0 2px 0 #2a1b3d,0 0 14px rgba(42,27,61,.9)}.hid-big.on{display:block}
 .hid-big h4{margin:0;font:900 74px/1 var(--fd);color:var(--hd)}.hid-big h5{margin:0;font:900 30px/1.15 var(--fd);color:var(--hd)}.hid-big h5.bad{color:#ff9a86}.hid-big p{margin:6px 0 0;font-size:14px;line-height:1.45;font-weight:700}
 .hid-cap{position:absolute;left:0;right:0;bottom:calc(10% + env(safe-area-inset-bottom));text-align:center;text-shadow:0 2px 0 #2a1b3d,0 0 10px #2a1b3d}.hid-cap b{display:block;font:900 19px/1.3 var(--fd);color:var(--hd)}.hid-cap span{font-size:15px;font-weight:800}
 .hid-card{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(340px,90%);max-height:78%;overflow:hidden;box-sizing:border-box;padding:14px 16px;border-radius:20px;background:#fff6e4;color:#3a2850;display:none;box-shadow:0 6px 0 rgba(42,27,61,.75)}.hid-card.on{display:block;animation:hidUp .28s cubic-bezier(.2,.9,.3,1.2) both}
@@ -974,37 +1000,40 @@
 .hid-card p{margin:7px 0 0;font-size:12.5px;line-height:1.4}.hid-nx{margin-top:9px;padding-top:8px;border-top:2px dashed #dcc9a8;text-align:center;font-size:13.5px}.hid-nx b{color:#c23a5c}
 .hid-look{position:absolute;inset:0;z-index:4;touch-action:none}
 .hid-pad{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));pointer-events:none}
-#hidCv.nopad .hid-pad{display:none}
+#hidCv.nopad :is(.hid-pad,.hid-jz){display:none}
+.hid-jz{position:absolute;left:0;bottom:0;width:48%;height:46%;z-index:4;touch-action:none}
+.hid-tip{position:absolute;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%);display:none;padding:8px 16px;border-radius:999px;background:rgba(13,23,56,.82);font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap}.hid-tip.on{display:block}.hid-tip.go{background:#c4376a}.hid-tip.h0{background:rgba(38,86,150,.9)}.hid-tip.h1{background:#b8690f}.hid-tip.h2{background:#c8321f}
 .hid-joy{pointer-events:auto;position:relative;width:128px;height:128px;border-radius:50%;background:rgba(36,24,58,.38);box-shadow:inset 0 0 0 3px rgba(255,248,234,.32);touch-action:none}
 .hid-joy b{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff3d9;box-shadow:0 4px 0 #c7a878;pointer-events:none}.hid-joy:not(.on) b{transition:transform .12s ease-out}
 .hid-btns{position:relative;width:192px;height:196px}
-.hid-b{pointer-events:auto;position:absolute;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#4a3470;box-shadow:0 4px 0 #271a40;color:#fff8ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;line-height:1;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
-.hid-b span{font-size:21px;position:relative;z-index:1}.hid-b small{font-size:10px;font-weight:800;position:relative;z-index:1;white-space:nowrap}
+.hid-b{pointer-events:auto;position:absolute;width:62px;height:62px;padding:0;border:0;border-radius:50%;background:#4a3470;box-shadow:0 4px 0 #271a40;color:#fff8ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;line-height:1;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+.hid-b span{font-size:23px;position:relative;z-index:1}.hid-b small{font-size:11px;font-weight:800;position:relative;z-index:1;white-space:nowrap}
 .hid-b::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(20,12,34,.6) calc(var(--cd,0)*1turn),transparent 0)}
 .hid-b.on{transform:translateY(3px);box-shadow:0 1px 0 #271a40}.hid-b.no{opacity:.5}
 .hid-b.mn{right:0;bottom:0;width:98px;height:98px;background:#d6527c;box-shadow:0 5px 0 #83274a}.hid-b.mn span{font-size:36px}.hid-b.mn small{font-size:12px}
 .hid-b.mn.go{animation:hidGo .7s ease-in-out infinite alternate}#hidCv.seek .hid-b.mn{background:#e07a2c;box-shadow:0 5px 0 #8a4312}
-.hid-b.s1{right:108px;bottom:4px}.hid-b.jp{right:88px;bottom:72px}.hid-b.s2{right:24px;bottom:108px}.hid-b.rt{right:128px;bottom:134px;width:52px;height:52px}
+.hid-b.jp{right:106px;bottom:4px}.hid-b.s2{right:86px;bottom:84px}.hid-b.s1{right:12px;bottom:114px}
 .hid-b.s2.go{background:#2b8a5e;animation:hidGo .4s ease-in-out infinite alternate}
-#hidCv.seek .hid-b.s2,#hidCv.seek .hid-b.rt,#hidCv:not(.dis) .hid-b.s2,#hidCv:not(.dis) .hid-b.rt,#hidCv:not(.dis):not(.seek) .hid-b.s1{display:none}
+#hidCv:not(.dis) .hid-b.s2,#hidCv:not(.sw) .hid-b.s1{display:none}
+#hidCv.seek::after{background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(255,112,36,.6) 112%)}
 .hid-fx{display:flex;flex-direction:column;gap:6px;margin-top:10px}.hid-fx>div{display:flex;gap:10px;align-items:center;padding:8px 11px;border-radius:13px;background:rgba(255,255,255,.07);text-align:left}.hid-fx>div>span{font-size:22px}.hid-fx p{margin:0;font-size:13px;line-height:1.4}.hid-fx small{display:block;color:var(--gold2);font-weight:800}
 @keyframes hidHot{to{background:#e0476c}}@keyframes hidGo{to{transform:scale(1.06)}}@keyframes hidIn{from{opacity:0;transform:translateY(-6px)}}@keyframes hidUp{from{opacity:0;transform:translate(-50%,-38%)}}
-@media (orientation:landscape) and (max-height:560px){.hid-msg{top:calc(108px + env(safe-area-inset-top))}.hid-feed{top:calc(84px + env(safe-area-inset-top))}.hid-feed div{max-width:158px}.hid-big{top:44%}.hid-big h4{font-size:52px}.hid-big h5{font-size:25px}.hid-card{top:50%;width:min(480px,72%);max-height:92%;padding:9px 16px}.hid-card h3{margin-bottom:4px;font-size:16px}.hid-rows{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.hid-card p{margin-top:4px}.hid-nx{margin-top:6px;padding-top:5px}.hid-joy{width:112px;height:112px}.hid-pad{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.hid-cap{bottom:calc(8% + env(safe-area-inset-bottom))}}
+@media (orientation:landscape) and (max-height:560px){.hid-msg{top:calc(108px + env(safe-area-inset-top))}.hid-feed{top:calc(84px + env(safe-area-inset-top))}.hid-feed div{max-width:158px}.hid-big{top:44%}.hid-big h4{font-size:52px}.hid-big h5{font-size:25px}.hid-card{top:50%;width:min(480px,72%);max-height:92%;padding:9px 16px}.hid-card h3{margin-bottom:4px;font-size:16px}.hid-rows{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.hid-card p{margin-top:4px}.hid-nx{margin-top:6px;padding-top:5px}.hid-joy{width:112px;height:112px}.hid-jz{width:44%;height:62%}.hid-tip{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));font-size:14px;padding:7px 14px}.hid-pad{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.hid-cap{bottom:calc(8% + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){#hidCv *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 `; document.head.appendChild(s); })();
 
   // ───── 开始 / 结束 / 登记 ─────
   function hidStop() { const h = hid; if (!h) return; cancelAnimationFrame(h.raf); window.removeEventListener('keydown', h.kd); window.removeEventListener('keyup', h.ku); window.removeEventListener('pointerup', h.pu); window.removeEventListener('pointercancel', h.pu); document.removeEventListener('visibilitychange', h.vc); if (h.mk3) { h.r3 = h.mk3.r; h.mk3 = null; hidBackOn(); } if (h.r3) hid3Quit(h); hid = null; }
   function hidMain() { const G = hidG(), h = hid; if (!G || !h || !h.inG || G.ph === 'rev' || G.ph === 'over') return; const b = h.me; if (hidIsSeek(G, me.id)) { if (G.ph === 'seek') hidPoke(G, b, h.tg); } else if (b.p < 0) hidSwap(); else if (G.ph === 'hide') hidMsg('等他们睁眼才可以出声拿分', ''); else if (b.tcd <= 0) hidTaunt(G, b, 0); }
-  function hidSwap() { const G = hidG(), h = hid; if (!h.tg || h.tg.i < 0) { hidMsg('走近一点，对着想变的东西', ''); return; } if (hidCopy(G, h.me, h.tg.i)) { const K = HID_P[h.M.props[h.tg.i].k]; hidMsg(`✨ 变成${K.n}！${['小：1 滴血，分比较少', '中：2 滴血', '大：3 滴血，分最多'][K.z]}`, 'ok'); fx.vib(30); h.tg = null; } }
-  const hidS1 = () => { const G = hidG(), h = hid; if (!G || !h || !h.inG) return; if (hidIsSeek(G, me.id)) hidScan(G, h.me); else if (h.me.p >= 0) hidSwap(); };
+  function hidSwap() { const G = hidG(), h = hid; if (!h.tg || h.tg.i < 0) { hidMsg('走近一点，对着想变的东西', ''); sfx.tap(); return; } if (hidCopy(G, h.me, h.tg.i)) { const K = HID_P[h.M.props[h.tg.i].k]; hidMsg(`✨ 变成${K.n}！站着别动`, 'ok'); fx.vib(30); h.tg = null; } }
+  const hidS1 = () => { const G = hidG(), h = hid; if (G && h && h.inG && !hidIsSeek(G, me.id) && h.me.p >= 0) hidSwap(); };
   const hidS2 = () => { const G = hidG(), h = hid; if (G && h && h.inG && !hidIsSeek(G, me.id)) hidTrick(G, h.me); };
   function hidSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (hid && hid.key === key) return hid; hidStop();
-    const h = hid = { key, canvas: document.createElement('canvas'), M: null, rn: -1, pk: null, t: 0, ht: 0, b: {}, me: null, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], wob: {}, wobEnd: [], says: {}, msgs: [], feed: [], pops: [], zones: [], heard: [], rec: [], yaw: 0, pit: 0.42, cam: [0, 3, 0], keys: {}, joy: null, jq: 0, rot: 0, lookAt: 0, last: performance.now(), hud: 0, snap: 0, bsent: 0, shake: 0, pn: 0, mapN: 0, inG: g.ids.includes(me.id), live: 0, dt: 0, q: 2 };
+    const h = hid = { key, canvas: document.createElement('canvas'), M: null, rn: -1, pk: null, t: 0, ht: 0, b: {}, me: null, got: {}, hurt: {}, inv: {}, sc: {}, stat: {}, dec: [], wob: {}, wobEnd: [], says: {}, msgs: [], feed: [], pops: [], heard: [], rec: [], yaw: 0, pit: 0.42, cam: [0, 3, 0], keys: {}, joy: null, jq: 0, lookAt: 0, last: performance.now(), hud: 0, snap: 0, bsent: 0, shake: 0, pn: 0, mapN: 0, inG: g.ids.includes(me.id), live: 0, dt: 0, q: 2 };
     h.canvas.className = 'hid2d'; const MV = { w: 1, a: 1, s: 1, d: 1, r: 1 };
     h.kd = e => { const k = (e.key || '').toLowerCase(); if (/^(input|textarea)$/i.test((e.target || {}).tagName || '')) return; if (MV[k]) h.keys[k] = 1; if (e.repeat) return; if (k === ' ') { e.preventDefault(); h.jq = 1; } if (k === 'e' || k === 'enter') hidMain(); if (k === 'q') hidS1(); if (k === 'f') hidS2(); }; h.ku = e => { delete h.keys[(e.key || '').toLowerCase()]; };
-    h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; if (h.rpid === e.pointerId) { h.rpid = null; h.rot = 0; } };
+    h.pu = e => { if (!hid) return; if (h.jp === e.pointerId) { h.jp = null; h.joy = null; const j = $('#hidJoy'), k = $('#hidKnob'); if (j) j.classList.remove('on'); if (k) k.style.transform = ''; if (j) j.style.transform = ''; } if (h.lp === e.pointerId) h.lp = null; };
     window.addEventListener('keydown', h.kd); window.addEventListener('keyup', h.ku); window.addEventListener('pointerup', h.pu); window.addEventListener('pointercancel', h.pu); h.vc = () => { if (document.hidden) h.hidAt = h.hidAt || Date.now(); }; document.addEventListener('visibilitychange', h.vc); // 有的手机锁屏时 performance.now 也停：自己记几点
     const loop = () => { if (!hid || hid.key !== key) return; const n = performance.now(), cov = hidCover(); if (cov < 0 || n - (hid.tk || 0) < cov) { if (cov > 20) hidNxStep(); hid.raf = requestAnimationFrame(loop); return; } hid.tk = n; hid.slow = cov > 20; if (cov > 20 && n - (hid.nxAt || 0) > 45) hidNxStep(); /* 画一格就超过 50 毫秒的手机没有空格子：画之前做一点 */ try { hidFrame(); } catch (e) { if (!hid || !hid.err) console.error(e); if (hid) hid.err = 1; } if (hid && hid.key === key) hid.raf = requestAnimationFrame(loop); }; h.raf = requestAnimationFrame(loop);
     if (!window.__hidNo3d) cmLoad3().then(ok => { if (hid && hid.key === key) { if (ok) { if (!hid.M && hidG()) hidEnter(hidG()); hid3Init(); } else hid.no3d = 1; } }); else h.no3d = 1; return h;
@@ -1012,16 +1041,16 @@
   const HID_MAPS = { mix: '轮流换', house: '🏠 家里', market: '🏮 夜市', klcc: '🏙️ 吉隆坡 KLCC' }, HID_MK = ['house', 'market', 'klcc'];
   GAMES.hide = {
     icon: '🪑', name: '躲猫猫', sub: '变成椅子、电饭锅、三角锥，混在真的里面不要被戳到', tags: ['动作', '派对'], color: '#d6527c', min: 1, max: 10, chips: false, full: true, fresh: 3,
-    how: '一边躲，一边抓，打几局轮流换。🙈 躲的人：20 秒内走到任何东西旁边按 🪄 变成它，然后站着不要动。📢 出声可以拿分，抓的人越近分越多；太久不出声会自己憋不住叫出来。东西越大血越多、分越多，可是越难躲。被戳到还有血就快跑。💨 分身 = 原地留一个假的，自己跑掉。🔎 抓的人：先闭眼记住东西的位置，再对着可疑的东西按 👉 戳。戳错用掉一格手指，要等它长回来。📡 听一听：附近躲的人会在地上出一个大概的圈。被抓到的人马上变成抓的人，一起找。最后看谁总分最高。',
-    defaults: { map: 'mix', n: 3, T: 120, fill: 6, diff: 1 },
+    how: '🙈 躲的人：走到椅子、箱子旁边按 🪄 变成它，然后站着别动。📢 出声可以拿分，抓的人越近分越多。被戳一下还能跑，戳两下就被抓。💨 分身 = 原地留一个假的，自己跑掉。🔎 抓的人：画面会说冷、热、很烫，越烫就越近；觉得哪个怪就按 👉 戳，也可以听声音找。被抓到就变成抓的人，一起找。每局换人抓，最后看总分。',
+    defaults: { map: 'mix', n: 3, T: 90, fill: 6, diff: 1 },
     settings(V) {
       const o = gopt(V, 'hide'), seg = (k, L, v) => `<div class="seg">${L.map(([a, t]) => `<button class="${String(v) === String(a) ? 'on' : ''}" data-opt="hide:${k}:${a}">${t}</button>`).join('')}</div>`;
-      return `<label>地图</label>${seg('map', Object.entries(HID_MAPS), HID_MAPS[o.map] ? o.map : 'mix')}<label>打几局（每局换人抓）</label>${seg('n', [[2, '2 局'], [3, '3 局'], [5, '5 局']], +o.n)}<label>一局抓多久</label>${seg('T', [[90, '90 秒'], [120, '2 分钟'], [150, '2 分半']], +o.T)}<label>电脑补到几个人</label>${seg('fill', [[1, '不补'], [4, '4'], [6, '6'], [8, '8']], +o.fill)}<label>电脑多厉害</label>${seg('diff', [[0, '😌 迷糊'], [1, '😤 普通'], [2, '🦅 眼尖']], +o.diff)}<p class="hint">一个人也能玩，电脑会躲也会抓，不用网络。</p>`;
+      return `<label>地图</label>${seg('map', Object.entries(HID_MAPS), HID_MAPS[o.map] ? o.map : 'mix')}<label>打几局（每局换人抓）</label>${seg('n', [[2, '2 局'], [3, '3 局'], [5, '5 局']], +o.n)}<label>一局抓多久</label>${seg('T', [[60, '1 分钟'], [90, '90 秒'], [120, '2 分钟']], +o.T)}<label>电脑补到几个人</label>${seg('fill', [[1, '不补'], [4, '4'], [6, '6'], [8, '8']], +o.fill)}<label>电脑多厉害</label>${seg('diff', [[0, '😌 迷糊'], [1, '😤 普通'], [2, '🦅 眼尖']], +o.diff)}<p class="hint">一个人也能玩，电脑会躲也会抓，不用网络。</p>`;
     },
     start(st, ids) {
       ids = ids.slice(0, 10); const o = gopt(st, 'hide'), fill = [1, 4, 6, 8].includes(+o.fill) ? +o.fill : 6, n = [2, 3, 5].includes(+o.n) ? +o.n : 3; let k = 0; const used = new Set(st.players.map(p => p.name)), bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); used.add('电脑 ' + k); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; };
       while (ids.length < Math.max(2, fill) && ids.length < 10) ids.push(bot()); const seed = Math.floor(Math.random() * 1e9), m0 = HID_MK.includes(o.map) ? o.map : null, f = Math.floor(Math.random() * HID_MK.length), maps = Array.from({ length: n }, (_, i) => m0 || HID_MK[(i + f) % HID_MK.length]);
-      return { ids, seed, n, T: [90, 120, 150].includes(+o.T) ? +o.T : 120, diff: [0, 1, 2].includes(+o.diff) ? +o.diff : 1, maps, sk: hidRoles(ids, n), rn: 0, ph: 'hide', got: {}, sc: Object.fromEntries(ids.map(id => [id, 0])), rs: {}, live: [], hl: null, facts: [], all: [], rank: [], t0: Date.now() };
+      return { ids, seed, n, T: [60, 90, 120, 150].includes(+o.T) ? +o.T : 90, diff: [0, 1, 2].includes(+o.diff) ? +o.diff : 1, maps, sk: hidRoles(ids, n), rn: 0, ph: 'hide', got: {}, sc: Object.fromEntries(ids.map(id => [id, 0])), rs: {}, live: [], hl: null, facts: [], all: [], rank: [], t0: Date.now() };
     },
     view: st => st.g, stop: hidStop,
     onMsg(m) {
@@ -1033,20 +1062,20 @@
       else if (m.t === 'hidh') { if (!host && h.b[m.id]) hidOnHit(G, m); }
       else if (m.t === 'hidt') { if (m.id !== me.id && G.ph === 'seek') hidOnTaunt(G, m); }
       else if (m.t === 'hidd') { if (m.id !== me.id && G.ph === 'seek') hidOnTrick(G, m); }
-      else if (m.t === 'hidc') { if (m.by !== me.id && G.ph === 'seek' && Array.isArray(m.q)) hidOnScan(G, m); }
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over';
       const end = done ? `<div class="endcard hid-end"><h3>${g.rank[0] === V.you ? '🎉 你是第一名！' : `🏆 ${esc(pname(g.rank[0]))} 赢了`}</h3><p class="sub">打了 ${g.n} 局 · 总分</p>${g.rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${g.sc[id] || 0} 分</b></div>`).join('')}<div class="hid-fx">${(g.facts || []).map(f => `<div><span>${f[0]}</span><p><small>${f[1]}</small><b>${esc(pname(f[2]))}</b> ${esc(f[3])}</p></div>`).join('')}</div><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="hidAgain">再来一局</button><button class="btn" id="hidLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
-      const pad = inG && !done ? '<div class="hid-look" id="hidLook"></div><div class="hid-pad" id="hidPad"><div class="hid-joy" id="hidJoy"><b id="hidKnob"></b></div><div class="hid-btns"><button class="hid-b jp" id="hidJump"><span>⬆️</span><small>跳</small></button><button class="hid-b s1" id="hidS1"></button><button class="hid-b s2" id="hidS2"></button><button class="hid-b rt" id="hidRot"><span>↻</span><small>转</small></button><button class="hid-b mn" id="hidMain"></button></div></div>' : '';
-      const hud = done ? '' : `<div class="hid-hud"><div class="hid-top">${inG ? '<div class="hid-me" id="hidMe"><b id="hidRole"></b><div id="hidBar"></div></div>' : '<div></div>'}<div class="hid-mid" id="hidMid"><b id="hidTime"></b><span id="hidSub"></span></div>${inG ? '<div class="hid-sc" id="hidSc"><small id="hidRn"></small><b id="hidPts">0</b><small>分</small></div>' : '<div></div>'}</div><div class="hid-who" id="hidWho"></div><div class="hid-msg" id="hidMsg"></div><div class="hid-feed" id="hidFeed"></div><div class="hid-big" id="hidBig"></div><div class="hid-cap" id="hidCap"></div><div class="hid-card" id="hidCard"></div></div>`;
+      const pad = inG && !done ? '<div class="hid-look" id="hidLook"></div><div class="hid-jz" id="hidJz"></div><div class="hid-pad" id="hidPad"><div class="hid-joy" id="hidJoy"><b id="hidKnob"></b></div><div class="hid-btns"><button class="hid-b jp" id="hidJump"><span>⬆️</span><small>跳</small></button><button class="hid-b s2" id="hidS2"></button><button class="hid-b s1" id="hidS1"></button><button class="hid-b mn" id="hidMain"></button></div></div>' : '';
+      const hud = done ? '' : `<div class="hid-hud"><div class="hid-top">${inG ? '<div class="hid-me" id="hidMe"><b id="hidRole"></b><div id="hidBar"></div></div>' : '<div></div>'}<div class="hid-mid" id="hidMid"><b id="hidTime"></b><span id="hidSub"></span></div>${inG ? '<div class="hid-sc" id="hidSc"><small id="hidRn"></small><b id="hidPts">0</b><small>分</small></div>' : '<div></div>'}</div><div class="hid-who" id="hidWho"></div><div class="hid-msg" id="hidMsg"></div><div class="hid-feed" id="hidFeed"></div><div class="hid-big" id="hidBig"></div>${inG ? '<div class="hid-tip" id="hidTip"></div>' : ''}<div class="hid-cap" id="hidCap"></div><div class="hid-card" id="hidCard"></div></div>`;
       return {
         html: `<div class="cv nopad" id="hidCv">${pad}${hud}${end}</div>`,
         bind() {
           const s = hidSetup(V), cv = $('#hidCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); } s.md = s.fd = 1; s.hud = 0; on('hidAgain', lobby.start); on('hidLobby', lobby.toLobby);
-          const j = $('#hidJoy'); if (j) { const mv = e => { const b = j.getBoundingClientRect(), R = b.width * 0.34, dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2, d = Math.hypot(dx, dy), k = Math.min(1, R / (d || 1)); $('#hidKnob').style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 5 ? { x: dx / d * Math.min(1, d / R), y: dy / d * Math.min(1, d / R) } : { x: 0, y: 0 }; }; j.onpointerdown = e => { e.preventDefault(); try { j.setPointerCapture(e.pointerId); } catch {} s.jp = e.pointerId; j.classList.add('on'); mv(e); }; j.onpointermove = e => { if (s.jp === e.pointerId) mv(e); }; }
-          const L = $('#hidLook'); if (L) { L.onpointerdown = e => { e.preventDefault(); try { L.setPointerCapture(e.pointerId); } catch {} s.lp = e.pointerId; s.lx = e.clientX; s.ly = e.clientY; }; L.onpointermove = e => { if (s.lp !== e.pointerId) return; s.yaw = hidWrap(s.yaw - (e.clientX - s.lx) * 0.0062); s.pit = clamp(s.pit + (e.clientY - s.ly) * 0.0045, 0.02, 1.15); s.lx = e.clientX; s.ly = e.clientY; s.lookAt = performance.now(); }; }
-          const tap = (q, f) => { const b = $(q); if (b) b.onpointerdown = e => { e.preventDefault(); f(e); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 130); }; }; tap('#hidMain', hidMain); tap('#hidS1', hidS1); tap('#hidS2', hidS2); tap('#hidJump', () => { s.jq = 1; }); const rt = $('#hidRot'); if (rt) rt.onpointerdown = e => { e.preventDefault(); try { rt.setPointerCapture(e.pointerId); } catch {} s.rpid = e.pointerId; s.rot = 1; };
+          const j = $('#hidJoy'); if (j) { const z = $('#hidJz'), mv = e => { const b = j.getBoundingClientRect(), R = b.width * 0.34, dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2, d = Math.hypot(dx, dy), k = Math.min(1, R / (d || 1)); $('#hidKnob').style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 5 ? { x: dx / d * Math.min(1, d / R), y: dy / d * Math.min(1, d / R) } : { x: 0, y: 0 }; }; const dn = (e, o) => { e.preventDefault(); if (s.jp != null) return; try { o.setPointerCapture(e.pointerId); } catch {} s.jp = e.pointerId; j.classList.add('on'); mv(e); }; j.onpointerdown = e => dn(e, j);
+            z.onpointerdown = e => { if (s.jp == null) { const b = j.getBoundingClientRect(), r = b.width / 2; j.style.transform = `translate(${Math.max(r + 4, e.clientX) - b.left - r}px,${Math.min(innerHeight - r - 4, e.clientY) - b.top - r}px)`; } dn(e, z); }; /* 左下角随便哪里按下去，摇杆就跑到手指下面（不用低头找） */ j.onpointermove = z.onpointermove = e => { if (s.jp === e.pointerId) mv(e); }; }
+          const L = $('#hidLook'); if (L) { L.onpointerdown = e => { e.preventDefault(); try { L.setPointerCapture(e.pointerId); } catch {} s.lp = e.pointerId; s.lx = e.clientX; s.ly = e.clientY; }; L.onpointermove = e => { if (s.lp !== e.pointerId) return; s.yaw = hidWrap(s.yaw - (e.clientX - s.lx) * 0.0085); s.pit = clamp(s.pit + (e.clientY - s.ly) * 0.005, 0.02, 1.15); s.lx = e.clientX; s.ly = e.clientY; s.lookAt = performance.now(); }; }
+          const tap = (q, f) => { const b = $(q); if (b) b.onpointerdown = e => { e.preventDefault(); f(e); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 130); }; }; tap('#hidMain', hidMain); tap('#hidS1', hidS1); tap('#hidS2', hidS2); tap('#hidJump', () => { s.jq = 1; });
           if (done && fx.once('hidDone:' + g.seed)) { if (g.rank[0] === V.you) { sfx.big(); fx.confetti(); } else sfx.win(); }
         },
       };
