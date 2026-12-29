@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_weight:hide,rush 39s lane 1 | exit 1; 1 FAIL line(s): FAIL rush 低画质：一张画 107 次（最多 100）; BAD 1 | will run it again alone
+    | FAIL rush 低画质：一张画 107 次（最多 100）
+    | BAD 1
+RERUN t_weight:hide,rush alone (try 2 of 2) ...
+PASSED ON RERUN t_weight:hide,rush 38s lane 1 | first try failed: exit 1; 1 FAIL line(s): FAIL rush 低画质：一张画 107 次（最多 100）; BAD 1 [1/1, 1.3 min]
+::warning title=PASSED ON RERUN t_weight hide rush::first try failed: exit 1; 1 FAIL line(s): FAIL rush 低画质：一张画 107 次（最多 100）; BAD 1%0AFAIL rush 低画质：一张画 107 次（最多 100）%0ABAD 1
+
+PASSED ON RERUN (1): t_weight:hide,rush [first: exit 1; 1 FAIL line(s): FAIL rush 低画质：一张画 107 次（最多 100）; BAD 1]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 1.3 min
+::notice title=GREEN::PASSED ON RERUN t_weight:hide,rush 38s%0A1.3 min
+seconds: t_weight:hide,rush 39
