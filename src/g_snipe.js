@@ -10,10 +10,10 @@
   // 画面：three.js（镜头大逃杀的 cmLoad3()）第一人称，开镜 = 放大 + 镜框；载不到 / 太卡 → 2D 俯视（照样能玩）。
   const ZJ = { ISL: 100, EDGE: 97, PR: 0.4, HP: 100, BODY: 55, AR: 50, AR_K: 0.5, HEAL: 40, MAG: 5, BOLT: 1.2, RELOAD: 2.2, SPD: 5.2, CSPD: 2.4, SC_K: 0.55, EYE: 1.6, CEYE: 1.05, HFOV: 64, SCF: 6, SCF2: 3, RANGE: 320,
     CD1: 4, CDN: 7, R_TIME: 160, SEND: 80, HIP: 0.035, SWAY: 0.004, AA: 0.6, HOLD: 0.2, BOT_RT: 2.0, BOT_CD: 3.2, SAFE: 8, BOT_SEE: 75, GRASS_SEE: 14, REV: 1.5, SLOW: 0.055, ITEMS: 13, IT_R: 1.4, KILLFEED: 4,
-    JUMP: 4.8, GRAV: 13, STEP: 0.52, CLIMB: 1.25, KNOCK: 20, REVIVE: 4, REV_R: 1.8, CRAWL: 1.0, KN_HP: 30, FRAG: 125, FRAG_R: 6.5, FUSE: 2.4, SFUSE: 1.4, SMOKE_T: 14, SMOKE_R: 4.8, THROW: 15, NADE_MAX: 3, BOT_NADE: 0.18, TP_D: 3 }; // 跳、爬、倒地 / 救人、手雷 / 烟雾弹、第三人称
+    JUMP: 4.8, GRAV: 13, STEP: 0.52, CLIMB: 1.25, KNOCK: 20, REVIVE: 4, REV_R: 1.8, CRAWL: 1.0, KN_HP: 30, FRAG: 125, FRAG_R: 6.5, FUSE: 2.4, SFUSE: 1.4, SMOKE_T: 14, SMOKE_R: 4.8, THROW: 15, NADE_MAX: 3, BOT_NADE: 0.18, TP_D: 3, DROP: 32, DROPF: 6, CKC: 12000, CKT: 4 }; // 跳、爬、倒地 / 救人、手雷 / 烟雾弹、第三人称
   const ZJ_Z = [[20, 36, 66, 3], [52, 66, 42, 5], [80, 94, 24, 8], [106, 120, 11, 12], [132, 146, 0, 20]]; // [开始缩, 缩完, 缩到半径, 圈外每秒扣]；第一次缩之前整个岛都安全（圈外每秒 2）
   const ZJ_TC = ['#e5484d', '#4c7dff'], ZJ_TN = ['🔴 红队', '🔵 蓝队'];
-  const ZJ_IT = { heal: { e: '🩹', n: '绷带 +40' }, armor: { e: '🛡️', n: '护甲' }, scope: { e: '🔭', n: '高倍镜' }, frag: { e: '💣', n: '手雷' }, smoke: { e: '💨', n: '烟雾弹' } }, ZJ_IK = ['heal', 'armor', 'frag', 'smoke', 'heal', 'scope', 'armor', 'frag', 'smoke', 'heal', 'frag', 'smoke', 'armor'];
+  const ZJ_IT = { heal: { e: '🩹', n: '绷带 +40' }, armor: { e: '🛡️', n: '护甲' }, scope: { e: '🔭', n: '高倍镜' }, frag: { e: '💣', n: '手雷' }, smoke: { e: '💨', n: '烟雾弹' }, box: { e: '📦', n: '空投：满血、护甲、高倍镜、手雷' } }, ZJ_IK = ['heal', 'armor', 'frag', 'smoke', 'heal', 'scope', 'armor', 'frag', 'smoke', 'heal', 'frag', 'smoke', 'armor'];
   const ZJ_ZD = [[75, 100, 24, 4], [100, 120, 6, 8]]; // ⚔️ 对狙：75 秒前不缩；拖太久才慢慢缩（圈心在正中间）
   const zjZL = () => (zj && zj.duel ? ZJ_ZD : ZJ_Z);
   let zj = null;
@@ -119,6 +119,17 @@
 #zjCv.knock .sn-b.fi,#zjCv.knock .sn-b.sc,#zjCv.knock .sn-b.rl,#zjCv.knock .sn-b.cr,#zjCv.knock .sn-b.jp,#zjCv.knock .sn-b.nd,#zjCv.knock .sn-nsw{visibility:hidden}
 #zjCv.knock::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(150,20,14,.45));animation:zjPulse 1.4s ease-in-out infinite}
 .sn-aimw{position:absolute;left:50%;top:calc(36% + 30px);transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(90,60,8,.82);border:1px solid rgba(255,224,138,.6);color:#ffeec4;font-size:12px;font-weight:800;white-space:nowrap;display:none;z-index:4;pointer-events:none}
+.sn-say{position:absolute;left:50%;top:29%;transform:translateX(-50%);max-width:92%;box-sizing:border-box;padding:7px 15px;border-radius:99px;background:rgba(18,29,65,.84);border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.3);font:900 16px/1.25 var(--fd);color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none;z-index:5}
+.sn-say.on{display:block;animation:zjSay .22s both}
+@keyframes zjSay{from{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.07)}to{transform:translateX(-50%)}}
+.sn-gh{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px;width:min(340px,92%)}
+.sn-gh.on{display:flex}
+.sn-gh>b{max-width:100%;padding:4px 14px;border-radius:99px;background:rgba(18,29,65,.72);font:800 13px/1.4 inherit;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-gh>div{display:flex;gap:10px;width:100%;justify-content:center}
+.sn-gh button{flex:1;max-width:170px;height:50px;border-radius:16px;border:1.5px solid var(--hair2);background:rgba(18,29,65,.82);color:#fff;font:900 15px/1 var(--fd);touch-action:manipulation}
+.sn-gh button.ck{background:linear-gradient(180deg,#ffd76a,#ff9d3d);color:#4a2600;border-color:#ffe9b0}
+.sn-gh button.no{opacity:.55}
+#zjCv.dead .sn-ammo{display:none}
 .sn-aimw.on{display:block;animation:zjPulse .8s ease-in-out infinite}
 .sn-rv{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:6;height:36px;padding:0 16px;border-radius:99px;border:1.5px solid #8fe3a8;background:rgba(10,40,20,.82);color:#d8ffe4;font:800 13px/1 inherit;display:none;touch-action:none;overflow:hidden;white-space:nowrap}
 .sn-rv.on{display:block}
@@ -154,6 +165,8 @@
 .sn-b.nd{right:104px;bottom:128px;width:42px;height:42px;font-size:16px}
 .sn-nsw{right:104px;bottom:172px;width:42px;height:18px;font-size:9px}
 .sn-rv{top:56%}
+.sn-say{top:66px;font-size:15px;max-width:48%;padding:6px 14px}
+.sn-gh{bottom:calc(10px + env(safe-area-inset-bottom))}.sn-gh button{height:42px}
 }
 `; document.head.appendChild(s); })();
 
@@ -344,7 +357,40 @@
       for (const ty of ['frag', 'smoke']) for (let i = 0; i < 300; i++) { const x = (r() - 0.5) * 50, z = 8 + r() * 26; if (zjFreeAt(x, z, 1) && zjFreeAt(-x, -z, 1) && out.every(o => Math.hypot(o.x - x, o.z - z) > 6)) { out.push({ i: out.length, ty, x, z }, { i: out.length + 1, ty, x: -x, z: -z }); break; } } return out; } // 对狙：两边各一个 🩹 🛡️ 💣 💨 // 对狙：两边各一个 🩹、一个 🛡️
     for (const b of zj.map.blds.slice(0, 5)) { const c = [[0.25, 0.25], [-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25]].map(([u, v]) => [b.x + u * b.w, b.z + v * b.d]).find(([x, z]) => zjFreeAt(x, z, 0.7)); if (c) out.push({ i: out.length, ty: ZJ_IK[out.length % ZJ_IK.length], x: c[0], z: c[1] }); } // 屋子里面也有道具
     for (let i = 0; out.length < ZJ.ITEMS && i < 300; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 85, x = Math.cos(a) * d, z = Math.sin(a) * d; if (zjFreeAt(x, z, 1) && out.every(o => Math.hypot(o.x - x, o.z - z) > 12)) out.push({ i: out.length, ty: ZJ_IK[out.length % ZJ_IK.length], x, z }); }
+    { const q = zjZones(G)[2]; for (let i = 0; i < 200; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * Math.min(q.r * 0.6, 24), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d; if (zjFreeAt(x, z, 1.4)) { out.push({ i: out.length, ty: 'box', x, z, at: ZJ.DROP }); break; } } } // 📦 空投：掉在第二圈里面
     return out;
+  }
+  // ── 喊话、记仇、尖叫鸡、大鸭子、空投、结束称号 ──
+  const zjSay = (h, ms, lv) => { const now = performance.now(), n = zj.note; if (n && n.t > now && n.lv > (lv || 0)) return; zj.note = { h, t: now + (ms || 1500), lv: lv || 0 }; };
+  const zjNm = id => { const n = pname(id); return esc(n.length > 6 ? n.slice(0, 6) + '…' : n); };
+  const zjS = (id, k, n) => { if (!zj || role !== 'host' || !id) return; const o = zj.st[id] || (zj.st[id] = {}); o[k] = (o[k] || 0) + (n || 1); }; // 房主记的小事（结束时的称号用）
+  const zjSideOf = p => { const m = zj.me, a = Math.atan2(-(p.x - m.x), -(p.z - m.z)), q = Math.atan2(Math.sin(a - m.yaw), Math.cos(a - m.yaw)); return Math.abs(q) < 0.6 ? '前面' : Math.abs(q) > 2.4 ? '后面' : q > 0 ? '左边' : '右边'; };
+  const zjItOn = (it, el) => !it.at || el >= it.at + ZJ.DROPF; // 空投：落地才捡得到
+  const zjKos = (G, id) => Object.entries(G.dead || {}).filter(([k, d]) => d && d.by === id && k !== id).length;
+  const zjBoss = G => (G.team ? null : G.ids.find(id => zjAlive(G, id) && zjKos(G, id) >= 3) || null); // 👑 这一局打倒 3 个的人：地图看得到他
+  const zjDuck = (G, el) => { const a = (G.seed % 628) / 100 + el * 0.03, q = zj.R + 17; return { x: Math.cos(a) * q, y: 1.9, z: Math.sin(a) * q, a }; }; // 🦆 绕着岛慢慢游
+  function zjDuckHit(G, o, d, t) { const k = zjDuck(G, zjEl(G)), x = k.x - o[0], y = k.y - o[1], z = k.z - o[2], b = x * d[0] + y * d[1] + z * d[2]; if (b <= 0 || x * x + y * y + z * z - b * b > 9) return 0; return b - 3 < zjRayCover(o, d, b) + 25 && zjRayCover(o, d, b) >= Math.min(b - 3, zjEdgeT(o, d)) - 0.5 ? b - 2 : 0; }
+  const zjEdgeT = (o, d) => { const a = d[0] * d[0] + d[2] * d[2], b = o[0] * d[0] + o[2] * d[2], c = o[0] * o[0] + o[2] * o[2] - (zj.R + 3) * (zj.R + 3); return a < 1e-6 ? 1e9 : (-b + Math.sqrt(Math.max(0, b * b - a * c))) / a; }; // 走到岛边有多远（岛上没被挡住 = 打得到海上）
+  function zjHostDuck(G, id) { if (!zjUp(G, id)) return; const again = zj.dkG[id] === G.round; zj.dkG[id] = G.round; if (!again) zj.ar[id] = ZJ.AR; const m = { t: 'zjdk', id, ar: zj.ar[id] || 0, ...(again ? { rp: 1 } : {}) }; zjS(id, 'dk'); zjOnDuck(m); zjNow(m); }
+  function zjOnDuck(m) { if (!zj || !zjG()) return; zj.ar[m.id] = m.ar; zj.dkT = performance.now(); sfx.quack(); const I = m.id === me.id; if (m.rp) { const p = zjOf(m.id); if (p) p.rev = 4; zj.ckT[m.id] = performance.now() + 4000; zjSay(I ? '🦆 鸭子生气了，告诉大家你在哪！' : `🦆 鸭子生气了：${zjNm(m.id)} 在那边！`, 1900, 1); } else { if (I) sfx.ok(); zjSay(I ? '🦆 嘎！大鸭子送你一件 🛡️' : `🦆 ${zjNm(m.id)} 打中大鸭子，拿到 🛡️`, 1700, 1); } }
+  function zjChk(by, to) { // 🐔 倒下的人丢尖叫鸡：4 秒内大家都看得到他
+    const G = zjG(), now = performance.now(); if (!zj || !G || G.ph !== 'play' || !G.ids.includes(by) || zjAlive(G, by) || !zjAlive(G, to) || (zj.ckT[to] || 0) > now) return false;
+    zj.ckT[to] = now + ZJ.CKT * 1000; const p = zjOf(to); if (p) { p.rev = Math.max(p.rev || 0, ZJ.CKT); p.scT = now + 1800; } zjS(by, 'ck'); sfx.quack(); setTimeout(() => { if (zj) sfx.quack(); }, 260);
+    zjSay(to === me.id ? `🐔 ${zjNm(by)} 丢尖叫鸡给你！大家看得到你` : by === me.id ? `🐔 丢中了！大家看得到 ${zjNm(to)}` : `🐔 ${zjNm(by)} 把尖叫鸡丢给 ${zjNm(to)}`, 1900, to === me.id ? 2 : 0); if (to === me.id) fx.vib([60, 40, 60]); return true;
+  }
+  function zjThrowChk() { const G = zjG(), now = performance.now(), to = G && zjSpec(G); if (!to || zjAlive(G, me.id) || !G.ids.includes(me.id) || zj.ckN > now) return false; if (!zjFoe(G, me.id, to)) { fx.toast('这是队友，换一个人'); return false; } if (!zjChk(me.id, to)) { fx.toast('他头上已经有一只了'); return false; } zj.ckN = now + ZJ.CKC; zjNow({ t: 'zjc', by: me.id, to }); return true; }
+  function zjSpec(G) { // 倒下 / 旁观：跟着谁看（先看打倒你的人）
+    const L = G.ids.filter(id => zjAlive(G, id)); if (!L.length) return null; if (zj.sp && L.includes(zj.sp)) return zj.sp; const d = (G.dead || {})[me.id], by = d && d.by; zj.spc = null;
+    return (zj.sp = by && L.includes(by) ? by : L.find(id => G.team && !zjFoe(G, me.id, id)) || L.find(id => !isBot(id)) || L[0]);
+  }
+  function zjSpNext() { const G = zjG(); if (!G) return; const L = G.ids.filter(id => zjAlive(G, id)), i = L.indexOf(zjSpec(G)); if (L.length) { zj.sp = L[(i + 1) % L.length]; zj.spc = null; } }
+  function zjHelp(g) { // 上一局先倒的（组队 = 落后那队）：下一局开始就有护甲
+    if (g.team) { const w = [0, 1].map(t => (g.wins || {})[t] || 0), d = w[0] - w[1]; return Math.abs(d) >= (g.kind === 'duel' ? 2 : 1) ? g.ids.filter(id => g.team[id] === (d > 0 ? 1 : 0)) : []; }
+    return Object.entries(g.dead || {}).filter(([, d]) => d && d.n > 1).sort((a, b) => b[1].n - a[1].n).slice(0, g.ids.length > 4 ? 2 : 1).map(x => x[0]);
+  }
+  function zjFunL(g) { // 结束时每个人一句
+    const s = (id, k) => ((zj && zj.st[id]) || {})[k] || 0;
+    return rcFun(g.ids, [[id => s(id, 'self'), 1, () => '🤦 被自己丢的雷炸到'], [id => s(id, 'dk'), 2, (id, n) => `🦆 跟大鸭子有仇，打了它 ${n} 次`], [id => s(id, 'hd'), 2, (id, n) => `💥 爆头 ${n} 次，专挑脸打`], [id => (g.bh || {})[id], 55, (id, n) => `🔭 ${Math.round(n)} 米外也打得到`], [id => g.ko[id], 4, (id, n) => `👑 打倒 ${n} 个，大家看到他就跑`], [id => s(id, 'nd'), 1, (id, n) => `💣 丢雷丢倒 ${n} 个`], [id => s(id, 'ck'), 2, (id, n) => `🐔 倒了还丢 ${n} 只尖叫鸡`], [id => s(id, 'fog'), 1, (id, n) => (n > 1 ? `🌫️ 被雾吞了 ${n} 次` : '🌫️ 忘记跑圈，被雾吞了')], [id => s(id, 'fst'), 2, (id, n) => `🐣 ${n} 局都是第一个倒`], [id => s(id, 'miss'), 6, (id, n) => `💨 打了 ${n} 枪空气`], [id => s(id, 'box'), 1, () => '📦 抢空投第一名'], [id => s(id, 'hit'), 4, (id, n) => `😵 中了 ${n} 枪，活动靶`], [id => s(id, 'it'), 3, (id, n) => `🎒 捡了 ${n} 样东西`], [id => g.ko[id], 1, (id, n) => `🎯 打倒 ${n} 个`], [id => s(id, 'dk'), 1, () => '🦆 大鸭子的朋友'], [id => s(id, 'fst'), 1, () => '🐣 有一局第一个倒']], (id, i) => ['🏝️ 来岛上度假的', '🌴 躲得很好，没人记得他', '🧘 枪都没响过', '🍃 在草里睡着了'][i % 4]);
   }
   // ── 开局 / 每局 ──
   function zjBody(sp) { return { x: sp.x, z: sp.z, y: 0, vy: 0, inv: { frag: 0, smoke: 0 }, yaw: sp.yaw, pitch: 0, c: 0, mag: ZJ.MAG, bolt: 0, rl: 0, sc: 0, scoped: false, hold: 0, walk: 0, rev: 0, mv: 0, kick: 0 }; }
@@ -385,11 +431,11 @@
   document.addEventListener('change', e => { const t = e.target; if (!t || !t.id) return; if (t.id === 'zjPreHold') zjSetSave({ hold: t.checked }); if (t.id === 'zjPreSens') zjSetSave({ sens: +t.value }); });
   document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return; const b = t.closest('[data-zjtp]'); if (b) { zjSetSave({ tp: b.dataset.zjtp === '1' }); document.querySelectorAll('[data-zjtp]').forEach(x => x.classList.toggle('on', x.dataset.zjtp === (zjSet.tp ? '1' : '0'))); sfx.tap(); return; }
     if (t.id === 'zjPreGyro') { if (!t.checked) { zjSetSave({ gyro: false }); return; } zjGyroAsk().then(ok => { if (ok) zjSetSave({ gyro: true }); else { t.checked = false; zjSetSave({ gyro: false }); } }); } });
-  const ZJ_HOW = '<ul class="howl"><li>🏝️ 吃鸡：大家掉在同一个岛上，人手一把狙；圈一直缩，雾里扣血，最后站着的赢</li><li>⚔️ 对狙：两边对打，五局三胜；可以 1 打 2</li><li>左边摇杆走，右边拖着瞄；🔭 开镜、🔥 开枪，爆头一枪倒</li><li>⤴️ 跳：翻过矮墙、跳上石头；房子可以进去，外面有楼梯上屋顶</li><li>地上捡 🩹 补血、🛡️ 护甲、🔭 高倍镜、💣 手雷、💨 烟雾弹（烟挡住视线）</li><li>组队：没血先倒地 🆘，20 秒内队友按住「救」4 秒就起来；全队倒地就输</li><li>看人：发亮的面罩是脸、背包在后面；有人开镜瞄你会提醒 👁️</li></ul>';
-  function zjStop() { if (!zj) return; gfxMkOff(zj); zjGyroOff(); cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
+  const ZJ_HOW = '<ul class="howl"><li>🏝️ 吃鸡：大家掉在同一个岛上，人手一把狙；圈一直缩，雾里扣血，最后站着的赢</li><li>⚔️ 对狙：两边对打，五局三胜；可以 1 打 2</li><li>左边摇杆走，右边拖着瞄；🔭 开镜、🔥 开枪，爆头一枪倒</li><li>⤴️ 跳：翻过矮墙、跳上石头；房子可以进去，外面有楼梯上屋顶</li><li>地上捡 🩹 补血、🛡️ 护甲、🔭 高倍镜、💣 手雷、💨 烟雾弹（烟挡住视线）</li><li>组队：没血先倒地 🆘，20 秒内队友按住「救」4 秒就起来；全队倒地就输</li><li>📦 半分钟左右有空投掉下来，抢到就满血满装备；海上那只 🦆 大鸭子也可以打打看</li><li>倒了也有得玩：丢 🐔 尖叫鸡给打倒你的人，大家都会看到他躲在哪</li><li>有人开镜瞄你会提醒 👁️；一局打倒 3 个的人变 👑 头号目标，地图看得到他；上一局先倒的，下一局送 🛡️</li></ul>';
+  function zjStop() { if (!zj) return; gfxMkOff(zj); zjGyroOff(); cancelAnimationFrame(zj.raf); window.removeEventListener('keydown', zj.kd); window.removeEventListener('keyup', zj.ku); window.removeEventListener('pointerup', zj.pu); window.removeEventListener('pointercancel', zj.pu); if (zj.r3) { zjManOff(zj.r3); try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} } zj = null; }
   function zjSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (zj && zj.key === key) return zj; zjStop();
-    zj = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: null, pos: {}, bots: {}, hp: {}, ar: {}, dead: {}, taken: {}, htaken: {}, items: [], tr: [], fx: [], feed: [], keys: {}, joy: null, nades: [], smokes: [], boom: [], kn: {}, knR: {}, bled: {}, nk: 'frag', last: performance.now(), sent: 0, hud: 0, zt: 0, ht: 0, ended: 0, tOff: 0, botsOff: 0, cam: null, map: null, mk: '', bh: {}, msgH: null };
+    zj = { key, seed: g.seed, round: 0, canvas: document.createElement('canvas'), me: null, pos: {}, bots: {}, hp: {}, ar: {}, dead: {}, taken: {}, htaken: {}, items: [], tr: [], fx: [], feed: [], keys: {}, joy: null, nades: [], smokes: [], boom: [], kn: {}, knR: {}, bled: {}, nk: 'frag', last: performance.now(), sent: 0, hud: 0, zt: 0, ht: 0, ended: 0, tOff: 0, botsOff: 0, cam: null, map: null, mk: '', bh: {}, msgH: null, st: {}, dkG: {}, ckT: {}, ckN: 0, ckB: 0, hd: {}, note: null, foe: null, sp: null, spc: null };
     zj.duel = g.kind === 'duel'; zj.R = zj.duel ? 62 : ZJ.ISL; zj.E = zj.R - 3; // 对狙的岛小一点
     zj.canvas.className = 'sn2d'; zj.map = zj.duel ? zjDuelMap(g.mseed || g.seed) : zjMap(g.mseed || g.seed);
     zjNewRound(g);
@@ -412,13 +458,14 @@
     } else for (const id in zj.bots) { zj.pos[id] = { ...zj.bots[id], tx: null }; delete zj.bots[id]; }
   }
   function zjNewRound(G) { // 每局：回出生点、满血、弹夹满、道具重新放
-    const sp = zjSpawns(G); zj.round = G.round; zj.dead = {}; zj.taken = {}; zj.htaken = {}; zj.tr = []; zj.fx = []; zj.feed = []; zj.zt = 0; zj.ht = 0; zj.ended = 0; zj.scopePid = null; zj.cam = null; zj.claim = {}; zj.nades = []; zj.smokes = []; zj.boom = []; zj.kn = {}; zj.knR = {}; zj.bled = {}; zj.rv = null; zj.jq = 0;
+    const sp = zjSpawns(G); zj.round = G.round; zj.dead = {}; zj.taken = {}; zj.htaken = {}; zj.tr = []; zj.fx = []; zj.feed = []; zj.zt = 0; zj.ht = 0; zj.ended = 0; zj.scopePid = null; zj.cam = null; zj.claim = {}; zj.nades = []; zj.smokes = []; zj.boom = []; zj.kn = {}; zj.knR = {}; zj.bled = {}; zj.rv = null; zj.jq = 0; zj.ckT = {}; zj.sp = null; zj.spc = null; zj.dT = 0; zj.bossW = null; zj.boxW = 0; zj.ckB = 0; if (zj.note && zj.note.lv < 2) zj.note = null;
     zj.items = zjItemsFor(G); zj.me = zjBody(sp[me.id] || { x: 0, z: 0, yaw: 0 }); zj.bots = {}; zj.pos = {};
     G.ids.forEach(id => {
       zj.hp[id] = ZJ.HP; zj.ar[id] = 0; if (id === me.id) return;
       if (isBot(id) && role === 'host') zj.bots[id] = zjBotNew(zjBody(sp[id]));
       else zj.pos[id] = { ...zjBody(sp[id]), tx: null };
     });
+    if (G.round > 1) for (const id of G.hlp || []) if (G.ids.includes(id)) zj.ar[id] = ZJ.AR;
     const o = rel.get('snipe:' + zj.key + ':' + G.round); if (o) { const { me: q, ...r } = o; Object.assign(zj, r, { htaken: { ...r.taken } }); Object.assign(zj.me, q); } // 重开网页：血、甲、捡走的、站哪里接着
     const f = $('#zjFeed'); if (f) f.innerHTML = '';
   }
@@ -438,11 +485,12 @@
     if (zj.r3) { const [yw, pt] = zjAim(), sp = m.scoped ? 0 : ZJ.HIP; d = zjDir(yw + (Math.random() - 0.5) * sp, pt + (Math.random() - 0.5) * sp);
       if (zjSet.tp && !m.scoped && zj.camP) { const c = zj.camP, r0 = zjRay(G, me.id, c, d), e0 = [c[0] + d[0] * r0.t, c[1] + d[1] * r0.t, c[2] + d[2] * r0.t], dx = e0[0] - o[0], dy = e0[1] - o[1], dz = e0[2] - o[2], L = Math.hypot(dx, dy, dz); if (L > 1) d = [dx / L, dy / L, dz / L]; } } // 第三人称：准星对到的地方，从枪口打过去
     else d = zj2Dir(G, o);
-    const r = zjRay(G, me.id, o, d), e = [o[0] + d[0] * r.t, o[1] + d[1] * r.t, o[2] + d[2] * r.t];
+    const r = zjRay(G, me.id, o, d), dk = r.hit ? 0 : zjDuckHit(G, o, d, r.t); if (dk) r.t = dk; const e = [o[0] + d[0] * r.t, o[1] + d[1] * r.t, o[2] + d[2] * r.t];
     zjTracer(me.id, o, e, 1); sfx.shoot(); sfx.drum(); fx.vib(25); setTimeout(() => { if (zj) sfx.flip(); }, 450);
     if (r.hit) zjMark(r.hd ? 'hd' : 'b');
     const msg = { t: 'zjf', id: me.id, o: o.map(v => zjNum(v, 2)), e: e.map(v => zjNum(v, 2)), ...(r.hit ? { h: r.hit, hd: r.hd } : {}), ds: Math.round(r.t) };
     if (role === 'host') zjHostShot(G, msg, true); else zjNow(msg);
+    if (dk) { zjMark('b'); zjPop(e[0], e[1] + 2, e[2], '嘎！', '#ffe08a', 1); if (role === 'host') zjHostDuck(G, me.id); else zjNow({ t: 'zjk', id: me.id }); }
     if (m.mag <= 0) setTimeout(() => { if (zj && zj.me === m && m.mag <= 0) zjReload(); }, ZJ.BOLT * 1000);
     return r;
   }
@@ -466,12 +514,16 @@
     return [dx / L, dy / L, dz / L];
   }
   function zjMark(k) { const e = $('#zjHm'); if (!e) return; e.classList.remove('on', 'hd'); void e.offsetWidth; e.classList.add('on'); if (k === 'hd') e.classList.add('hd'); k === 'hd' ? sfx.pop() : sfx.chip(); }
-  function zjTracer(by, o, e, mine) { zj.tr.push({ by, o, e, t: 0, mine: mine ? 1 : 0 }); if (zj.tr.length > 12) zj.tr.shift(); }
+  function zjTracer(by, o, e, mine) { zj.tr.push({ by, o, e, t: 0, mine: mine ? 1 : 0 }); if (zj.tr.length > 12) zj.tr.shift(); if (!mine) zjNear(by, o, e); }
+  function zjNear(by, o, e) { // 子弹从我旁边飞过：咻！
+    const G = zjG(), m = zj.me; if (!G || !zjFoe(G, by, me.id) || !zjUp(G, me.id)) return; const h = zjEye(m) - 0.2, d = [e[0] - o[0], e[1] - o[1], e[2] - o[2]], L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2] || 1, k = ((m.x - o[0]) * d[0] + (h - o[1]) * d[1] + (m.z - o[2]) * d[2]) / L2; if (k < 0.1 || k > 0.99) return;
+    const q = Math.hypot(o[0] + d[0] * k - m.x, o[1] + d[1] * k - h, o[2] + d[2] * k - m.z); if (q > 2.2 || q < 0.35) return; const f = zjDir(m.yaw, 0), s = Math.sign((o[0] + d[0] * k - m.x) * Math.cos(m.yaw) - (o[2] + d[2] * k - m.z) * Math.sin(m.yaw)) || 1; zjPop(m.x + f[0] * 3 + Math.cos(m.yaw) * s * 0.7, h + 0.5, m.z + f[2] * 3 - Math.sin(m.yaw) * s * 0.7, '咻！', '#ffffff', 1); sfx.whoosh(); zj.shake = Math.max(zj.shake || 0, 0.12); m.scT = performance.now() + 900;
+  }
   function zjPop(x, y, z, txt, c, big) { zj.fx.push({ x, y, z, txt, c: c || '#fff', big: big ? 1 : 0, t: 0 }); }
   // ── 房主：判打中、扣血、倒下、圈、道具 ──
   function zjHostShot(G, m, own) { // 房主收到一枪（自己的 / 电脑的 / 别人送来的）：检查一下再扣血
     if (!own) { const p = zjOf(m.id); if (p) p.rev = ZJ.REV; }
-    if (own) zjNow(m); // 自己 / 电脑开的枪：给别人画弹道
+    if (!m.h) zjS(m.id, 'miss'); if (own) zjNow(m); // 自己 / 电脑开的枪：给别人画弹道
     if (!m.h || !G.ids.includes(m.h) || !zjAlive(G, m.id) || !zjAlive(G, m.h) || !zjFoe(G, m.id, m.h) || !(m.ds <= ZJ.RANGE + 5)) return;
     const t = zjOf(m.h); if (!t || !m.e || Math.hypot(m.e[0] - t.x, m.e[2] - t.z) > 3) return; // 太离谱（网络慢看到的位置差太多）就不算
     zjDamage(G, m.id, m.h, m.hd ? 1 : 0, m.ds || 0);
@@ -480,10 +532,11 @@
   function zjDamage(G, by, to, hd, ds, dm0, kind) {
     const gx = kind === 'g' ? { g: 1 } : {};
     if (zjKn(G, to)) { zj.hp[to] = 0; const m = { t: 'zjd', to, by, hd: hd ? 1 : 0, ds: Math.round(ds), hp: 0, ar: zj.ar[to] || 0, dm: 0, k: 1, fin: 1, ...gx }; zjOnDmg(m); zjNow(m); zjDie(G, to, by, ds); return; } // 倒地再中 = 淘汰
-    let hp = zj.hp[to] != null ? zj.hp[to] : ZJ.HP, ar = zj.ar[to] || 0, dmg = dm0 || ZJ.BODY;
+    let hp = zj.hp[to] != null ? zj.hp[to] : ZJ.HP, ar = zj.ar[to] || 0, dmg = dm0 || ZJ.BODY; zjS(to, 'hit'); if (hd) zjS(by, 'hd');
     if (hd) dmg = 999; else if (ar > 0) { const a = Math.min(ar, Math.round(dmg * ZJ.AR_K)); ar -= a; dmg -= a; }
     hp = Math.max(0, hp - dmg); zj.hp[to] = hp; zj.ar[to] = ar; if (by && !kind) zj.bh[by] = Math.max(zj.bh[by] || 0, ds);
     const kn = hp <= 0 && zjCanKnock(G, to), m = { t: 'zjd', to, by, hd: hd ? 1 : 0, ds: Math.round(ds), hp, ar, dm: Math.round(dmg), k: hp <= 0 && !kn ? 1 : 0, ...(kn ? { kn: 1 } : {}), ...gx };
+    if (kind === 'g' && by) { if (by === to) zjS(by, 'self'); else if (hp <= 0) zjS(by, 'nd'); }
     zjOnDmg(m); zjNow(m);
     if (m.k) zjDie(G, to, by, ds); else if (kn) zjKnock(G, to, by);
   }
@@ -492,8 +545,13 @@
     const p = zjOf(m.to), out = m.k || m.kn;
     if (m.to === me.id) { zj.hurt = 0.3; sfx.hit(); fx.vib(out ? 300 : [60, 30, 60]); if (out) { if (m.k) sfx.die(); zj.me.scoped = false; zj.scopePid = null; zj.rv = null; } }
     if (m.by === me.id && p && m.to !== me.id) { zjPop(p.x, (p.y || 0) + (p.c ? 1.4 : 2), p.z, m.k ? (m.fin ? '✖ 淘汰' : m.hd ? '💥 爆头击倒' : '击倒') : m.kn ? '🆘 打到倒地' : m.hd ? '爆头' : '-' + (m.dm || ZJ.BODY), out ? '#ffe08a' : m.hd ? '#ff7b6b' : '#fff', out); if (out) { sfx.win(); fx.vib([40, 30, 80]); } }
+    const now = performance.now(), b = m.by && zjOf(m.by); if (p) p.hT = now + (out ? 0 : 700); if (b && out && m.by !== m.to) b.smT = now + 2200;
+    if (m.to === me.id && m.by && m.by !== me.id) { zj.foe = m.by; zj.hitD = b ? { a: Math.atan2(-(b.x - zj.me.x), -(b.z - zj.me.z)), t: now + 1100 } : null; zjSay(out ? `😡 记住：是 ${zjNm(m.by)} 打倒你！` : `😡 ${zjNm(m.by)} 从${b ? zjSideOf(b) : '远远'}打你！`, out ? 2200 : 1500, out ? 2 : 1); }
+    else if (m.by === me.id && out && m.to !== me.id) { const back = zj.foe === m.to; if (back) { zj.foe = null; sfx.big(); } zjSay(back ? `😎 报仇成功！打倒 ${zjNm(m.to)}` : `💥 你打倒了 ${zjNm(m.to)}${m.ds >= 50 ? ` · ${m.ds} 米！` : '！'}`, 1700, back ? 2 : 1); }
     if (m.kn) { zj.kn[m.to] = 1; if (p) { p.kn = 1; p.scoped = false; } zjFeed(m); }
-    if (m.k) { zj.dead[m.to] = 1; if (p) { p.deadT = 0.001; p.scoped = false; } zjFeed(m); }
+    if (m.k) { zj.dead[m.to] = 1; if (p) { p.deadT = 0.001; p.scoped = false; } zjFeed(m); if (m.to === me.id) zj.dT = now;
+      const L = G.ids.filter(id => zjAlive(G, id)); if (!G.team && m.to !== me.id && m.by !== me.id && L.length === G.ids.length - 1 && L.length > 2) zjSay(`🐣 ${zjNm(m.to)} 第一个倒！`, 1500, 0);
+      else if (!G.team && L.length === 2 && G.ids.length > 2) { zjSay(L.includes(me.id) ? `⚔️ 最后 2 个：你 vs ${zjNm(L.find(id => id !== me.id))}` : `⚔️ 最后 2 个：${zjNm(L[0])} vs ${zjNm(L[1])}`, 2200, 2); sfx.go(); } }
   }
   function zjFeed(m) {
     const by = m.by, to = m.to, ic = m.g ? '💣' : '🎯', tail = m.kn ? '倒地' : m.fin ? '补枪淘汰' : m.bl ? '流血淘汰' : m.g ? '手雷' : `${m.hd ? '爆头 · ' : ''}${m.ds} 米`, s = by ? `<b>${esc(zjName(by))}</b> ${ic} ${esc(zjName(to))} <small>${tail}</small>` : m.bl ? `${esc(zjName(to))} 流血淘汰` : `${esc(zjName(to))} 倒在雾里`;
@@ -559,7 +617,7 @@
     for (const b of zj.boom) b.t += dt; zj.boom = zj.boom.filter(b => b.t < 0.7); zj.shake = Math.max(0, (zj.shake || 0) - dt);
   }
   function zjDie(G, id, by, ds) { // 房主：倒下记进状态（这局第几名、谁打的），剩一个人（或一队）就结束这局
-    const rd = G.round;
+    const rd = G.round; if (!Object.keys(G.dead || {}).length) zjS(id, 'fst');
     zjSave(st => { const g = st.g; if (!g || st.game !== 'snipe' || g.ph !== 'play' || g.round !== rd || !g.ids.includes(id) || g.dead[id]) return false;
       const n = g.ids.filter(x => !g.dead[x]).length; g.dead = { ...g.dead, [id]: { by: by || null, n } }; g.pl[id] = (g.pl[id] || 0) + n;
       if (by && by !== id && g.ids.includes(by)) g.ko[by] = (g.ko[by] || 0) + 1;
@@ -575,10 +633,10 @@
     live.forEach(id => (g.pl[id] = (g.pl[id] || 0) + (wk != null && zjKey(g, id) === wk ? 1 : 2)));
     g.wins = g.wins || {}; if (wk != null) g.wins[wk] = (g.wins[wk] || 0) + 1; g.rw = wk; g.rws = (g.rws || []).concat([wk]);
     if ((wk != null && g.wins[wk] >= zjWin(g)) || g.round >= g.best) return zjOver(st);
-    g.round++; g.dead = {}; g.kn = {};
+    g.hlp = zjHelp(g); g.round++; g.dead = {}; g.kn = {};
   }
   function zjOver(st) {
-    const g = st.g; g.ph = 'over'; const W = k => (g.wins || {})[k] || 0;
+    const g = st.g; g.ph = 'over'; g.fun = zjFunL(g); const W = k => (g.wins || {})[k] || 0;
     const srt = a => a.slice().sort((x, y) => W(zjKey(g, y)) - W(zjKey(g, x)) || (g.pl[x] || 0) - (g.pl[y] || 0) || (g.ko[y] || 0) - (g.ko[x] || 0)); // 赢的局数 → 名次加起来（小的好）→ 打倒几个
     if (g.team) {
       const side = [0, 1].map(t => g.ids.filter(id => g.team[id] === t)), w0 = W('0'), w1 = W('1'), wt = w0 !== w1 ? (w0 > w1 ? 0 : 1) : -1;
@@ -588,36 +646,36 @@
     const rk = srt(g.ids); g.rank = rk; g.win = rk[0] || null; award(st, rk); // 最后站着的（赢最多局的）排第一
   }
   function zjHostPick(G, id, i) { // 房主：谁捡到道具
-    const it = zj.items[i]; if (!it || zj.htaken[i] || !zjUp(G, id)) return; const ow = zjOf(id); if ((it.ty === 'frag' || it.ty === 'smoke') && ow && ow.inv && ow.inv[it.ty] >= ZJ.NADE_MAX) return; // 最多带 3 个
+    const it = zj.items[i]; if (!it || zj.htaken[i] || !zjUp(G, id) || !zjItOn(it, zjEl(G) + 0.3)) return; const ow = zjOf(id); if ((it.ty === 'frag' || it.ty === 'smoke') && ow && ow.inv && ow.inv[it.ty] >= ZJ.NADE_MAX) return; // 最多带 3 个
     zj.htaken[i] = 1; let hp = zj.hp[id] != null ? zj.hp[id] : ZJ.HP, ar = zj.ar[id] || 0, sc = 0;
-    if (it.ty === 'heal') hp = Math.min(ZJ.HP, hp + ZJ.HEAL); else if (it.ty === 'armor') ar = ZJ.AR; else sc = 1;
+    zjS(id, it.ty === 'box' ? 'box' : 'it'); if (it.ty === 'box') { hp = ZJ.HP; ar = ZJ.AR; sc = 1; } else if (it.ty === 'heal') hp = Math.min(ZJ.HP, hp + ZJ.HEAL); else if (it.ty === 'armor') ar = ZJ.AR; else sc = 1;
     zj.hp[id] = hp; zj.ar[id] = ar; const m = { t: 'zjpi', i, id, ty: it.ty, hp, ar, sc };
     zjOnPick(m); zjNow(m);
   }
-  function zjOnPick(m) { if (!zj) return; zj.taken[m.i] = 1; zj.hp[m.id] = m.hp; zj.ar[m.id] = m.ar; const p = zjOf(m.id); if (m.sc && p) p.sc = 1; if ((m.ty === 'frag' || m.ty === 'smoke') && p && p.inv) { p.inv[m.ty] = Math.min(ZJ.NADE_MAX, (p.inv[m.ty] || 0) + 1); if (m.id === me.id && !p.inv[zj.nk]) zj.nk = m.ty; } if (m.id === me.id) { const I = ZJ_IT[m.ty]; sfx.ok(); fx.vib(20); if (I) zjPop(zj.me.x - Math.sin(zj.me.yaw) * 2, 1.6, zj.me.z - Math.cos(zj.me.yaw) * 2, I.e + ' ' + I.n, '#ffe08a', 1); } }
+  function zjOnPick(m) { if (!zj) return; zj.taken[m.i] = 1; zj.hp[m.id] = m.hp; zj.ar[m.id] = m.ar; const p = zjOf(m.id); if (m.sc && p) p.sc = 1; if ((m.ty === 'frag' || m.ty === 'smoke') && p && p.inv) { p.inv[m.ty] = Math.min(ZJ.NADE_MAX, (p.inv[m.ty] || 0) + 1); if (m.id === me.id && !p.inv[zj.nk]) zj.nk = m.ty; } if (m.ty === 'box') { if (p && p.inv) p.inv.frag = Math.min(ZJ.NADE_MAX, (p.inv.frag || 0) + 1); if (p) p.smT = performance.now() + 2200; zjSay(m.id === me.id ? '📦 你抢到空投！满血满装备' : `📦 ${zjNm(m.id)} 抢到空投！满血满装备`, 1900, 1); } if (m.id === me.id) { const I = ZJ_IT[m.ty]; sfx.ok(); fx.vib(20); if (I) zjPop(zj.me.x - Math.sin(zj.me.yaw) * 2, 1.6, zj.me.z - Math.cos(zj.me.yaw) * 2, I.e + ' ' + I.n, '#ffe08a', 1); } }
   function zjZoneTick(G, el) { // 房主：每秒扣圈外的人
     const z = zjZoneAt(G, el), out = {};
     for (const id of G.ids) { if (!zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue;
       if (zjKn(G, id)) { const k = (G.kn || {})[id]; if (k && el - k.at >= ZJ.KNOCK && !zj.bled[id]) { zj.bled[id] = 1; zj.hp[id] = 0; const m = { t: 'zjd', to: id, by: k.by, hd: 0, ds: 0, hp: 0, ar: 0, k: 1, bl: 1 }; zjOnDmg(m); zjNow(m); zjDie(G, id, k.by, 0); } continue; } // 倒地 20 秒没人救 → 淘汰
-      if (zjOutside(z, p)) { zj.hp[id] = Math.max(0, (zj.hp[id] != null ? zj.hp[id] : ZJ.HP) - z.dmg); if (id === me.id) { zj.fogHit = 0.4; sfx.tick(); } if (zj.hp[id] <= 0) { if (zjCanKnock(G, id)) { const m = { t: 'zjd', to: id, by: null, hd: 0, ds: 0, hp: 0, ar: 0, k: 0, kn: 1, z: 1 }; zjOnDmg(m); zjNow(m); zjKnock(G, id, null); } else { const m = { t: 'zjd', to: id, by: null, hd: 0, ds: 0, hp: 0, ar: 0, k: 1, z: 1 }; zjOnDmg(m); zjNow(m); zjDie(G, id, null, 0); } } } }
+      if (zjOutside(z, p)) { zj.hp[id] = Math.max(0, (zj.hp[id] != null ? zj.hp[id] : ZJ.HP) - z.dmg); if (id === me.id) { zj.fogHit = 0.4; sfx.tick(); } if (zj.hp[id] <= 0) { if (zjCanKnock(G, id)) { const m = { t: 'zjd', to: id, by: null, hd: 0, ds: 0, hp: 0, ar: 0, k: 0, kn: 1, z: 1 }; zjOnDmg(m); zjNow(m); zjKnock(G, id, null); } else { const m = { t: 'zjd', to: id, by: null, hd: 0, ds: 0, hp: 0, ar: 0, k: 1, z: 1 }; zjS(id, 'fog'); zjOnDmg(m); zjNow(m); zjDie(G, id, null, 0); } } } }
     G.ids.forEach(id => (out[id] = [Math.round(zj.hp[id] != null ? zj.hp[id] : ZJ.HP), Math.round(zj.ar[id] || 0)]));
     zjSend({ t: 'zjh', hp: out });
   }
   // ── 电脑（房主的手机算）──
   function zjBotFire(G, id, b) {
     const t = zjOf(b.tgt); if (!t) return; const d = Math.hypot(t.x - b.x, t.z - b.z), mv = t.mv > 0.2 || Math.hypot((t.nvx || 0), (t.nvz || 0)) > 0.5;
-    const pHit = clamp(0.42 - d / 220, 0.1, 0.36) * (t.c ? 0.75 : 1) * (mv ? 0.7 : 1) * (isBot(b.tgt) ? 1 : 0.8), hit = Math.random() < pHit, head = hit && Math.random() < (isBot(b.tgt) ? 0.15 : 0.08); // 电脑打真人：准一点点就好，很少爆头
+    const pHit = clamp(0.42 - d / 220, 0.1, 0.36) * (t.c ? 0.75 : 1) * (mv ? 0.7 : 1) * (isBot(b.tgt) ? 1 : 0.8) * (zj.fast ? 2.2 : 1), hit = Math.random() < pHit, head = hit && Math.random() < (isBot(b.tgt) ? 0.15 : 0.08); // 电脑打真人：准一点点就好，很少爆头
     const o = [b.x, zjEye(b), b.z]; let ty = (t.y || 0) + (t.kn ? 0.28 : head ? (t.c ? 1.1 : 1.62) : (t.c ? 0.6 : 1.05)), tx = t.x, tz = t.z;
     if (!hit) { const a = Math.random() * 6.283, k = 0.9 + Math.random() * 1.2; tx += Math.cos(a) * k; tz += Math.sin(a) * k; ty += (Math.random() - 0.3) * 1.2; }
     const dx = tx - o[0], dy = ty - o[1], dz = tz - o[2], L = Math.hypot(dx, dy, dz), dir = [dx / L, dy / L, dz / L], r = zjRay(G, id, o, dir), e = [o[0] + dir[0] * r.t, o[1] + dir[1] * r.t, o[2] + dir[2] * r.t];
-    zj.bs = (zj.bs || 0) + 1; b.mag--; b.bolt = ZJ.BOT_CD + Math.random() * 1.5; b.rev = ZJ.REV; if (b.mag <= 0) { b.rl = ZJ.RELOAD + 0.6; b.mag = ZJ.MAG; }
+    zj.bs = (zj.bs || 0) + 1; b.mag--; b.bolt = (ZJ.BOT_CD + Math.random() * 1.5) * (zj.fast ? 0.45 : 1); b.rev = ZJ.REV; if (b.mag <= 0) { b.rl = ZJ.RELOAD + 0.6; b.mag = ZJ.MAG; }
     zjTracer(id, o, e, 0); if (Math.hypot(b.x - zj.me.x, b.z - zj.me.z) < 150) sfx.shoot();
     zjHostShot(G, { t: 'zjf', id, o: o.map(v => zjNum(v, 2)), e: e.map(v => zjNum(v, 2)), ...(r.hit ? { h: r.hit, hd: r.hd } : {}), ds: Math.round(r.t) }, true);
   }
   function zjBots(G, el, dt, now) {
-    const z = zjZoneAt(G, el), nz = z.next || z;
+    const z = zjZoneAt(G, el), nz = z.next || z; zj.fast = el > 5 && G.ids.every(id => isBot(id) || !zjAlive(G, id)); // 真人都倒了：电脑打快一点，不用等
     for (const [id, b] of Object.entries(zj.bots)) {
-      if (!zjAlive(G, id)) continue;
+      if (!zjAlive(G, id)) { if (!zj.botsOff && now > (b.ckN || (b.ckN = now + 7000 + Math.random() * 9000))) { b.ckN = now + 18000 + Math.random() * 16000; const L = G.ids.filter(o => zjFoe(G, id, o) && zjAlive(G, o)), k = ((G.dead || {})[id] || {}).by, to = L.includes(k) && Math.random() < 0.6 ? k : L[Math.floor(Math.random() * L.length)]; if (to && L.length > 1 && now > zj.ckB && zjChk(id, to)) { zj.ckB = now + 20000; zjNow({ t: 'zjc', by: id, to }); } } continue; }
       b.bolt = Math.max(0, b.bolt - dt); b.rl = Math.max(0, b.rl - dt); b.rev = Math.max(0, b.rev - dt); b.think -= dt; b.mv = 0; b.mvT = Math.max(0, (b.mvT || 0) - dt);
       const kn = zjKn(G, id); b.kn = kn ? 1 : 0;
       if (!zj.botsOff && !b.frz) {
@@ -634,7 +692,8 @@
             const wantIn = zjOutside({ x: nz.x, z: nz.z, r: nz.r * 0.75 }, b) && (z.shrink || z.wait < 12 || zjOutside(z, b));
             if (!b.rvTo && (wantIn || !b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.z) < 2)) { // 去下一圈里面（找个掩体旁边）
               const M = zj.map, cov = [...M.rocks, ...M.walls, ...M.blds, ...M.trees].filter(o => Math.hypot(o.x - nz.x, o.z - nz.z) < nz.r * 0.8 && (!zj.duel || Math.abs(o.z) < 34)); // 对狙：电脑往中间的掩体走
-              if (cov.length && Math.random() < 0.7) { const o = cov[Math.floor(Math.random() * cov.length)], a = Math.random() * 6.283, rr = (o.r || Math.max(o.w || 1, o.d || 1) / 2) + (o.b ? 2.6 : 1.5); b.wp = [o.x + Math.cos(a) * rr, o.z + Math.sin(a) * rr]; }
+              const bx = zj.items.find(it => it.ty === 'box' && !zj.htaken[it.i] && el >= it.at && !zjOutside(z, it)); if (bx && Math.random() < 0.35) b.wp = [bx.x, bx.z]; // 有的电脑去抢空投
+              else if (cov.length && Math.random() < 0.7) { const o = cov[Math.floor(Math.random() * cov.length)], a = Math.random() * 6.283, rr = (o.r || Math.max(o.w || 1, o.d || 1) / 2) + (o.b ? 2.6 : 1.5); b.wp = [o.x + Math.cos(a) * rr, o.z + Math.sin(a) * rr]; }
               else { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * nz.r * 0.7; b.wp = [nz.x + Math.cos(a) * d, nz.z + Math.sin(a) * d]; }
               b.lastD = 1e9;
             }
@@ -657,7 +716,7 @@
           }
           const hpN = zj.hp[id] != null ? zj.hp[id] : ZJ.HP; if (b.inv.smoke > 0 && t && hpN < 50 && b.lastHp != null && hpN < b.lastHp) { zjBotThrow(b, id, { x: b.x + (t.x - b.x) * 0.12, z: b.z + (t.z - b.z) * 0.12 }, 'smoke'); b.mvT = 2.5; b.wp = null; } b.lastHp = hpN; // 被打痛了：丢烟雾弹躲
           zjCollide(b); zjMoveV(b, dt);
-          for (const it of zj.items) if (!zj.htaken[it.i] && Math.hypot(it.x - b.x, it.z - b.z) < ZJ.IT_R && Math.abs((b.y || 0) - zjGnd(it.x, it.z, b.y || 0)) < 1) zjHostPick(G, id, it.i);
+          for (const it of zj.items) if (!zj.htaken[it.i] && zjItOn(it, el) && Math.hypot(it.x - b.x, it.z - b.z) < ZJ.IT_R && Math.abs((b.y || 0) - zjGnd(it.x, it.z, b.y || 0)) < 1) zjHostPick(G, id, it.i);
         }
       }
       if (now - (b.sent || 0) > ZJ.SEND) { b.sent = now; zjSend(zjMsg(id, b)); }
@@ -705,7 +764,7 @@
         if (zj.jq) { zj.jq = 0; if (!kn) zjJump(m); }
         zjCollide(m); zjMoveV(m, dt);
         if (zj.rv) { const t = zjOf(zj.rv.to); if (kn || !t || !zjKn(G, zj.rv.to) || Math.hypot(t.x - m.x, t.z - m.z) > ZJ.REV_R + 0.5) zj.rv = null; else { zj.rv.t += dt; if (zj.rv.t >= ZJ.REVIVE) { const to = zj.rv.to; zj.rv = null; if (role === 'host') zjRevive(G, me.id, to); else zjNow({ t: 'zjrv', id: me.id, to }); } } } // 按住「救」
-        if (!kn) for (const it of zj.items) if (!zj.taken[it.i] && !zj.claim[it.i] && Math.hypot(it.x - m.x, it.z - m.z) < ZJ.IT_R && Math.abs((m.y || 0) - zjGnd(it.x, it.z, m.y || 0)) < 1) { zj.claim[it.i] = now; if (role === 'host') zjHostPick(G, me.id, it.i); else zjNow({ t: 'zjp', id: me.id, i: it.i }); }
+        if (!kn) for (const it of zj.items) if (!zj.taken[it.i] && !zj.claim[it.i] && zjItOn(it, el) && Math.hypot(it.x - m.x, it.z - m.z) < ZJ.IT_R && Math.abs((m.y || 0) - zjGnd(it.x, it.z, m.y || 0)) < 1) { zj.claim[it.i] = now; if (role === 'host') zjHostPick(G, me.id, it.i); else zjNow({ t: 'zjp', id: me.id, i: it.i }); }
         if (m.scoped && zj.r3 && ZJ.AA) zjAssist(G, dt);
       }
       if (now - zj.sent > ZJ.SEND) { zj.sent = now; zjSend(zjMsg(me.id, m)); }
@@ -720,7 +779,7 @@
     if (G.ph === 'play') zjNades(G, Math.min(0.25, rdt)); /* 手雷照真时间飞：每台手机一样 */
     for (const t of zj.tr) t.t += dt; zj.tr = zj.tr.filter(t => t.t < 0.45);
     zjDraw(G, el, dt);
-    if (now - zj.hud > 80) { zj.hud = now; zjHud(G, el); }
+    if (now - zj.hud > 80) { zj.hud = now; zjNews(G, el); zjHud(G, el); }
   }
   function zjAssist(G, dt) { // 开镜时轻轻吸住准星附近（镜框 35% 以内）的敌人胸口，不会太难
     const m = zj.me, o = [m.x, zjEye(m), m.z], thr = (m.sc ? ZJ.SCF2 : ZJ.SCF) * Math.PI / 180 * 0.35; let best = null;
@@ -735,8 +794,14 @@
       const f = zjDir(p.yaw || 0, p.pitch || 0), cs = (f[0] * dx + f[1] * dy + f[2] * dz) / d; if (cs < Math.cos(0.05 + 0.6 / d)) continue;
       if (zjRayCover(e, [dx / d, dy / d, dz / d], d) < d - 0.5) continue; if (zj.smokes.length && zjSmokeHit(e, my)) continue;
       if (!best || d < best.d) best = { d, p }; }
-    if (!best) return ''; const a = Math.atan2(-(best.p.x - m.x), -(best.p.z - m.z)), r = Math.atan2(Math.sin(a - m.yaw), Math.cos(a - m.yaw)), side = Math.abs(r) < 0.6 ? '前面' : Math.abs(r) > 2.4 ? '后面' : r > 0 ? '左边' : '右边';
-    return `👁️ 有人开镜瞄你（${side}）`;
+    if (!best) return '';
+    return `👁️ 有人开镜瞄你（${zjSideOf(best.p)}）`;
+  }
+  function zjNews(G, el) {
+    if (G.ph === 'play' && el >= 0) { // 📦 空投、👑 头号目标
+      const bx = zj.items.find(it => it.ty === 'box'); if (bx && el >= bx.at && el < bx.at + 20 && !zj.boxW && !zj.taken[bx.i]) { zj.boxW = 1; sfx.big(); zjSay('📦 空投来了！先到先得，看地图黄点', 2300, 1); }
+      const bs = zjBoss(G); if (bs !== zj.bossW) { zj.bossW = bs; if (bs) { sfx.drum(); zjSay(bs === me.id ? '👑 你打倒 3 个了！大家地图看得到你' : `👑 ${zjNm(bs)} 打倒 3 个了！去地图找他`, 2200, 1); } }
+    }
   }
   function zjHud(G, el) {
     const cv = $('#zjCv'); if (!cv) return; const m = zj.me, alive = zjAlive(G, me.id), inG = G.ids.includes(me.id), z = zjZoneAt(G, Math.max(0, el)), dead = inG && !alive && G.ph === 'play';
@@ -765,28 +830,32 @@
     set('#zjCrouch', e => e.classList.toggle('on', !!m.c));
     const nowp = performance.now(); if (zj.feed.some(f => nowp - f.t > 7000)) { zj.feed = zj.feed.filter(f => nowp - f.t <= 7000); zj.feedDirty = 1; }
     if (zj.feedDirty) { zj.feedDirty = 0; set('#zjFeed', e => (e.innerHTML = zj.feed.map(f => `<div class="${f.me ? 'me' : ''}">${f.h}</div>`).join(''))); }
+    const spc = G.ph === 'play' && el >= 0 && !alive ? zjSpec(G) : null;
+    set('#zjGh', e => { e.classList.toggle('on', !!spc); if (!spc) return; const nowq = performance.now(), cd = Math.ceil((zj.ckN - nowq) / 1000), h1 = `👻 正在看 ${zjNm(spc)}${zj.foe === spc ? ' 😡' : ''}`, b1 = e.querySelector('b'), c = e.querySelector('.ck'); if (b1.innerHTML !== h1) b1.innerHTML = h1; if (c) { const t = cd > 0 ? `🐔 等 ${cd} 秒` : '🐔 丢尖叫鸡'; if (c.textContent !== t) c.textContent = t; c.classList.toggle('no', cd > 0 || !zjFoe(G, me.id, spc)); } });
     // 中间的字：倒数 / 上一局结果 / 你倒下了
     let h = '';
     if (G.ph === 'play' && el < 0) {
       const rd = G.round || 1;
-      if (rd > 1 && el < -3.4 && G.kind === 'duel') { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : esc(zjSide(G, rw)) + ' 赢'}</h5><h4 class="sc"><i style="color:${ZJ_TC[0]}">${W('0')}</i> : <i style="color:${ZJ_TC[1]}">${W('1')}</i></h4><p>${esc(zjSide(G, 0))} vs ${esc(zjSide(G, 1))}</p><p class="m">先赢 ${zjWin(G)} 局 · 满血重来</p>`; } // 对狙：大大的比分，然后 3、2、1
-      else if (rd > 1 && el < -3.4) { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : G.team ? ZJ_TN[+rw] + ' 赢' : esc(zjName(rw)) + ' 赢'}</h5><p>${G.team ? `🔴 ${W('0')} : ${W('1')} 🔵` : G.ids.filter(id => W(id)).sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${esc(zjName(id).slice(0, 5))} ${W(id)}`).join(' · ') || '还没人赢过'}</p><p class="m">先赢 ${zjWin(G)} 局 · 大家满血重来</p>`; }
+      if (rd > 1 && el < -3.4 && G.kind === 'duel') { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : esc(zjSide(G, rw)) + ' 赢'}</h5><h4 class="sc"><i style="color:${ZJ_TC[0]}">${W('0')}</i> : <i style="color:${ZJ_TC[1]}">${W('1')}</i></h4><p>${esc(zjSide(G, 0))} vs ${esc(zjSide(G, 1))}</p><p class="m">先赢 ${zjWin(G)} 局 · 满血重来${(G.hlp || []).length ? ' · 落后那边送 🛡️' : ''}</p>`; } // 对狙：大大的比分，然后 3、2、1
+      else if (rd > 1 && el < -3.4) { const W = k => (G.wins || {})[k] || 0, rw = G.rw; h = `<h5>第 ${rd - 1} 局：${rw == null ? '平手' : G.team ? ZJ_TN[+rw] + ' 赢' : esc(zjName(rw)) + ' 赢'}</h5><p>${G.team ? `🔴 ${W('0')} : ${W('1')} 🔵` : G.ids.filter(id => W(id)).sort((a, b) => W(b) - W(a)).slice(0, 4).map(id => `${esc(zjName(id).slice(0, 5))} ${W(id)}`).join(' · ') || '还没人赢过'}</p><p class="m">先赢 ${zjWin(G)} 局 · 大家满血重来</p>${(G.hlp || []).length ? `<p class="m">🛡️ 上一局先倒，送护甲：${G.hlp.map(zjNm).join('、')}</p>` : ''}`; }
       else { const tip = zjSet.hold ? '🔭 按住开镜，放手开枪' : '🔭 点一下开镜 · 🔥 开枪', duel = G.kind === 'duel';
         h = `<h4>${Math.ceil(-el)}</h4>${rd === 1 ? `<p>${duel ? `⚔️ 对狙 · 先赢 ${zjWin(G)} 局：${esc(zjSide(G, 0))} vs ${esc(zjSide(G, 1))}` : `最后站着的赢${G.team ? `（你是 ${ZJ_TN[G.team[me.id]] || '观众'}）` : ''}`}</p><p class="m">${tip} · ⚙️ 可以开陀螺仪</p>` : `<p>第 ${rd} 局${duel ? ` · <i style="font-style:normal;color:${ZJ_TC[0]}">${(G.wins || {})['0'] || 0}</i> : <i style="font-style:normal;color:${ZJ_TC[1]}">${(G.wins || {})['1'] || 0}</i>` : ''}</p>`}`; }
     } else if (alive && zjKn(G, me.id)) { const k = (G.kn || {})[me.id], left = Math.max(0, Math.ceil(ZJ.KNOCK - (el - (k ? k.at : el)))); h = `<h5>🆘 你倒地了 · 还有 ${left} 秒</h5><p class="m">慢慢爬去队友那边，队友按住「救」4 秒就起来</p>`; }
-    else if (dead) { const d = (G.dead || {})[me.id]; h = `<h5>你倒下了${d && d.n ? ` · 第 ${d.n} 名` : ''}</h5><p class="m">${d && d.by ? `被 ${esc(zjName(d.by))} 打倒` : '被雾吞了'} · 看别人打，等下一局</p>`; }
+    else if (dead) { const d = (G.dead || {})[me.id]; h = `<h5>你倒下了${d && d.n ? ` · 第 ${d.n} 名` : ''}</h5><p class="m">${d && d.by ? `被 ${esc(zjName(d.by))} 打倒` : '被雾吞了'} · 用 🐔 尖叫鸡报仇</p>`; }
     else if (G.ph === 'play' && !inG) h = '<p class="m">你在旁边看</p>';
-    set('#zjMsg', e => { if (zj.msgH !== h) { zj.msgH = h; e.innerHTML = h; e.classList.toggle('on', !!h); } });
+    const mo = !!h && !(dead && performance.now() - zj.dT > 3200); set('#zjMsg', e => { if (zj.msgH !== h) { zj.msgH = h; e.innerHTML = h; } e.classList.toggle('on', mo); }); // 倒下的字 3 秒后收起来，不要挡着看
+    set('#zjSay', e => { const n = zj.note, on = !!n && n.t > performance.now() && !mo && G.ph === 'play'; if (on && e._h !== n.h + n.t) { e._h = n.h + n.t; e.innerHTML = n.h; e.classList.remove('on'); void e.offsetWidth; } e.classList.toggle('on', on); });
     zjMini(G, el, z);
   }
   function zjMini(G, el, z) { // 小地图：岛、圈、下一圈、自己、队友、刚开枪的人（红点）
     const c = $('#zjMap'); if (!c) return; const W = c.clientWidth || 84, dpr = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(W * dpr)) { c.width = c.height = Math.round(W * dpr); }
     const x = c.getContext('2d'), k = W / 2 / (zj.R + 6), X = v => W / 2 + v * k; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
-    x.fillStyle = '#123038'; x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.fill();
-    x.fillStyle = '#4f5f3b'; x.beginPath(); x.arc(W / 2, W / 2, zj.R * k, 0, 7); x.fill();
-    x.fillStyle = 'rgba(30,24,18,.7)'; for (const b of zj.map.blds) x.fillRect(X(b.x0), X(b.z0), b.w * k + 0.5, b.d * k + 0.5);
+    x.fillStyle = '#2f8fae'; x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.fill();
+    x.fillStyle = '#6fae4c'; x.beginPath(); x.arc(W / 2, W / 2, zj.R * k, 0, 7); x.fill();
+    x.fillStyle = 'rgba(120,52,40,.85)'; for (const b of zj.map.blds) x.fillRect(X(b.x0), X(b.z0), b.w * k + 0.5, b.d * k + 0.5);
     if (el >= 0 || G.round) { x.save(); x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.moveTo(X(z.x) + Math.max(0, z.r) * k, X(z.z)); x.arc(X(z.x), X(z.z), Math.max(0, z.r) * k, 0, 7, true); x.fillStyle = 'rgba(120,40,170,.4)'; x.fill(); x.restore(); x.strokeStyle = '#e9f3ff'; x.lineWidth = 1.2; x.beginPath(); x.arc(X(z.x), X(z.z), Math.max(0.5, z.r * k), 0, 7); x.stroke(); if (z.next) { x.setLineDash([3, 3]); x.strokeStyle = 'rgba(246,226,168,.8)'; x.beginPath(); x.arc(X(z.next.x), X(z.next.z), Math.max(0.5, z.next.r * k), 0, 7); x.stroke(); x.setLineDash([]); } }
-    for (const id of G.ids) { if (id === me.id || !zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue; const ally = !zjFoe(G, me.id, id); if (!ally && !(p.rev > 0)) continue; x.fillStyle = ally ? ZJ_TC[G.team[id]] || '#4c7dff' : '#ff5b4a'; x.beginPath(); x.arc(X(p.x), X(p.z), ally ? 2.5 : 2.2, 0, 7); x.fill(); }
+    for (const id of G.ids) { if (id === me.id || !zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue; const ally = !zjFoe(G, me.id, id), bs = zj.bossW === id; if (!ally && !(p.rev > 0) && !bs) continue; x.fillStyle = ally ? ZJ_TC[G.team[id]] || '#4c7dff' : bs ? '#ffd23c' : '#ff3b2a'; x.beginPath(); x.arc(X(p.x), X(p.z), ally ? 2.5 : bs ? 3.6 : 2.6, 0, 7); x.fill(); if (bs) { x.font = '9px sans-serif'; x.textAlign = 'center'; x.fillText('👑', X(p.x), X(p.z) - 4); } }
+    for (const it of zj.items) if (it.at && el >= it.at && !zj.taken[it.i] && (el * 2 | 0) % 2) { x.fillStyle = '#ffe14d'; x.strokeStyle = '#5a3a00'; x.lineWidth = 1; x.fillRect(X(it.x) - 3, X(it.z) - 3, 6, 6); x.strokeRect(X(it.x) - 3, X(it.z) - 3, 6, 6); }
     const m = zj.me; if (zjAlive(G, me.id)) { x.save(); x.translate(X(m.x), X(m.z)); x.rotate(-m.yaw); x.fillStyle = '#ffe08a'; x.beginPath(); x.moveTo(0, -5); x.lineTo(3.6, 3.5); x.lineTo(-3.6, 3.5); x.closePath(); x.fill(); x.restore(); }
   }
   // ── 画：3D 或 2D；名字 / 字 画在上面那层 2D ──
@@ -802,46 +871,51 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
     if (zj.r3) for (const id of G.ids) {
       if (id === me.id || !zjAlive(G, id)) continue; const p = zjOf(id); if (!p) continue; const ally = !zjFoe(G, me.id, id), d = Math.hypot(p.x - m.x, p.z - m.z);
-      if (!ally && (!myAlive ? false : (d > (m.scoped ? 160 : 55) || !zjSeen(G, me.id, id)))) continue;
-      const q = P(p.x, (p.y || 0) + (p.kn ? 0.8 : p.c ? 1.35 : 1.9) + 0.25, p.z); if (q.z > 1 || q.z < -1 || q.x < -40 || q.x > W + 40) continue;
-      ctx.font = '700 11px sans-serif'; const s = (ally ? '' : '') + pname(id).slice(0, 6), hp = Math.max(0, zj.hp[id] != null ? zj.hp[id] : ZJ.HP);
+      if (!ally && (!myAlive ? d > 90 && id !== zj.sp : (d > (m.scoped ? 160 : 55) || !zjSeen(G, me.id, id)))) continue;
+      const q = P(p.x, (p.y || 0) + (p.kn ? 0.8 : p.c ? 1.35 : 1.9) + 0.3, p.z); if (q.z > 1 || q.z < -1 || q.x < -40 || q.x > W + 40) continue;
+      ctx.font = '700 11px sans-serif'; const s = (zj.bossW === id ? '👑' : zj.foe === id ? '😡' : '') + pname(id).slice(0, 6), hp = Math.max(0, zj.hp[id] != null ? zj.hp[id] : ZJ.HP);
       ctx.strokeText(s, q.x, q.y - 5); ctx.fillStyle = ally ? (ZJ_TC[G.team[id]] || '#9cc0ff') : '#ffd9d2'; ctx.fillText(s, q.x, q.y - 5);
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(q.x - 17, q.y - 3, 34, 4); ctx.fillStyle = ally ? '#7ec8ff' : hp > 45 ? '#8fe3a8' : '#ff7b6b'; ctx.fillRect(q.x - 17, q.y - 3, 34 * hp / ZJ.HP, 4);
     }
-    ctx.textBaseline = 'middle';
+    ctx.textBaseline = 'middle'; const nw = performance.now();
+    for (const id in zj.ckT) { if (zj.ckT[id] < nw || (id === me.id && zj.r3) || !zjAlive(G, id)) continue; const p = zjOf(id), q = p && P(p.x, (p.y || 0) + 2.5, p.z); if (!q || q.z > 1) continue; ctx.font = '26px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('🐔', q.x, q.y - 14 - Math.abs(Math.sin(nw / 110)) * 9); } // 尖叫鸡：隔着墙也看得到
+    for (const it of zj.items) { if (!it.at || zj.taken[it.i]) continue; const e0 = zjEl(G); if (e0 < it.at) continue; const y = Math.max(0, (it.at + ZJ.DROPF - e0) * 6), q = P(it.x, y + 2.6, it.z), d = Math.round(Math.hypot(it.x - m.x, it.z - m.z)); if (q.z > 1 || q.x < 0 || q.x > W) continue; ctx.font = '800 12px sans-serif'; ctx.lineWidth = 3; ctx.strokeText(`📦 ${d} 米`, q.x, q.y); ctx.fillStyle = '#ffe14d'; ctx.fillText(`📦 ${d} 米`, q.x, q.y); }
+    if (zj.hitD && zj.hitD.t > nw && zj.r3 && myAlive) { const a = -(zj.hitD.a - m.yaw), R = Math.min(W, H) * 0.3; ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(a); ctx.globalAlpha = Math.min(1, (zj.hitD.t - nw) / 500); ctx.fillStyle = '#ff4a3d'; ctx.beginPath(); ctx.moveTo(0, -R - 16); ctx.quadraticCurveTo(26, -R - 6, 40, -R + 8); ctx.quadraticCurveTo(0, -R - 2, -40, -R + 8); ctx.quadraticCurveTo(-26, -R - 6, 0, -R - 16); ctx.fill(); ctx.restore(); } // 哪一边打来的
+    ctx.strokeStyle = 'rgba(0,0,0,.75)';
     for (const e of zj.fx) { e.t += dt; const q = P(e.x, e.y, e.z); if (q.z > 1) continue; ctx.globalAlpha = Math.max(0, 1 - e.t / 1.1); ctx.font = `900 ${e.big ? 22 : 16}px sans-serif`; ctx.lineWidth = 4; ctx.strokeText(e.txt, q.x, q.y - e.t * 34); ctx.fillStyle = e.c; ctx.fillText(e.txt, q.x, q.y - e.t * 34); }
     ctx.globalAlpha = 1; zj.fx = zj.fx.filter(e => e.t < 1.1);
   }
   function zj2Draw(ctx, G, el, dt, W, H) { // 2D 俯视（3D 载不到 / 太卡）：北在上，你看的方向有一条线；开镜 = 看更远
     const m = zj.me, alive = zjAlive(G, me.id), sc = !!(m.scoped && alive), s = (sc ? 2.4 : 6) * clamp(Math.min(W, H) / 390, 0.75, 1.6), M = zj.map, now = performance.now() / 1000;
-    let tx, tz; if (alive) { const D = Math.min(W, H) / s, f = sc ? 0.34 : 0.14; tx = m.x - Math.sin(m.yaw) * D * f; tz = m.z - Math.cos(m.yaw) * D * f; } else { const z = zjZoneAt(G, Math.max(0, el)); tx = z.x; tz = z.z; }
+    let tx, tz; if (alive) { const D = Math.min(W, H) / s, f = sc ? 0.34 : 0.14; tx = m.x - Math.sin(m.yaw) * D * f; tz = m.z - Math.cos(m.yaw) * D * f; } else { const q = el >= 0 && G.ph === 'play' && zjSpec(G), p = q && zjOf(q), z = p || zjZoneAt(G, Math.max(0, el)); tx = z.x; tz = z.z; }
     if (!zj.cam) zj.cam = { x: tx, z: tz }; const kc = Math.min(1, dt * 8); zj.cam.x += (tx - zj.cam.x) * kc; zj.cam.z += (tz - zj.cam.z) * kc;
     const X = x => W / 2 + (x - zj.cam.x) * s, Y = z => H / 2 + (z - zj.cam.z) * s;
-    ctx.fillStyle = '#0f2a33'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#a8966c'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R + 3) * s, 0, 7); ctx.fill();
-    ctx.fillStyle = '#4c5d39'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R - 4) * s, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(40,58,28,.75)'; for (const g of M.grass) { ctx.beginPath(); ctx.arc(X(g.x), Y(g.z), g.r * s, 0, 7); ctx.fill(); }
-    for (const it of zj.items) { if (zj.taken[it.i]) continue; const b = Math.sin(now * 3 + it.i) * 1.5; ctx.fillStyle = 'rgba(246,226,168,.9)'; ctx.beginPath(); ctx.arc(X(it.x), Y(it.z) + b, Math.max(7, 0.9 * s), 0, 7); ctx.fill(); ctx.font = `${Math.round(Math.max(10, 1.1 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ZJ_IT[it.ty].e, X(it.x), Y(it.z) + b); }
+    ctx.fillStyle = '#3fb4d2'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f0dca4'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R + 3) * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#86c65c'; ctx.beginPath(); ctx.arc(X(0), Y(0), (zj.R - 4) * s, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(66,138,48,.7)'; for (const g of M.grass) { ctx.beginPath(); ctx.arc(X(g.x), Y(g.z), g.r * s, 0, 7); ctx.fill(); }
+    { const k = zjDuck(G, Math.max(0, el)); ctx.font = `${Math.round(5 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('🦆', X(k.x), Y(k.z)); }
+    for (const it of zj.items) { if (zj.taken[it.i] || (it.at && el < it.at + ZJ.DROPF)) continue; const b = Math.sin(now * 3 + it.i) * 1.5; ctx.fillStyle = 'rgba(246,226,168,.9)'; ctx.beginPath(); ctx.arc(X(it.x), Y(it.z) + b, Math.max(7, 0.9 * s), 0, 7); ctx.fill(); ctx.font = `${Math.round(Math.max(10, 1.1 * s))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ZJ_IT[it.ty].e, X(it.x), Y(it.z) + b); }
     // 人（看得到的才画）
     for (const id of G.ids) {
       const p = zjOf(id); if (!p) continue; const mine = id === me.id, dead = !zjAlive(G, id); if (dead && !mine) { if (!zj.dead[id]) continue; }
       if (!mine && !dead && alive && !zjSeen(G, me.id, id)) continue; if (mine && dead) continue;
       const x = X(p.x), y = Y(p.z), r = Math.max(5, 0.45 * s), ally = !zjFoe(G, me.id, id);
       if (!dead) { const yw = mine ? m.yaw : p.yaw || 0, L = (p.scoped ? 9 : 4.5) * s, hw = p.scoped ? 0.12 : 0.4; ctx.fillStyle = mine ? 'rgba(246,226,168,.16)' : ally ? 'rgba(120,170,255,.16)' : p.scoped ? 'rgba(255,70,60,.3)' : 'rgba(255,120,110,.18)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.sin(yw - hw) * L, y - Math.cos(yw - hw) * L); ctx.lineTo(x - Math.sin(yw + hw) * L, y - Math.cos(yw + hw) * L); ctx.closePath(); ctx.fill(); zj.wedges = (zj.wedges || 0) + 1; } // 看的方向（扇形）；开镜 = 红色长条
-      ctx.globalAlpha = dead ? 0.35 : 1; ctx.fillStyle = mine ? '#ffe08a' : ally ? (ZJ_TC[G.team[id]] || '#4c7dff') : '#e5484d'; ctx.beginPath(); ctx.arc(x, y, r * (p.c ? 0.85 : 1), 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.globalAlpha = dead ? 0.35 : 1; ctx.fillStyle = mine ? '#ffe08a' : ally ? (ZJ_TC[G.team[id]] || '#4c7dff') : '#e5484d'; ctx.beginPath(); ctx.arc(x, y, r * (p.c ? 0.85 : 1), 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); { const hd = zjHead(id, zjMood(G, id, p, dead, el)), z = r * 2.7 * (p.c ? 0.85 : 1); if (hd) ctx.drawImage(hd, x - z / 2, y - z * 0.56, z, z); }
       if (!dead) { ctx.strokeStyle = mine ? '#ffe08a' : 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.sin(p.yaw) * r * 2, y - Math.cos(p.yaw) * r * 2); ctx.stroke(); }
       if (p.kn && !dead) { ctx.font = `${Math.round(Math.max(11, r * 1.6))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🆘', x + r * 1.4, y - r * 1.2); }
-      if (!mine && !dead) { ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const nm = pname(id).slice(0, 5); ctx.strokeText(nm, x, y - r - 2); ctx.fillStyle = '#fff'; ctx.fillText(nm, x, y - r - 2); }
+      if (!mine && !dead) { ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const nm = pname(id).slice(0, 5); ctx.strokeText(nm, x, y - r * 1.5 - 2); ctx.fillStyle = '#fff'; ctx.fillText(nm, x, y - r * 1.5 - 2); }
       ctx.globalAlpha = 1;
     }
-    for (const t of M.trees) { ctx.fillStyle = 'rgba(30,52,34,.92)'; ctx.beginPath(); ctx.arc(X(t.x), Y(t.z), 1.5 * s, 0, 7); ctx.fill(); }
+    for (const t of M.trees) { ctx.fillStyle = 'rgba(52,122,58,.92)'; ctx.beginPath(); ctx.arc(X(t.x), Y(t.z), 1.5 * s, 0, 7); ctx.fill(); }
     const inR = o => m.x > o.x0 && m.x < o.x1 && m.z > o.z0 && m.z < o.z1 && (m.y || 0) < o.y0; // 我在这个屋顶下面
-    for (const b of M.box) { if (b.k === 'rf') continue; ctx.fillStyle = b.k === 'st' ? '#b9b1a3' : b.k === 'hw' ? '#5d544a' : '#9a9387'; ctx.fillRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); }
-    for (const b of M.box) { if (b.k !== 'rf') continue; ctx.globalAlpha = inR(b) ? 0.1 : 0.42; ctx.fillStyle = '#4d443a'; ctx.fillRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); ctx.globalAlpha = 1; ctx.strokeStyle = '#3a332c'; ctx.lineWidth = 2; ctx.strokeRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); } // 屋顶半透明：看得到里面的人
+    for (const b of M.box) { if (b.k === 'rf') continue; ctx.fillStyle = b.k === 'st' ? '#e8cfa4' : b.k === 'hw' ? '#a8795a' : '#d9c49a'; ctx.fillRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); }
+    for (const b of M.box) { if (b.k !== 'rf') continue; ctx.globalAlpha = inR(b) ? 0.1 : 0.42; ctx.fillStyle = '#ff7b6b'; ctx.fillRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); ctx.globalAlpha = 1; ctx.strokeStyle = '#8a3a30'; ctx.lineWidth = 2; ctx.strokeRect(X(b.x0), Y(b.z0), b.w * s, b.d * s); } // 屋顶半透明：看得到里面的人
     for (const n of zj.nades) { ctx.fillStyle = n.k === 'frag' ? '#3f5a2a' : '#c9ccd0'; ctx.beginPath(); ctx.arc(X(n.p[0]), Y(n.p[2]) - n.p[1] * s * 0.4, Math.max(3, 0.25 * s), 0, 7); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.stroke(); }
     for (const c of zj.smokes) { ctx.fillStyle = `rgba(205,205,198,${Math.min(0.9, c.r / ZJ.SMOKE_R)})`; ctx.beginPath(); ctx.arc(X(c.x), Y(c.z), c.r * s, 0, 7); ctx.fill(); } // 烟雾
     for (const b of zj.boom) { ctx.fillStyle = `rgba(255,150,50,${Math.max(0, 0.8 - b.t)})`; ctx.beginPath(); ctx.arc(X(b.x), Y(b.z), ZJ.FRAG_R * s * Math.min(1, 0.4 + b.t * 3), 0, 7); ctx.fill(); }
-    for (const o of M.rocks) { ctx.fillStyle = '#7d8082'; ctx.beginPath(); ctx.arc(X(o.x), Y(o.z), o.r * s, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(X(o.x - o.r * 0.25), Y(o.z - o.r * 0.25), o.r * 0.45 * s, 0, 7); ctx.fill(); }
+    for (const o of M.rocks) { ctx.fillStyle = '#b4b8c4'; ctx.beginPath(); ctx.arc(X(o.x), Y(o.z), o.r * s, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(X(o.x - o.r * 0.25), Y(o.z - o.r * 0.25), o.r * 0.45 * s, 0, 7); ctx.fill(); }
     // 弹道
     for (const t of zj.tr) { ctx.globalAlpha = Math.max(0, 1 - t.t / 0.45); ctx.strokeStyle = t.mine ? '#fff3c4' : '#ffb08a'; ctx.lineWidth = t.mine ? 2.5 : 2; ctx.beginPath(); ctx.moveTo(X(t.o[0]), Y(t.o[2])); ctx.lineTo(X(t.e[0]), Y(t.e[2])); ctx.stroke(); } ctx.globalAlpha = 1;
     // 圈：外面一层雾
@@ -855,78 +929,83 @@
   // ── 3D ──
   function zjGroundCanvas() { // 岛的地面：沙滩、草地、草丛（深色）、房子的水泥地、小路
     const N = 1024, R = zj.R + 4, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / (2 * R), X = v => (v + R) * k, M = zj.map;
-    x.fillStyle = '#ab9a70'; x.fillRect(0, 0, N, N);
-    const g = x.createRadialGradient(N / 2, N / 2, (zj.R - 9) * k, N / 2, N / 2, (zj.R - 2) * k); g.addColorStop(0, '#4f6239'); g.addColorStop(1, '#ab9a70'); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, (zj.R - 2) * k, 0, 7); x.fill();
+    x.fillStyle = '#f3dfa6'; x.fillRect(0, 0, N, N);
+    const g = x.createRadialGradient(N / 2, N / 2, (zj.R - 9) * k, N / 2, N / 2, (zj.R - 2) * k); g.addColorStop(0, '#86c95a'); g.addColorStop(1, '#f3dfa6'); x.fillStyle = g; x.beginPath(); x.arc(N / 2, N / 2, (zj.R - 2) * k, 0, 7); x.fill();
     let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 9000; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (zj.R - 8); x.fillStyle = rnd() < 0.5 ? 'rgba(30,42,22,.22)' : 'rgba(200,210,150,.10)'; x.fillRect(X(Math.cos(a) * d), X(Math.sin(a) * d), 2 + rnd() * 4, 1 + rnd() * 3); }
-    x.strokeStyle = 'rgba(140,122,88,.55)'; x.lineCap = 'round'; x.lineWidth = 2.4 * k; const B = M.blds.slice().sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)); x.beginPath(); B.forEach((b, i) => (i ? x.lineTo(X(b.x), X(b.z)) : x.moveTo(X(b.x), X(b.z)))); x.closePath(); x.stroke();
-    for (const gr of M.grass) { x.fillStyle = 'rgba(52,72,30,.85)'; x.beginPath(); x.arc(X(gr.x), X(gr.z), gr.r * k, 0, 7); x.fill(); }
-    for (const b of M.blds) { x.fillStyle = '#6d665b'; x.fillRect(X(b.x0 - 1.2), X(b.z0 - 1.2), (b.w + 2.4) * k, (b.d + 2.4) * k); }
+    for (let i = 0; i < 9000; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (zj.R - 8); const fl = i % 9 === 0; x.fillStyle = fl ? ['#fff6d8', '#ffd0dc', '#ffe27a'][i % 3] : rnd() < 0.5 ? 'rgba(48,120,40,.22)' : 'rgba(236,255,170,.22)'; if (fl) { x.beginPath(); x.arc(X(Math.cos(a) * d), X(Math.sin(a) * d), 1.6, 0, 7); x.fill(); continue; } x.fillRect(X(Math.cos(a) * d), X(Math.sin(a) * d), 2 + rnd() * 4, 1 + rnd() * 3); }
+    x.strokeStyle = 'rgba(240,214,156,.8)'; x.lineCap = 'round'; x.lineWidth = 2.4 * k; const B = M.blds.slice().sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)); x.beginPath(); B.forEach((b, i) => (i ? x.lineTo(X(b.x), X(b.z)) : x.moveTo(X(b.x), X(b.z)))); x.closePath(); x.stroke();
+    for (const gr of M.grass) { x.fillStyle = 'rgba(74,152,54,.85)'; x.beginPath(); x.arc(X(gr.x), X(gr.z), gr.r * k, 0, 7); x.fill(); }
+    for (const b of M.blds) { x.fillStyle = '#ead6b0'; x.fillRect(X(b.x0 - 1.2), X(b.z0 - 1.2), (b.w + 2.4) * k, (b.d + 2.4) * k); }
     return c;
   }
-  function zj3Off() { if (!zj || !zj.r3) return; try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} zj.r3 = null; zj.no3d = 1; zj.cam = null; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
+  function zj3Off() { if (!zj || !zj.r3) return; zjManOff(zj.r3); try { zj.r3.renderer.dispose(); zj.r3.renderer.domElement.remove(); } catch {} zj.r3 = null; zj.no3d = 1; zj.cam = null; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
   function zj3Init() { if (zj && !zj.r3 && !zj.mk3 && !zj.no3d && window.THREE) zj.mk3 = zj3InitG(); } // 一格做一点（gfxMkGo）
   function* zj3InitG() { // 起 3D：海、岛、石头、矮墙、小房子、树、高草、圈、手上的枪
     const T = THREE, M = zj.map; let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch { zj.no3d = 1; return; } zj.mkR = renderer;
     yield; renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    yield; const scene = new T.Scene(), sky = 0x1b2a33; scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 80, 340);
+    yield; const scene = new T.Scene(), bg = document.createElement('canvas'); bg.width = 4; bg.height = 256; { const x = bg.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#3fa9ec'); q.addColorStop(0.45, '#a6e0fb'); q.addColorStop(0.62, '#e2f6ff'); x.fillStyle = q; x.fillRect(0, 0, 4, 256); } const sky = new T.CanvasTexture(bg); sky.colorSpace = T.SRGBColorSpace; scene.background = sky; scene.fog = new T.Fog(0xcdeefb, 90, 400);
     yield; const cam = new T.PerspectiveCamera(60, 1, 0.05, 900); cam.rotation.order = 'YXZ'; scene.add(cam);
-    yield; scene.add(new T.HemisphereLight(0xd6e4ff, 0x3a3226, 0.95)); const sun = new T.DirectionalLight(0xffdcae, 1.15); sun.position.set(-60, 70, 40); scene.add(sun);
+    yield; scene.add(new T.HemisphereLight(0xffffff, 0xc9c08a, 1.05)); const sun = new T.DirectionalLight(0xfff0cc, 1.1); sun.position.set(-60, 70, 40); scene.add(sun);
     yield; const L = c => new T.MeshLambertMaterial({ color: c }), obj = new T.Object3D();
-    yield; const inst = (geo, mat, list, f) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
-    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x123843)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
+    yield; const tint = new T.Color(), inst = (geo, mat, list, f, cl) => { if (!list.length) return null; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1); f(obj, q, i); obj.updateMatrix(); im.setMatrixAt(i, obj.matrix); if (cl) im.setColorAt(i, tint.set(cl[i % cl.length])); }); scene.add(im); return im; }; // 一样的东西一次画完（手机比较顺）
+    yield; const water = new T.Mesh(new T.PlaneGeometry(1600, 1600), L(0x34b0d0)); water.rotation.x = -Math.PI / 2; water.position.y = -0.5; scene.add(water);
     yield; const tex = new T.CanvasTexture(zjGroundCanvas()); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
     yield; const isl = new T.Mesh(new T.CircleGeometry(zj.R + 4, 80), new T.MeshLambertMaterial({ map: tex })); isl.rotation.x = -Math.PI / 2; scene.add(isl);
-    yield; const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0x8c7b57)); rim.position.y = -0.5; scene.add(rim);
+    yield; const rim = new T.Mesh(new T.CylinderGeometry(zj.R + 4, zj.R + 10, 1, 80, 1, true), L(0xe8cf92)); rim.position.y = -0.5; scene.add(rim);
     yield; let s = 21; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     yield; const hills = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + rnd(), d = 280 + rnd() * 90; return [Math.cos(a) * d, Math.sin(a) * d, 30 + rnd() * 40, 25 + rnd() * 35]; });
-    yield; inst(new T.ConeGeometry(1, 1, 6), L(0x25363c), hills, (o, [x, z, w, h]) => { o.position.set(x, h / 2 - 1, z); o.scale.set(w, h, w); });
-    yield; inst(new T.DodecahedronGeometry(1, 0), L(0x7b7e7f), M.rocks, (o, r) => { o.position.set(r.x, r.r * 0.45, r.z); o.rotation.set(r.a, r.a * 2, 0); o.scale.set(r.r, r.r * 0.9, r.r); });
+    yield; inst(new T.SphereGeometry(1, 10, 5, 0, 6.2832, 0, 1.5708), L(0xffffff), hills, (o, [x, z, w, h]) => { o.position.set(x, -1, z); o.scale.set(w, h * 0.8, w); }, [0x8fd3a0, 0x7cc4a8, 0xa8dc92]);
+    yield; const cl = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * 0.4, d = 210 + rnd() * 90, y = 62 + rnd() * 34, k = 9 + rnd() * 7; for (const [u, v, q] of [[0, 0, 1], [1.1, -0.25, 0.72], [-1.1, -0.2, 0.66]]) cl.push([Math.cos(a) * d - Math.sin(a) * u * k, y + v * k, Math.sin(a) * d + Math.cos(a) * u * k, k * q]); }
+    yield; inst(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 }), cl, (o, [x, y, z, k]) => { o.position.set(x, y, z); o.scale.set(k * 1.25, k * 0.62, k * 1.25); }); // 云
+    yield; inst(new T.DodecahedronGeometry(1, 0), L(0xffffff), M.rocks, (o, r) => { o.position.set(r.x, r.r * 0.45, r.z); o.rotation.set(r.a, r.a * 2, 0); o.scale.set(r.r, r.r * 0.9, r.r); }, [0xb9bdc9, 0xc9c3b8, 0xa9b4c4]);
     yield; const bxF = (o, q) => { o.position.set(q.x, (q.y0 + q.h) / 2, q.z); o.scale.set(q.w, q.h - q.y0, q.d); }, K = k => M.box.filter(o => o.k === k), B1 = new T.BoxGeometry(1, 1, 1);
-    yield; inst(B1, L(0xa49d8f), K('w'), bxF); inst(B1, L(0x8a7d6b), K('hw'), bxF); inst(B1, L(0x4d443a), K('rf'), bxF); inst(B1, L(0x9d9486), K('st'), bxF); // 矮墙、房子的墙、屋顶、楼梯
-    yield; inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x5a4330), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.22, t.z); o.scale.set(1, t.h * 0.44, 1); });
-    yield; inst(new T.ConeGeometry(1.7, 1, 7), L(0x2d4a32), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.62, t.z); o.scale.set(1, t.h * 0.8, 1); });
+    yield; inst(B1, L(0xffffff), K('w'), bxF, [0xf2d9a8, 0xf5e6c8, 0xe9c79a]); inst(B1, L(0xfff0d6), K('hw'), bxF); inst(B1, L(0xffffff), K('rf'), bxF, [0xff7b6b, 0x5db4ff, 0xffc85a, 0x79cf8a, 0xb79bff]); inst(B1, L(0xdcae78), K('st'), bxF); // 矮墙、房子的墙、屋顶、楼梯
+    yield; inst(new T.CylinderGeometry(0.2, 0.3, 1, 6), L(0x9a6a44), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.22, t.z); o.scale.set(1, t.h * 0.44, 1); });
+    yield; inst(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), M.trees, (o, t) => { o.position.set(t.x, t.h * 0.66, t.z); o.scale.set(1.75, t.h * 0.34, 1.75); o.rotation.y = t.x; }, [0x5fbf5a, 0x7fd06a, 0x4fae62, 0xffa9c4]); // 圆圆的树
     yield; const blades = []; for (const g of M.grass) { const n = Math.round(g.r * g.r * 1.4); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * g.r; blades.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, 0.8 + rnd() * 0.5, rnd() * 6]); } }
-    yield; inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x6e8a3e), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
-    yield; const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
+    yield; inst(new T.ConeGeometry(0.16, 1.25, 3), L(0x7fcf4c), blades, (o, [x, z, k, r]) => { o.position.set(x, 0.62 * k, z); o.scale.set(1, k, 1); o.rotation.set(0, r, (r - 3) * 0.05); });
+    yield; const zw = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 96, 1, true), new T.MeshBasicMaterial({ color: 0xa06bff, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false, fog: false })); zw.scale.set(zj.E, 60, zj.E); zw.position.y = 30; scene.add(zw);
     yield; const nr = new T.Mesh(new T.RingGeometry(0.99, 1, 96), new T.MeshBasicMaterial({ color: 0xf6e2a8, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false, fog: false })); nr.rotation.x = -Math.PI / 2; nr.position.y = 0.06; scene.add(nr);
     // 手上的枪（第一人称）
-    yield; const gun = new T.Group(), dark = L(0x22201d), wood = L(0x6b4a2e), metal = L(0x3a3c3e);
-    yield; const add = (geo, mat, x, y, z, rx) => { const mm = new T.Mesh(geo, mat); mm.position.set(x, y, z); if (rx) mm.rotation.x = rx; gun.add(mm); return mm; };
-    yield; add(new T.BoxGeometry(0.07, 0.1, 0.5), wood, 0, -0.02, 0.05); add(new T.BoxGeometry(0.06, 0.07, 0.3), dark, 0, 0.02, -0.3);
-    yield; add(new T.CylinderGeometry(0.014, 0.016, 0.75, 8), metal, 0, 0.03, -0.78, Math.PI / 2); add(new T.CylinderGeometry(0.03, 0.03, 0.26, 10), dark, 0, 0.095, -0.28, Math.PI / 2);
-    yield; add(new T.BoxGeometry(0.012, 0.04, 0.05), metal, 0.045, 0.04, -0.14);
+    yield; const gun = new T.Group(), vc = new T.MeshLambertMaterial({ vertexColors: true }), HP = Math.PI / 2, sk = new T.Color(pcolor(me.id));
+    yield; const gunG = zjGunG(0); gun.add(new T.Mesh(zjGunG(sk), vc)); // 一次画完：玩具狙击枪 + 自己的手
+    yield; const duckG = rcMerge([[new T.SphereGeometry(1, 12, 8), 0xffd83a, 0, 0.55, 0, 2.3, 1.5, 3], [new T.ConeGeometry(0.8, 1.6, 6), 0xffd83a, 0, 1.5, -2.7, 1, 1, 1, -0.9], [new T.SphereGeometry(1.35, 12, 8), 0xffe25a, 0, 3, 1.7], [new T.SphereGeometry(0.5, 8, 5), 0xff8a2b, 0, 2.75, 3.05, 1.2, 0.5, 1.1], [new T.SphereGeometry(0.2, 6, 5), 0x1f1a2e, 0.62, 3.4, 2.75], [new T.SphereGeometry(0.2, 6, 5), 0x1f1a2e, -0.62, 3.4, 2.75], [new T.SphereGeometry(0.8, 8, 6), 0xf5c21e, 2, 0.9, -0.3, 0.5, 0.8, 1.7], [new T.SphereGeometry(0.8, 8, 6), 0xf5c21e, -2, 0.9, -0.3, 0.5, 0.8, 1.7]]), duck = new T.Mesh(duckG, vc); scene.add(duck);
+    yield; const crate = new T.Mesh(rcMerge([[new T.BoxGeometry(1.3, 1, 1.3), 0xffa53d, 0, 0.5, 0], [new T.BoxGeometry(1.36, 1.04, 0.3), 0xfff3d0, 0, 0.5, 0], [new T.BoxGeometry(0.3, 1.04, 1.36), 0xfff3d0, 0, 0.5, 0], [new T.SphereGeometry(0.22, 7, 5), 0xe5484d, 0.18, 1.12, 0], [new T.SphereGeometry(0.22, 7, 5), 0xe5484d, -0.18, 1.12, 0]]), vc), chute = new T.Mesh(rcMerge([[new T.SphereGeometry(1, 12, 5, 0, 6.2832, 0, 1.35), 0xff6b7d, 0, 3.6, 0, 2.6, 1.6, 2.6], ...[0, 1, 2, 3].map(i => [new T.CylinderGeometry(0.02, 0.02, 3.2, 3), 0xffffff, Math.sin(i * HP + 0.78) * 1.4, 2.5, Math.cos(i * HP + 0.78) * 1.4, 1, 1, 1, Math.cos(i * HP + 0.78) * 0.5, 0, -Math.sin(i * HP + 0.78) * 0.5])]), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); crate.add(chute); crate.visible = false; scene.add(crate);
     yield; gun.position.set(0.17, -0.17, -0.42); gun.scale.setScalar(0.8); cam.add(gun);
-    yield; const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-    yield; const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); flash.scale.set(0.35, 0.35, 1); flash.position.set(0, 0.03, -1.2); flash.visible = false; gun.add(flash);
+    yield; const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,238,150,.95)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    yield; const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false })); flash.scale.set(0.35, 0.35, 1); flash.position.set(0, 0.03, -1.2); flash.visible = false; gun.add(flash);
     yield; const trGeo = new T.CylinderGeometry(0.018, 0.018, 1, 4); trGeo.translate(0, 0.5, 0);
-    yield; const trs = Array.from({ length: 12 }, () => { const mm = new T.Mesh(trGeo, new T.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, fog: false })); mm.visible = false; scene.add(mm); return mm; });
-    yield; const puffs = Array.from({ length: 12 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: 0xffe0b0 })); sp.visible = false; scene.add(sp); return sp; });
-    yield; const smTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(214,214,206,1)'); g.addColorStop(0.6, 'rgba(190,190,182,.85)'); g.addColorStop(1, 'rgba(170,170,165,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    yield; const trs = Array.from({ length: 12 }, () => { const mm = new T.Mesh(trGeo, new T.MeshBasicMaterial({ color: 0xffa21e, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); mm.visible = false; scene.add(mm); return mm; });
+    yield; const puffs = Array.from({ length: 12 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, color: 0xfff2cc })); sp.visible = false; scene.add(sp); return sp; });
+    yield; const smTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.6, 'rgba(232,236,244,.88)'); g.addColorStop(1, 'rgba(214,222,236,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
     yield; const smk = Array.from({ length: 40 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: smTex, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 烟雾
-    yield; const ndM = { frag: L(0x3f5a2a), smoke: L(0x9aa0a4) }, ndG = new T.SphereGeometry(0.09, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
-    yield; const bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffa040, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
+    yield; const ndM = { frag: L(0xff5d4a), smoke: L(0xf4f6fa) }, ndG = new T.SphereGeometry(0.13, 8, 6), nds = Array.from({ length: 8 }, () => { const mm = new T.Mesh(ndG, ndM.frag); mm.visible = false; scene.add(mm); return mm; });
+    yield; const bmT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (const [R, q, cc] of [[62, 40, '#ff7a2b'], [48, 30, '#ffc93d'], [32, 19, '#fffbe6']]) { x.fillStyle = cc; x.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, k = i % 2 ? q : R * (i % 4 ? 0.88 : 1); x.lineTo(64 + Math.cos(a) * k, 64 + Math.sin(a) * k); } x.closePath(); x.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })(), bms = Array.from({ length: 4 }, () => { const sp = new T.Sprite(new T.SpriteMaterial({ map: bmT, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; }); // 爆炸火光
     renderer.jkSoft().domElement.className = 'sn3d';
-    zj.r3 = { renderer, scene, cam, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
+    zj.r3 = { renderer, scene, cam, gun, flash, trs, puffs, zw, nr, smk, nds, ndM, bms, gunG, vc, duck, crate, chute, shG: new T.CircleGeometry(0.44, 14), rgG: new T.RingGeometry(0.42, 0.54, 20), shM: new T.MeshBasicMaterial({ color: 0x1c3a1a, transparent: true, opacity: 0.32, depthWrite: false }), pl: {}, it: {}, W: 0, H: 0, T, glowTex, up: new T.Vector3(0, 1, 0), dv: new T.Vector3(), v: new T.Vector3() };
     const cv = $('#zjCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
   }
-  function zj3Man(id) { // 一个人：身体、头（有发亮的面罩，看得出脸朝哪里）、手、枪（跟着瞄准上下转）
-    const T = THREE, g = new T.Group(), col = new T.Color(pcolor(id)), G = zjG(), tc = G && G.team && G.team[id] != null ? ZJ_TC[G.team[id]] : null, Lm = c => new T.MeshLambertMaterial({ color: c });
-    const body = new T.Mesh(new T.CapsuleGeometry(0.3, 0.72, 3, 8), Lm(col.clone().multiplyScalar(0.75))); body.position.y = 0.72; g.add(body);
-    const vest = new T.Mesh(new T.CylinderGeometry(0.33, 0.34, 0.42, 8), Lm(tc ? new T.Color(tc) : 0x3b3a33)); vest.position.y = 0.95; g.add(vest);
-    const pack = new T.Mesh(new T.BoxGeometry(0.36, 0.42, 0.18), Lm(0x3d3427)); pack.position.set(0, 1.0, 0.3); g.add(pack); // 背包在后面：看到背包 = 他背对你
-    const head = new T.Group(); head.position.y = 1.5; g.add(head);
-    const hm = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), Lm(0xe3b98f)); hm.position.y = 0.12; head.add(hm);
-    const cap = new T.Mesh(new T.SphereGeometry(0.215, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), Lm(col)); cap.position.y = 0.14; head.add(cap);
-    const visor = new T.Mesh(new T.BoxGeometry(0.3, 0.09, 0.08), new T.MeshBasicMaterial({ color: 0x7fe9ff })); visor.position.set(0, 0.14, -0.17); head.add(visor); // 发亮的面罩 = 脸
-    const up = new T.Group(); up.position.y = 1.25; g.add(up);
-    const gun = new T.Mesh(new T.BoxGeometry(0.06, 0.07, 1.05), Lm(0x24221f)); gun.position.set(0.2, 0.07, -0.42); up.add(gun);
-    const scp = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.26, 8), Lm(0x111111)); scp.rotation.x = Math.PI / 2; scp.position.set(0.2, 0.14, -0.3); up.add(scp);
-    const arm = Lm(col.clone().multiplyScalar(0.6)); [[0.2, -0.05, -0.22, 0.5], [-0.12, -0.05, -0.3, 0.6]].forEach(([x, y, z, l]) => { const a = new T.Mesh(new T.BoxGeometry(0.09, 0.09, l), arm); a.position.set(x, y, z); up.add(a); });
-    const glint = new T.Sprite(new T.SpriteMaterial({ map: zj.r3.glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xfff6d0, fog: false })); glint.position.set(0.2, 0.14, -0.46); glint.scale.set(0.5, 0.5, 1); glint.visible = false; up.add(glint); // 开镜的反光
-    const ring = new T.Mesh(new T.RingGeometry(0.42, 0.5, 20), new T.MeshBasicMaterial({ color: tc || 0xff5b4a, transparent: true, opacity: tc ? 0.8 : 0, side: T.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
-    zj.r3.scene.add(g); return { g, body, head, up, visor, glint, ring };
+  function zjGunG(hand) { // 玩具狙击枪（枪口朝 -Z）；hand = 自己的颜色 → 第一人称连手一起
+    const T = THREE, H = Math.PI / 2, B = (w, h, d) => new T.BoxGeometry(w, h, d), C = (a, b, h, n) => new T.CylinderGeometry(a, b, h, n || 8), L = [[B(0.075, 0.11, 0.42), 0xff8f3a, 0, -0.02, 0.08], [B(0.08, 0.15, 0.08), 0xffc24d, 0, -0.03, 0.3], [B(0.07, 0.085, 0.34), 0x4a5a9a, 0, 0.015, -0.28], [B(0.05, 0.13, 0.06), 0x4a5a9a, 0, -0.11, -0.06, 1, 1, 1, 0.3], [C(0.02, 0.022, 0.72), 0x5d6db0, 0, 0.03, -0.78, 1, 1, 1, H], [C(0.036, 0.036, 0.09), 0xffd45a, 0, 0.03, -1.13, 1, 1, 1, H], [C(0.036, 0.036, 0.24), 0x2f3a6b, 0, 0.11, -0.26, 1, 1, 1, H], [C(0.048, 0.036, 0.06), 0x6fe0ff, 0, 0.11, -0.4, 1, 1, 1, H], [C(0.04, 0.04, 0.04), 0x6fe0ff, 0, 0.11, -0.13, 1, 1, 1, H], [B(0.016, 0.04, 0.05), 0xffd45a, 0.05, 0.04, -0.14]];
+    if (hand) L.push([new T.SphereGeometry(0.062, 8, 6), 0xffd2ae, -0.01, -0.055, -0.44], [C(0.055, 0.075, 0.34), hand, -0.13, -0.17, -0.32, 1, 1, 1, 0.95, 0, -0.75], [new T.SphereGeometry(0.06, 8, 6), 0xffd2ae, 0.015, -0.1, -0.02], [C(0.055, 0.08, 0.32), hand, 0.09, -0.2, 0.13, 1, 1, 1, -0.95, 0, 0.45]);
+    return rcMerge(L);
+  }
+  function zj3Man(id) { // 一个人：大家自己的人物（一次画完、远的自己变简单）+ 玩具枪 + 脚下影子（组队 = 队伍颜色的圈）
+    const r3 = zj.r3, T = r3.T, g = new T.Group(), G = zjG(), tm = G && G.team && G.team[id] != null ? G.team[id] : null, a = chx3(id, { h: 1.84, even: true, ring: false, shadow: false, outline: false, lod: 1, team: tm });
+    a.g.rotation.y = Math.PI; g.add(a.g); const gun = new T.Mesh(r3.gunG, r3.vc); gun.rotation.y = Math.PI; gun.scale.setScalar(0.92); gun.position.set(0, 0.02, 0.02); a.hr.add(gun);
+    const glint = new T.Sprite(new T.SpriteMaterial({ map: r3.glowTex, transparent: true, depthWrite: false, fog: false })); glint.position.set(0.16, 1.45, -0.62); glint.visible = false; g.add(glint); // 开镜的反光
+    const ring = new T.Mesh(tm != null ? r3.rgG : r3.shG, tm != null ? new T.MeshBasicMaterial({ color: ZJ_TC[tm], transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }) : r3.shM); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+    r3.scene.add(g); return { g, a, gun, glint, ring, tm, an: '', md: '', yw: null, rv: 0, pt: 0 };
+  }
+  function zjManOff(r3) { for (const id in r3.pl) { const o = r3.pl[id]; try { o.a.dispose(); o.glint.material.dispose(); if (o.tm != null) o.ring.material.dispose(); } catch {} } r3.pl = {}; }
+  function zjHead(id, m) { const k = id + m, H = zj.hd; if (!H[k]) { H[k] = new Image(); chxImgSoon(id, 64, m, u => { if (H[k]) H[k].src = u; }); } const im = H[k].complete && H[k].naturalWidth ? H[k] : H[id] || null; if (im) H[id] = im; return im; }
+  function zjMood(G, id, p, dead, el) { // 脸：中枪痛、开镜认真、打倒人得意、快没血怕
+    const n = performance.now(); if (dead || p.kn) return 'ko'; if (n < (p.hT || 0)) return 'hurt'; if (n < (p.scT || 0)) return 'scared'; if (n < (p.smT || 0)) return 'smug'; if (el < 0) return (G.round || 1) > 1 && zjKey(G, id) === String(G.rw) ? 'happy' : 'ok'; if (p.scoped) return 'focus'; return (zj.hp[id] != null ? zj.hp[id] : ZJ.HP) <= 45 ? 'scared' : p.rev > 0 ? 'angry' : 'ok';
+  }
+  function zjAnim(G, id, p, dead, el) { // 动作
+    const mv = p.mv > 0.1; if (dead) return 'ko'; if (p.kn) return mv ? 'crawl' : 'down'; if (el < 0) return (G.round || 1) > 1 && zjKey(G, id) === String(G.rw) ? 'dance' + (1 + chxHash(id) % 3) : chxHash(id) % 3 ? 'idle' : 'wave'; if (Math.abs(p.vy || 0) > 1 || (p.ty || 0) - (p.y || 0) > 0.12) return 'jump'; if (performance.now() < (p.hT || 0)) return 'hit';
+    if (p.rl > 0 && !mv) return 'reload'; if (mv) return p.scoped || p.c ? 'walk' : 'run'; return p.scoped || p.rev > 0 ? 'aim' : 'idle';
   }
   function zj3Item(ty) { const T = THREE, r3 = zj.r3, tx = r3.itTex || (r3.itTex = {}); if (!tx[ty]) { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(20,16,12,.85)'; x.beginPath(); x.arc(48, 48, 44, 0, 7); x.fill(); x.strokeStyle = '#d9b46a'; x.lineWidth = 5; x.stroke(); x.font = '50px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ZJ_IT[ty].e, 48, 52); tx[ty] = new T.CanvasTexture(c); tx[ty].colorSpace = T.SRGBColorSpace; } const sp = new T.Sprite(new T.SpriteMaterial({ map: tx[ty], depthWrite: false })); sp.scale.set(0.8, 0.8, 1); r3.scene.add(sp); return sp; }
   function zj3Draw(G, el, dt) {
@@ -939,25 +1018,29 @@
     const tp = !!(zjSet.tp && alive && !sc && G.ph === 'play' && el >= 0); zj.camP = null; zj.camD = 0;
     if (alive && G.ph === 'play') { const [yw, pt] = zjAim(), bob = m.mv > 0.1 && !sc && !tp ? Math.sin(m.walk * 9) * 0.035 : 0, sk = zj.shake ? (Math.random() - 0.5) * zj.shake * 0.12 : 0; cam.position.set(m.x, zjEye(m) + bob + (el < 0 ? Math.min(40, -el * 10) : 0), m.z); cam.rotation.set(pt + sk + m.kick * (sc ? 0.012 : 0.05) - (el < 0 ? Math.min(1.1, -el * 0.3) : 0), yw + sk, 0); // 倒数时从天上掉下来
       if (tp) { const f = zjDir(yw, pt), rt = [Math.cos(yw), 0, -Math.sin(yw)], e = [m.x, zjEye(m) + 0.25, m.z], so = zjRayCover(e, rt, 0.55) - 0.15, pv = [e[0] + rt[0] * Math.max(0, so), e[1], e[2] + rt[2] * Math.max(0, so)], bk = [-f[0], -f[1], -f[2]], dd = Math.max(0.3, Math.min(ZJ.TP_D, zjRayCover(pv, bk, ZJ.TP_D + 0.3) - 0.3)); cam.position.set(pv[0] + bk[0] * dd, pv[1] + bk[1] * dd, pv[2] + bk[2] * dd); zj.camP = [cam.position.x, cam.position.y, cam.position.z]; zj.camD = dd; } } // 第三人称：镜头在肩膀后面；屋里碰到墙就拉近
+    else if (G.ph === 'play' && el >= 0 && zjSpec(G) && zjOf(zj.sp)) { // 倒下了：站在别人后面看
+      const p = zjOf(zj.sp), s = zj.spc || (zj.spc = { x: p.x, y: p.y || 0, z: p.z, yw: p.yaw || 0 }), k = Math.min(1, dt * 7); s.x += (p.x - s.x) * Math.min(1, dt * 12); s.z += (p.z - s.z) * Math.min(1, dt * 12); s.y += ((p.y || 0) - s.y) * k; { const q = (p.yaw || 0) - s.yw; s.yw += Math.atan2(Math.sin(q), Math.cos(q)) * Math.min(1, dt * 4); }
+      const e = [s.x, s.y + 1.7, s.z], c = Math.cos(0.36), bk = [Math.sin(s.yw) * c, Math.sin(0.36), Math.cos(s.yw) * c], dd = Math.max(0.7, Math.min(4.8, zjRayCover(e, bk, 5.1) - 0.3)); cam.position.set(e[0] + bk[0] * dd, e[1] + bk[1] * dd, e[2] + bk[2] * dd); cam.lookAt(s.x - Math.sin(s.yw) * 4, s.y + 1.3, s.z - Math.cos(s.yw) * 4);
+    }
     else { const z = zjZoneAt(G, Math.max(0, el)), R = Math.max(18, z.r * 0.6), a = now / 9000; cam.position.set(z.x + Math.sin(a) * R, 34 + z.r * 0.25, z.z + Math.cos(a) * R); cam.lookAt(z.x, 0, z.z); } // 倒下了：在圈里的天上绕着看
-    r3.gun.visible = alive && !sc && !tp && !m.kn && G.ph === 'play'; r3.gun.position.z = -0.42 + m.kick * 0.07; r3.gun.rotation.x = m.kick * 0.25 + (m.rl > 0 ? 0.5 : 0); r3.flash.visible = m.kick > 0.75;
+    r3.gun.visible = alive && !sc && !tp && !m.kn && G.ph === 'play'; r3.gun.position.z = -0.42 + m.kick * 0.09; r3.gun.position.y = -0.17 + (m.mv > 0.1 ? Math.abs(Math.sin(m.walk * 9)) * 0.014 : Math.sin(now / 700) * 0.003); r3.gun.position.x = 0.17 + (m.mv > 0.1 ? Math.sin(m.walk * 9) * 0.008 : 0); r3.gun.rotation.x = m.kick * 0.25 + (m.rl > 0 ? 0.5 : 0); r3.flash.visible = m.kick > 0.75;
     // 人
-    const seen = new Set();
+    const seen = new Set(); let mk = 0;
     const eyeM = [m.x, zjEye(m), m.z];
     for (const id of G.ids) {
       const mine = id === me.id; if (mine && (!tp || zj.camD < 1)) continue; /* 镜头被墙推到太近：不画自己 */ const p = zjOf(id); if (!p) continue; const dead = !zjAlive(G, id); if (mine && dead) continue;
-      let o = r3.pl[id]; if (!o) o = r3.pl[id] = zj3Man(id);
+      let o = r3.pl[id]; if (!o) { if (mk) continue; mk = 1; o = r3.pl[id] = zj3Man(id); } /* 一格做一个人，开始那一下不会停 */
       const foe = zjFoe(G, me.id, id), hide = !mine && !dead && alive && foe && ((p.c && !(p.rev > 0) && zjInGrass(p.x, p.z) && Math.hypot(p.x - m.x, p.z - m.z) > ZJ.GRASS_SEE) || (zj.smokes.length && Math.hypot(p.x - m.x, p.z - m.z) > 2.5 && zjSmokeHit(eyeM, [p.x, zjChest(p), p.z]))); // 蹲在草里 / 烟雾后面看不到
       o.g.visible = !hide; seen.add(id); if (hide) continue;
-      const yw = mine ? m.yaw : p.yaw || 0, pt = clamp(mine ? m.pitch : p.pitch || 0, -1, 1); o.g.position.set(p.x, p.y || 0, p.z); o.g.rotation.y = yw; o.head.rotation.x = pt * 0.8; o.up.rotation.x = pt; // 头和枪跟着瞄准转
-      o.glint.visible = !mine && foe && !!p.scoped && !dead; if (o.glint.visible) { const k = 0.35 + 0.25 * Math.sin(now / 90); o.glint.scale.set(k, k, 1); }
-      if (dead) { o.g.rotation.set(0, yw, Math.PI / 2 * 0.95); o.g.position.y = (p.y || 0) + 0.3; o.g.scale.set(1, 1, 1); }
-      else if (p.kn) { o.g.rotation.set(-1.3, yw, 0, 'YXZ'); o.g.position.y = (p.y || 0) + 0.32; o.g.scale.set(1, 1, 1); o.ring.material.opacity = 0.5 + 0.4 * Math.sin(now / 160); } // 倒地：趴着
-      else { o.g.rotation.set(0, yw, 0); o.g.scale.set(1, p.c ? 0.66 : 1, 1); o.g.position.y = (p.y || 0) + (p.mv && !(p.vy) ? Math.abs(Math.sin((p.walk || 0) * 9)) * 0.05 : 0); }
+      const yw = mine ? m.yaw : p.yaw || 0, pt = clamp(mine ? m.pitch : p.pitch || 0, -1, 1), y0 = p.y || 0; if (mine || o.yw == null) o.yw = yw; else { const q = yw - o.yw; o.yw += Math.atan2(Math.sin(q), Math.cos(q)) * Math.min(1, dt * 16); } if (dead && o.yd == null) o.yd = o.yw; if (!dead) o.yd = null;
+      const an = zjAnim(G, id, p, dead, el), md = zjMood(G, id, p, dead, el); o.pt = pt; o.g.position.set(p.x, y0, p.z); o.g.rotation.y = dead ? o.yd : o.yw; if ((p.rev || 0) > o.rv + 0.5 && an === 'aim') { o.a.set('shoot', { once: true, then: 'aim' }); o.an = 'aim'; } else if (o.an !== an) { o.an = an; o.a.set(an, an === 'ko' || an === 'hit' ? { once: true } : undefined); } o.rv = p.rev || 0; if (o.md !== md) { o.md = md; o.a.face(md); }
+      o.a.aim(dead || p.kn ? 0 : pt); o.a.tick(dt); o.gun.visible = !dead && !p.kn && el >= 0; const cr = p.c && !dead && !p.kn ? 0.68 : 1; o.sc = (o.sc || 1) + (cr - (o.sc || 1)) * Math.min(1, dt * 14); o.a.g.scale.set(2 - o.sc > 1.12 ? 1.12 : 2 - o.sc, o.sc, 1);
+      o.glint.visible = !mine && foe && !!p.scoped && !dead; if (o.glint.visible) { const k = 0.6 + 0.35 * Math.sin(now / 90); o.glint.scale.set(k, k, 1); o.glint.position.y = p.c ? 0.98 : 1.45; }
+      o.ring.visible = !dead; o.ring.position.y = 0.05 + (y0 > 0.05 ? zjGnd(p.x, p.z, y0) - y0 : 0); if (o.tm != null) o.ring.material.opacity = p.kn ? 0.5 + 0.4 * Math.sin(now / 160) : 0.85;
     }
     for (const [id, o] of Object.entries(r3.pl)) if (!seen.has(id)) o.g.visible = false;
     // 圈
-    const z = zjZoneAt(G, Math.max(0, el)); r3.zw.position.x = z.x; r3.zw.position.z = z.z; r3.zw.scale.set(Math.max(0.1, z.r), 60, Math.max(0.1, z.r)); r3.zw.material.opacity = 0.16 + 0.06 * Math.sin(now / 400);
+    const z = zjZoneAt(G, Math.max(0, el)); r3.zw.position.x = z.x; r3.zw.position.z = z.z; r3.zw.scale.set(Math.max(0.1, z.r), 60, Math.max(0.1, z.r)); r3.zw.material.opacity = 0.24 + 0.06 * Math.sin(now / 400);
     r3.nr.visible = !!z.next; if (z.next) { r3.nr.position.set(z.next.x, 0.06, z.next.z); r3.nr.scale.set(Math.max(0.2, z.next.r), Math.max(0.2, z.next.r), 1); }
     // 弹道 + 打到的地方冒一下
     r3.trs.forEach((mm, i) => { const t = zj.tr[i]; mm.visible = !!t; if (!t) return; let o = t.o; if (t.mine) { const v = r3.v.set(0.2, -0.17, -1.1); cam.localToWorld(v); o = [v.x, v.y, v.z]; t.o2 = t.o2 || o; o = t.o2; } else { const d = [t.e[0] - o[0], t.e[2] - o[2]], L = Math.hypot(d[0], d[1]) || 1; o = [o[0] + d[0] / L * 0.7, o[1] - 0.25, o[2] + d[1] / L * 0.7]; } const dx = t.e[0] - o[0], dy = t.e[1] - o[1], dz = t.e[2] - o[2], len = Math.max(0.01, Math.hypot(dx, dy, dz)); mm.position.set(o[0], o[1], o[2]); mm.scale.set(t.mine ? 1 : 1.4, len, t.mine ? 1 : 1.4); mm.quaternion.setFromUnitVectors(r3.up, r3.dv.set(dx / len, dy / len, dz / len)); mm.material.opacity = Math.max(0, 0.95 * (1 - t.t / 0.45)); });
@@ -969,7 +1052,9 @@
     r3.bms.forEach((sp, i) => { const b = zj.boom[i]; sp.visible = !!b; if (b) { const k = 1.5 + b.t * 14; sp.position.set(b.x, b.y + b.t * 1.5, b.z); sp.scale.set(k, k, 1); sp.material.opacity = Math.max(0, 1 - b.t / 0.7); } });
     // 道具
     const live = new Set();
-    for (const it of zj.items) { if (zj.taken[it.i]) continue; live.add(String(it.i)); let sp = r3.it[it.i]; if (!sp) sp = r3.it[it.i] = zj3Item(it.ty); sp.position.set(it.x, 0.7 + Math.sin(now / 300 + it.i) * 0.12, it.z); }
+    { const k = zjDuck(G, Math.max(0, el)), q = Math.max(0, 1 - (now - (zj.dkT || -9e9)) / 900), bob = Math.sin(now / 700); r3.duck.position.set(k.x, -0.55 + bob * 0.18 + q * 1.6 * Math.abs(Math.sin(q * 9)), k.z); r3.duck.rotation.set(bob * 0.04, Math.PI - k.a + Math.PI + q * q * 12.566, Math.sin(now / 900) * 0.06); }
+    { const it = zj.items.find(q => q.at), on = !!it && !zj.taken[it.i] && el >= it.at; r3.crate.visible = on; if (on) { const y = Math.max(0, (it.at + ZJ.DROPF - el) * 6); r3.crate.position.set(it.x, y, it.z); r3.crate.rotation.set(y ? Math.sin(now / 500) * 0.12 : 0, now / (y ? 1600 : 1e9), 0); r3.chute.visible = y > 0; } }
+    for (const it of zj.items) { if (zj.taken[it.i] || it.at) continue; live.add(String(it.i)); let sp = r3.it[it.i]; if (!sp) sp = r3.it[it.i] = zj3Item(it.ty); sp.position.set(it.x, 0.7 + Math.sin(now / 300 + it.i) * 0.12, it.z); }
     for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k]); delete r3.it[k]; }
     r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, zz) => { v.set(x, y, zz).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
@@ -1022,14 +1107,17 @@
       if (m.t === 'zjx' && role !== 'host') zjBoomFx(m);
       if (m.t === 'zjrv' && role === 'host') zjRevive(G, m.id, m.to);
       if (m.t === 'zjrvd' && role !== 'host') zjOnRev(m);
+      if (m.t === 'zjk' && role === 'host') zjHostDuck(G, m.id);
+      if (m.t === 'zjdk' && role !== 'host') zjOnDuck(m);
+      if (m.t === 'zjc' && m.by !== me.id) zjChk(m.by, m.to);
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', W = k => (g.wins || {})[k] || 0;
       const tm = id => (g.team && g.team[id] != null ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${ZJ_TC[g.team[id]]};margin-right:4px"></i>` : '');
       const head = g.kind === 'duel' ? (g.winT >= 0 ? `${esc(zjSide(g, g.winT))} 赢了` : '平手') : g.team ? (g.winT >= 0 ? `${ZJ_TN[g.winT]} 赢了` : '平手') : g.win ? esc(zjName(g.win)) + ' 赢了' : '平手';
-      const end = done ? `<div class="endcard"><h3>🎯 ${head}</h3><p class="sub">${g.kind === 'duel' ? '⚔️ 对狙 · ' : ''}${g.best === 1 ? '一局定胜负' : `${g.best} 局 ${zjWin(g)} 胜`} · 打了 ${(g.rws || []).length} 局${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}</span><b>${g.team ? '' : `赢 ${W(id)} 局 · `}击倒 ${g.ko[id] || 0} <small>最远 ${Math.round((g.bh || {})[id] || 0)} 米</small></b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="zjAgain">再来一局</button><button class="btn" id="zjLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const end = done ? `<div class="endcard"><h3>🎯 ${head}</h3><p class="sub">${g.kind === 'duel' ? '⚔️ 对狙 · ' : ''}${g.best === 1 ? '一局定胜负' : `${g.best} 局 ${zjWin(g)} 胜`} · 打了 ${(g.rws || []).length} 局${g.team ? ` · 🔴 ${W('0')} : ${W('1')} 🔵` : ''}</p>${(g.rank || []).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${tm(id)}${esc(pname(id))}${rcFunH(g, id)}</span><b>${g.team ? '' : `赢 ${W(id)} 局 · `}击倒 ${g.ko[id] || 0} <small>最远 ${Math.round((g.bh || {})[id] || 0)} 米</small></b></div>`).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="zjAgain">再来一局</button><button class="btn" id="zjLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
       const pad = inG && !done ? `<div class="sn-look" id="zjLook"></div><div class="sn-pad" id="zjPad"><div class="sn-joy" id="zjJoy"><b id="zjKnob"></b></div><div class="sn-btns"><button class="sn-b cr" id="zjCrouch"><span>🧎</span><small>蹲</small></button><button class="sn-b rl" id="zjRel"><span>🔄</span><small>换弹</small></button><button class="sn-b fi" id="zjFire"><span>🔥</span><small>开枪</small></button><button class="sn-b jp" id="zjJump"><span>⤴️</span><small>跳</small></button><button class="sn-b nd no" id="zjNade"><span>💣</span><small>手雷</small></button><button class="sn-nsw" id="zjNadeSw">换</button><button class="sn-b sc" id="zjScope"><span>🔭</span><small>${zjSet.hold ? '按住开镜 放手打' : '开镜'}</small></button></div><button class="sn-ctr" id="zjCtr">🎯 回正</button></div><button class="sn-rv" id="zjRevive"><i></i><span>🩹 按住救人</span></button>` : '';
-      const hud = `<div class="sn-scope" id="zjScopeOv"><i></i><b></b></div><div class="sn-xh"><i class="sn-dot"></i><b class="sn-hm" id="zjHm"></b></div><div class="sn-hud">${inG ? `<div class="sn-hp" id="zjHp"><div class="sn-hpl" id="zjHpL"><span>❤️</span><i><b id="zjHpB"></b></i><em id="zjHpT">100</em></div><div class="sn-hpl sn-arl"><span>🛡️</span><i><b id="zjArB" style="width:0"></b></i><em id="zjArT">0</em></div><div class="sn-ammo" id="zjAmmo"></div></div>` : ''}<div class="sn-mid" id="zjMid"><b id="zjAlive">${g.ids.length}</b><small id="zjAliveL">人还在</small><span id="zjZone"></span></div><canvas class="sn-map" id="zjMap"></canvas><div class="sn-feed" id="zjFeed"></div><div class="sn-warn" id="zjWarn"></div><div class="sn-aimw" id="zjAimW"></div><div class="sn-msg" id="zjMsg"></div>${inG && !done ? '<button class="sn-set" id="zjSet" aria-label="设定">⚙️</button>' : ''}</div>`;
+      const hud = `<div class="sn-scope" id="zjScopeOv"><i></i><b></b></div><div class="sn-xh"><i class="sn-dot"></i><b class="sn-hm" id="zjHm"></b></div><div class="sn-hud">${inG ? `<div class="sn-hp" id="zjHp"><div class="sn-hpl" id="zjHpL"><span>❤️</span><i><b id="zjHpB"></b></i><em id="zjHpT">100</em></div><div class="sn-hpl sn-arl"><span>🛡️</span><i><b id="zjArB" style="width:0"></b></i><em id="zjArT">0</em></div><div class="sn-ammo" id="zjAmmo"></div></div>` : ''}<div class="sn-mid" id="zjMid"><b id="zjAlive">${g.ids.length}</b><small id="zjAliveL">人还在</small><span id="zjZone"></span></div><canvas class="sn-map" id="zjMap"></canvas><div class="sn-feed" id="zjFeed"></div><div class="sn-warn" id="zjWarn"></div><div class="sn-aimw" id="zjAimW"></div><div class="sn-say" id="zjSay"></div><div class="sn-msg" id="zjMsg"></div>${inG && !done ? '<button class="sn-set" id="zjSet" aria-label="设定">⚙️</button>' : ''}</div>`;
       const sheet = inG && !done ? `<div class="sn-sheet" id="zjSheet"><div class="sn-sh"><h5>⚙️ 设定</h5><p>只存在这台手机，下次打开还在。</p>
 <label class="sn-row"><span><b>✊ 按住开镜，放手开枪</b><small>关着：🔭 点一下开镜、再点关镜；🔥 开枪</small></span><input type="checkbox" class="sn-sw" id="zjOptHold"></label>
 <label class="sn-row"><span><b>🌀 陀螺仪瞄准</b><small>转手机、抬手机就能瞄；手指拖也照样可以。回正：现在拿手机的方向当正前方</small><i class="sn-gy" id="zjGyMsg"></i></span><input type="checkbox" class="sn-sw" id="zjOptGyro"></label>
@@ -1037,7 +1125,7 @@
 <div class="sn-row"><span><b>转手机的灵敏度</b><small id="zjSensT">1.0 倍</small></span><input type="range" id="zjOptSens" min="0.5" max="2" step="0.1" value="1"></div>
 <div class="sn-bt2"><button class="btn" id="zjCtr2">🎯 回正</button><button class="btn gold" id="zjSetX">好了</button></div></div></div>` : '';
       return {
-        html: `<div class="cv" id="zjCv">${hud}${pad}${sheet}${end}</div>`,
+        html: `<div class="cv" id="zjCv">${hud}${pad}${done ? '' : `<div class="sn-gh" id="zjGh"><b></b><div>${inG ? '<button class="ck" id="zjGhC">🐔 丢尖叫鸡</button>' : ''}<button id="zjGhS">换人看 ▶</button></div></div>`}${sheet}${end}</div>`,
         bind() {
           const s = zjSetup(V), cv = $('#zjCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); } s.msgH = null; s.feedDirty = 1;
           on('zjAgain', lobby.start); on('zjLobby', lobby.toLobby);
@@ -1067,6 +1155,7 @@
           tap('#zjFire', () => zjFire()); tap('#zjRel', () => zjReload()); tap('#zjJump', () => (s.jq = 1)); tap('#zjNade', () => zjThrow());
           const nsw = $('#zjNadeSw'); if (nsw) nsw.onpointerdown = e => { e.preventDefault(); s.nk = s.nk === 'frag' ? 'smoke' : 'frag'; sfx.tap(); };
           const rvb = $('#zjRevive'); if (rvb) rvb.onpointerdown = e => { e.preventDefault(); const G2 = zjG(), to = G2 && zjNearKn(G2); if (!to) return; try { rvb.setPointerCapture(e.pointerId); } catch {} s.rv = { to, t: 0, pid: e.pointerId }; sfx.tap(); }; // 按住 4 秒
+          tap('#zjGhC', () => zjThrowChk()); tap('#zjGhS', () => { sfx.tap(); zjSpNext(); });
           const cb = $('#zjCrouch'); if (cb) cb.onpointerdown = e => { e.preventDefault(); zjCrouch(); };
           if (done && fx.once('zjDone:' + g.seed)) { const won = g.team ? g.winT >= 0 && g.team[V.you] === g.winT : g.win === V.you; won ? (sfx.big(), fx.confetti()) : sfx.lose(); }
         },

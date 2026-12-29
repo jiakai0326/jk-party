@@ -357,8 +357,8 @@ const fillFeed = c => X(c, () => { const z = window.__party.x('zj'); z.feed = []
   // 看得出方向：头、发亮的面罩、背包；头跟着瞄准转
   const p8 = await duel(r, f1, 22); await sleep(100);
   await P8(([f]) => { const P = window.__party, z = P.x('zj'), b = P.x('zjOf')(f), m = z.me; b.yaw = Math.atan2(-(m.x - b.x), -(m.z - b.z)); b.pitch = Math.atan2(P.x('zjChest')(m) - P.x('zjEye')(b), Math.hypot(m.x - b.x, m.z - b.z)); b.scoped = true; P.x('zjAimAt')(f, false); }, [f1]); await sleep(450);
-  const face = await P8(([f]) => { const z = window.__party.x('zj'), o = z.r3 && z.r3.pl[f]; return o ? { head: !!o.head, visor: !!o.visor, hx: o.head.rotation.x, glint: o.glint.visible, pitch: z.bots[f].pitch } : null; }, [f1]);
-  say('3D people have a head + glowing visor; head follows aim; scope glint', !!face && face.visor && Math.abs(face.hx - face.pitch * 0.8) < 0.02 && face.glint, JSON.stringify(face));
+  const face = await P8(([f]) => { const z = window.__party.x('zj'), o = z.r3 && z.r3.pl[f]; return o ? { a: !!(o.a && o.a.g && o.a.head), pt: o.pt, an: o.an, md: o.md, glint: o.glint.visible, pitch: z.bots[f].pitch } : null; }, [f1]);
+  say('3D people are the real characters; they aim where they look, focused face, scope glint', !!face && face.a && Math.abs(face.pt - face.pitch) < 0.02 && face.an === 'aim' && face.md === 'focus' && face.glint, JSON.stringify(face));
   const aw = await P8(() => { const e = document.querySelector('#zjAimW'); return { on: e.classList.contains('on'), t: e.textContent }; });
   say('"有人开镜瞄你" warning while a scoped enemy aims at me', aw.on && /瞄你（前面）/.test(aw.t), JSON.stringify(aw));
   await r.shot('snipe_r3_facing');
