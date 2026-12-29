@@ -1,0 +1,13 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hide:4 329s lane 1 | exit 1; 2 FAIL line(s): FAIL match ends the same for everybody []false | will run it again alone
+    | ok   phase change survives 2 failed saves failed 2
+    | FAIL match ends the same for everybody []false
+    | FAILED 1
+RERUN t_hide:4 alone (try 2 of 2) ...
+PASSED ON RERUN t_hide:4 150s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL match ends the same for everybody []false [1/1, 8.0 min]
+::warning title=PASSED ON RERUN t_hide 4::first try failed: exit 1; 2 FAIL line(s): FAIL match ends the same for everybody []false%0Aok   phase change survives 2 failed saves failed 2%0AFAIL match ends the same for everybody []false%0AFAILED 1
+
+PASSED ON RERUN (1): t_hide:4 [first: exit 1; 2 FAIL line(s): FAIL match ends the same for everybody []false]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 8.0 min
+::notice title=GREEN::PASSED ON RERUN t_hide:4 150s%0A8.0 min
+seconds: t_hide:4 329
