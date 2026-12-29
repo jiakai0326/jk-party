@@ -1,0 +1,59 @@
+── 一个人 + 7 个电脑 ──
+ok   settings: tournament options, says what 8 people means 
+ok   start: 8 people, 2 groups, draw is showing 
+ok   then 4 tables open at the same time 
+ok   my phone goes to my own table 
+ok   other tables shown small beside mine 
+ok   layout my table 390x760: nothing overlaps, nothing outside 6 parts, table 288x520
+ok   layout my table 844x390: nothing overlaps, nothing outside 6 parts, table 538x298
+ok   赛程 button opens the board 
+ok   board fits a narrow phone 
+ok   tap another table: goes there (or straight back when it is my turn) A2
+ok   computers play on the other tables by themselves 
+ok   ⏩ finishes a computer-only match at once A1
+ok   alone: nothing goes over the network 
+ok   reload alone: tournament continues where it was 1 -> 1
+ok   plays all the way to a champion A101 A210 B101 B201 A301 A410 B310 B410 A501 A601 B510 B610 S110 S201 F20
+ok   final was best of three 
+ok   every group match played, semis crossed 
+ok   champion page 
+ok   result recorded for the real person {"3g0xb4y3":1}
+ok   champion page fits sideways 
+ok   no errors inside 
+ok   再来一场: a new draw 
+ok   普通一局 still works after a tournament 
+── 四台手机 ──
+ok   ready screen: two groups of 3 empty places 
+ok   tap a place: sit there; a taken place stays taken {"0kdsy76b":0,"rr7fitdt":1}
+ok   the host moves other people {"0kdsy76b":0,"rr7fitdt":3,"phaue2gy":4}
+ok   everybody ready: starts, chosen places kept, rest drawn 0kdsy76b,botohy21b9,bothwzr7oh,rr7fitdt,phaue2gy,mb78pe0k
+ok   every phone sees the same draw 
+ok   two groups of 3: two tables at once 
+ok   players are at their own table, the resting ones see the board, only the shooter has controls a:- b:A1 c:B1* d:B1
+ok   resting person: "next match" banner and live tables 
+ok   layout watching 390x760: nothing overlaps, nothing outside 6 parts, table 280x520
+ok   watching: no controls, emoji row there 
+ok   switch to the other table 
+ok   layout watching 844x390: nothing overlaps, nothing outside 6 parts, table 553x298
+ok   network at normal speed stays well under 70 messages a second 5.2 per second, 8 shots
+ok   people aiming non-stop: still under 70 messages a second 25.8 per second, 1 aiming
+ok   all phones: every replay matched, no errors table/B2 rep6 diff0 | table/A1 rep21 diff0 | board | table/B2 rep4 diff0
+ok   reload in the middle: back in the same tournament 
+ok   someone leaves: their match is given to the other side B2
+ok   host leaves too: somebody else keeps it going to the end A110 B110 A210 B2w00 A301 B3w00 S1w00 S210 F21
+ok   both phones show the same champion 阿二/阿二
+ok   the acting host gets the buttons 
+ok   results recorded once {"0kdsy76b":1,"rr7fitdt":2,"mb78pe0k":3,"phaue2gy":6}
+── 斯诺克直接淘汰 5 个人 ──
+ok   5 people straight knockout: quarter-finals with three byes Q1 Q2轮空 Q3轮空 Q4轮空 S1 S2 F
+ok   knockout board fits ["tqcPage",390,390]
+ok   my turn comes and my phone is on my table 
+ok   layout my turn 390x760: nothing overlaps, nothing outside 10 parts, table 280x520
+ok   layout my turn 844x390: nothing overlaps, nothing outside 10 parts, table 553x298
+ok   pull the power bar by hand: the shot is played on my table {"mid":"S2","n":2,"seed":483978356,"fl":"","by":"6fjlb34n"}
+ok   waiting too long: the turn is taken away {"mid":"S2","n":5,"seed":483978356,"fl":"超时","by":null}
+ok   snooker knockout plays to a champion Q101 Q200 Q300 Q400 S101 S210 F02
+ok   the champion is in the middle of the card 
+ok   no errors inside 
+ALL PASS
+ERRORS []
