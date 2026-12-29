@@ -95,3 +95,4 @@
 }
 .ndg.s4 .tg2.dim{display:none}.ndg .tbl>.back{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);z-index:5}
 @media (orientation:landscape) and (max-height:560px){body:has(.smain.ndg) .payban{left:30%;top:44%}}
+@media (orientation:landscape) and (max-height:560px){#app .stage:has(>.smain.mini)>.top,#app .stage:has(>.smain.ndg)>.top{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.smain.ndg~.bar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
