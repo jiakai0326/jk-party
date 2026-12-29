@@ -156,7 +156,7 @@
     const F = w.P; if (!w.pi || plnMine(h, w.pi)) plnFly(h, G, dt, w.pi ? (w.pi === me.id && !h.auto ? 1 : 2) : 0); // 没有人开 = 自己乱飞
     if (!w.pi || plnMine(h, w.pi)) for (const o of h.sky.ob) if (Math.abs(o.t - t) < 0.22 && !w.ob.includes(o.i) && plnHits(o, F.x, F.y, t)) plnHit(h, o);
     // 出事
-    if (up) { w.nx -= dt; const cap = 1.2 + (n - 1) * 0.62; if (w.nx <= 0) { if (plnOpen(w) < cap) { plnEvent(h); w.nx = Math.max(3.2, 11.5 - n * 0.95 - plnDang(G) * 0.55) * (n < 2 ? 2.1 : n < 3 ? 1.2 : 1) / K.k * (0.75 + Math.random() * 0.5) * (G.nj ? 1 : 1.3); } else w.nx = 1.2; } }
+    if (up) { w.nx -= dt * (w.wg || w.bg ? 0.4 : 1); /* 补机翼、打强盗的时候，新的故障来得慢 */ const cap = 1.2 + (n - 1) * 0.62; if (w.nx <= 0) { if (plnOpen(w) < cap) { plnEvent(h); w.nx = Math.max(3.2, 11.5 - n * 0.95 - plnDang(G) * 0.55) * (n < 2 ? 2.1 : n < 3 ? 1.2 : 1) / K.k * (0.75 + Math.random() * 0.5) * (G.nj ? 1 : 1.3); } else w.nx = 1.2; } }
     // 火
     for (const f of w.f) { f[3] = Math.min(1, f[3] + dt * 0.035); f[4] += dt; if (f[4] > 16 && f[3] > 0.9) { f[4] = 4; plnFire(h, clamp(f[1] + (Math.random() - 0.5) * 2.4, -1, 1), clamp(f[2] + (Math.random() - 0.5) * 3.4, -6, 8)); } }
     if (up) { for (let i = 0; i < w.bd.length; i++) if (t > w.bd[i][0]) { const k = w.bd.splice(i--, 1)[0][1]; w.be = [w.be[0] + 1, k]; if (k === 'bomb') { plnFire(h); plnFire(h); w.hp -= 7; plnJolt(h, 1.2); } else if (k === 'snake') { plnStand(h); plnStand(h); plnStand(h); } else { const s = Math.random() < 0.5 ? 0 : 1; if (k === 'knife') w.e[s] = [1, 0]; else w.d[s] = [1, 0]; plnStand(h); } }
@@ -171,7 +171,7 @@
     for (let s = 0; s < 2; s++) { const d = w.d[s], e = w.e[s]; if (d[0]) d[1] = clamp(d[1] + (door[s] ? dt * door[s] / PLN.HOLD.door : -dt * 0.8), 0, 1); if (e[0]) { e[1] += eng[s] ? dt * (eng[s] > 1.3 ? eng[s] * 1.55 : eng[s]) / PLN.HOLD.eng : -dt * 0.03; e[1] = Math.max(0, e[1]); if (e[1] >= 1) { w.e[s] = [0, 0]; w.m += 20; for (const id of G.ids) if (h.ew && w.t - (h.ew[id + s] || -9) < 2) plnStat(w, id, 'en'); } } }
     plnFake(h, G, dt, nab);
     // 机身
-    if (up) { let c = 0; for (const f of w.f) c += 0.3 * f[3]; if (n < 2) c *= 0.5; c += (n < 2 ? 0.16 : 0.32) * (w.e[0][0] + w.e[1][0]) + 0.28 * (w.d[0][0] + w.d[1][0]); if (!w.pi && w.nob > 2) c += 0.5; w.hp -= c * K.k * dt; }
+    if (up) { let c = 0; for (const f of w.f) c += 0.3 * f[3]; if (n < 2) c *= 0.5; c += (n < 2 ? 0.16 : 0.32) * (w.e[0][0] + w.e[1][0]) + 0.28 * ((plwOut(h, 0) ? 0 : w.d[0][0]) + (plwOut(h, 1) ? 0 : w.d[1][0])); /* 有人在外面，那扇门不扣 */ if (!w.pi && w.nob > 2) c += 0.5; w.hp -= c * K.k * dt; }
     // 乘客
     for (const o of w.pa) { if (o.st === 2) { const p = h.p[o.by]; if (!p) { o.st = 1; o.by = ''; } else { o.x = p.x; o.z = p.z; } continue; } if (o.st !== 1) continue; o.pw = (o.pw || 0) + dt; if (o.pw > 9 && !o.pp) { o.pp = 1; plnWet(h, o.x, o.z); } o.tw = (o.tw || 0) - dt; if (o.tw <= 0) { o.tw = 1.5 + Math.random() * 2.5; const q = PLN_SPOT[Math.floor(Math.random() * PLN_SPOT.length)]; o.tx = q[0] * 0.8; o.tz = q[1]; } const wy = plnWay(o, o.tx || 0, o.tz || 0), wd = plnWind(w, o, 5); o.vx += (wy[0] * 1.3 + F.r * 4.4 + wd[0] - o.vx) * Math.min(1, dt * 5); o.vz += (wy[1] * 1.3 + F.p * 4 + wd[1] - o.vz) * Math.min(1, dt * 5); o.x += o.vx * dt; o.z += o.vz * dt; if (Math.hypot(o.vx, o.vz) > 0.2) o.a = Math.atan2(o.vz, o.vx); plnPush(o, 0.28, 0); if (plnWall(o, 0.28, 0, w)) { o.st = 3; w.lost++; } }
     // 行李、球、动物、灭火器

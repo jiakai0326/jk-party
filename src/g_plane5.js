@@ -4,7 +4,7 @@
   const PLR = {
     MAP: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/',
     C: [['吉隆坡', 3.14, 101.69, 'klcc'], ['槟城', 5.3, 100.27, 'bridge'], ['新加坡', 1.36, 103.99, 'mbs'], ['曼谷', 13.69, 100.75, 'wat'], ['香港', 22.31, 113.91, 'city'], ['东京', 35.77, 140.39, 'tower'], ['悉尼', -33.95, 151.18, 'opera'], ['迪拜', 25.25, 55.36, 'burj'], ['伦敦', 51.47, -0.45, 'ben'], ['纽约', 40.64, -73.78, 'lady'], ['巴黎', 49.01, 2.55, 'tower'], ['开罗', 30.12, 31.4, 'pyr'], ['首尔', 37.46, 126.44, 'city'], ['台北', 25.08, 121.23, 'burj'], ['洛杉矶', 33.94, -118.4, 'city'], ['冰岛', 63.98, -22.6, 'ice'], ['里约', -22.81, -43.25, 'lady'], ['开普敦', -33.97, 18.6, 'ice']],
-    L: [0, { T: 100, lv: 'easy', nw: '先学会：救火、关门、剪线、转阀门' }, { T: 110, lv: 'easy', nw: '电脑、收音机、水泵也会坏' }, { T: 120, lv: 'mid', nw: '起飞降落要副机长，半路还要换人开' }, { T: 125, lv: 'mid', nw: '有一个假队友混进来' }, { T: 135, lv: 'mid', nw: '机翼会裂，要爬出去补' }, { T: 140, lv: 'mid', nw: '强盗飞机来抢，用土豆炮打下来' }, { T: 150, lv: 'mid', kx: 1.15, nw: '全部一起来，坏得更快' }, { T: 160, lv: 'mid', kx: 1.3, nw: '越飞越远，越坏越多' }, { T: 170, lv: 'mad', nw: '最后一站' }],
+    L: [0, { T: 100, lv: 'easy', nw: '先学会：救火、关门、剪线、转阀门' }, { T: 110, lv: 'easy', nw: '电脑、收音机、水泵也会坏' }, { T: 120, lv: 'mid', nw: '起飞降落要副机长，半路还要换人开' }, { T: 125, lv: 'mid', nw: '有一个假队友混进来' }, { T: 135, lv: 'mid', kx: 0.88, nw: '机翼会裂，要爬出去补' }, { T: 140, lv: 'mid', kx: 0.85, nw: '强盗飞机来抢，用土豆炮打下来' }, { T: 150, lv: 'mid', kx: 1, nw: '全部一起来，坏得更快' }, { T: 160, lv: 'mid', kx: 1.15, nw: '越飞越远，越坏越多' }, { T: 170, lv: 'mad', nw: '最后一站' }],
     U: { hull: ['🛡️', '厚机身', '受伤少 12%'], time: ['⏱️', '好零件', '坏了多撑 7 秒'], grip: ['👟', '防滑鞋', '少滑 20%'], ext: ['🧯', '灭火器', '多一支'], gun: ['🥔', '大土豆', '打强盗多 1 滴'] }, PR: [500, 1200, 2500],
   };
   const plrPg = () => { const p = store.get('plnTour', null) || {}; return { at: p.at || 1, mx: p.mx || 1, s: p.s || {}, $: p.$ || 0, u: p.u || {} }; }, plrUp = (G, k) => (G && G.u && G.u[k]) || 0;
@@ -15,7 +15,7 @@
   function plrSet(g) { // 这一关有什么（自己调的那种 g.tr = 0：全部都有）
     const i = g.tr | 0; if (!i) { g.ev = { jk: 0, sw: 1, co: 1, wg: 1, bg: 1 }; g.kx = 1; return g; } const L = PLR.L[Math.min(9, i)]; g.T = L.T + Math.min(40, Math.max(0, i - 9) * 5); g.lv = L.lv; g.kx = (L.kx || 1) * (1 + Math.max(0, i - 9) * 0.08); g.nofk = i >= 4 ? 0 : 1; g.ev = { jk: i < 2 ? ['wire', 'dial'] : 0, sw: i >= 3 ? 1 : 0, co: i >= 3 ? 1 : 0, wg: i >= 5 ? 1 : 0, bg: i >= 6 ? 1 : 0 }; return g;
   }
-  const plnK = G => { const K = PLN_LV[G.lv] || PLN_LV.mid, x = G.kx || 1; return { k: K.k * x, h: K.h * (1 + (x - 1) * 0.5) }; };
+  const plnK = G => { const K = PLN_LV[G.lv] || PLN_LV.mid, n = (G.ids || []).length, x = (G.kx || 1) * ((G.tr | 0) < 5 || n < 2 ? 1 : n < 4 ? 0.78 : n < 5 ? 0.92 : 1) /* 第 5 关起要两个人去补机翼：人少就坏得慢一点 */; return { k: K.k * x, h: K.h * (1 + (x - 1) * 0.5) }; };
   const plrGoal = g => Math.round((320 + 110 * g.ids.length + 25 * Math.min(20, g.tr || 0)) / 50) * 50, plrStars = g => { const R = g.res; return !R || !R.ok ? 0 : 1 + (R.hp >= 50 ? 1 : 0) + (R.m >= plrGoal(g) ? 1 : 0); };
   function plrDone(g) { // 飞完：每部手机记自己的进度和钱
     const p = plrPg(), i = g.tr | 0, R = g.res || {}; p.$ += R.m || 0; if (i) { const s = plrStars(g); p.s[i] = Math.max(p.s[i] || 0, s); if (R.ok) { p.mx = Math.max(p.mx, i + 1); p.at = i + 1; } else p.at = i; } store.set('plnTour', p);
@@ -64,7 +64,7 @@
   const plgSoon = w => w.bn != null && w.bn < 1e8 && w.t > w.bn - 12; // 强盗快来了：不要再开始别的大事
   function plgHost(h, G, dt, up) {
     const w = h.w, T = G.T || PLN_T.m, n = G.ids.length, V = G.ev || {}; if (!V.bg || G.nj || n < 2 || !up) return; if (!w.bg) { if (w.bn == null) w.bn = T * (V.wg ? 0.6 + Math.random() * 0.06 : 0.45); if (w.t > w.bn && w.t < T - 24 && ((!w.sw && !w.wg) || w.t > w.bn + 12)) { w.bn = 1e9; const hp = Math.round((4 + n * 1.5) * Math.min(1.6, G.kx || 1)); w.bg = { s: Math.random() < 0.5 ? 0 : 1, hp, mx: hp, t: 0, n: 0, h: 0 }; w.am = [PLG.AM, PLG.AM]; } return; }
-    const b = w.bg; b.t += dt; b.f = (b.f == null ? 6 : b.f) - dt; if (b.f <= 0) { b.f = 3.4 / Math.min(1.5, G.kx || 1); const mv = Math.abs(w.P.r) / PLN.ROLL + Math.abs(w.P.p) / PLN.PIT * 0.6; b.n++; if (Math.random() < clamp(0.95 - mv * 1.1, 0.12, 0.95)) { b.h++; w.hp -= 3.2 * plnK(G).h; plnJolt(h, 0.42); if (Math.random() < 0.18) plnFire(h); } }
+    const b = w.bg; b.t += dt; b.f = (b.f == null ? 6 : b.f) - dt; if (b.f <= 0) { b.f = 3.4 / Math.min(1.5, G.kx || 1); const mv = Math.abs(w.P.r) / PLN.ROLL + Math.abs(w.P.p) / PLN.PIT * 0.6; b.n++; if (Math.random() < clamp(0.95 - mv * 1.1, 0.12, 0.95)) { b.h++; w.hp -= 2.3 * plnK(G).h; plnJolt(h, 0.42); if (Math.random() < 0.18) plnFire(h); } }
     if (b.hp <= 0) { w.bg = null; w.m += 200; w.bw = (w.bw || 0) + 1; } else if (b.t > PLG.TTL || w.t > T + 4) { w.bg = null; w.hp = 0; w.bl = 1; }
   }
   function plgDo(h, id, k, i) { // gf 发射（i：0/1 没中，2/3 打中；单数 = 右边）· ga 拿土豆 · gl 装土豆
