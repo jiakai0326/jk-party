@@ -1,0 +1,24 @@
+ok   第 6 关，两台都看到地图 
+卫星图 256,256,256,256,256,256,256,256
+ok   放得下，不会左右滑 
+ok   升级：扣钱、两台都看到 
+ok   可以飞旧的关 
+ok   机长看到几度 
+ok   襟翼调好 
+ok   轮子放好 
+ok   按钮写开门 
+ok   按住：门开了 
+ok   走出去：站在机翼上 
+FAIL 按住：机翼补好 
+ok   按钮写发射 
+FAIL ERR page.evaluate: TypeError: Cannot read properties of null (reading 't')
+    at plgPos (http://localhost:41675/:29577:35)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:74)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_plane_ui.js:5:230)
+    at aim (/home/runner/work/jk-party/jk-party/test/t_plane_ui.js:89:508)
+    at async /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:89:796 {
+  log: []
+}

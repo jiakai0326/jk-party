@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:e 162s lane 1 | exit 1; 2 FAIL line(s): FAIL 按住：机翼补好 | will run it again alone
+    | FAIL 按住：机翼补好
+    | FAIL ERR page.evaluate: TypeError: Cannot read properties of null (reading 't')
+RERUN t_plane_ui:e alone (try 2 of 2) ...
+FAIL t_plane_ui:e 156s lane 1 | exit 1; 2 FAIL line(s): FAIL 按住：机翼补好 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 按住：机翼补好
+    | FAIL ERR page.evaluate: TypeError: Cannot read properties of null (reading 't')
+::error title=FAIL t_plane_ui e (twice)::second try: exit 1; 2 FAIL line(s): FAIL 按住：机翼补好%0AFAIL 按住：机翼补好%0AFAIL ERR page.evaluate: TypeError: Cannot read properties of null (reading 't')%0Afirst try: exit 1; 2 FAIL line(s): FAIL 按住：机翼补好%0AFAIL 按住：机翼补好%0AFAIL ERR page.evaluate: TypeError: Cannot read properties of null (reading 't')
+
+REAL FAILURE: t_plane_ui:e [exit 1; 2 FAIL line(s): FAIL 按住：机翼补好]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 5.3 min
+::error title=RED::FAIL t_plane_ui:e 162s%0A5.3 min
+seconds: t_plane_ui:e 162
