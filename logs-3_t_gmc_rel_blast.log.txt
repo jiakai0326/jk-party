@@ -1,0 +1,8 @@
+OK   blast 同一局重开：接着（证明这台真的有记）  · 0
+OK   blast 再来一局，一开始就重开：没有上一局的东西  · 1
+OK   blast 又一局，马上重开  · 1
+OK   blast 换到新房间  · HXGU → FEWG
+OK   blast 换了房间、同一个游戏，重开：没有别间房的东西  · 1
+OK   blast 没有出错  · 
+
+✅ 全部对
