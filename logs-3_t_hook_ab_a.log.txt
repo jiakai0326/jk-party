@@ -1,0 +1,2 @@
+OLD frames 1500 ms p10 0.60 p25 0.70 median 0.90 p90 2.50 p99 5.10 mean 1.26 | gl median 0.40 | draws 43.0 tris 15431
+NEW frames 1500 ms p10 0.60 p25 0.70 median 0.90 p90 2.30 p99 5.00 mean 1.25 | gl median 0.50 | draws 42.6 tris 15399
