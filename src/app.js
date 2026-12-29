@@ -3210,7 +3210,7 @@
       const pair = SPY_WORDS[kt.fresh(st, 'spy', SPY_WORDS.length)[0]], flip = Math.random() < 0.5;
       const nSpy = n <= 5 ? 1 : n <= 8 ? 2 : 3, order = shuffle(ids), roles = {};
       order.forEach((id, i) => (roles[id] = i < nSpy ? 's' : o.blank && n >= 6 && i === nSpy ? 'b' : 'c'));
-      return { ids, words: flip ? [pair[1], pair[0]] : pair, roles, alive: Object.fromEntries(ids.map(id => [id, true])), round: 1, order: shuffle(ids), ph: 'word', votes: {}, lastOut: null, t0: rNow(), nSpy };
+      const seq = shuffle(ids); return { ids, words: flip ? [pair[1], pair[0]] : pair, roles, alive: Object.fromEntries(ids.map(id => [id, true])), round: 1, order: seq, wall: seq.slice(), ph: 'word', votes: {}, lastOut: null, t0: rNow(), nSpy };
     },
     view(st, pid) {
       const W = st.g.words, r = st.g.roles[pid], g = tkSpyNow(st.g, rNow()), over = g.ph === 'over'; // 开票的时候：结果照时间一步一步给（g_talk.js）

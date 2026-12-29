@@ -314,3 +314,4 @@ t_talk 20
 t_talk_shot:mind 60
 t_talk_shot:spy 60
 t_talk_shot:avalon 90
+t_talk_shot:many 90
