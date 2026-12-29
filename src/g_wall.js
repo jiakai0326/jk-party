@@ -361,7 +361,7 @@
     const th = { ...WK_THEMES.market, wet: 0 }, X = hw + 1.1, items = [];
     for (let i = -2; i <= 2; i++) { items.push(['shophouse', i * 4.75 + 1.2, -19, 0, { seed: 3 + i }]); items.push(['shophouse', i * 4.75 - 1.2, 19, Math.PI, { seed: 9 + i }]); }
     items.push(['lamppost', -X - 0.9, 1.5, 0.4, {}], ['lamppost', X + 0.9, -1.5, Math.PI, {}], ['crate', X + 0.1, 0.9, 0.3, {}], ['crate', X + 0.7, 1.5, -0.2, {}], ['barrel', -X, 0.8, 0, {}], ['plasticstool', -X - 0.2, 2.4, 0.5, {}], ['trashcan', X + 1.6, 1, 0, {}], ['cone', X + 0.2, 3, 0, {}], ['barrel', X, -1, 0, {}], ['crate', -X - 0.1, -1, 0.2, {}], ['gastank', -X - 0.8, -0.8, 0, {}], ['planter', X + 0.8, -0.9, 0, {}], ['sandbags', -1.15, 4.9, 0, {}], ['sandbags', 1.15, 4.9, 0, {}], ['scooter', -X - 1.9, 3.4, 0.9, {}], ['scooter', X + 1.9, -3.2, -0.8, {}]);
-    r.W = yield* wkMapG(sc, rd, th, { seed: 7, size: 26, items, belt: false, shadowR: 13, ground: { w: 44, d: 46 } }); yield;
+    r.W = yield* wkMapG(sc, rd, th, { seed: 7, size: 26, items, belt: false, shadowR: 13, ground: { w: 44, d: 46 } }); { const gr = r.W.ground.children.find(m => m.name === 'wkgr'); if (gr) hidThinGround(gr, 7); } /* 平的地：颜色一样的格子合起来（躲猫猫那个），看起来一样，少几千个三角形 */ yield;
     const box = (W, H, D, c, x, y, z, o) => { const m = new T.Mesh(keep(new T.BoxGeometry(W, H, D)), wkMat(c, o)); m.position.set(x, y, z); m.castShadow = true; sc.add(m); return m; }, wd = hw * 2;
     for (const s of [-1, 1]) { box(0.34, WL.H + 0.3, 0.46, 0x3f6f86, s * (hw + 0.17), (WL.H + 0.3) / 2, 0); box(0.44, 0.16, 0.56, 0xf3e2c0, s * (hw + 0.17), WL.H + 0.38, 0); box(0.44, 0.22, 0.56, 0x2c4f66, s * (hw + 0.17), 0.11, 0); } yield;
     box(wd, 0.2, 0.36, 0xf3e2c0, 0, WL.H + 0.1, 0); box(wd + 0.1, 0.1, 0.5, 0xc9583f, 0, WL.H + 0.25, 0); yield;

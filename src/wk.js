@@ -140,7 +140,7 @@
       const L = B.L[o.gl ? 1 : 0], m = mat(o).elements, sc = Math.hypot(m[0], m[1], m[2]), nv = raw.p.length / 3, base = L.p.length / 3, sx = o.sx || 1, sy = o.sy || 1, sz = o.sz || 1, sn = raw.s || raw.n, cy = o.cy ? -(raw.h || 0) / 2 : 0;
       let lo = 1e9, hi = -1e9; for (let i = 0; i < nv; i++) { const y = raw.p[i * 3 + 1]; if (y < lo) lo = y; if (y > hi) hi = y; } const span = Math.max(1e-4, hi - lo);
       const jr = rj(); if (lod && !o.keep) { // 远处的版本：太小的零件不画
-        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < nv; i++) { const x = raw.p[i * 3], z = raw.p[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } const e = [(x1 - x0) * sx * sc, (hi - lo) * sy * sc, (z1 - z0) * sz * sc].sort((a, b) => b - a), k = Math.sqrt(e[0] * e[1]); if (k < (lod > 1 ? t2 : t1) && !(e[0] > (lod > 1 ? 1.5 : 0.7) && e[1] > (lod > 1 ? 0.06 : 0.03))) return B; }
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < nv; i++) { const x = raw.p[i * 3], z = raw.p[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } const e = [(x1 - x0) * sx * sc, (hi - lo) * sy * sc, (z1 - z0) * sz * sc].sort((a, b) => b - a), k = Math.sqrt(e[0] * e[1]); if (k < (lod > 1 ? t2 : lod < 1 ? t1 * 0.35 : t1) && !(e[0] > (lod > 1 ? 1.5 : 0.7) && e[1] > (lod > 1 ? 0.06 : 0.03))) return B; }
       const c = wkHex(color == null ? 0xffffff : color), c2 = o.c2 != null ? wkHex(o.c2) : null, j = 1 + (o.j == null ? 0.035 : o.j) * (jr * 2 - 1), g = o.e ? 0 : (o.g == null ? 0.13 : o.g), ink = o.ink && WK_INK[o.ink], olw = o.e || o.gl ? 0 : (o.ol == null ? 1 : o.ol);
       for (let i = 0; i < nv; i++) {
         const x = raw.p[i * 3] * sx, y0 = raw.p[i * 3 + 1], y = (y0 + cy) * sy, z = raw.p[i * 3 + 2] * sz;
@@ -160,11 +160,11 @@
       return B;
     };
     // 零件。位置 x,y,z = 底部中心（o.cy = 1 → 正中心），rx ry rz 转，s 等比，sx sy sz 压扁
-    B.box = (w, h, d, c, o = {}) => B.emit(wkRawBox(w, h, d, lod || o.ol === 0 || o.lo ? 0 : o.b == null ? Math.min(0.045, w * 0.24, h * 0.24, d * 0.24) : o.b, o.t == null ? 1 : o.t, o.tz == null ? (o.t == null ? 1 : o.t) : o.tz, lod), c, o);
-    B.cyl = (rt, rb, h, c, o = {}) => B.emit(wkRawLathe(lod ? [[rb, 0], [rt, h], [0, h]] : [[0, 0], [rb, 0], [rt, h], [0, h]], nn(o.n || 10, o.hr), lod ? 1e-4 : o.b == null ? Math.min(0.035, h * 0.2, Math.max(rt, rb) * 0.25) : o.b), c, o);
-    const nn = (n, hr) => hr ? (lod > 1 ? Math.min(n, 9) : lod ? Math.min(n, 15) : n) : lod > 1 ? Math.min(n, 5) : lod ? Math.min(n, n > 9 ? 8 : 6) : n; // 圆切几刀
+    B.box = (w, h, d, c, o = {}) => B.emit(wkRawBox(w, h, d, lod || o.ol === 0 || o.lo ? 0 : o.b == null ? Math.min(0.045, w * 0.24, h * 0.24, d * 0.24) : o.b, o.t == null ? 1 : o.t, o.tz == null ? (o.t == null ? 1 : o.t) : o.tz, lod >= 1), c, o);
+    B.cyl = (rt, rb, h, c, o = {}) => B.emit(wkRawLathe(lod >= 1 ? [[rb, 0], [rt, h], [0, h]] : [[0, 0], [rb, 0], [rt, h], [0, h]], nn(o.n || 10, o.hr), lod ? 1e-4 : o.b == null ? Math.min(0.035, h * 0.2, Math.max(rt, rb) * 0.25) : o.b), c, o);
+    const nn = (n, hr) => hr ? (lod > 1 ? Math.min(n, 9) : lod ? Math.min(n, 15) : n) : lod > 1 ? Math.min(n, 5) : lod ? Math.min(n, lod < 1 ? 9 : n > 9 ? 8 : 6) : n; // 圆切几刀
     B.lathe = (pts, c, o = {}) => B.emit(wkRawLathe(pts, nn(o.n || 12, o.hr), o.hard ? (lod ? 1e-4 : o.b || 0.02) : 0), c, o);
-    B.sph = (r, c, o = {}) => { const m = o.hr ? (lod > 1 ? 5 : lod ? 7 : o.m || 9) : lod > 1 ? 3 : lod ? Math.min(4, o.m || 7) : o.m || 7, a = []; for (let i = 0; i <= m; i++) { const t = i / m * Math.PI; a.push([Math.sin(t) * r, -Math.cos(t) * r]); } a[0][0] = a[m][0] = 0; return B.emit(wkRawLathe(a, nn(o.n || 11, o.hr), 0), c, o); };
+    B.sph = (r, c, o = {}) => { const m = o.hr ? (lod > 1 ? 5 : lod ? 7 : o.m || 9) : lod > 1 ? 3 : lod ? Math.min(lod < 1 ? 5 : 4, o.m || 7) : o.m || 7, a = []; for (let i = 0; i <= m; i++) { const t = i / m * Math.PI; a.push([Math.sin(t) * r, -Math.cos(t) * r]); } a[0][0] = a[m][0] = 0; return B.emit(wkRawLathe(a, nn(o.n || 11, o.hr), 0), c, o); };
     B.tube = (pts, r, c, o = {}) => B.emit(wkRawTube(pts, typeof r === 'function' ? r : () => r, o.hr ? (lod > 1 ? 5 : lod ? Math.min(7, o.n || 6) : o.n || 6) : lod > 1 ? 3 : lod ? Math.min(4, o.n || 6) : o.n || 6, o.hr), c, o);
     B.tor = (R, r, c, o = {}) => { const a = [], n = o.hr ? (lod > 1 ? 10 : lod ? Math.min(16, o.m || 14) : o.m || 14) : lod > 1 ? 6 : lod ? Math.min(9, o.m || 14) : o.m || 14, f = o.arc || 6.2832; for (let i = 0; i <= n; i++) { const t = i / n * f; a.push([Math.cos(t) * R, Math.sin(t) * R, 0]); } return B.tube(a, r, c, o); }; // 站着的圈（xy 平面）
     B.ext = (poly, d, c, o = {}) => B.emit(wkRawExt(poly, d, lod ? 0 : o.b == null ? Math.min(0.03, d * 0.25) : o.b), c, o);
@@ -242,6 +242,7 @@
 
   // ── 合并 → BufferGeometry ──
   // 每个道具有三种精细度：0 近看，1 中间，2 远处（小零件不画、圆的少切几刀）。地图按距离换，三角形才不会爆。
+  // 还有 0.5：给「离眼睛很近、但手机慢」用。小零件和底面都留着，只是方块没有圆角、圆的少切几刀（大约省一半）
   function wkPack(L) { // 普通数组 → 紧凑的 typed array（每个顶点 32 字节）
     if (!L.i.length) return null; const nv = L.p.length / 3, i8 = (a, st) => { const o = new Int8Array(nv * 4); for (let i = 0; i < nv; i++) for (let k = 0; k < st; k++) o[i * 4 + k] = Math.max(-127, Math.min(127, Math.round(a[i * st + k] * 127))); return o; }, u8 = a => { const o = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.max(0, Math.min(255, Math.round(a[i]))); return o; }, u = new Uint16Array(nv * 2); for (let i = 0; i < u.length; i++) u[i] = Math.round(Math.max(0, Math.min(1, L.u[i])) * 65535);
     const p = new Float32Array(L.p); let r = 0; for (let i = 0; i < nv; i++) r = Math.max(r, Math.hypot(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); return { nv, p, n: i8(L.n, 3), s: i8(L.s, 4), c: u8(L.c), l: u8(L.l), u, i: new Uint32Array(L.i), r };
@@ -267,6 +268,12 @@
   function wkProp(name, o = {}) { // 一个可以搬动的道具：THREE.Group，脚在 y=0，正面 +z。用完叫 .dispose()
     const q = wkRaw(name, o, o.lod || 0), G = new THREE.Group(), free = wkHold(q); wkMeshes(q.geo, o, G); const h = o.halo === false ? null : wkHaloMesh(q.halos); if (h) G.add(h);
     if (o.s) G.scale.setScalar(o.s); G.userData.wk = { name, size: (WK_PROPS[name] || {}).size }; G.dispose = () => { free(); if (h) h.geometry.dispose(); }; return G;
+  }
+  // 道具照画质换粗细（地图自己会换，单独放的 wkProp / wkScatter 不会）：E.add(道具, 名字, 做它的那份 o, [高, 中, 低 各用哪一种精细度])，每一格叫 E.tick(画质)。换画质时一格换几个，不会停一下
+  function wkThin(q0) {
+    const L = [], QI = { high: 0, medium: 1, low: 2 }; let q = q0 || 'high', at = 0; const set = a => { const l = a.lv[QI[q] || 0]; if (l === a.l) return; const n = wkRaw(a.name, a.o, l); if (!n.t[0] !== !a.g0) return; const free = wkHold(n); a.ms.forEach(m => { const g = n.geo[m.name === 'wkglass' ? 1 : 0]; if (g) m.geometry = g; }); if (a.free) a.free(); a.free = free; a.l = l; };
+    return { lod: lv => lv[QI[q] || 0], add(G, name, o, lv) { const ms = G.children.filter(m => /^wk(ol|glass)?$/.test(m.name)), a = { name, o: o || {}, lv, ms, l: (o && o.lod) || 0, g0: ms.some(m => m.name === 'wk'), free: null }; L.push(a); const d = G.dispose; G.dispose = () => { const i = L.indexOf(a); if (i >= 0) { L.splice(i, 1); if (i < at) at--; } d(); if (a.free) a.free(); a.free = null; }; return G; },
+      tick(k) { if (k !== q) { q = k; at = 0; } if (at >= L.length) return; const t = performance.now(); while (at < L.length) { set(L[at++]); if (performance.now() - t > 3) return; } } };
   }
   function wkMerge(list, lamp) { // list: [{t, m 矩阵, s, li 附近的灯}] → 一份，顺便把灯烤进顶点
     let nv = 0, ni = 0; for (const a of list) { nv += a.t.nv; ni += a.t.i.length; } if (!ni) return null;
