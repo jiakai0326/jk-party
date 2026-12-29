@@ -128,7 +128,8 @@
         else { bwSay('+' + pts, '#fff'); sfx.hit(); fx.vib(25); }
       } else {
         stick = Math.abs(f.x) < BW.BALE_W && f.y < BW.BALE_H ? { k: 'bale', x: f.x, y: f.y } : null;
-        bwSay(stick ? '脱靶，打到草堆' : '飞走了 💨', '#ffb15c'); sfx.err();
+        const G = S && S.g, who = !stick && G && G.ids ? lk7BowHitWho(G, f.x, f.y) : null; // 射到站在草堆上的朋友：0 分，但是很好笑
+        if (who) { bwSay('😂 射到 ' + pname(who).slice(0, 5) + ' 了！', '#ffd84a', 1); lk7BowOuch(who, me.id); bcast({ t: 'bwh', id: who, by: me.id }); fx.vib(40); } else { bwSay(stick ? '脱靶，打到草堆' : '飞走了 💨', '#ffb15c'); sfx.err(); }
       }
     }
     const shot = { i: f.i, pts, stick, at: now, fresh: 1 }; bw.mine.push(shot); bw.r3dirty = 1;
@@ -163,6 +164,8 @@
     if (G.ids.includes(me.id) && !(bw.draw && bw.draw.src === 'touch') && (bw.draw || (G.ph === 'play' && bw.myN < BW.N && el <= BW.LIMIT))) bwDetect(now); // 用得到才认手（最吃电）：我射完了、看成绩、用手指拉的时候不认
     if (bw.fly && now - bw.fly.t0 >= bw.fly.dur) bwLand(bw.fly, now);
     if (role === 'host' && ((G.ph === 'play' && el >= 0) || G.ph === 'round')) bwHost(G, el, now);
+    // 省电：成绩卡盖住的时候一秒画两格；倒数、我射完在等别人，一秒 20 格就够
+    if (G.ph !== 'play') { if (bw.phk !== G.ph + G.round) { bw.phk = G.ph + G.round; bw.phAt = now; } if (now - bw.phAt > 700 && lk7Skip('bow', now, 500)) return; } else if (lk7Skip('bow60', now, 12)) return; else if ((el < 0 || bw.myN >= BW.N || !G.ids.includes(me.id)) && !bw.fly && lk7Skip('bow', now, 45)) return;
     if (bw.r3) bw3Draw(G, el, now); if (!bw.r3 || gfxWait(bw.r3)) bw2Draw(G, el, now);
   }
   function bwHost(G, el, now) {
@@ -243,7 +246,7 @@
   function bw3Draw(G, el, now) {
     const r3 = bw.r3, T = THREE, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const v = (bw.view = bwCamView(W, H));
-    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = v.fov; r3.cam.updateProjectionMatrix(); }
+    if (r3.W !== W || r3.H !== H) { r3.at = 0; r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = v.fov; r3.cam.updateProjectionMatrix(); }
     const ci = Math.min(BW.N - 1, bw.fly ? bw.fly.i : bw.myN);
     r3.tgt.position.x = bwTX(bw.round, now / 1000);
     const wd = bw.wind[ci] || 0; r3.flagG.rotation.y = (wd >= 0 ? 0 : Math.PI) + Math.sin(now / 180) * 0.25 * (0.3 + Math.abs(wd) / 2.4); r3.flag.scale.y = 0.4 + Math.min(1, Math.abs(wd) / 2.4) * 0.6;
@@ -259,7 +262,7 @@
       if (!r3.flyA) { r3.flyA = bw3Arrow(pcolor(me.id)); r3.flyA.scale.setScalar(1.5); r3.scene.add(r3.flyA); }
       r3.flyA.visible = p.z < -1.2; r3.flyA.position.set(p.x, p.y, p.z); r3.flyA.lookAt(p2.x, p2.y, p2.z);
     } else if (r3.flyA) r3.flyA.visible = false;
-    r3.renderer.render(r3.scene, r3.cam);
+    /* 没有箭在飞、靶不动：3D 里只有旗子在飘，一秒 30 格就够；准星在上面那张，照样每格画 */ if (bw.fly || r3.fl || bw.round >= 3 || gfxWait(r3) || now - (r3.at || 0) > 30) { r3.at = now; r3.fl = bw.fly ? 1 : 0; r3.renderer.render(r3.scene, r3.cam); }
     bwHud(G, el, now, v, true);
   }
   // ── 2D（没有 three.js / WebGL 的时候）──
@@ -281,17 +284,9 @@
   function bwHud(G, el, now, v, clear) {
     const c = bw.canvas, W = v.W, H = v.H, ctx = bwCtx(c, W, H); if (clear) ctx.clearRect(0, 0, W, H);
     const inG = G.ids.includes(me.id), i = Math.min(BW.N - 1, bw.fly ? bw.fly.i : bw.myN), wd = bw.wind[i] || 0;
-    const T = (t, x, y, font, col, al = 'left', bl = 'top') => { ctx.font = font; ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+    const T = (t, x, y, font, col, al = 'left', bl = 'top') => lk7Txt(ctx, String(t), x, y, font, col, al, bl), T0 = (t, x, y, font, col, al = 'left', bl = 'top') => { ctx.font = font; ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
     // 分数板（左上）：赢了几局（●）+ 这局的环数 + 射了几支
-    const rk = G.ids.slice().sort((a, b) => bwWins(G, b) - bwWins(G, a) || bwTotal(G, b) - bwTotal(G, a)); let y = 10;
-    for (const [n, id] of rk.entries()) {
-      const me1 = id === me.id, s = bwShots(G, id), w = 150, pips = '●'.repeat(bwWins(G, id)) + '○'.repeat(Math.max(0, BW.WINS - bwWins(G, id)));
-      ctx.fillStyle = me1 ? 'rgba(246,195,68,.88)' : 'rgba(0,0,0,.45)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(8 + nzAt(0), y, w, 22, 11); else ctx.rect(8 + nzAt(0), y, w, 22); ctx.fill();
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(me1 ? '你' : pname(id).slice(0, 4), 16 + nzAt(0), y + 11);
-      ctx.font = '900 11px sans-serif'; ctx.fillStyle = me1 ? '#b3261e' : '#ffd84a'; ctx.fillText(pips, 62 + nzAt(0), y + 11);
-      ctx.textAlign = 'right'; ctx.font = '800 12px sans-serif'; ctx.fillStyle = me1 ? '#222' : '#fff'; ctx.fillText(`${bwTotal(G, id)}`, 8 + nzAt(0) + w - 34, y + 11);
-      ctx.font = '700 10px sans-serif'; ctx.fillText(`${s.length}/${BW.N}`, 8 + nzAt(0) + w - 8, y + 11); y += 25; if (n >= 7) break;
-    }
+    lk7BowPals(ctx, G, v, now); lk7BowBoard(ctx, G, 8 + nzAt(0), 10);
     if (inG && G.ph === 'play') {
       // 右上：第几支、风、时间
       T(`第 ${G.round} 局 · 🏹 ${Math.min(BW.N, bw.myN + (bw.fly ? 0 : 1))}/${BW.N}`, W - 10 - nzAt(1), 10, '900 17px sans-serif', '#fff', 'right');
@@ -306,27 +301,24 @@
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
       }
       // 下面：弓 + 力度条
-      const pw = bw.draw ? bwPower(bw.draw.pull) : 0, bx = W / 2, by = H - 34, bwid = Math.min(240, W - 140);
+      const pw = bw.draw ? bwPower(bw.draw.pull) : 0, bx = W < 500 ? W / 2 - 34 : W / 2, by = H - 34, bwid = Math.min(240, W - 150);
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx - bwid / 2, by, bwid, 14, 7); else ctx.rect(bx - bwid / 2, by, bwid, 14); ctx.fill();
       const pg = ctx.createLinearGradient(bx - bwid / 2, 0, bx + bwid / 2, 0); pg.addColorStop(0, '#5ec8f2'); pg.addColorStop(0.7, '#ffd84a'); pg.addColorStop(1, '#ff4d4d');
       ctx.fillStyle = pg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx - bwid / 2, by, bwid * pw, 14, 7); else ctx.rect(bx - bwid / 2, by, bwid * pw, 14); ctx.fill();
       const hs = { ok: bw.hand.pinch ? '🤏 捏住了：往后拉，放开就射' : '✋ 认到手：移动瞄准，捏住拉弓', look: '✋ 把手举到镜头前', load: '⏳ 在载入认手（第一次比较久）…', cam: '📷 等镜头…', nocam: '👆 没镜头：按住要射的地方，往下拖，放手', nohand: '👆 认不了手：按住要射的地方，往下拖，放手', off: '👆 按住要射的地方，往下拖，放手' }[bw.hand.st] || '';
       if (!bw.draw && bw.myN < BW.N) T(hs, bx, by - 26, '700 12px sans-serif', '#fff', 'center', 'bottom');
       T(pw >= 1 ? '拉满了！放开！' : bw.draw ? '往后拉…' : '力度', bx, by - 4, '900 14px sans-serif', pw >= 1 ? '#ff6b6b' : '#fff', 'center', 'bottom');
-      // 弓（侧面看，弦往后拉）
-      const ox = bx + bwid / 2 + 26, oy = by + 6, bh = 30, pull = pw * 16;
-      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox, oy - bh); ctx.quadraticCurveTo(ox + 18, oy, ox, oy + bh); ctx.stroke();
-      ctx.strokeStyle = '#eee'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ox, oy - bh); ctx.lineTo(ox - pull, oy); ctx.lineTo(ox, oy + bh); ctx.stroke();
-      if (!bw.fly && bw.myN < BW.N) { ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox - pull, oy); ctx.lineTo(ox + 26, oy); ctx.stroke(); }
+      lk7BowMe(ctx, G, Math.min(W - 50 - nzAt(1), bx + bwid / 2 + 66), H - 8, pw, now);
+      const need = el >= 0 && lk7BowNeed(G); if (need) { lk7Pill(ctx, need, bx, by - 58, 14, '#2a1b3d', '#ffe066'); if (pw >= 1 && Math.floor(now / 420) !== bw.beat) { bw.beat = Math.floor(now / 420); sfx.drum(); } }
       // 镜头小画面（左下）+ 认手状态
       if (bw.video && bw.video.readyState >= 2 && bw.video.videoWidth) {
-        const vw = 84, vh = 63, vx = 8, vy = H - vh - 92;
+        const vw = 84, vh = 63, vx = 8 + nzAt(0), vy = H - vh - 92;
         vidPip(ctx, bw.video, vx, vy, vw, vh);
         ctx.strokeStyle = bw.hand.st === 'ok' ? (bw.hand.pinch ? '#ff4d4d' : '#2ecc71') : '#f6c344'; ctx.lineWidth = 3; ctx.strokeRect(vx, vy, vw, vh);
         if (bw.hand.st === 'ok' && bw.hand.x != null) { ctx.fillStyle = bw.hand.pinch ? '#ff4d4d' : '#2ecc71'; ctx.beginPath(); ctx.arc(vx + bw.hand.x * vw, vy + bw.hand.y * vh, 5, 0, 7); ctx.fill(); }
       }
-      if (bw.myN >= BW.N && !bw.fly) T('射完了！等其他人 🏹', W / 2, H * 0.3, '900 20px sans-serif', '#fff', 'center', 'middle');
-      else if (el > BW.LIMIT) T('⏱ 时间到', W / 2, H * 0.3, '900 22px sans-serif', '#ff7b6b', 'center', 'middle');
+      if (bw.myN >= BW.N && !bw.fly) T('射完了！等其他人 🏹', W / 2, H - 78, '900 20px sans-serif', '#fff', 'center', 'middle');
+      else if (el > BW.LIMIT) T('⏱ 时间到', W / 2, H - 78, '900 22px sans-serif', '#ff7b6b', 'center', 'middle');
     }
     if (bw.fly) { // 箭飞过的白线
       const f = bw.fly, t = Math.min(1, (now - f.t0) / f.dur) * f.tEnd; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; ctx.beginPath(); let st = 0;
@@ -334,7 +326,7 @@
       ctx.stroke();
     }
     // 中了几环（大字，1.2 秒）
-    const m = bw.msg; if (m && now - m.at < 1300) { const q = (now - m.at) / 1300, s = m.big ? 1 + 0.4 * Math.max(0, 1 - q * 4) : 1; ctx.globalAlpha = Math.min(1, (1 - q) * 3); T(m.t, W / 2, H * 0.24 - q * 20, `900 ${Math.round((m.big ? 30 : 22) * s)}px sans-serif`, m.c, 'center', 'middle'); ctx.globalAlpha = 1; }
+    const m = bw.msg; if (m && now - m.at < 1300) { const q = (now - m.at) / 1300, s = m.big ? 1 + 0.4 * Math.max(0, 1 - q * 4) : 1; ctx.globalAlpha = Math.min(1, (1 - q) * 3); T0(m.t, W > H * 1.3 ? W / 2 + v.f / BW.D * 1.7 + 70 : W / 2, (W > H * 1.3 ? H * 0.5 : H / 2 + v.f / BW.D * 1.2) - q * 20, `900 ${Math.round((m.big ? 30 : 22) * s)}px sans-serif`, m.c, 'center', 'middle'); ctx.globalAlpha = 1; }
     if (G.ph === 'play' && el < 0) {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H / 2 - 110, W, 190);
       T(G.round === BW.ROUNDS ? `第 ${G.round} 局 · 决胜局` : `第 ${G.round} 局`, W / 2, H / 2 - 72, '900 28px sans-serif', '#fff', 'center', 'middle');
@@ -380,6 +372,7 @@
       return { ids, seed: Math.floor(Math.random() * 1e9), ph: 'play', round: 1, sc: Object.fromEntries(ids.map(id => [id, []])), hist: [], wins: {}, rank: [] };
     },
     view: st => st.g, stop: bwStop,
+    onMsg(m) { if (m.t === 'bwh' && m.by !== me.id && S && S.g && S.g.ids && S.g.ids.includes(m.id) && S.g.ids.includes(m.by)) lk7BowOuch(m.id, m.by); }, // 有人射到站在草堆上的朋友
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', mid = g.ph === 'round', camOn = !bw || bw.camOn;
       const card = done ? bwFinal(g, V.you) : mid ? bwRoundCard(g, V.you) : '';

@@ -1,0 +1,21 @@
+/* 💪 拔河（2026-12-30）：画面是 canvas，上面的比分条是 HTML */
+.tg-hud{position:absolute;left:0;right:0;top:0;z-index:3;padding:8px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.tg-hud[hidden]{display:none}
+.tg-r{display:flex;align-items:stretch;gap:8px}
+.tg-s{flex:1;min-width:0;border-radius:14px;padding:5px 10px;color:#fff;background:linear-gradient(180deg,#ff7a6a,#c8322b);border:2px solid #2a1b3d;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.tg-s.blue{background:linear-gradient(180deg,#5cc3f5,#2476b8);text-align:right}
+.tg-s.mine{border-color:#ffe066}
+.tg-s b{display:block;font:900 15px/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-s em{font:700 12px/1.2 var(--fb);font-style:normal;opacity:.95}.tg-s em i{font:900 19px/1.1 var(--fd);font-style:normal}
+.tg-t{flex:none;min-width:84px;display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap;border-radius:14px;padding:9px 8px 0;background:rgba(42,27,61,.82);color:#e6e0f5;font:700 12px var(--fb)}
+.tg-t b{font:900 25px/1 var(--fd);color:#ffe066;font-variant-numeric:tabular-nums}
+.tg-bar{height:12px;margin-top:7px;border-radius:7px;overflow:hidden;background:linear-gradient(180deg,#7fd6f7,#2b7fc0);border:2px solid #2a1b3d}
+.tg-bar i{display:block;height:100%;background:linear-gradient(180deg,#ff9a8a,#d8382f);border-right:3px solid #fff;transform:translateX(-50%);transition:transform .16s linear;will-change:transform}
+.tg-msg{width:max-content;max-width:100%;margin:7px auto 0;padding:4px 14px;border-radius:14px;background:rgba(42,27,61,.78);color:#fff;font:800 14px/1.3 var(--fb);text-align:center}.tg-msg:empty{display:none}
+.tg-msg.soon{background:#ffe066;color:#2a1b3d}.tg-msg.hot{background:#ff4d3d;font-size:16px}
+.tapbtn.x2{box-shadow:0 8px 0 rgba(0,0,0,.5),0 0 0 5px #ffe066,0 0 34px #ffd43b}
+.tg-pad .tapbtn{height:min(26svh,200px)}
+.tgcv .tug-cd{z-index:4;top:38%}
+.tg-end{animation:tgEnd .3s both}
+@keyframes tgEnd{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media (orientation:landscape) and (max-height:560px){.stage>.cv.tgcv~.tg-pad{position:absolute;left:50%;bottom:0;width:min(46%,380px);transform:translateX(-50%);min-height:0;padding:0 0 calc(8px + env(safe-area-inset-bottom));z-index:4;pointer-events:none}.tg-pad .tapbtn{height:78px;font-size:34px;border-radius:22px;pointer-events:auto}.tg-pad .tapbtn small{font-size:12px;margin-top:0}.tgcv .tug-cd{top:24%;font-size:76px}.tg-bar{margin-top:5px}.tg-msg{margin-top:5px;font-size:13px}}
