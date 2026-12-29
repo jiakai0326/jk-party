@@ -8,7 +8,7 @@
     { n: '机关枪', d: 11, cd: 0.08, v: 950, l: 0.62, sp: 0.15, am: 60, rg: 420, tip: '按着扫过去' },
     { n: '大炮', d: 72, cd: 0.85, v: 560, l: 1.15, am: 4, r: 98, rg: 430, tip: '打地上也会炸到' }];
   const SHK = { 1: '散弹枪', 2: '机关枪', 3: '大炮', 4: '补血', 5: '护盾', 6: '跑很快', 7: '黄金空投' }, SHKC = { 1: '#ff9f43', 2: '#5ec8f2', 3: '#b38bff', 4: '#ff7b8a', 5: '#6fd3ff', 6: '#ffe066', 7: '#ffd043' };
-  const SHB = { R: 15, D: 66, RAD: 118, BACK: 18e3, PAD: 11e3, DROP0: 22e3, DROP: 24e3, REACH: 36, DUCK: 7, DUCKT: 8e3 }; // 油桶、道具几毫秒后再出现、小鸭子
+  const SHB = { R: 15, D: 66, RAD: 118, BACK: 18e3, PAD: 9e3, DROP0: 22e3, DROP: 24e3, REACH: 36, DUCK: 7, DUCKT: 8e3 }; // 油桶、道具几毫秒后再出现、小鸭子
   const SH = { R: 16, SPEED: 235, BSPEED: 950, DMG: 25, CD: 0.22, LIFE: 0.75, map: shMap,
     move(b, walls, dx, dy, dt) { const nx = b.x + dx * SH.SPEED * dt, ny = b.y + dy * SH.SPEED * dt; if (!shBlocked(walls, nx, b.y, SH.R)) b.x = nx; if (!shBlocked(walls, b.x, ny, SH.R)) b.y = ny; },
     inWall: (walls, x, y) => walls.some(w => x > w[0] && x < w[0] + w[2] && y > w[1] && y < w[1] + w[3]) };
@@ -182,7 +182,7 @@
     const p = shAt(victim), q = killer && shAt(killer), was = sh.run[victim] || 0; sh.run[victim] = 0; const c = sh.combo[k0] || (sh.combo[k0] = { n: 0, at: -1e9 }); c.n = now - c.at < 4500 ? c.n + 1 : 1; c.at = now; if (k0 !== victim) sh.run[k0] = (sh.run[k0] || 0) + 1;
     if (p) { const a = q ? Math.atan2(p[1] - q[1], p[0] - q[0]) : -1.57, col = pcolor(victim); sh.fly.push({ id: victim, x: p[0], y: p[1], vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, t: 0, s: Math.cos(a) < 0 ? -1 : 1 }); shFx('hit', p[0], p[1] - 18, 0.32, '#ffd43b', 34); for (let i = 0; i < 9; i++) shFx('bit', p[0], p[1] - 16, 0.55 + (i % 3) * 0.12, i % 2 ? col : '#ffffff', 4 + (i % 3), { vx: Math.cos(i * 0.7 + a) * (90 + (i * 37) % 120), vy: Math.sin(i * 0.7 + a) * (90 + (i * 53) % 120) }); }
     const N = ['', '', '双杀！', '三杀！！', '四杀！！！'][Math.min(4, c.n)] || '';
-    if (killer === me.id && victim !== me.id) { sh.zoom = 1; sfx.ok(); if (c.n > 1) sfx.big(); fx.big(N || '打倒 ' + pname(victim).slice(0, 5)); fx.vib(c.n > 1 ? [40, 40, 60] : 30); }
+    if (killer === me.id && victim !== me.id) { sh.zoom = 1; sfx.ok(); if (c.n > 1) sfx.big(); sh.big = { t: N || '打倒 ' + pname(victim).slice(0, 5), at: now, c: c.n > 1 ? '#ff9a5c' : '#ffe066' }; fx.vib(c.n > 1 ? [40, 40, 60] : 30); }
     else if (c.n >= 3 && k0 !== victim) shSay(pname(killer) + ' ' + N, '#ff9a7a');
     if (was >= 4 && killer && killer !== victim) shSay((killer === me.id ? '你' : pname(killer)) + ' 终结了 ' + pname(victim) + ' 的 ' + was + ' 连杀', '#a6f0c0'); else if (k0 !== victim && sh.run[k0] === 5) shSay((killer === me.id ? '你' : pname(killer)) + ' 连杀 5 个，快去拦住！', '#ffd043');
     if (victim === me.id) { sh.by = { k: killer, w: w || 0 }; sfx.die(); fx.shake('.cv'); fx.flash(); }
@@ -332,6 +332,9 @@
   const shDuckPic = (x, s) => { bgkE(x, '#ffd43b', 0, 0, 11 * s, 8 * s, BGK_INK, 2.4); bgkE(x, '#ffd43b', 7 * s, -9 * s, 6.5 * s, 6.5 * s, BGK_INK, 2.4); bgkB(x, '#ff8f3c', 12 * s, -10 * s, 7 * s, 4.5 * s, 2, BGK_INK, 1.8); bgkE(x, BGK_INK, 8.5 * s, -11 * s, 1.4 * s); bgkE(x, '#ffb52e', -2 * s, -1 * s, 5 * s, 3.6 * s); };
   // 会转的小图：存好一张，转着搬（key 一样就不重画）
   function shSpin(ctx, key, x, y, rot, l, t, r, b, draw, fy) { const m = ctx.getTransform(), c = pplGet(key, m.a, l, t, r, b, draw), C = Math.cos(rot), Q = Math.sin(rot), f = fy ? -1 : 1; ctx.setTransform(C, Q, -Q * f, C * f, m.a * x + m.e, m.a * y + m.f); ctx.drawImage(c.c, -c.x, -c.y); ctx.setTransform(m); }
+  function snBigTx(ctx, b, now, W, H) { // 打倒人的大字：在上面三分之一，不会挡住自己
+    if (!b || now - b.at > 1000) return; const q = (now - b.at) / 1000, z = Math.min(38, (W - 60) / (b.t.length + 0.5)), k = q < 0.12 ? 1.5 - q / 0.12 * 0.5 : 1, m = ctx.getTransform(), y = H > W ? H * 0.27 : H * 0.3; ctx.globalAlpha = q > 0.75 ? (1 - q) * 4 : 1; if (k > 1) { ctx.translate(W / 2, y); ctx.scale(pplQ(k), pplQ(k)); ctx.translate(-W / 2, -y); } const c = pplGet('snbg' + b.t + b.c + z.toFixed(1), m.a, 160, 40, 160, 40, g => bgkBig(g, b.t, 0, 0, z, b.c)); ctx.drawImage(c.c, W / 2 - c.x / m.a, y - c.y / m.a, c.c.width / m.a, c.c.height / m.a); ctx.setTransform(m); ctx.globalAlpha = 1;
+  }
   const shTxt = (ctx, t, x, y, size, c, al = 'center') => { const w = size * (t.length + 1.5); pplBake(ctx, 'shtx' + t + size + c + al, x, y, al === 'left' ? 6 : al === 'right' ? w : w / 2 + 6, size, al === 'right' ? 6 : al === 'left' ? w : w / 2 + 6, size, g => bgkTx(g, t, 0, 0, size, c, { al })); };
 
   function shDraw(g, now, left, dt = 0.016) {
@@ -344,9 +347,9 @@
     const fx0 = meB ? meB.x : M.W / 2, fy0 = meB ? meB.y : M.H / 2, ah = meB && meB.alive && (sh.stickR || sh.mouseDown) ? 46 : 0, fit = (v, L, z) => { const lo = z / 2 - G * 0.8, hi = L + G * 0.8 - z / 2; return lo > hi ? (lo + hi) / 2 : clamp(v, lo, hi); };
     let cx = fit(fx0 + (ah && Math.cos(meB.ang) * ah), M.W, vw), cy = fit(fy0 + (ah && Math.sin(meB.ang) * ah), M.H, vh); cx = clamp(cx, fx0 - vw * 0.34, fx0 + vw * 0.34); cy = clamp(cy, fy0 - vh * (Hd > Wd ? 0.1 : 0.22), fy0 + vh * 0.26);
     if (!sh.cam || Math.hypot(cx - sh.cam[0], cy - sh.cam[1]) > 700) sh.cam = [cx, cy]; else { const q = 1 - Math.exp(-dt * 9); sh.cam[0] += (cx - sh.cam[0]) * q; sh.cam[1] += (cy - sh.cam[1]) * q; }
-    sh.shk = Math.max(0, sh.shk - dt * 2.6); sh.zoom = Math.max(0, sh.zoom - dt * 4); const sk = sh.shk * sh.shk * 16, ox = Math.round((sh.cam[0] + Math.sin(now * 0.11) * sk - vw / 2 + G) * k), oy = Math.round((sh.cam[1] + Math.cos(now * 0.13) * sk - vh / 2 + G) * k), L = sh.lay.c, cw = c.width, ch = c.height;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); if (ox < 0 || oy < 0 || ox + cw > L.width || oy + ch > L.height) { ctx.fillStyle = T.o; ctx.fillRect(0, 0, cw, ch); }
-    { const a = Math.max(0, ox), b = Math.max(0, oy), w = Math.min(L.width, ox + cw) - a, h = Math.min(L.height, oy + ch) - b; if (w > 0 && h > 0) ctx.drawImage(L, a, b, w, h, a - ox, b - oy, w, h); }
+    sh.shk = Math.max(0, sh.shk - dt * 2.6); sh.zoom = Math.max(0, sh.zoom - dt * 4); const sk = sh.shk * sh.shk * 16, ox = Math.round((sh.cam[0] + Math.sin(now * 0.11) * sk - vw / 2 + G) * k), oy = Math.round((sh.cam[1] + Math.cos(now * 0.13) * sk - vh / 2 + G) * k), L = sh.lay.c, LW = L.width - 1, LH = L.height - 1, cw = c.width, ch = c.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); if (ox < 0 || oy < 0 || ox + cw > LW || oy + ch > LH) { ctx.fillStyle = T.o; ctx.fillRect(0, 0, cw, ch); }
+    { const a = Math.max(0, ox), b = Math.max(0, oy), w = Math.min(LW, ox + cw) - a, h = Math.min(LH, oy + ch) - b; if (w > 0 && h > 0) ctx.drawImage(L, a, b, w, h, a - ox, b - oy, w, h); }
     const tx = G * k - ox, ty = G * k - oy, X0 = (ox / k) - G - 60, X1 = X0 + vw + 120, Y0 = (oy / k) - G - 60, Y1 = Y0 + vh + 150, seen = (x, y) => x > X0 && x < X1 && y > Y0 && y < Y1; ctx.setTransform(k, 0, 0, k, tx, ty); sh.sx = (fx0 * k + tx) / dpr; sh.sy = ((fy0 - SHD.UP) * k + ty) / dpr;
     const duck = now < sh.duckTo;
     sh.pads.forEach((p, i) => { if (Tm < p.at || !seen(p.x, p.y)) return; const kd = shKind(i, p.k), s = i ? 19 : 27, up = 17 + Math.sin(t * 3 + i) * 3; if (!i) bgkGlow(ctx, p.x, p.y - 16, 58, '#ffd043', 0.55); pplBake(ctx, 'shic' + kd + s, p.x, p.y - up, s + 4, s + 4, s + 4, s + 7, x => shIcon(x, kd, s)); });
@@ -396,6 +399,7 @@
     if (sh.red > 0) { sh.red -= dt * 2.4; if (sh.red > 0 && meB) { ctx.strokeStyle = `rgba(255,60,50,${(sh.red * 0.6).toFixed(2)})`; ctx.lineWidth = 18; ctx.strokeRect(4, 4, Wd - 8, Hd - 8); ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(sh.sx, sh.sy, 52, sh.redA - 0.4, sh.redA + 0.4); ctx.stroke(); } } // 谁打我：红弧指着那边
     if (meB && meB.alive && meB.w && left > 0) { const W = SHW[meB.w]; pill('sham' + meB.w + '|' + meB.am, Wd / 2 - 62, Hd - 46, 124, 34, q => { bgkB(q, 'rgba(13,23,56,.78)', 0, 0, 124, 32, 16, SHKC[meB.w], 2); q.save(); q.translate(18, 16); q.scale(0.8, 0.8); shGun(q, meB.w); q.restore(); bgkTx(q, W.n, 48, 17, 12, '#fff', { al: 'left', s: 0 }); bgkTx(q, String(meB.am), 112, 17, 15, '#ffe08a', { al: 'right', s: 0 }); }); }
     if (sh.tip && now - sh.tip.at < 1700 && meB) { const q = (now - sh.tip.at) / 1700; ctx.globalAlpha = q > 0.75 ? (1 - q) * 4 : 1; shTxt(ctx, sh.tip.t, clamp(sh.sx, 100, Wd - 100), sh.sy + 58 - 8 * Math.min(1, q * 6), 15, sh.tip.c); ctx.globalAlpha = 1; }
+    snBigTx(ctx, sh.big, now, Wd, Hd);
     if (sh.ban && now - sh.ban.at < sh.ban.ms) { const q = (now - sh.ban.at) / sh.ban.ms, z = Math.min(20, (Wd - 40) / (sh.ban.t.length + 1)); ctx.globalAlpha = Math.min(1, q * 12, (1 - q) * 6); const y = Hd > Wd ? 122 : 60; pill('shbn' + sh.ban.t + Wd, Wd / 2 - Wd / 2 + 10, y - 20, Wd - 20, 40, p => { const w = Math.min(Wd - 20, z * (sh.ban.t.length + 2.6)); bgkB(p, 'rgba(42,27,61,.86)', (Wd - 20 - w) / 2, 2, w, 36, 18, sh.ban.c, 2.4); bgkTx(p, sh.ban.t, (Wd - 20) / 2, 21, z, sh.ban.c, { s: 0, w: 900 }); }); ctx.globalAlpha = 1; }
     if (meB && !meB.alive && left > 0 && started) { ctx.fillStyle = 'rgba(30,16,50,.34)'; ctx.fillRect(0, 0, Wd, Hd); const b = sh.by || {}, y = Hd * 0.36; shTxt(ctx, b.k ? '被 ' + pname(b.k).slice(0, 5) + (b.w === 4 ? ' 炸飞了' : ' 的' + SHW[b.w || 0].n + '打倒') : '倒下了', Wd / 2, y, 21, '#ffb09a'); shTxt(ctx, Math.max(1, Math.ceil(meB.respawn)) + ' 秒后复活', Wd / 2, y + 30, 16, '#ffffff'); }
     if (!started) {
