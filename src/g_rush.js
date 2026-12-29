@@ -313,8 +313,13 @@
       else if (isBot(id) && role === 'host') ob.bots[id] = obBotNew(G, obBody(sp), id);
       else ob.pos[id] = { ...obBody(sp), id, tx: null, nt: now };
     });
+    const o = over ? null : rel.get('rush:' + ob.key + ':' + G.round); // 重开网页：我（和房主的电脑、大球）从刚才的地方接着，不回起点
+    if (o) { if (ob.me && o.m) Object.assign(ob.me, o.m); for (const id in ob.bots) if (o.b[id]) Object.assign(ob.bots[id], o.b[id]); if (ob.ball && o.o) Object.assign(ob.ball, o.o); }
+    if (!over) for (const b of [ob.me, ...Object.values(ob.bots)]) if (b) { if (G.q.includes(b.id)) b.fin = 1; if (G.x.includes(b.id)) b.out = 1; } // 已经过关 / 掉了的：重开还是一样
     const f = $('#obFeed'); if (f) f.innerHTML = '';
   }
+  const obPack = b => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw, cp: b.cp, best: b.best, fin: b.fin, out: b.out, fall: b.fall, hits: b.hits, falls: b.falls, ...(b.sk != null ? { sk: b.sk, spd: b.spd, lane: b.lane, lane2: b.lane2 } : {}) }); // 只存位置和进度：performance 的时间重开就从零算，不可以存
+  const obKeep = () => ({ m: ob.me && obPack(ob.me), b: Object.fromEntries(Object.entries(ob.bots).map(([id, b]) => [id, obPack(b)])), o: ob.ball && { x: ob.ball.x, z: ob.ball.z, vx: ob.ball.vx, vz: ob.ball.vz } });
   // ── 网络：位置消息、别人的插值、球 ──
   const obMsg = (id, b, G) => ({ t: 'obm', id, r: G.round, x: obNum(b.x, 2), y: obNum(b.y, 2), z: obNum(b.z, 2), w: obNum(b.yaw, 2), s: (b.dv > 0 ? 1 : 0) | (b.st > 0 ? 2 : 0) | (b.out || b.fall > 0 ? 4 : 0) | (b.fin ? 8 : 0) | ((b.dn || 0) << 4), ...(b.hits || b.falls || b.bonk || b.stp ? { c: [b.hits, b.falls, b.bonk, b.stp] } : {}), ...(b.bp > 0 ? { p: obNum(b.bp, 1) } : {}) });
   function obNet(p, m) { // 别人的位置：记下要去哪里和速度，画的时候顺顺地追过去
@@ -391,6 +396,7 @@
     if (run && fx.once('obgo:' + obKey(G))) sfx.go();
     obSmooth(real, now);
     if (!over && ob.hs !== role) { ob.hs = role; obHostSwap(G); }
+    if (run && !obLocal(G)) rel.put('rush:' + ob.key + ':' + G.round, obKeep);
     const all = ob.all; all.length = 0; if (m) all.push(m); for (const id in ob.bots) all.push(ob.bots[id]); for (const id in ob.pos) all.push(ob.pos[id]);
     if (over) { let i = 0; for (const id in ob.bots) { const inp = ob.binp; inp.x = inp.y = inp.dive = 0; inp.jump = i === 0 || Math.random() < 0.015 ? 1 : 0; obStep(L, ob.bots[id], inp, real, t, null); i++; } }
     else {
