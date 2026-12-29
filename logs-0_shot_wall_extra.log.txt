@@ -1,0 +1,4 @@
+3D on true 2635 ms
+PROPS [[-2.61,0,0.88],[1.16,1,0.66],[2.95,2,1.08]]
+OK tap and button both knock
+ERRORS []

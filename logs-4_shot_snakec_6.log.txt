@@ -1,0 +1,2 @@
+stage 1: clear lives 2 {"vdve0pxo":3,"jf8xjdbs":3}
+ERRORS []

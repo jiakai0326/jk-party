@@ -1,0 +1,2 @@
+stage 1: clear lives 2 {"es79nvev":6}
+ERRORS []
