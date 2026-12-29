@@ -1,0 +1,18 @@
+// 三个 3D 游戏跟线上比：每一格 JS 用几毫秒、一张画画几次、几个三角形、软件画图一格几毫秒。线上版（origin/main 的 index.html）和这一版轮流量，各两次。
+// 用法：node test/perf_race.js kart,rush,snipe   （只给 GitHub 跑；数字给人看，重超过 15% 才算红，因为机器忙的时候会跳）
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process'), R = path.join(__dirname, '..'), OLD = path.join(R, 'old_live.html');
+execSync('git fetch -q --depth=1 origin main', { cwd: R }); fs.writeFileSync(OLD, execSync('git show FETCH_HEAD:index.html', { cwd: R, maxBuffer: 1 << 28 }));
+const fresh = html => { process.env.HTML = html; delete require.cache[require.resolve('./lib')]; return require('./lib'); }, med = a => a.slice().sort((x, y) => x - y)[a.length >> 1] || 0;
+const HOOK = () => { const W = (window.__w = { t: 0, c: 0, j: 0, s: 0, f: [] }), P = WebGL2RenderingContext.prototype, w = (k, n) => { const f = P[k]; P[k] = function (...q) { W.c++; W.t += n(q) / 3; return f.apply(this, q); }; };
+  w('drawElements', q => q[1]); w('drawArrays', q => q[2]); w('drawElementsInstanced', q => q[1] * q[4]); w('drawArraysInstanced', q => q[2] * q[3]);
+  const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(ts => { const a = performance.now(); if (ts !== W.s) { if (W.c) W.f.push([Math.round(W.t), W.c, W.j, ts - W.s]); W.s = ts; W.t = W.c = W.j = 0; } try { f(ts); } finally { W.j += performance.now() - a; } }); };
+const run = async (html, games) => { const { boot, client, sleep, done } = fresh(html), out = {};
+  await boot({ lat: 5, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const c = await client('阿明', { init: HOOK }); for (let i = 0; i < 5; i++) await c.click('#bot', 150);
+  for (const k of games) { await c.ev(k => { let sd = 7; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; window.__wkQ = 'low'; window.__party.lobby.pickGame(k); }, k); await sleep(400); await c.ev(() => window.__party.lobby.start());
+    for (const t = Date.now(); Date.now() - t < 40000; ) { await sleep(500); if (await c.ev(() => window.__w.f.slice(-5).filter(v => v[0] > 1000).length >= 5)) break; } await sleep(6000); await c.ev(() => { window.__w.f.length = 0; }); await sleep(12000);
+    const L = (await c.ev(() => window.__w.f.slice())).filter(v => v[0] > 1000); out[k] = { n: L.length, tri: med(L.map(v => v[0])), draw: med(L.map(v => v[1])), js: +med(L.map(v => v[2])).toFixed(2), gap: +med(L.map(v => v[3])).toFixed(1) }; await c.ev(() => window.__party.lobby.toLobby()); await sleep(500); }
+  const e = await done([c]); return [out, e]; };
+(async () => { const games = (process.argv[2] || 'kart,rush,snipe').split(','), A = [], B = []; let bad = 0;
+  for (let i = 0; i < 2; i++) { A.push(await run(OLD, games)); B.push(await run(path.join(R, 'party.html'), games)); }
+  for (const k of games) { const g = (L, f) => L.map(v => v[0][k][f]), m = (L, f) => g(L, f).reduce((a, b) => a + b, 0) / L.length; for (const f of ['tri', 'draw', 'js', 'gap']) { const a = m(A, f), b = m(B, f), p = a ? Math.round((b / a - 1) * 100) : 0, ok = f === 'gap' || p <= 15; if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + k, { tri: '三角形', draw: '画几次', js: 'JS 毫秒', gap: '一格毫秒（软件画图）' }[f], '线上', g(A, f).join('/'), '这版', g(B, f).join('/'), (p > 0 ? '+' : '') + p + '%'); } console.log('     ', k, '格数', g(A, 'n').join('/'), g(B, 'n').join('/')); }
+  const e = B.flatMap(v => v[1]); if (e.length) { bad++; console.log('FAIL 错误', e.slice(0, 3).join(' | ')); } console.log(bad ? 'BAD ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0); })().catch(e => { console.log('CRASH', e.stack); process.exit(1); });
