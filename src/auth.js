@@ -32,7 +32,7 @@
   //   2. 几点过期照这台手机的时间算（服务器给的是真的时间）：手机快几个小时的话，每问一次就换一次钥匙
   //   3. 手机时间慢 / 改过时间：手机以为钥匙还没过期，服务器说过期了。换一把再问一次
   async function auFetch(u, o) {
-    const s = String(u), r = await fetch(u, o), st = r.status;
+    const s = String(u), t0 = Date.now(), p0 = performance.now(), r = await fetch(u, o), st = r.status; if (/\/rest\/v1\//.test(s) && typeof chHdr === 'function') chHdr(r, t0, p0); // 回来写着服务器几点：挑战和运动的「今天」照它的（chal.js）
     if (r.ok && /\/auth\/v1\/(token|signup|verify)\b/.test(s)) { const d = await r.json(); if (d) delete d.expires_at; return new Response(JSON.stringify(d), { status: st, headers: { 'content-type': 'application/json' } }); }
     if (!r.ok && /grant_type=refresh_token/.test(s) && !([400, 401, 403, 422].includes(st) && /json/.test(r.headers.get('content-type') || ''))) return new Response('{}', { status: 503 });
     if (st === 401 && /\/rest\/v1\//.test(s) && /jwt expired/i.test(await r.clone().text())) {

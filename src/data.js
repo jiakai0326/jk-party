@@ -40,7 +40,7 @@
     const v = chTd.v, u = chAvail() && chAu().user(); if (!v || !u || v.u !== u.id || v.on !== chToday()) return null; const p = v.x.ppl.find(q => (name == null ? q.me : !q.me && q.name === name)); return p ? { st: p.st || 0, ok: dpOk(p) } : null;
   }
   const dpDay = t => new Date(Date.parse(t) + 8 * 36e5).toISOString().slice(0, 10); // 马来西亚的哪一天
-  function dpAgo(t) { const d = Date.now() - Date.parse(t), m = Math.floor(d / 6e4); if (!isFinite(d)) return ''; if (m < 2) return '刚刚'; if (m < 60) return m + ' 分钟前'; if (dpDay(t) === chToday()) return Math.floor(m / 60) + ' 小时前'; const n = Math.round((Date.parse(chToday()) - Date.parse(dpDay(t))) / 864e5); return n < 2 ? '昨天' : n < 60 ? n + ' 天前' : ''; }
+  function dpAgo(t) { const d = chNowT() - Date.parse(t), m = Math.floor(d / 6e4); if (!isFinite(d)) return ''; if (m < 2) return '刚刚'; if (m < 60) return m + ' 分钟前'; if (dpDay(t) === chToday()) return Math.floor(m / 60) + ' 小时前'; const n = Math.round((Date.parse(chToday()) - Date.parse(dpDay(t))) / 864e5); return n < 2 ? '昨天' : n < 60 ? n + ' 天前' : ''; }
   function dpToday() { // 朋友今天：谁做完挑战、谁玩了什么。赢了没有：全部局都赢 = 最后那局一定赢，才写「赢了」；其他只写「玩了」
     const on = chToday(), out = [], seen = new Set(), c = dpChal(), byN = new Map(), did = new Set(c ? chTd.v.x.ppl.filter(dpOk).map(p => p.name) : []); // 做完挑战的人只写一行
     for (const p of dpList()) { byN.set(p.name, p.id); if (p.id === me.id) continue; const g = p.g.filter(r => Date.parse(r.last) && dpDay(r.last) === on).sort((a, b) => (a.last < b.last ? 1 : -1)); if (g.length) { seen.add(p.id); if (!did.has(p.name)) out.push({ id: p.id, name: p.name, t: g[0].last, s: `${g[0].wins === g[0].plays ? '赢了' : '玩了'}${GAMES[g[0].k].name}${g.length > 1 ? `，还玩了 ${g.length - 1} 个` : ''}` }); } }
@@ -106,7 +106,7 @@
   function dpSolo() { // 新来的人、朋友今天也没有人玩：大厅不要空空的，给他几个自己一个人就能玩的
     if (OFF || !dpNew(dpV().at, 864e5) || dpV().who !== me.id || dpList().some(p => p.id === me.id)) return ''; const L = shFeat().filter(k => GAMES[k].min <= 1 && shKeys().includes(k)).slice(0, 3); return L.length ? `${shH('先自己玩一局', '<small>不用等朋友</small>')}<div class="sh-gg dp-nx">${L.map((k, i) => shCard(k, !i)).join('')}</div>` : '';
   }
-  function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'); if ((e._h || '') === h) return; if (h && !td && c) c.previousElementSibling.before(e); /* 放在「今天的挑战」上面，不用滑很远 */ e.innerHTML = e._h = h; dpBind(e); }
+  function dpTdGo() { const e = $('#dpTd'); if (!e || !shAlive() || shT !== 'hall') return; const td = dpTodayH(), h = td || dpSolo(), c = $('#shTd'), top = !!h && !td && !shGet(() => CHAL.today() || CHAL.next(), null); if (c && !!e._top !== top) { top ? c.previousElementSibling.before(e) : c.after(e); e._top = top; } /* 没有挑战才放在「今天的挑战」上面；有份的，今天做了没比较重要，不可以被推到下面 */ if ((e._h || '') === h) return; e.innerHTML = e._h = h; dpBind(e); }
   function dpHall() { dpTdUp(); dpLoad(DP_HALL).then(dpTdUp); }
   setTimeout(() => { try { CHAL.on(() => { dpTdUp(); dpMeUp(); }); } catch {} }, 0);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && shAlive()) shT === 'hall' ? dpHall() : shT === 'me' && dpMe(); }); // 放着很久才回来：太旧就重新问（没过几分钟的不会问）

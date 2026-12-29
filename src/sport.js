@@ -89,28 +89,31 @@
   }
   // c = 从挑战页来的（只可以记今天、那一种）；draw = 存好以后画那个挑战
   function spForm(k, c, draw) {
-    const K = SPR.K[k], id = chId(), I = (i, t, x = '') => `<div><label for="spI_${i}">${t}</label><input id="spI_${i}" ${x || 'inputmode="decimal"'} autocomplete="off"></div>`, two = (...a) => `<div class="ch-two">${a.join('')}</div>`; let day = '', more = 0; const back = () => (day ? Math.round((Date.parse(chToday()) - Date.parse(day)) / 864e5) : 0); // day = 他按过的那一天（存日期，不存「几天前」：开着过了半夜，按过的不可以自己变成另一天）；'' = 没有按过，跟着今天
+    const K = SPR.K[k], id = chId(), I = (i, t, x = '') => `<div><label for="spI_${i}">${t}</label><input id="spI_${i}" ${x || 'inputmode="decimal"'} autocomplete="off"></div>`, two = (...a) => `<div class="ch-two">${a.join('')}</div>`; let day = '', dayB = null, more = 0; const gap = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5), back = () => { if (dayB != null && chSy) { day = chToday(-dayB); dayB = null; } return day ? gap(chToday(), day) : 0; }; // day = 他按过的那一天（存日期，不存「几天前」：开着过了半夜，按过的不可以自己变成另一天）；'' = 没有按过，跟着今天
     const F = K.u === 'rep' ? two(I('v', '几下', 'inputmode="numeric"'), I('m', '几分钟（可以不写）')) : K.u === 'sec' ? two(I('m', '几分', 'inputmode="numeric"'), I('s', '几秒', 'inputmode="numeric"')) : K.u === 'm' ? two(I('v', '几公里'), I('m', '几分钟')) + (K.need ? '' : '<p class="ch-mu">写一个就可以。</p>') : (k === 'other' ? I('n', '什么运动', `maxlength="${SPR.NAME}" placeholder="跳绳、瑜伽…"`) : '') + I('m', '几分钟');
     const S = spSheet(`${spHd(K.n, K.cam && K.cam !== 'gps' ? '没有 camera，自己填' : '自己填')}<div class="sp-sc" id="spF">${F}${c ? '' : '<label>哪一天</label><div id="spDs"></div>'}${I('t', '一句话（可以不写）', `maxlength="${SPR.NOTE}"`)}</div><div class="sp-ft" id="spFt"><p class="ch-err" id="spE" role="alert"></p><button class="gl-btn ye ch-w" id="spOk">存</button></div>
       <div class="sp-cf" id="spC" hidden><p class="ch-mu" id="spW"></p><p class="sp-yg">请确保你填的是准的，不然 YANG</p><button class="gl-btn ye ch-w" id="spY">准的，存</button><button class="gl-btn soft ch-w" id="spN">回去改</button></div>`), q = S.q;
     S.b.addEventListener('input', () => { S.b.dirty = 1; q('#spE').textContent = ''; }); // 写了字以后，按到旁边不会整个不见
+    const up = () => { if (!S.b.isConnected) return; if (back() > 2) more = 1; days(); if (!q('#spC').hidden) cf(); };
     const days = () => { const e = q('#spDs'); if (!e) return; const ago = back(), bt = (n, t) => `<button data-spa="${n}" aria-pressed="${ago === n}" class="${ago === n ? 'on' : ''}">${t}</button>`, sh = n => { const d = chToday(-n); return `${+d.slice(5, 7)}/${+d.slice(8)}`; };
       e.innerHTML = `<div class="ch-seg">${bt(0, '今天')}${bt(1, '昨天')}${bt(2, '前天')}<button data-spa="x" class="${more ? 'on' : ''}">更早</button></div>${more ? `<div class="ch-seg sp-er">${[3, 4, 5, 6, 7].map(n => bt(n, sh(n))).join('')}</div>` : ''}${ago && K.cam ? '<p class="ch-mu">补记的只进记录，不算进挑战。</p>' : ''}`;
-      e.querySelectorAll('[data-spa]').forEach(b => (b.onclick = () => { sfx.tap(); S.b.dirty = 1; const v = b.dataset.spa; if (v === 'x') more = 1; const n = v === 'x' ? Math.max(3, back()) : +v; if (v !== 'x') more = n > 2 ? 1 : 0; day = chToday(-n); q('#spE').textContent = ''; days(); })); }; days();
-    if (!c) { const nx = () => setTimeout(() => { if (!S.b.isConnected) return; if (back() > 2) more = 1; days(); nx(); }, chMid() * 1000 + 1500); nx(); } // 过半夜：按钮换成新的
+      e.querySelectorAll('[data-spa]').forEach(b => (b.onclick = () => { sfx.tap(); S.b.dirty = 1; const v = b.dataset.spa; if (v === 'x') more = 1; const n = v === 'x' ? Math.max(3, back()) : +v; if (v !== 'x') more = n > 2 ? 1 : 0; day = chToday(-n); dayB = chSy ? null : n; /* 手机的时间还没对好：先记几天前，对好了再换成真的日期 */ q('#spE').textContent = ''; days(); })); }; days();
+    { const nx = () => setTimeout(() => { if (!S.b.isConnected) return; up(); nx(); }, chMid() * 1000 + 1500); nx(); if (!chSy) chSync().then(up); /* 手机的时间刚动过：先对好 */ const wk = () => { if (!S.b.isConnected) return document.removeEventListener('visibilitychange', wk); if (document.hidden) return; up(); if (!chSy) chSync().then(up); }; document.addEventListener('visibilitychange', wk); /* 锁屏时计时器停住：醒来马上看一次是不是过了半夜 */ } // 过半夜：按钮换成新的，确认页也讲清楚
     const num = (i, int) => { const e = q('#spI_' + i); return e ? chRead(e.value, int) : null; }, err = t => { q('#spE').textContent = t; sfx.err(); };
     const read = () => { // 回 { e 哪里不对 } 或一笔
       const a = num('v', K.u === 'rep'), m = num('m'), s = num('s'); if ([a, m, s].some(x => Number.isNaN(x))) return { e: Number.isNaN(a) && num('v') >= 0 ? '几下只写整数' : '只写数字' }; const n = k === 'other' ? q('#spI_n').value.trim() : null; if (k === 'other' && !n) return { e: '写什么运动' };
       if (back() > 7) return { e: '那天超过 7 天了，选别的日子' };
-      const r = { k, n, d: day || chToday(), t: q('#spI_t').value.trim() || null, v: K.u === 'sec' ? (m == null && s == null ? null : Math.round((m || 0) * 60 + (s || 0))) : K.u && a != null ? Math.round(K.u === 'm' ? a * 1000 : a) : null, s: K.u === 'sec' ? null : m == null ? null : Math.round(m * 60) }; if (K.u === 'sec') r.s = r.v;
+      const r = { k, n, sy: chSy, d: day || chToday(), t: q('#spI_t').value.trim() || null, v: K.u === 'sec' ? (m == null && s == null ? null : Math.round((m || 0) * 60 + (s || 0))) : K.u && a != null ? Math.round(K.u === 'm' ? a * 1000 : a) : null, s: K.u === 'sec' ? null : m == null ? null : Math.round(m * 60) }; if (K.u === 'sec') r.s = r.v;
       const L = ((sp.u === (chU || {}).id && sp.D && sp.D.logs) || []).filter(x => x.d === r.d), sum = (f, g) => L.filter(g).reduce((x, y) => x + (y[f] || 0), 0);
       return { ...r, e: L.filter(x => !x.old).length >= SPR.MAX ? `一天最多记 ${SPR.MAX} 笔` : SPR.check(k, r.v, r.s, sum('v', x => x.k === k), sum('s', () => true)) };
     };
-    const turn = on => { q('#spC').hidden = !on; q('#spF').hidden = q('#spFt').hidden = on; }; let R = null;
-    q('#spOk').onclick = () => { R = read(); if (R.e) return err(R.e); sfx.tap(); if (document.activeElement) document.activeElement.blur(); q('#spW').textContent = `${spWhat(R)}，${spDay(R.d, chToday())}`; turn(true); S.b.querySelector('.sp-sh').scrollTop = 0; };
+    const turn = on => { q('#spC').hidden = !on; q('#spF').hidden = q('#spFt').hidden = on; }; let R = null, cfT = '';
+    const cf = () => { if (!R.sy && chSy) { const x = read(); if (!x.e) { R = x; cfT = ''; } } /* 按「存」以后才知道手机的日期是错的：换成真的那一天 */ const t = chToday(), old = cfT && cfT !== t && R.d < t; cfT = cfT || t; cf.t = t; q('#spW').innerHTML = `${esc(spWhat(R))}，${spDay(R.d, t)}${old ? `<br><b class="sp-mid">过半夜了。这是${spDay(R.d, t)}的${CH_K[k] ? '，只进记录，不算进挑战' : ''}。今天做的就按「回去改」再存。</b>` : ''}`; }; // 确认页写哪一天。开着过了半夜（cfT = 打开那天）：先讲清楚
+    q('#spOk').onclick = () => { R = read(); if (R.e) return err(R.e); sfx.tap(); if (document.activeElement) document.activeElement.blur(); cfT = ''; cf(); turn(true); S.b.querySelector('.sp-sh').scrollTop = 0; };
     q('#spN').onclick = () => { sfx.tap(); turn(false); };
-    q('#spY').onclick = e => chBusy(e.currentTarget, async () => { // 先放手机才送：关掉 app、断网都不会不见
-      const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') } };
+    q('#spY').onclick = e => chBusy(e.currentTarget, async () => { if (cf.t !== chToday()) { sfx.err(); return cf(); } // 刚刚过半夜，他看到的还是「今天」：换好字，再按一次才存
+      // 先放手机才送：关掉 app、断网都不会不见
+      const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') }, ...(chSy ? {} : { raw: { t: Date.now(), n: gap(chToday(), R.d) } }) };
       chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
       if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (c ? draw(c) : spHome()); }
       sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
