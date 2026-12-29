@@ -275,7 +275,7 @@
     else { g.ph = 'door'; g.doorAt = Date.now(); } // 开门的几秒不算时间
   }
   const ezTap = (k, ms = 260) => { const now = performance.now(); ez.tapAt = ez.tapAt || {}; if (now - (ez.tapAt[k] || 0) < ms) return false; ez.tapAt[k] = now; return true; }; // 同一个键连按两下只算一下
-  function ezSubmit(d) { d = d.map(Number); ezAct((st, q) => { if (!q.r.sol || (q.r.t !== 'code' && q.r.t !== 'cipher')) return false; if (d.join('') === q.r.sol.join('')) ezSolved(st, q, me.id); else ezWrong(q, me.id, `${d.join(' ')} 不对`); }); }
+  function ezSubmit(d) { d = d.map(Number); const g0 = ezS(), n0 = g0 && g0.wrong; /* 网络慢还没看到「不对」又按一次：只扣一次时间，对的照样开 */ ezAct((st, q) => { if (!q.r.sol || (q.r.t !== 'code' && q.r.t !== 'cipher')) return false; if (d.join('') === q.r.sol.join('')) ezSolved(st, q, me.id); else if (q.wrong !== n0) return false; else ezWrong(q, me.id, `${d.join(' ')} 不对`); }); }
   function ezPress(gl) { const g = ezS(); if (!g || g.r.t !== 'sym') return; const prog = g.r.prog; ezAct((st, q) => { const r = q.r; if (r.t !== 'sym' || r.prog !== prog || (q.ids.length > 1 && q.op !== me.id)) return false; if (r.sol[r.prog] === gl) { r.prog++; if (r.prog >= r.sol.length) ezSolved(st, q, me.id); } else { r.prog = 0; ezWrong(q, me.id, '顺序错了，从头按'); } }); }
   function ezMove(dir) {
     const g = ezS(); if (!g || g.r.t !== 'maze') return; const from = g.r.pos;
@@ -290,10 +290,11 @@
   }
   function ezFlip(i, v) { ezAct((st, q) => { const r = q.r; if (r.t !== 'wire' || r.on[i] === v) return false; r.on[i] = v; }); }
   function ezCommit() {
+    const g0 = ezS(), n0 = g0 && g0.wrong; // 跟 ezSubmit 一样：连按只扣一次
     ezAct((st, q) => {
       const r = q.r; if (r.t !== 'wire') return false;
       let x = 0; r.cards.forEach(c => { if (c.k === 'sw' && r.on[c.i]) x ^= c.m; }); const bad = ezBits(x ^ r.cards.find(c => c.k === 'tgt').m);
-      if (!bad) ezSolved(st, q, me.id); else ezWrong(q, me.id, `跳闸了，有 ${bad} 盏灯不对`);
+      if (!bad) ezSolved(st, q, me.id); else if (q.wrong !== n0) return false; else ezWrong(q, me.id, `跳闸了，有 ${bad} 盏灯不对`);
     });
   }
   function ezHint() { const g = ezS(); if (!g) return; const rh = g.rh; ezAct((st, q) => { if (q.rh !== rh || q.rh >= Math.min(EZ.HMAX, q.r.hints.length)) return false; q.rh++; q.hints++; q.end -= EZ.HINT * 1000; ezBump(q, 2, `用了提示，−${EZ.HINT} 秒`, me.id); }); }

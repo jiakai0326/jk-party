@@ -63,6 +63,12 @@ T[12] = async () => {
   { const [W, a, b, c] = await room(3, { seed: 4, src }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'snipe')) return ok(false, '狙击开得起来'); a.x('zj.botsOff = 1'); await run(W, 5000); W.cut('pb', 7000); await run(W, 11000); ok(g().round > 1 || !(g().dead || {}).pb, '断线 7 秒：还活着'); W.cut('pc', 32000); await run(W, 26000); ok(g().round > 1 || !!(g().dead || {}).pc, '走了 26 秒：这一局算倒下'); await run(W, 12000); const r = g().round; await a.save(st => a.x('zjRoundEnd')(st, 1, { pa: 100 })); await run(W, 3000); ok(g().ph === 'over' || (g().round === r + 1 && !(g().dead || {}).pc), '他回来：下一局有份'); clean(W); }
 };
 
+// 13. 密室逃脱：网络慢，还没看到「不对」又按一次「开锁」→ 只扣一次 20 秒；看到之后再按错照样扣；对的不会被挡
+T[13] = async () => {
+  const [W, a, b, c] = await room(3, { seed: 3, src, lat: 700 }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'escape')) return ok(false, '密室逃脱开得起来'); await a.save(st => { st.g.types[st.g.ri] = 'code'; a.x('ezRoom')(st, st.g); }); await run(W, 3000); if (g().r.t !== 'code') return ok(false, '换成密码锁'); const bad = g().r.sol.map(x => (x + 1) % 10), w0 = g().wrong, e0 = g().end;
+  b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 400); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 6000); ok(g().wrong === w0 + 1 && e0 - g().end === 20000, `连按两下：扣 ${(e0 - g().end) / 1000} 秒，算错 ${g().wrong - w0} 次`); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 5000); ok(g().wrong === w0 + 2, '看到不对以后再按错：照样扣'); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 100); c.x(`ezSubmit(${JSON.stringify(g().r.sol)})`); await run(W, 6000); ok(g().ph === 'door' || g().ri > 0, '别人同时按对：照样开门'); clean(W);
+};
+
 // ── 每个游戏都走一次 ──（镜头大逃杀乱按打不完，用游戏自己看得到谁的那支函数帮大家按号码；密室逃脱有自己的测试）
 const ALL = (process.env.H5K || 'bow,tug,flap,archery,snakec,wall,hide,street,sumo,kart,rush,snipe,hao,cam').split(','), OPT = {}, SLOW = new Set(['hide', 'wall', 'snipe']), SD = +(process.env.H5S || 1), LAT = +(process.env.H5LAT || 0) || undefined, fin = g => /^(over|done|end|win|lose)$/.test(g.ph || g.phase || '');
 const CAM = 'if (cm) { const t = S.g.ids.find(i => i !== me.id && cmAlive(S.g, i) && cmSee(me.id, i) === 2); if (t && Math.random() < 0.3) cmFire(S.g.num[t]); }', step = (k, L) => { if (k === 'cam') L.forEach(p => { try { if (!p.hid && p.st() && p.st().phase === 'play') p.x(CAM); } catch {} }); }, sig = g => JSON.stringify({ ...g, at: 0 });
