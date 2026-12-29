@@ -3,7 +3,7 @@
 //  · bcast：照 app.js 的做法排队（位置只留最新），每 gap 毫秒打包送一次，再晚 lat 毫秒到；netFlush = 马上送
 //  · save：自己先改（跟 app.js 一样），lat 毫秒后「服务器」照最新状态再做一次，再晚 lat 毫秒大家收到
 const fs = require('fs'), path = require('path');
-const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'g_plane.js'), 'utf8');
+const code = ['g_plane.js', 'g_plane2.js', 'g_plane4.js', 'g_plane5.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.stringify(o));
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
@@ -21,7 +21,7 @@ function mkClient(net, id) {
     pcolor: () => '#f2c14e', pname: x => x, esc: s => String(s), sfx: new Proxy({}, { get: () => noop }),
     fx: { t: k => { if (!seen.has(k)) { seen.set(k, net.now); return 0; } return net.now - seen.get(k); }, once: k => { if (seen.has(k)) return false; seen.set(k, net.now); return true; }, vib: noop, confetti: noop, toast: noop },
     document: { createElement: () => ({ style: {}, getContext: () => null }), head: { appendChild: noop }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null },
-    window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
+    innerWidth: 390, innerHeight: 760, window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
     outTimer: null, netGap: () => net.gap, rel: (() => { const m = {}; return { put: (k, f) => (m[k] = f), get: k => m[k] && clone(m[k]()) }; })(), store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => Promise.resolve(false), $$: () => [], netFlush: () => c.flush(), render: noop, rng32: s => { let a = s >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, rNow: () => net.now, hostLoop: noop, ptOnce: (k, f) => f(), setTimeout: (f, ms) => net.at(ms, f), $: () => null, on: noop, lobby: {},
     isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
@@ -45,9 +45,9 @@ function mkClient(net, id) {
 // 开一趟：humans 个真人（各一部手机）+ bots 个电脑；opt = { lv, T, cg, nofk, pl, auto }；全部自动玩
 function start(o = {}) {
   const net = mkNet(o), hum = Array.from({ length: o.humans || 1 }, (_, i) => 'p' + (i + 1));
-  const st = { code: 'TEST', hostId: hum[0], phase: 'play', game: 'plane', gid: 1, players: hum.map(id => ({ id, name: id })), opts: { plane: { lv: o.lv || 'mid', len: o.len || 'm', fill: 1, fk: o.nofk ? 0 : 1 } } };
+  const st = { code: 'TEST', hostId: hum[0], phase: 'play', game: 'plane', gid: 1, players: hum.map(id => ({ id, name: id })), opts: { plane: { mode: o.tour ? 'tour' : 'free', lv: o.lv || 'mid', len: o.len || 'm', fill: 1, fk: o.nofk ? 0 : 1, air: o.air ? 1 : 0, dm: o.dm ? 1 : 0, jb: o.jb ? 1 : 0 } } };
   for (let i = 0; i < (o.bots || 0); i++) st.players.push({ id: 'bot' + (i + 1), name: '电脑 ' + (i + 1), bot: true });
-  const cs = hum.map(id => mkClient(net, id)); net.setOnline(); cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.plane.start(st, st.players.map(p => p.id)); if (o.seed) st.g.seed = o.seed; cs[0].x('plnGoFly')(st.g); if (o.cg) st.g.cg = o.cg; if (o.pl) st.g.pl = o.pl; net.truth = st;
+  const cs = hum.map(id => mkClient(net, id)); net.setOnline(); cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.plane.start(st, st.players.map(p => p.id)); if (o.seed) st.g.seed = o.seed; cs[0].x('plnGoFly')(st.g); if (o.cg) st.g.cg = o.cg; if (o.pl) st.g.pl = o.pl; if (o.tour) { st.g.tr = o.tour; cs[0].x('plrSet')(st.g); } else if (!o.ev) st.g.ev = { sw: o.jb ? 1 : 0 }; net.truth = st;
   for (const c of cs) { c.env.S = clone(st); c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); if (o.auto !== false) c.h().auto = 1; }
   return { net, cs, st: () => net.truth, g: () => (cs.find(c => !c.off) || cs[0]).env.S.g };
 }

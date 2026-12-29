@@ -240,6 +240,7 @@ t_gmb_race 10
 t_gmb_secret 40
 t_gmb_draw 15
 # 动作游戏全部扫一遍：关键那一刻断网、重开网页、时钟差 40 秒、乱按到完（2026-12-27，纯 node）
+t_crowd 15
 t_gma_net 30
 t_gma_reload 30
 t_gma_clock 25
@@ -294,3 +295,6 @@ t_crown_ui 30
 t_plane 120
 t_plane_ui:a 110
 t_plane_ui:b 110
+t_plane_ui:c 110
+t_plane_ui:d 110
+t_plane_ui:e 110

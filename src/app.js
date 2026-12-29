@@ -627,7 +627,7 @@
   const netErr = e => !!e && (!e.code || /fetch|network|load failed|timeout/i.test(e.message || ''));
   const netRace = p => { let t; return Promise.race([Promise.resolve(p).catch(e => ({ data: null, error: { message: String(e) } })), new Promise(r => (t = setTimeout(() => r({ data: null, error: { message: 'timeout' } }), 6000)))]).finally(() => clearTimeout(t)); };
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)); // 数据库会换栏位的次序，所以排好再对
-  let netToast = 0, netFail = 0;
+  let netToast = 0, netFail = 0, svLost = 0; // svLost：太多人同时按，抢了 12 次都没存到的次数
   // 改状态 → 写回服务器（同时有人改就拿新的再做一次）
   async function save(mutate) {
     if (!S || !code) return false;
@@ -660,7 +660,7 @@
         if (!fresh.data && ver === base) S = prev; // 拿不到新的：从没改过的那份再做，不可以叠上去变成按两次
         if (fresh.data) { S = stOK(fresh.data.state) ? netClean(fresh.data.state) : prev; /* 坏的那份：用没坏的盖回去 */ ver = fresh.data.ver; role = S.hostId === me.id ? 'host' : 'guest'; }
       }
-      fx.toast('太多人同时按，再按一次');
+      svLost++; fx.toast('太多人同时按，再按一次');
       return false;
     } finally { busy = false; try { if (S && code) statRec(S); } catch (e) { console.error(e); } }
   }
@@ -7826,7 +7826,7 @@
     ptT[game] = setInterval(() => { const s = S && S.phase === 'play' && S.game === game && S.g; if (!s) { clearInterval(ptT[game]); ptT[game] = null; return; } if (role === 'host') { ptGid = S.gid; try { fn(s, rNow()); } catch (e) { console.error(e); } } }, ms);
   }
   let ptGid = 0;
-  const ptOnce = (k0, f) => { const k = code + '|' + ptGid + '|' + k0; /* 每间房的局号都从 1 开始：要带房间码，不然换了房间会当成做过了 */ if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到：一秒后让计时器再叫一次，不然全部人停在这里
+  const ptOnce = (k0, f) => { const k = code + '|' + ptGid + '|' + k0; /* 每间房的局号都从 1 开始：要带房间码，不然换了房间会当成做过了 */ if (ptDone.has(k)) return; ptDone.add(k); if (ptDone.size > 400) ptDone.clear(); const n = netFail + svLost, p = f(); if (p && p.then) p.then(ok => { if (!ok && netFail + svLost !== n) setTimeout(() => ptDone.delete(k), 1000); }); }; // 断网没存到、太多人同时按抢不到：一秒后让计时器再叫一次，不然全部人停在这里
   const ptRow = (V, ids, cur, tag) => `<div class="pt-row">${ids.map(id => `<div class="pt-p ${id === cur ? 'cur' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}${id === V.you ? '（你）' : ''}</span>${tag ? tag(id) : ''}</div>`).join('')}</div>`;
 
   // ───────── 🎈 吹气球 ─────────
