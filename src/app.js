@@ -3401,14 +3401,14 @@
   // ═════════ 红蓝密码（两队猜词对战）═════════
   // 桌上 25 个词。每队一个队长，只有队长知道哪些词是自己队的。队长给「一个词 + 一个数字」当线索，队员照线索点词。
   // 点到自己队的继续猜；点到路人或对方的，回合结束；点到炸弹词，整队马上输。先把自己队的词全部找出来的赢。
-  const CD_WORDS = ('苹果 香蕉 西瓜 榴莲 椰子 辣椒 鸡蛋 面包 咖啡 奶茶 啤酒 冰块 火锅 寿司 月饼 蛋糕 巧克力 盐 糖 米饭 '
-    + '老虎 大象 猴子 企鹅 蛇 乌龟 蝴蝶 鲨鱼 章鱼 猫 狗 猪 兔子 鸭子 蜘蛛 蚊子 恐龙 熊猫 鳄鱼 蝙蝠 老鼠 蜜蜂 马 牛 鹰 '
-    + '雨伞 眼镜 手机 电脑 电视 冰箱 风扇 钥匙 牙刷 马桶 剪刀 灯泡 吉他 钢琴 足球 篮球 飞机 火车 轮船 火箭 汽车 巴士 '
-    + '书包 帽子 拖鞋 手表 戒指 蜡烛 气球 风筝 麻将 骰子 红包 灯笼 鞭炮 口罩 耳机 相机 梯子 锤子 钱包 镜子 枕头 地图 '
-    + '医院 学校 厕所 电梯 夜市 机场 银行 监狱 教堂 庙 沙滩 森林 沙漠 火山 瀑布 岛 桥 城堡 农场 动物园 戏院 '
-    + '月亮 太阳 星星 彩虹 闪电 雪 雨 风 云 海 河 山 火 冰 金 银 钻石 石头 '
-    + '警察 医生 厨师 老师 司机 国王 公主 海盗 忍者 僵尸 鬼 外星人 超人 小偷 新娘 婴儿 老板 歌手 '
-    + '心 眼睛 牙齿 骨头 血 头发 手 脚 梦 时间 音乐 电影 游戏 魔术 婚礼 假期 考试 比赛 战争 秘密 密码 网络 电 油').split(' ');
+  const CD_ROWS = ['苹果 香蕉 西瓜 榴莲 椰子 辣椒 鸡蛋 面包 咖啡 奶茶 啤酒 冰块 火锅 寿司 月饼 蛋糕 巧克力 盐 糖 米饭',
+    '老虎 大象 猴子 企鹅 蛇 乌龟 蝴蝶 鲨鱼 章鱼 猫 狗 猪 兔子 鸭子 蜘蛛 蚊子 恐龙 熊猫 鳄鱼 蝙蝠 老鼠 蜜蜂 马 牛 鹰',
+    '雨伞 眼镜 手机 电脑 电视 冰箱 风扇 钥匙 牙刷 马桶 剪刀 灯泡 吉他 钢琴 足球 篮球 飞机 火车 轮船 火箭 汽车 巴士',
+    '书包 帽子 拖鞋 手表 戒指 蜡烛 气球 风筝 麻将 骰子 红包 灯笼 鞭炮 口罩 耳机 相机 梯子 锤子 钱包 镜子 枕头 地图',
+    '医院 学校 厕所 电梯 夜市 机场 银行 监狱 教堂 庙 沙滩 森林 沙漠 火山 瀑布 岛 桥 城堡 农场 动物园 戏院',
+    '月亮 太阳 星星 彩虹 闪电 雪 雨 风 云 海 河 山 火 冰 金 银 钻石 石头',
+    '警察 医生 厨师 老师 司机 国王 公主 海盗 忍者 僵尸 鬼 外星人 超人 小偷 新娘 婴儿 老板 歌手',
+    '心 眼睛 牙齿 骨头 血 头发 手 脚 梦 时间 音乐 电影 游戏 魔术 婚礼 假期 考试 比赛 战争 秘密 密码 网络 电 油'].map(x => x.trim().split(' ')), CD_WORDS = CD_ROWS.flat();
   const cdTeamIds = (g, t) => g.ids.filter(id => g.team[id] === t);
   const cdLeft = (g, t) => g.key.filter((k, i) => k === t && !g.rev[i]).length;
   function cdWin(st, t, why) { const g = st.g; g.ph = 'over'; g.winner = t; g.why = why; awardTeam(st, cdTeamIds(g, t)); }
@@ -3416,14 +3416,15 @@
     const g = st.g; w = String(w || '').trim().slice(0, 10); n = clamp(Math.round(n) || 1, 1, 9);
     if (g.ph !== 'clue' || g.cap[g.turn] !== id || !w) return false;
     if (g.words.some(x => x === w)) return false; // 线索不可以是桌上的词
-    g.clue = { w, n }; g.left = n + 1; g.ph = 'guess'; g.hist.push({ t: g.turn, w, n }); g.at = rNow();
+    g.clue = { w, n }; g.left = n + 1; g.ph = 'guess'; g.hist.push({ t: g.turn, w, n, by: id, got: 0 }); g.at = rNow();
   }
   function cdPass(st) { const g = st.g; g.turn = 1 - g.turn; g.ph = 'clue'; g.clue = null; g.at = rNow(); }
   function cdGuess(st, id, i) {
     const g = st.g;
     if (g.ph !== 'guess' || g.team[id] !== g.turn || id === g.cap[g.turn] || g.rev[i] || i < 0 || i > 24) return false;
-    g.rev[i] = true; g.lastPick = { i, by: id, k: g.key[i], n: (g.lastPick ? g.lastPick.n : 0) + 1 };
-    const k = g.key[i];
+    const k = g.key[i], h = g.hist[g.hist.length - 1], now = rNow(), sc = (g.sc = g.sc || {})[id] = (g.sc || {})[id] || [0, 0, 0], q = g.lastPick ? now - (g.lastPick.at || 0) : 1e9; if (q >= 0 && q < S6_HOLD - 300) return false; // 前一张还在翻，不可以抢着点
+    g.rev[i] = true; g.at = now; g.lastPick = { i, by: id, k, n: (g.lastPick ? g.lastPick.n : 0) + 1, at: now, tm: g.turn, clue: g.clue, left: g.left, got: h ? h.got || 0 : 0 }; // 揭晓慢慢来（g_six1.js 的 s6CdNow）
+    if (k === g.turn) { sc[0]++; if (h) h.got = (h.got || 0) + 1; } else if (k === 1 - g.turn) sc[1]++; else sc[2]++;
     if (k === 3) return cdWin(st, 1 - g.turn, 'bomb');
     if (!cdLeft(g, 0)) return cdWin(st, 0, 'all');
     if (!cdLeft(g, 1)) return cdWin(st, 1, 'all');
@@ -3439,57 +3440,16 @@
       const first = Math.random() < 0.5 ? 0 : 1, key = shuffle([...Array(9).fill(first), ...Array(8).fill(1 - first), ...Array(7).fill(2), 3]);
       return { ids: order, team, cap: [order[0], order[1]], words: shuffle([...shuffle(myWords(st)).slice(0, 12), ...shuffle(CD_WORDS)].filter((w, i, a) => a.indexOf(w) === i).slice(0, 25)), key, rev: Array(25).fill(false), turn: first, first, ph: 'clue', clue: null, left: 0, hist: [], winner: null, at: rNow(), t0: rNow() };
     },
-    stop() { clearInterval(cdT); cdT = 0; },
-    view(st, pid) { const g = st.g, all = g.ph === 'over' || g.cap.includes(pid); return { ...g, rem: [cdLeft(g, 0), cdLeft(g, 1)], key: g.key.map((k, i) => (all || g.rev[i] ? k : null)) }; },
+    stop() { clearInterval(cdT); cdT = 0; tkStop('code'); },
+    view: (st, pid) => s6CdNow(st.g, pid, rNow()),
+    onMsg: m => s6Msg(m),
     acts: {
       clue(w, n) { save(st => cdClue(st, me.id, w, n)); },
       guess(i) { save(st => cdGuess(st, me.id, i)); },
       pass() { save(st => { const g = st.g; if (g.ph !== 'guess' || g.team[me.id] !== g.turn || me.id === g.cap[g.turn]) return false; cdPass(st); }); },
       skip() { const t = S.g.turn, h = S.g.ph; /* 他们刚好自己停了 / 给了线索，就不可以再跳一次 */ save(st => { const g = st.g; if (g.ph === 'over' || g.turn !== t || g.ph !== h) return false; cdPass(st); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, isHost = role === 'host', my = g.team[V.you], inGame = my != null, amCap = g.cap.includes(V.you), over = g.ph === 'over';
-      const myTurn = inGame && my === g.turn, K = `code:${V.gid}`, TN = ['红队', '蓝队'], TC = ['red', 'blue'];
-      if (ui.cdK !== K + ':' + g.hist.length + ':' + g.ph) { ui.cdK = K + ':' + g.hist.length + ':' + g.ph; ui.cdSel = -1; }
-      if (ui.cdN == null) ui.cdN = 2;
-      const canPick = !over && g.ph === 'guess' && myTurn && !amCap;
-      const cards = g.words.map((w, i) => {
-        const k = g.key[i], rev = g.rev[i], cls = k == null ? '' : ['red', 'blue', 'neu', 'bomb'][k];
-        return `<button class="cd-c nohold ${rev ? 'rev' : ''} ${cls} ${ui.cdSel === i ? 'sel' : ''} ${w.length > 2 ? 'long' : ''}" data-cd="${i}" ${rev ? `style="--eo:-${Math.round(fx.t(K + ':r:' + i))}ms"` : ''}><span>${esc(w)}</span>${k === 3 && (rev || amCap || over) ? '<i>💣</i>' : ''}</button>`;
-      }).join('');
-      const tm = t => `<div class="cd-t ${TC[t]} ${g.turn === t && !over ? 'on' : ''} ${my === t ? 'mine' : ''}"><b>${TN[t]}　剩 ${g.rem[t]}</b><span>${cdTeamIds(g, t).map(id => `<i class="${id === g.cap[t] ? 'cap' : ''} ${id === V.you ? 'me' : ''}">${id === g.cap[t] ? '👑' : ''}${esc(pname(id))}</i>`).join('')}</span></div>`;
-      let mid, bar;
-      if (over) mid = `<div class="cd-mid ${TC[g.winner]}"><b>${g.winner === 0 ? '🔴 红队' : '🔵 蓝队'}赢了！</b><span>${g.why === 'bomb' ? '对方点到了炸弹词 💣' : '全部找到了'}</span></div>`;
-      else if (g.ph === 'clue') mid = `<div class="cd-mid ${TC[g.turn]}"><span>${TN[g.turn]}队长 ${esc(pname(g.cap[g.turn]))} 在想线索…</span></div>`;
-      else mid = `<div class="cd-mid ${TC[g.turn]}"><span>${TN[g.turn]}的线索</span><b class="popin" style="--eo:-${Math.round(fx.t(ui.cdK))}ms">${esc(g.clue.w)}　${g.clue.n}</b><span>还可以猜 ${g.left} 次</span></div>`;
-      if (over) bar = isHost ? `<div class="row2"><button class="btn gold big" id="cdAgain">再来一局（重新分队）</button><button class="btn big" id="cdLobby">回大厅</button></div>` : `<div class="wait">等房主开下一局</div>`;
-      else if (g.ph === 'clue' && myTurn && amCap) bar = `<div class="cd-in"><input id="cdW" maxlength="8" placeholder="线索（一个词）" autocomplete="off" value="${esc(ui.cdW || '')}"><div class="lr-step"><button id="cdM" class="nohold">−</button><b id="cdNv">${ui.cdN}</b><button id="cdP" class="nohold">+</button></div></div><button class="btn gold big" id="cdGo">给线索</button><p class="hint center">数字 = 这个线索指几个词。不可以直接讲桌上的词。</p>`;
-      else if (canPick) bar = ui.cdSel >= 0 ? `<div class="row2"><button class="btn gold big" id="cdPick">就是「${esc(g.words[ui.cdSel])}」</button><button class="btn big" id="cdEnd">不猜了</button></div>` : `<div class="wait">点一个词<small>跟队友商量好再点</small></div><button class="link" id="cdEnd">不猜了，换对方</button>`;
-      else bar = `<div class="wait">${!inGame ? '这局你在旁边看' : g.ph === 'clue' ? (myTurn ? '等你们队长给线索' : '对方队长在想线索') : myTurn ? '你是队长：看队员猜，不可以给提示' : '对方在猜'}</div>${isHost ? `<button class="link" id="cdSkip">卡住了，跳过这回合</button>` : ''}`;
-      return {
-        html: `<div class="smain code ${amCap || over ? 'key' : ''}"><div class="cd-teams">${tm(0)}${tm(1)}</div>${mid}<div class="cd-grid ${canPick ? 'pick' : ''}">${cards}</div>${amCap && !over ? '<p class="cd-tip">你是队长，看得到颜色：红 / 蓝 / 灰是路人 / 💣 是炸弹词</p>' : ''}</div><div class="bar">${bar}</div>`,
-        bind() {
-          on('cdAgain', lobby.start); on('cdLobby', lobby.toLobby); on('cdSkip', () => confirm('跳过这个回合？') && A.skip());
-          const w = $('#cdW'); if (w) w.oninput = () => (ui.cdW = w.value);
-          const nv = d => { ui.cdN = clamp(ui.cdN + d, 1, 9); const e = $('#cdNv'); if (e) e.textContent = ui.cdN; sfx.tap(); };
-          on('cdM', () => nv(-1)); on('cdP', () => nv(1));
-          on('cdGo', () => { const tx = (ui.cdW || '').trim(); if (!tx) return fx.toast('先打一个词当线索'); if (g.words.includes(tx)) return fx.toast('不可以用桌上的词'); ui.cdW = ''; sfx.ok(); A.clue(tx, ui.cdN); });
-          $$('[data-cd]').forEach(b => (b.onclick = () => { const i = +b.dataset.cd; if (!canPick || g.rev[i]) return; ui.cdSel = ui.cdSel === i ? -1 : i; sfx.tap(); render(); }));
-          on('cdPick', () => { const i = ui.cdSel; ui.cdSel = -1; if (i >= 0) { sfx.flip(); A.guess(i); } }); on('cdEnd', A.pass);
-          if (g.lastPick && fx.once(K + ':p:' + g.lastPick.n)) { const k = g.lastPick.k; if (k === 3) { sfx.boom(); fx.shake(); fx.flash(); } else if (k === g.team[g.lastPick.by]) sfx.ok(); else sfx.err(); }
-          if (g.ph === 'guess' && fx.once(ui.cdK + ':c')) sfx.go();
-          if (myTurn && !over && fx.once(ui.cdK + ':me') && (g.ph === 'clue') === amCap) fx.vib(50);
-          if (over && fx.once(K + ':over')) setTimeout(() => { if (my === g.winner) { sfx.big(); fx.confetti(); } else sfx.lose(); }, 500);
-          // 电脑：当队长就乱给线索；整队没有真人队员就乱猜一个（只是让游戏走得下去）
-          if (isHost && !cdT) cdT = setInterval(() => {
-            const s = S && S.phase === 'play' && S.game === 'code' && S.g; if (!s || s.ph === 'over' || rNow() - s.at < 2200) return;
-            const cap = s.cap[s.turn], guessers = cdTeamIds(s, s.turn).filter(id => id !== cap);
-            if (s.ph === 'clue' && isBot(cap)) save(st => cdClue(st, cap, '随便猜', 1));
-            else if (s.ph === 'guess' && guessers.every(isBot) && guessers.length) { const free = s.rev.map((r, i) => (r ? -1 : i)).filter(i => i >= 0), i = free[Math.floor(Math.random() * free.length)]; save(st => (st.g.ph === 'guess' && st.g.left === 1 ? cdPass(st) : cdGuess(st, guessers[0], i))); }
-          }, 700);
-        },
-      };
-    },
+    render(V) { return s6Code(V, this.acts); }, // 画面在 g_six1.js
   };
 
   // ═════════ 手忙脚乱（全部人合作）═════════ 规则和画面在 src/g_crew.js（这里只占位子，游戏的顺序才不会变）
