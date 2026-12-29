@@ -307,6 +307,7 @@
   function tqPlay(T, g, sh) {
     const res = tqRun(T, g.b.map((p, i) => (i === 0 ? [sh.cx, sh.cy] : p)), sh), g2 = JSON.parse(JSON.stringify(g));
     tqJudge(T, g2, sh, res); g2.shot = { n: g.n, by: sh.by || '', cx: sh.cx, cy: sh.cy, dx: sh.dx, dy: sh.dy, v: sh.v, a: sh.a, b: sh.b, call: sh.call == null ? -1 : sh.call, ms: Math.round(res.time * 1000), h: tqSum(res.lay) };
+    if (typeof lk8PoolStat === 'function') lk8PoolStat(g2, g, sh.by, res); // 结尾的外号（look_8.js）
     return { g: g2, res };
   }
 
@@ -516,7 +517,7 @@
   }
   function tqReplay(sh, to) {
     const lay = tq.lay.map((p, i) => (i === 0 ? [sh.cx, sh.cy] : p));
-    tq.sim = { S: tqSimNew(tq.T, lay, sh), n: sh.n, to, h: sh.h, acc: 0, pots: 0 }; tq.rem = null; tq.pw = 0; tq.drag = null; tq.dirty = 1; tq.shots++;
+    tq.sim = { S: tqSimNew(tq.T, lay, sh), sh, n: sh.n, to, h: sh.h, acc: 0, pots: 0 }; tq.rem = null; tq.pw = 0; tq.drag = null; tq.dirty = 1; tq.shots++; lk8Shot();
     if (!tq.fast) { sfx.cue(sh.v / tq.T.vmax); tqHud(); }
   }
   function tqSimEnd() {
@@ -528,7 +529,7 @@
   }
   // 这一杆播完了（或者直接摆好）：换成新的状态给大家看
   function tqShow(g, inRender) {
-    const was = tq.shown; tq.shown = g; tq.turnAt = performance.now(); tq.cue = g.hand && g.b[0] ? g.b[0].slice() : null; tq.call = -1; tq.pw = 0; tq.sa = 0; tq.sb = 0; tq.rem = null; tq.bot = null; clearTimeout(tq.botT); tq.dirty = 1; tq.drag = null;
+    const was = tq.shown; tq.shown = g; tq.turnAt = performance.now(); lk8Rest(was, g); tq.cue = g.hand && g.b[0] ? g.b[0].slice() : null; tq.call = -1; tq.pw = 0; tq.sa = 0; tq.sb = 0; tq.rem = null; tq.bot = null; clearTimeout(tq.botT); tq.dirty = 1; tq.drag = null;
     if (g.ph === 'play' && tqShooter(g) === me.id) tqAutoAim(g);
     if (tq.msgK !== g.msg) { const first = tq.msgK === null; tq.msgK = g.msg; tq.pop = performance.now();
       if (!first && !tq.fast) { if (g.ph === 'over') { const win = g.sides[g.win].includes(me.id); if (win) { sfx.big(); fx.confetti(); } else if (g.sides[1 - g.win].includes(me.id)) sfx.lose(); else sfx.win(); }
@@ -686,7 +687,7 @@
     const { ctx, T, M } = tq, dpr = tq.dpr, sim = tq.sim, R = T.R, k = M.k, mine = tqMine(), sh = tq.shown || g;
     const P = sim ? sim.S.B.map(b => (b.on ? [b.x, b.y] : 0)) : tq.lay.slice(); if (!sim && mine && sh.hand && tq.cue) P[0] = tq.cue;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, tq.cw, tq.ch);
-    tqScene(ctx, M, P, now, null);
+    tqScene(ctx, M, P, now, null); lk8Burst(ctx, M, now);
     tq.anim = 0; if (sim || sh.ph !== 'play' || !P[0]) return;
     const X = (x, y) => tqPX(M, x, y), Y = (x, y) => tqPY(M, x, y), pulse = 0.5 + 0.5 * Math.sin(now / 260);
     tq.anim = (sh.hand && (mine || (tq.rem && tq.rem.n === sh.n))) || (mine && tq.call < 0 && tqNeedCall(sh)) ? 1 : 0; // 有东西在一闪一闪（可以放白球的范围、要选的袋）才需要一直画
@@ -706,7 +707,7 @@
     if (tqNeedCall(sh)) T.pk.forEach((p, i) => { if (i === call) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.x, p.y), Y(p.x, p.y), p.r * k * 1.05, 0, 6.2832); ctx.stroke(); } else if (mine && call < 0) { ctx.strokeStyle = `rgba(246,226,168,${0.25 + 0.5 * pulse})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(p.x, p.y), Y(p.x, p.y), p.r * k * (1 + 0.2 * pulse), 0, 6.2832); ctx.stroke(); } });
     if (!aim) return;
     const cast = tqCast(T, P, aim.cx, aim.cy, aim.dx, aim.dy), bad = cast.k === 'ball' && !tqTargets(T, sh).includes(cast.id), lvl = sh.o.guide;
-    tq.cast = cast; tqGuide(ctx, M, aim, cast, lvl, bad); tqStick(ctx, M, aim);
+    tq.cast = cast; tqGuide(ctx, M, aim, cast, lvl, bad); if (lvl === 2) lk8Line(ctx, M, P, aim, cast, bad, mine); tqStick(ctx, M, aim);
     // 放大镜：瞄的时候把「白球会碰到的地方」放大，放在离手指远的那个角
     if (mine && tqSet.zoom && lvl && cast.k === 'ball' && (tq.drag || now - tq.zt < 1600)) {
       const b = tq.box, rl = Math.min(58, b.w * 0.24), cxp = X(cast.gx, cast.gy), cyp = Y(cast.gx, cast.gy), z = 2.7;
@@ -727,12 +728,12 @@
       const S0 = sim.S, B = S0.B, pre = B.map(b => [b.x, b.y]); sim.acc += dt; let k = tq.fast ? 1e6 : Math.min(60, Math.floor(sim.acc / TQ.DT)); if (!tq.fast) sim.acc -= k * TQ.DT; let nb = 0, nc = 0;
       while (k-- > 0 && !S0.done) { tqStep(S0); if (!tq.fast) for (const [t, v] of S0.snd) { if (t === 1 && nb++ < 3) sfx.clack(v / 2600); else if (t === 2 && nc++ < 2) sfx.cush(v / 2600); else if (t === 3) { sfx.pocket(); fx.vib(18); } } S0.snd.length = 0; }
       for (let i = 0; i < B.length; i++) { const b = B[i]; if (!b.on) continue; const dx = b.x - pre[i][0], dy = b.y - pre[i][1], d = Math.hypot(dx, dy); if (d < 1e-4) continue; const o = tq.ori[i] || (tq.ori[i] = tqOri0(i)), a = d / tq.T.R, c = Math.cos(a), s = Math.sin(a), ax = -dy / d, ay = dx / d; tqRoll3(o.p, ax, ay, c, s); tqRoll3(o.q, ax, ay, c, s); }
-      while (sim.pots < S0.pots.length) { const [id, pk] = S0.pots[sim.pots++]; tq.fall.push({ id, pk, x: pre[id][0], y: pre[id][1], t: now }); }
+      while (sim.pots < S0.pots.length) { const [id, pk] = S0.pots[sim.pots++]; tq.fall.push({ id, pk, x: pre[id][0], y: pre[id][1], t: now }); if (!tq.fast) lk8Pot(id, pk, sim.sh); }
       if (S0.done) tqSimEnd();
       tq.dirty = 1;
     }
     if (tq.fall.length) { tq.fall = tq.fall.filter(f => now - f.t < 240); tq.dirty = 1; }
-    tqHost(now, g); tqAimSend(now);
+    tqHost(now, g); tqAimSend(now); lk8Room2(now, g);
     const tm = document.getElementById('tqTm'); if (tm) { const left = g.o.timer && g.ph === 'play' && !tq.sim && tq.shown && tq.shown.n === g.n ? Math.max(0, Math.ceil(g.o.timer - (now - tq.turnAt) / 1000)) : -1, t = left >= 0 ? '⏱ ' + left : ''; if (tm.textContent !== t) tm.textContent = t; }
     if (!tq.M) return; // 刚重画过整页：下一帧再量大小
     if (tq.dirty || tqSeen(now, g) || now - tq.drawAt > (tq.anim ? 50 : 3000)) { /* 没变也 3 秒画一次：iPhone 切出去再回来，画布有时候会被清空 */ tq.dirty = 0; tq.drawAt = now; tqSeen(now, g); tqDraw(now, g); tq.draws = (tq.draws || 0) + 1; }
@@ -797,12 +798,12 @@
       pb.onpointerdown = e => { e.preventDefault(); try { pb.setPointerCapture(e.pointerId); } catch {} tq.spPid = e.pointerId; set(e); }; pb.onpointermove = e => { if (tq && tq.spPid === e.pointerId) set(e); }; pb.onpointerup = pb.onpointercancel = () => { if (tq) tq.spPid = null; }; }
     on('tqZoom', () => { tqSet.zoom = !tqSet.zoom; try { localStorage.setItem(TQ_SK, JSON.stringify(tqSet)); } catch {} tqHud(); fx.toast(tqSet.zoom ? '🔍 瞄准时会放大' : '🔍 放大关了'); });
     on('tqQuit', () => { const g = tqG(); if (!g || g.ph !== 'play') return; const side = g.sides[0].includes(me.id) ? 0 : g.sides[1].includes(me.id) ? 1 : -1; if (side < 0) return; if (confirm('认输？这一局算对方赢')) tqForceSave('quit', side); });
-    on('tqAgain', lobby.start); on('tqLobby', lobby.toLobby);
+    on('tqAgain', lobby.start); on('tqLobby', lobby.toLobby); $$('[data-tqhec]').forEach(b => (b.onclick = () => lk8Heckle(+b.dataset.tqhec)));
   }
   // 上面那排字（分数、该打什么、刚才发生什么）：直接改字，不重画整页
   function tqHud() {
     const g = tq && tq.shown, root = $('#tqCv'); if (!g || !root) return; const T = tq.T, play = g.ph === 'play', cur = play ? g.turn : -1, mine = tqMine(), sid = play ? tqShooter(g) : '';
-    root.classList.toggle('mine', mine); root.classList.toggle('play', play && g.sides.some(s => s.includes(me.id)));
+    root.classList.toggle('mine', mine); root.classList.toggle('hot', !!(play && tq.room && tq.room.hot)); root.classList.toggle('play', play && g.sides.some(s => s.includes(me.id)));
     for (const i of [0, 1]) { const el = $('#tqS' + i); if (!el) continue; el.classList.toggle('on', cur === i); el.classList.toggle('sc', !!T.sn);
       const s = g.sides[i], who = s[g.si[i] % s.length], nm = s.length > 1 ? `${TQ_TEAM[i]} · ${esc(tqcName(who))}` : esc(tqcName(s[0])); let sub = '';
       if (T.sn) sub = (cur === i && g.cur ? `这一杆 ${g.cur} · ` : '') + `最高一杆 ${g.hi[i]}`;
@@ -820,9 +821,9 @@
     tqSpinUI(); tqPowUI();
   }
 
-  const TQ_HUD = `<div class="tq-hud" id="tqHud"><div class="tq-side" id="tqS0"></div><div class="tq-mid" id="tqMid"></div><div class="tq-side" id="tqS1"></div><div class="tq-msg" id="tqMsg"></div></div>`;
+  const TQ_HUD = `<div class="tq-hud" id="tqHud"><div class="tq-side" id="tqS0"></div><div class="tq-mid" id="tqMid"></div><div class="tq-side" id="tqS1"></div><div class="tq-msg" id="tqMsg"></div></div><div class="tq-call" id="tqCall"></div>`;
   const TQ_CTL = `<div class="tq-pow" id="tqPow"><i id="tqPowFill"></i><b id="tqPowCue"></b><em id="tqPowN"></em><small>力度</small></div><div class="tq-fine" id="tqFine"><i></i><small>微调</small></div>
-<div class="tq-bar" id="tqBar"><button class="tq-btn tq-spin" id="tqSpin"><i id="tqSpinI"></i>塞</button><button class="tq-btn tq-zoom" id="tqZoom">🔍</button><span class="tq-tip" id="tqTip"></span><button class="tq-btn tq-quit" id="tqQuit">认输</button></div>
+<div class="tq-bar" id="tqBar"><button class="tq-btn tq-spin" id="tqSpin"><i id="tqSpinI"></i>塞</button><button class="tq-btn tq-zoom" id="tqZoom">🔍</button><div class="tq-hec">${['👏', '😂', '😱', '💨'].map((e, i) => `<button data-tqhec="${i}">${e}</button>`).join('')}</div><span class="tq-tip" id="tqTip"></span><button class="tq-btn tq-quit" id="tqQuit">认输</button></div>
 <div class="tq-pick" id="tqPick"><div class="tq-pk"><h5>打白球的哪里</h5><p>上面 = 高杆（白球跟着走）· 下面 = 低杆（白球缩回来）· 左右 = 塞（吃库会偏）</p><div class="tq-pb" id="tqPickBall"><i id="tqPickDot"></i></div><p id="tqSpinL" style="margin:8px 0 0;color:var(--gold2)">打中间</p><div class="tq-row"><button class="btn" id="tqSpin0">回中间</button><button class="btn gold" id="tqSpinOk">好了</button></div></div></div>`;
 
   for (const [key, meta] of [['pool8', { icon: '🎱', name: '8 球', sub: '全色对花色，最后打进黑 8 的赢', color: '#0f6b57' }], ['snooker', { icon: '🔴', name: '斯诺克', sub: '红球、彩球轮流打，比分数', color: '#a3262b' }]]) {
@@ -849,13 +850,13 @@
         g.ids = [...sides[0], ...sides[1]]; g.t0 = Date.now(); return g;
       },
       view: st => st.g, stop: () => { tqStop(key); tqcStop(key); },
-      onMsg(m) { if (tq && m.t === 'tqa' && m.id !== me.id && (tqMid() == null || (tqG() && tqG().sides.some(s => s.includes(m.id))))) { // 比赛：别桌的瞄准不要理
+      onMsg(m) { if (tq && m.t === 'tqe' && m.id !== me.id && tqMid() == null) return lk8HecMsg(m); if (tq && m.t === 'tqa' && m.id !== me.id && (tqMid() == null || (tqG() && tqG().sides.some(s => s.includes(m.id))))) { // 比赛：别桌的瞄准不要理
         tq.rem = { ...m, at: performance.now() }; tq.dirty = 1; } },
       render(V) {
         if (V.g.cup) return tqcRender(V);
         tqcStop(); const s = tqSetup(V.g), g = V.g, sh = s.shown || g, over = sh.ph === 'over';
         let end = '';
-        if (over) { const w = sh.win, row = (i, k) => { const ids = sh.sides[i], left = sn ? '' : (() => { const my = tqMine8(sh, i); return my < 0 ? '' : `还剩 ${tqLeft(sh.b, my ? 9 : 1, my ? 15 : 7)} 颗`; })(); return `<div class="erow ${ids.includes(V.you) ? 'me' : ''}" style="--i:${k}"><span class="rk">${k ? '🥈' : '🥇'}</span>${ids.map(id => avatar(id, 'sm')).join('')}<span>${ids.map(id => esc(pname(id))).join('、')}</span><b>${sn ? `${sh.sc[i]} 分 <small>最高一杆 ${sh.hi[i]}</small>` : k ? left : '赢'}</b></div>`; };
+        if (over) { const w = sh.win, row = (i, k) => { const ids = sh.sides[i], left = sn ? '' : (() => { const my = tqMine8(sh, i); return my < 0 ? '' : `还剩 ${tqLeft(sh.b, my ? 9 : 1, my ? 15 : 7)} 颗`; })(); return `<div class="erow ${ids.includes(V.you) ? 'me' : ''}" style="--i:${k}"><span class="rk">${k ? '🥈' : '🥇'}</span>${ids.map(id => avatar(id, 'sm')).join('')}<span>${ids.map(id => esc(pname(id))).join('、')}<small class="l8say">${ids.map(id => esc((ids.length > 1 ? lk7Nm(id, 4) + '：' : '') + lk8PoolSay(sh, id))).join('　')}</small></span><b>${sn ? `${sh.sc[i]} 分 <small>最高一杆 ${sh.hi[i]}</small>` : k ? left : '赢'}</b></div>`; };
           end = `<div class="endcard"><h3>${meta.icon} ${esc(tqSideName(sh, w))} 赢了</h3><p class="sub">${tqText(sh, sh.msg)}</p>${row(w, 0)}${row(1 - w, 1)}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="tqAgain">再来一局</button><button class="btn" id="tqLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>`; }
         return { html: `<div class="cv" id="tqCv">${TQ_HUD}${over ? '' : TQ_CTL}${end}</div>`, bind() { const box = $('#tqCv'); if (box && tq) { box.insertBefore(tq.cv, box.firstChild); tq.M = null; tq.dirty = 1; } tqBindDom(); tqHud(); } };
       },
