@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once perf_brawl8:snake 48s lane 1 | exit 1; 1 FAIL line(s): FAIL heavier 1.11x | will run it again alone
+    | FAIL heavier 1.11x
+RERUN perf_brawl8:snake alone (try 2 of 2) ...
+FAIL perf_brawl8:snake 46s lane 1 | exit 1; 1 FAIL line(s): FAIL heavier 1.11x | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL heavier 1.11x
+::error title=FAIL perf_brawl8 snake (twice)::second try: exit 1; 1 FAIL line(s): FAIL heavier 1.11x%0AFAIL heavier 1.11x%0Afirst try: exit 1; 1 FAIL line(s): FAIL heavier 1.11x%0AFAIL heavier 1.11x
+
+REAL FAILURE: perf_brawl8:snake [exit 1; 1 FAIL line(s): FAIL heavier 1.11x]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.6 min
+::error title=RED::FAIL perf_brawl8:snake 48s%0A1.6 min
+seconds: perf_brawl8:snake 48
