@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.120.0 — 2026-12-29 18:33
+- 写 feedback：一按 💬 就写，自动带上在哪里
+- Previous README: `docs/archive/README_2026-12-29_1833.md`
+
 ## v0.119.0 — 2026-12-29 18:28
 - 滚球冲冲冲：每一段路都走得过去
 - Previous README: `docs/archive/README_2026-12-29_1828.md`
