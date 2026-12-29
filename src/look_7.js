@@ -46,3 +46,52 @@
     if (fin != null && fin > 0.5 && loser >= 0) lk7Duck(ctx, px, gy - h * 0.95 + Math.sin(T * 4) * 2, 11, loser ? -1 : 1);
     if (fin != null && fin > 0.35) lk7Big(ctx, loser < 0 ? '绳子断了！' : (o.win ? '蓝队' : '红队') + '赢了！', W / 2, Math.max(land ? 74 : 128, gy - h * 1.75), land ? 40 : 46, loser < 0 ? '#ffe066' : o.win ? '#7fd6ff' : '#ff9a8a');
   }
+
+  // ───────── 🎯 射箭：草地靶场（azDef 的 360×560 坐标；横的时候两边也画满，朋友站两边）─────────
+  function lk7ArchBg(x, W, H, ox, oy, sc) {
+    const hz = oy + 318 * sc, cx = ox + 180 * sc; bgkSky(x, W, H, [0, '#4aa6ea', 0.35, '#9bdaf8', 0.56, '#eaf8e4', 1, '#eaf8e4'], { sun: [cx + 120 * sc, oy + 74 * sc, 24 * sc, '#fff0b0'], seed: 8 });
+    for (const [a, b, s] of [[0.1, 0.12, 24], [0.5, 0.07, 18], [0.9, 0.2, 22]]) bgkCloud(x, W * a, H * b, s * Math.min(1.5, Math.max(1, sc)), '#ffffff', '#cfe6f5');
+    const r = rng32(21), hill = (c, h, w) => bgkP(x, c, null, 0, q => { q.moveTo(0, hz + 4); for (let a = -w; a < W + w; a += w) { const t = h * (0.6 + r() * 0.5); q.quadraticCurveTo(a + w / 2, hz - t * 2, a + w, hz - t * 0.3); } q.lineTo(W, hz + 4); q.closePath(); }); hill('#a7d9b4', 58 * sc, 150 * sc); hill('#7cc48a', 34 * sc, 110 * sc);
+    for (let a = 14 * sc; a < W; a += (34 + r() * 22) * sc) bgkTree(x, a, hz + 4 * sc, (44 + r() * 22) * sc, { c: r() < 0.5 ? '#4fae6a' : '#3f9a5a', lw: 2 });
+    x.fillStyle = bgkG(x, 0, hz, 0, H, 0, '#93d86c', 0.35, '#72c053', 1, '#4a9a40'); x.fillRect(0, hz, W, H - hz);
+    bgkP(x, 'rgba(255,255,255,.16)', null, 0, q => { q.moveTo(cx - 92 * sc, hz); q.lineTo(cx + 92 * sc, hz); q.lineTo(cx + 260 * sc, H); q.lineTo(cx - 260 * sc, H); q.closePath(); }); for (const d of [-1, 1]) bgkL(x, 'rgba(255,255,255,.75)', 3, cx + d * 92 * sc, hz, cx + d * 260 * sc, H);
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(0, oy + 486 * sc, W, 4 * sc);
+    for (let i = 0; i < 26; i++) bgkTuft(x, r() * W, hz + 24 * sc + r() * (H - hz - 30 * sc), 8 * sc, i % 2 ? '#4f9f43' : '#a8e688'); for (let i = 0; i < 9; i++) { const a = r() * W, b = hz + 40 * sc + r() * (H - hz - 50 * sc); bgkE(x, ['#fff', '#ffd84a', '#ff9ad5'][i % 3], a, b, 3 * sc); bgkE(x, '#ffb03c', a, b, 1.3 * sc); }
+  }
+  const lk7Target = (ctx, x, y, rot) => { const paint = g => { for (const d of [-1, 1]) { bgkL(g, BGK_INK, 13, d * 62, 60, d * 92, 186); bgkL(g, '#a8703c', 8, d * 62, 60, d * 92, 186); } bgkE(g, '#c79a4a', 0, 4, 134, 134, BGK_INK, 4); bgkE(g, '#e6c271', 0, 0, 131, 131); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; bgkL(g, '#b88a3a', 2, Math.cos(a) * 126, Math.sin(a) * 126, Math.cos(a + 0.05) * 132, Math.sin(a + 0.05) * 132); } ['#ffffff', '#33304a', '#3b9ae8', '#f0503f', '#ffd23a'].forEach((c, i) => { const q = 125 - i * 25; bgkE(g, c, 0, 0, q, q, 'rgba(42,27,61,.55)', 1.6); bgkE(g, null, 0, 0, q - 12.5, q - 12.5, i === 1 ? 'rgba(255,255,255,.35)' : 'rgba(42,27,61,.25)', 1); }); bgkP(g, 'rgba(255,255,255,.18)', null, 0, q => { q.arc(0, 0, 124, 3.5, 5.6); q.quadraticCurveTo(10, -60, -100, -40); q.closePath(); }); bgkTx(g, '10', 0, 1, 11, '#7a4a10', { s: 0 }); };
+    if (rot) { const o = pplGet('l7tg', ctx.getTransform().a, 138, 138, 138, 196, paint); ctx.save(); ctx.translate(x, y + 150); ctx.rotate(rot); ctx.translate(0, -150); const m = ctx.getTransform(), z = Math.hypot(m.a, m.b); ctx.drawImage(o.c, -o.x / z, -o.y / z, o.c.width / z, o.c.height / z); ctx.restore(); } else pplBake(ctx, 'l7tg', x, y, 138, 138, 138, 196, paint); };
+  const lk7Stuck = (ctx, x, y, c, gold) => pplBake(ctx, 'l7st' + c + (gold ? 1 : 0), x, y, 6, 6, 20, 32, g => { bgkE(g, 'rgba(42,27,61,.4)', 1, 2, 4, 3); g.rotate(1.12); bgkL(g, BGK_INK, 5, 0, 0, 22, 0); bgkL(g, gold ? '#ffd43b' : '#c98a4b', 2.6, 0, 0, 22, 0); bgkP(g, gold ? '#ffd43b' : c, BGK_INK, 1.6, q => { q.moveTo(15, 0); q.lineTo(19, -6); q.lineTo(28, -6); q.lineTo(24, 0); q.lineTo(28, 6); q.lineTo(19, 6); q.closePath(); }); });
+  const lk7Balloon = (ctx, x, y, r, c = '#ff5a8a') => pplBake(ctx, 'l7bl' + r + c, x, y, r + 4, r * 1.2 + 4, r + 4, r * 2.6, g => { bgkP(g, null, 'rgba(42,27,61,.7)', 1.6, q => { q.moveTo(0, r * 1.25); q.quadraticCurveTo(r * 0.4, r * 1.8, 0, r * 2.4); }); bgkP(g, c, BGK_INK, 2, q => { q.moveTo(-4, r * 1.35); q.lineTo(4, r * 1.35); q.lineTo(0, r * 1.05); q.closePath(); }); bgkE(g, c, 0, 0, r, r * 1.16, BGK_INK, 2.4); bgkE(g, 'rgba(255,255,255,.6)', -r * 0.36, -r * 0.45, r * 0.2, r * 0.32, null, 0, 0.5); });
+  // 站在旁边的朋友：射到好的会跳，脱靶会哭；第一名头上有皇冠。W = 每边可以站多宽
+  function lk7ArchPals(ctx, s, env, list, xs, y, h) {
+    const T = env.now / 1000, best = Math.max(1, ...env.board.map(b => b.sc)); s.see = s.see || {};
+    list.forEach((b, i) => { const q = s.see[b.id] || (s.see[b.id] = { sc: b.sc, at: -1e9, d: 0 }); if (b.sc !== q.sc) { q.d = b.sc - q.sc; q.sc = b.sc; q.at = env.now; } const x = xs[i], k = (env.now - q.at) / 1000, good = k < 1.3 && q.d >= 9;
+      pplDraw(ctx, b.id, x, y, h, { anim: good ? 'cheer' : k < 0.9 ? 'wave' : 'idle', t: T + i * 0.4, view: 'front' }); pplTag(ctx, `${pname(b.id).slice(0, 3)} ${b.sc}`, x, y + 12, 10, pcolor(b.id));
+      if (b.sc >= best) azE(ctx, '👑', x, y - h - 5, 15); else if (b.d) azE(ctx, '✅', x + h * 0.3, y - h * 0.9, 11);
+      if (k < 1) { ctx.globalAlpha = Math.min(1, (1 - k) * 3); lk7Big(ctx, '+' + q.d, x, y - h - 14 - k * 16, q.d >= 9 ? 20 : 15, q.d >= 9 ? '#ffe066' : '#ffffff'); ctx.globalAlpha = 1; } });
+  }
+  const lk7Xs = (n, x0, x1) => Array.from({ length: n }, (_, i) => (n < 2 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1)));
+  function lk7ArchSide(ctx, f, s, env) { // 整张画布的底 + （横的时候）两边的朋友
+    const { W, H, ox, oy, sc, dpr } = f; bgkBlit(ctx, bgkLayer('l7ar' + W + 'x' + H, W, H, dpr, x => lk7ArchBg(x, W, H, ox, oy, sc), 1), 0, 0, 1, dpr);
+    if (s.wide === undefined || s.wk !== W + 'x' + H) { s.wk = W + 'x' + H; s.wide = ox > 110; const hs = (s.wide ? Math.min(96, ox * 0.36) : 56 * sc) * dpr; pplWarm(env.board.filter(b => b.id !== me.id).map(b => b.id), hs, [{ anim: 'idle', view: 'front' }, { anim: 'cheer', view: 'front' }, { anim: 'wave', view: 'front' }]); pplWarm([me.id], 116 * sc * dpr, [{ anim: 'aim', view: 'back', one: 1 }, { anim: 'cheer', view: 'front' }]); }
+    if (!s.wide) return; const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc).slice(0, 6), h = Math.min(96, ox * 0.36), y = oy + 486 * sc, L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), a0 = Math.max(34, nzAt(0) + 30), a1 = Math.max(34, nzAt(1) + 30);
+    lk7ArchPals(ctx, s, env, L, lk7Xs(L.length, a0 + (L.length < 3 ? ox * 0.12 : 0), ox - 26), y, h); lk7ArchPals(ctx, s, env, R, lk7Xs(R.length, W - ox + 26, W - a1 - (R.length < 3 ? ox * 0.12 : 0)), y, h);
+  }
+  function lk7Arch(ctx, s, env) {
+    const T = env.now / 1000, tx = s.tx || 180, gold = s.n >= 7, wob = s.hitAt ? Math.max(0, 1 - (env.now - s.hitAt) / 260) : 0; lk7Target(ctx, tx, 230, wob ? Math.sin(env.now / 22) * 0.03 * wob : 0);
+    const c = env.g.ids.includes(me.id) ? pcolor(me.id) : '#ff5a4a'; for (const p of s.shots) if (!p.off) lk7Stuck(ctx, tx + p.dx, 230 + p.dy, c, p.gold);
+    if (s.bal) { const b = azArBal(s, env.t); lk7Balloon(ctx, b.x, b.y, 17); }
+    if (!s.wide) { const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc).slice(0, 6), L = o.filter((_, i) => i % 2 === 0), R = o.filter((_, i) => i % 2), sp = n => (n > 2 ? 26 : 34); lk7ArchPals(ctx, s, env, L, lk7Xs(L.length, L.length < 2 ? 70 : sp(L.length), L.length < 2 ? 70 : 112), 488, 56); lk7ArchPals(ctx, s, env, R, lk7Xs(R.length, R.length < 2 ? 290 : 248, R.length < 2 ? 290 : 360 - sp(R.length)), 488, 56); }
+    // 瞄准线：先上下一条，再左右一条
+    if (s.ph !== 'fly' && !s.over && env.t > 0) { const ln = (a, b, d, e, on) => { bgkL(ctx, 'rgba(42,27,61,.45)', 5, a, b, d, e); bgkL(ctx, on ? '#fff' : '#ffe066', 2.4, a, b, d, e); }; ln(s.ax, 74, s.ax, 400, s.ph === 'x'); if (s.ph === 'y') { ln(8, s.ay, 352, s.ay, 1); bgkE(ctx, null, s.ax, s.ay, 12, 12, BGK_INK, 5); bgkE(ctx, null, s.ax, s.ay, 12, 12, '#ff4d4d', 2.6); } }
+    // 我：背对着，拉弓；射中跳起来，脱靶低头
+    if (env.g.ids.includes(me.id)) { const r = s.re && env.now - s.re.at < 900 ? s.re : null, x = 180 + (s.ph === 'fly' ? 0 : (s.ax - 180) * 0.05), y = 540, pull = s.ph === 'y' ? 1 : s.ph === 'fly' ? 0 : 0.45;
+      pplDraw(ctx, me.id, x, y, 116, r ? { anim: r.p >= 9 ? 'cheer' : r.p ? 'idle' : 'cry', t: T, view: 'front', mood: r.p && r.p < 9 ? 'happy' : undefined } : { anim: 'aim', t: 0, view: 'back' });
+      if (!r) { const bx = x - 30, by = y - 78, an = Math.atan2(230 - by, tx - bx) + 1.5708, g = gold; ctx.save(); ctx.translate(bx, by); ctx.rotate(an * 0.5); for (const [cc, w] of [[BGK_INK, 9], [g ? '#ffd43b' : '#c8743a', 5]]) { ctx.strokeStyle = cc; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-40, 12); ctx.quadraticCurveTo(-20, -14, 0, -12); ctx.quadraticCurveTo(20, -14, 40, 12); ctx.stroke(); } bgkL(ctx, '#fff', 1.6, -40, 12, 0, 12 + pull * 22, 40, 12); if (s.ph !== 'fly') { ctx.translate(0, -26 + pull * 22); ctx.rotate(-1.5708); lk7Arrow(ctx, 44, g ? '#ffd43b' : c); } ctx.restore(); } if (env.board.length > 1 && s.score > 0 && env.board.every(b => b.sc <= s.score)) azE(ctx, '👑', x, y - 128, 20); }
+    if (s.ph === 'fly') { const k = 1 - s.fly / 0.32, x = 160 + (s.ax - 160) * k, y = 440 + (s.ay - 440) * k - Math.sin(k * Math.PI) * 26, z = 1.5 - k * 0.8; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(s.ay - 440 - Math.cos(k * Math.PI) * 80, s.ax - 160)); ctx.scale(z, z); if (gold) bgkGlow(ctx, -10, 0, 34, '#ffd43b', 0.8); lk7Arrow(ctx, 40, gold ? '#ffd43b' : c); ctx.restore(); }
+    // 字：还有几支、要几环才赢
+    const o = env.board.filter(b => b.id !== me.id).sort((a, b) => b.sc - a.sc)[0], gap = o ? o.sc - s.score : 0; if (s.over) { lk7Big(ctx, `射完了！${s.score} 分`, 180, 58, 26); return; } if (env.t <= 0) return;
+    lk7Pill(ctx, gold ? '✨ 最后一支 · 黄金箭 算两倍' : `第 ${s.n + 1} / 8 支${s.n >= 4 ? ' · 靶会动' : ''}`, 180, 62, 13, gold ? '#2a1b3d' : '#fff', gold ? '#ffe066' : 'rgba(42,27,61,.78)'); const nm = o && pname(o.id).slice(0, 4);
+    if (s.bal) lk7Pill(ctx, '🎈 打爆气球 +12', 180, 88, 12, '#fff', '#e0417a'); else if (o && gold && gap >= 0) { const nd = Math.floor(gap / 2) + 1; lk7Pill(ctx, nd <= 10 ? `要 ${nd} 环以上才赢 ${nm}` : `${nm} 领先 ${gap} 分`, 180, 88, 12, '#fff', '#d8382f'); } else if (o && s.n) lk7Pill(ctx, gap > 0 ? `落后 ${nm} ${gap} 分` : gap < 0 ? `你领先 ${-gap} 分` : `跟 ${nm} 平手`, 180, 88, 12);
+    if (!s.n || s.ph === 'y' && s.n < 2) lk7Pill(ctx, s.ph === 'x' ? '👆 点一下：定左右' : '👆 再点一下：射！', 180, 418, 14);
+  }

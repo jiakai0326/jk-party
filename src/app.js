@@ -7190,7 +7190,8 @@
     const board = ids.map(id => { if (id === me.id && az.mine) return { id, sc: s.score, p: spec.pub ? spec.pub(s) : 0, d: s.over ? 1 : 0 }; if (isBot(id)) return { id, ...azBot(spec, G, id, tt) }; const o = az.oth[id] || {}; return { id, sc: o.sc || 0, p: o.p || 0, d: o.d || 0 }; });
     const env = { t: tt, now, board, team: board.reduce((a, b) => a + b.sc, 0), g: G, left: Math.max(0, lim - tt), run: t >= 0 && !s.over };
     if (spec.same) { const q = env.run && G.ph === 'run' && !az.parts.length && !az.pops.length && !az.shake && spec.same(s, env), k = q ? [c.width, c.height, q, Math.ceil(env.left), board.map(b => pname(b.id) + b.sc + b.d)].join() : ''; if (k && k === az.qk) return; az.qk = k; } // 跟上一格一模一样就不用重画（手机不发热）
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; if (spec.bg) { const bx = ox + Math.abs(sx), by = oy + Math.abs(sy); if (by > 0) { ctx.fillRect(0, 0, Wd, by + 1); ctx.fillRect(0, Hd - by - 1, Wd, by + 1); } if (bx > 0) { ctx.fillRect(0, 0, bx + 1, Hd); ctx.fillRect(Wd - bx - 1, 0, bx + 1, Hd); } } else ctx.fillRect(0, 0, Wd, Hd); // bg = 游戏自己会盖满整张：只涂旁边的黑边，不涂两次
+    if (spec.slow) { if ((t < 0 || s.over) && !az.parts.length && !az.pops.length && now - (az.slAt || 0) < 45) return; az.slAt = now; } // 倒数、等别人的时候：一秒画 20 格就够（手机不发热）
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07090d'; if (spec.side) spec.side(ctx, { W: Wd, H: Hd, ox, oy, sc, dpr }, s, env); else if (spec.bg) { const bx = ox + Math.abs(sx), by = oy + Math.abs(sy); if (by > 0) { ctx.fillRect(0, 0, Wd, by + 1); ctx.fillRect(0, Hd - by - 1, Wd, by + 1); } if (bx > 0) { ctx.fillRect(0, 0, bx + 1, Hd); ctx.fillRect(Wd - bx - 1, 0, bx + 1, Hd); } } else ctx.fillRect(0, 0, Wd, Hd); // bg = 游戏自己会盖满整张：只涂旁边的黑边，不涂两次
     ctx.save(); ctx.translate(ox + sx, oy + sy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
     spec.draw(ctx, s, env);
     for (const p of az.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; az.parts = az.parts.filter(p => p.t < p.life);
@@ -7200,8 +7201,9 @@
     if (!spec.noScore) azT(ctx, fmt(s.score), 12, 24, '900 24px sans-serif', '#ffe08a', 'left');
     if (spec.dur) { const l = Math.max(0, Math.ceil(spec.dur - tt)); azT(ctx, `⏱ ${l}`, VW / 2, 22, '800 16px sans-serif', l <= 5 ? '#ff6b5a' : '#fff'); }
     if (spec.coop) { const goal = azGoal(spec, G), k = clamp(env.team / goal, 0, 1); azRR(ctx, 12, 42, VW - 24, 12, 6, 'rgba(0,0,0,.5)'); azRR(ctx, 12, 42, (VW - 24) * k, 12, 6, k >= 1 ? '#63d08f' : '#f6c453'); azT(ctx, `全队 ${fmt(env.team)} / ${fmt(goal)}`, VW / 2, 66, '700 12px sans-serif'); }
-    else if (ids.length > 1) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
+    else if (ids.length > 1 && !spec.noBoard) board.slice().sort((a, b) => b.sc - a.sc).slice(0, 5).forEach((b, i) => azT(ctx, `${b.d ? '✓ ' : ''}${pname(b.id).slice(0, 6)} ${fmt(b.sc)}`, VW - 8, 14 + i * 15, `${b.id === me.id ? 800 : 600} 11px sans-serif`, b.id === me.id ? '#ffe08a' : '#e6e6e6', 'right'));
     if (t < 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, String(Math.max(1, Math.ceil(-t))), VW / 2, VH * 0.34, '900 96px sans-serif', '#ffe08a'); azT(ctx, `${spec.icon} ${spec.name}`, VW / 2, VH * 0.34 + 78, '800 20px sans-serif'); (spec.tip || []).forEach((w, i) => azT(ctx, w, VW / 2, VH * 0.34 + 112 + i * 24, '600 14px sans-serif', '#eee')); if (!az.mine) azT(ctx, '这局你在旁边看', VW / 2, VH - 40, '600 14px sans-serif', '#ffb'); }
+    else if (s.over && G.ph === 'run' && spec.noBoard) { if (ids.length > 1) lk7Pill(ctx, '等其他人…', VW / 2, 88, 13); }
     else if (s.over && G.ph === 'run') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, VW, VH); azT(ctx, s.dead ? '💥 结束！' : '⏰ 完成！', VW / 2, VH * 0.36, '900 34px sans-serif', '#ffe08a'); azT(ctx, fmt(s.score), VW / 2, VH * 0.36 + 50, '900 30px sans-serif'); azT(ctx, '等其他人…', VW / 2, VH * 0.36 + 90, '600 14px sans-serif', '#ccc'); }
     ctx.restore();
   }
@@ -7488,27 +7490,28 @@
   });
 
   // ───────── 🎯 射箭 ─────────
+  // 第 3 和第 6 支箭有一颗气球在旁边飘：射破 +12（大家同一颗）；最后一支是黄金箭，算两倍
+  const azArBal = (s, t) => ({ x: s.bal < 0 ? 38 : 322, y: 150 + Math.sin(t * 1.9 + s.n) * 46 }), azArNext = s => { s.bal = s.n === 2 ? (s.side0 ? 1 : -1) : s.n === 5 ? (s.side0 ? -1 : 1) : 0; };
   azDef('archery', {
-    icon: '🎯', name: '射箭', sub: '点两下：先定左右，再定上下', how: '每人 8 支箭。准星先左右扫，点一下定住；再上下扫，再点一下就射出去。越靠近靶心越高分（最高 10 分），越后面准星越快，后面 4 支箭靶还会动。总分最高的赢。', tags: ['小游戏', '对战'], color: '#c0392b', cap: 80, endSub: '8 支箭，总分最高的人赢',
-    tip: ['点第一下：定左右', '点第二下：定上下，射！'],
-    bot: (k, t) => { const n = Math.min(8, Math.floor(t / 4)); return { sc: Math.round(n * (4 + k * 6)), done: n >= 8 }; },
-    init: ({ rnd }) => ({ rnd, n: 0, ph: 'x', a: rnd() * 6, ax: 0, ay: 0, fly: 0, shots: [], last: null }),
+    icon: '🎯', name: '射箭', sub: '点两下：先定左右，再定上下', how: '每人 8 支箭。准星先左右扫，点一下定住；再上下扫，再点一下就射出去。越靠近靶心越高分（最高 10 分），越后面准星越快，后面 4 支箭靶还会动。第 3 和第 6 支有气球，射破 +12。最后一支是黄金箭，算两倍！总分最高的赢。', tags: ['小游戏', '对战'], color: '#c0392b', cap: 80, endSub: '8 支箭，总分最高的人赢',
+    tip: ['点第一下：定左右', '点第二下：定上下，射！', '最后一支算两倍'], slow: 1, noBoard: 1,
+    bot: (k, t) => { const n = Math.min(8, Math.floor(t / 4)); return { sc: Math.round((n + (n >= 8 ? 1 : 0)) * (4 + k * 6)), done: n >= 8 }; },
+    init: ({ rnd }) => ({ rnd, n: 0, ph: 'x', a: rnd() * 6, side0: rnd() < 0.5, bal: 0, ax: 0, ay: 0, fly: 0, shots: [], last: null }),
     tick(s, dt, I, t) {
       const sp = 2.2 + s.n * 0.32, tx = 180 + (s.n >= 4 ? Math.sin(t * 1.3) * 45 : 0); s.tx = tx;
       if (s.ph === 'x' || s.ph === 'y') { s.a += sp * dt; const v = Math.sin(s.a); if (s.ph === 'x') s.ax = 180 + v * 160; else s.ay = 230 + v * 160;
-        if (I.taps.length || I.kp.includes(' ')) { sfx.tap(); if (s.ph === 'x') { s.ph = 'y'; s.a = s.rnd() * 6; } else { s.ph = 'fly'; s.fly = 0.32; sfx.whoosh(); } } }
-      else if (s.ph === 'fly') { s.fly -= dt; if (s.fly <= 0) { const d = Math.hypot(s.ax - tx, s.ay - 230), pts = Math.max(0, 10 - Math.floor(d / 12.5)); s.score += pts; s.shots.push({ dx: s.ax - tx, dy: s.ay - 230 }); azPop(s.ax, s.ay - 24, pts ? '+' + pts : '脱靶', pts >= 9 ? '#ffd84a' : '#fff', pts >= 9); if (pts >= 9) { azBurst(s.ax, s.ay, '#ffd84a', 20); sfx.ok(); } else sfx.hit(); fx.vib(20); s.n++; if (s.n >= 8) s.done = true; else { s.ph = 'x'; s.a = s.rnd() * 6; } } }
+        if (I.taps.length || I.kp.includes(' ')) { sfx.tap(); if (s.ph === 'x') { s.ph = 'y'; s.a = s.rnd() * 6; sfx.rope(); } else { s.ph = 'fly'; s.fly = 0.32; sfx.whoosh(); } } }
+      else if (s.ph === 'fly') { s.fly -= dt; if (s.fly <= 0) azArLand(s, tx, t); }
     },
-    draw(ctx, s, env) {
-      const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, '#9ed6f5'); g.addColorStop(0.75, '#d8f0c0'); g.addColorStop(1, '#7fb85a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 560);
-      const tx = s.tx || 180; ['#fff', '#222', '#3b8ee0', '#e5483b', '#f2c230'].forEach((c, i) => { ctx.beginPath(); ctx.arc(tx, 230, 125 - i * 25, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke(); });
-      for (const p of s.shots) { ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(tx + p.dx, 230 + p.dy, 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx + p.dx, 230 + p.dy); ctx.lineTo(tx + p.dx + 10, 230 + p.dy + 22); ctx.stroke(); }
-      if (s.ph !== 'fly' && !s.over) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(s.ax, 60); ctx.lineTo(s.ax, 400); ctx.stroke(); if (s.ph === 'y') { ctx.beginPath(); ctx.moveTo(10, s.ay); ctx.lineTo(350, s.ay); ctx.stroke(); } ctx.setLineDash([]); }
-      if (s.ph === 'fly') { const k = 1 - s.fly / 0.32; azE(ctx, '🏹', 180 + (s.ax - 180) * k, 500 + (s.ay - 500) * k, 30, -0.8); }
-      azE(ctx, '🏹', 180, 500, 54, -0.8); azT(ctx, `还有 ${8 - s.n} 支箭`, 180, 544, '700 13px sans-serif', '#234');
-      azT(ctx, s.ph === 'x' ? '点一下：定左右' : s.ph === 'y' ? '再点一下：定上下' : '', 180, 430, '800 15px sans-serif', '#fff');
-    },
+    side: (ctx, f, s, env) => lk7ArchSide(ctx, f, s, env),
+    draw: (ctx, s, env) => lk7Arch(ctx, s, env),
   });
+  function azArLand(s, tx, t) { // 箭到了：气球、几环、下一支
+    const d = Math.hypot(s.ax - tx, s.ay - 230), b = s.bal ? azArBal(s, t) : null, gold = s.n >= 7, hit = b && Math.hypot(s.ax - b.x, s.ay - b.y) < 21, p = hit ? 12 : Math.max(0, 10 - Math.floor(d / 12.5)), pts = p * (gold ? 2 : 1); s.score += pts;
+    s.shots.push({ dx: s.ax - tx, dy: s.ay - 230, gold, off: hit || d > 128 }); s.hitAt = d <= 128 ? performance.now() : 0; s.re = { p, at: performance.now() }; s.str = p >= 9 ? (s.str || 0) + 1 : 0;
+    azPop(clamp(s.ax, 60, 300), s.ay - 24, hit ? '🎈 +12' : pts ? (p === 10 ? '红心！+' : '+') + pts : '脱靶 💨', p >= 9 ? '#ffd84a' : '#fff', p >= 9 || gold); if (s.str >= 2) azPop(180, 390, `🔥 连中 ${s.str} 支`, '#ffb35c', 1);
+    if (hit) { azBurst(b.x, b.y, '#ff5a8a', 24); sfx.pop(); sfx.ok(); } else if (p >= 9) { azBurst(s.ax, s.ay, '#ffd84a', 20); if (p === 10) { sfx.big(); azShake(5); } else sfx.ok(); } else if (p) sfx.hit(); else sfx.err(); fx.vib(p >= 9 ? 50 : 20); s.n++; azArNext(s); if (s.n >= 8) s.done = true; else { s.ph = 'x'; s.a = s.rnd() * 6; }
+  }
 
   // ═════════ 一玩就会的派对游戏（第二批）═════════
   // 房主的手机当裁判：倒数、帮电脑出手都在 hostLoop 里做
