@@ -289,12 +289,12 @@
     if (ev) cwEvPaint();
     // 声音和动作：每件事只来一次
     const face = id => $$('[data-cwa]').find(e => e.dataset.cwa === id);
-    if (L && fx.once(K + ':ls:' + L.n + L.ok)) { if (L.ok) { sfx.ok(); if (L.for === me1) fx.vib(30); cwAnim(face(L.by), cwPop, { duration: 420 }); if (L.g) { sfx.big(); fx.big('🧧 +❤️'); } else if (g.sk && g.sk % 5 === 0) { sfx.win(); fx.big(`🔥 连对 ${g.sk}`); } } else { sfx.err(); fx.shake('#cwMain'); fx.flash(); cwAnim(face(L.own), cwNo, { duration: 300, iterations: 2 }); } }
+    if (L && fx.once(K + ':ls:' + L.n + L.ok)) { if (L.ok) { sfx.ok(); if (L.for === me1) fx.vib(30); cwAnim(face(L.by), cwPop, { duration: 420 }); if (L.g) { sfx.big(); fx.big('🧧 +❤️'); } else if (g.sk && g.sk % 5 === 0) { sfx.win(); fx.big(`🔥 连对 ${g.sk}`); } } else { sfx.err(); fx.shake('.crew2 .cw-panel,#cwEv'); fx.flash(); cwAnim(face(L.own), cwNo, { duration: 300, iterations: 2 }); } }
     if (o && fx.once(K + ':os:' + o.n)) sfx.pop(); if (OO && fx.once(K + ':xs:' + OO.n)) { sfx.err(); fx.flash(); cwAnim(face(OO.by), cwNo, { duration: 260, iterations: 3 }); if (OO.by === me1) fx.vib([60, 40, 60]); }
     if (g.redN && fx.once(K + ':rs:' + g.redN.n)) { sfx.fart(1); setTimeout(() => sfx.fart(0.8), 420); fx.vib([80, 40, 160]); fx.big('🙃'); fx.toast(`${pname(g.redN.by)} 按了「不要按」！全部人倒过来 4 秒`, 4200); }
     if (g.catN && fx.once(K + ':cat')) { sfx.eat(); fx.toast(`🐱 ${pname(g.catN.by)} 把店里的猫摸到很舒服：喵～ 送你们 ❤️`, 3600); }
     if (g.mv && g.mv.n && fx.once(K + ':mv:' + g.stage + ':' + g.mv.n)) { const a = g.mv.off.map(pname).join('、'), b = g.mv.on.map(pname).join('、'); if (a) fx.toast(`📡 ${a} 断线，机关分给大家了`); else if (b) fx.toast(`👋 ${b} 回来了，机关还给他们`); }
-    const R = g.evr; if (R && fx.once(K + ':er:' + R.n)) { const t = CWE[R.k]; if (R.ok) { sfx.big(); fx.confetti(40); fx.big(R.r === 'l' ? `${t.i} 搞定 +❤️` : `${t.i} 搞定 +2`); } else if (R.k === 'oil') fx.toast('🛢️ 油自己流掉了…下次擦快一点'); else { sfx.boom(); fx.shake('#cwMain'); fx.flash(); fx.big(`${t.i} 没搞定 -❤️`); } }
+    const R = g.evr; if (R && fx.once(K + ':er:' + R.n)) { const t = CWE[R.k]; if (R.ok) { sfx.big(); fx.confetti(40); fx.big(R.r === 'l' ? `${t.i} 搞定 +❤️` : `${t.i} 搞定 +2`); } else if (R.k === 'oil') fx.toast('🛢️ 油自己流掉了…下次擦快一点'); else { sfx.boom(); fx.shake('.crew2 .cw-panel,#cwEv'); fx.flash(); fx.big(`${t.i} 没搞定 -❤️`); } }
   }
   function cwEvPaint() {
     const g = cwRun(), e = g && g.ev; if (!e || !cw.up) return; const K = cw.key + ':ev:' + e.n, t = (rNow() - e.at) / 1000, v = cw.v && cw.v.n === e.n ? cw.v : { h: [], dn: [], p: 0, i: 0, b: 0, c: 0, sp: 0, hits: 0, j: 0 }, k = CWE[e.k], nm = id => (id === me.id ? '你' : pname(id));
