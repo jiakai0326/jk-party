@@ -1,0 +1,57 @@
+ok   起飞前：安全示范 
+ok   一个人有稿，另一个人没有稿、有五个动作 
+ok   选对的动作 
+ok   全部做对：加钱 
+ok   示范完 → 起飞 
+ok   机长：看到哪里坏、怎样修 
+ok   修的人：没有答案 
+ok   剪错：扣钱，还在 
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-w="2"]')
+    - locator resolved to <button data-w="2">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+    - locator resolved to <button data-w="2">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    26 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:68:594 {
+  log: [
+    `  - waiting for locator('[data-w="2"]')`,
+    '    - locator resolved to <button data-w="2">…</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '  - element was detached from the DOM, retrying',
+    '    - locator resolved to <button data-w="2">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    26 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable'
+  ],
+  name: 'TimeoutError'
+}
