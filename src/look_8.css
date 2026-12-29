@@ -1,2 +1,3 @@
 /* look_8：百米冲刺、荡秋千、台球桌边 */
 .erow .l8say{display:block;margin:1px 0 0;font-weight:600;line-height:1.25;white-space:normal}
+@media (orientation:landscape) and (max-height:560px){.stage>#swcv~.holdbtn{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:14px;width:168px;height:86px;margin:0!important;opacity:.93}}

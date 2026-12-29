@@ -2076,7 +2076,7 @@
     swStop();
     const canvas = document.createElement('canvas');
     const pts = SW.course(g.seed, g.type), screen = g.mode === 'screen';
-    sw = { key, canvas, raf: 0, pts, bodies: {}, inputs: {}, ghosts: {}, trail: {}, lastSend: 0, force: false, reported: false, local: fx.cd('swing:' + key, 3600), wall: -900, watch: null, cdn: 4, stat: {}, lastQ: {}, fz: 0, ssAt: 0, stars: Array.from({ length: 60 }, () => [Math.random(), Math.random() * 0.6, Math.random()]) };
+    sw = { key, canvas, raf: 0, pts, bodies: {}, inputs: {}, ghosts: {}, trail: {}, lastSend: 0, force: false, reported: false, local: fx.cd('swing:' + key, 3600), wall: -900, watch: null, cdn: 4, stat: {}, lastQ: {}, fz: 0, ssAt: 0, stars: Array.from({ length: 60 }, () => [Math.random(), Math.random() * 0.6, Math.random()]), l8: lk8SwInit(g) };
     const sim = screen ? (role === 'host' ? g.ids : []) : g.ids.includes(me.id) ? [me.id] : [];
     const old = rel.get('swing:' + key) || {}; sim.forEach(id => (sw.bodies[id] = Object.assign(SW.newBody(pts), old[id]))); // 重开网页：荡到哪里接着荡
     if (!screen) g.ids.forEach(id => { if (id !== me.id) sw.ghosts[id] = { b: SW.newBody(pts), h: 0, ox: 0, oy: 0, at: performance.now() }; });
@@ -2116,14 +2116,14 @@
     for (const [id, b] of Object.entries(sw.bodies)) {
       for (let k = 0; k < 2; k++) {
         const ev = SW.step(b, !!sw.inputs[id], sw.pts, dt / 2, type, wall);
-        if (!ev) continue;
+        if (!ev) continue; lk8SwEv(id, ev, b);
         const mine = id === me.id || g.mode === 'screen';
         if (ev === 1 && mine) sfx.rope();
         if (ev === 4) { sfx.die(); if (id === me.id) { fx.shake('.cv'); fx.flash(); } sw.force = true; }
         if (ev === 5) { sfx.big(); if (id === me.id) fx.confetti(); sw.force = true; }
         if (ev === 3) sw.force = true;
       }
-      const tr = sw.trail[id] || (sw.trail[id] = []); tr.push([b.x, b.y]); if (tr.length > 14) tr.shift();
+      if (id === me.id) lk8SwNear(b);
     }
     for (const gh of Object.values(sw.ghosts)) {
       const b = gh.b;
@@ -2182,7 +2182,7 @@
     const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const scale = H / 820, tt = (now - sw.local) / 1000, started = tt >= 0, type = g.type, res = g.results || {};
+    const land = W > H * 1.2 && g.mode === 'phone', scale = H / (land ? 610 : 820), tt = (now - sw.local) / 1000, started = tt >= 0, type = g.type, res = g.results || {};
     const list = [];
     for (const [id, b] of Object.entries(sw.bodies)) list.push({ id, x: b.x, y: b.y, a: b.a, out: b.out, fin: b.fin, dead: b.dead > 0, vx: b.vx, vy: b.vy, inv: b.inv > 0, hold: !!sw.inputs[id], mine: id === me.id });
     for (const [id, gh] of Object.entries(sw.ghosts)) { const b = gh.b; list.push({ id, x: b.x + gh.ox, y: b.y + gh.oy, a: b.a, out: b.out, fin: b.fin, dead: b.dead > 0, vx: b.vx, vy: b.vy, hold: !!gh.h, ghost: true }); }
@@ -2192,76 +2192,54 @@
     const watched = !meAlive && live.find(p => p.id === sw.watch);
     const fx0 = g.mode === 'phone' && meAlive ? meB.x + clamp(meB.vx * 0.12, -40, 90) : watched ? watched.x : Math.max(80, ...list.filter(p => !p.out).map(p => p.x), 80);
     sw.cam = sw.cam == null ? fx0 : sw.cam + (fx0 - sw.cam) * 0.18;
-    const camX = sw.cam - (W / scale) * (g.mode === 'screen' ? 0.55 : 0.32), VW = W / scale;
+    const camX = sw.cam - (W / scale) * (g.mode === 'screen' ? 0.55 : 0.32), VW = W / scale, VH = H / scale;
+    const fy = meB && !meB.out ? meB.y : watched ? watched.y : 330, cy = g.mode === 'phone' ? clamp(fy - VH * (land ? 0.52 : 0.2), -300, 820 - VH) : 0; sw.camY = sw.camY == null ? cy : sw.camY + (cy - sw.camY) * 0.12; sw.l8.fy = sw.l8.fy == null ? 330 : sw.l8.fy + (clamp(fy, 120, 640) - sw.l8.fy) * 0.05; // 横放看得近一点，镜头也会上下跟
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     lk2SwingBg(ctx, W, H); // 背景和人的样子在 look_2.js
-    ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, 0);
+    ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, -sw.camY);
     for (const [par, col, h0] of [[0.75, 'rgba(255,255,255,.035)', 500], [0.5, 'rgba(255,255,255,.05)', 590]]) {
       ctx.fillStyle = col;
       const off = camX * par;
       for (let i = Math.floor((camX - off) / 420) - 1; i < Math.floor((camX - off) / 420) + 6; i++) { const bx = i * 420 + off; ctx.beginPath(); ctx.moveTo(bx, 820); ctx.lineTo(bx + 210, h0 + ((i * 37) % 3) * 45); ctx.lineTo(bx + 420, 820); ctx.fill(); }
     }
-    // 岩浆
-    const lg = ctx.createLinearGradient(0, SW.FLOOR - 30, 0, 820); lg.addColorStop(0, 'rgba(255,120,40,0)'); lg.addColorStop(0.35, '#ff7a2a'); lg.addColorStop(1, '#7a1f12');
-    ctx.fillStyle = lg; ctx.fillRect(camX - 50, SW.FLOOR - 30, VW + 100, 120);
-    ctx.fillStyle = '#ffb347';
-    for (let x = Math.floor(camX / 46) * 46; x < camX + VW + 46; x += 46) { ctx.beginPath(); ctx.arc(x + 23, SW.FLOOR + 6 + Math.sin(now / 280 + x) * 4, 15, Math.PI, 0); ctx.fill(); }
-    if (type === 'race') for (let y = 0; y < SW.FLOOR; y += 30) { ctx.fillStyle = (y / 30) % 2 ? '#fff' : '#111'; ctx.fillRect(SW.FINISH, y, 14, 30); ctx.fillStyle = (y / 30) % 2 ? '#111' : '#fff'; ctx.fillRect(SW.FINISH + 14, y, 14, 30); }
+    const T = now / 1000; lk8SwLava(ctx, camX - 10, VW + 20, T); // 岩浆、牌子、电锯、火墙、人 的样子都在 look_8.js
+    for (let i = Math.max(1, Math.ceil((camX - 70) / 1000)); i * 1000 < camX + VW + 70 && !(type === 'race' && i * 1000 >= SW.FINISH - 100); i++) lk8SwSign(ctx, i, i * 1000);
+    { const dk = 2350, i = Math.max(0, Math.round((camX + VW / 2 - 1500) / dk)), dx = 1500 + i * dk; if (Math.abs(dx - camX - VW / 2) < VW / 2 + 90) { lk7Duck(ctx, dx, SW.FLOOR - 2 + Math.sin(T * 2.4) * 5, 20, 1); if (Math.floor(T / 2) % 2) lk8Say(ctx, ['水好烫', '嘎！', '你也来泡？'][i % 3], dx + 8, SW.FLOOR - 34, 14); } }
+    if (type === 'race') for (let y = -300; y < SW.FLOOR; y += 30) { ctx.fillStyle = (y / 30) & 1 ? '#fff' : '#111'; ctx.fillRect(SW.FINISH, y, 14, 30); ctx.fillStyle = (y / 30) & 1 ? '#111' : '#fff'; ctx.fillRect(SW.FINISH + 14, y, 14, 30); }
     // 电锯
     const tNow = meB ? meB.t : Math.max(0, tt);
     for (const s of sw.pts.saws) {
       if (s.x < camX - 80) continue; if (s.x > camX + VW + 80) break;
       const y = SW.sawY(s, tNow);
       if (s.amp) { ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(s.x, s.y - s.amp); ctx.lineTo(s.x, s.y + s.amp); ctx.stroke(); }
-      ctx.save(); ctx.translate(s.x, y); ctx.rotate(now / 110);
-      ctx.fillStyle = '#d5dae3'; ctx.beginPath();
-      for (let k = 0; k < 16; k++) { const ang = (k / 16) * Math.PI * 2, rr = k % 2 ? s.r * 0.76 : s.r; ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
-      ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c8322b'; ctx.beginPath(); ctx.arc(0, 0, s.r * 0.32, 0, 7); ctx.fill();
-      ctx.restore();
+      const o = lk8SwSaw(), z = s.r / 40; ctx.save(); ctx.translate(s.x, y); ctx.rotate(now / 110); ctx.drawImage(o.c, -42 * z, -42 * z, 84 * z, 84 * z); ctx.restore(); lk8SwEyes(ctx, s.x, y, Math.round(s.r / 4) * 4);
     }
     // 勾点（我下一个会勾到的会亮）
     const aim = meAlive && meB.a < 0 ? SW.pick(meB, sw.pts) : -1;
     for (let i = 0; i < sw.pts.length; i++) {
       const p = sw.pts[i];
       if (p.x < camX - 50) continue; if (p.x > camX + VW + 50) break;
-      if (i === aim) { ctx.strokeStyle = 'rgba(246,226,168,.5)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(meB.x, meB.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(246,226,168,.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; ctx.stroke();
+      if (i === aim) { ctx.strokeStyle = 'rgba(246,226,168,.5)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(meB.x, meB.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]); }
+      lk8SwHook(ctx, p.x, p.y, i === aim);
     }
     // 火墙
     if (type === 'survive' && started) {
-      const wx = sw.wall;
-      const wg = ctx.createLinearGradient(wx - 500, 0, wx + 40, 0); wg.addColorStop(0, '#5a0d08'); wg.addColorStop(0.8, '#d2301c'); wg.addColorStop(0.95, '#ffb347'); wg.addColorStop(1, 'rgba(255,220,120,0)');
-      ctx.fillStyle = wg; ctx.fillRect(Math.min(camX - 50, wx - 500), -50, wx + 40 - Math.min(camX - 50, wx - 500), 900);
-      ctx.fillStyle = '#ffd36b';
-      for (let y = 0; y < 820; y += 40) { ctx.beginPath(); ctx.arc(wx + 8 + Math.sin(now / 150 + y) * 12, y + 20, 22, -Math.PI / 2, Math.PI / 2); ctx.fill(); }
+      lk8SwWall(ctx, sw.wall, camX, T, live.some(p => p.x - sw.wall < 300));
     }
-    // 人
-    for (const p of list.sort((a, b) => (a.mine ? 1 : 0) - (b.mine ? 1 : 0))) {
-      if (p.dead || p.out) continue;
-      const col = pcolor(p.id);
-      const tr = sw.trail[p.id];
-      if (tr) for (let i = 0; i < tr.length; i++) { ctx.globalAlpha = (i / tr.length) * 0.35; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tr[i][0], tr[i][1], 5 + (i / tr.length) * 9, 0, 7); ctx.fill(); }
-      ctx.globalAlpha = p.ghost ? 0.78 : p.inv && Math.floor(now / 100) % 2 ? 0.4 : 1;
-      if (p.a >= 0 && sw.pts[p.a]) { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(sw.pts[p.a].x, sw.pts[p.a].y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
-      lk2Head(ctx, p.id, p.x, p.y, 17, 'ok', clamp(p.vx / 900, -0.5, 0.5)); if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 18.5, 0, 7); ctx.stroke(); }
-      ctx.fillStyle = '#fff'; ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(pname(p.id), p.x, p.y - 28);
-      ctx.globalAlpha = 1;
-    }
+    lk8SwPeople(ctx, list, g, now, camX, VW, land ? 72 : 64);
     ctx.restore();
     // 上面：进度条 + 我的数字
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 15px sans-serif';
     const ref = meB || (watched && sw.ghosts[watched.id] && sw.ghosts[watched.id].b);
     if (type === 'race') {
-      const x0 = 14 + nzAt(0), x1 = W - 14 - nzAt(1), y = 14;
-      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-      for (const p of list) { ctx.fillStyle = pcolor(p.id); ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * clamp((p.fin ? SW.FINISH : p.x) / SW.FINISH, 0, 1), y, p.mine ? 7 : 5, 0, 7); ctx.fill(); if (p.mine) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); } }
-      ctx.fillStyle = '#fff'; if (ref) ctx.fillText(`${Math.max(0, Math.round((SW.FINISH - ref.best) / 10))} 米到终点　${ref.t.toFixed(1)} 秒`, 14 + nzAt(0), 28);
+      ctx.fillStyle = '#fff'; if (ref) ctx.fillText(`${Math.max(0, Math.round((SW.FINISH - ref.best) / 10))} 米到终点　${ref.t.toFixed(1)} 秒`, 14 + nzAt(0), 34);
     } else {
       const left = list.filter(p => !p.out && !res[p.id]).length;
       if (ref) ctx.fillText(`${meB ? '❤️'.repeat(Math.max(0, meB.lives)) + '　' : ''}${ref.t.toFixed(1)} 秒　${Math.round(ref.best / 10)} 米`, 14 + nzAt(0), 12);
       ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36b'; ctx.fillText(`还剩 ${Math.max(left, meAlive ? 1 : 0)} 人`, W - 14 - nzAt(1), 12);
-      if (meAlive) { const d = meB.x - sw.wall; if (d < 420) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a7a'; ctx.font = '800 17px sans-serif'; ctx.fillText('🔥 火墙追上来了，快荡！', W / 2, 40); } }
+      if (meAlive) { const d = meB.x - sw.wall; if (d < 420) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a7a'; ctx.font = '800 17px sans-serif'; ctx.fillText('🔥 火墙追上来了，快荡！', W / 2, 64); } }
     }
+    if (started) lk8SwHud(ctx, W, H, g, list, now, meB);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!started) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, H);
@@ -2309,6 +2287,7 @@
     onMsg(m) {
       if (!sw || !S || !S.g) return;
       const g = S.g;
+      if (m.t === 'swe' && m.id !== me.id) return lk8SwSay(m);
       if (m.t === 'p' && sw.ghosts[m.id]) {
         const gh = sw.ghosts[m.id], b = gh.b;
         const rx = b.x + gh.ox, ry = b.y + gh.oy;
@@ -2328,7 +2307,7 @@
       const res = g.results || {}, rank = swRank(g), done = g.ph === 'done';
       const fmt = r => (g.type === 'race' ? (r.fin ? r.t.toFixed(2) + ' 秒' : '没到，' + Math.round(r.dist / 10) + ' 米') : r.t.toFixed(1) + ' 秒');
       const end = done ? `<div class="endcard"><h3>${g.type === 'race' ? '🏁 比快' : '🔥 撑最久'}</h3><div class="sub">${g.type === 'race' ? '最快到终点的人赢' : '最后死的人赢'}</div>
-        ${rank.map((id, i) => { const r = res[id] || { t: 0, dist: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}<small>${r.won ? '撑到最后' : WHY[r.why] || ''}</small></span><b>${fmt(r)}</b></div>`; }).join('')}
+        ${rank.map((id, i) => { const r = res[id] || { t: 0, dist: 0 }; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}<small class="l8say">${lk8SwTitle(r, i, rank.length, g.type)}</small></span><b>${fmt(r)}</b></div>`; }).join('')}
         ${g.series ? `<div class="sub" style="margin-top:10px">🏆 积分赛 第 ${g.series.n}/${g.series.total} 局${g.series.done ? '　打完了！' : ''}</div>${Object.keys(g.series.pts).sort((a, b) => g.series.pts[b] - g.series.pts[a]).map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}"><span class="rk">${g.series.done && i === 0 ? '👑' : i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}<small>这局 +${(g.gain || {})[id] || 0}</small></span><b>${g.series.pts[id]} 分</b></div>`).join('')}` : ''}
         <div style="flex:1"></div>
         ${role === 'host' ? `<button class="btn gold big" id="swAgain">${g.series ? (g.series.done ? '开新的积分赛' : `下一局（第 ${g.series.n + 1}/${g.series.total} 局）`) : '再来一局（新地图）'}</button><button class="btn" id="swLobby">回大厅换游戏</button>` : `<div class="wait">等房主开下一局</div>`}</div>` : '';
@@ -2337,7 +2316,7 @@
         const s = (sw && sw.stat[V.you]) || [0, 0];
         body = `<div class="pad">${player ? `<button class="holdbtn giant nohold" id="hold">按住 = 甩绳<small>看大画面　${s[1] & 1 ? '你出局了' : s[1] & 2 ? '你完成了' : s[0] + ' 米'}</small></button>` : `<p class="hint center">这局你在旁边看大画面</p>`}${end}</div>`;
       } else {
-        body = `<div class="cv" id="swcv">${end}</div>${player && !isScreen && !done ? `<button class="holdbtn nohold" id="hold">按住 = 甩绳<small>放手 = 飞出去</small></button>` : ''}`;
+        body = `<div class="cv" id="swcv">${end}</div>${player && !isScreen && !done ? `<button class="holdbtn nohold" id="hold">${res[V.you] ? '📣 喊加油<small>按一下，帮还在荡的人喊</small>' : '按住 = 甩绳<small>放手 = 飞出去</small>'}</button>` : ''}`;
       }
       return {
         html: body, bind() {
@@ -2346,7 +2325,7 @@
           if (cv) { cv.insertBefore(s.canvas, cv.firstChild); }
           if (screen) fastStart(isScreen, m => GAMES.swing.onMsg(m));
           const hold = $('#hold');
-          const down = e => { if (e) e.preventDefault(); const h = $('#hold'); if (h) h.classList.add('down'); swHold(true); };
+          const down = e => { if (e) e.preventDefault(); const h = $('#hold'); if (h) h.classList.add('down'); const b = sw && sw.bodies[me.id]; if (b && (b.out || b.fin)) lk8SwCheer(); swHold(true); };
           const up = () => { const h = $('#hold'); if (h) h.classList.remove('down'); swHold(false); };
           if (hold) { hold.addEventListener('pointerdown', e => { try { hold.setPointerCapture(e.pointerId); } catch {} down(e); }); hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up); }
           if (!s.bound) {
