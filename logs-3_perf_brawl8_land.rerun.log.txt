@@ -1,0 +1,8 @@
+run 1 js 0 -> 0 | js+paint 0 -> 0
+run 2 js 0 -> 0 | js+paint 0 -> 0
+run 3 js 0 -> 0 | js+paint 0 -> 0
+run 4 js 0 -> 0 | js+paint 0 -> 0
+run 5 js 0 -> 0 | js+paint 0 -> 0
+land tall OLD js med 0.00 p90 0.00 p99 0.50 | js+paint med 0.00 p90 0.00 p99 3.50
+land tall NEW js med 0.00 p90 0.00 p99 0.40 | js+paint med 0.00 p90 0.00 p99 2.50
+FAIL heavier NaNx

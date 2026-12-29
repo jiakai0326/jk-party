@@ -1,0 +1,4 @@
+OLD {"fillRect":60,"stroke":15.8,"strokeRect":21,"fill":22.4,"fillText":25.6}
+OLD everything 1.23 | no big 1.26 | no small 1.24 | no path 0.14 | no all 0.11
+NEW {"img big":1,"img small":32.9,"fill":7.9,"stroke":14.1,"fillRect":10.8,"strokeRect":0.8,"fillText":0,"strokeText":0,"px big":1120080,"px small":259907}
+NEW everything 1.76 | no big 1.33 | no small 1.16 | no path 1.45 | no all 0.33
