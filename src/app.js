@@ -8110,7 +8110,7 @@
 
   // x() 会拿到、会换掉 function：先把提到的那几包读好，不然拿到的是空壳
   const lzX = n => { for (const w of new Set(String(n).match(/[A-Za-z_$][\w$]*/g))) { let f = null; try { f = eval(w); } catch { continue; } const m = typeof f === 'function' && /^function ?[\w$]*\(\)\{lzO\[(\d+)\]\|\|Lz/.exec(Function.prototype.toString.call(f)); if (m) Lz(+m[1]); } };
-  const lzAll = () => { for (const e of [...document.querySelectorAll('script[id^=lz]')]) Lz(+e.id.slice(2)); };
+  const lzAll = () => { for (const e of [...document.querySelectorAll('script[id^=lz]')]) if (e.id !== 'lzEnd') Lz(+e.id.slice(2)); };
   window.__party = { x: n => { if (lzO) lzX(n); return eval(n); }, lz: { log: lzLog, all: lzAll, on: lzO },  az: () => az, ft: () => ft, im: () => im, sl: () => sl, br: () => br, kb: () => kb, sf: () => sf, slRow,  bl: () => bl, cw: () => cw, sw: () => sw, sn: () => sn, sh: () => sh, state: () => S, view: () => V, me, lobby, GAMES, save, fx, sfx, ui: () => ui, peeked: () => peeked };
   const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   // 一打开就是大厅（看到谁在线）；重新整理的时候还在房间里（网址有房间码）就回到那个房间
