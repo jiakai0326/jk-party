@@ -1,0 +1,45 @@
+W escape.sym low tri 39597 max 39653 draw 53 (main 39574/53) js 1.1 fps 5.0 lights 5/0 shadow true false pr 1 390x718 geo 51 tex 41 ph run | all run:39597/53 run:39553/52 run:39553/52 run:39553/52
+P   escape.sym low ez3met Buffer 11552 =11552/1
+P   escape.sym low ez3pnt Buffer 8696 =8696/1
+P   escape.sym low ez3glo Buffer 7584 =7584/1
+P   escape.sym low ez3gls Buffer 5646 =5646/1
+P   escape.sym low ez3con Buffer 2342 =2342/1
+P   escape.sym low ez3br Buffer 228 =1140/5
+P   escape.sym low ez3con Buffer 152 =760/5
+P   escape.sym low ez3con Buffer 108 =648/6
+P   escape.sym low ez3con Buffer 392 =392/1
+P   escape.sym low ez3br Buffer 256 =256/1
+P   escape.sym low ez3br Buffer 192 =192/1
+P   escape.sym low ez3ao Buffer 132 =132/1
+P   escape.sym low ez3pl Buffer 120 =120/1
+P   escape.sym low  Plane 2 =38/19
+W street low tri 26694 max 26702 draw 46 (main 26694/46) js 1.8 fps 8.9 lights 2/0 shadow true true pr 1 390x718 geo 29 tex 46 ph fight | all fight:26692/46 fight:26694/46 fight:26692/46
+P   street low wkworld Buffer 5038 =5038/1
+P   street low S  Buffer 1260 =2520/2
+P   street low S  Buffer 1146 =2292/2
+P   street low wk Buffer 2043 =2043/1
+P   street low wk Buffer 1672 =1672/1
+P   street low wk Buffer 1632 =1632/1
+P   street low wk Buffer 1619 =1619/1
+P   street low S  Buffer 1425 =1425/1
+P   street low S  Buffer 1320 =1320/1
+P   street low S  Buffer 1266 =1266/1
+P   street low S  Buffer 1226 =1226/1
+P   street low wk Buffer 1221 =1221/1
+P   street low wkworld Sphere 1216 =1216/1
+P   street low wkgr<wkground Buffer 930 =930/1
+W movers low tri 28974 max 28984 draw 36 (main 28974/36) js 2.1 fps 8.3 lights 2/0 shadow true true pr 1 390x718 geo 50 tex 42 ph play | all play:28948/32 play:28958/39 play:28964/37 play:28974/36
+P   movers low wk Buffer 5731 =5731/1
+P   movers low I121 wktuft Buffer 18 =2178/1
+P   movers low I83 wktuft Buffer 18 =1494/1
+P   movers low S  Buffer 1425 =1425/1
+P   movers low wk Buffer 1360 =1360/1
+P   movers low wkworld Buffer 1320 =1320/1
+P   movers low I73 wktuft Buffer 18 =1314/1
+P   movers low I72 wktuft Buffer 18 =1296/1
+P   movers low S  Buffer 1266 =1266/1
+P   movers low S  Buffer 1260 =1260/1
+P   movers low S  Buffer 1226 =1226/1
+P   movers low wkworld Sphere 1216 =1216/1
+P   movers low S  Buffer 1146 =1146/1
+P   movers low S  Buffer 904 =904/1

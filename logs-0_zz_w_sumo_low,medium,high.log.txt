@@ -1,0 +1,45 @@
+W sumo low tri 39202 max 44049 draw 63 (main 39202/63) js 2.3 fps 15.6 lights 2/0 shadow true true pr 1 390x718 geo 63 tex 36 ph play | all play:39202/63 play:38009/79 play:38743/77 play:35808/60
+P   sumo low I322  Sphere 18 =5796/1
+P   sumo low wk Buffer 832 =4992/6
+P   sumo low wkworld Buffer 2770 =2770/1
+P   sumo low I53  Capsule 50 =2650/1
+P   sumo low I12  Buffer 36 =2160/5
+P   sumo low wk Buffer 2086 =2086/1
+P   sumo low I53  Sphere 36 =1908/1
+P   sumo low I70  Sphere 20 =1400/1
+P   sumo low wk Buffer 1304 =1304/1
+P   sumo low S  Buffer 1266 =1266/1
+P   sumo low S  Buffer 1226 =1226/1
+P   sumo low S  Buffer 1146 =1146/1
+P   sumo low wk Buffer 1002 =1002/1
+P   sumo low I53  Sphere 18 =954/1
+W sumo medium tri 54508 max 54618 draw 87 (main 54508/87) js 4.2 fps 8.3 lights 2/1 shadow true true pr 1 390x718 geo 98 tex 46 ph play | all play:49181/65 play:53097/88 play:54508/87 play:53638/90
+P   sumo medium I379  Sphere 35 =13265/1
+P   sumo medium wkworld Buffer 2770 =2770/1
+P   sumo medium I53  Capsule 50 =2650/1
+P   sumo medium wk Buffer 832 =2496/3
+P   sumo medium wkol Buffer 832 =2496/3
+P   sumo medium wk Buffer 216 =2160/10
+P   sumo medium wk Buffer 2086 =2086/1
+P   sumo medium wkol Buffer 2086 =2086/1
+P   sumo medium wk Buffer 1002 =2004/2
+P   sumo medium I53  Sphere 36 =1908/1
+P   sumo medium wk Buffer 1736 =1736/1
+P   sumo medium I12  Buffer 36 =1728/4
+P   sumo medium I70  Sphere 20 =1400/1
+P   sumo medium wk Buffer 392 =1176/3
+W sumo high tri 94170 max 94660 draw 111 (main 74262/83) js 3.3 fps 8.3 lights 2/1 shadow true true pr 1 390x718 geo 102 tex 42 ph play | all play:88237/91 play:88991/107 play:94170/111 play:91302/108
+P   sumo high I379  Sphere 35 =13265/1
+P   sumo high wk Buffer 1722 =6888/4
+P   sumo high wkol Buffer 1722 =6888/4
+P   sumo high I53  Capsule 126 =6678/1
+P   sumo high I53  Sphere 80 =4240/1
+P   sumo high wkworld Buffer 2770 =2770/1
+P   sumo high wk Buffer 2692 =2692/1
+P   sumo high wk Buffer 1240 =2480/2
+P   sumo high wk Buffer 248 =2480/10
+P   sumo high wkol Buffer 1240 =2480/2
+P   sumo high I53  Sphere 40 =2120/1
+P   sumo high wk Buffer 2086 =2086/1
+P   sumo high wkol Buffer 2086 =2086/1
+P   sumo high wk Buffer 1002 =2004/2
