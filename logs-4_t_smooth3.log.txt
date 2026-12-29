@@ -1,0 +1,18 @@
+dunk camera on true
+dunk video drawn only when the camera has a new picture true {"f":120,"v":40}
+dunk small picture same as before true {"avg":0,"n":0,"lit":64119}
+hoop camera on true
+hoop video drawn only when the camera has a new picture true {"f":120,"v":40}
+hoop small picture same as before true {"avg":0,"n":0,"lit":64119}
+bow camera on true
+bow video drawn only when the camera has a new picture true {"f":111,"v":41}
+bow small picture same as before true {"avg":0,"n":0,"lit":64119}
+kart 3D shows up true programs made over several frames true {"rs":1,"tri":7348,"wait":0,"pro":8,"links":8,"frames":4,"most":2}
+hao 3D shows up true programs made over several frames true {"rs":1,"tri":2818,"wait":0,"pro":7,"links":7,"frames":4,"most":2}
+horde 3D shows up true programs made over several frames true {"rs":1,"tri":4812,"wait":0,"pro":9,"links":9,"frames":5,"most":2}
+snipe 3D shows up true programs made over several frames true {"rs":1,"tri":9017,"wait":0,"pro":10,"links":10,"frames":5,"most":2}
+bow 3D shows up true programs made over several frames true {"rs":1,"tri":342,"wait":0,"pro":5,"links":5,"frames":3,"most":2}
+rush 3D shows up true programs made over several frames true {"rs":1,"tri":11616,"wait":0,"pro":4,"links":4,"frames":2,"most":2}
+cam 3D shows up true programs made over several frames true {"rs":1,"tri":4312,"wait":0,"pro":6,"links":6,"frames":3,"most":2}
+street background made over several frames true same picture as drawn at once true {"n":1,"dark":0,"done":true,"size":[837,881,837,881],"d":0}
+ERRORS []

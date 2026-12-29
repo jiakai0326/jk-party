@@ -1,0 +1,26 @@
+ok   six styles to choose 
+ok   no start button any more 
+ok   a watcher can guess 
+ok   both picked -> fight by itself 
+ok   first-time hints: four arrows 
+ok   swipe up jumps before the finger lifts "u"
+ok   same finger, swipe down dives "ud"
+ok   one long swipe = one move "udr"
+ok   used arrows go away 
+ok   a watcher can throw things 
+ok   three phones see the same life ["60,89.6","60,89.6","60,89.6"]
+ok   double tap = super "udrh60p"
+ok   picture p 256
+ok   picture l 295
+ok   picture pad 236
+ok   round 1 
+ok   K.O. 1 {"35l8wlzd":1}
+ok   round 2 
+ok   K.O. 2 {"35l8wlzd":2}
+ok   round 3 
+ok   K.O. 3 {"35l8wlzd":3}
+ok   everyone sees the same winner 
+ok   winner stays, next one comes in "sup"
+ok   all cleaned up 
+BAD 0
+ERRORS []
