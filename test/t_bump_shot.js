@@ -2,7 +2,7 @@
 const { boot, client, sleep, done } = require('./lib'), fs = require('fs'), path = require('path'), D = path.join(__dirname, '..', 'shots');
 (async () => {
   fs.mkdirSync(D, { recursive: true }); await boot({ lat: 30 }); const h = await client('阿明'); let bad = 0; const say = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n, x == null ? '' : x); if (!ok) bad++; }, shot = n => h.page.screenshot({ path: path.join(D, 'bump_' + n + '.png') }), X = s => h.ev(q => window.__party.x(q), s);
-  await h.ev(() => { window.__bmpKeep3d = 1; }); for (let i = 0; i < 5; i++) await h.click('#bot', 250); await h.ev(() => window.__party.lobby.pickGame('sumo')); await sleep(300); await h.ev(() => window.__party.lobby.start());
+  await h.ev(() => { window.__bmpKeep3d = 1; window.__wkQ = 'high'; }); for (let i = 0; i < 5; i++) await h.click('#bot', 250); await h.ev(() => window.__party.lobby.pickGame('sumo')); await sleep(300); await h.ev(() => window.__party.lobby.start());
   await sleep(1600); await shot('0_start'); let ok = 0; for (let i = 0; i < 60 && !ok; i++) { await sleep(500); ok = await X('!!(su && su.r3 && !gfxWait(su.r3)) ? 1 : 0'); } say('3D 出得来', !!ok); const el = await X('su.w.el'); console.log('3D 好的时候 el =', el);
   const set = s => X(s + '; 0'); await shot('1_play');
   // 摆好一个场面：全部道具、蓄力、丢球的人
