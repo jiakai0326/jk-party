@@ -341,3 +341,6 @@ t_seven:tug 90
 t_seven:flap 90
 t_seven:archery 90
 t_seven:bow 120
+
+# 🔫🐍 大乱斗、贪吃蛇：武器、道具、油桶、特别豆子、加速、彩蛋，几部手机一样、断线、重开、换房主（纯 node）
+t_brawl8 40
