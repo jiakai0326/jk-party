@@ -1,0 +1,32 @@
+OK   tug: 倒数的时候点不算
+OK   tug: 平常一下算一下
+OK   tug: 一起喊的时候一下算两下
+OK   tug: 喊完回到一下
+OK   tug: 最后 5 秒一下算两下
+OK   tug: 点画面也算
+OK   tug: 有点的那队赢  · winner 0
+OK   tug: 打完再点不算
+OK   tug: 每台结果卡一样  · ⭐ 阿 阿二 8 下 🔴 阿 阿四 0 下 🔵 阿 阿三 0 下 🔵 阿 阿一 0 下
+OK   tug: 没有报错  · 
+OK   tug: 没有人点 = 平手，不会卡住
+OK   tug 平手: 没有报错  · 
+OK   flap: 撞了的人丢番茄，别人看得到  · 1
+OK   flap: 不可以一直丢
+OK   flap: 还在飞的人点 = 飞，不是丢
+OK   flap: 打得完
+OK   flap: 番茄不影响距离  · {"pa":341,"pb":200,"pc":341}
+OK   flap: 没有报错  · 
+OK   archery: 正中 = 10
+OK   archery: 脱靶 = 0
+OK   archery: 第 3 支射破气球 = 12
+OK   archery: 最后一支算两倍
+OK   archery: 气球两边大家一样
+OK   archery: 打得完
+OK   archery: 没有报错  · 
+OK   bow: 射高了会射到站着的朋友  · pb
+OK   bow: 射到靶、射太高、射两人中间都不算
+OK   bow: 射到朋友 0 分，分数存进去  · {"pa":[0],"pb":[],"pc":[]}
+OK   bow: 打得完  · over
+OK   bow: 没有报错  · 
+
+✅ 全部对

@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_seven:flap 144s lane 1 | exit 1; BAD 结束; BAD 没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi; BAD 2 | will run it again alone
+    | BAD  结束
+    | BAD  没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0.","阿明: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi
+    | BAD 2
+    | FRAME flap fly n=560 avg=0.448ms max=13.2
+RERUN t_seven:flap alone (try 2 of 2) ...
+FAIL t_seven:flap 144s lane 1 | exit 1; BAD 结束; BAD 没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi; BAD 2 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | BAD  结束
+    | BAD  没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0.","阿明: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi
+    | BAD 2
+    | FRAME flap fly n=540 avg=0.432ms max=15.4
+::error title=FAIL t_seven flap (twice)::second try: exit 1; BAD 结束; BAD 没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi; BAD 2%0ABAD  结束%0ABAD  没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0.","阿明: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi%0ABAD 2%0AFRAME flap fly n=540 avg=0.432ms max=15.4%0Afirst try: exit 1; BAD 结束; BAD 没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi; BAD 2%0ABAD  结束%0ABAD  没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0.","阿明: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi%0ABAD 2%0AFRAME flap fly n=560 avg=0.448ms max=13.2
+
+REAL FAILURE: t_seven:flap [exit 1; BAD 结束; BAD 没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a wi; BAD 2]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.8 min
+::error title=RED::FAIL t_seven:flap 144s%0A4.8 min
+seconds: t_seven:flap 144

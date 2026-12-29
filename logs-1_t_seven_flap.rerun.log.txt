@@ -1,0 +1,4 @@
+FRAME flap fly n=540 avg=0.432ms max=15.4
+BAD  结束 
+BAD  没有报错 ["小美: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0.","阿明: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The image argument is a canvas element with a width or height of 0."]
+BAD 2

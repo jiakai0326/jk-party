@@ -1,0 +1,5 @@
+FRAME bow wait n=110 avg=4.213ms max=46.7
+FRAME bow shoot n=140 avg=4.216ms max=33.4
+ok   结束 
+ok   没有报错 []
+ALL OK
