@@ -2409,15 +2409,17 @@
   function mindPlay(st, pid, c, lv, t = rNow()) {
     const g = st.g, h = g.hands[pid]; t = Math.min(t, rNow()); if (g.level !== lv || !h) return false;
     if (g.ph !== 'play' || h[0] !== c) return mindLate(st, pid, c, lv, t);
-    if (!g.ck || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad }; // 数目对不上 = 旧版的手机出过牌，从现在重新记
+    const sn = g.starN || 0; if (!g.ck || g.ck.sn !== sn || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, sn, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad }; // 数目对不上 = 旧版的手机出过牌、丢过飞镖，从现在重新记
     g.ck.L.push([pid, c, t]); return mindPut(st, pid, c, lv);
   }
+  // 客人的房间钟天生比房主慢一趟网络（0.13 到 0.24 秒），所以差 0.2 秒以内当作同时按，照数字排。只把迟到的这张插进去，前面早就没事的牌不翻案
   function mindLate(st, pid, c, lv, t) { // 我那张被别人「太早了」烧掉了，可是我比较早按
-    const g = st.g, k = g.ck, H = k && k.hands[pid]; if (!H || !H.includes(c) || k.n + k.L.length !== g.pile.length || rNow() - t > 6000 || k.L.some(x => x[1] === c) || !k.L.some(x => x[2] > t) || g.hands[pid].includes(c)) return false;
-    const L = [...k.L, [pid, c, t]].sort((a, b) => a[2] - b[2]), lost = g.lives; if (g.aw) for (const [q, v] of g.aw) { if (v == null) /* 存过一次，undefined 会变成 null */ delete st[q]; else st[q] = v; } // 已经当作输了、记过分：先还回去
+    const g = st.g, k = g.ck, H = k && k.hands[pid]; if (!H || !H.includes(c) || k.n + k.L.length !== g.pile.length || k.sn !== (g.starN || 0) || rNow() - t > 6000 || (g.ph !== 'play' && rNow() - g.at > 2000) /* 过关 / 结束的画面 2.7 秒出来，之后就不再改 */ || k.L.some(x => x[1] === c) || g.hands[pid].includes(c)) return false;
+    const at = k.L.findIndex(x => x[2] > t - 200 && (g.down ? x[1] < c : x[1] > c)); if (at < 0) return false;
+    const L = k.L.slice(), lost = g.lives, r = st.res; L.splice(at, 0, [pid, c, t]); if (g.aw && r && r.gid === st.gid) g.rt = r.t; if (g.aw) for (const [q, v] of g.aw) { if (v == null) /* 存过一次，undefined 会变成 null */ delete st[q]; else st[q] = v; } // 已经当作输了、记过分：先还回去
     Object.assign(g, { hands: JSON.parse(JSON.stringify(k.hands)), lives: k.lives, stars: k.stars, bad: k.bad, pile: g.pile.slice(0, k.n), ph: 'play', bonus: '' }); delete g.win; delete g.aw; g.ck = { ...k, L: [] };
     for (const [id, n] of L) if (g.ph === 'play' && g.hands[id][0] === n) { g.ck.L.push(L.find(x => x[1] === n)); mindPut(st, id, n, lv); }
-    if (!g.ck.L.some(x => x[1] === c)) return false; /* 真的按早的是别人，排过还是一样 */ g.fix = (g.fix || 0) + (g.lives > lost ? 1 : 0);
+    if (!g.ck.L.some(x => x[1] === c) || g.lives < lost) return false; /* 真的按早的是别人，排过还是一样；不可以越补越少 */ g.fix = (g.fix || 0) + (g.lives > lost ? 1 : 0);
   }
   function mindPut(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
@@ -2453,7 +2455,7 @@
     mindCheck(st);
   }
   const mindVoters = g => g.ids.filter(id => !isBot(id) && g.hands[id].length);
-  function mindAward(st) { const g = st.g; const was = Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'g' && k !== 'players').map(([k, v]) => [k, JSON.stringify(v)])); st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); g.aw = [...new Set([...Object.keys(was), ...Object.keys(st)])].filter(k => k !== 'g' && k !== 'players' && JSON.stringify(st[k]) !== was[k]).map(k => [k, was[k] && JSON.parse(was[k])]); /* 记分动过哪几样：先后算错要还回去（mindLate） */ }
+  function mindAward(st) { const g = st.g; const was = Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'g' && k !== 'players').map(([k, v]) => [k, JSON.stringify(v)])); st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); if (g.rt && st.res && st.res.gid === st.gid) st.res.t = g.rt; /* 救活过又打完：数据表的号码要跟第一次一样，不然一局算两次 */ g.aw = [...new Set([...Object.keys(was), ...Object.keys(st)])].filter(k => k !== 'g' && k !== 'players' && JSON.stringify(st[k]) !== was[k]).map(k => [k, was[k] && JSON.parse(was[k])]); /* 记分动过哪几样：先后算错要还回去（mindLate） */ }
   let mindT = 0;
   GAMES.mind = {
     icon: '🧠', name: '心有灵犀', sub: '全部人一队，不准讲话', how: '大家一起从小到大出牌。不准讲话、不准打暗号，只能靠感觉等。出错扣一条命。', tags: ['合作', '派对'], color: '#8a5cf0', min: 2, max: 12, chips: false, full: true,
