@@ -443,6 +443,8 @@ t_three1_shot:wolf 90
 t_three1_shot:many 200
 # 🧠 心有灵犀快快一起出牌的先后；🪝 勾勾乐网慢时最后一击和分数（纯 node）
 t_mind_order:12 60
+t_mind_plus 40
+t_talk_shot:mindplus 90
 t_hook_lagko:2:ffa 60
 t_hook_see 40
 t_talk_shot:mindsm 60
