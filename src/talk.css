@@ -120,8 +120,8 @@
 .rv-quest .tk-ov{width:max-content;min-width:234px;max-width:94%;padding:14px 16px;min-height:230px}.tk-ov h4{font:900 21px var(--fd);color:#ffe08a}.tk-ov p{font-size:14px;color:#dfe5ff}
 .tk-cnt{display:flex;align-items:center;gap:12px}.tk-cnt b{font:900 44px var(--fd);min-width:44px}.tk-cnt .y{color:#6fe39b}.tk-cnt .n{color:#ff8073}.tk-cnt span{font-size:12px;color:#c4cdf0}
 .tk-qs{display:flex;gap:7px;justify-content:center}.tk-q{width:58px;height:84px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#4467c4,#4467c4 6px,#2b478f 6px,#2b478f 12px);box-shadow:inset 0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.5)}
-.tk-q.nx{animation:tkbob .7s ease-in-out infinite}.tk-q.ok,.tk-q.no{animation:mdflip .36s ease-out both;animation-delay:var(--eo,0ms)}.tk-q.ok{background:#2374c4}.tk-q.no{background:#c22d22}.tk-q b{font:900 32px/36px var(--fb)}.tk-q span{font-size:13px;font-weight:700}
-@keyframes mdflip{0%{transform:scaleX(0) scale(1.15)}60%{transform:scaleX(1.12) scale(1.12)}100%{transform:none}}
+.tk-q.nx{animation:tkbob .7s ease-in-out infinite}.tk-q.ok,.tk-q.no{animation:tkflip .36s ease-out both;animation-delay:var(--eo,0ms)}.tk-q.ok{background:#2374c4}.tk-q.no{background:#c22d22}.tk-q b{font:900 32px/36px var(--fb)}.tk-q span{font-size:13px;font-weight:700}
+@keyframes tkflip{0%{transform:scaleX(0) scale(1.15)}60%{transform:scaleX(1.12) scale(1.12)}100%{transform:none}}
 .tk-kn{display:block;width:120px;height:16px;background:linear-gradient(90deg,#5c3516 0 26%,#d9b46a 26% 31%,#e8eef8 31%,#aebbd0);clip-path:polygon(0 25%,26% 25%,26% 0,31% 0,31% 20%,88% 20%,100% 50%,88% 80%,31% 80%,31% 100%,26% 100%,26% 75%,0 75%);animation:tkknife 2s ease-in both;animation-delay:var(--eo,0ms)}
 @keyframes tkknife{0%{transform:translateX(-60px) rotate(-30deg);opacity:0}15%{opacity:1}70%{transform:translateX(-20px) rotate(8deg)}100%{transform:translateX(70px) rotate(0)}}
 .rv-shot .tk-ov{top:50%;min-height:120px;background:#2a070d;box-shadow:0 0 0 2px #ff6d5f,0 20px 50px rgba(0,0,0,.7)}
@@ -164,3 +164,6 @@
 .tk-mind.s-play .tk-men{--h:58px}.tk-mind.s-play .tk-men.r2,.tk-mind.s-play .tk-men.r3{--h:42px}.tk-mind.s-lvl .tk-men,.tk-mind.s-over .tk-men{--h:76px}.tk-mind.s-lvl .tk-men.r2,.tk-mind.s-over .tk-men.r2,.tk-mind.s-lvl .tk-men.r3,.tk-mind.s-over .tk-men.r3{--h:52px}
 .tk-mind .tk-end h3{font-size:22px}.tk-mind .tk-end p{margin-top:3px;font-size:13px}.tk-mind .tk-end p b{font-size:16px}.tk-mind .votebox{padding:6px 8px;font-size:13px}.tk-mind .sq .tk-pile .nc.big{width:48px;height:56px;font-size:26px}
 }
+/* 加料的结束页：横的手机放得下（要在上面几段后面） */
+@media (orientation:landscape) and (max-height:560px){.tk-sum .nc.sm{width:22px;height:26px;font-size:12px}.tk-sum .av.sm{width:22px;height:22px}.tk-sum span{line-height:14px;font-size:11px}.tk-mind.plus .tk-end p{margin-top:4px}.tk-mind.plus .tk-end h3{line-height:1.1}.tk-mind.plus .tk-sum{margin-top:4px}.tk-mind.plus .tk-sum>div{gap:1px;padding:3px 8px}}
+@media (orientation:landscape) and (max-height:380px){.tk-mind.plus.s-over .tk-men{--h:60px}.tk-mind.plus.s-over .tk-men.r2,.tk-mind.plus.s-over .tk-men.r3{--h:44px}.tk-mind.plus .tk-end .rec{display:none}}
