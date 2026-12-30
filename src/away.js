@@ -121,7 +121,7 @@
     },
     gartic(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.sub[id])) return false; g.ids.forEach((id, i) => { const ci = (i - g.step + g.n * 10) % g.n; if (!g.chains[ci][g.step]) g.chains[ci][g.step] = { by: id, v: g.step % 2 ? '' : '（没写）' }; }); garNext(g); },
     rps(st, off) { const g = st.g; if (g.ph !== 'pick' || !awDone(g.ids, off, id => g.picks[id])) return false; g.ids.forEach(id => { if (!g.picks[id]) g.picks[id] = kt.pick(['r', 'p', 's']); }); rpsShow(g); }, // 帮他随便出一个
-    split(st, off) { const g = st.g, ids = g.ph === 'pick' ? g.pairs.flat() : []; if (!awDone(ids, off, id => g.pick[id])) return false; ids.forEach(id => { if (!g.pick[id]) g.pick[id] = 's'; }); spResolve(g); },
+    split(st, off) { const g = st.g, ids = g.ph === 'pick' ? g.pairs.flat() : []; const h = ids.filter(id => !isBot(id)); if (!awDone(ids, off, id => g.pick[id]) && !(h.length && h.every(off)) /* 这一轮要选的真人全部走掉了 */) return false; spFill(g); },
     truth2(st, off) {
       const g = st.g;
       if (g.ph === 'write' && awDone(g.ids, off, id => g.st[id], 2)) { g.ph = 'vote'; g.order = shuffle(g.ids.filter(id => g.st[id])); g.oi = 0; g.votes = {}; return; } // 没写的人不用公开，回来还可以猜
@@ -137,6 +137,11 @@
     },
     liar(st, off) { const g = st.g; return g.ph === 'bid' && off(g.ids[g.turn]) ? lrBot(st, g.ids[g.turn]) : false; },
     uno(st, off) { const g = st.g, c = g.seats[g.turn]; return g.ph === 'play' && off(c) ? (g.drew === c ? unPass(st, c) : unTake(st, c)) : false; }, // 走掉的人：帮他摸一张就过，不用每一轮等 25 秒
+    chairs(st, off) { const g = st.g; return g.ph === 'grab' && g.alive.every(off) ? chSeat(st, kt.pick(g.alive.filter(id => !g.seats.includes(id)))) : false; }, // 剩下的人全部走掉了：帮他们坐，不然音乐一直重来
+    balloon(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? blPump(st, c, 1) : false; }, // 走掉的人：帮他打一下 / 丢一次，不用每一轮等 15 秒
+    ladder(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? ldRoll(st, c) : false; },
+    emoji(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ok[id])) return false; emoShow(g); }, // 在的人都答对了：不用等满 25 秒
+    angpao(st, off) { const g = st.g; if (g.ph !== 'open' || !awDone(g.ids, off, id => g.got[id] != null)) return false; apRest(g); },
     big2(st, off) { const g = st.g; return g.ph === 'play' && off(g.seats[g.turn]) ? b2Bot(st, g.seats[g.turn]) : false; },
     code(st, off) { // 队长不在：队里还有两个人在就换队长，不然跳过这回合；猜的人全部不在也跳过
       const g = st.g, t = g.turn, c = g.cap[t], m = g.ids.filter(id => g.team[id] === t && id !== c), h = m.filter(id => !off(id));
