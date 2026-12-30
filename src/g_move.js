@@ -826,7 +826,7 @@
       rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rd.domElement.className = 'mvr3d'; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, 240); h.mk3 = { n: -1, g: null, r: { renderer: rd, scene, cam, ch: {} } }; chxPrep(h.G.ids, 0, [1]); /* 人的模型先请旁边的线做 */ // 还没做好：放在 h.mk3，h.r3 是空的，先看 2D
     } catch (e) { console.warn('mvr3d', e); h.no3d = 1; }
   }
-  function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
+  function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; yield* wkPreG(); wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
   function mvr3Step(h) { // 每一格做十几毫秒，做好才换成 3D（以前一次做完，慢的手机整个停一下）。跟着游戏的画格走，离开就停
     const q = h.mk3; let d = 0; h.r3 = q.r; try { if (q.n !== h.lvN) { q.n = h.lvN; q.g = mvr3AllG(q.r); } d = wkSlice(q.g); } catch (e) { console.warn('mvr3d', e); h.mk3 = null; mvr3Free(); h.no3d = 1; return; }
     if (!d) { h.r3 = null; return; } h.mk3 = null; const cv = $('#mvrCv'); if (cv) cv.insertBefore(q.r.renderer.domElement, cv.firstChild);
@@ -865,7 +865,10 @@
       r.lamp = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), wkMat(0x7bd08a)); r.lamp.position.set(w / 2 - 0.12, 1.12, -d / 2 + 0.25); r.lf.add(r.lamp); r.free.push(() => r.lamp.geometry.dispose()); r.lampM = [wkMat(0x7bd08a), wkMat(0xff5a4a)];
       const dn = reg('mvr_ldoor', [w, 1.1, 0.1], b => { for (let i = 0; i < 9; i++) b.box(w / 9 - 0.04, 1.05, 0.09, i % 2 ? 0xffc94d : 0x5a4f8f, { x: -w / 2 + (i + 0.5) * w / 9, y: 0.02, b: 0.02, ol: 0.6 }); }); r.dr = ['up', 'dn'].map(k => { const q = add(dn, { halo: false }); q.position.set(cx2, k === 'up' ? m.Y : 0, k === 'up' ? m.z0 : m.z1); return q; }); } else r.lf = r.dr = null;
     if (L.rain) { const N = 420, g = new T.BufferGeometry(), a = new Float32Array(N * 6); r.rnS = Array.from({ length: N }, () => [Math.random() * 26 - 13, Math.random(), Math.random() * 26 - 13, 0.8 + Math.random() * 0.5]); g.setAttribute('position', new T.BufferAttribute(a, 3)); const m = new T.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.6 }); r.rn = new T.LineSegments(g, m); r.rn.frustumCulled = false; G.add(r.rn); r.free.push(() => { g.dispose(); m.dispose(); }); } else r.rn = null;
-    for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
+    for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; if (h.mk3) yield* wkFirstG(r.renderer, r.scene, r.cam, r.gd, () => mvr3Pre(h, r)); else yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
+  }
+  function mvr3Pre(h, r) { // 第一格 3D 以前先摆好一次（wkFirstG）
+    const cv = $('#mvrCv'), W = cv && cv.clientWidth, H = cv && cv.clientHeight; if (!W || !H || !h.cam) return; const fx = h.fx; h.fx = []; try { mvr3Draw(h, h.G, 0, performance.now(), W, H); } finally { h.fx = fx; } r.sf = r.ln = 0;
   }
   // 人在哪里画：抬大东西的人跟着东西的修正一起移，手才不会离开
   function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; const A = MVR_AT; A.x = p.x + (b ? it.ox : 0); A.z = p.z + (b ? it.oz : 0); A.y = p.y; A.a = p.a; return A; }

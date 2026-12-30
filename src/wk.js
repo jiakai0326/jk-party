@@ -304,6 +304,18 @@
     const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
     yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield* gfxProgG(rd); yield 1;
   }
+  // 第一格 3D 真的放上去以前先准备好（躲猫猫、搬家第一次开场用）。draw = 游戏自己画一格（这里不真的画，只要它把镜头、人、精细度摆好）。
+  // 三样以前全部挤在第一格：藏在材质里的贴图、影子的材质、形状送上显卡。现在一次几个东西，画在还没放进页面的画布的一个点上；每一步还原，画面一样。中间等显卡做完（最多 1.5 秒一次；这时照旧看 2D，不会停），主线才不用停下来等它
+  function* wkFenceG(rd) { const g = rd.getContext(); if (!g.fenceSync || g.isContextLost()) return; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); const t0 = performance.now(); do yield 1; while (performance.now() - t0 < 1500 && !g.isContextLost() && g.clientWaitSync(s, 0, 0) === g.TIMEOUT_EXPIRED); g.deleteSync(s); }
+  function* wkFirstG(rd, scene, cam, ground, draw) {
+    yield 1; const R = rd.render; let ok = 0; rd.render = () => { ok = 1; }; try { draw(); } catch (e) { console.warn('wkFirst', e); ok = 0; } finally { rd.render = R; }
+    yield 1; yield* wkGpuG(rd, scene, cam, ground); if (!ok) return;
+    const tx = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) { const u = m && rd.properties.get(m).uniforms; if (u) for (const k in u) { const t = u[k] && u[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && t.version > 0) tx.add(t); } } }); for (const t of tx) { rd.initTexture(t); yield; } yield* wkFenceG(rd);
+    const L = [], A = [], B = [], seen = new Set(), li = []; scene.traverseVisible(o => { if (o.isLight && o.shadow) li.push(o.shadow); if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || (o.isInstancedMesh && !o.count) || !o.layers.test(cam.layers)) return; L.push(o); const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : ''); (seen.has(k) ? B : A).push(o); seen.add(k); });
+    const M = rd.shadowMap, run = (q, sh) => { const on = new Set(q), sv = L.map(o => o.layers.mask), a = M.autoUpdate, n = M.needsUpdate; for (const o of L) if (!on.has(o)) o.layers.mask = 0; for (const s of li) s.needsUpdate = true; if (!sh) M.autoUpdate = M.needsUpdate = false; rd.setScissor(0, 0, 1, 1); rd.setScissorTest(true); try { rd.render(scene, cam); } finally { rd.setScissorTest(false); L.forEach((o, i) => { o.layers.mask = sv[i]; }); M.autoUpdate = a; M.needsUpdate = n; for (const s of li) s.needsUpdate = true; } };
+    for (const [Q, n] of [[A, 3], [B, 16]]) { for (let i = 0; i < Q.length; i += n) { run(Q.slice(i, i + n)); yield; } yield* wkFenceG(rd); }
+    run(L, 1); yield* wkFenceG(rd); // 影子只整张算一次：每一小份都算的话，光是清影子图就很久
+  }
   function wkSet(items, o) { return wkRun(wkSetG(items, o)); }
   function* wkSetG(items, o = {}) {
     wkI(); const T = THREE, ch = o.chunk == null ? 7 : o.chunk, bins = {}, lights = [], halos = [], G = new T.Group(), e = new T.Euler(), qn = new T.Quaternion(), v = new T.Vector3(), lods = o.lods || [0, 1, 2], lazy = o.lazy && lods.length > 1 ? 1 : 0, lamp = o.lamps == null ? 1 : o.lamps;

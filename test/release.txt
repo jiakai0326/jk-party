@@ -43,6 +43,11 @@ t_open1:net 30
 t_open1:btn 60
 t_lz 5
 t_net1 90
+t_sw 3
+t_chal_stuck 5
+t_acct_out 10
+t_off0 90
+t_ios:t_off0 150
 t_chxq 60
 t_admin 60
 t_games 24
@@ -407,6 +412,7 @@ t_hunt5:b 300
 t_hunt5:c 200
 t_hunt5:d 200
 t_hunt6 60
+t_hunt7 90
 
 # ⚖️🦎🚕🚀 二选一、变色龙、盲人司机、太空内鬼：没揭晓看不出、拉票、指人、喇叭赶牛、破坏、断线重开（纯 node）；t_four1_shot = 拍图
 t_four1 20
