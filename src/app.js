@@ -6173,7 +6173,7 @@
     icon: '🪑', name: '抢凳子', sub: '音乐一停就抢，慢的人出局', how: '凳子永远比人少一张。音乐响的时候不可以按；音乐一停，马上按「抢！」。最慢的那个人没有凳子，出局。音乐还没停就按 = 抢跑，要罚等 1.2 秒。剩最后一个人就赢。', tags: ['派对', '动作', '小游戏'], color: '#f39c12', min: 2, max: 12, chips: false, fresh: true,
     start(st, ids) { return { ids, alive: ids.slice(), seats: [], ph: 'music', round: 1, at: rNow(), out: [], losers: [] }; },
     view(st) { return st.g; },
-    acts: { grab() { save(st => chSeat(st, me.id)); } },
+    acts: { grab() { saveQ(st => chSeat(st, me.id)); } },
     render(V) {
       const g = V.g, A = this.acts, K = `ch:${code}:${V.gid}`, alive = g.alive.includes(V.you), sat = g.seats.includes(V.you);
       hostLoop('chairs', (s, now) => {

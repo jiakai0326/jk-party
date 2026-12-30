@@ -137,6 +137,7 @@
     },
     liar(st, off) { const g = st.g; return g.ph === 'bid' && off(g.ids[g.turn]) ? lrBot(st, g.ids[g.turn]) : false; },
     uno(st, off) { const g = st.g, c = g.seats[g.turn]; return g.ph === 'play' && off(c) ? (g.drew === c ? unPass(st, c) : unTake(st, c)) : false; }, // 走掉的人：帮他摸一张就过，不用每一轮等 25 秒
+    chairs(st, off) { const g = st.g; return g.ph === 'grab' && g.alive.every(off) ? chSeat(st, kt.pick(g.alive.filter(id => !g.seats.includes(id)))) : false; }, // 剩下的人全部走掉了：帮他们坐，不然音乐一直重来
     balloon(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? blPump(st, c, 1) : false; }, // 走掉的人：帮他打一下 / 丢一次，不用每一轮等 15 秒
     ladder(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? ldRoll(st, c) : false; },
     emoji(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ok[id])) return false; emoShow(g); }, // 在的人都答对了：不用等满 25 秒

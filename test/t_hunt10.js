@@ -71,6 +71,12 @@ T.j = async () => {
   }
 };
 
+// k. 抢凳子：我出局了，剩下的两个人都关掉网页走了 → 几轮里就分出来，不会一直重放音乐；按「抢」送慢了、已经是下一轮 → 不可以算我一开始就坐到
+T.k = async () => {
+  { const [W, a, b, c] = await room(3, { seed: 3, src }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'chairs')) return ok(false, '抢凳子开得起来'); await until(W, () => g().ph === 'grab', 20000); await run(W, 600); b.x('GAMES.chairs.acts.grab(), 0'); c.x('GAMES.chairs.acts.grab(), 0'); await until(W, () => g().round === 2, 20000); ok(!g().alive.includes('pa') && g().alive.length === 2, '房主先出局，剩两个人 ' + JSON.stringify(g())); W.cut('pb', 9e8); W.cut('pc', 9e8); const t = W.now; await until(W, () => g().ph === 'over', 120000); ok(g().ph === 'over' && W.db().res && W.db().res.game === 'chairs', `两个人都走掉：${Math.round((W.now - t) / 1000)} 秒后结束（${g().ph}，第 ${g().round} 轮）`); clean(W); }
+  { const [W, a, b, c] = await room(4, { seed: 4, src }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'chairs')) return ok(false, '抢凳子开得起来'); await until(W, () => g().ph === 'grab', 20000); await run(W, 600); const r0 = g().round; W.cut('pb', 2500); await run(W, 100); b.x('GAMES.chairs.acts.grab(), 0'); await run(W, 200); await a.save(st => { const q = st.g; q.round++; q.ph = 'grab'; q.seats = []; q.at = W.now; }); await run(W, 5000); ok(g().round === r0 + 1 && !g().seats.includes('pb'), `上一轮送慢的那一下没有算进这一轮（${JSON.stringify(g().seats)}）`); clean(W); }
+};
+
 // f. 十个游戏：打到一半房主关掉网页走了、一个人锁屏 40 秒、一个人重开网页 → 打得完、画面一样、一个房主、成绩一人一次；再开一局不会留着上一局的
 T.f = async () => {
   for (const k of (process.env.HXK || 'pong,hoop,chairs,balloon,ladder,split,seven,bomb,slap,emoji').split(',')) {
