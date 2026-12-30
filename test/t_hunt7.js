@@ -53,4 +53,24 @@ T[9] = async () => {
   ok(r[0].pc && !r[0].pb, `换机长只叫在的人（${Object.keys(r[0])}）`); ok(r[1].pc && !r[1].pb, `假队友只扮在的人（${Object.keys(r[1])}）`); clean(W);
 };
 
+// 10–12. 大乱斗分队：房主在时间到的前后锁屏 / 断网 / 重开网页 → 他不在的那几秒，别人打倒的也要算（以前他一回来马上拿旧的数字交成绩，赢的队会变）
+async function duel(n = 4, dur = 60) { const [W, ...L] = await room(n, { seed: 3, src }); if (!await begin(W, L, 'shoot', { dur, teams: true })) throw new Error('开不起来'); await until(W, () => L[0].x('!!sh && performance.now() > sh.local'), 9000); const ids = W.db().g.ids, team = t => ids.filter((_, i) => i % 2 === t), h = L[0], ht = ids.indexOf('pa') % 2, mate = L.find(p => p !== h && ids.indexOf(p.id) % 2 === ht), foe = L.filter(p => ids.indexOf(p.id) % 2 !== ht); return { W, L, h, ht, mate, foe, left: p => p.x('sh.local + S.g.dur * 1000 - performance.now()') }; }
+const kill = (v, k) => v.x(`(() => { const b = sh.mine[me.id]; b.hp = 0; b.alive = false; b.respawn = 2; shDie(b.id, "${k}", undefined, 0); bcast({ t: "kill", k: "${k}", v: b.id, n: sh.tl[b.id]["${k}"], w: 0 }); return 1; })()`);
+const still = L => L.forEach(p => p.x('(() => { const b = sh.mine[me.id]; if (b) b.inv = 99; })()'));
+async function late(name, go) {
+  const D = await duel(), { W, L, h, ht, mate, foe, left } = D; still(L); kill(foe[0], h.id); await run(W, 2600); kill(foe[1], h.id); await until(W, () => left(foe[0]) < 6000, 70000); let b = await go(D); /* 他不在：对面那队打倒他的队友三次 */ for (let i = 0; i < 3; i++) { kill(mate, foe[i % 2].id); await run(W, 1200); }
+  await until(W, () => W.db().g.ph === 'done', 16000); if (b) await b(); await run(W, 3000); const g = W.db().g, w = g.score || []; ok(g.ph === 'done' && w[1 - ht] === 3 && w[ht] === 2, `${name}：对面 3 比 2 赢（成绩 ${w[1 - ht]} 比 ${w[ht]}）`); ok(foe.every(p => (W.db().night || {})[p.id] === 2) && !(W.db().night || {})[h.id], '今晚的分给对的那队'); ok(L.every(p => p.dead || JSON.stringify(p.st().g.score) === JSON.stringify(w)), '每台看到的一样'); clean(W);
+}
+T[10] = () => late('房主锁屏，时间到 2 秒后回来', async ({ W, h, left }) => { A.lock(W, h, left(h) + 2000); });
+T[11] = () => late('房主断网，时间到 2 秒后回来', async ({ W, h, left }) => { W.cut(h.id, left(h) + 2000); });
+T[12] = () => late('房主关掉网页，时间到那时再开', async ({ W, h, left }) => { const at = W.now + left(h) + 300; h.dead = 1; W.q.push({ t: at, n: 1e12, f: () => { D12 = A.back(W, h.id, { src }); } }); return async () => { await D12; }; }); let D12 = null;
+
+// 13. 分队加两个电脑，真的乱打：一个人走掉、一个人锁屏到结束后才回来、房主中途重开网页 → 打得完、分数加得对、每台一样、再来一局开得起来
+T[13] = async () => {
+  const [W, ...L] = await room(4, { seed: 5, src }), [a, b, c, d] = L; await a.save(st => { for (let i = 0; i < 2; i++) st.players.push({ id: 'bot' + i + 'zz', name: '电脑' + i, chips: 100, bot: true }); }); await run(W, 300); if (!await begin(W, L, 'shoot', { dur: 60, teams: true })) return ok(false, '开得起来'); for (const p of L) A.play(W, p);
+  await run(W, 15000); d.dead = 1; W.cut('pd', 1e9); await run(W, 6000); const a2 = await A.back(W, 'pa', { src }); A.play(W, a2); await until(W, () => b.x('sh.local + S.g.dur * 1000 - performance.now()') < 12000, 60000); A.lock(W, c, 15000); const n0 = b.x('JSON.stringify(sh.kills)'); await until(W, () => W.db().g.ph === 'done', 30000); const over = -b.x('sh.local + S.g.dur * 1000 - performance.now()') / 1000; await run(W, 6000); const g = W.db().g, sum = [0, 1].map(t => g.ids.filter((_, i) => i % 2 === t).reduce((s, id) => s + (g.results[id] || {}).k, 0));
+  ok(g.ph === 'done' && over < 6.5, `时间到 ${over.toFixed(1)} 秒后有成绩`); ok(JSON.stringify(sum) === JSON.stringify(g.score) && sum[0] + sum[1] > 0, `两队分数加得对（${g.score}）`); const k0 = JSON.parse(n0); ok(g.ids.every(id => g.results[id].k >= k0[id]), '没有人的杀数变少'); ok([a2, b, c].every(p => JSON.stringify(p.st().g.results) === JSON.stringify(g.results)), '每台一样');
+  for (const p of [a2, b, c]) A.idle(p); await run(W, 500); const id0 = W.db().gid; A.host([a2, b, c]).lobby.start(); ok(await until(W, () => W.db().gid > id0 && W.db().g.ph === 'run', 8000), '再来一局开得起来'); clean(W);
+};
+
 (async () => { for (const n in T) if (!only.length || only.includes(n)) { const t = Date.now(); console.log('— ' + n); try { await T[n](); } catch (e) { ok(false, n + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(`  ${((Date.now() - t) / 1000).toFixed(1)} 秒`); } console.log(bad ? `❌ ${bad} 个不对` : '全部过'); process.exit(bad ? 1 : 0); })();

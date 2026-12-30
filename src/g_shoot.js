@@ -110,12 +110,12 @@
         if (c !== sh.cdn && c >= 0 && c <= 3) { sh.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
         if (z !== sh.z && G2.ph === 'run') { sh.z = z; if (z > 0 && z <= 5) sfx.tick(); if (z === 30 && G2.dur > 60) shSay('最后 30 秒！', '#ff9a7a'); }
         if (now >= sh.local && left > 0 && G2.ph === 'run') { shHost(G2, now); shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); if (now - sh.tlAt > 2500) { sh.tlAt = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; const p = shPadsOut(); if (Object.keys(l).length || p) bcast({ t: 'skt', l, p }); } /* 断网漏掉的击倒、捡走的道具：每 2.5 秒讲一次总数 */ }
-        if (left <= 0 && !sh.fl) { sh.fl = 1; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; if (Object.keys(l).length) bcast({ t: 'skt', l, p: shPadsOut() }); } // 时间到：每部手机再讲一次总数，房主等 0.8 秒才算，最后一刻打倒的才不会漏
-        if (left <= (G2.ids.some(id => id !== me.id && !isBot(id)) ? -800 : 0) && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
+        if (left <= 0 && G2.ph === 'run' && now - (sh.fl || -1e9) > 900 && sh.mine[me.id]) { sh.fl = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; bcast({ t: 'skt', l, p: shPadsOut(), f: me.id }); } // 时间到：每部手机再讲一次总数（成绩没出来就每 0.9 秒再讲），房主听到了才算，最后一刻打倒的才不会漏
+        if (!sh.ended && (role === 'host' ? shHeard(G2, left) : left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
-          const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
-          saveSure(st => {
+          const A = sh; saveSure(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
+            const out = Object.fromEntries(G2.ids.map(id => [id, { k: A.kills[id] || 0, d: A.deaths[id] || 0 }])); /* 存的那一刻才数：没网重试的时候可能又收到别人的 */
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); else stampRes(st, {}); } else award(st, shRank(gg)); }
           });
@@ -125,6 +125,11 @@
     };
     sh.raf = requestAnimationFrame(loop);
     return sh;
+  }
+  // 房主可以交成绩了吗：在的人都讲过总数才算。房主刚断过网、刚重开网页，手上是旧的数字，一回来马上交会算错哪一队赢；一直听不到就等到 5.5 秒（别的手机 6 秒会代交）
+  function shHeard(g, left) {
+    const L = g.ids.filter(id => id !== me.id && !isBot(id)), f = sh.fin || {}; if (!L.length) return left <= 0; if (left > -800) return false;
+    return left < -5500 || L.every(id => awGone(id) >= 25) || (L.some(id => f[id]) && L.every(id => f[id] || awGone(id) >= 3));
   }
   // 换了房主：新房主接手电脑（以前房主走了，电脑全部定住）；旧房主回来，电脑还给新的（见 onMsg）
   function shHost(g, now) {
@@ -273,7 +278,7 @@
       for (const [id, x, y, a, age, w] of m.s || []) { if (sh.mine[id]) continue; shShots(id, x, y, a, w || 0, age / 1000); const d = shNear(x, y); if (d < 520 && now - (sh.sndAt || 0) > 90) { sh.sndAt = now; sfx.gLand(0.75 * (1 - d / 560)); } }
       for (const [by, v, d] of m.h || []) if (!sh.mine[v]) shNum(by, v, +d || 0);
     }
-    if (m.t === 'kill') shDie(m.v, m.k, m.n, m.w); if (m.t === 'skt') { shTally(m.l || {}); shPads(m.p); }
+    if (m.t === 'kill') shDie(m.v, m.k, m.n, m.w); if (m.t === 'skt') { shTally(m.l || {}); shPads(m.p); if (m.f) (sh.fin = sh.fin || {})[m.f] = 1; }
     if (m.t === 'shp') { const p = sh.pads[m.i]; if (p && m.k >= p.k) { const k = shKind(m.i, m.k); p.k = m.k + 1; p.at = +m.a || 0; shGot(m.id, m.i, k); } }
     if (m.t === 'shb') shBoom(m.i, m.k, m.o, +m.a || 0); if (m.t === 'shq') shDuck(1);
   }
