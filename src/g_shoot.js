@@ -111,7 +111,7 @@
         if (z !== sh.z && G2.ph === 'run') { sh.z = z; if (z > 0 && z <= 5) sfx.tick(); if (z === 30 && G2.dur > 60) shSay('最后 30 秒！', '#ff9a7a'); }
         if (now >= sh.local && left > 0 && G2.ph === 'run') { shHost(G2, now); shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); if (now - sh.tlAt > 2500) { sh.tlAt = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; const p = shPadsOut(); if (Object.keys(l).length || p) bcast({ t: 'skt', l, p }); } /* 断网漏掉的击倒、捡走的道具：每 2.5 秒讲一次总数 */ }
         if (left <= 0 && G2.ph === 'run' && now - (sh.fl || -1e9) > 900 && sh.mine[me.id]) { sh.fl = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; bcast({ t: 'skt', l, p: shPadsOut(), f: me.id }); } // 时间到：每部手机再讲一次总数（成绩没出来就每 0.9 秒再讲），房主听到了才算，最后一刻打倒的才不会漏
-        if (!sh.ended && (role === 'host' ? shHeard(G2, left) : left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
+        if (!sh.ended && (role === 'host' ? endHeard(G2, left, sh.fin) : left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const A = sh; saveSure(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
@@ -127,8 +127,8 @@
     return sh;
   }
   // 房主可以交成绩了吗：在的人都讲过总数才算。房主刚断过网、刚重开网页，手上是旧的数字，一回来马上交会算错哪一队赢；一直听不到就等到 5.5 秒（别的手机 6 秒会代交）
-  function shHeard(g, left) {
-    const L = g.ids.filter(id => id !== me.id && !isBot(id)), f = sh.fin || {}; if (!L.length) return left <= 0; if (left > -800) return false;
+  function endHeard(g, left, f = {}) { /* 大乱斗、贪吃蛇共用。f[id] = 他时间到以后讲过总数 */
+    const L = g.ids.filter(id => id !== me.id && !isBot(id)); if (!L.length) return left <= 0; if (left > -800) return false;
     return left < -5500 || L.every(id => awGone(id) >= 25) || (L.some(id => f[id]) && L.every(id => f[id] || awGone(id) >= 3));
   }
   // 换了房主：新房主接手电脑（以前房主走了，电脑全部定住）；旧房主回来，电脑还给新的（见 onMsg）
