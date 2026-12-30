@@ -1,0 +1,5 @@
+PASS 第三版跑道，旧手机还是看得懂 tv 2 
+FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}
+PASS 六种花样都找得到 {"500":[500,506,2],"zig":[988,979,2],"door":[1380,1371,2],"bridge":[632,624,2],"alley":[1230,1223,2],"mover":[2349,2341,2],"jump":[4433,4438,1]}
+FAIL 没有报错 ["阿明: Cannot read properties of undefined (reading '0')"]
+FAILED 2

@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_slope_shot 26s lane 1 | exit 1; 3 FAIL line(s): FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false} | will run it again alone
+    | FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}
+    | FAIL 没有报错 ["阿明: Cannot read properties of undefined (reading '0')"]
+    | FAILED 2
+RERUN t_slope_shot alone (try 2 of 2) ...
+FAIL t_slope_shot 26s lane 1 | exit 1; 3 FAIL line(s): FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false} | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}
+    | FAIL 没有报错 ["阿明: Cannot read properties of undefined (reading '0')"]
+    | FAILED 2
+::error title=FAIL t_slope_shot (twice)::second try: exit 1; 3 FAIL line(s): FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}%0AFAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}%0AFAIL 没有报错 ["阿明: Cannot read properties of undefined (reading '0')"]%0AFAILED 2%0Afirst try: exit 1; 3 FAIL line(s): FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}%0AFAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}%0AFAIL 没有报错 ["阿明: Cannot read properties of undefined (reading '0')"]%0AFAILED 2
+
+REAL FAILURE: t_slope_shot [exit 1; 3 FAIL line(s): FAIL 照主路自动开 14 秒没有死 {"z":0,"dead":false}]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.9 min
+::error title=RED::FAIL t_slope_shot 26s%0A0.9 min
+seconds: t_slope_shot 26
