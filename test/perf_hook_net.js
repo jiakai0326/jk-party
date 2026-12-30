@@ -22,4 +22,5 @@ function play(rtt, slow) {
   return o;
 }
 for (const slow of [0, 1]) for (const rtt of [60, 150, 300]) { const o = play(rtt, slow);
+  if (process.env.GOU_CHECK && (o.stop.filter(d => d > 60).length > o.stop.length * 0.1 || o.pullJump > o.pull * 0.01 || o.dodged || o.same !== o.games)) { process.exitCode = 1; console.log('FAIL 停格时钩子没碰到人超过一成 / 被拉时跳 / 讲了躲开又被勾 / 分数不一样 ↓'); }
   console.log(`${slow ? '一对要经服务器' : '全部直连'} 来回 ${rtt}：勾中 ${o.hook}，对方没有真的被勾 ${pc(o.noeff, o.hook)} ${JSON.stringify(o.why)}｜被勾的人画面上：钩子从旁边差一个身位以上飞过还是被勾 ${pc(o.miss, o.side.length)}（偏 中间 ${q(o.side, 0.5)} 九成 ${q(o.side, 0.9)}）、钩子还差 0.15 秒以上才到就被勾 ${pc(o.late, o.lag.length)}（中间 ${q(o.lag, 0.5)} 九成 ${q(o.lag, 0.9)}）、完全没看到钩子 ${o.unseen}、讲「躲开了」${o.dgN} 次、同一条钩子讲了又被勾 ${o.dodged}、来得及收回 ${o.dgOk}｜勾中停格的画面：钩子没有碰到人 ${pc(o.stop.filter(d => d > 60).length, o.stop.length)}（差 九成 ${q(o.stop, 0.9)}）｜别人跳一下 ${pc(o.jump, o.frames)}、被拉时跳 ${pc(o.pullJump, o.pull)}｜分数每部一样 ${o.same}/${o.games}`); }
