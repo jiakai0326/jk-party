@@ -1,0 +1,38 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_shell11 36s lane 1 | exit 1; 22 FAIL line(s): FAIL ① 键盘开着看得到「进去」（375x667） #join | will run it again alone
+    | FAIL ① 键盘开着看得到「进去」（375x667） #join
+    | FAIL ① 打字那格也看得到（375x667） #code
+    | FAIL ① 键盘开着看得到「进去」（360x640） #join
+    | FAIL ① 打字那格也看得到（360x640） #code
+    | FAIL ① 键盘开着看得到「进去」（844x390） #join
+    | FAIL ① 打字那格也看得到（844x390） #code
+    | FAIL ② 打少了：字还在，红字就在那格下面 {"v":"","t":"房间码是 4 个英文字母","d":-368}
+    | FAIL ② 找不到房间：字还在，红字就在那格下面 {"v":"","t":"找不到房间 ZZZZ。可能已经关了，房间码对吗？","d":-368}
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（375x667） #fwGo
+    | FAIL ③ 打字那格也看得到（375x667） #fwI
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（360x640） #fwGo
+    | FAIL ③ 打字那格也看得到（360x640） #fwI
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（844x390） #fwGo
+    | FAIL ③ 打字那格也看得到（844x390） #fwI
+RERUN t_shell11 alone (try 2 of 2) ...
+FAIL t_shell11 36s lane 1 | exit 1; 22 FAIL line(s): FAIL ① 键盘开着看得到「进去」（375x667） #join | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL ① 键盘开着看得到「进去」（375x667） #join
+    | FAIL ① 打字那格也看得到（375x667） #code
+    | FAIL ① 键盘开着看得到「进去」（360x640） #join
+    | FAIL ① 打字那格也看得到（360x640） #code
+    | FAIL ① 键盘开着看得到「进去」（844x390） #join
+    | FAIL ① 打字那格也看得到（844x390） #code
+    | FAIL ② 打少了：字还在，红字就在那格下面 {"v":"","t":"房间码是 4 个英文字母","d":-368}
+    | FAIL ② 找不到房间：字还在，红字就在那格下面 {"v":"","t":"找不到房间 ZZZZ。可能已经关了，房间码对吗？","d":-368}
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（375x667） #fwGo
+    | FAIL ③ 打字那格也看得到（375x667） #fwI
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（360x640） #fwGo
+    | FAIL ③ 打字那格也看得到（360x640） #fwI
+    | FAIL ③ 写 feedback：键盘开着看得到「送出去」（844x390） #fwGo
+    | FAIL ③ 打字那格也看得到（844x390） #fwI
+::error title=FAIL t_shell11 (twice)::second try: exit 1; 22 FAIL line(s): FAIL ① 键盘开着看得到「进去」（375x667） #join%0AFAIL ① 键盘开着看得到「进去」（375x667） #join%0AFAIL ① 打字那格也看得到（375x667） #code%0AFAIL ① 键盘开着看得到「进去」（360x640） #join%0AFAIL ① 打字那格也看得到（360x640） #code%0AFAIL ① 键盘开着看得到「进去」（844x390） #join%0AFAIL ① 打字那格也看得到（844x390） #code%0AFAIL ② 打少了：字还在，红字就在那格下面 {"v":"","t":"房间码是 4 个英文字母","d":-368}%0AFAIL ② 找不到房间：字还在，红字就在那格下面 {"v":"","t":"找不到房间 ZZZZ。可能已经关了，房间码对吗？","d":-368}%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（375x667） #fwGo%0AFAIL ③ 打字那格也看得到（375x667） #fwI%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（360x640） #fwGo%0AFAIL ③ 打字那格也看得到（360x640） #fwI%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（844x390） #fwGo%0AFAIL ③ 打字那格也看得到（844x390） #fwI%0Afirst try: exit 1; 22 FAIL line(s): FAIL ① 键盘开着看得到「进去」（375x667） #join%0AFAIL ① 键盘开着看得到「进去」（375x667） #join%0AFAIL ① 打字那格也看得到（375x667） #code%0AFAIL ① 键盘开着看得到「进去」（360x640） #join%0AFAIL ① 打字那格也看得到（360x640） #code%0AFAIL ① 键盘开着看得到「进去」（844x390） #join%0AFAIL ① 打字那格也看得到（844x390） #code%0AFAIL ② 打少了：字还在，红字就在那格下面 {"v":"","t":"房间码是 4 个英文字母","d":-368}%0AFAIL ② 找不到房间：字还在，红字就在那格下面 {"v":"","t":"找不到房间 ZZZZ。可能已经关了，房间码对吗？","d":-368}%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（375x667） #fwGo%0AFAIL ③ 打字那格也看得到（375x667） #fwI%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（360x640） #fwGo%0AFAIL ③ 打字那格也看得到（360x640） #fwI%0AFAIL ③ 写 feedback：键盘开着看得到「送出去」（844x390） #fwGo%0AFAIL ③ 打字那格也看得到（844x390） #fwI
+
+REAL FAILURE: t_shell11 [exit 1; 22 FAIL line(s): FAIL ① 键盘开着看得到「进去」（375x667） #join]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL t_shell11 36s%0A1.2 min
+seconds: t_shell11 36
