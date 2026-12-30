@@ -32,6 +32,7 @@ const say = (t, ok, x = '') => console.log((ok ? 'ok   ' : 'FAIL ') + t, x);
   // 手机自己记一行（真的手机有没有经服务器、听不到多久），没有名字，只记一次；超级管理的 feedback 不会被它塞满
   const rows = () => db().party_feedback.filter(x => x.game === '🎤 麦'), before = rows().length; await a.ev(() => { window.__party.x('ML').late = [3, 600]; }); await sleep(3500);
   say('mic log: one line, says via server, no names', before === 0 && rows().length === 1 && /经服务器最多 1 人/.test(rows()[0].msg) && !/Jia Kai|小明/.test(JSON.stringify(rows())), JSON.stringify(rows()));
+  say('mic log: says why each way (no line, he hears via server), short', /我去（每人几秒）：线没打 他经服务器听到 \d/.test((rows()[0] || {}).msg) && /他来：/.test(rows()[0].msg) && rows()[0].msg.length < 900, JSON.stringify(rows()));
   // 音质：编码再解码误差小
   const err = await a.ev(() => { const P = window.__party, enc = P.x('muEnc'), dec = P.x('MU_DEC'); let m = 0; for (let v = -0.99; v < 1; v += 0.013) m = Math.max(m, Math.abs(dec[enc(v)] - v) / Math.max(0.02, Math.abs(v))); return m; });
   say('mu-law round trip ok', err < 0.08, err.toFixed(3));
