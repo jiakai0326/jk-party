@@ -432,3 +432,5 @@ t_three1 15
 t_three1_shot:dunk 90
 t_three1_shot:wolf 90
 t_three1_shot:many 200
+# 👀 六个 8 分游戏：第一次玩也看得懂（说明不挡、不切、失败讲原因）；shot_eight = 拍图
+t_first6 90
