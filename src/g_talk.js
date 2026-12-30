@@ -74,6 +74,7 @@
   function tkHeart() { // 没有人敢出牌：越久心跳越大声。每部手机的快慢和开始时间都乱的，不可以拿来一起数拍子（那是打暗号）
     clearTimeout(tkHT); const s = S && S.phase === 'play' && S.game === 'mind' && S.g; if (!s || tkOn !== 'mind') return; const q = rNow() - s.at; if (s.ph === 'play' && !s.vote && !document.hidden && q > 5200 && s.ids.includes(me.id)) { const v = Math.min(0.8, 0.2 + (q - 5200) / 26000); tkSnd.heart(v); if (s.lives === 1) tkVib(14); } tkHT = setTimeout(tkHeart, 950 + Math.random() * 650);
   }
+  let mdTap = { k: '', c: null, p: null, at: 0 }; // 我按钮上的数字几时换的
   function tkMind(V, A) {
     const g = V.g, K = `mind:${V.gid}:${g.level}`, inG = g.ids.includes(V.you), mine = Array.isArray(g.hands[V.you]) ? g.hands[V.you] : [], p = g.pile, top = p[p.length - 1], n = p.length, el = Math.max(0, rNow() - g.at), bad = g.bad && !g.bad.old ? g.bad : null, trio = tkTrio(g), egg = top && !bad && TK_NUM[top.n];
     const st = g.ph !== 'play' && el < (bad ? 2700 : 1000) ? 'last' : g.ph, star = !!g.thrown && g.starP === n && el < 6000 && (st === 'play' || st === 'last'), lost = new Set(bad ? bad.low.map(l => l.id) : []), hot = el < 1700 && !star, gap = star ? 0 : tkGap(g); // last = 最后一张刚落桌：先让大家看清楚，才讲过关还是输
@@ -86,14 +87,14 @@
     let mid; if (st === 'over') mid = `<div class="tk-end ${g.win ? 'win' : 'lose'}" style="${tkSty(el - (bad ? 2700 : 1000))}"><h3>${g.win ? '全部过关！' : '命用完了'}</h3><p>${g.win ? '一句话都没讲，你们根本同一个脑' : `你们一起过了 ${g.reached} 关（一共 ${g.maxLevel} 关）`}</p>${g.reached > (g.best0 || 0) ? '<p class="rec">🏆 打破房间纪录！</p>' : g.best0 ? `<p class="s">房间纪录：第 ${g.best0} 关</p>` : ''}</div>`;
     else if (st === 'lvl') { let c = null; p.forEach((x, i) => { const y = p[i - 1]; if (y && y.by !== x.by && (!c || Math.abs(x.n - y.n) < c[2])) c = [y, x, Math.abs(x.n - y.n)]; });
       mid = `<div class="tk-end win" style="${tkSty(el - (bad ? 2700 : 1000))}"><h3>第 ${g.level} 关 过了！</h3>${c ? `<p>最险的一下：${esc(pname(c[0].by))} <b>${c[0].n}</b> → ${esc(pname(c[1].by))} <b>${c[1].n}</b>${c[2] === 1 ? '，只差 1！' : ''}</p>` : ''}<p class="s">${g.bonus || ''}下一关每人 ${g.level + 1} 张${g.lives === 1 ? '，只剩一条命了' : ''}</p></div>`; }
-    else mid = `<div class="tk-pile ${bad ? 'bad' : gap ? 'near' : ''}" style="${tkSty(el)}">${top ? `<div class="nc big" style="--c:${pcolor(top.by)}">${top.n}</div>` : `<div class="nc big ghost">${g.down ? '100' : '1'}</div>`}<span>${top ? `${esc(pname(top.by))} 出的` : `还没有人出。手上最${g.down ? '大' : '小'}的人先出`}</span><div class="hist">${hist}</div></div>`;
+    else mid = `<div class="tk-pile ${bad ? 'bad' : gap ? 'near' : ''}" style="${tkSty(el)}">${top ? `<div class="nc big" style="--c:${pcolor(top.by)}">${top.n}</div>` : `<div class="nc big ghost"></div>`}<span>${top ? `${esc(pname(top.by))} 出的` : `还没有人出。手上最${g.down ? '大' : '小'}的人先出`}</span><div class="hist">${hist}</div></div>`;
     const pop = bad && el < 6000 && (st === 'play' || st === 'last') ? `<div class="tk-bad" style="${tkSty(el)}"><b>太早了！</b><span>${esc(pname(bad.by))} 出 ${bad.n}，可是还有：</span><div>${bad.low.slice(0, 8).map((l, i) => `<em style="--i:${i}">${avatar(l.id, 'sm')}<i class="nc sm">${l.n}</i></em>`).join('')}</div><u>💔 少一条命，剩 ${Math.max(0, g.lives)} 条</u></div>`
       : star && g.thrown.length ? `<div class="tk-star" style="${tkSty(el)}"><b>⭐ 飞镖！大家丢出</b><div>${g.thrown.map((t, i) => `<em style="--i:${i}">${avatar(t.id, 'sm')}<i class="nc sm">${t.n}</i></em>`).join('')}</div></div>`
       : gap && hot && st === 'play' ? `<div class="tk-near" style="${tkSty(el)}">${gap === 1 ? '好险！只差 1' : '好险！只差 2'}</div>` : '';
-    const vote = g.vote && st === 'play' ? `<div class="votebox"><b>⭐ ${esc(pname(g.vote.by))} 想用飞镖</b><span>全部人同意，每个人就丢掉自己最${g.down ? '大' : '小'}的一张给大家看</span><em>${mindVoters(g).map(id => (g.vote.ok[id] ? '✓ ' : '… ') + esc(pname(id))).join('　')}</em></div>` : '';
+    const vote = g.vote && st === 'play' ? `<div class="votebox"><b>⭐ ${esc(pname(g.vote.by))} 想用飞镖</b><span>全部人同意，每个人就丢掉自己最${g.down ? '大' : '小'}的一张给大家看</span><em>${g.ids.filter(id => !isBot(id) && cnt(id)) /* 这里别人的牌只有张数，不可以用 mindVoters（会只剩自己） */.map(id => (g.vote.ok[id] ? '✓ ' : '… ') + esc(pname(id))).join('　')}</em></div>` : '';
     let say = '', btn = ''; // 下面：现在要做什么
     if (st === 'play') {
-      say = !inG ? '这局你在旁边看' : !mine.length ? '你的牌出完了，安静看队友' : top ? `桌上 <b>${cur}</b>，你下一张 <b class="y">${next}</b>，中间差 ${Math.max(0, Math.abs(next - cur) - 1)} 个数` : `你最${g.down ? '大' : '小'}的是 <b class="y">${next}</b>。不准讲话，觉得轮到你就出`;
+      say = !inG ? '这局你在旁边看' : !mine.length ? '你的牌出完了，安静看队友' : top ? `桌上 <b>${cur}</b>，你下一张 <b class="y">${next}</b>，${Math.abs(next - cur) <= 1 ? '<b class="y">刚好是下一个数！</b>' : `中间还有 ${Math.abs(next - cur) - 1} 个数`}` : `你最${g.down ? '大' : '小'}的是 <b class="y">${next}</b>。${g.level === 1 ? `没有人轮流：数字${g.down ? '大' : '小'}就快点出，数字${g.down ? '小' : '大'}就等一等` : '不准讲话，觉得轮到你就出'}`;
       btn = inG && mine.length ? `<button class="btn gold big" id="mPlay">出 ${next}</button>` : '';
       if (g.vote && inG && mine.length && !g.vote.ok[V.you]) btn = `<div class="row2"><button class="btn gold big" id="mAgree">⭐ 同意丢</button><button class="btn big" id="mNope">不要</button></div>`;
       else if (g.vote && g.vote.ok[V.you]) btn += `<button class="link" id="mNope">取消飞镖</button>`;
@@ -107,10 +108,10 @@
         <div class="tk-men r${many > 8 ? 3 : rows}" style="--per:${Math.ceil(many / rows)};--pf:${many <= 3 ? many : many <= 8 ? Math.ceil(many / 2) : Math.ceil(many / 3)}">${men}</div><div class="tk-pool ${vote || (pop && !/^<div class="tk-near/.test(pop)) ? 'sq' : ''}">${mid}${pop}${vote}</div></div>
       <div class="bar tk-bar">${inG && (st === 'play' || st === 'last') ? line : ''}<div class="tk-say">${say}</div>${mine.length && st !== 'over' && st !== 'lvl' ? `<div class="myn ${mine.length > 5 ? 'many' : ''}">${mine.map((x, i) => `<button class="nc ${i === 0 && st === 'play' ? 'next' : ''}" ${i === 0 ? 'id="mCard"' : ''}>${x}</button>`).join('')}</div>` : ''}${btn}</div></div>`;
     return { html, bind() {
-      tkLive('mind', g.ph === 'over' && st === 'over' ? 6 : 0); const play = () => { sfx.tap(); A.play(); };
+      tkLive('mind', g.ph === 'over' && st === 'over' ? 6 : 0); if (mdTap.k !== K || mdTap.c !== next) mdTap = { k: K, c: next, p: mdTap.k === K ? mdTap.c : null, at: performance.now() }; const play = () => { if (performance.now() - mdTap.at < 380 && !(mdTap.p != null && Math.abs(next - mdTap.p) === 1)) return; /* 按钮上的数字刚换（我那张被烧掉、别人按了下一关、手指连点两下）：还没看清楚，不算。自己两张连着的数字照样可以快快出 */ sfx.tap(); A.play(); };
       on('mPlay', play); on('mCard', () => st === 'play' && !g.vote && play()); on('mNext', A.next); on('mStar', () => { sfx.pop(); A.star(); }); on('mAgree', () => { sfx.ok(); A.agree(); }); on('mNope', A.nope); on('mAgain', lobby.start); on('mdLobby', lobby.toLobby);
       tkRun(`${K}:${n}:${g.starN || 0}`, el, L); if (!tkHT) tkHT = setTimeout(tkHeart, 1000 + Math.random() * 1500);
-      if (g.vote && fx.once(`${K}:v:${g.vote.by}${g.starN || 0}:${n}`)) { sfx.drum(); tkVib(40); } if (g.starN && fx.once(K + ':star:' + g.starN) && star) { sfx.whoosh(); fx.flash('rgba(246,226,168,.35)'); }
+      if (g.vote && fx.once(`${K}:v:${g.vote.by}${g.starN || 0}:${n}`)) { sfx.drum(); tkVib(40); } if (g.fix && fx.once(K + ':fix:' + g.fix) && el < 3000) fx.toast('🤝 差不多同时出，照先按的算，没有扣命'); if (g.starN && fx.once(K + ':star:' + g.starN) && star) { sfx.whoosh(); fx.flash('rgba(246,226,168,.35)'); }
       if (st === 'lvl' && fx.once(K + ':lvl')) { tkSnd.good(); tkVib([30, 60, 30]); if (g.lives === 1) fx.toast('🫀 只剩一条命，这一关还是过了！'); } if (st === 'over' && fx.once(K + ':over')) { if (g.win) { sfx.big(); fx.confetti(); tkVib([40, 60, 40, 60, 160]); } else { sfx.lose(); tkVib(300); } }
     } };
   }
