@@ -2732,6 +2732,7 @@
     const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
     if (g.ph !== 'run') return;
     const run = el >= 0 && el < g.dur;
+    if (!run && el > 0 && !tg.fl) { tg.fl = 1; if (tg.n[me.id]) bcast({ t: 'tg', n: { [me.id]: tg.n[me.id] } }); } // 时间到：把最后不到 0.3 秒点的也送出去，房主等一下才结算（最后 5 秒每下算 2 下，会翻盘）
     if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05 * (tgX2(el, g.dur) ? 2 : 1); tg.n[id] = Math.floor(tg.bot[id]); }
     const { pos, t } = tgPos(g, tg.n);
     tg.pos = pos; tgHud(g, el, run, pos);
@@ -2741,7 +2742,7 @@
       if (Object.keys(out).length) { tg.sent = now; bcast({ t: 'tg', n: out }); }
     }
     if (run) rel.put('tug:' + tg.key, () => tg.n);
-    const over = Math.abs(pos) >= 1 || el >= g.dur;
+    const over = Math.abs(pos) >= 1 || el >= g.dur + (g.ids.some(id => id !== me.id && !isBot(id)) ? 0.8 : 0);
     if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
       tg.ended = true;
       const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
@@ -5757,7 +5758,7 @@
     const old = rel.get('az:' + K), keep = old && (old.over || spec.keep) ? old : null; // 重开网页：交过成绩的不可以再玩一次；spec.keep 的游戏接着玩
     az = { key: K, gk: key, canvas, raf: 0, local: keep || spec.keep ? fx.cd('az:' + K, 3400) : performance.now() + 3400, oth: {}, fin: {}, sent: 0, ended: false, cdn: 4, parts: [], pops: [], shake: 0, VW, VH, mine: g.ids.includes(me.id), inp: { x: VW / 2, y: VH / 2, down: false, taps: [], path: [], keys: {}, kp: [], rel: false } };
     az.s = Object.assign({ score: 0, dead: false, done: false, over: false }, spec.init({ rnd: rng32(g.seed), g, o: g.o || {}, VW, VH, n: g.ids.length }) || {});
-    if (keep) Object.assign(az.s, spec.keep ? keep : { score: keep.score, over: true, dead: keep.dead, done: keep.done });
+    if (keep) { Object.assign(az.s, spec.keep ? keep : { score: keep.score, over: true, dead: keep.dead, done: keep.done }); if (spec.keep && spec.back) spec.back(az.s); }
     const I = az.inp, toV = e => { const r = canvas.getBoundingClientRect(), { VW, VH } = az || { VW: 360, VH: 560 }, sc = Math.min(r.width / VW, r.height / VH); return [(e.clientX - r.left - (r.width - VW * sc) / 2) / sc, (e.clientY - r.top - (r.height - VH * sc) / 2) / sc]; };
     canvas.addEventListener('pointerdown', e => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {} const [x, y] = toV(e); I.x = x; I.y = y; I.down = true; I.pid = e.pointerId; I.taps.push({ x, y }); I.path = [[x, y]]; });
     canvas.addEventListener('pointermove', e => { if (I.down && e.pointerId !== I.pid) return; const [x, y] = toV(e); I.x = x; I.y = y; if (I.down) I.path.push([x, y]); });
@@ -5792,7 +5793,7 @@
   function azHost(G, spec, t) { // 房主：大家都交成绩了（或者时间到了）就结算
     const hs = G.ids.filter(id => !isBot(id)), s = az.s, lim = spec.dur || spec.cap || 120;
     if (az.mine && s.over) az.fin[me.id] = s.score;
-    const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id));
+    const got = hs.filter(id => az.fin[id] != null), waiting = hs.filter(id => az.fin[id] == null && isOn(id) && !(awGone(id) >= AWAY_S)); // 锁屏放口袋的人线还连着：不等他（以前全部人等到时间到）
     if (!((got.length && !waiting.length) || t > lim + 5)) return;
     az.ended = true;
     const res = {}; G.ids.forEach(id => { res[id] = isBot(id) ? azBot(spec, G, id, spec.dur || 1e9).sc : az.fin[id] != null ? az.fin[id] : (az.oth[id] || {}).sc || 0; }); const pp = spec.pp && Object.fromEntries(G.ids.map(id => [id, isBot(id) ? azBot(spec, G, id, 1e9).p : id === me.id && az.mine ? spec.pub(s) : (az.oth[id] || {}).p || 0])); // 结尾那句话要用的（存进房间，重开网页也一样）
@@ -6081,7 +6082,7 @@
   // 第 3 和第 6 支箭有一颗气球在旁边飘：射破 +12（大家同一颗）；最后一支是黄金箭，算两倍
   const azArBal = (s, t) => ({ x: s.bal < 0 ? 38 : 322, y: 150 + Math.sin(t * 1.9 + s.n) * 46 }), azArNext = s => { s.bal = s.n === 2 ? (s.side0 ? 1 : -1) : s.n === 5 ? (s.side0 ? -1 : 1) : 0; };
   azDef('archery', {
-    icon: '🎯', name: '射箭', sub: '点两下：先定左右，再定上下', how: '每人 8 支箭。准星先左右扫，点一下定住；再上下扫，再点一下就射出去。越靠近靶心越高分（最高 10 分），越后面准星越快，后面 4 支箭靶还会动。第 3 和第 6 支有气球，射破 +12。最后一支是黄金箭，算两倍！总分最高的赢。', tags: ['小游戏', '对战'], color: '#c0392b', cap: 80, endSub: '8 支箭，总分最高的人赢',
+    icon: '🎯', name: '射箭', sub: '点两下：先定左右，再定上下', how: '每人 8 支箭。准星先左右扫，点一下定住；再上下扫，再点一下就射出去。越靠近靶心越高分（最高 10 分），越后面准星越快，后面 4 支箭靶还会动。第 3 和第 6 支有气球，射破 +12。最后一支是黄金箭，算两倍！总分最高的赢。', tags: ['小游戏', '对战'], color: '#c0392b', cap: 80, keep: 1, endSub: '8 支箭，总分最高的人赢',
     tip: ['点第一下：定左右', '点第二下：定上下，射！', '最后一支算两倍'], slow: 1, noBoard: 1,
     bot: (k, t) => { const n = Math.min(8, Math.floor(t / 4)); return { sc: Math.round((n + (n >= 8 ? 1 : 0)) * (4 + k * 6)), done: n >= 8 }; },
     init: ({ rnd }) => ({ rnd, n: 0, ph: 'x', a: rnd() * 6, side0: rnd() < 0.5, bal: 0, ax: 0, ay: 0, fly: 0, shots: [], last: null }),
@@ -6093,6 +6094,7 @@
     },
     side: (ctx, f, s, env) => lk7ArchSide(ctx, f, s, env),
     draw: (ctx, s, env) => lk7Arch(ctx, s, env),
+    back: s => { for (const k of ['scn', 'scAt', 'wk', 'wide', 'see', 're', 'hitAt', 'busy']) delete s[k]; }, // 重开网页：画布存不进去，performance 的时间从零算，都重新来
   });
   function azArLand(s, tx, t) { // 箭到了：气球、几环、下一支
     const d = Math.hypot(s.ax - tx, s.ay - 230), b = s.bal ? azArBal(s, t) : null, gold = s.n >= 7, hit = b && Math.hypot(s.ax - b.x, s.ay - b.y) < 21, p = hit ? 12 : Math.max(0, 10 - Math.floor(d / 12.5)), pts = p * (gold ? 2 : 1); s.score += pts;

@@ -178,7 +178,7 @@
       const k = id + ':' + G.round, b = bw.bots[k] || (bw.bots[k] = { next: 1.5 + Math.random() * 2, n: bwShots(G, id).length });
       if (b.n < BW.N && el >= b.next) { b.n++; b.next = el + bw.botGap[0] + Math.random() * (bw.botGap[1] - bw.botGap[0]); const r = Math.abs((Math.random() + Math.random() + Math.random() - 1.5) * 0.38); bwRecord(id, Math.random() < 0.08 ? 0 : bwPts(r), G.seed, G.round); }
     }
-    const all = G.ids.every(id => bwShots(G, id).length >= BW.N);
+    const all = G.ids.every(id => bwShots(G, id).length >= BW.N || awGone(id) >= AWAY_S); // 走掉的人不等（以前每一局都等满 45 秒）；他回来还没结算就照样射
     if ((all || el > BW.LIMIT + 2) && !bw.ended) {
       if (!bw.endAt) bw.endAt = now + 1600;
       if (now >= bw.endAt) { bw.ended = true; const k = bw.key; bwEndRound(G.seed, G.round).then(() => { if (bw && bw.key === k) bw.ended = false; }); }

@@ -99,6 +99,7 @@
     slope(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && (g.res || {})[id] == null) : []; if (!l.length) return false; l.forEach(id => slOut(st, id, Math.max(0, Math.round((sl && sl.others[id] && sl.others[id].z) || 0)))); },
     brawl(st, off) { const g = st.g, l = g.ph === 'play' && g.ids.length > 1 ? g.ids.filter(id => off(id) && g.lives[id] > 0) : []; if (!l.length) return false; l.forEach(id => (g.lives[id] = 0)); brEnd(st); },
     cam(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length) return false; g.dead = g.dead || {}; l.forEach(id => (g.dead[id] = Object.keys(g.dead).length + 1)); camEnd(st); },
+    snipe(st, off) { const g = st.g, l = g.ph === 'play' ? g.ids.filter(id => off(id) && !(g.dead || {})[id]) : []; if (!l.length || l.length === g.ids.length) return false; g.kn = { ...(g.kn || {}) }; g.pl = g.pl || {}; for (const id of l) { const n = g.ids.filter(x => !(g.dead || {})[x]).length; g.dead = { ...(g.dead || {}), [id]: { by: null, n } }; g.pl[id] = (g.pl[id] || 0) + n; delete g.kn[id]; } zjWipe(g); zjRoundEnd(st); }, // 走掉的人这一局算倒下（以前站着当靶，对狙要等满每一局，他还会赢）；回来下一局照样有份
   };
   // ── 大家都要答 / 投的，和轮流的（以前要等房主按「不等了 / 跳过」）
   Object.assign(AWAY, {
