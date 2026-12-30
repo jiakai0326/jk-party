@@ -308,12 +308,12 @@
   // 三样以前全部挤在第一格：藏在材质里的贴图、影子的材质、形状送上显卡。现在一次几个东西，画在还没放进页面的画布的一个点上；每一步还原，画面一样。中间等显卡做完（最多 0.6 秒），主线才不用停下来等它
   function* wkFenceG(rd) { const g = rd.getContext(); if (!g.fenceSync || g.isContextLost()) return; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); const t0 = performance.now(); do yield 1; while (performance.now() - t0 < 600 && !g.isContextLost() && g.clientWaitSync(s, 0, 0) === g.TIMEOUT_EXPIRED); g.deleteSync(s); }
   function* wkFirstG(rd, scene, cam, ground, draw) {
-    yield 1; const R = rd.render; let ok = 0; rd.render = () => { ok = 1; }; try { draw(); } catch (e) { console.warn('wkFirst', e); ok = 0; } finally { rd.render = R; }
-    yield 1; yield* wkGpuG(rd, scene, cam, ground); if (!ok) return;
-    const tx = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) { const u = m && rd.properties.get(m).uniforms; if (u) for (const k in u) { const t = u[k] && u[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && t.version > 0) tx.add(t); } } }); for (const t of tx) { rd.initTexture(t); yield; } yield* wkFenceG(rd);
+    const TM = window.__wf = [], tm = (k, n) => TM.push([k, n || 0, Math.round(performance.now() - T00)]), T00 = performance.now(); yield 1; const R = rd.render; let ok = 0; rd.render = () => { ok = 1; }; try { draw(); } catch (e) { console.warn('wkFirst', e); ok = 0; } finally { rd.render = R; }
+    tm('draw'); yield 1; yield* wkGpuG(rd, scene, cam, ground); tm('gpu'); if (!ok) return;
+    const tx = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) { const u = m && rd.properties.get(m).uniforms; if (u) for (const k in u) { const t = u[k] && u[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && t.version > 0) tx.add(t); } } }); for (const t of tx) { rd.initTexture(t); yield; } tm('tex', tx.size); yield* wkFenceG(rd); tm('fence');
     const L = [], A = [], B = [], seen = new Set(), li = []; scene.traverseVisible(o => { if (o.isLight && o.shadow) li.push(o.shadow); if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || (o.isInstancedMesh && !o.count) || !o.layers.test(cam.layers)) return; L.push(o); const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : ''); (seen.has(k) ? B : A).push(o); seen.add(k); });
     const run = q => { const on = new Set(q), sv = L.map(o => o.layers.mask); for (const o of L) if (!on.has(o)) o.layers.mask = 0; for (const s of li) s.needsUpdate = true; rd.setScissor(0, 0, 1, 1); rd.setScissorTest(true); try { rd.render(scene, cam); } finally { rd.setScissorTest(false); L.forEach((o, i) => { o.layers.mask = sv[i]; }); for (const s of li) s.needsUpdate = true; } };
-    for (const [Q, n] of [[A, 3], [B, 16]]) { for (let i = 0; i < Q.length; i += n) { run(Q.slice(i, i + n)); yield; } yield* wkFenceG(rd); }
+    for (const [Q, n] of [[A, 3], [B, 16]]) { for (let i = 0; i < Q.length; i += n) { run(Q.slice(i, i + n)); yield; } tm('run', Q.length); yield* wkFenceG(rd); tm('fence'); }
   }
   function wkSet(items, o) { return wkRun(wkSetG(items, o)); }
   function* wkSetG(items, o = {}) {
