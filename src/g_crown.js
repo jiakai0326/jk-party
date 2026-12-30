@@ -64,7 +64,7 @@
   function krHost(G, now) {
     if (G.v !== 1) return; const n = G.pos.length, k = G.k, go = (key, f) => ptOnce(`kr:${key}`, () => save(st => (st.game === 'crown' && st.g.k === k && st.g.ph === 'play' ? f(st) : false)));
     if (G.ph !== 'play') return; if (G.st === 'show') { if (now - G.at > KR.SHOW) go('n' + k, st => (st.g.st === 'show' ? krRound(st.g, (st.g.f0 + st.g.rd) % n, rNow()) : false)); return; } // 一局一局换人先走
-    const id = krCtl(G), t = now - G.at, bot = isBot(id), gone = !bot && !isOn(id); if (t < 0) return;
+    const id = krCtl(G), t = now - G.at, bot = isBot(id), gone = !bot && (!isOn(id) || awGone(id) >= AWAY_S); /* 锁屏放口袋：线还连着，也算不在 */ if (t < 0) return;
     if (bot ? t > 750 + (k * 7919 % 900) : gone ? t > 4000 : t > G.tl * 1000 + 900) go('t' + k + (bot || gone ? 'b' : ''), st => (st.g.st === 'go' ? krPlay(st, (bot || gone ? krBot(st.g) : krStep(st.g)) || { p: 1 }, rNow()) : false));
   }
   // ── 手机这边 ──

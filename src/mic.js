@@ -158,7 +158,7 @@
       try {
         const raw = (mic.tries[pid] || 0) >= 2 ? 1 : 0; // 打了两次都不行：可能这台手机不收「省着送」的写法，改成原本的样子打
         const call = p2p.peer.call(p2pId(pid), mic.stream, raw ? { metadata: { k: 'mic', pid: me.id, raw } } : { metadata: { k: 'mic', pid: me.id }, sdpTransform: micSdp }); if (!call) continue;
-        call._t = ag ? c._t : Date.now(); call._dc = dc; if (!ag) p2pOnce(call, pid, 2); mic.out[pid] = call; micWatch(pid, call);
+        call._t = ag ? c._t : Date.now(); call._dc = dc; if (!ag) p2pOnce(call, pid, 2); mic.out[pid] = call; ML.dial++; micWatch(pid, call);
         const gone = () => { if (mic.out[pid] === call) { delete mic.out[pid]; delete mic.st[pid]; } };
         call.on('close', gone); call.on('error', gone);
       } catch {}
@@ -444,16 +444,26 @@
   }
   // 自动记录（跟 🔈 声音 那个一样，他说不要截图）：开着麦、房间里有别人满 60 秒存一行，10 分钟再一行。写几个人直连、几个经服务器、听不到多久、房间的线断几次。
   // 为什么：直连不通的人多会撞到 Supabase 免费版一秒 100 条，只有真的手机才知道有没有。没有名字、没有个人资料；一次开页面最多 2 行；存不到就算了
-  const ML = { n: 0, t: 0, at: 0, d0: 0, max: 0, rMax: 0, r: 0, no: 0, noMax: 0, late: [60, 600] };
+  const ML = { n: 0, t: 0, at: 0, d0: 0, max: 0, rMax: 0, r: 0, no: 0, noMax: 0, late: [60, 600], go: {}, come: {}, dial: 0 };
+  // 两台讲的不一样（2026-12-29 真手机：iPhone 从头到尾经服务器、Android 几乎没有），一句「经服务器」看不出是哪一段坏：再记每个方向几秒是什么情况。只有状态的字，没有名字、网址、IP
+  const ML_ST = { ok: '通', calling: '在接', fail: '不通' }, ML_C = { 0: '没回报', 1: '他直连听到', 2: '他经服务器听到', 3: '他没收到声音', 4: '他要点一下', 5: '他换了路线', 6: '他静音' };
+  const micGoWhy = id => { const k = micConf(id); return `线${ML_ST[mic.st[id]] || '没打'} ${k === null ? '旧版' : ML_C[k] || '?'}`; }; // 我的声音去他那里
+  function micComeWhy(id) { // 他的声音来我这里：不是直连就写卡在哪一段
+    if (micMuted(id)) return '静音'; if (micDirectLive(id)) return '直连';
+    const c = mic.inc[id], a = mic.els[id], x = MV.rx[id], s = c && c.peerConnection && c.peerConnection.iceConnectionState;
+    return MV.force[id] ? '换了路线' : !c ? '他没打来' : s && s !== 'connected' && s !== 'completed' ? '线' + s : !a || !a.srcObject ? '线通没有声音轨' : !x || (!x.noStat && !x.at) ? '线通没有声音包' : !x.noStat && x.pollAt - x.at >= 2500 ? '声音包停了' : '有包没在播';
+  }
+  const mlTop = o => Object.keys(o).sort((a, b) => o[b] - o[a]).slice(0, 4).map(k => `${k} ${Math.round(o[k])}`).join('、') || '没有';
   function micLog(h) {
     const now = Date.now(), dt = Math.min(3, (now - ML.at) / 1000), all = p2pPeers().length; if (!ML.at) ML.d0 = p2p.drop || 0; const first = !ML.at || now - ML.at > 5000; ML.at = now;
     if (first || !all || ML.n >= ML.late.length) return;
     ML.t += dt; ML.max = Math.max(ML.max, all + 1); ML.rMax = Math.max(ML.rMax, h.relay); if (h.relay) ML.r += dt;
+    for (const id of p2pPeers()) { const g = micGoWhy(id); ML.go[g] = (ML.go[g] || 0) + dt; if (mic.inc[id] || micOthers().includes(id)) { const w = micComeWhy(id); ML.come[w] = (ML.come[w] || 0) + dt; } }
     if (h.no.some(x => x[1] === '还在接通')) { ML.no += dt; ML.noMax = Math.max(ML.noMax, ML.no); } else ML.no = 0; // 只算「接不通」，不算他自己静音 / 切出去
     if (ML.t < ML.late[ML.n]) return; ML.n++;
     try {
       const u = navigator.userAgent || '', os = /iP(hone|ad|od)/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : 'PC';
-      const msg = `开麦 ${Math.round(ML.t)} 秒 · 最多 ${ML.max} 人 · 经服务器最多 ${ML.rMax} 人、共 ${Math.round(ML.r)} 秒 · 有人听不到最久 ${Math.round(ML.noMax)} 秒 · 房间的线断 ${(p2p.drop || 0) - ML.d0} 次 · ${os} · v${APP_V} · ${S ? (S.phase === 'lobby' ? '大厅' : (GAMES[S.game] || {}).name || S.game) : '首页'}`;
+      const msg = `开麦 ${Math.round(ML.t)} 秒 · 最多 ${ML.max} 人 · 经服务器最多 ${ML.rMax} 人、共 ${Math.round(ML.r)} 秒 · 有人听不到最久 ${Math.round(ML.noMax)} 秒 · 房间的线断 ${(p2p.drop || 0) - ML.d0} 次 · ${os} · v${APP_V} · ${S ? (S.phase === 'lobby' ? '大厅' : (GAMES[S.game] || {}).name || S.game) : '首页'} · 我去（每人几秒）：${mlTop(ML.go)} · 他来：${mlTop(ML.come)} · 打了 ${ML.dial} 次`.slice(0, 900);
       sb.from('party_feedback').insert({ msg, game: '🎤 麦', name: '自动' }).then(() => {}, () => {});
     } catch {}
   }

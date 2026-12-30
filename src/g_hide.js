@@ -334,7 +334,7 @@
   // ───── 身体 ─────
   const hidBody = (id, x, z) => ({ id, x, y: 0, z, a: 0, vx: 0, vz: 0, vy: 0, g: 1, p: -1, mv: 0, air: 0, walk: 0, dash: 0, flee: 0, stun: 0, slow: 0, sq: 0, lastA: 0, act: '', actT: 0, fing: HID.FING, ft: 0, pcd: 0, tcd: 0, trcd: 0, fz: 0, seen: performance.now(), sent: 0, sk: '', ai: null });
   const hidPropOf = b => (b.p >= 0 ? hid.M.props[b.p] : null);
-  const hidOwn = id => { const h = hid; if (id === me.id) return h.inG; if (role !== 'host') return false; if (isBot(id)) return true; const b = h.b[id]; return !online.has(id) && (!b || performance.now() - b.seen > 4000); }; // 我这部手机算的身体（房主多算电脑、掉线的人）
+  const hidOwn = id => { const h = hid; if (id === me.id) return h.inG; if (role !== 'host') return false; if (isBot(id)) return true; const b = h.b[id]; return !awLive(id) && (!b || performance.now() - b.seen > 4000); }; // 我这部手机算的身体（房主多算电脑、掉线的人）
   function hidCirc(b) { // 用几个圆代表现在的身体（变成长的东西就排几个）
     if (b.p < 0) return [[0, 0, HID.R]]; const s = hidSize(hidPropOf(b).k), w = s[0], d = s[2], r = clamp(Math.min(w, d) / 2, 0.16, 0.6), L = Math.max(w, d) / 2 - r; if (L < 0.12) return [[0, 0, r]];
     const n = Math.max(2, Math.ceil(L / r) + 1), c = Math.cos(b.a), si = Math.sin(b.a), out = []; for (let i = 0; i < n; i++) { const t = -L + 2 * L * i / (n - 1); out.push(w > d ? [t * c, -t * si, r] : [t * si, t * c, r]); } return out;
