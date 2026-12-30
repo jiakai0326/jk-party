@@ -1,0 +1,12 @@
+// 🚪 登入到一半断网：不可以卡在那一页回不来（iPhone 主画面打开的没有返回键）。回大厅以后，按要登入的东西会接着做，不用再打密码；没有写好名字的照旧不算登入。纯 node。旧的来比：SRC=旧的src
+const { world, phone, tap, type, see, has } = require('./lib_week'); let bad = 0; const say = (n, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + n, ok ? '' : typeof x === 'string' ? x : JSON.stringify(x)); };
+const start = async (W, name, how) => { const p = await phone(W, 'p'); await W.run(2500); p.x('auClient')(); const r = await W.wait(p.cl.auth.signUp({ email: 'an@test.local', password: 'test-pass-1' })); p.x('au').name = name; p.x('au').how = how; return { p, s: r.data.session }; };
+const inHall = p => p.x('ui').page !== 'auth' && !/class="au /.test(p.app.innerHTML), user = p => p.x('AUTH').user();
+(async () => {
+  const cut = (p, on) => { p.cut = on ? 1 : 0; p.w.navigator.onLine = !on; };
+  { const W = await world(), { p, s } = await start(W, '小安', 'pw'); cut(p, 1); W.wait(p.x('auFinish')(s)); await W.run(12000); say('断网，拿不到资料：有讲，可以再试', /差一点/.test(see(p)) && has(p, '#auAg'), see(p).slice(0, 150)); say('有路回大厅', has(p, '#auLb'), see(p).slice(0, 150));
+    if (has(p, '#auLb')) { tap(p, '#auLb'); await W.run(1500); say('按了真的回到大厅', inHall(p), see(p).slice(0, 150)); say('还没登入好，不算登入', !user(p), user(p)); cut(p, 0); let ok = 0; p.x('AUTH').need(() => ok++); await W.run(8000); say('有网以后按要登入的：自己接着登入好，不用再打密码', ok === 1 && user(p) && user(p).name === '小安', [ok, user(p), see(p).slice(0, 100)]); } }
+  { const W = await world(), { p, s } = await start(W, '', 'pw'); W.wait(p.x('auFinish')(s)); await W.run(4000); say('写名字那一页：照旧没有「先回大厅」', has(p, '#auN') && !has(p, '#auLb'), see(p).slice(0, 150)); type(p, '#auN', '小安'); cut(p, 1); tap(p, '#auDo'); await W.run(9000); say('开账号时断网：名字还在，有路回大厅', has(p, '#auN') && has(p, '#auLb'), see(p).slice(0, 150)); cut(p, 0); tap(p, '#auDo'); await W.run(5000); say('好了再按一次：登入好', user(p) && user(p).name === '小安' && inHall(p), [user(p), see(p).slice(0, 100)]); }
+  { const W = await world(), a = await phone(W, 'a'); await W.run(2500); await W.signUp(a, 'ben@test.local', '阿明'); const { p, s } = await start(W, '', 'pw'); W.wait(p.x('auFinish')(s)); await W.run(4000); type(p, '#auN', '阿明'); tap(p, '#auDo'); await W.run(4000); say('名字有人用了：不是坏掉，照旧没有「先回大厅」', has(p, '#auN') && !has(p, '#auLb') && !user(p), [user(p), see(p).slice(0, 150)]); }
+  console.log(bad ? 'RED ' + bad : 'ALL GREEN'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('FAIL', String(e.stack).split('\n').slice(0, 4).join(' ')); process.exit(1); });
