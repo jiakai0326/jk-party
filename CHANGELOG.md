@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.135.0 — 2026-12-30 08:00
+- 打开 app 更快：大厅先出来，游戏用到才读
+- Previous README: `docs/archive/README_2026-12-30_0800.md`
+
 ## v0.134.0 — 2026-12-30 07:19
 - 4 个游戏大更新：二选一、盲人司机、变色龙、太空内鬼
 - Previous README: `docs/archive/README_2026-12-30_0719.md`
