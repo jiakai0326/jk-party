@@ -205,7 +205,7 @@
     b.onclick = async () => { const n = i.value.trim(); if (!n) return no('写你的名字'); b.disabled = true; const r = await AUTH.save({ name: n }); b.disabled = false; if (!i.isConnected) return; if (r.err) return no(r.err); shShut(); fx.toast('名字改好了'); if (shAlive()) shellDraw(); };
     i.onkeydown = ev => { if (ev.key === 'Enter') b.click(); }; i.focus();
   }
-  const shErrH = () => (shErr ? `<p class="err">${esc(shErr)}</p>` : '') + (sb ? '' : '<p class="err">联机工具载入失败，检查网络再重新整理。</p>');
+  const shErrH = () => (shErr ? `<p class="err">${esc(shErr)}</p>` : '') + (shErr === LZ_SORRY ? '<button class="gl-btn" id="lzAg">再下载一次</button>' : '') + (sb ? '' : '<p class="err">联机工具载入失败，检查网络再重新整理。</p>');
 
   // ── 画 ──
   function shGo(t) { shErr = ''; shT = t; shellDraw(); window.scrollTo(0, 0); }
@@ -213,6 +213,7 @@
     const room = OFF ? '' : (new URLSearchParams(location.search).get('room') || '').toUpperCase(), nav = (k, t) => `<button data-nav="${k}" class="${shT === k ? 'on' : ''}" ${shT === k ? 'aria-current="page"' : ''}>${shSvg(k)}<span>${t}</span></button>`;
     if (ui.ae && (shT !== 'games' || room)) ui.ae = false; shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
     app.innerHTML = `<div class="sh ${room ? 'one' : ''}" data-t="${room ? 'link' : shT}"><i class="mecard" hidden></i><main>${room ? shLinkIn(room) : { hall: shHall, games: shGames, new: shNew, chal: shChalP, me: shMeP }[shT]()}</main>${room ? '' : `<nav class="gl-nav" aria-label="主要">${nav('hall', '大厅')}${nav('games', '游戏')}<button data-nav="new" class="add ${shT === 'new' ? 'on' : ''}"><i>＋</i><span>开房间</span></button>${nav('chal', CH_ON.sport ? '运动' : '挑战')}${nav('me', '我')}</nav>`}</div>`;
+    { const b = $('#lzAg'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = '重新下载中…'; if (await lzNet()) return location.reload(); b.disabled = false; b.textContent = '再下载一次'; fx.toast('还没有网络，有网再按'); }; }
     shBind(room); shGet(() => olSync((shTold = 'hall'))); shTell(); // olSync：online.js「回到首页」，会清掉上次讲的
   }
   { const f = () => { if (!document.hidden && AUTH.facing()) AUTH.faceNow(); }; window.addEventListener('online', f); document.addEventListener('visibilitychange', f); } // 换了人物还没存到账号：有网就补

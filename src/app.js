@@ -3,13 +3,16 @@
   // 💤 用到才读（src/lazy.js 在 build 时搬）：游戏的大 function 在 html 里 id 是 lz3 那种的一包里，第一次叫到才当场读那一包。没有搬（没有 node 的机器 build）时 Lz 不会有人叫
   // lzE 一定要 'use strict'：不然搬走的程式找外面的名字慢 25 倍
   var lzO = [], lzT = [], lzLog = []; function lzE() { 'use strict'; return eval(arguments[0]); }
-  function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e || !(e.nextElementSibling || lzIn())) { fx.toast('这个还在下载，等几秒再按'); throw Error('lz' + k + ' 还没下载好'); } const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
+  function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e || !(lzIn() || lzO[k + 1] || document.getElementById('lz' + (k + 1)))) { /* 下一包开始到了 = 这包到齐。不可以看 nextElementSibling：弹出来的卡也接在网页最后面 */ fx.toast('这个还在下载，等几秒再按'); throw Error('lz' + k + ' 还没下载好'); } const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
   // 在房间里选了游戏：先把它要的几包一包一包读好，按「开始」就不用等
   var lzW = '', lzQ = [], lzWt = 0; const lzG = '@lzg'; function lzWarm(g) { if (g === lzW || !Array.isArray(lzG[g])) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
   // 游戏那几包放在 html 最后面：大厅先出来，它们还在后面下载。进房间之前要等全部到（joinRoom）。lzIn = 到齐了
   const lzIn = () => typeof lzG === 'string' || !!document.getElementById('lzEnd'), lzLen = () => { let n = 0; for (const e of document.querySelectorAll('script[id^=lz]')) for (const c of e.childNodes) n += c.length || 0; return n; };
   // 等到齐：回 0 = 好了，1 = 他按了别的，2 = 断了（15 秒没有再收到东西；浏览器自己说收完了可是没有结尾，3 秒）
-  async function lzWait(gone) { let n = -1, at = Date.now(); while (!lzIn()) { if (gone()) return 1; const m = lzLen(), T = window.__elT || 15000; if (m !== n) { n = m; at = Date.now(); } if (Date.now() - at > (document.readyState === 'loading' ? T : Math.min(T, 3000))) return 2; loading(`还在下载游戏 ${Math.min(99, Math.round(m / (lzG.$n || 4e6) * 100))}%…`); await new Promise(z => setTimeout(z, 300)); } return gone() ? 1 : 0; }
+  // 切去别的 app 时手机会把整页停住：回来先给 5 秒接着下载，不可以马上当成断了（t_lz.js）
+  async function lzWait(gone) { let n = -1, at = Date.now(), was = at; while (!lzIn()) { if (gone()) return 1; const m = lzLen(), T = window.__elT || 15000, t = Date.now(); if (t - was > 4000) at = Math.max(at, t - T + 5000); was = t; if (m !== n) { n = m; at = Date.now(); } if (Date.now() - at > (document.readyState === 'loading' ? T : Math.min(T, 3000))) return 2; loading(`还在下载游戏 ${Math.min(99, Math.round(m / (lzG.$n || 4e6) * 100))}%…`); await new Promise(z => setTimeout(z, 300)); } return gone() ? 1 : 0; }
+  // 真的连得到才重开网页：没网的时候重开 = 掉去浏览器自己的「没有连线」那页，回不来
+  const lzNet = () => navigator.onLine === false ? Promise.resolve(false) : Promise.race([fetch('version.json', { method: 'HEAD', cache: 'no-store' }).then(() => true, () => false), new Promise(z => setTimeout(z, 8000, false))]);
   function lzStep() { lzWt = 0; if (lzQ.length && !lzIn()) { lzWt = setTimeout(lzStep, 1000); return; } const k = lzQ.shift(); if (k == null) return; Lz(k); if (lzQ.length) lzWt = setTimeout(lzStep, 200); }
   const _q = s => atob(s).split('').reverse().join(''), SB_URL = _q('b2MuZXNhYmFwdXMuenRla2JwYWZwbHlka3djYW14eWUvLzpzcHR0aA=='), SB_KEY = ['dGkweFpCZ01fd0tjRXRH', 'clZNSGVMMllmelNSVHRwbw==', 'X2VsYmFoc2lsYnVwX2Jz'].map(_q).reverse().join('');
   { const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; } // iOS 15 没有 roundRect，少了它很多游戏的画面会停
@@ -44,7 +47,7 @@
   const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap']; // 要镜头 / 认手的：要上网载模型，离线不放
   const OFF_BOT = ['ndg', 'liar', 'maid', 'uno', 'ladder', 'numbomb', 'tug', 'balloon', 'angpao', 'wheel', 'seven', 'chairs']; // 两个人起，但电脑会玩
   const offOK = k => !!GAMES[k] && !OFF_CAM.includes(k) && (GAMES[k].min <= 1 || OFF_BOT.includes(k));
-  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} } // 没网也打得开
+  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { const f = () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); } // 没网也打得开。整页到齐才装：它会把整页再下载一份存起来，太早就跟后面的游戏抢网络
   const GAMES = {};      // 每个游戏自己登记
   let role = null;       // 'host' | 'guest'
   let S = null, ver = 0, rows = [], online = new Set(), V = null;
@@ -245,6 +248,7 @@
   // joinN：每按一次进房间 / 回首页就 +1；旧的那一次看到号码变了就自己停（连按两下不会进两次、不会连两条线）。
   let joinN = 0;
   const JOIN_WAIT = [0, 700, 1500, 3000];
+  const LZ_SORRY = '网络断了一下，游戏没有下载完。'; // shell.js 看到这句会放一粒「再下载一次」
   const NET_SORRY = '连不到服务器。看一下网络（Wi-Fi / 流量），再按一次';
   async function netTry(make, what, my) { // make() 做一次请求；只有「网络问题」才再试，服务器讲不可以的不再试。回 { stop } = 这一次已经被取消
     let r;
@@ -293,7 +297,7 @@
       const { data: rw, stop: s3 } = await netTry(() => sb.from('ndg_players').select('pid,name').eq('code', c), '进入房间 ' + c, my); if (s3) return;
       if (!rw || seatN(data.state, rw) >= MAX) return home(ROOM_FULL);
     }
-    if (!lzIn()) { const w = await lzWait(() => my !== joinN); if (w === 1) return; if (w) { let n = 9; try { n = +sessionStorage.getItem('jk_lz') || 0; sessionStorage.setItem('jk_lz', n + 1); } catch {} if (n < 2) { history.replaceState(null, '', location.pathname + '?room=' + c); store.set('pg.lastRoom', c); return location.reload(); } return home('网络断了一下，游戏没有下载完。关掉再打开一次'); } try { sessionStorage.removeItem('jk_lz'); } catch {} loading('进入房间 ' + c + '…'); }
+    if (!lzIn()) { const w = await lzWait(() => my !== joinN); if (w === 1) return; if (w) { loading('网络断了一下，正在再试…'); const net = await lzNet(); if (my !== joinN) return; history.replaceState(null, '', location.pathname + '?room=' + c); store.set('pg.lastRoom', c); /* 重新下载好了就回到这间房 */ if (!net) return home(LZ_SORRY); let n = 9; try { n = +sessionStorage.getItem('jk_lz') || 0; sessionStorage.setItem('jk_lz', n + 1); } catch {} if (n < 2) return location.reload(); try { sessionStorage.removeItem('jk_lz'); } catch {} /* 他自己再按 = 重新算，会真的再下载 */ return home(LZ_SORRY); } try { sessionStorage.removeItem('jk_lz'); } catch {} loading('进入房间 ' + c + '…'); }
     const { error: e2, stop: s2 } = await netTry(() => sb.from('ndg_players').upsert({ code: c, pid: me.id, name: me.name }), '进入房间 ' + c, my); if (s2) return; // 报名：同一个人报几次都只有一行
     if (e2) return home(netErr(e2) ? NET_SORRY : '加入失败：' + e2.message);
     code = c; atJoin = performance.now();
