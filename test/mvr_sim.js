@@ -23,7 +23,7 @@ function mkClient(net, id) {
     document: { createElement: () => ({ style: {}, getContext: () => null }), head: { appendChild: noop }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null },
     window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
     outTimer: null, netGap: () => net.gap, rel: { get: () => null, put: noop }, store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => Promise.resolve(false), $$: () => [], netFlush: () => c.flush(), render: noop, $: () => null, on: noop, lobby: {},
-    isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
+    awLive: pid => env.online.has(pid), isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),
     bcast: m => { if (c.off) return; const k = env.POS_T.has(m.t) ? m.t + ':' + (m.id || '') : null, i = k ? c.out.findIndex(q => q.k === k) : -1; if (i >= 0) c.out[i].p = m; else c.out.push({ k, p: m }); },

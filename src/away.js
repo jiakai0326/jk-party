@@ -151,7 +151,8 @@
     },
     tod(st, off) { const g = st.g; if (g.ph !== 'choose' || !off(g.who)) return false; const l = g.ids.filter(id => !off(id)); if (!l.length) return false; g.who = kt.pick(l); g.cnt[g.who] = (g.cnt[g.who] || 0) + 1; }, // 转到不在的人：换一个在的
     count(st, off) { const g = st.g, l = awHere(g.ids, off); if (g.ph !== 'play' || l.length !== 1 || g.last !== l[0]) return false; g.last = null; }, // 只剩一个人：让他可以连续数
-    imp(st, off) { // 船员不在：他的任务每 10 秒帮他做一个（不然任务永远做不完，船员赢不了）
+    imp(st, off) { // 船员不在：他的任务每 10 秒帮他做一个（不然任务永远做不完，船员赢不了）；开会时在的人都投了就算票
+      if (st.g.ph === 'meet') return awVotes(st.g, st.g.ids.filter(x => imAlive(st.g, x)), off) ? imTally(st) : false;
       const g = st.g, un = id => g.tasks[id].find(t => !(g.done[id] || {})[t]), id = g.ph === 'play' && rNow() - (g.awT || 0) > 10000 && g.ids.find(x => off(x) && !g.imp.includes(x) && un(x) != null); if (!id) return false;
       g.awT = rNow(); g.done[id] = { ...(g.done[id] || {}), [un(id)]: 1 }; imCheck(st);
     },

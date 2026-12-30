@@ -276,7 +276,7 @@
     for (const it of h.it) if (it.by.length) it.by = []; for (const id of h.G.ids) { const c = h.cl[id]; if (!c || c.i < 0) continue; const it = h.it[c.i]; if (!it || it.st === 4 || it.st === 5 || !h.p[id]) continue; if (!MVR_K[it.k].big) { it.by = [id]; it.st = 1; } else if (it.st !== 3) it.by.push(id); }
     for (const it of h.it) if (it.st === 1 && !it.by.length) { it.st = 3; it.tv = 0; it.vy = 0; it.vx = it.vz = 0; it.ch = h.t; } // 没人抱了：掉在地上
   }
-  const mvrMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!online.has(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线的人：房主用电脑帮他走）
+  const mvrMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!awLive(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线、锁屏的人：房主用电脑帮他走）
   function mvrMover(h, dt) { // 电梯 / 船：停一下 → 走 → 停一下 → 回来。门口有人、太重就不走
     const m = h.mv, D = h.L.mv; if (!D || h.t < 0) return; const op = m.p; m.tm += dt;
     if (m.s === 0 || m.s === 2) { const need = D.dw[m.s ? 1 : 0]; let ok = 1, w = 0; m.ov = 0;

@@ -2459,7 +2459,7 @@
     acts: {
       play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level; if (c) save(st => mindPlay(st, me.id, c, lv)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'lvl') return false; g.level += 1; mindDeal(g); }); },
-      star() { save(st => { const g = st.g; if (g.ph !== 'play' || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
+      star() { const n = ((S && S.g) || {}).starN || 0; /* 按的时候丢过几支：只剩一个人有牌时，连按两下不可以丢两支 */ save(st => { const g = st.g; if (g.ph !== 'play' || (g.starN || 0) !== n || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       nope() { save(st => { const g = st.g; if (!g.vote) return false; g.vote = null; }); },
     },
@@ -4712,7 +4712,7 @@
     start(st, ids) { const n = +gopt(st, 'wyr').n || 10, q = kt.fresh(st, 'wyr', WYR.length, n); return { ids, q, qi: q.shift(), round: 1, total: n, votes: {}, ph: 'ask', score: {}, t0: rNow(), qa: rNow() }; },
     view: (st, pid) => f4WyNow(st.g, pid, rNow(), ui.f1Sk),
     acts: {
-      vote(t) { save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = Math.random() < 0.5 ? 'a' : 'b')); if (g.ids.every(id => g.votes[id])) wyrShow(g); }); },
+      vote(t) { const q = ((S && S.g) || {}).qa; /* 按的时候是哪一题：房主刚好换题，不可以算进没看过的那题 */ save(st => { const g = st.g; if (g.ph !== 'ask' || g.qa !== q || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = Math.random() < 0.5 ? 'a' : 'b')); if (g.ids.every(id => g.votes[id])) wyrShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.votes).length) return false; wyrShow(st.g); }); },
       async mine() { // ✍️ 这题我来出（只有超级管理）
         if (!admin.ok && !(await adminPw())) return;
@@ -4721,7 +4721,7 @@
         if (!a || !b) { fx.toast('要两个选择，中间放 /'); return; }
         save(st => { const g = st.g; if (g.ph === 'over') return false; g.nq = { a: a.slice(0, 60), b: b.slice(0, 60), by: me.id }; }); sfx.ok(); fx.toast('✍️ 收到，下一题就是你出的');
       },
-      skip() { save(st => { const g = st.g; if (g.ph !== 'ask') return false; g.cq = null; g.votes = {}; g.qi = kt.fresh(st, 'wyr', WYR.length)[0]; g.fq = null; g.qa = rNow(); }); },
+      skip() { const q = ((S && S.g) || {}).qa; save(st => { const g = st.g; if (g.ph !== 'ask' || g.qa !== q) return false; g.cq = null; g.votes = {}; g.qi = kt.fresh(st, 'wyr', WYR.length)[0]; g.fq = null; g.qa = rNow(); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; f4WySet(g); g.cq = null; if (g.nq) { g.cq = g.nq; g.nq = null; g.votes = {}; g.ph = 'ask'; g.round += 1; g.total = Math.max(g.total, g.round); f4WyNew(st); return; } if (g.round >= g.total || !g.q.length) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } kvRound(st); f4WyNew(st); }); },
     },
     render(V) { return f4Wy(V, this.acts); }, onMsg: f1Msg, stop: () => tkStop('wyr'), // 画面、走过去、拉票在 g_four1.js
@@ -7200,7 +7200,7 @@
     if (t.d >= g.len + 0.5 && !t.fin) { t.fin = true; saveSure(st => { const q = st.g; if (q.ph !== 'run' || q.stage + ':' + q.try !== key) return false; q.okBy[q.driver] = (q.okBy[q.driver] || 0) + 1; coClear(st, q, 'taxi'); }); }
     if (now - t.sent > 200) { t.sent = now; bcast({ t: 'tx', d: +t.d.toFixed(2), l: t.lane, w: t.w, h: t.hn }); co.rx = { d: t.d, l: t.lane, w: t.w, h: t.hn, at: now }; }
   }
-  function txTick(g) { if (role === 'host') txHostTick(g); f4TxUi(g); }
+  function txTick(g) { if (co.dv !== g.driver) { co.dv = g.driver; co.myLane = null; } /* 换人开过又轮到我：照车现在的线，不是我以前那条 */ if (role === 'host') txHostTick(g); f4TxUi(g); }
   function txLane(l) { l = clamp(l, 0, 2); co.myLane = l; if (role === 'host') { if (co.t) co.t.lane = l; } else bcast({ t: 'txl', l }); }
   const txFrame = g => f4TxDraw(g);
   const txSetupFn = g => txSetup(g);

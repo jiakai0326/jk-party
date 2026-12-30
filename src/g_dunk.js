@@ -15,6 +15,7 @@
     dk = { key, seed: g.seed, canvas: document.createElement('canvas'), last: performance.now(), lv: 0, rnd: Math.random, my: { pts: (g.pts || {})[me.id] || 0, made: (g.made || {})[me.id] || 0, shots: 0, dunks: (g.dunks || {})[me.id] || 0, breaks: (g.breaks || {})[me.id] || 0, streak: 0, best: 0, lost: 0 }, say: {}, hop: {}, tok: 0, guard: null, gdAt: -1e9, taps: 0, gauge: null, sent: 0, fn: 0, pre: null, pops: [], shake: 0, flash: 0, rimBend: 0, net: 0, ball: null, cam: null,
       hand: { st: 'off', ph: 'idle', hist: [], set: null, push: null, fol: null, cd: 0, x: null, y: null, s: 0, lm: null, seen: 0, xoT: 0, dr: { dir: -1, ext: null, top: null, bot: null } },
       video: null, stream: null, hl: null, detT: 0, camOn: store.get('pg.cam', true) !== false, bots: {}, ended: 0, sw: null, seenPts: {}, tickS: -1 };
+    const old = rel.get('dunk:' + key); if (old) for (const k in dk.my) if (k !== 'streak') dk.my[k] = Math.max(dk.my[k], old[k] || 0); // 重开网页：出手几次也要接着，不然命中率会超过 100%
     dkNew(performance.now(), 1);
     dk.kd = e => { const k = e.key; if (e.repeat) return; if (k === 'ArrowUp' || k === 'w') { e.preventDefault(); dkBounce(performance.now()); } else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); dkCross(k === 'ArrowLeft' ? -1 : 1, performance.now()); } else if (k === ' ') { e.preventDefault(); dkShoot(1 + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 8, 'key'); } };
     window.addEventListener('keydown', dk.kd);
@@ -55,7 +56,7 @@
   const dkDist = () => Math.hypot(dk.pl.x, dk.pl.z);
   // 出手：r 力（1 刚好）、a 方向（度）、by：'hand' / 'swipe' / 'key' / 'test'。在篮下 = 灌篮
   function dkShoot(r, a, by, flick) {
-    if (!dkLive()) return null; const now = performance.now(), p = dk.pl, dist = dkDist(); dk.my.shots++; dk.shotT = now;
+    if (!dkLive()) return null; const now = performance.now(), p = dk.pl, dist = dkDist(); dk.my.shots++; dkKeep(); dk.shotT = now;
     if (dist < DK.DUNK) { // 灌篮
       const blocked = dkContest() && dk.df.z < p.z && dk.rnd() < 0.4;
       dk.pos.ph = 'dunk'; dk.dunk = { t0: now, x0: p.x, z0: p.z, blocked, done: 0 }; sfx.whoosh(); return { dunk: 1, blocked };
@@ -70,10 +71,11 @@
     dk.ball = { t: 0, T, x0: hx, y0: 2.5, z0: p.z - 0.2, x1: end.x, z1: end.z, h: 1.1 + dist * 0.18, make, three, cont, why: [side, pw].filter(Boolean).join('、') || (cont ? '被干扰' : '差一点'), by, flick: !!flick, rot: 0, after: null };
     dk.ball.nice = make && Math.abs(e) < 0.06 && Math.abs(a) < 2.5; dk.gauge = { e: e / tolP, a: a / tolA, at: now }; dk.pos.ph = 'shot'; sfx.whoosh(); return dk.ball;
   }
+  const dkKeep = () => rel.put('dunk:' + dk.key, () => dk.my, 1);
   function dkScore(pts, txt, c, big) {
     const m = dk.my, G = dkG(); m.streak++; m.made++; m.best = Math.max(m.best, m.streak);
     if (dk.df.big && dk.pos.broke) pts++; if (m.streak >= 3) { pts++; txt += ` 🔥${m.streak} 连进`; } if (G && dkEl(G) > DK.TIME - DK.LAST) { pts *= 2; txt += ' ✖️2'; }
-    m.pts += pts; dkPop(`${txt} +${pts}`, c, big); dk.net = performance.now();
+    m.pts += pts; dkKeep(); dkPop(`${txt} +${pts}`, c, big); dk.net = performance.now();
     if (!G) return; const seed = G.seed, mine = { pts: m.pts, made: m.made, dunks: m.dunks, breaks: m.breaks };
     saveSure(st => { const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false; const id = me.id; if ((g.pts[id] || 0) >= mine.pts) return false; g.pts[id] = mine.pts; g.made[id] = mine.made; g.dunks[id] = mine.dunks; g.breaks[id] = mine.breaks; });
   }
@@ -176,7 +178,7 @@
       if (block) { p.goal = Math.max(p.goal, d.z + 0.95); if (now - p.dribT < 450) { pos.stuck += dt; if (now - pos.hintT > 1800) { pos.hintT = now; dkPop(dk.hand.st === 'ok' ? '🛑 被挡住了！手快快往旁边甩' : '🛑 被挡住了！往左或右滑一下', '#ffa8a8'); } } }
       else pos.stuck = Math.max(0, pos.stuck - dt * 0.5);
       if (p.z > p.goal) p.z = Math.max(p.goal, p.z - 3.2 * dt);
-      if (pos.stuck > DK.STUCK) { dk.my.lost++; dkMiss(now, '🫳 被抄走了！'); sfx.lose(); return; }
+      if (pos.stuck > DK.STUCK) { dk.my.lost++; dkKeep(); dkMiss(now, '🫳 被抄走了！'); sfx.lose(); return; }
       if (now - pos.t0 > DK.CLOCK * 1000) { dkMiss(now, '⏰ 10 秒没出手，换球'); return; }
     }
     // 防守：站在人和篮框中间、跟着左右；倒了就躺一下，起来再追
