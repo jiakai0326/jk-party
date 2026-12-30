@@ -324,6 +324,7 @@ t_plane_ui:c 110
 t_plane_ui:d 285
 t_plane_ui:e 153
 t_plane_ui:f 198
+t_plane_ui:g 130
 t_slope_path 90
 t_slope_shot 21
 t_bump_rule 10
