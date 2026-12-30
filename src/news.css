@@ -35,3 +35,5 @@
   .nw-f .btn{width:auto;padding:8px 30px;margin-top:0}
   .nw-f .link{padding:8px}
 }
+/* 名单很长：标题和 × 留在上面，× 够大 */
+.nw-sheet>.sh-h{position:sticky;top:-14px;z-index:4;margin:-8px -16px 4px;padding:8px 16px 6px;background:var(--g-solid,#17130f)}.nw-sheet .sh-h .ib{width:44px;height:44px;font-size:22px}

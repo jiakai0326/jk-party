@@ -53,6 +53,34 @@
 .tk-nl u{position:absolute;bottom:-3px;text-decoration:none;font-size:11px;color:#b9c4f2}.tk-nl u:first-of-type{left:0}.tk-nl u:last-of-type{right:0}
 .tk-bar .myn{padding:8px 0 2px;min-height:0}.tk-bar .myn.many .nc{width:42px;height:56px;font-size:18px}
 
+/* ⚡ 特别关、默契（加料） */
+.tk-int{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 18px calc(16px + env(safe-area-inset-bottom));text-align:center;background:radial-gradient(80% 50% at 50% 42%,var(--g1,#6b46c9) 0,var(--g2,#2a1a66) 60%,#120b30 100%);animation:tkfade .25s both}
+.tk-int.k-rev,.tk-sp.k-rev{--g1:#c2541c;--g2:#5a1f1a;--kc:#ffb066}.tk-int.k-cover,.tk-sp.k-cover{--g1:#2766b8;--g2:#152a63;--kc:#8fd0ff}.tk-int.k-timer,.tk-sp.k-timer{--g1:#b8263c;--g2:#541334;--kc:#ff9aa6}.tk-int.k-hide,.tk-sp.k-hide{--g1:#1c8a6a;--g2:#123f4c;--kc:#8df0c8}
+@keyframes tkfade{0%{opacity:0}100%{opacity:1}}
+.tk-int em{font-style:normal;font-weight:800;font-size:15px;color:#201400;background:#ffd75e;border-radius:10px;padding:4px 12px}
+.tk-int h2{font:900 54px/1.05 var(--fd);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35);animation:tkstamp2 .45s cubic-bezier(.2,1.5,.5,1) both;animation-delay:var(--eo,0ms)}
+@keyframes tkstamp2{0%{opacity:0;transform:scale(2.2)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:none}}
+.tk-int p{font-size:20px;font-weight:700;line-height:1.4;color:#fff;max-width:19em;text-wrap:balance}
+.tk-int small{font-size:14px;color:#ffe08a}
+.tk-int .ic{display:flex;gap:10px}.tk-int .ic .nc{width:58px;height:78px;font-size:26px;animation:tkpop .4s both;animation-delay:calc(var(--eo,0ms) + 150ms + var(--i)*160ms)}
+.tk-int .mn{display:flex;justify-content:center;width:100%;max-width:420px}.tk-int .mn span{flex:1 1 0;max-width:84px}.tk-int .mn .tk-man{height:88px}
+.tk-int u{display:block;width:min(260px,70%);height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}.tk-int u i{display:block;height:100%;background:#ffd75e;transform-origin:0 50%;animation:tkgo 3.5s linear both;animation-delay:var(--eo,0ms)}
+@keyframes tkgo{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.tk .nc.q,.tk-pile .nc.big.cov{background:repeating-linear-gradient(45deg,#4a34a0 0 7px,#5a42b8 7px 14px);color:#ffe08a;box-shadow:0 3px 0 #2c1d6b,inset 0 0 0 3px #fbf6ea}
+.tk-pile .nc.big.cov{box-shadow:0 5px 0 #2c1d6b,inset 0 0 0 4px #fbf6ea,0 0 0 4px var(--c,#fff);animation:mdflip .3s ease-out}.tk .nc.mdop{animation:mdflip .4s ease-out}
+@keyframes mdflip{0%{transform:scaleX(0)}}
+.tk-sp{position:absolute;left:0;top:4px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:31%}.tk-sp b{font:900 15px var(--fd);white-space:nowrap;color:#1c1030;background:var(--kc,#ffd75e);border-radius:9px;padding:4px 8px}
+.tk-sp u{display:block;width:92px;max-width:100%;height:9px;border-radius:5px;background:rgba(0,0,0,.4);overflow:hidden}.tk-sp u i{display:block;height:100%;background:#ffe08a;transform-origin:0 50%;transition:transform .5s linear}.tk-sp u.hot i{background:#ff5a47}.tk-sp span{font:900 17px var(--fd);color:#fff;min-height:20px}
+.tk-cb{position:absolute;right:0;top:4px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;animation:tkpop .35s both;animation-delay:var(--eo,0ms)}.tk-cb span{font-size:12px;font-weight:800;color:#e3dcff}.tk-cb b{font:900 26px var(--fd);color:#c9b8ff}
+.cb1 .tk-cb b{color:#8df0c8;font-size:30px}.cb2 .tk-cb b{color:#ffe08a;font-size:34px}.cb3 .tk-cb b{color:#ff9ad5;font-size:38px}.tk-cb.brk span{color:#ffb3a8}.tk-cb.brk b{color:#ff6d5f;text-decoration:line-through}
+.tk-pool.cb1::before,.tk-pool.cb2::before,.tk-pool.cb3::before{content:'';position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--cg) 0,transparent 68%);animation:tkglow 1.8s ease-in-out infinite alternate}
+.tk-pool.cb1{--cg:rgba(110,240,190,.34)}.tk-pool.cb2{--cg:rgba(255,215,94,.44)}.tk-pool.cb3{--cg:rgba(255,120,205,.55)}
+@keyframes tkglow{0%{opacity:.6;transform:scale(.92)}100%{opacity:1;transform:scale(1.06)}}.tk-pool.sq::before{display:none}
+.tk-sum{display:flex;justify-content:center;gap:8px;margin-top:10px}.tk-sum>div{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 9px;border-radius:12px;background:rgba(8,4,32,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tk-sum>div>b{font:900 32px/1 var(--fd);color:#ffe08a}.tk-sum span{font-size:12px;color:#d5ccff;white-space:nowrap}.tk-sum em{display:flex;align-items:center;gap:4px;font-style:normal;font-size:12px;max-width:100%}.tk-sum em b{color:#fff;max-width:4.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:landscape) and (max-height:560px){.tk-int{gap:5px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.tk-int h2{font-size:38px}.tk-int p{font-size:18px;max-width:none}.tk-int .ic .nc{width:42px;height:56px;font-size:20px}.tk-int .mn .tk-man{height:62px}.tk-sum{margin-top:5px}.tk-sum>div{padding:4px 8px}.tk-sum>div>b{font-size:24px}}
+@media (orientation:portrait) and (max-height:640px){.tk-int h2{font-size:46px}.tk-int p{font-size:18px}.tk-int .mn .tk-man{height:70px}.tk-sum{margin-top:6px;gap:5px}.tk-sum>div{padding:5px 6px}.tk-sum>div>b{font-size:25px}.tk-pool.cb1::before,.tk-pool.cb2::before,.tk-pool.cb3::before{width:180px;height:180px;margin:-90px}}
+
 /* ── 🕵️ 谁是卧底：警察局认人墙 ── */
 .tk-spy .tk-sc{background:linear-gradient(180deg,#2c3550,#3f4a6b 62%,#262d45)}
 .tk-spy.k2 .tk-sc,.tk-spy.p-vote .tk-sc{background:linear-gradient(180deg,#331c33,#5a2d45 62%,#291626)}
@@ -136,3 +164,7 @@
 .tk-mind.s-play .tk-men{--h:58px}.tk-mind.s-play .tk-men.r2,.tk-mind.s-play .tk-men.r3{--h:42px}.tk-mind.s-lvl .tk-men,.tk-mind.s-over .tk-men{--h:76px}.tk-mind.s-lvl .tk-men.r2,.tk-mind.s-over .tk-men.r2,.tk-mind.s-lvl .tk-men.r3,.tk-mind.s-over .tk-men.r3{--h:52px}
 .tk-mind .tk-end h3{font-size:22px}.tk-mind .tk-end p{margin-top:3px;font-size:13px}.tk-mind .tk-end p b{font-size:16px}.tk-mind .votebox{padding:6px 8px;font-size:13px}.tk-mind .sq .tk-pile .nc.big{width:48px;height:56px;font-size:26px}
 }
+/* 加料的结束页：横的手机放得下（要在上面几段后面） */
+@media (orientation:landscape) and (max-height:560px){.tk-sum .nc.sm{width:22px;height:26px;font-size:12px}.tk-sum .av.sm{width:22px;height:22px}.tk-sum span{line-height:14px;font-size:11px}.tk-mind.plus .tk-end p{margin-top:4px}.tk-mind.plus .tk-end h3{line-height:1.1}.tk-mind.plus .tk-sum{margin-top:4px}.tk-mind.plus .tk-sum>div{gap:1px;padding:3px 8px}}
+@media (orientation:landscape) and (max-height:380px){.tk-mind.plus.s-over .tk-men{--h:60px}.tk-mind.plus.s-over .tk-men.r2,.tk-mind.plus.s-over .tk-men.r3{--h:44px}.tk-mind.plus .tk-end .rec{display:none}}
+@media (orientation:portrait) and (max-height:600px){.tk-mind.plus.s-over .tk-men{--h:74px}.tk-mind.plus.s-over .tk-men.r2{--h:54px}.tk-mind.plus.s-over .tk-men.r3{--h:42px}.tk-mind.plus .tk-end .rec{display:none}.tk-sum .nc.sm{width:22px;height:26px;font-size:12px}.tk-sum .av.sm{width:22px;height:22px}.tk-sum span{font-size:11px;line-height:14px}}

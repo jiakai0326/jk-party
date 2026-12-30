@@ -108,7 +108,7 @@ body.glass .sheetbg{background:rgba(15,28,54,.42)}
 #ov .gs-h .rm-art{position:absolute;inset:0}#ov .gs-h .rm-art i{font-size:74px;top:40%}
 #ov .gs-h>div{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 12px;color:#fff;background:linear-gradient(transparent,rgba(10,16,34,.8))}
 #ov .gs-h b{font:900 25px/1.25 var(--fb);color:#fff;letter-spacing:0;display:block}#ov .gs-h small{display:block;font:600 14px/1.4 var(--fb);color:#fff;letter-spacing:0}
-#ov .gs-h .ib{position:absolute;z-index:2;right:12px;top:12px;background:rgba(255,255,255,.9);color:#0f1c36}
+#ov .gs-x{position:sticky;top:0;z-index:5;height:0}#ov .gsheet .gs-h{position:sticky;top:-82px;z-index:4}#ov .gs-x .ib{position:absolute;right:-4px;top:8px;background:rgba(255,255,255,.9);color:#0f1c36}
 #ov .gs-tags{margin:0 0 10px}#ov .gs-tags span{border:0;background:var(--g-soft);color:var(--g-ink);font:700 13px/1.3 var(--fb);padding:6px 11px;letter-spacing:0}#ov .gs-tags .warn{background:var(--g-ye);color:var(--g-yi)}
 #ov .gs-how{margin:0 0 6px;color:var(--g-ink);font-size:15px;line-height:1.65}#ov .gs-how.cut li:nth-child(n+4){display:none}#ov .gs-how .rm-l{margin:0;padding:0}
 #ov .gsheet .si-body{margin:8px 0 0;padding:0;border:0;animation:none}.gs-s{margin-top:16px}.gs-s:first-child{margin-top:6px}.gs-s .hint{margin-top:7px}.gs-s .hint:empty{display:none}
@@ -157,3 +157,15 @@ body.glass .hreq{background:var(--g-solid);border:0;color:var(--g-ink)}body.glas
 .rm .crowd .plist{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rm .pp,.rm .many .pp{height:128px}
 #ov .sheet{max-width:760px;max-height:96svh}.mn-w{columns:2;column-gap:14px}.mn-g{break-inside:avoid}#ov .gs-h{height:104px}#ov .gs-h .rm-art i{font-size:54px}}
 @media (orientation:landscape) and (max-height:300px){.rm-page .top.rm-top{min-height:50px;padding-top:4px;padding-bottom:2px}.rm-hero{height:100px;margin-bottom:-4px}.rm-hb{bottom:4px}.rm-sw{min-height:40px}.rm-set{padding-top:7px;padding-bottom:0}.rm-set em{line-height:24px}.rm-go .gl-btn{min-height:48px}} /* 320 的手机横着：「开始」不用滑就看得到 */
+
+/* 📱 小手机（2026-12-30）：单很长的时候，标题和 × 留在上面，不用滑回去才关得掉 */
+#ov .mn>.sh-h{position:sticky;top:-14px;z-index:4;margin:-8px -16px 8px;padding:8px 16px 6px;background:var(--g-solid)}
+@media (orientation:landscape) and (max-height:520px){#ov .gsheet .gs-h{top:-38px}}
+/* 长名字整个看得到；游戏的一句话不切掉 */
+.rm .pp.lg b{font-size:12.500px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.rm .pp.lg b em{display:none}.rm .pp.lg .rm-ch{height:calc(100% - 55px)}.rm .many .pp.lg b{font-size:12px}
+.rm-hb span{white-space:normal;line-height:18px;border-radius:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+/* 房主那两颗「＋」：矮的手机叠成一格，下面的规则和设置才不会被「开始」盖住 */
+.rm-adds{display:contents}
+@media (max-height:700px) and (orientation:portrait){.rm-adds.two{display:grid;gap:8px;min-width:0}.rm .rm-adds.two .pp.add,.rm .many .rm-adds.two .pp.add{height:auto;min-height:48px;flex-direction:row;gap:4px}.rm .rm-adds.two .pp.add i{font-size:21px;line-height:24px}.rm .rm-adds.two .pp.add b{width:auto;font-size:13.500px}.rm .many .rm-adds.two .pp.add{gap:1px;padding:0 2px}.rm .many .rm-adds.two .pp.add i{font-size:16px}.rm .many .rm-adds.two .pp.add b{font-size:13px}}
+/* 自己出题：键盘出来，那一格和「保存」留在键盘上面 */
+html.kb #ov .sheetbg:has(#wordsIn:focus){top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb #ov .sheet:has(#wordsIn:focus){max-height:100%}html.kb #ov .sheet:has(#wordsIn:focus) :is(.gs-go,.gs-h,.gs-x){display:none}

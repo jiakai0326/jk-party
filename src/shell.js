@@ -1,7 +1,7 @@
   // ═════════ 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我（社交 app 的首页，2026-12-25）═════════
   // 首页整页都在这里画；app.js 的 home() 只收拾干净再叫 shellDraw()。进了房间就是 app.js 的 render()。
   // 别人做的东西（ONLINE 谁在线、AUTH 登入、COVER 封面、CHAL 挑战）有真的就用真的，没有就用下面很小的替身。不可以出现假的人、假的数字。
-  let shT = 'hall', shErr = '', shSeq = 0, shCat = '', shQ = '', shFind = false, shMore = false, shOrder = [];
+  let shT = 'hall', shErr = '', shCodeV = '', shSeq = 0, shCat = '', shQ = '', shFind = false, shMore = false, shOrder = [];
   const shGet = (f, d) => { try { return f() || d; } catch { return d; } };
   const shOnl = () => (window.__jkTest && window.__onl) || shGet(() => ONLINE, null) || window.ONLINE || SH_ONL, shAuth = () => shGet(() => AUTH, null) || window.AUTH || null, shCovr = () => shGet(() => COVER, null) || window.COVER || null, shChal = () => shGet(() => CHAL, null) || window.CHAL || null;
   const SH_ONL = { list: () => [], set() {}, on() {} }; // 替身：不知道别人在不在，就只显示自己
@@ -177,11 +177,12 @@
   }
 
   // ── 开房间 ──
-  function shNew() {
+  function shNew() { // 房间码不对：红字写在那一格下面，打过的字还在（以前整页重来，字没有了，红字在最上面）
+    const bad = shCodeV && shErr && shErr !== LZ_SORRY ? shErr : '';
     const top = shFeat().filter(k => shKeys().includes(k)).slice(0, 9);
-    return `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">开房间</h1></header>${shErrH()}
+    return `<div class="sh-body sh-pg"><header class="sh-ph"><h1 class="gl-h1">开房间</h1></header>${bad ? '' : shErrH()}
       <div class="gl sh-nw"><b>先开空房</b><p class="gl-mu">进去再选游戏，边等朋友边选。</p><button class="gl-btn" id="host">开房间</button>${OFF ? '' : `<button class="sh-sw" id="shPub" role="switch" aria-checked="${!shOpenOK()}"><span><b>只有有房间码的人能进</b><small>关掉：大厅的人看得到，可以直接进来</small></span><i></i></button>`}</div>
-      ${OFF ? '' : `<div class="gl sh-nw"><b>朋友给了房间码？</b><div class="sh-cd"><input id="code" class="sh-in" maxlength="4" placeholder="4 个英文字母" autocapitalize="characters" autocomplete="off" aria-label="房间码"><button class="gl-btn" id="join">进去</button></div></div>`}
+      ${OFF ? '' : `<div class="gl sh-nw"><b>朋友给了房间码？</b><div class="sh-cd"><input id="code" class="sh-in" maxlength="4" placeholder="4 个英文字母" autocapitalize="characters" autocomplete="off" aria-label="房间码" value="${bad ? esc(shCodeV) : ''}"><button class="gl-btn" id="join">进去</button></div><p class="sh-bad" id="cdE" role="alert" ${bad ? '' : 'hidden'}>${esc(bad)}</p></div>`}
       ${shH('选一个马上开', '<button data-go="games">全部游戏</button>')}<div class="sh-g3">${top.map(k => shCard(k)).join('')}</div></div>`;
   }
 
@@ -209,7 +210,15 @@
   const shErrH = () => (shErr ? `<p class="err">${esc(shErr)}</p>` : '') + (shErr === LZ_SORRY ? '<button class="gl-btn" id="lzAg">再下载一次</button>' : '') + (sb ? '' : '<p class="err">联机工具载入失败，检查网络再重新整理。</p>');
 
   // ── 画 ──
-  function shGo(t) { shErr = ''; shT = t; shellDraw(); window.scrollTo(0, 0); }
+  function shGo(t) { shErr = shCodeV = ''; shT = t; shellDraw(); window.scrollTo(0, 0); }
+  // ⌨️ 键盘出来：iPhone 只会把那一格字移上来，下面的「进去」还在键盘后面。这里把那一格连它的按钮整块移上来（键盘的高度变了才再做一次，自己滑的时候不拉回去）
+  let shKbK = '';
+  function shKb() {
+    const v = window.visualViewport, e = document.activeElement; if (!v || !document.documentElement.classList.contains('kb') || !e || !app.contains(e) || !e.closest('.sh')) { shKbK = ''; return; }
+    const k = (e.id || '') + Math.round(v.height); if (k === shKbK) return; shKbK = k; const b = (e.closest('.sh-ne,.in,.gl') || e).getBoundingClientRect(), t = e.getBoundingClientRect(), lo = v.offsetTop + v.height - 12, up = v.offsetTop + 12, d = Math.min(b.bottom - lo, t.top - up); if (d > 0) window.scrollBy(0, Math.ceil(d));
+  }
+  if (window.visualViewport) for (const ev of ['resize', 'scroll']) window.visualViewport.addEventListener(ev, () => setTimeout(shKb, 60));
+  document.addEventListener('focusin', () => setTimeout(shKb, 420)); document.addEventListener('focusout', () => setTimeout(shKb, 180));
   function shellDraw() {
     const room = OFF ? '' : (new URLSearchParams(location.search).get('room') || '').toUpperCase(), nav = (k, t) => `<button data-nav="${k}" class="${shT === k ? 'on' : ''}" ${shT === k ? 'aria-current="page"' : ''}>${shSvg(k)}<span>${t}</span></button>`;
     if (ui.ae && (shT !== 'games' || room)) ui.ae = false; shSeq++; clearTimeout(shActT); shActT = 0; shFigs.clear(); shJobs = []; app.className = 'sh-on';
@@ -235,7 +244,7 @@
     const c = $('#chBig canvas'); if (c) { shFig('me', c, chxVar(me.ch, me.cv), 1); on('chBig', shPick); on('shSkin', shPick); }
     on('shInv', shInvite); on('host', () => shNeed(() => openRoom(''))); on('offGo', () => shNeed(() => openRoom(''))); on('offOn', () => offSet(true)); on('offOff', () => offSet(false)); on('shCode', () => { shGo('new'); const i = $('#code'); if (i) i.focus(); });
     on('noRoom', () => { history.replaceState(null, '', location.pathname); store.del('pg.lastRoom'); shT = 'hall'; home(); });
-    on('join', () => { const v = room || (($('#code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) return home('房间码是 4 个英文字母'); shNeed(() => joinRoom(v)); }); { const i = $('#code'); if (i) i.onkeydown = e => { if (e.key === 'Enter') $('#join').click(); }; }
+    on('join', () => { const v = room || (($('#code') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) { const e = $('#cdE'), i = $('#code'); if (!e) return home('房间码是 4 个英文字母'); e.textContent = v ? '房间码是 4 个英文字母，你打了 ' + v.length + ' 个' : '先打朋友给你的 4 个英文字母'; if (/[^A-Z]/.test(v)) e.textContent = '房间码只有英文字母，A 到 Z'; e.hidden = false; sfx.err(); i.focus(); shKbK = ''; shKb(); return; } shCodeV = room ? '' : v; shNeed(() => joinRoom(v)); }); if (shT === 'new' && !room && shCodeV && shErr) { const e = $('#cdE'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); } { const i = $('#code'); if (i) i.onkeydown = e => { if (e.key === 'Enter') $('#join').click(); }; }
     on('resume', () => shNeed(() => joinRoom(last)));
     if (!room && shT === 'hall') { shStage(shPeople()); shBindRooms(); dpHall(); }
     if (room) shLinkWho(room);

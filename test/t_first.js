@@ -30,7 +30,7 @@ const { boot, sleep, done, browser, raw, url, db } = require('./lib_live'), fs =
   const c2 = await pg(); await c2.goto(base + '?chal=' + cd); await c2.waitForSelector('#auBk'); await c2.click('#auBk'); await c2.click('#host'); await login(c2, 'c2@test.local', '阿草'); await c2.waitForSelector('.lobby'); say('返回以后按「开房间」：照他按的开房间', !(await c2.$('#chYes')));
   // 房间已经关了
   const d = await pg(); await d.goto(base + '?room=QQQQ'); await login(d, 'd@test.local', '阿新'); await d.waitForSelector('.err'); b = { t: (await txt(d)).slice(0, 160), q: await d.evaluate(() => location.search), nav: !!(await d.$('[data-nav=games]')) }; say('链接的房间关了：讲清楚，直接到大厅，不会卡在「进去玩」', /房间已经关了/.test(b.t) && !b.q && b.nav, b);
-  await d.click('[data-nav=new]'); await d.fill('#code', 'ZZZZ'); await d.click('#join'); await d.waitForSelector('.err'); say('自己打错房间码：还是问他房间码对吗', /房间码对吗/.test(await txt(d)));
+  await d.click('[data-nav=new]'); await d.fill('#code', 'ZZZZ'); await d.click('#join'); await d.waitForSelector('#cdE:not([hidden])'); /* 红字在那一格下面（2026-12-30 搬下来的） */ say('自己打错房间码：还是问他房间码对吗', /房间码对吗/.test(await txt(d)));
   // 第二天：昨天的房间没有了
   await d.click('[data-nav=new]'); await d.click('#host'); await d.waitForSelector('.lobby'); const d2 = await raw(d.context()); await d.close(); await sleep(200); db().ndg_rooms.length = 0; await d2.goto(base); await d2.waitForSelector('#resume'); await d2.click('#resume'); await d2.waitForSelector('.err'); b = await txt(d2); say('第二天按「回到刚才的房间」：说已经关了', /房间已经关了/.test(b) && !/房间码对吗/.test(b), b.slice(0, 120));
   console.log(bad ? 'BAD ' + bad : 'ALL OK'); const e = await done(); console.log('ERRORS', e); process.exit(bad || e.length ? 1 : 0);

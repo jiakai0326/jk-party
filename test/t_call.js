@@ -22,7 +22,7 @@ const raw = (c, p) => c.ev(p => window.__party.x('ol').ch.send({ type: 'broadcas
   // 2. 20 秒内不能一直叫（测试里是 6 秒）
   const r2 = await X(a, `ONLINE.call(${JSON.stringify(idb)})`); await sleep(400); say('calling again right away: refused with a reason, nothing sent', /秒后/.test(r2) && srv.bcs.length === 1, r2 + ' ' + srv.bcs.length);
   // 3. b 按进去
-  await b.page.click('#clGo'); say('b taps 进去: he is in a\'s room', (await until(async () => (await X(b, 'code')) === codeA && (await X(b, '!!S')))) && !(await card(b)), await X(b, 'code'));
+  await b.page.evaluate(() => { const d = document.createElement('div'); d.className = 'sheetbg ch-sb'; d.innerHTML = '<div class="sheet">取消这个挑战？</div>'; document.body.appendChild(d); }); await b.page.click('#clGo'); say('b taps 进去: he is in a\'s room', (await until(async () => (await X(b, 'code')) === codeA && (await X(b, '!!S')))) && !(await card(b)), await X(b, 'code')); say('　还开着的挑战单跟着收掉，不会盖住房间', !(await b.page.$('.ch-sb')));
   await b.page.waitForSelector('.lobby');
 
   // 4. c 在玩：只有上面一条，按不到；玩完才弹卡
