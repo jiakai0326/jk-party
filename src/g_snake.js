@@ -60,7 +60,7 @@
     const loop = now => {
       if (!sn || sn.key !== key) return;
       sn.raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (now - last < 10) return; /* 120 格的手机隔一格才画（= 60 格）：多画一倍只会发烫，90 格照旧 */ const dt = Math.min(0.1, (now - last) / 1000); last = now;
       const G2 = S && S.g; if (!G2 || G2.seed !== g.seed) return;
       try {
         const left = sn.local + G2.dur * 1000 - now, c = Math.ceil((sn.local - now) / 1000), z = Math.ceil(left / 1000);

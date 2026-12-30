@@ -4053,7 +4053,7 @@
     return hit;
   }
   let ft = null;
-  function ftStop() { if (ft) { cancelAnimationFrame(ft.raf); clearInterval(ft.iv); window.removeEventListener('keydown', ft.kd); window.removeEventListener('keyup', ft.ku); ft = null; } }
+  function ftStop() { if (ft) { cancelAnimationFrame(ft.raf); clearInterval(ft.iv); window.removeEventListener('keydown', ft.kd); window.removeEventListener('keyup', ft.ku); ft = null; ftFree(); } }
   const ftRingOf = (g, id) => g.rings.findIndex(r => r.ids.includes(id));
   const ftSeatA = (n, i) => -Math.PI / 2 + Math.PI + (i / n) * Math.PI * 2; // 第一个位子在后面（下面）
   const ftNewRing = (k, n, coop, hell) => ({ x: n > 1 ? (k ? 110 : -110) : 0, y: 0, vx: 0, vy: 0, th: 0, om: 0, dead: 0, inv: 0, lives: coop ? (hell ? FT_HELL_LIVES : FT_LIVES) : 0, cp: 0, buff: 0, out: false });
@@ -4069,7 +4069,7 @@
     ft.kd = e => { if (e.key in kmap) { ft.my.dir = kmap[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowUp') { ft.my.hold = true; e.preventDefault(); } };
     ft.ku = e => { if (e.key in kmap && ft.my.dir === kmap[e.key]) ft.my.dir = 0; if (e.key === ' ' || e.key === 'ArrowUp') ft.my.hold = false; };
     window.addEventListener('keydown', ft.kd); window.addEventListener('keyup', ft.ku);
-    const loop = () => { if (!ft || ft.key !== key) return; ftFrame(); ft.raf = requestAnimationFrame(loop); };
+    const loop = now => { if (!ft || ft.key !== key) return; ft.raf = requestAnimationFrame(loop); if (now - (ft.tk || 0) >= 10) { ft.tk = now; ftFrame(); } }; // 120 格的手机隔一格才画（= 60 格）
     ft.raf = requestAnimationFrame(loop);
     return ft;
   }
