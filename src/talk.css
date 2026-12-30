@@ -128,3 +128,8 @@
 .tk-mind .tk-bar{gap:4px;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}.tk-mind .tk-bar>*{flex:none}.tk-mind .tk-nl{height:26px;margin-top:0}.tk-mind .tk-say{font-size:13px;line-height:1.35}.tk-mind .tk-bar .myn{padding:6px 0 0}.tk-mind .tk-bar .myn.many{gap:4px}.tk-mind .tk-bar .myn.many .nc{width:38px;height:36px;font-size:16px;border-radius:7px}
 .tk-mind .tk-bar .btn{min-height:44px;padding:6px 8px;font-size:17px;white-space:nowrap}.tk-mind .tk-bar .link{min-height:32px;padding:2px 4px;font-size:12px;white-space:nowrap}.tk-mind .tk-near{font-size:18px;padding:3px 12px;bottom:0}.tk-mind .tk-pile .hist{display:none}.tk-mind .tk-hd .nb{width:7px;height:10px}
 }
+.tk-mind .sq .tk-near{display:none}
+@media (orientation:landscape) and (max-height:340px){
+.tk-mind.s-play .tk-men{--h:58px}.tk-mind.s-play .tk-men.r2,.tk-mind.s-play .tk-men.r3{--h:42px}.tk-mind.s-lvl .tk-men,.tk-mind.s-over .tk-men{--h:76px}.tk-mind.s-lvl .tk-men.r2,.tk-mind.s-over .tk-men.r2,.tk-mind.s-lvl .tk-men.r3,.tk-mind.s-over .tk-men.r3{--h:52px}
+.tk-mind .tk-end h3{font-size:22px}.tk-mind .tk-end p{margin-top:3px;font-size:13px}.tk-mind .tk-end p b{font-size:16px}.tk-mind .votebox{padding:6px 8px;font-size:13px}.tk-mind .sq .tk-pile .nc.big{width:48px;height:56px;font-size:26px}
+}
