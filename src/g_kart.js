@@ -527,10 +527,10 @@
   function katKeep(G, now, el) {
     if (now - (kat.kept || 0) < 1000 || G.ph !== 'play' || !kat.me || katLocal(G)) return; kat.kept = now;
     const c = o => { const q = { ...o }; delete q.seen; delete q.sent; return q; }, b = {}; if (role === 'host') for (const id in kat.bots) b[id] = c(kat.bots[id]);
-    try { sessionStorage.setItem('katMe', JSON.stringify({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b, st: kat.st })); } catch {}
+    rel.put('kart:' + kat.key, () => ({ k: kat.key, at: Date.now(), e: el, me: c(kat.me), b, st: kat.st }), 1); // 用 rel：关掉分页、从链接再开也接得上（以前 sessionStorage 是空的，回到起点）
   }
   function katBack(g) {
-    try { const q = JSON.parse(sessionStorage.getItem('katMe') || 'null'); if (!q || q.k !== kat.key || !kat.me || g.ph !== 'play') return; kat.old = q; if (q.st) kat.st = q.st; kat.gone = 1; Object.assign(kat.me, q.me, { v: Math.min(7, q.me.v) }); const e = q.e + Math.max(0, Date.now() - q.at) / 1000; if (e > katEl(g)) kat.tOff += e - katEl(g); } catch {}
+    try { const q = rel.get('kart:' + kat.key); if (!q || q.k !== kat.key || !kat.me || g.ph !== 'play') return; kat.old = q; if (q.st) kat.st = q.st; kat.gone = 1; Object.assign(kat.me, q.me, { v: Math.min(7, q.me.v) }); const e = q.e + Math.max(0, Date.now() - q.at) / 1000; if (e > katEl(g)) kat.tOff += e - katEl(g); } catch {}
   }
 
   // ── 开一局 / 收掉 ──
