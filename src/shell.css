@@ -42,7 +42,7 @@ body.glass:has(.sh-on)::before,body.glass:has(.sh-bd)::before{background:linear-
 .gl-nav .add{color:var(--g-ink)}.gl-nav .add.on{color:var(--g-pr)}
 .gl-nav .add i{position:absolute;top:-12px;width:54px;height:48px;border-radius:18px;font:700 28px/46px var(--fb);font-style:normal;text-align:center;color:var(--g-on);background:linear-gradient(170deg,var(--g-pr2),var(--g-pr) 58%);box-shadow:inset 0 1px 0 var(--g-edge),0 8px 18px var(--g-sh)}
 .gl-nav button:active{opacity:.7}
-html.kb .gl-nav{display:none}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb .sh-sheet{max-height:100%;margin-bottom:0} /* 键盘出来：单缩到看得到的高度，「存」才不会在键盘后面 */
+html.kb .gl-nav{display:none}html.kb .sh main{padding-bottom:calc(100lvh - var(--vvh) + 24px)}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb .sh-sheet{max-height:100%;margin-bottom:0} /* 键盘出来：单缩到看得到的高度，「存」才不会在键盘后面 */
 
 /* 大厅的广场 */
 .sh-hero{position:relative;height:clamp(324px,43svh,364px);overflow:hidden}
@@ -150,6 +150,7 @@ html.kb .gl-nav{display:none}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:va
 .sh-sheet{position:relative;width:100%;max-width:520px;max-height:88svh;overflow:auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--g-solid);color:var(--g-ink);box-shadow:inset 0 1px 0 var(--g-hi);animation:shup .22s cubic-bezier(.2,.8,.2,1);font-family:var(--fb)}
 @keyframes shup{from{transform:translateY(40px);opacity:0}}
 .sh-sheet h3{font:900 22px/1.3 var(--fb);padding-right:44px}.sh-sheet>.gl-mu{margin:4px 0 14px}.sh-sheet .gl-btn+.gl-btn{margin-top:10px}.sh-sheet .gl-btn+.cen{margin:8px 0 0}.sh-sheet .sh-in{margin-bottom:10px}
+.sh-sheet:not(.gd)>.sh-x{position:sticky;float:right;top:-10px;margin:-10px -6px -34px 0} /* 单很长也一直看得到 × */
 .sh-x{position:absolute;z-index:3;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--sh-tag);color:var(--g-ink);font:600 24px/1 var(--fb);box-shadow:0 2px 8px var(--g-sh)}
 .sh-pc{text-align:center;padding-bottom:10px}.sh-pd{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:var(--g-ln);color:var(--g-ink);font:700 14px/1.3 var(--fb)}.sh-pst{min-height:60px;margin:0 0 14px;padding:4px 8px 12px;border-radius:20px;background:var(--g-ln)}.sh-pst>.gl-mu{margin:0;padding-top:12px}.sh-pst .sh-st+.gl-mu{padding-top:6px}.sh-pb .gl-btn{margin:0}.sh-pb .gl-btn+.gl-btn{margin-top:0}.sh-pc canvas{display:block;margin:-6px auto 0;width:190px;height:180px}.sh-pc h3{padding:0 44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-ls{margin-top:8px}.sh-li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:none;text-align:left;color:var(--g-ink);opacity:1}.sh-li+.sh-li{border-top:1px solid var(--g-ln)}.sh-li .tx{min-width:0;flex:1}.sh-li b{display:block;font:700 16px/1.3 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-li small{font-size:14px;color:var(--g-mu)}
@@ -195,7 +196,7 @@ body.glass .sh-bd .mystats div{background:var(--g-hi2)}body.glass .sh-bd .mystat
   .sh-sheet{max-height:96svh;border-radius:24px;margin-bottom:2svh}.gd>.sh-cov{height:96px}.gd>.sh-cov i{font-size:56px}.sh-pc canvas{width:130px;height:122px}
 }
 @media (prefers-reduced-motion:reduce){.sh main,.sh-bg,.sh-sheet{animation:none}.sh-p{transition:none}}
-.sh-bad{color:var(--g-dn);font-size:14px;font-weight:700;margin:10px 0}
+#cdE{margin:10px 2px 0}.sh-bad{color:var(--g-dn);font-size:14px;font-weight:700;margin:10px 0}
 .sh-hero{isolation:isolate} /* 大厅画面里的层级只在里面算，不会盖住弹出来的卡 */
 /* 320 的手机：后面那排的名字放头上（放脚下会被前面的人盖住），前面的名字短一点；工具条在的时候广场矮一点，第一颗「进去」才不会在导航后面 */
 @media (max-width:374px),(orientation:landscape) and (max-height:300px){.sh-p.B b{order:-1;margin:0 0 2px}.sh-p[data-u]{--h:75px!important}.sh-p[data-u] b{max-width:58px;padding:2px 6px 3px}.sh-p[data-u] .bub{max-width:68px;padding:4px 7px}.sh-p.B{--h:64px!important;bottom:98px!important}.sh[data-t=hall] .sh-p.meP{width:52px;--h:92px}}
