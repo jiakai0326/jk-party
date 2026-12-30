@@ -22,7 +22,7 @@ const KEYS = (process.env.KEYS || 'hao,kart,hoop,snipe,bow,shoot,sumo,tetris,pon
     await a.ev(() => document.getElementById('menuBtn').click()); await sleep(500); const r1 = await rate(2500); const still = await a.ev(() => !!document.querySelector('#ov #menuBox'));
     if (is3) say(`[${k}] menu over a running game: 3D nearly stops`, still && r1.d3 <= 10 && (r0.d3 < 14 || r1.d3 < r0.d3 * 0.7), JSON.stringify([r0, r1]));
     else say(`[${k}] menu over a running game: at most 32 a second`, still && r1.d2 <= 33, JSON.stringify([r0, r1]));
-    await a.ev(() => document.getElementById('menuX').click()); await sleep(400); const r2 = await rate(2000); say(`[${k}] menu closed: full speed again`, all(r2) >= all(r0) * 0.6 || all(r2) > 24, JSON.stringify(r2));
+    await a.ev(() => document.getElementById('menuX').click()); await sleep(400); const r2 = await rate(2000), ck = await a.ev(() => window.__party.x('COV').k); /* 没有显卡的机器：碰碰车没开菜单也会自己从 13 格掉到 3 到 8 格（2026-12-30 对照过），所以慢的时候看省电有没有真的关掉：k 是 0、3D 跟着每一格画 */ say(`[${k}] menu closed: full speed again`, all(r2) >= all(r0) * 0.6 || all(r2) > 24 || (is3 && ck === 0 && r2.d3 >= 2 && r2.d3 >= r2.d2 * 0.9), JSON.stringify([r2, ck]));
     // 换人物盖着：人物自己照样动
     if (k === KEYS[0]) { await a.ev(() => window.__party.x('charOpen')()); await sleep(1500); const p = await a.ev(async () => { const c = document.querySelector('.chx-pk'); return !!c; }), r = await rate(2000); say(`[${k}] character picker over the game: the picker still moves`, p && all(r) > 2.5 /* 停住 = 0。GitHub 的慢机器只画得到 3.8 到 4.8 格（v0.68 到 v0.72 都是），5 会偶尔红 */, JSON.stringify(r)); await a.ev(() => document.getElementById('chxX').click()); await sleep(400); }
     // 打完，成绩卡盖满

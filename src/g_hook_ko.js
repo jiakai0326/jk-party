@@ -100,7 +100,7 @@
   const gkoRk = (x, y, z, [a, b, r]) => r * 0.93 * (1 + 0.14 * Math.sin((x * 0.21 + y * 0.37 + z * 0.53) * r / (Math.hypot(x, y, z) || 1) + a + b)); // 石头那个方向有多大
   let gkoHit = 0; // 上一次是哪一条线被挡：先试它，很快就知道不行
   function gouKoHid(fk, sp, B, m, max) {
-    const hk = !!fk.h, U = GOU_CH, c = Math.cos(sp.A), n = Math.sin(sp.A), R = GM.rocks, my = GM.my; L = gouKoRay(hk), N = L.length, j0 = gkoHit % N; let hit = 0;
+    const hk = !!fk.h, U = GOU_CH, c = Math.cos(sp.A), n = Math.sin(sp.A), R = GM.rocks, my = GM.my, L = gouKoRay(hk), N = L.length, j0 = gkoHit % N; let hit = 0;
     for (let j = 0; j < N; j++) {
       const [a, b, d, u, v, e, up] = L[(j + j0) % N], X = hk ? sp.x : fk.x + (sp.x - fk.x) * e, Z = hk ? sp.y : fk.y + (sp.y - fk.y) * e, z = d * sp.q, x0 = X + (a * c - z * n) * U, z0 = Z + (a * n + z * c) * U, y0 = (b + up * (sp.up || 0)) * U, dx = X + u * c * U - x0, dy = v * U - y0, dz = Z + u * n * U - z0, T = 1 - 26 / Math.hypot(dx, dy, dz); let on = 0;
       for (let i = 0; i < R.length && !on; i++) { const r = R[i][2], rr = (my ? r : r * 1.12) + m, g = rr / ((my ? r * 1.1 : r * 0.85) + m), cy = (my ? r * 0.7 : r * 0.5), px = x0 - R[i][0], py = (y0 - cy) * g, pz = z0 - R[i][1], gy = dy * g, k = clamp(-(px * dx + py * gy + pz * dz) / (dx * dx + gy * gy + dz * dz), 0, T), ex = px + dx * k, ey = py + gy * k, ez = pz + dz * k, D = Math.hypot(ex, ey, ez); if (D < rr && (m || Math.hypot(px, py, pz) > (my ? r : gkoRk(px, py, pz, R[i]) * 1.04)) && (my || m || D < 1 || D < gkoRk(ex, ey, ez, R[i]))) on = 1; } // 石头凹凸跟 g_hook.js 做石头那条一样；镜头刚好在石头 / 墙里面 = 画面看得穿，不算挡

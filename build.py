@@ -11,16 +11,20 @@ if _nv!=sorted(_nv,key=_k,reverse=True) or len(set(_nv))!=len(_nv): sys.exit('bu
 t=open('src/tpl.html',encoding='utf8').read()
 app=open('src/offline.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()  # offline.js 要先跑（✈️ 离线模式）
 # 插在 app.js 的「MAIN」前面（同一个 IIFE 里，可以用 app.js 的东西）：g_new4 第四批合作游戏、g_cam 镜头大逃杀、g_pong 手挥大乒乓、g_hao 头顶号码、g_bow 手势射箭、g_hoop 手势投篮、g_hook 勾勾乐、mic 开麦
-extra='\n'.join(open('src/'+f,encoding='utf8').read() for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin_bond.js','look_2.js','look_5.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_escape3.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','g_wall.js','g_street.js','g_crown.js','g_plane.js','g_plane2.js','g_plane4.js','g_plane5.js','g_plane6.js','g_plane3.js','g_bump.js','g_talk.js','g_crew.js','g_mini.js','g_fart2.js','g_ndg2.js','look_7.js','look_8.js','g_shoot.js','g_snake.js','g_six1.js','g_five1.js','mic.js','g_five2.js','g_four1.js'] if __import__('os').path.exists('src/'+f))
+# 💤 用到才读（src/lazy）：LZ(文件) = 这个文件的大 function 搬去旁边那一包，第一次用到才读。新的 g_xxx 自动算；大厅会用到的文件写在 LZ_NO
+LZ_NO={'chx','adminedit','mic','bgk','ppl','sk'}  # 这里不写 .js：test/lib_room.js 照这份 build.py 里 .js 出现的次序接文件
+LZ_KEEP='azDef,coActs,czDef,gfxRaf,n4Def,ez3Free,cmLoad3,cm3Free,gfxHide,gfxTick,gfxMkGo,gfxMkOff,gfxWait,zjPreHTML'  # 大厅、开机就会用到的 function（逗号隔开），留在原位。t_open1 会讲是哪一个
+LZ=lambda f,s: "\n'@lz%s';\n" % ('' if f[:-3] in LZ_NO else ' '+f)+s+"\n'@lz';\n"
+extra='\n'.join(LZ(f,open('src/'+f,encoding='utf8').read()) for f in ['chx.js','wk.js','sk.js','my.js','bgk.js','ppl.js','skin_bond.js','look_2.js','look_5.js','g_new4.js','g_cam.js','g_pong.js','g_hao.js','g_bow.js','g_hoop.js','g_dunk.js','hook_snd.js','g_hook.js','g_hook_ko.js','g_escape.js','g_escape3.js','g_snipe.js','g_zap.js','cup.js','g_poolcup.js','g_pool.js','g_bond.js','adminedit.js','g_kart.js','g_rush.js','g_horde.js','g_move.js','g_hide.js','g_mozzie.js','g_wall.js','g_street.js','g_crown.js','g_plane.js','g_plane2.js','g_plane4.js','g_plane5.js','g_plane6.js','g_plane3.js','g_bump.js','g_talk.js','g_crew.js','g_mini.js','g_fart2.js','g_ndg2.js','look_7.js','look_8.js','g_shoot.js','g_snake.js','g_six1.js','g_five1.js','mic.js','g_five2.js','g_four1.js'] if __import__('os').path.exists('src/'+f))
 css=open('src/app.css',encoding='utf8').read()
 import os
 for f in ['extra2.css','extra3.css','premium.css','talk.css','look_7.css','look_8.css']:
     if os.path.exists('src/'+f): css+=open('src/'+f,encoding='utf8').read()
 extra+='\n'+open('src/snd.js',encoding='utf8').read(); css+=open('src/snd.css',encoding='utf8').read()  # 🔈 没有声音的小牌子和修理卡
-extra+='\n'+open('src/look_3.js',encoding='utf8').read()  # look_3：跑道、木头人、龙舟、跳绳、赶羊的画面
-extra+='\n'+open('src/g_hook_rate.js',encoding='utf8').read()  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
+extra+=LZ('look_3.js',open('src/look_3.js',encoding='utf8').read())  # look_3：跑道、木头人、龙舟、跳绳、赶羊的画面
+extra+=LZ('g_hook_rate.js',open('src/g_hook_rate.js',encoding='utf8').read())  # 勾勾乐的数据和评分（自己一行，几个分支才不会撞）
 extra+='\n'+open('src/away.js',encoding='utf8').read()  # 📡 有人断线：先帮他玩 / 换房主
-extra+='\n'+open('src/look_1.js',encoding='utf8').read()  # 🎨 LOOK1：叠高楼、别踩白块、眼力王的画面
+extra+=LZ('look_1.js',open('src/look_1.js',encoding='utf8').read())  # 🎨 LOOK1：叠高楼、别踩白块、眼力王的画面
 extra+='\n'+open('src/room.js',encoding='utf8').read()  # 🏠 房间、换游戏、准备、菜单的画面
 extra+='\n'+open('src/shell.js',encoding='utf8').read()  # 🏠 外壳：大厅 / 游戏 / 开房间 / 挑战 / 我
 extra+='\n'+open('src/data.js',encoding='utf8').read()  # 📈 大家的数据：「我」页、个人卡、朋友今天
@@ -53,6 +57,9 @@ import hashlib, json
 _cv={f[:-5]:hashlib.md5(open('covers/'+f,'rb').read()).hexdigest()[:6] for f in (sorted(os.listdir('covers')) if os.path.isdir('covers') else []) if f.endswith('.webp')}
 extra+='\n'+open('src/covers.js',encoding='utf8').read().replace('__COVERS__',json.dumps(_cv,separators=(',',':')),1)
 MARK='  // ═══ MAIN ═══'
+_i=app.index('  // ═════════ 牌桌'); _j=app.index(MARK); _n=[0]  # app.js 里的旧游戏：每一节一个标记（lazy.js 会把小的合起来）
+def _mk(m): _n[0]+=1; return "  '@lz a%d';\n"%_n[0]+m[0]
+app=app[:_i]+re.sub(r'^  // ═{5,} ',_mk,app[_i:_j],flags=re.M)+"  '@lz';\n"+app[_j:]
 if extra:
     assert MARK in app; app=app.replace(MARK, extra+'\n'+MARK,1)
 # 🧷 最外层的 function 同名：后面的会静静盖掉前面的（2026-12-25 大厅盖掉大乱斗的 shDraw），有就停
@@ -97,12 +104,18 @@ def squeeze(js,name):
     if r.returncode: sys.exit('build.py 停：%s 拿掉注解以后不一样\n%s'%(name,r.stderr.decode('utf8','replace')[:600]))
     return r.stdout.decode('utf8')
 app=squeeze(app,'app'); early=squeeze(early,'early')
-for _s in (app,early):  # iOS 16.4 以前的 Safari 看不懂 (?<=…) 和 (?<!…)：有一个，整份程式就不跑，app 开不了
+_lzn=len(re.findall(r"^'@lz[^'\n]*';$",app,re.M)); lz=[]
+if shutil.which('node'):
+    _r=subprocess.run(['node','--no-warnings','--expose-internals','src/lazy.js',str(_lzn),LZ_KEEP],input=app.encode('utf8'),capture_output=True)
+    if _r.returncode: sys.exit('build.py 停：搬「用到才读」的时候\n'+_r.stderr.decode('utf8','replace')[:1500])
+    _z=json.loads(_r.stdout.decode('utf8')); print('💤 app %d → %d，搬走 %d 包 %d'%(len(app),len(_z['main']),len(_z['parts']),sum(map(len,_z['parts'])))); app=_z['main']; lz=_z['parts']
+    if '-v' in sys.argv: print('\n'.join(' '.join(map(str,x)) for x in _z['info'])); print(_z['games'])
+for _s in (app,early,*lz):  # iOS 16.4 以前的 Safari 看不懂 (?<=…) 和 (?<!…)：有一个，整份程式就不跑，app 开不了
     if '(?<=' in _s or '(?<!' in _s: sys.exit('build.py 停：程式里有 (?<= 或 (?<! ，旧 iPhone 会整个开不了，换个写法')
 assert '</script' not in early.lower() and app.count('// ═══ chx.js')==1 and app.count('// ═══ chx 只在页面 ═══')==1  # chx.js 的 Worker 靠这两行找自己的程式
-out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('/*APP*/',app,1)
+out=t.replace('/*CSS0*/',css0,1).replace('/*CSS*/',css,1).replace('/*EARLY*/',early,1).replace('<!--LZ-->',''.join('<script type="text/plain" id="lz%d">%s</script>\n'%(i,x) for i,x in enumerate(lz)),1).replace('/*APP*/',app,1)
 assert out.count('__JKP_VER__')==1; out=out.replace('__JKP_VER__',VERSION)
-assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(len(out)))
+assert out.count('__ALL__')==1; out=out.replace('__ALL__',str(out.index('<script type="text/plain" id="lz')))  # 下载到大厅出来为止有多长（后面是游戏，大厅先出来）
 open('version.json','w',encoding='utf8',newline='\n').write('{"v":"%s"}\n' % VERSION)  # 开着不关的人靠这个小文件知道有新版；上线时跟 index.html 一起 commit
 _d=[v for v in _nv if _k(v)>_k(VERSION)]
 print('news: v%s ok'%VERSION + (('，草稿（玩家还看不到）：'+', '.join(_d)) if _d else ''))
