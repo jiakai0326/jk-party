@@ -5356,13 +5356,59 @@
     if (!tiles.some((t, l) => t && !blocks.includes(l))) blocks.length = 0;
     return { off, tiles, blocks };
   }
+  // 跑道（第三版，2026-12-30，g.tr === 3）：一样先定主路，再放障碍，但是一段一段有花样：连续急转、方块之字门、一格宽的桥、方块夹道、左右跑的方块、斜坡飞过大洞。
+  // 换边的空地 = 看到到动手 LAG 秒 + 横移要的时间（算上弯道会把球往外带），再乘 slK（越远越少）。左右跑的方块只在主路外面跑，跑到哪里只看自己的球滚到几米，所以每个人、几时到都一样。
+  // 改数字后跑 node test/t_slope_path.js，死路要 0 条。
+  const slV3 = z => 9 + 19 * (1 - Math.exp(-z / 600)) + 10 * (1 - Math.exp(-z / 2600)); // 滚到 z 米时多快：150 m 约 14，800 m 约 26，1400 m 约 30，封顶 38
+  const slD3 = z => (z < 120 ? 0 : z < 300 ? (z - 120) / 600 : z < 800 ? 0.3 + (z - 300) * 0.0007 : z < 1400 ? 0.65 + (z - 800) * 0.0007 : Math.min(1.35, 1.07 + (z - 1400) / 5000)); // 难度：0 = 刚开始，1 = 1400 m，之后还会慢慢加
+  const slK = d => Math.max(1.05, 2.2 - d * 1.15);
+  const slBend = (seed, z) => (Math.cos(z * 0.021 + (seed % 7)) * 0.0462 + Math.cos(z * 0.0071 + (seed % 3)) * 0.0213) * Math.min(1, z / 260); // 每一米往旁边弯多少
+  const slMv = (m, bz) => m.a + (m.b - m.a) * (0.5 + 0.5 * Math.sin(m.p + bz * m.w)); // 会跑的方块现在在第几格（球滚到 bz 米的时候）
+  const slTr3 = new Map();
+  function slRow3(seed, z) {
+    let t = slTr3.get(seed); if (!t) { if (slTr3.size > 3) slTr3.clear(); slTr3.set(seed, (t = { r: rng32(seed * 17 + 3), rows: [], c: 1, w: 2, off: 0, k: 1, last: '' })); }
+    while (t.rows.length <= z + 1) slSeg3(seed, t);
+    return t.rows[Math.max(0, z)];
+  }
+  function slSeg3(seed, t) {
+    const r = t.r, z0 = t.rows.length, d = slD3(z0), v = slV3(z0), all = SL.LANES, ri = n => Math.floor(r() * n);
+    let want = 1; /* 弯道：桥和斜坡要直，其他照弯 */
+    const put = (c, w, x) => { const z = t.rows.length; t.k += (want - t.k) * 0.12; t.off += slBend(seed, z) * t.k; const o = { off: t.off, tiles: [true, true, true, true, true], blocks: [], c, w, s: t.last, ...x }; t.rows.push(o); return o; };
+    const line = (n, lo, hi, kind, c, w) => { /* 铺 n 行：lo～hi 一定空。kind：gate 旁边是洞、wall 旁边是方块、alley 隔一行一个方块、open 全空、没有写 = 旁边随便放 */
+      for (let i = 0; i < n; i++) {
+        const o = put(c, w); if (kind === 'open') continue;
+        for (let l = 0; l < all; l++) { const x = r(); if (l >= lo && l <= hi) continue; if (kind === 'gate') o.tiles[l] = false; else if (kind === 'wall' || (kind === 'alley' && i % 3 === 0 && (l === lo - 1 || l === hi + 1))) o.blocks.push(l); else if (!kind && z0 > 60) { if (x < 0.008 + d * 0.08) o.tiles[l] = false; else if (x > 0.985 - d * 0.035) o.blocks.push(l); } }
+      }
+    };
+    const go = (c, w, kind, more) => { /* 换去新的主路：中间留够空地 */
+      const z = t.rows.length, vv = slV3(z), dist = Math.abs(c + w / 2 - t.c - t.w / 2) + 0.3, dr = 0.07 * vv * Math.max(t.k, want), n = Math.max(4, Math.ceil(vv * (0.47 + dist / (SL.STEER - dr)) * (slK(d) + (more || 0))));
+      line(n, Math.min(t.c - (t.w === 1), c), Math.max(t.c + t.w - (t.w > 1), c + w - 1), kind, c, w); /* 从一格宽出来：左右多空一格，弯道带出去一点也不会撞 */ t.c = c; t.w = w;
+    };
+    const side = min => { const a = []; for (let c = 0; c <= all - 2; c++) if (Math.abs(c + 1 - t.c - t.w / 2) >= min) a.push(c); return a.length ? a[ri(a.length)] : t.c < 2 ? 3 : 0; }; /* 新的主路，离现在至少几格 */
+    if (!z0) { line(18, 0, 4, 'open', 1, 2); return; }
+    const L = ['zig', 'door']; if (z0 > 150) L.push('mover', 'jump'); if (z0 > 300) L.push('bridge', 'alley'); if (z0 > 700) L.push('zig', 'door', 'zig', 'door', 'mover');
+    const P = L.filter(x => x !== t.last), what = z0 < 60 ? 'rest' : P[ri(P.length)]; if (what !== 'rest') t.last = what;
+    if (what === 'zig' || what === 'door') { const k = z0 < 150 ? 1 : 2 + ri(2 + Math.round(d * 2)); for (let i = 0; i < k; i++) { if (r() < (d - 0.65) * 1.2) { const c = side(1.1); want = 0.25; go(clamp(c + ri(2), 1, 3), 1, '', 0.3); } /* 远了会有只开一格的门 */ else go(side(r() < d * 1.1 ? 1.6 : 0.6), 2); line(what === 'door' ? 1 + ri(2) : Math.max(2, Math.round(v * (0.1 + r() * 0.08))), t.c, t.c + t.w - 1, what === 'door' ? 'wall' : 'gate', t.c, t.w); want = 1; } }
+    else if (what === 'bridge') { want = 0; const c = clamp(t.c + ri(2) + (r() < 0.5 ? -1 : 1) * ri(2), 1, 3); /* 一格宽的都不贴边 */ go(c, 1, '', 0.35); line(Math.round(v * (0.55 + Math.min(1, d) * 0.45 + r() * 0.3)), c, c, 'gate', c, 1); want = 1; t.c = clamp(c - ri(2), 0, all - 2); t.w = 2; line(Math.round(v * 0.35), c - 1, c + 1, '', t.c, 2); }
+    else if (what === 'alley') { const k = 2 + ri(2 + Math.round(d * 2)); go(side(0.6), 2); for (let i = 0; i < k; i++) { line(Math.round(v * (0.2 + r() * 0.15)), t.c, t.c + 1, 'alley', t.c, 2); const c = t.c === 0 ? 1 : t.c === all - 2 ? t.c - 1 : t.c + (r() < 0.5 ? -1 : 1); go(c, 2, 'alley', 0.3 + d * 0.1); } }
+    else if (what === 'mover') { const k = 1 + ri(2 + Math.round(d)); for (let i = 0; i < k; i++) { go(side(d > 0.5 ? 1.6 : 0.6), 2, '', d * 0.12); for (let j = 0, m = 2 + ri(2); j < m; j++) { const mv = [], bl = [], w = (2.6 + r() * 1.6 + d) / v; for (const [a, b] of [[0, t.c - 1], [t.c + 2, all - 1]]) if (b > a) mv.push({ a, b, p: r() * 6.3, w }); else if (a === b) bl.push(a); put(t.c, 2, { mv, blocks: bl }); line(Math.max(3, Math.round(v * 0.16)), t.c, t.c + 1, 'open', t.c, 2); } } }
+    else if (what === 'jump') { want = 0; line(Math.round(v * 0.3), 0, 4, 'open', t.c, t.w); const n = 4, m = Math.round(v * (0.45 + r() * 0.15)), h = 0.6; for (let i = 0; i < n; i++) put(t.c, t.w, { y: (h * i) / n, ramp: 1 }); for (let i = 0; i < m; i++) { const u = i / m; put(t.c, t.w, { tiles: [false, false, false, false, false], y: h * (1 - u) + 3 * u * (1 - u), air: 1 }); } want = 1; line(Math.round(v * 0.35), 0, 4, 'open', t.c, t.w); }
+    line(Math.max(3, Math.round(v * (0.5 - Math.min(1, d) * 0.35))), t.w > 1 ? t.c : t.c - 1, t.c + 1, '', t.c, t.w);
+  }
+  const slY = (seed, z) => { const i = Math.floor(z), a = slR(seed, i).y || 0, b = slR(seed, i + 1).y || 0; return a + (b - a) * (z - i); }; // 球在 z 米的时候多高（斜坡、飞在空中）
+  function slBot3(seed, b, dt) { // 电脑怎样按（第三版）：skill 0～1，低的想得慢、会走神、看得不准
+    const s = b.skill; b.th = (b.th || 0) - dt; b.nap = (b.nap || 0) - dt; if (b.nap > 0) return b.st || 0; if (b.th > 0) return b.st || 0;
+    b.th = 0.05 + (1 - s) * 0.07; if (b.z > 60 && Math.random() < (1 - s) * 0.03) b.nap = 0.15 + Math.random() * 0.4; if (Math.random() < 0.15) b.er = (Math.random() - 0.5) * (1 - s) * 0.9;
+    const row = slR(seed, Math.floor(b.z + b.v * 0.1)), x = row.off - SL.HALF + row.c + row.w / 2 + (b.er || 0) - b.x - b.vx * 0.08; return (b.st = Math.abs(x) < (row.w === 1 ? 0.14 : 0.35) ? 0 : Math.sign(x));
+  }
   const slBot = (row, x) => { const a = row.off - SL.HALF + row.c + 0.45, b = a + 1.1; return x < a ? a : x > b ? b : x; }; // 电脑想去的地方：主路里面最近的位置
+  const SL_COL = [[20, 30, 40, 180, 30, 90], [24, 26, 60, 110, 70, 185], [46, 60, 34, 74, 76, 170], [16, 24, 60, 130, 66, 120], [46, 90, 50, 100, 66, 120], [44, 100, 50, 125, 22, 40]]; // 跑道的颜色，每 500 米换一个（第三版）：红、绿、蓝各「底 + 近的时候加多少」
   let sl = null;
   function slStop() { if (sl) { cancelAnimationFrame(sl.raf); window.removeEventListener('keydown', sl.kd); window.removeEventListener('keyup', sl.ku); sl = null; } }
   function slSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (sl && sl.key === key) return sl; slStop();
-    sl = { key, canvas: document.createElement('canvas'), rows: new Map(), v2: g.tv === 2, me: { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, fall: 0, roll: 0 }, dir: 0, others: {}, bots: {}, last: performance.now(), sent: 0, saved: false };
-    g.ids.filter(isBot).forEach(id => (sl.bots[id] = { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, skill: (g.tv === 2 ? 0.5 : 0.6) + Math.random() * 0.35 }));
+    sl = { key, canvas: document.createElement('canvas'), rows: new Map(), v2: g.tv === 2, v3: g.tv === 2 && g.tr === 3, me: { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, fall: 0, roll: 0 }, dir: 0, others: {}, bots: {}, last: performance.now(), sent: 0, saved: false };
+    g.ids.filter(isBot).forEach(id => (sl.bots[id] = { z: 0, x: 0, vx: 0, v: SL.V0, dead: false, skill: g.tr === 3 ? Math.random() * 0.75 : (g.tv === 2 ? 0.5 : 0.6) + Math.random() * 0.35 }));
     const old = rel.get('slope:' + key), mr = (g.res || {})[me.id]; if (old) Object.assign(sl.me, old, { hold: performance.now() + 1200 }); if (mr != null) Object.assign(sl.me, { z: mr, dead: sl.me.dead || 'hole' }); else if (sl.me.dead && g.ids.includes(me.id)) setTimeout(() => sl && sl.key === key && slSave(g, Math.floor(sl.me.z)), 50); // 重开网页：从那里接着滚（先停 1.2 秒），掉下去的不会又活
     sl.kd = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 1; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 1; };
     sl.ku = e => { if (e.key === 'ArrowLeft' || e.key === 'a') sl.kl = 0; if (e.key === 'ArrowRight' || e.key === 'd') sl.kr = 0; };
@@ -5370,18 +5416,19 @@
     const loop = () => { if (!sl || sl.key !== key) return; slFrame(); sl.raf = requestAnimationFrame(loop); }; sl.raf = requestAnimationFrame(loop);
     return sl;
   }
-  const slR = (seed, z) => { if (sl.v2) return slRow2(seed, z); let r = sl.rows.get(z); if (!r) { r = slRow(seed, z); sl.rows.set(z, r); if (sl.rows.size > 400) sl.rows.delete(sl.rows.keys().next().value); } return r; };
+  const slR = (seed, z) => { if (sl.v3) return slRow3(seed, z); if (sl.v2) return slRow2(seed, z); let r = sl.rows.get(z); if (!r) { r = slRow(seed, z); sl.rows.set(z, r); if (sl.rows.size > 400) sl.rows.delete(sl.rows.keys().next().value); } return r; };
   function slStep(seed, b, steer, dt) { // 一颗球走一步，回传 'hole' | 'block' | null。切成小步：手机一秒 30 张也不会一步跨过洞
     for (let n = Math.max(1, Math.ceil(dt / 0.0125)), h = dt / n; n > 0; n--) { const hit = slStep1(seed, b, steer, h); if (hit) return hit; }
     return null;
   }
   function slStep1(seed, b, steer, dt) {
-    b.v = Math.min(SL.VMAX, b.v + SL.ACC * dt * (1 + b.z / 900)); b.z += b.v * dt;
+    b.v = sl.v3 ? slV3(b.z) : Math.min(SL.VMAX, b.v + SL.ACC * dt * (1 + b.z / 900)); b.z += b.v * dt;
     b.vx += (steer * SL.STEER - b.vx) * Math.min(1, dt * 10); b.x += b.vx * dt;
-    const zi = Math.floor(b.z), f = b.z - zi, row = slR(seed, zi), nx = slR(seed, zi + 1), lx = b.x - row.off - (nx.off - row.off) * f + SL.HALF; // 跟画出来的斜边一样
+    const zi = Math.floor(b.z), f = b.z - zi, row = slR(seed, zi), nx = slR(seed, zi + 1); if (row.air) return null; /* 飞在空中 */ const lx = b.x - row.off - (nx.off - row.off) * f + SL.HALF; // 跟画出来的斜边一样
     const on = (r, x) => { const l = Math.floor(x); return l >= 0 && l < SL.LANES && r.tiles[l]; }, E = 0.16; // 球只擦到边不算掉：左右前后都宽一点
     if (!on(row, lx - E) && !on(row, lx + E) && !(f < E && zi > 0 && on(slR(seed, zi - 1), lx)) && !(f > 1 - E && on(nx, lx))) return 'hole';
     const u = lx - Math.floor(lx); if (row.blocks.includes(Math.floor(lx)) && u > 0.06 && u < 0.94 && f > 0.22 && f < 0.88) return 'block';
+    if (row.mv && f > 0.22 && f < 0.88) for (const q of row.mv) if (Math.abs(lx - 0.5 - slMv(q, b.z)) < 0.44) return 'block';
     return null;
   }
   function slFrame() {
@@ -5397,7 +5444,7 @@
     }
     if (m.dead) { m.fall += dt; if (m.dead === 'hole') m.y = -m.fall * m.fall * 9; }
     // 房主：电脑球
-    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = sl.v2 ? slBot(row, b.x) : best == null ? b.x : best; const steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
+    if (role === 'host' && el >= 0) for (const [id, b] of Object.entries(sl.bots)) { const o = sl.others[id]; if (o && o.z > b.z + 2) { b.z = o.z; b.x = o.x; b.dead = (G.res || {})[id] != null ? 'hole' : false; } /* 刚接手当房主：从大家看到的位置接下去，不是从起点重来 */ if (b.dead) continue; let steer; if (sl.v3) steer = slBot3(G.seed, b, dt); else { const ahead = [1, 2, 3, 4].map(k => slR(G.seed, Math.floor(b.z) + k)); const row = ahead[Math.min(3, Math.floor(b.v / 8))], cur = slR(G.seed, Math.floor(b.z)); let best = null, bd = 99; row.tiles.forEach((t, l) => { if (!t || row.blocks.includes(l)) return; const x = l - SL.HALF + 0.5 + row.off, d = Math.abs(x - b.x); if (d < bd) { bd = d; best = x; } }); const want = sl.v2 ? slBot(row, b.x) : best == null ? b.x : best; steer = Math.random() > b.skill * 1.03 ? (Math.random() < 0.5 ? -1 : 1) : Math.abs(want - b.x) < 0.15 ? 0 : Math.sign(want - b.x); } const hit = slStep(G.seed, b, steer, dt); if (hit) { b.dead = hit; slSave(G, Math.floor(b.z), id); } if (!b.sent || now - b.sent > 200) { b.sent = now; bcast({ t: 'sl', id, z: Math.round(b.z * 10) / 10, x: Math.round(b.x * 100) / 100, d: b.dead ? 1 : 0 }); } sl.others[id] = { z: b.z, x: b.x, d: !!b.dead }; }
     slDraw(G, el);
   }
   function slSave(G, dist, id) { id = id || me.id; saveSure(st => (st.g.seed !== G.seed ? false : slOut(st, id, dist))); }
@@ -5405,7 +5452,7 @@
   function slDraw(G, el) {
     const cv = sl.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const m = sl.me, camZ = m.z - 4.2, camX = m.x * 0.85, hor = H * 0.34, F = Math.min(W, H * 1.2) * 0.9;
+    const m = sl.me, v3 = sl.v3, camZ = m.z - 4.2, camX = m.x * 0.85, hor = H * 0.34, F = Math.min(W, H * 1.2) * 0.9;
     const P = (x, y, z) => { const dz = Math.max(0.05, z - camZ); return [W / 2 + ((x - camX) * F) / dz, hor + ((SL.CAMH - y) * F) / dz]; };
     // 天空
     const sky = ctx.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, '#05010f'); sky.addColorStop(1, '#2a0a3a'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -5414,34 +5461,39 @@
     // 跑道：从远画到近
     const z0 = Math.floor(camZ) + 1, z1 = z0 + SL.VIEW;
     for (let z = z1; z >= z0; z--) {
-      const row = slR(G.seed, z), fade = 1 - (z - camZ) / SL.VIEW;
+      const row = slR(G.seed, z), next = slR(G.seed, z + 1), nx = next.off - row.off, fade = 1 - (z - camZ) / SL.VIEW, y0 = row.ramp ? row.y : 0, y1 = row.ramp ? next.y : 0, k = v3 ? SL_COL[Math.floor(z / 500) % SL_COL.length] : SL_COL[0];
+      ctx.fillStyle = row.ramp ? `rgb(${120 + 135 * fade},${80 + 110 * fade},40)` : v3 && z % 500 === 0 && z ? '#fff' : `rgb(${k[0] + k[1] * fade},${k[2] + k[3] * fade},${k[4] + k[5] * fade})`; ctx.strokeStyle = row.ramp ? `rgba(255,244,200,${0.6 * fade + 0.2})` : `rgba(${k === SL_COL[0] ? '160,255,190' : '205,225,255'},${0.55 * fade + 0.1})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); // 一整行一次画完，连着的格子当一大块，中间只画一条线（比一格一格画省）
       for (let l = 0; l < SL.LANES; l++) {
-        if (!row.tiles[l]) continue; const x0 = l - SL.HALF + row.off, x1 = x0 + 1, next = slR(G.seed, z + 1), nx = next.off - row.off;
-        const a = P(x0, 0, z), b = P(x1, 0, z), c = P(x1 + nx, 0, z + 1), d = P(x0 + nx, 0, z + 1);
-        ctx.fillStyle = `rgba(${20 + 30 * fade},${180 * fade + 40},${90 * fade + 30},1)`; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = `rgba(160,255,190,${0.55 * fade + 0.1})`; ctx.lineWidth = 1.2; ctx.stroke();
+        if (!row.tiles[l]) continue; let e = l + 1; while (e < SL.LANES && row.tiles[e]) e++; const x = row.off - SL.HALF;
+        ctx.moveTo(...P(x + l, y0, z)); ctx.lineTo(...P(x + e, y0, z)); ctx.lineTo(...P(x + e + nx, y1, z + 1)); ctx.lineTo(...P(x + l + nx, y1, z + 1)); ctx.closePath();
+        for (let q = l + 1; q < e; q++) { ctx.moveTo(...P(x + q, y0, z)); ctx.lineTo(...P(x + q + nx, y1, z + 1)); } l = e;
       }
-      for (const l of row.blocks) { // 红色方块
-        const x0 = l - SL.HALF + row.off + 0.12, x1 = x0 + 0.76, zz = z + 0.25, h = 0.7;
+      if (!row.air) { ctx.fill(); ctx.stroke(); }
+      if (row.mv) for (const q of row.mv) { const p = P(q.a - SL.HALF + row.off + 0.2, 0.02, z + 0.55), e = P(q.b - SL.HALF + row.off + 0.8, 0.02, z + 0.55); ctx.strokeStyle = 'rgba(255,190,70,.8)'; ctx.lineWidth = clamp((0.09 * F) / (z - camZ), 1, 6); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...e); ctx.stroke(); } // 会跑的方块的轨道
+      for (const l of row.mv ? [...row.blocks, ...row.mv] : row.blocks) { // 红色方块；橙色 = 会左右跑
+        const mv = typeof l === 'object', x0 = (mv ? slMv(l, m.z) : l) - SL.HALF + row.off + 0.12, x1 = x0 + 0.76, zz = z + 0.25, h = 0.7;
         const fa = P(x0, 0, zz), fb = P(x1, 0, zz), fc = P(x1, h, zz), fd = P(x0, h, zz), ta = P(x0, h, zz + 0.6), tb = P(x1, h, zz + 0.6);
-        ctx.fillStyle = '#ff2a6d'; ctx.beginPath(); ctx.moveTo(...fd); ctx.lineTo(...fc); ctx.lineTo(...tb); ctx.lineTo(...ta); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#c4004c'; ctx.beginPath(); ctx.moveTo(...fa); ctx.lineTo(...fb); ctx.lineTo(...fc); ctx.lineTo(...fd); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9cc4'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = mv ? '#ffb02e' : '#ff2a6d'; ctx.beginPath(); ctx.moveTo(...fd); ctx.lineTo(...fc); ctx.lineTo(...tb); ctx.lineTo(...ta); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = mv ? '#d96a00' : '#c4004c'; ctx.beginPath(); ctx.moveTo(...fa); ctx.lineTo(...fb); ctx.lineTo(...fc); ctx.lineTo(...fd); ctx.closePath(); ctx.fill(); ctx.strokeStyle = mv ? '#ffe2a8' : '#ff9cc4'; ctx.lineWidth = 1.5; if (z - camZ < 38) ctx.stroke(); /* 太远看不到边，不画 */
       }
+      if (v3 && z && z % 500 === 0 && z - camZ > 4) { const q = P(row.off, 1.5, z); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${clamp(Math.round((0.7 * F) / (z - camZ)), 9, 44)}px sans-serif`; ctx.fillText(z + ' 米', q[0], q[1]); ctx.textBaseline = 'top'; } // 每 500 米一条白线
       // 别人的影子球
-      for (const [id, o] of Object.entries(sl.others)) { if (o.d || Math.floor(o.z) !== z || id === me.id || o.z - camZ < 2.2) continue; const [bx, by] = P(o.x, 0.35, o.z), r = (0.35 * F) / Math.max(0.3, o.z - camZ); ctx.globalAlpha = 0.5; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.font = `700 ${clamp(Math.round(r * 0.6), 9, 14)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(pname(id).slice(0, 4), bx, by - r - 4); }
+      for (const [id, o] of Object.entries(sl.others)) { if (o.d || Math.floor(o.z) !== z || id === me.id || o.z - camZ < 2.2) continue; const [bx, by] = P(o.x, 0.35 + (v3 ? slY(G.seed, o.z) : 0), o.z), r = (0.35 * F) / Math.max(0.3, o.z - camZ); ctx.globalAlpha = 0.5; ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.font = `700 ${clamp(Math.round(r * 0.6), 9, 14)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(pname(id).slice(0, 4), bx, by - r - 4); }
     }
     // 我的球
-    if (G.ids.includes(me.id)) { const [bx, by] = P(m.x, 0.35 + (m.y || 0), m.z), r = (0.35 * F) / Math.max(0.3, m.z - camZ); const gl = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.1, bx, by, r); gl.addColorStop(0, '#eaffef'); gl.addColorStop(1, '#19d36b'); ctx.shadowColor = '#3dff8f'; ctx.shadowBlur = 18; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(bx, by, r * (m.dead === 'block' ? 1 + m.fall : 1), 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,80,30,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(bx, by, r * Math.abs(Math.cos(m.roll * 2)), r, 0, 0, 7); ctx.stroke(); }
+    if (G.ids.includes(me.id)) { const [bx, by] = P(m.x, 0.35 + (m.y || 0) + (v3 && m.dead !== 'hole' ? slY(G.seed, m.z) : 0), m.z), r = (0.35 * F) / Math.max(0.3, m.z - camZ); const gl = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.1, bx, by, r); gl.addColorStop(0, '#eaffef'); gl.addColorStop(1, '#19d36b'); ctx.shadowColor = '#3dff8f'; ctx.shadowBlur = 18; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(bx, by, r * (m.dead === 'block' ? 1 + m.fall : 1), 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(0,80,30,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(bx, by, r * Math.abs(Math.cos(m.roll * 2)), r, 0, 0, 7); ctx.stroke(); }
     // 上面：距离 + 排名
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.font = '900 22px sans-serif'; ctx.fillText(`${Math.floor(m.z)} m`, 12 + nzAt(0), 10); ctx.font = '700 12px sans-serif'; ctx.fillStyle = '#9ff'; ctx.fillText(`速度 ${Math.round(m.v * 3.6)} km/h`, 12 + nzAt(0), 36);
     const list = [[me.id, m.z, m.dead], ...Object.entries(sl.others).map(([id, o]) => [id, o.z, o.d])].filter(([id]) => G.ids.includes(id)).sort((a, b) => b[1] - a[1]);
     ctx.textAlign = 'right'; list.slice(0, 6).forEach(([id, z, d], i) => { ctx.fillStyle = id === me.id ? '#ffe08a' : '#fff'; ctx.font = '700 12px sans-serif'; ctx.fillText(`${i + 1}. ${pname(id).slice(0, 6)} ${Math.floor(z)}m${d ? ' 💀' : ''}`, W - 10 - nzAt(1), 10 + i * 16); });
-    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#3dff8f'; ctx.fillText(Math.ceil(-el), W / 2, H * 0.5); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('按住左边 / 右边闪开红色方块和洞', W / 2, H * 0.5 + 60); }
+    if (el < 0) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 80px sans-serif'; ctx.fillStyle = '#3dff8f'; ctx.fillText(Math.ceil(-el), W / 2, H * 0.5); ctx.font = '700 14px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(v3 ? '按住左边 / 右边：闪开方块和洞，黄色斜坡会飞过去' : '按住左边 / 右边闪开红色方块和洞', W / 2, H * 0.5 + 60); }
+    if (v3 && !m.dead && m.z >= 500 && m.z % 500 < m.v * 1.4) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 34px sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,4,18,.8)'; const t = `${Math.floor(m.z / 500) * 500} 米！`; ctx.strokeText(t, W / 2, hor * 0.68); ctx.fillStyle = '#ffe08a'; ctx.fillText(t, W / 2, hor * 0.68); }
     if (m.dead) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, H * 0.4, W, 70); ctx.fillStyle = '#fff'; ctx.font = '900 24px sans-serif'; ctx.fillText(`${m.dead === 'block' ? '💥 撞到了' : '🕳️ 掉下去了'}　${Math.floor(m.z)} m`, W / 2, H * 0.4 + 26); ctx.font = '700 13px sans-serif'; ctx.fillText('等其他人滚完…', W / 2, H * 0.4 + 52); }
   }
   GAMES.slope = {
-    icon: '🟢', name: '滚球冲冲冲', sub: '球越滚越快，闪开障碍，看谁最远', how: '大家同一条跑道。球会一直往前滚，越来越快。按住左边或右边闪开红色方块，不要掉进洞、不要滚出跑道。你看得到别人的影子球。最后看谁滚最远。（横过来玩更爽）', tags: ['动作'], color: '#19d36b', min: 1, max: 12, chips: false, full: true, fresh: true,
-    start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e6), tv: 2, ph: 'play', res: {}, t0: Date.now(), best: st.slopeBest || 0 }; },
+    icon: '🟢', name: '滚球冲冲冲', sub: '球越滚越快，闪开障碍，看谁最远', how: '大家同一条跑道。球会一直往前滚，越来越快。按住左边或右边闪开红色方块和会左右跑的橙色方块，不要掉进洞、不要滚出跑道。黄色斜坡会带你飞过大洞。每 500 米跑道换颜色，越远越难，但是一定有路。你看得到别人的影子球。最后看谁滚最远。（横过来玩更爽）', tags: ['动作'], color: '#19d36b', min: 1, max: 12, chips: false, full: true, fresh: true,
+    start(st, ids) { return { ids, seed: Math.floor(Math.random() * 1e6), tv: 2, tr: 3, ph: 'play', res: {}, t0: Date.now(), best: st.slopeBest || 0 }; },
     view: st => st.g, stop: slStop,
     onMsg(m) { if (sl && m.t === 'sl' && m.id !== me.id) sl.others[m.id] = { z: m.z, x: m.x, d: !!m.d }; },
     render(V) {
