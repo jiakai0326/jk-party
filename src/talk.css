@@ -100,7 +100,7 @@
 .tk .btn.tk-qb{background:linear-gradient(180deg,#43599f,#2a3b78);color:#fff}
 .tk-hist{position:absolute;inset:8px;z-index:40;overflow-y:auto;border-radius:16px;padding:12px;background:#141c44;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.tk-hist>div{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}.tk-hist b{font-size:14px}.tk-hist small{display:block;font-size:13px;color:#ccd5f7;line-height:1.5}.tk-hist .y{color:#7ee2a6}.tk-hist .n{color:#ff9d90}
 
-.tk-ct .goal{font-size:12px;font-weight:700;color:#ffe08a;margin-bottom:3px}.tk-av.good .tk-ct p,.tk-av.evil .tk-ct p{max-width:158px;margin:0 auto;text-wrap:balance}
+.tk-ct .avwin{font-size:13px;line-height:1.35;font-weight:700;color:#ffe08a}.tk-av.good .tk-ct p,.tk-av.evil .tk-ct p{max-width:158px;margin:0 auto;text-wrap:balance}
 @media (orientation:portrait) and (max-height:700px){.tk-av .few .tk-st .tk-man{height:80px}.tk-av .tk-bar{gap:6px;padding-top:8px}}
 /* 横着拿：左边是场景，右边是「现在要做什么」 */
 @media (orientation:landscape) and (max-height:560px){
@@ -118,5 +118,5 @@
 .tk-tbl{left:16%;right:16%}.tk-st .tk-man{height:56px}.few .tk-st.seat2{width:84px}.few .tk-st .tk-man{height:68px}.tk-vc{top:32px}.few .tk-vc{top:40px}.tk-ct .track{margin:5px 0 16px}.tk-ct h3{font-size:22px}
 .tk-ov{min-height:120px;gap:7px;padding:10px 8px}.rv-quest .tk-ov{min-height:190px}
 .tk .rolecard.xl{padding:16px 12px}
-.tk-av .tk-bar .row2 .btn{font-size:16px;padding:13px 4px;letter-spacing:0;white-space:nowrap}
+.tk-av .few .tk-st .tk-man{height:60px}.tk-av .tk-bar .row2 .btn{font-size:16px;padding:13px 4px;letter-spacing:0;white-space:nowrap}
 }

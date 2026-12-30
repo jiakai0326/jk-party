@@ -2634,7 +2634,7 @@
   function mgPaint() {
     const box = document.querySelector('#mgbox'); if (!box || !mg) return;
     const M = MINI[mg.type], d = mg.d;
-    if (mg.ph === 'intro') { box.className = 'mg mgin'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>${M.name}</h3><p>${M.how}</p><div class="mg-cd" id="mgcd">${Math.max(1, Math.ceil((mg.at - performance.now()) / 1000))}</div>`; return; }
+    if (mg.ph === 'intro') { box.className = 'mg mgin'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>${M.name}</h3><p>${M.how.replace(/([。！])(?=.)/g, '$1<br>')}</p><div class="mg-cd" id="mgcd">${Math.max(1, Math.ceil((mg.at - performance.now()) / 1000))}</div>`; return; }
     if (mg.ph === 'done') { box.className = 'mg done'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>你的成绩</h3><div class="mg-val">${M.fmt(mg.val)}</div><p>等其他人玩完</p>`; return; }
     if (MGX[mg.type]) return MGX[mg.type].draw ? mgCanvas(box) : MGX[mg.type].dom(box, d);
     if (mg.type === 'react') {
