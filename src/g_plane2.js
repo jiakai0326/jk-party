@@ -2,7 +2,7 @@
   // 乘客排队 → 安检（看行李里面有什么）→ 护照（照片跟脸是不是同一个）→ 上飞机。放错的坏人，飞到一半会出事（plnWorld 的 bd）。
   // 房主算全部（pla = 整份世界，所以换房主、重开都接得上）；自己走路还是自己的手机（plm）。飞的规则在 g_plane.js，画图在 g_plane3.js
   // 坐标（大厅里面）：x 右、−z 是登机门。e = 哪一条队：−1 左、1 右
-  const PLA = { T: 85, T1: 105, HX: 7.3, Z0: -6, Z1: 7.4, LX: 2.6, OP: 4.55, SCZ: 1.7, DKZ: -1.9, GATE: -5.7, QZ: 3.1, WALK: 1.9, RUN: 3.7, BR: 80, BELT: { x: 0, z: -4.7 }, SB: ['⛔ 危险', '👌 没事', '🏃 抓住他'], WET: [[0.3, 1.1], [-0.5, -2.4]] };
+  const PLA = { T: 85, T1: 105, HX: 7.3, Z0: -6, Z1: 7.4, LX: 2.6, OP: 4.55, SCZ: 1.7, DKZ: -1.9, GATE: -5.7, QZ: 3.1, WALK: 1.9, RUN: 3.7, BELT: { x: 0, z: -4.7 }, SB: ['⛔ 危险', '👌 没事', '🏃 抓住他'], WET: [[0.3, 1.1], [-0.5, -2.4]] };
   const PLA_IT = ['👕', '👖', '🧦', '📱', '🧸', '🍌', '📷', '🎧', '📚', '👟', '🧢', '🍎'], PLA_ODD = ['🐟', '🎺', '🧀', '🍗', '🎳', '🧻', '🥁'], PLA_BAG = { bomb: '💣', knife: '🔪', snake: '🐍' };
   const PLA_NM = ['阿福', '胖叔', '林阿嬷', '小丁', '罗里大哥', '卖鱼强', '甜甜', '大头', '阿May', '老板娘', '眯眯', '猛哥', '豆豆', '阿土伯'];
   const PLA_BOX = (() => { const L = []; for (const e of [-1, 1]) for (const [z, d] of [[PLA.SCZ, 0.95], [PLA.DKZ, 0.85]]) L.push([e, e * 3.55 - 0.42, z - d, e * 3.55 + 0.42, z + d]); L.push([0, -0.75, -6.2, 0.75, -5.3], [2, 3.5, -2.7, 5.7, -2], [2, 3.5, 0.6, 5.7, 1.3], [2, 3.5, 3.7, 5.7, 4.4]); return L; })();
@@ -11,10 +11,10 @@
   function plaGuests(G) { // 今天有谁：照种子，每部手机都一样
     const r = rng32(G.seed + 77), LN = plaLanes(G), n = LN.length > 1 ? 12 : G.ids.length < 2 ? 7 : 9, nb = LN.length > 1 ? 5 : G.ids.length < 2 ? 2 : 3, out = [], pick = a => a[Math.floor(r() * a.length)], K = ['bomb', 'face', 'knife', 'snake', 'face'];
     const nm = PLA_NM.map(s => [r(), s]).sort((a, b) => a[0] - b[0]).map(q => q[1]), pos = Array.from({ length: n - LN.length }, (_, i) => [r(), i + LN.length]).sort((a, b) => a[0] - b[0]).map(q => q[1]), bad = {}; pos.slice(0, nb).forEach((p, i) => (bad[p] = K[(i + G.seed) % K.length])); const sl = pos[nb], br = pos[Math.floor(r() * nb)];
-    for (let i = 0; i < n; i++) { const b = bad[i] || '', it = []; for (let k = 0; k < 4; k++) it.push(pick(PLA_IT)); if (r() < 0.55) it[1] = pick(PLA_ODD); if (PLA_BAG[b]) it[Math.floor(r() * 4)] = PLA_BAG[b]; const j = Math.floor(i / LN.length); out.push({ i, e: LN[i % LN.length], j, nm: nm[i % nm.length], f: pick([40, 50, 60, 80]), bad: b, br: i === br ? 1 : 0, sl: i === sl ? 1 : 0, rn: b && r() < 0.6 ? 1 : 0, it, ph: b === 'face' ? i + 4 + Math.floor(r() * 3) : i, st: j * 5.5 - 11, no: 'ABCDEF'[i % 6] + (1 + Math.floor(r() * 28)) }); } return out;
+    for (let i = 0; i < n; i++) { const b = bad[i] || '', it = []; for (let k = 0; k < 4; k++) it.push(pick(PLA_IT)); if (r() < 0.55) it[1] = pick(PLA_ODD); if (PLA_BAG[b]) it[Math.floor(r() * 4)] = PLA_BAG[b]; const j = Math.floor(i / LN.length); out.push({ i, e: LN[i % LN.length], j, nm: nm[i % nm.length], bad: b, br: i === br ? 1 : 0, sl: i === sl ? 1 : 0, rn: b && r() < 0.6 ? 1 : 0, it, ph: b === 'face' ? i + 4 + Math.floor(r() * 3) : i, st: j * 5.5 - 11, no: 'ABCDEF'[i % 6] + (1 + Math.floor(r() * 28)) }); } return out;
   }
   function plaWorld(G, L) { // s：0 还没来 1 排队 2 安检 3 去护照那边 4 看护照 5 去登机门 6 上飞机了 7 走掉 8 走了 9 冲去登机门
-    const a = { t: 0, m: 0, dn: 0, g: L.map(o => ({ s: 0, x: o.e * PLA.LX, z: 7.2, a: -Math.PI / 2, zz: 0, by: '', w: 0, vs: 0 })), b: [], hd: {}, q: {}, sx: {}, ev: [0, '', 0] }, r = rng32(G.seed + 5);
+    const a = { t: 0, lk: 0, dn: 0, g: L.map(o => ({ s: 0, x: o.e * PLA.LX, z: 7.2, a: -Math.PI / 2, zz: 0, by: '', w: 0, vs: 0 })), b: [], hd: {}, q: {}, sx: {}, ev: [0, '', 0] }, r = rng32(G.seed + 5);
     L.forEach((o, i) => { const g = a.g[i]; if (o.j === 0) Object.assign(g, { s: 4, z: PLA.DKZ, vs: 1 }); else if (o.j === 1) Object.assign(g, { s: 2, z: PLA.SCZ }); else if (o.j === 2) Object.assign(g, { s: 1, z: PLA.QZ + 0.6 }); });
     for (let i = 0; i < 4; i++) a.b.push({ k: (G.cg || [])[i % Math.max(1, (G.cg || []).length)] || 'box', s: 0, x: [-0.7, 0.7, -0.6, 0.65][i], z: [4.4, 4.7, 5.7, 5.9][i], a: r() * 0.6 - 0.3, by: '' }); return a;
   }
@@ -44,13 +44,13 @@
   // ───── 房主：做一个动作 ─────
   const plaEv = (a, k, i) => (a.ev = [a.ev[0] + 1, k, i]);
   function plaOut(h, id, i) { // 赶走：好人 = 赶错；坏人 = 对，可是有些会冲
-    const a = h.a, g = a.g[i], o = h.aG[i]; if (!o.bad) { a.m -= 40; plnStat(a, id, 'rj'); g.s = 7; g.w = 0; plaEv(a, 'wrong', i); return; } a.m += 20; plnStat(a, id, 'ct'); g.w = 0; if (o.rn) { g.s = 9; plaEv(a, 'run', i); } else { g.s = 7; plaEv(a, 'caught', i); }
+    const a = h.a, g = a.g[i], o = h.aG[i]; if (!o.bad) { plnStat(a, id, 'rj'); g.s = 7; g.w = 0; plaEv(a, 'wrong', i); return; } plnStat(a, id, 'ct'); g.w = 0; if (o.rn) { g.s = 9; plaEv(a, 'run', i); } else { g.s = 7; plaEv(a, 'caught', i); }
   }
   function plaDo(h, id, q, k, i) {
     const a = h.a, p = h.p[id]; if (!p || q <= (a.q[id] || 0)) return; a.q[id] = q; if (a.dn) return; const hd = a.hd[id], g = a.g[i], o = h.aG[i], near = (x, z, r) => plnD(p, x, z) < r + 1;
     if (k === 'ok' || k === 'no') { const s = o && plaOp(o.e, 'scan'); if (!g || g.s !== 2 || hd || !near(s.x, s.z, 1.3)) return; if (k === 'no') { plaOut(h, id, i); return; } g.s = 3; g.by = id; plnStat(a, id, 'st'); plaEv(a, 'scan', i); }
-    else if (k === 'st' || k === 'rj') { const s = o && plaOp(o.e, 'desk'); if (!g || g.s !== 4 || hd || !near(s.x, s.z, 1.3)) return; if (k === 'rj') { plaOut(h, id, i); return; } g.s = 5; plnStat(a, id, 'st'); if (o.bad) plnStat(a, o.bad === 'face' || !g.by ? id : g.by, 'mi'); if (o.br) { a.m += PLA.BR; plaEv(a, 'bribe', i); } else plaEv(a, 'on', i); }
-    else if (k === 'grab') { if (g && g.s === 9 && !hd && near(g.x, g.z, 1.7)) { g.s = 7; g.w = 0; a.m += 30; plnStat(a, id, 'ct'); plaEv(a, 'caught', i); } }
+    else if (k === 'st' || k === 'rj') { const s = o && plaOp(o.e, 'desk'); if (!g || g.s !== 4 || hd || !near(s.x, s.z, 1.3)) return; if (k === 'rj') { plaOut(h, id, i); return; } g.s = 5; plnStat(a, id, 'st'); if (o.bad) plnStat(a, o.bad === 'face' || !g.by ? id : g.by, 'mi'); if (o.br) { a.lk++; plaEv(a, 'bribe', i); } else plaEv(a, 'on', i); }
+    else if (k === 'grab') { if (g && g.s === 9 && !hd && near(g.x, g.z, 1.7)) { g.s = 7; g.w = 0; plnStat(a, id, 'ct'); plaEv(a, 'caught', i); } }
     else if (k === 'wake') { if (g && g.zz && near(g.x, g.z, 1.9)) { g.zz = 0; plnStat(a, id, 'wk'); plaEv(a, 'wake', i); } }
     else if (k === 'box') { const b = a.b[i]; if (b && b.s === 0 && !hd && near(b.x, b.z, 1.45)) { b.s = 1; b.by = id; a.hd[id] = ['bx', i]; } }
     else if (k === 'put') { const b = hd && a.b[hd[1]]; if (b && near(PLA.BELT.x, PLA.BELT.z, 1.9)) { b.s = 2; b.by = ''; b.x = PLA.BELT.x; b.z = PLA.BELT.z - 0.6; delete a.hd[id]; plnStat(a, id, 'bx'); plaEv(a, 'box', i); } }
@@ -72,7 +72,7 @@
     if (a.t >= T || (a.g.every(g => g.s === 6 || g.s === 8) && a.b.every(b => b.s === 2))) a.dn = 1;
   }
   function plaEnd(h, G) { // 关闸门 → 起飞
-    h.sent = 1; const lk = h.lvKey, a = h.a, on = [], bx = {}; a.g.forEach((g, i) => { if (g.s === 6 || g.s === 5) on.push([i, h.aG[i].f, h.aG[i].bad]); }); for (const k of new Set(a.b.map(b => b.k))) { const L = a.b.filter(b => b.k === k); bx[k] = L.filter(b => b.s === 2).length / L.length; } const air = { on, bx, m: a.m, sx: a.sx }, again = () => setTimeout(() => { if (pln === h && h.lvKey === lk) h.sent = 0; }, 1500);
+    h.sent = 1; const lk = h.lvKey, a = h.a, on = [], bx = {}; a.g.forEach((g, i) => { if (g.s === 6 || g.s === 5) on.push([i, h.aG[i].bad]); }); for (const k of new Set(a.b.map(b => b.k))) { const L = a.b.filter(b => b.k === k); bx[k] = L.filter(b => b.s === 2).length / L.length; } const air = { on, bx, lk: a.lk, sx: a.sx }, again = () => setTimeout(() => { if (pln === h && h.lvKey === lk) h.sent = 0; }, 1500);
     plnSave(st => { const g = st.g; if (!g || g.ph !== 'air' || plnKey(g) !== lk) return false; g.air = air; g.cg = (g.cg || []).filter(k => bx[k] > 0); g.ph = 'fly'; }).then(ok => { if (ok === false) again(); }, again);
   }
 
@@ -97,9 +97,9 @@
   }
 
   // ───── 连线 ─────
-  function plaSnap() { const h = pln, a = h.a, r = pln2; if (h.local) return; const b = {}; for (const id of h.G.ids) if (id !== me.id && plnMine(h, id)) { const p = h.p[id]; b[id] = [r(p.x), r(p.z), 0, r(p.a), r(p.mv), r(p.st), 0, 0]; } bcast({ t: 'pla', id: me.id, lk: h.lvKey, T: r(a.t), m: a.m, g: a.g.map(g => (g.s === 0 || g.s === 6 || g.s === 8 ? [g.s] : [g.s, r(g.x), r(g.z), r(g.a), r(g.mv || 0), g.zz, g.by || 0, g.w, g.sd || 0])), bx: a.b.map(o => [o.s, r(o.x), r(o.z), r(o.a), o.by || 0]), hd: a.hd, q: a.q, sx: a.sx, ev: a.ev, dn: a.dn, b }); }
+  function plaSnap() { const h = pln, a = h.a, r = pln2; if (h.local) return; const b = {}; for (const id of h.G.ids) if (id !== me.id && plnMine(h, id)) { const p = h.p[id]; b[id] = [r(p.x), r(p.z), 0, r(p.a), r(p.mv), r(p.st), 0, 0]; } bcast({ t: 'pla', id: me.id, lk: h.lvKey, T: r(a.t), lk: a.lk, g: a.g.map(g => (g.s === 0 || g.s === 6 || g.s === 8 ? [g.s] : [g.s, r(g.x), r(g.z), r(g.a), r(g.mv || 0), g.zz, g.by || 0, g.w, g.sd || 0])), bx: a.b.map(o => [o.s, r(o.x), r(o.z), r(o.a), o.by || 0]), hd: a.hd, q: a.q, sx: a.sx, ev: a.ev, dn: a.dn, b }); }
   function plaOnSnap(G, m) {
-    const h = pln, a = h.a; if (!a || m.lk !== h.lvKey || role === 'host') return; const d = m.T - a.t; a.t += Math.abs(d) > 1 ? d : d * 0.12; Object.assign(a, { m: m.m, hd: m.hd, q: m.q, sx: m.sx, ev: m.ev, dn: m.dn }); h.q = Math.max(h.q, m.q[me.id] || 0); if (h.g1 && (m.q[me.id] || 0) >= h.g1[0]) h.g1 = null;
+    const h = pln, a = h.a; if (!a || m.lk !== h.lvKey || role === 'host') return; const d = m.T - a.t; a.t += Math.abs(d) > 1 ? d : d * 0.12; Object.assign(a, { lk: m.lk, hd: m.hd, q: m.q, sx: m.sx, ev: m.ev, dn: m.dn }); h.q = Math.max(h.q, m.q[me.id] || 0); if (h.g1 && (m.q[me.id] || 0) >= h.g1[0]) h.g1 = null;
     const mv = (o, x, z, nw) => { if (nw || Math.hypot(o.x - x, o.z - z) > 2.5) o.ox = o.oz = 0; else { o.ox = (o.ox || 0) + o.x - x; o.oz = (o.oz || 0) + o.z - z; } o.x = x; o.z = z; }; m.g.forEach((q, i) => { const g = a.g[i]; if (!g) return; const nw = g.s === 0; g.s = q[0]; if (q.length < 3) return; mv(g, q[1], q[2], nw); [g.a, g.mv, g.zz, g.by, g.w, g.sd] = q.slice(3); }); m.bx.forEach((q, i) => { const o = a.b[i]; if (!o) return; const nw = o.s !== q[0]; o.s = q[0]; mv(o, q[1], q[2], nw); o.a = q[3]; o.by = q[4] || ''; });
     for (const id in m.b) { const p = h.p[id], b = m.b[id]; if (!p || id === me.id) continue; plnTo(p, b[0], b[1], 0, b[3]); p.mv = b[4]; p.st = b[5]; }
   }
@@ -108,7 +108,7 @@
   const plaShot = a => ({ ev: a.ev[0], t: Math.floor(a.t), dn: a.dn });
   function plaDiff(h, G) {
     const a = h.a, o = h.da, n = plaShot(a); h.da = n; if (!o) return; const T = G.ids.length < 2 ? PLA.T1 : PLA.T; if (n.ev > o.ev) { const [, k, i] = a.ev, q = h.aG[i] || {}; h.hap = { i, k, until: performance.now() + 1500 };
-      if (k === 'on') { sfx.ok(); plnMsg(`${q.nm} 上飞机<small>＋$${q.f}</small>`, 900, 'ok'); } else if (k === 'bribe') { sfx.coin ? sfx.coin() : sfx.chip(); plnMsg(`收了 ${q.nm} $${PLA.BR}<small>希望飞的时候没事……</small>`, 1700); } else if (k === 'wrong') { sfx.err(); plnMsg(`赶错人了！${q.nm} 没问题<small>－$40</small>`, 1700, 'bad'); } else if (k === 'caught') { sfx.win(); plnMsg(`抓到了！<small>＋$${q.rn ? 50 : 20}</small>`, 1300, 'ok'); } else if (k === 'run') { sfx.big(); fx.vib([60, 40, 60, 40, 120]); plnMsg(`${q.nm} 冲去登机门了！<small>追上去，按「抓住」</small>`, 2600, 'fake'); } else if (k === 'slip') { sfx.lose(); plnMsg(`${q.nm} 冲上飞机了……`, 1900, 'bad'); } else if (k === 'zz') { sfx.info(); plnMsg('有人站着睡着了<small>走过去叫醒他</small>', 1700); } else if (k === 'wake' || k === 'scan') sfx.pop(); else if (k === 'box') { sfx.ok(); plnMsg('货上飞机了', 800, 'ok'); } }
+      if (k === 'on') { sfx.ok(); plnMsg(`${q.nm} 上飞机`, 900, 'ok'); } else if (k === 'bribe') { sfx.chip(); plnMsg(`收了 ${q.nm} 的护身符 ❤️<small>会补一点命……可是他到底是谁？</small>`, 2100); } else if (k === 'wrong') { sfx.err(); plnMsg(`赶错人了！${q.nm} 没问题`, 1700, 'bad'); } else if (k === 'caught') { sfx.win(); plnMsg(`抓到了！`, 1300, 'ok'); } else if (k === 'run') { sfx.big(); fx.vib([60, 40, 60, 40, 120]); plnMsg(`${q.nm} 冲去登机门了！<small>追上去，按「抓住」</small>`, 2600, 'fake'); } else if (k === 'slip') { sfx.lose(); plnMsg(`${q.nm} 冲上飞机了……`, 1900, 'bad'); } else if (k === 'zz') { sfx.info(); plnMsg('有人站着睡着了<small>走过去叫醒他</small>', 1700); } else if (k === 'wake' || k === 'scan') sfx.pop(); else if (k === 'box') { sfx.ok(); plnMsg('货上飞机了', 800, 'ok'); } }
     if (n.t !== o.t && T - n.t === 10) { sfx.info(); plnMsg('还有 10 秒关门！', 1500); } if (n.dn && !o.dn) { sfx.go(); plnMsg('登机门关了，准备起飞！', 1800, 'ok'); }
   }
 
@@ -120,13 +120,12 @@
     if (role === 'host') { rel.put('plane:' + h.lvKey, () => ({ a: JSON.parse(JSON.stringify(h.a)), me: [pln2(h.me.x), pln2(h.me.z)] })); if (h.a.dn && !h.sent) { h.dnT = (h.dnT || 0) + raw; if (h.dnT > 1.3) { h.dnT = 0; plaEnd(h, G); } } }
     if (!h.local) { const gap = netGap(); if (h.inG && now - (h.meT || 0) >= Math.max(PLN.SEND, gap * 0.9)) { h.meT = now; plnSendMe(); } if (role === 'host' && now - (h.snT || 0) >= Math.max(PLN.SNAP, gap * 0.9)) { h.snT = now; plaSnap(); } }
   }
-  const plaCash = h => h.a.m + h.a.g.reduce((s, g, i) => s + (g.s === 6 || g.s === 5 ? h.aG[i].f : 0), 0);
   function plaHud(G) {
     const h = pln, a = h.a; if (!a) return; const set = (id, t) => { const e = $(id); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } }, now = performance.now(), T = G.ids.length < 2 ? PLA.T1 : PLA.T, left = a.b.filter(b => b.s !== 2).length;
-    set('#plaN', `🧑 ${a.g.filter(g => g.s === 6 || g.s === 5).length}　📦 ${4 - left}/4`); set('#plnT', '🛫 ' + plnFmt(T - a.t)); set('#plnM', '$' + plaCash(h)); const c = plaCd(h), t = h.msg && h.msg.until > now ? `<div class="pln-toast ${h.msg.k}">${h.msg.h}</div>` : a.t < 5 ? `<div class="pln-toast">${c ? '看照片，是不是同一个人？' : '帮乘客过安检、看护照，再把货搬上飞机'}<small>左手走，右边滑屏幕转头</small></div>` : ''; set('#plnMsg', t);
+    set('#plaN', `🧑 ${a.g.filter(g => g.s === 6 || g.s === 5).length}　📦 ${4 - left}/4`); set('#plnT', '🛫 ' + plnFmt(T - a.t)); const c = plaCd(h), t = h.msg && h.msg.until > now ? `<div class="pln-toast ${h.msg.k}">${h.msg.h}</div>` : a.t < 5 ? `<div class="pln-toast">${c ? '看照片，是不是同一个人？' : '帮乘客过安检、看护照，再把货搬上飞机'}<small>左手走，右边滑屏幕转头</small></div>` : ''; set('#plnMsg', t);
     const act = $('#plnAct'), n = h.near, cv = $('#plnCv'); if (act) { const on = !a.dn && !!n && n.k !== 'scan' && n.k !== 'desk'; act.classList.toggle('dim', !on); act.classList.toggle('nab', on && n.k === 'grab'); act.classList.toggle('hide', !!c); set('#plnActI', on ? PLN_IC[n.k] || '✋' : n ? '🛂' : '✋'); set('#plnActT', on ? n.n : n ? '等下一个' : '没事做'); $('#plnOff').classList.toggle('on', !!a.hd[me.id]); set('#plnOffT', '放下'); } if (cv) cv.classList.toggle('crd', !!c || (h.cdT || 0) > now);
-    const el = $('#plaCard'); if (!el) return; if ((h.cdT || 0) > now) { if (!el._d) { el._d = 1; const q = el.firstChild; if (q) q.classList.add(h.cdOk ? 'yes' : 'no'); } return; } const key = c ? c.k + c.i : ''; if (el._k === key && !el._d) return; el._k = key; el._d = 0; if (!c) { el.innerHTML = ''; return; } const o = h.aG[c.i], br = o.br ? `<em>「给你 $${PLA.BR}，放我过啦」</em>` : '';
-    el.innerHTML = c.k === 'scan' ? `<div class="pla-c x"><div class="pla-bag">${o.it.map((s, j) => `<i style="transform:rotate(${(j * 37 + c.i * 13) % 50 - 25}deg)">${s}</i>`).join('')}</div>${br}<div class="pla-b"><button data-pla="0" class="n">⛔ 危险</button><button data-pla="1" class="y">👌 没事</button></div></div>` : `<div class="pla-c p"><div class="pla-ps"><img alt="" src="${chxImg(plaFace(h, o.ph), 128)}"><div><small>护照</small><b>${o.nm}</b><span>座位 ${o.no}</span><strong>$${o.f}</strong></div><u class="s1">可以</u><u class="s0">不行</u></div>${br}<div class="pla-b"><button data-pla="0" class="n">❌ 赶走</button><button data-pla="1" class="y">✅ 盖章</button></div></div>`;
+    const el = $('#plaCard'); if (!el) return; if ((h.cdT || 0) > now) { if (!el._d) { el._d = 1; const q = el.firstChild; if (q) q.classList.add(h.cdOk ? 'yes' : 'no'); } return; } const key = c ? c.k + c.i : ''; if (el._k === key && !el._d) return; el._k = key; el._d = 0; if (!c) { el.innerHTML = ''; return; } const o = h.aG[c.i], br = o.br ? `<em>「❤️ 护身符送你，放我过啦」</em>` : '';
+    el.innerHTML = c.k === 'scan' ? `<div class="pla-c x"><div class="pla-bag">${o.it.map((s, j) => `<i style="transform:rotate(${(j * 37 + c.i * 13) % 50 - 25}deg)">${s}</i>`).join('')}</div>${br}<div class="pla-b"><button data-pla="0" class="n">⛔ 危险</button><button data-pla="1" class="y">👌 没事</button></div></div>` : `<div class="pla-c p"><div class="pla-ps"><img alt="" src="${chxImg(plaFace(h, o.ph), 128)}"><div><small>护照</small><b>${o.nm}</b><span>座位 ${o.no}</span>${h.G.tr ? `<strong>去${plrTo(h.G.tr)[1][0]}</strong>` : ''}</div><u class="s1">可以</u><u class="s0">不行</u></div>${br}<div class="pla-b"><button data-pla="0" class="n">❌ 赶走</button><button data-pla="1" class="y">✅ 盖章</button></div></div>`;
     el.querySelectorAll('[data-pla]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); plaSay(h, +b.dataset.pla); }));
   }
   function plaFace(h, i) { // 第 i 个乘客长什么样：机场和飞机上是同一个。只用「大家」（主角是真人朋友，坐在那里会认错），先用没有人选的
