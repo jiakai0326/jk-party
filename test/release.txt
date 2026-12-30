@@ -96,6 +96,7 @@ t_mic_raw 80
 # 新大厅 + 登入 + 挑战（2026-12-25）。t_on = 登入和挑战两个开关都打开，再跑原本的测试
 t_auth 35
 t_shell 120
+t_chal10 60
 t_chal_ui 120
 t_sport 60
 t_sport_ui 60
