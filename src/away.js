@@ -137,6 +137,10 @@
     },
     liar(st, off) { const g = st.g; return g.ph === 'bid' && off(g.ids[g.turn]) ? lrBot(st, g.ids[g.turn]) : false; },
     uno(st, off) { const g = st.g, c = g.seats[g.turn]; return g.ph === 'play' && off(c) ? (g.drew === c ? unPass(st, c) : unTake(st, c)) : false; }, // 走掉的人：帮他摸一张就过，不用每一轮等 25 秒
+    balloon(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? blPump(st, c, 1) : false; }, // 走掉的人：帮他打一下 / 丢一次，不用每一轮等 15 秒
+    ladder(st, off) { const g = st.g, c = g.ids[g.turn]; return g.ph === 'play' && off(c) ? ldRoll(st, c) : false; },
+    emoji(st, off) { const g = st.g; if (g.ph !== 'ask' || !awDone(g.ids, off, id => g.ok[id])) return false; emoShow(g); }, // 在的人都答对了：不用等满 25 秒
+    angpao(st, off) { const g = st.g; if (g.ph !== 'open' || !awDone(g.ids, off, id => g.got[id] != null)) return false; apRest(g); },
     big2(st, off) { const g = st.g; return g.ph === 'play' && off(g.seats[g.turn]) ? b2Bot(st, g.seats[g.turn]) : false; },
     code(st, off) { // 队长不在：队里还有两个人在就换队长，不然跳过这回合；猜的人全部不在也跳过
       const g = st.g, t = g.turn, c = g.cap[t], m = g.ids.filter(id => g.team[id] === t && id !== c), h = m.filter(id => !off(id));

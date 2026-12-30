@@ -4968,7 +4968,7 @@
     view: st => st.g,
     acts: {
       flip() { save(st => { const g = st.g; if (g.ph !== 'play') return false; if (g.i >= 0) slapJudge(g); g.i += 1; g.slaps = {}; g.at = rNow(); if (g.i >= g.deck.length) { g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => (g.pen[a] || 0) - (g.pen[b] || 0)); award(st, rk); } }); },
-      slap() { const g = S.g, t = rNow() - (g.at || 0); save(st => { const G = st.g; if (G.ph !== 'play' || G.i < 0 || G.slaps[me.id] != null) return false; G.slaps[me.id] = t; }); },
+      slap() { const g = S.g, i = g.i, t = rNow() - (g.at || 0); save(st => { const G = st.g; if (G.ph !== 'play' || G.i !== i /* 拍的时候刚好翻下一张：不可以算在他没看过的那张 */ || G.i < 0 || G.slaps[me.id] != null) return false; G.slaps[me.id] = t; }); },
     },
     render(V) {
       const g = V.g, A = this.acts, inG = g.ids.includes(V.you), K = `slap:${g.t0}:${g.i}:${g.ph}`;
@@ -4983,7 +4983,7 @@
     const card = g.deck[g.i], cnt = (g.i % 13) + 1, should = card === cnt, sl = Object.entries(g.slaps);
     g.ids.filter(isBot).forEach(id => { if (should && Math.random() < 0.85) g.slaps[id] = 400 + Math.random() * 900; });
     const all = Object.entries(g.slaps);
-    if (should) { const miss = g.ids.filter(id => g.slaps[id] == null); let loser = miss; if (!miss.length && all.length) loser = [all.sort((a, b) => b[1] - a[1])[0][0]]; loser.forEach(id => (g.pen[id] = (g.pen[id] || 0) + 1)); g.log = loser.length ? `${loser.map(pname).join('、')} 太慢 -1` : ''; }
+    if (should) { const miss = g.ids.filter(id => g.slaps[id] == null); let loser = miss; if (miss.every(id => !isBot(id) && awGone(id) > 6) && all.length) loser = [...miss, all.sort((a, b) => b[1] - a[1])[0][0]]; /* 走掉的人照扣；在的人都拍了，最慢的一样要扣 */ loser.forEach(id => (g.pen[id] = (g.pen[id] || 0) + 1)); g.log = loser.length ? `${loser.map(pname).join('、')} 太慢 -1` : ''; }
     else if (all.length) { all.forEach(([id]) => (g.pen[id] = (g.pen[id] || 0) + 1)); g.log = `${all.map(([id]) => pname(id)).join('、')} 乱拍 -1`; }
     else g.log = '';
   }
@@ -6206,6 +6206,7 @@
   // ───────── 🧧 抢红包 ─────────
   function apSplit(n) { const cuts = Array.from({ length: n - 1 }, () => 1 + Math.floor(Math.random() * 99)).sort((a, b) => a - b), out = []; let p = 0; for (const c of [...cuts, 100]) { out.push(Math.max(1, c - p)); p = c; } return shuffle(out); }
   function apShow(g) { const ids = Object.keys(g.got), mx = Math.max(...ids.map(id => g.got[id])), mn = Math.min(...ids.map(id => g.got[id])); g.best = ids.find(id => g.got[id] === mx); g.worst = ids.slice().reverse().find(id => g.got[id] === mn); ids.forEach(id => (g.sum[id] = (g.sum[id] || 0) + g.got[id])); g.dare = kt.pick(DARE); g.ph = 'show'; g.at = rNow(); }
+  function apRest(g) { g.ids.forEach(id => { if (g.got[id] == null) g.got[id] = g.parts[Object.keys(g.got).length]; }); apShow(g); } // 没抢的人：剩下的分给他
   function apOpen(st, id) { const g = st.g; if (g.ph !== 'open' || !g.ids.includes(id) || g.got[id] != null) return false; g.got[id] = g.parts[Object.keys(g.got).length]; if (Object.keys(g.got).length >= g.ids.length) apShow(g); }
   GAMES.angpao = {
     icon: '🧧', name: '抢红包', sub: '拼手气，最少的那个要受罚', how: '每一轮发一个 100 块的拼手气红包，大家按「開」来抢，每个人抢到多少是随机的。手气最差的那个人要做一个大冒险。抢完全部红包，加起来最多钱的人赢。', tags: ['派对', '运气'], color: '#d63031', min: 2, max: 12, chips: false, fresh: true,
@@ -6221,7 +6222,7 @@
       const g = V.g, A = this.acts, K = `ap:${V.gid}:${g.round}`, inG = g.ids.includes(V.you), my = g.got[V.you];
       hostLoop('angpao', (s, now) => { if (s.ph !== 'open') return; const k = `ap:${V.gid}:${s.round}`;
         s.ids.filter(id => isBot(id) && s.got[id] == null).forEach(id => { if (now - s.at > 700 + ((id.charCodeAt(5) * 53 + s.round * 17) % 2200)) ptOnce(k + id, () => save(st => apOpen(st, id))); });
-        if (now - s.at > 10000) ptOnce(k + 'to', () => save(st => { const q = st.g; if (q.ph !== 'open') return false; q.ids.forEach(id => { if (q.got[id] == null) q.got[id] = q.parts[Object.keys(q.got).length]; }); apShow(q); })); });
+        if (now - s.at > 10000) ptOnce(k + 'to', () => save(st => { const q = st.g; if (q.ph !== 'open') return false; apRest(q); })); });
       let body, bar;
       if (g.ph === 'open') {
         body = `<div class="spy-t">第 ${g.round}/${g.total} 个红包　拼手气 RM100</div><div class="ap-pkt ${my != null ? 'opened' : ''}"><div class="ap-top"></div>${my != null ? `<div class="ap-amt"><small>你抢到</small><b>RM ${my}</b></div>` : inG ? '<button class="ap-open nohold" id="apOpen">開</button>' : '<div class="ap-amt"><small>这局你在旁边看</small></div>'}<div class="ap-fu">福</div></div>

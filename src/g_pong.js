@@ -248,7 +248,7 @@ self.onmessage = async e => {
       saveOne(st => {
         const g = st.g; if (!g || g.ph !== 'play' || g.seed !== seed) return false;
         const win = 1 - lost; g.score[win]++; g.k = (g.k || 0) + 1; g.pt = { k: g.k, team: win, who, why }; g.serve = lost; g.hits = hits;
-        if (g.score[win] >= PQ.WIN) { g.ph = 'over'; g.win = win; g.rank = [...pqTeamIds(g, win), ...pqTeamIds(g, lost)]; award(st, g.rank); }
+        if (g.score[win] >= PQ.WIN) { g.ph = 'over'; g.win = win; g.rank = [...pqTeamIds(g, win), ...pqTeamIds(g, lost)]; if (g.ids.length > 2) awardTeam(st, pqTeamIds(g, win)); /* 一队几个人：整队都算赢 */ else award(st, g.rank); }
       });
       return;
     }
