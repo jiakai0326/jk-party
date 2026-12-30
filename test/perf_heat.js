@@ -3,6 +3,7 @@
 //   aa = 同一版当成旧和新（证明量法重复量会一样）；ab = 旧（BASE 那个 commit 现场 build）对新（party.html），轮流先后
 // 画面：hall 刚进大厅 / hall2 大厅放久了 / hid 切出去 / room 房间等人 / roomhid / chal 挑战 / sport 运动 / me 我 / hook 勾勾乐在打（真的画）/ hookn 勾勾乐在打（显卡那边不画，看得到一秒 60 格时程式自己花多少）/ end 结束画面放着
 //       game 游戏页 / rank 朋友排行全部 / night = 从这里开始换成晚上（没有人碰的页：hall2+game+chal+rank+room，再 night+同样几页）。会多印一秒重新排版 / 算样子 / 重画几次、在跑的动画、谁的计时器
+//       gnap 静 40 秒的游戏页，声音引擎醒着对睡着 / ctl 对照（证明数排版的有在数）
 //       micoff 两个人在房间没开麦 / mic 开麦在讲话 / micq 开麦没声音 / hookmic 一边打一边开麦（hookn 那种）。mic 前面加 s（smic…）= 直连不上，经服务器
 // 没有显卡：显卡程序那格是用 CPU 假装的，只能新旧比，不等于手机的 GPU
 delete process.env.JK_BROKER;
@@ -57,6 +58,8 @@ const home = async (w, r, S) => {
   await p.evaluate(() => { const x = document.querySelector('#newsX, .news-x, #newsOk'); if (x) x.click(); }); const me = await pidOf(p), nav = k => p.evaluate(k => document.querySelector('[data-nav=' + k + ']').click(), k), side = k => p.evaluate(k => { const e = document.querySelector('[data-sps=' + k + ']'); if (e) e.click(); return !!e; }, k);
   DK = ''; for (const s of S) {
     if (s === 'night') { await p.evaluate(() => window.NT.set('night')); DK = '🌙'; await sleep(500); } if (s === 'game') { await nav('games'); await sleep(4000); await one('游戏页', w, r, p, me); }
+    if (s === 'gnap') { await nav('games'); await sleep(40000); await one('游戏页(静 40 秒)', w, r, p, me); await p.evaluate(() => window.__ac && window.__ac.suspend()); await sleep(1000); await one('同上，声音引擎睡着', w, r, p, me); }
+    if (s === 'ctl') { await p.evaluate(() => { const e = document.querySelector('.sh main'); let n = 0; window.__ct = setInterval(() => { e.style.paddingTop = (++n % 2) + 'px'; }, 200); }); await one('对照：故意一秒重新排版 5 次', w, r, p, me); await p.evaluate(() => clearInterval(window.__ct)); }
     if (s === 'rank') { await nav('me'); await sleep(2500); await p.evaluate(() => { window.__party.x('ui').sgame = ''; window.__party.x('statsPage')(); }); await sleep(3000); await one('排行', w, r, p, me); await p.evaluate(() => window.__party.x('home')()); await sleep(800); }
     if (s === 'hall') await one('大厅(刚进)', w, r, p, me); if (s === 'hall2') { const n = await p.$('[data-nav=hall]'); if (n) await nav('hall'); await sleep(DK ? 20000 : 45000); await one('大厅(放久)', w, r, p, me, 26); } if (s === 'hid') { await hide(p, true); await sleep(1500); await one('大厅(切出去)', w, r, p, me, 10); await hide(p, false); }
     if (s === 'snd') { await nav('chal'); await sleep(3000); await one('声音引擎醒着、没人出声', w, r, p, me, 12); await p.evaluate(() => window.__lim && window.__lim.disconnect()); await sleep(1000); await one('同上，压大小声那格拿掉', w, r, p, me, 12); await p.evaluate(() => window.__ac && window.__ac.suspend()); await sleep(1000); await one('同上，声音引擎睡着', w, r, p, me, 12); }
