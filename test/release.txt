@@ -380,6 +380,9 @@ t_five2_shot:redlight 90
 t_five2_shot:many 160
 t_hunt1 90
 
+# 🏎️ 漂移小车新规则：火箭、借风、起步喷火、报仇、称号（纯 node）
+t_race_sim 20
+t_chx_fast 5
 
 # 🪢🏃🎱 荡秋千、百米冲刺、8 球：直 + 横两台手机从头玩到结束，喊加油、没有报错（顺便拍图）
 t_six2:swing 50
@@ -395,6 +398,7 @@ t_chal_part 15
 # 🔎 今晚大更新的游戏第二轮找毛病：Ban Luck 庄家断线、两个人同时按下一局、炸翻天箱子对不上、8 球切去看讯息（纯 node）
 t_hunt2 90
 t_hunt3 150
+t_hunt4 200
 
 # ⚖️🦎🚕🚀 二选一、变色龙、盲人司机、太空内鬼：没揭晓看不出、拉票、指人、喇叭赶牛、破坏、断线重开（纯 node）；t_four1_shot = 拍图
 t_four1 20
@@ -403,3 +407,8 @@ t_four1_shot:cham 80
 t_four1_shot:taxi 70
 t_four1_shot:imp 90
 t_four1_shot:many 90
+# ⛹️🐺 街球单挑、狼人杀：晚上看不出听不出谁是狼、天亮和开票时间到才讲、太久没动自己走、去守别人、压哨、称号（纯 node）；t_three1_shot = 拍图
+t_three1 15
+t_three1_shot:dunk 90
+t_three1_shot:wolf 90
+t_three1_shot:many 200

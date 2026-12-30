@@ -1414,6 +1414,7 @@
     ids.forEach(id => (g.roundDelta[id] = 0));
     g.stage = 0; g.phase = 'dice';
   }
+  const ndgAt = g => `${g.round}:${g.stage}:${g.phase}`; // 现在是第几局、第几关、哪一步
   function ndgSettle(st) {
     const g = st.g;
     const ps = g.inRound.map(id => ({ id, hand: g.hands[id], arr: g.stage >= 3 ? (g.arr || {})[id] : undefined }));
@@ -1477,10 +1478,11 @@
       return { ...rest, hands };
     },
     acts: {
-      roll() { save(st => { if (st.g.phase !== 'end') return false; ndgRoll(st, st.players.map(p => p.id).slice(0, 12)); }); },
+      roll() { save(st => { if (st.g.phase !== 'end') return false; const on = seatIds(st, 12); ndgRoll(st, on.length > 1 ? on : st.players.map(p => p.id).slice(0, 12)); }); }, // 跟开局一样：走掉的人不发牌、不会一直输筹码
       deal() {
+        const at = ndgAt(S.g); // 连按两下：第二下看到的还是上一关，不算（以前第四关会一次翻两张公牌）
         save(st => {
-          const g = st.g;
+          const g = st.g; if (ndgAt(g) !== at) return false;
           if (!(g.phase === 'dice' || g.phase === 'reveal' || g.phase === 'comm1')) return false;
           const draw = () => { let c = g.deck.shift(); while (c && c.j) { g.deck.push(c); c = g.deck.shift(); } return c; }; // 公牌 / 换牌不要鬼
           g.result = null;
@@ -1501,9 +1503,9 @@
           g.open = {}; g.arr = {}; g.at = rNow();
         });
       },
-      open(arr) { save(st => ndgOpen(st, me.id, arr)); },
+      open(arr) { const g0 = S.g; save(st => st.g.round === g0.round && st.g.stage === g0.stage && ndgOpen(st, me.id, arr)); },
       reveal() { save(st => { if (st.g.phase !== 'deal') return false; ndgSettle(st); }); },
-      rps(k) { save(st => ndgRps(st, me.id, k)); },
+      rps(k) { const n = (S.g.rps || {}).n, at = ndgAt(S.g); save(st => ndgAt(st.g) === at && st.g.rps.n === n && ndgRps(st, me.id, k)); }, // 平手以后要重新选
       rpsSkip() { save(st => { const r = st.g.rps; if (st.g.phase !== 'rps') return false; for (const id of [r.a, r.b]) if (r.p[id] == null) return ndgRps(st, id, Math.floor(Math.random() * 3)); }); },
     },
     onMsg(m) { if (m.t === 'nm' && m.id !== me.id) ndgPoke(m.id); },
@@ -1547,7 +1549,7 @@
       const dice = g.dice.map(d => `<div class="die d${d}">${'<i></i>'.repeat(d)}</div>`).join(g.dice.length === 2 ? '<span class="plus">+</span>' : '');
       const newComm = i => (g.phase === 'comm1' && i === 0) || (g.phase === 'deal' && g.stage === 4 && i === 1);
       const sw = g.stage === 4 && g.swapped ? Object.keys(g.swapped) : [];
-      const sitting = V.players.filter(p => !g.inRound.includes(p.id));
+      const sitting = V.players.filter(p => p.online && !g.inRound.includes(p.id));
       const center = `<div class="tc">
         <div class="tc-st">第 ${g.round} 局　${g.phase === 'dice' ? (g.dice.length ? '摇骰子定底注' : '房主定的底注') : STAGE_NAME[g.stage]}</div>
         <div class="tc-row">${g.dice.length ? `<div class="dice ${g.phase === 'dice' ? 'rolling' : ''}">${dice}</div>` : ''}<div class="ante ${g.phase === 'dice' ? 'pop' : ''}">底注<b>${g.ante}</b></div></div>
@@ -1871,7 +1873,7 @@
         });
         ui.team = [];
       },
-      vote(yes) { save(st => { const g = st.g; if (g.ph !== 'vote' || !g.order.includes(me.id)) return false; g.votes[me.id] = yes; avResolve(st); avAward(st); }); },
+      vote(yes) { const n = S.g.hist.length; save(st => { const g = st.g; if (g.ph !== 'vote' || g.hist.length !== n /* 排队的时候已经换了下一队：没看过的那一队不算 */ || !g.order.includes(me.id)) return false; g.votes[me.id] = yes; avResolve(st); avAward(st); }); },
       quest(ok) {
         save(st => {
           const g = st.g;
@@ -2398,9 +2400,9 @@
     g.hands = {}; g.ids.forEach(id => (g.hands[id] = nums.splice(0, g.level).sort((a, b) => (g.down ? b - a : a - b))));
     g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ph = 'play'; g.at = rNow();
   }
-  function mindPlay(st, pid) {
+  function mindPlay(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
-    if (g.ph !== 'play' || !h || !h.length) return false;
+    if (g.ph !== 'play' || !h || !h.length || h[0] !== c || g.level !== lv) return false;
     const n = h.shift();
     g.pile.push({ n, by: pid }); g.at = rNow();
     const low = [];
@@ -2451,7 +2453,7 @@
     stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
     record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you)) record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
-      play() { save(st => mindPlay(st, me.id)); },
+      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level; if (c) save(st => mindPlay(st, me.id, c, lv)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'lvl') return false; g.level += 1; mindDeal(g); }); },
       star() { save(st => { const g = st.g; if (g.ph !== 'play' || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
@@ -2465,7 +2467,7 @@
           if (s.vote) return;
           const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
           let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) save(st => mindPlay(st, best));
+          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level; save(st => mindPlay(st, best, c, lv)); }
         }, 500);
       } };
     },
@@ -4216,7 +4218,7 @@
         bind() {
           const s = ftSetup(V), cv = $('#ftcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
           on('ftAgain', lobby.start); on('ftLobby', lobby.toLobby);
-          on('ftNext', () => save(st => { st.opts.fart = { ...(st.opts.fart || {}), map: st.g.map + 1, mode: 'coop' }; }) && setTimeout(lobby.start, 400));
+          on('ftNext', async () => { const id = V.gid, same = () => S && S.gid === id && S.phase === 'play'; if (await save(st => { if (st.gid !== id) return false; st.opts.fart = { ...(st.opts.fart || {}), map: st.g.map + 1, mode: 'coop' }; }) && same()) lobby.start(); }); // 存到了才开；连按两下只开一局
           const hold = (el, down, up) => { if (!el) return; el.onpointerdown = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {} down(); el.classList.add('on'); }; el.onpointerup = el.onpointercancel = el.onlostpointercapture = () => { up(); el.classList.remove('on'); }; };
           hold($('#ftGo'), () => (s.my.hold = true), () => (s.my.hold = false));
           const joy = $('#ftJoy'); if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2); const d = Math.hypot(dx, dy), k = Math.min(1, 38 / (d || 1)), kn = $('#ftKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; if (d > 8) s.my.joy = Math.atan2(dy, dx); };
@@ -4886,72 +4888,45 @@
   function garNext(g) { g.step += 1; g.sub = {}; if (g.step >= g.steps) { g.ph = 'show'; g.show = 0; } }
 
   // ═════════ 狼人杀 ═════════
-  const WW_R = { w: '🐺 狼人', s: '🔮 预言家', h: '🧪 女巫', v: '🧑 平民' };
   GAMES.wolf = {
-    icon: '🐺', name: '狼人杀', sub: '天黑请闭眼，手机当法官', how: '每个人偷偷拿身份：狼人晚上一起选一个人杀；预言家每晚查一个人是好人还是狼；女巫有一瓶救药和一瓶毒药。白天大家讨论，投票处决一个人。狼人全死好人赢；狼人人数 ≥ 好人，狼人赢。手机自动当法官。', tags: ['心机', '派对'], color: '#34495e', min: 5, max: 12, chips: false, fresh: true,
+    icon: '🐺', name: '狼人杀', sub: '天黑请闭眼，手机当法官', how: '每个人偷偷拿身份：狼人晚上一起选一个人杀；预言家每晚查一个人是好人还是狼；女巫有一瓶救药和一瓶毒药。白天大家讨论，投票处决一个人。狼人全死好人赢；狼人人数 ≥ 好人，狼人赢。手机自动当法官，晚上不用闭眼。白天可以指人、喊话；死了变鬼，可以留遗言、吓活人。', tags: ['心机', '派对'], color: '#34495e', min: 5, max: 12, chips: false, full: true, fresh: true,
     start(st, ids) {
       const hs = shuffle(ids.slice()), n = hs.length, nw = n >= 9 ? 3 : n >= 7 ? 2 : 1, roles = {};
       hs.forEach((id, i) => (roles[id] = i < nw ? 'w' : i === nw ? 's' : i === nw + 1 && n >= 6 ? 'h' : 'v'));
       return { ids: ids.slice(), nw, roles, alive: Object.fromEntries(ids.map(id => [id, 1])), day: 1, ph: 'role', wv: {}, seen: {}, potion: { save: 1, kill: 1 }, votes: {}, log: [], t0: rNow() };
     },
-    view(st, pid) {
-      const g = st.g, r = g.roles[pid], over = g.ph === 'over', wolf = r === 'w';
-      return { ...g, roles: over ? g.roles : Object.fromEntries(Object.entries(g.roles).filter(([k, v]) => k === pid || (wolf && v === 'w'))), wv: wolf ? g.wv : {}, seen: r === 's' ? g.seen : {}, victim: r === 'h' || wolf ? g.victim : null, votes: g.ph === 'vote' ? kt.hideVotes(g.votes, pid) : g.votes };
-    },
+    view: (st, pid) => w3View(st.g, pid, rNow()), onMsg: m => w3Msg(m), stop() { tkStop('wolf'); }, // 画面、天亮、开票在 g_three1.js
     acts: {
-      night() { save(st => { const g = st.g; if (g.ph !== 'role' && g.ph !== 'result') return false; wwNight(st); }); },
-      wolf(t) { save(st => { const g = st.g; if (g.ph !== 'n_w' || g.roles[me.id] !== 'w' || !g.alive[me.id]) return false; g.wv[me.id] = t; const ws = g.ids.filter(id => g.roles[id] === 'w' && g.alive[id]); ws.filter(isBot).forEach(b => (g.wv[b] = g.wv[b] || t)); if (ws.every(id => g.wv[id])) { const tt = kt.tally(g.wv); g.victim = kt.pick(tt.top); wwStep(st, 'n_s'); } }); },
-      seer(t) { save(st => { const g = st.g; if (g.ph !== 'n_s' || g.roles[me.id] !== 's') return false; g.seen[t] = g.roles[t] === 'w' ? 'w' : 'g'; g.lastSeen = t; wwStep(st, 'n_h'); }); },
+      night() { save(st => { const g = st.g; if ((g.ph !== 'role' && g.ph !== 'result') || w3Busy(g)) return false; wwNight(st); }); },
+      ok() { save(st => { const g = st.g; if (g.ph !== 'role' || (g.ok || {})[me.id]) return false; (g.ok = g.ok || {})[me.id] = 1; }); }, // 看过身份了
+      last(k) { save(st => { const g = st.g; if (g.ph === 'over' || !g.ids.includes(me.id) || g.alive[me.id] || (g.lw || {})[me.id]) return false; (g.lw = g.lw || {})[me.id] = k; }); }, // 遗言
+      more() { save(st => { const g = st.g; if (g.ph !== 'day' || !g.end || g.end - rNow() > 240000) return false; g.end = Math.max(g.end, rNow()) + 30000; }); },
+      wolf(t) { save(st => { const g = st.g; if (g.ph !== 'n_w' || g.roles[me.id] !== 'w' || !g.alive[me.id] || !g.alive[t]) return false; g.wv[me.id] = t; const ws = g.ids.filter(id => g.roles[id] === 'w' && g.alive[id]); ws.filter(isBot).forEach(b => (g.wv[b] = g.wv[b] || t)); if (ws.every(id => g.wv[id])) { const tt = kt.tally(g.wv); g.victim = kt.pick(tt.top); wwStep(st, 'n_s'); } }); },
+      seer(t) { const w = S.g.ph; save(st => { const g = st.g; if (g.roles[me.id] !== 's' || !g.alive[me.id] || !g.alive[t] || t === me.id || g.seen[t]) return false; if (g.ph === 'n_w') { g.pre = t; return; } /* 狼还在选：先记着，不用等 */ if (g.ph !== 'n_s' || g.lastSeen) return false; g.seen[t] = g.roles[t] === 'w' ? 'w' : 'g'; g.lastSeen = t; if (w === 'n_w') { g.end = rNow() + 900; return; } /* 按的时候狼还在选，存的时候刚好轮到：一样停一下 */ wwStep(st, 'n_h'); }); },
       seerOk() { save(st => { const g = st.g; if (g.ph !== 'n_s2' || g.roles[me.id] !== 's') return false; wwStep(st, 'n_h'); }); },
-      witch(a, t) { save(st => { const g = st.g; if (g.ph !== 'n_h' || g.roles[me.id] !== 'h') return false; if (a === 'save' && g.potion.save) { g.potion.save = 0; g.saved = 1; } if (a === 'kill' && g.potion.kill && t) { g.potion.kill = 0; g.poison = t; } wwDawn(st); }); },
-      toVote() { save(st => { const g = st.g; if (g.ph !== 'day') return false; g.ph = 'vote'; g.votes = {}; }); },
-      vote(t) { save(st => { const g = st.g; if (g.ph !== 'vote' || !g.alive[me.id]) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && g.alive[id] && !g.votes[id]).forEach(id => { const o = g.ids.filter(x => g.alive[x] && x !== id && !(g.roles[id] === 'w' && g.roles[x] === 'w')); g.votes[id] = kt.pick(o); }); if (g.ids.filter(id => g.alive[id]).every(id => g.votes[id])) wwTally(st); }); },
+      witch(a, t) { save(st => { const g = st.g; if (g.ph !== 'n_h' || g.roles[me.id] !== 'h' || !g.alive[me.id]) return false; if (a === 'save' && g.potion.save && g.victim) { g.potion.save = 0; g.saved = 1; } if (a === 'kill' && g.potion.kill && t) { g.potion.kill = 0; g.poison = t; } wwDawn(st); }); },
+      toVote() { save(st => (w3Busy(st.g) ? false : w3ToVote(st))); },
+      vote(t) { const h = w3H.k === w3Hk(S.g) ? w3H.t : null; save(st => { const g = st.g; if (g.ph !== 'vote' || !g.alive[me.id] || !g.alive[t] || t === me.id) return false; g.votes[me.id] = t; if (h) { g.hun = g.hun || {}; (g.hun[me.id] = g.hun[me.id] || {})[g.day] = h; } /* 昨晚梦到谁：跟投票一起存 */ w3BotVote(g); if (g.ids.filter(id => g.alive[id]).every(id => g.votes[id])) wwTally(st); }); },
       force() { save(st => { if (st.g.ph !== 'vote' || !Object.keys(st.g.votes).length) return false; wwTally(st); }); },
     },
-    render(V) {
-      const g = V.g, A = this.acts, inG = g.ids.includes(V.you), my = g.roles[V.you], alive = inG && g.alive[V.you], K = `ww:${g.t0}:${g.day}:${g.ph}`;
-      if (fx.once('ww:i:' + g.t0)) ui.wwShow = false;
-      const card = inG ? `<div class="rolecard ${ui.wwShow ? 'show ' + (my === 'w' ? 'evil' : 'good') : ''}" id="wwCard">${ui.wwShow ? `<span>你的身份</span><b>${WW_R[my]}</b><p>${my === 'w' ? `同伴：${g.ids.filter(id => g.roles[id] === 'w' && id !== V.you).map(pname).map(esc).join('、') || '只有你'}` : my === 's' ? `查过：${Object.entries(g.seen).map(([id, r]) => `${esc(pname(id))}${r === 'w' ? '🐺' : '😇'}`).join('、') || '还没有'}` : my === 'h' ? `救药 ${g.potion.save ? '✅' : '❌'}　毒药 ${g.potion.kill ? '✅' : '❌'}` : '找出狼人！'}</p>` : '<b>看你的身份</b><span>按一下看，再按一下盖起来</span>'}</div>` : '';
-      const live = g.ids.filter(id => g.alive[id]);
-      let body = `<div class="spy-t">第 ${g.day} 天</div>`, bar = '';
-      const dark = t => `<div class="night">🌙 天黑了<br><small>${t}</small></div>`;
-      if (g.ph === 'role') { body += card + `<p class="hint center">${g.nw} 匹狼</p>`; bar = kt.hostBtn('wwN', '🌙 天黑请闭眼', '看好身份等天黑'); }
-      else if (g.ph === 'n_w') { body += my === 'w' && alive ? `<div class="spy-t">🐺 狼人请选今晚杀谁</div>${kt.grid(V, live, id => ({ can: true, on: g.wv[V.you] === id, tag: Object.entries(g.wv).filter(([, t]) => t === id).map(([w]) => avatar(w, 'xs')).join('') }))}` : dark('狼人在选人…'); }
-      else if (g.ph === 'n_s') { body += my === 's' && alive ? `<div class="spy-t">🔮 预言家，查一个人</div>${kt.grid(V, live.filter(id => id !== V.you), id => ({ can: !g.seen[id], tag: g.seen[id] ? `<i class="vt">${g.seen[id] === 'w' ? '🐺' : '😇'}</i>` : '' }))}` : dark('预言家在查人…'); }
-      else if (g.ph === 'n_s2') { body += my === 's' ? `<div class="spy-t">${esc(pname(g.lastSeen))} 是 ${g.seen[g.lastSeen] === 'w' ? '🐺 狼人！' : '😇 好人'}</div><button class="btn gold big" id="wwSOk">知道了</button>` : dark('预言家在看结果…'); }
-      else if (g.ph === 'n_h') { body += my === 'h' && alive ? `<div class="spy-t">🧪 女巫：今晚 ${g.victim ? esc(pname(g.victim)) + ' 被杀了' : '没有人被杀'}</div>${g.potion.save && g.victim ? '<button class="btn gold" id="wwSave" style="display:block;margin:8px auto">用救药救他</button>' : ''}${g.potion.kill ? `<p class="hint center">或者毒一个人：</p>${kt.grid(V, live.filter(id => id !== V.you), () => ({ can: true }))}` : ''}<button class="btn" id="wwNone" style="display:block;margin:8px auto">什么都不做</button>` : dark('女巫在想…'); }
-      else if (g.ph === 'day') { body += `<div class="spy-t big">☀️ 天亮了</div><p class="hint center">${g.dead && g.dead.length ? `昨晚死了：${g.dead.map(pname).map(esc).join('、')}` : '昨晚是平安夜，没有人死'}</p>${card}${kt.grid(V, g.ids, id => ({ dead: !g.alive[id] }))}<p class="hint center">大家讨论谁是狼人</p>`; bar = kt.hostBtn('wwV', '开始投票', '讨论完房主会开始投票'); }
-      else if (g.ph === 'vote') { const n = live.filter(id => g.votes[id]).length; body += `<div class="spy-t">投票处决谁？</div>${kt.grid(V, live, id => ({ can: alive && id !== V.you, on: g.votes[V.you] === id, tag: g.votes[id] ? '<i class="vt">投了</i>' : '' }))}<p class="hint center">${n}/${live.length} 投了${alive ? '' : '（你死了不能投）'}</p>`; bar = role === 'host' && n ? '<button class="link" id="wwF">不等了，算票</button>' : '<div class="wait">投票中</div>'; }
-      else if (g.ph === 'result') { body += `<div class="spy-t">${g.out ? `${esc(pname(g.out))} 被处决了` : '平票，没有人被处决'}</div>${card}${kt.grid(V, g.ids, id => ({ dead: !g.alive[id], tag: g.tally && g.tally[id] ? `<i class="vt">${g.tally[id]} 票</i>` : '' }))}`; bar = kt.hostBtn('wwN', '🌙 天黑请闭眼', '等天黑'); }
-      else { body = `<div class="spy-t big">${g.win === 'w' ? '🐺 狼人赢了' : '😇 好人赢了'}</div>${kt.grid(V, g.ids, id => ({ dead: !g.alive[id], tag: `<i class="vt ${g.roles[id] === 'w' ? 'evil' : ''}">${WW_R[g.roles[id]]}</i>` }))}`; bar = kt.endBar('ww'); }
-      return {
-        html: `<div class="spy ${g.ph.startsWith('n_') ? 'isnight' : ''}">${body}</div><div class="startbar"><div>${bar}</div></div>`,
-        bind() {
-          on('wwCard', () => { ui.wwShow = !ui.wwShow; sfx.flip(); render(true); });
-          on('wwN', A.night); on('wwV', A.toVote); on('wwF', A.force); on('wwSOk', A.seerOk); on('wwSave', () => A.witch('save')); on('wwNone', () => A.witch('none')); kt.bindEnd('ww');
-          $$('.pcell.can').forEach(el => (el.onclick = () => { sfx.tap(); const t = el.dataset.v; if (g.ph === 'n_w') A.wolf(t); else if (g.ph === 'n_s') A.seer(t); else if (g.ph === 'n_h') A.witch('kill', t); else if (g.ph === 'vote') A.vote(t); }));
-          if (role === 'host') wwBotTurn(g);
-          kt.fxOnce(K, () => { if (g.ph === 'n_w') { sfx.drum(); } if (g.ph === 'day') sfx.go(); if (g.ph === 'result') sfx.boom(); if (g.ph === 'over') { const w = inG && ((my === 'w') === (g.win === 'w')); w ? (sfx.big(), fx.confetti()) : sfx.lose(); } });
-        },
-      };
-    },
+    render(V) { return w3Wolf(V, this.acts); },
   };
-  function wwNight(st) { const g = st.g; g.wv = {}; g.victim = null; g.saved = 0; g.poison = null; wwStep(st, 'n_w'); }
+  function wwNight(st) { const g = st.g; g.wv = {}; g.victim = null; g.saved = 0; g.poison = null; g.pre = g.lastSeen = null; g.dead = []; delete g.rv; delete g.dw; wwStep(st, 'n_w'); }
   function wwStep(st, ph) { // 跳过已经死掉的角色
     const g = st.g, has = r => g.ids.some(id => g.roles[id] === r && g.alive[id]);
-    if (ph === 'n_w') { g.ph = 'n_w'; return; }
-    if (ph === 'n_s') { if (has('s')) { g.ph = 'n_s'; return; } ph = 'n_h'; }
+    w3At(g, W3_T[ph]); if (ph === 'n_w') { g.ph = 'n_w'; return; }
+    if (ph === 'n_s') { if (has('s') && g.pre && g.alive[g.pre]) { g.seen[g.pre] = g.roles[g.pre] === 'w' ? 'w' : 'g'; g.lastSeen = g.pre; g.ph = 'n_s'; g.end = rNow() + 900; return; } /* 早就选好了：停一下给他看结果，w3Due 会接下去 */ if (has('s')) { g.ph = 'n_s'; return; } ph = 'n_h'; }
     if (ph === 'n_h') { if (has('h') && (g.potion.save || g.potion.kill)) { g.ph = 'n_h'; return; } wwDawn(st); }
   }
-  function wwDawn(st) { const g = st.g, dead = []; if (g.victim && !g.saved) dead.push(g.victim); if (g.poison && !dead.includes(g.poison)) dead.push(g.poison); dead.forEach(id => (g.alive[id] = 0)); g.dead = dead; g.ph = 'day'; wwCheck(st); }
-  function wwTally(st) { const g = st.g, t = kt.tally(g.votes); g.tally = t.cnt; g.out = t.top.length === 1 ? t.top[0] : null; if (g.out) g.alive[g.out] = 0; g.ph = 'result'; g.day += 1; wwCheck(st); }
+  function wwDawn(st) { const g = st.g, dead = []; if (g.victim && !g.saved) dead.push(g.victim); if (g.poison && !dead.includes(g.poison)) dead.push(g.poison); dead.forEach(id => (g.alive[id] = 0)); g.dead = dead; g.ph = 'day'; delete g.rv; g.dw = { at: rNow(), day: g.day }; (g.log = g.log || []).push({ d: g.day, v: g.victim, sv: g.saved ? 1 : 0, s: g.lastSeen || null, p: g.poison || null, dead }); w3At(g, W3_DAWN + w3Talk(g.ids.filter(id => g.alive[id]).length)); wwCheck(st); }
+  function wwTally(st) { const g = st.g, t = kt.tally(g.votes); g.tally = t.cnt; g.out = t.top.length === 1 ? t.top[0] : null; if (g.out) g.alive[g.out] = 0; w3Rv(g); g.ph = 'result'; g.day += 1; g.end = 0; wwCheck(st); }
   function wwCheck(st) { const g = st.g, live = g.ids.filter(id => g.alive[id]), w = live.filter(id => g.roles[id] === 'w').length; if (!w) g.win = 'g'; else if (w >= live.length - w) g.win = 'w'; else return; g.ph = 'over'; if (g.ids.length > 1) awardTeam(st, g.ids.filter(id => (g.roles[id] === 'w') === (g.win === 'w'))); }
   function wwBotTurn(g) { // 电脑的夜晚动作（房主算）
     const k = `wwb:${g.t0}:${g.day}:${g.ph}`; if (!fx.once(k)) return;
     setTimeout(() => save(st => {
       const G = st.g; if (st.game !== 'wolf' || !G.alive || G.t0 !== g.t0) return false; const live = G.ids.filter(id => G.alive[id]);
       if (G.ph === 'n_w') { const ws = live.filter(id => G.roles[id] === 'w'); if (!ws.every(isBot)) return false; ws.filter(isBot).forEach(id => (G.wv[id] = G.wv[ws.find(x => !isBot(x))] || kt.pick(live.filter(x => G.roles[x] !== 'w')))); if (ws.every(id => G.wv[id])) { G.victim = kt.pick(kt.tally(G.wv).top); wwStep(st, 'n_s'); } return; }
-      if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s)) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; wwStep(st, 'n_h'); return; }
+      if (G.ph === 'n_s') { const s = live.find(id => G.roles[id] === 's'); if (!s || !isBot(s) || G.lastSeen) return false; const t = kt.pick(live.filter(x => x !== s)); G.seen[t] = G.roles[t] === 'w' ? 'w' : 'g'; G.lastSeen = t; wwStep(st, 'n_h'); return; }
       if (G.ph === 'n_h') { const h = live.find(id => G.roles[id] === 'h'); if (!h || !isBot(h)) return false; if (G.potion.save && G.victim && Math.random() < 0.5) { G.potion.save = 0; G.saved = 1; } wwDawn(st); return; }
       return false;
     }), 1500 + Math.random() * 1500);
