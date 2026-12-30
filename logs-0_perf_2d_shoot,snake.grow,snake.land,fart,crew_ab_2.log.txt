@@ -1,0 +1,35 @@
+-- old shoot 哪里花（毫秒/秒）: (program):0 267, drawImage:0 6, pplGet:9160 4, fetch:0 4, pplBake:9167 3, shDraw:273 3, setTransform:0 2, shBot:148 2, pplTag:9154 1, post:2 1, shHud:321 1, shKind:14898 1, loop:64 1, shSpin:268 1
+-- old shoot 一格: fillRect 1.0, drawImage 46.5, fill 1.1, stroke 3.1 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 fx 1→15 feed 0→4 tl 0→4 run 0→5 combo 0→4
+-- old shoot 回到房间 计时器/监听 11,87
+-- old snake.grow 哪里花（毫秒/秒）: (program):0 237, drawImage:0 7, P.<computed>:9 4, getTransform:0 3, setTransform:0 3, fetch:0 3, snSnake:287 2, pplHead:9170 2, snDraw:257 2, fillText:0 2, pplGet:9160 1, snHud:309 1, ?:8021 1, (garbage collector):0 1
+-- old snake.grow 一格: fillRect 0.5, drawImage 37.0, stroke 26.1, fill 14.5, strokeRect 1.0 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 
+-- old snake.grow 回到房间 计时器/监听 11,87
+-- old snake.land 哪里花（毫秒/秒）: (program):0 147, drawImage:0 6, fetch:0 5, setTransform:0 4, snDraw:257 2, pplHead:9170 2, pplTag:9154 2, ?:1 1, snHud:309 1, pplGet:9160 1, P.<computed>:9 1, getContext:0 1, (garbage collector):0 1, go:9512 1
+-- old snake.land 一格: fillRect 1.0, drawImage 14.0, fill 5.0, stroke 5.0 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 
+-- old snake.land 回到房间 计时器/监听 11,87
+-- old fart 哪里花（毫秒/秒）: (program):0 383, ftDraw:48 16, drawImage:0 8, P.<computed>:9 4, strip:55 3, ftFrame:706 2, getTransform:0 2, (garbage collector):0 2, ftPuffS:22 2, requestAnimationFrame:0 2, ?:1 1, roundRect:0 1, loop:685 1, P.<computed>:10 1
+-- old fart 一格: fill 12.8, drawImage 59.0, stroke 6.3, fillText 1.0, fillRect 28.4 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 
+-- old fart 回到房间 计时器/监听 11,87
+-- old crew 哪里花（毫秒/秒）: (program):0 22, ?:2 1, cwPaint:178 1, fetch:0 0, lzT.<computed>:263 0, querySelector:0 0
+-- old crew 一格:  ‖ 计时器/监听 13,87 → 13,87 ‖ 大小 doneN 1→5
+-- old crew 回到房间 计时器/监听 11,87
+-- new shoot 哪里花（毫秒/秒）: (program):0 250, drawImage:0 7, fetch:0 6, pplGet:9160 4, setTransform:0 3, pplBake:9167 2, shDraw:277 2, loop:64 2, shTick:175 2, shSpin:272 1, shBot:152 1, pplDraw:9135 1, shHud:325 1, go:9512 1
+-- new shoot 一格: fillRect 2.6, drawImage 39.1, stroke 3.1, fill 1.0 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 fx 1→8 feed 0→4 tl 0→5 run 0→6 ban 0→4
+-- new shoot 回到房间 计时器/监听 11,87
+-- new snake.grow 哪里花（毫秒/秒）: (program):0 223, (garbage collector):0 7, drawImage:0 4, snSnake:291 3, pplGet:9160 3, fetch:0 3, P.<computed>:9 3, snDraw:261 2, loop:38 2, pplHead:9170 2, setTransform:0 2, getTransform:0 2, stroke:0 2, snRoom:146 1
+-- new snake.grow 一格: drawImage 32.4, stroke 25.4, fill 11.3, strokeRect 1.0, fillRect 0.8 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 
+-- new snake.grow 回到房间 计时器/监听 11,87
+-- new snake.land 哪里花（毫秒/秒）: (program):0 135, drawImage:0 3, fetch:0 3, go:9512 2, ?:1 2, setTransform:0 2, fillText:0 2, snDraw:261 2, fillRect:0 1, pplGet:9160 1, pplTag:9154 1, arc:0 1, post:2 1, (garbage collector):0 1
+-- new snake.land 一格: fillRect 1.0, drawImage 9.8, fill 4.9, stroke 1.1 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 out 0→5
+-- new snake.land 回到房间 计时器/监听 11,87
+-- new fart 哪里花（毫秒/秒）: (program):0 491, ftDraw:48 13, (garbage collector):0 9, drawImage:0 9, P.<computed>:9 5, ftFrame:706 4, strip:55 3, ?:1 3, getTransform:0 2, band2:55 2, P.<computed>:10 2, ftSp:2 2, mix:8 2, requestAnimationFrame:0 1
+-- new fart 一格: fill 13.0, drawImage 57.3, stroke 6.8, fillText 1.0 ‖ 计时器/监听 12,89 → 12,89 ‖ 大小 
+-- new fart 回到房间 计时器/监听 11,87
+-- new crew 哪里花（毫秒/秒）: (program):0 25, post:2 2, querySelector:0 1, olSync:17346 0, send:28 0, setValueAtTime:0 0, querySelectorAll:0 0, cwPaint:178 0, got:23 0, (garbage collector):0 0, render:18661 0, fetch:0 0
+-- new crew 一格:  ‖ 计时器/监听 13,87 → 13,87 ‖ 大小 
+-- new crew 回到房间 计时器/监听 11,87
+shoot | 格 60.01 60.13 → 60.13 60.13 | 一格毫秒 0.6 0.6 → 0.6 0.6 | 最慢5 1 1 → 1.2 1 | 主线 193.4 195.75 → 203.05 187.15 | 整台 448.66 453.1 → 462.55 438.2 | 整台/格 7.48 7.53 → 7.69 7.29 | 重排 0 0 → 0.38 0.38 | 换样式 0 0 → 3.38 3.38 | 画次数 51.71 43.14 → 45.81 45.58 | 百万像素 2.52 2.43 → 2.38 2.33 | 一样% 0 0 → 0 0
+snake.grow | 格 59.99 59.99 → 60 60 | 一格毫秒 0.7 0.6 → 0.5 0.5 | 最慢5 1.5 1.4 → 1.2 1.3 | 主线 252.72 226.91 → 226.75 218.7 | 整台 520.29 478.49 → 474.62 466.46 | 整台/格 8.67 7.98 → 7.91 7.77 | 重排 0 0 → 0 0 | 换样式 0 0 → 0 0 | 画次数 79 73.52 → 70.99 68.93 | 百万像素 1.96 2.51 → 2.32 2.5 | 一样% 0 0 → 0 0
+snake.land | 格 60.12 60.01 → 59.99 59.99 | 一格毫秒 0.4 0.3 → 0.4 0.4 | 最慢5 1.2 1.2 → 1.3 1 | 主线 175.32 149.42 → 163.66 152.89 | 整台 428.71 388.08 → 408.13 391.59 | 整台/格 7.13 6.47 → 6.8 6.53 | 重排 0 0 → 0 0.37 | 换样式 0 0 → 0 3.37 | 画次数 25 13.43 → 16.85 19.66 | 百万像素 2.54 2.51 → 2.54 2.57 | 一样% 0 0 → 12.5 0
+fart | 格 60.13 60.12 → 60.12 60.13 | 一格毫秒 1 0.8 → 1.1 0.7 | 最慢5 1.6 1.3 → 1.5 1.2 | 主线 449.97 426.68 → 458.86 428.88 | 整台 716.58 697.9 → 760.75 675.35 | 整台/格 11.92 11.61 → 12.65 11.23 | 重排 45.88 11.87 → 44.24 9.75 | 换样式 46.38 17.5 → 44.62 14 | 画次数 107.52 82.49 → 78.08 81.58 | 百万像素 0.97 0.91 → 0.83 0.94 | 一样% 0 0 → 0 0
+crew | 格 0 0 → 0 0 | 一格毫秒 0 0 → 0 0 | 最慢5 0 0 → 0 0 | 主线 15.41 11.29 → 13.67 13.56 | 整台 151.29 121.26 → 143.33 140.14 | 整台/格 0 0 → 0 0 | 重排 2.25 1.5 → 1.88 2 | 换样式 5.75 2.75 → 4.38 4.62 | 画次数 0 0 → 0 0 | 百万像素 0 0 → 0 0 | 一样% 0 0 → 0 0
