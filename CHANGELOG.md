@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.142.0 — 2026-12-30 19:47
+- 挑战好用很多；勾勾乐、心有灵犀网慢也准；6 个游戏第一次玩也看得懂
+- Previous README: `docs/archive/README_2026-12-30_1947.md`
+
 ## v0.141.0 — 2026-12-30 18:31
 - 破烂航空改成三条命：没命马上重来，不再赚钱，也容易很多
 - Previous README: `docs/archive/README_2026-12-30_1831.md`
