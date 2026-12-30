@@ -47,7 +47,7 @@
   const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap']; // 要镜头 / 认手的：要上网载模型，离线不放
   const OFF_BOT = ['ndg', 'liar', 'maid', 'uno', 'ladder', 'numbomb', 'tug', 'balloon', 'angpao', 'wheel', 'seven', 'chairs']; // 两个人起，但电脑会玩
   const offOK = k => !!GAMES[k] && !OFF_CAM.includes(k) && (GAMES[k].min <= 1 || OFF_BOT.includes(k));
-  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { const f = () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); } // 没网也打得开。整页到齐才装：它会把整页再下载一份存起来，太早就跟后面的游戏抢网络
+  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { const f = () => { window.__swF = 1; /* 小的那个（early.js）还没装就不要装了，不可以盖掉这个 */ try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); } // 没网也打得开。整页到齐才装：它会把整页再下载一份存起来，太早就跟后面的游戏抢网络
   const GAMES = {};      // 每个游戏自己登记
   let role = null;       // 'host' | 'guest'
   let S = null, ver = 0, rows = [], online = new Set(), V = null;

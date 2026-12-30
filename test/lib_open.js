@@ -9,7 +9,7 @@ module.exports = async (o = {}) => {
   const tick = setInterval(() => { if (!S.rate) return; let left = S.rate / 50; const L = [...Q]; for (const q of L) { const n = Math.min(Math.ceil(left / L.length), q.b.length - q.at); q.res.write(q.b.subarray(q.at, q.at + n)); q.at += n; if (q.at >= q.end) { Q.delete(q); if (q.end < q.b.length) q.res.socket && q.res.socket.destroy(); else q.res.end(); } } }, 20);
   const send = (res, b, end) => { res.on('close', () => Q.forEach(q => q.res === res && Q.delete(q))); if (!S.rate && end >= b.length) return res.end(b); if (!S.rate) { res.write(b.subarray(0, end)); /* 停 2 秒才断：太快断，慢机器的浏览器会把还没读的丢掉（量过：只剩 52 万字，大厅都起不来），测到的就不是「断在游戏那几包」 */ return setTimeout(() => res.socket && res.socket.destroy(), 2000); } Q.add({ res, b, at: 0, end }); };
   const srv = http.createServer((req, res) => {
-    if (S.down) return void req.socket.destroy(); if (S.hang) return; // down = 连不到；hang = 连得到可是一直没有回音
+    if (S.down) return void req.socket.destroy(); if (S.hang) return void (S.hung = S.hung || []).push(req.socket); // down = 连不到；hang = 连得到可是一直没有回音
     const u = new URL(req.url, 'http://x'), late = S.rtt * (seen.has(req.socket) ? 1 : 3); seen.add(req.socket); S.hits.push(u.pathname);
     const go = () => {
       if (u.pathname === '/' || u.pathname === '/index.html') { const { z, tag } = page(S.html()), c = S.cut(); res.setHeader('etag', tag); res.setHeader('cache-control', 'max-age=' + S.age); if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); } res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-encoding': 'gzip', 'content-length': z.length }); return send(res, z, c ? Math.floor(z.length * c) : z.length); }
