@@ -77,6 +77,14 @@ T.k = async () => {
   { const [W, a, b, c] = await room(4, { seed: 4, src }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'chairs')) return ok(false, '抢凳子开得起来'); await until(W, () => g().ph === 'grab', 20000); await run(W, 600); const r0 = g().round; W.cut('pb', 2500); await run(W, 100); b.x('GAMES.chairs.acts.grab(), 0'); await run(W, 200); await a.save(st => { const q = st.g; q.round++; q.ph = 'grab'; q.seats = []; q.at = W.now; }); await run(W, 5000); ok(g().round === r0 + 1 && !g().seats.includes('pb'), `上一轮送慢的那一下没有算进这一轮（${JSON.stringify(g().seats)}）`); clean(W); }
 };
 
+// l. 天台大乱斗：真人都出局、只剩电脑 → 马上结算（以前电脑站着互相打不到，20 分钟都不会完）；还有一个真人活着就照样打；只剩一个活着照旧
+T.l = async () => {
+  for (const nb of [2, 3, 5]) { const [W, a, b] = await room(2, { seed: nb, src }), g = () => W.db().g, hit = async (p, by) => { p.x(`br.me.lastBy = ${JSON.stringify(by)}, br.me.inv = 0, br.me.y = 5000, 0`); await run(W, 1500); }; await a.save(st => { for (let i = 0; i < nb; i++) st.players.push({ id: 'bot' + i + 'abcd', name: '电脑 ' + i, chips: 100, bot: true }); }); await run(W, 1000); if (!await begin(W, [a, b], 'brawl')) return ok(false, '天台大乱斗开得起来'); await run(W, 5000);
+    await a.save(st => { st.g.lives = { ...st.g.lives, pa: 1, pb: 1, bot0abcd: 3, bot1abcd: 2 }; }); await hit(a, 'bot1abcd'); ok(g().lives.pa === 0 && g().ph === 'play', `${nb} 个电脑：阿一出局，小美还活着，照样打`); await run(W, 3000); if (!(g().lives.pb > 0)) await a.save(st => { st.g.lives.pb = 1; st.g.ph = 'play'; }); const t = W.now; await hit(b, 'bot1abcd'); await until(W, () => g().ph === 'over', 60000); await run(W, 1500); const q = g(), d = W.db(); ok(q.ph === 'over' && W.now - t < 8000, `真人都出局：${((W.now - t) / 1000).toFixed(1)} 秒内结算（${q.ph}）`);
+    ok(q.ph === 'over' && /^bot/.test(q.win) && q.win === q.rank[0] && q.ids.every(id => q.lives[id] <= q.lives[q.win]) && d.res.game === 'brawl' && d.res.ids.length === 2, `命最多的电脑第一，两个真人的成绩都有记（${JSON.stringify(q.lives)}）`); clean(W); }
+  { const [W, a, b] = await room(2, { seed: 9, src }), g = () => W.db().g; if (!await begin(W, [a, b], 'brawl')) return ok(false, '天台大乱斗开得起来'); await run(W, 5000); await a.save(st => { st.g.lives.pb = 1; }); await run(W, 500); b.x("br.me.lastBy = 'pa', br.me.y = 5000, 0"); await run(W, 3000); ok(g().ph === 'over' && g().win === 'pa' && g().ko.pa === 1, `两个真人：剩一个就结束，他赢（${g().win}）`); clean(W); }
+};
+
 // f. 十个游戏：打到一半房主关掉网页走了、一个人锁屏 40 秒、一个人重开网页 → 打得完、画面一样、一个房主、成绩一人一次；再开一局不会留着上一局的
 T.f = async () => {
   for (const k of (process.env.HXK || 'pong,hoop,chairs,balloon,ladder,split,seven,bomb,slap,emoji').split(',')) {
