@@ -16,7 +16,8 @@
   }
   function hmNewItem(g, map, rnd) { g.itemK = (g.itemK || 0) + 1; const sp = hmItemSpot(map, rnd); g.items.push({ i: g.itemK, ty: HM_ITW[Math.floor(rnd() * HM_ITW.length)], ...sp }); }
   let hm = null;
-  const hmAlive = (G, id) => G.ids.includes(id) && !(G.dead || {})[id];
+  const hmOff = id => awGone(id) >= AWAY_S; // 走掉的人：先不在场上（以前站着不动，被人一直按到 7 杀），回来就又看得到
+  const hmAlive = (G, id) => G.ids.includes(id) && !(G.dead || {})[id] && !hmOff(id);
   const hmWrap = a => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; };
   function hmNewNum(g) { const used = new Set(Object.values(g.num || {})); let n; do { n = String(1000 + Math.floor(Math.random() * 9000)); } while (used.has(n)); return n; }
   const hmRank = g => g.ids.slice().sort((a, b) => (g.kills[b] || 0) - (g.kills[a] || 0) || (g.deaths[a] || 0) - (g.deaths[b] || 0));
@@ -161,7 +162,7 @@
     save(st => {
       const g = st.g; if (!g || g.ph !== 'play' || g.seed !== G.seed) return false; g.dead = g.dead || {};
       if (g.dead[by] || !g.ids.includes(by)) return false;
-      const t = g.ids.find(id => id !== by && !g.dead[id] && g.num[id] === n); if (!t) return false;
+      const t = g.ids.find(id => id !== by && !g.dead[id] && !hmOff(id) && g.num[id] === n); if (!t) return false;
       g.dead[t] = Date.now(); if (g.mask) delete g.mask[t]; g.kills[by] = (g.kills[by] || 0) + 1; g.deaths[t] = (g.deaths[t] || 0) + 1; g.num[t] = hmNewNum(g);
       g.feed = { k: ((g.feed && g.feed.k) || 0) + 1, by, to: t, n };
       if (g.kills[by] >= g.goal) { g.ph = 'over'; g.why = 'goal'; g.rank = hmRank(g); award(st, g.rank); }

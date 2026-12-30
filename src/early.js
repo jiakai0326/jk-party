@@ -13,7 +13,7 @@
   let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
   const lost = () => {
     E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
-    const auto = n < 2 && !busy(), s = '网络断了一下，没有下载完。'; if (auto) { setTimeout(() => { if (E.ok || !E.lost) return; if (busy()) return E.say(s, true); try { sessionStorage.setItem('jk_again', n + 1); } catch {} again(); }, 2500); }
+    const auto = n < 2 && !busy() && navigator.onLine !== false /* 没网：重开会掉去浏览器的「没有连线」那页 */, s = '网络断了一下，没有下载完。'; if (auto) { setTimeout(() => { if (E.ok || !E.lost) return; if (busy()) return E.say(s, true); try { sessionStorage.setItem('jk_again', n + 1); } catch {} again(); }, 2500); }
     if (E.on) return E.say(auto ? s + '马上再试…' : s, !auto); tell(auto ? s + '马上再试…' : s); const p = document.querySelector('#boot p'); if (auto || !p || document.getElementById('elAg')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gl-btn'; b.id = 'elAg'; b.textContent = '再试一次'; b.onclick = again; p.after(b);
   };

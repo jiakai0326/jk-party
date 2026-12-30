@@ -87,7 +87,8 @@
     if (!window.__plnNo3d && typeof pln3Init === 'function') cmLoad3().then(ok => { if (pln && pln.key === key) { if (ok) pln3Init(); else pln.no3d = 1; } }); else h.no3d = 1;
     return h;
   }
-  const plnMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!online.has(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线的人：房主用电脑帮他走）
+  const plnHere = id => isBot(id) || (isOn(id) && !(awGone(id) >= 4)); // 锁屏放口袋的人线还连着，几秒后也当他不在：不然没有人开飞机，位子也坐不了
+  const plnMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!plnHere(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线的人：房主用电脑帮他走）
   const plnAuto = (h, id) => id !== me.id ? plnMine(h, id) : !!h.auto; // 电脑在帮他玩
 
   // ───── 可以做什么：站的位置 + 手上拿着什么 → 一个动作 ─────
@@ -103,7 +104,7 @@
     if (!hd) {
       w.pa.forEach((o, i) => { if (o.st === 0 && o.rs > 0) put('tape', i, o.x, o.z, 2, 3.4, 1, '贴胶带'); }); put('cup', 0, PLN.CART.x, PLN.CART.z, 1.5, w.pa.some(o => o.st === 0 && o.wa) ? 1.4 : 0.1, 0, '拿餐');
       w.it.forEach((o, i) => { if (o.st !== 0) return; if (o.k === 'ext') put('get', i, o.x, o.z, 1.15, w.f.length ? 3 : 0.4, 0, '拿灭火器'); else if (o.k === 'mop') put('get', i, o.x, o.z, 1.2, w.pd.length ? 2 : 0.2, 0, '拿拖把'); else if (plnLive(o.k)) put('get', i, o.x, o.z, 1.3, 2.4, 0, '抓'); });
-      w.pa.forEach((o, i) => { if (o.st === 1) put('lift', i, o.x, o.z, 1.2, 2.2, 0, '抱回去'); }); if (!w.pi || isBot(w.pi) || !isOn(w.pi)) put('fly', 0, PLN.PS.x, PLN.PS.z, 1.5, 3, 0, '开飞机'); w.f.forEach(f => put('stomp', f[0], f[1], f[2], 1.15, 1.6, 1, '踩火'));
+      w.pa.forEach((o, i) => { if (o.st === 1) put('lift', i, o.x, o.z, 1.2, 2.2, 0, '抱回去'); }); if (!w.pi || isBot(w.pi) || !plnHere(w.pi)) put('fly', 0, PLN.PS.x, PLN.PS.z, 1.5, 3, 0, '开飞机'); w.f.forEach(f => put('stomp', f[0], f[1], f[2], 1.15, 1.6, 1, '踩火'));
     }
     if (w.fk && id !== w.fk.w && !(hd && hd[0] === 'pa')) { const q = h.p[w.fk.w]; put('nab', 1, w.fk.x, w.fk.z, 1.25, 1.2, 1, '抓假的'); if (q && !(q.o > 0)) put('nab', 0, q.x, q.z, 1.25, 1.2, 1, '抓假的'); }
     let b = null; for (const q of L) if (!b || q.s < b.s) b = q; if (!b && it && it.k === 'ext') b = { k: 'jet', i: 0, x: p.x + Math.cos(p.a) * 0.8, z: p.z + Math.sin(p.a) * 0.8, hold: 1, n: '喷' }; return b; // 没有火也可以喷：会把自己往后推
@@ -128,7 +129,7 @@
     else if (k === 'sit') { const o = hd && hd[0] === 'pa' && w.pa[hd[1]], s = plnSeat(i); if (o && i >= 0 && i < 20 && !w.pa.some(q2 => q2.st === 0 && q2.s === i) && near(s.x, s.z, 2.4)) { Object.assign(o, { st: 0, s: i, x: s.x, z: s.z, vx: 0, vz: 0, by: '' }); delete w.hd[id]; plnStat(w, id, 'ps'); } }
     else if (k === 'cup') { if (!hd && w.pi !== id && near(PLN.CART.x, PLN.CART.z, 1.5)) w.hd[id] = ['cup', clamp(i | 0, 1, 4)]; } else if (k === 'serve') { const o = w.pa[i]; if (hd && hd[0] === 'cup' && o && o.st === 0 && o.wa && near(o.x, o.z, 2)) { if (hd[1] !== o.wa) { delete w.hd[id]; w.m -= 10; w.wm = (w.wm || 0) + 1; if (w.wm === 3) pleGo(w, 'aunt'); o.wt = Math.min(o.wt, 12); w.fx = [(w.fx ? w.fx[0] : 0) + 1, i, hd[1]]; plnStat(w, id, 'jx'); return; } delete w.hd[id]; o.wa = 0; o.wo = ''; o.wt = 60 + Math.random() * 60; w.m += PLN.CUP; plnStat(w, id, 'sv'); } }
     else if (k === 'drop') plnLet(h, id, 0);
-    else if (k === 'fly') { if ((!w.pi || ((isBot(w.pi) || !isOn(w.pi)) && !isBot(id))) && w.pi !== id && near(PLN.PS.x, PLN.PS.z, 1.5)) { plnLet(h, id, 0); plnUnseat(h); w.pi = id; w.ps = w.t; if (plnMine(h, id)) { p.x = PLN.PS.x; p.z = PLN.PS.z; } } }
+    else if (k === 'fly') { if ((!w.pi || ((isBot(w.pi) || !plnHere(w.pi)) && !isBot(id))) && w.pi !== id && near(PLN.PS.x, PLN.PS.z, 1.5)) { plnLet(h, id, 0); plnUnseat(h); w.pi = id; w.ps = w.t; if (plnMine(h, id)) { p.x = PLN.PS.x; p.z = PLN.PS.z; } } }
     else if (k === 'leave') { if (w.pi === id) plnUnseat(h); }
   }
   function plnUnseat(h) { const w = h.w, p = h.p[w.pi]; if (p && plnMine(h, w.pi)) { p.x = 0; p.z = -7.2; p.vx = p.vz = 0; } w.pi = ''; w.ps = w.t; }

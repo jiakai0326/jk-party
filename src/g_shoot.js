@@ -110,7 +110,8 @@
         if (c !== sh.cdn && c >= 0 && c <= 3) { sh.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
         if (z !== sh.z && G2.ph === 'run') { sh.z = z; if (z > 0 && z <= 5) sfx.tick(); if (z === 30 && G2.dur > 60) shSay('最后 30 秒！', '#ff9a7a'); }
         if (now >= sh.local && left > 0 && G2.ph === 'run') { shHost(G2, now); shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); if (now - sh.tlAt > 2500) { sh.tlAt = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; const p = shPadsOut(); if (Object.keys(l).length || p) bcast({ t: 'skt', l, p }); } /* 断网漏掉的击倒、捡走的道具：每 2.5 秒讲一次总数 */ }
-        if (left <= 0 && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
+        if (left <= 0 && !sh.fl) { sh.fl = 1; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; if (Object.keys(l).length) bcast({ t: 'skt', l, p: shPadsOut() }); } // 时间到：每部手机再讲一次总数，房主等 0.8 秒才算，最后一刻打倒的才不会漏
+        if (left <= (G2.ids.some(id => id !== me.id && !isBot(id)) ? -800 : 0) && !sh.ended && (role === 'host' || left < -6000)) { // 时间到：房主交成绩（房主不在就别人代交）
           sh.ended = true;
           const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
           saveSure(st => {

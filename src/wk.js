@@ -119,11 +119,16 @@
     };
   }
   const WK_AH = 1536; // 图集：宽 1024、高 1536
-  function wkAtlas() {
+  let wkAtP = null; // 先画好、还没拿去用的图集
+  function* wkPreG() { if (!WKX && !wkAtP) wkAtP = yield* wkAtlasG(); } // 叫 wkI() 之前先 yield* 这个：图集一格一格画，不会停 0.1 秒
+  function* wkAtlasG() {
     const S = 1024, SH = WK_AH, c = document.createElement('canvas'); c.width = S; c.height = SH; const x = c.getContext('2d'), r = wkRnd('ink'); let px = 24, py = 4, row = 0;
     const D = Object.entries(wkInkDefs()).sort((a, b) => b[1][1] - a[1][1]);
-    for (const [k, [w, h, f]] of D) { if (px + w + 4 > S) { px = 4; py += row + 6; row = 0; } x.save(); x.translate(px, py); x.beginPath(); x.rect(0, 0, w, h); x.clip(); f(x, w, h, r); x.restore(); WK_INK[k] = [px + 0.5, py + 0.5, w - 1, h - 1]; px += w + 6; row = Math.max(row, h); }
-    if (py + row > SH) throw new Error('wk atlas full ' + (py + row)); WKX && (WKX.used = py + row);
+    for (const [k, [w, h, f]] of D) { if (px + w + 4 > S) { px = 4; py += row + 6; row = 0; } x.save(); x.translate(px, py); x.beginPath(); x.rect(0, 0, w, h); x.clip(); f(x, w, h, r); x.restore(); WK_INK[k] = [px + 0.5, py + 0.5, w - 1, h - 1]; px += w + 6; row = Math.max(row, h); yield; }
+    if (py + row > SH) throw new Error('wk atlas full ' + (py + row)); c.used = py + row; return c;
+  }
+  function wkAtlas() {
+    const c = wkAtP || wkRun(wkAtlasG()); wkAtP = null; WKX && (WKX.used = c.used);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.flipY = false; return t;
   }
 
@@ -656,10 +661,12 @@ void main() { float t = uT, dep = d.x, sh = -d.y; vec3 V = cameraPosition - w; f
   function wkSpan(items) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; items.forEach(it => { const x = Array.isArray(it) ? it[1] : it.x, z = Array.isArray(it) ? it[2] : it.z; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); }); return items.length ? Math.max(b - a, d - c) : 0; } // 东西散得多开：越大的地图，一块切得越大，绘制次数才不会爆
   function wkMap(scene, renderer, theme, o) { return wkRun(wkMapG(scene, renderer, theme, o)); }
   function* wkMapG(scene, renderer, theme, o = {}) {
+    yield* wkPreG();
     const th = wkTh(theme), W = wkWorld(scene, renderer, theme, o), G = new THREE.Group(), items = o.items || [], lamps = o.lamps == null ? th.lamps : o.lamps; yield; const S = yield* wkSetG(items, { chunk: o.chunk == null ? Math.max(8, Math.min(30, wkSpan(items) / 6)) : o.chunk, lamps, seed: o.seed, lazy: 1 }), bi = o.belt === false ? [] : wkBelt(theme, o), S2 = bi.length ? yield* wkSetG(bi, { chunk: Math.max(26, Math.min(60, wkSpan(bi) / 2.6)), lamps, seed: o.seed, lods: [1, 2] }) : null;
     const stamps = items.map(it => { const [n, x, z, ry, p] = Array.isArray(it) ? it : [it.n, it.x, it.z, it.ry, it], q = WK_PROPS[n], s = (p && p.s) || 1; return q && !q.ns && !(p && p.y > 0.3) ? { x, z, ry, w: (q.foot ? q.foot[0] : q.size[0]) * s, d: (q.foot ? q.foot[1] : q.size[2]) * s, round: q.rd, y: (p && p.y) || 0 } : null; }).filter(Boolean);
     const gr = yield* wkGroundG(theme, Object.assign({ seed: o.seed, stamps: o.floors ? [] : stamps, keep: o.floors, lights: S.userData.wk.lights, lamps }, o.ground)); G.add(gr, S); if (S2) G.add(S2); const fl = o.floors ? wkFloors(o.floors, { lights: S.userData.wk.lights, lamps, stamps }) : null; if (fl) { G.add(fl); gr.position.y = -0.13; } yield; scene.add(G); W.lights = S.userData.wk.lights;
     const water = gr.children.find(m => m.name === 'wkwater'), g = gr.userData.wk; if (water) water.material.uniforms.uT = WKX.u.uT; let env = null;
+    if (renderer && renderer.initTexture) for (const t of [WKX.u.uAt.value, ...['uGm', 'uMk', 'uDt'].map(k => g.u[k] && g.u[k].value)]) if (t && t.isTexture) { renderer.initTexture(t); yield; } // 大张的贴图先一张一格送上显卡，不要全部挤在第一张 3D
     if (th.wet && renderer) { const T = THREE; env = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); const cc = new T.CubeCamera(0.3, 160, env), hid = []; const gw = (o.ground || {}).w || 40, gd = (o.ground || {}).d || 40, au = sh => { const a = W.sun.shadow; a.autoUpdate = sh; }; cc.position.copy(g.u.uEp.value); g.u.uB0.value.set(-gw * 0.27, 0, -gd / 2); g.u.uB1.value.set(gw * 0.27, 7.5, gd / 2); scene.traverse(m => { if (m.isMesh && m.visible && !G.getObjectById(m.id) && !W.g.getObjectById(m.id)) { m.visible = false; hid.push(m); } }); gr.visible = false; S.all(1); if (S2) S2.all(1); au(false); cc.update(renderer, scene); gr.visible = true; hid.forEach(m => (m.visible = true)); au(W.q === 'high'); W.sun.shadow.needsUpdate = true; g.u.uEnv.value = env.texture; }
     yield; const hk = q => { gr.quality(q); if (fl) fl.quality(q); for (const s of [S, S2]) if (s) for (const C of s.chunks) C.lod = -1; }; /* 换画质会把每一种精细度的描边都打开：叫每一块重新选一次，不然看不到的描边也一直在画（躲猫猫量到多 9 万个三角形）*/ W.hooks.push(hk); hk(W.q); let n = 0, left = 1; const t0 = W.tick;
     W.ready = cam => { cam.updateMatrixWorld(); S.more(1e9, cam, W.Q); n = 0; W.tick(0, cam); return W; }; // 一次补完（拍照 / 选单的展示用）
