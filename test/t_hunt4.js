@@ -7,7 +7,7 @@ let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? '✅ ' : '�
 T[1] = async () => {
   const deal = async (W, L, h, x = {}) => { await L[0].save(st => { Object.assign(st.g, { ph: 'play', pile: [], lives: 5, stars: 1, vote: null, level: 3, hands: h, ...x }); }); await run(W, 1200); };
   { const [W, a, b, c] = await room(3, { seed: 3, src, lat: 250 }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'mind')) return ok(false, '心有灵犀开得起来');
-    await deal(W, [a], { pa: [90], pb: [10, 50], pc: [12, 60] }); acts(c, 'mind').play(); await run(W, 60); acts(b, 'mind').play(); await run(W, 4000); ok(g().hands.pb.includes(50) && g().lives === 4, `两个人差不多同时出（12 先到，10 烧掉）：50 还在手上，只扣一条命（手上 ${JSON.stringify(g().hands.pb)}，命 ${g().lives}）`);
+    for (const [ms, life] of [[320, 4], [60, 5]]) { /* 差 0.2 秒以内当作同时按，照数字排、不扣（2026-12-30） */ await deal(W, [a], { pa: [90], pb: [10, 50], pc: [12, 60] }); acts(c, 'mind').play(); await run(W, ms); acts(b, 'mind').play(); await run(W, 4000); ok(g().hands.pb.includes(50) && g().lives === life, `12 按了 ${ms} 毫秒后有人按 10（还没看到 12）：50 还在手上，${life === 4 ? '扣一条命' : '算同时，不扣'}（手上 ${JSON.stringify(g().hands.pb)}，命 ${g().lives}）`); }
     await deal(W, [a], { pa: [90], pb: [10, 50], pc: [60] }, { vote: { by: 'pa', ok: { pa: 1, pb: 1 } } }); acts(c, 'mind').agree(); await run(W, 60); acts(b, 'mind').play(); await run(W, 4000); ok(g().hands.pb.includes(50), `飞镖刚好丢掉 10：50 还在手上 ${JSON.stringify(g().hands.pb)}`);
     await deal(W, [a], { pa: [90], pb: [10, 50], pc: [60] }); acts(b, 'mind').play(); acts(b, 'mind').play(); await run(W, 4000); ok(g().hands.pb.length <= 1 && g().pile.length <= 2, '快快按两下没有坏');
     await deal(W, [a], { pa: [90], pb: [10, 11], pc: [60] }); acts(b, 'mind').play(); await run(W, 1500); acts(b, 'mind').play(); await run(W, 1500); ok(!g().hands.pb.length && g().lives === 5, '真的要出两张：照样出得到'); clean(W); }
@@ -116,6 +116,13 @@ T[10] = async () => {
     }
     const sec = Math.round((W.now - t0) / 1000); L.forEach(A.idle); await run(W, Math.max(0, 48000 - (W.now - t0)) + 26000); const js = JSON.stringify(W.db()); if (L.some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); const n = L.filter(p => p.x('role') === 'host').length; if (n !== 1) note.push(n + ' 个房主'); if (W.stats().some(x => x.plays > 1)) note.push('成绩记多了'); if (W.err.length) note.push(W.err[0]); ok(!note.length, `${k}：房主锁屏 40 秒、有人断两次（${sec} 秒）${note.join('、')}`);
   }
+};
+
+// 11. 贪吃蛇（生存）：出局以后重开网页，死因还是讲得对（以前撞到别人的墙会变成「撞到自己的墙」）
+T[11] = async () => {
+  const [W, a, b] = await room(3, { seed: 8, src }); if (!await begin(W, [a, b], 'snake', { mode: 'land', dur: 120 })) return ok(false, '贪吃蛇开得起来'); const q = '!!sn && performance.now() > sn.local + 300'; await until(W, () => b.x(q), 9000); const hold = p => p.w.setInterval(() => { try { p.x('sn.mine[me.id].alive && (sn.mine[me.id].acc = -1e9), 0'); } catch {} }, 50); const L = ['pa', 'pb', 'pc'].map(id => W.ph[id]); L.forEach(hold); await run(W, 300);
+  const why = async p => { p.x('(() => { sn.canvas.clientWidth = 360; sn.canvas.clientHeight = 640; const f = pplBake; globalThis.__t = []; pplBake = function (c, k) { if (/^shtx撞到/.test(k)) __t.push(k.slice(4)); return f.apply(this, arguments); }; })()'); await run(W, 600); return p.x('__t[0] || ""').replace(/\d+#.*$/, ''); };
+  b.x('sn.mine[me.id].rk = 1, snDie(S.g, sn.mine[me.id], "pa"), 0'); const w1 = await why(b); await run(W, 1500); const n = await A.back(W, 'pb', { src }); await until(W, () => n.x(q), 9000); const w2 = await why(n); ok(/阿一 的墙/.test(w1) && w2 === w1, `撞到阿一的墙：${w1}；重开网页：${w2}`); clean(W);
 };
 
 (async () => { for (const n in T) if (only.length ? only.includes(n) : n !== '3x') { const t = Date.now(); console.log('— ' + n); try { await T[n](); } catch (e) { ok(false, n + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(`  ${((Date.now() - t) / 1000).toFixed(1)} 秒`); } console.log(bad ? `❌ ${bad} 个不对` : '全部过'); process.exit(bad ? 1 : 0); })();

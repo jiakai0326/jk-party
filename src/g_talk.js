@@ -111,7 +111,7 @@
       tkLive('mind', g.ph === 'over' && st === 'over' ? 6 : 0); if (mdTap.k !== K || mdTap.c !== next) mdTap = { k: K, c: next, p: mdTap.k === K ? mdTap.c : null, at: performance.now() }; const play = () => { if (performance.now() - mdTap.at < 380 && !(mdTap.p != null && Math.abs(next - mdTap.p) === 1)) return; /* 按钮上的数字刚换（我那张被烧掉、别人按了下一关、手指连点两下）：还没看清楚，不算。自己两张连着的数字照样可以快快出 */ sfx.tap(); A.play(); };
       on('mPlay', play); on('mCard', () => st === 'play' && !g.vote && play()); on('mNext', A.next); on('mStar', () => { sfx.pop(); A.star(); }); on('mAgree', () => { sfx.ok(); A.agree(); }); on('mNope', A.nope); on('mAgain', lobby.start); on('mdLobby', lobby.toLobby);
       tkRun(`${K}:${n}:${g.starN || 0}`, el, L); if (!tkHT) tkHT = setTimeout(tkHeart, 1000 + Math.random() * 1500);
-      if (g.vote && fx.once(`${K}:v:${g.vote.by}${g.starN || 0}:${n}`)) { sfx.drum(); tkVib(40); } if (g.fix && fx.once(K + ':fix:' + g.fix) && el < 3000) fx.toast('🤝 差不多同时出，照先按的算，没有扣命'); if (g.starN && fx.once(K + ':star:' + g.starN) && star) { sfx.whoosh(); fx.flash('rgba(246,226,168,.35)'); }
+      if (g.vote && fx.once(`${K}:v:${g.vote.by}${g.starN || 0}:${n}`)) { sfx.drum(); tkVib(40); } if (g.fix && fx.once(`mind:${V.gid}:fix:${g.fix}`) /* 不可以带第几关：不然每一关开始都再弹 */ && el < 3000) fx.toast('🤝 差不多同时出，照先按的算，没有扣命'); if (g.starN && fx.once(K + ':star:' + g.starN) && star) { sfx.whoosh(); fx.flash('rgba(246,226,168,.35)'); }
       if (st === 'lvl' && fx.once(K + ':lvl')) { tkSnd.good(); tkVib([30, 60, 30]); /* 只剩一条命：中间那句已经写了，不再弹一条（会盖住「过了！」） */ } if (st === 'over' && fx.once(K + ':over')) { if (g.win) { sfx.big(); fx.confetti(); tkVib([40, 60, 40, 60, 160]); } else { sfx.lose(); tkVib(300); } }
     } };
   }
