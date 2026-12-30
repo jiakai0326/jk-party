@@ -1,0 +1,24 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_chal10:night 100s lane 1 | 7 FAIL line(s): FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」 | will run it again alone
+    | FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_17_made_360 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_18_made_844 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_28_ready_390 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_29_ready_360 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_30_ready_844 dim b.pr <  2.3 「RM10」
+    | FAILED 6
+RERUN t_chal10:night alone (try 2 of 2) ...
+FAIL t_chal10:night 100s lane 1 | 7 FAIL line(s): FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_17_made_360 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_18_made_844 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_28_ready_390 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_29_ready_360 dim b.pr <  2.3 「RM10」
+    | FAIL c10_night_30_ready_844 dim b.pr <  2.3 「RM10」
+    | FAILED 6
+::error title=FAIL t_chal10 night (twice)::second try: 7 FAIL line(s): FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_17_made_360 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_18_made_844 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_28_ready_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_29_ready_360 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_30_ready_844 dim b.pr <  2.3 「RM10」%0AFAILED 6%0Afirst try: 7 FAIL line(s): FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_17_made_360 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_18_made_844 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_28_ready_390 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_29_ready_360 dim b.pr <  2.3 「RM10」%0AFAIL c10_night_30_ready_844 dim b.pr <  2.3 「RM10」%0AFAILED 6
+
+REAL FAILURE: t_chal10:night [7 FAIL line(s): FAIL c10_night_16_made_390 dim b.pr <  2.3 「RM10」]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.4 min
+::error title=RED::FAIL t_chal10:night 100s%0A3.4 min
+seconds: t_chal10:night 100
