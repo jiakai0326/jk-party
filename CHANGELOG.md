@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.140.0 — 2026-12-30 15:12
+- 第九轮找毛病：拔河、飞飞鸟、UNO、抢皇冠、躲猫猫、斯诺克；开麦记录更详细
+- Previous README: `docs/archive/README_2026-12-30_1512.md`
+
 ## v0.139.0 — 2026-12-30 14:26
 - 第八轮找毛病：6 个游戏修好；炒粿条、躲大便改轻
 - Previous README: `docs/archive/README_2026-12-30_1426.md`
