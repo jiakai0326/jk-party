@@ -121,7 +121,7 @@
     },
     gartic(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.sub[id])) return false; g.ids.forEach((id, i) => { const ci = (i - g.step + g.n * 10) % g.n; if (!g.chains[ci][g.step]) g.chains[ci][g.step] = { by: id, v: g.step % 2 ? '' : '（没写）' }; }); garNext(g); },
     rps(st, off) { const g = st.g; if (g.ph !== 'pick' || !awDone(g.ids, off, id => g.picks[id])) return false; g.ids.forEach(id => { if (!g.picks[id]) g.picks[id] = kt.pick(['r', 'p', 's']); }); rpsShow(g); }, // 帮他随便出一个
-    split(st, off) { const g = st.g, ids = g.ph === 'pick' ? g.pairs.flat() : []; if (!awDone(ids, off, id => g.pick[id])) return false; ids.forEach(id => { if (!g.pick[id]) g.pick[id] = 's'; }); spResolve(g); },
+    split(st, off) { const g = st.g, ids = g.ph === 'pick' ? g.pairs.flat() : []; const h = ids.filter(id => !isBot(id)); if (!awDone(ids, off, id => g.pick[id]) && !(h.length && h.every(off)) /* 这一轮要选的真人全部走掉了 */) return false; spFill(g); },
     truth2(st, off) {
       const g = st.g;
       if (g.ph === 'write' && awDone(g.ids, off, id => g.st[id], 2)) { g.ph = 'vote'; g.order = shuffle(g.ids.filter(id => g.st[id])); g.oi = 0; g.votes = {}; return; } // 没写的人不用公开，回来还可以猜

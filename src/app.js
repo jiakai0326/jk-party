@@ -2889,6 +2889,8 @@
     g.dead = g.holder; g.alive = g.alive.filter(id => id !== g.dead); g.out.push(g.dead); g.ph = 'boom'; g.at = rNow();
     if (g.alive.length <= 1) { g.out.push(...g.alive); g.rank = g.out.slice().reverse(); if (g.ids.length > 1) award(st, g.rank); }
   }
+  // 一题一题的游戏：我按的那一下送慢了（网络卡住几秒），房主已经换下一题 → 不算，不可以算进我没看过的新的那题
+  const qNo = g => [g.round, g.oi, g.card].join(), saveQ = fn => { const q = qNo(S.g); return save(st => (qNo(st.g) === q ? fn(st) : false)); };
   let bmT = 0, bmTick = 0; const bmS = {};
   GAMES.bomb = {
     icon: '💣', name: '炸弹传递', sub: '快丢给别人，爆了就出局', how: '炸弹在你手上就点别人的头像丢过去。没有人知道几时爆，爆的时候在谁手上谁出局。剩最后一个人赢。', tags: ['派对'], color: '#d9442b', min: 2, max: 12, chips: false, full: true,
@@ -4517,9 +4519,9 @@
       return { ...g, word: me2 && g.ph !== 'show' ? null : w, guesser: gu, clues: showC ? (me2 && g.ph === 'guess' ? Object.fromEntries(Object.entries(g.clues).filter(([, c]) => !g.dup.includes(kt.norm(c)))) : g.clues) : Object.fromEntries(Object.keys(g.clues).map(k => [k, k === pid ? g.clues[k] : '✓'])) };
     },
     acts: {
-      clue(c) { save(st => { const g = st.g, gu = g.ids[g.gi % g.ids.length]; if (g.ph !== 'clue' || me.id === gu || !g.ids.includes(me.id)) return false; g.clues[me.id] = c.slice(0, 16); if (g.ids.filter(id => id !== gu).every(id => g.clues[id])) justReveal(g); }); },
+      clue(c) { saveQ(st => { const g = st.g, gu = g.ids[g.gi % g.ids.length]; if (g.ph !== 'clue' || me.id === gu || !g.ids.includes(me.id)) return false; g.clues[me.id] = c.slice(0, 16); if (g.ids.filter(id => id !== gu).every(id => g.clues[id])) justReveal(g); }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'clue' || !Object.keys(g.clues).length) return false; justReveal(g); }); },
-      guess(w) { save(st => { const g = st.g, gu = g.ids[g.gi % g.ids.length]; if (g.ph !== 'guess' || me.id !== gu) return false; g.guess = w; g.ok = w === null ? null : kt.norm(w) === kt.norm(g.deck[g.card].w); justScore(g); }); },
+      guess(w) { saveQ(st => { const g = st.g, gu = g.ids[g.gi % g.ids.length]; if (g.ph !== 'guess' || me.id !== gu) return false; g.guess = w; g.ok = w === null ? null : kt.norm(w) === kt.norm(g.deck[g.card].w); justScore(g); }); },
       fix() { save(st => { const g = st.g; if (g.ph !== 'show' || g.ok) return false; g.ok = true; g.score += 1; if (g.lost) { g.lost = 0; g.done -= 1; } g.log[g.log.length - 1].ok = true; }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; g.card += 1; g.gi += 1; g.clues = {}; g.guess = null; g.ok = null; g.lost = 0; g.ph = g.done >= g.total ? 'over' : 'clue'; if (g.ph === 'over' && g.ids.length > 1) awardTeam(st, g.ids, Math.max(0, g.score - 4)); }); },
     },
@@ -4690,7 +4692,7 @@
     start(st, ids) { const q = kt.fresh(st, 'likely', LIKELY.length, 10); return { ids, q, qi: q.shift(), round: 1, total: 10, votes: {}, ph: 'ask', score: {}, titles: {}, t0: rNow() }; },
     view(st, pid) { const g = st.g; return { ...g, votes: g.ph === 'ask' ? kt.hideVotes(g.votes, pid) : g.votes }; },
     acts: {
-      vote(t) { save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = kt.pick(g.ids))); if (g.ids.every(id => g.votes[id])) likeShow(g); }); },
+      vote(t) { saveQ(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; g.ids.filter(id => isBot(id) && !g.votes[id]).forEach(id => (g.votes[id] = kt.pick(g.ids))); if (g.ids.every(id => g.votes[id])) likeShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.votes).length) return false; likeShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total || !g.q.length) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } kvRound(st); }); },
     },
@@ -4757,9 +4759,9 @@
     start(st, ids) { const hs = kt.humans(ids), q = kt.fresh(st, 'quip', QUIP.length, 5); return { ids: hs, q, qi: q.shift(), round: 1, total: 5, ans: {}, votes: {}, ph: 'write', score: {}, t0: rNow(), best: [] }; },
     view(st, pid) { const g = st.g; return { ...g, ans: g.ph === 'write' ? kt.hideVotes(g.ans, pid) : g.ph === 'vote' ? Object.fromEntries(Object.entries(g.ans).map(([k, v]) => [k, v])) : g.ans, votes: g.ph === 'vote' ? kt.hideVotes(g.votes, pid) : g.votes }; },
     acts: {
-      ans(x) { save(st => { const g = st.g; if (g.ph !== 'write' || !g.ids.includes(me.id)) return false; g.ans[me.id] = x.slice(0, 60); if (g.ids.every(id => g.ans[id])) { g.ph = 'vote'; g.order = shuffle(Object.keys(g.ans)); } }); },
+      ans(x) { saveQ(st => { const g = st.g; if (g.ph !== 'write' || !g.ids.includes(me.id)) return false; g.ans[me.id] = x.slice(0, 60); if (g.ids.every(id => g.ans[id])) { g.ph = 'vote'; g.order = shuffle(Object.keys(g.ans)); } }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'write' || Object.keys(g.ans).length < 2) return false; g.ph = 'vote'; g.order = shuffle(Object.keys(g.ans)); }); },
-      vote(t) { save(st => { const g = st.g; if (g.ph !== 'vote' || t === me.id || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; if (g.ids.every(id => g.votes[id] || !g.ans[id] && false) && g.ids.filter(id => g.votes[id]).length >= g.ids.length) quipShow(g); }); },
+      vote(t) { saveQ(st => { const g = st.g; if (g.ph !== 'vote' || t === me.id || !g.ids.includes(me.id)) return false; g.votes[me.id] = t; if (g.ids.every(id => g.votes[id] || !g.ans[id] && false) && g.ids.filter(id => g.votes[id]).length >= g.ids.length) quipShow(g); }); },
       force2() { save(st => { if (st.g.ph !== 'vote' || !Object.keys(st.g.votes).length) return false; quipShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total || !g.q.length) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } g.qi = g.q.shift(); g.round += 1; g.ans = {}; g.votes = {}; g.ph = 'write'; }); },
     },
@@ -4800,7 +4802,7 @@
     start(st, ids) { const q = kt.fresh(st, 'quiz', QB.length, 10); return { ids, q, round: 0, total: 10, ph: 'ask', ans: {}, score: {}, t0: rNow(), ...quizQ(q[0]) }; },
     view(st, pid) { const g = st.g; return { ...g, ans: g.ph === 'ask' ? kt.hideVotes(g.ans, pid) : g.ans }; },
     acts: {
-      ans(i) { const t = rNow() - S.g.at; /* 按下去那一刻就算好：跟别人撞在一起重存，不会变慢 */ save(st => { const g = st.g; if (g.ph !== 'ask' || g.ans[me.id] || !g.ids.includes(me.id)) return false; g.ans[me.id] = { i, t }; quizBots(g); if (g.ids.every(id => g.ans[id])) quizShow(g); }); },
+      ans(i) { const t = rNow() - S.g.at; /* 按下去那一刻就算好：跟别人撞在一起重存，不会变慢 */ saveQ(st => { const g = st.g; if (g.ph !== 'ask' || g.ans[me.id] || !g.ids.includes(me.id)) return false; g.ans[me.id] = { i, t }; quizBots(g); if (g.ids.every(id => g.ans[id])) quizShow(g); }); },
       show() { save(st => { if (st.g.ph !== 'ask') return false; quizBots(st.g, true); quizShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; g.round += 1; if (g.round >= g.total) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } Object.assign(g, quizQ(g.q[g.round])); g.ans = {}; g.ph = 'ask'; }); },
     },
@@ -4827,9 +4829,9 @@
     start(st, ids) { const q = kt.fresh(st, 'quiz', QB.length, 6); return { ids: kt.humans(ids), q, round: 0, total: 6, qi: q[0], ph: 'lie', lies: {}, picks: {}, score: {}, t0: rNow() }; },
     view(st, pid) { const g = st.g; return { ...g, lies: g.ph === 'lie' ? kt.hideVotes(g.lies, pid) : g.lies, picks: g.ph === 'pick' ? kt.hideVotes(g.picks, pid) : g.picks }; },
     acts: {
-      lie(x) { save(st => { const g = st.g, Q = QB[g.qi]; if (g.ph !== 'lie' || !g.ids.includes(me.id)) return false; if (kt.norm(x) === kt.norm(Q.a)) { g.hit = me.id; } g.lies[me.id] = x.slice(0, 30); if (g.ids.every(id => g.lies[id])) fibPick(g); }); },
+      lie(x) { saveQ(st => { const g = st.g, Q = QB[g.qi]; if (g.ph !== 'lie' || !g.ids.includes(me.id)) return false; if (kt.norm(x) === kt.norm(Q.a)) { g.hit = me.id; } g.lies[me.id] = x.slice(0, 30); if (g.ids.every(id => g.lies[id])) fibPick(g); }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'lie' || !Object.keys(g.lies).length) return false; fibPick(g); }); },
-      pick(k) { save(st => { const g = st.g; if (g.ph !== 'pick' || !g.ids.includes(me.id) || k === me.id) return false; g.picks[me.id] = k; if (g.ids.every(id => g.picks[id])) fibShow(g); }); },
+      pick(k) { saveQ(st => { const g = st.g; if (g.ph !== 'pick' || !g.ids.includes(me.id) || k === me.id) return false; g.picks[me.id] = k; if (g.ids.every(id => g.picks[id])) fibShow(g); }); },
       force2() { save(st => { if (st.g.ph !== 'pick' || !Object.keys(st.g.picks).length) return false; fibShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; g.round += 1; if (g.round >= g.total) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); if (rk.length) award(st, rk); return; } g.qi = g.q[g.round]; g.lies = {}; g.picks = {}; g.hit = null; g.ph = 'lie'; }); },
     },
@@ -5107,7 +5109,7 @@
     start(st, ids) { return { ids, round: 1, total: 7, picks: {}, ph: 'pick', score: {}, t0: rNow() }; },
     view(st, pid) { const g = st.g; return { ...g, picks: g.ph === 'pick' ? kt.hideVotes(g.picks, pid) : g.picks }; },
     acts: {
-      pick(k) { save(st => { const g = st.g; if (g.ph !== 'pick' || !g.ids.includes(me.id)) return false; g.picks[me.id] = k; g.ids.filter(id => isBot(id) && !g.picks[id]).forEach(id => (g.picks[id] = kt.pick(['r', 'p', 's']))); if (g.ids.every(id => g.picks[id])) rpsShow(g); }); },
+      pick(k) { saveQ(st => { const g = st.g; if (g.ph !== 'pick' || !g.ids.includes(me.id)) return false; g.picks[me.id] = k; g.ids.filter(id => isBot(id) && !g.picks[id]).forEach(id => (g.picks[id] = kt.pick(['r', 'p', 's']))); if (g.ids.every(id => g.picks[id])) rpsShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'pick' || Object.keys(st.g.picks).length < 2) return false; rpsShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; const rk = Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a]); award(st, rk); return; } g.round += 1; g.picks = {}; g.ph = 'pick'; }); },
     },
@@ -6248,17 +6250,19 @@
   // ───────── 🤝 分还是抢 ─────────
   function spPair(g) { const o = shuffle(g.ids); g.pairs = []; for (let i = 0; i + 1 < o.length; i += 2) g.pairs.push([o[i], o[i + 1]]); g.solo = o.length % 2 ? o[o.length - 1] : null; g.pick = {}; g.gain = {}; g.ph = 'pick'; g.at = rNow(); }
   function spResolve(g) { g.pairs.forEach(([a, b]) => { const x = g.pick[a], y = g.pick[b]; const ga = x === 's' && y === 's' ? 5 : x === 't' && y === 's' ? 10 : 0, gb = x === 's' && y === 's' ? 5 : y === 't' && x === 's' ? 10 : 0; g.gain[a] = ga; g.gain[b] = gb; }); if (g.solo) g.gain[g.solo] = 3; Object.keys(g.gain).forEach(id => (g.score[id] = (g.score[id] || 0) + g.gain[id])); g.ph = 'show'; }
+  function spFill(g) { g.pairs.flat().forEach(id => { if (!g.pick[id]) g.pick[id] = isBot(id) && Math.random() >= 0.65 ? 't' : 's'; }); spResolve(g); } // 没选的：真人当作分，电脑自己选
   GAMES.split = {
     icon: '🤝', name: '分还是抢', sub: '相信他，还是抢光光？', how: '每一轮两个人一组，中间有 10 块。两个人偷偷选「分」或者「抢」：都选分 → 一人 5 块；一个分一个抢 → 抢的人全拿 10 块；都选抢 → 两个人都 0。选之前可以谈判、可以骗人。每轮换对手，5 轮后最多钱的赢。', tags: ['博弈', '心机', '派对'], color: '#00b894', min: 2, max: 12, chips: false, fresh: true,
     start(st, ids) { const g = { ids, round: 1, total: 5, score: {} }; spPair(g); return g; },
     view(st, pid) { const g = st.g; return { ...g, pick: g.ph === 'pick' ? kt.hideVotes(g.pick, pid) : g.pick }; },
     acts: {
-      pick(v) { save(st => { const g = st.g; if (g.ph !== 'pick' || !g.pairs.some(p => p.includes(me.id)) || g.pick[me.id]) return false; g.pick[me.id] = v; g.pairs.flat().filter(id => isBot(id) && !g.pick[id]).forEach(id => (g.pick[id] = Math.random() < 0.65 ? 's' : 't')); if (g.pairs.flat().every(id => g.pick[id])) spResolve(g); }); },
-      force() { save(st => { const g = st.g; if (g.ph !== 'pick') return false; g.pairs.flat().forEach(id => { if (!g.pick[id]) g.pick[id] = 's'; }); spResolve(g); }); },
+      pick(v) { saveQ(st => { const g = st.g; if (g.ph !== 'pick' || !g.pairs.some(p => p.includes(me.id)) || g.pick[me.id]) return false; g.pick[me.id] = v; g.pairs.flat().filter(id => isBot(id) && !g.pick[id]).forEach(id => (g.pick[id] = Math.random() < 0.65 ? 's' : 't')); if (g.pairs.flat().every(id => g.pick[id])) spResolve(g); }); },
+      force() { save(st => { const g = st.g; if (g.ph !== 'pick') return false; spFill(g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; spPair(g); }); },
     },
     render(V) {
       const g = V.g, A = this.acts, K = `sp:${V.gid}:${g.round}`, pair = g.pairs.find(p => p.includes(V.you)), mate = pair && pair.find(id => id !== V.you), my = g.pick[V.you];
+      hostLoop('split', (s, now) => { if (s.ph === 'pick' && now - s.at > 4000 && s.pairs.flat().every(isBot)) ptOnce(`sp:${s.round}:b`, () => save(st => { const q = st.g; if (q.ph !== 'pick' || q.round !== s.round) return false; spFill(q); })); }); // 真人刚好轮空、这一轮全部是电脑：没有人会按，电脑自己开
       let body, bar;
       if (g.ph === 'pick') {
         body = `<div class="spy-t">第 ${g.round}/${g.total} 轮</div>${pair ? `<div class="sp-vs">${avatar(V.you, 'lg')}<div class="sp-pot">💰<b>10</b></div>${avatar(mate, 'lg')}</div><p class="center">这轮你跟 <b>${esc(pname(mate))}</b> 一组。先谈判！可以骗人 😏</p>
@@ -6478,7 +6482,7 @@
     acts: {
       submit(s, lie) { save(st => { const g = st.g; if (g.ph !== 'write' || !g.ids.includes(me.id)) return false; g.st[me.id] = { s: s.map(x => x.slice(0, 40)), lie }; if (g.ids.every(id => g.st[id])) { g.ph = 'vote'; g.order = shuffle(g.ids); g.oi = 0; g.votes = {}; } }); },
       force() { save(st => { const g = st.g; if (g.ph !== 'write' || Object.keys(g.st).length < 2) return false; g.ids = g.ids.filter(id => g.st[id]); g.ph = 'vote'; g.order = shuffle(g.ids); g.oi = 0; g.votes = {}; }); },
-      vote(i) { save(st => { const g = st.g, au = g.order[g.oi]; if (g.ph !== 'vote' || me.id === au || !g.ids.includes(me.id) || g.votes[me.id] != null) return false; g.votes[me.id] = i; if (g.ids.filter(id => id !== au).every(id => g.votes[id] != null)) t2Show(g); }); },
+      vote(i) { saveQ(st => { const g = st.g, au = g.order[g.oi]; if (g.ph !== 'vote' || me.id === au || !g.ids.includes(me.id) || g.votes[me.id] != null) return false; g.votes[me.id] = i; if (g.ids.filter(id => id !== au).every(id => g.votes[id] != null)) t2Show(g); }); },
       show() { save(st => { if (st.g.ph !== 'vote' || !Object.keys(st.g.votes).length) return false; t2Show(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.oi + 1 >= g.order.length) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.oi++; g.votes = {}; g.ph = 'vote'; }); },
     },
@@ -6522,7 +6526,7 @@
     start(st, ids) { const q = kt.fresh(st, 'emoji', EMO.length, 8); return { ids, q, round: 1, total: 8, qi: q[0], ph: 'ask', ok: {}, end: rNow() + 26500, score: Object.fromEntries(ids.map(id => [id, 0])) }; },
     view(st) { return st.g; },
     acts: {
-      ans(x) { if (!emoOk(EMO[S.g.qi], x)) { sfx.err(); fx.toast('不对，再想想'); fx.shake('.em-q'); return; } save(st => emoHit(st, me.id)); },
+      ans(x) { if (!emoOk(EMO[S.g.qi], x)) { sfx.err(); fx.toast('不对，再想想'); fx.shake('.em-q'); return; } saveQ(st => emoHit(st, me.id)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; g.qi = g.q[g.round - 1]; g.ok = {}; g.ph = 'ask'; g.end = rNow() + 25000; }); },
     },
     render(V) {
@@ -6558,7 +6562,7 @@
     start(st, ids) { const q = kt.fresh(st, 'gnum', GN.length, 6); return { ids, q, round: 1, total: 6, qi: q[0], ph: 'ask', ans: {}, score: Object.fromEntries(ids.map(id => [id, 0])) }; },
     view(st, pid) { const g = st.g; return { ...g, ans: g.ph === 'ask' ? kt.hideVotes(g.ans, pid) : g.ans }; },
     acts: {
-      ans(x) { const n = parseFloat(String(x).replace(/[, ]/g, '')); if (isNaN(n)) { fx.toast('要打数字'); return; } save(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id) || g.ans[me.id] != null) return false; g.ans[me.id] = n; const A = GN[g.qi][1]; g.ids.filter(id => isBot(id) && g.ans[id] == null).forEach(id => (g.ans[id] = Math.max(1, Math.round(A * (0.55 + Math.random() * 0.9))))); if (g.ids.every(id => g.ans[id] != null)) gnShow(g); }); },
+      ans(x) { const n = parseFloat(String(x).replace(/[, ]/g, '')); if (isNaN(n)) { fx.toast('要打数字'); return; } saveQ(st => { const g = st.g; if (g.ph !== 'ask' || !g.ids.includes(me.id) || g.ans[me.id] != null) return false; g.ans[me.id] = n; const A = GN[g.qi][1]; g.ids.filter(id => isBot(id) && g.ans[id] == null).forEach(id => (g.ans[id] = Math.max(1, Math.round(A * (0.55 + Math.random() * 0.9))))); if (g.ids.every(id => g.ans[id] != null)) gnShow(g); }); },
       force() { save(st => { if (st.g.ph !== 'ask' || !Object.keys(st.g.ans).length) return false; gnShow(st.g); }); },
       next() { save(st => { const g = st.g; if (g.ph !== 'show') return false; if (g.round >= g.total) { g.ph = 'over'; award(st, Object.keys(g.score).sort((a, b) => g.score[b] - g.score[a])); return; } g.round++; g.qi = g.q[g.round - 1]; g.ans = {}; g.ph = 'ask'; }); },
     },

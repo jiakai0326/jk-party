@@ -1,6 +1,6 @@
 // 🔎 换个人来找毛病第十轮（纯 node，几部手机跑整份真的 app）。每一条都先在旧的代码上红过才修
 // node test/t_hunt10.js [a,b…]；旧的：WIN_SRC=旧的 src 文件夹 node test/t_hunt10.js；f 只看几个游戏：HXK=pong,chairs
-const A = require('./lib_act'), G0 = require('./lib_gmb'), SD = +(process.env.HXS || 1), FIN = /^(over|done|end|win|lose|boom|fail|pass)$/, { room, begin, run, until } = A, only = (process.argv[2] || '').split(',').filter(Boolean), src = process.env.WIN_SRC;
+const A = require('./lib_act'), G0 = require('./lib_gmb'), SD = +(process.env.HXS || 1), FIN = (g, k) => /^(over|done|end|win|lose|fail|pass)$/.test(g.ph) || (g.ph === 'boom' && (k === 'defuse' || k === 'chain' || (!!g.alive && g.alive.length < 2))), { room, begin, run, until } = A, only = (process.argv[2] || '').split(',').filter(Boolean), src = process.env.WIN_SRC;
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? '✅ ' : '❌ ') + t); }, T = {}, clean = W => ok(!W.err.length, '没有出错 ' + (W.err[0] || ''));
 
 // a. 手挥大乒乓：2 对 2 / 3 对 3 赢了，整队都算第一（以前只有一个人算赢，队友记第 2 名）；比分赛整队 +1；1 对 1 照旧
@@ -47,17 +47,41 @@ T.g = async () => {
   }
 };
 
-// f. 每个游戏：打到一半房主关掉网页走了、一个人锁屏 40 秒、一个人重开网页 → 打得完、画面一样、一个房主、成绩一人一次；再开一局不会留着上一局的
+// h. 补位电脑（每个游戏共用）：2 个真人 + 3 个电脑，打到一半房主走掉 → 换人当房主，电脑照样自己动；剩下的真人什么都不按也打得完；电脑不会进成绩表
+T.h = async () => {
+  for (const k of (process.env.HXK || 'ladder,balloon,seven,bomb,slap,chairs,split,emoji,angpao').split(',')) {
+    const [W, a, b] = await room(2, { src, seed: 50 + SD, lat: 150 }), g = () => W.db().g, note = []; await a.save(st => { for (let i = 1; i < 4; i++) st.players.push({ id: 'bot' + i + 'abcd', name: '电脑 ' + i, chips: 100, bot: true }); }); await run(W, 1500);
+    if (!await begin(W, [a, b], k)) { ok(false, k + ' 开得起来'); continue; } A.play(W, b, 220); await run(W, 6000); W.cut('pa', 9e8); const t0 = W.now; let last = '', t = W.now, mx = 0; while (!FIN(g(), k) && W.now - t0 < 900000) { await run(W, 500); const j = JSON.stringify({ ...g(), at: 0 }); if (j !== last) { last = j; t = W.now; } mx = Math.max(mx, W.now - t); if (W.now - t > 90000) { note.push('卡在 ' + g().ph + ' ' + j.slice(0, 500)); break; } }
+    A.idle(b); await run(W, 9000); const r = W.db().res; if (!note.length && !FIN(g(), k)) note.push('打不完 ' + g().ph); if (!note.length && k !== 'chain' && (!r || r.game !== k || r.ids.some(id => /^bot/.test(id)) || !r.ids.includes('pb'))) note.push('成绩不对 ' + JSON.stringify(r)); if (b.x('role') !== 'host') note.push('没有换房主'); if (JSON.stringify(b.st()) !== JSON.stringify(W.db())) note.push('画面不一样');
+    ok(!note.length, `${k}：2 个人 + 3 个电脑，房主走掉也打得完（${Math.round((W.now - t0) / 1000)} 秒，最久停 ${Math.round(mx / 1000)} 秒）${note.join('、')}`); clean(W);
+  }
+};
+
+// i. 分还是抢：1 个真人 + 2 个电脑，真人刚好轮空 → 没有人按得到，以前永远停在那里；真人有份的那一轮，照样等他
+T.i = async () => {
+  const [W, a] = await room(1, { seed: 3, src }), g = () => W.db().g; await a.save(st => { for (let i = 1; i < 3; i++) st.players.push({ id: 'bot' + i + 'abcd', name: '电脑 ' + i, chips: 100, bot: true }); }); await run(W, 1000); if (!await begin(W, [a], 'split')) return ok(false, '分还是抢开得起来'); const set = solo => a.save(st => { const q = st.g, B = ['bot1abcd', 'bot2abcd']; q.ph = 'pick'; q.pick = {}; q.gain = {}; q.at = W.now; q.solo = solo ? 'pa' : B[1]; q.pairs = [solo ? B : ['pa', B[0]]]; });
+  await set(1); await run(W, 1500); ok(g().ph === 'pick', '真人轮空：先给他看一下'); await run(W, 15000); ok(g().ph === 'show' && g().gain.pa === 3 && g().score.pa === 3, `然后电脑自己开（${g().ph}），轮空拿 3 块，只算一次（${g().score.pa}）`); a.x('GAMES.split.acts.next(), 0'); await run(W, 1500); await set(0); await run(W, 30000); ok(g().ph === 'pick' && !Object.keys(g().pick).length, '真人有份：等他自己选'); a.x("GAMES.split.acts.pick('s'), 0"); await run(W, 1500); ok(g().ph === 'show', '他选了就开'); clean(W);
+};
+
+// j. 一题一题的游戏（猜数字、Emoji、分还是抢、抢答、猜拳、谁最可能、神回复、骗人答案）：我按的时候网络刚好卡住几秒，房主已经开了下一题 → 我的答案不可以算进下一题
+T.j = async () => {
+  for (const [k, act, got, end] of [['guessnum', "GAMES.guessnum.acts.ans('5')", g => g.ans.pb, 'st.g.ans.pa = 3, gnShow(st.g)'], ['emoji', 'GAMES.emoji.acts.ans(EMO[S.g.qi][1])', g => g.ok.pb, 'emoShow(st.g)'], ['split', "GAMES.split.acts.pick('t')", g => g.pick.pb, "st.g.pairs.flat().forEach(id => (st.g.pick[id] = 's')), spResolve(st.g)"], ['quiz', 'GAMES.quiz.acts.ans(1)', g => g.ans.pb, 'st.g.ans.pa = { i: 1, t: 900 }, quizShow(st.g)'], ['rps', "GAMES.rps.acts.pick('r')", g => g.picks.pb, "st.g.picks = { pa: 'r', pc: 'p' }, rpsShow(st.g)"], ['likely', "GAMES.likely.acts.vote('pa')", g => g.votes.pb, "st.g.votes = { pa: 'pc', pc: 'pa' }, likeShow(st.g)"], ['quip', "GAMES.quip.acts.ans('哈哈')", g => g.ans.pb, "st.g.ans = { pa: '一', pc: '二' }, st.g.order = ['pa', 'pc'], st.g.votes = { pa: 'pc' }, quipShow(st.g)"], ['fib', "GAMES.fib.acts.lie('骗你的')", g => g.lies.pb, "st.g.lies = { pa: '一', pc: '二' }, fibPick(st.g), st.g.picks = { pa: 'pc' }, fibShow(st.g)"]]) {
+    const [W, a, b] = await room(3, { seed: 3, src }), g = () => W.db().g; if (!await begin(W, [a, b], k)) { ok(false, k + ' 开得起来'); continue; } await run(W, 1500); const r0 = g().round; W.cut('pb', 2500); await run(W, 100); b.x(act + ', 0'); await run(W, 200);
+    a.x(`save(st => { ${end}; }), 0`); await until(W, () => g().ph === 'show', 3000); await run(W, 200); a.x(`GAMES.${k}.acts.next(), 0`); await until(W, () => g().round === r0 + 1, 3000); await run(W, 9000); ok(g().round === r0 + 1 && got(g()) == null, `${k}：第 ${g().round} 题没有算进我上一题的答案（${JSON.stringify(got(g()))}）`); await run(W, 500); b.x(act + ', 0'); await run(W, 1500); ok(got(g()) != null, `${k}：新的一题照样可以答`); clean(W);
+  }
+};
+
+// f. 十个游戏：打到一半房主关掉网页走了、一个人锁屏 40 秒、一个人重开网页 → 打得完、画面一样、一个房主、成绩一人一次；再开一局不会留着上一局的
 T.f = async () => {
-  for (const k of (process.env.HXK || 'pong,hoop,brawl,chairs,balloon,boss').split(',')) {
+  for (const k of (process.env.HXK || 'pong,hoop,chairs,balloon,ladder,split,seven,bomb,slap,emoji').split(',')) {
     const note = [], tm = [], N = +(process.env.HXN || 5), [W, ...L] = await room(N, { src, seed: 30 + SD, lat: 150 }), g = () => W.db().g, live = () => L.filter(p => !p.cut); L.forEach(p => A.play(W, p, 220)); await run(W, 3000);
     for (let r = 0; r < 2; r++) {
-      if (!await begin(W, live(), k)) { note.push('开不起来'); break; } if (FIN.test(g().ph)) note.push('留着上一局'); if (process.env.HXV) console.log(k, r, JSON.stringify(g()).slice(0, 500)); const t0 = W.now; let did = 0, last = '', t = W.now;
-      while (!FIN.test(g().ph)) {
+      if (!await begin(W, live(), k)) { note.push('开不起来'); break; } if (FIN(g(), k)) note.push('留着上一局'); if (process.env.HXV) console.log(k, r, JSON.stringify(g()).slice(0, 500)); const t0 = W.now; let did = 0, last = '', t = W.now;
+      while (!FIN(g(), k)) {
         const e = W.now - t0; if (!r && !did && e > 7000) { did = 1; W.cut(W.db().hostId, 9e8); } if (!r && did === 1 && e > 11000) { did = 2; A.lock(W, live().find(p => p.id !== W.db().hostId), 40000); } if (!r && did === 2 && e > 28000) { did = 3; const v = live().filter(p => p.id !== W.db().hostId && !p.hid).pop(), i = L.indexOf(v); L[i] = await A.back(W, v.id, { src }); A.play(W, L[i], 220); }
         await run(W, 500); if (W.db().phase !== 'play') { note.push('自己结束了'); break; } const j = JSON.stringify({ ...g(), at: 0 }); if (j !== last) { last = j; t = W.now; } if (W.now - t > 130000 || W.now - t0 > +(process.env.HXT || 900) * 1000) { note.push(`第 ${r + 1} 局卡在 ${g().ph} ${JSON.stringify(g()).slice(0, 700)}`); break; }
       }
-      L.forEach(p => A.idle(p)); tm.push(Math.round((W.now - t0) / 1000)); const e0 = JSON.stringify(g()); await run(W, 45000); const js = JSON.stringify(W.db()); if (live().some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); if (W.db().phase !== 'play' || (!FIN.test(g().ph) && g().try == null && k !== 'chain') /* 合作的：乱按会按到「再试一次」，不算 */) note.push('打完又变了：' + W.db().phase + ' ' + JSON.stringify(g()).slice(0, 260)); if (process.env.HXV) console.log('  完', e0.slice(0, 900), JSON.stringify(W.db().res)); const h = live().filter(p => p.x('role') === 'host'); if (h.length !== 1) { note.push(h.length + ' 个房主'); break; } h[0].x('lobby.toLobby')(); L.forEach(p => { if (!p.cut) A.play(W, p, 220); }); await run(W, 6000);
+      L.forEach(p => A.idle(p)); tm.push(Math.round((W.now - t0) / 1000)); const e0 = JSON.stringify(g()); await run(W, 45000); const js = JSON.stringify(W.db()); if (live().some(p => JSON.stringify(p.st()) !== js)) note.push('画面不一样'); if (W.db().phase !== 'play' || (!FIN(g(), k) && g().try == null && k !== 'chain') /* 合作的：乱按会按到「再试一次」，不算 */) note.push('打完又变了：' + W.db().phase + ' ' + JSON.stringify(g()).slice(0, 260)); if (process.env.HXV) console.log('  完', e0.slice(0, 900), JSON.stringify(W.db().res)); const h = live().filter(p => p.x('role') === 'host'); if (h.length !== 1) { note.push(h.length + ' 个房主'); break; } h[0].x('lobby.toLobby')(); L.forEach(p => { if (!p.cut) A.play(W, p, 220); }); await run(W, 6000);
     }
     if (W.stats().some(x => x.plays > 2)) note.push('成绩记多了'); if (W.err.length) note.push(W.err[0]); ok(!note.length, `${k}：有人走掉、锁屏、重开还是玩得完（${tm.join('、')} 秒）${note.join('、')}`);
   }
