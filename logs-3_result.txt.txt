@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane 30s lane 1 | exit 1; 5 FAIL line(s): FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"} | will run it again alone
+    | FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}
+    | FAIL   每部手机看到差不多一样 0.97
+    | FAIL   电脑会搬货、大多数人上得了（一组运气差可以，两组不行） 0 / 3 / 12 差 2
+    | FAIL 1
+RERUN t_plane alone (try 2 of 2) ...
+FAIL t_plane 30s lane 1 | exit 1; 5 FAIL line(s): FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"} | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}
+    | FAIL   每部手机看到差不多一样 0.97
+    | FAIL   电脑会搬货、大多数人上得了（一组运气差可以，两组不行） 0 / 3 / 12 差 2
+    | FAIL 1
+::error title=FAIL t_plane (twice)::second try: exit 1; 5 FAIL line(s): FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}%0AFAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}%0AFAIL   每部手机看到差不多一样 0.97%0AFAIL   电脑会搬货、大多数人上得了（一组运气差可以，两组不行） 0 / 3 / 12 差 2%0AFAIL 1%0Afirst try: exit 1; 5 FAIL line(s): FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}%0AFAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}%0AFAIL   每部手机看到差不多一样 0.97%0AFAIL   电脑会搬货、大多数人上得了（一组运气差可以，两组不行） 0 / 3 / 12 差 2%0AFAIL 1
+
+REAL FAILURE: t_plane [exit 1; 5 FAIL line(s): FAIL   关门 → 起飞，乘客和货对 {"t":87,"on":2,"all":9,"bx":0,"sl":0,"df":"0.97"}]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.0 min
+::error title=RED::FAIL t_plane 30s%0A1.0 min
+seconds: t_plane 30

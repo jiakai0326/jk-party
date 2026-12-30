@@ -1,0 +1,27 @@
+ok   选货那页：讲三条命、没有钱 
+ok   飞的时候：三颗心 
+FAIL 掉一颗：大字讲剩几条、为什么 
+FAIL 另一台也看到 
+ok   心剩两颗 
+ok   最后一颗：边边泛红、心在跳 
+ok   没命：结果卡 
+ok   写死因、有倒数、放得下 再来一次 1
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#plnRe')
+    - locator resolved to <button id="plnRe" class="pri">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:119:495 {
+  log: [
+    "  - waiting for locator('#plnRe')",
+    '    - locator resolved to <button id="plnRe" class="pri">…</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '  - element was detached from the DOM, retrying'
+  ],
+  name: 'TimeoutError'
+}

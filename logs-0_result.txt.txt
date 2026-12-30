@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:g 111s lane 1 | exit 1; 3 FAIL line(s): FAIL 掉一颗：大字讲剩几条、为什么 | will run it again alone
+    | FAIL 掉一颗：大字讲剩几条、为什么
+    | FAIL 另一台也看到
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_plane_ui:g alone (try 2 of 2) ...
+FAIL t_plane_ui:g 108s lane 1 | exit 1; 3 FAIL line(s): FAIL 掉一颗：大字讲剩几条、为什么 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 掉一颗：大字讲剩几条、为什么
+    | FAIL 另一台也看到
+    | FAIL ERR page.click: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+::error title=FAIL t_plane_ui g (twice)::second try: exit 1; 3 FAIL line(s): FAIL 掉一颗：大字讲剩几条、为什么%0AFAIL 掉一颗：大字讲剩几条、为什么%0AFAIL 另一台也看到%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'%0Afirst try: exit 1; 3 FAIL line(s): FAIL 掉一颗：大字讲剩几条、为什么%0AFAIL 掉一颗：大字讲剩几条、为什么%0AFAIL 另一台也看到%0AFAIL ERR page.click: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_plane_ui:g [exit 1; 3 FAIL line(s): FAIL 掉一颗：大字讲剩几条、为什么]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.7 min
+::error title=RED::FAIL t_plane_ui:g 111s%0A3.7 min
+seconds: t_plane_ui:g 111

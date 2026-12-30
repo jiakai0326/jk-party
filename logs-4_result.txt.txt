@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_weight:plane,sumo 78s lane 1 | exit 1; 1 FAIL line(s): FAIL plane 低画质：三角形 47660（最多 45000） 29551/52 29342/54 30043/55 30151/56 30151/56 30493/55 30397/55 28461/54 28410/54 28685/52 30837/52 31959/; BAD 1 | will run it again alone
+    | FAIL plane 低画质：三角形 47660（最多 45000） 29551/52 29342/54 30043/55 30151/56 30151/56 30493/55 30397/55 28461/54 28410/54 28685/52 30837/52 31959/51 31531/60 47660/26
+    | BAD 1
+RERUN t_weight:plane,sumo alone (try 2 of 2) ...
+FAIL t_weight:plane,sumo 77s lane 1 | exit 1; 1 FAIL line(s): FAIL plane 低画质：三角形 45410（最多 45000） 29591/53 29292/54 29535/54 30151/56 30151/56 30151/56 30397/55 28813/54 28291/54 28325/53 30837/52 31109/; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL plane 低画质：三角形 45410（最多 45000） 29591/53 29292/54 29535/54 30151/56 30151/56 30151/56 30397/55 28813/54 28291/54 28325/53 30837/52 31109/52 32683/64 45410/24
+    | BAD 1
+::error title=FAIL t_weight plane sumo (twice)::second try: exit 1; 1 FAIL line(s): FAIL plane 低画质：三角形 45410（最多 45000） 29591/53 29292/54 29535/54 30151/56 30151/56 30151/56 30397/55 28813/54 28291/54 28325/53 30837/52 31109/; BAD 1%0AFAIL plane 低画质：三角形 45410（最多 45000） 29591/53 29292/54 29535/54 30151/56 30151/56 30151/56 30397/55 28813/54 28291/54 28325/53 30837/52 31109/52 32683/64 45410/24%0ABAD 1%0Afirst try: exit 1; 1 FAIL line(s): FAIL plane 低画质：三角形 47660（最多 45000） 29551/52 29342/54 30043/55 30151/56 30151/56 30493/55 30397/55 28461/54 28410/54 28685/52 30837/52 31959/; BAD 1%0AFAIL plane 低画质：三角形 47660（最多 45000） 29551/52 29342/54 30043/55 30151/56 30151/56 30493/55 30397/55 28461/54 28410/54 28685/52 30837/52 31959/51 31531/60 47660/26%0ABAD 1
+
+REAL FAILURE: t_weight:plane,sumo [exit 1; 1 FAIL line(s): FAIL plane 低画质：三角形 45410（最多 45000） 29591/53 29292/54 29535/54 30151/56 30151/56 30151/56 30397/55 28813/54 28291/54 28325/53 30837/52 31109/; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.6 min
+::error title=RED::FAIL t_weight:plane,sumo 78s%0A2.6 min
+seconds: t_weight:plane,sumo 78
