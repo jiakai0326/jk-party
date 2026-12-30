@@ -47,8 +47,9 @@ tick();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if
 (() => {
 const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
 const again = () => { E.save && E.save(); location.reload(); };
+if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') try { navigator.serviceWorker.getRegistration().then(r => r || window.__swF || navigator.serviceWorker.register('sw.js?e')).catch(() => {}); } catch {}
 const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; };
-const ALL = +'2251390' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
+const ALL = +'2253275' || 4e6, got = () => { let n = 0; for (const e of document.querySelectorAll('script,style')) for (const c of e.childNodes) n += c.length || 0; return Math.max(1, Math.min(99, Math.round(n / ALL * 100))); };
 let len = 0, at = Date.now(), slow = 0; const t0 = at, busy = () => !!(E.busy && E.busy()), tell = s => { const p = document.querySelector('#boot p'); if (p) p.textContent = s; };
 const lost = () => {
 E.lost = true; let n = 9; try { n = +sessionStorage.getItem('jk_again') || 0; } catch {}
@@ -188,7 +189,8 @@ const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (
 async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
 const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
 const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
-function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
+const AU_LB = '<button type="button" class="au-l" id="auLb">先回大厅</button>', auLbOff = () => (navigator.onLine === false ? AU_LB : '');
+function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}${AU_LB}`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
 const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
 const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
@@ -290,7 +292,7 @@ auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s
 }
 async function auFinish(s) {
 const at = au.seq, u = s.user, r = await auApi('pp_me'); if (at !== au.seq) return;
-if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}`, { small: 1 }); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
+if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}${auLbOff()}`, { small: 1 }); auTap('auLb', auQuit); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
 const now = !(r.data && r.data.pid) && Date.parse(u.last_sign_in_at) - Date.parse(u.created_at) < AU_EXP;
 if (auWeak(u) && !now && au.how !== 'pw' && store.get('pg.auMine', '') !== u.id) return auMineP(s, r.data);
 const last = store.get('pg.auLast', ''); if ((!r.data || !r.data.pid) && au.how !== 'pw' && last && u.email && last !== u.email.toLowerCase()) return auOtherP(s, last);
@@ -301,10 +303,10 @@ await auOldTry(s, p);
 }
 async function auMake(s, name) {
 const at = au.seq, r = await auApi('pp_start', { p_name: name, p_ch: me.ch || '', p_cv: me.cv == null ? null : me.cv, p_pid: store.get('pg.pid', null) }); if (at !== au.seq) return;
-if (r.err) { auNameP(s, name, r.err); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
+if (r.err) { auNameP(s, name, r.err, null, r.net); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
 }
-function auNameP(s, name, err, save) {
-auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}`, { small: 1 });
+function auNameP(s, name, err, save, out) {
+auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}${out ? auLbOff() : ''}`, { small: 1 }); auTap('auLb', auQuit);
 if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
 }
 async function auOldTry(s, p) {
@@ -3980,7 +3982,7 @@ window.supabase = { createClient() { return { from, rpc, channel, removeChannel(
 (() => {
 var lzO = [], lzT = [], lzLog = []; function lzE() { 'use strict'; return eval(arguments[0]); }
 function Lz(k, i) { if (lzO[k]) return lzT[i]; const e = document.getElementById('lz' + k); if (!e || !(lzIn() || lzO[k + 1] || document.getElementById('lz' + (k + 1)))) { fx.toast('这个还在下载，等几秒再按'); throw Error('lz' + k + ' 还没下载好'); } const s = e.textContent, t = performance.now(); lzO[k] = 1; e.remove(); lzE(s + '\n//# sourceURL=lz' + k + '.js'); lzLog.push([k, Math.round(performance.now() - t), window.__jkTest ? (Error().stack.split('\n')[2] || '').trim() : '']); return lzT[i]; }
-var lzW = '', lzQ = [], lzWt = 0; const lzG = {"$n":3544554,"ndg":[0,48],"banluck":[0],"avalon":[0,44],"swing":[0,50,8,49],"shoot":[0,51],"snake":[0,52],"mind":[0,44],"spy":[0,44],"mini":[0,46,3,4],"tug":[0,49],"liar":[0],"bomb":[0],"draw":[0,54],"flap":[1,8,49],"code":[1],"blast":[1,53],"blind":[1],"same":[1],"count":[1],"wave":[1,55],"big2":[1],"fart":[1,47],"cham":[1,56],"imp":[1,56],"just":[2],"insider":[2],"whoami":[2],"spyf":[2],"likely":[2],"wyr":[2,56],"tod":[2],"quip":[2],"quiz":[2],"fib":[2],"gartic":[2],"wolf":[2],"hoo":[2],"slap":[2],"maid":[2],"gomoku":[2],"c4":[2],"memory":[2],"numbomb":[2],"rps":[2],"cross":[2],"dixit":[2],"tetris":[2],"mole":[2],"slope":[2],"brawl":[3,9],"bball":[3,9],"fruit":[3,49,8],"stack":[3,49,8],"catch":[3,49,8],"tiles":[3,49,8],"dino":[3,49,8],"miner":[3,49,8],"eye":[3],"sprint":[3],"redlight":[3],"boss":[3],"drum":[3],"archery":[3],"balloon":[3],"chairs":[3],"angpao":[3],"split":[3],"seven":[3],"wheel":[3],"uno":[3],"ladder":[3],"charades":[3],"truth2":[3],"emoji":[3],"guessnum":[3],"kill":[4,55],"defuse":[4],"chain":[4],"pair":[4,3,56],"burger":[4,3,56],"taxi":[4,3,56],"boat":[4,3,56],"tilt":[4,3,56],"seq":[10,3,4],"sum":[10,3,4],"mix":[10,3,4],"lock":[10,3,4],"diff":[10,3,4],"sort":[10,3,4],"mine":[10,3,4],"simon":[10,3,4],"memo":[10,3,4],"keepup":[10,3,4],"herd":[10,3,4],"snakec":[10,3,4],"rocket":[10,3,4],"rope":[10,3,4],"cam":[11],"pong":[12],"hao":[13,11],"bow":[14,49,15],"hoop":[15],"dunk":[16,44,15],"hook":[17,59,6,18,11],"escape":[19,20],"snipe":[21,16,27],"zap":[22],"bond":[26,7],"kart":[27,6],"rush":[28,27],"horde":[29],"movers":[30,5],"hide":[31,6,5],"mozzie":[32,4],"wall":[33,23,5,42,3],"street":[34,3,5],"crown":[35,3],"plane":[36,38,37,41,40,39,3],"sumo":[43,42,5]}; function lzWarm(g) { if (g === lzW || !Array.isArray(lzG[g])) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
+var lzW = '', lzQ = [], lzWt = 0; const lzG = {"$n":3548287,"ndg":[0,48],"banluck":[0],"avalon":[0,44],"swing":[0,50,8,49],"shoot":[0,51],"snake":[0,52],"mind":[0,44],"spy":[0,44],"mini":[0,46,3,4],"tug":[0,49],"liar":[0],"bomb":[0],"draw":[0,54],"flap":[1,8,49],"code":[1],"blast":[1,53],"blind":[1],"same":[1],"count":[1],"wave":[1,55],"big2":[1],"fart":[1,47],"cham":[1,56],"imp":[1,56],"just":[2],"insider":[2],"whoami":[2],"spyf":[2],"likely":[2],"wyr":[2,56],"tod":[2],"quip":[2],"quiz":[2],"fib":[2],"gartic":[2],"wolf":[2],"hoo":[2],"slap":[2],"maid":[2],"gomoku":[2],"c4":[2],"memory":[2],"numbomb":[2],"rps":[2],"cross":[2],"dixit":[2],"tetris":[2],"mole":[2],"slope":[2],"brawl":[3,9],"bball":[3,9],"fruit":[3,49,8],"stack":[3,49,8],"catch":[3,49,8],"tiles":[3,49,8],"dino":[3,49,8],"miner":[3,49,8],"eye":[3],"sprint":[3],"redlight":[3],"boss":[3],"drum":[3],"archery":[3],"balloon":[3],"chairs":[3],"angpao":[3],"split":[3],"seven":[3],"wheel":[3],"uno":[3],"ladder":[3],"charades":[3],"truth2":[3],"emoji":[3],"guessnum":[3],"kill":[4,55],"defuse":[4],"chain":[4],"pair":[4,3,56],"burger":[4,3,56],"taxi":[4,3,56],"boat":[4,3,56],"tilt":[4,3,56],"seq":[10,3,4],"sum":[10,3,4],"mix":[10,3,4],"lock":[10,3,4],"diff":[10,3,4],"sort":[10,3,4],"mine":[10,3,4],"simon":[10,3,4],"memo":[10,3,4],"keepup":[10,3,4],"herd":[10,3,4],"snakec":[10,3,4],"rocket":[10,3,4],"rope":[10,3,4],"cam":[11],"pong":[12],"hao":[13,11],"bow":[14,49,15],"hoop":[15],"dunk":[16,44,15],"hook":[17,59,6,18,11],"escape":[19,20],"snipe":[21,16,27],"zap":[22],"bond":[26,7],"kart":[27,6],"rush":[28,27],"horde":[29],"movers":[30,5],"hide":[31,6,5],"mozzie":[32,4],"wall":[33,23,5,42,3],"street":[34,3,5],"crown":[35,3],"plane":[36,38,37,41,40,39,3],"sumo":[43,42,5]}; function lzWarm(g) { if (g === lzW || !Array.isArray(lzG[g])) return; lzW = g; lzQ = lzG[g].filter(k => !lzO[k]); if (lzQ.length && !lzWt) lzWt = setTimeout(lzStep, 500); }
 const lzIn = () => typeof lzG === 'string' || !!document.getElementById('lzEnd'), lzLen = () => { let n = 0; for (const e of document.querySelectorAll('script[id^=lz]')) for (const c of e.childNodes) n += c.length || 0; return n; };
 async function lzWait(gone) { let n = -1, at = Date.now(), was = at; while (!lzIn()) { if (gone()) return 1; const m = lzLen(), T = window.__elT || 15000, t = Date.now(); if (t - was > 4000) at = Math.max(at, t - T + 5000); was = t; if (m !== n) { n = m; at = Date.now(); } if (Date.now() - at > (document.readyState === 'loading' ? T : Math.min(T, 3000))) return 2; loading(`还在下载游戏 ${Math.min(99, Math.round(m / (lzG.$n || 4e6) * 100))}%…`); await new Promise(z => setTimeout(z, 300)); } return gone() ? 1 : 0; }
 const lzNet = () => navigator.onLine === false ? Promise.resolve(false) : Promise.race([fetch('version.json', { method: 'HEAD', cache: 'no-store' }).then(() => true, () => false), new Promise(z => setTimeout(z, 8000, false))]);
@@ -4013,7 +4015,7 @@ const offSet = on => { try { on ? localStorage.setItem('pg.offline', '1') : loca
 const OFF_CAM = ['cam', 'pong', 'hao', 'bow', 'hoop', 'zap'];
 const OFF_BOT = ['ndg', 'liar', 'maid', 'uno', 'ladder', 'numbomb', 'tug', 'balloon', 'angpao', 'wheel', 'seven', 'chairs'];
 const offOK = k => !!GAMES[k] && !OFF_CAM.includes(k) && (GAMES[k].min <= 1 || OFF_BOT.includes(k));
-if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { const f = () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); }
+if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') { const f = () => { window.__swF = 1; try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); }
 const GAMES = {};
 let role = null;
 let S = null, ver = 0, rows = [], online = new Set(), V = null;
@@ -8511,6 +8513,8 @@ function wkRun(g) { for (;;) { const r = g.next(); if (r.done) return r.value; }
 function wkSlice(g, ms = 12) { const t = performance.now(); for (;;) { const r = g.next(); if (r.done) return true; if (r.value || performance.now() - t > ms) return false; } }
 const WK_UK = ['uGlow', 'uRim', 'uSunD', 'uSunC', 'uHa', 'uHb'], wkUGet = () => { wkI(); return WK_UK.map(k => { const v = WKX.u[k].value; return v.clone ? v.clone() : v; }); }, wkUPut = L => WK_UK.forEach((k, i) => { const u = WKX.u[k]; if (u.value.copy) u.value.copy(L[i]); else u.value = L[i]; });
 function wkGpuG(){lzO[5]||Lz(5);return wkGpuG.apply(this,arguments)}
+function wkFenceG(){lzO[5]||Lz(5);return wkFenceG.apply(this,arguments)}
+function wkFirstG(){lzO[5]||Lz(5);return wkFirstG.apply(this,arguments)}
 function wkSet(items, o) { return wkRun(wkSetG(items, o)); }
 function wkSetG(){lzO[5]||Lz(5);return wkSetG.apply(this,arguments)}
 function wkBake(t, lights, k) { if (!lights || !lights.length) return; for (let i = 0; i < t.nv; i++) wkLitV(lights, t.p[i * 3], t.p[i * 3 + 1], t.p[i * 3 + 2], t.n[i * 4] / 127, t.n[i * 4 + 1] / 127, t.n[i * 4 + 2] / 127, k, t.l, i * 4); }
@@ -13112,7 +13116,7 @@ const mvrHx = c => '#' + c.toString(16).padStart(6, '0'), mvrOut = (L, x, z) => 
 function mvrHouse(){lzO[30]||Lz(30);return mvrHouse.apply(this,arguments)}
 function mvrPaint(){lzO[30]||Lz(30);return mvrPaint.apply(this,arguments)}
 function mvr3Init(){lzO[30]||Lz(30);return mvr3Init.apply(this,arguments)}
-function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
+function* mvr3AllG(r) { if (!r.fx) { mvrModels(); yield; yield* wkPreG(); wkI(); yield; r.fx = wkFx(r.scene); yield; } yield* mvr3LevelG(); }
 function mvr3Step(){lzO[30]||Lz(30);return mvr3Step.apply(this,arguments)}
 function mvr3Clear(r) { for (const id in r.ch) r.ch[id].dispose(); r.ch = {}; (r.free || []).forEach(f => { try { f(); } catch {} }); r.free = []; if (r.W) r.W.dispose(); r.W = null; if (r.G) r.scene.remove(r.G); r.G = null; if (r.fx) r.fx.clear(); }
 function mvrNxIn(){lzO[30]||Lz(30);return mvrNxIn.apply(this,arguments)}
@@ -13125,6 +13129,9 @@ function mvr3Free(){lzO[30]||Lz(30);return mvr3Free.apply(this,arguments)}
 function mvr3Man(r, id) { const o = (r.ch[id] = chx3(id, { h: 1.5, fwd: 'x', ring: pcolor(id) })); r.G.add(o.g); return o; }
 function mvr3Level() { wkRun(mvr3LevelG()); }
 function mvr3LevelG(){lzO[30]||Lz(30);return mvr3LevelG.apply(this,arguments)}
+function mvr3Pre(h, r) {
+const cv = $('#mvrCv'), W = cv && cv.clientWidth, H = cv && cv.clientHeight; if (!W || !H || !h.cam) return; const fx = h.fx; h.fx = []; try { mvr3Draw(h, h.G, 0, performance.now(), W, H); } finally { h.fx = fx; } r.sf = r.ln = 0;
+}
 function mvrAt(h, id) { const p = h.p[id], it = mvrLift(h, id), b = it && MVR_K[it.k].big && it.st < 3; const A = MVR_AT; A.x = p.x + (b ? it.ox : 0); A.z = p.z + (b ? it.oz : 0); A.y = p.y; A.a = p.a; return A; }
 function mvrAct(){lzO[30]||Lz(30);return mvrAct.apply(this,arguments)}
 function mvrDraw(){lzO[30]||Lz(30);return mvrDraw.apply(this,arguments)}
@@ -13348,6 +13355,7 @@ function hidRoomSets(){lzO[31]||Lz(31);return hidRoomSets.apply(this,arguments)}
 function hidOwnSet(){lzO[31]||Lz(31);return hidOwnSet.apply(this,arguments)}
 function hid3Map() { wkRun(hid3MapG()); }
 function hid3MapG(){lzO[31]||Lz(31);return hid3MapG.apply(this,arguments)}
+function hid3Pre(){lzO[31]||Lz(31);return hid3Pre.apply(this,arguments)}
 function hidWalls(){lzO[31]||Lz(31);return hidWalls.apply(this,arguments)}
 function hid3Fx(){lzO[31]||Lz(31);return hid3Fx.apply(this,arguments)}
 function hidFoam(){lzO[31]||Lz(31);return hidFoam.apply(this,arguments)}
@@ -14012,6 +14020,7 @@ function plnLevel(){lzO[36]||Lz(36);return plnLevel.apply(this,arguments)}
 function plnStop() { const h = pln; if (!h) return; cancelAnimationFrame(h.raf); for (const [k, f] of h.ls || []) window.removeEventListener(k, f); if (typeof pln3Free === 'function') pln3Free(); pln = null; }
 function plnSetup(){lzO[36]||Lz(36);return plnSetup.apply(this,arguments)}
 const plnHere = id => isBot(id) || (isOn(id) && !(awGone(id) >= 4));
+const plnPc = id => isBot(id) || !plnHere(id);
 const plnMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!plnHere(id) && performance.now() - h.p[id].seen > 4000)));
 const plnAuto = (h, id) => id !== me.id ? plnMine(h, id) : !!h.auto;
 function plnAim(){lzO[36]||Lz(36);return plnAim.apply(this,arguments)}
@@ -14207,7 +14216,7 @@ function pldHost(){lzO[38]||Lz(38);return pldHost.apply(this,arguments)}
 function pldDo(){lzO[38]||Lz(38);return pldDo.apply(this,arguments)}
 function pldHud(){lzO[38]||Lz(38);return pldHud.apply(this,arguments)}
 const PLF = [['🍜', '面'], ['🍗', '鸡腿'], ['🥗', '菜'], ['🧋', '奶茶']], plfSeat = s => (Math.floor(s / 4) + 1) + 'ABCD'[s % 4];
-function plfAsk(h, G, o) { const w = h.w, hu = G.ids.filter(id => !isBot(id) && isOn(id)); o.wa = 1 + Math.floor(Math.random() * 4); if (hu.length < 2) { o.wo = ''; return; } w.fw = ((w.fw || 0) + 1) % hu.length; o.wo = hu[w.fw]; }
+function plfAsk(h, G, o) { const w = h.w, hu = G.ids.filter(id => !plnPc(id)); o.wa = 1 + Math.floor(Math.random() * 4); if (hu.length < 2) { o.wo = ''; return; } w.fw = ((w.fw || 0) + 1) % hu.length; o.wo = hu[w.fw]; }
 function plfPanel(){lzO[38]||Lz(38);return plfPanel.apply(this,arguments)}
 function plsHost(){lzO[38]||Lz(38);return plsHost.apply(this,arguments)}
 (() => { const s = document.createElement('style'); s.textContent = `
@@ -14280,7 +14289,7 @@ MS: [
 ['送对 3 份餐', (w, s) => s('sv') >= 3], ['没有人掉出飞机', (w, s) => s('fa') === 0], ['一个乘客都没丢', w => w.lost === 0], ['修好 4 台机器', w => (w.jd || 0) >= 4], ['灭掉 4 个火', (w, s) => s('fi') >= 4], ['机长最多撞 2 次', (w, s) => s('ht') <= 2], ['喊来喊去的事，一次都没输', w => (w.yk || 0) > 0 && !w.yf], ['给 3 个乘客贴胶带', (w, s) => s('tp') >= 3], ['吃到 4 个金币', w => (w.cn || 0) >= 4], ['降落时飞机剩 70%', w => w.hp >= 70], ['找到一个彩蛋', w => (w.el || []).length > 0],
 ],
 };
-const plyR = v => Math.round(v * 10) / 10, plyHu = (h, G) => G.ids.filter(id => !isBot(id) && isOn(id) && !(id === me.id && h.auto)), plyPn = w => !!(w.py && PLY.K[w.py.k].pn);function plyMs(){lzO[40]||Lz(40);return plyMs.apply(this,arguments)}
+const plyR = v => Math.round(v * 10) / 10, plyHu = (h, G) => G.ids.filter(id => !plnPc(id) && !(id === me.id && h.auto)), plyPn = w => !!(w.py && PLY.K[w.py.k].pn);function plyMs(){lzO[40]||Lz(40);return plyMs.apply(this,arguments)}
 const plyDone = (w, i) => { const s = k => Object.values(w.sx || {}).reduce((a, o) => a + (o[k] || 0), 0); try { return PLY.MS[i][1](w, s) ? 1 : 0; } catch { return 0; } };
 function plyCt(){lzO[40]||Lz(40);return plyCt.apply(this,arguments)}
 const plyTx = (c, v) => (c.y === 0 ? `按「${c.n}」` : c.y === 1 ? `「${c.n}」${v ? '打开' : '关掉'}` : `「${c.n}」转到 ${v}`);
@@ -14915,6 +14924,7 @@ function shFx(k, x, y, d, c, r, o) { if (!sh) return; if (sh.fx.length > 70) sh.
 const shNear = (x, y) => { const m = sh.mine[me.id]; return m ? Math.hypot(m.x - x, m.y - y) : 1e9; };
 const shSay = (t, c, ms = 2200) => { sh.ban = { t, c: c || '#ffe066', at: performance.now(), ms }; };
 function shSetup(){lzO[51]||Lz(51);return shSetup.apply(this,arguments)}
+function endHeard(){lzO[51]||Lz(51);return endHeard.apply(this,arguments)}
 function shHost(){lzO[51]||Lz(51);return shHost.apply(this,arguments)}
 const shNow = now => (now == null ? performance.now() : now) - sh.local;
 const shPadsOut = () => (sh.pads.some(p => p.k) || sh.bar.some(p => p.k) ? [sh.pads.map(p => [p.k, Math.round(p.at)]), sh.bar.map(p => [p.k, Math.round(p.at)])] : undefined);
@@ -16981,7 +16991,8 @@ try { chxBudT = performance.now(); chxBud = 99; const a = [x, ids[i], 95, 184, u
 setTimeout(draw, 30);
 }
 const NEWS = [
-{ v: '0.137.0', d: '2026-12-30', t: ['📶 网络慢：游戏下载快约 5 秒；断了会留在原页，按「再下载一次」就回到那间房；切去别的 app 再回来会先接着下载', '🚗 碰碰车相扑：打的时候画面少算约三成，手机应该没那么烫', '🎬 按「开始」：墙后有人、街头格斗、碰碰车相扑、手忙脚乱，等 3D 的时候画人不再卡住', '🔄 射箭、布丁、小车、躲猫猫：关掉再开会接着玩；弓箭、射箭、狙击不用等走掉的人', '✈️ 手忙脚乱：机长锁屏有人接手；大乱斗、拔河最后一下算得到；密室逃脱连按只扣一次'] },
+{ v: '0.138.0', d: '2026-12-30', t: ['📶 没有网时打开：会看到「没有网」，连上了自己打开；连着 WiFi 但其实没网，等 8 秒就先开手机里存的那份', '💪 运动记录：有一笔送不出去，后面的照样送；自己填的没存到，会讲是哪一笔、为什么', '🔐 登入到一半断网：可以先回大厅，有网再接着登入，不用再打密码', '🎬 躲猫猫、搬家总动员：第一次按「开始」，3D 出来那一下停得短很多', '🔄 破烂航空：不用再等锁屏的人；大乱斗、贪吃蛇：房主断网再回来，成绩不会算错'] },
+{ v: '0.137.0', d: '2026-12-30', t: ['📶 网络慢：游戏下载快约 5 秒；断了会留在原页，按「再下载一次」就回到那间房；切去别的 app 再回来会先接着下载', '🚗 碰碰车相扑：打的时候画面少算约三成，手机应该没那么烫', '🎬 按「开始」：墙后有人、街头格斗、碰碰车相扑、破烂航空，等 3D 的时候画人不再卡住', '🔄 射箭、布丁、小车、躲猫猫：关掉再开会接着玩；弓箭、射箭、狙击不用等走掉的人', '✈️ 破烂航空：机长锁屏有人接手；大乱斗、拔河最后一下算得到；密室逃脱连按只扣一次'] },
 { v: '0.136.0', d: '2026-12-30', t: ['🏎️ 漂移小车、🍮 布丁大闯关、🎯 孤岛狙击：换成自己的 3D 人物，会记仇、会报仇，落后追得回来，结束有好笑称号', '⛹️ 街球单挑：守你的人是朋友的角色，朋友站场边；晃倒人可以跑去守别人，最后 15 秒双倍', '🐺 狼人杀：每一步写清楚要做什么；白天可以指人和喊话，票一张一张开，死了还可以留遗言', '🃏 牛冬菇、心有灵犀、阿瓦隆：修好连按两下会跳过、会多出一张、会投错队', '🐍 贪吃蛇、大乱斗、屁屁泳圈：走掉的人不会再拿第一或挡子弹，「下一关」不会连开两局'] },
 { v: '0.135.0', d: '2026-12-30', t: ['⚡ 打开 app 更快：网络慢的时候，第一次进大厅大约快一倍', '📥 游戏在后面慢慢下载：一打开就马上开房间，会写「还在下载游戏 xx%」'] },
 { v: '0.134.0', d: '2026-12-30', t: ['🚀 太空内鬼：真的飞船和人物；内鬼可以关灯、断氧气，大家要跑去修；开会时会提醒你在哪里看过谁，票一张一张开', '🚕 盲人司机：有真的街道和车；牛挡路要全部人一起按喇叭；路边可以载客人；后面的关卡方向盘左右反', '🦎 变色龙：投票前先指人，大家看得到你指谁；票一张一张开，变色龙猜词时大家可以乱喊骗他', '⚖️ 二选一：大家一个一个走过去站边，最少人那边要解释，被说服可以按「我跳过去！」；多了点名题'] },
@@ -17085,7 +17096,7 @@ const NEWS = [
 { v: '0.37.0', d: '2026-12-24', t: ['💥 勾勾乐最后一击有 3D 慢动作', '⭐ 每打完一场都会给你评分', '✅ 开始前大家按「准备好」，还有徽章可以拿', '🎤 开麦讲话更稳了'] },
 { v: '0.36.0', d: '2026-12-24', t: ['⚔️ 勾勾乐多了单挑赛：2 到 8 个人，一对一打到冠军', '🚪 单挑时掉线的人算弃权，不用干等', '🔋 3D 人物更省电，手机没那么烫'] },
 ];
-const APP_V = '0.137.0';
+const APP_V = '0.138.0';
 const newsCmp = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
 const NEWS_ON = NEWS.filter(n => newsCmp(n.v, APP_V) <= 0);
 if (!store.get('pg.newsSeen', null) && !me.name && !acct) store.set('pg.newsSeen', APP_V);
@@ -17468,7 +17479,8 @@ const auErr = t => { const e = $('#auErr'); if (e) e.textContent = t || ''; if (
 async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
 const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
 const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
-function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
+const AU_LB = '<button type="button" class="au-l" id="auLb">先回大厅</button>', auLbOff = () => (navigator.onLine === false ? AU_LB : '');
+function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}${AU_LB}`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
 const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
 const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const auRoom = () => { const r = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return /^[A-Z]{4}$/.test(r) ? r : ''; };
@@ -17570,7 +17582,7 @@ auTap('auNewE', b => auBusy(b, () => { store.del('pg.auLast'); return auFinish(s
 }
 async function auFinish(s) {
 const at = au.seq, u = s.user, r = await auApi('pp_me'); if (at !== au.seq) return;
-if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}`, { small: 1 }); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
+if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}${auLbOff()}`, { small: 1 }); auTap('auLb', auQuit); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
 const now = !(r.data && r.data.pid) && Date.parse(u.last_sign_in_at) - Date.parse(u.created_at) < AU_EXP;
 if (auWeak(u) && !now && au.how !== 'pw' && store.get('pg.auMine', '') !== u.id) return auMineP(s, r.data);
 const last = store.get('pg.auLast', ''); if ((!r.data || !r.data.pid) && au.how !== 'pw' && last && u.email && last !== u.email.toLowerCase()) return auOtherP(s, last);
@@ -17581,10 +17593,10 @@ await auOldTry(s, p);
 }
 async function auMake(s, name) {
 const at = au.seq, r = await auApi('pp_start', { p_name: name, p_ch: me.ch || '', p_cv: me.cv == null ? null : me.cv, p_pid: store.get('pg.pid', null) }); if (at !== au.seq) return;
-if (r.err) { auNameP(s, name, r.err); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
+if (r.err) { auNameP(s, name, r.err, null, r.net); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
 }
-function auNameP(s, name, err, save) {
-auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}`, { small: 1 });
+function auNameP(s, name, err, save, out) {
+auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}${out ? auLbOff() : ''}`, { small: 1 }); auTap('auLb', auQuit);
 if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
 }
 async function auOldTry(s, p) {
@@ -17956,9 +17968,10 @@ function chJump(fg) {
 const d = Date.now() - performance.now(), k = d - chD, hid = chHid; chHid = typeof document !== 'undefined' && !!document.hidden; if (Math.abs(k) < 1500) return; chD = d; chSy = 0;
 if (k < 0) chOff = hid && chOff < 0 && chOff - k < 2000 && -k > -chOff / 2 ? 0 : chOff - k; else if (fg && !hid) chOff -= k;
 }
+const chGone = p => Promise.race([p, new Promise(r => setTimeout(() => r({ gone: 1 }), 9000))]);
 const chSync = () => chJump() || (chSy ? Promise.resolve(true) : chSyP || (chSyP = (async () => {
 if (!OFF && !window.__jkTest && /^https?:$/.test(location.protocol)) { const t0 = Date.now(), p0 = performance.now(); try { const r = await Promise.race([fetch('version.json?t=' + t0, { cache: 'no-store' }), new Promise(r => setTimeout(r, 4000))]); if (r && r.ok) chHdr(r, t0, p0); } catch {} }
-return !!chSy || !!(chU && (await chApi('sp_home')).data);
+return !!chSy || !!(chU && (await chGone(chApi('sp_home'))).data);
 })().finally(() => (chSyP = null))));
 const chWho = (p, mine) => chxVar(p.ch || (mine ? me.ch : p.name), p.ch ? p.cv : mine ? me.cv : 0);
 const chAv = (c, i, cls = '') => { const p = c.people[i]; return `<span class="av chr ${cls} ${chxCls(chWho(p, i === c.me))}" style="--c:${chCol(c, i)}">${esc(String(p.name).slice(0, 1))}</span>`; };
@@ -18037,20 +18050,20 @@ if (d.add && d.raw && (await chSync())) { const { raw, ...x } = d; d = { ...x, a
 let r = d.add ? await chApi('sp_add', d.add) : await chApi(d.sp ? 'sp_save' : 'ch_save', { p_id: d.id, p_value: Math.round(d.v), p_secs: Math.max(1, Math.ceil(d.s)) });
 for (let i = 0, a = d.add; a && i < 3 && /还没到那一天/.test(r.err || ''); i++) r = await chApi('sp_add', (a = { ...a, p_day: chDay(Date.parse(a.p_day) - 864e5) }));
 if (r.data) { chDraft.del(d.id); chTd.at = 0; return { data: r.data, d, lk: chLack(d, r.data) }; } if (r.net && chSv[d.id] == null) chSv[d.id] = Math.round(d.v); if (r.net || r.auth) return { net: 1, auth: r.auth, d };
-if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, d }; } }
+if (r.srv) { d.at = d.at || Date.now(); if (Date.now() - d.at < 36 * 36e5) { chDraft.set(d); return { net: 1, srv: 1, d }; } }
 chDraft.del(d.id); return { err: r.err, d };
 }
 async function chFlush(say) {
 if ($('.ch-full')) return {}; let out = {}; const T = [], hd = await chHeld();
-for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data && r.lk) T.push(`${r.lk < Math.round(d.v) ? `帮你存好刚才的 ${chVu(d.k, Math.round(d.v) - r.lk)}，` : ''}后面的 ${chVu(d.k, r.lk)}没有存到`); else if (r.data) T.push(`帮你存好刚才的 ${n}${d.add && CH_K[d.k] && d.add.p_day < chToday() ? '，只进记录，不算进挑战' : ''}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net) break; }
+for (const d of chDraft.mine()) { if (hd.has(d.id)) { out = { ...out, held: 1 }; continue; } const r = await chSend(d), n = d.tx || chVu(d.k, d.v); out = r; if (r.data && r.lk) T.push(`${r.lk < Math.round(d.v) ? `帮你存好刚才的 ${chVu(d.k, Math.round(d.v) - r.lk)}，` : ''}后面的 ${chVu(d.k, r.lk)}没有存到`); else if (r.data) T.push(`帮你存好刚才的 ${n}${d.add && CH_K[d.k] && d.add.p_day < chToday() ? '，只进记录，不算进挑战' : ''}`); else if (r.err) T.push(`上次的 ${n}没有算：${r.err}`); if (r.net && !r.srv) break; }
 if (say && T.length) fx.toast(T.join('。'), 6000); if (chDraft.mine().length) chLater(); else $$('.ch-pend').forEach(e => e.remove()); return out;
 }
 const chFlushSay = () => chFlush(1);
 let chLt = 0; const chLater = () => { clearTimeout(chLt); chLt = setTimeout(() => { if (!chU || !chDraft.mine().length) return; document.hidden || $('.ch-full') ? chLater() : chFlushSay().then(chTdTell); }, window.__chPoll ? 1500 : 15000); };
-const chNetT = r => (r.auth ? '登入过期了。做的还在这台手机，重新登入就会自动送' : '网络不通。' + chKeepT());
+const chNetT = r => (r.auth ? '登入过期了。做的还在这台手机，重新登入就会自动送' : (r.srv ? '服务器出错。' : '网络不通。') + chKeepT());
 const chKeepT = () => (store.m.has('pg.chDraft') ? '手机满了，存不进去。先不要关掉这一页，有网络会自动送' : '先放在手机，有网络会自动送');
 const chPend = () => { const L = chDraft.mine(); return L.length ? `<section class="gl ch-card ch-pend"><b>${L.map(d => esc(d.tx ? d.tx.trim() : chVu(d.k, d.v))).join('、')}还没送出去</b><p class="ch-mu">${store.m.has('pg.chDraft') ? '手机满了，存不进去。先不要关掉这一页，有网络会自动送' : '在这台手机里，没有不见。有网络会自动送'}。半夜 12 点前要送到才算今天${CH_ON.sport ? '的挑战' : ''}。</p><button class="gl-btn sm" id="chSend">现在送</button></section>` : ''; };
-const chPendBind = () => chTap('chSend', b => chBusy(b, async () => { const r = await chFlushSay(); if (r.net) fx.toast('还是没有网络，等一下再试'); else if (r.held) fx.toast('另一页还在做这一次，做完会自己送', 4000); }));
+const chPendBind = () => chTap('chSend', b => chBusy(b, async () => { const r = await chFlushSay(); if (r.net) fx.toast(r.srv ? '服务器出错，等一下再试' : '还是没有网络，等一下再试'); else if (r.held) fx.toast('另一页还在做这一次，做完会自己送', 4000); }));
 const chNum = (a, b) => `<div class="n ${/[分秒]/.test(a + b) ? 'tm' : (a + b).length > 9 ? 'xs' : (a + b).length > 6 ? 's' : ''}"><b id="chV">${a}</b><small>/${b}</small></div>`;
 function chHero(c) {
 const ph = chPhase(c), K = CH_K[c.kind], v = chNow(c), ok = ph === 'live' && v >= c.target, my = c.people[c.me], agr = c.people.filter(p => p.ok).length;
@@ -18201,13 +18214,13 @@ async function chWork(c, draw) {
 if (chWk || $('.ch-full')) return; chWk = 1; try { await chWork1(c, draw); } finally { chWk = 0; }
 }
 async function chWork1(c, draw) {
-const w = await chFlushSay(); if (w.net) { fx.toast(w.auth ? chNetT(w) : '网络不通，刚才那次还没送出去。等一下再开始'); return; }
-if (c.today !== chToday() && !c.free) { const g = await chApi('ch_get', { p_code: c.code }); if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } }
+const w = await chFlushSay(); if (w.net && !w.srv) { fx.toast(w.auth ? chNetT(w) : '网络不通，刚才那次还没送出去。等一下再开始'); return; }
+if (c.today !== chToday() && !c.free) { const g = await chGone(chApi('ch_get', { p_code: c.code })); if (g.gone) return; if (g.data) { c = g.data; draw(c); if (chPhase(c) !== 'live') return; } }
 let id = chId(), day = chToday(), off = 0, s0 = 0, pv = 0, ps = 0, pt = 0, wait = 0, late = 0, cut = 0, on = 0, fin = 0, mid = 99, ui = null, aw = 0, tell = 0, tb = c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0, free = chHold(id);
 const o = { goal: c.target, base: c.free ? 0 : c.people[c.me].vals[c.day - 1] || 0 }, first = () => c.free ? chApi('sp_begin', { p_id: id, p_kind: c.kind }) : chApi('ch_begin', { p_code: c.code, p_id: id });
 const most = s => (c.kind === 'run' ? Math.floor(s * 6.5) : c.kind === 'plank' ? Math.floor(s) + 1 : Math.floor(s) * 2);
 const put = () => { if (!(pv > off) || wait || late) return; const s = Math.max(1, ps - s0), m = off ? most(s) : 1e9, v = Math.min(pv - off, m); cut = pv - off > m ? v : 0; chDraft.set({ id, code: c.code, k: c.kind, v, s: mid < CH_MID ? Math.min(s, Math.max(1, chMinS(c.kind, v), Math.floor(s - CH_MID + mid))) : s, u: chU.id, ...(c.free ? { sp: 1 } : { b: tb, dy: day }), ...(chSv[id] == null ? {} : { sv: chSv[id] }) }); };
-const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); else if (r.lk) fx.toast(`半夜前的只存到 ${chVu(d.k, Math.round(d.v) - r.lk)}，后面的 ${chVu(d.k, r.lk)}没有存到`, 7000); if (r.net) return; } };
+const old = async () => { const hd = await chHeld(); for (const d of chDraft.mine()) if (d.id !== id && !hd.has(d.id)) { const r = await chSend(d); if (r.err) fx.toast(`半夜前的 ${d.tx || chVu(d.k, d.v)}没有算：${r.err}`, 7000); else if (r.lk) fx.toast(`半夜前的只存到 ${chVu(d.k, Math.round(d.v) - r.lk)}，后面的 ${chVu(d.k, r.lk)}没有存到`, 7000); if (r.net && !r.srv) return; } };
 const next = async s => {
 wait = 1; const r = await first(); wait = 0; if (r.data) { s0 = Math.max(s, ps + (performance.now() - pt) / 1000 - 3); late = 0; put(); return void (fin ? chFlushSay().then(chTdTell) : old()); } if (r.net || r.srv || r.auth) { late = 1; if (fin && !aw) fx.toast('网络不通，半夜后做的没有存到', 7000); return; }
 late = 2; if (ui) ui.finish(); fx.toast(`${aw ? '前面的存好了。后面做的' : '昨天的存好了。半夜后的'}没有算：${r.err}`, 6000);
@@ -18511,9 +18524,9 @@ q('#spOk').onclick = () => { R = read(); if (R.e) return err(R.e); sfx.tap(); if
 q('#spN').onclick = () => { sfx.tap(); turn(false); };
 q('#spY').onclick = e => chBusy(e.currentTarget, async () => { if (cf.t !== chToday()) { sfx.err(); return cf(); }
 const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') }, ...(chSy ? {} : { raw: { t: Date.now(), n: gap(chToday(), R.d) } }) };
-chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
-if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (c ? draw(c) : spHome()); }
-sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
+chDraft.set(d); const at = chSeq, r = await chSend(d), shut = !S.b.isConnected, away = shut && at !== chSeq; if (r.err) { if (shut) { sfx.err(); return fx.toast(`刚才的 ${d.tx}没有存到：${r.err}`, 7000); } turn(false); return err(r.err); } S.off();
+if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (away || (c ? draw(c) : spHome())); }
+sfx.ok(); if (!c || away) { spSaid(r.data); sp.d = ''; if (away) sp.D = null; return void (away || spHome()); }
 const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data; spSaid(r.data, r.data.chs.includes(c.code) ? '' : '。没有算进这个挑战'); sp.D = null; if (z) { if (was < c.target && chNow(z) >= c.target) { fx.confetti(60); sfx.big(); } draw(z); }
 });
 }
@@ -23120,6 +23133,16 @@ wkLitV=function(li, x, y, z, a, b, c, k, out, o) { let R = 0, G = 0, B = 0; for 
 wkGpuG=function*(rd, scene, cam, ground) {
 const L = new Set(), u = ground && ground.userData.wk && ground.userData.wk.u; if (u) for (const k of ['uGm', 'uMk', 'uDt']) if (u[k].value) L.add(u[k].value); scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.map) L.add(m.map); });
 yield 1; for (const t of L) { rd.initTexture(t); yield; } yield 1; rd.compile(scene, cam); yield 1; yield* gfxProgG(rd); yield 1;
+};
+wkFenceG=function*(rd) { const g = rd.getContext(); if (!g.fenceSync || g.isContextLost()) return; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); const t0 = performance.now(); do yield 1; while (performance.now() - t0 < 1500 && !g.isContextLost() && g.clientWaitSync(s, 0, 0) === g.TIMEOUT_EXPIRED); g.deleteSync(s); };
+wkFirstG=function*(rd, scene, cam, ground, draw) {
+yield 1; const R = rd.render; let ok = 0; rd.render = () => { ok = 1; }; try { draw(); } catch (e) { console.warn('wkFirst', e); ok = 0; } finally { rd.render = R; }
+yield 1; yield* wkGpuG(rd, scene, cam, ground); if (!ok) return;
+const tx = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) { const u = m && rd.properties.get(m).uniforms; if (u) for (const k in u) { const t = u[k] && u[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && t.image && t.version > 0) tx.add(t); } } }); for (const t of tx) { rd.initTexture(t); yield; } yield* wkFenceG(rd);
+const L = [], A = [], B = [], seen = new Set(), li = []; scene.traverseVisible(o => { if (o.isLight && o.shadow) li.push(o.shadow); if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || (o.isInstancedMesh && !o.count) || !o.layers.test(cam.layers)) return; L.push(o); const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : ''); (seen.has(k) ? B : A).push(o); seen.add(k); });
+const M = rd.shadowMap, run = (q, sh) => { const on = new Set(q), sv = L.map(o => o.layers.mask), a = M.autoUpdate, n = M.needsUpdate; for (const o of L) if (!on.has(o)) o.layers.mask = 0; for (const s of li) s.needsUpdate = true; if (!sh) M.autoUpdate = M.needsUpdate = false; rd.setScissor(0, 0, 1, 1); rd.setScissorTest(true); try { rd.render(scene, cam); } finally { rd.setScissorTest(false); L.forEach((o, i) => { o.layers.mask = sv[i]; }); M.autoUpdate = a; M.needsUpdate = n; for (const s of li) s.needsUpdate = true; } };
+for (const [Q, n] of [[A, 3], [B, 16]]) { for (let i = 0; i < Q.length; i += n) { run(Q.slice(i, i + n)); yield; } yield* wkFenceG(rd); }
+run(L, 1); yield* wkFenceG(rd);
 };
 wkSetG=function*(items, o = {}) {
 wkI(); const T = THREE, ch = o.chunk == null ? 7 : o.chunk, bins = {}, lights = [], halos = [], G = new T.Group(), e = new T.Euler(), qn = new T.Quaternion(), v = new T.Vector3(), lods = o.lods || [0, 1, 2], lazy = o.lazy && lods.length > 1 ? 1 : 0, lamp = o.lamps == null ? 1 : o.lamps;
@@ -34174,7 +34197,7 @@ r.lf = add(reg('mvr_lift', [w, 1.1, d], b => { b.box(w - 0.1, 0.1, d - 0.1, 0x7d
 r.lamp = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), wkMat(0x7bd08a)); r.lamp.position.set(w / 2 - 0.12, 1.12, -d / 2 + 0.25); r.lf.add(r.lamp); r.free.push(() => r.lamp.geometry.dispose()); r.lampM = [wkMat(0x7bd08a), wkMat(0xff5a4a)];
 const dn = reg('mvr_ldoor', [w, 1.1, 0.1], b => { for (let i = 0; i < 9; i++) b.box(w / 9 - 0.04, 1.05, 0.09, i % 2 ? 0xffc94d : 0x5a4f8f, { x: -w / 2 + (i + 0.5) * w / 9, y: 0.02, b: 0.02, ol: 0.6 }); }); r.dr = ['up', 'dn'].map(k => { const q = add(dn, { halo: false }); q.position.set(cx2, k === 'up' ? m.Y : 0, k === 'up' ? m.z0 : m.z1); return q; }); } else r.lf = r.dr = null;
 if (L.rain) { const N = 420, g = new T.BufferGeometry(), a = new Float32Array(N * 6); r.rnS = Array.from({ length: N }, () => [Math.random() * 26 - 13, Math.random(), Math.random() * 26 - 13, 0.8 + Math.random() * 0.5]); g.setAttribute('position', new T.BufferAttribute(a, 3)); const m = new T.LineBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.6 }); r.rn = new T.LineSegments(g, m); r.rn.frustumCulled = false; G.add(r.rn); r.free.push(() => { g.dispose(); m.dispose(); }); } else r.rn = null;
-for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
+for (const id of h.G.ids) { yield; mvr3Man(r, id); } h.cam = null; r.dv = 0; r.L = L; r.n = h.G.n || h.G.ids.length; if (h.mk3) yield* wkFirstG(r.renderer, r.scene, r.cam, r.gd, () => mvr3Pre(h, r)); else yield* wkGpuG(r.renderer, r.scene, r.cam, r.gd);
 };
 mvrAct=function(h, G, id, p, c, dt) {
 const it = mvrLift(h, id), K = it && MVR_K[it.k], v = p.mv || 0, say = h.say[id], now = performance.now(); if (c.was && !it && p.st <= 0 && c.wasS && h.it[c.wasI] && h.it[c.wasI].st === 3) { c.set('throw', { once: true, then: 'idle' }); c.tt = 0.45; } c.was = !!it; c.wasS = K && !K.big; c.wasI = it ? h.cl[id].i : -1;
@@ -34669,7 +34692,7 @@ if (n) for (const id of hidHiders(G)) { const b = h.b[id]; if (b) { hidPts(id, h
 };
 hidFrame=function() {
 const G = hidG(), h = hid; if (!G || !h) return; const now = performance.now(), gap = Math.max(now - h.last, h.hidAt ? Date.now() - h.hidAt : 0) / 1000, raw = Math.min(0.5, (now - h.last) / 1000), dt = Math.min(0.12, raw); h.last = now; h.hidAt = 0;
-if (h.pk !== G.rn + G.ph) hidEnter(G); else if (gap > 1.5) hidMiss(G, gap - dt); if (h.mk3) hid3Step(h);
+if (h.pk !== G.rn + G.ph) { const q = h.pk == null; hidEnter(G); if (q) return; } else if (gap > 1.5) hidMiss(G, gap - dt); if (h.mk3) hid3Step(h);
 if (G.ph !== 'over') for (let r = h.fast || 1; r > 0 && hid === h && hidG() && h.pk === hidG().rn + hidG().ph; r--) { const n = Math.ceil(dt / 0.034); for (let i = 0; i < n && hidG() && h.pk === hidG().rn + hidG().ph; i++) hidStep(hidG(), dt / n, now); }
 if (hid !== h || !hidG() || h.noDraw) return; hidDraw(hidG(), dt, raw); if (now - h.hud > 90) { h.hud = now; hidHud(hidG()); }
 };
@@ -34919,7 +34942,7 @@ hidOwnSet=function*(L, o, k) { const r = hid.r3, G = yield* wkSetG(L, { lamps: 0
 hid3MapG=function*() {
 const h = hid, r = h.r3, T = THREE, M = h.M; if (!r || !M) return; hid3Drop(); const sc = (r.scene = new T.Scene()), hs = M.kind === 'house', kl = M.kind === 'klcc', w = M.x1 - M.x0, d = M.z1 - M.z0; Object.assign(r, { jet: null, ch: {}, gh: {}, raw: {}, K: 1, fn: 0, nch: 0, un: [], own: [], blt: null, rs: [], cg: [], oc: hidOcc(M), ls: null, far: null, fr: new T.Frustum(), bx: new T.Box3(), set: new T.Group() }); sc.add(r.set);
 const inn = q => hs && /^(rug|painting|wallclock)$/.test(q[0]), items = M.props.filter(hidFix).map(p => [p.k, p.x, p.z, p.a, { y: p.y, seed: p.v + 1, ...(p.k === 'stall' ? { v: ['sate', 'teh', 'buah', 'mainan', 'apam', 'nasi'][p.v % 6] } : {}) }]).concat(M.deco.filter(q => !inn(q)).map(q => [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }])), gd = hs ? { w: 48, d: 44, tufts: 0.3 } : kl ? { w: 36, d: 27, litter: 0, paint: hidKlPaint } : { w: 44, d: 36, paths: [{ pts: [[-20, -0.9], [20, -0.9]], w: 7.4, k: 'road' }] }, bo = { seed: M.seed % 997, beltN: hs ? 0.34 : 0.45, ground: gd, ...(hs ? { floors: M.rooms.map(q => ({ x: q.x, z: q.z, w: q.x1 - q.x0, d: q.z1 - q.z0, k: q.fl })) } : {}) };
-wkI(); yield; for (let i = 0; i < items.length; i++) { const it = items[i]; if (it[4].seed == null) it[4].seed = 1 + i % 5; if (it[0] === 'shophouse') { hidNoBack('shophouse', it[4], 9); yield; } }
+yield* wkPreG(); wkI(); yield; for (let i = 0; i < items.length; i++) { const it = items[i]; if (it[4].seed == null) it[4].seed = 1 + i % 5; if (it[0] === 'shophouse') { hidNoBack('shophouse', it[4], 9); yield; } }
 yield; r.world = yield* wkMapG(sc, r.renderer, hs ? 'house' : kl ? HID_KL_TH : 'market', { ...bo, size: Math.max(w, d), items, belt: hs || kl ? false : undefined }); hidBackOn(); yield; if (kl) { myMat(); yield; hidKlScene(sc, r); yield; }
 if (hs) { const at = q => M.rooms.find(o => q[1] > o.x0 && q[1] <= o.x1 && q[2] > o.z0 && q[2] <= o.z1), W = hidWalls(M); for (let i = 0; i < W.length; i++) { const it = W[i]; it[4].seed = 1 + i % 5; if (it[4].h > 1.5) { hidNoBack('wall', it[4], -(it[4].d || 0.16) / 2 + 0.002); yield; } } yield* hidRoomSets(W.concat(M.deco.filter(inn).map(q => { const it = [q[0], q[1], q[2], q[3], { seed: 1, ...q[4] }]; it.q = at(q); return it; }))); hidBackOn(); yield; r.blt = yield* hidOwnSet(wkBelt('house', bo), { chunk: 11, lods: [2] }, 0); yield; }
 const eg = hs ? 6 : 1.5, eye = new T.Box3(new T.Vector3(M.x0 - eg, 0.5, M.z0 - eg), new T.Vector3(M.x1 + eg, 14, M.z1 + eg));
@@ -34927,7 +34950,10 @@ const eg = hs ? 6 : 1.5, eye = new T.Box3(new T.Vector3(M.x0 - eg, 0.5, M.z0 - e
 const sky = W.g.children[0], far = W.g.children.find(m => m.isMesh && m.renderOrder === -998); if (sky && sky.geometry.type === 'SphereGeometry') { sky.geometry.dispose(); sky.geometry = r.sky || (r.sky = new T.SphereGeometry(10, 12, 8)); } if (far) r.far = { g: far.geometry, ix: far.geometry.index.array.slice(), n: 16, hv: 0, k: -1, at: [] }; }
 r.cm = null; r.cw = 1; r.ci = 0; r.renderer.localClippingEnabled = true; const cut = () => { r.cm = null; r.cw = 1; r.ci = 0; r.world.Q = { ...r.world.Q, tri: r.world.Q.tri * 0.4, d0: -1, d1: r.world.q === 'high' ? 3 : -1, ol: 0 }; for (const C of Object.values(r.ch)) C.lod = -1; for (const C of r.rs) C.lod = -1; r.world.ground.traverse(o => { if (o.name === 'wktuft') o.count = Math.min(o.count, Math.ceil(o.instanceMatrix.count * 0.5)); }); for (const id in r.gh) r.gh[id].b && (r.gh[id].b.l = -1); }; r.world.hooks.push(cut); cut(); r.fx = wkFx(sc);
 for (const p of M.props) { p.off = 0; p.sv = null; p.ci = null; if (hidFix(p)) continue; const C = hidCh(p.x, p.z); C.L.push(p); } yield; for (const C of Object.values(r.ch)) { if (!C.L.length) continue; yield; const ax = C.x1 - C.x0 > C.z1 - C.z0 ? 'x' : 'z'; C.L.sort((a, b) => a[ax] - b[ax]); C.L.forEach((p, i) => (p.ci = i)); for (const l of [1, 2]) for (const p of C.L) { hidRaw(p.k, p.v, l); yield; } r.set.add(C.G); hidChFill(C); C.bx = new T.Box3(new T.Vector3(C.x0 - 0.05, 0, C.z0 - 0.05), new T.Vector3(C.x1 + 0.05, 2.5, C.z1 + 0.05)); for (const v of C.v) if (v) for (const o of [v.m, v.g]) if (o) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); C.bx.union(o.geometry.boundingBox); } hidUnit(C.bx, null, C, 0.12); } r.st = r.sno = null; hidStampSet();
-r.world.map.updateMatrixWorld(true); sc.matrixAutoUpdate = r.world.map.matrixWorldAutoUpdate = r.set.matrixWorldAutoUpdate = false; if (!r.foam) r.foam = hidFoam(); const G = hidG(); if (G) for (const id of G.ids) { yield; hid3Man(id); } yield* wkGpuG(r.renderer, sc, r.cam, r.world.ground);
+r.world.map.updateMatrixWorld(true); sc.matrixAutoUpdate = r.world.map.matrixWorldAutoUpdate = r.set.matrixWorldAutoUpdate = false; if (!r.foam) r.foam = hidFoam(); const G = hidG(); if (G) for (const id of G.ids) { yield; hid3Man(id); } if (h.mk3) yield* wkFirstG(r.renderer, sc, r.cam, r.world.ground, () => hid3Pre(h, r)); else yield* wkGpuG(r.renderer, sc, r.cam, r.world.ground);
+};
+hid3Pre=function(h, r) {
+const G = hidG(), cv = h.canvas, W = cv.clientWidth, H = cv.clientHeight; if (!G || !W || !H) return; const { d2, pit, yaw, cf } = h; wkAuto(r.world, r.renderer, 0); hid3Draw(G, 0, hidPose(G), W, H); Object.assign(h, { d2, pit, yaw, cf }); r.cm = null; r.cw = 1; r.ci = 0;
 };
 hidWalls=function(M) {
 const out = [], at = (x, z) => M.rooms.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
@@ -36472,7 +36498,7 @@ return [clamp((c.x - F.x) / 5, -0.85, 0.85), clamp((c.y - F.y) / 4, -0.8, 0.8)];
 };
 plnFake=function(h, G, dt, nab) {
 const w = h.w, T = G.T || PLN_T.m, t = w.t; let k = w.fk;
-if (!k) { if (w.fq || G.nofk || t < T * 0.42 || t > T - 40 || G.ids.length < 3) return; const L = G.ids.filter(id => id !== w.pi && !(h.p[id].o > 0) && (isBot(id) || isOn(id))), hu = L.filter(id => !isBot(id)), all = G.ids.filter(id => !isBot(id)).length, C = all > 1 && hu.length ? hu : L.filter(isBot); if (!C.length) return; w.fq = 1; w.fk = { w: C[Math.floor(Math.random() * C.length)], x: 0.4, z: 8.2, a: -1.57, vx: 0, vz: 0, mv: 0, t0: t, sb: t + 7, p: 0, h: 0 }; return; }
+if (!k) { if (w.fq || G.nofk || t < T * 0.42 || t > T - 40 || G.ids.length < 3) return; const L = G.ids.filter(id => id !== w.pi && !(h.p[id].o > 0) && plnHere(id)), hu = L.filter(id => !isBot(id)), all = G.ids.filter(id => !isBot(id)).length, C = all > 1 && hu.length ? hu : L.filter(isBot); if (!C.length) return; w.fq = 1; w.fk = { w: C[Math.floor(Math.random() * C.length)], x: 0.4, z: 8.2, a: -1.57, vx: 0, vz: 0, mv: 0, t0: t, sb: t + 7, p: 0, h: 0 }; return; }
 const q = h.p[k.w]; if (!q || !G.ids.includes(k.w)) { w.fk = null; return; } if (t - k.t0 > 55 || t > T - 3) { w.fk = null; w.fe = 2; w.m -= 120; return; }
 let real = 0, fake = 0; for (const id in nab) nab[id] ? fake++ : real++; k.p = fake ? k.p + dt / PLN.HOLD.nab : Math.max(0, k.p - dt * 2); k.r = real ? (k.r || 0) + dt / PLN.HOLD.nab : Math.max(0, (k.r || 0) - dt * 2);
 if (k.p >= 1) { for (const id in nab) if (nab[id]) plnStat(w, id, 'nb'); w.m += 200; w.fe = 1; w.fk = null; return; } if (k.r >= 1) { for (const id in nab) if (!nab[id]) plnStat(w, id, 'wr'); k.r = 0; w.m -= 60; w.tie = [k.w, t + 3.5]; w.wr = (w.wr || 0) + 1; }
@@ -36598,7 +36624,7 @@ const pg = plrPg(), tr = o.mode !== 'free' ? clamp(pg.at, 1, pg.mx) : 0; return 
 };
 lzT[500]=function(m) { const h = pln, G = plnG(); if (!h || !G || !m) return; if (h.lvKey !== plnKey(G)) return; if (m.t === 'plm') plnOnMe(G, m); else if (m.t === 'pla') { if (G.ph === 'air' && m.id === S.hostId) plaOnSnap(G, m); } else if (m.t === 'pls') { if (G.ph === 'fly' && m.id === S.hostId) plnOnSnap(G, m); } else if (m.t === 'plq') { if (m.id !== me.id && m.lk === h.lvKey) { const s = String(m.s || ''); if (PLN.SAY.includes(s)) { plnSay(m.id, s); sfx.tap(); if (s === '救命！') (h.pry = h.pry || {})[m.id] = performance.now(); if (s === '我是真的！') (h.prr = h.prr || {})[m.id] = performance.now(); } } } };
 lzT[501]=function(V) {
-const g = V.g, inG = g.ids.includes(V.you), host = role === 'host'; let card = ''; if (g.ph === 'pick') hostLoop('plane', (s, now) => { if (s.ph !== 'pick') return; const hu = s.ids.filter(id => !isBot(id) && isOn(id)), all = hu.length > 0 && hu.every(id => (s.rdy || {})[id]); if (now >= s.at || all) ptOnce('plnfly', () => plnSave(st => { if (!st.g || st.g.ph !== 'pick') return false; plnGoFly(st.g); })); }, 250);
+const g = V.g, inG = g.ids.includes(V.you), host = role === 'host'; let card = ''; if (g.ph === 'pick') hostLoop('plane', (s, now) => { if (s.ph !== 'pick') return; const hu = s.ids.filter(id => !plnPc(id)), all = hu.length > 0 && hu.every(id => (s.rdy || {})[id]); if (now >= s.at || all) ptOnce('plnfly', () => plnSave(st => { if (!st.g || st.g.ph !== 'pick') return false; plnGoFly(st.g); })); }, 250);
 if (g.ph === 'pick') { const c = {}, my = (g.vote || {})[V.you] || [], cap = g.cap || [], rd = !!(g.rdy || {})[V.you]; for (const id in g.vote || {}) for (const k of g.vote[id]) c[k] = (c[k] || 0) + 1; const hu = g.ids.filter(id => !isBot(id)), ok = hu.filter(id => (g.rdy || {})[id]).length;
 card = `<div class="pln-pick">${plrCard(g, host)}${plyMsCard(g)}<h3>今天载什么？</h3><p>每人选两样，票最多的两样上飞机。<span id="plnPt"></span> 秒后${g.na ? '起飞' : '去机场'}</p><div class="pln-cgs">${Object.entries(PLN_CG).map(([k, q]) => `<button class="pln-cg ${my.includes(k) ? 'on' : ''}" data-plncg="${k}"${inG ? '' : ' disabled'}><i>${q.i}</i><b>${q.n}</b><em>+$${q.m} ${'💀'.repeat(q.d)}</em><small>${q.s}</small>${c[k] ? `<u>${c[k]}</u>` : ''}</button>`).join('')}</div>${inG ? `<div class="pln-cap"><button id="plnCap" class="${cap[0] === V.you ? 'on' : ''}">${cap[0] === V.you ? '👨‍✈️ 你是机长' : cap[0] ? '👨‍✈️ 换我当机长' : '👨‍✈️ 我要当机长'}</button><button id="plnRdy" class="pri ${rd ? 'on' : ''}">${rd ? '等大家…' : g.na ? '起飞！' : '去机场！'}</button></div>` : ''}<div class="pln-who">${cap[0] ? `机长：${esc(pname(cap[0]))}` : hu.length < 2 ? '没有选的话，电脑当机长' : '没有人选的话，随便抽一个'}${hu.length > 1 ? `　·　好了 ${ok} / ${hu.length}` : ''}</div></div>`; }
 if (g.ph === 'over') { const R = g.res || { m: 0, st: {} }, a = plnTop(g, PLN_GOOD), b = plnTop(g, PLN_BAD), hu = g.ids.filter(id => !isBot(id)).length || 1, who = (e, t, z) => `<div>${e ? avatar(e[0], 'sm') : ''}<span>${t}<b>${e ? esc(pname(e[0])) : z}</b></span></div>`;
@@ -36729,14 +36755,14 @@ const r = rng32(seed + 21), L = ids.map(id => [r(), id]).sort((a, b) => a[0] - b
 pljHost=function(h, G, dt, up) {
 const w = h.w, n = G.ids.length, T = G.T || PLN_T.m, K = plnK(G).k; if (!w.rl) w.rl = pljRoles(G.ids, G.seed); if (G.nj || !up || n < 2) return; pljCo(h, G); w.jn = (w.jn == null ? 9 : w.jn) - dt;
 if (w.jn <= 0 && w.t < T - 16) { const cap = clamp(Math.floor(n / 2), 1, 3); w.jn = 1.5; if (w.jb.length < cap && !w.bg && !w.py && pljNew(h, G)) w.jn = Math.max(7, 19 - n * 1.3) / K * (0.8 + Math.random() * 0.4); }
-for (const j of w.jb.slice()) { j.t += dt * (plyPn(w) ? 0.3 : 1); if (isBot(j.who) || !isOn(j.who)) { const c = PLJ.K[j.k], nr = G.ids.some(id => id !== w.pi && h.p[id] && plnD(h.p[id], c.x, c.z) < 1.6 && pljCan(w, id, j.k)); if (nr && j.t > (j.sn || 0)) { j.sn = j.t + 6; j.sh++; } } if (w.pi && (isBot(w.pi) || !isOn(w.pi)) && !j.lo && j.t > 2.5) j.lo = 1; if (j.t > 16) j.lo = 1; if (j.t < PLJ.TT(G, j)) continue;
+for (const j of w.jb.slice()) { j.t += dt * (plyPn(w) ? 0.3 : 1); if (plnPc(j.who)) { const c = PLJ.K[j.k], nr = G.ids.some(id => id !== w.pi && h.p[id] && plnD(h.p[id], c.x, c.z) < 1.6 && pljCan(w, id, j.k)); if (nr && j.t > (j.sn || 0)) { j.sn = j.t + 6; j.sh++; } } if (w.pi && plnPc(w.pi) && !j.lo && j.t > 2.5) j.lo = 1; if (j.t > 16) j.lo = 1; if (j.t < PLJ.TT(G, j)) continue;
 w.jb = w.jb.filter(q => q !== j); w.hp -= PLJ.MISS; w.je = [w.je[0] + 1, j.k]; if (j.k === 'wire') { plnFire(h, 1.1, 1.4); plnFire(h); } else if (j.k === 'sym') { plnStand(h); plnStand(h); } else if (j.k === 'maze') { plnFire(h, 0, 3.4); plnJolt(h, 0.5); } else if (j.k === 'dial') { plnWet(h, -0.7, -1.4); plnWet(h, 0.3, 0.6); plnWet(h, -0.2, 2.6); } else if (j.k === 'pump') { const s = Math.random() < 0.5 ? 0 : 1; if (!w.e[s][0]) w.e[s] = [1, 0]; } else plnJolt(h, 1.1); }
 };
 pljCo=function(h, G) {
 const w = h.w, T = G.T || PLN_T.m, add = (n, k, t) => { if (w.t < t || w.t > t + 6 || ((w.co || 0) & n)) return; w.co = (w.co || 0) | n; w.jb.push({ id: w.nf++, k, ...pljAns(k, Math.random), who: w.pi || G.ids[0], t: 0, sh: 0, lo: 0 }); }; if (!(G.ev || {}).co) return; add(1, 'flap', 1.5); add(2, 'gear', T + 0.6); add(4, 'flap', T + 3);
 };
 pljNew=function(h, G) {
-const w = h.w, L = ((G.ev || {}).jk || PLJ_KS).filter(k => k !== w.jl && !w.jb.some(j => j.k === k)); if (!L.length) return 0; const k = L[Math.floor(Math.random() * L.length)], hu = G.ids.filter(id => !isBot(id) && isOn(id)), dn = G.ids.filter(id => id !== w.pi && (w.rl[id] || []).includes(k)), cn = w.jw || {};
+const w = h.w, L = ((G.ev || {}).jk || PLJ_KS).filter(k => k !== w.jl && !w.jb.some(j => j.k === k)); if (!L.length) return 0; const k = L[Math.floor(Math.random() * L.length)], hu = G.ids.filter(id => !plnPc(id)), dn = G.ids.filter(id => id !== w.pi && (w.rl[id] || []).includes(k)), cn = w.jw || {};
 const C = [hu.filter(id => !dn.includes(id) && id !== w.pi), hu.filter(id => !dn.includes(id)), G.ids.filter(id => !dn.includes(id)), hu].find(a => a.length) || G.ids, who = C.slice().sort((a, b) => (cn[a] || 0) - (cn[b] || 0) || Math.random() - 0.5)[0]; cn[who] = (cn[who] || 0) + 1; w.jw = cn; w.jl = k; w.jb.push({ id: w.nf++, k, ...pljAns(k, Math.random), who, t: 0, sh: 0, lo: 0 }); return 1;
 };
 pljDo=function(h, id, k, i) {
@@ -36769,28 +36795,28 @@ if (j.k === 'pump') { let dn = 0; pljDrag($('#pljU'), (x, y) => { const q = clam
 pljHud=function(G) {
 const h = pln, w = h.w, set = (id, t) => { const e = $(id); if (e && e._t !== t) { e._t = t; e.innerHTML = t; return e; } }; if (!w.jb) return; pljPanel(h, G); const L = [], pi = w.pi === me.id;
 if (G.ph === 'fly' && h.inG && w.t > 0) { for (const j of w.jb) { const c = PLJ.K[j.k], lf = j.t > PLJ.TT(G, j) - (c.co ? 7 : 12); if (pi && !j.lo) L.push(`<div class="b ${lf ? 'hot' : ''}">${c.co ? `<b>${c.i} ${c.v}！</b>叫人来坐你右边` : `<b>${c.i} ${c.n}坏了</b>叫 <u>${esc(pljWho(w, j.k))}</u> 去`}</div>`); else if (pi && c.co) L.push(`<div class="b hot"><b>${c.i} ${c.v}！</b>叫人来坐你右边</div>`); else if (pi) L.push(`<div class="b ${lf ? 'hot' : ''}"><b>${c.i} ${c.n}</b><u>${esc(pljWho(w, j.k))}</u></div>`); if (j.who === me.id) L.push(`<button data-jsh="${j.id}" class="${lf ? 'hot' : ''}"><b>${c.i} ${c.co ? c.v : c.n + '要这样修'}</b>${plxCard(j)}<small>${j.k === 'sym' ? '照顺序讲这些图长什么样，' : j.k === 'maze' ? '红点走去绿格，喊上下左右，' : ''}念给${c.co ? '副机长' : ' ' + esc(pljWho(w, j.k)) + ' '}听（按一下＝打字喊）</small></button>`); } }
-if (G.ph === 'fly' && h.inG && w.t > 0) for (const o of w.pa) if (o.st === 0 && o.wa && (!o.wo || o.wo === me.id) && L.length < 4) { const q = PLF[o.wa - 1]; L.push(`<div class="f"><b>🍽️ ${plfSeat(o.s)} 要 ${q[0]} ${q[1]}</b>${o.wo ? '只有你看得到' : ''}</div>`); }
+if (G.ph === 'fly' && h.inG && w.t > 0) for (const o of w.pa) if (o.st === 0 && o.wa && (!o.wo || o.wo === me.id || plnPc(o.wo)) && L.length < 4) { const q = PLF[o.wa - 1]; L.push(`<div class="f"><b>🍽️ ${plfSeat(o.s)} 要 ${q[0]} ${q[1]}</b>${o.wo ? '只有你看得到' : ''}</div>`); }
 const e = set('#pljO', L.join('')); if (e) e.querySelectorAll('[data-jsh]').forEach(b => (b.onpointerdown = q => { q.preventDefault(); q.stopPropagation(); if ((h.shT || 0) > performance.now()) return; h.shT = performance.now() + 1500; sfx.tap(); plnSend1('jsh', +b.dataset.jsh); }));
 };
 pljDiff=function(h, o, n) {
-const w = h.w; for (const [id, sh, lo] of n.jb) { const p = o.jb.find(q => q[0] === id), j = w.jb.find(q => q.id === id), c = PLJ.K[j.k]; if (!p) { sfx.info(); fx.vib(40); plnMsg(c.co ? `${c.i} ${c.v}！<small>${w.pi === me.id ? '叫人来坐你右边' : '去前面坐副机长的位子'}</small>` : w.pi === me.id ? `${c.i} ${c.n}坏了！<small>叫 ${esc(pljWho(w, j.k))} 去</small>` : j.who === me.id ? `你看得到怎样修${c.n}<small>上面那张，念给大家听</small>` : '有机器坏了！<small>机长看得到在哪里</small>', 2200, 'bad'); } else { if (sh > p[1]) plnSay(j.who, pljSay(j), 4200); if (lo && !p[2] && isBot(w.pi)) plnSay(w.pi, c.co ? `谁来帮我${c.v}！` : `${c.n}坏了！叫${pljWho(w, j.k)}`, 3600); } }
+const w = h.w; for (const [id, sh, lo] of n.jb) { const p = o.jb.find(q => q[0] === id), j = w.jb.find(q => q.id === id), c = PLJ.K[j.k]; if (!p) { sfx.info(); fx.vib(40); plnMsg(c.co ? `${c.i} ${c.v}！<small>${w.pi === me.id ? '叫人来坐你右边' : '去前面坐副机长的位子'}</small>` : w.pi === me.id ? `${c.i} ${c.n}坏了！<small>叫 ${esc(pljWho(w, j.k))} 去</small>` : j.who === me.id ? `你看得到怎样修${c.n}<small>上面那张，念给大家听</small>` : '有机器坏了！<small>机长看得到在哪里</small>', 2200, 'bad'); } else { if (sh > p[1]) plnSay(j.who, pljSay(j), 4200); if (lo && !p[2] && plnPc(w.pi)) plnSay(w.pi, c.co ? `谁来帮我${c.v}！` : `${c.n}坏了！叫${pljWho(w, j.k)}`, 3600); } }
 if (n.je > o.je) { sfx.boom(); fx.vib([80, 50, 80]); plnMsg(PLJ.BAD[w.je[1]] + '<small>下次快一点叫对的人</small>', 2400, 'bad'); } if (n.jd > o.jd) { sfx.ok(); plnMsg(`修好了！<small>＋$${PLJ.PAY}</small>`, 1100, 'ok'); }
 };
 pldNew=function(G) { const r = rng32(G.seed + 31), hu = G.ids.filter(id => !isBot(id)), C = hu.length > 1 ? hu.filter(id => id !== G.pl).concat(hu.length < 3 ? hu : []) : G.ids.filter(isBot), rd = C[Math.floor(r() * C.length)] || G.ids[0], L = PLD.P.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => [q[1], Math.floor(r() * 3)]); return { r: rd, s: 0, L, t: 0, ok: {}, bad: 0, good: 0, po: {}, ls: '', gp: 0 }; };
 pldHost=function(h, G, dt) {
 const w = h.w, d = w.dm, q = d.L[d.s]; d.t += dt; if (d.gp > 0) { d.gp -= dt; if (d.gp <= 0) { d.s++; d.t = 0; d.ok = {}; if (d.s >= PLD.N) { w.dm = null; w.dg = d.good; w.t = -PLN.INTRO; w.pi = G.ids.includes(G.pl) ? G.pl : ''; w.nob = 0; const p = h.p[w.pi]; if (p) { p.x = PLN.PS.x; p.z = PLN.PS.z; } if (d.good < 3) w.pa.slice(0, 3).forEach(o => (o.rs = 14)); } } return; }
-const L = G.ids.filter(id => id !== d.r), on = L.filter(id => isBot(id) || isOn(id)); for (const id of L) if ((isBot(id) || !isOn(id)) && !d.ok[id] && d.t > 3.2 + (G.ids.indexOf(id) % 4) * 0.7) { d.ok[id] = 1; d.po[id] = [q[0], d.t]; } if (on.every(id => d.ok[id]) || d.t > PLD.T || (!on.length && d.t > 2)) { const ok = on.every(id => d.ok[id] === 1); if (ok) { d.good++; w.m += 20; } d.ls = ok ? 'ok' : 'no'; d.gp = 1.3; }
+const L = G.ids.filter(id => id !== d.r), on = L.filter(plnHere); for (const id of L) if (plnPc(id) && !d.ok[id] && d.t > 3.2 + (G.ids.indexOf(id) % 4) * 0.7) { d.ok[id] = 1; d.po[id] = [q[0], d.t]; } if (on.every(id => d.ok[id]) || d.t > PLD.T || (!on.length && d.t > 2)) { const ok = on.every(id => d.ok[id] === 1); if (ok) { d.good++; w.m += 20; } d.ls = ok ? 'ok' : 'no'; d.gp = 1.3; }
 };
 pldDo=function(h, id, i) { const w = h.w, d = w.dm; if (!d || d.gp > 0 || id === d.r || d.ok[id]) return; d.po[id] = [i, d.t]; if (i === d.L[d.s][0]) { d.ok[id] = 1; plnStat(w, id, 'dm'); } else { d.ok[id] = 2; d.bad++; d.wr = [id, i, d.bad]; plnStat(w, id, 'jx'); } };
 pldHud=function(h, G) {
-const el = $('#pldC'); if (!el) return; const d = h.w.dm, set = t => { if (el._t !== t) { el._t = t; el.innerHTML = t; return 1; } }; if (!d || G.ph !== 'fly') { set(''); return; } const q = d.L[Math.min(d.s, PLD.N - 1)], P = PLD.P[q[0]], tx = P.L[q[1]], bot = isBot(d.r) || !isOn(d.r), my = d.ok[me.id], hd = `<b>🦺 安全示范 ${Math.min(d.s + 1, PLD.N)}/${PLD.N}</b>`, L = G.ids.filter(id => id !== d.r), res = d.gp > 0 ? `<p class="r ${d.ls}">${d.ls === 'ok' ? '全部做对！＋$20' : `答案是：${P.i} ${P.n}`}</p>` : '';
+const el = $('#pldC'); if (!el) return; const d = h.w.dm, set = t => { if (el._t !== t) { el._t = t; el.innerHTML = t; return 1; } }; if (!d || G.ph !== 'fly') { set(''); return; } const q = d.L[Math.min(d.s, PLD.N - 1)], P = PLD.P[q[0]], tx = P.L[q[1]], bot = plnPc(d.r), my = d.ok[me.id], hd = `<b>🦺 安全示范 ${Math.min(d.s + 1, PLD.N)}/${PLD.N}</b>`, L = G.ids.filter(id => id !== d.r), res = d.gp > 0 ? `<p class="r ${d.ls}">${d.ls === 'ok' ? '全部做对！＋$20' : `答案是：${P.i} ${P.n}`}</p>` : '';
 if (d.r === me.id) { set(`<div class="pld rd">${hd}<small>你是空姐，把这段大声念出来（不可以讲动作的名字）</small><blockquote>${tx}</blockquote>${res || `<p>做好了：${L.filter(id => d.ok[id]).length} / ${L.length}</p>`}</div>`); return; }
 if (!h.inG) { set(`<div class="pld">${hd}${res}</div>`); return; } if (set(`<div class="pld">${hd}<small>${bot ? '空姐说：' : `听 <u>${esc(pljNm(d.r))}</u> 念，选对的动作`}</small>${bot ? `<blockquote>${tx}</blockquote>` : ''}<div class="pld-b">${PLD.P.map((p, i) => `<button data-dm="${i}" class="${my && d.po[me.id] && d.po[me.id][0] === i ? (my === 1 ? 'y' : 'n') : ''}"${my || d.gp > 0 ? ' disabled' : ''}><i>${p.i}</i>${p.n}</button>`).join('')}</div>${res || (my ? `<p>${my === 1 ? '对了！等其他人' : '哎呀，不是这个'}</p>` : '')}</div>`)) el.querySelectorAll('[data-dm]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (b.disabled) return; sfx.tap(); plnSend1('dm', +b.dataset.dm); }));
 };
 plfPanel=function(h) { const el = $('#pljP'); if (!el || el._k === 'cup') return; el._k = 'cup'; h.jp = null; el.innerHTML = `<div class="plj"><b>🍽️ 拿哪一样？<small>不知道就问：「谁看到他要什么？」</small></b><div class="plf">${PLF.map((q, i) => `<button data-cup="${i + 1}"><i>${q[0]}</i>${q[1]}</button>`).join('')}</div></div>`; el.querySelectorAll('[data-cup]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); sfx.pop(); h.hit = 0.28; plnSend1('cup', +b.dataset.cup); })); };
 plsHost=function(h, G, dt, up) {
-const w = h.w, T = G.T || PLN_T.m; if (G.nj || !up || (G.ev && !G.ev.sw)) return; if (!w.sw) { if (w.sn == null) w.sn = T * (0.46 + Math.random() * 0.1); if (w.wg || w.bg || w.py || plgSoon(w) || w.t < w.sn || w.t > T - 30 || w.sd >= (T > 200 ? 2 : 1) || !w.pi) return; const hu = G.ids.filter(id => id !== w.pi && !isBot(id) && isOn(id)), C = hu.length ? hu : G.ids.filter(id => id !== w.pi); w.sd = (w.sd || 0) + 1; if (!C.length) return; w.sw = { f: w.pi, to: C[Math.floor(Math.random() * C.length)], t: 0 }; return; }
-const s = w.sw; s.t += dt; if (w.pi === s.to) { w.sw = null; w.m += 60; w.sk = (w.sk || 0) + 1; w.sn = w.t + T * 0.3; return; } if (!G.ids.includes(s.to) || (!isBot(s.to) && !isOn(s.to)) || s.t > 40) { w.sw = null; w.sn = w.t + 40; return; }
+const w = h.w, T = G.T || PLN_T.m; if (G.nj || !up || (G.ev && !G.ev.sw)) return; if (!w.sw) { if (w.sn == null) w.sn = T * (0.46 + Math.random() * 0.1); if (w.wg || w.bg || w.py || plgSoon(w) || w.t < w.sn || w.t > T - 30 || w.sd >= (T > 200 ? 2 : 1) || !w.pi) return; const hu = G.ids.filter(id => id !== w.pi && !plnPc(id)), C = hu.length ? hu : G.ids.filter(id => id !== w.pi); w.sd = (w.sd || 0) + 1; if (!C.length) return; w.sw = { f: w.pi, to: C[Math.floor(Math.random() * C.length)], t: 0 }; return; }
+const s = w.sw; s.t += dt; if (w.pi === s.to) { w.sw = null; w.m += 60; w.sk = (w.sk || 0) + 1; w.sn = w.t + T * 0.3; return; } if (!G.ids.includes(s.to) || !plnHere(s.to) || s.t > 40) { w.sw = null; w.sn = w.t + 40; return; }
 const p = h.p[s.to]; if (w.pi && w.pi !== s.to && plnAuto(h, w.pi) && w.pi !== me.id && p && plnD(p, -0.2, -7.4) < 1.4) plnUnseat(h); if (s.t > 14 && w.pi === s.f) { s.j = (s.j || 0) + dt; if (s.j > 5) { s.j = 0; plnJolt(h, 0.8); w.hp -= 3; } }
 };</script>
 <script type="text/plain" id="lz39">plrSet=function(g) {
@@ -36866,7 +36892,7 @@ const L = y.L.filter(id => G.ids.includes(id)); if (y.w0 == null) { if (!L.some(
 else if (y.k === 'dark') {
 if (!G.ids.includes(y.n) || w.pi === y.n) { w.py = null; w.yt = 6; return; } let on = 0; for (const id of G.ids) { const p = h.p[id]; if (!p || !p.u || p.u[0] !== 'dsw' || id === y.n || p.st > 0) continue; const q = PLY.SP[p.u[1]]; if (!q || plnD(p, q[0], q[1]) > 2.1) continue; if (p.u[1] === y.a) { on++; y.w = id; } else { y.z = y.z || {}; y.z[id] = (y.z[id] || 0) + dt; if (y.z[id] > 0.9) { y.z[id] = 0; w.zp = [(w.zp ? w.zp[0] : 0) + 1, id]; w.hp -= 1; if (plnMine(h, id)) { p.st = 1.1; p.u = null; } } } }
 y.p = clamp((y.p || 0) + (on ? dt / PLY.SW : -dt * 0.5), 0, 1); if (y.p >= 1) { plnStat(w, y.w, 'yl', 2); plnStat(w, y.n, 'yl', 2); plyEnd(h, 1); }
-} else if (y.k === 'fog') { if (w.pi !== y.pi) { w.py = null; w.yt = 6; return; } }
+} else if (y.k === 'fog') { if (bot(y.n)) { const c = hu.filter(id => id !== w.pi); if (c.length) y.n = c[Math.floor(Math.random() * c.length)]; } if (w.pi !== y.pi || bot(y.n)) { w.py = null; w.yt = 6; return; } }
 if (w.py && w.py.t > k.d) plyEnd(h, w.py.k === 'fog' ? (w.ob.filter(i => (h.sky.ob[i] || {}).k !== 'coin').length === w.py.ob ? 1 : 0) : 0);
 };
 plyNew=function(h, G, V) {
@@ -36907,9 +36933,9 @@ else { const mine = y.h === me.id; if (set(B, `<div class="ply ${mine ? 'bm' : '
 };
 plyTop=function(h, G, y, lf) {
 const e = $('#plyT'); if (!e) return; let t = ''; const w = h.w, pi = w.pi === me.id; if (y) {
-if (y.k === 'ord') { const C = plyCt(y), mo = y.o.find(o => o.a === me.id), bo = y.o.filter(o => isBot(o.a) && C[o.c].o === me.id), row = o => plyTx(C[o.c], o.v); t = `<div class="ply-s"><small>📢 全机大乱　${y.sc} / ${y.nd}</small>${mo ? `<b class="${mo.t > PLY.ONE - 3.5 ? 'hot' : ''}">${C[mo.c].o === me.id ? '自己按：' : '快喊：'}${row(mo)}</b>` : ''}${bo.map(o => `<em>${esc(pname(o.a).slice(0, 6))}喊：${row(o)}</em>`).join('')}</div>`; }
-else if (y.k === 'jump' && pi) t = '<div class="ply-s"><small>🦘 轮子卡住了</small><b>帮大家喊：3、2、1，跳！</b></div>'; else if (y.k === 'pass' && pi) t = `<div class="ply-s"><small>💣 在 ${esc(pljNm(y.h))} 手上　${y.c}/${y.nd}</small><b>大声喊：给 ${esc(pljNm(y.x))}！</b></div>`; else if (y.k === 'pass' && y.h === me.id && isBot(G.ids.find(id => id !== me.id && !isBot(id)) || 'bot')) t = `<div class="ply-s"><em>电脑喊：给 ${esc(pljNm(y.x))}！</em></div>`;
-else if (y.k === 'dark') t = `<div class="ply-s"><small>🔦 停电了　${Math.ceil(lf)} 秒</small>${y.n === me.id ? `<b>总开关在${plyPos(y.a)}！</b><em>你手上拿着手电筒，叫别人去拉</em>` : pi ? '<b>你继续开，不要乱晃</b>' : isBot(y.n) ? `<b>${esc(pname(y.n).slice(0, 6))}喊：在${plyPos(y.a)}！</b>` : `<b>问 ${esc(pljNm(y.n))}：开关在哪里？</b><em>拉错会被电</em>`}</div>`;
+if (y.k === 'ord') { const C = plyCt(y), mo = y.o.find(o => o.a === me.id), bo = y.o.filter(o => plnPc(o.a) && C[o.c].o === me.id), row = o => plyTx(C[o.c], o.v); t = `<div class="ply-s"><small>📢 全机大乱　${y.sc} / ${y.nd}</small>${mo ? `<b class="${mo.t > PLY.ONE - 3.5 ? 'hot' : ''}">${C[mo.c].o === me.id ? '自己按：' : '快喊：'}${row(mo)}</b>` : ''}${bo.map(o => `<em>${esc(pname(o.a).slice(0, 6))}喊：${row(o)}</em>`).join('')}</div>`; }
+else if (y.k === 'jump' && pi) t = '<div class="ply-s"><small>🦘 轮子卡住了</small><b>帮大家喊：3、2、1，跳！</b></div>'; else if (y.k === 'pass' && pi) t = `<div class="ply-s"><small>💣 在 ${esc(pljNm(y.h))} 手上　${y.c}/${y.nd}</small><b>大声喊：给 ${esc(pljNm(y.x))}！</b></div>`; else if (y.k === 'pass' && y.h === me.id && !G.ids.some(id => id !== me.id && !plnPc(id))) t = `<div class="ply-s"><em>电脑喊：给 ${esc(pljNm(y.x))}！</em></div>`;
+else if (y.k === 'dark') t = `<div class="ply-s"><small>🔦 停电了　${Math.ceil(lf)} 秒</small>${y.n === me.id ? `<b>总开关在${plyPos(y.a)}！</b><em>你手上拿着手电筒，叫别人去拉</em>` : pi ? '<b>你继续开，不要乱晃</b>' : plnPc(y.n) ? `<b>${esc(pname(y.n).slice(0, 6))}喊：在${plyPos(y.a)}！</b>` : `<b>问 ${esc(pljNm(y.n))}：开关在哪里？</b><em>拉错会被电</em>`}</div>`;
 else if (y.k === 'fog') t = pi ? `<div class="ply-s"><small>🐦 ${Math.ceil(lf)} 秒后擦干净</small><b>听 ${esc(pljNm(y.n))} 喊左右上下！</b></div>` : y.n === me.id ? `<div class="ply-s rd"><small>📡 只有你有雷达　${Math.ceil(lf)} 秒</small>${plyRad(h)}<b>喊给机长：左！右！上！下！</b></div>` : `<div class="ply-s"><small>🐦 机长看不到了</small><b>安静，让 ${esc(pljNm(y.n))} 喊</b></div>`; }
 if (e._t !== t) { e._t = t; e.innerHTML = t; $('#plnCv').classList.toggle('plyt', !!t); }
 };
@@ -38558,12 +38584,12 @@ const left = sh.local + G2.dur * 1000 - now, c = Math.ceil((sh.local - now) / 10
 if (c !== sh.cdn && c >= 0 && c <= 3) { sh.cdn = c; if (c > 0) sfx.tick(); else sfx.go(); }
 if (z !== sh.z && G2.ph === 'run') { sh.z = z; if (z > 0 && z <= 5) sfx.tick(); if (z === 30 && G2.dur > 60) shSay('最后 30 秒！', '#ff9a7a'); }
 if (now >= sh.local && left > 0 && G2.ph === 'run') { shHost(G2, now); shTick(G2, dt, now); rel.put('shoot:' + key, shKeep); if (now - sh.tlAt > 2500) { sh.tlAt = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; const p = shPadsOut(); if (Object.keys(l).length || p) bcast({ t: 'skt', l, p }); } }
-if (left <= 0 && !sh.fl) { sh.fl = 1; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; if (Object.keys(l).length) bcast({ t: 'skt', l, p: shPadsOut() }); }
-if (left <= (G2.ids.some(id => id !== me.id && !isBot(id)) ? -800 : 0) && !sh.ended && (role === 'host' || left < -6000)) {
+if (left <= 0 && G2.ph === 'run' && now - (sh.fl || -1e9) > 900 && sh.mine[me.id]) { sh.fl = now; const l = {}; for (const id in sh.mine) if (sh.tl[id]) l[id] = sh.tl[id]; bcast({ t: 'skt', l, p: shPadsOut(), f: me.id }); }
+if (!sh.ended && (role === 'host' ? endHeard(G2, left, sh.fin) : left < -6000)) {
 sh.ended = true;
-const out = Object.fromEntries(G2.ids.map(id => [id, { k: sh.kills[id] || 0, d: sh.deaths[id] || 0 }]));
-saveSure(st => {
+const A = sh; saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
+const out = Object.fromEntries(G2.ids.map(id => [id, { k: A.kills[id] || 0, d: A.deaths[id] || 0 }]));
 gg.results = out; gg.ph = 'done';
 if (gg.ids.length > 1) { if (gg.teams) { const sc = [0, 1].map(t => gg.ids.filter(id => shTeam(gg, id) === t).reduce((s, id) => s + out[id].k, 0)); gg.score = sc; if (sc[0] !== sc[1]) awardTeam(st, gg.ids.filter(id => shTeam(gg, id) === (sc[0] > sc[1] ? 0 : 1))); else stampRes(st, {}); } else award(st, shRank(gg)); }
 });
@@ -38573,6 +38599,10 @@ shDraw(G2, now, left, dt);
 };
 sh.raf = requestAnimationFrame(loop);
 return sh;
+};
+endHeard=function(g, left, f = {}) {
+const L = g.ids.filter(id => id !== me.id && !isBot(id)); if (!L.length) return left <= 0; if (left > -800) return false;
+return left < -5500 || L.every(id => awGone(id) >= 25) || (L.some(id => f[id]) && L.every(id => f[id] || awGone(id) >= 3));
 };
 shHost=function(g, now) {
 if (role !== 'host' || now - (sh.adAt || 0) < 500) return; sh.adAt = now;
@@ -38703,7 +38733,7 @@ for (const [id, x, y, a, hp, al, w, sd, fl] of m.b) { if (sh.mine[id]) { if (rol
 for (const [id, x, y, a, age, w] of m.s || []) { if (sh.mine[id]) continue; shShots(id, x, y, a, w || 0, age / 1000); const d = shNear(x, y); if (d < 520 && now - (sh.sndAt || 0) > 90) { sh.sndAt = now; sfx.gLand(0.75 * (1 - d / 560)); } }
 for (const [by, v, d] of m.h || []) if (!sh.mine[v]) shNum(by, v, +d || 0);
 }
-if (m.t === 'kill') shDie(m.v, m.k, m.n, m.w); if (m.t === 'skt') { shTally(m.l || {}); shPads(m.p); }
+if (m.t === 'kill') shDie(m.v, m.k, m.n, m.w); if (m.t === 'skt') { shTally(m.l || {}); shPads(m.p); if (m.f) (sh.fin = sh.fin || {})[m.f] = 1; }
 if (m.t === 'shp') { const p = sh.pads[m.i]; if (p && m.k >= p.k) { const k = shKind(m.i, m.k); p.k = m.k + 1; p.at = +m.a || 0; shGot(m.id, m.i, k); } }
 if (m.t === 'shb') shBoom(m.i, m.k, m.o, +m.a || 0); if (m.t === 'shq') shDuck(1);
 };
@@ -38878,19 +38908,21 @@ snHost(G2, now); snTick(G2, now, dt);
 rel.put('snake:' + key, () => ({ o: SN.rle(sn.own), b: sn.best, k: sn.kills, u: sn.out, f: sn.foods.map(f => f.k), m: sn.mine }));
 snNet(G2, now);
 }
-if (G2.mode === 'land' && G2.ph === 'run' && now >= sn.local) for (const id in sn.rem) { const r = sn.rem[id]; if (isBot(id)) continue; r.ab = (r.ab || 0) + dt; if (role === 'host' && r.ab > AWAY_S && sn.out[id] == null) sn.out[id] = Math.max(0, r.at - sn.local); }
+if (G2.mode === 'land' && G2.ph === 'run' && now >= sn.local) for (const id in sn.rem) { const r = sn.rem[id]; if (isBot(id)) continue; r.ab = (r.ab || 0) + dt; if (role === 'host' && r.ab > AWAY_S && (awGone(id) >= 3 || r.ab > AWAY_S * 2) && sn.out[id] == null) sn.out[id] = Math.max(0, r.at - sn.local); }
 if (G2.mode === 'land' && role === 'host' && G2.ph === 'run' && now >= sn.local + 1500) {
 const alive = G2.ids.filter(id => sn.out[id] == null);
 const over = G2.ids.length > 1 ? (G2.teams ? new Set(alive.map(id => snVal(G2, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
 if (over) { if (!sn.overAt) sn.overAt = now; else if (now - sn.overAt > 1200) sn.forceEnd = true; }
-if (now - sn.lastClaim > 6000) sn.forceEnd = true;
+if (now - sn.lastClaim > 6000 && alive.every(id => sn.mine[id] || now - (sn.rem[id] || { at: 0 }).at < 2500)) sn.forceEnd = true;
 }
-if ((left <= 0 || sn.forceEnd) && !sn.ended && (role === 'host' || left < -6000)) {
-sn.ended = true;
+if (left <= 0 && G2.ph === 'run' && now - (sn.fl || -1e9) > 900 && sn.mine[me.id]) { sn.fl = now; snNet(G2, now, 1); }
+if (!sn.ended && (role === 'host' ? sn.forceEnd || endHeard(G2, left, sn.fin) : left < -6000)) {
+sn.ended = true; const A = sn, early = sn.forceEnd && left > 0;
 const pct = snPct(G2);
 const out = Object.fromEntries(G2.ids.map(id => [id, G2.mode === 'land' ? { v: pct(id), k: sn.kills[id] || 0, t: sn.out[id] == null ? 1e9 : Math.round(sn.out[id]) } : { v: Math.max(sn.best[id] || 0, (sn.mine[id] || {}).best || 0), k: sn.kills[id] || 0 }]));
 saveSure(st => {
 const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
+if (early && st.hostId !== me.id) { A.ended = A.forceEnd = false; A.overAt = 0; A.lastClaim = performance.now(); return false; }
 gg.results = out; gg.ph = 'done';
 if (gg.ids.length > 1) {
 if (gg.teams && gg.mode === 'land') { const al = gg.ids.filter(id => out[id].t >= 1e9), tv = al.length ? snVal(gg, al[0]) : 0; gg.score = [out[gg.ids[0]].v, out[gg.ids[1]].v]; gg.winT = al.length && al.every(id => snVal(gg, id) === tv) ? tv : 0; if (gg.winT) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === gg.winT)); else stampRes(st, {}); }
@@ -39030,16 +39062,17 @@ const k = snK(x, y), fi = sn.foodAt.get(k); if (fi != null) snEat(g, s, fi); if 
 if (s.mag > 0) { for (let i = 0; i < sn.foods.length; i++) { const f = sn.foods[i]; if (f.kd !== 5 && Math.hypot(f.x - x, f.y - y) < 2.7) snEat(g, s, i, 1); } for (const [q, d] of sn.drops) if (Math.hypot(d.x - x, d.y - y) < 2.7) snEatD(g, s, q, 1); }
 s.best = Math.max(s.best, s.cells.length + s.grow);
 };
-snNet=function(g, now) {
+snNet=function(g, now, fin) {
 const hb = g.ids.length <= 6 ? 600 : 1000;
 const iv = g.mode === 'land' ? Math.max(125, 1000 / netHz(g.ids.length)) : 110;
-if ((sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
+if (fin || (sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
 sn.dirty = false; sn.lastSend = now;
 const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best, s.dn || 0, s.by || '', s.fl || 0]) };
 if (sn.eat.length) { m.e = sn.eat; sn.eat = []; }
 if (sn.eatD.length) { m.d = sn.eatD; sn.eatD = []; }
 if (sn.newD.length) { m.n = sn.newD; sn.newD = []; }
 const cl = Object.entries(sn.claim); if (cl.length) { m.c = cl.map(([p, c]) => [+p, c]); for (const [p, c] of m.c) sn.recent.push({ p, cells: c, at: now }); sn.claim = {}; sn.recent = sn.recent.filter(r => now - r.at < 2500); }
+if (fin) { m.f = me.id; if (g.mode === 'land') m.o = SN.rle(sn.own); }
 bcast(m);
 }
 if (role === 'host' && now - sn.mapAt > 5000) { sn.mapAt = now; bcast(g.mode === 'land' ? { t: 'map', m: SN.rle(sn.own) } : { t: 'sf', f: sn.foods.map(f => f.k) }); }
@@ -39054,6 +39087,7 @@ for (const [i, k] of m.e || []) { const f = sn.foods[i]; if (f && f.k === k) { c
 for (const k of m.d || []) { sn.gone.set(k, now); sn.drops.delete(k); }
 for (const [x, y, p] of m.n || []) sn.drops.set(snK(x, y), { x, y, c: snCol(g, g.ids[p - 1]) });
 for (const [p, c] of m.c || []) { for (const i of c) sn.own[i] = p; sn.lastClaim = now; }
+if (m.f) { (sn.fin = sn.fin || {})[m.f] = 1; if (m.o) { const o = sn.own.slice(); SN.unrle(m.o, o); for (let i = 0; i < o.length; i++) if (!sn.own[i]) sn.own[i] = o[i]; sn.dirty = true; } }
 }
 if (m.t === 'sf' && Array.isArray(m.f)) m.f.forEach((k, i) => { const f = sn.foods[i]; if (f && k > f.k && now - sn.local > 3000) snPlaceFood(g, i, k); });
 if (m.t === 'sd') { const r = sn.rem[m.id]; if (m.n != null && r) { if (m.n <= (r.dn || 0)) return; r.dn = m.n; }
