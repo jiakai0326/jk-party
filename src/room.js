@@ -58,6 +58,7 @@
   };
 
   const rmNames = l => { const n = l.slice(0, 2).map(id => esc(pname(id))); return n.join('、') + (l.length > 2 ? ` 和另外 ${l.length - 2} 个人` : ''); };
+  const rmLong = n => [...String(n || '')].reduce((s, c) => s + (c.charCodeAt(0) > 255 || /[WM@]/.test(c) ? 2 : 1), 0) > 9; // 名字长：字小一点、可以两行，朋友才认得谁是谁
   function lobbyHTML(V, note = '') {
     if (aeOn()) ui.pkOn = true; if (ui.pkOn) return pickHTML(V, note);
     const isHost = role === 'host', G = GAMES[V.game], n = V.players.length, hall = V.code === 'HALL', full = n >= MAX;
@@ -65,7 +66,7 @@
     const onl = V.players.filter(p => isOn(p.id)), need = rdyNeed(V), wait = need.filter(id => id !== V.hostId && !rmPre(V, id)), mine = rmPre(V, me.id), short = G.min - onl.length, gone = hostGone();
     const slot = p => {
       const bot = isBot(p.id), on2 = isOn(p.id), host = p.id === V.hostId, ok = on2 && !host && (bot || rmPre(V, p.id)), w = (V.wins || {})[p.id];
-      return `<div class="pp gl ${p.online || on2 ? '' : 'off'} ${p.id === me.id ? 'me' : ''} ${ok || host ? 'ok' : ''}" data-pp="${esc(p.id)}">${w ? `<i class="wn">🥇${w}</i>` : ''}<span class="av rm-ch ${rmPose(p.id, !on2 ? 'idle' : ok ? 'cheer' : host ? 'wave' : 'idle')}" data-mv="${esc(p.id)}"></span><b>${p.id === me.id ? `${esc(p.name)}<em>你</em>` : esc(p.name)}</b><small>${!on2 ? '不在线' : host ? '<i class="crown">房主</i>' : ok ? '准备好了' : '还没准备'}</small>${isHost && !host ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请 ${esc(p.name)} 出去">×</button>` : ''}</div>`;
+      return `<div class="pp gl ${p.online || on2 ? '' : 'off'} ${p.id === me.id ? 'me' : ''} ${ok || (host && on2) ? 'ok' : ''} ${rmLong(p.name) ? 'lg' : ''}" data-pp="${esc(p.id)}">${w ? `<i class="wn">🥇${w}</i>` : ''}<span class="av rm-ch ${rmPose(p.id, !on2 ? 'idle' : ok ? 'cheer' : host ? 'wave' : 'idle')}" data-mv="${esc(p.id)}"></span><b>${p.id === me.id ? `${esc(p.name)}<em>你</em>` : esc(p.name)}</b><small>${!on2 ? '不在线' : host ? '<i class="crown">房主</i>' : ok ? '准备好了' : '还没准备'}</small>${isHost && !host ? `<button class="x" data-kick="${esc(p.id)}" aria-label="请 ${esc(p.name)} 出去">×</button>` : ''}</div>`;
     };
     const say = gone ? `房主 ${esc(pname(V.hostId))} 不在线，你可以接手` : isHost ? (short > 0 ? `还差 ${short} 个人${full ? '' : '。叫朋友，或者加电脑'}` : wait.length ? `还在等 ${rmNames(wait)}，也可以先开始` : need.length > 1 ? '大家都准备好了，按开始' : '人够了，按开始') : mine ? (wait.length ? `还在等 ${rmNames(wait)}` : `大家都好了，等房主 ${esc(pname(V.hostId))} 开始`) : `等房主 ${esc(pname(V.hostId))} 开始。先按准备好，就不用大家等`;
     return `<div class="lobby rm">
@@ -78,7 +79,7 @@
       <section class="crowd roomcard">
         <div class="crowd-h"><div class="lbl">${OFF ? '只有这台手机' : hall ? `${onl.length} 个人在线` : `${n} / ${MAX} 人`}</div><button class="rm-emo" id="emoBtn" aria-label="表情" aria-expanded="${!!ui.emo}">😀</button></div>
         ${ui.emo ? `<div class="emobar">${EMOJIS.map(e => `<button data-emo="${e}">${e}</button>`).join('')}</div>` : ''}
-        <div class="plist ${n > 6 ? 'many' : ''}">${V.players.map(slot).join('')}${OFF || full ? '' : `<button class="pp add" id="invite"><i>＋</i><b>叫朋友</b></button>`}${isHost && !full ? `<button class="pp add" id="bot"><i>＋</i><b>加电脑</b></button>` : ''}</div>
+        <div class="plist ${n > 6 ? 'many' : ''}">${V.players.map(slot).join('')}${full ? '' : `<div class="rm-adds ${!OFF && isHost ? 'two' : ''}">${OFF ? '' : '<button class="pp add" id="invite"><i>＋</i><b>叫朋友</b></button>'}${isHost ? '<button class="pp add" id="bot"><i>＋</i><b>加电脑</b></button>' : ''}</div>`}</div>
       </section>
       <button class="rm-set gl" id="sbInfo" aria-label="规则和设置">${rmTop3(V).map(c => `<span data-gj="${c.i}"><small>${esc(c.l)}</small><b>${esc(c.v)}</b></span>`).join('')}<em>${isHost ? '规则和设置' : '看规则'}</em></button>
       ${night.length ? `<div class="nrow">${night.slice(0, 6).map(([id, pts], i) => `<div class="nn ${i === 0 ? 'top' : ''}">${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${pts}</b>${(V.wins || {})[id] ? `<i class="nw1">🥇×${V.wins[id]}</i>` : ''}</div>`).join('')}</div>` : ''}
@@ -116,7 +117,7 @@
     const still = ui.gsAnim === k; ui.gsAnim = k; // 只有刚打开那一下才滑上来，之后重画不要再滑
     const how = howHTML(G.how), long = isHost && (how.match(/<li>/g) || []).length > 3 && !ui.gsHow;
     return `<div class="sheetbg ${still ? 'still' : ''}" id="gsBg"><div class="sheet gsheet ${still ? 'still' : ''}" id="gsBox" style="--gc:${G.color}">
-      <div class="gs-h">${rmArt(k, 1)}<button class="ib" id="gsX" aria-label="关掉">×</button><div><b>${G.name}</b><small>${G.sub}</small></div></div>
+      <div class="gs-x"><button class="ib" id="gsX" aria-label="关掉">×</button></div><div class="gs-h">${rmArt(k, 1)}<div><b>${G.name}</b><small>${G.sub}</small></div></div>
       <div class="gs-tags"><span>${G.min === G.max ? G.min : `${G.min}–${G.max}`} 人</span>${gtags(k).slice(0, 3).map(t => `<span>${t}</span>`).join('')}${n < G.min ? `<span class="warn">还差 ${G.min - n} 个人</span>` : ''}</div>
       <div class="gs-how ${long ? 'cut' : ''}">${how}${long ? '<button class="rm-l" id="gsHow">看全部规则</button>' : ''}</div>
       ${isHost && cur ? setHTML(V) : cur ? `<div class="gs-ro">${rmGroups(V).filter(g => g.l && g.n && g.v.length).map(g => `<div><span>${esc(g.l)}</span><b>${esc(g.v.map(rmClean).join('、'))}</b></div>`).join('')}</div>` : ''}
