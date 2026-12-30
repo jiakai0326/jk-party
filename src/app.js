@@ -5461,7 +5461,7 @@
     // 跑道：从远画到近
     const z0 = Math.floor(camZ) + 1, z1 = z0 + SL.VIEW;
     for (let z = z1; z >= z0; z--) {
-      const row = slR(G.seed, z), next = slR(G.seed, z + 1), nx = next.off - row.off, fade = 1 - (z - camZ) / SL.VIEW, y0 = row.ramp ? row.y : 0, y1 = row.ramp ? next.y : 0, k = v3 ? SL_COL[Math.floor(z / 500) % SL_COL.length] : SL_COL[0];
+      const row = slR(G.seed, z), next = slR(G.seed, z + 1), nx = next.off - row.off, fade = 1 - (z - camZ) / SL.VIEW, y0 = row.ramp ? row.y : 0, y1 = row.ramp ? next.y : 0, k = v3 ? SL_COL[Math.floor(Math.max(0, z) / 500) % SL_COL.length] : SL_COL[0];
       ctx.fillStyle = row.ramp ? `rgb(${120 + 135 * fade},${80 + 110 * fade},40)` : v3 && z % 500 === 0 && z ? '#fff' : `rgb(${k[0] + k[1] * fade},${k[2] + k[3] * fade},${k[4] + k[5] * fade})`; ctx.strokeStyle = row.ramp ? `rgba(255,244,200,${0.6 * fade + 0.2})` : `rgba(${k === SL_COL[0] ? '160,255,190' : '205,225,255'},${0.55 * fade + 0.1})`; ctx.lineWidth = 1.2;
       ctx.beginPath(); // 一整行一次画完，连着的格子当一大块，中间只画一条线（比一格一格画省）
       for (let l = 0; l < SL.LANES; l++) {
