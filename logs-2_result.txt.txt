@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_first6 21s lane 1 | exit 1; ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"] | will run it again alone
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 360,640
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 844,390
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 667,375
+    | ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]
+RERUN t_first6 alone (try 2 of 2) ...
+FAIL t_first6 21s lane 1 | exit 1; ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 360,640
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 844,390
+    | ✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 667,375
+    | ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]
+::error title=FAIL t_first6 (twice)::second try: exit 1; ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 360,640%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 844,390%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 667,375%0AERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]%0Afirst try: exit 1; ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 360,640%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 844,390%0A✅ 阿瓦隆：讲怎样赢、按钮一行、自己的名字看得到 667,375%0AERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]
+
+REAL FAILURE: t_first6 [exit 1; ERRORS ["打地鼠：剩几秒和 12 个洞都看得到 360,640"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.7 min
+::error title=RED::FAIL t_first6 21s%0A0.7 min
+seconds: t_first6 21
