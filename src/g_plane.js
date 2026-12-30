@@ -88,6 +88,7 @@
     return h;
   }
   const plnHere = id => isBot(id) || (isOn(id) && !(awGone(id) >= 4)); // 锁屏放口袋的人线还连着，几秒后也当他不在：不然没有人开飞机，位子也坐不了
+  const plnPc = id => isBot(id) || !plnHere(id); // 电脑，或者人不在（断线、锁屏）：只有他看得到的东西要给大家看，也不要再派新的给他
   const plnMine = (h, id) => h.local || id === me.id || (role === 'host' && (isBot(id) || (!plnHere(id) && performance.now() - h.p[id].seen > 4000))); // 这个人是不是我这部手机在算（掉线的人：房主用电脑帮他走）
   const plnAuto = (h, id) => id !== me.id ? plnMine(h, id) : !!h.auto; // 电脑在帮他玩
 
@@ -209,7 +210,7 @@
   // ───── 假队友 ─────
   function plnFake(h, G, dt, nab) {
     const w = h.w, T = G.T || PLN_T.m, t = w.t; let k = w.fk;
-    if (!k) { if (w.fq || G.nofk || t < T * 0.42 || t > T - 40 || G.ids.length < 3) return; const L = G.ids.filter(id => id !== w.pi && !(h.p[id].o > 0) && (isBot(id) || isOn(id))), hu = L.filter(id => !isBot(id)), all = G.ids.filter(id => !isBot(id)).length, C = all > 1 && hu.length ? hu : L.filter(isBot); if (!C.length) return; w.fq = 1; w.fk = { w: C[Math.floor(Math.random() * C.length)], x: 0.4, z: 8.2, a: -1.57, vx: 0, vz: 0, mv: 0, t0: t, sb: t + 7, p: 0, h: 0 }; return; }
+    if (!k) { if (w.fq || G.nofk || t < T * 0.42 || t > T - 40 || G.ids.length < 3) return; const L = G.ids.filter(id => id !== w.pi && !(h.p[id].o > 0) && plnHere(id)), hu = L.filter(id => !isBot(id)), all = G.ids.filter(id => !isBot(id)).length, C = all > 1 && hu.length ? hu : L.filter(isBot); if (!C.length) return; w.fq = 1; w.fk = { w: C[Math.floor(Math.random() * C.length)], x: 0.4, z: 8.2, a: -1.57, vx: 0, vz: 0, mv: 0, t0: t, sb: t + 7, p: 0, h: 0 }; return; }
     const q = h.p[k.w]; if (!q || !G.ids.includes(k.w)) { w.fk = null; return; } if (t - k.t0 > 55 || t > T - 3) { w.fk = null; w.fe = 2; w.m -= 120; return; } // 没有人抓到：偷钱跑了
     // 抓他
     let real = 0, fake = 0; for (const id in nab) nab[id] ? fake++ : real++; k.p = fake ? k.p + dt / PLN.HOLD.nab : Math.max(0, k.p - dt * 2); k.r = real ? (k.r || 0) + dt / PLN.HOLD.nab : Math.max(0, (k.r || 0) - dt * 2);
@@ -389,7 +390,7 @@
     view: st => st.g, stop: plnStop,
     onMsg(m) { const h = pln, G = plnG(); if (!h || !G || !m) return; if (h.lvKey !== plnKey(G)) return; if (m.t === 'plm') plnOnMe(G, m); else if (m.t === 'pla') { if (G.ph === 'air' && m.id === S.hostId) plaOnSnap(G, m); } else if (m.t === 'pls') { if (G.ph === 'fly' && m.id === S.hostId) plnOnSnap(G, m); } else if (m.t === 'plq') { if (m.id !== me.id && m.lk === h.lvKey) { const s = String(m.s || ''); if (PLN.SAY.includes(s)) { plnSay(m.id, s); sfx.tap(); if (s === '救命！') (h.pry = h.pry || {})[m.id] = performance.now(); if (s === '我是真的！') (h.prr = h.prr || {})[m.id] = performance.now(); } } } },
     render(V) {
-      const g = V.g, inG = g.ids.includes(V.you), host = role === 'host'; let card = ''; if (g.ph === 'pick') hostLoop('plane', (s, now) => { if (s.ph !== 'pick') return; const hu = s.ids.filter(id => !isBot(id) && isOn(id)), all = hu.length > 0 && hu.every(id => (s.rdy || {})[id]); if (now >= s.at || all) ptOnce('plnfly', () => plnSave(st => { if (!st.g || st.g.ph !== 'pick') return false; plnGoFly(st.g); })); }, 250);
+      const g = V.g, inG = g.ids.includes(V.you), host = role === 'host'; let card = ''; if (g.ph === 'pick') hostLoop('plane', (s, now) => { if (s.ph !== 'pick') return; const hu = s.ids.filter(id => !plnPc(id)), all = hu.length > 0 && hu.every(id => (s.rdy || {})[id]); if (now >= s.at || all) ptOnce('plnfly', () => plnSave(st => { if (!st.g || st.g.ph !== 'pick') return false; plnGoFly(st.g); })); }, 250);
       if (g.ph === 'pick') { const c = {}, my = (g.vote || {})[V.you] || [], cap = g.cap || [], rd = !!(g.rdy || {})[V.you]; for (const id in g.vote || {}) for (const k of g.vote[id]) c[k] = (c[k] || 0) + 1; const hu = g.ids.filter(id => !isBot(id)), ok = hu.filter(id => (g.rdy || {})[id]).length;
         card = `<div class="pln-pick">${plrCard(g, host)}${plyMsCard(g)}<h3>今天载什么？</h3><p>每人选两样，票最多的两样上飞机。<span id="plnPt"></span> 秒后${g.na ? '起飞' : '去机场'}</p><div class="pln-cgs">${Object.entries(PLN_CG).map(([k, q]) => `<button class="pln-cg ${my.includes(k) ? 'on' : ''}" data-plncg="${k}"${inG ? '' : ' disabled'}><i>${q.i}</i><b>${q.n}</b><em>+$${q.m} ${'💀'.repeat(q.d)}</em><small>${q.s}</small>${c[k] ? `<u>${c[k]}</u>` : ''}</button>`).join('')}</div>${inG ? `<div class="pln-cap"><button id="plnCap" class="${cap[0] === V.you ? 'on' : ''}">${cap[0] === V.you ? '👨‍✈️ 你是机长' : cap[0] ? '👨‍✈️ 换我当机长' : '👨‍✈️ 我要当机长'}</button><button id="plnRdy" class="pri ${rd ? 'on' : ''}">${rd ? '等大家…' : g.na ? '起飞！' : '去机场！'}</button></div>` : ''}<div class="pln-who">${cap[0] ? `机长：${esc(pname(cap[0]))}` : hu.length < 2 ? '没有选的话，电脑当机长' : '没有人选的话，随便抽一个'}${hu.length > 1 ? `　·　好了 ${ok} / ${hu.length}` : ''}</div></div>`; }
       if (g.ph === 'over') { const R = g.res || { m: 0, st: {} }, a = plnTop(g, PLN_GOOD), b = plnTop(g, PLN_BAD), hu = g.ids.filter(id => !isBot(id)).length || 1, who = (e, t, z) => `<div>${e ? avatar(e[0], 'sm') : ''}<span>${t}<b>${e ? esc(pname(e[0])) : z}</b></span></div>`;
