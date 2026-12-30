@@ -1,0 +1,23 @@
+ok   starts 
+ok   seek 
+ok   a seeker cannot poke somebody through a wall 0 of 77 []
+ok   …but still can in the same room 36 of 36
+ok   computers do not poke through walls either 0 of 12
+ok   …and still poke in the same room 12 of 12
+ok   people can jump up there (so it is a real case) [{"kind":"house","up":12,"hit":12,"top":2.5,"ex":""},{"kind":"market","up":5,"hit":5,"top":3.1,"ex":""},{"kind":"klcc","up":3,"hit":3,"top":3.19,"ex":""}]
+ok   somebody on a wall or a roof can be poked from the ground house 12/12 market 5/5 klcc 3/3
+ok   💨 next to a wall: never pushed through the wall or into it {"n":1710,"thru":0,"inw":0,"ex":""}
+ok   …I walk out of my copy, and it blocks me when I come back {"far":2.33,"back":0.69}
+ok   somebody who drops out stays where they hid (does not walk away by itself) 0 0 0 0 0 0 0.05 0
+ok   36 maps x 10 people: nobody starts stuck or shut in []
+ok   …and nearly every prop can be poked ["klcc1222:gastank+bollard"]
+ok   3 phones start 
+ok   seek 
+ok   computers are hidden [[0.4,-6.1,109,1],[10.5,-0.2,78,0]]
+ok   host reloads: the computers stay hidden where they were {"before":[[0.4,-6.1,109,1],[10.5,-0.2,78,0]],"after":[[0.4,-6.1,109,1],[10.5,-0.2,78,0]]}
+ok   …and nobody gets their hearts back [0.4,-6.1,109,1]
+ok   …same round, host still host [0,"seek"]
+ok   one friend leaves: the game keeps going {"takenOver":true}
+ok   …and the whole match ends for the ones who stay ["botlh7gpo8","bot8of57dv","botp6299eq","oj2ku9e1","xs7n3obp","b0vzrur6"]
+ERRORS []
+ALL OK
