@@ -167,3 +167,4 @@
 /* 加料的结束页：横的手机放得下（要在上面几段后面） */
 @media (orientation:landscape) and (max-height:560px){.tk-sum .nc.sm{width:22px;height:26px;font-size:12px}.tk-sum .av.sm{width:22px;height:22px}.tk-sum span{line-height:14px;font-size:11px}.tk-mind.plus .tk-end p{margin-top:4px}.tk-mind.plus .tk-end h3{line-height:1.1}.tk-mind.plus .tk-sum{margin-top:4px}.tk-mind.plus .tk-sum>div{gap:1px;padding:3px 8px}}
 @media (orientation:landscape) and (max-height:380px){.tk-mind.plus.s-over .tk-men{--h:60px}.tk-mind.plus.s-over .tk-men.r2,.tk-mind.plus.s-over .tk-men.r3{--h:44px}.tk-mind.plus .tk-end .rec{display:none}}
+@media (orientation:portrait) and (max-height:600px){.tk-mind.plus.s-over .tk-men{--h:74px}.tk-mind.plus.s-over .tk-men.r2{--h:54px}.tk-mind.plus.s-over .tk-men.r3{--h:42px}.tk-mind.plus .tk-end .rec{display:none}.tk-sum .nc.sm{width:22px;height:26px;font-size:12px}.tk-sum .av.sm{width:22px;height:22px}.tk-sum span{font-size:11px;line-height:14px}}
