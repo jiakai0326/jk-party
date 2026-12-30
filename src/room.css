@@ -166,6 +166,6 @@ body.glass .hreq{background:var(--g-solid);border:0;color:var(--g-ink)}body.glas
 .rm-hb span{white-space:normal;line-height:18px;border-radius:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 /* 房主那两颗「＋」：矮的手机叠成一格，下面的规则和设置才不会被「开始」盖住 */
 .rm-adds{display:contents}
-@media (max-height:700px) and (orientation:portrait){.rm-adds.two{display:grid;gap:8px;min-width:0}.rm .rm-adds.two .pp.add,.rm .many .rm-adds.two .pp.add{height:auto;min-height:48px;flex-direction:row;gap:4px}.rm .rm-adds.two .pp.add i{font-size:21px;line-height:24px}.rm .rm-adds.two .pp.add b{width:auto;font-size:13.500px}}
+@media (max-height:700px) and (orientation:portrait){.rm-adds.two{display:grid;gap:8px;min-width:0}.rm .rm-adds.two .pp.add,.rm .many .rm-adds.two .pp.add{height:auto;min-height:48px;flex-direction:row;gap:4px}.rm .rm-adds.two .pp.add i{font-size:21px;line-height:24px}.rm .rm-adds.two .pp.add b{width:auto;font-size:13.500px}.rm .many .rm-adds.two .pp.add{gap:1px;padding:0 2px}.rm .many .rm-adds.two .pp.add i{font-size:16px}.rm .many .rm-adds.two .pp.add b{font-size:13px}}
 /* 自己出题：键盘出来，那一格和「保存」留在键盘上面 */
 html.kb #ov .sheetbg:has(#wordsIn:focus){top:var(--vvt);bottom:auto;height:var(--vvh)}html.kb #ov .sheet:has(#wordsIn:focus){max-height:100%}html.kb #ov .sheet:has(#wordsIn:focus) :is(.gs-go,.gs-h,.gs-x){display:none}
