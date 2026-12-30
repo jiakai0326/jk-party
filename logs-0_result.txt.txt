@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_back:escape:q 4s lane 1 | exit 1 | will run it again alone
+    | CRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')
+    | at Object.start (http://localhost:35907/:4707:50)
+    | at eval (eval at evaluate (:377:30), <anonymous>:1:28)
+    | at UtilityScript.evaluate (<anonymous>:379:16)
+    | at UtilityScript.<anonymous> (<anonymous>:1:47)
+RERUN t_back:escape:q alone (try 2 of 2) ...
+FAIL t_back:escape:q 3s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | CRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')
+    | at Object.start (http://localhost:43723/:4707:50)
+    | at eval (eval at evaluate (:377:30), <anonymous>:1:28)
+    | at UtilityScript.evaluate (<anonymous>:379:16)
+    | at UtilityScript.<anonymous> (<anonymous>:1:47)
+::error title=FAIL t_back escape q (twice)::second try: exit 1%0ACRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')%0Aat Object.start (http://localhost:43723/:4707:50)%0Aat eval (eval at evaluate (:377:30), <anonymous>:1:28)%0Aat UtilityScript.evaluate (<anonymous>:379:16)%0Aat UtilityScript.<anonymous> (<anonymous>:1:47)%0Afirst try: exit 1%0ACRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')%0Aat Object.start (http://localhost:35907/:4707:50)%0Aat eval (eval at evaluate (:377:30), <anonymous>:1:28)%0Aat UtilityScript.evaluate (<anonymous>:379:16)%0Aat UtilityScript.<anonymous> (<anonymous>:1:47)
+
+REAL FAILURE: t_back:escape:q [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.1 min
+::error title=RED::FAIL t_back:escape:q 4s%0A0.1 min
+seconds: t_back:escape:q 4
