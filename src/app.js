@@ -2399,29 +2399,46 @@
   // ═════════ 心有灵犀（合作）═════════
   // 每个人手上有几张 1–100 的数字牌。不准讲话，大家要从小到大把牌出完。
   // 有人出了牌，但别人手上还有更小的 → 扣一条命。
+  // ⚡ 加料（g.plus）：第 3、4 关抽一关、5、6 抽一关、7、8 抽一关做特别关，三关都不同种。开局就抽好存在 g.plan，谁重新整理、换房主都一样
+  // g.sp = 这一关是哪一种 { k, lv, go 几点开始, end 限时到几点, len, miss 超时几次, hid 每个人藏哪张 }。旧版手机发的牌没有 sp（lv 对不上就当普通关），一样玩得完
+  const mindPlan = () => { const k = shuffle(['rev', 'cover', 'timer', 'hide']), p = {}; [3, 5, 7].forEach((lv, i) => (p[lv + (Math.random() < 0.5 ? 0 : 1)] = k[i])); return p; };
+  const mindSp = g => (g.sp && g.sp.lv === g.level ? g.sp : null);
   function mindDeal(g) {
+    const k = (g.plus && g.plan && g.plan[g.level]) || '', go = rNow() + (k ? 3500 : 0); if (g.plus) g.down = !!g.dn0 !== (k === 'rev'); /* 倒着来：跟平时相反，下一关自己变回来 */
     const nums = shuffle(Array.from({ length: 100 }, (_, i) => i + 1));
     g.hands = {}; g.ids.forEach(id => (g.hands[id] = nums.splice(0, g.level).sort((a, b) => (g.down ? b - a : a - b))));
-    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ck = null; g.ph = 'play'; g.at = rNow();
+    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ck = null; g.ph = 'play'; g.at = go; g.sp = k ? { k, lv: g.level, go } : null; if (g.tm) { g.tm.lt = go; g.tm.br = 0; }
+    if (k === 'timer') { g.sp.len = mindLen(g.ids.length * g.level); g.sp.end = go + g.sp.len; }
+    if (k === 'hide') { g.sp.hid = {}; g.ids.forEach(id => { const h = g.hands[id]; if (h.length > 1) g.sp.hid[id] = h[1 + Math.floor(Math.random() * (h.length - 1))]; }); }
+  }
+  const mindLen = cards => Math.round(22 + cards * 1.1) * 1000; // 限时几秒：看全队一共几张牌
+  function mindTime(st) { // 限时到了：扣一条命（最后一条不扣），再给一次时间；第二次就不再扣，也没有奖励。有人锁屏最多害大家少一条命
+    const g = st.g, s = mindSp(g); if (!s || !s.end || g.ph !== 'play' || rNow() < s.end + 600) return false; if (s.miss) { s.miss = 2; s.end = 0; return; }
+    s.miss = 1; s.end = rNow() + s.len; if (g.lives > 1) { g.lives -= 1; if (g.ck) g.ck.lives -= 1; /* 重算先后的时候，这条不可以还 */ } else s.free = 1;
+  }
+  function mindTally(g, pid, low, t, auto) { // 默契（加料才有）：只看已经打出来的牌
+    const m = g.tm, p = g.pile, b = p[p.length - 1], a = p[p.length - 2], w = clamp((t - (m.lt || t)) / 1000, 0, 30); m.lt = t; if (low.length) { m.br = m.cb; m.cb = 0; m.bad += 1; return; }
+    m.br = 0; m.cb += 1; m.hit += 1; m.mx = Math.max(m.mx, m.cb); if (a && a.by !== pid) { const d = Math.abs(a.n - b.n); if (!m.near || d < m.near.d) m.near = { a, b, d, lv: g.level }; }
+    if (!auto && !isBot(pid) && w >= 1 && g.ids.some(id => id !== pid && g.hands[id].length) && (!m.wt || w > m.wt.s)) m.wt = { id: pid, s: Math.round(w * 10) / 10 }; /* 最会等：等最久又没有错。断线帮他出的不算 */
   }
   // 先按的先算：两个人前后脚按，后按的那台常常先存到（先按的那台撞到上一张、要重做一次，慢 0.2 到 0.4 秒），以前会变成「太早了」白白扣一条命。
   // 所以每一下记住几点按的（t），g.ck = 这一关（或上次飞镖之后）开始的牌和命 + 每一下。迟到的那张如果是先按的，就照按的时间从头排一次。真的按早了照样扣
-  function mindPlay(st, pid, c, lv, t = rNow()) {
-    const g = st.g, h = g.hands[pid]; t = Math.min(t, rNow()); if (g.level !== lv || !h) return false;
+  function mindPlay(st, pid, c, lv, t) {
+    const g = st.g, h = g.hands[pid], auto = t == null ? 1 : 0, sp = mindSp(g); t = auto ? rNow() : Math.min(t, rNow()); if (g.level !== lv || !h || (sp && t < sp.go - 400) /* 还在讲这关怎么玩 */) return false;
     if (g.ph !== 'play' || h[0] !== c) return mindLate(st, pid, c, lv, t);
-    const sn = g.starN || 0; if (!g.ck || g.ck.sn !== sn || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, sn, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad }; // 数目对不上 = 旧版的手机出过牌、丢过飞镖，从现在重新记
-    g.ck.L.push([pid, c, t]); return mindPut(st, pid, c, lv);
+    const sn = g.starN || 0; if (!g.ck || g.ck.sn !== sn || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, sn, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad, tm: g.tm ? JSON.parse(JSON.stringify(g.tm)) : 0 }; // 数目对不上 = 旧版的手机出过牌、丢过飞镖，从现在重新记
+    g.ck.L.push([pid, c, t, auto]); return mindPut(st, pid, c, lv, t, auto);
   }
   // 客人的房间钟天生比房主慢一趟网络（0.13 到 0.24 秒），所以差 0.2 秒以内当作同时按，照数字排。只把迟到的这张插进去，前面早就没事的牌不翻案
   function mindLate(st, pid, c, lv, t) { // 我那张被别人「太早了」烧掉了，可是我比较早按
     const g = st.g, k = g.ck, H = k && k.hands[pid]; if (!H || !H.includes(c) || k.n + k.L.length !== g.pile.length || k.sn !== (g.starN || 0) || rNow() - t > 6000 || (g.ph !== 'play' && rNow() - g.at > 2000) /* 过关 / 结束的画面 2.7 秒出来，之后就不再改 */ || k.L.some(x => x[1] === c) || g.hands[pid].includes(c)) return false;
     const at = k.L.findIndex(x => x[2] > t - 200 && (g.down ? x[1] < c : x[1] > c)); if (at < 0) return false;
     const L = k.L.slice(), lost = g.lives, r = st.res; L.splice(at, 0, [pid, c, t]); if (g.aw && r && r.gid === st.gid) g.rt = r.t; if (g.aw) for (const [q, v] of g.aw) { if (v == null) /* 存过一次，undefined 会变成 null */ delete st[q]; else st[q] = v; } // 已经当作输了、记过分：先还回去
-    Object.assign(g, { hands: JSON.parse(JSON.stringify(k.hands)), lives: k.lives, stars: k.stars, bad: k.bad, pile: g.pile.slice(0, k.n), ph: 'play', bonus: '' }); delete g.win; delete g.aw; g.ck = { ...k, L: [] };
-    for (const [id, n] of L) if (g.ph === 'play' && g.hands[id][0] === n) { g.ck.L.push(L.find(x => x[1] === n)); mindPut(st, id, n, lv); }
+    Object.assign(g, { hands: JSON.parse(JSON.stringify(k.hands)), lives: k.lives, stars: k.stars, bad: k.bad, pile: g.pile.slice(0, k.n), ph: 'play', bonus: '' }); if (k.tm) g.tm = JSON.parse(JSON.stringify(k.tm)); delete g.win; delete g.aw; g.ck = { ...k, L: [] };
+    for (const x of L) if (g.ph === 'play' && g.hands[x[0]][0] === x[1]) { g.ck.L.push(x); mindPut(st, x[0], x[1], lv, x[2], x[3]); }
     if (!g.ck.L.some(x => x[1] === c) || g.lives < lost) return false; /* 真的按早的是别人，排过还是一样；不可以越补越少 */ g.fix = (g.fix || 0) + (g.lives > lost ? 1 : 0);
   }
-  function mindPut(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
+  function mindPut(st, pid, c, lv, t, auto) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
     if (g.ph !== 'play' || !h || !h.length || h[0] !== c || g.level !== lv) return false;
     const n = h.shift();
@@ -2430,7 +2447,7 @@
     const early = c => (g.down ? c > n : c < n); // 倒过来模式：从大到小
     for (const id of g.ids) { const keep = []; for (const c of g.hands[id]) (early(c) ? low : keep).push(early(c) ? { id, n: c } : c); g.hands[id] = keep; }
     if (low.length) { g.lives -= 1; g.bad = { by: pid, n, low, k: (g.bad ? g.bad.k : 0) + 1 }; } else g.bad = g.bad ? { ...g.bad, old: true } : null;
-    g.vote = null;
+    g.vote = null; if (g.tm) mindTally(g, pid, low, t, auto);
     mindCheck(st);
   }
   function mindCheck(st) { // 命用完 / 这关出完了
@@ -2443,6 +2460,7 @@
         g.ph = 'lvl'; g.bonus = '';
         if (g.level % 3 === 0 && g.lives < 5) { g.lives += 1; g.bonus += '奖励一条命 ❤️　'; }
         if (g.useStars && [2, 5, 8].includes(g.level) && g.stars < 3) { g.stars += 1; g.bonus += '奖励一支飞镖 ⭐　'; }
+        const s = mindSp(g); if (s && !s.miss) { if (g.useStars && g.stars < 3) { g.stars += 1; g.bonus += '⚡ 特别关奖励一支飞镖 ⭐　'; } else if (g.lives < 5) { g.lives += 1; g.bonus += '⚡ 特别关奖励一条命 ❤️　'; } }
       }
     }
   }
@@ -2451,7 +2469,7 @@
     const g = st.g; if (!g.vote || g.stars <= 0) return false;
     g.stars -= 1; g.thrown = [];
     for (const id of g.ids) if (g.hands[id].length) g.thrown.push({ id, n: g.hands[id].shift() });
-    g.vote = null; g.ck = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
+    g.vote = null; g.ck = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow(); if (g.tm) g.tm.lt = g.at;
     mindCheck(st);
   }
   const mindVoters = g => g.ids.filter(id => !isBot(id) && g.hands[id].length);
@@ -2459,18 +2477,21 @@
   let mindT = 0;
   GAMES.mind = {
     icon: '🧠', name: '心有灵犀', sub: '全部人一队，不准讲话', how: '大家一起从小到大出牌。不准讲话、不准打暗号，只能靠感觉等。出错扣一条命。', tags: ['合作', '派对'], color: '#8a5cf0', min: 2, max: 12, chips: false, full: true,
-    defaults: { order: 'up', stars: true },
+    defaults: { order: 'up', stars: true, plus: true },
     settings(V) {
       const o = gopt(V, 'mind');
-      return `<label>顺序</label><div class="seg"><button class="${o.order !== 'down' ? 'on' : ''}" data-opt="mind:order:up">从小到大（原本的）</button><button class="${o.order === 'down' ? 'on' : ''}" data-opt="mind:order:down">倒过来：从大到小</button></div>
+      return `<label>玩法</label><div class="seg"><button class="${o.plus ? 'on' : ''}" data-opt="mind:plus:true">⚡ 加料（有特别关）</button><button class="${!o.plus ? 'on' : ''}" data-opt="mind:plus:false">普通（原本的）</button></div>${o.plus ? '<p class="hint">第 3 关开始会抽到特别关：倒着来、盖牌、限时、藏一张。开始前会讲，过了有奖励。</p>' : ''}
+        <label>顺序</label><div class="seg"><button class="${o.order !== 'down' ? 'on' : ''}" data-opt="mind:order:up">从小到大（原本的）</button><button class="${o.order === 'down' ? 'on' : ''}" data-opt="mind:order:down">倒过来：从大到小</button></div>
         <label>⭐ 飞镖</label><div class="seg"><button class="${o.stars ? 'on' : ''}" data-opt="mind:stars:true">有（卡住时全部人丢最小的一张）</button><button class="${!o.stars ? 'on' : ''}" data-opt="mind:stars:false">没有</button></div>
         ${V.mindBest ? `<p class="hint">这个房间的纪录：第 ${V.mindBest} 关</p>` : ''}`;
     },
     start(st, ids) {
       const o = gopt(st, 'mind'), n = ids.length, g = { ids, level: 1, maxLevel: Math.min(8, Math.floor(96 / n)), lives: clamp(n, 2, 5), down: o.order === 'down', useStars: o.stars !== false, stars: o.stars !== false ? 1 : 0, best0: st.mindBest || 0, t0: rNow() };
+      if (o.plus) Object.assign(g, { plus: 1, dn0: g.down, plan: mindPlan(), tm: { cb: 0, mx: 0, hit: 0, bad: 0, br: 0, near: null, wt: null } });
       st.g = g; mindDeal(g); return g;
     },
-    view(st, pid) { const { ck, aw, ...g } = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
+    view(st, pid) { const { ck, aw, plan, ...g } = st.g, s = mindSp(g), hid = s && s.hid && s.hid[pid], h = g.hands[pid]; if (s && s.hid) { const { hid: _, ...x } = s; g.sp = { ...x, op: !!(hid && h && h[0] === hid) }; } if (plan && g.ph === 'lvl') g.nx = plan[g.level + 1] || '';
+      return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, g.ph === 'over' ? g.hands[id] : id === pid ? (hid ? h.map((x, i) => (i && x === hid ? '?' : x)) /* 藏一张：变成最小的那张才翻开 */ : h) : g.hands[id].length])) }; },
     stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
     record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you) && !(g.bad && !g.bad.old && rNow() - g.at < 2600)) /* 刚扣掉最后一条命：等先后确定了才记（那时候画面会再画一次） */ record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
@@ -2483,12 +2504,13 @@
     render(V) { // 画面在 g_talk.js
       const r = tkMind(V, this.acts); return { html: r.html, bind() { r.bind();
         // 电脑队友：数字越小出得越快（房主的手机帮它们出）
-        if (role === 'host' && !mindT) mindT = setInterval(() => {
+        if ((role === 'host' || V.g.plus) && !mindT) mindT = setInterval(() => {
           const s = S && S.phase === 'play' && S.game === 'mind' && S.g; if (!s || s.ph !== 'play') return;
-          if (s.vote) return;
+          const sp = mindSp(s); if (sp && sp.end) { tkTimer(s); if (rNow() > sp.end + (role === 'host' ? 600 : 2500) /* 房主锁屏、房主是旧版：别人帮忙算 */) save(mindTime); }
+          if (s.vote || role !== 'host') return;
           const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
           let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level, t = rNow(); save(st => mindPlay(st, best, c, lv, t)); }
+          if (best && rNow() - s.at > (sp && sp.k === 'timer' ? 500 + gap(s.hands[best][0]) * 140 /* 限时：电脑也赶 */ : 900 + gap(s.hands[best][0]) * 260)) { const c = s.hands[best][0], lv = s.level, t = rNow(); save(st => mindPlay(st, best, c, lv, t)); }
         }, 500);
       } };
     },
