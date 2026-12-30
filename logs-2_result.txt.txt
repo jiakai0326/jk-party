@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_back:hide 120s lane 1 | exit 1; 2 FAIL line(s): FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}; BAD 2 | will run it again alone
+    | FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}
+    | FAIL hide medium：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}
+    | BAD 2
+RERUN t_back:hide alone (try 2 of 2) ...
+FAIL t_back:hide 118s lane 1 | exit 1; 2 FAIL line(s): FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}; BAD 2 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}
+    | FAIL hide medium：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}
+    | BAD 2
+::error title=FAIL t_back hide (twice)::second try: exit 1; 2 FAIL line(s): FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}; BAD 2%0AFAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}%0AFAIL hide medium：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}%0ABAD 2%0Afirst try: exit 1; 2 FAIL line(s): FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}; BAD 2%0AFAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}%0AFAIL hide medium：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}%0ABAD 2
+
+REAL FAILURE: t_back:hide [exit 1; 2 FAIL line(s): FAIL hide low：转头很快，走进画面的人马上看得到（60 格、进来 0 次） {"f":60,"seen":0,"miss":0,"in":0}; BAD 2]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.0 min
+::error title=RED::FAIL t_back:hide 120s%0A4.0 min
+seconds: t_back:hide 120
