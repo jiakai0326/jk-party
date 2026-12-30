@@ -1,0 +1,4 @@
+const { spawnSync } = require('child_process'), path = require('path'), fs = require('fs'), mk = '/tmp/dbg_done_' + process.argv[2]; if (fs.existsSync(mk)) { console.log('FAIL second skip'); process.exit(1); } fs.writeFileSync(mk, '1');
+const n = { index: 0, party: 0 }, L = [];
+for (let i = 0; i < 3; i++) for (const k of ['index', 'party']) { const r = spawnSync('node', [path.join(__dirname, 't_weight.js'), 'street,wall,hide'], { env: { ...process.env, HTML: path.join(__dirname, '..', k + '.html') }, encoding: 'utf8' }); if (!r.status) n[k]++; L.push(k + ' ' + (r.status ? 'R' : 'G') + ' 低' + (r.stdout.match(/ hide [\d/ ]+/) || [''])[0] + ' ' + (r.stdout.match(/hide 中.*/) || [''])[0]); }
+L.forEach(x => console.log('FAIL', x)); console.log('FAIL green index', n.index, 'party', n.party); process.exit(1);
