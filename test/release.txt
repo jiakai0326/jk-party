@@ -43,6 +43,9 @@ t_open1:net 30
 t_open1:btn 60
 t_lz 5
 t_net1 90
+t_sw 3
+t_off0 90
+t_ios:t_off0 150
 t_chxq 60
 t_admin 60
 t_games 24

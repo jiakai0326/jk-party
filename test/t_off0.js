@@ -1,0 +1,24 @@
+// ✈️ 手机没网时打开 app：第一次打开下载到一半、存过、连着 WiFi 可是没有回音、刚上新版。node test/t_off0.js（Safari 的引擎：node -r ./test/ios.js test/t_off0.js）。sw.js 每一条规矩的纯 node 测试在 t_sw.js
+delete process.env.JK_BROKER;
+const { chromium } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path'), lib = require('./lib_open'), sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  let bad = 0; const errs = [], say = (n, ok, x) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n, ok ? '' : JSON.stringify(x === undefined ? null : x).slice(0, 500)); };
+  const S = await lib({ age: 0 }), b = await chromium.launch(), shots = path.join(__dirname, '..', 'shots'); fs.mkdirSync(shots, { recursive: true });
+  const web = (f, v) => { const t = path.join(os.tmpdir(), `off0_${v}_${path.basename(f)}`); fs.writeFileSync(t, fs.readFileSync(f, 'utf8').split("'serviceWorker' in navigator && location.protocol === 'https:'").join("'serviceWorker' in navigator").replace('<html ', `<html data-v="${v}" `)); return () => t; }; // 测试是 http：让它也装 sw.js
+  const A = web(S.NEW, 'a'), B = web(S.NEW, 'b'); S.html = A;
+  const open = async (o = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, ...o }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.__elT = 3000; }); return p; };
+  const txt = p => p.evaluate(() => document.body.innerText).catch(e => 'ERR ' + String(e.message).slice(0, 80)), wait = (p, f, ms = 30000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), go = (p, q = '', ms = 60000) => p.goto(S.url + q, { timeout: ms, waitUntil: 'commit' }).then(() => '', e => String(e.message).split('\n')[0]);
+  const ver = p => p.evaluate(() => document.documentElement.dataset.v || '').catch(() => ''), full = p => wait(p, () => !!window.__party && !!document.getElementById('lzEnd')), saved = p => wait(p, async () => { const r = await (await caches.open('jkp-v1')).match('./index.html'); return !!r && (await r.text()).includes('id="lzEnd"'); });
+  const down = () => { S.down = true; }, up = () => { S.down = S.hang = false; };
+  { // 第一次打开，下载到一半没网，关掉再开
+    S.rate = 120e3; S.rtt = 100; const p = await open(); await go(p, '?room=ABCD'); await wait(p, () => navigator.serviceWorker.ready.then(r => !!r.active), 8000); say('装「没有网」那一页的时候，游戏没有下载两份', S.hits.filter(h => h === '/').length === 1, S.hits); S.cut = () => 0.3; down(); await sleep(300); S.rate = 0;
+    const e = await go(p, '?room=ABCD', 15000), t = await txt(p); say('下载到一半没网，再打开：自己的「没有网」那一页，不是浏览器的错误页', /没有网/.test(t) && /会自己再试/.test(t), [e, t.slice(0, 200)]); await p.screenshot({ path: path.join(shots, 'off0_p.png') }); await p.setViewportSize({ width: 844, height: 390 }); await p.screenshot({ path: path.join(shots, 'off0_l.png') }); await p.setViewportSize({ width: 390, height: 760 });
+    const btn = await p.$('#b'); if (btn) { await btn.click(); } say('还是没网时按「再试一次」：讲还是没有网，页面还在', await wait(p, () => /还是没有网/.test(document.body.innerText), 12000), await txt(p)); S.cut = () => 0; up(); say('网回来了：不用按，自己打开', await full(p), (await txt(p)).slice(0, 200)); say('房间的链接还在', /room=ABCD/.test(p.url()), p.url());
+    say('这次整份存好了', await saved(p)); down(); await go(p, '', 15000); say('再没网：整个 app 打得开', await full(p), (await txt(p)).slice(0, 200)); up(); await p.context().close(); }
+  { // 第一次打开就下载完
+    S.rate = 0; S.rtt = 0; const p = await open(); await go(p); await full(p); say('第一次打开、下载完：整份存好了', await saved(p)); const n = await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map(r => (r.active || r.waiting || r.installing).scriptURL.split('/').pop())); say('最后用的是会存整份的 sw.js', n.length === 1 && n[0] === 'sw.js', n);
+    down(); await go(p, '', 15000); say('只打开过一次、然后没网：整个 app 打得开', await full(p), (await txt(p)).slice(0, 200)); up();
+    S.html = B; await go(p); await full(p); say('上了新版、有网：马上是新版', (await ver(p)) === 'b', await ver(p)); say('新版也存起来了', await wait(p, async () => (await (await (await caches.open('jkp-v1')).match('./index.html')).text()).includes('data-v="b"')));
+    S.html = A; S.hang = true; const t0 = Date.now(); await go(p, '', 40000); const ok = await wait(p, () => !!window.__party, 20000), ms = Date.now() - t0; say('连着 WiFi 可是没有回音：十几秒里面开存的那份，不会一直白的', ok && ms < 20000, [ms, (await txt(p)).slice(0, 100)]); up(); await go(p); await full(p); say('网好了：又是网站上的那一版', (await ver(p)) === 'a', await ver(p)); await p.context().close(); S.html = A; }
+  const real = errs.filter(e => !/fetch|network|load|access control|cancel|abort/i.test(e)); say('没有报错', !real.length, real); await b.close(); S.close(); console.log(bad ? 'RED ' + bad : 'ALL GREEN'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('FAIL ERR', String(e.stack || e).slice(0, 500)); process.exit(1); });

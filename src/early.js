@@ -6,6 +6,8 @@
 (() => {
   const E = window.__early = { on: false, ok: false, main() {}, end() { E.ok = true; } }, root = document.getElementById('app'), boot0 = root.innerHTML;
   const again = () => { E.save && E.save(); location.reload(); };
+  // 第一次打开：先装一个什么都不下载的 sw.js?e，下载到一半没网、再打开，看到的是自己的「没有网」那一页，不是浏览器的错误页。装过的不碰（整页到齐才装的那个在 app.js）
+  if (!window.__jkTest && 'serviceWorker' in navigator && location.protocol === 'https:') try { navigator.serviceWorker.getRegistration().then(r => r || navigator.serviceWorker.register('sw.js?e')).catch(() => {}); } catch {}
   // 下载断了：浏览器不会讲（GitHub 上试过 Chrome 和 Safari 的引擎，断了页面一直停在「载入中」）。所以自己看：正在收的那段程式有没有变长，太久没变长 = 断了。
   // 讲清楚，给他再试；没碰过的人自己再试两次。断了以后又动起来：当作没断
   const T = window.__elT || 15000, tail = () => { const L = document.querySelectorAll('script,style'), e = L[L.length - 1]; let n = L.length; if (e) for (const c of e.childNodes) n += c.length || 0; return [n, !!(e && e.src && !window.supabase)]; }; // 第二个：在等联机工具（别的网站），不算断
