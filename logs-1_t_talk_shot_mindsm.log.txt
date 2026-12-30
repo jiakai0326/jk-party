@@ -1,0 +1,21 @@
+ok 0first p 
+ok 0first l 
+ok 0first b 
+ok 1start p 
+ok 1start l 
+ok 1start b 
+ok 2near p 
+FAIL 超出画面 2near l mStar:332,314,554,348
+ok 2near b 
+ok 3bad p 
+FAIL 超出画面 3bad l mStar:332,314,554,348
+ok 3bad b 
+ok 4vote p 
+FAIL 超出画面 4vote l mAgree:332,248,437,330 mNope:447,248,554,330
+ok 4vote b 
+ok 5lvl p 
+ok 5lvl l 
+ok 5lvl b 
+ok 扣命那一刻（毫秒一格） {"n":156,"mid":17,"p95":17,"max":17}
+ok 过关那一刻 {"n":315,"mid":17,"p95":17,"max":17}
+ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"]

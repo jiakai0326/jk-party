@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_talk_shot:mindsm 22s lane 1 | exit 1; 3 FAIL line(s): FAIL 超出画面 2near l mStar:332,314,554,348; ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"] | will run it again alone
+    | FAIL 超出画面 2near l mStar:332,314,554,348
+    | FAIL 超出画面 3bad l mStar:332,314,554,348
+    | FAIL 超出画面 4vote l mAgree:332,248,437,330 mNope:447,248,554,330
+RERUN t_talk_shot:mindsm alone (try 2 of 2) ...
+FAIL t_talk_shot:mindsm 22s lane 1 | exit 1; 3 FAIL line(s): FAIL 超出画面 2near l mStar:332,314,554,348; ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 超出画面 2near l mStar:332,314,554,348
+    | FAIL 超出画面 3bad l mStar:332,314,554,348
+    | FAIL 超出画面 4vote l mAgree:332,248,437,330 mNope:447,248,554,330
+::error title=FAIL t_talk_shot mindsm (twice)::second try: exit 1; 3 FAIL line(s): FAIL 超出画面 2near l mStar:332,314,554,348; ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"]%0AFAIL 超出画面 2near l mStar:332,314,554,348%0AFAIL 超出画面 3bad l mStar:332,314,554,348%0AFAIL 超出画面 4vote l mAgree:332,248,437,330 mNope:447,248,554,330%0Afirst try: exit 1; 3 FAIL line(s): FAIL 超出画面 2near l mStar:332,314,554,348; ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"]%0AFAIL 超出画面 2near l mStar:332,314,554,348%0AFAIL 超出画面 3bad l mStar:332,314,554,348%0AFAIL 超出画面 4vote l mAgree:332,248,437,330 mNope:447,248,554,330
+
+REAL FAILURE: t_talk_shot:mindsm [exit 1; 3 FAIL line(s): FAIL 超出画面 2near l mStar:332,314,554,348; ERRORS ["阿明: Cannot read properties of null (reading 'push')","阿明: Cannot read properties of null (reading 'push')"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.7 min
+::error title=RED::FAIL t_talk_shot:mindsm 22s%0A0.7 min
+seconds: t_talk_shot:mindsm 22
