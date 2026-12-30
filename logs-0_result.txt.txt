@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_shell11 36s lane 1 | exit 1 | will run it again alone
+    | CRASH page.click: Timeout 9000ms exceeded.
+    | Call log:
+    | - waiting for locator('#gsMore')
+    | at Object.click (/home/runner/work/jk-party/jk-party/test/t_shell11.js:28:287)
+    | at /home/runner/work/jk-party/jk-party/test/t_shell11.js:58:153
+RERUN t_shell11 alone (try 2 of 2) ...
+FAIL t_shell11 36s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | CRASH page.click: Timeout 9000ms exceeded.
+    | Call log:
+    | - waiting for locator('#gsMore')
+    | at Object.click (/home/runner/work/jk-party/jk-party/test/t_shell11.js:28:287)
+    | at /home/runner/work/jk-party/jk-party/test/t_shell11.js:58:153
+::error title=FAIL t_shell11 (twice)::second try: exit 1%0ACRASH page.click: Timeout 9000ms exceeded.%0ACall log:%0A- waiting for locator('#gsMore')%0Aat Object.click (/home/runner/work/jk-party/jk-party/test/t_shell11.js:28:287)%0Aat /home/runner/work/jk-party/jk-party/test/t_shell11.js:58:153%0Afirst try: exit 1%0ACRASH page.click: Timeout 9000ms exceeded.%0ACall log:%0A- waiting for locator('#gsMore')%0Aat Object.click (/home/runner/work/jk-party/jk-party/test/t_shell11.js:28:287)%0Aat /home/runner/work/jk-party/jk-party/test/t_shell11.js:58:153
+
+REAL FAILURE: t_shell11 [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL t_shell11 36s%0A1.2 min
+seconds: t_shell11 36

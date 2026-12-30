@@ -1,0 +1,38 @@
+ok   ① 键盘开着看得到「进去」（375x667） 
+ok   ① 打字那格也看得到（375x667） 
+ok   ① 键盘开着看得到「进去」（360x640） 
+ok   ① 打字那格也看得到（360x640） 
+ok   ① 键盘开着看得到「进去」（844x390） 
+ok   ① 打字那格也看得到（844x390） 
+ok   ② 打少了：字还在，红字就在那格下面 
+ok   ② 找不到房间：字还在，红字就在那格下面 
+ok   ② 不用滑就看到那一格 
+ok   ② 走开再回来就清掉 
+ok   ③ 写 feedback：键盘开着看得到「送出去」（375x667） 
+ok   ③ 打字那格也看得到（375x667） 
+ok   ③ 写 feedback：键盘开着看得到「送出去」（360x640） 
+ok   ③ 打字那格也看得到（360x640） 
+ok   ③ 写 feedback：键盘开着看得到「送出去」（844x390） 
+ok   ③ 打字那格也看得到（844x390） 
+ok   ④ 更新内容滑到最下面，× 还在 
+ok   ④ 按得到，关掉了 
+ok   ④ 在线的人滑到最下面，× 还在 
+ok   ⑤ 房主两个人：规则和设置没有被「开始」盖住（360x640） 
+ok   ⑤ 叫朋友按得到 
+ok   ⑤ 加电脑按得到 
+ok   ⑤ 两颗都够大 
+ok   ⑤ 房主两个人：规则和设置没有被「开始」盖住（375x667） 
+ok   ⑤ 叫朋友按得到 
+ok   ⑤ 加电脑按得到 
+ok   ⑤ 两颗都够大 
+ok   ⑥ 12 个字的名字整个看得到 
+ok   ④ 菜单滑到最下面，× 还在 
+ok   ④ 规则和设置滑到最下面，× 还在 
+ok   ④ 横的也是 
+ok   ④ 没有滑的时候也在 
+CRASH page.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for locator('#gsMore')
+
+    at Object.click (/home/runner/work/jk-party/jk-party/test/t_shell11.js:28:287)
+    at /home/runner/work/jk-party/jk-party/test/t_shell11.js:58:153

@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_shell11:shots-390x760 150s lane 1 | 4 SKIP: SKIP words page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#gsX') [1/1, 2.5 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 2.5 min
+::notice title=GREEN::PASS t_shell11:shots-390x760 150s%0A2.5 min
+seconds: t_shell11:shots-390x760 150

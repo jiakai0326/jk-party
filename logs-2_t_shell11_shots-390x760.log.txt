@@ -1,0 +1,82 @@
+ok   s11_390_d_01_new 
+ok   s11_390_d_02_new_kb 
+ok   s11_390_d_03_code_short 
+ok   s11_390_d_04_code_gone 
+ok   s11_390_d_05_me 
+ok   s11_390_d_06_me_all 
+ok   s11_390_d_07_rename_kb 
+ok   s11_390_d_08_fb 
+LOOK s11_390_d_09_fb_kb out BUTTON「不好玩」 | out BUTTON「很好玩」 | out BUTTON「没声音」 | out BUTTON「想加东西」
+ok   s11_390_d_10_news 
+LOOK s11_390_d_11_board out tab「🐍 贪吃蛇 最长」 | out tab「🐍 占地盘 最多」 | out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」
+ok   s11_390_d_12_invite_hall 
+ok   s11_390_d_13_link_login 
+LOOK s11_390_d_14_room_alone cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_390_d_15_link_in 
+LOOK s11_390_d_16_room_guest cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_d_17_room_2 cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_d_18_guest_ready cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_390_d_19_room_invite 
+LOOK s11_390_d_20_emo small 43x44 BUTTON「😂」 | small 43x44 BUTTON「🔥」 | small 43x44 BUTTON「💀」 | small 43x44 BUTTON「👏」 | small 43x44 BUTTON「🤡」 | small 43x44 BUTTON「😭」 | small 43x44 BUTTON「🧧」 | small 43x44 BUTTON「🫵」 | cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_d_21_pick small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | out cat「牌局」 | small 32x44 cat「牌局」 | out cat「猜词」
+LOOK s11_390_d_22_pick_none_kb out cat「精选」 | small 32x44 cat「精选」 | out cat「合作」 | small 32x44 cat「合作」 | out cat「最近」 | small 32x44 cat「最近」 | out cat「全部」 | small 32x44 cat「全部」 | out cat「对战」
+ok   s11_390_d_23_set 
+ok   s11_390_d_24_set_more 
+ok   s11_390_d_25_set_guest 
+ok   s11_390_d_26_menu 
+ok   s11_390_d_27_menu_end 
+ok   s11_390_d_28_stats 
+LOOK s11_390_d_29_board_room out tab「🐍 贪吃蛇 最长」 | out tab「🐍 占地盘 最多」 | out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」
+SKIP words page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#gsX') 
+SKIP rdy page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#start') 
+LOOK s11_390_d_30_room_8 small 40x40 x「×」
+ok   s11_390_d_31_room_8_guest 
+ok   s11_390_d_32_host_gone 
+ok   s11_390_d_33_offline 
+ok   s11_390_d_34_busy 
+ok   s11_390_d_35_all 
+LOOK s11_390_d_36_person cut H3「一二三四五六七八九十甲乙」
+ok   s11_390_d_37_first 
+ok   s11_390_n_01_new 
+ok   s11_390_n_02_new_kb 
+ok   s11_390_n_03_code_short 
+ok   s11_390_n_04_code_gone 
+ok   s11_390_n_05_me 
+ok   s11_390_n_06_me_all 
+ok   s11_390_n_07_rename_kb 
+ok   s11_390_n_08_fb 
+LOOK s11_390_n_09_fb_kb out BUTTON「不好玩」 | out BUTTON「很好玩」 | out BUTTON「没声音」 | out BUTTON「想加东西」
+ok   s11_390_n_10_news 
+LOOK s11_390_n_11_board out tab「🐍 贪吃蛇 最长」 | out tab「🐍 占地盘 最多」 | out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」
+ok   s11_390_n_12_invite_hall 
+ok   s11_390_n_13_link_login 
+LOOK s11_390_n_14_room_alone cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_390_n_15_link_in 
+LOOK s11_390_n_16_room_guest cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_n_17_room_2 cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_n_18_guest_ready cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_390_n_19_room_invite 
+LOOK s11_390_n_20_emo small 43x44 BUTTON「😂」 | small 43x44 BUTTON「🔥」 | small 43x44 BUTTON「💀」 | small 43x44 BUTTON「👏」 | small 43x44 BUTTON「🤡」 | small 43x44 BUTTON「😭」 | small 43x44 BUTTON「🧧」 | small 43x44 BUTTON「🫵」 | cut SMALL「第三关凑十，谁有「帮我自」
+LOOK s11_390_n_21_pick small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | out cat「牌局」 | small 32x44 cat「牌局」 | out cat「猜词」
+LOOK s11_390_n_22_pick_none_kb out cat「精选」 | small 32x44 cat「精选」 | out cat「合作」 | small 32x44 cat「合作」 | out cat「最近」 | small 32x44 cat「最近」 | out cat「全部」 | small 32x44 cat「全部」 | out cat「对战」
+ok   s11_390_n_23_set 
+ok   s11_390_n_24_set_more 
+ok   s11_390_n_25_set_guest 
+ok   s11_390_n_26_menu 
+ok   s11_390_n_27_menu_end 
+ok   s11_390_n_28_stats 
+LOOK s11_390_n_29_board_room out tab「🐍 贪吃蛇 最长」 | out tab「🐍 占地盘 最多」 | out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」
+SKIP words page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#gsX') 
+SKIP rdy page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#start') 
+LOOK s11_390_n_30_room_8 small 40x40 x「×」
+ok   s11_390_n_31_room_8_guest 
+ok   s11_390_n_32_host_gone 
+ok   s11_390_n_33_offline 
+ok   s11_390_n_34_busy 
+ok   s11_390_n_35_all 
+LOOK s11_390_n_36_person cut H3「一二三四五六七八九十甲乙」
+ok   s11_390_n_37_first 
+LOOK 没有程式错误 a: Cannot read properties of undefined (reading 'min') | a: Cannot read properties of undefined (reading 'min') | a: TypeError: Cannot read properties of undefined (reading 'settings')
+    at rmGroups (http://localhost:40789/?room=WMXS:16437:110)
+    at HTMLButtonElement.<anonymous> (http://localhost:40789/?room=WMXS:16585:110) | a: Cannot read properties of undefined (reading 'chips') | a: Cannot read properties of undefined (reading 'min')
+ALL OK
