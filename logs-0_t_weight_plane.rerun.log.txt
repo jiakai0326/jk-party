@@ -1,0 +1,15 @@
+      plane 30933/52 29340/54 29945/55 30149/56 30149/56 30491/55 29983/54 28459/54 28408/54 28733/52 30835/52 31529/60 33250/23 34434/24
+ok   plane 低画质：三角形 34434（最多 45000） 
+ok   plane 低画质：一张画 60 次（最多 85） 
+      起飞 21 秒，坐着看 49868/31 49866/33 44892/33 {"t":29.4,"o":0,"yaw":-1.57,"x":-1.1,"z":0.3,"top":["plnship<wk<|MeshBasicMater=14689/6","人11961px|MeshToonMateri=7320/1","wk<*12|MeshBasicMater=5400/1","人94px|MeshToonMateri=2685/2","wkworld<|ShaderMaterial=2564/3","人169px|MeshToonMateri=2100/1","人423px|MeshToonMateri=2100/1","wk<|MeshBasicMater=1652/4","人121px|MeshToonMateri=1226/1","wk<*2|MeshBasicMater=1196/2","人72px|MeshToonMateri=1146/1","wk<*1|MeshBasicMater=1032/1","plnship<*20|MeshBasicMater=40/1","plnship<wkfxg<wkfx<|ShaderMaterial=22/1","plnship<|MeshBasicMater=6/3","|MeshBasicMater=2/1"]}
+FAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000） 
+      掉出去，从外面看飞机 23689/22 22534/19 21915/20 {"t":38,"o":3.9552999999999883,"yaw":-1.57,"x":9.3,"z":6.4,"top":["plnship<wk<|MeshBasicMater=10209/4","wk<*14|MeshBasicMater=6300/1","wkworld<|ShaderMaterial=2564/3","wk<|MeshBasicMater=1652/4","wk<*1|MeshBasicMater=838/3","人47px|MeshToonMateri=329/1","plnship<*20|MeshBasicMater=40/1","plnship<wkfxg<wkfx<|ShaderMaterial=6/1","|MeshBasicMater=2/1"]}
+ok   plane 掉出去，从外面看飞机：三角形 23689（最多 45000） 
+      掉出去很远 22841/21 23216/20 23565/23 {"t":46.6,"o":1.9600000000000002,"yaw":-1.57,"x":16.3,"z":26.4,"top":["plnship<wk<|MeshBasicMater=10049/3","wk<*14|MeshBasicMater=6300/1","wkworld<|ShaderMaterial=2564/3","wk<|MeshBasicMater=1652/4","wk<*1|MeshBasicMater=1188/3","plnship<wk<*1|MeshBasicMater=800/1","plnship<wk<*2|MeshBasicMater=224/1","plnship<*20|MeshBasicMater=40/1","plnship<wkhalo<|ShaderMaterial=8/1","plnship<wkfxg<wkfx<|ShaderMaterial=6/1","|MeshBasicMater=2/1"]}
+ok   plane 掉出去很远：三角形 23565（最多 45000） 
+      没命那一页 33833/66 33865/66 33530/66 {"t":21,"o":0,"yaw":-1.57,"x":-0.5,"z":-0.9,"top":["plnship<wk<|MeshBasicMater=19141/20","wk<*15|MeshBasicMater=6750/1","人77px|MeshToonMateri=5071/3","人80px|MeshToonMateri=3580/2","人74px|MeshToonMateri=3124/2","wkworld<|ShaderMaterial=2564/3","人73px|MeshToonMateri=2532/2","人61px|MeshToonMateri=2466/2","plnship<wk<*10|MeshBasicMater=1440/1","人56px|MeshToonMateri=1425/1","人57px|MeshToonMateri=1260/1","人59px|MeshToonMateri=1226/1","wk<*2|MeshBasicMater=1196/2","wk<*1|MeshBasicMater=240/1","plnship<*20|MeshBasicMater=40/1","plnship<|MeshBasicMater=28/14"]}
+ok   plane 没命那一页：三角形 33865（最多 45000） 
+      plane 中 54630/78 54630/78 55080/78
+ok   plane 换去中画质：三角形 55080（最多 95000） 
+ok   没有错误 
+BAD 1

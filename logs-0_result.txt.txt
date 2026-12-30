@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_weight:plane 86s lane 1 | exit 1; 1 FAIL line(s): FAIL plane 起飞 21 秒，坐着看：三角形 48520（最多 45000）; BAD 1 | will run it again alone
+    | FAIL plane 起飞 21 秒，坐着看：三角形 48520（最多 45000）
+    | BAD 1
+RERUN t_weight:plane alone (try 2 of 2) ...
+FAIL t_weight:plane 86s lane 1 | exit 1; 1 FAIL line(s): FAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000）; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000）
+    | BAD 1
+::error title=FAIL t_weight plane (twice)::second try: exit 1; 1 FAIL line(s): FAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000）; BAD 1%0AFAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000）%0ABAD 1%0Afirst try: exit 1; 1 FAIL line(s): FAIL plane 起飞 21 秒，坐着看：三角形 48520（最多 45000）; BAD 1%0AFAIL plane 起飞 21 秒，坐着看：三角形 48520（最多 45000）%0ABAD 1
+
+REAL FAILURE: t_weight:plane [exit 1; 1 FAIL line(s): FAIL plane 起飞 21 秒，坐着看：三角形 49868（最多 45000）; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.9 min
+::error title=RED::FAIL t_weight:plane 86s%0A2.9 min
+seconds: t_weight:plane 86
