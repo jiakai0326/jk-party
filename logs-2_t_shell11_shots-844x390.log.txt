@@ -1,0 +1,82 @@
+ok   s11_844_d_01_new 
+ok   s11_844_d_02_new_kb 
+ok   s11_844_d_03_code_short 
+ok   s11_844_d_04_code_gone 
+ok   s11_844_d_05_me 
+ok   s11_844_d_06_me_all 
+ok   s11_844_d_07_rename_kb 
+FAIL s11_844_d_08_fb covered #shSkin「换样子」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #chBig「」 by #fwH「会一起送：首页，和刚才发」 | covered sh-gc「🔐密室逃脱1–6 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🍳手忙脚乱2–12 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🔢数字接力2–12 人」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #shCallOn「朋友可以叫我朋友按「叫他」 by #fwI「哪里怪、想加什么。可以按」 | covered #shSnd「音效」 by #fwI「哪里怪、想加什么。可以按」 | covered #shFix「没有声音？点这里修会放一」 by #fwI「哪里怪、想加什么。可以按」 | covered BUTTON「自动」 by #fwI「哪里怪、想加什么。可以按」
+FAIL s11_844_d_09_fb_kb covered #shSkin「换样子」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #chBig「」 by #fwH「会一起送：首页，和刚才发」 | covered sh-gc「🔐密室逃脱1–6 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🍳手忙脚乱2–12 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🔢数字接力2–12 人」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #shCallOn「朋友可以叫我朋友按「叫他」 by #fwI「哪里怪、想加什么。可以按」 | covered #shSnd「音效」 by #fwI「哪里怪、想加什么。可以按」 | covered #shFix「没有声音？点这里修会放一」 by #fwI「哪里怪、想加什么。可以按」 | covered BUTTON「自动」 by #fwI「哪里怪、想加什么。可以按」
+FAIL s11_844_d_10_news small 36x36 #nwX「×」
+FAIL s11_844_d_11_board out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」 | out tab「🃏 Ban Luck 」
+ok   s11_844_d_12_invite_hall 
+ok   s11_844_d_13_link_login 
+FAIL s11_844_d_14_room_alone cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_844_d_15_link_in 
+FAIL s11_844_d_16_room_guest cut B「Alexandria陈小」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_d_17_room_2 cut B「一二三四五六七八九十甲乙」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_d_18_guest_ready cut B「Alexandria陈小」 | cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_844_d_19_room_invite 
+FAIL s11_844_d_20_emo cut B「一二三四五六七八九十甲乙」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_d_21_pick small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | small 32x44 cat「牌局」 | small 32x44 cat「猜词」 | small 32x44 cat「心机」
+FAIL s11_844_d_22_pick_none_kb small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | small 32x44 cat「牌局」 | small 32x44 cat「猜词」 | small 32x44 cat「心机」
+ok   s11_844_d_23_set 
+ok   s11_844_d_24_set_more 
+ok   s11_844_d_25_set_guest 
+ok   s11_844_d_26_menu 
+ok   s11_844_d_27_menu_end 
+ok   s11_844_d_28_stats 
+FAIL s11_844_d_29_board_room out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」 | out tab「🃏 Ban Luck 」
+SKIP words page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#gsX') 
+SKIP rdy page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#start') 
+FAIL s11_844_d_30_room_8 cut SPAN「3D 赛车：甩尾喷火、捡」 | cut B「一二三四五六七八九十甲乙」 | small 40x40 x「×」
+FAIL s11_844_d_31_room_8_guest cut SPAN「3D 赛车：甩尾喷火、捡」
+FAIL s11_844_d_32_host_gone cut SPAN「3D 赛车：甩尾喷火、捡」
+FAIL s11_844_d_33_offline cut SPAN「3D 赛车：甩尾喷火、捡」
+ok   s11_844_d_34_busy 
+ok   s11_844_d_35_all 
+ok   s11_844_d_36_person 
+ok   s11_844_d_37_first 
+ok   s11_844_n_01_new 
+ok   s11_844_n_02_new_kb 
+ok   s11_844_n_03_code_short 
+ok   s11_844_n_04_code_gone 
+ok   s11_844_n_05_me 
+ok   s11_844_n_06_me_all 
+ok   s11_844_n_07_rename_kb 
+FAIL s11_844_n_08_fb covered #shSkin「换样子」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #chBig「」 by #fwH「会一起送：首页，和刚才发」 | covered sh-gc「🔐密室逃脱1–6 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🍳手忙脚乱2–12 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🔢数字接力2–12 人」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #shCallOn「朋友可以叫我朋友按「叫他」 by #fwI「哪里怪、想加什么。可以按」 | covered #shSnd「音效」 by #fwI「哪里怪、想加什么。可以按」 | covered #shFix「没有声音？点这里修会放一」 by #fwI「哪里怪、想加什么。可以按」 | covered BUTTON「自动」 by #fwI「哪里怪、想加什么。可以按」
+FAIL s11_844_n_09_fb_kb covered #shSkin「换样子」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #chBig「」 by #fwH「会一起送：首页，和刚才发」 | covered sh-gc「🔐密室逃脱1–6 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🍳手忙脚乱2–12 人」 by #fwI「哪里怪、想加什么。可以按」 | covered sh-gc「🔢数字接力2–12 人」 by #fbSh「×讲一句就好卡住了看不懂」 | covered #shCallOn「朋友可以叫我朋友按「叫他」 by #fwI「哪里怪、想加什么。可以按」 | covered #shSnd「音效」 by #fwI「哪里怪、想加什么。可以按」 | covered #shFix「没有声音？点这里修会放一」 by #fwI「哪里怪、想加什么。可以按」 | covered BUTTON「自动」 by #fwI「哪里怪、想加什么。可以按」
+FAIL s11_844_n_10_news small 36x36 #nwX「×」
+FAIL s11_844_n_11_board out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」 | out tab「🃏 Ban Luck 」
+ok   s11_844_n_12_invite_hall 
+ok   s11_844_n_13_link_login 
+FAIL s11_844_n_14_room_alone cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_844_n_15_link_in 
+FAIL s11_844_n_16_room_guest cut B「Alexandria陈0」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_n_17_room_2 cut B「一二三四五六七八九十甲1」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_n_18_guest_ready cut B「Alexandria陈0」 | cut SMALL「第三关凑十，谁有「帮我自」
+ok   s11_844_n_19_room_invite 
+FAIL s11_844_n_20_emo cut B「一二三四五六七八九十甲1」 | cut SMALL「第三关凑十，谁有「帮我自」
+FAIL s11_844_n_21_pick small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | small 32x44 cat「牌局」 | small 32x44 cat「猜词」 | small 32x44 cat「心机」
+FAIL s11_844_n_22_pick_none_kb small 32x44 cat「精选」 | small 32x44 cat「合作」 | small 32x44 cat「最近」 | small 32x44 cat「全部」 | small 32x44 cat「对战」 | small 32x44 cat「派对」 | small 32x44 cat「牌局」 | small 32x44 cat「猜词」 | small 32x44 cat「心机」
+ok   s11_844_n_23_set 
+ok   s11_844_n_24_set_more 
+ok   s11_844_n_25_set_guest 
+ok   s11_844_n_26_menu 
+ok   s11_844_n_27_menu_end 
+ok   s11_844_n_28_stats 
+FAIL s11_844_n_29_board_room out tab「🔫 大乱斗 总击杀」 | out tab「🎪 小游戏 冠军」 | out tab「🧠 心有灵犀 最高」 | out tab「💪 拔河 胜场」 | out tab「🕵️ 谁是卧底 胜场」 | out tab「🛡️ 阿瓦隆 胜场」 | out tab「🍄 牛冬菇 总赢」 | out tab「🃏 Ban Luck 」
+SKIP words page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#gsX') 
+SKIP rdy page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#start') 
+FAIL s11_844_n_30_room_8 cut SPAN「3D 赛车：甩尾喷火、捡」 | cut B「一二三四五六七八九十甲1」 | small 40x40 x「×」
+FAIL s11_844_n_31_room_8_guest cut SPAN「3D 赛车：甩尾喷火、捡」
+FAIL s11_844_n_32_host_gone cut SPAN「3D 赛车：甩尾喷火、捡」
+FAIL s11_844_n_33_offline cut SPAN「3D 赛车：甩尾喷火、捡」
+ok   s11_844_n_34_busy 
+ok   s11_844_n_35_all 
+ok   s11_844_n_36_person 
+ok   s11_844_n_37_first 
+FAIL 没有程式错误 a: Cannot read properties of undefined (reading 'min') | a: Cannot read properties of undefined (reading 'min') | a: TypeError: Cannot read properties of undefined (reading 'settings')
+    at rmGroups (http://localhost:43487/?room=YBJJ:16419:110)
+    at HTMLButtonElement.<anonymous> (http://localhost:43487/?room=YBJJ:16566:110) | a: Cannot read properties of undefined (reading 'chips') | a: Cannot read properties of undefined (reading 'min')
+FAILED 33
