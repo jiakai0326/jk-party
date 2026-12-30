@@ -5543,7 +5543,7 @@
     if (el > br.nextCrate) { br.nextCrate = el + 7 + Math.random() * 5; const p = kt.pick(BR_PLAT), cid = 'c' + Math.floor(el * 10), k = kt.pick(['gun', 'gun', 'heal', 'boot']); const c = { x: p[0] + 30 + Math.random() * (p[1] - 60), y: p[2], k }; br.crates[cid] = c; bcast({ t: 'bc', c: cid, x: Math.round(c.x), y: c.y, k }); }
     for (const [cid, c] of Object.entries(br.crates)) if (!c.taken) for (const [id, b] of Object.entries(br.bots)) if (G.lives[id] > 0 && Math.abs(c.x - b.x) < 34 && Math.abs(c.y - b.y) < 50) brPick(cid, id);
   }
-  function brEnd(st) { const g = st.g, live = g.ids.filter(id => g.lives[id] > 0); if (live.length > 1 || g.ids.length < 2 && live.length) return; g.ph = 'over'; g.win = live[0] || null; const rk = g.ids.slice().sort((a, b) => (g.lives[b] || 0) - (g.lives[a] || 0) || (g.ko[b] || 0) - (g.ko[a] || 0)); g.rank = rk; award(st, rk); }
+  function brEnd(st) { const g = st.g, live = g.ids.filter(id => g.lives[id] > 0); if (live.length > 1 && live.some(id => !isBot(id)) /* 真人都出局、只剩电脑：电脑会站着互相打不到，不用等它们，照现在剩几条命算 */ || g.ids.length < 2 && live.length) return; g.ph = 'over'; const rk = g.ids.slice().sort((a, b) => (g.lives[b] || 0) - (g.lives[a] || 0) || (g.ko[b] || 0) - (g.ko[a] || 0)); g.win = live.length ? rk[0] : null; g.rank = rk; award(st, rk); }
   function brDraw(G, el) {
     const cv = br.canvas, ctx = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
