@@ -52,7 +52,7 @@
       if (window.__chPose) vis = { detect: null }; else eye();
       loop();
     }
-    const eye = () => zpLoadVis().then(v => { vis = v; }, () => { if (alive) { say('认人工具载不到，看一下网络再开一次', 1e9); sfx.err(); } });
+    const eye = () => Promise.resolve().then(() => zpLoadVis()).then(v => { vis = v; }, () => { if (alive) { say('认人工具载不到，看一下网络再开一次', 1e9); sfx.err(); } });
     // 认人工具自己停了（手机记忆体不够、切出去太久）：连三次没有回答就重新载，已经数的不动。重载两次还是不行就讲出来，不可以一直写「可以了」却不数
     const dead = () => { if (++nul < (eyeOk ? 3 : 8) || !alive) return; nul = 0; eyeOk = false; /* 刚载好、还没回答过：旧手机第一次认人可以很久，多等一点（约 20 秒） */ P.lose(); zpVisDrop(vis); vis = null; tipT = 0; Q('.ch-cnt').classList.add('idle'); if (++eyeN > 2) { say('认人工具停了，先存起来再开一次', 1e9); sfx.err(); } else eye(); };
     function grab() { if (!vid || vid.readyState < 2 || !vid.videoWidth) return null; const s = Math.min(1, 288 / Math.max(vid.videoWidth, vid.videoHeight)), w = Math.max(8, Math.round(vid.videoWidth * s)), h = Math.max(8, Math.round(vid.videoHeight * s)); gc = gc || document.createElement('canvas'); if (gc.width !== w || gc.height !== h) { gc.width = w; gc.height = h; } const x = gc.getContext('2d', { willReadFrequently: true }); try { x.drawImage(vid, 0, 0, w, h); return x.getImageData(0, 0, w, h); } catch { return null; } }
