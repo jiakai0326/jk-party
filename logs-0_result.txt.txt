@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_back:escape,q 298s lane 1 | exit 1; 2 FAIL line(s): FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张） | will run it again alone
+    | FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）
+    | FAIL escape medium 844×390：收起来的人放回去再画，每一点都一样（比了 25 张）
+    | CRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')
+RERUN t_back:escape,q alone (try 2 of 2) ...
+FAIL t_back:escape,q 298s lane 1 | exit 1; 2 FAIL line(s): FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张） | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）
+    | FAIL escape medium 844×390：收起来的人放回去再画，每一点都一样（比了 25 张）
+    | CRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')
+::error title=FAIL t_back escape q (twice)::second try: exit 1; 2 FAIL line(s): FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）%0AFAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）%0AFAIL escape medium 844×390：收起来的人放回去再画，每一点都一样（比了 25 张）%0ACRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')%0Afirst try: exit 1; 2 FAIL line(s): FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）%0AFAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）%0AFAIL escape medium 844×390：收起来的人放回去再画，每一点都一样（比了 25 张）%0ACRASH page.evaluate: TypeError: Cannot read properties of undefined (reading 'min')
+
+REAL FAILURE: t_back:escape,q [exit 1; 2 FAIL line(s): FAIL escape medium 390×760：收起来的人放回去再画，每一点都一样（比了 25 张）]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 9.9 min
+::error title=RED::FAIL t_back:escape,q 298s%0A9.9 min
+seconds: t_back:escape,q 298
