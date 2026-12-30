@@ -85,6 +85,7 @@ html.kb .gl-nav{display:none}html.kb .sh-bg{top:var(--vvt);bottom:auto;height:va
 .sh-off b,.sh-nw>b{display:block;font:800 18px/1.3 var(--fb)}.sh-off p,.sh-nw p{margin:3px 0 12px}.sh-off .gl-btn+.gl-btn{margin-top:10px}
 .sh-ch{display:block;width:100%;text-align:left;border:0;padding:14px 16px}
 .sh-ch b{display:block;font:800 17px/1.3 var(--fb)}.sh-ch span{font-size:14px;color:var(--g-mu)}.sh-ch .bar{display:block;height:12px;min-height:0;padding:0;border-radius:9px;margin-top:12px;background:var(--g-ln);overflow:hidden}.sh-ch .bar u{display:block;height:100%;border-radius:9px;background:var(--g-ye)}
+.sh-ch .sh-tw{display:flex;align-items:center;gap:10px;margin-top:12px}.sh-tw .av{display:flex;flex:none}.sh-tw .av i{position:relative;display:block;width:30px;height:30px;margin-right:5px;opacity:.62}.sh-tw .av i.ok{opacity:1}.sh-tw .av i.ok::after{content:'✓';position:absolute;right:-4px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--g-ok);color:var(--g-solid);font:900 11px/16px var(--fb);text-align:center}.sh-tw em{align-self:center;font:700 13px var(--fb);color:var(--g-mu);margin-left:4px}.sh-ch .sh-tw>b{min-width:0;font:700 14px/1.35 var(--fb);color:var(--g-ink)}
 .sh-ch.soon{display:flex;gap:12px;align-items:center}.sh-ch .ic{flex:none;width:48px;height:48px;border-radius:15px;background:var(--g-ye);display:flex;align-items:center;justify-content:center}.sh-ch .ic svg{width:28px;height:28px;fill:var(--g-yi)}
 
 /* 朋友的链接 */

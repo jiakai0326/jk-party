@@ -10,7 +10,7 @@
     gym: '<path d="M20 18h24M17 9v18M10 13v10M47 9v18M54 13v10"/>', other: '<path d="M32 8v20M22 18h20"/>',
   };
   const spIco = k => (CH_K[k] ? chIco(k) : `<svg class="ch-ico" viewBox="0 0 64 36" aria-hidden="true">${SP_IT[k]}<path class="fl" d="M3 34h58"/></svg>`);
-  const sp = { side: 'rec', u: '', D: null, n: 7, k: 'all', d: '', all: 0 }; // side：rec 记录 / ch 挑战；D：sp_home 回来的；n k d：曲线看几天、哪一种、哪一天
+  const sp = { side: 'rec', u: '', D: null, n: 7, k: 'all', kp: 0, d: '', all: 0 }; // side：rec 记录 / ch 挑战；D：sp_home 回来的；n k d：曲线看几天、哪一种、哪一天
   const spSeg = side => `<div class="ch-seg sp-seg" role="tablist">${[['rec', '记录'], ['ch', '挑战']].map(([k, t]) => `<button role="tab" data-sps="${k}" aria-selected="${k === side}" class="${k === side ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const spSegBind = () => $$('[data-sps]').forEach(b => (b.onclick = () => { if (sp.side === b.dataset.sps && !$('#chRe')) return; sfx.tap(); sp.side = b.dataset.sps; spMount(); }));
   const spMount = () => (!chU ? chDoor() : sp.side === 'ch' ? chList() : spHome());
@@ -41,7 +41,7 @@
 
   // ── 记录页 ──
   async function spHome() {
-    sp.side = 'rec'; if (sp.D && sp.u === (chU || {}).id) spDraw(); else { sp.D = null; sp.k = 'all'; chWait('', 1); }
+    sp.side = 'rec'; if (sp.D && sp.u === (chU || {}).id) spDraw(); else { sp.D = null; sp.k = 'all'; sp.kp = 0; chWait('', 1); }
     const at = chSeq; await chFlushSay(); let r = await chApi('sp_home'); if (at !== chSeq) return; if (r.auth) return chNeed(spHome);
     if (r.err === '先写你的名字' && (await chNeedName())) { r = await chApi('sp_home'); if (at !== chSeq) return; }
     if (r.err) { if (!sp.D) chBad(r, spHome); return; } const same = sp.D && JSON.stringify(sp.D) === JSON.stringify(r.data) && !$('.ch-pend'); sp.D = r.data; sp.u = chU.id; if (!same) shCalm('ch', () => { if (at === chSeq) spDraw(!!$('#spGo')); });
@@ -51,11 +51,11 @@
   const spRows = (L, t, mine, d = '') => { return L.map(r => `${r.d === d ? '' : `<h3 class="sp-d">${spDay((d = r.d), t)}</h3>`}${spRow(r, t, mine)}`).join(''); };
   const spPal = p => { const L = p.logs, s = L.slice(0, 3).map(r => `${esc(spWhat(r))} ${spTag(r.src)}`).join('<br>'); return `<button class="ch-p sp-pal" ${p.pid ? `data-spu="${esc(p.pid)}"` : 'disabled'}><span class="av chr ${chxCls(chWho(p))}" style="--c:var(--g-pr)">${esc(String(p.name).slice(0, 1))}</span><span class="nm"><b>${esc(p.name)}</b><small>${s}${L.length > 3 ? `<br>还有 ${L.length - 3} 笔` : ''}</small></span></button>`; };
   function spDraw(keep) {
-    const D = sp.D, L = D.logs, T = D.today, ks = [...new Set(L.map(r => r.k))]; if (sp.k !== 'all' && !ks.includes(sp.k)) sp.k = 'all'; const cut = !sp.all ? L.slice(0, 6) : keep ? L : L.slice(0, 40), lk = L.some(r => spLock(r, T));
+    const D = sp.D, L = D.logs, T = D.today, ks = [...new Set(L.map(r => r.k))]; if (sp.k !== 'all' && !ks.includes(sp.k)) sp.k = 'all'; if (!sp.kp) { /* 他还没选：「全部」画的是几分钟，全部都没写几分钟就先给他看有数字的那一种，不要一张空的 */ const d0 = SPR.add(T, 1 - sp.n), R = L.filter(r => r.d >= d0), one = R.find(r => r.v != null); sp.k = one && !R.some(r => r.s) ? one.k : 'all'; } const cut = !sp.all ? L.slice(0, 6) : keep ? L : L.slice(0, 40), lk = L.some(r => spLock(r, T));
     const cv = () => spCurve(L, T, { n: sp.n, k: sp.k, d: sp.d });
     const at = chShow(`${chTop('挑战', '', 1)}<button class="gl-btn ye ch-w sp-go" id="spGo">记运动</button>${chPend()}
       ${L.length ? `<section class="gl ch-card ch-cv sp-cv"><div class="ch-hd"><h2>我的运动</h2><div class="sp-nd">${[7, 30].map(n => `<button data-spn="${n}" aria-pressed="${sp.n === n}" class="${sp.n === n ? 'on' : ''}">${n} 天</button>`).join('')}</div></div>${ks.length ? `<div class="sp-ks">${['all', ...ks].map(k => `<button data-spc="${k}" aria-pressed="${sp.k === k}" class="${sp.k === k ? 'on' : ''}">${k === 'all' ? '全部' : SPR.K[k].n}</button>`).join('')}</div>` : ''}<div id="spCv">${cv()}</div></section>`
-        : '<p class="sp-hi">做了什么都可以记，不用参加挑战。</p>'}
+        : `<p class="sp-hi">做了什么都可以记，不用参加挑战。</p><section class="gl ch-card ch-steps"><div class="ch-hd"><h2>怎么记</h2></div><ul class="ch-rules"><li><i>1</i><span>按「记运动」，选做了什么</span></li><li><i>2</i><span>用<b>镜头数</b>，或者<b>自己填</b></span></li><li><i>3</i><span>这里会画出你每天的<b>曲线</b></span></li></ul></section><button class="gl ch-go" data-sps="ch"><span><b>和朋友一起比</b><small>开一个挑战，看谁每天做到</small></span><i>›</i></button>`}
       ${D.pals.length ? `<div class="gl-h2"><span>朋友今天</span><small>${D.pals.length} 个人动了</small></div><section class="gl ch-card">${D.pals.map(spPal).join('')}</section>` : ''}
       ${L.length ? `<div class="gl-h2"><span>我的记录</span><small>30 天 ${L.length} 笔</small></div><section class="gl ch-card" id="spRw">${spRows(cut, T, 1)}${!sp.all && L.length > cut.length ? `<button class="ch-more" id="spAll">看全部 ${L.length} 笔</button>` : ''}</section>${lk ? '<p class="ch-mu c">在挑战里做的，还有算进挑战、那天过了的，不能删。</p>' : ''}` : ''}`, 'me', keep);
     const re = () => { $('#spCv').innerHTML = cv(); tap(); }, tap = () => { const b = $('#spCv'); if (b) spCvTap(b, sp.n, T, d => { sp.d = d; re(); }); }; tap(); chPendBind();
@@ -63,9 +63,9 @@
     const more = (i, n) => { const s = $('#spRw'); if (!s || at !== chSeq || i >= L.length) return; s.insertAdjacentHTML('beforeend', spRows(L.slice(i, i + n), T, 1, L[i - 1].d)); bindX(); setTimeout(() => more(i + n, 60), 30); };
     chTap('spGo', spPick); chTap('spAll', () => { sp.all = 1; $('#spAll').remove(); more(cut.length, 40); });
     const pick = (k, v) => { $$(`[data-${k}]`).forEach(x => { const on = x.dataset[k] === String(v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); re(); }; // 换几天、换运动：只换曲线，下面的记录不用重画
-    $$('[data-spn]').forEach(b => (b.onclick = () => { sfx.tap(); sp.n = +b.dataset.spn; sp.d = ''; pick('spn', sp.n); })); $$('[data-spc]').forEach(b => (b.onclick = () => { sfx.tap(); sp.k = b.dataset.spc; pick('spc', sp.k); }));
+    $$('[data-spn]').forEach(b => (b.onclick = () => { sfx.tap(); sp.n = +b.dataset.spn; sp.d = ''; pick('spn', sp.n); })); $$('[data-spc]').forEach(b => (b.onclick = () => { sfx.tap(); sp.k = b.dataset.spc; sp.kp = 1; pick('spc', sp.k); }));
     $$('[data-spu]').forEach(b => (b.onclick = () => { sfx.tap(); spWho(b.dataset.spu, D.pals.find(p => p.pid === b.dataset.spu)); }));
-    const bindX = () => $$('[data-spd]').forEach(b => b.onclick || (b.onclick = () => { const r = L.find(x => x.id === b.dataset.spd); if (!r || !confirm(`删掉「${spWhat(r)}」？${r.c ? '挑战里的也会拿掉。' : ''}`)) return; chBusy(b, async () => { const q = await chApi('sp_del', { p_id: r.id }); if (q.err) { sfx.err(); return fx.toast(q.err, 4500); } chTd.at = 0; fx.toast('删掉了'); sp.D.logs = L.filter(x => x !== r); if (at === chSeq) spDraw(1); }); })); bindX(); if (sp.all) more(cut.length, 60);
+    const bindX = () => $$('[data-spd]').forEach(b => b.onclick || (b.onclick = async () => { const r = L.find(x => x.id === b.dataset.spd); if (!r || !(await chSure(`删掉「${esc(spWhat(r))}」？`, r.c ? '挑战里的也会拿掉。' : '删了拿不回来。', '删掉', '留着'))) return; chBusy(b, async () => { const q = await chApi('sp_del', { p_id: r.id }); if (q.err) { sfx.err(); return fx.toast(q.err, 4500); } chTd.at = 0; fx.toast('删掉了'); sp.D.logs = L.filter(x => x !== r); if (at === chSeq) spDraw(1); }); })); bindX(); if (sp.all) more(cut.length, 60);
     const again = () => { clearTimeout(chTm); const my = chSeq; chTm = setTimeout(async () => { if (my !== chSeq || !$('#spGo')) return; if (!chSee() || $('.ch-full,.ch-sb')) return again(); const r = await chApi('sp_home'); if (my !== chSeq) return; if (r.data && !$('.ch-full,.ch-sb') && JSON.stringify(r.data) !== JSON.stringify(sp.D)) return shCalm('ch', () => { if (my !== chSeq) return; if ($('.ch-full,.ch-sb')) return again(); sp.D = r.data; spDraw(1); }); again(); }, window.__chPoll || 30000); }; again();
   }
 
