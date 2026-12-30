@@ -87,4 +87,11 @@ const cutMid = async (ms, out, teams) => { const { W, L, h } = await snk({ mode:
 T[24] = async () => { await cutMid(8000, true); await cutMid(8000, true, true); };
 T[25] = async () => { await cutMid(17500, false); await cutMid(17500, false, true); };
 
+// 30–32. 派对小游戏：有人锁屏 / 断网 / 重开、房主在算分时锁屏、最后一场 → 一路打得完，每场只算一次分
+const mini = async (name, go, n = 4) => { const [W, ...L] = await room(n, { seed: 9, src }); if (!await begin(W, L, 'mini', { n: 5 })) return ok(false, '开得起来'); for (const p of L) A.play(W, p); let worst = 0, k = '', at = W.now; const w0 = W.now, D = { W, L, h: L[0] }; await go(D, 0); let step = 0; while (W.db().g.ph !== 'over' && W.now - w0 < 420e3) { await run(W, 500); const g = W.db().g, q = g.idx + g.ph; if (q !== k) { worst = Math.max(worst, W.now - at); k = q; at = W.now; await go(D, ++step, g); } }
+  const g = W.db().g, sum = {}; ok(g.ph === 'over', `${name}：打得完（${Math.round((W.now - w0) / 1000)} 秒，一段最久 ${Math.round(worst / 1000)} 秒）`); ok(g.hist.length === 5 && worst < 60e3, '五场每场只算一次，没有一段超过一分钟（' + g.hist.length + '）'); await run(W, 3000); ok(L.filter(p => !p.dead && !p.hid).every(p => JSON.stringify(p.st().g.pts) === JSON.stringify(W.db().g.pts)), '分数每台一样'); clean(W); };
+T[30] = () => mini('两个人一开始就锁屏', async ({ W, L }, i) => { if (!i) { A.lock(W, L[2], 500e3); A.lock(W, L[3], 500e3); } });
+T[31] = () => mini('房主每次算分都锁屏 20 秒', async ({ W, L }, i, g) => { if (g && g.ph === 'score') { const h = A.host(L); if (h) A.lock(W, h, 20e3); } });
+T[32] = () => mini('房主断网 25 秒，另一个人重开网页', async ({ W, L, h }, i, g) => { if (i === 2) W.cut(h.id, 25e3); if (i === 4) { const p = await A.back(W, 'pc', { src }); L[2] = p; A.play(W, p); } });
+
 (async () => { for (const n in T) if (!only.length || only.includes(n)) { const t = Date.now(); console.log('— ' + n); try { await T[n](); } catch (e) { ok(false, n + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); } console.log(`  ${((Date.now() - t) / 1000).toFixed(1)} 秒`); } console.log(bad ? `❌ ${bad} 个不对` : '全部过'); process.exit(bad ? 1 : 0); })();
