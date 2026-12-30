@@ -23,7 +23,7 @@ function mkClient(net, id) {
     document: { createElement: () => ({ style: {}, getContext: () => null }), head: { appendChild: noop }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null },
     innerWidth: 390, innerHeight: 760, window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
     outTimer: null, netGap: () => net.gap, rel: (() => { const m = {}; return { put: (k, f) => (m[k] = f), get: k => m[k] && clone(m[k]()) }; })(), store: { get: (k, d) => d, set: noop }, avatar: () => '', shuffle: a => a, cmLoad3: () => Promise.resolve(false), $$: () => [], netFlush: () => c.flush(), render: noop, rng32: s => { let a = s >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, rNow: () => net.now, hostLoop: noop, ptOnce: (k, f) => f(), setTimeout: (f, ms) => net.at(ms, f), $: () => null, on: noop, lobby: {}, fbLog: noop,
-    isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
+    isOn: pid => pid === id || env.online.has(pid) || isBot(pid), awGone: () => 0,
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),
     bcast: m => { if (c.off) return; const k = env.POS_T.has(m.t) ? m.t + ':' + (m.id || '') : null, i = k ? c.out.findIndex(q => q.k === k) : -1; if (i >= 0) c.out[i].p = m; else c.out.push({ k, p: m }); },
