@@ -546,7 +546,12 @@
     h.dim.visible = any > 0; h.dim.material.opacity = any * 0.74; if (any) h.busy(0.05);
     // 没找到的线索在哪一边（画面边边的箭头）
     if (h.arr) { let l = 0, r = 0, vis = 0; if (run && !h.focus && h.read == null) for (const q of h.cl) if (!q.got) { const d = Math.atan2(q.at.x, -q.at.z) - h.yaw, a = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(a) < (h.W > h.H ? 0.6 : 0.36)) vis++; else if (a < 0) l++; else r++; } const k = l + ':' + r; if (h.arK !== k) { h.arK = k; h.arr[0].className = 'ez3-ar l' + (l ? ' on' : ''); h.arr[1].className = 'ez3-ar r' + (r ? ' on' : ''); h.arr[0].querySelector('b').textContent = l; h.arr[1].querySelector('b').textContent = r; } }
-    if (h.shd || (h.shT = (h.shT || 0) + dt) > 1.2) { h.R.shadowMap.needsUpdate = true; h.shd = 0; h.shT = 0; }
+    if (h.shd || (h.shT = (h.shT || 0) + dt) > 1.2) { h.R.shadowMap.needsUpdate = true; h.shd = 0; h.shT = 0; } const sw = h.lv < 3 && h.R.shadowMap.needsUpdate; for (const id in h.men) { const o = h.men[id], g = o.m.g, q = g.position; g.visible = sw || !h.rdy || !ez3Unseen(h.cam, q.x, q.y, q.z, Math.max(0.5, o.n.scale.x / 2 + 0.05), 1.75); /* 名字牌比人宽的照名字牌算 */ } /* 站在我背后、画面外的队友不画；要重算影子的那一格照画，影子才不会不见 */
+  }
+  // 一个站着的人（圆筒：脚在 x y z、半径 w、高 h）是不是整个在画面外面。站在镜头背后的人用包住他的大球算会算进来，还会被当成大特写用最细的模型
+  // 要在镜头摆好、cam.updateMatrixWorld() 以后、画以前那一刻叫：用的是这一格的镜头，转头多快都不会闪
+  function ez3Unseen(cam, x, y, z, w, h) {
+    const V = cam.matrixWorldInverse.elements, P = cam.projectionMatrix.elements; for (let i = 0; i < 5; i++) { /* 0 背后、1 右、2 左、3 上、4 下 */ const s = i & 1 ? -1 : 1, X = i === 1 || i === 2, k = !i ? 0 : s * P[X ? 0 : 5], q = -1 + (!i ? 0 : s * P[X ? 8 : 9]), r = X ? 0 : 1, A = V[r] * k + V[2] * q, B = V[r + 4] * k + V[6] * q, C = V[r + 8] * k + V[10] * q; if (A * x + B * y + C * z + V[r + 12] * k + V[14] * q + w * Math.sqrt(A * A + C * C) + Math.max(0, B * h) < 0) return true; } return false;
   }
   function ez3Qual(h, ms) { // 动的时候量一下：太慢就降画质，还是很慢就换平面版
     if (window.__ez3Q || !h.rdy || ms > 400) return; h.qs += ms; if (++h.qn < 45) return; const a = h.qs / h.qn; h.qs = h.qn = 0; if (a > 95 && h.lv >= 3) { if (++h.sl >= 2) { ez3Bail(); return; } } else h.sl = 0; if (a > 25 && h.lv < 3) { h.lv++; ez3Lv(h); store.set('ez3lv', h.lv); } }

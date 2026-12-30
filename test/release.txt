@@ -291,6 +291,7 @@ t_escape_sol:40 110
 t_escape 105
 t_escape3:a 180
 t_escape3:b 165
+t_back:escape 170
 t_rm3_move:a 22
 t_rm3_move:b 55
 t_rm3_move:c 36
