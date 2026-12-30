@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_newbie:login 36s lane 1 | 3 FAIL line(s): FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」 | will run it again alone
+    | FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAILED 2
+RERUN t_newbie:login alone (try 2 of 2) ...
+FAIL t_newbie:login 36s lane 1 | 3 FAIL line(s): FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」
+    | FAILED 2
+::error title=FAIL t_newbie login (twice)::second try: 3 FAIL line(s): FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」%0AFAILED 2%0Afirst try: 3 FAIL line(s): FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」%0AFAIL newbie_login_16_in_room_390 cut SMALL「第三关凑十，谁有「帮我自」%0AFAILED 2
+
+REAL FAILURE: t_newbie:login [3 FAIL line(s): FAIL newbie_login_15_in_room_375 cut SMALL「第三关凑十，谁有「帮我自」]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL t_newbie:login 36s%0A1.2 min
+seconds: t_newbie:login 36
