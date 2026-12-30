@@ -156,11 +156,6 @@
     a.rcN = (a.rcN || 0) + 1; const e = cam.matrixWorld.elements, dx = x - e[12], dy = y - e[13], dz = z - e[14], d = -(dx * e[8] + dy * e[9] + dz * e[10]), t = Math.tan(cam.fov * 0.00872665) * Math.hypot(1, cam.aspect) * 1.25, on = a.rcN < 40 || (d > -1.5 && Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - d * d)) < Math.max(0, d) * t + 2.5);
     if (on !== (a.g.parent === par)) { if (on) par.add(a.g); else a.g.removeFromParent(); } return on;
   }
-  // 一个站着的人（圆筒：脚在 x y z、半径 w、高 h，fx fz = 手上的东西往前伸到哪里）是不是整个在画面外面。站在镜头背后的人用包住他的大球算会算进来，还会被当成大特写用最细的模型
-  // 要在镜头摆好、cam.updateMatrixWorld() 以后、画以前那一刻叫：用的是这一格的镜头，转头多快都不会闪
-  function rcOut(cam, x, y, z, w, h, fx = 0, fz = 0) {
-    const V = cam.matrixWorldInverse.elements, P = cam.projectionMatrix.elements; for (let i = 0; i < 5; i++) { /* 0 背后、1 右、2 左、3 上、4 下 */ const s = i & 1 ? -1 : 1, X = i === 1 || i === 2, k = !i ? 0 : s * P[X ? 0 : 5], q = -1 + (!i ? 0 : s * P[X ? 8 : 9]), r = X ? 0 : 1, A = V[r] * k + V[2] * q, B = V[r + 4] * k + V[6] * q, C = V[r + 8] * k + V[10] * q; if (A * x + B * y + C * z + V[r + 12] * k + V[14] * q + w * Math.sqrt(A * A + C * C) + Math.max(0, B * h) + Math.max(0, A * fx + C * fz) < 0) return true; } return false;
-  }
   function rcSky(top, mid, low, m) { // 渐层的天：最后才画，只画没被东西挡住的地方（背景图是整个画面先涂一层，再被盖掉）。颜色照抄 #rrggbb；m = 中间那个颜色的高度 0–1
     const T = THREE, h = s => { const n = parseInt(s.slice(1), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }, o = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthWrite: false, uniforms: { a: { value: h(top) }, b: { value: h(mid) }, c: { value: h(low) }, m: { value: m }, k: { value: -1 } }, vertexShader: 'uniform float k;varying float y;void main(){float p=position.y>0.?1.:k;y=p*.5+.5;gl_Position=vec4(position.x,p,1.,1.);}', fragmentShader: 'uniform vec3 a,b,c;uniform float m;varying float y;void main(){gl_FragColor=vec4(y>m?mix(b,a,(y-m)/(1.-m)):mix(c,b,clamp(y/m*2.-1.,0.,1.)),1.);}' }));
     o.frustumCulled = false; o.matrixAutoUpdate = false; o.renderOrder = 9; return o;

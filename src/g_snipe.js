@@ -1058,7 +1058,7 @@
     for (const it of zj.items) { if (zj.taken[it.i] || it.at) continue; live.add(String(it.i)); let sp = r3.it[it.i]; if (!sp) sp = r3.it[it.i] = zj3Item(it.ty); sp.position.set(it.x, 0.7 + Math.sin(now / 300 + it.i) * 0.12, it.z); }
     for (const k of Object.keys(r3.it)) if (!live.has(k)) { r3.scene.remove(r3.it[k]); delete r3.it[k]; }
     for (const L of [r3.trs, r3.puffs, r3.nds, r3.smk, r3.bms]) for (const o of L) o.matrixAutoUpdate = o.visible; /* 没用到的子弹、烟雾不用算位置 */
-    cam.updateMatrixWorld(); for (const id of seen) { const o = r3.pl[id], q = o.g.position, dn = o.an === 'ko' || o.an === 'down' || o.an === 'crawl'; o.a.g.visible = id === me.id || !(o.a.rcN > 40) || !rcOut(cam, q.x, q.y, q.z, dn ? 1.9 : 0.6, 2.1, -Math.sin(o.g.rotation.y) * 0.8, -Math.cos(o.g.rotation.y) * 0.8); } /* 站在我背后、画面外的人不画 */ rcSkyAt(r3.sky, cam, (cam.position.y + 0.5) / 780); r3.renderer.render(r3.scene, cam);
+    cam.updateMatrixWorld(); rcSkyAt(r3.sky, cam, (cam.position.y + 0.5) / 780); r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, zz) => { v.set(x, y, zz).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   GAMES.snipe = {
