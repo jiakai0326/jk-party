@@ -114,9 +114,9 @@
     q('#spY').onclick = e => chBusy(e.currentTarget, async () => { if (cf.t !== chToday()) { sfx.err(); return cf(); } // 刚刚过半夜，他看到的还是「今天」：换好字，再按一次才存
       // 先放手机才送：关掉 app、断网都不会不见
       const d = { id, sp: 1, k, v: R.v || R.s, s: R.s || 1, u: chU.id, tx: spWhat(R) + ' ', add: { p_id: id, p_kind: k, p_value: R.v, p_secs: R.s, p_day: R.d, p_note: R.t, p_name: R.n, p_priv: !!(c && c.vis === 'in') }, ...(chSy ? {} : { raw: { t: Date.now(), n: gap(chToday(), R.d) } }) };
-      chDraft.set(d); const r = await chSend(d); if (r.err) { turn(false); return err(r.err); } S.off();
-      if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (c ? draw(c) : spHome()); }
-      sfx.ok(); if (!c) { spSaid(r.data); sp.d = ''; return void spHome(); }
+      chDraft.set(d); const at = chSeq, r = await chSend(d), shut = !S.b.isConnected, away = shut && at !== chSeq; /* 慢慢送的时候他自己关掉了表（away = 还去了别页，不要拉他回来） */ if (r.err) { if (shut) { sfx.err(); return fx.toast(`刚才的 ${d.tx}没有存到：${r.err}`, 7000); } turn(false); return err(r.err); } S.off();
+      if (r.net) { fx.toast(chNetT(r), 4500); chLater(); return void (away || (c ? draw(c) : spHome())); }
+      sfx.ok(); if (!c || away) { spSaid(r.data); sp.d = ''; if (away) sp.D = null; return void (away || spHome()); }
       const was = chNow(c), g = await chApi('ch_get', { p_code: c.code }), z = g.data; spSaid(r.data, r.data.chs.includes(c.code) ? '' : '。没有算进这个挑战'); sp.D = null; if (z) { if (was < c.target && chNow(z) >= c.target) { fx.confetti(60); sfx.big(); } draw(z); }
     });
   }

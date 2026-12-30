@@ -136,7 +136,8 @@
   async function auBusy(b, f) { if (!b || b.disabled) return; const t = b.innerHTML; b.disabled = true; b.innerHTML = '等一下…'; try { return await f(); } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
   const auBtn = (id, t) => `<p class="au-err" id="auErr" role="alert"></p><button class="gl-btn au-w" id="${id}" data-go>${t}</button>`;
   const auWait = t => auShow(`<h1 class="gl-h1">${t}</h1><p class="au-p">一下就好。</p>`, { wait: 1 });
-  function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}<button type="button" class="au-l" id="auLb">先回大厅</button>`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
+  const AU_LB = '<button type="button" class="au-l" id="auLb">先回大厅</button>', auLbOff = () => (navigator.onLine === false ? AU_LB : ''); // 登入到一半断网：主画面打开的没有返回键，要有路回大厅。登入还在，有网以后按要登入的东西会接着做。有网可是服务器坏了的，auBad 会给「先直接玩」，不用这个
+  function auSlow(again) { auShow(`<h1 class="gl-h1">网络很慢</h1><p class="au-p">还没连上。你的登入还在，不用再打密码。</p>${auBtn('auAg', '再试一次')}${AU_LB}`, { back: auQuit }); auTap('auAg', again); auTap('auLb', auQuit); }
   // 别的 app 里面的小浏览器（WhatsApp / FB / IG）：Google 一定不给登入（403 disallowed_useragent），要换去真的浏览器。iPhone：真的 Safari / Chrome 的名字里有 Safari/，小浏览器没有；加到主画面的也没有，但是它有 standalone，而且走得通
   const auWeb = () => { const u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|musical_ly|BytedanceWebview|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone); };
   const auIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -248,7 +249,7 @@
   // 登入好了 → 拿自己的资料；第一次就写名字、接这台手机的成绩
   async function auFinish(s) {
     const at = au.seq, u = s.user, r = await auApi('pp_me'); if (at !== au.seq) return;
-    if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}`, { small: 1 }); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
+    if (r.err) { auShow(`<h1 class="gl-h1">差一点</h1><p class="au-p">登入好了，可是拿不到你的资料。</p>${auBtn('auAg', '再试一次')}${auLbOff()}`, { small: 1 }); auTap('auLb', auQuit); auErr(r.err); auBad('拿资料', r.err); auTap('auAg', b => auBusy(b, () => auFinish(s))); return; }
     const now = !(r.data && r.data.pid) && Date.parse(u.last_sign_in_at) - Date.parse(u.created_at) < AU_EXP; // 刚刚才开的账号（收验证码时开的）：就是他自己，不用问
     if (auWeak(u) && !now && au.how !== 'pw' && store.get('pg.auMine', '') !== u.id) return auMineP(s, r.data);
     const last = store.get('pg.auLast', ''); if ((!r.data || !r.data.pid) && au.how !== 'pw' && last && u.email && last !== u.email.toLowerCase()) return auOtherP(s, last);
@@ -259,10 +260,10 @@
   }
   async function auMake(s, name) {
     const at = au.seq, r = await auApi('pp_start', { p_name: name, p_ch: me.ch || '', p_cv: me.cv == null ? null : me.cv, p_pid: store.get('pg.pid', null) }); if (at !== au.seq) return;
-    if (r.err) { auNameP(s, name, r.err); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
+    if (r.err) { auNameP(s, name, r.err, null, r.net); if (r.net || r.srv) auBad('开账号', r.err); return; } store.set('pg.auLinked', s.user.id + '|' + store.get('pg.pid', '')); if (r.data.taken) fx.toast('这台手机以前的成绩已经接给别人了，给你一个新的', 6000); await auOldTry(s, r.data);
   }
-  function auNameP(s, name, err, save) { // Google / 验证码来的人，或名字有人用了。save = 账号已经有了，只是换名字（回错误的一句，或没有）
-    auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}`, { small: 1 });
+  function auNameP(s, name, err, save, out) { // Google / 验证码来的人，或名字有人用了。save = 账号已经有了，只是换名字（回错误的一句，或没有）
+    auShow(`<h1 class="gl-h1">大家怎么叫你</h1><p class="au-p">朋友在大厅看到的名字。</p><input id="auN" maxlength="12" autocomplete="nickname" enterkeyhint="go" aria-label="你的名字" placeholder="例如 Jia Kai" value="${esc(name || '')}">${auBtn('auDo', '进去玩')}${out ? auLbOff() : ''}`, { small: 1 }); auTap('auLb', auQuit);
     if (err) auErr(err); auTap('auDo', b => { const n = olName($('#auN').value); if (!n) return auErr('写你的名字'); au.name = n; auBusy(b, async () => { if (!save) return auMake(s, n); const at = au.seq, e = await save(n); if (e && at === au.seq) auErr(e); }); });
   }
   async function auOldTry(s, p) { // 这台手机登入着旧的名字户口：先用手机里的钥匙接，不行才问旧密码
