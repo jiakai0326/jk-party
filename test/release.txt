@@ -96,6 +96,7 @@ t_mic_raw 80
 # 新大厅 + 登入 + 挑战（2026-12-25）。t_on = 登入和挑战两个开关都打开，再跑原本的测试
 t_auth 35
 t_shell 120
+t_chal10 60
 t_chal_ui 120
 t_sport 60
 t_sport_ui 60
@@ -433,3 +434,10 @@ t_three1 15
 t_three1_shot:dunk 90
 t_three1_shot:wolf 90
 t_three1_shot:many 200
+# 🧠 心有灵犀快快一起出牌的先后；🪝 勾勾乐网慢时最后一击和分数（纯 node）
+t_mind_order:12 60
+t_hook_lagko:2:ffa 60
+t_hook_see 40
+t_talk_shot:mindsm 60
+# 👀 六个 8 分游戏：第一次玩也看得懂（说明不挡、不切、失败讲原因）；shot_eight = 拍图
+t_first6 90

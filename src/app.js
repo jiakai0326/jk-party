@@ -1843,7 +1843,7 @@
   }
   function avAward(st) { const g = st.g; if (g.ph !== 'over' || g.awarded) return; g.awarded = true; awardTeam(st, g.order.filter(id => AV.ROLE[g.roles[id]].good === (g.winner === 'good'))); }
   GAMES.avalon = {
-    icon: '🛡️', name: '阿瓦隆', sub: '好人找坏人，坏人搞破坏', how: '队长选人出任务，大家投票。坏人偷偷让任务失败。最后刺客可以杀梅林翻盘。', tags: ['派对'], color: '#3f6fd1', min: 5, max: 10, chips: false, full: true,
+    icon: '🛡️', name: '阿瓦隆', sub: '好人找坏人，坏人搞破坏', how: '队长选人去做任务，大家投票好不好。一共 5 个任务，先成功 3 个好人赢，失败 3 个坏人赢。坏人会偷偷让任务失败，好人要猜出谁是坏人。连续 5 次投票都不通过，坏人直接赢。好人成功了 3 个，刺客还可以猜一次谁是梅林，猜中就翻盘。', tags: ['派对'], color: '#3f6fd1', min: 5, max: 10, chips: false, full: true,
     defaults: { percival: true, morgana: true, mordred: false, oberon: false },
     settings(V) { const o = gopt(V, 'avalon'); return `<label>加哪些角色（梅林和刺客一定有）</label><div class="seg">${[['percival', '派西维尔'], ['morgana', '莫甘娜'], ['mordred', '莫德雷德'], ['oberon', '奥伯伦']].map(([k, n]) => `<button class="${o[k] ? 'on' : ''}" data-opt="avalon:${k}:${!o[k]}">${n}</button>`).join('')}</div>`; },
     start(st, ids) {
@@ -2362,7 +2362,7 @@
 
   // 跑动、豆子、电脑、画面在 g_snake.js
   GAMES.snake = {
-    icon: '🐍', name: '贪吃蛇', sub: '吃到最长，或者生存到最后', how: '在屏幕上滑动转弯。两种玩法：吃豆变长（死了会复活，最长的赢；按着左下角的闪电会加速，尾巴会一直掉豆；还有金豆、辣椒、磁铁、幽灵、豆子雨、大金苹果）；或者生存（身体走过就变墙，撞到任何墙、自己的也算就出局；地图有石头，从边边出去会从对面出来；活到最后的赢）。', tags: ['动作', '合作'], color: '#3fae6b', min: 1, max: 12, chips: false, full: true,
+    icon: '🐍', name: '贪吃蛇', sub: '吃到最长，或者生存到最后', how: '在屏幕上滑动来转弯。吃到最长：吃豆变长，头撞到别人的身体或边边就死，会复活，最长的赢。生存：走过的地方会变墙，撞到就出局，自己的墙也算，活到最后的赢。吃豆时按着左下角的闪电会加速，尾巴会一直掉豆。还有金豆、辣椒、磁铁、幽灵、豆子雨、大金苹果。生存的地图有石头，从边边出去会从对面出来。', tags: ['动作', '合作'], color: '#3fae6b', min: 1, max: 12, chips: false, full: true,
     defaults: { mode: 'grow', teams: false, cut: false, dur: 120 },
     settings(V) {
       const o = gopt(V, 'snake');
@@ -2402,9 +2402,24 @@
   function mindDeal(g) {
     const nums = shuffle(Array.from({ length: 100 }, (_, i) => i + 1));
     g.hands = {}; g.ids.forEach(id => (g.hands[id] = nums.splice(0, g.level).sort((a, b) => (g.down ? b - a : a - b))));
-    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ph = 'play'; g.at = rNow();
+    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ck = null; g.ph = 'play'; g.at = rNow();
   }
-  function mindPlay(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
+  // 先按的先算：两个人前后脚按，后按的那台常常先存到（先按的那台撞到上一张、要重做一次，慢 0.2 到 0.4 秒），以前会变成「太早了」白白扣一条命。
+  // 所以每一下记住几点按的（t），g.ck = 这一关（或上次飞镖之后）开始的牌和命 + 每一下。迟到的那张如果是先按的，就照按的时间从头排一次。真的按早了照样扣
+  function mindPlay(st, pid, c, lv, t = rNow()) {
+    const g = st.g, h = g.hands[pid]; t = Math.min(t, rNow()); if (g.level !== lv || !h) return false;
+    if (g.ph !== 'play' || h[0] !== c) return mindLate(st, pid, c, lv, t);
+    if (!g.ck || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad }; // 数目对不上 = 旧版的手机出过牌，从现在重新记
+    g.ck.L.push([pid, c, t]); return mindPut(st, pid, c, lv);
+  }
+  function mindLate(st, pid, c, lv, t) { // 我那张被别人「太早了」烧掉了，可是我比较早按
+    const g = st.g, k = g.ck, H = k && k.hands[pid]; if (!H || !H.includes(c) || k.n + k.L.length !== g.pile.length || rNow() - t > 6000 || k.L.some(x => x[1] === c) || !k.L.some(x => x[2] > t) || g.hands[pid].includes(c)) return false;
+    const L = [...k.L, [pid, c, t]].sort((a, b) => a[2] - b[2]), lost = g.lives; if (g.aw) for (const [q, v] of g.aw) { if (v == null) /* 存过一次，undefined 会变成 null */ delete st[q]; else st[q] = v; } // 已经当作输了、记过分：先还回去
+    Object.assign(g, { hands: JSON.parse(JSON.stringify(k.hands)), lives: k.lives, stars: k.stars, bad: k.bad, pile: g.pile.slice(0, k.n), ph: 'play', bonus: '' }); delete g.win; delete g.aw; g.ck = { ...k, L: [] };
+    for (const [id, n] of L) if (g.ph === 'play' && g.hands[id][0] === n) { g.ck.L.push(L.find(x => x[1] === n)); mindPut(st, id, n, lv); }
+    if (!g.ck.L.some(x => x[1] === c)) return false; /* 真的按早的是别人，排过还是一样 */ g.fix = (g.fix || 0) + (g.lives > lost ? 1 : 0);
+  }
+  function mindPut(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
     if (g.ph !== 'play' || !h || !h.length || h[0] !== c || g.level !== lv) return false;
     const n = h.shift();
@@ -2434,11 +2449,11 @@
     const g = st.g; if (!g.vote || g.stars <= 0) return false;
     g.stars -= 1; g.thrown = [];
     for (const id of g.ids) if (g.hands[id].length) g.thrown.push({ id, n: g.hands[id].shift() });
-    g.vote = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
+    g.vote = null; g.ck = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
     mindCheck(st);
   }
   const mindVoters = g => g.ids.filter(id => !isBot(id) && g.hands[id].length);
-  function mindAward(st) { const g = st.g; st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); }
+  function mindAward(st) { const g = st.g; const was = Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'g' && k !== 'players').map(([k, v]) => [k, JSON.stringify(v)])); st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); g.aw = [...new Set([...Object.keys(was), ...Object.keys(st)])].filter(k => k !== 'g' && k !== 'players' && JSON.stringify(st[k]) !== was[k]).map(k => [k, was[k] && JSON.parse(was[k])]); /* 记分动过哪几样：先后算错要还回去（mindLate） */ }
   let mindT = 0;
   GAMES.mind = {
     icon: '🧠', name: '心有灵犀', sub: '全部人一队，不准讲话', how: '大家一起从小到大出牌。不准讲话、不准打暗号，只能靠感觉等。出错扣一条命。', tags: ['合作', '派对'], color: '#8a5cf0', min: 2, max: 12, chips: false, full: true,
@@ -2453,11 +2468,11 @@
       const o = gopt(st, 'mind'), n = ids.length, g = { ids, level: 1, maxLevel: Math.min(8, Math.floor(96 / n)), lives: clamp(n, 2, 5), down: o.order === 'down', useStars: o.stars !== false, stars: o.stars !== false ? 1 : 0, best0: st.mindBest || 0, t0: rNow() };
       st.g = g; mindDeal(g); return g;
     },
-    view(st, pid) { const g = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
+    view(st, pid) { const { ck, aw, ...g } = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
     stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
-    record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you)) record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
+    record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you) && !(g.bad && !g.bad.old && rNow() - g.at < 2600)) /* 刚扣掉最后一条命：等先后确定了才记（那时候画面会再画一次） */ record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
-      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level; if (c) save(st => mindPlay(st, me.id, c, lv)); },
+      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level, t = rNow(); if (c) save(st => mindPlay(st, me.id, c, lv, t)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'lvl') return false; g.level += 1; mindDeal(g); }); },
       star() { const n = ((S && S.g) || {}).starN || 0; /* 按的时候丢过几支：只剩一个人有牌时，连按两下不可以丢两支 */ save(st => { const g = st.g; if (g.ph !== 'play' || (g.starN || 0) !== n || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
@@ -2471,7 +2486,7 @@
           if (s.vote) return;
           const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
           let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level; save(st => mindPlay(st, best, c, lv)); }
+          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level, t = rNow(); save(st => mindPlay(st, best, c, lv, t)); }
         }, 500);
       } };
     },
@@ -2634,7 +2649,7 @@
   function mgPaint() {
     const box = document.querySelector('#mgbox'); if (!box || !mg) return;
     const M = MINI[mg.type], d = mg.d;
-    if (mg.ph === 'intro') { box.className = 'mg'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>${M.name}</h3><p>${M.how}</p><div class="mg-cd" id="mgcd">${Math.max(1, Math.ceil((mg.at - performance.now()) / 1000))}</div>`; return; }
+    if (mg.ph === 'intro') { box.className = 'mg mgin'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>${M.name}</h3><p>${M.how.replace(/([。！])(?=.)/g, '$1<br>')}</p><div class="mg-cd" id="mgcd">${Math.max(1, Math.ceil((mg.at - performance.now()) / 1000))}</div>`; return; }
     if (mg.ph === 'done') { box.className = 'mg done'; box.innerHTML = `<div class="mg-i">${M.icon}</div><h3>你的成绩</h3><div class="mg-val">${M.fmt(mg.val)}</div><p>等其他人玩完</p>`; return; }
     if (MGX[mg.type]) return MGX[mg.type].draw ? mgCanvas(box) : MGX[mg.type].dom(box, d);
     if (mg.type === 'react') {
@@ -2698,7 +2713,7 @@
         const rank = miniRank(g), aw = mgAwards(g), pt = g.pts[rank[0]] || 0, tie = rank.filter(id => (g.pts[id] || 0) === pt);
         main = `<div class="endcard"><h3>${g.ids.length < 2 ? `🎪 拿到 ${pt} 分` : tie.length > 1 ? `🤝 ${tie.length} 个人同分第一` : `🏆 ${esc(pname(rank[0]))} 赢了`}</h3><div class="sub">${aw.length ? aw.map(esc).join('<br>') : `${g.seq.length} 个小比赛打完了`}</div>${rank.map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${g.pts[id] || 0} 分</b></div>`).join('')}<div style="flex:1"></div>${isHost ? `<button class="btn gold big" id="miAgain">再来一轮</button><button class="btn" id="miLobby">回大厅</button>` : `<div class="wait">等房主开下一局</div>`}</div>`;
       }
-      if (g.ph !== 'over' && (g.ph === 'score' || !g.idx || type === 'shake') && g.seq.slice(g.idx + (g.ph === 'score' ? 1 : 0)).includes('shake') && inGame) bar = moBtn('等下要摇手机，先按这里允许') + bar; // iPhone 要先同意才摇得到
+      if (g.ph !== 'over' && (g.ph === 'score' || !g.idx || type === 'shake') && g.seq.slice(g.idx + (g.ph === 'score' ? 1 : 0)).includes('shake') && inGame) bar = moBtn(type === 'shake' && g.ph === 'play' ? '先按这里允许，才摇得到' : '等下要摇手机，先按这里允许') + bar; // iPhone 要先同意才摇得到
       return {
         html: g.ph === 'over' ? `<div class="cv mini-end">${main}</div>` : `<div class="smain mini ${g.ph === 'play' ? 'mpl' : 'msc'}">${head}${main}</div><div class="bar">${bar}</div>`,
         bind() {
@@ -4151,7 +4166,7 @@
     if (ev.u) { if (ft.gone.has(ev.u)) return; ft.gone.add(ev.u); ft.quack = performance.now() + 8000; ft.pops.push({ x: r.x, y: r.y - 70, t: 0, w: '🦆 捡到小鸭！屁变成鸭叫', big: 1 }); sfx.quack(); setTimeout(() => sfx.quack(), 220); return; }
     if (r.dead > 0) return;
     if (ev.key) ft.gone.add(ev.key);
-    r.dead = FT_DEAD; r.vx = r.vy = 0; if (G.mode !== 'vs') r.lives = ev.l;
+    r.dead = FT_DEAD; r.vx = r.vy = 0; if (mine) ft.why = FT_WHY[ev.why] || ''; if (G.mode !== 'vs') r.lives = ev.l;
     for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 220; ft.puffs.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: Math.random() * 0.3, s: 12 + Math.random() * 16, col: ev.why === 'zap' ? '#fff27a' : ev.why === 'mine' ? '#ff9a3c' : '#ffffff' }); }
     ft.pops.push({ x: r.x, y: r.y - 80, t: 0, w: FT_WHY[ev.why] || '💥', big: 1 });
     if (G.mode !== 'vs') ft.pops.push({ x: r.x, y: r.y - 40, t: -0.3, w: ev.l > 0 ? `还剩 ${'❤️'.repeat(ev.l)}` : '💀 没命了', big: 1 });
@@ -4212,7 +4227,7 @@
         if (g.mode === 'star' || g.mode === 'endless') { const L2 = ftLocal(V), star = g.mode === 'star'; end = `<div class="endcard"><h3>${star ? `⭐ 拿到 ${g.stars} 颗星星！` : `♾️ 漂了 ${g.dist} 米！`}</h3><div class="sub">${g.rec ? '🏆 新纪录！' : `纪录：${star ? '⭐ ' + (L2.sb || 0) + ' 颗' : (L2.eb || 0) + ' 米'}`}${star ? '' : `　⭐ × ${g.stars}`}</div>
           ${ftEndRows(g, V)}
           <div style="flex:1"></div>${isHost ? `<button class="btn gold big" id="ftAgain">再来一次</button><button class="btn" id="ftLobby">回大厅</button>` : '<div class="wait">等房主</div>'}</div>`; }
-        else if (g.mode === 'coop') end = `<div class="endcard"><h3>${g.clear ? `🎉 第 ${g.map + 1} 关「${m.name}」过了！` : '💀 命都没了，没有到终点'}</h3><div class="sub">${g.hell ? '😈 地狱模式　' : ''}${'⭐'.repeat(g.stars || 0)}${'☆'.repeat(3 - (g.stars || 0))}　${g.clear ? g.times.filter(Boolean).map(t => `${t} 秒`).join('　') + `　剩 ${'❤️'.repeat(Math.max(0, ...(g.lives || [0])))}` : `最远走到 ${Math.max(...(g.prog || [0]))}%`}</div>
+        else if (g.mode === 'coop') end = `<div class="endcard"><h3>${g.clear ? `🎉 第 ${g.map + 1} 关过了！` : '💀 命都没了，没有到终点'}</h3><div class="sub">${g.hell ? '😈 地狱模式　' : ''}${'⭐'.repeat(g.stars || 0)}${'☆'.repeat(3 - (g.stars || 0))}　${g.clear ? g.times.filter(Boolean).map(t => `${t} 秒`).join('　') + `　剩 ${'❤️'.repeat(Math.max(0, ...(g.lives || [0])))}` : `最远走到 ${Math.max(...(g.prog || [0]))}%${ft && ft.why ? `<br>最后一次：${ft.why}` : ''}`}</div>
           ${ftEndRows(g, V)}
           <div style="flex:1"></div>${isHost ? `${g.clear && g.map < FT_MAPS.length - 1 ? `<button class="btn gold big" id="ftNext">下一关：${FT_MAPS[g.map + 1].icon} ${FT_MAPS[g.map + 1].name}</button><button class="btn" id="ftAgain">再玩这一关</button>` : `<button class="btn gold big" id="ftAgain">${g.clear ? '全部通关！再来' : '再试一次'}</button>`}<button class="btn" id="ftLobby">回大厅</button>` : '<div class="wait">等房主</div>'}</div>`;
         else end = `<div class="endcard"><h3>${g.win >= 0 ? (g.win ? '🔵 蓝队' : '🔴 红队') + (g.idle ? '漂得比较远！' : '先到终点！') : '平手'}</h3><div class="sub">${FT_MAPS[g.map].icon} ${FT_MAPS[g.map].name}　${g.rings.map((r, k) => `${k ? '🔵' : '🔴'} ${g.times[k] ? g.times[k] + ' 秒' : (g.prog || [])[k] + '%'}`).join('　')}${g.idle ? '<br>太久没有前进，河收窄了，漂得远的赢' : ''}</div>
@@ -4220,7 +4235,7 @@
           <div style="flex:1"></div>${isHost ? `<button class="btn gold big" id="ftAgain">再比一次（重新分队）</button><button class="btn" id="ftLobby">回大厅</button>` : '<div class="wait">等房主</div>'}</div>`;
       }
       return {
-        html: `<div class="cv" id="ftcv">${end}</div>${mk >= 0 && !done ? `<div class="ft-pad"><div class="ft-joy" id="ftJoy"><div class="ft-ring"></div><b id="ftKnob"></b><small>摇杆：推哪边<br>就坐去哪边</small></div><button class="ft-go nohold" id="ftGo"><i id="ftGas"></i><span>💨</span><small>按住放屁</small></button></div>` : ''}`,
+        html: `<div class="cv" id="ftcv">${end}</div>${mk >= 0 && !done ? `<div class="ft-pad"><div class="ft-joy" id="ftJoy"><div class="ft-ring"></div><b id="ftKnob"></b><small>推去哪边，坐去哪边</small></div><button class="ft-go nohold" id="ftGo"><i id="ftGas"></i><span>💨</span><small>按住放屁</small></button></div>` : ''}`,
         bind() {
           const s = ftSetup(V), cv = $('#ftcv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
           on('ftAgain', lobby.start); on('ftLobby', lobby.toLobby);

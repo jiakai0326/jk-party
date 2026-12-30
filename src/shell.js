@@ -130,10 +130,11 @@
   }
   function shRoomsH(R) { const all = R.some(r => r.code === HALL) ? R : [...R, { code: HALL, us: [], n: 0 }], cut = shMore ? all : all.slice(0, 3); if (!cut.some(r => r.code === HALL)) cut[2] = all.find(r => r.code === HALL); return shH('正在开的房间', all.length > 3 ? `<button id="shAllR">${shMore ? '收起来' : `全部 ${all.length} 间`}</button>` : '') + cut.map(shRoomCard).join(''); }
   const shChNote = () => { const C = shChal(), n = C && C.note ? shGet(() => C.note(), null) : null; return n ? `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${esc(n.t)}</b><span>${esc(n.s)}</span></span></button>` : ''; }; // 我开的挑战大家都同意了：放在房间上面
+  const shTdWho = L => { if (!Array.isArray(L) || L.length < 2) return ''; const S = L.slice().sort((a, b) => !!b.me - !!a.me), no = L.filter(p => !p.ok && !p.me); return `<span class="sh-tw"><span class="tw">${S.slice(0, 5).map(p => `<i class="${p.ok ? 'ok' : ''}">${shAv({ id: p.ch ? '' : p.me ? me.ch || p.name : p.name, ch: p.ch, cv: p.cv }, 's')}</i>`).join('')}${L.length > 5 ? `<em>+${L.length - 5}</em>` : ''}</span><b>${L.every(p => p.ok) ? '全部人都做到了' : no.length === 1 ? `${esc(no[0].name)}还没做` : no.length ? `${no.length} 个朋友还没做` : '朋友都做完了，等你'}</b></span>`; }; // 今天谁做了（打勾）、谁还没：不用点进去就看得到
   function shToday() {
     const C = shChal(), d = C && C.today ? shGet(() => C.today(), null) : null; // CHAL.today()：字串 = 直接放；{t 标题, s 一句, p 0..1}
     if (typeof d === 'string' && d) return `<button class="gl sh-ch" data-go="chal">${d}</button>`;
-    if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}</button>`;
+    if (d && (d.t || d.title)) return `<button class="gl sh-ch" data-go="chal"><b>${esc(d.t || d.title)}</b><span>${esc(d.s || d.sub || '')}</span>${d.p != null ? `<i class="bar"><u style="width:${clamp(d.p, 0, 1) * 100}%"></u></i>` : ''}${shTdWho(d.ppl)}</button>`;
     const n = C && C.next ? shGet(() => C.next(), null) : null; if (n) return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${esc(n.t)}</b><span>${esc(n.s)}</span></span></button>`;
     return `<button class="gl sh-ch soon" data-go="chal"><span class="ic">${shSvg('chal')}</span><span class="tx"><b>${C && C.live ? '和朋友一起做挑战' : '挑战快来了'}</b><span>${C && C.live ? '点进去看，或者开一个' : '和朋友一起运动，看谁先做完'}</span></span></button>`;
   }

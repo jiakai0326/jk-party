@@ -344,7 +344,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
     } }
     if (px != null && !mine && gouNear(px, py)) { gou.fx.push({ k: 'spark', x: px, y: py, big: hk || m.d > GOU.P_DMG ? 1 : 0, t: 0 }); } // 别人打别人：看得到才有火花
     if (px != null && !mine) gsn.play(hk ? 'catch' : m.d > GOU.P_DMG ? 'heavy' : 'hit', 0.45, px, py); // 声音照远近：远的小声，太远没有
-    if (hk) { const h = gou.hooks.find(h => h.by === m.by && h.st === 'out'); if (h) { h.st = 'back'; h.tgt = m.k === 'h' && !blk ? m.to : null; h.ct = now; }
+    if (hk) { const h = gou.hooks.find(h => h.by === m.by && h.st === 'out'); if (h) { h.st = 'back'; h.tgt = m.k === 'h' && !blk ? m.to : null; h.ct = now; if (!h.mine) { const t = gouOf(m.to); if (t && !t.out) { h.x = t.x; h.y = t.y; } } /* 别人的钩子：我这边看到的位置跟他看到的差一点（网慢差到一个身位）。勾中那一格要停 0.09 秒，钩子头先放到人身上，不然画面停在「钩子还在旁边」人就被拉走 */ }
       if (mine) { const t = gouOf(m.to); if (blk) { gsn.play('block'); gouBuzz(20); if (t) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: 0, t: 0 }); } // 被挡掉：只有「叮」一声，不停格
         else { gsn.play('catch'); if (m.k === 'h' && t) t.sv = gsn.play('reel'); gouBuzz([30, 20, 60]); gou.shk = 0.26; gou.stop = GOU.STOP_H; gou.stopB = m.to; if (t) gou.fx.push({ k: 'spark', x: t.x, y: t.y, big: 1, t: 0 }); } } }
     else if (mine) { gsn.play(blk ? 'block' : m.d > GOU.P_DMG ? 'heavy' : 'hit', 1, null, null, 0.96 + Math.random() * 0.08); gouBuzz(35); }
@@ -370,7 +370,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouShoot(b, id, a) {
     b.face = a; b.rev = GOU.REV;
     const mine = id === me.id; gou.hooks.push({ by: id, ox: b.x, oy: b.y, x: b.x, y: b.y, a, d: 0, st: 'out', mine: true, tgt: null, u: b.ult ? 1 : 0, sv: mine ? gsn.play('chain') : 0 });
-    gouNow({ t: 'gof', id, x: Math.round(b.x), y: Math.round(b.y), a: +a.toFixed(3), u: b.ult ? 1 : 0 });
+    gouNow({ t: 'gof', id, x: Math.round(b.x), y: Math.round(b.y), a: +a.toFixed(3), u: b.ult ? 1 : 0, n: Math.round(GOU_T0 + performance.now()) % 1e8 });
     if (mine) { gsn.play('throw', 1, null, null, 0.96 + Math.random() * 0.08); gouBuzz(25); } else gsn.play('throw', 0.45, b.x, b.y);
   }
   const gouWind = (b, a) => { b.hcd = GOU.H_CD; b.wind = { a, t: GOU.H_WIND }; b.face = a; }; // 放手：先前摇，时间到才射出
@@ -1213,7 +1213,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       if (m.t === 'gom' && m.r && m.r !== gou.round) return; // 上一局迟到的位置，不要（不然倒数的时候，电脑会带着上一局的血站在旧的地方）
       if (m.t === 'gom' && m.k != null && m.id !== me.id) gouClock(m.k);
       if (m.t === 'gom' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.n != null) { if (p.n - m.n >= 0 && now - p.na < 700) return; p.n = m.n; p.na = now; } const held = gouHeld(p, m, now); if (held > 1) return; if (held) p.hpHold = Math.max(p.hpHold || 0, now + 120); if (!m.e) gouNet(p, m); p.face = m.f; if (!(now < (p.hpHold || 0) && m.h > (p.hp || 0))) p.hp = m.h; p.s = m.s; p.i = m.i; p.inv = 0; p.p = m.p; p.a = m.a; if (m.h > 0) p.out = 0; /* 倒下那一格还会多送一条位置，排在「他倒下了」后面到：没有血就不可以当他站起来 */ if (!(now < (p.ign || 0) && m.sh)) p.sh = m.sh ? (p.sh || GOU.SHIELD) : 0; p.sp = m.sp || 0; p.c = m.c || 0; p.cl = m.c ? 1 : 0; p.v = m.v || 0; p.u = m.u || 0; p.e = m.e || (now < (p.eT || 0) ? p.e : null); if (m.e) { p.x = p.tx = m.x; p.y = p.ty = m.y; } }
-      if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x, y: m.y, a: m.a, d: 0, st: 'out', mine: false, tgt: null, u: m.u }); const p = gou.pos[m.id]; if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
+      if (m.t === 'gof' && m.id !== me.id && !gou.bots[m.id]) { gou.hooks = gou.hooks.filter(h => h.by !== m.id); const p = gou.pos[m.id], d = m.n != null && p && p.of != null && p.of === p.of ? clamp(now - m.n - p.of, 0, 350) / 1000 * GOU.H_SPD : 0; /* 这一条在路上比平常多卡了几毫秒：钩子从「现在应该飞到哪里」开始画，不要从头飞 */ gou.hooks.push({ by: m.id, ox: m.x, oy: m.y, x: m.x + Math.cos(m.a) * d, y: m.y + Math.sin(m.a) * d, a: m.a, d, st: 'out', mine: false, tgt: null, u: m.u }); if (p) { p.a = null; p.v = 1; } gsn.play('throw', 0.45, m.x, m.y); }
       if (m.t === 'goq') { const G = gouG(); if (G) gouAnswer(G, m); } if (m.t === 'gor' && m.to === me.id && gou.fresh) { const G = gouG(); if (G && G.ph === 'play' && m.s === G.seed && m.r === (G.round || 1) && gou.round === m.r) { gouBack(G, m, m.el + 0.05); gou.fresh = null; } }
       if (m.t === 'gox') gouOnHit(m);
       if (m.t === 'gob' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id] || (gou.pos[m.id] = gouBody([m.x, m.y])); if (m.ko) { gou.fx.push({ k: 'ko', x: m.fx, y: m.fy, t: 0 }); gou.fx.push({ k: 'spark', x: m.fx, y: m.fy, big: 1, t: 0 }); gouPop(m.fx, m.fy - 50, '💥 KO', '#ff6b6b', 1); gouFeed(m.by, m.id, m.k); if (m.by === me.id) { gsn.play('kill'); gouKoMine(); } else gsn.play('down', 0.6, m.fx, m.fy); p.hpHold = 0; p.sh = 0; } else { gou.fx.push({ k: 'blink', x: m.fx, y: m.fy, x2: m.x, y2: m.y, t: 0 }); gsn.play('blink', 0.45, m.fx, m.fy); } p.x = p.tx = m.x; p.y = p.ty = m.y; p.nvx = p.nvy = 0; p.ign = 0; p.pz = null; p.out = m.out ? 1 : 0; p.v = 1; }
