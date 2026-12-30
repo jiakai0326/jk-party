@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_talk_shot:mindplus 31s lane 1 | 2 FAIL line(s): FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h | will run it again alone
+    | FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h
+    | FAIL 画面 win l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h
+RERUN t_talk_shot:mindplus alone (try 2 of 2) ...
+FAIL t_talk_shot:mindplus 31s lane 1 | 2 FAIL line(s): FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h
+    | FAIL 画面 win l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h
+::error title=FAIL t_talk_shot mindplus (twice)::second try: 2 FAIL line(s): FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h%0AFAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h%0AFAIL 画面 win l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h%0Afirst try: 2 FAIL line(s): FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h%0AFAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h%0AFAIL 画面 win l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h
+
+REAL FAILURE: t_talk_shot:mindplus [2 FAIL line(s): FAIL 画面 over l .tk-sum 压到 .tk-men .tk-end 压到 .mind-h]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.1 min
+::error title=RED::FAIL t_talk_shot:mindplus 31s%0A1.1 min
+seconds: t_talk_shot:mindplus 31
