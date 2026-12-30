@@ -48,9 +48,10 @@
   const shCol = (g, id) => (g.teams ? (shTeam(g, id) ? '#5ec8f2' : '#ff7b7b') : pcolor(id));
   const shFoe = (g, a, b) => a !== b && (!g.teams || shTeam(g, a) !== shTeam(g, b));
   function shRank(g) { const r = g.results || {}; return g.ids.slice().sort((a, b) => ((r[b] || {}).k || 0) - ((r[a] || {}).k || 0) || ((r[a] || {}).d || 0) - ((r[b] || {}).d || 0)); }
+  const shOnM = o => !!(o && o.al) && performance.now() - o.at < 20e3; // 20 秒没有消息 = 走了，画面上不画：子弹也不可以被他挡住，电脑也不要一直打他
   function shEveryone() {
     const list = Object.values(sh.mine).map(b => ({ id: b.id, x: b.x, y: b.y, alive: b.alive }));
-    for (const [id, o] of Object.entries(sh.others)) if (!sh.mine[id]) list.push({ id, x: o.x, y: o.y, alive: o.al });
+    for (const [id, o] of Object.entries(sh.others)) if (!sh.mine[id]) list.push({ id, x: o.x, y: o.y, alive: shOnM(o) });
     return list;
   }
   const shAt = id => { const b = sh.mine[id]; if (b) return [b.x, b.y]; const o = sh.others[id]; if (!o) return null; const k = Math.min(1, (performance.now() - o.at) / (sh.iv || 120)); return [o.px + (o.x - o.px) * k, o.py + (o.y - o.py) * k]; };
@@ -206,7 +207,7 @@
       if ((t && t.id) !== b.tgt) { b.tgt = t && t.id; b.seeT = 0; } const need = b.hp < 50, fight = t && td < 230; let go = null, gd = need ? 700 : b.w ? 260 : 520;
       if (!fight || need) sh.pads.forEach((p, i) => { if (T < p.at) return; const k = shKind(i, p.k), d = Math.hypot(p.x - b.x, p.y - b.y) * (need && (k === 4 || k === 7) ? 0.5 : k === 7 ? 0.45 : k === 4 && b.hp > 80 ? 9 : b.w && k <= 3 ? 2 : 1); if (d < gd) { gd = d; go = p; } });
       b.goal = go; const e = go || t; b.path = e && !shClear(sh.solid, b.x, b.y, e.x, e.y, SH.R + 1) ? shPath(b.x, b.y, e.x, e.y) : null; b.to = e && [e.x, e.y]; }
-    const t = b.tgt && shAt(b.tgt), tl = t && (sh.mine[b.tgt] ? sh.mine[b.tgt].alive : (sh.others[b.tgt] || {}).al); let see = false, d = 1e9, mx = 0, my = 0;
+    const t = b.tgt && shAt(b.tgt), tl = t && (sh.mine[b.tgt] ? sh.mine[b.tgt].alive : shOnM(sh.others[b.tgt])); let see = false, d = 1e9, mx = 0, my = 0;
     if (t && tl) { d = Math.hypot(t[0] - b.x, t[1] - b.y); see = b.lkN && b.lkI === b.tgt ? b.lk : (b.lkI = b.tgt, b.lk = d < 620 && shClear(M.tall, b.x, b.y, t[0], t[1], 0)); b.lkN = ((b.lkN || 0) + 1) % 3; const v = b.tv || (b.tv = { x: t[0], y: t[1], vx: 0, vy: 0 }); if (dt > 0 && v.id === b.tgt) { v.vx += ((t[0] - v.x) / dt - v.vx) * 0.12; v.vy += ((t[1] - v.y) / dt - v.vy) * 0.12; } else v.vx = v.vy = 0; v.id = b.tgt; v.x = t[0]; v.y = t[1]; }
     b.seeT = see ? (b.seeT || 0) + dt : 0;
     let p = b.to; if (b.path) { while (b.path.length > 1 && (Math.hypot(b.path[0][0] - b.x, b.path[0][1] - b.y) < 15 || (b.lkN === 1 && shClear(sh.solid, b.x, b.y, b.path[1][0], b.path[1][1], SH.R + 1)))) b.path.shift(); p = b.path[0] || p; }
@@ -251,7 +252,7 @@
           if (!b.alive || b.inv > 0 || !shFoe(g, bl.o, b.id)) continue;
           if (Math.hypot(bl.x - b.x, bl.y - b.y) < SH.R + 4) { end = true; if (!W.r) { shFx('spark', bl.x, bl.y, 0.2, '#ffffff', 13); if (bl.o === me.id) sfx.clack(0.6); shHurt(b, W.d, bl.o, bl.w || 0, bl.x - bl.vx * 0.1, bl.y - bl.vy * 0.1); } break; }
         }
-        if (!end) for (const id in sh.others) { const o = sh.others[id]; if (sh.mine[id] || !o.al || !shFoe(g, bl.o, id)) continue; if (Math.hypot(bl.x - o.x, bl.y - o.y) < SH.R + 4) { end = true; shFx('spark', bl.x, bl.y, 0.2, '#ffffff', 13); if (bl.o === me.id) sfx.clack(0.6); break; } } // 画面上消失，伤害由他自己算
+        if (!end) for (const id in sh.others) { const o = sh.others[id]; if (sh.mine[id] || !shOnM(o) || !shFoe(g, bl.o, id)) continue; if (Math.hypot(bl.x - o.x, bl.y - o.y) < SH.R + 4) { end = true; shFx('spark', bl.x, bl.y, 0.2, '#ffffff', 13); if (bl.o === me.id) sfx.clack(0.6); break; } } // 画面上消失，伤害由他自己算
         if (!end && !sh.duckHop && Math.hypot(bl.x - M.duck[0], bl.y - M.duck[1]) < 15) { end = true; sh.duckHop = 0.3; sfx.rope(); if (sh.mine[bl.o] && !sh.mine[bl.o].bot && ++sh.duckN >= SHB.DUCK && now > sh.duckTo + 12e3) { shDuck(1); bcast({ t: 'shq' }); } }
         if (end) { bl.life = 0; if (W.r) shBlast(bl.x, bl.y, bl.o, W.d, W.r, 3); }
       }
@@ -357,7 +358,7 @@
     for (const f of sh.fx) { f.t += dt; if (f.k === 'ring' && f.t < f.d) { const q = f.t / f.d; ctx.globalAlpha = 1 - q; ctx.strokeStyle = f.c; ctx.lineWidth = 6 * (1 - q) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (0.3 + q), f.r * (0.3 + q) * 0.64, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
     // 人和油桶：照前后排，后面的先画
     const list = []; sh.bar.forEach((b, i) => { if (Tm >= b.at && seen(b.x, b.y)) list.push({ y: b.y, b }); });
-    for (const id in sh.others) { const o = sh.others[id]; if (sh.mine[id] || !o.al || now - o.at > 20e3) continue; const q = Math.min(1, (now - o.at) / (sh.iv || 120)), x = o.px + (o.x - o.px) * q, y = o.py + (o.y - o.py) * q; list.push({ id, x, y, a: o.a, hp: o.hp, w: o.w, sd: o.sd, inv: o.fl & 2, fast: o.fl & 1, mv: Math.abs(o.x - o.px) + Math.abs(o.y - o.py) > 3 && q < 1 }); }
+    for (const id in sh.others) { const o = sh.others[id]; if (sh.mine[id] || !shOnM(o)) continue; const q = Math.min(1, (now - o.at) / (sh.iv || 120)), x = o.px + (o.x - o.px) * q, y = o.py + (o.y - o.py) * q; list.push({ id, x, y, a: o.a, hp: o.hp, w: o.w, sd: o.sd, inv: o.fl & 2, fast: o.fl & 1, mv: Math.abs(o.x - o.px) + Math.abs(o.y - o.py) > 3 && q < 1 }); }
     for (const id in sh.mine) { const b = sh.mine[id]; if (!b.alive) continue; const v = b.vis || (b.vis = { x: b.x, y: b.y, m: 0 }); v.m = Math.abs(b.x - v.x) + Math.abs(b.y - v.y) > 0.3 ? 0.12 : v.m - dt; v.x = b.x; v.y = b.y; list.push({ id, x: b.x, y: b.y, a: b.ang, hp: b.hp, w: b.w, sd: b.sd, inv: b.inv > 0, fast: b.fast > 0, mv: v.m > 0 }); }
     list.sort((a, b) => a.y - b.y); const top = sh.top = shTop(g);
     for (const o of list) { if (o.b) { pplBake(ctx, 'shbar', o.b.x, o.b.y, 18, 34, 22, 20, x => { bgkE(x, 'rgba(40,24,70,.28)', 3, 13, 17, 7); bgkB(x, '#e8503f', -14, -24, 28, 38, 7, BGK_INK, 3); bgkB(x, '#ffd043', -14, -11, 28, 11, 0, BGK_INK, 2); bgkE(x, '#ff8a70', 0, -24, 14, 6, BGK_INK, 3); bgkTx(x, '!', 0, -5, 13, BGK_INK, { s: 0, w: 900 }); }); continue; } if (seen(o.x, o.y)) shMan(ctx, g, o, now, t, top, k, tx, ty); }

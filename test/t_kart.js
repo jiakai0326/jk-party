@@ -243,9 +243,9 @@ const T0 = Date.now();
   say('host sees the guest, guest sees host + computers (positions arrive)', (await X(h, id => { const p = window.__party.x('kat').pos[id]; return !!p && p.tx != null; }, gid)) && (await X(g, ids => ids.every(id => { const p = window.__party.x('kat').pos[id]; return p && p.tx != null; }), [hid, ...hb])));
   say('computers run on the host phone only', (await X(h, () => Object.keys(window.__party.x('kat').bots).length)) === 4 && (await X(g, () => Object.keys(window.__party.x('kat').bots).length)) === 0);
   await g.shot('kart_net_count');
-  await go(h); await go(g); await X(g, () => { window.__party.x('kat').autoMe = 1; }); await sleep(2500);
+  await go(h); await go(g); await X(g, () => { window.__party.x('kat').autoMe = 1; const w = window.__kf = { n: 0 }; (function k() { w.n++; requestAnimationFrame(k); })(); }); const t8 = Date.now(); await sleep(2500); const g8 = await car(g), n8 = await X(g, () => window.__kf.n); for (let i = 0; i < 40 && (await car(g)).tot <= 3; i++) await sleep(200); /* 机器慢的时候一秒没几格，车还没开到：最多多等 8 秒，真的卡住一样会红 */
   const gp = await car(g), gh = await car(h, gid);
-  say('guest drives; host sees them close to where they really are', gp.tot > 3 && Math.hypot(gp.x - gh.x, gp.z - gh.z) < 9, JSON.stringify([gp.tot, Math.hypot(gp.x - gh.x, gp.z - gh.z).toFixed(1)]));
+  say('guest drives; host sees them close to where they really are', gp.tot > 3 && Math.hypot(gp.x - gh.x, gp.z - gh.z) < 9, JSON.stringify([gp.tot, Math.hypot(gp.x - gh.x, gp.z - gh.z).toFixed(1), '2.5 秒时', g8.tot, n8 + ' 格', '一共 ' + (Date.now() - t8) + ' ms']));
   // 道具：朋友按喇叭 → 房主自己的手机判定自己打转；旁边的电脑由房主手机判定
   await X(g, () => { window.__party.x('kat').autoMe = 0; }); const gi = await put(g, 0.1, 0, 0); await put(h, gi + 2, 3, 0); await put(h, gi + 2, -3, 0, hb[0]); await X(g, () => { const m = window.__party.x('kat').me; m.v = 0; }); await sleep(500);
   await X(g, () => { const P = window.__party, m = P.x('kat').me; m.it = 'horn'; }); await g.page.locator('#katItem').dispatchEvent('pointerdown', { pointerId: 8 });

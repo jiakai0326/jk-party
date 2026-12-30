@@ -1068,12 +1068,23 @@
     bones.forEach((b, i) => { (CHX_PAR[i] < 0 ? root : bones[CHX_PAR[i]]).add(b); b.position.set(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); });
     const skel = new T.Skeleton(bones, inv), mat = chxHookM(new T.MeshToonMaterial({ map: skin, vertexColors: true })), U = mat.userData.chx; let line = !!o.outline; if (!hd) { if (!pack.ready(lod)) lod = pack.ready(1) ? 1 : pack.ready(2) ? 2 : 1; for (let l = best; l < 4; l++) pack.want(l); } // 会用到的精细度先请旁边的线做，做好才换；现在先用已经有的那一份
     const body = new T.SkinnedMesh(pack.geo(lod, line, va), mat); body.bindMode = 'attached'; body.bind(skel, new T.Matrix4()); body.boundingSphere = new T.Sphere(new T.Vector3(0, 0.55, 0), 1.15); body.castShadow = !!o.shadow; body.receiveShadow = !!o.recv; root.add(body);
+    // fast:true（人多的游戏）：骨头不放进场景，换姿势那一格才算一次、送一次；没换姿势的格子只搬整个人。挂点（帽子、枪）放在 root 下面跟着骨头走。画出来一样
+    const fast = !!o.fast, hang = []; if (fast) { bones[0].removeFromParent(); body.bindMode = 'detached'; skel.update = () => {}; }
+    const fW = fast ? new Float64Array(264) : null, chxBonesGo = () => { /* 直接算每根骨头（3×3 + 位置），写进要送去显示卡的那份；骨头没有放大缩小，所以比一般的矩阵省很多 */
+      const M = skel.boneMatrices, B0 = R.B, W = fW; for (let i = 0; i < 22; i++) {
+        const n = i * 4, x = Q[n], y = Q[n + 1], z = Q[n + 2], w = Q[n + 3], a = 1 - 2 * (y * y + z * z), b = 2 * (x * y + w * z), c = 2 * (x * z - w * y), d = 2 * (x * y - w * z), e = 1 - 2 * (x * x + z * z), f = 2 * (y * z + w * x), g = 2 * (x * z + w * y), h = 2 * (y * z - w * x), j = 1 - 2 * (x * x + y * y), t = i * 3, X = B[t], Y = B[t + 1], Z = B[t + 2], o = i * 12, k = CHX_PAR[i] * 12;
+        if (k < 0) { W[o] = a; W[o + 1] = b; W[o + 2] = c; W[o + 3] = d; W[o + 4] = e; W[o + 5] = f; W[o + 6] = g; W[o + 7] = h; W[o + 8] = j; W[o + 9] = X; W[o + 10] = Y; W[o + 11] = Z; }
+        else for (let r = 0; r < 3; r++) { const p = W[k + r], q = W[k + 3 + r], s = W[k + 6 + r]; W[o + r] = p * a + q * b + s * c; W[o + 3 + r] = p * d + q * e + s * f; W[o + 6 + r] = p * g + q * h + s * j; W[o + 9 + r] = p * X + q * Y + s * Z + W[k + 9 + r]; }
+        const m = i * 16, u = B0[t], v = B0[t + 1], l = B0[t + 2]; for (let r = 0; r < 3; r++) { const p = W[o + r], q = W[o + 3 + r], s = W[o + 6 + r]; M[m + r] = p; M[m + 4 + r] = q; M[m + 8 + r] = s; M[m + 12 + r] = W[o + 9 + r] - p * u - q * v - s * l; } M[m + 15] = 1;
+      }
+      if (skel.boneTexture) skel.boneTexture.needsUpdate = true;
+      for (const h of hang) { const E = h.a.matrix.elements, o = h.b * 12, s = 1 / S0, p = h.p; for (let r = 0; r < 3; r++) { E[r] = W[o + r] * s; E[4 + r] = W[o + 3 + r] * s; E[8 + r] = W[o + 6 + r] * s; E[12 + r] = W[o + r] * p[0] + W[o + 3 + r] * p[1] + W[o + 6 + r] * p[2] + W[o + 9 + r]; } h.a.matrixWorldNeedsUpdate = true; } };
     U.chxW.value = 0.012 * o.h; U.chxFc.value.set(d.s.head.c[0] || 0, R.B[7] + d.s.head.c[1]); if (tc) U.chxTm.value.set(tc);
     // 脚下的圈
     const pl = typeof P === 'function' && typeof who === 'string' ? P().find(x => x.id === who) : null, rc = !o.ring ? '' : typeof o.ring === 'string' ? chxSolid(o.ring) : tc || (pl ? chxSolid(pcolor(who)) : '');
     let ring = null; if (o.ring || o.shadow) { ring = new T.Mesh(take('ring', chxRingQ), chxRingMat(rc)); ring.position.y = 0.006; rig.add(ring); }
     // 可以挂东西的点：里面的单位 = 世界单位，+Z = 前面
-    const anc = (b, x, y, z) => { const a = new T.Group(); a.position.set(x, y, z); a.scale.setScalar(1 / S0); b.add(a); return a; }, hr = 0.035;
+    const anc = (b, x, y, z) => { const a = new T.Group(); a.position.set(x, y, z); a.scale.setScalar(1 / S0); if (fast) { a.updateMatrix(); a.matrixAutoUpdate = false; hang.push({ a, b: bones.indexOf(b), p: [x, y, z] }); root.add(a); } else b.add(a); return a; }, hr = 0.035;
     // meshes.line.visible / face.visible：跟以前一样可以关掉外线、脸（现在是同一个网格）
     const parts = { body, ring, line: { get visible() { return line; }, set visible(v) { v = !!v; if (v === line || dead) return; line = v; body.geometry = pack.geo(lod, line, va); } }, face: { visible: true } };
     const api = { g, d, hr: anc(bones[8], 0, -hr, 0.01), hl: anc(bones[5], 0, -hr, 0.01), head: anc(bones[2], 0, d.s.head.c[1] + d.s.head.r[1] + (d.s.hat || 0), 0), back: anc(bones[1], 0, 0.06, -(d.s.bk || 0.15)), bones, meshes: parts };
@@ -1103,7 +1114,7 @@
       if (dead) return api; l = l ? 1 : hd ? -1 : 0; if (l === best) return api; best = l; if (hd || (lod < l && pack.ready(l))) level(l); else pack.want(l); return api;
     };
     api.level = () => lod;
-    api.tick = dt => {
+    api.tick = (dt, full) => { /* full：自己那个，每格都算 */
       if (dead) return; dt = Math.max(0, Math.min(0.1, dt || 0)); z.clock += dt; z.n++;
       if (A.cyc && z.sp >= 0) { const f = Math.max(0.55 / A.d, Math.min(1.75 / A.d, z.sp / o.h / A.cyc)); z.ct += dt * f * A.d; } else z.ct += dt;
       if (once && z.ct >= A.d) { const t = once; once = null; z.sp = -1; if (t !== cur) api.set(t); }
@@ -1113,10 +1124,10 @@
       z.acc += dt; let every = 1; const seen = z.sn >= 0, away = seen && (z.n - z.sn > 4 || chxSeenN - z.rf > 6);
       if (away) every = 8; else if (seen && z.px > 0) {
         if (!hd) { const p = z.px; let l = lod; if (l < 0) l = 0; if (l > 0 && p > CHX_LV[l - 1] * 1.1) l--; else if (l < 3 && p < CHX_LV[l] * 0.92) l++; if (l < best) l = best; if (l !== lod && !pack.ready(l)) { pack.want(l); l = lod; } level(l); }
-        if (z.px < 60) every = z.px < 32 ? 3 : 2;
+        if (z.px < (fast && !full ? 150 : 60)) every = z.px < 32 ? 3 : 2;
       }
       if (fresh && !away) { every = 1; fresh = false; }
-      if (every > 1 && (z.n + ph) % every) { if (moved) chxPut(bones, Q); return; }
+      if (every > 1 && (z.n + ph) % every) { if (moved && !fast) chxPut(bones, Q); return; }
       const dq = Math.min(0.1, z.acc); z.acc = 0;
       z.aim += (z.aimT - z.aim) * Math.min(1, dq * 16);
       // 自己量移动：转弯会斜、尾巴耳朵慢半拍
@@ -1127,7 +1138,7 @@
       for (let i = 0; i < 6; i++) { sv[i] += ((tg[i] - sec[i]) * (i < 2 ? 90 : i < 4 ? 190 : 110) - sv[i] * (i < 2 ? 9 : 12)) * h; sec[i] = Math.max(-1.2, Math.min(1.2, sec[i] + sv[i] * h)); }
       const r0 = V[cP_rc]; V[cP_rc] += z.lean; R.a[0] = z.aim; chxSolveV(R, V, sec); V[cP_rc] = r0;
       const p = R.p, sx = R.s[0], sy = R.s[1], rs = rig.scale; root.position.x = p[0]; root.position.y = p[1]; root.position.z = p[2]; chxPut1(root, R.q, 0); rs.x = rs.z = S0 * sx; rs.y = S0 * sy; if (ring) ring.scale.x = ring.scale.z = 1 / sx;
-      chxPut(bones, Q); for (let i = 0; i < 22; i++) { const b = bones[i].position; b.x = B[i * 3]; b.y = B[i * 3 + 1]; b.z = B[i * 3 + 2]; }
+      if (fast) chxBonesGo(); else { chxPut(bones, Q); for (let i = 0; i < 22; i++) { const b = bones[i].position; b.x = B[i * 3]; b.y = B[i * 3 + 1]; b.z = B[i * 3 + 2]; } }
       // 脸：很小的时候不用眨眼
       z.blink -= dq; if (z.blink < -0.14) z.blink = Math.random() < 0.15 ? 0.12 : 1.6 + Math.random() * 3.4; z.lookT -= dq; if (z.lookT < 0) { look = cur === 'idle' && !look && Math.random() < 0.6 ? (Math.random() < 0.5 ? -1 : 1) : 0; z.lookT = look ? 0.7 + Math.random() * 0.9 : 1.6 + Math.random() * 3; }
       if (away) return; const m = mood || A.m || 'ok', b = z.blink, sm = !hd && seen && z.px < 90; setFace(m, A.shut && !mood ? 2 : m === 'happy' || m === 'hurt' || m === 'ko' || sm ? 0 : b > 0 ? 0 : b > -0.04 || b < -0.1 ? 1 : 2, m === 'ok' && !sm ? look : 0);

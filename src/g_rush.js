@@ -8,8 +8,10 @@
   //  · 推大球的球：房主算，'obs'（POS_T）发给大家；每个人的位置消息带 p = 推的力气。
   // 一个人玩（只有你 + 电脑）：完全不用网络（obSave 直接改自己手机的 S；不广播）。飞机上也能玩。
   // 画面：three.js（cmLoad3()）；载不到 / 平均一格超过 55ms（< 18 帧）→ 2D 斜俯视（照样能玩）。
+  // 人物：每个人是自己的角色（chx3），头上顶一颗会抖的布丁（r3.who 一关一关沿用，离开 / 换 2D 时 dispose）。脸会照情况变。
+  // 好玩的：扑到人 = 撞飞 + 记仇（ob.foe）；从上面跳到别人头上 = 踩头弹高高；落后的人脚步快一点（b.ru）；淘汰的人可以丢番茄（'obr'，1 秒后落地，看到红圈就走开）；倒数时按跳 = 跳舞。结束每人一句好笑称号（g.fun）。
   // 前缀：ob / OB（标识符、DOM id、消息类型）；CSS class 用 .ob-。
-  const OB = { SPD: 6.2, ACC: 42, AIR: 16, G: 24, JV: 8.4, DV: 9, DT: 0.35, REC: 0.45, DCD: 0.9, R: 0.42, SLIDE: 14, SEND: 80, CD1: 5, CDN: 7.5, RES: 3, RACE_T: 80, SURV_T: 85, BALL_T: 45, KILL: -9, SLOW: 0.055, WARN: 1.2, BR: 2.2, GONE: 6000 };
+  const OB = { SPD: 6.2, ACC: 42, AIR: 16, G: 24, JV: 8.4, DV: 9, DT: 0.35, REC: 0.45, DCD: 0.9, R: 0.42, SLIDE: 14, SEND: 80, CD1: 5, CDN: 7.5, RES: 3, RACE_T: 80, SURV_T: 85, BALL_T: 45, KILL: -9, H: 1.35, SLOW: 0.055, WARN: 1.2, BR: 2.2, GONE: 6000, TOM: 7000, TF: 1050, BUF: 140 };
   const OB_K = {
     spin: { e: '🌀', n: '转转棒赛跑', race: 1, tip: '跳过转转棒，躲大锤和推推墙，冲到终点' },
     climb: { e: '☁️', n: '云梯', race: 1, tip: '跳上会动的平台，一路往上爬到终点' },
@@ -36,6 +38,9 @@
 .ob-feed div.me{box-shadow:inset 0 0 0 1px rgba(255,207,61,.6)}
 .ob-msg{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(300px,80%);box-sizing:border-box;padding:13px 14px 12px;border-radius:16px;background:rgba(18,29,65,.76);border:1px solid var(--hair2);text-align:center;color:var(--ink);display:none}
 .ob-msg.on{display:block}
+.ob-say{position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:86%;padding:8px 16px;border-radius:99px;background:rgba(18,29,65,.8);border:1px solid var(--hair2);box-shadow:0 6px 18px rgba(0,0,0,.3);font:900 17px/1.25 var(--fd);color:var(--gold2);white-space:nowrap;display:none}
+.ob-say.on{display:block;animation:obSay .22s both}
+@keyframes obSay{from{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.08)}to{transform:translateX(-50%)}}
 .ob-msg h4{margin:6px 0 0;font:900 46px/1 var(--fd);color:var(--gold2)}
 .ob-msg h5{margin:0 0 5px;font:900 20px/1.2 var(--fd);color:var(--gold2)}
 .ob-msg p{margin:4px 0 0;font-size:12.5px;line-height:1.45}.ob-msg p.m{color:var(--mute)}.ob-msg p.w{color:#ffd9a8;font-weight:800}
@@ -61,6 +66,8 @@
 .ob-emo{display:flex;gap:8px}
 .ob-emo button{width:48px;height:48px;border-radius:50%;border:1px solid var(--hair2);background:rgba(18,29,65,.72);font-size:24px;line-height:1;padding:0}
 .ob-emo button:active{transform:scale(.9)}
+.ob-emo #obTom{position:relative;overflow:hidden;border-color:#ff7a66;background:rgba(150,36,30,.85)}.ob-emo #obTom.no{display:none}
+.ob-emo #obTom::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.66) calc(var(--cd,0) * 1turn),transparent 0);pointer-events:none}
 #obCv .endcard.ob-end{animation:obEnd .45s 2.7s both}
 #obCv .endcard.ob-end.now{animation:none}
 @keyframes obEnd{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
@@ -74,6 +81,7 @@
 .ob-spec{flex-direction:row;justify-content:center;gap:12px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .ob-emo button{width:42px;height:42px;font-size:21px}
 .ob-feed{width:150px}
+.ob-say{top:52px;font-size:15px;padding:6px 14px}
 }
 `; document.head.appendChild(s); })();
   // ── 小工具 ──
@@ -155,16 +163,16 @@
     return best;
   }
   // ── 一颗布丁的身体（自己 / 电脑 都用同一套算法）──
-  function obBody(sp) { return { x: sp.x, y: sp.y + 0.02, z: sp.z, vx: 0, vy: 0, vz: 0, yaw: sp.yaw || 0, gnd: 0, on: -1, st: 0, dv: 0, rc: 0, dcd: 0, imm: 0, coy: 0, cp: sp.cp || 0, fall: 0, fin: 0, out: 0, sq: 1, sqv: 0, walk: 0, roll: 0, best: sp.z, bp: 0, hits: 0, falls: 0, jumps: 0, dives: 0, bonk: 0 }; }
+  function obBody(sp) { return { x: sp.x, y: sp.y + 0.02, z: sp.z, vx: 0, vy: 0, vz: 0, yaw: sp.yaw || 0, gnd: 0, on: -1, st: 0, dv: 0, rc: 0, dcd: 0, imm: 0, coy: 0, cp: sp.cp || 0, fall: 0, fin: 0, out: 0, sq: 1, sqv: 0, walk: 0, roll: 0, best: sp.z, bp: 0, hits: 0, falls: 0, jumps: 0, dives: 0, bonk: 0, stp: 0, ru: 1, ft: 0, dn: 0, by: null, to: null }; }
   function obKnock(b, vx, vy, vz, st) { b.vx = vx; b.vy = vy; b.vz = vz; b.st = Math.max(b.st, st); b.dv = 0; b.rc = 0; b.gnd = 0; b.on = -1; b.imm = 0.45; b.sqv += 5; b.hits++; }
-  function obRespawn(L, b) { const c = L.cps[b.cp] || L.cps[0] || { x: 0, y: 0, z: 0, w: 0 }; b.x = c.x + (Math.random() - 0.5) * c.w; b.y = c.y + 1.4; b.z = c.z + (Math.random() - 0.5) * 1.5; b.vx = b.vy = b.vz = 0; b.st = 0; b.dv = 0; b.rc = 0; b.imm = 1; b.gnd = 0; b.on = -1; b.fall = 0; }
+  function obRespawn(L, b) { const c = L.cps[b.cp] || L.cps[0] || { x: 0, y: 0, z: 0, w: 0 }; b.x = c.x + (Math.random() - 0.5) * c.w; b.y = c.y + 1.4; b.z = c.z + (Math.random() - 0.5) * 1.5; b.vx = b.vy = b.vz = 0; b.st = 0; b.dv = 0; b.rc = 0; b.imm = 1; b.gnd = 0; b.on = -1; b.fall = 0; b.ft = 2; }
   function obStep(L, b, inp, dt, t, others) {
     if (b.out) return;
     if (b.fall > 0) { b.fall -= dt; if (b.fall <= 0) obRespawn(L, b); return; }
-    b.st = Math.max(0, b.st - dt); b.rc = Math.max(0, b.rc - dt); b.dcd = Math.max(0, b.dcd - dt); b.imm = Math.max(0, b.imm - dt); b.coy = b.gnd ? 0.12 : Math.max(0, b.coy - dt);
+    b.st = Math.max(0, b.st - dt); b.rc = Math.max(0, b.rc - dt); b.dcd = Math.max(0, b.dcd - dt); b.imm = Math.max(0, b.imm - dt); b.ft = Math.max(0, (b.ft || 0) - dt); b.coy = b.gnd ? 0.12 : Math.max(0, b.coy - dt);
     let ix = inp.x || 0, iz = inp.y || 0, m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; m = 1; } if (m < 0.12) ix = iz = m = 0;
     const free = b.st <= 0 && b.dv <= 0 && b.rc <= 0 && !b.fin;
-    let tx = 0, tz = 0; if (free && m) { tx = ix * OB.SPD; tz = iz * OB.SPD; b.yaw = Math.atan2(ix, iz); b.walk += dt * m; }
+    let tx = 0, tz = 0; if (free && m) { const sp = OB.SPD * ((b.ru || 1) + (b.ft > 0 && L.race ? 0.15 : 0)); tx = ix * sp; tz = iz * sp; b.yaw = Math.atan2(ix, iz); b.walk += dt * m; }
     if (L.disc && b.gnd) { const T = obTilt(L, t), k = T.a * OB.SLIDE; tx += T.dx * k; tz += T.dz * k; } // 盘子歪：整个人往低的那边滑
     if (b.dv > 0) { b.dv -= dt; if (b.dv <= 0) { b.dv = 0; b.rc = OB.REC; } }
     else { const acc = (b.gnd ? (free ? OB.ACC : b.rc > 0 ? 26 : 14) : b.st > 0 ? 1.5 : OB.AIR) * dt, dx = tx - b.vx, dz = tz - b.vz, dl = Math.hypot(dx, dz); if (dl <= acc) { b.vx = tx; b.vz = tz; } else { b.vx += dx / dl * acc; b.vz += dz / dl * acc; } }
@@ -197,16 +205,53 @@
       if (d < min && b.y < B.r * 1.3) { const nx = dx / d, nz = dz / d, vn = b.vx * nx + b.vz * nz; b.x = B.x + nx * min; b.z = B.z + nz * min; if (free && m) b.bp = Math.max(0, -(ix * nx + iz * nz)); if (b.dv > 0 && vn < 0) b.bp = 2.2; if (vn < 0) { b.vx -= nx * vn; b.vz -= nz * vn; } } // 摇杆往球推 = 出力；扑上去 = 大力撞一下
     }
     if (others) for (const o of others) { // 布丁撞布丁：互相挤开；被「扑」到的会飞出去
-      if (o === b || o.out || o.hide || o.fall > 0) continue; const dx = b.x - o.x, dz = b.z - o.z, d2 = dx * dx + dz * dz; if (d2 > 4 * OB.R * OB.R || Math.abs(b.y - o.y) > 0.9) continue;
+      if (o === b || o.out || o.hide || o.fall > 0) continue; const dx = b.x - o.x, dz = b.z - o.z, d2 = dx * dx + dz * dz, dy = b.y - o.y;
+      if (!b.gnd && b.vy < -1.5 && b.st <= 0 && b.dv <= 0 && dy > 0.5 && dy < 1.25 && d2 < 0.5) { b.vy = 10.4; b.sqv += 6; b.stp++; b.to = o.id; o.sqv = (o.sqv || 0) - 8; continue; } /* 踩到别人头上：弹高高 */
+      if (d2 > 4 * OB.R * OB.R || Math.abs(dy) > 0.9) continue;
       const d = Math.sqrt(d2) || 0.01, nx = dx / d, nz = dz / d, ov = 2 * OB.R - d; b.x += nx * ov * 0.5; b.z += nz * ov * 0.5;
-      if (o.dv > 0 && b.imm <= 0 && b.dv <= 0 && !b.fin) { obKnock(b, Math.sin(o.yaw) * 6.5 + nx * 1.5, 4.3, Math.cos(o.yaw) * 6.5 + nz * 1.5, 0.55); b.imm = 0.9; }
-      else if (b.dv > 0 && !b.hitD) { b.hitD = 1; b.bonk++; b.vx *= 0.35; b.vz *= 0.35; }
+      if (o.dv > 0 && b.imm <= 0 && b.dv <= 0 && !b.fin) { obKnock(b, Math.sin(o.yaw) * 6.5 + nx * 1.5, 4.3, Math.cos(o.yaw) * 6.5 + nz * 1.5, 0.55); b.imm = 0.9; b.by = o.id; }
+      else if (b.dv > 0 && !b.hitD) { b.hitD = 1; b.bonk++; b.to = o.id; b.vx *= 0.35; b.vz *= 0.35; }
     }
     if (L.race && b.gnd) while (b.cp + 1 < L.cps.length && b.z <= L.cps[b.cp + 1].z + 2.2 && Math.abs(b.y - L.cps[b.cp + 1].y) < 1.2) b.cp++;
     if (L.fin != null && !b.fin && b.gnd && b.z <= L.fin && b.y >= L.finY - 0.6) b.fin = 1;
     if (b.y < L.kill) { if (L.resp) { b.fall = 0.45; b.falls++; } else b.out = 1; }
     b.sqv += (1 - b.sq) * 170 * dt; b.sqv *= Math.exp(-9 * dt); b.sq = clamp(b.sq + b.sqv * dt, 0.55, 1.5);
     if (b.st > 0) b.roll += dt * 11; else b.roll = 0;
+  }
+  // ── 喊话、记仇、番茄、跳舞 ──
+  const obSay = (h, ms, lv) => { const now = performance.now(), n = ob.note; if (n && n.t > now && n.lv > (lv || 0)) return; ob.note = { h, t: now + (ms || 1400), lv: lv || 0 }; };
+  const obPop = (x, y, z, e, s) => { const P = ob.pops; if (!P) return; if (P.length > 7) P.shift(); P.push({ x, y, z, e, s: s || 26, t: performance.now() }); };
+  const obNm = id => { const n = pname(id); return esc(n.length > 6 ? n.slice(0, 6) + '…' : n); };
+  const obPlay = (G, id) => G.alive.includes(id) && !G.q.includes(id) && !G.x.includes(id); // 这一关还在跑
+  function obBumpSay(id, m) { // 我撞到 / 踩到 / 丢中别人
+    const back = ob.foe === id; if (back) ob.foe = null; obSay(back ? `😎 报仇成功！${m} ${obNm(id)}` : `😈 你${m} ${obNm(id)} 了！`, 1500, back ? 2 : 1); if (back) sfx.big();
+  }
+  function obFoeSay(id, m) { if (!id || id === me.id) return; ob.foe = id; obSay(`😡 ${obNm(id)} ${m}你！报仇去`, 1700, 1); }
+  function obCanTom(G) { return G.ids.includes(me.id) && !obPlay(G, me.id) && !!ob.spec; }
+  function obThrow(G, by, to) { // 丢番茄：瞄准他 0.8 秒后会在的地方，1 秒后落地
+    const p = obOf(to); if (!p || p.out || p.hide || p.fall > 0) return false; const vx = p.tx != null ? p.nvx || 0 : p.vx || 0, vz = p.tx != null ? p.nvz || 0 : p.vz || 0, x = p.x + clamp(vx, -7, 7) * 0.8, z = p.z + clamp(vz, -7, 7) * 0.8, gy = obGround(ob.L, x, z, Math.max(0, obEl(G)) + 0.9, p.y + 2);
+    const m = { t: 'obr', r: G.round, by, to, x: obNum(x, 2), y: obNum(gy > -90 ? gy : p.y, 2), z: obNum(z, 2) }; obTom(m); obNow(m); return true;
+  }
+  function obTom(m) { ob.toms.push({ ...m, t: performance.now() }); if (ob.toms.length > 6) ob.toms.shift(); if (m.to === me.id) { obSay(`🍅 ${obNm(m.by)} 丢你！快闪开`, 1000, 2); sfx.whoosh(); } }
+  function obTomStep(G, now) { // 落地：每台手机只管自己的人（房主管电脑）
+    for (const a of ob.toms) { if (a.hit || now - a.t < OB.TF) continue; a.hit = 1; obPop(a.x, a.y + 0.3, a.z, '💥', 34); let got = 0;
+      for (const b of ob.all) { if (b.out || b.hide || b.fall > 0 || b.fin || Math.hypot(b.x - a.x, b.z - a.z) > 1.25 || Math.abs(b.y - a.y) > 1.1) continue; const mine = b === ob.me || (role === 'host' && ob.bots[b.id] === b); if (b.id === a.to) got = 1;
+        if (mine && b.imm <= 0) { const s = obHash(a.x * 7 + a.z) * 6.28; obKnock(b, Math.sin(s) * 3, 4.4, Math.cos(s) * 3, 0.5); b.imm = 2; b.by = a.by; } }
+      if (got) { const S = obSt(a.by); S.tom = (S.tom || 0) + 1; } if (a.by === me.id) { if (got) obBumpSay(a.to, '丢中'); else obSay('🍅 差一点！', 900); } if (a.to === me.id && !got) { obSay('😏 闪开了！', 900, 1); sfx.ok(); } }
+    if (ob.toms.length && now - ob.toms[0].t > OB.TF + 200) ob.toms.shift();
+  }
+  const obHash = v => { const s = Math.sin(v * 127.1) * 43758.5; return s - Math.floor(s); };
+  function obBotTom(G, now, el) { // 被淘汰的电脑也会丢：赛跑丢第一名（后面的人有机会追），别的关随便丢一个。整场最多 10 秒一颗
+    if (el < 6 || now < (ob.btT || 0)) return; ob.btT = now + (G.lv === 'easy' ? 16000 : 10000) + Math.random() * 5000;
+    const L = ob.L, by = G.ids.filter(id => isBot(id) && !obPlay(G, id)), to = G.alive.filter(id => obPlay(G, id) && obOf(id)); if (!by.length || to.length < 2) return;
+    const a = L.race ? to.sort((p, q) => obOf(p).z - obOf(q).z)[0] : to[Math.floor(Math.random() * to.length)]; obThrow(G, by[Math.floor(Math.random() * by.length)], a);
+  }
+  const obSt = id => ob.st[id] || (ob.st[id] = {});
+  function obTally(G) { for (const b of ob.all) { if (!b.id) continue; const s = obSt(b.id), k = 'r' + G.round, a = s[k] || (s[k] = [0, 0, 0, 0]); a[0] = Math.max(a[0], b.hits || 0); a[1] = Math.max(a[1], b.falls || 0); a[2] = Math.max(a[2], b.bonk || 0); a[3] = Math.max(a[3], b.stp || 0); } }
+  function obFunL(G, rank) { // 结束每个人一句
+    const sum = i => id => { const s = (ob && ob.st[id]) || {}; let n = 0; for (const k in s) if (k[0] === 'r') n += s[k][i]; return n; };
+    return rcFun(rank, [[sum(3), 2, (id, n) => `🦶 踩头王：踩了 ${n} 次别人的头`], [sum(2), 2, (id, n) => `😈 撞人王：扑到 ${n} 个人`], [id => ((ob && ob.st[id]) || {}).tom, 1, (id, n) => `🍅 番茄神射手：丢中 ${n} 次`], [sum(0), 4, (id, n) => `🥊 人肉沙包：被打飞 ${n} 次`], [sum(1), 3, (id, n) => `🏊 跳水冠军：掉下去 ${n} 次`]],
+      (id, i) => (i === 0 ? '🍮 布丁一点都没散' : i === rank.length - 1 ? '🚪 才刚来就走了' : ['😮‍💨 差一点点就戴皇冠', '🍮 抖得最好看', '👀 看别人摔看得很开心', '🐢 慢慢来，比较快', '🥄 差点被吃掉', '🧊 冰箱里待太久', '😴 好像还没睡醒', '🍯 焦糖流光了'][(i + G.seed) % 8]));
   }
   // ── 电脑（房主的手机算）：往目标走；前面是空的就跳 / 等；转转棒快到就跳；大锤在前面就等一下；偶尔扑人 ──
   function obBot(L, b, t, dt, G, id, all) {
@@ -258,12 +303,12 @@
   }
   function obNewRound(G) {
     const over = G.ph === 'over', ids = over ? (G.rank || []).slice(0, 3) : G.alive, L = obLevel(over ? 'pod' : G.kind, G.seed + (over ? 99 : G.round) * 7919, ids.length), now = performance.now();
-    Object.assign(ob, { round: over ? 'over' : G.round, L, off: 0, offN: 0, me: null, bots: {}, pos: {}, pend: { q: [], x: [] }, force: 0, bw: null, repT: 0, spec: false, watch: null, seenQ: 0, seenX: 0, cam: null, finAt: 0, feed: [], feedDirty: 1, dirty3: 1, msgH: null, ball: L.ball ? { x: 0, z: 0, vx: 0, vz: 0, r: OB.BR, rx: 0, rz: 0, tx: null } : null });
+    Object.assign(ob, { round: over ? 'over' : G.round, L, off: 0, offN: 0, me: null, bots: {}, pos: {}, pend: { q: [], x: [] }, force: 0, bw: null, repT: 0, spec: false, watch: null, seenQ: 0, seenX: 0, cam: null, finAt: 0, feed: [], feedDirty: 1, dirty3: 1, msgH: null, sayH: null, note: null, pops: [], toms: [], jT: 0, dT: 0, tomT: 0, btT: 0, lastSay: 0, danced: 0, shk: 0, ball: L.ball ? { x: 0, z: 0, vx: 0, vz: 0, r: OB.BR, rx: 0, rz: 0, tx: null } : null });
     obTick(L, 0); L.t0 = null;
     if (L.ball) { const cnt = [0, 0]; ids.forEach((id, i) => { const tm = G.team && G.team[id] === 1 ? 1 : 0, k = cnt[tm]++, n = ids.filter(q => (G.team && G.team[q] === 1 ? 1 : 0) === tm).length; L.sp[i] = { x: (k - (n - 1) / 2) * 2.4, y: 0, z: tm ? -7 : 7, yaw: tm ? 0 : Math.PI, cp: tm }; }); }
     ids.forEach((id, i) => {
       const sp = L.sp[i] || { x: 0, y: 0, z: 0 };
-      if (over) ob.bots[id] = obBody(sp);
+      if (over) ob.bots[id] = { ...obBody(sp), id };
       else if (id === me.id) ob.me = { ...obBody(sp), id };
       else if (isBot(id) && role === 'host') ob.bots[id] = obBotNew(G, obBody(sp), id);
       else ob.pos[id] = { ...obBody(sp), id, tx: null, nt: now };
@@ -271,15 +316,15 @@
     const f = $('#obFeed'); if (f) f.innerHTML = '';
   }
   // ── 网络：位置消息、别人的插值、球 ──
-  const obMsg = (id, b, G) => ({ t: 'obm', id, r: G.round, x: obNum(b.x, 2), y: obNum(b.y, 2), z: obNum(b.z, 2), w: obNum(b.yaw, 2), s: (b.dv > 0 ? 1 : 0) | (b.st > 0 ? 2 : 0) | (b.out || b.fall > 0 ? 4 : 0) | (b.fin ? 8 : 0), ...(b.bp > 0 ? { p: obNum(b.bp, 1) } : {}) });
+  const obMsg = (id, b, G) => ({ t: 'obm', id, r: G.round, x: obNum(b.x, 2), y: obNum(b.y, 2), z: obNum(b.z, 2), w: obNum(b.yaw, 2), s: (b.dv > 0 ? 1 : 0) | (b.st > 0 ? 2 : 0) | (b.out || b.fall > 0 ? 4 : 0) | (b.fin ? 8 : 0) | ((b.dn || 0) << 4), ...(b.hits || b.falls || b.bonk || b.stp ? { c: [b.hits, b.falls, b.bonk, b.stp] } : {}), ...(b.bp > 0 ? { p: obNum(b.bp, 1) } : {}) });
   function obNet(p, m) { // 别人的位置：记下要去哪里和速度，画的时候顺顺地追过去
     const now = performance.now(), dtn = Math.min(0.4, Math.max(0.03, (now - (p.nt || now - 80)) / 1000));
     if (p.tx != null && Math.hypot(m.x - p.tx, m.y - p.ty, m.z - p.tz) < 9) { p.nvx = (m.x - p.tx) / dtn; p.nvy = (m.y - p.ty) / dtn; p.nvz = (m.z - p.tz) / dtn; } else { p.nvx = p.nvy = p.nvz = 0; p.x = m.x; p.y = m.y; p.z = m.z; }
-    p.tx = m.x; p.ty = m.y; p.tz = m.z; p.nt = now; p.yaw = m.w; p.dv = m.s & 1 ? 0.2 : 0; p.st = m.s & 2 ? 0.2 : 0; p.hide = m.s & 4 ? 1 : 0; p.fin = m.s & 8 ? 1 : 0; p.bp = m.p || 0;
+    p.tx = m.x; p.ty = m.y; p.tz = m.z; p.nt = now; p.yaw = m.w; p.dv = m.s & 1 ? 0.2 : 0; p.st = m.s & 2 ? 0.2 : 0; p.hide = m.s & 4 ? 1 : 0; p.fin = m.s & 8 ? 1 : 0; p.dn = (m.s >> 4) & 3; p.bp = m.p || 0; if (Array.isArray(m.c)) { p.hits = +m.c[0] || 0; p.falls = +m.c[1] || 0; p.bonk = +m.c[2] || 0; p.stp = +m.c[3] || 0; }
   }
   function obSmooth(dt, now) {
     for (const id in ob.pos) { const p = ob.pos[id]; if (p.tx == null) continue; const age = Math.min(0.12, (now - p.nt) / 1000), k = Math.min(1, dt * 14), ox = p.x, oz = p.z;
-      p.x += (p.tx + (p.nvx || 0) * age - p.x) * k; p.y += (p.ty + (p.nvy || 0) * age - p.y) * k; p.z += (p.tz + (p.nvz || 0) * age - p.z) * k; p.walk += Math.min(0.06, Math.hypot(p.x - ox, p.z - oz) / OB.SPD); if (p.st > 0) p.roll += dt * 11; else p.roll = 0; }
+      p.x += (p.tx + (p.nvx || 0) * age - p.x) * k; p.y += (p.ty + (p.nvy || 0) * age - p.y) * k; p.z += (p.tz + (p.nvz || 0) * age - p.z) * k; p.walk += Math.min(0.06, Math.hypot(p.x - ox, p.z - oz) / OB.SPD); p.sqv = (p.sqv || 0) + (1 - p.sq) * 170 * dt; p.sqv *= Math.exp(-9 * dt); p.sq = clamp(p.sq + p.sqv * dt, 0.55, 1.5); if (p.st > 0) p.roll += dt * 11; else p.roll = 0; }
     const B = ob.ball; if (B) { if (role !== 'host' && B.tx != null) { const age = Math.min(0.15, (now - B.nt) / 1000), k = Math.min(1, dt * 12); B.x += (B.tx + B.vx * age - B.x) * k; B.z += (B.tz + B.vz * age - B.z) * k; } B.rx += B.vz * dt / B.r; B.rz -= B.vx * dt / B.r; }
   }
   function obBallStep(G, dt, all, now) { // 房主：球被大家推
@@ -298,7 +343,7 @@
     else { const left = al.filter(id => !g.x.includes(id)); if (left.length > g.need && !force) return false; qual = left.slice(0, g.need); lose = left.slice(g.need).concat(g.x.slice().reverse()); while (qual.length < g.need && lose.length) qual.push(lose.shift()); } // 一起掉下去：比较晚掉的算过关
     const base = qual.length; lose.forEach((id, i) => { g.out[id] = { r: g.round, n: base + i + 1 }; });
     g.hist.push({ k: g.kind, q: qual, x: lose });
-    if (g.round >= 3 || qual.length <= 1) { g.ph = 'over'; g.win = qual[0] || null; const rest = g.ids.filter(id => !qual.includes(id)).sort((a, b) => (g.out[a] ? g.out[a].n : 99) - (g.out[b] ? g.out[b].n : 99)); g.rank = [...qual, ...rest]; award(st, g.rank); return true; }
+    if (g.round >= 3 || qual.length <= 1) { g.ph = 'over'; g.win = qual[0] || null; const rest = g.ids.filter(id => !qual.includes(id)).sort((a, b) => (g.out[a] ? g.out[a].n : 99) - (g.out[b] ? g.out[b].n : 99)); g.rank = [...qual, ...rest]; try { g.fun = obFunL(g, g.rank); } catch {} award(st, g.rank); return true; }
     g.round++; g.kind = g.kinds[g.round - 1]; g.alive = qual; g.need = g.round >= 3 ? 1 : Math.max(1, Math.ceil(qual.length / 2)); g.q = []; g.x = []; g.bw = null; g.team = null;
     if (OB_K[g.kind].team) {
       if (qual.length % 2 || qual.length < 4) g.kind = g.kinds[g.round - 1] = ['floor', 'tilt', 'spin', 'climb'].find(k => !g.kinds.includes(k)); // 人数是单的：不能分两队，换一种关
@@ -318,10 +363,10 @@
   }
   function obFeed(h, mine) { ob.feed.push({ h, t: performance.now(), me: mine ? 1 : 0 }); if (ob.feed.length > 3) ob.feed.shift(); ob.feedDirty = 1; }
   // ── 开局 / 收场 ──
-  function obStop() { if (!ob) return; cancelAnimationFrame(ob.raf); window.removeEventListener('keydown', ob.kd); window.removeEventListener('keyup', ob.ku); window.removeEventListener('pointerup', ob.pu); window.removeEventListener('pointercancel', ob.pu); if (ob.r3) { try { ob.r3.renderer.dispose(); ob.r3.renderer.domElement.remove(); } catch {} } ob = null; }
+  function obStop() { if (!ob) return; cancelAnimationFrame(ob.raf); window.removeEventListener('keydown', ob.kd); window.removeEventListener('keyup', ob.ku); window.removeEventListener('pointerup', ob.pu); window.removeEventListener('pointercancel', ob.pu); if (ob.r3) { obWhoOff(ob.r3); try { ob.r3.renderer.dispose(); ob.r3.renderer.domElement.remove(); } catch {} } ob = null; }
   function obSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (ob && ob.key === key) return ob; obStop();
-    ob = { key, round: 0, flip: 1, canvas: document.createElement('canvas'), keys: {}, joy: null, jq: 0, dq: 0, last: performance.now(), sent: 0, hud: 0, kt: 0, tOff: 0, saving: 0, all: [], inp: { x: 0, y: 0, jump: 0, dive: 0 }, binp: { x: 0, y: 0, jump: 0, dive: 0 }, zero: { x: 0, y: 0, jump: 0, dive: 0 }, botsOff: 0 };
+    ob = { key, round: 0, flip: 1, canvas: document.createElement('canvas'), keys: {}, joy: null, jq: 0, dq: 0, last: performance.now(), sent: 0, hud: 0, kt: 0, tOff: 0, saving: 0, all: [], inp: { x: 0, y: 0, jump: 0, dive: 0 }, binp: { x: 0, y: 0, jump: 0, dive: 0 }, zero: { x: 0, y: 0, jump: 0, dive: 0 }, botsOff: 0, st: {}, foe: null, hd: {}, note: null, pops: [], toms: [] };
     ob.canvas.className = 'ob2d'; obNewRound(g);
     ob.kd = e => { const k = (e.key || '').toLowerCase(); if ('wasd'.includes(k) && k.length === 1 || k.startsWith('arrow')) { ob.keys[k] = 1; if (k.startsWith('arrow')) e.preventDefault(); } if (e.repeat) return; if (k === ' ') { e.preventDefault(); ob.jq = 1; } if (k === 'shift' || k === 'j' || k === 'e') ob.dq = 1; };
     ob.ku = e => { delete ob.keys[(e.key || '').toLowerCase()]; };
@@ -351,14 +396,20 @@
     else {
       if (m) { // 我：自己的手机马上算
         const inp = ob.inp, kd = ob.keys; let jx = (kd.d || kd.arrowright ? 1 : 0) - (kd.a || kd.arrowleft ? 1 : 0), jy = (kd.s || kd.arrowdown ? 1 : 0) - (kd.w || kd.arrowup ? 1 : 0); if (ob.joy) { jx = ob.joy.x; jy = ob.joy.y; }
-        inp.x = run ? jx * ob.flip : 0; inp.y = run ? jy * ob.flip : 0; inp.jump = run && ob.jq ? 1 : 0; inp.dive = run && ob.dq ? 1 : 0; ob.jq = ob.dq = 0;
-        const h0 = m.hits, f0 = m.falls, j0 = m.jumps, d0 = m.dives, k0 = m.bonk, fin0 = m.fin, out0 = m.out;
+        inp.x = run ? jx * ob.flip : 0; inp.y = run ? jy * ob.flip : 0; if (!run && el < -0.35 && (ob.jq || ob.dq)) { m.dn = (m.dn % 3) + 1; ob.sent = 0; sfx.pop(); if (!ob.danced) { ob.danced = 1; obSay('🕺 跳起来！', 1200); } } if (run) m.dn = 0;
+        if (ob.jq) ob.jT = run ? now : 0; if (ob.dq) ob.dT = run ? now : 0; ob.jq = ob.dq = 0; /* 早按一点点也算：落地那一下马上跳 */
+        const fr = m.st <= 0 && m.dv <= 0 && m.rc <= 0; inp.jump = run && now - ob.jT < OB.BUF && fr && (m.gnd || m.coy > 0) ? 1 : 0; inp.dive = run && now - ob.dT < OB.BUF && fr && m.dcd <= 0 ? 1 : 0; if (inp.jump) ob.jT = 0; if (inp.dive) ob.dT = 0;
+        const h0 = m.hits, f0 = m.falls, j0 = m.jumps, d0 = m.dives, k0 = m.bonk, p0 = m.stp, y0 = m.y, x0 = m.x, z0 = m.z, fin0 = m.fin, out0 = m.out;
         obStep(L, m, inp, dt, t, all); if (ns > 1) { obTick(L, t); inp.jump = inp.dive = 0; obStep(L, m, inp, dt, t, all); }
-        if (m.jumps > j0) sfx.rope(); if (m.dives > d0) sfx.whoosh(); if (m.hits > h0) { sfx.hit(); fx.vib(45); } if (m.bonk > k0) { sfx.drum(); fx.vib(25); } if (m.falls > f0) sfx.die();
+        if (m.jumps > j0) sfx.rope(); if (m.dives > d0) sfx.whoosh(); if (m.hits > h0) { sfx.hit(); fx.vib(45); ob.shk = 1; obPop(x0, y0 + 0.9, z0, '💥', 34); if (m.by) { obFoeSay(m.by, '撞飞'); m.by = null; } } if (m.bonk > k0) { sfx.drum(); fx.vib(25); obPop(m.x, m.y + 0.7, m.z, '💥', 26); if (m.to) obBumpSay(m.to, '撞飞'); } if (m.stp > p0) { sfx.pop(); fx.vib(20); obPop(m.x, m.y, m.z, '⭐', 26); if (m.to) obBumpSay(m.to, '踩到'); } if (m.falls > f0) { sfx.die(); obPop(x0, L.finY < -2 ? 0 : Math.max(y0, -1), z0, '💦', 34); }
         if (m.fin && !fin0) { ob.finAt = now; sfx.win(); fx.vib(60); } if (m.out && !out0) { ob.finAt = now; sfx.lose(); fx.vib([60, 40, 90]); }
         if ((m.fin || m.out) && !G.q.includes(me.id) && !G.x.includes(me.id) && now - ob.repT > 1200) { ob.repT = now; const k = m.fin ? 'q' : 'x'; if (host) { if (!ob.pend[k].includes(me.id)) ob.pend[k].push(me.id); } else obNow({ t: m.fin ? 'obf' : 'obx', id: me.id, r: G.round }); } // 没收到就每 1.2 秒再讲一次
         if (now - ob.sent > OB.SEND) { ob.sent = now; obSend(obMsg(me.id, m, G)); }
       }
+      if (L.race && run) { let lz = 1e9; for (const b of all) if (!b.out && !b.hide && b.z < lz) lz = b.z; for (const b of all) b.ru = 1 + clamp((b.z - lz - 8) / 28, 0, 1) * (b === m ? 0.2 : 0.1); } // 落后的人脚步快一点（最多快两成）
+      if (run) { obTomStep(G, now); if (host && !ob.botsOff) obBotTom(G, now, el); }
+      if (now - (ob.tlT || 0) > 400) { ob.tlT = now; if (run) obTally(G); if (!run && host) { let hm = 0; for (const b of all) if (b.dn && !isBot(b.id)) hm = 1; if (hm) for (const id in ob.bots) if (!ob.bots[id].dn && Math.random() < 0.5) ob.bots[id].dn = 1 + Math.floor(Math.random() * 3); } } // 有人跳舞，电脑也跟着跳
+      if (run) for (const b of all) { if (b !== m && (b.hits || 0) > (b.h1 || 0)) obPop(b.x, b.y + 0.9, b.z, '💥', 24); b.h1 = b.hits || 0; if (b !== m && b.dn && b.tx == null) b.dn = 0; }
       if (host) {
         for (const id in ob.bots) { const b = ob.bots[id], bi = run && !ob.botsOff ? obBot(L, b, t, real, G, id, all) : ob.zero; obStep(L, b, bi, dt, t, all); if (ns > 1) { if (bi !== ob.zero) bi.jump = bi.dive = 0; obStep(L, b, bi, dt, t, all); } if ((b.fin || b.out) && !b.rep) { b.rep = 1; ob.pend[b.fin ? 'q' : 'x'].push(id); } if (now - (b.sent || 0) > (run ? 100 : 400)) { b.sent = now; obSend(obMsg(id, b, G)); } }
         if (L.ball && run) obBallStep(G, real, all, now);
@@ -369,16 +420,18 @@
         }
         if (!obLocal(G) && now - ob.kt > 1000) { ob.kt = now; bcast({ t: 'obk', r: G.round, e: Math.round(fx.tk(obKey(G))) }); }
       }
-      while (ob.seenQ < G.q.length) { const id = G.q[ob.seenQ++]; obFeed(`✅ ${esc(obName(id))} 过关`, id === me.id); if (id !== me.id) sfx.chip(); }
-      while (ob.seenX < G.x.length) { const id = G.x[ob.seenX++]; obFeed(`💀 ${esc(obName(id))} 掉了`, id === me.id); }
+      while (ob.seenQ < G.q.length) { const id = G.q[ob.seenQ++]; obFeed(`✅ ${esc(obName(id))} 过关`, id === me.id); if (id !== me.id) sfx.chip(); const lf = G.need - G.q.length; if (L.race && m && obPlay(G, me.id) && !m.fin && lf > 0 && lf <= 2 && G.need > 1) { obSay(`⚠️ 只剩 ${lf} 个名额，快冲！`, 1800, 1); sfx.go(); } }
+      while (ob.seenX < G.x.length) { const id = G.x[ob.seenX++]; obFeed(`💀 ${esc(obName(id))} 掉了`, id === me.id); const lf = G.alive.length - G.x.length - G.need; if (m && obPlay(G, me.id) && !m.out && lf === 1) { obSay(G.need === 1 ? '⚔️ 最后 2 个，单挑！' : '😱 再掉 1 个就过关，撑住！', 1900, 1); sfx.go(); } }
+      if (run && m && now - ob.lastSay > 6000 && obPlay(G, me.id) && !m.fin) { const B = ob.ball, w = B && G.team ? (G.team[me.id] === 1 ? -B.z : B.z) : 0; if (w > 8) { ob.lastSay = now; obSay('🚨 球快过我们的线了，快推！', 1600, 1); sfx.err(); } else if (w < -9) { ob.lastSay = now; obSay('🔥 快赢了，再推一下！', 1500); } else if (L.race && el > 8 && m.ru > 1.12) { ob.lastSay = now + 6000; obSay('💨 你在后面，脚底生风！追上去', 1600); } }
       const mine = m && G.alive.includes(me.id); ob.flip = L.ball && mine && G.team && G.team[me.id] === 1 ? -1 : 1; ob.spec = !mine || ((m.out || m.fin) && now - ob.finAt > 1600);
       if (ob.spec) { const c = obCands(G); if (!ob.watch || !c.includes(ob.watch)) ob.watch = c[0] || null; }
     }
+    if (!over && L.race && m) { let n = 1 + G.q.filter(id => id !== me.id).length; for (const b of all) if (b !== m && !b.hide && !G.q.includes(b.id) && b.z < m.z) n++; ob.plc = m.fin ? 0 : n; } else ob.plc = 0;
     const f = over ? ob.bots[G.rank[0]] : ob.spec ? obOf(ob.watch) || m : m; ob.fb = f || null; // 镜头跟的那一颗
     if (over) ob.flip = 1; const ar = over || L.race ? 1 : L.ball ? 0.75 : 0.6; // 场地关：镜头不完全跟人，往场地中间靠一点（看得到更多）
     const fxp = f ? f.x * ar : 0, fyp = f ? Math.max(f.y, -2.5) : 0, fzp = f ? f.z * ar : 0;
     if (!ob.cam) ob.cam = { x: fxp, y: fyp, z: fzp }; else { const k = Math.min(1, real * 7); ob.cam.x += (fxp - ob.cam.x) * k; ob.cam.y += (fyp - ob.cam.y) * Math.min(1, real * 4); ob.cam.z += (fzp - ob.cam.z) * k; }
-    obDraw(G, t, real, over);
+    ob.shk = Math.max(0, ob.shk - real * 3.2); obDraw(G, t, real, over);
     if (now - ob.hud > 100) { ob.hud = now; obHud(G, el, over); }
   }
   // ── HUD（DOM，每 100ms 更新一次；内容一样就不动 DOM）──
@@ -395,15 +448,16 @@
     if (over) { if (fx.t('obOver:' + G.seed) < 2700 && G.win) h = `<h5>👑 ${esc(obName(G.win))} 是布丁王！</h5>`; }
     else if (el < 0) {
       const prev = G.round > 1 ? (G.hist || [])[G.round - 2] : null;
-      if (prev && el < -(OB.CDN - OB.RES)) h = `<h5>第 ${G.round - 1} 关结束</h5><p>✅ 过关：${names(prev.q)}</p><p class="m">😵 淘汰：${names(prev.x)}</p>${prev.q.includes(me.id) ? '<p class="w">你过关了！🎉</p>' : prev.x.includes(me.id) ? '<p class="w">你淘汰了，留下来看，按表情加油</p>' : ''}`;
-      else { const rule = K.team ? `赢的那队过关${myT != null ? ` · 你是${OB_TN[myT]}，把球往前推过${myT ? '红' : '蓝'}线` : ''}` : G.need === 1 ? (K.race ? '🏆 决赛：第一个到终点的就是布丁王' : '🏆 决赛：留到最后的就是布丁王') : K.race ? `前 ${G.need} 名到终点的过关` : `留到最后的 ${G.need} 个过关`; h = `<h5>第 ${G.round} 关 · ${K.e} ${K.n}</h5><p>${K.tip}</p><p class="w">${rule}</p><h4>${Math.max(1, Math.ceil(-el))}</h4>`; }
+      if (prev && el < -(OB.CDN - OB.RES)) h = `<h5>第 ${G.round - 1} 关结束</h5><p>✅ 过关：${names(prev.q)}</p><p class="m">😵 淘汰：${names(prev.x)}</p>${prev.q.includes(me.id) ? '<p class="w">你过关了！🎉</p>' : prev.x.includes(me.id) ? '<p class="w">你淘汰了，留下来丢 🍅 整他们</p>' : ''}`;
+      else { const rule = K.team ? `赢的那队过关${myT != null ? ` · 你是${OB_TN[myT]}，把球往前推过${myT ? '红' : '蓝'}线` : ''}` : G.need === 1 ? (K.race ? '🏆 决赛：第一个到终点的就是布丁王' : '🏆 决赛：留到最后的就是布丁王') : K.race ? `前 ${G.need} 名到终点的过关` : `留到最后的 ${G.need} 个过关`; h = `<h5>第 ${G.round} 关 · ${K.e} ${K.n}</h5><p>${K.tip}</p><p class="w">${rule}</p><p class="m">等的时候按跳 = 跳舞 🕺</p><h4>${Math.max(1, Math.ceil(-el))}</h4>`; }
     } else if (m && G.alive.includes(me.id)) {
-      if (m.fin && now - ob.finAt < 2600) h = '<h5>✅ 你过关了！</h5><p class="m">看看别人怎么摔</p>';
-      else if (m.out && now - ob.finAt < 2600) h = '<h5>😵 你掉下去了</h5><p class="m">留下来看，按表情加油</p>';
+      if (m.fin && now - ob.finAt < 2600) h = '<h5>✅ 你过关了！</h5><p class="m">按 🍅 丢还在跑的人</p>';
+      else if (m.out && now - ob.finAt < 2600) h = '<h5>😵 你掉下去了</h5><p class="m">按 🍅 丢还没掉的人，报仇</p>';
       else if (el < 1.1) h = '<h4 style="margin:0">冲！</h4>';
     }
     const msg = q('obMsg'); if (msg && ob.msgH !== h) { ob.msgH = h; msg.innerHTML = h; msg.classList.toggle('on', !!h); }
-    const who = q('obWhoN'); if (who) { const t1 = ob.watch ? '👀 ' + pname(ob.watch) : '👀 没有人了', t2 = !G.ids.includes(me.id) ? '旁观' : !G.alive.includes(me.id) ? '你淘汰了' : m && m.fin ? '你过关了' : m && m.out ? '你掉下去了' : ''; if (ob.whoH !== t1 + t2) { ob.whoH = t1 + t2; who.textContent = t1; const s2 = q('obWhoS'); if (s2) s2.textContent = t2; } }
+    { const n = ob.note, s = !h && n && n.t > now ? n.h : '', sy = q('obSay'); if (sy && ob.sayH !== s) { ob.sayH = s; sy.classList.remove('on'); if (s) { sy.innerHTML = s; void sy.offsetWidth; sy.classList.add('on'); } } const tb = q('obTom'); if (tb) { tb.classList.toggle('no', !(G.ids.includes(me.id) && ob.spec && !over)); tb.style.setProperty('--cd', clamp((ob.tomT - now) / OB.TOM, 0, 1).toFixed(2)); } }
+    const who = q('obWhoN'); if (who) { const t1 = ob.watch ? '👀 ' + pname(ob.watch) : '👀 没有人了', t2 = !G.ids.includes(me.id) ? '旁观' : !G.alive.includes(me.id) ? '你淘汰了 · 丢🍅整他' : m && m.fin ? '你过关了' : m && m.out ? '你掉下去了' : ''; if (ob.whoH !== t1 + t2) { ob.whoH = t1 + t2; who.textContent = t1; const s2 = q('obWhoS'); if (s2) s2.textContent = t2; } }
     const feed = q('obFeed'); if (feed) { const live = ob.feed.filter(f => now - f.t < 4500); if (live.length !== ob.feed.length || ob.feedDirty) { ob.feed = live; ob.feedDirty = 0; feed.innerHTML = live.map(f => `<div class="${f.me ? 'me' : ''}">${f.h}</div>`).join(''); } }
     const dv = q('obDive'); if (dv && m) dv.style.setProperty('--cd', clamp(m.dcd / OB.DCD, 0, 1).toFixed(2));
   }
@@ -414,10 +468,20 @@
     if (ob.r3 && t > 1 && dt > 0) { ob.ema = (ob.ema || 0.016) * 0.97 + dt * 0.03; if (ob.ema > OB.SLOW) ob3Off(); } // 太卡（< 18 帧）就换 2D：顺比好看重要
     let P; if (ob.r3) { P = ob3Draw(G, t, dt, over); if (gfxWait(ob.r3)) P = ob2Draw(ctx, G, t, W, H, over); else ctx.clearRect(0, 0, W, H); if (!P) return; } else P = ob2Draw(ctx, G, t, W, H, over);
     const ids = over ? (G.rank || []).slice(0, 3) : G.alive; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    ids.forEach((id, i) => { const b = over ? ob.bots[id] : obOf(id); if (!b || b.out || b.hide || b.fall > 0) return; const p = P(b.x, b.y + 1.45, b.z); if (p.z > 1 || p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) return;
-      const mine = id === me.id, tm = !over && G.team && G.team[id] != null ? OB_TC[G.team[id]] : null, txt = (over ? ['🥇 ', '🥈 ', '🥉 '][i] : mine ? '▼ ' : '') + obName(id);
-      ctx.font = `${mine || over ? 800 : 700} ${mine || over ? 13 : 11}px sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(txt, p.x, p.y); ctx.fillStyle = tm || (mine ? '#ffe9a8' : '#fff'); ctx.fillText(txt, p.x, p.y); });
+    ids.forEach((id, i) => { const b = over ? ob.bots[id] : obOf(id); if (!b || b.out || b.hide || b.fall > 0 || (!over && Math.min(b.vy || 0, b.nvy || 0) < -9)) return; /* 掉到平台下面的：名字不留在平台上 */ const p = P(b.x, b.y + 1.95, b.z); if (p.z > 1 || p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) return;
+      const mine = id === me.id, tm = !over && G.team && G.team[id] != null ? OB_TC[G.team[id]] : null, txt = (over ? ['🥇 ', '🥈 ', '🥉 '][i] : mine ? '▼ ' : '') + obName(id) + (id === ob.foe && !over ? ' 😡' : mine && ob.L.race && ob.plc && !over ? ' 第' + ob.plc : '');
+      rcText(ctx, txt, p.x, p.y, mine || over ? 13 : 11, mine || over ? 800 : 700, tm || (id === ob.foe && !over ? '#ff9a8a' : mine ? '#ffe9a8' : '#fff'), 'rgba(0,0,0,.65)'); });
+    obFxDraw(ctx, P, W, H);
   }
+  function obFxDraw(ctx, P, W, H) { // 💥 ⭐ 💦 和番茄：画在上面那层，3D 不用多画东西
+    const now = performance.now(); ctx.textBaseline = 'middle';
+    for (const a of ob.toms) { if (a.hit) continue; const k = clamp((now - a.t) / OB.TF, 0, 1), c = P(a.x, a.y + 0.06, a.z), rx = P(a.x + 1.2, a.y + 0.06, a.z), rz = P(a.x, a.y + 0.06, a.z + 1.2); if (c.z > 1 || c.z < -1) continue; const me1 = a.to === me.id;
+      ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(now / 90)); ctx.fillStyle = 'rgba(255,60,50,.3)'; ctx.strokeStyle = me1 ? '#ff2d1f' : '#ff8a7a'; ctx.lineWidth = me1 ? 4 : 2.5; ctx.beginPath(); ctx.ellipse(c.x, c.y, Math.max(6, Math.abs(rx.x - c.x)), Math.max(3, Math.abs(rz.y - c.y)), 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+      const s = Math.max(20, Math.abs(rx.x - c.x) * 0.95), sx = a.by === me.id ? W / 2 : c.x + (c.x < W / 2 ? 1 : -1) * W * 0.4, sy = a.by === me.id ? H * 0.85 : -20, x = sx + (c.x - sx) * k, y = sy + (c.y - sy) * k - Math.sin(k * Math.PI) * H * 0.16; ctx.save(); ctx.translate(x, y); ctx.rotate(k * 9); ctx.font = Math.round(s * (1.5 - 0.5 * k)) + 'px sans-serif'; ctx.fillText('🍅', 0, 0); ctx.restore(); }
+    for (let i = ob.pops.length - 1; i >= 0; i--) { const a = ob.pops[i], k = (now - a.t) / 480; if (k >= 1) { ob.pops.splice(i, 1); continue; } const p = P(a.x, a.y + k * 0.7, a.z); if (p.z > 1 || p.z < -1) continue; ctx.globalAlpha = 1 - k * k; ctx.font = Math.round(a.s * (0.6 + Math.sin(Math.min(1, k * 2) * 1.57) * 0.7)) + 'px sans-serif'; ctx.fillText(a.e, p.x, p.y); }
+    ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+  }
+  function obHead(id, m) { const k = id + m, H = ob.hd; if (!H[k]) { H[k] = new Image(); chxImgSoon(id, 64, m, u => { if (H[k]) H[k].src = u; }); } const im = H[k].complete && H[k].naturalWidth ? H[k] : H[id] || null; if (im) H[id] = im; return im; }
   function ob2Draw(ctx, G, t, W, H, over) { // 2D 斜俯视（3D 载不到 / 太卡）：远的在上面，高的往上画
     const L = ob.L, c = ob.cam || { x: 0, y: 0, z: 0 }, s = Math.min(W / 13, H / 14), ox = W / 2, oy = H * (L.race ? 0.64 : 0.55), kz = 0.62, ky = 0.8;
     const fl = ob.flip || 1, P = (x, y, z) => ({ x: ox + (x - c.x) * fl * s, y: oy + ((z - c.z) * fl * kz - (y - c.y) * ky) * s, z: 0.5 }), hex = n => '#' + n.toString(16).padStart(6, '0');
@@ -442,12 +506,13 @@
       ctx.save(); ctx.translate(p.x, p.y - (lie ? h * 0.3 : 0)); if (lie) ctx.rotate(b.st > 0 ? b.roll : 1.2 * (Math.sin(b.yaw) >= 0 ? 1 : -1));
       ctx.fillStyle = pcolor(id); ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0); ctx.lineTo(w * 0.68, -h); ctx.lineTo(-w * 0.68, -h); ctx.closePath(); ctx.fill();
       ctx.fillStyle = G.team && G.team[id] != null && !over ? OB_TC[G.team[id]] : '#6b3d16'; ctx.fillRect(-w * 0.7, -h - s * 0.1, w * 1.4, s * 0.14);
-      ctx.fillStyle = '#1a1210'; const ex = Math.sin(b.yaw) * w * 0.25; ctx.beginPath(); ctx.arc(ex - w * 0.26, -h * 0.6, s * 0.06, 0, 6.2832); ctx.arc(ex + w * 0.26, -h * 0.6, s * 0.06, 0, 6.2832); ctx.fill(); ctx.restore();
+      const hd = obHead(id, obMood(G, id, b, t, over)), z = s * 1.15; if (hd) ctx.drawImage(hd, -z / 2, -h - z * 0.62, z, z); else { ctx.fillStyle = '#1a1210'; const ex = Math.sin(b.yaw) * w * 0.25; ctx.beginPath(); ctx.arc(ex - w * 0.26, -h * 0.6, s * 0.06, 0, 6.2832); ctx.arc(ex + w * 0.26, -h * 0.6, s * 0.06, 0, 6.2832); ctx.fill(); } ctx.restore();
     }
     return P;
   }
   // ── 3D ──
-  function ob3Off() { if (!ob || !ob.r3) return; try { ob.r3.renderer.dispose(); ob.r3.renderer.domElement.remove(); } catch {} ob.r3 = null; ob.no3d = 1; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
+  function obWhoOff(r3) { for (const id in r3.who) { const w = r3.who[id]; try { if (w.a) w.a.dispose(); if (w.hat) w.hat.geometry.dispose(); } catch {} } r3.who = {}; }
+  function ob3Off() { if (!ob || !ob.r3) return; obWhoOff(ob.r3); try { ob.r3.renderer.dispose(); ob.r3.renderer.domElement.remove(); } catch {} ob.r3 = null; ob.no3d = 1; fx.toast('手机有点卡，换成 2D 画面（比较顺）'); }
   function ob3Tex(draw, w, h) { const T = THREE, c = document.createElement('canvas'); c.width = w || 64; c.height = h || 64; draw(c.getContext('2d'), c.width, c.height); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.RepeatWrapping; return tx; }
   function ob3Init() {
     if (!ob || ob.r3 || ob.no3d || !window.THREE) return; const T = THREE; let renderer;
@@ -455,33 +520,50 @@
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); renderer.jkSoft().domElement.className = 'ob3d';
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, 0.1, 400), LM = c => new T.MeshLambertMaterial({ color: c });
     scene.add(new T.HemisphereLight(0xffffff, 0xd8c4a0, 2.1)); const sun = new T.DirectionalLight(0xfff1d6, 1.5); sun.position.set(-30, 60, 40); scene.add(sun);
-    const geo = { box: new T.BoxGeometry(1, 1, 1), body: new T.CylinderGeometry(0.29, 0.43, 0.72, 14), cap: new T.CylinderGeometry(0.31, 0.3, 0.11, 14), ball: new T.SphereGeometry(1, 16, 12), sh: new T.CircleGeometry(0.46, 14), cyl: new T.CylinderGeometry(1, 1, 1, 14), cone: new T.ConeGeometry(1, 1, 8), disc: new T.CylinderGeometry(1, 0.94, 0.6, 44) };
+    const geo = { box: new T.BoxGeometry(1, 1, 1), ball: new T.SphereGeometry(1, 16, 12), sh: new T.CircleGeometry(0.46, 14), cyl: new T.CylinderGeometry(1, 1, 1, 14), disc: new T.CylinderGeometry(1, 0.94, 0.6, 44) };
     const chk = ob3Tex((x, w) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, w); x.fillStyle = '#e4dccb'; x.fillRect(0, 0, w / 2, w / 2); x.fillRect(w / 2, w / 2, w / 2, w / 2); });
     const stripe = ob3Tex((x, w) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, w); x.fillStyle = '#e5484d'; x.fillRect(0, 0, w / 2, w); }); stripe.repeat.set(1, 6);
     const flag = ob3Tex((x, w) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, w); x.fillStyle = '#1a1210'; x.fillRect(0, 0, w / 2, w / 2); x.fillRect(w / 2, w / 2, w / 2, w / 2); }); flag.repeat.set(8, 1);
     const pie = ob3Tex((x, w) => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#fff3cf' : '#f0c98a'; x.beginPath(); x.moveTo(w / 2, w / 2); x.arc(w / 2, w / 2, w, i * Math.PI / 6, (i + 1) * Math.PI / 6); x.fill(); } x.strokeStyle = '#c98a3c'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 4, 0, 6.2832); x.stroke(); }, 256, 256);
     const bt = ob3Tex((x, w) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, w); x.fillStyle = '#f2c14e'; for (let i = 0; i < 4; i++) x.fillRect(i * w / 4, 0, w / 8, w); x.fillStyle = '#e5484d'; x.fillRect(0, w * 0.42, w, w * 0.16); }, 128, 128);
-    const mat = { eye: new T.MeshBasicMaterial({ color: 0x1a1210 }), foot: LM(0x6b3d16), sh: new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }), red: LM(0xe5484d), dark: LM(0x5a4a3a), gold: LM(0xf2c14e), cherry: LM(0xd8243c), stripe: new T.MeshLambertMaterial({ map: stripe }), flag: new T.MeshLambertMaterial({ map: flag }), pie: new T.MeshLambertMaterial({ map: pie }), ball: new T.MeshLambertMaterial({ map: bt }), tile: new T.MeshLambertMaterial({ color: 0xffffff }), tc: OB_TC.map(c => LM(new T.Color(c))) };
-    ob.r3 = { renderer, scene, cam, T, geo, mat, chk, lv: null, tmp: [], ch: {}, W: 0, H: 0, v: new T.Vector3(), up: new T.Vector3(0, 1, 0), nv: new T.Vector3(), o: new T.Object3D(), col: new T.Color() };
+    const mat = { sh: new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }), red: LM(0xe5484d), dark: LM(0x5a4a3a), stripe: new T.MeshLambertMaterial({ map: stripe }), flag: new T.MeshLambertMaterial({ map: flag }), pie: new T.MeshLambertMaterial({ map: pie }), ball: new T.MeshLambertMaterial({ map: bt }), tile: new T.MeshLambertMaterial({ color: 0xffffff }), tc: OB_TC.map(c => LM(new T.Color(c))), vc: new T.MeshLambertMaterial({ vertexColors: true }), sc: new T.MeshBasicMaterial({ vertexColors: true }), my: new T.MeshBasicMaterial({ color: 0xffd23c, transparent: true, opacity: 0.62, depthWrite: false }) };
+    ob.r3 = { renderer, scene, cam, T, geo, mat, chk, who: {}, lv: null, tmp: [], ch: {}, W: 0, H: 0, v: new T.Vector3(), up: new T.Vector3(0, 1, 0), nv: new T.Vector3(), o: new T.Object3D(), col: new T.Color() };
     const cv = $('#obCv'); if (cv) cv.insertBefore(renderer.domElement, cv.firstChild);
     ob.dirty3 = 1;
   }
-  function ob3Char(id, G, over, first) { // 一颗布丁：身体（自己的颜色）、焦糖顶、樱桃、眼睛、脚；赢的戴皇冠
-    const r3 = ob.r3, T = r3.T, keep = o => { r3.tmp.push(o); return o; }, g = new T.Group(), tg = new T.Group(); g.add(tg);
-    const col = new T.Color(pcolor(id)), tm = !over && G.team && G.team[id] != null ? G.team[id] : null, add = (geo, m, x, y, z, sx, sy, sz) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); if (sx) o.scale.set(sx, sy || sx, sz || sx); tg.add(o); return o; };
-    add(r3.geo.body, keep(new T.MeshLambertMaterial({ color: col.clone().lerp(new T.Color(0xfff6d8), 0.1) })), 0, 0.46, 0);
-    add(r3.geo.cap, tm != null ? r3.mat.tc[tm] : keep(new T.MeshLambertMaterial({ color: col.clone().multiplyScalar(0.42) })), 0, 0.87, 0);
-    add(r3.geo.ball, r3.mat.eye, -0.125, 0.6, 0.325, 0.058); add(r3.geo.ball, r3.mat.eye, 0.125, 0.6, 0.325, 0.058);
-    add(r3.geo.ball, r3.mat.foot, -0.17, 0.07, 0.06, 0.12, 0.08, 0.16); add(r3.geo.ball, r3.mat.foot, 0.17, 0.07, 0.06, 0.12, 0.08, 0.16);
-    if (over && first) { add(r3.geo.cyl, r3.mat.gold, 0, 1.0, 0, 0.24, 0.14, 0.24); for (let i = 0; i < 5; i++) add(r3.geo.cone, r3.mat.gold, Math.sin(i * 1.2566) * 0.2, 1.14, Math.cos(i * 1.2566) * 0.2, 0.06, 0.16, 0.06); } else add(r3.geo.ball, r3.mat.cherry, 0, 0.98, 0, 0.085);
-    if (id === me.id && !over) { const mk = new T.Mesh(r3.geo.cone, r3.mat.gold); mk.scale.set(0.13, 0.26, 0.13); mk.rotation.x = Math.PI; mk.position.y = 1.9; g.add(mk); }
-    const sh = new T.Mesh(r3.geo.sh, r3.mat.sh); sh.rotation.x = -Math.PI / 2; r3.lv.add(g); r3.lv.add(sh); return { g, tg, sh, ph: Math.random() * 6 };
+  function obHatG(kind, col) { // 头上那颗：布丁（自己的颜色 + 焦糖 + 樱桃）；赢的换皇冠；海上的大布丁也是它
+    const T = ob.r3.T, C = (a, b, h, n, op) => new T.CylinderGeometry(a, b, h, n || 12, 1, !!op), c = new T.Color(col);
+    if (kind === 'crown') { const L = [[C(0.26, 0.24, 0.15, 10), 0xf2c14e, 0, 0.07, 0]]; for (let i = 0; i < 5; i++) L.push([new T.ConeGeometry(0.075, 0.2, 5), i % 2 ? 0xffe08a : 0xf2c14e, Math.sin(i * 1.2566) * 0.2, 0.22, Math.cos(i * 1.2566) * 0.2]); L.push([new T.SphereGeometry(0.05, 6, 5), 0xe5484d, 0, 0.08, 0.25]); return rcMerge(L); }
+    return rcMerge([[C(0.2, 0.3, 0.25, 12, 1), c.clone().lerp(new T.Color(0xfff6d8), 0.12), 0, 0.125, 0], [C(0.215, 0.225, 0.07), c.clone().multiplyScalar(0.4), 0, 0.27, 0], [new T.SphereGeometry(0.062, 7, 5), 0xd8243c, 0, 0.35, 0]]);
+  }
+  function ob3Char(id, G, over, first) { // 一个人：先放好位置和影子，人物一格做一个（obPerson），开始那一下不会停
+    const r3 = ob.r3, T = r3.T, g = new T.Group(), tg = new T.Group(), mine = id === me.id && !over; g.add(tg);
+    const sh = new T.Mesh(r3.geo.sh, mine ? r3.mat.my : r3.mat.sh); sh.rotation.x = -Math.PI / 2; r3.lv.add(g); r3.lv.add(sh); return { g, tg, sh, ph: Math.random() * 6, ss: mine ? 1.35 : 1, tm: !over && G.team && G.team[id] != null ? G.team[id] : null, crown: over && first ? 1 : 0, a: null };
+  }
+  function obPerson(id, ch) { // 人物一关一关沿用；队伍 / 皇冠变了只换帽子
+    const r3 = ob.r3, T = r3.T, w = r3.who[id] || (r3.who[id] = {}), key = ch.crown ? 'crown' : ch.tm != null ? OB_TC[ch.tm] : pcolor(id);
+    if (!w.a) { w.a = chx3(id, { h: OB.H, even: true, ring: false, shadow: false, outline: false, lod: 1, fast: true }); w.an = w.md = ''; }
+    if (w.key !== key) { w.key = key; const ge = obHatG(ch.crown ? 'crown' : 'pud', key); if (w.hat) { w.hat.geometry.dispose(); w.hat.geometry = ge; } else { w.hat = new T.Mesh(ge, r3.mat.vc); w.hat.position.y = -0.05; w.a.head.add(w.hat); } }
+    ch.a = w.a; ch.w = w; w.a.g.position.set(0, -0.55, 0); w.a.g.rotation.set(0, 0, 0); ch.tg.add(w.a.g);
+  }
+  function obMood(G, id, b, t, over) { // 脸：被打晕、快掉下去怕、扑的时候认真、整到人得意、过关开心
+    if (over) return G.rank[0] === id ? 'happy' : G.rank[1] === id ? 'ok' : 'hurt'; if (b.st > 0) return 'ko'; if (b.fin || b.dn) return 'happy'; if (b.dv > 0 || b.bp > 0) return 'focus'; if (b.vy < -7 || (b.nvy || 0) < -7) return 'scared';
+    const L = ob.L, now = performance.now(), n = (b.bonk || 0) + (b.stp || 0); if (n > (b.b1 || 0)) { b.b1 = n; b.smT = now + 1600; } if ((b.falls || 0) + (b.hits || 0) > (b.f1 || 0)) { b.f1 = (b.falls || 0) + (b.hits || 0); b.anT = now + 2200; } if (now < b.smT) return 'smug';
+    if (L.tiles) { const T = L.tiles, i = Math.floor(b.x / T.s + T.m / 2), j = Math.floor(b.z / T.s + T.m / 2); if (T.drop[j * T.m + i] - t < OB.WARN) return 'scared'; } else if (L.disc && Math.hypot(b.x, b.z) > obDiscR(t) - 1.4) return 'scared';
+    for (const a of ob.toms) if (!a.hit && a.to === id) return 'wow'; return now < b.anT ? 'angry' : 'ok';
+  }
+  function obAnim(G, id, b, over, mv) { // 动作
+    if (over) return !b.gnd ? 'jump' : G.rank[0] === id ? 'cheer' : G.rank[1] === id ? 'dance2' : 'cry'; if (b.st > 0) return 'fall'; if (b.dv > 0 || b.rc > 0) return 'swim'; if (b.fin) return 'dance' + (1 + Math.floor(obHash(id.length + b.x) * 3) % 3); if (b.dn) return 'dance' + b.dn;
+    if (b.bp > 0) return 'push'; const vy = b.tx != null ? b.nvy || 0 : b.vy; if (b.tx != null ? Math.abs(vy) > 2.4 : !b.gnd && Math.abs(vy) > 1) return vy > 0 ? 'jump' : 'fall'; return mv ? (b.ru > 1.12 ? 'sprint' : 'run') : 'idle';
   }
   function ob3Build(G) { // 每一关重新搭场景
     const r3 = ob.r3, T = r3.T, L = ob.L, over = G.ph === 'over'; if (r3.lv) { r3.scene.remove(r3.lv); r3.tmp.forEach(o => { try { o.dispose(); } catch {} }); }
     const lv = new T.Group(), keep = o => { r3.tmp.push(o); return o; }, mesh = (geo, m, x, y, z, sx, sy, sz, par) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); (par || lv).add(o); return o; };
-    r3.lv = lv; r3.tmp = []; r3.ch = {}; r3.scene.add(lv); ob.dirty3 = 0; r3.scene.background = new T.Color(L.sky); r3.scene.fog = new T.Fog(L.sky, 50, 170);
-    const sea = new T.Mesh(keep(new T.PlaneGeometry(700, 700)), keep(new T.MeshLambertMaterial({ color: over ? 0x120e20 : 0xc9792e }))); sea.rotation.x = -Math.PI / 2; sea.position.y = OB.KILL - 3; lv.add(sea);
+    r3.lv = lv; r3.tmp = []; r3.ch = {}; r3.scene.add(lv); ob.dirty3 = 0; { const top = new T.Color(L.sky), low = top.clone().lerp(new T.Color(over ? 0x5a3a7a : 0xfff1d0), 0.72), q = '#' + low.getHexString(), sk = rcSky('#' + top.clone().multiplyScalar(0.86).getHexString(), q, q, 0.5); keep(sk.geometry); keep(sk.material); lv.add(sk); r3.sky = sk; r3.scene.background = low; r3.scene.fog = new T.Fog(low, 55, 190); }
+    const sea = new T.Mesh(keep(new T.PlaneGeometry(700, 700)), keep(rcFlat(over ? '#120e20' : '#c9792e', r3.scene.fog))); sea.rotation.x = -Math.PI / 2; sea.position.y = OB.KILL - 3; sea.renderOrder = 2; lv.add(sea); /* 近的先画，海和天最后画：被挡住的不用涂 */
+    { const n = 16, ge = keep(obHatG('pud', 0xffffff)), im = keep(new T.InstancedMesh(ge, r3.mat.sc, n)), R = obRng(L.seed + 5), len = L.race && L.fin != null ? -L.fin : 0, CL = [0xffd86b, 0xff9db0, 0x9be3a8, 0xb9a2ff, 0xffb26b, 0x8fd0ff]; // 焦糖海上的大布丁：一次画完
+      { const N = ge.attributes.normal, K = ge.attributes.color; for (let i = 0; i < N.count; i++) { const k = 0.6 + 0.08 * N.getY(i) + 0.48 * Math.max(0, N.getX(i) * -0.384 + N.getY(i) * 0.768 + N.getZ(i) * 0.512); K.setXYZ(i, K.getX(i) * k, K.getY(i) * k, K.getZ(i) * k); } } /* 光先算好写进颜色：背景很大块，每个点都算光会发烫 */
+      for (let i = 0; i < n; i++) { const s = 26 + R() * 26, a = i / n * 6.283 + R() * 0.3, sd = i % 2 ? 1 : -1; if (len) r3.o.position.set(sd * (26 + R() * 30), OB.KILL - 3.5, 8 - i / n * (len + 50)); else r3.o.position.set(Math.cos(a) * (34 + R() * 26), OB.KILL - 3.5, Math.sin(a) * (34 + R() * 26)); R(); r3.o.rotation.set(0, 0, 0); r3.o.scale.set(s, s * (0.8 + R() * 0.5), s); r3.o.updateMatrix(); im.setMatrixAt(i, r3.o.matrix); im.setColorAt(i, r3.col.set(CL[i % CL.length])); } im.frustumCulled = false; im.renderOrder = 1; lv.add(im); r3.puds = { im, m: im.instanceMatrix.array.slice(), c: im.instanceColor.array.slice(), k: -1, n }; }
     r3.pm = L.plats.map(p => { const tx = keep(r3.chk.clone()); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(p.w / 2.2)), Math.max(1, Math.round(p.d / 2.2))); return mesh(r3.geo.box, keep(new T.MeshLambertMaterial({ color: OB_PC[p.c] || OB_PC[0], map: tx })), p.cx, p.cy - p.th / 2, p.cz, p.w, p.th, p.d); });
     r3.tiles = null; r3.disc = null; r3.bm = []; r3.hm = []; r3.ballM = null;
     if (L.tiles) { const Tl = L.tiles, im = new T.InstancedMesh(r3.geo.box, r3.mat.tile, Tl.list.length); r3.ts = []; Tl.list.forEach((q, k) => { r3.o.position.set(q.x, -0.25, q.z); r3.o.rotation.set(0, 0, 0); r3.o.scale.set(Tl.s - 0.14, 0.5, Tl.s - 0.14); r3.o.updateMatrix(); im.setMatrixAt(k, r3.o.matrix); im.setColorAt(k, r3.col.set((k + Math.floor(k / Tl.m) * (Tl.m % 2 ? 0 : 1)) % 2 ? 0xf3e3c0 : 0xe2c88e)); r3.ts[k] = 0; }); lv.add(im); r3.tiles = im; keep(im); }
@@ -492,12 +574,14 @@
     }
     r3.arch = null; if (L.fin != null) { const ag = new T.Group(), m1 = keep(r3.mat.flag.clone()), m2 = keep(r3.mat.dark.clone()); lv.add(ag); mesh(r3.geo.box, m1, 0, L.finY + 3.3, L.fin, 11.6, 0.9, 0.2, ag); mesh(r3.geo.box, m2, -5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3, ag); mesh(r3.geo.box, m2, 5.8, L.finY + 1.7, L.fin, 0.3, 3.6, 0.3, ag); r3.arch = { g: ag, mats: [m1, m2] }; mesh(r3.geo.box, r3.mat.flag, 0, L.finY + 0.02, L.fin, 11.6, 0.03, 0.7); }
     if (L.ball) { r3.ballM = mesh(r3.geo.ball, r3.mat.ball, 0, OB.BR, 0, OB.BR, OB.BR, OB.BR); mesh(r3.geo.box, r3.mat.tc[1], 0, 0.02, -14.5, 22, 0.04, 1); mesh(r3.geo.box, r3.mat.tc[0], 0, 0.02, 14.5, 22, 0.04, 1); mesh(r3.geo.box, r3.mat.dark, 0, 0.02, 0, 22, 0.04, 0.25); }
-    (over ? (G.rank || []).slice(0, 3) : G.alive).forEach((id, i) => { r3.ch[id] = ob3Char(id, G, over, i === 0); });
+    lv.children.forEach(o => { const i = r3.pm.indexOf(o); if (o !== r3.ballM && !r3.hm.some(q => q.g === o) && !r3.bm.some(q => q.g === o) && !(r3.disc && r3.disc.g === o) && !(i >= 0 && L.plats[i].mv)) { o.updateMatrix(); o.matrixAutoUpdate = false; } }); /* 不会动的东西：位置算一次就好 */
+    (over ? (G.rank || []).slice(0, 3) : G.alive).forEach((id, i) => { r3.ch[id] = ob3Char(id, G, over, i === 0); }); for (const id in r3.who) if (!r3.ch[id]) { const w = r3.who[id]; if (w.a) w.a.dispose(); if (w.hat) w.hat.geometry.dispose(); delete r3.who[id]; }
+    for (const id in r3.ch) if (r3.who[id]) obPerson(id, r3.ch[id]); // 已经做好的人马上搬过来
   }
   function ob3Draw(G, t, dt, over) {
     const r3 = ob.r3, cv = r3.renderer.domElement, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return null;
-    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 88); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
-    ob3Pose(G, t, over, W, H); const cam = r3.cam; r3.renderer.render(r3.scene, cam);
+    if (r3.W !== W || r3.H !== H) { r3.W = W; r3.H = H; r3.renderer.setSize(W, H, false); r3.cam.aspect = W / H; r3.cam.fov = clamp(2 * Math.atan(Math.tan(31 * Math.PI / 180) / (W / H)) * 180 / Math.PI, 46, 80); r3.cam.updateProjectionMatrix(); } // 直的手机也看得够宽
+    ob3Pose(G, t, over, W, H, dt); const cam = r3.cam; cam.updateMatrixWorld(); rcSkyAt(r3.sky, cam, (cam.position.y - OB.KILL + 3) / 330); obPuds(r3.puds, cam); r3.renderer.render(r3.scene, cam);
     const v = r3.v; return (x, y, z) => { v.set(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
   }
   // ── 挡到镜头的东西变透明 / 收起来 ──
@@ -518,13 +602,18 @@
       const dl = Math.hypot(qx > 0 ? qx : 0, qy > 0 ? qy : 0, qz > 0 ? qz : 0), a = (dl - (0.25 + 0.5 * sd / V.D)) / 0.35, b = 1 - (sd - 0.3) / 0.7, k = a > b ? a : b; if (k < op) op = k; }
     return op < 0 ? 0 : op;
   }
+  function obPuds(q, cam) { // 海上的大布丁：看不到的不送去画（16 个里面多半在旁边和后面）
+    const e = cam.matrixWorld.elements, M = q.m, t = Math.tan(cam.fov * 0.00872665), ax = 1 / Math.hypot(1, t * cam.aspect), ay = 1 / Math.hypot(1, t); let k = 0;
+    for (let i = 0; i < q.n; i++) { const o = i * 16, r = M[o] * 0.42, dx = M[o + 12] - e[12], dy = M[o + 13] + M[o + 5] * 0.2 - e[13], dz = M[o + 14] - e[14], d = -(dx * e[8] + dy * e[9] + dz * e[10]), x = Math.abs(dx * e[0] + dy * e[1] + dz * e[2]), y = Math.abs(dx * e[4] + dy * e[5] + dz * e[6]); if (d > -r && (x - d * t * cam.aspect) * ax < r && (y - d * t) * ay < r) k |= 1 << i; }
+    if (k === q.k) return; q.k = k; const im = q.im, A = im.instanceMatrix.array, C = im.instanceColor.array; let n = 0; for (let i = 0; i < q.n; i++) if (k >> i & 1) { for (let j = 0; j < 16; j++) A[n * 16 + j] = M[i * 16 + j]; for (let j = 0; j < 3; j++) C[n * 3 + j] = q.c[i * 3 + j]; n++; } im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
+  }
   const obOp = (mt, op) => { const tr = op < 0.995; mt.opacity = op; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; } }; // 换「透明 / 不透明」一定要 needsUpdate：不透明的着色器把 alpha 写死成 1，不重编的话 opacity 0.3 看起来还是实心
   const obFade = (grp, mats, op) => { if (grp) grp.visible = op > 0.03; for (const mt of mats) obOp(mt, op); };
-  function ob3Pose(G, t, over, W, H) { // 摆镜头和所有会动的东西（不画）。测试也用它沿着赛道走一遍，看有没有东西挡住主角
+  function ob3Pose(G, t, over, W, H, dt) { // 摆镜头和所有会动的东西（不画）。测试也用它沿着赛道走一遍，看有没有东西挡住主角
     const r3 = ob.r3; if (ob.dirty3) ob3Build(G);
     const L = ob.L, c = ob.cam || { x: 0, y: 0, z: 0 }, cam = r3.cam;
     if (over) { const a = t * 0.45; cam.position.set(c.x + Math.sin(a) * 6.5, c.y + 2.8, c.z + Math.cos(a) * 6.5); cam.lookAt(c.x, c.y + 0.9, c.z); }
-    else { const k = W < H ? 1.12 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); }
+    else { const k = W < H ? 1.02 : 1, fl = ob.flip || 1; cam.position.set(c.x, c.y + L.camH * k, c.z + L.camD * k * fl); cam.lookAt(c.x, c.y + 0.6, c.z - L.camD * (L.race ? 0.32 : 0.12) * fl); if (ob.shk > 0 && dt) { const s = ob.shk * ob.shk * 0.3; cam.position.x += Math.sin(t * 61) * s; cam.position.y += Math.sin(t * 73) * s; } }
     L.plats.forEach((p, i) => { if (p.mv) r3.pm[i].position.set(p.cx, p.cy - p.th / 2, p.cz); });
     if (r3.tiles) { const Tl = L.tiles, im = r3.tiles, o = r3.o; let ch = 0; for (let k = 0; k < Tl.list.length; k++) { const left = Tl.drop[k] - t, st = left <= -1.3 ? 3 : left <= 0 ? 2 : left < OB.WARN ? 1 : 0; if (st === r3.ts[k] && (st === 0 || st === 3)) continue; r3.ts[k] = st; ch = 1; const q = Tl.list[k], sz = st === 3 ? 0.0001 : Tl.s - 0.14;
       o.position.set(q.x, (st === 2 ? -left * left * 14 : st === 1 ? Math.sin(t * 40 + k) * 0.05 : 0) - 0.25, q.z); o.rotation.set(0, 0, st === 2 ? left * 0.8 : 0); o.scale.set(sz, 0.5, sz); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
@@ -541,13 +630,14 @@
     for (let i = 0; i < L.plats.length; i++) { const p = L.plats[i]; obOp(r3.pm[i].material, V.on ? 0.28 + 0.72 * obSeeBox(p.cx, p.cy - p.th / 2, p.cz, p.w, p.th, p.d) : 1); }
     if (r3.ballM) { const B = ob.ball; obOp(r3.ballM.material, V.on && B ? 0.35 + 0.65 * obSeeP(B.x, B.r, B.z, B.r) : 1); }
     if (r3.ballM && ob.ball) { const B = ob.ball; r3.ballM.position.set(B.x, B.r, B.z); r3.ballM.rotation.set(B.rx, 0, B.rz); }
+    if (dt) for (const id in r3.ch) if (!r3.ch[id].a) { obPerson(id, r3.ch[id]); break; }
     for (const id in r3.ch) { const ch = r3.ch[id], b = over ? ob.bots[id] : obOf(id), vis = b && !b.out && !b.hide && !(b.fall > 0); ch.g.visible = !!vis; ch.sh.visible = false; if (!vis) continue;
-      ch.g.position.set(b.x, b.y, b.z); ch.g.rotation.y = b.yaw; const sq = b.sq || 1, k = 1 / Math.sqrt(sq), wob = Math.sin(b.walk * 13); ch.tg.scale.set(k, sq, k);
-      if (b.st > 0) { ch.tg.rotation.set(b.roll, 0, Math.sin(b.roll * 0.7) * 0.5); ch.tg.position.y = 0.4; }
-      else if (b.dv > 0 || b.rc > 0) { ch.tg.rotation.set(1.3, 0, 0); ch.tg.position.y = 0.3; }
-      else if (b.fin) { ch.tg.rotation.set(0, 0, Math.sin(t * 7 + ch.ph) * 0.2); ch.tg.position.y = Math.abs(Math.sin(t * 6 + ch.ph)) * 0.3; }
-      else { ch.tg.rotation.set(0, 0, wob * 0.1); ch.tg.position.y = Math.abs(wob) * 0.05; }
-      const gy = obGround(L, b.x, b.z, t, b.y + 0.5); if (gy > -90) { ch.sh.visible = true; ch.sh.position.set(b.x, gy + 0.05, b.z); const sc = clamp(1 - (b.y - gy) * 0.16, 0.45, 1); ch.sh.scale.set(sc, sc, sc); } }
+      ch.g.position.set(b.x, b.y, b.z); const sq = b.sq || 1, k = 1 / Math.sqrt(sq); let dy = b.yaw - (ch.yw == null ? b.yaw : ch.yw); dy = ((dy + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; ch.yw = b.yaw - dy * (dt ? Math.exp(-16 * dt) : 0); ch.g.rotation.y = ch.yw; /* 转身有一点过程，不会一格就翻过去 */
+      ch.tg.scale.set(k, sq, k); ch.tg.position.y = 0.55 * sq;
+      if (b.st > 0) { ch.tg.rotation.set(b.roll, 0, Math.sin(b.roll * 0.7) * 0.5); ch.tg.position.y = 0.6; } else ch.tg.rotation.set(0, 0, 0);
+      if (ch.a && dt) { const a = ch.a, w = ch.w, mv = b.walk - (ch.wk || 0) > dt * 0.25; ch.wk = b.walk; const an = obAnim(G, id, b, over, mv), md = obMood(G, id, b, t, over); if (w.an !== an) { w.an = an; a.set(an); } if (w.md !== md) { w.md = md; a.face(md); }
+        const hs = clamp(1 + (sq - 1) * 2.4 + (b.st > 0 ? Math.sin(t * 26) * 0.25 : mv ? Math.sin(b.walk * 26) * 0.07 : 0), 0.5, 1.8), hk = 1 / Math.sqrt(hs); w.hat.scale.set(hk, hs, hk); w.hat.rotation.z = Math.sin(t * 9 + ch.ph) * (mv ? 0.09 : 0.03); rcSee(a, ch.tg, cam, b.x, b.y + 0.6, b.z); a.tick(dt, b === ob.fb || over); }
+      const gy = obGround(L, b.x, b.z, t, b.y + 0.5); if (gy > -90) { ch.sh.visible = true; ch.sh.position.set(b.x, gy + 0.05, b.z); const sc = clamp(1 - (b.y - gy) * 0.16, 0.45, 1) * ch.ss; ch.sh.scale.set(sc, sc, sc); } }
   }
   function obSim(kind, seed, n, secs, lv) { // 测试 / 调难度用：不画画面，让 n 个电脑跑一关，回传谁第几秒过关 / 掉下去
     const keepOb = ob, L = obLevel(kind, seed, n), G = { team: {}, kind, lv, round: 1 }, all = [], dt = 1 / 30, res = { fin: [], out: [], falls: 0, hits: 0, bw: null, ballZ: 0 };
@@ -563,7 +653,7 @@
   const obTeams = ids => { const o = [...shuffle(ids.filter(id => !isBot(id))), ...shuffle(ids.filter(id => isBot(id)))], tm = {}; o.forEach((id, i) => (tm[id] = i % 2)); return tm; };
   GAMES.rush = {
     icon: '🍮', name: '布丁大闯关', sub: '8 颗布丁闯 3 关：慢的、掉下去的淘汰，最后一颗戴皇冠', tags: ['动作', '派对'], color: '#e2a94a', min: 1, max: 12, chips: false, full: true, fresh: 3,
-    how: '大家都是一颗会抖的布丁，一起闯 3 关，每一关玩法随机。赛跑关：先到终点的过关，掉下去会回到存档点。生存关：掉下去就淘汰，留到最后的过关。推大球：分红蓝两队，把大球推过对面的底线，赢的那队过关。第 3 关是决赛，赢的戴皇冠。左边摇杆走路，⬆️ 跳，💨 扑（往前冲一下，撞到别人会把他撞飞）。被转转棒、大锤打到会滚好几圈。淘汰了可以继续看，按表情帮朋友加油。人不够电脑补到 8 颗；一个人也能玩，不用网络。',
+    how: '每个人头上顶着一颗会抖的布丁，一起闯 3 关，每一关玩法随机。赛跑关：先到终点的过关，掉下去会回到存档点。生存关：掉下去就淘汰，留到最后的过关。推大球：分红蓝两队，把大球推过对面的底线，赢的那队过关。第 3 关是决赛，赢的戴皇冠。左边摇杆走路，⬆️ 跳，💨 扑（往前冲一下，撞到别人会把他撞飞）。被转转棒、大锤打到会滚好几圈。从上面跳到别人头上会弹很高。落后的人脚步会快一点。淘汰了可以丢 🍅 整还在玩的人（看到红圈就走开）。倒数的时候按跳会跳舞。人不够电脑补到 8 颗；一个人也能玩，不用网络。',
     defaults: { fill: 8, lv: 'mid' },
     settings(V) {
       const o = gopt(V, 'rush'), f = [8, 10, 12].includes(+o.fill) ? +o.fill : 8, lv = ['easy', 'mid', 'hard'].includes(o.lv) ? o.lv : 'mid';
@@ -585,26 +675,27 @@
       if (m.t === 'obm' && m.id !== me.id && m.r === G.round && ob.round === G.round) { const p = ob.pos[m.id]; if (p) obNet(p, m); }
       if (m.t === 'obk' && role !== 'host' && m.r === G.round && ob.round === G.round) { const d = (m.e - fx.tk(obKey(G))) / 1000; ob.off = ob.offN ? Math.max(ob.off, d) : d; ob.offN++; } // 跟房主对钟：取最大的差（= 路上最快的那一次）
       if ((m.t === 'obf' || m.t === 'obx') && role === 'host' && m.r === G.round && G.alive.includes(m.id) && ob.round === G.round) { const k = m.t === 'obf' ? 'q' : 'x'; if (!ob.pend[k].includes(m.id) && !G.q.includes(m.id) && !G.x.includes(m.id)) ob.pend[k].push(m.id); }
+      if (m.t === 'obr' && m.r === G.round && ob.round === G.round && m.by !== me.id && G.ids.includes(m.by) && G.alive.includes(m.to) && !G.alive.includes(m.by) + G.q.includes(m.by) + G.x.includes(m.by) && [m.x, m.y, m.z].every(Number.isFinite)) { const now = performance.now(), k = 'tm' + m.by; if (now - (ob[k] || -1e9) > 1500) { ob[k] = now; obTom(m); } }
       if (m.t === 'obs' && role !== 'host' && ob.ball && m.r === G.round) { const B = ob.ball; B.tx = m.x; B.tz = m.z; B.vx = m.vx; B.vz = m.vz; B.nt = performance.now(); }
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over';
-      const row = (id, i) => { const o = (g.out || {})[id]; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${i === 0 ? '👑 布丁王' : o ? `<small>第 ${o.r} 关淘汰</small>` : ''}</b></div>`; };
-      const end = done ? `<div class="endcard ob-end" id="obEnd"><h3>👑 ${esc(obName(g.win))} 是布丁王</h3><p class="sub">${g.ids.length} 颗布丁 · ${(g.hist || []).map(h => OB_K[h.k].e + ' ' + OB_K[h.k].n).join(' → ')}</p>${(g.rank || []).map(row).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="obAgain">再来一局</button><button class="btn" id="obLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
+      const row = (id, i) => { const o = (g.out || {})[id]; return `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}${rcFunH(g, id)}</span><b>${i === 0 ? '👑 布丁王' : o ? `<small>第 ${o.r} 关淘汰</small>` : ''}</b></div>`; };
+      const end = done ? `<div class="endcard ob-end" id="obEnd"><h3>👑 ${esc(obName(g.win))} 是布丁王</h3><p class="sub">${[g.ids.length + ' 颗布丁', (g.hist || []).map(h => OB_K[h.k].e + ' ' + OB_K[h.k].n).join(' → ')].filter(Boolean).join(' · ')}</p>${(g.rank || []).map(row).join('')}<div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="obAgain">再来一局</button><button class="btn" id="obLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '';
       const pad = inG && !done && g.alive.includes(V.you) ? '<div class="ob-pad" id="obPad"><div class="ob-joy" id="obJoy"><b id="obKnob"></b></div><div class="ob-btns"><button class="ob-b di" id="obDive"><span>💨</span><small>扑</small></button><button class="ob-b ju" id="obJump"><span>⬆️</span><small>跳</small></button></div></div>' : '';
-      const spec = !done ? `<div class="ob-spec" id="obSpec"><div class="ob-who" id="obWho"><button id="obPrev" aria-label="上一个">◀</button><span id="obWhoN">👀</span><small id="obWhoS"></small><button id="obNext" aria-label="下一个">▶</button></div><div class="ob-emo" id="obEmo">${OB_EMO.map(e => `<button data-obe="${e}">${e}</button>`).join('')}</div></div>` : '';
-      const hud = '<div class="ob-hud"><div class="ob-chip ob-info" id="obInfo"></div><div class="ob-chip ob-mid" id="obMid"></div><div class="ob-feed" id="obFeed"></div><div class="ob-msg" id="obMsg"></div></div>';
+      const spec = !done ? `<div class="ob-spec" id="obSpec"><div class="ob-who" id="obWho"><button id="obPrev" aria-label="上一个">◀</button><span id="obWhoN">👀</span><small id="obWhoS"></small><button id="obNext" aria-label="下一个">▶</button></div><div class="ob-emo" id="obEmo">${OB_EMO.map(e => `<button data-obe="${e}">${e}</button>`).join('')}<button id="obTom" class="no" aria-label="丢番茄">🍅</button></div></div>` : '';
+      const hud = '<div class="ob-hud"><div class="ob-chip ob-info" id="obInfo"></div><div class="ob-chip ob-mid" id="obMid"></div><div class="ob-feed" id="obFeed"></div><div class="ob-say" id="obSay"></div><div class="ob-msg" id="obMsg"></div></div>';
       return {
         html: `<div class="cv" id="obCv">${hud}${pad}${spec}${end}</div>`,
         bind() {
           const s = obSetup(V), cv = $('#obCv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); cv.classList.toggle('spec', !!s.spec && !done); cv.classList.toggle('over', done); }
-          s.msgH = s.infoH = s.midH = s.whoH = null; s.feedDirty = 1; s.hud = 0;
+          s.sayH = s.msgH = s.infoH = s.midH = s.whoH = null; s.feedDirty = 1; s.hud = 0;
           on('obAgain', lobby.start); on('obLobby', lobby.toLobby);
           const joy = $('#obJoy');
           if (joy) { const mv = e => { const b = joy.getBoundingClientRect(), jr = b.width * 0.32, dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy), k = Math.min(1, jr / (d || 1)), kn = $('#obKnob'); if (kn) kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; s.joy = d > 6 ? { x: dx / d * Math.min(1, d / jr), y: dy / d * Math.min(1, d / jr) } : null; };
             joy.onpointerdown = e => { e.preventDefault(); sfx.unlock(); try { joy.setPointerCapture(e.pointerId); } catch {} s.joyPid = e.pointerId; joy.classList.add('on'); mv(e); }; joy.onpointermove = e => { if (s.joyPid === e.pointerId) mv(e); }; }
           const tap = (id, f) => { const b = $(id); if (b) b.onpointerdown = e => { e.preventDefault(); sfx.unlock(); f(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }; };
-          tap('#obJump', () => { s.jq = 1; }); tap('#obDive', () => { s.dq = 1; }); tap('#obPrev', () => obWatchNext(-1)); tap('#obNext', () => obWatchNext(1));
+          tap('#obJump', () => { s.jq = 1; }); tap('#obDive', () => { s.dq = 1; }); tap('#obTom', () => { const G = obG(), now = performance.now(); if (!G || !s.watch || now < s.tomT || !obCanTom(G) || !obLive()) return; if (obThrow(G, me.id, s.watch)) { s.tomT = now + OB.TOM; sfx.whoosh(); fx.vib(15); } }); tap('#obPrev', () => obWatchNext(-1)); tap('#obNext', () => obWatchNext(1));
           $$('[data-obe]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); sfx.unlock(); obCheer(b.dataset.obe); }));
           if (done) { const e = $('#obEnd'); if (e && fx.t('obOver:' + g.seed) > 3300) e.classList.add('now'); if (fx.once('obDone:' + g.seed)) { if (g.win === V.you) { sfx.big(); fx.confetti(); } else { sfx.win(); fx.confetti(40); } } }
         },

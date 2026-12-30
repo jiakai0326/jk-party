@@ -34,6 +34,7 @@
       return false;
     },
     wolf(st, off) {
+      if (w3Due(st.g)) return w3Time(st); // 太久没有动（g_three1.js）
       const g = st.g, live = g.ids.filter(id => g.alive[id]), of = r => live.find(id => g.roles[id] === r);
       if (g.ph === 'n_w') { const ws = live.filter(id => g.roles[id] === 'w'), l = ws.filter(id => off(id) && !g.wv[id]); if (!l.length) return false; const lead = ws.find(id => g.wv[id]); if (!lead && ws.some(id => !off(id))) return false; const v = lead ? g.wv[lead] : kt.pick(live.filter(id => g.roles[id] !== 'w')); l.forEach(id => (g.wv[id] = v)); if (ws.every(id => g.wv[id])) { g.victim = kt.pick(kt.tally(g.wv).top); wwStep(st, 'n_s'); } return; }
       if (g.ph === 'n_s' || g.ph === 'n_s2') { if (!off(of('s') || g.ids.find(id => g.roles[id] === 's'))) return false; wwStep(st, 'n_h'); return; }
@@ -75,7 +76,7 @@
     },
     mind(st, off) { // 不在的人手上那张刚好是下一张，才帮他出（不会害大家扣命）
       const g = st.g; if (g.ph !== 'play') return false; if (g.vote && awHere(mindVoters(g), off).every(id => g.vote.ok[id])) return mindStar(st);
-      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0]) : false;
+      const all = g.ids.filter(id => g.hands[id].length).sort((a, b) => (g.hands[a][0] - g.hands[b][0]) * (g.down ? -1 : 1)); return all.length && off(all[0]) ? mindPlay(st, all[0], g.hands[all[0]][0], g.level) : false;
     },
     avalon(st, off) {
       const g = st.g, l = g.order.filter(off); if (!l.length) return false;
@@ -198,7 +199,7 @@
     diff: awCo(null), herd: awCo(null), // 找不同：只剩一个人就快点提示；赶羊：他的狗收起来
   });
   for (const k in AWAY_FAST) AWAY_DUE_CO[k] = awCoDue;
-  const AWAY_DUE = { insider: g => g.ph === 'ask' && rNow() > g.end + 2500, defuse: g => g.ph === 'run' && rNow() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
+  const AWAY_DUE = { wolf: g => w3Due(g), insider: g => g.ph === 'ask' && rNow() > g.end + 2500, defuse: g => g.ph === 'run' && rNow() - g.st0 > g.tl * 1000 + 2500 }; // 没有人断线也要看的
   function awNote(t) { // 一行小字，放在画面外面自己一层：不会让游戏重画
     if (t === awTxt) return; awTxt = t; let e = $('#awayN'); if (!e) { if (!t) return; e = document.createElement('div'); e.id = 'awayN'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.hidden = !t;
   }
