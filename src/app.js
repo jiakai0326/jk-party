@@ -2736,18 +2736,18 @@
     const cd = document.querySelector('#tgCd'); if (cd) { cd.textContent = el < 0 ? Math.max(1, c) : el < 0.8 ? '拉！' : ''; cd.style.display = el < 0.8 && g.ph === 'run' ? '' : 'none'; }
     if (g.ph !== 'run') return;
     const run = el >= 0 && el < g.dur;
-    if (!run && el > 0 && !tg.fl) { tg.fl = 1; if (tg.n[me.id]) bcast({ t: 'tg', n: { [me.id]: tg.n[me.id] } }); } // 时间到：把最后不到 0.3 秒点的也送出去，房主等一下才结算（最后 5 秒每下算 2 下，会翻盘）
+    if (!run && el > 0 && g.ids.includes(me.id) && now - (tg.fl || -1e9) > 900) { tg.fl = now; bcast({ t: 'tg', n: { [me.id]: tg.n[me.id] || 0 }, f: me.id }); } // 时间到：每部手机讲一次总数（没出成绩就每 0.9 秒再讲），房主听到了才结算（最后 5 秒每下算 2 下，会翻盘）
     if (run && role === 'host') for (const id of g.ids) if (isBot(id)) { tg.bot[id] = Math.max(tg.bot[id] || 0, tg.n[id] || 0) + (4.5 + ((id.charCodeAt(5) || 0) % 4) + Math.random() * 2) * 0.05 * (tgX2(el, g.dur) ? 2 : 1); tg.n[id] = Math.floor(tg.bot[id]); }
     const { pos, t } = tgPos(g, tg.n);
     tg.pos = pos; tgHud(g, el, run, pos);
     set('tgA', Math.round(t[0] * 10) / 10); set('tgB', Math.round(t[1] * 10) / 10); set('tgT', Math.max(0, g.dur - Math.max(0, el)).toFixed(1)); set('tgMe', tg.n[me.id] || 0);
     if (run && now - tg.sent > 300) { // 只发有变的
-      const out = {}; for (const id of [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])]) if ((tg.n[id] || 0) !== (tg.last[id] || 0)) out[id] = tg.last[id] = tg.n[id] || 0;
+      const out = {}; for (const id of [me.id, ...(role === 'host' ? g.ids.filter(isBot) : [])]) if ((tg.n[id] || 0) !== (tg.last[id] || 0) || (id === me.id && now - tg.sent > 900 && g.ids.includes(id))) out[id] = tg.last[id] = tg.n[id] || 0; /* 没有点也报一次平安：房主才知道他听得到大家 */
       if (Object.keys(out).length) { tg.sent = now; bcast({ t: 'tg', n: out }); }
     }
     if (run) rel.put('tug:' + tg.key, () => tg.n);
-    const over = Math.abs(pos) >= 1 || el >= g.dur + (g.ids.some(id => id !== me.id && !isBot(id)) ? 0.8 : 0);
-    if (over && !tg.ended && (role === 'host' || el > g.dur + 6)) {
+    const over = role !== 'host' ? el > g.dur + 6 : endHeard(g, (g.dur - el) * 1000, tg.fin) || (Math.abs(pos) >= 1 && g.ids.every(id => id === me.id || isBot(id) || now - (tg.at[id] || -1e9) < 1500 || awGone(id) >= 3)); // 房主断过网：手上别人的数字是旧的，听到大家了才可以判输赢
+    if (over && !tg.ended) {
       tg.ended = true;
       const taps = { ...tg.n }, w = pos === 0 ? -1 : pos < 0 ? 0 : 1;
       saveSure(st => { const gg = st.g; if (gg.seed !== g.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.winner = w; gg.taps = taps; if (w >= 0) { gg.win = w; gg.team = Object.fromEntries(gg.ids.map(id => [id, tgTeam(gg, id)])); } if (w >= 0) awardTeam(st, gg.ids.filter(id => tgTeam(gg, id) === w)); else stampRes(st, {}); });
@@ -2785,7 +2785,7 @@
     view(st) { return st.g; },
     stop: tgStop,
     record(V) { const g = V.g; if (g.ph === 'done' && g.ids.includes(V.you) && g.winner >= 0) record('tug', tgTeam(g, V.you) === g.winner ? 'win' : 'lose', (g.taps || {})[V.you] || 0, {}, `tug:${V.code}:${g.seed}`); },
-    onMsg(m) { if (tg && m.t === 'tg') for (const [id, v] of Object.entries(m.n)) if (id !== me.id) tg.n[id] = Math.max(tg.n[id] || 0, v); },
+    onMsg(m) { if (tg && m.t === 'tg') { if (m.f) tg.fin[m.f] = 1; for (const [id, v] of Object.entries(m.n)) if (id !== me.id) { tg.n[id] = Math.max(tg.n[id] || 0, v); tg.at[id] = performance.now(); } } },
     render(V) {
       const g = V.g, inGame = g.ids.includes(V.you), my = inGame ? tgTeam(g, V.you) : -1, done = g.ph === 'done';
       const taps = g.taps || {}, sd = (k, name) => `<div class="tg-s ${k ? 'blue' : 'red'} ${my === k ? 'mine' : ''}"><b>${name}${my === k ? '（你）' : ''}</b><em>平均 <i id="${k ? 'tgB' : 'tgA'}">0</i></em></div>`;
@@ -2798,7 +2798,7 @@
           <div class="bar tg-pad">${inGame && !done ? `<button class="tapbtn nohold ${my ? 'blue' : 'red'}" id="tgTap">拉！<small>你拉了 <i id="tgMe">0</i> 下 · 点画面哪里都行</small></button>` : done ? '' : `<div class="wait">这局你在旁边看</div>`}</div>`,
         bind() {
           const key = V.gid + ':' + g.seed;
-          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: fx.cd('tug:' + key, 3600), n: rel.get('tug:' + key) || {}, last: {}, bot: {}, sent: 0, show: 0, c: 9, ended: false, canvas: document.createElement('canvas') }; tg.iv = setInterval(tgTick, 50); tg.raf = requestAnimationFrame(tgFrame); }
+          if (!tg || tg.key !== key) { tgStop(); tg = { key, local: fx.cd('tug:' + key, 3600), n: rel.get('tug:' + key) || {}, last: {}, bot: {}, at: {}, fin: {}, sent: 0, show: 0, c: 9, ended: false, canvas: document.createElement('canvas') }; tg.iv = setInterval(tgTick, 50); tg.raf = requestAnimationFrame(tgFrame); }
           const b = $('#tgTap'), cv = $('#tgcv'); if (cv) cv.insertBefore(tg.canvas, cv.firstChild); tg.canvas.onpointerdown = e => { e.preventDefault(); tgHit(); };
           if (b) b.onpointerdown = e => { e.preventDefault(); tgHit(); };
           on('tgAgain', lobby.start); on('tgLobby', lobby.toLobby);
@@ -3142,8 +3142,9 @@
           if (step(b, false)) bcast({ t: 'fd', id, x: Math.round(x) });
         }
         if (role === 'host' && now - fl.botSent > 170 && Object.keys(fl.bots).length) { fl.botSent = now; bcast({ t: 'fb', b: Object.entries(fl.bots).filter(([, b]) => b.alive).map(([id, b]) => [id, Math.round(b.y), Math.round(b.vy)]) }); }
-        // 全部人都撞了（或者 6 秒没消息）：房主算成绩
-        const alive = id => (id === me.id ? fl.me && fl.me.alive : fl.bots[id] ? fl.bots[id].alive : fl.dead[id] == null && fl.rem[id] && now - fl.rem[id].at < 6000);
+        if (fl.me && !fl.me.alive && now - fl.sent > 2000) { fl.sent = now; bcast({ t: 'fd', id: me.id, x: Math.round(fl.me.x) }); } // 我撞了：没出成绩就再讲，房主刚好断网才不会漏
+        // 全部人都撞了（或者走掉了）：房主算成绩。没消息也可能是房主自己断网：名单上他还好好的就等到 20 秒
+        const alive = id => { if (id === me.id) return fl.me && fl.me.alive; if (fl.bots[id]) return fl.bots[id].alive; const q = now - (fl.rem[id] ? fl.rem[id].at : fl.local); return fl.dead[id] == null && (q < 6000 || (!isBot(id) && q < 20000 && awGone(id) < 3)); };
         if (role === 'host' && !fl.ended && t > 1.5 && !G.ids.some(alive)) {
           fl.ended = true; const res = Object.fromEntries(G.ids.map(id => [id, Math.round(fl.dead[id] != null ? fl.dead[id] : fl.rem[id] ? fl.rem[id].lx || 0 : 0)]));
           setTimeout(() => saveSure(st => { const gg = st.g; if (st.game !== 'flap' || gg.seed !== G.seed || gg.ph === 'done') return false; gg.ph = 'done'; gg.results = res; if (gg.ids.length > 1) award(st, flRank(gg)); }), 1100);
@@ -6391,7 +6392,7 @@
       return { html: `<div class="spy uno">${body}</div><div class="startbar"><div>${bar}</div></div>`, bind() {
         $$('[data-un]').forEach(b => (b.onclick = () => { if (!mine) return; const c = hand.find(x => x.id === b.dataset.un); if (!c || !unOk(g, c)) { sfx.err(); fx.toast('这张不能出：要颜色一样或数字一样'); return; } sfx.card(); if (c.c === 'w') { ui.unPick = c.id; render(true); } else { ui.unPick = null; A.play(c.id); } }));
         $$('[data-unc]').forEach(b => (b.onclick = () => { const id = ui.unPick; ui.unPick = null; sfx.card(); A.play(id, b.dataset.unc); }));
-        on('unTake', () => { sfx.card(); A.take(); }); on('unPass', () => { sfx.tap(); A.pass(); }); kt.bindEnd('un');
+        on('unTake', () => { sfx.card(); A.take(); }); on('unPass', () => { if (rNow() - g.at < 450) return; /* 「摸一张」连按两下：第二下刚好按到同一个位置的「不出，过」 */ sfx.tap(); A.pass(); }); kt.bindEnd('un');
         if (L && fx.once(K + ':l:' + L.k)) { sfx.card(); if (L.hit) { sfx.boom(); if (L.hit[0] === V.you) { fx.shake(); fx.vib(120); } } }
         if (g.uno && fx.once(K + ':uno:' + g.uno.k)) { fx.big(`${pname(g.uno.id)}：UNO！`); sfx.win(); }
         if (mine && fx.once(K + ':me:' + (g.k || 0))) fx.vib(30);

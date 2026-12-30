@@ -566,7 +566,7 @@
     if (g.hand && !tqSpotOk(T, g.b, c[0], c[1], g.hand, 0)) { fx.toast('白球不可以放在那里'); sfx.err(); return; }
     tqFire({ cx: c[0], cy: c[1], dx: tq.dx, dy: tq.dy, v: tqV(T, pw), a: tq.sa, b: tq.sb, call: tq.call }, me.id);
   }
-  function tqForceSave(what, side) { const g = tqG(); if (!g) return; const n0 = g.n, seed = g.seed, T = tq.T, mid = tqMid(); tqSave(st => { const G = tqOf(st, mid); if (!G || st.phase !== 'play' || G.seed !== seed || G.n !== n0 || G.ph !== 'play') return false; tqForce(T, G, what, side); if (G.ph === 'over') tqDone(st, mid); }); }
+  function tqForceSave(what, side) { const g = tqG(); if (!g) return Promise.resolve(false); const n0 = g.n, seed = g.seed, T = tq.T, mid = tqMid(); return tqSave(st => { const G = tqOf(st, mid); if (!G || st.phase !== 'play' || G.seed !== seed || G.n !== n0 || G.ph !== 'play') return false; tqForce(T, G, what, side); if (G.ph === 'over') tqDone(st, mid); }); }
   // 房主：电脑出杆、帮掉线的人打、计时
   function tqBotGo(g, id, lv) {
     const n = g.n, seed = g.seed, T = tq.T; let sh = null;
@@ -585,7 +585,7 @@
       tq.bot = { n: g.n }; if (away && !tq.fast) fx.toast(pname(id) + ' 不在，电脑帮他打这一杆');
       tq.botT = setTimeout(() => { const G = tqG(); if (tq && G && G.n === g.n && G.seed === g.seed && !tq.sim) tqBotGo(G, id, bot ? G.o.lv : mineAuto ? 2 : 1); }, tq.fast ? 0 : 650 + Math.random() * 600);
     }
-    if (!cup && role === 'host' && g.o.timer && !bot && !away && now - tq.turnAt > (g.o.timer + 2.5) * 1000 && tq.forced !== g.n) { tq.forced = g.n; tqForceSave('time'); }
+    if (!cup && role === 'host' && g.o.timer && !bot && !away && now - tq.turnAt > (g.o.timer + 2.5) * 1000 && tq.forced !== g.n) { const s = tq; s.forced = g.n; tqForceSave('time').then(ok => { if (!ok) setTimeout(() => { s.forced = -1; }, 1000); }); } /* 刚好断网没存到：一秒后再算一次，不然一直停在这里 */
   }
   function tqAimSend(now) {
     if (!tqMine() || now - tq.sentAt < 140 || !tqOthers()) return; const g = tqG(), c = tqCue(), r4 = v => Math.round(v * 1e4) / 1e4;
