@@ -1,0 +1,14 @@
+-- old mini.stir 哪里花（毫秒/秒）: (program):0 103, render:18659 2, fetch:0 1, mgTick:866 1, mgDraw:90 1, setTransform:0 1, strokeText:0 0, olName:17221 0, animate:0 0, querySelectorAll:0 0
+-- old mini.stir 一格:  ‖ 计时器/监听 14,93 → 13,93 ‖ 大小 
+-- old mini.stir 回到房间 计时器/监听 11,87
+-- old mini.poop 哪里花（毫秒/秒）: (program):0 27, render:18659 2, mgDraw:90 1, strokeText:0 1, Math.random:1 1, fetch:0 1, noiseAt:4910 1, animate:0 0, fillRect:0 0, fillText:0 0, toneAt:4900 0, mgTick:866 0, post:2 0, tick:14715 0
+-- old mini.poop 一格: fill 1.0, drawImage 1.0 ‖ 计时器/监听 14,93 → 13,81 ‖ 大小 
+-- old mini.poop 回到房间 计时器/监听 11,81
+-- new mini.stir 哪里花（毫秒/秒）: (program):0 103, render:18663 2, setTransform:0 2, drawImage:0 2, fetch:0 1, animate:0 1, post:2 1, mgDraw:92 0, (garbage collector):0 0, lzT.<computed>:946 0, querySelectorAll:0 0
+-- new mini.stir 一格:  ‖ 计时器/监听 14,93 → 13,93 ‖ 大小 
+-- new mini.stir 回到房间 计时器/监听 11,87
+-- new mini.poop 哪里花（毫秒/秒）: (program):0 30, render:18663 2, setTransform:0 1, drawImage:0 1, fetch:0 1, strokeText:0 0, mgLay:2 0, querySelectorAll:0 0, post:2 0, mgRivals:853 0, mgDraw:92 0, fart:4967 0, ?:18802 0
+-- new mini.poop 一格: fill 1.0, drawImage 1.0 ‖ 计时器/监听 14,93 → 13,81 ‖ 大小 
+-- new mini.poop 回到房间 计时器/监听 11,81
+mini.stir | 格 60.31 60 → 60.33 59.98 | 一格毫秒 0.3 0.3 → 0.3 0.3 | 最慢5 0.5 0.5 → 0.4 0.5 | 主线 331.71 343.07 → 212.69 228.26 | 整台 672.58 721.62 → 522.03 550.44 | 整台/格 11.15 12.03 → 8.65 9.18 | 重排 9.33 9.33 → 9.33 9.33 | 换样式 41.32 42.33 → 42 41.99 | 画次数 0 80 → 0 75 | 百万像素 0 0.76 → 0 1.23 | 一样% 0 0 → 0 0
+mini.poop | 格 59.98 59.96 → 60 60.33 | 一格毫秒 0.2 0.2 → 0.2 0.2 | 最慢5 0.4 0.4 → 0.4 0.3 | 主线 212.29 223.96 → 129.34 111.53 | 整台 449.36 543.08 → 357.44 352.81 | 整台/格 7.49 9.06 → 5.96 5.85 | 重排 2.67 4 → 4.67 4 | 换样式 11.33 20.65 → 21 19.33 | 画次数 2 53.04 → 2 14.51 | 百万像素 0.13 1.7 → 0.13 0.96 | 一样% 0 0 → 0 0
