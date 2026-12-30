@@ -11,9 +11,9 @@
   };
   const ftTheme = (G, c) => FTT[c.m.drag < 0.5 ? 'ice' : G.mode === 'star' || G.mode === 'endless' ? 'sea' : c.m.hell ? 'dark' : c.m.spikes && G.map < 3 ? 'swamp' : ['grass', 'swamp', 'grass', 'grass', 'ice', 'sea', 'rock', 'sea', 'rock', 'dark', 'rock', 'swamp', 'dark', 'sea', 'dark'][G.map] || 'grass'];
   const ftSpr = new Map();
-  function ftSp(key, w, h, q, draw) { // 一张小图：w×h 是地图的单位，q = 一单位几个像素
+  function ftSp(key, w, h, q, draw, op) { // 一张小图：w×h 是地图的单位，q = 一单位几个像素
     const k = key + '|' + q.toFixed(2); let c = ftSpr.get(k); if (c) return c; if (ftSpr.size > 160) { for (const z of ftSpr.values()) z.width = z.height = 1; ftSpr.clear(); }
-    c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * q)); c.height = Math.max(1, Math.ceil(h * q)); const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, c.width / 2, c.height / 2); draw(x); c.w0 = w; c.h0 = h; ftSpr.set(k, c); return c;
+    c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * q)); c.height = Math.max(1, Math.ceil(h * q)); const x = c.getContext('2d', { alpha: !op }); x.setTransform(q, 0, 0, q, c.width / 2, c.height / 2); draw(x); c.w0 = w; c.h0 = h; ftSpr.set(k, c); return c;
   }
   const ftEm = (ch, s, q) => ftSp('e' + ch + s, s * 1.4, s * 1.4, q, x => { x.font = `${s}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(ch, 0, s * 0.04); });
   const ftTx = (s, size, col, q, edge = 'rgba(12,22,40,.8)') => ftSp('t' + s + size + col, s.length * size * 1.15 + 16, size * 1.7, q, x => { x.font = `900 ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = Math.max(3, size * 0.24); x.strokeStyle = edge; x.strokeText(s, 0, 0); x.fillStyle = col; x.fillText(s, 0, 0); });
@@ -23,7 +23,7 @@
     x.fillStyle = kind === 'gd' ? T.g : T.w; x.fillRect(-121, -121, 242, 242);
     if (kind === 'gd') for (let i = 0; i < 26; i++) { const a = r() * 240 - 120, b = r() * 240 - 120, s = 7 + r() * 20; wrap(() => { x.fillStyle = i % 3 ? T.g2 : 'rgba(255,255,255,.13)'; x.beginPath(); x.ellipse(a, b, s, s * 0.5, 0, 0, 7); x.fill(); }); }
     else { x.lineCap = 'round'; for (let i = 0; i < 24; i++) { const a = r() * 240 - 120, b = r() * 240 - 120, s = 12 + r() * 20, lt = i > 14; wrap(() => { x.strokeStyle = lt ? 'rgba(255,255,255,.42)' : i % 2 ? T.w2 : T.d; x.globalAlpha = lt ? 1 : 0.4; x.lineWidth = lt ? 3 : 5; x.beginPath(); x.moveTo(a - s, b); x.quadraticCurveTo(a - s / 2, b - 8, a, b); x.quadraticCurveTo(a + s / 2, b + 8, a + s, b); x.stroke(); }); } x.globalAlpha = 1; }
-  });
+  }, 1);
   const ftRockS = (r, q) => ftSp('rk' + Math.round(r / 4), r * 2.6, r * 2.6, q, x => { x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(0, r * 0.08, r * 1.16, r * 1.12, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(10,40,70,.3)'; x.beginPath(); x.arc(r * 0.08, r * 0.14, r, 0, 7); x.fill(); const g = x.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r); g.addColorStop(0, '#c9ced8'); g.addColorStop(0.5, '#8f97a6'); g.addColorStop(1, '#565e70'); x.fillStyle = g; x.beginPath(); for (let i = 0; i <= 11; i++) { const a = i / 11 * 6.283, k = r * (i % 2 ? 0.93 : 1); x.lineTo(Math.cos(a) * k, Math.sin(a) * k); } x.closePath(); x.fill(); x.strokeStyle = 'rgba(40,46,60,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(r * 0.1, -r * 0.5); x.lineTo(r * 0.3, -r * 0.05); x.lineTo(r * 0.12, r * 0.4); x.stroke(); x.fillStyle = 'rgba(110,170,70,.75)'; x.beginPath(); x.ellipse(-r * 0.3, -r * 0.5, r * 0.42, r * 0.2, -0.5, 0, 7); x.fill(); });
   const ftMineS = q => ftSp('mine', 62, 62, q, x => { x.fillStyle = 'rgba(255,70,60,.22)'; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.fill(); x.fillStyle = '#2b3042'; for (let i = 0; i < 8; i++) { x.save(); x.rotate(i * Math.PI / 4); x.fillRect(-3, -24, 6, 12); x.restore(); } const g = x.createRadialGradient(-6, -7, 2, 0, 0, 18); g.addColorStop(0, '#8d96b0'); g.addColorStop(0.5, '#454c63'); g.addColorStop(1, '#1b1f2e'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 17, 0, 7); x.fill(); x.fillStyle = '#ff4d3d'; x.beginPath(); x.arc(0, 0, 5.5, 0, 7); x.fill(); x.fillStyle = '#ffc0b5'; x.beginPath(); x.arc(-1.5, -2, 2, 0, 7); x.fill(); });
   const ftStarS = q => ftSp('star', 84, 84, q, x => { const g = x.createRadialGradient(0, 0, 6, 0, 0, 40); g.addColorStop(0, 'rgba(255,232,120,.85)'); g.addColorStop(1, 'rgba(255,232,120,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40, 0, 7); x.fill(); x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 10 : 22; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.lineJoin = 'round'; x.lineWidth = 6; x.strokeStyle = '#d98a0b'; x.stroke(); const h = x.createLinearGradient(0, -22, 0, 22); h.addColorStop(0, '#fff3a8'); h.addColorStop(1, '#ffb81f'); x.fillStyle = h; x.fill(); });
@@ -67,21 +67,43 @@
     return L.map((x, i) => { const s = st[x.id] || [0, 0], tag = L.length < 2 ? '' : x === top && s[0] > 1 ? '👑 屁王' : x === poo && s[1] ? `💩 漏了 ${s[1]} 次` : x === low && f(top.id) > s[0] * 2 + 2 ? '😴 最懒' : ''; return `<div class="erow ${x.id === V.you ? 'me' : ''}"><span class="rk">${g.mode === 'vs' ? (x.k === g.win ? '🏆' : x.k ? '🔵' : '🔴') : i + 1}</span>${avatar(x.id, 'sm')}<span>${esc(pname(x.id))}${tag ? ` <small>${tag}</small>` : ''}</span><b>💨 ${s[0].toFixed(1)} 秒</b></div>`; }).join('');
   }
 
+  // ───────── 岸边：草、树、沙、浮标绳都不会动，一段一段先画成图，每一格只是贴上去 ─────────
+  // 一段高 FTB 个画面像素，左右各一张；漂走了的那张拿来画下一段，不会越存越多。河变窄的时候（c.k < 1）河岸会动，照旧每一格画
+  const FTB = 256, ftBk = new Map(), ftBkP = []; let ftBkS = [];
+  const ftFree = () => { for (const b of ftBk.values()) b.c.width = b.c.height = 1; for (const c of ftBkP) c.width = c.height = 1; ftBk.clear(); ftBkP.length = 0; ftBkS = []; for (const z of ftSpr.values()) z.width = z.height = 1; ftSpr.clear(); }; // 离开游戏：全部放掉
+  const ftTree = (x, c, T, q, i) => { const h = ((i * 2654435761) >>> 0) / 4294967296, y = i * 74, px = c.cx(y) + (i % 2 ? 1 : -1) * (c.hw(y) + 62 + h * 130), e = T.t[Math.floor(h * 97) % T.t.length]; ftPut(x, ftEm(e, /🌳|🌲|🌴/.test(e) ? 62 : 30, q), px, y); };
+  const ftSpike = (x, c, sd, y0, y1) => { x.fillStyle = '#ffe7f3'; x.beginPath(); for (let y = Math.floor(y0 / 30) * 30; y <= y1; y += 30) { const ex = c.cx(y) + sd * c.hw(y); x.moveTo(ex, y - 9); x.lineTo(ex - sd * 20, y); x.lineTo(ex, y + 9); } x.fill(); };
+  function ftBank(c, T, q, D, i, sd) { // 第 i 段的左岸（sd = -1）或右岸（1）
+    const k = i * 2 + (sd > 0 ? 1 : 0); let b = ftBk.get(k); if (b) return b;
+    const y0 = Math.floor(i * FTB / q / 26) * 26 - 26, y1 = (i + 1) * FTB / q + 30, ys = []; let lo = 1e9, hi = -1e9; for (let y = y0; y <= y1 + 26; y += 26) { const e = c.cx(y) + sd * c.hw(y); lo = Math.min(lo, e); hi = Math.max(hi, e); ys.push([y, e]); }
+    const x0 = Math.floor((sd < 0 ? lo - D : lo - 24) * q), w = Math.ceil((sd < 0 ? hi + 24 : hi + D) * q) - x0, cv = ftBkP.pop() || document.createElement('canvas'), g = cv.getContext('2d'); if (cv.width < w || cv.height !== FTB) { cv.width = Math.max(cv.width === 300 ? 0 : cv.width, w); cv.height = FTB; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, FTB); g.setTransform(q, 0, 0, q, -x0, -i * FTB);
+    const strip = (d0, d1) => { g.beginPath(); for (const p of ys) g.lineTo(p[1] + sd * d0, p[0]); for (let j = ys.length - 1; j >= 0; j--) g.lineTo(d1 === 1e4 ? (sd < 0 ? x0 / q - 9 : (x0 + w) / q + 9) : ys[j][1] + sd * d1, ys[j][0]); g.fill(); };
+    g.imageSmoothingEnabled = false; { const tl = ftTile('gd', T, q), p = tl.pt || (tl.pt = g.createPattern(tl, 'repeat')); if (p && p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix([1 / q, 0, 0, 1 / q, 0, 0])); g.fillStyle = p; } strip(30, 1e4); g.imageSmoothingEnabled = true;
+    for (let j = Math.floor((y0 - 50) / 74); j * 74 < y1 + 50; j++) if ((j % 2 ? 1 : -1) === sd) ftTree(g, c, T, q, j);
+    g.fillStyle = T.g2; strip(24, 33); g.fillStyle = T.s; strip(-2, 26);
+    g.lineCap = 'butt'; g.beginPath(); for (const p of ys) g.lineTo(p[1], p[0]); g.strokeStyle = c.m.spikes ? '#8d3f74' : '#fff'; g.lineWidth = c.m.spikes ? 13 : 10; g.stroke();
+    if (c.m.spikes) ftSpike(g, c, sd, y0, y1 + 20); else { g.strokeStyle = '#ee4a3a'; g.beginPath(); for (let y = Math.floor(y0 / 36) * 36; y < y1; y += 36) { g.moveTo(c.cx(y) + sd * c.hw(y), y); g.lineTo(c.cx(y + 18) + sd * c.hw(y + 18), y + 18); } g.stroke(); }
+    b = { c: cv, x0, w }; ftBk.set(k, b); return b;
+  }
+
   // ───────── 画 ─────────
   function ftDraw(G, el, mk) {
     const cv = ft.canvas, x = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const now = performance.now(), dt = Math.min(0.05, (now - (ft.dl || now)) / 1000); ft.dl = now;
     const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = ft.c, T = ftTheme(G, c), me2 = ft.rings[Math.max(0, mk)], sc = Math.min(W / FT.W, 1.2), q = dpr * sc, kick = Math.max(0, 1 - (now - (ft.hitAt || -1e9)) / 220) * 7, camY = me2.y - (H * 0.18) / sc + Math.sin(now / 17) * kick, camX = me2.x * 0.6 + c.cx(me2.y) * 0.4 + Math.cos(now / 13) * kick, t = Math.max(0, el);
-    const world = () => x.setTransform(q, 0, 0, q, (W / 2 - camX * sc) * dpr, (H / 2 - camY * sc) * dpr), screen = () => x.setTransform(dpr, 0, 0, dpr, 0, 0), X = a => W / 2 + (a - camX) * sc, Y = a => H / 2 + (a - camY) * sc;
+    const TX = Math.round((W / 2 - camX * sc) * dpr), TY = Math.round((H / 2 - camY * sc) * dpr), still = c.k == null || c.k > 0.998, world = () => x.setTransform(q, 0, 0, q, TX, TY), screen = () => x.setTransform(dpr, 0, 0, dpr, 0, 0), X = a => W / 2 + (a - camX) * sc, Y = a => H / 2 + (a - camY) * sc;
     const y0 = camY - H / 2 / sc - 40, y1 = camY + H / 2 / sc + 40, xa = camX - W / 2 / sc - 10, xb = camX + W / 2 / sc + 10, vis = (y, m) => y > y0 - m && y < y1 + m, pat = (k, ox, oy) => { const tl = ftTile(k, T, q), p = tl.pt || (tl.pt = x.createPattern(tl, 'repeat')); if (p && p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix([1 / q, 0, 0, 1 / q, ox, oy])); x.fillStyle = p; };
     // 一块只涂一次：草、沙、水、浪花各画自己那条，不剪裁、不画超粗的线，才不会比以前重
     const step = 26, ys = []; for (let y = y0; y < y1 + step; y += step) ys.push([y, c.cx(y), c.hw(y)]);
     const strip = (sd, d0, d1) => { for (let i = 0; i < ys.length; i++) { const p = ys[i], v = p[1] + sd * (p[2] + d0); if (i) x.lineTo(v, p[0]); else x.moveTo(v, p[0]); } for (let i = ys.length - 1; i >= 0; i--) { const p = ys[i]; x.lineTo(d1 === 1e4 ? (sd < 0 ? xa : xb) : p[1] + sd * (p[2] + d1), p[0]); } x.closePath(); }, band2 = (d0, d1, col) => { x.fillStyle = col; x.beginPath(); strip(-1, d0, d1); strip(1, d0, d1); x.fill(); };
-    world(); x.imageSmoothingEnabled = false; pat('gd', 0, 0); x.beginPath(); strip(-1, 30, 1e4); strip(1, 30, 1e4); x.fill(); x.imageSmoothingEnabled = true;
-    // 岸上的树、花
-    for (let i = Math.floor(y0 / 74) - 1; i * 74 < y1 + 60; i++) { const h = ((i * 2654435761) >>> 0) / 4294967296, y = i * 74, sd = i % 2 ? 1 : -1, px = c.cx(y) + sd * (c.hw(y) + 62 + h * 130); if (px > xa - 40 && px < xb + 40) { const e = T.t[Math.floor(h * 97) % T.t.length], s = /🌳|🌲|🌴/.test(e) ? 62 : 30; ftPut(x, ftEm(e, s, q), px, y); } }
-    // 河
-    band2(24, 33, T.g2); band2(-2, 26, T.s); { const f = t * (c.m.cur * 1.2 + 14); x.imageSmoothingEnabled = false; pat('w1', 0, -(f % 240)); x.beginPath(); for (let i = 0; i < ys.length; i++) x.lineTo(ys[i][1] - ys[i][2], ys[i][0]); for (let i = ys.length - 1; i >= 0; i--) x.lineTo(ys[i][1] + ys[i][2], ys[i][0]); x.fill(); x.imageSmoothingEnabled = true; }
+    if (still) { // 河水：一张一张花纹对准像素贴，岸边等一下盖上去
+      const tl = ftTile('w1', T, q), P = tl.width, Q = tl.height, f = Math.round((t * (c.m.cur * 1.2 + 14) * q) % Q); let a = 1e9, b = -1e9; for (const p of ys) { a = Math.min(a, p[1] - p[2]); b = Math.max(b, p[1] + p[2]); } a = Math.max(0, a * q + TX); b = Math.min(cv.width, b * q + TX); x.setTransform(1, 0, 0, 1, 0, 0);
+      for (let u = TX + Math.floor((a - TX) / P) * P; u < b; u += P) for (let v = ((TY - f) % Q + Q) % Q - Q; v < cv.height; v += Q) x.drawImage(tl, u, v); world();
+    } else {
+      world(); x.imageSmoothingEnabled = false; pat('gd', 0, 0); x.beginPath(); strip(-1, 30, 1e4); strip(1, 30, 1e4); x.fill(); x.imageSmoothingEnabled = true;
+      for (let i = Math.floor(y0 / 74) - 1; i * 74 < y1 + 60; i++) ftTree(x, c, T, q, i); // 岸上的树、花
+      band2(24, 33, T.g2); band2(-2, 26, T.s); { const f = t * (c.m.cur * 1.2 + 14); x.imageSmoothingEnabled = false; pat('w1', 0, -(f % 240)); x.beginPath(); for (let i = 0; i < ys.length; i++) x.lineTo(ys[i][1] - ys[i][2], ys[i][0]); for (let i = ys.length - 1; i >= 0; i--) x.lineTo(ys[i][1] + ys[i][2], ys[i][0]); x.fill(); x.imageSmoothingEnabled = true; }
+    }
     band2(-(17 + Math.sin(now / 500) * 3), 0, 'rgba(255,255,255,.5)'); band2(-(31 + Math.sin(now / 700) * 5), -17, 'rgba(255,255,255,.17)');
     // 尾浪
     ft.wake = (ft.wake || []).filter(w => (w.t += dt) < 1); for (const w of ft.wake) { x.globalAlpha = (1 - w.t) * 0.34 * w.v; ftPut(x, ftPuffS('#ffffff', q), w.x, w.y, 1.5 + w.t * 2.2); } x.globalAlpha = 1;
@@ -90,8 +112,15 @@
     for (const rp of c.rapids) if (rp.y1 < y1 && rp.y0 > y0) { x.save(); band(rp.y0, rp.y1); x.fillStyle = 'rgba(255,255,255,.2)'; x.fill(); x.clip(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); for (let y = rp.y1 + (t * 160) % 60; y < rp.y0; y += 60) for (let k = -3; k <= 3; k++) { const xx = c.cx(y) + k * 80; x.moveTo(xx - 15, y - 10); x.lineTo(xx, y + 5); x.lineTo(xx + 15, y - 10); } x.stroke(); x.restore(); ftPut(x, ftTx('🌊 急流！大家一起放', 17, '#fff', q), c.cx((rp.y0 + rp.y1) / 2), rp.y1 - 16); }
     for (const wd of c.winds) if (wd.y1 < y1 && wd.y0 > y0) { x.save(); band(wd.y0, wd.y1); x.fillStyle = 'rgba(220,240,255,.18)'; x.fill(); x.clip(); const dir = Math.sign(wd.f), off = (t * 260) % 120; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); for (let y = wd.y1 + 20, i = 0; y < wd.y0; y += 46, i++) for (let k = -4; k <= 4; k++) { const xx = c.cx(y) + k * 120 + dir * off + (i % 2) * 50; x.moveTo(xx - dir * 40, y); x.quadraticCurveTo(xx - dir * 15, y - 8, xx + dir * 10, y); x.lineTo(xx, y - 7); x.moveTo(xx + dir * 10, y); x.lineTo(xx, y + 7); } x.stroke(); x.restore(); ftPut(x, ftTx(dir > 0 ? '🌬️ 侧风 →' : '← 侧风 🌬️', 17, '#fff', q), c.cx(wd.y1), wd.y1 - 16); }
     // 岸边：红白浮标绳（碰到会死），有刺的是刺
+    if (still) {
+      const D = Math.ceil(W / 2 / sc + 150), S = [c, T, q, D]; if (S.some((v, i) => v !== ftBkS[i])) { for (const b of ftBk.values()) ftBkP.push(b.c); ftBk.clear(); ftBkS = S; }
+      const i0 = Math.floor(-TY / FTB), i1 = Math.floor((cv.height - 1 - TY) / FTB); for (const [k, b] of ftBk) { const i = Math.floor(k / 2); if (i < i0 - 1 || i > i1 + 1) { ftBkP.push(b.c); ftBk.delete(k); } }
+      x.setTransform(1, 0, 0, 1, 0, 0); for (let i = i0; i <= i1; i++) for (const sd of [-1, 1]) { const b = ftBank(c, T, q, D, i, sd), u = b.x0 + TX, v = i * FTB + TY, a = Math.max(0, u), e = Math.min(cv.width, u + b.w); if (e > a) x.drawImage(b.c, a - u, 0, e - a, FTB, a, v, e - a, FTB); if (sd < 0 ? u > 0 : u + b.w < cv.width) { x.fillStyle = T.g; if (sd < 0) x.fillRect(0, v, u, FTB); else x.fillRect(u + b.w, v, cv.width - u - b.w, FTB); } }
+      { const n = me2.vy > 40 ? i1 + 1 : i0 - 1; for (const sd of [-1, 1]) if (!ftBk.has(n * 2 + (sd > 0 ? 1 : 0))) { ftBank(c, T, q, D, n, sd); break; } } world(); // 下一段先画好，一格最多一张
+    } else {
     const near = c.k < 0.98 && Math.floor(now / 160) % 2; for (const sd of [-1, 1]) { x.beginPath(); for (let y = y0; y <= y1; y += step) x.lineTo(c.cx(y) + sd * c.hw(y), y); x.lineCap = 'butt'; x.strokeStyle = c.m.spikes ? '#8d3f74' : near ? '#ffe34d' : '#fff'; x.lineWidth = c.m.spikes ? 13 : 10; x.stroke(); if (!c.m.spikes) { x.setLineDash([18, 18]); x.lineDashOffset = y0; x.strokeStyle = '#ee4a3a'; x.stroke(); x.setLineDash([]); }
-      if (c.m.spikes) { x.fillStyle = '#ffe7f3'; x.beginPath(); for (let y = Math.floor(y0 / 30) * 30; y <= y1; y += 30) { const ex = c.cx(y) + sd * c.hw(y); x.moveTo(ex, y - 9); x.lineTo(ex - sd * 20, y); x.lineTo(ex, y + 9); } x.fill(); } }
+      if (c.m.spikes) ftSpike(x, c, sd, y0, y1); }
+    }
     // 终点、旗子
     const fy = -c.L; if (vis(fy, 60)) { const hw = c.hw(fy), cx = c.cx(fy), w = hw * 2 / 16; x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(cx - hw, fy + 6, hw * 2, 28); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#fff' : '#1c2133'; x.fillRect(cx - hw + i * w, fy + j * 14, w + 0.6, 14); } ftPut(x, ftTx('🏁 终点', 26, '#ffe34d', q), cx, fy - 24); }
     c.cps.forEach((y, i) => { if (!vis(y, 30)) return; const hw = c.hw(y), cx = c.cx(y), got = me2.cp > i; x.setLineDash([12, 10]); x.strokeStyle = got ? 'rgba(141,255,176,.8)' : 'rgba(255,255,255,.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - hw + 8, y); x.lineTo(cx + hw - 8, y); x.stroke(); x.setLineDash([]); for (const s of [-1, 1]) ftPut(x, ftEm('🚩', 36, q), cx + s * (hw - 16), y - 16); });

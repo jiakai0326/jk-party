@@ -4034,7 +4034,7 @@
     return hit;
   }
   let ft = null;
-  function ftStop() { if (ft) { cancelAnimationFrame(ft.raf); clearInterval(ft.iv); window.removeEventListener('keydown', ft.kd); window.removeEventListener('keyup', ft.ku); ft = null; } }
+  function ftStop() { if (ft) { cancelAnimationFrame(ft.raf); clearInterval(ft.iv); window.removeEventListener('keydown', ft.kd); window.removeEventListener('keyup', ft.ku); ft = null; ftFree(); } }
   const ftRingOf = (g, id) => g.rings.findIndex(r => r.ids.includes(id));
   const ftSeatA = (n, i) => -Math.PI / 2 + Math.PI + (i / n) * Math.PI * 2; // 第一个位子在后面（下面）
   const ftNewRing = (k, n, coop, hell) => ({ x: n > 1 ? (k ? 110 : -110) : 0, y: 0, vx: 0, vy: 0, th: 0, om: 0, dead: 0, inv: 0, lives: coop ? (hell ? FT_HELL_LIVES : FT_LIVES) : 0, cp: 0, buff: 0, out: false });
