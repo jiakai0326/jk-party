@@ -32,13 +32,13 @@
 .tk-pool{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:3}
 .tk-pile{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:0}.tk-pile>span{font-size:13px;color:#ddd5ff}
 .tk-pile .nc.big{width:104px;height:138px;font-size:56px;box-shadow:0 5px 0 #b9ad98,0 0 0 4px var(--c,#fff),0 14px 34px rgba(8,2,40,.6);animation-name:tkslam;animation-duration:.34s}
-.tk-pile .nc.big.ghost{animation:none;box-shadow:none;opacity:.3}
+.tk-pile .nc.big.ghost{opacity:1;animation:none;box-shadow:none;background:rgba(255,255,255,.06);border:3px dashed rgba(255,255,255,.42)}
 @keyframes tkslam{0%{opacity:0;transform:translateY(-70px) rotate(-14deg) scale(1.5)}70%{opacity:1;transform:translateY(4px) rotate(2deg) scale(.96)}100%{opacity:1;transform:none}}
 .tk-pool.sq{justify-content:flex-start;padding-top:6px}.sq .tk-pile .hist,.sq .tk-pile>span{display:none}.sq .tk-pile .nc.big{width:78px;height:100px;font-size:42px}
 .tk-pile .nc.sm{box-shadow:0 2px 0 var(--c,#b9ad98)}
 .tk-pile.bad .nc.big{background:#ffd9d2;color:#a51d12;box-shadow:0 5px 0 #b3483c,0 0 0 4px #ff5a47,0 14px 34px rgba(60,0,10,.7)}
 .tk-pile.near .nc.big{box-shadow:0 5px 0 #b9ad98,0 0 0 4px #ffe08a,0 0 44px rgba(255,224,138,.8)}
-.tk-near{position:absolute;top:4px;font:900 24px var(--fd);color:#201400;background:linear-gradient(180deg,#ffe99c,#ffc83a);border-radius:12px;padding:5px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tkpop .4s both;animation-delay:var(--eo,0ms)}
+.tk-near{position:absolute;z-index:2;bottom:4px;font:900 24px var(--fd);color:#201400;background:linear-gradient(180deg,#ffe99c,#ffc83a);border-radius:12px;padding:5px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tkpop .4s both;animation-delay:var(--eo,0ms)}
 .tk-bad{position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;text-align:center;border-radius:16px;background:linear-gradient(170deg,#a5251c,#651210);box-shadow:0 12px 34px rgba(20,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);animation:tkpop .4s both;animation-delay:var(--eo,0ms);z-index:4}
 .tk-bad b{font:900 26px var(--fd);color:#fff}.tk-bad span{font-size:14px;color:#ffe0da}.tk-bad u{text-decoration:none;font-weight:800;font-size:14px;color:#fff}
 .tk-bad div,.tk-star div{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center}.tk-bad em,.tk-star em{display:flex;align-items:center;gap:4px;font-style:normal;animation:tkpop .35s both;animation-delay:calc(var(--eo,0ms) + 260ms + var(--i)*110ms)}
@@ -116,4 +116,20 @@
 .tk-tbl{left:16%;right:16%}.tk-st .tk-man{height:56px}.few .tk-st.seat2{width:84px}.few .tk-st .tk-man{height:68px}.tk-vc{top:32px}.few .tk-vc{top:40px}.tk-ct .track{margin:5px 0 16px}.tk-ct h3{font-size:22px}
 .tk-ov{min-height:120px;gap:7px;padding:10px 8px}.rv-quest .tk-ov{min-height:190px}
 .tk .rolecard.xl{padding:16px 12px}
+}
+/* 🧠 小手机：牌多的时候桌上那张一定要看得到，按钮不可以掉出画面 */
+@media (orientation:portrait) and (max-height:640px){
+.tk-mind .tk-men{--h:70px}.tk-mind .tk-men.r2{--h:48px}.tk-mind .tk-men.r3{--h:40px}.tk-mind.s-lvl .tk-men,.tk-mind.s-over .tk-men{--h:92px}.tk-mind.s-lvl .tk-men.r2,.tk-mind.s-over .tk-men.r2{--h:70px}.tk-mind.s-lvl .tk-men.r3,.tk-mind.s-over .tk-men.r3{--h:52px}
+.tk-mind .tk-hd{gap:1px;min-height:13px}.tk-mind .tk-hd .nb{width:6px;height:10px;border-radius:2px}.tk-mind .tk-pile .nc.big{width:62px;height:78px;font-size:34px}.tk-mind .tk-pile .hist{display:none}.tk-mind .tk-near{font-size:19px;padding:3px 12px}
+.tk-mind .tk-bar{gap:5px;padding-top:6px}.tk-mind .tk-bar>*{flex:none}.tk-mind .tk-say{font-size:14px}.tk-mind .tk-bar .myn .nc{width:44px;height:56px;font-size:19px}.tk-mind .tk-bar .myn.many{gap:3px;flex-wrap:nowrap}.tk-mind .tk-bar .myn.many .nc{width:33px;height:46px;font-size:15px;border-radius:7px}
+.tk-mind .tk-end h3{font-size:27px}.tk-mind .tk-end p{margin-top:4px;font-size:14px}.tk-mind .tk-bad{padding:8px;gap:4px}.tk-mind .tk-bad b{font-size:20px}
+}
+@media (orientation:landscape) and (max-height:400px){
+.tk-mind .tk-bar{gap:4px;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}.tk-mind .tk-bar>*{flex:none}.tk-mind .tk-nl{height:26px;margin-top:0}.tk-mind .tk-say{font-size:13px;line-height:1.35}.tk-mind .tk-bar .myn{padding:6px 0 0}.tk-mind .tk-bar .myn.many{gap:4px}.tk-mind .tk-bar .myn.many .nc{width:38px;height:36px;font-size:16px;border-radius:7px}
+.tk-mind .tk-bar .btn{min-height:44px;padding:6px 8px;font-size:17px;white-space:nowrap}.tk-mind .tk-bar .link{min-height:32px;padding:2px 4px;font-size:12px;white-space:nowrap}.tk-mind .tk-near{font-size:18px;padding:3px 12px;bottom:0}.tk-mind .tk-pile .hist{display:none}.tk-mind .tk-hd .nb{width:7px;height:10px}
+}
+.tk-mind .sq .tk-near{display:none}
+@media (orientation:landscape) and (max-height:340px){
+.tk-mind.s-play .tk-men{--h:58px}.tk-mind.s-play .tk-men.r2,.tk-mind.s-play .tk-men.r3{--h:42px}.tk-mind.s-lvl .tk-men,.tk-mind.s-over .tk-men{--h:76px}.tk-mind.s-lvl .tk-men.r2,.tk-mind.s-over .tk-men.r2,.tk-mind.s-lvl .tk-men.r3,.tk-mind.s-over .tk-men.r3{--h:52px}
+.tk-mind .tk-end h3{font-size:22px}.tk-mind .tk-end p{margin-top:3px;font-size:13px}.tk-mind .tk-end p b{font-size:16px}.tk-mind .votebox{padding:6px 8px;font-size:13px}.tk-mind .sq .tk-pile .nc.big{width:48px;height:56px;font-size:26px}
 }

@@ -2402,9 +2402,24 @@
   function mindDeal(g) {
     const nums = shuffle(Array.from({ length: 100 }, (_, i) => i + 1));
     g.hands = {}; g.ids.forEach(id => (g.hands[id] = nums.splice(0, g.level).sort((a, b) => (g.down ? b - a : a - b))));
-    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ph = 'play'; g.at = rNow();
+    g.pile = []; g.bad = null; g.vote = null; g.thrown = null; g.ck = null; g.ph = 'play'; g.at = rNow();
   }
-  function mindPlay(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
+  // 先按的先算：两个人前后脚按，后按的那台常常先存到（先按的那台撞到上一张、要重做一次，慢 0.2 到 0.4 秒），以前会变成「太早了」白白扣一条命。
+  // 所以每一下记住几点按的（t），g.ck = 这一关（或上次飞镖之后）开始的牌和命 + 每一下。迟到的那张如果是先按的，就照按的时间从头排一次。真的按早了照样扣
+  function mindPlay(st, pid, c, lv, t = rNow()) {
+    const g = st.g, h = g.hands[pid]; t = Math.min(t, rNow()); if (g.level !== lv || !h) return false;
+    if (g.ph !== 'play' || h[0] !== c) return mindLate(st, pid, c, lv, t);
+    if (!g.ck || g.ck.n + g.ck.L.length !== g.pile.length) g.ck = { n: g.pile.length, L: [], hands: JSON.parse(JSON.stringify(g.hands)), lives: g.lives, stars: g.stars, bad: g.bad }; // 数目对不上 = 旧版的手机出过牌，从现在重新记
+    g.ck.L.push([pid, c, t]); return mindPut(st, pid, c, lv);
+  }
+  function mindLate(st, pid, c, lv, t) { // 我那张被别人「太早了」烧掉了，可是我比较早按
+    const g = st.g, k = g.ck, H = k && k.hands[pid]; if (!H || !H.includes(c) || k.n + k.L.length !== g.pile.length || rNow() - t > 6000 || k.L.some(x => x[1] === c) || !k.L.some(x => x[2] > t) || g.hands[pid].includes(c)) return false;
+    const L = [...k.L, [pid, c, t]].sort((a, b) => a[2] - b[2]), lost = g.lives; if (g.aw) for (const [q, v] of g.aw) { if (v == null) /* 存过一次，undefined 会变成 null */ delete st[q]; else st[q] = v; } // 已经当作输了、记过分：先还回去
+    Object.assign(g, { hands: JSON.parse(JSON.stringify(k.hands)), lives: k.lives, stars: k.stars, bad: k.bad, pile: g.pile.slice(0, k.n), ph: 'play', bonus: '' }); delete g.win; delete g.aw; g.ck = { ...k, L: [] };
+    for (const [id, n] of L) if (g.ph === 'play' && g.hands[id][0] === n) { g.ck.L.push(L.find(x => x[1] === n)); mindPut(st, id, n, lv); }
+    if (!g.ck.L.some(x => x[1] === c)) return false; /* 真的按早的是别人，排过还是一样 */ g.fix = (g.fix || 0) + (g.lives > lost ? 1 : 0);
+  }
+  function mindPut(st, pid, c, lv) { // c、lv：按的那一下看到的是哪一张、第几关。排队 / 重做的时候那张已经被烧掉、丢掉了，就不算（以前会把下一张也打出去）
     const g = st.g, h = g.hands[pid];
     if (g.ph !== 'play' || !h || !h.length || h[0] !== c || g.level !== lv) return false;
     const n = h.shift();
@@ -2434,11 +2449,11 @@
     const g = st.g; if (!g.vote || g.stars <= 0) return false;
     g.stars -= 1; g.thrown = [];
     for (const id of g.ids) if (g.hands[id].length) g.thrown.push({ id, n: g.hands[id].shift() });
-    g.vote = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
+    g.vote = null; g.ck = null; g.starP = g.pile.length; if (g.bad) g.bad = { ...g.bad, old: true }; g.starN = (g.starN || 0) + 1; g.at = rNow();
     mindCheck(st);
   }
   const mindVoters = g => g.ids.filter(id => !isBot(id) && g.hands[id].length);
-  function mindAward(st) { const g = st.g; st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); }
+  function mindAward(st) { const g = st.g; const was = Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'g' && k !== 'players').map(([k, v]) => [k, JSON.stringify(v)])); st.mindBest = Math.max(st.mindBest || 0, g.reached || 0); if (g.ids.length > 1 && (g.win || g.reached >= 3)) awardTeam(st, g.ids, g.win ? 3 : 1); g.aw = [...new Set([...Object.keys(was), ...Object.keys(st)])].filter(k => k !== 'g' && k !== 'players' && JSON.stringify(st[k]) !== was[k]).map(k => [k, was[k] && JSON.parse(was[k])]); /* 记分动过哪几样：先后算错要还回去（mindLate） */ }
   let mindT = 0;
   GAMES.mind = {
     icon: '🧠', name: '心有灵犀', sub: '全部人一队，不准讲话', how: '大家一起从小到大出牌。不准讲话、不准打暗号，只能靠感觉等。出错扣一条命。', tags: ['合作', '派对'], color: '#8a5cf0', min: 2, max: 12, chips: false, full: true,
@@ -2453,11 +2468,11 @@
       const o = gopt(st, 'mind'), n = ids.length, g = { ids, level: 1, maxLevel: Math.min(8, Math.floor(96 / n)), lives: clamp(n, 2, 5), down: o.order === 'down', useStars: o.stars !== false, stars: o.stars !== false ? 1 : 0, best0: st.mindBest || 0, t0: rNow() };
       st.g = g; mindDeal(g); return g;
     },
-    view(st, pid) { const g = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
+    view(st, pid) { const { ck, aw, ...g } = st.g; return { ...g, hands: Object.fromEntries(g.ids.map(id => [id, id === pid || g.ph === 'over' ? g.hands[id] : g.hands[id].length])) }; },
     stop() { clearInterval(mindT); mindT = 0; tkStop('mind'); },
-    record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you)) record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
+    record(V) { const g = V.g; if (g.ph === 'over' && g.ids.includes(V.you) && !(g.bad && !g.bad.old && rNow() - g.at < 2600)) /* 刚扣掉最后一条命：等先后确定了才记（那时候画面会再画一次） */ record('mind', 'level', g.reached, { win: !!g.win, n: g.ids.length }, `mind:${V.code}:${g.t0}`); },
     acts: {
-      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level; if (c) save(st => mindPlay(st, me.id, c, lv)); },
+      play() { const g = S && S.g, c = g && g.hands && (g.hands[me.id] || [])[0], lv = g && g.level, t = rNow(); if (c) save(st => mindPlay(st, me.id, c, lv, t)); },
       next() { save(st => { const g = st.g; if (g.ph !== 'lvl') return false; g.level += 1; mindDeal(g); }); },
       star() { const n = ((S && S.g) || {}).starN || 0; /* 按的时候丢过几支：只剩一个人有牌时，连按两下不可以丢两支 */ save(st => { const g = st.g; if (g.ph !== 'play' || (g.starN || 0) !== n || g.stars <= 0 || g.vote || !g.hands[me.id] || !g.hands[me.id].length) return false; g.vote = { by: me.id, ok: { [me.id]: 1 } }; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
       agree() { save(st => { const g = st.g; if (g.ph !== 'play' || !g.vote) return false; g.vote.ok[me.id] = 1; if (mindVoters(g).every(id => g.vote.ok[id])) mindStar(st); }); },
@@ -2471,7 +2486,7 @@
           if (s.vote) return;
           const topN = s.pile.length ? s.pile[s.pile.length - 1].n : s.down ? 101 : 0, gap = c => (s.down ? topN - c : c - topN);
           let best = null; for (const id of s.ids) if (isBot(id) && s.hands[id].length && (!best || gap(s.hands[id][0]) < gap(s.hands[best][0]))) best = id;
-          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level; save(st => mindPlay(st, best, c, lv)); }
+          if (best && rNow() - s.at > 900 + gap(s.hands[best][0]) * 260) { const c = s.hands[best][0], lv = s.level, t = rNow(); save(st => mindPlay(st, best, c, lv, t)); }
         }, 500);
       } };
     },
