@@ -72,19 +72,21 @@
           snNet(G2, now);
         }
         // 占格子：5 秒没有人占到新格子（地图满了 / 大家都被围住）就提早结束
-        if (G2.mode === 'land' && G2.ph === 'run' && now >= sn.local) for (const id in sn.rem) { const r = sn.rem[id]; if (isBot(id)) continue; r.ab = (r.ab || 0) + dt; if (role === 'host' && r.ab > AWAY_S && sn.out[id] == null) sn.out[id] = Math.max(0, r.at - sn.local); } // 只有自己的手机会讲「我撞到了」：走掉的人永远不会死，以前会算他活到最后。用画格加时间，房主自己锁屏回来不会以为全部人都走了
+        if (G2.mode === 'land' && G2.ph === 'run' && now >= sn.local) for (const id in sn.rem) { const r = sn.rem[id]; if (isBot(id)) continue; r.ab = (r.ab || 0) + dt; if (role === 'host' && r.ab > AWAY_S && (awGone(id) >= 3 || r.ab > AWAY_S * 2) && sn.out[id] == null) sn.out[id] = Math.max(0, r.at - sn.local); } // 只有自己的手机会讲「我撞到了」：走掉的人永远不会死，以前会算他活到最后。用画格加时间，房主自己锁屏回来不会以为全部人都走了；名单上他还好好的 = 可能是我自己断网，多等一倍
         if (G2.mode === 'land' && role === 'host' && G2.ph === 'run' && now >= sn.local + 1500) {
           const alive = G2.ids.filter(id => sn.out[id] == null);
           const over = G2.ids.length > 1 ? (G2.teams ? new Set(alive.map(id => snVal(G2, id))).size <= 1 : alive.length <= 1) : alive.length === 0;
           if (over) { if (!sn.overAt) sn.overAt = now; else if (now - sn.overAt > 1200) sn.forceEnd = true; } // 只剩最后一个（一队）：赢了
-          if (now - sn.lastClaim > 6000) sn.forceEnd = true;
+          if (now - sn.lastClaim > 6000 && alive.every(id => sn.mine[id] || now - (sn.rem[id] || { at: 0 }).at < 2500)) sn.forceEnd = true; // 活着的人都有听到、真的没有人占到才算；听不到 = 我断网或刚醒来
         }
-        if ((left <= 0 || sn.forceEnd) && !sn.ended && (role === 'host' || left < -6000)) {
-          sn.ended = true;
+        if (left <= 0 && G2.ph === 'run' && now - (sn.fl || -1e9) > 900 && sn.mine[me.id]) { sn.fl = now; snNet(G2, now, 1); } // 时间到：每部手机再讲一次自己的总数（成绩没出来就再讲），房主听到了才算
+        if (!sn.ended && (role === 'host' ? sn.forceEnd || endHeard(G2, left, sn.fin) : left < -6000)) {
+          sn.ended = true; const A = sn, early = sn.forceEnd && left > 0;
           const pct = snPct(G2);
           const out = Object.fromEntries(G2.ids.map(id => [id, G2.mode === 'land' ? { v: pct(id), k: sn.kills[id] || 0, t: sn.out[id] == null ? 1e9 : Math.round(sn.out[id]) } : { v: Math.max(sn.best[id] || 0, (sn.mine[id] || {}).best || 0), k: sn.kills[id] || 0 }]));
           saveSure(st => {
             const gg = st.g; if (gg.seed !== G2.seed || gg.ph === 'done') return false;
+            if (early && st.hostId !== me.id) { A.ended = A.forceEnd = false; A.overAt = 0; A.lastClaim = performance.now(); return false; } /* 我不在的时候换了房主：大家还在玩，不是我说结束就结束 */
             gg.results = out; gg.ph = 'done';
             if (gg.ids.length > 1) {
               if (gg.teams && gg.mode === 'land') { const al = gg.ids.filter(id => out[id].t >= 1e9), tv = al.length ? snVal(gg, al[0]) : 0; gg.score = [out[gg.ids[0]].v, out[gg.ids[1]].v]; gg.winT = al.length && al.every(id => snVal(gg, id) === tv) ? tv : 0; if (gg.winT) awardTeam(st, gg.ids.filter(id => snVal(gg, id) === gg.winT)); else stampRes(st, {}); }
@@ -255,16 +257,17 @@
     s.best = Math.max(s.best, s.cells.length + s.grow);
   }
   function snBow(id) { snSay((id === me.id ? '你' : pname(id)) + ' 咬到自己的尾巴，变成彩虹蛇！', '#ffb3f0', 2800); if (id === me.id) { sfx.big(); fx.vib([30, 30, 30, 30, 60]); } else sfx.win(); }
-  function snNet(g, now) {
+  function snNet(g, now, fin) { /* fin：时间到，讲最后的总数 */
     const hb = g.ids.length <= 6 ? 600 : 1000;
     const iv = g.mode === 'land' ? Math.max(125, 1000 / netHz(g.ids.length)) : 110;
-    if ((sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
+    if (fin || (sn.dirty && now - sn.lastSend > iv) || now - sn.lastSend > hb) {
       sn.dirty = false; sn.lastSend = now;
       const m = { t: 'sn', s: Object.values(sn.mine).map(s => [s.id, SN.enc(s.cells), s.dir, s.alive ? 1 : 0, s.best, s.dn || 0, s.by || '', s.fl || 0]) };
       if (sn.eat.length) { m.e = sn.eat; sn.eat = []; }
       if (sn.eatD.length) { m.d = sn.eatD; sn.eatD = []; }
       if (sn.newD.length) { m.n = sn.newD; sn.newD = []; }
       const cl = Object.entries(sn.claim); if (cl.length) { m.c = cl.map(([p, c]) => [+p, c]); for (const [p, c] of m.c) sn.recent.push({ p, cells: c, at: now }); sn.claim = {}; sn.recent = sn.recent.filter(r => now - r.at < 2500); }
+      if (fin) { m.f = me.id; if (g.mode === 'land') m.o = SN.rle(sn.own); }
       bcast(m);
     }
     if (role === 'host' && now - sn.mapAt > 5000) { sn.mapAt = now; bcast(g.mode === 'land' ? { t: 'map', m: SN.rle(sn.own) } : { t: 'sf', f: sn.foods.map(f => f.k) }); } // 房主每 5 秒对一次地图 / 豆子
@@ -280,6 +283,7 @@
       for (const k of m.d || []) { sn.gone.set(k, now); sn.drops.delete(k); }
       for (const [x, y, p] of m.n || []) sn.drops.set(snK(x, y), { x, y, c: snCol(g, g.ids[p - 1]) });
       for (const [p, c] of m.c || []) { for (const i of c) sn.own[i] = p; sn.lastClaim = now; }
+      if (m.f) { (sn.fin = sn.fin || {})[m.f] = 1; if (m.o) { const o = sn.own.slice(); SN.unrle(m.o, o); for (let i = 0; i < o.length; i++) if (!sn.own[i]) sn.own[i] = o[i]; sn.dirty = true; } } // 最后的地图：我断网时没看到的格子补上
     }
     if (m.t === 'sf' && Array.isArray(m.f)) m.f.forEach((k, i) => { const f = sn.foods[i]; if (f && k > f.k && now - sn.local > 3000) snPlaceFood(g, i, k); });
     if (m.t === 'sd') { const r = sn.rem[m.id]; if (m.n != null && r) { if (m.n <= (r.dn || 0)) return; r.dn = m.n; } // 已经从位置消息知道了：不算第二次
