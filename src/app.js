@@ -4094,7 +4094,7 @@
       if (my.f && Math.random() < dt * 14) ftPuff(mk, ftSeats(G, mk).find(s => s.id === me.id));
       const k2 = `${Math.round(my.off * 20)}:${my.f ? 1 : 0}`;
       if (k2 !== ft.sentK || now - ft.sent > (my.f ? 400 : 1500)) { ft.sentK = k2; ft.sent = now; bcast({ t: 'fi', id: me.id, o: Math.round(my.off * 100) / 100, f: my.f ? 1 : 0, w: Math.round(my.tw * 10) / 10 }); }
-      const gb = $('#ftGas'); if (gb) gb.style.setProperty('--g', my.gas.toFixed(2));
+      const gb = $('#ftGas'), gv = my.gas.toFixed(2); if (gb && gb._g !== gv) { gb._g = gv; gb.style.setProperty('--g', gv); } /* 没变就不碰 */
     }
     for (const id in ft.inp) { const p = ft.inp[id]; if (p.f && id !== me.id && !isBot(id) && now - (p.at || 0) > 1600) p.f = false; } // 按着的人每 0.4 秒会讲一次；1.6 秒没消息 = 断线或锁屏了，不可以一直放下去
     // 电脑（房主算）
