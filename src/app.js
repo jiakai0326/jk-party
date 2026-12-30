@@ -4050,7 +4050,7 @@
     ft.kd = e => { if (e.key in kmap) { ft.my.dir = kmap[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowUp') { ft.my.hold = true; e.preventDefault(); } };
     ft.ku = e => { if (e.key in kmap && ft.my.dir === kmap[e.key]) ft.my.dir = 0; if (e.key === ' ' || e.key === 'ArrowUp') ft.my.hold = false; };
     window.addEventListener('keydown', ft.kd); window.addEventListener('keyup', ft.ku);
-    const loop = () => { if (!ft || ft.key !== key) return; ftFrame(); ft.raf = requestAnimationFrame(loop); };
+    const loop = now => { if (!ft || ft.key !== key) return; ft.raf = requestAnimationFrame(loop); if (now - (ft.tk || 0) >= 10) { ft.tk = now; ftFrame(); } }; // 120 格的手机隔一格才画（= 60 格）
     ft.raf = requestAnimationFrame(loop);
     return ft;
   }
