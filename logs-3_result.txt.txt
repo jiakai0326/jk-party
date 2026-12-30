@@ -1,0 +1,7 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+::notice title=p2d snake.grow,snake.land abl::拿掉一种之后 整台/主线 毫秒每秒 snake.grow | 原本 466/193 355/243 | pat 437/178 508/234 | fill1 459/199 536/243 | stroke 439/169 472/186 | drawImage 445/161 430/163 | big 439/165 555/259 | small 479/197 526/268 | fillText 509/246 535/279 | fillRect 511/255 542/285 | one 333/76 304/66 | all 236/76 215/69%0A拿掉一种之后 整台/主线 毫秒每秒 snake.land | 原本 384/124 56/18 | pat 368/121 57/18 | fill1 401/121 57/18 | stroke 350/108 57/17 | drawImage 325/71 52/14 | big 331/76 52/16 | small 370/111 50/17 | fillText 522/95 54/18 | fillRect 102/23 54/19 | one 64/15 48/14 | all 42/14 34/14
+PASS perf_2d:snake.grow,snake.land_abl_1 166s lane 1 [1/1, 2.8 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 2.8 min
+::notice title=GREEN::PASS perf_2d:snake.grow,snake.land_abl_1 166s%0A2.8 min
+seconds: perf_2d:snake.grow,snake.land_abl_1 166

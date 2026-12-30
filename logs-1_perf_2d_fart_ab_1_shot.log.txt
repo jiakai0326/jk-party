@@ -1,0 +1,7 @@
+-- old fart 哪里花（毫秒/秒）: (program):0 296, ftDraw:48 18, drawImage:0 14, ftSp:2 4, ftFrame:707 3, ?:4 2, ftBot:690 2, ftTx:6 2, chx2:8354 2, strokeText:0 2, strip:55 2, connect:0 2, loop:686 1, ftIdle:24 1
+-- old fart 一格: fill 14.7, drawImage 80.4, stroke 8.0, fillText 1.0 ‖ 计时器/监听 12,89 → 11,89 ‖ 大小 pops 8→17
+-- old fart 回到房间 计时器/监听 11,87
+-- new fart 哪里花（毫秒/秒）: (program):0 230, ftDraw:64 22, drawImage:0 17, ftPut:7 14, setTransform:0 6, ftSp:2 4, chx2:8363 2, ftHud:136 2, fill:0 2, ftRingDraw:116 2, setProperty:0 2, ftFrame:707 2, ftStep:638 2, fillText:0 2
+-- new fart 一格: drawImage 79.1, fill 8.5, stroke 2.4, fillText 1.0 ‖ 计时器/监听 12,89 → 11,89 ‖ 大小 
+-- new fart 回到房间 计时器/监听 11,87
+fart | 格 60.25 → 60.12 | 一格毫秒 1.1 → 1.4 | 最慢5 1.4 → 1.9 | 主线 610.84 → 369.83 | 整台 920.21 → 682.35 | 整台/格 15.27 → 11.35 | 重排 60.13 → 60.12 | 换样式 60.13 → 60.12 | 一秒画几格 59.67 → 60 | 画次数 104.12 → 90.94 | 百万像素 0.29 → 0.53 | 一样% 0 → 0

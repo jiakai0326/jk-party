@@ -1,0 +1,7 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+::notice title=p2d fart,shoot abl::拿掉一种之后 整台/主线 毫秒每秒 fart | 原本 520/266 409/220 | pat 473/251 406/214 | fill1 376/195 423/228 | stroke 384/197 424/234 | drawImage 283/99 335/152 | big 371/184 449/257 | small 356/149 384/181 | fillText 435/233 472/262 | fillRect 349/217 481/276 | one 285/93 281/91 | all 199/83 212/90%0A拿掉一种之后 整台/主线 毫秒每秒 shoot | 原本 326/122 99/115 | pat 350/133 360/132 | fill1 390/148 388/147 | stroke 408/156 335/121 | drawImage 273/74 269/69 | big 339/102 309/91 | small 346/116 378/121 | fillText 320/117 351/131 | fillRect 315/118 341/125 | one 229/46 257/51 | all 82/32 138/51
+PASS perf_2d:fart,shoot_abl_1 232s lane 1 [1/1, 3.9 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 3.9 min
+::notice title=GREEN::PASS perf_2d:fart,shoot_abl_1 232s%0A3.9 min
+seconds: perf_2d:fart,shoot_abl_1 232
