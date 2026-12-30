@@ -244,7 +244,7 @@
     else while (s.q.length) { const d = s.q.shift(); if ((d + 2) % 4 !== s.dir && d !== s.dir) { s.dir = d; sn.dirty = true; break; } }
     const h = s.cells[0], L = s.cells.length; let x = h[0] + SN.DX[s.dir], y = h[1] + SN.DY[s.dir];
     if (land) { x = snWrap(N, x); y = snWrap(N, y); }
-    let bad = 0, by = null; if (x < 0 || y < 0 || x >= N || y >= N) bad = 1; else { const hit = snOccupied(g, x, y, s.id); if (hit && snFoe(g, s.id, hit) && !(s.inv > 0) && !(s.gh > 0)) { bad = 1; by = hit; } else if (land) { const w = snWall(g, s.id, y * N + x); if (w) { bad = 1; by = w === 'x' ? null : w; } } }
+    let bad = 0, by = null; if (x < 0 || y < 0 || x >= N || y >= N) bad = 1; else { const hit = snOccupied(g, x, y, s.id); if (hit && snFoe(g, s.id, hit) && !(s.inv > 0) && !(s.gh > 0)) { bad = 1; by = hit; s.rk = 0; } else if (land) { const w = snWall(g, s.id, y * N + x); if (w) { bad = 1; by = w === 'x' ? null : w; s.rk = sn.own[y * N + x] === ROCK ? 2 : 1; } } }
     if (bad) { if (!s.bot && !s.hold) { s.hold = 1; s.ph = h; s.pt = s.cells[L - 1]; s.acc += SN.TICK * 0.2; return; } snDie(g, s, by); return; } // 撞到之前多给 0.1 秒：最后一刻转弯救得回来
     s.hold = 0; s.ph = h; s.pt = s.cells[L - 1];
     if (land) { s.cells = [[x, y]]; const i = y * N + x; if (!sn.own[i]) { snClaim(snP(g, s.id), i); s.best = (s.best || 0) + 1; } return; }
@@ -387,10 +387,11 @@
     snBigTx(ctx, sn.big, now, W, H);
     if (sn.ban && now - sn.ban.at < sn.ban.ms) { const q = (now - sn.ban.at) / sn.ban.ms, z = Math.min(20, (W - 40) / (sn.ban.t.length + 1)); ctx.globalAlpha = Math.min(1, q * 12, (1 - q) * 6); pill('shbn' + sn.ban.t + W, 10, (H > W ? 122 : 60) - 20, W - 20, 40, p => { const w = Math.min(W - 20, z * (sn.ban.t.length + 2.6)); bgkB(p, 'rgba(42,27,61,.86)', (W - 20 - w) / 2, 2, w, 36, 18, sn.ban.c, 2.4); bgkTx(p, sn.ban.t, (W - 20) / 2, 21, z, sn.ban.c, { s: 0, w: 900 }); }); ctx.globalAlpha = 1; }
     const dim = a => { ctx.fillStyle = `rgba(30,16,50,${a})`; ctx.fillRect(0, 0, W, H); };
-    if (meS && !meS.alive && started && left > 0 && !sn.forceEnd) { const y = H * 0.36; if (land) { shTxt(ctx, '你出局了', W / 2, y, 24, '#ffb09a'); shTxt(ctx, `还有 ${g.ids.filter(id => sn.out[id] == null).length} 个人在跑，看他们`, W / 2, y + 30, 15, '#ffffff'); } else { dim(0.34); shTxt(ctx, sn.by ? '撞到 ' + pname(sn.by).slice(0, 5) + ' 了' : '撞墙了', W / 2, y, 22, '#ffb09a'); shTxt(ctx, Math.max(1, Math.ceil(meS.respawn * SN.TICK)) + ' 秒后复活', W / 2, y + 30, 16, '#ffffff'); } }
+    if (meS && !meS.alive && started && left > 0 && !sn.forceEnd) { const y = H * 0.36; if (land) { shTxt(ctx, '你出局了', W / 2, y, 24, '#ffb09a'); shTxt(ctx, sn.by ? '撞到 ' + pname(sn.by).slice(0, 5) + (meS.rk ? ' 的墙' : '') : meS.rk === 2 ? '撞到石头' : g.teams ? '撞到自己队的墙' : '撞到自己的墙', W / 2, y + 30, 17, '#ffe08a'); shTxt(ctx, `还有 ${g.ids.filter(id => sn.out[id] == null).length} 个人在跑，看他们`, W / 2, y + 56, 15, '#ffffff'); } else { dim(0.34); shTxt(ctx, sn.by ? '撞到 ' + pname(sn.by).slice(0, 5) + ' 了' : '撞墙了', W / 2, y, 22, '#ffb09a'); shTxt(ctx, Math.max(1, Math.ceil(meS.respawn * SN.TICK)) + ' 秒后复活', W / 2, y + 30, 16, '#ffffff'); } }
     if (!started) {
       dim(0.34); const y = H * 0.3, z = Math.ceil((sn.local - now) / 1000); pplBake(ctx, 'shcd' + z, W / 2, y, 70, 70, 70, 70, q => bgkBig(q, String(z), 0, 0, 96)); shTxt(ctx, '滑动屏幕来转弯', W / 2, y + 74, 19, '#ffffff');
-      const L = land ? ['走过的地方会变墙，自己的也会撞死', '边边可以穿过去，活到最后的赢'] : ['吃豆变长，头撞到别人的身体就死', '按着左下角的闪电会加速，尾巴会掉豆']; L.forEach((s, i) => shTxt(ctx, s, W / 2, y + 104 + i * 24, 15, '#ffe08a')); if (g.teams && meS) shTxt(ctx, `你是${snVal(g, me.id) === 1 ? '红' : '蓝'}队`, W / 2, y + 160, 20, snCol(g, me.id));
+      const L = land ? ['走过的地方会变墙，自己的也会撞死', '边边可以穿过去，活到最后的赢'] : ['吃豆变长，最长的赢，撞到别人就死', '按着左下角的闪电会加速，尾巴会掉豆']; L.forEach((s, i) => shTxt(ctx, s, W / 2, y + 104 + i * 24, 15, '#ffe08a')); if (g.teams && meS) shTxt(ctx, `你是${snVal(g, me.id) === 1 ? '红' : '蓝'}队`, W / 2, y + 160, 20, snCol(g, me.id));
+      if (meS) { const up = H > W, hx = up ? W / 2 : W / 2 - 150, hy = up ? y + (g.teams ? 236 : 208) : y + 12; bgkE(ctx, snCol(g, me.id), hx, hy - 16, 27, 27, '#ffffff', 3); pplHead(ctx, me.id, hx, hy, 42, { mood: 'happy' }); shTxt(ctx, '这是你', hx, hy + 26, 16, '#ffffff'); }
     }
     if ((left <= 0 || sn.forceEnd) && g.ph !== 'done') { dim(0.5); const s = left <= 0 ? '时间到' : '结束了'; pplBake(ctx, 'snend' + s, W / 2, H / 2, 130, 40, 130, 40, q => bgkBig(q, s, 0, 0, 52)); }
   }
