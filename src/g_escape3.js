@@ -546,7 +546,7 @@
     h.dim.visible = any > 0; h.dim.material.opacity = any * 0.74; if (any) h.busy(0.05);
     // 没找到的线索在哪一边（画面边边的箭头）
     if (h.arr) { let l = 0, r = 0, vis = 0; if (run && !h.focus && h.read == null) for (const q of h.cl) if (!q.got) { const d = Math.atan2(q.at.x, -q.at.z) - h.yaw, a = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(a) < (h.W > h.H ? 0.6 : 0.36)) vis++; else if (a < 0) l++; else r++; } const k = l + ':' + r; if (h.arK !== k) { h.arK = k; h.arr[0].className = 'ez3-ar l' + (l ? ' on' : ''); h.arr[1].className = 'ez3-ar r' + (r ? ' on' : ''); h.arr[0].querySelector('b').textContent = l; h.arr[1].querySelector('b').textContent = r; } }
-    if (h.shd || (h.shT = (h.shT || 0) + dt) > 1.2) { h.R.shadowMap.needsUpdate = true; h.shd = 0; h.shT = 0; }
+    if (h.shd || (h.shT = (h.shT || 0) + dt) > 1.2) { h.R.shadowMap.needsUpdate = true; h.shd = 0; h.shT = 0; } const sw = h.lv < 3 && h.R.shadowMap.needsUpdate; for (const id in h.men) { const g = h.men[id].m.g, q = g.position; g.visible = sw || !h.rdy || !rcOut(h.cam, q.x, q.y, q.z, 0.5, 1.75); } /* 站在我背后、画面外的队友不画；要重算影子的那一格照画，影子才不会不见 */
   }
   function ez3Qual(h, ms) { // 动的时候量一下：太慢就降画质，还是很慢就换平面版
     if (window.__ez3Q || !h.rdy || ms > 400) return; h.qs += ms; if (++h.qn < 45) return; const a = h.qs / h.qn; h.qs = h.qn = 0; if (a > 95 && h.lv >= 3) { if (++h.sl >= 2) { ez3Bail(); return; } } else h.sl = 0; if (a > 25 && h.lv < 3) { h.lv++; ez3Lv(h); store.set('ez3lv', h.lv); } }
