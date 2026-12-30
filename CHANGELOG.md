@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.134.0 — 2026-12-30 07:19
+- 4 个游戏大更新：二选一、盲人司机、变色龙、太空内鬼
+- Previous README: `docs/archive/README_2026-12-30_0719.md`
+
 ## v0.133.0 — 2026-12-30 06:55
 - 修 4 个问题：你画我猜、想一样、眼力王
 - Previous README: `docs/archive/README_2026-12-30_0655.md`
