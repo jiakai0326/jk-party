@@ -2,7 +2,7 @@
 // t_bond_sim（没有参数）= 规则：真人按按钮的那条路（吞、瞄准吐、爬绳子、喊「吐我」）、一个人玩不送网络、绳子不会拉爆、掉下去全队回存档点、投票、房主走了、选关、进度、🥭 拿得到、更新前开的旧局（8 关）照玩、重来之后机关复位。
 // t_bond_sim:all = 每一关 × 2、3、4、5、6、8 个人（一部手机 + 电脑）都走得完；t_bond_sim:net = 每一关几部手机隔着 80–800 毫秒也走得完；t_bond_sim:gap = 经服务器 0.2–0.8 秒才送一包也走得完。（冒号后面可以加 @1-20 只跑那几关）
 const { start } = require('./bond_sim'), { one } = require('./bond_try');
-const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-40').split('-').map(Number);
+const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-48').split('-').map(Number);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 if (MODE === 'all' || MODE === 'net' || MODE === 'gap') {
   const C = MODE === 'all' ? [[2, 1, 0], [3, 1, 0], [4, 1, 0], [5, 1, 0], [6, 1, 0], [8, 1, 0]] : MODE === 'gap' ? [[4, 4, 150, 200], [5, 5, 100, 430], [4, 3, 120, 800], [6, 6, 150, 430], [8, 8, 100, 800]] : [[4, 4, 80], [5, 4, 350], [3, 2, 800], [2, 2, 500], [8, 6, 200], [8, 8, 350]];
@@ -130,7 +130,7 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
 }
 // 9. 每一关的 🥭：两个人叠起来跳就拿得到（2、4、8 个人）
 {
-  const bad = []; for (let lv = 1; lv <= 40; lv++) for (const n of [2, 4, 8]) {
+  const bad = []; for (let lv = 1; lv <= 48; lv++) for (const n of [2, 4, 8]) {
     const R = start({ bots: n - 1, min2: n === 2, lv, auto: false }), c = R.cs[0]; for (let f = 0; f < 20; f++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, L = B.L, C = L.coin; B.gag = 1; B.botsOff = 1; if (!C) { bad.push('L' + lv + ' no mango'); break; }
     const fy = Math.min(...L.solids.filter(s => s.x < C.x - 20 && s.x + s.w > C.x + 20 && s.y > C.y).map(s => s.y)); let got = 0;
     g.ids.forEach((id, i) => { const b = B.b[id]; b.x = C.x - (i > 1 ? 30 + i * 3 : 0); b.y = i === 0 ? fy - 55 : fy - 18; b.vx = b.vy = 0; b.on = null; b.g = false; }); for (let f = 0; f < 20; f++) R.net.tick();
