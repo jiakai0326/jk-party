@@ -1,0 +1,24 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:dn 178s lane 1 | exit 1; 7 FAIL line(s): FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836 | will run it again alone
+    | FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 40dead 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 41win 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 41win 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 41winb 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 41winb 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 6
+RERUN t_plane_look:dn alone (try 2 of 2) ...
+FAIL t_plane_look:dn 188s lane 1 | exit 1; 7 FAIL line(s): FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 40dead 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 41win 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 41win 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 41winb 844x390x47 在刘海里 plnFb「💬 讲一句」749,836
+    | FAIL 41winb 932x380x59 在刘海里 plnFb「💬 讲一句」837,924
+    | FAIL 6
+::error title=FAIL t_plane_look dn (twice)::second try: exit 1; 7 FAIL line(s): FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 40dead 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 41win 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 41win 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 41winb 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 41winb 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 6%0Afirst try: exit 1; 7 FAIL line(s): FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 40dead 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 41win 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 41win 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 41winb 844x390x47 在刘海里 plnFb「💬 讲一句」749,836%0AFAIL 41winb 932x380x59 在刘海里 plnFb「💬 讲一句」837,924%0AFAIL 6
+
+REAL FAILURE: t_plane_look:dn [exit 1; 7 FAIL line(s): FAIL 40dead 844x390x47 在刘海里 plnFb「💬 讲一句」749,836]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 6.1 min
+::error title=RED::FAIL t_plane_look:dn 178s%0A6.1 min
+seconds: t_plane_look:dn 178
