@@ -10,7 +10,7 @@
     const n = G.ids.length, b = 1.2 + (n - 1) * 0.62 + (rsh ? 1.2 : 0), i = G.tr | 0; return i === 1 ? (h.w.t < 45 ? 0.9 : Math.min(b, 2)) : i === 2 ? Math.min(b, 2.6) : b;
   }
   function plqDrain(h, G, dt, q) { // 房主：倒数 → 只扣最急的那一件
-    const w = h.w, fu = (w.fu = w.fu || {}), on = {}, wk = {}; for (const f of w.f) on['f' + f[0]] = 1; for (let s = 0; s < 2; s++) { if (w.e[s][0]) on['e' + s] = 1; if (w.d[s][0] && !plwOut(h, s) && !(w.wg && w.wg[0] === s)) on['d' + s] = 1; } if (!w.pi && w.nob > 0) on.n = 1;
+    const w = h.w, fu = (w.fu = w.fu || {}), on = {}, wk = {}; for (const f of w.f) on['f' + f[0]] = 1; for (let s = 0; s < 2; s++) { if (w.e[s][0]) on['e' + s] = 1; if (w.d[s][0] && !plwOut(h, s) && !(w.wg && w.wg[0] === s)) on['d' + s] = 1; } if (!w.pi && w.nob > 0) on.n = 1; { /* 坐在机长位子 20 秒完全没有推：当作没有人开（先倒数警告，一推就没事） */ const q = (h.ste = h.ste || { x: 0, y: 0, t: 0 }); if (w.t < q.t || w.t < 1 || w.t > (G.T || PLN_T.m) || Math.abs(w.P.x - q.x) + Math.abs(w.P.y - q.y) > 0.08) { q.x = w.P.x; q.y = w.P.y; q.t = w.t; } if (w.pi && !plnAuto(h, w.pi) && !w.bg && w.t - q.t > 20) on.n = 1; }
     for (const id of G.ids) { const p = h.p[id], u = p && p.u; if (!u || p.st > 0) continue; if (u[0] === 'fire' || u[0] === 'stomp') wk['f' + u[1]] = 1; else if (u[0] === 'eng') wk['e' + u[1]] = 1; else if (u[0] === 'door') wk['d' + u[1]] = 1; }
     for (const k in fu) if (!on[k]) delete fu[k]; let b = '', bo = 0; for (const k in on) { fu[k] = (fu[k] || 0) + (wk[k] ? 0 : dt * Math.min(1, q + 0.15)); const o = fu[k] - plqG(G, k); if (o > bo) { bo = o; b = k; } } w.dr = b;
     if (b && plnHurt(h, PLN.LF / (PLQ.R * plqEase(G.ids.length)) * q * dt, PLQ.K[b[0]])) for (const k in fu) fu[k] = Math.min(fu[k], plqG(G, k) - (k === b ? PLQ.AG : 4));
