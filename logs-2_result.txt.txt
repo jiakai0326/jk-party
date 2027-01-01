@@ -1,0 +1,22 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_notch:c 0s lane 1 | exit 1 | will run it again alone
+    | let s = fs.readFileSync(path.join(__dirname, 't_plane_look.js'), 'utf8'); const R = (a, b) => { if (!s.includes(a)) throw new Error('找不到 ' + a.slice(0, 50)); s = s.split(a).join(b); };
+    | Error: 找不到 snap = async (c, n, ks = 'pl') => { for (const k o
+    | at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    | at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    | at node:internal/main/run_main_module:33:47
+    | Node.js v24.22.3
+RERUN t_plqa_notch:c alone (try 2 of 2) ...
+FAIL t_plqa_notch:c 0s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | let s = fs.readFileSync(path.join(__dirname, 't_plane_look.js'), 'utf8'); const R = (a, b) => { if (!s.includes(a)) throw new Error('找不到 ' + a.slice(0, 50)); s = s.split(a).join(b); };
+    | Error: 找不到 snap = async (c, n, ks = 'pl') => { for (const k o
+    | at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    | at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    | at node:internal/main/run_main_module:33:47
+    | Node.js v24.22.3
+::error title=FAIL t_plqa_notch c (twice)::second try: exit 1%0Alet s = fs.readFileSync(path.join(__dirname, 't_plane_look.js'), 'utf8'); const R = (a, b) => { if (!s.includes(a)) throw new Error('找不到 ' + a.slice(0, 50)); s = s.split(a).join(b); };%0AError: 找不到 snap = async (c, n, ks = 'pl') => { for (const k o%0Aat wrapModuleLoad (node:internal/modules/cjs/loader:261:19)%0Aat Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)%0Aat node:internal/main/run_main_module:33:47%0ANode.js v24.22.3%0Afirst try: exit 1%0Alet s = fs.readFileSync(path.join(__dirname, 't_plane_look.js'), 'utf8'); const R = (a, b) => { if (!s.includes(a)) throw new Error('找不到 ' + a.slice(0, 50)); s = s.split(a).join(b); };%0AError: 找不到 snap = async (c, n, ks = 'pl') => { for (const k o%0Aat wrapModuleLoad (node:internal/modules/cjs/loader:261:19)%0Aat Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)%0Aat node:internal/main/run_main_module:33:47%0ANode.js v24.22.3
+
+REAL FAILURE: t_plqa_notch:c [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.0 min
+::error title=RED::FAIL t_plqa_notch:c 0s%0A0.0 min
+seconds: t_plqa_notch:c 0

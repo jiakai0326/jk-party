@@ -1,0 +1,16 @@
+/home/runner/work/jk-party/jk-party/test/t_plqa_notch.js:4
+let s = fs.readFileSync(path.join(__dirname, 't_plane_look.js'), 'utf8'); const R = (a, b) => { if (!s.includes(a)) throw new Error('找不到 ' + a.slice(0, 50)); s = s.split(a).join(b); };
+                                                                                                                    ^
+
+Error: 找不到 snap = async (c, n, ks = 'pl') => { for (const k o
+    at R (/home/runner/work/jk-party/jk-party/test/t_plqa_notch.js:4:123)
+    at Object.<anonymous> (/home/runner/work/jk-party/jk-party/test/t_plqa_notch.js:7:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.22.3
