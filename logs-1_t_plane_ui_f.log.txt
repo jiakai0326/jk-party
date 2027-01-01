@@ -1,0 +1,24 @@
+ok   选货那页有三个小任务 
+ok   大乱开始 
+FAIL 机舱的人有三颗按钮、机长没有 
+ok   机长看到要喊的那句 快喊：「狗狗引擎」关掉
+ok   按对：过一句 
+ok   plane_f3 横的：按得到、没有超出 
+ok   一起跳开始 
+ok   按跳：有算到 
+ok   plane_f5 横的：按得到、没有超出 
+ok   传炸弹开始 
+ok   传对了：换别人拿 
+ok   停电开始 
+ok   没有手电筒：黑黑的，有叫你问谁 
+ok   站在总开关按住：灯亮 
+FAIL 玻璃糊住开始 
+FAIL ERR page.evaluate: TypeError: Cannot set properties of null (setting 'n')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:41)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_plane_ui.js:5:230)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:86:297 {
+  log: []
+}

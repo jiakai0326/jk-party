@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:f 139s lane 1 | exit 1; 3 FAIL line(s): FAIL 机舱的人有三颗按钮、机长没有 | will run it again alone
+    | FAIL 机舱的人有三颗按钮、机长没有
+    | FAIL 玻璃糊住开始
+    | FAIL ERR page.evaluate: TypeError: Cannot set properties of null (setting 'n')
+RERUN t_plane_ui:f alone (try 2 of 2) ...
+FAIL t_plane_ui:f 137s lane 1 | exit 1; 3 FAIL line(s): FAIL 机舱的人有三颗按钮、机长没有 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 机舱的人有三颗按钮、机长没有
+    | FAIL 玻璃糊住开始
+    | FAIL ERR page.evaluate: TypeError: Cannot set properties of null (setting 'n')
+::error title=FAIL t_plane_ui f (twice)::second try: exit 1; 3 FAIL line(s): FAIL 机舱的人有三颗按钮、机长没有%0AFAIL 机舱的人有三颗按钮、机长没有%0AFAIL 玻璃糊住开始%0AFAIL ERR page.evaluate: TypeError: Cannot set properties of null (setting 'n')%0Afirst try: exit 1; 3 FAIL line(s): FAIL 机舱的人有三颗按钮、机长没有%0AFAIL 机舱的人有三颗按钮、机长没有%0AFAIL 玻璃糊住开始%0AFAIL ERR page.evaluate: TypeError: Cannot set properties of null (setting 'n')
+
+REAL FAILURE: t_plane_ui:f [exit 1; 3 FAIL line(s): FAIL 机舱的人有三颗按钮、机长没有]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.6 min
+::error title=RED::FAIL t_plane_ui:f 139s%0A4.6 min
+seconds: t_plane_ui:f 139
