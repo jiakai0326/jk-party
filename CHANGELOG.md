@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.145.0 — 2027-01-02 03:05
+- 绑在一起 40 关真的进来了：5 章、选关地图、记住进度、提示和跳关
+- Previous README: `docs/archive/README_2027-01-02_0305.md`
+
 ## v0.144.0 — 2027-01-02 02:55
 - 绑在一起：40 关 5 章、选关地图、记住进度、提示和跳关
 - Previous README: `docs/archive/README_2027-01-02_0255.md`
