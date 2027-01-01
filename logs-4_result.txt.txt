@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_notch:d 272s lane 1 | exit 1; 2 FAIL line(s): FAIL 32passb 844x390 在刘海里 画布上的箭头 2,66 | will run it again alone
+    | FAIL 32passb 844x390 在刘海里 画布上的箭头 2,66
+    | FAIL 1
+RERUN t_plqa_notch:d alone (try 2 of 2) ...
+PASSED ON RERUN t_plqa_notch:d 247s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL 32passb 844x390 在刘海里 画布上的箭头 2,66 [1/1, 8.6 min]
+::warning title=PASSED ON RERUN t_plqa_notch d::first try failed: exit 1; 2 FAIL line(s): FAIL 32passb 844x390 在刘海里 画布上的箭头 2,66%0AFAIL 32passb 844x390 在刘海里 画布上的箭头 2,66%0AFAIL 1
+
+PASSED ON RERUN (1): t_plqa_notch:d [first: exit 1; 2 FAIL line(s): FAIL 32passb 844x390 在刘海里 画布上的箭头 2,66]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 8.6 min
+::notice title=GREEN::PASSED ON RERUN t_plqa_notch:d 247s%0A8.6 min
+seconds: t_plqa_notch:d 272
