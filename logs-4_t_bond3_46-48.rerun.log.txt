@@ -1,0 +1,6 @@
+ok   level 46 no frame error [30,35,61,0]
+FAIL level 47 no frame error [25,35,125,2]
+FAIL level 48 no frame error [22,26,113,2]
+FAIL no frame errors 
+BAD 3
+ERRORS ["阿明: ReferenceError: cam is not defined\n    at bndHazArt (lz7.js:56:190)\n    at bndArt (lz7.js:45:24)\n    at bndDraw (lz7.js:129:20)\n    at bndFrame (lz26.js:393:1)\n    at loop (lz26.js:457:65)\n    at go (http://localhost:43001/:9676:100)"]
