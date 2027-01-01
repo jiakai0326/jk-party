@@ -148,7 +148,7 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
 for (const lv of [6, 11, 14, 19, 31]) {
   const R = start({ bots: 3, lv }), c = R.cs[0]; let f = 0; while (c.env.S.g.ph === 'play' && f++ < 60 * 90 && !(c.env.S.g.cp >= 1 || c.bnd().done >= 3)) R.net.tick();
   c.x('bndVote')('re'); for (let q = 0; q < 30; q++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, R9 = start({ bots: 3, lv }); for (let q = 0; q < 30; q++) R9.net.tick(); const L0 = R9.cs[0].bnd().L; // 跟一局全新的比
-  say('restart level ' + lv + ': everything back to the start', g.lv === lv - 1 && !(g.cp > 0) && !B.cut && B.L.doors.every((d, j) => Math.abs(d.open - L0.doors[j].open) < 0.2) && B.L.tiles.every(t => !t.gone) && B.L.crates.every((k, j) => Math.abs(k.x - L0.crates[j].x) < 30) && g.ids.every(id => B.b[id].x < 300), 'cp ' + g.cp + ' x ' + g.ids.map(id => Math.round(B.b[id].x)).join(' '));
+  say('restart level ' + lv + ': everything back to the start', g.lv === lv - 1 && !(g.cp > 0) && !B.cut === !R9.cs[0].bnd().cut && B.L.doors.every((d, j) => Math.abs(d.open - L0.doors[j].open) < 0.2) && B.L.tiles.every(t => !t.gone) && B.L.crates.every((k, j) => Math.abs(k.x - L0.crates[j].x) < 30) && g.ids.every(id => B.b[id].x < 300), 'cp ' + g.cp + ' x ' + g.ids.map(id => Math.round(B.b[id].x)).join(' '));
 }
 console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK');
 process.exit(fails ? 1 : 0);

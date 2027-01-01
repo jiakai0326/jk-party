@@ -1,4 +1,4 @@
-// 🪢 绑在一起（2026-12-23 加）：2–8 人绑一条绳子合作闯 8 关，可以吞队友再吐出去；一个人玩 = 加 2 个电脑队友（不用网络）。
+// 🪢 绑在一起（2026-12-23 加）：2–8 人绑一条绳子合作闯 40 关（5 章），可以吞队友再吐出去；一个人玩 = 加 2 个电脑队友（不用网络）。
 // 第一部分（不开浏览器）= test/t_bond_sim.js：每一关 1 / 2 / 6 / 8 个人都过得了、隔着延迟也过得了、真人按按钮、掉下去回存档点、投票、房主走了。
 // 第二部分（浏览器）：一个人整局（真的按按钮：走、跳、吞、拖着瞄准吐、喊话、⋯ 重来 / 跳过）、按钮不挡 HUD（直 390×760、横 760×360）、
 //                    成绩卡 + 今晚积分、3 部手机隔着延迟一起过关（别人的身体看得到、被吞看得到）、房主走了、中途进来的人、✈️ 离线。
@@ -90,10 +90,10 @@ const center = async (c, sel) => { const r = await X(c, sel => { const e = docum
   const over = await until(async () => { const q = await G(s); return q && q.ph === 'over' ? q : null; }, 60000, 300);
   say('solo: plays through to the end', !!over, over ? '' : JSON.stringify(await G(s)));
   await sleep(500); const card = await X(s, () => { const e = document.querySelector('#bndOver'); return e ? e.textContent : ''; });
-  say('result card: levels, stars, time, awards', /过了|通关/.test(card) && /⭐/.test(card) && /总时间/.test(card) && /被吞最多/.test(card) && /掉下去最多/.test(card), card.slice(0, 60));
+  say('result card: levels, stars, time, awards', /过了|通关/.test(card) && /⭐/.test(card) && /总时间/.test(card) && /被吞最多/.test(card) && /害大家最多/.test(card) && /第 2 章/.test(card), card.slice(0, 60));
   const st = await s.st(), myId = await X(s, () => window.__party.me.id); say('team points tonight for the human', (st.night || {})[myId] >= 2, JSON.stringify(st.night));
   await s.shot('bond_6_over'); say('no frame errors', (over || {}).err === 0);
-  await s.page.click('#bndAgain'); g = await until(async () => { const q = await G(s); return q && q.ph === 'play' && q.lv === 0 ? q : null; }, 4000); say('play again starts a new run', !!g);
+  await s.page.click('#bndAgain'); g = await until(async () => { const q = await G(s); return q && q.ph === 'play' && q.lv === 8 ? q : null; }, 4000); say('the button goes on to chapter 2 (level 9)', !!g);
   await X(s, () => window.__party.lobby.toLobby()); await sleep(400); await s.page.close();
 
   // ── 3 部手机，隔着延迟 ──
