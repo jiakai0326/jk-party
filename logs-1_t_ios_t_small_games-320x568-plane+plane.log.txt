@@ -1,0 +1,12 @@
+ios: 下载 WebKit 3 秒
+ios: 装系统零件 16 秒
+ios: 装 WebKit 用了 19 秒
+env 414 剩 0
+ios: WebKit 27.2
+LOOK plane web small 77x30 #menuBtn「房间WDGQ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK plane land small 103x30 #menuBtn「房间WDGQ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」 | covered 4/5 pln-cg「📦普通包裹很安全不会出」 274,-26,97,276 by #plnRdy「开始练习！ 36」 | covered 4/5 pln-cg「🐔一笼活鸡+1 ⭐ �」 380,-26,94,276 by #plnRdy「开始练习！ 36」 | covered 4/5 pln-cg「🧒小朋友旅行团+1 ⭐」 473,-26,94,276 by #plnRdy「开始练习！ 36」 | covered 4/5 pln-cg「🎳保龄球+2 ⭐ 💀」 264,12,97,238 by #plnRdy「开始练习！ 36」 | covered 4/5 pln-cg「🦀大螃蟹+2 ⭐ 💀」 370,12,94,238 by #plnRdy「开始练习！ 36」 | covered 4/5 pln-cg「🎆过期烟花+3 ⭐ �」 473,12,94,238 by #plnRdy「开始练习！ 36」
+LOOK plane web small 77x30 #menuBtn「房间WDGQ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #menuBtn2「☰」
+LOOK plane land small 103x30 #menuBtn「房间WDGQ」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」 | covered 4/5 pln-cg「📦普通包裹很安全不会出」 274,-26,97,276 by #plnRdy「开始练习！ 38」 | covered 4/5 pln-cg「🐔一笼活鸡+1 ⭐ �」 380,-26,94,276 by #plnRdy「开始练习！ 38」 | covered 4/5 pln-cg「🧒小朋友旅行团+1 ⭐」 473,-26,94,276 by #plnRdy「开始练习！ 38」 | covered 4/5 pln-cg「🎳保龄球+2 ⭐ 💀」 264,12,97,238 by #plnRdy「开始练习！ 38」 | covered 4/5 pln-cg「🦀大螃蟹+2 ⭐ 💀」 370,12,94,238 by #plnRdy「开始练习！ 38」 | covered 4/5 pln-cg「🎆过期烟花+3 ⭐ �」 473,12,94,238 by #plnRdy「开始练习！ 38」
+用了 20 秒
+ok   没有程式错误 
+ALL OK
