@@ -4,7 +4,7 @@
   // 坐标（机舱里面）：x 右、z 往后，机头在 −z。画图在 g_plane3.js
   const PLN = {
     HX: 3.05, Z0: -9.3, Z1: 8.9, R: 0.3, SPD: 4.5, SEND: 60, SNAP: 90, PICK: 22000, INTRO: 6, LAND: 22, ROLL: 0.42, PIT: 0.2, V: 46, FX: 20, FY: 9, EYE: 1.3, LF: 100 / 3, SAFE: 3, HEART: 6, RE: 8000, IDLE: 20, CART: { x: -2.6, z: 1.95 },
-    RZ: [-5.25, -4, -2.75, 3.05, 4.3], CX: [-2.6, -1.75, 1.75, 2.6], DZ: 0.1, DW: 0.8, PS: { x: -0.75, z: -8.1 }, CAGE: { x: -2.15, z: 7.95 }, EZ: 5.75, SAY: ['着火了！', '快修引擎！', '救命！', '我是真的！', '他是假的！', '危险，不要放！', '没事，放他过', '抓住他！'], SB: ['🔥 着火', '🔧 引擎', '🙏 救命', '我是真的', '他是假的'],
+    RZ: [-5.25, -4, -2.75, 3.05, 4.3], CX: [-2.6, -1.75, 1.75, 2.6], DZ: 0.1, DW: 0.8, PS: { x: -0.75, z: -8.1 }, PSR: 2.7 /* 没有人开的时候，离座位多近就坐得下去（整个驾驶舱） */, CAGE: { x: -2.15, z: 7.95 }, EZ: 5.75, SAY: ['着火了！', '快修引擎！', '救命！', '我是真的！', '他是假的！', '危险，不要放！', '没事，放他过', '抓住他！'], SB: ['🔥 着火', '🔧 引擎', '🙏 救命', '我是真的', '他是假的'],
     // 要按多久（一个人，秒）
     HOLD: { door: 1.5, eng: 7, fire: 1.6, stomp: 5, nab: 1.3, tape: 1.5, mop: 1.2 },
   };
@@ -116,6 +116,7 @@
       w.pa.forEach((o, i) => { if (o.st === 1) put('lift', i, o.x, o.z, 1.2, 2.2, 0, '抱回去'); }); if (!h.G.tu && (!w.pi || isBot(w.pi) || !plnHere(w.pi))) put('fly', 0, PLN.PS.x, PLN.PS.z, 1.5, 3, 0, '开飞机'); w.f.forEach(f => put('stomp', f[0], f[1], f[2], 1.15, 1.6, 1, '踩火'));
     }
     if (w.fk && id !== w.fk.w && !(hd && hd[0] === 'pa')) { const q = h.p[w.fk.w]; put('nab', 1, w.fk.x, w.fk.z, 1.25, 1.2, 1, '抓假的'); if (q && !(q.o > 0)) put('nab', 0, q.x, q.z, 1.25, 1.2, 1, '抓假的'); }
+    if (id === me.id && !w.pi && !h.G.tu && !w.dm && !(hd && hd[0] === 'pa')) { const d = plnD(p, PLN.PS.x, PLN.PS.z); if (d < PLN.PSR) L.push({ k: 'fly', i: 0, x: PLN.PS.x, z: PLN.PS.z, hold: 0, n: '开飞机', s: d * 0.2 - 9 }); } /* 没有人开：飞机会歪，人会滑到座位旁边。不用看着座位、手上有东西也坐得下去，不然全队会死 */
     let b = null; for (const q of L) if (!b || q.s < b.s) b = q; if (!b && it && it.k === 'ext') b = { k: 'jet', i: 0, x: p.x + Math.cos(p.a) * 0.8, z: p.z + Math.sin(p.a) * 0.8, hold: 1, n: '喷' }; return b; // 没有火也可以喷：会把自己往后推
   }
   function plnLook(h, dx, dy) { h.yaw = plnAng(h.yaw + dx * 0.0056); h.pit = clamp(h.pit - dy * 0.0048, -1.15, 1.1); h.lkT = performance.now(); } // 手往右滑 = 看右边
@@ -138,7 +139,7 @@
     else if (k === 'sit') { const o = hd && hd[0] === 'pa' && w.pa[hd[1]], s = plnSeat(i); if (o && i >= 0 && i < 20 && !w.pa.some(q2 => q2.st === 0 && q2.s === i) && near(s.x, s.z, 2.4)) { Object.assign(o, { st: 0, s: i, x: s.x, z: s.z, vx: 0, vz: 0, by: '' }); delete w.hd[id]; plnStat(w, id, 'ps'); } }
     else if (k === 'cup') { if (!hd && w.pi !== id && near(PLN.CART.x, PLN.CART.z, 1.5)) w.hd[id] = ['cup', clamp(i | 0, 1, 4)]; } else if (k === 'serve') { const o = w.pa[i]; if (hd && hd[0] === 'cup' && o && o.st === 0 && o.wa && near(o.x, o.z, 2)) { if (hd[1] !== o.wa) { delete w.hd[id]; w.wm = (w.wm || 0) + 1; if (w.wm === 3) pleGo(w, 'aunt'); o.wt = Math.min(o.wt, 12); w.fx = [(w.fx ? w.fx[0] : 0) + 1, i, hd[1]]; plnStat(w, id, 'jx'); return; } delete w.hd[id]; o.wa = 0; o.wo = ''; o.wt = 60 + Math.random() * 60; plnStat(w, id, 'sv'); } }
     else if (k === 'drop') plnLet(h, id, 0);
-    else if (k === 'fly') { if ((!w.pi || ((isBot(w.pi) || !plnHere(w.pi)) && !isBot(id))) && w.pi !== id && near(PLN.PS.x, PLN.PS.z, 1.5)) { plnLet(h, id, 0); plnUnseat(h); w.pi = id; w.ps = w.t; if (plnMine(h, id)) { p.x = PLN.PS.x; p.z = PLN.PS.z; } } }
+    else if (k === 'fly') { if ((!w.pi || ((isBot(w.pi) || !plnHere(w.pi)) && !isBot(id))) && w.pi !== id && near(PLN.PS.x, PLN.PS.z, w.pi ? 1.5 : PLN.PSR)) { plnLet(h, id, 0); plnUnseat(h); w.pi = id; w.ps = w.t; if (plnMine(h, id)) { p.x = PLN.PS.x; p.z = PLN.PS.z; } } }
     else if (k === 'leave') { if (w.pi === id) plnUnseat(h); }
   }
   function plnUnseat(h) { const w = h.w, p = h.p[w.pi]; if (p && plnMine(h, w.pi)) { p.x = 0; p.z = -7.2; p.vx = p.vz = 0; } w.pi = ''; w.ps = w.t; }
