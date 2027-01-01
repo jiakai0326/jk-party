@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:d 235s lane 1 | exit 1; 2 FAIL line(s): FAIL 换我开 | will run it again alone
+    | FAIL 换我开
+    | FAIL 1
+RERUN t_plane_ui:d alone (try 2 of 2) ...
+FAIL t_plane_ui:d 241s lane 1 | exit 1; 2 FAIL line(s): FAIL 换我开 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 换我开
+    | FAIL 1
+::error title=FAIL t_plane_ui d (twice)::second try: exit 1; 2 FAIL line(s): FAIL 换我开%0AFAIL 换我开%0AFAIL 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL 换我开%0AFAIL 换我开%0AFAIL 1
+
+REAL FAILURE: t_plane_ui:d [exit 1; 2 FAIL line(s): FAIL 换我开]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 8.0 min
+::error title=RED::FAIL t_plane_ui:d 235s%0A8.0 min
+seconds: t_plane_ui:d 235
