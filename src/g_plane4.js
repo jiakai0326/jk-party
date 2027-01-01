@@ -3,7 +3,7 @@
   //   在哪里坏（机长的故障板）· 怎样修（答案，在 who 的手机）· 谁修得到（每个人会的机器不一样，w.rl）
   // 每种机器的玩法都不同：剪线、转阀门、对频率、打密码、打水泵、转螺丝。房主算（w.jb 在整份世界里），答案对不对由做的人的手机看
   const PLJ = {
-    TTL: 46, PAY: 30, MS2: 22, NO: 3, X: 3,
+    TTL: 46, PAY: 30, MISS: 34, MS2: 22, NO: 3, X: 3,
     K: { // x,z = 站哪里；fx,fz = 机器在哪里
       wire: { n: '电箱', i: '⚡', v: '剪线', x: 2.35, z: 1.7, fx: 2.95, fz: 1.7 }, dial: { n: '水管', i: '🚰', v: '转阀门', x: -2.35, z: -1.7, fx: -2.95, fz: -1.7 },
       freq: { n: '收音机', i: '📻', v: '对频率', x: -0.95, z: -6.2, fx: -1.35, fz: -6.5 }, code: { n: '电脑', i: '💻', v: '打密码', x: 0.95, z: -6.2, fx: 1.35, fz: -6.5 },
@@ -33,7 +33,7 @@
     const w = h.w, n = G.ids.length, T = G.T || PLN_T.m, K = plnK(G).k; if (!w.rl) w.rl = pljRoles(G.ids, G.seed); if (G.nj || !up || n < 2) return; pljCo(h, G); w.jn = (w.jn == null ? 9 : w.jn) - dt;
     if (w.jn <= 0 && w.t < T - 16) { const cap = (G.tr | 0) === 1 ? 1 : clamp(Math.floor(n / 2), 1, 3); w.jn = 1.5; if (w.jb.length < cap && !w.bg && !w.py && pljNew(h, G)) w.jn = Math.max(7, 19 - n * 1.3) / K * (0.8 + Math.random() * 0.4) * (plqLost(G, w) ? 0.4 : 1); }
     for (const j of w.jb.slice()) { j.t += dt * (plyPn(w) ? 0.3 : 1); if (plnPc(j.who)) { const c = PLJ.K[j.k], nr = G.ids.some(id => id !== w.pi && h.p[id] && plnD(h.p[id], c.x, c.z) < 1.6 && pljCan(w, id, j.k)); if (nr && j.t > (j.sn || 0)) { j.sn = j.t + 6; j.sh++; } } if (w.pi && plnPc(w.pi) && !j.lo && j.t > 2.5) j.lo = 1; if (j.t > 16) j.lo = 1; if (j.t < PLJ.TT(G, j)) continue;
-      w.jb = w.jb.filter(q => q !== j); plnHurt(h, PLJ.MS2, 'job'); w.je = [w.je[0] + 1, j.k]; if (j.k === 'wire') { plnFire(h, 1.1, 1.4); plnFire(h); } else if (j.k === 'sym') { plnStand(h); plnStand(h); } else if (j.k === 'maze') { plnFire(h, 0, 3.4); plnJolt(h, 0.5); } else if (j.k === 'dial' || j.k === 'med') { plnWet(h, -0.7, -1.4); plnWet(h, 0.3, 0.6); plnWet(h, -0.2, 2.6); } else if (j.k === 'pump') { const s = Math.random() < 0.5 ? 0 : 1; if (!w.e[s][0]) w.e[s] = [1, 0]; } else plnJolt(h, 1.1); }
+      w.jb = w.jb.filter(q => q !== j); plnHurt(h, plqLost(G, w) ? PLJ.MISS : PLJ.MS2 /* 前两关：第二台又没修、一台都没修好过 = 没有人在喊，扣整颗 */, 'job'); w.je = [w.je[0] + 1, j.k]; if (j.k === 'wire') { plnFire(h, 1.1, 1.4); plnFire(h); } else if (j.k === 'sym') { plnStand(h); plnStand(h); } else if (j.k === 'maze') { plnFire(h, 0, 3.4); plnJolt(h, 0.5); } else if (j.k === 'dial' || j.k === 'med') { plnWet(h, -0.7, -1.4); plnWet(h, 0.3, 0.6); plnWet(h, -0.2, 2.6); } else if (j.k === 'pump') { const s = Math.random() < 0.5 ? 0 : 1; if (!w.e[s][0]) w.e[s] = [1, 0]; } else plnJolt(h, 1.1); }
   }
   function pljCo(h, G) { // 起飞、降落：副机长要做的（坐前面右边那张）
     const w = h.w, T = G.T || PLN_T.m, add = (n, k, t) => { if (w.t < t || w.t > t + 6 || ((w.co || 0) & n)) return; w.co = (w.co || 0) | n; w.jb.push({ id: w.nf++, k, ...pljAns(k, Math.random), who: w.pi || G.ids[0], t: 0, sh: 0, lo: 0 }); }; if (!(G.ev || {}).co) return; add(1, 'flap', 1.5); add(2, 'gear', T + 0.6); add(4, 'flap', T + 3);
