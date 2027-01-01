@@ -297,6 +297,7 @@ t_esc4_net 8
 t_esc4:a 75
 t_esc4:b 75
 t_esc4:c 50
+t_esc4:a-train 75
 t_esc4:a-cine 75
 t_esc4:a-tomb 90
 t_esc4:a-lab 75
@@ -360,7 +361,7 @@ t_street 120
 t_weight:plane,sumo 75
 t_weight:movers,street,wall,hide 100
 t_weight:escape.sym,escape.code,escape.wire 45
-t_weight:escape.th-hosp,escape.th-sub 100
+t_weight:escape.th-train,escape.th-hosp,escape.th-sub 150
 t_weight:escape.th-cine,escape.th-tomb,escape.th-lab 140
 t_weight:kart,rush,horde,snipe,cam,hao,bow,hook 75
 # 🤫 心有灵犀、谁是卧底、阿瓦隆：揭晓一步一步来，没翻开之前什么都看不出（纯 node）；t_talk_shot = 拍图

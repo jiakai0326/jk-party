@@ -146,4 +146,46 @@
       },
     },
   });
-  ER_L.splice(0, 9, ...Object.keys(ER_TH));
+  // ───────── 第一关：末班列车（一节一节往前走，最后把车停下来） ─────────
+  Object.assign(ER_SZ, { tseat: [0.95, 0.6, 1.1, 0.6, 1], dtab: [1, 0.7, 0.78, 0.8, 1], trunk: [0.8, 0.45, 0.62, 0.5, 1], lug: [1.5, 0.6, 1.1, 0.6, 1], boil: [0.7, 0.9, 1.5, 0.9, 1] });
+  ER_TH.train = {
+    n: '末班列车', sub: '没有司机的火车', star: 1, time: '约 10 分钟', best: '2–5 人', mins: 20,
+    story: '你们在末班车上睡着了。醒来的时候，整列车只剩你们。没有司机，车越开越快。', end: '火车慢慢停下来。窗外是一个小小的车站，天刚刚亮。',
+    art: '<svg viewBox="0 0 200 84" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="erA0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2450"/><stop offset=".7" stop-color="#4a3a6e"/><stop offset="1" stop-color="#1a1528"/></linearGradient></defs><path fill="url(#erA0)" d="M0 0h200v84H0z"/><circle cx="164" cy="18" r="9" fill="#fff0c9"/><path fill="#141a36" d="M0 52q22-18 46-6t50-8 46 6 58-8v48H0z"/><g fill="#fff" opacity=".7"><circle cx="20" cy="12" r="1"/><circle cx="58" cy="20" r="1.2"/><circle cx="96" cy="9" r="1"/><circle cx="130" cy="24" r="1"/></g><path fill="#8c2f38" d="M8 40h66v26H8zM78 40h58v26H78z"/><path fill="#b9414a" d="M140 40h30q16 2 20 26h-50z"/><path fill="#ffd98a" d="M14 45h11v9H14zM30 45h11v9H30zM46 45h11v9H46zM62 45h7v9h-7zM84 45h11v9H84zM100 45h11v9h-11zM116 45h11v9h-11zM156 45h14q7 1 10 9h-24z"/><path fill="#e9c46a" d="M8 58h182v2H8z"/><g fill="#0d0f1c"><circle cx="20" cy="67" r="5"/><circle cx="62" cy="67" r="5"/><circle cx="90" cy="67" r="5"/><circle cx="124" cy="67" r="5"/><circle cx="152" cy="67" r="5"/><circle cx="176" cy="67" r="5"/></g><path fill="#9aa3b8" d="M0 72h200v2H0z"/><path fill="#ffe9a8" opacity=".35" d="M190 58l10-5v18z"/></svg>',
+    make(W, r) {
+      const o = { H: 2.6 }, pa = W.zone('客车', -4.5, -1.8, 4.5, 1.8, o), di = W.zone('餐车', 4.5, -1.8, 11.5, 1.8, o), bg = W.zone('行李车', -11.5, -1.8, -4.5, 1.8, o), cb = W.zone('驾驶室', 11.5, -1.8, 15.5, 1.8, o); W.st = [0, 0, 0];
+      const dw = { w: 1.1, h: 2 }; W.door('d0', pa, di, 4.5, 0, 'z', 'dine', dw); W.door('d1', pa, bg, -4.5, 0, 'z', 'bagd', dw); W.door('d2', di, cb, 11.5, 0, 'z', 'cab', dw);
+      [[-3.2, -1], [-1.6, -1], [0.2, 1], [1.8, 1], [3.4, 1]].forEach(([x, s]) => W.deco('tseat', pa, ['c', x, s * 1.3, 1])); [[-2.6, -1], [-0.9, -1], [-2.6, 1], [-0.9, 1]].forEach(([x, s]) => W.deco('dtab', di, [s < 0 ? 'n' : 's', x])); W.deco('lug', bg, ['n', -2.4]); W.deco('lug', bg, ['s', 2.3]); W.deco('boil', cb, ['e', -1.2]);
+      // 一、餐车的门：每个人看得到几个字，念出来就开。这一题是教大家怎样玩
+      const dc = [r.n(10), r.n(10), r.n(10), r.n(10)]; W.add('bd', 'note', 'board', pa, ['n', 1.4], { n: '车厢的黑板', pg: [{ h: '餐车的门' }, { ink: dc.map((d, k) => ({ no: `第 ${k + 1} 位`, s: String(d) })), lay: 'g' }] });
+      W.add('dine', 'code', 'pad', pa, ['e', 1.02], { n: '餐车的门锁', code: dc, go: '开门' }); W.chk.push(['餐车的门', [dc], x => x.join() === dc.join(), dc]);
+      // 二、行李里的三张碎纸 → 车长的柜子 → 钥匙 → 行李车
+      const gl = r.sh(ezN(EZ_GL.length)).slice(0, 6), g3 = [r.n(6), r.n(6), r.n(6)]; W.item('bk', '行李车钥匙', 'key', '#ffcf5a'); W.item('ck', '刹车手柄', 'crank', '#ff8a5a');
+      [['bag', ['n', -2.4], '座位中间的背包'], ['trunk', ['n', -0.3], '红色行李箱'], ['trunk', ['s', -3.6], '蓝色行李箱']].forEach(([m, pl, n], i) => W.add('sc' + i, 'box', m, pa, pl, { n, vb: m === 'bag' ? '翻一翻' : '打开', cc: i === 1 ? 0x9a3038 : 0x2f5f8a, pg: [{ h: '碎纸' }, { row: [{ no: `车长的柜子 第 ${i + 1} 格`, g: gl[g3[i]] }] }] }));
+      const tc = g3.map(i => gl[i]); W.add('tl', 'code', 'locker', pa, ['n', 3.6], { n: '车长的柜子', code: tc, set: 'gl', opt: gl, has: ['bk'], go: '打开' }); W.chk.push(['车长的柜子', [tc], x => x.join() === tc.join(), tc]);
+      W.add('bagd', 'box', 'elev', pa, ['w', -1.02], { n: '行李车的锁', key: 'bk', vb: '开锁', lkm2: '要行李车的钥匙。钥匙在车长的柜子里' });
+      // 三、餐车的柜子：价钱贴在客车
+      const MN = ['咖啡', '面包', '鸡蛋'], nm = erNum(r, 3); W.add('mn', 'note', 'sheet', pa, ['s', -2.4], { n: '餐车的单子', pg: [{ h: '餐车柜子 = 各卖了几份' }, { ink: nm.set.map(c => ({ s: erNumT(c, MN, '份') })) }] });
+      W.add('dc', 'code', 'cab', di, ['n', 1.7], { n: '餐车的柜子', code: nm.x, lab: MN, lo: 1, has: ['ck'], top: '1 到 9，三个数字都不一样' }); W.chk.push(['餐车的柜子', nm.all, x => nm.set.every(c => erNumOk(c, x)), nm.x]);
+      W.ev.dc = { k: 'dark', t: '火车冲进山洞，灯全灭了！', s: 'trap' }; W.dark = { z: [pa, di, bg], on: 'dc', off: 'bell' };
+      // 四、行李车的灯在闪，铃在餐车的桌子旁边
+      const sq = []; while (sq.length < 5) { const k = r.n(4); if (k !== sq[sq.length - 1]) sq.push(k); } W.grp.bell = { a: 'seq', sol: sq, lk: 'dc', nm: ['1 号', '2 号', '3 号', '4 号'], lkm: '按了没有反应。先打开餐车的柜子' };
+      W.add('lp', 'blink', 'lamps', bg, ['n', 0.3], { n: '叫人的灯', grp: 'bell', lk: 'dc', lkm: '灯没有亮。先打开餐车的柜子', tip: '照亮的顺序，叫餐车的人按桌边的铃' }); [['n', -1.75], ['n', 0.1], ['s', -1.75], ['s', 0.1]].forEach((pl, i) => W.add('be' + i, 'bell', 'bell', di, pl, { n: `${i + 1} 号桌的铃`, grp: 'bell', i, vb: '按铃' })); W.chk.push(['桌边的铃', [sq], x => x.join() === sq.join(), sq]);
+      W.ev.bell = { k: 'light', t: '出了山洞！灯亮了，车头和车尾各有一支把手在闪', s: 'bolts' };
+      // 五、车头车尾一起拉，驾驶室才开
+      W.grp.cab = { a: 'hold', k: 2, lk: 'bell', ps: ['g0', 'g1'], lkm: '卡住了。先把灯弄亮', okt: '驾驶室开了' }; W.add('g0', 'hold', 'lever', di, ['e', 1.15], { n: '餐车的把手', grp: 'cab' }); W.add('g1', 'hold', 'lever', bg, ['w', 0], { n: '行李车的把手', grp: 'cab' });
+      // 六、放掉蒸汽：要多少写在餐车
+      const va = erValG(r, 3); W.add('tg', 'note', 'sheet', di, ['s', 1.5], { n: '车长的笔记', pg: [{ h: '停车以前，三个表要这样' }, { ink: va.t.map((v, i) => ({ no: ['左表', '中表', '右表'][i], s: String(v) })) }] });
+      W.add('gear', 'valve', 'gauge', cb, ['n', -0.4], { n: '蒸汽阀门', val: va, hi: 3, gn: ['左表', '中表', '右表'], vn: ['红阀', '黄阀', '蓝阀'] }); W.chk.push(['蒸汽阀门', va.all, x => erGau(va.A, x).join() === va.t.join(), va.x]); W.ev.gear = { k: 'burst', t: '嘶——！白烟喷出来，车慢了一点', s: 'hiss' };
+      // 七、装上手柄，三节车的手刹一起拉
+      W.add('br', 'box', 'wheel', cb, ['e', 0.1], { n: '刹车', key: 'ck', lk: 'gear', lkm: '压力太高，装不上去。先弄阀门', vb: '装上手柄', lkm2: '少了一支手柄。在餐车的柜子里' });
+      W.grp.out = { a: 'hold', k: 3, lk: 'br', ps: ['o0', 'o1', 'o2'], lkm: '刹车还没有装好', okt: '火车停下来了' }; W.add('o0', 'hold', 'lever', cb, ['s', 0.4], { n: '驾驶室的手刹', grp: 'out' }); W.add('o1', 'hold', 'lever', pa, ['s', -1.2], { n: '客车的手刹', grp: 'out' }); W.add('o2', 'hold', 'lever', bg, ['s', -1.6], { n: '行李车的手刹', grp: 'out' }); W.win = 'out';
+      W.cl = { dine: ['bd'], tl: ['sc0', 'sc1', 'sc2'], dc: ['mn'], bell: ['lp'], gear: ['tg'] };
+      W.step('dine', '打开餐车的门', [], pa, ['密码写在车厢的黑板上。', '每个人只看得到几个字。把你看到的念出来。', `密码是 ${erJ(dc)}。`], '餐车的门开了'); W.step('tl', '打开车长的柜子', [], pa, ['客车里有一个背包和两个行李箱，都打开看看。', '每张碎纸讲一格的符号，照第 1、2、3 格转。', '三张碎纸上的符号照号码排就是答案。打开就有。'], '柜子开了');
+      W.step('bagd', '打开行李车', ['tl'], pa, ['钥匙在车长的柜子里，锁在行李车门边。', '拿钥匙的人去开锁。', '拿着行李车钥匙，按门边的锁。'], '行李车开了'); W.step('dc', '打开餐车的柜子', ['dine'], di, ['单子贴在客车，柜子在餐车。', '每个人念自己那一句，从「一共几份」那句开始试。', `咖啡 ${nm.x[0]}、面包 ${nm.x[1]}、鸡蛋 ${nm.x[2]}。`], '柜子开了');
+      W.step('bell', '把灯弄亮', ['dc', 'bagd'], di, ['行李车的灯在闪，铃在餐车的桌子旁边。', '一个人在行李车念号码，一个人在餐车按。按错要从头来。', `照顺序按：${sq.map(i => i + 1).join('、')} 号。`], '灯亮了'); W.step('cab', '打开驾驶室', ['bell'], di, ['餐车和行李车各有一支把手，在最前面和最后面。', '两个人各按住一支，一起按。', '一个人在餐车，一个人在行李车，数三二一一起按住 2 秒。'], '驾驶室开了');
+      W.step('gear', '放掉蒸汽', ['cab'], cb, ['阀门在驾驶室，要多少写在餐车的笔记。', '一个阀门会推动好几个表。一次只动一格，看哪几个表在动。', `红 ${va.x[0]} 格、黄 ${va.x[1]} 格、蓝 ${va.x[2]} 格。`], '蒸汽放掉了'); W.step('br', '装上刹车手柄', ['gear'], cb, ['手柄在餐车的柜子里，刹车在驾驶室最前面。', '拿着手柄的人去装。', '拿着刹车手柄，按驾驶室的刹车。'], '刹车装好了');
+      W.step('out', '把火车停下来', ['br'], cb, ['手刹有三支：驾驶室、客车、行李车。', '要不同的人一起按住。', '三个人各站一支，数三二一一起按住 2 秒。'], '火车停了');
+    },
+  };
+  ER_L.splice(0, 9, 'train', ...Object.keys(ER_TH).filter(k => k !== 'train')); // 选的时候由浅到深

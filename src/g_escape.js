@@ -607,7 +607,7 @@
   GAMES.escape = {
     icon: '🔐', name: '密室逃脱', sub: '走进去，一起解开，逃出来', tags: ['合作', '派对'], color: '#c9a052', min: 1, max: EZ.MAXP, chips: false, full: true, fresh: 3,
     how: '选一个主题，全队走进同一个密室：看、翻、拿、装、转，一间一间解开，逃出去就赢。隐形字分给每个人的灯，你看得到的别人看不到，要念出来；有些机关要几个人同时按住。卡住按「提示」，先讲去哪里看，再讲怎样想，最后讲答案。时间到可以再加 5 分钟接着解，做好的都还在。还有「快速模式」：5 间上锁的小房间，共用一个倒数。每一间的线索被拆开，分在每个人的手机上：你看到的，别人看不到。把你看到的讲出来，一起推出答案。答错一次扣 20 秒。卡住可以按「提示」，全队都看到，但扣 45 秒，每间最多 2 次。时间到之前逃出第 5 间就赢。',
-    defaults: { mode: 'theme', th: 'hosp', mins: 10, hard: false },
+    defaults: { mode: 'theme', th: 'train', mins: 10, hard: false },
     settings(V) {
       const o = gopt(V, 'escape'), best = (V.best || {}).escape, qk = o.mode === 'quick', md = `<label>玩法</label><div class="seg"><button class="${qk ? '' : 'on'}" data-opt="escape:mode:theme">主题密室</button><button class="${qk ? 'on' : ''}" data-opt="escape:mode:quick">快速模式</button></div>`; if (!qk) return erSetHTML(V, o) + md;
       return `${md}<label>时间</label><div class="seg">${[8, 10, 15].map(n => `<button class="${+o.mins === n ? 'on' : ''}" data-opt="escape:mins:${n}">${n} 分钟</button>`).join('')}</div><label>难度</label><div class="seg"><button class="${!o.hard ? 'on' : ''}" data-opt="escape:hard:false">普通</button><button class="${o.hard ? 'on' : ''}" data-opt="escape:hard:true">烧脑</button></div><p class="hint">2–6 个人最好玩，坐在一起讲出来。一个人也可以试（全部线索都给你看）。${best ? `这个房间的纪录：逃出来还剩 ${ezClock(best * 1000)}。` : ''}</p>`;
