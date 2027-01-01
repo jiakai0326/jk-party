@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:d 243s lane 1 | exit 1; 2 FAIL line(s): FAIL 换我开 | will run it again alone
+    | FAIL 换我开
+    | FAIL 1
+RERUN t_plane_ui:d alone (try 2 of 2) ...
+PASSED ON RERUN t_plane_ui:d 212s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL 换我开 [1/1, 7.6 min]
+::warning title=PASSED ON RERUN t_plane_ui d::first try failed: exit 1; 2 FAIL line(s): FAIL 换我开%0AFAIL 换我开%0AFAIL 1
+
+PASSED ON RERUN (1): t_plane_ui:d [first: exit 1; 2 FAIL line(s): FAIL 换我开]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 7.6 min
+::notice title=GREEN::PASSED ON RERUN t_plane_ui:d 212s%0A7.6 min
+seconds: t_plane_ui:d 243
