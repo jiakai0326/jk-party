@@ -197,7 +197,7 @@
     }
     b.g = g; b.onM = onM; if (g) b.fly = 0;
   }
-  const bndFirm = o => { let k = 0; while (o && o.on && bnd.b[o.on] && k++ < 9) o = bnd.b[o.on]; return !!(o && o.g); }; // 真的有站稳（不是踩在一个正在掉的人头上）
+  const bndFirm = o => { let k = 0; while (o && o.on && bnd.b[o.on] && k++ < 9) o = bnd.b[o.on]; return !!(o && o.g && k < 9); }; // 真的有站稳（不是踩在一个正在掉的人头上）
   function bndPhys(G, b, h) {
     const L = bnd.L, c = b.ctl, m = bnd.mass[b.id] || 1, fat = m > 1, mf = fat ? 0.8 : 1;
     const hw = fat ? 19 : 15, hh = fat ? 22 : 18; if (b.hh !== hh) { b.y -= hh - b.hh; b.hw = hw; b.hh = hh; }
@@ -205,8 +205,9 @@
     if (c.mx) { b.face = c.mx > 0 ? 1 : -1; b.walk += h * 12; }
     if (b.onM >= 0 && L.movers[b.onM]) { b.x += L.movers[b.onM].dx; b.y += L.movers[b.onM].dy || 0; } // 站在船 / 升降台上：跟着走
     if (b.inv > 0) b.inv -= h;
-    if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else b.on = null; } // 站在别人头上：跟着走
-    const links = bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
+    if (L.v) { b.nfT = Math.max(0, (b.nfT || 0) - h); if (b.on && !bndFirm(b)) { b.nf = (b.nf || 0) + h; if (b.nf > 0.4) { b.on = null; b.nf = 0; b.nfT = 0.7; b.g = false; b.coy = 0; } } else b.nf = 0; } // 踩着一个没站稳的人（网络慢的时候会互相踩着往上飞）：0.4 秒就掉下来
+    if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else { b.on = null; if (L.v) { b.g = false; if (b.ah) b.coy = 0; } } } // 站在别人头上：跟着走
+    const links = L.v ? bndLinks(b).filter(o => Math.hypot(o.x - b.x, o.y - b.y) < bnd.RM + 260) : bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
     // 按住跳 = 沿着绳子爬向站稳的邻居（他在我上面，或者我在空中）
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
@@ -223,9 +224,9 @@
       else if (Math.abs(b.vx) <= BND.SPD && !(b.fly > 0)) b.vx *= Math.max(0, 1 - 2.5 * h);
       b.coy = b.g ? 0.1 : Math.max(0, b.coy - h);
       if (c.jp && b.coy > 0) {
-        if (L.v && b.on && !bndFirm(b) && b.ah) { /* 在半空踩人只可以再跳一次，不然两个人可以一直往上飞 */ }
+        const air = L.v && (b.on ? !bndFirm(b) : b.hdT > 0 && !b.g); if (air && b.ah) { /* 在半空踩人只可以再跳一次，不然两个人可以一直往上飞 */ }
         else if (headed) { if (b.id === me.id && !bnd.auto) bndSay(b.id, '头上有人！'); }
-        else { if (b.on && !bndFirm(b)) b.ah = 1; b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (b.id === me.id) sfx.pop(); }
+        else { if (air) b.ah = 1; b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (b.id === me.id) sfx.pop(); }
       }
       b.vy = Math.min(1300, b.vy + BND.G * h);
     }
@@ -256,7 +257,7 @@
       else if (o.g ? c.mx * ux < 0 || ex > 40 : c.mx * ux < 0) bndMoveX(b, ux * ex * (c.mx * ux < 0 ? 1 : 0.5)); // 他吊着：我走不远，要等他爬上来
     }
     if (!b.g && b.vy >= 0 && !reel && !(b.fly > 0.9)) for (const id of G.ids) { // 掉在别人头上
-      const o = bnd.b[id]; if (!o || o === b || o.in || o.dead || o.on === b.id) continue; const top = o.y - o.hh;
+      const o = bnd.b[id]; if (!o || o === b || o.in || o.dead || o.on === b.id || (b.nfT > 0 && !bndFirm(o))) continue; const top = o.y - o.hh;
       if (Math.abs(b.x - o.x) < b.hw + o.hw - 6 && b.y + b.hh >= top && b.py + b.hh <= top + 10 + Math.max(0, o.py - o.y)) { if (b.vy > 300) b.sq = 1; b.y = top - b.hh; b.vy = 0; b.g = true; b.on = o.id; b.onX = o.x; b.fly = 0; break; }
     }
     // 碰到东西
@@ -265,7 +266,7 @@
     for (const d of L.doors) if (d.lock && !on[d.ch] && kh && bnd.root[kh] === b.id && b.x + b.hw > d.x - 8 && b.x < d.x + 40 && b.y > d.y) bndEvent({ k: 'on', ch: d.ch });
     if (fat && b.g) for (const p of L.plates) if (p.heavy && !on[p.ch] && Math.abs(b.x - p.x) < p.w / 2 + b.hw - 4 && Math.abs(b.y + b.hh - p.y) < 8) bndEvent({ k: 'on', ch: p.ch });
     if (L.coin && !on['$'] && Math.abs(b.x - L.coin.x) < 34 && Math.abs(b.y - L.coin.y) < 38) bndEvent({ k: 'on', ch: '$' });
-    if (L.v) { if (b.g && !b.on) b.ah = 0; bndLost(G, b, h); bndHurt(G, b); }
+    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndHurt(G, b); }
     if (b.y > L.kill && !b.dead) { b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); }
   }
   function bndInside(G, b, h) { // 我算的人在别人肚子里：跟着走；左右 = 捣乱，连按 3 下跳 = 逃出来

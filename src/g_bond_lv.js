@@ -191,13 +191,14 @@
     return x + hw > o.x && x - hw < o.x + o.w && y + hh > o.y && y - hh < o.y + o.h;
   }
 
+  const bndAboard = (M, o) => !!(o.g && o.x > M.x + 4 && o.x < M.x + M.w - 4 && (o.on || Math.abs(o.y + o.hh - M.y) < 9)), bndUpTop = (M, o) => o.x > M.x + M.w - 4 && o.y + o.hh < M.y1 + 30; // 在升降台上 / 已经先上去了的（不然一个人先爬上去，升降台就永远不会动）
   // ───── 每一步：机关动一动（全部手机各自算）─────
   function bndWorld(G, h) {
     const L = bnd.L, on = (bnd.onC = bndOn(G)), t = bnd.t; if (!L.v) return;
     const roots = G.ids.filter(id => bnd.root[id] === id && bnd.b[id] && !bnd.b[id].dead).map(id => bnd.b[id]);
     bnd.cut = null; for (let j = 0; j < L.segs.length; j++) if (L.segs[j].cut && bnd.done === j) { bnd.cut = bndHalf(G); if (!bnd.cutP || bnd.cutP !== j + 1) { bnd.cutP = j + 1; if (t > 1) { sfx.whoosh(); bnd.msg = { h: '✂️ 绳子剪断了！<small>🔴 走上面　🔵 走下面</small>', until: performance.now() + 2200 }; } } }
     for (const T of L.tiles) { if (T.gone) { if (t > T.gone) { T.gone = 0; T.c = 0; } continue; } if (T.c > 0 || roots.some(o => o.g && Math.abs(o.y + o.hh - T.y) < 5 && o.x + o.hw - 3 > T.x && o.x - o.hw + 3 < T.x + T.w)) { if (!T.c) sfx.tick(); T.c += h; if (T.c > T.life) { T.gone = t + T.back; bndFx('crk', T.x + T.w / 2, T.y); } } }
-    for (const M of L.movers) if (M.all && !on[M.ch] && roots.length && roots.every(o => o.g && o.x > M.x + 4 && o.x < M.x + M.w - 4 && Math.abs(o.y + o.hh - M.y) < 9 || (o.on && o.g && o.x > M.x + 4 && o.x < M.x + M.w - 4)) && roots.some(o => bndMine(o.id))) bndEvent({ k: 'on', ch: M.ch, t, q: bnd.rs });
+    for (const M of L.movers) if (M.all && !on[M.ch] && roots.length && roots.every(o => bndAboard(M, o) || bndUpTop(M, o)) && roots.some(o => bndAboard(M, o)) && roots.some(o => bndMine(o.id))) bndEvent({ k: 'on', ch: M.ch, t, q: bnd.rs });
     for (const H of L.haz) if ((H.k === 'rise' || H.k === 'wall') && !on[H.ch] && roots.length && roots.every(o => o.x > H.tx) && roots.some(o => bndMine(o.id))) bndEvent({ k: 'on', ch: H.ch, t, q: bnd.rs });
     for (const C of L.crates) {
       if (on[C.ch]) { C.x = C.x1; C.sink = Math.min(1, C.sink + h * 3.2); continue; }
@@ -209,6 +210,13 @@
   const bndHalf = G => Math.ceil(G.ids.length / 2), bndGrp = (G, id) => (G.ids.indexOf(id) < bndHalf(G) ? 0 : 1); // 🔴 = 0、🔵 = 1
   function bndExtraSol(out) { const L = bnd.L; if (!L.v) return out; for (const T of L.tiles) if (!T.gone) out.push({ x: T.x, y: T.y, w: T.w, h: T.h, ow: 1 }); for (const C of L.crates) out.push({ x: C.x, y: C.y - C.h * (1 - C.sink), w: C.w, h: C.h + 30 }); return out; }
   const bndWhy = { spk: '被刺到', lav: '掉进岩浆', saw: '撞到电锯', pat: '被锯子追到', jet: '被火烤熟', cr: '被压扁', pen: '被大锤打飞', rise: '被岩浆追上', wall: '被石头碾过', fall: '掉下去' };
+  function bndUnstick(G, b, h) { // 保险：真的卡进墙里 → 回到刚才站的地方；绳子隔壁的人还在很远（网络慢、刚重来）→ 先不拉，2.5 秒还是很远就去他旁边
+    let inS = false; for (const s of bnd.sol) if (!s.ow && s.only == null && !s.edge && b.x > s.x + 2 && b.x < s.x + s.w - 2 && b.y > s.y + 2 && b.y < s.y + s.h - 2 && !bndThru(s, b)) { inS = true; break; }
+    if (!inS) { b.stT = 0; if (b.g && !b.on && b.onM < 0) { b.sfX = b.x; b.sfY = b.y; b.sfR = bnd.rs; } }
+    else if ((b.stT = (b.stT || 0) + h) > 0.3 && b.sfR === bnd.rs) { b.x = b.sfX; b.y = b.sfY - 2; b.vx = b.vy = 0; b.stT = 0; }
+    const i = G.ids.indexOf(b.id); let far = null; for (const o of bndLinks(b)) if (!o.dead && o.g && G.ids.indexOf(o.id) < i && Math.hypot(o.x - b.x, o.y - b.y) > bnd.RM + 260) far = o;
+    if (!far) b.farT = 0; else if ((b.farT = (b.farT || 0) + h) > 2.5) { b.farT = 0; b.x = far.x; b.y = far.y - 4; b.vx = b.vy = 0; b.on = null; }
+  }
   function bndLost(G, b, h) { // 剪断绳子那一段：万一走错路（🔴 在下面 / 🔵 在上面）→ 1 秒后送回分路口，不会卡死
     const L = bnd.L; if (!bnd.cut) { b.lost = 0; return; } const sg = L.segs[bnd.done]; if (!sg || !sg.cut || b.in) return; const feet = b.y + b.hh, g = bndGrp(G, b.id), bad = b.x > sg.xg + 26 && b.x < sg.xe - 20 && (g === 0 ? feet > sg.top + 40 : feet < sg.top + 8 && b.g);
     b.lost = bad ? (b.lost || 0) + h : 0; if (b.lost > 1) { b.lost = 0; Object.assign(b, { x: sg.xg - 90, y: sg.ay - 40, vx: 0, vy: 0, on: null, onM: -1, reel: null, inv: 1, g: false }); b.px = b.x; b.py = b.y; if (b.id === me.id) bndSay(b.id, '走错路了'); }
@@ -273,7 +281,7 @@
     if (sg.k === 'spring') { if (kid && b.g) { spitDef(); return true; } if (!b.g) { c.mx = b.x < sg.sx - 30 && b.vy > 0 ? 1 : b.y + b.hh < sg.ay + 30 || b.x > sg.sx + 10 ? 1 : 0; return true; } if (hum) { go(sg.sx - 70 - i * 6, 6); return true; } go(sg.sx, 4); return true; }
     if (sg.k === 'fan') { if (kid && b.g) { spitDef(); return true; } const F = b.x > sg.fx - 50; if (hum && b.g) { go(sg.wx - 20 - i * 6, 6); return true; } if (!F) { go(sg.fx, 6); return true; } c.mx = b.y + b.hh < sg.ay - 6 ? 1 : b.x > sg.fx + 14 ? -1 : b.x < sg.fx - 14 ? 1 : 0; return true; }
     if (sg.k === 'crate') { const C = L.crates[sg.ci]; if (kid) { spitDef(); return true; } if (bndOn(G)[C.ch]) { go(after(k), 6); return true; } if (hum) { go(C.x - 70 - i * 6, 6); return true; } if (b.x > C.x) { go(C.x - 40, 6); return true; } if (b.x < C.x - b.hw - 30) go(C.x - b.hw - 20, 5); else c.mx = 1; return true; }
-    if (sg.k === 'lift') { const M = L.movers[sg.mi]; if (kid) { spitDef(); return true; } const top = M.y <= M.y1 + 2, onIt = b.g && Math.abs(b.y + b.hh - M.y) < 9 && b.x > M.x - 6 && b.x < M.x + M.w + 6, slot = M.x + M.w / 2 + (i - (n - 1) / 2) * Math.min(14, (M.w - 50) / n); if (top && (onIt || b.y + b.hh < sg.ay + 12)) { go(after(k), 6); return true; } const moving = bndOn(G)[M.ch] && M.y < M.y0 - 3; if (moving && !onIt && b.x > M.x - 4 && b.y + b.hh > M.y + 10) { go(M.x - 24 - i * 5, 6); return true; } if (hum) { go(sg.a - 30 - i * 6, 6); return true; } go(slot, 4); return true; }
+    if (sg.k === 'lift') { const M = L.movers[sg.mi]; if (kid) { spitDef(); return true; } if (!b.g && b.x > M.x + M.w - 4 && b.y + b.hh > sg.ay + 12) { c.jh = 1; c.mx = Math.abs(b.vy) < 40 ? -1 : 0; return true; } const top = M.y <= M.y1 + 2, onIt = b.g && Math.abs(b.y + b.hh - M.y) < 9 && b.x > M.x - 6 && b.x < M.x + M.w + 6, slot = M.x + M.w / 2 + (i - (n - 1) / 2) * Math.min(14, (M.w - 50) / n); if (top && (onIt || b.y + b.hh < sg.ay + 12)) { go(after(k), 6); return true; } const moving = bndOn(G)[M.ch] && M.y < M.y0 - 3; if (moving && !onIt && b.x > M.x - 4 && b.y + b.hh > M.y + 10) { go(M.x - 24 - i * 5, 6); return true; } if (hum) { go(sg.a - 30 - i * 6, 6); return true; } go(slot, 4); return true; }
     if (sg.k === 'multi') {
       if (kid) { spitDef(); return true; } if (bndOn(G)[sg.ch]) { go(after(k), 6); return true; }
       const free = sg.ps.map(j => L.plates[j]).filter(p => !roots.some(o => !bndIsAI(o.id) && o.g && Math.abs(o.x - p.x) < 30 && Math.abs(o.y + o.hh - p.y) < 10)), ais = roots.filter(o => bndIsAI(o.id)).sort((p, q) => G.ids.indexOf(p.id) - G.ids.indexOf(q.id)), me2 = ais.indexOf(b), N = ais.length, take = free.slice().reverse()[me2]; void N; // 第一个人去最远那块（绳子照次序排，才不会缠在一起）
