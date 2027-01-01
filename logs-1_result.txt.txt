@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_notch:b 159s lane 1 | exit 1; 4 FAIL line(s): FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22 | will run it again alone
+    | FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22
+    | FAIL 15blkb 667x375 名单和摇杆叠在一起 128x22
+    | FAIL 16henb 667x375 名单和摇杆叠在一起 128x22
+    | FAIL 3
+RERUN t_plqa_notch:b alone (try 2 of 2) ...
+PASSED ON RERUN t_plqa_notch:b 156s lane 1 | first try failed: exit 1; 4 FAIL line(s): FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22 [1/1, 5.2 min]
+::warning title=PASSED ON RERUN t_plqa_notch b::first try failed: exit 1; 4 FAIL line(s): FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22%0AFAIL 14jamb 667x375 名单和摇杆叠在一起 128x22%0AFAIL 15blkb 667x375 名单和摇杆叠在一起 128x22%0AFAIL 16henb 667x375 名单和摇杆叠在一起 128x22%0AFAIL 3
+
+PASSED ON RERUN (1): t_plqa_notch:b [first: exit 1; 4 FAIL line(s): FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 5.2 min
+::notice title=GREEN::PASSED ON RERUN t_plqa_notch:b 156s%0A5.2 min
+seconds: t_plqa_notch:b 159

@@ -1,0 +1,38 @@
+ok   10air 390x844 
+ok   10air 844x390 
+ok   10air 667x375 
+ok   10airb 390x844 
+ok   10airb 844x390 
+ok   10airb 667x375 
+ok   11list 390x844 
+ok   11list 844x390 
+ok   11list 667x375 
+ok   11listb 390x844 
+ok   11listb 844x390 
+ok   11listb 667x375 
+ok   13last 390x844 
+ok   13last 844x390 
+ok   13last 667x375 
+ok   13lastb 390x844 
+ok   13lastb 844x390 
+ok   13lastb 667x375 
+ok   14jam 390x844 
+ok   14jam 844x390 
+ok   14jam 667x375 
+ok   14jamb 390x844 
+ok   14jamb 844x390 
+FAIL 14jamb 667x375 名单和摇杆叠在一起 128x22
+ok   15blk 390x844 
+ok   15blk 844x390 
+ok   15blk 667x375 
+ok   15blkb 390x844 
+ok   15blkb 844x390 
+FAIL 15blkb 667x375 名单和摇杆叠在一起 128x22
+ok   16hen 390x844 
+ok   16hen 844x390 
+ok   16hen 667x375 
+ok   16henb 390x844 
+ok   16henb 844x390 
+FAIL 16henb 667x375 名单和摇杆叠在一起 128x22
+ok   没有错误 []
+FAIL 3
