@@ -19,5 +19,6 @@
     if (V.rv && up && !G.tu) { if (w.rn8 == null) w.rn8 = T * (0.3 + Math.random() * 0.2); if (w.t > w.rn8) { w.rv = w.t + PLE8.RV; w.rn8 = w.t + T * 0.45; } }
   }
   const plqRest = w => { w.nx = Math.max(w.nx, 5); w.jn = Math.max(w.jn == null ? 9 : w.jn, 4); }; // 大事过了：喘口气几秒
+  const plqFix = G => { if (role === 'host' && G.v !== 2 && G.ph !== 'over' && pln && !pln.fix) { pln.fix = 1; plnSave(st => { const g = st.g; if (st.game !== 'plane' || !g || g.v === 2) return false; g.v = 2; g.tu = 0; plrSet(g); if (g.air) g.air.hp = 100; g.rn = (g.rn || 0) + 1; }); } }; // 更新之前就在玩的房间：照新规则，这一关干净地重开
   const pl8Rv = w => (w.rv || 0) > w.t;
-  const pl8Snap = w => ({ v8: [w.cr ? w.cr.map(pln2) : 0, w.cn8 == null ? -1 : pln2(w.cn8), w.ck8 || 0, w.cx8 || 0, pln2(w.rv || 0), w.rn8 == null ? -1 : pln2(w.rn8)] }), pl8In = (w, m) => { const v = m.v8; if (!v) return; w.cr = v[0] || null; w.cn8 = v[1] < 0 ? undefined : v[1]; w.ck8 = v[2]; w.cx8 = v[3]; w.rv = v[4]; w.rn8 = v[5] < 0 ? undefined : v[5]; };
+  const pl8Snap = w => ({ tu: w.tu || 0, v8: [w.cr ? w.cr.map(pln2) : 0, w.cn8 == null ? -1 : pln2(w.cn8), w.ck8 || 0, w.cx8 || 0, pln2(w.rv || 0), w.rn8 == null ? -1 : pln2(w.rn8)] }), pl8In = (w, m) => { w.tu = m.tu || null; const v = m.v8; if (!v) return; w.cr = v[0] || null; w.cn8 = v[1] < 0 ? undefined : v[1]; w.ck8 = v[2]; w.cx8 = v[3]; w.rv = v[4]; w.rn8 = v[5] < 0 ? undefined : v[5]; };
