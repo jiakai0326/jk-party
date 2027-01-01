@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_play:6 540s lane 1 | timeout 540 s | will run it again alone
+    | lane: TIMEOUT after 540 s, killed
+    | [042] 521s A fly t=32.9 hp=100 字块9 字54 钮4 ☁️ 天上 ｜ 2:00 ｜ 🔦 停电了 17 秒 电脑 1喊：在左边，门的前面！ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [042] 521s C fly t=32.9 hp=100 字块9 字50 钮4 ☁️ 天上 ｜ 2:00 ｜ 🔦 停电了 17 秒 你继续开，不要乱晃 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [043] 533s B fly t=35.7 hp=100 字块15 字103 钮5 ☁️ 天上 ｜ 1:57 ｜ 🍽️ 3D 点餐：问大家他要什么 3 米 ｜ 💻 电脑要这样修 密码 4 0 2 1 念给 电脑 1 听（按一下＝打字喊） 🍽️ 3D 要 🍜 面只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命
+RERUN t_plqa_play:6 alone (try 2 of 2) ...
+FAIL t_plqa_play:6 540s lane 1 | timeout 540 s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | lane: TIMEOUT after 540 s, killed
+    | [043] 526s A fly t=25.3 hp=100 字块9 字53 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 电脑 1喊：在最后面正中间！ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [043] 526s B fly t=25.4 hp=100 字块9 字53 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 电脑 1喊：在最后面正中间！ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [043] 527s C fly t=25.4 hp=100 字块9 字50 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 你继续开，不要乱晃 ｜ 🔥 着火 🔧 引擎 🙏 救命
+::error title=FAIL t_plqa_play 6 (twice)::second try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[043] 526s A fly t=25.3 hp=100 字块9 字53 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 电脑 1喊：在最后面正中间！ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[043] 526s B fly t=25.4 hp=100 字块9 字53 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 电脑 1喊：在最后面正中间！ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[043] 527s C fly t=25.4 hp=100 字块9 字50 钮4 ☁️ 天上 ｜ 2:07 ｜ 🔦 停电了 24 秒 你继续开，不要乱晃 ｜ 🔥 着火 🔧 引擎 🙏 救命%0Afirst try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[042] 521s A fly t=32.9 hp=100 字块9 字54 钮4 ☁️ 天上 ｜ 2:00 ｜ 🔦 停电了 17 秒 电脑 1喊：在左边，门的前面！ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[042] 521s C fly t=32.9 hp=100 字块9 字50 钮4 ☁️ 天上 ｜ 2:00 ｜ 🔦 停电了 17 秒 你继续开，不要乱晃 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[043] 533s B fly t=35.7 hp=100 字块15 字103 钮5 ☁️ 天上 ｜ 1:57 ｜ 🍽️ 3D 点餐：问大家他要什么 3 米 ｜ 💻 电脑要这样修 密码 4 0 2 1 念给 电脑 1 听（按一下＝打字喊） 🍽️ 3D 要 🍜 面只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命
+
+REAL FAILURE: t_plqa_play:6 [timeout 540 s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_plqa_play:6 540s%0A18.0 min
+seconds: t_plqa_play:6 540

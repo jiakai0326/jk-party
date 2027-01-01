@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_play:1 540s lane 1 | timeout 540 s | will run it again alone
+    | lane: TIMEOUT after 540 s, killed
+    | [057] 527s A fly t=93 hp=68 字块11 字63 钮4 ☁️ 天上 ｜ 0:45 ｜ 🧰 有机器坏了，问机长是哪一台 ｜ 🍽️ 2D 要 🍗 鸡腿只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [057] 527s B fly t=92.9 hp=68 字块15 字97 钮5 ☁️ 天上 ｜ 0:45 ｜ 🩹 他坐不住了，按住「贴胶带」 2 米 ｜ 🚰 水管要这样修 转去 10 点 念给 阿明 听（按一下＝打字喊） 🍽️ 2C 要 🍜 面只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [057] 527s C fly t=93 hp=68 字块12 字54 钮4 ☁️ 天上 ｜ 0:45 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🚰 水管坏了叫 阿明 去 ｜ 🔥 着火 🔧 引擎 🙏 救命
+RERUN t_plqa_play:1 alone (try 2 of 2) ...
+FAIL t_plqa_play:1 540s lane 1 | timeout 540 s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | lane: TIMEOUT after 540 s, killed
+    | [060] 533s B fly t=110.1 hp=71.1 字块9 字43 钮4 ☁️ 天上 ｜ 0:27 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [060] 533s A fly t=110.4 hp=71.1 字块9 字39 钮4 ☁️ 天上 ｜ 0:27 ｜ 👀 现在没事，看好后面 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [060] 534s C fly t=110.3 hp=71.1 字块9 字39 钮4 ☁️ 天上 ｜ 0:27 ｜ 👀 现在没事，看好后面 ｜ 🔥 着火 🔧 引擎 🙏 救命
+::error title=FAIL t_plqa_play 1 (twice)::second try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[060] 533s B fly t=110.1 hp=71.1 字块9 字43 钮4 ☁️ 天上 ｜ 0:27 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[060] 533s A fly t=110.4 hp=71.1 字块9 字39 钮4 ☁️ 天上 ｜ 0:27 ｜ 👀 现在没事，看好后面 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[060] 534s C fly t=110.3 hp=71.1 字块9 字39 钮4 ☁️ 天上 ｜ 0:27 ｜ 👀 现在没事，看好后面 ｜ 🔥 着火 🔧 引擎 🙏 救命%0Afirst try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[057] 527s A fly t=93 hp=68 字块11 字63 钮4 ☁️ 天上 ｜ 0:45 ｜ 🧰 有机器坏了，问机长是哪一台 ｜ 🍽️ 2D 要 🍗 鸡腿只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[057] 527s B fly t=92.9 hp=68 字块15 字97 钮5 ☁️ 天上 ｜ 0:45 ｜ 🩹 他坐不住了，按住「贴胶带」 2 米 ｜ 🚰 水管要这样修 转去 10 点 念给 阿明 听（按一下＝打字喊） 🍽️ 2C 要 🍜 面只有你看得到 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[057] 527s C fly t=93 hp=68 字块12 字54 钮4 ☁️ 天上 ｜ 0:45 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🚰 水管坏了叫 阿明 去 ｜ 🔥 着火 🔧 引擎 🙏 救命
+
+REAL FAILURE: t_plqa_play:1 [timeout 540 s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_plqa_play:1 540s%0A18.0 min
+seconds: t_plqa_play:1 540
