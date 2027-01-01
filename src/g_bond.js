@@ -256,7 +256,7 @@
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
       let best = null; const near = L.v && links.some(o => o.g && Math.hypot(o.x - b.x, o.y - b.y) < 46); // 已经爬到一个人旁边了：不要又被另一边的人拉回去（一左一右原地抖）
-      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; if (L.v && o.y > b.y - 30 && (near || (c.mx && (o.x - b.x) * c.mx < -20))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
+      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; if (near && o.y > b.y - 30 && (!c.mx || (o.x - b.x) * c.mx < -20)) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
       if (best) reel = best.o;
     }
     if (reel) { const dx = reel.x - b.x, dy = reel.y - 6 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * BND.REEL; b.vy = dy / d * BND.REEL; if (b.wallP && Math.sign(dx) === b.wallP) b.vy = -BND.REEL; b.g = false; b.on = null; b.onM = -1; b.reel = reel.id; if (Math.abs(dx) > 4) b.face = dx > 0 ? 1 : -1; }
