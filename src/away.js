@@ -164,7 +164,7 @@
     },
     whoami(st, off) { const g = st.g; if (g.ph !== 'play' || !awDone(g.ids, off, id => g.got[id])) return false; whoEnd(st); }, // 在的人都猜到了就结束
     escape(st, off) { // 操作的人 / 有线索的人不在：线索重新发给在的人（跟按「线索重新发」一样）
-      const g = st.g; if (g.ph !== 'run' || !g.ids.some(off) || !awHere(g.ids, off).length) return false; g.dn++; ezDeal(st, g); ezBump(g, 2, '有人断线，线索重新发了，看一下自己的', null);
+      const g = st.g; if (g.v === 2) { const h = g.eyes.filter(id => !off(id)); return g.ph === 'run' && h.length && h.length < g.eyes.length ? erPeople(erW(g), g, h) : false; } /* 主题密室：他的东西放回原处、隐形字分给别人 */ if (g.ph !== 'run' || !g.ids.some(off) || !awHere(g.ids, off).length) return false; g.dn++; ezDeal(st, g); ezBump(g, 2, '有人断线，线索重新发了，看一下自己的', null);
     },
   });
   // ── 合作通关：有人不在 → 记在 g.off，各个游戏照着少一个人玩（他的东西分给别人 / 房主帮他按）；他回来（连线 2 秒内有消息）就拿掉

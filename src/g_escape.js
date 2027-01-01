@@ -605,19 +605,20 @@
 `; document.head.appendChild(s); })();
 
   GAMES.escape = {
-    icon: '🔐', name: '密室逃脱', sub: '5 间上锁的房间，线索分在每个人手机上', tags: ['合作', '派对'], color: '#c9a052', min: 1, max: EZ.MAXP, chips: false, full: true, fresh: 3,
-    how: '全队一起逃出 5 间上锁的房间，共用一个倒数。每一间的线索被拆开，分在每个人的手机上：你看到的，别人看不到。把你看到的讲出来，一起推出答案。答错一次扣 20 秒。卡住可以按「提示」，全队都看到，但扣 45 秒，每间最多 2 次。时间到之前逃出第 5 间就赢。',
-    defaults: { mins: 10, hard: false },
+    icon: '🔐', name: '密室逃脱', sub: '走进去，一起解开，逃出来', tags: ['合作', '派对'], color: '#c9a052', min: 1, max: EZ.MAXP, chips: false, full: true, fresh: 3,
+    how: '选一个主题，全队走进同一个密室：看、翻、拿、装、转，一间一间解开，逃出去就赢。隐形字分给每个人的灯，你看得到的别人看不到，要念出来；有些机关要几个人同时按住。卡住按「提示」，先讲去哪里看，再讲怎样想，最后讲答案。时间到可以再加 5 分钟接着解，做好的都还在。还有「快速模式」：5 间上锁的小房间，共用一个倒数。每一间的线索被拆开，分在每个人的手机上：你看到的，别人看不到。把你看到的讲出来，一起推出答案。答错一次扣 20 秒。卡住可以按「提示」，全队都看到，但扣 45 秒，每间最多 2 次。时间到之前逃出第 5 间就赢。',
+    defaults: { mode: 'theme', th: 'hosp', mins: 10, hard: false },
     settings(V) {
-      const o = gopt(V, 'escape'), best = (V.best || {}).escape;
-      return `<label>时间</label><div class="seg">${[8, 10, 15].map(n => `<button class="${+o.mins === n ? 'on' : ''}" data-opt="escape:mins:${n}">${n} 分钟</button>`).join('')}</div><label>难度</label><div class="seg"><button class="${!o.hard ? 'on' : ''}" data-opt="escape:hard:false">普通</button><button class="${o.hard ? 'on' : ''}" data-opt="escape:hard:true">烧脑</button></div><p class="hint">2–6 个人最好玩，坐在一起讲出来。一个人也可以试（全部线索都给你看）。${best ? `这个房间的纪录：逃出来还剩 ${ezClock(best * 1000)}。` : ''}</p>`;
+      const o = gopt(V, 'escape'), best = (V.best || {}).escape, qk = o.mode === 'quick', md = `<label>玩法</label><div class="seg"><button class="${qk ? '' : 'on'}" data-opt="escape:mode:theme">主题密室</button><button class="${qk ? 'on' : ''}" data-opt="escape:mode:quick">快速模式</button></div>`; if (!qk) return erSetHTML(V, o) + md;
+      return `${md}<label>时间</label><div class="seg">${[8, 10, 15].map(n => `<button class="${+o.mins === n ? 'on' : ''}" data-opt="escape:mins:${n}">${n} 分钟</button>`).join('')}</div><label>难度</label><div class="seg"><button class="${!o.hard ? 'on' : ''}" data-opt="escape:hard:false">普通</button><button class="${o.hard ? 'on' : ''}" data-opt="escape:hard:true">烧脑</button></div><p class="hint">2–6 个人最好玩，坐在一起讲出来。一个人也可以试（全部线索都给你看）。${best ? `这个房间的纪录：逃出来还剩 ${ezClock(best * 1000)}。` : ''}</p>`;
     },
     start(st, ids) {
       const o = gopt(st, 'escape'), on = ezOnIds(st), seed = Math.floor(Math.random() * 1e9), now = Date.now(), mins = [8, 10, 15].includes(+o.mins) ? +o.mins : 10;
+      if (o.mode !== 'quick' && !ezForce) { const th = ER_TH[o.th] ? o.th : ER_L[0], g = erNew(th, seed, on.length ? on : ids.filter(id => !isBot(id)).slice(0, EZ.MAXP), ER_TH[th].mins); g.rt0 = g.t0 = now; g.end = now + g.mins * 60000 + 1000; return g; }
       const g = { ids: on.length ? on : ids.filter(id => !isBot(id)), seed, o: { mins, hard: !!o.hard }, types: (ezForce || ezR(seed).sh(Object.keys(EZ_T))).slice(0, EZ.ROOMS), ri: 0, ph: 'run', t0: now, end: now + mins * 60000 + 1000, left: 0, wrong: 0, hints: 0, log: [], last: null };
       ezRoom(st, g); return g;
     },
-    view: st => st.g, stop: ezStop,
-    onMsg(m) { if (!ez) return; if (m.t === 'escH' && role === 'host') ez.hh[m.id] = { h: Array.isArray(m.h) ? m.h.map(Number) : [], at: Date.now() }; else if (m.t === 'escL' && role !== 'host') ez.lamp = { m: m.m || [], p: +m.p || 0, at: Date.now() }; },
-    render(V) { const g = V.g; ezInit(V); const M = ez3Mode(g); if (M) return ez3HTML(V, M); return g.ph === 'win' || g.ph === 'lose' ? ezEndHTML(V) : g.ph === 'door' ? ezDoorHTML(V) : ezRunHTML(V); },
+    view: st => st.g, stop() { ezStop(); erStop(); },
+    onMsg(m) { if (er) return erMsg(m); if (!ez) return; if (m.t === 'escH' && role === 'host') ez.hh[m.id] = { h: Array.isArray(m.h) ? m.h.map(Number) : [], at: Date.now() }; else if (m.t === 'escL' && role !== 'host') ez.lamp = { m: m.m || [], p: +m.p || 0, at: Date.now() }; },
+    render(V) { const g = V.g; if (g.v === 2) return erHTML(V); if (er) erStop(); ezInit(V); const M = ez3Mode(g); if (M) return ez3HTML(V, M); return g.ph === 'win' || g.ph === 'lose' ? ezEndHTML(V) : g.ph === 'door' ? ezDoorHTML(V) : ezRunHTML(V); },
   };
