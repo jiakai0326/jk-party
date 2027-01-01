@@ -1,0 +1,16 @@
+FAIL page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#hall, #join') to be visible
+    - waiting for "http://localhost:35701/" navigation to finish...
+    - navigated to "http://localhost:35701/"
+
+    at exports.client (/home/runner/work/jk-party/jk-party/test/lib.js:15:14)
+    at async cl (/home/runner/work/jk-party/jk-party/test/t_esc4.js:26:42)
+    at async /home/runner/work/jk-party/jk-party/test/t_esc4.js:72:35 {
+  log: [
+    "  - waiting for locator('#hall, #join') to be visible",
+    '    - waiting for "http://localhost:35701/" navigation to finish...',
+    '    - navigated to "http://localhost:35701/"'
+  ],
+  name: 'TimeoutError'
+}
