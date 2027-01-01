@@ -20,9 +20,9 @@
   // ───── 🛂 机场也算命：错三次掉一颗心。名单在别人的手机 ─────
   const plaBagBad = b => !!PLA_BAG[b] || b === 'ban'; // 看行李才知道的坏人（其他的看护照）
   const plaT = G => (G.ids.length < 2 ? PLA.T1 : PLA.T) + ((G.tr | 0) === 1 ? 10 : 0);
-  function plaKinds(G) { const i = G.tr ? G.ap || 3 : 3; return i === 1 ? ['bomb', 'face', 'knife', 'face', 'bomb'] : i === 2 ? ['want', 'bomb', 'face', 'want', 'knife'] : ['want', 'ban', 'face', 'bomb', 'ban', 'snake', 'want']; }
+  function plaKinds(G) { const i = G.tr ? G.ap || 3 : 3; return i === 1 ? ['want', 'bomb', 'face', 'knife', 'face'] : i === 2 ? ['want', 'bomb', 'face', 'want', 'knife'] : ['want', 'ban', 'face', 'bomb', 'ban', 'snake', 'want']; }
   function plaDay(G) { // 今天的名单：通缉谁、什么不可以带（照种子，每部手机都一样）
-    const r = rng32(G.seed + 91), sh = a => a.map(s => [r(), s]).sort((x, y) => x[0] - y[0]).map(q => q[1]), K = plaKinds(G); return { want: K.includes('want') ? sh(PLA_NM).slice(0, 4) : [], ban: K.includes('ban') ? sh(PLA_IT).slice(0, 3) : [] };
+    const r = rng32(G.seed + 91), sh = a => a.map(s => [r(), s]).sort((x, y) => x[0] - y[0]).map(q => q[1]), K = plaKinds(G); return { want: K.includes('want') ? sh(PLA_NM).slice(0, G.tr && G.ap === 1 ? 2 : 4) : [], ban: K.includes('ban') ? sh(PLA_IT).slice(0, 3) : [] };
   }
   function plaLists(h, G) { // 房主：名单给谁。永远不是正在盖章（看行李）的那个人，所以一定要喊
     const a = h.a, D = h.day || (h.day = plaDay(G)), lx = a.lx || [], hu = G.ids.filter(id => !plnPc(id)), at = (id, k) => plaLanes(G).some(e => { const o = plaOp(e, k); return h.p[id] && plnD(h.p[id], o.x, o.z) < 1.5; }); ['desk', 'scan'].forEach((k, i) => { if (!(i ? D.ban : D.want).length || hu.length < 2) { a.li[i] = ''; return; } const c = a.li[i]; if (c && hu.includes(c) && !at(c, k)) return; const L = hu.filter(id => !at(id, k)).sort((x, y) => (lx[i] === x) - (lx[i] === y) || (a.li[1 - i] === x) - (a.li[1 - i] === y) || (at(x, i ? 'desk' : 'scan') - at(y, i ? 'desk' : 'scan'))); a.li[i] = L[0] || ''; });
@@ -46,6 +46,15 @@
 
   // ───── 🧭 我现在要做什么：全部人的手机用同一个算法分工，所以不会两个人指去同一件 ─────
   const plqSd = s => (s ? '右边' : '左边');
+  function plqUrg(h, G, sk) { // 全队最急的一件（快掉命了）：{ k, s 还有几秒, j 哪台机器 }。sk = 已经写在我上面那一件
+    const w = h.w; let b = null; if (G.tu || w.dm || !(w.t > 0)) return null; for (const k in w.fu || {}) { const s = plqLeft(h, k); if (k !== sk && s < 7 && (!b || s < b.s)) b = { k, s }; } for (const j of w.jb) { const s = PLJ.TT(G, j) - j.t; if (s < 10 && 'j' + j.id !== sk && (!b || s < b.s)) b = { k: 'j' + j.id, s, j }; } return b;
+  }
+  function plqHelp(h, G) { // 没有被派到事的人：有东西快掉命就去帮忙；只有我看得到怎样修就念给他听；前两关先拿好灭火器
+    const w = h.w, id = me.id, u = plqUrg(h, G, ''), r = { r: 1, k: 'h' }; if (u && u.j) { const j = u.j, c = PLJ.K[j.k]; return j.who === id ? ['📣', `快念给${c.co ? '副机长' : ' ' + esc(pljWho(w, j.k)) + ' '}听：${c.co ? c.v : '怎样修' + c.n}`, null, 0, 0, r] : ['📣', c.co ? `大声喊：快去坐机长右边！` : `大声喊 ${esc(pljWho(w, j.k))} 去修${c.n}`, null, 0, 0, r]; }
+    if (u) { const c = u.k[0], i = +u.k.slice(1), f = w.f.find(q => q[0] === i), e = i ? 1 : -1; if (c === 'f' && f) return ['👟', '去帮忙灭火！按住踩', f[1], 0.5, f[2], r]; if (c === 'e') return ['🔧', `去帮忙修${plqSd(i)}引擎`, e * 2.7, 1, PLN.EZ, r]; if (c === 'd') return ['🚪', `去帮忙关${plqSd(i)}的门`, e * 2.75, 1, PLN.DZ, r]; if (c === 'n') return ['✈️', '没有人开飞机！', PLN.PS.x, 1.2, PLN.PS.z, r]; }
+    const j = w.jb.find(q => q.who === id); if (j) return ['📣', `把上面那张念给${PLJ.K[j.k].co ? '副机长' : ' ' + esc(pljWho(w, j.k)) + ' '}听`, null, 0, 0, {}]; if (w.fk || w.bg || (G.tr | 0) > 2 || !(G.tr | 0)) return null; const it = o => { const q = w.hd[o]; return q && q[0] === 'it' ? w.it[q[1]].k : ''; }; if (it(id) === 'ext') return ['🧯', '拿好灭火器，看哪里着火', null, 0, 0, {}]; if (w.hd[id] || G.ids.some(o => it(o) === 'ext')) return null;
+    const A = new Set(Object.values(h.gA || {})), fr = G.ids.filter(o => o !== w.pi && !A.has(o) && h.p[o] && !w.hd[o]), D = (o, q) => plnD(h.p[o], q.x, q.z); let b = null; for (const q of w.it) if (q.k === 'ext' && q.st === 0 && (!b || D(id, q) < D(id, b))) b = q; return b && !fr.some(o => o !== id && w.it.some(q => q.k === 'ext' && q.st === 0 && D(o, q) < D(id, b))) ? ['🧯', '先拿好灭火器，等一下会着火', b.x, 0.6, b.z, {}] : null;
+  }
   function plqList(h, G) { // 现在要做的事。{ k 哪一件, x, y, z, pr 急不急, n 要几个人, can 谁做得到, go(id) → [图, 一句话, x, y, z] }
     const w = h.w, L = [], T = G.T || PLN_T.m, hd = id => w.hd[id], it = id => { const q = hd(id); return q && q[0] === 'it' ? w.it[q[1]].k : ''; }, near = (id, k) => { let b = null, d = 99; w.it.forEach(o => { if (o.k === k && o.st === 0) { const c = plnD(h.p[id], o.x, o.z); if (c < d) { d = c; b = o; } } }); return b; }, add = (k, x, y, z, pr, go, o = {}) => L.push({ k, x, y, z, pr, go, n: 1, ...o });
     if (G.tu) return L; const ur = k => { const s = plqLeft(h, k); return s < 7 ? 14 : 0; };
@@ -75,8 +84,9 @@
     const lt = T + PLN.LAND - 5 - w.t; if (w.t < 0) return null; /* 起飞前中间有一张说明卡，不要再叠一句 */ if (w.pi === id) { if (w.sw && w.sw.f === id) return mk('😵', `你头晕了！按「离开座位」，换 ${esc(pljNm(w.sw.to))} 开`, null, 0, 0, { r: 1 }); if (w.t >= T) return mk('🛬', '左右移，对准跑道'); if (pl8Rv(w)) return mk('🙃', '方向盘反了！左变右，右变左', null, 0, 0, { r: 1, s: w.rv - w.t }); if (w.py) return null; if (w.bg) return mk('🏴‍☠️', '左右甩，不要让强盗打中', null, 0, 0, { r: 1 }); return mk('✈️', '躲开红圈，飞去吃 ❤️'); }
     if (w.sw && w.sw.to === id) return mk('✈️', '机长头晕！去前面坐下，换你开', PLN.PS.x, 1.2, PLN.PS.z, { r: 1 }); if (lt < 9 && lt > 0) { const s = plqSeatN(h, id), u = p.u && p.u[0] === 'hold'; if (!w.jb.some(j => PLJ.K[j.k].co && (h.gA || {})['j' + j.id] === id)) return u ? mk('💺', '抓好了，不要放手！') : mk('💺', '要落地了！按住椅子抓紧', s.x, 0.9, s.z, { s: lt, r: 1 }); }
     const hd = w.hd[id]; if (hd && hd[0] === 'pa') { const s = plqSeatN(h, id, 1); return s ? mk('💺', '抱他去空位坐好', s.x, 0.9, s.z) : null; } if (hd && hd[0] === 'it' && plnLive(w.it[hd[1]].k)) return mk('🐔', '关进最后面的笼子', PLN.CAGE.x, 0.6, PLN.CAGE.z);
-    const L = plqList(h, G), A = plqShare(h, G, L); for (const q of L) if (A[q.k] === id || A[q.k + '+'] === id) { const r = q.go(id), s = q.s ? plqLeft(h, q.s) : q.lf; return mk(r[0], r[1], r.length > 2 ? r[2] : q.x, r.length > 2 ? r[3] : q.y, r.length > 2 ? r[4] : q.z, { s: s < 10 ? s : null, r: s < 6 }); }
-    if (w.fk) return mk('🕵️', w.fk.w === id ? '有人假扮你！叫大家抓对的那个' : `两个「${esc(pname(w.fk.w).slice(0, 6))}」，找出假的那个`); void now; if (w.bg) { const s = plgSide(w.bg); return mk('🏴‍☠️', s < 0 ? '强盗绕过去了！喊给机长听' : `喊给机长听：强盗在${plqSd(s)}`); } return mk('👀', '现在没事，看好后面');
+    const L = plqList(h, G), A = plqShare(h, G, L); for (const q of L) if (A[q.k] === id || A[q.k + '+'] === id) { const r = q.go(id), s = q.s ? plqLeft(h, q.s) : q.lf; return mk(r[0], r[1], r.length > 2 ? r[2] : q.x, r.length > 2 ? r[3] : q.y, r.length > 2 ? r[4] : q.z, { s: s < 10 ? s : null, r: s < 6, k: q.k }); }
+    { const q = plqHelp(h, G); if (q) return mk(...q); }
+    if (w.fk) return mk('🕵️', w.fk.w === id ? '有人假扮你！叫大家抓对的那个' : `两个「${esc(pname(w.fk.w).slice(0, 6))}」，找出假的那个`); void now; if (w.bg) { const s = plgSide(w.bg); return mk('🏴‍☠️', s < 0 ? '强盗绕过去了！喊给机长听' : `喊给机长听：强盗在${plqSd(s)}`); } return mk('👀', '现在没事，帮机长看前面');
   }
   const plqSeatN = (h, id, em) => { const p = h.p[id], w = h.w; let b = null, d = 99; for (let i = 0; i < 20; i++) { if (em && w.pa.some(q => q.st === 0 && q.s === i)) continue; const s = plnSeat(i), c = Math.abs(s.z - p.z) + Math.abs(s.x - p.x) * 0.3; if (c < d) { d = c; b = { ...s, i }; } } return b; };
 
@@ -84,7 +94,7 @@
   const PLQ_TU = [['👀', '手指在右边滑，转头看一圈', 20], ['👟', '推左边的摇杆，走去光柱', 26], ['🧯', '去拿灭火器，对着火按住「喷」', 45], ['🔧', '修机器：怎样修，写在别人的手机', 80], ['🚪', '门开了！走去门边，按住「关门」', 30], ['💣', '炸弹！拿着的人不知道给谁，大家喊给他听', 45], ['💺', '大家一起按住「抓紧」', 26]], PLQ_TK = ['wire', 'dial', 'pump', 'freq'];
   const plqTuAt = (G, id) => { const i = Math.max(0, G.ids.indexOf(id)); return [(i % 2 ? 0.5 : -0.5), 6.5 - (i >> 1) * 0.95]; }; // 第 2 步：每个人一个光柱
   function plqTu(h, G, dt) {
-    const w = h.w, u = w.tu || (w.tu = { s: 0, t: -0.5, ok: {} }), hu = G.ids.filter(id => !plnPc(id)), m = (h.tuM = h.tuM || {}); w.nx = w.jn = w.yt = 99; w.pi = ''; w.nob = 0; if (u.dn) return; u.t += dt; if (u.t < 0) return; const st = PLQ_TU[u.s], ok = id => { if (!u.ok[id]) { u.ok[id] = 1; u.n = (u.n || 0) + 1; } }, all = () => hu.forEach(ok), fresh = m.s !== u.s; if (fresh) { h.tuM = { s: u.s, a: {}, y: {}, j: {} }; for (const id of hu) h.tuM.j[id] = (w.sx[id] || {}).jb || 0; } const M = h.tuM; for (const id of G.ids) if (!hu.includes(id)) u.ok[id] = 1;
+    const w = h.w, u = w.tu || (w.tu = { s: 0, t: -0.5, ok: {} }), hu = G.ids.filter(id => !plnPc(id)), m = (h.tuM = h.tuM || {}); w.nx = w.jn = w.yt = 99; w.pi = ''; w.nob = 0; if (u.dn) return; u.t += dt; if (u.t < 0) return; const st = PLQ_TU[u.s], ok = id => { if (!u.ok[id]) { u.ok[id] = 1; u.n = (u.n || 0) + 1; if (u.f == null) u.f = u.t; } }, all = () => hu.forEach(ok), fresh = m.s !== u.s; if (fresh) { h.tuM = { s: u.s, a: {}, y: {}, j: {} }; for (const id of hu) h.tuM.j[id] = (w.sx[id] || {}).jb || 0; } const M = h.tuM; for (const id of G.ids) if (!hu.includes(id)) u.ok[id] = 1;
     if (u.s === 0) for (const id of hu) { const a = h.p[id].a || 0; if (M.y[id] != null) M.a[id] = (M.a[id] || 0) + Math.abs(plnAng(a - M.y[id])); M.y[id] = a; if (M.a[id] > 2) ok(id); }
     else if (u.s === 1) { for (const id of hu) { const q = plqTuAt(G, id); if (plnD(h.p[id], q[0], q[1]) < 0.8) ok(id); } }
     else if (u.s === 2) { const lf = hu.filter(id => !u.ok[id]).length; while (w.f.length < Math.min(3, lf)) if (!plnFire(h)) break; for (const f of w.f) { f[4] = 0; f[3] = Math.max(0.4, Math.min(0.7, f[3])); } for (const id of hu) { const q = h.p[id].u; if (q && (q[0] === 'fire' || q[0] === 'stomp')) { M.a[id] = (M.a[id] || 0) + dt; if (M.a[id] > 1) ok(id); } } }
@@ -92,9 +102,9 @@
     else if (u.s === 4) { if (fresh) w.d[1] = [1, 0]; else if (!w.d[1][0]) all(); }
     else if (u.s === 5) { if (G.ids.length < 2) all(); else if (fresh) { const C = G.ids.slice(), a = hu[0] || C[0]; w.py = { k: 'pass', id: w.nf++, t: -1.4, L: C, c: 0, nd: Math.min(8, C.length + 2), h: a, x: C.filter(q => q !== a)[0] }; } else if (!w.py) all(); }
     else if (u.s === 6) { if (hu.length && hu.every(id => h.p[id].u && h.p[id].u[0] === 'hold')) { M.h = (M.h || 0) + dt; if (M.h > 1.2) all(); } else M.h = 0; }
-    if (!hu.length || hu.every(id => u.ok[id]) || u.t > st[2]) { w.f = []; w.jb = []; w.d = [[0, 0], [0, 0]]; w.py = null; for (const id of G.ids) if (w.hd[id]) plnLet(h, id, 0); u.s++; u.ok = {}; u.t = -0.9; if (u.s >= PLQ_TU.length) { u.dn = 1; u.s--; } }
+    if (!hu.length || hu.every(id => u.ok[id]) || u.t > st[2] || u.t - u.f > (u.s === 3 ? 15 : 8) /* 有人做到了：其他人最多再等 8 秒（修机器 15 秒） */) { u.f = null; w.f = []; w.jb = []; w.d = [[0, 0], [0, 0]]; w.py = null; for (const id of G.ids) if (w.hd[id]) plnLet(h, id, 0); u.s++; u.ok = {}; u.t = -0.9; if (u.s >= PLQ_TU.length) { u.dn = 1; u.s--; } }
   }
-  function plqTuEnd() { return plnSave(st => { const g = st.g; if (st.game !== 'plane' || !g || !g.tu || g.ph !== 'fly') return false; g.tu = 0; g.seed += 1; plrSet(g); g.ph = g.na ? 'fly' : 'air'; }); } // 做完 / 跳过 → 第 1 关
+  function plqTuEnd() { return plnSave(st => { const g = st.g; if (st.game !== 'plane' || !g || !g.tu || g.ph !== 'fly') return false; g.tu = 0; plqJoin(st); g.seed += 1; plrSet(g); g.ph = g.na ? 'fly' : 'air'; }); } // 做完 / 跳过 → 第 1 关
   function plqTuBot(h, G, id) { const p = h.p[id], u = h.w.tu, i = G.ids.indexOf(id); p.u = null; const q = [(i % 2 ? 0.5 : -0.5), -2.6 + (i >> 1) * 0.9], y = plnD(p, q[0], q[1]) < 0.4 ? [0, 0] : plnWay(p, q[0], q[1]); p.ux = y[0] * 0.6; p.uz = y[1] * 0.6; if (u && u.s === 6) { p.ux = p.uz = 0; p.u = ['hold', 0]; } }
   function plqTuGoal(h, G) {
     const u = h.w.tu, p = h.me, w = h.w, id = me.id; if (!u) return null; const q = PLQ_TU[u.s], g = { i: q[0], t: q[1], tu: 1 }; if (u.dn) return { i: '🎉', t: '全部会了！去第 1 关', tu: 1 }; if (u.ok[id]) { const L = G.ids.filter(k => !plnPc(k) && !u.ok[k]); return { i: '✅', t: L.length ? `做到了！等 ${L.slice(0, 2).map(k => esc(pljNm(k))).join('、')}` : '做到了！', tu: 1 }; }
