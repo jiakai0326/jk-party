@@ -196,6 +196,7 @@
     }
     b.g = g; b.onM = onM; if (g) b.fly = 0;
   }
+  const bndFirm = o => { let k = 0; while (o && o.on && bnd.b[o.on] && k++ < 9) o = bnd.b[o.on]; return !!(o && o.g); }; // 真的有站稳（不是踩在一个正在掉的人头上）
   function bndPhys(G, b, h) {
     const L = bnd.L, c = b.ctl, m = bnd.mass[b.id] || 1, fat = m > 1, mf = fat ? 0.8 : 1;
     const hw = fat ? 19 : 15, hh = fat ? 22 : 18; if (b.hh !== hh) { b.y -= hh - b.hh; b.hw = hw; b.hh = hh; }
@@ -209,7 +210,7 @@
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
       let best = null;
-      for (const o of links) { if (!o.g) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
+      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
       if (best) reel = best.o;
     }
     if (reel) { const dx = reel.x - b.x, dy = reel.y - 6 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * BND.REEL; b.vy = dy / d * BND.REEL; if (b.wallP && Math.sign(dx) === b.wallP) b.vy = -BND.REEL; b.g = false; b.on = null; b.onM = -1; b.reel = reel.id; if (Math.abs(dx) > 4) b.face = dx > 0 ? 1 : -1; }
@@ -345,6 +346,10 @@
 
   // ───── 电脑队友（也用在：掉线的人、测试的自动玩）─────
   function bndJumpAI(b) { const A = b.ais; if (b.g && !(A.jcd > 0)) { b.ctl.jp = 1; A.jcd = 0.25; } }
+  function bndCrowd(b, d) { // 跳坑前：前面的人还太近（会在半空撞在一起）就等一下，最多等 1 秒
+    const A = b.ais, G = bnd.G; if (bnd.L.segs[A.k] && bnd.L.segs[A.k].k === 'crumb') return false; const me2 = G.ids.indexOf(b.id); const near = G.ids.some((id, j) => { const o = bnd.b[id]; if (!o || o === b || o.in || o.dead) return false; const q = (o.x - b.x) * d; return q < 54 && (q > 3 || (q > -3 && j > me2)) && Math.abs(o.y - b.y) < 130; });
+    if (!near) { A.cw = 0; return false; } if (!A.cw) A.cw = bnd.t; return bnd.t - A.cw < 1;
+  }
   function bndGo(b, tx, tol, fat) { // 走去 tx：矮墙 / 小坑自己跳，太高 / 太宽就停。到了回 true
     const c = b.ctl, dx = tx - b.x, L2 = bnd.L.v; if (Math.abs(dx) <= (tol || 5)) { c.mx = 0; return true; }
     const d = dx > 0 ? 1 : -1; c.mx = d; if (L2 && bndDodge(bnd.G, b, d, tx)) return false; if (!b.g) return false;
@@ -353,7 +358,7 @@
     const car = b.on && bnd.b[b.on], feet = car ? car.y + car.hh : b.y + b.hh, ax = b.x + d * (b.hw + 6);
     if (bndSolid(ax, feet - 5, 1)) { let hgt = 0; while (hgt < 140 && bndSolid(ax, feet - 5 - hgt, 1)) hgt += 6; if (hgt <= (fat ? 50 : 82) && !hd) bndJumpAI(b); else c.mx = 0; return false; }
     if (!bndSolid(b.x + d * 12, feet + 5)) { // 前面没地
-      for (let q = 24; q <= (fat ? 90 : 150); q += 8) { const px = b.x + d * q; if ((bndSolid(px, feet + 5) || bndSolid(px, feet + 44)) && !bndSolid(px, feet - 74, 1)) { if (hd || far(px + d * 10)) { c.mx = 0; return false; } if (Math.abs(dx) > q - 12) bndJumpAI(b); return false; } }
+      for (let q = 24; q <= (fat ? 90 : 150); q += 8) { const px = b.x + d * q; if ((bndSolid(px, feet + 5) || bndSolid(px, feet + 44)) && !bndSolid(px, feet - 74, 1)) { if (hd || far(px + d * 10) || (L2 && bndCrowd(b, d))) { c.mx = 0; return false; } if (Math.abs(dx) > q - 12) bndJumpAI(b); return false; } }
       if (!(bndSolid(b.x + d * 26, feet + 100) || bndSolid(b.x + d * 26, feet + 220))) c.mx = 0; // 下面是空的：停在边上
     }
     return false;
@@ -382,12 +387,12 @@
     if (k > kd) {
       const gs = segs[kd];
       if (gs.k === 'plate' && roots.some(o => o.x < gs.dx + 26)) { const h2 = aiRoots.find(o => o.x > gs.dx + 26), held = roots.some(o => o !== b && o.g && Math.abs(o.x - gs.p2) < 24); if (h2 === b && !held) { go(gs.p2, 4); return; } }
-      if (go(after(k - 1), 6) && kid) spitDef(); return;
+      if (go(after(k - 1), 6) && kid && (!L.v || gs.k !== 'toss' || (A.sw = (A.sw || 0) + h) > 7 || !bndLinks(b).some(o => !bndPast(gs, o)))) spitDef(); return; // 过了大坑还含着人：等绳子那边的人也爬过来才吐，不然会把他拉回坑里
     }
     // 绳子直接连着的人已经过去、站稳了：按住跳爬过去
     const anc = (sg.k === 'stack' || sg.k === 'toss' || sg.k === 'wind') && bndLinks(b).find(o => o.g && o.x > sg.x1 + 8);
     if (anc) { const d = Math.hypot(anc.x - b.x, anc.y - b.y); if (b.g && d > bnd.RM + 20 && Math.abs(b.x - sg.rx) > 14) { go(sg.rx, 6); return; } c.jh = 1; c.mx = anc.x > b.x ? 1 : -1; if (b.g && !(anc.y < b.y - 30)) bndJumpAI(b); return; }
-    if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v ? -14 : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
+    if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v && !b.wallP ? -14 : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
     const here = aiRoots.filter(o => segOf(o) === k), T = here[0] || null, humanFat = roots.some(o => !bndIsAI(o.id) && bndKid(G, o.id) && segOf(o) === k);
     const pickV = () => { if (!T) return null; const ok = o => o && o !== T && !o.dead && !o.in && segOf(o) === k, ti = G.ids.indexOf(T.id);
       const asker = roots.find(o => ok(o) && bnd.ask[o.id] > bnd.t - 6 && Math.abs(o.x - T.x) < 200); if (asker) return asker;
