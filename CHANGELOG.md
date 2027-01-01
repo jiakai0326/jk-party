@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.146.0 — 2027-01-02 04:33
+- 密室逃脱：6 个走进去的主题密室
+- Previous README: `docs/archive/README_2027-01-02_0433.md`
+
 ## v0.145.0 — 2027-01-02 03:05
 - 绑在一起 40 关真的进来了：5 章、选关地图、记住进度、提示和跳关
 - Previous README: `docs/archive/README_2027-01-02_0305.md`
