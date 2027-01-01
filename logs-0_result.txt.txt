@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_ui:a 153s lane 1 | exit 1; 2 FAIL line(s): FAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0} | will run it again alone
+    | FAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0}
+    | FAIL 1
+RERUN t_plane_ui:a alone (try 2 of 2) ...
+PASSED ON RERUN t_plane_ui:a 149s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0} [1/1, 5.0 min]
+::warning title=PASSED ON RERUN t_plane_ui a::first try failed: exit 1; 2 FAIL line(s): FAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0}%0AFAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0}%0AFAIL 1
+
+PASSED ON RERUN (1): t_plane_ui:a [first: exit 1; 2 FAIL line(s): FAIL 机长往右推：飞机往右、机身斜，房主也看到 {"x":-15.282,"y":0,"r":-0.367,"p":0}]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 5.0 min
+::notice title=GREEN::PASSED ON RERUN t_plane_ui:a 149s%0A5.0 min
+seconds: t_plane_ui:a 153
