@@ -429,7 +429,7 @@
         if (b === T) { if (kid) { if (b.cd <= 0) { bndSay(b.id, '呸！', 1); bndSpit(G, b, -1.3, 0.7); bnd.gag = 1; } } else if (Math.hypot(V.x - b.x, V.y - b.y) < BND.EAT - 8) { if (A.ecd <= 0) { bndEat(G, b, V.id); A.ecd = 0.6; } } else go(V.x, 20); return; }
         if (b === V) return; }
     }
-    if (L.v && b.on && bnd.b[b.on] && b.g && (A.still > 0.3 || A.off > bnd.t) && sg.k !== 'stack' && sg.how !== 'stack') { if (!(A.off > bnd.t)) A.off = bnd.t + 0.5; const o = bnd.b[b.on], f = o.y + o.hh, s = L.dyn.length ? -1 : b.x >= o.x ? 1 : -1; c.mx = bndSolid(o.x + s * 36, f + 5) ? s : -s; return; } // 站在别人头上挡着他跳：自己走下来
+    if (L.v && b.on && bnd.b[b.on] && b.g && (A.still > 0.3 || A.off > bnd.t) && sg.k !== 'stack' && sg.how !== 'stack') { if (!(A.off > bnd.t)) { A.off = bnd.t + 0.5; A.offN = bnd.t - (A.offT || 0) < 2.5 ? (A.offN || 0) + 1 : 0; A.offT = bnd.t; } const o = bnd.b[b.on], f = o.y + o.hh, s = A.offN > 3 && A.offN % 8 > 3 ? 1 : L.dyn.length ? -1 : b.x >= o.x ? 1 : -1; /* 走了几次都下不来（绳子拉住）：换另一边 */ c.mx = bndSolid(o.x + s * 36, f + 5) ? s : -s; return; } // 站在别人头上挡着他跳：自己走下来
     // 我先过了、别人还没过：站好等（过了门的要帮后面踩板）
     if (k > kd) {
       const gs = segs[kd];
@@ -439,7 +439,7 @@
     // 绳子直接连着的人已经过去、站稳了：按住跳爬过去
     const anc = (sg.k === 'stack' || sg.k === 'toss' || sg.k === 'wind') && bndLinks(b).find(o => o.g && o.x > sg.x1 + 8);
     if (anc) { const d = Math.hypot(anc.x - b.x, anc.y - b.y); if (b.g && d > bnd.RM + 20 && Math.abs(b.x - sg.rx) > 14) { go(sg.rx, 6); return; } c.jh = 1; c.mx = anc.x > b.x ? 1 : -1; if (b.g && !(anc.y < b.y - 30)) bndJumpAI(b); return; }
-    if (L.v && !b.g && b.on && A.air > 1.4) { const o = bndLinks(b).find(o => o.g && o.x > b.x + 120); if (o) { c.jh = 1; c.mx = 1; return; } } // 脚碰到别人的头、身体又被绳子吊着，两边互相等：爬去前面那个人
+    if (L.v && !b.g && b.on && A.air > 1.4) { const ls = bndLinks(b), o = ls.find(o => o.g && o.x > b.x + 120) || (A.air > 2.2 && (ls.find(o => o.g && o.x > b.x + 50) || ls.find(o => o.g && o.x < b.x - 50))); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 脚碰到别人的头、身体又被绳子吊着，两边互相等：爬去前面那个人
     if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v ? (b.wallP || b.reel ? 100 : -14) : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
     const here = aiRoots.filter(o => segOf(o) === k), T = here[0] || null, humanFat = roots.some(o => !bndIsAI(o.id) && bndKid(G, o.id) && segOf(o) === k);
     const pickV = () => { if (!T) return null; const ok = o => o && o !== T && !o.dead && !o.in && segOf(o) === k, ti = G.ids.indexOf(T.id);
