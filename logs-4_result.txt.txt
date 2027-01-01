@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_play 540s lane 1 | timeout 540 s | will run it again alone
+    | lane: TIMEOUT after 540 s, killed
+    | [049] 531s A fly t=55.9 hp=88 字块9 字43 钮4 ☁️ 天上 ｜ 1:22 ｜ 🧯 先拿好灭火器，等一下会着火 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [049] 531s B fly t=56 hp=88 字块9 字43 钮4 ☁️ 天上 ｜ 1:22 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [049] 531s C fly t=55.9 hp=88 字块9 字41 钮4 ☁️ 天上 ｜ 1:22 ｜ 👀 现在没事，帮机长看前面 ｜ 🔥 着火 🔧 引擎 🙏 救命
+RERUN t_plqa_play alone (try 2 of 2) ...
+FAIL t_plqa_play 540s lane 1 | timeout 540 s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | lane: TIMEOUT after 540 s, killed
+    | [046] 526s A fly t=34.7 hp=100 字块9 字51 钮4 ☁️ 天上 ｜ 1:43 ｜ 🦘 轮子卡住了 帮大家喊：3、2、1，跳！ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [046] 527s B fly t=34.7 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:43 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按
+    | [046] 527s C fly t=34.7 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:43 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按
+::error title=FAIL t_plqa_play (twice)::second try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[046] 526s A fly t=34.7 hp=100 字块9 字51 钮4 ☁️ 天上 ｜ 1:43 ｜ 🦘 轮子卡住了 帮大家喊：3、2、1，跳！ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[046] 527s B fly t=34.7 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:43 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按%0A[046] 527s C fly t=34.7 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:43 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按%0Afirst try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[049] 531s A fly t=55.9 hp=88 字块9 字43 钮4 ☁️ 天上 ｜ 1:22 ｜ 🧯 先拿好灭火器，等一下会着火 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[049] 531s B fly t=56 hp=88 字块9 字43 钮4 ☁️ 天上 ｜ 1:22 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[049] 531s C fly t=55.9 hp=88 字块9 字41 钮4 ☁️ 天上 ｜ 1:22 ｜ 👀 现在没事，帮机长看前面 ｜ 🔥 着火 🔧 引擎 🙏 救命
+
+REAL FAILURE: t_plqa_play [timeout 540 s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_plqa_play 540s%0A18.0 min
+seconds: t_plqa_play 540
