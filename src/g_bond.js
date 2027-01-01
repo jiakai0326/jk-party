@@ -178,6 +178,7 @@
   // ───── 一步物理（1/60 秒）─────
   const bndThru = (s, b) => (s.only != null && (bndGrp(bnd.G, b.id) === s.only || b.x > s.x + s.w / 2)) || (s.shut && b.x < s.x + s.w / 2);
   function bndMoveX(b, dx) {
+    if (bnd.L.v && Math.abs(dx) > 10) { const q = Math.ceil(Math.abs(dx) / 10); if (q < 60) { for (let j = 0; j < q; j++) bndMoveX(b, dx / q); return; } } // 一次拉很远（网络慢）：分小步走，才不会穿过墙和门
     b.x += dx;
     for (const s of bnd.sol) if (b.x + b.hw > s.x && b.x - b.hw < s.x + s.w && b.y + b.hh > s.y + 0.01 && b.y - b.hh < s.y + s.h) {
       if (s.ow || bndThru(s, b)) continue; // 从下面穿得过的板、只准一队过的门、只挡回头的门
@@ -222,8 +223,9 @@
       else if (Math.abs(b.vx) <= BND.SPD && !(b.fly > 0)) b.vx *= Math.max(0, 1 - 2.5 * h);
       b.coy = b.g ? 0.1 : Math.max(0, b.coy - h);
       if (c.jp && b.coy > 0) {
-        if (headed) { if (b.id === me.id && !bnd.auto) bndSay(b.id, '头上有人！'); }
-        else { b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (b.id === me.id) sfx.pop(); }
+        if (L.v && b.on && !bndFirm(b) && b.ah) { /* 在半空踩人只可以再跳一次，不然两个人可以一直往上飞 */ }
+        else if (headed) { if (b.id === me.id && !bnd.auto) bndSay(b.id, '头上有人！'); }
+        else { if (b.on && !bndFirm(b)) b.ah = 1; b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (b.id === me.id) sfx.pop(); }
       }
       b.vy = Math.min(1300, b.vy + BND.G * h);
     }
@@ -263,7 +265,7 @@
     for (const d of L.doors) if (d.lock && !on[d.ch] && kh && bnd.root[kh] === b.id && b.x + b.hw > d.x - 8 && b.x < d.x + 40 && b.y > d.y) bndEvent({ k: 'on', ch: d.ch });
     if (fat && b.g) for (const p of L.plates) if (p.heavy && !on[p.ch] && Math.abs(b.x - p.x) < p.w / 2 + b.hw - 4 && Math.abs(b.y + b.hh - p.y) < 8) bndEvent({ k: 'on', ch: p.ch });
     if (L.coin && !on['$'] && Math.abs(b.x - L.coin.x) < 34 && Math.abs(b.y - L.coin.y) < 38) bndEvent({ k: 'on', ch: '$' });
-    if (L.v) bndHurt(G, b);
+    if (L.v) { if (b.g && !b.on) b.ah = 0; bndLost(G, b, h); bndHurt(G, b); }
     if (b.y > L.kill && !b.dead) { b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); }
   }
   function bndInside(G, b, h) { // 我算的人在别人肚子里：跟着走；左右 = 捣乱，连按 3 下跳 = 逃出来

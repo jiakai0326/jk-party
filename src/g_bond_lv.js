@@ -209,6 +209,10 @@
   const bndHalf = G => Math.ceil(G.ids.length / 2), bndGrp = (G, id) => (G.ids.indexOf(id) < bndHalf(G) ? 0 : 1); // 🔴 = 0、🔵 = 1
   function bndExtraSol(out) { const L = bnd.L; if (!L.v) return out; for (const T of L.tiles) if (!T.gone) out.push({ x: T.x, y: T.y, w: T.w, h: T.h, ow: 1 }); for (const C of L.crates) out.push({ x: C.x, y: C.y - C.h * (1 - C.sink), w: C.w, h: C.h + 30 }); return out; }
   const bndWhy = { spk: '被刺到', lav: '掉进岩浆', saw: '撞到电锯', pat: '被锯子追到', jet: '被火烤熟', cr: '被压扁', pen: '被大锤打飞', rise: '被岩浆追上', wall: '被石头碾过', fall: '掉下去' };
+  function bndLost(G, b, h) { // 剪断绳子那一段：万一走错路（🔴 在下面 / 🔵 在上面）→ 1 秒后送回分路口，不会卡死
+    const L = bnd.L; if (!bnd.cut) { b.lost = 0; return; } const sg = L.segs[bnd.done]; if (!sg || !sg.cut || b.in) return; const feet = b.y + b.hh, g = bndGrp(G, b.id), bad = b.x > sg.xg + 26 && b.x < sg.xe - 20 && (g === 0 ? feet > sg.top + 40 : feet < sg.top + 8 && b.g);
+    b.lost = bad ? (b.lost || 0) + h : 0; if (b.lost > 1) { b.lost = 0; Object.assign(b, { x: sg.xg - 90, y: sg.ay - 40, vx: 0, vy: 0, on: null, onM: -1, reel: null, inv: 1, g: false }); b.px = b.x; b.py = b.y; if (b.id === me.id) bndSay(b.id, '走错路了'); }
+  }
   function bndHurt(G, b) { // 我算的身体有没有碰到会伤人的东西
     const L = bnd.L; if (!L.haz || b.inv > 0 || b.in || b.dead) return; const hw = b.hw - 4, hh = b.hh - 4, safe = bnd.hum && isBot(b.id) && !bnd.strict; // 有真人的时候：电脑不会害死大家，只会弹开
     for (const H of L.haz) { if (b.x + 40 < H.e0 || b.x - 40 > H.e1) { if (H.k !== 'wall') continue; } if (!bndTouch(H, bnd.t, b.x, b.y, hw, hh)) continue;
@@ -245,7 +249,7 @@
     if (A.dT > bnd.t && A.dO) { c.mx = A.dO.mx; return 1; } // 每 0.05 秒想一次
     A.dT = bnd.t + 0.045; const sol = bnd.sol.filter(s => s.x < b.x + 460 && s.x + s.w > b.x - 460), hzs = bnd.L.haz.filter(H => H.k !== 'wall' && H.k !== 'rise' && H.e1 > b.x - 460 && H.e0 < b.x + 460), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; }), JT = headed ? [null] : BND_JT, zb = d > 0 ? Z.b + b.hw + 8 : Z.a - b.hw - 8, pick = (mx, j) => { A.dO = { mx }; c.mx = mx; if (j === 0 && b.g) { c.jp = 1; A.jcd = 0.25; } return 1; };
     if (!Z.inn) { // 还在外面：整段走得过才进去；后面的人太远 → 绳子会拉住，先等
-      if (!b.g) { if (A.cm > bnd.t) return null; c.mx = b.vx * d > 50 ? -d : 0; return 1; } if (b.on || headed) { A.dO = { mx: 0 }; c.mx = 0; return 1; } for (const o of bndLinks(b)) if ((b.x - o.x) * d > 0 && Math.abs(zb - o.x) > bnd.RM - 16) { A.dO = { mx: 0 }; c.mx = 0; return 1; }
+      if (!b.g) { if (A.cm > bnd.t) return null; c.mx = b.vx * d > 50 ? -d : 0; return 1; } if (b.on || headed) { A.dO = { mx: 0 }; c.mx = 0; return 1; } for (const o of bndLinks(b)) if ((b.x - o.x) * d > ((bnd.L.rk || 1) < 1 ? 46 : 0) && Math.abs(zb - o.x) > bnd.RM - 16) { A.dO = { mx: 0 }; c.mx = 0; return 1; }
       for (const j of JT) if (bndTry(b, d, j, zb, 2.6, sol, hzs)) { A.cm = bnd.t + 1.2; return pick(d, j); } return pick(0);
     }
     for (const j of JT) if (bndTry(b, d, j, zb, 2.6, sol, hzs)) return pick(d, j);
