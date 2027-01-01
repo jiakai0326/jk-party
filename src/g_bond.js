@@ -250,7 +250,7 @@
     if (b.onM >= 0 && L.movers[b.onM]) { b.x += L.movers[b.onM].dx; b.y += L.movers[b.onM].dy || 0; } // 站在船 / 升降台上：跟着走
     if (b.inv > 0) b.inv -= h;
     if (L.v) { b.nfT = Math.max(0, (b.nfT || 0) - h); if (b.on && !bndFirm(b)) { b.nf = (b.nf || 0) + h; if (b.nf > 0.4) { b.on = null; b.nf = 0; b.nfT = 0.7; b.g = false; b.coy = 0; } } else b.nf = 0; } // 踩着一个没站稳的人（网络慢的时候会互相踩着往上飞）：0.4 秒就掉下来
-    if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else { b.on = null; if (L.v) { b.g = false; if (b.ah) b.coy = 0; } } } // 站在别人头上：跟着走
+    if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18 && !(L.v && o.y - o.hh - b.hh < b.y - 1 && !bndFirm(o))) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else { b.on = null; if (L.v) { b.g = false; if (b.ah) b.coy = 0; } } } // 站在别人头上：跟着走
     const links = L.v ? bndLinks(b).filter(o => Math.hypot(o.x - b.x, o.y - b.y) < bnd.RM + 260) : bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
     // 按住跳 = 沿着绳子爬向站稳的邻居（他在我上面，或者我在空中）
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
@@ -302,7 +302,7 @@
     }
     if (!b.g && b.vy >= 0 && !reel && !(b.fly > 0.9)) for (const id of G.ids) { // 掉在别人头上
       const o = bnd.b[id]; if (!o || o === b || o.in || o.dead || o.on === b.id || (b.nfT > 0 && !bndFirm(o))) continue; const top = o.y - o.hh;
-      if (Math.abs(b.x - o.x) < b.hw + o.hw - 6 && b.y + b.hh >= top && b.py + b.hh <= top + 10 + Math.max(0, o.py - o.y)) { if (b.vy > 300) b.sq = 1; b.y = top - b.hh; b.vy = 0; b.g = true; b.on = o.id; b.onX = o.x; b.fly = 0; break; }
+      if (Math.abs(b.x - o.x) < b.hw + o.hw - 6 && b.y + b.hh >= top && b.py + b.hh <= top + 10 + Math.max(0, o.py - o.y)) { if (L.v && b.y + b.hh - top > b.vy * h + 2 && !bndFirm(o)) continue; if (b.vy > 300) b.sq = 1; b.y = top - b.hh; b.vy = 0; b.g = true; b.on = o.id; b.onX = o.x; b.fly = 0; break; }
     }
     // 碰到东西
     const on = bndOn(G), kh = bndKeyId(G);
@@ -522,7 +522,8 @@
       const b = bnd.b[id]; if (!b || !bndMine(id)) continue;
       b.ai = isBot(id) || id !== me.id || bnd.auto ? 1 : 0;
       if (b.dead) { if (performance.now() - (b.fellAt || 0) > 1500) { b.fellAt = performance.now(); if (!bnd.local && role !== 'host') bndNow({ t: 'bnde', e: { k: 'fall', id, q: bnd.rs }, lk: bnd.lvKey }); } continue; }
-      if (b.ai) { if (b.in || bnd.botsOff) { b.ctl.mx = 0; b.ctl.jp = 0; b.ctl.jh = 0; } else bndAI(G, b, h); } else bndInput(G, b); // botsOff：测试用，电脑先不动
+      if (b.ai) { if (b.in || bnd.botsOff) { b.ctl.mx = 0; b.ctl.jp = 0; b.ctl.jh = 0; } else if (bnd.slop && (b.lag > bnd.t || (Math.random() < bnd.slop * h && (b.lag = bnd.t + 0.15 + Math.random() * 0.3)))) b.ctl.jp = 0; else bndAI(G, b, h); } else bndInput(G, b); // slop：测试用，每秒有多大机会发呆一下（手没跟上），看真人大概会掉几次
+      // botsOff：测试用，电脑先不动
       if (b.in) bndInside(G, b, h); else bndPhys(G, b, h);
     }
   }

@@ -90,7 +90,7 @@ const center = async (c, sel) => { const r = await X(c, sel => { const e = docum
   const over = await until(async () => { const q = await G(s); return q && q.ph === 'over' ? q : null; }, 60000, 300);
   say('solo: plays through to the end', !!over, over ? '' : JSON.stringify(await G(s)));
   await sleep(500); const card = await X(s, () => { const e = document.querySelector('#bndOver'); return e ? e.textContent : ''; });
-  say('result card: levels, stars, time, awards', /过了|通关/.test(card) && /⭐/.test(card) && /总时间/.test(card) && /被吞最多/.test(card) && /害大家最多/.test(card) && /第 2 章/.test(card), card.slice(0, 60));
+  say('result card: levels, stars, time, awards', /过了|打完|走完/.test(card) && /⭐/.test(card) && /总时间/.test(card) && /被吞最多/.test(card) && /害大家最多/.test(card) && /第 2 章/.test(card), card.slice(0, 60));
   const st = await s.st(), myId = await X(s, () => window.__party.me.id); say('team points tonight for the human', (st.night || {})[myId] >= 2, JSON.stringify(st.night));
   await s.shot('bond_6_over'); say('no frame errors', (over || {}).err === 0);
   await s.page.click('#bndAgain'); g = await until(async () => { const q = await G(s); return q && q.ph === 'play' && q.lv === 8 ? q : null; }, 4000); say('the button goes on to chapter 2 (level 9)', !!g);
