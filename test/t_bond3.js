@@ -1,4 +1,4 @@
-// 🪢 绑在一起（新的 40 关）：眼睛看的图 + 量画面。t_bond3:ui = 选关、过关卡、章节成绩、提示、中途选关（4 种手机大小，顺便量有没有跑出画面）；t_bond3:1-8 = 那几关每关 2 张图（直的 + 横的）
+// 🪢 绑在一起（新的 48 关）：眼睛看的图 + 量画面。t_bond3:ui = 选关、过关卡、章节成绩、提示、中途选关（4 种手机大小，顺便量有没有跑出画面）；t_bond3:1-8 = 那几关每关 2 张图（直的 + 横的）
 const { boot, client, sleep, done } = require('./lib');
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n, x === '' ? '' : JSON.stringify(x)); };
 const until = async (f, ms = 8000, step = 100) => { const t = Date.now(); let v; while (Date.now() - t < ms) { v = await f(); if (v) return v; await sleep(step); } return v; };
@@ -14,7 +14,7 @@ const arg = process.argv[2] || 'ui', SIZE = { p: [390, 844], l: [844, 390], s: [
     await X(() => localStorage.setItem('pg.bnd2', JSON.stringify({ at: 12, best: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, [1 | (i % 2) * 2 | (i % 3 ? 4 : 0) | (i % 4 ? 0 : 8), 30 + i * 7, i % 4]])) })));
     await begin(0, 3);
     for (const k of 'plst') { await size(k); await X(() => { const e = document.querySelector('.bnd-pick'); if (e) e.scrollIntoView({ block: 'start' }); }); await sleep(200); await s.shot('b3_set_' + k); ok('settings fits ' + k, (await out()).length === 0, await out()); }
-    await size('p'); ok('settings: 40 levels to pick, resumes where we stopped', await X(() => document.querySelectorAll('.bnd-chg button').length === 40 && /第 13 关/.test(document.querySelector('.bnd-pick').textContent)));
+    await size('p'); ok('settings: 48 levels to pick, resumes where we stopped', await X(() => document.querySelectorAll('.bnd-chg button').length === 48 && /第 13 关/.test(document.querySelector('.bnd-pick').textContent)));
     await X(() => document.querySelectorAll('.bnd-chg button')[1].click()); await sleep(400); ok('tap a level: picked', await X(() => /第 2 关/.test(document.querySelector('.bnd-pick').textContent)));
     await go(); await sleep(900); for (const k of 'plst') { await size(k); await s.shot('b3_play_' + k); }
     ok('starts at the picked level', (await G()).lv === 1);
