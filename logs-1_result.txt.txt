@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_esc4:b 31s lane 1 | exit 1; 1 FAIL line(s): FAIL page.waitForSelector: Timeout 30000ms exceeded. | will run it again alone
+    | FAIL page.waitForSelector: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+RERUN t_esc4:b alone (try 2 of 2) ...
+FAIL t_esc4:b 31s lane 1 | exit 1; 1 FAIL line(s): FAIL page.waitForSelector: Timeout 30000ms exceeded. | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL page.waitForSelector: Timeout 30000ms exceeded.
+    | name: 'TimeoutError'
+::error title=FAIL t_esc4 b (twice)::second try: exit 1; 1 FAIL line(s): FAIL page.waitForSelector: Timeout 30000ms exceeded.%0AFAIL page.waitForSelector: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'%0Afirst try: exit 1; 1 FAIL line(s): FAIL page.waitForSelector: Timeout 30000ms exceeded.%0AFAIL page.waitForSelector: Timeout 30000ms exceeded.%0Aname: 'TimeoutError'
+
+REAL FAILURE: t_esc4:b [exit 1; 1 FAIL line(s): FAIL page.waitForSelector: Timeout 30000ms exceeded.]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.0 min
+::error title=RED::FAIL t_esc4:b 31s%0A1.0 min
+seconds: t_esc4:b 31
