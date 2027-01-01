@@ -291,6 +291,16 @@ t_escape_sol:40 110
 t_escape 105
 t_escape3:a 180
 t_escape3:b 165
+# 🔐 主题密室：sol = 每个主题 × 1–6 人 × 很多种子都逃得出去、每题一个解；net = 锁屏断网换房主走掉时钟差（两个都纯 node）；a = 一台 3D 一台平面从头玩到逃出去；c = 走路转头点东西
+t_esc4_sol:60 20
+t_esc4_net 8
+t_esc4:a 75
+t_esc4:b 75
+t_esc4:c 50
+t_esc4:a-train 75
+t_esc4:a-cine 75
+t_esc4:a-tomb 90
+t_esc4:a-lab 75
 t_rm3_move:a 22
 t_rm3_move:b 55
 t_rm3_move:c 36
@@ -362,6 +372,8 @@ t_street 120
 t_weight:plane,sumo 75
 t_weight:movers,street,wall,hide 100
 t_weight:escape.sym,escape.code,escape.wire 45
+t_weight:escape.th-train,escape.th-hosp,escape.th-sub 150
+t_weight:escape.th-cine,escape.th-tomb,escape.th-lab 140
 t_weight:kart,rush,horde,snipe,cam,hao,bow,hook 75
 # 🤫 心有灵犀、谁是卧底、阿瓦隆：揭晓一步一步来，没翻开之前什么都看不出（纯 node）；t_talk_shot = 拍图
 t_talk 20
@@ -460,3 +472,15 @@ t_hook_see 40
 t_talk_shot:mindsm 60
 # 👀 六个 8 分游戏：第一次玩也看得懂（说明不挡、不切、失败讲原因）；shot_eight = 拍图
 t_first6 90
+
+# 🪢 绑在一起 40 关：sim = 规则（纯 node）；:all = 每一关 2–8 个人都走得完；:net = 几部手机隔着 80–800 毫秒也走得完；:gap = 0.2–0.8 秒才送一包；t_bond3 = 选关地图 / 过关卡 / 提示 四种大小
+t_bond 150
+t_bond2 130
+t_bond3:ui 60
+t_bond_sim 60
+t_bond_sim:all@1-20 200
+t_bond_sim:all@21-40 300
+t_bond_sim:net@1-20 300
+t_bond_sim:net@21-40 400
+t_bond_sim:gap@1-20 300
+t_bond_sim:gap@21-40 400

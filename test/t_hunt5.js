@@ -65,7 +65,7 @@ T[12] = async () => {
 
 // 13. 密室逃脱：网络慢，还没看到「不对」又按一次「开锁」→ 只扣一次 20 秒；看到之后再按错照样扣；对的不会被挡
 T[13] = async () => {
-  const [W, a, b, c] = await room(3, { seed: 3, src, lat: 700 }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'escape')) return ok(false, '密室逃脱开得起来'); await a.save(st => { st.g.types[st.g.ri] = 'code'; a.x('ezRoom')(st, st.g); }); await run(W, 3000); if (g().r.t !== 'code') return ok(false, '换成密码锁'); const bad = g().r.sol.map(x => (x + 1) % 10), w0 = g().wrong, e0 = g().end;
+  const [W, a, b, c] = await room(3, { seed: 3, src, lat: 700 }), g = () => W.db().g; if (!await begin(W, [a, b, c], 'escape', { mode: 'quick' })) return ok(false, '密室逃脱开得起来'); await a.save(st => { st.g.types[st.g.ri] = 'code'; a.x('ezRoom')(st, st.g); }); await run(W, 3000); if (g().r.t !== 'code') return ok(false, '换成密码锁'); const bad = g().r.sol.map(x => (x + 1) % 10), w0 = g().wrong, e0 = g().end;
   b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 400); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 6000); ok(g().wrong === w0 + 1 && e0 - g().end === 20000, `连按两下：扣 ${(e0 - g().end) / 1000} 秒，算错 ${g().wrong - w0} 次`); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 5000); ok(g().wrong === w0 + 2, '看到不对以后再按错：照样扣'); b.x(`ezSubmit(${JSON.stringify(bad)})`); await run(W, 100); c.x(`ezSubmit(${JSON.stringify(g().r.sol)})`); await run(W, 6000); ok(g().ph === 'door' || g().ri > 0, '别人同时按对：照样开门'); clean(W);
 };
 

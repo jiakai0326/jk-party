@@ -55,7 +55,8 @@ const ASK = {
   tod: { n: 3, set: 'g.ph = "choose"; g.who = A', stuck: 'g.ph === "choose" && g.who === A' },
   count: { n: 2, set: 'g.ph = "play"; g.count = 1; g.last = H; g.hist = [{ k: 1, by: H }]', stuck: 'g.last === H' },
   whoami: { n: 3, set: 'g.got = { [H]: 1, [B]: 2 }', stuck: 'g.ph === "play"' },
-  escape: { n: 3, set: 'g.ids = [H, A, B]; g.deal = { [H]: [], [A]: [0], [B]: [] }', stuck: 'g.ids.includes(A)' },
+  escape: { n: 3, opt: { mode: 'quick' }, set: 'g.ids = [H, A, B]; g.deal = { [H]: [], [A]: [0], [B]: [] }', stuck: 'g.ids.includes(A)' },
+  escape2: { game: 'escape', n: 3, opt: { mode: 'theme', th: 'train' }, set: 'g.eyes = [H, A, B]; g.f.tl = 1; g.it.bk = A', stuck: 'g.eyes.includes(A) || g.it.bk === A' }, // 主题密室：钥匙在他手上，要回到柜子里
   imp: { n: 3, bots: 1, set: 'g.imp = [H]; g.ph = "play"; g.done = {}', stuck: '!Object.keys(g.done[A] || {}).length' },
 };
 Object.assign(CASES, ASK);
@@ -64,7 +65,7 @@ Object.assign(CASES, ASK);
   const room = async () => { const h = await client('Jia'); h.page.on('pageerror', e => console.log('PAGEERROR', String(e.stack).split('\n').slice(0, 4).join(' | '))); const code = await h.ev(() => window.__party.state().code); const b = await client('小红', { room: code }), a = await client('小明', { room: code }); await until(async () => (await h.st()).players.length === 3, 8000); return { h, a, b, H: await id(h), A: await id(a), B: await id(b), code }; };
   const go = (r, k) => r.h.ev(([k, c, H, A, B]) => window.__party.save(st => {
     st.players = st.players.filter(p => !p.bot); const ids = c.n === 2 ? [A, H] : [H, A, B]; for (let i = 0; i < (c.bots || 0); i++) { const b = 'bot' + k + i; st.players.push({ id: b, name: '电脑 ' + i, chips: 100, bot: true }); ids.push(b); }
-    st.game = c.game || k; st.phase = 'play'; st.gid = (st.gid || 0) + 1; st.g = window.__party.x('GAMES')[c.game || k].start(st, ids) || st.g; const g = st.g; new Function('g', 'H', 'A', 'B', c.set)(g, H, A, B);
+    st.game = c.game || k; st.phase = 'play'; st.gid = (st.gid || 0) + 1; if (c.opt) st.opts = { ...(st.opts || {}), [c.game || k]: c.opt }; st.g = window.__party.x('GAMES')[c.game || k].start(st, ids) || st.g; const g = st.g; new Function('g', 'H', 'A', 'B', c.set)(g, H, A, B);
   }), [k, CASES[k], r.H, r.A, r.B]);
   const stuck = (c, k, r) => c.ev(([s, k, H, A, B]) => { const st = window.__party.state(), g = st.g; return st.game === k ? !!new Function('g', 'H', 'A', 'B', 'return ' + s)(g, H, A, B) : false; }, [CASES[k].stuck, CASES[k].game || k, r.H, r.A, r.B]);
   const note = c => c.ev(() => { const e = document.getElementById('awayN'); return e && !e.hidden ? e.textContent : ''; });

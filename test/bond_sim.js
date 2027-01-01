@@ -3,7 +3,7 @@
 //  · bcast：照 app.js 的做法排队（位置只留最新），每 gap 毫秒打包送一次，再晚 lat 毫秒到；netFlush = 马上送
 //  · save：自己先改（跟 app.js 一样），lat 毫秒后「服务器」照最新状态再做一次，再晚 lat 毫秒大家收到
 const fs = require('fs'), path = require('path');
-const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'g_bond.js'), 'utf8');
+const code = ['g_bond.js', 'g_bond_lv.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.stringify(o));
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
@@ -22,7 +22,7 @@ function mkClient(net, id) {
     fx: { t: k => { if (!seen.has(k)) { seen.set(k, net.now); return 0; } return net.now - seen.get(k); }, once: k => { if (seen.has(k)) return false; seen.set(k, net.now); return true; }, vib: noop, confetti: noop, toast: noop },
     document: { createElement: () => ({ style: {}, getContext: () => null }), head: { appendChild: noop }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null },
     window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
-    outTimer: null, netFlush: () => c.flush(), render: noop, bndDraw: noop, $: () => null, on: noop, lobby: {},
+    store: (m => ({ get: (k, d) => (m.has(k) ? JSON.parse(m.get(k)) : d), set: (k, v) => m.set(k, JSON.stringify(v)) }))(new Map()), outTimer: null, netFlush: () => c.flush(), render: noop, bndDraw: noop, $: () => null, on: noop, lobby: {},
     isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),

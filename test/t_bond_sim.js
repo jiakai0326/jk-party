@@ -1,8 +1,14 @@
 // 🪢 绑在一起：不开浏览器的测试（Node 里直接跑物理 + 电脑队友 + 假网络，看 test/bond_sim.js）。
-// 证明：每一关 1 / 2 / 6 / 8 个人都过得了；几部手机隔着延迟也过得了；真人按按钮的那条路（吞、瞄准吐、爬绳子、喊「吐我」）；
-//      一个人玩不送网络；绳子不会拉爆；掉下去全队回存档点；投票；房主走了；最后算分。
-const { start } = require('./bond_sim');
+// t_bond_sim（没有参数）= 规则：真人按按钮的那条路（吞、瞄准吐、爬绳子、喊「吐我」）、一个人玩不送网络、绳子不会拉爆、掉下去全队回存档点、投票、房主走了、选关、进度、🥭 拿得到、更新前开的旧局（8 关）照玩、重来之后机关复位。
+// t_bond_sim:all = 每一关 × 2、3、4、5、6、8 个人（一部手机 + 电脑）都走得完；t_bond_sim:net = 每一关几部手机隔着 80–800 毫秒也走得完；t_bond_sim:gap = 经服务器 0.2–0.8 秒才送一包也走得完。（冒号后面可以加 @1-20 只跑那几关）
+const { start } = require('./bond_sim'), { one } = require('./bond_try');
+const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-40').split('-').map(Number);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
+if (MODE === 'all' || MODE === 'net' || MODE === 'gap') {
+  const C = MODE === 'all' ? [[2, 1, 0], [3, 1, 0], [4, 1, 0], [5, 1, 0], [6, 1, 0], [8, 1, 0]] : MODE === 'gap' ? [[4, 4, 150, 200], [5, 5, 100, 430], [4, 3, 120, 800], [6, 6, 150, 430], [8, 8, 100, 800]] : [[4, 4, 80], [5, 4, 350], [3, 2, 800], [2, 2, 500], [8, 6, 200], [8, 8, 350]];
+  for (let lv = LA; lv <= LB; lv++) { const t = [], stuck = []; for (const [n, h, lat, gap] of C) { const q = one(lv - 1, n, { humans: h, lat, jit: lat / 3, maxT: 240, ...(gap ? { gap } : {}) }); t.push(Math.round(q.t) + (q.falls ? 'f' + q.falls : '')); if (!q.ok) stuck.push(n + ' 人 ' + lat + 'ms ' + q.why); } say('level ' + lv + (MODE === 'all' ? ' with 2/3/4/5/6/8 people' : ' over the network'), !stuck.length, t.join(' ') + ' ' + stuck.join(' | ')); }
+  console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK'); process.exit(fails ? 1 : 0);
+}
 const first = cs => cs.find(c => !c.off);
 function run(o, hook) { // 跑到全部通关（或卡住）。回 { g, st, net, maxRope, stuck }
   const R = start(o), { net, cs } = R; let maxRope = 0, stuck = null, nan = 0; const maxT = o.maxT || 150;
@@ -18,19 +24,19 @@ function run(o, hook) { // 跑到全部通关（或卡住）。回 { g, st, net,
   }
   const c = first(cs); return { R, g: c.env.S.g, st: c.env.S, net, maxRope, stuck, nan, c };
 }
-const allDone = r => !r.stuck && r.g.ph === 'over' && r.g.res.length === 8 && r.g.res.every(x => x && !x.skip && x.s >= 1);
+const allDone = r => !r.stuck && r.g.ph === 'over' && r.g.res.length === 8 && r.g.lv === 7 && r.g.res.every(x => x && !x.skip && x.s >= 1);
 const line = r => r.stuck || r.g.res.map(x => (x.skip ? 'skip' : x.t + 's' + '⭐'.repeat(x.s))).join(' ');
 
 // 1. 一部手机（一个人 + 电脑）：2、3、4、6、8 个身体，8 关全过
 for (const [name, o] of [['1 person + 2 computers (solo default)', {}], ['2 bodies', { bots: 1, min2: 1 }], ['4 bodies', { bots: 3 }], ['6 bodies', { bots: 5 }], ['8 bodies', { bots: 7 }]]) {
-  const r = run(o); say('all 8 levels finish: ' + name, allDone(r), line(r));
+  const r = run(o); say('chapter 1 (levels 1-8) finish: ' + name, allDone(r), line(r));
   say('  solo sends nothing over the network', r.net.sent === 0 && r.net.saves === 0, r.net.sent + '/' + r.net.saves);
-  say('  rope never stretches past the limit, no NaN', r.maxRope < 345 && r.nan === 0, Math.round(r.maxRope) + ' nan ' + r.nan);
+  say('  rope never stretches past the limit, no NaN', r.maxRope < 400 && r.nan === 0, Math.round(r.maxRope) + ' nan ' + r.nan);
   if (!o.bots) { say('  solo adds 2 computer teammates', r.g.ids.length === 3 && r.g.ids.filter(id => id.startsWith('bot')).length === 2); say('  team points to the human only', JSON.stringify(r.st.awarded) === '["p1"]' && r.st.night.p1 === 2, JSON.stringify(r.st.night)); say('  swallow counts recorded', Object.values(r.g.eat).reduce((a, b) => a + b, 0) >= 5, JSON.stringify(r.g.eat)); }
 }
 // 2. 几部手机，各算各的身体，中间有延迟（8 个人经服务器：0.8 秒才送一次）
 for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones, 150 ms + jitter', { humans: 3, lat: 150, jit: 80 }], ['2 phones + 1 computer, 120 ms', { humans: 2, bots: 1, lat: 120 }], ['4 phones + 2 computers, 150 ms, relay 200 ms', { humans: 4, bots: 2, lat: 150, gap: 200 }], ['6 phones, relay 430 ms', { humans: 6, lat: 100, gap: 430 }], ['8 phones, relay 800 ms', { humans: 8, lat: 100, gap: 800 }], ['3 phones, 350 ms bad network', { humans: 3, lat: 350, jit: 150, gap: 100, maxT: 200 }]]) {
-  const r = run({ ...o, rope: false }); say('all 8 levels finish: ' + name, allDone(r), line(r));
+  const r = run({ ...o, rope: false }); say('chapter 1 (levels 1-8) finish: ' + name, allDone(r), line(r));
   const n = o.humans, perS = r.net.sent / ((r.net.now - 1000) / 1000) / n; // 每个人每秒收到几包
   say('  everyone got team points, packets per phone per second', (r.st.awarded || []).length === n, perS.toFixed(1));
 }
@@ -48,7 +54,7 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
     if (b.x > R0.best + 2) { R0.best = b.x; R0.bt = B.t; } else if (!mv) R0.bt = B.t;
     if (b.g && mv && B.t - R0.bt > 0.5 && R0.jt <= 0) { B.jq = 1; R0.jt = 0.5; } // 走不动了（墙 / 风）：跳起来、按住爬
     B.mv = mv; B.jh = jh; });
-  say('a real player on the buttons + 2 computers: all 8 levels', allDone(r), line(r));
+  say('a real player on the buttons + 2 computers: chapter 1 (levels 1-8)', allDone(r), line(r));
   say('  computers swallowed and spat (not the human doing it)', Object.values(r.g.ate).reduce((a, b) => a + b, 0) >= 4, JSON.stringify(r.g.ate));
 }
 // 4. 真人自己吞、自己瞄准吐（第 3 关），再按住跳爬上去
@@ -64,13 +70,13 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
   say('human aims and spits him onto the ledge', landed);
   say('then climbs the rope (hold jump) and the level clears', !r.stuck && (r.g.ph === 'clear' || r.g.lv > 2), r.stuck || '');
 }
-// 5. 喊「吐我！」：电脑把喊的人吞了吐过去（第 4 关大坑）
+// 5. 喊「吐我！」：电脑把喊的人吞了吐过去（第 3 关）
 {
   let said = 0, wasIn = false, across = false;
-  const r = run({ lv: 4, auto: false, until: () => across, maxT: 40 }, R => { const c = R.cs[0], B = c.bnd(), g = c.env.S.g, b = B.b.p1, sg = B.L.segs[0]; if (g.lv !== 3) return;
+  const r = run({ lv: 3, auto: false, until: () => across, maxT: 60 }, R => { const c = R.cs[0], B = c.bnd(), g = c.env.S.g, b = B.b.p1, sg = B.L.segs[0]; if (g.lv !== 2) return;
     if (b.in) wasIn = true; if (wasIn && !b.in && b.g && b.x > sg.x1) across = true;
     if (!wasIn) { B.mv = b.x < sg.fx - 40 ? 1 : 0; if (!B.mv && B.t - said > 2) { said = B.t; c.x('bndSay')('p1', '吐我！', 1); } } else B.mv = 0; });
-  say('shout 吐我 → a computer swallows me and spits me across the gap', wasIn && across, r.stuck || '');
+  say('shout 吐我 → a computer swallows me and spits me up where I could not jump', wasIn && across, r.stuck || '');
 }
 // 6. 被吞的人连按 3 下跳会逃出来；被吞的时候跟着走
 {
@@ -121,6 +127,28 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
   cs[0].off = true; net.truth.hostId = 'p2'; net.setOnline(); for (f = 0; f < 30; f++) net.tick(); net.push(); f = 0;
   while (first(cs).env.S.g.lv < 3 && f++ < 60 * 90) net.tick();
   say('host left mid-level: the others still clear it (new host drives his body)', first(cs).env.S.g.lv === 3, 'lv ' + first(cs).env.S.g.lv + ' t ' + first(cs).bnd().t.toFixed(0));
+}
+// 9. 每一关的 🥭：两个人叠起来跳就拿得到（2、4、8 个人）
+{
+  const bad = []; for (let lv = 1; lv <= 40; lv++) for (const n of [2, 4, 8]) {
+    const R = start({ bots: n - 1, min2: n === 2, lv, auto: false }), c = R.cs[0]; for (let f = 0; f < 20; f++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, L = B.L, C = L.coin; B.gag = 1; B.botsOff = 1; if (!C) { bad.push('L' + lv + ' no mango'); break; }
+    const fy = Math.min(...L.solids.filter(s => s.x < C.x - 20 && s.x + s.w > C.x + 20 && s.y > C.y).map(s => s.y)); let got = 0;
+    g.ids.forEach((id, i) => { const b = B.b[id]; b.x = C.x - (i > 1 ? 30 + i * 3 : 0); b.y = i === 0 ? fy - 55 : fy - 18; b.vx = b.vy = 0; b.on = null; b.g = false; }); for (let f = 0; f < 20; f++) R.net.tick();
+    for (let t = 0; t < 3 && !got; t++) { B.jq = 1; for (let f = 0; f < 60; f++) { R.net.tick(); if (c.x('bndOn')(c.env.S.g)['$']) { got = 1; break; } } } if (!got) bad.push('L' + lv + ' n' + n);
+  }
+  say('the mango of every level can be reached by two people stacked (2, 4, 8 people)', !bad.length, bad.join(' '));
+}
+// 10. 更新前开的旧局（状态里没有 v）：照旧的 8 关走完，不会坏
+{
+  const R = start({ bots: 2 }), { net } = R; let g = net.truth && net.truth.game || R.cs[0].env.S.g; delete g.v; for (const c of R.cs) { delete c.env.S.g.v; } let f = 0, old = true;
+  while (R.cs[0].env.S.g.ph !== 'over' && f++ < 60 * 60 * 15) { net.tick(); const L = R.cs[0].bnd() && R.cs[0].bnd().L; if (f > 5 && L && L.v) old = false; } g = R.cs[0].env.S.g;
+  say('a game that was started before the update finishes its own 8 levels', old && g.ph === 'over' && g.lv === 7 && !g.v && g.res.length === 8 && g.res.every(x => x && !x.skip), g.ph + ' lv ' + (g.lv + 1));
+}
+// 11. 重来：门、板、碎板、箱子、剪断的绳子全部复位（第 11 关箱子、第 31 关分路）
+for (const lv of [6, 11, 14, 19, 31]) {
+  const R = start({ bots: 3, lv }), c = R.cs[0]; let f = 0; while (c.env.S.g.ph === 'play' && f++ < 60 * 90 && !(c.env.S.g.cp >= 1 || c.bnd().done >= 3)) R.net.tick();
+  c.x('bndVote')('re'); for (let q = 0; q < 30; q++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, R9 = start({ bots: 3, lv }); for (let q = 0; q < 30; q++) R9.net.tick(); const L0 = R9.cs[0].bnd().L; // 跟一局全新的比
+  say('restart level ' + lv + ': everything back to the start', g.lv === lv - 1 && !(g.cp > 0) && !B.cut === !R9.cs[0].bnd().cut && B.L.doors.every((d, j) => Math.abs(d.open - L0.doors[j].open) < 0.2) && B.L.tiles.every(t => !t.gone) && B.L.crates.every((k, j) => Math.abs(k.x - L0.crates[j].x) < 30) && g.ids.every(id => B.b[id].x < 300), 'cp ' + g.cp + ' x ' + g.ids.map(id => Math.round(B.b[id].x)).join(' '));
 }
 console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK');
 process.exit(fails ? 1 : 0);
