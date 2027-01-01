@@ -25,7 +25,7 @@ const GM = {
   zapsolo: { g: 'zap', n: 3, o: { mode: 'solo' }, cap: 90000, async near(W, L) { await run(W, 5000); L.forEach((p, i) => ok(p, `zp.score = ${10 + i}; zp.sh = 5; zp.hi = 3`)); await run(W, 55000); }, act() {}, chk: (g, h) => { const w = (h === '房主关掉' ? ['pb', 'pc'] : h === '客人走掉' ? ['pa', 'pc'] : ['pa', 'pb', 'pc']).filter(id => ((g.ps || {})[id] || {}).sc !== 10 + 'abc'.indexOf(id[1])), s = g.rank.map(id => ((g.ps || {})[id] || {}).sc || 0); return w.length ? '分数不见了 ' + w : s.some((v, i) => i && v > s[i - 1]) ? '名次不对 ' + s : ''; } }, // 练枪：大家各打各的
 };
 // 乱按就打得完的：打到一半出事（street balloon mini hao bow dunk kart rush horde escape）。node test/t_gmc_end.js 一半
-const MID = {}; for (const [g, o] of [['street'], ['balloon'], ['mini'], ['hao'], ['bow'], ['dunk'], ['kart'], ['rush'], ['horde'], ['escape', { mins: 8 }]]) MID[g] = { n: 3, o, mash: 1, cap: 700000, async near(W) { await run(W, 9000); }, act() {} }; Object.assign(GM, MID);
+const MID = {}; for (const [g, o] of [['street'], ['balloon'], ['mini'], ['hao'], ['bow'], ['dunk'], ['kart'], ['rush'], ['horde'], ['escape', { mode: 'quick', mins: 8 }]]) MID[g] = { n: 3, o, mash: 1, cap: 700000, async near(W) { await run(W, 9000); }, act() {} }; Object.assign(GM, MID);
 // 出事的那一种：在机器人出手的同一刻
 const HOW = {
   正常: null,
