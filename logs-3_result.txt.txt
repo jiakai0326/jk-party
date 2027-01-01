@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_notch:d 207s lane 1 | exit 1; 4 FAIL line(s): FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25 | will run it again alone
+    | FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25
+    | FAIL 41win 667x375 在刘海里 H3「停在海边，也算到」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 1 」41,627 plnLobby「回大厅」41,267
+    | FAIL 41winb 667x375 在刘海里 H3「停在海边，也算到」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 1 」41,627 P「等房主」25,643
+    | FAIL 3
+RERUN t_plqa_notch:d alone (try 2 of 2) ...
+FAIL t_plqa_notch:d 197s lane 1 | exit 1; 4 FAIL line(s): FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25
+    | FAIL 41win 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 plnLobby「回大厅」41,267
+    | FAIL 41winb 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 P「等房主」25,643
+    | FAIL 3
+::error title=FAIL t_plqa_notch d (twice)::second try: exit 1; 4 FAIL line(s): FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25%0AFAIL 40deadb 667x375 摇杆和提示叠在一起 6x25%0AFAIL 41win 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 plnLobby「回大厅」41,267%0AFAIL 41winb 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 P「等房主」25,643%0AFAIL 3%0Afirst try: exit 1; 4 FAIL line(s): FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25%0AFAIL 40deadb 667x375 摇杆和提示叠在一起 6x25%0AFAIL 41win 667x375 在刘海里 H3「停在海边，也算到」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 1 」41,627 plnLobby「回大厅」41,267%0AFAIL 41winb 667x375 在刘海里 H3「停在海边，也算到」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 1 」41,627 P「等房主」25,643%0AFAIL 3
+
+REAL FAILURE: t_plqa_notch:d [exit 1; 4 FAIL line(s): FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 6.7 min
+::error title=RED::FAIL t_plqa_notch:d 207s%0A6.7 min
+seconds: t_plqa_notch:d 207

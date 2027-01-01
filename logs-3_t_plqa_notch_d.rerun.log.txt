@@ -1,0 +1,41 @@
+ok   30call 390x844 
+ok   30call 844x390 
+ok   30call 667x375 
+ok   30callb 390x844 
+ok   30callb 844x390 
+ok   30callb 667x375 
+ok   31mask 390x844 
+ok   31mask 844x390 
+ok   31mask 667x375 
+ok   31maskb 390x844 
+ok   31maskb 844x390 
+ok   31maskb 667x375 
+ok   32pass 390x844 
+ok   32pass 844x390 
+ok   32pass 667x375 
+ok   32passb 390x844 
+ok   32passb 844x390 
+ok   32passb 667x375 
+ok   33jump 390x844 
+ok   33jump 844x390 
+ok   33jump 667x375 
+ok   34dark 390x844 
+ok   34dark 844x390 
+ok   34dark 667x375 
+ok   34darkb 390x844 
+ok   34darkb 844x390 
+ok   34darkb 667x375 
+ok   没命 → 结果卡 
+ok   40dead 390x844 
+ok   40dead 844x390 
+ok   40dead 667x375 
+FAIL 40deadb 667x375 摇杆和提示叠在一起 6x25
+ok   40deadb 844x390 
+ok   飞到 → 结果卡 
+ok   41win 390x844 
+ok   41win 844x390 
+FAIL 41win 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 plnLobby「回大厅」41,267
+FAIL 41winb 667x375 在刘海里 H3「硬着陆，大家没事」41,627 P「第 1 关　槟城」41,627 P「乘客一个都没丢」41,627 B「小任务」41,627 plyegg「🥚 彩蛋 0 」41,627 P「等房主」25,643
+ok   41winb 844x390 
+ok   没有错误 []
+FAIL 3
