@@ -1,0 +1,22 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_bond3:ui 11s lane 1 | exit 1; 6 FAIL line(s): FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"] | will run it again alone
+    | FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]
+    | FAIL settings fits l ["ok    1★★★👑 27-65","ok    5★★★👑 199-237","ok    9★★★👑 27-65"]
+    | FAIL settings fits s ["ok    1★★★👑 27-90","ok    5★★★👑 27-90","ok    9★★★👑 27-90"]
+    | FAIL settings fits t ["ok    1★★★👑 27-55","ok    5★★★👑 159-187","ok    9★★★👑 27-55"]
+    | FAIL level map fits p ["ok    1★★★👑 21-104","ok    5★★★👑 21-104","ok    9★★★👑 21-104"]
+    | FAIL crash page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+RERUN t_bond3:ui alone (try 2 of 2) ...
+FAIL t_bond3:ui 12s lane 1 | exit 1; 6 FAIL line(s): FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]
+    | FAIL settings fits l ["ok    1★★★👑 27-65","ok    5★★★👑 199-237","ok    9★★★👑 27-65"]
+    | FAIL settings fits s ["ok    1★★★👑 27-90","ok    5★★★👑 27-90","ok    9★★★👑 27-90"]
+    | FAIL settings fits t ["ok    1★★★👑 27-55","ok    5★★★👑 159-187","ok    9★★★👑 27-55"]
+    | FAIL level map fits p ["ok    1★★★👑 21-104","ok    5★★★👑 21-104","ok    9★★★👑 21-104"]
+    | FAIL crash page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+::error title=FAIL t_bond3 ui (twice)::second try: exit 1; 6 FAIL line(s): FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]%0AFAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]%0AFAIL settings fits l ["ok    1★★★👑 27-65","ok    5★★★👑 199-237","ok    9★★★👑 27-65"]%0AFAIL settings fits s ["ok    1★★★👑 27-90","ok    5★★★👑 27-90","ok    9★★★👑 27-90"]%0AFAIL settings fits t ["ok    1★★★👑 27-55","ok    5★★★👑 159-187","ok    9★★★👑 27-55"]%0AFAIL level map fits p ["ok    1★★★👑 21-104","ok    5★★★👑 21-104","ok    9★★★👑 21-104"]%0AFAIL crash page.evaluate: TypeError: Cannot read properties of null (reading 'click')%0Afirst try: exit 1; 6 FAIL line(s): FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]%0AFAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]%0AFAIL settings fits l ["ok    1★★★👑 27-65","ok    5★★★👑 199-237","ok    9★★★👑 27-65"]%0AFAIL settings fits s ["ok    1★★★👑 27-90","ok    5★★★👑 27-90","ok    9★★★👑 27-90"]%0AFAIL settings fits t ["ok    1★★★👑 27-55","ok    5★★★👑 159-187","ok    9★★★👑 27-55"]%0AFAIL level map fits p ["ok    1★★★👑 21-104","ok    5★★★👑 21-104","ok    9★★★👑 21-104"]%0AFAIL crash page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+
+REAL FAILURE: t_bond3:ui [exit 1; 6 FAIL line(s): FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.4 min
+::error title=RED::FAIL t_bond3:ui 11s%0A0.4 min
+seconds: t_bond3:ui 11

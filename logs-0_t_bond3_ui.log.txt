@@ -1,0 +1,16 @@
+FAIL settings fits p ["ok    1★★★👑 27-107","ok    5★★★👑 27-107","ok    9★★★👑 27-107"]
+FAIL settings fits l ["ok    1★★★👑 27-65","ok    5★★★👑 199-237","ok    9★★★👑 27-65"]
+FAIL settings fits s ["ok    1★★★👑 27-90","ok    5★★★👑 27-90","ok    9★★★👑 27-90"]
+FAIL settings fits t ["ok    1★★★👑 27-55","ok    5★★★👑 159-187","ok    9★★★👑 27-55"]
+ok   settings: 40 levels to pick, resumes where we stopped 
+ok   tap a level: picked 
+ok   starts at the picked level 
+FAIL level map fits p ["ok    1★★★👑 21-104","ok    5★★★👑 21-104","ok    9★★★👑 21-104"]
+ok   level map fits l []
+FAIL crash page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:57)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at X (/home/runner/work/jk-party/jk-party/test/t_bond3.js:7:74)
+    at /home/runner/work/jk-party/jk-party/test/t_bond3.js:22:28
