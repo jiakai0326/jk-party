@@ -439,6 +439,7 @@
     // 绳子直接连着的人已经过去、站稳了：按住跳爬过去
     const anc = (sg.k === 'stack' || sg.k === 'toss' || sg.k === 'wind') && bndLinks(b).find(o => o.g && o.x > sg.x1 + 8);
     if (anc) { const d = Math.hypot(anc.x - b.x, anc.y - b.y); if (b.g && d > bnd.RM + 20 && Math.abs(b.x - sg.rx) > 14) { go(sg.rx, 6); return; } c.jh = 1; c.mx = anc.x > b.x ? 1 : -1; if (b.g && !(anc.y < b.y - 30)) bndJumpAI(b); return; }
+    if (L.v && !b.g && b.on && A.air > 1.4) { const o = bndLinks(b).find(o => o.g && o.x > b.x + 120); if (o) { c.jh = 1; c.mx = 1; return; } } // 脚碰到别人的头、身体又被绳子吊着，两边互相等：爬去前面那个人
     if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v ? (b.wallP || b.reel ? 100 : -14) : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
     const here = aiRoots.filter(o => segOf(o) === k), T = here[0] || null, humanFat = roots.some(o => !bndIsAI(o.id) && bndKid(G, o.id) && segOf(o) === k);
     const pickV = () => { if (!T) return null; const ok = o => o && o !== T && !o.dead && !o.in && segOf(o) === k, ti = G.ids.indexOf(T.id);
@@ -468,6 +469,7 @@
       return;
     }
     if (sg.k === 'toss' || (sg.k === 'key' && !bndKeyId(G))) {
+      if (L.v && sg.k === 'toss' && !kid && b.g && !b.on && b.x > sg.fx + 62 && b.y + b.hh < sg.ay + 8) { go(after(k), 6); return; } // 已经在对面了，只是还没走够远：再走几步（不然大家互相等）
       const anyPast = sg.k === 'toss' && roots.some(o => o.x > sg.x1 + 8);
       if (kid) { if (anyPast) { spitDef(); return; } if (go(sg.fx, 6) && b.g && A.still > 0.25 && b.cd <= 0) { const a = bndAim(sg.aim); bndSpit(G, b, a.a, a.p); } return; }
       if (anyPast) { go(sg.rx - 8 - i * 6, 6); return; }
