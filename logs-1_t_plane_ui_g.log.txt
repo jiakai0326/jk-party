@@ -1,0 +1,42 @@
+ok   选货那页：讲三条命、没有钱 
+ok   飞的时候：三颗心 
+ok   掉一颗：大字讲剩几条、为什么 
+ok   另一台也看到 
+ok   心剩两颗 
+ok   最后一颗：边边泛红、心在跳 
+ok   队友走进眼睛里：不画；走开就看得到 [[0,false,0.3],[1,true,1.6]]
+ok   没命：结果卡 
+ok   写死因、有倒数、放得下 再来一次 90
+FAIL ERR page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#plnRe')
+    - locator resolved to <button id="plnRe" class="pri">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing click action
+    - <html lang="zh" translate="no" class="notranslate">…</html> intercepts pointer events
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+    at page.<computed> (/home/runner/work/jk-party/jk-party/test/lib.js:27:272)
+    at /home/runner/work/jk-party/jk-party/test/t_plane_ui.js:123:583 {
+  log: [
+    "  - waiting for locator('#plnRe')",
+    '    - locator resolved to <button id="plnRe" class="pri">…</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - performing click action',
+    '    - <html lang="zh" translate="no" class="notranslate">…</html> intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '  - element was detached from the DOM, retrying'
+  ],
+  name: 'TimeoutError'
+}
