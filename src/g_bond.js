@@ -69,7 +69,7 @@
 .bnd-card .btn{margin-top:10px;width:100%}
 .bnd-map{display:flex;flex-direction:column;gap:10px;text-align:left}
 .bnd-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900}
-.bnd-sum span{color:#ffd43b}
+.bnd-sum span{color:#ffd43b;background:rgba(16,24,46,.88);padding:3px 10px;border-radius:99px}
 .bnd-ch{border-radius:16px;padding:8px 9px 10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
 .bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;margin-bottom:7px}
 .bnd-cht>span{font-size:20px}
@@ -256,7 +256,7 @@
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
       let best = null;
-      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
+      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
       if (best) reel = best.o;
     }
     if (reel) { const dx = reel.x - b.x, dy = reel.y - 6 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * BND.REEL; b.vy = dy / d * BND.REEL; if (b.wallP && Math.sign(dx) === b.wallP) b.vy = -BND.REEL; b.g = false; b.on = null; b.onM = -1; b.reel = reel.id; if (Math.abs(dx) > 4) b.face = dx > 0 ? 1 : -1; }
@@ -297,7 +297,7 @@
     for (const o of links) { // 绳子到底
       const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1; if (d <= bnd.RM) continue;
       const ux = dx / d, uy = dy / d, ex = d - bnd.RM;
-      if (!b.g) { const k = o.g ? 1 : 0.5; bndMoveX(b, ux * ex * k); const py = b.py; b.py = b.y; bndMoveY(b, uy * ex * k); b.py = py; const vr = b.vx * ux + b.vy * uy; if (vr < 0) { b.vx -= ux * vr * k; b.vy -= uy * vr * k; } }
+      if (!b.g) { const k = o.g ? 1 : 0.5; bndMoveX(b, ux * ex * k); if (L.v && reel && b.wallP && uy > 0 && ex < 50) continue; const py = b.py; b.py = b.y; bndMoveY(b, uy * ex * k); b.py = py; const vr = b.vx * ux + b.vy * uy; if (vr < 0) { b.vx -= ux * vr * k; b.vy -= uy * vr * k; } }
       else if (o.g ? c.mx * ux < 0 || ex > 40 : c.mx * ux < 0) bndMoveX(b, ux * ex * (c.mx * ux < 0 ? 1 : 0.5)); // 他吊着：我走不远，要等他爬上来
     }
     if (!b.g && b.vy >= 0 && !reel && !(b.fly > 0.9)) for (const id of G.ids) { // 掉在别人头上
@@ -439,7 +439,7 @@
     // 绳子直接连着的人已经过去、站稳了：按住跳爬过去
     const anc = (sg.k === 'stack' || sg.k === 'toss' || sg.k === 'wind') && bndLinks(b).find(o => o.g && o.x > sg.x1 + 8);
     if (anc) { const d = Math.hypot(anc.x - b.x, anc.y - b.y); if (b.g && d > bnd.RM + 20 && Math.abs(b.x - sg.rx) > 14) { go(sg.rx, 6); return; } c.jh = 1; c.mx = anc.x > b.x ? 1 : -1; if (b.g && !(anc.y < b.y - 30)) bndJumpAI(b); return; }
-    if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v && !b.wallP ? -14 : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
+    if (!b.g && A.air > 0.8) { const o = bndLinks(b).find(o => o.g && o.y < b.y + (L.v ? (b.wallP || b.reel ? 100 : -14) : 24)); if (o) { c.jh = 1; c.mx = o.x > b.x ? 1 : -1; return; } } // 吊在半空：爬回去
     const here = aiRoots.filter(o => segOf(o) === k), T = here[0] || null, humanFat = roots.some(o => !bndIsAI(o.id) && bndKid(G, o.id) && segOf(o) === k);
     const pickV = () => { if (!T) return null; const ok = o => o && o !== T && !o.dead && !o.in && segOf(o) === k, ti = G.ids.indexOf(T.id);
       const asker = roots.find(o => ok(o) && bnd.ask[o.id] > bnd.t - 6 && Math.abs(o.x - T.x) < 200); if (asker) return asker;
@@ -490,7 +490,7 @@
     if (sg.k === 'plate') {
       const D = L.doors[sg.di], onP = (px, not) => roots.some(o => o !== not && o.g && Math.abs(o.x - px) < 24 && Math.abs(o.y + o.hh - sg.ay) < 8), before = here.filter(o => o.x < sg.dx);
       if (kid) { spitDef(); return; }
-      if (before[0] === b && !onP(sg.p1, b)) { if (onP(sg.p2, null)) go(after(k), 6); else if (go(sg.p1, 4) && !A.said) { A.said = 1; bndSay(b.id, '我踩着，快过！', 1); } return; }
+      if (before[0] === b && (!onP(sg.p1, b) || (L.v && Math.abs(b.x - sg.p1) < 24))) { if (onP(sg.p2, null)) go(after(k), 6); else if (go(sg.p1, 4) && !A.said) { A.said = 1; bndSay(b.id, '我踩着，快过！', 1); } return; }
       if (D.open > 0.8) go(after(k), 6); else go(sg.p1 - 46 - i * 6, 6); return;
     }
     if (sg.k === 'ride') {
@@ -624,8 +624,8 @@
   }
   function bndSelOpen() { // 房主：玩到一半选关
     const cv = $('#bndCv'), G = bndG(); if (!cv || !G || $('#bndSel')) return; const d = document.createElement('div'); d.id = 'bndSel';
-    d.innerHTML = `<div><div class="bnd-selh"><b>🗺️ 去哪一关</b><button id="bndSelX">✕ 不换</button></div>${bndMap(G.lv, i => `data-bndgo="${i}"`)}</div>`; cv.appendChild(d); $('#bndSelX').onclick = () => d.remove();
-    d.onclick = e => { const q = e.target.closest('[data-bndgo]'); if (q) { d.remove(); bndWarp(+q.dataset.bndgo); } };
+    d.innerHTML = `<div><div class="bnd-selh"><b>🗺️ 去哪一关</b><button id="bndSelX">✕ 不换</button></div>${bndMap(G.lv, i => `data-bndgo="${i}"`)}</div>`; cv.appendChild(d); bnd.sel = 1; const off = () => { bnd.sel = 0; d.remove(); }; $('#bndSelX').onclick = off;
+    d.onclick = e => { const q = e.target.closest('[data-bndgo]'); if (q) { off(); bndWarp(+q.dataset.bndgo); } };
   }
   function bndCards(g, host) { // 过关 / 一章打完的卡（新的 40 关）
     const res = g.res || [], ch = Math.floor(g.lv / 8), C = BND_CH[ch];
@@ -705,7 +705,7 @@
       return {
         html: `<div class="cv" id="bndCv"><div class="bnd-hud"><div class="bnd-hl"><div id="bndLv">第 ${g.lv + 1}/${LV.length} 关 · ${esc(lv.n)}</div><div id="bndGoal">${g.ph === 'over' ? '' : lv.goal}</div></div><div class="bnd-hr"><span id="bndTime">⏱ 0:00</span><span id="bndExit">🚪 0/${g.ids.length}</span>${g.ph === 'play' && inG ? '<button id="bndMenuB" aria-label="重来或跳过">⋯</button>' : ''}</div></div><div id="bndBelly"></div><div id="bndMsg"></div>${pad}${card}</div>`,
         bind() {
-          const s = bndSetup(V), cv = $('#bndCv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
+          const s = bndSetup(V), cv = $('#bndCv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); if (s.sel) { if (g.ph === 'play') bndSelOpen(); else s.sel = 0; } // 重画的时候，选关那页不要自己关掉
           on('bndNext', bndNextLv); on('bndAgain', () => (g.v ? bndNextCh(g.lv % 8 === 7 && (g.res || [])[g.lv] ? (g.lv + 1) % bndCnt(g) : g.lv) : lobby.start())); on('bndSame', () => bndWarp(g.lv)); { const q = $('#bndBelly'); if (q) q.onclick = e => { if (e.target.closest('[data-bndskip]')) bndVote('skip'); }; } on('bndLobby', lobby.toLobby); on('bndMenuB', bndPop);
           document.querySelectorAll('[data-bndsay]').forEach(b => (b.onclick = () => bndShout(BND.SHOUT[+b.dataset.bndsay])));
           const mvE = $('#bndMove');
