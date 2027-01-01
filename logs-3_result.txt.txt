@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plqa_play 540s lane 1 | timeout 540 s | will run it again alone
+    | lane: TIMEOUT after 540 s, killed
+    | [045] 527s B fly t=38.2 hp=100 字块9 字51 钮4 ☁️ 天上 ｜ 1:39 ｜ 🦘 轮子卡住了 帮大家喊：3、2、1，跳！ ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [045] 527s A fly t=38.3 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:39 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按
+    | [045] 527s C fly t=38.3 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:39 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按
+RERUN t_plqa_play alone (try 2 of 2) ...
+FAIL t_plqa_play 540s lane 1 | timeout 540 s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | lane: TIMEOUT after 540 s, killed
+    | [041] 530s A fly t=10.6 hp=100 字块9 字40 钮4 ☁️ 天上 ｜ 2:07 ｜ 👀 现在没事，帮机长看前面 ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [041] 530s B fly t=10.6 hp=100 字块12 字76 钮5 ☁️ 天上 ｜ 2:07 ｜ 📣 把上面那张念给 电脑 1 听 ｜ 🚰 水管要这样修 转去 4 点 念给 电脑 1 听（按一下＝打字喊） ｜ 🔥 着火 🔧 引擎 🙏 救命
+    | [041] 530s C fly t=10.6 hp=100 字块12 字56 钮4 ☁️ 天上 ｜ 2:07 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🚰 水管坏了叫 电脑 1 去 ｜ 🔥 着火 🔧 引擎 🙏 救命
+::error title=FAIL t_plqa_play (twice)::second try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[041] 530s A fly t=10.6 hp=100 字块9 字40 钮4 ☁️ 天上 ｜ 2:07 ｜ 👀 现在没事，帮机长看前面 ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[041] 530s B fly t=10.6 hp=100 字块12 字76 钮5 ☁️ 天上 ｜ 2:07 ｜ 📣 把上面那张念给 电脑 1 听 ｜ 🚰 水管要这样修 转去 4 点 念给 电脑 1 听（按一下＝打字喊） ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[041] 530s C fly t=10.6 hp=100 字块12 字56 钮4 ☁️ 天上 ｜ 2:07 ｜ ✈️ 躲开红圈，飞去吃 ❤️ ｜ 🚰 水管坏了叫 电脑 1 去 ｜ 🔥 着火 🔧 引擎 🙏 救命%0Afirst try: timeout 540 s%0Alane: TIMEOUT after 540 s, killed%0A[045] 527s B fly t=38.2 hp=100 字块9 字51 钮4 ☁️ 天上 ｜ 1:39 ｜ 🦘 轮子卡住了 帮大家喊：3、2、1，跳！ ｜ 🔥 着火 🔧 引擎 🙏 救命%0A[045] 527s A fly t=38.3 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:39 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按%0A[045] 527s C fly t=38.3 hp=100 字块6 字47 钮1 ☁️ 天上 ｜ 1:39 ｜ 喊「3、2、1，跳！」 3 个人要同时按 ⚪⚪⚪ 🦘 跳！ 一个人喊，全部一起按
+
+REAL FAILURE: t_plqa_play [timeout 540 s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 18.0 min
+::error title=RED::FAIL t_plqa_play 540s%0A18.0 min
+seconds: t_plqa_play 540
