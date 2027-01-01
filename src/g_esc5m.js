@@ -50,9 +50,9 @@
   // ───────── 墙和灯 ─────────
   const E3DC = { m: 'wd', c: 0x7a2430, f: 0x8a6428, win: 0xffd08a }, E3DT = { m: 'con', c: 0x9a7744, f: 0x7a5a30, stone: 1 }, E3DL = { m: 'met', c: 0x6a7488, f: 0x2f3644, win: 0x2f8f84 };
   ER3_S.train = [
-    { fm: 'pl', fc: 0x5a2630, fus: 1, wm: 'pl', wc: 0xd9c9a0, wc2: 0x6a3a20, wm2: 'wd', split: 0.95, tm: 'br', tr: 0xc79a4b, bb: 0x3a2014, co: 0x6a3a20, cm: 'pl', cc: 0xc9b98e, door: { m: 'wd', c: 0x7a4424, f: 0x8a6428, win: 0xffd08a }, L: { hemi: [0xffeccc, 0x3a281c, 0.6], sp: [0xffe0ac, 42], pt: [0x8fb0ff, 7] }, lp: [[-2.2, 0], [2.2, 0]] },
+    { fm: 'pl', fc: 0x5a2630, fus: 1, wm: 'pl', wc: 0xd9c9a0, wc2: 0x6a3a20, wm2: 'wd', split: 0.95, tm: 'br', tr: 0xc79a4b, bb: 0x3a2014, co: 0x6a3a20, cm: 'pnt', cc: 0xb8a67c, door: { m: 'wd', c: 0x7a4424, f: 0x8a6428, win: 0xffd08a }, L: { hemi: [0xffeccc, 0x3a281c, 0.6], sp: [0xffe0ac, 42], pt: [0xffc48a, 7] }, lp: [[-2.2, 0], [2.2, 0]] },
     { fm: 'wd', fc: 0x7a5230, wm: 'pl', wc: 0x3f6a62, wc2: 0x5a321c, wm2: 'wd', split: 0.95, tm: 'br', tr: 0xc79a4b, bb: 0x2f1c10, co: 0xc79a4b, cm: 'pl', cc: 0x9fb0a0, door: { m: 'wd', c: 0x7a4424, f: 0x8a6428, win: 0xffd08a }, L: { hemi: [0xffe8c4, 0x2f261c, 0.56], sp: [0xffd49a, 40], pt: [0xffb060, 8] }, lp: [[-1.8, 0], [1.8, 0]] },
-    { fm: 'wd', fc: 0x6a543c, wm: 'wd', wc: 0x7a6648, bb: 0x3a2c1c, co: 0x4a3a26, cm: 'wd', cc: 0x5a4a34, door: { m: 'wd', c: 0x6a4a2a, f: 0x5a4a34, win: 0xffd08a }, L: { hemi: [0xffe2b8, 0x2a2218, 0.5], sp: [0xffc880, 40], pt: [0x7a9aff, 6] }, lp: [[-1.8, 0], [1.8, 0]] },
+    { fm: 'wd', fc: 0x6a543c, wm: 'wd', wc: 0x7a6648, bb: 0x3a2c1c, co: 0x4a3a26, cm: 'pnt', cc: 0x5a4a34, door: { m: 'wd', c: 0x6a4a2a, f: 0x5a4a34, win: 0xffd08a }, L: { hemi: [0xffe2b8, 0x2a2218, 0.5], sp: [0xffc880, 40], pt: [0xffb878, 6] }, lp: [[-1.8, 0], [1.8, 0]] },
     { fm: 'dia', fc: 0x5a5f66, fus: 1, wm: 'pnt', wc: 0x56707a, wc2: 0x2f4048, wm2: 'pnt', split: 1, tm: 'br', tr: 0xc79a4b, bb: 0x1f282c, co: 0x2f4048, cm: 'pnt', cc: 0x45565e, door: { m: 'met', c: 0x59686d, f: 0x3a4448, win: 0xffd08a }, L: { hemi: [0xffe6cc, 0x242a30, 0.55], sp: [0xffdcae, 40], pt: [0xff8a4a, 9] }, lp: [[0, 0]] },
   ];
   ER3_D.train = (c, b, zi) => { const Z = c.W.zones[zi], h = c.h, T = THREE, g = E3G.go;
