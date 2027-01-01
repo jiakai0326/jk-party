@@ -422,6 +422,18 @@
 - 3D 测试开关：`__ezNo3d=1` 强制平面、`__ez3Wait` 等 3D 多久、`__ez3Q` 固定画质、`__ez3P` 画小一点、`__ez3Fz` 停在开门的某一秒；`ez3Hit('go')` 回传那个东西在画面哪里。t_escape 跑平面版，t_escape3 跑 3D。
 - 测试用：`__party.x('ezSol')()`、`ezGen(type, seed, hard, n)`、`ezBrute(puzzle)`、`ezForce = [...]` 固定房间顺序。
 
+### 🔐 主题密室（2027-01-02）：g_esc4.js 规则和界面、g_esc4t.js / g_esc4u.js 五个主题、g_esc5.js 走路和 3D、g_esc5m.js 后三个主题的模型
+- 状态是 `st.g.v === 2`（旧的快速模式没有 v）。房间照 `g.seed` + 主题算出来（`erW(g)`），每台一样；状态只存做了什么（`f` 好了、`p` 转到哪里、`it` 东西在谁手上、`h` 看了几层提示、`eyes` 隐形字分给谁）。
+- **加主题**：`ER_TH` 多一格，用 `W.zone / door / item / add / step / chk` 搭；`chk` = 这一题的全部可能 + 只有一个对，`t_esc4_sol` 会全部试一遍。地图大小和位置不可以照种子变，不然 `t_esc4_sol` 的快取是错的。加完跑 `node test/t_esc4_sol.js 200`。
+- **app.js 的 render：HTML 一样就不重画，也不叫 `bind`**。这里外面那层每次都一样，所以 `erHTML` 自己排一次更新（`queueMicrotask`）。拿掉的话：成绩页出不来、别人拿走的东西还在。
+- **不可以在文件最外面叫 `const f = …` / `function f`**（`ER3_S.tomb = [f(1)]`）：那些搬去后面的包，开机时还没下载，慢的网路整个 app 开不了。直接写在 `.map(… => …)` 里面。`stop` 每次画房间都会叫，里面叫到的也一样：`erStop` 先看 `er` 有没有。
+- 收动作的地方（`erDo`）每个号码都要查范围：手机送来第 5 格，只有 3 格的祭坛会永远放不满。
+- 同时按住（`hold`）要的人数 = 写的人数和在场的人数，取小的；有人走掉，门槛自己降。走掉的人手上的东西回到原本的地方，隐形字重新分。
+- 时间到不重头：「再 5 分钟」做好的都还在，只是少一颗星。
+- 3D 省法：`er3Cull` 只画自己这一间和门口看得过去的东西；背后的队友不画（`t_esc4:c` 有证明）。`t_weight` 的 `escape.th-…` 守着每间四个方向。
+- 纸上的隐形字：浅色的纸用荧光底 + 深色字，直接用玩家颜色写（黄、白）会看不到。
+- 测试用：`__ez3Q` 画质、`__ez3P` 画小一点、`__ezNo3d` 平面；`er3Hit(id)` 回传那样东西在画面哪里。
+
 ## ✈️ 离线模式（2026-12-16，v0.18.0）
 - **两台手机没网一定连不到**（房间在 Supabase）。离线 = 一台手机，自己 + 电脑。
 - `src/offline.js` 一定要在 `app.js` 前面（build.py 接在一起），因为它要在 `createClient` 之前把 `window.supabase` 换掉。它决定 `window.__jkOff`：`flag`（他按了，localStorage `pg.offline=1`）/ `nosb`（联机工具载不到）/ `nonet`（手机说没网）/ `''`。

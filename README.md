@@ -92,6 +92,9 @@ node test/t_rush.js              # 🍮 布丁大闯关（一个人不上网、�
 node test/t_escape.js            # 密室逃脱平面版 + 规则（6 种谜题、输赢、单人、重新发线索）
 node test/t_escape_sol.js [种子数] # 🔐 每一间一定解得完：很多题暴力检查只有一个解 + 几台手机照答案玩完（纯 node）
 node test/t_escape3.js [a|b|c|d] # 🔐 密室逃脱 3D：a 两个人玩完 5 间、b 重新整理 / 换房主 / 坏掉换平面 / 横屏、c d 六间拍图
+node test/t_esc4_sol.js [种子数] [主题] # 🔐 主题密室：每个主题 1–6 人都逃得出去、每题刚好一个解、有人乱按和走掉也不会卡死（纯 node）
+node test/t_esc4_net.js [clock|lose|win|join] # 🔐 主题密室在线上：时钟差、锁屏、断网、换房主、走掉（纯 node）
+node test/t_esc4.js [a|a-主题|b|c|s-主题] # 🔐 主题密室：a 一台 3D 一台平面从头玩到逃出去、b 重开 / 显卡断 / 时间到、c 走路转头点东西、s 拍图
 node test/t_bow.js               # 射箭
 node test/t_hook_ko.js [1-9]     # 🎬 勾勾乐最后一击：只有决定整场那一下才播、大家一起播、跳过、掉线、重开、2D
 node test/t_hook_rate.js [calc|live|card|page]  # 📊 勾勾乐评分：公式、几支手机数到一样、成绩卡、评分页

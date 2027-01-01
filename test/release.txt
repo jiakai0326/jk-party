@@ -291,6 +291,15 @@ t_escape_sol:40 110
 t_escape 105
 t_escape3:a 180
 t_escape3:b 165
+# 🔐 主题密室：sol = 每个主题 × 1–6 人 × 很多种子都逃得出去、每题一个解；net = 锁屏断网换房主走掉时钟差（两个都纯 node）；a = 一台 3D 一台平面从头玩到逃出去；c = 走路转头点东西
+t_esc4_sol:60 20
+t_esc4_net 8
+t_esc4:a 75
+t_esc4:b 75
+t_esc4:c 50
+t_esc4:a-cine 75
+t_esc4:a-tomb 90
+t_esc4:a-lab 75
 t_rm3_move:a 22
 t_rm3_move:b 55
 t_rm3_move:c 36
@@ -351,6 +360,8 @@ t_street 120
 t_weight:plane,sumo 75
 t_weight:movers,street,wall,hide 100
 t_weight:escape.sym,escape.code,escape.wire 45
+t_weight:escape.th-hosp,escape.th-sub 100
+t_weight:escape.th-cine,escape.th-tomb,escape.th-lab 140
 t_weight:kart,rush,horde,snipe,cam,hao,bow,hook 75
 # 🤫 心有灵犀、谁是卧底、阿瓦隆：揭晓一步一步来，没翻开之前什么都看不出（纯 node）；t_talk_shot = 拍图
 t_talk 20
