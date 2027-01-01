@@ -13,7 +13,8 @@ const fs = require('fs'), path = require('path');
   const until = async (f, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return true; await sleep(80); } return false; };
   const sol = c => c.ev(() => window.__party.x('ezSol')());
   const force = (c, t) => c.ev(t => { window.__ezT = t; window.__party.x('ezForce = window.__ezT'); }, t);
-  const start = async c => { await c.ev(() => window.__party.lobby.pickGame('escape')); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900); };
+  const quick = c => c.ev(() => window.__party.lobby.opt('escape', 'mode', 'quick')); // 这份测快速模式（旧的 6 种房间）；主题密室在 t_esc4.js
+  const start = async c => { await c.ev(() => window.__party.lobby.pickGame('escape')); await sleep(300); await quick(c); await sleep(300); await c.ev(() => window.__party.lobby.start()); await sleep(900); };
   const nextRoom = async (c, ri) => { ok(`room ${ri} opens after the door`, await until(async () => { for (const x of c === h ? all : [c]) { const g = (await x.st()).g; if (!g || g.ph !== 'run' || g.ri !== ri) return false; } return true; }, 9000)); await sleep(200); }; // 每部手机都到了下一间
   const dial = async (c, d) => { for (let i = 0; i < d.length; i++) { const cur = +(await c.ev(i => document.querySelector('#ezD' + i).textContent, i)); for (let k = 0; k < (d[i] - cur + 10) % 10; k++) await c.page.click(`[data-ed="${i}:1"]`); } };
 
@@ -162,7 +163,7 @@ const fs = require('fs'), path = require('path');
 
   // ── 4. 一个人（烧脑 + 15 分钟）：全部线索都看到，同步门 → 盲走 → 密码
   const solo = await client('一个人'); await sleep(500);
-  await solo.ev(() => { const L = window.__party.lobby; L.pickGame('escape'); }); await sleep(300);
+  await solo.ev(() => { const L = window.__party.lobby; L.pickGame('escape'); }); await sleep(300); ok('主要玩法是主题密室：设置里一个主题一张卡', await solo.ev(() => { const V = { ...window.__party.state() }; const h = window.__party.GAMES.escape.settings(V); return (h.match(/escape:th:/g) || []).length >= 4; })); await quick(solo); await sleep(300);
   await solo.ev(() => { const L = window.__party.lobby; L.opt('escape', 'mins', 15); }); await sleep(300); await solo.ev(() => window.__party.lobby.opt('escape', 'hard', true)); await sleep(300);
   await force(solo, ['sync', 'maze', 'code', 'cipher', 'sym']);
   await solo.click('[data-game=escape]', 500); await solo.shot('esc_sheet'); await solo.click('#start', 1500);
