@@ -1,0 +1,13 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:b 128s lane 1 | exit 1; 1 FAIL line(s): FAIL ERR TypeError: Assignment to constant variable. | will run it again alone
+    | FAIL ERR TypeError: Assignment to constant variable.
+RERUN t_plane_look:b alone (try 2 of 2) ...
+FAIL t_plane_look:b 116s lane 1 | exit 1; 2 FAIL line(s): FAIL 11listb 667x375 名单和摇杆叠在一起 128x16 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 11listb 667x375 名单和摇杆叠在一起 128x16
+    | FAIL ERR TypeError: Assignment to constant variable.
+::error title=FAIL t_plane_look b (twice)::second try: exit 1; 2 FAIL line(s): FAIL 11listb 667x375 名单和摇杆叠在一起 128x16%0AFAIL 11listb 667x375 名单和摇杆叠在一起 128x16%0AFAIL ERR TypeError: Assignment to constant variable.%0Afirst try: exit 1; 1 FAIL line(s): FAIL ERR TypeError: Assignment to constant variable.%0AFAIL ERR TypeError: Assignment to constant variable.
+
+REAL FAILURE: t_plane_look:b [exit 1; 2 FAIL line(s): FAIL 11listb 667x375 名单和摇杆叠在一起 128x16]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.1 min
+::error title=RED::FAIL t_plane_look:b 128s%0A4.1 min
+seconds: t_plane_look:b 128
