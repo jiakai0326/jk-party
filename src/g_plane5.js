@@ -7,20 +7,20 @@
     L: [0, // T 飞几秒 · kx 坏多快（越大越快）· ic / nw 这一关新的是什么 · ap 机场有哪种坏人 · jk 哪些机器 · py 哪些全队大事 · sw 换机长 co 副机长 wg 机翼 bg 强盗 fk 假队友 cr 大箱子 rv 方向反 db 两件大事一起来
       { T: 95, lv: 'easy', ic: '🧯', nw: '学会灭火、关门、剪线', ap: 1, jk: ['wire', 'dial'], py: ['jump'] },
       { T: 105, lv: 'easy', ic: '🚨', nw: '机场有通缉犯，名单在别人手上', ap: 2, jk: ['code', 'freq', 'pump', 'wire', 'dial'], py: ['ord', 'jump'] },
-      { T: 115, lv: 'mid', kx: .72, ic: '💣', nw: '传炸弹，还要有人当副机长', ap: 2, jk: ['sym', 'code', 'freq', 'pump', 'wire', 'dial'], py: ['pass', 'ord', 'jump'], co: 1 },
-      { T: 120, lv: 'mid', kx: .7, ic: '🔦', nw: '会停电，行李有违禁品', ap: 3, jk: 1, py: ['dark', 'pass', 'ord', 'jump'], co: 1 },
-      { T: 125, lv: 'mid', kx: .7, ic: '🕵️', nw: '多了一个假队友', ap: 3, jk: 1, py: ['dark', 'pass', 'ord', 'jump'], co: 1, fk: 1, sw: 1 },
-      { T: 130, lv: 'mid', kx: .64, ic: '🪽', nw: '机翼会裂，要爬出去补', ap: 3, jk: 1, py: ['fog', 'dark', 'pass', 'ord'], co: 1, sw: 1, wg: 1 },
-      { T: 135, lv: 'mid', kx: .7, ic: '📣', nw: '塔台点名，叫到谁谁才按', ap: 3, jk: 1, py: ['call', 'fog', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1 },
-      { T: 135, lv: 'mid', kx: .75, ic: '🏴‍☠️', nw: '强盗飞机来抢，用土豆炮打', ap: 3, jk: 1, py: ['call', 'fog', 'ord', 'jump'], co: 1, sw: 1, bg: 1 },
-      { T: 140, lv: 'mid', kx: .66, ic: '📦', nw: '大箱子滑出来，两个人一起推', ap: 3, jk: 1, py: ['call', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1, cr: 1 },
-      { T: 140, lv: 'mid', kx: .66, ic: '😷', nw: '没有氧气了，罩子要轮流戴', ap: 3, jk: 1, py: ['mask', 'call', 'fog', 'pass', 'jump'], co: 1, sw: 1, bg: 1, cr: 1 },
-      { T: 145, lv: 'mid', kx: .7, ic: '🤒', nw: '有人生病，照药单拿药', ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'ord'], co: 1, fk: 1, wg: 1, cr: 1 },
-      { T: 145, lv: 'mid', kx: .74, ic: '🙃', nw: '方向盘会反过来，左变右', ap: 3, jk: 2, py: ['mask', 'fog', 'pass', 'ord', 'jump'], co: 1, sw: 1, bg: 1, rv: 1 },
-      { T: 150, lv: 'mid', kx: .7, ic: '⚡', nw: '两件大事会一起来', ap: 3, jk: 2, py: ['call', 'mask', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1, cr: 1, rv: 1, db: 1 },
-      { T: 150, lv: 'mid', kx: .74, ic: '🌪️', nw: '一路都是乌云，机长很忙', ap: 3, jk: 2, py: ['fog', 'call', 'mask', 'ord', 'jump'], co: 1, sw: 1, bg: 1, cr: 1, rv: 1, db: 1, sk: 1.2 },
-      { T: 155, lv: 'mid', kx: .68, ic: '🔥', nw: '全部一起来，坏得更快', ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'fog', 'pass', 'ord'], co: 1, fk: 1, wg: 1, bg: 1, cr: 1, rv: 1, db: 1 },
-      { T: 165, lv: 'mid', kx: .64, ic: '👑', nw: '最后一站，什么都会来', ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'fog', 'pass', 'ord', 'jump'], co: 1, sw: 1, fk: 1, wg: 1, bg: 1, cr: 1, rv: 1, db: 1, sk: 1.1 }],
+      { T: 115, lv: 'mid', kx: .72, ic: '💣', nw: '传炸弹，还要有人当副机长', ax: ['jam'], nx: '输送带会卡住', ap: 2, jk: ['sym', 'code', 'freq', 'pump', 'wire', 'dial'], py: ['pass', 'ord', 'jump'], co: 1 },
+      { T: 120, lv: 'mid', kx: .7, ic: '🔦', nw: '会停电，行李有违禁品', ax: ['swap'], nx: '名单会换人拿', ap: 3, jk: 1, py: ['dark', 'pass', 'ord', 'jump'], co: 1 },
+      { T: 125, lv: 'mid', kx: .7, ic: '🕵️', nw: '多了一个假队友', ax: ['jam', 'swap'], ap: 3, jk: 1, py: ['dark', 'pass', 'ord', 'jump'], co: 1, fk: 1, sw: 1 },
+      { T: 130, lv: 'mid', kx: .64, ic: '🪽', nw: '机翼会裂，要爬出去补', ax: ['blk'], nx: '安检会没电', ap: 3, jk: 1, py: ['fog', 'dark', 'pass', 'ord'], co: 1, sw: 1, wg: 1 },
+      { T: 135, lv: 'mid', kx: .7, ic: '📣', nw: '塔台点名，叫到谁谁才按', ax: ['blk', 'jam'], ap: 3, jk: 1, py: ['call', 'fog', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1 },
+      { T: 135, lv: 'mid', kx: .75, ic: '🏴‍☠️', nw: '强盗飞机来抢，用土豆炮打', ax: ['th'], nx: '鸡会叼走印章', ap: 3, jk: 1, py: ['call', 'fog', 'ord', 'jump'], co: 1, sw: 1, bg: 1 },
+      { T: 140, lv: 'mid', kx: .66, ic: '📦', nw: '大箱子滑出来，两个人一起推', ax: ['th', 'swap'], ap: 3, jk: 1, py: ['call', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1, cr: 1 },
+      { T: 140, lv: 'mid', kx: .66, ic: '😷', nw: '没有氧气了，罩子要轮流戴', ax: ['rush', 'jam'], nx: '人更多、来得更快', ap: 3, jk: 1, py: ['mask', 'call', 'fog', 'pass', 'jump'], co: 1, sw: 1, bg: 1, cr: 1 },
+      { T: 145, lv: 'mid', kx: .7, ic: '🤒', nw: '有人生病，照药单拿药', ax: ['blk', 'th'], ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'ord'], co: 1, fk: 1, wg: 1, cr: 1 },
+      { T: 145, lv: 'mid', kx: .74, ic: '🙃', nw: '方向盘会反过来，左变右', ax: ['rush', 'swap', 'jam'], ap: 3, jk: 2, py: ['mask', 'fog', 'pass', 'ord', 'jump'], co: 1, sw: 1, bg: 1, rv: 1 },
+      { T: 150, lv: 'mid', kx: .7, ic: '⚡', nw: '两件大事会一起来', ax: ['th', 'jam', 'blk'], ap: 3, jk: 2, py: ['call', 'mask', 'dark', 'pass', 'ord'], co: 1, fk: 1, wg: 1, cr: 1, rv: 1, db: 1 },
+      { T: 150, lv: 'mid', kx: .74, ic: '🌪️', nw: '一路都是乌云，机长很忙', ax: ['rush', 'blk', 'swap'], ap: 3, jk: 2, py: ['fog', 'call', 'mask', 'ord', 'jump'], co: 1, sw: 1, bg: 1, cr: 1, rv: 1, db: 1, sk: 1.2 },
+      { T: 155, lv: 'mid', kx: .68, ic: '🔥', nw: '全部一起来，坏得更快', ax: ['rush', 'th', 'jam', 'blk'], ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'fog', 'pass', 'ord'], co: 1, fk: 1, wg: 1, bg: 1, cr: 1, rv: 1, db: 1 },
+      { T: 165, lv: 'mid', kx: .64, ic: '👑', nw: '最后一站，什么都会来', ax: ['rush', 'th', 'jam', 'blk', 'swap'], ap: 3, jk: 2, py: ['mask', 'call', 'dark', 'fog', 'pass', 'ord', 'jump'], co: 1, sw: 1, fk: 1, wg: 1, bg: 1, cr: 1, rv: 1, db: 1, sk: 1.1 }],
     U: { hull: ['🛡️', '厚机身', '受伤少 12%'], time: ['⏱️', '好零件', '坏了多撑 7 秒'], grip: ['👟', '防滑鞋', '少滑 20%'], ext: ['🧯', '灭火器', '多一支'], gun: ['🥔', '大土豆', '打强盗多 1 滴'] }, PR: [2, 5, 9],
   };
   const plrPg = () => { const p = store.get('plnTour', null) || {}, q = { at: p.at || 1, mx: p.mx || 1, s: p.s || {}, x: p.x == null ? Math.min(10, Math.floor((+p.$ || 0) / 300)) : p.x, u: p.u || {}, k: p.k || '' }; if (p.x == null && p.$ != null) store.set('plnTour', q); return q; } /* x = 有几颗 ⭐。以前存的是钱（$）：每 $300 换一颗，最多 10 颗，换了就没有 $，所以只换一次 */, plrUp = (G, k) => (G && G.u && G.u[k]) || 0;
@@ -29,7 +29,7 @@
   }
   plrTo.c = {};
   function plrSet(g) { // 这一关有什么（自己调的那种 g.tr = 0：全部都有）
-    const i = g.tr | 0; if (g.tu) { g.T = 900; g.lv = 'easy'; g.kx = 1; g.nofk = 1; g.ap = 1; g.ev = { py: ['pass'] }; return g; } /* 练习：什么都不会自己坏 */ if (!i) { g.ev = { jk: 0, sw: 1, co: 1, wg: 1, bg: 1, py: ['ord', 'jump', 'pass', 'dark', 'fog', 'call', 'mask'], cr: 1, rv: 1, db: 0 }; g.kx = 1; g.ap = 3; return g; } const L = PLR.L[Math.min(PLR.L.length - 1, i)], M = PLR.L.length - 1, ov = Math.max(0, i - M); g.T = L.T + Math.min(40, ov * 5); g.lv = L.lv; g.kx = (L.kx || 1) * (1 + ov * 0.08); g.nofk = L.fk ? 0 : 1; g.ev = { py: L.py, jk: L.jk === 2 ? 0 : L.jk === 1 ? PLJ_KS.filter(k => k !== 'med') : L.jk, sw: L.sw || 0, co: L.co || 0, wg: L.wg || 0, bg: L.bg || 0, cr: L.cr || 0, rv: L.rv || 0, db: L.db || 0 }; g.ap = L.ap; return g;
+    const i = g.tr | 0; if (g.tu) { g.T = 900; g.lv = 'easy'; g.kx = 1; g.nofk = 1; g.ap = 1; g.ev = { py: ['pass'] }; return g; } /* 练习：什么都不会自己坏 */ if (!i) { g.ev = { jk: 0, sw: 1, co: 1, wg: 1, bg: 1, py: ['ord', 'jump', 'pass', 'dark', 'fog', 'call', 'mask'], cr: 1, rv: 1, db: 0, ax: ['jam', 'blk', 'th', 'swap'] }; g.kx = 1; g.ap = 3; return g; } const L = PLR.L[Math.min(PLR.L.length - 1, i)], M = PLR.L.length - 1, ov = Math.max(0, i - M); g.T = L.T + Math.min(40, ov * 5); g.lv = L.lv; g.kx = (L.kx || 1) * (1 + ov * 0.08); g.nofk = L.fk ? 0 : 1; g.ev = { py: L.py, jk: L.jk === 2 ? 0 : L.jk === 1 ? PLJ_KS.filter(k => k !== 'med') : L.jk, sw: L.sw || 0, co: L.co || 0, wg: L.wg || 0, bg: L.bg || 0, cr: L.cr || 0, rv: L.rv || 0, db: L.db || 0, ax: L.ax || [] }; g.ap = L.ap; return g;
   }
   const plnK = G => { const K = PLN_LV[G.lv] || PLN_LV.mid, n = (G.ids || []).length, x = (G.kx || 1) * (n < 2 ? ((G.tr | 0) > 6 ? 1.25 : 0.9) : n < 3 ? ((G.tr | 0) > 4 ? 0.46 : 0.68) : n < 4 ? 0.76 : (G.tr | 0) < 5 ? 1 : n < 5 ? 0.92 : n < 6 ? 1 : 1.12) /* 人少就坏得慢一点（第 5 关起还要两个人去补机翼） */; return { k: K.k * x, h: K.h * (1 + (x - 1) * 0.5) }; };
   const plrStars = g => { const R = g.res; return !R || !R.ok ? 0 : R.lf || plnLv(R.hp); }; // 剩几颗心就是几颗星
@@ -48,7 +48,7 @@
   const plrStar = n => [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
   function plrCard(g, host) { // 选货那页最上面：第几关、地图、升级
     if (!g.tr) return ''; const [a, b] = plrTo(g.tr), P = g.pg || {}, W = Math.min(360, innerWidth - 40), H = innerHeight < 480 ? 88 : innerHeight < 700 ? 96 : 124, L = PLR.L[Math.min(PLR.L.length - 1, g.tr)];
-    return `<div class="plr"><div class="plr-h">${host ? `<button data-plr="-1"${g.tr <= 1 ? ' disabled' : ''}>◀</button>` : ''}<div><b>第 ${g.tr} 关　${a[0]} → ${b[0]}</b><small>${plrStar((P.s || {})[g.tr] || 0)}</small></div>${host ? `<button data-plr="1"${g.tr >= (P.mx || 1) ? ' disabled' : ''}>▶</button>` : ''}</div><div class="plr-m" style="height:${H}px;width:${W}px">${plrMap(a, b, W, H)}</div><div class="plq-n"><i>${g.tu ? '🎓' : L.ic}</i><div><small>${g.tr > 1 ? '这一关新的' : '第一关'}</small>${g.tr >= PLR.L.length ? '没有终点，越来越难' : L.nw}</div></div></div>`;
+    return `<div class="plr"><div class="plr-h">${host ? `<button data-plr="-1"${g.tr <= 1 ? ' disabled' : ''}>◀</button>` : ''}<div><b>第 ${g.tr} 关　${a[0]} → ${b[0]}</b><small>${plrStar((P.s || {})[g.tr] || 0)}</small></div>${host ? `<button data-plr="1"${g.tr >= (P.mx || 1) ? ' disabled' : ''}>▶</button>` : ''}</div><div class="plr-m" style="height:${H}px;width:${W}px">${plrMap(a, b, W, H)}</div><div class="plq-n"><i>${g.tu ? '🎓' : L.ic}</i><div><small>${g.tr > 1 ? '这一关新的' : '第一关'}</small>${g.tr >= PLR.L.length ? '没有终点，越来越难' : L.nw}${L.nx && g.tr < PLR.L.length ? `<small>🛂 机场：${L.nx}</small>` : ''}</div></div></div>`;
   }
   function plrUpg(g, host) { // ⭐ 升级飞机
     if (!g.tr) return ''; const P = g.pg || {}, u = g.u || {}; return `<h3>升级飞机<small>用 ⭐ 换</small></h3><div class="plr"><div class="plr-u"><span>⭐ ${P.x || 0}</span>${Object.entries(PLR.U).map(([k, q]) => { const n = u[k] || 0, c = PLR.PR[n]; return `<button data-plu="${k}"${!host || c == null || (P.x || 0) < c ? ' disabled' : ''}><i>${q[0]}</i>${q[1]}<small>${'●'.repeat(n)}${'○'.repeat(3 - n)}</small><small>${c == null ? '满了' : c + ' ⭐'}</small></button>`; }).join('')}</div></div>`;

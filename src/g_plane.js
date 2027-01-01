@@ -69,7 +69,7 @@
   const PLN_FIX = new Set(['fi', 'en', 'dr', 'an', 'ps', 'nb', 'yl', 'tp', 'sv', 'mp', 'jb', 'wi', 'ro', 'gu', 'am']); // 有人把一样东西弄好了：w.ng（多久没有人做事）归零
   // ───── ❤️ 三条命：w.hp 0–100，每三分之一是一颗心。扣命一律走 plnHurt，补命一律走 plnHeal，不要自己写 w.hp ─────
   const plnLv = hp => (hp > 0 ? clamp(Math.ceil(hp / PLN.LF - 0.001), 1, 3) : 0); // 剩几颗心
-  const PLN_WHY = { fire: '火烧太久', eng: '引擎坏太久', door: '门开太久', nob: '没有人开飞机', wing: '机翼没补', ban: '强盗打中', job: '机器坏了没修', py: '喊来喊去没过关', storm: '撞进乌云', bird: '撞到鸟', bal: '撞到热气球', rock: '撞到山', bomb: '行李爆炸', land: '落地太重', sw: '机长头晕没有换人', jno: '乱修机器', zap: '拉错开关', air: '机场做错太多次', hold: '降落没有抓紧', box: '大箱子没人推' };
+  const PLN_WHY = { fire: '火烧太久', eng: '引擎坏太久', door: '门开太久', nob: '没有人开飞机', wing: '机翼没补', ban: '强盗打中', job: '机器坏了没修', py: '喊来喊去没过关', storm: '撞进乌云', bird: '撞到鸟', bal: '撞到热气球', rock: '撞到山', bomb: '行李爆炸', land: '落地太重', sw: '机长头晕没有换人', jno: '乱修机器', zap: '拉错开关', air: '机场做错太多次', hold: '降落没有抓紧', box: '大箱子没人推', mess: '机场太乱，没人去弄' };
   function plnHurt(h, v, k) { // 扣命：一次最多掉一颗，掉了以后 3 秒不会再受伤。回传 1 = 掉了一颗
     const w = h.w; if (!(v > 0) || w.dn || h.G.tu || (w.sf || 0) > w.t) return 0; v *= 1 - plrUp(h.G, 'hull') * 0.12; const a = plnLv(w.hp), y = (w.wy = w.wy || {}); y[k] = (y[k] || 0) + v; w.hp -= v; if (plnLv(w.hp) >= a) return 0;
     let b = k; for (const q in y) if (y[q] > y[b]) b = q; w.hp = a > 1 ? (a - 1) * PLN.LF : 0; w.hl = [(w.hl ? w.hl[0] : 0) + 1, a - 1, b]; w.sf = w.t + PLN.SAFE; w.wy = {}; w.nx = Math.max(w.nx, 4); return 1;
