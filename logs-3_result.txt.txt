@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:dn 448s lane 1 | exit 1; 2 FAIL line(s): FAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867 | will run it again alone
+    | FAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867
+    | FAIL 1
+RERUN t_plane_look:dn alone (try 2 of 2) ...
+PASSED ON RERUN t_plane_look:dn 446s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867 [1/1, 14.9 min]
+::warning title=PASSED ON RERUN t_plane_look dn::first try failed: exit 1; 2 FAIL line(s): FAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867%0AFAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867%0AFAIL 1
+
+PASSED ON RERUN (1): t_plane_look:dn [first: exit 1; 2 FAIL line(s): FAIL 41win 844x390x47 在刘海里 画布上的箭头 787,867]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 14.9 min
+::notice title=GREEN::PASSED ON RERUN t_plane_look:dn 446s%0A14.9 min
+seconds: t_plane_look:dn 448
