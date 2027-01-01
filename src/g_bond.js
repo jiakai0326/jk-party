@@ -360,11 +360,11 @@
 
   // ───── 网络：送自己算的身体、收别人的 ─────
   const bndPack = o => { const M = o.onM >= 0 && bnd.L.movers[o.onM]; return [Math.round(o.x), Math.round(o.y), Math.round(o.vx), Math.round(o.vy), (o.g ? 1 : 0) | (o.face > 0 ? 2 : 0) | (o.inp ? 4 : 0) | (o.ai ? 8 : 0) | (o.dead ? 16 : 0) | (o.fly > 0 ? 32 : 0) | (o.wig ? 64 : 0) | (o.reel ? 128 : 0) | (o.mouth > 0.5 ? 256 : 0), o.in || 0, o.on || 0, o.on && bnd.b[o.on] ? Math.round(o.x - bnd.b[o.on].x) : 0, M ? o.onM + 1 : 0, M ? Math.round(o.x - M.x) : 0, o.q || 0]; };
-  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o) }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
+  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 2 }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
   function bndSendAll(G) {
     if (bnd.local) return; const mineB = bnd.b[me.id];
     const cx = role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null;
-    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), ...cx });
+    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 2, ...cx });
     if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk }); }
   }
   function bndNetBody(G, id, p, fromHost) {
@@ -682,6 +682,7 @@
       if (m.t === 'bndm' || m.t === 'bndb') {
         if (m.lk !== bnd.lvKey) return;
         if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); } // 时间跟房主对（船的位置才会一样）
+        if (m.t === 'bndm' && G.r && !m.r && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
         if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false); else for (const id in m.b) bndNetBody(G, id, m.b[id], true);
         return;
       }
