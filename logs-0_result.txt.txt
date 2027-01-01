@@ -1,0 +1,28 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:a 129s lane 1 | 9 FAIL line(s): FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11 | will run it again alone
+    | FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1 844x390 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1 320x568 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1b 667x375 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 02tu5 320x568 大事和跳过叠在一起 108x9；字太小 🤖0
+    | FAIL 03pick9 390x844 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9 844x390 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9 320x568 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9b 667x375 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+RERUN t_plane_look:a alone (try 2 of 2) ...
+FAIL t_plane_look:a 124s lane 1 | 9 FAIL line(s): FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1 844x390 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1 320x568 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 01pick1b 667x375 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11
+    | FAIL 02tu5 320x568 大事和跳过叠在一起 108x9；字太小 🐼0、🤖0
+    | FAIL 03pick9 390x844 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9 844x390 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9 320x568 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+    | FAIL 03pick9b 667x375 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+::error title=FAIL t_plane_look a (twice)::second try: 9 FAIL line(s): FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 844x390 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 320x568 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1b 667x375 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 02tu5 320x568 大事和跳过叠在一起 108x9；字太小 🐼0、🤖0%0AFAIL 03pick9 390x844 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9 844x390 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9 320x568 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9b 667x375 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0Afirst try: 9 FAIL line(s): FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 844x390 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1 320x568 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 01pick1b 667x375 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11%0AFAIL 02tu5 320x568 大事和跳过叠在一起 108x9；字太小 🤖0%0AFAIL 03pick9 390x844 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9 844x390 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9 320x568 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11%0AFAIL 03pick9b 667x375 字太小 NASA9.5、🛡️厚机身●○11、●○○10.5、5 ⭐10.5、⏱️好零件○○○11
+
+REAL FAILURE: t_plane_look:a [9 FAIL line(s): FAIL 01pick1 390x844 字太小 NASA9.5、🛡️厚机身○○11、○○○10.5、2 ⭐10.5、⏱️好零件○○○11]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.2 min
+::error title=RED::FAIL t_plane_look:a 129s%0A4.2 min
+seconds: t_plane_look:a 129

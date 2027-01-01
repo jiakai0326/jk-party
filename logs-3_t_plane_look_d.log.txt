@@ -1,0 +1,34 @@
+ok   30call 390x844 
+ok   30call 844x390 
+ok   30call 320x568 
+ok   30callb 390x844 
+ok   30callb 844x390 
+ok   30callb 667x375 
+ok   31mask 390x844 
+ok   31mask 844x390 
+ok   31mask 320x568 
+ok   31maskb 390x844 
+ok   31maskb 844x390 
+ok   31maskb 667x375 
+ok   32pass 390x844 
+ok   32pass 844x390 
+ok   32pass 320x568 
+ok   32passb 390x844 
+ok   32passb 844x390 
+ok   33jump 390x844 
+ok   33jump 844x390 
+ok   33jump 320x568 
+ok   34dark 390x844 
+ok   34dark 844x390 
+ok   34darkb 390x844 
+ok   34darkb 844x390 
+ok   没命 → 结果卡 
+ok   40dead 390x844 
+ok   40dead 844x390 
+ok   40dead 320x568 
+ok   40deadb 667x375 
+ok   飞到 → 结果卡 
+FAIL 41win 390x844 字太小 🐰0
+FAIL 41win 844x390 字太小 🐰0
+FAIL 41win 320x568 字太小 🐰0
+FAIL 41winb 667x375 字太小 🐰0

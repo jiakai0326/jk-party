@@ -1,0 +1,17 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:b 92s lane 1 | 3 FAIL line(s): FAIL 11list 844x390 名单和摇杆叠在一起 128x9 | will run it again alone
+    | FAIL 11list 844x390 名单和摇杆叠在一起 128x9
+    | FAIL 11listb 844x390 名单和摇杆叠在一起 128x9
+    | FAIL 11listb 667x375 名单和摇杆叠在一起 128x50
+RERUN t_plane_look:b alone (try 2 of 2) ...
+FAIL t_plane_look:b 86s lane 1 | 4 FAIL line(s): FAIL 11list 844x390 名单和摇杆叠在一起 128x9 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 11list 844x390 名单和摇杆叠在一起 128x9
+    | FAIL 11listb 844x390 名单和摇杆叠在一起 128x9
+    | FAIL 11listb 667x375 名单和摇杆叠在一起 128x24
+    | FAIL 13last 844x390 字太小 🤖0
+::error title=FAIL t_plane_look b (twice)::second try: 4 FAIL line(s): FAIL 11list 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11list 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11listb 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11listb 667x375 名单和摇杆叠在一起 128x24%0AFAIL 13last 844x390 字太小 🤖0%0Afirst try: 3 FAIL line(s): FAIL 11list 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11list 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11listb 844x390 名单和摇杆叠在一起 128x9%0AFAIL 11listb 667x375 名单和摇杆叠在一起 128x50
+
+REAL FAILURE: t_plane_look:b [4 FAIL line(s): FAIL 11list 844x390 名单和摇杆叠在一起 128x9]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.0 min
+::error title=RED::FAIL t_plane_look:b 92s%0A3.0 min
+seconds: t_plane_look:b 92

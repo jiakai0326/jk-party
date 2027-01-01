@@ -1,0 +1,15 @@
+ok   10air 390x844 
+ok   10air 844x390 
+ok   10air 320x568 
+ok   10airb 390x844 
+ok   10airb 844x390 
+ok   10airb 667x375 
+ok   11list 390x844 
+FAIL 11list 844x390 名单和摇杆叠在一起 128x9
+ok   11list 320x568 
+ok   11listb 390x844 
+FAIL 11listb 844x390 名单和摇杆叠在一起 128x9
+FAIL 11listb 667x375 名单和摇杆叠在一起 128x24
+ok   13last 390x844 
+FAIL 13last 844x390 字太小 🤖0
+ok   13lastb 390x844 

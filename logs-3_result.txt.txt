@@ -1,0 +1,19 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:d 139s lane 1 | 4 FAIL line(s): FAIL 41win 390x844 字太小 🐰0 | will run it again alone
+    | FAIL 41win 390x844 字太小 🐰0
+    | FAIL 41win 844x390 字太小 🐰0
+    | FAIL 41win 320x568 字太小 🐰0
+    | FAIL 41winb 667x375 字太小 🐰0
+RERUN t_plane_look:d alone (try 2 of 2) ...
+FAIL t_plane_look:d 137s lane 1 | 5 FAIL line(s): FAIL 32pass 844x390 字太小 🐯0、🤖0 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 32pass 844x390 字太小 🐯0、🤖0
+    | FAIL 41win 390x844 字太小 🐰0
+    | FAIL 41win 844x390 字太小 🐰0
+    | FAIL 41win 320x568 字太小 🐰0
+    | FAIL 41winb 667x375 字太小 🐰0
+::error title=FAIL t_plane_look d (twice)::second try: 5 FAIL line(s): FAIL 32pass 844x390 字太小 🐯0、🤖0%0AFAIL 32pass 844x390 字太小 🐯0、🤖0%0AFAIL 41win 390x844 字太小 🐰0%0AFAIL 41win 844x390 字太小 🐰0%0AFAIL 41win 320x568 字太小 🐰0%0AFAIL 41winb 667x375 字太小 🐰0%0Afirst try: 4 FAIL line(s): FAIL 41win 390x844 字太小 🐰0%0AFAIL 41win 390x844 字太小 🐰0%0AFAIL 41win 844x390 字太小 🐰0%0AFAIL 41win 320x568 字太小 🐰0%0AFAIL 41winb 667x375 字太小 🐰0
+
+REAL FAILURE: t_plane_look:d [5 FAIL line(s): FAIL 32pass 844x390 字太小 🐯0、🤖0]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.6 min
+::error title=RED::FAIL t_plane_look:d 139s%0A4.6 min
+seconds: t_plane_look:d 139
