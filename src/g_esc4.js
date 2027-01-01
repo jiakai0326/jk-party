@@ -146,7 +146,7 @@
   const erMore = () => { const g = erS(); if (!g || g.ph !== 'lose') return; const x = g.ext; save(st => { const q = st.g; if (!q || q.v !== 2 || q.ph !== 'lose' || q.ext !== x) return false; q.ext++; q.ph = 'run'; q.end = ezNow(q) + ER.MORE * 60000; erSay(q, 2, `多给 ${ER.MORE} 分钟，接着解`, me.id); }); };
 
   // ───────── 时钟（0.2 秒）：倒数、谁在谁不在、几个人一起按 ─────────
-  function erStop() { if (er) { clearInterval(er.iv); er.root && er.root.remove(); er = null; } if (typeof er3Free === 'function') er3Free(); }
+  function erStop() { if (er) { clearInterval(er.iv); er.root && er.root.remove(); er = null; er3Free(); } }
   function erInit(V) {
     const g = V.g, K = 'er:' + V.code + ':' + V.gid; if (er && er.key === K) return; erStop(); ezStop(); const W = erW(g), Z = W.zones[0], st = W.st || [Z.cx, Z.cz, 0], i = Math.max(0, g.ids.indexOf(me.id));
     er = { key: K, W, dial: {}, hh: {}, pos: {}, tap: {}, open: null, sig: {}, x: st[0] + ((i % 3) - 1) * 0.7, z: st[1] + Math.floor(i / 3) * 0.6, yaw: st[2], pit: 0, zi: 0, an: 'idle', f0: { ...g.f }, hold: null, lamp: null, intro: Object.keys(g.f).length ? 0 : 1, t0: Date.now() };
@@ -249,7 +249,7 @@
     const g = erS(), [c, a, b, d] = s.split(':'), W = er && er.W; if (!er || !g) return;
     if (c === 'x') return erOpen(null); if (c === 'goal') return erOpen(er.open === 'goal' ? null : 'goal'); if (c === 'item') return erOpen('i/' + a); if (c === 'go') return typeof er3Go === 'function' && er3Go(); if (c === 'intro') { er.intro = 0; sfx.pop(); erUi(1); return; }
     if (c === 'zone') { erWalkFlat(+a); return; } if (c === 'use') { const p = W.P[a], q = erStand(W, g, p); if (!p) return; er.x = q ? q.x : p.x; er.z = q ? q.z : p.z; er.yaw = -p.ry; er.zi = p.zi; erUse(a); erUi(1); return; }
-    if (c === 'more') return erTap('more', 800) && erMore(); if (c === 'again') return lobby.start(); if (c === 'lobby') return lobby.toLobby(); if (c === 'flat') { er.flat = 1; er.no3d = 1; store.set('erflat', 1); if (typeof er3Free === 'function') er3Free(); render(); return; } if (c === '3d') { er.flat = 0; er.no3d = 0; er.ask = 0; store.set('erflat', 0); render(); return; }
+    if (c === 'more') return erTap('more', 800) && erMore(); if (c === 'again') return lobby.start(); if (c === 'lobby') return lobby.toLobby(); if (c === 'flat') { er.flat = 1; er.no3d = 1; store.set('erflat', 1); er3Free(); render(); return; } if (c === '3d') { er.flat = 0; er.no3d = 0; er.ask = 0; store.set('erflat', 0); render(); return; }
     if (g.ph !== 'run' || !g.eyes.includes(me.id)) return; const P = W.P[a];
     if (c === 'dial') { const D = er.dial[a], lo = P.lo || 0, n = P.opt ? P.opt.length : 10 - lo; D[b] = ((D[b] - lo + +d + n) % n) + lo; sfx.tick(); fx.vib(8); ez3Snd('dial', 0.6); return erUi(1); }
     if (c === 'try') { if (erTap('try', 500)) erAct('try', a, er.dial[a].map(v => (P.opt ? P.opt[v] : v)), g.wrong); return; }
