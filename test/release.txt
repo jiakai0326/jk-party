@@ -327,6 +327,11 @@ t_plane_look:a 150
 t_plane_look:b 150
 t_plane_look:c 150
 t_plane_look:d 150
+# 后面有 n = 横放、两边都有刘海
+t_plane_look:an 150
+t_plane_look:bn 170
+t_plane_look:cn 195
+t_plane_look:dn 170
 t_plane_ui:a 110
 t_plane_ui:b 110
 t_plane_ui:c 110
