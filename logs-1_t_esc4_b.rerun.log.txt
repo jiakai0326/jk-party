@@ -1,0 +1,19 @@
+ok   开场讲故事和怎样玩 
+ok   3D 做好 
+ok   没有 3D 的那台是平面版，也有东西可以点 
+ok   隐形字：两个人加起来刚好全部，一个字一个人 6/6
+ok   机舱开了 
+ok   重新整理：回到同一局，东西都在 
+ok   显卡断掉：自己重新做好 
+ok   中途进来：算一个人，隐形字重新分 
+ok   给东西：到她手上 wr
+ok   她走了：东西回到原来的地方，隐形字分回来 
+FAIL 时间到：讲解了多少，可以接着解 
+FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:47)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at /home/runner/work/jk-party/jk-party/test/t_esc4.js:51:228 {
+  log: []
+}
