@@ -1,0 +1,11 @@
+ios: 装系统零件 23 秒
+ios: 装 WebKit 用了 24 秒
+env 414 剩 0
+ios: WebKit 27.2
+ok   刘海 g_plane 844x340 
+ok   刘海 g_plane 932x380 
+ok   刘海 g_plane 844x340 
+ok   刘海 g_plane 932x380 
+用了 22 秒
+ok   没有程式错误 
+ALL OK

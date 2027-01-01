@@ -1,0 +1,12 @@
+ios: 下载 WebKit 6 秒
+ios: 装系统零件 29 秒
+ios: 装 WebKit 用了 36 秒
+env 414 剩 0
+ios: WebKit 27.2
+LOOK plane web small 70x30 #menuBtn「房间NQTB」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」
+LOOK plane land small 96x30 #menuBtn「房间NQTB」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」
+LOOK plane web small 70x30 #menuBtn「房间NQTB」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」
+LOOK plane land small 96x30 #menuBtn「房间NQTB」 | small 41x36 #rotBtn「📱↔」 | small 36x36 #micBtn「🎤」 | small 36x36 #emoBtn「😀」 | small 36x36 #fbBtn「💬」 | small 36x36 #menuBtn2「☰」
+用了 15 秒
+ok   没有程式错误 
+ALL OK
