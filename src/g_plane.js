@@ -167,7 +167,7 @@
     const F = w.P; if (G.tu) w.P = { x: 0, y: 0, r: 0, p: 0 }; else if (!w.pi || plnMine(h, w.pi)) plnFly(h, G, dt, w.pi ? (w.pi === me.id && !h.auto ? 1 : 2) : 0); // 没有人开 = 自己乱飞
     if (!w.pi || plnMine(h, w.pi)) for (const o of h.sky.ob) if (Math.abs(o.t - t) < 0.22 && !w.ob.includes(o.i) && plnHits(o, F.x, F.y, t)) plnHit(h, o);
     // 出事
-    if (up) { w.nx -= dt * (pn ? 0 : w.wg || w.bg || w.py ? 0.4 : rsh ? 1.9 : 1); /* 补机翼、打强盗的时候，新的故障来得慢 */ const cap = plqCap(h, G, rsh); if (w.nx <= 0) { if (plnOpen(w) + ((G.tr | 0) && G.tr < 3 ? w.jb.length : 0) < cap) { plnEvent(h); w.nx = Math.max(3.2, 11.5 - n * 0.95 - plnDang(G) * 0.55) * (n < 2 ? 2.1 : n < 3 ? 1.2 : 1) / K.k * (0.75 + Math.random() * 0.5) * (G.nj ? 1 : 1.3); } else w.nx = 1.2; } }
+    if (up) { w.nx -= dt * (pn ? 0 : w.wg || w.bg || w.py || w.cr ? 0.4 : rsh ? 1.9 : 1); /* 补机翼、打强盗的时候，新的故障来得慢 */ const cap = plqCap(h, G, rsh); if (w.nx <= 0) { if (plnOpen(w) + ((G.tr | 0) && G.tr < 3 ? w.jb.length : 0) < cap) { plnEvent(h); w.nx = Math.max(3.2, 11.5 - n * 0.95 - plnDang(G) * 0.55) * (n < 2 ? 2.1 : n < 3 ? 1.2 : 1) / K.k * (0.75 + Math.random() * 0.5) * (G.nj ? 1 : 1.3); } else w.nx = 1.2; } }
     // 火
     for (const f of w.f) { f[3] = Math.min(1, f[3] + dt * 0.035); f[4] += dt; if (f[4] > 16 && f[3] > 0.9) { f[4] = 4; plnFire(h, clamp(f[1] + (Math.random() - 0.5) * 2.4, -1, 1), clamp(f[2] + (Math.random() - 0.5) * 3.4, -6, 8)); } }
     if (up) { for (let i = 0; i < w.bd.length; i++) if (t > w.bd[i][0]) { const k = w.bd.splice(i--, 1)[0][1]; w.be = [w.be[0] + 1, k]; if (k === 'bomb') { plnFire(h); plnFire(h); plnJolt(h, 1.2); } else if (k === 'snake') { plnStand(h); plnStand(h); plnStand(h); } else { const s = Math.random() < 0.5 ? 0 : 1; if (k === 'knife') w.e[s] = [1, 0]; else w.d[s] = [1, 0]; plnStand(h); } }
@@ -337,7 +337,7 @@
       plnInput(h); plgShoot(h, now); let d = Math.min(raw * (h.speed || 1), 0.2 * (h.speed || 1)); while (d > 0.0001 && pln === h) { const s = Math.min(d, 1 / 40); d -= s; plnStep(h, G, s); } plnDiff(h); if (role === 'host') { rel.put('plane:' + h.lvKey, () => ({ w: plnPure(h.w), me: [pln2(h.me.x), pln2(h.me.z)] })); if (h.w.dn && !h.sent) plnOver(h, G); }
       if (!h.local) { const gap = netGap(); if (h.inG && now - (h.meT || 0) >= Math.max(PLN.SEND, gap * 0.9)) { h.meT = now; plnSendMe(); } if (role === 'host' && now - (h.snT || 0) >= Math.max(PLN.SNAP, gap * 0.9)) { h.snT = now; plnSnap(); } }
     } else if (G.ph === 'over') h.endT += raw; plqTuTick(h, G); plqFix(G);
-    plnSmooth(h, raw, now); for (const f of h.fx) f.t += raw; if (h.fx.length) h.fx = h.fx.filter(f => f.t < 1.1); h.shake = Math.max(0, h.shake - raw * 1.7); if (typeof plnDraw === 'function') plnDraw(G, raw, now); if (now - (h.hudT || 0) > 90) { h.hudT = now; (G.ph === 'air' ? plaHud : plnHud)(G); }
+    plnSmooth(h, raw, now); for (const f of h.fx) f.t += raw; if (h.fx.length) h.fx = h.fx.filter(f => f.t < 1.1); h.shake = Math.max(0, h.shake - raw * 1.7); if (typeof plnDraw === 'function') plnDraw(G, raw, now); if (now - (h.hudT || 0) > 90) { h.hudT = now; try { (G.ph === 'air' ? plaHud : plnHud)(G); } catch (e) { if (!h.hudE) { h.hudE = 1; console.error('pln hud', e); setTimeout(() => { throw e; }); } } } /* 一张卡片画坏了，飞机照样飞，不要整台卡住 */
   }
   const plnPure = w => { const c = JSON.parse(JSON.stringify(w)); for (const o of [...c.it, ...c.pa]) { delete o.ox; delete o.oz; } return c; };
   function plnRes(h, G) { // 成绩。sg = 拿到几颗 ⭐：[剩几颗心, 危险的货, 小任务]（只有真的搬上飞机的货才算）
