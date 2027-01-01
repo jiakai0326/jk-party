@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_esc4:s-train 169s lane 1 | exit 1; 1 FAIL line(s): FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymo | will run it again alone
+    | FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymous>:1:47) /     at UtilityScript.evaluate (<anonymous>:379:16) /     at UtilityScript.<anonymous> (<anonymous>:1:47)
+RERUN t_esc4:s-train alone (try 2 of 2) ...
+FAIL t_esc4:s-train 169s lane 1 | exit 1; 1 FAIL line(s): FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymo | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymous>:1:47) /     at UtilityScript.evaluate (<anonymous>:379:16) /     at UtilityScript.<anonymous> (<anonymous>:1:47)
+::error title=FAIL t_esc4 s-train (twice)::second try: exit 1; 1 FAIL line(s): FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymo%0AFAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymous>:1:47) /     at UtilityScript.evaluate (<anonymous>:379:16) /     at UtilityScript.<anonymous> (<anonymous>:1:47)%0Afirst try: exit 1; 1 FAIL line(s): FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymo%0AFAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymous>:1:47) /     at UtilityScript.evaluate (<anonymous>:379:16) /     at UtilityScript.<anonymous> (<anonymous>:1:47)
+
+REAL FAILURE: t_esc4:s-train [exit 1; 1 FAIL line(s): FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView') /     at eval (eval at evaluate (:377:30), <anonymo]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 5.6 min
+::error title=RED::FAIL t_esc4:s-train 169s%0A5.6 min
+seconds: t_esc4:s-train 169
