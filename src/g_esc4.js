@@ -317,8 +317,8 @@
   // ───────── 大厅：选主题 ─────────
   const erRecs = () => store.get('erRec', {}) || {};
   function erSetHTML(V, o) {
-    const R = erRecs(), cur = ER_TH[o.th] ? o.th : Object.keys(ER_TH)[0];
-    return `<label>哪一个密室</label><div class="er-ths">${Object.keys(ER_TH).map(k => { const T = ER_TH[k], r = R[k]; return `<button class="er-thc t-${k} ${k === cur ? 'on' : ''}" data-opt="escape:th:${k}"><i class="er-art">${T.art}</i><b>${esc(T.n)}</b><small><i class="er-pz">（</i>${'★'.repeat(T.star)}${'☆'.repeat(5 - T.star)}<br>${T.time} · ${T.best}<i class="er-pz">）</i></small>${r ? `<em><i class="er-pz">（</i>✓ ${ezClock(r.t * 1000)}<i class="er-pz">）</i></em>` : ''}</button>`; }).join('')}</div><p class="hint">走进去，一间一间解开，最后逃出来。隐形字分给每个人的灯，要念出来才解得到。一个人也解得完。</p>`;
+    const R = erRecs(), cur = ER_TH[o.th] ? o.th : ER_L[0];
+    return `<label>哪一个密室</label><div class="er-ths">${ER_L.map(k => { const T = ER_TH[k], r = R[k]; return `<button class="er-thc t-${k} ${k === cur ? 'on' : ''}" data-opt="escape:th:${k}"><i class="er-art">${T.art}</i><b>${esc(T.n)}</b><small><i class="er-pz">（</i>${'★'.repeat(T.star)}${'☆'.repeat(5 - T.star)}<br>${T.time} · ${T.best}<i class="er-pz">）</i></small>${r ? `<em><i class="er-pz">（</i>✓ ${ezClock(r.t * 1000)}<i class="er-pz">）</i></em>` : ''}</button>`; }).join('')}</div><p class="hint">走进去，一间一间解开，最后逃出来。隐形字分给每个人的灯，要念出来才解得到。一个人也解得完。</p>`;
   }
   (() => { const s = document.createElement('style'); s.textContent = `
 .smain.er{padding:0;position:relative;overflow:hidden;background:#07080c}
