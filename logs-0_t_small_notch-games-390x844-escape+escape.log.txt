@@ -1,0 +1,26 @@
+env 424 剩 0
+ok   刘海 g_escape 844x340 
+ok   刘海 g_escape 932x380 
+ok   刘海 g_escape_手上 844x340 
+ok   刘海 g_escape_手上 932x380 
+ok   刘海 g_escape_目标 844x340 
+ok   刘海 g_escape_目标 932x380 
+ok   刘海 密室的大按钮、摇杆、手上的东西 390x844:land 
+ok   刘海 密室的大按钮、摇杆、手上的东西 430x932:land 
+ok   刘海 g_escape_平面 844x340 
+ok   刘海 g_escape_平面 932x380 
+慢 escape 26.4 秒
+ok   刘海 g_escape 844x340 
+ok   刘海 g_escape 932x380 
+ok   刘海 g_escape_手上 844x340 
+ok   刘海 g_escape_手上 932x380 
+ok   刘海 g_escape_目标 844x340 
+ok   刘海 g_escape_目标 932x380 
+ok   刘海 密室的大按钮、摇杆、手上的东西 390x844:land 
+ok   刘海 密室的大按钮、摇杆、手上的东西 430x932:land 
+ok   刘海 g_escape_平面 844x340 
+ok   刘海 g_escape_平面 932x380 
+慢 escape 24.8 秒
+用了 54 秒
+ok   没有程式错误 
+ALL OK
