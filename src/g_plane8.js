@@ -50,7 +50,7 @@
     if (x.k === 'th') { if (at('desk')) return { i: '🐔', t: '鸡叼走了印章！喊人去抓', ...q }; L.push(['th', x.x, 0.6, x.z, 22, '🐔', '抓住那只鸡！它叼走了印章', 2]); return null; }
     L.push(['jam', PLA.BELT.x, 0.9, PLA.BELT.z + 0.3, 20, '📦', x.n && x.n[1] === 1 && pa8Need(G) > 1 ? '喊「3、2、1，拉！」要同一秒按' : '输送带卡住！两个人一起按「拉」', 2, 1]); return null;
   }
-  function pa8Brain(h, G, id, L) { const x = h.a.x; if (!x) return; if (x.k === 'jam') for (const i of [0, 1]) L.push(['jam', i, i ? 0.6 : -0.6, PLA.BELT.z + 0.75, 10]); else if (x.k === 'blk') { if (x.t > 4) L.push(['flip', x.c, PA8.SW[x.c][0], PA8.SW[x.c][1], 13]); } else for (const i of [0, 1]) L.push(['egg', i, x.x, x.z, 12]); }
+  function pa8Brain(h, G, id, L) { const x = h.a.x; if (!x) return; if (x.k === 'jam') for (const i of [0, 1]) L.push(['jam', i, i ? 0.6 : -0.6, PLA.BELT.z + 0.75, G.ids.length < 4 ? 18 : 10]); else if (x.k === 'blk') { if (x.t > 4) L.push(['flip', x.c, PA8.SW[x.c][0], PA8.SW[x.c][1], G.ids.length < 4 ? 20 : 13]); } else for (const i of [0, 1]) L.push(['egg', i, x.x, x.z, G.ids.length < 4 ? 19 : 12]); }
   function pa8Bot(h, G, id, T, go, act, b, dt) { // 电脑：回传 1 = 我处理了
     const x = h.a.x, k = T.k; if (!/^(jam|flip|egg)$/.test(k)) return 0; if (!x || { jam: 'jam', flip: 'blk', egg: 'th' }[k] !== x.k) { b.tk = null; return 1; } if (k === 'egg') { if (go(x.x, x.z, 1.2) && Math.random() < dt * 3) act('egg', 0); return 1; } if (k === 'flip') { if (go(PA8.SW[T.i][0], PA8.SW[T.i][1], 0.8) && Math.random() < dt * 3) act('flip', x.c); return 1; }
     if (go(T.i ? 0.6 : -0.6, PLA.BELT.z + 0.75, 0.5)) { const o = Object.keys(x.p).some(q => q !== id && x.t - x.p[q] < 0.7); if ((b.pl || 0) < h.a.t && (o || Math.random() < dt * 0.9)) { b.pl = h.a.t + 0.9; act('pull', 0); } } return 1;
