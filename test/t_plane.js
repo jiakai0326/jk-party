@@ -31,7 +31,7 @@ const P = [
     const g = { na: 1, ids: ['p1', 'p2'], seed: 3, vote: { p1: ['boom', 'crab'], p2: ['boom'] }, cap: ['p2'] }; X('plnGoFly')(g); say('票最多的货、按过的人当机长', g.cg[0] === 'boom' && g.pl === 'p2' && g.ph === 'fly', JSON.stringify(g.cg));
   },
   async () => { // 难度：四个电脑，正常大多到得了；轻松比疯狂好
-    const T = {}; for (const lv of ['easy', 'mid', 'mad']) { let ok = 0, hp = 0; const N = 4; for (let s = 1; s <= N; s++) { const r = start({ humans: 1, bots: 3, len: 's', lv, seed: s * 333, cg: ['hen', 'crab'] }); await end(r, 200); const R = r.g().res || {}; ok += R.ok || 0; hp += R.hp || 0; } T[lv] = [ok, Math.round(hp / N)]; } console.log('难度', JSON.stringify(T)); say('轻松、正常大多到得了；疯狂剩比较少', T.easy[0] >= 3 && T.mid[0] >= 3 && T.easy[1] > T.mad[1], JSON.stringify(T));
+    const T = {}; for (const lv of ['easy', 'mid', 'mad']) { let ok = 0, lo = 0; const N = 8; for (let s = 1; s <= N; s++) { const r = start({ humans: 1, bots: 3, len: 's', lv, seed: s * 333, cg: ['hen', 'crab'] }); let p = 100; for (let k = 0; k < 400 && r.g().ph !== 'over'; k++) { await end(r, 0.5); const h = r.cs[0].h(); if (h && h.w) { if (h.w.hp < p) lo += p - h.w.hp; p = h.w.hp; } } const R = r.g().res || {}; ok += R.ok || 0; } T[lv] = [ok, Math.round(lo / N)]; } console.log('难度', JSON.stringify(T)); say('轻松、正常大多到得了；疯狂一路掉比较多命', T.easy[0] >= 6 && T.mid[0] >= 6 && T.easy[1] < T.mad[1], JSON.stringify(T)); /* 到了会补满，剩多少看不出难度，所以量掉了多少 */
   },
   async () => { // 机场：几个人都做得完，再飞得完
     const okA = a => a.g.every(g => Number.isFinite(g.x + g.z) && Math.abs(g.x) < 8 && g.z > -7 && g.z < 8) && a.b.every(b => Number.isFinite(b.x + b.z)); let miss = 0, bads = 0, poor = 0;
