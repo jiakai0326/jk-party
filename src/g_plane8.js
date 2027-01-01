@@ -32,7 +32,7 @@
   const pa8TT = G => (G.ids.length < 4 ? 38 : PA8.TT); // 人少给久一点
   function pa8End(h, ok) { const a = h.a; a.x = null; a.xe = [(a.xe ? a.xe[0] : 0) + 1, ok ? 1 : 0]; a.xn = a.t + 9 + Math.random() * 4; if (!ok) plaBad(h, 'mess'); }
   function pa8Host(h, G, dt) {
-    const a = h.a, V = pa8Ax(G).filter(k => k !== 'rush'), T = plaT(G); if (!V.length || a.dn) return; if (a.xn == null) { a.xn = 13 + Math.random() * 4; a.xi = G.seed % V.length; }
+    const a = h.a, V = pa8Ax(G).filter(k => k !== 'rush'), T = plaT(G); if (!V.length || a.dn) return; if (a.xn == null) { a.xn = Math.max(13 + Math.random() * 4, a.t + (a.t > 2 ? 7 : 0)); a.xi = (G.seed + (a.xc || 0)) % V.length; }
     if (!a.x) { if (a.t < a.xn || a.t > T - 20) return; const k = V[a.xi++ % V.length]; a.xc = (a.xc || 0) + 1; if (k === 'swap') { a.lx = a.li.slice(); a.li = ['', '']; a.xn = a.t + 12; a.xw = (a.xw || 0) + 1; return; } if (k === 'jam' && !a.b.some(b => b.s < 2)) { a.xn = a.t + 2; return; } if (k === 'blk' && !h.aG.some((o, i) => a.g[i].s < 3)) { a.xn = a.t + 2; return; }
       a.x = k === 'jam' ? { k, t: 0, p: {} } : k === 'blk' ? { k, t: 0, c: Math.random() < 0.5 ? 0 : 1 } : { k, t: 0, x: 0.6, z: 0.4, a: Math.random() * 6.28, w: 0 }; return; }
     const x = a.x; x.t += dt; if (x.t > pa8TT(G)) { pa8End(h, 0); return; } if (x.k !== 'th') return; let n = null, d = 99; for (const id of G.ids) { const p = h.p[id], c = p ? plnD(p, x.x, x.z) : 99; if (c < d) { d = c; n = p; } } x.w -= dt; if (d < 2.6 && n) { const f = Math.atan2(x.z - n.z, x.x - n.x), e = Math.max(Math.abs(x.x) / 6, Math.abs(x.z - 0.7) / 6) > 0.85 ? Math.atan2(0.7 - x.z, -x.x) : f; x.a += plnAng(e - x.a) * Math.min(1, dt * 5); } else if (x.w <= 0) { x.w = 0.5 + Math.random(); x.a += (Math.random() - 0.5) * 2.4; }
