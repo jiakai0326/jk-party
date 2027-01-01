@@ -1,5 +1,5 @@
 // 🔐 主题密室在线上：时钟差、锁屏、断网、关掉、重开、换房主、晚进来、走掉，都不会卡住。真的 app、假服务器，纯 node（不开浏览器）
-// node test/t_esc4_net.js [clock,lose,win,join]
+// node test/t_esc4_net.js [clock,lose,win,join,ui,sea]
 const { room, begin, run, until, host, lock, back } = require('./lib_act'), only = (process.argv[2] || '').split(',').filter(Boolean); let bad = 0;
 const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'OK   ' : 'FAIL ') + t + (x !== '' ? '  · ' + x : '')); }, G = W => W.db().g, O = { mode: 'theme', th: 'hosp' }, want = k => !only.length || only.includes(k);
 const go = async (n, o = {}, opt = O) => { const [W, ...L] = await room(n, { seed: 4, ...o }); if (!await begin(W, L, 'escape', opt)) throw new Error('开不起来'); await run(W, 1500); return [W, L]; };
@@ -21,5 +21,9 @@ const HOW = { 正常: null, 房主断网: (W, L) => W.cut(L[0].id, 9000), 房主
       else for (const b of a.auto ? [] : a.clicks) { if (!has(p, a.use, b)) { miss = '没有 ' + b; break; } p.x(`erCmd('${b}')`); await run(W, 260); }
       await run(W, 300); if (sg() === s0 && !miss) miss = '按了没有反应 ' + JSON.stringify(a).slice(0, 160); }
     say(T + '每一步的按钮都在画面上，按到逃出去', G(W).ph === 'win' && !miss && G(W).wrong === 0, miss || `${k} 步`); say(T + '没有错误', !W.err.length, W.err[0] || ''); } }
+  if (want('sea')) for (const n of [1, 2, 4, 5]) { const [W, L] = await go(n, { seed: n + 20 }, { mode: 'theme', th: 'sub' }), T = `雷区 ${n} 人：`; await host(L).save(st => { for (const k of ['con', 'hatch', 'gear', 'leak', 'an', 'bow']) st.g.f[k] = 1; }); await run(W, 1200); const nav = L[n - 1], M = nav.x('er.W.P.nav.mn'), cells = (p, id) => [...p.x(`erBody(er.W, erS(), er.W.P['${id}'])`).split('er-sea')[1].matchAll(/<i class="([^"]*)">([^<]*)/g)].map(m => m[1]), red = a => a.flatMap((c, i) => (c === 'x' ? [i] : []));
+    if (n === 1) { say(T + '还没看声呐，方向盘上没有雷', red(cells(nav, 'nav')).length === 0); nav.x(`erOpen('so')`); await run(W, 400); nav.x(`erOpen('nav')`); await run(W, 400); say(T + '看过声呐，方向盘上就有', red(cells(nav, 'nav')).length === M.mines.length); continue; }
+    nav.x(`erOpen('nav')`); const S1 = L.slice(0, n - 1); for (const p of S1) p.x(`erOpen('so')`); await run(W, 1200); const all = new Set([...red(cells(nav, 'nav')), ...S1.flatMap(p => red(cells(p, 'so')))]); say(T + '开船的人加声呐前面的人，十一颗雷全部有人看得到', all.size === M.mines.length && M.mines.every(c => all.has(c)), `${all.size}/${M.mines.length}`);
+    const c1 = M.path[1], d = c1 - M.path[0]; nav.x(`erCmd('step:nav:${d === 1 ? 'r' : d === -1 ? 'l' : d > 0 ? 'd' : 'u'}')`); await run(W, 1500); say(T + '船动了，声呐上看得到船在哪里', S1.every(p => cells(p, 'so')[c1] === 'me')); nav.x('erOpen(null)'); await run(W, 1500); say(T + '没有人开船，声呐上就没有船', S1.every(p => !cells(p, 'so').includes('me'))); say(T + '没有错误', !W.err.length, W.err[0] || ''); }
   console.log(bad ? `=== ${bad} 个没过` : 'PASS 主题密室线上'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.stack.split('\n').slice(0, 4).join(' | ')); process.exit(1); });
