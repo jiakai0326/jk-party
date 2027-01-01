@@ -1,0 +1,32 @@
+ok   01pick1 390x844 
+ok   01pick1 844x390 
+ok   01pick1 320x568 
+ok   01pick1b 667x375 
+ok   第一次玩：有「先练习」 
+ok   按钮一直看得到（不用滑下去找） 
+ok   两个人好了 → 练习关 
+ok   02tu0 390x844 
+ok   02tu0b 844x390 
+ok   02tu1 390x844 
+ok   02tu1b 844x390 
+ok   02tu2 390x844 
+ok   02tu2b 844x390 
+ok   02tu3 390x844 
+ok   02tu3 844x390 
+ok   02tu3 320x568 
+ok   02tu3b 844x390 
+ok   02tu4 390x844 
+ok   02tu4b 844x390 
+ok   02tu5 390x844 
+ok   02tu5 844x390 
+ok   02tu5 320x568 
+ok   02tu5b 844x390 
+ok   02tu6 390x844 
+ok   02tu6b 844x390 
+ok   跳过 → 第 1 关 
+ok   03pick9 390x844 
+ok   03pick9 844x390 
+ok   03pick9 320x568 
+ok   03pick9b 667x375 
+ok   没有错误 []
+ALL OK
