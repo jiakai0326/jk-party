@@ -310,7 +310,7 @@
     for (const d of L.doors) if (d.lock && !on[d.ch] && kh && bnd.root[kh] === b.id && b.x + b.hw > d.x - 8 && b.x < d.x + 40 && b.y > d.y) bndEvent({ k: 'on', ch: d.ch });
     if (fat && b.g) for (const p of L.plates) if (p.heavy && !on[p.ch] && Math.abs(b.x - p.x) < p.w / 2 + b.hw - 4 && Math.abs(b.y + b.hh - p.y) < 8) bndEvent({ k: 'on', ch: p.ch });
     if (L.coin && !on['$'] && Math.abs(b.x - L.coin.x) < 34 && Math.abs(b.y - L.coin.y) < 38) bndEvent({ k: 'on', ch: '$' });
-    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndHurt(G, b); }
+    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndHurt(G, b, h); }
     if (b.y > L.kill && !b.dead) { b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); }
   }
   function bndInside(G, b, h) { // 我算的人在别人肚子里：跟着走；左右 = 捣乱，连按 3 下跳 = 逃出来
@@ -522,7 +522,7 @@
       const b = bnd.b[id]; if (!b || !bndMine(id)) continue;
       b.ai = isBot(id) || id !== me.id || bnd.auto ? 1 : 0;
       if (b.dead) { if (performance.now() - (b.fellAt || 0) > 1500) { b.fellAt = performance.now(); if (!bnd.local && role !== 'host') bndNow({ t: 'bnde', e: { k: 'fall', id, q: bnd.rs }, lk: bnd.lvKey }); } continue; }
-      if (b.ai) { if (b.in || bnd.botsOff) { b.ctl.mx = 0; b.ctl.jp = 0; b.ctl.jh = 0; } else if (bnd.slop && (b.lag > bnd.t || (Math.random() < bnd.slop * h && (b.lag = bnd.t + 0.15 + Math.random() * 0.3)))) b.ctl.jp = 0; else bndAI(G, b, h); } else bndInput(G, b); // slop：测试用，每秒有多大机会发呆一下（手没跟上），看真人大概会掉几次
+      if (b.ai) { if (b.in || bnd.botsOff) { b.ctl.mx = 0; b.ctl.jp = 0; b.ctl.jh = 0; } else if (bnd.slop && bndSlop(b, h)) b.ctl.jp = 0; else { bndAI(G, b, h); if (bnd.L.eyes && bnd.L.eyes.length) bndEyeAI(b); if (bnd.slop) bndLate(b); } } else bndInput(G, b); // slop：只有测试会开（电脑学真人失误），看大概会掉几次
       // botsOff：测试用，电脑先不动
       if (b.in) bndInside(G, b, h); else bndPhys(G, b, h);
     }
@@ -636,7 +636,7 @@
     }
     const rs = res.map((r, j) => [r, j]).filter(x => x[0]), ok = rs.filter(x => !x[0].skip), stars = ok.reduce((s, x) => s + x[0].s, 0), tt = ok.reduce((s, x) => s + x[0].t, 0), fa = { ...(g.fa || {}) }; if (!(res[g.lv] && !res[g.lv].skip)) for (const id in g.falls || {}) fa[id] = (fa[id] || 0) + g.falls[id];
     const topOf = o => { const e = Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return e ? `${esc(pname(e[0]))}（${e[1]} 次）` : '没有人'; }, fin = g.lv % 8 === 7 && res[g.lv], all = fin && g.lv === bndCnt(g) - 1 && !res[g.lv].skip, nc = fin && g.lv < bndCnt(g) - 1 ? g.lv + 1 : -1;
-    return `<div class="bnd-card" id="bndOver"><h3>${all ? '👑 你们走完全部 40 关！' : fin ? `${C.i} 第 ${ch + 1} 章打完！` : `🪢 今天过了 ${ok.length} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${Math.max(1, rs.length) * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
+    return `<div class="bnd-card" id="bndOver"><h3>${all ? '👑 你们走完全部 48 关！' : fin ? `${C.i} 第 ${ch + 1} 章打完！` : `🪢 今天过了 ${ok.length} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${Math.max(1, rs.length) * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
       ${nc >= 0 ? `<div class="bnd-nx"><b>${BND_CH[ch + 1].i} 第 ${ch + 2} 章：${BND_CH[ch + 1].n}</b><br>${BND_CH[ch + 1].s}</div>` : ''}${host ? `<div class="bnd-2"><button class="btn" id="bndLobby">回大厅</button><button class="btn gold" id="bndAgain">${nc >= 0 ? '下一章 ▶' : all ? '再走一次' : '继续玩 ▶'}</button></div>` : '<p>等房主按继续</p>'}
       <div class="bnd-aw"><span>🕳️ 害大家最多：<b>${topOf(fa)}</b></span><span>🫃 被吞最多：<b>${topOf(g.eat)}</b></span><span>😋 最爱吞人：<b>${topOf(g.ate)}</b></span></div>
       ${rs.map(([r, j]) => `<div class="bnd-row"><span>${j + 1} ${esc(BND_L2[j].n)}</span><b>${r.skip ? '跳过' : (r.b & 8 ? '👑 ' : '') + '⭐'.repeat(r.s) + ' ' + bndFmt(r.t)}</b></div>`).join('')}</div>`;
@@ -662,8 +662,8 @@
   }
 
   GAMES.bond = {
-    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子闯 40 关：踩头、吞队友、躲岩浆、剪断绳子分两路', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
-    how: '全部人绑在一条橡皮绳上，要全部人走进 🚪 才过关。一共 40 关、5 章，越来越难；进度会记住，明天可以接着玩。◀ ▶ 走，⬆ 跳，可以站在别人头上。按住 ⬆ = 沿着绳子爬向站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、风吹不动）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准，放手把他吐上高台、吐过大坑。被吞的人连按 3 下 ⬆ 逃出来。每一章有新机关：碎板、输送带、压扁机、大箱子、升降台、喷火、弹床、岩浆、关灯、剪断绳子分两路走。有人碰到危险，全队马上回到上一个存档点，没有次数限制。每关 3 颗 ⭐：过关、限时、拿到 🥭；没有人掉下去就有 👑。卡住会有提示，也可以按右上角 ⋯ 重来 / 跳过 / 选关。一个人玩会加 2 个电脑队友。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
+    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子闯 48 关：踩头、吞队友、躲岩浆、剪断绳子分两路', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
+    how: '全部人绑在一条橡皮绳上，要全部人走进 🚪 才过关。一共 48 关、6 章，越来越难；进度会记住，明天可以接着玩。◀ ▶ 走，⬆ 跳，可以站在别人头上。按住 ⬆ = 沿着绳子爬向站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、风吹不动）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准，放手把他吐上高台、吐过大坑。被吞的人连按 3 下 ⬆ 逃出来。每一章有新机关：碎板、输送带、压扁机、大箱子、升降台、喷火、弹床、岩浆、关灯、剪断绳子分两路走。有人碰到危险，全队马上回到上一个存档点，没有次数限制。每关 3 颗 ⭐：过关、限时、拿到 🥭；没有人掉下去就有 👑。卡住会有提示，也可以按右上角 ⋯ 重来 / 跳过 / 选关。一个人玩会加 2 个电脑队友。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
     defaults: { lv: 0 }, // 0 = 从上次打到的那关继续
     settings(V) { const o = gopt(V, 'bond'), at = bndNextAt(), lv = +o.lv ? clamp(+o.lv, 1, BND_BUILT) - 1 : at, l = BND_L2[lv], b = bndProg().best[lv]; return `<label>从哪一关开始</label><div class="bnd-pick" style="--c:${BND_CH[Math.floor(lv / 8)].c}"><small>${lv === at ? '▶ 接着上次' : '你选了'}</small><b>第 ${lv + 1} 关 · ${esc(l.n)}</b><p>${esc(l.goal)}</p>${b && b[1] ? `<i>最快 ${bndFmt(b[1])} · ${b[2] ? `掉下去 ${b[2]} 次` : '没人掉下去'}</i>` : ''}</div>${bndMap(lv, i => `data-opt="bond:lv:${i + 1}"`)}<p class="hint">进度存在每个人的手机。没打过的也可以直接选。</p>`; },
     start(st, ids) {
