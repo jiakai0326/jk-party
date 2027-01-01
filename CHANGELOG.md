@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.147.0 — 2027-01-02 06:49
+- 绑在一起 48 关：整体难很多，加第 6 章木头人
+- Previous README: `docs/archive/README_2027-01-02_0649.md`
+
 ## v0.146.0 — 2027-01-02 04:33
 - 密室逃脱：6 个走进去的主题密室
 - Previous README: `docs/archive/README_2027-01-02_0433.md`
