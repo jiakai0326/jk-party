@@ -67,6 +67,50 @@
 .bnd-card .bnd-row b{white-space:nowrap}
 .bnd-card .bnd-aw{margin:8px 0 2px;display:flex;flex-direction:column;gap:4px;font-size:13px;text-align:left}
 .bnd-card .btn{margin-top:10px;width:100%}
+.bnd-map{display:flex;flex-direction:column;gap:10px;text-align:left}
+.bnd-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900}
+.bnd-sum span{color:#ffd43b}
+.bnd-ch{border-radius:16px;padding:8px 9px 10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;margin-bottom:7px}
+.bnd-cht>span{font-size:20px}
+.bnd-cht b{white-space:nowrap}
+.bnd-cht small{flex:1;min-width:0;font-size:11px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bnd-cht i{font-style:normal;font-weight:900;font-size:12px;color:#ffd43b;white-space:nowrap}
+.bnd-cht i::before{content:'★ '}
+.bnd-chg{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.bnd-chg button{position:relative;border:0;border-radius:11px;padding:7px 0 5px;min-width:0;min-height:46px;font:inherit;color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.bnd-chg button b{font-size:17px;line-height:1;font-weight:900}
+.bnd-chg button i{font-style:normal;font-size:9px;line-height:1.1;letter-spacing:-.5px;color:#ffe066;white-space:nowrap}
+.bnd-chg button u{text-decoration:none;color:rgba(255,255,255,.3)}
+.bnd-chg button em{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:13px}
+.bnd-chg .ok{background:var(--c)}
+.bnd-chg .far{opacity:.55}
+.bnd-chg .at{background:#ffe08a;color:#3a2300}
+.bnd-chg .at i{color:#8a4b00;letter-spacing:0;font-weight:900}
+.bnd-chg .on{outline:3px solid #fff;outline-offset:1px;opacity:1}
+.bnd-pick{border-radius:16px;padding:10px 13px;margin:4px 0 10px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#10182e))}
+.bnd-pick small{display:block;font-size:12px;font-weight:900;opacity:.9}
+.bnd-pick b{display:block;font-size:19px;line-height:1.25}
+.bnd-pick p{margin:3px 0 0;font-size:13px;line-height:1.4}
+.bnd-pick i{display:block;font-style:normal;font-size:12px;margin-top:4px;opacity:.9}
+@media (max-width:480px){.bnd-chg{grid-template-columns:repeat(4,1fr)}.bnd-chg button{min-height:48px}.bnd-chg button i{font-size:11px;letter-spacing:0}}
+#bndSel{position:absolute;inset:0;z-index:7;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:rgba(8,13,28,.96);color:#fff}
+#bndSel>div{max-width:640px;margin:0 auto}
+.bnd-selh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bnd-selh b{font-size:19px}
+.bnd-selh button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:900;color:#fff;background:#33415c}
+.bnd-3{display:flex;justify-content:center;gap:7px;margin:8px 0}
+.bnd-3 div{flex:1;border-radius:12px;padding:8px 2px 7px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.55);font-size:12px;line-height:1.25}
+.bnd-3 div b{display:block;font-size:25px;line-height:1.15;filter:grayscale(1);opacity:.35}
+.bnd-3 div.y{background:rgba(255,212,59,.17);color:#ffe9a8;box-shadow:inset 0 0 0 1.5px rgba(255,212,59,.6)}
+.bnd-3 div.y b{filter:none;opacity:1}
+.bnd-card .bnd-cr{color:#ffd43b;font-weight:900;font-size:15px}
+.bnd-card .bnd-nx{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);text-align:left;font-size:13px;line-height:1.4}
+.bnd-card .bnd-2{display:flex;gap:8px}
+.bnd-card .bnd-2 .btn{flex:1}
+#bndBelly i.hint{background:rgba(255,236,170,.95);color:#3a2300;border-radius:12px;max-width:min(420px,100%);font-size:12.5px;line-height:1.35;padding:5px 10px}
+#bndBelly button{pointer-events:auto;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:900;color:#fff;background:#e8590c;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#bndMsg .bnd-chn{display:inline-block;font-size:15px;padding:3px 13px;border-radius:99px;background:rgba(0,0,0,.5);margin-bottom:5px}
 @media (orientation:landscape) and (max-height:560px){
 #bndGoal{font-size:11px}
 .bnd-hud{padding-bottom:8px}
@@ -489,14 +533,17 @@
   const bndInExit = (G, id) => { const o = bnd.b[bnd.root[id]], E = bnd.L.exit; return !!(o && E && !o.dead && o.x > E.x && o.x < E.x + E.w && o.y > E.y - 40); };
   function bndMutNext(st, skip) { // 下一关（skip = 跳过这关，0 颗星）
     const g = st.g; g.res = g.res || []; if (skip) g.res[g.lv] = { t: 0, s: 0, skip: 1 };
-    for (let j = g.l0 || 0; j < g.lv; j++) if (!g.res[j]) g.res[j] = { t: 0, s: 0, skip: 1 };
-    g.vote = {}; g.on = {}; g.key = null; g.cp = 0; g.rs = 0; g.lf = 0; g.cf = 0; g.rn = 0; g.tt = 0;
+    if (!g.v) for (let j = g.l0 || 0; j < g.lv; j++) if (!g.res[j]) g.res[j] = { t: 0, s: 0, skip: 1 };
+    g.vote = {}; g.on = {}; g.key = null; g.cp = 0; g.rs = 0; g.lf = 0; g.cf = 0; g.rn = g.v ? (g.rn || 0) + 1 : 0; g.tt = 0;
     if (g.lv >= bndCnt(g) - 1 || (g.v && g.lv % 8 === 7)) { /* 一章打完：结算一次 */ g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)); if (g.res.some(r => r && !r.skip) && hum.length) awardTeam(st, hum, 2); return; }
     g.lv++; if (g.v) for (const id in g.falls) delete g.falls[id]; g.ph = 'play';
     for (const p of st.players) if (!p.bot && !isBot(p.id) && isOn(p.id) && !g.ids.includes(p.id) && g.ids.length < 8) g.ids.push(p.id); // 中途进来的人：下一关一起绑上
     g.n = g.ids.length;
   }
   function bndMutRestart(st) { const g = st.g; g.vote = {}; g.on = {}; g.key = null; g.cp = 0; g.rs = 0; g.lf = 0; g.cf = 0; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
+  function bndMutGo(st, lv) { const g = st.g; g.lv = clamp(lv, 0, bndCnt(g) - 1); g.tt = 0; bndMutRestart(st); for (const id in g.falls) delete g.falls[id]; } // 房主选关
+  function bndWarp(lv) { if (role === 'host') bndSave(st => { const g = st.g; if (!g || !g.v || g.ph === 'over') return false; bndMutGo(st, lv); }, saveSure); }
+  function bndEnd() { if (role === 'host') bndSave(st => { const g = st.g; if (!g || g.ph !== 'play') return false; g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)); if ((g.res || []).some(r => r && !r.skip) && hum.length) awardTeam(st, hum, 2); }, saveSure); } // 收工：看成绩
   function bndVote(kind) { // 投票：这关重来 / 跳过（房主按了马上算；其他人过半才算）
     const lk = bnd && bnd.lvKey; if (!lk) return;
     bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || g.ph !== 'play') return false; g.vote = g.vote || {}; const v = (g.vote[kind] = g.vote[kind] || {}); v[me.id] = 1;
@@ -507,7 +554,7 @@
   function bndHost(G) {
     const lk = bnd.lvKey;
     for (const id of G.ids) { const o = bnd.b[id]; if (!o) continue; const was = bnd.prevIn[id] || null; if (o.in && o.in !== was) { bnd.stat.eat[id] = (bnd.stat.eat[id] || 0) + 1; bnd.stat.ate[o.in] = (bnd.stat.ate[o.in] || 0) + 1; } bnd.prevIn[id] = o.in; } // 谁被吞了几次
-    if (G.ph === 'clear') { if (fx.t('bndc:' + lk) > (bnd.speed > 1 ? 250 : 5000) && fx.once('bndn:' + lk)) bndNextLv(); return; }
+    if (G.ph === 'clear') { if (fx.t('bndc:' + lk) > (bnd.speed > 1 ? 250 : G.v ? 8000 : 5000) && fx.once('bndn:' + lk)) bndNextLv(); return; }
     if (G.ph !== 'play') return;
     let cpN = bnd.done; while (cpN > 0 && bnd.L.segs[cpN - 1].cp === 0) cpN--; // 有些地方不存档
     if (cpN > (G.cp || 0) && bnd.cpSent < cpN) { const cp = (bnd.cpSent = cpN); bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || (g.cp || 0) >= cp) return false; g.cp = cp; g.cf = 0; }, saveSure); } // 全部人过了一个机关：存档
@@ -548,8 +595,15 @@
     const chips = []; for (const id of G.ids) { const o = bnd.b[id]; if (o && o.in) chips.push(`<i>🫃 ${esc(pname(o.in).slice(0, 5))} 吞了 ${esc(pname(id).slice(0, 5))}</i>`); }
     const kh = bndKeyId(G); if (kh && bnd.L.key && !bndOn(G).lock) chips.push(`<i style="background:rgba(240,140,0,.9)">🔑 在 ${esc(pname(kh).slice(0, 5))} 身上</i>`);
     const hum = G.ids.filter(id => !isBot(id) && isOn(id)).length; for (const [k, t] of [['skip', '⏭ 想跳过'], ['re', '↺ 想重来']]) { const c = Object.keys((G.vote || {})[k] || {}).length; if (c) chips.push(`<i style="background:rgba(51,65,92,.92)">${t} ${c}/${hum}</i>`); }
+    if (G.v && G.ph === 'play') {
+      const L = bnd.L, hk = bndKey(G) + '|' + bnd.done; if (bnd.hk !== hk) { bnd.hk = hk; bnd.hkT = now; }
+      if (L.dark) { const lp = bndLamp(G); chips.unshift(`<i style="background:rgba(255,212,59,.95);color:#3a2300">🔦 ${lp === me.id ? '你拿灯！带大家走' : esc(pname(lp).slice(0, 5)) + ' 拿灯，跟着他'}</i>`); }
+      if (bnd.cut && meB) chips.unshift(bndGrp(G, me.id) ? '<i style="background:#2f6fe0;font-size:13px">🔵 你走下面</i>' : '<i style="background:#e03e4c;font-size:13px">🔴 你走上面</i>');
+      if ((G.cf || 0) >= 3 || now - bnd.hkT > 75000) chips.push(`<i class="hint">💡 ${BND_L2[G.lv].h}</i>`);
+      if ((G.cf || 0) >= 7) chips.push(`<button data-bndskip="1">太难了？${role === 'host' ? '跳过这关' : '投票跳过'} ⏭</button>`);
+    }
     set('bndBelly', chips.join(''));
-    let msg = ''; if (bnd.msg && bnd.msg.until > now) msg = bnd.msg.h; else if (meB && meB.in) msg = `你在 ${esc(pname(meB.in))} 的肚子里<small>◀ ▶ 捣乱 · 连按 3 下 ⬆ 逃出来</small>`; else if (G.ph === 'play' && bnd.t < 2.4) msg = `第 ${G.lv + 1} 关 · ${bndLvs(G)[G.lv].n}`;
+    let msg = ''; if (bnd.msg && bnd.msg.until > now) msg = bnd.msg.h; else if (meB && meB.in) msg = `你在 ${esc(pname(meB.in))} 的肚子里<small>◀ ▶ 捣乱 · 连按 3 下 ⬆ 逃出来</small>`; else if (G.ph === 'play' && bnd.t < 2.4) msg = G.v ? `<span class="bnd-chn" style="background:${BND_CH[Math.floor(G.lv / 8)].c}">${BND_CH[Math.floor(G.lv / 8)].i} 第 ${Math.floor(G.lv / 8) + 1} 章 · ${BND_CH[Math.floor(G.lv / 8)].n}</span><br>第 ${G.lv + 1} 关 · ${bndLvs(G)[G.lv].n}` : `第 ${G.lv + 1} 关 · ${bndLvs(G)[G.lv].n}`;
     set('bndMsg', msg);
     const eb = document.getElementById('bndEat'); if (eb) { const st = meB && meB.in ? 'in' : kid ? 'full' : ''; if (eb.__st !== st) { eb.__st = st; eb.classList.toggle('full', st === 'full'); eb.innerHTML = st === 'in' ? '<span>😵</span><small>在肚子里</small>' : st === 'full' ? '<span>🤮</span><small>点 = 吐 · 拖 = 瞄</small>' : '<span>😋</span><small>吞</small>'; } }
     const cvE = document.getElementById('bndCv'), hud = cvE && cvE.querySelector('.bnd-hud'); if (hud && now - (bnd.hudAt || 0) > 500) { bnd.hudAt = now; cvE.style.setProperty('--bndTop', hud.offsetHeight - 6 + 'px'); }
@@ -565,8 +619,26 @@
   function bndShout(s) { const now = performance.now(); if (now - (bnd.shoutAt || 0) < 700 || !bnd.b[me.id]) return; bnd.shoutAt = now; bndSay(me.id, s, 1); sfx.pop(); }
   function bndPop() {
     const cv = $('#bndCv'), old = $('#bndPop'); if (old) { old.remove(); return; } if (!cv) return;
-    const d = document.createElement('div'); d.id = 'bndPop'; d.innerHTML = `<button id="bndRe">↺ 这关重来</button><button id="bndSkip">⏭ 跳过这关</button><small>${role === 'host' ? '你是房主：按了马上算' : '过半的人按了才算'}</small>`; cv.appendChild(d);
+    const d = document.createElement('div'); d.id = 'bndPop'; d.innerHTML = `<button id="bndRe">↺ 这关重来</button><button id="bndSkip">⏭ 跳过这关</button>${role === 'host' && bnd.G && bnd.G.v ? '<button id="bndPickB">🗺️ 选关</button><button id="bndEndB">🏁 收工看成绩</button>' : ''}<small>${role === 'host' ? '你是房主：按了马上算' : '过半的人按了才算'}</small>`; cv.appendChild(d); if ($('#bndPickB')) { $('#bndPickB').onclick = () => { d.remove(); bndSelOpen(); }; $('#bndEndB').onclick = () => { d.remove(); bndEnd(); }; }
     $('#bndRe').onclick = () => { d.remove(); bndVote('re'); }; $('#bndSkip').onclick = () => { d.remove(); bndVote('skip'); };
+  }
+  function bndSelOpen() { // 房主：玩到一半选关
+    const cv = $('#bndCv'), G = bndG(); if (!cv || !G || $('#bndSel')) return; const d = document.createElement('div'); d.id = 'bndSel';
+    d.innerHTML = `<div><div class="bnd-selh"><b>🗺️ 去哪一关</b><button id="bndSelX">✕ 不换</button></div>${bndMap(G.lv, i => `data-bndgo="${i}"`)}</div>`; cv.appendChild(d); $('#bndSelX').onclick = () => d.remove();
+    d.onclick = e => { const q = e.target.closest('[data-bndgo]'); if (q) { d.remove(); bndWarp(+q.dataset.bndgo); } };
+  }
+  function bndCards(g, host) { // 过关 / 一章打完的卡（新的 40 关）
+    const res = g.res || [], ch = Math.floor(g.lv / 8), C = BND_CH[ch];
+    if (g.ph === 'clear') {
+      const r = res[g.lv] || { s: 1, t: 0, b: 1 }, b = r.b || 1, last = g.lv % 8 === 7, nx = BND_L2[g.lv + 1], par = bndPar(g, g.lv);
+      return `<div class="bnd-card" id="bndClear"><h3>🎉 第 ${g.lv + 1} 关过了！</h3><div class="bnd-3"><div class="y"><b>⭐</b>过关</div><div class="${b & 2 ? 'y' : ''}"><b>⭐</b>${bndFmt(par)} 内</div><div class="${b & 4 ? 'y' : ''}"><b>⭐</b>拿到 🥭</div></div><p>用时 ${bndFmt(r.t)}${r.f ? ` · 掉下去 ${r.f} 次` : ''}</p>${b & 8 ? '<p class="bnd-cr">👑 没有人掉下去！</p>' : ''}${last ? `<div class="bnd-nx"><b>${C.i} 第 ${ch + 1} 章打完了！</b></div>` : `<div class="bnd-nx"><b>下一关：${esc(nx.n)}</b><br>${esc(nx.goal)}</div>`}${host ? `<div class="bnd-2"><button class="btn" id="bndSame">↺ 再挑战</button><button class="btn gold" id="bndNext">${last ? '看成绩 🏆' : '下一关 ▶'}</button></div>` : '<p>马上去下一关…</p>'}</div>`;
+    }
+    const rs = res.map((r, j) => [r, j]).filter(x => x[0]), ok = rs.filter(x => !x[0].skip), stars = ok.reduce((s, x) => s + x[0].s, 0), tt = ok.reduce((s, x) => s + x[0].t, 0), fa = { ...(g.fa || {}) }; if (!(res[g.lv] && !res[g.lv].skip)) for (const id in g.falls || {}) fa[id] = (fa[id] || 0) + g.falls[id];
+    const topOf = o => { const e = Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return e ? `${esc(pname(e[0]))}（${e[1]} 次）` : '没有人'; }, fin = g.lv % 8 === 7 && res[g.lv], all = fin && g.lv === bndCnt(g) - 1 && !res[g.lv].skip, nc = fin && g.lv < bndCnt(g) - 1 ? g.lv + 1 : -1;
+    return `<div class="bnd-card" id="bndOver"><h3>${all ? '👑 你们走完全部 40 关！' : fin ? `${C.i} 第 ${ch + 1} 章打完！` : `🪢 今天过了 ${ok.length} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${Math.max(1, rs.length) * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
+      ${nc >= 0 ? `<div class="bnd-nx"><b>${BND_CH[ch + 1].i} 第 ${ch + 2} 章：${BND_CH[ch + 1].n}</b><br>${BND_CH[ch + 1].s}</div>` : ''}${host ? `<div class="bnd-2"><button class="btn" id="bndLobby">回大厅</button><button class="btn gold" id="bndAgain">${nc >= 0 ? '下一章 ▶' : all ? '再走一次' : '继续玩 ▶'}</button></div>` : '<p>等房主按继续</p>'}
+      <div class="bnd-aw"><span>🕳️ 害大家最多：<b>${topOf(fa)}</b></span><span>🫃 被吞最多：<b>${topOf(g.eat)}</b></span><span>😋 最爱吞人：<b>${topOf(g.ate)}</b></span></div>
+      ${rs.map(([r, j]) => `<div class="bnd-row"><span>${j + 1} ${esc(BND_L2[j].n)}</span><b>${r.skip ? '跳过' : (r.b & 8 ? '👑 ' : '') + '⭐'.repeat(r.s) + ' ' + bndFmt(r.t)}</b></div>`).join('')}</div>`;
   }
   function bndSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (bnd && bnd.key === key) return bnd; bndStop();
@@ -589,8 +661,8 @@
   }
 
   GAMES.bond = {
-    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子合作闯关：踩头、吞队友再吐出去、压板开门', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
-    how: '全部人用一条橡皮绳串成一串，要全部人走进 🚪 才过关，一共 8 关，每关教一样新东西。◀ ▶ 走，⬆ 跳。可以站在别人头上。按住 ⬆ = 沿着绳子爬向已经站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、不怕风）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准（拖越远越大力），放手把他吐上高台、吐过大坑、吐去拿钥匙。被吞的人可以左右捣乱，连按 3 下 ⬆ 逃出来。🟢 绿板要有人站着门才开。有人掉到最下面，全队回到上一个存档点（过了一个机关就存档）。不会失败，只算时间和 ⭐。卡住了可以按右上角 ⋯ 投票「这关重来」或「跳过这关」（房主按了马上算）。一个人玩会加 2 个电脑队友，它们会踩板、当垫脚、被你吞。喊「吐我！」电脑会把你吞了吐过去。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
+    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子闯 40 关：踩头、吞队友、躲岩浆、剪断绳子分两路', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
+    how: '全部人绑在一条橡皮绳上，要全部人走进 🚪 才过关。一共 40 关、5 章，越来越难；进度会记住，明天可以接着玩。◀ ▶ 走，⬆ 跳，可以站在别人头上。按住 ⬆ = 沿着绳子爬向站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、风吹不动）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准，放手把他吐上高台、吐过大坑。被吞的人连按 3 下 ⬆ 逃出来。每一章有新机关：碎板、输送带、压扁机、大箱子、升降台、喷火、弹床、岩浆、关灯、剪断绳子分两路走。有人碰到危险，全队马上回到上一个存档点，没有次数限制。每关 3 颗 ⭐：过关、限时、拿到 🥭；没有人掉下去就有 👑。卡住会有提示，也可以按右上角 ⋯ 重来 / 跳过 / 选关。一个人玩会加 2 个电脑队友。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
     defaults: { lv: 0 }, // 0 = 从上次打到的那关继续
     settings(V) { const o = gopt(V, 'bond'), at = bndNextAt(), lv = +o.lv ? clamp(+o.lv, 1, BND_BUILT) - 1 : at, l = BND_L2[lv], b = bndProg().best[lv]; return `<label>从哪一关开始</label><div class="bnd-pick" style="--c:${BND_CH[Math.floor(lv / 8)].c}"><small>${lv === at ? '▶ 接着上次' : '你选了'}</small><b>第 ${lv + 1} 关 · ${esc(l.n)}</b><p>${esc(l.goal)}</p>${b && b[1] ? `<i>最快 ${bndFmt(b[1])} · ${b[2] ? `掉下去 ${b[2]} 次` : '没人掉下去'}</i>` : ''}</div>${bndMap(lv, i => `data-opt="bond:lv:${i + 1}"`)}<p class="hint">进度存在每个人的手机。没打过的也可以直接选。</p>`; },
     start(st, ids) {
@@ -617,10 +689,11 @@
       if (m.t === 'bndq') { if (m.id !== me.id) bndSay(m.id, String(m.s || '').slice(0, 12)); }
     },
     render(V) {
-      const g = V.g, inG = g.ids.includes(V.you), host = role === 'host', lv = BND_LV[g.lv] || BND_LV[0], res = g.res || [], last = g.lv >= BND_LV.length - 1;
+      const g = V.g, inG = g.ids.includes(V.you), host = role === 'host', LV = bndLvs(g), lv = LV[g.lv] || LV[0], res = g.res || [], last = g.lv >= LV.length - 1;
       let card = '';
-      if (g.ph === 'clear') { const r = res[g.lv] || { s: 1, t: 0 }; card = `<div class="bnd-card" id="bndClear"><h3>🎉 第 ${g.lv + 1} 关过了！</h3><div class="bnd-st">${'⭐'.repeat(r.s)}${'☆'.repeat(3 - r.s)}</div><p>用时 ${bndFmt(r.t)}${r.f ? ` · 掉下去 ${r.f} 次` : ' · 没人掉下去'}</p><p>${last ? '全部通关！' : `下一关：${esc(BND_LV[g.lv + 1].n)}`}</p>${host ? `<button class="btn gold big" id="bndNext">${last ? '看成绩 🏆' : '下一关 ▶'}</button>` : '<p>马上自动下一关…</p>'}</div>`; }
-      if (g.ph === 'over') {
+      if (g.v) card = g.ph === 'clear' || g.ph === 'over' ? bndCards(g, host) : '';
+      else if (g.ph === 'clear') { const r = res[g.lv] || { s: 1, t: 0 }; card = `<div class="bnd-card" id="bndClear"><h3>🎉 第 ${g.lv + 1} 关过了！</h3><div class="bnd-st">${'⭐'.repeat(r.s)}${'☆'.repeat(3 - r.s)}</div><p>用时 ${bndFmt(r.t)}${r.f ? ` · 掉下去 ${r.f} 次` : ' · 没人掉下去'}</p><p>${last ? '全部通关！' : `下一关：${esc(BND_LV[g.lv + 1].n)}`}</p>${host ? `<button class="btn gold big" id="bndNext">${last ? '看成绩 🏆' : '下一关 ▶'}</button>` : '<p>马上自动下一关…</p>'}</div>`; }
+      if (g.ph === 'over' && !g.v) {
         const stars = res.reduce((s, r) => s + (r ? r.s : 0), 0), tt = res.reduce((s, r) => s + (r ? r.t : 0), 0), done = res.filter(r => r && !r.skip).length;
         const topOf = o => { const e = Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return e ? `${esc(pname(e[0]))}（${e[1]} 次）` : '没有人'; };
         card = `<div class="bnd-card" id="bndOver"><h3>🪢 ${done >= BND_LV.length ? '全部通关！' : `过了 ${done} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${BND_LV.length * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
@@ -630,10 +703,10 @@
       }
       const pad = inG && g.ph === 'play' ? `<div id="bndShout">${BND.SHOUT.map((s, j) => `<button data-bndsay="${j}">${s}</button>`).join('')}</div><div class="bnd-pad"><div id="bndMove"><b>◀</b><b>▶</b></div><div class="bnd-btns"><button class="bnd-b" id="bndEat"><span>😋</span><small>吞</small></button><button class="bnd-b" id="bndJump"><span>⬆</span><small>跳 · 按住爬</small></button></div></div>` : '';
       return {
-        html: `<div class="cv" id="bndCv"><div class="bnd-hud"><div class="bnd-hl"><div id="bndLv">第 ${g.lv + 1}/${BND_LV.length} 关 · ${esc(lv.n)}</div><div id="bndGoal">${g.ph === 'over' ? '' : lv.goal}</div></div><div class="bnd-hr"><span id="bndTime">⏱ 0:00</span><span id="bndExit">🚪 0/${g.ids.length}</span>${g.ph === 'play' && inG ? '<button id="bndMenuB" aria-label="重来或跳过">⋯</button>' : ''}</div></div><div id="bndBelly"></div><div id="bndMsg"></div>${pad}${card}</div>`,
+        html: `<div class="cv" id="bndCv"><div class="bnd-hud"><div class="bnd-hl"><div id="bndLv">第 ${g.lv + 1}/${LV.length} 关 · ${esc(lv.n)}</div><div id="bndGoal">${g.ph === 'over' ? '' : lv.goal}</div></div><div class="bnd-hr"><span id="bndTime">⏱ 0:00</span><span id="bndExit">🚪 0/${g.ids.length}</span>${g.ph === 'play' && inG ? '<button id="bndMenuB" aria-label="重来或跳过">⋯</button>' : ''}</div></div><div id="bndBelly"></div><div id="bndMsg"></div>${pad}${card}</div>`,
         bind() {
           const s = bndSetup(V), cv = $('#bndCv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild);
-          on('bndNext', bndNextLv); on('bndAgain', lobby.start); on('bndLobby', lobby.toLobby); on('bndMenuB', bndPop);
+          on('bndNext', bndNextLv); on('bndAgain', () => (g.v ? bndNextCh(g.lv % 8 === 7 && (g.res || [])[g.lv] ? (g.lv + 1) % bndCnt(g) : g.lv) : lobby.start())); on('bndSame', () => bndWarp(g.lv)); { const q = $('#bndBelly'); if (q) q.onclick = e => { if (e.target.closest('[data-bndskip]')) bndVote('skip'); }; } on('bndLobby', lobby.toLobby); on('bndMenuB', bndPop);
           document.querySelectorAll('[data-bndsay]').forEach(b => (b.onclick = () => bndShout(BND.SHOUT[+b.dataset.bndsay])));
           const mvE = $('#bndMove');
           if (mvE) { const mv = e => { const r = mvE.getBoundingClientRect(), d = e.clientX < r.left + r.width / 2 ? -1 : 1; s.tmv = d; const bs = mvE.querySelectorAll('b'); bs[0].classList.toggle('on', d < 0); bs[1].classList.toggle('on', d > 0); bndMvSync(); };
