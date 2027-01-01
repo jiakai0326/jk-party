@@ -42,10 +42,10 @@
   });
   function er3Seat(b, x) { b.box('pl', 0.5, 0.12, 0.46, 0xa82a38, { x, y: 0.44, z: 0.04, b: 0.04 }); b.box('pl', 0.5, 0.56, 0.12, 0x8f1f2c, { x, y: 0.72, z: -0.24, b: 0.05 }); b.box('br', 0.06, 0.05, 0.4, E3G.go, { x: x + 0.28, y: 0.62, z: 0.02 }); b.box('met', 0.05, 0.6, 0.3, 0x2a2024, { x: x + 0.28, y: 0.3, z: 0 }); }
   // ───────── 墙和灯 ─────────
-  const E3DC = { m: 'wd', c: 0x7a2430, f: 0x8a6428, win: 0xffd08a }, E3DT = { m: 'con', c: 0x9a7744, f: 0x7a5a30, stone: 1 }, E3DL = { m: 'met', c: 0x6a7488, f: 0x2f3644, win: 0x6dffe0 };
+  const E3DC = { m: 'wd', c: 0x7a2430, f: 0x8a6428, win: 0xffd08a }, E3DT = { m: 'con', c: 0x9a7744, f: 0x7a5a30, stone: 1 }, E3DL = { m: 'met', c: 0x6a7488, f: 0x2f3644, win: 0x2f8f84 };
   ER3_S.cine = [
-    { fm: 'pl', fc: 0x6a1f2a, fus: 1, wm: 'pl', wc: 0xb08a58, wc2: 0x5a3320, wm2: 'wd', split: 1.0, tm: 'br', tr: 0xc79a4b, bb: 0x3a2014, co: 0xc79a4b, cm: 'con', cc: 0x8a7458, door: E3DC, L: { hemi: [0xffe9c8, 0x3a2018, 0.6], sp: [0xffdca0, 52], pt: [0xffb45e, 8] }, lp: [[-2.4, 0], [2.4, 0]] },
-    { fm: 'pl', fc: 0x3a1218, fus: 1, wm: 'pl', wc: 0x6a2430, wc2: 0x3a1a14, wm2: 'wd', split: 1.1, tm: 'br', tr: 0xb08a42, bb: 0x2a1410, co: 0xb08a42, cm: 'con', cc: 0x4a3030, door: E3DC, L: { hemi: [0xffd8c0, 0x2a1014, 0.5], sp: [0xffd09a, 66], pt: [0xff9a6a, 9] }, lp: [[-2.8, 1.5], [2.8, 1.5], [0, -3]] },
+    { fm: 'pl', fc: 0x6a1f2a, fus: 1, wm: 'pl', wc: 0xb08a58, wc2: 0x5a3320, wm2: 'wd', split: 1.0, tm: 'br', tr: 0xc79a4b, bb: 0x3a2014, co: 0xc79a4b, cm: 'pl', cc: 0x8a7458, door: E3DC, L: { hemi: [0xffe9c8, 0x3a2018, 0.6], sp: [0xffdca0, 52], pt: [0xffb45e, 8] }, lp: [[-2.4, 0], [2.4, 0]] },
+    { fm: 'pl', fc: 0x3a1218, fus: 1, wm: 'pl', wc: 0x6a2430, wc2: 0x3a1a14, wm2: 'wd', split: 1.1, tm: 'br', tr: 0xb08a42, bb: 0x2a1410, co: 0xb08a42, cm: 'pl', cc: 0x4a3030, door: E3DC, L: { hemi: [0xffd8c0, 0x2a1014, 0.5], sp: [0xffd09a, 66], pt: [0xff9a6a, 9] }, lp: [[-2.8, 1.5], [2.8, 1.5], [0, -3]] },
     { fm: 'wd', fc: 0x6a4a30, wm: 'con', wc: 0x6f6a72, wc2: 0x4a4650, split: 1.1, tm: 'met', tr: 0x2f2c34, bb: 0x232028, co: 0x3a3640, cm: 'con', cc: 0x4f4b55, door: E3DC, L: { hemi: [0xffe2c0, 0x2a2428, 0.5], sp: [0xffcf90, 46], pt: [0xffe0a0, 6] }, lp: [[0, 0]] },
     { fm: 'wd', fc: 0x7a5a3c, wm: 'con', wc: 0x5a4a48, wc2: 0x3f3434, split: 1.2, tm: 'wd', tr: 0x6a4a30, bb: 0x2a2020, co: 0x3a2e2c, cm: 'wd', cc: 0x3a2c24, door: E3DC, L: { hemi: [0xffe0c8, 0x241c1c, 0.5], sp: [0xffd8a8, 56], pt: [0x9ab8ff, 8] }, lp: [[-2.8, 0], [2.8, 0]] },
   ];

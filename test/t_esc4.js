@@ -3,24 +3,7 @@
 const PART = process.argv[2] || 'a', { boot, client, sleep, done } = require('./lib'), fs = require('fs'), path = require('path');
 let bad = 0; const say = (t, ok, x = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + t, x); if (!ok) bad++; };
 const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await f()) return true; } catch {} await sleep(80); } return false; };
-const NEXT = () => { // 下一步可以做什么（照答案）：回 { who, use, clicks, hold }
-  const x = window.__party.x, g = x('erS()'), W = x('er.W'), E = g.eyes, zs = x('erReach')(W, g, 0), hid = x('erHid'), lk = x('erLk'), cap = x('erCap')(g), mine = x('erMine1'), turn = window.__tn = (window.__tn || 0) + 1, any = E[turn % E.length], A = [], can = p => !hid(g, p) && zs.has(p.zi), room = () => E.find(i => mine(W, g, i).length < cap), at = i => (E.includes(g.it[i]) ? g.it[i] : null);
-  for (const p of W.props) { if (!can(p)) continue; const f = g.f[p.id], u = { who: any, use: p.id, clicks: [] };
-    if (p.has && f) for (const i of x('erIn')(W, g, p.id)) if (room()) A.push({ ...u, who: room(), clicks: [`take:${p.id}:${i}`] });
-    if ((p.a === 'bell' ? g.f[p.grp] : f) || lk(g, p)) continue;
-    if (p.a === 'box') { if (!p.key) A.push({ ...u, auto: 1 }); else if (at(p.key)) A.push({ ...u, who: at(p.key), auto: 1 }); }
-    else if (p.a === 'code') A.push({ ...u, dial: p.code.map(v => (p.opt ? p.opt.indexOf(v) : v)), lo: p.lo || 0, n: p.opt ? p.opt.length : 10 - (p.lo || 0), clicks: ['try:' + p.id] });
-    else if (p.a === 'slot') { const s = g.p[p.id] || Array(p.ns).fill(0), so = p.so ? p.so : p.sol3 ? p.sol3.map(i => p.acc[i]) : p.acc.slice(0, p.ns), i = s.findIndex((v, k) => !v && at(so[k])); if (i >= 0) A.push({ ...u, who: at(so[i]), clicks: ['slot:' + i, `put:${p.id}:${so[i]}`] }); }
-    else if (p.a === 'sw') { const on = g.p[p.id] || 0, L = []; for (let i = 0; i < p.sw.m.length; i++) if (((on >> i) & 1) !== ((p.sw.s >> i) & 1)) L.push(`tog:${p.id}:${i}`); A.push({ ...u, clicks: L }); }
-    else if (p.a === 'valve') { const s = g.p[p.id] || [0, 0, 0], L = []; for (let i = 0; i < 3; i++) for (let k = s[i]; k < p.val.x[i]; k++) L.push(`set:${p.id}:${i}:1`); A.push({ ...u, clicks: L }); }
-    else if (p.a === 'tune') { const L = []; let v = g.p[p.id] || 0; while (v + 5 <= p.fq) { L.push(`tune:${p.id}:5`); v += 5; } while (v < p.fq) { L.push(`tune:${p.id}:1`); v++; } A.push({ ...u, clicks: L }); }
-    else if (p.a === 'pick') A.push({ ...u, clicks: [`pick:${p.id}:${p.hit}`] }); else if (p.a === 'lev') A.push({ ...u, auto: 1 });
-    else if (p.a === 'walk') A.push({ ...u, walk: p.mn ? p.mn.path.slice(1).map((c, i) => { const d = c - p.mn.path[i]; return `step:${p.id}:${d === 1 ? 'r' : d === -1 ? 'l' : d > 0 ? 'd' : 'u'}`; }) : p.gr.path.map(c => `stone:${p.id}:${c}`), gr: !!p.gr });
-    else if (p.a === 'bell') { const q = W.grp[p.grp]; if (!lk(g, q) && q.sol[g.p[p.grp] || 0] === p.i) A.push({ ...u, auto: 1 }); }
-    else if (p.a === 'dir') { const q = W.grp[p.grp]; if (!g.f[p.grp] && !lk(g, q) && (g.p[p.id] || 0) !== q.want[p.id]) A.push({ ...u, auto: 1, turn: p.pg || p.map ? `turn:${p.id}` : 0 }); } }
-  for (const k in W.grp) { const h = W.grp[k]; if (h.a === 'hold' && !g.f[k] && !lk(g, h)) { const n = x('erNeedN')(g, h); A.push({ hold: h.ps.filter(i => can(W.P[i])).slice(0, n).map((id, i) => [E[i], id]), k }); } }
-  return A.find(a => a.clicks && a.clicks[0] && a.clicks[0].startsWith('take')) || A[0] || null;
-};
+const NEXT = require('./lib_esc4').NEXT;
 (async () => {
   fs.mkdirSync(path.join(__dirname, '..', 'shots'), { recursive: true }); await boot({ lat: 30 }); const low = () => { window.__ez3P = 0.4; window.__ez3Q = 'low'; window.__ez3Wait = 120000; }, hi = () => { window.__ez3Q = 'hi'; window.__ez3Wait = 120000; }, flat = () => { window.__ezNo3d = 1; }, all = [];
   const cl = async (n, o) => { const c = await client(n, o); all.push(c); c.id = await c.ev(() => window.__party.me.id); return c; }, X = (c, s) => c.ev(s => window.__party.x(s), s), G = async c => (await c.st()).g;
@@ -50,12 +33,12 @@ const NEXT = () => { // 下一步可以做什么（照答案）：回 { who, use
       await c.page.close(); C.pop(); all.splice(all.indexOf(c), 1); say('她走了：东西回到原来的地方，隐形字分回来', await until(async () => { const g = await G(a); return g.eyes.length === 2 && g.it[it] == null; }, 60000));
       const f0 = Object.keys((await G(a)).f).length; await a.ev(() => window.__party.save(st => { st.g.end = Date.now() + 1500; })); say('时间到：讲解了多少，可以接着解', await until(() => b.has('.er-ov.end [data-er=more]'), 20000)); await b.ev(() => document.querySelector('[data-er=more]').click()); say('再 5 分钟：做好的都还在', await until(async () => { const g = await G(a); return g.ph === 'run' && g.end - Date.now() > 200000 && Object.keys(g.f).length === f0; }));
     }
-    if (th === 'tomb') {
+    let fell = 0; if (th === 'tomb') {
       await play(C, 'sc'); await until(() => X(a, 'erReach(er.W, erS(), 0).has(2)')); await X(a, `er.x = 0, er.z = -0.5, er.zi = 2, er.yaw = 0, er3Vis(er3, erS())`); const at = c => `(() => { const p = er.W.P.floor, M = p.gr; return [p.fx + (${c} % M.w + 0.5 - M.w / 2) * p.ts, p.fz + (Math.floor(${c} / M.w) + 0.5 - M.h / 2) * p.ts]; })()`;
-      const bad = await X(a, `(() => { const M = er.W.P.floor.gr; for (let i = 0; i < M.w; i++) if (!M.S.includes(M.gr[(M.h - 1) * M.w + i])) return (M.h - 1) * M.w + i; return -1; })()`); if (bad >= 0) { const q = await X(a, at(bad)); await X(a, `er.x = ${q[0]}, er.z = ${q[1]}, er3Floor(er3, erS())`); say('踩错石头：掉下去，回到前面', (await X(a, '!!er3.fall')) && await until(() => X(a, '!er3.fall && er.z > -0.8'), 15000)); }
+      const bad = await X(a, `(() => { const M = er.W.P.floor.gr; for (let i = 0; i < M.w; i++) if (!M.S.includes(M.gr[(M.h - 1) * M.w + i])) return (M.h - 1) * M.w + i; return -1; })()`); if (bad >= 0) { fell = 1; const q = await X(a, at(bad)); await X(a, `er.x = ${q[0]}, er.z = ${q[1]}, er3Floor(er3, erS())`); say('踩错石头：掉下去，回到前面', (await X(a, '!!er3.fall')) && await until(() => X(a, '!er3.fall && er.z > -0.8'), 15000)); }
       const P = await X(a, 'er.W.P.floor.gr.path'); let ok = 1; for (const c of P) { const q = await X(a, at(c)); if (!(await X(a, `erFree(er.W, erS(), ${q[0]}, ${q[1]})`))) ok = 0; await X(a, `er.x = ${q[0]}, er.z = ${q[1]}, er3Floor(er3, erS())`); if (await X(a, '!!er3.fall')) ok = 0; } say('照壁画的石头走：每一块都踩得到、不会塌', ok); await X(a, `er.z = er.W.P.floor.fz - er.W.P.floor.gr.h * er.W.P.floor.ts / 2 - 0.1, er3Floor(er3, erS())`); say('走到对面：里面的门开了', await until(async () => !!(await G(a)).f.floor, 9000));
     }
-    const n = await play(C), g = await G(a); say('一路解到逃出去', g.ph === 'win', `${n} 个动作、试错 ${g.wrong}、解开 ${g.lg.length}`); say('没有按错过（答案和画面一样）', g.wrong === 0); say('两台都有成绩页', await until(() => a.has('.er-ov.end .er-st')) && await until(() => b.has('.er-ov.end .er-st'))); await a.shot(`e4_${th}_win`); await b.shot(`e4_${th}_winf`);
+    const n = await play(C), g = await G(a); say('一路解到逃出去', g.ph === 'win', `${n} 个动作、试错 ${g.wrong}、解开 ${g.lg.length}`); say('没有按错过（答案和画面一样）', g.wrong === fell, `试错 ${g.wrong}，其中故意踩错 ${fell}`); say('两台都有成绩页', await until(() => a.has('.er-ov.end .er-st')) && await until(() => b.has('.er-ov.end .er-st'))); await a.shot(`e4_${th}_win`); await b.shot(`e4_${th}_winf`);
     await a.ev(() => window.__party.lobby.toLobby()); await sleep(900); say('回房间：3D 收干净，卡片打勾', await X(a, '!er && !er3') && !(await a.has('.er3-cv'))); await a.shot(`e4_${th}_lobby`, true);
   }
   if (PART === 'c') {
