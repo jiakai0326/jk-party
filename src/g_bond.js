@@ -149,7 +149,7 @@
     bndIndex(G);
   }
   function bndRespawn(G) { // 有人掉下去：全队回存档点（每部手机搬自己算的那几个）
-    bnd.rs = G.rs || 0; const L = bnd.L; bnd.cutP = 0; for (const k in bnd.onL) if (k[0] === '~') delete bnd.onL[k]; if (L.v) for (const T of L.tiles) T.c = T.gone = 0; bnd.onC = bndOn(G);
+    bnd.rs = G.rs || 0; bnd.rst = bnd.t; const L = bnd.L; bnd.cutP = 0; for (const k in bnd.onL) if (k[0] === '~') delete bnd.onL[k]; if (L.v) for (const T of L.tiles) T.c = T.gone = 0; bnd.onC = bndOn(G);
     G.ids.forEach((id, i) => { const b = bnd.b[id]; if (!b) return; b.in = null; b.dead = 0; if (!bndMine(id)) return; const p = bndSpot(G, L, i); Object.assign(b, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, g: false, on: null, onM: -1, fly: 0, reel: null, q: bnd.rs, ais: {}, inv: 1.2 }); });
     bnd.msg = { h: bndDeadMsg(G), until: performance.now() + 1700 }; sfx.die(); bnd.aim = null;
   }
@@ -349,6 +349,7 @@
     const c = b.ctl, dx = tx - b.x, L2 = bnd.L.v; if (Math.abs(dx) <= (tol || 5)) { c.mx = 0; return true; }
     const d = dx > 0 ? 1 : -1; c.mx = d; if (L2 && bndDodge(bnd.G, b, d, tx)) return false; if (!b.g) return false;
     const hd = L2 && bnd.G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; }), far = px => L2 && bndLinks(b).some(o => (b.x - o.x) * d > 0 && Math.abs(px - o.x) > ((bnd.L.rk || 1) < 1 ? bnd.RP + 14 : bnd.RM - 12));
+    if (L2 && b.on && bnd.b[b.on] && !bnd.b[b.on].g && !hd) { bndJumpAI(b); return false; } // 在半空踩到别人：马上再跳，不要跟着他掉
     const car = b.on && bnd.b[b.on], feet = car ? car.y + car.hh : b.y + b.hh, ax = b.x + d * (b.hw + 6);
     if (bndSolid(ax, feet - 5, 1)) { let hgt = 0; while (hgt < 140 && bndSolid(ax, feet - 5 - hgt, 1)) hgt += 6; if (hgt <= (fat ? 50 : 82) && !hd) bndJumpAI(b); else c.mx = 0; return false; }
     if (!bndSolid(b.x + d * 12, feet + 5)) { // 前面没地
@@ -360,9 +361,10 @@
   function bndAI(G, b, h) {
     const L = bnd.L, segs = L.segs, c = b.ctl, A = b.ais, n = G.ids.length, i = G.ids.indexOf(b.id);
     c.mx = 0; c.jh = 0; A.jcd = Math.max(0, (A.jcd || 0) - h); A.ecd = Math.max(0, (A.ecd || 0) - h); A.air = b.g ? 0 : (A.air || 0) + h; A.still = b.g && Math.abs(b.vx) < 5 ? (A.still || 0) + h : 0;
+    if (L.v && bnd.rs && bnd.t - (bnd.rst || 0) < ((bnd.rs * 7 + i * 5) % 9) * 0.11) return; // 掉下去重来：每次出发的先后不一样，才不会一直照同一个样子掉
     if (b.fly > 0) return; // 被吐出去、还在飞：不乱动
     const segOf = o => { let j = 0; while (j < segs.length - 1 && bndPast(segs[j], o)) j++; return j; };
-    const k = segOf(b), sg = segs[k], kd = bnd.done, kid = bndKid(G, b.id), fat = !!kid;
+    let k = segOf(b); if (!b.g && A.k != null && segs[A.k].k === 'up') k = A.k; else A.k = k; const sg = segs[k], kd = bnd.done, kid = bndKid(G, b.id), fat = !!kid;
     const roots = G.ids.filter(id => bnd.root[id] === id && bnd.b[id] && !bnd.b[id].dead).map(id => bnd.b[id]), aiRoots = roots.filter(o => bndIsAI(o.id));
     const lead = bnd.t - (bnd.segT[kd] == null ? bnd.t : bnd.segT[kd]) > (bnd.hum ? BND.LEAD : 0.5); // 有真人：电脑先等几秒，让人先试
     const go = (tx, tol) => bndGo(b, tx, tol, fat), after = j => (segs[j].c ? segs[j].ax + (i - (n - 1) / 2) * Math.min(12, segs[j].c / n) : segs[j].ax + 10 + i * 10);
