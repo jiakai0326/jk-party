@@ -144,6 +144,11 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
   while (R.cs[0].env.S.g.ph !== 'over' && f++ < 60 * 60 * 15) { net.tick(); const L = R.cs[0].bnd() && R.cs[0].bnd().L; if (f > 5 && L && L.v) old = false; } g = R.cs[0].env.S.g;
   say('a game that was started before the update finishes its own 8 levels', old && g.ph === 'over' && g.lv === 7 && !g.v && g.res.length === 8 && g.res.every(x => x && !x.skip), g.ph + ' lv ' + (g.lv + 1));
 }
+// 10b. v0.144.0 开的局（有 v、没有 r）：40 关旧排法，照旧的路走完这一章
+for (const lv of [16, 37]) {
+  const R = start({ bots: 3, lv }), { net } = R; for (const c of R.cs) delete c.env.S.g.r; if (net.truth && net.truth.game) delete net.truth.game.r; let f = 0, W = 0; while (R.cs[0].env.S.g.ph !== 'over' && f++ < 60 * 60 * 20) { net.tick(); const B = R.cs[0].bnd(); if (f === 30) W = B.L.W; }
+  const g = R.cs[0].env.S.g, W2 = (R2 => { for (let q = 0; q < 30; q++) R2.net.tick(); return R2.cs[0].bnd().L.W; })(start({ bots: 3, lv })); say('a game started on v0.144.0 keeps its own layout from level ' + lv + ' to the end of the chapter', g.ph === 'over' && !g.r && g.lv % 8 === 7 && W !== W2, g.ph + ' lv ' + (g.lv + 1) + ' long ' + Math.round(W) + ' / new ' + Math.round(W2));
+}
 // 11. 重来：门、板、碎板、箱子、剪断的绳子全部复位（第 11 关箱子、第 31 关分路）
 for (const lv of [6, 11, 14, 19, 31]) {
   const R = start({ bots: 3, lv }), c = R.cs[0]; let f = 0; while (c.env.S.g.ph === 'play' && f++ < 60 * 90 && !(c.env.S.g.cp >= 1 || c.bnd().done >= 3)) R.net.tick();

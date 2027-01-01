@@ -128,8 +128,8 @@
 `; document.head.appendChild(s); })();
 
   // ───── 关卡：从左到右一段一段接起来。n = 几个人（等的地方、船、门口跟着变大）。每个机关 = 一个 seg（电脑队友照 seg 的种类做事；也是存档点）─────
-  function bndBuild(lv, n, v) { // v = 2：新的 40 关（g_bond_lv.js）。没有 v = 更新前开的那一局，照旧的 8 关玩完
-    if (v) return bndBuild2(lv, n);
+  function bndBuild(lv, n, v, r) { // v = 2：新的关（g_bond_lv.js），r = 第几版排法。没有 v = 更新前开的那一局，照旧的 8 关玩完
+    if (v) return bndBuild2(lv, n, r);
     const L = { solids: [], plates: [], doors: [], movers: [], winds: [], signs: [], segs: [], key: null, exit: null, spawn: null, kill: 0 };
     let x = 0, fy = 0, minF = 0, maxF = 0; const pad = 96 + 14 * n, D = 1200;
     const flat = len => { L.solids.push({ x, y: fy, w: len, h: D }); x += len; };
@@ -187,7 +187,7 @@
   function bndStop() { if (!bnd) return; cancelAnimationFrame(bnd.raf); window.removeEventListener('keydown', bnd.kd); window.removeEventListener('keyup', bnd.ku); window.removeEventListener('pointerup', bnd.pu); window.removeEventListener('pointercancel', bnd.pu); bnd = null; }
   function bndSpot(G, L, i) { const cp = G.cp || 0, s = cp > 0 && L.segs[cp - 1] ? L.segs[cp - 1] : null; return { x: (s ? s.ax : L.spawn.x) + i * 12, y: (s ? s.ay : L.spawn.y) - 18 }; }
   function bndLoad(G) { // 新的一关（或这关重来）：大家回起点
-    const L = (bnd.L = bndBuild(G.lv, G.n || G.ids.length, G.v)); bnd.RP = BND.ROPE * (L.rk || 1); bnd.RM = BND.MAX * (L.rk || 1); bnd.onC = {}; bnd.cut = null; bnd.cutP = 0; bnd.hintT = 0; bnd.lvKey = bndKey(G); bnd.t = 0; bnd.acc = 0; bnd.onL = {}; bnd.keyL = null; bnd.rs = G.rs || 0; bnd.rsT = -9; bnd.segT = {}; bnd.done = 0; bnd.fx = []; bnd.say = {}; bnd.ask = {}; bnd.aim = null; bnd.eatQ = 0; bnd.jq = 0;
+    const L = (bnd.L = bndBuild(G.lv, G.n || G.ids.length, G.v, G.r)); bnd.RP = BND.ROPE * (L.rk || 1); bnd.RM = BND.MAX * (L.rk || 1); bnd.onC = {}; bnd.cut = null; bnd.cutP = 0; bnd.hintT = 0; bnd.lvKey = bndKey(G); bnd.t = 0; bnd.acc = 0; bnd.onL = {}; bnd.keyL = null; bnd.rs = G.rs || 0; bnd.rsT = -9; bnd.segT = {}; bnd.done = 0; bnd.fx = []; bnd.say = {}; bnd.ask = {}; bnd.aim = null; bnd.eatQ = 0; bnd.jq = 0;
     bnd.gag = 0; bnd.fell = {}; bnd.stat = { eat: {}, ate: {} }; bnd.prevIn = {}; bnd.cam = null; bnd.msg = null; bnd.cpSent = -1; bnd.clearSent = 0; bnd.b = {};
     G.ids.forEach((id, i) => { const p = bndSpot(G, L, i); bnd.b[id] = bndBody(id, p.x, p.y); });
     bndIndex(G);
@@ -255,8 +255,8 @@
     // 按住跳 = 沿着绳子爬向站稳的邻居（他在我上面，或者我在空中）
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
-      let best = null;
-      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
+      let best = null; const near = L.v && links.some(o => o.g && Math.hypot(o.x - b.x, o.y - b.y) < 46); // 已经爬到一个人旁边了：不要又被另一边的人拉回去（一左一右原地抖）
+      for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; if (L.v && o.y > b.y - 30 && (near || (c.mx && (o.x - b.x) * c.mx < -20))) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
       if (best) reel = best.o;
     }
     if (reel) { const dx = reel.x - b.x, dy = reel.y - 6 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * BND.REEL; b.vy = dy / d * BND.REEL; if (b.wallP && Math.sign(dx) === b.wallP) b.vy = -BND.REEL; b.g = false; b.on = null; b.onM = -1; b.reel = reel.id; if (Math.abs(dx) > 4) b.face = dx > 0 ? 1 : -1; }
@@ -544,7 +544,7 @@
     g.n = g.ids.length;
   }
   function bndMutRestart(st) { const g = st.g; g.vote = {}; g.on = {}; g.key = null; g.cp = 0; g.rs = 0; g.lf = 0; g.cf = 0; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
-  function bndMutGo(st, lv) { const g = st.g; g.lv = clamp(lv, 0, bndCnt(g) - 1); g.tt = 0; bndMutRestart(st); for (const id in g.falls) delete g.falls[id]; } // 房主选关
+  function bndMutGo(st, lv) { const g = st.g; if (lv >= 40) g.r = 2; g.lv = clamp(lv, 0, bndCnt(g) - 1); g.tt = 0; bndMutRestart(st); for (const id in g.falls) delete g.falls[id]; } // 房主选关
   function bndWarp(lv) { if (role === 'host') bndSave(st => { const g = st.g; if (!g || !g.v || g.ph === 'over') return false; bndMutGo(st, lv); }, saveSure); }
   function bndEnd() { if (role === 'host') bndSave(st => { const g = st.g; if (!g || g.ph !== 'play') return false; g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)); if ((g.res || []).some(r => r && !r.skip) && hum.length) awardTeam(st, hum, 2); }, saveSure); } // 收工：看成绩
   function bndVote(kind) { // 投票：这关重来 / 跳过（房主按了马上算；其他人过半才算）
@@ -674,7 +674,7 @@
       if (ids.filter(id => !isBot(id)).length <= 1 && !o.min2) while (ids.length < 3) ids.push(bot()); // 一个人玩：加电脑队友，凑 3 个
       while (ids.length < 2) ids.push(bot());
       const w = bndWant && Date.now() - bndWant.at < 20000 ? bndWant.lv : +o.lv ? +o.lv - 1 : bndNextAt(), lv = clamp(w, 0, BND_BUILT - 1); if (st.opts && st.opts.bond) st.opts.bond.lv = 0; // 选过一次就回到「接着上次」
-      return { v: 2, l0: lv, pg: bndProg().best, ids, n: ids.length, seed: Math.floor(Math.random() * 1e9), lv, ph: 'play', cp: 0, rs: 0, rn: 0, lf: 0, on: {}, key: null, falls: {}, eat: {}, ate: {}, res: [], vote: {}, t0: Date.now() };
+      return { v: 2, r: 2, l0: lv, pg: bndProg().best, ids, n: ids.length, seed: Math.floor(Math.random() * 1e9), lv, ph: 'play', cp: 0, rs: 0, rn: 0, lf: 0, on: {}, key: null, falls: {}, eat: {}, ate: {}, res: [], vote: {}, t0: Date.now() };
     },
     view: st => st.g, stop: bndStop,
     onMsg(m) {
