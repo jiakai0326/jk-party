@@ -38,5 +38,5 @@ const PART = process.argv[2] || 'abcd', { boot, client, sleep, done } = require(
     await Y('pass', { h: idA, x: idB, c: 2, nd: 6 }); await snap(a, '32pass', 'pls'); await snap(b, '32passb', 'pl'); await Y('jump', { c: 1, p: {}, ls: 0 }); await snap(a, '33jump', 'pls'); await Y('dark', { a: 1, n: idB }); await snap(a, '34dark', 'pl'); await snap(b, '34darkb', 'pl');
     await go({}, { at: 1, mx: 1, s: {}, x: 0, u: {} }); await a.page.click('#plqTu'); await sleep(500); await fly(); await put({ t: 60, hp: 0.3, f: [[70, 0, 0, 1, 0]], fu: { f70: 99 } }, 1); say('没命 → 结果卡', await until(async () => (await G(b)).ph === 'over', 20000)); await sleep(1500); await snap(a, '40dead', 'pls'); await snap(b, '40deadb', 'm'); await until(async () => (await G(a)).ph === 'fly', 20000); await until(() => X(a, () => window.__party.x('pln').w.t > 0.2), 40000); const g = await G(a); await put({ t: g.T + 15.5, hp: 62 }, 1); say('飞到 → 结果卡', await until(async () => (await G(a)).ph === 'over' && (await G(a)).res.ok === 1, 30000)); await sleep(2500); await snap(a, '41win', 'pls'); await snap(b, '41winb', 'm');
   }
-  done(bad);
-})().catch(e => { console.error(e); process.exit(1); });
+  const e = await done([a, b]); say('没有错误', !e.length, JSON.stringify(e).slice(0, 700)); console.log(bad ? `FAIL ${bad}` : 'ALL OK'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error('FAIL ERR', e); process.exit(1); });
