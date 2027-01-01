@@ -3,25 +3,26 @@
   //   在哪里坏（机长的故障板）· 怎样修（答案，在 who 的手机）· 谁修得到（每个人会的机器不一样，w.rl）
   // 每种机器的玩法都不同：剪线、转阀门、对频率、打密码、打水泵、转螺丝。房主算（w.jb 在整份世界里），答案对不对由做的人的手机看
   const PLJ = {
-    TTL: 46, PAY: 30, MISS: 9,
+    TTL: 46, PAY: 30, MISS: 34, NO: 3, X: 3,
     K: { // x,z = 站哪里；fx,fz = 机器在哪里
       wire: { n: '电箱', i: '⚡', v: '剪线', x: 2.35, z: 1.7, fx: 2.95, fz: 1.7 }, dial: { n: '水管', i: '🚰', v: '转阀门', x: -2.35, z: -1.7, fx: -2.95, fz: -1.7 },
       freq: { n: '收音机', i: '📻', v: '对频率', x: -0.95, z: -6.2, fx: -1.35, fz: -6.5 }, code: { n: '电脑', i: '💻', v: '打密码', x: 0.95, z: -6.2, fx: 1.35, fz: -6.5 },
       pump: { n: '水泵', i: '💧', v: '打水', x: 0, z: 8.35, fx: 0, fz: 8.8 },
       sym: { n: '怪机器', i: '👽', v: '按怪图案', x: 2.35, z: -1.7, fx: 2.95, fz: -1.7 }, maze: { n: '通风管', i: '🌀', v: '走管子', x: 0, z: 2.7, fx: 0, fz: 3.5 },
+      med: { n: '生病的乘客', i: '🤒', v: '喂药', x: -1.7, z: 1.95, fx: -2.6, fz: 1.95 },
       gear: { n: '轮子', i: '🛞', v: '放轮子', x: 0.75, z: -7.4, fx: 0.75, fz: -8.3, co: 1, ttl: 14 }, flap: { n: '襟翼', i: '🎚️', v: '调襟翼', x: 0.75, z: -7.4, fx: 0.75, fz: -8.3, co: 1, ttl: 14 },
     },
     WC: [['红', '#e8473f'], ['黄', '#ffcf3a'], ['蓝', '#3f86e8'], ['绿', '#3fb56a'], ['白', '#f4f0e6'], ['紫', '#9a5ae0']],
-    TT: (G, j) => (PLJ.K[j.k].ttl || PLJ.TTL) + 7 * plrUp(G, 'time'),
-    BAD: { gear: '没有放轮子，肚子擦地！', flap: '襟翼没调好，飞机歪了！', wire: '电箱爆了，起火！', dial: '水管爆了，满地是水！', freq: '听不到塔台，飞进乱流！', code: '电脑死机，飞机乱晃！', pump: '机油漏光，引擎坏了！', sym: '怪机器乱叫，乘客全部站起来！', maze: '通风管塞住，冒烟了！' },
+    TT: (G, j) => (PLJ.K[j.k].ttl || ((G.tr | 0) === 1 ? 30 : PLJ.TTL)) + 7 * plrUp(G, 'time'),
+    BAD: { med: '他吐了满地，大家都晕了！', gear: '没有放轮子，肚子擦地！', flap: '襟翼没调好，飞机歪了！', wire: '电箱爆了，起火！', dial: '水管爆了，满地是水！', freq: '听不到塔台，飞进乱流！', code: '电脑死机，飞机乱晃！', pump: '机油漏光，引擎坏了！', sym: '怪机器乱叫，乘客全部站起来！', maze: '通风管塞住，冒烟了！' },
   };
   const PLJ_KS = Object.keys(PLJ.K).filter(k => !PLJ.K[k].co);
   function pljAns(k, r) { // 出一题
     if (k === 'wire') { const L = [0, 1, 2, 3, 4, 5].map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); return { a: L.slice(0, 3), l: L.map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]) }; }
     if (k === 'sym') { const L = PLX.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]).slice(0, 6); return { a: L.slice(0, 3), l: L.map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]) }; } if (k === 'maze') { let a = ''; for (let i = 0; i < 12; i++) { a = plvNew(r); const n = plvPath(a).length; if (n >= 7 && n <= 13) break; } return { a }; }
-    if (k === 'gear') return { a: 1 }; if (k === 'flap') return { a: 5 * (1 + Math.floor(r() * 8)) }; if (k === 'dial') return { a: 1 + Math.floor(r() * 11) }; if (k === 'freq') return { a: 880 + Math.floor(r() * 200) }; if (k === 'code') return { a: String(1000 + Math.floor(r() * 9000)) }; return { a: 14 + Math.floor(r() * 9) };
+    if (k === 'med') { const L = [0, 1, 2, 3, 4, 5].map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); return { a: L.slice(0, 3), l: L.map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]) }; } if (k === 'gear') return { a: 1 }; if (k === 'flap') return { a: 5 * (1 + Math.floor(r() * 8)) }; if (k === 'dial') return { a: 1 + Math.floor(r() * 11) }; if (k === 'freq') return { a: 880 + Math.floor(r() * 200) }; if (k === 'code') return { a: String(1000 + Math.floor(r() * 9000)) }; return { a: 14 + Math.floor(r() * 9) };
   }
-  const pljSay = j => j.k === 'sym' ? j.a.map(i => PLX[i][0]).join(' → ') : j.k === 'maze' ? plvSay(j.a) : j.k === 'gear' ? '拉到底，不要放手' : j.k === 'flap' ? `推到 ${j.a} 度` : j.k === 'wire' ? '剪 ' + j.a.map(i => PLJ.WC[i][0]).join(' → ') : j.k === 'dial' ? `转去 ${j.a} 点` : j.k === 'freq' ? `调到 ${(j.a / 10).toFixed(1)}` : j.k === 'code' ? `密码 ${j.a.split('').join(' ')}` : `打 ${j.a} 下，不多不少`;
+  const PLJ_MD = [['🍵', '绿茶'], ['🧊', '冰块'], ['💊', '药丸'], ['🍯', '蜂蜜'], ['🧄', '大蒜'], ['🧪', '药水']], pljSay = j => j.k === 'med' ? '先' + j.a.map(i => PLJ_MD[i][1]).join('，再') : j.k === 'sym' ? j.a.map(i => PLX[i][0]).join(' → ') : j.k === 'maze' ? plvSay(j.a) : j.k === 'gear' ? '拉到底，不要放手' : j.k === 'flap' ? `推到 ${j.a} 度` : j.k === 'wire' ? '剪 ' + j.a.map(i => PLJ.WC[i][0]).join(' → ') : j.k === 'dial' ? `转去 ${j.a} 点` : j.k === 'freq' ? `调到 ${(j.a / 10).toFixed(1)}` : j.k === 'code' ? `密码 ${j.a.split('').join(' ')}` : `打 ${j.a} 下，不多不少`;
   function pljRoles(ids, seed) { // 每种机器分给一个人（人少：一个人会几种；人多：两个人会同一种）
     const r = rng32(seed + 21), L = ids.map(id => [r(), id]).sort((a, b) => a[0] - b[0]).map(q => q[1]), rl = {}; for (const id of ids) rl[id] = []; const n = Math.max(PLJ_KS.length, L.length); for (let i = 0; i < n; i++) rl[L[i % L.length]].push(PLJ_KS[i % PLJ_KS.length]); return rl;
   }
@@ -30,9 +31,9 @@
   // ───── 房主：几时坏、多久没修会怎样 ─────
   function pljHost(h, G, dt, up) {
     const w = h.w, n = G.ids.length, T = G.T || PLN_T.m, K = plnK(G).k; if (!w.rl) w.rl = pljRoles(G.ids, G.seed); if (G.nj || !up || n < 2) return; pljCo(h, G); w.jn = (w.jn == null ? 9 : w.jn) - dt;
-    if (w.jn <= 0 && w.t < T - 16) { const cap = clamp(Math.floor(n / 2), 1, 3); w.jn = 1.5; if (w.jb.length < cap && !w.bg && !w.py && pljNew(h, G)) w.jn = Math.max(7, 19 - n * 1.3) / K * (0.8 + Math.random() * 0.4); }
+    if (w.jn <= 0 && w.t < T - 16) { const cap = (G.tr | 0) === 1 ? 1 : clamp(Math.floor(n / 2), 1, 3); w.jn = 1.5; if (w.jb.length < cap && !w.bg && !w.py && pljNew(h, G)) w.jn = Math.max(7, 19 - n * 1.3) / K * (0.8 + Math.random() * 0.4); }
     for (const j of w.jb.slice()) { j.t += dt * (plyPn(w) ? 0.3 : 1); if (plnPc(j.who)) { const c = PLJ.K[j.k], nr = G.ids.some(id => id !== w.pi && h.p[id] && plnD(h.p[id], c.x, c.z) < 1.6 && pljCan(w, id, j.k)); if (nr && j.t > (j.sn || 0)) { j.sn = j.t + 6; j.sh++; } } if (w.pi && plnPc(w.pi) && !j.lo && j.t > 2.5) j.lo = 1; if (j.t > 16) j.lo = 1; if (j.t < PLJ.TT(G, j)) continue;
-      w.jb = w.jb.filter(q => q !== j); plnHurt(h, PLJ.MISS, 'job'); w.je = [w.je[0] + 1, j.k]; if (j.k === 'wire') { plnFire(h, 1.1, 1.4); plnFire(h); } else if (j.k === 'sym') { plnStand(h); plnStand(h); } else if (j.k === 'maze') { plnFire(h, 0, 3.4); plnJolt(h, 0.5); } else if (j.k === 'dial') { plnWet(h, -0.7, -1.4); plnWet(h, 0.3, 0.6); plnWet(h, -0.2, 2.6); } else if (j.k === 'pump') { const s = Math.random() < 0.5 ? 0 : 1; if (!w.e[s][0]) w.e[s] = [1, 0]; } else plnJolt(h, 1.1); }
+      w.jb = w.jb.filter(q => q !== j); plnHurt(h, PLJ.MISS, 'job'); w.je = [w.je[0] + 1, j.k]; if (j.k === 'wire') { plnFire(h, 1.1, 1.4); plnFire(h); } else if (j.k === 'sym') { plnStand(h); plnStand(h); } else if (j.k === 'maze') { plnFire(h, 0, 3.4); plnJolt(h, 0.5); } else if (j.k === 'dial' || j.k === 'med') { plnWet(h, -0.7, -1.4); plnWet(h, 0.3, 0.6); plnWet(h, -0.2, 2.6); } else if (j.k === 'pump') { const s = Math.random() < 0.5 ? 0 : 1; if (!w.e[s][0]) w.e[s] = [1, 0]; } else plnJolt(h, 1.1); }
   }
   function pljCo(h, G) { // 起飞、降落：副机长要做的（坐前面右边那张）
     const w = h.w, T = G.T || PLN_T.m, add = (n, k, t) => { if (w.t < t || w.t > t + 6 || ((w.co || 0) & n)) return; w.co = (w.co || 0) | n; w.jb.push({ id: w.nf++, k, ...pljAns(k, Math.random), who: w.pi || G.ids[0], t: 0, sh: 0, lo: 0 }); }; if (!(G.ev || {}).co) return; add(1, 'flap', 1.5); add(2, 'gear', T + 0.6); add(4, 'flap', T + 3);
@@ -43,10 +44,10 @@
   }
   function pljDo(h, id, k, i) { // 做好了 jok / 做错了 jno / 把答案喊出来 jsh
     const w = h.w, p = h.p[id], j = w.jb.find(q => q.id === i); if (!j) return; if (k === 'jsh') { if (j.who === id) j.sh++; return; } const c = PLJ.K[j.k]; if (w.pi === id || plnD(p, c.x, c.z) > 2.6 || !pljCan(w, id, j.k)) return;
-    if (k === 'jok') { w.jb = w.jb.filter(q => q !== j); plnHeal(w, 2); w.jd = (w.jd || 0) + 1; plnStat(w, id, 'jb'); if (j.who !== id) plnStat(w, j.who, 'js'); } else { plnHurt(h, 1, 'jno'); plnStat(w, id, 'jx'); }
+    if (k === 'jok') { w.jb = w.jb.filter(q => q !== j); plnHeal(w, 2); w.jd = (w.jd || 0) + 1; plnStat(w, id, 'jb'); if (j.who !== id) plnStat(w, j.who, 'js'); } else { if ((j.lk || 0) > w.t) return; j.lk = w.t + 0.8; j.x = (j.x || 0) + 1; plnHurt(h, PLJ.NO, 'jno'); plnStat(w, id, 'jx'); if (j.x >= PLJ.X) j.t = 1e4; /* 同一台修错三次就爆 */ }
   }
-  const pljSnap = w => ({ jb: w.jb.map(j => [j.id, j.k, j.a, j.l || 0, j.who, Math.round(j.t * 10) / 10, j.sh, j.lo]), rl: w.rl, je: w.je, jd: w.jd || 0, jn: Math.round((w.jn == null ? 9 : w.jn) * 10) / 10 });
-  const pljIn = (w, m) => { if (!m.jb) return; w.jb = m.jb.map(q => ({ id: q[0], k: q[1], a: q[2], l: q[3] || undefined, who: q[4], t: q[5], sh: q[6], lo: q[7] })); w.rl = m.rl; w.je = m.je; w.jd = m.jd; w.jn = m.jn; };
+  const pljSnap = w => ({ jb: w.jb.map(j => [j.id, j.k, j.a, j.l || 0, j.who, Math.round(j.t * 10) / 10, Math.round(j.sh), j.lo, j.x || 0]), rl: w.rl, je: w.je, jd: w.jd || 0, jn: Math.round((w.jn == null ? 9 : w.jn) * 10) / 10 });
+  const pljIn = (w, m) => { if (!m.jb) return; w.jb = m.jb.map(q => ({ id: q[0], k: q[1], a: q[2], l: q[3] || undefined, who: q[4], t: q[5], sh: q[6], lo: q[7], x: q[8] || 0 })); w.rl = m.rl; w.je = m.je; w.jd = m.jd; w.jn = m.jn; };
 
   // ───── 机器的面板：每种玩法都不同 ─────
   const pljNm = id => (id === me.id ? '你' : pname(id).slice(0, 6)), pljWho = (w, k) => Object.keys(w.rl || {}).filter(id => w.rl[id].includes(k) && id !== w.pi).map(pljNm).join(' / ') || '谁都可以';
@@ -59,7 +60,7 @@
     const c = PLJ.K[j.k], hd = `<b>${c.i} ${c.co ? c.v : c.n}`; if (!pljCan(w, me.id, j.k)) { el.innerHTML = `<div class="plj x">${hd}<small>你不会修这个</small></b><p>快叫 <u>${esc(pljWho(w, j.k))}</u> 来！</p></div>`; return; }
     const s = (h.jp = { id: j.id, k: j.k, v: j.k === 'dial' ? 12 : j.k === 'freq' ? 880 + ((j.a - 880) + 110) % 200 : 0, t: '' }), tip = j.who === me.id ? (/^(sym|maze)$/.test(j.k) ? '照你上面那张图做' : pljSay(j)) : `不懂怎样修？问大家谁看得到`; let h2 = '';
     if (j.k === 'wire') h2 = `<div class="plj-wr">${j.l.map(i => `<button data-w="${i}" style="--c:${PLJ.WC[i][1]}"><i></i>${PLJ.WC[i][0]}</button>`).join('')}</div>`;
-    else if (j.k === 'sym' || j.k === 'maze') h2 = plxHtml(j);
+    else if (j.k === 'med') h2 = `<div class="plj-md">${j.l.map(i => `<button data-w="${i}"><i>${PLJ_MD[i][0]}</i>${PLJ_MD[i][1]}</button>`).join('')}</div>`; else if (j.k === 'sym' || j.k === 'maze') h2 = plxHtml(j);
     else if (j.k === 'dial') h2 = '<div class="plj-d" id="pljD"><i></i><em>12</em></div><button class="ok" id="pljB">好了</button>';
     else if (j.k === 'freq') h2 = '<div class="plj-f"><em id="pljV"></em><div id="pljF"><i></i></div></div><button class="ok" id="pljB">好了</button>';
     else if (j.k === 'gear') h2 = '<div class="plj-pu"><div id="pljU"><i></i></div><em id="pljV" style="font-size:20px">往下拉</em></div>'; else if (j.k === 'flap') h2 = '<div class="plj-f"><em id="pljV"></em><div id="pljF"><i></i></div></div><button class="ok" id="pljB">好了</button>';
@@ -68,7 +69,7 @@
     el.innerHTML = `<div class="plj ${j.k}">${hd}<small>${tip}</small></b>${h2}</div>`; if (j.k === 'sym' || j.k === 'maze') { plxPanel(h, el, j, s); return; } if (j.k === 'gear') { let t0 = 0; pljDrag($('#pljU'), (x, y) => { const q = clamp(y, 0, 1), i = $('#pljU i'); if (i) i.style.top = q * 100 + '%'; if (q > 0.86) { if (!t0) { t0 = 1; sfx.pop(); clearTimeout(s.tm); s.tm = setTimeout(() => { if (h.jp === s) pljOk(h); }, 1100); $('#pljV').textContent = '不要放手'; } } else if (t0) { t0 = 0; clearTimeout(s.tm); $('#pljV').textContent = '再拉到底'; } }, () => { if (t0 && !s.dn) { t0 = 0; clearTimeout(s.tm); const i = $('#pljU i'); if (i) i.style.top = '0%'; $('#pljV').textContent = '放太早了'; } }); return; }
     if (j.k === 'flap') { const vv = $('#pljV'), F = $('#pljF'), f = () => { vv.textContent = s.v + '°'; const i = $('#pljF i'); if (i) i.style.left = s.v / 45 * 100 + '%'; }; f(); pljDrag(F, x => { const q = clamp(Math.round(clamp(x, 0, 1) * 9) * 5, 0, 45); if (q !== s.v) { s.v = q; f(); sfx.tick(); } }); }
     const V = $('#pljV'), bt = $('#pljB'), nxt = v => { if (String(v) === String(j.a)) pljOk(h); else pljNo(h); }; if (bt) bt.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); nxt(s.v); };
-    if (j.k === 'wire') el.querySelectorAll('[data-w]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (s.dn || b.classList.contains('cut')) return; if (+b.dataset.w === j.a[s.v]) { b.classList.add('cut'); sfx.pop(); s.v++; if (s.v >= j.a.length) pljOk(h); } else { s.v = 0; el.querySelectorAll('.cut').forEach(q => q.classList.remove('cut')); pljNo(h, '剪错了！<small>重头来，照顺序剪</small>'); } }));
+    if (j.k === 'wire' || j.k === 'med') el.querySelectorAll('[data-w]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (s.dn || b.classList.contains('cut')) return; if (+b.dataset.w === j.a[s.v]) { b.classList.add('cut'); sfx.pop(); s.v++; if (s.v >= j.a.length) pljOk(h); } else { s.v = 0; el.querySelectorAll('.cut').forEach(q => q.classList.remove('cut')); pljNo(h, j.k === 'med' ? '喂错了！<small>重头来，照顺序喂</small>' : '剪错了！<small>重头来，照顺序剪</small>'); } }));
     if (j.k === 'dial') pljDrag($('#pljD'), (x, y) => { let q = Math.round(Math.atan2(x - 0.5, 0.5 - y) / (Math.PI / 6)); q = ((q % 12) + 12) % 12 || 12; if (q !== s.v) { s.v = q; sfx.tick(); const i = $('#pljD i'), m = $('#pljD em'); if (i) i.style.transform = `rotate(${q * 30}deg)`; if (m) m.textContent = q; } });
     if (j.k === 'freq') { const f = () => { if (V) V.textContent = (s.v / 10).toFixed(1); const i = $('#pljF i'); if (i) i.style.left = (s.v - 880) / 2 + '%'; }; f(); pljDrag($('#pljF'), x => { const q = Math.round(clamp(x, 0, 1) * 200) + 880; if (q !== s.v) { s.v = q; f(); if (q % 5 === 0) sfx.tick(); } }, () => {}); s.f = f; const F = $('.plj-f'); if (F) { const a = document.createElement('div'); a.className = 'plj-s'; a.innerHTML = '<button>－</button><button>＋</button>'; F.appendChild(a); a.querySelectorAll('button').forEach((b, i) => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); s.v = clamp(s.v + (i ? 1 : -1), 880, 1080); f(); sfx.tick(); })); } }
     if (j.k === 'code') el.querySelectorAll('[data-n]').forEach(b => (b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (s.dn) return; sfx.tap(); s.t = b.dataset.n === '⌫' ? s.t.slice(0, -1) : (s.t + b.dataset.n).slice(0, 4); V.textContent = (s.t + '____').slice(0, 4).split('').join(' '); if (s.t.length === 4) { const v = s.t; s.t = ''; setTimeout(() => { if (h.jp === s) { { const eg = ['8888', '6666', '1234'].indexOf(v); if (eg >= 0) plnSend1('egg', eg); } nxt(v); if (!s.dn) V.textContent = '_ _ _ _'; } }, 160); } }));
