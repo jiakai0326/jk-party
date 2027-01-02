@@ -4,7 +4,7 @@
   //   frz 地板漏电：只有一个人看得到红灯，喊停就要停 · pin 密码锁：每个人一个数字，念给按密码的人
   // 规矩：新东西全部放在 y.N 里面。送出去的时候 k 写成 dark、真的名字写在 k2：旧手机（还没更新的）读到也不会坏；有旧手机在玩的时候房主根本不会出这几样
   Object.assign(PLY.K, { bal: { n: '飞机歪了', i: '⚖️', d: 32, s: '只有一个人知道两边各站几个人，听他喊' }, num: { n: '头上的号码', i: '🔢', d: 32, s: '你看不到自己的号码，问别人，站去那个圈' }, frz: { n: '地板漏电', i: '⚡', d: 32, s: '有人喊停就不要动，走去黄色的地板' }, pin: { n: '密码锁', i: '🔐', d: 34, pn: 1, s: '每个人看到一个数字，念给按密码的人' } });
-  const P10 = { V: 3, X: 0.5, HB: 1.3, BR: 3, NR: 2, NH: 0.6, R: 0.95, GR: 0.8, XM: 5, PR: 2, Z: [[-4.9, 3, 2.5], [6.9, 3.4, 5.8]], // V 这一版看得懂的大事 · HB 两边站对要撑几秒 · GR 红灯以后还可以动几秒 · XM 被电几次就输 · Z 黄色地板 [中间 z, 多长, 多宽]
+  const P10 = { V: 3, X: 0.5, HB: 1.6, FH: 1.5, BR: 3, NR: 2, NH: 0.6, R: 0.95, GR: 0.8, XM: 5, PR: 2, Z: [[-4.9, 3, 2.5], [6.9, 3.4, 5.8]], // V 这一版看得懂的大事 · HB 两边站对要撑几秒 · FH 漏电：全部人在黄地板站几秒 · GR 红灯以后还可以动几秒 · XM 被电几次就输 · Z 黄色地板 [中间 z, 多长, 多宽]
     S: [[-1.7, -1.4], [1.7, -1.4], [-1.3, 1], [1.7, 1.2], [0, -0.3], [-1.7, 5.5], [1.7, 5.5], [0.1, 6.9], [1.7, 7.7], [0, 5.3]], C: ['#ff6d5a', '#4f9dff', '#ffc23d', '#2fd1a8', '#c78bff', '#ff9ad0', '#8fd14f', '#ffa24a', '#6fd3ff', '#e0e4f4'] };
   const p10Is = k => k === 'bal' || k === 'num' || k === 'frz' || k === 'pin', p10Bd = w => !!(w.py && w.py.N && w.py.t > 0), p10Rn = a => a[Math.floor(Math.random() * a.length)];
   const p10Ok = (h, G) => G.ids.every(id => isBot(id) || id === me.id || ((h.p[id] || {}).vr | 0) >= P10.V); // 每部手机都是新版才出（锁屏的也算：它随时会回来）
@@ -25,7 +25,7 @@
     else if (y.k === 'frz') {
       N.q -= dt; if (N.q <= 0) { N.p = N.p ? 0 : 1; N.q = N.p ? 2 + Math.random() * 0.9 : 2.4 + Math.random() * 1.6; N.rt = 0; } const M = L.filter(id => id !== y.n);
       if (N.p && N.rt > P10.GR) for (const id of M) { const p = h.p[id]; if (p.st > 0 || Math.hypot(p.ux || 0, p.uz || 0) < 0.3 || p10In(p, N.z)) { N.m[id] = Math.min(0, N.m[id] || 0); continue; } N.m[id] = (N.m[id] || 0) + dt; if (N.m[id] > 0.25) { N.m[id] = -1; N.x++; w.zp = [(w.zp ? w.zp[0] : 0) + 1, id]; plnHurt(h, 2, 'zap'); if (plnMine(h, id)) { p.st = 1.1; p.u = null; } if (N.x >= P10.XM) { plyEnd(h, 0); return 1; } } }
-      N.g = M.filter(id => p10In(h.p[id], N.z)).length; N.h = M.length && N.g >= y.L.filter(id => id !== y.n).length ? N.h + dt : 0; if (N.h > 0.5) { for (const id of M) plnStat(w, id, 'yl'); plnStat(w, y.n, 'yl', 2); plyEnd(h, 1); }
+      N.g = M.filter(id => p10In(h.p[id], N.z)).length; N.h = M.length && N.g >= y.L.filter(id => id !== y.n).length ? N.h + dt : 0; if (N.h > P10.FH) { for (const id of M) plnStat(w, id, 'yl'); plnStat(w, y.n, 'yl', 2); plyEnd(h, 1); }
     } else { N.bt = (N.bt || 0) + dt; if (bot(y.n) && N.bt > 6) p10Pin(h, G, y.n, +N.c); }
     if (w.py && w.py.N && y.k !== 'pin' && y.k !== 'num' && bot(y.n) && y.t > 1) { const E = (y.k === 'frz' ? [] : y.L).filter(id => !bot(id)); if (E.length > 1) y.n = E[0]; } return 1; // 知道答案的人不见了（锁屏）：换一个真人看
   }
