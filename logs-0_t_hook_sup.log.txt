@@ -1,0 +1,48 @@
+ok   1 final = the two winners, support card opened {"at":1798889338723,"pick":{"bot256wttw":"5l8xr0qs"},"go":0,"ab":["mrusthr2","5l8xr0qs"]}
+ok   1 computer already picked a side, humans not yet 
+ok   1 supporter gets two buttons, finalists cannot vote 
+ok   1 big pictures drawn 
+ok   1 while choosing: clock stands still, nobody fights -9 -9 -9
+ok   1 finalists do not move yet 
+ok   1 card fits 390x844 
+ok   1 card fits 844x390 
+ok   1 card fits 320x568 
+ok   1 card fits 667x375 
+ok   1 finalist card fits portrait + landscape 
+ok   1 nobody has picked: still waiting (well inside 12 s) 15.2
+ok   1 tap one side = support him 
+ok   1 everybody picked → starts right away, no 12 s wait 144
+ok   1 countdown starts fresh after the card -6.211600000000006
+ok   1 fight runs on all three 
+ok   1 top strip for everyone, cheer button only for the supporter 
+ok   1 supporter: stick hidden (room for the cheer button), finalist keeps it 
+ok   1 strip + cheer fit 390x844 
+ok   1 strip + cheer fit 844x390 
+ok   1 strip + cheer fit 320x568 
+ok   1 strip + cheer fit 667x375 
+ok   1 finalist strip covers nothing 
+ok   1 mashing the button: at most one cheer per 0.6 s 28 taps → 3
+ok   1 the others see the same cheers 1 4 4 4
+ok   1 flood of cheers: never more than 12 on screen 12
+ok   1 a cheer for the wrong side / from a finalist is ignored 
+ok   1 cheering does not touch the fight 
+ok   1 total saved into the room now and then (not every tap) {"5l8xr0qs":3,"mrusthr2":1}
+ok   1 final 1:0, support stays open 
+ok   1 champion 
+ok   1 result card: who backed the winner [{"t":"🎉 支持对了：我 · 📣 加油 50 次","ok":true},{"t":"🎉 支持对了：小美 · 📣 加油 50 次","ok":true}]
+ok   1 result line fits 390x844 {"t":"🎉 支持对了：我 · 📣 加油 50 次","ok":true}
+ok   1 result line fits 844x390 {"t":"🎉 支持对了：我 · 📣 加油 50 次","ok":true}
+ok   1 result line fits 320x568 {"t":"🎉 支持对了：我 · 📣 加油 50 次","ok":true}
+ok   1 result line fits 667x375 {"t":"🎉 支持对了：我 · 📣 加油 50 次","ok":true}
+ok   2 second game: card opens again, stick is back 
+ok   2 nobody picks: starts by itself when time is up 5.0
+ok   2 fight runs 
+ok   2 the one who did not pick: strip yes, no cheer button, cannot cheer 
+ok   2 result card: only the computer may have been right, never the one who did not pick 😅 这次没有人支持对 · 📣 加油 2 次
+ok   3 host locked his phone on the card 
+ok   3 host asleep: somebody else starts the final on time 7.3
+ok   3 final runs for the ones awake 
+ok   3 host wakes up: no card left, joins the running final 
+ok   3 supporter reloads the page: strip + cheer button are back 
+ALL OK
+ERRORS []
