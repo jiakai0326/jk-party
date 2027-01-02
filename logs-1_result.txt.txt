@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane_look:e 136s lane 1 | exit 1; 3 FAIL line(s): FAIL 按两个数字：格子有写进去 | will run it again alone
+    | FAIL 按两个数字：格子有写进去
+    | FAIL 按对 → 开锁
+    | FAIL 2
+RERUN t_plane_look:e alone (try 2 of 2) ...
+FAIL t_plane_look:e 137s lane 1 | exit 1; 3 FAIL line(s): FAIL 按两个数字：格子有写进去 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 按两个数字：格子有写进去
+    | FAIL 按对 → 开锁
+    | FAIL 2
+::error title=FAIL t_plane_look e (twice)::second try: exit 1; 3 FAIL line(s): FAIL 按两个数字：格子有写进去%0AFAIL 按两个数字：格子有写进去%0AFAIL 按对 → 开锁%0AFAIL 2%0Afirst try: exit 1; 3 FAIL line(s): FAIL 按两个数字：格子有写进去%0AFAIL 按两个数字：格子有写进去%0AFAIL 按对 → 开锁%0AFAIL 2
+
+REAL FAILURE: t_plane_look:e [exit 1; 3 FAIL line(s): FAIL 按两个数字：格子有写进去]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.6 min
+::error title=RED::FAIL t_plane_look:e 136s%0A4.6 min
+seconds: t_plane_look:e 136
