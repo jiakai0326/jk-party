@@ -145,11 +145,12 @@
     let re = 0; for (let i = 0; i < L.length; i++) { const j = s + i, e = L[i]; if (!Array.isArray(e) || !G.ids[e[2]]) return; if (j > h.log.length) { pigWant(h); break; } if (j < h.log.length) { if (pigSame(h.log[j], e)) continue; if (!host) return; h.log.length = j; re = 1; } h.log.push(e); h.pend = h.pend.filter(q => q.r !== e[5]); if (!re) pigApply(h, G, e, pigT(G) - e[0] < 3); }
     if (re) pigRebuild(h, G);
   }
-  function pigWant(h) { const n = performance.now(); if (n - (h.wa || -1e9) < 500) return; h.wa = n; bcast({ t: 'pigw', id: me.id, n: h.log.length }); }
+  function pigWant(h, all) { const n = performance.now(); if (n - (h.wa || -1e9) < 500) return; h.wa = n; bcast({ t: 'pigw', id: me.id, n: all ? 0 : h.log.length }); }
+  const pigSum = L => { let x = 7; for (const e of L) x = (Math.imul(x, 31) + Math.round(e[0] * 1000) + e[1].charCodeAt(0) * 7 + e[2] * 131 + Math.round(e[3] * 100) * 17) | 0; return x; }; // 整份记录的校验：条数一样、中间不一样也找得出来
 
   // ───── 请求 → 房主加一条记录 ─────
   function pigAsk(h, G, p, k, a, b) { const r = Math.random().toString(36).slice(2, 7); if (role === 'host') return pigDo(h, G, p, k, a, b, r); const q = { r, k, a, b, p, at: performance.now(), n: 0 }; h.pend.push(q); bcast({ t: 'pigq', id: me.id, r, k, a, b }); }
-  function pigAdd(h, G, e) { h.log.push(e); pigApply(h, G, e, 1); if (G.ids.some(id => !isBot(id) && id !== me.id)) bcast({ t: 'pigl', s: Math.max(0, h.log.length - 3), e: h.log.slice(-3), n: h.log.length }); }
+  function pigAdd(h, G, e) { h.log.push(e); pigApply(h, G, e, 1); if (G.ids.some(id => !isBot(id) && id !== me.id)) bcast({ t: 'pigl', id: me.id, s: Math.max(0, h.log.length - 3), e: h.log.slice(-3), n: h.log.length }); }
   function pigDo(h, G, p, k, a, b, r) {
     const t = pigR2(pigT(G)), R = h.R; if (t < 0 || t >= G.T || h.log.some(e => e[5] === r)) return; const bird = R.own[p] >= 0 && !R.eg[p], N = v => pigR2(clamp(+v || 0, -11, 11));
     if (k === 'd') { if (!bird || a !== pigTask(G, p, R.dn[p]) || t - (h.dt[p] || -9) < 1.2) return; h.dt[p] = t; return pigAdd(h, G, [t, 'd', p, a, 0, r]); }
@@ -163,7 +164,7 @@
     if (t >= 0 && t < G.T) for (let p = 0; p < G.ids.length; p++) if (h.R.eg[p] && t >= h.R.eg[p]) {
       const b = h.b[p] || { x: 0, z: 0 }; let best = -1, bd = 1e9; const o = {}; for (let i = 0; i < PIG.N; i++) { if (h.by[i] >= 0 || (h.fly[i] && t > h.fly[i] - 1)) continue; const q = pigNpcAt(h, i, t, o); if (!q || Math.abs(q.x) > PIG.X - 0.2) continue; const d = Math.hypot(q.x - b.x, q.z - b.z) + pigH(i, h.log.length, 3) * 1.2; if (d < bd) { bd = d; best = i; } } if (best >= 0) pigAdd(h, G, [pigR2(t), 'o', p, best, 0, '']);
     }
-    if (!h.solo && n - (h.sl || 0) > 1000) { h.sl = n; bcast({ t: 'pigl', s: Math.max(0, h.log.length - 4), e: h.log.slice(-4), n: h.log.length, hb: 1 }); }
+    if (!h.solo && n - (h.sl || 0) > 1000) { h.sl = n; bcast({ t: 'pigl', id: me.id, s: Math.max(0, h.log.length - 4), e: h.log.slice(-4), n: h.log.length, hb: 1, x: pigSum(h.log) }); }
     if (t >= G.T + PIG.REV) { if (n < (h.eg || 0)) return; h.eg = n + 1500; const R = h.R, seed = G.seed, sc = R.sc.slice(), st2 = { dn: R.dn, ct: R.ct, wr: R.wr, kd: R.kd }, F = pigFacts(G, R, h); saveSure(st => { const g = st.g; if (!g || st.game !== 'pigeon' || g.seed !== seed || g.ph !== 'play') return false; g.ph = 'over'; g.sc = sc; g.st = st2; g.facts = F; g.rank = g.ids.map((_, i) => i).sort((x, y) => sc[y] - sc[x] || st2.ct[y] - st2.ct[x] || st2.dn[y] - st2.dn[x]).map(i => g.ids[i]); award(st, g.rank); }); }
   }
   function pigFacts(G, R, h) { // 好笑的几句。第一句：谁骗到谁
@@ -390,9 +391,9 @@
       if (m.t === 'pigm') { if (pi >= 0 && pi !== h.mi) pigNet(h, G, pi, m.b, t); }
       else if (m.t === 'pigb') { if (host || !Array.isArray(m.b)) return; for (const r of m.b) { const p = r[0]; if (!G.ids[p]) continue; if (p !== h.mi) pigNet(h, G, p, r.slice(1), t); else if (h.nb && r[9] === h.R.own[p]) { h.nb = 0; const b = h.b[p] || (h.b[p] = pigBody()); b.x = +r[2] || 0; b.z = +r[3] || 0; b.a = +r[4] || 0; h.cj = 1; } } }
       else if (m.t === 'pigq') { if (host && pi >= 0) pigDo(h, G, pi, m.k, +m.a || 0, +m.b || 0, String(m.r || '').slice(0, 8)); }
-      else if (m.t === 'pigw') { if (host) { const s = clamp(m.n | 0, 0, h.log.length); bcast({ t: 'pigl', s, e: h.log.slice(s, s + 80), n: h.log.length }); } else if (m.id === S.hostId && h.log.length > (m.n | 0)) bcast({ t: 'pigt', id: me.id, s: m.n | 0, e: h.log.slice(m.n | 0, (m.n | 0) + 80) }); }
+      else if (m.t === 'pigw') { if (host) { const s = clamp(m.n | 0, 0, h.log.length); bcast({ t: 'pigl', id: me.id, s, e: h.log.slice(s, s + 80), n: h.log.length }); } else if (m.id === S.hostId && h.log.length > (m.n | 0)) bcast({ t: 'pigt', id: me.id, s: m.n | 0, e: h.log.slice(m.n | 0, (m.n | 0) + 80) }); }
       else if (m.t === 'pigt') { if (host && h.hs && performance.now() - h.hs < 2500 && Array.isArray(m.e)) pigTake(h, G, m.s | 0, m.e, 0); }
-      else if (m.t === 'pigl') { if (host || !Array.isArray(m.e)) return; pigTake(h, G, m.s | 0, m.e, 1); if (h.log.length < m.n) pigWant(h); if (h.log.length > m.n) { const n = performance.now(); if (!h.lg) h.lg = n; else if (n - h.lg > 3000) { h.lg = 0; h.log.length = m.n | 0; pigRebuild(h, G); } } else h.lg = 0; }
+      else if (m.t === 'pigl') { if (host || !Array.isArray(m.e) || (m.id && m.id !== S.hostId)) return; /* 刚解锁的旧房主还以为自己是房主：不听 */ pigTake(h, G, m.s | 0, m.e, 1); if (m.x != null && h.log.length === m.n && pigSum(h.log) !== m.x) pigWant(h, 1); if (h.log.length < m.n) pigWant(h); if (h.log.length > m.n) { const n = performance.now(); if (!h.lg) h.lg = n; else if (n - h.lg > 3000) { h.lg = 0; h.log.length = m.n | 0; pigRebuild(h, G); } } else h.lg = 0; }
     },
     render(V) {
       const g = V.g; if (!g || !pigVok(g.v)) { pigStop(); return { html: `<div class="cv"><div class="wait">这一局是别的版本开的，请房主回大厅再开一局</div>${role === 'host' ? '<button class="btn" id="pigLobby">回大厅</button>' : ''}</div>`, bind() { on('pigLobby', lobby.toLobby); } }; }

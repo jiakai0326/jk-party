@@ -1,8 +1,8 @@
   // ═════════ 🕊️ 谁是假鸽：天台、夜车站两张地图的样子（3D、2D、任务动画、声音）═════════  规则和位置在 g_pigeon.js 的 PIG_M，老街广场在 g_pigeon3.js
   const PIG_TH1 = { n: '天台傍晚', sky: ['#3f6fc8', '#8fb4ee', '#ffd9b0', '#ffb07a'], fog: ['#f6c9a4', 46, 190], sun: { c: '#ffd49a', i: 2.15, d: [-0.58, 0.62, 0.5], disc: 0 }, hemi: ['#b0b2ff', '#f0a88c', 1.55], rim: '#ffcf98', rimK: 0.4, cloud: ['#fff0e0', '#e6a8a8', 0.94], ncloud: 8,
-    far: [['city', '#c9a4bd', 20, 1], ['city', '#a886b4', 13, 2], ['city', '#86699f', 7, 3]], ground: { k: 'asphalt', a: '#8a7f9c', b: '#7a708e', c: '#a096b0', edge: '#6a6080' }, path: { a: '#8d83a0', b: '#756b8b', c: '#a79db8', e: '#4a4469' }, glow: 0.7, lamps: 0.2 };
+    far: [['city', '#bd98b8', 18, 1], ['city', '#8d70a4', 9, 3]], ground: { k: 'asphalt', a: '#8a7f9c', b: '#7a708e', c: '#a096b0', edge: '#6a6080' }, path: { a: '#8d83a0', b: '#756b8b', c: '#a79db8', e: '#4a4469' }, glow: 0.7, lamps: 0.2 };
   const PIG_TH2 = { n: '夜车站', sky: ['#10163c', '#24306e', '#5b4a92', '#e08a7a'], fog: ['#3a3468', 30, 130], sun: { c: '#c2ccff', i: 1.15, d: [0.45, 0.78, 0.42], disc: 1 }, hemi: ['#a4a8ff', '#c08a98', 1.5], rim: '#ffc890', rimK: 0.45, stars: 1, cloud: ['#5a5290', '#2a2a60', 0.7], ncloud: 4,
-    far: [['city', '#4a4184', 18, 1], ['city', '#353070', 11, 2], ['city', '#252252', 6.5, 3]], ground: { k: 'asphalt', a: '#4f4c7c', b: '#43406e', c: '#5e5a8c', edge: '#35325c' }, path: { a: '#8d83a8', b: '#756b93', c: '#a79dc0', e: '#4a4469' }, glow: 1.1, lamps: 1 };
+    far: [['city', '#463d80', 17, 1], ['city', '#2a2659', 8.5, 3]], ground: { k: 'asphalt', a: '#4f4c7c', b: '#43406e', c: '#5e5a8c', edge: '#35325c' }, path: { a: '#8d83a8', b: '#756b93', c: '#a79dc0', e: '#4a4469' }, glow: 1.1, lamps: 1 };
   const PIG_RX = [-10.7, 1.2, 3.4, 10.7], PIG_RZ = [-8.5, 8.6], PIG_DN = -7; // 两栋楼的屋顶、街在下面 7 米
   const pigRoofY = (x, z) => (z < PIG_RZ[0] - 0.01 || z > PIG_RZ[1] + 0.01 || x < PIG_RX[0] - 0.01 || x > PIG_RX[3] + 0.01 || (x > PIG_RX[1] + 0.01 && x < PIG_RX[2] - 0.01) ? PIG_DN : 0);
 
