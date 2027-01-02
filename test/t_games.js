@@ -13,15 +13,15 @@ if (process.env.CI) process.env.SHOT = '1'; let fails = 0; const say = (t, ok, x
   const tap = async (c, q, w = 300) => { const p = await mid(c, q); await c.page.mouse.click(p.x, p.y); await sleep(w); }; // 卡在抖，用位置点
   const s = await client('shuaideman', global.AUTH_ON ? { init: () => { try { localStorage.setItem('jkp_pw', 'test123'); } catch {} } } : { acct: true }), b = await client('小明'); for (const c of [s, b]) { await c.page.setViewportSize({ width: 375, height: 667 }); await X(c, "NT.set('day')"); }
   // 排好的：勾勾乐当大卡，精选 12 个，墙后有人还没排过（新的），两个收起来
-  const all = await X(s, 'Object.keys(GAMES)'), pre = ['crew', 'dunk', 'hook', 'snipe', 'pool8', 'kart', 'rush', 'hide', 'snakec', 'bow', 'fart', 'spy', 'mind', 'mini'], order = [...pre, ...all.filter(k => !pre.includes(k) && !['wall', 'crown', 'plane'].includes(k))], list = ['crew', 'hook', 'snipe', 'pool8', 'kart', 'rush', 'hide', 'snakec', 'bow', 'fart', 'spy'], score = { hook: 9, crew: 8, dunk: 3, uno: 0 };
+  const all = await X(s, 'Object.keys(GAMES)'), pre = ['crew', 'dunk', 'hook', 'snipe', 'pool8', 'kart', 'rush', 'hide', 'snakec', 'bow', 'fart', 'spy', 'mind', 'mini'], order = [...pre, ...all.filter(k => !pre.includes(k) && !['pigeon', 'wall', 'crown', 'plane'].includes(k))], list = ['crew', 'hook', 'snipe', 'pool8', 'kart', 'rush', 'hide', 'snakec', 'bow', 'fart', 'spy'], score = { hook: 9, crew: 8, dunk: 3, uno: 0 };
   put('featured', { list, order, hero: 'hook', score }); put('hidden', { list: ['uno', 'boss'] }); for (const c of [s, b]) { await X(c, 'adminLoadCfg()'); await home(c); }
 
   // ── 朋友看到的 ──
-  const want = ['hook', 'plane', 'crown', 'wall', ...list.filter(k => k !== 'hook')], K = await cards(b); say('一打开就是「精选」，跟排好的一样：大卡、新游戏、然后照顺序', K.join() === want.join(), K.join());
-  say('大卡是勾勾乐，只有一张；新游戏有「新」，旧的没有', await b.ev(() => { const w = [...document.querySelectorAll('#allTiles .w')], n = [...document.querySelectorAll('#allTiles .nw')]; return w.length === 1 && w[0].dataset.game === 'hook' && n.length === 3 && n.every(e => ['plane', 'crown', 'wall'].includes(e.closest('button').dataset.game)); }));
+  const want = ['hook', 'pigeon', 'plane', 'crown', 'wall', ...list.filter(k => k !== 'hook')], K = await cards(b); say('一打开就是「精选」，跟排好的一样：大卡、新游戏、然后照顺序', K.join() === want.join(), K.join());
+  say('大卡是勾勾乐，只有一张；新游戏有「新」，旧的没有', await b.ev(() => { const w = [...document.querySelectorAll('#allTiles .w')], n = [...document.querySelectorAll('#allTiles .nw')]; return w.length === 1 && w[0].dataset.game === 'hook' && n.length === 4 && n.every(e => ['pigeon', 'plane', 'crown', 'wall'].includes(e.closest('button').dataset.game)); }));
   say('新游戏不用滑就看得到', await b.ev(() => { const r = document.querySelector('#allTiles [data-game=plane] b').getBoundingClientRect(), n = document.querySelector('.gl-nav').getBoundingClientRect(); return scrollY === 0 && r.bottom < n.top; }));
   if (process.env.SHOT) { await sleep(900); await b.shot('gp_day'); }
-  await b.click('#shTabs [data-shc="全部"]', 300); const A = await cards(b); say('「全部」也照排好的，收起来的没有', A.join() === ['hook', 'plane', 'crown', 'wall', ...order.filter(k => !['hook', 'uno', 'boss'].includes(k))].join(), A.slice(0, 9).join());
+  await b.click('#shTabs [data-shc="全部"]', 300); const A = await cards(b); say('「全部」也照排好的，收起来的没有', A.join() === ['hook', 'pigeon', 'plane', 'crown', 'wall', ...order.filter(k => !['hook', 'uno', 'boss'].includes(k))].join(), A.slice(0, 9).join());
   say('不是管理：没有「编辑」、看不到分数', !(await b.has('#aeEdit')) && !(await b.has('.aen')) && !(await b.has('.aex')));
   { const p = await mid(b, T('crew')); await b.page.mouse.move(p.x, p.y); await b.page.mouse.down(); await sleep(800); await b.page.mouse.up(); await sleep(300); say('不是管理：长按也不会进编辑', !(await b.has('.aebar'))); if (await b.has('[data-x]')) await b.click('[data-x]', 200); }
 

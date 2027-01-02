@@ -1,7 +1,7 @@
 // 🧹 离开 3D 游戏要把 WebGL 画面还给手机（2026-12-23）：同一页里把每个 3D 游戏开了又离开，最后一份都不能剩。
 // 部分：node test/t_ctx.js a（前 4 个）/ b（后 4 个 + 选角色）/ 不写 = 全部。CTX_OLD=1：只量，不判（拿旧版来比）。
 const { boot, client, sleep, done } = require('./lib');
-const G = { snipe: ['zj', 'zj3Off'], horde: ['hrd', 'hrd3Off'], rush: ['ob', 'ob3Off'], kart: ['kat', 'kat3Off'], hook: ['gou', 'gou3Off'], cam: ['cm'], hao: ['hm'], bow: ['bw'] };
+const G = { snipe: ['zj', 'zj3Off'], horde: ['hrd', 'hrd3Off'], rush: ['ob', 'ob3Off'], kart: ['kat', 'kat3Off'], hook: ['gou', 'gou3Off'], cam: ['cm'], hao: ['hm'], bow: ['bw'], pigeon: ['pig', 'pig3Off'] };
 const part = process.argv[2], old = !!process.env.CTX_OLD, ks = Object.keys(G).filter((k, i) => !part || (part === 'a') === (i < 4));
 let bad = 0; const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : old ? 'old  ' : 'FAIL ') + t, x); };
 (async () => {
