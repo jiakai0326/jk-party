@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_plane 60s lane 1 | exit 1; 2 FAIL line(s): FAIL   机翼有裂、有人爬出去 | will run it again alone
+    | FAIL   机翼有裂、有人爬出去
+    | FAIL 1
+RERUN t_plane alone (try 2 of 2) ...
+PASSED ON RERUN t_plane 60s lane 1 | first try failed: exit 1; 2 FAIL line(s): FAIL   机翼有裂、有人爬出去 [1/1, 2.0 min]
+::warning title=PASSED ON RERUN t_plane::first try failed: exit 1; 2 FAIL line(s): FAIL   机翼有裂、有人爬出去%0AFAIL   机翼有裂、有人爬出去%0AFAIL 1
+
+PASSED ON RERUN (1): t_plane [first: exit 1; 2 FAIL line(s): FAIL   机翼有裂、有人爬出去]
+RESULT GREEN: 0 passed first time, 1 passed on rerun, 0 failed, 0 not run, 2.0 min
+::notice title=GREEN::PASSED ON RERUN t_plane 60s%0A2.0 min
+seconds: t_plane 60
