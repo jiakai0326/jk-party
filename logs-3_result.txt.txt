@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once pigeon_map:0pw 36s lane 1 | exit 1 | will run it again alone
+    | tri 4event1 [46472,36,"medium"]
+    | TOP {"Mesh":4452,"wkgr":1980,"wk":48361,"wkhalo":100,"wkol":16640,"wkglass":520,"wkfx":640}[["wk",3370],["wkol",3370],["wk",3102],["Mesh",3008],["wk",2648],["wkol",2648],["wk",2430],["wkol",2430],["wkgr",1980],["wk",1760],["wk",1744],["wkol",1744],["wk",1716],
+    | MAX 56096
+    | ERRORS []
+RERUN pigeon_map:0pw alone (try 2 of 2) ...
+FAIL pigeon_map:0pw 34s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | tri 4event1 [53083,39,"medium"]
+    | TOP {"Mesh":4454,"wkgr":1980,"wk":48013,"wkhalo":100,"wkol":16640,"wkglass":520,"wkfx":640}[["wk",3370],["wkol",3370],["wk",3102],["Mesh",3008],["wk",2648],["wkol",2648],["wk",2430],["wkol",2430],["wkgr",1980],["wk",1920],["wk",1744],["wkol",1744],["wk",1716],
+    | MAX 56448
+    | ERRORS []
+::error title=FAIL pigeon_map 0pw (twice)::second try: exit 1%0Atri 4event1 [53083,39,"medium"]%0ATOP {"Mesh":4454,"wkgr":1980,"wk":48013,"wkhalo":100,"wkol":16640,"wkglass":520,"wkfx":640}[["wk",3370],["wkol",3370],["wk",3102],["Mesh",3008],["wk",2648],["wkol",2648],["wk",2430],["wkol",2430],["wkgr",1980],["wk",1920],["wk",1744],["wkol",1744],["wk",1716],%0AMAX 56448%0AERRORS []%0Afirst try: exit 1%0Atri 4event1 [46472,36,"medium"]%0ATOP {"Mesh":4452,"wkgr":1980,"wk":48361,"wkhalo":100,"wkol":16640,"wkglass":520,"wkfx":640}[["wk",3370],["wkol",3370],["wk",3102],["Mesh",3008],["wk",2648],["wkol",2648],["wk",2430],["wkol",2430],["wkgr",1980],["wk",1760],["wk",1744],["wkol",1744],["wk",1716],%0AMAX 56096%0AERRORS []
+
+REAL FAILURE: pigeon_map:0pw [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.2 min
+::error title=RED::FAIL pigeon_map:0pw 36s%0A1.2 min
+seconds: pigeon_map:0pw 36
