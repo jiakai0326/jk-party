@@ -57,9 +57,9 @@
   }
   const gouSupName = (V, id, n) => esc(id === V.you ? '我' : gouCut(pname(id), n));
   function gouSupCard(V, g) { // 决赛开打前：两个大图 VS，点一边
-    const s = g && g.sup; if (!s || s.go || g.ph !== 'play') return ''; const ab = s.ab, fin = ab.includes(V.you), my = s.pick[V.you], tag = fin ? 'div' : 'button';
+    const s = g && g.sup; if (!s || s.go || g.ph !== 'play') return ''; const ab = s.ab, fin = ab.includes(V.you), my = s.pick[V.you], tag = fin ? 'div' : 'button', t0 = fx.tk('gousup:' + g.seed); /* 最后一下的倒地动画先看完（0.9 秒）才盖上来；重画的时候不要再闪 */
     const tile = (id, i) => { const w = gouSupWho(s, id); return `<${tag} class="gsu-t gsu-t${i}${my === id ? ' on' : ''}" data-gsu="${esc(id)}" style="--c:${pcolor(id)}"><span class="gsu-im"><img alt="" data-gsuim="${esc(id)}"${gsuIm[id] ? ` src="${gsuIm[id]}"` : ''}></span><b>${gouSupName(V, id, 6)}</b><em>${w.slice(0, 5).map(k => avatar(k, 'xs')).join('')}<u>${w.length ? '👍 ' + w.length : '还没有人'}</u></em>${fin ? '' : '<small><s>点我支持</s><q>✅ 支持他</q></small>'}</${tag}>`; };
-    return `<div class="gsu-card"><div class="gsu-box"><h3>🏆 决赛<i id="gsuT">${GSUP.T}</i></h3><p>${fin ? `你进决赛了！<b>${gouSupWho(s, V.you).length}</b> 个人支持你` : my ? '选好了，还可以改 · 大家选完就开打' : '你支持谁？点一边'}</p><div class="gsu-vs">${tile(ab[0], 0)}<i class="gsu-x">VS</i>${tile(ab[1], 1)}</div></div></div>`;
+    return `<div class="gsu-card" style="animation:${t0 > 1100 ? 'none' : `gsuIn .25s ${Math.max(0, Math.round(900 - t0))}ms both`}"><div class="gsu-box"><h3>🏆 决赛<i id="gsuT">${GSUP.T}</i></h3><p>${fin ? `你进决赛了！<b>${gouSupWho(s, V.you).length}</b> 个人支持你` : my ? '选好了，还可以改 · 大家选完就开打' : '你支持谁？点一边'}</p><div class="gsu-vs">${tile(ab[0], 0)}<i class="gsu-x">VS</i>${tile(ab[1], 1)}</div></div></div>`;
   }
   function gouSupHud(V, g) { // 决赛中：上面一条（两边谁支持、加油几次）+ 支持的人的大按钮
     const s = g && g.sup; if (!s || !s.go || g.ph !== 'play') return ''; const ab = s.ab, my = s.pick[V.you], fan = my && !ab.includes(V.you), u = gsuS(g);
