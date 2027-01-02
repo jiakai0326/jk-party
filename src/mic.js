@@ -392,7 +392,7 @@
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#micChip')) micSheet(); });
 
   // ───── 名单（presence）：谁开着麦、这台手机有没有声音。很少送：只有变了才送，最快两秒一次 ─────
-  function micMeta0() { return { at: Date.now(), v: 2, pg: p2pPg, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
+  function micMeta0() { return { at: Date.now(), v: 2, nt: 1, /* 看得懂搬家夜班（g_move_n.js），旧版没有这个 */ pg: p2pPg, mic: mic.on ? 1 : 0, au: micAu(), mu: Object.keys(MV.vol).filter(k => MV.vol[k].m && online.has(k)) }; }
   const micMetaKey = m => m.mic + '|' + m.au + '|' + m.mu.join();
   function micAu() { // 1 有声音 / 0 还没点过画面 / 2 切去别的画面了
     if (document.hidden) return 2;

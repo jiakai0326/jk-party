@@ -29,6 +29,11 @@ t_hook_rate:card 21
 t_hook_rate:calc 3
 t_hook_away:6 69
 t_movers_sim 75
+t_movers_night_sim:quick 200
+t_movers_night:play 150
+t_movers_night:mix 240
+t_movers_night:old 120
+t_movers_night:w5,12 120
 t_host 75
 t_hook_rate:live 68
 t_mic_relay 32
