@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.152.0 — 2027-01-02 14:11
+- 街头格斗一起闯关、搬家总动员夜班
+- Previous README: `docs/archive/README_2027-01-02_1411.md`
+
 ## v0.151.0 — 2027-01-02 13:17
 - 新游戏：谁是假鸽
 - Previous README: `docs/archive/README_2027-01-02_1317.md`
