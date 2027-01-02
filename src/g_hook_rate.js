@@ -55,13 +55,16 @@
     const over = g.ph === 'over', by = {}, ff = g.ff || {}, W = g.wins || {}, d = g.rd || {}, n = (o, id) => (o && o[id]) || 0, out = {}; let any = false;
     for (const id of g.ids) {
       const s = (g.rs || {})[id], l = !over && gouRc.seed === g.seed && gouRc.by[id], a = (l && (!s || l[0] > s[0]) ? l : s) || GOU_NO; // 整场完了只看存好的，大家看到一样
-      let won, R;
-      if (g.duel) {
+      let won, R, lm = null;
+      if (g.lg) { // 🏆 小组赛：每一场看 ms（打完就记一次），决赛看 wins
+        const k = g.ids.indexOf(id), fin = g.fin && g.pairs[0].includes(id), o = fin && g.pairs[0].find(x => x !== id); won = 0; R = 0; for (const m of g.lg.ms) { const s = m[0] === k ? 0 : m[1] === k ? 1 : -1; if (s < 0) continue; R++; lm = m; if (m[2] === s) won++; } lm = lm && lm[4] && g.ids[lm[lm[2]]] !== id; /* 最后一场是掉线输的 */
+        if (fin) { won += n(W, id); R += n(W, id) + n(W, o); } if (!over && gouIn(g, id) && !gouLaneOver(g, id)) R += 0.5;
+      } else if (g.duel) {
         const fin = g.fin && g.pairs[0].includes(id), o = fin && g.pairs[0].find(x => x !== id);
         won = n(d.dw, id) + (g.prev && d.ds !== g.stage && g.prev.includes(id) ? 1 : 0) + (Object.values(g.pw || {}).includes(id) ? 1 : 0) + (fin ? n(W, id) : 0);
         R = won + (n(g.wl, id) ? 1 : 0) + (fin ? n(W, o) : 0) + (!over && gouIn(g, id) ? 0.5 : 0);
       } else { won = n(W, gouKey(g, id)); R = over ? g.round : (g.round || 1) - 0.5; }
-      R = Math.max(1, R); const shot = Math.max(a[1] || 0, a[2] || 0), hit = a[2] || 0, away = n(d.aw, id), left = g.duel ? !!ff[id] : !!ff[id] && (away >= R / 2 || ff[id] === g.round);
+      R = Math.max(1, R); const shot = Math.max(a[1] || 0, a[2] || 0), hit = a[2] || 0, away = n(d.aw, id), left = g.lg ? !!(g.fin && g.pairs[0].includes(id) ? ff[id] : lm || away >= R / 2 && away) : g.duel ? !!ff[id] : !!ff[id] && (away >= R / 2 || ff[id] === g.round);
       const x = by[id] = { shot, hit, rate: shot ? Math.round(100 * hit / shot) : 0, ko: n(g.ko, id), hooked: a[3] || 0, down: n(d.dn, id), far: Math.round((a[4] || 0) / 5) / 10, streak: a[5] || 0, save: a[8] || 0, won, score: 0, grade: 'C' };
       if (g.ph !== 'pick') { x.score = gouRateScore(x, R, away, left); x.grade = gouGrade(x.score); } out[id] = left; if (a[0] || x.ko || x.won || x.down) any = true;
     }

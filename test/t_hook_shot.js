@@ -28,7 +28,7 @@ const PORT = { width: 390, height: 760 }, LAND = { width: 844, height: 390 };
     await seq('hurt', '', [[0, `x('gouWind')(b, Math.PI);`]], [0.1, 0.3, 0.5, 0.58, 0.7, 0.9]);
     await seq('ko', 'b.x = 560; b.hp = 8;', [[0, 'g.hitQ = 1;']], [0.06, 0.15, 0.3, 0.6, 1.1]);
   } else if (PART === 'duel') {
-    await X(() => { window.__party.x('GOU').R_TIME = 40; }); await start({ mode: 'duel', fill: true, map: 'my' }, 0); await both('1pick'); await go(); await sleep(900); await shot('2count_p'); await el(3); await shot('3play_p'); await c.page.setViewportSize(LAND); await el(6); await shot('3play_l'); await c.page.setViewportSize(PORT);
+    await X(() => { window.__party.x('GOU').R_TIME = 40; }); await start({ mode: 'duel', fmt: 'ko', fill: true, map: 'my' }, 0); await both('1pick'); await go(); await sleep(900); await shot('2count_p'); await el(3); await shot('3play_p'); await c.page.setViewportSize(LAND); await el(6); await shot('3play_l'); await c.page.setViewportSize(PORT);
     await X(() => { const x = window.__party.x, G = x('gouG')(), g = x('gou'), f = x('gouOpp')(G, window.__party.me.id); g.bots[f].lastBy = window.__party.me.id; g.bots[f].lastK = 'p'; g.bots[f].hp = 0; }); await sleep(1500); await shot('4won_p'); await until(() => X(() => window.__party.x('gouG')().stage > 1 || window.__party.x('gouG')().ph === 'over'), 90000); await sleep(1200); await shot('5walk_p'); await c.page.setViewportSize(LAND); await sleep(400); await shot('5walk_l'); await c.page.setViewportSize(PORT); await el(3); await shot('6final_p');
   } else if (PART === 'end') {
     for (const [k, opt, n] of [['ffa', { mode: 'ffa', map: 'canyon' }, 5]]) { await start(opt, n); await both('1pick'); await go(); await el(2); await shot('2play_p');

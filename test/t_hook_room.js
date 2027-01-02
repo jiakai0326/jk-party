@@ -3,12 +3,12 @@
 // 「真的」由 hook_room.js 另外数（出手的人送了几下、被勾的人的手机收了几下）；局数、打倒、倒下、评分在这里用最简单的写法再算一次
 const { room, rng, clone } = require('./hook_room.js'), N = +process.argv[2] || 12, only = process.argv[3]; let bad = 0; const I = n => ['pa', 'pb', 'pc', 'pd', 'pe', 'pf', 'pg', 'ph'].slice(0, n), pick = (R, a) => a[Math.floor(R() * a.length)];
 const say = (t, ok, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t, typeof x === 'string' ? x : JSON.stringify(x)); };
-const FFA = { mode: 'ffa', pure: true }, TEAM = { mode: 'team', pure: true }, DUEL = { mode: 'duel' };
+const FFA = { mode: 'ffa', pure: true }, TEAM = { mode: 'team', pure: true }, DUEL = { mode: 'duel', fmt: 'ko' }, LG = { mode: 'duel', fmt: 'lg' };
 const CASE = { // cut = 有断线：断线后 3.5 秒内那一两勾分不出来，容许差一点
   '网络好': R => ({ ids: I(2 + Math.floor(R() * 5)), lat: 50 }), '慢 100': R => ({ ids: I(2 + Math.floor(R() * 5)), lat: 100, jit: 40 }), '慢 400': R => ({ ids: I(2 + Math.floor(R() * 3)), lat: 400, jit: 100 }),
   '有两个人直连不到': R => ({ ids: I(3 + Math.floor(R() * 3)), lat: 60, slow: [['pa', 'pb']] }), '网络一直停一两秒': R => ({ ids: I(3), lat: 60, ev: [0, 1, 2, 3, 4, 5].map(i => ({ at: 15000 + i * 12000 + R() * 6000, id: pick(R, I(3)), k: 'stall', ms: 800 + R() * 2500 })) }),
   '一直换房主，有电脑': R => ({ ids: I(3), opt: TEAM, lat: 80, ev: [1, 2, 3].map(i => ({ at: i * 20000, id: I(3)[i % 3], k: 'host' })) }), '道具和地图': R => ({ ids: I(3), lat: 80, opt: { mode: 'ffa', map: pick(R, ['plaza', 'forest', 'canyon', 'my']) } }),
-  '红蓝组队': R => ({ ids: I(4 + 2 * Math.floor(R() * 3)), lat: 70, opt: TEAM }), '自己跟电脑': R => ({ ids: I(1), opt: pick(R, [FFA, TEAM, DUEL]) }), '单挑赛': R => ({ ids: I(2 + Math.floor(R() * 7)), lat: 80, opt: DUEL }),
+  '红蓝组队': R => ({ ids: I(4 + 2 * Math.floor(R() * 3)), lat: 70, opt: TEAM }), '自己跟电脑': R => ({ ids: I(1), opt: pick(R, [FFA, TEAM, DUEL]) }), '单挑赛': R => ({ ids: I(2 + Math.floor(R() * 7)), lat: 80, opt: DUEL }), '小组赛': R => ({ ids: I(pick(R, [1, 3, 4, 5, 5, 6, 7, 8])), lat: 80, opt: LG }), '小组赛断线': R => ({ cut: 1, ids: I(5), lat: 60, opt: LG, ev: [{ at: 12000 + R() * 90000, id: pick(R, I(5)), k: 'cut', ms: 8000 + R() * 30000 }, { at: 30000 + R() * 90000, id: pick(R, I(5)), k: 'reload' }] }), '小组赛有人走掉': R => ({ cut: 1, ids: I(5), lat: 60, opt: LG, ev: [{ at: 12000 + R() * 90000, id: pick(R, I(5)), k: 'leave' }] }),
   '断线 30 秒': R => ({ cut: 1, ids: I(3), lat: 60, ev: [{ at: 12000 + R() * 30000, id: pick(R, I(3)), k: 'cut', ms: 30000 }] }), '断线 8 秒': R => ({ cut: 1, ids: I(3), lat: 60, ev: [{ at: 12000 + R() * 30000, id: pick(R, I(3)), k: 'cut', ms: 8000 }] }),
   '有人走掉': R => ({ cut: 1, ids: I(4), lat: 60, ev: [{ at: 12000 + R() * 50000, id: pick(R, I(4)), k: 'leave' }] }), '重开网页': R => ({ cut: 1, ids: I(3), lat: 60, ev: [1, 2, 3].map(i => ({ at: i * 18000 + R() * 8000, id: pick(R, I(3)), k: 'reload' })) }),
 };
