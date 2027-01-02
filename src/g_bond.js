@@ -67,11 +67,15 @@
 .bnd-card .bnd-row b{white-space:nowrap}
 .bnd-card .bnd-aw{margin:8px 0 2px;display:flex;flex-direction:column;gap:4px;font-size:13px;text-align:left}
 .bnd-card .btn{margin-top:10px;width:100%}
-.bnd-map{display:flex;flex-direction:column;gap:10px;text-align:left}
+.bnd-map{display:flex;flex-direction:column;gap:7px;text-align:left}
 .bnd-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900}
 .bnd-sum span{color:#ffd43b;background:rgba(16,24,46,.88);padding:3px 10px;border-radius:99px}
-.bnd-ch{border-radius:16px;padding:8px 9px 10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
-.bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;margin-bottom:7px}
+.bnd-ch{border-radius:14px;padding:5px 9px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;min-height:30px;cursor:pointer;list-style:none;touch-action:manipulation}
+.bnd-cht::-webkit-details-marker{display:none}
+.bnd-cht::after{content:'▸';font-size:13px;opacity:.75}
+.bnd-ch[open]>.bnd-cht{margin-bottom:7px}
+.bnd-ch[open]>.bnd-cht::after{content:'▾'}
 .bnd-cht>span{font-size:20px}
 .bnd-cht b{white-space:nowrap}
 .bnd-cht small{flex:1;min-width:0;font-size:11px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -615,6 +619,8 @@
       const L = bnd.L, hk = bndKey(G) + '|' + bnd.done; if (bnd.hk !== hk) { bnd.hk = hk; bnd.hkT = now; }
       if (L.dark) { const lp = bndLamp(G); chips.unshift(`<i style="background:rgba(255,212,59,.95);color:#3a2300">🔦 ${lp === me.id ? '你拿灯！带大家走' : esc(pname(lp).slice(0, 5)) + ' 拿灯，跟着他'}</i>`); }
       if (bnd.cut && meB) chips.unshift(bndGrp(G, me.id) ? '<i style="background:#2f6fe0;font-size:13px">🔵 你走下面</i>' : '<i style="background:#e03e4c;font-size:13px">🔴 你走上面</i>');
+      const os = L.segs[bnd.done]; if (os && os.ord && !bndOn(G)[os.ch]) { const s = bndSeer(G, os); chips.unshift(s === me.id ? '<i style="background:#ffd24a;color:#3a2300;font-size:13px">👀 只有你看到号码！喊给大家听</i>' : bndSeeNo(G, os) ? '<i style="background:#ffd24a;color:#3a2300">🔢 照号码踩：1 先上</i>' : `<i style="background:#7a4fe0;font-size:13px">👂 ${esc(pname(s).slice(0, 5))} 看到号码，听他喊</i>`); }
+      if (bnd.egg && L.eggs.length) { const mine = bnd.egg.id === me.id, lf = Math.max(0, Math.ceil(L.eggs[bnd.egg.j].T - (bnd.t - bnd.egg.t))); chips.unshift(mine ? `<i style="background:${lf < 3 ? '#e0243c' : '#f08a00'};font-size:13px">☄️ 在你手上 ${lf}！快碰队友</i>` : `<i style="background:#2b6fc4">☄️ 在 ${esc(pname(bnd.egg.id).slice(0, 5))} 手上 ${lf}</i>`); }
       if ((G.cf || 0) >= 3 || now - bnd.hkT > 75000) chips.push(`<i class="hint">💡 ${BND_L2[G.lv].h}</i>`);
       if ((G.cf || 0) >= 7) chips.push(`<button data-bndskip="1">太难了？${role === 'host' ? '跳过这关' : '投票跳过'} ⏭</button>`);
     }

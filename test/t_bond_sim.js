@@ -2,7 +2,7 @@
 // t_bond_sim（没有参数）= 规则：真人按按钮的那条路（吞、瞄准吐、爬绳子、喊「吐我」）、一个人玩不送网络、绳子不会拉爆、掉下去全队回存档点、投票、房主走了、选关、进度、🥭 拿得到、更新前开的旧局（8 关）照玩、重来之后机关复位。
 // t_bond_sim:all = 每一关 × 2、3、4、5、6、8 个人（一部手机 + 电脑）都走得完；t_bond_sim:net = 每一关几部手机隔着 80–800 毫秒也走得完；t_bond_sim:gap = 经服务器 0.2–0.8 秒才送一包也走得完。（冒号后面可以加 @1-20 只跑那几关）
 const { start } = require('./bond_sim'), { one } = require('./bond_try');
-const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-48').split('-').map(Number);
+const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-72').split('-').map(Number);
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 if (MODE === 'all' || MODE === 'net' || MODE === 'gap') {
   const C = MODE === 'all' ? [[2, 1, 0], [3, 1, 0], [4, 1, 0], [5, 1, 0], [6, 1, 0], [8, 1, 0]] : MODE === 'gap' ? [[4, 4, 150, 200], [5, 5, 100, 430], [4, 3, 120, 800], [6, 6, 150, 430], [8, 8, 100, 800]] : [[4, 4, 80], [5, 4, 350], [3, 2, 800], [2, 2, 500], [8, 6, 200], [8, 8, 350]];
@@ -130,7 +130,7 @@ for (const [name, o] of [['2 phones, 80 ms', { humans: 2, lat: 80 }], ['3 phones
 }
 // 9. 每一关的 🥭：两个人叠起来跳就拿得到（2、4、8 个人）
 {
-  const bad = []; for (let lv = 1; lv <= 48; lv++) for (const n of [2, 4, 8]) {
+  const bad = []; for (let lv = 1; lv <= 72; lv++) for (const n of [2, 4, 8]) {
     const R = start({ bots: n - 1, min2: n === 2, lv, auto: false }), c = R.cs[0]; for (let f = 0; f < 20; f++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, L = B.L, C = L.coin; B.gag = 1; B.botsOff = 1; if (!C) { bad.push('L' + lv + ' no mango'); break; }
     const fy = Math.min(...L.solids.filter(s => s.x < C.x - 20 && s.x + s.w > C.x + 20 && s.y > C.y).map(s => s.y)); let got = 0;
     g.ids.forEach((id, i) => { const b = B.b[id]; b.x = C.x - (i > 1 ? 30 + i * 3 : 0); b.y = i === 0 ? fy - 55 : fy - 18; b.vx = b.vy = 0; b.on = null; b.g = false; }); for (let f = 0; f < 20; f++) R.net.tick();
@@ -150,13 +150,13 @@ for (const lv of [16, 37]) {
   const g = R.cs[0].env.S.g, W2 = (R2 => { for (let q = 0; q < 30; q++) R2.net.tick(); return R2.cs[0].bnd().L.W; })(start({ bots: 3, lv })); say('a game started on v0.144.0 keeps its own layout from level ' + lv + ' to the end of the chapter', g.ph === 'over' && !g.r && g.lv % 8 === 7 && W !== W2, g.ph + ' lv ' + (g.lv + 1) + ' long ' + Math.round(W) + ' / new ' + Math.round(W2));
 }
 // 11. 重来：门、板、碎板、箱子、剪断的绳子全部复位（第 11 关箱子、第 31 关分路）
-for (const lv of [6, 11, 14, 19, 31]) {
+for (const lv of [6, 11, 14, 19, 31, 50, 58, 66]) {
   const R = start({ bots: 3, lv }), c = R.cs[0]; let f = 0; while (c.env.S.g.ph === 'play' && f++ < 60 * 90 && !(c.env.S.g.cp >= 1 || c.bnd().done >= 3)) R.net.tick();
   c.x('bndVote')('re'); for (let q = 0; q < 30; q++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, R9 = start({ bots: 3, lv }); for (let q = 0; q < 30; q++) R9.net.tick(); const L0 = R9.cs[0].bnd().L; // 跟一局全新的比
   say('restart level ' + lv + ': everything back to the start', g.lv === lv - 1 && !(g.cp > 0) && !B.cut === !R9.cs[0].bnd().cut && B.L.doors.every((d, j) => Math.abs(d.open - L0.doors[j].open) < 0.2) && B.L.tiles.every(t => !t.gone) && B.L.crates.every((k, j) => Math.abs(k.x - L0.crates[j].x) < 30) && g.ids.every(id => B.b[id].x < 300), 'cp ' + g.cp + ' x ' + g.ids.map(id => Math.round(B.b[id].x)).join(' '));
 }
 // 12. 有人锁屏（线还连着、画面关了）：房主帮他走，大家不用等他；他醒来接着在队伍旁边，不会回到锁屏那个地方
-for (const [lv, who, name] of [[3, 2, 'a guest'], [10, 2, 'a guest'], [20, 1, 'a guest'], [41, 3, 'a guest'], [46, 4, 'a guest']]) {
+for (const [lv, who, name] of [[3, 2, 'a guest'], [10, 2, 'a guest'], [20, 1, 'a guest'], [41, 3, 'a guest'], [46, 4, 'a guest'], [50, 2, 'a guest'], [58, 4, 'a guest'], [67, 3, 'a guest']]) {
   const R = start({ humans: 5, lat: 120, jit: 60, lv }), { net, cs } = R; let f = 0, far = 0; for (; f < 60 * 8; f++) net.tick(); cs[who].lock(300000);
   while (cs[0].env.S.g.lv === lv - 1 && cs[0].env.S.g.ph === 'play' && f++ < 60 * 290) net.tick();
   say(name + ' locks his phone on level ' + lv + ' for 5 minutes: the others finish without waiting', !(cs[0].env.S.g.lv === lv - 1 && cs[0].env.S.g.ph === 'play'), Math.round(f / 60) + 's');
@@ -169,6 +169,16 @@ for (const [lv, who, name] of [[3, 2, 'a guest'], [10, 2, 'a guest'], [20, 1, 'a
   const q = cs[1].bnd(), b = q.b.p2; b.dead = 1; b.fellAt = net.now; cs[1].x('bndEvent')({ k: 'fall', id: 'p2', q: q.rs }); for (f = 0; f < 60 * 11; f++) net.tick(); net.truth.hostId = 'p2'; net.push(); for (f = 0; f < 60 * 6; f++) net.tick();
   const g = cs[1].env.S.g; say('the host is gone and the one who takes over has just fallen: the team goes back to the checkpoint', g.rs >= 1 && !b.dead, 'rs ' + g.rs + ' dead ' + b.dead);
   while (cs[1].env.S.g.lv === 8 && cs[1].env.S.g.ph === 'play' && f++ < 60 * 200) net.tick(); say('  and the level can still be finished', cs[1].env.S.g.ph !== 'play' || cs[1].env.S.g.lv > 8, Math.round(f / 60) + 's');
+}
+// 13b. 新机关（拉锚、照号码、吊环、星核）走到一半房主锁屏，换人接手：照样过得到
+for (const lv of [50, 58, 65, 66]) {
+  const R = start({ humans: 4, lat: 120, jit: 60, lv }), { net, cs } = R; let f = 0; for (; f < 60 * 12; f++) net.tick(); cs[0].lock(9e8); for (f = 0; f < 60 * 8; f++) net.tick(); net.truth.hostId = 'p2'; net.push();
+  while (cs[1].env.S.g.lv === lv - 1 && cs[1].env.S.g.ph === 'play' && f++ < 60 * 280) net.tick(); say('the host locks his phone in the middle of level ' + lv + ': the next host and the others still finish', cs[1].env.S.g.ph !== 'play' || cs[1].env.S.g.lv !== lv - 1, Math.round(f / 60) + 's');
+}
+// 13c. v0.149.0 开的局（r = 2）：第 6 章照旧走完，再开新的一章就是第 49 关
+{
+  const R = start({ bots: 3, lv: 47 }), { net } = R; for (const c of R.cs) c.env.S.g.r = 2; if (net.truth && net.truth.game) net.truth.game.r = 2; let f = 0; while (R.cs[0].env.S.g.ph !== 'over' && f++ < 60 * 60 * 15) net.tick(); const g = R.cs[0].env.S.g;
+  say('a game started on v0.149.0 finishes chapter 6', g.ph === 'over' && g.lv === 47, g.ph + ' lv ' + (g.lv + 1) + ' next ' + R.cs[0].x('bndNextAt')());
 }
 // 14. 房主刚不见的时候有人踩了板 / 拿到钥匙：接手的房主要记下来，晚回来的人看到的门才会是开的
 {

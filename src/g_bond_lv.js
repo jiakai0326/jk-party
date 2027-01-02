@@ -1,5 +1,5 @@
   // ═════════ 🪢 绑在一起：关卡 + 新机关（2027-01-02 加）═════════
-  // 48 关 = 6 章 × 8 关。每关 = 一串机关（seg），照人数变大（n）。机关的位置全部是「共同时间 bnd.t 的函数」，所以每部手机看到的一样，不用另外送。
+  // 72 关 = 9 章 × 8 关（第 7–9 章 2027-01-02 加：L.curs 海流、L.pulls 拉锚、L.flips 红蓝板、L.multi.ord 照号码、L.hooks 吊环、L.eggs 星核）。每关 = 一串机关（seg），照人数变大（n）。机关的位置全部是「共同时间 bnd.t 的函数」，所以每部手机看到的一样，不用另外送。
   //  · L.haz：会伤人的东西。k = spk 刺 / lav 岩浆（不动）、saw 上下的锯、pat 来回的锯、jet 喷火、cr 压扁机、pen 摆锤、bal 滚石、rise 往上追的岩浆、wall 从后面追来的。soft = 碰到只会弹开（第一次教的时候用）。
   //    自己的手机判自己有没有碰到（缩小一圈，宁可放过）。
   //  · L.tiles 会碎的板、L.belts 输送带、L.springs 弹床、L.fans 往上吹的风、L.crates 大箱子（房主的位置为准）、L.multi 要同时站的板、L.movers 的 v = 上下的升降台。
@@ -578,9 +578,12 @@
     if (G.ph === 'clear' && r && !r.skip) bndMerge({ [G.lv]: [r.b || 1, r.t, r.f || 0] }, Math.min(BND_BUILT - 1, G.lv + 1)); else if (G.ph === 'play' && G.lv !== bndProg().at) bndMerge(null, G.lv);
   }
   const bndNextAt = () => { const p = bndProg(); return clamp(p.at, 0, BND_BUILT - 1); };
+  let bndOpCh = 0, bndOpSel = -1; // 选关图打开着哪一章（9 章全部打开太长，一次开一章；房间画面重画也不会关掉）
+  if (document.addEventListener) document.addEventListener('toggle', e => { const d = e.target; if (d && d.open && d.classList && d.classList.contains('bnd-ch')) bndOpCh = +d.dataset.k; }, true);
   function bndMap(sel, attr) { // 选关：一章一排，打过的有星星，现在这关会亮
+    if (bndOpSel !== sel) { bndOpSel = sel; bndOpCh = Math.floor(sel / 8); }
     const p = bndProg(), at = bndNextAt(); let s = 0, d = 0; for (let j = 0; j < BND_BUILT; j++) { const b = p.best[j]; if (b) { s += bndSc(b[0]); if (b[0] & 1) d++; } }
-    return `<div class="bnd-map"><div class="bnd-sum"><b>过了 ${d}/${BND_BUILT} 关</b><span>⭐ ${s}/${BND_BUILT * 3}</span></div>${BND_CH.map((c, k) => { const from = k * 8; if (from >= BND_BUILT) return ''; let cs = 0; const cell = BND_L2.slice(from, Math.min(from + 8, BND_BUILT)).map((l, j) => { const i = from + j, b = p.best[i], on = b && b[0] & 1; if (b) cs += bndSc(b[0]); return `<button ${attr(i)} class="${[on ? 'ok' : i > at ? 'far' : '', i === sel ? 'on' : '', i === at ? 'at' : ''].join(' ')}" aria-label="第 ${i + 1} 关 ${l.n}"><b>${i + 1}</b><i>${on ? '★'.repeat(bndSc(b[0])) + '<u>' + '★'.repeat(3 - bndSc(b[0])) + '</u>' : i === at ? '在这里' : '　'}</i>${b && b[0] & 8 ? '<em>👑</em>' : ''}</button>`; }).join(''); return `<div class="bnd-ch" style="--c:${c.c}"><div class="bnd-cht"><span>${c.i}</span><b>第 ${k + 1} 章 ${c.n}</b><small>${c.s}</small><i>${cs}/24</i></div><div class="bnd-chg">${cell}</div></div>`; }).join('')}</div>`;
+    return `<div class="bnd-map"><div class="bnd-sum"><b>过了 ${d}/${BND_BUILT} 关</b><span>⭐ ${s}/${BND_BUILT * 3}</span></div>${BND_CH.map((c, k) => { const from = k * 8; if (from >= BND_BUILT) return ''; let cs = 0; const cell = BND_L2.slice(from, Math.min(from + 8, BND_BUILT)).map((l, j) => { const i = from + j, b = p.best[i], on = b && b[0] & 1; if (b) cs += bndSc(b[0]); return `<button ${attr(i)} class="${[on ? 'ok' : i > at ? 'far' : '', i === sel ? 'on' : '', i === at ? 'at' : ''].join(' ')}" aria-label="第 ${i + 1} 关 ${l.n}"><b>${i + 1}</b><i>${on ? '★'.repeat(bndSc(b[0])) + '<u>' + '★'.repeat(3 - bndSc(b[0])) + '</u>' : i === at ? '在这里' : '　'}</i>${b && b[0] & 8 ? '<em>👑</em>' : ''}</button>`; }).join(''); return `<details class="bnd-ch" name="bndch" data-k="${k}" style="--c:${c.c}"${k === bndOpCh ? ' open' : ''}><summary class="bnd-cht"><span>${c.i}</span><b>第 ${k + 1} 章 ${c.n}</b><small>${c.s}</small><i>${cs}/24</i></summary><div class="bnd-chg">${cell}</div></details>`; }).join('')}</div>`;
   }
   const BND_DIE = {
     fall: ['{n} 踩空了，大家一起陪葬', '{n} 去看看下面有什么', '{n}：我以为那边有路', '{n} 又飞走了'], spk: ['{n} 坐到刺上面了', '{n} 的屁股多了几个洞', '{n} 说：刺刺的很舒服'], lav: ['{n} 去泡温泉了', '{n} 变成炸鸡了', '{n} 熟了，可以吃了'],

@@ -473,14 +473,20 @@ t_talk_shot:mindsm 60
 # 👀 六个 8 分游戏：第一次玩也看得懂（说明不挡、不切、失败讲原因）；shot_eight = 拍图
 t_first6 90
 
-# 🪢 绑在一起 48 关：sim = 规则（纯 node）；:all = 每一关 2–8 个人都走得完；:net = 几部手机隔着 80–800 毫秒也走得完；:gap = 0.2–0.8 秒才送一包；t_bond3 = 选关地图 / 过关卡 / 提示 四种大小
+# 🪢 绑在一起 72 关：sim = 规则（纯 node）；:all = 每一关 2–8 个人都走得完；:net = 几部手机隔着 80–800 毫秒也走得完；:gap = 0.2–0.8 秒才送一包；t_bond3 = 选关地图 / 过关卡 / 提示 四种大小
 t_bond 150
 t_bond2 130
 t_bond3:ui 60
 t_bond_sim 60
 t_bond_sim:all@1-20 200
 t_bond_sim:all@21-48 300
+t_bond_sim:all@49-60 400
+t_bond_sim:all@61-72 400
 t_bond_sim:net@1-20 300
 t_bond_sim:net@21-48 400
+t_bond_sim:net@49-60 500
+t_bond_sim:net@61-72 500
 t_bond_sim:gap@1-20 300
 t_bond_sim:gap@21-48 400
+t_bond_sim:gap@49-60 500
+t_bond_sim:gap@61-72 500
