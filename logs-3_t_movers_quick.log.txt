@@ -1,0 +1,62 @@
+ok   solo: starts with 2 computer teammates, no network 3
+ok   portrait, intro card on: nothing overlaps {"bad":[],"btn":9,"box":6}
+ok   the level starts 
+ok   3D or the flat view is running {"r3":true}
+ok   drag the stick right: walks right 3.36
+ok   let go: stops 
+ok   keyboard W walks up 
+ok   tap ✊ next to a small thing: I hold it teddy
+ok   the throw button appears 
+ok   hold 🎯 and release: it flies 
+ok   tap ✊ at the end of the sofa: I hold it sofa
+ok   alone: heavy but it moves 0.75
+ok   shout shows a bubble on me 
+ok   a computer comes and grabs the other end 2
+ok   tap again: I let go 
+ok   ⋯ restart: everything is back 
+ok   ⋯ skip: level 2, level 1 marked skipped 
+ok   level 2 at 390x760: nothing overlaps []
+ok   level 2 at 844x390: nothing overlaps []
+ok   level 2 at 760x360: nothing overlaps []
+ok   level 2 at 360x640: nothing overlaps []
+ok   level 2 while playing: nothing overlaps []
+ok   level 5 at 390x760: nothing overlaps []
+ok   level 5 at 844x390: nothing overlaps []
+ok   level 5 at 760x360: nothing overlaps []
+ok   level 5 at 360x640: nothing overlaps []
+ok   level 5 while playing: nothing overlaps []
+ok   level 6 at 390x760: nothing overlaps []
+ok   level 6 at 844x390: nothing overlaps []
+ok   level 6 at 760x360: nothing overlaps []
+ok   level 6 at 360x640: nothing overlaps []
+ok   level 6 while playing: nothing overlaps []
+ok   level 8 at 390x760: nothing overlaps []
+ok   level 8 at 844x390: nothing overlaps []
+ok   level 8 at 760x360: nothing overlaps []
+ok   level 8 at 360x640: nothing overlaps []
+ok   level 8 while playing: nothing overlaps []
+ok   level 7 clears {"t":48.4,"ld":16,"tot":16,"br":1,"s":[1,1,1],"all":1,"wn":0}
+ok   result card fits 844x390, next button visible 
+ok   result card fits 390x760, next button visible 
+ok   level 8 clears 
+ok   final card with stars 收工！⭐ 6 / 24东西都到了……大部分1. 第一次搬家跳过7. 猫老大的家⭐⭐⭐ 0:498. 
+ok   tonight points for the human {"45o6eltl":2}
+ok   play again works 
+ok   leaving frees the 3D 
+ok   3 phones: 3 people, no computers 
+ok   two phones hold the sofa, all 3 agree [[2,2.2,1,0],[2,2.2,1,0],[2,2.2,1,0]]
+ok   they carry it together 1.96
+ok   after stopping, all phones show it in the same place 0.01
+ok   a guest shout is seen by the host 
+ok   3 phones with latency: level 1 finished {"t":31.3,"ld":15,"tot":15,"br":0,"s":[1,1,1],"all":1,"wn":0}
+ok   host presses next: a guest is on level 2 
+ok   late joiner watches, no controls 
+ok   host left: the others still finish level 2 {"t":48.1,"ld":15,"tot":15,"br":0,"s":[1,1,1],"all":1,"wn":0}
+ok   late joiner plays from the next level 
+ok   offline: in the list 
+ok   offline: me + 2 computers 
+ok   offline: a level clears 
+ok   offline: no network at all 
+ERRORS []
+ok   no page errors 
+ALL OK

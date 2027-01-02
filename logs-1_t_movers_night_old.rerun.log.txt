@@ -1,0 +1,7 @@
+ok   拿得到旧版网页 0c88f7cf 
+CRASH page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#hall, #join') to be visible
+
+    at exports.client (/home/runner/work/jk-party/jk-party/test/lib.js:15:14)
+    at async /home/runner/work/jk-party/jk-party/test/t_movers_night.js:26:94
