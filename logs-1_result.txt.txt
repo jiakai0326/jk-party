@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once pigeon_map:0l 78s lane 1 | 1 FAIL line(s): FAIL 等不到 pigPh(pig, pigT(pigG())) === 2 | will run it again alone
+    | FAIL 等不到 pigPh(pig, pigT(pigG())) === 2
+RERUN pigeon_map:0l alone (try 2 of 2) ...
+FAIL pigeon_map:0l 76s lane 1 | 1 FAIL line(s): FAIL 等不到 pigPh(pig, pigT(pigG())) === 2 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 等不到 pigPh(pig, pigT(pigG())) === 2
+::error title=FAIL pigeon_map 0l (twice)::second try: 1 FAIL line(s): FAIL 等不到 pigPh(pig, pigT(pigG())) === 2%0AFAIL 等不到 pigPh(pig, pigT(pigG())) === 2%0Afirst try: 1 FAIL line(s): FAIL 等不到 pigPh(pig, pigT(pigG())) === 2%0AFAIL 等不到 pigPh(pig, pigT(pigG())) === 2
+
+REAL FAILURE: pigeon_map:0l [1 FAIL line(s): FAIL 等不到 pigPh(pig, pigT(pigG())) === 2]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.6 min
+::error title=RED::FAIL pigeon_map:0l 78s%0A2.6 min
+seconds: pigeon_map:0l 78
