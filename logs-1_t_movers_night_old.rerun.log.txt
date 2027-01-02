@@ -1,0 +1,11 @@
+ok   拿得到旧版网页 0c88f7cf 
+ok   旧手机真的是旧版 
+ok   大厅：选夜班就讲「小美的手机是旧版」，没有讲到阿强 
+ok   开得到 
+ok   旧手机：看到「画面出了问题，请房主回大厅」，不是错的关卡 
+ok   房主的画面讲谁要重开 
+ok   大家继续玩得到 
+ok   换到旧手机当房主：新版的人自动接手 
+ok   改回白天：旧手机一样玩得到 
+FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at netDraw (http://localhost:36545/?room=FVLA:4613:31)\n    at applyState (http://localhost:36545/?room=FVLA:4621:1)\n    at Object.cb (http://localhost:36545/?room=FVLA:4374:41)\n    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:26:289\n    at Array.forEach (<anonymous>)\n    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:26:147)","小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at save (http://localhost:36545/?room=FVLA:4637:118)\n    at Object.setChar (http://localhost:36545/?room=FVLA:4820:220)\n    at http://localhost:36545/?room=FVLA:4849:137","小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at netDraw (http://localhost:36545/?room=FVLA:4613:31)\n    at applyState (http://localhost:36545/?room=FVLA:4621:1)\n    at Object.cb (http://localhost:36545/?room=FVLA:4374:41)\n    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:26:289\n    at Array.forEach (<anonymous>)\n    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:26:147)","小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at refresh (http://localhost:36545/?room=FVLA:4365:42)"]
+FAILED 1

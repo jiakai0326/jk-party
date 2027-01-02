@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_movers_night:old 29s lane 1 | exit 1; 2 FAIL line(s): FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (h | will run it again alone
+    | FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:32941/?room=XVER:13844:48)\n    at render (http://localhost:32941/?room=XVER:19686:13)\n    at netDraw (
+    | FAILED 1
+RERUN t_movers_night:old alone (try 2 of 2) ...
+FAIL t_movers_night:old 28s lane 1 | exit 1; 2 FAIL line(s): FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (h | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at netDraw (
+    | FAILED 1
+::error title=FAIL t_movers_night old (twice)::second try: exit 1; 2 FAIL line(s): FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (h%0AFAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:36545/?room=FVLA:13844:48)\n    at render (http://localhost:36545/?room=FVLA:19686:13)\n    at netDraw (%0AFAILED 1%0Afirst try: exit 1; 2 FAIL line(s): FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (h%0AFAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (http://localhost:32941/?room=XVER:13844:48)\n    at render (http://localhost:32941/?room=XVER:19686:13)\n    at netDraw (%0AFAILED 1
+
+REAL FAILURE: t_movers_night:old [exit 1; 2 FAIL line(s): FAIL 没有程式错误（新版两部） ["小美: TypeError: Cannot convert object to primitive value\n    at lzT.<computed> (lz36.js:531:79)\n    at Object.render (h]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.0 min
+::error title=RED::FAIL t_movers_night:old 29s%0A1.0 min
+seconds: t_movers_night:old 29
