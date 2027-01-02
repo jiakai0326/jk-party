@@ -183,5 +183,9 @@ for (const [lv, k] of [[45, 'split'], [45, 'rush']]) {
   q.off = true; net.setOnline(); for (f = 0; f < 60 * 6; f++) net.tick(); to(cs[0], 'p5', sg.ax + 48); for (f = 0; f < 60 * 5; f++) net.tick(); q.off = false; net.setOnline(); net.push(); for (f = 0; f < 60 * 8; f++) net.tick();
   const d = [q, cs[0], cs[1]].map(c => Math.round(c.bnd().b.p5.x - sg.ax)); say('level ' + lv + ' ' + k + ': one drops out while the team passes the gate, comes back on their side of it', d.every(v => v > -60), d.join(' '));
 }
+// 16. 中途进来的人：画面要讲下一关就可以玩（以前只有「这局你在旁边看」，以为进不来）
+{
+  const c = start({ humans: 3, lv: 3 }).cs[0], see = you => c.env.GAMES.bond.render({ g: c.env.S.g, gid: 1, you }).html; say('someone who joins in the middle is told he plays from the next level', /下一关你就/.test(see('p9')) && !/下一关你就/.test(see('p2')));
+}
 console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK');
 process.exit(fails ? 1 : 0);
