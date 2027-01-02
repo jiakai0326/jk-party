@@ -1,0 +1,18 @@
+map 0 老街广场
+tri 01intro [54995,37,"medium"]
+tri 1task0 [44869,32,"medium"]
+tri 1task1 [56065,39,"medium"]
+tri 1task2 [42227,32,"medium"]
+tri 1task3 [40622,30,"medium"]
+tri 1task4 [42940,33,"medium"]
+tri 1task5 [52496,37,"medium"]
+tri 2view0 [54970,44,"medium"]
+tri 2view1 [62335,47,"medium"]
+tri 2view2 [56092,39,"medium"]
+tri 2view3 [50243,43,"medium"]
+tri 2view4 [54690,44,"medium"]
+tri 4event0 [57207,40,"medium"]
+tri 4event1 [53146,37,"medium"]
+TOP {"Mesh":4428,"wkgr":5712,"wk":46071,"wkhalo":100,"wkol":16334,"wkglass":520,"wkfx":640}[["wkgr",5712],["wk",3370],["wkol",3370],["wk",3102],["Mesh",3008],["wk",2648],["wkol",2648],["wk",2430],["wkol",2430],["wk",1744],["wkol",1744],["wk",1716],["wk",1716],["wk",1672],["wk",1670],["wkol",1670],["wk",1584],["wk",1412],["wkol",1412],["wk",1318],["wk",1274],["wk",1274],["wk",1274],["Mesh",1216]]
+MAX 62335
+ERRORS []
