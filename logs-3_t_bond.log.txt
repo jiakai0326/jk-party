@@ -1,0 +1,135 @@
+ok   chapter 1 (levels 1-8) finish: 1 person + 2 computers (solo default) 7.6s⭐⭐ 10.8s⭐⭐ 8.8s⭐⭐ 13.8s⭐⭐ 25.6s⭐⭐ 19.5s⭐⭐ 40.4s⭐⭐ 39.9s⭐⭐
+ok     solo sends nothing over the network 0/0
+ok     rope never stretches past the limit, no NaN 302 nan 0
+ok     solo adds 2 computer teammates 
+ok     team points to the human only {"p1":2}
+ok     swallow counts recorded {"bot1bw88j1":3,"botkuks5lm":6}
+ok   chapter 1 (levels 1-8) finish: 2 bodies 4s⭐⭐ 10.2s⭐⭐ 8.2s⭐⭐ 12.4s⭐⭐ 23.4s⭐⭐ 18.3s⭐⭐ 40.3s⭐⭐ 39s⭐⭐
+ok     solo sends nothing over the network 0/0
+ok     rope never stretches past the limit, no NaN 272 nan 0
+ok   chapter 1 (levels 1-8) finish: 4 bodies 4.8s⭐⭐ 11.4s⭐⭐ 11.3s⭐⭐ 15.2s⭐⭐ 31.2s⭐⭐ 21.8s⭐⭐ 40.6s⭐⭐ 51.9s⭐⭐
+ok     solo sends nothing over the network 0/0
+ok     rope never stretches past the limit, no NaN 287 nan 0
+ok   chapter 1 (levels 1-8) finish: 6 bodies 6.6s⭐⭐ 14s⭐⭐ 17.5s⭐⭐ 21.2s⭐⭐ 35.2s⭐⭐ 24.1s⭐⭐ 51.9s⭐⭐ 65s⭐⭐
+ok     solo sends nothing over the network 0/0
+ok     rope never stretches past the limit, no NaN 301 nan 0
+ok   chapter 1 (levels 1-8) finish: 8 bodies 5.9s⭐⭐ 17.4s⭐⭐⭐ 23.8s⭐⭐ 17.1s⭐⭐ 30.3s⭐⭐ 25.8s⭐⭐ 63.2s⭐⭐ 75.9s⭐⭐
+ok     solo sends nothing over the network 0/0
+ok     rope never stretches past the limit, no NaN 335 nan 0
+ok   chapter 1 (levels 1-8) finish: 2 phones, 80 ms 3.9s⭐⭐ 10.9s⭐⭐ 9.9s⭐⭐ 12.4s⭐⭐ 25.6s⭐⭐ 19s⭐⭐ 40.5s⭐⭐ 39.8s⭐⭐
+ok     everyone got team points, packets per phone per second 12.0
+ok   chapter 1 (levels 1-8) finish: 3 phones, 150 ms + jitter 4.1s⭐⭐ 11.9s⭐⭐ 11s⭐⭐ 14.3s⭐⭐ 31s⭐⭐ 21.2s⭐⭐ 40.9s⭐⭐ 52.6s⭐⭐
+ok     everyone got team points, packets per phone per second 24.8
+ok   chapter 1 (levels 1-8) finish: 2 phones + 1 computer, 120 ms 5.5s⭐⭐ 12.3s⭐⭐ 10.5s⭐⭐ 14.7s⭐⭐ 26.8s⭐⭐ 21.8s⭐⭐ 40.8s⭐⭐ 51.2s⭐⭐
+ok     everyone got team points, packets per phone per second 12.5
+ok   chapter 1 (levels 1-8) finish: 4 phones + 2 computers, 150 ms, relay 200 ms 4.9s⭐⭐ 14.8s⭐⭐ 20.8s⭐⭐ 18s⭐⭐ 32s⭐⭐ 25.7s⭐⭐ 52.3s⭐⭐ 76.6s⭐⭐
+ok     everyone got team points, packets per phone per second 11.5
+ok   chapter 1 (levels 1-8) finish: 6 phones, relay 430 ms 4.2s⭐⭐ 13.1s⭐⭐ 22.5s⭐⭐ 17.3s⭐⭐ 34.1s⭐⭐ 24.9s⭐⭐ 52.4s⭐⭐ 70.3s⭐⭐
+ok     everyone got team points, packets per phone per second 9.3
+ok   chapter 1 (levels 1-8) finish: 8 phones, relay 800 ms 5.2s⭐⭐⭐ 15.6s⭐⭐ 33.1s⭐⭐ 20.4s⭐⭐ 40.5s⭐⭐ 30.6s⭐⭐ 64.1s⭐⭐ 78.5s⭐⭐
+ok     everyone got team points, packets per phone per second 7.4
+ok   chapter 1 (levels 1-8) finish: 3 phones, 350 ms bad network 4.3s⭐⭐ 13.3s⭐⭐ 15.6s⭐⭐ 16s⭐⭐ 33s⭐⭐ 24.8s⭐⭐ 41.6s⭐⭐ 54.1s⭐⭐
+ok     everyone got team points, packets per phone per second 13.9
+ok   a real player on the buttons + 2 computers: chapter 1 (levels 1-8) 4.3s⭐⭐ 12.8s⭐⭐⭐ 21.8s⭐⭐ 32.4s⭐⭐ 52.3s⭐⭐ 38.6s⭐⭐ 62.6s⭐⭐ 80.7s⭐⭐
+ok     computers swallowed and spat (not the human doing it) {"botv7n61au":7}
+ok   human swallows a teammate (button) → fat body botcrwhqw5
+ok   human aims and spits him onto the ledge 
+ok   then climbs the rope (hold jump) and the level clears 
+ok   shout 吐我 → a computer swallows me and spits me up where I could not jump 
+ok   swallowed: I am inside the computer 
+ok   inside: I move with him 
+ok   3 quick jumps → escaped 
+ok   chain swallow: 3 in one body {"p1":3}
+ok   cannot swallow the one whose belly you are in 
+ok   fat next to the wall, then walk away: stays inside the level 925 W 1018
+ok   someone falls → whole team back at the checkpoint (not the level start) 
+ok   fall counted {"p1":1,"bot1":1,"bot2":1}
+ok   1 of 3 votes skip: not yet 
+ok   2 of 3 votes skip: next level, marked skipped 
+ok   host presses restart: at once 
+ok   level cleared with 3 phones lv 2
+ok   late joiner not tied on yet because he is not online 
+ok   host left mid-level: the others still clear it (new host drives his body) lv 3 t 13
+ok   the mango of every level can be reached by two people stacked (2, 4, 8 people) 
+ok   a game that was started before the update finishes its own 8 levels over lv 8
+ok   a game started on v0.144.0 keeps its own layout from level 16 to the end of the chapter over lv 16 long 6702 / new 8730
+ok   a game started on v0.144.0 keeps its own layout from level 37 to the end of the chapter over lv 40 long 5538 / new 11772
+ok   restart level 6: everything back to the start cp 0 x 159 171 183 195
+ok   restart level 11: everything back to the start cp 0 x 159 171 183 195
+ok   restart level 14: everything back to the start cp 0 x 162 174 186 198
+ok   restart level 19: everything back to the start cp 0 x 159 171 183 195
+ok   restart level 31: everything back to the start cp 0 x 159 171 183 195
+ok   restart level 50: everything back to the start cp 0 x 162 174 186 198
+ok   restart level 58: everything back to the start cp 0 x 162 174 186 198
+ok   restart level 66: everything back to the start cp 0 x 159 171 183 195
+ok   a guest locks his phone on level 3 for 5 minutes: the others finish without waiting 20s
+ok   a guest locks his phone on level 10 for 5 minutes: the others finish without waiting 44s
+ok     he wakes up after 25 seconds on level 10 next to the team, same place on both phones 10 / 0
+ok   a guest locks his phone on level 20 for 5 minutes: the others finish without waiting 61s
+ok     he wakes up after 25 seconds on level 20 next to the team, same place on both phones 259 / 96
+ok   a guest locks his phone on level 41 for 5 minutes: the others finish without waiting 117s
+ok     he wakes up after 25 seconds on level 41 next to the team, same place on both phones 33 / 43
+ok   a guest locks his phone on level 46 for 5 minutes: the others finish without waiting 91s
+ok     he wakes up after 25 seconds on level 46 next to the team, same place on both phones 35 / 53
+ok   a guest locks his phone on level 50 for 5 minutes: the others finish without waiting 58s
+ok     he wakes up after 25 seconds on level 50 next to the team, same place on both phones 47 / 7
+ok   a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 78s
+ok     he wakes up after 25 seconds on level 58 next to the team, same place on both phones 19 / 17
+ok   a guest locks his phone on level 67 for 5 minutes: the others finish without waiting 95s
+ok     he wakes up after 25 seconds on level 67 next to the team, same place on both phones 163 / 0
+ok   the host is gone and the one who takes over has just fallen: the team goes back to the checkpoint rs 1 dead 0
+ok     and the level can still be finished 34s
+ok   the host locks his phone in the middle of level 50: the next host and the others still finish 43s
+ok   the host locks his phone in the middle of level 58: the next host and the others still finish 64s
+ok   the host locks his phone in the middle of level 65: the next host and the others still finish 42s
+ok   the host locks his phone in the middle of level 66: the next host and the others still finish 44s
+ok   a game started on v0.149.0 finishes chapter 6 over lv 48 next 48
+ok   what was switched on while nobody was the host is saved by the next host {"zz":1} p3
+ok   level 45 split: one drops out while the team passes the gate, comes back on their side of it 48 48 48
+ok   level 45 rush: one drops out while the team passes the gate, comes back on their side of it 48 48 48
+ok   someone who joins in the middle is told he plays from the next level 
+SIM OK
+ok   simulation part passed 
+ok   solo: game starts with 2 computer teammates 3
+ok   solo: local mode (no network) 
+ok   portrait 390x760: buttons do not cover the HUD {"bad":[],"btn":8,"boxes":6,"goalH":31.1875,"cv":"390x718"}
+ok   goal is at most 2 lines 31.1875
+ok   opening gag: a computer swallows the other within a few seconds 
+ok   HUD says who swallowed whom 
+ok   hold ▶: walks right 90
+ok   hold ◀: walks left -60
+ok   tap ⬆: jumps 
+ok   keyboard D walks 
+ok   tap 😋 next to a teammate: swallowed botw5gbwev
+ok   button turns into spit 
+ok   while dragging: aim preview is on 
+ok   release: he is spat out up and to the right 
+ok   shout button shows a bubble on me 
+ok   menu opens with restart + skip 
+ok   restart level: back at the start 70
+ok   skip level: level 2, level 1 marked skipped 
+ok   landscape 760x360: buttons do not cover the HUD {"bad":[],"btn":8,"boxes":6,"goalH":14.296875,"cv":"760x320"}
+ok   level 3: HUD ok, goal ≤ 2 lines [] 31.1875
+ok   level 5: HUD ok, goal ≤ 2 lines [] 31.1875
+ok   level 8: HUD ok, goal ≤ 2 lines [] 15.59375
+ok   solo: plays through to the end 
+ok   result card: levels, stars, time, awards 🌴 第 1 章打完！⭐ 2 / 6总时间 0:40 · 3 个人绑在一起
+      ⚙️ 第 2 章：锡矿工厂输送带
+ok   team points tonight for the human {"ab42cv6c":2}
+ok   no frame errors 
+ok   the button goes on to chapter 2 (level 9) 
+ok   3 phones: everyone tied on, no computers added 
+ok   guest walks → host sees his body move 
+ok   guest swallows another guest: all 3 phones agree 
+ok   the swallowed one sees he is inside 
+ok   spit: all 3 phones agree he is out 
+ok   3 phones with latency: level 1 cleared, level 2 starts for a guest {"t":9.5,"s":2,"b":3,"f":1}
+ok   late joiner: watches this level (not tied on), no controls 
+ok   host left mid-level: the others still clear level 2 
+ok   late joiner is tied on from the next level, with controls 4
+ok   no frame errors on any phone [0,0,0]
+ok   offline: 绑在一起 is in the list 
+ok   offline: starts with me + 2 computers 3
+ok   offline: a level clears 
+ok   offline: no network at all 
+ERRORS []
