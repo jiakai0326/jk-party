@@ -342,6 +342,8 @@ t_plane_look:an 150
 t_plane_look:bn 170
 t_plane_look:cn 195
 t_plane_look:dn 170
+t_plane_look:e 150
+t_plane_look:en 170
 t_plane_ui:a 110
 t_plane_ui:b 110
 t_plane_ui:c 110
