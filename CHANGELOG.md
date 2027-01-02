@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.155.0 — 2027-01-02 17:52
+- 绑在一起 72 关
+- Previous README: `docs/archive/README_2027-01-02_1752.md`
+
 ## v0.154.0 — 2027-01-02 16:00
 - 谁是假鸽新玩法：捡玉米、开枪全飞、真人对枪
 - Previous README: `docs/archive/README_2027-01-02_1600.md`
