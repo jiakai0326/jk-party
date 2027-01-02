@@ -7,7 +7,7 @@
   const P10 = { V: 3, X: 0.5, HB: 1.3, BR: 3, NR: 2, NH: 0.6, R: 0.95, GR: 0.8, XM: 5, PR: 2, Z: [[-4.9, 3, 2.5], [6.9, 3.4, 5.8]], // V 这一版看得懂的大事 · HB 两边站对要撑几秒 · GR 红灯以后还可以动几秒 · XM 被电几次就输 · Z 黄色地板 [中间 z, 多长, 多宽]
     S: [[-1.7, -1.4], [1.7, -1.4], [-1.3, 1], [1.7, 1.2], [0, -0.3], [-1.7, 5.5], [1.7, 5.5], [0.1, 6.9], [1.7, 7.7], [0, 5.3]], C: ['#ff6d5a', '#4f9dff', '#ffc23d', '#2fd1a8', '#c78bff', '#ff9ad0', '#8fd14f', '#ffa24a', '#6fd3ff', '#e0e4f4'] };
   const p10Is = k => k === 'bal' || k === 'num' || k === 'frz' || k === 'pin', p10Bd = w => !!(w.py && w.py.N && w.py.t > 0), p10Rn = a => a[Math.floor(Math.random() * a.length)];
-  const p10Ok = (h, G) => G.ids.every(id => plnPc(id) || id === me.id || ((h.p[id] || {}).vr | 0) >= P10.V); // 每部手机都是新版才出
+  const p10Ok = (h, G) => G.ids.every(id => isBot(id) || id === me.id || ((h.p[id] || {}).vr | 0) >= P10.V); // 每部手机都是新版才出（锁屏的也算：它随时会回来）
   const p10On = (h, G, y) => y.L.filter(id => G.ids.includes(id) && h.p[id] && !(h.p[id].o > 0) && !h.p[id].wn), p10Sd = p => (p.x < -P10.X ? 0 : p.x > P10.X ? 1 : -1), p10In = (p, z) => (z ? p.z > 5.1 : p.z < -3.4);
   function p10Nx(h, G, y) { // 下一轮的题目
     const N = y.N, L = p10On(h, G, y), n = L.length; N.h = 0; N.rt = 0; if (y.k === 'bal') { const c = L.filter(id => p10Sd(h.p[id]) === 0).length, A = []; for (let i = 0; i <= n; i++) if (i !== c && i !== N.a) A.push(i); N.a = A.length ? p10Rn(A) : 0; N.c = [c, 0]; }
