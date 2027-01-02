@@ -267,6 +267,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
 .gol-4{font-size:11px;font-weight:900;white-space:nowrap;color:#ffb56b}
 .gol.two .gol-l{height:33px}
 @media (max-height:620px){.gol-in{padding:9px 10px}.gol h3{margin-bottom:5px;font-size:19px}.gol-l{height:35px}.gol.two .gol-l{height:26px;margin-top:2px}.gol-me{margin-top:6px;padding:6px}.gol-nx,.gol-r,.gol-q{margin-top:5px}.gol.two .gol-nx{display:none}}
+@media (max-width:350px){.gol-h em:first-of-type,.gol-l em.f{display:none}.gol-l>span b{font-size:14px}}
+@media (orientation:landscape) and (max-width:760px){.gol.two .gol-h em:first-of-type,.gol.two .gol-l em.f{display:none}}
 @media (orientation:landscape) and (max-height:560px){
 .gol-in{max-width:700px;display:grid;grid-template-columns:1.5fr 1fr;column-gap:12px;align-items:center;padding:8px 12px}
 .gol.two .gol-in{grid-template-columns:1fr}.gol.two .gol-ts{grid-template-columns:1fr 1fr}.gol.two .gol-l{height:34px}
