@@ -12,6 +12,7 @@ t_movers:quick 382
 t_mic_auto 120
 t_mic 39
 t_hook_duel 120
+t_hook_sup 150
 t_hook_ko:456 51
 t_wk 28
 t_hook_away:345 108
