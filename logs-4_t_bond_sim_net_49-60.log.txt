@@ -1,0 +1,13 @@
+ok   level 49 over the network 28 45 73f1 39 60f1 58 
+ok   level 50 over the network 44 57 69 54 58 59 
+ok   level 51 over the network 41 77 67 74 71 90f1 
+ok   level 52 over the network 64 91 81 66 82 99f1 
+ok   level 53 over the network 47 95f2 73 56 74 83 
+ok   level 54 over the network 64 89 107 89 92 98 
+ok   level 55 over the network 90 101 113 93 101 98 
+ok   level 56 over the network 120f1 172f2 146f1 115 128 139 
+ok   level 57 over the network 58 75 62 39 104f1 115 
+ok   level 58 over the network 69 93 77f1 61 108 121f1 
+ok   level 59 over the network 73 103f1 81 55 137f2 134 
+ok   level 60 over the network 83f1 103f1 81 63 119 130 
+SIM OK
