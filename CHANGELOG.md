@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.156.0 — 2027-01-02 19:35
+- 勾勾乐小组赛 → 四强 → 决赛，决赛可以选支持谁
+- Previous README: `docs/archive/README_2027-01-02_1935.md`
+
 ## v0.155.0 — 2027-01-02 17:52
 - 绑在一起 72 关
 - Previous README: `docs/archive/README_2027-01-02_1752.md`
