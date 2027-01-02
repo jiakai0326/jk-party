@@ -346,5 +346,5 @@
 #mvrHide{width:78px;height:78px;background:#8ff0a8;display:none}#mvrHide.on{display:flex}#mvrHide span{font-size:25px}
 .mvn .mvr-joy{flex:none}.mvn .mvr-btns{gap:8px}@media(orientation:portrait){.mvn .hon #mvrHide{width:66px;height:66px}.mvn .hon #mvrToss{width:62px;height:62px}.mvn .hon #mvrGrab{width:84px;height:84px}}@media(orientation:portrait) and (max-width:385px){.mvn .hon #mvrToss{display:none}}
 .mvn-md button{font-weight:900}
-@media(orientation:landscape) and (max-height:560px){.mvn-ls{margin:0 0 3px}.mvn-ls i{font-size:16px;width:26px}}
-@media(max-width:360px){.mvn #mvrB{font-size:10px;padding:8px 5px}#mvrHide{width:68px;height:68px}}`; document.head.appendChild(s); })();
+@media(orientation:landscape) and (max-height:560px){.mvn .mvr-btns{position:relative}.mvn #mvrHide{position:absolute;right:6px;bottom:calc(100% + 8px);width:70px;height:70px}.mvn-ls{margin:0 0 3px}.mvn-ls i{font-size:16px;width:26px}}
+@media(max-width:360px){.mvn .mvr-btns #mvrToss{width:60px;height:60px}.mvn .mvr-btns #mvrGrab{width:86px;height:86px}.mvn #mvrB{font-size:10px;padding:8px 5px}#mvrHide{width:68px;height:68px}}`; document.head.appendChild(s); })();
