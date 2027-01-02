@@ -1,0 +1,22 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_bond 136s lane 1 | exit 1; 6 FAIL line(s): FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s | will run it again alone
+    | FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s
+    | FAIL the host locks his phone in the middle of level 58: the next host and the others still finish 280s
+    | FAIL the host locks his phone in the middle of level 66: the next host and the others still finish 280s
+    | SIM FAIL 3
+    | FAIL simulation part passed
+    | FAILS 1
+RERUN t_bond alone (try 2 of 2) ...
+FAIL t_bond 136s lane 1 | exit 1; 6 FAIL line(s): FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s
+    | FAIL the host locks his phone in the middle of level 58: the next host and the others still finish 280s
+    | FAIL the host locks his phone in the middle of level 66: the next host and the others still finish 280s
+    | SIM FAIL 3
+    | FAIL simulation part passed
+    | FAILS 1
+::error title=FAIL t_bond (twice)::second try: exit 1; 6 FAIL line(s): FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s%0AFAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s%0AFAIL the host locks his phone in the middle of level 58: the next host and the others still finish 280s%0AFAIL the host locks his phone in the middle of level 66: the next host and the others still finish 280s%0ASIM FAIL 3%0AFAIL simulation part passed%0AFAILS 1%0Afirst try: exit 1; 6 FAIL line(s): FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s%0AFAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s%0AFAIL the host locks his phone in the middle of level 58: the next host and the others still finish 280s%0AFAIL the host locks his phone in the middle of level 66: the next host and the others still finish 280s%0ASIM FAIL 3%0AFAIL simulation part passed%0AFAILS 1
+
+REAL FAILURE: t_bond [exit 1; 6 FAIL line(s): FAIL a guest locks his phone on level 58 for 5 minutes: the others finish without waiting 290s]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.5 min
+::error title=RED::FAIL t_bond 136s%0A4.5 min
+seconds: t_bond 136

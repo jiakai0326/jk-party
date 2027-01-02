@@ -1,0 +1,24 @@
+ok   settings fits p []
+ok   settings fits l []
+ok   settings fits s []
+ok   settings fits t []
+ok   settings: 72 levels to pick, resumes where we stopped 
+ok   tap a level: picked 
+ok   starts at the picked level 
+ok   level map fits p []
+ok   level map fits l []
+ok   pick another level while playing 
+ok   stuck: hint + skip button 
+ok   clear card fits p []
+ok   clear card fits l []
+ok   clear card fits s []
+ok   clear card fits t []
+ok   chapter card fits p []
+ok   chapter card fits l []
+ok   chapter card fits s []
+ok   chapter card fits t []
+ok   next chapter starts at level 9 
+ok   progress saved on the phone 8
+ok   no frame errors 
+BAD 0
+ERRORS []
