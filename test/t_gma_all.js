@@ -6,11 +6,11 @@
 // node test/t_gma_all.js out taxi,rope    只跑这几个
 // 注意：没有人赢就不会完的（推箱子、绑在一起、台球、斯诺克、比手势、真人枪战登记）不在这里，看 t_gma_net、t_gma_reload
 const A = require('./lib_act'), { room, begin, run, until, play, over, card, back, lock, host } = A, [, MODE, PART] = /^([a-z]+)(\d?)$/.exec(process.argv[2] || 'again'), only = (process.argv[3] || '').split(',').filter(Boolean); let bad = 0;
-const G1 = 'blast brawl bball mozzie taxi boat rope tug sprint redlight tilt herd rocket snakec flap swing sumo slope dino keepup boss shoot chairs fart pong hoop wall crown plane'.split(' '), MAX = { brawl: 8, bball: 6, mozzie: 8, pong: 8, wall: 8, crown: 8, plane: 8 };
+const G1 = 'blast brawl bball mozzie taxi boat rope tug sprint redlight tilt herd rocket snakec flap swing sumo slope dino keepup boss shoot chairs fart pong hoop wall crown plane pigeon'.split(' '), MAX = { brawl: 8, bball: 6, mozzie: 8, pong: 8, wall: 8, crown: 8, plane: 8, pigeon: 8 };
 const T00 = Date.now(), say = (t, ok, x) => { if (!ok) bad++; console.log((ok ? 'OK  ' : 'FAIL') + ' ' + t + ` (${Math.round((Date.now() - T00) / 1000)}s)` + (x == null ? '' : '  · ' + x)); }, norm = c => c.replace(/（你.*?）/g, '').replace(/\s+/g, '');
 const done = W => { const g = W.db().g; return over(W.db()) || g.ph === 'clear' || g.try > 0 || g.stage > 1; } /* 合作：乱按的人马上按了「再试」或下一关，也算玩完一次 */
 const calm = L => L.forEach(p => { p.auto = 0; });
-async function check(name, W, L, cap = /^(wall|crown|plane)/.test(name) ? 700000 : 200000) { // 会完、每台一样、每人最多记一次、没有错误
+async function check(name, W, L, cap = /^(wall|crown|plane|pigeon)/.test(name) ? 700000 : 200000) { // 会完、每台一样、每人最多记一次、没有错误
   let tk = 0; const w0 = Date.now(), e = await until(W, () => { const s = Math.floor((Date.now() - w0) / 60000); if (s > tk) { tk = s; const g = W.db().g; console.log(`  … ${name} 跑了 ${s} 分钟：游戏里 ${Math.round(W.now / 1000)} 秒，${g.ph}`); } return done(W); }, cap); calm(L); await run(W, 14000); /* 断网 8 秒的人回来还要几秒才接得上 */ const LL = L.filter(p => !p.dead && !p.gone), st = W.db(), C = LL.map(card).map(norm), ph = LL.map(p => p.st().g.ph + (p.st().g.stage || '')), n = {}; W.calls.forEach(c => { const k = c.p_pid + '|' + c.p_key; n[k] = (n[k] || 0) + 1; });
   const why = [!e && '没完 ' + st.g.ph, new Set(C).size > 1 && '结果卡不一样 ' + C.join(' / ').slice(0, 200), new Set(ph).size > 1 && '画面不一样 ' + ph, W.keys.size > LL.length + 1 && '记太多次', W.err.length && W.err[0].slice(0, 200)].filter(Boolean); say(name, !why.length, why.join(' | ') || null); }
 const SHORT = { plane: { mode: 'free', len: 's', air: 0, dm: 0 } }; /* 8 个人飞完整一趟（机场 + 示范）在假浏览器要 9 分钟以上；整趟在 t_plane 第 8、10 段和 out / again 有跑 */

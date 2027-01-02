@@ -703,7 +703,7 @@
       ids = ids.slice(0, 8); const o = gopt(st, 'movers'), fill = [1, 2, 3, 4].includes(+o.fill) ? +o.fill : 3; let k = 0;
       const used = new Set(st.players.map(p => p.name)), bot = () => { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); used.add('电脑 ' + k); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); return id; };
       while (ids.length < fill) ids.push(bot());
-      return { ids, n: ids.length, fill, seed: Math.floor(Math.random() * 1e9), lv: clamp((+o.lv || 1) - 1, 0, MVR_LV.length - 1), rn: 0, ph: 'play', res: [], stat: {}, vote: {}, t0: Date.now(), ...(mvnOpt(o).on ? { nt: 1, nl: mvnOpt(o).nl, lv: 0, nres: [] } : {}) };
+      return { ids, n: ids.length, fill, seed: Math.floor(Math.random() * 1e9), lv: clamp((+o.lv || 1) - 1, 0, MVR_LV.length - 1), rn: 0, ph: 'play', res: [], stat: {}, vote: {}, t0: Date.now(), ...(mvnOpt(o).on ? { nt: 1, nl: mvnOpt(o).nl, lv: MVN_LV0(), nres: [] } : {}) };
     },
     view: st => st.g, stop: mvrStop,
     onMsg(m) {

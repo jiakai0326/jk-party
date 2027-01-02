@@ -31,6 +31,8 @@ t_hook_away:6 69
 t_movers_sim 75
 t_movers_night_sim:quick 200
 t_movers_night:play 150
+t_movers_night:mix 240
+t_movers_night:old 120
 t_movers_night:w5,12 120
 t_host 75
 t_hook_rate:live 68
@@ -369,11 +371,18 @@ t_ndg2 40
 # 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
 t_street_sim 5
 t_street_net 15
+# 🤝 一起闯关 / 大混战：t_street_co = 每一关过不过得到、公不公平、几台手机一不一样；t_street_cog = 跑整份 app，真的按键过关（都是纯 node）
+t_street_co 60
+t_street_cog 60
 t_street 120
 
 # 🪶 3D 游戏一张画有多重：三角形、画几次超过上限就红（手机发烫、掉帧多半是这个）。新的 3D 游戏要在 t_weight.js 的 G 加一行
 t_weight:plane,sumo 75
 t_weight:movers,street,wall,hide 100
+# 🕊️ 谁是假鸽：t_pigeon = 鸽群大家一样、规则、断线、换房主、重开（纯 node）；t_pigeon_ui = 两台真的浏览器玩到结算；pigeon_shot = 拍图，不在这里
+t_pigeon 120
+t_pigeon_ui 240
+t_weight:pigeon 40
 t_weight:escape.sym,escape.code,escape.wire 45
 t_weight:escape.th-train,escape.th-hosp,escape.th-sub 150
 t_weight:escape.th-cine,escape.th-tomb,escape.th-lab 140

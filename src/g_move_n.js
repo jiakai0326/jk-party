@@ -1,12 +1,14 @@
   // ═════════ 🌙 搬家总动员「嘘！夜班」（2027-01-02 加）═════════
   // 坏房东半夜换锁，客人的东西拿不出来。夜猫搬家队（有客人的钥匙和收据）摸黑进去，把清单上的东西搬上车，不可以吵醒屋主。
   // 走路、抬东西、装车、网络全部用白天那一套（g_move.js）；这里只加：关卡、屋主 / 保安 / 狗 / 摄像头 / 红外线、声音条、三条命、柜子、黑夜的画面。
-  //  · 状态：g.nt = 1（夜班）、g.nl = 第几关、g.nres = 每关成绩。g.lv 夜班时固定 0：旧版手机看得懂、不会坏，它送来的东西因为 lvKey 不同会被忽略，房主用电脑帮它走。
+  //  · 状态：g.nt = 1（夜班）、g.nl = 第几关、g.nres = 每关成绩。g.lv 夜班时不用（看 MVN_LV0）：旧版手机会停在「画面出了问题」那页，不会画错；房主用电脑帮它走。
   //  · 谁看到谁、声音、命、机关全部房主算（h.N，跟着 mvs 快照的 N 走）；躲进柜子是每个人自己讲（mvm 的 hd）。被抓 = cc 加一，那个人的手机看到就自己回到车子旁边。
   //  · 屋外永远安全：屋主不出门。所以没有「一定会死」的关，人少的关警卫也少（guard 的 m）。
   const mvnLife = n => 3 + (n >= 4 ? 1 : 0) + (n >= 5 ? 1 : 0), MVN = { SAY: ['来了！', '躲！', '安全！', '帮我！', '慢！'], CRK: 2.05, HOLD1: 24, HOLD: 4, CHEW: 16, CAUGHT: 3.2 };
   Object.assign(MVR_K, { bone: { n: '骨头', r: 0.2, h: 0.25, w: 0.1, tool: 1 }, key: { n: '钥匙', r: 0.2, h: 0.3, w: 0.1, tool: 1 } });
   for (const k of ['bone', 'key']) { const K = MVR_K[k]; K.k = k; K.big = 0; K.hl = K.hw = K.r; K.need = 1; }
+  // 旧版手机不懂夜班，以前会当作白天第 1 关来画（画面是错的）。lv 放一个不能当数字用的东西：旧版会停在「画面出了问题，请房主回大厅」，不会画错。新版夜班不看 lv
+  const MVN_LV0 = () => ({ toString: 0, valueOf: 0 }), mvnOld = () => (OFF || !S || !chan ? [] : S.players.filter(p => p.id !== me.id && !isBot(p.id) && isOn(p.id) && !awNt[p.id])); // 房间里还是旧版的人
   const mvnLv = g => 100 + g.nl, mvrLs = g => (g.nt ? MVR_NT : MVR_LV), mvrIx = g => (g.nt ? g.nl : g.lv), mvrL = g => (g.nt ? mvnLv(g) : g.lv), mvrRs = g => (g.nt ? (g.nres = g.nres || []) : (g.res = g.res || [])), mvrDef = lv => (lv >= 100 ? MVR_NT[lv - 100] : MVR_LV[lv]), mvrCount = h => h.it.filter(o => !MVR_K[o.k].tool).length;
   // 不会动的家具：[一半宽, 一半深, 高]。高过 1.1 米的挡得住视线，矮的挡不住
   const MVN_F = { wardrobe: [0.61, 0.32, 2], bookshelf: [0.5, 0.19, 1.8], mvr_rack: [0.5, 0.19, 1.8], counter: [0.5, 0.34, 0.9], sink: [0.5, 0.34, 1], stove: [0.4, 0.35, 1], toilet: [0.23, 0.35, 0.8], bathtub: [0.84, 0.45, 0.8], table: [0.85, 0.48, 0.75], coffeetable: [0.54, 0.29, 0.5], chair: [0.24, 0.27, 0.9], armchair: [0.46, 0.49, 0.88], lampfloor: [0.2, 0.2, 1], lamptable: [0.2, 0.2, 0.7], plant: [0.3, 0.3, 1], bed: [0.86, 1.06, 0.8], crate: [0.36, 0.36, 0.7], barrel: [0.3, 0.3, 0.9], mirror: [0.35, 0.2, 1.7], arcade: [0.41, 0.46, 1.9], vendingmachine: [0.49, 0.41, 1.9], rug: null, statue: [0.33, 0.3, 1.5] };
@@ -238,13 +240,18 @@
     N.g.forEach((g, i) => { const a = s.m[i], b = g.m; if (a === b) return; const t = b === 3 ? (g.k === 'dog' ? '汪汪汪！' : '站住！') : b === 2 && a !== 3 ? '嗯？什么声音' : b === 1 && a === 0 ? '谁？' : b === 6 ? '哼！出去！' : b === 7 ? '好吃～' : b === 4 ? 'Zzz' : b === 0 && a === 1 && g.k !== 'dog' ? '看错了吧…' : ''; if (t) g.say = { s: t, t: h.t }; if (b === 1 && a === 0) sfx.tick(); s.m[i] = b; });
   }
   const mvnHome1 = h => { const T = h.L.truck; return T.in || T.ld; };
+  function mvnOldHost(h, now) { // 房主不见、刚好换到旧版手机当：它不会算夜班，大家会停住 → 第一个新版的人接手
+    if (role === 'host' || OFF || !chan || !isOn(S.hostId) || awNt[S.hostId]) { h.ohT = 0; return; } h.ohT = h.ohT || now; if (now - h.ohT < 4000) return;
+    const L = S.players.filter(p => !isBot(p.id) && (p.id === me.id || (awLive(p.id) && awNt[p.id]))).map(p => p.id).sort(); if (L[0] === me.id) { h.ohT = now; lobby.takeover(); }
+  }
   function mvnHud(h, G) { // 上面那一排、声音条、提示卡、按钮
+    mvnOldHost(h, performance.now());
     const L = h.L, D = L.D, N = h.N, tt = Math.max(0, h.t) + h.pen, left = L.tl - tt, want = h.it.filter(o => !MVR_K[o.k].tool), ld = want.filter(o => o.st === 4).length;
     mvrSet('#mvrN', `📦 ${ld}<i>/${want.length}</i>`); mvrSet('#mvrT', `🌙 ${mvrFmt(left)}`); const te = $('#mvrT'); if (te) { te.classList.toggle('gold', tt <= L.gd); te.classList.toggle('low', left < 25); } mvrSet('#mvrB', N.mx > 3 ? `❤️ ${N.lf}<i>/${N.mx}</i>` : `<em>${'❤️'.repeat(N.lf)}<i class="off">${'🖤'.repeat(Math.max(0, N.mx - N.lf))}</i></em>`);
     if (G.ph !== 'play') { mvrSet('#mvrMeter', ''); mvrSet('#mvrMsg', ''); return; }
     const sl = N.g.find(g => g.sl), up = N.g.some(g => g.m === 3), v = h.nz / 100, th = L.N.th ? mvnThP(h) : 99, c = v > 0.7 ? '#ff6b5e' : v > 0.4 ? '#ffc94d' : '#8fd6a0', p = mvnPwr(h) ? `<em class="pw">⚡ 关 ${Math.ceil(N.pw - h.t)}秒</em>` : '';
     mvrSet('#mvrMeter', `<span>${up ? '😡' : sl ? (sl.m === 4 ? (v > 0.6 ? '😪' : '😴') : '😠') : v > 0.5 ? '👂' : '🤫'}</span><em>${th < 6.5 ? '⚡ 打雷' : '声音'}</em><b><u style="width:${Math.round(v * 100)}%;background:${th < 6.5 ? '#9fc4ff' : c}"></u></b>${p}`);
-    const now = performance.now(), ls = want.map(o => `<i class="${o.st === 4 ? 'ok' : ''}">${MVN_E[o.k] || '📦'}</i>`).join('');
+    const now = performance.now(), od = h.t < 0 ? [] : mvnOld(), ok = od.map(p => p.id).join(), hOld = od.some(p => p.id === S.hostId); if (hOld) h.msg = { h: '房主的手机是旧版，几秒后自动换人当房主', until: now + 1500 }; else if (ok !== (h.odK || '') && h.t >= 0) { h.odK = ok; if (od.length) h.msg = { h: `${esc(od.map(p => p.name).join('、'))} 的手机是旧版，要关掉重开才看得到夜班`, until: now + 6000 }; } const ls = want.map(o => `<i class="${o.st === 4 ? 'ok' : ''}">${MVN_E[o.k] || '📦'}</i>`).join('');
     mvrSet('#mvrMsg', h.t < 0 ? `<div class="mvr-intro mvn"><b>帮${esc(D.who)}把东西拿回来</b><p>${D.line}</p><div class="mvn-ls">${ls}</div><small>${D.goal}</small><small class="tip">💡 ${D.tip}</small></div>` : h.msg && h.msg.until > now ? `<div class="mvr-toast">${h.msg.h}</div>` : '');
     if (!h.inG) return; const me2 = h.me, hd = me2.hd, it = mvrLift(h, me.id), gb = $('#mvrGrab'), tb = $('#mvrToss'), hb = $('#mvrHide'), b = it || hd ? null : mvrPick(h, me2), o = b ? h.it[b.i] : null, cl = hd ? 0 : mvnNearCl(h, me2); h.near = b; if (gb) gb.classList.toggle('dim', !it && !b); if (gb) gb.style.visibility = hd ? 'hidden' : '';
     mvrSet('#mvrGrabI', it ? '🖐️' : '✊'); mvrSet('#mvrGrabT', it ? '轻轻放' : o ? `拿${MVR_K[o.k].n}`.slice(0, 6) : '拿'); if (tb) tb.classList.toggle('on', !!(it && !MVR_K[it.k].big && !hd)); if (hb) { const on = !!hd || (cl >= 0 && h.t > 0); hb.classList.toggle('on', on); if (hb.parentNode) hb.parentNode.classList.toggle('hon', on); mvrSet('#mvrHideT', hd ? '出来' : '躲'); mvrSet('#mvrHideI', hd ? '👀' : '🚪'); }
@@ -253,7 +260,7 @@
   // ───── 大厅和结算 ─────
   const mvnBest = () => store.get('mvrNB', {}) || {}, mvnFirst = () => { const B = mvnBest(); let k = 0; while (k < MVR_NT.length - 1 && B[k]) k++; return k; }; // 默认从还没过的那一关开始
   const mvnOpt = o => ({ on: +o.md === 2, nl: +o.nl >= 1 ? clamp(+o.nl, 1, MVR_NT.length) - 1 : mvnFirst() });
-  const mvnMode = o => `<label>玩法（白天还是晚上）</label><div class="seg mvn-md"><button class="${+o.md === 2 ? '' : 'on'}" data-opt="movers:md:1">☀️ 白天搬家</button><button class="${+o.md === 2 ? 'on' : ''}" data-opt="movers:md:2">🌙 嘘！夜班</button></div>`;
+  const mvnMode = o => `<label>玩法（白天还是晚上）</label><div class="seg mvn-md"><button class="${+o.md === 2 ? '' : 'on'}" data-opt="movers:md:1">☀️ 白天搬家</button><button class="${+o.md === 2 ? 'on' : ''}" data-opt="movers:md:2">🌙 嘘！夜班</button></div>${+o.md === 2 && mvnOld().length ? `<p class="hint mvn-old">⚠️ ${esc(mvnOld().map(p => p.name).join('、'))} 的手机是旧版，要关掉重开才能玩夜班。</p>` : ''}`;
   function mvnLvs(o) { const q = mvnOpt(o), B = mvnBest(), l = MVR_NT[q.nl]; return `<label>从第几关开始</label><div class="seg mvr-lvs">${MVR_NT.map((e, j) => `<button class="${q.nl === j ? 'on' : ''}" data-opt="movers:nl:${j + 1}">${j + 1}<small>${B[j] ? '⭐'.repeat(B[j]) : '—'}</small></button>`).join('')}</div><p class="hint">第 ${q.nl + 1} 关：${l.n}。${l.goal}。坏房东换了锁，你们摸黑帮客人把自己的东西搬回来，别吵醒他。全队共用三条命（人多会多一两条）。</p>`; }
   function mvnCard(g, r, aw, host, last) { const gd = mvrTime(mvrDef(mvrL(g)).gd, g.n || g.ids.length), n = mvrStars(r), up = r.lf <= 0;
     return `<div class="mvr-end"><div class="mvr-card mvn" id="mvrClear"><h3>${r.all ? (n === 3 ? '神不知鬼不觉！' : '全部搬出来了！') : up ? '命用完了！' : '天亮了！'}</h3><p>${r.all ? `${esc(mvrDef(mvrL(g)).who)}：谢谢你们！` : `搬了 ${r.ld} / ${r.tot} 件。${up ? '看到黄色的灯光就停，找柜子躲' : '分头搬小的，大的最后一起抬'}`}</p>${r.all ? `<div class="mvr-stars">${[['全部搬完'], [`被抓 ${(r.mx || 3) - r.lf} 次`], [`${mvrFmt(r.t)} / ${mvrFmt(gd)}`]].map(([t], i) => `<div class="${r.s[i] ? 'got' : ''}" style="--i:${i}"><b>⭐</b>${t}</div>`).join('')}</div>` : ''}${g.ids.length > 1 && r.all ? `<div class="mvr-aw">${aw}</div>` : ''}${host ? (r.all ? `<div class="mvr-act"><button id="mvrRetry">再搬一次</button><button class="pri" id="mvrNext">${last ? '看总成绩' : `下一关：${esc(MVR_NT[g.nl + 1].n)}`}</button></div>` : `<div class="mvr-act"><button id="mvrSkp">跳过</button><button class="pri" id="mvrRetry">再来一次</button></div>`) : `<p>等房主按（几秒后自动${r.all ? '去下一关' : '再来一次'}）</p>`}</div></div>`; }
@@ -345,6 +352,6 @@
 .mvn-ls{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px 0 7px}.mvn-ls i{font-style:normal;font-size:19px;line-height:1.3;width:30px;border-radius:9px;background:rgba(255,255,255,.13)}
 #mvrHide{width:78px;height:78px;background:#8ff0a8;display:none}#mvrHide.on{display:flex}#mvrHide span{font-size:25px}
 .mvn .mvr-joy{flex:none}.mvn .mvr-btns{gap:8px}@media(orientation:portrait){.mvn .hon #mvrHide{width:66px;height:66px}.mvn .hon #mvrToss{width:62px;height:62px}.mvn .hon #mvrGrab{width:84px;height:84px}}@media(orientation:portrait) and (max-width:385px){.mvn .hon #mvrToss{display:none}}
-.mvn-md button{font-weight:900}
+.mvn-md button{font-weight:900}.mvn-old{color:#b3401f!important;font-weight:800}
 @media(orientation:landscape) and (max-height:560px){.mvn .mvr-btns{position:relative}.mvn #mvrHide{position:absolute;right:6px;bottom:calc(100% + 8px);width:70px;height:70px}.mvn-ls{margin:0 0 3px}.mvn-ls i{font-size:16px;width:26px}}
 @media(max-width:360px){.mvn .mvr-btns #mvrToss{width:60px;height:60px}.mvn .mvr-btns #mvrGrab{width:86px;height:86px}.mvn #mvrB{font-size:10px;padding:8px 5px}#mvrHide{width:68px;height:68px}}`; document.head.appendChild(s); })();
