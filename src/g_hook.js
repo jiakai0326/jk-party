@@ -240,8 +240,8 @@ button.gou-pn{background:rgba(255,255,255,.14)}
 .gol-l.me{box-shadow:inset 0 0 0 2px #ffcf3d}
 .gol-l.cut{position:relative;margin-bottom:11px}
 .gol-l.cut::after{content:'';position:absolute;left:4px;right:4px;bottom:-7px;border-top:2px dashed rgba(255,207,61,.6)}
-.gol-l>span{flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
-.gol-l>span b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.gol-l>span:not(.av){flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.gol-l>span:not(.av) b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .gol-l u{flex:none;padding:1px 6px;border-radius:99px;text-decoration:none;font-size:10px;font-weight:900}
 .gol-l u.y{background:#40c057;color:#062b10}.gol-l u.n{background:rgba(255,255,255,.14);color:#cbd5e1}
 .gol-l em b{font-size:18px;color:#ffd43b}
@@ -267,11 +267,11 @@ button.gou-pn{background:rgba(255,255,255,.14)}
 .gol-4{font-size:11px;font-weight:900;white-space:nowrap;color:#ffb56b}
 .gol.two .gol-l{height:33px}
 @media (max-height:620px){.gol-in{padding:9px 10px}.gol h3{margin-bottom:5px;font-size:19px}.gol-l{height:35px}.gol.two .gol-l{height:26px;margin-top:2px}.gol-me{margin-top:6px;padding:6px}.gol-nx,.gol-r,.gol-q{margin-top:5px}.gol.two .gol-nx{display:none}}
-@media (max-width:350px){.gol-h em:first-of-type,.gol-l em.f{display:none}.gol-l>span b{font-size:14px}}
+@media (max-width:350px){.gol-h em:first-of-type,.gol-l em.f{display:none}.gol-l>span:not(.av) b{font-size:14px}}
 @media (orientation:landscape) and (max-width:760px){.gol.two .gol-h em:first-of-type,.gol.two .gol-l em.f{display:none}}
 @media (orientation:landscape) and (max-height:560px){
 .gol-in{max-width:700px;display:grid;grid-template-columns:1.5fr 1fr;column-gap:12px;align-items:center;padding:8px 12px}
-.gol.two .gol-in{grid-template-columns:1fr}.gol.two .gol-ts{grid-template-columns:1fr 1fr}.gol.two .gol-l{height:34px}
+.gol.two .gol-in{grid-template-columns:1fr}.gol.two .gol-h{display:none}.gol.two .gol-sd .gol-r{margin-top:3px}.gol.two .gol-ts{grid-template-columns:1fr 1fr}.gol.two .gol-l{height:34px}
 .gol h3{grid-column:1/-1;margin-bottom:4px;font-size:18px}
 .gol-l{height:36px}
 .gol.semi .gol-in{display:block;max-width:600px}
@@ -371,7 +371,7 @@ button.gou-pn{background:rgba(255,255,255,.14)}
   function gouNewRound(g) { // 每局开始：大家回出生点、满血、技能好、钩子 / 道具清掉
     if (gou.round && gou.round !== (g.round || 1)) { gou.was = { round: gou.round, pk: gou.pk, adj: gouAdj, o: { me: gou.me, pos: { ...gou.pos }, bots: { ...gou.bots }, bench: gou.bench, taken: gou.taken, itT: gou.itT, egT: gou.egT, ended: gou.ended } }; gou.rb = busy ? performance.now() : 0; }
     gou.round = g.round || 1; gou.pk = gouPk(g); gou.hooks = []; gou.taken = {}; gou.aim = null; gou.hitQ = gou.flashQ = 0; gou.ended = 0; gou.itT = GOU.IT_FIRST; gou.egT = GOU.EG_FIRST; gou.stop = 0; gou.sn = null; gsn.pre();
-    const i0 = Math.max(0, g.ids.indexOf(me.id)), was = {}; if (g.duel && gou.round > 1) g.ids.forEach(id => { const p = gouOf(id), b = p && !p.out ? null : gou.bench && gou.bench[id]; if (p) was[id] = b ? [b.x, b.y] : [p.x, p.y]; }); gou.me = gouBody(gouSpawnOf(g, me.id, i0));
+    const i0 = Math.max(0, g.ids.indexOf(me.id)), was = {}; if (g.duel && gou.round > 1) g.ids.forEach(id => { const p = gouOf(id), b = p && !p.out ? null : gou.bench && gou.bench[id]; if (p) was[id] = b && Number.isFinite(b.x) && Number.isFinite(b.y) ? [b.x, b.y] : [p.x, p.y]; /* 场边的位置要画过一次才有；没有就从他倒下的地方走（小组赛输了、轮空的人下一轮会回来） */ }); gou.me = gouBody(gouSpawnOf(g, me.id, i0));
     g.ids.forEach((id, i) => {
       if (id === me.id) return; const sp = gouSpawnOf(g, id, i);
       if (isBot(id) && role === 'host') { gou.bots[id] = { ...gouBody(sp), think: 0, tgt: null, wob: 0, sent: 0 }; gou.pos[id] = gou.bots[id]; }
