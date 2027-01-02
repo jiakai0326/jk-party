@@ -732,7 +732,7 @@
     m.last = ids.slice(); if (m.n && m.round >= m.n) m.done = true;
   }
   // 🏆 对决模式：随机几个小游戏连着玩，每场照名次拿分（第一 5、第二 3、第三 2、其他有上榜的 1），最后看总分
-  const CUP_POOL = ['fruit', 'stack', 'catch', 'tiles', 'dino', 'miner', 'eye', 'sprint', 'redlight', 'archery', 'brawl', 'snake', 'flap', 'mole', 'slope', 'sumo', 'tetris', 'chairs', 'balloon', 'quiz', 'emoji', 'guessnum', 'seven', 'mini', 'shoot', 'rps', 'numbomb', 'slap', 'angpao', 'wall', 'crown'];
+  const CUP_POOL = ['fruit', 'stack', 'catch', 'tiles', 'dino', 'miner', 'eye', 'sprint', 'redlight', 'archery', 'brawl', 'snake', 'flap', 'mole', 'slope', 'sumo', 'tetris', 'chairs', 'balloon', 'quiz', 'emoji', 'guessnum', 'seven', 'mini', 'shoot', 'rps', 'numbomb', 'slap', 'angpao', 'wall', 'pigeon', 'crown'];
   const CUP_PTS = [5, 3, 2];
   function cupWin(st, ids, team) {
     const c = st.cup; if (!c || c.done || c.fin || c.games[c.i] !== st.game || !ids.length) return;
