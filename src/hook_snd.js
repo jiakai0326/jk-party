@@ -109,13 +109,13 @@
       cut() { if (C) for (const s of S) fade(s, C.currentTime, 0.02); },
       pre() { if (!sfx.ctx || sfx.muted) return; const B = sfx.bus(); if (B && B.c !== C) wire(B); }, // 开打前先接好线
       tick(G, el) { // 一秒约 16 次：技能好了、血少、最后五秒
-        level(); const m = gou.me, o = gou.sn || (gou.sn = { h: 0, f: 0, hp: 100, s: 0, b: 0 }), on = G.ph === 'play' && el >= 0 && el < GOU.R_TIME;
+        level(); const m = gou.me, o = gou.sn || (gou.sn = { h: 0, f: 0, hp: 100, s: 0, b: 0 }), on = G.ph === 'play' && el >= 0 && el < gouRT(G);
         if (on && gouIn(G, me.id) && !m.out) {
           if (m.hcd <= 0 && o.h > 0 && o.h < 0.2) api.play('ready', 1); if (m.fcd <= 0 && o.f > 0 && o.f < 0.2) api.play('ready', 0.8, null, null, 1.335); // 🪝 好了 / ⚡ 好了（高一点）
           if (m.hp <= GOU.H_DMG && m.hp > 0) { if (o.hp > GOU.H_DMG) { api.play('low', 1); o.b = el + 1.2; } else if (el >= o.b) { api.play('beat', 1); o.b = el + 1.15; } } // 再被勾一次就倒：先警告，再心跳
           o.h = m.hcd; o.f = m.fcd; o.hp = m.hp;
         } else { o.h = o.f = 0; o.hp = 100; }
-        const s = on ? Math.ceil(GOU.R_TIME - el) : 0; if (s !== o.s) { if (s > 0 && s <= 5 && o.s) api.play('tick', 1, null, null, [0, 1.5, 1.33, 1.19, 1.06, 1][s]); o.s = s; }
+        const s = on ? Math.ceil(gouRT(G) - el) : 0; if (s !== o.s) { if (s > 0 && s <= 5 && o.s) api.play('tick', 1, null, null, [0, 1.5, 1.33, 1.19, 1.06, 1][s]); o.s = s; }
       },
       warm, pcm, names: NAMES, def: D, SR, get left() { return NAMES.length - wi; }, get voices() { const t = C ? C.currentTime : 0; return S.filter(s => !s.off && s.end > t).length; }, get level() { return lvl; },
     };

@@ -21,7 +21,7 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
   if (part('maps')) {
     const MK = await X(c, () => window.__party.x('GOU_MK').slice()); say('地图选单：' + MK.join(' '), MK.length >= 4);
     for (const k of MK) { // 以后加的地图（例如 KLCC）自己会进来测
-      await start(c, { mode: 'duel', fill: true, map: k });
+      await start(c, { mode: 'duel', fmt: 'ko', fill: true, map: k });
       const pk = await X(c, () => ({ ph: (document.querySelector('.gou-ph') || {}).textContent || '', fit: [...document.querySelectorAll('.gou-card')].every(e => e.getBoundingClientRect().bottom <= innerHeight + 1), g: window.__party.state().g }));
       say(k + ': 规则照旧是平地（g.map = flat、没道具），样子记在 g.skin', pk.g.map === 'flat' && pk.g.pure === 1 && pk.g.skin === k && pk.g.duel === 1);
       const nm = await X(c, k => window.__party.x('GOU_MAPS')[k].n, k); say(k + ': 准备画面写了场地名字，卡片没被挤出去', pk.ph.includes(nm) && pk.fit, pk.ph);
@@ -41,7 +41,7 @@ const freeze = c => X(c, () => { const x = window.__party.x, g = x('gou'); cance
       if (r.my) { const egg = await X(c, () => { const x = window.__party.x, g = x('gou'), G = x('gouG')(); let e = ''; try { x('gouMyHit')(G, { x: 700, y: 550 }); x('gouMyHit')(G, { x: 420, y: 330 }); window.__step(3); } catch (q) { e = String(q); } return e; }); say(k + ': 钩子撞墙不会因为没有猫 / 榴莲 / 喷泉出错', !egg, egg); }
       await X(c, () => { performance.now = window.__pn; window.__pn = null; });
     }
-    const seen = new Set(); for (let i = 0; i < 14 && seen.size < 3; i++) { await start(c, { mode: 'duel', fill: true, map: 'rand' }); seen.add((await c.st()).g.skin); }
+    const seen = new Set(); for (let i = 0; i < 14 && seen.size < 3; i++) { await start(c, { mode: 'duel', fmt: 'ko', fill: true, map: 'rand' }); seen.add((await c.st()).g.skin); }
     say('随机：每次抽一个地图的样子', seen.size >= 2 && [...seen].every(k => MK.includes(k)), [...seen].join(','));
     await start(c, { mode: 'ffa', map: 'my' }); say('大乱斗照旧：地图有石头有草丛、没有 skin', await X(c, () => { const g = window.__party.state().g; return g.map === 'my' && !g.skin && window.__party.x('gouMapOf')(g).rocks.length === 7; }));
     await start(c, { mode: 'ffa', pure: true, map: 'my' }); say('纯对决照旧：平地', await X(c, () => { const g = window.__party.state().g, M = window.__party.x('gouMapOf')(g); return g.map === 'flat' && !g.skin && M.rocks.length === 0 && !M.my; }));

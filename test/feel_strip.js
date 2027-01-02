@@ -9,7 +9,7 @@ const TM = { hook: [0.08, 0.2, 0.3, 0.42, 0.52, 0.58, 0.62, 0.68, 0.76, 0.86, 0.
   await boot({ lat: 5 }); const c = await client('家凯'), until = async f => { for (let i = 0; i < 400; i++) { if (await f()) return; await sleep(60); } throw Error('slow ' + f); };
   await c.page.setViewportSize(land ? { width: 740, height: 360 } : { width: 375, height: 667 });
   if (d2) await c.ev(() => { window.THREE = undefined; });
-  await c.ev(([mode, map]) => window.__party.save(st => { st.game = 'hook'; st.opts.hook = mode === 'duel' ? { mode: 'duel', fill: true, map } : { mode: 'ffa', map }; if (mode !== 'duel') for (let i = 0; i < 2; i++) st.players.push({ id: 'botf' + i, name: '电脑 ' + (i + 1), chips: 100, bot: true }); }), [mode, map]); await sleep(400);
+  await c.ev(([mode, map]) => window.__party.save(st => { st.game = 'hook'; st.opts.hook = mode === 'duel' ? { mode: 'duel', fmt: 'ko', fill: true, map } : { mode: 'ffa', map }; if (mode !== 'duel') for (let i = 0; i < 2; i++) st.players.push({ id: 'botf' + i, name: '电脑 ' + (i + 1), chips: 100, bot: true }); }), [mode, map]); await sleep(400);
   await c.ev(() => { const G = window.__party.x('GOU'); G.R_TIME = 900; G.SLOW = 1e9; G.IT_FIRST = G.EG_FIRST = 1e9; window.__party.lobby.start(); });
   await until(() => c.ev(() => window.__party.state().g && window.__party.state().g.ph === 'pick'));
   await c.ev(vs => { const M = window.__party.x('CHX').filter(d => d.main).map(d => d.k), me = window.__party.me.id; return window.__party.save(st => { let i = 0; st.players.forEach(p => { p.ch = p.id === me ? M[vs[0]] : M[(vs[1] + i++) % M.length]; }); }); }, vs); await sleep(300);
