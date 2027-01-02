@@ -136,6 +136,68 @@
     const tab = (_, gi) => { const T = golTab(g, gi), F = golFate(g, T); return `<div class="gol-t">${two ? `<h4>${'AB'[gi]} 组</h4>` : ''}<div class="gol-h"><i>#</i><span>名字</span><em>战绩</em><em>赢</em><em>净血</em></div>${T.map((r, i) => `<div class="gol-l ${i < L.q ? 'in' : ''} ${r.id === V.you ? 'me' : ''} ${i === L.q - 1 && i < T.length - 1 ? 'cut' : ''}"><i>${i + 1}</i>${av(r.id)}<span><b>${golNm(V, r.id)}</b>${F[i] > 0 ? '<u class="y">稳进</u>' : F[i] < 0 ? '<u class="n">没机会</u>' : ''}</span><em class="f">${r.f.map(x => `<s class="${x ? 'w' : ''}"></s>`).join('')}</em><em><b>${r.w}</b></em><em>${r.d > 0 ? '+' : ''}${r.d}</em></div>`).join('')}</div>`; };
     return `<div class="gol ${two ? 'two' : ''}" id="golB"><div class="gol-in"><h3>🏆 小组赛 <small>打完 ${L.r}/${L.n} 轮</small></h3><div class="gol-ts">${L.gr.map(tab).join('')}</div><div class="gol-sd"><p class="gol-q">${two ? '每组前 2 名进四强' : L.q === 4 ? '前 4 名进四强' : '前 2 名进决赛'}</p>${mine}<div class="gol-nx">${g.pairs.map(p => `<span class="${p.includes(V.you) ? 'me' : ''}">${p.length > 1 ? p.map(id => golNm(V, id, 4)).join(' ⚔ ') : golNm(V, p[0], 4) + ' 轮空'}</span>`).join('')}</div><p class="gol-r">赢一样多：先看两个人对打谁赢，再比净血</p></div></div></div>`;
   }
+  let golSt = 0; function golCss() { // 小组赛的样子：第一次看到勾勾乐画面才放进网页（一开 app 不用先读）
+    if (golSt) return; golSt = 1; const s = document.createElement('style'); s.textContent = `
+.gol{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(8,14,36,.72);color:#fff;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;pointer-events:none}
+.gol.on{opacity:1;visibility:visible}
+.gol-in{width:100%;max-width:430px;max-height:100%;overflow:hidden;box-sizing:border-box;padding:14px 12px 12px;border-radius:20px;background:linear-gradient(180deg,#22336f,#131d45);box-shadow:0 0 0 2px rgba(255,207,61,.55),0 18px 50px rgba(0,0,0,.6);transform:translateY(14px) scale(.97);transition:transform .22s}
+.gol.on .gol-in{transform:none}
+.gol h3{margin:0 0 8px;font-size:22px;text-align:center;color:#ffd43b}
+.gol h3 small{margin-left:6px;font-size:13px;font-weight:800;color:#dbe4ff}
+.gol h4{margin:0 0 2px;font-size:13px;color:#ffe8a3}
+.gol-ts{display:grid;gap:8px}
+.gol-h,.gol-l{display:flex;align-items:center;gap:7px;padding:0 8px}
+.gol-h{font-size:11px;color:#a9b7e6;padding-bottom:3px}
+.gol-h i,.gol-l i{flex:none;width:18px;font-style:normal;text-align:center}
+.gol-h span{flex:1}
+.gol-h em,.gol-l em{flex:none;width:40px;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.gol-h em:nth-of-type(2),.gol-l em:nth-of-type(2){width:20px;text-align:center}
+.gol-h em:first-of-type,.gol-l em.f{width:62px;text-align:left}
+.gol-l{height:42px;margin-top:3px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}
+.gol-l i{font-weight:900;color:#a9b7e6}
+.gol-l.in{background:rgba(64,192,87,.17)}.gol-l.in i{color:#8ce99a}
+.gol-l.me{box-shadow:inset 0 0 0 2px #ffcf3d}
+.gol-l.cut{position:relative;margin-bottom:11px}
+.gol-l.cut::after{content:'';position:absolute;left:4px;right:4px;bottom:-7px;border-top:2px dashed rgba(255,207,61,.6)}
+.gol-l>span:not(.av){flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.gol-l>span:not(.av) b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.gol-l u{flex:none;padding:1px 6px;border-radius:99px;text-decoration:none;font-size:10px;font-weight:900}
+.gol-l u.y{background:#40c057;color:#062b10}.gol-l u.n{background:rgba(255,255,255,.14);color:#cbd5e1}
+.gol-l em b{font-size:18px;color:#ffd43b}
+.gol-l .f{display:flex;gap:3px}
+.gol-l s{width:9px;height:9px;border-radius:50%;background:#e03131}.gol-l s.w{background:#51cf66}
+.gol-q{margin:8px 0 0;text-align:center;font-size:12px;font-weight:800;color:#8ce99a}
+.gol-me{margin-top:8px;padding:9px 8px;border-radius:14px;background:#ffcf3d;color:#1d1405;text-align:center;font-size:15px;font-weight:800}
+.gol-me b{font-size:18px}
+.gol-nx{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
+.gol-nx span,.gol-o span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-size:12px;font-weight:800}
+.gol-nx .me,.gol-o .me{box-shadow:0 0 0 1.5px #ffcf3d}
+.gol-r{margin:8px 0 0;text-align:center;font-size:11px;color:#a9b7e6}
+.gol-sf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gol-m{padding:8px;border-radius:16px;background:rgba(255,255,255,.08);text-align:center}
+.gol-m.me{box-shadow:inset 0 0 0 2px #ffcf3d}
+.gol-m>small{font-size:11px;font-weight:900;color:#ffb56b}
+.gol-m>i{display:block;font:900 15px/1 sans-serif;color:#ff6b6b}
+.gol-p{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0}
+.gol-p .av{--s:54px;width:54px;height:54px}
+.gol-p b{display:block;font-size:16px}.gol-p small{font-size:11px;color:#c3cdf0}
+.gol-o{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:9px}
+.gol-pk{padding:6px 11px}
+.gol-4{font-size:11px;font-weight:900;white-space:nowrap;color:#ffb56b}
+.gol.two .gol-l{height:33px}
+@media (max-height:620px){.gol-in{padding:9px 10px}.gol h3{margin-bottom:5px;font-size:19px}.gol-l{height:35px}.gol.two .gol-l{height:26px;margin-top:2px}.gol-me{margin-top:6px;padding:6px}.gol-nx,.gol-r,.gol-q{margin-top:5px}.gol.two .gol-nx{display:none}}
+@media (max-width:350px){.gol-h em:first-of-type,.gol-l em.f{display:none}.gol-l>span:not(.av) b{font-size:14px}}
+@media (orientation:landscape) and (max-width:760px){.gol.two .gol-h em:first-of-type,.gol.two .gol-l em.f{display:none}}
+@media (orientation:landscape) and (max-height:560px){
+.gol-in{max-width:700px;display:grid;grid-template-columns:1.5fr 1fr;column-gap:12px;align-items:center;padding:8px 12px}
+.gol.two .gol-in{grid-template-columns:1fr}.gol.two .gol-h{display:none}.gol.two .gol-sd .gol-r{margin-top:3px}.gol.two .gol-ts{grid-template-columns:1fr 1fr}.gol.two .gol-l{height:34px}
+.gol h3{grid-column:1/-1;margin-bottom:4px;font-size:18px}
+.gol-l{height:36px}
+.gol.semi .gol-in{display:block;max-width:600px}
+.gol-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:4px;padding:6px 8px}.gol-m>small{grid-column:1/-1}
+.gol-p .av{--s:46px;width:46px;height:46px}
+}
+`; document.head.appendChild(s); }
   const golShow = G => !!(G && G.lg && G.ph === 'play' && G.stR && !G.fin);
   function golTick(G, el) { const e = document.getElementById('golB'); if (!e) return; const on = golShow(G) && el > 0.9 - gouCD(G) && el < -GOL.OFF; if (on !== e.classList.contains('on')) e.classList.toggle('on', on); }
   const golOutS = G => (G.lg.st === 'g' ? (gouByes(G).includes(me.id) ? '⏳ 你这轮轮空，先看他们打' : '这场输了，下一轮再来') : golHas(G, me.id, 's') ? '👀 你是四强，看决赛' : '👀 看他们打'); // 不在场上的人看到的那一句
@@ -219,65 +281,6 @@ button.gou-pn{background:rgba(255,255,255,.14)}
 .gou-go{width:100%;margin-top:10px;min-height:56px;font-size:21px;font-weight:900;border-radius:16px}
 .gou-go.ok{background:rgba(81,207,102,.25);color:#d3f9d8;opacity:1;font-size:17px}
 .gou-nw{margin-top:7px;padding:8px 14px;border:0;background:none;color:#ffe8a3;font:800 14px/1.2 sans-serif}
-.gol{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(8,14,36,.72);color:#fff;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;pointer-events:none}
-.gol.on{opacity:1;visibility:visible}
-.gol-in{width:100%;max-width:430px;max-height:100%;overflow:hidden;box-sizing:border-box;padding:14px 12px 12px;border-radius:20px;background:linear-gradient(180deg,#22336f,#131d45);box-shadow:0 0 0 2px rgba(255,207,61,.55),0 18px 50px rgba(0,0,0,.6);transform:translateY(14px) scale(.97);transition:transform .22s}
-.gol.on .gol-in{transform:none}
-.gol h3{margin:0 0 8px;font-size:22px;text-align:center;color:#ffd43b}
-.gol h3 small{margin-left:6px;font-size:13px;font-weight:800;color:#dbe4ff}
-.gol h4{margin:0 0 2px;font-size:13px;color:#ffe8a3}
-.gol-ts{display:grid;gap:8px}
-.gol-h,.gol-l{display:flex;align-items:center;gap:7px;padding:0 8px}
-.gol-h{font-size:11px;color:#a9b7e6;padding-bottom:3px}
-.gol-h i,.gol-l i{flex:none;width:18px;font-style:normal;text-align:center}
-.gol-h span{flex:1}
-.gol-h em,.gol-l em{flex:none;width:40px;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.gol-h em:nth-of-type(2),.gol-l em:nth-of-type(2){width:20px;text-align:center}
-.gol-h em:first-of-type,.gol-l em.f{width:62px;text-align:left}
-.gol-l{height:42px;margin-top:3px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}
-.gol-l i{font-weight:900;color:#a9b7e6}
-.gol-l.in{background:rgba(64,192,87,.17)}.gol-l.in i{color:#8ce99a}
-.gol-l.me{box-shadow:inset 0 0 0 2px #ffcf3d}
-.gol-l.cut{position:relative;margin-bottom:11px}
-.gol-l.cut::after{content:'';position:absolute;left:4px;right:4px;bottom:-7px;border-top:2px dashed rgba(255,207,61,.6)}
-.gol-l>span:not(.av){flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
-.gol-l>span:not(.av) b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
-.gol-l u{flex:none;padding:1px 6px;border-radius:99px;text-decoration:none;font-size:10px;font-weight:900}
-.gol-l u.y{background:#40c057;color:#062b10}.gol-l u.n{background:rgba(255,255,255,.14);color:#cbd5e1}
-.gol-l em b{font-size:18px;color:#ffd43b}
-.gol-l .f{display:flex;gap:3px}
-.gol-l s{width:9px;height:9px;border-radius:50%;background:#e03131}.gol-l s.w{background:#51cf66}
-.gol-q{margin:8px 0 0;text-align:center;font-size:12px;font-weight:800;color:#8ce99a}
-.gol-me{margin-top:8px;padding:9px 8px;border-radius:14px;background:#ffcf3d;color:#1d1405;text-align:center;font-size:15px;font-weight:800}
-.gol-me b{font-size:18px}
-.gol-nx{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
-.gol-nx span,.gol-o span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-size:12px;font-weight:800}
-.gol-nx .me,.gol-o .me{box-shadow:0 0 0 1.5px #ffcf3d}
-.gol-r{margin:8px 0 0;text-align:center;font-size:11px;color:#a9b7e6}
-.gol-sf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gol-m{padding:8px;border-radius:16px;background:rgba(255,255,255,.08);text-align:center}
-.gol-m.me{box-shadow:inset 0 0 0 2px #ffcf3d}
-.gol-m>small{font-size:11px;font-weight:900;color:#ffb56b}
-.gol-m>i{display:block;font:900 15px/1 sans-serif;color:#ff6b6b}
-.gol-p{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0}
-.gol-p .av{--s:54px;width:54px;height:54px}
-.gol-p b{display:block;font-size:16px}.gol-p small{font-size:11px;color:#c3cdf0}
-.gol-o{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:9px}
-.gol-pk{padding:6px 11px}
-.gol-4{font-size:11px;font-weight:900;white-space:nowrap;color:#ffb56b}
-.gol.two .gol-l{height:33px}
-@media (max-height:620px){.gol-in{padding:9px 10px}.gol h3{margin-bottom:5px;font-size:19px}.gol-l{height:35px}.gol.two .gol-l{height:26px;margin-top:2px}.gol-me{margin-top:6px;padding:6px}.gol-nx,.gol-r,.gol-q{margin-top:5px}.gol.two .gol-nx{display:none}}
-@media (max-width:350px){.gol-h em:first-of-type,.gol-l em.f{display:none}.gol-l>span:not(.av) b{font-size:14px}}
-@media (orientation:landscape) and (max-width:760px){.gol.two .gol-h em:first-of-type,.gol.two .gol-l em.f{display:none}}
-@media (orientation:landscape) and (max-height:560px){
-.gol-in{max-width:700px;display:grid;grid-template-columns:1.5fr 1fr;column-gap:12px;align-items:center;padding:8px 12px}
-.gol.two .gol-in{grid-template-columns:1fr}.gol.two .gol-h{display:none}.gol.two .gol-sd .gol-r{margin-top:3px}.gol.two .gol-ts{grid-template-columns:1fr 1fr}.gol.two .gol-l{height:34px}
-.gol h3{grid-column:1/-1;margin-bottom:4px;font-size:18px}
-.gol-l{height:36px}
-.gol.semi .gol-in{display:block;max-width:600px}
-.gol-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:4px;padding:6px 8px}.gol-m>small{grid-column:1/-1}
-.gol-p .av{--s:46px;width:46px;height:46px}
-}
 #gouCv .endcard{animation:gouEnd .4s 1.6s both}
 @keyframes gouEnd{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media (orientation:landscape) and (max-height:560px){
@@ -1342,6 +1345,7 @@ x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.
       if (m.t === 'goc' && m.id !== me.id && !gou.bots[m.id]) { const p = gou.pos[m.id]; if (p) { p.pull = null; p.ign = 0; p.pz = null; p.s = 0; p.e = null; p.eT = 0; p.cl = 1; p.c = 1; p.x = p.tx = m.x; p.y = p.ty = m.y; gou.fx.push({ k: 'ring', x: p.x, y: p.y, c: '#f783ac', t: 0 }); gouPop(p.x, p.y - 52, '✨ 净化', '#f783ac'); } }
     },
     render(V) {
+      if (V.g.duel) { golCss(); gouSupCss(); }
       const g = V.g, inG = g.ids.includes(V.you), done = g.ph === 'over', pick = g.ph === 'pick', W = k => (g.wins || {})[k] || 0;
       const tm = id => (g.team && g.team[id] != null ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${GOU_TC[g.team[id]]};margin-right:4px"></i>` : '');
       const head = g.team ? (g.winT >= 0 ? `${GOU_TN[g.winT]} 赢了` : '平手') : g.win ? esc(pname(g.win)) + ' 赢了' : '平手', mp = gouMapOf(g);

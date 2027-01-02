@@ -76,7 +76,7 @@
     const c = root.querySelector('#gsuCheer'); if (c) c.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!gouSupCheer()) return; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); };
     const G = gouG(); if (G && G.sup && gsu.seed === G.seed) gsu.tk = 0; // 画面重画了：数字、位置马上补回去
   }
-  (() => { const s = document.createElement('style'); s.textContent = `
+  let gsuSt = 0; function gouSupCss() { if (gsuSt) return; gsuSt = 1; /* 第一次看到勾勾乐画面才放进网页 */ const s = document.createElement('style'); s.textContent = `
 .gsu-card{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 42%,rgba(10,16,44,.5),rgba(10,16,44,.84));animation:gsuIn .25s both;touch-action:manipulation}
 .gsu-box{width:min(100%,460px);box-sizing:border-box;color:#fff;text-align:center;background:linear-gradient(180deg,#27397f,#121c4a);border:2px solid #ffd43b;border-radius:20px;padding:12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .gsu-box h3{margin:0;font-size:22px;color:#ffd43b;display:flex;justify-content:center;align-items:center;gap:10px}
@@ -112,4 +112,4 @@ button.gsu-t{cursor:pointer}button.gsu-t:active{transform:scale(.97)}
 .gsu-cheer{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));margin:0;width:176px;height:60px}.gsu-cheer span{font-size:21px}
 .gsu-end{font-size:12px;padding:3px 8px;margin:2px 0}}
 @media (max-width:350px){.gsu-box{padding:10px 8px 12px}.gsu-vs{gap:5px}.gsu-t{padding:8px 4px}.gsu-t b{font-size:16px}.gsu-x{font-size:18px}.gsu-t small{font-size:13px;padding:5px 9px}.gsu-bar{font-size:11px;gap:4px;padding:2px 6px}.gsu-s .av{display:none}}
-`; document.head.appendChild(s); })();
+`; document.head.appendChild(s); }
