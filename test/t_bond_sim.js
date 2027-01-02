@@ -155,5 +155,37 @@ for (const lv of [6, 11, 14, 19, 31]) {
   c.x('bndVote')('re'); for (let q = 0; q < 30; q++) R.net.tick(); const B = c.bnd(), g = c.env.S.g, R9 = start({ bots: 3, lv }); for (let q = 0; q < 30; q++) R9.net.tick(); const L0 = R9.cs[0].bnd().L; // 跟一局全新的比
   say('restart level ' + lv + ': everything back to the start', g.lv === lv - 1 && !(g.cp > 0) && !B.cut === !R9.cs[0].bnd().cut && B.L.doors.every((d, j) => Math.abs(d.open - L0.doors[j].open) < 0.2) && B.L.tiles.every(t => !t.gone) && B.L.crates.every((k, j) => Math.abs(k.x - L0.crates[j].x) < 30) && g.ids.every(id => B.b[id].x < 300), 'cp ' + g.cp + ' x ' + g.ids.map(id => Math.round(B.b[id].x)).join(' '));
 }
+// 12. 有人锁屏（线还连着、画面关了）：房主帮他走，大家不用等他；他醒来接着在队伍旁边，不会回到锁屏那个地方
+for (const [lv, who, name] of [[3, 2, 'a guest'], [10, 2, 'a guest'], [20, 1, 'a guest'], [41, 3, 'a guest'], [46, 4, 'a guest']]) {
+  const R = start({ humans: 5, lat: 120, jit: 60, lv }), { net, cs } = R; let f = 0, far = 0; for (; f < 60 * 8; f++) net.tick(); cs[who].lock(300000);
+  while (cs[0].env.S.g.lv === lv - 1 && cs[0].env.S.g.ph === 'play' && f++ < 60 * 290) net.tick();
+  say(name + ' locks his phone on level ' + lv + ' for 5 minutes: the others finish without waiting', !(cs[0].env.S.g.lv === lv - 1 && cs[0].env.S.g.ph === 'play'), Math.round(f / 60) + 's');
+  const R2 = start({ humans: 5, lat: 120, jit: 60, lv }), n2 = R2.net, c2 = R2.cs; for (f = 0; f < 60 * 8; f++) n2.tick(); c2[who].lock(25000); for (f = 0; f < 60 * 29 && c2[0].env.S.g.ph === 'play'; f++) n2.tick();
+  const B = c2[who].bnd(), H = c2[0].bnd(), id = c2[who].id, ids = c2[0].env.S.g.ids; if (c2[0].env.S.g.ph === 'play' && B.lvKey === H.lvKey) { const i = ids.indexOf(id), nb = [ids[i - 1], ids[i + 1]].filter(Boolean).map(q => B.b[q]); far = Math.min(...nb.map(q => Math.hypot(q.x - B.b[id].x, q.y - B.b[id].y))); const d = Math.hypot(H.b[id].x - B.b[id].x, H.b[id].y - B.b[id].y); say('  he wakes up after 25 seconds on level ' + lv + ' next to the team, same place on both phones', far < 560 && d < 160, Math.round(far) + ' / ' + Math.round(d)); }
+}
+// 13. 房主刚不见，接手的人刚好掉下去（那一下没有人收到）：他当了房主要自己算，全队回存档点，不会一个人躺在下面、大家永远过不了关
+{
+  const R = start({ humans: 3, lat: 120, jit: 60, lv: 9 }), { net, cs } = R; let f = 0; for (; f < 60 * 8; f++) net.tick(); cs[0].lock(9e8); for (f = 0; f < 60; f++) net.tick();
+  const q = cs[1].bnd(), b = q.b.p2; b.dead = 1; b.fellAt = net.now; cs[1].x('bndEvent')({ k: 'fall', id: 'p2', q: q.rs }); for (f = 0; f < 60 * 11; f++) net.tick(); net.truth.hostId = 'p2'; net.push(); for (f = 0; f < 60 * 6; f++) net.tick();
+  const g = cs[1].env.S.g; say('the host is gone and the one who takes over has just fallen: the team goes back to the checkpoint', g.rs >= 1 && !b.dead, 'rs ' + g.rs + ' dead ' + b.dead);
+  while (cs[1].env.S.g.lv === 8 && cs[1].env.S.g.ph === 'play' && f++ < 60 * 200) net.tick(); say('  and the level can still be finished', cs[1].env.S.g.ph !== 'play' || cs[1].env.S.g.lv > 8, Math.round(f / 60) + 's');
+}
+// 14. 房主刚不见的时候有人踩了板 / 拿到钥匙：接手的房主要记下来，晚回来的人看到的门才会是开的
+{
+  const R = start({ humans: 4, lat: 120, jit: 60, lv: 9, auto: false }), { net, cs } = R; let f = 0; for (; f < 60 * 3; f++) net.tick(); cs[0].lock(9e8); cs[3].off = true; for (f = 0; f < 60; f++) net.tick();
+  cs[2].x('bndEvent')({ k: 'on', ch: 'zz' }); cs[2].x('bndEvent')({ k: 'key', id: 'p3' }); for (f = 0; f < 60 * 11; f++) net.tick(); net.truth.hostId = 'p2'; net.push(); for (f = 0; f < 60 * 7; f++) net.tick();
+  say('what was switched on while nobody was the host is saved by the next host', !!(net.truth.g.on || {}).zz && net.truth.g.key === 'p3', JSON.stringify(net.truth.g.on) + ' ' + net.truth.g.key);
+}
+// 15. 有人断线十几秒再回来，大家和房主帮他走的身体刚过了一道门（离他 240，不够远、不会自动拉过去）：他要接着那个位置，不会一个人留在关了的门后面（门要队友踩才开 = 全队过不了关）
+for (const [lv, k] of [[45, 'split'], [45, 'rush']]) {
+  const R = start({ humans: 5, lat: 120, jit: 60, lv, auto: false }), { net, cs } = R, q = cs[4]; let f = 0; for (const c of cs) c.bnd().botsOff = 1; for (; f < 60 * 3; f++) net.tick(); const B = cs[0].bnd(), sg = B.L.segs.find(s => s.k === k), y = sg.ay - 20, D = k === 'rush' ? B.L.doors[sg.di].x : sg.xe;
+  const to = (c, id, x) => Object.assign(c.bnd().b[id], { x, y, vx: 0, vy: 0, in: null, on: null, g: false }); for (const c of cs) cs.forEach((d, i) => to(c, d.id, d === q ? sg.x1 + 10 - 200 : sg.ax + i * 12)); to(q, 'p5', D - 60); for (f = 0; f < 30; f++) net.tick();
+  q.off = true; net.setOnline(); for (f = 0; f < 60 * 6; f++) net.tick(); to(cs[0], 'p5', sg.ax + 48); for (f = 0; f < 60 * 5; f++) net.tick(); q.off = false; net.setOnline(); net.push(); for (f = 0; f < 60 * 8; f++) net.tick();
+  const d = [q, cs[0], cs[1]].map(c => Math.round(c.bnd().b.p5.x - sg.ax)); say('level ' + lv + ' ' + k + ': one drops out while the team passes the gate, comes back on their side of it', d.every(v => v > -60), d.join(' '));
+}
+// 16. 中途进来的人：画面要讲下一关就可以玩（以前只有「这局你在旁边看」，以为进不来）
+{
+  const c = start({ humans: 3, lv: 3 }).cs[0], see = you => c.env.GAMES.bond.render({ g: c.env.S.g, gid: 1, you }).html; say('someone who joins in the middle is told he plays from the next level', /下一关你就/.test(see('p9')) && !/下一关你就/.test(see('p2')));
+}
 console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK');
 process.exit(fails ? 1 : 0);

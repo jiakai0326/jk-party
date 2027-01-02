@@ -8,8 +8,8 @@ const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.s
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
   net.at = (ms, f) => net.q.push({ t: net.now + ms, f });
-  net.tick = (ms = 1000 / 60) => { net.now += ms; const due = net.q.filter(e => e.t <= net.now); net.q = net.q.filter(e => e.t > net.now); due.sort((a, b) => a.t - b.t).forEach(e => e.f()); for (const c of net.clients) { if (c.off) continue; if (c.out.length && net.now - c.outAt >= net.gap) c.flush(); c.frame(); } };
-  net.push = () => { for (const c of net.clients) { if (c.off) continue; const st = clone(net.truth); net.at(net.lat + Math.random() * net.jit, () => { if (c.off) return; c.env.S = st; c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); }); } };
+  net.tick = (ms = 1000 / 60) => { net.now += ms; const due = net.q.filter(e => e.t <= net.now); net.q = net.q.filter(e => e.t > net.now); due.sort((a, b) => a.t - b.t).forEach(e => e.f()); for (const c of net.clients) { if (c.off || c.slp > net.now) continue; if (c.zq && c.zq.length) { const z = c.zq; c.zq = []; z.forEach(f => f()); } /* 锁屏醒来：压着的讯息一起到 */ if (c.out.length && net.now - c.outAt >= net.gap) c.flush(); c.frame(); } };
+  net.push = () => { for (const c of net.clients) { if (c.off) continue; const st = clone(net.truth); net.at(net.lat + Math.random() * net.jit, function go() { if (c.off) return; if (c.slp > net.now) { c.zq.push(go); return; } c.env.S = st; c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); }); } };
   net.setOnline = () => { const on = new Set(net.clients.filter(c => !c.off).map(c => c.id)); for (const c of net.clients) c.env.online = new Set(on); };
   return net;
 }
@@ -24,6 +24,7 @@ function mkClient(net, id) {
     window: { addEventListener: noop, removeEventListener: noop, devicePixelRatio: 1 }, performance: { now: () => net.now }, requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
     store: (m => ({ get: (k, d) => (m.has(k) ? JSON.parse(m.get(k)) : d), set: (k, v) => m.set(k, JSON.stringify(v)) }))(new Map()), outTimer: null, netFlush: () => c.flush(), render: noop, bndDraw: noop, $: () => null, on: noop, lobby: {},
     isOn: pid => pid === id || env.online.has(pid) || isBot(pid),
+    awGone: pid => { const o = net.clients.find(q => q.id === pid); return pid !== id && o && o.slp > net.now ? (net.now - o.slpAt) / 1000 : 0; }, // 锁屏：线还连着（online 有他），只是画面关了
     awardTeam: (st, ids, pts) => { st.night = st.night || {}; ids.forEach(x => (st.night[x] = (st.night[x] || 0) + pts)); st.awarded = ids.slice(); },
     gopt: (st, k) => ({ ...(env.GAMES[k].defaults || {}), ...((st.opts || {})[k] || {}) }),
     bcast: m => { if (c.off) return; const k = env.POS_T.has(m.t) ? m.t + ':' + (m.id || '') : null, i = k ? c.out.findIndex(q => q.k === k) : -1; if (i >= 0) c.out[i].p = m; else c.out.push({ k, p: m }); },
@@ -32,11 +33,12 @@ function mkClient(net, id) {
     saveSure: (fn, keep) => { if (!c.off) return env.save(fn); net.at(1000, () => { if (env.S && env.S.phase === 'play' && (!keep || keep())) env.saveSure(fn, keep); }); return Promise.resolve(false); }, saveOne: (fn, keep) => env.saveSure(fn, keep), // 断网：每秒再存（跟 app.js 一样）
   };
   c.flush = () => { if (!c.out.length) return; const b = c.out.map(q => clone(q.p)); c.out = []; c.outAt = net.now; net.sent += net.clients.length - 1;
-    for (const o of net.clients) if (o !== c && !o.off) net.at(net.lat + Math.random() * net.jit, () => { if (o.off) return; const G = o.env.S && o.env.S.phase === 'play' && o.env.GAMES.bond; if (G) for (const m of b) G.onMsg(m); }); };
+    for (const o of net.clients) if (o !== c && !o.off) net.at(net.lat + Math.random() * net.jit, function go() { if (o.off) return; if (o.slp > net.now) { o.zq.push(go); return; } const G = o.env.S && o.env.S.phase === 'play' && o.env.GAMES.bond; if (G) for (const m of b) G.onMsg(m); }); };
   c.x = new Function('env', 'with (env) {\n' + code + '\n; return n => eval(n); }')(env);
   c.bind = () => { const S = env.S; if (S && S.phase === 'play' && S.game === 'bond') c.x('bndSetup')({ g: S.g, gid: S.gid }); };
   c.frame = () => { if (env.S && env.S.phase === 'play' && c.x('bnd')) c.x('bndFrame')(); };
   c.bnd = () => c.x('bnd');
+  c.lock = ms => { c.slpAt = net.now; c.slp = net.now + ms; c.zq = []; };
   net.clients.push(c); return c;
 }
 // 开一局：humans 个真人（各一部手机）+ bots 个电脑；opt = { lv, min2 }；全部自动玩

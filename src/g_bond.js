@@ -182,8 +182,14 @@
   const bndKeyId = G => G.key || bnd.keyL || null;
   function bndMine(id) { // 这个身体是不是我这部手机在算
     if (!bnd) return false; if (bnd.local || id === me.id) return true; if (role !== 'host') return false; if (isBot(id)) return true;
-    const b = bnd.b[id]; return !online.has(id) && (!b || performance.now() - b.seen > 4000); // 掉线的人：房主先帮他走（电脑代打）
+    const b = bnd.b[id]; if (b && b.drv) return true; // 已经在帮他走：等他自己的手机送来才还给他
+    return (!online.has(id) || awGone(id) >= 4) && (!b || performance.now() - b.seen > 4000); // 掉线、锁屏（线还连着）的人：房主先帮他走（电脑代打），不然大家被绳子拉住、也过不了关
   }
+  function bndTake(G, p) { // 房主帮我走过（我锁屏 / 断线 / 重开 app）：接着他走到的地方，不要回到我不见的那个位置（会一个人留在关了的门后面）
+    const o = bnd.b[me.id], M = p[8] ? bnd.L.movers[p[8] - 1] : null; if (!o || o.dead || p[4] & 16 || p[10] !== bnd.rs) return; const x = M ? M.x + p[9] : p[0];
+    Object.assign(o, { x, y: p[1], px: x, py: p[1], vx: p[2], vy: p[3], g: !!(p[4] & 1), in: p[5] || null, on: p[6] || null, onX: p[6] && bnd.b[p[6]] ? bnd.b[p[6]].x : 0, onM: p[8] ? p[8] - 1 : -1, fly: 0, reel: null }); bnd.tkT = performance.now() + 1500; bndIndex(G);
+  }
+  const bndTkd = () => (bnd.tkT > performance.now() ? { k: 1 } : null); // 跟房主说：我已经接手了
   function bndStop() { if (!bnd) return; cancelAnimationFrame(bnd.raf); window.removeEventListener('keydown', bnd.kd); window.removeEventListener('keyup', bnd.ku); window.removeEventListener('pointerup', bnd.pu); window.removeEventListener('pointercancel', bnd.pu); bnd = null; }
   function bndSpot(G, L, i) { const cp = G.cp || 0, s = cp > 0 && L.segs[cp - 1] ? L.segs[cp - 1] : null; return { x: (s ? s.ax : L.spawn.x) + i * 12, y: (s ? s.ay : L.spawn.y) - 18 }; }
   function bndLoad(G) { // 新的一关（或这关重来）：大家回起点
@@ -360,15 +366,16 @@
 
   // ───── 网络：送自己算的身体、收别人的 ─────
   const bndPack = o => { const M = o.onM >= 0 && bnd.L.movers[o.onM]; return [Math.round(o.x), Math.round(o.y), Math.round(o.vx), Math.round(o.vy), (o.g ? 1 : 0) | (o.face > 0 ? 2 : 0) | (o.inp ? 4 : 0) | (o.ai ? 8 : 0) | (o.dead ? 16 : 0) | (o.fly > 0 ? 32 : 0) | (o.wig ? 64 : 0) | (o.reel ? 128 : 0) | (o.mouth > 0.5 ? 256 : 0), o.in || 0, o.on || 0, o.on && bnd.b[o.on] ? Math.round(o.x - bnd.b[o.on].x) : 0, M ? o.onM + 1 : 0, M ? Math.round(o.x - M.x) : 0, o.q || 0]; };
-  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 2 }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
+  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 2, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
   function bndSendAll(G) {
     if (bnd.local) return; const mineB = bnd.b[me.id];
     const cx = role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null;
-    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 2, ...cx });
+    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 2, ...cx, ...bndTkd() });
     if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk }); }
   }
-  function bndNetBody(G, id, p, fromHost) {
-    const o = bnd.b[id]; if (!o || id === me.id) return; if (!fromHost) o.seen = performance.now(); else if (bndMine(id)) return; // 房主送的是他帮算的；他本人回来了会自己送
+  function bndNetBody(G, id, p, fromHost, tk) {
+    const o = bnd.b[id]; if (!o) return; if (id === me.id) { if (fromHost && tk) bndTake(G, p); return; }
+    if (!fromHost && o.drv && role === 'host') { const t = performance.now(); if (!(t - o.drT < 6000)) o.drT = t; if (!tk && t - o.drT < 4000 && Math.hypot(p[0] - o.x, p[1] - o.y) > 140) return; } /* 他刚回来、还在旧的地方：先等他接手我帮他走到的位置（最多 4 秒） */ if (!fromHost) o.seen = performance.now(); else if (bndMine(id)) return; o.drv = 0; // 房主送的是他帮算的；他本人回来了会自己送
     o.seenAny = performance.now();
     const f = p[4], wasIn = o.in, M = p[8] ? bnd.L.movers[p[8] - 1] : null;
     o.tx = M ? M.x + p[9] : p[0]; o.ty = p[1]; o.tvx = p[2]; o.tvy = p[3]; o.mRel = M ? { i: p[8] - 1, x: p[9] } : null;
@@ -522,8 +529,8 @@
     bnd.sol = bndExtraSol(L.solids.concat(L.doors.filter(d => d.open < 0.8), L.movers.map((M, i) => ({ x: M.x, y: M.y, w: M.w, h: M.h, mi: i, ow: M.ow }))));
     for (const id of G.ids) {
       const b = bnd.b[id]; if (!b || !bndMine(id)) continue;
-      b.ai = isBot(id) || id !== me.id || bnd.auto ? 1 : 0;
-      if (b.dead) { if (performance.now() - (b.fellAt || 0) > 1500) { b.fellAt = performance.now(); if (!bnd.local && role !== 'host') bndNow({ t: 'bnde', e: { k: 'fall', id, q: bnd.rs }, lk: bnd.lvKey }); } continue; }
+      b.ai = isBot(id) || id !== me.id || bnd.auto ? 1 : 0; if (id !== me.id && !isBot(id) && !bnd.local) b.drv = 1;
+      if (b.dead) { if (performance.now() - (b.fellAt || 0) > 1500) { b.fellAt = performance.now(); if (!bnd.local && role !== 'host') bndNow({ t: 'bnde', e: { k: 'fall', id, q: bnd.rs }, lk: bnd.lvKey }); else bndCommit({ k: 'fall', id, q: bnd.rs }); /* 房主不见、刚好换我当：那一下没有人收到，自己算（同一次只会算一次） */ } continue; }
       if (b.ai) { if (b.in || bnd.botsOff) { b.ctl.mx = 0; b.ctl.jp = 0; b.ctl.jh = 0; } else if (bnd.slop && bndSlop(b, h)) b.ctl.jp = 0; else { bndAI(G, b, h); if (bnd.L.eyes && bnd.L.eyes.length) bndEyeAI(b); if (bnd.slop) bndLate(b); } } else bndInput(G, b); // slop：只有测试会开（电脑学真人失误），看大概会掉几次
       // botsOff：测试用，电脑先不动
       if (b.in) bndInside(G, b, h); else bndPhys(G, b, h);
@@ -559,6 +566,7 @@
     for (const id of G.ids) { const o = bnd.b[id]; if (!o) continue; const was = bnd.prevIn[id] || null; if (o.in && o.in !== was) { bnd.stat.eat[id] = (bnd.stat.eat[id] || 0) + 1; bnd.stat.ate[o.in] = (bnd.stat.ate[o.in] || 0) + 1; } bnd.prevIn[id] = o.in; } // 谁被吞了几次
     if (G.ph === 'clear') { if (fx.t('bndc:' + lk) > (bnd.speed > 1 ? 250 : G.v ? 8000 : 5000) && fx.once('bndn:' + lk)) bndNextLv(); return; }
     if (G.ph !== 'play') return;
+    if (!bnd.local) { const on = G.on || {}; for (const ch in bnd.onL) if (ch[0] !== '~' && !on[ch] && fx.t('bndrt:' + lk + ch) > 3000 && fx.once('bndre:' + lk + ch)) bndCommit({ k: 'on', ch, t: bnd.onL[ch] }); if (bnd.keyL && !G.key && fx.t('bndrt:' + lk + '/key') > 3000 && fx.once('bndre:' + lk + '/key')) bndCommit({ k: 'key', id: bnd.keyL }); } // 上一个房主不见的那几秒，别人踩到的板 / 拿到的钥匙没有存：接手的人补存
     let cpN = bnd.done; while (cpN > 0 && bnd.L.segs[cpN - 1].cp === 0) cpN--; // 有些地方不存档
     if (cpN > (G.cp || 0) && bnd.cpSent < cpN) { const cp = (bnd.cpSent = cpN); bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || (g.cp || 0) >= cp) return false; g.cp = cp; g.cf = 0; }, saveSure); } // 全部人过了一个机关：存档
     if (!bnd.clearSent && G.ids.every(id => bndInExit(G, id) && bnd.b[bnd.root[id]].g)) {
@@ -683,7 +691,7 @@
         if (m.lk !== bnd.lvKey) return;
         if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); } // 时间跟房主对（船的位置才会一样）
         if (m.t === 'bndm' && G.r && !m.r && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
-        if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false); else for (const id in m.b) bndNetBody(G, id, m.b[id], true);
+        if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false, m.k); else for (const id in m.b) bndNetBody(G, id, m.b[id], true, m.id === S.hostId);
         return;
       }
       if (m.t === 'bndx') { const o = bnd.b[m.id]; if (o && bndMine(m.id)) bndGoIn(G, o, m.by); return; }
@@ -707,7 +715,7 @@
       }
       const pad = inG && g.ph === 'play' ? `<div id="bndShout">${BND.SHOUT.map((s, j) => `<button data-bndsay="${j}">${s}</button>`).join('')}</div><div class="bnd-pad"><div id="bndMove"><b>◀</b><b>▶</b></div><div class="bnd-btns"><button class="bnd-b" id="bndEat"><span>😋</span><small>吞</small></button><button class="bnd-b" id="bndJump"><span>⬆</span><small>跳 · 按住爬</small></button></div></div>` : '';
       return {
-        html: `<div class="cv" id="bndCv"><div class="bnd-hud"><div class="bnd-hl"><div id="bndLv">第 ${g.lv + 1}/${LV.length} 关 · ${esc(lv.n)}</div><div id="bndGoal">${g.ph === 'over' ? '' : lv.goal}</div></div><div class="bnd-hr"><span id="bndTime">⏱ 0:00</span><span id="bndExit">🚪 0/${g.ids.length}</span>${g.ph === 'play' && inG ? '<button id="bndMenuB" aria-label="重来或跳过">⋯</button>' : ''}</div></div><div id="bndBelly"></div><div id="bndMsg"></div>${pad}${card}</div>`,
+        html: `<div class="cv" id="bndCv"><div class="bnd-hud"><div class="bnd-hl"><div id="bndLv">第 ${g.lv + 1}/${LV.length} 关 · ${esc(lv.n)}</div><div id="bndGoal">${g.ph === 'over' ? '' : inG ? lv.goal : g.ids.length < 8 ? '👀 先看他们玩，下一关你就一起绑上' : '👀 人满了（最多 8 个），先看他们玩'}</div></div><div class="bnd-hr"><span id="bndTime">⏱ 0:00</span><span id="bndExit">🚪 0/${g.ids.length}</span>${g.ph === 'play' && inG ? '<button id="bndMenuB" aria-label="重来或跳过">⋯</button>' : ''}</div></div><div id="bndBelly"></div><div id="bndMsg"></div>${pad}${card}</div>`,
         bind() {
           const s = bndSetup(V), cv = $('#bndCv'); if (cv) cv.insertBefore(s.canvas, cv.firstChild); if (s.sel) { if (g.ph === 'play') bndSelOpen(); else s.sel = 0; } // 重画的时候，选关那页不要自己关掉
           on('bndNext', bndNextLv); on('bndAgain', () => (g.v ? bndNextCh(g.lv % 8 === 7 && (g.res || [])[g.lv] ? (g.lv + 1) % bndCnt(g) : g.lv) : lobby.start())); on('bndSame', () => bndWarp(g.lv)); { const q = $('#bndBelly'); if (q) q.onclick = e => { if (e.target.closest('[data-bndskip]')) bndVote('skip'); }; } on('bndLobby', lobby.toLobby); on('bndMenuB', bndPop);
