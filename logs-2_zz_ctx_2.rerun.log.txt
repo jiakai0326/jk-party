@@ -1,0 +1,15 @@
+ok   pigeon opens in 3D 
+ok   pigeon left: no live context {"made":1,"live":0,"held":1}
+ok   pigeon opens in 3D again 
+ok   pigeon switched to 2D: no live context, still playing {"made":2,"live":0,"held":2}
+ok   pigeon after a 2D switch the next game is 3D 
+BEFORE PICKER {"made":3,"live":0,"held":0}
+ok   character picker in 3D 
+ok   at the end: 0 live contexts {"made":4,"live":0,"held":1}
+AFTER {"made":4,"live":0,"held":1}
+FAIL FAILSHOW 
+ok   old renderers are collected (shared materials forgot them) {"made":4,"live":0,"held":1}
+ok   no "too many contexts" warning 
+ok   one release per renderer 0
+BAD 1
+ERRORS []

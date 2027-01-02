@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once zz_ctx:0 39s lane 1 | 1 FAIL line(s): FAIL FAILSHOW; BAD 1 | will run it again alone
+    | FAIL FAILSHOW
+    | BAD 1
+RERUN zz_ctx:0 alone (try 2 of 2) ...
+FAIL zz_ctx:0 38s lane 1 | 1 FAIL line(s): FAIL FAILSHOW; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL FAILSHOW
+    | BAD 1
+::error title=FAIL zz_ctx 0 (twice)::second try: 1 FAIL line(s): FAIL FAILSHOW; BAD 1%0AFAIL FAILSHOW%0ABAD 1%0Afirst try: 1 FAIL line(s): FAIL FAILSHOW; BAD 1%0AFAIL FAILSHOW%0ABAD 1
+
+REAL FAILURE: zz_ctx:0 [1 FAIL line(s): FAIL FAILSHOW; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.3 min
+::error title=RED::FAIL zz_ctx:0 39s%0A1.3 min
+seconds: zz_ctx:0 39
