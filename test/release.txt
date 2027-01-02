@@ -374,7 +374,7 @@ t_weight:movers,street,wall,hide 100
 # 🕊️ 谁是假鸽：t_pigeon = 鸽群大家一样、规则、断线、换房主、重开（纯 node）；t_pigeon_ui = 两台真的浏览器玩到结算；pigeon_shot = 拍图，不在这里
 t_pigeon 120
 t_pigeon_ui 240
-t_weight:pigeon 40
+t_weight:pigeon,pigeon.roof,pigeon.rail 110
 t_weight:escape.sym,escape.code,escape.wire 45
 t_weight:escape.th-train,escape.th-hosp,escape.th-sub 150
 t_weight:escape.th-cine,escape.th-tomb,escape.th-lab 140
