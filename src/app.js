@@ -566,7 +566,7 @@
   // 📮 直连死了要五秒左右手机才知道，那几秒送的还在旧的线里，重打就不见了。会影响输赢、大家看到不一样的那几种（打中、抢到、谁倒下）留 8 秒，
   // 知道线断了、他回来了、我回来了的时候，经服务器再给一次（很多下包成一条）。每一下带原本的号码 q，收过的不会算两次；换了一局 / 一回合的不要。位置不用留：下一个就补上。旧版看不懂 r，当作没有。
   // 加新的：迟几秒到也没关系的才可以放（子弹、丢东西、跟时间有关的不要）；自己会再送的不用放（rush、blast、crew、mozzie）
-  const NET_KEEP = new Set('hook:gox hook:goi street:sfq street:sfs brawl:bh brawl:bk brawl:bw brawl:bc tetris:tg mole:mh mole:mw flap:fd snake:sd shoot:kill shoot:shp shoot:shb draw:ds draw:dc draw:du draw:dg mini:mp tug:tg cam:fk hao:hk hao:hpk zap:zph zap:zpm snipe:zjd snipe:zjp snipe:zjpi snipe:zjrvd horde:hrh horde:hre hide:hidp hide:hidh bond:bndx bond:bnds bond:bnde'.split(' '));
+  const NET_KEEP = new Set('hook:gox hook:goi street:sfq street:sfs street:sqq street:sqs brawl:bh brawl:bk brawl:bw brawl:bc tetris:tg mole:mh mole:mw flap:fd snake:sd shoot:kill shoot:shp shoot:shb draw:ds draw:dc draw:du draw:dg mini:mp tug:tg cam:fk hao:hk hao:hpk zap:zph zap:zpm snipe:zjd snipe:zjp snipe:zjpi snipe:zjrvd horde:hrh horde:hre hide:hidp hide:hidh bond:bndx bond:bnds bond:bnde'.split(' '));
   let netKept = []; const netKey = () => { const g = S && S.phase === 'play' && S.g; return g ? [S.game, S.gid, g.seed, g.round, g.stage, g.rn, g.ph].join() : ''; };
   const netHold = k => (k ? netKept.filter(x => x[2] === k && Date.now() - x[0] < 8000 && (x[4] = (x[4] || 0) + 1) < 4).map(x => [x[1], x[3]]) : []);
   let netAg = 0; function netAgain() { // 同一刻几条线一起断：只送一条。每一下最多再给三次，不会一直送

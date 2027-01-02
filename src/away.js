@@ -9,7 +9,8 @@
   // 别人就从那一刻开始算他不在；只是看一下讯息几秒就回来的人，时间还没到，什么都不会发生，回来就从零再算。
   const awHid = {}, awGv = {}; // awGv：那个人的网页有多新（名单上的 gv，没有 = 旧版）。游戏加了旧版不懂的地图 / 规则，开局前先看（谁是假鸽 pigOld）
   function awMeta() { const m = micMeta(); return document.hidden ? { ...m, hid: 1 } : m; }
-  function awPres(ps) { for (const k in ps) { const v = Math.min(...ps[k].map(x => (x && x.gv) || 1)); if (v > 0 && v < 99) awGv[k] = v; } for (const k in awHid) if (!ps[k] || !ps[k].some(x => x && x.hid)) delete awHid[k]; for (const k in ps) if (k !== me.id && ps[k].some(x => x && x.hid) && ps[k].every(x => !x || x.hid) && !awHid[k]) awHid[k] = Date.now(); } // 同一个人开两页：有一页还开着就算在
+  const awNt = {}; // 谁的手机看得懂搬家夜班（旧版不会讲）
+  function awPres(ps) { for (const k in ps) { const v = Math.min(...ps[k].map(x => (x && x.gv) || 1)); if (v > 0 && v < 99) awGv[k] = v; } for (const k in awNt) delete awNt[k]; for (const k in ps) if (ps[k].some(x => x && x.nt)) awNt[k] = 1; for (const k in awHid) if (!ps[k] || !ps[k].some(x => x && x.hid)) delete awHid[k]; for (const k in ps) if (k !== me.id && ps[k].some(x => x && x.hid) && ps[k].every(x => !x || x.hid) && !awHid[k]) awHid[k] = Date.now(); } // 同一个人开两页：有一页还开着就算在
   const awLive = id => online.has(id) && !awHid[id];
   document.addEventListener('visibilitychange', () => { if (chan && code) { try { chan.track(awMeta()); } catch {} } });
   const awGone = id => (isBot(id) || id === me.id || awLive(id) || !awSeen[id] ? 0 : (Date.now() - awSeen[id]) / 1000); // 不见几秒了

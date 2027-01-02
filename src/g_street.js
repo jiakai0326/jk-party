@@ -526,7 +526,7 @@
   }
 
   GAMES.street = {
-    icon: '🥋', name: '街头格斗', sub: '滑一下就出招，先赢三回合', tags: ['动作', '对战'], color: '#2f9e44', min: 1, max: 12, chips: false, full: true, fresh: 3, born: '2026-12-29',
+    icon: '🥋', name: '街头格斗', sub: '滑一下就出招，一对一或一起闯关', tags: ['动作', '对战'], color: '#2f9e44', min: 1, max: 12, chips: false, full: true, fresh: 3, born: '2026-12-29',
     how: `<p>一对一打架，<b>先赢 3 回合</b>。没有按钮，手指在画面上<b>滑一下就出招</b>。</p>
 <p><b>往上滑：</b>跳。空中再往上滑，跳更高。</p>
 <p><b>空中往下滑：</b>斜斜踩下去，踩到人最痛。踩空了会停一下，对面可以打你。</p>
@@ -537,27 +537,31 @@
 <p><b>六个派别：</b>跳多高、踩多快、大招都不一样。</p>
 <p><b>怪规则：</b>有时候会抽到，例如只剩半条血、碰一下就倒。</p>
 <p>键盘：W 跳、S 踩、A D 往前往后（方向键也可以），空白键大招。</p>
-<p>人多就打擂台：赢的留下，其他人在旁边猜谁赢、丢番茄。</p>`,
-    defaults: { mod: 'rand', need: 3, lv: 1 },
+<p>人多就打擂台：赢的留下，其他人在旁边猜谁赢、丢番茄。</p>
+<p><b>🤝 一起闯关（1–6 人）：</b>在设置里选。大家一边，打一波一波的流氓，每 4 关有头目。左右滑是<b>往左右走和撞</b>，跳和踩一样。</p>
+<p>队友倒下，<b>站在他旁边</b>就救得起来。全部倒下用一颗心，心用完就输，可以再打这一关。</p>
+<p>每过一关选一样本领，越打越强，流氓也越来越难。</p>
+<p><b>💥 大混战、两队打：</b>也在设置里，所有人一起上场。</p>`,
+    defaults: { mod: 'rand', need: 3, lv: 1, m: '1v1', from: 1, hard: 1 },
     settings(V) {
-      const o = gopt(V, 'street'), b = (k, v, t, on) => `<button class="${on ? 'on' : ''}" data-opt="street:${k}:${v}">${t}</button>`, ks = ['half', 'one', 'sup', 'toll', 'moon', 'boun'];
-      return `<label>先赢几回合</label><div class="seg">${b('need', 2, '2 回合', +o.need === 2)}${b('need', 3, '3 回合', +o.need !== 2)}</div><label>怪规则</label><div class="seg">${b('mod', 'rand', '随机抽', o.mod === 'rand')}${b('mod', 'none', '不要', o.mod === 'none')}</div><div class="seg">${ks.slice(0, 3).map(k => b('mod', k, SF_MOD[k][0], o.mod === k)).join('')}</div><div class="seg">${ks.slice(3).map(k => b('mod', k, SF_MOD[k][0], o.mod === k)).join('')}</div><p class="hint">${o.mod === 'rand' ? '第一场正常打，之后每场抽一条。' : SF_MOD[o.mod] && o.mod !== 'none' ? SF_MOD[o.mod][1] : '每场都正常打。'}</p><label>电脑多强</label><div class="seg">${b('lv', 0, '新手', +o.lv === 0)}${b('lv', 1, '普通', +o.lv === 1)}${b('lv', 2, '高手', +o.lv === 2)}</div>`;
+      const o = gopt(V, 'street'), b = (k, v, t, on) => `<button class="${on ? 'on' : ''}" data-opt="street:${k}:${v}">${t}</button>`, ks = ['half', 'one', 'sup', 'toll', 'moon', 'boun'], top = sqSet(V, o, b); if (o.m && o.m !== '1v1') return top;
+      return top + `<label>先赢几回合</label><div class="seg">${b('need', 2, '2 回合', +o.need === 2)}${b('need', 3, '3 回合', +o.need !== 2)}</div><label>怪规则</label><div class="seg">${b('mod', 'rand', '随机抽', o.mod === 'rand')}${b('mod', 'none', '不要', o.mod === 'none')}</div><div class="seg">${ks.slice(0, 3).map(k => b('mod', k, SF_MOD[k][0], o.mod === k)).join('')}</div><div class="seg">${ks.slice(3).map(k => b('mod', k, SF_MOD[k][0], o.mod === k)).join('')}</div><p class="hint">${o.mod === 'rand' ? '第一场正常打，之后每场抽一条。' : SF_MOD[o.mod] && o.mod !== 'none' ? SF_MOD[o.mod][1] : '每场都正常打。'}</p><label>电脑多强</label><div class="seg">${b('lv', 0, '新手', +o.lv === 0)}${b('lv', 1, '普通', +o.lv === 1)}${b('lv', 2, '高手', +o.lv === 2)}</div>`;
     },
     start(st, ids) {
-      ids = ids.slice(); const o = gopt(st, 'street'), used = new Set(st.players.map(p => p.name)); let k = 0; if (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); ids.push(id); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); }
+      ids = ids.slice(); const o = gopt(st, 'street'); if (o.m && o.m !== '1v1') return sqStart(st, ids, o); const used = new Set(st.players.map(p => p.name)); let k = 0; if (ids.length < 2) { const id = 'bot' + Math.random().toString(36).slice(2, 9); do k++; while (used.has('电脑 ' + k)); ids.push(id); st.players.push({ id, name: '电脑 ' + k, chips: st.startChips || 100, bot: true }); }
       const prev = st.game === 'street' && st.g && st.g.queue ? st.g : null; let queue = prev ? prev.queue.filter(id => ids.includes(id)) : shuffle(ids.slice()); ids.forEach(id => !queue.includes(id) && queue.push(id));
       let pair; if (prev && prev.win && ids.includes(prev.win)) { const ch = queue.filter(id => id !== prev.win); pair = [prev.win, ch[0]]; queue = [...ch.slice(1), ch[0], prev.win].filter((v, i, a) => a.indexOf(v) === i); } else { if (!prev) queue.sort((a, b) => isBot(a) - isBot(b)); pair = queue.slice(0, 2); queue = [...queue.slice(2), ...pair]; } // 第一场先给真人打
       const ch = {}, picked = {}, N = SF_CH.length; pair.forEach((id, i) => { ch[id] = prev && prev.ch && prev.ch[id] != null && SF_CH[prev.ch[id]] ? prev.ch[id] : isBot(id) ? Math.floor(Math.random() * N) : i; if (isBot(id)) picked[id] = 1; });
       const ks = ['none', 'half', 'one', 'sup', 'toll', 'moon', 'boun'].filter(m => !prev || m !== prev.mod), mod = o.mod === 'rand' ? (prev && prev.v === 2 ? ks[Math.floor(Math.random() * ks.length)] : 'none') : SF_MOD[o.mod] ? o.mod : 'none';
       return { v: 2, ids, pair, queue, ch, ph: 'pick', picked, round: 1, wins: {}, roundWin: {}, seed: Math.floor(Math.random() * 1e9), t0: rNow(), mod, lv: clamp(+o.lv || 0, 0, 2), need: +o.need === 2 ? 2 : SF.WINS, auto: {}, bet: {} };
     },
-    view: st => st.g, stop: sfStop, onMsg: sfMsg,
+    view: st => st.g, stop() { sfStop(); sqStop(); }, onMsg(m) { if (/^sq/.test(m.t)) sqMsg(m); else sfMsg(m); },
     acts: {
       pick(c) { save(st => { const g = st.g; if (g.ph !== 'pick' || !g.pair.includes(me.id)) return false; g.ch[me.id] = c; g.picked[me.id] = 1; if (g.pair.every(id => g.picked[id])) g.ph = 'fight'; }); },
       bet(id) { save(st => { const g = st.g; if (g.ph !== 'pick' || g.pair.includes(me.id) || !g.pair.includes(id) || g.bet[me.id] === id) return false; g.bet[me.id] = id; }); },
     },
     render(V) {
-      const g = V.g, A = this.acts; if (g.v !== 2) { sfStop(); return { html: `<div class="spy"><div class="spy-t">🥋 街头格斗改版了</div><p class="hint center">这一局是旧版的手机开的。请房主先按「有新版」更新，再开一局。</p>${role === 'host' ? '<button class="btn" id="sfLobby">回大厅</button>' : ''}</div>`, bind() { on('sfLobby', lobby.toLobby); } }; }
+      const g = V.g, A = this.acts; if (g.v === 3) { sfStop(); return sqRender(V); } sqStop(); if (g.v !== 2) { sfStop(); return { html: `<div class="spy"><div class="spy-t">🥋 街头格斗改版了</div><p class="hint center">这一局是旧版的手机开的。请房主先按「有新版」更新，再开一局。</p>${role === 'host' ? '<button class="btn" id="sfLobby">回大厅</button>' : ''}</div>`, bind() { on('sfLobby', lobby.toLobby); } }; }
       const inPair = g.pair.includes(V.you), M = SF_MOD[g.mod] && g.mod !== 'none' ? SF_MOD[g.mod] : null, rule = M ? `<div class="sf-rule"><b>怪规则 · ${M[0]}</b><span>${M[1]}</span></div>` : '';
       if (g.ph === 'pick') {
         const my = g.ch[V.you], K = V.streetKing;
@@ -565,11 +569,11 @@
           bind() { const b = $('#sfBr'); if (b) b.style.animationDelay = `-${clamp(rNow() - g.t0, 0, 10000)}ms`; hostLoop('street', sfHost, 150); $$('.sf-vs img').forEach((e, i) => chxImgSoon(g.pair[i], 220, i ? 'angry' : 'smug', u => { e.src = u; })); $$('.sf-bet button').forEach(e => (e.onclick = () => { sfx.tap(); A.bet(e.dataset.b); })); if (inPair) { $$('.sf-c').forEach(e => (e.onclick = () => { sfx.tap(); A.pick(+e.dataset.c); })); requestAnimationFrame(sfPickLoop); } if (!sf || sf.key !== code + ':' + V.gid + ':' + g.seed) sfSetup(V); } };
       }
       const done = g.ph === 'over', nx = g.queue.find(id => id !== g.win && !g.pair.includes(id)) || g.pair.find(id => id !== g.win), K = V.streetKing, hit = done ? Object.keys(g.bet || {}).filter(id => g.bet[id] === g.win) : [];
-      const end = done ? `<div class="endcard ${sf && sf.L && sf.round === g.round ? 'late' : ''}"><h3>🏆 ${esc(pname(g.win))} 赢了</h3><div class="sub">${g.wins[g.win] || 0} : ${g.wins[sfOpp(g, g.win)] || 0}${K && K.id === g.win && K.n > 1 ? `　连赢 ${K.n} 场！` : ''}</div>${[g.win, sfOpp(g, g.win)].map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i ? '🥈' : '🥇'}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${SF_CH[g.ch[id]].n}</b></div>`).join('')}${hit.length ? `<p class="hint">🎯 猜中的：${hit.map(pname).map(esc).join('、')}</p>` : ''}<p class="hint">下一场：${esc(pname(g.win))} 🆚 ${esc(pname(nx))}</p><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="sfNext">下一场</button><button class="btn" id="sfLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '', need = g.need || SF.WINS;
+      const end = done ? `<div class="endcard ${sf && sf.L && sf.round === g.round ? 'late' : ''}"><h3>🏆 ${esc(pname(g.win))} 赢了</h3><div class="sub">${g.wins[g.win] || 0} : ${g.wins[sfOpp(g, g.win)] || 0}${K && K.id === g.win && K.n > 1 ? `　连赢 ${K.n} 场！` : ''}</div>${[g.win, sfOpp(g, g.win)].map((id, i) => `<div class="erow ${id === V.you ? 'me' : ''}" style="--i:${i}"><span class="rk">${i ? '🥈' : '🥇'}</span>${avatar(id, 'sm')}<span>${esc(pname(id))}</span><b>${SF_CH[g.ch[id]].n}</b></div>`).join('')}${hit.length ? `<p class="hint">🎯 猜中的：${hit.map(pname).map(esc).join('、')}</p>` : ''}<p class="hint">下一场：${esc(pname(g.win))} 🆚 ${esc(pname(nx))}</p><div style="flex:1"></div>${role === 'host' ? '<button class="btn gold big" id="sfNext">下一场</button><button class="btn" id="sfCo">🤝 大家一起闯关</button><button class="btn" id="sfLobby">回大厅</button>' : '<div class="wait">等房主</div>'}</div>` : '', need = g.need || SF.WINS;
       return {
         html: `<div class="cv" id="sfcv"><div class="sf-pad" id="sfPad"></div><div class="sf-hud" id="sfHud"><div class="sf-th" id="sfTh"></div>${g.pair.map((id, i) => `<div class="sf-nt" id="sfN${i}" style="--c:${pcolor(id)}"><span>${id === V.you ? '你' : esc(pname(id))}</span></div>`).join('')}<div class="sf-top">${g.pair.map((id, i) => `<div class="sf-p ${i ? 'r' : 'l'}" id="sfP${i}" style="--c:${pcolor(id)}"><img id="sfF${i}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div class="sf-nm"><b>${esc(pname(id))}</b>${Array.from({ length: need }, (_, k) => `<i class="${k < (g.wins[id] || 0) ? 'on' : ''}"></i>`).join('')}</div><div class="sf-hp"><i id="sfW${i}"></i><i id="sfH${i}"></i></div><div class="sf-mt"><i id="sfM${i}"></i></div></div>`).join(`<div class="sf-tm" id="sfTm"><span>45</span><small>第 ${g.round} 回合</small></div>`)}</div>${M ? `<div class="sf-mod">${M[0]}</div>` : ''}<div class="sf-cb l" id="sfCb0"></div><div class="sf-cb r" id="sfCb1"></div><div class="sf-sp" id="sfSp"></div><div class="sf-wd" id="sfWd"></div><div class="sf-wt" id="sfWt"></div><div class="sf-ht" id="sfHt"></div></div>${!inPair && !done ? `<div class="sf-see">${['🍅', '🥚', '🎈', '👏'].map((e, i) => `<button data-e="${i}">${e}</button>`).join('')}</div>` : ''}${end}</div>`,
         bind() {
-          const s = sfSetup(V), cv = $('#sfcv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); } s.hudK = {}; sfBind(s); if (s.wd) sfWord(s.wd.h, s.wd.ms, performance.now() - s.wd.t0); hostLoop('street', sfHost, 150); on('sfNext', lobby.start); on('sfLobby', lobby.toLobby);
+          const s = sfSetup(V), cv = $('#sfcv'); if (cv) { cv.insertBefore(s.canvas, cv.firstChild); if (s.r3) cv.insertBefore(s.r3.renderer.domElement, cv.firstChild); } s.hudK = {}; sfBind(s); if (s.wd) sfWord(s.wd.h, s.wd.ms, performance.now() - s.wd.t0); hostLoop('street', sfHost, 150); on('sfNext', lobby.start); on('sfCo', () => { save(st => { st.opts = { ...(st.opts || {}), street: { ...((st.opts || {}).street || {}), m: 'co' } }; }); lobby.start(); }); on('sfLobby', lobby.toLobby);
           $$('.sf-see button').forEach(e => (e.onclick = () => { const t = performance.now(); if (t - (s.thT || 0) < 800) return; s.thT = t; sfThrow(me.id, +e.dataset.e); bcast({ t: 'sft', id: me.id, e: +e.dataset.e }); }));
           if (done && fx.once('sfdone:' + g.seed)) setTimeout(() => { if (inPair ? g.win === V.you : g.bet[V.you] === g.win) { sfx.big(); fx.confetti(); } else if (inPair) sfx.lose(); else sfx.win(); }, 1200);
         },

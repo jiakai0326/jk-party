@@ -29,6 +29,11 @@ t_hook_rate:card 21
 t_hook_rate:calc 3
 t_hook_away:6 69
 t_movers_sim 75
+t_movers_night_sim:quick 200
+t_movers_night:play 150
+t_movers_night:mix 240
+t_movers_night:old 120
+t_movers_night:w5,12 120
 t_host 75
 t_hook_rate:live 68
 t_mic_relay 32
@@ -333,6 +338,11 @@ t_crown_ui 30
 t_plane 120
 # 练习关（纯 node）；t_plane_look = 每一种情况四种手机大小，卡片按钮不可以叠在一起
 t_plane_tu 40
+t_plane_rob:0 150
+t_plane_rob:1 110
+t_plane_rob:2 120
+t_plane_rob:3 90
+t_plane_rob:4 60
 t_plane_look:a 150
 t_plane_look:b 150
 t_plane_look:c 150
@@ -342,6 +352,8 @@ t_plane_look:an 150
 t_plane_look:bn 170
 t_plane_look:cn 195
 t_plane_look:dn 170
+t_plane_look:e 150
+t_plane_look:en 170
 t_plane_ui:a 110
 t_plane_ui:b 110
 t_plane_ui:c 110
@@ -366,6 +378,9 @@ t_ndg2 40
 # 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
 t_street_sim 5
 t_street_net 15
+# 🤝 一起闯关 / 大混战：t_street_co = 每一关过不过得到、公不公平、几台手机一不一样；t_street_cog = 跑整份 app，真的按键过关（都是纯 node）
+t_street_co 60
+t_street_cog 60
 t_street 120
 
 # 🪶 3D 游戏一张画有多重：三角形、画几次超过上限就红（手机发烫、掉帧多半是这个）。新的 3D 游戏要在 t_weight.js 的 G 加一行
@@ -477,14 +492,20 @@ t_talk_shot:mindsm 60
 # 👀 六个 8 分游戏：第一次玩也看得懂（说明不挡、不切、失败讲原因）；shot_eight = 拍图
 t_first6 90
 
-# 🪢 绑在一起 48 关：sim = 规则（纯 node）；:all = 每一关 2–8 个人都走得完；:net = 几部手机隔着 80–800 毫秒也走得完；:gap = 0.2–0.8 秒才送一包；t_bond3 = 选关地图 / 过关卡 / 提示 四种大小
+# 🪢 绑在一起 72 关：sim = 规则（纯 node）；:all = 每一关 2–8 个人都走得完；:net = 几部手机隔着 80–800 毫秒也走得完；:gap = 0.2–0.8 秒才送一包；t_bond3 = 选关地图 / 过关卡 / 提示 四种大小
 t_bond 150
 t_bond2 130
 t_bond3:ui 60
 t_bond_sim 60
 t_bond_sim:all@1-20 200
 t_bond_sim:all@21-48 300
+t_bond_sim:all@49-60 400
+t_bond_sim:all@61-72 400
 t_bond_sim:net@1-20 300
 t_bond_sim:net@21-48 400
+t_bond_sim:net@49-60 500
+t_bond_sim:net@61-72 500
 t_bond_sim:gap@1-20 300
 t_bond_sim:gap@21-48 400
+t_bond_sim:gap@49-60 500
+t_bond_sim:gap@61-72 500
