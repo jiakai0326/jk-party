@@ -1,0 +1,32 @@
+ok   50pick17 390x844 
+ok   50pick17 844x390 
+ok   50pick17 320x568 
+ok   50pick17b 667x375 
+ok   51bal 390x844 
+ok   51bal 844x390 
+ok   51bal 320x568 
+ok   51balb 390x844 
+ok   51balb 844x390 
+ok   51balb 667x375 
+ok   52num 390x844 
+ok   52num 844x390 
+ok   52num 320x568 
+ok   52numb 390x844 
+ok   52numb 844x390 
+ok   52numb 667x375 
+ok   53frz 390x844 
+ok   53frz 844x390 
+ok   53frz 320x568 
+ok   53frzb 390x844 
+ok   53frzb 844x390 
+ok   53frzb 667x375 
+ok   54pin 390x844 
+ok   54pin 844x390 
+ok   54pin 320x568 
+ok   54pinb 390x844 
+ok   54pinb 844x390 
+ok   54pinb 667x375 
+ok   按两个数字：格子有写进去 
+ok   按对 → 开锁 
+ok   没有错误 []
+ALL OK

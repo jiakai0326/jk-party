@@ -1,0 +1,30 @@
+ok   30call 844x390x47 
+ok   30call 932x380x59 
+ok   30callb 844x390x47 
+ok   30callb 932x380x59 
+ok   31mask 844x390x47 
+ok   31mask 932x380x59 
+ok   31maskb 844x390x47 
+ok   31maskb 932x380x59 
+ok   32pass 844x390x47 
+ok   32pass 932x380x59 
+ok   32passb 844x390x47 
+ok   32passb 932x380x59 
+ok   33jump 844x390x47 
+ok   33jump 932x380x59 
+ok   34dark 844x390x47 
+ok   34dark 932x380x59 
+ok   34darkb 844x390x47 
+ok   34darkb 932x380x59 
+ok   没命 → 结果卡 
+ok   40dead 844x390x47 
+ok   40dead 932x380x59 
+ok   40deadb 844x390x47 
+ok   40deadb 932x380x59 
+ok   飞到 → 结果卡 
+ok   41win 844x390x47 
+ok   41win 932x380x59 
+ok   41winb 844x390x47 
+ok   41winb 932x380x59 
+ok   没有错误 []
+ALL OK
