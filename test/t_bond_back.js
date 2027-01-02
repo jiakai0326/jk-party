@@ -24,4 +24,11 @@ for (const [lv, hum, who] of [[72, 3, 0], [72, 3, 2], [64, 3, 1], [56, 1, 0], [4
   const d0 = Math.round(Math.hypot(z.ax - a.ax, z.ay - a.ay)); let ok = 0, t = 0; for (; t < 60 * 420; t++) { net.tick(); const g = GS(); if (g.lv !== lv - 1 || g.ph !== 'play') { ok = 1; break; } }
   const B = cs[0].bnd(); say(`level ${lv}: ${me} stays one checkpoint behind (${d0} away, part ${j}) and the team still finishes`, ok, (t / 60).toFixed(0) + ' 秒' + (ok ? '' : ` seg ${B.done} ${B.L.segs[B.done].k} ` + ids.map(id => Math.round(B.b[id].x - B.L.segs[B.done].x0) + ',' + Math.round(B.b[id].y - B.L.segs[B.done].ay)).join(' ')));
 }
+// 保险 ③：三个人都上去了，一个人还在墙脚，谁都不动（第 59 关 0.8 秒一包的时候卡过一次）：18 秒后自动接上去，队友留在原地、没有人掉
+for (const [hum, gap, who] of pick.length ? [] : [[3, 800, 0], [3, 0, 2], [4, 0, 3]]) {
+  const R = start({ humans: hum, bots: 4 - hum, lv: 59, lat: 120, jit: 40, auto: false, ...(gap ? { gap } : {}) }), { net, cs } = R; for (const c of cs) { c.bnd().strict = 1; c.bnd().gag = 1; c.bnd().botsOff = 1; } for (let f = 0; f < 60; f++) net.tick(); net.truth.g.cp = 3; net.push(); for (let f = 0; f < 60; f++) net.tick();
+  const s = cs[0].bnd().L.segs[3], ids = net.truth.g.ids, up = [[212, -18], [226, -18], [240, -18]]; let u = 0; ids.forEach((id, i) => { const p = i === who ? [122, 94] : up[u++]; for (const c of cs) Object.assign(c.bnd().b[id], { x: s.x0 + p[0], y: s.ay + p[1], tx: s.x0 + p[0], ty: s.ay + p[1], vx: 0, vy: 0, on: null, in: null }); });
+  const o = (cs.find(c => c.id === ids[who]) || cs[0]).bnd(), f0 = net.truth.g.lf || 0; let t = 0; for (; t < 60 * 60; t++) { net.tick(); if (o.b[ids[who]].y < s.ay && o.b[ids[who]].x > s.x1) break; } for (let f = 0; f < 120; f++) net.tick();
+  say(`level 59: ${ids[who]} left at the foot of the wall is brought up`, t < 60 * 50 && ids.every(id => o.b[id].y < s.ay) && (net.truth.g.lf || 0) === f0, (t / 60).toFixed(0) + ' 秒');
+}
 console.log(bad ? `\nBACK FAIL ${bad}` : '\nBACK OK'); process.exit(bad ? 1 : 0);
