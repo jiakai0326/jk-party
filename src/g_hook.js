@@ -139,7 +139,7 @@
   const golShow = G => !!(G && G.lg && G.ph === 'play' && G.stR && !G.fin);
   function golTick(G, el) { const e = document.getElementById('golB'); if (!e) return; const on = golShow(G) && el > 0.9 - gouCD(G) && el < -GOL.OFF; if (on !== e.classList.contains('on')) e.classList.toggle('on', on); }
   const golOutS = G => (G.lg.st === 'g' ? (gouByes(G).includes(me.id) ? '⏳ 你这轮轮空，先看他们打' : '这场输了，下一轮再来') : golHas(G, me.id, 's') ? '👀 你是四强，看决赛' : '👀 看他们打'); // 不在场上的人看到的那一句
-  const golSub = (g, id) => { const [i, k] = golSeed(g, id), r = golTab(g, i)[k]; return `${golGN(g, i)}第 ${k + 1}（${r.w} 胜 ${r.l} 负） · ${g.pairs[0].includes(id) ? `${(g.ff || {})[id] ? '决赛掉线' : `决赛赢 ${(g.wins || {})[id] || 0} 局`} · ` : golHas(g, id, 's') ? '四强 · ' : ''}`; };
+  const golSub = (g, id) => { const [i, k] = golSeed(g, id), r = golTab(g, i)[k]; return `${golGN(g, i)} ${r.w} 胜 ${r.l} 负 · ${g.pairs[0].includes(id) ? `${(g.ff || {})[id] ? '决赛掉线' : `决赛赢 ${(g.wins || {})[id] || 0} 局`} · ` : golHas(g, id, 's') ? '四强 · ' : ''}`; };
   function gouSwap(a, b) { save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick' || !g.duel || g.lg) return false; const o = g.pairs.flat(), i = o.indexOf(a), j = o.indexOf(b); if (i < 0 || j < 0 || i === j) return false; o[i] = b; o[j] = a; let k = 0; g.pairs = g.pairs.map(p => p.map(() => o[k++])); g.had = gouByes(g); const on = gouLanes(g).flat(); g.dead = {}; g.ids.forEach(id => { if (!on.includes(id)) g.dead[id] = 1; }); }); } // 房主换位子
   const gouReroll = () => save(st => { const g = st.g; if (!g || st.game !== 'hook' || g.ph !== 'pick' || !g.duel || g.lg) return false; g.had = []; gouStage(g, shuffle(g.ids.slice())); });
   let GM = GOU_MAPS.plaza; // 现在这局的地图（gouSetup 设定）
