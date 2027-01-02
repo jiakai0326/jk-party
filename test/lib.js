@@ -5,7 +5,7 @@ exports.boot = async (o = {}) => { srv = await start({ lat: o.lat || 0, html: pr
 exports.client = async (name, o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, deviceScaleFactor: 1, permissions: o.perm || [] }), page = await ctx.newPage();
   await page.route('**/unpkg.com/**', r => r.request().url().includes('supabase') ? r.fulfill({ path: path.join(__dirname, 'fake_sb.js'), contentType: 'text/javascript' }) : r.request().url().includes('/three@') ? r.fulfill({ path: path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.min.js'), contentType: 'text/javascript' }) : o.peer && r.request().url().includes('peerjs') ? r.continue() : r.abort()); // o.peer：用真的 PeerJS（要上网）测手机直连
-  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.route('**/fonts.g*/**', r => r.abort()); if (o.html) await page.route(u => u.href.startsWith(base) && u.pathname === '/', r => r.fulfill({ body: o.html, contentType: 'text/html; charset=utf-8' })); /* o.html = 这支手机开的是别的版本（旧版） */
   if (!o.vision) { await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/storage.googleapis.com/**', r => r.abort()); } // 认手的模型很大，测试默认不载（o.vision 才载）
   page.on('pageerror', e => errs.push(name + ': ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|INFO: Created TensorFlow Lite/.test(m.text())) errs.push(name + ': ' + m.text()); });
   page.on('dialog', d => d.accept());
