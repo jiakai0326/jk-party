@@ -158,7 +158,7 @@
 @media (orientation:landscape) and (max-height:560px){
 .gr-card{padding:6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 .gr-card h3{font-size:19px;margin:0}.gr-card>.hint{margin:0 0 4px;font-size:12px}
-.gr-list.many{grid-template-columns:1fr 1fr;grid-auto-flow:dense}
+.gr-list.many{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}
 .gr-row{min-height:44px;padding:2px 8px}
 .gr-more{grid-column:1/-1;grid-template-columns:repeat(10,1fr);padding:2px 0 4px}
 .gr-tip{display:none}.gr-foot{padding-top:6px}.gr-foot .btn{min-height:44px;padding-top:8px;padding-bottom:8px}
