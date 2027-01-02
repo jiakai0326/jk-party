@@ -1,0 +1,30 @@
+bracket 2 players: always finishes, final won 2, full ranking true | rounds 1 | nobody sits out twice true 
+bracket 3 players: always finishes, final won 2, full ranking true | rounds 2 | nobody sits out twice true 
+bracket 4 players: always finishes, final won 2, full ranking true | rounds 2 | nobody sits out twice true 
+bracket 5 players: always finishes, final won 2, full ranking true | rounds 3 | nobody sits out twice true 
+bracket 6 players: always finishes, final won 2, full ranking true | rounds 3 | nobody sits out twice true 
+bracket 7 players: always finishes, final won 2, full ranking true | rounds 3 | nobody sits out twice true 
+bracket 8 players: always finishes, final won 2, full ranking true | rounds 3 | nobody sits out twice true 
+setting shown true | look of the field can be chosen (the field itself stays flat) true
+4 players, 2 lanes, flat, no items true | only the host can swap true
+host tapped two names → swapped true
+pick panel fits: portrait true | landscape true
+countdown: nothing covered true []
+each in own lane true 343 1057
+hook stops at the wall true 726 | neighbour not hurt true
+punch does not reach next door true
+blink cannot cross true 662
+walking stops at the wall true 738
+fight: nothing covered true | neighbour visible on screen true
+own opponent can be hooked true 65
+one lane done: still same round, winner waits true | loser out true
+both done → final between the two winners true | losers on the bench true
+walking out true | full hp true | banner not covered true [[],[]]
+final in the middle of the open field true 490 910 | both phones agree true
+portrait: opponent not hidden under the buttons true
+final 1:0, not over yet true | bench stays out true
+2 wins → champion true
+3 players: one pair, one bye, no bots true
+bye player cannot play this round true
+bye player is in the final and can move true | loser watches true
+ERRORS []
