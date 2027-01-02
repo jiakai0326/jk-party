@@ -553,6 +553,14 @@
   function ez3Lv(h) { const d = Math.min(2, window.devicePixelRatio || 1); h.pr = window.__ez3P || [d, Math.min(d, 1.5), Math.min(d, 1.2), 1][h.lv]; if (h.sp.castShadow !== h.lv < 3) { h.sp.castShadow = h.lv < 3; } h.fc = 1; ez3Size(h); }
 
   // ───────── 手指：滑 = 转头（往右滑看右边），点 = 走近 / 按下去 ─────────
+  // 滑动方向（2027-01-02 他说「往右应该去右」）：每部手机自己记。1 = 手往右看右边、手往下看下面（跟别的 3D 游戏一样）；-1 = 画面跟着手指走。第一次滑完问一次，按「反了」马上换。
+  const ezLk = () => (store.get('ezlk', 0) < 0 ? -1 : 1);
+  function ezLkSet(v) { store.set('ezlk', v < 0 ? -1 : 1); sfx.tap(); fx.vib(10); }
+  function ezLkAsk(box, n) { // n = 这一下滑了多少像素；滑够了、还没答过才问
+    if (!box || store.get('ezlk', 0) || box.querySelector('.ez-lk')) return; if ((ezLkAsk.n = (ezLkAsk.n || 0) + n) < 90) return;
+    const d = document.createElement('div'); d.className = 'ez-lk'; d.innerHTML = '<b>滑动方向对吗？</b><button data-lk="1">对</button><button data-lk="-1">反了</button>'; d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.onclick = e => { const b = e.target.closest('[data-lk]'); if (!b) return; const v = +b.dataset.lk; if (v === 9) { d.remove(); return; } if (v === 1 && !d.dataset.f) { ezLkSet(1); d.remove(); return; } ezLkSet(d.dataset.f ? -ezLk() : -1); d.dataset.f = 1; d.innerHTML = '<b>换好了，再滑一下看看</b><button data-lk="-1">换回来</button><button data-lk="9">好了</button>'; }; box.appendChild(d);
+  }
   function ez3Pick(h, x, y) { // 按到哪一个：每个东西投到画面上比距离，手指粗，至少 24 px
     let b = null, bd = 1; const rm = h.rm; if (!rm) return null; if (h.focus === 'lock') { for (const q of rm.tg) { const P = ez3Proj(h, q.q, q.p); if (!P) continue; const d = Math.hypot(P.x - x, P.y - y) / Math.max(24, q.r * P.s); if (d < bd) { bd = d; b = q; } } return b; }
     if (h.focus) return null; h.cl.forEach((q, i) => { const P = ez3Proj(h, q.G, null); if (!P) return; const d = Math.max(Math.abs(P.x - x) / Math.max(30, q.w * 0.62 * P.s), Math.abs(P.y - y) / Math.max(30, q.H * 0.68 * P.s)); if (d < bd) { bd = d; b = { clue: i }; } }); if (b) return b;
@@ -561,7 +569,7 @@
   function ez3Down(e) { const h = ez3, g = ezS(); if (!h || !h.rdy || !g || g.ph !== 'run' || h.rm.op) return; e.preventDefault(); h.inp = performance.now(); if (h.read != null) { h.dn = { id: e.pointerId, keep: 1, x: e.clientX, y: e.clientY }; return; } const r = h.root.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, q = ez3Pick(h, x, y); if (q && q.hold != null) { ezHold(q.hold, e.pointerId, true); ez3Snd('press'); h.busy(0.4); return; } if (h.dn) return; h.dn = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), lt: performance.now(), q, mv: 0, st: 0 }; h.vy = 0; if (q && q.m) { q.m.position.z -= q.dp || 0.02; h.dn.z = q.dp || 0.02; h.busy(0.3); } }
   function ez3Move(e) { const h = ez3, d = h && h.dn; if (!d || d.id !== e.pointerId || d.keep) return; const now = performance.now(), dx = e.clientX - d.lx, dy = e.clientY - d.ly; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9) d.mv = 1; if (!d.mv) return; h.inp = now;
     if (h.focus) { if (d.q && d.q.dr) { const s = Math.trunc((e.clientY - d.y) / 26); while (d.st !== s) { d.q.dr(s > d.st ? 1 : -1); d.st += s > d.st ? 1 : -1; } } d.lx = e.clientX; d.ly = e.clientY; return; }
-    const k = 2.0 / Math.min(h.W, 560); h.drag = 1; h.yaw += dx * k; h.pit = clamp(h.pit - dy * k * 0.6, -0.5, 0.42); const v = dx * k / Math.max(0.008, (now - d.lt) / 1000); h.vy = h.vy * 0.6 + clamp(v, -5, 5) * 0.4; d.lx = e.clientX; d.ly = e.clientY; d.lt = now; h.busy(0.1); }
+    const k = 2.0 / Math.min(h.W, 560) * ezLk(); h.drag = 1; h.yaw += dx * k; h.pit = clamp(h.pit - dy * k * 0.6, -0.5, 0.42); ezLkAsk(h.root, Math.abs(dx) + Math.abs(dy)); const v = dx * k / Math.max(0.008, (now - d.lt) / 1000); h.vy = h.vy * 0.6 + clamp(v, -5, 5) * 0.4; d.lx = e.clientX; d.ly = e.clientY; d.lt = now; h.busy(0.1); }
   function ez3Up(e) { const h = ez3, d = h && h.dn; if (!d || d.id !== e.pointerId) return; h.dn = null; h.drag = 0; if (d.z && d.q.m) { d.q.m.position.z += d.z; h.busy(0.2); } const g = ezS(); if (!g || g.ph !== 'run' || h.rm.op || e.type === 'pointercancel') return; if (d.keep) { ez3Keep(h); return; } if (d.mv && performance.now() - d.lt > 90) h.vy = 0;
     if (d.mv) { if (h.focus === 'lock' && h.rm.st && ez3Op(g)) { const x = e.clientX - d.x, y = e.clientY - d.y; if (Math.max(Math.abs(x), Math.abs(y)) > 26) ez3Go(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'r' : 'l') : y > 0 ? 'd' : 'u'); } return; }
     const q = d.q; if (!q) return; if (q.clue != null) ez3Read(h, q.clue); else if (q.go) ez3Focus(h, q.go === 'lock' && h.rm.type === 'maze' && !ez3Op(g) ? 'mon' : q.go); else if (q.f && ez3Me(g)) q.f(); }
@@ -618,6 +626,7 @@
 .ez3s{position:relative;padding:6px 10px 0;overflow:hidden;background:#050608}
 .ez3s>#ez3Slot,.ez3,.ez3-cv,.ez3-vig,.ez3-red{position:absolute;inset:0;width:100%;height:100%}
 .ez3-cv{display:block;touch-action:none}
+.ez-lk{position:absolute;left:10px;right:10px;top:116px;width:max-content;max-width:calc(100% - 20px);margin:0 auto;z-index:6;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:8px 8px 8px 14px;border-radius:16px;background:rgba(16,20,32,.95);border:1px solid rgba(255,224,138,.45);box-shadow:0 8px 26px rgba(0,0,0,.5);color:#fff;pointer-events:auto}.ez-lk b{font-size:15px;line-height:1.25}.ez-lk button{flex:none;min-width:58px;min-height:44px;padding:0 12px;border:0;border-radius:12px;font-weight:800;font-size:15px;background:#2c3550;color:#fff!important}.ez-lk[data-f] button:last-child{background:linear-gradient(180deg,#ffe08a,#dca42c);color:#221604!important}
 .ez3{overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ez3-vig,.ez3-red{pointer-events:none}.ez3-vig{background:radial-gradient(120% 78% at 50% 46%,transparent 52%,rgba(0,0,0,.62)),linear-gradient(180deg,rgba(3,5,10,.55),transparent 17%,transparent 80%,rgba(3,5,10,.7))}
 .ez3-red{opacity:0;background:radial-gradient(110% 74% at 50% 48%,transparent 48%,rgba(255,30,14,.62))}.ez3:not(.red) .ez3-red{opacity:0!important}

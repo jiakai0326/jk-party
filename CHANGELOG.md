@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.151.0 — 2027-01-02 13:17
+- 新游戏：谁是假鸽
+- Previous README: `docs/archive/README_2027-01-02_1317.md`
+
+## v0.150.0 — 2027-01-02 11:48
+- 密室逃脱：滑画面方向跟勾勾乐一样
+- Previous README: `docs/archive/README_2027-01-02_1148.md`
+
 ## v0.149.0 — 2027-01-02 09:55
 - 绑在一起：有人锁屏、离开、房主换人都不会卡死
 - Previous README: `docs/archive/README_2027-01-02_0955.md`

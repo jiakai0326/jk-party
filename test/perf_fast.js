@@ -15,7 +15,7 @@
 //   busy  → 8 页真的一起玩（参数 hook / brawl / blast，加 -g = 量客人），量的那一台主线程每秒几毫秒（线程自己的时间，不怕别页抢）
 delete process.env.JK_BROKER;
 const { chromium } = require('playwright'), start = require('./srv'), path = require('path'), fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
-const [WHAT, CP, WH, RN, X0 = ''] = (process.argv[2] || 'nav').split('_'), NDR = /-nd\b/.test(X0), GPU = /-gpu\b/.test(X0), X = X0.replace(/-(nd|gpu)\b/g, ''), CPU = +(CP || 4), WHO = WH && WH !== 'ab' ? [WH] : ['old', 'new'], ROUNDS = +(RN || 4), PG = { old: path.join(__dirname, '..', 'index.html'), new: path.join(__dirname, '..', 'party.html') };
+const [WHAT, CP, WH, RN, X0 = ''] = (process.argv[2] || 'nav').split('_'), NDR = /-nd\b/.test(X0), GPU = /-gpu\b/.test(X0), CO = /-co\b/.test(X0) /* 街头格斗的一起闯关（旧版没有，还是一对一） */, X = X0.replace(/-(nd|gpu|co)\b/g, ''), CPU = +(CP || 4), WHO = WH && WH !== 'ab' ? [WH] : ['old', 'new'], ROUNDS = +(RN || 4), PG = { old: path.join(__dirname, '..', 'index.html'), new: path.join(__dirname, '..', 'party.html') };
 const NC = 1900 /* GitHub 一张纸条最多 4096 个字节 */, out = [], note = s => { out.push(s); console.log(s); }, ghNote = () => { if (process.env.GITHUB_ACTIONS) for (let i = 0, t = out.join('\n'); i < 14 && t; i++) { try { fs.writeFileSync('/proc/' + process.ppid + '/fd/1', '::notice title=FAST ' + (process.argv[2] || '') + ' ' + i + '::' + t.slice(0, NC).replace(/%/g, '%25').replace(/\r?\n/g, '%0A') + '\n'); } catch {} t = t.slice(NC); } };
 let B, srv, errs = [];
 const INIT = () => {
@@ -64,7 +64,7 @@ const nav = (c, k) => c.ev(k => document.querySelector('[data-nav=' + k + ']').c
 const bots = (c, n) => c.ev(n => window.__party.save(st => { const C = window.__party.x('CHARS'); for (let i = 0; i < n; i++) st.players.push({ id: 'bot' + i, name: '电脑' + i, bot: true, chips: 100, ch: C[(i * 3 + 1) % C.length].id || C[(i * 3 + 1) % C.length] }); }), n);
 // ⚠ 直接在 evaluate 里面叫的函数，Chrome 的 longtask 不会算（按钮的 click 会）。所以一律放进 setTimeout，不然停 0.7 秒也看不到（搬家换关就漏过）
 const endIt = c => c.ev(() => void setTimeout(() => window.__party.save(st => { const g = st.g; if (!g || !g.ids) return false; g.rank = g.rank || g.ids.slice(); g.ph = ['shoot', 'snake', 'tug', 'blast'].includes(st.game) ? 'done' : 'over'; g.win = g.win || g.ids[0]; g.winner = g.winner == null ? 0 : g.winner; g.results = g.results || {}; })));
-const pick = async (c, g) => { await c.ev(g => window.__party.save(st => { st.game = g; }), g); await sleep(500); }, startIt = c => c.ev(() => void setTimeout(() => window.__party.lobby.start())), back = c => c.ev(() => void setTimeout(() => window.__party.lobby.toLobby()));
+const pick = async (c, g) => { await c.ev(([g, co]) => window.__party.save(st => { st.game = g; if (co) st.opts = { ...(st.opts || {}), street: { ...((st.opts || {}).street || {}), m: 'co' } }; }), [g, CO]); await sleep(500); }, startIt = c => c.ev(() => void setTimeout(() => window.__party.lobby.start())), back = c => c.ev(() => void setTimeout(() => window.__party.lobby.toLobby()));
 const scroll = (c, list) => c.ev(async list => { const e = [...document.querySelectorAll('.sh, .sh *, body *')].find(e => e.scrollHeight > e.clientHeight + 150 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || document.scrollingElement; for (let i = 0; i < 70; i++) { e.scrollTop += 45; await new Promise(r => requestAnimationFrame(r)); } }, list);
 
 const doNav = async (w, PF) => { const U = users(), G = X || 'hook';
