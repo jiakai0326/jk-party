@@ -1,0 +1,16 @@
+shot 0lobby
+shot 1intro
+shot 2play
+shot 3task
+shot 4bell
+shot 5lost
+shot 6gun
+shot 7miss
+shot 8caught
+shot 9eagle
+shot 91dive
+shot 92rush
+shot 93reveal
+shot 94over
+FACTS [["🎭","最像鸽子",2,"做了 1 个任务，一次都没被抓"]]
+ERRORS []
