@@ -3,7 +3,7 @@
 //  · bcast：照 app.js 的做法排队（位置只留最新），每 gap 毫秒打包送一次，再晚 lat 毫秒到；netFlush = 马上送
 //  · save：自己先改（跟 app.js 一样），lat 毫秒后「服务器」照最新状态再做一次，再晚 lat 毫秒大家收到
 const fs = require('fs'), path = require('path');
-const SRC = process.env.PLN_SRC || path.join(__dirname, '..', 'src'), code = ['g_plane.js', 'g_plane2.js', 'g_plane4.js', 'g_plane5.js', 'g_plane6.js', 'g_plane7.js', 'g_plane8.js', 'g_plane9.js'].map(f => path.join(SRC, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n') + '\n' + (process.env.PLN_PATCH || ''); // 量旧版：旧的 src 没有新文件，就跳过
+const SRC = process.env.PLN_SRC || path.join(__dirname, '..', 'src'), load = dir => ['g_plane.js', 'g_plane2.js', 'g_plane4.js', 'g_plane5.js', 'g_plane6.js', 'g_plane7.js', 'g_plane8.js', 'g_plane9.js', 'g_plane10.js'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n'), code = load(SRC) + '\n' + (process.env.PLN_PATCH || ''); // 量旧版：旧的 src 没有新文件，就跳过
 const isBot = id => (id || '').startsWith('bot'), clone = o => JSON.parse(JSON.stringify(o));
 function mkNet(o = {}) {
   const net = { now: 1000, lat: o.lat == null ? 80 : o.lat, gap: o.gap == null ? 50 : o.gap, jit: o.jit || 0, clients: [], q: [], truth: null, sent: 0, saves: 0 };
@@ -13,7 +13,7 @@ function mkNet(o = {}) {
   net.setOnline = () => { const on = new Set(net.clients.filter(c => !c.off).map(c => c.id)); for (const c of net.clients) c.env.online = new Set(on); };
   return net;
 }
-function mkClient(net, id) {
+function mkClient(net, id, src /* 这部手机用的程式：不写 = 现在这一版（测旧手机和新手机混在一起） */) {
   const seen = new Map(), noop = () => {};
   const c = { id, out: [], outAt: 0, off: false };
   const env = c.env = {
@@ -34,7 +34,7 @@ function mkClient(net, id) {
   c.flush = () => { if (!c.out.length) return; const b = c.out.map(q => clone(q.p)); c.out = []; c.outAt = net.now; net.sent += net.clients.length - 1;
     for (const o of net.clients) if (o !== c && !o.off) net.at(net.lat + Math.random() * net.jit, () => { if (o.off) return; const G = o.env.S && o.env.S.phase === 'play' && o.env.GAMES.plane; if (G) for (const m of b) G.onMsg(m); }); };
   // 不用 with（会慢 10 倍）：env 里的东西变成里面的变量，外面改 env.S / role / online 时同步进去
-  const ks = Object.keys(env), box = new Function('env', `let { ${ks.join(', ')} } = env;\n${code}\n; return { ev: n => eval(n), get: { ${ks.map(k => `${k}: () => ${k}`).join(', ')} }, set: { ${ks.map(k => `${k}: v => { ${k} = v; }`).join(', ')} } };`)(env);
+  const ks = Object.keys(env), box = new Function('env', `let { ${ks.join(', ')} } = env;\n${src || code}\n; return { ev: n => eval(n), get: { ${ks.map(k => `${k}: () => ${k}`).join(', ')} }, set: { ${ks.map(k => `${k}: v => { ${k} = v; }`).join(', ')} } };`)(env);
   for (const k of ['S', 'role', 'online', 'outTimer']) Object.defineProperty(env, k, { get: box.get[k], set: box.set[k] });
   c.x = box.ev;
   c.bind = () => { const S = env.S; if (S && S.phase === 'play' && S.game === 'plane') c.x('plnSetup')({ g: S.g, gid: S.gid }); };
@@ -47,8 +47,8 @@ function start(o = {}) {
   const net = mkNet(o), hum = Array.from({ length: o.humans || 1 }, (_, i) => 'p' + (i + 1));
   const st = { code: 'TEST', hostId: hum[0], phase: 'play', game: 'plane', gid: 1, players: hum.map(id => ({ id, name: id })), opts: { plane: { mode: o.tour ? 'tour' : 'free', lv: o.lv || 'mid', len: o.len || 'm', fill: 1, fk: o.nofk ? 0 : 1, air: o.air ? 1 : 0, dm: o.dm ? 1 : 0, jb: o.jb ? 1 : 0 } } };
   for (let i = 0; i < (o.bots || 0); i++) st.players.push({ id: 'bot' + (i + 1), name: '电脑 ' + (i + 1), bot: true });
-  const cs = hum.map(id => mkClient(net, id)); net.setOnline(); cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.plane.start(st, st.players.map(p => p.id)); st.g.tu = o.tu ? 1 : 0; cs[0].env.GAMES.plane && cs[0].x('plrSet')(st.g); if (o.seed) st.g.seed = o.seed; cs[0].x('plnGoFly')(st.g); if (o.cg) st.g.cg = o.cg; if (o.pl) st.g.pl = o.pl; if (o.tour) { st.g.tr = o.tour; cs[0].x('plrSet')(st.g); } else if (!o.ev) st.g.ev = { sw: o.jb ? 1 : 0 }; net.truth = st;
+  const cs = hum.map(id => mkClient(net, id, o.old && o.old.includes(id) ? o.oldCode : '')); net.setOnline(); cs[0].env.S = clone(st); st.g = cs[0].env.GAMES.plane.start(st, st.players.map(p => p.id)); st.g.tu = o.tu ? 1 : 0; cs[0].env.GAMES.plane && cs[0].x('plrSet')(st.g); if (o.seed) st.g.seed = o.seed; cs[0].x('plnGoFly')(st.g); if (o.cg) st.g.cg = o.cg; if (o.pl) st.g.pl = o.pl; if (o.tour) { st.g.tr = o.tour; cs[0].x('plrSet')(st.g); } else if (!o.ev) st.g.ev = { sw: o.jb ? 1 : 0 }; net.truth = st;
   for (const c of cs) { c.env.S = clone(st); c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); if (o.auto !== false) c.h().auto = 1; }
   return { net, cs, st: () => net.truth, g: () => (cs.find(c => !c.off) || cs[0]).env.S.g };
 }
-module.exports = { mkNet, mkClient, start, isBot, clone };
+module.exports = { mkNet, mkClient, start, isBot, clone, load };

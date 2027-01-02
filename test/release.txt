@@ -338,6 +338,11 @@ t_crown_ui 30
 t_plane 120
 # 练习关（纯 node）；t_plane_look = 每一种情况四种手机大小，卡片按钮不可以叠在一起
 t_plane_tu 40
+t_plane_rob:0 150
+t_plane_rob:1 110
+t_plane_rob:2 120
+t_plane_rob:3 90
+t_plane_rob:4 60
 t_plane_look:a 150
 t_plane_look:b 150
 t_plane_look:c 150
@@ -347,6 +352,8 @@ t_plane_look:an 150
 t_plane_look:bn 170
 t_plane_look:cn 195
 t_plane_look:dn 170
+t_plane_look:e 150
+t_plane_look:en 170
 t_plane_ui:a 110
 t_plane_ui:b 110
 t_plane_ui:c 110
