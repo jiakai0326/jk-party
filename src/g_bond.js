@@ -189,17 +189,36 @@
     const b = bnd.b[id]; if (b && b.drv) return true; // 已经在帮他走：等他自己的手机送来才还给他
     return (!online.has(id) || awGone(id) >= 4) && (!b || performance.now() - b.seen > 4000); // 掉线、锁屏（线还连着）的人：房主先帮他走（电脑代打），不然大家被绳子拉住、也过不了关
   }
-  function bndTake(G, p) { // 房主帮我走过（我锁屏 / 断线 / 重开 app）：接着他走到的地方，不要回到我不见的那个位置（会一个人留在关了的门后面）
-    const o = bnd.b[me.id], M = p[8] ? bnd.L.movers[p[8] - 1] : null; if (!o || o.dead || p[4] & 16 || p[10] !== bnd.rs) return; const x = M ? M.x + p[9] : p[0];
-    Object.assign(o, { x, y: p[1], px: x, py: p[1], vx: p[2], vy: p[3], g: !!(p[4] & 1), in: p[5] || null, on: p[6] || null, onX: p[6] && bnd.b[p[6]] ? bnd.b[p[6]].x : 0, onM: p[8] ? p[8] - 1 : -1, fly: 0, reel: null, jc: p[11] || 0, hk: p[12] || 0, hkT: 0 }); bnd.tkT = performance.now() + 1500; bndIndex(G);
+  // 重开网页：我的手机什么都不记得，会以为自己在存档点（一个人留在墙下面，房主重开连时间、电脑队友、箱子都从头算）。
+  // 所以刚开的 2.5 秒一边玩一边问「我在哪里」（bndw）；别的手机把全队现在的位置和时间告诉我（bndr），我照着接。问的时候我送出去的位置带 w，别人不要信
+  function bndAsk(G, now) { const R = bnd.rj; if (!R) return; if (!R.t) R.t = now; if (bnd.local || now - R.t > 2500 || !G.ids.includes(me.id)) { bnd.rj = null; return; } if (G.ph === 'play' && !(now < R.at)) { R.at = now + 400; bndNow({ t: 'bndw', id: me.id, lk: bnd.lvKey, q: bnd.rs }); } }
+  function bndTell(G, m) { // 有人重开了：告诉他
+    if (bnd.rj || m.lk !== bnd.lvKey || m.q !== bnd.rs || G.ph !== 'play' || m.id === me.id || !bnd.b[m.id] || !G.ids.includes(me.id)) return; const L = bnd.L, b = {}; for (const id of G.ids) if (bnd.b[id]) b[id] = bndPack(bnd.b[id]);
+    bndNow({ t: 'bndr', id: me.id, to: m.id, lk: bnd.lvKey, q: bnd.rs, e: +bnd.t.toFixed(2), b, on: bnd.onL, ...(L.crates && L.crates.length ? { c: L.crates.map(C => Math.round(C.x)) } : null), ...(L.pulls && L.pulls.length ? { u: L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) });
   }
-  const bndTkd = () => (bnd.tkT > performance.now() ? { k: 1 } : null); // 跟房主说：我已经接手了
+  function bndTold(G, m) { // 别人告诉我了：时间、机关、每个人的位置都照他的
+    if (!bnd.rj || m.to !== me.id || m.lk !== bnd.lvKey || m.q !== bnd.rs || !m.b) return; bnd.rj = null; const L = bnd.L; if (m.e > bnd.t) { bnd.t = m.e; bnd.segT = {}; } for (const ch in m.on || {}) if (!bnd.onL[ch]) bnd.onL[ch] = m.on[ch];
+    if (m.c && L.crates) m.c.forEach((v, j) => { if (L.crates[j]) L.crates[j].x = v; }); if (m.u && L.pulls) m.u.forEach((v, j) => { if (L.pulls[j]) L.pulls[j].p = v; }); if (m.g && m.g.id && L.eggs && L.eggs.length) bndEggSet(m.g);
+    for (const M of L.movers) { if (M.v) M.y = bndLiftY(M, bnd.t); else M.x = bndMoverX(M, bnd.t); }
+    for (const id of G.ids) { const o = bnd.b[id], p = m.b[id]; if (!o || !p || id === me.id) continue; if (bndMine(id)) bndTake(G, p, id); else if (!o.seenAny) Object.assign(o, { x: p[0], y: p[1], px: p[0], py: p[1], tx: p[0], ty: p[1], tvx: 0, tvy: 0, g: !!(p[4] & 1), dead: p[4] & 16 ? 1 : 0, in: p[5] || null, q: p[10], jc: p[11] || 0, hk: p[12] || 0 }); }
+    if (m.b[me.id]) bndTake(G, m.b[me.id]); bndIndex(G);
+    const all = G.ids.map(id => bnd.b[id]).filter(Boolean), lone = all.filter(o => { const p = m.b[o.id], ls = bndLinks(o); return p && !o.in && bndMine(o.id) && (p[4] & 16 || p[10] !== bnd.rs || !(p[4] & 1) || (ls.length && ls.every(q => Math.hypot(q.x - o.x, q.y - o.y) > bnd.RM + 30))); }); for (const o of lone) if (bndJoin(G, o, all.filter(q => !lone.includes(q)))) o.dead = 0; /* 他记得的那个地方不能站（死了、在半空、离太远）：站去最近的队友旁边 */
+  }
+  function bndJoin(G, b, os) { // 站到最近、站得稳的队友旁边。回 true = 有搬
+    const cut = (bnd.L.segs[bnd.done] || {}).cut; let t = null, d = 1e9; for (const o of os) { if (!o || o === b || o.in || o.dead || !o.g || o.hk || o.on || (cut && bndGrp(bnd.G, o.id) !== bndGrp(bnd.G, b.id))) continue; /* 分两路的时候只可以去自己那一路 */ const q = Math.hypot(o.x - b.x, o.y - b.y); if (q < d) { d = q; t = o; } } if (!t) return false;
+    Object.assign(b, { x: t.x, y: t.y + t.hh - b.hh - 2, vx: 0, vy: 0, on: null, onM: -1, reel: null, fly: 0, hk: 0, g: false, inv: 1, q: bnd.rs, stT: 0, aT: 0, aD: null }); b.px = b.x; b.py = b.y; b.ais = {}; return true;
+  }
+  function bndTake(G, p, id = me.id) { // 房主帮我走过（我锁屏 / 断线 / 重开 app）：接着他走到的地方，不要回到我不见的那个位置（会一个人留在关了的门后面）
+    const o = bnd.b[id], M = p[8] ? bnd.L.movers[p[8] - 1] : null; if (!o || o.dead || p[4] & 16 || p[10] !== bnd.rs) return; const x = M ? M.x + p[9] : p[0];
+    Object.assign(o, { x, y: p[1], px: x, py: p[1], vx: p[2], vy: p[3], g: !!(p[4] & 1), in: p[5] || null, on: p[6] || null, onX: p[6] && bnd.b[p[6]] ? bnd.b[p[6]].x : 0, onM: p[8] ? p[8] - 1 : -1, fly: 0, reel: null, jc: p[11] || 0, hk: p[12] || 0, hkT: 0 }); if (id === me.id) bnd.tkT = performance.now() + 1500; bndIndex(G);
+  }
+  const bndTkd = () => (bnd.rj ? { w: 1 } : bnd.tkT > performance.now() ? { k: 1 } : null); // 跟房主说：我已经接手了（w = 我刚重开、还不知道自己在哪里）
   function bndStop() { if (!bnd) return; cancelAnimationFrame(bnd.raf); window.removeEventListener('keydown', bnd.kd); window.removeEventListener('keyup', bnd.ku); window.removeEventListener('pointerup', bnd.pu); window.removeEventListener('pointercancel', bnd.pu); bnd = null; }
   function bndSpot(G, L, i) { const cp = G.cp || 0, s = cp > 0 && L.segs[cp - 1] ? L.segs[cp - 1] : null; return { x: (s ? s.ax : L.spawn.x) + i * 12, y: (s ? s.ay : L.spawn.y) - 18 }; }
   function bndLoad(G) { // 新的一关（或这关重来）：大家回起点
     const L = (bnd.L = bndBuild(G.lv, G.n || G.ids.length, G.v, G.r)); bnd.RP = BND.ROPE * (L.rk || 1); bnd.RM = BND.MAX * (L.rk || 1); bnd.onC = {}; bnd.cut = null; bnd.cutP = 0; bnd.hintT = 0; bnd.lvKey = bndKey(G); bnd.t = 0; bnd.acc = 0; bnd.onL = {}; bnd.keyL = null; bnd.rs = G.rs || 0; bnd.rsT = -9; bnd.segT = {}; bnd.done = 0; bnd.fx = []; bnd.say = {}; bnd.ask = {}; bnd.aim = null; bnd.eatQ = 0; bnd.jq = 0;
     bnd.gag = 0; bnd.fell = {}; bnd.egg = null; bnd.eggN = 0; bndBuildFix(G); bnd.stat = { eat: {}, ate: {} }; bnd.prevIn = {}; bnd.cam = null; bnd.msg = null; bnd.cpSent = -1; bnd.clearSent = 0; bnd.b = {};
-    G.ids.forEach((id, i) => { const p = bndSpot(G, L, i); bnd.b[id] = bndBody(id, p.x, p.y); });
+    G.ids.forEach((id, i) => { const p = bndSpot(G, L, i); bnd.b[id] = bndBody(id, p.x, p.y); bnd.b[id].q = bnd.rs; });
     bndIndex(G);
   }
   const bndBuildFix = G => { if (bnd.L.v) bndOrdMix(G); };
@@ -322,7 +341,7 @@
     for (const d of L.doors) if (d.lock && !on[d.ch] && kh && bnd.root[kh] === b.id && b.x + b.hw > d.x - 8 && b.x < d.x + 40 && b.y > d.y) bndEvent({ k: 'on', ch: d.ch });
     if (fat && b.g) for (const p of L.plates) if (p.heavy && !on[p.ch] && Math.abs(b.x - p.x) < p.w / 2 + b.hw - 4 && Math.abs(b.y + b.hh - p.y) < 8) bndEvent({ k: 'on', ch: p.ch });
     if (L.coin && !on['$'] && Math.abs(b.x - L.coin.x) < 34 && Math.abs(b.y - L.coin.y) < 38) bndEvent({ k: 'on', ch: '$' });
-    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndHurt(G, b, h); if (b.g || b.hk) { b.dgT = 0; b.dgY = b.y; } else if (G.lv >= 48 && b.y > (b.dgY == null ? b.y : b.dgY) + 70 && L.segs[bnd.done] && L.segs[bnd.done].py == null && !b.dead && (b.dgT = (b.dgT || 0) + h) > 18) { b.dgT = 0; b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); } /* 两个人挂在两个坑里互相拉住、谁也上不来：18 秒就当掉下去，全队回存档点 */ }
+    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndAlone(G, b, h); bndHurt(G, b, h); }
     if (b.y > L.kill && !b.dead) { b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); }
   }
   function bndInside(G, b, h) { // 我算的人在别人肚子里：跟着走；左右 = 捣乱，连按 3 下跳 = 逃出来
@@ -373,12 +392,12 @@
 
   // ───── 网络：送自己算的身体、收别人的 ─────
   const bndPack = o => { const M = o.onM >= 0 && bnd.L.movers[o.onM]; return [Math.round(o.x), Math.round(o.y), Math.round(o.vx), Math.round(o.vy), (o.g ? 1 : 0) | (o.face > 0 ? 2 : 0) | (o.inp ? 4 : 0) | (o.ai ? 8 : 0) | (o.dead ? 16 : 0) | (o.fly > 0 ? 32 : 0) | (o.wig ? 64 : 0) | (o.reel ? 128 : 0) | (o.mouth > 0.5 ? 256 : 0), o.in || 0, o.on || 0, o.on && bnd.b[o.on] ? Math.round(o.x - bnd.b[o.on].x) : 0, M ? o.onM + 1 : 0, M ? Math.round(o.x - M.x) : 0, o.q || 0, o.jc || 0, o.hk || 0]; };
-  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 3, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
+  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 3, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) }, ...(bnd.rj ? { w: 1 } : null) }); }
   function bndSendAll(G) {
     if (bnd.local) return; const mineB = bnd.b[me.id];
     const cx = { ...(role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null), ...(role === 'host' && bnd.L.pulls && bnd.L.pulls.length ? { u: bnd.L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(role === 'host' && bnd.L.multi && bnd.L.multi.some(M => M.ord && !bndOn(G)[M.ch]) ? { o: bnd.L.plates.map(p => (p.no && p.dn && p.ok ? 1 : 0)).join('') } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) };
     if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 3, ...cx, ...bndTkd() });
-    if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk }); }
+    if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk, ...(bnd.rj ? { w: 1 } : null) }); }
   }
   function bndNetBody(G, id, p, fromHost, tk) {
     const o = bnd.b[id]; if (!o) return; if (id === me.id) { if (fromHost && tk) bndTake(G, p); return; }
@@ -599,7 +618,7 @@
     bndSmooth(G, dt, now);
     if (bnd.aim && bnd.aim.src === 'key') { const A = bnd.aim, K = bnd.keys, rt = Math.cos(A.a) >= 0; if ((K.l && rt) || (K.r && !rt)) A.a = -Math.PI - A.a; A.a = clamp(A.a + ((K.dn ? 1 : 0) - (K.u ? 1 : 0)) * dt * 1.8 * (Math.cos(A.a) >= 0 ? 1 : -1), -Math.PI, 0); A.p = 0.8; } // 键盘瞄准：W S 调高低
     bndNote(G);
-    if (bnd.local || role === 'host') bndHost(G);
+    bndAsk(G, now); if (bnd.local || (role === 'host' && !bnd.rj)) bndHost(G);
     if (!bnd.local && now - (bnd.sent || 0) >= BND.SEND && G.ph === 'play') { bnd.sent = now; bndSendAll(G); }
     for (const f of bnd.fx) f.t += dt; bnd.fx = bnd.fx.filter(f => f.t < 0.6);
     bndDraw(G, now, dt); bndHud(G, now);
@@ -664,7 +683,7 @@
   }
   function bndSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (bnd && bnd.key === key) return bnd; bndStop();
-    bnd = { key, canvas: document.createElement('canvas'), b: {}, L: null, lvKey: '', t: 0, acc: 0, last: performance.now(), keys: {}, mv: 0, tmv: 0, tj: null, jh: false, jq: 0, eatQ: 0, aim: null, fx: [], say: {}, ask: {}, onL: {}, keyL: null, rs: 0, speed: 1, auto: 0, local: false, root: {}, mem: {}, mass: {}, sol: [], segT: {}, done: 0, stat: { eat: {}, ate: {} }, prevIn: {}, fell: {} };
+    bnd = { key, canvas: document.createElement('canvas'), b: {}, L: null, lvKey: '', t: 0, acc: 0, last: performance.now(), keys: {}, mv: 0, tmv: 0, tj: null, jh: false, jq: 0, eatQ: 0, aim: null, fx: [], say: {}, ask: {}, onL: {}, keyL: null, rs: 0, speed: 1, auto: 0, local: false, root: {}, mem: {}, mass: {}, sol: [], segT: {}, done: 0, stat: { eat: {}, ate: {} }, prevIn: {}, fell: {}, rj: { at: 0 } };
     bnd.kd = e => { const k = (e.key || '').toLowerCase(); if (e.repeat || !bnd) return; const aimK = bnd.aim && bnd.aim.src === 'key';
       if (k === 'a' || k === 'arrowleft') bnd.keys.l = 1; else if (k === 'd' || k === 'arrowright') bnd.keys.r = 1;
       else if (k === 'w' || k === 'arrowup' || k === ' ') { e.preventDefault(); if (aimK) bnd.keys.u = 1; else { bnd.keys.j = 1; bnd.jq = 1; } }
@@ -699,13 +718,14 @@
     onMsg(m) {
       const G = bndG(); if (!bnd || !G || !bnd.L) return;
       if (m.t === 'bndm' || m.t === 'bndb') {
-        if (m.lk !== bnd.lvKey) return;
+        if (m.lk !== bnd.lvKey || (m.w && !bnd.rj && bnd.t > 3)) return;
         if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); if (m.u && bnd.L.pulls) m.u.forEach((v, j) => { const U = bnd.L.pulls[j]; if (U && U.p < 1) U.p += (v - U.p) * 0.3; }); if (m.o && bnd.L.plates) bnd.L.plates.forEach((p, j) => { if (p.no && p.dn) { if (m.o[j] === '1') p.ok = 1; else if (p.ok && bnd.t - p.dt > 1.8) p.ok = 0; } }); } // 号码踩对没有：听房主的，不然每部手机看到的先后不一样，门永远不开。 时间跟房主对（船的位置才会一样）
         if (m.g && bnd.L.eggs && bnd.L.eggs.length && m.g.id) bndEggSet(m.g);
         if (m.t === 'bndm' && G.r && (!m.r || (G.lv >= 48 && m.r < 3)) && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
         if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false, m.k); else for (const id in m.b) bndNetBody(G, id, m.b[id], true, m.id === S.hostId);
         return;
       }
+      if (m.t === 'bndw') { bndTell(G, m); return; } if (m.t === 'bndr') { bndTold(G, m); return; }
       if (m.t === 'bndx') { const o = bnd.b[m.id]; if (o && bndMine(m.id)) bndGoIn(G, o, m.by); return; }
       if (m.t === 'bnds') { if (bndMine(m.id)) bndFly(G, m); const hd = bnd.b[m.by]; if (hd && !bndMine(m.by)) { hd.mouth = 1; bndFx('spit', hd.x, hd.y, m.a); sfx.whoosh(); } return; }
       if (m.t === 'bnde') { if (m.lk !== bnd.lvKey || !m.e) return; bndApply(m.e); if (role === 'host') bndCommit(m.e); return; }

@@ -359,7 +359,7 @@
     if (!b.hk) return false; const H = L.hooks[b.hk - 1]; if (!H) { b.hk = 0; return false; }
     if (c.jp) { c.jp = 0; b.hk = 0; b.hkC = 0.2; b.jhT = 0; b.g = false; b.coy = 0; b.sq = 1; b.vx = c.mx * BND.SPD * (fat ? 0.8 : 1); b.vy = -BND.JUMP * 0.92 * (fat ? 0.86 : 1); if (L.flips.length) b.jc = (b.jc || 0) + 1; if (b.id === me.id) sfx.pop(); return false; }
     b.hkT += h; if (b.hkT > bndTire(G, b)) { b.hk = 0; b.hkC = 0.7; b.g = false; b.coy = 0; b.vx = b.vy = 0; if (b.id === me.id) bndSay(b.id, '手酸了！', 1); return false; }
-    const k = Math.min(1, h * 22); b.x += (H.x - b.x) * k; b.y += (H.y - b.y) * k; b.vx = b.vy = 0; b.g = true; b.on = null; b.onM = -1; b.reel = null; b.fly = 0; b.coy = 0; b.stT = 0; b.farT = 0; bndHurt(G, b, h); return true;
+    const k = Math.min(1, h * 22); b.x += (H.x - b.x) * k; b.y += (H.y - b.y) * k; b.vx = b.vy = 0; b.g = true; b.on = null; b.onM = -1; b.reel = null; b.fly = 0; b.coy = 0; b.stT = 0; b.aT = b.dgT = 0; b.dgY = b.y; bndHurt(G, b, h); return true;
   }
   const bndHookNear = b => { for (let j = 0; j < bnd.L.hooks.length; j++) { const H = bnd.L.hooks[j], dx = H.x - b.x, dy = H.y - b.y; if (dy > -125 && dy < 160 && (Math.abs(dx) < 24 || (b.ctl.mx && dx * b.ctl.mx > 0 && Math.abs(dx) < 145)) && !(b.hkC > 0 && Math.abs(dx) < 40) && bndHookFree(b, j)) return true; } return false; }; // 前面有空的吊环：按住 ⬆ 是要抓它，不要被绳子拉回去
   // ☄️ 星核：谁拿着。拿的人那部手机决定什么时候传
@@ -381,15 +381,31 @@
   function bndOrdMix(G) { const L = bnd.L; let s = (G.seed || 1) % 99991 + G.lv * 131 + 7; const rnd = () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; for (const m of L.multi) if (m.ord) { const a = m.ps.map((_, j) => j + 1); do { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } } while (a.length > 2 && a.every((v, j) => v === j + 1)); m.ps.forEach((p, j) => { L.plates[p].no = a[j]; }); } } // 号码每一局不一样
   function bndExtraSol(out) { const L = bnd.L; if (!L.v) return out; if (L.flips.length) { const p = bndPar2(bnd.G); for (const F of L.flips) if (F.c === p) out.push({ x: F.x, y: F.y, w: F.w, h: F.h, ow: 1 }); } for (const T of L.tiles) if (!T.gone) out.push({ x: T.x, y: T.y, w: T.w, h: T.h, ow: 1 }); for (const C of L.crates) out.push({ x: C.x, y: C.y - C.h * (1 - C.sink), w: C.w, h: C.h + 30 }); return out; }
   const bndWhy = { spk: '被刺到', lav: '掉进岩浆', saw: '撞到电锯', pat: '被锯子追到', jet: '被火烤熟', cr: '被压扁', pen: '被大锤打飞', rise: '被岩浆追上', wall: '被石头碾过', fall: '掉下去' };
-  function bndUnstick(G, b, h) { // 保险：真的卡进墙里 → 回到刚才站的地方；绳子隔壁的人还在很远（网络慢、刚重来）→ 先不拉，2.5 秒还是很远就去他旁边
+  // 保险（每一关、真人电脑都一样）：不可以有人一个人留在后面、大家永远等他。
+  // ① 吊在坑里 18 秒上不来（两个人挂在两个坑互相拉住）→ 当掉下去，全队回存档点
+  // ② 绳子比最长还长（重开网页、断线、刚重来）：人少的那一边 15 秒没有靠近 → 站去队友旁边；隔很远（两三个画面）2.5 秒就去
+  // ③ 全部人都过了这一段、只剩他一个，40 秒还过不来 → 接过去
+  function bndAlone(G, b, h) {
+    const L = bnd.L; if (b.dead || b.in) { b.dgT = b.aT = b.lsT = 0; return; } const sg = L.segs[bnd.done];
+    if (b.g || b.hk) { b.dgT = 0; b.dgY = b.y; } else if (b.y > (b.dgY == null ? b.y : b.dgY) + 70 && sg && sg.py == null && (b.dgT = (b.dgT || 0) + h) > 18) { b.dgT = 0; b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); return; }
+    const ls = bndLinks(b); if (!ls.length || bnd.rj) { b.aT = b.lsT = 0; b.aD = null; return; }
+    if (ls.some(o => Math.hypot(o.x - b.x, o.y - b.y) > bnd.RM + 30)) {
+      const grp = (s, R) => { const out = [s]; for (let j = 0; j < out.length; j++) for (const o of bndLinks(out[j])) if (!out.includes(o) && Math.hypot(o.x - out[j].x, o.y - out[j].y) <= R) out.push(o); return out; }, all = grp(b, 1e9), mine = grp(b, bnd.RM + 30), at = o => { let j = 0; while (j < L.segs.length - 1 && bndPast(L.segs[j], o)) j++; return j * 1e5 + o.x; }, val = q => q.reduce((s, o) => s + (bnd.mem[o.id] || [1]).length, 0) * 1e8 + Math.max(...q.map(at)); let best = null; for (const o of all) if (!mine.includes(o) && !(best && best.includes(o))) { const q = grp(o, bnd.RM + 30); if (!best || val(q) > val(best)) best = q; }
+      if (best && val(best) > val(mine)) { const d = Math.min(...best.map(o => Math.hypot(o.x - b.x, o.y - b.y))); if (b.aD == null || d < b.aD - 40) { b.aD = d; b.aT = 0; } b.aT = (b.aT || 0) + h; if (b.aT > (d > bnd.RM + 260 ? 2.5 : 15) && bndJoin(G, b, best)) { bndIndex(G); return; } } else { b.aT = 0; b.aD = null; }
+    } else { b.aT = 0; b.aD = null; }
+    const rs = G.ids.filter(id => bnd.root[id] === id && bnd.b[id]).map(id => bnd.b[id]); if (sg && bnd.done < L.segs.length - 1 && !bnd.cut && !bndPast(sg, b) && rs.every(o => o === b || (!o.dead && bndPast(sg, o)))) { if ((b.lsT = (b.lsT || 0) + h) > 40 && bndJoin(G, b, rs)) { b.lsT = 0; bndIndex(G); } } else b.lsT = 0;
+  }
+  function bndUnstick(G, b, h) { // 保险：真的卡进墙里 → 回到刚才站的地方
     let inS = false; for (const s of bnd.sol) if (!s.ow && s.only == null && !s.edge && b.x > s.x + 2 && b.x < s.x + s.w - 2 && b.y > s.y + 2 && b.y < s.y + s.h - 2 && !bndThru(s, b)) { inS = true; break; }
     if (!inS) { b.stT = 0; if (b.g && !b.on && b.onM < 0) { b.sfX = b.x; b.sfY = b.y; b.sfR = bnd.rs; } }
     else if ((b.stT = (b.stT || 0) + h) > 0.3 && b.sfR === bnd.rs) { b.x = b.sfX; b.y = b.sfY - 2; b.vx = b.vy = 0; b.stT = 0; }
-    const i = G.ids.indexOf(b.id); let far = null; for (const o of bndLinks(b)) if (!o.dead && o.g && G.ids.indexOf(o.id) < i && Math.hypot(o.x - b.x, o.y - b.y) > bnd.RM + 260) far = o;
-    if (!far) b.farT = 0; else if ((b.farT = (b.farT || 0) + h) > 2.5) { b.farT = 0; b.x = far.x; b.y = far.y - 4; b.vx = b.vy = 0; b.on = null; }
+
   }
   function bndLost(G, b, h) { // 剪断绳子那一段：万一走错路（🔴 在下面 / 🔵 在上面）→ 1 秒后送回分路口，不会卡死
     const L = bnd.L; if (!bnd.cut) { b.lost = 0; return; } const sg = L.segs[bnd.done]; if (!sg || !sg.cut || b.in) return; const feet = b.y + b.hh, g = bndGrp(G, b.id), bad = b.x > sg.xg + 26 && b.x < sg.xe - 20 && (g === 0 ? feet > sg.top + 40 : feet < sg.top + 8 && b.g);
+    // 门要另一边的人踩着才开，可是他们已经走过自己下一道门、回不来了（有人重开 / 被接走才会这样）→ 5 秒后让他过门
+    const jam = b.g && (sg.it || []).find(q => { const D = L.doors[q.di]; return q.g !== g && b.x < D.x + 24 && D.open < 0.5 && !(sg.it || []).some(z => z.g !== g && L.doors[z.di].x < D.x && b.x < L.doors[z.di].x + 24) && sg.it.some(z => { const Z = L.doors[z.di].x; return z.g === g && Z > q.px && G.ids.every(id => { const o = bnd.b[bnd.root[id]]; return !o || bndGrp(G, id) === g || o.x > Z + 24; }); }); });
+    b.jam = jam ? (b.jam || 0) + h : 0; if (b.jam > 5) { b.jam = 0; Object.assign(b, { x: L.doors[jam.di].x + 48, vx: 0, vy: 0, on: null, onM: -1, reel: null, inv: 1 }); b.px = b.x; return; }
     b.lost = bad ? (b.lost || 0) + h : 0; if (b.lost > 1) { b.lost = 0; Object.assign(b, { x: sg.xg - 90, y: sg.ay - 40, vx: 0, vy: 0, on: null, onM: -1, reel: null, inv: 1, g: false }); b.px = b.x; b.py = b.y; if (b.id === me.id) bndSay(b.id, '走错路了'); }
   }
   // 测试用：会讲话但会失误的人。每秒 0.4 次发呆 0.15–0.45 秒；看机关的时间会看错（±0.12 秒左右，每秒换一次）；每 5 次跳有 1 次按晚 0.05–0.2 秒
