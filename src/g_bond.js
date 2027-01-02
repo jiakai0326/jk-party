@@ -272,7 +272,6 @@
     b.g = g; b.onM = onM; if (g) b.fly = 0;
   }
   const bndFirm = o => { let k = 0; while (o && o.on && bnd.b[o.on] && k++ < 9) o = bnd.b[o.on]; return !!(o && o.g && k < 9); }; // 真的有站稳（不是踩在一个正在掉的人头上）
-  const bndOldQ = o => o.q != null && o.q !== bnd.rs && bnd.t - (bnd.rst || 0) < 3; // 全队刚重来，网络慢的那个人还停在旧的地方（他的绳子先不算）
   function bndPhys(G, b, h) {
     const L = bnd.L, c = b.ctl, m = bnd.mass[b.id] || 1, fat = m > 1, mf = fat ? 0.8 : 1;
     const hw = fat ? 19 : 15, hh = fat ? 22 : 18; if (b.hh !== hh) { b.y -= hh - b.hh; b.hw = hw; b.hh = hh; }
@@ -283,7 +282,7 @@
     if (L.v && L.hooks.length && bndHang(G, b, h)) return;
     if (L.v) { b.nfT = Math.max(0, (b.nfT || 0) - h); if (b.on && !bndFirm(b)) { b.nf = (b.nf || 0) + h; if (b.nf > 0.4) { b.on = null; b.nf = 0; b.nfT = 0.7; b.g = false; b.coy = 0; } } else b.nf = 0; } // 踩着一个没站稳的人（网络慢的时候会互相踩着往上飞）：0.4 秒就掉下来
     if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18 && !(L.v && o.y - o.hh - b.hh < b.y - 1 && !bndFirm(o))) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else { b.on = null; if (L.v) { b.g = false; if (b.ah) b.coy = 0; } } } // 站在别人头上：跟着走
-    const links = L.v ? bndLinks(b).filter(o => !bndOldQ(o) && Math.hypot(o.x - b.x, o.y - b.y) < bnd.RM + 260) : bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
+    const links = L.v ? bndLinks(b).filter(o => Math.hypot(o.x - b.x, o.y - b.y) < bnd.RM + 260) : bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
     // 按住跳 = 沿着绳子爬向站稳的邻居（他在我上面，或者我在空中）
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
     if (c.jh && b.jhT > 0.2 && !(b.fly > 0) && !(L.v && L.hooks.length && !b.g && bndHookNear(b))) {
@@ -447,7 +446,6 @@
   function bndAI(G, b, h) {
     const L = bnd.L, segs = L.segs, c = b.ctl, A = b.ais, n = G.ids.length, i = G.ids.indexOf(b.id);
     c.mx = 0; c.jh = 0; A.jcd = Math.max(0, (A.jcd || 0) - h); A.ecd = Math.max(0, (A.ecd || 0) - h); A.air = b.g ? 0 : (A.air || 0) + h; A.still = b.g && Math.abs(b.vx) < 5 ? (A.still || 0) + h : 0;
-    if (L.v && bnd.rs && G.ids.some(id => bnd.b[id] && bndOldQ(bnd.b[id]))) return; // 有人的手机还没重来：等他（最多 3 秒），不然绳子会把刚出发的人扯下去，一直掉
     if (L.v && bnd.rs && bnd.t - (bnd.rst || 0) < ((bnd.rs * 7 + i * 5) % 9) * 0.11) return; // 掉下去重来：每次出发的先后不一样，才不会一直照同一个样子掉
     if (b.fly > 0) return; // 被吐出去、还在飞：不乱动
     const segOf = o => { let j = 0; while (j < segs.length - 1 && bndPast(segs[j], o)) j++; return j; };
