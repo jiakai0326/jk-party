@@ -342,7 +342,7 @@
       if (k >= C.need) { C.x = Math.min(C.x1, C.x + 64 * Math.min(1.5, k / C.need) * h); if (C.x >= C.x1 - 0.5 && (bnd.local || role === 'host')) bndEvent({ k: 'on', ch: C.ch }); }
     }
     for (const m of L.multi) if (m.ord && !on[m.ch]) for (const i of m.ps) { const p = L.plates[i], pv = m.ps.map(j => L.plates[j]).find(z => z.no === p.no - 1); if (p.dn && !p.was) { p.dt = t; p.ok = !pv || pv.ok ? 1 : 0; if (p.ok) sfx.ok(); else sfx.no ? sfx.no() : 0; } else if (p.dn && !p.ok && pv && pv.ok && t - p.dt < 1.2) { p.ok = 1; sfx.ok(); } /* 差不多同时踩的算对：每部手机看到的先后不一样 */ if (!p.dn) p.ok = 0; p.was = p.dn; }
-    for (const U of L.pulls) { if (on[U.ch]) { U.p = 1; continue; } let k = 0; for (const o of roots) if (o.g && !o.on && o.inp && o.face < 0 && o.x > U.x0 && o.x < U.x1 && Math.abs(o.y + o.hh - U.y) < 8) k += bnd.mass[o.id] || 1; U.k = k; const ok = k >= U.need && (U.pl < 0 || L.plates[U.pl].dn); U.p = clamp(U.p + (ok ? h / U.dur * Math.min(1.4, k / U.need) : -h * 0.22), 0, 1); if (ok !== U.was) { U.was = ok; if (ok) sfx.rope(); } if (U.p >= 1 && (bnd.local || role === 'host')) bndEvent({ k: 'on', ch: U.ch }); }
+    for (const U of L.pulls) { if (on[U.ch]) { U.p = 1; continue; } let k = 0; for (const o of roots) if (o.g && !o.on && o.inp && o.face < 0 && o.x > U.x0 && o.x < U.x1 && Math.abs(o.y + o.hh - U.y) < 8) k += bnd.mass[o.id] || 1; U.k = k; const nd = Math.max(1, U.need - (bnd.L.segs[bnd.done] && bnd.L.segs[bnd.done].pi === L.pulls.indexOf(U) && bnd.t - (bnd.segT[bnd.done] == null ? bnd.t : bnd.segT[bnd.done]) > 40 ? 1 : 0)); U.nd = nd; /* 40 秒还拉不开：少要一个人（有人挂机、或电脑挤在一起） */ const ok = k >= nd && (U.pl < 0 || L.plates[U.pl].dn); U.p = clamp(U.p + (ok ? h / U.dur * Math.min(1.4, k / nd) : -h * 0.22), 0, 1); if (ok !== U.was) { U.was = ok; if (ok) sfx.rope(); } if (U.p >= 1 && (bnd.local || role === 'host')) bndEvent({ k: 'on', ch: U.ch }); }
     bndEggStep(G);
     for (const m of L.multi) if (!on[m.ch] && m.ps.every(i => L.plates[i].dn && (!m.ord || L.plates[i].ok)) && roots.some(o => bndMine(o.id))) bndEvent({ k: 'on', ch: m.ch });
   }
@@ -398,8 +398,10 @@
   function bndUnstick(G, b, h) { // 保险：真的卡进墙里 → 回到刚才站的地方
     let inS = false; for (const s of bnd.sol) if (!s.ow && s.only == null && !s.edge && b.x > s.x + 2 && b.x < s.x + s.w - 2 && b.y > s.y + 2 && b.y < s.y + s.h - 2 && !bndThru(s, b)) { inS = true; break; }
     if (!inS) { b.stT = 0; if (b.g && !b.on && b.onM < 0) { b.sfX = b.x; b.sfY = b.y; b.sfR = bnd.rs; } }
-    else if ((b.stT = (b.stT || 0) + h) > 0.3 && b.sfR === bnd.rs) { b.x = b.sfX; b.y = b.sfY - 2; b.vx = b.vy = 0; b.stT = 0; }
-
+    else if ((b.stT = (b.stT || 0) + h) > 0.3) { // 「刚才站的地方」太远 = 旧的（刚重开 / 刚接手帮他走，记的是起点或很久以前）→ 去队友旁边；没有队友站着才用旧的
+      const old = b.sfR !== bnd.rs || Math.hypot(b.sfX - b.x, b.sfY - b.y) > bnd.RM + 30; if (old && bndJoin(G, b, G.ids.filter(id => bnd.root[id] === id).map(id => bnd.b[id]))) { bndIndex(G); return; }
+      if (b.sfR === bnd.rs && (!old || b.stT > 3)) { b.x = b.sfX; b.y = b.sfY - 2; b.vx = b.vy = 0; b.stT = 0; }
+    }
   }
   function bndLost(G, b, h) { // 剪断绳子那一段：万一走错路（🔴 在下面 / 🔵 在上面）→ 1 秒后送回分路口，不会卡死
     const L = bnd.L; if (!bnd.cut) { b.lost = 0; return; } const sg = L.segs[bnd.done]; if (!sg || !sg.cut || b.in) return; const feet = b.y + b.hh, g = bndGrp(G, b.id), bad = b.x > sg.xg + 26 && b.x < sg.xe - 20 && (g === 0 ? feet > sg.top + 40 : feet < sg.top + 8 && b.g);
@@ -514,7 +516,7 @@
   function bndAIPull(G, b, E) { // 第一个踩板，其他人一起按住 ◀
     const { sg, k, i, n, after, go, roots, here, lead, kid, spitDef } = E, L = bnd.L, c = b.ctl, U = L.pulls[sg.pi], hum = bnd.hum && !roots.some(o => bndPast(sg, o)) && !lead, A = b.ais; if (kid) { spitDef(); return true; } if (bndOn(G)[U.ch]) { go(after(k), 6); return true; }
     if (U.pl >= 0) { const p = L.plates[U.pl], held = roots.some(o => !bndIsAI(o.id) && o.g && Math.abs(o.x - p.x) < 40), last = here.filter(o => bndIsAI(o.id)).slice(-1)[0]; if (!held && last === b && !hum) { go(p.x, 5); return true; } }
-    let slot = U.x0 + (U.x1 - U.x0) * (0.3 + 0.6 * (i + 0.5) / n); if (bndNearHz(b).length) { const s = []; for (let q = U.x0 + 30; q < U.x1 - 12; q += 6) if (!L.haz.some(H => H.e1 > q - 22 && H.e0 < q + 20)) s.push(q); if (s.length) { slot = s[Math.floor((i + 0.5) / n * s.length)]; if (!hum) { if (b.x < slot - 9) A.pw = 1; if (b.x > slot - 1) A.pw = 0; if (A.pw || b.x > slot + 14) { go(slot + 1, 3); return true; } } } } if (hum) { go(slot, 6); return true; } const inn = b.x > U.x0 + 14 && b.x < U.x1 - 6; if (!inn) { go(slot, 6); return true; }
+    let slot = U.x0 + (U.x1 - U.x0) * (0.3 + 0.6 * (i + 0.5) / n); if (bndNearHz(b).length) { const s = []; for (let q = U.x0 + 30; q < U.x1 - 12; q += 6) if (!L.haz.some(H => H.e1 > q - 22 && H.e0 < q + 20)) s.push(q); if (s.length) { slot = s[Math.floor((i + 0.5) / n * s.length)]; if (!hum) { if (b.x < slot - 9) A.pw = 1; if (b.x > slot - 4) A.pw = 0; /* 要比 go 的误差 3 宽：不然停在差 2 格的地方，永远不拉 */ if (A.pw || b.x > slot + 14) { go(slot + 1, 3); return true; } } } } if (hum) { go(slot, 6); return true; } const inn = b.x > U.x0 + 14 && b.x < U.x1 - 6; if (!inn) { go(slot, 6); return true; }
     const hz = bndNearHz(b); if (hz.length && b.g) { const sol = bndNearSol(b); if (!bndTry(b, 0, null, null, 0.4, sol, hz)) { for (const j of BND_JT) if (bndTry(b, 0, j, null, 0.9, sol, hz)) { c.mx = 0; if (j === 0) bndJumpAI(b); return true; } for (const d of [-1, 1]) for (const j of BND_JT) if (bndTry(b, d, j, null, 0.6, sol, hz)) { c.mx = d; if (j === 0) bndJumpAI(b); return true; } } }
     if (!b.g) { c.mx = 0; return true; } c.mx = -1; return true;
   }
