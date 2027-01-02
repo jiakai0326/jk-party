@@ -23,7 +23,7 @@
   function gouSupTick(G, now) { // 每格叫；自己 0.2 秒才做一次事
     const s = G && G.ph === 'play' && G.sup; if (!s) { if (gsuPad) gouSupHidePad(0); return; } const u = gsuS(G); if (now - u.tk < 200) return; u.tk = now;
     if (s.go) return gouSupLive(G, u, now); if (gsuPad) gouSupHidePad(0);
-    const loc = fx.tk('gousup:' + G.seed) / 1000, rr = (rNow() - s.at) / 1000, el = role === 'host' ? Math.max(loc, rr) : rr >= loc && rr - loc < 30 ? rr : loc, e = document.getElementById('gsuT'); // 锁屏 / 重开网页回来：照房间的钟接下去；钟不准的客人只信自己数的
+    if (!u.t0) u.t0 = Date.now(); const loc = Math.max(fx.tk('gousup:' + G.seed), Date.now() - u.t0) / 1000, el = loc, e = document.getElementById('gsuT'); // 每支手机只算「我看到卡之后过了多久」：锁屏回来用手机自己的钟（画面停了也照算），重开网页 fx.tk 记在手机里接下去。不拿 g.sup.at 来比：写它的那支手机钟可能不准，会提早开
     if (e) { const n = String(Math.max(0, Math.ceil(GSUP.T - el))); if (e.textContent !== n) e.textContent = n; }
     const need = gouSupVoters(G).filter(id => isOn(id)), all = need.every(id => s.pick[id]); if (!all) u.allAt = 0; else if (!u.allAt) u.allAt = now;
     if (!(el >= GSUP.T || (all && now - u.allAt > GSUP.ALL * 1000))) { u.due = 0; return; } if (!u.due) u.due = now;
