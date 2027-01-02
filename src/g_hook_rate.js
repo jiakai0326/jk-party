@@ -56,8 +56,8 @@
     for (const id of g.ids) {
       const s = (g.rs || {})[id], l = !over && gouRc.seed === g.seed && gouRc.by[id], a = (l && (!s || l[0] > s[0]) ? l : s) || GOU_NO; // 整场完了只看存好的，大家看到一样
       let won, R, lm = null;
-      if (g.lg) { // 🏆 小组赛：每一场看 ms（打完就记一次），决赛看 wins
-        const k = g.ids.indexOf(id), fin = g.fin && g.pairs[0].includes(id), o = fin && g.pairs[0].find(x => x !== id); won = 0; R = 0; for (const m of g.lg.ms) { const s = m[0] === k ? 0 : m[1] === k ? 1 : -1; if (s < 0) continue; R++; lm = m; if (m[2] === s) won++; } lm = lm && lm[4] && g.ids[lm[lm[2]]] !== id; /* 最后一场是掉线输的 */
+      if (g.lg) { // 🏆 小组赛：每一场看 rs（打完就记一次），决赛看 wins
+        const k = g.ids.indexOf(id), fin = g.fin && g.pairs[0].includes(id), o = fin && g.pairs[0].find(x => x !== id); won = 0; R = 0; for (const q of golRs(g.lg)) { if (!q.o.includes(k)) continue; R++; lm = q.z.includes(k); if (golPt(q, k) > 2) won++; } /* 最后一场是掉线输的 */
         if (fin) { won += n(W, id); R += n(W, id) + n(W, o); } if (!over && gouIn(g, id) && !gouLaneOver(g, id)) R += 0.5;
       } else if (g.duel) {
         const fin = g.fin && g.pairs[0].includes(id), o = fin && g.pairs[0].find(x => x !== id);
