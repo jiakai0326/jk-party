@@ -1,0 +1,16 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:host 44s lane 1 | exit 1; 2 FAIL line(s): FAIL 三个人那格倒一个：剩下两个继续打 {} | will run it again alone
+    | FAIL 三个人那格倒一个：剩下两个继续打 {}
+    | FAIL 打完一轮每台手机都有积分榜
+    | ERR TypeError: Cannot read properties of undefined (reading 'o')
+RERUN t_hook_cupday:host alone (try 2 of 2) ...
+FAIL t_hook_cupday:host 44s lane 1 | exit 1; 2 FAIL line(s): FAIL 三个人那格倒一个：剩下两个继续打 {} | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 三个人那格倒一个：剩下两个继续打 {}
+    | FAIL 打完一轮每台手机都有积分榜
+    | ERR TypeError: Cannot read properties of undefined (reading 'o')
+::error title=FAIL t_hook_cupday host (twice)::second try: exit 1; 2 FAIL line(s): FAIL 三个人那格倒一个：剩下两个继续打 {}%0AFAIL 三个人那格倒一个：剩下两个继续打 {}%0AFAIL 打完一轮每台手机都有积分榜%0AERR TypeError: Cannot read properties of undefined (reading 'o')%0Afirst try: exit 1; 2 FAIL line(s): FAIL 三个人那格倒一个：剩下两个继续打 {}%0AFAIL 三个人那格倒一个：剩下两个继续打 {}%0AFAIL 打完一轮每台手机都有积分榜%0AERR TypeError: Cannot read properties of undefined (reading 'o')
+
+REAL FAILURE: t_hook_cupday:host [exit 1; 2 FAIL line(s): FAIL 三个人那格倒一个：剩下两个继续打 {}]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.5 min
+::error title=RED::FAIL t_hook_cupday:host 44s%0A1.5 min
+seconds: t_hook_cupday:host 44

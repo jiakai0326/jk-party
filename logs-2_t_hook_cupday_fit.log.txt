@@ -1,0 +1,29 @@
+FAIL 5 个人 积分榜 390×844 放得下 no board
+ok   5 个人 积分榜 844×390 放得下 
+ok   5 个人 积分榜 320×568 放得下 
+ok   5 个人 积分榜 667×375 放得下 
+FAIL 5 个人 四强名单 390×844 放得下 no board
+ok   5 个人 四强名单 844×390 放得下 
+ok   5 个人 四强名单 320×568 放得下 
+ok   5 个人 四强名单 667×375 放得下 
+FAIL 6 个人 积分榜 390×844 放得下 no board
+ok   6 个人 积分榜 844×390 放得下 
+ok   6 个人 积分榜 320×568 放得下 
+ok   6 个人 积分榜 667×375 放得下 
+FAIL 6 个人 四强名单 390×844 放得下 no board
+ok   6 个人 四强名单 844×390 放得下 
+ok   6 个人 四强名单 320×568 放得下 
+ok   6 个人 四强名单 667×375 放得下 
+FAIL 8 个人 积分榜 390×844 放得下 no board
+ok   8 个人 积分榜 844×390 放得下 
+ok   8 个人 积分榜 320×568 放得下 
+ok   8 个人 积分榜 667×375 放得下 
+FAIL 8 个人 四强名单 390×844 放得下 no board
+ok   8 个人 四强名单 844×390 放得下 
+ok   8 个人 四强名单 320×568 放得下 
+ok   8 个人 四强名单 667×375 放得下 
+BAD 6 ERRORS [
+  "Jia Kai: Cannot read properties of undefined (reading 'length')",
+  "Jia Kai: Cannot read properties of undefined (reading 'length')",
+  "Jia Kai: Cannot read properties of undefined (reading 'length')"
+]

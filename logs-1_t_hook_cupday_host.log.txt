@@ -1,0 +1,10 @@
+ok   没选过赛制 = 小组赛 
+ok   3 个真人补到 5，一组，3 轮 {"v":2,"gr":[[3,1,2,4,0]],"st":"g","r":0,"n":3,"q":4,"rs":[]}
+ok   第 1 轮：5 个人全部在打，没有人等 [["botcwv97am","v3pkasbx"],["xbph12bi","botf9r87rr","wvorx12z"]]
+FAIL 三个人那格倒一个：剩下两个继续打 {}
+FAIL 打完一轮每台手机都有积分榜 
+ok   积分榜放得下 390×844 no board
+ok   积分榜放得下 844×390 no board
+ok   积分榜放得下 320×568 no board
+ERR TypeError: Cannot read properties of undefined (reading 'o')
+    at /home/runner/work/jk-party/jk-party/test/t_hook_cupday.js:25:990

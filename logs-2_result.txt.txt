@@ -1,0 +1,24 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:fit 84s lane 1 | exit 1; 6 FAIL line(s): FAIL 5 个人 积分榜 390×844 放得下 no board; ERRORS [; BAD 6 | will run it again alone
+    | FAIL 5 个人 积分榜 390×844 放得下 no board
+    | FAIL 5 个人 四强名单 390×844 放得下 no board
+    | FAIL 6 个人 积分榜 390×844 放得下 no board
+    | FAIL 6 个人 四强名单 390×844 放得下 no board
+    | FAIL 8 个人 积分榜 390×844 放得下 no board
+    | FAIL 8 个人 四强名单 390×844 放得下 no board
+    | BAD 6 ERRORS [
+RERUN t_hook_cupday:fit alone (try 2 of 2) ...
+FAIL t_hook_cupday:fit 84s lane 1 | exit 1; 6 FAIL line(s): FAIL 5 个人 积分榜 390×844 放得下 no board; ERRORS [; BAD 6 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 5 个人 积分榜 390×844 放得下 no board
+    | FAIL 5 个人 四强名单 390×844 放得下 no board
+    | FAIL 6 个人 积分榜 390×844 放得下 no board
+    | FAIL 6 个人 四强名单 390×844 放得下 no board
+    | FAIL 8 个人 积分榜 390×844 放得下 no board
+    | FAIL 8 个人 四强名单 390×844 放得下 no board
+    | BAD 6 ERRORS [
+::error title=FAIL t_hook_cupday fit (twice)::second try: exit 1; 6 FAIL line(s): FAIL 5 个人 积分榜 390×844 放得下 no board; ERRORS [; BAD 6%0AFAIL 5 个人 积分榜 390×844 放得下 no board%0AFAIL 5 个人 四强名单 390×844 放得下 no board%0AFAIL 6 个人 积分榜 390×844 放得下 no board%0AFAIL 6 个人 四强名单 390×844 放得下 no board%0AFAIL 8 个人 积分榜 390×844 放得下 no board%0AFAIL 8 个人 四强名单 390×844 放得下 no board%0ABAD 6 ERRORS [%0Afirst try: exit 1; 6 FAIL line(s): FAIL 5 个人 积分榜 390×844 放得下 no board; ERRORS [; BAD 6%0AFAIL 5 个人 积分榜 390×844 放得下 no board%0AFAIL 5 个人 四强名单 390×844 放得下 no board%0AFAIL 6 个人 积分榜 390×844 放得下 no board%0AFAIL 6 个人 四强名单 390×844 放得下 no board%0AFAIL 8 个人 积分榜 390×844 放得下 no board%0AFAIL 8 个人 四强名单 390×844 放得下 no board%0ABAD 6 ERRORS [
+
+REAL FAILURE: t_hook_cupday:fit [exit 1; 6 FAIL line(s): FAIL 5 个人 积分榜 390×844 放得下 no board; ERRORS [; BAD 6]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 2.8 min
+::error title=RED::FAIL t_hook_cupday:fit 84s%0A2.8 min
+seconds: t_hook_cupday:fit 84
