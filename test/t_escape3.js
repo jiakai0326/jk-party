@@ -26,7 +26,7 @@ const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
     const a = await cl('阿明', { init: low }), b = await cl('小美', { room: (await a.st()).code, init: low }), C = [a, b]; for (const c of C) c.id = await idOf(c); await sleep(500);
     await start(a, ['code', 'sym', 'maze', 'wire', 'cipher']); say('两台都进到 3D', await rdy(a) && await rdy(b)); say('倒数在走', /^\d+:\d\d$/.test(await a.ev(() => document.querySelector('#ezT').textContent)));
     // 滑：手指往右 = 看右边
-    const y0 = await X(a, 'ez3.yaw'); await a.page.mouse.move(120, 330); await a.page.mouse.down(); await a.page.mouse.move(260, 330, { steps: 6 }); await a.page.mouse.up(); const y1 = await X(a, 'ez3.yaw'); say('手指往右滑，画面看右边', y1 > y0 + 0.2, `${y0.toFixed(2)} → ${y1.toFixed(2)}`);
+    const y0 = await X(a, 'ez3.yaw'); await a.page.mouse.move(120, 330); await a.page.mouse.down(); await a.page.mouse.move(260, 330, { steps: 6 }); await a.page.mouse.up(); const y1 = await X(a, 'ez3.yaw'); say('手指往右滑，画面看右边', y1 > y0 + 0.2, `${y0.toFixed(2)} → ${y1.toFixed(2)}`); say('会问滑动方向对不对', await a.has('.ez-lk')); await a.shot('e3_lk'); await a.ev(() => document.querySelector('.ez-lk [data-lk="1"]').click()); say('答了就收起来', !(await a.has('.ez-lk')));
     await X(a, 'ez3Turn(ez3, 0)'); await sleep(200);
     // 点墙上的纸
     const i0 = 0; await X(a, 'ez3Turn(ez3, Math.atan2(ez3.cl[0].at.x, -ez3.cl[0].at.z))'); if (i0 >= 0) { await tap(a, 'clue' + i0, 700); say('点纸：飞到眼前', await X(a, 'ez3.read') === i0); await a.page.mouse.click(195, 300); await sleep(200); say('再点一下：收好', await X(a, `ez3.read == null && ez3.cl[${i0}].got`)); }
