@@ -1,0 +1,3 @@
+// 🪢 绑在一起：电脑学真人失误（发呆、按晚、看错时间），量一关大概几秒、掉几次。node test/bond_slop.js <a-b> <几个人,…> [每关跑几次] [maxT]
+const { one } = require('./bond_try'); const [a, b = a] = process.argv[2].split('-').map(Number), N = (process.argv[3] || '4').split(',').map(Number), K = +process.argv[4] || 4, maxT = +process.argv[5] || 900;
+for (let lv = a; lv <= b; lv++) { const o = []; for (const n of N) { let t = 0, f = 0, bad = 0, w = ''; for (let i = 0; i < K; i++) { const r = one(lv - 1, n, { maxT, hook: R => { for (const c of R.cs) if (c.bnd()) c.bnd().slop = 1; } }); t += r.ok ? r.t : maxT; f += r.falls || 0; if (!r.ok) { bad++; w = r.why; } } o.push(`n${n} ${Math.round(t / K)}s 掉${(f / K).toFixed(1)}${bad ? ' 没走完' + bad + ' ' + w : ''}`); } console.log('L' + lv, o.join(' | ')); }
