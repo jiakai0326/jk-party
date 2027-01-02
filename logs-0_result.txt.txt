@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_ctx:b 46s lane 1 | 1 FAIL line(s): FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}; BAD 1 | will run it again alone
+    | FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}
+    | BAD 1
+RERUN t_ctx:b alone (try 2 of 2) ...
+FAIL t_ctx:b 44s lane 1 | 1 FAIL line(s): FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}
+    | BAD 1
+::error title=FAIL t_ctx b (twice)::second try: 1 FAIL line(s): FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}; BAD 1%0AFAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}%0ABAD 1%0Afirst try: 1 FAIL line(s): FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}; BAD 1%0AFAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}%0ABAD 1
+
+REAL FAILURE: t_ctx:b [1 FAIL line(s): FAIL old renderers are collected (shared materials forgot them) {"made":11,"live":0,"held":2}; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.5 min
+::error title=RED::FAIL t_ctx:b 46s%0A1.5 min
+seconds: t_ctx:b 46
