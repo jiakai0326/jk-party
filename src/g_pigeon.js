@@ -4,7 +4,7 @@
   //   会改变这一回合的事（捡到玉米、开枪、打中、道具、鸽群被吓飞）是一条一条的「记录」（h.log，房主加、'pigl' 送给大家），照着记录重算就一样：重开网页、晚进来、换房主都只要拿到整份记录。每一回合一份新的记录（S.g.rd 第几回合、S.g.st0 这回合几点开始）。
   //   身体用 'pigm' / 'pigb' 送（POS_T）。开枪：自己的手机马上看到子弹；有没有打中照打的人看到的，房主再确认（pigDo 'h'）。电脑的子弹房主算。
   // 谁是哪一只（own）记在记录里，不写在画面上。画面在 g_pigeon3.js、地图在 g_pigeonm.js。
-  const PIG = { V: 3, N: 40, SP: 1.5, TR: 5.5, RA: 0.12, X: 10, Z: 7.6, R: 0.22, RUN: 2.6, OFF: 4000, HP: 3, AM: 6, UP: 9, MIX: 3.9, LOCK: 3, FIRST: 6, CD: 0.5, BV: 17, BR: 11, HIT: 0.42, HOP: 0.55, HCD: 3.2, HV: 4.8, END: [62, 95, 125], QUIET: 30, HAWK: 20, REV: 4.6, KCD: 5, PAN: 3.4, BOOM: 1.1, BOOMR: 1.9, SMOKE: 7, SMR: 2.3 };
+  const PIG = { V: 3, N: 40, SP: 1.5, TR: 5.5, RA: 0.12, X: 10, Z: 7.6, R: 0.22, RUN: 2.6, OFF: 4000, HP: 3, AM: 6, UP: 9, MIX: 3.9, LOCK: 5, FIRST: 10, CD: 0.8, INV: 2, BV: 13, BR: 10, HIT: 0.36, HOP: 0.55, HCD: 3.2, HV: 4.8, END: [70, 110, 145], QUIET: 30, HAWK: 20, REV: 4.6, KCD: 5, PAN: 3.4, BOOM: 1.1, BOOMR: 1.9, SMOKE: 7, SMR: 2.3 };
   const PIG_A = [null, { n: '啄', d: 0.9 }, { n: '咕', d: 1.1 }, { n: '拍', d: 1.05 }, { n: '歪', d: 1 }, { n: '梳', d: 1.3 }, { n: '飞', d: PIG.HOP }];
   const PIG_IT = [{ k: 'bomb', n: '臭蛋' }, { k: 'smoke', n: '烟雾弹' }, { k: 'bread', n: '面包' }, { k: 'lid', n: '锅盖' }, { k: 'yell', n: '吓一跳' }]; // 道具
   // 地图：P = 六个地方（会变成补给点；真鸽子也常常去那里做 a 那个动作）、O = 挡路也挡子弹的圆 [x, z, 半径]、TL = 会挡镜头的高东西
@@ -163,10 +163,10 @@
   function pigDo(h, G, p, k, a, b, c, r) {
     const t = pigR2(pigT(G)), R = h.R; if (t < 0 || R.end || !(a >= -20 && a < 99) || h.log.some(e => e[5] === r)) return; pigSettle(h, t); const ph = pigPh(h, t), B = h.b[p], N = v => pigR2(clamp(+v || 0, -11, 11)); a = +a || 0; b = +b || 0; c = +c || 0;
     if (k === 'k') { if (!R.dead[p] || t < R.kc[p] - 0.2 || ![0, 1, 2].includes(a)) return; return pigAdd(h, G, [t, 'k', p, a, N(b), r, N(c)]); }
-    if (k === 'h') { if (!G.ids[a] || R.dead[a] || a === p || !pigFoe(G, p, a) || ph !== 1 || t - R.lf[p] > 1.3 || (h.hk[p] || 0) >= R.sh[p]) return; const v = h.b[a]; if (pigHopping(v, t)) return; h.hk[p] = (h.hk[p] || 0) + 1; return pigAdd(h, G, [t, 'h', p, a, 1, r]); } // 每一发最多打中一个人（飞出去之后死了也算）
+    if (k === 'h') { if (!G.ids[a] || R.dead[a] || a === p || !pigFoe(G, p, a) || ph !== 1 || t - R.lf[p] > 1.3 || (h.hk[p] || 0) >= R.sh[p]) return; const v = h.b[a]; if (pigHopping(v, t) || t - R.hz[a] < PIG.INV) return; h.hk[p] = (h.hk[p] || 0) + 1; return pigAdd(h, G, [t, 'h', p, a, 1, r]); } // 每一发最多打中一个人（飞出去之后死了也算）
     if (R.dead[p] || ph === 2) return;
     if (k === 'c') { if (![0, 1, 2].includes(a) || R.cn[p][a] !== b || R.am[p] >= PIG.AM || (B && Math.hypot(B.x - pigCorn(h, G, p, a)[0], B.z - pigCorn(h, G, p, a)[1]) > 2)) return; return pigAdd(h, G, [t, 'c', p, a, b, r]); }
-    if (k === 'f') { if (R.am[p] < 1 || t - R.lf[p] < PIG.CD - 0.2 || (!ph && t < pigFree(h) - 0.2)) return; return pigAdd(h, G, [t, 'f', p, N(a), N(b), r, pigR2(c)]); }
+    if (k === 'f') { if (R.am[p] < 1 || t - R.lf[p] < PIG.CD - 0.25 || (!ph && t < pigFree(h) - 0.2)) return; return pigAdd(h, G, [t, 'f', p, N(a), N(b), r, pigR2(c)]); }
     if (k === 'w') { if (t - R.lf[p] > 1.5) return; return pigAdd(h, G, [t, 'w', p, a, 0, r]); }
     if (k === 's') { const q = R.sp[a]; if (!q || q.n !== b || t < q.t - 0.3 || R.it[p].length > 1 || (B && Math.hypot(B.x - PIG_P[q.k].x, B.z - PIG_P[q.k].z) > PIG_P[q.k].r + 1.2)) return; return pigAdd(h, G, [t, 's', p, a, b, r]); }
     if (k === 'i') { if (!R.it[p].includes(a) || a === 3 || (a === 4 && (ph || t < pigFree(h) - 0.2)) || (a === 2 && ph)) return; return pigAdd(h, G, [t, 'i', p, a, N(b), r, N(c)]); }
@@ -175,7 +175,7 @@
   function pigHost(G) { // 每 100 毫秒：臭蛋爆、太安静就吓飞、最后老鹰来催、这一回合完了换下一回合
     const h = pig; if (!h || h.rd !== G.rd || G.ph !== 'play') return; const t = pigT(G), n = performance.now(), R = h.R; if (!h.hs) { h.hs = n; bcast({ t: 'pigw', id: me.id, o: h.rd, n: h.log.length }); } if (n - h.hs < (h.solo ? 0 : 800)) return;
     if (t >= 0 && !R.end) { const ph = pigPh(h, t); pigSettle(h, t);
-      for (const q of R.bm) if (!q.dn && t >= q.te) { q.dn = 1; if (t - q.te > 2 || ph === 2) continue; if (!R.tu) pigAdd(h, G, [pigR2(t), 'u', q.p, 1, 0, 'u' + q.r]); for (let v = 0; v < G.ids.length; v++) { const b = h.b[v]; if (R.dead[v] || R.end || !b || v === q.p || !pigFoe(G, v, q.p) || Math.hypot(b.x - q.x, b.z - q.z) > PIG.BOOMR || h.log.some(e => e[5] === 'b' + v + q.r)) continue; pigAdd(h, G, [pigR2(t), 'h', q.p, v, 2, 'b' + v + q.r]); } }
+      for (const q of R.bm) if (!q.dn && t >= q.te) { q.dn = 1; if (t - q.te > 2 || ph === 2) continue; if (!R.tu) pigAdd(h, G, [pigR2(t), 'u', q.p, 1, 0, 'u' + q.r]); for (let v = 0; v < G.ids.length; v++) { const b = h.b[v]; if (R.dead[v] || R.end || !b || v === q.p || !pigFoe(G, v, q.p) || Math.hypot(b.x - q.x, b.z - q.z) > PIG.BOOMR || t - R.hz[v] < PIG.INV || h.log.some(e => e[5] === 'b' + v + q.r)) continue; pigAdd(h, G, [pigR2(t), 'h', q.p, v, 2, 'b' + v + q.r]); } }
       if (!ph && !R.tu && t > Math.max(R.c0 + PIG.QUIET - (t > PIG.END[0] ? 10 : 0), 0) + (R.c0 ? 0 : 6)) pigAdd(h, G, [pigR2(t), 'u', 0, 0, 0, '']);
       if (!h.R.tu && t >= PIG.END[2] + 6) pigAdd(h, G, [pigR2(t), 'u', 0, 0, 0, '']);
       if (R.fin && !R.end && t > Math.max(R.tu + PIG.HAWK, (h.hw || 0) + 2.4)) { h.hw = t; let v = -1, s = 1e9; R.dead.forEach((d, p) => { const q = R.dm[p] * 3 + R.hp[p] * 0.5 + pigH(G.seed, p, 91) * 0.3; if (!d && q < s) { s = q; v = p; } }); if (v >= 0) pigAdd(h, G, [pigR2(t), 'h', v, v, 3, '']); } } // 老鹰叼最没有在打的那一只：一定分得出胜负
