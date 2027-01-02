@@ -34,7 +34,7 @@
   function gouSupLive(G, u, now) { // 决赛中：数字、位置、电脑喊、存总数、赢一局庆祝
     const s = G.sup, ab = s.ab, my = s.pick[me.id], fan = !!my && !ab.includes(me.id); gouSupHidePad(fan && G.ids.includes(me.id));
     for (const id of ab) { const c = (G.cheer || {})[id] || 0; if (c > (u.n[id] || 0)) u.n[id] = c; }
-    const h = document.getElementById('gsuHud'); if (h && gou && gou.boxes && gou.canvas) { let y = 0; const H = gou.canvas.clientHeight || 600; for (const b of gou.boxes) if (b.y < H * 0.2 && b.h < H * 0.2 && !/roundScore|count|tips/.test(b.n)) y = Math.max(y, b.y + b.h); y = Math.round(y + 4); if (u.hy !== y) { u.hy = y; h.style.top = y + 'px'; } if (!u.show) { u.show = 1; h.style.opacity = 1; } gouSupNum(u, ab); } // 排在上面那排 HUD 的下面，不盖它
+    const h = document.getElementById('gsuHud'); if (h && gou && gou.boxes && gou.canvas) { let y = 0; const H = gou.canvas.clientHeight || 600; for (const b of gou.boxes) if (b.y < H * 0.2 && b.h < H * 0.2 && !/roundScore|count|tips/.test(b.n)) y = Math.max(y, b.y + b.h); y = Math.round(y + 4); if (G.ids.includes(me.id) && !ab.includes(me.id) && y + 30 > H * 0.22) y = Math.round(H * 0.22 + 48); /* 场边的人中间有一条「你出局了，看他们打」：排到它下面 */ if (u.hy !== y) { u.hy = y; h.style.top = y + 'px'; } if (!u.show) { u.show = 1; h.style.opacity = 1; } gouSupNum(u, ab); } // 排在上面那排 HUD 的下面，不盖它
     const el = gouEl(G), run = el >= 0 && el < GOU.R_TIME;
     if (role === 'host' && run) {
       if (now - (u.bot || 0) > GSUP.BOT * 1000) { u.bot = now + Math.random() * 900; const L = Object.keys(s.pick).filter(k => isBot(k) && !ab.includes(k)); if (L.length) { const id = L[Math.floor(Math.random() * L.length)], m = { t: 'gsc', id, to: s.pick[id], s: G.seed }; bcast(m); gouSupMsg(m, 1); } }
@@ -96,7 +96,7 @@ button.gsu-t{cursor:pointer}button.gsu-t:active{transform:scale(.97)}
 @keyframes gsuIn{from{opacity:0}to{opacity:1}}
 .gsu-hud{position:absolute;left:0;right:0;top:64px;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .2s}
 .gsu-bar{box-sizing:border-box;display:flex;align-items:center;gap:6px;max-width:calc(100% - 12px);padding:2px 9px;border-radius:999px;background:rgba(13,23,56,.62);color:#fff;font-size:12px;font-weight:800;line-height:22px;white-space:nowrap}
-.gsu-s{display:flex;align-items:center;gap:2px;min-width:0}.gsu-s b{max-width:4.6em;overflow:hidden;text-overflow:ellipsis}.gsu-s.on b{color:#ffd43b}.gsu-s u{text-decoration:none;color:#ffe8a3;margin-left:2px}.gsu-s small{font-size:10px;opacity:.8}
+.gsu-s{display:flex;align-items:center;gap:2px;min-width:0}.gsu-s b{white-space:nowrap}.gsu-s.on b{color:#ffd43b}.gsu-s u{text-decoration:none;color:#ffe8a3;margin-left:2px}.gsu-s small{font-size:10px;opacity:.8}
 .gsu-bar>i{font-style:normal;color:#ffd43b;font-size:11px}
 .gsu-fly{position:relative;width:min(100%,520px);height:0}
 .gsu-p{position:absolute;top:2px;font-style:normal;font-size:15px;font-weight:900;color:#fff;white-space:nowrap;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 70%,rgba(13,23,56,.7));text-shadow:0 1px 2px rgba(0,0,0,.6);animation:gsuUp 1.2s ease-out both;will-change:transform,opacity}
@@ -111,5 +111,5 @@ button.gsu-t{cursor:pointer}button.gsu-t:active{transform:scale(.97)}
 .gsu-t{padding:5px 6px;gap:2px}.gsu-im{width:min(33vmin,124px,100%)}.gsu-t b{font-size:16px}.gsu-t small{padding:4px 12px;font-size:13px}
 .gsu-cheer{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));margin:0;width:176px;height:60px}.gsu-cheer span{font-size:21px}
 .gsu-end{font-size:12px;padding:3px 8px;margin:2px 0}}
-@media (max-width:350px){.gsu-box{padding:10px 8px 12px}.gsu-vs{gap:5px}.gsu-t{padding:8px 4px}.gsu-t b{font-size:16px}.gsu-x{font-size:18px}.gsu-t small{font-size:13px;padding:5px 9px}.gsu-bar{font-size:11px;gap:4px;padding:2px 6px}.gsu-s b{max-width:3.6em}}
+@media (max-width:350px){.gsu-box{padding:10px 8px 12px}.gsu-vs{gap:5px}.gsu-t{padding:8px 4px}.gsu-t b{font-size:16px}.gsu-x{font-size:18px}.gsu-t small{font-size:13px;padding:5px 9px}.gsu-bar{font-size:11px;gap:4px;padding:2px 6px}.gsu-s .av{display:none}}
 `; document.head.appendChild(s); })();
