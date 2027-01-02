@@ -292,7 +292,7 @@
     for (const id in m.b) { const p = h.p[id], b = m.b[id]; if (!p || id === me.id) continue; plnTo(p, b[0], b[1], b[2], b[3]); p.mv = b[4]; p.st = b[5]; p.o = b[6]; p.u = b[7] || null; p.wn = b[8] || 0; }
   }
   function plnSmooth(h, dt, now) {
-    const go = p => { if (p.tx == null) return; const age = Math.min(0.28, (now - p.nt) / 1000), k = 1 - Math.exp(-dt * 12); p.x += (p.tx + (p.nvx || 0) * age - p.x) * k; p.z += (p.tz + (p.nvz || 0) * age - p.z) * k; if (p.ty != null) p.y = (p.y || 0) + (p.ty - (p.y || 0)) * k; p.a = (p.a || 0) + plnAng((p.ta || 0) - (p.a || 0)) * k; };
+    const go = p => { if (p.tx == null || p.nt == null) return; /* 刚刚还是房主的人：假队友的 tx 是他自己要走去的地方，还没有收到别人讲的位子。以前这里会算出坏的数字，假队友整个不见、抓不到 */ const age = Math.min(0.28, (now - p.nt) / 1000), k = 1 - Math.exp(-dt * 12); p.x += (p.tx + (p.nvx || 0) * age - p.x) * k; p.z += (p.tz + (p.nvz || 0) * age - p.z) * k; if (p.ty != null) p.y = (p.y || 0) + (p.ty - (p.y || 0)) * k; p.a = (p.a || 0) + plnAng((p.ta || 0) - (p.a || 0)) * k; };
     for (const id of h.G.ids) if (h.p[id] && !plnMine(h, id)) go(h.p[id]); if (h.w.fk && role !== 'host') go(h.w.fk); const e = Math.exp(-dt * 9); for (const o of [...h.w.it, ...h.w.pa]) { if (o.ox) o.ox *= e; if (o.oz) o.oz *= e; }
     if (role !== 'host') for (const o of h.w.it) if (o.st === 0 && !plnLive(o.k)) { o.x += o.vx * dt; o.z += o.vz * dt; plnPush(o, 0.26, 0.3); if (plnWall(o, 0.26, 0.3, h.w)) o.x -= o.vx * dt; }
   }
