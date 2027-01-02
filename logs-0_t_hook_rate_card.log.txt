@@ -1,0 +1,29 @@
+ok   port ffa 8 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":8,"n":8,"list":405,"foot":58},8]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   port ffa 2 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":2,"n":2,"list":99,"foot":58},2]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   port team 8 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":8,"n":8,"list":405,"foot":58},8]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   land ffa 8 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":8,"n":8,"list":185,"foot":64},8]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   land ffa 2 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":2,"n":2,"list":91,"foot":64},2]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   land team 8 players fits, buttons free [{"btn":true,"ok":true,"wide":0,"vis":8,"n":8,"list":185,"foot":64},8]
+ok     tap opens details, still fits 出钩 24 勾中 14 命中率 58% 打倒 9 赢 3 局 被勾 6 倒下 1 最远 10.8 米 连中 6 挡掉 0
+ok     a room update after the tap does not redraw the card (no blink) 
+ok     a redraw keeps it open, tap again closes 
+ok   bots are never saved 
+ok   save fails: card still there 
+ok   back to lobby works 
+ALL OK
+ERRORS []
