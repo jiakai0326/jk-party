@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_sup 98s lane 1 | 1 FAIL line(s): FAIL 1 strip + cheer fit 320x568 hud name cut shuaige; BAD 1 | will run it again alone
+    | FAIL 1 strip + cheer fit 320x568 hud name cut shuaige
+    | BAD 1
+RERUN t_hook_sup alone (try 2 of 2) ...
+FAIL t_hook_sup 100s lane 1 | 1 FAIL line(s): FAIL 1 strip + cheer fit 320x568 hud name cut shuaige; BAD 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 1 strip + cheer fit 320x568 hud name cut shuaige
+    | BAD 1
+::error title=FAIL t_hook_sup (twice)::second try: 1 FAIL line(s): FAIL 1 strip + cheer fit 320x568 hud name cut shuaige; BAD 1%0AFAIL 1 strip + cheer fit 320x568 hud name cut shuaige%0ABAD 1%0Afirst try: 1 FAIL line(s): FAIL 1 strip + cheer fit 320x568 hud name cut shuaige; BAD 1%0AFAIL 1 strip + cheer fit 320x568 hud name cut shuaige%0ABAD 1
+
+REAL FAILURE: t_hook_sup [1 FAIL line(s): FAIL 1 strip + cheer fit 320x568 hud name cut shuaige; BAD 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 3.3 min
+::error title=RED::FAIL t_hook_sup 98s%0A3.3 min
+seconds: t_hook_sup 98
