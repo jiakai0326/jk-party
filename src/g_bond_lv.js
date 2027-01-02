@@ -474,7 +474,7 @@
     if (sg.k === 'run' || sg.k === 'chase') { if (kid && b.g) { spitDef(); if (sg.k === 'run') return true; } if (hum && sg.k === 'run') { go(sg.wx - 20 - i * 6, 6); return true; } go(after(k), 6); return true; }
     if (sg.k === 'crumb') { // 先靠拢，再一起冲
       if (kid && b.g) { spitDef(); return true; } const inn = o => o.x > sg.wx + 16 && o.x < sg.x1; if (inn(b) || (!b.g && b.x > sg.wx)) { go(after(k), 6); return true; }
-      const ready = L.tiles.every(t => t.x < sg.wx || t.x > sg.x1 || (!t.gone && !t.c)), close = here.length >= roots.length && here.every(o => Math.abs(o.x - sg.wx) < 60 + 12 * n), gone = roots.some(past) || here.some(o => inn(o));
+      const ready = L.tiles.every(t => t.x < sg.wx || t.x > sg.x1 || (!t.gone && !t.c)), close = here.length >= roots.length && here.every(o => Math.abs(o.x - sg.wx) < (L.dyn.some(H => H.e0 > sg.wx && H.e1 < sg.x1) ? 26 + 6 * n : 60 + 12 * n)), /* 有喷气 / 电锯的：靠拢了才冲，不然后面的人要停下来等，地板就碎了 */ gone = roots.some(past) || here.some(o => inn(o));
       const sawOk = !L.dyn.some(H => H.e0 > sg.wx && H.e1 < sg.x1) || bndTry(b, 1, null, sg.x1, 3, bnd.sol.filter(s => s.x < b.x + 600 && s.x + s.w > b.x - 300), L.dyn);
       const t0 = L.tiles.find(t => t.x > sg.wx && t.x < sg.x1); if (roots.some(o => !bndIsAI(o.id) && o !== b && inn(o) && o.x - b.x < 190) && (!t0 || (!t0.gone && t0.c < 0.45))) { go(after(k), 6); return true; } // 真人冲了，电脑马上跟着冲
       if (!hum && ((ready && close && sawOk) || (gone && ready && sawOk) || (gone && here.some(o => o !== b && inn(o) && o.x - b.x < 120)))) { go(after(k), 6); return true; }
