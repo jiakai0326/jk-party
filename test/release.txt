@@ -514,3 +514,4 @@ t_bond_sim:gap@1-20 300
 t_bond_sim:gap@21-48 400
 t_bond_sim:gap@49-60 500
 t_bond_sim:gap@61-72 500
+t_hook_sup 150
