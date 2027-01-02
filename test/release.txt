@@ -366,6 +366,9 @@ t_ndg2 40
 # 🥋 街头格斗：t_street_sim = 每回合多久、各派胜率；t_street_net = 网络慢、换房主、锁屏（纯 node）；t_street = 浏览器真的滑
 t_street_sim 5
 t_street_net 15
+# 🤝 一起闯关 / 大混战：t_street_co = 每一关过不过得到、公不公平、几台手机一不一样；t_street_cog = 跑整份 app，真的按键过关（都是纯 node）
+t_street_co 60
+t_street_cog 60
 t_street 120
 
 # 🪶 3D 游戏一张画有多重：三角形、画几次超过上限就红（手机发烫、掉帧多半是这个）。新的 3D 游戏要在 t_weight.js 的 G 加一行
