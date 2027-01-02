@@ -1,0 +1,18 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once pigeon_map:2pw 31s lane 1 | exit 1 | will run it again alone
+    | tri 4event2 [44743,30,"medium"]
+    | tri 4event3 [55775,44,"medium"]
+    | MAX 57346
+    | ERRORS []
+RERUN pigeon_map:2pw alone (try 2 of 2) ...
+FAIL pigeon_map:2pw 29s lane 1 | exit 1 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | tri 4event2 [58394,43,"medium"]
+    | tri 4event3 [50328,36,"medium"]
+    | MAX 58394
+    | ERRORS []
+::error title=FAIL pigeon_map 2pw (twice)::second try: exit 1%0Atri 4event2 [58394,43,"medium"]%0Atri 4event3 [50328,36,"medium"]%0AMAX 58394%0AERRORS []%0Afirst try: exit 1%0Atri 4event2 [44743,30,"medium"]%0Atri 4event3 [55775,44,"medium"]%0AMAX 57346%0AERRORS []
+
+REAL FAILURE: pigeon_map:2pw [exit 1]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.0 min
+::error title=RED::FAIL pigeon_map:2pw 31s%0A1.0 min
+seconds: pigeon_map:2pw 31

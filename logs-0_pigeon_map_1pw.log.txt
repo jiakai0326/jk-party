@@ -1,0 +1,18 @@
+map 1 天台
+tri 01intro [53816,44,"medium"]
+tri 1task0 [51303,38,"medium"]
+tri 1task1 [50188,45,"medium"]
+tri 1task2 [46887,43,"medium"]
+tri 1task3 [52644,40,"medium"]
+tri 1task4 [51087,38,"medium"]
+tri 1task5 [53786,45,"medium"]
+tri 2view0 [53112,62,"medium"]
+tri 2view1 [58552,55,"medium"]
+tri 2view2 [57168,49,"medium"]
+tri 2view3 [61578,57,"medium"]
+tri 2view4 [55168,48,"medium"]
+tri 3gap [52378,37,"medium"]
+tri 4event0 [58096,49,"medium"]
+tri 4event1 [58186,51,"medium"]
+MAX 61578
+ERRORS []
