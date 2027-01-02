@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS t_hook_cupday:host 108s lane 1 [1/1, 1.8 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 1.8 min
+::notice title=GREEN::PASS t_hook_cupday:host 108s%0A1.8 min
+seconds: t_hook_cupday:host 108
