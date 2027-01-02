@@ -1,0 +1,17 @@
+ok   3D is ready on both phones 
+ok   the start tells what to do 
+ok   buttons and words do not touch 390×844 
+ok   buttons and words do not touch 320×568 
+ok   buttons and words do not touch 667×375 
+ok   buttons and words do not touch 844×390 
+ok   finger right = look right [[0.7018317527094241,0.18412242342042345],[0.022338017207589305,0.194637572091127]]
+ok   finger down = look down [[0.022338017207589305,0.194637572091127],[0.02340420472972083,0.4109072961304571]]
+ok   stick up = walk into the screen [[6.096,0.602,-2.009230452120103],[3.167657842588473,-0.7217797785226556]]
+ok   the place to go glows, only on my phone 
+ok   the button does the task, points go up [2,0,2,0]
+ok   the other phone has the same story 
+ok   it plays to the end on both phones 
+ok   again: a new game 
+ok   back in the lobby: everything is put away 
+ok   no errors []
+ALL OK
