@@ -1,0 +1,19 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:host 132s lane 1 | exit 1; 3 FAIL line(s): FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]; ERRORS [; BAD 3 | will run it again alone
+    | FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]
+    | FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+    | FAIL 每两个人刚好对过一场 {"botf5h9d1f,d1bgxt90":1,"ebgfc98c,ujctzm3l":1,"botf5h9d1f,bottv1xam4":2,"d1bgxt90,ujctzm3l":2,"bottv1xam4,ebgfc98c":1,"botf5h9d1f,ujctzm3l":1,"bottv1xam4,ujctzm3l":1,"d1bgxt90,ebgfc98c":1,"bottv1xam4,d1bgxt90":1,"botf5h9d1f,ebgfc98c":1}
+    | BAD 3 ERRORS [
+RERUN t_hook_cupday:host alone (try 2 of 2) ...
+FAIL t_hook_cupday:host 205s lane 1 | exit 1; 11 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]] | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]
+    | FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+    | FAIL 每两个人刚好对过一场 {"botz7sg2ux,y213fxdz":1,"655e4ooe,bottquc9q1":1,"ixwbx12b,y213fxdz":7,"bottquc9q1,botz7sg2ux":7}
+    | FAIL 进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]],[]]
+    | FAIL 两个赢的进决赛 [["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]]
+::error title=FAIL t_hook_cupday host (twice)::second try: exit 1; 11 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]%0AFAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]%0AFAIL 房主走掉：有人接手，比赛继续 ["小红",2]%0AFAIL 每两个人刚好对过一场 {"botz7sg2ux,y213fxdz":1,"655e4ooe,bottquc9q1":1,"ixwbx12b,y213fxdz":7,"bottquc9q1,botz7sg2ux":7}%0AFAIL 进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]],[]]%0AFAIL 两个赢的进决赛 [["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]]%0Afirst try: exit 1; 3 FAIL line(s): FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]; ERRORS [; BAD 3%0AFAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]%0AFAIL 房主走掉：有人接手，比赛继续 ["小红",2]%0AFAIL 每两个人刚好对过一场 {"botf5h9d1f,d1bgxt90":1,"ebgfc98c,ujctzm3l":1,"botf5h9d1f,bottv1xam4":2,"d1bgxt90,ujctzm3l":2,"bottv1xam4,ebgfc98c":1,"botf5h9d1f,ujctzm3l":1,"bottv1xam4,ujctzm3l":1,"d1bgxt90,ebgfc98c":1,"bottv1xam4,d1bgxt90":1,"botf5h9d1f,ebgfc98c":1}%0ABAD 3 ERRORS [
+
+REAL FAILURE: t_hook_cupday:host [exit 1; 11 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 5.6 min
+::error title=RED::FAIL t_hook_cupday:host 132s%0A5.6 min
+seconds: t_hook_cupday:host 132

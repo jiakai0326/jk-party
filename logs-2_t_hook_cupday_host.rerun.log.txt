@@ -1,0 +1,24 @@
+ok   没选过赛制 = 小组赛 
+ok   3 个真人补到 5，一组，5 轮 {"v":1,"gr":[[1,4,3,2,0]],"st":"g","r":0,"n":5,"q":4,"ms":[]}
+ok   轮空的人没有按钮挡住、看得到别人打 
+ok   打完一轮每台手机都有积分榜 🏆 小组赛 打完 1/5 轮 # 名字 战绩 赢 净血 1 🤖 电脑 1 1 +100 2 🐱 我 1 +100 3 🐯 小明 0 0 4 🤖 电脑 2 0 -100 5 🐼 小红 0 -100 前 4 名进四强 下一场 你 ⚔️ 小明 我 ⚔ 小明 电脑 1 ⚔ 电脑 2 小红 轮空 赢一样多：先看两个人对打谁赢，再比净血
+ok   积分榜放得下 390×844 
+ok   积分榜放得下 844×390 
+FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 房主走掉：有人接手，比赛继续 ["小红",2]
+FAIL 每两个人刚好对过一场 {"botz7sg2ux,y213fxdz":1,"655e4ooe,bottquc9q1":1,"ixwbx12b,y213fxdz":7,"bottquc9q1,botz7sg2ux":7}
+FAIL 进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]],[]]
+FAIL 两个赢的进决赛 [["y213fxdz","ixwbx12b"],["bottquc9q1","botz7sg2ux"],["655e4ooe"]]
+ERR page.evaluate: Target page, context or browser has been closed
+    at Object.ev (/home/runner/work/jk-party/jk-party/test/lib.js:19:46)
+    at kill (/home/runner/work/jk-party/jk-party/test/t_hook_cupday.js:20:143)
+    at beat (/home/runner/work/jk-party/jk-party/test/t_hook_cupday.js:22:221)
+    at async /home/runner/work/jk-party/jk-party/test/t_hook_cupday.js:36:125 {
+  log: []
+}

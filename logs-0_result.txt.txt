@@ -1,0 +1,27 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:run 260s lane 1 | exit 1; 9 FAIL line(s): FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]; ERRORS [; BAD 9 | will run it again alone
+    | FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]
+    | FAIL 每两个人刚好对过一场 {"36b0p13i,nj5ouyxa":1,"bot4o02fo5,botagfsvly":1,"d409eb3f,nj5ouyxa":1,"36b0p13i,botagfsvly":1,"bot4o02fo5,d409eb3f":1,"botagfsvly,nj5ouyxa":1,"botagfsvly,d409eb3f":5,"36b0p13i,bot4o02fo5":5}
+    | FAIL 进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["botagfsvly","d409eb3f"],["36b0p13i","bot4o02fo5"],["nj5ouyxa"]],[]]
+    | FAIL 四强名单
+    | FAIL 两个赢的进决赛 [["botagfsvly","d409eb3f"],["36b0p13i","bot4o02fo5"],["nj5ouyxa"]]
+    | FAIL 冠军对、名次齐、每台手机一样 [null,[]]
+    | FAIL 成绩卡有小组赛战绩、四强
+    | BAD 9 ERRORS [
+    | "Jia Kai: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+RERUN t_hook_cupday:run alone (try 2 of 2) ...
+FAIL t_hook_cupday:run 171s lane 1 | exit 1; 5 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]; ERRORS [; BAD 5 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]
+    | FAIL 每两个人刚好对过一场 {"botyi6kti9,fpl8pyad":1,"8dch17d8,vam7sul8":1,"bot9z2pkcd,fpl8pyad":1,"botyi6kti9,vam7sul8":1,"8dch17d8,bot9z2pkcd":1,"fpl8pyad,vam7sul8":1,"bot9z2pkcd,vam7sul8":1,"8dch17d8,botyi6kti9":1,"bot9z2pkcd,botyi6kti9":2,"8dch17d8,fpl8pyad":2}
+    | FAIL 四强名单
+    | FAIL 两个赢的进决赛 [["bot9z2pkcd","botyi6kti9"],["vam7sul8","fpl8pyad"]]
+    | FAIL 冠军对、名次齐、每台手机一样 ["botyi6kti9",["botyi6kti9","vam7sul8","bot9z2pkcd","fpl8pyad","8dch17d8"]]
+    | BAD 5 ERRORS [
+    | "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    | "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+::error title=FAIL t_hook_cupday run (twice)::second try: exit 1; 5 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]; ERRORS [; BAD 5%0AFAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]%0AFAIL 每两个人刚好对过一场 {"botyi6kti9,fpl8pyad":1,"8dch17d8,vam7sul8":1,"bot9z2pkcd,fpl8pyad":1,"botyi6kti9,vam7sul8":1,"8dch17d8,bot9z2pkcd":1,"fpl8pyad,vam7sul8":1,"bot9z2pkcd,vam7sul8":1,"8dch17d8,botyi6kti9":1,"bot9z2pkcd,botyi6kti9":2,"8dch17d8,fpl8pyad":2}%0AFAIL 四强名单%0AFAIL 两个赢的进决赛 [["bot9z2pkcd","botyi6kti9"],["vam7sul8","fpl8pyad"]]%0AFAIL 冠军对、名次齐、每台手机一样 ["botyi6kti9",["botyi6kti9","vam7sul8","bot9z2pkcd","fpl8pyad","8dch17d8"]]%0ABAD 5 ERRORS [%0A"小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +%0A"小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +%0Afirst try: exit 1; 9 FAIL line(s): FAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]; ERRORS [; BAD 9%0AFAIL 积分榜放得下 320×568 [114,496,568,381,381,[],["Jia Kai"]]%0AFAIL 每两个人刚好对过一场 {"36b0p13i,nj5ouyxa":1,"bot4o02fo5,botagfsvly":1,"d409eb3f,nj5ouyxa":1,"36b0p13i,botagfsvly":1,"bot4o02fo5,d409eb3f":1,"botagfsvly,nj5ouyxa":1,"botagfsvly,d409eb3f":5,"36b0p13i,bot4o02fo5":5}%0AFAIL 进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["botagfsvly","d409eb3f"],["36b0p13i","bot4o02fo5"],["nj5ouyxa"]],[]]%0AFAIL 四强名单%0AFAIL 两个赢的进决赛 [["botagfsvly","d409eb3f"],["36b0p13i","bot4o02fo5"],["nj5ouyxa"]]%0AFAIL 冠军对、名次齐、每台手机一样 [null,[]]%0AFAIL 成绩卡有小组赛战绩、四强%0ABAD 9 ERRORS [%0A"Jia Kai: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+
+REAL FAILURE: t_hook_cupday:run [exit 1; 5 FAIL line(s): FAIL 积分榜放得下 320×568 [117,493,568,377,377,[],["Jia Kai"]]; ERRORS [; BAD 5]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 7.2 min
+::error title=RED::FAIL t_hook_cupday:run 260s%0A7.2 min
+seconds: t_hook_cupday:run 260
