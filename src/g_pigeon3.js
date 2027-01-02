@@ -1,7 +1,7 @@
   // ═════════ 🕊️ 谁是假鸽：3D 画面、2D 备用、声音（规则在 g_pigeon.js）═════════
   // 鸽子：身体 / 头 / 两只翅膀 / 脚，各一个 InstancedMesh，近的一组（细、有描边）远的一组（粗）。真的假的走同一个姿势函数（pigPose），画面上没有分别。
   const PIG_TH = { n: '老街下午', sky: ['#3c8ad6', '#8fd0f2', '#ffeccb', '#ffd08a'], fog: ['#f4dcbc', 42, 170], sun: { c: '#ffe0a8', i: 2.2, d: [-0.5, 0.72, 0.52], disc: 0 }, hemi: ['#a9b4ff', '#eab48c', 1.55], rim: '#ffd9a0', rimK: 0.34, cloud: ['#ffffff', '#f0cabc', 0.92], ncloud: 11,
-    far: [['city', '#c3b3cf', 12, 1], ['city', '#a897bd', 7, 2]], ground: { k: 'grass', a: '#93bf62', b: '#7cad54', c: '#b4d678', edge: '#6fa050' }, path: { a: '#8d83a0', b: '#756b8b', c: '#a79db8', e: '#4a4469' }, glow: 0.7, lamps: 0.2 };
+    far: [['city', '#c3b3cf', 12, 1], ['city', '#a897bd', 7, 2]], ground: { k: 'asphalt', a: '#93bf62', b: '#7cad54', c: '#b4d678', edge: '#6fa050' }, path: { a: '#8d83a0', b: '#756b8b', c: '#a79db8', e: '#4a4469' }, glow: 0.7, lamps: 0.2 };
   const PIG_TC = ['#d98a4a', '#3f9fc4', '#7f9b4c', '#c8643f', '#9a6a4a', '#5a6fb0']; // 每个任务地方的地砖颜色
   const PIG_TALL = [[-8.4, -5.2, -7.6, -5], [5.2, 8.4, -7.6, -5], [-0.5, 0.5, -0.5, 0.5]]; // 会挡镜头的高东西
   const PIG_TINT = [[1, 1, 1], [1, 1, 1], [0.66, 0.68, 0.76], [1.28, 1.26, 1.2], [1.18, 0.88, 0.68], [0.85, 0.92, 1.08]];
@@ -90,7 +90,7 @@
   const pigAge = (h, k) => (h.pl[k] ? (performance.now() - h.pl[k]) / 1000 : 99);
   function pig3Draw(h, r, G, dt, W, H) {
     const cam = r.cam, t = pigT(G), now = performance.now() / 1000, M = r.M, lo = r.world.q === 'low'; if (r.W !== W || r.H !== H) { r.W = W; r.H = H; r.renderer.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 60 : 50; cam.updateProjectionMatrix(); } r.fn++; pig3Cam(h, G, r, dt, t); cam.updateMatrixWorld();
-    const cx = cam.position.x, cz = cam.position.z, cyy = cam.position.y, e = cam.matrixWorld.elements, fx0 = -e[8], fy0 = -e[9], fz0 = -e[10], A = r.sets[0], B = r.sets[1], F = r.sets[2], mine = h.mi >= 0 && !h.R.eg[h.mi] ? h.R.own[h.mi] : -1, cap = lo ? 2 : r.world.q === 'high' ? 12 : 5, cap2 = lo ? 8 : r.world.q === 'high' ? 40 : 16, L = r.L || (r.L = []); L.length = 0; A.n = B.n = F.n = 0; let nb = 0;
+    const cx = cam.position.x, cz = cam.position.z, cyy = cam.position.y, e = cam.matrixWorld.elements, fx0 = -e[8], fy0 = -e[9], fz0 = -e[10], A = r.sets[0], B = r.sets[1], F = r.sets[2], mine = h.mi >= 0 && !h.R.eg[h.mi] ? h.R.own[h.mi] : -1, cap = lo ? 1 : r.world.q === 'high' ? 12 : 5, cap2 = lo ? 5 : r.world.q === 'high' ? 40 : 16, L = r.L || (r.L = []); L.length = 0; A.n = B.n = F.n = 0; let nb = 0;
     for (const q of h.P) { if (q.hid) { q.sd = 1e9; continue; } pigPose(q, t, dt); const dx = q.x - cx, dz = q.z - cz, dy = 0.4 - cyy; q.sd = Math.hypot(dx, dy, dz); if (dx * fx0 + dy * fy0 + dz * fz0 < -0.6) continue; if (q.i !== mine && q.sd < 1.4) continue; L.push(q); } L.sort((a, b) => a.sd - b.sd);
     for (let i = 0; i < L.length; i++) { const q = L[i], S = i < cap && q.sd < 8 ? A : i < cap2 && q.sd < 14 ? B : F; pig3Bird(r, S, S.n++, q, t); if (r.world.blob || q.v[6] > 0.05) { M.P.makeScale(0.27, 1, 0.31); M.P.setPosition(q.x + q.px, 0.016, q.z + q.pz); r.blob.setMatrixAt(nb++, M.P); } }
     for (const S of r.sets) { for (const k in S.m) { const m = S.m[k]; m.count = k === 'f' ? S.n * 2 : S.n; m.instanceMatrix.needsUpdate = true; } for (const o of S.o) o.count = S.n; S.tc.needsUpdate = true; }
