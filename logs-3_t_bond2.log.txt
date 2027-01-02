@@ -1,0 +1,16 @@
+ok   level 1 drawn, portrait and landscape [143,246]
+ok   level 6 drawn, portrait and landscape [127,174]
+ok   level 9 drawn, portrait and landscape [78,102]
+ok   level 13 drawn, portrait and landscape [65,97]
+ok   level 17 drawn, portrait and landscape [75,113]
+ok   level 21 drawn, portrait and landscape [71,78]
+ok   level 25 drawn, portrait and landscape [89,95]
+ok   level 30 drawn, portrait and landscape [91,89]
+ok   level 33 drawn, portrait and landscape [94,115]
+ok   level 40 drawn, portrait and landscape [96,141]
+ok   zoom always changing: no pictures painted again and again [19,12]
+ok   two real players clear the last levels: result card on both [7,"over"]
+ok   card visible 
+ok   no frame errors [0,0]
+BAD 0
+ERRORS []

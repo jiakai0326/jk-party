@@ -1,0 +1,11 @@
+ok   reached 61flip 
+ok   level 61 no frame error [0,0]
+ok   reached 66egg 
+ok   level 66 no frame error [0,0]
+ok   reached 68egg 
+ok   level 68 no frame error [1,0]
+ok   reached 58ord 
+ok   level 58 no frame error [0,0]
+ok   no frame errors 
+BAD 0
+ERRORS []
