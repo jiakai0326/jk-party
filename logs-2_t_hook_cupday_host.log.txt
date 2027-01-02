@@ -1,0 +1,73 @@
+ok   没选过赛制 = 小组赛 
+ok   3 个真人补到 5，一组，5 轮 {"v":1,"gr":[[2,3,4,1,0]],"st":"g","r":0,"n":5,"q":4,"ms":[]}
+ok   轮空的人没有按钮挡住、看得到别人打 
+ok   打完一轮每台手机都有积分榜 🏆 小组赛 打完 1/5 轮 # 名字 战绩 赢 净血 1 🤖 小明 1 +100 2 🦊 我 1 +100 3 🤖 小红 0 0 4 🤖 电脑 1 0 -100 5 🤖 电脑 2 0 -100 前 4 名进四强 下一场 你 ⚔️ 小红 我 ⚔ 小红 电脑 2 ⚔ 电脑 1 小明 轮空 赢一样多：先看两个人对打谁赢，再比净血
+ok   积分榜放得下 390×844 
+ok   积分榜放得下 844×390 
+ok   积分榜放得下 320×568 
+ok   房主走掉：有人接手，比赛继续 ["小红",3]
+ok   每两个人刚好对过一场 {"botp3r74n8,nd2gsc69":1,"bota9wwa4e,nk04xrw5":1,"cy7oy2ag,nd2gsc69":1,"bota9wwa4e,botp3r74n8":1,"cy7oy2ag,nk04xrw5":1,"bota9wwa4e,nd2gsc69":1,"bota9wwa4e,cy7oy2ag":1,"botp3r74n8,nk04xrw5":1,"botp3r74n8,cy7oy2ag":1,"nd2gsc69,nk04xrw5":1}
+ok   进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]],["nd2gsc69"]]
+FAIL 两个赢的进决赛 [["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]]
+FAIL 冠军对、名次齐、每台手机一样 [null,[]]
+FAIL 成绩卡有小组赛战绩、四强 
+FAIL 成绩卡有小组赛战绩、四强 
+整场秒数（测试里很快打完） 160
+BAD 4 ERRORS [
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at gouOnHit (lz17.js:178:30)\n' +
+    '    at lzT.<computed> (lz17.js:964:20)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:34333/?room=FDKN:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:34333/?room=FDKN:10652:47)\n' +
+    '    at netIn (http://localhost:34333/?room=FDKN:4580:101)\n' +
+    '    at Object.cb (http://localhost:34333/?room=FDKN:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite."
+]

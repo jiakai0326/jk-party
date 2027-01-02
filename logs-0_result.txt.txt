@@ -1,0 +1,23 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:run 182s lane 1 | exit 1; 4 FAIL line(s): FAIL 每两个人刚好对过一场 {"cw18i9s2,wrbjndg4":1,"bot3eledp6,r947r428":1,"bot1yg5rxe,wrbjndg4":1,"cw18i9s2,r947r428":1,"bot1yg5rxe,bot3eledp6":1,"r947; ERRORS [; BAD 4 | will run it again alone
+    | FAIL 每两个人刚好对过一场 {"cw18i9s2,wrbjndg4":1,"bot3eledp6,r947r428":1,"bot1yg5rxe,wrbjndg4":1,"cw18i9s2,r947r428":1,"bot1yg5rxe,bot3eledp6":1,"r947r428,wrbjndg4":1,"bot1yg5rxe,r947r428":1,"bot3eledp6,cw18i9s2":1,"bot1yg5rxe,cw18i9s2":2,"bot3eledp6,wrbjndg4":2}
+    | FAIL 四强名单
+    | FAIL 两个赢的进决赛 [["r947r428","wrbjndg4"],["bot3eledp6","bot1yg5rxe"]]
+    | FAIL 冠军对、名次齐、每台手机一样 ["bot3eledp6",["bot3eledp6","r947r428","bot1yg5rxe","wrbjndg4","cw18i9s2"]]
+    | BAD 4 ERRORS [
+    | "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+RERUN t_hook_cupday:run alone (try 2 of 2) ...
+FAIL t_hook_cupday:run 260s lane 1 | exit 1; 7 FAIL line(s): FAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botd; ERRORS [; BAD 7 | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botdlctlx7,f60qw3m2":2,"botpi10y84,f60qw3m2":1,"lus0t4tp,qgp82zqq":1,"botpi10y84,lus0t4tp":2,"botdlctlx7,qgp82zqq":2}
+    | FAIL 四强名单
+    | FAIL 两个赢的进决赛 [["lus0t4tp","botpi10y84"],["botdlctlx7","qgp82zqq"]]
+    | FAIL 冠军对、名次齐、每台手机一样 [null,[]]
+    | FAIL 成绩卡有小组赛战绩、四强
+    | BAD 7 ERRORS [
+    | "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+::error title=FAIL t_hook_cupday run (twice)::second try: exit 1; 7 FAIL line(s): FAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botd; ERRORS [; BAD 7%0AFAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botdlctlx7,f60qw3m2":2,"botpi10y84,f60qw3m2":1,"lus0t4tp,qgp82zqq":1,"botpi10y84,lus0t4tp":2,"botdlctlx7,qgp82zqq":2}%0AFAIL 四强名单%0AFAIL 两个赢的进决赛 [["lus0t4tp","botpi10y84"],["botdlctlx7","qgp82zqq"]]%0AFAIL 冠军对、名次齐、每台手机一样 [null,[]]%0AFAIL 成绩卡有小组赛战绩、四强%0ABAD 7 ERRORS [%0A"小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +%0Afirst try: exit 1; 4 FAIL line(s): FAIL 每两个人刚好对过一场 {"cw18i9s2,wrbjndg4":1,"bot3eledp6,r947r428":1,"bot1yg5rxe,wrbjndg4":1,"cw18i9s2,r947r428":1,"bot1yg5rxe,bot3eledp6":1,"r947; ERRORS [; BAD 4%0AFAIL 每两个人刚好对过一场 {"cw18i9s2,wrbjndg4":1,"bot3eledp6,r947r428":1,"bot1yg5rxe,wrbjndg4":1,"cw18i9s2,r947r428":1,"bot1yg5rxe,bot3eledp6":1,"r947r428,wrbjndg4":1,"bot1yg5rxe,r947r428":1,"bot3eledp6,cw18i9s2":1,"bot1yg5rxe,cw18i9s2":2,"bot3eledp6,wrbjndg4":2}%0AFAIL 四强名单%0AFAIL 两个赢的进决赛 [["r947r428","wrbjndg4"],["bot3eledp6","bot1yg5rxe"]]%0AFAIL 冠军对、名次齐、每台手机一样 ["bot3eledp6",["bot3eledp6","r947r428","bot1yg5rxe","wrbjndg4","cw18i9s2"]]%0ABAD 4 ERRORS [%0A"小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+
+REAL FAILURE: t_hook_cupday:run [exit 1; 7 FAIL line(s): FAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botd; ERRORS [; BAD 7]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 7.4 min
+::error title=RED::FAIL t_hook_cupday:run 182s%0A7.4 min
+seconds: t_hook_cupday:run 182

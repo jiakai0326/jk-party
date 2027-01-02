@@ -1,0 +1,120 @@
+ok   没选过赛制 = 小组赛 
+ok   3 个真人补到 5，一组，5 轮 {"v":1,"gr":[[3,0,2,1,4]],"st":"g","r":0,"n":5,"q":4,"ms":[]}
+ok   打完一轮每台手机都有积分榜 🏆 小组赛 打完 1/5 轮 # 名字 战绩 赢 净血 1 🐯 我 1 +100 2 🐸 小明 1 +100 3 🤖 电脑 1 0 0 4 🤖 小红 0 -100 5 🤖 电脑 2 0 -100 前 4 名进四强 下一场 你 ⚔️ 小红 电脑 2 ⚔ 电脑 1 小红 ⚔ 我 小明 轮空 赢一样多：先看两个人对打谁赢，再比净血
+ok   积分榜放得下 390×844 
+ok   积分榜放得下 844×390 
+ok   积分榜放得下 320×568 
+ok   （这一轮小明轮空，掉线留给规则测试） 
+ok   积分榜放得下 667×375 no board
+ok   重开网页的人还在比赛里 
+ok   积分榜放得下 667×375 
+ok   重开网页的人还在比赛里 
+FAIL 每两个人刚好对过一场 {"botdlctlx7,lus0t4tp":1,"f60qw3m2,qgp82zqq":1,"botdlctlx7,botpi10y84":1,"f60qw3m2,lus0t4tp":1,"botpi10y84,qgp82zqq":2,"botdlctlx7,f60qw3m2":2,"botpi10y84,f60qw3m2":1,"lus0t4tp,qgp82zqq":1,"botpi10y84,lus0t4tp":2,"botdlctlx7,qgp82zqq":2}
+ok   进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["lus0t4tp","botpi10y84"],["botdlctlx7","qgp82zqq"]],["f60qw3m2"]]
+FAIL 四强名单 
+ok   四强名单放得下 390×844 no board
+ok   四强名单放得下 844×390 no board
+ok   四强名单放得下 667×375 no board
+FAIL 两个赢的进决赛 [["lus0t4tp","botpi10y84"],["botdlctlx7","qgp82zqq"]]
+FAIL 冠军对、名次齐、每台手机一样 [null,[]]
+FAIL 成绩卡有小组赛战绩、四强 
+FAIL 成绩卡有小组赛战绩、四强 
+FAIL 成绩卡有小组赛战绩、四强 
+整场秒数（测试里很快打完） 250
+BAD 7 ERRORS [
+  "Jia Kai: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.",
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:962:440)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at gouOnHit (lz17.js:178:30)\n' +
+    '    at lzT.<computed> (lz17.js:964:20)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at gouOnHit (lz17.js:178:30)\n' +
+    '    at lzT.<computed> (lz17.js:964:20)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:962:440)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at gouOnHit (lz17.js:178:30)\n' +
+    '    at lzT.<computed> (lz17.js:964:20)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at gouOnHit (lz17.js:178:30)\n' +
+    '    at lzT.<computed> (lz17.js:964:20)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:46489/?room=RHSU:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:46489/?room=RHSU:10652:47)\n' +
+    '    at netIn (http://localhost:46489/?room=RHSU:4580:101)\n' +
+    '    at Object.cb (http://localhost:46489/?room=RHSU:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)'
+]

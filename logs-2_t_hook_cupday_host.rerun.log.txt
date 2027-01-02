@@ -1,0 +1,74 @@
+ok   没选过赛制 = 小组赛 
+ok   3 个真人补到 5，一组，5 轮 {"v":1,"gr":[[4,0,1,2,3]],"st":"g","r":0,"n":5,"q":4,"ms":[]}
+ok   打完一轮每台手机都有积分榜 🏆 小组赛 打完 1/5 轮 # 名字 战绩 赢 净血 1 🤖 我 1 +100 2 🤖 小明 1 +100 3 🤖 电脑 2 0 0 4 🐸 小红 0 -100 5 🤖 电脑 1 0 -100 前 4 名进四强 下一场 你 ⚔️ 小明 电脑 1 ⚔ 电脑 2 小明 ⚔ 我 小红 轮空 赢一样多：先看两个人对打谁赢，再比净血
+ok   积分榜放得下 390×844 
+ok   积分榜放得下 844×390 
+ok   积分榜放得下 320×568 
+ok   房主走掉：有人接手，比赛继续 ["小明",3]
+ok   每两个人刚好对过一场 {"botclkhrf1,ckkj6t8v":1,"51ic9c06,teyr9jx0":1,"botclkhrf1,botm3mbzwc":1,"51ic9c06,ckkj6t8v":1,"botm3mbzwc,teyr9jx0":1,"51ic9c06,botclkhrf1":1,"51ic9c06,botm3mbzwc":1,"ckkj6t8v,teyr9jx0":1,"botm3mbzwc,ckkj6t8v":1,"botclkhrf1,teyr9jx0":1}
+ok   进四强：第 1 对第 4、第 2 对第 3，少一个人 [[["51ic9c06","teyr9jx0"],["botclkhrf1","botm3mbzwc"]],["ckkj6t8v"]]
+ok   两个赢的进决赛 [["51ic9c06","botclkhrf1"]]
+ok   决赛前选支持谁：时间停住 
+ok   两个人选了，记下来 {"at":1798888922044,"pick":{"botm3mbzwc":"botclkhrf1","teyr9jx0":"51ic9c06"},"go":1,"ab":["51ic9c06","botclkhrf1"]}
+ok   选完就开始 0.819 秒
+ok   加油两边都数得到 
+ok   冠军对、名次齐、每台手机一样 ["51ic9c06",["51ic9c06","botclkhrf1","botm3mbzwc","teyr9jx0","ckkj6t8v"]]
+ok   成绩卡有小组赛战绩、四强 🪝 小明 赢了 🏆 小组赛 → 四强 → 决赛 · 🏮 老街 Kampung · 决赛三战两胜 🥇 🤖 小明 MVP 小组第 1（4 胜 0 负） · 决赛赢 2 局 · 打倒 0 5.0 B 🥈 🤖 电脑 1 小组第 2（2 胜 2 负） · 决赛赢 0 局 · 打倒 0 3.3 C 四强 🤖 电脑 2 小组第 3（2 胜 2 负） · 四强 · 打倒 0 3.2 C 四强 🐸 小红 小组第 4（1 胜 3 负） · 四强 · 打倒 0 2.6 C 5 🤖 Jia Kai 小组第 5（1 胜 
+ok   成绩卡有小组赛战绩、四强 🪝 小明 赢了 🏆 小组赛 → 四强 → 决赛 · 🏮 老街 Kampung · 决赛三战两胜 🥇 🤖 小明 MVP 小组第 1（4 胜 0 负） · 决赛赢 2 局 · 打倒 0 5.0 B 🥈 🤖 电脑 1 小组第 2（2 胜 2 负） · 决赛赢 0 局 · 打倒 0 3.3 C 四强 🤖 电脑 2 小组第 3（2 胜 2 负） · 四强 · 打倒 0 3.2 C 四强 🐸 小红 小组第 4（1 胜 3 负） · 四强 · 打倒 0 2.6 C 5 🤖 Jia Kai 小组第 5（1 胜 
+整场秒数（测试里很快打完） 89
+BAD 0 ERRORS [
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)',
+  "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    '    at Object.play (http://localhost:40797/?room=GJUP:10225:148)\n' +
+    '    at lzT.<computed> (lz17.js:965:386)\n' +
+    '    at Object.onMsg (http://localhost:40797/?room=GJUP:10652:47)\n' +
+    '    at netIn (http://localhost:40797/?room=GJUP:4580:101)\n' +
+    '    at Object.cb (http://localhost:40797/?room=GJUP:4385:51)\n' +
+    '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    '    at Array.forEach (<anonymous>)\n' +
+    '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)'
+]

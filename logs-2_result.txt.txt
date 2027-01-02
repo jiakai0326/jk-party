@@ -1,0 +1,20 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_cupday:host 171s lane 1 | exit 1; 4 FAIL line(s): FAIL 两个赢的进决赛 [["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]]; ERRORS [; BAD 4 | will run it again alone
+    | FAIL 两个赢的进决赛 [["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]]
+    | FAIL 冠军对、名次齐、每台手机一样 [null,[]]
+    | FAIL 成绩卡有小组赛战绩、四强
+    | BAD 4 ERRORS [
+    | "小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+RERUN t_hook_cupday:host alone (try 2 of 2) ...
+FAIL t_hook_cupday:host 100s lane 1 | ERRORS [ | failed twice (alone too): REAL FAILURE, going on with the rest
+    | "小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+    | '    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +
+    | '    at Array.forEach (<anonymous>)\n' +
+    | '    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)'
+    | ]
+::error title=FAIL t_hook_cupday host (twice)::second try: ERRORS [%0A"小红: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +%0A'    at https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:110\n' +%0A'    at Array.forEach (<anonymous>)\n' +%0A'    at EventSource.got (https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js:25:95)'%0A]%0Afirst try: exit 1; 4 FAIL line(s): FAIL 两个赢的进决赛 [["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]]; ERRORS [; BAD 4%0AFAIL 两个赢的进决赛 [["nk04xrw5","cy7oy2ag"],["botp3r74n8","bota9wwa4e"]]%0AFAIL 冠军对、名次齐、每台手机一样 [null,[]]%0AFAIL 成绩卡有小组赛战绩、四强%0ABAD 4 ERRORS [%0A"小明: TypeError: Failed to execute 'setValueAtTime' on 'AudioParam': The provided float value is non-finite.\n" +
+
+REAL FAILURE: t_hook_cupday:host [ERRORS []
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 4.5 min
+::error title=RED::FAIL t_hook_cupday:host 171s%0A4.5 min
+seconds: t_hook_cupday:host 171
