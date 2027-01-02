@@ -1,0 +1,6 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+PASS pln_grid:24_5,4_13,14_.5,.65,.8,1 129s lane 1 [1/1, 2.2 min]
+
+RESULT GREEN: 1 passed first time, 0 passed on rerun, 0 failed, 0 not run, 2.2 min
+::notice title=GREEN::PASS pln_grid:24_5,4_13,14_.5,.65,.8,1 129s%0A2.2 min
+seconds: pln_grid:24_5,4_13,14_.5,.65,.8,1 129
