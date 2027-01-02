@@ -4,7 +4,7 @@
   //   会改变这一回合的事（捡到玉米、开枪、打中、道具、鸽群被吓飞）是一条一条的「记录」（h.log，房主加、'pigl' 送给大家），照着记录重算就一样：重开网页、晚进来、换房主都只要拿到整份记录。每一回合一份新的记录（S.g.rd 第几回合、S.g.st0 这回合几点开始）。
   //   身体用 'pigm' / 'pigb' 送（POS_T）。开枪：自己的手机马上看到子弹；有没有打中照打的人看到的，房主再确认（pigDo 'h'）。电脑的子弹房主算。
   // 谁是哪一只（own）记在记录里，不写在画面上。画面在 g_pigeon3.js、地图在 g_pigeonm.js。
-  const PIG = { V: 3, N: 40, SP: 1.5, TR: 5.5, RA: 0.12, X: 10, Z: 7.6, R: 0.22, RUN: 2.6, OFF: 4000, HP: 3, AM: 6, UP: 9, MIX: 3.9, LOCK: 5, FIRST: 10, CD: 0.8, INV: 2, BV: 13, BR: 10, HIT: 0.36, HOP: 0.55, HCD: 3.2, HV: 4.8, END: [70, 110, 145], QUIET: 30, HAWK: 20, REV: 4.6, KCD: 5, PAN: 3.4, BOOM: 1.1, BOOMR: 1.9, SMOKE: 7, SMR: 2.3 };
+  const PIG = { V: 3, N: 40, SP: 1.5, TR: 5.5, RA: 0.12, X: 10, Z: 7.6, R: 0.22, RUN: 2.6, OFF: 4000, HP: 3, AM: 6, UP: 9, MIX: 3.9, LOCK: 5, FIRST: 10, CD: 0.8, INV: 3, BV: 13, BR: 10, HIT: 0.36, HOP: 0.55, HCD: 3.2, HV: 4.8, END: [70, 110, 145], QUIET: 30, HAWK: 20, REV: 4.6, KCD: 5, PAN: 3.4, BOOM: 1.1, BOOMR: 1.9, SMOKE: 7, SMR: 2.3 };
   const PIG_A = [null, { n: '啄', d: 0.9 }, { n: '咕', d: 1.1 }, { n: '拍', d: 1.05 }, { n: '歪', d: 1 }, { n: '梳', d: 1.3 }, { n: '飞', d: PIG.HOP }];
   const PIG_IT = [{ k: 'bomb', n: '臭蛋' }, { k: 'smoke', n: '烟雾弹' }, { k: 'bread', n: '面包' }, { k: 'lid', n: '锅盖' }, { k: 'yell', n: '吓一跳' }]; // 道具
   // 地图：P = 六个地方（会变成补给点；真鸽子也常常去那里做 a 那个动作）、O = 挡路也挡子弹的圆 [x, z, 半径]、TL = 会挡镜头的高东西
