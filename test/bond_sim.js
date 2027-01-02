@@ -51,4 +51,9 @@ function start(o = {}) {
   for (const c of cs) { c.env.S = clone(st); c.env.role = st.hostId === c.id ? 'host' : 'guest'; c.bind(); if (o.auto !== false) c.bnd().auto = 1; }
   return { net, cs, st: () => net.truth, g: () => (cs.find(c => !c.off) || cs[0]).env.S.g };
 }
-module.exports = { mkNet, mkClient, start, isBot };
+// 第 i 部手机重开网页：gap 毫秒后才回来，游戏里的东西全部忘记（只有服务器的状态）
+function reload(R, i, gap = 1500) {
+  const { net, cs } = R, old = cs[i], auto = old.bnd() ? old.bnd().auto : 1; old.off = true; net.setOnline();
+  net.at(gap, () => { const c = mkClient(net, old.id); net.clients = net.clients.filter(q => q !== old); cs[i] = c; c.env.S = clone(net.truth); c.env.role = net.truth.hostId === c.id ? 'host' : 'guest'; net.setOnline(); c.bind(); if (c.bnd()) { c.bnd().auto = auto; c.bnd().strict = 1; c.bnd().gag = 1; } });
+}
+module.exports = { mkNet, mkClient, start, isBot, reload };

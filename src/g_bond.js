@@ -67,11 +67,15 @@
 .bnd-card .bnd-row b{white-space:nowrap}
 .bnd-card .bnd-aw{margin:8px 0 2px;display:flex;flex-direction:column;gap:4px;font-size:13px;text-align:left}
 .bnd-card .btn{margin-top:10px;width:100%}
-.bnd-map{display:flex;flex-direction:column;gap:10px;text-align:left}
+.bnd-map{display:flex;flex-direction:column;gap:7px;text-align:left}
 .bnd-sum{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900}
 .bnd-sum span{color:#ffd43b;background:rgba(16,24,46,.88);padding:3px 10px;border-radius:99px}
-.bnd-ch{border-radius:16px;padding:8px 9px 10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
-.bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;margin-bottom:7px}
+.bnd-ch{border-radius:14px;padding:5px 9px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,#141d38),color-mix(in srgb,var(--c) 14%,#10182e));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.bnd-cht{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;line-height:1.2;min-height:30px;cursor:pointer;list-style:none;touch-action:manipulation}
+.bnd-cht::-webkit-details-marker{display:none}
+.bnd-cht::after{content:'▸';font-size:13px;opacity:.75}
+.bnd-ch[open]>.bnd-cht{margin-bottom:7px}
+.bnd-ch[open]>.bnd-cht::after{content:'▾'}
 .bnd-cht>span{font-size:20px}
 .bnd-cht b{white-space:nowrap}
 .bnd-cht small{flex:1;min-width:0;font-size:11px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -185,22 +189,42 @@
     const b = bnd.b[id]; if (b && b.drv) return true; // 已经在帮他走：等他自己的手机送来才还给他
     return (!online.has(id) || awGone(id) >= 4) && (!b || performance.now() - b.seen > 4000); // 掉线、锁屏（线还连着）的人：房主先帮他走（电脑代打），不然大家被绳子拉住、也过不了关
   }
-  function bndTake(G, p) { // 房主帮我走过（我锁屏 / 断线 / 重开 app）：接着他走到的地方，不要回到我不见的那个位置（会一个人留在关了的门后面）
-    const o = bnd.b[me.id], M = p[8] ? bnd.L.movers[p[8] - 1] : null; if (!o || o.dead || p[4] & 16 || p[10] !== bnd.rs) return; const x = M ? M.x + p[9] : p[0];
-    Object.assign(o, { x, y: p[1], px: x, py: p[1], vx: p[2], vy: p[3], g: !!(p[4] & 1), in: p[5] || null, on: p[6] || null, onX: p[6] && bnd.b[p[6]] ? bnd.b[p[6]].x : 0, onM: p[8] ? p[8] - 1 : -1, fly: 0, reel: null }); bnd.tkT = performance.now() + 1500; bndIndex(G);
+  // 重开网页：我的手机什么都不记得，会以为自己在存档点（一个人留在墙下面，房主重开连时间、电脑队友、箱子都从头算）。
+  // 所以刚开的 2.5 秒一边玩一边问「我在哪里」（bndw）；别的手机把全队现在的位置和时间告诉我（bndr），我照着接。问的时候我送出去的位置带 w，别人不要信
+  function bndAsk(G, now) { const R = bnd.rj; if (!R) return; if (!R.t) R.t = now; if (bnd.local || now - R.t > 2500 || !G.ids.includes(me.id)) { bnd.rj = null; return; } if (G.ph === 'play' && !(now < R.at)) { R.at = now + 400; bndNow({ t: 'bndw', id: me.id, lk: bnd.lvKey, q: bnd.rs }); } }
+  function bndTell(G, m) { // 有人重开了：告诉他
+    if (bnd.rj || m.lk !== bnd.lvKey || m.q !== bnd.rs || G.ph !== 'play' || m.id === me.id || !bnd.b[m.id] || !G.ids.includes(me.id)) return; const L = bnd.L, b = {}; for (const id of G.ids) if (bnd.b[id]) b[id] = bndPack(bnd.b[id]);
+    bndNow({ t: 'bndr', id: me.id, to: m.id, lk: bnd.lvKey, q: bnd.rs, e: +bnd.t.toFixed(2), b, on: bnd.onL, ...(L.crates && L.crates.length ? { c: L.crates.map(C => Math.round(C.x)) } : null), ...(L.pulls && L.pulls.length ? { u: L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) });
   }
-  const bndTkd = () => (bnd.tkT > performance.now() ? { k: 1 } : null); // 跟房主说：我已经接手了
+  function bndTold(G, m) { // 别人告诉我了：时间、机关、每个人的位置都照他的
+    if (!bnd.rj || m.to !== me.id || m.lk !== bnd.lvKey || m.q !== bnd.rs || !m.b) return; bnd.rj = null; const L = bnd.L; if (m.e > bnd.t) { bnd.t = m.e; bnd.segT = {}; } for (const ch in m.on || {}) if (!bnd.onL[ch]) bnd.onL[ch] = m.on[ch];
+    if (m.c && L.crates) m.c.forEach((v, j) => { if (L.crates[j]) L.crates[j].x = v; }); if (m.u && L.pulls) m.u.forEach((v, j) => { if (L.pulls[j]) L.pulls[j].p = v; }); if (m.g && m.g.id && L.eggs && L.eggs.length) bndEggSet(m.g);
+    for (const M of L.movers) { if (M.v) M.y = bndLiftY(M, bnd.t); else M.x = bndMoverX(M, bnd.t); }
+    for (const id of G.ids) { const o = bnd.b[id], p = m.b[id]; if (!o || !p || id === me.id) continue; if (bndMine(id)) bndTake(G, p, id); else if (!o.seenAny) Object.assign(o, { x: p[0], y: p[1], px: p[0], py: p[1], tx: p[0], ty: p[1], tvx: 0, tvy: 0, g: !!(p[4] & 1), dead: p[4] & 16 ? 1 : 0, in: p[5] || null, q: p[10], jc: p[11] || 0, hk: p[12] || 0 }); }
+    if (m.b[me.id]) bndTake(G, m.b[me.id]); bndIndex(G);
+    const all = G.ids.map(id => bnd.b[id]).filter(Boolean), lone = all.filter(o => { const p = m.b[o.id], ls = bndLinks(o); return p && !o.in && bndMine(o.id) && (p[4] & 16 || p[10] !== bnd.rs || !(p[4] & 1) || (ls.length && ls.every(q => Math.hypot(q.x - o.x, q.y - o.y) > bnd.RM + 30))); }); for (const o of lone) if (bndJoin(G, o, all.filter(q => !lone.includes(q)))) o.dead = 0; /* 他记得的那个地方不能站（死了、在半空、离太远）：站去最近的队友旁边 */
+  }
+  function bndJoin(G, b, os) { // 站到最近、站得稳的队友旁边。回 true = 有搬
+    const cut = (bnd.L.segs[bnd.done] || {}).cut; let t = null, d = 1e9; for (const o of os) { if (!o || o === b || o.in || o.dead || !o.g || o.hk || o.on || (cut && bndGrp(bnd.G, o.id) !== bndGrp(bnd.G, b.id))) continue; /* 分两路的时候只可以去自己那一路 */ const q = Math.hypot(o.x - b.x, o.y - b.y); if (q < d) { d = q; t = o; } } if (!t) return false;
+    Object.assign(b, { x: t.x, y: t.y + t.hh - b.hh - 2, vx: 0, vy: 0, on: null, onM: -1, reel: null, fly: 0, hk: 0, g: false, inv: 1, q: bnd.rs, stT: 0, aT: 0, aD: null }); b.px = b.x; b.py = b.y; b.ais = {}; return true;
+  }
+  function bndTake(G, p, id = me.id) { // 房主帮我走过（我锁屏 / 断线 / 重开 app）：接着他走到的地方，不要回到我不见的那个位置（会一个人留在关了的门后面）
+    const o = bnd.b[id], M = p[8] ? bnd.L.movers[p[8] - 1] : null; if (!o || o.dead || p[4] & 16 || p[10] !== bnd.rs) return; const x = M ? M.x + p[9] : p[0];
+    Object.assign(o, { x, y: p[1], px: x, py: p[1], vx: p[2], vy: p[3], g: !!(p[4] & 1), in: p[5] || null, on: p[6] || null, onX: p[6] && bnd.b[p[6]] ? bnd.b[p[6]].x : 0, onM: p[8] ? p[8] - 1 : -1, fly: 0, reel: null, jc: p[11] || 0, hk: p[12] || 0, hkT: 0 }); if (id === me.id) bnd.tkT = performance.now() + 1500; bndIndex(G);
+  }
+  const bndTkd = () => (bnd.rj ? { w: 1 } : bnd.tkT > performance.now() ? { k: 1 } : null); // 跟房主说：我已经接手了（w = 我刚重开、还不知道自己在哪里）
   function bndStop() { if (!bnd) return; cancelAnimationFrame(bnd.raf); window.removeEventListener('keydown', bnd.kd); window.removeEventListener('keyup', bnd.ku); window.removeEventListener('pointerup', bnd.pu); window.removeEventListener('pointercancel', bnd.pu); bnd = null; }
   function bndSpot(G, L, i) { const cp = G.cp || 0, s = cp > 0 && L.segs[cp - 1] ? L.segs[cp - 1] : null; return { x: (s ? s.ax : L.spawn.x) + i * 12, y: (s ? s.ay : L.spawn.y) - 18 }; }
   function bndLoad(G) { // 新的一关（或这关重来）：大家回起点
     const L = (bnd.L = bndBuild(G.lv, G.n || G.ids.length, G.v, G.r)); bnd.RP = BND.ROPE * (L.rk || 1); bnd.RM = BND.MAX * (L.rk || 1); bnd.onC = {}; bnd.cut = null; bnd.cutP = 0; bnd.hintT = 0; bnd.lvKey = bndKey(G); bnd.t = 0; bnd.acc = 0; bnd.onL = {}; bnd.keyL = null; bnd.rs = G.rs || 0; bnd.rsT = -9; bnd.segT = {}; bnd.done = 0; bnd.fx = []; bnd.say = {}; bnd.ask = {}; bnd.aim = null; bnd.eatQ = 0; bnd.jq = 0;
-    bnd.gag = 0; bnd.fell = {}; bnd.stat = { eat: {}, ate: {} }; bnd.prevIn = {}; bnd.cam = null; bnd.msg = null; bnd.cpSent = -1; bnd.clearSent = 0; bnd.b = {};
-    G.ids.forEach((id, i) => { const p = bndSpot(G, L, i); bnd.b[id] = bndBody(id, p.x, p.y); });
+    bnd.gag = 0; bnd.fell = {}; bnd.egg = null; bnd.eggN = 0; bndBuildFix(G); bnd.stat = { eat: {}, ate: {} }; bnd.prevIn = {}; bnd.cam = null; bnd.msg = null; bnd.cpSent = -1; bnd.clearSent = 0; bnd.b = {};
+    G.ids.forEach((id, i) => { const p = bndSpot(G, L, i); bnd.b[id] = bndBody(id, p.x, p.y); bnd.b[id].q = bnd.rs; });
     bndIndex(G);
   }
+  const bndBuildFix = G => { if (bnd.L.v) bndOrdMix(G); };
   function bndRespawn(G) { // 有人掉下去：全队回存档点（每部手机搬自己算的那几个）
-    bnd.rs = G.rs || 0; bnd.rst = bnd.t; const L = bnd.L; bnd.cutP = 0; for (const k in bnd.onL) if (k[0] === '~') delete bnd.onL[k]; if (L.v) for (const T of L.tiles) T.c = T.gone = 0; bnd.onC = bndOn(G);
-    G.ids.forEach((id, i) => { const b = bnd.b[id]; if (!b) return; b.in = null; b.dead = 0; if (!bndMine(id)) return; const p = bndSpot(G, L, i); Object.assign(b, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, g: false, on: null, onM: -1, fly: 0, reel: null, q: bnd.rs, ais: {}, inv: 1.2 }); });
+    bnd.rs = G.rs || 0; bnd.rst = bnd.t; bnd.egg = null; const L = bnd.L; if (L.v) for (const U of L.pulls) if (!bnd.onL[U.ch]) U.p = 0; bnd.cutP = 0; for (const k in bnd.onL) if (k[0] === '~') delete bnd.onL[k]; if (L.v) for (const T of L.tiles) T.c = T.gone = 0; bnd.onC = bndOn(G);
+    G.ids.forEach((id, i) => { const b = bnd.b[id]; if (!b) return; b.in = null; b.dead = 0; if (!bndMine(id)) return; const p = bndSpot(G, L, i); Object.assign(b, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, g: false, on: null, onM: -1, fly: 0, reel: null, q: bnd.rs, ais: {}, inv: 1.2, hk: 0, hkC: 0 }); });
     bnd.msg = { h: bndDeadMsg(G), until: performance.now() + 1700 }; sfx.die(); bnd.aim = null;
   }
   function bndIndex(G) { // 谁在谁肚子里 → 每个人的「最外面那个身体」、一个身体里有几个人
@@ -255,12 +279,13 @@
     if (c.mx) { b.face = c.mx > 0 ? 1 : -1; b.walk += h * 12; }
     if (b.onM >= 0 && L.movers[b.onM]) { b.x += L.movers[b.onM].dx; b.y += L.movers[b.onM].dy || 0; } // 站在船 / 升降台上：跟着走
     if (b.inv > 0) b.inv -= h;
+    if (L.v && L.hooks.length && bndHang(G, b, h)) return;
     if (L.v) { b.nfT = Math.max(0, (b.nfT || 0) - h); if (b.on && !bndFirm(b)) { b.nf = (b.nf || 0) + h; if (b.nf > 0.4) { b.on = null; b.nf = 0; b.nfT = 0.7; b.g = false; b.coy = 0; } } else b.nf = 0; } // 踩着一个没站稳的人（网络慢的时候会互相踩着往上飞）：0.4 秒就掉下来
     if (b.on) { const o = bnd.b[b.on]; if (o && !o.in && !o.dead && o.on !== b.id && Math.abs(b.x - o.x) < b.hw + o.hw - 4 && Math.abs(b.y + b.hh - (o.y - o.hh)) < 18 && !(L.v && o.y - o.hh - b.hh < b.y - 1 && !bndFirm(o))) { b.x += o.x - b.onX; b.onX = o.x; b.y = o.y - o.hh - b.hh; b.py = b.y; b.vy = 0; b.g = true; } else { b.on = null; if (L.v) { b.g = false; if (b.ah) b.coy = 0; } } } // 站在别人头上：跟着走
     const links = L.v ? bndLinks(b).filter(o => Math.hypot(o.x - b.x, o.y - b.y) < bnd.RM + 260) : bndLinks(b), headed = G.ids.some(id => { const o = bnd.b[id]; return o && o.on === b.id && !o.in && !o.dead; });
     // 按住跳 = 沿着绳子爬向站稳的邻居（他在我上面，或者我在空中）
     b.jhT = c.jh ? b.jhT + h : 0; let reel = null;
-    if (c.jh && b.jhT > 0.2 && !(b.fly > 0)) {
+    if (c.jh && b.jhT > 0.2 && !(b.fly > 0) && !(L.v && L.hooks.length && !b.g && bndHookNear(b))) {
       let best = null; const near = L.v && links.some(o => o.g && Math.hypot(o.x - b.x, o.y - b.y) < 46); // 已经爬到一个人旁边了：不要又被另一边的人拉回去（一左一右原地抖）
       for (const o of links) { if (!o.g || (L.v && !bndFirm(o))) continue; if (near && o.y > b.y - 30 && (!c.mx || (o.x - b.x) * c.mx < -20)) continue; const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > bnd.RM + 60 || d < 46 || !(o.y < b.y - 30 || (!b.g && o.y < b.y + 24) || (L.v && !b.g && c.mx && ((o.x - b.x) * c.mx > 70 || b.reel === o.id) && o.y < b.y + 110) || (L.v && !b.g && b.wallP && b.reel === o.id && o.y < b.y + 110))) continue; const sc = o.y - (Math.sign(o.x - b.x) === b.face ? (L.v && c.mx ? 90 : 20) : 0); if (!best || sc < best.sc) best = { o, sc }; }
       if (best) reel = best.o;
@@ -268,7 +293,7 @@
     if (reel) { const dx = reel.x - b.x, dy = reel.y - 6 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx / d * BND.REEL; b.vy = dy / d * BND.REEL; if (b.wallP && Math.sign(dx) === b.wallP) b.vy = -BND.REEL; b.g = false; b.on = null; b.onM = -1; b.reel = reel.id; if (Math.abs(dx) > 4) b.face = dx > 0 ? 1 : -1; }
     else {
       if (b.reel) { const o = bnd.b[b.reel]; b.reel = null; const v0 = L.v && o && o.y < b.y - 16 ? -430 : -240; if (b.vy > v0) b.vy = v0; }
-      const tv = c.mx * BND.SPD * mf;
+      let tv = c.mx * BND.SPD * mf; if (L.v && b.g && c.mx < 0) for (const U of L.pulls) if (U.p < 1 && b.x > U.x0 && b.x < U.x1 && Math.abs(b.y + b.hh - U.y) < 8) tv *= b.x < U.x0 + 22 ? 0 : 0.04; // ⚓ 拉着绳子：走不动，只会往后挪
       if (b.g) { const a = 2600 * h; b.vx += clamp(tv - b.vx, -a, a); }
       else if (c.mx) { if (!(Math.abs(b.vx) > BND.SPD && Math.sign(tv) === Math.sign(b.vx))) { const a = (b.fly > 0 ? 500 : 1200) * h; b.vx += clamp(tv - b.vx, -a, a); } }
       else if (Math.abs(b.vx) <= BND.SPD && !(b.fly > 0)) b.vx *= Math.max(0, 1 - 2.5 * h);
@@ -276,7 +301,7 @@
       if (c.jp && b.coy > 0) {
         const air = L.v && (b.on ? !bndFirm(b) : b.hdT > 0 && !b.g); if (air && b.ah) { /* 在半空踩人只可以再跳一次，不然两个人可以一直往上飞 */ }
         else if (headed) { if (b.id === me.id && !bnd.auto) bndSay(b.id, '头上有人！'); }
-        else { if (air) b.ah = 1; b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (b.id === me.id) sfx.pop(); }
+        else { if (air) b.ah = 1; b.vy = -BND.JUMP * (fat ? 0.82 : 1); b.g = false; b.coy = 0; b.on = null; b.onM = -1; b.sq = 1; if (L.v && L.flips.length) b.jc = (b.jc || 0) + 1; if (b.id === me.id) sfx.pop(); }
       }
       b.vy = Math.min(1300, b.vy + BND.G * h);
     }
@@ -297,7 +322,7 @@
       }
     }
     let wind = 0; if (!fat && !reel) for (const w of L.winds) if (b.x > w.x && b.x < w.x + w.w && b.y > w.y && b.y < w.y + w.h) wind = -BND.WIND; // 风：瘦的被吹回去
-    if (L.v) { if (b.g) for (const B of L.belts) if (b.x > B.x && b.x < B.x + B.w && Math.abs(b.y + b.hh - B.y) < 5) wind += B.v; if (!fat) for (const F of L.fans) if (b.x > F.x - 4 && b.x < F.x + F.w + 4 && b.y > F.y && b.y < F.y + F.h + 20) { b.vy = Math.max(-300, b.vy - 3600 * h); if (b.vy < 0) b.g = false; } }
+    if (L.v) { if (b.g) for (const B of L.belts) if (b.x > B.x && b.x < B.x + B.w && Math.abs(b.y + b.hh - B.y) < 5) wind += B.v; if (!fat && !reel && L.curs.length) wind += bndCurAt(b.x, b.y, bnd.t); if (!fat) for (const F of L.fans) if (b.x > F.x - 4 && b.x < F.x + F.w + 4 && b.y > F.y && b.y < F.y + F.h + 20) { b.vy = Math.max(-300, b.vy - 3600 * h); if (b.vy < 0) b.g = false; } }
     bndMoveX(b, (b.vx + pull + wind) * h); bndMoveY(b, b.vy * h);
     if (L.v && b.g) for (const Q of L.springs) if (Math.abs(b.x - Q.x) < Q.w / 2 + 3 && Math.abs(b.y + b.hh - Q.y) < 6) { b.vy = -Q.v * (fat ? 0.86 : 1); b.g = false; b.on = null; b.coy = 0; b.sq = 1; Q.hit = bnd.t; bndFx('boing', Q.x, Q.y); if (b.id === me.id) { sfx.pop(); fx.vib(20); } break; }
     for (const o of links) { // 绳子到底
@@ -316,7 +341,7 @@
     for (const d of L.doors) if (d.lock && !on[d.ch] && kh && bnd.root[kh] === b.id && b.x + b.hw > d.x - 8 && b.x < d.x + 40 && b.y > d.y) bndEvent({ k: 'on', ch: d.ch });
     if (fat && b.g) for (const p of L.plates) if (p.heavy && !on[p.ch] && Math.abs(b.x - p.x) < p.w / 2 + b.hw - 4 && Math.abs(b.y + b.hh - p.y) < 8) bndEvent({ k: 'on', ch: p.ch });
     if (L.coin && !on['$'] && Math.abs(b.x - L.coin.x) < 34 && Math.abs(b.y - L.coin.y) < 38) bndEvent({ k: 'on', ch: '$' });
-    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndHurt(G, b, h); }
+    if (L.v) { b.hdT = b.on ? 0.3 : Math.max(0, (b.hdT || 0) - h); if (b.g && !b.on) { b.ah = 0; b.hdT = 0; } bndLost(G, b, h); bndUnstick(G, b, h); bndAlone(G, b, h); bndHurt(G, b, h); }
     if (b.y > L.kill && !b.dead) { b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); }
   }
   function bndInside(G, b, h) { // 我算的人在别人肚子里：跟着走；左右 = 捣乱，连按 3 下跳 = 逃出来
@@ -338,7 +363,7 @@
     const hd = bnd.b[by]; if (!hd || hd === o || o.in || o.dead || hd.dead || bndKid(G, by)) return false;
     let r = hd, k = 0; while (r && r.in && k++ < 9) { if (r.in === o.id) return false; r = bnd.b[r.in]; } // by 在 o 的肚子里：不可以
     if (Math.hypot(hd.x - o.x, hd.y - o.y) > BND.EAT + 90) return false;
-    o.in = by; o.on = null; o.onM = -1; o.vx = o.vy = 0; o.g = false; o.reel = null; o.esc = 0; o.fly = 0; o.x = hd.x; o.y = hd.y; hd.mouth = 1; bndFx('gulp', hd.x, hd.y); sfx.eat(); if (o.id === me.id) fx.vib(40);
+    o.in = by; o.on = null; o.onM = -1; o.vx = o.vy = 0; o.g = false; o.reel = null; o.esc = 0; o.fly = 0; o.hk = 0; o.x = hd.x; o.y = hd.y; hd.mouth = 1; bndFx('gulp', hd.x, hd.y); sfx.eat(); if (o.id === me.id) fx.vib(40);
     bndIndex(G); bndSendBody(o); return true;
   }
   function bndSpit(G, b, ang, pw) { // ang 弧度（0 = 右、负的 = 往上），pw 0.4–1
@@ -348,13 +373,14 @@
     if (bndMine(kid)) bndFly(G, m); else bndNow(m);
     return true;
   }
-  function bndFly(G, m) { const o = bnd.b[m.id]; if (!o || o.in !== m.by) return; const v = BND.SPIT * clamp(+m.p || 0.6, 0.4, 1); Object.assign(o, { in: null, x: m.x, y: m.y, px: m.x, py: m.y, vx: Math.cos(m.a) * v, vy: Math.sin(m.a) * v, fly: 1.2, g: false, on: null, onM: -1, cd: 0.3, reel: null }); bndIndex(G); bndSendBody(o); }
+  function bndFly(G, m) { const o = bnd.b[m.id]; if (!o || o.in !== m.by) return; const v = BND.SPIT * clamp(+m.p || 0.6, 0.4, 1); Object.assign(o, { in: null, x: m.x, y: m.y, px: m.x, py: m.y, vx: Math.cos(m.a) * v, vy: Math.sin(m.a) * v, fly: 1.2, g: false, on: null, onM: -1, cd: 0.3, reel: null, hk: 0 }); bndIndex(G); bndSendBody(o); }
   const bndAim = aim => { const vy = Math.sqrt(2 * BND.G * aim.up), t = vy / BND.G, vx = aim.dx / t; return { a: Math.atan2(-vy, vx), p: clamp(Math.hypot(vx, vy) / BND.SPIT, 0.4, 1) }; }; // 最高点在 (dx, up) 的抛物线
 
   // ───── 一次性的事：红板 / 大门 / 钥匙 / 掉下去（自己先算，房主存进 st.g）─────
   function bndEvent(e) { bndApply(e); if (bnd.local || role === 'host') bndCommit(e); else bndNow({ t: 'bnde', e, lk: bnd.lvKey }); }
-  function bndApply(e) { if (e.k === 'on' && e.ch[0] === '~' && e.q !== bnd.rs) return; if (e.k === 'on' && !bnd.onL[e.ch]) { bnd.onL[e.ch] = Math.max(0.01, e.t || 1); if (e.ch === '$') { sfx.big(); bnd.msg = { h: '🥭 拿到芒果！<small>多一颗星</small>', until: performance.now() + 1700 }; if (bnd.L.coin) bndFx('hit', bnd.L.coin.x, bnd.L.coin.y); } else sfx.rope(); } if (e.k === 'key' && !bnd.keyL) { bnd.keyL = e.id; sfx.ok(); } }
+  function bndApply(e) { if (e.k === 'egg') { bndEggSet(e); return; } if (e.k === 'on' && e.ch[0] === '~' && e.q !== bnd.rs) return; if (e.k === 'on' && !bnd.onL[e.ch]) { bnd.onL[e.ch] = Math.max(0.01, e.t || 1); if (e.ch === '$') { sfx.big(); bnd.msg = { h: '🥭 拿到芒果！<small>多一颗星</small>', until: performance.now() + 1700 }; if (bnd.L.coin) bndFx('hit', bnd.L.coin.x, bnd.L.coin.y); } else sfx.rope(); } if (e.k === 'key' && !bnd.keyL) { bnd.keyL = e.id; sfx.ok(); } }
   function bndCommit(e) {
+    if (e.k === 'egg') return; // 星核在谁手上不用存：大家的位置包里都有带
     const lk = bnd.lvKey; let bump = false;
     if (e.k === 'fall') { const fk = e.id + ':' + e.q; if (bnd.fell[fk] || e.q !== bnd.rs) return; bnd.fell[fk] = 1; bump = bnd.t - bnd.rsT > 0.8; if (bump) bnd.rsT = bnd.t; }
     bndSave(st => { const g = st.g; if (!g || bndKey(g) !== lk || g.ph !== 'play') return false;
@@ -365,13 +391,13 @@
   }
 
   // ───── 网络：送自己算的身体、收别人的 ─────
-  const bndPack = o => { const M = o.onM >= 0 && bnd.L.movers[o.onM]; return [Math.round(o.x), Math.round(o.y), Math.round(o.vx), Math.round(o.vy), (o.g ? 1 : 0) | (o.face > 0 ? 2 : 0) | (o.inp ? 4 : 0) | (o.ai ? 8 : 0) | (o.dead ? 16 : 0) | (o.fly > 0 ? 32 : 0) | (o.wig ? 64 : 0) | (o.reel ? 128 : 0) | (o.mouth > 0.5 ? 256 : 0), o.in || 0, o.on || 0, o.on && bnd.b[o.on] ? Math.round(o.x - bnd.b[o.on].x) : 0, M ? o.onM + 1 : 0, M ? Math.round(o.x - M.x) : 0, o.q || 0]; };
-  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 2, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
+  const bndPack = o => { const M = o.onM >= 0 && bnd.L.movers[o.onM]; return [Math.round(o.x), Math.round(o.y), Math.round(o.vx), Math.round(o.vy), (o.g ? 1 : 0) | (o.face > 0 ? 2 : 0) | (o.inp ? 4 : 0) | (o.ai ? 8 : 0) | (o.dead ? 16 : 0) | (o.fly > 0 ? 32 : 0) | (o.wig ? 64 : 0) | (o.reel ? 128 : 0) | (o.mouth > 0.5 ? 256 : 0), o.in || 0, o.on || 0, o.on && bnd.b[o.on] ? Math.round(o.x - bnd.b[o.on].x) : 0, M ? o.onM + 1 : 0, M ? Math.round(o.x - M.x) : 0, o.q || 0, o.jc || 0, o.hk || 0]; };
+  function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 3, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) }, ...(bnd.rj ? { w: 1 } : null) }); }
   function bndSendAll(G) {
     if (bnd.local) return; const mineB = bnd.b[me.id];
-    const cx = role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null;
-    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 2, ...cx, ...bndTkd() });
-    if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk }); }
+    const cx = { ...(role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null), ...(role === 'host' && bnd.L.pulls && bnd.L.pulls.length ? { u: bnd.L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(role === 'host' && bnd.L.multi && bnd.L.multi.some(M => M.ord && !bndOn(G)[M.ch]) ? { o: bnd.L.plates.map(p => (p.no && p.dn && p.ok ? 1 : 0)).join('') } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) };
+    if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 3, ...cx, ...bndTkd() });
+    if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk, ...(bnd.rj ? { w: 1 } : null) }); }
   }
   function bndNetBody(G, id, p, fromHost, tk) {
     const o = bnd.b[id]; if (!o) return; if (id === me.id) { if (fromHost && tk) bndTake(G, p); return; }
@@ -380,7 +406,7 @@
     const f = p[4], wasIn = o.in, M = p[8] ? bnd.L.movers[p[8] - 1] : null;
     o.tx = M ? M.x + p[9] : p[0]; o.ty = p[1]; o.tvx = p[2]; o.tvy = p[3]; o.mRel = M ? { i: p[8] - 1, x: p[9] } : null;
     o.g = !!(f & 1); o.face = f & 2 ? 1 : -1; o.inp = f & 4 ? 1 : 0; o.ai = f & 8 ? 1 : 0; o.dead = f & 16 ? 1 : 0; o.fly = f & 32 ? 0.3 : 0; o.wig = f & 64 ? 1 : 0; o.reel = f & 128 ? 1 : null; if (f & 256) o.mouth = 1;
-    o.in = p[5] || null; o.on = p[6] || null; o.ox = p[7]; o.at = performance.now();
+    o.jc = p[11] || 0; o.hk = p[12] || 0; o.in = p[5] || null; o.on = p[6] || null; o.ox = p[7]; o.at = performance.now();
     if (o.in !== wasIn) { if (o.in) { const hd = bnd.b[o.in]; if (hd) { hd.mouth = 1; bndFx('gulp', hd.x, hd.y); sfx.eat(); } } bndIndex(G); }
     if ((wasIn && !o.in) || p[10] !== o.q || Math.hypot(o.tx - o.x, o.ty - o.y) > 240) { o.x = o.px = o.tx; o.y = o.py = o.ty; }
     o.q = p[10]; if (o.dead && !o.wasD) bndFx('die', o.x, o.y); o.wasD = o.dead;
@@ -436,10 +462,12 @@
         if (b === T) { if (kid) { if (b.cd <= 0) { bndSay(b.id, '呸！', 1); bndSpit(G, b, -1.3, 0.7); bnd.gag = 1; } } else if (Math.hypot(V.x - b.x, V.y - b.y) < BND.EAT - 8) { if (A.ecd <= 0) { bndEat(G, b, V.id); A.ecd = 0.6; } } else go(V.x, 20); return; }
         if (b === V) return; }
     }
-    if (L.v && b.on && bnd.b[b.on] && b.g && (A.still > 0.3 || A.off > bnd.t) && sg.k !== 'stack' && sg.how !== 'stack') { if (!(A.off > bnd.t)) { A.off = bnd.t + 0.5; A.offN = bnd.t - (A.offT || 0) < 2.5 ? (A.offN || 0) + 1 : 0; A.offT = bnd.t; } const o = bnd.b[b.on], f = o.y + o.hh, s = A.offN > 3 && A.offN % 8 > 3 ? 1 : L.dyn.length ? -1 : b.x >= o.x ? 1 : -1; /* 走了几次都下不来（绳子拉住）：换另一边 */ c.mx = bndSolid(o.x + s * 36, f + 5) ? s : -s; return; } // 站在别人头上挡着他跳：自己走下来
+    if (bnd.egg && L.eggs.length && bndEggAI(G, b)) return;
+    if (L.v && b.on && bnd.b[b.on] && b.g && (sg.k !== 'hook' || b.x < sg.wx + 8) && sg.k !== 'cur' && sg.k !== 'flip' && (A.still > 0.3 || A.off > bnd.t) && sg.k !== 'stack' && sg.how !== 'stack') { if (!(A.off > bnd.t)) { A.off = bnd.t + 0.5; A.offN = bnd.t - (A.offT || 0) < 2.5 ? (A.offN || 0) + 1 : 0; A.offT = bnd.t; } const o = bnd.b[b.on], f = o.y + o.hh, s = A.offN > 3 && A.offN % 8 > 3 ? 1 : L.dyn.length ? -1 : b.x >= o.x ? 1 : -1; /* 走了几次都下不来（绳子拉住）：换另一边 */ c.mx = bndSolid(o.x + s * 36, f + 5) ? s : -s; return; } // 站在别人头上挡着他跳：自己走下来
     // 我先过了、别人还没过：站好等（过了门的要帮后面踩板）
     if (k > kd) {
-      const gs = segs[kd];
+      const gs = segs[kd]; if (gs.k === 'flip') { if (kid && roots.every(o => o.g)) { spitDef(); return; } if (bndRider(G, b)) { c.mx = 0; return; } if (!b.g && !b.fly && b.x < gs.ax + 60 && Math.abs(b.y + b.hh - gs.ay) < 170) { const d = gs.ax - 8 - b.x - b.vx * 0.19; c.mx = Math.abs(d) < 6 ? 0 : d > 0 ? 1 : -1; return; } /* 刚跳过来：落在最前面那一格，不要冲到别人头上 */ if (b.on && b.g) { const o = bnd.b[b.on], f = o.y + o.hh; c.mx = bndSolid(o.x + 36, f + 5) && !bndLinks(b).some(q => b.x - q.x > 284) && !(A.still > 1.5 && A.still % 2 < 1 && bndSolid(o.x - 36, f + 5)) ? 1 : -1; return; } if (!bndFlipSwap(G, b, gs, roots)) { const w0 = bndLinks(b).filter(o => !bndPast(gs, o)); go(k > kd + 1 ? after(k - 1) : w0.length ? clamp(Math.min(...w0.map(o => o.x)) + 244, gs.ax + 25, gs.ax + 62) : gs.ax + 46 + i * 10, 4); c.jp = 0; } /* 他跳过来的时候我往里面让开，才不会落在我头上 */ return; }
+      if (gs.k === 'hook') { if (kid) spitDef(); go(k > kd + 1 ? after(k - 1) : gs.ax + (bndLinks(b).some(o => !bndPast(gs, o)) ? 0 : 40 + i * 10), 6); return; } /* 别人还在红蓝板上：我不可以跳 */
       if (gs.k === 'plate' && roots.some(o => o.x < gs.dx + 26)) { const h2 = aiRoots.find(o => o.x > gs.dx + 26), held = roots.some(o => o !== b && o.g && Math.abs(o.x - gs.p2) < 24); if (h2 === b && !held) { go(gs.p2, 4); return; } }
       if (go(after(k - 1), 6) && kid && (!L.v || gs.k !== 'toss' || (A.sw = (A.sw || 0) + h) > 7 || !bndLinks(b).some(o => !bndPast(gs, o)))) spitDef(); return; // 过了大坑还含着人：等绳子那边的人也爬过来才吐，不然会把他拉回坑里
     }
@@ -525,7 +553,7 @@
     const on = bndOn(G), pressed = {};
     for (const p of L.plates) { let dn = 0; for (const id of G.ids) { const o = bnd.b[id]; if (!o || o.in || o.dead || !o.g) continue; if (Math.abs(o.x - p.x) < p.w / 2 + o.hw - 4 && Math.abs(o.y + o.hh - p.y) < 8 && (!p.heavy || (bnd.mass[id] || 1) > 1)) dn = 1; } if (dn && !p.dn && !on[p.ch]) sfx.tick(); p.dn = dn || (p.heavy && on[p.ch]) ? 1 : 0; if (dn) pressed[p.ch] = 1; }
     bndWorld(G, h);
-    for (const d of L.doors) { if (d.hold) { if (pressed[d.ch]) d.tm = d.hold; else d.tm = Math.max(0, (d.tm || 0) - h); } const want = d.shut ? (on[d.ch] ? 0 : 1) : on[d.ch] || (!d.latch && (pressed[d.ch] || d.tm > 0)) ? 1 : 0; d.open += clamp(want - d.open, -h * 4, h * 5); }
+    for (const d of L.doors) { if (d.hold) { if (pressed[d.ch]) d.tm = d.hold; else d.tm = Math.max(0, (d.tm || 0) - h); } const want = d.pull != null && !on[d.ch] ? L.pulls[d.pull].p * 0.7 : d.shut ? (on[d.ch] ? 0 : 1) : on[d.ch] || (!d.latch && (pressed[d.ch] || d.tm > 0)) ? 1 : 0; d.open += clamp(want - d.open, -h * 4, h * 5); }
     bnd.sol = bndExtraSol(L.solids.concat(L.doors.filter(d => d.open < 0.8), L.movers.map((M, i) => ({ x: M.x, y: M.y, w: M.w, h: M.h, mi: i, ow: M.ow }))));
     for (const id of G.ids) {
       const b = bnd.b[id]; if (!b || !bndMine(id)) continue;
@@ -551,7 +579,7 @@
     g.n = g.ids.length;
   }
   function bndMutRestart(st) { const g = st.g; g.vote = {}; g.on = {}; g.key = null; g.cp = 0; g.rs = 0; g.lf = 0; g.cf = 0; g.rn = (g.rn || 0) + 1; g.ph = 'play'; }
-  function bndMutGo(st, lv) { const g = st.g; if (lv >= 40) g.r = 2; g.lv = clamp(lv, 0, bndCnt(g) - 1); g.tt = 0; bndMutRestart(st); for (const id in g.falls) delete g.falls[id]; } // 房主选关
+  function bndMutGo(st, lv) { const g = st.g; if (lv >= 40) g.r = 3; g.lv = clamp(lv, 0, bndCnt(g) - 1); g.tt = 0; bndMutRestart(st); for (const id in g.falls) delete g.falls[id]; } // 房主选关
   function bndWarp(lv) { if (role === 'host') bndSave(st => { const g = st.g; if (!g || !g.v || g.ph === 'over') return false; bndMutGo(st, lv); }, saveSure); }
   function bndEnd() { if (role === 'host') bndSave(st => { const g = st.g; if (!g || g.ph !== 'play') return false; g.ph = 'over'; const hum = g.ids.filter(id => !isBot(id)); if ((g.res || []).some(r => r && !r.skip) && hum.length) awardTeam(st, hum, 2); }, saveSure); } // 收工：看成绩
   function bndVote(kind) { // 投票：这关重来 / 跳过（房主按了马上算；其他人过半才算）
@@ -590,7 +618,7 @@
     bndSmooth(G, dt, now);
     if (bnd.aim && bnd.aim.src === 'key') { const A = bnd.aim, K = bnd.keys, rt = Math.cos(A.a) >= 0; if ((K.l && rt) || (K.r && !rt)) A.a = -Math.PI - A.a; A.a = clamp(A.a + ((K.dn ? 1 : 0) - (K.u ? 1 : 0)) * dt * 1.8 * (Math.cos(A.a) >= 0 ? 1 : -1), -Math.PI, 0); A.p = 0.8; } // 键盘瞄准：W S 调高低
     bndNote(G);
-    if (bnd.local || role === 'host') bndHost(G);
+    bndAsk(G, now); if (bnd.local || (role === 'host' && !bnd.rj)) bndHost(G);
     if (!bnd.local && now - (bnd.sent || 0) >= BND.SEND && G.ph === 'play') { bnd.sent = now; bndSendAll(G); }
     for (const f of bnd.fx) f.t += dt; bnd.fx = bnd.fx.filter(f => f.t < 0.6);
     bndDraw(G, now, dt); bndHud(G, now);
@@ -610,6 +638,8 @@
       const L = bnd.L, hk = bndKey(G) + '|' + bnd.done; if (bnd.hk !== hk) { bnd.hk = hk; bnd.hkT = now; }
       if (L.dark) { const lp = bndLamp(G); chips.unshift(`<i style="background:rgba(255,212,59,.95);color:#3a2300">🔦 ${lp === me.id ? '你拿灯！带大家走' : esc(pname(lp).slice(0, 5)) + ' 拿灯，跟着他'}</i>`); }
       if (bnd.cut && meB) chips.unshift(bndGrp(G, me.id) ? '<i style="background:#2f6fe0;font-size:13px">🔵 你走下面</i>' : '<i style="background:#e03e4c;font-size:13px">🔴 你走上面</i>');
+      const os = L.segs[bnd.done]; if (os && os.ord && !bndOn(G)[os.ch]) { const s = bndSeer(G, os); chips.unshift(s === me.id ? '<i style="background:#ffd24a;color:#3a2300;font-size:13px">👀 只有你看到号码！喊给大家听</i>' : bndSeeNo(G, os) ? '<i style="background:#ffd24a;color:#3a2300">🔢 照号码踩：1 先上</i>' : `<i style="background:#7a4fe0;font-size:13px">👂 ${esc(pname(s).slice(0, 5))} 看到号码，听他喊</i>`); }
+      if (bnd.egg && L.eggs.length) { const mine = bnd.egg.id === me.id, lf = Math.max(0, Math.ceil(L.eggs[bnd.egg.j].T - (bnd.t - bnd.egg.t))); chips.unshift(mine ? `<i style="background:${lf < 3 ? '#e0243c' : '#f08a00'};font-size:13px">☄️ 在你手上 ${lf}！快碰队友</i>` : `<i style="background:#2b6fc4">☄️ 在 ${esc(pname(bnd.egg.id).slice(0, 5))} 手上 ${lf}</i>`); }
       if ((G.cf || 0) >= 3 || now - bnd.hkT > 75000) chips.push(`<i class="hint">💡 ${BND_L2[G.lv].h}</i>`);
       if ((G.cf || 0) >= 7) chips.push(`<button data-bndskip="1">太难了？${role === 'host' ? '跳过这关' : '投票跳过'} ⏭</button>`);
     }
@@ -646,14 +676,14 @@
     }
     const rs = res.map((r, j) => [r, j]).filter(x => x[0]), ok = rs.filter(x => !x[0].skip), stars = ok.reduce((s, x) => s + x[0].s, 0), tt = ok.reduce((s, x) => s + x[0].t, 0), fa = { ...(g.fa || {}) }; if (!(res[g.lv] && !res[g.lv].skip)) for (const id in g.falls || {}) fa[id] = (fa[id] || 0) + g.falls[id];
     const topOf = o => { const e = Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]; return e ? `${esc(pname(e[0]))}（${e[1]} 次）` : '没有人'; }, fin = g.lv % 8 === 7 && res[g.lv], all = fin && g.lv === bndCnt(g) - 1 && !res[g.lv].skip, nc = fin && g.lv < bndCnt(g) - 1 ? g.lv + 1 : -1;
-    return `<div class="bnd-card" id="bndOver"><h3>${all ? '👑 你们走完全部 48 关！' : fin ? `${C.i} 第 ${ch + 1} 章打完！` : `🪢 今天过了 ${ok.length} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${Math.max(1, rs.length) * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
+    return `<div class="bnd-card" id="bndOver"><h3>${all ? `👑 你们走完全部 ${BND_BUILT} 关！` : fin ? `${C.i} 第 ${ch + 1} 章打完！` : `🪢 今天过了 ${ok.length} 关`}</h3><div class="bnd-st">⭐ ${stars}<small style="font-size:14px;letter-spacing:0"> / ${Math.max(1, rs.length) * 3}</small></div><p>总时间 ${bndFmt(tt)} · ${g.ids.length} 个人绑在一起</p>
       ${nc >= 0 ? `<div class="bnd-nx"><b>${BND_CH[ch + 1].i} 第 ${ch + 2} 章：${BND_CH[ch + 1].n}</b><br>${BND_CH[ch + 1].s}</div>` : ''}${host ? `<div class="bnd-2"><button class="btn" id="bndLobby">回大厅</button><button class="btn gold" id="bndAgain">${nc >= 0 ? '下一章 ▶' : all ? '再走一次' : '继续玩 ▶'}</button></div>` : '<p>等房主按继续</p>'}
       <div class="bnd-aw"><span>🕳️ 害大家最多：<b>${topOf(fa)}</b></span><span>🫃 被吞最多：<b>${topOf(g.eat)}</b></span><span>😋 最爱吞人：<b>${topOf(g.ate)}</b></span></div>
       ${rs.map(([r, j]) => `<div class="bnd-row"><span>${j + 1} ${esc(BND_L2[j].n)}</span><b>${r.skip ? '跳过' : (r.b & 8 ? '👑 ' : '') + '⭐'.repeat(r.s) + ' ' + bndFmt(r.t)}</b></div>`).join('')}</div>`;
   }
   function bndSetup(V) {
     const g = V.g, key = V.gid + ':' + g.seed; if (bnd && bnd.key === key) return bnd; bndStop();
-    bnd = { key, canvas: document.createElement('canvas'), b: {}, L: null, lvKey: '', t: 0, acc: 0, last: performance.now(), keys: {}, mv: 0, tmv: 0, tj: null, jh: false, jq: 0, eatQ: 0, aim: null, fx: [], say: {}, ask: {}, onL: {}, keyL: null, rs: 0, speed: 1, auto: 0, local: false, root: {}, mem: {}, mass: {}, sol: [], segT: {}, done: 0, stat: { eat: {}, ate: {} }, prevIn: {}, fell: {} };
+    bnd = { key, canvas: document.createElement('canvas'), b: {}, L: null, lvKey: '', t: 0, acc: 0, last: performance.now(), keys: {}, mv: 0, tmv: 0, tj: null, jh: false, jq: 0, eatQ: 0, aim: null, fx: [], say: {}, ask: {}, onL: {}, keyL: null, rs: 0, speed: 1, auto: 0, local: false, root: {}, mem: {}, mass: {}, sol: [], segT: {}, done: 0, stat: { eat: {}, ate: {} }, prevIn: {}, fell: {}, rj: { at: 0 } };
     bnd.kd = e => { const k = (e.key || '').toLowerCase(); if (e.repeat || !bnd) return; const aimK = bnd.aim && bnd.aim.src === 'key';
       if (k === 'a' || k === 'arrowleft') bnd.keys.l = 1; else if (k === 'd' || k === 'arrowright') bnd.keys.r = 1;
       else if (k === 'w' || k === 'arrowup' || k === ' ') { e.preventDefault(); if (aimK) bnd.keys.u = 1; else { bnd.keys.j = 1; bnd.jq = 1; } }
@@ -672,8 +702,8 @@
   }
 
   GAMES.bond = {
-    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子闯 48 关：踩头、吞队友、躲岩浆、剪断绳子分两路', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
-    how: '全部人绑在一条橡皮绳上，要全部人走进 🚪 才过关。一共 48 关、6 章，越来越难；进度会记住，明天可以接着玩。◀ ▶ 走，⬆ 跳，可以站在别人头上。按住 ⬆ = 沿着绳子爬向站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、风吹不动）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准，放手把他吐上高台、吐过大坑。被吞的人连按 3 下 ⬆ 逃出来。每一章有新机关：碎板、输送带、压扁机、大箱子、升降台、喷火、弹床、岩浆、关灯、剪断绳子分两路走。有人碰到危险，全队马上回到上一个存档点，没有次数限制。每关 3 颗 ⭐：过关、限时、拿到 🥭；没有人掉下去就有 👑。卡住会有提示，也可以按右上角 ⋯ 重来 / 跳过 / 选关。一个人玩会加 2 个电脑队友。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
+    icon: '🪢', name: '绑在一起', sub: '大家绑一条绳子闯 72 关：踩头、吞队友、躲岩浆、抓吊环、传星核', tags: ['合作', '动作'], color: '#f08c00', min: 1, max: 8, chips: false, full: true,
+    how: '全部人绑在一条橡皮绳上，要全部人走进 🚪 才过关。一共 72 关、9 章，越来越难；进度会记住，明天可以接着玩。◀ ▶ 走，⬆ 跳，可以站在别人头上。按住 ⬆ = 沿着绳子爬向站稳的队友（他在你上面，或者你在半空）。😋 = 把旁边的人吞进肚子：你会变胖（走慢、跳矮，但压得下 🔴 红板、风吹不动）。肚子里有人时点一下 😋 = 往前吐；按住拖 = 瞄准，放手把他吐上高台、吐过大坑。被吞的人连按 3 下 ⬆ 逃出来。每一章有新机关：碎板、输送带、压扁机、大箱子、升降台、喷火、弹床、岩浆、关灯、剪断绳子分两路走、会换方向的海流、谁一跳就换色的板、只有一个人看得到的号码、吊环、烫手的星核。有人碰到危险，全队马上回到上一个存档点，没有次数限制。每关 3 颗 ⭐：过关、限时、拿到 🥭；没有人掉下去就有 👑。卡住会有提示，也可以按右上角 ⋯ 重来 / 跳过 / 选关。一个人玩会加 2 个电脑队友。电脑键盘：A D 走，W / 空格跳，J 吞 / 吐（按住 J 用 W S 调方向）。',
     defaults: { lv: 0 }, // 0 = 从上次打到的那关继续
     settings(V) { const o = gopt(V, 'bond'), at = bndNextAt(), lv = +o.lv ? clamp(+o.lv, 1, BND_BUILT) - 1 : at, l = BND_L2[lv], b = bndProg().best[lv]; return `<label>从哪一关开始</label><div class="bnd-pick" style="--c:${BND_CH[Math.floor(lv / 8)].c}"><small>${lv === at ? '▶ 接着上次' : '你选了'}</small><b>第 ${lv + 1} 关 · ${esc(l.n)}</b><p>${esc(l.goal)}</p>${b && b[1] ? `<i>最快 ${bndFmt(b[1])} · ${b[2] ? `掉下去 ${b[2]} 次` : '没人掉下去'}</i>` : ''}</div>${bndMap(lv, i => `data-opt="bond:lv:${i + 1}"`)}<p class="hint">进度存在每个人的手机。没打过的也可以直接选。</p>`; },
     start(st, ids) {
@@ -682,18 +712,20 @@
       if (ids.filter(id => !isBot(id)).length <= 1 && !o.min2) while (ids.length < 3) ids.push(bot()); // 一个人玩：加电脑队友，凑 3 个
       while (ids.length < 2) ids.push(bot());
       const w = bndWant && Date.now() - bndWant.at < 20000 ? bndWant.lv : +o.lv ? +o.lv - 1 : bndNextAt(), lv = clamp(w, 0, BND_BUILT - 1); if (st.opts && st.opts.bond) st.opts.bond.lv = 0; // 选过一次就回到「接着上次」
-      return { v: 2, r: 2, l0: lv, pg: bndProg().best, ids, n: ids.length, seed: Math.floor(Math.random() * 1e9), lv, ph: 'play', cp: 0, rs: 0, rn: 0, lf: 0, on: {}, key: null, falls: {}, eat: {}, ate: {}, res: [], vote: {}, t0: Date.now() };
+      return { v: 2, r: 3, l0: lv, pg: bndProg().best, ids, n: ids.length, seed: Math.floor(Math.random() * 1e9), lv, ph: 'play', cp: 0, rs: 0, rn: 0, lf: 0, on: {}, key: null, falls: {}, eat: {}, ate: {}, res: [], vote: {}, t0: Date.now() };
     },
     view: st => st.g, stop: bndStop,
     onMsg(m) {
       const G = bndG(); if (!bnd || !G || !bnd.L) return;
       if (m.t === 'bndm' || m.t === 'bndb') {
-        if (m.lk !== bnd.lvKey) return;
-        if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); } // 时间跟房主对（船的位置才会一样）
-        if (m.t === 'bndm' && G.r && !m.r && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
+        if (m.lk !== bnd.lvKey || (m.w && !bnd.rj && bnd.t > 3)) return;
+        if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); if (m.u && bnd.L.pulls) m.u.forEach((v, j) => { const U = bnd.L.pulls[j]; if (U && U.p < 1) U.p += (v - U.p) * 0.3; }); if (m.o && bnd.L.plates) bnd.L.plates.forEach((p, j) => { if (p.no && p.dn) { if (m.o[j] === '1') p.ok = 1; else if (p.ok && bnd.t - p.dt > 1.8) p.ok = 0; } }); } // 号码踩对没有：听房主的，不然每部手机看到的先后不一样，门永远不开。 时间跟房主对（船的位置才会一样）
+        if (m.g && bnd.L.eggs && bnd.L.eggs.length && m.g.id) bndEggSet(m.g);
+        if (m.t === 'bndm' && G.r && (!m.r || (G.lv >= 48 && m.r < 3)) && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
         if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false, m.k); else for (const id in m.b) bndNetBody(G, id, m.b[id], true, m.id === S.hostId);
         return;
       }
+      if (m.t === 'bndw') { bndTell(G, m); return; } if (m.t === 'bndr') { bndTold(G, m); return; }
       if (m.t === 'bndx') { const o = bnd.b[m.id]; if (o && bndMine(m.id)) bndGoIn(G, o, m.by); return; }
       if (m.t === 'bnds') { if (bndMine(m.id)) bndFly(G, m); const hd = bnd.b[m.by]; if (hd && !bndMine(m.by)) { hd.mouth = 1; bndFx('spit', hd.x, hd.y, m.a); sfx.whoosh(); } return; }
       if (m.t === 'bnde') { if (m.lk !== bnd.lvKey || !m.e) return; bndApply(m.e); if (role === 'host') bndCommit(m.e); return; }

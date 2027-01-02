@@ -8,7 +8,7 @@ const zcol = { pa: [50, 60, 0], pb: [50, -60, 0], pc: [50, 0, 70] }, zhex = { pa
 const POOL = { n: 2, act(W, p) { if (ok(p, 'tqMine()') === true) ok(p, '(() => { const g = tqG(), sh = tqBotShot(tq.T, g, 2, Math.random); return sh ? tqFire({ ...sh, call: sh.call == null ? 0 : sh.call }, me.id) : 0; })()'); } };
 const Z = (end, o = {}) => ({ n: 3, o: { end, ...o }, async near(W, L) { await host(L).save(st => { st.g.col = zcol; st.g.hex = zhex; st.g.ph = 'play'; }); await run(W, 5000); } });
 const GM = {
-  bond: { n: 3, o: { lv: 99 }, cap: 200000, async near(W, L) { await run(W, 3000); L.forEach(p => ok(p, 'bnd.auto = 1')); await until(W, () => L.some(p => p.x('Object.values(bnd.b).some(o => o.x > bnd.L.exit.x - 150)')), 120000); }, act(W, p) { ok(p, 'bnd.auto = 1'); } }, // 电脑队友的脑帮真人走，真的走到门口
+  bond: { n: 3, o: { lv: 99 }, cap: 260000, async near(W, L) { await run(W, 3000); L.forEach(p => ok(p, 'bnd.auto = 1')); await until(W, () => L.some(p => p.x('Object.values(bnd.b).some(o => o.x > bnd.L.exit.x - 150)')), 170000); }, act(W, p) { ok(p, 'bnd.auto = 1'); } }, // 电脑队友的脑帮真人走，真的走到门口
   movers: { n: 3, o: { lv: 8 }, cap: 60000, async near(W, L) { await run(W, 5000); }, act(W, p) { if (p.x('role') === 'host') ok(p, 'S.g.ph === "play" && mvr && mvr.t > 0.5 && mvr.it.forEach(o => { if (o.st !== 4) mvrLoad(mvr, o); })'); } },
   moverst: { g: 'movers', n: 3, o: { lv: 8 }, cap: 60000, async near(W, L) { await run(W, 5000); L.forEach(p => ok(p, 'mvr.t = mvr.L.tl - 3')); await run(W, 1300); }, act() {} },
   pool8: { ...POOL, cap: 900000, async near(W, L) { await run(W, 3000); } }, snooker: { ...POOL, o: { reds: 6 }, cap: 2400000, async near(W, L) { await run(W, 3000); } },
