@@ -384,7 +384,7 @@
   // 保险（每一关、真人电脑都一样）：不可以有人一个人留在后面、大家永远等他。
   // ① 吊在坑里 18 秒上不来（两个人挂在两个坑互相拉住）→ 当掉下去，全队回存档点
   // ② 绳子比最长还长（重开网页、断线、刚重来）：人少的那一边 15 秒没有靠近 → 站去队友旁边；隔很远（两三个画面）2.5 秒就去
-  // ③ 全部人都过了这一段、只剩他一个，18 秒没有更靠近（门关了、墙太高）→ 接过去
+  // ③ 有人过了这一段、他还没过，很久没有更靠近 → 接过去。限时门（过了的人拉着绳子，后面的人退不回去踩板）= 10 秒；只剩他一个 = 18 秒；还有别人陪他 = 45 秒（让他们自己试）
   function bndAlone(G, b, h) {
     const L = bnd.L; if (b.dead || b.in) { b.dgT = b.aT = b.lsT = 0; return; } const sg = L.segs[bnd.done];
     if (b.g || b.hk) { b.dgT = 0; b.dgY = b.y; } else if (b.y > (b.dgY == null ? b.y : b.dgY) + 70 && sg && sg.py == null && (b.dgT = (b.dgT || 0) + h) > 18) { b.dgT = 0; b.dead = 1; b.fellAt = performance.now(); bndEvent({ k: 'fall', id: b.id, q: bnd.rs }); return; }
@@ -393,7 +393,7 @@
       const grp = (s, R) => { const out = [s]; for (let j = 0; j < out.length; j++) for (const o of bndLinks(out[j])) if (!out.includes(o) && Math.hypot(o.x - out[j].x, o.y - out[j].y) <= R) out.push(o); return out; }, all = grp(b, 1e9), mine = grp(b, bnd.RM + 30), at = o => { let j = 0; while (j < L.segs.length - 1 && bndPast(L.segs[j], o)) j++; return j * 1e5 + o.x; }, val = q => q.reduce((s, o) => s + (bnd.mem[o.id] || [1]).length, 0) * 1e8 + Math.max(...q.map(at)); let best = null; for (const o of all) if (!mine.includes(o) && !(best && best.includes(o))) { const q = grp(o, bnd.RM + 30); if (!best || val(q) > val(best)) best = q; }
       if (best && val(best) > val(mine)) { const d = Math.min(...best.map(o => Math.hypot(o.x - b.x, o.y - b.y))); if (b.aD == null || d < b.aD - 40) { b.aD = d; b.aT = 0; } b.aT = (b.aT || 0) + h; if (b.aT > (d > bnd.RM + 260 ? 2.5 : 15) && bndJoin(G, b, best)) { bndIndex(G); return; } } else { b.aT = 0; b.aD = null; }
     } else { b.aT = 0; b.aD = null; }
-    const rs = G.ids.filter(id => bnd.root[id] === id && bnd.b[id]).map(id => bnd.b[id]); if (sg && bnd.done < L.segs.length - 1 && !bnd.cut && !bndPast(sg, b) && rs.every(o => o === b || (!o.dead && bndPast(sg, o)))) { const d = Math.min(...ls.map(o => Math.hypot(o.x - b.x, o.y - b.y))); if (!(b.lsT > 0) || d < b.lsD - 40) { b.lsD = d; b.lsT = 0; } if ((b.lsT += h) > 18 && bndJoin(G, b, rs)) { b.lsT = 0; bndIndex(G); } } else b.lsT = 0;
+    const rs = G.ids.filter(id => bnd.root[id] === id && bnd.b[id]).map(id => bnd.b[id]); const ps = sg ? rs.filter(o => bndPast(sg, o)) : []; if (ps.length && bnd.done < L.segs.length - 1 && !bnd.cut && !bndPast(sg, b) && rs.every(o => !o.dead)) { const d = Math.min(...ls.map(o => Math.hypot(o.x - b.x, o.y - b.y))); if (!(b.lsT > 0) || d < b.lsD - 40) { b.lsD = d; b.lsT = 0; } if ((b.lsT += h) > (sg.k === 'rush' ? 10 : ps.length === rs.length - 1 ? 18 : 45) && bndJoin(G, b, ps)) { b.lsT = 0; bndIndex(G); } } else b.lsT = 0;
   }
   function bndUnstick(G, b, h) { // 保险：真的卡进墙里 → 回到刚才站的地方
     let inS = false; for (const s of bnd.sol) if (!s.ow && s.only == null && !s.edge && b.x > s.x + 2 && b.x < s.x + s.w - 2 && b.y > s.y + 2 && b.y < s.y + s.h - 2 && !bndThru(s, b)) { inS = true; break; }
