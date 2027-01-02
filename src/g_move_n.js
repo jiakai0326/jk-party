@@ -69,7 +69,7 @@
       } },
     { n: '打雷的晚上', who: '钢琴老师林老师', line: '「钢琴一碰就响……等打雷的时候搬！」', goal: '打雷那几秒最吵都没人听到', tip: '闪电一亮就快快搬，雷停了就轻轻走', th: 'n4', tl: 260, gd: 150,
       make(b) {
-        b.ez(0.85); b.hs(11, 9, 2.2); b.room(0, 0, 5.4, 5, 'studio'); b.room(5.4, 0, 11, 4.2, 'carpet'); b.room(5.4, 4.2, 11, 9, 'wood'); b.room(0, 5, 5.4, 9, 'tile'); b.wall('x', 5, 0, 5.4, { g: [[1.9, 4.3]] }); b.wall('z', 5.4, 0, 9, { g: [[6, 8]] }); b.wall('x', 4.2, 5.4, 11, { g: [[6.2, 7.9]] });
+        b.ez(0.78); b.hs(11, 9, 2.2); b.room(0, 0, 5.4, 5, 'studio'); b.room(5.4, 0, 11, 4.2, 'carpet'); b.room(5.4, 4.2, 11, 9, 'wood'); b.room(0, 5, 5.4, 9, 'tile'); b.wall('x', 5, 0, 5.4, { g: [[1.9, 4.3]] }); b.wall('z', 5.4, 0, 9, { g: [[6, 8]] }); b.wall('x', 4.2, 5.4, 11, { g: [[6.2, 7.9]] });
         b.thunder(21); b.loud(1.5); b.fur('bed', 9.7, 1.25); b.guard('boss', [[9.7, 2.9], [7, 3], [7, 5.6], [9, 7], [4, 7], [3, 3.6]], { sl: 1 }); b.guard('boss', [[9.6, 7.6, 4], [7, 6, 2], [3.2, 6.8, 2], [3, 3.4, 2], [3.2, 6.8]], { m: 3 }); b.creak(0.2, 5.2, 5.2, 6.1); b.creak(5.6, 6, 7, 8); b.closet(4.95, 1.6, 270); b.closet(0.45, 8, 90); b.closet(10.55, 5.4, 270); b.rug(1, 1.6, 2.8, 2, '#8f6fd0', '#f0e2ff', '#ffc94d');
         b.it('piano', 2, 0.9, 0, 1); b.it('violin', 0.6, 3.9, 0, 1); b.it('metro', 4.6, 0.6, 0, 1); b.it('teapot', 10.3, 8.4, 0, 1); b.it('lamp', 6, 8.4, 0, 1); b.it('guitar', 0.6, 2.4, 0, 2); b.it('radio', 8.6, 4.8, 0, 3); b.it('table', 8.6, 7.6, 0, 4); b.it('books', 4.7, 3.6, 0, 5); b.it('vase', 10.4, 6.6, 0, 6); b.it('box', 0.6, 0.6, 0, 7);
       } },
@@ -81,25 +81,25 @@
       } },
     { n: '锁上的书房', who: '写小说的阿珍', line: '「我写了三年的稿，锁在书房里！」', goal: '先找到钥匙 🔑，拿去红色的门', tip: '钥匙一个人拿就好，其他人先搬别的', th: 'n2', tl: 265, gd: 155,
       make(b) {
-        b.hs(12, 9, 4.9); b.room(0, 0, 4, 9, 'kitchen'); b.room(4, 0, 8, 9, 'wood'); b.room(8, 0, 12, 4.6, 'carpet'); b.room(8, 4.6, 12, 9, 'tile'); b.wall('z', 4, 0, 9, { g: [[1.2, 3.2], [6, 7.8]] }); b.wall('z', 8, 0, 9, { g: [[1.2, 3.4], [6, 7.8]] }); b.wall('x', 4.6, 8, 12);
+        b.ez(0.88); b.hs(12, 9, 4.9); b.room(0, 0, 4, 9, 'kitchen'); b.room(4, 0, 8, 9, 'wood'); b.room(8, 0, 12, 4.6, 'carpet'); b.room(8, 4.6, 12, 9, 'tile'); b.wall('z', 4, 0, 9, { g: [[1.2, 3.2], [6, 7.8]] }); b.wall('z', 8, 0, 9, { g: [[1.2, 3.4], [6, 7.8]] }); b.wall('x', 4.6, 8, 12);
         b.lock('z', 8, 1.2, 3.4, { x0: 8, z0: 0, x1: 12, z1: 4.6 }); b.it('key', 0.7, 0.7, 0, 1); b.guard('boss', [[6, 4.6, 2], [6, 2.2, 1], [2, 2.2, 3], [2, 6.8, 2], [6, 6.8, 1], [10, 6.8, 3], [6, 6.8]]); b.guard('boss', [[10, 7.6, 3], [6, 7], [6, 2.4, 2], [2, 2.4, 1], [6, 2.4], [6, 7]], { m: 6 }); b.creak(4.3, 4, 7.7, 5); b.closet(4.45, 4.5, 90); b.closet(0.45, 4.6, 90); b.closet(9.2, 5.05); b.closet(11.55, 2.6, 270); b.fur('sink', 1.8, 0.45); b.fur('stove', 2.8, 0.45);
         b.it('desk', 10.4, 0.6, 0, 1); b.it('books', 9.2, 0.6, 0, 1); b.it('books', 11.4, 3.9, 0, 1); b.it('pot', 0.6, 8.4, 0, 1); b.it('lamp', 11.4, 8.3, 0, 1); b.it('box', 7.4, 0.6, 0, 2); b.it('shelf', 9.9, 4, 0, 3); b.it('teapot', 3.4, 4.6, 0, 4); b.it('radio', 9, 8.4, 0, 5); b.it('stool', 7.5, 8.4, 0, 6); b.it('box', 11.4, 5.4, 0, 7);
       } },
     { n: '两个保安一只狗', who: '整栋楼的租客', line: '「一层楼的东西都被他扣起来了！」', goal: '一个把风、一个丢骨头，其他人搬', tip: '两个保安会错开，空档很短', th: 'n4', tl: 280, gd: 170,
       make(b) {
         b.hs(14, 9, 5.9); b.room(0, 0, 4.6, 9, 'carpet'); b.room(4.6, 0, 9.4, 9, 'lobby'); b.room(9.4, 0, 14, 9, 'wood'); b.wall('z', 4.6, 0, 9, { g: [[1.2, 3.2], [6, 8]] }); b.wall('z', 9.4, 0, 9, { g: [[1.2, 3.2], [6, 8]] });
-        b.guard('guard', [[7, 2.2, 1], [2.4, 2.2, 1.5], [2.4, 7, 1.5], [7, 7, 0.5]]); b.ez(0.92); b.guard('guard', [[11.6, 7, 1.5], [7, 7, 0.5], [7, 2.2, 1], [11.6, 2.2, 1.5]], { m: 4 }); b.guard('dog', [[11.6, 4.4, 4], [11.6, 2.2, 2], [11.6, 7, 3]], { m: 2 }); b.it('bone', 3.6, 10.6, 0, 1); b.it('bone', 3.1, 11.2, 0, 5); b.look(11, 11.3); b.closet(0.45, 4.6, 90); b.closet(4.15, 4.6, 270); b.closet(9.85, 4.6, 90); b.closet(13.55, 4.6, 270); b.closet(7, 0.45); b.rack(7, 4, 2, 90);
+        b.guard('guard', [[7, 2.2, 1], [2.4, 2.2, 1.5], [2.4, 7, 1.5], [7, 7, 0.5]]); b.ez(0.86); b.guard('guard', [[11.6, 7, 1.5], [7, 7, 0.5], [7, 2.2, 1], [11.6, 2.2, 1.5]], { m: 4 }); b.guard('dog', [[11.6, 4.4, 4], [11.6, 2.2, 2], [11.6, 7, 3]], { m: 2 }); b.it('bone', 3.6, 10.6, 0, 1); b.it('bone', 3.1, 11.2, 0, 5); b.look(11, 11.3); b.closet(0.45, 4.6, 90); b.closet(4.15, 4.6, 270); b.closet(9.85, 4.6, 90); b.closet(13.55, 4.6, 270); b.closet(7, 0.45); b.rack(7, 4, 2, 90);
         b.it('sofa', 2.3, 0.75, 0, 1); b.it('lamp', 0.6, 8.3, 0, 1); b.it('tv', 13.3, 0.8, 0, 1); b.it('guitar', 13.3, 8.3, 0, 1); b.it('box', 5.3, 0.7, 0, 1); b.it('fridge', 10.2, 0.7, 0, 3); b.it('teddy', 0.6, 2.8, 0, 2); b.it('plant', 8.8, 0.7, 0, 4); b.it('suitcase', 13.3, 6.4, 0, 4); b.it('box', 3.9, 8.4, 0, 5); b.it('painting', 10.4, 8.5, 0, 6); b.it('books', 4, 0.6, 0, 7);
       } },
     { n: '房东的大宅', who: '存了十年钱的阿婆', line: '「我的嫁妆，他说是他的！」', goal: '钥匙、电箱、红线：分头做，大声喊', tip: '房东睡在里面，不要太吵', th: 'n4', tl: 300, gd: 185,
       make(b) {
-        b.hs(15, 10, 6.4); b.room(0, 0, 5, 5, 'kitchen'); b.room(5, 0, 10, 5, 'studio'); b.room(10, 0, 15, 5, 'carpet'); b.room(0, 5, 5, 10, 'tile'); b.room(5, 5, 10, 10, 'wood'); b.room(10, 5, 15, 10, 'carpet'); b.wall('x', 5, 0, 15, { g: [[1.6, 3.6], [6.5, 8.7], [11.4, 13.4]] }); b.wall('z', 5, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('z', 10, 0, 10, { g: [[6.6, 8.6]] });
+        b.ez(0.88); b.hs(15, 10, 6.4); b.room(0, 0, 5, 5, 'kitchen'); b.room(5, 0, 10, 5, 'studio'); b.room(10, 0, 15, 5, 'carpet'); b.room(0, 5, 5, 10, 'tile'); b.room(5, 5, 10, 10, 'wood'); b.room(10, 5, 15, 10, 'carpet'); b.wall('x', 5, 0, 15, { g: [[1.6, 3.6], [6.5, 8.7], [11.4, 13.4]] }); b.wall('z', 5, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('z', 10, 0, 10, { g: [[6.6, 8.6]] });
         b.lock('x', 5, 11.4, 13.4, { x0: 10, z0: 0, x1: 15, z1: 5 }); b.it('key', 0.7, 0.7, 0, 1); b.laser(6.5, 5, 8.7, 5); b.panel(-0.75, 6.2); b.panel(5.8, 0.9, { x: 2 }); b.cam(5.25, 5.25, 48, 30, 9, { m: 3 }); b.guard('boss', [[13.6, 8.2], [11, 7.6], [7.5, 7.6], [7.5, 3], [2.5, 2.5], [2.5, 7.6], [7.5, 7.6]], { sl: 1 }); b.fur('bed', 14, 6.6); b.guard('guard', [[2.5, 7.6, 2], [7.5, 7.6, 1], [11.4, 7.6, 1.5], [7.5, 7.6], [2.5, 7.6], [2.5, 2.6, 2]]); b.guard('boss', [[7.5, 2.4, 4], [2.6, 2.4, 3]], { m: 6 }); b.look(3.4, 12.3); b.closet(3.4, 5.45); b.closet(0.45, 3.2, 90); b.closet(9.55, 6, 270); b.closet(9.55, 2.4, 270); b.closet(10.45, 9.2, 90);
         b.it('clock', 12.2, 0.6, 0, 1); b.it('vase', 10.8, 0.7, 0, 1); b.it('teapot', 14.3, 3.8, 0, 1); b.it('painting', 8.2, 0.5, 0, 1); b.it('pot', 3.9, 0.6, 0, 1); b.it('fishbowl', 12.1, 9.3, 0, 2); b.it('bed', 13.6, 1.6, 90, 3); b.it('suitcase', 0.7, 6, 0, 3); b.it('violin', 6.9, 3.9, 0, 4); b.it('tv', 5.7, 9.3, 0, 5); b.it('books', 14.3, 0.7, 0, 6); b.it('box', 2, 9.4, 0, 7);
       } },
     { n: '天快亮了', who: '全部客人', line: '「最后一趟！天亮以前全部搬走！」', goal: '全部机关一起来。人人有事做，一直喊', tip: '先关电箱、再引开狗，最后才搬大的', th: 'n5', tl: 330, gd: 210,
       make(b) {
-        b.hs(15, 10, 6.4); b.room(0, 0, 5, 10, 'wood'); b.room(5, 0, 10, 4.8, 'studio'); b.room(5, 4.8, 10, 10, 'lobby'); b.room(10, 0, 15, 10, 'carpet'); b.wall('z', 5, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('z', 10, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('x', 4.8, 5, 10, { g: [[6.4, 8.8]] });
+        b.ez(0.84); b.hs(15, 10, 6.4); b.room(0, 0, 5, 10, 'wood'); b.room(5, 0, 10, 4.8, 'studio'); b.room(5, 4.8, 10, 10, 'lobby'); b.room(10, 0, 15, 10, 'carpet'); b.wall('z', 5, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('z', 10, 0, 10, { g: [[1.4, 3.4], [6.6, 8.6]] }); b.wall('x', 4.8, 5, 10, { g: [[6.4, 8.8]] });
         b.laser(10, 1.4, 10, 3.4); b.laser(6.4, 4.8, 8.8, 4.8); b.panel(-0.75, 6.2); b.panel(5.8, 0.9, { x: 2 }); b.cam(14.75, 0.25, 132, 30, 9, { m: 3 }); b.look(3.4, 12.3); b.thunder(26); b.creak(5.2, 6.4, 9.8, 7.2); b.guard('guard', [[2.7, 3.6, 1], [2.5, 7.6, 1.5], [7.5, 8, 1], [2.5, 7.6]]); b.guard('guard', [[12.5, 7.6, 1.5], [7.5, 8, 0.5], [12.5, 7.6], [12.5, 2.4, 2]], { m: 4 }); b.guard('dog', [[12.5, 5, 4], [12.5, 2.4, 2], [12.5, 8, 3]], { m: 3 }); b.it('bone', 11.2, 12, 0, 1); b.it('bone', 11.9, 12.4, 0, 5); b.closet(0.45, 5, 90); b.closet(4.55, 4.8, 270); b.closet(9.55, 5.8, 270); b.closet(10.45, 4.9, 90); b.closet(14.55, 6, 270); b.closet(9.55, 0.8, 270);
         b.it('piano', 7.6, 0.8, 0, 1); b.it('tv', 14.2, 9.2, 0, 1); b.it('lamp', 0.7, 0.7, 0, 1); b.it('guitar', 13.2, 0.7, 0, 1); b.it('radio', 4.3, 9.3, 0, 1); b.it('sofa', 2.5, 0.75, 0, 3); b.it('fishbowl', 5.8, 3.9, 0, 2); b.it('fridge', 11, 9.4, 0, 4); b.it('suitcase', 14.3, 3.4, 0, 4); b.it('box', 9.2, 3.9, 0, 5); b.it('teddy', 0.6, 3.3, 0, 6); b.it('vase', 12, 0.6, 0, 7);
       } },
@@ -138,7 +138,7 @@
   function mvnHome(h, id) { const p = h.p[id], T = h.L.sp; if (!p) return; p.x = p.gx = T[0] + (Math.random() - 0.5) * 0.8; p.z = p.gz = T[1] + (Math.random() - 0.5) * 0.6; p.y = T[2] || 0; p.vx = p.vz = 0; p.hd = 0; p.tx = null; p.st = 0.9; p.sf = h.t + 3; if (p.b) { p.b.fl = null; p.b.dg = null; } if (id === me.id) { h.cam = null; mvnMsgC(h); } }
   function mvnMsgC(h) { const n = h.N.lf; sfx.lose ? sfx.lose() : sfx.err(); fx.vib([60, 40, 120]); h.shake = 0.6; mvrMsg(n > 0 ? `你被赶出来了！<small>全队还剩 ${'❤️'.repeat(n)}</small>` : '被抓到了！没有命了', 2200); }
   function mvnHost(G, dt) {
-    const h = mvr, N = h.N, D = h.L.N, ids = G.ids; h.nz = Math.max(0, h.nz - 6 * dt); N.noT = (N.noT || 0) - dt;
+    const h = mvr, N = h.N, D = h.L.N, ids = G.ids; h.nz = Math.max(0, h.nz - 6 * dt); N.noT = (N.noT || 0) - dt; N.lk = h.L.N.look && h.G.ids.some(id => { const p = h.p[id]; return p && !p.hd && Math.hypot(p.x - h.L.N.look[0], p.z - h.L.N.look[1]) < 1; }) ? 1 : 0;
     // 会叫的地板
     if (D.crk.length && N.noT <= 0) { N.noT = 0.25; for (const id of ids) { const p = h.p[id], v = p.mv || 0; if (p.hd || v < MVN.CRK || !D.crk.some(r => mvrIn(r, p.x, p.z))) continue; mvnNoise(h, p.x, p.z, clamp((v - MVN.CRK) * 6 + 4, 4, 17)); N.ck = [p.x, p.z]; N.cn = (N.cn || 0) + 1; } }
     // 电箱、钥匙
@@ -240,20 +240,20 @@
   const mvnHome1 = h => { const T = h.L.truck; return T.in || T.ld; };
   function mvnHud(h, G) { // 上面那一排、声音条、提示卡、按钮
     const L = h.L, D = L.D, N = h.N, tt = Math.max(0, h.t) + h.pen, left = L.tl - tt, want = h.it.filter(o => !MVR_K[o.k].tool), ld = want.filter(o => o.st === 4).length;
-    mvrSet('#mvrN', `📦 ${ld}<i>/${want.length}</i>`); mvrSet('#mvrT', `🌙 ${mvrFmt(left)}`); const te = $('#mvrT'); if (te) { te.classList.toggle('gold', tt <= L.gd); te.classList.toggle('low', left < 25); } mvrSet('#mvrB', N.mx > 3 ? `❤️ ${N.lf}<i>/${N.mx}</i>` : '❤️'.repeat(N.lf) + `<i class="off">${'🖤'.repeat(Math.max(0, N.mx - N.lf))}</i>`);
+    mvrSet('#mvrN', `📦 ${ld}<i>/${want.length}</i>`); mvrSet('#mvrT', `🌙 ${mvrFmt(left)}`); const te = $('#mvrT'); if (te) { te.classList.toggle('gold', tt <= L.gd); te.classList.toggle('low', left < 25); } mvrSet('#mvrB', N.mx > 3 ? `❤️ ${N.lf}<i>/${N.mx}</i>` : `<em>${'❤️'.repeat(N.lf)}<i class="off">${'🖤'.repeat(Math.max(0, N.mx - N.lf))}</i></em>`);
     if (G.ph !== 'play') { mvrSet('#mvrMeter', ''); mvrSet('#mvrMsg', ''); return; }
     const sl = N.g.find(g => g.sl), up = N.g.some(g => g.m === 3), v = h.nz / 100, th = L.N.th ? mvnThP(h) : 99, c = v > 0.7 ? '#ff6b5e' : v > 0.4 ? '#ffc94d' : '#8fd6a0', p = mvnPwr(h) ? `<em class="pw">⚡ 关 ${Math.ceil(N.pw - h.t)}秒</em>` : '';
     mvrSet('#mvrMeter', `<span>${up ? '😡' : sl ? (sl.m === 4 ? (v > 0.6 ? '😪' : '😴') : '😠') : v > 0.5 ? '👂' : '🤫'}</span><em>${th < 6.5 ? '⚡ 打雷' : '声音'}</em><b><u style="width:${Math.round(v * 100)}%;background:${th < 6.5 ? '#9fc4ff' : c}"></u></b>${p}`);
     const now = performance.now(), ls = want.map(o => `<i class="${o.st === 4 ? 'ok' : ''}">${MVN_E[o.k] || '📦'}</i>`).join('');
     mvrSet('#mvrMsg', h.t < 0 ? `<div class="mvr-intro mvn"><b>帮${esc(D.who)}把东西拿回来</b><p>${D.line}</p><div class="mvn-ls">${ls}</div><small>${D.goal}</small><small class="tip">💡 ${D.tip}</small></div>` : h.msg && h.msg.until > now ? `<div class="mvr-toast">${h.msg.h}</div>` : '');
     if (!h.inG) return; const me2 = h.me, hd = me2.hd, it = mvrLift(h, me.id), gb = $('#mvrGrab'), tb = $('#mvrToss'), hb = $('#mvrHide'), b = it || hd ? null : mvrPick(h, me2), o = b ? h.it[b.i] : null, cl = hd ? 0 : mvnNearCl(h, me2); h.near = b; if (gb) gb.classList.toggle('dim', !it && !b); if (gb) gb.style.visibility = hd ? 'hidden' : '';
-    mvrSet('#mvrGrabI', it ? '🖐️' : '✊'); mvrSet('#mvrGrabT', it ? '轻轻放' : o ? `拿${MVR_K[o.k].n}`.slice(0, 6) : '拿'); if (tb) tb.classList.toggle('on', !!(it && !MVR_K[it.k].big && !hd)); if (hb) { hb.classList.toggle('on', !!hd || (cl >= 0 && h.t > 0)); mvrSet('#mvrHideT', hd ? '出来' : '躲'); mvrSet('#mvrHideI', hd ? '👀' : '🚪'); }
+    mvrSet('#mvrGrabI', it ? '🖐️' : '✊'); mvrSet('#mvrGrabT', it ? '轻轻放' : o ? `拿${MVR_K[o.k].n}`.slice(0, 6) : '拿'); if (tb) tb.classList.toggle('on', !!(it && !MVR_K[it.k].big && !hd)); if (hb) { const on = !!hd || (cl >= 0 && h.t > 0); hb.classList.toggle('on', on); if (hb.parentNode) hb.parentNode.classList.toggle('hon', on); mvrSet('#mvrHideT', hd ? '出来' : '躲'); mvrSet('#mvrHideI', hd ? '👀' : '🚪'); }
   }
   const MVN_E = { sofa: '🛋️', tv: '📺', box: '📦', lamp: '💡', teddy: '🧸', suitcase: '🧳', books: '📚', plant: '🪴', stool: '🪑', fan: '🌀', fridge: '🧊', guitar: '🎸', pot: '🍲', painting: '🖼️', desk: '🗄️', basket: '🧺', shelf: '📚', vase: '🏺', matt: '🛏️', violin: '🎻', radio: '📻', washer: '🧼', statue: '🗿', clock: '🕰️', fishbowl: '🐠', piano: '🎹', metro: '⏲️', teapot: '🫖', table: '🪵', duck: '🦆', bed: '🛏️' };
   // ───── 大厅和结算 ─────
   const mvnBest = () => store.get('mvrNB', {}) || {}, mvnFirst = () => { const B = mvnBest(); let k = 0; while (k < MVR_NT.length - 1 && B[k]) k++; return k; }; // 默认从还没过的那一关开始
   const mvnOpt = o => ({ on: +o.md === 2, nl: +o.nl >= 1 ? clamp(+o.nl, 1, MVR_NT.length) - 1 : mvnFirst() });
-  const mvnMode = o => `<label>白天还是晚上</label><div class="seg mvn-md"><button class="${+o.md === 2 ? '' : 'on'}" data-opt="movers:md:1">☀️ 白天搬家</button><button class="${+o.md === 2 ? 'on' : ''}" data-opt="movers:md:2">🌙 嘘！夜班</button></div>`;
+  const mvnMode = o => `<label>玩法（白天还是晚上）</label><div class="seg mvn-md"><button class="${+o.md === 2 ? '' : 'on'}" data-opt="movers:md:1">☀️ 白天搬家</button><button class="${+o.md === 2 ? 'on' : ''}" data-opt="movers:md:2">🌙 嘘！夜班</button></div>`;
   function mvnLvs(o) { const q = mvnOpt(o), B = mvnBest(), l = MVR_NT[q.nl]; return `<label>从第几关开始</label><div class="seg mvr-lvs">${MVR_NT.map((e, j) => `<button class="${q.nl === j ? 'on' : ''}" data-opt="movers:nl:${j + 1}">${j + 1}<small>${B[j] ? '⭐'.repeat(B[j]) : '—'}</small></button>`).join('')}</div><p class="hint">第 ${q.nl + 1} 关：${l.n}。${l.goal}。坏房东换了锁，你们摸黑帮客人把自己的东西搬回来，别吵醒他。全队共用三条命（人多会多一两条）。</p>`; }
   function mvnCard(g, r, aw, host, last) { const gd = mvrTime(mvrDef(mvrL(g)).gd, g.n || g.ids.length), n = mvrStars(r), up = r.lf <= 0;
     return `<div class="mvr-end"><div class="mvr-card mvn" id="mvrClear"><h3>${r.all ? (n === 3 ? '神不知鬼不觉！' : '全部搬出来了！') : up ? '命用完了！' : '天亮了！'}</h3><p>${r.all ? `${esc(mvrDef(mvrL(g)).who)}：谢谢你们！` : `搬了 ${r.ld} / ${r.tot} 件。${up ? '看到黄色的灯光就停，找柜子躲' : '分头搬小的，大的最后一起抬'}`}</p>${r.all ? `<div class="mvr-stars">${[['全部搬完'], [`被抓 ${(r.mx || 3) - r.lf} 次`], [`${mvrFmt(r.t)} / ${mvrFmt(gd)}`]].map(([t], i) => `<div class="${r.s[i] ? 'got' : ''}" style="--i:${i}"><b>⭐</b>${t}</div>`).join('')}</div>` : ''}${g.ids.length > 1 && r.all ? `<div class="mvr-aw">${aw}</div>` : ''}${host ? (r.all ? `<div class="mvr-act"><button id="mvrRetry">再搬一次</button><button class="pri" id="mvrNext">${last ? '看总成绩' : `下一关：${esc(MVR_NT[g.nl + 1].n)}`}</button></div>` : `<div class="mvr-act"><button id="mvrSkp">跳过</button><button class="pri" id="mvrRetry">再来一次</button></div>`) : `<p>等房主按（几秒后自动${r.all ? '去下一关' : '再来一次'}）</p>`}</div></div>`; }
@@ -293,7 +293,7 @@
   }
   const mvnLook = h => h.L.N.look && h.inG && h.t > 0 && Math.hypot(h.me.x - h.L.N.look[0], h.me.z - h.L.N.look[1]) < 1;
   function mvnVis(h) { // 我这部手机看得到哪几个屋主；有人站在望远镜 = 大家都听得到他喊（只有他看得到）
-    const N = h.N, lk = (h.nLk = mvnLook(h)), a = (h.nSee = h.nSee || []); N.lk = h.L.N.look && h.G.ids.some(id => { const p = h.p[id]; return p && !p.hd && Math.hypot(p.x - h.L.N.look[0], p.z - h.L.N.look[1]) < 1; }) ? 1 : 0;
+    const N = h.N, lk = (h.nLk = mvnLook(h)), a = (h.nSee = h.nSee || []);
     N.g.forEach((g, i) => { const d = Math.hypot(g.x - h.me.x, g.z - h.me.z); a[i] = lk || !h.inG || h.G.ph !== 'play' || h.t < 0 || d < 1.8 || (d < 10 && mvnLos(h, h.me.x, h.me.z, g.x, g.z)) || h.G.ids.some(id => { const p = h.p[id]; return p && id !== me.id && Math.hypot(g.x - p.x, g.z - p.z) < 4 && mvnLos(h, p.x, p.z, g.x, g.z); }) ? 1 : 0; });
   }
   function mvnFan(h, P, X, Z, a, ha, R, n, y = 0.1) { // 手电筒照到的形状（被墙挡住）
@@ -338,11 +338,12 @@
   }
   (() => { const s = document.createElement('style'); s.textContent = `
 #mvrCv.mvn{background:#16204a}.mvn .mvr-hl,.mvn .mvr-hr span,.mvn .mvr-hr button,.mvn #mvrMeter{background:rgba(16,20,58,.84)}
-.mvn #mvrB{letter-spacing:-1px;font-size:12px;padding:8px 7px}.mvn #mvrB .off{opacity:.4;font-size:12px}
+.mvn #mvrB{font-size:12px;padding:8px 7px}.mvn #mvrB em{font-style:normal;letter-spacing:-1px}.mvn #mvrB .off{opacity:.4;font-size:12px}
 .mvn #mvrMeter b{width:96px;height:9px}.mvn #mvrMeter .pw{color:#8ff0a8}
 .mvr-intro.mvn{background:#1d2660;color:#f4f0ff;border-color:#0d1238}.mvr-intro.mvn b{color:#ffe08a}.mvr-intro.mvn small{color:#9fe8ff}.mvr-intro.mvn .tip{color:#c9c6ef}
 .mvn-ls{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px 0 7px}.mvn-ls i{font-style:normal;font-size:19px;line-height:1.3;width:30px;border-radius:9px;background:rgba(255,255,255,.13)}
 #mvrHide{width:78px;height:78px;background:#8ff0a8;display:none}#mvrHide.on{display:flex}#mvrHide span{font-size:25px}
+.mvn .mvr-joy{flex:none}.mvn .mvr-btns{gap:8px}@media(orientation:portrait){.mvn .hon #mvrHide{width:66px;height:66px}.mvn .hon #mvrToss{width:62px;height:62px}.mvn .hon #mvrGrab{width:84px;height:84px}}@media(orientation:portrait) and (max-width:385px){.mvn .hon #mvrToss{display:none}}
 .mvn-md button{font-weight:900}
 @media(orientation:landscape) and (max-height:560px){.mvn-ls{margin:0 0 3px}.mvn-ls i{font-size:16px;width:26px}}
 @media(max-width:360px){.mvn #mvrB{font-size:10px;padding:8px 5px}#mvrHide{width:68px;height:68px}}`; document.head.appendChild(s); })();

@@ -693,7 +693,7 @@
   const mvrBest = () => store.get('mvrBest', {}) || {};
   GAMES.movers = {
     icon: '🛋️', name: '搬家总动员', sub: '一起把整间屋子搬上车：大的两个人抬，转角慢慢来', tags: ['合作', '动作'], color: '#e8743b', min: 1, max: 8, chips: false, full: true,
-    how: '大家一队，时间到之前把屋子里的东西全部搬上车，一共 8 关，每关 2–3 分钟。左边摇杆走路，✊ 抓 / 放。小东西一个人抱着走，还可以 🎯 丢（按住 = 丢远一点），队友空手站在那里就会自动接住。大东西（沙发、床、冰箱、钢琴）要两三个人各抓一头，一起往同一边走：方向不一样就会转、会撞墙，反方向拉太久会手滑。一个人也拖得动，只是很慢。东西一进车厢会自动排好，先放重的再放易碎的。喊「左！右！慢！放手！帮我！」会冒泡泡，电脑队友也听得懂。每关 3 颗星：全部搬完、够快、没弄坏太多；弄坏东西不会输，只是少星星。一个人玩有电脑队友，它们会跟着你的方向抬，不用网络。电脑键盘：WASD 走，空格抓 / 放，按住 J 丢，1–5 喊话。',
+    how: '大家一队，时间到之前把屋子里的东西全部搬上车，一共 8 关，每关 2–3 分钟。左边摇杆走路，✊ 抓 / 放。小东西一个人抱着走，还可以 🎯 丢（按住 = 丢远一点），队友空手站在那里就会自动接住。大东西（沙发、床、冰箱、钢琴）要两三个人各抓一头，一起往同一边走：方向不一样就会转、会撞墙，反方向拉太久会手滑。一个人也拖得动，只是很慢。东西一进车厢会自动排好，先放重的再放易碎的。喊「左！右！慢！放手！帮我！」会冒泡泡，电脑队友也听得懂。每关 3 颗星：全部搬完、够快、没弄坏太多；弄坏东西不会输，只是少星星。一个人玩有电脑队友，它们会跟着你的方向抬，不用网络。🌙 还有「嘘！夜班」12 关：坏房东把客人锁在门外，你们摸黑把客人自己的东西拿回来。跑太快踩到会叫的地板、撞墙、丢东西都有声音，声音条满了房东会醒。看到黄色的灯光就停，被照到还有一点时间跑开，或躲进 🚪 柜子。全队共用三条命（人多会多一两条）。站在 🔭 把风看得到全部屋主，站在 ⚡ 电箱上红线和摄像头就关掉，🦴 骨头可以引开狗。电脑键盘：WASD 走，空格抓 / 放，按住 J 丢，1–5 喊话，Q 躲柜子。',
     defaults: { lv: 1, fill: 3, md: 1, nl: 0 },
     settings(V) {
       const o = gopt(V, 'movers'), lv = clamp(+o.lv || 1, 1, MVR_LV.length), f = [1, 2, 3, 4].includes(+o.fill) ? +o.fill : 3, B = mvrBest(), nt = +o.md === 2;
@@ -714,7 +714,7 @@
     },
     render(V) {
       const g = V.g, inG = g.ids.includes(V.you), host = role === 'host', nt = !!g.nt, LS = mvrLs(g), ix = mvrIx(g), D = LS[ix] || LS[0], res = (nt ? g.nres : g.res) || [], last = ix >= LS.length - 1, SAY = nt ? MVN.SAY : MVR.SAY; let card = '';
-      const aw = [['ld', '📦 搬最多', '件'], ['ct', '🙌 接球王', '次'], ['bp', '🧱 撞墙王', '次'], nt ? ['cg', '😵 被抓王', '次'] : ['br', '💔 摔坏王', '件']].map(([k, t, u]) => { const e = mvrTop(g, k); return `<span>${t}<b>${e ? `${esc(pname(e[0]))} · ${Math.round(e[1])} ${u}` : '没有人'}</b></span>`; }).join('');
+      const aw = [['ld', '📦 搬最多', '件'], ['ct', '🙌 接球王', '次'], ['bp', '🧱 撞墙王', '次'], nt ? ['cg', '😵 今晚被抓王', '次'] : ['br', '💔 摔坏王', '件']].map(([k, t, u]) => { const e = mvrTop(g, k); return `<span>${t}<b>${e ? `${esc(pname(e[0]))} · ${Math.round(e[1])} ${u}` : '没有人'}</b></span>`; }).join('');
       if (g.ph === 'clear') { const r = res[ix] || { s: [0, 0, 0], t: 0, ld: 0, tot: 0, br: 0 }, L = { gd: mvrTime(D.gd, g.n || g.ids.length) }, n = mvrStars(r);
         card = nt ? mvnCard(g, r, aw, host, last) : `<div class="mvr-end"><div class="mvr-card" id="mvrClear"><h3>${r.all ? (n === 3 ? '完美搬家！' : '搬完了！') : '时间到！'}</h3><p>${r.all ? '' : `搬了 ${r.ld} / ${r.tot} 件，搬到六成就有一颗星`}</p><div class="mvr-stars">${[[r.all ? '全部搬完' : `${r.ld}/${r.tot} 件`], [`${mvrFmt(r.t)} / ${mvrFmt(L.gd)}`], [`坏 ${r.br} / ${D.br}`]].map(([t], i) => `<div class="${r.s[i] ? 'got' : ''}" style="--i:${i}"><b>⭐</b>${t}</div>`).join('')}</div>${g.ids.length > 1 ? `<div class="mvr-aw">${aw}</div>` : ''}${host ? `<div class="mvr-act"><button id="mvrRetry">再搬一次</button><button class="pri" id="mvrNext">${last ? '看总成绩' : `下一关：${esc(MVR_LV[g.lv + 1].n)}`}</button></div>` : '<p>等房主按下一关（几秒后自动去）</p>'}</div></div>`; }
       if (g.ph === 'over') { const sm = res.reduce((a, r) => a + mvrStars(r), 0);
