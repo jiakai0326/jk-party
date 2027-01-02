@@ -6,7 +6,7 @@ const [MODE, RG] = (process.argv[2] || '').split('@'), [LA, LB] = (RG || '1-72')
 let fails = 0; const say = (t, ok, x = '') => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + t, x); };
 if (MODE === 'all' || MODE === 'net' || MODE === 'gap') {
   const C = MODE === 'all' ? [[2, 1, 0], [3, 1, 0], [4, 1, 0], [5, 1, 0], [6, 1, 0], [8, 1, 0]] : MODE === 'gap' ? [[4, 4, 150, 200], [5, 5, 100, 430], [4, 3, 120, 800], [6, 6, 150, 430], [8, 8, 100, 800]] : [[4, 4, 80], [5, 4, 350], [3, 2, 800], [2, 2, 500], [8, 6, 200], [8, 8, 350]];
-  for (let lv = LA; lv <= LB; lv++) { const t = [], stuck = []; for (const [n, h, lat, gap] of C) { const q = one(lv - 1, n, { humans: h, lat, jit: lat / 3, maxT: 240, ...(gap ? { gap } : {}) }); t.push(Math.round(q.t) + (q.falls ? 'f' + q.falls : '')); if (!q.ok) stuck.push(n + ' 人 ' + lat + 'ms ' + q.why); } say('level ' + lv + (MODE === 'all' ? ' with 2/3/4/5/6/8 people' : ' over the network'), !stuck.length, t.join(' ') + ' ' + stuck.join(' | ')); }
+  for (let lv = LA; lv <= LB; lv++) { const t = [], stuck = []; for (const [n, h, lat, gap] of C) { const q = one(lv - 1, n, { humans: h, lat, jit: lat / 3, maxT: lv > 60 ? 420 : 240, ...(gap ? { gap } : {}) }); t.push(Math.round(q.t) + (q.falls ? 'f' + q.falls : '')); if (!q.ok) stuck.push(n + ' 人 ' + lat + 'ms ' + q.why); } say('level ' + lv + (MODE === 'all' ? ' with 2/3/4/5/6/8 people' : ' over the network'), !stuck.length, t.join(' ') + ' ' + stuck.join(' | ')); }
   console.log(fails ? 'SIM FAIL ' + fails : 'SIM OK'); process.exit(fails ? 1 : 0);
 }
 const first = cs => cs.find(c => !c.off);

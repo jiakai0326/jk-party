@@ -376,7 +376,7 @@
   function bndSendBody(o) { if (!bnd || bnd.local || !bndMine(o.id)) return; if (o.id === me.id) bndNow({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(o), r: 3, ...bndTkd() }); else bndNow({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: { [o.id]: bndPack(o) } }); }
   function bndSendAll(G) {
     if (bnd.local) return; const mineB = bnd.b[me.id];
-    const cx = { ...(role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null), ...(role === 'host' && bnd.L.pulls && bnd.L.pulls.length ? { u: bnd.L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) };
+    const cx = { ...(role === 'host' && bnd.L.crates && bnd.L.crates.length ? { c: bnd.L.crates.map(C => Math.round(C.x)) } : null), ...(role === 'host' && bnd.L.pulls && bnd.L.pulls.length ? { u: bnd.L.pulls.map(U => +U.p.toFixed(2)) } : null), ...(role === 'host' && bnd.L.multi && bnd.L.multi.some(M => M.ord && !bndOn(G)[M.ch]) ? { o: bnd.L.plates.map(p => (p.no && p.dn && p.ok ? 1 : 0)).join('') } : null), ...(bnd.egg ? { g: { id: bnd.egg.id, t: bnd.egg.t, n: bnd.egg.n, j: bnd.egg.j, q: bnd.rs } } : null) };
     if (mineB && G.ids.includes(me.id)) bcast({ t: 'bndm', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), p: bndPack(mineB), r: 3, ...cx, ...bndTkd() });
     if (role === 'host') { const pk = {}; let n = 0; for (const id of G.ids) if (id !== me.id && bndMine(id) && bnd.b[id]) { bnd.b[id].ai = 1; pk[id] = bndPack(bnd.b[id]); n++; } if (n) bcast({ t: 'bndb', id: me.id, lk: bnd.lvKey, e: +bnd.t.toFixed(2), b: pk }); }
   }
@@ -700,7 +700,7 @@
       const G = bndG(); if (!bnd || !G || !bnd.L) return;
       if (m.t === 'bndm' || m.t === 'bndb') {
         if (m.lk !== bnd.lvKey) return;
-        if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); if (m.u && bnd.L.pulls) m.u.forEach((v, j) => { const U = bnd.L.pulls[j]; if (U && U.p < 1) U.p += (v - U.p) * 0.3; }); } // 时间跟房主对（船的位置才会一样）
+        if (m.id === S.hostId && m.id !== me.id && m.e != null) { const d = m.e - bnd.t; bnd.t += Math.abs(d) > 1 ? d : d * 0.1; if (m.c && bnd.L.crates) m.c.forEach((v, j) => { const C = bnd.L.crates[j], q = C && v - C.x; if (C && !bndOn(G)[C.ch]) C.x += Math.abs(q) > 60 ? q : q * 0.25; }); if (m.u && bnd.L.pulls) m.u.forEach((v, j) => { const U = bnd.L.pulls[j]; if (U && U.p < 1) U.p += (v - U.p) * 0.3; }); if (m.o && bnd.L.plates) bnd.L.plates.forEach((p, j) => { if (p.no && p.dn) { if (m.o[j] === '1') p.ok = 1; else if (p.ok && bnd.t - p.dt > 1.8) p.ok = 0; } }); } // 号码踩对没有：听房主的，不然每部手机看到的先后不一样，门永远不开。 时间跟房主对（船的位置才会一样）
         if (m.g && bnd.L.eggs && bnd.L.eggs.length && m.g.id) bndEggSet(m.g);
         if (m.t === 'bndm' && G.r && (!m.r || (G.lv >= 48 && m.r < 3)) && m.lk === bnd.lvKey && m.id !== me.id && fx.once('bndold:' + m.id + bndKey(G))) fx.toast(pname(m.id) + ' 的手机还是旧版，地图不一样。请他关掉网页再打开'); // 0.145 的手机没有带 r
         if (m.t === 'bndm') bndNetBody(G, m.id, m.p, false, m.k); else for (const id in m.b) bndNetBody(G, id, m.b[id], true, m.id === S.hostId);
