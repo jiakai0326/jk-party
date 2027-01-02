@@ -1,0 +1,5 @@
+ok   3 host left in the final: guest takes over and wins 8.6
+ok   4 host only locked the screen (still connected): guest wins and is host now 8.5
+ok   5 both fighters gone: match still ends, the one who is here wins 32.2
+ALL OK
+ERRORS []
