@@ -1,0 +1,3 @@
+FAIL 1 final = the two winners, support card opened {}
+t_hook_sup failed TypeError: Cannot read properties of undefined (reading 'includes')
+    at /home/runner/work/jk-party/jk-party/test/t_hook_sup.js:28:220

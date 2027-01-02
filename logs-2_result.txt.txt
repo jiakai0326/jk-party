@@ -1,0 +1,12 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_open1 44s lane 1 | exit 1; 1 FAIL line(s): FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633} | will run it again alone
+    | FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}
+RERUN t_open1 alone (try 2 of 2) ...
+FAIL t_open1 44s lane 1 | exit 1; 1 FAIL line(s): FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633} | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}
+::error title=FAIL t_open1 (twice)::second try: exit 1; 1 FAIL line(s): FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}%0AFAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}%0Afirst try: exit 1; 1 FAIL line(s): FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}%0AFAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}
+
+REAL FAILURE: t_open1 [exit 1; 1 FAIL line(s): FAIL 一开页面要读的不超过 200 万个字 {"main":2007343,"n":77,"lz":4377633}]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 1.5 min
+::error title=RED::FAIL t_open1 44s%0A1.5 min
+seconds: t_open1 44

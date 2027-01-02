@@ -1,0 +1,14 @@
+run_all: 1 tests, 1 lane(s), no slot script, logs in /home/runner/work/jk-party/jk-party/shots/run
+failed once t_hook_sup 12s lane 1 | exit 1; 1 FAIL line(s): FAIL 1 final = the two winners, support card opened {} | will run it again alone
+    | FAIL 1 final = the two winners, support card opened {}
+    | t_hook_sup failed TypeError: Cannot read properties of undefined (reading 'includes')
+RERUN t_hook_sup alone (try 2 of 2) ...
+FAIL t_hook_sup 12s lane 1 | exit 1; 1 FAIL line(s): FAIL 1 final = the two winners, support card opened {} | failed twice (alone too): REAL FAILURE, going on with the rest
+    | FAIL 1 final = the two winners, support card opened {}
+    | t_hook_sup failed TypeError: Cannot read properties of undefined (reading 'includes')
+::error title=FAIL t_hook_sup (twice)::second try: exit 1; 1 FAIL line(s): FAIL 1 final = the two winners, support card opened {}%0AFAIL 1 final = the two winners, support card opened {}%0At_hook_sup failed TypeError: Cannot read properties of undefined (reading 'includes')%0Afirst try: exit 1; 1 FAIL line(s): FAIL 1 final = the two winners, support card opened {}%0AFAIL 1 final = the two winners, support card opened {}%0At_hook_sup failed TypeError: Cannot read properties of undefined (reading 'includes')
+
+REAL FAILURE: t_hook_sup [exit 1; 1 FAIL line(s): FAIL 1 final = the two winners, support card opened {}]
+RESULT RED: 0 passed first time, 0 passed on rerun, 1 failed, 0 not run, 0.4 min
+::error title=RED::FAIL t_hook_sup 12s%0A0.4 min
+seconds: t_hook_sup 12
