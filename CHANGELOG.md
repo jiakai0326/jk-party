@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.149.0 — 2027-01-02 09:55
+- 绑在一起：有人锁屏、离开、房主换人都不会卡死
+- Previous README: `docs/archive/README_2027-01-02_0955.md`
+
 ## v0.148.0 — 2027-01-02 07:32
 - 破烂航空大改：一条路走到底、全队三条命、练习关、16 关
 - Previous README: `docs/archive/README_2027-01-02_0732.md`
