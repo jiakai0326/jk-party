@@ -1,0 +1,18 @@
+map 1 天台
+tri 01intro [45526,54,"low"]
+tri 1task0 [31519,37,"low"]
+tri 1task1 [34281,42,"low"]
+tri 1task2 [28460,37,"low"]
+tri 1task3 [30524,33,"low"]
+tri 1task4 [26363,33,"low"]
+tri 1task5 [33965,39,"low"]
+tri 2view0 [44824,54,"low"]
+tri 2view1 [44822,54,"low"]
+tri 2view2 [40007,49,"low"]
+tri 2view3 [45738,57,"low"]
+tri 2view4 [43806,52,"low"]
+tri 3gap [32816,35,"low"]
+tri 4event0 [38224,45,"low"]
+tri 4event1 [38222,45,"low"]
+MAX 45738
+ERRORS []
